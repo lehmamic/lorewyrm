@@ -10,16 +10,14 @@ import { splitDescription } from '../../compendium/split-description';
 import { useEntryView } from '../../compendium/use-entry-view';
 import { useMeasures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
-import { PrintTable } from './print-table';
+import { PrintTable, type PrintTableSize } from './print-table';
 import { PrintMarkedLetter } from './print-table.styled';
 
-type PrintSpellsProps = {
+type PrintSpellsProps = PrintTableSize & {
   label: string;
   spells: readonly ShownEntry[];
   localize: Localize;
   entryViews: EntryViews | undefined;
-  rowHeight: number;
-  rowCount?: number;
 };
 
 const beforeComma = (text: string | null | undefined) => text?.split(',')[0] ?? null;
@@ -81,10 +79,7 @@ export function PrintSpells({ label, spells, localize, entryViews, ...size }: Pr
       ],
     };
   });
-  const blanks = Array.from({ length: Math.max(0, (size.rowCount ?? 0) - rows.length) }, (_, index) => ({
-    key: `blank-${index}`,
-    cells: [null, null, null, null, requirements(null), null],
-  }));
+  const blankCells = [null, null, null, null, requirements(null), null];
 
-  return <PrintTable label={label} columns={columns} rows={[...rows, ...blanks]} rowHeight={size.rowHeight} />;
+  return <PrintTable label={label} columns={columns} rows={rows} blankCells={blankCells} {...size} />;
 }

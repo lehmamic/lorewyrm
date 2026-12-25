@@ -325,6 +325,7 @@ export default definePlugin({
     const tools = toolsOf(character, host);
     const hasHook = tools.some(({ slug, isDrilled }) => slug === 'fire-hook' && isDrilled);
     const level = character.level ?? 1;
+    const notes = character.play?.notes?.slice(0, 20000);
     return {
       values: {
         level,
@@ -338,6 +339,7 @@ export default definePlugin({
         sparks: { max: 12, recharge: 'night' },
       },
       actions: [...tools.map(toolAction), ...watchActions(character)],
+      ...(notes ? { texts: { notes: { en: notes, de: notes } } } : {}),
     };
   },
 

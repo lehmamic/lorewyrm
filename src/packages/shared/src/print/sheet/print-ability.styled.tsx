@@ -5,7 +5,7 @@ export const PrintAbilityRoot = styled.div`
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  font-size: calc(var(--print-unit) * 7);
+  font-size: max(var(--print-font-size-min), calc(var(--print-unit) * 7));
 `;
 
 export const PrintAbilityNumbers = styled.div`
@@ -20,7 +20,7 @@ export const PrintAbilityNumber = styled.div`
   display: grid;
   justify-items: center;
   gap: calc(var(--print-unit) * 1);
-  font-size: calc(var(--print-unit) * 5.5);
+  font-size: max(var(--print-font-size-min), calc(var(--print-unit) * 5.5));
   text-transform: uppercase;
 `;
 
@@ -31,7 +31,7 @@ export const PrintAbilityModifier = styled.span`
   height: calc(var(--print-unit) * 34);
   border: calc(var(--print-unit) * 1.5) solid var(--print-frame-border);
   border-radius: var(--radius-full);
-  font-size: calc(var(--print-unit) * 15);
+  font-size: max(var(--print-font-size-min), calc(var(--print-unit) * 15));
   font-weight: var(--font-weight-bold);
 `;
 
@@ -41,7 +41,7 @@ export const PrintAbilityScore = styled.span`
   width: calc(var(--print-unit) * 24);
   height: calc(var(--print-unit) * 18);
   border: calc(var(--print-unit) * 0.75) solid var(--print-frame-border);
-  font-size: calc(var(--print-unit) * 10);
+  font-size: max(var(--print-font-size-min), calc(var(--print-unit) * 10));
   font-weight: var(--font-weight-semibold);
 `;
 
@@ -67,7 +67,7 @@ export const PrintAbilityRoll = styled.li`
 
 export const PrintAbilityMark = styled.span`
   display: inline-flex;
-  font-size: calc(var(--print-unit) * 9);
+  font-size: max(var(--print-font-size-min), calc(var(--print-unit) * 9));
 `;
 
 export const PrintAbilityValue = styled.span`
@@ -81,6 +81,6 @@ export const PrintAbilityValue = styled.span`
 
 export const PrintAbilityName = styled.span`
   min-width: 0;
-  font-size: calc(var(--print-unit) * 6.5);
+  font-size: max(var(--print-font-size-min), calc(var(--print-unit) * 6.5));
   line-height: 1;
 `;

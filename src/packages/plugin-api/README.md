@@ -227,8 +227,8 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
 - An action refers to rolls and resources and never repeats them. `rolls` names ids of `describeRolls`, which give attack bonus or difficulty,
   damage and circumstance. `resource` names a key of `resources`, which gives the maximum and the rest that brings the uses back. Actions with
   the same resource share their uses. An unknown id is ignored.
-- A part of the kind `actions` prints as many actions as fit its block, the others on a further page. A limited use is printed as one empty box per
-  use, above ten as a number, each with its rest. A sheet without a print layout prints the actions in its sections.
+- A part of the kind `actions` prints the actions, and [makes room](#print) when they do not fit its block. A limited use is printed as one empty box
+  per use, above ten as a number, each with its rest. A sheet without a print layout prints the actions in its sections.
 - `group` names an id of `sheet.actionGroups`. Their order is the order of the filters. An action without a group, or with an unknown one, is
   listed under Other.
 - Without `properties`, the notes of the rolls are shown. `entry` opens the details of an entry.
@@ -236,6 +236,19 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
 - Game masters also see stored stats and rolls. Do not copy the description of an entry into them. Name the `entry` instead.
 - Keep the texts short: one or two sentences. They are stored with every character and read by agents. A label and `properties` have at most
   300 characters, a `description` 1000, and a character at most 100 actions.
+
+## Print
+
+`sheet.print` lays out the printed character sheet: pages of blocks with parts of the kinds `fields`, `ability`, `attacks`, `entries`, `checks`,
+`slots`, `spells`, `inventory`, `text` and `actions`. The app prints on A4 or Letter and stretches the layout to the paper. The sheet never has more
+pages than `print.pages`. When a list or table does not fit its block, the app takes these steps, each only when the earlier ones were not enough:
+
+1. The block takes empty space of the blocks above and below it.
+2. Its text and spacing get smaller, the text never below 6 pt.
+3. Descriptions and paragraphs are shortened at a word and end with "…".
+4. A note counts the entries that are only in the digital sheet.
+
+So nothing disappears silently. Spell cards are not part of the sheet, and a long spell keeps its extra cards.
 
 ## Choices that change at a rest
 

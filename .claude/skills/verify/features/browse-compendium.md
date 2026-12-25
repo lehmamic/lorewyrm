@@ -8,7 +8,7 @@ A member of a campaign finds spells, monsters and rules, opens an entry, rolls f
 - `compendium-filter` narrows by type and properties. The filter is in the address.
 - `compendium-entry` shows an entry.
 - `compendium-roll` rolls attack and damage.
-- `compendium-print` prints the filtered list as cards, in English or German.
+- `compendium-print` prints the filtered list as cards, in English or German, on A4 or Letter.
 
 ## How to get to it (user POV)
 
@@ -81,11 +81,22 @@ see h1 "Print view"
 see button ="Print"
 see article "Ember Dart"
 gone article "Frost Veil"
-paper
+paper 1 A4
+click radio "Letter"
+url "paper=letter"
+reload
+checked radio "Letter"
+see article "Ember Dart"
+paper 1 Letter
+shot cards-letter
 click radio "Deutsch"
 see article "Glutpfeil"
-paper
+paper 1 Letter
+click radio "A4"
+paper 1 A4
 shot cards
+graphql { myPreferences { paperFormat } }
+answer /"paperFormat":\s*null/
 click radio "English"
 click link "Back"
 see h1 "Compendium"

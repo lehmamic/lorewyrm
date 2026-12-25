@@ -8,7 +8,7 @@ A player builds a cleric with the free rules only, chooses cantrips and spells, 
 - `spells-choose` chooses cantrips and spells of the class and of a feat.
 - `spells-details` shows a spell beside the page while it is chosen.
 - `spells-values` calculates scores, saving throws and skills.
-- `spells-print` prints the sheet and the spell cards in English and German.
+- `spells-print` prints the sheet and the spell cards in English and German, on A4 and Letter.
 - `spells-level-up` gains level 2 with `Channel Divinity` and a new spell.
 
 ## How to get to it (user POV)
@@ -134,7 +134,7 @@ see first text /System Reference Document 5\.2\.1/
 shot sheet
 ```
 
-- **Print the sheet,** two pages in both languages.
+- **Print the sheet,** two pages in both languages and on both papers.
 
 ```steps player
 click button "Actions for Brother Tam"
@@ -144,13 +144,21 @@ text region "Page 1" "Brother Tam"
 text region "Page 1" "Saving throw"
 text region "Page 2" "Shield of Faith"
 see first text /System Reference Document 5\.2\.1/
-paper 2
+paper 2 A4
 shot sheet-en
+click radio "Letter"
+url "paper=letter"
+paper 2 Letter
+shot sheet-en-letter
 click radio "Deutsch"
 text region "Seite 1" "Rettungswurf"
 text region "Seite 1" /9 Meter/
 text region "Seite 2" "Schild des Glaubens"
-paper 2
+paper 2 Letter
+shot sheet-de-letter
+click radio "A4"
+text region "Seite 1" "Rettungswurf"
+paper 2 A4
 shot sheet-de
 click link "Back"
 see h1 "Brother Tam"
@@ -163,11 +171,19 @@ click button "Actions for Brother Tam"
 click menuitem "Print spell cards"
 see h1 "Print view"
 see article "Bless"
-paper
+paper 2 A4
 shot cards-en
+click radio "Letter"
+url "paper=letter"
+reload
+checked radio "Letter"
+paper 2 Letter
+shot cards-en-letter
 click radio "Deutsch"
 see article "Segnen"
-paper
+paper 2 Letter
+click radio "A4"
+paper 2 A4
 shot cards-de
 click radio "English"
 see article "Bless"

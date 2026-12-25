@@ -11,6 +11,7 @@ const mutation = graphql`
         locale
         studioHintDismissed
         measurementSystem
+        paperFormat
       }
       errors {
         ... on Error {

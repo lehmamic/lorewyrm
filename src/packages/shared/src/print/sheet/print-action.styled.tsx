@@ -1,7 +1,7 @@
 import { styled } from 'next-yak';
 
 export const PrintActionRoot = styled.div`
-  padding-bottom: calc(var(--print-unit) * 3);
+  padding-bottom: calc(var(--print-unit) * 3 * var(--print-density-spacing, 1));
 `;
 
 export const PrintActionHead = styled.div`
@@ -19,12 +19,13 @@ export const PrintActionName = styled.strong`
 export const PrintActionGroup = styled.span`
   margin-left: calc(var(--print-unit) * 4);
   color: var(--print-ink-muted);
-  font-size: 0.85em;
+  font-size: max(var(--print-font-size-min), 0.85em);
 `;
 
 export const PrintActionRolls = styled.span`
   display: inline-flex;
   flex-wrap: wrap;
+  align-items: baseline;
   column-gap: calc(var(--print-unit) * 8);
 `;
 

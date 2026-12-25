@@ -6,6 +6,7 @@ import type { CharacterDraft } from '@lorewyrm/plugin-api';
 
 import { usedEntries } from '../../character-sheet/sheet-content';
 import { type CharacterSheetData, useCharacterSheet } from '../../character-sheet/use-character-sheet';
+import { useLocale } from '../../i18n/locale-provider';
 import { useMeasures } from '../../measures/use-measures';
 import { PluginDisplay } from '../../plugin-display/plugin-display';
 import { PluginDisplaySurface } from '../../plugin-display/plugin-display-surface';
@@ -14,6 +15,7 @@ import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule
 import type { LoadedRules } from '../../rule-engine/rules-boundary';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
+import { usePrintFormat } from '../print-format-context';
 import { plainMarkdown } from '../print-markdown';
 import { PrintMessage } from '../print-message';
 import { useFontsReady } from '../use-fonts-ready';
@@ -29,6 +31,8 @@ type PrintCharacterSheetProps = LoadedRules & {
 
 export function PrintCharacterSheet({ name, character, stored, pack, pluginId }: PrintCharacterSheetProps) {
   const { t } = useLingui();
+  const format = usePrintFormat();
+  const { locale } = useLocale();
   const localize = useLocalize();
   const measures = useMeasures();
   const find = useFindEntry(pack);
@@ -62,18 +66,28 @@ export function PrintCharacterSheet({ name, character, stored, pack, pluginId }:
   }
 
   const content = { name, character, data, find, pack, localize, measures };
+  const printedContent = JSON.stringify([format, locale, measures.system, name, character, data.stats, data.rolls]);
+  const attribution = pack.attribution && (
+    <PrintAttribution>
+      <MarkdownView components={plainMarkdown}>{localize(pack.attribution)}</MarkdownView>
+    </PrintAttribution>
+  );
   return (
     <PluginDisplay theme={pack.theme} surface={PluginDisplaySurface.Print}>
-      <PrintPaper>
+      <PrintPaper format={format}>
         {pack.sheet.print ? (
-          <PrintSheet print={pack.sheet.print} content={content} />
+          <PrintSheet
+            key={printedContent}
+            print={pack.sheet.print}
+            content={content}
+            format={format}
+            attribution={attribution}
+          />
         ) : (
-          <PrintSheetFallback sections={pack.sheet.sections} content={content} />
-        )}
-        {pack.attribution && (
-          <PrintAttribution>
-            <MarkdownView components={plainMarkdown}>{localize(pack.attribution)}</MarkdownView>
-          </PrintAttribution>
+          <>
+            <PrintSheetFallback sections={pack.sheet.sections} content={content} />
+            {attribution}
+          </>
         )}
       </PrintPaper>
     </PluginDisplay>

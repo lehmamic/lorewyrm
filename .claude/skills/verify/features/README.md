@@ -39,7 +39,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 |---|---|---|---|
 | 1 | [Create a character](create-character.md) | D&D from class to sheet, calculated values | |
 | 2 | [Play a character and level up](play-character.md) | damage, conditions, items, rest, level 2, status | 1 |
-| 3 | [Print a character](print-character.md) | sheet and spell cards, two languages | 1 |
+| 3 | [Print a character](print-character.md) | sheet and spell cards, two languages, A4 and Letter | 1 |
 | 4 | [Create a spellcaster](create-spellcaster.md) | cleric without a book, spells, prints, level 2 | |
 | 5 | [Run a session with a fight](run-session.md) | session, scenes, encounter, initiative, damage, conditions, end, log | |
 | 6 | [Create a world and a campaign](create-campaign.md) | wizard, dashboard | |
@@ -61,7 +61,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 22 | [Find and do things with the command bar](find-with-command-bar.md) | find, run, copy link | |
 | 23 | [Use tools beside the page](use-tools-beside-the-page.md) | panel, refresh, phone | |
 | 24 | [Lose the connection](lose-the-connection.md) | offline notice, old data, newest data once back | |
-| 25 | [Change the settings of a person](change-settings.md) | theme, language, units, sign out | |
+| 25 | [Change the settings of a person](change-settings.md) | theme, language, units, paper size, sign out | |
 | 26 | [Work with an agent](work-with-an-agent.md) | MCP, the panel of the Studio, sessions, steering the app | |
 | 27 | [Update the Studio](update-the-studio.md) | check, download, notice, no restart while an agent works | |
 | 28 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, rename of an entry, trial migration | after 1 to 27 |

@@ -44,6 +44,19 @@ describe('AppearanceSettings', () => {
     expect(window.localStorage.getItem('dm-tool-measurement-system')).toBe('metric');
   });
 
+  it('shows A4 until a paper size is chosen, and stores the choice', async () => {
+    const user = userEvent.setup();
+    const onMutation = vi.fn(() => ({ updateMyPreferences: { preferences: null, errors: null } }));
+    renderApp({ path: '/settings/appearance', fetchGraphQL: createFixtureApi({ onMutation }) });
+    expect(await screen.findByRole('radio', { name: 'A4' })).toBeChecked();
+
+    await user.click(screen.getByRole('radio', { name: 'Letter' }));
+
+    expect(screen.getByRole('radio', { name: 'Letter' })).toBeChecked();
+    expect(onMutation).toHaveBeenCalledWith('useUpdateMyPreferencesMutation', { input: { paperFormat: 'LETTER' } });
+    expect(window.localStorage.getItem('dm-tool-paper-format')).toBe('letter');
+  });
+
   it('shows metric units in German', async () => {
     renderApp({ path: '/settings/appearance', locale: Locale.German });
 

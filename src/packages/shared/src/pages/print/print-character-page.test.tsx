@@ -333,6 +333,38 @@ describe('Printing a character sheet', () => {
     expect(hitPoints).not.toHaveTextContent('6');
   });
 
+  const paperOf = (element: Element) => element.closest('[data-print-paper]')!.getAttribute('data-print-paper');
+
+  it.each([
+    ['A4 without a choice', path, null, 'A4', 'a4'],
+    ['the preferred paper', path, 'letter', 'Letter', 'letter'],
+    ['the paper of the address over the preference', `${path}?paper=a4`, 'letter', 'A4', 'a4'],
+    ['the preference when the address names no paper it knows', `${path}?paper=a5`, 'letter', 'Letter', 'letter'],
+  ])('prints on %s', async (_, at, preferred, checked, format) => {
+    if (preferred) {
+      window.localStorage.setItem('dm-tool-paper-format', preferred);
+    }
+    setUp({ at });
+
+    expect(paperOf(await findSheet())).toBe(format);
+    expect(screen.getByRole('radio', { name: checked })).toBeChecked();
+  });
+
+  it('switches the paper of this print only', async () => {
+    const user = userEvent.setup();
+    const { router, onMutation } = setUp();
+    await findSheet();
+
+    await user.click(screen.getByRole('radio', { name: 'Letter' }));
+
+    expect(paperOf(await findSheet())).toBe('letter');
+    expect(router.state.location.search).toBe('?paper=letter');
+    await user.click(screen.getByRole('radio', { name: 'A4' }));
+    expect(router.state.location.search).toBe('');
+    expect(onMutation).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem('dm-tool-paper-format')).toBeNull();
+  });
+
   it('prints in German without changing the language of the app', async () => {
     const user = userEvent.setup();
     const { router } = setUp();
@@ -363,16 +395,25 @@ describe('Printing a character sheet', () => {
     expect(screen.queryByText(/1[.,]8 meters/)).not.toBeInTheDocument();
   });
 
-  it('continues attacks and spells that do not fit on another page', async () => {
+  it('prints every attack and spell of the character on the two pages', async () => {
     setUp();
     await findSheet();
 
-    const rest = screen.getByRole('region', { name: 'Continuation' });
-    expect(within(rest).getByText('Blade 6')).toBeInTheDocument();
-    expect(within(rest).getByText('Blade 7')).toBeInTheDocument();
-    expect(within(rest).getByText('Tide 31')).toBeInTheDocument();
+    expect(screen.getByText('Blade 7')).toBeInTheDocument();
+    expect(screen.getByText('Tide 31')).toBeInTheDocument();
     expect(screen.getAllByText('Blade 0')).toHaveLength(1);
-    expect(screen.getAllByText('Tide 30')).toHaveLength(1);
+    expect(screen.queryByRole('region', { name: 'Page 3' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/in the digital sheet/)).not.toBeInTheDocument();
+  });
+
+  it('puts the attribution inside the last page', async () => {
+    setUp();
+
+    await findSheet();
+
+    const last = screen.getByRole('region', { name: 'Page 2' });
+    expect(within(last).getByText(/System Reference Document/)).toBeInTheDocument();
+    expect(screen.getAllByText(/System Reference Document/)).toHaveLength(1);
   });
 
   it('fills the spell table from the view of the plugin', async () => {
@@ -482,6 +523,7 @@ const warden: CharacterDraft = {
   },
   entries: [{ id: 'cinder-watch:calling:warden' }],
 };
+const watchTools = 4;
 const actionNames = [
   'Fire hook',
   'Ember sling',
@@ -511,41 +553,107 @@ function setUpWatch({ at = path, bundle = watch, play = {} as CharacterPlay } = 
 const impossible = { tone: 'impossible' as const, label: 'Not possible', short: 'X', reason: 'No free hand' };
 
 function layOutLines() {
-  const box = (bottom: number) => ({ bottom, right: 0 }) as DOMRect;
+  const rect = (bottom: number, height = bottom) => ({ top: 0, bottom, height, right: 0 }) as DOMRect;
   const heightOf = (element: Element) => 20 * Math.max(1, Math.ceil((element.textContent ?? '').length / 100));
+  const heightUpTo = (elements: Element[], last: number) =>
+    elements.slice(0, last).reduce((total, element) => total + heightOf(element), 0);
+  const blockHeight = 100;
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    const { parentElement } = this;
-    if (parentElement?.tagName !== 'UL') {
-      return box(this.tagName === 'UL' ? Number(this.closest('section')?.dataset.lines ?? 100) : 0);
+    const { parentElement, tagName } = this;
+    const siblings = [...(parentElement?.children ?? [])];
+    if (tagName === 'LI' && parentElement?.tagName === 'UL') {
+      return rect(heightUpTo(siblings, siblings.indexOf(this) + 1), heightOf(this));
     }
-    const before = [...parentElement.children].slice(0, [...parentElement.children].indexOf(this) + 1);
-    return box(before.reduce((total, child) => total + heightOf(child), 0));
+    if (tagName === 'TR' && parentElement?.tagName === 'TBODY') {
+      return rect(20 * (siblings.indexOf(this) + 2), 20);
+    }
+    if (tagName === 'UL') {
+      return rect(this.hasAttribute('data-natural') ? heightUpTo([...this.children], Infinity) : blockHeight);
+    }
+    if (this.matches('[data-fit="table"]')) {
+      return rect(blockHeight);
+    }
+    if (tagName === 'TABLE') {
+      return rect(20 * this.querySelectorAll('tr').length);
+    }
+    return rect(this.matches('[data-footer]') ? 20 * this.querySelectorAll('li').length : 0);
   });
 }
+
+const moreThan = (text: HTMLElement) => Number(/\d+/.exec(text.textContent!)![0]);
 
 async function findPrintable() {
   await waitFor(() => expect(screen.getByRole('button', { name: 'Print' })).toBeEnabled());
 }
 
-describe('Printing the actions of a character', () => {
+describe('Printing what does not fit', () => {
   beforeEach(layOutLines);
   afterEach(() => vi.restoreAllMocks());
 
-  it('prints each action once, on its block or on the continuation', async () => {
+  it('leaves out attacks and spells by a note in their table that counts them', async () => {
+    setUp();
+    await findPrintable();
+
+    const entries = (name: string) =>
+      within(screen.getByText(name).closest('table')!)
+        .getAllByRole('row')
+        .slice(1)
+        .filter((row) => /Blade|Tide/.test(row.textContent!));
+    const [attacks, spellNote] = screen.getAllByText(/more in the digital sheet$/);
+    expect(entries('Blade 0').length + moreThan(attacks!)).toBe(8);
+    expect(entries('Tide 00').length + moreThan(spellNote!)).toBe(spells.length);
+    expect(screen.queryByText('Blade 7')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Page 3' })).not.toBeInTheDocument();
+  });
+
+  it('counts the entry that every character has in the note', async () => {
+    const print = watch.pack.sheet!.print!;
+    const prefix = { en: 'Kept in the tower. '.repeat(40) };
+    const pages = print.pages.map((page) => ({
+      ...page,
+      blocks: page.blocks.map((block) => ({
+        ...block,
+        parts: block.parts.map((part) => (part.kind === 'entries' ? { ...part, prefix } : part)),
+      })),
+    }));
+    setUpWatch({
+      bundle: { ...watch, pack: { ...watch.pack, sheet: { ...watch.pack.sheet!, print: { ...print, pages } } } },
+    });
+    await findPrintable();
+
+    const block = screen.getByRole('region', { name: 'Tools' });
+    expect(within(block).getAllByRole('listitem')).toHaveLength(1);
+    expect(moreThan(within(block).getByText(/more in the digital sheet$/))).toBe(watchTools + 1);
+  });
+});
+
+describe('Printing the actions of a character', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('prints the actions that fit in their order and counts all others in a note on the block', async () => {
+    layOutLines();
     const { container } = setUpWatch({ at: `${path}?actions=limited` });
     await findPrintable();
 
-    const block = within(screen.getByRole('region', { name: 'Actions' }));
-    const rest = within(screen.getByRole('region', { name: 'Continuation' }));
-    expect(block.getByText('Fire hook')).toBeInTheDocument();
-    expect(block.getByText('Continued on page 2')).toBeInTheDocument();
-    expect(rest.getByText('Old bell song')).toBeInTheDocument();
-    for (const name of actionNames) {
-      const own = { selector: 'li strong:first-child' };
-      const found = [...block.queryAllByText(name, own), ...rest.queryAllByText(name, own)];
-      expect(found, name).toHaveLength(1);
-    }
+    const block = screen.getByRole('region', { name: 'Actions' });
+    const shown = [...block.querySelectorAll('li strong:first-child')].map((name) => name.textContent);
+    const note = within(block).getByText(/more in the digital sheet$/);
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.length + moreThan(note)).toBe(actionNames.length);
+    expect(shown[0]).toBe('Fire hook');
+    expect(screen.queryByText('Old bell song')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Page 2' })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('writes the note in the language of the print', async () => {
+    layOutLines();
+    setUpWatch({ at: `${path}?lang=de` });
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Print' })).toBeEnabled());
+
+    const block = screen.getByRole('region', { name: 'Aktionen' });
+    expect(within(block).getByText(/^\d+ weitere im digitalen Bogen$/)).toBeInTheDocument();
   });
 
   it('prints rolls, texts and empty uses with their rest', async () => {
@@ -598,11 +706,7 @@ describe('Printing the actions of a character', () => {
     expect(screen.getByText('Flurry', { selector: 'li strong' }).closest('li')).toHaveTextContent(printed);
   });
 
-  it('keeps an action that is higher than its whole block', async () => {
-    const actions = [
-      { id: 'saga', label: { en: 'Saga' }, description: { en: 'The watch remembers every fire. '.repeat(30) } },
-      { id: 'bow', label: { en: 'Bow' } },
-    ];
+  function setUpActions(actions: NonNullable<DerivedStats['actions']>) {
     setUp({
       bundle: watch,
       bundles: [watch],
@@ -613,14 +717,65 @@ describe('Printing the actions of a character', () => {
       },
       character: { state: JSON.stringify(warden), calculation: null },
     });
+  }
+
+  const saga = 'The watch remembers every fire. '.repeat(30).trim();
+
+  it('shortens a description at a word before it leaves an entry out', async () => {
+    layOutLines();
+    setUpActions([
+      { id: 'saga', label: { en: 'Saga' }, description: { en: saga } },
+      { id: 'bow', label: { en: 'Bow' } },
+    ]);
     await findPrintable();
 
-    const block = screen.getByRole('region', { name: 'Actions' });
-    expect(block).toHaveTextContent('Continued on page 2');
-    expect(block).not.toHaveTextContent('Saga');
-    const rest = screen.getByRole('region', { name: 'Continuation' });
-    expect(rest).toHaveTextContent('Saga');
-    expect(rest).toHaveTextContent('Bow');
+    const block = within(screen.getByRole('region', { name: 'Actions' }));
+    const description = block.getByText(/…$/).textContent!.slice(0, -1);
+    expect(saga.startsWith(`${description} `) || saga.startsWith(`${description}.`)).toBe(true);
+    expect(description.length).toBeGreaterThan(200);
+    expect(block.getByText('Saga')).toBeInTheDocument();
+    expect(block.getByText('Bow')).toBeInTheDocument();
+    expect(block.queryByText(/in the digital sheet/)).not.toBeInTheDocument();
+  });
+
+  it('counts an entry that does not fit even when its texts are short', async () => {
+    layOutLines();
+    const actions = Array.from({ length: 12 }, (_, index) => ({ id: `drill-${index}`, label: { en: `D${index}` } }));
+    setUpActions(actions);
+    await findPrintable();
+
+    const block = within(screen.getByRole('region', { name: 'Actions' }));
+    expect(block.getByText('8 more in the digital sheet')).toBeInTheDocument();
+    expect(block.getAllByRole('listitem')).toHaveLength(5);
+  });
+
+  it('keeps the marks to an eighth of the page and counts the others in the same note', async () => {
+    layOutLines();
+    const actions = [{ id: 'flurry', label: { en: 'Flurry' }, rolls: Array.from({ length: 9 }, (_, i) => `r${i}`) }];
+    const marked: RollDescription[] = actions[0]!.rolls.map((id, index) => ({
+      id,
+      type: 'attack',
+      text: '+5',
+      circumstance: { ...impossible, short: `X${index}` },
+    }));
+    setUp({
+      bundle: watch,
+      bundles: [watch],
+      compendium: [],
+      host: {
+        deriveStats: vi.fn(() => Promise.resolve({ values: {}, resources: {}, actions })),
+        describeRolls: vi.fn(() => Promise.resolve(marked)),
+      },
+      character: { state: JSON.stringify(warden), calculation: null },
+    });
+    await findPrintable();
+
+    const marks = within(screen.getByRole('list', { name: 'Marks' }));
+    const items = marks.getAllByRole('listitem');
+    const note = marks.getByText(/more in the digital sheet$/);
+    expect(items.length - 1 + moreThan(note)).toBe(marked.length);
+    expect(items.length).toBeLessThanOrEqual(6);
+    expect(screen.getByRole('region', { name: 'Page 1' })).toContainElement(items[0]!);
   });
 
   it('prints them in the sections of the sheet without a print layout', async () => {

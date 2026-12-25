@@ -5,4 +5,5 @@ export const PrintSectionHeading = styled.h3`
   background: var(--print-header-bg, transparent);
   color: var(--print-header-text, var(--print-ink));
   font-family: var(--print-heading-font);
+  font-size: max(var(--print-font-size-min), 1.17em);
 `;

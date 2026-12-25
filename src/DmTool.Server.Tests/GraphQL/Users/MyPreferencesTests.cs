@@ -15,19 +15,22 @@ namespace DmTool.Server.Tests.GraphQL.Users;
 public sealed class MyPreferencesTests
 {
     [Theory]
-    [InlineData(UserTheme.Light, "de", true, MeasurementSystem.Metric, "LIGHT", "METRIC")]
-    [InlineData(null, null, null, null, null, null)]
+    [InlineData(UserTheme.Light, "de", true, MeasurementSystem.Metric, PaperFormat.Letter, "LIGHT", "METRIC", "LETTER")]
+    [InlineData(null, null, null, null, PaperFormat.A4, null, null, "A4")]
+    [InlineData(null, null, null, null, null, null, null, null)]
     public async Task ReturnsThePreferencesOfTheViewer(
         UserTheme? theme,
         string? locale,
         bool? studioHintDismissed,
         MeasurementSystem? measurementSystem,
+        PaperFormat? paperFormat,
         string? expectedTheme,
-        string? expectedMeasurementSystem)
+        string? expectedMeasurementSystem,
+        string? expectedPaperFormat)
     {
         var mediator = Substitute.For<IMediator>();
         mediator.Send(Arg.Any<GetMyPreferencesQuery>(), Arg.Any<CancellationToken>())
-            .Returns(new UserPreferencesResponse(theme, locale, studioHintDismissed, measurementSystem));
+            .Returns(new UserPreferencesResponse(theme, locale, studioHintDismissed, measurementSystem, paperFormat));
 
         var executor = await new ServiceCollection()
             .AddSingleton(mediator)
@@ -37,7 +40,7 @@ public sealed class MyPreferencesTests
             .BuildRequestExecutorAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         var result = await executor.ExecuteAsync(
-            "{ myPreferences { theme locale studioHintDismissed measurementSystem } }",
+            "{ myPreferences { theme locale studioHintDismissed measurementSystem paperFormat } }",
             TestContext.Current.CancellationToken);
         var preferences = JsonDocument.Parse(result.ToJson()).RootElement.GetProperty("data").GetProperty("myPreferences");
 
@@ -45,5 +48,6 @@ public sealed class MyPreferencesTests
         Assert.Equal(locale, preferences.GetProperty("locale").GetString());
         Assert.Equal(studioHintDismissed, preferences.GetProperty("studioHintDismissed").Deserialize<bool?>());
         Assert.Equal(expectedMeasurementSystem, preferences.GetProperty("measurementSystem").GetString());
+        Assert.Equal(expectedPaperFormat, preferences.GetProperty("paperFormat").GetString());
     }
 }

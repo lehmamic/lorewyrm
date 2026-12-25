@@ -82,6 +82,16 @@ const pages: Record<string, string> = {
   '/cut-off': paper('height: 20px; overflow: hidden"><p>Strength</p><p>Dexterity</p><p>Wisdom</p>'),
   '/stray-button': paper('height: 100px"><a role="button" href="#">Back</a>'),
   '/bare': printView('<p>Bruna Wick</p>'),
+  '/sheet-a4': `<style>@page { size: A4 }</style>${paper('height: 100px">Bruna Wick')}`,
+  '/sheet-letter': `<style>@page { size: letter }</style>${paper('height: 100px">Bruna Wick')}`,
+  '/sheet-a5': `<style>@page { size: A5 }</style>${paper('height: 100px">Bruna Wick')}`,
+  '/sheet-mixed': `<style>@page a { size: A4 } @page b { size: letter }</style>${paper(
+    'height: 100px"><div style="page: a">Bruna Wick</div><div style="page: b">Spells</div>',
+  )}`,
+  '/tiny': paper('font-size: 9pt">Bruna<p><small style="font-size: 5.5pt">Strength</small></p>'),
+  '/tiny-on-paper': `<style>@media print { .rank { font-size: 5.5pt } }</style>${paper('"><p class="rank">Rank</p>')}`,
+  '/smallest': paper(`font-size: 6pt">Bruna Wick<p style="display: none; font-size: 4pt">Hidden</p>
+    <p style="visibility: hidden; font-size: 4pt">Unseen</p>`),
 };
 
 let browser: Browser;
@@ -486,7 +496,13 @@ describe('steps in a browser', () => {
   }, 20_000);
 
   it.each([
-    ['/sheet', 'paper 2', /Pages on A4: 1, not 2/],
+    ['/sheet', 'paper 2', /Pages in the PDF: 1, not 2/],
+    ['/sheet-a4', 'paper 1 Letter', /Not Letter: page 1 is 209\.9 x 297\.0 mm/],
+    ['/sheet-letter', 'paper 1 A4', /Not A4: page 1 is 215\.9 x 279\.4 mm/],
+    ['/sheet-a5', 'paper 1', /Not A4 or Letter: page 1 is 14\d\.\d x 2\d\d\.\d mm/],
+    ['/sheet-mixed', 'paper 2', /Not A4: page 2 is 215\.9 x 279\.4 mm/],
+    ['/tiny', 'paper', /Smaller than 6 pt on the paper:\n- "Strength" 5\.5 pt/],
+    ['/tiny-on-paper', 'paper', /"Rank" 5\.5 pt/],
     ['/cut-off', 'paper', /Cut off on the paper:[\s\S]*Wisdom/],
     ['/stray-button', 'paper', /nothing to click is printed/],
     ['/bare', 'paper', /Nothing was checked/],
@@ -499,8 +515,30 @@ describe('steps in a browser', () => {
     20_000,
   );
 
+  it.each([
+    ['/sheet-a4', 'paper 1 A4'],
+    ['/sheet-a4', 'paper 1'],
+    ['/sheet-letter', 'paper 1 Letter'],
+    ['/sheet-letter', 'paper 1'],
+    ['/smallest', 'paper'],
+  ])(
+    'accepts the print view %s with "%s"',
+    async (path, step) => {
+      const { isOk, output } = await run(`goto ${path}`, step);
+      expect(output).not.toContain('FAIL');
+      expect(isOk).toBe(true);
+    },
+    20_000,
+  );
+
+  it('fails for text under 6 pt where there is no PDF', async () => {
+    const studio: Surface = { ...surface, name: 'studio', printPages: undefined };
+    const { steps } = await runOn(studio, 'goto /tiny', 'paper 1');
+    expect(steps.at(-1)).toMatchObject({ ok: false, error: expect.stringContaining('"Strength" 5.5 pt') });
+  }, 20_000);
+
   it('says that it did not count the pages where there is no PDF', async () => {
-    const studio: Surface = { ...surface, name: 'studio', countPrintedPages: undefined };
+    const studio: Surface = { ...surface, name: 'studio', printPages: undefined };
     const { isOk, output } = await runOn(studio, 'goto /sheet', 'paper 2');
     expect(output).toContain('pages not counted: there is no PDF with --on studio');
     expect(isOk).toBe(true);

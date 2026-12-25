@@ -357,6 +357,7 @@ export {
 } from './components/overlays/sheet';
 export { SheetSide } from './components/overlays/sheet-side';
 export { Tooltip, TooltipProvider } from './components/overlays/tooltip';
+export { PaperFormat, printAreas, printPageSlack, type PrintSize } from './components/print/paper-format';
 export { PrintCard, PrintCardGrid, type PrintCardGridProps, type PrintCardProps } from './components/print/print-card';
 export { PrintCardSize } from './components/print/print-card-size';
 export { PrintFrame, type PrintFrameProps } from './components/print/print-frame';
@@ -364,7 +365,7 @@ export { PrintFrameShape } from './components/print/print-frame-shape';
 export { PrintMark, type PrintMarkProps } from './components/print/print-mark';
 export { PrintMarkFill } from './components/print/print-mark-fill';
 export { PrintMarkShape } from './components/print/print-mark-shape';
-export { PrintPage, type PrintPageProps } from './components/print/print-page';
+export { PrintPage, type PrintPageProps, type PrintScale } from './components/print/print-page';
 export { PrintPaper, type PrintPaperProps } from './components/print/print-paper';
 export { highlightElement } from './highlight-element';
 export { Breakpoint, mainArea, viewport } from './styles/breakpoint';

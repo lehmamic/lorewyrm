@@ -1,0 +1,30 @@
+{
+  "systemId": "cinder-watch",
+  "level": 1,
+  "values": {
+    "might": 2,
+    "quickness": 1
+  },
+  "choices": {
+    "cinder-watch:calling:warden#drills": {
+      "entries": ["cinder-watch:tool:fire-hook", "cinder-watch:tool:sling"]
+    },
+    "create#watchword": {
+      "options": ["steady"]
+    },
+    "create#home": {
+      "options": ["tower"]
+    }
+  },
+  "entries": [
+    {
+      "id": "cinder-watch:calling:warden"
+    }
+  ],
+  "play": {
+    "inventory": {
+      "own-1": { "name": "Coil of wet rope", "quantity": 2 }
+    },
+    "notes": "The miller owes us a lantern.\nThe north well runs dry at noon."
+  }
+}

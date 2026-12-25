@@ -3,7 +3,7 @@ import { RelayEnvironmentProvider } from 'react-relay';
 import type { GraphQLResponse } from 'relay-runtime';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { dismissToast, Theme, toast } from '@lorewyrm/design-system';
+import { dismissToast, PaperFormat, Theme, toast } from '@lorewyrm/design-system';
 
 import { Locale, localeStorageKey } from '../i18n/locale';
 import { MeasurementSystem } from '../measures/measurement-system';
@@ -22,14 +22,16 @@ vi.mock('@lorewyrm/design-system', async (importOriginal) => {
 
 const themeStorageKey = 'dm-tool-theme';
 const measurementSystemKey = 'dm-tool-measurement-system';
+const paperFormatKey = 'dm-tool-paper-format';
 const studioHintKey = 'dm-tool-studio-hint-dismissed';
 const saved = (
   theme: string | null,
   locale: string | null,
   studioHintDismissed: boolean | null = null,
   measurementSystem: string | null = null,
+  paperFormat: string | null = null,
 ) => ({
-  myPreferences: { __typename: 'UserPreferences', theme, locale, studioHintDismissed, measurementSystem },
+  myPreferences: { __typename: 'UserPreferences', theme, locale, studioHintDismissed, measurementSystem, paperFormat },
 });
 
 const succeed = () => Promise.resolve({ updateMyPreferences: { preferences: null, errors: null } });
@@ -311,6 +313,54 @@ describe('user preferences', () => {
 
       await waitFor(() => expect(saves).toEqual([{ measurementSystem: 'METRIC' }]));
       expect(current().measurementSystem).toBe(MeasurementSystem.Metric);
+      await waitFor(() => expect(unsaved()).toBeNull());
+    });
+  });
+
+  describe('paper size', () => {
+    it('takes over the saved one and caches it', async () => {
+      const { saves, current } = await start({
+        load: () => Promise.resolve(saved('LIGHT', 'en', null, null, 'LETTER')),
+      });
+      await screen.findByText('light en');
+
+      expect(current().paperFormat).toBe(PaperFormat.Letter);
+      expect(window.localStorage.getItem(paperFormatKey)).toBe('letter');
+      expect(saves).toEqual([]);
+    });
+
+    it('drops the cached one of another user and sends nothing when none is saved', async () => {
+      window.localStorage.setItem(paperFormatKey, 'letter');
+      const { saves, current } = await start({ load: () => Promise.resolve(saved('LIGHT', 'en')) });
+      await screen.findByText('light en');
+
+      expect(current().paperFormat).toBeNull();
+      expect(window.localStorage.getItem(paperFormatKey)).toBeNull();
+      expect(saves).toEqual([]);
+    });
+
+    it('keeps a value it does not know', async () => {
+      window.localStorage.setItem(paperFormatKey, 'letter');
+      const { saves, current } = await start({
+        load: () => Promise.resolve(saved('LIGHT', 'en', null, null, 'A5')),
+      });
+      await screen.findByText('light en');
+
+      expect(current().paperFormat).toBe(PaperFormat.Letter);
+      expect(saves).toEqual([]);
+    });
+
+    it('keeps a change that was not saved and sends it again at the next start', async () => {
+      const first = await start({ load: () => Promise.resolve(saved('DARK', 'en')), save: fail });
+      act(() => first.current().setPaperFormat(PaperFormat.Letter));
+      await screen.findByText('Not saved to your account');
+      expect(unsaved()).toBe(marks(userKey, 'paperFormat'));
+      first.unmount();
+
+      const { saves, current } = await start({ load: () => Promise.resolve(saved('DARK', 'en')) });
+
+      await waitFor(() => expect(saves).toEqual([{ paperFormat: 'LETTER' }]));
+      expect(current().paperFormat).toBe(PaperFormat.Letter);
       await waitFor(() => expect(unsaved()).toBeNull());
     });
   });

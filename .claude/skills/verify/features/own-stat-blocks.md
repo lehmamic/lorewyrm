@@ -6,7 +6,7 @@ A game master copies a monster, changes it, prints it as a card and can undo a d
 
 - `statblock-copy` starts from a monster of the rules.
 - `statblock-edit` changes values and notes.
-- `statblock-print` prints it, in English or German.
+- `statblock-print` prints it, in English or German, on A4 or Letter.
 - `statblock-delete-undo` deletes and restores it.
 - `statblock-hidden` keeps all of them from players.
 
@@ -77,11 +77,21 @@ click link "Print card"
 see h1 "Print view"
 see button ="Print"
 see first text "Cellar Toad"
-paper
+paper 1 A4
+click radio "Letter"
+url "paper=letter"
+reload
+checked radio "Letter"
+paper 1 Letter
+shot print-letter
 click radio "Deutsch"
 see heading "Merkmale"
-paper
+paper 1 Letter
+click radio "A4"
+paper 1 A4
 shot print
+graphql { myPreferences { paperFormat } }
+answer /"paperFormat":\s*null/
 click link "Back"
 see h2 "Cellar Toad"
 click button ="Delete"

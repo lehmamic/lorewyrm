@@ -1,9 +1,12 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+
 import { PrintMark, PrintMarkFill, PrintMarkShape } from '@lorewyrm/design-system';
 import type { PrintField, PrintPart } from '@lorewyrm/plugin-api';
 
 import { boundNumber } from '../../character-sheet/bind-value';
 import { shownItems } from '../../character-sheet/sheet-content';
 import { fieldText, type PrintSheetContent } from './print-content';
+import { shortenText } from './print-density';
 import {
   PrintCenteredValue,
   PrintCheck,
@@ -20,15 +23,31 @@ import {
   PrintSlots,
   PrintSlotTotal,
 } from './print-fields.styled';
+import { naturalGrowth } from './print-fit';
 
 type PrintFieldsProps = { part: PrintPart; content: PrintSheetContent };
-type PrintFieldProps = { field: PrintField; content: PrintSheetContent };
+type PrintFieldProps = { field: PrintField; content: PrintSheetContent; isPlaced: boolean };
 
 const sizes = { small: 7, medium: 8.5, large: 13 };
 const singleSize = 15;
 const smallestSize = 5.5;
 const characterWidth = 0.6;
 const defaultWidth = 60;
+const shorteningStep = 0.85;
+
+function useTextThatFits<T extends Element>(text: string, isPlaced: boolean) {
+  const ref = useRef<T>(null);
+  const [longest, setLongest] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const length = longest ?? text.length;
+    if (isPlaced && ref.current && length > 1 && naturalGrowth(ref.current) > 1) {
+      setLongest(Math.floor(length * shorteningStep));
+    }
+  }, [isPlaced, longest, text]);
+
+  return { ref, shown: longest === null ? text : shortenText(text, longest) };
+}
 
 function isCentered({ labelAt, marks, size }: PrintField): boolean {
   return labelAt !== undefined || size !== undefined || marks !== undefined;
@@ -63,7 +82,25 @@ function Marks({ count, filled }: { count: number; filled: number }) {
   ));
 }
 
-function FieldValue({ field, content }: PrintFieldProps) {
+function TextValue({ field, content, isPlaced }: PrintFieldProps) {
+  const text = fieldText(field, content) ?? '';
+  const width = field.width ?? defaultWidth;
+  const { ref, shown } = useTextThatFits<HTMLSpanElement>(text, isPlaced);
+
+  return (
+    <PrintFieldValue
+      ref={ref}
+      $size={fittingSize(text, sizes[field.size ?? 'medium'], width)}
+      $width={width}
+      $isLine={field.size !== 'large' || field.labelAt === 'right'}
+      $isCentered={isCentered(field)}
+    >
+      {shown}
+    </PrintFieldValue>
+  );
+}
+
+function FieldValue({ field, content, isPlaced }: PrintFieldProps) {
   if (field.marks) {
     const marks = <Marks count={field.marks} filled={filledMarks(field, content)} />;
     return field.label || !field.width ? (
@@ -74,21 +111,12 @@ function FieldValue({ field, content }: PrintFieldProps) {
       <PrintMarkLine $width={field.width}>{marks}</PrintMarkLine>
     );
   }
-  const text = fieldText(field, content) ?? '';
-  const width = field.width ?? defaultWidth;
-  return (
-    <PrintFieldValue
-      $size={fittingSize(text, sizes[field.size ?? 'medium'], width)}
-      $width={width}
-      $isLine={field.size !== 'large' || field.labelAt === 'right'}
-      $isCentered={isCentered(field)}
-    >
-      {text}
-    </PrintFieldValue>
-  );
+  return <TextValue field={field} content={content} isPlaced={isPlaced} />;
 }
 
-export function PrintFields({ part, content, height }: PrintFieldsProps & { height: number | null }) {
+type PrintFormProps = PrintFieldsProps & { height: number | null; isPlaced: boolean };
+
+export function PrintFields({ part, content, height, isPlaced }: PrintFormProps) {
   const { localize } = content;
 
   return (
@@ -105,7 +133,7 @@ export function PrintFields({ part, content, height }: PrintFieldsProps & { heig
             $labelAt={field.labelAt ?? 'below'}
             $isCentered={isCentered(field)}
           >
-            <FieldValue field={field} content={content} />
+            <FieldValue field={field} content={content} isPlaced={isPlaced} />
             {label}
           </PrintFieldRoot>
         );
@@ -114,12 +142,13 @@ export function PrintFields({ part, content, height }: PrintFieldsProps & { heig
   );
 }
 
-export function PrintSingleField({ field, content, width }: PrintFieldProps & { width: number }) {
+export function PrintSingleField({ field, content, width, isPlaced }: PrintFieldProps & { width: number }) {
   const text = fieldText(field, content) ?? '';
+  const { ref, shown } = useTextThatFits<HTMLDivElement>(field.marks ? '' : text, isPlaced);
 
   return (
-    <PrintCenteredValue data-field={field.id} $size={fittingSize(text, singleSize, width)}>
-      {field.marks ? <FieldValue field={field} content={content} /> : text}
+    <PrintCenteredValue ref={ref} data-field={field.id} $size={fittingSize(text, singleSize, width)}>
+      {field.marks ? <FieldValue field={field} content={content} isPlaced={isPlaced} /> : shown}
     </PrintCenteredValue>
   );
 }

@@ -23,7 +23,7 @@ export default defineConfig({
   projects: [
     {
       name: 'web',
-      testMatch: 'web.smoke.ts',
+      testMatch: ['web.smoke.ts', 'print.smoke.ts'],
       use: { browserName: 'chromium', headless: true, baseURL: `http://localhost:${webPort}` },
     },
     {

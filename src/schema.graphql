@@ -2083,6 +2083,7 @@ type UserPreferences {
   locale: String
   studioHintDismissed: Boolean
   measurementSystem: MeasurementSystem
+  paperFormat: PaperFormat
 }
 
 type ValidationError implements Error {
@@ -3131,6 +3132,7 @@ input UpdateMyPreferencesInput {
   locale: String
   studioHintDismissed: Boolean
   measurementSystem: MeasurementSystem
+  paperFormat: PaperFormat
 }
 
 input UpdateSessionLogInput {
@@ -3371,6 +3373,11 @@ enum NotificationKind {
   POLL_OPENED
   DATE_PROPOSED
   DATE_FIXED
+}
+
+enum PaperFormat {
+  A4
+  LETTER
 }
 
 enum RhythmKind {

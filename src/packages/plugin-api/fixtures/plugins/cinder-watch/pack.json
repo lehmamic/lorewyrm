@@ -443,6 +443,35 @@
             },
             "widget": "entries",
             "bind": "entries:tool"
+          },
+          {
+            "id": "belongings",
+            "label": {
+              "en": "Belongings",
+              "de": "Gepäck"
+            },
+            "widget": "inventory",
+            "bind": "inventory"
+          }
+        ]
+      },
+      {
+        "id": "jottings",
+        "label": {
+          "en": "Jottings",
+          "de": "Aufzeichnungen"
+        },
+        "tab": "kit",
+        "layout": "list",
+        "fields": [
+          {
+            "id": "notes",
+            "label": {
+              "en": "Notes",
+              "de": "Notizen"
+            },
+            "widget": "notes",
+            "bind": "notes"
           }
         ]
       }
@@ -559,6 +588,44 @@
                   "kind": "entries",
                   "bind": "entries:tool",
                   "columns": 2
+                }
+              ]
+            },
+            {
+              "id": "belongings",
+              "x": 20,
+              "y": 620,
+              "width": 270,
+              "height": 160,
+              "label": {
+                "en": "Belongings",
+                "de": "Gepäck"
+              },
+              "parts": [
+                {
+                  "kind": "inventory"
+                }
+              ]
+            },
+            {
+              "id": "notes",
+              "x": 310,
+              "y": 620,
+              "width": 270,
+              "height": 160,
+              "label": {
+                "en": "Notes",
+                "de": "Notizen"
+              },
+              "parts": [
+                {
+                  "kind": "text",
+                  "fields": [
+                    {
+                      "id": "notes",
+                      "bind": "texts.notes"
+                    }
+                  ]
                 }
               ]
             }

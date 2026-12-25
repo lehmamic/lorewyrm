@@ -1,12 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
-import { Languages, Ruler, SunMoon } from 'lucide-react';
+import { FileText, Languages, Ruler, SunMoon } from 'lucide-react';
 import { useMemo } from 'react';
 
-import { Theme } from '@lorewyrm/design-system';
+import { PaperFormat, Theme } from '@lorewyrm/design-system';
 
 import { type Locale, localeNames, locales } from '../../i18n/locale';
 import { MeasurementSystem } from '../../measures/measurement-system';
 import { useMeasurementSystemOptions } from '../../measures/use-measurement-system-options';
+import { usePaperFormatOptions } from '../../preferences/use-paper-format-options';
 import { useUserPreferences } from '../../preferences/user-preferences-context';
 import { useThemeOptions } from '../../shell/use-theme-options';
 import {
@@ -19,9 +20,10 @@ import {
 
 export function useAppearanceCommands(): AppCommand[] {
   const { t } = useLingui();
-  const { setTheme, setLocale, setMeasurementSystem } = useUserPreferences();
+  const { setTheme, setLocale, setMeasurementSystem, setPaperFormat } = useUserPreferences();
   const themeOptions = useThemeOptions();
   const measurementSystemOptions = useMeasurementSystemOptions();
+  const paperFormatOptions = usePaperFormatOptions();
 
   return useMemo(
     (): AppCommand[] => [
@@ -106,7 +108,43 @@ export function useAppearanceCommands(): AppCommand[] {
             ),
         },
       },
+      {
+        id: 'appearance.paper',
+        title: t`Switch paper size`,
+        section: AppCommandSection.Appearance,
+        effect: AppCommandEffect.Change,
+        icon: <FileText aria-hidden />,
+        parameters: {
+          type: 'object',
+          properties: { paper: { type: 'string', title: t`Paper size`, enum: Object.values(PaperFormat) } },
+          required: ['paper'],
+        },
+        isAvailable: true,
+        run: ({ paper }) => setPaperFormat(paper as PaperFormat),
+        search: {
+          kind: AppCommandSearchKind.List,
+          group: AppCommandGroup.Commands,
+          load: () =>
+            Promise.resolve(
+              paperFormatOptions.map(({ value, label }) => ({
+                key: value,
+                title: t`Paper size: ${label}`,
+                icon: <FileText aria-hidden />,
+                parameters: { paper: value },
+              })),
+            ),
+        },
+      },
     ],
-    [measurementSystemOptions, setLocale, setMeasurementSystem, setTheme, t, themeOptions],
+    [
+      measurementSystemOptions,
+      paperFormatOptions,
+      setLocale,
+      setMeasurementSystem,
+      setPaperFormat,
+      setTheme,
+      t,
+      themeOptions,
+    ],
   );
 }

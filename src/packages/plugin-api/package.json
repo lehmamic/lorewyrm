@@ -1,6 +1,6 @@
 {
   "name": "@lorewyrm/plugin-api",
-  "version": "1.23.1",
+  "version": "1.23.2",
   "private": true,
   "description": "Contract, host scripts and test kit for Lorewyrm rule system plugins",
   "license": "MIT",

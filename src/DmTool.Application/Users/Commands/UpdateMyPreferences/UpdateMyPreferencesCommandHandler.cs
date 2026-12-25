@@ -23,6 +23,7 @@ public sealed class UpdateMyPreferencesCommandHandler(
                 command.Locale,
                 command.StudioHintDismissed,
                 command.MeasurementSystem,
+                command.PaperFormat,
                 clock.GetCurrentInstant()))
         {
             await repository.SaveAsync(preferences, cancellationToken);

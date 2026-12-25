@@ -23,7 +23,7 @@ import { repository } from './instance.ts';
 import { people } from './issuer.ts';
 import { type Recorder, renderRequest } from './recorder.ts';
 import type { StepResult } from './report.ts';
-import type { Surface, SurfaceName } from './surface.ts';
+import type { PageSize, Surface, SurfaceName } from './surface.ts';
 
 // Without a surface no step may need a page.
 export type StepContext = ApiContext & { surface?: Surface; mailUrl: string };
@@ -294,7 +294,65 @@ function findCutOffContent(page: Page): Promise<{ containers: number; cutOff: st
   });
 }
 
-async function checkPaper(context: PageContext, pages: number | undefined): Promise<StepOutput | void> {
+function findSmallText(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const smallest = 6;
+    const tolerance = 0.01;
+    return [...document.querySelectorAll('[data-print-paper], [data-print-paper] *')].flatMap((element) => {
+      const range = document.createRange();
+      const text = [...element.childNodes]
+        .filter((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim())
+        .filter((node) => {
+          range.selectNodeContents(node);
+          return range.getClientRects().length > 0;
+        })
+        .map((node) => node.textContent!.trim())
+        .join(' ');
+      const { fontSize, visibility } = getComputedStyle(element);
+      const points = parseFloat(fontSize) * 0.75;
+      const isSmall = text !== '' && visibility === 'visible' && points < smallest - tolerance;
+      return isSmall ? [`"${text.slice(0, 40)}" ${Number(points.toFixed(2))} pt`] : [];
+    });
+  });
+}
+
+const paperSizes = { A4: { width: 210, height: 297 }, Letter: { width: 215.9, height: 279.4 } } as const;
+
+type Paper = keyof typeof paperSizes;
+
+function isPaper(value: string): value is Paper {
+  return Object.hasOwn(paperSizes, value);
+}
+
+function paperOf({ width, height }: PageSize): Paper | undefined {
+  const tolerance = 1;
+  return Object.keys(paperSizes)
+    .filter(isPaper)
+    .find(
+      (paper) =>
+        Math.abs(paperSizes[paper].width - width) <= tolerance &&
+        Math.abs(paperSizes[paper].height - height) <= tolerance,
+    );
+}
+
+function checkPageSizes(sizes: PageSize[], paper: Paper | undefined) {
+  const expected = paper ?? (sizes[0] && paperOf(sizes[0]));
+  const wrong = sizes.flatMap((size, index) =>
+    expected && paperOf(size) === expected
+      ? []
+      : [`page ${index + 1} is ${size.width.toFixed(1)} x ${size.height.toFixed(1)} mm`],
+  );
+  if (wrong.length > 0) {
+    throw new CliError(
+      `Not ${expected ?? 'A4 or Letter'}: ${wrong.join(', ')}.`,
+      'Set the paper of the print view with "@page { size }", the same on every page.',
+    );
+  }
+}
+
+type PaperCheck = { pages: number; paper: Paper | undefined };
+
+async function checkPaper(context: PageContext, expected: PaperCheck | undefined): Promise<StepOutput | void> {
   const { page, surface } = context;
   await settle(context);
   await expect(page.locator('[data-print-paper]').first()).toBeVisible({ timeout });
@@ -317,32 +375,45 @@ async function checkPaper(context: PageContext, pages: number | undefined): Prom
     if (cutOff.length > 0) {
       throw new Error(`Cut off on the paper:\n${cutOff.map((entry) => `- ${entry}`).join('\n')}`);
     }
+    const small = await findSmallText(page);
+    if (small.length > 0) {
+      throw new CliError(
+        `Smaller than 6 pt on the paper:\n${small.map((entry) => `- ${entry}`).join('\n')}`,
+        'Give these texts at least 6 pt in print media.',
+      );
+    }
   } finally {
     await page.emulateMedia({ media: null });
   }
-  if (pages === undefined) {
+  if (expected === undefined) {
     return;
   }
-  if (!surface.countPrintedPages) {
+  if (!surface.printPages) {
     return { text: `     pages not counted: there is no PDF with --on ${surface.name}` };
   }
-  for (const format of ['A4', 'Letter'] as const) {
-    const printed = await surface.countPrintedPages(format);
-    if (printed !== pages) {
-      throw new CliError(
-        `Pages on ${format}: ${printed}, not ${pages}.`,
-        'Look for what spills onto another page, or change the number when the layout changed on purpose.',
-      );
-    }
+  const sizes = await surface.printPages();
+  if (sizes.length !== expected.pages) {
+    throw new CliError(
+      `Pages in the PDF: ${sizes.length}, not ${expected.pages}.`,
+      'Look for what spills onto another page, or change the number when the layout changed on purpose.',
+    );
   }
+  checkPageSizes(sizes, expected.paper);
 }
 
 function parsePaper(tokens: string[]): Run {
-  const pages = tokens.length > 0 ? Number(takeValue(tokens)) : undefined;
-  if (pages !== undefined && !(Number.isInteger(pages) && pages > 0)) {
+  if (tokens.length === 0) {
+    return (context) => checkPaper(context, undefined);
+  }
+  const pages = Number(takeValue(tokens));
+  if (!(Number.isInteger(pages) && pages > 0)) {
     throw new Error('The number of pages is a whole number above 0.');
   }
-  return (context) => checkPaper(context, pages);
+  const paper = tokens.length > 0 ? takeValue(tokens) : undefined;
+  if (paper !== undefined && !isPaper(paper)) {
+    throw new Error(`The paper is ${Object.keys(paperSizes).join(' or ')}, not "${paper}".`);
+  }
+  return (context) => checkPaper(context, { pages, paper });
 }
 
 async function describePage({ page, person }: PageContext): Promise<StepOutput> {
@@ -970,8 +1041,8 @@ export const verbs: Record<string, Verb> = {
   },
   paper: {
     group: 'Check',
-    usage: 'paper [<pages>]',
-    summary: 'the print view: nothing cut off, so many pages',
+    usage: 'paper [<pages> [A4|Letter]]',
+    summary: 'the print view: nothing cut off or under 6 pt, so many pages of this size',
     parse: parsePaper,
   },
   graphql: {
@@ -1168,7 +1239,8 @@ Name        "part of the name", ="the exact name" or /a regular expression/
 Expected    "part of the text" or /a regular expression/, always the last part of the step
 
 page        tries every width from 375 to 1920 px, the Studio only 1024 px. The steps after a failed one still run.
-paper       counts the pages of the PDF on A4 and Letter, only in the web app.
+paper       with a number counts the pages of the PDF, printed with the page size of the document. All are A4
+            or all Letter, with a format they are that one. There is a PDF only in the web app.
 offline     lasts until "online", a failed step, or a drive with another feature name. Do not reload meanwhile: the web
             app cannot, the Studio stays offline and logs errors for what it cannot load.
 

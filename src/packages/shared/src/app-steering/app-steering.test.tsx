@@ -120,6 +120,7 @@ describe('commands for the agent', () => {
         .sort();
     expect(idsOf('change')).toEqual([
       'appearance.language',
+      'appearance.paper',
       'appearance.theme',
       'appearance.units',
       'article.create',

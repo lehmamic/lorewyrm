@@ -9,6 +9,7 @@ internal sealed record UserPreferencesDocument(
     string? Locale,
     bool? StudioHintDismissed,
     MeasurementSystem? MeasurementSystem,
+    PaperFormat? PaperFormat,
     Instant? UpdatedAt)
 {
     public const string CollectionName = "userPreferences";
@@ -20,8 +21,9 @@ internal sealed record UserPreferencesDocument(
             preferences.Locale,
             preferences.StudioHintDismissed,
             preferences.MeasurementSystem,
+            preferences.PaperFormat,
             preferences.UpdatedAt);
 
     public UserPreferences ToUserPreferences() =>
-        new(Id, Theme, Locale, StudioHintDismissed, MeasurementSystem, UpdatedAt);
+        new(Id, Theme, Locale, StudioHintDismissed, MeasurementSystem, PaperFormat, UpdatedAt);
 }

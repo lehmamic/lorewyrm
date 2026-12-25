@@ -74,7 +74,8 @@ fails without it. A new feature needs its journey in the map.
 
 After a change in the plugin API, the plugin worker (`src/packages/plugin-host-worker/`), a fixture plugin, `rule-plugins.json` or `lorewyrm inspect`
 also run `npm run build` and `npm run smoke`: the golden cases of every plugin in the built worker of the web app and the Studio, and the report
-of `inspect`. It needs no launch.
+of `inspect`. It needs no launch. It also prints a full character sheet, so run it after a change in
+`src/packages/shared/src/print/sheet/` too.
 
 ## The command line
 

@@ -13,6 +13,7 @@ import { PluginDisplay } from '../../plugin-display/plugin-display';
 import { PluginDisplaySurface } from '../../plugin-display/plugin-display-surface';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { PrintReady } from '../print-document-context';
+import { usePrintFormat } from '../print-format-context';
 import { PrintMessage } from '../print-message';
 import { useFontsReady } from '../use-fonts-ready';
 import type { printEntryCards_entries$key } from './__generated__/printEntryCards_entries.graphql';
@@ -41,6 +42,7 @@ export function PrintEntryCards({
   theme,
 }: PrintEntryCardsProps) {
   const { t } = useLingui();
+  const format = usePrintFormat();
   const { locale } = useLocale();
   const localize = useLocalize();
   const contentOf = useEntryContent();
@@ -136,7 +138,7 @@ export function PrintEntryCards({
 
   return (
     <PluginDisplay theme={theme} surface={PluginDisplaySurface.Print}>
-      <PrintPaper>
+      <PrintPaper format={format}>
         <PrintCardsRoot>
           {spells.length > 0 && <PrintCardGrid>{spells}</PrintCardGrid>}
           {others.length > 0 && <PrintCardGrid size={PrintCardSize.Wide}>{others}</PrintCardGrid>}

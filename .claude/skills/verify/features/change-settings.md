@@ -1,11 +1,12 @@
 # Change the settings of a person
 
-A person sets theme, language and units once for the web app and the Studio, and signs out.
+A person sets theme, language, units and paper size once for the web app and the Studio, and signs out.
 
 ## Sub-features
 
 - `settings-profile` shows name and address.
-- `settings-theme`, `settings-language` and `settings-units` are stored for the account.
+- `settings-theme`, `settings-language`, `settings-units` and `settings-paper` are stored for the account.
+- `settings-paper-print` every print view starts with the chosen paper, A4 as long as nothing is chosen.
 - `studio-agent-settings` belongs to the Studio on this computer.
 - `studio-updates` says whether the Studio can update itself.
 - `sign-out` ends the session.
@@ -13,14 +14,16 @@ A person sets theme, language and units once for the web app and the Studio, and
 ## How to get to it (user POV)
 
 - `Profile and settings`, then `Settings`. The same menu has theme, language and `Sign out`.
-- Command bar: `Go to settings`, `Switch theme…`, `Switch language…`, `Switch units…`.
+- Command bar: `Go to settings`, `Switch theme…`, `Switch language…`, `Switch units…`,
+  `Switch paper size…`.
 - Studio: `Agent settings` in the panel of the agent.
 
 ## Driving it with verify.ts
 
 Preconditions: a fresh launch. No other journey of `gm` runs at the same time, because the language changes.
 
-- **Change them.** The page is German at once and after a reload.
+- **Change them.** The page is German at once and after a reload. Before the first choice no paper is stored and A4 is
+  chosen.
 
 ```steps gm
 signin
@@ -32,6 +35,10 @@ text region "Profile" "gm@verify.example"
 click in navigation "Settings sections" link "Appearance"
 click radio "Dark"
 click radio "Metric"
+checked radio "A4"
+graphql { myPreferences { paperFormat } }
+answer /"paperFormat":\s*null/
+click radio "Letter"
 click combobox "Language"
 click option "Deutsch"
 see h1 "Einstellungen"
@@ -39,11 +46,13 @@ settle
 reload
 see h1 "Einstellungen"
 text combobox "Sprache" "Deutsch"
+checked radio "Letter"
 shot german-dark
-graphql { myPreferences { theme locale measurementSystem } }
+graphql { myPreferences { theme locale measurementSystem paperFormat } }
 answer "DARK"
 answer /"locale":\s*"de"/
 answer "METRIC"
+answer /"paperFormat":\s*"LETTER"/
 ```
 
 - **Units.** The range of a spell is shown in meters.
@@ -62,6 +71,39 @@ see in complementary "Tool: Compendium" text "18 m"
 click in complementary "Tool: Compendium" button ="Close"
 ```
 
+- **A print view** starts with the chosen paper.
+
+```steps gm
+goto /
+click link /^The Dimming Lamps/
+click in navigation "Campaign modes" link "Plan"
+click in navigation "Planning" link "Stat blocks"
+click link /^Wax Guard/
+click link "Print card"
+see h1 "Print view"
+checked radio "Letter"
+paper 1 Letter
+shot print-preferred-letter
+```
+
+- **The command bar** chooses the paper as well.
+
+```steps gm
+goto /settings/appearance
+checked radio "Letter"
+press "ControlOrMeta+Shift+p"
+type "paper size"
+click option "Paper size: A4"
+checked radio "A4"
+press "ControlOrMeta+Shift+p"
+type "paper size"
+click option "Paper size: Letter"
+checked radio "Letter"
+settle
+graphql { myPreferences { paperFormat } }
+answer /"paperFormat":\s*"LETTER"/
+```
+
 - **The same account in the Studio,** with the settings that exist only there.
 
 ```steps gm on studio
@@ -73,6 +115,18 @@ fill in complementary "Tool: Compendium" searchbox "Search the compendium" "embe
 click in complementary "Tool: Compendium" button /Ember Dart/
 see in complementary "Tool: Compendium" text "18 m"
 click in complementary "Tool: Compendium" button ="Close"
+goto /settings/appearance
+checked radio "Letter"
+goto /
+click link /^The Dimming Lamps/
+click in navigation "Campaign modes" link "Plan"
+click in navigation "Planning" link "Stat blocks"
+click link /^Wax Guard/
+click link "Print card"
+see h1 "Print view"
+checked radio "Letter"
+paper 1 Letter
+shot studio-print-letter
 goto /settings/agent
 see button /^Claude.*In use/
 click combobox "Access to files"
@@ -95,11 +149,13 @@ see text "Only the installed app for macOS updates itself."
 goto /settings/appearance
 click radio "Imperial"
 click radio "System"
+click radio "A4"
 settle
-graphql { myPreferences { theme locale measurementSystem } }
+graphql { myPreferences { theme locale measurementSystem paperFormat } }
 answer "SYSTEM"
 answer /"locale":\s*"en"/
 answer "IMPERIAL"
+answer /"paperFormat":\s*"A4"/
 click in navigation "Settings sections" link "Account"
 click button "Sign out"
 see button "Sign in"
@@ -111,7 +167,8 @@ signin
 ## Gotchas
 
 - `signin` knows only the English names. When the journey stops in German, launch again.
-- Before the first choice no units are stored, and the app shows feet for English.
+- Before the first choice no units and no paper are stored. The app shows feet for English and prints on A4.
+- The Studio has no PDF to count: `paper` checks there what is cut off or too small, not the size of the page.
 - `Notifications` are kept on the device only and send nothing yet.
 - The menu of the language closes when the pointer jumps. Use the settings page.
 - Signing out in the Studio ends all sessions of the agent.

@@ -1,6 +1,10 @@
 import { styled } from 'next-yak';
 
-export const PrintPaperRoot = styled.div`
+export const PrintPaperRoot = styled.div<{ $width: number; $height: number; $pageHeight: number }>`
+  --print-area-width: ${({ $width }) => `${$width}mm`};
+  --print-area-height: ${({ $height }) => `${$height}mm`};
+  --print-page-height: ${({ $pageHeight }) => `${$pageHeight}mm`};
+
   color-scheme: light;
   print-color-adjust: exact;
 

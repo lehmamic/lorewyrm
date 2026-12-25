@@ -4,12 +4,12 @@ namespace DmTool.IntegrationTests.Api;
 
 public sealed class UserPreferencesApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
-    private const string Query = "{ myPreferences { theme locale studioHintDismissed measurementSystem } }";
+    private const string Query = "{ myPreferences { theme locale studioHintDismissed measurementSystem paperFormat } }";
 
     private const string Mutation = """
         mutation ($input: UpdateMyPreferencesInput!) {
           updateMyPreferences(input: $input) {
-            preferences { theme locale studioHintDismissed measurementSystem }
+            preferences { theme locale studioHintDismissed measurementSystem paperFormat }
             errors { ... on ValidationError { message } }
           }
         }
@@ -57,6 +57,24 @@ public sealed class UserPreferencesApiTests(ApiFactory factory) : IClassFixture<
 
         Assert.Equal("METRIC", (await client.GraphQLAsync(Query)).GetProperty("data").GetProperty("myPreferences")
             .GetProperty("measurementSystem").GetString());
+    }
+
+    [Fact]
+    public async Task StoresThePaperFormatAndHasNoneWithoutAChoice()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+
+        var first = await UpdateAsync(client, new { theme = "DARK" });
+        Assert.Equal(JsonValueKind.Null, first.GetProperty("preferences").GetProperty("paperFormat").ValueKind);
+
+        await UpdateAsync(client, new { paperFormat = "A4" });
+        var changed = await UpdateAsync(client, new { paperFormat = "LETTER" });
+        Assert.Equal("LETTER", changed.GetProperty("preferences").GetProperty("paperFormat").GetString());
+
+        await UpdateAsync(client, new { theme = "LIGHT" });
+
+        Assert.Equal("LETTER", (await client.GraphQLAsync(Query)).GetProperty("data").GetProperty("myPreferences")
+            .GetProperty("paperFormat").GetString());
     }
 
     [Fact]

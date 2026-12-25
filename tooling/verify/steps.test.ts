@@ -82,12 +82,19 @@ describe('parseSteps', () => {
     ['trace pause', /neither start nor stop.*trace stop <name>/],
     ['page', /missing its last value.*page <path>/],
     ['page / /characters', /Not understood at the end/],
-    ['paper two', /whole number.*paper \[<pages>\]/],
+    ['paper two', /whole number.*paper \[<pages> \[A4\|Letter\]\]/],
     ['paper 0', /whole number/],
-    ['paper 1 2', /Not understood at the end/],
+    ['paper 1 2', /The paper is A4 or Letter, not "2"/],
+    ['paper 1 a4', /The paper is A4 or Letter, not "a4"/],
+    ['paper A4', /whole number/],
+    ['paper 1 A4 Letter', /Not understood at the end/],
     ['offline now', /Not understood at the end/],
   ])('refuses "%s"', (line, message) => {
     expect(() => parseSteps(line)).toThrow(message);
+  });
+
+  it('takes a number of pages and a paper size', () => {
+    expect(parseSteps('paper\npaper 2\npaper 2 A4\npaper 1 Letter')).toHaveLength(4);
   });
 
   it('goes on after a failed page and after no other step', () => {

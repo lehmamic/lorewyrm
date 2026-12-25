@@ -6,13 +6,11 @@ import { isImpossible, rollValue } from '../../character-sheet/roll-circumstance
 import { missingValue } from '../../character-sheet/widgets/widget-props';
 import { useMeasures } from '../../measures/use-measures';
 import { PrintRollShort } from './print-circumstances';
-import { PrintTable } from './print-table';
+import { PrintTable, type PrintTableSize } from './print-table';
 
-type PrintAttacksProps = {
+type PrintAttacksProps = PrintTableSize & {
   label: string;
   attacks: readonly RollDescription[];
-  rowHeight: number;
-  rowCount?: number;
 };
 
 export function PrintAttacks({ label, attacks, ...size }: PrintAttacksProps) {

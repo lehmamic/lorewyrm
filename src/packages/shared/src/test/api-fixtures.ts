@@ -583,6 +583,7 @@ export type FixtureApiOptions = {
     locale: string | null;
     studioHintDismissed: boolean | null;
     measurementSystem: string | null;
+    paperFormat: string | null;
   };
   onMutation?: MutationHandler;
   onQuery?: (name: string, variables: Record<string, unknown>) => Record<string, unknown>;
@@ -609,7 +610,13 @@ export function createFixtureApi({
   books = booksFixture,
   bookOwners = [],
   isAdministrator = false,
-  preferences = { theme: 'DARK', locale: 'en', studioHintDismissed: null, measurementSystem: null },
+  preferences = {
+    theme: 'DARK',
+    locale: 'en',
+    studioHintDismissed: null,
+    measurementSystem: null,
+    paperFormat: null,
+  },
   onMutation,
   onQuery,
 }: FixtureApiOptions = {}) {

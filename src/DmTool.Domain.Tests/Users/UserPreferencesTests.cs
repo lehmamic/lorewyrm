@@ -12,7 +12,7 @@ public sealed class UserPreferencesTests
     {
         var preferences = UserPreferences.For(UserId.New());
 
-        Assert.True(preferences.Change(UserTheme.Light, "de", null, null, Now));
+        Assert.True(preferences.Change(UserTheme.Light, "de", null, null, null, Now));
 
         Assert.Equal(UserTheme.Light, preferences.Theme);
         Assert.Equal("de", preferences.Locale);
@@ -22,10 +22,10 @@ public sealed class UserPreferencesTests
     [Fact]
     public void KeepsAFieldWithoutAValue()
     {
-        var preferences = new UserPreferences(UserId.New(), UserTheme.Light, "de", null, null, Now);
+        var preferences = new UserPreferences(UserId.New(), UserTheme.Light, "de", null, null, null, Now);
 
-        Assert.True(preferences.Change(UserTheme.Dark, null, null, null, Now));
-        Assert.True(preferences.Change(null, "en", null, null, Now));
+        Assert.True(preferences.Change(UserTheme.Dark, null, null, null, null, Now));
+        Assert.True(preferences.Change(null, "en", null, null, null, Now));
 
         Assert.Equal(UserTheme.Dark, preferences.Theme);
         Assert.Equal("en", preferences.Locale);
@@ -34,10 +34,10 @@ public sealed class UserPreferencesTests
     [Fact]
     public void ReportsNoChangeForTheSameValues()
     {
-        var preferences = new UserPreferences(UserId.New(), UserTheme.Light, "de", null, null, Now);
+        var preferences = new UserPreferences(UserId.New(), UserTheme.Light, "de", null, null, null, Now);
 
-        Assert.False(preferences.Change(UserTheme.Light, "de", null, null, Now + Duration.FromHours(1)));
-        Assert.False(preferences.Change(null, null, null, null, Now + Duration.FromHours(1)));
+        Assert.False(preferences.Change(UserTheme.Light, "de", null, null, null, Now + Duration.FromHours(1)));
+        Assert.False(preferences.Change(null, null, null, null, null, Now + Duration.FromHours(1)));
         Assert.Equal(Now, preferences.UpdatedAt);
     }
 
@@ -47,9 +47,9 @@ public sealed class UserPreferencesTests
         var preferences = UserPreferences.For(UserId.New());
 
         Assert.Null(preferences.StudioHintDismissed);
-        Assert.True(preferences.Change(null, null, true, null, Now));
-        Assert.False(preferences.Change(null, null, true, null, Now + Duration.FromHours(1)));
-        Assert.True(preferences.Change(UserTheme.Dark, null, null, null, Now));
+        Assert.True(preferences.Change(null, null, true, null, null, Now));
+        Assert.False(preferences.Change(null, null, true, null, null, Now + Duration.FromHours(1)));
+        Assert.True(preferences.Change(UserTheme.Dark, null, null, null, null, Now));
 
         Assert.True(preferences.StudioHintDismissed);
     }
@@ -60,13 +60,28 @@ public sealed class UserPreferencesTests
         var preferences = UserPreferences.For(UserId.New());
 
         Assert.Null(preferences.MeasurementSystem);
-        Assert.True(preferences.Change(null, null, null, MeasurementSystem.Metric, Now));
-        Assert.False(preferences.Change(null, null, null, MeasurementSystem.Metric, Now + Duration.FromHours(1)));
-        Assert.True(preferences.Change(UserTheme.Dark, null, null, null, Now));
+        Assert.True(preferences.Change(null, null, null, MeasurementSystem.Metric, null, Now));
+        Assert.False(preferences.Change(null, null, null, MeasurementSystem.Metric, null, Now + Duration.FromHours(1)));
+        Assert.True(preferences.Change(UserTheme.Dark, null, null, null, null, Now));
         Assert.Equal(MeasurementSystem.Metric, preferences.MeasurementSystem);
 
-        Assert.True(preferences.Change(null, null, null, MeasurementSystem.Imperial, Now));
+        Assert.True(preferences.Change(null, null, null, MeasurementSystem.Imperial, null, Now));
         Assert.Equal(MeasurementSystem.Imperial, preferences.MeasurementSystem);
+    }
+
+    [Fact]
+    public void ChangesThePaperFormatAndKeepsItWithoutAValue()
+    {
+        var preferences = UserPreferences.For(UserId.New());
+
+        Assert.Null(preferences.PaperFormat);
+        Assert.True(preferences.Change(null, null, null, null, PaperFormat.A4, Now));
+        Assert.False(preferences.Change(null, null, null, null, PaperFormat.A4, Now + Duration.FromHours(1)));
+        Assert.True(preferences.Change(UserTheme.Dark, null, null, null, null, Now));
+        Assert.Equal(PaperFormat.A4, preferences.PaperFormat);
+
+        Assert.True(preferences.Change(null, null, null, null, PaperFormat.Letter, Now));
+        Assert.Equal(PaperFormat.Letter, preferences.PaperFormat);
     }
 
     [Theory]
@@ -86,7 +101,7 @@ public sealed class UserPreferencesTests
     {
         var preferences = UserPreferences.For(UserId.New());
 
-        Assert.Throws<DomainException>(() => preferences.Change(UserTheme.Light, locale, null, null, Now));
+        Assert.Throws<DomainException>(() => preferences.Change(UserTheme.Light, locale, null, null, null, Now));
         Assert.Null(preferences.Theme);
     }
 }

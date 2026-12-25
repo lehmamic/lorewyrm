@@ -116,7 +116,13 @@ function setUp({ character = {}, path: at = path, routes, locale, refusal, stats
     locale,
     createPluginHost: () => createTestPluginHost([], stats ? { deriveStats: () => Promise.resolve(stats) } : {}),
     fetchGraphQL: createFixtureApi({
-      preferences: { theme: 'DARK', locale: locale ?? 'en', studioHintDismissed: null, measurementSystem: null },
+      preferences: {
+        theme: 'DARK',
+        locale: locale ?? 'en',
+        studioHintDismissed: null,
+        measurementSystem: null,
+        paperFormat: null,
+      },
       campaigns: [
         campaignFixture({
           ruleSystem: { __typename: 'RuleSystem', id: 'dnd-2024', name: 'Rules' },

@@ -4,8 +4,9 @@ export const PreferenceField = {
   Theme: 'theme' as PreferenceField,
   Locale: 'locale' as PreferenceField,
   MeasurementSystem: 'measurementSystem' as PreferenceField,
+  PaperFormat: 'paperFormat' as PreferenceField,
 };
-export type PreferenceField = 'theme' | 'locale' | 'measurementSystem';
+export type PreferenceField = 'theme' | 'locale' | 'measurementSystem' | 'paperFormat';
 
 export const unsavedPreferencesStorageKey = 'dm-tool-unsaved-preferences';
 

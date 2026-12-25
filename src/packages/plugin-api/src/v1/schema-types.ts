@@ -1156,7 +1156,7 @@ export interface PrintPart {
    */
   rolls?: Slug[];
   /**
-   * Kinds attacks and spells: number of lines. More go to another page.
+   * Kinds attacks and spells: number of lines to show at least, blank ones included. A longer list makes room as the README says under Print.
    */
   rows?: number;
   /**

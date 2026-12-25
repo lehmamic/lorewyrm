@@ -11,6 +11,7 @@ const preferencesQuery = graphql`
       locale
       studioHintDismissed
       measurementSystem
+      paperFormat
     }
   }
 `;

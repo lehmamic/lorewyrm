@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '../../test/axe';
+import { PaperFormat, printAreas } from './paper-format';
 import { PrintCard, PrintCardGrid } from './print-card';
 import { PrintCardSize } from './print-card-size';
 import { PrintFrame } from './print-frame';
@@ -15,8 +16,8 @@ import { PrintPaper } from './print-paper';
 describe('PrintPage and PrintFrame', () => {
   it.each(Object.values(PrintFrameShape))('names a %s by its label', async (shape) => {
     const { container } = render(
-      <PrintPaper>
-        <PrintPage label="Page 1" width={200} height={300}>
+      <PrintPaper format={PaperFormat.A4}>
+        <PrintPage label="Page 1" scale={{ text: 1, x: 1, y: 1 }} footer="Attribution">
           <PrintFrame x={10} y={20} width={80} height={40} shape={shape} label="Armor Class">
             16
           </PrintFrame>
@@ -26,7 +27,23 @@ describe('PrintPage and PrintFrame', () => {
 
     expect(screen.getByRole('region', { name: 'Page 1' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Armor Class' })).toHaveTextContent('16');
+    expect(screen.getByRole('region', { name: 'Page 1' })).toHaveTextContent('Attribution');
     await expectNoAxeViolations(container);
+  });
+});
+
+describe('PrintPaper', () => {
+  it.each(Object.values(PaperFormat))('offers the printable area of %s to what it prints', (format) => {
+    render(
+      <PrintPaper format={format}>
+        <p>Sheet</p>
+      </PrintPaper>,
+    );
+
+    const paper = getComputedStyle(screen.getByText('Sheet').parentElement!);
+    const { width, height } = printAreas[format];
+    expect(paper.getPropertyValue('--print-area-width')).toBe(`${width}mm`);
+    expect(paper.getPropertyValue('--print-area-height')).toBe(`${height}mm`);
   });
 });
 

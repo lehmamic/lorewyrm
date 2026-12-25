@@ -78,6 +78,7 @@ export {
 } from './components/data-display/slot-grid';
 export { SortableList, type SortableListItem, type SortableListProps } from './components/data-display/sortable-list';
 export { Stat, type StatProps } from './components/data-display/stat';
+export { StatusMark, type StatusMarkProps } from './components/data-display/status-mark';
 export {
   Table,
   TableBody,
@@ -148,6 +149,7 @@ export { ImageCropper, type ImageCropperProps } from './components/forms/image-c
 export { ImagePicker, type ImagePickerProps } from './components/forms/image-picker';
 export { Input, type InputProps } from './components/forms/input';
 export { Label, type LabelProps } from './components/forms/label';
+export { LevelStepper, type LevelStepperProps } from './components/forms/level-stepper';
 export { MarkdownEditor, type MarkdownEditorProps } from './components/forms/markdown-editor';
 export { MarkdownField, type MarkdownFieldProps } from './components/forms/markdown-field';
 export { MarkdownFieldMode } from './components/forms/markdown-field-mode';
@@ -194,6 +196,7 @@ export {
   type ToggleChipGroupProps,
   type ToggleChipProps,
 } from './components/forms/toggle-chip';
+export { ToggleTile, type ToggleTileProps } from './components/forms/toggle-tile';
 export {
   AppShell,
   AppShellActions,

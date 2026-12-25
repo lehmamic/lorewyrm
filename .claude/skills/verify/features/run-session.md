@@ -10,6 +10,7 @@ reload, and start the session log.
 - `scene-run` starts with a scene, goes on to the next one and keeps the path and the live notes.
 - `log-draft` fills a new log with the scenes and the live notes.
 - `fight-run` rolls initiative, starts rounds and records damage.
+- `fight-conditions` switches conditions of a monster and of a character, with levels and descriptions.
 - `fight-persist` restores the running fight after a reload.
 - `fight-end` marks the encounter as played.
 
@@ -103,6 +104,37 @@ click button "Next turn"
 see text /^Round 2/
 ```
 
+- **Conditions of a monster.** Several in one opening, a level up and down, and what one does. They are there again after a reload, and the
+  second guard has none.
+
+```steps gm
+click in listitem "Wax Guard 1" button "Add a condition"
+see dialog "Conditions of Wax Guard 1"
+click button ="Prone"
+click button "Raise Exhaustion"
+click button "Raise Exhaustion"
+pressed button ="Prone"
+pressed button ="Exhaustion"
+see text "Exhaustion: level 2 of 6"
+click button "Lower Exhaustion"
+see text "Exhaustion: level 1 of 6"
+press "Escape"
+gone dialog "Conditions of Wax Guard 1"
+focused in listitem "Wax Guard 1" button "Change conditions"
+click in list "Conditions of Wax Guard 1" button "Details of Prone"
+see complementary "Tool: Details"
+see in complementary "Tool: Details" h2 "Prone"
+click in complementary "Tool: Details" button "Close"
+gone complementary "Tool: Details"
+settle
+reload
+see in list "Conditions of Wax Guard 1" button "Details of Prone"
+see in list "Conditions of Wax Guard 1" button "Details of Exhaustion 1"
+see in listitem "Wax Guard 2" button "Add a condition"
+gone in listitem "Wax Guard 2" button "Change conditions"
+shot fight-conditions
+```
+
 - **Proof.** The fight survives a reload.
 
 ```steps gm
@@ -110,6 +142,59 @@ reload
 see text /^Round 2/
 text listitem "Wax Guard 1" /9\s*\/\s*13/
 shot fight
+```
+
+- **A character in the fight.** A character of the campaign joins the running fight. What changes in the tracker is on its sheet. It is deleted
+  again, so that the campaign has no characters for the journeys after this one.
+
+```steps gm
+graphql { myCampaigns { id name } }
+keep lamps myCampaigns "The Dimming Lamps" id
+graphql mutation { startCampaignCharacter(input: { campaignId: "<lamps>" }) { character { id } errors { ... on Error { message } } } }
+keep nils startCampaignCharacter character id
+graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<nils>", stepId: "details", state: $state, name: "Nils Tallow" }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"dnd-2024\",\"level\":1,\"values\":{\"str\":10,\"dex\":10,\"con\":10,\"int\":10,\"wis\":10,\"cha\":10},\"choices\":{\"dnd-2024:class:monk#skills\":{\"entries\":[\"dnd-2024:skill:acrobatics\",\"dnd-2024:skill:athletics\"]},\"dnd-2024:class:monk#tool\":{\"entries\":[\"dnd-2024:tool:alchemists-supplies\"]},\"create#languages\":{\"entries\":[\"dnd-2024:language:common-sign-language\",\"dnd-2024:language:draconic\"]},\"dnd-2024:feat:magic-initiate-cleric#cantrips\":{\"entries\":[\"dnd-2024:spell:guidance\",\"dnd-2024:spell:light\"]},\"dnd-2024:feat:magic-initiate-cleric#spellcasting-ability\":{\"options\":[\"int\"]},\"create#ability-method\":{\"options\":[\"roll\"]},\"create#rolled-scores\":{\"rolls\":[12,16,12,10,16,10],\"assign\":{\"str\":12,\"dex\":16,\"con\":12,\"int\":10,\"wis\":16,\"cha\":10}},\"dnd-2024:background:acolyte#ability-scores\":{\"assign\":{\"cha\":2,\"int\":1}},\"dnd-2024:feat:magic-initiate-cleric#level-1-spell\":{\"entries\":[\"dnd-2024:spell:guiding-bolt\"]},\"dnd-2024:class:monk#equipment\":{\"options\":[\"a\"]},\"dnd-2024:background:acolyte#equipment\":{\"options\":[\"b\"]}},\"entries\":[{\"id\":\"dnd-2024:class:monk\"},{\"id\":\"dnd-2024:background:acolyte\"},{\"id\":\"dnd-2024:species:dwarf\"}]}"}
+graphql mutation { completeCharacterWorkflow(input: { id: "<nils>" }) { errors { ... on Error { message } } } }
+answer "\"errors\": null"
+reload
+click button "Add new combatants"
+see list "Fighters of Nils Tallow"
+click in list "Fighters of Nils Tallow" button "Add a condition"
+see dialog "Conditions of Nils Tallow"
+click button ="Prone"
+click button "Raise Exhaustion"
+pressed button ="Prone"
+pressed button ="Exhaustion"
+shot tracker-overview
+press "Escape"
+see in list "Conditions of Nils Tallow" button "Details of Prone"
+see in list "Conditions of Nils Tallow" button "Details of Exhaustion 1"
+see in listitem "Wax Guard 2" button "Add a condition"
+settle
+goto /characters/<nils>
+see h1 "Nils Tallow"
+see button "Details of Prone"
+see button "Details of Exhaustion 1"
+click button "Change conditions"
+click button ="Prone"
+gone button "Details of Prone"
+press "Escape"
+settle
+click in navigation "Areas" link "Campaigns"
+click link /^The Dimming Lamps/
+see h1 "The Dimming Lamps"
+click in navigation "Campaign modes" link "Sessions"
+click first link /Session 1/
+click link "Run session"
+click tab "Initiative"
+see in list "Conditions of Nils Tallow" button "Details of Exhaustion 1"
+gone in list "Conditions of Nils Tallow" button "Details of Prone"
+click button "Take Nils Tallow out of the fight"
+see button "Bring Nils Tallow back"
+settle
+graphql mutation { deleteCharacter(input: { id: "<nils>" }) { errors { ... on Error { message } } } }
+answer "\"errors\": null"
+reload
+see listitem "Wax Guard 1"
 ```
 
 - **End the fight.** The encounter counts as played.
@@ -151,7 +236,7 @@ answer /"secret": "## Live notes\\n\\nThe miller lied about the keys."/
 
 ## Gotchas
 
-- Not driven: stepping back, an improvised note on the path, healing, conditions and reopening a fight.
+- Not driven: stepping back, an improvised note on the path, healing and reopening a fight.
 - The editors of the notes and of the log are no input fields: check them with `text`, not `value`.
 - The difficulty says `Not rated` because no finished character belongs to the campaign. That is no error.
 - All fighters of one group share an initiative, so with one group every `Next turn` starts a new round.

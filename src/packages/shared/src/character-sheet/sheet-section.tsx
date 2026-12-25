@@ -11,6 +11,7 @@ import type {
 import { HeaderLineHeading } from '../plugin-display/header-line.styled';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
+import { CardFields } from './card-fields';
 import { SectionLabelProvider } from './section-label';
 import { shownFields } from './sheet-content';
 import { SheetField } from './sheet-field';
@@ -36,23 +37,33 @@ type SheetSectionProps = SheetContext & { section: SheetSectionData; level: Shee
 
 const isFilled = (fields: readonly SheetFieldData[]) => fields.length > 0;
 
+const cardWidgets: ReadonlySet<SheetFieldData['widget']> = new Set(['number', 'stat', 'resource']);
+
 export function SheetSectionFields({ section, fields, isDense = false, ...context }: SheetSectionFieldsProps) {
   const localize = useLocalize();
 
   const isOfAbilities = fields.every(({ widget }) => widget === 'ability');
+  const isOfCards =
+    (section.layout ?? 'grid') === 'grid' && isFilled(fields) && fields.every(({ widget }) => cardWidgets.has(widget));
   const half = Math.ceil(fields.length / 2);
   const stacks = isOfAbilities
     ? [fields.slice(0, half), fields.slice(half)].filter(isFilled)
     : fields.map((one) => [one]);
   const field = (one: SheetFieldData) => <SheetField key={one.id} field={one} isDense={isDense} {...context} />;
 
-  return (
+  const content = (
+    <SectionLabelProvider value={localize(section.label)}>
+      {stacks.map((stack) =>
+        stack.length === 1 ? field(stack[0]!) : <FieldStack key={stack[0]!.id}>{stack.map(field)}</FieldStack>,
+      )}
+    </SectionLabelProvider>
+  );
+
+  return isOfCards ? (
+    <CardFields count={fields.length}>{content}</CardFields>
+  ) : (
     <SectionFields $layout={isOfAbilities ? 'stacks' : (section.layout ?? 'grid')} $isDense={isDense}>
-      <SectionLabelProvider value={localize(section.label)}>
-        {stacks.map((stack) =>
-          stack.length === 1 ? field(stack[0]!) : <FieldStack key={stack[0]!.id}>{stack.map(field)}</FieldStack>,
-        )}
-      </SectionLabelProvider>
+      {content}
     </SectionFields>
   );
 }

@@ -1,4 +1,4 @@
-import { Heart, Map as MapIcon, ScrollText, Shield, Sparkles, Swords, Trash2 } from 'lucide-react';
+import { Heart, Map as MapIcon, Moon, Pencil, ScrollText, Shield, Sparkles, Swords, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Avatar } from '../../src/components/core/avatar';
@@ -47,6 +47,7 @@ import { ProgressSize } from '../../src/components/data-display/progress-size';
 import { SlotGrid } from '../../src/components/data-display/slot-grid';
 import { SortableList } from '../../src/components/data-display/sortable-list';
 import { Stat } from '../../src/components/data-display/stat';
+import { StatusMark } from '../../src/components/data-display/status-mark';
 import {
   Table,
   TableBody,
@@ -59,7 +60,7 @@ import {
 } from '../../src/components/data-display/table';
 import { Tag } from '../../src/components/data-display/tag';
 import { SettingRow } from '../../src/components/layout/settings-layout';
-import { Example, ExampleTitle, Grid, Row, Section, SectionTitle, Stack } from '../showcase.styled';
+import { Example, ExampleTitle, Grid, NarrowCards, Row, Section, SectionTitle, Stack } from '../showcase.styled';
 
 const monsters = [
   { name: 'Goblin', type: 'Humanoid', challenge: '1/4', hitPoints: 7 },
@@ -230,6 +231,20 @@ export function DataDisplaySection() {
           <Stat icon={<Heart aria-hidden />} label="Hit Points" value="38 / 52" hint="Temporary 5" />
           <Stat icon={<Sparkles aria-hidden />} label="Spell Slots" value={4} />
         </Row>
+        <NarrowCards>
+          <Stat
+            label="Widerstandsfähigkeit gegen Unterströmungen"
+            value={12}
+            action={<IconButton label="Change resistance" tooltip={false} icon={<Pencil aria-hidden />} />}
+          />
+          <Stat
+            label="Initiative"
+            value="+5"
+            hint="Changed by hand"
+            action={<IconButton label="Change Initiative" tooltip={false} icon={<Pencil aria-hidden />} />}
+          />
+          <Stat label="Speed" value={9} />
+        </NarrowCards>
         <Stack>
           <Progress value={62} label="Experience" valueLabel="6200 of 10000 XP" />
           <Progress value={38} max={52} label="Hit Points" tone={Tone.Success} size={ProgressSize.Small} />
@@ -395,6 +410,23 @@ export function DataDisplaySection() {
               Reset
             </Button>
           )}
+        </Row>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Status Marks</ExampleTitle>
+        <Row>
+          <StatusMark
+            tone={Tone.Warning}
+            icon={<Moon aria-hidden />}
+            actionLabel="Details of Drowsy 2"
+            onClick={() => undefined}
+          >
+            Drowsy 2
+          </StatusMark>
+          <StatusMark tone={Tone.Warning} icon={<Sparkles aria-hidden />}>
+            Dazzled
+          </StatusMark>
         </Row>
       </Example>
 

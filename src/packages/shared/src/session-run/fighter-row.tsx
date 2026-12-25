@@ -14,7 +14,7 @@ import {
   Tone,
 } from '@lorewyrm/design-system';
 
-import { ConditionList } from '../character-sheet/condition-list';
+import { ConditionMarks } from '../character-sheet/condition-marks';
 import { useCoverUrl } from '../images/image-url-context';
 import type { EntryRef } from '../links/entry-ref';
 import { EntryRefLink } from '../links/entry-ref-link';
@@ -46,14 +46,14 @@ type FighterRowProps = {
 };
 
 function currentConditions({ conditions }: Fighter, rules: FightRules): Fighter['conditions'] {
-  const idOf = rules.conditions?.idOf;
-  if (!idOf) {
+  const of = rules.conditions?.of;
+  if (!of) {
     return conditions;
   }
   const saved = new Set(conditions.map(({ entryId }) => entryId));
   const shown = new Set<string>();
   return conditions.flatMap(({ entryId, level }) => {
-    const id = idOf(entryId);
+    const { id } = of(entryId);
     if (shown.has(id) || (id !== entryId && saved.has(id))) {
       return [];
     }
@@ -152,13 +152,10 @@ export function FighterRow({ fighter, label, reference, round, rules, onChange, 
             />
             {rules.conditions && (
               <FighterConditions>
-                <ConditionList
-                  isCompact
+                <ConditionMarks
                   label={t`Conditions of ${label}`}
                   active={currentConditions(fighter, rules)}
-                  options={rules.conditions.options}
-                  levels={rules.conditions.levels}
-                  nameOf={rules.conditions.nameOf}
+                  catalog={rules.conditions}
                   onChange={(entryId, level) =>
                     onChange(id, (current) =>
                       withCondition({ ...current, conditions: currentConditions(current, rules) }, entryId, level),

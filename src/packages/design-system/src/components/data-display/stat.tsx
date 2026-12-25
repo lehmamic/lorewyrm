@@ -12,15 +12,20 @@ export type StatProps = {
 };
 
 export function Stat({ label, value, icon, hint, action, className }: StatProps) {
+  const hasAction = Boolean(action);
+  const length = typeof value === 'string' || typeof value === 'number' ? String(value).length : 0;
+
   return (
-    <StatRoot className={className}>
+    <StatRoot className={className} $hasAction={hasAction}>
       <StatLabel>
         {icon}
         {label}
-        {action && <StatAction>{action}</StatAction>}
       </StatLabel>
-      <StatValue>{value}</StatValue>
+      <StatValue $hasAction={hasAction} $length={length}>
+        {value}
+      </StatValue>
       {hint && <StatHint>{hint}</StatHint>}
+      {hasAction && <StatAction>{action}</StatAction>}
     </StatRoot>
   );
 }

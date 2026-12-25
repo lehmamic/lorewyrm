@@ -1,24 +1,19 @@
-import { useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';
-import { ConditionList } from '../condition-list';
+import { ConditionMarks } from '../condition-marks';
 import { useSheetPlay } from '../sheet-play';
+import { useConditionCatalog } from '../use-condition-catalog';
 import { Labelled } from './labelled';
 import type { WidgetProps } from './widget-props';
 
-export function ConditionsWidget({ field, label, character, pack, find, localize }: WidgetProps) {
+export function ConditionsWidget({ field, label, character, pack }: WidgetProps) {
   const play = useSheetPlay();
-  const { items } = useOfferedEntries(pack, field.from);
+  const catalog = useConditionCatalog(pack, field);
 
   return (
     <Labelled label={label}>
-      <ConditionList
+      <ConditionMarks
         label={label}
         active={Object.entries(character.play?.conditions ?? {}).map(([entryId, level]) => ({ entryId, level }))}
-        options={items.map(({ entry }) => ({ value: entry.id, label: localize(entry.name) }))}
-        levels={field.levels}
-        nameOf={(id) => {
-          const entry = find(id);
-          return entry ? localize(entry.name) : id;
-        }}
+        catalog={catalog}
         onChange={play ? (id, level) => play.change({ conditions: { [id]: level > 0 ? level : null } }) : undefined}
       />
     </Labelled>

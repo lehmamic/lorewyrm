@@ -15,6 +15,7 @@ import { RulesNeedUpdate } from '../rule-engine/rules-need-update';
 import { RulesRequestBoundary } from '../rule-engine/rules-request-boundary';
 import { RulePluginStatus } from '../rule-engine/use-rule-plugin-bundle';
 import { useRules } from '../rule-engine/use-rules';
+import { PublishDetailsScope } from '../side-tools/details/details-scope';
 import type { initiativeTab_campaign$key } from './__generated__/initiativeTab_campaign.graphql';
 import type { initiativeTab_session$key } from './__generated__/initiativeTab_session.graphql';
 import { FightPicker, FightRoot } from './fight.styled';
@@ -196,7 +197,9 @@ export function InitiativeTab({
                 pack={pack}
                 replacedEntries={replacedEntries}
               >
-                <WithFightRules pack={pack}>{tracker}</WithFightRules>
+                <PublishDetailsScope campaignId={campaign.id}>
+                  <WithFightRules pack={pack}>{tracker}</WithFightRules>
+                </PublishDetailsScope>
               </RuleEntriesProvider>
             ) : (
               tracker(noFightRules)

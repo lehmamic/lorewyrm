@@ -9,7 +9,10 @@ point card with its dice, what takes its place at 0, the rests and the most impo
 - `header-hit-points` takes damage, temporary points first, heals and changes the maximum.
 - `header-at-zero` replaces the card at 0, and a switch changes between the two by hand.
 - `header-rests` takes each rest of the rule system, with undo.
-- `header-edit` changes dice, marks, experience, a core value, a toggle and conditions.
+- `header-edit` changes dice, marks, experience, a core value and a toggle.
+- `header-conditions` switches several conditions in one overview, raises and lowers a level, and shows what a condition does.
+- `header-value-cards` keeps the edit button inside its card and the values of a row in one line, also with a long title. The button never
+  covers value or hint, also while it is hovered, focused or open. A number of four digits stays in one line on the phone.
 - `header-level` shows the bar to the next level, and at the highest level only the points.
 - `header-read-only` shows the same header without anything to change.
 - `header-phone` puts everything in one column, the card first, with targets for a finger.
@@ -64,8 +67,33 @@ click link "Ivo Reedbank"
 text region "Who you are" "Reedfolk · Lamplighter of the Salt Road · Level 1"
 text region "Growth" "0 of 10 XP"
 click button "Add a condition"
-click option "Soaked"
+see dialog "Conditions"
+unpressed button ="Soaked"
+place soaked button ="Soaked"
+click button ="Soaked"
+click button ="Chilled"
+pressed button ="Soaked"
+pressed button ="Chilled"
+unpressed button ="Hushed"
+click button "Raise Chilled"
+see text "Chilled: level 2 of 2"
+text region "State" "Chilled 2"
+click button "Lower Chilled"
+see text "Chilled: level 1 of 2"
+click button "Lower Chilled"
+unpressed button ="Chilled"
+unmoved soaked button ="Soaked"
+shot overview
+axe dialog "Conditions"
+press "Escape"
+gone dialog "Conditions"
+focused button "Change conditions"
 text region "State" "Soaked 1"
+gone button "Details of Chilled"
+click button "Details of Soaked 1"
+text complementary "Tool: Details" "Every step is heavy."
+click in complementary "Tool: Details" button "Close"
+gone complementary "Tool: Details"
 settle
 reload
 text region "State" "Soaked 1"
@@ -77,6 +105,9 @@ fits button "Breather"
 fits button "Night ashore"
 fits region "Measures"
 fits region "State"
+framed button "Change Ward"
+aligned in region "Measures" text ="3" in region "Measures" text ="13"
+aligned in region "Measures" text ="3" in region "Measures" text ="6"
 above h1 "Ivo Reedbank" region "Who you are"
 above text ="Active" region "Who you are"
 above region "Who you are" region "Growth"
@@ -165,7 +196,9 @@ gone button "Undo"
 - **A rest that brings everything back,** also the marks and one level of a condition, and taking it back.
 
 ```steps player
+click button "Change conditions"
 click button "Raise Soaked"
+press "Escape"
 text region "State" "Soaked 2"
 click button "Night ashore"
 text region "Vigor" /Current\s*10/
@@ -183,7 +216,7 @@ click button "Show Vigor"
 gone button "Undo"
 ```
 
-- **Values.** The maximum and a core value can be overridden and calculated again. Experience, a toggle and conditions.
+- **Values.** The maximum and a core value can be overridden and calculated again. Experience, a toggle and, in one opening, several conditions.
 
 ```steps player
 click button "Change Maximum of Vigor"
@@ -212,15 +245,16 @@ click button ="Add"
 text region "Growth" "4 of 10 XP"
 click button "Lantern lit"
 see button "Lantern lit"
-click button "Add a condition"
-click option "Lost"
-text region "State" "Lost"
-click button "Remove Lost"
-gone text ="Lost"
+click button "Change conditions"
+click button ="Lost"
+see button "Details of Lost"
+click button ="Lost"
+gone button "Details of Lost"
 click button "Lower Soaked"
 text region "State" "Soaked 1"
 click button "Raise Soaked"
 text region "State" "Soaked 2"
+press "Escape"
 click checkbox "Reserve dice: use 1"
 settle
 ```
@@ -271,8 +305,26 @@ see button "Schaden"
 see button "Verschnaufpause"
 see button "Nacht an Land"
 fits region "Zustand"
+see text "Widerstandsfähigkeit gegen Unterströmungen"
+framed button "Widerstandsfähigkeit gegen Unterströmungen ändern"
+aligned in region "Werte" text ="3" in region "Werte" text ="15"
+aligned in region "Werte" text ="3" in region "Werte" text ="6"
 shot header-german-dark
 axe main
+click button "Zustände ändern"
+see dialog "Zustände"
+pressed button ="Durchnässt"
+unpressed button ="Verstummt"
+shot overview-german-dark
+axe dialog "Zustände"
+press "Escape"
+size 390 844
+framed button "Widerstandsfähigkeit gegen Unterströmungen ändern"
+aligned in region "Werte" text ="15" in region "Werte" text ="6"
+above in region "Werte" text ="3" in region "Werte" text ="6"
+scroll region "Werte"
+shot phone-german
+size 1280 800
 click button "Letztes Licht anzeigen"
 see region "Letztes Licht"
 shot at-zero-german-dark
@@ -309,9 +361,46 @@ tappable button "Add experience"
 tappable button "Breather"
 tappable button "Change Ward"
 tappable button "Lantern lit"
+tappable button "Change conditions"
+tappable button "Details of Soaked 2"
+framed button "Change Ward"
+aligned in region "Measures" first text ="2" in region "Measures" text ="3"
+aligned in region "Measures" text ="15" in region "Measures" text ="6"
+above in region "Measures" text ="3" in region "Measures" text ="6"
+text region "Measures" "Changed by hand"
+click button "Change Ward"
+fill spinbutton "Ward" "1200"
+click button ="Save"
+unbroken in region "Measures" text ="1200"
+framed button "Change Ward"
+settle
+shot phone-long-value
+click button "Change Ward"
+fill spinbutton "Ward" "15"
+click button ="Save"
+see in region "Measures" text ="15"
+click button "Change Ward"
+see spinbutton "Ward"
+settle
+style button "Change Ward" background-color "rgba(0, 0, 0, 0)"
+shot phone-value-open
+press "Escape"
+gone spinbutton "Ward"
+focused button "Change Ward"
+hover button "Change Ward"
+settle
+style button "Change Ward" background-color "rgba(0, 0, 0, 0)"
+framed button "Change Ward"
+shot phone-value-focused
+click button "Change conditions"
+see dialog "Conditions"
+tappable button ="Soaked"
+tappable button ="Hushed"
 tappable button "Lower Soaked"
 tappable button "Raise Soaked"
-tappable button "Remove Soaked"
+shot phone-overview
+press "Escape"
+gone dialog "Conditions"
 scroll h1 "Ivo Reedbank"
 shot phone
 scroll region "State"
@@ -377,7 +466,11 @@ gone button "Night ashore"
 gone button "Change Ward"
 gone button "Add experience"
 gone button "Add a condition"
-gone button "Remove Soaked"
+gone button "Change conditions"
+click button "Details of Soaked 2"
+text complementary "Tool: Details" "Every step is heavy."
+click in complementary "Tool: Details" button "Close"
+gone complementary "Tool: Details"
 see group /^Lanterns ashore: 1 of 3/
 gone checkbox "Lanterns ashore: mark 1"
 click button "Show Vigor"

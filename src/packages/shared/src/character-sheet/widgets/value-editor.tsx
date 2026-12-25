@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 
 import type { CharacterDraft, SheetField } from '@lorewyrm/plugin-api';
 
-import { useSheetPlay } from '../sheet-play';
+import { type SheetPlay, useSheetPlay } from '../sheet-play';
 import { ValuePopover } from './value-popover';
 
 type ValueEditorProps = {
@@ -17,12 +17,17 @@ export function isOverridden(character: CharacterDraft, key: string): boolean {
   return character.play?.overrides?.[key] !== undefined;
 }
 
+export function useEditingPlay(edit: SheetField['edit']): SheetPlay | null {
+  const play = useSheetPlay();
+  return !edit || (edit === 'override' && play?.isFrozen) ? null : play;
+}
+
 export function ValueEditor({ edit, valueKey, label, value, character }: ValueEditorProps) {
   const { t } = useLingui();
-  const play = useSheetPlay();
+  const play = useEditingPlay(edit);
   const part = edit === 'override' ? 'overrides' : 'values';
 
-  if (!play || !edit || (edit === 'override' && play.isFrozen)) {
+  if (!play) {
     return null;
   }
   return (

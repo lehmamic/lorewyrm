@@ -5,7 +5,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Text, TextColor, TextSize } from '@lorewyrm/design-system';
 import type { DerivedStats } from '@lorewyrm/plugin-api';
 
-import { ConditionList } from '../character-sheet/condition-list';
+import { ConditionMarks } from '../character-sheet/condition-marks';
 import { damaged, healed, type HitPoints, hitPointsOf, hitPointsPatch } from '../character-sheet/hit-points';
 import { useCharacterPlay } from '../characters/use-character-play';
 import type { characterVitalsQuery } from './__generated__/characterVitalsQuery.graphql';
@@ -69,13 +69,10 @@ export function CharacterVitals({ characterId, name, round, rules }: CharacterVi
       )}
       {conditions && (
         <FighterConditions>
-          <ConditionList
-            isCompact
+          <ConditionMarks
             label={t`Conditions of ${name}`}
             active={Object.entries(values.conditions ?? {}).map(([entryId, level]) => ({ entryId, level }))}
-            options={conditions.options}
-            levels={conditions.levels}
-            nameOf={conditions.nameOf}
+            catalog={conditions}
             onChange={(id, level) => play.change({ conditions: { [id]: level > 0 ? level : null } })}
           />
         </FighterConditions>

@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import {
   Alert,
@@ -18,6 +18,7 @@ import { PluginDisplay } from '../plugin-display/plugin-display';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
+import { ActionFilterProvider } from './action-filter-context';
 import {
   SheetAttribution,
   SheetBelow,
@@ -46,6 +47,8 @@ export type CharacterSheetProps = {
   headingLevel?: SheetSectionLevel;
   activeTab?: string | null;
   onTabChange?: (tab: string | null) => void;
+  actionFilter?: string | null;
+  onActionFilterChange?: (filter: string | null) => void;
 };
 
 const noSections: SheetSectionData[] = [];
@@ -58,9 +61,19 @@ export function CharacterSheet({
   headingLevel = 2,
   activeTab,
   onTabChange,
+  actionFilter,
+  onActionFilterChange,
 }: CharacterSheetProps) {
   const { t } = useLingui();
   const [ownTab, setOwnTab] = useState<string | null>(null);
+  const [ownFilter, setOwnFilter] = useState<string | null>(null);
+  const filterState = useMemo(
+    () =>
+      onActionFilterChange
+        ? { value: actionFilter ?? null, onChange: onActionFilterChange }
+        : { value: ownFilter, onChange: setOwnFilter },
+    [actionFilter, onActionFilterChange, ownFilter],
+  );
   const localize = useLocalize();
   const find = useFindEntry(pack);
   const data = useCharacterSheet(pluginId, character, needsRolls(pack.sheet?.sections ?? noSections), stored);
@@ -131,47 +144,49 @@ export function CharacterSheet({
   const rests = <RestActions pack={pack} character={character} stats={data.stats} />;
 
   return (
-    <PluginDisplay theme={pack.theme}>
-      <SheetRoot>
-        {data.hasFailed && (
-          <Alert
-            tone={Tone.Warning}
-            title={t`The rule system could not calculate this character`}
-            description={t`Calculated values are missing until the character is complete.`}
-          />
-        )}
-        {placed ? (
-          <CharacterHeader
-            header={placed}
-            level={headingLevel}
-            rests={rests}
-            pack={pack}
-            pluginId={pluginId}
-            character={character}
-            data={data}
-          />
-        ) : (
-          rests
-        )}
-        {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
-        {start.length > 0 ? (
-          <SheetColumns>
-            <SheetStart>{render(start)}</SheetStart>
-            {main}
-            {side.length > 0 && <SheetBelow>{render(side)}</SheetBelow>}
-          </SheetColumns>
-        ) : (
-          <SheetBody $hasSide={side.length > 0}>
-            {main}
-            {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
-          </SheetBody>
-        )}
-        {pack.attribution && (
-          <SheetAttribution>
-            <MarkdownView>{localize(pack.attribution)}</MarkdownView>
-          </SheetAttribution>
-        )}
-      </SheetRoot>
-    </PluginDisplay>
+    <ActionFilterProvider value={filterState}>
+      <PluginDisplay theme={pack.theme}>
+        <SheetRoot>
+          {data.hasFailed && (
+            <Alert
+              tone={Tone.Warning}
+              title={t`The rule system could not calculate this character`}
+              description={t`Calculated values are missing until the character is complete.`}
+            />
+          )}
+          {placed ? (
+            <CharacterHeader
+              header={placed}
+              level={headingLevel}
+              rests={rests}
+              pack={pack}
+              pluginId={pluginId}
+              character={character}
+              data={data}
+            />
+          ) : (
+            rests
+          )}
+          {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
+          {start.length > 0 ? (
+            <SheetColumns>
+              <SheetStart>{render(start)}</SheetStart>
+              {main}
+              {side.length > 0 && <SheetBelow>{render(side)}</SheetBelow>}
+            </SheetColumns>
+          ) : (
+            <SheetBody $hasSide={side.length > 0}>
+              {main}
+              {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
+            </SheetBody>
+          )}
+          {pack.attribution && (
+            <SheetAttribution>
+              <MarkdownView>{localize(pack.attribution)}</MarkdownView>
+            </SheetAttribution>
+          )}
+        </SheetRoot>
+      </PluginDisplay>
+    </ActionFilterProvider>
   );
 }

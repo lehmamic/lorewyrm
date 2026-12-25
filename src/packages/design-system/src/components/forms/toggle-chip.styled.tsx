@@ -9,6 +9,18 @@ export const ToggleChipGroupRoot = styled(ToggleGroup.Root)`
   gap: var(--space-1-5);
 `;
 
+export const SingleChipGroupRoot = styled(ToggleGroup.Root)`
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+
+  @media (pointer: coarse) {
+    & > button {
+      min-height: calc(var(--space-12) - var(--space-1));
+    }
+  }
+`;
+
 export const ChipButton = styled.button<{ $color: string; $soft: string; $border: string }>`
   display: inline-flex;
   align-items: center;

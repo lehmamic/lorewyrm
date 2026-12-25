@@ -1,0 +1,8 @@
+{
+  "id": "watch-slate",
+  "version": "1.0.0",
+  "api": "1.22",
+  "name": { "en": "Watch slate (fixture)", "de": "Wachtafel (Fixture)" },
+  "languages": ["en", "de"],
+  "license": "MIT"
+}

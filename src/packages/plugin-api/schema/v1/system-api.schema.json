@@ -71,6 +71,20 @@
       "propertyNames": { "$ref": "#/$defs/Locale" },
       "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 20000 }
     },
+    "ShortText": {
+      "description": "A short text per locale, such as a name. English is required.",
+      "type": "object",
+      "required": ["en"],
+      "propertyNames": { "$ref": "#/$defs/Locale" },
+      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 300 }
+    },
+    "Explanation": {
+      "description": "A short explanation per locale. English is required.",
+      "type": "object",
+      "required": ["en"],
+      "propertyNames": { "$ref": "#/$defs/Locale" },
+      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 1000 }
+    },
     "SystemData": {
       "description": "System specific data. The core never reads it, only the plugin script does.",
       "type": "object",
@@ -495,7 +509,14 @@
         "count": { "$ref": "#/$defs/Count" },
         "options": { "type": "array", "items": { "$ref": "#/$defs/ChoiceOption" }, "minItems": 1 },
         "from": { "$ref": "#/$defs/EntryFilter" },
-        "grantAs": { "$ref": "#/$defs/Slug", "description": "Role of a picked entry, such as proficiency." }
+        "grantAs": { "$ref": "#/$defs/Slug", "description": "Role of a picked entry, such as proficiency." },
+        "changeAt": {
+          "description": "Ids of rests of the sheet after which a player may change this choice of a finished character. Only on a choice of the workflow of the kind create or of an entry, whose options open no further choices. Since API 1.22.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Slug" },
+          "minItems": 1,
+          "uniqueItems": true
+        }
       },
       "oneOf": [{ "required": ["options"] }, { "required": ["from"] }]
     },
@@ -995,7 +1016,40 @@
             }
           }
         },
-        "inventory": { "$ref": "#/$defs/Inventory" }
+        "inventory": { "$ref": "#/$defs/Inventory" },
+        "actions": {
+          "description": "What the character can do, shown by the widget actions and the print part actions. Since API 1.22.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/SheetAction" },
+          "maxItems": 100
+        }
+      }
+    },
+    "SheetAction": {
+      "description": "Something the character can do. It refers to rolls and resources and never repeats them. Without properties, the notes of its rolls are shown. Since API 1.22.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Unique within the character." },
+        "label": { "$ref": "#/$defs/ShortText" },
+        "group": {
+          "$ref": "#/$defs/Slug",
+          "description": "Id of an action group of the sheet. Without one, or with an unknown one, the action is under Other."
+        },
+        "properties": { "$ref": "#/$defs/ShortText" },
+        "description": { "$ref": "#/$defs/Explanation" },
+        "rolls": {
+          "description": "Ids of rolls of describeRolls. An unknown id is ignored.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "maxItems": 20
+        },
+        "resource": {
+          "$ref": "#/$defs/ValueKey",
+          "description": "Key of a resource in resources whose uses the action spends. An unknown key is ignored."
+        },
+        "entry": { "$ref": "#/$defs/EntryId", "description": "The entry that opens the details." }
       }
     },
     "RollRequest": {
@@ -1416,7 +1470,14 @@
           "items": { "$ref": "#/$defs/SheetRest" },
           "minItems": 1
         },
-        "header": { "$ref": "#/$defs/SheetHeader" }
+        "header": { "$ref": "#/$defs/SheetHeader" },
+        "actionGroups": {
+          "description": "Groups of actions, in the order of their filters and headings. Since API 1.22.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ActionGroup" },
+          "minItems": 1,
+          "maxItems": 20
+        }
       }
     },
     "SheetHeader": {
@@ -1497,6 +1558,15 @@
         "label": { "$ref": "#/$defs/LocalizedText" }
       }
     },
+    "ActionGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/ShortText" }
+      }
+    },
     "SheetSection": {
       "type": "object",
       "additionalProperties": false,
@@ -1544,7 +1614,8 @@
             "attacks",
             "inventory",
             "notes",
-            "ability"
+            "ability",
+            "actions"
           ]
         },
         "bind": { "$ref": "#/$defs/BindPath" },
@@ -1652,7 +1723,18 @@
       "required": ["kind"],
       "properties": {
         "kind": {
-          "enum": ["fields", "ability", "attacks", "entries", "checks", "slots", "spells", "inventory", "text"]
+          "enum": [
+            "fields",
+            "ability",
+            "attacks",
+            "entries",
+            "checks",
+            "slots",
+            "spells",
+            "inventory",
+            "text",
+            "actions"
+          ]
         },
         "label": { "$ref": "#/$defs/LocalizedText" },
         "height": {

@@ -14,7 +14,7 @@ export type CharacterSheetData = {
 
 const emptyStats: DerivedStats = { values: {} };
 
-const widgetsWithRolls: readonly SheetField['widget'][] = ['roll', 'attacks', 'ability'];
+const widgetsWithRolls: readonly SheetField['widget'][] = ['roll', 'attacks', 'ability', 'actions'];
 
 export function needsRolls(sections: readonly SheetSection[]): boolean {
   return sections.some((section) => section.fields.some(({ widget }) => widgetsWithRolls.includes(widget)));

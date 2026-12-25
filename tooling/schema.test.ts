@@ -170,6 +170,38 @@ describe('the v1 schema', () => {
     expect(schemaErrors('StepOptions', { offer: { limits: [{ ...limit, sparesKept: 1 }] } })).not.toEqual([]);
   });
 
+  it('accepts the actions and changeable choices of API 1.22 and limits them', () => {
+    const label = { en: 'Label' };
+    const action = { id: 'oar', label, group: 'deed', properties: label, description: label, rolls: ['oar'] };
+    const sheet = {
+      sections: [{ id: 'a', label, fields: [{ id: 'a', widget: 'actions', bind: 'actions' }] }],
+      actionGroups: [{ id: 'deed', label }],
+      print: {
+        pages: [
+          {
+            width: 10,
+            height: 10,
+            blocks: [{ id: 'a', x: 0, y: 0, width: 1, height: 1, parts: [{ kind: 'actions' }] }],
+          },
+        ],
+      },
+    };
+    const pick = { id: 'style', type: 'pick', count: 1, options: [{ id: 'oar' }], changeAt: ['night'] };
+    const stats = (changed: object) => ({ values: {}, actions: [{ ...action, ...changed }] });
+
+    expect(schemaErrors('PluginPack', { entries: [], sheet })).toEqual([]);
+    expect(schemaErrors('Choice', pick)).toEqual([]);
+    expect(schemaErrors('Choice', { ...pick, changeAt: [] })).not.toEqual([]);
+    expect(schemaErrors('Choice', { id: 'a', type: 'assign', targets: ['a'], changeAt: ['night'] })).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ resource: 'breath', entry: 'x:crew:a' }))).toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ label: undefined }))).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ label: { de: 'Ruder' } }))).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ label: { en: 'a'.repeat(301) } }))).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ description: { en: 'a'.repeat(1001) } }))).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ dice: '1d6' }))).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', { values: {}, actions: Array(101).fill(action) })).not.toEqual([]);
+  });
+
   it('rejects a float in derived stats and a roll result without dice', () => {
     expect(schemaErrors('DerivedStats', { values: { armorClass: 12.5 } })).not.toEqual([]);
     expect(schemaErrors('RollResult', { type: 'check', total: 3, outcome: null })).not.toEqual([]);

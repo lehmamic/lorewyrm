@@ -31,13 +31,16 @@ function trackValue(track: string, character: CharacterDraft): number {
   return track === 'level' ? (character.level ?? 1) : (character.values[track] ?? 0);
 }
 
+export function fixedOptions(choice: Choice): ChoiceOption[] {
+  return choice.type === 'pick'
+    ? (choice.options ?? [])
+    : choice.type === 'table'
+      ? choice.rows.map((row) => row.result)
+      : [];
+}
+
 export function chosenOptions(choice: Choice, selection: ChoiceSelection | undefined): ChoiceOption[] {
-  const offered =
-    choice.type === 'pick'
-      ? (choice.options ?? [])
-      : choice.type === 'table'
-        ? choice.rows.map((row) => row.result)
-        : [];
+  const offered = fixedOptions(choice);
   const chosen = selection?.options ?? [];
   return offered.filter((option, index) => chosen.includes(option.id) && offered.indexOf(option) === index);
 }

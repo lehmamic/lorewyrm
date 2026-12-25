@@ -9,6 +9,7 @@ internal static class RulePluginSchemas
     public const string PluginPack = "PluginPack";
     public const string CharacterDraft = "CharacterDraft";
     public const string CharacterPlay = "CharacterPlay";
+    public const string ChoiceSelection = "ChoiceSelection";
     public const string DerivedStats = "DerivedStats";
     public const string RollRequest = "RollRequest";
     public const string RollResult = "RollResult";

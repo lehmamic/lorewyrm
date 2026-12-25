@@ -314,6 +314,13 @@ export function FormsSection() {
           </ToggleChipGroup>
           <ToggleChip defaultPressed>Only Mine</ToggleChip>
         </Row>
+        <Row>
+          <ToggleChipGroup type="single" aria-label="Show actions" defaultValue="all">
+            <ToggleChipGroupItem value="all">All</ToggleChipGroupItem>
+            <ToggleChipGroupItem value="attack">Attack</ToggleChipGroupItem>
+            <ToggleChipGroupItem value="limited">Limited use</ToggleChipGroupItem>
+          </ToggleChipGroup>
+        </Row>
       </Example>
 
       <Example>

@@ -189,12 +189,7 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
     {
         EnsureNotDeleted();
         EnsureNotOnHold();
-
-        if (Draft is not null)
-        {
-            throw new DomainException("Finish the open workflow of this character first.");
-        }
-
+        EnsureNoOpenWorkflow();
         RequireFinishedState();
         EnsureNotDeadOrRetired();
 
@@ -212,6 +207,23 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         State = draft.State;
         Draft = null;
         Status = Status == CharacterStatus.Draft ? CharacterStatus.Active : Status;
+        UpdatedAt = now;
+    }
+
+    public void EnsureChoicesCanChange()
+    {
+        EnsureNotDeleted();
+        EnsureNotOnHold();
+        RequireFinishedState();
+        EnsureNoOpenWorkflow();
+        EnsureNotDeadOrRetired();
+    }
+
+    public void ChangeChoices(string state, Instant now)
+    {
+        EnsureChoicesCanChange();
+
+        State = RequireState(state);
         UpdatedAt = now;
     }
 
@@ -623,6 +635,14 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         {
             throw new DomainException(
                 "This character has not been migrated to the current version of its rule system, so its choices are locked.");
+        }
+    }
+
+    private void EnsureNoOpenWorkflow()
+    {
+        if (Draft is not null)
+        {
+            throw new DomainException("Finish the open workflow of this character first.");
         }
     }
 

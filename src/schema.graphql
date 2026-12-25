@@ -261,6 +261,9 @@ type Mutation {
   "Changes play values with a JSON merge patch (RFC 7386)."
   changeCharacterPlay(input: ChangeCharacterPlayInput!): ChangeCharacterPlayPayload!
     @cost(weight: "10")
+  "Changes one choice of a finished character that its rule plugin marks as changeable at a rest, checked as at its creation."
+  changeCharacterChoice(input: ChangeCharacterChoiceInput!): ChangeCharacterChoicePayload!
+    @cost(weight: "10")
   addCharacterAddition(input: AddCharacterAdditionInput!): AddCharacterAdditionPayload!
     @cost(weight: "10")
   removeCharacterAddition(input: RemoveCharacterAdditionInput!): RemoveCharacterAdditionPayload!
@@ -723,6 +726,11 @@ type ChangeCharacterAliasesPayload {
   errors: [ChangeCharacterAliasesError!]
 }
 
+type ChangeCharacterChoicePayload {
+  character: Character
+  errors: [ChangeCharacterChoiceError!]
+}
+
 type ChangeCharacterImagesPayload {
   character: Character
   errors: [ChangeCharacterImagesError!]
@@ -797,6 +805,8 @@ type Character implements Node {
   id: ID!
   "What the character uses and cannot open now. Reads the compendium, so do not select it in lists."
   lockedOptions(locale: String! = "en"): [LockedOption!]! @cost(weight: "10")
+  "JSON, KeptChoices of the plugin API for a change of a choice of the finished character. Null without rule options. Do not select it in lists."
+  keptChoices: String @cost(weight: "10")
   "The rule plugin the character is played with. Large, so do not select it in lists."
   rulePlugin: RulePlugin @cost(weight: "10")
   "True when a plugin is installed but the client (header X-Plugin-Api) supports none of its versions."
@@ -2198,6 +2208,8 @@ union ChangeCampaignRuleOptionsError = ValidationError
 
 union ChangeCharacterAliasesError = ValidationError
 
+union ChangeCharacterChoiceError = ValidationError
+
 union ChangeCharacterImagesError = ValidationError
 
 union ChangeCharacterOwnerError = ValidationError
@@ -2485,6 +2497,15 @@ input ChangeCampaignRuleOptionsInput {
 input ChangeCharacterAliasesInput {
   id: ID!
   aliases: [String!]!
+}
+
+input ChangeCharacterChoiceInput {
+  id: ID!
+  "Key of the choice in the choices of the character, such as create#watchword."
+  key: String!
+  "JSON, ChoiceSelection of the plugin API."
+  selection: String!
+  locale: String! = "en"
 }
 
 input ChangeCharacterImagesInput {

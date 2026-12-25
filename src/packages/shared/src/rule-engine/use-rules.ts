@@ -1,6 +1,6 @@
 import { graphql, useFragment } from 'react-relay';
 
-import type { PluginPack } from '@lorewyrm/plugin-api';
+import type { PluginManifest, PluginPack } from '@lorewyrm/plugin-api';
 
 import type { useRules_plugin$key } from './__generated__/useRules_plugin.graphql';
 import { packOf } from './parse-pack';
@@ -11,6 +11,7 @@ import { type RulePluginStatus, useRulePluginBundle } from './use-rule-plugin-bu
 export type Rules = {
   status: RulePluginStatus;
   pluginId: string | null;
+  api: string | null;
   pack: PluginPack | null;
   replacedEntries: readonly ReplacedEntry[];
   error: Error | null;
@@ -33,5 +34,7 @@ export function useRules(plugin: useRules_plugin$key | null | undefined): Rules 
   const source = usePluginSource(data);
   const { status, pluginId, error } = useRulePluginBundle(source);
 
-  return { status, pluginId, pack: packOf(source), replacedEntries: data?.replacedEntries ?? [], error };
+  const api = source ? (JSON.parse(source.manifest) as PluginManifest).api : null;
+
+  return { status, pluginId, api, pack: packOf(source), replacedEntries: data?.replacedEntries ?? [], error };
 }

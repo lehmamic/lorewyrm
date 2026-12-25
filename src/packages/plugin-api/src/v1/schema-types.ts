@@ -58,6 +58,12 @@ export type PickChoice = ChoiceBase & {
    * Role of a picked entry, such as proficiency.
    */
   grantAs?: string;
+  /**
+   * Ids of rests of the sheet after which a player may change this choice of a finished character. Only on a choice of the workflow of the kind create or of an entry, whose options open no further choices. Since API 1.22.
+   *
+   * @minItems 1
+   */
+  changeAt?: Slug[];
 } & PickChoice1;
 /**
  * How many: an exact number or a range.
@@ -861,6 +867,13 @@ export interface Sheet {
    */
   rests?: SheetRest[];
   header?: SheetHeader;
+  /**
+   * Groups of actions, in the order of their filters and headings. Since API 1.22.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  actionGroups?: ActionGroup[];
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -921,7 +934,8 @@ export interface SheetField {
     | 'attacks'
     | 'inventory'
     | 'notes'
-    | 'ability';
+    | 'ability'
+    | 'actions';
   bind: BindPath;
   /**
    * Path into the character or the derived stats, such as values.str or entries:item.
@@ -1044,7 +1058,7 @@ export interface PrintBlock {
  * via the `definition` "PrintPart".
  */
 export interface PrintPart {
-  kind: 'fields' | 'ability' | 'attacks' | 'entries' | 'checks' | 'slots' | 'spells' | 'inventory' | 'text';
+  kind: 'fields' | 'ability' | 'attacks' | 'entries' | 'checks' | 'slots' | 'spells' | 'inventory' | 'text' | 'actions';
   label?: LocalizedText;
   /**
    * Height in units. Parts without one share the rest of the block.
@@ -1220,6 +1234,23 @@ export interface SheetHeader {
    * @maxItems 4
    */
   core?: Slug[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ActionGroup".
+ */
+export interface ActionGroup {
+  id: Slug;
+  label: ShortText;
+}
+/**
+ * A short text per locale, such as a name. English is required.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ShortText".
+ */
+export interface ShortText {
+  [k: string]: string;
 }
 /**
  * A guided flow such as character creation, level up or a rest, rendered by the app.
@@ -1791,6 +1822,54 @@ export interface DerivedStats {
     level?: number;
   }[];
   inventory?: Inventory;
+  /**
+   * What the character can do, shown by the widget actions and the print part actions. Since API 1.22.
+   *
+   * @maxItems 100
+   */
+  actions?: SheetAction[];
+}
+/**
+ * Something the character can do. It refers to rolls and resources and never repeats them. Without properties, the notes of its rolls are shown. Since API 1.22.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "SheetAction".
+ */
+export interface SheetAction {
+  /**
+   * Unique within the character.
+   */
+  id: string;
+  label: ShortText;
+  /**
+   * Id of an action group of the sheet. Without one, or with an unknown one, the action is under Other.
+   */
+  group?: string;
+  properties?: ShortText;
+  description?: Explanation;
+  /**
+   * Ids of rolls of describeRolls. An unknown id is ignored.
+   *
+   * @maxItems 20
+   */
+  rolls?: string[];
+  /**
+   * Key of a numeric value of a character, such as an attribute or a resource.
+   */
+  resource?: string;
+  /**
+   * Id of an entry: <system id>:<entry type>:<slug>.
+   */
+  entry?: string;
+}
+/**
+ * A short explanation per locale. English is required.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Explanation".
+ */
+export interface Explanation {
+  [k: string]: string;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema

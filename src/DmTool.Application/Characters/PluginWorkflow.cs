@@ -59,15 +59,18 @@ internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<Plu
             KindOf(workflow),
             [
                 .. workflow.GetProperty("steps").EnumerateArray().Select(step =>
-                    new PluginWorkflowStep(IdOf(step), WhenOf(step))),
+                    new PluginWorkflowStep(IdOf(step), KindOf(step), WhenOf(step), ChoicesOf(step))),
             ],
             WhenOf(workflow));
 
     private static JsonElement? WhenOf(JsonElement element) =>
         element.TryGetProperty("when", out var when) ? when.Clone() : null;
 
-    private static string? KindOf(JsonElement workflow) =>
-        workflow.TryGetProperty("kind", out var kind) ? kind.GetString() : null;
+    private static JsonElement? ChoicesOf(JsonElement step) =>
+        step.TryGetProperty("choices", out var choices) ? choices.Clone() : null;
+
+    private static string? KindOf(JsonElement element) =>
+        element.TryGetProperty("kind", out var kind) ? kind.GetString() : null;
 
     private static string IdOf(JsonElement element) => element.GetProperty("id").GetString()!;
 }

@@ -1,4 +1,4 @@
-import type { CharacterDraft, CharacterPlay } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, CharacterPlay, ChoiceSelection } from '@lorewyrm/plugin-api';
 
 import { mergePatch, type PlayPatch } from '../character-sheet/merge-patch';
 import {
@@ -22,6 +22,8 @@ type Input = {
   state?: string;
   name?: string;
   patch?: string;
+  key?: string;
+  selection?: string;
   aliases?: string[];
   images?: { avatarImageId: string | null; coverImageId: string | null };
 };
@@ -158,6 +160,11 @@ export function createCharacterMutations(
             ({ isItem, entryId }) => !isItem || !merged.inventory || carried.includes(entryId as string),
           ),
         });
+      }
+      case 'changeCharacterChoice': {
+        const state = JSON.parse(characters.find(({ id }) => id === input.id)!.state!) as CharacterDraft;
+        const choices = { ...state.choices, [input.key!]: JSON.parse(input.selection!) as ChoiceSelection };
+        return changed({ state: JSON.stringify({ ...state, choices }) });
       }
       case 'refreshCharacterCalculation':
         return changed({ isCalculationOutdated: false });

@@ -12,6 +12,7 @@ const directories = {
   'dnd-2024': 'src/systems/dnd-2024',
   mausritter: 'src/packages/plugin-api/fixtures/plugins/mausritter',
   'reed-ferry': 'src/packages/plugin-api/fixtures/plugins/reed-ferry',
+  'cinder-watch': 'src/packages/plugin-api/fixtures/plugins/cinder-watch',
   'shadowrun-6': 'src/packages/plugin-api/fixtures/plugins/shadowrun-6',
 };
 

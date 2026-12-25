@@ -174,7 +174,7 @@ msgstr "{left} left, d{sides} each"
 msgid "{left} of {max}"
 msgstr "{left} of {max}"
 
-#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "{left} of {max} left"
 msgstr "{left} of {max} left"
 
@@ -205,6 +205,10 @@ msgstr "{name} {level}"
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "{name} bonus"
 msgstr "{name} bonus"
+
+#: src/packages/shared/src/characters/choice-changes.tsx
+msgid "{name} changed"
+msgstr "{name} changed"
 
 #: src/packages/shared/src/articles/article-document.tsx
 #: src/packages/shared/src/statblocks/statblock-document.tsx
@@ -239,7 +243,7 @@ msgstr "{name} is now a player"
 msgid "{name} is now a reader"
 msgstr "{name} is now a reader"
 
-#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "{name} left"
 msgstr "{name} left"
 
@@ -269,7 +273,7 @@ msgstr "{name} then manages the members and can delete the world. You stay a con
 msgid "{name}: equipped"
 msgstr "{name}: equipped"
 
-#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "{name}: mark {position}"
 msgstr "{name}: mark {position}"
 
@@ -277,7 +281,7 @@ msgstr "{name}: mark {position}"
 msgid "{name}: spells"
 msgstr "{name}: spells"
 
-#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "{name}: use {position}"
 msgstr "{name}: use {position}"
 
@@ -352,7 +356,7 @@ msgstr "{title} takes place on {date}"
 msgid "{total, plural, one {# entry} other {# entries}}"
 msgstr "{total, plural, one {# entry} other {# entries}}"
 
-#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "{used} of {max}"
 msgstr "{used} of {max}"
 
@@ -463,7 +467,9 @@ msgstr "Accepted"
 msgid "Account"
 msgstr "Account"
 
+#: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/print/sheet/print-sheet-fallback.tsx
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Actions"
 msgstr "Actions"
@@ -603,6 +609,7 @@ msgstr "Agent"
 msgid "Aliases"
 msgstr "Aliases"
 
+#: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "All"
 msgstr "All"
@@ -772,6 +779,7 @@ msgstr "Assigned to"
 msgid "At a glance"
 msgstr "At a glance"
 
+#: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Attack"
@@ -1043,6 +1051,7 @@ msgstr "Campaigns"
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
@@ -1087,6 +1096,7 @@ msgstr "Cha"
 msgid "Challenge rating"
 msgstr "Challenge rating"
 
+#: src/packages/shared/src/character-sheet/rest-actions.tsx
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "Change"
 msgstr "Change"
@@ -1095,6 +1105,16 @@ msgstr "Change"
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "Change {label}"
 msgstr "Change {label}"
+
+#: src/packages/shared/src/character-sheet/rest-actions.tsx
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+#: src/packages/shared/src/characters/choice-changes.tsx
+msgid "Change {name}"
+msgstr "Change {name}"
+
+#: src/packages/shared/src/character-sheet/rest-actions.tsx
+msgid "Change choices"
+msgstr "Change choices"
 
 #: src/packages/shared/src/characters/character-menu.tsx
 msgid "Change player…"
@@ -1650,6 +1670,7 @@ msgid "Current characters"
 msgstr "Current characters"
 
 #: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
+#: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
@@ -2188,6 +2209,10 @@ msgstr "Fill in every value yourself."
 msgid "Filter"
 msgstr "Filter"
 
+#: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
+msgid "Filter actions"
+msgstr "Filter actions"
+
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "Filter by «Belongs to»"
 msgstr "Filter by «Belongs to»"
@@ -2323,7 +2348,7 @@ msgstr "Generated from your initials."
 msgid "Geography"
 msgstr "Geography"
 
-#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "Give one back"
 msgstr "Give one back"
 
@@ -2717,6 +2742,14 @@ msgstr "Jump to a scene"
 msgid "Jumped here"
 msgstr "Jumped here"
 
+#: src/packages/shared/src/character-sheet/rest-actions.tsx
+msgid "Keep"
+msgstr "Keep"
+
+#: src/packages/shared/src/character-sheet/rest-actions.tsx
+msgid "Keep {name}"
+msgstr "Keep {name}"
+
 #: src/packages/shared/src/members/world-members.tsx
 msgid "Keep {name} as a direct member"
 msgstr "Keep {name} as a direct member"
@@ -2798,6 +2831,10 @@ msgstr "Level {level}"
 msgid "Light"
 msgstr "Light"
 
+#: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
+msgid "Limited use"
+msgstr "Limited use"
+
 #: src/packages/shared/src/routing/use-copy-page-link.ts
 msgid "Link copied"
 msgstr "Link copied"
@@ -2816,6 +2853,7 @@ msgid "Load more"
 msgstr "Load more"
 
 #: src/packages/shared/src/app/app-root.tsx
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/encounters/linked-encounters.tsx
@@ -4057,6 +4095,11 @@ msgstr "Origin: {origin}"
 msgid "Other"
 msgstr "Other"
 
+#: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
+msgctxt "actions"
+msgid "Other"
+msgstr "Other"
+
 #: src/packages/shared/src/characters/character-aliases.tsx
 msgid "Other names of this character. Texts link to it by these names too. Changes are saved at once."
 msgstr "Other names of this character. Texts link to it by these names too. Changes are saved at once."
@@ -4316,6 +4359,7 @@ msgstr "Players see the whole article."
 msgid "Please choose"
 msgstr "Please choose"
 
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/feedback/use-error-toast.ts
 msgid "Please try again."
 msgstr "Please try again."
@@ -4923,6 +4967,7 @@ msgstr "Saturday"
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/value-editor.tsx
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
@@ -6107,6 +6152,10 @@ msgstr "This character sheet no longer exists"
 msgid "This character still uses the former version of the rules, and it stays like that until you change. The change converts the character. You cannot go back yourself."
 msgstr "This character still uses the former version of the rules, and it stays like that until you change. The change converts the character. You cannot go back yourself."
 
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "This choice normally changes after: {restNames}. You can change it now as well."
+msgstr "This choice normally changes after: {restNames}. You can change it now as well."
+
 #: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
 msgid "This content pack cannot be retired."
 msgstr "This content pack cannot be retired."
@@ -6129,6 +6178,10 @@ msgstr "This could not be finished"
 #: src/packages/shared/src/side-tools/compendium/compendium-tool.tsx
 msgid "This could not be loaded"
 msgstr "This could not be loaded"
+
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "This could not be saved"
+msgstr "This could not be saved"
 
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "This date is already in the list."
@@ -6438,7 +6491,7 @@ msgstr "Update the Studio to use this rule system"
 msgid "Use a PNG, JPEG or WebP image."
 msgstr "Use a PNG, JPEG or WebP image."
 
-#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "Use one"
 msgstr "Use one"
 
@@ -6758,6 +6811,10 @@ msgstr "You"
 msgid "You are already a member. The invitation stays open."
 msgstr "You are already a member. The invitation stays open."
 
+#: src/packages/shared/src/character-sheet/rest-actions.tsx
+msgid "You can change these choices after: {restName}"
+msgstr "You can change these choices after: {restName}"
+
 #: src/packages/shared/src/characters/locked-options-alert.tsx
 msgid "You can go on playing with the last calculated values. Level-up and other changes are locked until the book is open again or the item is removed from the inventory."
 msgstr "You can go on playing with the last calculated values. Level-up and other changes are locked until the book is open again or the item is removed from the inventory."
@@ -6822,6 +6879,10 @@ msgstr "Your game master has not planned a session yet."
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Your name and email come from your Lorewyrm account."
 msgstr "Your name and email come from your Lorewyrm account."
+
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "Your new choice applies as soon as you save it."
+msgstr "Your new choice applies as soon as you save it."
 
 #: src/packages/shared/src/pages/worlds/worlds-page.tsx
 msgid "Your own worlds and the official settings you play in."

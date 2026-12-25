@@ -20,6 +20,7 @@ export type LoadedRules = {
   replacedEntries: readonly ReplacedEntry[];
   pluginId: string;
   systemId: string;
+  api: string;
 };
 
 type RulesBoundaryProps = {
@@ -45,7 +46,7 @@ function UpdateHint({ storedValues }: Pick<RulesBoundaryProps, 'storedValues'>) 
 
 function LoadedRulesScope({ plugin, systemId, storedValues, children }: LoadedRulesScopeProps) {
   const { t } = useLingui();
-  const { status, pack, replacedEntries, pluginId, error } = useRules(plugin);
+  const { status, pack, replacedEntries, pluginId, api, error } = useRules(plugin);
 
   if (status === RulePluginStatus.Loading) {
     return <Spinner label={t`Loading the rule system`} />;
@@ -53,7 +54,7 @@ function LoadedRulesScope({ plugin, systemId, storedValues, children }: LoadedRu
   if (error instanceof PluginError && error.kind === PluginErrorKind.UnsupportedApi) {
     return <UpdateHint storedValues={storedValues} />;
   }
-  if (status !== RulePluginStatus.Ready || !pack || !pluginId) {
+  if (status !== RulePluginStatus.Ready || !pack || !pluginId || !api) {
     return (
       <Alert
         tone={Tone.Danger}
@@ -62,7 +63,7 @@ function LoadedRulesScope({ plugin, systemId, storedValues, children }: LoadedRu
       />
     );
   }
-  return children({ pack, replacedEntries, pluginId, systemId });
+  return children({ pack, replacedEntries, pluginId, systemId, api });
 }
 
 export function RulesBoundary({ plugin, needsClientUpdate, storedValues, children }: RulesBoundaryProps) {

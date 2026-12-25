@@ -83,6 +83,16 @@ public sealed class CharacterRuleSession
             $"still asked for new entries after {MaxRounds} rounds.");
     }
 
+    internal async Task<JsonElement?> FindEntryAsync(string id, CancellationToken cancellationToken)
+    {
+        if (!_known.ContainsKey(id))
+        {
+            await LoadAsync([id], await _loadReplacements(cancellationToken), cancellationToken);
+        }
+
+        return _known[id];
+    }
+
     private async Task LoadAsync(
         IReadOnlyCollection<string> ids, EntryReplacements replacements, CancellationToken cancellationToken)
     {

@@ -7,6 +7,7 @@ import { useLocale } from '../i18n/locale-provider';
 import type { LoadedRules } from '../rule-engine/rules-boundary';
 import type { characterPlaySheet_character$key } from './__generated__/characterPlaySheet_character.graphql';
 import { AdditionsProvider } from './additions-context';
+import { ChoiceChanges } from './choice-changes';
 import { LockedOptionsAlert } from './locked-options-alert';
 import { useCharacterPlay } from './use-character-play';
 import { useCharacterState, useStoredCalculation } from './use-character-state';
@@ -14,7 +15,7 @@ import { useLockedOptions } from './use-locked-options';
 import { useRefreshCharacterCalculationMutation } from './use-refresh-character-calculation-mutation';
 
 type CharacterPlaySheetProps = LoadedRules &
-  Pick<CharacterSheetProps, 'activeTab' | 'onTabChange'> & {
+  Pick<CharacterSheetProps, 'activeTab' | 'onTabChange' | 'actionFilter' | 'onActionFilterChange'> & {
     character: characterPlaySheet_character$key;
     isPlayable: boolean;
     onReplace?: () => void;
@@ -25,11 +26,14 @@ export function CharacterPlaySheet({
   character: characterRef,
   pack,
   pluginId,
+  api,
   isPlayable,
   onReplace,
   isProcessing,
   activeTab,
   onTabChange,
+  actionFilter,
+  onActionFilterChange,
 }: CharacterPlaySheetProps) {
   const { locale } = useLocale();
   const { execute: refresh } = useRefreshCharacterCalculationMutation();
@@ -48,6 +52,13 @@ export function CharacterPlaySheet({
         isCalculationOutdated
         migrationHold {
           reason
+        }
+        draft {
+          workflowId
+        }
+        ruleOptions {
+          optionId
+          isEnabled
         }
         currentCampaign {
           campaignId
@@ -81,14 +92,28 @@ export function CharacterPlaySheet({
         <LockedOptionsAlert options={locked} onReplace={onReplace} isProcessing={isProcessing} />
         <SheetPlayProvider value={isPlayable ? play : null}>
           <AdditionsProvider value={character.additions}>
-            <CharacterSheet
+            <ChoiceChanges
               pack={pack}
               pluginId={pluginId}
-              character={draft}
-              stored={stored}
-              activeTab={activeTab}
-              onTabChange={onTabChange}
-            />
+              api={api}
+              characterId={id}
+              state={state}
+              additions={character.additions}
+              ruleOptions={character.ruleOptions}
+              isAllowed={isPlayable && !isFrozen && !character.draft}
+              enqueue={enqueue}
+            >
+              <CharacterSheet
+                pack={pack}
+                pluginId={pluginId}
+                character={draft}
+                stored={stored}
+                activeTab={activeTab}
+                onTabChange={onTabChange}
+                actionFilter={actionFilter}
+                onActionFilterChange={onActionFilterChange}
+              />
+            </ChoiceChanges>
           </AdditionsProvider>
         </SheetPlayProvider>
       </>

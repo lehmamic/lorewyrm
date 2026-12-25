@@ -96,10 +96,28 @@ export function useCharacterPlay(
     (): SheetPlay => ({
       isFrozen,
       change: (patch) => void save(patch),
-      changeWithUndo: ({ title, description, patch, undoPatch = inversePatch(values, patch) }: UndoableChange) =>
-        void save(patch).then(
-          (isSaved) => isSaved && showUndo({ title, description, onUndo: () => void save(undoPatch) }),
-        ),
+      changeWithUndo: ({
+        title,
+        description,
+        patch,
+        undoPatch = inversePatch(values, patch),
+        onSaved,
+        onUndone,
+      }: UndoableChange) =>
+        void save(patch).then((isSaved) => {
+          if (!isSaved) {
+            return;
+          }
+          onSaved?.();
+          showUndo({
+            title,
+            description,
+            onUndo: () => {
+              onUndone?.();
+              void save(undoPatch);
+            },
+          });
+        }),
     }),
     [isFrozen, save, showUndo, values],
   );

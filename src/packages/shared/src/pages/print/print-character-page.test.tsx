@@ -2,7 +2,7 @@ import '@lorewyrm/design-system/tokens.css';
 
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 import type { CharacterDraft, CharacterPlay, DerivedStats, PluginBundle, RollDescription } from '@lorewyrm/plugin-api';
@@ -87,6 +87,7 @@ const tides = spells.map((id, index) =>
 const singer = entryFixture({ id: guild, type: 'class', name: 'Tide Singer', data: null, facets: [] });
 
 type SetUpOptions = {
+  bundles?: PluginBundle[];
   at?: string;
   locale?: Locale;
   bundle?: PluginBundle;
@@ -103,6 +104,7 @@ function setUp({
   play = {},
   character = {},
   compendium = [singer, ...tides],
+  bundles = [],
   host = {
     deriveStats: vi.fn(() => Promise.resolve(stats)),
     describeRolls: vi.fn(() => Promise.resolve(rolls)),
@@ -132,7 +134,7 @@ function setUp({
   const app = renderApp({
     path: at,
     locale,
-    createPluginHost: () => createTestPluginHost([], host),
+    createPluginHost: () => createTestPluginHost(bundles, host),
     fetchGraphQL: createFixtureApi({
       campaigns: [campaignFixture({ ruleSystem, rulePlugin, characters })],
       compendium,
@@ -465,6 +467,138 @@ describe('Printing a character sheet', () => {
 
     expect(await screen.findByText('This character is not finished yet')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Print' })).toBeDisabled();
+  });
+});
+
+const watch = testBundleWithPackEntries('cinder-watch');
+const warden: CharacterDraft = {
+  systemId: 'cinder-watch',
+  level: 1,
+  values: { might: 2, quickness: 1 },
+  choices: {
+    'cinder-watch:calling:warden#drills': { entries: ['cinder-watch:tool:fire-hook', 'cinder-watch:tool:sling'] },
+    'create#watchword': { options: ['steady'] },
+    'create#home': { options: ['tower'] },
+  },
+  entries: [{ id: 'cinder-watch:calling:warden' }],
+};
+const actionNames = [
+  'Fire hook',
+  'Ember sling',
+  'Roof hatchet',
+  'Smoke pot',
+  'Keep low',
+  'Whistle code',
+  'Rally',
+  'Riposte',
+  'Kindle',
+  'Read the smoke',
+  'Old bell song',
+];
+
+function setUpWatch({ at = path, bundle = watch, play = {} as CharacterPlay } = {}) {
+  return setUp({
+    at,
+    bundle,
+    play,
+    compendium: [],
+    bundles: [bundle],
+    host: {},
+    character: { state: JSON.stringify(warden), calculation: null },
+  });
+}
+
+function layOutLines() {
+  const box = (bottom: number) => ({ bottom, right: 0 }) as DOMRect;
+  const heightOf = (element: Element) => 20 * Math.max(1, Math.ceil((element.textContent ?? '').length / 100));
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    const { parentElement } = this;
+    if (parentElement?.tagName !== 'UL') {
+      return box(this.tagName === 'UL' ? Number(this.closest('section')?.dataset.lines ?? 100) : 0);
+    }
+    const before = [...parentElement.children].slice(0, [...parentElement.children].indexOf(this) + 1);
+    return box(before.reduce((total, child) => total + heightOf(child), 0));
+  });
+}
+
+async function findPrintable() {
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Print' })).toBeEnabled());
+}
+
+describe('Printing the actions of a character', () => {
+  beforeEach(layOutLines);
+  afterEach(() => vi.restoreAllMocks());
+
+  it('prints each action once, on its block or on the continuation', async () => {
+    const { container } = setUpWatch({ at: `${path}?actions=limited` });
+    await findPrintable();
+
+    const block = within(screen.getByRole('region', { name: 'Actions' }));
+    const rest = within(screen.getByRole('region', { name: 'Continuation' }));
+    expect(block.getByText('Fire hook')).toBeInTheDocument();
+    expect(block.getByText('Continued on page 2')).toBeInTheDocument();
+    expect(rest.getByText('Old bell song')).toBeInTheDocument();
+    for (const name of actionNames) {
+      const own = { selector: 'li strong:first-child' };
+      const found = [...block.queryAllByText(name, own), ...rest.queryAllByText(name, own)];
+      expect(found, name).toHaveLength(1);
+    }
+    await expectNoAxeViolations(container);
+  });
+
+  it('prints rolls, texts and empty uses with their rest', async () => {
+    setUpWatch({ play: { used: { breath: 2, sparks: 5 } } });
+    await findPrintable();
+
+    const rowOf = (name: string) => screen.getByText(name, { selector: 'li strong' }).closest('li')!;
+    const itemOf = (name: string) => within(rowOf(name));
+    expect(rowOf('Fire hook')).toHaveTextContent(
+      /Fire hook.*Action.*Attack \+4.*Damage .*A long pole with an iron claw/,
+    );
+    expect(rowOf('Ember sling')).toHaveTextContent('Range 60 ft., one hand');
+    expect(itemOf('Riposte').getByText('—')).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Marks' })).toHaveTextContent('Nobody has attacked you this round.');
+    expect(rowOf('Whistle code')).toHaveTextContent('Breath');
+    expect(rowOf('Whistle code')).toHaveTextContent('· Breather');
+    expect(itemOf('Whistle code').getByRole('img', { name: '3' }).childElementCount).toBe(3);
+    expect(rowOf('Kindle')).toHaveTextContent(/Sparks12· Night's rest/);
+    expect(itemOf('Kindle').queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('keeps an action that is higher than its whole block', async () => {
+    const actions = [
+      { id: 'saga', label: { en: 'Saga' }, description: { en: 'The watch remembers every fire. '.repeat(30) } },
+      { id: 'bow', label: { en: 'Bow' } },
+    ];
+    setUp({
+      bundle: watch,
+      bundles: [watch],
+      compendium: [],
+      host: {
+        deriveStats: vi.fn(() => Promise.resolve({ values: {}, resources: {}, actions })),
+        describeRolls: vi.fn(() => Promise.resolve([])),
+      },
+      character: { state: JSON.stringify(warden), calculation: null },
+    });
+    await findPrintable();
+
+    const block = screen.getByRole('region', { name: 'Actions' });
+    expect(block).toHaveTextContent('Continued on page 2');
+    expect(block).not.toHaveTextContent('Saga');
+    const rest = screen.getByRole('region', { name: 'Continuation' });
+    expect(rest).toHaveTextContent('Saga');
+    expect(rest).toHaveTextContent('Bow');
+  });
+
+  it('prints them in the sections of the sheet without a print layout', async () => {
+    const bundle = { ...watch, pack: { ...watch.pack, sheet: { ...watch.pack.sheet!, print: undefined } } };
+    const { container } = setUpWatch({ bundle });
+    await findPrintable();
+
+    const actions = within(screen.getByRole('list', { name: 'Actions' }));
+    expect(actions.getAllByRole('listitem')).toHaveLength(actionNames.length);
+    expect(screen.getByRole('list', { name: 'Marks' })).toHaveTextContent('The smoke hides your mark.');
+    await expectNoAxeViolations(container);
   });
 });
 

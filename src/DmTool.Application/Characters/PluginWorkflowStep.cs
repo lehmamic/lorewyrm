@@ -3,8 +3,10 @@ using DmTool.Application.Compendium;
 
 namespace DmTool.Application.Characters;
 
-internal sealed record PluginWorkflowStep(string Id, JsonElement? When)
+internal sealed record PluginWorkflowStep(string Id, string? Kind, JsonElement? When, JsonElement? Choices)
 {
+    public const string ChoicesKind = "choices";
+
     public bool AppliesTo(JsonElement character) =>
         When is not { } when || PrerequisiteJson.Parse(when).IsSatisfiedBy(CharacterFactsReader.Read(character));
 }

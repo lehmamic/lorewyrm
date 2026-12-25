@@ -1,10 +1,10 @@
 import { Toggle, ToggleGroup } from 'radix-ui';
-import type { ComponentProps, ReactNode } from 'react';
+import { type ComponentProps, type ReactNode, useState } from 'react';
 
 import { toneColor, toneSoft } from '../../styles/tone';
 import { Tone } from '../core/tone';
 import { useFieldLabelId } from './field-context';
-import { ChipButton, ToggleChipGroupRoot } from './toggle-chip.styled';
+import { ChipButton, SingleChipGroupRoot, ToggleChipGroupRoot } from './toggle-chip.styled';
 
 function toneProps(tone: Tone) {
   const color = tone === Tone.Neutral ? 'var(--accent)' : toneColor(tone);
@@ -32,10 +32,7 @@ export function ToggleChip({ tone = Tone.Neutral, icon, children, ...props }: To
   );
 }
 
-export type ToggleChipGroupProps = {
-  value?: string[];
-  defaultValue?: string[];
-  onValueChange?: (value: string[]) => void;
+type ToggleChipGroupBaseProps = {
   disabled?: boolean;
   className?: string;
   children: ReactNode;
@@ -43,10 +40,44 @@ export type ToggleChipGroupProps = {
   'aria-labelledby'?: string;
 };
 
+type MultipleChipGroupProps = ToggleChipGroupBaseProps & {
+  type?: 'multiple';
+  value?: string[];
+  defaultValue?: string[];
+  onValueChange?: (value: string[]) => void;
+};
+
+type SingleChipGroupProps = ToggleChipGroupBaseProps & {
+  type: 'single';
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+};
+
+export type ToggleChipGroupProps = MultipleChipGroupProps | SingleChipGroupProps;
+
+function SingleChipGroup({ value, defaultValue = '', onValueChange, ...props }: Omit<SingleChipGroupProps, 'type'>) {
+  const [ownValue, setOwnValue] = useState(defaultValue);
+  const choose = (next: string) => {
+    if (next) {
+      setOwnValue(next);
+      onValueChange?.(next);
+    }
+  };
+
+  return <SingleChipGroupRoot type="single" value={value ?? ownValue} onValueChange={choose} {...props} />;
+}
+
 export function ToggleChipGroup(props: ToggleChipGroupProps) {
   const labelId = useFieldLabelId();
+  const labelledBy = props['aria-label'] ? undefined : labelId;
 
-  return <ToggleChipGroupRoot type="multiple" aria-labelledby={props['aria-label'] ? undefined : labelId} {...props} />;
+  if (props.type === 'single') {
+    const { type: _, ...single } = props;
+    return <SingleChipGroup aria-labelledby={labelledBy} {...single} />;
+  }
+  const { type: _, ...multiple } = props;
+  return <ToggleChipGroupRoot type="multiple" aria-labelledby={labelledBy} {...multiple} />;
 }
 
 export type ToggleChipGroupItemProps = Omit<ComponentProps<typeof ToggleGroup.Item>, 'asChild'> & {

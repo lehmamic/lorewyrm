@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useLayoutEffect, useRef } from 'react';
 
+import { PrintAction } from './print-action';
 import type { PrintListItem } from './print-content';
 import { fittingCount } from './print-fit';
 import { PrintListItemRoot, PrintListMark, PrintListReference, PrintListRoot } from './print-list.styled';
@@ -16,6 +17,9 @@ type PrintListProps = {
 export function PrintListText({ item }: { item: PrintListItem }) {
   const { t } = useLingui();
 
+  if ('action' in item) {
+    return <PrintAction item={item} />;
+  }
   return (
     <>
       {item.text}

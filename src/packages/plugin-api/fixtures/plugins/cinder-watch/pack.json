@@ -1,0 +1,751 @@
+{
+  "entries": [
+    {
+      "id": "cinder-watch:calling:warden",
+      "type": "calling",
+      "name": {
+        "en": "Tower warden",
+        "de": "Turmwache"
+      },
+      "description": {
+        "en": "Watches the roofs at night and is first at every fire.",
+        "de": "Wacht nachts über die Dächer und ist bei jedem Brand zuerst da."
+      },
+      "choices": [
+        {
+          "id": "drills",
+          "type": "pick",
+          "from": {
+            "types": ["tool"]
+          },
+          "grantAs": "drilled",
+          "count": 2,
+          "changeAt": ["night"],
+          "label": {
+            "en": "Drilled tools",
+            "de": "Eingeübtes Werkzeug"
+          },
+          "description": {
+            "en": "Drill two tools. A drilled tool gets +1 and shows its trick. You may drill others after a night's rest.",
+            "de": "Übe zwei Werkzeuge ein. Eingeübtes Werkzeug erhält +1 und zeigt seinen Kniff. Nach einer Nachtruhe darfst du andere einüben."
+          }
+        }
+      ],
+      "grants": [
+        {
+          "type": "entry",
+          "entry": "cinder-watch:tool:fire-hook"
+        },
+        {
+          "type": "entry",
+          "entry": "cinder-watch:tool:sling"
+        },
+        {
+          "type": "entry",
+          "entry": "cinder-watch:tool:hatchet"
+        },
+        {
+          "type": "entry",
+          "entry": "cinder-watch:tool:smoke-pot"
+        }
+      ]
+    },
+    {
+      "id": "cinder-watch:tool:fire-hook",
+      "type": "tool",
+      "name": {
+        "en": "Fire hook",
+        "de": "Feuerhaken"
+      },
+      "description": {
+        "en": "A long pole with an iron claw that pulls burning thatch from a roof.",
+        "de": "Eine lange Stange mit Eisenklaue, die brennendes Stroh vom Dach zieht."
+      },
+      "data": {
+        "kind": "strike",
+        "die": "1d8",
+        "damageType": "pierce",
+        "trick": {
+          "en": "Trick: drag the target one step towards you.",
+          "de": "Kniff: Zieh das Ziel einen Schritt zu dir."
+        },
+        "notes": {
+          "en": "Reach 3 m, two hands",
+          "de": "Reichweite 3 m, beidhändig"
+        }
+      }
+    },
+    {
+      "id": "cinder-watch:tool:sling",
+      "type": "tool",
+      "name": {
+        "en": "Ember sling",
+        "de": "Glutschleuder"
+      },
+      "description": {
+        "en": "Hurls a clay bead that is still warm from the brazier.",
+        "de": "Schleudert eine Tonkugel, die noch warm vom Kohlebecken ist."
+      },
+      "data": {
+        "kind": "throw",
+        "die": "1d4",
+        "damageType": "bruise",
+        "trick": {
+          "en": "Trick: the bead marks the target with soot.",
+          "de": "Kniff: Die Kugel markiert das Ziel mit Russ."
+        },
+        "properties": {
+          "en": "Range 18 m, one hand",
+          "de": "Reichweite 18 m, einhändig"
+        }
+      }
+    },
+    {
+      "id": "cinder-watch:tool:hatchet",
+      "type": "tool",
+      "name": {
+        "en": "Roof hatchet",
+        "de": "Dachbeil"
+      },
+      "description": {
+        "en": "Short and heavy, made to open a shingle roof.",
+        "de": "Kurz und schwer, gemacht um ein Schindeldach zu öffnen."
+      },
+      "data": {
+        "kind": "strike",
+        "die": "1d6",
+        "damageType": "cut",
+        "trick": {
+          "en": "Trick: a hit also splits wood.",
+          "de": "Kniff: Ein Treffer spaltet auch Holz."
+        },
+        "properties": {
+          "en": "One hand, can be thrown 6 m",
+          "de": "Einhändig, 6 m werfbar"
+        }
+      }
+    },
+    {
+      "id": "cinder-watch:tool:smoke-pot",
+      "type": "tool",
+      "name": {
+        "en": "Smoke pot",
+        "de": "Rauchtopf"
+      },
+      "description": {
+        "en": "Bursts into bitter smoke. Everyone close by coughs.",
+        "de": "Zerplatzt zu beissendem Rauch. Alle in der Nähe husten."
+      },
+      "data": {
+        "kind": "pot",
+        "die": "2d4",
+        "damageType": "burn",
+        "trick": {
+          "en": "Trick: the smoke stays for a second round.",
+          "de": "Kniff: Der Rauch bleibt eine zweite Runde."
+        },
+        "properties": {
+          "en": "Thrown 9 m, uses one flask of oil",
+          "de": "9 m werfbar, verbraucht eine Flasche Öl"
+        }
+      }
+    },
+    {
+      "id": "cinder-watch:tool:long-saw",
+      "type": "tool",
+      "name": {
+        "en": "Long saw",
+        "de": "Zugsäge"
+      },
+      "description": {
+        "en": "Cuts a beam before the fire can follow it.",
+        "de": "Trennt einen Balken, bevor ihm das Feuer folgen kann."
+      },
+      "tags": ["common"],
+      "data": {
+        "kind": "strike",
+        "die": "1d10",
+        "damageType": "cut",
+        "trick": {
+          "en": "Trick: a hit slows the target.",
+          "de": "Kniff: Ein Treffer bremst das Ziel."
+        },
+        "properties": {
+          "en": "Two hands, slow",
+          "de": "Beidhändig, träge"
+        }
+      }
+    },
+    {
+      "id": "cinder-watch:tool:ash-lance",
+      "type": "tool",
+      "name": {
+        "en": "Ash lance",
+        "de": "Aschenlanze"
+      },
+      "description": {
+        "en": "A relic of the first watch, still black from the great fire.",
+        "de": "Ein Erbstück der ersten Wacht, noch schwarz vom grossen Brand."
+      },
+      "tags": ["heirloom"],
+      "data": {
+        "kind": "strike",
+        "die": "1d12",
+        "damageType": "burn",
+        "trick": {
+          "en": "Trick: the point glows and lights the way.",
+          "de": "Kniff: Die Spitze glüht und leuchtet den Weg."
+        },
+        "properties": {
+          "en": "Reach 3 m, two hands",
+          "de": "Reichweite 3 m, beidhändig"
+        }
+      }
+    },
+    {
+      "id": "cinder-watch:tool:storm-lantern",
+      "type": "tool",
+      "name": {
+        "en": "Storm lantern",
+        "de": "Sturmlaterne"
+      },
+      "description": {
+        "en": "Its flash leaves spots in every eye.",
+        "de": "Ihr Blitz lässt jedes Auge Flecken sehen."
+      },
+      "tags": ["heirloom"],
+      "data": {
+        "kind": "pot",
+        "die": "1d6",
+        "damageType": "burn",
+        "trick": {
+          "en": "Trick: the flash also reveals the hidden.",
+          "de": "Kniff: Der Blitz deckt auch Verstecktes auf."
+        },
+        "properties": {
+          "en": "Flash 6 m, uses one flask of oil",
+          "de": "Blitz 6 m, verbraucht eine Flasche Öl"
+        }
+      }
+    }
+  ],
+  "values": {
+    "level": {
+      "label": {
+        "en": "Level",
+        "de": "Stufe"
+      }
+    },
+    "might": {
+      "label": {
+        "en": "Might",
+        "de": "Kraft"
+      },
+      "min": 0,
+      "max": 6,
+      "default": 2
+    },
+    "quickness": {
+      "label": {
+        "en": "Quickness",
+        "de": "Flinkheit"
+      },
+      "min": 0,
+      "max": 6,
+      "default": 1
+    },
+    "guard": {
+      "label": {
+        "en": "Guard",
+        "de": "Deckung"
+      }
+    },
+    "breath": {
+      "label": {
+        "en": "Breath",
+        "de": "Puste"
+      }
+    },
+    "oil": {
+      "label": {
+        "en": "Flasks of oil",
+        "de": "Ölflaschen"
+      }
+    },
+    "sparks": {
+      "label": {
+        "en": "Sparks",
+        "de": "Funken"
+      }
+    }
+  },
+  "ruleOptions": [
+    {
+      "id": "heirlooms",
+      "label": {
+        "en": "Hand out heirlooms",
+        "de": "Erbstücke ausgeben"
+      },
+      "description": {
+        "en": "Wardens may drill the heirlooms of the first watch.",
+        "de": "Turmwachen dürfen die Erbstücke der ersten Wacht einüben."
+      },
+      "default": false
+    }
+  ],
+  "sheet": {
+    "actionGroups": [
+      {
+        "id": "action",
+        "label": {
+          "en": "Action",
+          "de": "Aktion"
+        }
+      },
+      {
+        "id": "bonus-action",
+        "label": {
+          "en": "Bonus action",
+          "de": "Bonusaktion"
+        }
+      },
+      {
+        "id": "reaction",
+        "label": {
+          "en": "Reaction",
+          "de": "Reaktion"
+        }
+      }
+    ],
+    "rests": [
+      {
+        "id": "breather",
+        "label": {
+          "en": "Breather",
+          "de": "Verschnaufpause"
+        },
+        "description": {
+          "en": "A short sit by the brazier.",
+          "de": "Kurz am Kohlebecken sitzen."
+        },
+        "recharge": ["breather"]
+      },
+      {
+        "id": "night",
+        "label": {
+          "en": "Night's rest",
+          "de": "Nachtruhe"
+        },
+        "description": {
+          "en": "A full night in the tower.",
+          "de": "Eine ganze Nacht im Turm."
+        },
+        "recharge": ["breather", "night"]
+      }
+    ],
+    "tabs": [
+      {
+        "id": "deeds",
+        "label": {
+          "en": "Deeds",
+          "de": "Taten"
+        }
+      },
+      {
+        "id": "kit",
+        "label": {
+          "en": "Kit",
+          "de": "Ausrüstung"
+        }
+      }
+    ],
+    "sections": [
+      {
+        "id": "abilities",
+        "label": {
+          "en": "Abilities",
+          "de": "Fähigkeiten"
+        },
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "might",
+            "widget": "stat",
+            "bind": "values.might"
+          },
+          {
+            "id": "quickness",
+            "widget": "stat",
+            "bind": "values.quickness"
+          },
+          {
+            "id": "guard",
+            "widget": "stat",
+            "bind": "values.guard"
+          }
+        ]
+      },
+      {
+        "id": "stores",
+        "label": {
+          "en": "Stores",
+          "de": "Vorräte"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "stores",
+            "widget": "resource-list",
+            "bind": "resources"
+          }
+        ]
+      },
+      {
+        "id": "deeds",
+        "label": {
+          "en": "Actions",
+          "de": "Aktionen"
+        },
+        "tab": "deeds",
+        "layout": "list",
+        "fields": [
+          {
+            "id": "actions",
+            "widget": "actions",
+            "bind": "actions"
+          }
+        ]
+      },
+      {
+        "id": "tools",
+        "label": {
+          "en": "Tools",
+          "de": "Werkzeug"
+        },
+        "tab": "kit",
+        "layout": "list",
+        "fields": [
+          {
+            "id": "drilled",
+            "label": {
+              "en": "Drilled",
+              "de": "Eingeübt"
+            },
+            "widget": "entries",
+            "bind": "entries:tool",
+            "roles": ["drilled"]
+          },
+          {
+            "id": "tools",
+            "label": {
+              "en": "Carried",
+              "de": "Getragen"
+            },
+            "widget": "entries",
+            "bind": "entries:tool"
+          }
+        ]
+      }
+    ],
+    "print": {
+      "pages": [
+        {
+          "width": 600,
+          "height": 800,
+          "blocks": [
+            {
+              "id": "identity",
+              "x": 20,
+              "y": 20,
+              "width": 560,
+              "height": 60,
+              "parts": [
+                {
+                  "kind": "fields",
+                  "fields": [
+                    {
+                      "id": "name",
+                      "label": {
+                        "en": "Name",
+                        "de": "Name"
+                      },
+                      "bind": "name",
+                      "x": 10,
+                      "y": 10,
+                      "width": 300
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "abilities",
+              "x": 20,
+              "y": 90,
+              "width": 560,
+              "height": 80,
+              "parts": [
+                {
+                  "kind": "fields",
+                  "fields": [
+                    {
+                      "id": "might",
+                      "label": {
+                        "en": "Might",
+                        "de": "Kraft"
+                      },
+                      "bind": "values.might",
+                      "x": 10,
+                      "y": 20,
+                      "width": 150,
+                      "size": "large"
+                    },
+                    {
+                      "id": "quickness",
+                      "label": {
+                        "en": "Quickness",
+                        "de": "Flinkheit"
+                      },
+                      "bind": "values.quickness",
+                      "x": 190,
+                      "y": 20,
+                      "width": 150,
+                      "size": "large"
+                    },
+                    {
+                      "id": "guard",
+                      "label": {
+                        "en": "Guard",
+                        "de": "Deckung"
+                      },
+                      "bind": "values.guard",
+                      "x": 370,
+                      "y": 20,
+                      "width": 150,
+                      "size": "large"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "actions",
+              "x": 20,
+              "y": 180,
+              "width": 560,
+              "height": 260,
+              "label": {
+                "en": "Actions",
+                "de": "Aktionen"
+              },
+              "parts": [
+                {
+                  "kind": "actions"
+                }
+              ]
+            },
+            {
+              "id": "tools",
+              "x": 20,
+              "y": 450,
+              "width": 560,
+              "height": 160,
+              "label": {
+                "en": "Tools",
+                "de": "Werkzeug"
+              },
+              "parts": [
+                {
+                  "kind": "entries",
+                  "bind": "entries:tool",
+                  "columns": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": {
+        "en": "Join the watch",
+        "de": "Zur Wacht gehen"
+      },
+      "steps": [
+        {
+          "id": "calling",
+          "kind": "select-entry",
+          "label": {
+            "en": "Calling",
+            "de": "Berufung"
+          },
+          "entries": {
+            "types": ["calling"]
+          }
+        },
+        {
+          "id": "drills",
+          "kind": "choices",
+          "label": {
+            "en": "Drills",
+            "de": "Übungen"
+          }
+        },
+        {
+          "id": "habits",
+          "kind": "choices",
+          "label": {
+            "en": "Habits",
+            "de": "Gewohnheiten"
+          },
+          "choices": [
+            {
+              "id": "watchword",
+              "type": "pick",
+              "count": 1,
+              "changeAt": ["breather"],
+              "label": {
+                "en": "Watchword",
+                "de": "Losung"
+              },
+              "description": {
+                "en": "The word you give yourself for the next watch. You may take another after a breather.",
+                "de": "Das Wort, das du dir für die nächste Wache gibst. Nach einer Verschnaufpause darfst du ein anderes nehmen."
+              },
+              "options": [
+                {
+                  "id": "steady",
+                  "label": {
+                    "en": "Steady",
+                    "de": "Ruhig"
+                  },
+                  "description": {
+                    "en": "Your rally reaches one more ally.",
+                    "de": "Dein Zuruf erreicht eine Person mehr."
+                  }
+                },
+                {
+                  "id": "keen",
+                  "label": {
+                    "en": "Keen",
+                    "de": "Wachsam"
+                  },
+                  "description": {
+                    "en": "You read the smoke with +2.",
+                    "de": "Du liest den Rauch mit +2."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "home",
+              "type": "pick",
+              "count": 1,
+              "label": {
+                "en": "Home post",
+                "de": "Stammposten"
+              },
+              "options": [
+                {
+                  "id": "tower",
+                  "label": {
+                    "en": "Bell tower",
+                    "de": "Glockenturm"
+                  },
+                  "description": {
+                    "en": "You grew up under the bells.",
+                    "de": "Du bist unter den Glocken aufgewachsen."
+                  }
+                },
+                {
+                  "id": "ditch",
+                  "label": {
+                    "en": "Moat bank",
+                    "de": "Grabenufer"
+                  },
+                  "description": {
+                    "en": "You know every well and ditch.",
+                    "de": "Du kennst jeden Brunnen und Graben."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "motto",
+              "type": "pick",
+              "count": 1,
+              "optional": true,
+              "changeAt": ["night"],
+              "label": {
+                "en": "Motto",
+                "de": "Wahlspruch"
+              },
+              "options": [
+                {
+                  "id": "last-out",
+                  "label": {
+                    "en": "Last one out",
+                    "de": "Als Letzte raus"
+                  },
+                  "description": {
+                    "en": "Said at every door.",
+                    "de": "Gesagt an jeder Tür."
+                  }
+                },
+                {
+                  "id": "first-up",
+                  "label": {
+                    "en": "First one up",
+                    "de": "Als Erste oben"
+                  },
+                  "description": {
+                    "en": "Said on every ladder.",
+                    "de": "Gesagt auf jeder Leiter."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          },
+          "values": ["might", "quickness", "guard"]
+        }
+      ]
+    },
+    {
+      "id": "level-up",
+      "kind": "advance",
+      "label": {
+        "en": "Level up",
+        "de": "Stufenaufstieg"
+      },
+      "when": {
+        "not": {
+          "value": "level",
+          "min": 3
+        }
+      },
+      "steps": [
+        {
+          "id": "review",
+          "kind": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          },
+          "values": ["might", "quickness", "guard"]
+        }
+      ]
+    }
+  ]
+}

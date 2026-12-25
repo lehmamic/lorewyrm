@@ -1,4 +1,14 @@
-import type { PluginPack, Prerequisite, SheetField, SheetHeader, SheetSection } from './v1/schema-types.ts';
+import { fixedOptions } from './character-entries.ts';
+import type {
+  Choice,
+  Entry,
+  Grant,
+  PluginPack,
+  Prerequisite,
+  SheetField,
+  SheetHeader,
+  SheetSection,
+} from './v1/schema-types.ts';
 
 const boundWidgets: Partial<Record<SheetField['widget'], string>> = {
   'hit-points': 'resources',
@@ -29,6 +39,60 @@ function declarationErrors({ ruleOptions = [], additionKinds = [] }: PluginPack)
   const declaredTwice = (what: string, items: readonly { id: string }[]) =>
     duplicates(items.map((item) => item.id)).map((id) => `${what} '${id}' is declared twice`);
   return [...declaredTwice('rule option', ruleOptions), ...declaredTwice('addition kind', additionKinds)];
+}
+
+function grantedChoices(grants: readonly Grant[] = []): Choice[] {
+  return grants.flatMap((grant) => (grant.type === 'choice' ? [grant.choice] : []));
+}
+
+function withNested(choices: readonly Choice[]): Choice[] {
+  return choices.flatMap((choice) => [
+    choice,
+    ...withNested(fixedOptions(choice).flatMap((option) => grantedChoices(option.grants))),
+  ]);
+}
+
+function entryChoices({ choices = [], grants, progression }: Entry): Choice[] {
+  const steps = progression?.steps ?? [];
+  return withNested([
+    ...choices,
+    ...grantedChoices(grants),
+    ...steps.flatMap((step) => [...(step.choices ?? []), ...grantedChoices(step.grants)]),
+  ]);
+}
+
+function changeErrors({ entries, sheet, workflows = [] }: PluginPack): string[] {
+  const rests = (sheet?.rests ?? []).map((rest) => rest.id);
+  const declared = [
+    ...entries.flatMap((entry) =>
+      entryChoices(entry).map((choice) => ({ choice, owner: `entry '${entry.id}'`, isOfCreation: true })),
+    ),
+    ...workflows.flatMap((workflow) =>
+      workflow.steps.flatMap((step) =>
+        withNested(step.choices ?? []).map((choice) => ({
+          choice,
+          owner: `step '${step.id}' of workflow '${workflow.id}'`,
+          isOfCreation: workflow.kind === 'create',
+        })),
+      ),
+    ),
+  ];
+  return declared.flatMap(({ choice, owner, isOfCreation }) => {
+    if (choice.type !== 'pick' || !choice.changeAt) {
+      return [];
+    }
+    const what = `choice '${choice.id}' of ${owner}`;
+    const errors = choice.changeAt
+      .filter((rest) => !rests.includes(rest))
+      .map((rest) => `${what} changes at the unknown rest '${rest}'`);
+    if (!isOfCreation) {
+      errors.push(`${what} changes at a rest, which needs a workflow of the kind create`);
+    }
+    if ((choice.options ?? []).some((option) => grantedChoices(option.grants).length > 0)) {
+      errors.push(`${what} changes at a rest and cannot have options that open further choices`);
+    }
+    return errors;
+  });
 }
 
 function headerErrors(header: SheetHeader, sections: readonly SheetSection[]): string[] {
@@ -81,6 +145,7 @@ export function packReferenceErrors(pack: PluginPack): string[] {
   const sections = pack.sheet?.sections ?? [];
   requireUnique('sheet tab', tabs);
   requireUnique('sheet section', sections);
+  requireUnique('action group', pack.sheet?.actionGroups ?? []);
   for (const section of sections) {
     if (section.tab !== undefined && !tabs.some((tab) => tab.id === section.tab)) {
       errors.push(`sheet section '${section.id}' is on the unknown tab '${section.tab}'`);
@@ -178,5 +243,5 @@ export function packReferenceErrors(pack: PluginPack): string[] {
       errors.push(`stat block field '${field.id}' can only have marks with the widget scores`);
     }
   }
-  return [...errors, ...declarationErrors(pack)];
+  return [...errors, ...declarationErrors(pack), ...changeErrors(pack)];
 }

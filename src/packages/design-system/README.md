@@ -44,6 +44,7 @@ What the names do not say:
 
 - `FlowGraph` has its own entry point `@lorewyrm/design-system/flow-graph`, so that its libraries load on demand.
 - `Sheet` with `modal={false}` and `keepsFocus` on its content opens next to the work, takes no focus and stays open.
+- `ToggleChipGroup` chooses several chips. With `type="single"` it chooses one, which cannot be taken back.
 - `ToolPanel` with `hidden` stays mounted.
 - `ActivityPill` shows what happens on its own right now and takes no clicks. `Banner` is a hint that can be closed for good.
 - `markdownReferenceCompletion` is an extension for `MarkdownEditor`: `@` and `[[` open a list of references.

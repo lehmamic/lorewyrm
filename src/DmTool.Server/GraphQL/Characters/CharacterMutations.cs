@@ -2,6 +2,7 @@ using DmTool.Application.Characters;
 using DmTool.Application.Characters.Commands.AddCharacterAddition;
 using DmTool.Application.Characters.Commands.AssignCharacter;
 using DmTool.Application.Characters.Commands.ChangeCharacterAliases;
+using DmTool.Application.Characters.Commands.ChangeCharacterChoice;
 using DmTool.Application.Characters.Commands.ChangeCharacterImages;
 using DmTool.Application.Characters.Commands.ChangeCharacterOwner;
 using DmTool.Application.Characters.Commands.ChangeCharacterPlay;
@@ -160,6 +161,19 @@ internal static partial class CharacterMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         CharacterModel.From(await mediator.Send(new ChangeCharacterPlayCommand(id, patch), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription(
+        "Changes one choice of a finished character that its rule plugin marks as changeable at a rest, checked as at its creation.")]
+    public static async Task<CharacterModel> ChangeCharacterChoiceAsync(
+        [ID("Character")] CharacterId id,
+        [GraphQLDescription("Key of the choice in the choices of the character, such as create#watchword.")] string key,
+        [GraphQLDescription("JSON, ChoiceSelection of the plugin API.")] string selection,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken,
+        string locale = "en") =>
+        CharacterModel.From(await mediator.Send(
+            new ChangeCharacterChoiceCommand(id, key, selection, locale), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<CharacterModel> AddCharacterAdditionAsync(

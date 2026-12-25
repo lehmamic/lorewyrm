@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { packReferenceErrors } from './pack-references.ts';
 import { findPluginDirectories } from './testing/repository.ts';
-import type { SheetField, SheetHeader, SheetSection, Workflow } from './v1/schema-types.ts';
+import type { Choice, Entry, SheetField, SheetHeader, SheetSection, Workflow } from './v1/schema-types.ts';
 
 const label = { en: 'Label' };
 const field: SheetField = { id: 'str', widget: 'stat', bind: 'values.str' };
@@ -296,6 +296,84 @@ describe('packReferenceErrors', () => {
       "addition kind 'tongue' is declared twice",
     ]);
     expect(packReferenceErrors({ entries: [], ruleOptions: [option], additionKinds: [kind] })).toEqual([]);
+  });
+
+  it('names an action group that is declared twice', () => {
+    const group = { id: 'deed', label };
+
+    expect(packReferenceErrors({ entries: [], sheet: { sections: [section], actionGroups: [group, group] } })).toEqual([
+      "action group 'deed' is declared twice",
+    ]);
+  });
+
+  const marked = (id: string, rest = 'night'): Choice => ({
+    id,
+    type: 'pick',
+    count: 1,
+    changeAt: [rest],
+    options: [{ id: 'oar' }],
+  });
+  const opening: Choice = {
+    id: 'style',
+    type: 'pick',
+    count: 1,
+    changeAt: ['night'],
+    options: [{ id: 'oar', grants: [{ type: 'choice', choice: marked('grip', 'dawn') }] }],
+  };
+  const changeErrorsOf = (entries: Entry[], workflows: Workflow[] = []) =>
+    packReferenceErrors({
+      entries,
+      workflows,
+      sheet: { sections: [section], rests: [{ id: 'night', label, recharge: ['night'] }] },
+    });
+  const entry: Entry = { id: 'x:crew:a', type: 'crew', name: label };
+  const stepsOf = (choice: Choice): Workflow['steps'] => [{ id: 'gear', label, kind: 'choices', choices: [choice] }];
+
+  it('accepts a choice of an entry and of creation that changes at a rest of the sheet', () => {
+    expect(
+      changeErrorsOf([{ ...entry, choices: [marked('style')] }], [{ ...workflow, steps: stepsOf(marked('style')) }]),
+    ).toEqual([]);
+  });
+
+  it('names a rest that the sheet does not have, wherever the choice stands', () => {
+    expect(
+      changeErrorsOf(
+        [
+          {
+            ...entry,
+            grants: [{ type: 'choice', choice: marked('granted', 'dawn') }],
+            progression: { track: 'level', steps: [{ at: 2, choices: [marked('later', 'dusk')] }] },
+          },
+        ],
+        [{ ...workflow, steps: stepsOf(marked('style', 'noon')) }],
+      ),
+    ).toEqual([
+      "choice 'granted' of entry 'x:crew:a' changes at the unknown rest 'dawn'",
+      "choice 'later' of entry 'x:crew:a' changes at the unknown rest 'dusk'",
+      "choice 'style' of step 'gear' of workflow 'create' changes at the unknown rest 'noon'",
+    ]);
+  });
+
+  it('names a marked choice of a workflow that does not create characters', () => {
+    expect(
+      changeErrorsOf(
+        [],
+        [
+          { id: 'grow', label, kind: 'advance', steps: stepsOf(marked('style')) },
+          { id: 'free', label, steps: stepsOf(marked('style')) },
+        ],
+      ),
+    ).toEqual([
+      "choice 'style' of step 'gear' of workflow 'grow' changes at a rest, which needs a workflow of the kind create",
+      "choice 'style' of step 'gear' of workflow 'free' changes at a rest, which needs a workflow of the kind create",
+    ]);
+  });
+
+  it('names a marked choice whose options open further choices', () => {
+    expect(changeErrorsOf([{ ...entry, choices: [opening] }])).toEqual([
+      "choice 'style' of entry 'x:crew:a' changes at a rest and cannot have options that open further choices",
+      "choice 'grip' of entry 'x:crew:a' changes at the unknown rest 'dawn'",
+    ]);
   });
 
   it('names a facet that is declared twice for the same type', () => {

@@ -10,6 +10,8 @@ const eslint = new ESLint({ cwd: repositoryRoot, overrideConfig: tseslint.config
 const component = 'src/packages/shared/src/app/app-root.tsx';
 const styled = 'src/packages/shared/src/app/app-root.styled.tsx';
 const mutationHook = 'src/packages/shared/src/preferences/use-update-my-preferences-mutation.ts';
+const webComponent = 'src/web/src/auth/use-bff-session.ts';
+const shownMessage = 'export const a = (e: unknown) => (e instanceof MutationError ? e.message : null);';
 const plugin = 'src/packages/plugin-api/fixtures/plugins/mausritter/src/system.ts';
 const studioMain = 'src/studio/src/main/index.ts';
 
@@ -35,6 +37,15 @@ describe('the lint rules of this repository', () => {
     ['a styled component beside its file', component, "export { styled } from 'next-yak';", 'styled.tsx'],
     ['a mutation without its hook', component, 'useMutation(m);', 'use<Name>Mutation'],
     ['an abbreviated name', styled, 'export const IconBtn = 1;', 'abbreviate'],
+    ['the message of an error on a page', component, shownMessage, 'useErrorMessage'],
+    ['the message of an error in the web app', webComponent, shownMessage, 'useErrorMessage'],
+    ['the message of an error in a mutation hook', mutationHook, shownMessage, 'useErrorMessage'],
+    [
+      'the message of an error behind a condition',
+      component,
+      'export function a(e: unknown) {\n  if (e instanceof Error) {\n    show(e.message);\n  }\n}',
+      'useErrorMessage',
+    ],
     ['a raw color', styled, 'export const color = `color: #ff0000;`;', 'color token'],
     ['a raw space', styled, 'export const a = `padding: var(--space-2) 12px;`;', 'Use a token for padding'],
     ['a raw gap', styled, 'export const a = `\n  row-gap: 0.5rem;\n`;', 'Use a token for row-gap'],
@@ -60,6 +71,9 @@ describe('the lint rules of this repository', () => {
     expect(await messagesFor(styled, "export { styled } from 'next-yak';\n")).toEqual([]);
     expect(await messagesFor(styled, 'export const a = `margin: 0 auto; width: 12px; font-size: 0.9em;`;\n')).toEqual(
       [],
+    );
+    expect(await messagesFor('src/packages/shared/src/relay/scalars.test.ts', shownMessage)).not.toContainEqual(
+      expect.stringContaining('useErrorMessage'),
     );
     expect(await messagesFor(component, '// Why: one line\nexport const a = 1;\n')).toEqual([]);
   });

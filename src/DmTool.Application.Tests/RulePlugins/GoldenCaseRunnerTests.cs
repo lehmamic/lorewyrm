@@ -47,7 +47,7 @@ public sealed class GoldenCaseRunnerTests
     public async Task AnExpectedErrorIsTheStartOfTheReason(string expectation, bool passes)
     {
         _engine.InvokeAsync(null!, null!, null!, default, 0, null!, Token).ReturnsForAnyArgs<JsonElement>(
-            _ => throw new RuleEngineException(RuleEngineFailure.MissingEntry, "dnd-2024", "deriveStats", "MISSING_ENTRY: gone"));
+            _ => throw new RuleEngineException(RuleEngineFailure.MissingEntry, Plugin, "deriveStats", "MISSING_ENTRY: gone"));
 
         var report = await Run(Case(expectation));
 
@@ -77,7 +77,7 @@ public sealed class GoldenCaseRunnerTests
     public async Task LoadsTheScriptAlsoWithoutGoldenCases()
     {
         _engine.WarmUpAsync(null!, Token).ThrowsAsyncForAnyArgs(
-            new RuleEngineException(RuleEngineFailure.ScriptError, "dnd-2024", "warmUp", "Unexpected token"));
+            new RuleEngineException(RuleEngineFailure.ScriptError, Plugin, "warmUp", "Unexpected token"));
 
         var report = await Run(null);
 

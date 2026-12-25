@@ -62,7 +62,7 @@ internal sealed class MigratingRuleEngine : IRuleEngine
                 entries.Find(id);
             }
 
-            throw new RuleEngineException(RuleEngineFailure.ScriptError, plugin.Id, operation, Reason);
+            throw new RuleEngineException(RuleEngineFailure.ScriptError, plugin, operation, Reason);
         }
 
         return Task.FromResult(JsonSerializer.SerializeToElement(operation switch

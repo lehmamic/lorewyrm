@@ -105,6 +105,13 @@ export function createRecorder(page: Page) {
       }
     },
     takeErrors: () => errors.splice(0),
+    takeErrorsMatching: (expected: string | RegExp) => {
+      const isExpected = (error: string) =>
+        typeof expected === 'string' ? error.includes(expected) : error.search(expected) >= 0;
+      const found = errors.filter(isExpected);
+      errors.splice(0, errors.length, ...errors.filter((error) => !isExpected(error)));
+      return found;
+    },
     takeConsole: () => messages.splice(0),
     takeRequests: () => requests.splice(0),
     async waitUntilQuiet(timeout: number) {

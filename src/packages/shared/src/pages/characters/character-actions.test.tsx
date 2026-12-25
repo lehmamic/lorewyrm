@@ -10,12 +10,15 @@ import type { CharacterDraft, CharacterPlay, PluginBundle, RollDescription, Shee
 import type { PlayPatch } from '../../character-sheet/merge-patch';
 import { CharacterPeek } from '../../characters/character-peek';
 import { Locale } from '../../i18n/locale';
+import { PluginError } from '../../rule-engine/plugin-error';
+import { PluginErrorKind } from '../../rule-engine/plugin-error-kind';
 import type { PluginHost } from '../../rule-engine/plugin-host';
 import { SideToolsProvider } from '../../side-tools/side-tools-provider';
 import { campaignFixture, type CharacterFixture, characterFixture, createFixtureApi } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
 import { type EntryFixture, entryFixture } from '../../test/compendium-fixtures';
 import { deferred } from '../../test/deferred';
+import { failedPlugin } from '../../test/failed-answers';
 import { renderApp } from '../../test/render-app';
 import { createTestPluginHost, rulePluginFixture, testBundleWithPackEntries } from '../../test/test-plugin-host';
 
@@ -44,6 +47,7 @@ type SetUp = {
   routes?: RouteObject[];
   compendium?: EntryFixture[];
   untilAnswered?: Promise<void>;
+  validateStep?: PluginHost['validateStep'];
 };
 
 function setUp({
@@ -55,6 +59,7 @@ function setUp({
   routes,
   compendium,
   untilAnswered,
+  validateStep,
 }: SetUp = {}) {
   const rulePlugin = rulePluginFixture(bundle);
   const characters = [
@@ -76,7 +81,7 @@ function setUp({
     path: `${path}${search}`,
     locale,
     routes,
-    createPluginHost: () => createTestPluginHost([bundle], { options }),
+    createPluginHost: () => createTestPluginHost([bundle], { options, ...(validateStep && { validateStep }) }),
     fetchGraphQL: createFixtureApi({
       campaigns: [
         campaignFixture({
@@ -352,6 +357,22 @@ describe('Changing a choice', () => {
 
     expect(await shown.findByText('The server refuses this.')).toBeInTheDocument();
     expect(shown.getByRole('radio', { name: /Keen/ })).toBeChecked();
+  });
+
+  it('says that the plugin stopped in the browser and saves nothing', async () => {
+    const abort = new PluginError(PluginErrorKind.MemoryLimit, 'cinder-watch', 'validateStep', 'x', [], failedPlugin);
+    const { user, changes } = setUp({ validateStep: () => Promise.reject(abort) });
+
+    await user.click(await screen.findByRole('button', { name: 'Change choices' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Watchword' }));
+    const shown = await dialog('Watchword');
+    await user.click(await shown.findByRole('radio', { name: /Keen/ }));
+    await user.click(shown.getByRole('button', { name: 'Save' }));
+
+    expect(await shown.findByRole('alert')).toHaveTextContent(
+      'The rule plugin Reed Rules 1.2.0 could not finish the check. This is not because of your input.',
+    );
+    expect(changes()).toEqual([]);
   });
 
   it.each<[string, Partial<CharacterFixture>]>([

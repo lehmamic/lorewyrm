@@ -1178,6 +1178,24 @@ export const verbs: Record<string, Verb> = {
         return { text: requests.map(renderRequest).join('\n') || 'No requests.', data: requests };
       },
   },
+  'expect-error': {
+    group: 'Check',
+    usage: 'expect-error <expected>',
+    summary: 'waits for an error of the page that contains it and takes it off, so that it does not fail the drive',
+    parse: (tokens) => {
+      const expected = takeExpected(tokens);
+      return async ({ recorder }) => {
+        const found: string[] = [];
+        await expect
+          .poll(() => found.push(...recorder.takeErrorsMatching(expected)), {
+            timeout,
+            message: `no error of the page with ${String(expected)}`,
+          })
+          .toBeGreaterThan(0);
+        return { text: found.map((error) => `     ${error}`).join('\n'), data: found };
+      };
+    },
+  },
   console: {
     group: 'Debug',
     usage: 'console',

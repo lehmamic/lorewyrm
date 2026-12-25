@@ -247,7 +247,10 @@ public sealed class UploadPackageCommandHandler(
         }
 
         return await goldenCases.RunAsync(
-            new RulePluginScript(manifest.SystemId.Value, manifest.Version.Value, manifest.Api.Value, install.Script),
+            new RulePluginScript(manifest.SystemId.Value, manifest.Version.Value, manifest.Api.Value, install.Script)
+            {
+                Name = manifest.Name,
+            },
             new PackageEntrySource(packs.SelectMany(import => import.Parsed.Entries), PluginPackEntrySource.Parse(install.Pack)),
             golden,
             cancellationToken);

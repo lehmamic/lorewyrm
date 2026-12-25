@@ -36,7 +36,7 @@ public sealed partial class CharacterCalculator(
         }
         catch (RuleEngineException exception)
         {
-            LogFailed(logger, exception, character.Id.Value);
+            LogFailed(logger, exception, character.Id.Value, exception.PluginVersion);
             MarkFormerAsOutdated(character);
         }
 
@@ -94,6 +94,6 @@ public sealed partial class CharacterCalculator(
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "The values of character {CharacterId} could not be calculated.")]
-    private static partial void LogFailed(ILogger logger, Exception exception, Guid characterId);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The values of character {CharacterId} could not be calculated with plugin version {PluginVersion}.")]
+    private static partial void LogFailed(ILogger logger, Exception exception, Guid characterId, string pluginVersion);
 }

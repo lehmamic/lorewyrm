@@ -73,7 +73,11 @@ export function createTestPluginHost(
   const bundles = Array.isArray(bundlesOrOverrides) ? bundlesOrOverrides : [];
   const overrides = Array.isArray(bundlesOrOverrides) ? moreOverrides : bundlesOrOverrides;
   const host = createFakeHost();
-  const load = (bundle: PluginBundle) => host.load(withCompendium(bundle));
+  const manifests = new Map<string, PluginBundle['manifest']>();
+  const load = (bundle: PluginBundle) => {
+    manifests.set(bundle.manifest.id, bundle.manifest);
+    host.load(withCompendium(bundle));
+  };
   bundles.forEach(load);
   const call = async <T>(
     pluginId: string,
@@ -105,7 +109,8 @@ export function createTestPluginHost(
       }
       if (!entries || missing.size === 0) {
         if (failure !== undefined) {
-          throw failure;
+          const plugin = manifests.get(pluginId.split('@')[0]!);
+          throw new PluginError(PluginErrorKind.ScriptError, pluginId, operation, String(failure), [], plugin);
         }
         return result as T;
       }

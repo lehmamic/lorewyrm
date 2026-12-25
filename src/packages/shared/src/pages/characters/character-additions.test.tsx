@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { RouteObject } from 'react-router';
+import type { GraphQLResponse } from 'relay-runtime';
 import { describe, expect, it } from 'vitest';
 
 import { TooltipProvider } from '@lorewyrm/design-system';
@@ -19,6 +20,7 @@ import {
 } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
 import { clickOutsideAct } from '../../test/click-outside-act';
+import { abortedPluginAnswer, answering } from '../../test/failed-answers';
 import { renderApp } from '../../test/render-app';
 import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
 import { autosaveDelay } from '../../workflows/use-workflow-draft';
@@ -55,9 +57,10 @@ type Options = {
   locale?: Locale;
   refusal?: string;
   stats?: DerivedStats;
+  answers?: Record<string, GraphQLResponse>;
 };
 
-function setUp({ character = {}, path: at = path, routes, locale, refusal, stats }: Options = {}) {
+function setUp({ character = {}, path: at = path, routes, locale, refusal, stats, answers = {} }: Options = {}) {
   const rulePlugin = rulePluginFixture(reedFerry);
   const characters = [
     characterFixture({
@@ -115,23 +118,26 @@ function setUp({ character = {}, path: at = path, routes, locale, refusal, stats
     routes,
     locale,
     createPluginHost: () => createTestPluginHost([], stats ? { deriveStats: () => Promise.resolve(stats) } : {}),
-    fetchGraphQL: createFixtureApi({
-      preferences: {
-        theme: 'DARK',
-        locale: locale ?? 'en',
-        studioHintDismissed: null,
-        measurementSystem: null,
-        paperFormat: null,
-      },
-      campaigns: [
-        campaignFixture({
-          ruleSystem: { __typename: 'RuleSystem', id: 'dnd-2024', name: 'Rules' },
-          rulePlugin,
-          characters,
-        }),
-      ],
-      onMutation,
-    }),
+    fetchGraphQL: answering(
+      createFixtureApi({
+        preferences: {
+          theme: 'DARK',
+          locale: locale ?? 'en',
+          studioHintDismissed: null,
+          measurementSystem: null,
+          paperFormat: null,
+        },
+        campaigns: [
+          campaignFixture({
+            ruleSystem: { __typename: 'RuleSystem', id: 'dnd-2024', name: 'Rules' },
+            rulePlugin,
+            characters,
+          }),
+        ],
+        onMutation,
+      }),
+      answers,
+    ),
   });
   return { ...app, user: userEvent.setup(), sent, calls: drafts.calls };
 }
@@ -140,6 +146,19 @@ const addedSection = () => screen.findByRole('region', { name: 'Added entries' }
 const sheetSection = (name: string) => screen.findByRole('region', { name });
 
 describe('Added entries of a character', () => {
+  it('says in the dialog that the plugin stopped while adding', async () => {
+    const { user } = setUp({ answers: { useAddCharacterAdditionMutation: abortedPluginAnswer } });
+
+    await user.click(await screen.findByRole('button', { name: 'Add entry' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add entry' });
+    await user.click(await within(dialog).findByRole('radio', { name: 'Eel murmur' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'The rule plugin Reed Rules 1.2.0 could not finish the check. This is not because of your input.',
+    );
+  });
+
   it('shows origin and note in the list and in the sheet and derives from them', async () => {
     setUp({ character: { additions: [addition(otter, { role: null, note: 'Found at the weir' })] } });
 

@@ -18,6 +18,7 @@ import { type DerivedStats, type PluginPack, traceEntries } from '@lorewyrm/plug
 
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';
+import { useErrorMessage } from '../feedback/use-error-message';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import { useLocale } from '../i18n/locale-provider';
@@ -38,6 +39,7 @@ type CharacterAdditionsProps = { character: characterAdditions_character$key; pa
 
 export function CharacterAdditions({ character: characterRef, pack }: CharacterAdditionsProps) {
   const { t } = useLingui();
+  const messageOf = useErrorMessage();
   const { locale } = useLocale();
   const localize = useLocalize();
   const measures = useMeasures();
@@ -125,7 +127,7 @@ export function CharacterAdditions({ character: characterRef, pack }: CharacterA
     add
       .execute({ input: { id, ...addition }, locale })
       .then(() => setIsAdding(false))
-      .catch((error: unknown) => setRefusal(error instanceof Error ? error.message : t`Something went wrong.`));
+      .catch((error: unknown) => setRefusal(messageOf(error)));
   };
 
   const take = async (entryId: string) => {

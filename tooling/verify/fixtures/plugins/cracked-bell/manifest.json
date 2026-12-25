@@ -1,0 +1,8 @@
+{
+  "id": "cracked-bell",
+  "version": "1.0.0",
+  "api": "1.23",
+  "name": { "en": "Cracked Bell (fixture)", "de": "Gesprungene Glocke (Fixture)" },
+  "languages": ["en", "de"],
+  "license": "MIT"
+}

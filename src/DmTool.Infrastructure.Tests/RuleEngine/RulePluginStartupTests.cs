@@ -18,7 +18,7 @@ public sealed class RulePluginStartupTests
         var broken = new RulePluginScript("broken", "1.0.0", "1.0", "");
         var healthy = new RulePluginScript("healthy", "1.0.0", "1.0", "");
         engine.WarmUpAsync(Arg.Is<IEnumerable<RulePluginScript>>(plugins => plugins.Contains(broken)), Arg.Any<CancellationToken>())
-            .ThrowsAsync(new RuleEngineException(RuleEngineFailure.ScriptError, "broken", "warmUp", "boom"));
+            .ThrowsAsync(new RuleEngineException(RuleEngineFailure.ScriptError, broken, "warmUp", "boom"));
         var startup = new RulePluginStartup(
             Substitute.For<IServiceScopeFactory>(),
             engine,

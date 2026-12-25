@@ -168,7 +168,8 @@ did for each request, with every query to MongoDB: use it when something is slow
 - In `fill`, `upload`, `text` and `value` the last part is always the value: `text status "Saved"` looks at the only status.
 - When a name matches several elements the step fails and lists them. Narrow it with `in`, `=` or a regular expression, take `first` only
   when any of them is right, and `last` for the later of two that nothing else tells apart.
-- A drive fails (exit 1) at the first step that fails, and also when the page logs an error although every step passed.
+- A drive fails (exit 1) at the first step that fails, and also when the page logs an error although every step passed. When you caused
+  the error on purpose, such as a request without a connection, `expect-error` takes it off.
 
 ### Calls to the server
 

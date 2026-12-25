@@ -5,4 +5,5 @@ internal enum ClientErrorKind
     NotFound,
     Forbidden,
     Invalid,
+    RulePluginFailed,
 }

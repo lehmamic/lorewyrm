@@ -197,6 +197,28 @@ public sealed class CharacterHandlerTests
     }
 
     [Fact]
+    public async Task AnAbortingPluginLeavesTheDraftAsItWas()
+    {
+        var character = await StartAsync();
+        var saved = await SaveAsync(character, "review", State(12));
+        _engine.InvokeAsync(
+                Arg.Any<RulePluginScript>(), Arg.Any<IRuleEntrySource>(), PluginOperation.ValidateStep, Arg.Any<JsonElement>(),
+                Arg.Any<int>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns<JsonElement>(_ => throw new RuleEngineException(
+                RuleEngineFailure.Timeout,
+                new RulePluginScript("dnd-2024", "1.0.0", "1.0", ""),
+                PluginOperation.ValidateStep,
+                "exceeded the time limit."));
+
+        await Assert.ThrowsAsync<RuleEngineException>(() => CompleteAsync(character));
+
+        var kept = await GetAsync(character);
+        Assert.Equal(CharacterStatus.Draft, kept.Status);
+        Assert.Equal(saved.Draft, kept.Draft);
+        Assert.Equal(saved.State, kept.State);
+    }
+
+    [Fact]
     public async Task CompletingChecksOnlyTheStepsThatApply()
     {
         var character = await StartAsync();

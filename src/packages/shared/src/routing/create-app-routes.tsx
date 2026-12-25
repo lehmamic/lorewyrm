@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Navigate, type RouteObject } from 'react-router';
+import { Navigate, type NonIndexRouteObject, type RouteObject } from 'react-router';
 
 import { AdminBook } from '../pages/admin/admin-book';
 import { AdminBooks } from '../pages/admin/admin-books';
@@ -48,6 +48,7 @@ import { AppShellLayout } from '../shell/app-shell-layout';
 import type { SideTool } from '../side-tools/side-tool';
 import { adminBooksPath, adminUsersPath } from './app-path';
 import { type AppRouteHandle, ContextKind } from './context-kind';
+import { RouteError } from './route-error';
 
 export type AppRoutesOptions = {
   settingsExtensions?: SettingsExtension[];
@@ -67,7 +68,7 @@ export function createAppRoutes({
   shellAside,
   sideTools,
 }: AppRoutesOptions = {}): RouteObject[] {
-  return [
+  const routes: NonIndexRouteObject[] = [
     {
       element: (
         <AppShellLayout extension={shellExtension} actions={shellActions} aside={shellAside} sideTools={sideTools} />
@@ -158,4 +159,11 @@ export function createAppRoutes({
     { path: 'campaigns/:campaignId/compendium/print', element: <PrintCompendiumPage /> },
     { path: 'campaigns/:campaignId/statblocks/:statblockId/print', element: <PrintStatblockPage /> },
   ];
+
+  // Why: the inner error element keeps the shell around a failed page, so the person can move on.
+  return routes.map((route) => ({
+    ...route,
+    errorElement: <RouteError />,
+    children: route.children && [{ errorElement: <RouteError />, children: route.children }],
+  }));
 }

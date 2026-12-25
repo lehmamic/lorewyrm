@@ -363,7 +363,7 @@ describe('CampaignPlanPage', () => {
     reload.fails = true;
     await userEvent.click(await screen.findByRole('button', { name: 'Undo' }));
 
-    expect(await screen.findByText('Please try again.')).toBeInTheDocument();
+    expect(await screen.findByText('Something went wrong. Check your connection and try again.')).toBeInTheDocument();
     expect(saves).toEqual([[{ targetId: 'harbour', condition: null }]]);
     expect(screen.getByRole('button', { name: 'Road leads to Harbour' })).toBeInTheDocument();
   });

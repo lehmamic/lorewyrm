@@ -4,8 +4,8 @@ import type { FindEntry } from '@lorewyrm/plugin-api';
 
 import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { useSaveCharacterDraftMutation } from '../characters/use-save-character-draft-mutation';
+import { FailureKind, failureOf } from '../relay/failure';
 import { useMutationQueue } from '../relay/use-mutation-queue';
-import { MutationError } from '../relay/use-promise-mutation';
 import {
   reduceWithEntries,
   type WorkflowDraftAction,
@@ -53,7 +53,7 @@ export function useWorkflowDraft(
   const [saved, setSaved] = useState<SavedDraft>(() => ({ ...toSavedDraft(initial), stepId: savedStepId }));
   const isSaved = useMemo(() => isSame(toSavedDraft(state), saved), [saved, state]);
   useAnnounceUnsavedInput(!isSaved);
-  const [refusal, setRefusal] = useState<string | null>(null);
+  const [refusal, setRefusal] = useState<unknown>(null);
   const current = useRef(initial);
   const latest = useRef<SavedDraft>(toSavedDraft(initial));
   const sent = useRef<SavedDraft>({ ...toSavedDraft(initial), stepId: savedStepId });
@@ -81,7 +81,7 @@ export function useWorkflowDraft(
           sent.current = { ...draft, stepId: unsaved };
         }
         setStatus(SaveStatus.Failed);
-        setRefusal(error instanceof MutationError ? error.message : null);
+        setRefusal(failureOf(error).kind === FailureKind.Unknown ? null : error);
         return false;
       },
     );

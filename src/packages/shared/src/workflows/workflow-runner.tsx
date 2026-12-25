@@ -19,6 +19,7 @@ import type { CharacterDraft, PluginPack, Workflow, WorkflowStep } from '@lorewy
 
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
 import { useCompleteCharacterWorkflowMutation } from '../characters/use-complete-character-workflow-mutation';
+import { useErrorMessage } from '../feedback/use-error-message';
 import { useLocale } from '../i18n/locale-provider';
 import { WizardFooter, WizardFooterEnd } from '../pages/campaigns/new-campaign-page.styled';
 import { PluginDisplay } from '../plugin-display/plugin-display';
@@ -86,6 +87,7 @@ export function WorkflowRunner({
   const { t } = useLingui();
   const { locale } = useLocale();
   const localize = useLocalize();
+  const messageOf = useErrorMessage();
   const complete = useCompleteCharacterWorkflowMutation();
   const find = useFindEntry(pack);
   const { state, dispatch, goTo, flush, status, refusal } = useWorkflowDraft(
@@ -209,11 +211,13 @@ export function WorkflowRunner({
         return;
       }
       if (!(await flush())) {
-        throw new Error(t`The last changes are not saved yet. Try again.`);
+        setProblem(t`The last changes are not saved yet. Try again.`);
+        return;
       }
       await complete.execute({ input: { id: characterId, locale } });
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : t`Something went wrong.`);
+      const isKept = await flush();
+      setProblem(messageOf(error, isKept ? { kept: t`Your draft is kept.` } : {}));
     } finally {
       setIsFinishing(false);
     }
@@ -285,8 +289,12 @@ export function WorkflowRunner({
                 </Alert>
               )
             )}
-            {status === SaveStatus.Failed && refusal && (
-              <Alert tone={Tone.Danger} title={t`The server did not accept your last choice`} description={refusal} />
+            {status === SaveStatus.Failed && refusal != null && (
+              <Alert
+                tone={Tone.Danger}
+                title={t`The server did not accept your last choice`}
+                description={messageOf(refusal)}
+              />
             )}
             {options?.hasFailed && (
               <Alert

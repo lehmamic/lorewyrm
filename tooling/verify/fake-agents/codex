@@ -1,0 +1,36 @@
+#!/bin/bash
+case "$1" in
+  --version) echo 'codex-cli 0.179.0' ;;
+  login) echo 'Logged in using ChatGPT' ;;
+  exec)
+    IFS= read -r -d '' prompt
+    thread=00000000-0000-4000-8000-000000000000
+    answer=OK
+    case " $* " in
+      *' features.image_generation=true '*)
+        printf '%s' "$prompt" >"$CODEX_HOME/verify-prompt.txt"
+        answer='The picture is ready.'
+        case "$prompt" in
+          *'[used-up]'*) answer="You've hit your usage limit." ;;
+          *'[no-picture]'*) answer='No picture was made.' ;;
+          *)
+            for folder in "$CODEX_HOME"/generated_images/*/; do
+              if [ ! -f "${folder}picture.png" ]; then
+                echo '{"type":"turn.failed","error":{"message":"The stand-in has no picture left. Run cleanup and launch again."}}'
+                exit 1
+              fi
+              folder=${folder%/}
+              thread=${folder##*/}
+              break
+            done
+            ;;
+        esac
+        ;;
+    esac
+    echo "{\"type\":\"thread.started\",\"thread_id\":\"$thread\"}"
+    # Nothing is ever sent to this socket, so reading it waits without a program such as sleep
+    read -r -t 3 <>/dev/udp/127.0.0.1/9
+    echo "{\"type\":\"item.completed\",\"item\":{\"type\":\"agent_message\",\"text\":\"$answer\"}}"
+    echo '{"type":"turn.completed"}'
+    ;;
+esac

@@ -2,6 +2,7 @@
 
 Whoever may edit a character gives it an avatar, shown round, and a cover behind the head of its page. Everybody who may see the character
 sees them.
+In the Studio their own agent can also make them.
 
 ## Sub-features
 
@@ -12,6 +13,12 @@ sees them.
 - `picture-copy` gives a copy in another campaign the same pictures, which then change on their own.
 - `picture-remove` brings back the initials and the plain head.
 - `picture-refused` refuses another type of file, somebody without access and the upload of somebody else.
+- `picture-prompt` writes the prompt from name, species, class, level, background and description, and sends exactly what is in the field.
+- `picture-secrets` keeps play notes, the sheet of an NPC and everything of an unpublished NPC out of the prompt.
+- `picture-generate` shows a preview with `Accept`, `Again` and `Discard`, stops a run and says why one failed. A picture stays until a new one
+  replaces it. Studio only.
+- `picture-accept` takes the picture the way of an upload, stored on `Save` only. `Back` in the section and a failed upload return to the preview.
+- `picture-unavailable` says why no agent can make pictures, and names Codex.
 
 ## How to get to it (user POV)
 
@@ -19,6 +26,7 @@ sees them.
 - `Choose avatar` or `Replace avatar`, then `Choose the section` with `Use section`, then `Save`. `Choose cover` has no section.
 - Cards in `My characters` and in `Characters` of a campaign, the page, `Members`, the tab `Initiative` of a session, the side panel that a
   fighter opens, and the article of an NPC with a character.
+- Studio: `Generate` next to each upload in `Avatar and cover`, then `Create picture`. The web app has upload only.
 
 ## Driving it with verify.ts
 
@@ -294,6 +302,357 @@ click in region "Danger zone" button "Delete campaign"
 see h1 "Campaigns"
 ```
 
+- **No button in the web app.**
+
+```steps player on web
+signin
+goto /characters
+click button "Actions for Bruna Wick"
+click menuitem "Avatar and cover…"
+see in dialog "Avatar and cover" button "Choose avatar"
+see in dialog "Avatar and cover" button "Choose cover"
+gone button /^Generate/
+click in dialog "Avatar and cover" button "Cancel"
+```
+
+- **A character to generate for,** an unfinished one with a class, a background, a species and a description.
+
+```steps player on studio
+signin
+goto /characters
+click button "Create character"
+click in dialog "New character" button "Create character"
+see h2 "Class"
+click radio "Wizard"
+see region "Wizard"
+click button "Next"
+see h2 "Origin: Background"
+click radio "Sage"
+see region "Sage"
+click button "Next"
+see h2 "Origin: Species"
+click radio "Elf"
+see region "Elf"
+click button "Next"
+see h2 "Ability Scores"
+click button "Next"
+see h2 "Skills"
+click button "Next"
+see h2 "Equipment"
+click button "Next"
+see h2 "Spells"
+click button "Next"
+see h2 "Details"
+fill textbox "Character name" "Mira Fen"
+fill textbox "Appearance" "Silver braids and a patched blue cloak."
+fill textbox "Backstory" "Grew up among the lamp keepers."
+see text ="Saved"
+settle
+goto /characters
+see link ="Mira Fen"
+graphql { myCharacters { id name } }
+keep mira myCharacters "Mira Fen" id
+```
+
+- **The prompt** is filled with what the app knows. Nothing runs before `Create picture`, and an empty prompt cannot be sent.
+
+```steps player on studio
+click button "Actions for Mira Fen"
+click menuitem "Avatar and cover…"
+see in dialog "Avatar and cover" button "Generate cover"
+click button "Generate avatar"
+value textbox "Prompt" /Name: Mira Fen[\s\S]*Class: Wizard[\s\S]*Background: Sage[\s\S]*Species: Elf[\s\S]*Level: 1[\s\S]*Silver braids[\s\S]*lamp keepers/
+see text "Codex makes the picture."
+shot prompt
+size 375 812
+see button "Create picture"
+shot prompt-phone
+size 1440 900
+fill textbox "Prompt" ""
+see text "Write what the picture should show."
+disabled button "Create picture"
+fill textbox "Prompt" "A ferry guide under a red moon"
+```
+
+- **Working, Stop and closing.** Both end the program, so the next run is not refused as busy.
+
+```steps player on studio
+click button "Create picture"
+see text "The agent is making the picture."
+see button "Stop"
+settle
+shot working
+click button "Stop"
+see button "Create picture"
+value textbox "Prompt" "A ferry guide under a red moon"
+gone heading "Preview"
+click button "Create picture"
+see text "The agent is making the picture."
+click in dialog "Generate avatar" button "Close"
+gone dialog "Generate avatar"
+click button "Actions for Mira Fen"
+click menuitem "Avatar and cover…"
+click button "Generate avatar"
+fill textbox "Prompt" "A ferry guide [used-up]"
+```
+
+- **A failed run** says why and keeps the prompt.
+
+```steps player on studio
+click button "Create picture"
+see text "The quota of your account is used up."
+value textbox "Prompt" "A ferry guide [used-up]"
+fill textbox "Prompt" "A ferry guide [no-picture]"
+click button "Create picture"
+see text "The agent delivered no picture."
+value textbox "Prompt" "A ferry guide [no-picture]"
+shot failed
+```
+
+- **Preview, Again and Discard.** The agent gets exactly the changed text. The picture survives an `Again` that is stopped or fails. Discard
+  changes nothing.
+
+```steps player on studio
+fill textbox "Prompt" "A ferry guide under a red moon"
+click button "Create picture"
+see heading "Preview"
+see img "Generated avatar"
+uncut img "Generated avatar"
+prompt
+answer "A ferry guide under a red moon"
+lacks "Mira Fen"
+lacks "[no-picture]"
+shot preview-avatar
+size 375 812
+see button "Accept"
+uncut img "Generated avatar"
+shot preview-avatar-phone
+size 1440 900
+fill textbox "Prompt" "A ferry guide at dawn"
+click button "Again"
+see text "The agent is making the picture."
+see heading "Preview"
+prompt
+answer "A ferry guide at dawn"
+lacks "red moon"
+click button "Again"
+see text "The agent is making the picture."
+click button "Stop"
+see heading "Preview"
+see img "Generated avatar"
+fill textbox "Prompt" "A ferry guide [used-up]"
+click button "Again"
+see text "The agent is making the picture."
+see text "The quota of your account is used up."
+see heading "Preview"
+see img "Generated avatar"
+uncut img "Generated avatar"
+value textbox "Prompt" "A ferry guide [used-up]"
+see button "Accept"
+see button "Again"
+settle
+shot kept-after-failure
+size 375 812
+see button "Accept"
+shot kept-after-failure-phone
+size 1440 900
+click button "Discard"
+see in dialog "Avatar and cover" button "Choose avatar"
+see in dialog "Avatar and cover" button "Choose cover"
+```
+
+- **Accept takes the way of an upload.** The avatar goes to the section, the cover is uploaded at once, and the character changes with `Save`.
+
+```steps player on studio
+click button "Generate avatar"
+click button "Create picture"
+see heading "Preview"
+click button "Accept"
+see dialog "Choose the section"
+click button "Back"
+see heading "Preview"
+see img "Generated avatar"
+click button "Accept"
+see dialog "Choose the section"
+click button "Use section"
+see in dialog "Avatar and cover" button "Replace avatar"
+click button "Generate cover"
+value textbox "Prompt" /^A wide cover picture/
+click button "Create picture"
+see heading "Preview"
+see img "Generated cover"
+uncut img "Generated cover"
+shot preview-cover
+size 375 812
+see button "Accept"
+uncut img "Generated cover"
+shot preview-cover-phone
+size 1440 900
+click button "Accept"
+see in dialog "Avatar and cover" button "Replace cover"
+graphql query { character(id: "<mira>") { images { avatarImageId coverImageId } } }
+answer "\"avatarImageId\": null"
+answer "\"coverImageId\": null"
+shot accepted
+click in dialog "Avatar and cover" button "Save"
+gone dialog "Avatar and cover"
+reload
+graphql query { character(id: "<mira>") { images { avatarImageId coverImageId } } }
+lacks "null"
+picture list "Current characters" "512x512"
+click link ="Mira Fen"
+picture main "512x512"
+picture main "1024x1024"
+click button "Actions for Mira Fen"
+click menuitem "Delete"
+see h1 "My characters"
+```
+
+- **Play notes stay out of the prompt.**
+
+```steps player on studio
+goto /characters
+click link ="Bruna Wick"
+click tab "Notes"
+click button "Write notes"
+fill textbox "Notes" "Owes the ferryman nine wicks."
+click button ="Save"
+see text "Owes the ferryman nine wicks."
+settle
+reload
+see text "Owes the ferryman nine wicks."
+click button "Actions for Bruna Wick"
+click menuitem "Avatar and cover…"
+click button "Generate avatar"
+value textbox "Prompt" /Name: Bruna Wick/
+click button "Create picture"
+see heading "Preview"
+prompt
+answer "Name: Bruna Wick"
+lacks "ferryman"
+click button "Discard"
+click in dialog "Avatar and cover" button "Cancel"
+click button "Edit notes"
+fill textbox "Notes" ""
+click button ="Save"
+see text "No notes yet."
+settle
+```
+
+- **Switched off.** The dialog names Codex and what to do. Switched on again, the explanation is gone.
+
+```steps player on studio
+goto /settings/agent
+click switch "Use Codex"
+settle
+goto /characters
+click button "Actions for Bruna Wick"
+click menuitem "Avatar and cover…"
+click button "Generate avatar"
+see text "Codex can make pictures, but it is switched off. Switch it on under Settings > Agent."
+disabled button "Create picture"
+shot unavailable
+size 375 812
+see text "Codex can make pictures, but it is switched off."
+shot unavailable-phone
+size 1440 900
+click button "Back"
+click in dialog "Avatar and cover" button "Cancel"
+goto /settings/agent
+click switch "Use Codex"
+settle
+goto /characters
+click button "Actions for Bruna Wick"
+click menuitem "Avatar and cover…"
+click button "Generate avatar"
+see text "Codex makes the picture."
+gone text "it is switched off"
+click button "Back"
+click in dialog "Avatar and cover" button "Cancel"
+```
+
+- **The character of an NPC.** While the article is not published the prompt says nothing about it, then its name and appearance.
+  Species, class and level of its sheet are never in it.
+
+```steps gm on studio
+signin
+goto /
+click link /^The Dimming Lamps/
+click in navigation "Campaign modes" link "Plan"
+click in navigation "Planning" link "NPCs"
+see h1 "NPCs"
+click button "New NPC"
+fill in dialog "New NPC" textbox /^Name/ "Old Sallow"
+click in dialog "New NPC" button "Create NPC"
+see h2 "Old Sallow"
+click button ="Edit"
+fill textbox "Appearance" "A lantern pole and a yellow scarf."
+fill textbox "Secret" "Waters the lamp oil."
+click button ="Save"
+see h2 "Old Sallow"
+click button "Create character sheet"
+see h2 "Class"
+click radio "Rogue"
+see region "Rogue"
+click button "Next"
+see h2 "Origin: Background"
+click radio "Sage"
+see region "Sage"
+click button "Next"
+see h2 "Origin: Species"
+click radio "Elf"
+see region "Elf"
+settle
+click in main link ="Old Sallow"
+see h1 "Old Sallow"
+click button "Actions for Old Sallow"
+click menuitem "Avatar and cover…"
+click button "Generate avatar"
+value textbox "Prompt" "A portrait of this character from a tabletop role-playing game."
+click button "Create picture"
+see heading "Preview"
+prompt
+answer "A portrait of this character from a tabletop role-playing game."
+lacks "Rogue"
+lacks "Elf"
+lacks "Sage"
+lacks "Level"
+lacks "Sallow"
+lacks "lantern pole"
+lacks "lamp oil"
+click button "Discard"
+click in dialog "Avatar and cover" button "Cancel"
+click link "Back to the NPC"
+see h2 "Old Sallow"
+click button ="Publish"
+see button "Change status: Published"
+settle
+click in region ="Stat block" link "Old Sallow"
+see h1 "Create a character"
+click in main link ="Old Sallow"
+see h1 "Old Sallow"
+click button "Actions for Old Sallow"
+click menuitem "Avatar and cover…"
+click button "Generate avatar"
+value textbox "Prompt" /Name: Old Sallow[\s\S]*yellow scarf/
+click button "Create picture"
+see heading "Preview"
+prompt
+answer "A lantern pole and a yellow scarf."
+lacks "Rogue"
+lacks "Elf"
+lacks "Sage"
+lacks "Level"
+lacks "lamp oil"
+click button "Discard"
+click in dialog "Avatar and cover" button "Cancel"
+click link "Back to the NPC"
+see h2 "Old Sallow"
+click in complementary "Details" button "Delete"
+gone in list "NPCs" link /^Old Sallow/
+settle
+```
+
 ## Gotchas
 
 - A square picture leaves no free space at zoom 1: both position sliders are disabled until `Zoom` is above 1.
@@ -301,3 +660,9 @@ see h1 "Campaigns"
 - The avatar is hidden from assistive technology. Prove it with `picture`, and the initials with `text`.
 - `Lantern night`, its encounter, the copy and `The Paper Moon` are deleted again, so that the later journeys find the campaign as before.
 - Not driven: the article of an NPC with a character, an unfinished character, a picture over 2 MB, and the card of a second player.
+  Of these, generating drives an unfinished character and an NPC with a character.
+- The blocks `on studio` need macOS: Codex works without access to files only there.
+- The agent that makes pictures is the stand-in `tooling/verify/fake-agents/codex`. A run takes about three seconds, and one launch has 20 pictures.
+  `[used-up]` or `[no-picture]` in the prompt makes it fail.
+- `prompt` answers with the last prompt the stand-in got. Wait for the working state or the preview first.
+- Not driven: the other reasons that no agent can make pictures, and a run that takes too long.

@@ -15,6 +15,7 @@ export type ApiContext = {
   folder: string;
   // What the running agent of the Studio can reach.
   agent?: () => Promise<McpClient[]>;
+  agentPrompt?: () => string | undefined;
 };
 type Output = { text: string; data?: unknown };
 export type ApiRun = (context: ApiContext) => Promise<Output>;
@@ -190,6 +191,14 @@ export function parseRefused(expected: string | RegExp, text: string): ApiRun {
 
 const matches = (text: string, expected: string | RegExp) =>
   typeof expected === 'string' ? text.includes(expected) : expected.test(text);
+
+export const readAgentPrompt: ApiRun = async (context) => {
+  const text = context.agentPrompt?.();
+  if (text === undefined) {
+    throw new CliError('The stand-in got no prompt for a picture yet.', 'Let it make one and wait for the preview.');
+  }
+  return remember(context, { text, value: text });
+};
 
 function lastAnswer({ memory }: ApiContext): Answer {
   if (!memory.answer) {

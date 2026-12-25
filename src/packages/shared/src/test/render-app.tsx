@@ -9,6 +9,7 @@ import { ThemeProvider, Toaster } from '@lorewyrm/design-system';
 import type { AccountUser } from '../account/account-user';
 import { Locale } from '../i18n/locale';
 import { LocaleProvider } from '../i18n/locale-provider';
+import { type ImageGenerator, ImageGeneratorProvider } from '../images/image-generator-context';
 import { defaultImageUrl, ImageUrlProvider } from '../images/image-url-context';
 import type { Platform } from '../platform/platform';
 import { PlatformProvider } from '../platform/platform-context';
@@ -37,6 +38,7 @@ type RenderAppOptions = AppRoutesOptions & {
   createPluginHost?: CreatePluginHost;
   syncPreferences?: boolean;
   isStrict?: boolean;
+  imageGenerator?: ImageGenerator;
 };
 
 export function renderApp({
@@ -50,6 +52,7 @@ export function renderApp({
   createPluginHost,
   syncPreferences = false,
   isStrict = false,
+  imageGenerator,
   ...routeOptions
 }: RenderAppOptions = {}) {
   const router = createMemoryRouter(routes ?? createAppRoutes(routeOptions), { initialEntries: [path] });
@@ -62,11 +65,13 @@ export function renderApp({
           {syncPreferences && <SyncUserPreferences />}
           <SessionProvider session={{ user: testUser, signOut }}>
             <ImageUrlProvider imageUrl={defaultImageUrl}>
-              <PluginHostProvider createPluginHost={createPluginHost ?? (() => pluginHost)}>
-                <RefreshProvider environment={environment}>
-                  <RouterProvider router={router} />
-                </RefreshProvider>
-              </PluginHostProvider>
+              <ImageGeneratorProvider imageGenerator={imageGenerator}>
+                <PluginHostProvider createPluginHost={createPluginHost ?? (() => pluginHost)}>
+                  <RefreshProvider environment={environment}>
+                    <RouterProvider router={router} />
+                  </RefreshProvider>
+                </PluginHostProvider>
+              </ImageGeneratorProvider>
             </ImageUrlProvider>
           </SessionProvider>
         </UserPreferencesProvider>

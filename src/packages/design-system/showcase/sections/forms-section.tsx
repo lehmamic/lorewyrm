@@ -1,6 +1,8 @@
 import { BookOpen, Eye, Mail, Pencil, Skull, Sparkles, User } from 'lucide-react';
 import { useState } from 'react';
 
+import { Button } from '../../src/components/core/button';
+import { ButtonVariant } from '../../src/components/core/button-variant';
 import { ControlSize } from '../../src/components/core/control-size';
 import { Tone } from '../../src/components/core/tone';
 import { CoverColor, coverColors } from '../../src/components/data-display/cover-color';
@@ -346,6 +348,11 @@ export function FormsSection() {
             hint="PNG, JPEG or WebP, scaled to 1600 px"
             onSelect={(file) => setPreview(URL.createObjectURL(file))}
             onRemove={() => setPreview(null)}
+            action={
+              <Button size={ControlSize.Small} variant={ButtonVariant.Secondary}>
+                Another action
+              </Button>
+            }
           />
           {preview && (
             <ImageCropper

@@ -44,6 +44,7 @@ const studio: StudioApi = {
     },
     jobs: {
       run: (request) => ipcRenderer.invoke('studio:agents:jobs:run', request),
+      makeImage: (request) => ipcRenderer.invoke('studio:agents:jobs:make-image', request),
       cancel: () => ipcRenderer.invoke('studio:agents:jobs:cancel'),
     },
     onEvent: (listener) => {

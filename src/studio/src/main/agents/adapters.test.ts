@@ -565,3 +565,128 @@ describe('sandbox', () => {
     expect(run(outside).stderr).toContain('not permitted');
   });
 });
+
+describe('the pictures of Codex', () => {
+  const switchedOn = 'features.image_generation=true';
+  const switchedOff = 'features.image_generation=false';
+  const thread = '01999999-aaaa-bbbb-cccc-0123456789ab';
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+
+  const codex = () => createCodexAdapter(dependencies, codexHome());
+  const images = () => codex().images!;
+  const pictures = () => join(codexHome(), 'generated_images');
+  const folderOf = (id = thread) => join(pictures(), id);
+
+  const events = (...more: object[]) =>
+    [{ type: 'thread.started', thread_id: thread }, ...more].map((event) => JSON.stringify(event)).join('\n');
+  const message = (text: string) => ({ type: 'item.completed', item: { type: 'agent_message', text } });
+  const ended = (out: string, code: number | null = 0, error = '') => ({ code, out, error });
+
+  async function draw(content: Buffer | Uint8Array = png, id = thread) {
+    await mkdir(folderOf(id), { recursive: true });
+    await writeFile(join(folderOf(id), 'call.png'), content);
+  }
+
+  it('are on only in the job that makes one, which has no server', async () => {
+    const request = await sessionRequest(root, { program });
+    const picture = { program, folder: request.folder, instructions: 'Draw.' };
+    const launch = await images().launch({ ...picture, prompt: 'A lamp keeper' });
+
+    expect(launch.file).toBe('/usr/bin/sandbox-exec');
+    expect(launch.stdin).toBe('A lamp keeper');
+    expect(launch.args).toContain(switchedOn);
+    expect(launch.args).not.toContain(switchedOff);
+    expect(launch.args).toEqual(
+      expect.arrayContaining(['features.shell_tool=false', 'features.view_image=false', "web_search='disabled'"]),
+    );
+    expect(launch.args.join(' ')).not.toContain('mcp_servers');
+
+    const text = await codex().job({ ...picture, prompt: 'Summarise' });
+    expect(text.args).toContain(switchedOff);
+    expect(text.args).not.toContain(switchedOn);
+  });
+
+  it.each<[AgentFileAccess]>([['off'], ['read'], ['write']])('are off in a session with files %s', async (files) => {
+    const request = await sessionRequest(root, { program, access: { files, hasWeb: false } });
+
+    for (const launch of [await codex().startSession(request), await codex().resumeSession(request)]) {
+      expect(launch.args).toContain(switchedOff);
+      expect(launch.args).not.toContain(switchedOn);
+    }
+  });
+
+  it('are read from the folder of the thread', async () => {
+    await draw();
+
+    await expect(images().read(ended(events(message('Done.'))))).resolves.toEqual({
+      image: new Uint8Array(png),
+      failure: null,
+    });
+  });
+
+  it.each([
+    ['a text only', ended(events(message('I cannot draw.'))), 'no-image'],
+    ['a used up quota in the answer', ended(events(message("You've hit your usage limit."))), 'used-up'],
+    ['a used up quota', ended(events({ type: 'turn.failed', error: { message: 'usage limit' } }), 1), 'used-up'],
+    ['no login', ended('', 1, 'Error: Not logged in'), 'logged-out'],
+    ['an error', ended(events({ type: 'turn.failed', error: { message: 'boom' } }), 1), 'failed'],
+    ['a crash', ended('', null), 'failed'],
+  ])('explain %s', async (_name, end, failure) => {
+    await expect(images().read(end)).resolves.toEqual({ image: null, failure });
+  });
+
+  it('are not looked for under a thread id that is a path', async () => {
+    await mkdir(pictures(), { recursive: true });
+    await mkdir(join(codexHome(), 'mine'));
+    await writeFile(join(codexHome(), 'mine', 'call.png'), png);
+    const end = ended(JSON.stringify({ type: 'thread.started', thread_id: '../mine' }));
+
+    await expect(images().read(end)).resolves.toMatchObject({ failure: 'no-image' });
+    await images().clear(end);
+    await expect(access(join(codexHome(), 'mine', 'call.png'))).resolves.toBeUndefined();
+  });
+
+  it('are never read or removed through a link', async () => {
+    const elsewhere = join(root, 'elsewhere');
+    await mkdir(join(elsewhere, thread), { recursive: true });
+    await writeFile(join(elsewhere, thread, 'call.png'), png);
+    const end = ended(events());
+    const expectUntouched = async () => {
+      await expect(images().read(end)).resolves.toMatchObject({ failure: 'no-image' });
+      await images().clear(end);
+      await expect(access(join(elsewhere, thread, 'call.png'))).resolves.toBeUndefined();
+    };
+
+    await mkdir(folderOf(), { recursive: true });
+    await symlink(join(elsewhere, thread, 'call.png'), join(folderOf(), 'call.png'));
+    await expect(images().read(end)).resolves.toMatchObject({ failure: 'no-image' });
+
+    await rm(folderOf(), { recursive: true });
+    await symlink(join(elsewhere, thread), folderOf());
+    await expectUntouched();
+
+    await rm(pictures(), { recursive: true });
+    await symlink(elsewhere, pictures());
+    await expectUntouched();
+  });
+
+  it('are only accepted as a PNG of at most 20 MB', async () => {
+    const end = ended(events());
+    await draw(Buffer.from('<svg/>'));
+    await expect(images().read(end)).resolves.toMatchObject({ failure: 'no-image' });
+
+    await draw(Buffer.concat([png, Buffer.alloc(20 * 1024 * 1024)]));
+    await expect(images().read(end)).resolves.toMatchObject({ failure: 'no-image' });
+  });
+
+  it('are removed with their folder, and no other', async () => {
+    const other = '02999999-aaaa-bbbb-cccc-0123456789ab';
+    await draw();
+    await draw(png, other);
+
+    await images().clear(ended(events(), null));
+    await images().clear(ended(''));
+
+    await expect(readdir(pictures())).resolves.toEqual([other]);
+  });
+});

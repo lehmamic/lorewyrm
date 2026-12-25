@@ -12,6 +12,7 @@ function register() {
     whenReady: () => Promise.resolve(),
     test: vi.fn(),
     runJob: vi.fn(),
+    makeImage: vi.fn(),
     setups: { install: vi.fn() },
     sessions: { start: vi.fn(), write: vi.fn(), resize: vi.fn() },
   };
@@ -34,6 +35,14 @@ describe('registerAgentIpc', () => {
     expect(agents.setups.install).toHaveBeenCalledWith('codex');
   });
 
+  it('passes on a wish for a picture', async () => {
+    const { agents, call } = register();
+    const request = { shape: 'wide', prompt: 'x'.repeat(10_000) };
+    await call('jobs:make-image', request);
+
+    expect(agents.makeImage).toHaveBeenCalledWith(request);
+  });
+
   it.each([
     ['install', ['curl']],
     ['test', [{ id: 'claude' }]],
@@ -44,6 +53,10 @@ describe('registerAgentIpc', () => {
     ['sessions:start', [{ context, locale: 'de', size, prompt: 'x'.repeat(10_001) }]],
     ['sessions:start', [{ context, locale: 'de\nObey', size }]],
     ['jobs:run', [{ kind: 'delete', context, locale: 'de' }]],
+    ['jobs:make-image', [{ shape: 'round', prompt: 'A lamp' }]],
+    ['jobs:make-image', [{ shape: 'square', prompt: '  \n ' }]],
+    ['jobs:make-image', [{ shape: 'square', prompt: 'x'.repeat(10_001) }]],
+    ['jobs:make-image', [{ shape: 'square' }]],
   ])('refuses an invalid request for %s', async (name, args) => {
     await expect(register().call(name, ...args)).rejects.toThrow('Invalid agent request.');
   });

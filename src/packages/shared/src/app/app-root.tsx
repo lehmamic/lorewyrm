@@ -8,6 +8,7 @@ import { Spinner, Theme, ThemeProvider, Toaster } from '@lorewyrm/design-system'
 import type { AccountUser } from '../account/account-user';
 import type { LoadMessages } from '../i18n/load-messages';
 import { LocaleProvider, useLocale } from '../i18n/locale-provider';
+import { type ImageGenerator, ImageGeneratorProvider } from '../images/image-generator-context';
 import { defaultImageUrl, type ImageUrl, ImageUrlProvider } from '../images/image-url-context';
 import type { SettingsExtension } from '../pages/settings/settings-extension';
 import { SignInPage } from '../pages/sign-in/sign-in-page';
@@ -42,6 +43,7 @@ export type AppRootProps = {
   sideTools?: readonly SideTool[];
   loadMessages?: LoadMessages;
   imageUrl?: ImageUrl;
+  imageGenerator?: ImageGenerator;
   createPluginHost?: CreatePluginHost;
   platform: Platform;
 };
@@ -56,6 +58,7 @@ type SignedInAppProps = Pick<
   | 'shellAside'
   | 'sideTools'
   | 'imageUrl'
+  | 'imageGenerator'
   | 'createPluginHost'
 > & {
   user: AccountUser;
@@ -87,6 +90,7 @@ function SignedInApp({
   shellAside,
   sideTools,
   imageUrl = defaultImageUrl,
+  imageGenerator,
   createPluginHost,
 }: SignedInAppProps) {
   const { storage } = usePlatform();
@@ -106,11 +110,13 @@ function SignedInApp({
         <SyncUserPreferences />
         <SessionProvider session={{ user, signOut: forgetAndSignOut }}>
           <ImageUrlProvider imageUrl={imageUrl}>
-            <OptionalPluginHost createPluginHost={createPluginHost}>
-              <RefreshProvider environment={environment}>
-                <RouterProvider router={router} />
-              </RefreshProvider>
-            </OptionalPluginHost>
+            <ImageGeneratorProvider imageGenerator={imageGenerator}>
+              <OptionalPluginHost createPluginHost={createPluginHost}>
+                <RefreshProvider environment={environment}>
+                  <RouterProvider router={router} />
+                </RefreshProvider>
+              </OptionalPluginHost>
+            </ImageGeneratorProvider>
           </ImageUrlProvider>
         </SessionProvider>
       </UserPreferencesProvider>

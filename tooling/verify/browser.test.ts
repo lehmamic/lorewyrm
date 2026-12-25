@@ -54,6 +54,9 @@ const layout = `<style>button { width: 20px; height: 20px; padding: 0 } .wide { 
 
 const pages: Record<string, string> = {
   '/layout': layout,
+  '/locked': `${areas}<main><h1>Locked</h1><button disabled>Save</button><button>Cancel</button></main>`,
+  '/clipped': `${areas}<main><h1>Clipped</h1><div style="height: 20px; overflow: hidden">
+    <button style="height: 40px">Save</button></div><button>Cancel</button></main>`,
   '/fine': `${areas}<main><h1>Fine</h1></main>`,
   '/wide': `<style>@media (max-width: 400px) { .map { width: 500px } }</style>
     ${areas}<main><h1>Wide</h1><div class="map">Map</div></main>`,
@@ -151,6 +154,16 @@ describe('steps in a browser', () => {
     expect(output).not.toContain('FAIL');
     expect(isOk).toBe(true);
   });
+
+  it('tells a disabled element from one that can be used', async () => {
+    const { steps } = await run('goto /locked', 'disabled button "Save"', 'disabled button "Cancel"');
+    expect(steps.map((step) => step.ok)).toEqual([true, true, false]);
+  }, 30_000);
+
+  it('fails for an element that a frame cuts off', async () => {
+    const { steps } = await run('goto /clipped', 'uncut button "Cancel"', 'uncut button "Save"');
+    expect(steps.map((step) => step.ok)).toEqual([true, true, false]);
+  }, 30_000);
 
   it('takes the first or the last of several equal elements', async () => {
     const { isOk, output } = await run('goto /', 'text first listitem "One"', 'text last listitem "Three"');

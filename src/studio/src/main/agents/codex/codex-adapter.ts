@@ -15,28 +15,20 @@ import {
 import { noAccess } from '../agent-settings';
 import { isolatedEnvironment } from '../isolated-environment';
 import { failedReply } from '../job-failure';
-import { objectOf, parseObject, textOf } from '../json-fields';
 import { writePrivateFile } from '../json-file';
 import { linkFolder } from '../link-folder';
 import { confinedProgram, inSandbox, listedWorkspace, readableSkills, type SandboxPlace } from '../sandbox';
 import { isSessionId } from '../session-folders';
 import { findConversation, sessionMark } from './codex-conversations';
+import { eventsOf, failurePatterns, hasFailedTurn, lastMessageOf, problemsOf } from './codex-events';
+import { createCodexImageMaker } from './codex-images';
 import { nativeCodex } from './native-codex';
 import { findPersonalSkills } from './personal-skills';
 
 const secretVariable = 'LOREWYRM_AGENT_SECRET';
 const toolHost = 'codex-code-mode-host';
 
-const toolFeatures = [
-  'shell_tool',
-  'unified_exec',
-  'view_image',
-  'image_generation',
-  'multi_agent',
-  'goals',
-  'js_repl',
-  'code_mode',
-];
+const toolFeatures = ['shell_tool', 'unified_exec', 'view_image', 'multi_agent', 'goals', 'js_repl', 'code_mode'];
 
 const foreignFeatures = [
   'apps',
@@ -58,14 +50,11 @@ const readOnlyApprovals = {
   'approval_policy.granular.mcp_elicitations': true,
 };
 
+const imageFeature = 'image_generation';
+
 const profileSuffix = '.config.toml';
 
 const efforts: Record<AgentEffort, string> = { low: 'low', normal: 'medium', high: 'high' };
-
-const failurePatterns = {
-  login: /not logged in|log out and sign in again|401 unauthorized/i,
-  usedUp: /usage limit|spend limit/i,
-};
 
 type ConfigurationValue = string | number | boolean | readonly string[];
 
@@ -102,7 +91,7 @@ function configurationOf(request: SessionRequest | JobRequest, { files, hasWeb }
     cli_auth_credentials_store: 'file',
     sqlite_home: request.folder.state,
     log_dir: request.folder.state,
-    ...switchedOff(foreignFeatures),
+    ...switchedOff([...foreignFeatures, imageFeature]),
     ...(files === AgentFileAccess.Off ? switchedOff(toolFeatures) : {}),
     ...(request.effort ? { model_reasoning_effort: efforts[request.effort] } : {}),
     ...Object.fromEntries(
@@ -154,6 +143,27 @@ export function createCodexAdapter(
         ...(mcp ? { [secretVariable]: mcp.secret } : {}),
       },
     };
+  }
+
+  async function run(request: JobRequest, extra: Record<string, ConfigurationValue> = {}): Promise<AgentLaunch> {
+    await writePrivateFile(join(request.folder.workspace, 'AGENTS.md'), request.instructions);
+    const launch = await confined(request, [
+      'exec',
+      '--json',
+      '--ephemeral',
+      '--skip-git-repo-check',
+      '--ignore-user-config',
+      '--sandbox',
+      'read-only',
+      ...(request.model ? ['--model', request.model] : []),
+      ...configurationArguments({
+        ...configurationOf(request, noAccess),
+        ...(request.mcp ? { [`mcp_servers.${mcpServerName}.default_tools_approval_mode`]: 'approve' } : {}),
+        ...extra,
+      }),
+      '-',
+    ]);
+    return { ...launch, stdin: request.prompt };
   }
 
   async function session(request: SessionRequest, conversation: string[], prompt?: string): Promise<AgentLaunch> {
@@ -219,41 +229,18 @@ export function createCodexAdapter(
       };
       await Promise.all(files.filter(isStale).map((file) => rm(join(loginHome, file), { force: true })));
     },
-    async job(request) {
-      await writePrivateFile(join(request.folder.workspace, 'AGENTS.md'), request.instructions);
-      const launch = await confined(request, [
-        'exec',
-        '--json',
-        '--ephemeral',
-        '--skip-git-repo-check',
-        '--ignore-user-config',
-        '--sandbox',
-        'read-only',
-        ...(request.model ? ['--model', request.model] : []),
-        ...configurationArguments({
-          ...configurationOf(request, noAccess),
-          ...(request.mcp ? { [`mcp_servers.${mcpServerName}.default_tools_approval_mode`]: 'approve' } : {}),
-        }),
-        '-',
-      ]);
-      return { ...launch, stdin: request.prompt };
-    },
+    job: (request) => run(request),
     readJob({ code, out, error }) {
-      const events = out
-        .split('\n')
-        .map(parseObject)
-        .filter((event) => event !== null);
-      const items = events.filter(({ type }) => type === 'item.completed').map(({ item }) => objectOf(item));
-      const text = textOf(items.filter(({ type }) => type === 'agent_message').at(-1)?.text).trim();
-      const problems = events
-        .filter(({ type }) => type === 'turn.failed' || type === 'error')
-        .map((event) => JSON.stringify(event));
-      if (code === 0 && text && !events.some(({ type }) => type === 'turn.failed')) {
+      const events = eventsOf(out);
+      const text = lastMessageOf(events);
+      const problems = problemsOf(events);
+      if (code === 0 && text && !hasFailedTurn(events)) {
         return { text, failure: null };
       }
       return code === 0 && problems.length === 0
         ? { text: null, failure: AgentFailure.Failed }
         : failedReply(`${problems.join('\n')}\n${error}`, failurePatterns);
     },
+    images: createCodexImageMaker(loginHome, (request) => run(request, { [`features.${imageFeature}`]: true })),
   };
 }

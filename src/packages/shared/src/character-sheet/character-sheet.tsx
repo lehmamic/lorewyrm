@@ -73,10 +73,9 @@ export function CharacterSheet({
     return <Spinner label={t`Loading the character sheet`} />;
   }
 
-  const sections = pack.sheet.sections.filter(
-    (section) => shownFields(section.fields, { character, data, find }).length > 0,
-  );
-  const { header: placed, others } = placeSections(pack.sheet, sections);
+  const content = { character, data, find };
+  const sections = pack.sheet.sections.filter((section) => shownFields(section.fields, content).length > 0);
+  const { header: placed, others } = placeSections(pack.sheet, sections, content);
   const tabs = (pack.sheet.tabs ?? []).filter((tab) => others.some((section) => section.tab === tab.id));
   const firstTab = tabs[0]?.id;
   const requestedTab = onTabChange ? activeTab : ownTab;

@@ -56,6 +56,16 @@ describe('packReferenceErrors', () => {
     { id: 'twin', label, fields: [points, { ...points, id: 'spare' }] },
     { id: 'dying', label, fields: [{ id: 'marks', widget: 'resource-list', bind: 'resources.marks' }] },
     { id: 'more', label, fields: [{ id: 'grit', widget: 'stat', bind: 'values.grit' }] },
+    {
+      id: 'edited',
+      label,
+      fields: [
+        { id: 'renown', widget: 'number', bind: 'values.renown', edit: 'play' },
+        { id: 'grit', widget: 'stat', bind: 'values.grit', edit: 'override' },
+        { id: 'rank', widget: 'number', bind: 'values.rank' },
+        { id: 'fame', widget: 'number', bind: 'values.fame', edit: 'override' },
+      ],
+    },
     { id: 'away', label, tab: 'extra', fields: [{ id: 'note', widget: 'markdown', bind: 'texts.note' }] },
   ];
   const headerErrorsOf = (header: SheetHeader) =>
@@ -100,6 +110,16 @@ describe('packReferenceErrors', () => {
         "field 'grit' of sheet section 'more' is in the sheet header at identity, which takes only text, entries and number",
       ],
     ],
+    [
+      'identity fields that can be edited, one error for each field in their order',
+      { identity: 'edited' },
+      [
+        "field 'renown' of sheet section 'edited' is in the sheet header at identity, which cannot be edited",
+        "field 'grit' of sheet section 'edited' is in the sheet header at identity, which takes only text, entries and number",
+        "field 'fame' of sheet section 'edited' is in the sheet header at identity, which cannot be edited",
+      ],
+    ],
+    ['fields that can be edited at another place', { core: ['edited'] }, []],
   ])('checks %s', (_, header, errors) => {
     expect(headerErrorsOf(header)).toEqual(errors);
   });

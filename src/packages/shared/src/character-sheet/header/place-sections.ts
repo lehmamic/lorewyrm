@@ -1,5 +1,7 @@
 import type { PluginPack, SheetField, SheetHeader, SheetSection } from '@lorewyrm/plugin-api';
 
+import { type SheetContent, shownFields } from '../sheet-content';
+
 export type PlacedHitPoints = { section: SheetSection; field: SheetField; others: SheetField[] };
 
 export type PlacedHeader = {
@@ -16,31 +18,31 @@ export function placedSectionIds(header: SheetHeader | undefined): string[] {
   return Object.values(header ?? {}).flat();
 }
 
-function hitPointsIn(section: SheetSection | undefined): PlacedHitPoints | undefined {
-  const field = section?.fields.find(({ widget }) => widget === 'hit-points');
+function hitPointsIn(section: SheetSection | undefined, content: SheetContent): PlacedHitPoints | undefined {
+  const field = section && shownFields(section.fields, content).find(({ widget }) => widget === 'hit-points');
 
-  return section && field && { section, field, others: section.fields.filter((other) => other !== field) };
+  return field && { section, field, others: section.fields.filter((other) => other !== field) };
 }
 
 export function placeSections(
   sheet: Pick<Sheet, 'header'>,
   shown: readonly SheetSection[],
+  content: SheetContent,
 ): { header: PlacedHeader | null; others: SheetSection[] } {
   const { header } = sheet;
   if (!header) {
     return { header: null, others: [...shown] };
   }
   const sectionOf = (id: string | undefined) => shown.find((section) => section.id === id);
-  const placed = placedSectionIds(header);
+  const identity = sectionOf(header.identity);
+  const progress = sectionOf(header.progress);
+  const hitPoints = hitPointsIn(sectionOf(header.hitPoints), content);
+  const atZero = hitPoints && sectionOf(header.atZero);
+  const core = (header.core ?? []).flatMap((id) => sectionOf(id) ?? []);
+  const placed = [identity, progress, hitPoints?.section, atZero, ...core];
 
   return {
-    header: {
-      identity: sectionOf(header.identity),
-      progress: sectionOf(header.progress),
-      hitPoints: hitPointsIn(sectionOf(header.hitPoints)),
-      atZero: sectionOf(header.atZero),
-      core: (header.core ?? []).flatMap((id) => sectionOf(id) ?? []),
-    },
-    others: shown.filter((section) => !placed.includes(section.id)),
+    header: { identity, progress, hitPoints, atZero, core },
+    others: shown.filter((section) => !placed.includes(section)),
   };
 }

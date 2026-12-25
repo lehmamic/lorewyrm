@@ -1190,7 +1190,7 @@ export interface SheetRest {
  */
 export interface SheetHeader {
   /**
-   * One line about who the character is. Takes fields of the widgets text, entries and number.
+   * One line about who the character is. Takes fields of the widgets text, entries and number. None of them can have edit.
    */
   identity?: string;
   /**

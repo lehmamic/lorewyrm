@@ -8,6 +8,7 @@ public sealed class PluginPackReferencesTests
     [Theory]
     [InlineData("""{"identity":"who","progress":"growth","hitPoints":"health","atZero":"dying","core":["more"]}""")]
     [InlineData("""{"core":["more"]}""")]
+    [InlineData("""{"core":["edited"]}""")]
     public void AcceptsAHeader(string header) => Assert.Empty(Errors(header));
 
     [Fact]
@@ -42,6 +43,16 @@ public sealed class PluginPackReferencesTests
             ["field 'grit' of sheet section 'more' is in the sheet header at identity, which takes only text, entries and number"],
             Errors("""{"identity":"more"}"""));
 
+    [Fact]
+    public void NamesIdentityFieldsThatCanBeEditedWithOneErrorForEachFieldInTheirOrder() =>
+        Assert.Equal(
+            [
+                "field 'renown' of sheet section 'edited' is in the sheet header at identity, which cannot be edited",
+                "field 'grit' of sheet section 'edited' is in the sheet header at identity, which takes only text, entries and number",
+                "field 'fame' of sheet section 'edited' is in the sheet header at identity, which cannot be edited",
+            ],
+            Errors("""{"identity":"edited"}"""));
+
     private static IReadOnlyList<string> Errors(string header)
     {
         const string hitPoints = """{"id":"hp","widget":"hit-points","bind":"resources.hitPoints"}""";
@@ -54,6 +65,7 @@ public sealed class PluginPackReferencesTests
             {"id":"twin","fields":[{{{{hitPoints}}}},{"id":"spare","widget":"hit-points","bind":"resources.hitPoints"}]},
             {"id":"dying","fields":[{"id":"marks","widget":"resource-list"}]},
             {"id":"more","fields":[{"id":"grit","widget":"stat"}]},
+            {"id":"edited","fields":[{"id":"renown","widget":"number","edit":"play"},{"id":"grit","widget":"stat","edit":"override"},{"id":"rank","widget":"number"},{"id":"fame","widget":"number","edit":"override"}]},
             {"id":"away","tab":"extra","fields":[{"id":"note","widget":"markdown"}]}]}}
             """;
         using var document = JsonDocument.Parse(pack);

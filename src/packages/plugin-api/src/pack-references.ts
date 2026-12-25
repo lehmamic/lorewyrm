@@ -53,6 +53,10 @@ function headerErrors(header: SheetHeader, sections: readonly SheetSection[]): s
       errors.push(
         `field '${field.id}' of sheet section '${identity}' is in the sheet header at identity, which takes only text, entries and number`,
       );
+    } else if (field.edit !== undefined) {
+      errors.push(
+        `field '${field.id}' of sheet section '${identity}' is in the sheet header at identity, which cannot be edited`,
+      );
     }
   }
   return errors;

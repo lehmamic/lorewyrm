@@ -157,10 +157,18 @@ internal static class PluginPackReferences
 
         if (SectionOf(sections, identity) is { } line)
         {
-            errors.AddRange(Items(line, "fields")
-                .Where(field => !IdentityWidgets.Contains(Text(field, "widget"), StringComparer.Ordinal))
-                .Select(field =>
-                    $"field '{Id(field)}' of sheet section '{identity}' is in the sheet header at identity, which takes only text, entries and number"));
+            foreach (var field in Items(line, "fields"))
+            {
+                var what = $"field '{Id(field)}' of sheet section '{identity}' is in the sheet header at identity";
+                if (!IdentityWidgets.Contains(Text(field, "widget"), StringComparer.Ordinal))
+                {
+                    errors.Add($"{what}, which takes only text, entries and number");
+                }
+                else if (Text(field, "edit") is not null)
+                {
+                    errors.Add($"{what}, which cannot be edited");
+                }
+            }
         }
     }
 

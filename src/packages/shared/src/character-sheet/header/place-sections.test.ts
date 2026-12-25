@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { SheetField, SheetHeader, SheetSection } from '@lorewyrm/plugin-api';
 
+import type { SheetContent } from '../sheet-content';
 import { placeSections } from './place-sections';
 
 const points: SheetField = { id: 'hp', widget: 'hit-points', bind: 'resources.vigour' };
@@ -29,15 +30,25 @@ const header: SheetHeader = {
   atZero: 'dying',
   core: ['states', 'might'],
 };
+const contentWith = (vigour: number): SheetContent => ({
+  character: { systemId: 'tide', values: {}, choices: {}, entries: [] },
+  data: {
+    stats: { values: {}, resources: { vigour: { max: vigour }, dice: { max: 2 } } },
+    rolls: [],
+    hasFailed: false,
+  },
+  find: () => null,
+});
+const content = contentWith(12);
 const ids = (sections: readonly SheetSection[]) => sections.map(({ id }) => id);
 
 describe('placeSections', () => {
   it('leaves every section where it is without a header', () => {
-    expect(placeSections({}, shown)).toEqual({ header: null, others: shown });
+    expect(placeSections({}, shown, content)).toEqual({ header: null, others: shown });
   });
 
   it('takes every placed section out of the others, core in the order of the header', () => {
-    const { header: placed, others } = placeSections({ header }, shown);
+    const { header: placed, others } = placeSections({ header }, shown, content);
 
     expect(placed?.identity?.id).toBe('who');
     expect(placed?.progress?.id).toBe('growth');
@@ -48,7 +59,7 @@ describe('placeSections', () => {
   });
 
   it('fills only the places the header names', () => {
-    const { header: placed, others } = placeSections({ header: { core: ['might'] } }, shown);
+    const { header: placed, others } = placeSections({ header: { core: ['might'] } }, shown, content);
 
     expect(placed).toEqual({ core: [shown[4]] });
     expect(ids(others)).toEqual(['who', 'growth', 'health', 'dying', 'states', 'rest-of-it']);
@@ -58,9 +69,32 @@ describe('placeSections', () => {
     const { header: placed, others } = placeSections(
       { header },
       shown.filter(({ id }) => id !== 'dying'),
+      content,
     );
 
     expect(placed?.atZero).toBeUndefined();
     expect(ids(others)).toEqual(['rest-of-it']);
+  });
+
+  it('leaves the section for 0 where it is when the hit point section shows nothing', () => {
+    const { header: placed, others } = placeSections(
+      { header },
+      shown.filter(({ id }) => id !== 'health'),
+      content,
+    );
+
+    expect(placed?.hitPoints).toBeUndefined();
+    expect(ids(others)).toEqual(['dying', 'rest-of-it']);
+  });
+
+  it('has a card only while its hit point field is shown', () => {
+    const hiding = shown.map((each) =>
+      each.id === 'health' ? section('health', [{ ...points, hideEmpty: true }, dice]) : each,
+    );
+
+    expect(placeSections({ header }, hiding, content).header?.hitPoints?.field.id).toBe('hp');
+    const { header: placed, others } = placeSections({ header }, hiding, contentWith(0));
+    expect(placed?.hitPoints).toBeUndefined();
+    expect(ids(others)).toEqual(['health', 'dying', 'rest-of-it']);
   });
 });

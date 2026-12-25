@@ -1362,7 +1362,7 @@
       "properties": {
         "identity": {
           "$ref": "#/$defs/Slug",
-          "description": "One line about who the character is. Takes fields of the widgets text, entries and number."
+          "description": "One line about who the character is. Takes fields of the widgets text, entries and number. None of them can have edit."
         },
         "progress": { "$ref": "#/$defs/Slug", "description": "The way to the next level." },
         "hitPoints": {

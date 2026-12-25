@@ -176,6 +176,7 @@ level, the hit points and the most important values. It holds no fields of its o
 - Name at least one place.
 - A section takes one place only.
 - A placed section ignores its `area` and cannot be on a `tab`.
+- No field at `identity` can have `edit`, because the line shows text only. Put a value that can be edited into `core`.
 
 `plugin test`, `plugin release` and the upload refuse a header that breaks these rules.
 

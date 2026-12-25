@@ -326,6 +326,37 @@ describe('CharacterSheet with a header', () => {
     expect(screen.queryByRole('button', { name: /^Show / })).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['its other fields', 'resources.dice', ['Who', 'Growth', 'Powers', 'States', 'Omens', 'Vigour', 'The brink']],
+    ['nothing', 'resources.none', ['Who', 'Growth', 'Powers', 'States', 'Omens', 'The brink']],
+  ])('has no card when the hit point field is hidden and its section shows %s', async (_, bind, headings) => {
+    renderHeader({
+      sheetPack: {
+        ...pack,
+        sheet: {
+          ...pack.sheet!,
+          sections: pack.sheet!.sections.map((section) =>
+            section.id === 'health'
+              ? {
+                  ...section,
+                  fields: [
+                    { id: 'vigour', widget: 'hit-points', bind: 'resources.vigour', hideEmpty: true },
+                    { id: 'dice', widget: 'resource-list', bind, hideEmpty: true },
+                  ],
+                }
+              : section,
+          ),
+        },
+      },
+      play: { overrides: { 'vigour.max': 0 } },
+    });
+
+    const brink = await screen.findByRole('region', { name: 'The brink' });
+    expect(within(brink).getByRole('group', { name: /^Holding on: 0 of 3/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Heal' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('heading').map((heading) => heading.textContent)).toEqual(headings);
+  });
+
   it('does not call a character without a calculation dying', async () => {
     renderHeader({ hasFailed: true });
 

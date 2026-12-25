@@ -118,12 +118,12 @@
         "sheet": { "$ref": "#/$defs/Sheet" },
         "workflows": { "type": "array", "items": { "$ref": "#/$defs/Workflow" } },
         "ruleOptions": {
-          "description": "Switches a game master sets per campaign. Since API 1.20.",
+          "description": "Switches a game master sets per campaign. Since API 1.21.",
           "type": "array",
           "items": { "$ref": "#/$defs/RuleOption" }
         },
         "additionKinds": {
-          "description": "What may be given to a finished character outside its choices. Since API 1.20.",
+          "description": "What may be given to a finished character outside its choices. Since API 1.21.",
           "type": "array",
           "items": { "$ref": "#/$defs/AdditionKind" }
         },
@@ -872,7 +872,7 @@
         "data": { "$ref": "#/$defs/SystemData" },
         "play": { "$ref": "#/$defs/CharacterPlay" },
         "additions": {
-          "description": "Entries given to the finished character outside its choices, only id and as. Never part of a draft that is saved. Since API 1.20.",
+          "description": "Entries given to the finished character outside its choices, only id and as. Never part of a draft that is saved. Since API 1.21.",
           "type": "array",
           "items": { "$ref": "#/$defs/CharacterEntry" }
         }
@@ -1229,14 +1229,14 @@
         "step": { "$ref": "#/$defs/Slug" },
         "character": { "$ref": "#/$defs/CharacterDraft" },
         "ruleOptions": {
-          "description": "Every rule option the pack declares, set by the campaign or its default. Since API 1.20.",
+          "description": "Every rule option the pack declares, set by the campaign or its default. Since API 1.21.",
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/Slug" },
           "additionalProperties": { "type": "boolean" }
         },
         "kept": {
           "$ref": "#/$defs/KeptChoices",
-          "description": "Only for a character that was finished before. Since API 1.20."
+          "description": "Only for a character that was finished before. Since API 1.21."
         }
       }
     },
@@ -1354,7 +1354,7 @@
           "maxLength": 500
         },
         "sparesKept": {
-          "description": "The limit is not broken by picks a finished character already had. Since API 1.20.",
+          "description": "The limit is not broken by picks a finished character already had. Since API 1.21.",
           "type": "boolean"
         }
       }
@@ -1415,6 +1415,35 @@
           "type": "array",
           "items": { "$ref": "#/$defs/SheetRest" },
           "minItems": 1
+        },
+        "header": { "$ref": "#/$defs/SheetHeader" }
+      }
+    },
+    "SheetHeader": {
+      "description": "Places sections of this sheet in the header above all others. Each value is the id of a section. A placed section ignores its area, cannot be on a tab and takes one place only. API 1.20.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "identity": {
+          "$ref": "#/$defs/Slug",
+          "description": "One line about who the character is. Takes fields of the widgets text, entries and number. None of them can have edit."
+        },
+        "progress": { "$ref": "#/$defs/Slug", "description": "The way to the next level." },
+        "hitPoints": {
+          "$ref": "#/$defs/Slug",
+          "description": "Section with exactly one field of the widget hit-points. Its other fields stand in the same card."
+        },
+        "atZero": {
+          "$ref": "#/$defs/Slug",
+          "description": "Replaces the card of the hit points while they are 0. Needs hitPoints."
+        },
+        "core": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Slug" },
+          "minItems": 1,
+          "maxItems": 4,
+          "description": "The most important values, conditions and toggles."
         }
       }
     },

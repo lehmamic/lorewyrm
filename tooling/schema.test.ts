@@ -147,7 +147,7 @@ describe('the v1 schema', () => {
     expect(schemaErrors('StepOptions', withState({ owned: [{ id: 'lore', label: 'Lore' }] }))).not.toEqual([]);
   });
 
-  it('accepts the rule options and additions of API 1.20 and refuses unknown names', () => {
+  it('accepts the rule options and additions of API 1.21 and refuses unknown names', () => {
     const label = { en: 'Label' };
     const option = { id: 'rare', label, description: label, default: false };
     const kind = { id: 'tongue', label, from: { types: ['tongue'] }, as: 'speaker' };
@@ -264,6 +264,22 @@ describe('the v1 schema', () => {
     expect(errorsOf({ text: colour })).not.toEqual([]);
     expect(errorsOf({ surface: { dark: '#d13438' } })).not.toEqual([]);
     expect(schemaErrors('PluginPack', { entries: [], theme: { css: 'body {}' } })).not.toEqual([]);
+  });
+
+  it('accepts a sheet header of API 1.20 and refuses other places, no place and more than four of core', () => {
+    const section = { id: 'main', label: { en: 'Main' }, fields: [{ id: 'str', widget: 'stat', bind: 'values.str' }] };
+    const errorsOf = (header: unknown) =>
+      schemaErrors('PluginPack', { entries: [], sheet: { sections: [section], header } });
+
+    expect(errorsOf({ identity: 'a', progress: 'b', hitPoints: 'c', atZero: 'd', core: ['e', 'f', 'g', 'h'] })).toEqual(
+      [],
+    );
+    expect(errorsOf({ progress: 'a' })).toEqual([]);
+    expect(errorsOf({ portrait: 'a' })).not.toEqual([]);
+    expect(errorsOf({})).not.toEqual([]);
+    expect(errorsOf({ core: [] })).not.toEqual([]);
+    expect(errorsOf({ core: ['a', 'b', 'c', 'd', 'e'] })).not.toEqual([]);
+    expect(errorsOf({ identity: ['a'] })).not.toEqual([]);
   });
 
   it('accepts the stat block additions of API 1.4 and refuses values that are no field', () => {

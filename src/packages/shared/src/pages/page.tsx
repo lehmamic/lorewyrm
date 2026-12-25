@@ -10,6 +10,7 @@ import {
   PageHeader,
   PageHeading,
   PageIdentity,
+  PageStatus,
 } from './page.styled';
 
 export { CardGrid, PageSection } from './page.styled';
@@ -18,6 +19,7 @@ type PageProps = {
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
+  status?: ReactNode;
   width?: ContentWidth;
   headingRef?: Ref<HTMLHeadingElement>;
   avatar?: ReactNode;
@@ -25,7 +27,17 @@ type PageProps = {
   children?: ReactNode;
 };
 
-export function Page({ title, description, actions, width, headingRef, avatar, coverUrl, children }: PageProps) {
+export function Page({
+  title,
+  description,
+  actions,
+  status,
+  width,
+  headingRef,
+  avatar,
+  coverUrl,
+  children,
+}: PageProps) {
   const heading = (
     <Heading level={1} ref={headingRef} tabIndex={headingRef ? -1 : undefined}>
       {title}
@@ -37,6 +49,7 @@ export function Page({ title, description, actions, width, headingRef, avatar, c
     <PageHeading>
       {heading}
       {description && <PageDescription>{description}</PageDescription>}
+      {status}
     </PageHeading>
   );
 
@@ -51,7 +64,14 @@ export function Page({ title, description, actions, width, headingRef, avatar, c
           </PageHeading>
         </BannerIdentity>
       </Cover>
-      {buttons}
+      {status ? (
+        <PageStatus>
+          {status}
+          {buttons}
+        </PageStatus>
+      ) : (
+        buttons
+      )}
     </>
   ) : (
     <PageHeader>

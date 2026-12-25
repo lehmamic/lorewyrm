@@ -475,7 +475,13 @@ function functionsSection({ hasRun, operations, tabs, workflows, values, statblo
           details(
             html`<strong>${label}</strong><span class="muted">${countOf(sections.length, 'section')}</span>`,
             html`<ul>
-              ${sections.map((item) => html`<li>${item.label}: <span class="muted">${item.fields.join(', ')}</span></li>`)}
+              ${sections.map(
+                (item) =>
+                  html`<li>
+                    ${item.label}${item.headerPlace && html` <span class="muted">(header: ${item.headerPlace})</span>`}:
+                    <span class="muted">${item.fields.join(', ')}</span>
+                  </li>`,
+              )}
             </ul>`,
           ),
         )}`

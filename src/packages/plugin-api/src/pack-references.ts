@@ -1,10 +1,12 @@
-import type { PluginPack, Prerequisite, SheetField } from './v1/schema-types.ts';
+import type { PluginPack, Prerequisite, SheetField, SheetHeader, SheetSection } from './v1/schema-types.ts';
 
 const boundWidgets: Partial<Record<SheetField['widget'], string>> = {
   'hit-points': 'resources',
   experience: 'values',
   toggle: 'values',
 };
+
+const identityWidgets: readonly SheetField['widget'][] = ['text', 'entries', 'number'];
 
 function requiredValues(prerequisite: Prerequisite): string[] {
   if ('all' in prerequisite) {
@@ -27,6 +29,43 @@ function declarationErrors({ ruleOptions = [], additionKinds = [] }: PluginPack)
   const declaredTwice = (what: string, items: readonly { id: string }[]) =>
     duplicates(items.map((item) => item.id)).map((id) => `${what} '${id}' is declared twice`);
   return [...declaredTwice('rule option', ruleOptions), ...declaredTwice('addition kind', additionKinds)];
+}
+
+function headerErrors(header: SheetHeader, sections: readonly SheetSection[]): string[] {
+  const { identity, progress, hitPoints, atZero, core = [] } = header;
+  const placed = [identity, progress, hitPoints, atZero, ...core].filter((id) => id !== undefined);
+  const sectionOf = (id: string | undefined) => sections.find((section) => section.id === id);
+  const errors = duplicates(placed).map((id) => `sheet section '${id}' is placed twice in the sheet header`);
+  for (const id of new Set(placed)) {
+    const section = sectionOf(id);
+    if (!section) {
+      errors.push(`sheet header places the unknown section '${id}'`);
+    } else if (section.tab !== undefined) {
+      errors.push(`sheet section '${id}' is in the sheet header and cannot be on a tab`);
+    }
+  }
+
+  if (atZero !== undefined && hitPoints === undefined) {
+    errors.push(`sheet section '${atZero}' is in the sheet header at atZero, which needs hitPoints`);
+  }
+  const points = sectionOf(hitPoints);
+  if (points && points.fields.filter((field) => field.widget === 'hit-points').length !== 1) {
+    errors.push(
+      `sheet section '${points.id}' is in the sheet header at hitPoints and needs exactly one field of the widget hit-points`,
+    );
+  }
+  for (const field of sectionOf(identity)?.fields ?? []) {
+    if (!identityWidgets.includes(field.widget)) {
+      errors.push(
+        `field '${field.id}' of sheet section '${identity}' is in the sheet header at identity, which takes only text, entries and number`,
+      );
+    } else if (field.edit !== undefined) {
+      errors.push(
+        `field '${field.id}' of sheet section '${identity}' is in the sheet header at identity, which cannot be edited`,
+      );
+    }
+  }
+  return errors;
 }
 
 export function packReferenceErrors(pack: PluginPack): string[] {
@@ -61,6 +100,10 @@ export function packReferenceErrors(pack: PluginPack): string[] {
         }
       }
     }
+  }
+
+  if (pack.sheet?.header) {
+    errors.push(...headerErrors(pack.sheet.header, sections));
   }
 
   const pages = pack.sheet?.print?.pages ?? [];

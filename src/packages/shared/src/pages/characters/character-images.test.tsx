@@ -201,13 +201,22 @@ describe('avatar and cover of a character', () => {
     expect(banner).toContainElement(title);
     expect(within(banner).getByRole('link', { name: 'My characters' })).toBeInTheDocument();
     expect(banner).not.toContainElement(screen.getByRole('button', { name: 'Actions for Aria Thorn' }));
+    const status = screen.getByText('Active');
+    expect(banner).not.toContainElement(status);
+    expect(status.closest('div')!.parentElement).toContainElement(
+      screen.getByRole('button', { name: 'Actions for Aria Thorn' }),
+    );
+    expect(screen.getByText(/No campaign/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 
   it('keeps the head without a cover and shows the initials', async () => {
     setUp('/characters/character-1', [aria()]);
 
-    await screen.findByRole('heading', { level: 1, name: 'Aria Thorn' });
+    const title = await screen.findByRole('heading', { level: 1, name: 'Aria Thorn' });
+    expect(title.parentElement).toContainElement(screen.getByText('Active'));
+    expect(title.parentElement).toContainElement(screen.getByText(/No campaign/));
+    expect(within(title.parentElement!).getByRole('link', { name: 'My characters' })).toBeInTheDocument();
     expect(screen.getByText('AT')).toBeInTheDocument();
     expect(document.querySelector('img[src^="/images/"]')).not.toBeInTheDocument();
   });

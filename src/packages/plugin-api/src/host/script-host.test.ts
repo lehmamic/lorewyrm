@@ -51,8 +51,8 @@ describe('host scripts', () => {
 
     expect(() => host.load(scriptBundle('current', passThrough, '1.0'))).not.toThrow();
     expect(() => host.load(scriptBundle('previous', passThrough, '1.6'))).not.toThrow();
-    expect(() => host.load(scriptBundle('latest', passThrough, '1.20'))).not.toThrow();
-    expect(failureOf(() => host.load(scriptBundle('newer', passThrough, '1.21')))).toMatch(/^UNSUPPORTED_API/);
+    expect(() => host.load(scriptBundle('latest', passThrough, '1.21'))).not.toThrow();
+    expect(failureOf(() => host.load(scriptBundle('newer', passThrough, '1.22')))).toMatch(/^UNSUPPORTED_API/);
     expect(failureOf(() => host.load(scriptBundle('future', passThrough, '9.0')))).toMatch(/^UNSUPPORTED_API/);
     expect(failureOf(() => host.load(scriptBundle('beta', passThrough, 'beta')))).toMatch(/^UNSUPPORTED_API/);
   });

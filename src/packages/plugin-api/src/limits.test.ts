@@ -139,7 +139,7 @@ describe('a limit that spares kept choices', () => {
 
   function issuesOf(offered: StepOptions, character: Partial<CharacterDraft>, kept: object | undefined) {
     const host = createFakeHost();
-    host.load(scriptBundle('demo', offering, '1.20'));
+    host.load(scriptBundle('demo', offering, '1.21'));
     const request = { workflow: 'change', step: 'training', character: draft(offered, character) };
     return host.call('demo', 'validateStep', kept ? { ...request, kept } : request);
   }
@@ -172,7 +172,7 @@ describe('additions in migrate', () => {
   const additions = [{ id: 'demo:skill:lore' }];
   const migrate = (hook: string) => {
     const host = createFakeHost();
-    host.load(scriptBundle('demo', `definePlugin({ ${derived} ${hook} });`, '1.20'));
+    host.load(scriptBundle('demo', `definePlugin({ ${derived} ${hook} });`, '1.21'));
     const character = draft({}, { additions });
     return host.call('demo', 'migrate', { character, fromVersion: '0.0.1' }) as CharacterDraft;
   };

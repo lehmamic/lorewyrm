@@ -21,7 +21,7 @@ choices. The sheet says where they come from, and the server holds everybody to 
 
 ## Driving it with verify.ts
 
-Preconditions: a fresh launch, or the journeys 1 to 29 passed. The journey installs the invented rule system `reed-ferry` and creates a world
+Preconditions: a fresh launch, or the journeys 1 to 30 passed. The journey installs the invented rule system `reed-ferry` and creates a world
 and a campaign of its own.
 
 - **Install the rule system** and prepare a campaign with a player.

@@ -70,6 +70,17 @@ const lookupPlugin = scriptBundle(
   });`,
 );
 
+const migratingPlugin = scriptBundle(
+  'migrating',
+  `definePlugin({
+    deriveStats() { return { values: {} }; },
+    migrate(character, fromVersion) {
+      return { ...character, choices: { from: [fromVersion, String(character.additions)] }, additions: [{ id: 'x:item:b' }] };
+    },
+    resolveRoll() { return { dice: [] }; },
+  });`,
+);
+
 const numbered: Record<string, Entry> = {
   'x:item:a': { id: 'x:item:a', type: 'item', name: { en: 'A' }, data: { n: 2, next: 'x:item:b' } },
   'x:item:b': { id: 'x:item:b', type: 'item', name: { en: 'B' }, data: { n: 3 } },
@@ -187,6 +198,21 @@ describe('createWorkerPluginHost', () => {
     const { workers } = hostWithFakes();
 
     expect(workers).toHaveLength(0);
+  });
+
+  it('migrates the choices and keeps the additions as they were', async () => {
+    const { host } = hostWithFakes();
+    const character: CharacterDraft = { ...noInput, additions: [{ id: 'x:item:a' }] };
+    await host.load(migratingPlugin);
+
+    await expect(host.migrate(keyOf(migratingPlugin), { character, fromVersion: '0.1.0' })).resolves.toEqual({
+      ...character,
+      choices: { from: ['0.1.0', 'undefined'] },
+    });
+    await expect(host.migrate(keyOf(migratingPlugin), { character: noInput, fromVersion: '0.1.0' })).resolves.toEqual({
+      ...noInput,
+      choices: { from: ['0.1.0', 'undefined'] },
+    });
   });
 
   it('answers deriveStats, resolveRoll and validateChoices through the worker', async () => {

@@ -4,6 +4,7 @@ import { type Entry, type PluginBundle, pluginKey, type PluginOperation } from '
 import { createFakeHost, readPluginDirectory } from '@lorewyrm/plugin-api/testing';
 import { repositoryRoot } from '@lorewyrm/plugin-api/testing/repository';
 
+import { migrateChoices } from '../rule-engine/migrate-choices';
 import { PluginError } from '../rule-engine/plugin-error';
 import { PluginErrorKind } from '../rule-engine/plugin-error-kind';
 import type { PluginCallOptions, PluginHost } from '../rule-engine/plugin-host';
@@ -134,6 +135,7 @@ export function createTestPluginHost(
     readStatblock: (id, request, options) => call(id, 'readStatblock', request, options),
     describeStatblock: (id, request, options) => call(id, 'describeStatblock', request, options),
     describeOptions: (id, request, options) => call(id, 'describeOptions', request, options),
+    migrate: (id, request, options) => migrateChoices(request, (choices) => call(id, 'migrate', choices, options)),
     dispose: () => undefined,
     ...overrides,
   };

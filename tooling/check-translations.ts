@@ -4,9 +4,11 @@ import { join } from 'node:path';
 
 const repositoryRoot = join(import.meta.dirname, '..');
 
-const catalogs = ['src/packages/shared/src/locales', 'src/studio/src/renderer/src/locales'].flatMap((folder) =>
-  ['en', 'de'].map((locale) => `${folder}/${locale}.po`),
-);
+const catalogs = [
+  'src/packages/shared/src/locales',
+  'src/packages/plugin-preview/src/locales',
+  'src/studio/src/renderer/src/locales',
+].flatMap((folder) => ['en', 'de'].map((locale) => `${folder}/${locale}.po`));
 
 export function untranslated(catalog: string): string[] {
   return catalog

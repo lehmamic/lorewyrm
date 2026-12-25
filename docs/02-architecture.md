@@ -48,6 +48,8 @@ add routing, sign-in and, in the Studio, the agents.
 flowchart TD
     Web[web] --> Shared["@lorewyrm/shared"]
     Studio[studio] --> Shared
+    Preview["@lorewyrm/plugin-preview"] --> Shared
+    Preview --> Worker
     Shared --> DS["@lorewyrm/design-system"]
     Web --> Worker["@lorewyrm/plugin-host-worker"]
     Studio --> Worker
@@ -56,13 +58,14 @@ flowchart TD
     Shared --> Api
     Cli["@lorewyrm/cli"] --> Api
     Cli --> SignIn["@lorewyrm/browser-sign-in"]
+    Cli -. ships the built page .-> Preview
     Studio --> SignIn
 ```
 
 `npm run deps` enforces these dependencies in CI. The most important rules:
 
 - The design system knows no domain and no Relay.
-- `@lorewyrm/shared` knows neither Electron nor the worker. Only the two apps choose the adapters.
+- `@lorewyrm/shared` knows neither Electron nor the worker. Only the two apps and the preview of the CLI choose the adapters.
 - Nothing imports a rule plugin. The apps and the server load built bundles only.
 
 The frontend has no layers around Relay: components declare their data as fragments and use Relay directly. Only what differs between the

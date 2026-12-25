@@ -22,6 +22,7 @@ this AppHost does not read, and logs the value.
 | `aspire run` in `src/` | MongoDB, Mailpit (http://localhost:8025), server and web app (http://localhost:5173) |
 | `npm run dev:web`, `npm run dev:studio` | Only the web app or the Studio |
 | `npm run showcase` | Tokens and components of the design system on http://localhost:6006 |
+| `npm run build --workspace=@lorewyrm/plugin-preview` | Builds the page of `lorewyrm plugin preview`, which `node tooling/lorewyrm.ts plugin preview` serves |
 | `node tooling/verify/verify.ts --help` | An isolated app of this checkout that a script or an agent can drive, see its [README](../tooling/verify/README.md) |
 | `npm run import:seed` | Fills the running local server with sample content |
 
@@ -99,6 +100,10 @@ Never publish or tag by hand.
 
 - Raise the version in `package.json` when the built content changes. The README belongs to it, and for the CLI also `browser-sign-in`.
 - The CLI allows the plugin API by a range. A new major of the API needs a new range.
+- The CLI holds the built page of `plugin preview`, so a change of the character sheet, of what it uses of the design system or of the libraries in
+  it needs a new version of the CLI. A new text elsewhere in the app does not: the build keeps only the messages of the page.
+- The build of the page writes `THIRD-PARTY-NOTICES.md` and fails for a package whose license is not on the list in
+  `tooling/third-party-notices.ts`: MIT, ISC, BSD-2-Clause, BSD-3-Clause, 0BSD, Apache-2.0 and OFL-1.1.
 - Started by hand, the workflow publishes a preview with the npm tag `next`.
 
 ## Skills in the Studio

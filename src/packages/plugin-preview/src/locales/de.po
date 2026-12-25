@@ -1,0 +1,84 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-25 19:08+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de\n"
+
+#: src/packages/plugin-preview/src/preview-screen.tsx
+msgid "Building the plugin"
+msgstr "Plugin wird gebaut"
+
+#: src/packages/plugin-preview/src/preview-bar.tsx
+msgid "Character"
+msgstr "Charakter"
+
+#: src/packages/plugin-preview/src/preview-screen.tsx
+msgid "Character sheet preview"
+msgstr "Vorschau des Charakterbogens"
+
+#: src/packages/plugin-preview/src/preview-bar.tsx
+msgid "Dark mode"
+msgstr "Dunkler Modus"
+
+#: src/packages/plugin-preview/src/preview-app.tsx
+msgid "Dismiss"
+msgstr "Schliessen"
+
+#: src/packages/plugin-preview/src/preview-bar.tsx
+msgid "Language"
+msgstr "Sprache"
+
+#: src/packages/plugin-preview/src/preview-bar.tsx
+msgid "Light mode"
+msgstr "Heller Modus"
+
+#: src/packages/plugin-preview/src/played-sheet.tsx
+msgid "Loading the plugin"
+msgstr "Plugin wird geladen"
+
+#: src/packages/plugin-preview/src/preview-messages.tsx
+msgid "Look at the terminal. If the command was started again, open the address that it prints."
+msgstr "Sieh im Terminal nach. Wurde der Befehl neu gestartet, öffne die Adresse, die er ausgibt."
+
+#: src/packages/plugin-preview/src/preview-screen.tsx
+msgid "Migrating the character"
+msgstr "Charakter wird migriert"
+
+#: src/packages/plugin-preview/src/preview-app.tsx
+msgid "Notifications"
+msgstr "Benachrichtigungen"
+
+#: src/packages/plugin-preview/src/preview-bar.tsx
+msgid "Reset the character"
+msgstr "Charakter zurücksetzen"
+
+#: src/packages/plugin-preview/src/preview-screen.tsx
+msgid "Start the preview with --character <file> to show one."
+msgstr "Starte die Vorschau mit --character <file>, um einen anzuzeigen."
+
+#: src/packages/plugin-preview/src/preview-messages.tsx
+msgid "The plugin could not be built"
+msgstr "Das Plugin konnte nicht gebaut werden"
+
+#: src/packages/plugin-preview/src/preview-messages.tsx
+msgid "The plugin failed in {operation}"
+msgstr "Fehler des Plugins in {operation}"
+
+#: src/packages/plugin-preview/src/preview-messages.tsx
+msgid "The preview lost its connection to the command"
+msgstr "Die Vorschau hat die Verbindung zum Befehl verloren"
+
+#: src/packages/plugin-preview/src/preview-messages.tsx
+msgid "The sheet shows the last good build."
+msgstr "Der Bogen zeigt den letzten erfolgreichen Stand."
+
+#: src/packages/plugin-preview/src/preview-screen.tsx
+msgid "There is no character {requested}"
+msgstr "Es gibt keinen Charakter {requested}"
+
+#: src/packages/plugin-preview/src/preview-screen.tsx
+msgid "This plugin has no example character"
+msgstr "Dieses Plugin hat keinen Beispielcharakter"

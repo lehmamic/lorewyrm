@@ -52,9 +52,10 @@ module.exports = {
     },
     {
       name: 'only-composition-roots-pick-the-plugin-host',
-      comment: 'Pages use usePluginHost(). Only src/web and the Studio renderer create the worker adapter.',
+      comment:
+        'Pages use usePluginHost(). Only src/web, the Studio renderer and the plugin preview create the worker adapter.',
       severity: 'error',
-      from: { pathNot: '^src/(web/src|studio/src/renderer|packages/plugin-host-worker)/' },
+      from: { pathNot: '^src/(web/src|studio/src/renderer|packages/(plugin-host-worker|plugin-preview))/' },
       to: { path: '^src/packages/plugin-host-worker/' },
     },
     {
@@ -95,6 +96,41 @@ module.exports = {
       },
     },
     {
+      name: 'preview-uses-only-the-sheet-of-shared',
+      comment: 'Import @lorewyrm/shared/character-sheet or /rule-engine, so that the preview page stays small.',
+      severity: 'error',
+      from: { path: '^src/packages/plugin-preview/' },
+      to: {
+        path: '^src/packages/shared/',
+        pathNot: '^src/packages/shared/src/(character-sheet|rule-engine)/index[.]ts$',
+      },
+    },
+    {
+      name: 'sheet-entry-stays-free-of-the-app-shell',
+      comment:
+        'The plugin preview bundles @lorewyrm/shared/character-sheet: keep routes, pages and the shell out of it.',
+      severity: 'error',
+      from: { path: '^src/packages/shared/src/character-sheet/index[.]ts$' },
+      to: {
+        path: '^src/packages/shared/src/(index[.]ts$|app/|pages/|shell/|routing/create-app-routes)',
+        reachable: true,
+      },
+    },
+    {
+      name: 'cli-imports-only-the-protocol-of-the-preview',
+      comment: 'The CLI runs in plain Node: import types from @lorewyrm/plugin-preview/protocol only.',
+      severity: 'error',
+      from: { path: '^src/packages/cli/' },
+      to: { path: '^src/packages/plugin-preview/', pathNot: '^src/packages/plugin-preview/src/protocol[.]ts$' },
+    },
+    {
+      name: 'only-the-cli-imports-the-preview',
+      comment: 'The preview is a composition root of its own, nothing builds on it.',
+      severity: 'error',
+      from: { pathNot: '^src/packages/(plugin-preview|cli)/' },
+      to: { path: '^src/packages/plugin-preview/' },
+    },
+    {
       name: 'only-tooling-imports-the-cli',
       severity: 'error',
       from: { pathNot: '^(tooling|src/packages/cli)/' },
@@ -109,7 +145,9 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
-    exclude: { path: ['(^|/)dist/', '(^|/)out/', '__generated__', '^src/studio/skills/'] },
+    exclude: {
+      path: ['(^|/)dist/', '^src/packages/cli/preview/', '(^|/)out/', '__generated__', '^src/studio/skills/'],
+    },
     tsPreCompilationDeps: true,
     combinedDependencies: false,
     enhancedResolveOptions: {

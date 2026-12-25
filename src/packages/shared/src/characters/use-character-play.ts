@@ -3,10 +3,9 @@ import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 
 import type { CharacterPlay } from '@lorewyrm/plugin-api';
 
-import { inversePatch, mergePatch, type PlayPatch } from '../character-sheet/merge-patch';
-import type { SheetPlay, UndoableChange } from '../character-sheet/sheet-play';
+import { mergePatch, type PlayPatch } from '../character-sheet/merge-patch';
+import { useUndoableSheetPlay } from '../character-sheet/use-undoable-sheet-play';
 import { useErrorToast } from '../feedback/use-error-toast';
-import { useUndoToast } from '../feedback/use-undo-toast';
 import { useLocale } from '../i18n/locale-provider';
 import { type MutationQueue, useMutationQueue } from '../relay/use-mutation-queue';
 import type { useCharacterPlayQuery } from './__generated__/useCharacterPlayQuery.graphql';
@@ -38,7 +37,6 @@ export function useCharacterPlay(
   const ownQueue = useMutationQueue();
   const { enqueue, isProcessing } = sharedQueue ?? ownQueue;
   const showError = useErrorToast();
-  const showUndo = useUndoToast();
   const [pending, setPending] = useState<readonly PendingPatch[]>([]);
   const lastNumber = useRef(0);
   const stored = useMemo(() => parsePlay(saved), [saved]);
@@ -92,35 +90,7 @@ export function useCharacterPlay(
     [environment, id, saveWhilePending, send],
   );
 
-  const play = useMemo(
-    (): SheetPlay => ({
-      isFrozen,
-      change: (patch) => void save(patch),
-      changeWithUndo: ({
-        title,
-        description,
-        patch,
-        undoPatch = inversePatch(values, patch),
-        onSaved,
-        onUndone,
-      }: UndoableChange) =>
-        void save(patch).then((isSaved) => {
-          if (!isSaved) {
-            return;
-          }
-          onSaved?.();
-          showUndo({
-            title,
-            description,
-            onUndo: () => {
-              onUndone?.();
-              void save(undoPatch);
-            },
-          });
-        }),
-    }),
-    [isFrozen, save, showUndo, values],
-  );
+  const play = useUndoableSheetPlay({ values, isFrozen, save });
 
   return { values, play, changeCurrent, enqueue, isSaving: isProcessing };
 }

@@ -159,17 +159,27 @@ public sealed class CompendiumSourceAccessTests
     }
 
     [Theory]
-    [InlineData(SourceScope.Reader)]
-    [InlineData(SourceScope.Character)]
-    public async Task AnAdministratorReadsEveryBookWithAndWithoutACampaign(SourceScope scope)
+    [InlineData(SourceScope.Campaign, false, "phb", "")]
+    [InlineData(SourceScope.Campaign, true, "phb", "")]
+    [InlineData(SourceScope.Reader, false, "phb", "")]
+    [InlineData(SourceScope.Reader, true, "phb", "dmg mm phb")]
+    [InlineData(SourceScope.Character, false, "mm phb", "mm phb")]
+    [InlineData(SourceScope.Character, true, "dmg mm phb", "dmg mm phb")]
+    [InlineData(SourceScope.OthersCharacter, false, "phb", "mm phb")]
+    [InlineData(SourceScope.OthersCharacter, true, "phb", "mm phb")]
+    public async Task TheBooksOfTheCallerDependOnTheScopeAndTheCampaign(
+        SourceScope scope, bool isAdministrator, string inCampaign, string withoutCampaign)
     {
-        await Import(Phb, Mm);
+        var dmg = BookId.From("dnd-2024:dmg-2024");
+        await Import(Phb, Mm, dmg);
         var campaign = await CampaignWith(Phb);
-        Administrate(_gameMaster);
+        await License(_gameMaster, Mm);
+        _context.SignedIn = _gameMaster;
+        _context.CurrentUser.IsAdministrator.Returns(isAdministrator);
 
-        Assert.Equal([Mm, Phb], Sorted(await Access().GetAsync(null, scope, Token)));
-        Assert.Equal([Mm, Phb], Sorted(await Access().GetAsync(campaign.Id, scope, Token)));
-        Assert.Equal([Mm, Phb], Sorted(await Access().GetForAsync(campaign, scope, Token)));
+        Assert.Equal(inCampaign, Named(await Access().GetAsync(campaign.Id, scope, Token)));
+        Assert.Equal(inCampaign, Named(await Access().GetForAsync(campaign, scope, Token)));
+        Assert.Equal(withoutCampaign, Named(await Access().GetAsync(null, scope, Token)));
     }
 
     [Fact]
@@ -202,20 +212,16 @@ public sealed class CompendiumSourceAccessTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task TheCharacterOfSomeoneElseGetsOnlyUnlockedAndAssignedBooks(bool isAdministrator)
+    public async Task TheCharacterOfSomeoneElseGetsNoOwnBookInACampaign(bool isAdministrator)
     {
         await Import(Phb, Mm);
         var campaign = await CampaignWith(Phb);
+        await License(_player, Mm);
         _context.SignedIn = _player;
         _context.CurrentUser.IsAdministrator.Returns(isAdministrator);
 
-        Assert.Empty((await Access().GetAsync(null, SourceScope.OthersCharacter, Token)).OpenBooks);
         Assert.Equal([Phb], (await Access().GetForAsync(campaign, SourceScope.OthersCharacter, Token)).OpenBooks);
-
-        await License(_player, Mm);
-
         Assert.Equal([Mm], (await Access().GetAsync(null, SourceScope.OthersCharacter, Token)).OpenBooks);
-        Assert.Equal([Mm, Phb], Sorted(await Access().GetForAsync(campaign, SourceScope.OthersCharacter, Token)));
     }
 
     [Fact]
@@ -355,6 +361,9 @@ public sealed class CompendiumSourceAccessTests
                 0,
                 WorldFactory.CreatedAt),
             Token);
+
+    private static string Named(SourceAccess access) =>
+        string.Join(' ', access.OpenBooks.Select(book => book.Source.Split('-')[0]).Order(StringComparer.Ordinal));
 
     private static IEnumerable<BookId> Ranked(SourceAccess access) => access.Tiers.Select(tier => Assert.Single(tier));
 

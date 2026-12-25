@@ -180,6 +180,34 @@ const runInitiative = async (user: UserEvent) => {
   await act(() => user.click(button));
 };
 
+describe('SessionRunPage, books of the campaign', () => {
+  it('asks for unlocked books only, also for the details beside the fight', async () => {
+    const entry = encodeURIComponent('compendium:dnd-2024:spell:ember-dart');
+    const { fetchGraphQL } = openRun(
+      {},
+      {},
+      {
+        search: `?tab=initiative&encounter=encounter-1&tool=details&entry=${entry}`,
+        play: { conditions: { 'dnd-2024:condition:prone': 1 } },
+      },
+    );
+    const sent = (query: RegExp) =>
+      vi
+        .mocked(fetchGraphQL)
+        .mock.calls.filter(([request]) => query.test(request.query))
+        .map(([request]) => request.variables);
+
+    await screen.findByRole('button', { name: 'Start the fight' });
+    await waitFor(() => expect(sent(/query loadRuleEntries/)).not.toHaveLength(0));
+    await waitFor(() => expect(sent(/query compendiumPeekQuery\(/)).not.toHaveLength(0));
+
+    expect(new Set(sent(/query loadRuleEntries/).map(({ onlyUnlocked }) => onlyUnlocked))).toEqual(new Set([true]));
+    expect(new Set(sent(/query compendiumPeekQuery\(/).map(({ includeOwnBooks }) => includeOwnBooks))).toEqual(
+      new Set([false]),
+    );
+  });
+});
+
 describe('SessionRunPage, view in the URL', () => {
   it('restores the tab and the encounter and goes back to the tab before', async () => {
     const encounters = ['encounter-1', 'encounter-2'].map((id) => encounterFixture({ id, title: `Fight ${id}` }));

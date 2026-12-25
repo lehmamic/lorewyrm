@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using DmTool.Domain.Authorization;
@@ -13,6 +14,68 @@ namespace DmTool.IntegrationTests.Compendium;
 internal static class BookClient
 {
     public const string SampleBook = "dnd-2024:sample-book";
+
+    public static TheoryData<bool, string> GameMastersAndCharacters => new()
+    {
+        { false, "of a player" },
+        { false, "without an owner" },
+        { false, "own" },
+        { true, "of a player" },
+        { true, "without an owner" },
+        { true, "own" },
+    };
+
+    public static async Task<HttpClient> CreateGameMasterAsync(this ApiFactory factory, bool isAdministrator, string book)
+    {
+        if (isAdministrator)
+        {
+            return factory.CreateAdministratorClient(Guid.NewGuid().ToString("N"));
+        }
+
+        var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString("N"));
+        await factory.AssignBookAsync(gameMaster, book);
+
+        return gameMaster;
+    }
+
+    public static async Task<string> StartCharacterAsync(
+        HttpClient gameMaster, HttpClient player, string campaignId, string whose)
+    {
+        var (client, mutation, input, fields) = whose == "without an owner"
+            ? (gameMaster, "startCampaignCharacter", "StartCampaignCharacterInput", (object)new { campaignId })
+            : (whose == "own" ? gameMaster : player, "startCharacter", "StartCharacterInput", new { campaignId, workflowId = "create" });
+        var result = await client.GraphQLAsync(
+            $$"""mutation($input: {{input}}!) { {{mutation}}(input: $input) { character { id } } }""", new { input = fields });
+
+        return result.GetProperty("data").GetProperty(mutation).GetProperty("character").GetProperty("id").GetString()!;
+    }
+
+    public static async Task ImportBookAsync(this ApiFactory factory, string system, string source, object entry)
+    {
+        var pack = new
+        {
+            manifest = new
+            {
+                id = $"{system}-book",
+                system,
+                version = "1.0.0",
+                schemaVersion = 1,
+                name = new { en = "Sample book", de = "Beispielbuch" },
+                originalLanguage = "en",
+                languages = new[] { "en", "de" },
+                sources = new[] { new { id = source, kind = "book", name = new { en = "Sample Handbook", de = "Beispiel-Handbuch" }, license = "proprietary" } },
+            },
+            entries = new[] { entry },
+        };
+        using var administrator = factory.CreateAdministratorClient();
+        using var content = new ByteArrayContent(
+            ContentPackArchive.Of(new SampleContentPack(JsonSerializer.Serialize(pack), new Dictionary<string, byte[]>())));
+        content.Headers.ContentType = new MediaTypeHeaderValue("application/zip");
+        using var response = await administrator.PostAsync("/admin/content-packs", content, TestContext.Current.CancellationToken);
+
+        Assert.True(
+            response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+    }
 
     public static async Task<string> CreateCampaignWithBooksAsync(
         this ApiFactory factory, HttpClient gameMaster, params string[] books)

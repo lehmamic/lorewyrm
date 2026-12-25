@@ -804,6 +804,46 @@ describe('Printing the spell cards of a character', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('names the locked spells it does not print, but not one the server does not know', async () => {
+    const compendium = tides
+      .slice(0, 31)
+      .map((entry, index) => (index === 5 || index === 3 ? { ...entry, restricted: true } : entry));
+    setUp({ at: `${path}/spells`, compendium: [singer, ...compendium] });
+
+    expect(await screen.findAllByRole('article')).toHaveLength(29);
+    const notice = (await screen.findByText('3 locked entries are not printed')).closest('[role="status"]');
+    expect(notice).toHaveTextContent('Tide 03, Tide 05');
+    expect(notice).not.toHaveTextContent('Tide 31');
+    expect(document.body).not.toHaveTextContent('The sea answers call 3.');
+  });
+
+  it('names the spells when all of them are locked', async () => {
+    const locked = tides.slice(0, 2).map((entry) => ({ ...entry, restricted: true }));
+    setUp({ at: `${path}/spells`, compendium: [singer, ...locked] });
+
+    expect(await screen.findByText('All these entries are locked')).toBeInTheDocument();
+    expect(screen.getByText(/Tide 00, Tide 01/)).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent('The sea answers');
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Print' })).toBeDisabled();
+  });
+
+  it.each([
+    { whose: 'the character of someone else', viewerIsOwner: false },
+    { whose: 'an own character', viewerIsOwner: true },
+  ])('asks for the cards of $whose with includeOwnBooks $viewerIsOwner', async ({ viewerIsOwner }) => {
+    const { fetchGraphQL } = setUp({ at: `${path}/spells`, character: { viewerIsOwner } });
+
+    await screen.findByRole('article', { name: 'Tide 00' });
+
+    expect(fetchGraphQL).toHaveBeenCalledWith(
+      expect.objectContaining({
+        query: expect.stringContaining('query printCharacterSpellsQuery(') as unknown,
+        variables: expect.objectContaining({ includeOwnBooks: viewerIsOwner }) as unknown,
+      }),
+    );
+  });
+
   it('takes a spell of the free rules from the plugin when the server does not have it', async () => {
     const entries = [{ id: 'dnd-2024:spell:bless', level: 1 }];
     setUp({

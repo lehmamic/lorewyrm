@@ -20,32 +20,24 @@ public sealed class CharacterOptions(
     CharacterAccess characterAccess,
     IAuthorizationPolicy policy)
 {
-    public Task<SourceAccess> AccessAsync(
-        Character character, Campaign? campaign, CancellationToken cancellationToken) =>
-        AccessAsync(
-            character,
-            campaign,
-            characterAccess.IsOwner(character) ? SourceScope.Character : SourceScope.OthersCharacter,
-            cancellationToken);
+    public async Task<SourceAccess> AccessAsync(
+        Character character, Campaign? campaign, CancellationToken cancellationToken)
+    {
+        var scope = characterAccess.IsOwner(character) ? SourceScope.Character : SourceScope.Campaign;
 
-    private async Task<SourceAccess> AccessAsync(
-        Character character, Campaign? campaign, SourceScope scope, CancellationToken cancellationToken) =>
-        campaign is { IsDeleted: false }
+        return campaign is { IsDeleted: false }
             && campaign.RuleSystemId == character.RuleSystemId
             && policy.Can(campaign.Members, CampaignPermission.View)
             ? await sourceAccess.GetForAsync(campaign, scope, cancellationToken)
             : await sourceAccess.GetAsync(null, scope, cancellationToken);
+    }
 
     internal async Task<bool> UsesOtherLayersAsync(
         Character character, Campaign? campaign, CharacterCalculation calculation, CancellationToken cancellationToken) =>
         calculation.UsedEntries is { Count: > 0 } used
         && calculation.UsesOtherLayersThan(
             (await lookup.FindAsync([.. used.Keys], cancellationToken)).Values,
-            await AccessAsync(
-                character,
-                campaign,
-                characterAccess.IsOwner(character) ? SourceScope.Character : SourceScope.Campaign,
-                cancellationToken));
+            await AccessAsync(character, campaign, cancellationToken));
 
     internal async Task<SourceAccess> AccessForMigrationAsync(
         Character character, Campaign? campaign, bool withBooksOfCaller, CancellationToken cancellationToken)

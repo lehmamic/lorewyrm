@@ -28,7 +28,8 @@ internal sealed class CompendiumSourceAccess(
             return await GetForAsync(await campaigns.LoadLiveAsync(id, cancellationToken), scope, cancellationToken);
         }
 
-        return await AccessToAsync([], order: [], await ListForCallerAsync(scope, cancellationToken), cancellationToken);
+        return await AccessToAsync(
+            [], order: [], await ListForCallerAsync(scope, isInCampaign: false, cancellationToken), cancellationToken);
     }
 
     public async Task<SourceAccess> GetForAsync(
@@ -39,7 +40,7 @@ internal sealed class CompendiumSourceAccess(
         return await AccessToAsync(
             await ListUnlockedAsync(campaign, cancellationToken),
             campaign.BookOrder,
-            await ListForCallerAsync(scope, cancellationToken),
+            await ListForCallerAsync(scope, isInCampaign: true, cancellationToken),
             cancellationToken);
     }
 
@@ -74,9 +75,9 @@ internal sealed class CompendiumSourceAccess(
         ]);
     }
 
-    private async Task<BookId[]> ListForCallerAsync(SourceScope scope, CancellationToken cancellationToken)
+    private async Task<BookId[]> ListForCallerAsync(SourceScope scope, bool isInCampaign, CancellationToken cancellationToken)
     {
-        if (scope is SourceScope.Campaign)
+        if (scope is SourceScope.Campaign || (isInCampaign && scope is not SourceScope.Character))
         {
             return [];
         }
@@ -86,7 +87,7 @@ internal sealed class CompendiumSourceAccess(
             return [.. (await catalog.ListIncludingRetiredAsync(cancellationToken)).Select(book => book.Id)];
         }
 
-        return scope is SourceScope.Character or SourceScope.OthersCharacter ? await ListLicensedAsync(currentUser.Id, cancellationToken) : [];
+        return scope is SourceScope.Reader ? [] : await ListLicensedAsync(currentUser.Id, cancellationToken);
     }
 
     private async Task<BookId[]> ListLicensedAsync(UserId owner, CancellationToken cancellationToken) =>

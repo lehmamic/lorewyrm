@@ -170,7 +170,8 @@ After the upload a book is still closed, also locally. The search does not find 
 2. As game master, open the settings of the campaign and switch on the books under **Books**. An administrator who is game master can do this without
    step 1.
 
-The content is then open for everyone in that campaign. Revoking a book closes it at once. Administrators can read every book without both steps.
+The content is then open for everyone in that campaign. Revoking a book closes it at once. Outside a campaign administrators can read every
+book without both steps.
 
 ## 7. Free rules in the D&D 2024 plugin
 

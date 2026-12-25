@@ -1,6 +1,7 @@
 # Assign, unlock and read a book
 
 An administrator assigns a licensed book to a person, who unlocks it in a campaign. Everyone in the campaign can then use its entries and read it.
+Until then nobody in the campaign can, whatever books they have.
 
 ## Sub-features
 
@@ -15,7 +16,7 @@ An administrator assigns a licensed book to a person, who unlocks it in a campai
 - Administrator: `Administration` in `Areas`, then `Books` and a book, or `People`.
 - Game master: overview, `Campaign settings`, section `Books`.
 - Reading: `Compendium`, then `Books`, or the command `Open book`. Without a campaign the same way shows the free rules, administrators see
-  every book.
+  every book there. In a campaign everyone, also an administrator, sees only the free rules and the unlocked books.
 
 ## Driving it with verify.ts
 
@@ -174,9 +175,140 @@ gone button /^Roll/
 shot locked-again
 ```
 
+- **An administrator is no exception in a campaign.** The administrator runs a campaign of their own, at level 4 so that creation offers feats,
+  and creates a character without a player in it. `Keen Caster` is a feat of the book.
+
+```steps admin
+graphql mutation { createCampaign(input: { newWorld: { kind: OWN, name: "Vault Marsh", appearance: { color: TEAL } }, kind: CAMPAIGN, name: "The Locked Vault", ruleSystemId: "dnd-2024", startLevel: 4, party: { plannedPlayers: [] }, rhythm: { kind: BY_ARRANGEMENT, slots: [] }, appearance: { color: AMBER } }) { campaign { id } errors { ... on Error { message } } } }
+keep vault createCampaign campaign id
+graphql { myWorlds { id name } }
+keep marsh myWorlds "Vault Marsh" id
+mcp list_campaigns
+keep vaultuuid "The Locked Vault" id
+goto /campaigns/<vault>/characters
+click button "Create character"
+click in dialog "New character" button "Create character"
+see h2 ="Class"
+click radio "Fighter"
+see in group "Feat" radio /^Alert/
+gone in group "Feat" radio /^Keen Caster/
+see in main text ="Saved"
+shot admin-feat-not-offered
+graphql { campaign(id: "<vault>") { characters { id } } }
+keep doll campaign characters 0 id
+refused "not available to this character: Keen Caster" graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<doll>", stepId: "class", state: $state }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"dnd-2024\",\"level\":4,\"values\":{},\"choices\":{\"dnd-2024:class:fighter#feat-4\":{\"entries\":[\"dnd-2024:feat:keen-caster\"]}},\"entries\":[{\"id\":\"dnd-2024:class:fighter\"}]}"}
+```
+
+- **Before the unlock** the campaign shows nothing of the book: compendium, entry, print, bookshelf, reader and MCP. Without a campaign the
+  administrator finds and reads it.
+
+```steps admin
+goto /campaigns/<vault>/compendium
+fill searchbox "Search the compendium" "Cave Toad"
+see text "No entries found"
+see text "Books that are not unlocked in this campaign are not searched."
+goto /campaigns/<vault>/compendium/entries/dnd-2024%3Amonster%3Acave-toad
+see h1 "Cave Toad"
+see text "This entry is locked"
+gone button /^Roll/
+goto /campaigns/<vault>/compendium/print?id=dnd-2024%3Amonster%3Acave-toad
+see in main text "This entry is locked"
+see in main text "Cave Toad"
+gone text "A pale toad"
+gone article
+shot admin-print-locked
+goto /campaigns/<vault>/compendium/books
+see link /Sample Reference Document/
+gone link /Sample Handbook/
+fill searchbox "Search in all books" "Evocation"
+see text "Only the free rules and the books that are unlocked in this campaign are searched."
+shot admin-books-before
+goto /campaigns/<vault>/compendium/books/dnd-2024%3Asample-srd/creatures/deep-caves
+see text "It does not exist, or its book is not unlocked in this campaign."
+goto /campaigns/<vault>/compendium/books/dnd-2024%3Asample-book/creatures/deep-caves
+see h1 "Not found"
+see text "This does not exist or you have no access"
+gone h1 "The deep caves"
+shot admin-locked-book
+mcp search_compendium {"systemId":"dnd-2024","search":"Cave Toad","campaignId":"<vaultuuid>"}
+answer "\"totalCount\": 0"
+mcp get_compendium_entries {"ids":["dnd-2024:monster:cave-toad"],"campaignId":"<vaultuuid>"}
+answer "\"restricted\": true"
+lacks "A pale toad"
+mcp describe_entry_rolls {"entryId":"dnd-2024:monster:cave-toad","campaignId":"<vaultuuid>"}
+answer /^\[\]$/
+mcp search_compendium {"systemId":"dnd-2024","search":"Cave Toad"}
+answer "A pale toad of the deep caves."
+goto /compendium
+fill searchbox "Search the compendium" "Cave Toad"
+see link "Cave Toad"
+goto /compendium/books
+see link /Sample Handbook/
+goto /compendium/books/dnd-2024%3Asample-book/creatures/deep-caves
+see h1 "The deep caves"
+```
+
+- **Unlock it** and it is there at once, also for the character.
+
+```steps admin
+goto /campaigns/<vault>/settings
+click in region "Books" switch "Sample Handbook"
+settle
+goto /campaigns/<vault>/compendium
+fill searchbox "Search the compendium" "Cave Toad"
+see link "Cave Toad"
+goto /campaigns/<vault>/compendium/books
+see link /Sample Handbook/
+goto /campaigns/<vault>/compendium/books/dnd-2024%3Asample-book/creatures/deep-caves
+see h1 "The deep caves"
+mcp search_compendium {"systemId":"dnd-2024","search":"Cave Toad","campaignId":"<vaultuuid>"}
+answer "A pale toad of the deep caves."
+goto /campaigns/<vault>/characters
+click link "Continue Unnamed character"
+see h2 ="Class"
+click in group "Feat" radio /^Keen Caster/
+see in main text ="Saved"
+reload
+checked in group "Feat" radio /^Keen Caster/
+shot admin-feat-taken
+```
+
+- **Assigned does not count.** Unlocking assigned the book to the administrator. Locked again, the campaign and the character are without it.
+
+```steps admin
+goto /campaigns/<vault>/settings
+click in region "Books" switch "Sample Handbook"
+settle
+goto /campaigns/<vault>/compendium
+fill searchbox "Search the compendium" "Cave Toad"
+see text "No entries found"
+goto /campaigns/<vault>/compendium/books
+see link /Sample Reference Document/
+gone link /Sample Handbook/
+refused "not available to this character: Keen Caster" graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<doll>", stepId: "class", state: $state }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"dnd-2024\",\"level\":4,\"values\":{},\"choices\":{\"dnd-2024:class:fighter#feat-4\":{\"entries\":[\"dnd-2024:feat:keen-caster\"]}},\"entries\":[{\"id\":\"dnd-2024:class:fighter\"}]}"}
+```
+
+- **The start state again:** no character, campaign or world of the administrator, and the book assigned to nobody.
+
+```steps admin
+graphql mutation { deleteCharacter(input: { id: "<doll>" }) { errors { ... on Error { message } } } }
+graphql mutation { deleteCampaign(input: { id: "<vault>" }) { errors { ... on Error { message } } } }
+graphql mutation { deleteWorld(input: { id: "<marsh>" }) { errors { ... on Error { message } } } }
+graphql { myCampaigns { name } myWorlds { name } }
+lacks "The Locked Vault"
+lacks "Vault Marsh"
+goto /admin/books/dnd-2024%3Asample-book
+click in group "Ada Admin" switch "Sample Handbook"
+see first text "Revoked Sample Handbook from Ada Admin"
+settle
+click link "All books"
+text row /Sample Handbook/ "Nobody"
+```
+
 ## Gotchas
 
-- An administrator sees every book everywhere. Never prove with `admin` that something is locked.
+- An administrator sees every book outside a campaign and in their own characters. Never prove there with `admin` that something is locked.
+- When an administrator unlocks a book in a campaign, it is assigned to them as well. Revoke it to get back to the start.
 - The administrator only finds people who have signed in once.
 - Who has the link to a locked entry still sees its name.
 - Revoking keeps the unlock. When the book is assigned again, it is open in the campaign again.

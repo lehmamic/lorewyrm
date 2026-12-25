@@ -146,7 +146,7 @@ function EntryList({
             icon={<SearchX />}
             title={t`No entries found`}
             description={
-              isAdministrator
+              isAdministrator && campaignId === null
                 ? t`Try another search or fewer filters.`
                 : campaignId === null
                   ? t`Try another search or fewer filters. Without a campaign only the free rules are searched.`

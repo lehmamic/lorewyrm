@@ -128,7 +128,7 @@ export function BookSearchResults({
         icon={<SearchX />}
         title={t`Nothing found`}
         description={
-          isAdministrator || bookId
+          bookId || (isAdministrator && campaignId === null)
             ? t`Try another word.`
             : campaignId === null
               ? t`Try another word. Without a campaign only the free rules are searched.`

@@ -310,5 +310,5 @@ answer "Brass Bell"
 ## Gotchas
 
 - The two sample packs have the same sources and version. Rows, buttons and the dialog name a pack by its id.
-- An administrator sees every book everywhere. Prove with `gm` what is gone.
+- An administrator sees every book outside a campaign. Prove with `gm` in the campaign what is gone.
 - Not driven: the import at server start and the recalculation of characters. Tests of the server cover them.

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -287,6 +287,36 @@ describe('BookReaderPage', () => {
   });
 });
 
+describe('an administrator in a campaign', () => {
+  it.each([
+    [
+      `${shelf}?q=nowhere`,
+      'Nothing found',
+      'Only the free rules and the books that are unlocked in this campaign are searched.',
+    ],
+    [
+      `${reader}/magic/nothing`,
+      'This section is not available',
+      'It does not exist, or its book is not unlocked in this campaign.',
+    ],
+  ])('is told at %s that the book may be locked', async (path, title, text) => {
+    renderApp({
+      path,
+      fetchGraphQL: createFixtureApi({
+        campaigns: [campaignFixture()],
+        isAdministrator: true,
+        onQuery: bookQueries(true, 'campaign-1'),
+      }),
+    });
+
+    await screen.findByRole('link', { name: 'Administration' });
+    await screen.findByText(title);
+    // Why: the empty state learns about the administrator in an effect after its first paint.
+    await act(() => Promise.resolve());
+    expect(screen.getByText(text)).toBeInTheDocument();
+  });
+});
+
 describe('the attribution', () => {
   const renderShown = (path: string, shown: typeof book) =>
     renderApp({
@@ -366,6 +396,15 @@ describe('without a campaign', () => {
     expect(await screen.findByRole('img', { name: 'A toad' })).toHaveAttribute('src', `/images/${imageId}`);
     expect(screen.getByRole('link', { name: 'All books' })).toHaveAttribute('href', `${fullShelf}?system=dnd-2024`);
     expect(screen.getByRole('link', { name: 'Next: Schools' })).toHaveAttribute('href', `${fullReader}/magic/schools`);
+  });
+
+  it.each([
+    [`${fullShelf}?q=nowhere`, 'Try another word.'],
+    [`${fullReader}/magic/nothing`, 'It does not exist, or its book is no longer imported.'],
+  ])('does not name locked books to an administrator at %s', async (path, text) => {
+    renderFull(path);
+
+    expect(await screen.findByText(text)).toBeInTheDocument();
   });
 
   describe('for a person who is no administrator', () => {

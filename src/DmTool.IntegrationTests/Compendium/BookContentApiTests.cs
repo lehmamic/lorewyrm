@@ -110,6 +110,18 @@ public sealed class BookContentApiTests(LicensedBooksFixture fixture) : IClassFi
         Assert.Equal(1, refused.GetProperty("errors").GetArrayLength());
     }
 
+    [Fact]
+    public async Task AnAdministratorReadsInACampaignOnlyTheUnlockedBooks()
+    {
+        using var administrator = Api.CreateAdministratorClient(Guid.NewGuid().ToString("N"));
+        var campaignId = await administrator.CreateCampaignAsync();
+        AssertLocked(await Read(administrator, campaignId));
+
+        await administrator.SwitchCampaignBookAsync("unlockCampaignBook", campaignId, LicensedBooksFixture.FirstBook);
+
+        AssertOpen(await Read(administrator, campaignId));
+    }
+
     private static void AssertLocked(JsonElement data)
     {
         Assert.Equal(["rule", "spell"], data.GetProperty("compendiumFilters").GetProperty("types").EnumerateArray()

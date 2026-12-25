@@ -46,6 +46,7 @@ export function PrintLayout({ backTo, children }: PrintLayoutProps) {
   const format = isPaperFormat(requestedFormat) ? requestedFormat : preferredFormat;
   const title = printed?.title;
   const lockedCount = printed?.lockedCount ?? 0;
+  const lockedNames = printed?.lockedNames;
 
   useEffect(() => {
     if (title === undefined) {
@@ -107,7 +108,13 @@ export function PrintLayout({ backTo, children }: PrintLayoutProps) {
                 other="# locked entries are not printed"
               />
             }
-            description={t`Their books are not unlocked for you here.`}
+            description={
+              <>
+                {t`Their books are not unlocked for you here.`}
+                {lockedNames && <br />}
+                {lockedNames}
+              </>
+            }
           />
         </PrintNotices>
       )}

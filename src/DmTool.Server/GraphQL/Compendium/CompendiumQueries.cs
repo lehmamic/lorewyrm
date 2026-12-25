@@ -17,7 +17,7 @@ internal static partial class CompendiumQueries
         AllowBackwardPagination = false,
         DefaultPageSize = SearchCompendiumQuery.DefaultLimit,
         MaxPageSize = SearchCompendiumQuery.MaxLimit)]
-    [GraphQLDescription("Searches the compendium of one rule system. With a campaign its unlocked books are included, else only the SRD. Administrators find every book.")]
+    [GraphQLDescription("Searches the compendium of one rule system. With a campaign its unlocked books are included, else only the SRD. Without a campaign administrators find every book.")]
     public static async Task<Connection<CompendiumEntryModel>> GetCompendiumEntriesAsync(
         string systemId,
         IReadOnlyList<string>? types,
@@ -37,8 +37,8 @@ internal static partial class CompendiumQueries
             + "Leaves out what only the viewer may read; includeOwnBooks then has no effect.")]
         bool onlyUnlocked = false,
         [GraphQLDescription(
-            "Opens no more than the unlocked books and the books assigned to the viewer, as for the character of someone else. "
-            + "Without it administrators get every book. onlyUnlocked wins over it.")]
+            "For the character of someone else: in a campaign only the unlocked books, without one also the books assigned to the viewer. "
+            + "Without it administrators get every book outside a campaign. onlyUnlocked wins over it.")]
         bool onlyAssigned = false)
     {
         var scope = onlyUnlocked ? SourceScope.Campaign : ScopeOf(includeOwnBooks, onlyAssigned);
@@ -84,8 +84,8 @@ internal static partial class CompendiumQueries
         string locale = "en",
         [GraphQLDescription("Includes the books assigned to the viewer, as for an own character.")] bool includeOwnBooks = false,
         [GraphQLDescription(
-            "Opens no more than the unlocked books and the books assigned to the viewer, as for the character of someone else. "
-            + "Without it administrators get every book. onlyUnlocked wins over it.")]
+            "For the character of someone else: in a campaign only the unlocked books, without one also the books assigned to the viewer. "
+            + "Without it administrators get every book outside a campaign. onlyUnlocked wins over it.")]
         bool onlyAssigned = false,
         [GraphQLDescription(
             "Only what is open to everyone in the campaign, such as for a stat block. "

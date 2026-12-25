@@ -34,7 +34,7 @@ export function CharacterRulesScope({
       pack={pack}
       replacedEntries={replacedEntries}
     >
-      <OwnBooksContext value={true}>
+      <OwnBooksContext value={viewerIsOwner}>
         <PublishDetailsScope campaignId={campaignId}>{children}</PublishDetailsScope>
       </OwnBooksContext>
     </RuleEntriesProvider>

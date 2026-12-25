@@ -6,6 +6,7 @@ using DmTool.Application.Migrations.Queries.GetMigrationRun;
 using DmTool.Application.Migrations.Queries.ListMigrationRuns;
 using DmTool.Domain;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
@@ -19,6 +20,8 @@ namespace DmTool.Application.Tests.Migrations;
 public sealed class MigrationRunTests
 {
     private readonly MigrationScenario _scenario = new();
+
+    private static readonly CompendiumEntryId Tongue = CompendiumEntryId.From("dnd-2024:tongue:heron");
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -139,6 +142,57 @@ public sealed class MigrationRunTests
 
         await _scenario.InstallAsync("1.1.1");
         Assert.Equal(("1.1.1", null), (character.StateVersion.Value, character.MigrationHold));
+    }
+
+    [Fact]
+    public async Task MigratingAndTakingBackKeepTheAdditionsWhateverTheHookReturns()
+    {
+        var character = _scenario.Finished();
+        character.AddAddition(Tongue, "speaker", null, true, WorldFactory.CreatedAt);
+        _scenario.Engine.ReturnsAdditions = true;
+
+        var run = await _scenario.InstallAsync();
+
+        Assert.Equal(MigrationScenario.Current, character.StateVersion);
+        Assert.Equal(Tongue, Assert.Single(character.Additions).EntryId);
+        Assert.DoesNotContain("additions", character.State, StringComparison.Ordinal);
+        Assert.All(
+            _scenario.Engine.Inputs.Where(call => call.Operation == PluginOperation.Migrate),
+            call => Assert.DoesNotContain("additions", call.Input.GetRawText(), StringComparison.Ordinal));
+        Assert.Contains(
+            _scenario.Engine.Inputs,
+            call => call.Operation == PluginOperation.DeriveStats
+                    && call.Input.GetRawText().Contains(Tongue.Value, StringComparison.Ordinal));
+
+        await _scenario.RevertAsync(run);
+
+        Assert.Equal((MigrationScenario.Former, 1), (character.StateVersion, character.Additions.Count));
+    }
+
+    [Fact]
+    public async Task ACorrectionAfterAMigrationIsAChangeSinceAndSurvivesTheRevert()
+    {
+        var character = _scenario.Finished();
+        var run = await _scenario.InstallAsync();
+        character.AddAddition(Tongue, "speaker", null, true, WorldFactory.CreatedAt);
+
+        await _scenario.RevertAsync(run);
+
+        Assert.Equal((MigrationScenario.Current, 1), (character.StateVersion, character.Additions.Count));
+    }
+
+    [Fact]
+    public async Task AnAdditionOfAClosedBookMakesTheMigrationWait()
+    {
+        _scenario.Context.Compendium.Seed(CompendiumEntryFactory.Entry(Tongue.Value));
+        var character = _scenario.Finished();
+        character.AddAddition(Tongue, "speaker", null, true, WorldFactory.CreatedAt);
+
+        await _scenario.InstallAsync();
+
+        Assert.Equal(
+            (MigrationScenario.Former, MigrationHoldReason.WaitingForBook),
+            (character.StateVersion, character.MigrationHold!.Reason));
     }
 
     [Fact]

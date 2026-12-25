@@ -31,7 +31,7 @@ public sealed class EntryReferenceTraversalTests
     private static readonly string[] NoReferences =
     [
         "Article.Aliases", "Article.Name", "Article.SourceKey", "ArticleReference.Field", "Campaign.Name",
-        "Character.Aliases", "Character.Name", "CharacterCalculation.PluginVersion", "CharacterCalculation.Rolls.Key",
+        "Character.Aliases", "Character.Name", "CharacterAddition.Note", "CharacterAddition.Role", "CharacterCalculation.PluginVersion", "CharacterCalculation.Rolls.Key",
         "Combatant.Name", "Encounter.Title", "Fighter.InitiativeDice", "Fighter.Name", "Session.Title", "Statblock.Name",
         "Statblock.SourceKey", "WorkflowDraft.StepId", "WorkflowDraft.WorkflowId", "World.Name", "OfficialSetting.Name", "Party.Name",
         "Party.PlannedPlayers",
@@ -120,7 +120,12 @@ public sealed class EntryReferenceTraversalTests
                 "1.0.0", Now, Json, new Dictionary<string, string> { ["en"] = Json },
                 ContentPacks: new Dictionary<ContentPackId, string>(),
                 UsedEntries: new Dictionary<CompendiumEntryId, ContentPackId> { [OldId] = ContentPackId.From("sample") }),
-            aliases: ["M"]);
+            aliases: ["M"],
+            additions: [Addition()],
+            removedAdditions: [new RemovedCharacterAddition(Addition(), CampaignId.New(), Now)]);
+
+    private static CharacterAddition Addition() =>
+        new(CharacterAdditionId.New(), OldId, "speaker", "Learned", IsFromGameMaster: true, Now);
 
     private static Statblock Statblock(StatblockBase @base) =>
         new(

@@ -1,0 +1,244 @@
+[
+  {
+    "name": "no condition",
+    "entry": {
+      "id": "x:tongue:heron",
+      "type": "tongue",
+      "tags": ["rare", "river"]
+    },
+    "filter": {},
+    "matches": true
+  },
+  {
+    "name": "a listed type",
+    "entry": {
+      "id": "x:tongue:heron",
+      "type": "tongue",
+      "tags": ["rare", "river"]
+    },
+    "filter": {
+      "types": ["crew", "tongue"]
+    },
+    "matches": true
+  },
+  {
+    "name": "another type",
+    "entry": {
+      "id": "x:tongue:heron",
+      "type": "tongue",
+      "tags": ["rare", "river"]
+    },
+    "filter": {
+      "types": ["crew"]
+    },
+    "matches": false
+  },
+  {
+    "name": "all tags",
+    "entry": {
+      "id": "x:tongue:heron",
+      "type": "tongue",
+      "tags": ["rare", "river"]
+    },
+    "filter": {
+      "tags": ["rare", "river"]
+    },
+    "matches": true
+  },
+  {
+    "name": "one tag of two is missing",
+    "entry": {
+      "id": "x:tongue:heron",
+      "type": "tongue",
+      "tags": ["rare", "river"]
+    },
+    "filter": {
+      "tags": ["rare", "sea"]
+    },
+    "matches": false
+  },
+  {
+    "name": "tags of an entry without any",
+    "entry": {
+      "id": "x:tongue:marsh",
+      "type": "tongue"
+    },
+    "filter": {
+      "tags": ["rare"]
+    },
+    "matches": false
+  },
+  {
+    "name": "one of any tags",
+    "entry": {
+      "id": "x:tongue:heron",
+      "type": "tongue",
+      "tags": ["rare", "river"]
+    },
+    "filter": {
+      "anyTags": ["sea", "river"]
+    },
+    "matches": true
+  },
+  {
+    "name": "none of any tags",
+    "entry": {
+      "id": "x:tongue:heron",
+      "type": "tongue",
+      "tags": ["rare", "river"]
+    },
+    "filter": {
+      "anyTags": ["sea"]
+    },
+    "matches": false
+  },
+  {
+    "name": "any tags of an entry without any",
+    "entry": {
+      "id": "x:tongue:marsh",
+      "type": "tongue"
+    },
+    "filter": {
+      "anyTags": ["rare"]
+    },
+    "matches": false
+  },
+  {
+    "name": "a listed id",
+    "entry": {
+      "id": "x:tongue:heron",
+      "type": "tongue",
+      "tags": ["rare", "river"]
+    },
+    "filter": {
+      "ids": ["x:tongue:heron"]
+    },
+    "matches": true
+  },
+  {
+    "name": "an id that is not listed",
+    "entry": {
+      "id": "x:tongue:heron",
+      "type": "tongue",
+      "tags": ["rare", "river"]
+    },
+    "filter": {
+      "ids": ["x:tongue:eel"]
+    },
+    "matches": false
+  },
+  {
+    "name": "an excepted id",
+    "entry": {
+      "id": "x:tongue:heron",
+      "type": "tongue",
+      "tags": ["rare", "river"]
+    },
+    "filter": {
+      "exceptIds": ["x:tongue:heron"]
+    },
+    "matches": false
+  },
+  {
+    "name": "another excepted id",
+    "entry": {
+      "id": "x:tongue:heron",
+      "type": "tongue",
+      "tags": ["rare", "river"]
+    },
+    "filter": {
+      "exceptIds": ["x:tongue:eel"]
+    },
+    "matches": true
+  },
+  {
+    "name": "every condition",
+    "entry": {
+      "id": "x:tongue:heron",
+      "type": "tongue",
+      "tags": ["rare", "river"]
+    },
+    "filter": {
+      "types": ["tongue"],
+      "tags": ["rare"],
+      "anyTags": ["river"],
+      "ids": ["x:tongue:heron"],
+      "exceptIds": ["x:tongue:eel"]
+    },
+    "matches": true
+  },
+  {
+    "name": "all but the type",
+    "entry": {
+      "id": "x:tongue:heron",
+      "type": "tongue",
+      "tags": ["rare", "river"]
+    },
+    "filter": {
+      "types": ["crew"],
+      "tags": ["rare"],
+      "anyTags": ["river"],
+      "ids": ["x:tongue:heron"]
+    },
+    "matches": false
+  },
+  {
+    "name": "all but the tags",
+    "entry": {
+      "id": "x:tongue:heron",
+      "type": "tongue",
+      "tags": ["rare", "river"]
+    },
+    "filter": {
+      "types": ["tongue"],
+      "tags": ["sea"],
+      "anyTags": ["river"],
+      "ids": ["x:tongue:heron"]
+    },
+    "matches": false
+  },
+  {
+    "name": "all but any tags",
+    "entry": {
+      "id": "x:tongue:heron",
+      "type": "tongue",
+      "tags": ["rare", "river"]
+    },
+    "filter": {
+      "types": ["tongue"],
+      "tags": ["rare"],
+      "anyTags": ["sea"],
+      "ids": ["x:tongue:heron"]
+    },
+    "matches": false
+  },
+  {
+    "name": "all but the ids",
+    "entry": {
+      "id": "x:tongue:heron",
+      "type": "tongue",
+      "tags": ["rare", "river"]
+    },
+    "filter": {
+      "types": ["tongue"],
+      "tags": ["rare"],
+      "anyTags": ["river"],
+      "ids": ["x:tongue:eel"]
+    },
+    "matches": false
+  },
+  {
+    "name": "all but the excepted id",
+    "entry": {
+      "id": "x:tongue:heron",
+      "type": "tongue",
+      "tags": ["rare", "river"]
+    },
+    "filter": {
+      "types": ["tongue"],
+      "ids": ["x:tongue:heron"],
+      "exceptIds": ["x:tongue:heron"]
+    },
+    "matches": false
+  }
+]

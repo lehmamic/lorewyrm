@@ -196,6 +196,25 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task PrerequisitesAreMetByAdditions()
+    {
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+        var character = JsonDocument.Parse("""
+            {
+              "systemId": "dnd-2024",
+              "values": { "int": 14 },
+              "choices": {},
+              "entries": [],
+              "additions": [{ "id": "dnd-2024:spell:ember-dart" }]
+            }
+            """).RootElement;
+
+        var check = (await Check(character, "dnd-2024:feat:keen-caster")).Single();
+
+        Assert.True(check.Met);
+    }
+
+    [Fact]
     public async Task DoesNotRevealThePrerequisitesOfALockedBookEntry()
     {
         _context.Compendium.Seed(CompendiumEntryFactory.Entry(

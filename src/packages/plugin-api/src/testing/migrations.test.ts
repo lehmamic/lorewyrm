@@ -95,6 +95,19 @@ describe('verifyPluginMigrations', () => {
     expect(migrated.map(({ migrated: character }) => character.data)).toEqual([{ from: '1.0.0' }, undefined]);
   });
 
+  it('keeps the additions away from migrate and checks the migrated state with them', () => {
+    const additions = [{ id: 'mouse:trinket:bell' }];
+    const bundle = plugin(`
+      migrate: (character) => ({ ...character, data: { saw: 'additions' in character }, additions: [] }),
+      validateStep: ({ character }) => character.additions?.length ? [] : [{ code: 'missing', message: 'No bell.' }],
+    `);
+
+    const { failures, migrated } = verifyPluginMigrations(bundle, [snapshot('1.0.0', 'pip', { additions })]);
+
+    expect(failures).toEqual([]);
+    expect(migrated[0]!.migrated).toMatchObject({ additions, data: { saw: false } });
+  });
+
   it('checks the migrated state, not the old one', () => {
     const bundle = plugin(`
       migrate: (character) => ({ ...character, values: { strength: character.values.str } }),

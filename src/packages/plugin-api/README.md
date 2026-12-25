@@ -55,6 +55,7 @@ throw. Without the hook `migrate` the character stays as it is and is checked al
 of the state, a carried over one does not know it.
 
 The server calls `migrate` once per character with the finished state and its `play` values, and once with the state of an open workflow.
+`additions` are not part of either, see [Rule options and additions](#rule-options-and-additions).
 `migrateStatblock` (API `1.14`) does the same for the values of a stat block. Keep `play` in the answer, a character
 that loses it is not saved. Throw when a state cannot be migrated: the old one stays and the next version tries again.
 
@@ -113,6 +114,73 @@ in `options` fails the check.
 
 A roll on a `table` that lands on a locked result, or on no row, is stored with its `rolls` and empty `options`. A `validateStep` that requires
 a result must check `options`, not only that the selection exists.
+
+## Rule options and additions
+
+Both need API `1.21`: name it in `manifest.json`.
+
+```json
+{
+  "entries": [],
+  "ruleOptions": [
+    {
+      "id": "rare-tongues",
+      "label": { "en": "Allow rare tongues" },
+      "description": { "en": "Players may choose the rare tongues." },
+      "default": false
+    }
+  ],
+  "additionKinds": [{ "id": "tongue", "label": { "en": "Tongue" }, "from": { "types": ["tongue"] }, "as": "speaker" }]
+}
+```
+
+### Rule options
+
+A rule option is a switch that a game master sets per campaign. When the pack declares `ruleOptions`, the request of `options` and
+`validateStep` has `ruleOptions`: every declared id with the value of the campaign, or its default. A character without a campaign gets the
+defaults. `deriveStats` never sees the options, so switching one never changes the sheet of a finished character.
+
+The request of a character that was finished before also has `kept`: the `choices` it had when the open workflow began, and `entries`, the ids
+of the top-level entries it has when the workflow starts, including its earlier picks of the workflow's own choices. In a workflow of the kind
+`advance`, `kept.choices` leaves out the choices of that workflow's own steps, because they belong to the former level.
+
+```ts
+import type { PluginV1 } from '@lorewyrm/plugin-api';
+
+const rare = ['demo:tongue:heron'];
+
+export const options: NonNullable<PluginV1['options']> = ({ ruleOptions }) => ({
+  states: {
+    'demo:class:warden#tongues': {
+      limits: ruleOptions?.['rare-tongues']
+        ? []
+        : [{ options: rare, max: 0, sparesKept: true, reason: 'Rare tongues need the permission of the game master.' }],
+    },
+  },
+});
+```
+
+A limit with `sparesKept: true` is broken only when more than `max` of its `options` are picked **and** those picks are not all in the kept
+ones of the same key, counted with repetitions. For `offer`, the kept ones are `kept.entries`. With `max: 0`, a character that kept `heron`
+may keep it, but may not swap it for another one or add a second.
+
+- Set it on a limit that stands for a permission, which a game master can withdraw again. A character then keeps what it already chose.
+- Leave it off for a rule that must always hold, such as two choices that exclude each other, or a number that depends on the level.
+- Compute `max` from `ruleOptions` when a permission raises a number instead of lifting a limit.
+
+Your own `validateStep` can read `request.kept` for the same purpose.
+
+### Additions
+
+An addition is an entry that a game master gives to a finished character outside its choices, such as a language learned in play. An
+addition kind releases the entries that match `from`, which may also come from a content pack. `as` is the role the character has them in.
+
+The character that a hook gets has them in `additions`, with `id` and `as`:
+
+- `traceEntries` includes them with the source `added`, with what they grant. Use it in `deriveStats` when a granted value counts.
+- `meetsPrerequisite` counts them as entries the character has.
+- Their own choices are not opened.
+- `migrate` does not get them, and what it returns as `additions` is ignored.
 
 ## Theme
 
@@ -182,7 +250,7 @@ level, the hit points and the most important values. It holds no fields of its o
 
 ## Icons of conditions
 
-`icons` of a `conditions` field (API 1.21) gives a condition an icon, by the id of the condition, next to `levels`. An icon is
+`icons` of a `conditions` field (API 1.22) gives a condition an icon, by the id of the condition, next to `levels`. An icon is
 either `name`, one of the built-in icons of the app (`IconName` in the schema), or `path`, a shape of your own. A condition without
 an icon gets a neutral one.
 
@@ -222,6 +290,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.21.x` describes API `1.21`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.22.x` describes API `1.22`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

@@ -26,7 +26,9 @@ public sealed record CampaignModel(
     bool ViewerCanDelete,
     Instant CreatedAt,
     Instant? UpdatedAt,
-    [property: GraphQLDescription("Whether a game master ordered the books. Otherwise the newest one wins.")] bool HasBookOrder)
+    [property: GraphQLDescription("Whether a game master ordered the books. Otherwise the newest one wins.")] bool HasBookOrder,
+    [property: GraphQLDescription("Only what a game master has set; every other option has the default of the plugin.")]
+    IReadOnlyList<RuleOptionSettingModel> RuleOptions)
 {
     public static CampaignModel From(CampaignResponse campaign) =>
         new(
@@ -46,5 +48,6 @@ public sealed record CampaignModel(
             campaign.ViewerCanDelete,
             campaign.CreatedAt,
             campaign.UpdatedAt,
-            campaign.HasBookOrder);
+            campaign.HasBookOrder,
+            [.. campaign.RuleOptions.Select(RuleOptionSettingModel.From)]);
 }

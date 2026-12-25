@@ -2,10 +2,11 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { replaceMarkdownEditorText } from '@lorewyrm/design-system/testing';
+import { expectNoAxeViolations, replaceMarkdownEditorText } from '@lorewyrm/design-system/testing';
 
 import { campaignFixture, createFixtureApi } from '../../test/api-fixtures';
 import { renderApp } from '../../test/render-app';
+import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
 
 describe('CampaignSettingsPage', () => {
   it('deletes at once and restores on undo', async () => {
@@ -127,5 +128,61 @@ describe('CampaignSettingsPage', () => {
 
     await waitFor(() => expect(screen.getByDisplayValue('Changed by someone else')).toBeInTheDocument());
     expect(partyName).toHaveValue('My party');
+  });
+});
+
+describe('Rule options of a campaign', () => {
+  const settingsPath = '/campaigns/campaign-1/settings';
+
+  function setUp(plugin: 'reed-ferry' | 'mausritter', ruleOptions: { optionId: string; isEnabled: boolean }[] = []) {
+    const campaign = campaignFixture({ rulePlugin: rulePluginFixture(testBundle(plugin)), ruleOptions });
+    const onMutation = vi.fn((_name: string, variables: Record<string, unknown>) => {
+      const { options } = variables.input as { options: typeof ruleOptions };
+      return {
+        changeCampaignRuleOptions: { campaign: { ...campaign, ruleOptions: options }, errors: null },
+      };
+    });
+    renderApp({
+      path: settingsPath,
+      createPluginHost: () => createTestPluginHost([]),
+      fetchGraphQL: createFixtureApi({ campaigns: [campaign], onMutation }),
+    });
+    return { user: userEvent.setup(), onMutation };
+  }
+
+  it('shows the defaults of the plugin and saves only what was changed', async () => {
+    const { user, onMutation } = setUp('reed-ferry');
+
+    const rare = await screen.findByRole('switch', { name: 'Allow rare tongues' });
+    expect(rare).not.toBeChecked();
+    expect(rare).toHaveAccessibleDescription('Players may choose the rare tongues of the delta.');
+    expect(screen.getByRole('switch', { name: 'Teach river lore' })).toBeChecked();
+    const save = screen.getByRole('button', { name: 'Save rule options' });
+    expect(save).toBeDisabled();
+    await expectNoAxeViolations(document.body);
+
+    rare.focus();
+    await user.keyboard(' ');
+    await user.click(save);
+
+    await vi.waitFor(() =>
+      expect(onMutation).toHaveBeenCalledWith('useChangeCampaignRuleOptionsMutation', {
+        input: { id: 'campaign-1', options: [{ optionId: 'rare-tongues', isEnabled: true }] },
+      }),
+    );
+  });
+
+  it('shows what the game master has set', async () => {
+    setUp('reed-ferry', [{ optionId: 'river-lore', isEnabled: false }]);
+
+    expect(await screen.findByRole('switch', { name: 'Teach river lore' })).not.toBeChecked();
+  });
+
+  it('has no section for a rule system without rule options', async () => {
+    setUp('mausritter');
+
+    await screen.findByRole('region', { name: 'Danger zone' });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(screen.queryByRole('region', { name: 'Rule options' })).not.toBeInTheDocument();
   });
 });

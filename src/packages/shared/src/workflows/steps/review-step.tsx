@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 
 import { Spinner } from '@lorewyrm/design-system';
 
+import { useFindAddition } from '../../characters/additions-context';
 import { useMeasures } from '../../measures/use-measures';
 import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
@@ -30,8 +31,10 @@ export function ReviewStep({
   const localize = useLocalize();
   const measures = useMeasures();
   const find = useFindEntry(pack);
+  const findAddition = useFindAddition();
   const { character } = state;
-  const context = { workflow, character, pack, find, localize, measures };
+  const additionOriginOf = (id: string) => findAddition(id)?.origin;
+  const context = { workflow, character, pack, find, localize, measures, additionOriginOf };
   const shownSteps = steps.filter(({ kind }) => kind !== 'review');
   const optionsByStep = useOptionsByStep(
     pluginId,

@@ -6,6 +6,7 @@ import { SheetPlayProvider } from '../character-sheet/sheet-play';
 import { useLocale } from '../i18n/locale-provider';
 import type { LoadedRules } from '../rule-engine/rules-boundary';
 import type { characterPlaySheet_character$key } from './__generated__/characterPlaySheet_character.graphql';
+import { AdditionsProvider } from './additions-context';
 import { LockedOptionsAlert } from './locked-options-alert';
 import { useCharacterPlay } from './use-character-play';
 import { useCharacterState, useStoredCalculation } from './use-character-state';
@@ -38,6 +39,12 @@ export function CharacterPlaySheet({
         id
         state
         play
+        additions {
+          entryId
+          role
+          note
+          isFromGameMaster
+        }
         isCalculationOutdated
         migrationHold {
           reason
@@ -57,7 +64,7 @@ export function CharacterPlaySheet({
   const locked = useLockedOptions(id, character.currentCampaign?.campaignId ?? null);
   const isFrozen = locked.length > 0 || Boolean(character.migrationHold);
   const { values, play, enqueue } = useCharacterPlay(id, character.play, isFrozen);
-  const draft = useCharacterState(state, values);
+  const draft = useCharacterState(state, values, character.additions);
   const stored = useStoredCalculation(calculation, isFrozen);
 
   const hasRefreshed = useRef(false);
@@ -73,14 +80,16 @@ export function CharacterPlaySheet({
       <>
         <LockedOptionsAlert options={locked} onReplace={onReplace} isProcessing={isProcessing} />
         <SheetPlayProvider value={isPlayable ? play : null}>
-          <CharacterSheet
-            pack={pack}
-            pluginId={pluginId}
-            character={draft}
-            stored={stored}
-            activeTab={activeTab}
-            onTabChange={onTabChange}
-          />
+          <AdditionsProvider value={character.additions}>
+            <CharacterSheet
+              pack={pack}
+              pluginId={pluginId}
+              character={draft}
+              stored={stored}
+              activeTab={activeTab}
+              onTabChange={onTabChange}
+            />
+          </AdditionsProvider>
         </SheetPlayProvider>
       </>
     )

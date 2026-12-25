@@ -1,7 +1,7 @@
 {
   "id": "tidewardens",
   "version": "0.2.0",
-  "api": "1.21",
+  "api": "1.22",
   "name": { "en": "Tidewardens (fixture)", "de": "Gezeitenwächter (Fixture)" },
   "languages": ["en", "de"],
   "license": "proprietary"

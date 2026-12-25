@@ -108,10 +108,13 @@ export function verifyPluginMigrations(
     if (age === 0) {
       return character;
     }
-    const request: MigrateRequest = { character, fromVersion: version };
-    const migrated = call('migrate', request) as CharacterDraft;
-    requireSchema('CharacterDraft', migrated, 'the migrated character');
-    return migrated;
+    const { additions, ...choices } = character;
+    const request: MigrateRequest = { character: choices, fromVersion: version };
+    const answer = call('migrate', request) as CharacterDraft;
+    requireSchema('CharacterDraft', answer, 'the migrated character');
+    const migrated = { ...answer };
+    delete migrated.additions;
+    return additions ? { ...migrated, additions } : migrated;
   }
 
   function stepProblems(character: CharacterDraft): string[] {

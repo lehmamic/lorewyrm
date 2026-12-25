@@ -26,6 +26,12 @@ function duplicates(ids: readonly string[]): string[] {
   return [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
 }
 
+function declarationErrors({ ruleOptions = [], additionKinds = [] }: PluginPack): string[] {
+  const declaredTwice = (what: string, items: readonly { id: string }[]) =>
+    duplicates(items.map((item) => item.id)).map((id) => `${what} '${id}' is declared twice`);
+  return [...declaredTwice('rule option', ruleOptions), ...declaredTwice('addition kind', additionKinds)];
+}
+
 function headerErrors(header: SheetHeader, sections: readonly SheetSection[]): string[] {
   const { identity, progress, hitPoints, atZero, core = [] } = header;
   const placed = [identity, progress, hitPoints, atZero, ...core].filter((id) => id !== undefined);
@@ -180,5 +186,5 @@ export function packReferenceErrors(pack: PluginPack): string[] {
       errors.push(`stat block field '${field.id}' can only have marks with the widget scores`);
     }
   }
-  return errors;
+  return [...errors, ...declarationErrors(pack)];
 }

@@ -1,0 +1,8 @@
+{
+  "id": "reed-ferry",
+  "version": "0.1.0",
+  "api": "1.21",
+  "name": { "en": "Reed Ferry (fixture)", "de": "Schilffähre (Fixture)" },
+  "languages": ["en", "de"],
+  "license": "proprietary"
+}

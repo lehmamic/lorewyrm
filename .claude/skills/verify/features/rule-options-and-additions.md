@@ -1,0 +1,406 @@
+# Set rule options and give a character more
+
+A game master switches the rule options of the rule system on and off for a campaign, and gives a finished character entries outside its
+choices. The sheet says where they come from, and the server holds everybody to both.
+
+## Sub-features
+
+- `option-settings` shows every option with name, explanation and default in the campaign settings and stores a change.
+- `option-effect` locks and unlocks choices when a character is created, levelled and changed, in the app and on the server.
+- `option-kept` lets a character keep what it chose before the option was switched off.
+- `addition-add` gives a released entry with a note, and the values that follow from it are calculated.
+- `addition-remove` takes it away at once. Undo brings it back with its note and origin.
+- `addition-kept` keeps additions through a level up, a change of choices and a discarded workflow.
+- `addition-owner` lets the owner of a character without a campaign do the same.
+
+## How to get to it (user POV)
+
+- Campaign, `Campaign settings`, section `Rule options`.
+- The character page, below the sheet: section `Added entries`, button `Add entry`.
+- Command bar: `Add entry` on a character page.
+
+## Driving it with verify.ts
+
+Preconditions: a fresh launch, or the journeys 1 to 30 passed. The journey installs the invented rule system `reed-ferry` and creates a world
+and a campaign of its own.
+
+- **Install the rule system** and prepare a campaign with a player.
+
+```steps admin
+http POST /admin/packages @src/packages/plugin-api/fixtures/plugins/reed-ferry
+answer /"status": "(imported|unchanged)"/
+```
+
+```steps gm
+mcp create_world {"kind":"Own","name":"Sedgemere"}
+keep sedgemere id
+mcp create_campaign {"worldId":"<sedgemere>","name":"The Reed Delta","ruleSystemId":"reed-ferry"}
+keep created id
+mcp invite_to_campaign {"campaignId":"<created>","email":"player@verify.example","locale":"en"}
+graphql { myCampaigns { id name } }
+keep delta myCampaigns "The Reed Delta" id
+```
+
+```steps player
+signin
+click button "Accept the invitation to The Reed Delta"
+see h1 "The Reed Delta"
+```
+
+- **Settings.** Both options with their explanation and default. A change is stored.
+
+```steps gm
+signin
+click in region "I lead" link /^The Reed Delta/
+click link "Campaign settings"
+see h1 "Settings of The Reed Delta"
+text region "Rule options" "Players may choose the rare tongues of the delta."
+text region "Rule options" "Every crew member also learns one piece of river lore."
+unchecked switch "Allow rare tongues"
+checked switch "Teach river lore"
+description switch "Allow rare tongues" "Players may choose the rare tongues of the delta."
+disabled button "Save rule options"
+focus switch "Teach river lore"
+press " "
+click button "Save rule options"
+disabled button "Save rule options"
+reload
+unchecked switch "Teach river lore"
+unchecked switch "Allow rare tongues"
+shot settings
+graphql { myCampaigns { name ruleOptions { optionId isEnabled } } }
+answer /"optionId": "river-lore",\s+"isEnabled": false/
+lacks "rare-tongues"
+refused "The rule plugin has no rule option 'fly'" graphql mutation { changeCampaignRuleOptions(input: { id: "<delta>", options: [{ optionId: "fly", isEnabled: true }] }) { errors { ... on Error { message } } } }
+page /campaigns/<delta>/settings
+```
+
+- **A rule system without options** has no section.
+
+```steps gm
+goto /campaigns
+click link /^The Dimming Lamps/
+click link "Campaign settings"
+see h1 "Settings of The Dimming Lamps"
+see region "Books"
+gone region "Rule options"
+```
+
+- **The player** gets no settings page and may not change an option.
+
+```steps player
+goto /campaigns/<delta>/settings
+see text "Back to the campaigns"
+gone region "Rule options"
+refused "Your role in this campaign does not allow" graphql mutation { changeCampaignRuleOptions(input: { id: "<delta>", options: [{ optionId: "rare-tongues", isEnabled: true }] }) { errors { ... on Error { message } } } }
+```
+
+- **Creation with the option off.** The rare tongue is locked with its reason, and river lore is not offered.
+
+```steps player
+goto /campaigns/<delta>/characters
+click button "Create character"
+see h2 "Crew"
+click radio "Pole crew"
+click button "Next"
+see h2 "Tongues"
+description checkbox ="Heron call" "Rare tongues need the permission of the game master."
+force-click checkbox ="Heron call"
+unchecked checkbox ="Heron call"
+gone text "River lore"
+shot locked
+```
+
+- **The server refuses** a draft with a rare tongue.
+
+```steps player
+graphql mutation { startCharacter(input: { campaignId: "<delta>", workflowId: "create" }) { character { id } errors { ... on Error { message } } } }
+keep cheat startCharacter character id
+graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<cheat>", stepId: "review", state: $state, name: "Cal Sly" }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"reed-ferry\",\"level\":1,\"values\":{},\"choices\":{\"reed-ferry:crew:pole#tongues\":{\"entries\":[\"reed-ferry:tongue:eel-murmur\"]}},\"entries\":[{\"id\":\"reed-ferry:crew:pole\"}]}"}
+refused "Rare tongues need the permission of the game master." graphql mutation { completeCharacterWorkflow(input: { id: "<cheat>" }) { errors { ... on Error { message } } } }
+```
+
+- **Switch it on.**
+
+```steps gm
+goto /campaigns/<delta>/settings
+click switch "Allow rare tongues"
+click button "Save rule options"
+disabled button "Save rule options"
+reload
+checked switch "Allow rare tongues"
+```
+
+- **Pick it and finish.**
+
+```steps player
+goto /campaigns/<delta>/characters
+click link /^Continue Unnamed character/
+see h2 "Tongues"
+click checkbox /^Marsh cant/
+click checkbox /^Heron call/
+checked checkbox /^Heron call/
+click button "Next"
+see h2 "Review"
+fill textbox "Character name" "Isa Reed"
+click button "Finish"
+see h1 "Isa Reed"
+text region "Tongues" "Heron call"
+graphql { myCharacters { id name } }
+keep isa myCharacters "Isa Reed" id
+```
+
+- **Off again.** The sheet is as before, and a change of choices keeps the rare tongue while a new one is locked.
+
+```steps gm
+goto /campaigns/<delta>/settings
+click switch "Allow rare tongues"
+click button "Save rule options"
+disabled button "Save rule options"
+reload
+unchecked switch "Allow rare tongues"
+```
+
+```steps player
+reload
+see h1 "Isa Reed"
+text region "Tongues" "Heron call"
+click button "Change choices"
+see h1 "Change choices"
+see h2 "Crew"
+click button "Next"
+see h2 "Tongues"
+checked checkbox /^Heron call/
+description checkbox ="Eel murmur" "Rare tongues need the permission of the game master."
+click button "Next"
+see h2 "Review"
+click button "Finish"
+see h1 "Isa Reed"
+text region "Tongues" "Heron call"
+```
+
+- **Another character** still may not have one.
+
+```steps player
+refused "Rare tongues need the permission of the game master." graphql mutation { completeCharacterWorkflow(input: { id: "<cheat>" }) { errors { ... on Error { message } } } }
+```
+
+- **The player has no buttons** and is refused.
+
+```steps player
+gone region "Added entries"
+gone button "Add entry"
+refused "Only the game master of the campaign changes the additions of a character." graphql mutation { addCharacterAddition(input: { id: "<isa>", kindId: "keepsake", entryId: "reed-ferry:keepsake:otter-charm" }) { errors { ... on Error { message } } } }
+```
+
+- **Add.** The dialog offers only released entries the character lacks, and gives the focus back to its button.
+
+```steps gm
+goto /campaigns/<delta>/characters/<isa>
+see h1 "Isa Reed"
+text region "Abilities" /Reach\s*1/
+focus button "Add entry"
+press "Enter"
+see dialog "Add entry"
+press "Escape"
+gone dialog "Add entry"
+focused button "Add entry"
+press "Enter"
+see dialog "Add entry"
+see in dialog "Add entry" radio "Drowned court"
+see in dialog "Add entry" radio "Bargee talk"
+gone in dialog "Add entry" radio "Heron call"
+gone in dialog "Add entry" radio "Marsh cant"
+gone in dialog "Add entry" radio "First speech"
+disabled in dialog "Add entry" button ="Add"
+shot dialog
+click in dialog "Add entry" radio "Drowned court"
+fill in dialog "Add entry" textbox "Note" "Learned from the ferrywoman at the drowned court, over a long winter of night crossings."
+click in dialog "Add entry" button ="Add"
+gone dialog "Add entry"
+focused button "Add entry"
+click button "Add entry"
+click in dialog "Add entry" combobox "Kind"
+click option "Keepsake"
+click in dialog "Add entry" radio "Otter charm"
+fill in dialog "Add entry" textbox "Note" "A gift of the net crew."
+click in dialog "Add entry" button ="Add"
+gone dialog "Add entry"
+text region "Abilities" /Reach\s*3/
+text region "Tongues" /Drowned court[\s\S]*From the game master[\s\S]*over a long winter/
+text region "Keepsakes" /Otter charm[\s\S]*From the game master[\s\S]*A gift of the net crew\./
+reload
+text region "Abilities" /Reach\s*3/
+see button "Remove Otter charm"
+shot added
+graphql { character(id: "<isa>") { additions { entryId note isFromGameMaster } calculation { stats } } }
+answer "reed-ferry:keepsake:otter-charm"
+answer /\\"reach\\":3/
+page /campaigns/<delta>/characters/<isa>
+```
+
+- **The server refuses** what the dialog does not offer.
+
+```steps gm
+refused "cannot be added as 'tongue'" graphql mutation { addCharacterAddition(input: { id: "<isa>", kindId: "tongue", entryId: "reed-ferry:tongue:first-speech" }) { errors { ... on Error { message } } } }
+refused "This character already has this addition." graphql mutation { addCharacterAddition(input: { id: "<isa>", kindId: "tongue", entryId: "reed-ferry:tongue:drowned-court" }) { errors { ... on Error { message } } } }
+refused "note of an addition" graphql mutation { addCharacterAddition(input: { id: "<isa>", kindId: "tongue", entryId: "reed-ferry:tongue:eel-murmur", note: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }) { errors { ... on Error { message } } } }
+```
+
+- **The player sees it,** without buttons.
+
+```steps player
+reload
+text region "Abilities" /Reach\s*3/
+text region "Keepsakes" "From the game master"
+text region "Added entries" "A gift of the net crew."
+gone button "Add entry"
+gone button /^Remove /
+refused "Only the game master of the campaign changes the additions of a character." graphql mutation { removeCharacterAddition(input: { id: "<isa>", entryId: "reed-ferry:keepsake:otter-charm" }) { errors { ... on Error { message } } } }
+```
+
+- **Remove,** and take that back.
+
+```steps gm
+click button "Remove Otter charm"
+gone button "Remove Otter charm"
+text region "Abilities" /Reach\s*1/
+gone text "A gift of the net crew."
+click button "Undo"
+see button "Remove Otter charm"
+text region "Abilities" /Reach\s*3/
+text region "Keepsakes" "A gift of the net crew."
+reload
+see button "Remove Otter charm"
+```
+
+- **Level up.** The addition is already there, and it stays.
+
+```steps player
+reload
+click button "Level up"
+see h1 "Level up"
+see h2 "Learn"
+text list "Already yours" /Drowned court\s*Origin: From the game master/
+gone checkbox /Drowned court/
+gone radio /Drowned court/
+description radio ="Eel murmur" "Rare tongues need the permission of the game master."
+click radio /^Reed signs/
+shot already-yours
+click button "Next"
+see h2 "Review"
+click button "Finish"
+see h1 "Isa Reed"
+text region "Tongues" "Reed signs"
+text region "Tongues" "Drowned court"
+text region "Abilities" /Reach\s*3/
+```
+
+- **A discarded change** leaves them.
+
+```steps player
+click button "Change choices"
+see h1 "Change choices"
+see h2 "Crew"
+goto /campaigns/<delta>/characters/<isa>
+click button "Discard"
+gone button "Discard"
+reload
+text region "Added entries" "Drowned court"
+text region "Added entries" "Otter charm"
+```
+
+- **Without a campaign** the defaults count, and the owner adds.
+
+```steps player
+graphql mutation { startOwnCharacter(input: { ruleSystemId: "reed-ferry" }) { character { id } errors { ... on Error { message } } } }
+keep loner startOwnCharacter character id
+graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<loner>", stepId: "review", state: $state, name: "Ebb Alone" }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"reed-ferry\",\"level\":1,\"values\":{},\"choices\":{\"reed-ferry:crew:pole#tongues\":{\"entries\":[\"reed-ferry:tongue:eel-murmur\"]},\"reed-ferry:crew:pole#river-lore\":{\"options\":[\"fords\"]}},\"entries\":[{\"id\":\"reed-ferry:crew:pole\"}]}"}
+refused "Rare tongues need the permission of the game master." graphql mutation { completeCharacterWorkflow(input: { id: "<loner>" }) { errors { ... on Error { message } } } }
+graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<loner>", stepId: "review", state: $state, name: "Ebb Alone" }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"reed-ferry\",\"level\":1,\"values\":{},\"choices\":{\"reed-ferry:crew:pole#tongues\":{\"entries\":[\"reed-ferry:tongue:marsh-cant\"]},\"reed-ferry:crew:pole#river-lore\":{\"options\":[\"fords\"]}},\"entries\":[{\"id\":\"reed-ferry:crew:pole\"}]}"}
+graphql mutation { completeCharacterWorkflow(input: { id: "<loner>" }) { errors { ... on Error { message } } } }
+goto /characters/<loner>
+see h1 "Ebb Alone"
+click button "Add entry"
+click in dialog "Add entry" radio "Reed signs"
+click in dialog "Add entry" button ="Add"
+gone dialog "Add entry"
+text region "Tongues" "Added by the owner"
+text region "Added entries" "Added by the owner"
+```
+
+```steps gm
+refused "The character was not found." graphql mutation { addCharacterAddition(input: { id: "<loner>", kindId: "tongue", entryId: "reed-ferry:tongue:bargee-talk" }) { errors { ... on Error { message } } } }
+```
+
+- **Undo keeps the origin.** The owner brings that character into the campaign. The game master removes the entry and takes that back: it still
+  comes from the owner, and nobody restores it twice.
+
+```steps player
+goto /campaigns/<delta>/characters
+click button "Assign my character"
+click in dialog "Assign my character" combobox "Character"
+click option "Ebb Alone"
+click in dialog "Assign my character" button "Assign character"
+see link ="Ebb Alone"
+```
+
+```steps gm
+goto /campaigns/<delta>/characters/<loner>
+see h1 "Ebb Alone"
+text region "Added entries" "Added by the owner"
+click button "Remove Reed signs"
+gone button "Remove Reed signs"
+click button "Undo"
+see button "Remove Reed signs"
+text region "Added entries" "Added by the owner"
+reload
+text region "Added entries" "Added by the owner"
+graphql { character(id: "<loner>") { additions { entryId role isFromGameMaster } } }
+answer /"role": "speaker"/
+answer /"isFromGameMaster": false/
+refused "This addition can no longer be restored." graphql mutation { restoreCharacterAddition(input: { id: "<loner>", entryId: "reed-ferry:tongue:reed-signs" }) { errors { ... on Error { message } } } }
+```
+
+- **In German,** also at the width of a phone.
+
+```steps gm
+goto /settings/appearance
+click combobox "Language"
+click option "Deutsch"
+see h1 "Einstellungen"
+settle
+goto /campaigns/<delta>/settings
+see region "Regel-Optionen"
+text region "Regel-Optionen" "Seltene Sprachen erlauben"
+size 390 844
+scroll region "Regel-Optionen"
+shot settings-german-phone
+size 1440 900
+goto /campaigns/<delta>/characters/<isa>
+text region "Sprachen" "Von der Spielleitung"
+size 390 844
+scroll region "Sprachen"
+shot sheet-german-phone
+scroll button "Eintrag hinzufügen"
+click button "Eintrag hinzufügen"
+see in dialog "Eintrag hinzufügen" radio "Kahndeutsch"
+shot dialog-german-phone
+size 390 460
+see in dialog "Eintrag hinzufügen" button "Abbrechen"
+shot dialog-german-short
+press "Escape"
+size 1440 900
+goto /settings/appearance
+click combobox "Sprache"
+click option "English"
+see h1 "Settings"
+settle
+```
+
+## Gotchas
+
+- A locked checkbox or radio is named by its label alone, an open one by label and text.
+- `Undo` is there for 10 seconds. The server restores a removed entry for 5 minutes, and only in the campaign it was removed in.
+- Not driven: the command `Add entry`, an entry of a closed book (`reed-ferry` has no book), a transfer into another campaign and a migration
+  to a new plugin version. Tests of the server cover the last three.

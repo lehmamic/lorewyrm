@@ -1,7 +1,15 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
 import { characterEntryIds, matchesFilter, openChoices, traceEntries } from './character-entries.ts';
-import type { CharacterDraft, Entry } from './v1/schema-types.ts';
+import type { CharacterDraft, Entry, EntryFilter } from './v1/schema-types.ts';
+
+type FilterCase = { name: string; entry: Omit<Entry, 'name'>; filter: EntryFilter; matches: boolean };
+
+const filterCases = JSON.parse(
+  readFileSync(new URL('../fixtures/entry-filter-cases.json', import.meta.url), 'utf8'),
+) as FilterCase[];
 
 const entries: Entry[] = [
   {
@@ -65,6 +73,13 @@ describe('matchesFilter', () => {
     expect(matchesFilter(spark, { types: ['spell'], exceptIds: ['x:spell:spark'] })).toBe(false);
     expect(matchesFilter(spark, { types: ['spell'], exceptIds: ['x:spell:other'] })).toBe(true);
   });
+
+  it.each(filterCases.map((filterCase) => [filterCase.name, filterCase] as const))(
+    'reads the shared case of %s',
+    (_, filterCase) => {
+      expect(matchesFilter({ ...filterCase.entry, name: {} }, filterCase.filter)).toBe(filterCase.matches);
+    },
+  );
 
   it('matches no tag filter without tags', () => {
     expect(matchesFilter({ ...spark, tags: undefined }, { anyTags: ['level-1'] })).toBe(false);
@@ -151,5 +166,37 @@ describe('traceEntries', () => {
     ]);
     expect(traced.get('x:feat:calm')).toEqual([{ from: 'x:feat:brave', root: 'x:class:knight' }]);
     expect(traced.get('x:item:map')).toEqual([{ from: 'create#extra', root: 'create#extra' }]);
+  });
+});
+
+describe('additions', () => {
+  const added: Entry[] = [
+    {
+      id: 'x:keepsake:horn',
+      type: 'keepsake',
+      name: { en: 'Horn' },
+      grants: [{ type: 'entry', entry: 'x:keepsake:strap', as: 'carried' }],
+      choices: [{ id: 'note', type: 'pick', count: 1, options: [{ id: 'low' }] }],
+    },
+    { id: 'x:keepsake:strap', type: 'keepsake', name: { en: 'Strap' } },
+  ];
+  const character: CharacterDraft = {
+    systemId: 'x',
+    values: {},
+    choices: {},
+    entries: [],
+    additions: [{ id: 'x:keepsake:horn', as: 'carried' }],
+  };
+  const find = (id: string) => added.find((entry) => entry.id === id) ?? null;
+
+  it('are entries of their own source with what they grant', () => {
+    expect(traceEntries(character, find).map(({ id, sources }) => ({ id, sources }))).toEqual([
+      { id: 'x:keepsake:horn', sources: [{ from: 'added', root: 'x:keepsake:horn', role: 'carried' }] },
+      { id: 'x:keepsake:strap', sources: [{ from: 'x:keepsake:horn', root: 'x:keepsake:horn', role: 'carried' }] },
+    ]);
+  });
+
+  it('open no choices', () => {
+    expect(openChoices(character, find)).toEqual([]);
   });
 });

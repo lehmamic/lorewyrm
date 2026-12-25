@@ -92,7 +92,7 @@ public sealed class InstallRulePluginTests
     }
 
     [Theory]
-    [InlineData("1.22", "host API 1.22 is not supported")]
+    [InlineData("1.23", "host API 1.23 is not supported")]
     [InlineData("2.0", "host API 2.0 is not supported")]
     public async Task RejectsAnUnsupportedHostApi(string api, string message)
     {
@@ -195,6 +195,24 @@ public sealed class InstallRulePluginTests
         var response = await Handler().Handle(Install(pack: FacetPack(level, Facet("item", "level", "Level"))), Token);
 
         Assert.Equal("facet 'spell.level' is declared twice", Assert.Single(exception.Problems));
+        Assert.True(response.Installed);
+    }
+
+    [Fact]
+    public async Task RejectsARuleOptionAndAnAdditionKindThatAreDeclaredTwice()
+    {
+        const string option = """{"id":"rare","label":{"en":"Rare"},"description":{"en":"Rare"},"default":false}""";
+        const string kind = """{"id":"tongue","label":{"en":"Tongue"},"from":{"types":["tongue"]}}""";
+        static string Declaring(string options, string kinds) =>
+            $$"""{"entries":[],"ruleOptions":[{{options}}],"additionKinds":[{{kinds}}]}""";
+
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
+            await Handler().Handle(Install(pack: Declaring($"{option},{option}", $"{kind},{kind}"), api: "1.21"), Token));
+        var response = await Handler().Handle(Install(pack: Declaring(option, kind), api: "1.21"), Token);
+
+        Assert.Equal(
+            ["rule option 'rare' is declared twice", "addition kind 'tongue' is declared twice"],
+            exception.Problems);
         Assert.True(response.Installed);
     }
 

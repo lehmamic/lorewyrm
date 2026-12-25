@@ -48,6 +48,7 @@ export function AssignChoice({
         />
       )}
       <NumberTargets
+        choiceKey={choiceKey}
         label={label}
         state={state}
         targets={choice.targets}

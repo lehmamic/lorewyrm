@@ -44,5 +44,6 @@ public static class CampaignFactory
             campaign.Invitations,
             campaign.RemovedMembers,
             campaign.Version,
-            campaign.BookOrder);
+            campaign.BookOrder,
+            campaign.RuleOptions);
 }

@@ -53,3 +53,26 @@ describe('optionView', () => {
     expect(withoutOwned(options, [{ id: 'axe' }, { id: 'bow' }], ['bow'])).toEqual([{ id: 'bow' }, { id: 'rope' }]);
   });
 });
+
+describe('optionView with kept picks', () => {
+  const sparing: ChoiceState = { limits: [{ options: ['heron', 'eel'], max: 0, sparesKept: true, reason: 'Rare.' }] };
+  const lockOf = (id: string, picked: string[], kept?: string[]) =>
+    optionView({ id }, { state: sparing, picked, kept }).lockedReason;
+
+  it('allows a kept option again after it was removed and locks another one', () => {
+    expect(lockOf('heron', [], ['heron'])).toBeUndefined();
+    expect(lockOf('eel', ['heron'], ['heron'])).toBe('Rare.');
+    expect(lockOf('eel', [], ['heron'])).toBe('Rare.');
+  });
+
+  it('locks everything without kept picks, and a second copy of a kept one', () => {
+    expect(lockOf('heron', [])).toBe('Rare.');
+    expect(optionView({ id: 'heron' }, { state: sparing, picked: [], kept: [] }).lockedReason).toBe('Rare.');
+  });
+
+  it('does not spare a limit without the flag', () => {
+    const strict: ChoiceState = { limits: [{ options: ['heron'], max: 0, reason: 'Never.' }] };
+
+    expect(optionView({ id: 'heron' }, { state: strict, picked: [], kept: ['heron'] }).lockedReason).toBe('Never.');
+  });
+});

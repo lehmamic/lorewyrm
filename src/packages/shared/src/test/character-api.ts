@@ -60,6 +60,7 @@ export function createCharacterMutations(
       workflowId,
       stepId,
       state,
+      kept: null,
     });
     const created = (overrides: Partial<CharacterFixture>) => {
       const character = characterFixture({

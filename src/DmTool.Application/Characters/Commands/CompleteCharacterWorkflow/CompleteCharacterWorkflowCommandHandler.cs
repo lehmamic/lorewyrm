@@ -26,7 +26,8 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
         var (character, campaign) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
         var draft = character.RequireDraft();
 
-        var state = CharacterState.Read(draft.State, character.RuleSystemId);
+        var ruled = CharacterAdditions.AddTo(draft.State, character.Additions);
+        var state = CharacterState.Read(ruled, character.RuleSystemId);
         var ruleSet = await rules.ResolveAsync(character, campaign, cancellationToken);
         var plugin = ruleSet.RequirePlugin();
         var workflow = PluginWorkflow.Find(plugin.Pack, draft.WorkflowId);
@@ -35,6 +36,10 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
         await options.EnsureNothingBlocksAsync(character, state, plugin, bookAccess, cancellationToken);
 
         var session = engine.Open((ruleSet.SystemId, ruleSet.Major), plugin, bookAccess);
+        var ruleOptions = PluginRuleOptions.Of(plugin.Pack, character, campaign);
+        var kept = ruleOptions.Count > 0 && character.State is { } finished
+            ? CharacterState.KeptOf(finished, workflow)
+            : null;
         var messages = new List<string>();
         foreach (var step in workflow.Steps.Where(step => step.AppliesTo(state)))
         {
@@ -42,8 +47,19 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
             {
                 ["workflow"] = workflow.Id,
                 ["step"] = step.Id,
-                ["character"] = JsonNode.Parse(draft.State),
+                ["character"] = JsonNode.Parse(ruled),
             };
+            if (ruleOptions.Count > 0)
+            {
+                request["ruleOptions"] = new JsonObject(
+                    ruleOptions.Select(option => KeyValuePair.Create(option.Key, (JsonNode?)option.Value)));
+            }
+
+            if (kept is not null)
+            {
+                request["kept"] = JsonNode.Parse(kept);
+            }
+
             var issues = await session.InvokeAsync(
                 PluginOperation.ValidateStep,
                 (RulePluginSchemas.StepRequest, JsonSerializer.SerializeToElement(request)),

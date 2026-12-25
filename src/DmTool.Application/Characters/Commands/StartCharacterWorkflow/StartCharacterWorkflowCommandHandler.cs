@@ -21,7 +21,8 @@ public sealed class StartCharacterWorkflowCommandHandler(
         var (character, campaign) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
         var state = character.RequireFinishedState();
 
-        var finished = CharacterState.Read(state, character.RuleSystemId);
+        var finished = CharacterState.Read(
+            CharacterAdditions.AddTo(state, character.Additions), character.RuleSystemId);
         var plugin = (await rules.ResolveAsync(character, campaign, cancellationToken)).RequirePlugin();
         var workflow = PluginWorkflow.Find(plugin.Pack, command.WorkflowId);
         if (workflow.Kind == PluginWorkflow.Create)

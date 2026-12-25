@@ -86,6 +86,8 @@ export type TracedEntry = { id: string; entry: Entry | null; sources: EntryOrigi
 
 export const ownedSource = 'owned';
 
+export const addedSource = 'added';
+
 function ownedEntries(entries: readonly CharacterEntry[]): CharacterEntry[] {
   return entries.flatMap((entry) => [entry, ...ownedEntries(entry.children ?? [])]);
 }
@@ -96,6 +98,10 @@ export function traceEntries(character: CharacterDraft, find: FindEntry): Traced
     ...ownedEntries(character.entries).map(({ id, as: role }) => ({
       id,
       source: { from: ownedSource, root: id, role },
+    })),
+    ...ownedEntries(character.additions ?? []).map(({ id, as: role }) => ({
+      id,
+      source: { from: addedSource, root: id, role },
     })),
     ...Object.entries(character.choices)
       .filter(([key]) => !key.includes(':'))

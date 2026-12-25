@@ -88,6 +88,11 @@ export const EntryName = styled.span`
   gap: var(--space-2);
 `;
 
+export const EntryNote = styled.span`
+  flex-basis: 100%;
+  color: var(--muted);
+`;
+
 export const TagRow = styled.div`
   display: flex;
   flex-wrap: wrap;

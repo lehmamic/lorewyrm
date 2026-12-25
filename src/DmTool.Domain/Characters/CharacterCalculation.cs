@@ -27,6 +27,8 @@ public sealed record CharacterCalculation(
         UsedEntries is { } used
         && entries.Any(entry => used.TryGetValue(entry.Id, out var pack) && entry.IsShownDifferently(pack, access));
 
+    public CharacterCalculation AsOutdated() => this with { ContentPacks = null };
+
     internal CharacterCalculation WithEntryReferences(EntryReferenceMap map)
     {
         var stats = map("calculation.stats", EntryReferenceForm.Json, Stats);

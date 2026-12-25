@@ -104,6 +104,7 @@ export function worldFixture(overrides: Partial<Record<string, unknown>> = {}) {
 export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'Campaign',
+    ruleOptions: [] as { optionId: string; isEnabled: boolean }[],
     id: 'campaign-1',
     name: 'The Sunken Crown',
     kind: 'CAMPAIGN',
@@ -336,6 +337,7 @@ export function workflowDraftFixture(overrides: Partial<Record<string, unknown>>
     __typename: 'WorkflowDraft',
     workflowId: 'create',
     stepId: 'class',
+    kept: null as string | null,
     state: JSON.stringify({ systemId: 'dnd-2024', level: 1, values: {}, choices: {}, entries: [] }),
     ...overrides,
   };
@@ -392,6 +394,9 @@ export function characterFixture(overrides: Partial<Record<string, unknown>> = {
     state: null as string | null,
     draft: workflowDraftFixture() as ReturnType<typeof workflowDraftFixture> | null,
     play: null as string | null,
+    additions: [] as Record<string, unknown>[],
+    ruleOptions: [] as { optionId: string; isEnabled: boolean }[],
+    viewerCanChangeAdditions: false,
     calculation: null as Record<string, unknown> | null,
     lockedOptions: [] as Record<string, unknown>[],
     npcArticleId: null as string | null,

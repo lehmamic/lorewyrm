@@ -24,6 +24,7 @@ import { partyDraftOf, toPartyInput } from '../../campaigns/party-draft';
 import { PartyEditor } from '../../campaigns/party-editor';
 import { isRhythmValid, rhythmDraftOf, toRhythmInput } from '../../campaigns/rhythm-draft';
 import { RhythmEditor } from '../../campaigns/rhythm-editor';
+import { RuleOptionsSection } from '../../campaigns/rule-options-section';
 import { RuleSystemUpgradeSection } from '../../campaigns/rule-system-upgrade-section';
 import type { CampaignKind } from '../../campaigns/use-campaign-labels';
 import { useChangeCampaignAppearanceMutation } from '../../campaigns/use-change-campaign-appearance-mutation';
@@ -275,6 +276,13 @@ function CampaignSettings({ campaignId }: { campaignId: string }) {
             color
             coverImageId
           }
+          rulePlugin {
+            ...useRulePack_plugin
+          }
+          ruleOptions {
+            optionId
+            isEnabled
+          }
           ...ruleSystemUpgradeSection_campaign
         }
         ruleSystems {
@@ -303,6 +311,12 @@ function CampaignSettings({ campaignId }: { campaignId: string }) {
       <PartySection campaign={campaign} />
       <RhythmSection campaign={campaign} />
       <CampaignBooksSection key={campaign.ruleSystem.id} campaignId={campaign.id} />
+      <RuleOptionsSection
+        key={`rule-options-${campaign.ruleSystem.id}`}
+        campaignId={campaign.id}
+        plugin={campaign.rulePlugin}
+        settings={campaign.ruleOptions}
+      />
       <AppearanceSection campaign={campaign} />
       {campaign.viewerCanDelete && <DangerSection campaign={campaign} />}
     </Page>

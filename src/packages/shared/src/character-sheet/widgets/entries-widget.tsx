@@ -4,6 +4,7 @@ import { Lock } from 'lucide-react';
 import { Badge, Text, Tone } from '@lorewyrm/design-system';
 import type { Entry } from '@lorewyrm/plugin-api';
 
+import { useFindAddition } from '../../characters/additions-context';
 import type { EntryFact } from '../../compendium/entry-fact';
 import { splitDescription } from '../../compendium/split-description';
 import { useMeasures } from '../../measures/use-measures';
@@ -11,7 +12,7 @@ import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-cont
 import type { Localize } from '../../rule-engine/use-localize';
 import { EntryDetailsButton } from '../../workflows/entry-details-button';
 import { shownEntries, type ShownEntry } from '../sheet-content';
-import { EntryGroup, EntryList, EntryName, EntryRow, FieldLabel } from '../sheet-field.styled';
+import { EntryGroup, EntryList, EntryName, EntryNote, EntryRow, FieldLabel } from '../sheet-field.styled';
 import { Labelled } from './labelled';
 import { SheetTable } from './sheet-table';
 import { missingValue, type WidgetProps } from './widget-props';
@@ -39,17 +40,20 @@ export function EntriesWidget(props: WidgetProps) {
   const { field, isDense, label, character, data, localize } = props;
   const measures = useMeasures();
   const ruleEntries = useRuleEntries();
+  const findAddition = useFindAddition();
   const entries = shownEntries(field, props);
 
   const row = ({ id, entry }: ShownEntry) => {
     const entryName = entry ? localize(entry.name) : id;
     const owned = data.stats.entries ? undefined : character.entries.find((candidate) => candidate.id === id);
     const isLocked = ruleEntries?.find(id)?.isOpen === false;
+    const addition = findAddition(id);
     return (
       <>
         {entryName}
         {owned?.quantity !== undefined && owned.quantity > 1 && <span>×{owned.quantity}</span>}
         {owned?.as === 'equipped' && <Badge tone={Tone.Accent}>{t`Equipped`}</Badge>}
+        {addition && <Badge tone={Tone.Dm}>{addition.origin}</Badge>}
         {isLocked ? (
           <Badge>
             <Lock aria-hidden />
@@ -58,6 +62,7 @@ export function EntriesWidget(props: WidgetProps) {
         ) : (
           !isDense && entry?.description && <EntryDetailsButton entryId={id} name={entryName} />
         )}
+        {addition?.note && <EntryNote>{addition.note}</EntryNote>}
       </>
     );
   };
@@ -87,7 +92,10 @@ export function EntriesWidget(props: WidgetProps) {
       );
     }
     return (
-      <EntryList aria-label={name} $isCompact={shown.every(({ entry }) => !entry?.description)}>
+      <EntryList
+        aria-label={name}
+        $isCompact={shown.every(({ id, entry }) => !entry?.description && !findAddition(id))}
+      >
         {shown.map((entry) => (
           <EntryRow key={entry.id}>{row(entry)}</EntryRow>
         ))}

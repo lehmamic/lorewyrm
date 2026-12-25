@@ -100,6 +100,16 @@ async function renderChoice(
   };
 }
 
+const acolyte: Entry = {
+  id: 'demo:background:acolyte',
+  type: 'background',
+  name: { en: 'Acolyte' },
+  grants: [{ type: 'entry', entry: 'demo:skill:insight', as: 'proficiency' }],
+};
+const acolyteStart = { extraEntries: [acolyte], initial: { entries: [{ id: acolyte.id }] } };
+
+const oneFeat: Choice = { id: 'feat', type: 'pick', count: 1, from: { types: ['skill'] }, grantAs: 'proficiency' };
+
 describe('ChoiceField', () => {
   it('lists the options under their headings with a counter each', async () => {
     const { user } = await renderChoice(
@@ -155,12 +165,6 @@ describe('ChoiceField', () => {
   });
 
   it('lets a pick go that something else grants too', async () => {
-    const acolyte: Entry = {
-      id: 'demo:background:acolyte',
-      type: 'background',
-      name: { en: 'Acolyte' },
-      grants: [{ type: 'entry', entry: 'demo:skill:insight', as: 'proficiency' }],
-    };
     const { user, selection } = await renderChoice(
       { id: 'skills', type: 'pick', count: 2, from: { types: ['skill'] }, grantAs: 'proficiency' },
       {
@@ -182,6 +186,15 @@ describe('ChoiceField', () => {
     await user.click(screen.getByRole('checkbox', { name: 'History' }));
 
     expect(selection()).toEqual({ entries: ['demo:skill:arcana', 'demo:skill:history'] });
+  });
+
+  it('offers a pick of one again that something else grants already', async () => {
+    const { user, selection } = await renderChoice(oneFeat, acolyteStart);
+    expect(screen.getByRole('list', { name: 'Already yours' })).toHaveTextContent('InsightOrigin: Acolyte');
+
+    await user.click(screen.getByRole('radio', { name: 'Insight' }));
+
+    expect(selection()).toEqual({ entries: ['demo:skill:insight'] });
   });
 
   it('picks one option and shows why a step was refused', async () => {
@@ -413,6 +426,16 @@ const weapons: Choice = {
   ],
 };
 
+const omens: Extract<Choice, { type: 'table' }> = {
+  id: 'omen',
+  type: 'table',
+  dice: ['1d1+1'],
+  rows: [
+    { when: [1], result: { id: 'forager', label: { en: 'Forager' } } },
+    { when: [2], result: { id: 'herder', label: { en: 'Herder' } } },
+  ],
+};
+
 const cursed = { confirm: { title: 'Take the curse?', description: 'It stays.' } };
 
 describe('ChoiceField with a state', () => {
@@ -509,6 +532,58 @@ describe('ChoiceField with a state', () => {
     expect(screen.getByRole('radio', { name: 'Herder' })).toHaveAccessibleDescription('No herds here.');
     await user.click(screen.getByRole('radio', { name: 'Forager' }));
     expect(selection()).toEqual({ options: ['forager'] });
+  });
+
+  it('hides from a pick of one what the plugin says is owned', async () => {
+    await renderChoice(oneFeat, {
+      ...acolyteStart,
+      state: { owned: [{ id: 'demo:skill:insight', label: 'Insight', origin: 'Hermit' }] },
+    });
+
+    expect(screen.getByRole('radio', { name: 'Arcana' })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Insight' })).not.toBeInTheDocument();
+  });
+
+  it.each([1, 2])('says that nothing is left to choose when all is owned, for a pick of %i', async (count) => {
+    const owned = pack.entries.map(({ id, name }) => ({ id, label: name.en, origin: 'Hermit' }));
+    await renderChoice({ id: 'skills', type: 'pick', count, from: { types: ['skill'] } }, { state: { owned } });
+
+    expect(screen.getByText('There is nothing to choose here.')).toBeInTheDocument();
+  });
+
+  it.each([true, false])('does not choose a locked result of a roll, with allowPick %s', async (allowPick) => {
+    const { user, selection } = await renderChoice(
+      { ...omens, allowPick },
+      { state: { limits: [{ options: ['herder'], max: 0, reason: 'No herds here.' }] } },
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Roll 1d1+1' }));
+
+    expect(selection()).toEqual({ rolls: [2], options: [] });
+    expect(screen.getByRole('status')).toHaveTextContent('Rolled 2: Herder is not chosen. No herds here.');
+  });
+
+  it('rolls from one result of an exclusive limit to the other', async () => {
+    const { user, selection } = await renderChoice(
+      { ...omens, allowPick: true },
+      { state: { limits: [{ options: ['forager', 'herder'], max: 1, reason: 'One of them only.' }] } },
+    );
+    await user.click(screen.getByRole('radio', { name: 'Forager' }));
+
+    await user.click(screen.getByRole('button', { name: 'Roll 1d1+1' }));
+    expect(selection()).toEqual({ rolls: [2], options: ['herder'] });
+    await user.click(screen.getByRole('button', { name: 'Roll 1d1+1 again' }));
+    expect(selection()).toEqual({ rolls: [2], options: ['herder'] });
+    expect(screen.getByRole('status')).toHaveTextContent('Rolled 2: Herder');
+  });
+
+  it('says so when a roll hits no row', async () => {
+    const { user, selection } = await renderChoice({ ...omens, dice: ['1d1+8'] });
+
+    await user.click(screen.getByRole('button', { name: 'Roll 1d1+8' }));
+
+    expect(selection()).toEqual({ rolls: [9], options: [] });
+    expect(screen.getByRole('status')).toHaveTextContent('Rolled 9: no result');
   });
 
   it('locks an assign target and keeps it focusable', async () => {
@@ -632,6 +707,21 @@ describe('ChoiceField with a state', () => {
     await user.type(strength, '3{Enter}');
     await user.click(screen.getByRole('button', { name: 'Choose' }));
     expect(selection()).toEqual({ spend: { str: 5 } });
+  });
+
+  it('moves the focus to the number when the confirmed step disables its button', async () => {
+    const { user, selection } = await renderChoice(
+      { id: 'points', type: 'budget', budget: 2, items: [{ target: 'str', min: 1, costs: [0, 2] }] },
+      { state: { options: { str: cursed } } },
+    );
+    const increase = screen.getByRole('button', { name: 'Increase Strength' });
+
+    await user.click(increase);
+    await user.click(screen.getByRole('button', { name: 'Choose' }));
+
+    expect(selection()).toEqual({ spend: { str: 2 } });
+    expect(increase).toBeDisabled();
+    await waitFor(() => expect(screen.getByRole('spinbutton', { name: 'Strength' })).toHaveFocus());
   });
 
   it.each([

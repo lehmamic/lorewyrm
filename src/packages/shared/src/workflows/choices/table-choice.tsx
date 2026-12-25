@@ -20,10 +20,11 @@ export function TableChoice({ choice, choiceKey, selection, state, owned, dispat
   const resultId = selection?.options?.[0];
   const labelOf = ({ result }: TableRow) => (result.label ? measures.text(localize(result.label)) : result.id);
   const current = rows.find((row) => row.result.id === resultId);
-  const result = current ? labelOf(current) : '';
   const rolls = selection?.rolls?.join(', ');
   const expression = dice.join(' + ');
   const picked = resultId ? [resultId] : [];
+  const lockOf = ({ result }: TableRow) => optionView({ id: result.id }, { state, picked: [] }).lockedReason;
+  const refused = selection?.rolls && !resultId ? findRow(rows, selection.rolls) : null;
   const results = withoutOwned(
     [...new Map(rows.map((row) => [row.result.id, row])).values()].map((row) => ({
       id: row.result.id,
@@ -45,8 +46,20 @@ export function TableChoice({ choice, choiceKey, selection, state, owned, dispat
     dispatch({
       type: 'choose',
       key: choiceKey,
-      selection: { rolls: rolled, options: row ? [row.result.id] : [] },
+      selection: { rolls: rolled, options: row && !lockOf(row) ? [row.result.id] : [] },
     });
+  };
+
+  const statusText = () => {
+    if (refused) {
+      const result = labelOf(refused);
+      return [t`Rolled ${rolls}: ${result} is not chosen.`, lockOf(refused)].filter(Boolean).join(' ');
+    }
+    const result = current ? labelOf(current) : '';
+    if (!rolls) {
+      return result;
+    }
+    return result ? t`Rolled ${rolls}: ${result}` : t`Rolled ${rolls}: no result`;
   };
 
   return (
@@ -55,9 +68,7 @@ export function TableChoice({ choice, choiceKey, selection, state, owned, dispat
         <Button iconStart={<Dices aria-hidden />} onClick={roll}>
           {rolls ? t`Roll ${expression} again` : t`Roll ${expression}`}
         </Button>
-        <ChoiceHint role="status">
-          {rolls ? (result ? t`Rolled ${rolls}: ${result}` : t`Rolled ${rolls}: no result`) : result}
-        </ChoiceHint>
+        <ChoiceHint role="status">{statusText()}</ChoiceHint>
       </ChoiceActions>
       {choice.allowPick &&
         (needsCards ? (

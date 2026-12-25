@@ -60,7 +60,11 @@ export function useOptionConfirmation() {
             {...(pending.confirm.description ? {} : { 'aria-describedby': undefined })}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
-              origin.current?.focus();
+              const control = origin.current;
+              const target = control?.matches(':disabled')
+                ? control.parentElement?.querySelector<HTMLElement>('[role="spinbutton"]')
+                : control;
+              target?.focus();
             }}
           >
             <AlertDialogHeader>

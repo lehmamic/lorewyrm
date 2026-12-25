@@ -493,4 +493,5 @@ answer /"Violet Vex",\s+"status": "DRAFT"/
 - A locked checkbox or card is named by its label alone, an open checkbox by label and text: `="Rope"` is the locked one.
 - A locked option says it is disabled, so `click` waits for it. `force-click` proves that it does nothing.
 - A change is saved 600 ms after the last click, or at once with `Back` and `Next`. A page that is opened again before that misses it.
-- Not driven: the Studio, a roll on the table (it can land on the locked result), and a plugin of an older version, see `create-spellcaster`.
+- A roll on the table that lands on a locked result chooses nothing: the status beside the button names the result and the reason.
+- Not driven: a roll on the table, because its result is random, and a plugin of an older version, see `create-spellcaster`.

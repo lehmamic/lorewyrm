@@ -94,7 +94,8 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
   const { min, max } = countRange(choice.count);
   const count = picked.length;
   const context = { state, picked, replaces: max === 1 ? picked : [] };
-  const listed = withoutOwned(options, owned, picked).map((option) =>
+  const hidden = max === 1 ? (state?.owned ?? []) : owned;
+  const listed = withoutOwned(options, hidden, picked).map((option) =>
     optionView(max === 1 ? { ...option, group: undefined } : option, context),
   );
 
@@ -110,7 +111,7 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
   if (max === 1) {
     return (
       <>
-        <OfferState status={status} isEmpty={options.length === 0} onRetry={retry}>
+        <OfferState status={status} isEmpty={listed.length === 0} onRetry={retry}>
           <OptionCards label={label} options={listed} value={picked[0]} onSelect={(id) => select([id])} />
         </OfferState>
         {count > 0 && (min === 0 || choice.optional) && (
@@ -129,7 +130,7 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
       <ChoiceHint aria-live="polite">
         {min === max ? t`${count} of ${max} chosen` : t`${count} chosen, ${min} to ${max} possible`}
       </ChoiceHint>
-      <OfferState status={status} isEmpty={options.length === 0} onRetry={retry}>
+      <OfferState status={status} isEmpty={listed.length === 0} onRetry={retry}>
         <SearchableList items={listed} label={label}>
           {(found) => (
             <OptionGroups options={found} label={label} picked={picked}>

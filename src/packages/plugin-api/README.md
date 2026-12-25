@@ -111,6 +111,9 @@ What counts as picked, only for the ids the limit names:
 A workflow cannot be finished while a limit is broken, also when the character broke it before. Saving a draft does not check them. An error
 in `options` fails the check.
 
+A roll on a `table` that lands on a locked result, or on no row, is stored with its `rolls` and empty `options`. A `validateStep` that requires
+a result must check `options`, not only that the selection exists.
+
 ## Rename an entry
 
 An entry whose id changes names its former ids in `replaces` (API 1.17). The app then leads every old id to the new entry and rewrites the

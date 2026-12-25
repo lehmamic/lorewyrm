@@ -4678,6 +4678,10 @@ msgid "Rolled {rolls}: {result}"
 msgstr "Gewürfelt {rolls}: {result}"
 
 #: src/packages/shared/src/workflows/choices/table-choice.tsx
+msgid "Rolled {rolls}: {result} is not chosen."
+msgstr "Gewürfelt {rolls}: {result} ist nicht gewählt."
+
+#: src/packages/shared/src/workflows/choices/table-choice.tsx
 msgid "Rolled {rolls}: no result"
 msgstr "Gewürfelt {rolls}: kein Ergebnis"
 

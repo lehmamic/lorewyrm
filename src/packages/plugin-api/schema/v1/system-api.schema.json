@@ -117,6 +117,16 @@
         },
         "sheet": { "$ref": "#/$defs/Sheet" },
         "workflows": { "type": "array", "items": { "$ref": "#/$defs/Workflow" } },
+        "ruleOptions": {
+          "description": "Switches a game master sets per campaign. Since API 1.21.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/RuleOption" }
+        },
+        "additionKinds": {
+          "description": "What may be given to a finished character outside its choices. Since API 1.21.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/AdditionKind" }
+        },
         "theme": { "$ref": "#/$defs/Theme" },
         "statblock": { "$ref": "#/$defs/Statblock" },
         "loot": { "$ref": "#/$defs/Loot" },
@@ -860,7 +870,12 @@
         },
         "entries": { "type": "array", "items": { "$ref": "#/$defs/CharacterEntry" } },
         "data": { "$ref": "#/$defs/SystemData" },
-        "play": { "$ref": "#/$defs/CharacterPlay" }
+        "play": { "$ref": "#/$defs/CharacterPlay" },
+        "additions": {
+          "description": "Entries given to the finished character outside its choices, only id and as. Never part of a draft that is saved. Since API 1.21.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/CharacterEntry" }
+        }
       }
     },
     "CharacterPlay": {
@@ -1212,7 +1227,53 @@
       "properties": {
         "workflow": { "$ref": "#/$defs/Slug" },
         "step": { "$ref": "#/$defs/Slug" },
-        "character": { "$ref": "#/$defs/CharacterDraft" }
+        "character": { "$ref": "#/$defs/CharacterDraft" },
+        "ruleOptions": {
+          "description": "Every rule option the pack declares, set by the campaign or its default. Since API 1.21.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/Slug" },
+          "additionalProperties": { "type": "boolean" }
+        },
+        "kept": {
+          "$ref": "#/$defs/KeptChoices",
+          "description": "Only for a character that was finished before. Since API 1.21."
+        }
+      }
+    },
+    "KeptChoices": {
+      "description": "What a finished character had chosen when the open workflow began.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["choices", "entries"],
+      "properties": {
+        "choices": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ChoiceKey" },
+          "additionalProperties": { "$ref": "#/$defs/ChoiceSelection" }
+        },
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/EntryId" } }
+      }
+    },
+    "RuleOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "description", "default"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "description": { "$ref": "#/$defs/LocalizedText" },
+        "default": { "type": "boolean" }
+      }
+    },
+    "AdditionKind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "from"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "from": { "$ref": "#/$defs/EntryFilter", "description": "The entries that are released for this." },
+        "as": { "$ref": "#/$defs/Slug", "description": "Role of an added entry, such as speaker." }
       }
     },
     "StepOptions": {
@@ -1291,6 +1352,10 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 500
+        },
+        "sparesKept": {
+          "description": "The limit is not broken by picks a finished character already had. Since API 1.21.",
+          "type": "boolean"
         }
       }
     },

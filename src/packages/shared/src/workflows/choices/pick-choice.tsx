@@ -22,6 +22,7 @@ import { OptionRow } from '../option-row.styled';
 import { optionView, withoutOwned } from '../option-view';
 import { rollOf } from '../roll-of';
 import { SearchableList } from '../searchable-list';
+import { useKeptPicks } from '../step-inputs';
 import type { StepOption } from '../step-option';
 import { toStepOption } from '../to-step-option';
 import { useOptionConfirmation } from '../use-option-confirmation';
@@ -91,10 +92,12 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
   const picked = (choice.options ? selection?.options : selection?.entries) ?? [];
   const { options, status, retry } = useOffer(props, picked);
   const { ask, wrap } = useOptionConfirmation();
+  const keptOf = useKeptPicks();
   const { min, max } = countRange(choice.count);
   const count = picked.length;
-  const context = { state, picked, replaces: max === 1 ? picked : [] };
-  const hidden = max === 1 ? (state?.owned ?? []) : owned;
+  const context = { state, picked, replaces: max === 1 ? picked : [], kept: keptOf(choiceKey) };
+  const isAdded = ({ id }: { id: string }) => props.character.additions?.some((addition) => addition.id === id);
+  const hidden = max === 1 ? (state?.owned ?? owned.filter(isAdded)) : owned;
   const listed = withoutOwned(options, hidden, picked).map((option) =>
     optionView(max === 1 ? { ...option, group: undefined } : option, context),
   );

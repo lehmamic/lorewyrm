@@ -239,6 +239,7 @@ public sealed partial class CharacterMigrator(
     {
         var result = await InvokeAsync(character, CharacterPlay.AddTo(state, play), session, cancellationToken);
         result.Remove(CharacterPlay.Property, out var migratedPlay);
+        result.Remove(CharacterAdditions.Property);
 
         if (migratedPlay is null && CharacterPlay.Read(play).Count > 0)
         {
@@ -255,6 +256,7 @@ public sealed partial class CharacterMigrator(
     {
         var result = await InvokeAsync(character, state, session, cancellationToken);
         result.Remove(CharacterPlay.Property);
+        result.Remove(CharacterAdditions.Property);
 
         return Keep(state, result, Domain.Characters.Character.StateMaxLength);
     }
@@ -306,7 +308,12 @@ public sealed partial class CharacterMigrator(
 
         try
         {
-            return await calculator.ComputeAsync(migrated.State, migrated.Play, plugin, session, cancellationToken);
+            return await calculator.ComputeAsync(
+                CharacterAdditions.AddTo(migrated.State, character.Additions),
+                migrated.Play,
+                plugin,
+                session,
+                cancellationToken);
         }
         catch (RuleEngineException exception) when (exception.Operation == PluginOperation.DescribeRolls)
         {
@@ -328,6 +335,7 @@ public sealed partial class CharacterMigrator(
     private static HashSet<string> ReferencesOf(Character character)
     {
         var ids = CharacterPlay.ReferencesOf(CharacterPlay.Read(character.Play)).ToHashSet(StringComparer.Ordinal);
+        ids.UnionWith(character.Additions.Select(addition => addition.EntryId.Value));
         foreach (var state in new[] { character.State, character.Draft?.State }.OfType<string>())
         {
             ids.UnionWith(CharacterEntryReferences.Of(CharacterState.Read(state, character.RuleSystemId)));

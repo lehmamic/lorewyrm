@@ -11,6 +11,7 @@ import type { PluginCallOptions, PluginHost } from '../rule-engine/plugin-host';
 const directories = {
   'dnd-2024': 'src/systems/dnd-2024',
   mausritter: 'src/packages/plugin-api/fixtures/plugins/mausritter',
+  'reed-ferry': 'src/packages/plugin-api/fixtures/plugins/reed-ferry',
   'shadowrun-6': 'src/packages/plugin-api/fixtures/plugins/shadowrun-6',
 };
 

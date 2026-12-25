@@ -47,6 +47,9 @@ internal static partial class CampaignMapper
     public static Rhythm ToRhythm(this RhythmData data) =>
         Rhythm.Create(data.Kind, data.Slots.Select(slot => new RhythmSlot(slot.Day, slot.Time, slot.Weeks)));
 
+    private static IReadOnlyList<RuleOptionResponse> MapRuleOptions(IReadOnlyDictionary<string, bool> options) =>
+        RuleOptionResponse.From(options);
+
     private static partial PartyResponse MapParty(Party party);
 
     private static partial RhythmResponse MapRhythm(Rhythm rhythm);

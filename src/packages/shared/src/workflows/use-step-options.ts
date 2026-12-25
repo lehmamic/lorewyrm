@@ -14,6 +14,7 @@ import {
 import { useLocale } from '../i18n/locale-provider';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
+import { useStepInputs } from './step-inputs';
 
 export type StepOptionsState = { options: StepOptions; hasFailed: boolean };
 
@@ -26,18 +27,19 @@ export function useStepOptions(
   const host = usePluginHost();
   const { locale } = useLocale();
   const entries = useRuleEntries() ?? undefined;
+  const inputs = useStepInputs();
   const [result, setResult] = useState<(StepOptionsState & { stepId: string }) | null>(null);
 
   useEffect(() => {
     let active = true;
-    host.options(pluginId, { workflow: workflowId, step: stepId, character }, { locale, entries }).then(
+    host.options(pluginId, { workflow: workflowId, step: stepId, character, ...inputs }, { locale, entries }).then(
       (options) => active && setResult({ stepId, options, hasFailed: false }),
       () => active && setResult({ stepId, options: {}, hasFailed: true }),
     );
     return () => {
       active = false;
     };
-  }, [character, entries, host, locale, pluginId, stepId, workflowId]);
+  }, [character, entries, host, inputs, locale, pluginId, stepId, workflowId]);
 
   return result?.stepId === stepId ? result : null;
 }

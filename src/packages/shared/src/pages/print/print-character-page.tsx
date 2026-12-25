@@ -6,6 +6,7 @@ import { useParams } from 'react-router';
 
 import { ContentArea, ContentWidth } from '@lorewyrm/design-system';
 
+import type { AddedEntry } from '../../characters/character-draft-of';
 import { RuleSystemChanged } from '../../characters/rule-system-changed';
 import { useCharacterLabels } from '../../characters/use-character-labels';
 import { parsePlay } from '../../characters/use-character-play';
@@ -21,6 +22,8 @@ import { RuleEntriesProvider } from '../../rule-engine/rule-entries/rule-entries
 import { RulesBoundary } from '../../rule-engine/rules-boundary';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import type { printCharacterPageQuery } from './__generated__/printCharacterPageQuery.graphql';
+
+const none: readonly AddedEntry[] = [];
 
 type CharacterPrintProps = { campaignId: string | null; characterId: string; isOfSpells: boolean };
 
@@ -43,6 +46,10 @@ function CharacterPrint({ campaignId, characterId, isOfSpells }: CharacterPrintP
           viewerIsOwner
           state
           play
+          additions {
+            entryId
+            role
+          }
           ruleSystem {
             id
           }
@@ -68,7 +75,7 @@ function CharacterPrint({ campaignId, characterId, isOfSpells }: CharacterPrintP
   );
   const savedPlay = character?.play;
   const play = useMemo(() => parsePlay(savedPlay), [savedPlay]);
-  const state = useCharacterState(character?.state, play);
+  const state = useCharacterState(character?.state, play, character?.additions ?? none);
   const stored = useStoredCalculation(character?.calculation, (character?.lockedOptions.length ?? 0) > 0);
 
   if (!character || (campaignId && (!campaign || character.currentCampaign?.campaignId !== campaignId))) {

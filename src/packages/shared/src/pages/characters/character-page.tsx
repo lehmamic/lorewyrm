@@ -4,12 +4,14 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 
 import { Alert, AvatarSize, Button, ButtonVariant, Spinner, Tone } from '@lorewyrm/design-system';
-import type { CharacterDraft, Workflow } from '@lorewyrm/plugin-api';
+import type { Workflow } from '@lorewyrm/plugin-api';
 
 import { AppCommandSection } from '../../app-commands/app-command';
 import { CharacterSheet } from '../../character-sheet/character-sheet';
+import { CharacterAdditions } from '../../characters/character-additions';
 import { CharacterAliases } from '../../characters/character-aliases';
 import { CharacterAvatar } from '../../characters/character-avatar';
+import { characterDraftOf } from '../../characters/character-draft-of';
 import { CharacterFacts } from '../../characters/character-facts';
 import { CharacterFlows } from '../../characters/character-flows';
 import { CharacterHistory } from '../../characters/character-history';
@@ -77,7 +79,10 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
   const isDraft = character.status === CharacterStatus.Draft;
   const isFormer = isFormerCharacter(character.status);
   const state = character.state ?? character.draft?.state;
-  const values = useMemo(() => (state ? (JSON.parse(state) as CharacterDraft) : null), [state]);
+  const values = useMemo(
+    () => (state ? characterDraftOf(state, undefined, character.additions) : null),
+    [character.additions, state],
+  );
   const isHeld = Boolean(character.migrationHold);
   const canStart = character.viewerCanEdit && !isDraft && !isFormer && !character.draft && !isHeld && isSameSystem;
   const workflowPath = characterWorkflowPath(campaignId, character.id);
@@ -201,6 +206,7 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                     ) : (
                       <CharacterSheet {...rules} character={values} activeTab={tab} onTabChange={onTabChange} />
                     )}
+                    {character.state && <CharacterAdditions character={character} pack={rules.pack} />}
                   </LinkScope>
                 </CharacterRulesScope>
               )
@@ -235,6 +241,11 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
           state
           viewerCanEdit
           npcArticleId
+          additions {
+            entryId
+            role
+          }
+          ...characterAdditions_character
           images {
             coverImageId
           }

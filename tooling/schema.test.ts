@@ -147,6 +147,29 @@ describe('the v1 schema', () => {
     expect(schemaErrors('StepOptions', withState({ owned: [{ id: 'lore', label: 'Lore' }] }))).not.toEqual([]);
   });
 
+  it('accepts the rule options and additions of API 1.21 and refuses unknown names', () => {
+    const label = { en: 'Label' };
+    const option = { id: 'rare', label, description: label, default: false };
+    const kind = { id: 'tongue', label, from: { types: ['tongue'] }, as: 'speaker' };
+    const character = { systemId: 'x', values: {}, choices: {}, entries: [], additions: [{ id: 'x:tongue:a' }] };
+    const kept = { choices: { 'create#tongue': { entries: ['x:tongue:a'] } }, entries: ['x:crew:a'] };
+    const request = { workflow: 'change', step: 'tongue', character, ruleOptions: { rare: true }, kept };
+    const limit = { options: ['x:tongue:a'], max: 0, reason: 'No.', sparesKept: true };
+    const pack = (changed: object) => ({ entries: [], ruleOptions: [option], additionKinds: [kind], ...changed });
+
+    expect(schemaErrors('PluginPack', pack({}))).toEqual([]);
+    expect(schemaErrors('CharacterDraft', character)).toEqual([]);
+    expect(schemaErrors('StepRequest', request)).toEqual([]);
+    expect(schemaErrors('StepOptions', { offer: { limits: [limit] } })).toEqual([]);
+    expect(schemaErrors('PluginPack', pack({ ruleOptions: [{ ...option, default: undefined }] }))).not.toEqual([]);
+    expect(schemaErrors('PluginPack', pack({ ruleOptions: [{ ...option, description: undefined }] }))).not.toEqual([]);
+    expect(schemaErrors('PluginPack', pack({ additionKinds: [{ ...kind, from: undefined }] }))).not.toEqual([]);
+    expect(schemaErrors('PluginPack', pack({ additionKinds: [{ ...kind, note: 'x' }] }))).not.toEqual([]);
+    expect(schemaErrors('StepRequest', { ...request, ruleOptions: { rare: 'yes' } })).not.toEqual([]);
+    expect(schemaErrors('StepRequest', { ...request, kept: { choices: {} } })).not.toEqual([]);
+    expect(schemaErrors('StepOptions', { offer: { limits: [{ ...limit, sparesKept: 1 }] } })).not.toEqual([]);
+  });
+
   it('rejects a float in derived stats and a roll result without dice', () => {
     expect(schemaErrors('DerivedStats', { values: { armorClass: 12.5 } })).not.toEqual([]);
     expect(schemaErrors('RollResult', { type: 'check', total: 3, outcome: null })).not.toEqual([]);

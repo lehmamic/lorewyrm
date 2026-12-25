@@ -4,6 +4,7 @@ using DmTool.Application.Campaigns.Commands.ChangeCampaignAppearance;
 using DmTool.Application.Campaigns.Commands.ChangeCampaignMemberRole;
 using DmTool.Application.Campaigns.Commands.ChangeCampaignParty;
 using DmTool.Application.Campaigns.Commands.ChangeCampaignRhythm;
+using DmTool.Application.Campaigns.Commands.ChangeCampaignRuleOptions;
 using DmTool.Application.Campaigns.Commands.CreateCampaign;
 using DmTool.Application.Campaigns.Commands.DeleteCampaign;
 using DmTool.Application.Campaigns.Commands.InviteToCampaign;
@@ -71,6 +72,14 @@ internal static partial class CampaignMutations
     public static async Task<CampaignModel> ChangeCampaignRhythmAsync(
         [ID("Campaign")] CampaignId id, RhythmData rhythm, [Service] IMediator mediator, CancellationToken cancellationToken) =>
         CampaignModel.From(await mediator.Send(new ChangeCampaignRhythmCommand(id, rhythm), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<CampaignModel> ChangeCampaignRuleOptionsAsync(
+        [ID("Campaign")] CampaignId id,
+        IReadOnlyList<RuleOptionData> options,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CampaignModel.From(await mediator.Send(new ChangeCampaignRuleOptionsCommand(id, options), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<CampaignModel> ChangeCampaignAppearanceAsync(

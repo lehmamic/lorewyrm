@@ -9,6 +9,7 @@ import { valueLabel } from '../../rule-engine/value-label';
 import { baseValue, type BudgetItem, highestValue, pointsFor, remainingPoints } from '../budget';
 import { OptionGroups } from '../option-groups';
 import { optionView } from '../option-view';
+import { useKeptPicks } from '../step-inputs';
 import { targetNote } from '../target-note';
 import { useOptionConfirmation } from '../use-option-confirmation';
 import { ChoiceColumns, ChoiceHint } from './choice-field.styled';
@@ -34,7 +35,8 @@ export function BudgetChoice({
   const { budget } = choice;
   const { ask, wrap } = useOptionConfirmation();
   const picked = pickedIds(selection);
-  const views = choice.items.map(({ target }) => optionView({ id: target }, { state, picked }));
+  const kept = useKeptPicks()(choiceKey);
+  const views = choice.items.map(({ target }) => optionView({ id: target }, { state, picked, kept }));
   const viewOf = (target: string) => views.find(({ id }) => id === target)!;
 
   const rows = choice.items.map((item) => {

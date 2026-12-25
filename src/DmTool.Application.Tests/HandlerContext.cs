@@ -58,7 +58,7 @@ internal sealed class HandlerContext
         Scopes = new ArticleScopes(Worlds, Campaigns);
         CharacterAccess = new CharacterAccess(Campaigns, CurrentUser);
         CharacterRules = new CharacterRules(RulePluginSelection);
-        CharacterResponses = new CharacterResponses(Campaigns, Users, RuleSystems, CharacterAccess, Policy);
+        CharacterResponses = new CharacterResponses(Campaigns, Users, RuleSystems, CharacterAccess, Policy, CharacterRules);
         Campaigns.FindByIdsAsync(Arg.Any<IReadOnlyCollection<CampaignId>>(), Arg.Any<CancellationToken>())
             .Returns(call => [.. _campaigns.Where(campaign => call.Arg<IReadOnlyCollection<CampaignId>>().Contains(campaign.Id))]);
         Campaigns.ListIdsByRuleSystemAsync(RuleSystemCatalog.DnD2024, 1, CancellationToken.None)
@@ -228,6 +228,11 @@ internal sealed class HandlerContext
 
     public CharacterLoader CharacterLoader(IRuleEngine engine) =>
         new(Characters, CharacterAccess, CharacterMigrator(engine), CharacterRules, EntryReplacementCatalog);
+
+    public CharacterAdditionEditor CharacterAdditionEditor(IRuleEngine engine) =>
+        new(
+            Characters, CharacterLoader(engine), CharacterAccess, CharacterRules, CharacterOptions,
+            EntryReplacementCatalog, CharacterCalculator(engine), CharacterResponses, Clock);
 
     public StatblockMigrator StatblockMigrator(IRuleEngine engine) =>
         new(

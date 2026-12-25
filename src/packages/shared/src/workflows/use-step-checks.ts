@@ -6,6 +6,7 @@ import { useLocale } from '../i18n/locale-provider';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import { useFindEntry } from '../rule-engine/use-find-entry';
+import { useStepInputs } from './step-inputs';
 import { choicesOfStep } from './use-step-options';
 
 export type IssuesByStep = Record<string, StepIssue[]>;
@@ -19,6 +20,7 @@ export function useStepIssues(
   const host = usePluginHost();
   const { locale } = useLocale();
   const entries = useRuleEntries() ?? undefined;
+  const inputs = useStepInputs();
   const [issues, setIssues] = useState<IssuesByStep>({});
   const key = steps.map(({ id }) => id).join(' ');
 
@@ -29,7 +31,7 @@ export function useStepIssues(
         if (isCurrent()) {
           found[step] = await host.validateStep(
             pluginId,
-            { workflow: workflow.id, step, character },
+            { workflow: workflow.id, step, character, ...inputs },
             { locale, entries },
           );
         }
@@ -39,7 +41,7 @@ export function useStepIssues(
       }
       return found;
     },
-    [character, entries, host, locale, pluginId, workflow.id],
+    [character, entries, host, inputs, locale, pluginId, workflow.id],
   );
 
   useEffect(() => {
@@ -64,6 +66,7 @@ export function useEmptySteps(
   const host = usePluginHost();
   const { locale } = useLocale();
   const entries = useRuleEntries() ?? undefined;
+  const inputs = useStepInputs();
   const find = useFindEntry(pack);
   const [empty, setEmpty] = useState<readonly string[]>([]);
 
@@ -72,7 +75,7 @@ export function useEmptySteps(
     const isEmpty = async (step: WorkflowStep) => {
       const options = await host.options(
         pluginId,
-        { workflow: workflow.id, step: step.id, character },
+        { workflow: workflow.id, step: step.id, character, ...inputs },
         { locale, entries },
       );
       return !options.gains?.length && choicesOfStep(workflow, step, options, character, find).length === 0;
@@ -85,7 +88,7 @@ export function useEmptySteps(
     return () => {
       active = false;
     };
-  }, [character, entries, find, host, locale, pluginId, workflow]);
+  }, [character, entries, find, host, inputs, locale, pluginId, workflow]);
 
   return empty;
 }

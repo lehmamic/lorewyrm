@@ -23,6 +23,7 @@ describe('plugin contract on the script host', () => {
         'dnd-2024',
         'mausritter',
         'migrating',
+        'reed-ferry',
         'shadowrun-6',
         'tidewardens',
         'v2-demo',

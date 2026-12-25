@@ -26,6 +26,19 @@ public sealed class CharacterAccess(ICampaignRepository campaigns, ICurrentUser 
         IsOwner(character)
         || (campaign is { IsDeleted: false } && policy.Can(campaign.Members, CampaignPermission.EditContent));
 
+    public bool CanChangeAdditions(Character character, Campaign? campaign, IAuthorizationPolicy policy) =>
+        campaign is { IsDeleted: false }
+            ? policy.Can(campaign.Members, CampaignPermission.EditContent)
+            : IsOwner(character);
+
+    public void EnsureCanChangeAdditions(Character character, Campaign? campaign, IAuthorizationPolicy policy)
+    {
+        if (!CanChangeAdditions(character, campaign, policy))
+        {
+            throw new AccessDeniedException("Only the game master of the campaign changes the additions of a character.");
+        }
+    }
+
     public bool IsOwner(Character character) =>
         currentUser.IsAuthenticated && character.OwnerId is { } owner && owner == currentUser.Id;
 }

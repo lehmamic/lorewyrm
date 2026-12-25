@@ -24,4 +24,5 @@ public sealed record CampaignResponse(
     bool ViewerCanDelete,
     Instant CreatedAt,
     Instant? UpdatedAt,
-    bool HasBookOrder);
+    bool HasBookOrder,
+    IReadOnlyList<RuleOptionResponse> RuleOptions);

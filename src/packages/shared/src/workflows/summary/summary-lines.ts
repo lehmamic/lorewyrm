@@ -20,6 +20,7 @@ export type SummaryContext = {
   find: FindEntry;
   localize: Localize;
   measures: Measures;
+  additionOriginOf: (entryId: string) => string | undefined;
 };
 
 export function shownChoices(step: WorkflowStep, { options, hasFailed }: StepOptionsState, context: SummaryContext) {
@@ -44,11 +45,11 @@ export function choiceLines(step: WorkflowStep, options: StepOptionsState, conte
 }
 
 export function alreadyOwned(step: WorkflowStep, options: StepOptionsState, context: SummaryContext): string {
-  const { character, find, localize, measures } = context;
+  const { character, find, localize, measures, additionOriginOf } = context;
   const { states, offer } = options.options;
   const owned = [
     ...shownChoices(step, options, context).flatMap(
-      ({ key, choice }) => states?.[key]?.owned ?? fixedOwned(choice, character, find, localize),
+      ({ key, choice }) => states?.[key]?.owned ?? fixedOwned(choice, character, find, localize, additionOriginOf),
     ),
     ...(offer?.owned ?? []),
   ];

@@ -15,7 +15,7 @@ export function meetsPrerequisite(prerequisite: Prerequisite, character: Charact
     return !meetsPrerequisite(prerequisite.not, character);
   }
   if ('has' in prerequisite) {
-    return hasEntry(character.entries, prerequisite.has);
+    return hasEntry([...character.entries, ...(character.additions ?? [])], prerequisite.has);
   }
   const value = character.values[prerequisite.value] ?? (prerequisite.value === 'level' ? character.level : undefined);
   return value !== undefined && value >= prerequisite.min;

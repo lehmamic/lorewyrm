@@ -1,4 +1,5 @@
 import {
+  addedSource,
   type CharacterDraft,
   type Choice,
   type FindEntry,
@@ -14,6 +15,7 @@ export function fixedOwned(
   character: CharacterDraft,
   find: FindEntry,
   localize: Localize,
+  additionOriginOf: (entryId: string) => string | undefined,
 ): OwnedOption[] {
   if (choice.type !== 'pick' || choice.options || !choice.from?.types) {
     return [];
@@ -26,7 +28,9 @@ export function fixedOwned(
     const granted = sources.find(
       ({ from, role }) => from.includes(':') && !from.includes('#') && role === choice.grantAs,
     );
-    const origin = granted && find(granted.root);
-    return origin ? [{ id, label: localize(entry.name), origin: localize(origin.name) }] : [];
+    const root = granted && find(granted.root);
+    const isAdded = sources.some(({ from, role }) => from === addedSource && role === choice.grantAs);
+    const origin = root ? localize(root.name) : isAdded ? additionOriginOf(id) : undefined;
+    return origin ? [{ id, label: localize(entry.name), origin }] : [];
   });
 }

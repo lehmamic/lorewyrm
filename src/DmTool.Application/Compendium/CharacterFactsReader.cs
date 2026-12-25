@@ -22,6 +22,10 @@ internal static class CharacterFactsReader
 
         var entries = new HashSet<string>(StringComparer.Ordinal);
         Collect(character.GetProperty("entries"), entries);
+        if (character.TryGetProperty("additions", out var additions))
+        {
+            Collect(additions, entries);
+        }
 
         return new CharacterFacts(values, entries);
     }

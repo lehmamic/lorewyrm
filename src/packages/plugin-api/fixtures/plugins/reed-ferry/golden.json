@@ -1,0 +1,525 @@
+[
+  {
+    "name": "a keepsake that was given raises the reach",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "reed-ferry",
+      "level": 1,
+      "values": {
+        "reach": 1
+      },
+      "choices": {
+        "reed-ferry:crew:pole#tongues": {
+          "entries": ["reed-ferry:tongue:marsh-cant"]
+        }
+      },
+      "entries": [
+        {
+          "id": "reed-ferry:crew:pole"
+        }
+      ],
+      "additions": [
+        {
+          "id": "reed-ferry:keepsake:otter-charm"
+        },
+        {
+          "id": "reed-ferry:tongue:reed-signs",
+          "as": "speaker"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "reach": 3
+      }
+    }
+  },
+  {
+    "name": "a check adds the reach",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": {
+      "roll": {
+        "id": "leap",
+        "type": "check",
+        "stat": "reach",
+        "difficulty": 9
+      },
+      "character": {
+        "systemId": "reed-ferry",
+        "level": 1,
+        "values": {
+          "reach": 3
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "reed-ferry:crew:pole"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "type": "check",
+      "total": 11,
+      "dice": [
+        {
+          "sides": 12,
+          "value": 8,
+          "kept": true
+        }
+      ],
+      "outcome": "success"
+    }
+  },
+  {
+    "name": "describes no rolls",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "reed-ferry",
+        "level": 1,
+        "values": {
+          "reach": 1
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "reed-ferry:crew:pole"
+          }
+        ]
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "a rare tongue is locked while the option is off",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "tongues",
+      "character": {
+        "systemId": "reed-ferry",
+        "level": 1,
+        "values": {
+          "reach": 1
+        },
+        "choices": {
+          "reed-ferry:crew:pole#tongues": {
+            "entries": ["reed-ferry:tongue:heron-call"]
+          }
+        },
+        "entries": [
+          {
+            "id": "reed-ferry:crew:pole"
+          }
+        ]
+      },
+      "ruleOptions": {
+        "rare-tongues": false,
+        "river-lore": true
+      }
+    },
+    "expected": [
+      {
+        "code": "limit-exceeded",
+        "message": "Rare tongues need the permission of the game master.",
+        "choice": "reed-ferry:crew:pole#tongues"
+      }
+    ]
+  },
+  {
+    "name": "a rare tongue is free while the option is on",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "tongues",
+      "character": {
+        "systemId": "reed-ferry",
+        "level": 1,
+        "values": {
+          "reach": 1
+        },
+        "choices": {
+          "reed-ferry:crew:pole#tongues": {
+            "entries": ["reed-ferry:tongue:heron-call"]
+          }
+        },
+        "entries": [
+          {
+            "id": "reed-ferry:crew:pole"
+          }
+        ]
+      },
+      "ruleOptions": {
+        "rare-tongues": true,
+        "river-lore": true
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "a kept rare tongue stays when the option is off",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "change",
+      "step": "tongues",
+      "character": {
+        "systemId": "reed-ferry",
+        "level": 1,
+        "values": {
+          "reach": 1
+        },
+        "choices": {
+          "reed-ferry:crew:pole#tongues": {
+            "entries": ["reed-ferry:tongue:heron-call", "reed-ferry:tongue:reed-signs"]
+          }
+        },
+        "entries": [
+          {
+            "id": "reed-ferry:crew:pole"
+          }
+        ]
+      },
+      "ruleOptions": {
+        "rare-tongues": false,
+        "river-lore": true
+      },
+      "kept": {
+        "choices": {
+          "reed-ferry:crew:pole#tongues": {
+            "entries": ["reed-ferry:tongue:heron-call"]
+          }
+        },
+        "entries": ["reed-ferry:crew:pole"]
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "a second rare tongue is locked beside a kept one",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "change",
+      "step": "tongues",
+      "character": {
+        "systemId": "reed-ferry",
+        "level": 1,
+        "values": {
+          "reach": 1
+        },
+        "choices": {
+          "reed-ferry:crew:pole#tongues": {
+            "entries": ["reed-ferry:tongue:heron-call", "reed-ferry:tongue:eel-murmur"]
+          }
+        },
+        "entries": [
+          {
+            "id": "reed-ferry:crew:pole"
+          }
+        ]
+      },
+      "ruleOptions": {
+        "rare-tongues": false,
+        "river-lore": true
+      },
+      "kept": {
+        "choices": {
+          "reed-ferry:crew:pole#tongues": {
+            "entries": ["reed-ferry:tongue:heron-call"]
+          }
+        },
+        "entries": ["reed-ferry:crew:pole"]
+      }
+    },
+    "expected": [
+      {
+        "code": "limit-exceeded",
+        "message": "Rare tongues need the permission of the game master.",
+        "choice": "reed-ferry:crew:pole#tongues"
+      }
+    ]
+  },
+  {
+    "name": "kept rival tongues are refused all the same",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "change",
+      "step": "tongues",
+      "character": {
+        "systemId": "reed-ferry",
+        "level": 1,
+        "values": {
+          "reach": 1
+        },
+        "choices": {
+          "reed-ferry:crew:pole#tongues": {
+            "entries": ["reed-ferry:tongue:marsh-cant", "reed-ferry:tongue:bargee-talk"]
+          }
+        },
+        "entries": [
+          {
+            "id": "reed-ferry:crew:pole"
+          }
+        ]
+      },
+      "ruleOptions": {
+        "rare-tongues": true,
+        "river-lore": true
+      },
+      "kept": {
+        "choices": {
+          "reed-ferry:crew:pole#tongues": {
+            "entries": ["reed-ferry:tongue:marsh-cant", "reed-ferry:tongue:bargee-talk"]
+          }
+        },
+        "entries": ["reed-ferry:crew:pole"]
+      }
+    },
+    "expected": [
+      {
+        "code": "limit-exceeded",
+        "message": "Marsh folk and bargees never share a fire: learn only one of their tongues.",
+        "choice": "reed-ferry:crew:pole#tongues"
+      }
+    ]
+  },
+  {
+    "name": "without river lore the step offers no lore",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "tongues",
+      "character": {
+        "systemId": "reed-ferry",
+        "level": 1,
+        "values": {
+          "reach": 1
+        },
+        "choices": {
+          "reed-ferry:crew:pole#tongues": {
+            "entries": []
+          }
+        },
+        "entries": [
+          {
+            "id": "reed-ferry:crew:pole"
+          }
+        ]
+      },
+      "ruleOptions": {
+        "rare-tongues": false,
+        "river-lore": false
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "reed-ferry:crew:pole#tongues",
+          "choice": {
+            "id": "tongues",
+            "type": "pick",
+            "from": {
+              "types": ["tongue"]
+            },
+            "grantAs": "speaker",
+            "count": {
+              "min": 1,
+              "max": 3
+            },
+            "label": {
+              "en": "Tongues",
+              "de": "Sprachen"
+            },
+            "description": {
+              "en": "From your crew. Pick up to three tongues.",
+              "de": "Von deiner Mannschaft. Wähle bis zu drei Sprachen."
+            }
+          }
+        }
+      ],
+      "states": {
+        "reed-ferry:crew:pole#tongues": {
+          "limits": [
+            {
+              "options": [
+                "reed-ferry:tongue:heron-call",
+                "reed-ferry:tongue:eel-murmur",
+                "reed-ferry:tongue:drowned-court"
+              ],
+              "max": 0,
+              "sparesKept": true,
+              "reason": "Rare tongues need the permission of the game master."
+            },
+            {
+              "options": ["reed-ferry:tongue:marsh-cant", "reed-ferry:tongue:bargee-talk"],
+              "max": 1,
+              "reason": "Marsh folk and bargees never share a fire: learn only one of their tongues."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "with river lore the step offers it",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "tongues",
+      "character": {
+        "systemId": "reed-ferry",
+        "level": 1,
+        "values": {
+          "reach": 1
+        },
+        "choices": {
+          "reed-ferry:crew:pole#tongues": {
+            "entries": []
+          }
+        },
+        "entries": [
+          {
+            "id": "reed-ferry:crew:pole"
+          }
+        ]
+      },
+      "ruleOptions": {
+        "rare-tongues": false,
+        "river-lore": true
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "reed-ferry:crew:pole#tongues",
+          "choice": {
+            "id": "tongues",
+            "type": "pick",
+            "from": {
+              "types": ["tongue"]
+            },
+            "grantAs": "speaker",
+            "count": {
+              "min": 1,
+              "max": 3
+            },
+            "label": {
+              "en": "Tongues",
+              "de": "Sprachen"
+            },
+            "description": {
+              "en": "From your crew. Pick up to three tongues.",
+              "de": "Von deiner Mannschaft. Wähle bis zu drei Sprachen."
+            }
+          }
+        },
+        {
+          "key": "reed-ferry:crew:pole#river-lore",
+          "choice": {
+            "id": "river-lore",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "River lore",
+              "de": "Flusskunde"
+            },
+            "options": [
+              {
+                "id": "currents",
+                "label": {
+                  "en": "Currents",
+                  "de": "Strömungen"
+                }
+              },
+              {
+                "id": "fords",
+                "label": {
+                  "en": "Fords",
+                  "de": "Furten"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "states": {
+        "reed-ferry:crew:pole#tongues": {
+          "limits": [
+            {
+              "options": [
+                "reed-ferry:tongue:heron-call",
+                "reed-ferry:tongue:eel-murmur",
+                "reed-ferry:tongue:drowned-court"
+              ],
+              "max": 0,
+              "sparesKept": true,
+              "reason": "Rare tongues need the permission of the game master."
+            },
+            {
+              "options": ["reed-ferry:tongue:marsh-cant", "reed-ferry:tongue:bargee-talk"],
+              "max": 1,
+              "reason": "Marsh folk and bargees never share a fire: learn only one of their tongues."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "migrate gets no additions",
+    "operation": "migrate",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "reed-ferry",
+        "level": 1,
+        "values": {
+          "reach": 1
+        },
+        "choices": {
+          "reed-ferry:crew:pole#tongues": {
+            "entries": ["reed-ferry:tongue:marsh-cant"]
+          }
+        },
+        "entries": [
+          {
+            "id": "reed-ferry:crew:pole"
+          }
+        ],
+        "additions": [
+          {
+            "id": "reed-ferry:tongue:reed-signs"
+          }
+        ]
+      },
+      "fromVersion": "0.0.1"
+    },
+    "expected": {
+      "systemId": "reed-ferry",
+      "level": 1,
+      "values": {
+        "reach": 1
+      },
+      "choices": {
+        "reed-ferry:crew:pole#tongues": {
+          "entries": ["reed-ferry:tongue:marsh-cant"]
+        }
+      },
+      "entries": [
+        {
+          "id": "reed-ferry:crew:pole"
+        }
+      ]
+    }
+  }
+]

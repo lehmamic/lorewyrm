@@ -5,6 +5,7 @@ import type { CharacterDraft } from '@lorewyrm/plugin-api';
 import { useLocale } from '../../i18n/locale-provider';
 import { usePluginHost } from '../../rule-engine/plugin-host-context';
 import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
+import { useStepInputs } from '../step-inputs';
 import type { StepOptionsState } from '../use-step-options';
 
 export type OptionsByStep = Record<string, StepOptionsState>;
@@ -18,6 +19,7 @@ export function useOptionsByStep(
   const host = usePluginHost();
   const { locale } = useLocale();
   const entries = useRuleEntries() ?? undefined;
+  const inputs = useStepInputs();
   const [result, setResult] = useState<OptionsByStep | null>(null);
   const key = stepIds.join(' ');
 
@@ -25,7 +27,11 @@ export function useOptionsByStep(
     let active = true;
     const load = async (step: string): Promise<[string, StepOptionsState]> => {
       try {
-        const options = await host.options(pluginId, { workflow: workflowId, step, character }, { locale, entries });
+        const options = await host.options(
+          pluginId,
+          { workflow: workflowId, step, character, ...inputs },
+          { locale, entries },
+        );
         return [step, { options, hasFailed: false }];
       } catch {
         return [step, { options: {}, hasFailed: true }];
@@ -37,7 +43,7 @@ export function useOptionsByStep(
     return () => {
       active = false;
     };
-  }, [character, entries, host, key, locale, pluginId, workflowId]);
+  }, [character, entries, host, inputs, key, locale, pluginId, workflowId]);
 
   return result && stepIds.every((id) => result[id]) ? result : null;
 }

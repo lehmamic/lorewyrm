@@ -54,6 +54,27 @@ internal static class CharacterState
         return character.ToJsonString();
     }
 
+    public static string KeptOf(string finished, PluginWorkflow workflow)
+    {
+        var choices = JsonNode.Parse(finished)![Choices]!.AsObject();
+        if (workflow.Kind == PluginWorkflow.Advance)
+        {
+            foreach (var key in ChoiceKeys(choices, workflow.Id))
+            {
+                choices.Remove(key);
+            }
+        }
+
+        // The entries the workflow starts with, so earlier picks of its own choices count as kept entries
+        var entries = JsonNode.Parse(ForWorkflow(finished, workflow))![Entries]!.AsArray();
+
+        return new JsonObject
+        {
+            [Choices] = choices.DeepClone(),
+            [Entries] = new JsonArray([.. entries.Select(entry => entry!["id"]!.DeepClone())]),
+        }.ToJsonString();
+    }
+
     public static int LevelOf(string? state) =>
         state is null ? 0 : JsonNode.Parse(state)![Level]?.GetValue<int>() ?? 0;
 
@@ -77,6 +98,11 @@ internal static class CharacterState
         if (sent.ContainsKey(CharacterPlay.Property))
         {
             throw new InvalidInputException("Play values are not part of the choices of a character.");
+        }
+
+        if (sent.ContainsKey(CharacterAdditions.Property))
+        {
+            throw new InvalidInputException("Additions are not part of the choices of a character.");
         }
 
         if (!JsonNode.DeepEquals(sent[Level], JsonNode.Parse(draft)![Level]))

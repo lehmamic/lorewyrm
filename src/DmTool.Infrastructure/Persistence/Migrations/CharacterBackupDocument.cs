@@ -10,7 +10,8 @@ internal sealed record CharacterBackupDocument(
     WorkflowDraftDocument? Draft,
     string? Play,
     CharacterCalculationDocument? Calculation,
-    string StateVersion)
+    string StateVersion,
+    IReadOnlyList<CharacterAdditionDocument>? Additions = null)
 {
     public static CharacterBackupDocument From(CharacterBackup backup) =>
         new(
@@ -20,7 +21,8 @@ internal sealed record CharacterBackupDocument(
                 : null,
             backup.Play,
             backup.Calculation is { } calculation ? CharacterCalculationDocument.From(calculation) : null,
-            backup.StateVersion.Value);
+            backup.StateVersion.Value,
+            CharacterAdditionDocument.FromList(backup.Additions));
 
     public CharacterBackup ToBackup() =>
         new(
@@ -28,5 +30,6 @@ internal sealed record CharacterBackupDocument(
             Draft is { } draft ? new WorkflowDraft(draft.WorkflowId, draft.StepId, draft.State, draft.UpdatedAt) : null,
             Play,
             Calculation?.ToCalculation(),
-            PluginVersion.From(StateVersion));
+            PluginVersion.From(StateVersion),
+            Additions is null ? null : [.. Additions.Select(addition => addition.ToAddition())]);
 }

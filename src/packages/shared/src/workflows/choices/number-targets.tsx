@@ -8,6 +8,7 @@ import { valueLabel } from '../../rule-engine/value-label';
 import { assignNumber, numbersFor } from '../assign-numbers';
 import { OptionGroups } from '../option-groups';
 import { optionView } from '../option-view';
+import { useKeptPicks } from '../step-inputs';
 import { targetNote } from '../target-note';
 import { useOptionConfirmation } from '../use-option-confirmation';
 import { ChoiceColumns } from './choice-field.styled';
@@ -16,6 +17,7 @@ import { hasScoreCards, ScoreCards, type ScoreTargets } from './score-cards';
 const none = 'none';
 
 type NumberTargetsProps = ScoreTargets & {
+  choiceKey: string;
   label: string;
   state: ChoiceState | undefined;
   numbers: readonly number[];
@@ -26,6 +28,7 @@ type NumberTargetsProps = ScoreTargets & {
 };
 
 export function NumberTargets({
+  choiceKey,
   label,
   state,
   numbers,
@@ -40,7 +43,8 @@ export function NumberTargets({
   const { ask, wrap } = useOptionConfirmation();
   const { targets, pack } = context;
   const picked = Object.keys(assign);
-  const views = targets.map((id) => optionView({ id }, { state, picked }));
+  const kept = useKeptPicks()(choiceKey);
+  const views = targets.map((id) => optionView({ id }, { state, picked, kept }));
   const viewOf = (target: string) => views.find(({ id }) => id === target)!;
 
   const select = (target: string) => {

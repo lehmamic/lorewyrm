@@ -105,4 +105,5 @@ refused "Not found" mcp get_campaign {"campaignId":"<orchard>"}
 - Every section has its own button and says nothing after saving: `settle` before `reload`.
 - `Pitch` is an editor: check it with `text`, not with `value`.
 - `Undo` is there for 10 seconds.
-- The section `Books` belongs to `unlock-books.md`.
+- The section `Books` belongs to `unlock-books.md`, the section `Rule options` to `rule-options-and-additions.md`. It is only there when the
+  rule system has options.

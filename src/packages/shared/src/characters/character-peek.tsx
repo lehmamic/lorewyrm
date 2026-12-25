@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 import { AvatarSize } from '@lorewyrm/design-system';
-import type { CharacterDraft } from '@lorewyrm/plugin-api';
 
 import { CharacterSheet } from '../character-sheet/character-sheet';
 import { OwnBooksContext } from '../compendium/own-books-context';
@@ -13,7 +12,9 @@ import { characterPath } from '../routing/app-path';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
 import type { characterPeekQuery } from './__generated__/characterPeekQuery.graphql';
+import { AdditionsProvider } from './additions-context';
 import { CharacterAvatar } from './character-avatar';
+import { characterDraftOf } from './character-draft-of';
 import { CharacterFacts } from './character-facts';
 import { PeekCharacter, PeekIdentity } from './character-peek.styled';
 import { CharacterStatusBadge } from './character-status-badge';
@@ -51,6 +52,12 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
           draft {
             state
           }
+          additions {
+            entryId
+            role
+            note
+            isFromGameMaster
+          }
           ...characterAvatar_character
           ...characterFacts_character
         }
@@ -60,7 +67,11 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
     { fetchPolicy: 'store-and-network' },
   );
   const state = character?.state ?? character?.draft?.state;
-  const values = useMemo(() => (state ? (JSON.parse(state) as CharacterDraft) : null), [state]);
+  const additions = character?.additions;
+  const values = useMemo(
+    () => (state ? characterDraftOf(state, undefined, additions ?? []) : null),
+    [additions, state],
+  );
 
   if (!character) {
     return <PeekNotFound />;
@@ -89,7 +100,9 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
                     replacedEntries={rules.replacedEntries}
                   >
                     <OwnBooksContext value={true}>
-                      <CharacterSheet {...rules} character={values} headingLevel={3} />
+                      <AdditionsProvider value={character.additions}>
+                        <CharacterSheet {...rules} character={values} headingLevel={3} />
+                      </AdditionsProvider>
                     </OwnBooksContext>
                   </RuleEntriesProvider>
                 )

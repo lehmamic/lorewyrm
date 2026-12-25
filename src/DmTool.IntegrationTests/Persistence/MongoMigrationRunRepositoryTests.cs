@@ -152,6 +152,22 @@ public sealed class MongoMigrationRunRepositoryTests : IClassFixture<MongoFixtur
     }
 
     [Fact]
+    public async Task ABackupKeepsTheAdditionsForItsFingerprint()
+    {
+        var run = MigrationRunId.New();
+        var character = Ready();
+        character.AddAddition(CompendiumEntryId.From("dnd-2024:tongue:heron"), "speaker", "Marsh", true, Now);
+        var backup = CharacterBackup.Of(character);
+        var item = MigrationItem.Migrated(run, backup, character);
+        await _repository.SaveItemAsync(item, Token);
+
+        var stored = (await _repository.FindItemAsync(run, item.Subject, Token))!;
+
+        Assert.Equal(backup.Fingerprint, stored.Character!.Fingerprint);
+        Assert.Equal(backup.Additions, stored.Character.Additions);
+    }
+
+    [Fact]
     public async Task ExpiredItemsAreDeletedByAnIndex()
     {
         await new MigrationIndexes().CreateAsync(_database, Token);

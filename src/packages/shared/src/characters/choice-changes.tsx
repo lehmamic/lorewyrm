@@ -97,10 +97,10 @@ export function ChoiceChanges({
   const send = (key: string, selection: ChoiceSelection) =>
     enqueue(() => execute({ input: { id: characterId, key, selection: JSON.stringify(selection), locale }, locale }));
 
-  const save = async ({ choice, onSaved }: Asked, selection: ChoiceSelection) => {
+  const save = async ({ choice, openedAt, onSaved }: Asked, selection: ChoiceSelection) => {
     const former = character?.choices[choice.key] ?? {};
     await send(choice.key, selection);
-    setAsked(null);
+    setAsked((current) => (current?.openedAt === openedAt ? null : current));
     onSaved?.();
     const name = nameOf(choice);
     showUndo({ title: t`${name} changed`, onUndo: () => void send(choice.key, former).catch(showError) });

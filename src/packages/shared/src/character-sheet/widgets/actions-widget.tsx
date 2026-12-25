@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useId } from 'react';
+import { Fragment, useId } from 'react';
 
 import { Text, ToggleChipGroup, ToggleChipGroupItem } from '@lorewyrm/design-system';
 
@@ -35,36 +35,44 @@ import {
 import { ResourceUses } from './resource-uses';
 import { missingValue, type WidgetProps } from './widget-props';
 
-function Rolls({ action }: { action: ShownAction }) {
+function Damage({ text }: { text: string | null }) {
   const { t } = useLingui();
-  const { rollTypeLabel } = useRollLabels();
-  const [first] = action.checks;
-  const damage = damageText(action);
 
-  if (!first && !damage) {
+  return (
+    text && (
+      <ActionRoll>
+        <dt>{t`Damage`}</dt>
+        <dd>
+          <RollText>{text}</RollText>
+        </dd>
+      </ActionRoll>
+    )
+  );
+}
+
+function Rolls({ action }: { action: ShownAction }) {
+  const { rollTypeLabel } = useRollLabels();
+
+  if (action.checks.length === 0 && action.damage.length === 0) {
     return null;
   }
   return (
     <ActionRolls>
-      {action.checks.map((check) => (
-        <ActionRoll key={check.id}>
-          <dt>{rollTypeLabel(check.type)}</dt>
-          <dd>
-            <RollOutcome>
-              <RollText>{isImpossible(check.circumstance) ? missingValue : check.text}</RollText>
-              <RollMark circumstance={check.circumstance} />
-            </RollOutcome>
-          </dd>
-        </ActionRoll>
+      {action.checks.map(({ roll, damage }) => (
+        <Fragment key={roll.id}>
+          <ActionRoll>
+            <dt>{rollTypeLabel(roll.type)}</dt>
+            <dd>
+              <RollOutcome>
+                <RollText>{isImpossible(roll.circumstance) ? missingValue : roll.text}</RollText>
+                <RollMark circumstance={roll.circumstance} />
+              </RollOutcome>
+            </dd>
+          </ActionRoll>
+          <Damage text={damageText(damage, roll.circumstance)} />
+        </Fragment>
       ))}
-      {damage && (
-        <ActionRoll>
-          <dt>{t`Damage`}</dt>
-          <dd>
-            <RollText>{damage}</RollText>
-          </dd>
-        </ActionRoll>
-      )}
+      <Damage text={damageText(action.damage)} />
     </ActionRolls>
   );
 }

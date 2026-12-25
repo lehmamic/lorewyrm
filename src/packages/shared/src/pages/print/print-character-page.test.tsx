@@ -508,6 +508,8 @@ function setUpWatch({ at = path, bundle = watch, play = {} as CharacterPlay } = 
   });
 }
 
+const impossible = { tone: 'impossible' as const, label: 'Not possible', short: 'X', reason: 'No free hand' };
+
 function layOutLines() {
   const box = (bottom: number) => ({ bottom, right: 0 }) as DOMRect;
   const heightOf = (element: Element) => 20 * Math.max(1, Math.ceil((element.textContent ?? '').length / 100));
@@ -563,6 +565,37 @@ describe('Printing the actions of a character', () => {
     expect(itemOf('Whistle code').getByRole('img', { name: '3' }).childElementCount).toBe(3);
     expect(rowOf('Kindle')).toHaveTextContent(/Sparks12· Night's rest/);
     expect(itemOf('Kindle').queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['every roll', undefined, 'Attack +5Damage 1d6+3Attack +4Damage 1d6+1Damage 1d10'],
+    ['the other rolls when one is impossible', impossible, 'Attack +5Damage 1d6+3Attack —XDamage —Damage 1d10'],
+  ])('prints the damage of %s directly after its roll', async (_, circumstance, printed) => {
+    const actions = [{ id: 'flurry', label: { en: 'Flurry' }, rolls: ['main', 'burn', 'off'] }];
+    const attacks: RollDescription[] = [
+      { id: 'main', type: 'attack', text: '+5', damage: [{ id: 'main-hit', type: 'damage', text: '1d6+3' }] },
+      {
+        id: 'off',
+        type: 'attack',
+        text: '+4',
+        damage: [{ id: 'off-hit', type: 'damage', text: '1d6+1' }],
+        circumstance,
+      },
+      { id: 'burn', type: 'damage', text: '1d10' },
+    ];
+    setUp({
+      bundle: watch,
+      bundles: [watch],
+      compendium: [],
+      host: {
+        deriveStats: vi.fn(() => Promise.resolve({ values: {}, resources: {}, actions })),
+        describeRolls: vi.fn(() => Promise.resolve(attacks)),
+      },
+      character: { state: JSON.stringify(warden), calculation: null },
+    });
+    await findPrintable();
+
+    expect(screen.getByText('Flurry', { selector: 'li strong' }).closest('li')).toHaveTextContent(printed);
   });
 
   it('keeps an action that is higher than its whole block', async () => {

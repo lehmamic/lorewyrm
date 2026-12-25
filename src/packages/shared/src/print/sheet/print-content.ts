@@ -171,7 +171,7 @@ export function printedRolls(sources: readonly RollSource[], content: PrintSheet
       case 'attacks':
         return printedAttacks(content);
       case 'actions':
-        return actionItems(content).flatMap(({ action }) => action.checks);
+        return actionItems(content).flatMap(({ action }) => action.checks.map(({ roll }) => roll));
       default:
         return [];
     }

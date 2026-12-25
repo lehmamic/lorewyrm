@@ -5,11 +5,13 @@ import { isImpossible } from './roll-circumstance';
 import { damageOf, isAttackRoll, resourceOf, type SheetContent, type ShownResource } from './sheet-content';
 import { missingValue } from './widgets/widget-props';
 
+export type ShownCheck = { roll: RollDescription; damage: RollDescription[] };
+
 export type ShownAction = {
   id: string;
   name: string;
   group: string | null;
-  checks: RollDescription[];
+  checks: ShownCheck[];
   damage: RollDescription[];
   properties: string | null;
   description: string | null;
@@ -20,6 +22,10 @@ export type ShownAction = {
 export type ActionFilter =
   { kind: 'all' } | { kind: 'attack' } | { kind: 'group'; id: string } | { kind: 'other' } | { kind: 'limited' };
 
+function withoutRepeats(rolls: readonly RollDescription[]): RollDescription[] {
+  return rolls.filter((roll, index) => rolls.findIndex(({ id }) => id === roll.id) === index);
+}
+
 function shownAction(
   action: SheetAction,
   content: SheetContent,
@@ -28,11 +34,14 @@ function shownAction(
 ): ShownAction {
   const { rolls } = content.data;
   const referenced = (action.rolls ?? []).flatMap((id) => rolls.find((roll) => roll.id === id) ?? []);
-  const checks = referenced.filter(({ type }) => type !== 'damage');
-  const damage = [
-    ...referenced.filter(({ type }) => type === 'damage'),
-    ...checks.flatMap((check) => damageOf(check, rolls)),
-  ];
+  const named = referenced.filter(({ type }) => type === 'damage');
+  const checks = referenced
+    .filter(({ type }) => type !== 'damage')
+    .map((roll, _, { length }): ShownCheck => ({
+      roll,
+      damage: withoutRepeats([...(length === 1 ? named : []), ...damageOf(roll, rolls)]),
+    }));
+  const owned = new Set(checks.flatMap(({ damage }) => damage.map(({ id }) => id)));
   const notes = [...new Set(referenced.flatMap((roll) => roll.notes ?? []))].join(', ');
 
   return {
@@ -40,7 +49,7 @@ function shownAction(
     name: localize(action.label),
     group: groups.find(({ id }) => id === action.group)?.id ?? null,
     checks,
-    damage: damage.filter((roll, index) => damage.findIndex(({ id }) => id === roll.id) === index),
+    damage: withoutRepeats(named.filter(({ id }) => !owned.has(id))),
     properties: action.properties ? localize(action.properties) : notes || null,
     description: action.description ? localize(action.description) : null,
     resource: action.resource ? resourceOf(action.resource, content) : null,
@@ -56,13 +65,14 @@ export function shownActions(
   return (content.data.stats.actions ?? []).map((action) => shownAction(action, content, localize, groups));
 }
 
-export function damageText({ checks, damage }: ShownAction): string | null {
+export function damageText(
+  damage: readonly RollDescription[],
+  circumstance?: RollDescription['circumstance'],
+): string | null {
   if (damage.length === 0) {
     return null;
   }
-  return checks.some((check) => isImpossible(check.circumstance))
-    ? missingValue
-    : damage.map(({ text }) => text).join(' + ');
+  return isImpossible(circumstance) ? missingValue : damage.map(({ text }) => text).join(' + ');
 }
 
 export function filterValue(filter: ActionFilter): string {
@@ -74,7 +84,7 @@ export function matchesFilter(action: ShownAction, filter: ActionFilter): boolea
     case 'all':
       return true;
     case 'attack':
-      return action.checks.some((check) => isAttackRoll(check, action.damage));
+      return action.checks.some(({ roll, damage }) => isAttackRoll(roll, [...damage, ...action.damage]));
     case 'group':
       return action.group === filter.id;
     case 'other':

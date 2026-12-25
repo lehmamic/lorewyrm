@@ -10,6 +10,9 @@ const rolls: RollDescription[] = [
   { id: 'pot', type: 'save', entry: 'x:tool:pot', text: 'DC 12' },
   { id: 'pot-damage', type: 'damage', entry: 'x:tool:pot', text: '2d4' },
   { id: 'look', type: 'check', text: '+1' },
+  { id: 'ash', type: 'damage', text: '1d4' },
+  { id: 'dex', type: 'save', text: 'DC 13' },
+  { id: 'con', type: 'save', text: 'DC 14' },
 ];
 const english = (text: { en?: string }) => text.en!;
 
@@ -43,8 +46,30 @@ describe('Shown actions', () => {
       english,
     );
 
-    expect(hook).toMatchObject({ properties: 'Reach', damage: [{ text: '1d8' }], checks: [{ id: 'hook' }] });
-    expect(pot).toMatchObject({ properties: 'Thrown', damage: [{ id: 'pot-damage' }] });
+    expect(hook).toMatchObject({
+      properties: 'Reach',
+      checks: [{ roll: { id: 'hook' }, damage: [{ text: '1d8' }] }],
+    });
+    expect(pot).toMatchObject({ properties: 'Thrown', checks: [{ damage: [{ id: 'pot-damage' }] }] });
+  });
+
+  it('gives named damage to the only check, or keeps it apart when several checks could own it', () => {
+    const [single, several] = shownActions(
+      contentOf([
+        action('single', { rolls: ['pot-damage', 'look'] }),
+        action('several', { rolls: ['look', 'pot', 'pot-damage', 'ash'] }),
+      ]),
+      english,
+    );
+
+    expect(single).toMatchObject({ checks: [{ roll: { id: 'look' }, damage: [{ id: 'pot-damage' }] }], damage: [] });
+    expect(several).toMatchObject({
+      checks: [
+        { roll: { id: 'look' }, damage: [] },
+        { roll: { id: 'pot' }, damage: [{ id: 'pot-damage' }] },
+      ],
+      damage: [{ id: 'ash' }],
+    });
   });
 
   it('ignores unknown rolls, resources and groups and resources without a maximum', () => {
@@ -67,6 +92,16 @@ describe('Shown actions', () => {
     const [whistle] = shownActions(contentOf([action('whistle', { resource: 'breath' })], { breath: 9 }), english);
 
     expect(whistle!.resource).toEqual({ key: 'breath', max: 3, used: 3, recharge: 'rest' });
+  });
+
+  it('counts saves as an attack when the action has damage that belongs to no check', () => {
+    const [burst, calm] = shownActions(
+      contentOf([action('burst', { rolls: ['dex', 'con', 'ash'] }), action('calm', { rolls: ['dex', 'con'] })]),
+      english,
+    );
+
+    expect(matchesFilter(burst!, { kind: 'attack' })).toBe(true);
+    expect(matchesFilter(calm!, { kind: 'attack' })).toBe(false);
   });
 
   it('offers only filters with an entry, in their order, and an action under every one that fits', () => {

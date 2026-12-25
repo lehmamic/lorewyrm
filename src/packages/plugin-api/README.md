@@ -253,6 +253,7 @@ finished character. At any other time the player can change it too, with a hint 
 
 - Put it on a choice of an entry or of a step of the workflow of the kind `create`. The hook `options` may return it too. A choice that only
   another workflow offers cannot be changed.
+- A marked choice that the player left empty at creation is not offered later and cannot be changed.
 - The options of the choice cannot open further choices, because the dialog shows one choice only. `plugin test` and the upload refuse fixed
   options that grant a choice. An entry picked with `from` that has choices of its own is not checked: the change is then refused when a player
   makes it. So do not mark such a choice. What was chosen below a swapped out entry stays in the character and has no effect.

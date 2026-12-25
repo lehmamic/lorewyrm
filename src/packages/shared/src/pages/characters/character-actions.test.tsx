@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { TooltipProvider } from '@lorewyrm/design-system';
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
-import type { CharacterDraft, CharacterPlay, PluginBundle } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, CharacterPlay, PluginBundle, RollDescription, SheetAction } from '@lorewyrm/plugin-api';
 
 import type { PlayPatch } from '../../character-sheet/merge-patch';
 import { CharacterPeek } from '../../characters/character-peek';
@@ -14,6 +14,8 @@ import type { PluginHost } from '../../rule-engine/plugin-host';
 import { SideToolsProvider } from '../../side-tools/side-tools-provider';
 import { campaignFixture, type CharacterFixture, characterFixture, createFixtureApi } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
+import { type EntryFixture, entryFixture } from '../../test/compendium-fixtures';
+import { deferred } from '../../test/deferred';
 import { renderApp } from '../../test/render-app';
 import { createTestPluginHost, rulePluginFixture, testBundleWithPackEntries } from '../../test/test-plugin-host';
 
@@ -31,6 +33,8 @@ const warden: CharacterDraft = {
   entries: [{ id: 'cinder-watch:calling:warden' }],
 };
 
+const impossible = { tone: 'impossible' as const, label: 'Not possible', short: 'X', reason: 'No free hand' };
+
 type SetUp = {
   character?: Partial<CharacterFixture>;
   play?: CharacterPlay;
@@ -38,9 +42,20 @@ type SetUp = {
   locale?: Locale;
   bundle?: PluginBundle;
   routes?: RouteObject[];
+  compendium?: EntryFixture[];
+  untilAnswered?: Promise<void>;
 };
 
-function setUp({ character, play = {}, search = '', locale, bundle = watch, routes }: SetUp = {}) {
+function setUp({
+  character,
+  play = {},
+  search = '',
+  locale,
+  bundle = watch,
+  routes,
+  compendium,
+  untilAnswered,
+}: SetUp = {}) {
   const rulePlugin = rulePluginFixture(bundle);
   const characters = [
     characterFixture({
@@ -70,7 +85,11 @@ function setUp({ character, play = {}, search = '', locale, bundle = watch, rout
           characters,
         }),
       ],
-      onMutation,
+      compendium,
+      onMutation: async (...mutation) => {
+        await untilAnswered;
+        return onMutation!(...mutation);
+      },
     }),
   });
   const inputsOf = <T,>(mutation: string) =>
@@ -83,6 +102,27 @@ function setUp({ character, play = {}, search = '', locale, bundle = watch, rout
       selection: JSON.parse(selection) as unknown,
     }));
   return { ...app, user: userEvent.setup(), calls, fail, options, patches, changes };
+}
+
+function calculated(actions: SheetAction[], rolls: RollDescription[] = []): Partial<CharacterFixture> {
+  return {
+    calculation: {
+      __typename: 'CharacterCalculation',
+      pluginVersion: watch.manifest.version,
+      stats: JSON.stringify({ values: {}, resources: {}, actions }),
+      rolls: JSON.stringify(rolls),
+    },
+    lockedOptions: [
+      {
+        __typename: 'LockedOption',
+        entryId: 'cinder-watch:tool:locked',
+        name: 'Locked',
+        books: ['Sample Handbook'],
+        isChosen: true,
+        isItem: false,
+      },
+    ],
+  };
 }
 
 const action = (name: string) => screen.findByRole('listitem', { name });
@@ -100,6 +140,39 @@ describe('The actions of a character', () => {
     expect(within(await action('Keep low')).queryByRole('term')).not.toBeInTheDocument();
     expect(within(await action('Smoke pot')).getByText(/^DC \d+ Quickness$/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it.each([
+    ['every roll', undefined, ['+5', '1d6+3', '+4', '1d6+1', '1d10']],
+    ['the other rolls when one is impossible', impossible, ['+5', '1d6+3', expect.stringMatching(/^—/), '—', '1d10']],
+  ])('shows the damage of %s directly after its roll', async (_, circumstance, shown) => {
+    const rolls: RollDescription[] = [
+      { id: 'main', type: 'attack', text: '+5', damage: [{ id: 'main-hit', type: 'damage', text: '1d6+3' }] },
+      {
+        id: 'off',
+        type: 'attack',
+        text: '+4',
+        damage: [{ id: 'off-hit', type: 'damage', text: '1d6+1' }],
+        circumstance,
+      },
+      { id: 'burn', type: 'damage', text: '1d10' },
+    ];
+    setUp({
+      character: calculated([{ id: 'flurry', label: { en: 'Flurry' }, rolls: ['main', 'burn', 'off'] }], rolls),
+    });
+
+    const flurry = within(await action('Flurry'));
+    expect(flurry.getAllByRole('definition').map(({ textContent }) => textContent)).toEqual(shown);
+  });
+
+  it('opens the details of an entry that only an action of the stored calculation names', async () => {
+    const id = 'cinder-watch:tool:signal-lamp';
+    setUp({
+      character: calculated([{ id: 'signal', label: { en: 'Signal' }, entry: id }]),
+      compendium: [entryFixture({ id, systemId: 'cinder-watch', type: 'tool', name: 'Signal lamp', data: null })],
+    });
+
+    expect(await within(await action('Signal')).findByRole('button')).toBeInTheDocument();
   });
 
   it('filters the actions and keeps the filter in the URL', async () => {
@@ -230,6 +303,28 @@ describe('Changing a choice', () => {
       { key: 'create#watchword', selection: { options: ['keen'] } },
       { key: 'create#watchword', selection: { options: ['steady'] } },
     ]);
+  });
+
+  it('keeps another dialog open when an earlier save finishes', async () => {
+    const { promise, resolve } = deferred<void>();
+    const { user } = setUp({ untilAnswered: promise });
+
+    await user.click(await screen.findByRole('button', { name: 'Change choices' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Watchword' }));
+    const first = await dialog('Watchword');
+    await user.click(await first.findByRole('radio', { name: /Keen/ }));
+    await user.click(first.getByRole('button', { name: 'Save' }));
+    await user.click(first.getByRole('button', { name: 'Cancel' }));
+
+    await user.click(await screen.findByRole('button', { name: 'Change choices' }));
+    await user.click(await screen.findByRole('menuitem', { name: drills }));
+    const second = await dialog(drills);
+    await user.click(await second.findByRole('checkbox', { name: /Fire hook/ }));
+    resolve();
+
+    expect(await screen.findByText('Watchword changed')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: `Change ${drills}` })).toBeInTheDocument();
+    expect(second.getByRole('checkbox', { name: /Fire hook/ })).not.toBeChecked();
   });
 
   it('shows what the rule system refuses at the choice and saves nothing', async () => {

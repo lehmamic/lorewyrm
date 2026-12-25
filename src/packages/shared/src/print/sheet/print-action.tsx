@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+
 import { PrintMark, PrintMarkShape } from '@lorewyrm/design-system';
 
 import { damageText } from '../../character-sheet/actions';
@@ -42,10 +44,21 @@ function Uses({ uses: { name, max, rest } }: { uses: PrintUses }) {
   );
 }
 
+function Damage({ text }: { text: string | null }) {
+  const { rollTypeLabel } = useRollLabels();
+
+  return (
+    text && (
+      <PrintActionRoll>
+        <PrintActionTerm>{rollTypeLabel('damage')}</PrintActionTerm> <strong>{text}</strong>
+      </PrintActionRoll>
+    )
+  );
+}
+
 export function PrintAction({ item: { action, group, uses } }: { item: PrintActionItem }) {
   const { rollTypeLabel } = useRollLabels();
   const measures = useMeasures();
-  const damage = damageText(action);
 
   return (
     <PrintActionRoot>
@@ -55,18 +68,17 @@ export function PrintAction({ item: { action, group, uses } }: { item: PrintActi
           {group && <PrintActionGroup>{group}</PrintActionGroup>}
         </span>
         <PrintActionRolls>
-          {action.checks.map((check) => (
-            <PrintActionRoll key={check.id}>
-              <PrintActionTerm>{rollTypeLabel(check.type)}</PrintActionTerm>{' '}
-              <strong>{isImpossible(check.circumstance) ? missingValue : check.text}</strong>
-              <PrintRollShort circumstance={check.circumstance} />
-            </PrintActionRoll>
+          {action.checks.map(({ roll, damage }) => (
+            <Fragment key={roll.id}>
+              <PrintActionRoll>
+                <PrintActionTerm>{rollTypeLabel(roll.type)}</PrintActionTerm>{' '}
+                <strong>{isImpossible(roll.circumstance) ? missingValue : roll.text}</strong>
+                <PrintRollShort circumstance={roll.circumstance} />
+              </PrintActionRoll>
+              <Damage text={damageText(damage, roll.circumstance)} />
+            </Fragment>
           ))}
-          {damage && (
-            <PrintActionRoll>
-              <PrintActionTerm>{rollTypeLabel('damage')}</PrintActionTerm> <strong>{damage}</strong>
-            </PrintActionRoll>
-          )}
+          <Damage text={damageText(action.damage)} />
         </PrintActionRolls>
       </PrintActionHead>
       {action.properties && <PrintActionProperties>{measures.text(action.properties)}</PrintActionProperties>}

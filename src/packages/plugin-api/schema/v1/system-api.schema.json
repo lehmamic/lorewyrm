@@ -1267,6 +1267,35 @@
           "type": "array",
           "items": { "$ref": "#/$defs/SheetRest" },
           "minItems": 1
+        },
+        "header": { "$ref": "#/$defs/SheetHeader" }
+      }
+    },
+    "SheetHeader": {
+      "description": "Places sections of this sheet in the header above all others. Each value is the id of a section. A placed section ignores its area, cannot be on a tab and takes one place only. API 1.19.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "identity": {
+          "$ref": "#/$defs/Slug",
+          "description": "One line about who the character is. Takes fields of the widgets text, entries and number."
+        },
+        "progress": { "$ref": "#/$defs/Slug", "description": "The way to the next level." },
+        "hitPoints": {
+          "$ref": "#/$defs/Slug",
+          "description": "Section with exactly one field of the widget hit-points. Its other fields stand in the same card."
+        },
+        "atZero": {
+          "$ref": "#/$defs/Slug",
+          "description": "Replaces the card of the hit points while they are 0. Needs hitPoints."
+        },
+        "core": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Slug" },
+          "minItems": 1,
+          "maxItems": 4,
+          "description": "The most important values, conditions and toggles."
         }
       }
     },

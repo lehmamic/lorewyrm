@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { packReferenceErrors } from './pack-references.ts';
 import { findPluginDirectories } from './testing/repository.ts';
-import type { SheetField, SheetSection, Workflow } from './v1/schema-types.ts';
+import type { SheetField, SheetHeader, SheetSection, Workflow } from './v1/schema-types.ts';
 
 const label = { en: 'Label' };
 const field: SheetField = { id: 'str', widget: 'stat', bind: 'values.str' };
@@ -38,6 +38,70 @@ describe('packReferenceErrors', () => {
       "sheet section 'main' is on the unknown tab 'b'",
       "field 'str' of sheet section 'main' needs an action of type pool",
     ]);
+  });
+
+  const points: SheetField = { id: 'hp', widget: 'hit-points', bind: 'resources.hitPoints' };
+  const headerSections: SheetSection[] = [
+    {
+      id: 'who',
+      label,
+      fields: [
+        { id: 'folk', widget: 'entries', bind: 'entries.folk' },
+        { id: 'motto', widget: 'text', bind: 'texts.motto' },
+        { id: 'rank', widget: 'number', bind: 'values.rank' },
+      ],
+    },
+    { id: 'growth', label, fields: [{ id: 'xp', widget: 'number', bind: 'values.xp' }] },
+    { id: 'health', label, fields: [points, { id: 'dice', widget: 'resource', bind: 'resources.dice' }] },
+    { id: 'twin', label, fields: [points, { ...points, id: 'spare' }] },
+    { id: 'dying', label, fields: [{ id: 'marks', widget: 'resource-list', bind: 'resources.marks' }] },
+    { id: 'more', label, fields: [{ id: 'grit', widget: 'stat', bind: 'values.grit' }] },
+    { id: 'away', label, tab: 'extra', fields: [{ id: 'note', widget: 'markdown', bind: 'texts.note' }] },
+  ];
+  const headerErrorsOf = (header: SheetHeader) =>
+    packReferenceErrors({
+      entries: [],
+      values: { hitPoints: { label } },
+      sheet: { header, tabs: [{ id: 'extra', label }], sections: headerSections },
+    });
+  const onlyOneField = (id: string) =>
+    `sheet section '${id}' is in the sheet header at hitPoints and needs exactly one field of the widget hit-points`;
+
+  it.each<[string, SheetHeader, string[]]>([
+    [
+      'a header with every place',
+      { identity: 'who', progress: 'growth', hitPoints: 'health', atZero: 'dying', core: ['more'] },
+      [],
+    ],
+    ['a header with one place', { core: ['more'] }, []],
+    ['an unknown section', { progress: 'gone' }, ["sheet header places the unknown section 'gone'"]],
+    ['a section on a tab', { core: ['away'] }, ["sheet section 'away' is in the sheet header and cannot be on a tab"]],
+    [
+      'a section in two places',
+      { progress: 'more', core: ['more'] },
+      ["sheet section 'more' is placed twice in the sheet header"],
+    ],
+    [
+      'a section twice in core',
+      { core: ['more', 'more'] },
+      ["sheet section 'more' is placed twice in the sheet header"],
+    ],
+    ['hit points without a hit point field', { hitPoints: 'who' }, [onlyOneField('who')]],
+    ['hit points with two hit point fields', { hitPoints: 'twin' }, [onlyOneField('twin')]],
+    [
+      'atZero without hitPoints',
+      { atZero: 'dying' },
+      ["sheet section 'dying' is in the sheet header at atZero, which needs hitPoints"],
+    ],
+    [
+      'an identity field of an unsuitable widget',
+      { identity: 'more' },
+      [
+        "field 'grit' of sheet section 'more' is in the sheet header at identity, which takes only text, entries and number",
+      ],
+    ],
+  ])('checks %s', (_, header, errors) => {
+    expect(headerErrorsOf(header)).toEqual(errors);
   });
 
   it('names print blocks that are declared twice or stand outside their page', () => {

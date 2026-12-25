@@ -1,4 +1,4 @@
-import type { GoldenCase, PluginOperation, PluginPack } from '@lorewyrm/plugin-api';
+import type { GoldenCase, PluginOperation, PluginPack, SheetHeader } from '@lorewyrm/plugin-api';
 import { type GoldenOutcome, runGoldenCases } from '@lorewyrm/plugin-api/testing';
 
 import { type InspectedPackage, textIn } from './inspected-package.ts';
@@ -11,7 +11,7 @@ export type OperationResult = {
 export type PluginFunctions = {
   hasRun: boolean;
   operations: OperationResult[];
-  tabs: { label: string; sections: { label: string; fields: string[] }[] }[];
+  tabs: { label: string; sections: { label: string; headerPlace?: string; fields: string[] }[] }[];
   workflows: { label: string; kind: string; steps: { label: string; kind: string }[] }[];
   values: { key: string; label: string; range: string; initial?: number }[];
   statblockFields: { label: string; widget: string }[];
@@ -59,6 +59,10 @@ function operationResults(golden: GoldenCase[], outcomes: GoldenOutcome[] | stri
   }));
 }
 
+function headerPlace(header: SheetHeader | undefined, sectionId: string): string | undefined {
+  return Object.entries(header ?? {}).find(([, placed]) => [placed].flat().includes(sectionId))?.[0];
+}
+
 function sheetTabs({ sheet }: PluginPack): PluginFunctions['tabs'] {
   const sections = sheet?.sections ?? [];
   const groups = [{ id: undefined, label: 'Always visible' }, ...(sheet?.tabs ?? [])];
@@ -69,6 +73,7 @@ function sheetTabs({ sheet }: PluginPack): PluginFunctions['tabs'] {
         .filter((section) => section.tab === tab.id)
         .map((section) => ({
           label: textIn(section.label),
+          headerPlace: headerPlace(sheet?.header, section.id),
           fields: section.fields.map((field) => `${textIn(field.label) || field.id} (${field.widget})`),
         })),
     }))

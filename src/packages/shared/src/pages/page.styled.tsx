@@ -21,6 +21,14 @@ export const PageActions = styled.div`
   gap: var(--space-2);
 `;
 
+export const PageStatus = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+`;
+
 export const PageDescription = styled.p`
   margin: 0;
   color: var(--muted);

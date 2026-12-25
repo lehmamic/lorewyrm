@@ -2,23 +2,15 @@ import { useLingui } from '@lingui/react/macro';
 
 import { Progress, Text, TextColor, TextSize, Tone } from '@lorewyrm/design-system';
 
-import { boundKey, boundNumber } from '../bind-value';
-import { useSheetPlay } from '../sheet-play';
+import { useExperience } from '../use-experience';
+import { AddExperience } from './add-experience';
 import { ProgressPanel, ProgressRow, ProgressTitle } from './experience-widget.styled';
-import { ValuePopover } from './value-popover';
 import type { WidgetProps } from './widget-props';
 
-export function ExperienceWidget({ field, label, source, character }: WidgetProps) {
-  const { t, i18n } = useLingui();
-  const play = useSheetPlay();
-  const key = boundKey(field.bind);
-  const level = boundNumber('values.level', source) ?? character.level ?? 1;
-  const points = boundNumber(field.bind, source) ?? 0;
-  const start = boundNumber(`${field.bind}.current`, source) ?? 0;
-  const next = boundNumber(field.max, source);
-  const hasNext = next !== null && next > start;
-  const reached = i18n.number(points);
-  const needed = i18n.number(next ?? 0);
+export function ExperienceWidget(props: WidgetProps) {
+  const { t } = useLingui();
+  const { level, points, start, next, hasNext, reached, needed, add } = useExperience(props);
+  const { label } = props;
 
   return (
     <ProgressPanel>
@@ -28,15 +20,7 @@ export function ExperienceWidget({ field, label, source, character }: WidgetProp
           <Text size={TextSize.Small} color={TextColor.Muted}>
             {hasNext ? t`${reached} of ${needed} XP` : t`${reached} XP`}
           </Text>
-          {play && (
-            <ValuePopover
-              label={t`Add experience`}
-              fieldLabel={label}
-              value={null}
-              submitLabel={t`Add`}
-              onSubmit={(added) => play.change({ values: { [key]: Math.max(0, points + added) || null } })}
-            />
-          )}
+          {add && <AddExperience label={label} onAdd={add} />}
         </ProgressRow>
       </ProgressRow>
       {hasNext && (

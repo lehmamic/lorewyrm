@@ -19,23 +19,25 @@ import type { CharacterSheetData } from './use-character-sheet';
 
 export type SheetSectionLevel = 2 | 3 | 4 | 5;
 
-type SheetSectionProps = {
-  section: SheetSectionData;
-  level: SheetSectionLevel;
-  isDense?: boolean;
+export type SheetContext = {
   pack: PluginPack;
   pluginId: string;
   character: CharacterDraft;
   data: CharacterSheetData;
 };
 
+type SheetSectionFieldsProps = SheetContext & {
+  section: SheetSectionData;
+  fields: readonly SheetFieldData[];
+  isDense?: boolean;
+};
+
+type SheetSectionProps = SheetContext & { section: SheetSectionData; level: SheetSectionLevel; isDense?: boolean };
+
 const isFilled = (fields: readonly SheetFieldData[]) => fields.length > 0;
 
-export function SheetSection({ section, level, isDense = false, ...context }: SheetSectionProps) {
+export function SheetSectionFields({ section, fields, isDense = false, ...context }: SheetSectionFieldsProps) {
   const localize = useLocalize();
-  const headingId = useId();
-  const find = useFindEntry(context.pack);
-  const fields = shownFields(section.fields, { character: context.character, data: context.data, find });
 
   const isOfAbilities = fields.every(({ widget }) => widget === 'ability');
   const half = Math.ceil(fields.length / 2);
@@ -43,6 +45,23 @@ export function SheetSection({ section, level, isDense = false, ...context }: Sh
     ? [fields.slice(0, half), fields.slice(half)].filter(isFilled)
     : fields.map((one) => [one]);
   const field = (one: SheetFieldData) => <SheetField key={one.id} field={one} isDense={isDense} {...context} />;
+
+  return (
+    <SectionFields $layout={isOfAbilities ? 'stacks' : (section.layout ?? 'grid')} $isDense={isDense}>
+      <SectionLabelProvider value={localize(section.label)}>
+        {stacks.map((stack) =>
+          stack.length === 1 ? field(stack[0]!) : <FieldStack key={stack[0]!.id}>{stack.map(field)}</FieldStack>,
+        )}
+      </SectionLabelProvider>
+    </SectionFields>
+  );
+}
+
+export function SheetSection({ section, level, isDense = false, ...context }: SheetSectionProps) {
+  const localize = useLocalize();
+  const headingId = useId();
+  const find = useFindEntry(context.pack);
+  const fields = shownFields(section.fields, { character: context.character, data: context.data, find });
 
   return (
     <SectionRoot aria-labelledby={headingId}>
@@ -54,13 +73,7 @@ export function SheetSection({ section, level, isDense = false, ...context }: Sh
           {localize(section.description)}
         </Text>
       )}
-      <SectionFields $layout={isOfAbilities ? 'stacks' : (section.layout ?? 'grid')} $isDense={isDense}>
-        <SectionLabelProvider value={localize(section.label)}>
-          {stacks.map((stack) =>
-            stack.length === 1 ? field(stack[0]!) : <FieldStack key={stack[0]!.id}>{stack.map(field)}</FieldStack>,
-          )}
-        </SectionLabelProvider>
-      </SectionFields>
+      <SheetSectionFields section={section} fields={fields} isDense={isDense} {...context} />
     </SectionRoot>
   );
 }

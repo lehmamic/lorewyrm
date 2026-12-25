@@ -6,6 +6,7 @@ import { Link } from 'react-router';
 import { Alert, AvatarSize, Text, TextColor, TextSize, Tone } from '@lorewyrm/design-system';
 import type { CharacterDraft, CharacterPlay, DerivedStats, PluginPack } from '@lorewyrm/plugin-api';
 
+import { placedSectionIds } from '../character-sheet/header/place-sections';
 import { SheetSection } from '../character-sheet/sheet-section';
 import { CharacterAvatar } from '../characters/character-avatar';
 import { CharacterStatus } from '../characters/character-status';
@@ -20,7 +21,10 @@ type KeyValuesProps = LoadedRules & { level: 4 | 5; state: string; play: string 
 
 function keySections(pack: PluginPack) {
   const previewed = new Set(pack.workflows?.flatMap(({ preview }) => preview ?? []));
-  return (pack.sheet?.sections ?? []).filter(({ id, area }) => area === 'header' && previewed.has(id));
+  const placed = new Set(placedSectionIds(pack.sheet?.header));
+  return (pack.sheet?.sections ?? []).filter(
+    ({ id, area }) => (area === 'header' || placed.has(id)) && previewed.has(id),
+  );
 }
 
 function KeyValues({ level, pack, pluginId, state, play, stats }: KeyValuesProps) {

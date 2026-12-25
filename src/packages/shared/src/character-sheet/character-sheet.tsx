@@ -31,6 +31,8 @@ import {
   SheetStart,
   TabsScroller,
 } from './character-sheet.styled';
+import { CharacterHeader } from './header/character-header';
+import { placeSections } from './header/place-sections';
 import { RestActions } from './rest-actions';
 import { shownFields, usedEntries } from './sheet-content';
 import { SheetSection, type SheetSectionLevel } from './sheet-section';
@@ -74,13 +76,14 @@ export function CharacterSheet({
   const sections = pack.sheet.sections.filter(
     (section) => shownFields(section.fields, { character, data, find }).length > 0,
   );
-  const tabs = (pack.sheet.tabs ?? []).filter((tab) => sections.some((section) => section.tab === tab.id));
+  const { header: placed, others } = placeSections(pack.sheet, sections);
+  const tabs = (pack.sheet.tabs ?? []).filter((tab) => others.some((section) => section.tab === tab.id));
   const firstTab = tabs[0]?.id;
   const requestedTab = onTabChange ? activeTab : ownTab;
   const shownTab = tabs.find((tab) => tab.id === requestedTab)?.id ?? firstTab;
   const changeTab = onTabChange ?? setOwnTab;
   const inArea = (area: NonNullable<SheetSectionData['area']>) =>
-    sections.filter((section) => !section.tab && (section.area ?? 'main') === area);
+    others.filter((section) => !section.tab && (section.area ?? 'main') === area);
   const header = inArea('header');
   const start = inArea('start');
   const side = inArea('side');
@@ -118,13 +121,15 @@ export function CharacterSheet({
           </TabsScroller>
           {tabs.map((tab) => (
             <TabsContent key={tab.id} value={tab.id}>
-              <SheetPanel>{render(sections.filter((section) => section.tab === tab.id))}</SheetPanel>
+              <SheetPanel>{render(others.filter((section) => section.tab === tab.id))}</SheetPanel>
             </TabsContent>
           ))}
         </Tabs>
       )}
     </SheetMain>
   );
+
+  const rests = <RestActions pack={pack} character={character} stats={data.stats} />;
 
   return (
     <PluginDisplay theme={pack.theme}>
@@ -136,7 +141,19 @@ export function CharacterSheet({
             description={t`Calculated values are missing until the character is complete.`}
           />
         )}
-        <RestActions pack={pack} character={character} stats={data.stats} />
+        {placed ? (
+          <CharacterHeader
+            header={placed}
+            level={headingLevel}
+            rests={rests}
+            pack={pack}
+            pluginId={pluginId}
+            character={character}
+            data={data}
+          />
+        ) : (
+          rests
+        )}
         {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
         {start.length > 0 ? (
           <SheetColumns>

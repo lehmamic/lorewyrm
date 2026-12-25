@@ -1,0 +1,272 @@
+{
+  "entries": [
+    {
+      "id": "tidewardens:folk:reedfolk",
+      "type": "folk",
+      "name": { "en": "Reedfolk", "de": "Schilfvolk" },
+      "description": {
+        "en": "Raised in the stilt villages of the marsh.",
+        "de": "Aufgewachsen in den Pfahldörfern der Marsch."
+      },
+      "data": { "vigor": 10, "stride": 6, "tide": 2, "darkSight": 1 }
+    },
+    {
+      "id": "tidewardens:folk:shellfolk",
+      "type": "folk",
+      "name": { "en": "Shellfolk", "de": "Muschelvolk" },
+      "description": { "en": "Slow, patient and hard to crack.", "de": "Langsam, geduldig und schwer zu knacken." },
+      "data": { "vigor": 12, "stride": 5, "tide": 1, "darkSight": 2 }
+    },
+    {
+      "id": "tidewardens:calling:lamplighter",
+      "type": "calling",
+      "name": { "en": "Lamplighter", "de": "Laternenwärter" },
+      "description": {
+        "en": "Keeps the lights above the sunken roofs.",
+        "de": "Hält die Lichter über den versunkenen Dächern am Brennen."
+      },
+      "data": { "vigorPerLevel": 6, "reserveSides": 8, "grit": 2, "wits": 2 }
+    },
+    {
+      "id": "tidewardens:calling:netmender",
+      "type": "calling",
+      "name": { "en": "Netmender", "de": "Netzflicker" },
+      "description": {
+        "en": "Pulls people and things out of the water.",
+        "de": "Zieht Leute und Dinge aus dem Wasser."
+      },
+      "data": { "vigorPerLevel": 8, "reserveSides": 10, "grit": 3, "wits": 1 }
+    },
+    {
+      "id": "tidewardens:path:salt-road",
+      "type": "path",
+      "name": { "en": "Salt Road", "de": "Salzweg" },
+      "description": { "en": "Walks the causeways at low water.", "de": "Geht bei Ebbe über die alten Dämme." },
+      "data": { "wits": 1 }
+    },
+    {
+      "id": "tidewardens:path:bell-shore",
+      "type": "path",
+      "name": { "en": "Bell Shore", "de": "Glockenufer" },
+      "description": { "en": "Listens for the drowned bells.", "de": "Lauscht auf die versunkenen Glocken." },
+      "data": { "wits": 0 }
+    },
+    {
+      "id": "tidewardens:condition:soaked",
+      "type": "condition",
+      "name": { "en": "Soaked", "de": "Durchnässt" },
+      "description": {
+        "en": "Every step is heavy. A night's rest dries one level.",
+        "de": "Jeder Schritt ist schwer. Eine Nachtruhe trocknet eine Stufe."
+      }
+    },
+    {
+      "id": "tidewardens:condition:chilled",
+      "type": "condition",
+      "name": { "en": "Chilled", "de": "Durchgefroren" },
+      "description": {
+        "en": "The cold of the deep sits in the bones.",
+        "de": "Die Kälte der Tiefe sitzt in den Knochen."
+      }
+    },
+    {
+      "id": "tidewardens:condition:lost",
+      "type": "condition",
+      "name": { "en": "Lost", "de": "Verirrt" },
+      "description": { "en": "The fog hides every landmark.", "de": "Der Nebel verschluckt jede Landmarke." }
+    },
+    {
+      "id": "tidewardens:condition:hushed",
+      "type": "condition",
+      "name": { "en": "Hushed", "de": "Verstummt" },
+      "description": { "en": "No sound comes out.", "de": "Es kommt kein Ton heraus." }
+    }
+  ],
+  "values": {
+    "level": { "label": { "en": "Level", "de": "Stufe" } },
+    "grit": { "label": { "en": "Grit", "de": "Zähigkeit" }, "min": 0, "max": 9 },
+    "wits": { "label": { "en": "Wits", "de": "Verstand" }, "min": 0, "max": 9 },
+    "tide": { "label": { "en": "Tide sense", "de": "Flutgespür" }, "min": 0, "max": 9 },
+    "ward": { "label": { "en": "Ward", "de": "Schutz" }, "min": 0, "max": 30 },
+    "stride": { "label": { "en": "Stride", "de": "Schritte" }, "min": 0, "max": 20 },
+    "initiative": { "label": { "en": "Initiative", "de": "Initiative" } },
+    "vigor": { "label": { "en": "Vigor", "de": "Lebenskraft" } },
+    "vigor.temp": { "label": { "en": "Temporary vigor", "de": "Temporäre Lebenskraft" } },
+    "reserves": { "label": { "en": "Reserve dice", "de": "Reservewürfel" } },
+    "reserveDie.sides": { "label": { "en": "Sides of the reserve die", "de": "Seiten des Reservewürfels" } },
+    "omens": { "label": { "en": "Omens", "de": "Vorzeichen" } },
+    "omens.lanterns": { "label": { "en": "Lanterns ashore", "de": "Lichter am Ufer" } },
+    "omens.depths": { "label": { "en": "Calls from below", "de": "Rufe aus der Tiefe" } },
+    "experience": { "label": { "en": "Experience", "de": "Erfahrung" }, "min": 0 },
+    "lanternLit": { "label": { "en": "Lantern lit", "de": "Laterne brennt" }, "min": 0, "max": 1 },
+    "sight.fog": { "label": { "en": "Through fog", "de": "Durch Nebel" } },
+    "sight.night": { "label": { "en": "At night", "de": "Bei Nacht" } }
+  },
+  "sheet": {
+    "header": {
+      "identity": "who",
+      "progress": "growth",
+      "hitPoints": "health",
+      "atZero": "last-light",
+      "core": ["measures", "state"]
+    },
+    "tabs": [{ "id": "journal", "label": { "en": "Journal", "de": "Logbuch" } }],
+    "sections": [
+      {
+        "id": "who",
+        "label": { "en": "Who you are", "de": "Wer du bist" },
+        "fields": [
+          { "id": "folk", "widget": "entries", "bind": "entries:folk", "label": { "en": "Folk", "de": "Volk" } },
+          {
+            "id": "calling",
+            "widget": "text",
+            "bind": "texts.calling",
+            "label": { "en": "Calling", "de": "Berufung" }
+          },
+          { "id": "level", "widget": "number", "bind": "values.level" }
+        ]
+      },
+      {
+        "id": "growth",
+        "label": { "en": "Growth", "de": "Fortschritt" },
+        "fields": [
+          { "id": "experience", "widget": "experience", "bind": "values.experience", "max": "values.experience.next" }
+        ]
+      },
+      {
+        "id": "health",
+        "label": { "en": "Vigor", "de": "Lebenskraft" },
+        "fields": [
+          { "id": "vigor", "widget": "hit-points", "bind": "resources.vigor", "edit": "override" },
+          { "id": "reserves", "widget": "resource-list", "bind": "resources.reserves" }
+        ]
+      },
+      {
+        "id": "last-light",
+        "label": { "en": "Last light", "de": "Letztes Licht" },
+        "fields": [{ "id": "omens", "widget": "resource-list", "bind": "resources.omens", "marks": true }]
+      },
+      {
+        "id": "measures",
+        "label": { "en": "Measures", "de": "Werte" },
+        "layout": "grid",
+        "fields": [
+          { "id": "grit", "widget": "stat", "bind": "values.grit" },
+          { "id": "wits", "widget": "stat", "bind": "values.wits" },
+          { "id": "tide", "widget": "stat", "bind": "values.tide" },
+          { "id": "ward", "widget": "number", "bind": "values.ward", "edit": "override" },
+          { "id": "stride", "widget": "number", "bind": "values.stride" }
+        ]
+      },
+      {
+        "id": "state",
+        "label": { "en": "State", "de": "Zustand" },
+        "fields": [
+          { "id": "lantern", "widget": "toggle", "bind": "values.lanternLit" },
+          {
+            "id": "conditions",
+            "widget": "conditions",
+            "bind": "conditions",
+            "label": { "en": "Conditions", "de": "Zustände" },
+            "from": { "types": ["condition"] },
+            "levels": { "tidewardens:condition:soaked": 3, "tidewardens:condition:chilled": 2 }
+          }
+        ]
+      },
+      {
+        "id": "oath",
+        "label": { "en": "Oath", "de": "Eid" },
+        "area": "header",
+        "fields": [
+          { "id": "oath", "widget": "text", "bind": "texts.oath", "label": { "en": "Sworn words", "de": "Schwur" } }
+        ]
+      },
+      {
+        "id": "sight",
+        "label": { "en": "Sight", "de": "Sicht" },
+        "area": "side",
+        "fields": [{ "id": "sight", "widget": "value-list", "bind": "values.sight" }]
+      },
+      {
+        "id": "bearing",
+        "label": { "en": "Bearing", "de": "Herkunft" },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "calling",
+            "widget": "entries",
+            "bind": "entries:calling",
+            "label": { "en": "Calling", "de": "Berufung" }
+          },
+          { "id": "path", "widget": "entries", "bind": "entries:path", "label": { "en": "Path", "de": "Pfad" } }
+        ]
+      },
+      {
+        "id": "logbook",
+        "label": { "en": "Logbook", "de": "Aufzeichnungen" },
+        "tab": "journal",
+        "fields": [{ "id": "notes", "widget": "notes", "bind": "notes", "label": { "en": "Notes", "de": "Notizen" } }]
+      }
+    ],
+    "rests": [
+      {
+        "id": "breather",
+        "label": { "en": "Breather", "de": "Verschnaufpause" },
+        "description": {
+          "en": "An hour by the fire. Spend reserve dice to regain vigor.",
+          "de": "Eine Stunde am Feuer. Mit Reservewürfeln bekommst du Lebenskraft zurück."
+        },
+        "recharge": ["short-rest"],
+        "spend": { "resource": "reserves", "restores": "vigor", "sides": "reserveDie.sides", "bonus": "grit" }
+      },
+      {
+        "id": "night",
+        "label": { "en": "Night ashore", "de": "Nacht an Land" },
+        "description": {
+          "en": "A full night on dry ground. Everything comes back.",
+          "de": "Eine ganze Nacht auf trockenem Boden. Alles kommt zurück."
+        },
+        "recharge": ["short-rest", "long-rest"],
+        "clears": ["vigor.temp"],
+        "lowersConditions": ["tidewardens:condition:soaked"]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": { "en": "Swear in a warden", "de": "Wächter vereidigen" },
+      "preview": ["health"],
+      "steps": [
+        {
+          "id": "folk",
+          "kind": "select-entry",
+          "label": { "en": "Folk", "de": "Volk" },
+          "entries": { "types": ["folk"] }
+        },
+        {
+          "id": "calling",
+          "kind": "select-entry",
+          "label": { "en": "Calling", "de": "Berufung" },
+          "entries": { "types": ["calling"] }
+        },
+        {
+          "id": "path",
+          "kind": "select-entry",
+          "label": { "en": "Path", "de": "Pfad" },
+          "entries": { "types": ["path"] }
+        },
+        { "id": "review", "kind": "review", "label": { "en": "Review", "de": "Übersicht" } }
+      ]
+    },
+    {
+      "id": "level-up",
+      "kind": "advance",
+      "label": { "en": "Level up", "de": "Stufenaufstieg" },
+      "when": { "not": { "value": "level", "min": 5 } },
+      "steps": [{ "id": "review", "kind": "review", "label": { "en": "Review", "de": "Übersicht" } }]
+    }
+  ],
+  "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "vigor" }
+}

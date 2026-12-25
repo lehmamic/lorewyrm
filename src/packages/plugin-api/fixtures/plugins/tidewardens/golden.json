@@ -1,0 +1,326 @@
+[
+  {
+    "name": "a new warden",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "tidewardens",
+      "level": 1,
+      "values": {},
+      "choices": {},
+      "entries": [
+        {
+          "id": "tidewardens:folk:reedfolk"
+        },
+        {
+          "id": "tidewardens:calling:lamplighter"
+        },
+        {
+          "id": "tidewardens:path:salt-road"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "grit": 2,
+        "wits": 3,
+        "tide": 2,
+        "ward": 13,
+        "stride": 6,
+        "initiative": 3,
+        "reserveDie.sides": 8,
+        "experience.current": 0,
+        "experience.next": 10,
+        "sight.fog": 2,
+        "sight.night": 1
+      },
+      "resources": {
+        "vigor": {
+          "max": 10,
+          "recharge": "long-rest"
+        },
+        "reserves": {
+          "max": 1,
+          "recharge": "long-rest"
+        },
+        "omens.lanterns": {
+          "max": 3,
+          "recharge": "long-rest"
+        },
+        "omens.depths": {
+          "max": 3,
+          "recharge": "long-rest"
+        }
+      },
+      "texts": {
+        "calling": {
+          "en": "Lamplighter of the Salt Road",
+          "de": "Laternenwärter vom Salzweg"
+        },
+        "oath": {
+          "en": "No light goes out while I stand.",
+          "de": "Kein Licht erlischt, solange ich stehe."
+        }
+      }
+    }
+  },
+  {
+    "name": "a warden of the highest level with a changed ward",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "tidewardens",
+      "level": 5,
+      "values": {},
+      "choices": {},
+      "entries": [
+        {
+          "id": "tidewardens:folk:shellfolk"
+        },
+        {
+          "id": "tidewardens:calling:netmender"
+        },
+        {
+          "id": "tidewardens:path:bell-shore"
+        }
+      ],
+      "play": {
+        "values": {
+          "experience": 80,
+          "lanternLit": 1
+        },
+        "overrides": {
+          "ward": 14
+        }
+      }
+    },
+    "expected": {
+      "values": {
+        "grit": 3,
+        "wits": 1,
+        "tide": 1,
+        "ward": 14,
+        "stride": 5,
+        "initiative": 1,
+        "reserveDie.sides": 10,
+        "experience.current": 70,
+        "sight.fog": 1,
+        "sight.night": 2
+      },
+      "resources": {
+        "vigor": {
+          "max": 44,
+          "recharge": "long-rest"
+        },
+        "reserves": {
+          "max": 5,
+          "recharge": "long-rest"
+        },
+        "omens.lanterns": {
+          "max": 3,
+          "recharge": "long-rest"
+        },
+        "omens.depths": {
+          "max": 3,
+          "recharge": "long-rest"
+        }
+      },
+      "texts": {
+        "calling": {
+          "en": "Netmender of the Bell Shore",
+          "de": "Netzflicker vom Glockenufer"
+        },
+        "oath": {
+          "en": "No light goes out while I stand.",
+          "de": "Kein Licht erlischt, solange ich stehe."
+        }
+      }
+    }
+  },
+  {
+    "name": "a warden at no vigor with omens and a condition",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "tidewardens",
+      "level": 2,
+      "values": {},
+      "choices": {},
+      "entries": [
+        {
+          "id": "tidewardens:folk:reedfolk"
+        },
+        {
+          "id": "tidewardens:calling:lamplighter"
+        },
+        {
+          "id": "tidewardens:path:salt-road"
+        }
+      ],
+      "play": {
+        "used": {
+          "vigor": 16,
+          "omens.lanterns": 1,
+          "omens.depths": 2
+        },
+        "conditions": {
+          "tidewardens:condition:soaked": 2
+        }
+      }
+    },
+    "expected": {
+      "values": {
+        "grit": 2,
+        "wits": 3,
+        "tide": 2,
+        "ward": 13,
+        "stride": 6,
+        "initiative": 3,
+        "reserveDie.sides": 8,
+        "experience.current": 10,
+        "experience.next": 25,
+        "sight.fog": 2,
+        "sight.night": 1
+      },
+      "resources": {
+        "vigor": {
+          "max": 16,
+          "recharge": "long-rest"
+        },
+        "reserves": {
+          "max": 2,
+          "recharge": "long-rest"
+        },
+        "omens.lanterns": {
+          "max": 3,
+          "recharge": "long-rest"
+        },
+        "omens.depths": {
+          "max": 3,
+          "recharge": "long-rest"
+        }
+      },
+      "texts": {
+        "calling": {
+          "en": "Lamplighter of the Salt Road",
+          "de": "Laternenwärter vom Salzweg"
+        },
+        "oath": {
+          "en": "No light goes out while I stand.",
+          "de": "Kein Licht erlischt, solange ich stehe."
+        }
+      }
+    }
+  },
+  {
+    "name": "asks for a folk",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "folk",
+      "character": {
+        "systemId": "tidewardens",
+        "level": 1,
+        "values": {},
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": [
+      {
+        "code": "missing-folk",
+        "message": "Choose a folk."
+      }
+    ]
+  },
+  {
+    "name": "asks for a path in German",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "path",
+      "character": {
+        "systemId": "tidewardens",
+        "level": 1,
+        "values": {},
+        "choices": {},
+        "entries": [
+          {
+            "id": "tidewardens:folk:reedfolk"
+          },
+          {
+            "id": "tidewardens:calling:lamplighter"
+          }
+        ]
+      }
+    },
+    "locale": "de",
+    "expected": [
+      {
+        "code": "missing-path",
+        "message": "Wähle einen Pfad."
+      }
+    ]
+  },
+  {
+    "name": "accepts the chosen calling",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "calling",
+      "character": {
+        "systemId": "tidewardens",
+        "level": 1,
+        "values": {},
+        "choices": {},
+        "entries": [
+          {
+            "id": "tidewardens:folk:reedfolk"
+          },
+          {
+            "id": "tidewardens:calling:lamplighter"
+          }
+        ]
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "a wits check under the value",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": {
+      "roll": {
+        "id": "wits-check",
+        "type": "roll-under",
+        "stat": "wits"
+      },
+      "character": {
+        "systemId": "tidewardens",
+        "values": {
+          "wits": 11
+        },
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": {
+      "type": "roll-under",
+      "total": 8,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 8,
+          "kept": true
+        }
+      ],
+      "outcome": "success",
+      "details": {
+        "target": 11
+      }
+    }
+  }
+]

@@ -11,6 +11,8 @@ internal static class PluginPackReferences
         ["toggle"] = "values",
     };
 
+    private static readonly string[] IdentityWidgets = ["text", "entries", "number"];
+
     public static IReadOnlyList<string> Errors(JsonElement pack)
     {
         var errors = new List<string>();
@@ -90,6 +92,11 @@ internal static class PluginPackReferences
             }
         }
 
+        if (sheet.TryGetProperty("header", out var header))
+        {
+            CheckHeader(header, sections, errors);
+        }
+
         if (sheet.TryGetProperty("print", out var print))
         {
             CheckPrint(Items(print, "pages"), errors);
@@ -108,6 +115,74 @@ internal static class PluginPackReferences
                 values,
                 errors);
         }
+    }
+
+    private static void CheckHeader(JsonElement header, IReadOnlyList<JsonElement> sections, List<string> errors)
+    {
+        var identity = Text(header, "identity");
+        var hitPoints = Text(header, "hitPoints");
+        var atZero = Text(header, "atZero");
+        string[] placed =
+        [
+            .. new[] { identity, Text(header, "progress"), hitPoints, atZero }.OfType<string>(),
+            .. Items(header, "core").Select(item => item.GetString()!),
+        ];
+        errors.AddRange(placed
+            .GroupBy(id => id, StringComparer.Ordinal)
+            .Where(group => group.Count() > 1)
+            .Select(group => $"sheet section '{group.Key}' is placed twice in the sheet header"));
+        foreach (var id in placed.Distinct(StringComparer.Ordinal))
+        {
+            if (SectionOf(sections, id) is not { } section)
+            {
+                errors.Add($"sheet header places the unknown section '{id}'");
+            }
+            else if (Text(section, "tab") is not null)
+            {
+                errors.Add($"sheet section '{id}' is in the sheet header and cannot be on a tab");
+            }
+        }
+
+        if (atZero is not null && hitPoints is null)
+        {
+            errors.Add($"sheet section '{atZero}' is in the sheet header at atZero, which needs hitPoints");
+        }
+
+        if (SectionOf(sections, hitPoints) is { } points
+            && Items(points, "fields").Count(field => Text(field, "widget") == "hit-points") != 1)
+        {
+            errors.Add(
+                $"sheet section '{hitPoints}' is in the sheet header at hitPoints and needs exactly one field of the widget hit-points");
+        }
+
+        if (SectionOf(sections, identity) is { } line)
+        {
+            foreach (var field in Items(line, "fields"))
+            {
+                var what = $"field '{Id(field)}' of sheet section '{identity}' is in the sheet header at identity";
+                if (!IdentityWidgets.Contains(Text(field, "widget"), StringComparer.Ordinal))
+                {
+                    errors.Add($"{what}, which takes only text, entries and number");
+                }
+                else if (Text(field, "edit") is not null)
+                {
+                    errors.Add($"{what}, which cannot be edited");
+                }
+            }
+        }
+    }
+
+    private static JsonElement? SectionOf(IReadOnlyList<JsonElement> sections, string? id)
+    {
+        foreach (var section in sections)
+        {
+            if (Id(section) == id)
+            {
+                return section;
+            }
+        }
+
+        return null;
     }
 
     private static void CheckPrint(IReadOnlyList<JsonElement> pages, List<string> errors)

@@ -2,8 +2,9 @@ import { Tag, Text } from '@lorewyrm/design-system';
 
 import { MarkdownText } from '../../markdown/markdown-text';
 import { useMeasures } from '../../measures/use-measures';
-import { bindValue, type BoundValue } from '../bind-value';
-import { detailText, isPlayerText } from '../detail-text';
+import { bindValue } from '../bind-value';
+import { boundText } from '../bound-text';
+import { isPlayerText } from '../detail-text';
 import { FullRow, TagRow } from '../sheet-field.styled';
 import { Labelled } from './labelled';
 import { missingValue, type WidgetProps } from './widget-props';
@@ -27,22 +28,11 @@ export function TagsWidget({ field, label, source }: WidgetProps) {
   );
 }
 
-function textOf({ field, pack, localize }: WidgetProps, bound: BoundValue | null): string {
-  switch (bound?.kind) {
-    case 'value':
-      return detailText(field.bind, String(bound.value), pack, localize);
-    case 'text':
-      return localize(bound.text);
-    default:
-      return missingValue;
-  }
-}
-
 export function TextWidget(props: WidgetProps) {
-  const { field, source } = props;
+  const { field, source, pack, localize } = props;
   const measures = useMeasures();
   const bound = bindValue(field.bind, source);
-  const original = { label: props.label, value: textOf(props, bound) };
+  const original = { label: props.label, value: boundText(field, bound, pack, localize) ?? missingValue };
   const { label, value: text } = isPlayerText(field.bind) ? original : measures.labelled(original);
   const content = (
     <Labelled label={label}>

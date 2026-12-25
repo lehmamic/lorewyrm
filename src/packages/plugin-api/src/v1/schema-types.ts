@@ -852,6 +852,7 @@ export interface Sheet {
    * @minItems 1
    */
   rests?: SheetRest[];
+  header?: SheetHeader;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -1180,6 +1181,37 @@ export interface SheetRest {
     sides: ValueKey;
     bonus: ValueKey;
   };
+}
+/**
+ * Places sections of this sheet in the header above all others. Each value is the id of a section. A placed section ignores its area, cannot be on a tab and takes one place only. API 1.20.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "SheetHeader".
+ */
+export interface SheetHeader {
+  /**
+   * One line about who the character is. Takes fields of the widgets text, entries and number. None of them can have edit.
+   */
+  identity?: string;
+  /**
+   * The way to the next level.
+   */
+  progress?: string;
+  /**
+   * Section with exactly one field of the widget hit-points. Its other fields stand in the same card.
+   */
+  hitPoints?: string;
+  /**
+   * Replaces the card of the hit points while they are 0. Needs hitPoints.
+   */
+  atZero?: string;
+  /**
+   * The most important values, conditions and toggles.
+   *
+   * @minItems 1
+   * @maxItems 4
+   */
+  core?: Slug[];
 }
 /**
  * A guided flow such as character creation, level up or a rest, rendered by the app.

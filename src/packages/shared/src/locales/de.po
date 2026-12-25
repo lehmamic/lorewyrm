@@ -83,12 +83,12 @@ msgstr "{count} gewählt, {min} bis {max} möglich"
 msgid "{count} of {max} chosen"
 msgstr "{count} von {max} gewählt"
 
-#: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+#: src/packages/shared/src/character-sheet/use-hit-points.ts
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "{current} of {max}"
 msgstr "{current} von {max}"
 
-#: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+#: src/packages/shared/src/character-sheet/use-hit-points.ts
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "{current} of {max}, {temporary} temporary"
 msgstr "{current} von {max}, {temporary} temporär"
@@ -289,10 +289,12 @@ msgstr "{names} und {others} weitere"
 msgid "{number}/{total}"
 msgstr "{number}/{total}"
 
+#: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 msgid "{reached} of {needed} XP"
 msgstr "{reached} von {needed} EP"
 
+#: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 msgid "{reached} XP"
 msgstr "{reached} EP"
@@ -479,7 +481,7 @@ msgid "Active"
 msgstr "Aktiv"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
-#: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/add-experience.tsx
 msgid "Add"
 msgstr "Hinzufügen"
 
@@ -527,7 +529,7 @@ msgstr "Termin hinzufügen"
 msgid "Add enemies to see the difficulty."
 msgstr "Füge Gegner hinzu, um die Schwierigkeit zu sehen."
 
-#: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/add-experience.tsx
 msgid "Add experience"
 msgstr "Erfahrung hinzufügen"
 
@@ -661,6 +663,7 @@ msgstr "Hast du schon"
 msgid "Amber"
 msgstr "Bernstein"
 
+#: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 msgid "Amount"
 msgstr "Anzahl"
@@ -1617,10 +1620,15 @@ msgstr "Kultur"
 msgid "current"
 msgstr "aktuell"
 
+#: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
+msgid "Current"
+msgstr "Aktuell"
+
 #: src/packages/shared/src/pages/characters/my-characters-page.tsx
 msgid "Current characters"
 msgstr "Aktuelle Charaktere"
 
+#: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
@@ -1987,6 +1995,7 @@ msgstr "Beendet deine Sitzung auf diesem Gerät."
 msgid "Enemy"
 msgstr "Gegner"
 
+#: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 msgid "Enough for the next level."
 msgstr "Genug für das nächste Level."
@@ -2442,6 +2451,7 @@ msgstr "halb geübt"
 msgid "Has this book"
 msgstr "Hat dieses Buch"
 
+#: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Heal"
@@ -2732,6 +2742,7 @@ msgstr "{name} verlassen"
 msgid "Lengths and weights in rule texts are converted for display."
 msgstr "Längen und Gewichte in Regeltexten werden für die Anzeige umgerechnet."
 
+#: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/value-popover.tsx
@@ -2746,6 +2757,7 @@ msgstr "Weniger"
 msgid "Level"
 msgstr "Grad"
 
+#: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 #: src/packages/shared/src/encounters/encounter-party.tsx
 #: src/packages/shared/src/npcs/npc-character-summary.tsx
@@ -2932,6 +2944,7 @@ msgstr "Material"
 msgid "Material component"
 msgstr "Materialkomponente"
 
+#: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 #: src/packages/shared/src/workflows/summary/key-values.tsx
 msgid "Maximum"
@@ -2941,6 +2954,7 @@ msgstr "Maximum"
 msgid "Maximum hit points of {name}"
 msgstr "Maximale Trefferpunkte von {name}"
 
+#: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 msgid "Maximum of {label}"
 msgstr "Maximum von {label}"
@@ -3014,6 +3028,7 @@ msgstr "Monster"
 msgid "Monthly"
 msgstr "Monatlich"
 
+#: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/value-popover.tsx
@@ -5178,6 +5193,7 @@ msgstr "Setzen"
 msgid "Set date"
 msgstr "Termin setzen"
 
+#: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 msgid "Set temporary"
 msgstr "Temporär setzen"
@@ -5225,6 +5241,10 @@ msgstr "Kurzbeschreibung"
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "Show"
 msgstr "Anzeigen"
+
+#: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
+msgid "Show {hiddenLabel}"
+msgstr "{hiddenLabel} anzeigen"
 
 #: src/packages/shared/src/encounters/encounter-list.tsx
 msgid "Show all encounters"
@@ -5587,6 +5607,10 @@ msgstr "Petrol"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Technology"
 msgstr "Technologie"
+
+#: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
+msgid "Temporary"
+msgstr "Temporär"
 
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "Text"

@@ -161,6 +161,25 @@ describe('describeFunctions', () => {
     expect(functions.values.map(({ key }) => key)).toContain('str');
   });
 
+  it('names the place of a sheet section in the header', async () => {
+    const plugin = copyOfMausritter();
+    let placed = '';
+    editJson<{ sheet: { header?: unknown; sections: { id: string; tab?: string }[] } }>(
+      join(plugin, 'pack.json'),
+      ({ sheet }) => {
+        placed = sheet.sections.find(({ tab }) => tab === undefined)!.id;
+        sheet.header = { core: [placed] };
+      },
+    );
+
+    const { report } = await reportOf(plugin);
+    const functions = describeFunctions((await readPackage(plugin, { withCode: true })).plugin!);
+    const sections = functions.tabs.flatMap((tab) => tab.sections);
+
+    expect(sections.filter(({ headerPlace }) => headerPlace !== undefined)).toMatchObject([{ headerPlace: 'core' }]);
+    expect(report).toContain('(header: core)');
+  });
+
   it('says where a failed case differs', async () => {
     const plugin = copyOfMausritter();
     editJson<{ expected?: unknown }[]>(join(plugin, 'golden.json'), (cases) => {

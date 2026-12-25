@@ -113,6 +113,12 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
       title={characterName(character.name)}
       avatar={<CharacterAvatar character={character} size={AvatarSize.ExtraLarge} />}
       coverUrl={coverUrl}
+      status={
+        <CharacterSummary>
+          <CharacterStatusBadge status={character.status} />
+          <CharacterFacts character={character} inCampaign={campaignId !== null} />
+        </CharacterSummary>
+      }
       description={
         <Link to={listPath}>{npcPath ? t`Back to the NPC` : campaignId ? t`All characters` : t`My characters`}</Link>
       }
@@ -132,10 +138,6 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
         </>
       }
     >
-      <CharacterSummary>
-        <CharacterStatusBadge status={character.status} />
-        <CharacterFacts character={character} inCampaign={campaignId !== null} />
-      </CharacterSummary>
       {!isSameSystem ? (
         <RuleSystemChanged />
       ) : (

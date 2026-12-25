@@ -655,6 +655,33 @@ describe('an NPC with a character sheet', () => {
     expect(router.state.location.pathname).toBe('/campaigns/campaign-1/characters/character-npc');
   });
 
+  it('keeps the values of a section the plugin moved into the header without an area', async () => {
+    const bundle = testBundle('dnd-2024');
+    const sheetDefinition = bundle.pack.sheet!;
+    const hitPoints = sheetDefinition.sections.find(({ fields }) =>
+      fields.some(({ widget }) => widget === 'hit-points'),
+    )!;
+    const moved = {
+      ...bundle,
+      pack: {
+        ...bundle.pack,
+        sheet: {
+          ...sheetDefinition,
+          header: { hitPoints: hitPoints.id },
+          sections: sheetDefinition.sections.map((section) =>
+            section === hitPoints ? { ...section, area: undefined } : section,
+          ),
+        },
+      },
+    };
+    setUp(page, [npc({ statblock: sheetStatblock })], {
+      campaign: { characters: [npcCharacter({ rulePlugin: rulePluginFixture(moved) })] },
+    });
+
+    const sheet = await screen.findByRole('region', { name: 'Stat block' });
+    expect(await within(sheet).findByRole('progressbar', { name: 'Hit Points' })).toBeInTheDocument();
+  });
+
   it('leads to the flow while the sheet is not finished', async () => {
     setUp(page, [npc({ statblock: sheetStatblock })], {
       campaign: { characters: [npcCharacter({ status: 'DRAFT', state: null, calculation: null })] },

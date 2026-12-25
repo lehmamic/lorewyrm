@@ -147,6 +147,39 @@ Everything around them stays in the Lorewyrm design. Every color has a `dark` an
 The text color cannot be set, so a `surface` has to stay readable with the Lorewyrm text. `plugin test` and the upload refuse a theme below
 WCAG AA contrast and name each pair.
 
+## Header of the sheet
+
+`pack.sheet.header` (API 1.20) puts sections of your sheet into a header above all others: who the character is, the way to the next
+level, the hit points and the most important values. It holds no fields of its own. Each place names the `id` of a section in
+`sheet.sections`, and a section without a place stays where it is. A plugin without `header` keeps its sheet as it is.
+
+| Place | Sections | What it shows |
+|---|---|---|
+| `identity` | 1 | One line about who the character is. Only fields of the widgets `text`, `entries` and `number` |
+| `progress` | 1 | The way to the next level. The first `experience` field gets the bar |
+| `hitPoints` | 1 | The card of the hit points, from exactly one `hit-points` field. Its other fields, such as dice, stand in the same card |
+| `atZero` | 1 | Replaces that card while the hit points are 0. Needs `hitPoints` |
+| `core` | 1 to 4 | The most important values, conditions and toggles |
+
+```json
+{
+  "header": {
+    "identity": "who",
+    "progress": "experience",
+    "hitPoints": "health",
+    "atZero": "last-breath",
+    "core": ["abilities", "conditions"]
+  }
+}
+```
+
+- Name at least one place.
+- A section takes one place only.
+- A placed section ignores its `area` and cannot be on a `tab`.
+- No field at `identity` can have `edit`, because the line shows text only. Put a value that can be edited into `core`.
+
+`plugin test`, `plugin release` and the upload refuse a header that breaks these rules.
+
 ## Rename an entry
 
 An entry whose id changes names its former ids in `replaces` (API 1.17). The app then leads every old id to the new entry and rewrites the
@@ -166,6 +199,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.19.x` describes API `1.19`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.20.x` describes API `1.20`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

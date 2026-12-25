@@ -29,7 +29,7 @@ export const PrintAbilityModifier = styled.span`
   place-items: center;
   width: calc(var(--print-unit) * 34);
   height: calc(var(--print-unit) * 34);
-  border: calc(var(--print-unit) * 1.5) solid var(--print-line-strong);
+  border: calc(var(--print-unit) * 1.5) solid var(--print-frame-border);
   border-radius: var(--radius-full);
   font-size: calc(var(--print-unit) * 15);
   font-weight: var(--font-weight-bold);
@@ -40,7 +40,7 @@ export const PrintAbilityScore = styled.span`
   place-items: center;
   width: calc(var(--print-unit) * 24);
   height: calc(var(--print-unit) * 18);
-  border: calc(var(--print-unit) * 0.75) solid var(--print-line-strong);
+  border: calc(var(--print-unit) * 0.75) solid var(--print-frame-border);
   font-size: calc(var(--print-unit) * 10);
   font-weight: var(--font-weight-semibold);
 `;
@@ -60,7 +60,7 @@ export const PrintAbilityRoll = styled.li`
   &[data-type='save'] {
     margin: 0 calc(var(--print-unit) * -5) calc(var(--print-unit) * 3);
     padding: 0 calc(var(--print-unit) * 5);
-    border-block: calc(var(--print-unit) * 0.5) solid var(--print-line-strong);
+    border-block: calc(var(--print-unit) * 0.5) solid var(--print-divider-strong);
     font-weight: var(--font-weight-bold);
   }
 `;
@@ -74,7 +74,7 @@ export const PrintAbilityValue = styled.span`
   flex: none;
   min-width: calc(var(--print-unit) * 14);
   white-space: nowrap;
-  border-bottom: calc(var(--print-unit) * 0.5) solid var(--print-line);
+  border-bottom: calc(var(--print-unit) * 0.5) solid var(--print-divider);
   font-weight: var(--font-weight-semibold);
   text-align: center;
 `;

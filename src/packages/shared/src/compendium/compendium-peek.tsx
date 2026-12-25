@@ -8,6 +8,7 @@ import { useLocale } from '../i18n/locale-provider';
 import { PeekFrame, PeekMessage } from '../links/peek-frame';
 import { MarkdownText } from '../markdown/markdown-text';
 import { useMeasures } from '../measures/use-measures';
+import { PluginDisplay } from '../plugin-display/plugin-display';
 import { compendiumEntryPath } from '../routing/app-path';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import { useLocalize } from '../rule-engine/use-localize';
@@ -51,8 +52,10 @@ export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: str
     const rarity = found && { level: found.level, name: localize(found.name) };
     return (
       <PeekFrame title={<EntryRarityName rarity={rarity}>{localize(packed.name)}</EntryRarityName>} path={null}>
-        <EntryRarityBadge rarity={rarity} />
-        {packed.description && <MarkdownText>{measures.text(localize(packed.description))}</MarkdownText>}
+        <PluginDisplay theme={ruleEntries?.pack.theme}>
+          <EntryRarityBadge rarity={rarity} />
+          {packed.description && <MarkdownText>{measures.text(localize(packed.description))}</MarkdownText>}
+        </PluginDisplay>
       </PeekFrame>
     );
   }

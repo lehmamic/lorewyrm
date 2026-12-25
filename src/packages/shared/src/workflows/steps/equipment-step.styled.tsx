@@ -23,7 +23,7 @@ export const EquipmentRow = styled.li`
   gap: var(--space-2) var(--space-4);
   min-height: var(--space-10);
   padding: var(--space-2) 0;
-  border-bottom: var(--border-width) solid var(--border);
+  border-bottom: var(--border-width) solid var(--divider);
 
   &:last-child {
     border-bottom: 0;

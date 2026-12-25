@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { BookLock } from 'lucide-react';
+import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 import { Badge, EmptyState, Text, TextColor, TextSize } from '@lorewyrm/design-system';
@@ -9,6 +10,8 @@ import { useImageUrl } from '../images/image-url-context';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import { MarkdownText } from '../markdown/markdown-text';
+import { parseTheme } from '../plugin-display/parse-theme';
+import { PluginDisplay } from '../plugin-display/plugin-display';
 import type {
   compendiumEntryView_entry$data,
   compendiumEntryView_entry$key,
@@ -106,6 +109,7 @@ export function CompendiumEntryView({
         imageCredit
         data
         view
+        theme
         rolls
         rarity {
           level
@@ -120,6 +124,7 @@ export function CompendiumEntryView({
     `,
     entryKey,
   );
+  const theme = useMemo(() => parseTheme(entry.theme), [entry.theme]);
 
   if (entry.restricted) {
     return (
@@ -147,48 +152,50 @@ export function CompendiumEntryView({
   const hasFactsBeside = side === EntryViewArea.Facts;
 
   return (
-    <LinkScope self={{ kind: LinkKind.Compendium, id: entry.id }}>
-      <EntryViewGrid data-side={side}>
-        <EntryViewPart $area={EntryViewArea.Badges}>
-          <EntryBadges>
-            <Badge icon={<EntryTypeIcon type={entry.type} />}>{typeLabel(entry.type)}</Badge>
-            <EntryRarityBadge rarity={entry.rarity} />
-            {entry.language !== locale && <Badge>{t`Not translated`}</Badge>}
-            {entry.removed && <Badge>{t`No longer in the compendium`}</Badge>}
-          </EntryBadges>
-        </EntryViewPart>
-        {picture && (
-          <EntryViewPart $area={EntryViewArea.Picture}>
-            <EntryPicture entry={entry} source={picture} />
+    <PluginDisplay theme={theme}>
+      <LinkScope self={{ kind: LinkKind.Compendium, id: entry.id }}>
+        <EntryViewGrid data-side={side}>
+          <EntryViewPart $area={EntryViewArea.Badges}>
+            <EntryBadges>
+              <Badge icon={<EntryTypeIcon type={entry.type} />}>{typeLabel(entry.type)}</Badge>
+              <EntryRarityBadge rarity={entry.rarity} />
+              {entry.language !== locale && <Badge>{t`Not translated`}</Badge>}
+              {entry.removed && <Badge>{t`No longer in the compendium`}</Badge>}
+            </EntryBadges>
           </EntryViewPart>
-        )}
-        {hasFactsBeside && (
-          <EntryViewPart $area={EntryViewArea.Facts}>
-            <EntryFacts facts={content.facts} />
+          {picture && (
+            <EntryViewPart $area={EntryViewArea.Picture}>
+              <EntryPicture entry={entry} source={picture} />
+            </EntryViewPart>
+          )}
+          {hasFactsBeside && (
+            <EntryViewPart $area={EntryViewArea.Facts}>
+              <EntryFacts facts={content.facts} />
+            </EntryViewPart>
+          )}
+          <EntryViewPart $area={EntryViewArea.Body}>
+            <EntryBody content={hasFactsBeside ? { ...content, facts: [] } : content} />
           </EntryViewPart>
-        )}
-        <EntryViewPart $area={EntryViewArea.Body}>
-          <EntryBody content={hasFactsBeside ? { ...content, facts: [] } : content} />
-        </EntryViewPart>
-        {hasRolls && (
-          <EntryViewPart $area={EntryViewArea.Rolls}>
-            <EntryRolls
-              key={entry.id}
-              entryId={entry.id}
-              rolls={entry.rolls}
-              campaignId={campaignId}
-              preferredSource={preferredSource}
-            />
-          </EntryViewPart>
-        )}
-        {source && (
-          <EntryViewPart $area={EntryViewArea.Source}>
-            <Text size={TextSize.ExtraSmall} color={TextColor.Muted}>
-              {source}
-            </Text>
-          </EntryViewPart>
-        )}
-      </EntryViewGrid>
-    </LinkScope>
+          {hasRolls && (
+            <EntryViewPart $area={EntryViewArea.Rolls}>
+              <EntryRolls
+                key={entry.id}
+                entryId={entry.id}
+                rolls={entry.rolls}
+                campaignId={campaignId}
+                preferredSource={preferredSource}
+              />
+            </EntryViewPart>
+          )}
+          {source && (
+            <EntryViewPart $area={EntryViewArea.Source}>
+              <Text size={TextSize.ExtraSmall} color={TextColor.Muted}>
+                {source}
+              </Text>
+            </EntryViewPart>
+          )}
+        </EntryViewGrid>
+      </LinkScope>
+    </PluginDisplay>
   );
 }

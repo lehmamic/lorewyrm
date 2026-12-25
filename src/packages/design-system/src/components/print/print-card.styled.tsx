@@ -24,7 +24,7 @@ export const PrintCardRoot = styled.article<{ $size: PrintCardSize }>`
   height: var(--print-card-height);
   padding: var(--print-card-padding);
   overflow: hidden;
-  border: var(--border-width) solid var(--print-line);
+  border: var(--border-width) solid var(--print-card-border);
   background: var(--print-paper);
   color: var(--print-ink);
   font-size: var(--print-font-size-sm);
@@ -61,7 +61,7 @@ export const PrintCardRoot = styled.article<{ $size: PrintCardSize }>`
 export const PrintCardHeader = styled.header`
   flex: none;
   padding-bottom: var(--print-space-sm);
-  border-bottom: var(--border-width-thick) solid var(--print-ink);
+  border-bottom: var(--border-width-thick) solid var(--print-title-line);
 `;
 
 export const PrintCardTitleRow = styled.div`
@@ -73,7 +73,10 @@ export const PrintCardTitleRow = styled.div`
 
 export const PrintCardTitle = styled.h2`
   margin: 0;
-  color: var(--print-ink);
+  padding: var(--print-header-padding, 0);
+  background: var(--print-header-bg, transparent);
+  color: var(--print-header-text, var(--print-ink));
+  font-family: var(--print-heading-font);
   font-size: var(--print-font-size-lg);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);

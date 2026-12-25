@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '../../test/axe';
+import { ThemeScope } from '../../theme/theme-scope';
+import type { ThemeScopeHeader, ThemeScopeTokens } from '../../theme/theme-scope-tokens';
 import { MarkdownView } from './markdown-view';
 
 const sample = [
@@ -21,6 +23,22 @@ const sample = [
   '',
   '> A quote',
 ].join('\n');
+
+const text = 'rgb(7, 8, 9)';
+const muted = 'rgb(4, 5, 6)';
+const linkText = 'rgb(1, 2, 3)';
+const withHeader = (header: ThemeScopeHeader | null): ThemeScopeTokens => ({
+  accent: linkText,
+  accentHover: linkText,
+  accentSoft: linkText,
+  accentText: linkText,
+  brand: linkText,
+  brandSoft: linkText,
+  fill: null,
+  surface: null,
+  lines: null,
+  header,
+});
 
 describe('MarkdownView', () => {
   it('renders Markdown with GitHub extensions', () => {
@@ -44,6 +62,48 @@ describe('MarkdownView', () => {
 
     expect(screen.getAllByRole('columnheader')).toHaveLength(1);
     await expectNoAxeViolations(container);
+  });
+
+  it.each([
+    ['takes the text color of the header line', '#f0e0d0', 'rgb(240, 224, 208)'],
+    ['keeps the accent without a header line', null, 'rgb(1, 2, 3)'],
+  ])('%s for a link in a heading and a table head', (_, headerText, color) => {
+    const { container } = render(
+      <MarkdownView>{'## [Heading](/a)\n\n| [Head](/b) |\n|---|\n| [Cell](/c) |'}</MarkdownView>,
+    );
+    container.style.setProperty('--accent-text', 'rgb(1, 2, 3)');
+    container.style.setProperty('--header-text', headerText);
+    const colorOf = (name: string) => getComputedStyle(screen.getByRole('link', { name })).color;
+
+    expect(colorOf('Heading')).toBe(color);
+    expect(colorOf('Head')).toBe(color);
+    expect(colorOf('Cell')).toBe('rgb(1, 2, 3)');
+  });
+
+  it.each([
+    ['on a header line', { background: '#301020', text: '#f0e0d0' }],
+    ['without a header line', null],
+  ])('keeps the colors of inline code in a heading and a table head %s', (_, header) => {
+    const { container } = render(
+      <ThemeScope tokens={withHeader(header)}>
+        <MarkdownView>
+          {'## `plain` ~~`gone`~~ [`linked`](/a)\n\n| `head` [`linked head`](/b) |\n|---|\n| [`cell`](/c) |'}
+        </MarkdownView>
+      </ThemeScope>,
+    );
+    container.style.setProperty('--text', text);
+    container.style.setProperty('--muted', muted);
+    const colorOf = (code: string) => getComputedStyle(screen.getByText(code, { selector: 'code' })).color;
+
+    const codes = ['plain', 'head', 'gone', 'linked', 'linked head', 'cell'];
+    expect(Object.fromEntries(codes.map((code) => [code, colorOf(code)]))).toEqual({
+      plain: text,
+      head: text,
+      gone: muted,
+      linked: linkText,
+      'linked head': linkText,
+      cell: linkText,
+    });
   });
 
   it('does not render raw HTML', () => {

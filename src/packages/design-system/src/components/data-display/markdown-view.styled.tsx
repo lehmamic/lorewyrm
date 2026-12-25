@@ -22,7 +22,10 @@ export const MarkdownViewRoot = styled.div`
 
   & :where(h1, h2, h3, h4, h5, h6) {
     margin: var(--space-5) 0 var(--space-2);
-    color: var(--text);
+    padding: var(--header-padding, 0);
+    border-radius: var(--radius-sm);
+    background: var(--header-bg, transparent);
+    color: var(--header-text, var(--text));
     font-family: var(--font-heading);
     font-weight: var(--font-weight-semibold);
     letter-spacing: var(--tracking-tight);
@@ -81,6 +84,11 @@ export const MarkdownViewRoot = styled.div`
     transition: var(--transition-colors);
   }
 
+  & :where(h1, h2, h3, h4, h5, h6, th) a {
+    color: var(--header-text, var(--accent-text));
+    text-decoration-color: var(--header-text, var(--accent-soft));
+  }
+
   & a:hover {
     text-decoration-color: currentcolor;
   }
@@ -94,6 +102,10 @@ export const MarkdownViewRoot = styled.div`
   & a[data-quiet]:hover {
     color: var(--accent-text);
     text-decoration-color: currentcolor;
+  }
+
+  & :where(h1, h2, h3, h4, h5, h6, th) a[data-quiet]:hover {
+    color: var(--header-text, var(--accent-text));
   }
 
   & a:focus-visible {
@@ -115,6 +127,18 @@ export const MarkdownViewRoot = styled.div`
     font-size: 0.9em;
   }
 
+  & :where(h1, h2, h3, h4, h5, h6, th) code {
+    color: var(--text);
+  }
+
+  & :where(h1, h2, h3, h4, h5, h6, th) :where(a:not([data-quiet]), a:hover) code {
+    color: var(--accent-text);
+  }
+
+  & :where(h1, h2, h3, h4, h5, h6, th) del > code {
+    color: inherit;
+  }
+
   & pre {
     overflow-x: auto;
     padding: var(--space-3);
@@ -132,7 +156,7 @@ export const MarkdownViewRoot = styled.div`
   & hr {
     margin: var(--space-5) 0;
     border: 0;
-    border-top: var(--border-width) solid var(--border);
+    border-top: var(--border-width) solid var(--divider);
   }
 
   & thead:not(:has(th)) {
@@ -148,12 +172,13 @@ export const MarkdownViewRoot = styled.div`
 
   & :where(th, td) {
     padding: var(--space-1-5) var(--space-3);
-    border: var(--border-width) solid var(--border);
+    border: var(--border-width) solid var(--divider);
     text-align: left;
   }
 
   & th {
-    background: var(--surface-2);
+    background: var(--header-bg, var(--surface-2));
+    color: var(--header-text, var(--text));
     font-weight: var(--font-weight-semibold);
   }
 

@@ -38,7 +38,7 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 | Feedback | `ActivityPill`, `Alert`, `Banner`, `Toaster` with `toast()` |
 | Data display | `Card`, `Checklist`, `ConditionMonitor`, `Cover`, `DescriptionList`, `DicePool`, `EmptyState`, `HintMark`, `HitPointBar`, `MarkdownView`, `MemberList`, `Pips`, `ProficiencyMark`, `Progress`, `RarityBadge`, `RarityName`, `SlotGrid`, `SortableList`, `Stat`, `Table`, `Tag` |
 | Print | `PrintPaper`, `PrintPage`, `PrintFrame`, `PrintMark`, `PrintCard`, `PrintCardGrid` |
-| Theme | `ThemeProvider`, `ThemeScope`, `ThemeToggle` |
+| Theme | `ThemeProvider`, `ThemeScope`, `AppThemeScope`, `ThemeToggle` |
 
 What the names do not say:
 
@@ -51,15 +51,22 @@ What the names do not say:
 - `Cover` with `hasStrongScrim` keeps white text readable on any picture, at any height of its content.
 - Never place `RarityBadge` on `--surface-3`.
 - `PrintPaper` goes around everything that is printed. It is black on white in both themes.
+- `loadHeadingFont(font)` loads the font of a `HeadingFont`, for a view that measures its text before it is shown.
 - `highlightElement(element)` scrolls to an element and outlines it for a moment.
 
 ### Theme of a part of the page
 
-`ThemeScope` overrides the accent colors and the heading font for a part of the page (a campaign of a rule system). It takes
-resolved tokens (`ThemeScopeTokens`), or `null` for the neutral look. Surfaces, text and status colors are
-inherited, and the scope paints no background. Overlays render into the scope through
-`usePortalContainer()`, so a new overlay component **must** pass it to its Radix portal. The scope must not create a
-stacking context, otherwise dialogs slip under the app header. New titles use `--font-heading`.
+`ThemeScope` overrides tokens for a part of the page (a display of a rule system). It takes resolved tokens (`ThemeScopeTokens`), or `null`, which
+leaves no box and no token behind. Every group is optional: accent and brand, the filled button (`fill`), the own `surface` with what is mixed from
+it, `lines` (border and divider) and the `header` line. The scope paints nothing itself, the caller paints a surface and a frame. Border, divider,
+header line and heading font are also set for print (`--print-*`), because `PrintPaper` resets the screen tokens.
+
+`AppThemeScope` goes back to the look of the app inside a `ThemeScope`, for an action of the app, and its overlays open on the body. It works
+because the token blocks in `src/tokens/` also apply to `[data-app-theme]`: a token that `ThemeScope` sets **must** be declared there, a test checks it.
+
+Overlays of a scope open on the body, in an element with the same tokens, so that nothing around the scope clips or covers them. They get it from
+`usePortalContainer()`, so a new overlay component **must** pass it to its Radix portal. New titles use `--font-heading`, lines between rows and sections
+`--divider`, and a header line `var(--header-bg, …)` with `var(--header-text, …)` and `var(--header-padding, 0)`.
 
 ### Dates and Markdown
 
@@ -97,7 +104,7 @@ All values live in `src/tokens/` as CSS custom properties:
 | Layer | File | Examples |
 |---|---|---|
 | Primitives | `primitives.css` | `--ink-900`, `--slate-200`, `--blue-500`, `--violet-400`. Never use them in components. |
-| Semantic | `colors.css`, `elevation.css` | `--bg`, `--surface`, `--surface-2`, `--surface-3`, `--surface-overlay`, `--hover`, `--active`, `--border`, `--border-strong`, `--text`, `--text-2`, `--muted`, `--accent`, `--accent-text`, `--accent-soft`, `--brand`, `--grad-brand`, `--success`, `--warning`, `--danger`, `--info` (each with `-soft`), entity kinds `--spell`, `--monster`, `--item`, `--rule`, `--world`, `--npc`, `--doc`, `--dm`, shadows `--shadow-xs` … `--shadow-lg`, `--shadow-popover` |
+| Semantic | `colors.css`, `elevation.css` | `--bg`, `--surface`, `--surface-2`, `--surface-3`, `--surface-overlay`, `--hover`, `--active`, `--border`, `--border-strong`, `--divider`, `--header-*` (unset without a theme), `--text`, `--text-2`, `--muted`, `--accent`, `--accent-text`, `--accent-soft`, `--brand`, `--grad-brand`, `--success`, `--warning`, `--danger`, `--info` (each with `-soft`), entity kinds `--spell`, `--monster`, `--item`, `--rule`, `--world`, `--npc`, `--doc`, `--dm`, shadows `--shadow-xs` … `--shadow-lg`, `--shadow-popover` |
 | Scales | `typography.css`, `spacing.css`, `motion.css`, `focus.css` | `--font-heading` (titles; a `ThemeScope` may set it to `--font-serif` or `--font-mono`), `--font-size-2xs` (11) … `--font-size-3xl` (32), `--font-weight-*`, `--line-height-*`, `--tracking-*`, `--space-1` (4px grid, `--space-N` = N × 4px, plus `-0-5`, `-1-5`, `-2-5`, `-3-5`), `--radius-xs` … `--radius-full`, `--control-height-xs` … `--control-height-lg`, `--icon-size-*`, `--layout-*`, `--z-*`, `--duration-*`, `--ease-*`, `--transition-colors`, `--focus-ring-*`, `--focus-halo` |
 | Print | `print.css` | `--print-paper`, `--print-ink`, `--print-line`, `--print-unit`, `--print-card-*`, `--print-font-size-xs` … `-lg`, the page margin. The same in both themes, only for `components/print` and printed views |
 

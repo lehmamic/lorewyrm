@@ -98,6 +98,7 @@ function Cards({ campaignId, ids, title }: CardsProps) {
       title={title ?? first.name}
       requestedCount={ids.length}
       attribution={pack?.attribution}
+      theme={pack?.theme}
     />
   );
 }

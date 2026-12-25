@@ -21,23 +21,33 @@ export type EntryHoverCardProps = {
 export function EntryHoverCard({ target, campaignId, children }: EntryHoverCardProps) {
   const { t } = useLingui();
   const kindLabel = useTargetKindLabel();
+  const head = (
+    <SummaryHead>
+      <SummaryName>{target.name}</SummaryName>
+      <Badge icon={<TargetIcon target={target} />}>{kindLabel(target)}</Badge>
+    </SummaryHead>
+  );
 
   return (
     <HoverCard openDelay={openDelay}>
       <HoverCardTrigger asChild>{children}</HoverCardTrigger>
       <HoverCardContent>
-        <SummaryRoot>
-          <SummaryHead>
-            <SummaryName>{target.name}</SummaryName>
-            <Badge icon={<TargetIcon target={target} />}>{kindLabel(target)}</Badge>
-          </SummaryHead>
-          <QueryBoundary
-            fallback={<Spinner label={t`Loading`} />}
-            errorFallback={<Text>{t`This could not be loaded`}</Text>}
-          >
-            <EntrySummary target={target} campaignId={campaignId} />
-          </QueryBoundary>
-        </SummaryRoot>
+        <QueryBoundary
+          fallback={
+            <SummaryRoot>
+              {head}
+              <Spinner label={t`Loading`} />
+            </SummaryRoot>
+          }
+          errorFallback={
+            <SummaryRoot>
+              {head}
+              <Text>{t`This could not be loaded`}</Text>
+            </SummaryRoot>
+          }
+        >
+          <EntrySummary target={target} campaignId={campaignId} head={head} />
+        </QueryBoundary>
       </HoverCardContent>
     </HoverCard>
   );

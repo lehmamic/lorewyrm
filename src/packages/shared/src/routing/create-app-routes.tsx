@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
 
-import { CampaignThemeScope } from '../campaign-theme/campaign-theme-scope';
 import { AdminBook } from '../pages/admin/admin-book';
 import { AdminBooks } from '../pages/admin/admin-books';
 import { AdminContentPacks } from '../pages/admin/admin-content-packs';
@@ -83,7 +82,6 @@ export function createAppRoutes({
             { path: 'new', element: <NewCampaignPage /> },
             {
               path: ':campaignId',
-              element: <CampaignThemeScope />,
               children: [
                 { index: true, element: <CampaignOverviewPage /> },
                 { path: 'sessions/:sessionId?', element: <CampaignSessionsPage /> },

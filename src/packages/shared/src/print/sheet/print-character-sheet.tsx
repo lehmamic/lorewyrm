@@ -7,6 +7,8 @@ import type { CharacterDraft } from '@lorewyrm/plugin-api';
 import { usedEntries } from '../../character-sheet/sheet-content';
 import { type CharacterSheetData, useCharacterSheet } from '../../character-sheet/use-character-sheet';
 import { useMeasures } from '../../measures/use-measures';
+import { PluginDisplay } from '../../plugin-display/plugin-display';
+import { PluginDisplaySurface } from '../../plugin-display/plugin-display-surface';
 import { LoadStatus } from '../../rule-engine/rule-entries/load-status';
 import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
 import type { LoadedRules } from '../../rule-engine/rules-boundary';
@@ -32,7 +34,7 @@ export function PrintCharacterSheet({ name, character, stored, pack, pluginId }:
   const find = useFindEntry(pack);
   const data = useCharacterSheet(pluginId, character, true, stored);
   const status = useLoadRuleEntries(usedEntries(character, data));
-  const areFontsReady = useFontsReady();
+  const areFontsReady = useFontsReady(pack.theme?.headingFont);
 
   if (!pack.sheet) {
     return <PrintMessage icon={<ScrollText />} title={t`This rule system has no character sheet yet`} />;
@@ -61,17 +63,19 @@ export function PrintCharacterSheet({ name, character, stored, pack, pluginId }:
 
   const content = { name, character, data, find, pack, localize, measures };
   return (
-    <PrintPaper>
-      {pack.sheet.print ? (
-        <PrintSheet print={pack.sheet.print} content={content} />
-      ) : (
-        <PrintSheetFallback sections={pack.sheet.sections} content={content} />
-      )}
-      {pack.attribution && (
-        <PrintAttribution>
-          <MarkdownView components={plainMarkdown}>{localize(pack.attribution)}</MarkdownView>
-        </PrintAttribution>
-      )}
-    </PrintPaper>
+    <PluginDisplay theme={pack.theme} surface={PluginDisplaySurface.Print}>
+      <PrintPaper>
+        {pack.sheet.print ? (
+          <PrintSheet print={pack.sheet.print} content={content} />
+        ) : (
+          <PrintSheetFallback sections={pack.sheet.sections} content={content} />
+        )}
+        {pack.attribution && (
+          <PrintAttribution>
+            <MarkdownView components={plainMarkdown}>{localize(pack.attribution)}</MarkdownView>
+          </PrintAttribution>
+        )}
+      </PrintPaper>
+    </PluginDisplay>
   );
 }

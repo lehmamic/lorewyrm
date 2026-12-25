@@ -1,5 +1,7 @@
 import { css, styled } from 'next-yak';
 
+import { PrintSectionHeading } from '../print-section-heading.styled';
+
 type Place = { $x: number; $y: number; $width: number };
 
 export const PrintFieldsRoot = styled.div<{ $height: number | null }>`
@@ -66,7 +68,7 @@ export const PrintFieldValue = styled.span<{ $size: number; $width: number; $isL
     $isLine &&
     css`
       padding-bottom: calc(var(--print-unit) * 1.5);
-      border-bottom: calc(var(--print-unit) * 0.5) solid var(--print-line-strong);
+      border-bottom: calc(var(--print-unit) * 0.5) solid var(--print-divider-strong);
     `}
 
   ${({ $isCentered }) =>
@@ -105,7 +107,7 @@ export const PrintMarkLine = styled.span<{ $width: number }>`
   align-items: center;
   width: calc(var(--print-unit) * ${({ $width }) => $width});
   height: calc(var(--print-unit) * 18);
-  border-bottom: calc(var(--print-unit) * 0.5) solid var(--print-line-strong);
+  border-bottom: calc(var(--print-unit) * 0.5) solid var(--print-divider-strong);
   font-size: calc(var(--print-unit) * 11);
 `;
 
@@ -117,10 +119,9 @@ export const PrintCenteredValue = styled.div<{ $size: number }>`
   font-weight: var(--font-weight-bold);
 `;
 
-export const PrintPartLabel = styled.h3`
+export const PrintPartLabel = styled(PrintSectionHeading)`
   flex: none;
   margin: calc(var(--print-unit) * 3) calc(var(--print-unit) * 5) 0;
-  color: var(--print-ink);
   font-size: calc(var(--print-unit) * 6);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0;
@@ -166,7 +167,7 @@ export const PrintSlotLabel = styled.span`
 
 export const PrintSlotTotal = styled.span`
   width: calc(var(--print-unit) * 12);
-  border-bottom: calc(var(--print-unit) * 0.5) solid var(--print-line-strong);
+  border-bottom: calc(var(--print-unit) * 0.5) solid var(--print-divider-strong);
   font-weight: var(--font-weight-semibold);
   text-align: center;
 `;

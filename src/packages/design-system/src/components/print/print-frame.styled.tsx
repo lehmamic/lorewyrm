@@ -18,7 +18,7 @@ export const PrintFrameRoot = styled.section<FrameProps>`
     $shape !== PrintFrameShape.None &&
     $shape !== PrintFrameShape.Shield &&
     css`
-      border: calc(var(--print-unit) * 1) solid var(--print-line-strong);
+      border: calc(var(--print-unit) * 1) solid var(--print-frame-border);
       border-radius: calc(var(--print-unit) * 4);
       background: var(--print-paper);
     `}
@@ -36,7 +36,7 @@ export const PrintFrameOutline = styled.svg`
   width: 100%;
   height: 100%;
   fill: var(--print-paper);
-  stroke: var(--print-line-strong);
+  stroke: var(--print-frame-border);
   stroke-width: calc(var(--print-unit) * 1);
 `;
 
@@ -45,7 +45,9 @@ export const PrintFrameLabel = styled.h2<{ $isRuled: boolean }>`
   flex: none;
   margin: 0 calc(var(--print-unit) * 4);
   padding: calc(var(--print-unit) * 3) 0 calc(var(--print-unit) * 2);
-  color: var(--print-ink);
+  background: var(--print-header-bg, transparent);
+  color: var(--print-header-text, var(--print-ink));
+  font-family: var(--print-heading-font);
   font-size: calc(var(--print-unit) * 7);
   font-weight: var(--font-weight-bold);
   letter-spacing: 0;
@@ -58,7 +60,7 @@ export const PrintFrameLabel = styled.h2<{ $isRuled: boolean }>`
   ${({ $isRuled }) =>
     $isRuled &&
     css`
-      border-bottom: calc(var(--print-unit) * 0.75) solid var(--print-ink);
+      border-bottom: calc(var(--print-unit) * 0.75) solid var(--print-title-line);
     `}
 `;
 

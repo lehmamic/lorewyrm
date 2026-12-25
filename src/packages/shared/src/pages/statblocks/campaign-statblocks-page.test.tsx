@@ -22,6 +22,7 @@ import {
   testBundle,
   testBundleWithPackEntries,
 } from '../../test/test-plugin-host';
+import { isInAppTheme, scopeOf, surfaceOf, testSurface, themed, unthemed } from '../../test/themed-plugin';
 
 const list = '/campaigns/campaign-1/statblocks';
 const page = `${list}/statblock-1`;
@@ -525,5 +526,34 @@ describe('CampaignStatblocksPage', () => {
     setUp(page, [statblockFixture({ campaignId: 'campaign-2' })]);
 
     expect(await screen.findByText('This stat block was not found')).toBeInTheDocument();
+  });
+});
+
+describe('the stat block of a rule system with a theme', () => {
+  it('shows the card in the theme and keeps its actions neutral', async () => {
+    setUp(page, [guard()], { bundle: themed(dnd) });
+
+    const abilities = await screen.findByRole('list', { name: 'Abilities' });
+    expect(surfaceOf(abilities)).toBe(testSurface.dark);
+    expect(scopeOf(screen.getByRole('heading', { level: 2, name: 'Harbour Guard' }))).not.toBeNull();
+    const edit = screen.getByRole('button', { name: 'Edit' });
+    expect(isInAppTheme(edit)).toBe(true);
+    expect(isInAppTheme(screen.getByRole('link', { name: 'Print card' }))).toBe(true);
+    expect(isInAppTheme(screen.getByRole('button', { name: 'Delete' }))).toBe(true);
+  });
+
+  it('shows only the preview of the editor in the theme', async () => {
+    const { user } = setUp(page, [guard()], { bundle: themed(dnd) });
+    const form = await edit(user);
+
+    expect(scopeOf(await within(form).findByRole('list', { name: 'Abilities' }))).not.toBeNull();
+    expect(scopeOf(within(form).getByRole('button', { name: 'Save' }))).toBeNull();
+    expect(scopeOf(within(form).getByRole('textbox', { name: 'Name' }))).toBeNull();
+  });
+
+  it('has no scope without a theme', async () => {
+    setUp(page, [guard()], { bundle: unthemed(dnd) });
+
+    expect(scopeOf(await screen.findByRole('list', { name: 'Abilities' }))).toBeNull();
   });
 });

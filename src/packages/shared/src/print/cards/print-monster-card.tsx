@@ -8,6 +8,7 @@ import type { EntryScore } from '../../compendium/entry-score';
 import { formatModifier } from '../../compendium/format-modifier';
 import { useAbilityNames } from '../../compendium/use-ability-names';
 import { plainMarkdown } from '../print-markdown';
+import { PrintSectionHeading } from '../print-section-heading.styled';
 import { PrintCardAbilities, PrintCardAbilityName } from './print-card-content.styled';
 import { PrintCardFacts } from './print-card-facts';
 import { printCardNote } from './print-card-note';
@@ -65,7 +66,7 @@ export function PrintMonsterCard({
     >
       {sections.map(({ id, label, text }) => (
         <div key={id}>
-          {label && <h3>{label}</h3>}
+          {label && <PrintSectionHeading>{label}</PrintSectionHeading>}
           <MarkdownView components={plainMarkdown}>{text}</MarkdownView>
         </div>
       ))}

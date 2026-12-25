@@ -50,6 +50,30 @@
     "soft": {
       "dark": 14,
       "light": 8
+    },
+    "surface": {
+      "dark": {
+        "surface-2": 4,
+        "surface-3": 7,
+        "surface-overlay": 4,
+        "hover": 5,
+        "active": 9
+      },
+      "light": {
+        "surface-2": 3,
+        "surface-3": 6,
+        "surface-overlay": 0,
+        "hover": 6,
+        "active": 9
+      }
+    },
+    "onSurface": {
+      "dark": 20,
+      "light": 20
+    },
+    "borderStrong": {
+      "dark": 8,
+      "light": 10
     }
   },
   "pairs": [
@@ -73,6 +97,24 @@
       "foregrounds": ["accent"],
       "backgrounds": ["bg", "surface"],
       "minimum": 3
+    },
+    {
+      "foregrounds": ["text", "text-2", "muted"],
+      "backgrounds": ["surface", "surface-2"],
+      "minimum": 4.5,
+      "onlyWith": "surface"
+    },
+    {
+      "foregrounds": ["success", "warning", "danger", "info"],
+      "backgrounds": ["surface"],
+      "minimum": 4.5,
+      "onlyWith": "surface"
+    },
+    {
+      "foregrounds": ["header-text"],
+      "backgrounds": ["header"],
+      "minimum": 4.5,
+      "onlyWith": "header"
     }
   ]
 }

@@ -25,14 +25,24 @@ environment, the session (`useSession`) and the router with the app shell.
 `createAppRoutes` in `src/routing/` holds the route tree of both apps. A route sets the context bar through its `handle`
 (`{ context: ContextKind.Campaign }`). Paths live in `AppPath`.
 
-Every route below `/campaigns/:campaignId` renders inside `CampaignThemeScope`, which applies the accent and heading font
-of the campaign's rule plugin to the page. Everything else stays neutral.
-
 ## Rule system UI
 
 - `character-sheet/` renders the `sheet` of any plugin pack from the design system widgets.
 - `workflows/` renders any plugin `workflow` (creation, level up, rest) and saves the draft while the user types.
 - `RulesBoundary` loads the rule plugin of a campaign or character and hands over its pack and plugin id.
+
+## Plugin displays
+
+The app always looks like Lorewyrm. Only a display of a rule plugin takes its theme: sheet, workflow, stat block, compendium entry and the prints of
+them. Each display component brings its own `PluginDisplay` from `plugin-display/`, so a caller cannot forget it, and gets the theme as data
+(`pack.theme`, or `CompendiumEntry.theme` through `parseTheme`). A theme that fails the contrast check is ignored as a whole.
+
+- `Panel` (default) paints surface and frame when the theme sets a surface or a border, `Bare` only sets the tokens for content that paints itself,
+  `Print` always takes the light colors. A display inside a display never paints a second frame.
+- Put an action of the app inside a display, such as "Edit" or "Next", into `AppThemeScope`. Wrap only the control: plain text stays on the colors of
+  the plugin, whose contrast on its surface is checked.
+
+A new display of plugin content goes through `PluginDisplay`. ESLint refuses `ThemeScope` anywhere else.
 
 ## Data
 

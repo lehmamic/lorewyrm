@@ -7,6 +7,13 @@ export const NpcSection = styled.section`
   min-width: 0;
 `;
 
+export const NpcKeyValues = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+`;
+
 export const NpcSecrets = styled.section`
   display: flex;
   flex-direction: column;

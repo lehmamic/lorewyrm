@@ -180,6 +180,29 @@ level, the hit points and the most important values. It holds no fields of its o
 
 `plugin test`, `plugin release` and the upload refuse a header that breaks these rules.
 
+## Icons of conditions
+
+`icons` of a `conditions` field (API 1.21) gives a condition an icon, by the id of the condition, next to `levels`. An icon is
+either `name`, one of the built-in icons of the app (`IconName` in the schema), or `path`, a shape of your own. A condition without
+an icon gets a neutral one.
+
+```json
+{
+  "widget": "conditions",
+  "bind": "conditions",
+  "icons": {
+    "demo:condition:dazed": { "name": "brain" },
+    "demo:condition:snared": { "path": "M4 4l16 16M20 4 4 20" }
+  }
+}
+```
+
+`path` is SVG path data on a grid of 24 x 24, at most 2000 characters. It is drawn like the built-in icons: as a line with round
+ends in the text color and not filled, clipped to the grid. So draw outlines, a filled silhouette would look wrong. Bring no SVG
+file, markup or color.
+
+`plugin test`, `plugin release` and the upload refuse an unknown name, an icon with both or neither of the two, and invalid path data.
+
 ## Rename an entry
 
 An entry whose id changes names its former ids in `replaces` (API 1.17). The app then leads every old id to the new entry and rewrites the
@@ -199,6 +222,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.20.x` describes API `1.20`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.21.x` describes API `1.21`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

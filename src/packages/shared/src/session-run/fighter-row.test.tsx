@@ -7,6 +7,7 @@ import type { PluginPack } from '@lorewyrm/plugin-api';
 
 import { createRuleEntries } from '../rule-engine/rule-entries/create-rule-entries';
 import { RuleEntriesContext } from '../rule-engine/rule-entries/rule-entries-context';
+import { OfferStatus } from '../rule-engine/rule-entries/use-offered-entries';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { loadImagesAtOnce } from '../test/loaded-images';
 import { Providers } from '../test/render-app';
@@ -42,6 +43,8 @@ const goblin: Fighter = {
   isOut: false,
 };
 
+const dazed = { id: 'demo:condition:dazed', name: 'Dazed', icon: null, highest: 3 };
+
 function Row({ onChange, fighter = goblin }: { onChange: (fighter: Fighter) => void; fighter?: Fighter }) {
   const find = useFindEntry(pack);
 
@@ -54,10 +57,14 @@ function Row({ onChange, fighter = goblin }: { onChange: (fighter: Fighter) => v
       rules={{
         initiative: null,
         conditions: {
-          options: [{ value: 'demo:condition:dazed', label: 'Dazed' }],
-          levels: { 'demo:condition:dazed': 3 },
-          nameOf: (id) => find(id)?.name.en ?? id,
-          idOf: (id) => find(id)?.id ?? id,
+          status: OfferStatus.Ready,
+          retry: () => undefined,
+          offered: [dazed],
+          of: (entryId) => {
+            const entry = find(entryId);
+            const id = entry?.id ?? entryId;
+            return id === dazed.id ? dazed : { id, name: id, icon: null, highest: 1 };
+          },
         },
       }}
       onChange={(_, change) => onChange(change(fighter))}
@@ -85,7 +92,7 @@ function renderRow(fighter: Fighter, onChange: (fighter: Fighter) => void) {
 describe('FighterRow', () => {
   it('shows initials only for a fighter with a character', async () => {
     renderRow(goblin, vi.fn());
-    await screen.findByRole('button', { name: 'Raise Dazed' });
+    await screen.findByRole('button', { name: 'Change conditions' });
 
     expect(screen.queryByText('GO')).not.toBeInTheDocument();
   });
@@ -108,7 +115,8 @@ describe('FighterRow', () => {
     const onChange = vi.fn();
     renderRow(goblin, onChange);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Raise Dazed' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Change conditions' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Raise Dazed' }));
 
     expect(onChange).toHaveBeenCalledWith({ ...goblin, conditions: [{ entryId: 'demo:condition:dazed', level: 2 }] });
   });
@@ -125,7 +133,8 @@ describe('FighterRow', () => {
     ];
     renderRow({ ...goblin, conditions }, onChange);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Raise Dazed' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Change conditions' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Raise Dazed' }));
 
     expect(onChange.mock.calls[0]?.[0]).toEqual({
       ...goblin,

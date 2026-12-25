@@ -6,7 +6,7 @@ A player plays from the sheet: hit points, resources, conditions and items are k
 
 - `play-hit-points` takes damage and heals.
 - `play-resources` uses up a feature such as `Second Wind`.
-- `play-conditions` adds a condition.
+- `play-conditions` switches a condition on in the overview of the sheet.
 - `play-inventory` equips and adds items. Armor changes the armor class.
 - `play-armor` puts armor and a shield on and off: armor class, attacks, disadvantage, spells and inactive features follow, in print and over MCP too.
 - `play-rest` restores everything and can be undone.
@@ -38,8 +38,13 @@ text region "Hit Points" /9\s*\/\s*13/
 click checkbox "Second Wind: use 1"
 see group /^Second Wind: 1 of 2 left/
 click button "Add a condition"
-click option "Poisoned"
+see dialog "Conditions"
+click button ="Poisoned"
+pressed button ="Poisoned"
+press "Escape"
+gone dialog "Conditions"
 text region "Conditions" "Poisoned"
+see button "Details of Poisoned"
 click tab "Inventory"
 click switch "Equip Chain Mail"
 text region "Overview" /Armor Class\s*11/

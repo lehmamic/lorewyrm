@@ -1,0 +1,177 @@
+[
+  {
+    "name": "a move and a line",
+    "path": "M2 2 L22 22",
+    "valid": true
+  },
+  {
+    "name": "every command in both cases",
+    "path": "M1 1 L2 2 H3 V4 C1 1 2 2 3 3 S4 4 5 5 Q6 6 7 7 T8 8 A2 2 0 0 1 9 9 Z m1 1 l2 2 h3 v4 c1 1 2 2 3 3 s4 4 5 5 q6 6 7 7 t8 8 a2 2 0 1 0 9 9 z",
+    "valid": true
+  },
+  {
+    "name": "compact numbers",
+    "path": "M1.5.5L0-1l-.5-.5",
+    "valid": true
+  },
+  {
+    "name": "compact arc flags",
+    "path": "M12 2a2 2 0 012 2",
+    "valid": true
+  },
+  {
+    "name": "arc flags and the next number without separators",
+    "path": "M0 0a1 1 0 10-2 0 1 1 0 002 0z",
+    "valid": true
+  },
+  {
+    "name": "repeated argument groups",
+    "path": "M1 1 2 2 3 3L4 4 5 5h1 2 3c1 1 2 2 3 3 4 4 5 5 6 6",
+    "valid": true
+  },
+  {
+    "name": "commas between arguments and groups",
+    "path": "M1,1,2,2 L 3 , 3",
+    "valid": true
+  },
+  {
+    "name": "exponents",
+    "path": "M1e1 2E-1l1.5e+1.5",
+    "valid": true
+  },
+  {
+    "name": "signs",
+    "path": "M+1-2L+3.5-4",
+    "valid": true
+  },
+  {
+    "name": "white space around and between",
+    "path": " \t\r\nM 1 1\n  L 2 2  Z  ",
+    "valid": true
+  },
+  {
+    "name": "a move after a closed shape",
+    "path": "M1 1zM2 2z",
+    "valid": true
+  },
+  {
+    "name": "nothing",
+    "path": "",
+    "valid": false
+  },
+  {
+    "name": "only white space",
+    "path": "  ",
+    "valid": false
+  },
+  {
+    "name": "no first move",
+    "path": "L1 1",
+    "valid": false
+  },
+  {
+    "name": "numbers without a command",
+    "path": "1 1",
+    "valid": false
+  },
+  {
+    "name": "too few arguments",
+    "path": "M1",
+    "valid": false
+  },
+  {
+    "name": "too few arguments in a repeated group",
+    "path": "M1 1 C1 1 2 2 3 3 4",
+    "valid": false
+  },
+  {
+    "name": "a command without arguments",
+    "path": "M1 1 L",
+    "valid": false
+  },
+  {
+    "name": "too many arguments",
+    "path": "M1 1 H2 3 Q1 2 3",
+    "valid": false
+  },
+  {
+    "name": "arguments after closing",
+    "path": "M1 1 Z 2 2",
+    "valid": false
+  },
+  {
+    "name": "a large arc flag that is no flag",
+    "path": "M1 1 a2 2 0 2 0 1 1",
+    "valid": false
+  },
+  {
+    "name": "a sweep flag with a sign",
+    "path": "M1 1 a2 2 0 0 -1 1 1",
+    "valid": false
+  },
+  {
+    "name": "an arc with too few arguments",
+    "path": "M1 1 a2 2 0 0 1 1",
+    "valid": false
+  },
+  {
+    "name": "a comma after the command",
+    "path": "M,1 1",
+    "valid": false
+  },
+  {
+    "name": "two commas",
+    "path": "M1,,1",
+    "valid": false
+  },
+  {
+    "name": "a comma at the end",
+    "path": "M1 1,",
+    "valid": false
+  },
+  {
+    "name": "a comma before a command",
+    "path": "M1 1,L2 2",
+    "valid": false
+  },
+  {
+    "name": "an exponent without digits",
+    "path": "M1e 1",
+    "valid": false
+  },
+  {
+    "name": "a dot at the end of a number",
+    "path": "M1. 2",
+    "valid": false
+  },
+  {
+    "name": "a lonely dot",
+    "path": "M. 1",
+    "valid": false
+  },
+  {
+    "name": "an unknown command",
+    "path": "M1 1 X2 2",
+    "valid": false
+  },
+  {
+    "name": "markup",
+    "path": "<path d=\"M1 1\"/>",
+    "valid": false
+  },
+  {
+    "name": "markup after a path",
+    "path": "M1 1<script/>",
+    "valid": false
+  },
+  {
+    "name": "a link",
+    "path": "url(#a)",
+    "valid": false
+  },
+  {
+    "name": "a link after a move",
+    "path": "M1 1 url(https://example.org/a.svg)",
+    "valid": false
+  }
+]

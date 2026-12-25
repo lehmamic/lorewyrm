@@ -154,7 +154,13 @@
           { "id": "grit", "widget": "stat", "bind": "values.grit" },
           { "id": "wits", "widget": "stat", "bind": "values.wits" },
           { "id": "tide", "widget": "stat", "bind": "values.tide" },
-          { "id": "ward", "widget": "number", "bind": "values.ward", "edit": "override" },
+          {
+            "id": "ward",
+            "widget": "number",
+            "bind": "values.ward",
+            "edit": "override",
+            "label": { "en": "Ward", "de": "Widerstandsfähigkeit gegen Unterströmungen" }
+          },
           { "id": "stride", "widget": "number", "bind": "values.stride" }
         ]
       },
@@ -169,7 +175,14 @@
             "bind": "conditions",
             "label": { "en": "Conditions", "de": "Zustände" },
             "from": { "types": ["condition"] },
-            "levels": { "tidewardens:condition:soaked": 3, "tidewardens:condition:chilled": 2 }
+            "levels": { "tidewardens:condition:soaked": 3, "tidewardens:condition:chilled": 2 },
+            "icons": {
+              "tidewardens:condition:soaked": { "name": "droplet" },
+              "tidewardens:condition:chilled": {
+                "path": "M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9 4.5l3 2.5 3-2.5M9 19.5l3-2.5 3 2.5"
+              },
+              "tidewardens:condition:lost": { "name": "cloud-fog" }
+            }
           }
         ]
       },

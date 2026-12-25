@@ -223,10 +223,10 @@ describe('Playing a character', () => {
     const { user, patches } = setUp();
 
     await user.click(await screen.findByRole('button', { name: 'Add a condition' }));
-    await user.click(await screen.findByRole('option', { name: 'Exhaustion' }));
+    await user.click(await screen.findByRole('button', { name: 'Exhaustion' }));
     await user.click(await screen.findByRole('button', { name: 'Raise Exhaustion' }));
     expect(await screen.findByText('Exhaustion 2')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Remove Exhaustion' }));
+    await user.click(screen.getByRole('button', { name: 'Exhaustion' }));
 
     await waitFor(() => expect(patches().map(({ conditions }) => Object.values(conditions!)[0])).toEqual([1, 2, null]));
     expect(screen.queryByText('Exhaustion 2')).not.toBeInTheDocument();

@@ -12,8 +12,9 @@ import {
 } from '@lorewyrm/design-system';
 import type { DerivedStats, Inventory, PluginPack, RollDescription } from '@lorewyrm/plugin-api';
 
-import { ConditionList } from '../character-sheet/condition-list';
+import { ConditionMarks } from '../character-sheet/condition-marks';
 import { isImpossible } from '../character-sheet/roll-circumstance';
+import { conditionFieldOf, useConditionCatalog } from '../character-sheet/use-condition-catalog';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import { MarkdownText } from '../markdown/markdown-text';
@@ -73,6 +74,7 @@ function StoredBelongings({ inventory, conditions, pack }: StoredBelongingsProps
   const { t } = useLingui();
   const localize = useLocalize();
   const find = useFindEntry(pack);
+  const catalog = useConditionCatalog(pack, conditionFieldOf(pack));
   const items = Object.entries(inventory);
   const active = Object.entries(conditions).map(([entryId, level]) => ({ entryId, level }));
   useLoadRuleEntries([
@@ -88,7 +90,7 @@ function StoredBelongings({ inventory, conditions, pack }: StoredBelongingsProps
     <>
       {active.length > 0 && (
         <StoredSection title={t`Saved conditions`}>
-          <ConditionList label={t`Saved conditions`} active={active} options={[]} levels={conditions} nameOf={nameOf} />
+          <ConditionMarks label={t`Saved conditions`} active={active} catalog={catalog} />
         </StoredSection>
       )}
       <StoredValues

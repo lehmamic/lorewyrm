@@ -41,7 +41,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 2 | [Play a character and level up](play-character.md) | damage, conditions, items, rest, level 2, status | 1 |
 | 3 | [Print a character](print-character.md) | sheet and spell cards, two languages | 1 |
 | 4 | [Create a spellcaster](create-spellcaster.md) | cleric without a book, spells, prints, level 2 | |
-| 5 | [Run a session with a fight](run-session.md) | session, scenes, encounter, initiative, damage, end, log | |
+| 5 | [Run a session with a fight](run-session.md) | session, scenes, encounter, initiative, damage, conditions, end, log | |
 | 6 | [Create a world and a campaign](create-campaign.md) | wizard, dashboard | |
 | 7 | [Invite players](invite-players.md) | mail, acceptance, reduced rights, withdrawal | |
 | 8 | [Bring a character into a campaign](share-character.md) | assign, hand over, delete, leave | 1, 7 |
@@ -66,7 +66,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 27 | [Update the Studio](update-the-studio.md) | check, download, notice, no restart while an agent works | |
 | 28 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, rename of an entry, trial migration | after 1 to 27 |
 | 29 | [Choose with explanations, locks and what is already there](choose-with-reasons.md) | locks with reasons, confirmation, own things, groups, level up, change, two languages | after 1 to 28 |
-| 30 | [Play from the header of the character sheet](use-sheet-header.md) | header, damage, what stands at 0, rests, phone, German | after 1 to 27 |
+| 30 | [Play from the header of the character sheet](use-sheet-header.md) | header, damage, what stands at 0, rests, conditions, value cards, phone, German | after 1 to 27 |
 | 31 | [See the theme of a rule system only in its displays](plugin-displays.md) | sheet, workflow, stat block, entry, print, dark and light | |
 | 32 | [Retire a content pack](retire-content-pack.md) | preview, retire, undo, restore, upload again, rights | 28 |
 | 33 | [Open every page](open-every-page.md) | every route in every width, print views on paper | 1 |

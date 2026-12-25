@@ -52,7 +52,17 @@ const layout = `<style>button { width: 20px; height: 20px; padding: 0 } .wide { 
   <section aria-label="Nameless"><button></button></section>
   <div style="height: 2000px"></div><button>Far down</button>`;
 
+const cards = `<style>.card { border: 1px solid; width: 100px; height: 60px; margin: 4px; float: left }
+  .low { padding-top: 20px } button { height: 20px } .corner { width: 100px; outline: none }
+  .corner:focus { outline: 2px solid; outline-offset: 2px }</style><h1>Cards</h1>
+  <div class="card"><span><button>Inside</button></span></div>
+  <div class="card"><button style="margin-left: 80px; width: 60px">Sticks out</button></div>
+  <div class="card low"><button>Lower</button></div>
+  <div class="card"><button class="corner">Ring</button></div>
+  <button aria-pressed="true">On</button><button aria-pressed="false">Off</button>`;
+
 const pages: Record<string, string> = {
+  '/cards': cards,
   '/layout': layout,
   '/locked': `${areas}<main><h1>Locked</h1><button disabled>Save</button><button>Cancel</button></main>`,
   '/clipped': `${areas}<main><h1>Clipped</h1><div style="height: 20px; overflow: hidden">
@@ -278,6 +288,28 @@ describe('steps in a browser', () => {
   it('tells whether one element stands above another', async () => {
     expect((await run('goto /layout', 'above button "Top" button "Far down"')).isOk).toBe(true);
     expect((await run('goto /layout', 'above button "Far down" button "Top"')).isOk).toBe(false);
+  }, 30_000);
+
+  it('tells whether an element stays inside the box with a border around it', async () => {
+    expect((await run('goto /cards', 'framed button "Inside"')).isOk).toBe(true);
+    expect((await run('goto /cards', 'framed button "Sticks out"')).isOk).toBe(false);
+    expect((await run('goto /cards', 'framed button "On"')).isOk).toBe(false);
+  }, 30_000);
+
+  it('counts the focus ring as a part of the element inside the box', async () => {
+    expect((await run('goto /cards', 'framed button "Ring"')).isOk).toBe(true);
+    expect((await run('goto /cards', 'focus button "Ring"', 'framed button "Ring"')).isOk).toBe(false);
+  }, 30_000);
+
+  it('tells whether two elements stand in one line', async () => {
+    expect((await run('goto /cards', 'aligned button "Inside" button "Sticks out"')).isOk).toBe(true);
+    expect((await run('goto /cards', 'aligned button "Inside" button "Lower"')).isOk).toBe(false);
+  }, 30_000);
+
+  it('tells a toggle button that is on from one that is off', async () => {
+    expect((await run('goto /cards', 'pressed button "On"', 'unpressed button "Off"')).isOk).toBe(true);
+    expect((await run('goto /cards', 'pressed button "Off"')).isOk).toBe(false);
+    expect((await run('goto /cards', 'unpressed button "On"')).isOk).toBe(false);
   }, 30_000);
 
   it('proves that nothing jumped', async () => {

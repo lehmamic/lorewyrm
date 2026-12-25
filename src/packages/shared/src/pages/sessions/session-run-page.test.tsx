@@ -22,6 +22,7 @@ import {
   worldFixture,
 } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
+import { clickOutsideAct } from '../../test/click-outside-act';
 import { findDetails } from '../../test/find-details';
 import { renderApp } from '../../test/render-app';
 import { createSessionMutations } from '../../test/session-api';
@@ -584,13 +585,29 @@ describe('SessionRunPage, initiative', () => {
     await user.click(guard.getByRole('button', { name: 'Heal Harbour Guard 1' }));
 
     await user.click(guard.getByRole('button', { name: 'Add a condition' }));
-    await user.click((await screen.findAllByRole('option'))[0]!);
+    const overview = await screen.findByRole('dialog', { name: 'Conditions of Harbour Guard 1' });
+    await user.click((await within(overview).findAllByRole('button', { pressed: false }))[0]!);
+    await user.keyboard('{Escape}');
     expect(guard.getByRole('list', { name: 'Conditions of Harbour Guard 1' })).toBeInTheDocument();
     await waitFor(() => {
       const [first, second] = fightersOf(calls);
       expect(first).toMatchObject({ damage: 6, conditions: [{ level: 1 }] });
       expect(second).toMatchObject({ damage: 0, conditions: [] });
     });
+  });
+
+  it('opens the description of a condition that is only in the pack', async () => {
+    const { user } = await startFight();
+    const guard = within(await screen.findByRole('listitem', { name: 'Harbour Guard 1' }));
+
+    await user.click(guard.getByRole('button', { name: 'Add a condition' }));
+    const overview = await screen.findByRole('dialog', { name: 'Conditions of Harbour Guard 1' });
+    await user.click(await within(overview).findByRole('button', { name: 'Blinded' }));
+    await user.keyboard('{Escape}');
+    clickOutsideAct(guard.getByRole('button', { name: 'Details of Blinded' }));
+
+    const details = await findDetails('Blinded');
+    expect(within(details).queryByText('Entry not found')).not.toBeInTheDocument();
   });
 
   it('keeps hit points and conditions of a character on the sheet', async () => {

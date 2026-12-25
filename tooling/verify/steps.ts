@@ -407,6 +407,51 @@ function parseAbove(tokens: string[]): Run {
   };
 }
 
+function parseAligned(tokens: string[]): Run {
+  const first = takeTarget(tokens);
+  const second = takeTarget(tokens);
+  return async ({ page }) => {
+    await expect
+      .poll(
+        async () => {
+          const [one, other] = [await first(page).boundingBox(), await second(page).boundingBox()];
+          return one && other ? Math.abs(one.y + one.height / 2 - (other.y + other.height / 2)) : undefined;
+        },
+        { timeout, message: 'how many pixels the middles of the two are apart in height' },
+      )
+      .toBeLessThanOrEqual(1);
+  };
+}
+
+function findOutsideFrame(element: Element): string {
+  const drawsFrame = (node: Element) => {
+    const { borderTopStyle, borderTopWidth, borderTopColor } = getComputedStyle(node);
+    return borderTopStyle !== 'none' && parseFloat(borderTopWidth) > 0 && borderTopColor !== 'rgba(0, 0, 0, 0)';
+  };
+  let frame = element.parentElement;
+  while (frame && !drawsFrame(frame)) {
+    frame = frame.parentElement;
+  }
+  if (!frame) {
+    return 'no box with a border around it';
+  }
+  const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(element);
+  const ring = outlineStyle === 'none' ? 0 : Math.max(0, parseFloat(outlineWidth) + parseFloat(outlineOffset));
+  const [inner, outer] = [element.getBoundingClientRect(), frame.getBoundingClientRect()];
+  const reach =
+    ring +
+    Math.max(outer.left - inner.left, inner.right - outer.right, outer.top - inner.top, inner.bottom - outer.bottom);
+  return reach > 1 ? `${Math.round(reach)} px outside of its box` : '';
+}
+
+function parseFramed(tokens: string[]): Run {
+  const target = takeTarget(tokens);
+  return async ({ page }) => {
+    await expect(target(page)).toBeVisible({ timeout });
+    await expect.poll(() => target(page).evaluate(findOutsideFrame), { timeout }).toBe('');
+  };
+}
+
 async function findPlace(target: Locator): Promise<string> {
   const box = await target.boundingBox({ timeout });
   if (!box) {
@@ -791,6 +836,18 @@ export const verbs: Record<string, Verb> = {
     summary: 'waits until the checkbox or radio is not chosen',
     parse: onTarget((target) => expect(target).not.toBeChecked({ timeout })),
   },
+  pressed: {
+    group: 'Check',
+    usage: 'pressed <element>',
+    summary: 'waits until the toggle button is on',
+    parse: onTarget((target) => expect(target).toHaveAttribute('aria-pressed', 'true', { timeout })),
+  },
+  unpressed: {
+    group: 'Check',
+    usage: 'unpressed <element>',
+    summary: 'waits until the toggle button is off',
+    parse: onTarget((target) => expect(target).toHaveAttribute('aria-pressed', 'false', { timeout })),
+  },
   description: {
     group: 'Check',
     usage: 'description <element> <expected>',
@@ -835,6 +892,19 @@ export const verbs: Record<string, Verb> = {
     usage: 'above <element> <element>',
     summary: 'waits until the first ends above where the second starts',
     parse: parseAbove,
+  },
+  aligned: {
+    group: 'Check',
+    usage: 'aligned <element> <element>',
+    summary: 'waits until both have their middle at the same height, as in one line',
+    parse: parseAligned,
+  },
+  framed: {
+    group: 'Check',
+    usage: 'framed <element>',
+    summary:
+      'waits until it and its focus ring lie completely inside the box with a border around it, such as its card',
+    parse: parseFramed,
   },
   place: {
     group: 'Check',

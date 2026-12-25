@@ -1449,6 +1449,76 @@
         "fields": { "type": "array", "items": { "$ref": "#/$defs/SheetField" }, "minItems": 1 }
       }
     },
+    "Icon": {
+      "description": "An icon of the app by its name, or a shape of the plugin's own as path data. API 1.21.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": { "name": { "$ref": "#/$defs/IconName" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path"],
+          "properties": { "path": { "$ref": "#/$defs/IconPath" } }
+        }
+      ]
+    },
+    "IconName": {
+      "description": "Name of a built-in icon. API 1.21.",
+      "enum": [
+        "skull",
+        "heart",
+        "heart-crack",
+        "heart-pulse",
+        "brain",
+        "bone",
+        "hand",
+        "footprints",
+        "bandage",
+        "eye",
+        "eye-off",
+        "ear",
+        "ear-off",
+        "volume-off",
+        "moon",
+        "sun",
+        "flame",
+        "snowflake",
+        "droplet",
+        "wind",
+        "cloud-fog",
+        "waves",
+        "zap",
+        "biohazard",
+        "bomb",
+        "shield",
+        "shield-off",
+        "swords",
+        "target",
+        "anchor",
+        "link",
+        "lock",
+        "snail",
+        "bed",
+        "ghost",
+        "angry",
+        "frown",
+        "sparkles",
+        "hourglass",
+        "feather",
+        "crown",
+        "flask-conical"
+      ]
+    },
+    "IconPath": {
+      "description": "SVG path data on a grid of 24 x 24, drawn as a line and not filled. API 1.21.",
+      "type": "string",
+      "maxLength": 2000,
+      "pattern": "^[\\t\\n\\r ]*[Mm][0-9eE+\\-., \\t\\n\\rMmZzLlHhVvCcSsQqTtAa]*$"
+    },
     "SheetField": {
       "type": "object",
       "additionalProperties": false,
@@ -1537,6 +1607,12 @@
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/EntryId" },
           "additionalProperties": { "type": "integer", "minimum": 2, "maximum": 20 }
+        },
+        "icons": {
+          "description": "Widget conditions: the icon of a condition, by the id of the condition. API 1.21.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/EntryId" },
+          "additionalProperties": { "$ref": "#/$defs/Icon" }
         },
         "edit": {
           "description": "How the value can be changed: as an override of the calculation, or as a value tracked while playing.",

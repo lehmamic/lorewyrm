@@ -119,10 +119,10 @@ function readBuiltPlugin(directory: string, name: string, withCode: boolean): In
 }
 
 function withBundle(inspected: InspectedPackage, directory: string): InspectedPackage {
-  const { pack, golden } = inspected.plugin!;
+  const { pack } = inspected.plugin!;
   const manifest = readJson<PluginManifest>(join(directory, 'manifest.json'));
   const script = readFileSync(join(directory, 'system.js'), 'utf8');
-  return { ...inspected, plugin: { pack, golden, bundle: { manifest, script, pack } } };
+  return { ...inspected, plugin: { ...inspected.plugin!, bundle: { manifest, script, pack } } };
 }
 
 function readPluginData(directory: string, name: string, source: PluginPack): InspectedPackage {
@@ -171,7 +171,7 @@ function readPluginData(directory: string, name: string, source: PluginPack): In
       ...packs.map((item) => item.part),
     ],
     problems: [...problems, ...packs.flatMap((item) => item.problems)],
-    plugin: { pack, golden },
+    plugin: { pack, golden, compendium: packs.flatMap((item) => item.part.entries) },
   };
 }
 

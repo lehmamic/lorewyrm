@@ -1,5 +1,5 @@
 import type { GoldenCase, PluginOperation, PluginPack, SheetHeader } from '@lorewyrm/plugin-api';
-import { type GoldenOutcome, runGoldenCases } from '@lorewyrm/plugin-api/testing';
+import { createFakeHost, type GoldenOutcome, runGoldenCases } from '@lorewyrm/plugin-api/testing';
 
 import { type InspectedPackage, textIn } from './inspected-package.ts';
 
@@ -38,7 +38,9 @@ function runCases(plugin: NonNullable<InspectedPackage['plugin']>): GoldenOutcom
     return 'not run, the plugin could not be built';
   }
   try {
-    return runGoldenCases(plugin.bundle, plugin.golden);
+    const host = createFakeHost({ compendium: plugin.compendium });
+    host.load(plugin.bundle);
+    return runGoldenCases(plugin.bundle, plugin.golden, host);
   } catch (error) {
     return (error as Error).message;
   }

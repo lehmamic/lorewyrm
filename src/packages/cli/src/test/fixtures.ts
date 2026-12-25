@@ -15,7 +15,7 @@ import { join, relative, resolve } from 'node:path';
 import { type Zippable, zipSync } from 'fflate';
 import { onTestFinished } from 'vitest';
 
-import type { ContentPack, ContentPackManifest, Entry } from '@lorewyrm/plugin-api';
+import type { ContentPack, ContentPackManifest, Entry, PluginPack } from '@lorewyrm/plugin-api';
 
 const pluginApi = resolve(import.meta.dirname, '../../../plugin-api');
 
@@ -55,6 +55,29 @@ function copyOfPlugin(name: string, parts: readonly string[]): string {
     cpSync(join(pluginApi, 'fixtures/plugins', name, part), join(folder, part), { recursive: true });
   }
   return folder;
+}
+
+export function copyOfMausritterThatNeedsADescription(): string {
+  const plugin = copyOfMausritter();
+  cpSync(mausritterPack, join(plugin, 'compendium/mausritter-sample'), { recursive: true });
+  const spear = 'mausritter:item:twig-spear';
+  const { description } = (
+    JSON.parse(readFileSync(join(mausritterPack, 'pack.json'), 'utf8')) as ContentPack
+  ).entries.find(({ id }) => id === spear)!;
+  editJson<PluginPack>(join(plugin, 'pack.json'), ({ entries }) => {
+    entries.push({ id: spear, type: 'item', name: { en: 'Pack spear' }, description: { en: 'Pack text.' } });
+  });
+  const source = join(plugin, 'src/system.ts');
+  const check = `if (host.entries.get<Entry>('${spear}')?.description?.['en'] !== ${JSON.stringify(description?.['en'])}) {
+    throw new Error('No description of the compendium');
+  }`;
+  writeFileSync(
+    source,
+    readFileSync(source, 'utf8')
+      .replace('deriveStats(character, host) {', `deriveStats(character, host) {\n${check}`)
+      .replace('definePlugin({', `definePlugin({\nmigrate: (character, _, host) => {\n${check}\nreturn character;\n},`),
+  );
+  return plugin;
 }
 
 export const daggerheart = join(pluginApi, 'fixtures/plugins/daggerheart');

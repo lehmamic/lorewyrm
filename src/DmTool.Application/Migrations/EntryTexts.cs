@@ -12,8 +12,9 @@ internal static partial class EntryTexts
     private static IEnumerable<string> TextsOf(EntryLayer layer) =>
     [
         .. layer.Variants.Select(variant => variant.Name).Prepend(layer.Name)
+            .Concat(layer.Variants.Select(variant => variant.Description).Prepend(layer.Description))
             .OfType<LocalizedText>()
-            .SelectMany(name => name.Texts.Values),
+            .SelectMany(text => text.Texts.Values),
         .. layer.Tags.Concat(StringsOf(layer.Rules)).Where(text => !Identifier().IsMatch(text)),
     ];
 

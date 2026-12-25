@@ -82,7 +82,7 @@ export function verifyPluginMigrations(
 ): MigrationResult {
   const { manifest, pack } = bundle;
   const replacedIds = replacedIdsOf([...pack.entries, ...(options.compendium ?? [])]);
-  const call = options.call ?? callOnFakeHost(bundle);
+  const call = options.call ?? callOnFakeHost(bundle, options.compendium);
   const schemaErrors = options.schemaErrors ?? (() => []);
 
   function requireSchema(definition: Parameters<typeof schemaErrors>[0], data: unknown, subject: string) {
@@ -165,8 +165,8 @@ function problemsOf(check: () => string[]): string[] {
   }
 }
 
-function callOnFakeHost(bundle: PluginBundle): NonNullable<MigrationOptions['call']> {
-  const host = createFakeHost();
+function callOnFakeHost(bundle: PluginBundle, compendium?: readonly Entry[]): NonNullable<MigrationOptions['call']> {
+  const host = createFakeHost({ compendium });
   host.load(bundle);
   return (operation, input) => host.call(bundle.manifest.id, operation, input);
 }

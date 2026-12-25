@@ -7,6 +7,7 @@ import type { ContentPack, PluginPack } from '@lorewyrm/plugin-api';
 
 import {
   copyOfMausritter,
+  copyOfMausritterThatNeedsADescription,
   copyOfMigrating,
   editJson,
   mausritterPack,
@@ -76,6 +77,13 @@ describe('testPlugin', () => {
     },`;
     writeFileSync(source, readFileSync(source, 'utf8').replace('definePlugin({', `definePlugin({\n${hook}`));
     writeSnapshot(plugin, '0.2.0', 'pip', { data: { weapon: 'mausritter:item:twig-spear' } });
+
+    await expect(testPlugin(plugin)).resolves.toMatch(/, 1 characters of 1 releases migrated$/);
+  });
+
+  it('gives golden cases and migrations the description of a compendium entry', async () => {
+    const plugin = copyOfMausritterThatNeedsADescription();
+    writeSnapshot(plugin, '0.2.0', 'pip');
 
     await expect(testPlugin(plugin)).resolves.toMatch(/, 1 characters of 1 releases migrated$/);
   });

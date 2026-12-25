@@ -30,12 +30,13 @@ Hooks return only integers. There is no `Date`, no `Math.random` and no network:
 ```ts
 import { readPluginDirectory, verifyPluginContract } from '@lorewyrm/plugin-api/testing';
 
-const { bundle, golden } = readPluginDirectory('.');
-const failures = verifyPluginContract(bundle, golden);
+const { bundle, compendium, golden } = readPluginDirectory('.');
+const failures = verifyPluginContract(bundle, golden, { compendium });
 ```
 
 `readPluginDirectory` reads the built `dist/manifest.json`, `dist/pack.json` and `dist/system.js`, and the cases in
-`golden.json`. An empty list of failures means that the plugin fulfils the contract.
+`golden.json`. An empty list of failures means that the plugin fulfils the contract. With `compendium`,
+`host.entries.get` also finds the entries of your compendium packs, as it does on the server.
 
 ### Characters of earlier versions
 
@@ -232,6 +233,7 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
   listed under Other.
 - Without `properties`, the notes of the rolls are shown. `entry` opens the details of an entry.
 - The stats are stored once for all languages, so every text has all of them, and is not localized with `host.localize`.
+- Game masters also see stored stats and rolls. Do not copy the description of an entry into them. Name the `entry` instead.
 - Keep the texts short: one or two sentences. They are stored with every character and read by agents. A label and `properties` have at most
   300 characters, a `description` 1000, and a character at most 100 actions.
 

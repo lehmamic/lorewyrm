@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { type PluginDirectory, readPluginDirectory } from './bundles.ts';
+import { toRuleEntry } from './rule-entry.ts';
 
 export { hostileBundles, scriptBundle, testShims } from './fixtures.ts';
 
@@ -16,7 +17,7 @@ function readBuiltPlugin(directory: string): PluginDirectory {
   const { pack } = plugin.bundle;
   return {
     ...plugin,
-    bundle: { ...plugin.bundle, pack: { ...pack, entries: [...pack.entries, ...plugin.compendium] } },
+    bundle: { ...plugin.bundle, pack: { ...pack, entries: [...pack.entries, ...plugin.compendium.map(toRuleEntry)] } },
     golden: existsSync(golden) ? (JSON.parse(readFileSync(golden, 'utf8')) as PluginDirectory['golden']) : [],
   };
 }

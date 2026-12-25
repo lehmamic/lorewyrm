@@ -28,7 +28,7 @@ public sealed class CharacterRuleEngineTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task AnOpenCompendiumEntryWinsOverThePackAndCarriesNoBookText()
+    public async Task AnOpenCompendiumEntryWinsOverThePackAndCarriesItsDescription()
     {
         _context.Compendium.Seed(CompendiumEntryFactory.Entry(Fighter, name: CompendiumEntryFactory.Text("Warrior"), tags: ["martial"]));
         _engine.Asks(Fighter);
@@ -39,7 +39,7 @@ public sealed class CharacterRuleEngineTests
         Assert.Equal("Warrior", entry.GetProperty("name").GetProperty("en").GetString());
         Assert.Equal("martial", entry.GetProperty("tags")[0].GetString());
         Assert.Equal(0, entry.GetProperty("data").GetProperty("level").GetInt32());
-        Assert.DoesNotContain("text", entry.GetRawText(), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("Book text.", entry.GetProperty("description").GetProperty("en").GetString());
         Assert.Empty(RulePluginSchemas.Errors("Entry", entry));
     }
 

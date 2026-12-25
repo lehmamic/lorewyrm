@@ -26,6 +26,19 @@ const restrictedSearchParams = {
   message: 'Use useUrlState from routing/url-state in @lorewyrm/shared.',
 };
 
+const restrictedThemeScope = {
+  name: '@lorewyrm/design-system',
+  importNames: ['ThemeScope'],
+  message:
+    'Show content of a rule system inside PluginDisplay from plugin-display/, not inside a ThemeScope of its own.',
+};
+
+const restrictedStyled = {
+  name: 'next-yak',
+  importNames: ['styled'],
+  message: 'Styled components go into <name>.styled.tsx.',
+};
+
 const restrictedSyntax = [
   {
     selector:
@@ -191,12 +204,19 @@ export default defineConfig(
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['**/*.styled.tsx'],
     rules: {
-      'no-restricted-imports': [
-        'error',
-        restrictedSearchParams,
-        { name: 'next-yak', importNames: ['styled'], message: 'Styled components go into <name>.styled.tsx.' },
-      ],
+      'no-restricted-imports': ['error', restrictedSearchParams, restrictedStyled],
     },
+  },
+  // A later no-restricted-imports replaces an earlier one, so these blocks repeat the lists above.
+  {
+    files: ['src/packages/shared/src/**/*.styled.tsx'],
+    ignores: ['src/packages/shared/src/plugin-display/**'],
+    rules: { 'no-restricted-imports': ['error', restrictedSearchParams, restrictedThemeScope] },
+  },
+  {
+    files: ['src/packages/shared/src/**/*.{ts,tsx}'],
+    ignores: ['src/packages/shared/src/plugin-display/**', '**/*.styled.tsx'],
+    rules: { 'no-restricted-imports': ['error', restrictedSearchParams, restrictedStyled, restrictedThemeScope] },
   },
   {
     files: ['src/**/use-*-mutation.ts'],

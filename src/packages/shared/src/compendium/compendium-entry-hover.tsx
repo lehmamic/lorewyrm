@@ -7,6 +7,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger, Spinner, Text } from '@l
 import { useLocale } from '../i18n/locale-provider';
 import { LinkScopeKind } from '../links/can-link';
 import { LinkScope } from '../links/link-scope';
+import { EdgeToEdgeDisplayContext } from '../plugin-display/plugin-display-context';
 import { QueryBoundary } from '../relay/query-boundary';
 import type { compendiumEntryHoverQuery } from './__generated__/compendiumEntryHoverQuery.graphql';
 import { CompendiumEntryLink } from './compendium-entry-link';
@@ -55,7 +56,9 @@ export function CompendiumEntryHover({ entryId, children }: { entryId: string; c
           errorFallback={<Text>{t`This could not be loaded`}</Text>}
         >
           <LinkScope scope={LinkScopeKind.None}>
-            <HoveredEntry entryId={entryId} campaignId={campaignId} />
+            <EdgeToEdgeDisplayContext value={true}>
+              <HoveredEntry entryId={entryId} campaignId={campaignId} />
+            </EdgeToEdgeDisplayContext>
           </LinkScope>
         </QueryBoundary>
       </HoverCardContent>

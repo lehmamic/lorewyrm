@@ -14,5 +14,15 @@ internal static partial class CompendiumEntryViewExtensions
         entry.Restricted
             ? null
             : (await views.LoadAsync(new EntryViewsKey(entry.SystemId, entry.CampaignId), cancellationToken))
-                ?.GetValueOrDefault(entry.Type);
+                ?.ByType.GetValueOrDefault(entry.Type);
+
+    [Cost(0)]
+    [GraphQLDescription(
+        "The theme for showing the entry (JSON, Theme of the plugin API), from the rule plugin of the campaign the entry was read in, "
+        + "else from the latest plugin of the system. Null for a locked entry and for a plugin without a theme.")]
+    public static async Task<string?> GetThemeAsync(
+        [Parent] CompendiumEntryModel entry, IEntryViewsDataLoader views, CancellationToken cancellationToken) =>
+        entry.Restricted
+            ? null
+            : (await views.LoadAsync(new EntryViewsKey(entry.SystemId, entry.CampaignId), cancellationToken))?.Theme;
 }

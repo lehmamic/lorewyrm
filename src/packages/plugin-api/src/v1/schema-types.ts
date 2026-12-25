@@ -1258,7 +1258,7 @@ export interface WorkflowFieldOption {
   label: LocalizedText;
 }
 /**
- * Overrides of known design tokens, per color scheme, and a heading font from a fixed list. Checked for WCAG AA contrast. surface-tint is deprecated: it is accepted and ignored.
+ * Overrides of known design tokens, per color scheme, and a heading font from a fixed list. Applies to plugin displays only. Checked for WCAG AA contrast. surface-tint is deprecated: it is accepted and ignored.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "Theme".
@@ -1273,6 +1273,11 @@ export interface Theme {
     'brand-soft'?: ThemeColor;
     'accent-contrast'?: ThemeColor;
     'surface-tint'?: ThemeColor;
+    surface?: ThemeColor1;
+    border?: ThemeColor2;
+    divider?: ThemeColor3;
+    header?: ThemeColor4;
+    'header-text'?: ThemeColor5;
   };
   headingFont?: 'sans' | 'serif' | 'mono';
 }
@@ -1281,6 +1286,41 @@ export interface Theme {
  * via the `definition` "ThemeColor".
  */
 export interface ThemeColor {
+  dark: HexColor;
+  light: HexColor;
+}
+/**
+ * Background of a plugin display. Raised areas, hover, muted text and status colors on it are derived from it. API 1.18.
+ */
+export interface ThemeColor1 {
+  dark: HexColor;
+  light: HexColor;
+}
+/**
+ * Frames. The stronger frame is derived from it. API 1.18.
+ */
+export interface ThemeColor2 {
+  dark: HexColor;
+  light: HexColor;
+}
+/**
+ * Lines between rows and sections, else the border. API 1.18.
+ */
+export interface ThemeColor3 {
+  dark: HexColor;
+  light: HexColor;
+}
+/**
+ * Bar of a header line of a section, a table or a stat block title. API 1.18.
+ */
+export interface ThemeColor4 {
+  dark: HexColor;
+  light: HexColor;
+}
+/**
+ * Text on the header bar, else the text color. Needs header. API 1.18.
+ */
+export interface ThemeColor5 {
   dark: HexColor;
   light: HexColor;
 }

@@ -16,8 +16,8 @@ export const PrintListRoot = styled.ul<{ $columns: number }>`
   ${({ $columns }) =>
     $columns > 1 &&
     css`
-      background: linear-gradient(var(--print-line), var(--print-line)) center / calc(var(--print-unit) * 0.5) 100%
-        no-repeat;
+      background: linear-gradient(var(--print-divider), var(--print-divider)) center / calc(var(--print-unit) * 0.5)
+        100% no-repeat;
     `}
 `;
 

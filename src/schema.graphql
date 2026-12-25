@@ -918,6 +918,8 @@ type CompendiumEntry {
   ): [ResolvedRoll!]! @cost(weight: "10")
   "How to show the data of the entry (JSON, EntryView of the plugin API), from the rule plugin of the campaign the entry was read in, else from the latest plugin of the system. Null for a locked entry and for a type without a view."
   view: String
+  "The theme for showing the entry (JSON, Theme of the plugin API), from the rule plugin of the campaign the entry was read in, else from the latest plugin of the system. Null for a locked entry and for a plugin without a theme."
+  theme: String
 }
 
 type CompendiumEntrySource {

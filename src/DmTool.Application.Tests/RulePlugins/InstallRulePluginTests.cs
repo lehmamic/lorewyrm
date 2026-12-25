@@ -92,7 +92,7 @@ public sealed class InstallRulePluginTests
     }
 
     [Theory]
-    [InlineData("1.18", "host API 1.18 is not supported")]
+    [InlineData("1.19", "host API 1.19 is not supported")]
     [InlineData("2.0", "host API 2.0 is not supported")]
     public async Task RejectsAnUnsupportedHostApi(string api, string message)
     {
@@ -221,6 +221,19 @@ public sealed class InstallRulePluginTests
             await Handler().Handle(Install(pack: pack), Token));
 
         Assert.Contains("theme dark: accent-contrast on accent is 3.91, needs 4.5", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RejectsAThemeWithAnUnreadableHeader()
+    {
+        const string pack =
+            """{"entries":[],"theme":{"tokens":{"header":{"dark":"#7f1d1d","light":"#7f1d1d"},"header-text":{"dark":"#ef4444","light":"#dc2626"}}}}""";
+
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
+            await Handler().Handle(Install(pack: pack), Token));
+
+        Assert.Contains("theme dark: header-text on header is 2.66, needs 4.5", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("theme light: header-text on header is 2.07, needs 4.5", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -2013,13 +2013,14 @@
       }
     },
     "Theme": {
-      "description": "Overrides of known design tokens, per color scheme, and a heading font from a fixed list. Checked for WCAG AA contrast. surface-tint is deprecated: it is accepted and ignored.",
+      "description": "Overrides of known design tokens, per color scheme, and a heading font from a fixed list. Applies to plugin displays only. Checked for WCAG AA contrast. surface-tint is deprecated: it is accepted and ignored.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "tokens": {
           "type": "object",
           "additionalProperties": false,
+          "dependentRequired": { "header-text": ["header"] },
           "properties": {
             "accent": { "$ref": "#/$defs/ThemeColor" },
             "accent-hover": { "$ref": "#/$defs/ThemeColor" },
@@ -2028,7 +2029,27 @@
             "brand": { "$ref": "#/$defs/ThemeColor" },
             "brand-soft": { "$ref": "#/$defs/ThemeColor" },
             "accent-contrast": { "$ref": "#/$defs/ThemeColor" },
-            "surface-tint": { "$ref": "#/$defs/ThemeColor" }
+            "surface-tint": { "$ref": "#/$defs/ThemeColor" },
+            "surface": {
+              "$ref": "#/$defs/ThemeColor",
+              "description": "Background of a plugin display. Raised areas, hover, muted text and status colors on it are derived from it. API 1.18."
+            },
+            "border": {
+              "$ref": "#/$defs/ThemeColor",
+              "description": "Frames. The stronger frame is derived from it. API 1.18."
+            },
+            "divider": {
+              "$ref": "#/$defs/ThemeColor",
+              "description": "Lines between rows and sections, else the border. API 1.18."
+            },
+            "header": {
+              "$ref": "#/$defs/ThemeColor",
+              "description": "Bar of a header line of a section, a table or a stat block title. API 1.18."
+            },
+            "header-text": {
+              "$ref": "#/$defs/ThemeColor",
+              "description": "Text on the header bar, else the text color. Needs header. API 1.18."
+            }
           }
         },
         "headingFont": { "enum": ["sans", "serif", "mono"] }

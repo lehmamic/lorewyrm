@@ -20,6 +20,7 @@ import { caveToad, entryFixture, lockedEntry } from '../../test/compendium-fixtu
 import { findDetails } from '../../test/find-details';
 import { renderApp } from '../../test/render-app';
 import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
+import { scopeOf, surfaceOf, testSurface, themed } from '../../test/themed-plugin';
 
 const list = '/campaigns/campaign-1/npcs';
 const page = `${list}/vex`;
@@ -681,5 +682,44 @@ describe('an NPC with a character sheet', () => {
     await user.click(await within(again).findByRole('button', { name: 'Remove Vex' }));
     await user.click(within(again).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(calls[1]?.variables.npc).toMatchObject({ statblock: null }));
+  });
+});
+
+describe('an NPC of a rule system with a theme', () => {
+  const rulePlugin = rulePluginFixture(themed(testBundle('dnd-2024')));
+
+  it('shows the values of its character sheet in the theme', async () => {
+    setUp(page, [npc({ statblock: sheetStatblock })], {
+      campaign: { rulePlugin, characters: [npcCharacter({ rulePlugin })] },
+    });
+
+    const name = await screen.findByRole('link', { name: 'Vex' });
+    const hitPoints = await screen.findByRole('progressbar', { name: 'Hit Points' });
+    expect(surfaceOf(hitPoints)).toBe(testSurface.dark);
+    expect(scopeOf(name)).toBeNull();
+  });
+
+  it('keeps the distance between the sections of its character sheet', async () => {
+    setUp(page, [npc({ statblock: sheetStatblock })], {
+      campaign: { rulePlugin, characters: [npcCharacter({ rulePlugin })] },
+    });
+
+    const hitPoints = await screen.findByRole('progressbar', { name: 'Hit Points' });
+    const sections = hitPoints.closest('section')!.parentElement!;
+    expect(sections.childElementCount).toBeGreaterThan(1);
+    const { display, flexDirection, gap } = getComputedStyle(sections);
+    expect({ display, flexDirection }).toEqual({ display: 'flex', flexDirection: 'column' });
+    expect(gap).not.toBe('');
+  });
+
+  it('shows its own stat block in the theme', async () => {
+    const data = JSON.stringify({ cr: '1/2', ac: 14, abilities: { str: { score: 13 } } });
+    setUp(page, [npc({ statblock: ownStatblock })], {
+      campaign: { rulePlugin, statblocks: [statblockFixture({ id: 'statblock-1', data })] },
+    });
+
+    const sheet = await screen.findByRole('region', { name: 'Stat block' });
+    expect(scopeOf(await within(sheet).findByRole('list', { name: 'Abilities' }))).not.toBeNull();
+    expect(scopeOf(within(sheet).getByRole('link', { name: 'Harbour Guard' }))).toBeNull();
   });
 });

@@ -518,5 +518,17 @@
       { "id": "wants", "label": { "en": "Wants", "de": "Will" }, "widget": "text" },
       { "id": "traits", "label": { "en": "Traits", "de": "Merkmale" }, "widget": "markdown" }
     ]
+  },
+  "theme": {
+    "tokens": {
+      "accent": { "dark": "#3f7d3a", "light": "#2f6b2a" },
+      "accent-text": { "dark": "#a3d694", "light": "#2b5a26" },
+      "surface": { "dark": "#241d14", "light": "#faf3e3" },
+      "border": { "dark": "#6b5436", "light": "#bf9f6a" },
+      "divider": { "dark": "#463724", "light": "#dfcca4" },
+      "header": { "dark": "#46331d", "light": "#e8d6ac" },
+      "header-text": { "dark": "#f6e7c8", "light": "#4a2f0f" }
+    },
+    "headingFont": "serif"
   }
 }

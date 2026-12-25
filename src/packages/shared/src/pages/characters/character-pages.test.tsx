@@ -28,6 +28,7 @@ import {
   testBundle,
   testBundleWithPackEntries,
 } from '../../test/test-plugin-host';
+import { isInAppTheme, scopeOf, surfaceOf, testSurface, themed, unthemed } from '../../test/themed-plugin';
 import { autosaveDelay } from '../../workflows/use-workflow-draft';
 
 const list = '/campaigns/campaign-1/characters';
@@ -1036,5 +1037,36 @@ describe('the aliases of a character', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Aria' })).toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: 'Aliases' })).not.toBeInTheDocument();
+  });
+});
+
+describe('a character of a rule system with a theme', () => {
+  it.each([
+    ['in a campaign', page],
+    ['outside a campaign', '/characters/character-1'],
+  ])('shows only the sheet in the theme %s', async (_, path) => {
+    const campaign = path === page ? {} : { currentCampaign: null };
+    setUp(path, [characterFixture({ state: JSON.stringify(fighter), draft: null, ...campaign })], {
+      bundle: themed(dnd),
+    });
+
+    const overview = await screen.findByRole('region', { name: 'Overview' });
+    expect(surfaceOf(overview)).toBe(testSurface.dark);
+    expect(scopeOf(screen.getByRole('heading', { level: 1 }))).toBeNull();
+  });
+
+  it('shows the sheet without a scope when the plugin has no theme', async () => {
+    setUp(page, [characterFixture({ state: JSON.stringify(fighter), draft: null })], { bundle: unthemed(dnd) });
+
+    expect(scopeOf(await screen.findByRole('region', { name: 'Overview' }))).toBeNull();
+  });
+
+  it('shows a step in the theme and keeps the actions of the app neutral', async () => {
+    setUp(workflow, [characterFixture({ draft: draftAt('class') })], { bundle: themed(dnd) });
+
+    const next = await screen.findByRole('button', { name: 'Next' });
+    expect(scopeOf(next)).not.toBeNull();
+    expect(isInAppTheme(next)).toBe(true);
+    expect(scopeOf(screen.getByRole('heading', { level: 1 }))).toBeNull();
   });
 });

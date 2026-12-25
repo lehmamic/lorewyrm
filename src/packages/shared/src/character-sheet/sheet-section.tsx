@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-import { Heading, HeadingSize, Text, TextColor, TextSize } from '@lorewyrm/design-system';
+import { HeadingSize, Text, TextColor, TextSize } from '@lorewyrm/design-system';
 import type {
   CharacterDraft,
   PluginPack,
@@ -8,6 +8,7 @@ import type {
   SheetSection as SheetSectionData,
 } from '@lorewyrm/plugin-api';
 
+import { HeaderLineHeading } from '../plugin-display/header-line.styled';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import { SectionLabelProvider } from './section-label';
@@ -45,9 +46,9 @@ export function SheetSection({ section, level, isDense = false, ...context }: Sh
 
   return (
     <SectionRoot aria-labelledby={headingId}>
-      <Heading level={level} size={HeadingSize.Small} id={headingId}>
+      <HeaderLineHeading level={level} size={HeadingSize.Small} id={headingId}>
         {localize(section.label)}
-      </Heading>
+      </HeaderLineHeading>
       {section.description && (
         <Text size={TextSize.Small} color={TextColor.Muted}>
           {localize(section.description)}

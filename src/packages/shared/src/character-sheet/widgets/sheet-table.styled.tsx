@@ -23,7 +23,7 @@ export const StackedRow = styled(TableRow)`
     flex-wrap: wrap;
     gap: var(--space-0-5) var(--space-4);
     padding-block: var(--space-2);
-    border-bottom: var(--border-width) solid var(--border);
+    border-bottom: var(--border-width) solid var(--divider);
 
     &:last-child {
       border-bottom: 0;

@@ -8,8 +8,13 @@ export const PrintPaperRoot = styled.div`
   --surface: var(--print-paper);
   --surface-2: var(--print-fill);
   --surface-3: var(--print-fill);
-  --border: var(--print-line);
-  --border-strong: var(--print-line-strong);
+  --border: var(--print-card-border);
+  --border-strong: var(--print-frame-border);
+  --divider: var(--print-divider);
+  --header-bg: var(--print-header-bg);
+  --header-text: var(--print-header-text);
+  --header-padding: var(--print-header-padding);
+  --font-heading: var(--print-heading-font);
   --text: var(--print-ink);
   --text-2: var(--print-ink);
   --muted: var(--print-ink-muted);

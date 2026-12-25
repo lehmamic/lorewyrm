@@ -38,7 +38,7 @@ export const StyledTabsList = styled(Tabs.List)<TabsListProps>`
     css`
       display: flex;
       gap: var(--space-4);
-      border-bottom: var(--border-width) solid var(--border);
+      border-bottom: var(--border-width) solid var(--divider);
     `}
 
   ${({ $isWrapping }) =>

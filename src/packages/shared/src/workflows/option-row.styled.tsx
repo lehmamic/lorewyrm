@@ -39,5 +39,5 @@ export const OptionGroupHeader = styled.div`
   justify-content: space-between;
   gap: var(--space-3);
   padding-bottom: var(--space-1);
-  border-bottom: var(--border-width) solid var(--border);
+  border-bottom: var(--border-width) solid var(--divider);
 `;

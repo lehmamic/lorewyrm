@@ -2,11 +2,12 @@ import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
-import { Heading, HeadingSize } from '@lorewyrm/design-system';
+import { HeadingSize } from '@lorewyrm/design-system';
 
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import { MarkdownText } from '../markdown/markdown-text';
+import { HeaderLineHeading } from '../plugin-display/header-line.styled';
 import type { statblockReading_statblock$key } from './__generated__/statblockReading_statblock.graphql';
 import { BaseMissingAlert } from './base-missing-alert';
 import { StatblockBody } from './statblock-body';
@@ -52,9 +53,9 @@ export function StatblockReading({ statblock: statblockKey, pluginId }: Statbloc
       <StatblockBody {...state} />
       {notes && (
         <StatblockNotes>
-          <Heading level={3} size={HeadingSize.Small}>
+          <HeaderLineHeading level={3} size={HeadingSize.Small}>
             {t`Notes`}
-          </Heading>
+          </HeaderLineHeading>
           <MarkdownText>{notes}</MarkdownText>
         </StatblockNotes>
       )}

@@ -10,17 +10,19 @@ namespace DmTool.Application.Compendium.Queries.GetEntryViews;
 
 public sealed class GetEntryViewsQueryHandler(
     ICampaignRepository campaigns, RulePluginSelection plugins, IAuthorizationPolicy policy)
-    : IQueryHandler<GetEntryViewsQuery, IReadOnlyList<EntryViewResponse>>
+    : IQueryHandler<GetEntryViewsQuery, EntryViewsResponse>
 {
-    public async ValueTask<IReadOnlyList<EntryViewResponse>> Handle(GetEntryViewsQuery query, CancellationToken cancellationToken)
+    public async ValueTask<EntryViewsResponse> Handle(GetEntryViewsQuery query, CancellationToken cancellationToken)
     {
         var systemId = CompendiumSystemIds.Parse(query.SystemId);
         var plugin = await plugins.ResolveAsync(
             systemId, await LoadCampaignAsync(query.CampaignId, cancellationToken), cancellationToken);
 
         return plugin is null
-            ? []
-            : [.. EntryViewDefinitions.Of(plugin).Select(view => new EntryViewResponse(view.Key, view.Value))];
+            ? new EntryViewsResponse([], null)
+            : new EntryViewsResponse(
+                [.. EntryViewDefinitions.Of(plugin).Select(view => new EntryViewResponse(view.Key, view.Value))],
+                PluginPackEntrySource.Of(plugin).Theme);
     }
 
     private async Task<Campaign?> LoadCampaignAsync(CampaignId? campaignId, CancellationToken cancellationToken)

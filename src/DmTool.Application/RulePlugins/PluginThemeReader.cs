@@ -50,7 +50,10 @@ internal static class PluginThemeReader
             new ThemeMix(
                 mix.GetProperty("accentHover").GetInt32(),
                 mix.GetProperty("accentFilledHover").GetInt32(),
-                PerMode(mix.GetProperty("soft"), value => value.GetInt32())),
+                PerMode(mix.GetProperty("soft"), value => value.GetInt32()),
+                PerMode(mix.GetProperty("surface"), Percents),
+                PerMode(mix.GetProperty("onSurface"), value => value.GetInt32()),
+                PerMode(mix.GetProperty("borderStrong"), value => value.GetInt32())),
             [.. root.GetProperty("pairs").EnumerateArray().Select(Pair)]);
     }
 
@@ -68,6 +71,9 @@ internal static class PluginThemeReader
 
     private static IReadOnlyDictionary<string, HexColor> Colors(JsonElement element) =>
         element.EnumerateObject().ToDictionary(color => color.Name, color => Color(color.Value), StringComparer.Ordinal);
+
+    private static IReadOnlyDictionary<string, int> Percents(JsonElement element) =>
+        element.EnumerateObject().ToDictionary(step => step.Name, step => step.Value.GetInt32(), StringComparer.Ordinal);
 
     private static string[] Strings(JsonElement element) => [.. element.EnumerateArray().Select(value => value.GetString()!)];
 

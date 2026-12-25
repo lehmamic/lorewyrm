@@ -122,6 +122,173 @@
         }
       },
       "errors": ["theme dark: accent-text on surface-2 is 4.39, needs 4.5"]
+    },
+    {
+      "name": "an accent and a heading font, as before API 1.18",
+      "theme": {
+        "tokens": {
+          "accent": {
+            "dark": "#d13438",
+            "light": "#b3261e"
+          },
+          "accent-text": {
+            "dark": "#ff9592",
+            "light": "#a31f18"
+          }
+        },
+        "headingFont": "serif"
+      },
+      "errors": []
+    },
+    {
+      "name": "a tinted surface with every token",
+      "theme": {
+        "tokens": {
+          "accent": {
+            "dark": "#d13438",
+            "light": "#8a1c16"
+          },
+          "accent-text": {
+            "dark": "#ff9592",
+            "light": "#8a1c16"
+          },
+          "surface": {
+            "dark": "#221a17",
+            "light": "#faf3e3"
+          },
+          "border": {
+            "dark": "#5a3a2e",
+            "light": "#c9ad7b"
+          },
+          "divider": {
+            "dark": "#3d2a22",
+            "light": "#ddc9a0"
+          },
+          "header": {
+            "dark": "#4a1f1a",
+            "light": "#e8d7ae"
+          },
+          "header-text": {
+            "dark": "#f7e9d0",
+            "light": "#4a140f"
+          }
+        },
+        "headingFont": "serif"
+      },
+      "errors": []
+    },
+    {
+      "name": "an unreadable surface",
+      "theme": {
+        "tokens": {
+          "surface": {
+            "dark": "#8592a6",
+            "light": "#94a3b8"
+          }
+        }
+      },
+      "errors": [
+        "theme dark: accent-text on surface is 1.24, needs 4.5",
+        "theme dark: accent-text on surface-2 is 1.19, needs 4.5",
+        "theme dark: accent-text on accent-soft is 1.27, needs 4.5",
+        "theme dark: accent-hover on surface is 1.49, needs 4.5",
+        "theme dark: accent on surface is 1.16, needs 3",
+        "theme dark: text on surface is 2.58, needs 4.5",
+        "theme dark: text on surface-2 is 2.48, needs 4.5",
+        "theme dark: text-2 on surface is 1.69, needs 4.5",
+        "theme dark: text-2 on surface-2 is 1.62, needs 4.5",
+        "theme dark: muted on surface is 1.23, needs 4.5",
+        "theme dark: muted on surface-2 is 1.18, needs 4.5",
+        "theme dark: success on surface is 1.53, needs 4.5",
+        "theme dark: warning on surface is 1.62, needs 4.5",
+        "theme dark: danger on surface is 1.00, needs 4.5",
+        "theme dark: info on surface is 1.62, needs 4.5",
+        "theme light: accent-text on surface is 2.01, needs 4.5",
+        "theme light: accent-text on surface-2 is 1.92, needs 4.5",
+        "theme light: accent-text on accent-soft is 1.89, needs 4.5",
+        "theme light: accent-hover on surface is 2.79, needs 4.5",
+        "theme light: accent on surface is 2.01, needs 3",
+        "theme light: text-2 on surface is 4.03, needs 4.5",
+        "theme light: text-2 on surface-2 is 3.84, needs 4.5",
+        "theme light: muted on surface is 2.44, needs 4.5",
+        "theme light: muted on surface-2 is 2.33, needs 4.5",
+        "theme light: success on surface is 2.56, needs 4.5",
+        "theme light: warning on surface is 2.60, needs 4.5",
+        "theme light: danger on surface is 2.57, needs 4.5",
+        "theme light: info on surface is 2.92, needs 4.5"
+      ]
+    },
+    {
+      "name": "a surface too close to the muted text",
+      "theme": {
+        "tokens": {
+          "surface": {
+            "dark": "#2e3a52",
+            "light": "#dfe4ec"
+          }
+        }
+      },
+      "errors": [
+        "theme dark: accent-text on surface is 4.48, needs 4.5",
+        "theme dark: accent-text on surface-2 is 4.03, needs 4.5",
+        "theme dark: accent-text on accent-soft is 3.83, needs 4.5",
+        "theme dark: muted on surface is 4.47, needs 4.5",
+        "theme dark: muted on surface-2 is 4.02, needs 4.5",
+        "theme dark: danger on surface is 3.61, needs 4.5",
+        "theme light: accent-text on surface is 4.04, needs 4.5",
+        "theme light: accent-text on surface-2 is 3.82, needs 4.5",
+        "theme light: accent-text on accent-soft is 3.67, needs 4.5"
+      ]
+    },
+    {
+      "name": "a border and a divider only",
+      "theme": {
+        "tokens": {
+          "border": {
+            "dark": "#ff0000",
+            "light": "#00ff00"
+          },
+          "divider": {
+            "dark": "#0000ff",
+            "light": "#ffff00"
+          }
+        }
+      },
+      "errors": []
+    },
+    {
+      "name": "a header bar too close to the text",
+      "theme": {
+        "tokens": {
+          "header": {
+            "dark": "#dfe4ec",
+            "light": "#1e293b"
+          }
+        }
+      },
+      "errors": [
+        "theme dark: header-text on header is 1.04, needs 4.5",
+        "theme light: header-text on header is 1.22, needs 4.5"
+      ]
+    },
+    {
+      "name": "an unreadable header text",
+      "theme": {
+        "tokens": {
+          "header": {
+            "dark": "#7f1d1d",
+            "light": "#7f1d1d"
+          },
+          "header-text": {
+            "dark": "#ef4444",
+            "light": "#dc2626"
+          }
+        }
+      },
+      "errors": [
+        "theme dark: header-text on header is 2.66, needs 4.5",
+        "theme light: header-text on header is 2.07, needs 4.5"
+      ]
     }
   ]
 }

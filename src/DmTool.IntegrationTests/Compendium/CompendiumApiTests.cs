@@ -139,6 +139,29 @@ public sealed class CompendiumApiTests(SamplePacksFixture fixture) : IClassFixtu
     }
 
     [Fact]
+    public async Task ReturnsTheThemeOfAnOpenEntryWithAndWithoutACampaign()
+    {
+        using var client = Api.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = await Api.CreateCampaignWithBooksAsync(client, BookClient.SampleBook);
+        string[] ids = ["dnd-2024:monster:cave-toad", "dnd-2024:spell:ember-dart", "mausritter:item:twig-spear"];
+        const string query =
+            """
+            query($campaignId: ID, $ids: [String!]!) {
+              compendiumEntriesByIds(campaignId: $campaignId, ids: $ids) { restricted theme }
+            }
+            """;
+
+        var inCampaign = (await client.GraphQLAsync(query, new { campaignId, ids })).GetProperty("data").GetProperty("compendiumEntriesByIds");
+        var outside = (await client.GraphQLAsync(query, new { ids })).GetProperty("data").GetProperty("compendiumEntriesByIds");
+
+        Assert.All([inCampaign[0], inCampaign[1], outside[1]], entry =>
+            Assert.Equal("serif", JsonDocument.Parse(entry.GetProperty("theme").GetString()!).RootElement.GetProperty("headingFont").GetString()));
+        Assert.True(outside[0].GetProperty("restricted").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, outside[0].GetProperty("theme").ValueKind);
+        Assert.Equal(JsonValueKind.Null, inCampaign[2].GetProperty("theme").ValueKind);
+    }
+
+    [Fact]
     public async Task ReadsTheViewsOfTheLargestPage()
     {
         using var client = Api.CreateClientFor(Guid.NewGuid().ToString());

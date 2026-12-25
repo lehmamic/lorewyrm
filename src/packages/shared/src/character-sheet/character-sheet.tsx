@@ -14,6 +14,7 @@ import {
 } from '@lorewyrm/design-system';
 import type { CharacterDraft, PluginPack, SheetSection as SheetSectionData } from '@lorewyrm/plugin-api';
 
+import { PluginDisplay } from '../plugin-display/plugin-display';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
@@ -126,33 +127,35 @@ export function CharacterSheet({
   );
 
   return (
-    <SheetRoot>
-      {data.hasFailed && (
-        <Alert
-          tone={Tone.Warning}
-          title={t`The rule system could not calculate this character`}
-          description={t`Calculated values are missing until the character is complete.`}
-        />
-      )}
-      <RestActions pack={pack} character={character} stats={data.stats} />
-      {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
-      {start.length > 0 ? (
-        <SheetColumns>
-          <SheetStart>{render(start)}</SheetStart>
-          {main}
-          {side.length > 0 && <SheetBelow>{render(side)}</SheetBelow>}
-        </SheetColumns>
-      ) : (
-        <SheetBody $hasSide={side.length > 0}>
-          {main}
-          {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
-        </SheetBody>
-      )}
-      {pack.attribution && (
-        <SheetAttribution>
-          <MarkdownView>{localize(pack.attribution)}</MarkdownView>
-        </SheetAttribution>
-      )}
-    </SheetRoot>
+    <PluginDisplay theme={pack.theme}>
+      <SheetRoot>
+        {data.hasFailed && (
+          <Alert
+            tone={Tone.Warning}
+            title={t`The rule system could not calculate this character`}
+            description={t`Calculated values are missing until the character is complete.`}
+          />
+        )}
+        <RestActions pack={pack} character={character} stats={data.stats} />
+        {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
+        {start.length > 0 ? (
+          <SheetColumns>
+            <SheetStart>{render(start)}</SheetStart>
+            {main}
+            {side.length > 0 && <SheetBelow>{render(side)}</SheetBelow>}
+          </SheetColumns>
+        ) : (
+          <SheetBody $hasSide={side.length > 0}>
+            {main}
+            {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
+          </SheetBody>
+        )}
+        {pack.attribution && (
+          <SheetAttribution>
+            <MarkdownView>{localize(pack.attribution)}</MarkdownView>
+          </SheetAttribution>
+        )}
+      </SheetRoot>
+    </PluginDisplay>
   );
 }

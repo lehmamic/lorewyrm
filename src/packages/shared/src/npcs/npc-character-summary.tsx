@@ -9,9 +9,11 @@ import type { CharacterDraft, CharacterPlay, DerivedStats, PluginPack } from '@l
 import { SheetSection } from '../character-sheet/sheet-section';
 import { CharacterStatus } from '../characters/character-status';
 import { useCharacterLabels } from '../characters/use-character-labels';
+import { PluginDisplay } from '../plugin-display/plugin-display';
 import { characterPath, characterWorkflowPath } from '../routing/app-path';
 import { type LoadedRules, RulesBoundary } from '../rule-engine/rules-boundary';
 import type { npcCharacterSummaryQuery } from './__generated__/npcCharacterSummaryQuery.graphql';
+import { NpcKeyValues } from './npc.styled';
 
 type KeyValuesProps = LoadedRules & { level: 4 | 5; state: string; play: string | null | undefined; stats: string };
 
@@ -30,18 +32,28 @@ function KeyValues({ level, pack, pluginId, state, play, stats }: KeyValuesProps
   );
   const data = useMemo(() => ({ stats: JSON.parse(stats) as DerivedStats, rolls: [], hasFailed: false }), [stats]);
 
-  return keySections(pack).map((section) => (
-    <SheetSection
-      key={section.id}
-      section={section}
-      level={level}
-      isDense
-      pack={pack}
-      pluginId={pluginId}
-      character={character}
-      data={data}
-    />
-  ));
+  const sections = keySections(pack);
+
+  return (
+    sections.length > 0 && (
+      <PluginDisplay theme={pack.theme}>
+        <NpcKeyValues>
+          {sections.map((section) => (
+            <SheetSection
+              key={section.id}
+              section={section}
+              level={level}
+              isDense
+              pack={pack}
+              pluginId={pluginId}
+              character={character}
+              data={data}
+            />
+          ))}
+        </NpcKeyValues>
+      </PluginDisplay>
+    )
+  );
 }
 
 export type NpcCharacterSummaryProps = { campaignId: string; characterId: string; sectionLevel: 4 | 5 };

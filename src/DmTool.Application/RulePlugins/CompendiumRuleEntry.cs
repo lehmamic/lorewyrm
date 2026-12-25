@@ -16,6 +16,12 @@ internal static class CompendiumRuleEntry
             json.WriteString("type", entry.Type);
             json.WritePropertyName("name");
             JsonSerializer.Serialize(json, entry.Name.Texts);
+            if (entry.Description is { } description)
+            {
+                json.WritePropertyName("description");
+                JsonSerializer.Serialize(json, description.Texts);
+            }
+
             if (entry.Tags.Count > 0)
             {
                 json.WritePropertyName("tags");

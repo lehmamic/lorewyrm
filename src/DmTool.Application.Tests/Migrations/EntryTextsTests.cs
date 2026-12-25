@@ -10,9 +10,9 @@ public sealed class EntryTextsTests
     private const string Id = "dnd-2024:spell:ember-dart";
 
     [Fact]
-    public void HasEveryNameAlsoOneThatLooksLikeAnIdentifier() =>
+    public void HasEveryNameAndDescriptionAlsoOneThatLooksLikeAnIdentifier() =>
         Assert.Equal(
-            ["ember", "Glutpfeil", "Old Ember", "Alte Glut"],
+            ["ember", "Glutpfeil", "Old Ember", "Alte Glut", "Book text.", "Buchtext.", "Old text.", "Other text."],
             Texts(Layer(
                 name: Text("ember", "Glutpfeil"),
                 variants:
@@ -24,7 +24,7 @@ public sealed class EntryTextsTests
     [Fact]
     public void HasTheStringsOfTagsAndRulesWithoutIdentifiers() =>
         Assert.Equal(
-            ["Ember", "Fire magic", "60 ft", "Pick a flame", "2d6"],
+            ["Ember", "Book text.", "Buchtext.", "Fire magic", "60 ft", "Pick a flame", "2d6"],
             Texts(Layer(
                 name: Text("Ember"),
                 tags: ["Fire magic", "evocation"],
@@ -34,7 +34,7 @@ public sealed class EntryTextsTests
     [Fact]
     public void LeavesOutTheLayerOfAPlugin() =>
         Assert.Equal(
-            ["Book Ember"],
+            ["Book Ember", "Book text.", "Buchtext."],
             Texts(SrdLayer(name: Text("Open Ember"), tags: ["Fire magic"]), Layer(name: Text("Book Ember"))));
 
     private static IEnumerable<string> Texts(params EntryLayer[] layers) =>

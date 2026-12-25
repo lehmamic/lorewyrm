@@ -1,0 +1,132 @@
+[
+  {
+    "name": "every property of an entry",
+    "entry": {
+      "id": "dnd-2024:item:echo-lantern",
+      "replaces": ["dnd-2024:item:echo-lamp"],
+      "type": "item",
+      "name": { "en": "Echo Lantern", "de": "Echolaterne", "fr": " " },
+      "description": {
+        "en": "A lantern that repeats whispers.",
+        "de": "Eine Laterne, die Geflüster wiederholt.",
+        "fr": " "
+      },
+      "tags": ["light", "wondrous"],
+      "params": { "rating": { "min": 1, "max": 3, "default": 1 } },
+      "capacity": { "size": 2, "slots": [{ "id": "wick", "size": 1 }] },
+      "choices": [{ "id": "hum", "type": "pick", "count": 1, "options": [{ "id": "low" }, { "id": "high" }] }],
+      "grants": [{ "type": "value", "target": "perception", "amount": 1 }],
+      "progression": { "track": "level", "steps": [{ "at": 3, "values": { "perception": 2 } }] },
+      "rolls": [{ "id": "flare", "type": "damage", "dice": "1d4" }],
+      "data": { "weight": 2, "fuel": ["oil", "wax"] },
+      "prerequisites": { "value": "wisdom", "min": 12 },
+      "sources": [{ "source": "open-rules", "page": 7 }, { "source": "other-rules" }],
+      "variants": [
+        { "source": "other-rules", "name": { "en": "Murmur Lamp" }, "description": { "en": "A lamp that murmurs." } }
+      ],
+      "image": { "file": "cave-toad.png", "alt": { "en": "A lantern", "de": "Eine Laterne" }, "credit": "Invented" },
+      "untranslated": ["fr"],
+      "schemaVersion": 1
+    },
+    "expected": {
+      "id": "dnd-2024:item:echo-lantern",
+      "type": "item",
+      "name": { "en": "Echo Lantern", "de": "Echolaterne" },
+      "description": { "en": "A lantern that repeats whispers.", "de": "Eine Laterne, die Geflüster wiederholt." },
+      "tags": ["light", "wondrous"],
+      "data": { "weight": 2, "fuel": ["oil", "wax"] },
+      "choices": [{ "id": "hum", "type": "pick", "count": 1, "options": [{ "id": "low" }, { "id": "high" }] }],
+      "grants": [{ "type": "value", "target": "perception", "amount": 1 }],
+      "rolls": [{ "id": "flare", "type": "damage", "dice": "1d4" }],
+      "progression": { "track": "level", "steps": [{ "at": 3, "values": { "perception": 2 } }] },
+      "prerequisites": { "value": "wisdom", "min": 12 },
+      "params": { "rating": { "min": 1, "max": 3, "default": 1 } },
+      "capacity": { "size": 2, "slots": [{ "id": "wick", "size": 1 }] }
+    }
+  },
+  {
+    "name": "only the required properties and a source",
+    "entry": {
+      "id": "dnd-2024:item:plain-peg",
+      "type": "item",
+      "name": { "en": "Plain Peg", "de": "Schlichter Pflock" },
+      "sources": [{ "source": "open-rules" }]
+    },
+    "expected": {
+      "id": "dnd-2024:item:plain-peg",
+      "type": "item",
+      "name": { "en": "Plain Peg", "de": "Schlichter Pflock" }
+    }
+  },
+  {
+    "name": "empty tags",
+    "entry": {
+      "id": "dnd-2024:item:bare-hook",
+      "type": "item",
+      "name": { "en": "Bare Hook", "de": "Blanker Haken" },
+      "tags": [],
+      "sources": [{ "source": "open-rules" }]
+    },
+    "expected": {
+      "id": "dnd-2024:item:bare-hook",
+      "type": "item",
+      "name": { "en": "Bare Hook", "de": "Blanker Haken" }
+    }
+  },
+  {
+    "name": "a variant on the first source",
+    "entry": {
+      "id": "dnd-2024:item:reed-flute",
+      "type": "item",
+      "name": { "en": "Reed Flute", "de": "Schilfflöte" },
+      "description": { "en": "Base wording.", "de": "Grundtext." },
+      "sources": [{ "source": "open-rules" }, { "source": "other-rules" }],
+      "variants": [{ "source": "open-rules", "description": { "en": "Open wording.", "de": "Offener Text." } }]
+    },
+    "expected": {
+      "id": "dnd-2024:item:reed-flute",
+      "type": "item",
+      "name": { "en": "Reed Flute", "de": "Schilfflöte" },
+      "description": { "en": "Open wording.", "de": "Offener Text." }
+    }
+  },
+  {
+    "name": "a named variant on the first source",
+    "entry": {
+      "id": "dnd-2024:item:moss-cloak",
+      "type": "item",
+      "name": { "en": "Moss Cloak", "de": "Moosumhang" },
+      "sources": [{ "source": "open-rules" }],
+      "variants": [
+        {
+          "source": "open-rules",
+          "name": { "en": "Green Cloak", "de": "Grüner Umhang" },
+          "description": { "en": "Open cloak.", "de": "Offener Umhang." }
+        }
+      ]
+    },
+    "expected": {
+      "id": "dnd-2024:item:moss-cloak",
+      "type": "item",
+      "name": { "en": "Green Cloak", "de": "Grüner Umhang" },
+      "description": { "en": "Open cloak.", "de": "Offener Umhang." }
+    }
+  },
+  {
+    "name": "a variant on another source",
+    "entry": {
+      "id": "dnd-2024:item:tin-whistle",
+      "type": "item",
+      "name": { "en": "Tin Whistle", "de": "Blechpfeife" },
+      "sources": [{ "source": "open-rules" }],
+      "variants": [
+        { "source": "other-rules", "name": { "en": "Steel Whistle" }, "description": { "en": "Other wording." } }
+      ]
+    },
+    "expected": {
+      "id": "dnd-2024:item:tin-whistle",
+      "type": "item",
+      "name": { "en": "Tin Whistle", "de": "Blechpfeife" }
+    }
+  }
+]

@@ -6,6 +6,7 @@ import {
   type InventoryItem,
   type RollDescription,
   type SheetField,
+  type SheetRest,
   traceEntries,
 } from '@lorewyrm/plugin-api';
 
@@ -54,14 +55,27 @@ export function shownEntries(field: EntriesField, content: SheetContent): ShownE
   });
 }
 
-export function shownResources(field: SheetField, { character, data }: SheetContent): ShownResource[] {
+function usedOf({ character }: SheetContent, key: string, max: number): number {
+  return Math.min(max, character.play?.used?.[key] ?? 0);
+}
+
+export function resourceOf(key: string, content: SheetContent): ShownResource | null {
+  const { max, recharge } = content.data.stats.resources?.[key] ?? { max: 0 };
+  return max > 0 ? { key, max, recharge, used: usedOf(content, key, max) } : null;
+}
+
+export function restOfRecharge(rests: readonly SheetRest[], recharge: string | undefined): SheetRest | undefined {
+  return rests.find((rest) => recharge && rest.recharge.includes(recharge));
+}
+
+export function shownResources(field: SheetField, content: SheetContent): ShownResource[] {
   const parent = field.bind === 'resources' ? null : boundKey(field.bind);
-  return Object.entries(data.stats.resources ?? {}).flatMap(([key, { max, recharge }]) => {
+  return Object.entries(content.data.stats.resources ?? {}).flatMap(([key, { max, recharge }]) => {
     const isWanted = parent === null || isBelow(key, parent);
     if (!isWanted || max <= 0 || field.except?.some((excluded) => isBelow(key, excluded))) {
       return [];
     }
-    return [{ key, max, recharge, used: Math.min(max, character.play?.used?.[key] ?? 0) }];
+    return [{ key, max, recharge, used: usedOf(content, key, max) }];
   });
 }
 
@@ -77,13 +91,23 @@ export function shownValues(field: SheetField, { data }: SheetContent): { key: s
     .map(([key, value]) => ({ key, value }));
 }
 
+export function damageOf(roll: RollDescription, rolls: readonly RollDescription[]): RollDescription[] {
+  if (roll.type !== 'attack' && roll.type !== 'save') {
+    return [];
+  }
+  return (
+    roll.damage ?? (roll.entry ? rolls.filter(({ entry, type }) => entry === roll.entry && type === 'damage') : [])
+  );
+}
+
+export function isAttackRoll({ type }: RollDescription, damage: readonly RollDescription[]): boolean {
+  return type === 'attack' || (type === 'save' && damage.length > 0);
+}
+
 export function shownAttacks({ data }: SheetContent): RollDescription[] {
   return data.rolls.flatMap((roll) => {
-    if (!roll.entry || (roll.type !== 'attack' && roll.type !== 'save')) {
-      return [];
-    }
-    const damage = roll.damage ?? data.rolls.filter(({ entry, type }) => entry === roll.entry && type === 'damage');
-    return roll.type === 'attack' || damage.length > 0 ? [{ ...roll, damage }] : [];
+    const damage = damageOf(roll, data.rolls);
+    return roll.entry && isAttackRoll(roll, damage) ? [{ ...roll, damage }] : [];
   });
 }
 
@@ -95,6 +119,7 @@ export function usedEntries(character: CharacterDraft, data: CharacterSheetData 
   const items = Object.values(inventoryOf(character, data?.stats ?? { values: {} }));
   return [
     ...(data?.stats.entries ?? []).map(({ id }) => id),
+    ...(data?.stats.actions ?? []).flatMap(({ entry }) => entry ?? []),
     ...(character.additions ?? []).map(({ id }) => id),
     ...items.flatMap((item) => ('entry' in item ? [item.entry] : [])),
     ...Object.keys(character.play?.conditions ?? {}),
@@ -132,6 +157,8 @@ export function hasContent(field: SheetField, content: SheetContent): boolean {
       return shownResources(field, content).length > 0;
     case 'value-list':
       return shownValues(field, content).length > 0;
+    case 'actions':
+      return (content.data.stats.actions?.length ?? 0) > 0;
     default: {
       const bound = bindValue(field.bind, { character: content.character, stats: content.data.stats });
       return bound !== null && (bound.kind !== 'value' || (bound.value !== 0 && bound.value !== ''));

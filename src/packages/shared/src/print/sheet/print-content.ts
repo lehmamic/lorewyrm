@@ -1,9 +1,11 @@
 import { type PluginPack, type PrintField, type PrintPart, rarityOf } from '@lorewyrm/plugin-api';
 
+import { type ShownAction, shownActions } from '../../character-sheet/actions';
 import { bindValue } from '../../character-sheet/bind-value';
 import { detailText, isPlayerText } from '../../character-sheet/detail-text';
 import {
   itemName,
+  restOfRecharge,
   type SheetContent,
   shownAttacks,
   shownEntries,
@@ -12,6 +14,7 @@ import {
 import { signed } from '../../character-sheet/signed';
 import type { Measures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
+import { valueLabel } from '../../rule-engine/value-label';
 
 export type PrintSheetContent = SheetContent & {
   name: string;
@@ -20,7 +23,13 @@ export type PrintSheetContent = SheetContent & {
   measures: Measures;
 };
 
-export type PrintListItem = { key: string; text: string; isEquipped?: boolean };
+export type PrintTextItem = { key: string; text: string; isEquipped?: boolean };
+
+export type PrintUses = { name: string; max: number; rest: string | null };
+
+export type PrintActionItem = { key: string; action: ShownAction; group: string | null; uses: PrintUses | null };
+
+export type PrintListItem = PrintTextItem | PrintActionItem;
 
 const traitPattern = /^\*{3}([^*\n]+?)[.:]?\*{3}/gm;
 const spellType = 'spell';
@@ -29,11 +38,11 @@ export function traitNames(description: string): string[] {
   return [...description.matchAll(traitPattern)].map((match) => match[1]!.trim());
 }
 
-function withoutRepeats(items: readonly PrintListItem[]): PrintListItem[] {
+function withoutRepeats(items: readonly PrintTextItem[]): PrintTextItem[] {
   return items.filter(({ text }, index) => items.findIndex((other) => other.text === text) === index);
 }
 
-export function entryItems(part: PrintPart, content: PrintSheetContent): PrintListItem[] {
+export function entryItems(part: PrintPart, content: PrintSheetContent): PrintTextItem[] {
   const { localize } = content;
   const entries = part.bind ? shownEntries({ ...part, bind: part.bind }, content) : [];
   const items = entries
@@ -46,7 +55,7 @@ export function entryItems(part: PrintPart, content: PrintSheetContent): PrintLi
   return withoutRepeats([...(part.prefix ? [{ key: 'prefix', text: localize(part.prefix) }] : []), ...items]);
 }
 
-export function inventoryItems(content: PrintSheetContent): PrintListItem[] {
+export function inventoryItems(content: PrintSheetContent): PrintTextItem[] {
   const { localize, pack } = content;
   return shownItems(content).map((item) => {
     const rarity = item.entry && rarityOf(pack, item.entry);
@@ -87,7 +96,7 @@ export function fieldText(field: Pick<PrintField, 'bind' | 'signed'>, content: P
   }
 }
 
-export function textItems(part: PrintPart, content: PrintSheetContent): PrintListItem[] {
+export function textItems(part: PrintPart, content: PrintSheetContent): PrintTextItem[] {
   return (part.fields ?? []).flatMap((field) =>
     (fieldText(field, content) ?? '')
       .split('\n')
@@ -95,6 +104,26 @@ export function textItems(part: PrintPart, content: PrintSheetContent): PrintLis
       .filter((text) => text !== '')
       .map((text, index) => ({ key: `${field.id}-${index}`, text })),
   );
+}
+
+export function actionItems(content: PrintSheetContent): PrintActionItem[] {
+  const { localize, pack } = content;
+  const groups = pack.sheet?.actionGroups ?? [];
+  return shownActions(content, localize, groups).map((action) => {
+    const group = groups.find(({ id }) => id === action.group);
+    const { resource } = action;
+    const rest = restOfRecharge(pack.sheet?.rests ?? [], resource?.recharge);
+    return {
+      key: action.id,
+      action,
+      group: group ? localize(group.label) : null,
+      uses: resource && {
+        name: valueLabel(pack, resource.key, localize),
+        max: resource.max,
+        rest: rest ? localize(rest.label) : null,
+      },
+    };
+  });
 }
 
 export function isAbsentText(part: PrintPart, content: PrintSheetContent): boolean {
@@ -113,6 +142,8 @@ export function listItems(part: PrintPart, content: PrintSheetContent): PrintLis
       return inventoryItems(content);
     case 'text':
       return textItems(part, content);
+    case 'actions':
+      return actionItems(content);
     default:
       return null;
   }
@@ -139,6 +170,8 @@ export function printedRolls(sources: readonly RollSource[], content: PrintSheet
         return rolls.flatMap((id) => content.data.rolls.find((roll) => roll.id === id) ?? []);
       case 'attacks':
         return printedAttacks(content);
+      case 'actions':
+        return actionItems(content).flatMap(({ action }) => action.checks.map(({ roll }) => roll));
       default:
         return [];
     }

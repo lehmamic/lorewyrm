@@ -52,6 +52,7 @@ export const PrintRestList = styled.ul`
 
   & > li {
     margin-bottom: calc(var(--print-unit) * 3);
+    break-inside: avoid;
     overflow-wrap: anywhere;
   }
 `;
@@ -123,6 +124,13 @@ export const PrintFallbackList = styled.ul`
   margin: 0;
   padding: 0;
   list-style: none;
+`;
+
+export const PrintFallbackAction = styled.li`
+  padding: var(--print-space-xs) 0;
+  border-bottom: var(--border-width) solid var(--print-row-line);
+  break-inside: avoid;
+  overflow-wrap: anywhere;
 `;
 
 export const PrintCircumstanceShort = styled.sup`

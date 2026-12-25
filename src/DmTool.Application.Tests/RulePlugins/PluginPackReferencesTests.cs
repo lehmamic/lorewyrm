@@ -53,6 +53,76 @@ public sealed class PluginPackReferencesTests
             ],
             Errors("""{"identity":"edited"}"""));
 
+    [Fact]
+    public void NamesAnActionGroupThatIsDeclaredTwice() =>
+        Assert.Equal(
+            ["action group 'deed' is declared twice"],
+            ErrorsOf("""{"sheet":{"actionGroups":[{"id":"deed"},{"id":"deed"}]}}"""));
+
+    [Fact]
+    public void AcceptsAChoiceOfAnEntryAndOfCreationThatChangesAtARestOfTheSheet() =>
+        Assert.Empty(ChangeErrors(Entry($"\"choices\":[{Marked("style")}]"), Workflow("create", "create", Marked("style"))));
+
+    [Fact]
+    public void NamesARestThatTheSheetDoesNotHaveWhereverTheChoiceStands() =>
+        Assert.Equal(
+            [
+                "choice 'granted' of entry 'x:crew:a' changes at the unknown rest 'dawn'",
+                "choice 'later' of entry 'x:crew:a' changes at the unknown rest 'dusk'",
+                "choice 'style' of step 'gear' of workflow 'create' changes at the unknown rest 'noon'",
+            ],
+            ChangeErrors(
+                Entry(
+                    $$$"""
+                    "grants":[{"type":"choice","choice":{{{Marked("granted", "dawn")}}}}],"progression":{"steps":[{"choices":[{{{Marked("later", "dusk")}}}]}]}
+                    """),
+                Workflow("create", "create", Marked("style", "noon"))));
+
+    [Fact]
+    public void NamesAMarkedChoiceOfAWorkflowThatDoesNotCreateCharacters() =>
+        Assert.Equal(
+            [
+                "choice 'style' of step 'gear' of workflow 'grow' changes at a rest, which needs a workflow of the kind create",
+                "choice 'style' of step 'gear' of workflow 'free' changes at a rest, which needs a workflow of the kind create",
+            ],
+            ChangeErrors("", $"{Workflow("grow", "advance", Marked("style"))},{Workflow("free", null, Marked("style"))}"));
+
+    [Fact]
+    public void NamesAMarkedChoiceWhoseOptionsOpenFurtherChoices()
+    {
+        var opening =
+            $$$"""
+            "choices":[{"id":"style","type":"pick","changeAt":["night"],"options":[{"id":"oar","grants":[{"type":"choice","choice":{{{Marked("grip", "dawn")}}}}]}]}]
+            """;
+
+        Assert.Equal(
+            [
+                "choice 'style' of entry 'x:crew:a' changes at a rest and cannot have options that open further choices",
+                "choice 'grip' of entry 'x:crew:a' changes at the unknown rest 'dawn'",
+            ],
+            ChangeErrors(Entry(opening), ""));
+    }
+
+    private static string Marked(string id, string rest = "night") =>
+        $$"""{"id":"{{id}}","type":"pick","changeAt":["{{rest}}"],"options":[{"id":"oar"}]}""";
+
+    private static string Entry(string content) => $$$"""{"id":"x:crew:a",{{{content}}}}""";
+
+    private static string Workflow(string id, string? kind, string choice)
+    {
+        var declared = kind is null ? "" : $"\"kind\":\"{kind}\",";
+        return $$$$"""{"id":"{{{{id}}}}",{{{{declared}}}}"steps":[{"id":"gear","choices":[{{{{choice}}}}]}]}""";
+    }
+
+    private static IReadOnlyList<string> ChangeErrors(string entries, string workflows) =>
+        ErrorsOf($$$$"""{"entries":[{{{{entries}}}}],"workflows":[{{{{workflows}}}}],"sheet":{"rests":[{"id":"night"}]}}""");
+
+    private static IReadOnlyList<string> ErrorsOf(string pack)
+    {
+        using var document = JsonDocument.Parse(pack);
+        return PluginPackReferences.Errors(document.RootElement);
+    }
+
     private static IReadOnlyList<string> Errors(string header)
     {
         const string hitPoints = """{"id":"hp","widget":"hit-points","bind":"resources.hitPoints"}""";

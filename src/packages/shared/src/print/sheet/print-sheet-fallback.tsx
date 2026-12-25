@@ -14,6 +14,7 @@ import { plainMarkdown } from '../print-markdown';
 import { PrintAttacks } from './print-attacks';
 import { PrintCircumstances } from './print-circumstances';
 import {
+  actionItems,
   entryItems,
   fieldText,
   inventoryItems,
@@ -23,6 +24,7 @@ import {
 } from './print-content';
 import { PrintListText } from './print-list';
 import {
+  PrintFallbackAction,
   PrintFallbackFact,
   PrintFallbackFacts,
   PrintFallbackList,
@@ -34,6 +36,7 @@ import {
 
 type Fact = { key: string; label: string; text: string };
 
+const blockWidgets: readonly SheetField['widget'][] = ['notes', 'attacks', 'actions'];
 const trackedWidgets: readonly SheetField['widget'][] = ['conditions', 'experience', 'toggle'];
 const attackRowHeight = 18;
 
@@ -117,6 +120,7 @@ function factsOf(field: SheetField, content: PrintSheetContent): Fact[] {
 }
 
 function FallbackField({ field, content }: { field: SheetField; content: PrintSheetContent }) {
+  const { t } = useLingui();
   const label = labelOf(field, content);
 
   if (field.widget === 'notes') {
@@ -124,6 +128,17 @@ function FallbackField({ field, content }: { field: SheetField; content: PrintSh
   }
   if (field.widget === 'attacks') {
     return <PrintAttacks label={label} attacks={printedAttacks(content)} rowHeight={attackRowHeight} />;
+  }
+  if (field.widget === 'actions') {
+    return (
+      <PrintFallbackList aria-label={field.label ? label : t`Actions`}>
+        {actionItems(content).map((item) => (
+          <PrintFallbackAction key={item.key}>
+            <PrintListText item={item} />
+          </PrintFallbackAction>
+        ))}
+      </PrintFallbackList>
+    );
   }
   if (field.widget === 'entries' || field.widget === 'inventory') {
     const items =
@@ -180,7 +195,7 @@ export function PrintSheetFallback({
     <PrintFallbackRoot aria-label={t`Character sheet`}>
       <PrintFallbackTitle>{name}</PrintFallbackTitle>
       {shown.map((section) => {
-        const isList = section.fields.every(({ widget }) => widget !== 'notes' && widget !== 'attacks');
+        const isList = section.fields.every(({ widget }) => !blockWidgets.includes(widget));
         const fields = section.fields.map((field) => <FallbackField key={field.id} field={field} content={content} />);
         return (
           <PrintFallbackSection key={section.id}>

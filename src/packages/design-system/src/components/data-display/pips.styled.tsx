@@ -69,6 +69,11 @@ export const PipButton = styled.button`
   cursor: pointer;
   transition: var(--transition-colors);
 
+  @media (pointer: coarse) {
+    width: calc(var(--space-12) - var(--space-1));
+    height: calc(var(--space-12) - var(--space-1));
+  }
+
   &:hover {
     border-color: var(--accent);
   }

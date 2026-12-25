@@ -174,7 +174,7 @@ msgstr "{left} übrig, je W{sides}"
 msgid "{left} of {max}"
 msgstr "{left} von {max}"
 
-#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "{left} of {max} left"
 msgstr "{left} von {max} übrig"
 
@@ -205,6 +205,10 @@ msgstr "{name} {level}"
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "{name} bonus"
 msgstr "{name} Bonus"
+
+#: src/packages/shared/src/characters/choice-changes.tsx
+msgid "{name} changed"
+msgstr "{name} geändert"
 
 #: src/packages/shared/src/articles/article-document.tsx
 #: src/packages/shared/src/statblocks/statblock-document.tsx
@@ -239,7 +243,7 @@ msgstr "{name} spielt jetzt mit"
 msgid "{name} is now a reader"
 msgstr "{name} liest jetzt nur noch mit"
 
-#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "{name} left"
 msgstr "{name} übrig"
 
@@ -273,7 +277,7 @@ msgstr "{name}: ausgerüstet"
 msgid "{name}: level {level} of {highest}"
 msgstr "{name}: Stufe {level} von {highest}"
 
-#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "{name}: mark {position}"
 msgstr "{name}: {position} markieren"
 
@@ -285,7 +289,7 @@ msgstr "{name}: aus"
 msgid "{name}: spells"
 msgstr "{name}: Zauber"
 
-#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "{name}: use {position}"
 msgstr "{name}: Anwendung {position}"
 
@@ -360,7 +364,7 @@ msgstr "{title} findet am {date} statt"
 msgid "{total, plural, one {# entry} other {# entries}}"
 msgstr "{total, plural, one {# Eintrag} other {# Einträge}}"
 
-#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "{used} of {max}"
 msgstr "{used} von {max}"
 
@@ -471,7 +475,9 @@ msgstr "Angenommen"
 msgid "Account"
 msgstr "Konto"
 
+#: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/print/sheet/print-sheet-fallback.tsx
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Actions"
 msgstr "Aktionen"
@@ -611,6 +617,7 @@ msgstr "Agent"
 msgid "Aliases"
 msgstr "Aliase"
 
+#: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "All"
 msgstr "Alle"
@@ -780,6 +787,7 @@ msgstr "Zugewiesen an"
 msgid "At a glance"
 msgstr "Auf einen Blick"
 
+#: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Attack"
@@ -1051,6 +1059,7 @@ msgstr "Kampagnen"
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
@@ -1095,6 +1104,7 @@ msgstr "Cha"
 msgid "Challenge rating"
 msgstr "Herausforderungsgrad"
 
+#: src/packages/shared/src/character-sheet/rest-actions.tsx
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "Change"
 msgstr "Ändern"
@@ -1103,6 +1113,16 @@ msgstr "Ändern"
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "Change {label}"
 msgstr "{label} ändern"
+
+#: src/packages/shared/src/character-sheet/rest-actions.tsx
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+#: src/packages/shared/src/characters/choice-changes.tsx
+msgid "Change {name}"
+msgstr "{name} ändern"
+
+#: src/packages/shared/src/character-sheet/rest-actions.tsx
+msgid "Change choices"
+msgstr "Wahl ändern"
 
 #: src/packages/shared/src/character-sheet/condition-marks.tsx
 msgid "Change conditions"
@@ -1662,6 +1682,7 @@ msgid "Current characters"
 msgstr "Aktuelle Charaktere"
 
 #: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
+#: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
@@ -2204,6 +2225,10 @@ msgstr "Fülle alle Werte selbst aus."
 msgid "Filter"
 msgstr "Filtern"
 
+#: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
+msgid "Filter actions"
+msgstr "Aktionen filtern"
+
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "Filter by «Belongs to»"
 msgstr "Nach «Gehört zu» filtern"
@@ -2339,7 +2364,7 @@ msgstr "Aus deinen Initialen erzeugt."
 msgid "Geography"
 msgstr "Geografie"
 
-#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "Give one back"
 msgstr "Eine zurückgeben"
 
@@ -2733,6 +2758,14 @@ msgstr "Zu einer Szene springen"
 msgid "Jumped here"
 msgstr "Hierher gesprungen"
 
+#: src/packages/shared/src/character-sheet/rest-actions.tsx
+msgid "Keep"
+msgstr "Behalten"
+
+#: src/packages/shared/src/character-sheet/rest-actions.tsx
+msgid "Keep {name}"
+msgstr "{name} behalten"
+
 #: src/packages/shared/src/members/world-members.tsx
 msgid "Keep {name} as a direct member"
 msgstr "{name} als direktes Mitglied behalten"
@@ -2814,6 +2847,10 @@ msgstr "Stufe {level}"
 msgid "Light"
 msgstr "Hell"
 
+#: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
+msgid "Limited use"
+msgstr "Begrenzt nutzbar"
+
 #: src/packages/shared/src/routing/use-copy-page-link.ts
 msgid "Link copied"
 msgstr "Link kopiert"
@@ -2833,6 +2870,7 @@ msgstr "Mehr laden"
 
 #: src/packages/shared/src/app/app-root.tsx
 #: src/packages/shared/src/character-sheet/condition-overview.tsx
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/encounters/linked-encounters.tsx
@@ -4074,6 +4112,11 @@ msgstr "Herkunft: {origin}"
 msgid "Other"
 msgstr "Sonstiges"
 
+#: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
+msgctxt "actions"
+msgid "Other"
+msgstr "Andere"
+
 #: src/packages/shared/src/characters/character-aliases.tsx
 msgid "Other names of this character. Texts link to it by these names too. Changes are saved at once."
 msgstr "Weitere Namen dieses Charakters. Texte verlinken ihn auch unter diesen Namen. Änderungen werden sofort gespeichert."
@@ -4333,6 +4376,7 @@ msgstr "Spieler sehen den ganzen Artikel."
 msgid "Please choose"
 msgstr "Bitte wählen"
 
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/feedback/use-error-toast.ts
 msgid "Please try again."
 msgstr "Bitte versuche es nochmals."
@@ -4939,6 +4983,7 @@ msgstr "Samstag"
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/value-editor.tsx
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
@@ -6123,6 +6168,10 @@ msgstr "Diesen Charakterbogen gibt es nicht mehr"
 msgid "This character still uses the former version of the rules, and it stays like that until you change. The change converts the character. You cannot go back yourself."
 msgstr "Dieser Charakter nutzt noch die frühere Version der Regeln, und das bleibt so, bis du wechselst. Der Wechsel stellt den Charakter um. Du kannst nicht selbst zurück."
 
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "This choice normally changes after: {restNames}. You can change it now as well."
+msgstr "Diese Wahl ändert sich normalerweise nach: {restNames}. Du kannst sie auch jetzt ändern."
+
 #: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
 msgid "This content pack cannot be retired."
 msgstr "Dieses Inhaltspaket lässt sich nicht stilllegen."
@@ -6145,6 +6194,10 @@ msgstr "Das konnte nicht abgeschlossen werden"
 #: src/packages/shared/src/side-tools/compendium/compendium-tool.tsx
 msgid "This could not be loaded"
 msgstr "Das konnte nicht geladen werden"
+
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "This could not be saved"
+msgstr "Das konnte nicht gespeichert werden"
 
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "This date is already in the list."
@@ -6455,7 +6508,7 @@ msgstr "Aktualisiere das Studio, um dieses Regelsystem zu nutzen"
 msgid "Use a PNG, JPEG or WebP image."
 msgstr "Verwende ein PNG-, JPEG- oder WebP-Bild."
 
-#: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "Use one"
 msgstr "Eine verbrauchen"
 
@@ -6775,6 +6828,10 @@ msgstr "Du"
 msgid "You are already a member. The invitation stays open."
 msgstr "Du bist bereits Mitglied. Die Einladung bleibt offen."
 
+#: src/packages/shared/src/character-sheet/rest-actions.tsx
+msgid "You can change these choices after: {restName}"
+msgstr "Nach dieser Rast kannst du ändern: {restName}"
+
 #: src/packages/shared/src/characters/locked-options-alert.tsx
 msgid "You can go on playing with the last calculated values. Level-up and other changes are locked until the book is open again or the item is removed from the inventory."
 msgstr "Du kannst mit den zuletzt berechneten Werten weiterspielen. Level-up und andere Änderungen sind gesperrt, bis das Buch wieder frei ist oder der Gegenstand aus dem Inventar entfernt wurde."
@@ -6839,6 +6896,10 @@ msgstr "Deine Spielleitung hat noch keine Session geplant."
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Your name and email come from your Lorewyrm account."
 msgstr "Name und E-Mail kommen aus deinem Lorewyrm-Konto."
+
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "Your new choice applies as soon as you save it."
+msgstr "Deine neue Wahl gilt, sobald du sie speicherst."
 
 #: src/packages/shared/src/pages/worlds/worlds-page.tsx
 msgid "Your own worlds and the official settings you play in."

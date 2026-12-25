@@ -1,0 +1,39 @@
+{
+  "manifest": {
+    "id": "cinder-watch-armory",
+    "system": "cinder-watch",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "name": { "en": "Watch armory (fixture)", "de": "Wachkammer (Fixture)" },
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "watch-armory",
+        "kind": "book",
+        "name": { "en": "The Watch Armory", "de": "Die Wachkammer" },
+        "license": "proprietary",
+        "published": "2024-06-15"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "cinder-watch:tool:bell-mace",
+      "type": "tool",
+      "schemaVersion": 1,
+      "name": { "en": "Bell mace", "de": "Glockenkolben" },
+      "description": {
+        "en": "The clapper of a fallen bell on a short haft.",
+        "de": "Der Klöppel einer gestürzten Glocke an kurzem Schaft."
+      },
+      "sources": [{ "source": "watch-armory", "page": 4 }],
+      "data": {
+        "kind": "strike",
+        "die": "1d8",
+        "damageType": "bruise",
+        "trick": { "en": "Trick: a hit rings in the ears.", "de": "Kniff: Ein Treffer dröhnt in den Ohren." }
+      }
+    }
+  ]
+}

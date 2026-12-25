@@ -2,6 +2,7 @@ using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Images;
+using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
@@ -499,6 +500,54 @@ public sealed class CharacterTests
         copy.ChangeImages(CharacterImages.None, Later);
 
         Assert.Equal(images, character.Images);
+    }
+
+    [Fact]
+    public void ChangingChoicesReplacesTheFinishedState()
+    {
+        var character = Ready();
+
+        character.ChangeChoices("""{"level":2}""", Later);
+
+        Assert.Equal(("""{"level":2}""", Later), (character.State, character.UpdatedAt));
+    }
+
+    [Theory]
+    [InlineData("deleted", "The character has been deleted.")]
+    [InlineData("unfinished", "Finish creating this character first.")]
+    [InlineData("workflow", "Finish the open workflow of this character first.")]
+    [InlineData("dead", "Set this character to active first.")]
+    [InlineData("retired", "Set this character to active first.")]
+    [InlineData(
+        "hold", "This character has not been migrated to the current version of its rule system, so its choices are locked.")]
+    public void ChoicesDoNotChangeWhenTheCharacterCannot(string reason, string message)
+    {
+        var character = reason == "unfinished" ? Start() : Ready();
+        switch (reason)
+        {
+            case "deleted":
+                character.Delete(Later);
+                break;
+            case "workflow":
+                character.StartWorkflow("level-up", "points", "{}", Later);
+                break;
+            case "dead":
+                character.ChangeStatus(CharacterStatus.Dead, Later);
+                break;
+            case "retired":
+                character.ChangeStatus(CharacterStatus.Retired, Later);
+                break;
+            case "hold":
+                character.HoldMigration(new MigrationHold(PluginVersion.From("9.0.0"), MigrationHoldReason.Failed, Now));
+                break;
+        }
+
+        var state = character.State;
+
+        var refused = Assert.Throws<DomainException>(() => character.ChangeChoices("""{"level":2}""", Later));
+
+        Assert.Equal(message, refused.Message);
+        Assert.Equal(state, character.State);
     }
 
     private static Character ForCampaign(UserId? owner) =>

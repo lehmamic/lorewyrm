@@ -11,6 +11,7 @@ export type PrintMarkProps = {
 const outlines = {
   [PrintMarkShape.Circle]: <circle cx="8" cy="8" r="5" strokeWidth="1.5" />,
   [PrintMarkShape.Diamond]: <path d="M8 1.5L14.5 8L8 14.5L1.5 8Z" strokeWidth="1.5" />,
+  [PrintMarkShape.Square]: <rect x="3" y="3" width="10" height="10" rx="1" strokeWidth="1.5" />,
 };
 
 const inks = {

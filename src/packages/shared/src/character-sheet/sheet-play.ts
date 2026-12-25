@@ -7,6 +7,8 @@ export type UndoableChange = {
   description?: string;
   patch: PlayPatch;
   undoPatch?: PlayPatch;
+  onSaved?: () => void;
+  onUndone?: () => void;
 };
 
 export type SheetPlay = {

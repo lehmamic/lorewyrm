@@ -1,5 +1,6 @@
 using DmTool.Application.Authorization;
 using DmTool.Application.Characters.Queries.GetCharacter;
+using DmTool.Application.Characters.Queries.GetCharacterKeptChoices;
 using DmTool.Application.Characters.Queries.GetCharacterRulePlugin;
 using DmTool.Application.Characters.Queries.ListLockedOptions;
 using DmTool.Domain.Characters;
@@ -34,6 +35,12 @@ internal static partial class CharacterNode
         CancellationToken cancellationToken,
         string locale = "en") =>
         [.. (await mediator.Send(new ListLockedOptionsQuery(character.Id, locale), cancellationToken)).Select(LockedOptionModel.From)];
+
+    [GraphQLDescription(
+        "JSON, KeptChoices of the plugin API for a change of a choice of the finished character. Null without rule options. Do not select it in lists.")]
+    public static async Task<string?> GetKeptChoicesAsync(
+        [Parent] CharacterModel character, [Service] IMediator mediator, CancellationToken cancellationToken) =>
+        await mediator.Send(new GetCharacterKeptChoicesQuery(character.Id), cancellationToken);
 
     [GraphQLDescription("The rule plugin the character is played with. Large, so do not select it in lists.")]
     public static async Task<RulePluginModel?> GetRulePluginAsync(

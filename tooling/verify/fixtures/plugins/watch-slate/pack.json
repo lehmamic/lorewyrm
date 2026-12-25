@@ -1,0 +1,23 @@
+{
+  "values": { "chalk": { "label": { "en": "Chalk", "de": "Kreide" } } },
+  "entries": [],
+  "sheet": {
+    "rests": [{ "id": "dusk", "label": { "en": "Dusk", "de": "Abenddämmerung" }, "recharge": ["dusk"] }],
+    "sections": [
+      {
+        "id": "slate",
+        "label": { "en": "Slate", "de": "Tafel" },
+        "layout": "list",
+        "fields": [{ "id": "actions", "widget": "actions", "bind": "actions" }]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": { "en": "Take a slate", "de": "Tafel nehmen" },
+      "steps": [{ "id": "review", "kind": "review", "label": { "en": "Review", "de": "Prüfen" } }]
+    }
+  ]
+}

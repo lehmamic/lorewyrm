@@ -182,6 +182,87 @@ The character that a hook gets has them in `additions`, with `id` and `as`:
 - Their own choices are not opened.
 - `migrate` does not get them, and what it returns as `additions` is ignored.
 
+## Actions
+
+Both parts need API `1.23`: name it in `manifest.json`. Actions are what a character can do, listed with rolls, properties, a short
+explanation and limited uses. Return them from `deriveStats`, declare their groups in the sheet, and show them with a field of the widget
+`actions` bound to `actions`. A print layout shows them with a part of the kind `actions`. A sheet with `actions` needs no field of the widget
+`attacks`.
+
+```json
+{
+  "entries": [],
+  "sheet": {
+    "actionGroups": [{ "id": "bonus-action", "label": { "en": "Bonus action" } }],
+    "sections": [
+      {
+        "id": "deeds",
+        "label": { "en": "Actions" },
+        "fields": [{ "id": "actions", "widget": "actions", "bind": "actions" }]
+      }
+    ]
+  }
+}
+```
+
+```ts
+import type { PluginV1 } from '@lorewyrm/plugin-api';
+
+export const deriveStats: PluginV1['deriveStats'] = (character) => ({
+  values: character.values,
+  resources: { breath: { max: 3, recharge: 'breather' } },
+  actions: [
+    {
+      id: 'rally',
+      label: { en: 'Rally', de: 'Zuruf' },
+      group: 'bonus-action',
+      description: { en: 'You steady one ally with a calm word.', de: 'Du beruhigst jemanden mit einem Wort.' },
+      resource: 'breath',
+    },
+  ],
+});
+```
+
+- An action refers to rolls and resources and never repeats them. `rolls` names ids of `describeRolls`, which give attack bonus or difficulty,
+  damage and circumstance. `resource` names a key of `resources`, which gives the maximum and the rest that brings the uses back. Actions with
+  the same resource share their uses. An unknown id is ignored.
+- A part of the kind `actions` prints as many actions as fit its block, the others on a further page. A limited use is printed as one empty box per
+  use, above ten as a number, each with its rest. A sheet without a print layout prints the actions in its sections.
+- `group` names an id of `sheet.actionGroups`. Their order is the order of the filters. An action without a group, or with an unknown one, is
+  listed under Other.
+- Without `properties`, the notes of the rolls are shown. `entry` opens the details of an entry.
+- The stats are stored once for all languages, so every text has all of them, and is not localized with `host.localize`.
+- Keep the texts short: one or two sentences. They are stored with every character and read by agents. A label and `properties` have at most
+  300 characters, a `description` 1000, and a character at most 100 actions.
+
+## Choices that change at a rest
+
+`changeAt` (API `1.23`) on a choice of the type `pick` names ids of `sheet.rests`. After such a rest the sheet offers to change the choice of a
+finished character. At any other time the player can change it too, with a hint that names the rests. The change passes the same
+`validateStep` as the creation.
+
+```json
+{
+  "id": "watchword",
+  "type": "pick",
+  "count": 1,
+  "changeAt": ["breather"],
+  "options": [{ "id": "steady" }, { "id": "keen" }]
+}
+```
+
+- Put it on a choice of an entry or of a step of the workflow of the kind `create`. The hook `options` may return it too. A choice that only
+  another workflow offers cannot be changed.
+- A marked choice that the player left empty at creation is not offered later and cannot be changed.
+- The options of the choice cannot open further choices, because the dialog shows one choice only. `plugin test` and the upload refuse fixed
+  options that grant a choice. An entry picked with `from` that has choices of its own is not checked: the change is then refused when a player
+  makes it. So do not mark such a choice. What was chosen below a swapped out entry stays in the character and has no effect.
+- The server cannot check a rest that a choice of a content pack names. An unknown one is never offered after a rest and not named in the hint.
+- A character has to pass `validateStep` of every step of `create`, at every level. A change of one choice is refused otherwise.
+
+`plugin test`, `plugin release` and the upload also refuse an action group that is declared twice and a `changeAt` with a rest that the sheet
+does not have.
+
 ## Theme
 
 `pack.theme` styles the displays of your plugin: character sheet, character creation and level-up, stat blocks, compendium entries and print.
@@ -290,6 +371,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.22.x` describes API `1.22`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.23.x` describes API `1.23`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

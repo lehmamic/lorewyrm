@@ -19,6 +19,7 @@ describe('plugin contract on the script host', () => {
   it('finds our own plugins and the fixtures', () => {
     expect(plugins.map((plugin) => plugin.bundle.manifest.id).sort()).toEqual(
       expect.arrayContaining([
+        'cinder-watch',
         'daggerheart',
         'dnd-2024',
         'mausritter',

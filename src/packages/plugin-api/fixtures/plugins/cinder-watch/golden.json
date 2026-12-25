@@ -1,0 +1,713 @@
+[
+  {
+    "name": "a drilled hook raises the guard, and every tool becomes an action",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "cinder-watch",
+      "level": 1,
+      "values": {
+        "might": 2,
+        "quickness": 1
+      },
+      "choices": {
+        "cinder-watch:calling:warden#drills": {
+          "entries": ["cinder-watch:tool:fire-hook", "cinder-watch:tool:sling"]
+        },
+        "create#watchword": {
+          "options": ["steady"]
+        },
+        "create#home": {
+          "options": ["tower"]
+        }
+      },
+      "entries": [
+        {
+          "id": "cinder-watch:calling:warden"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "level": 1,
+        "might": 2,
+        "quickness": 1,
+        "guard": 12
+      },
+      "resources": {
+        "breath": {
+          "max": 3,
+          "recharge": "breather"
+        },
+        "oil": {
+          "max": 2,
+          "recharge": "night"
+        },
+        "sparks": {
+          "max": 12,
+          "recharge": "night"
+        }
+      },
+      "actions": [
+        {
+          "id": "use-fire-hook",
+          "label": {
+            "en": "Fire hook",
+            "de": "Feuerhaken"
+          },
+          "group": "action",
+          "description": {
+            "en": "A long pole with an iron claw that pulls burning thatch from a roof. Trick: drag the target one step towards you.",
+            "de": "Eine lange Stange mit Eisenklaue, die brennendes Stroh vom Dach zieht. Kniff: Zieh das Ziel einen Schritt zu dir."
+          },
+          "rolls": ["fire-hook"],
+          "entry": "cinder-watch:tool:fire-hook"
+        },
+        {
+          "id": "use-sling",
+          "label": {
+            "en": "Ember sling",
+            "de": "Glutschleuder"
+          },
+          "group": "action",
+          "properties": {
+            "en": "Range 18 m, one hand",
+            "de": "Reichweite 18 m, einhändig"
+          },
+          "description": {
+            "en": "Hurls a clay bead that is still warm from the brazier. Trick: the bead marks the target with soot.",
+            "de": "Schleudert eine Tonkugel, die noch warm vom Kohlebecken ist. Kniff: Die Kugel markiert das Ziel mit Russ."
+          },
+          "rolls": ["sling"],
+          "entry": "cinder-watch:tool:sling"
+        },
+        {
+          "id": "use-hatchet",
+          "label": {
+            "en": "Roof hatchet",
+            "de": "Dachbeil"
+          },
+          "group": "action",
+          "properties": {
+            "en": "One hand, can be thrown 6 m",
+            "de": "Einhändig, 6 m werfbar"
+          },
+          "description": {
+            "en": "Short and heavy, made to open a shingle roof.",
+            "de": "Kurz und schwer, gemacht um ein Schindeldach zu öffnen."
+          },
+          "rolls": ["hatchet"],
+          "entry": "cinder-watch:tool:hatchet"
+        },
+        {
+          "id": "use-smoke-pot",
+          "label": {
+            "en": "Smoke pot",
+            "de": "Rauchtopf"
+          },
+          "group": "action",
+          "properties": {
+            "en": "Thrown 9 m, uses one flask of oil",
+            "de": "9 m werfbar, verbraucht eine Flasche Öl"
+          },
+          "description": {
+            "en": "Bursts into bitter smoke. Everyone close by coughs.",
+            "de": "Zerplatzt zu beissendem Rauch. Alle in der Nähe husten."
+          },
+          "rolls": ["smoke-pot"],
+          "resource": "oil",
+          "entry": "cinder-watch:tool:smoke-pot"
+        },
+        {
+          "id": "keep-low",
+          "label": {
+            "en": "Keep low",
+            "de": "Geduckt bleiben"
+          },
+          "group": "action",
+          "description": {
+            "en": "You move under the smoke. Nobody sees you until you stand up.",
+            "de": "Du bewegst dich unter dem Rauch. Niemand sieht dich, bis du aufstehst."
+          }
+        },
+        {
+          "id": "whistle",
+          "label": {
+            "en": "Whistle code",
+            "de": "Pfeifzeichen"
+          },
+          "group": "bonus-action",
+          "properties": {
+            "en": "Heard 90 m far",
+            "de": "90 m weit hörbar"
+          },
+          "description": {
+            "en": "Three short notes tell the watch where the fire is.",
+            "de": "Drei kurze Töne sagen der Wacht, wo es brennt."
+          },
+          "resource": "breath"
+        },
+        {
+          "id": "rally",
+          "label": {
+            "en": "Rally",
+            "de": "Zuruf"
+          },
+          "group": "bonus-action",
+          "description": {
+            "en": "You steady two allies with a calm word.",
+            "de": "Du beruhigst zwei Verbündete mit einem Wort."
+          },
+          "resource": "breath"
+        },
+        {
+          "id": "riposte",
+          "label": {
+            "en": "Riposte",
+            "de": "Gegenstoss"
+          },
+          "group": "reaction",
+          "description": {
+            "en": "When a foe misses you, you strike back at once.",
+            "de": "Verfehlt dich jemand, schlägst du sofort zurück."
+          },
+          "rolls": ["riposte"]
+        },
+        {
+          "id": "kindle",
+          "label": {
+            "en": "Kindle",
+            "de": "Anfachen"
+          },
+          "group": "reaction",
+          "description": {
+            "en": "Spend a spark to light a wick, however wet it is.",
+            "de": "Gib einen Funken aus, um einen Docht zu entzünden, so nass er auch ist."
+          },
+          "resource": "sparks"
+        },
+        {
+          "id": "read-smoke",
+          "label": {
+            "en": "Read the smoke",
+            "de": "Rauch lesen"
+          },
+          "description": {
+            "en": "Its colour tells you what burns and how long the floor will hold.",
+            "de": "Seine Farbe verrät, was brennt und wie lange der Boden hält."
+          },
+          "rolls": ["read-smoke"]
+        },
+        {
+          "id": "old-bell",
+          "label": {
+            "en": "Old bell song",
+            "de": "Altes Glockenlied"
+          },
+          "group": "song",
+          "description": {
+            "en": "Nobody remembers what it was for.",
+            "de": "Niemand weiss mehr, wozu es gut war."
+          },
+          "rolls": ["forgotten"],
+          "resource": "forgotten"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a check of 1d20 is a success from 10",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": {
+      "roll": {
+        "id": "smoke",
+        "type": "check",
+        "stat": "quickness"
+      }
+    },
+    "expected": {
+      "type": "check",
+      "total": 8,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 8,
+          "kept": true
+        }
+      ],
+      "outcome": "failure"
+    }
+  },
+  {
+    "name": "describes the rolls of the tools and of the watch",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "cinder-watch",
+        "level": 1,
+        "values": {
+          "might": 2,
+          "quickness": 1
+        },
+        "choices": {
+          "cinder-watch:calling:warden#drills": {
+            "entries": ["cinder-watch:tool:fire-hook", "cinder-watch:tool:sling"]
+          },
+          "create#watchword": {
+            "options": ["keen"]
+          },
+          "create#home": {
+            "options": ["tower"]
+          }
+        },
+        "entries": [
+          {
+            "id": "cinder-watch:calling:warden"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "id": "fire-hook",
+        "entry": "cinder-watch:tool:fire-hook",
+        "label": "Fire hook",
+        "notes": "Reach 3 m, two hands",
+        "damage": [
+          {
+            "id": "fire-hook-damage",
+            "type": "damage",
+            "entry": "cinder-watch:tool:fire-hook",
+            "dice": "1d8+3",
+            "damageType": "piercing",
+            "text": "1d8+3"
+          }
+        ],
+        "type": "attack",
+        "dice": "1d20+4",
+        "modifier": 4,
+        "text": "+4"
+      },
+      {
+        "id": "sling",
+        "entry": "cinder-watch:tool:sling",
+        "label": "Ember sling",
+        "damage": [
+          {
+            "id": "sling-damage",
+            "type": "damage",
+            "entry": "cinder-watch:tool:sling",
+            "dice": "1d4+2",
+            "damageType": "bludgeoning",
+            "text": "1d4+2"
+          }
+        ],
+        "type": "attack",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "+3",
+        "circumstance": {
+          "tone": "unfavorable",
+          "label": "Disadvantage",
+          "short": "Dis",
+          "reason": "The smoke hides your mark."
+        }
+      },
+      {
+        "id": "hatchet",
+        "entry": "cinder-watch:tool:hatchet",
+        "label": "Roof hatchet",
+        "damage": [
+          {
+            "id": "hatchet-damage",
+            "type": "damage",
+            "entry": "cinder-watch:tool:hatchet",
+            "dice": "1d6+2",
+            "damageType": "slashing",
+            "text": "1d6+2"
+          }
+        ],
+        "type": "attack",
+        "dice": "1d20+3",
+        "modifier": 3,
+        "text": "+3"
+      },
+      {
+        "id": "smoke-pot",
+        "entry": "cinder-watch:tool:smoke-pot",
+        "label": "Smoke pot",
+        "damage": [
+          {
+            "id": "smoke-pot-damage",
+            "type": "damage",
+            "entry": "cinder-watch:tool:smoke-pot",
+            "dice": "2d4+1",
+            "damageType": "fire",
+            "text": "2d4+1"
+          }
+        ],
+        "type": "save",
+        "difficulty": 12,
+        "stat": "Quickness",
+        "onSuccess": "half",
+        "text": "DC 12 Quickness"
+      },
+      {
+        "id": "riposte",
+        "type": "attack",
+        "label": "Riposte",
+        "modifier": 0,
+        "dice": "1d20",
+        "text": "+0",
+        "circumstance": {
+          "tone": "impossible",
+          "label": "Impossible",
+          "short": "No",
+          "reason": "Nobody has attacked you this round."
+        }
+      },
+      {
+        "id": "read-smoke",
+        "type": "check",
+        "label": "Read the smoke",
+        "modifier": 3,
+        "dice": "1d20+3",
+        "text": "+3"
+      }
+    ]
+  },
+  {
+    "name": "offers the drills with their locks",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "drills",
+      "character": {
+        "systemId": "cinder-watch",
+        "level": 1,
+        "values": {
+          "might": 2,
+          "quickness": 1
+        },
+        "choices": {
+          "cinder-watch:calling:warden#drills": {
+            "entries": ["cinder-watch:tool:fire-hook", "cinder-watch:tool:sling"]
+          },
+          "create#watchword": {
+            "options": ["steady"]
+          },
+          "create#home": {
+            "options": ["tower"]
+          }
+        },
+        "entries": [
+          {
+            "id": "cinder-watch:calling:warden"
+          }
+        ]
+      },
+      "ruleOptions": {
+        "heirlooms": false
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "cinder-watch:calling:warden#drills",
+          "choice": {
+            "id": "drills",
+            "type": "pick",
+            "from": {
+              "types": ["tool"]
+            },
+            "grantAs": "drilled",
+            "count": 2,
+            "changeAt": ["night"],
+            "label": {
+              "en": "Drilled tools",
+              "de": "Eingeübtes Werkzeug"
+            },
+            "description": {
+              "en": "Drill two tools. A drilled tool gets +1 and shows its trick. You may drill others after a night's rest.",
+              "de": "Übe zwei Werkzeuge ein. Eingeübtes Werkzeug erhält +1 und zeigt seinen Kniff. Nach einer Nachtruhe darfst du andere einüben."
+            }
+          }
+        }
+      ],
+      "states": {
+        "cinder-watch:calling:warden#drills": {
+          "limits": [
+            {
+              "options": ["cinder-watch:tool:ash-lance", "cinder-watch:tool:storm-lantern"],
+              "max": 0,
+              "sparesKept": true,
+              "reason": "Heirlooms need the permission of the game master."
+            },
+            {
+              "options": ["cinder-watch:tool:sling", "cinder-watch:tool:hatchet"],
+              "max": 1,
+              "reason": "Sling and hatchet share a belt loop: drill only one of them."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "two tools are drilled",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "drills",
+      "character": {
+        "systemId": "cinder-watch",
+        "level": 1,
+        "values": {
+          "might": 2,
+          "quickness": 1
+        },
+        "choices": {
+          "cinder-watch:calling:warden#drills": {
+            "entries": ["cinder-watch:tool:fire-hook", "cinder-watch:tool:long-saw"]
+          },
+          "create#watchword": {
+            "options": ["steady"]
+          },
+          "create#home": {
+            "options": ["tower"]
+          }
+        },
+        "entries": [
+          {
+            "id": "cinder-watch:calling:warden"
+          }
+        ]
+      },
+      "ruleOptions": {
+        "heirlooms": false
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "one drill is too few",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "drills",
+      "character": {
+        "systemId": "cinder-watch",
+        "level": 1,
+        "values": {
+          "might": 2,
+          "quickness": 1
+        },
+        "choices": {
+          "cinder-watch:calling:warden#drills": {
+            "entries": ["cinder-watch:tool:fire-hook"]
+          },
+          "create#watchword": {
+            "options": ["steady"]
+          },
+          "create#home": {
+            "options": ["tower"]
+          }
+        },
+        "entries": [
+          {
+            "id": "cinder-watch:calling:warden"
+          }
+        ]
+      },
+      "ruleOptions": {
+        "heirlooms": false
+      }
+    },
+    "expected": [
+      {
+        "code": "wrong-count",
+        "message": "Drill exactly two tools.",
+        "choice": "cinder-watch:calling:warden#drills"
+      }
+    ]
+  },
+  {
+    "name": "an heirloom is locked while the option is off",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "drills",
+      "character": {
+        "systemId": "cinder-watch",
+        "level": 1,
+        "values": {
+          "might": 2,
+          "quickness": 1
+        },
+        "choices": {
+          "cinder-watch:calling:warden#drills": {
+            "entries": ["cinder-watch:tool:fire-hook", "cinder-watch:tool:ash-lance"]
+          },
+          "create#watchword": {
+            "options": ["steady"]
+          },
+          "create#home": {
+            "options": ["tower"]
+          }
+        },
+        "entries": [
+          {
+            "id": "cinder-watch:calling:warden"
+          }
+        ]
+      },
+      "ruleOptions": {
+        "heirlooms": false
+      }
+    },
+    "expected": [
+      {
+        "code": "limit-exceeded",
+        "message": "Heirlooms need the permission of the game master.",
+        "choice": "cinder-watch:calling:warden#drills"
+      }
+    ]
+  },
+  {
+    "name": "a kept heirloom stays drilled",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "drills",
+      "character": {
+        "systemId": "cinder-watch",
+        "level": 1,
+        "values": {
+          "might": 2,
+          "quickness": 1
+        },
+        "choices": {
+          "cinder-watch:calling:warden#drills": {
+            "entries": ["cinder-watch:tool:fire-hook", "cinder-watch:tool:ash-lance"]
+          },
+          "create#watchword": {
+            "options": ["steady"]
+          },
+          "create#home": {
+            "options": ["tower"]
+          }
+        },
+        "entries": [
+          {
+            "id": "cinder-watch:calling:warden"
+          }
+        ]
+      },
+      "ruleOptions": {
+        "heirlooms": false
+      },
+      "kept": {
+        "choices": {
+          "cinder-watch:calling:warden#drills": {
+            "entries": ["cinder-watch:tool:fire-hook", "cinder-watch:tool:ash-lance"]
+          },
+          "create#watchword": {
+            "options": ["steady"]
+          },
+          "create#home": {
+            "options": ["tower"]
+          }
+        },
+        "entries": ["cinder-watch:calling:warden"]
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "sling and hatchet exclude each other",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "drills",
+      "character": {
+        "systemId": "cinder-watch",
+        "level": 1,
+        "values": {
+          "might": 2,
+          "quickness": 1
+        },
+        "choices": {
+          "cinder-watch:calling:warden#drills": {
+            "entries": ["cinder-watch:tool:sling", "cinder-watch:tool:hatchet"]
+          },
+          "create#watchword": {
+            "options": ["steady"]
+          },
+          "create#home": {
+            "options": ["tower"]
+          }
+        },
+        "entries": [
+          {
+            "id": "cinder-watch:calling:warden"
+          }
+        ]
+      },
+      "ruleOptions": {
+        "heirlooms": false
+      }
+    },
+    "expected": [
+      {
+        "code": "limit-exceeded",
+        "message": "Sling and hatchet share a belt loop: drill only one of them.",
+        "choice": "cinder-watch:calling:warden#drills"
+      }
+    ]
+  },
+  {
+    "name": "the habits need a watchword",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "habits",
+      "character": {
+        "systemId": "cinder-watch",
+        "level": 1,
+        "values": {
+          "might": 2,
+          "quickness": 1
+        },
+        "choices": {
+          "create#home": {
+            "options": ["tower"]
+          }
+        },
+        "entries": [
+          {
+            "id": "cinder-watch:calling:warden"
+          }
+        ]
+      },
+      "ruleOptions": {
+        "heirlooms": false
+      }
+    },
+    "expected": [
+      {
+        "code": "wrong-count",
+        "message": "Choose one watchword.",
+        "choice": "create#watchword"
+      }
+    ]
+  }
+]

@@ -64,6 +64,7 @@ internal static class PluginPackReferences
             .Select(group => $"facet '{group.Key}' is declared twice"));
 
         CheckDeclarations(pack, errors);
+        CheckChanges(pack, errors);
 
         return errors;
     }
@@ -74,12 +75,74 @@ internal static class PluginPackReferences
         RequireUnique("addition kind", Items(pack, "additionKinds"), errors);
     }
 
+    private static void CheckChanges(JsonElement pack, List<string> errors)
+    {
+        var rests = pack.TryGetProperty("sheet", out var sheet)
+            ? Items(sheet, "rests").Select(Id).ToHashSet(StringComparer.Ordinal)
+            : [];
+        var ofEntries = Items(pack, "entries")
+            .SelectMany(entry => EntryChoices(entry)
+                .Select(choice => (Choice: choice, Owner: $"entry '{Id(entry)}'", IsOfCreation: true)));
+        var ofSteps = Items(pack, "workflows")
+            .SelectMany(workflow => Items(workflow, "steps")
+                .SelectMany(step => WithNested(Items(step, "choices"))
+                    .Select(choice => (
+                        Choice: choice,
+                        Owner: $"step '{Id(step)}' of workflow '{Id(workflow)}'",
+                        IsOfCreation: Text(workflow, "kind") == "create"))));
+        foreach (var (choice, owner, isOfCreation) in ofEntries.Concat(ofSteps))
+        {
+            if (!choice.TryGetProperty("changeAt", out var changeAt))
+            {
+                continue;
+            }
+
+            var what = $"choice '{Id(choice)}' of {owner}";
+            errors.AddRange(changeAt.EnumerateArray()
+                .Select(rest => rest.GetString()!)
+                .Where(rest => !rests.Contains(rest))
+                .Select(rest => $"{what} changes at the unknown rest '{rest}'"));
+            if (!isOfCreation)
+            {
+                errors.Add($"{what} changes at a rest, which needs a workflow of the kind create");
+            }
+
+            if (Items(choice, "options").Any(option => GrantedChoices(option).Any()))
+            {
+                errors.Add($"{what} changes at a rest and cannot have options that open further choices");
+            }
+        }
+    }
+
+    internal static IEnumerable<JsonElement> EntryChoices(JsonElement entry)
+    {
+        var steps = entry.TryGetProperty("progression", out var progression) ? Items(progression, "steps") : [];
+        return WithNested(
+        [
+            .. Items(entry, "choices"),
+            .. GrantedChoices(entry),
+            .. steps.SelectMany(step => Items(step, "choices").Concat(GrantedChoices(step))),
+        ]);
+    }
+
+    private static IEnumerable<JsonElement> WithNested(IEnumerable<JsonElement> choices) =>
+        choices.SelectMany(choice => WithNested(FixedOptions(choice).SelectMany(GrantedChoices)).Prepend(choice));
+
+    private static IEnumerable<JsonElement> FixedOptions(JsonElement choice) =>
+        Items(choice, "options").Concat(Items(choice, "rows").Select(row => row.GetProperty("result")));
+
+    private static IEnumerable<JsonElement> GrantedChoices(JsonElement granting) =>
+        Items(granting, "grants")
+            .Where(grant => Text(grant, "type") == "choice")
+            .Select(grant => grant.GetProperty("choice"));
+
     private static void CheckSheet(JsonElement sheet, HashSet<string> values, List<string> errors)
     {
         var tabs = Items(sheet, "tabs");
         var sections = Items(sheet, "sections");
         RequireUnique("sheet tab", tabs, errors);
         RequireUnique("sheet section", sections, errors);
+        RequireUnique("action group", Items(sheet, "actionGroups"), errors);
 
         foreach (var section in sections)
         {

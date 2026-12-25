@@ -20,6 +20,7 @@ import { PeekCharacter, PeekIdentity } from './character-peek.styled';
 import { CharacterStatusBadge } from './character-status-badge';
 import { RuleSystemChanged } from './rule-system-changed';
 import { useCharacterLabels } from './use-character-labels';
+import { parsePlay } from './use-character-play';
 
 export function CharacterPeek({ id, campaignId }: { id: string; campaignId: string | null }) {
   const { characterName } = useCharacterLabels();
@@ -38,6 +39,7 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
           status
           viewerIsOwner
           state
+          play
           ruleSystem {
             id
           }
@@ -68,9 +70,10 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
   );
   const state = character?.state ?? character?.draft?.state;
   const additions = character?.additions;
+  const play = character?.play;
   const values = useMemo(
-    () => (state ? characterDraftOf(state, undefined, additions ?? []) : null),
-    [additions, state],
+    () => (state ? characterDraftOf(state, parsePlay(play), additions ?? []) : null),
+    [additions, play, state],
   );
 
   if (!character) {

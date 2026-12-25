@@ -11,6 +11,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogSize,
   DialogTitle,
   Field,
   Select,
@@ -26,15 +27,27 @@ type ChoiceDialogProps = {
   title: string;
   description: string;
   onClose: () => void;
+  size?: DialogSize;
   children: ReactNode;
+  onReturnFocus?: () => void;
 };
 
-export function ChoiceDialog({ title, description, onClose, children }: ChoiceDialogProps) {
+export function ChoiceDialog({ title, description, size, onClose, onReturnFocus, children }: ChoiceDialogProps) {
   const { t } = useLingui();
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent closeLabel={t`Close`}>
+      <DialogContent
+        closeLabel={t`Close`}
+        size={size}
+        onCloseAutoFocus={
+          onReturnFocus &&
+          ((event) => {
+            event.preventDefault();
+            onReturnFocus();
+          })
+        }
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

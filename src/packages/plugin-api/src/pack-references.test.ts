@@ -17,6 +17,23 @@ describe('packReferenceErrors', () => {
     },
   );
 
+  it('names the field and the condition of an icon whose path is no path data', () => {
+    const conditions: SheetField = {
+      id: 'conditions',
+      widget: 'conditions',
+      bind: 'conditions',
+      icons: {
+        'x:condition:dazed': { name: 'brain' },
+        'x:condition:snared': { path: 'M4 4l16' },
+        'x:condition:lost': { path: 'M4 4h16' },
+      },
+    };
+
+    expect(packReferenceErrors({ entries: [], sheet: { sections: [{ ...section, fields: [conditions] }] } })).toEqual([
+      "field 'conditions' of sheet section 'main' has an icon for 'x:condition:snared' that is no valid SVG path data",
+    ]);
+  });
+
   it('names an unknown tab, duplicates and a pool roller without a pool', () => {
     expect(
       packReferenceErrors({

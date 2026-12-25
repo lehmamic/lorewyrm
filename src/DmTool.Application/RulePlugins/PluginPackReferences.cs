@@ -160,6 +160,7 @@ internal static class PluginPackReferences
             foreach (var field in fields)
             {
                 CheckBinding($"field '{Id(field)}' of sheet section '{Id(section)}'", field, values, errors);
+                CheckIcons($"field '{Id(field)}' of sheet section '{Id(section)}'", field, errors);
             }
         }
 
@@ -280,6 +281,16 @@ internal static class PluginPackReferences
         else
         {
             errors.Add($"{what} must be bound to {scope}");
+        }
+    }
+
+    private static void CheckIcons(string what, JsonElement field, List<string> errors)
+    {
+        if (field.TryGetProperty("icons", out var icons))
+        {
+            errors.AddRange(icons.EnumerateObject()
+                .Where(icon => Text(icon.Value, "path") is { } path && !IconPath.IsValid(path))
+                .Select(icon => $"{what} has an icon for '{icon.Name}' that is no valid SVG path data"));
         }
     }
 

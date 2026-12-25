@@ -22,7 +22,7 @@ const none: readonly ChangeableChoice[] = [];
 
 export function marksChoices(api: string): boolean {
   const [major = 0, minor = 0] = api.split('.').map(Number);
-  return major > 1 || (major === 1 && minor >= 22);
+  return major > 1 || (major === 1 && minor >= 23);
 }
 
 function offeredChoices(

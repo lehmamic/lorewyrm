@@ -1,4 +1,5 @@
 import { fixedOptions } from './character-entries.ts';
+import { isIconPath } from './icon-path.ts';
 import type {
   Choice,
   Entry,
@@ -132,6 +133,12 @@ function headerErrors(header: SheetHeader, sections: readonly SheetSection[]): s
   return errors;
 }
 
+function iconErrors(what: string, { icons = {} }: SheetField): string[] {
+  return Object.entries(icons)
+    .filter(([, icon]) => 'path' in icon && !isIconPath(icon.path))
+    .map(([id]) => `${what} has an icon for '${id}' that is no valid SVG path data`);
+}
+
 export function packReferenceErrors(pack: PluginPack): string[] {
   const errors: string[] = [];
   const requireUnique = (what: string, items: readonly { id: string }[]) =>
@@ -152,6 +159,7 @@ export function packReferenceErrors(pack: PluginPack): string[] {
     }
     requireUnique(`field of sheet section '${section.id}'`, section.fields);
     for (const field of section.fields) {
+      errors.push(...iconErrors(`field '${field.id}' of sheet section '${section.id}'`, field));
       if (field.widget === 'pool-roller' && field.action?.type !== 'pool') {
         errors.push(`field '${field.id}' of sheet section '${section.id}' needs an action of type pool`);
       }

@@ -1,24 +1,51 @@
-import { styled } from 'next-yak';
+import { css, styled } from 'next-yak';
 
-export const StatRoot = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-0-5);
+export const StatRoot = styled.div<{ $hasAction: boolean }>`
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto 1fr;
+  row-gap: var(--space-0-5);
+  justify-items: center;
   min-width: 0;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2);
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
+  text-align: center;
+
+  ${({ $hasAction }) =>
+    $hasAction &&
+    css`
+      grid-template-columns: var(--space-4) minmax(0, 1fr) var(--space-4);
+      transition: var(--transition-colors);
+
+      &:has(button:hover:not(:disabled):not([aria-disabled='true']):not([data-state='open'])) {
+        border-color: var(--border-strong);
+      }
+
+      &:has(button[data-state='open']) {
+        border-color: var(--accent);
+      }
+    `}
 `;
 
 export const StatLabel = styled.span`
   display: flex;
+  grid-row: 1;
+  grid-column: 1 / -1;
   align-items: center;
+  align-self: start;
+  justify-content: center;
   gap: var(--space-1-5);
   min-width: 0;
+  max-width: 100%;
   color: var(--muted);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-snug);
+  overflow-wrap: anywhere;
+  hyphens: auto;
 
   & svg {
     flex: none;
@@ -27,22 +54,80 @@ export const StatLabel = styled.span`
   }
 `;
 
-export const StatValue = styled.span`
+function valueSize(length: number): string {
+  if (length <= 3) {
+    return 'var(--font-size-2xl)';
+  }
+  return length <= 4 ? 'var(--font-size-xl)' : 'var(--font-size-lg)';
+}
+
+export const StatValue = styled.span<{ $hasAction: boolean; $length: number }>`
+  grid-row: 2;
+  grid-column: 1 / -1;
+  min-width: 0;
+  max-width: 100%;
   color: var(--text);
-  font-size: var(--font-size-lg);
+  font-size: ${({ $length }) => valueSize($length)};
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
   line-height: var(--line-height-tight);
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+
+  ${({ $hasAction }) =>
+    $hasAction &&
+    css`
+      grid-column: 2;
+    `}
 `;
 
 export const StatHint = styled.span`
+  grid-row: 3;
+  grid-column: 1 / -1;
+  align-self: start;
+  max-width: 100%;
   color: var(--muted);
   font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
 `;
 
 export const StatAction = styled.span`
   display: inline-flex;
-  margin-block: calc(var(--space-1) * -1);
-  margin-inline: auto calc(var(--space-1) * -1);
+  grid-row: 1 / -1;
+  grid-column: 3;
+  align-self: center;
+  justify-self: end;
+  margin-inline-end: calc(var(--space-2) * -1);
+
+  /* Unpositioned and unmoved, so that the hit area below reaches the whole card. */
+  & button {
+    position: static;
+    justify-content: flex-end;
+    padding-inline-end: var(--space-1-5);
+  }
+
+  /* On touch the button lies over value and hint, so the card shows its states. */
+  & button:hover:not(:disabled):not([aria-disabled='true']),
+  & button[data-state='open'] {
+    background: transparent;
+  }
+
+  & button::after {
+    position: absolute;
+    border-radius: var(--radius-md);
+    content: '';
+    inset: 0;
+  }
+
+  & button:focus-visible {
+    outline: none;
+  }
+
+  & button:focus-visible::after {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+
+  & button:active:not(:disabled):not([aria-disabled='true']) {
+    transform: none;
+  }
 `;

@@ -124,3 +124,10 @@ export const Grid = styled.div`
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: var(--space-4);
 `;
+
+export const NarrowCards = styled.div`
+  display: grid;
+  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(3, calc(var(--space-12) * 2.75));
+  gap: var(--space-2);
+`;

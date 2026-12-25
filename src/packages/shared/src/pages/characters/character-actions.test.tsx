@@ -298,7 +298,7 @@ describe('Changing a choice', () => {
   });
 
   it('does not ask a plugin of an earlier version for its options', async () => {
-    const { options } = setUp({ bundle: { ...watch, manifest: { ...watch.manifest, api: '1.21' } } });
+    const { options } = setUp({ bundle: { ...watch, manifest: { ...watch.manifest, api: '1.22' } } });
 
     await action('Fire hook');
 

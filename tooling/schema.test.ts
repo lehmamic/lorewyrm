@@ -314,6 +314,30 @@ describe('the v1 schema', () => {
     expect(errorsOf({ identity: ['a'] })).not.toEqual([]);
   });
 
+  it('accepts the icons of API 1.22 by name or path and refuses everything else', () => {
+    const errorsOf = (icon: unknown) =>
+      schemaErrors('SheetField', {
+        id: 'c',
+        widget: 'conditions',
+        bind: 'conditions',
+        icons: { 'x:condition:a': icon },
+      });
+
+    expect(errorsOf({ name: 'skull' })).toEqual([]);
+    expect(errorsOf({ path: 'M4 4l16 16' })).toEqual([]);
+    expect(errorsOf({ path: `M${'1 '.repeat(999)}1` })).toEqual([]);
+    expect(errorsOf({ path: `M${'1 '.repeat(1000)}` })).not.toEqual([]);
+    expect(errorsOf({ name: 'dragon' })).not.toEqual([]);
+    expect(errorsOf({})).not.toEqual([]);
+    expect(errorsOf({ name: 'skull', path: 'M4 4l16 16' })).not.toEqual([]);
+    expect(errorsOf({ name: 'skull', color: 'red' })).not.toEqual([]);
+    expect(errorsOf({ path: '' })).not.toEqual([]);
+    expect(errorsOf({ path: 'L4 4' })).not.toEqual([]);
+    expect(errorsOf({ path: '<path d="M4 4"/>' })).not.toEqual([]);
+    expect(errorsOf({ path: 'M4 4 url(#a)' })).not.toEqual([]);
+    expect(errorsOf('skull')).not.toEqual([]);
+  });
+
   it('accepts the stat block additions of API 1.4 and refuses values that are no field', () => {
     const label = { en: 'Label' };
     const statblock = {

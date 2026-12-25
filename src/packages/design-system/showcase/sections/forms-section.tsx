@@ -1,4 +1,4 @@
-import { BookOpen, Eye, Mail, Pencil, Skull, Sparkles, User } from 'lucide-react';
+import { BookOpen, Eye, Mail, Moon, Pencil, Skull, Sparkles, User } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '../../src/components/core/button';
@@ -15,6 +15,7 @@ import { Field } from '../../src/components/forms/field';
 import { ImageCropper } from '../../src/components/forms/image-cropper';
 import { ImagePicker } from '../../src/components/forms/image-picker';
 import { Input } from '../../src/components/forms/input';
+import { LevelStepper } from '../../src/components/forms/level-stepper';
 import { MarkdownField } from '../../src/components/forms/markdown-field';
 import { markdownReferenceCompletion } from '../../src/components/forms/markdown-reference-completion';
 import { NumberInput } from '../../src/components/forms/number-input';
@@ -26,7 +27,8 @@ import { Switch } from '../../src/components/forms/switch';
 import { TagInput } from '../../src/components/forms/tag-input';
 import { Textarea } from '../../src/components/forms/textarea';
 import { ToggleChip, ToggleChipGroup, ToggleChipGroupItem } from '../../src/components/forms/toggle-chip';
-import { Example, ExampleTitle, Grid, Row, Section, SectionTitle, Stack } from '../showcase.styled';
+import { ToggleTile } from '../../src/components/forms/toggle-tile';
+import { Example, ExampleTitle, Grid, NarrowCards, Row, Section, SectionTitle, Stack } from '../showcase.styled';
 
 const rarities = [
   { value: 'common', label: 'Common' },
@@ -69,6 +71,8 @@ const referenceCompletion = markdownReferenceCompletion({
 });
 
 export function FormsSection() {
+  const [isDrowsy, setIsDrowsy] = useState(false);
+  const [weariness, setWeariness] = useState(0);
   const [aliases, setAliases] = useState<string[]>(['Adri', 'The Captain']);
   const [color, setColor] = useState<CoverColor>(CoverColor.Indigo);
   const [preview, setPreview] = useState<string | null>(null);
@@ -321,6 +325,32 @@ export function FormsSection() {
             <ToggleChipGroupItem value="limited">Limited use</ToggleChipGroupItem>
           </ToggleChipGroup>
         </Row>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Toggle tiles</ExampleTitle>
+        <NarrowCards>
+          <ToggleTile icon={<Moon aria-hidden />} isPressed={isDrowsy} onPressedChange={setIsDrowsy}>
+            Drowsy
+          </ToggleTile>
+          <ToggleTile
+            icon={<Eye aria-hidden />}
+            isPressed={weariness > 0}
+            onPressedChange={(isPressed) => setWeariness(isPressed ? 1 : 0)}
+            footer={
+              <LevelStepper
+                level={weariness}
+                max={3}
+                valueLabel={`Weary: level ${weariness} of 3`}
+                lowerLabel="Lower Weary"
+                raiseLabel="Raise Weary"
+                onLevelChange={setWeariness}
+              />
+            }
+          >
+            Weary
+          </ToggleTile>
+        </NarrowCards>
       </Example>
 
       <Example>

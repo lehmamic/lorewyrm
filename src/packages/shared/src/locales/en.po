@@ -198,7 +198,7 @@ msgstr "{migrated} converted"
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
-#: src/packages/shared/src/character-sheet/condition-list.tsx
+#: src/packages/shared/src/character-sheet/condition-marks.tsx
 msgid "{name} {level}"
 msgstr "{name} {level}"
 
@@ -273,9 +273,17 @@ msgstr "{name} then manages the members and can delete the world. You stay a con
 msgid "{name}: equipped"
 msgstr "{name}: equipped"
 
+#: src/packages/shared/src/character-sheet/condition-overview.tsx
+msgid "{name}: level {level} of {highest}"
+msgstr "{name}: level {level} of {highest}"
+
 #: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "{name}: mark {position}"
 msgstr "{name}: mark {position}"
+
+#: src/packages/shared/src/character-sheet/condition-overview.tsx
+msgid "{name}: off"
+msgstr "{name}: off"
 
 #: src/packages/shared/src/print/print-character-spells.tsx
 msgid "{name}: spells"
@@ -500,7 +508,7 @@ msgstr "Add “{name}” as your own item"
 msgid "Add «{entered}» as free text"
 msgstr "Add «{entered}» as free text"
 
-#: src/packages/shared/src/character-sheet/condition-list.tsx
+#: src/packages/shared/src/character-sheet/condition-marks.tsx
 msgid "Add a condition"
 msgstr "Add a condition"
 
@@ -1115,6 +1123,10 @@ msgstr "Change {name}"
 #: src/packages/shared/src/character-sheet/rest-actions.tsx
 msgid "Change choices"
 msgstr "Change choices"
+
+#: src/packages/shared/src/character-sheet/condition-marks.tsx
+msgid "Change conditions"
+msgstr "Change conditions"
 
 #: src/packages/shared/src/characters/character-menu.tsx
 msgid "Change player…"
@@ -1837,6 +1849,10 @@ msgstr "Details"
 #: src/packages/shared/src/workflows/entry-details-button.tsx
 msgid "Details of {name}"
 msgstr "Details of {name}"
+
+#: src/packages/shared/src/character-sheet/condition-marks.tsx
+msgid "Details of {shown}"
+msgstr "Details of {shown}"
 
 #: src/packages/shared/src/compendium/use-ability-names.ts
 msgid "Dex"
@@ -2853,6 +2869,7 @@ msgid "Load more"
 msgstr "Load more"
 
 #: src/packages/shared/src/app/app-root.tsx
+#: src/packages/shared/src/character-sheet/condition-overview.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
@@ -2951,7 +2968,7 @@ msgstr "Lorewyrm Studio for Mac"
 msgid "Low"
 msgstr "Low"
 
-#: src/packages/shared/src/character-sheet/condition-list.tsx
+#: src/packages/shared/src/character-sheet/condition-overview.tsx
 msgid "Lower {name}"
 msgstr "Lower {name}"
 
@@ -3415,7 +3432,7 @@ msgstr "No character takes part, so there is no budget to compare with."
 msgid "No characters yet"
 msgstr "No characters yet"
 
-#: src/packages/shared/src/character-sheet/condition-list.tsx
+#: src/packages/shared/src/character-sheet/condition-overview.tsx
 msgid "No condition found"
 msgstr "No condition found"
 
@@ -4516,7 +4533,7 @@ msgstr "Queued"
 msgid "R"
 msgstr "R"
 
-#: src/packages/shared/src/character-sheet/condition-list.tsx
+#: src/packages/shared/src/character-sheet/condition-overview.tsx
 msgid "Raise {name}"
 msgstr "Raise {name}"
 
@@ -4598,7 +4615,6 @@ msgid "Remove {alias}"
 msgstr "Remove {alias}"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
-#: src/packages/shared/src/character-sheet/condition-list.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 #: src/packages/shared/src/characters/character-additions.tsx
 #: src/packages/shared/src/encounters/combatant-item.tsx
@@ -5131,10 +5147,6 @@ msgstr "Search articles"
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
 msgid "Search by name"
 msgstr "Search by name"
-
-#: src/packages/shared/src/character-sheet/condition-list.tsx
-msgid "Search conditions"
-msgstr "Search conditions"
 
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 #: src/packages/shared/src/session-run/initiative-tab.tsx
@@ -5791,6 +5803,10 @@ msgstr "The compendium has no such entry."
 msgid "The compendium is empty"
 msgstr "The compendium is empty"
 
+#: src/packages/shared/src/character-sheet/condition-overview.tsx
+msgid "The conditions could not be loaded"
+msgstr "The conditions could not be loaded"
+
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "The date is fixed."
 msgstr "The date is fixed."
@@ -6338,6 +6354,7 @@ msgstr "Transfer the world to {name}?"
 msgid "Transition removed"
 msgstr "Transition removed"
 
+#: src/packages/shared/src/character-sheet/condition-overview.tsx
 #: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
 #: src/packages/shared/src/rule-engine/rules-load-error.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx

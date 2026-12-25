@@ -59,7 +59,7 @@ export type PickChoice = ChoiceBase & {
    */
   grantAs?: string;
   /**
-   * Ids of rests of the sheet after which a player may change this choice of a finished character. Only on a choice of the workflow of the kind create or of an entry, whose options open no further choices. Since API 1.22.
+   * Ids of rests of the sheet after which a player may change this choice of a finished character. Only on a choice of the workflow of the kind create or of an entry, whose options open no further choices. Since API 1.23.
    *
    * @minItems 1
    */
@@ -301,6 +301,75 @@ export type Prerequisite =
  * via the `definition` "BindPath".
  */
 export type BindPath = string;
+/**
+ * An icon of the app by its name, or a shape of the plugin's own as path data. API 1.22.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Icon".
+ */
+export type Icon =
+  | {
+      name: IconName;
+    }
+  | {
+      path: IconPath;
+    };
+/**
+ * Name of a built-in icon. API 1.22.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "IconName".
+ */
+export type IconName =
+  | 'skull'
+  | 'heart'
+  | 'heart-crack'
+  | 'heart-pulse'
+  | 'brain'
+  | 'bone'
+  | 'hand'
+  | 'footprints'
+  | 'bandage'
+  | 'eye'
+  | 'eye-off'
+  | 'ear'
+  | 'ear-off'
+  | 'volume-off'
+  | 'moon'
+  | 'sun'
+  | 'flame'
+  | 'snowflake'
+  | 'droplet'
+  | 'wind'
+  | 'cloud-fog'
+  | 'waves'
+  | 'zap'
+  | 'biohazard'
+  | 'bomb'
+  | 'shield'
+  | 'shield-off'
+  | 'swords'
+  | 'target'
+  | 'anchor'
+  | 'link'
+  | 'lock'
+  | 'snail'
+  | 'bed'
+  | 'ghost'
+  | 'angry'
+  | 'frown'
+  | 'sparkles'
+  | 'hourglass'
+  | 'feather'
+  | 'crown'
+  | 'flask-conical';
+/**
+ * SVG path data on a grid of 24 x 24, drawn as a line and not filled. API 1.22.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "IconPath".
+ */
+export type IconPath = string;
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HexColor".
@@ -868,7 +937,7 @@ export interface Sheet {
   rests?: SheetRest[];
   header?: SheetHeader;
   /**
-   * Groups of actions, in the order of their filters and headings. Since API 1.22.
+   * Groups of actions, in the order of their filters and headings. Since API 1.23.
    *
    * @minItems 1
    * @maxItems 20
@@ -997,6 +1066,12 @@ export interface SheetField {
    */
   levels?: {
     [k: string]: number;
+  };
+  /**
+   * Widget conditions: the icon of a condition, by the id of the condition. API 1.22.
+   */
+  icons?: {
+    [k: string]: Icon;
   };
   /**
    * How the value can be changed: as an override of the calculation, or as a value tracked while playing.
@@ -1823,14 +1898,14 @@ export interface DerivedStats {
   }[];
   inventory?: Inventory;
   /**
-   * What the character can do, shown by the widget actions and the print part actions. Since API 1.22.
+   * What the character can do, shown by the widget actions and the print part actions. Since API 1.23.
    *
    * @maxItems 100
    */
   actions?: SheetAction[];
 }
 /**
- * Something the character can do. It refers to rolls and resources and never repeats them. Without properties, the notes of its rolls are shown. Since API 1.22.
+ * Something the character can do. It refers to rolls and resources and never repeats them. Without properties, the notes of its rolls are shown. Since API 1.23.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "SheetAction".

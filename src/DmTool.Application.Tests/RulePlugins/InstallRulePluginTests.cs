@@ -92,7 +92,7 @@ public sealed class InstallRulePluginTests
     }
 
     [Theory]
-    [InlineData("1.23", "host API 1.23 is not supported")]
+    [InlineData("1.24", "host API 1.24 is not supported")]
     [InlineData("2.0", "host API 2.0 is not supported")]
     public async Task RejectsAnUnsupportedHostApi(string api, string message)
     {
@@ -253,6 +253,50 @@ public sealed class InstallRulePluginTests
         Assert.Contains("theme dark: header-text on header is 2.66, needs 4.5", exception.Message, StringComparison.Ordinal);
         Assert.Contains("theme light: header-text on header is 2.07, needs 4.5", exception.Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task InstallsAPluginWithIconsByNameAndPath()
+    {
+        var pack = ConditionPack("""{"name":"skull"}""", """{"path":"M12 2a2 2 0 012 2"}""");
+
+        var exception = await Record.ExceptionAsync(async () => await Handler().Handle(Install(pack: pack), Token));
+
+        Assert.Null(exception);
+    }
+
+    [Fact]
+    public async Task RejectsAnIconWithInvalidPathData()
+    {
+        var pack = ConditionPack("""{"name":"skull"}""", """{"path":"M4 4l16"}""");
+
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
+            await Handler().Handle(Install(pack: pack), Token));
+
+        Assert.Equal(
+            "field 'conditions' of sheet section 'main' has an icon for 'x:condition:b' that is no valid SVG path data",
+            Assert.Single(exception.Problems));
+    }
+
+    [Theory]
+    [InlineData("""{"name":"dragon"}""")]
+    [InlineData("""{}""")]
+    [InlineData("""{"name":"skull","path":"M4 4h16"}""")]
+    [InlineData("""{"path":"M4 4 url(#a)"}""")]
+    [InlineData("TooLong")]
+    public async Task RejectsAnIconThatBreaksTheSchema(string icon)
+    {
+        var pack = ConditionPack(
+            """{"name":"skull"}""",
+            icon == "TooLong" ? $$"""{"path":"M{{new string('1', 2000)}} 1"}""" : icon);
+
+        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
+            await Handler().Handle(Install(pack: pack), Token));
+
+        Assert.Contains(exception.Problems, problem => problem.Contains("x:condition:b", StringComparison.Ordinal));
+    }
+
+    private static string ConditionPack(string first, string second) =>
+        $$$"""{"entries":[],"sheet":{"sections":[{"id":"main","label":{"en":"Main"},"fields":[{"id":"conditions","widget":"conditions","bind":"conditions","icons":{"x:condition:a":{{{first}}},"x:condition:b":{{{second}}}}}]}]}}""";
 
     [Fact]
     public async Task RejectsASheetSectionOnAnUnknownTab()

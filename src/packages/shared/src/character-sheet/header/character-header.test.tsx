@@ -428,14 +428,15 @@ describe('CharacterSheet with a header', () => {
     await user.click(button('Spark'));
     expect(last()).toEqual({ values: { spark: 1 } });
     await user.click(button('Add a condition'));
-    await user.click(screen.getByRole('option', { name: 'Weary' }));
+    await user.click(screen.getByRole('button', { name: 'Weary' }));
     expect(last()).toEqual({ conditions: { 'tide:condition:weary': 1 } });
     await user.click(button('Raise Weary'));
     expect(last()).toEqual({ conditions: { 'tide:condition:weary': 2 } });
     await user.click(button('Lower Weary'));
     expect(last()).toEqual({ conditions: { 'tide:condition:weary': 1 } });
-    await user.click(button('Remove Weary'));
+    await user.click(button('Weary'));
     expect(last()).toEqual({ conditions: { 'tide:condition:weary': null } });
+    await user.keyboard('{Escape}');
     await user.click(button('Night'));
     expect(last()).toEqual({ used: { 'dice.d8': null } });
     await user.click(button('Breather'));

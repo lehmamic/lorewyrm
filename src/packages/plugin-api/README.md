@@ -184,7 +184,7 @@ The character that a hook gets has them in `additions`, with `id` and `as`:
 
 ## Actions
 
-Both parts need API `1.22`: name it in `manifest.json`. Actions are what a character can do, listed with rolls, properties, a short
+Both parts need API `1.23`: name it in `manifest.json`. Actions are what a character can do, listed with rolls, properties, a short
 explanation and limited uses. Return them from `deriveStats`, declare their groups in the sheet, and show them with a field of the widget
 `actions` bound to `actions`. A print layout shows them with a part of the kind `actions`. A sheet with `actions` needs no field of the widget
 `attacks`.
@@ -237,7 +237,7 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
 
 ## Choices that change at a rest
 
-`changeAt` (API `1.22`) on a choice of the type `pick` names ids of `sheet.rests`. After such a rest the sheet offers to change the choice of a
+`changeAt` (API `1.23`) on a choice of the type `pick` names ids of `sheet.rests`. After such a rest the sheet offers to change the choice of a
 finished character. At any other time the player can change it too, with a hint that names the rests. The change passes the same
 `validateStep` as the creation.
 
@@ -328,6 +328,29 @@ level, the hit points and the most important values. It holds no fields of its o
 
 `plugin test`, `plugin release` and the upload refuse a header that breaks these rules.
 
+## Icons of conditions
+
+`icons` of a `conditions` field (API 1.22) gives a condition an icon, by the id of the condition, next to `levels`. An icon is
+either `name`, one of the built-in icons of the app (`IconName` in the schema), or `path`, a shape of your own. A condition without
+an icon gets a neutral one.
+
+```json
+{
+  "widget": "conditions",
+  "bind": "conditions",
+  "icons": {
+    "demo:condition:dazed": { "name": "brain" },
+    "demo:condition:snared": { "path": "M4 4l16 16M20 4 4 20" }
+  }
+}
+```
+
+`path` is SVG path data on a grid of 24 x 24, at most 2000 characters. It is drawn like the built-in icons: as a line with round
+ends in the text color and not filled, clipped to the grid. So draw outlines, a filled silhouette would look wrong. Bring no SVG
+file, markup or color.
+
+`plugin test`, `plugin release` and the upload refuse an unknown name, an icon with both or neither of the two, and invalid path data.
+
 ## Rename an entry
 
 An entry whose id changes names its former ids in `replaces` (API 1.17). The app then leads every old id to the new entry and rewrites the
@@ -347,6 +370,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.22.x` describes API `1.22`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.23.x` describes API `1.23`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

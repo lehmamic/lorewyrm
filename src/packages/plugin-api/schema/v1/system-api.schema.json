@@ -511,7 +511,7 @@
         "from": { "$ref": "#/$defs/EntryFilter" },
         "grantAs": { "$ref": "#/$defs/Slug", "description": "Role of a picked entry, such as proficiency." },
         "changeAt": {
-          "description": "Ids of rests of the sheet after which a player may change this choice of a finished character. Only on a choice of the workflow of the kind create or of an entry, whose options open no further choices. Since API 1.22.",
+          "description": "Ids of rests of the sheet after which a player may change this choice of a finished character. Only on a choice of the workflow of the kind create or of an entry, whose options open no further choices. Since API 1.23.",
           "type": "array",
           "items": { "$ref": "#/$defs/Slug" },
           "minItems": 1,
@@ -1018,7 +1018,7 @@
         },
         "inventory": { "$ref": "#/$defs/Inventory" },
         "actions": {
-          "description": "What the character can do, shown by the widget actions and the print part actions. Since API 1.22.",
+          "description": "What the character can do, shown by the widget actions and the print part actions. Since API 1.23.",
           "type": "array",
           "items": { "$ref": "#/$defs/SheetAction" },
           "maxItems": 100
@@ -1026,7 +1026,7 @@
       }
     },
     "SheetAction": {
-      "description": "Something the character can do. It refers to rolls and resources and never repeats them. Without properties, the notes of its rolls are shown. Since API 1.22.",
+      "description": "Something the character can do. It refers to rolls and resources and never repeats them. Without properties, the notes of its rolls are shown. Since API 1.23.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "label"],
@@ -1472,7 +1472,7 @@
         },
         "header": { "$ref": "#/$defs/SheetHeader" },
         "actionGroups": {
-          "description": "Groups of actions, in the order of their filters and headings. Since API 1.22.",
+          "description": "Groups of actions, in the order of their filters and headings. Since API 1.23.",
           "type": "array",
           "items": { "$ref": "#/$defs/ActionGroup" },
           "minItems": 1,
@@ -1584,6 +1584,76 @@
         "fields": { "type": "array", "items": { "$ref": "#/$defs/SheetField" }, "minItems": 1 }
       }
     },
+    "Icon": {
+      "description": "An icon of the app by its name, or a shape of the plugin's own as path data. API 1.22.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": { "name": { "$ref": "#/$defs/IconName" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path"],
+          "properties": { "path": { "$ref": "#/$defs/IconPath" } }
+        }
+      ]
+    },
+    "IconName": {
+      "description": "Name of a built-in icon. API 1.22.",
+      "enum": [
+        "skull",
+        "heart",
+        "heart-crack",
+        "heart-pulse",
+        "brain",
+        "bone",
+        "hand",
+        "footprints",
+        "bandage",
+        "eye",
+        "eye-off",
+        "ear",
+        "ear-off",
+        "volume-off",
+        "moon",
+        "sun",
+        "flame",
+        "snowflake",
+        "droplet",
+        "wind",
+        "cloud-fog",
+        "waves",
+        "zap",
+        "biohazard",
+        "bomb",
+        "shield",
+        "shield-off",
+        "swords",
+        "target",
+        "anchor",
+        "link",
+        "lock",
+        "snail",
+        "bed",
+        "ghost",
+        "angry",
+        "frown",
+        "sparkles",
+        "hourglass",
+        "feather",
+        "crown",
+        "flask-conical"
+      ]
+    },
+    "IconPath": {
+      "description": "SVG path data on a grid of 24 x 24, drawn as a line and not filled. API 1.22.",
+      "type": "string",
+      "maxLength": 2000,
+      "pattern": "^[\\t\\n\\r ]*[Mm][0-9eE+\\-., \\t\\n\\rMmZzLlHhVvCcSsQqTtAa]*$"
+    },
     "SheetField": {
       "type": "object",
       "additionalProperties": false,
@@ -1673,6 +1743,12 @@
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/EntryId" },
           "additionalProperties": { "type": "integer", "minimum": 2, "maximum": 20 }
+        },
+        "icons": {
+          "description": "Widget conditions: the icon of a condition, by the id of the condition. API 1.22.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/EntryId" },
+          "additionalProperties": { "$ref": "#/$defs/Icon" }
         },
         "edit": {
           "description": "How the value can be changed: as an override of the calculation, or as a value tracked while playing.",

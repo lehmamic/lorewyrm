@@ -198,7 +198,7 @@ msgstr "{migrated} umgestellt"
 msgid "{minutes} min"
 msgstr "{minutes} Min."
 
-#: src/packages/shared/src/character-sheet/condition-list.tsx
+#: src/packages/shared/src/character-sheet/condition-marks.tsx
 msgid "{name} {level}"
 msgstr "{name} {level}"
 
@@ -273,9 +273,17 @@ msgstr "{name} verwaltet danach die Mitglieder und kann die Welt löschen. Du wi
 msgid "{name}: equipped"
 msgstr "{name}: ausgerüstet"
 
+#: src/packages/shared/src/character-sheet/condition-overview.tsx
+msgid "{name}: level {level} of {highest}"
+msgstr "{name}: Stufe {level} von {highest}"
+
 #: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "{name}: mark {position}"
 msgstr "{name}: {position} markieren"
+
+#: src/packages/shared/src/character-sheet/condition-overview.tsx
+msgid "{name}: off"
+msgstr "{name}: aus"
 
 #: src/packages/shared/src/print/print-character-spells.tsx
 msgid "{name}: spells"
@@ -500,7 +508,7 @@ msgstr "«{name}» als eigenen Gegenstand hinzufügen"
 msgid "Add «{entered}» as free text"
 msgstr "«{entered}» als Freitext hinzufügen"
 
-#: src/packages/shared/src/character-sheet/condition-list.tsx
+#: src/packages/shared/src/character-sheet/condition-marks.tsx
 msgid "Add a condition"
 msgstr "Zustand hinzufügen"
 
@@ -1115,6 +1123,10 @@ msgstr "{name} ändern"
 #: src/packages/shared/src/character-sheet/rest-actions.tsx
 msgid "Change choices"
 msgstr "Wahl ändern"
+
+#: src/packages/shared/src/character-sheet/condition-marks.tsx
+msgid "Change conditions"
+msgstr "Zustände ändern"
 
 #: src/packages/shared/src/characters/character-menu.tsx
 msgid "Change player…"
@@ -1837,6 +1849,10 @@ msgstr "Details"
 #: src/packages/shared/src/workflows/entry-details-button.tsx
 msgid "Details of {name}"
 msgstr "Details zu {name}"
+
+#: src/packages/shared/src/character-sheet/condition-marks.tsx
+msgid "Details of {shown}"
+msgstr "Details zu {shown}"
 
 #: src/packages/shared/src/compendium/use-ability-names.ts
 msgid "Dex"
@@ -2853,6 +2869,7 @@ msgid "Load more"
 msgstr "Mehr laden"
 
 #: src/packages/shared/src/app/app-root.tsx
+#: src/packages/shared/src/character-sheet/condition-overview.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
@@ -2951,7 +2968,7 @@ msgstr "Lorewyrm Studio für Mac"
 msgid "Low"
 msgstr "Niedrig"
 
-#: src/packages/shared/src/character-sheet/condition-list.tsx
+#: src/packages/shared/src/character-sheet/condition-overview.tsx
 msgid "Lower {name}"
 msgstr "{name} senken"
 
@@ -3415,7 +3432,7 @@ msgstr "Es nimmt kein Charakter teil, darum fehlt das Budget zum Vergleich."
 msgid "No characters yet"
 msgstr "Noch keine Charaktere"
 
-#: src/packages/shared/src/character-sheet/condition-list.tsx
+#: src/packages/shared/src/character-sheet/condition-overview.tsx
 msgid "No condition found"
 msgstr "Kein Zustand gefunden"
 
@@ -4516,7 +4533,7 @@ msgstr "In der Warteschlange"
 msgid "R"
 msgstr "R"
 
-#: src/packages/shared/src/character-sheet/condition-list.tsx
+#: src/packages/shared/src/character-sheet/condition-overview.tsx
 msgid "Raise {name}"
 msgstr "{name} erhöhen"
 
@@ -4598,7 +4615,6 @@ msgid "Remove {alias}"
 msgstr "{alias} entfernen"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
-#: src/packages/shared/src/character-sheet/condition-list.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 #: src/packages/shared/src/characters/character-additions.tsx
 #: src/packages/shared/src/encounters/combatant-item.tsx
@@ -5131,10 +5147,6 @@ msgstr "Artikel suchen"
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
 msgid "Search by name"
 msgstr "Nach Namen suchen"
-
-#: src/packages/shared/src/character-sheet/condition-list.tsx
-msgid "Search conditions"
-msgstr "Zustände suchen"
 
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 #: src/packages/shared/src/session-run/initiative-tab.tsx
@@ -5791,6 +5803,10 @@ msgstr "Diesen Eintrag gibt es im Kompendium nicht."
 msgid "The compendium is empty"
 msgstr "Das Kompendium ist leer"
 
+#: src/packages/shared/src/character-sheet/condition-overview.tsx
+msgid "The conditions could not be loaded"
+msgstr "Die Zustände konnten nicht geladen werden"
+
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "The date is fixed."
 msgstr "Der Termin steht fest."
@@ -6338,6 +6354,7 @@ msgstr "Die Welt an {name} übertragen?"
 msgid "Transition removed"
 msgstr "Übergang entfernt"
 
+#: src/packages/shared/src/character-sheet/condition-overview.tsx
 #: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
 #: src/packages/shared/src/rule-engine/rules-load-error.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx

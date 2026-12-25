@@ -30,7 +30,7 @@ Read the page before you work on its topic:
 - **MUST** prove that the check fails on a violation. Its message says what to do instead.
 - Only when no mechanism can decide it, because it needs judgment, it becomes a rule here. Say in the pull request why.
 - When a rule here can be checked by code, write the check and delete the rule.
-- Every check runs in CI on each pull request, except the smoke tests of the Studio and of the inspect report. Locally run the one you need while you
+- Every check runs in CI on each pull request that changes more than `docs/`, except the smoke tests of the Studio and of the inspect report. Locally run the one you need while you
   work (`docs/08-development.md`), not all of them before each commit.
 - **NEVER** switch a check off or add to a list of exceptions to get a change through. Fix the code or ask.
 - **NEVER** use a throwaway script to check, generate or migrate something in this repository. Extend `tooling/` or a test, with a test of its own.

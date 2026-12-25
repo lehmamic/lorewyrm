@@ -24,9 +24,14 @@ public sealed class JintRuleEngineLimitTests
     [InlineData("deep-recursion", RuleEngineFailure.RecursionLimit, "128 calls")]
     public async Task StopsAHostilePluginWithAClearMessage(string fixture, RuleEngineFailure failure, string limit)
     {
-        var exception = await Assert.ThrowsAsync<RuleEngineException>(() => DeriveAsync(_engine, SystemApiFiles.Hostile(fixture)));
+        var name = new Dictionary<string, string> { ["en"] = "Hostile", ["de"] = "Feindlich" };
+        var plugin = SystemApiFiles.Hostile(fixture) with { Version = "1.2.3", Name = name };
+
+        var exception = await Assert.ThrowsAsync<RuleEngineException>(() => DeriveAsync(_engine, plugin));
 
         Assert.Equal(failure, exception.Failure);
+        Assert.Equal(($"hostile-{fixture}", "1.2.3"), (exception.PluginId, exception.PluginVersion));
+        Assert.Equal(name, exception.PluginName);
         Assert.Contains($"hostile-{fixture}", exception.Message, StringComparison.Ordinal);
         Assert.Contains(PluginOperation.DeriveStats, exception.Message, StringComparison.Ordinal);
         Assert.Contains(limit, exception.Message, StringComparison.Ordinal);
@@ -41,6 +46,31 @@ public sealed class JintRuleEngineLimitTests
 
         Assert.Equal(RuleEngineFailure.Timeout, exception.Failure);
         Assert.Contains("10000 statements", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ReportsAResultThatIsNestedTooDeeplyAsAScriptError()
+    {
+        var plugin = new RulePluginScript(
+            "nested",
+            "1.2.3",
+            "1.0",
+            """
+            definePlugin({
+              deriveStats: function () {
+                var nested = {};
+                for (var level = 0; level < 100; level++) { nested = { inner: nested }; }
+                return { values: nested };
+              },
+              resolveRoll: function () { return null; },
+            });
+            """);
+
+        var exception = await Assert.ThrowsAsync<RuleEngineException>(() => DeriveAsync(_engine, plugin));
+
+        Assert.Equal(RuleEngineFailure.ScriptError, exception.Failure);
+        Assert.Equal(("nested", "1.2.3"), (exception.PluginId, exception.PluginVersion));
+        Assert.Contains("nested too deeply", exception.Reason, StringComparison.Ordinal);
     }
 
     [Fact]

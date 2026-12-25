@@ -15,7 +15,7 @@ import {
   Tone,
 } from '@lorewyrm/design-system';
 
-import { MutationError } from '../relay/use-promise-mutation';
+import { useErrorMessage } from '../feedback/use-error-message';
 import type { inviteForm_query$key } from './__generated__/inviteForm_query.graphql';
 import { InviteeField, InviteFormRoot } from './invite-form.styled';
 import { type InviteeInput, inviteeOf } from './invitee';
@@ -31,6 +31,7 @@ type InviteFormProps = {
 
 export function InviteForm({ query, memberIds, description, roleField, isProcessing, onInvite }: InviteFormProps) {
   const { t } = useLingui();
+  const messageOf = useErrorMessage();
   const { knownPeople } = useFragment(
     graphql`
       fragment inviteForm_query on Query {
@@ -74,7 +75,7 @@ export function InviteForm({ query, memberIds, description, roleField, isProcess
         tone: Tone.Success,
       });
     } catch (failure) {
-      setError(failure instanceof MutationError ? failure.message : t`The invitation did not work. Please try again.`);
+      setError(messageOf(failure));
     }
   };
 

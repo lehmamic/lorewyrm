@@ -1,7 +1,10 @@
 name: Build
 
 on:
+  # A pull request that changes only docs/ gets the short check of docs.yml
   pull_request:
+    paths-ignore:
+      - docs/**
   workflow_dispatch:
   workflow_call:
 

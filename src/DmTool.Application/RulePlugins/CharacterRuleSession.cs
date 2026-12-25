@@ -78,7 +78,7 @@ public sealed class CharacterRuleSession
 
         throw new RuleEngineException(
             RuleEngineFailure.MissingEntry,
-            _plugin.ToScript().Id,
+            _plugin.ToScript(),
             operation,
             $"still asked for new entries after {MaxRounds} rounds.");
     }

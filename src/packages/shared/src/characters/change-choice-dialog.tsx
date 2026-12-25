@@ -16,11 +16,11 @@ import type { CharacterDraft, ChoiceSelection, StepIssue } from '@lorewyrm/plugi
 
 import type { ChangeableChoice } from '../character-sheet/choice-changes-context';
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
+import { useErrorMessage } from '../feedback/use-error-message';
 import { useLocale } from '../i18n/locale-provider';
 import { PluginDisplay } from '../plugin-display/plugin-display';
 import { PluginDisplaySurface } from '../plugin-display/plugin-display-surface';
 import { useFreshQuery } from '../relay/use-fresh-query';
-import { MutationError } from '../relay/use-promise-mutation';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import type { LoadedRules } from '../rule-engine/rules-boundary';
@@ -60,6 +60,7 @@ function ChangeChoiceForm({
 }: ChangeChoiceDialogProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
+  const messageOf = useErrorMessage();
   const host = usePluginHost();
   const entries = useRuleEntries() ?? undefined;
   const inputs = useStepInputs();
@@ -97,7 +98,7 @@ function ChangeChoiceForm({
         await onSave(selection);
       }
     } catch (error) {
-      setRefusal(error instanceof MutationError ? error.message : t`Please try again.`);
+      setRefusal(messageOf(error));
     } finally {
       setIsSaving(false);
     }

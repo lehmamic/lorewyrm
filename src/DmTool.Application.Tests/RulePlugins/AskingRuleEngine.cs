@@ -43,13 +43,13 @@ internal sealed class AskingRuleEngine : IRuleEngine
 
         if (FailsWith is { } failure)
         {
-            throw new RuleEngineException(failure, plugin.Id, operation, "stopped.");
+            throw new RuleEngineException(failure, plugin, operation, "stopped.");
         }
 
         foreach (var id in _required)
         {
             LastSeen[id] = entries.Find(id)
-                ?? throw new RuleEngineException(RuleEngineFailure.ScriptError, plugin.Id, operation, $"Unknown entry {id}");
+                ?? throw new RuleEngineException(RuleEngineFailure.ScriptError, plugin, operation, $"Unknown entry {id}");
         }
 
         return Task.FromResult(ParseJson("""{"values":{}}"""));

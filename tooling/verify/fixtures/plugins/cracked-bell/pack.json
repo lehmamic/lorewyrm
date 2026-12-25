@@ -1,0 +1,46 @@
+{
+  "values": { "strokes": { "label": { "en": "Strokes", "de": "Schläge" } } },
+  "entries": [],
+  "sheet": {
+    "rests": [{ "id": "dawn", "label": { "en": "Dawn", "de": "Morgengrauen" }, "recharge": ["dawn"] }],
+    "sections": [
+      {
+        "id": "tower",
+        "label": { "en": "Tower", "de": "Turm" },
+        "layout": "list",
+        "fields": [{ "id": "actions", "widget": "actions", "bind": "actions" }]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": { "en": "Hang a bell", "de": "Glocke aufhängen" },
+      "steps": [
+        {
+          "id": "ringing",
+          "kind": "choices",
+          "label": { "en": "Ringing", "de": "Läuten" },
+          "choices": [
+            {
+              "id": "chime",
+              "type": "pick",
+              "count": 1,
+              "changeAt": ["dawn"],
+              "label": { "en": "Chime", "de": "Klang" },
+              "options": [
+                { "id": "soft", "label": { "en": "One soft stroke", "de": "Ein leiser Schlag" } },
+                { "id": "long", "label": { "en": "Long peal", "de": "Langes Geläut" } },
+                { "id": "heavy", "label": { "en": "Heavy bronze", "de": "Schwere Bronze" } },
+                { "id": "deep", "label": { "en": "Echo in the well", "de": "Echo im Brunnen" } },
+                { "id": "endless", "label": { "en": "Endless ringing", "de": "Endloses Läuten" } }
+              ]
+            }
+          ]
+        },
+        { "id": "review", "kind": "review", "label": { "en": "Review", "de": "Übersicht" } }
+      ]
+    }
+  ]
+}

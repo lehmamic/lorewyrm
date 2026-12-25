@@ -160,7 +160,7 @@ public sealed class CharacterPlayTests
         _engine.InvokeAsync(
                 Arg.Any<RulePluginScript>(), Arg.Any<IRuleEntrySource>(), PluginOperation.DeriveStats, Arg.Any<JsonElement>(),
                 Arg.Any<int>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .ThrowsAsync(new RuleEngineException(RuleEngineFailure.ScriptError, "dnd-2024", "deriveStats", "broken"));
+            .ThrowsAsync(new RuleEngineException(RuleEngineFailure.ScriptError, new RulePluginScript("dnd-2024", "1.0.0", "1.0", ""), "deriveStats", "broken"));
 
         var changed = await PatchAsync(character, """{"overrides":{"ac":15}}""");
 

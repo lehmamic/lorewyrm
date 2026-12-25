@@ -1,4 +1,5 @@
 using DmTool.Application.Characters;
+using DmTool.Application.Exceptions;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
@@ -79,5 +80,5 @@ public sealed record CharacterModel(
     [ID("Campaign")]
     [GraphQLDeprecated("Use currentCampaign. Fails for a character without a campaign.")]
     public CampaignId GetCampaignId() =>
-        CurrentCampaign?.CampaignId ?? throw new GraphQLException("The character does not play in a campaign.");
+        CurrentCampaign?.CampaignId ?? throw new InvalidInputException("The character does not play in a campaign.");
 }

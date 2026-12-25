@@ -6,4 +6,4 @@ namespace DmTool.Application.Characters.Commands.CompleteCharacterWorkflow;
 
 public sealed record CompleteCharacterWorkflowCommand(
     CharacterId CharacterId, string Locale = "en")
-    : ICommand<CharacterResponse>;
+    : ICommand<CharacterResponse>, ICharacterMessage;

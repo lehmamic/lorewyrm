@@ -28,7 +28,10 @@ internal sealed partial class RulePluginStartup(
             .GroupBy(plugin => plugin.Manifest.SystemId)
             .Select(group => group.MaxBy(plugin => plugin.Manifest.Version)!)
             .Select(plugin => new RulePluginScript(
-                plugin.Manifest.SystemId.Value, plugin.Manifest.Version.Value, plugin.Manifest.Api.Value, plugin.Script))
+                plugin.Manifest.SystemId.Value, plugin.Manifest.Version.Value, plugin.Manifest.Api.Value, plugin.Script)
+            {
+                Name = plugin.Manifest.Name,
+            })
             .ToArray();
 
         var warmedUp = await WarmUpAsync(latest, cancellationToken);

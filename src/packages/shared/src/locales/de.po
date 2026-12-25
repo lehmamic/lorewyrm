@@ -4397,11 +4397,6 @@ msgstr "Spieler sehen den ganzen Artikel."
 msgid "Please choose"
 msgstr "Bitte wählen"
 
-#: src/packages/shared/src/characters/change-choice-dialog.tsx
-#: src/packages/shared/src/feedback/use-error-toast.ts
-msgid "Please try again."
-msgstr "Bitte versuche es nochmals."
-
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Plot"
 msgstr "Plot"
@@ -5493,10 +5488,9 @@ msgstr "Jemand"
 msgid "Something that is in no scene. It becomes a note on the path."
 msgstr "Etwas, das in keiner Szene steht. Es wird eine Notiz auf dem Pfad."
 
-#: src/packages/shared/src/characters/character-additions.tsx
-#: src/packages/shared/src/workflows/workflow-runner.tsx
-msgid "Something went wrong."
-msgstr "Etwas ist schiefgelaufen."
+#: src/packages/shared/src/feedback/use-error-message.ts
+msgid "Something went wrong. Check your connection and try again."
+msgstr "Etwas ist schiefgelaufen. Prüfe deine Verbindung und versuche es noch einmal."
 
 #: src/packages/shared/src/compendium/use-source-text.ts
 msgid "Source: {sources}"
@@ -5860,10 +5854,6 @@ msgstr "Die Gruppe liest deine Änderungen, sobald du speicherst."
 msgid "The image could not be uploaded"
 msgstr "Das Bild konnte nicht hochgeladen werden"
 
-#: src/packages/shared/src/members/invite-form.tsx
-msgid "The invitation did not work. Please try again."
-msgstr "Die Einladung hat nicht funktioniert. Bitte versuche es nochmals."
-
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "The last changes are not saved yet. Try again."
 msgstr "Die letzten Änderungen sind noch nicht gespeichert. Versuche es nochmals."
@@ -5923,6 +5913,10 @@ msgstr "Die Spieler stimmen über diese Termine ab und können eigene vorschlage
 #: src/packages/shared/src/pages/admin/administrator-area.tsx
 msgid "The role \"administrator\" is given in Keycloak, not here. It applies after you sign out and in again."
 msgstr "Die Rolle «administrator» wird in Keycloak vergeben, nicht hier. Sie gilt, nachdem du dich ab- und wieder angemeldet hast."
+
+#: src/packages/shared/src/feedback/use-error-message.ts
+msgid "The rule plugin {name} {version} could not finish the check. This is not because of your input."
+msgstr "Das Regel-Plugin {name} {version} konnte die Prüfung nicht abschliessen. Es liegt nicht an deinen Eingaben."
 
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
 #: src/packages/shared/src/rule-engine/rules-load-error.tsx
@@ -6260,6 +6254,10 @@ msgstr "Das ist die Fassung aus {version}"
 #: src/packages/shared/src/compendium/entry-version-notice.tsx
 msgid "This is the version from {version}. It applies here."
 msgstr "Das ist die Fassung aus {version}. Sie gilt hier."
+
+#: src/packages/shared/src/routing/route-error.tsx
+msgid "This page could not be shown"
+msgstr "Diese Seite kann nicht angezeigt werden"
 
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "This page does not exist"
@@ -6905,6 +6903,10 @@ msgstr "Dein Charakter"
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "Your characters could not be loaded. You can still save the entry."
 msgstr "Deine Charaktere konnten nicht geladen werden. Du kannst den Eintrag trotzdem speichern."
+
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "Your draft is kept."
+msgstr "Dein Entwurf bleibt erhalten."
 
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "Your game master decides which articles show up here."

@@ -1,11 +1,14 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { GraphQLResponse } from 'relay-runtime';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 import type { CharacterDraft, Choice, PluginBundle } from '@lorewyrm/plugin-api';
 
 import { Locale } from '../../i18n/locale';
+import { PluginError } from '../../rule-engine/plugin-error';
+import { PluginErrorKind } from '../../rule-engine/plugin-error-kind';
 import type { PluginHost } from '../../rule-engine/plugin-host';
 import {
   assignmentFixture,
@@ -21,6 +24,13 @@ import {
   workflowDraftFixture,
 } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
+import {
+  abortedPluginAnswer,
+  answering,
+  failedAnswer,
+  failedPlugin,
+  unexpectedAnswer,
+} from '../../test/failed-answers';
 import { renderApp } from '../../test/render-app';
 import {
   createTestPluginHost,
@@ -61,6 +71,7 @@ function setUp(
     others = [],
     ownCharacters = [],
     hasPlugin = true,
+    answers = {},
   }: {
     bundle?: PluginBundle;
     host?: Partial<PluginHost>;
@@ -69,6 +80,7 @@ function setUp(
     others?: CampaignFixture[];
     ownCharacters?: CharacterFixture[];
     hasPlugin?: boolean;
+    answers?: Record<string, GraphQLResponse | Error>;
   } = {},
 ) {
   const rulePlugin = rulePluginFixture(bundle);
@@ -91,7 +103,9 @@ function setUp(
     }),
     ...others,
   ];
-  const fetchGraphQL = createFixtureApi({ campaigns, characters: ownCharacters, onMutation });
+  const fetchGraphQL = vi.fn(
+    answering(createFixtureApi({ campaigns, characters: ownCharacters, onMutation }), answers),
+  );
   const app = renderApp({
     path,
     locale,
@@ -808,6 +822,114 @@ describe('CharacterWorkflowPage', () => {
     expect(await screen.findByText('Choose a background.')).toBeInTheDocument();
   });
 
+  const finishing = 'useCompleteCharacterWorkflowMutation';
+  const ready = () => [characterFixture({ draft: draftAt('review', fighter) })];
+  const noIssues = () => Promise.resolve([]);
+  const technical = /No data returned|Unexpected Execution Error|source|Failed to fetch|exceeded/;
+
+  async function finishAs(user: User, name: string, finish: string) {
+    await user.type(await screen.findByRole('textbox', { name }), 'Aria');
+    await user.click(screen.getByRole('button', { name: finish }));
+    return screen.findByRole('alert');
+  }
+
+  it.each([
+    ['an unexpected error of the server', unexpectedAnswer],
+    ['a lost connection', new TypeError('Failed to fetch')],
+  ])('shows one general sentence for %s', async (_, answer) => {
+    const { user } = setUp(workflow, ready(), {
+      host: { validateStep: noIssues },
+      answers: { [finishing]: answer },
+    });
+
+    const alert = await finishAs(user, 'Character name', 'Finish');
+
+    expect(alert).toHaveTextContent('Something went wrong. Check your connection and try again.');
+    expect(alert).not.toHaveTextContent(technical);
+  });
+
+  it.each([
+    {
+      locale: Locale.English,
+      field: 'Character name',
+      finish: 'Finish',
+      sentence:
+        'The rule plugin Reed Rules 1.2.0 could not finish the check. This is not because of your input. Your draft is kept.',
+    },
+    {
+      locale: Locale.German,
+      field: 'Name des Charakters',
+      finish: 'Abschliessen',
+      sentence:
+        'Das Regel-Plugin Schilfregeln 1.2.0 konnte die Prüfung nicht abschliessen. Es liegt nicht an deinen Eingaben. Dein Entwurf bleibt erhalten.',
+    },
+  ])('says in $locale that the plugin stopped on the server and keeps the draft', async (expected) => {
+    const characters = ready();
+    const { user } = setUp(workflow, characters, {
+      locale: expected.locale,
+      host: { validateStep: noIssues },
+      answers: { [finishing]: abortedPluginAnswer },
+    });
+
+    const alert = await finishAs(user, expected.field, expected.finish);
+
+    expect(alert).toHaveTextContent(expected.sentence);
+    expect(screen.getByRole('textbox', { name: expected.field })).toHaveValue('Aria');
+    expect(characters[0]!.draft).not.toBeNull();
+  });
+
+  it('says the same when the plugin stops in the browser', async () => {
+    const abort = new PluginError(PluginErrorKind.Timeout, 'dnd-2024', 'validateStep', 'exceeded', [], failedPlugin);
+    const { user, calls } = setUp(workflow, ready(), { host: { validateStep: () => Promise.reject(abort) } });
+
+    const alert = await finishAs(user, 'Character name', 'Finish');
+
+    expect(alert).toHaveTextContent('The rule plugin Reed Rules 1.2.0 could not finish the check.');
+    expect(alert).toHaveTextContent('Your draft is kept.');
+    expect(alert).not.toHaveTextContent(technical);
+    expect(calls.map(({ name }) => name)).not.toContain('completeCharacterWorkflow');
+  });
+
+  it('does not promise a kept draft when the plugin stops in the browser and saving fails', async () => {
+    const abort = new PluginError(PluginErrorKind.Timeout, 'dnd-2024', 'validateStep', 'exceeded', [], failedPlugin);
+    const { user } = setUp(workflow, ready(), {
+      host: { validateStep: () => Promise.reject(abort) },
+      answers: { useSaveCharacterDraftMutation: unexpectedAnswer },
+    });
+
+    const alert = await finishAs(user, 'Character name', 'Finish');
+
+    expect(alert).toHaveTextContent('The rule plugin Reed Rules 1.2.0 could not finish the check.');
+    expect(alert).not.toHaveTextContent('Your draft is kept.');
+  });
+
+  it('keeps its own text when a draft cannot be saved for an unknown reason', async () => {
+    const { user } = setUp(workflow, [characterFixture()], {
+      answers: { useSaveCharacterDraftMutation: unexpectedAnswer },
+    });
+
+    await user.click(await screen.findByRole('radio', { name: /Wizard/ }));
+
+    expect(
+      await screen.findByText('Could not save. Your input is kept and saved with the next change.', undefined, {
+        timeout: autosaveDelay * 4,
+      }),
+    ).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(technical);
+  });
+
+  it('shows the refusal of a draft that comes without data', async () => {
+    const { user } = setUp(workflow, [characterFixture()], {
+      answers: { useSaveCharacterDraftMutation: failedAnswer('This draft is outdated.', { code: 'INVALID' }) },
+    });
+
+    await user.click(await screen.findByRole('radio', { name: /Wizard/ }));
+
+    expect(
+      await screen.findByText('This draft is outdated.', undefined, { timeout: autosaveDelay * 4 }),
+    ).toBeInTheDocument();
+  });
+
   it('starts at the first step when the plugin no longer has the saved one', async () => {
     setUp(workflow, [characterFixture({ draft: draftAt('gone', fighter) })]);
 
@@ -997,6 +1119,20 @@ describe('the aliases of a character', () => {
 
     expect(await screen.findByText('Not possible')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Remove Ari' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['the plugin stopped', abortedPluginAnswer, 'The rule plugin Reed Rules 1.2.0 could not finish the check.'],
+    ['the server failed', unexpectedAnswer, 'Something went wrong. Check your connection and try again.'],
+  ])('say in a toast that %s', async (_, answer, sentence) => {
+    const { user } = setUp(page, [characterFixture(ready)], {
+      answers: { useChangeCharacterAliasesMutation: answer },
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Remove Ari' }));
+
+    expect(await screen.findByText(sentence, { exact: false })).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/No data returned|Unexpected Execution Error/);
   });
 
   it('are saved one after the other, and only the latest list is sent', async () => {

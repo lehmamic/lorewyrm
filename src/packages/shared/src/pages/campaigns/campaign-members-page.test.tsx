@@ -13,6 +13,7 @@ import {
   membershipFixture,
   ownerFixture,
 } from '../../test/api-fixtures';
+import { answering, unexpectedAnswer } from '../../test/failed-answers';
 import { renderApp } from '../../test/render-app';
 
 const gameMaster = memberFixture();
@@ -32,6 +33,7 @@ function renderMembers(
   answers: Membership[] = [],
   errors: { message: string }[] | null = null,
   characters: CharacterFixture[] = [],
+  failing: Parameters<typeof answering>[1] = {},
 ) {
   const campaign = campaignFixture({ membership: membershipFixture('Campaign', membership), characters });
   const remaining = [...answers];
@@ -52,14 +54,17 @@ function renderMembers(
   });
   const app = renderApp({
     path: '/campaigns/campaign-1/members',
-    fetchGraphQL: createFixtureApi({
-      campaigns: [campaign],
-      knownPeople: [
-        { userId: 'user-2', displayName: 'Bram' },
-        { userId: 'user-3', displayName: 'Dora' },
-      ],
-      onMutation,
-    }),
+    fetchGraphQL: answering(
+      createFixtureApi({
+        campaigns: [campaign],
+        knownPeople: [
+          { userId: 'user-2', displayName: 'Bram' },
+          { userId: 'user-3', displayName: 'Dora' },
+        ],
+        onMutation,
+      }),
+      failing,
+    ),
   });
 
   return { ...app, onMutation };
@@ -156,6 +161,19 @@ describe('CampaignMembersPage', () => {
 
     expect(await screen.findByText('Already invited.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Name or email' })).toHaveTextContent('Cleo');
+  });
+
+  it('shows a general sentence at the field when the invitation fails unexpectedly', async () => {
+    const user = userEvent.setup();
+    renderMembers({ members: [gameMaster] }, [], null, [], { useInviteToCampaignMutation: unexpectedAnswer });
+
+    await user.click(await screen.findByRole('button', { name: 'Name or email' }));
+    await user.type(screen.getByPlaceholderText('Type a name or an email'), 'Cleo');
+    await user.click(screen.getByRole('option', { name: 'Invite Cleo' }));
+    await user.click(screen.getByRole('button', { name: 'Invite' }));
+
+    expect(await screen.findByText('Something went wrong. Check your connection and try again.')).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/No data returned|Unexpected Execution Error/);
   });
 
   it('changes a role and takes it back', async () => {

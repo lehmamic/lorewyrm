@@ -1,0 +1,36 @@
+[
+  {
+    "name": "offers the bell",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": { "systemId": "cracked-bell", "level": 1, "values": {}, "choices": {}, "entries": [] },
+    "expected": {
+      "values": {},
+      "actions": [{ "id": "ring", "label": { "en": "Ring the bell", "de": "Glocke läuten" } }]
+    }
+  },
+  {
+    "name": "one soft stroke finishes the check",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "ringing",
+      "character": {
+        "systemId": "cracked-bell",
+        "level": 1,
+        "values": {},
+        "choices": { "create#chime": { "options": ["soft"] } },
+        "entries": []
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "describes no rolls",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": { "character": { "systemId": "cracked-bell", "level": 1, "values": {}, "choices": {}, "entries": [] } },
+    "expected": []
+  }
+]

@@ -263,7 +263,11 @@ describe('createWorkerPluginHost', () => {
     const failure = host.deriveStats(dndKey, { ...noInput, entries: [{ id: 'dnd-2024:class:nope' }] });
 
     await expect(failure).rejects.toBeInstanceOf(PluginError);
-    await expect(failure).rejects.toMatchObject({ kind: PluginErrorKind.ScriptError, pluginId: dndKey });
+    await expect(failure).rejects.toMatchObject({
+      kind: PluginErrorKind.ScriptError,
+      pluginId: dndKey,
+      plugin: { name: dndBundle.manifest.name, version: dndBundle.manifest.version },
+    });
   });
 
   it('stops a hanging worker after the timeout and reloads the plugins in a new one', async () => {
@@ -278,6 +282,7 @@ describe('createWorkerPluginHost', () => {
         kind: PluginErrorKind.Timeout,
         pluginId: keyOf(hostileBundles.infiniteLoop),
         message: expect.stringContaining('50 ms') as string,
+        plugin: { version: hostileBundles.infiniteLoop.manifest.version },
       });
       await vi.advanceTimersByTimeAsync(60);
       await assertion;
@@ -376,7 +381,7 @@ describe('createWorkerPluginHost', () => {
       kind: PluginErrorKind.ScriptError,
       message: expect.stringContaining('failed to start') as string,
     });
-    await expect(queued).rejects.toMatchObject({ kind: PluginErrorKind.ScriptError });
+    await expect(queued).rejects.toMatchObject({ kind: PluginErrorKind.ScriptError, plugin: undefined });
     expect(workers).toHaveLength(1);
     expect(workers[0]!.terminated).toBe(true);
   });

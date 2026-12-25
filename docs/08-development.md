@@ -55,7 +55,7 @@ The app ships no rule plugin. `rule-plugins.json` pins a release of each plugin 
 | `npm run build`, then `npm run smoke` | The built packages without a backend: the rule plugins in the built worker, a printed character sheet and the report of `lorewyrm inspect` |
 | `npm run packages:check` | Whether the npm packages need a new version |
 
-Pull requests run all of them in `.github/workflows/build.yml`, except the smoke tests of the Studio and of the inspect report. Those of the web app
+Pull requests run all of them in `.github/workflows/build.yml` (one that changes only `docs/` runs just `repository:check`, in `docs.yml`), except the smoke tests of the Studio and of the inspect report. Those of the web app
 run in the compatibility job.
 
 The job **Compatibility with the plugins in production** reads the plugin versions from `GET /api/plugin-host` of production, fetches those releases

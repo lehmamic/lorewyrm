@@ -18,6 +18,7 @@ export function ChoicesStep({ workflow, step, state, options, issues, pack, plug
   return (
     <ChoiceList
       choices={choices}
+      states={options.states}
       issues={issues}
       character={state.character}
       pack={pack}

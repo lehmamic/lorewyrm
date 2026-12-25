@@ -266,7 +266,8 @@ describe('BookReaderPage', () => {
     expect(await outline.findByRole('link', { name: 'Caves' })).toBeInTheDocument();
 
     await user.type(screen.getByRole('searchbox', { name: 'Search in this book' }), 'glimmer');
-    await user.click(await screen.findByRole('link', { name: 'Caves' }));
+    const results = within(await screen.findByRole('list', { name: 'Search results' }));
+    await user.click(results.getByRole('link', { name: 'Caves' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Caves' })).toBeInTheDocument();
     expect(screen.getByRole('searchbox')).toHaveValue('glimmer');

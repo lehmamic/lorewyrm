@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Globe, Map as MapIcon } from 'lucide-react';
 import { describe, expect, it, vi } from 'vitest';
@@ -61,5 +61,51 @@ describe('ChoiceCard', () => {
     const { container } = renderGroup();
 
     await expectNoAxeViolations(container);
+  });
+});
+
+function renderLocked(onValueChange = vi.fn()) {
+  return render(
+    <ChoiceCardGroup aria-label="World" defaultValue="own" onValueChange={onValueChange}>
+      <ChoiceCard value="own" title="Own world" />
+      <ChoiceCard value="locked" title="Sealed" description="Far away" lockedReason="The gate is shut." />
+      <ChoiceCard value="asking" title="Cursed" choosesOnFocus={false} />
+    </ChoiceCardGroup>,
+  );
+}
+
+describe('ChoiceCard with a locked reason', () => {
+  it('can be focused, says why and is not chosen by click or space', async () => {
+    const onValueChange = vi.fn();
+    const { container } = renderLocked(onValueChange);
+    const locked = screen.getByRole('radio', { name: 'Sealed' });
+
+    expect(locked).not.toBeDisabled();
+    expect(locked).toHaveAttribute('aria-disabled', 'true');
+    expect(locked).toHaveAccessibleDescription('Far away The gate is shut.');
+
+    await userEvent.click(locked);
+    await userEvent.keyboard(' {Enter}');
+
+    expect(locked).toHaveFocus();
+    expect(locked).not.toBeChecked();
+    expect(onValueChange).not.toHaveBeenCalled();
+    await expectNoAxeViolations(container);
+  });
+
+  it('lets the arrow keys pass without choosing a locked card or one that does not choose on focus', async () => {
+    const onValueChange = vi.fn();
+    renderLocked(onValueChange);
+
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowRight>}');
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Sealed' })).toHaveFocus());
+    await userEvent.keyboard('{/ArrowRight}{ArrowRight>}');
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Cursed' })).toHaveFocus());
+    await userEvent.keyboard('{/ArrowRight}');
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    await userEvent.keyboard(' ');
+    expect(onValueChange).toHaveBeenCalledWith('asking');
   });
 });

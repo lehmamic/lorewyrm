@@ -8,12 +8,18 @@ import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
 import { ChoiceList } from '../choice-list';
+import { ChoiceExplanation } from '../choices/choice-field.styled';
 import { EntryDetailsButton } from '../entry-details-button';
+import { useMeasuredState } from '../measured-state';
 import { OfferState } from '../offer-state';
+import { OptionGroups } from '../option-groups';
 import { OptionRow } from '../option-row.styled';
+import { optionView, withoutOwned } from '../option-view';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
+import { OwnedList } from '../owned-list';
 import { SearchableList } from '../searchable-list';
 import { hasEntryDetails } from '../to-step-option';
+import { useOptionConfirmation } from '../use-option-confirmation';
 import { equippedRole } from '../workflow-draft';
 import { EquipmentList, EquipmentRow, EquipmentSection } from './equipment-step.styled';
 import type { StepProps } from './step-props';
@@ -32,16 +38,24 @@ export function EquipmentStep({ step, state, options, issues, pack, pluginId, sh
     .filter((id) => !options.entries || options.entries.includes(id));
   const itemIds = [...new Set([...offeredIds, ...ownedIdsOfStep(step.entries, character, find)])];
   const describe = useOptionDescriptions(pluginId, itemIds);
-  const items = itemIds.map((id) => {
-    const entry = find(id);
-    return { id, label: entry ? localize(entry.name) : id, description: describe(id)?.subtitle };
-  });
+  const offer = useMeasuredState(options.offer);
+  const { ask, wrap } = useOptionConfirmation();
+  const picked = character.entries.map(({ id }) => id);
+  const items = withoutOwned(
+    itemIds.map((id) => {
+      const entry = find(id);
+      return { id, label: entry ? localize(entry.name) : id, description: describe(id)?.subtitle };
+    }),
+    offer?.owned ?? [],
+    picked,
+  ).map((item) => optionView(item, { state: offer, picked }));
   const listLabel = t`More equipment`;
 
   return (
     <>
       <ChoiceList
         choices={choices}
+        states={options.states}
         issues={issues}
         character={character}
         pack={pack}
@@ -53,37 +67,47 @@ export function EquipmentStep({ step, state, options, issues, pack, pluginId, sh
         <Heading level={3} size={HeadingSize.Small} id={headingId}>
           {listLabel}
         </Heading>
+        {offer?.description && <ChoiceExplanation>{offer.description}</ChoiceExplanation>}
+        <OwnedList owned={offer?.owned ?? []} sheet={sheet} />
         <OfferState status={offered.status} isEmpty={items.length === 0} onRetry={offered.retry}>
-          <SearchableList items={items} label={listLabel}>
-            {(found) => (
-              <EquipmentList aria-label={listLabel}>
-                {found.map(({ id, label: name, description }) => {
-                  const entry = character.entries.find((candidate) => candidate.id === id);
-                  return (
-                    <EquipmentRow key={id}>
-                      <OptionRow>
-                        <Checkbox
-                          label={name}
-                          description={description}
-                          checked={entry !== undefined}
-                          onCheckedChange={() => dispatch({ type: 'toggleEntry', entryId: id })}
-                        />
-                        {isDetailed.has(id) && <EntryDetailsButton entryId={id} name={name} />}
-                      </OptionRow>
-                      {entry && (
-                        <Checkbox
-                          label={t`Equipped`}
-                          aria-label={t`${name}: equipped`}
-                          checked={entry.as === equippedRole}
-                          onCheckedChange={() => dispatch({ type: 'toggleEquipped', entryId: id })}
-                        />
-                      )}
-                    </EquipmentRow>
-                  );
-                })}
-              </EquipmentList>
-            )}
-          </SearchableList>
+          {wrap(
+            <SearchableList items={items} label={listLabel}>
+              {(found) => (
+                <OptionGroups options={found} label={listLabel} picked={picked}>
+                  {(shown) => (
+                    <EquipmentList aria-label={listLabel}>
+                      {shown.map(({ id, label: name, description, lockedReason, confirm }) => {
+                        const entry = character.entries.find((candidate) => candidate.id === id);
+                        const toggle = () => dispatch({ type: 'toggleEntry', entryId: id });
+                        return (
+                          <EquipmentRow key={id}>
+                            <OptionRow>
+                              <Checkbox
+                                label={name}
+                                description={description}
+                                lockedReason={lockedReason}
+                                checked={entry !== undefined}
+                                onCheckedChange={() => (entry ? toggle() : ask(confirm, toggle))}
+                              />
+                              {isDetailed.has(id) && <EntryDetailsButton entryId={id} name={name} />}
+                            </OptionRow>
+                            {entry && (
+                              <Checkbox
+                                label={t`Equipped`}
+                                aria-label={t`${name}: equipped`}
+                                checked={entry.as === equippedRole}
+                                onCheckedChange={() => dispatch({ type: 'toggleEquipped', entryId: id })}
+                              />
+                            )}
+                          </EquipmentRow>
+                        );
+                      })}
+                    </EquipmentList>
+                  )}
+                </OptionGroups>
+              )}
+            </SearchableList>,
+          )}
         </OfferState>
       </EquipmentSection>
     </>

@@ -1,10 +1,10 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useReducer } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
-import type { CharacterDraft, Choice, Entry, OptionDescriptions, PluginPack } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, Choice, ChoiceState, Entry, OptionDescriptions, PluginPack } from '@lorewyrm/plugin-api';
 
 import { PluginHostProvider } from '../../rule-engine/plugin-host-context';
 import { Providers } from '../../test/render-app';
@@ -28,6 +28,7 @@ function Harness({
   choice,
   initial,
   error,
+  state: choiceState,
   nested,
   extraEntries = [],
   onState,
@@ -35,6 +36,7 @@ function Harness({
   choice: Choice;
   initial?: Partial<CharacterDraft>;
   error?: string;
+  state?: ChoiceState;
   nested?: Choice;
   extraEntries?: Entry[];
   onState: (character: CharacterDraft) => void;
@@ -56,7 +58,7 @@ function Harness({
   };
   return (
     <>
-      <ChoiceField open={{ key: 'create#test', choice }} error={error} {...shared} />
+      <ChoiceField open={{ key: 'create#test', choice }} state={choiceState} error={error} {...shared} />
       {nested && state.character.choices['create#test'] && (
         <ChoiceField open={{ key: `create#${nested.id}`, choice: nested }} error={undefined} {...shared} />
       )}
@@ -72,6 +74,7 @@ async function renderChoice(
   }: {
     initial?: Partial<CharacterDraft>;
     error?: string;
+    state?: ChoiceState;
     nested?: Choice;
     extraEntries?: Entry[];
     descriptions?: OptionDescriptions;
@@ -96,6 +99,16 @@ async function renderChoice(
     values: () => character.values,
   };
 }
+
+const acolyte: Entry = {
+  id: 'demo:background:acolyte',
+  type: 'background',
+  name: { en: 'Acolyte' },
+  grants: [{ type: 'entry', entry: 'demo:skill:insight', as: 'proficiency' }],
+};
+const acolyteStart = { extraEntries: [acolyte], initial: { entries: [{ id: acolyte.id }] } };
+
+const oneFeat: Choice = { id: 'feat', type: 'pick', count: 1, from: { types: ['skill'] }, grantAs: 'proficiency' };
 
 describe('ChoiceField', () => {
   it('lists the options under their headings with a counter each', async () => {
@@ -152,12 +165,6 @@ describe('ChoiceField', () => {
   });
 
   it('lets a pick go that something else grants too', async () => {
-    const acolyte: Entry = {
-      id: 'demo:background:acolyte',
-      type: 'background',
-      name: { en: 'Acolyte' },
-      grants: [{ type: 'entry', entry: 'demo:skill:insight', as: 'proficiency' }],
-    };
     const { user, selection } = await renderChoice(
       { id: 'skills', type: 'pick', count: 2, from: { types: ['skill'] }, grantAs: 'proficiency' },
       {
@@ -172,10 +179,22 @@ describe('ChoiceField', () => {
 
     await user.click(screen.getByRole('checkbox', { name: 'Insight' }));
     expect(screen.queryByRole('checkbox', { name: 'Insight' })).not.toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: 'Insight From Acolyte' })).toBeDisabled();
+    const owned = screen.getByRole('list', { name: 'Already yours' });
+    expect(owned).toHaveTextContent('InsightOrigin: Acolyte');
+    expect(owned).toHaveAccessibleDescription('These do not count towards what you choose here.');
+    expect(within(owned).queryByRole('checkbox')).not.toBeInTheDocument();
     await user.click(screen.getByRole('checkbox', { name: 'History' }));
 
     expect(selection()).toEqual({ entries: ['demo:skill:arcana', 'demo:skill:history'] });
+  });
+
+  it('offers a pick of one again that something else grants already', async () => {
+    const { user, selection } = await renderChoice(oneFeat, acolyteStart);
+    expect(screen.getByRole('list', { name: 'Already yours' })).toHaveTextContent('InsightOrigin: Acolyte');
+
+    await user.click(screen.getByRole('radio', { name: 'Insight' }));
+
+    expect(selection()).toEqual({ entries: ['demo:skill:insight'] });
   });
 
   it('picks one option and shows why a step was refused', async () => {
@@ -389,5 +408,336 @@ describe('ChoiceField', () => {
     expect(
       within(await screen.findByRole('group', { name: 'Languages' })).getByText('From Arcana'),
     ).toBeInTheDocument();
+  });
+});
+
+const skills: Choice = { id: 'skills', type: 'pick', label: { en: 'Skills' }, count: 2, from: { types: ['skill'] } };
+
+const weapons: Choice = {
+  id: 'weapon',
+  type: 'pick',
+  label: { en: 'Weapon' },
+  description: { en: 'Static explanation' },
+  count: 1,
+  options: [
+    { id: 'axe', label: { en: 'Axe' }, description: { en: 'Static text' } },
+    { id: 'bow', label: { en: 'Bow' }, description: { en: 'Shoots' } },
+    { id: 'rope', label: { en: 'Rope' } },
+  ],
+};
+
+const omens: Extract<Choice, { type: 'table' }> = {
+  id: 'omen',
+  type: 'table',
+  dice: ['1d1+1'],
+  rows: [
+    { when: [1], result: { id: 'forager', label: { en: 'Forager' } } },
+    { when: [2], result: { id: 'herder', label: { en: 'Herder' } } },
+  ],
+};
+
+const cursed = { confirm: { title: 'Take the curse?', description: 'It stays.' } };
+
+describe('ChoiceField with a state', () => {
+  it('explains the choice and locks entries the moment the limit is reached', async () => {
+    const { user, selection } = await renderChoice(skills, {
+      state: {
+        description: 'Pick what you practised.',
+        limits: [{ options: ['demo:skill:arcana', 'demo:skill:history'], max: 1, reason: 'Only one book skill.' }],
+        owned: [{ id: 'demo:skill:insight', label: 'Insight', origin: 'Hermit', description: 'From level 1' }],
+      },
+    });
+    expect(screen.getByRole('group', { name: 'Skills' })).toHaveAccessibleDescription('Pick what you practised.');
+    expect(screen.getByRole('list', { name: 'Already yours' })).toHaveTextContent('InsightOrigin: HermitFrom level 1');
+    expect(screen.queryByRole('checkbox', { name: 'Insight' })).not.toBeInTheDocument();
+    const history = screen.getByRole('checkbox', { name: 'History' });
+    expect(history).not.toHaveAttribute('aria-disabled');
+
+    await user.click(screen.getByRole('checkbox', { name: 'Arcana' }));
+    expect(history).toHaveAttribute('aria-disabled', 'true');
+    expect(history).toHaveAccessibleDescription('Only one book skill.');
+    await user.click(history);
+    expect(selection()).toEqual({ entries: ['demo:skill:arcana'] });
+
+    await user.click(screen.getByRole('checkbox', { name: 'Arcana' }));
+    expect(history).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('asks before a pick of several and not before removing it', async () => {
+    const { user, selection } = await renderChoice(skills, {
+      state: { options: { 'demo:skill:arcana': cursed } },
+    });
+    const arcana = screen.getByRole('checkbox', { name: 'Arcana' });
+
+    await user.click(arcana);
+    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }));
+    expect(selection()).toBeUndefined();
+    await waitFor(() => expect(arcana).toHaveFocus());
+
+    await user.keyboard(' ');
+    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Choose' }));
+    expect(selection()).toEqual({ entries: ['demo:skill:arcana'] });
+
+    await user.click(arcana);
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(selection()).toBeUndefined();
+  });
+
+  it('shows texts, groups and locks on cards and lets a pick of one change', async () => {
+    const { user, selection } = await renderChoice(weapons, {
+      state: {
+        options: { axe: { group: { order: 0, label: 'Blades' } }, bow: cursed },
+        limits: [
+          { options: ['axe', 'bow'], max: 1, reason: 'One weapon only.' },
+          { options: ['rope'], max: 0, reason: 'No rope for you.' },
+        ],
+      },
+    });
+    expect(screen.getByText('Static explanation')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Axe' })).toHaveAccessibleDescription('Static text');
+    expect(screen.getByRole('region', { name: 'Weapon: Blades' })).toBeInTheDocument();
+    const rope = screen.getByRole('radio', { name: 'Rope' });
+    expect(rope).toHaveAccessibleDescription('No rope for you.');
+
+    await user.click(rope);
+    expect(selection()).toBeUndefined();
+    await user.click(screen.getByRole('radio', { name: 'Axe' }));
+    await user.click(screen.getByRole('radio', { name: 'Bow' }));
+    expect(screen.getByRole('alertdialog', { name: 'Take the curse?' })).toHaveAccessibleDescription('It stays.');
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(selection()).toEqual({ options: ['axe'] });
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Bow' })).toHaveFocus());
+
+    await user.click(screen.getByRole('radio', { name: 'Bow' }));
+    await user.click(screen.getByRole('button', { name: 'Choose' }));
+    expect(selection()).toEqual({ options: ['bow'] });
+  });
+
+  it('shows table results as cards once one has something to say', async () => {
+    const { user, selection } = await renderChoice(
+      {
+        id: 'background',
+        type: 'table',
+        dice: ['1d1'],
+        allowPick: true,
+        rows: [
+          { when: [1], result: { id: 'forager', label: { en: 'Forager' }, description: { en: 'Finds food' } } },
+          { when: [2], result: { id: 'herder', label: { en: 'Herder' } } },
+        ],
+      },
+      { state: { limits: [{ options: ['herder'], max: 0, reason: 'No herds here.' }] } },
+    );
+
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Herder' })).toHaveAccessibleDescription('No herds here.');
+    await user.click(screen.getByRole('radio', { name: 'Forager' }));
+    expect(selection()).toEqual({ options: ['forager'] });
+  });
+
+  it('hides from a pick of one what the plugin says is owned', async () => {
+    await renderChoice(oneFeat, {
+      ...acolyteStart,
+      state: { owned: [{ id: 'demo:skill:insight', label: 'Insight', origin: 'Hermit' }] },
+    });
+
+    expect(screen.getByRole('radio', { name: 'Arcana' })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Insight' })).not.toBeInTheDocument();
+  });
+
+  it.each([1, 2])('says that nothing is left to choose when all is owned, for a pick of %i', async (count) => {
+    const owned = pack.entries.map(({ id, name }) => ({ id, label: name.en, origin: 'Hermit' }));
+    await renderChoice({ id: 'skills', type: 'pick', count, from: { types: ['skill'] } }, { state: { owned } });
+
+    expect(screen.getByText('There is nothing to choose here.')).toBeInTheDocument();
+  });
+
+  it.each([true, false])('does not choose a locked result of a roll, with allowPick %s', async (allowPick) => {
+    const { user, selection } = await renderChoice(
+      { ...omens, allowPick },
+      { state: { limits: [{ options: ['herder'], max: 0, reason: 'No herds here.' }] } },
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Roll 1d1+1' }));
+
+    expect(selection()).toEqual({ rolls: [2], options: [] });
+    expect(screen.getByRole('status')).toHaveTextContent('Rolled 2: Herder is not chosen. No herds here.');
+  });
+
+  it('rolls from one result of an exclusive limit to the other', async () => {
+    const { user, selection } = await renderChoice(
+      { ...omens, allowPick: true },
+      { state: { limits: [{ options: ['forager', 'herder'], max: 1, reason: 'One of them only.' }] } },
+    );
+    await user.click(screen.getByRole('radio', { name: 'Forager' }));
+
+    await user.click(screen.getByRole('button', { name: 'Roll 1d1+1' }));
+    expect(selection()).toEqual({ rolls: [2], options: ['herder'] });
+    await user.click(screen.getByRole('button', { name: 'Roll 1d1+1 again' }));
+    expect(selection()).toEqual({ rolls: [2], options: ['herder'] });
+    expect(screen.getByRole('status')).toHaveTextContent('Rolled 2: Herder');
+  });
+
+  it('says so when a roll hits no row', async () => {
+    const { user, selection } = await renderChoice({ ...omens, dice: ['1d1+8'] });
+
+    await user.click(screen.getByRole('button', { name: 'Roll 1d1+8' }));
+
+    expect(selection()).toEqual({ rolls: [9], options: [] });
+    expect(screen.getByRole('status')).toHaveTextContent('Rolled 9: no result');
+  });
+
+  it('locks an assign target and keeps it focusable', async () => {
+    const { user, selection } = await renderChoice(
+      { id: 'scores', type: 'assign', targets: ['str', 'dex'], patterns: [[2, 1]] },
+      {
+        state: {
+          options: { str: { description: 'Raw power', ...cursed } },
+          limits: [{ options: ['str', 'dex'], max: 1, reason: 'Raise only one.' }],
+        },
+      },
+    );
+    const strength = screen.getByRole('combobox', { name: 'Strength' });
+    expect(strength).toHaveAccessibleDescription('Raw power');
+
+    await user.click(strength);
+    await user.click(screen.getByRole('option', { name: '+2' }));
+    await user.click(screen.getByRole('button', { name: 'Choose' }));
+    expect(selection()).toEqual({ assign: { str: 2 } });
+
+    const dexterity = screen.getByRole('combobox', { name: 'Dexterity' });
+    expect(dexterity).toHaveAccessibleDescription('Raise only one.');
+    expect(dexterity).toBeEnabled();
+    await user.click(dexterity);
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+  });
+
+  it('groups the targets of a roll and asks before the first assignment', async () => {
+    const { user, selection } = await renderChoice(
+      { id: 'scores', type: 'roll', dice: '1d1+7', targets: ['str', 'dex'], arrange: 'free' },
+      {
+        state: {
+          options: {
+            str: { group: { order: 0, label: 'Body' }, ...cursed },
+            dex: { group: { order: 1, label: 'Grace' } },
+          },
+        },
+      },
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Roll 1d1+7' }));
+    expect(screen.getByRole('region', { name: 'scores: Grace' })).toBeInTheDocument();
+    await user.click(screen.getByRole('combobox', { name: 'Strength' }));
+    await user.click(screen.getByRole('option', { name: '8' }));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(selection()).toEqual({ rolls: [8, 8], assign: {} });
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Strength' })).toHaveFocus());
+  });
+
+  it('does not raise a locked budget target and lowers a spent one freely', async () => {
+    const { user, selection } = await renderChoice(
+      {
+        id: 'points',
+        type: 'budget',
+        budget: 9,
+        items: [
+          { target: 'str', min: 1, costs: [0, 2, 5] },
+          { target: 'dex', min: 1, costs: [0, 4] },
+        ],
+      },
+      {
+        state: {
+          options: { str: cursed },
+          limits: [{ options: ['str', 'dex'], max: 1, reason: 'Train only one.' }],
+        },
+      },
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Increase Strength' }));
+    await user.click(screen.getByRole('button', { name: 'Choose' }));
+    expect(screen.getByRole('button', { name: 'Increase Dexterity' })).toBeDisabled();
+    expect(screen.getByRole('spinbutton', { name: 'Dexterity' })).toHaveAccessibleDescription(
+      'Train only one. Points spent: 0',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Increase Strength' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Decrease Strength' }));
+    await user.click(screen.getByRole('button', { name: 'Decrease Strength' }));
+    expect(selection()).toBeUndefined();
+    expect(screen.getByRole('button', { name: 'Increase Dexterity' })).toBeEnabled();
+  });
+
+  it('keeps the question open when Enter on a number asks it', async () => {
+    const { user, selection } = await renderChoice(
+      { id: 'scores', type: 'assign', targets: ['str', 'dex'], patterns: [[2, 1]] },
+      { state: { options: { str: cursed } } },
+    );
+    const strength = screen.getByRole('combobox', { name: 'Strength' });
+
+    strength.focus();
+    await user.keyboard('{Enter}{ArrowDown}{Enter}');
+    expect(screen.getByRole('alertdialog', { name: 'Take the curse?' })).toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(selection()).toBeUndefined();
+    await waitFor(() => expect(strength).toHaveFocus());
+
+    await user.keyboard('{Enter}{ArrowDown}{Enter}');
+    await user.click(screen.getByRole('button', { name: 'Choose' }));
+    expect(selection()).toEqual({ assign: { str: 2 } });
+  });
+
+  it('asks for typed points with Enter and shows the stored value after Cancel', async () => {
+    const { user, selection } = await renderChoice(
+      { id: 'points', type: 'budget', budget: 9, items: [{ target: 'str', min: 1, costs: [0, 2, 5] }] },
+      { state: { options: { str: cursed } } },
+    );
+    const strength = screen.getByRole('spinbutton', { name: 'Strength' });
+
+    await user.clear(strength);
+    await user.type(strength, '3{Enter}');
+    expect(screen.getByRole('alertdialog', { name: 'Take the curse?' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(selection()).toBeUndefined();
+    expect(strength).toHaveValue('1');
+    await waitFor(() => expect(strength).toHaveFocus());
+
+    await user.clear(strength);
+    await user.type(strength, '3{Enter}');
+    await user.click(screen.getByRole('button', { name: 'Choose' }));
+    expect(selection()).toEqual({ spend: { str: 5 } });
+  });
+
+  it('moves the focus to the number when the confirmed step disables its button', async () => {
+    const { user, selection } = await renderChoice(
+      { id: 'points', type: 'budget', budget: 2, items: [{ target: 'str', min: 1, costs: [0, 2] }] },
+      { state: { options: { str: cursed } } },
+    );
+    const increase = screen.getByRole('button', { name: 'Increase Strength' });
+
+    await user.click(increase);
+    await user.click(screen.getByRole('button', { name: 'Choose' }));
+
+    expect(selection()).toEqual({ spend: { str: 2 } });
+    expect(increase).toBeDisabled();
+    await waitFor(() => expect(screen.getByRole('spinbutton', { name: 'Strength' })).toHaveFocus());
+  });
+
+  it.each([
+    ['checkbox', skills, 'demo:skill:arcana', 'Arcana'],
+    ['radio', weapons, 'axe', 'Axe'],
+  ])('asks with Space on a %s and ignores Enter', async (role, choice, id, name) => {
+    const { user, selection } = await renderChoice(choice, { state: { options: { [id]: cursed } } });
+    const option = screen.getByRole(role, { name });
+
+    option.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    await user.keyboard(' ');
+    expect(screen.getByRole('alertdialog', { name: 'Take the curse?' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(selection()).toBeUndefined();
+    await waitFor(() => expect(option).toHaveFocus());
   });
 });

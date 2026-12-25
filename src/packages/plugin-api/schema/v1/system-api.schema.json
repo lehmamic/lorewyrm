@@ -465,6 +465,7 @@
       "properties": {
         "id": { "$ref": "#/$defs/Slug" },
         "label": { "$ref": "#/$defs/LocalizedText" },
+        "description": { "$ref": "#/$defs/LocalizedText" },
         "level": {
           "type": "integer",
           "minimum": 0,
@@ -495,6 +496,7 @@
       "properties": {
         "id": { "$ref": "#/$defs/Slug" },
         "label": { "$ref": "#/$defs/LocalizedText" },
+        "description": { "$ref": "#/$defs/LocalizedText" },
         "grants": { "type": "array", "items": { "$ref": "#/$defs/Grant" } }
       }
     },
@@ -1224,7 +1226,88 @@
           "description": "Entries the character receives in this step without choosing.",
           "type": "array",
           "items": { "$ref": "#/$defs/EntryId" }
+        },
+        "states": {
+          "description": "What depends on the character, per choice shown in the step. offer is the entry list of select-entry and equipment.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ChoiceKey" },
+          "additionalProperties": { "$ref": "#/$defs/ChoiceState" }
+        },
+        "offer": { "$ref": "#/$defs/ChoiceState" }
+      }
+    },
+    "ChoiceState": {
+      "description": "What a choice says about this character. The plugin localizes every text.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "description": "Explanation of the choice. Replaces the static one.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "options": {
+          "description": "Keyed by option id, entry id or value key.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/OptionState" }
+        },
+        "limits": { "type": "array", "items": { "$ref": "#/$defs/OptionLimit" } },
+        "owned": {
+          "description": "What the character already has from another source. It does not count for the choice.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/OwnedOption" }
         }
+      }
+    },
+    "OptionState": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "group": { "$ref": "#/$defs/OptionGroup" },
+        "confirm": {
+          "description": "Asked before the option is chosen.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title"],
+          "properties": {
+            "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+            "description": { "type": "string", "minLength": 1, "maxLength": 2000 }
+          }
+        }
+      }
+    },
+    "OptionLimit": {
+      "description": "At most max of these options may be picked. The server refuses to finish beyond it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["options", "max", "reason"],
+      "properties": {
+        "options": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "max": { "type": "integer", "minimum": 0 },
+        "reason": {
+          "description": "A whole sentence, shown with a locked option and as the message of the server.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "OwnedOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "origin"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "origin": {
+          "description": "Where the character has it from.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "description": { "type": "string", "minLength": 1, "maxLength": 2000 }
       }
     },
     "StepChoice": {
@@ -1272,7 +1355,7 @@
       }
     },
     "SheetHeader": {
-      "description": "Places sections of this sheet in the header above all others. Each value is the id of a section. A placed section ignores its area, cannot be on a tab and takes one place only. API 1.19.",
+      "description": "Places sections of this sheet in the header above all others. Each value is the id of a section. A placed section ignores its area, cannot be on a tab and takes one place only. API 1.20.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,

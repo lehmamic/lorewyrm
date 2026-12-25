@@ -26,7 +26,8 @@ An administrator uploads a rule plugin or a content pack to the running server. 
 ## Driving it with verify.ts
 
 Preconditions: none. `@<folder>` builds and zips the package with the code of `lorewyrm upload` and sends it as `admin`. Run this journey after the others, only
-`use-sheet-header`, `plugin-displays`, `retire-content-pack`, `open-every-page` and `order-books` come after it: it adds a rule system to the wizard.
+`choose-with-reasons`, `use-sheet-header`, `plugin-displays`, `retire-content-pack`, `open-every-page` and `order-books` come after it: it adds a rule
+system to the wizard.
 
 - **Only for administrators.**
 

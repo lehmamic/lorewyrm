@@ -5,7 +5,7 @@ import { useProficiencyNames } from '../character-sheet/use-proficiency-names';
 import { OptionBonusRoot } from './option-row.styled';
 import type { StepOption } from './step-option';
 
-export function OptionBonus({ option: { roll } }: { option: StepOption }) {
+export function OptionBonus({ option: { roll } }: { option: Pick<StepOption, 'roll'> }) {
   const levelNames = useProficiencyNames();
 
   if (!roll?.proficiency) {

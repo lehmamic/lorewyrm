@@ -29,7 +29,7 @@ __shims['1'] = (function () {
   }
 
   var host = Object.freeze({
-    apiVersion: '1.19',
+    apiVersion: '1.20',
     get locale() {
       return __primitives.locale();
     },
@@ -41,6 +41,7 @@ __shims['1'] = (function () {
     },
   });
 
+  var limitsSinceMinor = 19;
   var requiredHooks = ['deriveStats', 'resolveRoll'];
   var optionalHooks = [
     'validateChoices',
@@ -115,8 +116,53 @@ __shims['1'] = (function () {
     throw new Error('UNSUPPORTED_OPERATION: the plugin has no hook ' + operation + '.');
   }
 
+  function pickedIds(selection) {
+    if (!selection) {
+      return [];
+    }
+    var spend = selection.spend || {};
+    return [].concat(
+      selection.options || [],
+      selection.entries || [],
+      Object.keys(selection.assign || {}),
+      Object.keys(spend).filter(function (target) {
+        return spend[target] > 0;
+      }),
+    );
+  }
+
+  function exceededLimits(state, picked, choice) {
+    var limits = (state && state.limits) || [];
+    return limits
+      .filter(function (limit) {
+        var counted = picked.filter(function (id) {
+          return limit.options.indexOf(id) >= 0;
+        });
+        return counted.length > limit.max;
+      })
+      .map(function (limit) {
+        var issue = { code: 'limit-exceeded', message: limit.reason };
+        return choice ? Object.assign(issue, { choice: choice }) : issue;
+      });
+  }
+
+  function limitIssues(plugin, request) {
+    var offered = plugin.options(request, host);
+    var character = request.character;
+    var states = offered.states || {};
+    var entryIds = (character.entries || []).map(function (entry) {
+      return entry.id;
+    });
+    return Object.keys(states).reduce(
+      function (issues, key) {
+        return issues.concat(exceededLimits(states[key], pickedIds((character.choices || {})[key]), key));
+      },
+      exceededLimits(offered.offer, entryIds),
+    );
+  }
+
   return {
-    minor: 19,
+    minor: 20,
     host: host,
     validate: validate,
     operations: {
@@ -148,8 +194,10 @@ __shims['1'] = (function () {
       options: function (plugin, request) {
         return plugin.options ? plugin.options(request, host) : {};
       },
-      validateStep: function (plugin, request) {
-        return plugin.validateStep ? requireArray(plugin.validateStep(request, host), 'validateStep') : [];
+      validateStep: function (plugin, request, manifest) {
+        var issues = plugin.validateStep ? requireArray(plugin.validateStep(request, host), 'validateStep') : [];
+        var hasLimits = plugin.options && Number(String(manifest.api).split('.')[1]) >= limitsSinceMinor;
+        return hasLimits ? issues.concat(limitIssues(plugin, request)) : issues;
       },
       readStatblock: function (plugin, request) {
         return plugin.readStatblock

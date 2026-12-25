@@ -3,6 +3,7 @@ import type { CharacterDraft, FindEntry, PluginPack, Workflow, WorkflowStep } fr
 import type { Measures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
+import { fixedOwned } from '../fixed-owned';
 import { grantedIds } from '../option-contents';
 import { originOfChoice } from '../origin-of-choice';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
@@ -40,6 +41,18 @@ export function choiceLines(step: WorkflowStep, options: StepOptionsState, conte
     const origin = isAmbiguous ? originOfChoice(line.id, find) : null;
     return origin ? { ...line, label: `${line.label} (${localize(origin.name)})` } : line;
   });
+}
+
+export function alreadyOwned(step: WorkflowStep, options: StepOptionsState, context: SummaryContext): string {
+  const { character, find, localize, measures } = context;
+  const { states, offer } = options.options;
+  const owned = [
+    ...shownChoices(step, options, context).flatMap(
+      ({ key, choice }) => states?.[key]?.owned ?? fixedOwned(choice, character, find, localize),
+    ),
+    ...(offer?.owned ?? []),
+  ];
+  return [...new Set(owned.map(({ label, origin }) => measures.text(`${label} (${origin})`)))].join(', ');
 }
 
 export function valueLines(step: WorkflowStep, { character, pack, localize, measures }: SummaryContext): SummaryLine[] {

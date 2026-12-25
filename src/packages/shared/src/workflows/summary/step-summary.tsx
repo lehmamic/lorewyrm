@@ -20,6 +20,7 @@ import type { StepOptionsState } from '../use-step-options';
 import { entryName } from './selection-text';
 import { SummaryHeader, SummaryLines, SummarySection } from './step-summary.styled';
 import {
+  alreadyOwned,
   choiceLines,
   fieldLines,
   ownedNames,
@@ -65,6 +66,8 @@ export function StepSummary({ step, options, context, onChange }: StepSummaryPro
 
   const isIncomplete = options.hasFailed && kindsAskingThePlugin.includes(step.kind);
   const isEmpty = !selected && lines.length === 0;
+  const owned = alreadyOwned(step, options, context);
+  const shownLines = owned ? [...lines, { id: 'owned', label: t`Already yours`, text: owned }] : lines;
   const emptyText = () =>
     step.kind === 'choices' && shownChoices(step, options, context).length === 0
       ? t`There is nothing to choose here.`
@@ -86,9 +89,9 @@ export function StepSummary({ step, options, context, onChange }: StepSummaryPro
         </Button>
       </SummaryHeader>
       {selected && <Text>{selected}</Text>}
-      {lines.length > 0 && (
+      {shownLines.length > 0 && (
         <SummaryLines layout={DescriptionListLayout.Inline}>
-          {lines.map(({ id, label: term, text }) => (
+          {shownLines.map(({ id, label: term, text }) => (
             <DescriptionItem key={id}>
               <DescriptionTerm>{term}</DescriptionTerm>
               <DescriptionDetails>

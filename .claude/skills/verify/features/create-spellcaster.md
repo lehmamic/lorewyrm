@@ -74,7 +74,9 @@ click option ="12"
 text group "Standard array" "+2 Acolyte"
 click button "Next"
 see h2 "Skills"
-text first group "Already yours" "Insight"
+text first list "Already yours" /Insight.*Origin: Acolyte/
+gone in first list "Already yours" checkbox
+gone checkbox /^Insight/
 click checkbox /^History/
 click checkbox /^Medicine/
 click checkbox /^Dwarvish/

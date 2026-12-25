@@ -161,7 +161,7 @@ function __dispatch(pluginId, operation, inputJson, seed, locale) {
     throw new Error('UNSUPPORTED_OPERATION: host API ' + entry.manifest.api + ' has no operation ' + operation + '.');
   }
   __primitives.reset(seed, locale);
-  var result = handler(entry.plugin, JSON.parse(inputJson));
+  var result = handler(entry.plugin, JSON.parse(inputJson), entry.manifest);
   if (result === undefined) {
     throw new Error('Plugin ' + pluginId + ' returned no result from ' + operation + '.');
   }

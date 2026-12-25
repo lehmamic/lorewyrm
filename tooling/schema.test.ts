@@ -118,6 +118,35 @@ describe('the v1 schema', () => {
     expect(schemaErrors('PluginManifest', { ...manifest, api: '1' })).not.toEqual([]);
   });
 
+  it('accepts the texts and option states of API 1.19 and refuses unknown names', () => {
+    const description = { en: 'Text', de: 'Text' };
+    const choice = {
+      id: 'bond',
+      type: 'pick',
+      count: 1,
+      description,
+      options: [{ id: 'oath', description }],
+    };
+    const state = {
+      description: 'Text',
+      options: { oath: { description: 'Text', group: { order: 1, label: 'Vows' }, confirm: { title: 'Sure?' } } },
+      limits: [{ options: ['oath'], max: 0, reason: 'Not for you.' }],
+      owned: [{ id: 'lore', label: 'Lore', origin: 'Species', description: 'From level 5' }],
+    };
+    const offered = { states: { 'demo:class:warden#bond': state }, offer: state };
+    const withState = (changed: object) => ({ offer: { ...state, ...changed } });
+
+    expect(schemaErrors('Choice', choice)).toEqual([]);
+    expect(schemaErrors('StepOptions', offered)).toEqual([]);
+    expect(schemaErrors('Choice', { ...choice, options: [{ id: 'oath', locked: true }] })).not.toEqual([]);
+    expect(schemaErrors('StepOptions', { states: { bond: state } })).not.toEqual([]);
+    expect(schemaErrors('StepOptions', withState({ locked: ['oath'] }))).not.toEqual([]);
+    expect(schemaErrors('StepOptions', withState({ options: { oath: { locked: true } } }))).not.toEqual([]);
+    expect(schemaErrors('StepOptions', withState({ limits: [{ options: ['oath'], max: 1 }] }))).not.toEqual([]);
+    expect(schemaErrors('StepOptions', withState({ limits: [{ ...state.limits[0], max: -1 }] }))).not.toEqual([]);
+    expect(schemaErrors('StepOptions', withState({ owned: [{ id: 'lore', label: 'Lore' }] }))).not.toEqual([]);
+  });
+
   it('rejects a float in derived stats and a roll result without dice', () => {
     expect(schemaErrors('DerivedStats', { values: { armorClass: 12.5 } })).not.toEqual([]);
     expect(schemaErrors('RollResult', { type: 'check', total: 3, outcome: null })).not.toEqual([]);
@@ -214,7 +243,7 @@ describe('the v1 schema', () => {
     expect(schemaErrors('PluginPack', { entries: [], theme: { css: 'body {}' } })).not.toEqual([]);
   });
 
-  it('accepts a sheet header of API 1.19 and refuses other places, no place and more than four of core', () => {
+  it('accepts a sheet header of API 1.20 and refuses other places, no place and more than four of core', () => {
     const section = { id: 'main', label: { en: 'Main' }, fields: [{ id: 'str', widget: 'stat', bind: 'values.str' }] };
     const errorsOf = (header: unknown) =>
       schemaErrors('PluginPack', { entries: [], sheet: { sections: [section], header } });

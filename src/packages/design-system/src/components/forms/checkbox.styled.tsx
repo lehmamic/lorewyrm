@@ -19,7 +19,7 @@ export const CheckboxRoot = styled(Checkbox.Root)`
   transition: var(--transition-colors);
   ${focusRing};
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled, [aria-disabled='true']) {
     border-color: var(--accent);
   }
 
@@ -34,6 +34,11 @@ export const CheckboxRoot = styled(Checkbox.Root)`
   }
 
   &:disabled {
+    cursor: not-allowed;
+  }
+
+  &[aria-disabled='true'] {
+    border-style: dashed;
     cursor: not-allowed;
   }
 `;

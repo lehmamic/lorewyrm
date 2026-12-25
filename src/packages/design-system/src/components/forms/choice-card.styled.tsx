@@ -23,7 +23,7 @@ export const ChoiceCardItem = styled(RadioGroup.Item)`
   transition: var(--transition-colors);
   ${focusRing};
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled, [aria-disabled='true']) {
     border-color: var(--border-strong);
     background: var(--hover);
   }
@@ -35,6 +35,12 @@ export const ChoiceCardItem = styled(RadioGroup.Item)`
 
   &:disabled {
     opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &[aria-disabled='true'] {
+    border-style: dashed;
+    color: var(--text-2);
     cursor: not-allowed;
   }
 `;

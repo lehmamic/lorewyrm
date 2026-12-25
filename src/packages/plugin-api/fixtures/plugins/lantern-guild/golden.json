@@ -1,0 +1,377 @@
+[
+  {
+    "name": "gifts add to the values",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "lantern-guild",
+      "level": 1,
+      "values": { "nerve": 1, "wit": 1, "voice": 1 },
+      "choices": { "lantern-guild:path:warden#gifts": { "assign": { "nerve": 2, "wit": 1 } } },
+      "entries": [{ "id": "lantern-guild:path:warden" }]
+    },
+    "expected": { "values": { "nerve": 3, "wit": 2, "voice": 1 } }
+  },
+  {
+    "name": "a check adds the gift",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": {
+      "roll": { "id": "watch", "type": "check", "stat": "nerve", "difficulty": 9 },
+      "character": { "systemId": "lantern-guild", "values": { "nerve": 3 }, "choices": {}, "entries": [] }
+    },
+    "expected": {
+      "type": "check",
+      "total": 9,
+      "dice": [
+        { "sides": 6, "value": 2, "kept": true },
+        { "sides": 6, "value": 4, "kept": true }
+      ],
+      "outcome": "success"
+    }
+  },
+  {
+    "name": "describes no rolls",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "character": { "systemId": "lantern-guild", "level": 1, "values": {}, "choices": {}, "entries": [] }
+    },
+    "expected": []
+  },
+  {
+    "name": "the paths are explained, one is locked and one asks",
+    "operation": "options",
+    "seed": 0,
+    "locale": "en",
+    "input": {
+      "workflow": "create",
+      "step": "path",
+      "character": { "systemId": "lantern-guild", "level": 1, "values": {}, "choices": {}, "entries": [] }
+    },
+    "expected": {
+      "offer": {
+        "description": "Your path decides what the guild teaches you. Pick one.",
+        "options": {
+          "lantern-guild:path:warden": {
+            "group": { "order": 1, "label": "In the lanes" },
+            "description": "Keeps the lanes lit and safe.",
+            "confirm": { "title": "Swear the warden's oath?", "description": "An oath of the watch holds for a year." }
+          },
+          "lantern-guild:path:tinker": {
+            "group": { "order": 2, "label": "Under the roof" },
+            "description": "Mends what the night breaks."
+          },
+          "lantern-guild:path:seer": {
+            "group": { "order": 2, "label": "Under the roof" },
+            "description": "Reads the smoke."
+          }
+        },
+        "limits": [
+          { "options": ["lantern-guild:path:seer"], "max": 0, "reason": "The guild takes no new seers this year." }
+        ],
+        "owned": [
+          {
+            "id": "apprentice-badge",
+            "label": "Apprentice's badge",
+            "origin": "Everyone who joins",
+            "description": "Opens the guild hall."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "die Wege sind auf Deutsch erklärt",
+    "operation": "options",
+    "seed": 0,
+    "locale": "de",
+    "input": {
+      "workflow": "change",
+      "step": "path",
+      "character": { "systemId": "lantern-guild", "level": 1, "values": {}, "choices": {}, "entries": [] }
+    },
+    "expected": {
+      "offer": {
+        "description": "Dein Weg entscheidet, was dich die Gilde lehrt. Wähle einen.",
+        "options": {
+          "lantern-guild:path:warden": {
+            "group": { "order": 1, "label": "In den Gassen" },
+            "description": "Hält die Gassen hell und sicher.",
+            "confirm": { "title": "Den Eid der Wache schwören?", "description": "Ein Eid der Wacht gilt ein Jahr." }
+          },
+          "lantern-guild:path:tinker": {
+            "group": { "order": 2, "label": "Unter dem Dach" },
+            "description": "Flickt, was die Nacht zerbricht."
+          },
+          "lantern-guild:path:seer": {
+            "group": { "order": 2, "label": "Unter dem Dach" },
+            "description": "Liest den Rauch."
+          }
+        },
+        "limits": [
+          {
+            "options": ["lantern-guild:path:seer"],
+            "max": 0,
+            "reason": "Die Gilde nimmt dieses Jahr niemanden in die Seherschaft auf."
+          }
+        ],
+        "owned": [
+          {
+            "id": "apprentice-badge",
+            "label": "Lehrabzeichen",
+            "origin": "Alle, die beitreten",
+            "description": "Öffnet die Gildenhalle."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "the store of a warden without climbing",
+    "operation": "options",
+    "seed": 0,
+    "locale": "de",
+    "input": {
+      "workflow": "create",
+      "step": "gear",
+      "character": {
+        "systemId": "lantern-guild",
+        "level": 1,
+        "values": {},
+        "choices": {},
+        "entries": [{ "id": "lantern-guild:path:warden" }]
+      }
+    },
+    "expected": {
+      "offer": {
+        "description": "Aus dem Gildenlager. Stücke, die du auf Stufe 1 nehmen darfst: 2.",
+        "options": {
+          "lantern-guild:gear:hand-lantern": {
+            "group": { "order": 1, "label": "Licht" },
+            "description": "Brennt eine Nacht lang."
+          },
+          "lantern-guild:gear:rope": { "group": { "order": 2, "label": "Höhen" }, "description": "Zwanzig Schritt." },
+          "lantern-guild:gear:grapnel": {
+            "group": { "order": 2, "label": "Höhen" },
+            "description": "Drei eiserne Haken."
+          },
+          "lantern-guild:gear:spyglass": {
+            "group": { "order": 3, "label": "Sicht" },
+            "description": "Messing, mit gesprungener Linse.",
+            "confirm": {
+              "title": "Für das Fernrohr unterschreiben?",
+              "description": "Geht es kaputt, bezahlst du es."
+            }
+          }
+        },
+        "limits": [
+          {
+            "options": [
+              "lantern-guild:gear:hand-lantern",
+              "lantern-guild:gear:rope",
+              "lantern-guild:gear:grapnel",
+              "lantern-guild:gear:spyglass"
+            ],
+            "max": 2,
+            "reason": "Auf Stufe 1 gibt dir das Lager höchstens 2 Stücke."
+          },
+          {
+            "options": ["lantern-guild:gear:grapnel"],
+            "max": 0,
+            "reason": "Ein Wurfanker braucht das Talent Klettern."
+          }
+        ],
+        "owned": [
+          {
+            "id": "lantern-guild:gear:tinderbox",
+            "label": "Zunderdose",
+            "origin": "Wache",
+            "description": "Gehört zu deinem Weg."
+          },
+          { "id": "guild-coat", "label": "Gildenmantel", "origin": "Alle, die beitreten" }
+        ]
+      }
+    }
+  },
+  {
+    "name": "a promoted warden keeps the talents and picks veteran talents",
+    "operation": "options",
+    "seed": 0,
+    "locale": "en",
+    "input": {
+      "workflow": "level-up",
+      "step": "promotion",
+      "character": {
+        "systemId": "lantern-guild",
+        "level": 2,
+        "values": {},
+        "choices": { "lantern-guild:path:warden#talents": { "options": ["climbing"] } },
+        "entries": [{ "id": "lantern-guild:path:warden" }]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "lantern-guild:path:warden#veteran-talent",
+          "choice": {
+            "id": "veteran-talent",
+            "type": "pick",
+            "label": { "en": "Veteran talents", "de": "Veteranentalente" },
+            "count": { "min": 1, "max": 2 },
+            "options": [
+              {
+                "id": "beacon",
+                "label": { "en": "Beacon", "de": "Leuchtfeuer" },
+                "description": {
+                  "en": "Your light is seen from the harbour.",
+                  "de": "Dein Licht sieht man vom Hafen aus."
+                }
+              },
+              {
+                "id": "long-watch",
+                "label": { "en": "Long watch", "de": "Lange Wacht" },
+                "description": { "en": "Stay awake two nights in a row.", "de": "Zwei Nächte am Stück wach bleiben." }
+              },
+              {
+                "id": "rooftop-run",
+                "label": { "en": "Rooftop run", "de": "Dachlauf" },
+                "description": {
+                  "en": "Cross the quarter above the lanes.",
+                  "de": "Das Viertel über den Gassen queren."
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "states": {
+        "lantern-guild:path:warden#veteran-talent": {
+          "description": "From your promotion to level 2. Pick one or two, what you learned before stays.",
+          "options": {
+            "beacon": {
+              "group": { "order": 1, "label": "On watch" },
+              "confirm": { "title": "Light the beacon?", "description": "The whole city will see it." }
+            },
+            "long-watch": { "group": { "order": 1, "label": "On watch" } },
+            "rooftop-run": { "group": { "order": 2, "label": "On the roofs" } }
+          },
+          "limits": [
+            {
+              "options": ["beacon", "long-watch"],
+              "max": 1,
+              "reason": "A new veteran takes on only one duty of the watch."
+            }
+          ],
+          "owned": [
+            {
+              "id": "climbing",
+              "label": "Climbing",
+              "origin": "Chosen when you joined",
+              "description": "Up any wall with a ledge."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "a path is required",
+    "operation": "validateStep",
+    "seed": 0,
+    "locale": "de",
+    "input": {
+      "workflow": "create",
+      "step": "path",
+      "character": { "systemId": "lantern-guild", "level": 1, "values": {}, "choices": {}, "entries": [] }
+    },
+    "expected": [{ "code": "missing-entry", "message": "Wähle einen Weg." }]
+  },
+  {
+    "name": "one rare talent at level 1 is allowed",
+    "operation": "validateStep",
+    "seed": 0,
+    "locale": "en",
+    "input": {
+      "workflow": "create",
+      "step": "lantern",
+      "character": {
+        "systemId": "lantern-guild",
+        "level": 1,
+        "values": {},
+        "choices": { "lantern-guild:path:warden#talents": { "options": ["nightwalk", "climbing"] } },
+        "entries": [{ "id": "lantern-guild:path:warden" }]
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "two rare talents at level 1 are refused",
+    "operation": "validateStep",
+    "seed": 0,
+    "locale": "en",
+    "input": {
+      "workflow": "create",
+      "step": "lantern",
+      "character": {
+        "systemId": "lantern-guild",
+        "level": 1,
+        "values": {},
+        "choices": { "lantern-guild:path:warden#talents": { "options": ["nightwalk", "soot-step"] } },
+        "entries": [{ "id": "lantern-guild:path:warden" }]
+      }
+    },
+    "expected": [
+      {
+        "code": "limit-exceeded",
+        "choice": "lantern-guild:path:warden#talents",
+        "message": "At level 1 the number of rare talents you can learn is 1."
+      }
+    ]
+  },
+  {
+    "name": "eine blaue Laterne läutet keine Glocken",
+    "operation": "validateStep",
+    "seed": 0,
+    "locale": "de",
+    "input": {
+      "workflow": "change",
+      "step": "lantern",
+      "character": {
+        "systemId": "lantern-guild",
+        "level": 1,
+        "values": {},
+        "choices": {
+          "lantern-guild:path:warden#lantern-colour": { "options": ["blue"] },
+          "lantern-guild:path:warden#talents": { "options": ["bellringing"] }
+        },
+        "entries": [{ "id": "lantern-guild:path:warden" }]
+      }
+    },
+    "expected": [
+      {
+        "code": "limit-exceeded",
+        "choice": "lantern-guild:path:warden#talents",
+        "message": "Eine blaue Laterne hält die stille Wacht und läutet keine Glocken."
+      }
+    ]
+  },
+  {
+    "name": "the store refuses a grapnel without climbing",
+    "operation": "validateStep",
+    "seed": 0,
+    "locale": "en",
+    "input": {
+      "workflow": "create",
+      "step": "gear",
+      "character": {
+        "systemId": "lantern-guild",
+        "level": 1,
+        "values": {},
+        "choices": {},
+        "entries": [{ "id": "lantern-guild:path:warden" }, { "id": "lantern-guild:gear:grapnel" }]
+      }
+    },
+    "expected": [{ "code": "limit-exceeded", "message": "A grapnel needs the talent Climbing." }]
+  }
+]

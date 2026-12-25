@@ -145,7 +145,7 @@ describe('package @lorewyrm/plugin-api', () => {
     ['ESNext', 'Bundler'],
   ])('typechecks a plugin with module %s and resolution %s', (module, moduleResolution) => {
     const examples = [...read('README.md').matchAll(/^```ts\n([^]*?)^```/gm)].map((match) => match[1]!);
-    expect(examples).toHaveLength(3);
+    expect(examples).toHaveLength(4);
     examples.forEach((example, index) => writeFileSync(join(consumer, `readme-${index}.ts`), example));
     writeFileSync(
       join(consumer, 'plugin.ts'),

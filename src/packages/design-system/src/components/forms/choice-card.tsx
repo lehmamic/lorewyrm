@@ -1,7 +1,8 @@
-import { Check } from 'lucide-react';
+import { Check, Lock } from 'lucide-react';
 import type { RadioGroup } from 'radix-ui';
-import { type ComponentProps, type ReactNode, useId, useState } from 'react';
+import { type ComponentProps, type FocusEvent, type MouseEvent, type ReactNode, useId, useState } from 'react';
 
+import { ChoiceLockedReason } from './choice.styled';
 import {
   ChoiceCardDescription,
   ChoiceCardGroupRoot,
@@ -28,15 +29,52 @@ export type ChoiceCardProps = Omit<ComponentProps<typeof RadioGroup.Item>, 'titl
   icon?: ReactNode;
   badge?: ReactNode;
   image?: string;
+  lockedReason?: ReactNode;
+  choosesOnFocus?: boolean;
 };
 
-export function ChoiceCard({ title, description, icon, badge, image, ...props }: ChoiceCardProps) {
+export function ChoiceCard({
+  title,
+  description,
+  icon,
+  badge,
+  image,
+  lockedReason,
+  choosesOnFocus = true,
+  onClick,
+  onFocus,
+  ...props
+}: ChoiceCardProps) {
   const titleId = useId();
   const descriptionId = useId();
+  const reasonId = useId();
   const [brokenImage, setBrokenImage] = useState<string>();
+  const describedBy = [description ? descriptionId : undefined, lockedReason ? reasonId : undefined]
+    .filter(Boolean)
+    .join(' ');
+
+  const click = (event: MouseEvent<HTMLButtonElement>) => {
+    onClick?.(event);
+    if (lockedReason) {
+      event.preventDefault();
+    }
+  };
+  const focus = (event: FocusEvent<HTMLButtonElement>) => {
+    onFocus?.(event);
+    if (lockedReason || !choosesOnFocus) {
+      event.preventDefault();
+    }
+  };
 
   return (
-    <ChoiceCardItem aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} {...props}>
+    <ChoiceCardItem
+      aria-labelledby={titleId}
+      aria-describedby={describedBy || undefined}
+      aria-disabled={lockedReason ? true : undefined}
+      onClick={click}
+      onFocus={focus}
+      {...props}
+    >
       {image && image !== brokenImage && (
         <ChoiceCardImage src={image} alt="" loading="lazy" onError={() => setBrokenImage(image)} />
       )}
@@ -47,6 +85,12 @@ export function ChoiceCard({ title, description, icon, badge, image, ...props }:
           {badge}
         </ChoiceCardTitle>
         {description && <ChoiceCardDescription id={descriptionId}>{description}</ChoiceCardDescription>}
+        {lockedReason && (
+          <ChoiceLockedReason id={reasonId}>
+            <Lock aria-hidden />
+            {lockedReason}
+          </ChoiceLockedReason>
+        )}
       </ChoiceCardText>
       <ChoiceCardIndicator aria-hidden>
         <Check />

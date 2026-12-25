@@ -538,6 +538,18 @@ export const verbs: Record<string, Verb> = {
     summary: 'moves the mouse onto it',
     parse: onTarget((target) => target.hover({ timeout })),
   },
+  'force-click': {
+    group: 'Act',
+    usage: 'force-click <element>',
+    summary: 'clicks it although it says it is disabled, to prove that nothing happens',
+    parse: onTarget((target) => target.click({ timeout, force: true })),
+  },
+  focus: {
+    group: 'Act',
+    usage: 'focus <element>',
+    summary: 'gives it the keyboard, to go on with "press"',
+    parse: onTarget((target) => target.focus({ timeout })),
+  },
   drag: {
     group: 'Act',
     usage: 'drag <element> onto <element> | by <x> <y>',
@@ -566,7 +578,8 @@ export const verbs: Record<string, Verb> = {
     group: 'Act',
     usage: 'press "<key>"',
     summary: 'presses a key, such as Enter or "ControlOrMeta+p"',
-    parse: withValue(({ page }, key) => page.keyboard.press(key)),
+    // Held as long as a person holds it: a radio group chooses only while the arrow key is still down.
+    parse: withValue(({ page }, key) => page.keyboard.press(key, { delay: 50 })),
   },
   upload: {
     group: 'Act',
@@ -602,6 +615,35 @@ export const verbs: Record<string, Verb> = {
     usage: 'value <element> <expected>',
     summary: 'waits until the field has the value',
     parse: onTargetWith(takeExpected, (target, expected) => expect(target).toHaveValue(expected, { timeout })),
+  },
+  focused: {
+    group: 'Check',
+    usage: 'focused <element>',
+    summary: 'waits until it has the keyboard',
+    parse: onTarget((target) => expect(target).toBeFocused({ timeout })),
+  },
+  checked: {
+    group: 'Check',
+    usage: 'checked <element>',
+    summary: 'waits until the checkbox or radio is chosen',
+    parse: onTarget((target) => expect(target).toBeChecked({ timeout })),
+  },
+  unchecked: {
+    group: 'Check',
+    usage: 'unchecked <element>',
+    summary: 'waits until the checkbox or radio is not chosen',
+    parse: onTarget((target) => expect(target).not.toBeChecked({ timeout })),
+  },
+  description: {
+    group: 'Check',
+    usage: 'description <element> <expected>',
+    summary: 'waits until a screen reader gets this as its description',
+    parse: onTargetWith(takeExpected, (target, expected) =>
+      expect(target).toHaveAccessibleDescription(
+        typeof expected === 'string' ? new RegExp(RegExp.escape(expected)) : expected,
+        { timeout },
+      ),
+    ),
   },
   picture: {
     group: 'Check',

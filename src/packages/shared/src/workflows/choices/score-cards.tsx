@@ -27,11 +27,11 @@ export function hasScoreCards(pack: PluginPack, targets: readonly string[]): boo
 
 type ScoreCardsProps = ScoreTargets & {
   isAssigned: (target: string) => boolean;
-  hintOf?: (target: string) => string;
+  noteOf?: (target: string) => ReactNode;
   children: (target: string) => ReactNode;
 };
 
-export function ScoreCards({ targets, character, pack, sheet, isAssigned, hintOf, children }: ScoreCardsProps) {
+export function ScoreCards({ targets, character, pack, sheet, isAssigned, noteOf, children }: ScoreCardsProps) {
   const { t } = useLingui();
   const localize = useLocalize();
   const bonuses = traceEntries(character, useFindEntry(pack)).flatMap(({ entry, choices }) =>
@@ -52,7 +52,7 @@ export function ScoreCards({ targets, character, pack, sheet, isAssigned, hintOf
         );
         return (
           <ScoreCard key={target}>
-            <Field label={valueLabel(pack, target, localize)} description={hintOf?.(target)}>
+            <Field label={valueLabel(pack, target, localize)} description={noteOf?.(target)}>
               {children(target)}
             </Field>
             <ScoreTotals>

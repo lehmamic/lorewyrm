@@ -644,7 +644,8 @@ msgstr "Ally"
 msgid "Already played"
 msgstr "Already played"
 
-#: src/packages/shared/src/workflows/fixed-options.tsx
+#: src/packages/shared/src/workflows/owned-list.tsx
+#: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "Already yours"
 msgstr "Already yours"
 
@@ -1027,6 +1028,7 @@ msgstr "Campaigns"
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/workflows/use-option-confirmation.tsx
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -1184,6 +1186,10 @@ msgstr "Check your connection and try again."
 #: src/packages/shared/src/rule-engine/rules-load-error.tsx
 msgid "Check your connection. Nothing is lost."
 msgstr "Check your connection. Nothing is lost."
+
+#: src/packages/shared/src/workflows/use-option-confirmation.tsx
+msgid "Choose"
+msgstr "Choose"
 
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 msgid "Choose a campaign"
@@ -2225,7 +2231,6 @@ msgid "Friday"
 msgstr "Friday"
 
 #: src/packages/shared/src/workflows/choices/choice-field.tsx
-#: src/packages/shared/src/workflows/fixed-options.tsx
 msgid "From {origin}"
 msgstr "From {origin}"
 
@@ -3962,6 +3967,10 @@ msgstr "Order of the books"
 msgid "Organisation"
 msgstr "Organisation"
 
+#: src/packages/shared/src/workflows/owned-list.tsx
+msgid "Origin: {origin}"
+msgstr "Origin: {origin}"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Other"
 msgstr "Other"
@@ -4733,6 +4742,10 @@ msgstr "Rolled {rolled}, restored {restored}."
 #: src/packages/shared/src/workflows/choices/table-choice.tsx
 msgid "Rolled {rolls}: {result}"
 msgstr "Rolled {rolls}: {result}"
+
+#: src/packages/shared/src/workflows/choices/table-choice.tsx
+msgid "Rolled {rolls}: {result} is not chosen."
+msgstr "Rolled {rolls}: {result} is not chosen."
 
 #: src/packages/shared/src/workflows/choices/table-choice.tsx
 msgid "Rolled {rolls}: no result"
@@ -5879,6 +5892,10 @@ msgstr "There is room for at most {maxItems} items."
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 msgid "These campaigns play single sessions in this world."
 msgstr "These campaigns play single sessions in this world."
+
+#: src/packages/shared/src/workflows/owned-list.tsx
+msgid "These do not count towards what you choose here."
+msgstr "These do not count towards what you choose here."
 
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "They bribed the guard"

@@ -1,11 +1,16 @@
 import { useLingui } from '@lingui/react/macro';
 
 import { Field, NumberInput } from '@lorewyrm/design-system';
+import { pickedIds } from '@lorewyrm/plugin-api';
 
 import { useLocale } from '../../i18n/locale-provider';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
 import { baseValue, type BudgetItem, highestValue, pointsFor, remainingPoints } from '../budget';
+import { OptionGroups } from '../option-groups';
+import { optionView } from '../option-view';
+import { targetNote } from '../target-note';
+import { useOptionConfirmation } from '../use-option-confirmation';
 import { ChoiceColumns, ChoiceHint } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
 import { hasScoreCards, ScoreCards } from './score-cards';
@@ -13,7 +18,9 @@ import { hasScoreCards, ScoreCards } from './score-cards';
 export function BudgetChoice({
   choice,
   choiceKey,
+  label: choiceLabel,
   selection,
+  state,
   character,
   pack,
   sheet,
@@ -25,6 +32,10 @@ export function BudgetChoice({
   const spend = selection?.spend ?? {};
   const remaining = remainingPoints(choice, selection?.spend);
   const { budget } = choice;
+  const { ask, wrap } = useOptionConfirmation();
+  const picked = pickedIds(selection);
+  const views = choice.items.map(({ target }) => optionView({ id: target }, { state, picked }));
+  const viewOf = (target: string) => views.find(({ id }) => id === target)!;
 
   const rows = choice.items.map((item) => {
     const spent = spend[item.target] ?? 0;
@@ -33,7 +44,8 @@ export function BudgetChoice({
     const highest = highestValue(item);
     const min = value > highest ? value : base;
     let max = value;
-    while (max < highest && pointsFor(item, base, max + 1) <= spent + remaining) {
+    const isLocked = viewOf(item.target).lockedReason !== undefined;
+    while (!isLocked && max < highest && pointsFor(item, base, max + 1) <= spent + remaining) {
       max += 1;
     }
     return { item, base, value, min, max };
@@ -55,7 +67,7 @@ export function BudgetChoice({
   };
 
   const input = (target: string) => {
-    const { item, value, min, max } = rows.find((row) => row.item.target === target)!;
+    const { item, base, value, min, max } = rows.find((row) => row.item.target === target)!;
     const label = valueLabel(pack, target, localize);
     return (
       <NumberInput
@@ -65,7 +77,12 @@ export function BudgetChoice({
         locale={locale}
         decrementLabel={t`Decrease ${label}`}
         incrementLabel={t`Increase ${label}`}
-        onValueChange={(next) => next !== null && change(item, next)}
+        onValueChange={(next) => {
+          if (next !== null) {
+            const confirm = pointsFor(item, base, next) > 0 ? viewOf(target).confirm : undefined;
+            ask(confirm, () => change(item, next));
+          }
+        }}
       />
     );
   };
@@ -74,30 +91,39 @@ export function BudgetChoice({
     return t`Points spent: ${cost}`;
   };
   const targets = rows.map(({ item }) => item.target);
+  const hasCards = hasScoreCards(pack, targets);
 
-  return (
+  return wrap(
     <>
       <ChoiceHint aria-live="polite">{t`${remaining} of ${budget} points left`}</ChoiceHint>
-      {hasScoreCards(pack, targets) ? (
-        <ScoreCards
-          targets={targets}
-          character={character}
-          pack={pack}
-          sheet={sheet}
-          isAssigned={() => true}
-          hintOf={costOf}
-        >
-          {input}
-        </ScoreCards>
-      ) : (
-        <ChoiceColumns>
-          {targets.map((target) => (
-            <Field key={target} label={valueLabel(pack, target, localize)} description={costOf(target)}>
-              {input(target)}
-            </Field>
-          ))}
-        </ChoiceColumns>
-      )}
-    </>
+      <OptionGroups options={views} label={choiceLabel} picked={picked}>
+        {(shown) =>
+          hasCards ? (
+            <ScoreCards
+              targets={shown.map(({ id }) => id)}
+              character={character}
+              pack={pack}
+              sheet={sheet}
+              isAssigned={() => true}
+              noteOf={(target) => targetNote(viewOf(target), costOf(target))}
+            >
+              {input}
+            </ScoreCards>
+          ) : (
+            <ChoiceColumns>
+              {shown.map((view) => (
+                <Field
+                  key={view.id}
+                  label={valueLabel(pack, view.id, localize)}
+                  description={targetNote(view, costOf(view.id))}
+                >
+                  {input(view.id)}
+                </Field>
+              ))}
+            </ChoiceColumns>
+          )
+        }
+      </OptionGroups>
+    </>,
   );
 }

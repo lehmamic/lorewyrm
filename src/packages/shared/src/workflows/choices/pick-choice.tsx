@@ -12,7 +12,6 @@ import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
 import { EntryDetailsButton } from '../entry-details-button';
-import { FixedOptions } from '../fixed-options';
 import { nestedChoiceKeys } from '../nested-choice-keys';
 import { OfferState } from '../offer-state';
 import { OptionBonus } from '../option-bonus';
@@ -20,12 +19,13 @@ import { OptionCards } from '../option-cards';
 import { grantedIds, optionContents } from '../option-contents';
 import { OptionGroups } from '../option-groups';
 import { OptionRow } from '../option-row.styled';
+import { optionView, withoutOwned } from '../option-view';
 import { rollOf } from '../roll-of';
 import { SearchableList } from '../searchable-list';
 import type { StepOption } from '../step-option';
 import { toStepOption } from '../to-step-option';
-import { useFixedOptions } from '../use-fixed-options';
-import { ChoiceActions, ChoiceHint } from './choice-field.styled';
+import { useOptionConfirmation } from '../use-option-confirmation';
+import { ChoiceActions, ChoiceColumns, ChoiceHint } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
 
 function budgetTargets(options: readonly ChoiceOption[]): string[] {
@@ -56,10 +56,11 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
     const options = choice.options.map((option) => {
       const label = option.label ? measures.text(localize(option.label)) : option.id;
       const contents = optionContents(option, find, localize);
+      const own = option.description && measures.text(localize(option.description));
       return {
         id: option.id,
         label,
-        description: contents === label ? undefined : contents || undefined,
+        description: own || (contents === label ? undefined : contents || undefined),
         hasDetails: false,
       };
     });
@@ -86,13 +87,17 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
 
 export function PickChoice(props: ChoiceProps<'pick'>) {
   const { t } = useLingui();
-  const { choice, choiceKey, label, selection, dispatch } = props;
+  const { choice, choiceKey, label, selection, state, owned, dispatch } = props;
   const picked = (choice.options ? selection?.options : selection?.entries) ?? [];
   const { options, status, retry } = useOffer(props, picked);
-  const fixed = useFixedOptions(props);
+  const { ask, wrap } = useOptionConfirmation();
   const { min, max } = countRange(choice.count);
   const count = picked.length;
-  const listed = options.filter(({ id }) => picked.includes(id) || !fixed.some((option) => option.id === id));
+  const context = { state, picked, replaces: max === 1 ? picked : [] };
+  const hidden = max === 1 ? (state?.owned ?? []) : owned;
+  const listed = withoutOwned(options, hidden, picked).map((option) =>
+    optionView(max === 1 ? { ...option, group: undefined } : option, context),
+  );
 
   const select = (ids: string[]) =>
     dispatch({
@@ -106,8 +111,8 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
   if (max === 1) {
     return (
       <>
-        <OfferState status={status} isEmpty={options.length === 0} onRetry={retry}>
-          <OptionCards label={label} options={options} value={picked[0]} onSelect={(id) => select([id])} />
+        <OfferState status={status} isEmpty={listed.length === 0} onRetry={retry}>
+          <OptionCards label={label} options={listed} value={picked[0]} onSelect={(id) => select([id])} />
         </OfferState>
         {count > 0 && (min === 0 || choice.optional) && (
           <ChoiceActions>
@@ -120,38 +125,44 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
     );
   }
 
-  return (
+  return wrap(
     <>
       <ChoiceHint aria-live="polite">
         {min === max ? t`${count} of ${max} chosen` : t`${count} chosen, ${min} to ${max} possible`}
       </ChoiceHint>
-      <FixedOptions options={fixed} />
-      <OfferState status={status} isEmpty={options.length === 0} onRetry={retry}>
+      <OfferState status={status} isEmpty={listed.length === 0} onRetry={retry}>
         <SearchableList items={listed} label={label}>
           {(found) => (
             <OptionGroups options={found} label={label} picked={picked}>
-              {(option) => {
-                const isPicked = picked.includes(option.id);
-                return (
-                  <OptionRow>
-                    <Checkbox
-                      label={option.label}
-                      description={option.description}
-                      checked={isPicked}
-                      disabled={!isPicked && count >= max}
-                      onCheckedChange={() =>
-                        select(isPicked ? picked.filter((id) => id !== option.id) : [...picked, option.id])
-                      }
-                    />
-                    <OptionBonus option={option} />
-                    {option.hasDetails && <EntryDetailsButton entryId={option.id} name={option.label} />}
-                  </OptionRow>
-                );
-              }}
+              {(shown) => (
+                <ChoiceColumns>
+                  {shown.map((option) => {
+                    const isPicked = picked.includes(option.id);
+                    return (
+                      <OptionRow key={option.id}>
+                        <Checkbox
+                          label={option.label}
+                          description={option.description}
+                          lockedReason={option.lockedReason}
+                          checked={isPicked}
+                          disabled={!isPicked && !option.lockedReason && count >= max}
+                          onCheckedChange={() =>
+                            isPicked
+                              ? select(picked.filter((id) => id !== option.id))
+                              : ask(option.confirm, () => select([...picked, option.id]))
+                          }
+                        />
+                        <OptionBonus option={option} />
+                        {option.hasDetails && <EntryDetailsButton entryId={option.id} name={option.label} />}
+                      </OptionRow>
+                    );
+                  })}
+                </ChoiceColumns>
+              )}
             </OptionGroups>
           )}
         </SearchableList>
       </OfferState>
-    </>
+    </>,
   );
 }

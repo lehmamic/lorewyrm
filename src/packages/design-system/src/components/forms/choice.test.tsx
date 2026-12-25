@@ -91,3 +91,31 @@ describe('Checkbox indeterminate', () => {
     expect(checkbox).toHaveAttribute('data-state', 'indeterminate');
   });
 });
+
+describe('Checkbox with a locked reason', () => {
+  it('stays focusable, says why and ignores label, click and keys', async () => {
+    const onCheckedChange = vi.fn();
+    const { container } = render(
+      <Checkbox
+        label="Secret"
+        description="Only the DM sees it"
+        lockedReason="Not for you."
+        onCheckedChange={onCheckedChange}
+      />,
+    );
+    const box = screen.getByRole('checkbox', { name: 'Secret' });
+
+    await userEvent.tab();
+    expect(box).toHaveFocus();
+    await userEvent.keyboard(' {Enter}');
+    await userEvent.click(box);
+    await userEvent.click(screen.getByText('Secret'));
+    await userEvent.click(screen.getByText('Not for you.'));
+
+    expect(box).toHaveAttribute('aria-disabled', 'true');
+    expect(box).toHaveAccessibleDescription('Only the DM sees it Not for you.');
+    expect(box).not.toBeChecked();
+    expect(onCheckedChange).not.toHaveBeenCalled();
+    await expectNoAxeViolations(container);
+  });
+});

@@ -1,9 +1,11 @@
 import { type PluginBundle, pluginKey, type PluginOperation } from '@lorewyrm/plugin-api';
 import {
+  type CharacterDraft,
   type ChoiceIssue,
   type DerivedStats,
   type DifficultyResult,
   type Entry,
+  migrateChoices,
   type OptionDescriptions,
   type PluginCallOptions,
   PluginError,
@@ -281,6 +283,11 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
       (await call(pluginId, 'describeStatblock', request, 0, callOptions)) as StatblockView,
     describeOptions: async (pluginId, request, callOptions) =>
       (await call(pluginId, 'describeOptions', request, 0, callOptions)) as OptionDescriptions,
+    migrate: (pluginId, request, callOptions) =>
+      migrateChoices(
+        request,
+        async (choices) => (await call(pluginId, 'migrate', choices, 0, callOptions)) as CharacterDraft,
+      ),
     dispose: () => {
       const detail = 'the plugin host was disposed.';
       const pending = queue.splice(0);

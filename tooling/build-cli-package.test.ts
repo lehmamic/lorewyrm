@@ -1,24 +1,12 @@
 import { spawnSync } from 'node:child_process';
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs';
-import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
+import { join, relative, resolve } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { buildCliPackage } from './build-cli-package.ts';
-import { buildPluginApiPackage } from './build-plugin-api-package.ts';
+import { installCliPackage } from './cli-consumer.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const sources = join(repositoryRoot, 'src/packages/cli');
@@ -40,6 +28,12 @@ type PackageJson = { version: string; dependencies: Record<string, string> };
 
 const readJson = (file: string) => JSON.parse(readFileSync(file, 'utf8')) as PackageJson;
 
+const filesOf = (folder: string) =>
+  readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(folder, join(entry.parentPath, entry.name)).replaceAll('\\', '/'))
+    .sort();
+
 let consumer: string;
 let target: string;
 
@@ -52,40 +46,66 @@ function lorewyrm(...args: string[]) {
 }
 
 beforeAll(async () => {
-  consumer = realpathSync(mkdtempSync(join(tmpdir(), 'cli-consumer-')));
-  target = join(consumer, 'node_modules/@lorewyrm/cli');
-  const pluginApi = join(consumer, 'node_modules/@lorewyrm/plugin-api');
-  mkdirSync(pluginApi, { recursive: true });
-  mkdirSync(target, { recursive: true });
-  await buildPluginApiPackage(pluginApi);
-  await buildCliPackage(target);
-
-  const installedFolders = createRequire(join(sources, 'package.json')).resolve.paths('ajv')!;
-  for (const dependency of Object.keys(readJson(join(sources, 'package.json')).dependencies)) {
-    const folder = join(consumer, 'node_modules', dependency);
-    if (!existsSync(folder)) {
-      const installed = installedFolders.map((root) => join(root, dependency)).find((path) => existsSync(path))!;
-      mkdirSync(dirname(folder), { recursive: true });
-      symlinkSync(installed, folder, 'junction');
-    }
-  }
+  ({ folder: consumer, cli: target } = await installCliPackage());
 
   for (const part of ['manifest.json', 'pack.json', 'golden.json', 'src']) {
     cpSync(join(fixtures, 'plugins/mausritter', part), join(consumer, 'my-plugin', part), { recursive: true });
   }
-}, 60_000);
+}, 120_000);
 
 afterAll(() => rmSync(consumer, { recursive: true, force: true }));
 
 describe('package @lorewyrm/cli', () => {
-  it('holds only the program, its description and the license', () => {
-    const files = readdirSync(target, { recursive: true, withFileTypes: true })
-      .filter((entry) => entry.isFile())
-      .map((entry) => relative(target, join(entry.parentPath, entry.name)));
+  it('holds only the program, the page of the preview, their description and the licenses', () => {
+    const files = filesOf(target);
 
-    expect(files.sort()).toEqual(['LICENSE', 'README.md', 'lib/main.js', 'package.json']);
+    expect(files.filter((file) => !file.startsWith('preview/assets/'))).toEqual([
+      'LICENSE',
+      'README.md',
+      'THIRD-PARTY-NOTICES.md',
+      'lib/main.js',
+      'package.json',
+      'preview/index.html',
+    ]);
+    expect(files).toContain('preview/assets/plugin-worker.js');
+    expect(
+      files.filter((file) => !/^preview\/assets\/.+\.(js|css|woff2)$|^[^p]|^package\.json$|^preview\/index/.test(file)),
+    ).toEqual([]);
     expect(readFileSync(join(target, 'LICENSE'), 'utf8')).toMatch(/^MIT License/);
   });
+
+  it('names every package in the page with its license text', () => {
+    const notices = readFileSync(join(target, 'THIRD-PARTY-NOTICES.md'), 'utf8');
+
+    for (const name of ['react', 'react-dom', 'relay-runtime', '@codemirror/view', 'lucide-react']) {
+      expect(notices).toMatch(new RegExp(`^## ${name} \\d`, 'm'));
+    }
+    expect(notices).toMatch(/^## @fontsource-variable\/source-serif-4 \S+\n\nOFL-1\.1\n\n[^#]*SIL OPEN FONT LICENSE/m);
+    expect(notices).not.toContain('@lorewyrm/');
+  });
+
+  it('has the same bytes wherever it is built, without source maps or paths of this machine', async () => {
+    const elsewhere = mkdtempSync(join(tmpdir(), 'cli-elsewhere-'));
+    try {
+      const built = spawnSync(
+        process.execPath,
+        [join(import.meta.dirname, 'build-cli-package.ts'), join(elsewhere, 'dist')],
+        { cwd: sources, encoding: 'utf8' },
+      );
+      expect(built.status, built.stderr).toBe(0);
+
+      expect(filesOf(join(elsewhere, 'dist'))).toEqual(filesOf(target));
+      for (const file of filesOf(target)) {
+        const content = readFileSync(join(target, file));
+        expect(content.equals(readFileSync(join(elsewhere, 'dist', file))), file).toBe(true);
+        for (const path of [repositoryRoot, consumer, homedir(), 'sourceMappingURL=']) {
+          expect(content.includes(path), `${file} contains ${path}`).toBe(false);
+        }
+      }
+    } finally {
+      rmSync(elsewhere, { recursive: true, force: true });
+    }
+  }, 60_000);
 
   it('describes itself for npm', () => {
     const packageJson = readJson(join(target, 'package.json'));
@@ -121,12 +141,10 @@ describe('package @lorewyrm/cli', () => {
     expect(minor > fromMinor || (minor === fromMinor && patch >= fromPatch)).toBe(true);
   });
 
-  it('contains no path of this machine and leaves the dependencies outside', () => {
+  it('leaves the dependencies outside of the program', () => {
     const program = readFileSync(join(target, 'lib/main.js'), 'utf8');
 
     expect(program).toMatch(/^#!\/usr\/bin\/env node\n/);
-    expect(program).not.toContain(repositoryRoot);
-    expect(program).not.toContain(consumer);
     expect(program).not.toContain('@lorewyrm/browser-sign-in');
     expect(program).toMatch(/from "@lorewyrm\/plugin-api"/);
   });

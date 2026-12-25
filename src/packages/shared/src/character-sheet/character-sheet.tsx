@@ -33,9 +33,9 @@ import {
   TabsScroller,
 } from './character-sheet.styled';
 import { CharacterHeader } from './header/character-header';
-import { placeSections } from './header/place-sections';
 import { RestActions } from './rest-actions';
-import { shownFields, usedEntries } from './sheet-content';
+import { usedEntries } from './sheet-content';
+import { sheetLayout } from './sheet-layout';
 import { SheetSection, type SheetSectionLevel } from './sheet-section';
 import { type CharacterSheetData, needsRolls, useCharacterSheet } from './use-character-sheet';
 
@@ -86,10 +86,7 @@ export function CharacterSheet({
     return <Spinner label={t`Loading the character sheet`} />;
   }
 
-  const content = { character, data, find };
-  const sections = pack.sheet.sections.filter((section) => shownFields(section.fields, content).length > 0);
-  const { header: placed, others } = placeSections(pack.sheet, sections, content);
-  const tabs = (pack.sheet.tabs ?? []).filter((tab) => others.some((section) => section.tab === tab.id));
+  const { header: placed, others, tabs } = sheetLayout(pack.sheet, { character, data, find });
   const firstTab = tabs[0]?.id;
   const requestedTab = onTabChange ? activeTab : ownTab;
   const shownTab = tabs.find((tab) => tab.id === requestedTab)?.id ?? firstTab;

@@ -5,6 +5,7 @@ import type {
   DifficultyRequest,
   DifficultyResult,
   Entry,
+  MigrateRequest,
   OptionDescriptionRequest,
   OptionDescriptions,
   PluginBundle,
@@ -28,6 +29,7 @@ export type {
   DifficultyRequest,
   DifficultyResult,
   Entry,
+  MigrateRequest,
   OptionDescriptionRequest,
   OptionDescriptions,
   PluginBundle,
@@ -83,6 +85,7 @@ export type PluginHost = {
     request: OptionDescriptionRequest,
     options?: PluginCallOptions,
   ) => Promise<OptionDescriptions>;
+  migrate: (pluginId: string, request: MigrateRequest, options?: PluginCallOptions) => Promise<CharacterDraft>;
   dispose: () => void;
 };
 

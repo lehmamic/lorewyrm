@@ -12,6 +12,11 @@ export default defineConfig({
       exclude: ['**/*.test.tsx', '**/*.test.ts', '**/test/**'],
     },
     {
+      path: '<rootDir>/src/packages/plugin-preview/src/locales/{locale}',
+      include: ['<rootDir>/src/packages/plugin-preview/src'],
+      exclude: ['**/*.test.tsx', '**/*.test.ts'],
+    },
+    {
       path: '<rootDir>/src/studio/src/renderer/src/locales/{locale}',
       include: ['<rootDir>/src/studio/src/renderer/src'],
     },

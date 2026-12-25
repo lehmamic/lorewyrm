@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs, type ParseArgsOptionsConfig } from 'node:util';
 
 import { inspectPackage } from './inspect/inspect-package.ts';
@@ -9,6 +10,7 @@ import { buildPlugin } from './plugin/build-plugin.ts';
 import { devPlugin } from './plugin/dev-plugin.ts';
 import { releasePlugin } from './plugin/release-plugin.ts';
 import { testPlugin } from './plugin/test-plugin.ts';
+import { previewPlugin, screenshotOptions } from './preview/preview-plugin.ts';
 import { displayPath } from './read-json.ts';
 import { uploadPackage } from './upload/upload-package.ts';
 import { UsageError } from './usage-error.ts';
@@ -88,6 +90,48 @@ const commands: Record<string, Command> = {
         throw new UsageError(`plugin dev uploads only to local, not to "${values.target}".`);
       }
       return devPlugin(resolve(positionals[0] ?? '.'), { target: values.target, withReport: values.inspect });
+    },
+  },
+  'plugin preview': {
+    parameters:
+      '[folder] [--character <file>] [--with <folder|zip>…] [--no-open] [--screenshot <folder> [--tab <id>…] [--width narrow|medium|wide…] [--locale de|en…]]',
+    summary:
+      'Shows the character sheet of a rule plugin in the browser and builds it again after every change, with --screenshot it writes pictures of the sheet with an installed Chrome or Chromium',
+    run: (args) => {
+      const { positionals, values } = parse(
+        args,
+        {
+          character: { type: 'string' },
+          with: { type: 'string', multiple: true },
+          'no-open': { type: 'boolean', default: false },
+          screenshot: { type: 'string' },
+          tab: { type: 'string', multiple: true },
+          width: { type: 'string', multiple: true },
+          locale: { type: 'string', multiple: true },
+        },
+        { max: 1 },
+      );
+      const { screenshot, tab, width, locale } = values;
+      const alone = Object.entries({ tab, width, locale }).find(([, value]) => value !== undefined);
+      if (screenshot === undefined && alone) {
+        throw new UsageError(`--${alone[0]} works only with --screenshot <folder>.`);
+      }
+      if (screenshot === '') {
+        throw new UsageError('--screenshot needs a folder.');
+      }
+      return previewPlugin(
+        {
+          directory: resolve(positionals[0] ?? '.'),
+          character: values.character === undefined ? undefined : resolve(values.character),
+          additions: (values.with ?? []).map((path) => resolve(path)),
+          withBrowser: !values['no-open'],
+          screenshots:
+            screenshot === undefined
+              ? undefined
+              : screenshotOptions({ folder: resolve(screenshot), tabs: tab, widths: width, locales: locale }),
+        },
+        { pageFolder: fileURLToPath(new URL('../preview/', import.meta.url)) },
+      );
     },
   },
   'pack validate': {

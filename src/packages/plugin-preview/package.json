@@ -1,0 +1,38 @@
+{
+  "name": "@lorewyrm/plugin-preview",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./protocol": "./src/protocol.ts"
+  },
+  "scripts": {
+    "build": "node ../../../tooling/build-preview-page.ts",
+    "typecheck": "relay-compiler --project shared && node ../../../node_modules/typescript-7/bin/tsc -p .",
+    "test": "relay-compiler --project shared && node ../../../tooling/fetch-plugins.ts && node ../../../tooling/build-systems.ts && vitest run"
+  },
+  "dependencies": {
+    "@lorewyrm/design-system": "*",
+    "@lorewyrm/plugin-api": "*",
+    "@lorewyrm/plugin-host-worker": "*",
+    "@lorewyrm/shared": "*",
+    "@lingui/core": "^6.12.0",
+    "@lingui/react": "^6.12.0",
+    "lucide-react": "^1.89.0",
+    "next-yak": "^9.11.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router": "^8.5.4"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/node": "^24.0.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

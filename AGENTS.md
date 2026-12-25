@@ -45,6 +45,7 @@ Read the page before you work on its topic:
 | `src/packages/cli/` | `lorewyrm` CLI, on npm. Knows no rule system and no rule of this repository |
 | `src/packages/browser-sign-in/` | Sign-in through the browser, bundled into the CLI and the Studio |
 | `src/packages/plugin-host-worker/` | Web worker that runs plugins |
+| `src/packages/plugin-preview/` | Page of `lorewyrm plugin preview`: only the character sheet, built into the CLI package |
 | `src/systems/<id>/` | Fetched releases of rule plugins, not in git. Versions in `rule-plugins.json` |
 | `src/web/`, `src/studio/` | Thin shells around `@lorewyrm/shared`: routing, sign-in and, in the Studio (Electron), the local agents |
 | `src/DmTool.Domain/` | Aggregates, ids, rules |

@@ -44,7 +44,7 @@ jobs:
       - name: Translations
         run: npm run lingui:check
 
-      - name: Headless browser for the tests of tooling/verify
+      - name: Headless browser for the tests of tooling
         run: npx playwright install --with-deps --only-shell chromium
 
       - name: Test

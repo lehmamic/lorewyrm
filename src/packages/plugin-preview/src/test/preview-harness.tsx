@@ -1,0 +1,128 @@
+import { join } from 'node:path';
+
+import { act, render, waitFor } from '@testing-library/react';
+import { expect, vi } from 'vitest';
+
+import { type CharacterDraft, type PluginBundle, pluginKey, type PluginOperation } from '@lorewyrm/plugin-api';
+import { createFakeHost, readPluginDirectory } from '@lorewyrm/plugin-api/testing';
+import { repositoryRoot } from '@lorewyrm/plugin-api/testing/repository';
+import type { PluginHost } from '@lorewyrm/shared/rule-engine';
+
+import { PreviewApp } from '../preview-app';
+import type { LoadedPackage, PluginProblem, PreviewCharacter, PreviewState, PreviewWindow } from '../protocol';
+
+const directories = {
+  mausritter: 'src/packages/plugin-api/fixtures/plugins/mausritter',
+  'cinder-watch': 'src/packages/plugin-api/fixtures/plugins/cinder-watch',
+  'dnd-2024': 'src/systems/dnd-2024',
+};
+
+export type TestPlugin = keyof typeof directories;
+
+const fighter: CharacterDraft = {
+  systemId: 'dnd-2024',
+  level: 1,
+  values: { str: 16, dex: 14, con: 14, int: 8, wis: 12, cha: 10 },
+  choices: {},
+  entries: [{ id: 'dnd-2024:class:fighter' }],
+};
+
+export function fixturePackage(id: TestPlugin, changes: Partial<LoadedPackage> = {}): LoadedPackage {
+  const { bundle, compendium, golden } = readPluginDirectory(join(repositoryRoot, directories[id]));
+  const drafts = golden
+    .filter(({ operation, expected }) => operation === 'deriveStats' && expected !== undefined)
+    .map(({ input }) => input as CharacterDraft);
+
+  return {
+    revision: 1,
+    bundle: { ...bundle, pack: { ...bundle.pack, entries: [...bundle.pack.entries, ...compendium] } },
+    compendium: [{ originalLanguage: 'en', entries: compendium }],
+    characters: [character('first', drafts[0] ?? fighter)],
+    ...changes,
+  };
+}
+
+export function character(id: string, draft: CharacterDraft, fromVersion: string | null = null): PreviewCharacter {
+  return { id, label: `Character ${id}`, draft, fromVersion };
+}
+
+// Why: jsdom has no worker.
+export function nodePluginHost(overrides: Partial<PluginHost> = {}): PluginHost {
+  const host = createFakeHost();
+  const call = <T,>(pluginId: string, operation: PluginOperation, input: unknown, seed = 0, locale = 'en') =>
+    Promise.resolve().then(() => host.call(pluginId.split('@')[0]!, operation, input, { seed, locale }) as T);
+  const unused = () => Promise.reject(new Error('not part of the character sheet'));
+
+  return {
+    load: (bundle: PluginBundle) => Promise.resolve().then(() => host.load(bundle)),
+    deriveStats: (pluginId, draft, options) => call(pluginId, 'deriveStats', draft, 0, options?.locale),
+    resolveRoll: (pluginId, request, seed, options) => call(pluginId, 'resolveRoll', request, seed, options?.locale),
+    describeRolls: (pluginId, request, options) => call(pluginId, 'describeRolls', request, 0, options?.locale),
+    migrate: (pluginId, request, options) => call(pluginId, 'migrate', request, 0, options?.locale),
+    describeOptions: unused,
+    validateChoices: unused,
+    difficulty: unused,
+    options: unused,
+    validateStep: unused,
+    readStatblock: unused,
+    describeStatblock: unused,
+    dispose: () => undefined,
+    ...overrides,
+  };
+}
+
+class CommandEvents {
+  static open: CommandEvents[] = [];
+  onopen: (() => void) | null = null;
+  onmessage: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+
+  constructor() {
+    CommandEvents.open.push(this);
+  }
+
+  close() {
+    CommandEvents.open = CommandEvents.open.filter((events) => events !== this);
+  }
+}
+
+export function previewReport() {
+  return (window as PreviewWindow & Window).lorewyrmPreview;
+}
+
+export function buildOf(loaded: LoadedPackage): PreviewState {
+  return { build: { kind: 'done' }, loaded };
+}
+
+type RenderPreview = { state: PreviewState; search?: string; host?: Partial<PluginHost> };
+
+export async function renderPreview({ state, search = '?language=en', host }: RenderPreview) {
+  let current = state;
+  const problems: PluginProblem[] = [];
+  CommandEvents.open = [];
+  vi.stubGlobal('EventSource', CommandEvents);
+  vi.stubGlobal('fetch', (path: string, init?: RequestInit) => {
+    if (path === '/problems') {
+      problems.push(JSON.parse(init!.body as string) as PluginProblem);
+      return Promise.resolve(new Response(null, { status: 204 }));
+    }
+    return Promise.resolve(new Response(JSON.stringify(current)));
+  });
+  window.history.replaceState(null, '', `/${search}`);
+
+  const view = render(<PreviewApp createPluginHost={() => nodePluginHost(host)} />);
+  const send = async (next: PreviewState) => {
+    current = next;
+    await act(async () => CommandEvents.open.forEach((events) => events.onmessage?.()));
+  };
+  await waitFor(() => expect(CommandEvents.open).not.toHaveLength(0));
+  await send(state);
+
+  return {
+    ...view,
+    problems,
+    send,
+    disconnect: () => act(async () => CommandEvents.open.forEach((events) => events.onerror?.())),
+    pluginKey: state.loaded && pluginKey(state.loaded.bundle.manifest),
+  };
+}

@@ -16,6 +16,7 @@ npx lorewyrm --help
 | `lorewyrm plugin test <folder…>` | Builds, runs the cases in `golden.json` and migrates the characters in `migrations/fixtures/`. It knows the entries of `compendium/` |
 | `lorewyrm plugin release <folder…>` | Tests and writes the character snapshots of the version in `manifest.json`. Uploads nothing |
 | `lorewyrm plugin dev [folder] [--target local] [--inspect]` | Builds and tests again after every change. With `--target local` it also uploads each green build to the local server, with `--inspect` it writes the report of `inspect` |
+| `lorewyrm plugin preview [folder] [options]` | Shows the [character sheet](#preview-the-character-sheet) of the plugin in the browser, or writes pictures of it |
 | `lorewyrm pack validate <folder>` | Checks `pack.json` and `images/` against the schema and the import rules |
 | `lorewyrm pack check-options <folder> --plugin <folder>` | Runs the npm script `check-options` of the plugin with the pack |
 | `lorewyrm inspect <folder\|zip> [options]` | Writes an HTML report of what a plugin or a pack contains and what is missing |
@@ -24,6 +25,42 @@ npx lorewyrm --help
 A failed command prints the reason and ends with exit code 1. So does a dry run of a plugin whose [trial migration](#trial-migration) failed.
 
 `plugin test`, `plugin release`, `plugin dev` and `inspect` (only for a plugin) run the code of the plugin with your rights. Use them only for code you trust.
+
+## Preview the character sheet
+
+`plugin preview` builds the plugin into a temporary folder and shows the character sheet of the Lorewyrm app in your browser, without a
+server, a sign-in or a database. `dist/` stays as it is.
+
+```sh
+npx lorewyrm plugin preview .
+npx lorewyrm plugin preview . --character hero.json --with my-pack
+npx lorewyrm plugin preview . --screenshot pictures --width narrow --locale en
+```
+
+| Option | Meaning |
+|---|---|
+| `--character <file>` | The character to show, a JSON file of the schema `CharacterDraft`. Without it the page offers the examples: the `deriveStats` cases in `golden.json` without an expected error, and the newest folder of `migrations/fixtures/` |
+| `--with <folder\|zip>` | A content pack whose entries are added. May be repeated |
+| `--no-open` | Only prints the address |
+| `--screenshot <folder>` | Writes PNG pictures of the whole sheet, then ends |
+| `--tab <id>` | Only this tab. May be repeated, the default is every tab |
+| `--width narrow\|medium\|wide` | 390, 820 or 1440 pixels. May be repeated, the default is all three |
+| `--locale de\|en` | May be repeated, the default is both |
+
+The last three need `--screenshot`. A picture is named `<character>-<tab>-<width>-<locale>.png`, without `<tab>` for a sheet without tabs.
+The character is the one of `--character`, else the first example. The command ends with exit code 1 when the build or the plugin fails or
+there is no character, so a script or CI notices it.
+
+You can switch tabs, roll, take damage, heal, set conditions and equip items. Nothing is saved, a reload brings the character back. After a
+change in the plugin folder or in the file of `--character` the command builds again and the open page updates. A pack of `--with` is read
+again with the next build. A failed build shows in the terminal and on the page, above the last good sheet.
+
+The pictures need an installed Chrome or Chromium, nothing is downloaded. Set `CHROME_PATH` to its program when it is not in a usual place.
+Chrome takes no picture higher than 16,384 pixels, the command then fails instead of writing a cut one.
+
+The preview shows the sheet of **this version of the CLI**, which can differ from the one of the app. It has no permissions, does not save
+and runs none of the checks of the server. The code of the plugin runs only in the locked worker of the browser, as in the app. The server
+of the preview listens only on your computer. With `--with` the page and the pictures may hold the text of a book: do not publish them.
 
 ## A rule plugin
 

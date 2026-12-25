@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path';
 
 import { build } from 'esbuild';
 
+import { buildPreviewPage } from './build-preview-page.ts';
 import { emptyTarget } from './empty-target.ts';
 import { rawTextPlugin } from './raw-text-plugin.ts';
 
@@ -21,7 +22,7 @@ export async function buildCliPackage(target = join(packageRoot, 'dist')): Promi
   ) as SourcePackageJson;
 
   const program = join(target, 'lib/main.js');
-  await build({
+  const { metafile } = await build({
     absWorkingDir: packageRoot,
     entryPoints: ['src/main.ts'],
     outfile: program,
@@ -34,8 +35,15 @@ export async function buildCliPackage(target = join(packageRoot, 'dist')): Promi
     external: Object.keys(dependencies).flatMap((dependency) => [dependency, `${dependency}/*`]),
     plugins: [rawTextPlugin(packageRoot)],
     logLevel: 'warning',
+    metafile: true,
   });
   chmodSync(program, 0o755);
+  const bundled = Object.keys(metafile.inputs).find((input) => input.includes('node_modules/'));
+  if (bundled) {
+    throw new Error(`lib/main.js would bundle ${bundled}. Name the package in the dependencies of the CLI.`);
+  }
+
+  await buildPreviewPage({ outDir: join(target, 'preview'), noticesFile: join(target, 'THIRD-PARTY-NOTICES.md') });
 
   for (const file of ['README.md', 'LICENSE']) {
     cpSync(join(packageRoot, file), join(target, file));

@@ -88,6 +88,7 @@ export default defineConfig(
     'infrastructure/',
     'src/DmTool.*/',
     '**/dist/',
+    'src/packages/cli/preview/',
     '**/dist-showcase/',
     '**/out/',
     '**/release/',
@@ -114,6 +115,7 @@ export default defineConfig(
           'src/packages/design-system/tsconfig.json',
           'src/packages/design-system/scripts/tsconfig.json',
           'src/packages/plugin-host-worker/tsconfig.json',
+          'src/packages/plugin-preview/tsconfig.json',
           'src/packages/shared/tsconfig.json',
           'src/packages/plugin-api/tsconfig.json',
           'smoke/tsconfig.json',
@@ -197,7 +199,9 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/{packages/shared,packages/design-system,web,studio/src/renderer}/**/*.{ts,tsx}'],
+    files: [
+      'src/{packages/shared,packages/design-system,packages/plugin-preview,web,studio/src/renderer}/**/*.{ts,tsx}',
+    ],
     rules: { 'no-restricted-syntax': ['error', ...restrictedSyntax, mutationOutsideOfItsHook, rawColor] },
   },
   {
@@ -243,7 +247,9 @@ export default defineConfig(
     rules: { 'local/no-long-comments': 'error' },
   },
   {
-    files: ['src/{packages/shared,packages/design-system,web,studio/src/renderer}/**/*.styled.tsx'],
+    files: [
+      'src/{packages/shared,packages/design-system,packages/plugin-preview,web,studio/src/renderer}/**/*.styled.tsx',
+    ],
     plugins: { local },
     rules: { 'local/no-raw-dimensions': 'error' },
   },

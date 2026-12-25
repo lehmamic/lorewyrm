@@ -13,6 +13,7 @@ release/
 *.tsbuildinfo
 __generated__/
 src/systems/
+src/packages/cli/preview/
 
 [Bb]in/
 [Oo]bj/

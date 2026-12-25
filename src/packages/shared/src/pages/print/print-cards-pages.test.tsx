@@ -1,6 +1,8 @@
+import '@lorewyrm/design-system/tokens.css';
+
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
@@ -18,6 +20,15 @@ import {
 import { deferred } from '../../test/deferred';
 import { renderApp } from '../../test/render-app';
 import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
+import {
+  headingLookOf,
+  plainHeading,
+  surfaceOf,
+  testSurface,
+  themed,
+  themedHeading,
+  unthemed,
+} from '../../test/themed-plugin';
 
 const compendium = '/campaigns/campaign-1/compendium';
 const print = `${compendium}/print`;
@@ -55,6 +66,29 @@ describe('Printing compendium cards', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Print' })).toBeEnabled());
     expect(onMutation).not.toHaveBeenCalled();
     await expectNoAxeViolations(container);
+  });
+
+  it('prints the cards in the light colors of the theme of the campaign', async () => {
+    window.localStorage.setItem('dm-tool-theme', 'dark');
+    const campaign = campaignFixture({ rulePlugin: rulePluginFixture(themed(dnd)) });
+    renderCards(`${print}?id=${caveToad.id}`, undefined, undefined, campaign);
+
+    expect(surfaceOf(await screen.findByRole('article', { name: 'Cave Toad' }))).toBe(testSurface.light);
+  });
+
+  it('waits for the heading font of the theme before it lays out the cards', async () => {
+    const font = deferred<void>();
+    const load = vi.fn((_font: string) => font.promise);
+    Object.defineProperty(document, 'fonts', { configurable: true, value: { load, ready: Promise.resolve() } });
+    onTestFinished(() => void Reflect.deleteProperty(document, 'fonts'));
+    const campaign = campaignFixture({ rulePlugin: rulePluginFixture(themed(dnd)) });
+    renderCards(`${print}?id=${emberDart.id}`, undefined, undefined, campaign);
+
+    await waitFor(() => expect(load).toHaveBeenCalledWith(expect.stringContaining('Source Serif 4 Variable')));
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    font.resolve();
+
+    expect(await screen.findByRole('article', { name: 'Ember Dart' })).toBeInTheDocument();
   });
 
   it('prints nothing without the attribution of rules that need an update', async () => {
@@ -286,6 +320,24 @@ describe('Printing a stat block', () => {
     await user.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByRole('article', { name: 'Harbour Guard' })).toBeInTheDocument();
+  });
+
+  it('prints it in the light colors of the theme in dark mode', async () => {
+    window.localStorage.setItem('dm-tool-theme', 'dark');
+    renderStatblock({ rulePlugin: rulePluginFixture(themed(dnd)) });
+
+    expect(surfaceOf(await screen.findByRole('article', { name: 'Harbour Guard' }))).toBe(testSurface.light);
+  });
+
+  it.each([
+    ['the header line and the font of the theme', themed(dnd), themedHeading],
+    ['the look of Lorewyrm without a theme', unthemed(dnd), plainHeading],
+  ])('prints the heading of a section in %s', async (_, bundle, look) => {
+    renderStatblock({ rulePlugin: rulePluginFixture(bundle) });
+
+    const card = await screen.findByRole('article', { name: 'Harbour Guard' });
+
+    expect(headingLookOf(within(card).getByRole('heading', { name: 'Actions' }))).toEqual(look);
   });
 
   it('does not show it to a player', async () => {

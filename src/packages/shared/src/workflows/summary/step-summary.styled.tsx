@@ -8,7 +8,7 @@ export const SummarySection = styled.section`
   gap: var(--space-2);
   min-width: 0;
   padding-top: var(--space-4);
-  border-top: var(--border-width) solid var(--border);
+  border-top: var(--border-width) solid var(--divider);
 `;
 
 export const SummaryHeader = styled.div`

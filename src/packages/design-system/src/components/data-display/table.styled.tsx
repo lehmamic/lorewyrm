@@ -27,7 +27,7 @@ export const TableBody = styled.tbody`
 `;
 
 export const TableFooter = styled.tfoot`
-  border-top: var(--border-width) solid var(--border);
+  border-top: var(--border-width) solid var(--divider);
   font-weight: var(--font-weight-semibold);
   color: var(--text);
 `;
@@ -65,7 +65,7 @@ export const StyledTableRow = styled.tr<{ $interactive?: boolean; $selected?: bo
 
 const cellStyles = css<{ $numeric?: boolean }>`
   padding: var(--space-2-5);
-  border-bottom: var(--border-width) solid var(--border);
+  border-bottom: var(--border-width) solid var(--divider);
   text-align: left;
   vertical-align: middle;
 
@@ -80,7 +80,8 @@ const cellStyles = css<{ $numeric?: boolean }>`
 
 export const StyledTableHead = styled.th<{ $numeric?: boolean }>`
   ${cellStyles};
-  color: var(--muted);
+  background: var(--header-bg, transparent);
+  color: var(--header-text, var(--muted));
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   white-space: nowrap;

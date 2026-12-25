@@ -365,11 +365,19 @@ export { PrintPage, type PrintPageProps } from './components/print/print-page';
 export { PrintPaper, type PrintPaperProps } from './components/print/print-paper';
 export { highlightElement } from './highlight-element';
 export { Breakpoint, mainArea, viewport } from './styles/breakpoint';
+export { AppThemeScope } from './theme/app-theme-scope';
 export { HeadingFont } from './theme/heading-font';
+export { loadHeadingFont } from './theme/load-heading-font';
 export { usePortalContainer } from './theme/portal-container';
 export { Theme } from './theme/theme';
 export { ThemeProvider, useTheme } from './theme/theme-provider';
 export { ThemeScope, type ThemeScopeProps } from './theme/theme-scope';
-export type { ThemeScopeFill, ThemeScopeTokens } from './theme/theme-scope-tokens';
+export type {
+  ThemeScopeFill,
+  ThemeScopeHeader,
+  ThemeScopeLines,
+  ThemeScopeSurface,
+  ThemeScopeTokens,
+} from './theme/theme-scope-tokens';
 export { ThemeToggle } from './theme/theme-toggle';
 export { useMediaQuery } from './use-media-query';

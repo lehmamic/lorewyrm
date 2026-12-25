@@ -3,13 +3,14 @@ import { Dices } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import { Button, ControlSize, Heading, HeadingSize, Text, TextColor, TextElement } from '@lorewyrm/design-system';
+import { Button, ControlSize, HeadingSize, Text, TextColor, TextElement } from '@lorewyrm/design-system';
 import type { RollResult } from '@lorewyrm/plugin-api';
 
 import { isImpossible } from '../character-sheet/roll-circumstance';
 import { RollMark } from '../character-sheet/roll-mark';
 import { missingValue } from '../character-sheet/widgets/widget-props';
 import { useLocale } from '../i18n/locale-provider';
+import { HeaderLineHeading } from '../plugin-display/header-line.styled';
 import { QueryBoundary } from '../relay/query-boundary';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
@@ -265,9 +266,9 @@ export function EntryRolls(props: EntryRollsProps) {
 
   return (
     <RollSection>
-      <Heading level={3} size={HeadingSize.Small}>
+      <HeaderLineHeading level={3} size={HeadingSize.Small}>
         {t`Rolls`}
-      </Heading>
+      </HeaderLineHeading>
       <QueryBoundary
         fallback={<RollRows rolls={raw} />}
         errorFallback={<RollsWithHost rolls={raw} campaignId={props.campaignId} />}

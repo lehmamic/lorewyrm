@@ -6,6 +6,9 @@ import { graphql, useFragment } from 'react-relay';
 import { ContentArea, ContentWidth, PrintCardGrid, PrintCardSize, PrintPaper, Spinner } from '@lorewyrm/design-system';
 import type { LocalizedText } from '@lorewyrm/plugin-api';
 
+import { PluginDisplay } from '../plugin-display/plugin-display';
+import { PluginDisplaySurface } from '../plugin-display/plugin-display-surface';
+import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import { RulesLoadError } from '../rule-engine/rules-load-error';
 import { BaseMissingAlert } from '../statblocks/base-missing-alert';
 import { parseStatblockData } from '../statblocks/statblock-data';
@@ -27,6 +30,7 @@ type PrintStatblockProps = {
 
 export function PrintStatblock({ statblock: statblockKey, pluginId, attribution }: PrintStatblockProps) {
   const { t } = useLingui();
+  const theme = useRuleEntries()?.pack.theme;
   const { name, data, view } = useFragment(
     graphql`
       fragment printStatblock_statblock on Statblock {
@@ -72,21 +76,23 @@ export function PrintStatblock({ statblock: statblockKey, pluginId, attribution 
           <BaseMissingAlert />
         </PrintNotices>
       )}
-      <PrintPaper>
-        <PrintCardsRoot>
-          <PrintCardGrid size={PrintCardSize.Wide}>
-            <PrintMonsterCard
-              title={name}
-              subtitle={state.view.subtitle}
-              facts={state.view.facts}
-              abilities={abilitiesOf(state.view)}
-              sections={state.view.sections}
-            />
-          </PrintCardGrid>
-          <CardsAttribution text={attribution} />
-        </PrintCardsRoot>
-        <PrintReady title={name} />
-      </PrintPaper>
+      <PluginDisplay theme={theme} surface={PluginDisplaySurface.Print}>
+        <PrintPaper>
+          <PrintCardsRoot>
+            <PrintCardGrid size={PrintCardSize.Wide}>
+              <PrintMonsterCard
+                title={name}
+                subtitle={state.view.subtitle}
+                facts={state.view.facts}
+                abilities={abilitiesOf(state.view)}
+                sections={state.view.sections}
+              />
+            </PrintCardGrid>
+            <CardsAttribution text={attribution} />
+          </PrintCardsRoot>
+          <PrintReady title={name} />
+        </PrintPaper>
+      </PluginDisplay>
     </>
   );
 }

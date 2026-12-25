@@ -72,7 +72,7 @@ that loses it is not saved. Throw when a state cannot be migrated: the old one s
 
 ## Explain and lock options
 
-These fields need API `1.18`: name it in `manifest.json`. An older minor is not checked for limits, so its locks would hold in the app only.
+These fields need API `1.19`: name it in `manifest.json`. An older minor is not checked for limits, so its locks would hold in the app only.
 
 `description` on a choice or a fixed option is static text of a pack, also of a content pack. What depends on the character comes from the
 hook `options`: `states` per choice key of the step, and `offer` for the entry list of a `select-entry` or `equipment` step.
@@ -114,6 +114,39 @@ in `options` fails the check.
 A roll on a `table` that lands on a locked result, or on no row, is stored with its `rolls` and empty `options`. A `validateStep` that requires
 a result must check `options`, not only that the selection exists.
 
+## Theme
+
+`pack.theme` styles the displays of your plugin: character sheet, character creation and level-up, stat blocks, compendium entries and print.
+Everything around them stays in the Lorewyrm design. Every color has a `dark` and a `light` value, and there is no own CSS.
+
+```json
+{
+  "theme": {
+    "tokens": {
+      "accent": { "dark": "#d13438", "light": "#8a1c16" },
+      "accent-text": { "dark": "#ff9592", "light": "#8a1c16" },
+      "surface": { "dark": "#221a17", "light": "#faf3e3" },
+      "header": { "dark": "#4a1f1a", "light": "#e8d7ae" }
+    },
+    "headingFont": "serif"
+  }
+}
+```
+
+| Token | Colors | Not set |
+|---|---|---|
+| `accent`, `accent-hover`, `accent-soft`, `accent-text`, `accent-contrast`, `brand`, `brand-soft` | Actions, links and highlights | Derived from `accent`, else Lorewyrm |
+| `surface` (API 1.18) | Background of a display. Raised areas, hover, muted text and status colors on it are derived from it | Lorewyrm |
+| `border` (API 1.18) | Frames | Lorewyrm |
+| `divider` (API 1.18) | Lines between rows and sections | `border` |
+| `header` (API 1.18) | Bar of a header line of a section, a table or a stat block title | No bar |
+| `header-text` (API 1.18) | Text on that bar, needs `header` | Text color |
+
+`headingFont` is `sans`, `serif` or `mono`. `surface-tint` is accepted and ignored.
+
+The text color cannot be set, so a `surface` has to stay readable with the Lorewyrm text. `plugin test` and the upload refuse a theme below
+WCAG AA contrast and name each pair.
+
 ## Rename an entry
 
 An entry whose id changes names its former ids in `replaces` (API 1.17). The app then leads every old id to the new entry and rewrites the
@@ -133,6 +166,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.18.x` describes API `1.18`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.19.x` describes API `1.19`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

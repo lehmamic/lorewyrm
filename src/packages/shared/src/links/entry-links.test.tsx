@@ -14,9 +14,10 @@ import {
   statblockFixture,
   worldFixture,
 } from '../test/api-fixtures';
-import { compendiumQueries, emberDart, rulePluginFixture } from '../test/compendium-fixtures';
+import { compendiumQueries, emberDart, type EntryFixture, rulePluginFixture } from '../test/compendium-fixtures';
 import { findDetails, queryDetails } from '../test/find-details';
 import { renderApp } from '../test/render-app';
+import { scopeOf, surfaceOf, testSurface, testTheme } from '../test/themed-plugin';
 
 const port = articleFixture({ id: 'port', name: 'Port Lantern', summary: 'A harbour in the fog.', content: 'Fish.' });
 const vex = articleFixture({
@@ -62,6 +63,7 @@ function setUp(
     path = '/campaigns/campaign-1',
     compendiumLinkTargets = [emberTarget],
     worldArticles = [port],
+    entry = emberDart as EntryFixture,
     onSaveBasics = (_campaign: CampaignFixture) => {},
   } = {},
 ) {
@@ -78,7 +80,7 @@ function setUp(
     statblocks: [guard],
   });
   const failing = new Set<string>();
-  const answer = compendiumQueries([emberDart]);
+  const answer = compendiumQueries([entry]);
   const fetchGraphQL = createFixtureApi({
     campaigns: [campaign],
     worlds: [worldFixture({ linkTargets: worldArticles.map(targetOf) })],
@@ -161,6 +163,49 @@ describe('links between entries', () => {
     const shown = await screen.findByText(text);
     const card = shown.closest<HTMLElement>('[data-radix-popper-content-wrapper]')!;
     expect(within(card).queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  describe('with a rule system with a theme', () => {
+    const themedEntry = { ...emberDart, theme: JSON.stringify(testTheme) };
+    const cardOf = (shown: HTMLElement) => within(shown.closest<HTMLElement>('[data-radix-popper-content-wrapper]')!);
+
+    it('shows name, kind and text of a compendium entry in the theme', async () => {
+      const { user } = setUp(everything, { entry: themedEntry });
+
+      await user.hover(await screen.findByRole('link', { name: 'Ember Dart' }));
+
+      const text = await screen.findByText('You hurl a mote of fire.');
+      expect(scopeOf(text)).not.toBeNull();
+      expect(surfaceOf(text)).toBe(testSurface.dark);
+      expect(scopeOf(cardOf(text).getByText('Ember Dart'))).toBe(scopeOf(text));
+      expect(scopeOf(cardOf(text).getByText('Spell'))).toBe(scopeOf(text));
+      await expectNoAxeViolations(document.body);
+    });
+
+    it.each([
+      ['a locked entry', { ...themedEntry, restricted: true }, 'This entry is not available.'],
+      ['an entry without a theme', emberDart, 'You hurl a mote of fire.'],
+    ])('shows %s neutral', async (_, entry, text) => {
+      const { user } = setUp(everything, { entry });
+
+      await user.hover(await screen.findByRole('link', { name: 'Ember Dart' }));
+
+      const shown = await screen.findByText(text);
+      expect(cardOf(shown).getByText('Ember Dart')).toBeInTheDocument();
+      expect(scopeOf(shown)).toBeNull();
+    });
+
+    it('keeps the name of an entry that could not be loaded', async () => {
+      const { user, failing } = setUp(everything, { entry: themedEntry });
+      const link = await screen.findByRole('link', { name: 'Ember Dart' });
+      failing.add('entrySummaryCompendiumQuery');
+
+      await user.hover(link);
+
+      const shown = await screen.findByText('This could not be loaded');
+      expect(cardOf(shown).getByText('Ember Dart')).toBeInTheDocument();
+      expect(scopeOf(shown)).toBeNull();
+    });
   });
 
   it.each([

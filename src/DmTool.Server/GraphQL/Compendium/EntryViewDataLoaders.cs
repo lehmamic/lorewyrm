@@ -7,14 +7,15 @@ namespace DmTool.Server.GraphQL.Compendium;
 internal static class EntryViewDataLoaders
 {
     [DataLoader(ServiceScope = DataLoaderServiceScope.OriginalScope)]
-    public static async Task<IReadOnlyDictionary<EntryViewsKey, IReadOnlyDictionary<string, string>>> GetEntryViewsAsync(
+    public static async Task<IReadOnlyDictionary<EntryViewsKey, EntryViewsModel>> GetEntryViewsAsync(
         IReadOnlyList<EntryViewsKey> keys, IMediator mediator, CancellationToken cancellationToken)
     {
-        var views = new Dictionary<EntryViewsKey, IReadOnlyDictionary<string, string>>();
+        var views = new Dictionary<EntryViewsKey, EntryViewsModel>();
         foreach (var key in keys)
         {
-            views[key] = (await mediator.Send(new GetEntryViewsQuery(key.SystemId, key.CampaignId), cancellationToken))
-                .ToDictionary(view => view.EntryType, view => view.View, StringComparer.Ordinal);
+            var response = await mediator.Send(new GetEntryViewsQuery(key.SystemId, key.CampaignId), cancellationToken);
+            views[key] = new EntryViewsModel(
+                response.Views.ToDictionary(view => view.EntryType, view => view.View, StringComparer.Ordinal), response.Theme);
         }
 
         return views;

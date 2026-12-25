@@ -118,7 +118,7 @@ describe('the v1 schema', () => {
     expect(schemaErrors('PluginManifest', { ...manifest, api: '1' })).not.toEqual([]);
   });
 
-  it('accepts the texts and option states of API 1.18 and refuses unknown names', () => {
+  it('accepts the texts and option states of API 1.19 and refuses unknown names', () => {
     const description = { en: 'Text', de: 'Text' };
     const choice = {
       id: 'bond',
@@ -225,6 +225,22 @@ describe('the v1 schema', () => {
     expect(schemaErrors('PluginPack', { ...pack, theme: { logo: 'logo.png' } })).not.toEqual([]);
     expect(schemaErrors('PluginPack', { ...pack, values: { str: { min: 3 } } })).not.toEqual([]);
     expect(schemaErrors('SheetField', { id: 'x', widget: 'map', bind: 'values.x' })).not.toEqual([]);
+  });
+
+  it('accepts the display tokens of API 1.18 and refuses other names and half colors', () => {
+    const colour = { dark: '#d13438', light: '#b3261e' };
+    const errorsOf = (tokens: unknown) => schemaErrors('PluginPack', { entries: [], theme: { tokens } });
+
+    expect(
+      errorsOf({ surface: colour, border: colour, divider: colour, header: colour, 'header-text': colour }),
+    ).toEqual([]);
+    expect(errorsOf({ border: colour })).toEqual([]);
+    expect(errorsOf({ divider: colour })).toEqual([]);
+    expect(errorsOf({ 'header-text': colour })).not.toEqual([]);
+    expect(errorsOf({ 'surface-2': colour })).not.toEqual([]);
+    expect(errorsOf({ text: colour })).not.toEqual([]);
+    expect(errorsOf({ surface: { dark: '#d13438' } })).not.toEqual([]);
+    expect(schemaErrors('PluginPack', { entries: [], theme: { css: 'body {}' } })).not.toEqual([]);
   });
 
   it('accepts the stat block additions of API 1.4 and refuses values that are no field', () => {

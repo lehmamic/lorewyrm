@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { type ReactNode, useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 import { Text, TextColor, TextSize } from '@lorewyrm/design-system';
@@ -10,10 +11,14 @@ import { useIncludeOwnBooks } from '../compendium/own-books-context';
 import { splitDescription } from '../compendium/split-description';
 import { useLocale } from '../i18n/locale-provider';
 import { useMeasures } from '../measures/use-measures';
+import { parseTheme } from '../plugin-display/parse-theme';
+import { PluginDisplay } from '../plugin-display/plugin-display';
+import { EdgeToEdgeDisplayContext } from '../plugin-display/plugin-display-context';
 import type { entrySummaryArticleQuery } from './__generated__/entrySummaryArticleQuery.graphql';
 import type { entrySummaryCharacterQuery } from './__generated__/entrySummaryCharacterQuery.graphql';
 import type { entrySummaryCompendiumQuery } from './__generated__/entrySummaryCompendiumQuery.graphql';
 import type { entrySummaryStatblockQuery } from './__generated__/entrySummaryStatblockQuery.graphql';
+import { SummaryRoot } from './entry-summary.styled';
 import { LinkKind } from './link-kind';
 import type { LinkTarget } from './link-target';
 import { excerptOf } from './plain-text';
@@ -107,7 +112,7 @@ function StatblockSummaryBody({ id }: SummaryProps) {
   return statblock ? <SummaryText>{statblock.view?.summary ?? null}</SummaryText> : <NotAvailable />;
 }
 
-function CompendiumSummaryBody({ id, campaignId }: SummaryProps) {
+function CompendiumSummary({ id, campaignId, head }: SummaryProps & { head: ReactNode }) {
   const measures = useMeasures();
   const { locale } = useLocale();
   const includeOwnBooks = useIncludeOwnBooks();
@@ -123,6 +128,7 @@ function CompendiumSummaryBody({ id, campaignId }: SummaryProps) {
           restricted
           language
           description
+          theme
           facets {
             label
             values
@@ -134,9 +140,15 @@ function CompendiumSummaryBody({ id, campaignId }: SummaryProps) {
     { fetchPolicy: 'store-or-network' },
   );
   const entry = compendiumEntriesByIds[0];
+  const theme = useMemo(() => parseTheme(entry?.theme), [entry?.theme]);
 
   if (!entry || entry.restricted) {
-    return <NotAvailable />;
+    return (
+      <SummaryRoot>
+        {head}
+        <NotAvailable />
+      </SummaryRoot>
+    );
   }
 
   const text = (value: string) => measures.text(value, entry.language);
@@ -148,15 +160,20 @@ function CompendiumSummaryBody({ id, campaignId }: SummaryProps) {
   }));
 
   return (
-    <>
-      {subtitle && (
-        <Text size={TextSize.Small} color={TextColor.Muted}>
-          {text(subtitle)}
-        </Text>
-      )}
-      <EntryFacts facts={shown} />
-      {(body || shown.length === 0) && <SummaryText>{excerptOf(text(body))}</SummaryText>}
-    </>
+    <EdgeToEdgeDisplayContext value={true}>
+      <PluginDisplay theme={theme}>
+        <SummaryRoot>
+          {head}
+          {subtitle && (
+            <Text size={TextSize.Small} color={TextColor.Muted}>
+              {text(subtitle)}
+            </Text>
+          )}
+          <EntryFacts facts={shown} />
+          {(body || shown.length === 0) && <SummaryText>{excerptOf(text(body))}</SummaryText>}
+        </SummaryRoot>
+      </PluginDisplay>
+    </EdgeToEdgeDisplayContext>
   );
 }
 
@@ -164,11 +181,20 @@ const bodies = {
   [LinkKind.Article]: ArticleSummaryBody,
   [LinkKind.Character]: CharacterSummaryBody,
   [LinkKind.Statblock]: StatblockSummaryBody,
-  [LinkKind.Compendium]: CompendiumSummaryBody,
 };
 
-export function EntrySummary({ target, campaignId }: { target: LinkTarget; campaignId: string | null }) {
+type EntrySummaryProps = { target: LinkTarget; campaignId: string | null; head: ReactNode };
+
+export function EntrySummary({ target, campaignId, head }: EntrySummaryProps) {
+  if (target.kind === LinkKind.Compendium) {
+    return <CompendiumSummary id={target.id} campaignId={campaignId} head={head} />;
+  }
   const Body = bodies[target.kind];
 
-  return <Body id={target.id} campaignId={campaignId} />;
+  return (
+    <SummaryRoot>
+      {head}
+      <Body id={target.id} campaignId={campaignId} />
+    </SummaryRoot>
+  );
 }

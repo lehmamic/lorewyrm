@@ -66,6 +66,27 @@ public sealed class GetEntryViewsTests
     }
 
     [Fact]
+    public async Task TheThemeIsTheOneOfThePluginThatSuppliesTheViews()
+    {
+        var campaign = OwnCampaign();
+        _context.Has(Plugin("1.0.0", pack: ThemeWithFont("serif")));
+        _context.Has(Plugin("2.0.0", pack: ThemeWithFont("mono")));
+
+        Assert.Equal("""{"headingFont":"serif"}""", (await Read(campaignId: campaign.Id)).Theme);
+        Assert.Equal("""{"headingFont":"mono"}""", (await Read()).Theme);
+    }
+
+    [Fact]
+    public async Task ThereIsNoThemeWithoutAPluginOrWhenItDeclaresNone()
+    {
+        Assert.Null((await Read()).Theme);
+
+        _context.Has(Plugin("1.0.0", pack: PackWith("spell")));
+
+        Assert.Null((await Read()).Theme);
+    }
+
+    [Fact]
     public async Task ACampaignOfOthersIsRefused()
     {
         var campaign = OwnCampaign();
@@ -81,8 +102,14 @@ public sealed class GetEntryViewsTests
     private async Task<string> TypeIn(CampaignId? campaignId) => Assert.Single(await Views(campaignId: campaignId)).EntryType;
 
     private async Task<IReadOnlyList<EntryViewResponse>> Views(string system = "dnd-2024", CampaignId? campaignId = null) =>
+        (await Read(system, campaignId)).Views;
+
+    private async Task<EntryViewsResponse> Read(string system = "dnd-2024", CampaignId? campaignId = null) =>
         await new GetEntryViewsQueryHandler(_context.Campaigns, _context.RulePluginSelection, _context.Policy)
             .Handle(new GetEntryViewsQuery(system, campaignId), Token);
+
+    private static string ThemeWithFont(string font) =>
+        """{"entries":[],"theme":{"headingFont":"FONT"}}""".Replace("FONT", font, StringComparison.Ordinal);
 
     private static string PackWith(string type) =>
         """{"entries":[],"entryViews":{"TYPE":{}}}""".Replace("TYPE", type, StringComparison.Ordinal);

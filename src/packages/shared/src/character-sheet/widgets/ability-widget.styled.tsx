@@ -54,7 +54,7 @@ export const AbilityRolls = styled.ul`
   gap: var(--space-1);
   margin: 0;
   padding: var(--space-2) 0 0;
-  border-top: var(--border-width) solid var(--border);
+  border-top: var(--border-width) solid var(--divider);
   list-style: none;
 `;
 

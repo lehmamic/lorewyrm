@@ -1,3 +1,5 @@
+import '@lorewyrm/design-system/tokens.css';
+
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -17,6 +19,17 @@ import {
   testBundle,
   testBundleWithPackEntries,
 } from '../../test/test-plugin-host';
+import {
+  headingLookOf,
+  plainHeading,
+  scopeOf,
+  surfaceOf,
+  testColors,
+  testSurface,
+  themed,
+  themedHeading,
+  unthemed,
+} from '../../test/themed-plugin';
 
 const path = '/campaigns/campaign-1/characters/character-1/print';
 const dnd = testBundleWithPackEntries('dnd-2024');
@@ -131,11 +144,63 @@ function setUp({
 
 const frame = (name: string) => screen.getAllByRole('region', { name })[0]!;
 
+const bottomLine = (element: Element) => getComputedStyle(element).borderBottomColor;
+
 async function findSheet() {
   return screen.findByRole('region', { name: 'Page 1' });
 }
 
 describe('Printing a character sheet', () => {
+  it('prints it in the light colors of the theme in dark mode', async () => {
+    window.localStorage.setItem('dm-tool-theme', 'dark');
+    setUp({ bundle: themed(dnd) });
+
+    expect(surfaceOf(await findSheet())).toBe(testSurface.light);
+  });
+
+  it('prints without a scope when the plugin has no theme', async () => {
+    setUp({ bundle: unthemed(dnd) });
+
+    expect(scopeOf(await findSheet())).toBeNull();
+  });
+
+  it.each([
+    [
+      'the theme',
+      themed(dnd),
+      { frame: testColors.border, line: testColors.divider, strongLine: testColors.divider },
+      themedHeading,
+    ],
+    [
+      'Lorewyrm without a theme',
+      unthemed(dnd),
+      { frame: 'rgb(71, 85, 105)', line: 'rgb(148, 163, 184)', strongLine: 'rgb(71, 85, 105)' },
+      plainHeading,
+    ],
+  ])('prints lines, outlines and part headings in the look of %s', async (_, bundle, lines, heading) => {
+    setUp({ bundle });
+    const sheet = await findSheet();
+    const strength = within(frame('Strength'));
+
+    expect({
+      tableRow: bottomLine(screen.getByRole('cell', { name: 'Blade 0' })),
+      abilityModifier: bottomLine(strength.getByText('+3')),
+      abilityScore: bottomLine(strength.getByText('16')),
+      savingThrow: bottomLine(strength.getAllByRole('listitem')[0]!),
+      rollValue: bottomLine(strength.getByText('+7')),
+      formLine: bottomLine(within(sheet).getByText('Aria')),
+      partHeading: headingLookOf(within(sheet).getByRole('heading', { name: 'Weapons' })),
+    }).toEqual({
+      tableRow: lines.line,
+      abilityModifier: lines.frame,
+      abilityScore: lines.frame,
+      savingThrow: lines.strongLine,
+      rollValue: lines.line,
+      formLine: lines.strongLine,
+      partHeading: heading,
+    });
+  });
+
   it('prints nothing when the client needs an update', async () => {
     setUp({ character: { rulePlugin: null, rulePluginNeedsClientUpdate: true } });
 

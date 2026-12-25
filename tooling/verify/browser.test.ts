@@ -238,6 +238,14 @@ describe('steps in a browser', () => {
     expect(isOk).toBe(false);
   }, 20_000);
 
+  it('checks a computed style and fails on another value', async () => {
+    const { isOk } = await run('goto /', 'style h1 "Camp" display "block"', 'style h1 "Camp" font-size /px$/');
+    expect(isOk).toBe(true);
+
+    const failed = await run('goto /', 'style h1 "Camp" display "flex"');
+    expect(failed.isOk).toBe(false);
+  }, 30_000);
+
   it('describes the page and evaluates an expression', async () => {
     const { output } = await run('goto /', 'info', 'eval "document.forms.length"');
     expect(output).toContain('title "Test page", h1 ["Camp"], 0 open dialogs');

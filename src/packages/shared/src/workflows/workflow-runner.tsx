@@ -4,6 +4,7 @@ import { type ComponentType, useEffect, useRef, useState } from 'react';
 
 import {
   Alert,
+  AppThemeScope,
   Button,
   ButtonVariant,
   Heading,
@@ -20,6 +21,8 @@ import { useCharacterSheet } from '../character-sheet/use-character-sheet';
 import { useCompleteCharacterWorkflowMutation } from '../characters/use-complete-character-workflow-mutation';
 import { useLocale } from '../i18n/locale-provider';
 import { WizardFooter, WizardFooterEnd } from '../pages/campaigns/new-campaign-page.styled';
+import { PluginDisplay } from '../plugin-display/plugin-display';
+import { PluginDisplaySurface } from '../plugin-display/plugin-display-surface';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import { GainsList } from './gains-list';
@@ -252,109 +255,115 @@ export function WorkflowRunner({
         onStepClick={moveTo}
       />
 
-      <RunnerLayout>
-        <RunnerCard>
-          <Heading level={2} ref={headingRef} tabIndex={-1}>
-            {label}
-          </Heading>
-          {step.description && <Text color={TextColor.Secondary}>{localize(step.description)}</Text>}
-          {problem && (
-            <Alert
-              ref={problemRef}
-              tabIndex={-1}
-              tone={Tone.Danger}
-              title={t`This could not be finished`}
-              description={problem}
-            />
-          )}
-          {(isReview || finishAttempt > 0) && openPoints.length > 0 ? (
-            <OpenPoints points={openPoints} ref={openPointsRef} />
-          ) : (
-            !isReview &&
-            stepIssues.length > 0 && (
-              <Alert tone={Tone.Warning} role="status" title={t`This step is not complete yet`}>
-                <IssueList>
-                  {stepIssues.map((issue, position) => (
-                    <li key={`${issue.code}-${position}`}>{issue.message}</li>
-                  ))}
-                </IssueList>
-              </Alert>
-            )
-          )}
-          {status === SaveStatus.Failed && refusal && (
-            <Alert tone={Tone.Danger} title={t`The server did not accept your last choice`} description={refusal} />
-          )}
-          {options?.hasFailed && (
-            <Alert
-              tone={Tone.Warning}
-              title={t`The rule system could not narrow down this step`}
-              description={t`You see everything it offers in general.`}
-            />
-          )}
-          {options?.options.gains && options.options.gains.length > 0 && (
-            <GainsList entryIds={options.options.gains} pack={pack} pluginId={pluginId} />
-          )}
-          {StepInput &&
-            (options ? (
-              <StepInput
-                key={step.id}
-                workflow={workflow}
-                steps={steps}
-                step={step}
-                label={label}
-                state={state}
-                options={options.options}
-                issues={stepIssues}
-                pack={pack}
-                pluginId={pluginId}
-                sheet={sheet}
-                nameInputRef={nameInputRef}
-                openStep={moveTo}
-                dispatch={dispatch}
+      <PluginDisplay theme={pack.theme} surface={PluginDisplaySurface.Bare}>
+        <RunnerLayout>
+          <RunnerCard>
+            <Heading level={2} ref={headingRef} tabIndex={-1}>
+              {label}
+            </Heading>
+            {step.description && <Text color={TextColor.Secondary}>{localize(step.description)}</Text>}
+            {problem && (
+              <Alert
+                ref={problemRef}
+                tabIndex={-1}
+                tone={Tone.Danger}
+                title={t`This could not be finished`}
+                description={problem}
               />
+            )}
+            {(isReview || finishAttempt > 0) && openPoints.length > 0 ? (
+              <OpenPoints points={openPoints} ref={openPointsRef} />
             ) : (
-              <Spinner label={t`Loading the step`} />
-            ))}
+              !isReview &&
+              stepIssues.length > 0 && (
+                <Alert tone={Tone.Warning} role="status" title={t`This step is not complete yet`}>
+                  <IssueList>
+                    {stepIssues.map((issue, position) => (
+                      <li key={`${issue.code}-${position}`}>{issue.message}</li>
+                    ))}
+                  </IssueList>
+                </Alert>
+              )
+            )}
+            {status === SaveStatus.Failed && refusal && (
+              <Alert tone={Tone.Danger} title={t`The server did not accept your last choice`} description={refusal} />
+            )}
+            {options?.hasFailed && (
+              <Alert
+                tone={Tone.Warning}
+                title={t`The rule system could not narrow down this step`}
+                description={t`You see everything it offers in general.`}
+              />
+            )}
+            {options?.options.gains && options.options.gains.length > 0 && (
+              <GainsList entryIds={options.options.gains} pack={pack} pluginId={pluginId} />
+            )}
+            {StepInput &&
+              (options ? (
+                <StepInput
+                  key={step.id}
+                  workflow={workflow}
+                  steps={steps}
+                  step={step}
+                  label={label}
+                  state={state}
+                  options={options.options}
+                  issues={stepIssues}
+                  pack={pack}
+                  pluginId={pluginId}
+                  sheet={sheet}
+                  nameInputRef={nameInputRef}
+                  openStep={moveTo}
+                  dispatch={dispatch}
+                />
+              ) : (
+                <Spinner label={t`Loading the step`} />
+              ))}
 
-          <WizardFooter>
-            <div>
-              {index > 0 && (
-                <Button
-                  variant={ButtonVariant.Ghost}
-                  iconStart={<ArrowLeft aria-hidden />}
-                  onClick={() => moveTo(steps[index - 1]!.id)}
-                >
-                  {t`Back`}
-                </Button>
-              )}
-            </div>
-            <WizardFooterEnd>
-              <SaveText $hasFailed={status === SaveStatus.Failed} role="status">
-                {saveTexts[status]}
-              </SaveText>
-              <Button
-                ref={finishButtonRef}
-                variant={ButtonVariant.Primary}
-                iconStart={isLast ? <Check aria-hidden /> : undefined}
-                iconEnd={isLast ? undefined : <ArrowRight aria-hidden />}
-                isLoading={isFinishing}
-                onClick={() => (isLast ? void finish() : moveTo(steps[index + 1]!.id))}
-              >
-                {isLast ? t`Finish` : t`Next`}
-              </Button>
-            </WizardFooterEnd>
-          </WizardFooter>
-        </RunnerCard>
-        {previewed.length > 0 && (
-          <WorkflowPreview
-            sections={previewed}
-            pack={pack}
-            pluginId={pluginId}
-            character={state.character}
-            sheet={sheet}
-          />
-        )}
-      </RunnerLayout>
+            <WizardFooter>
+              <div>
+                {index > 0 && (
+                  <AppThemeScope>
+                    <Button
+                      variant={ButtonVariant.Ghost}
+                      iconStart={<ArrowLeft aria-hidden />}
+                      onClick={() => moveTo(steps[index - 1]!.id)}
+                    >
+                      {t`Back`}
+                    </Button>
+                  </AppThemeScope>
+                )}
+              </div>
+              <WizardFooterEnd>
+                <SaveText $hasFailed={status === SaveStatus.Failed} role="status">
+                  {saveTexts[status]}
+                </SaveText>
+                <AppThemeScope>
+                  <Button
+                    ref={finishButtonRef}
+                    variant={ButtonVariant.Primary}
+                    iconStart={isLast ? <Check aria-hidden /> : undefined}
+                    iconEnd={isLast ? undefined : <ArrowRight aria-hidden />}
+                    isLoading={isFinishing}
+                    onClick={() => (isLast ? void finish() : moveTo(steps[index + 1]!.id))}
+                  >
+                    {isLast ? t`Finish` : t`Next`}
+                  </Button>
+                </AppThemeScope>
+              </WizardFooterEnd>
+            </WizardFooter>
+          </RunnerCard>
+          {previewed.length > 0 && (
+            <WorkflowPreview
+              sections={previewed}
+              pack={pack}
+              pluginId={pluginId}
+              character={state.character}
+              sheet={sheet}
+            />
+          )}
+        </RunnerLayout>
+      </PluginDisplay>
     </>
   );
 }

@@ -2,13 +2,17 @@ import { useLingui } from '@lingui/react/macro';
 import { Unlink } from 'lucide-react';
 import { type FormEvent, useMemo, useState } from 'react';
 
-import { Button, ButtonVariant, Card, ControlSize, Field, Heading, HeadingSize, Input } from '@lorewyrm/design-system';
+import { Button, ButtonVariant, Card, ControlSize, Field, HeadingSize, Input } from '@lorewyrm/design-system';
 import type { Statblock } from '@lorewyrm/plugin-api';
 
 import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useLocale } from '../i18n/locale-provider';
 import { MarkdownInput } from '../markdown/markdown-input';
+import { HeaderLineHeading } from '../plugin-display/header-line.styled';
+import { PluginDisplay } from '../plugin-display/plugin-display';
+import { PluginDisplaySurface } from '../plugin-display/plugin-display-surface';
+import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import type { statblockDocument_statblock$data } from './__generated__/statblockDocument_statblock.graphql';
 import { BaseMissingAlert } from './base-missing-alert';
 import { StatblockBody } from './statblock-body';
@@ -51,6 +55,7 @@ export function StatblockEditor({ statblock, definition, pluginId, onCancel, onS
   const { locale } = useLocale();
   const showError = useErrorToast();
   const update = useUpdateStatblockMutation();
+  const theme = useRuleEntries()?.pack.theme;
   const [name, setName] = useState(statblock.name);
   const [notes, setNotes] = useState(statblock.notes ?? '');
   const [base] = useState({ entryId: statblock.baseEntryId, statblockId: statblock.baseStatblockId });
@@ -138,12 +143,14 @@ export function StatblockEditor({ statblock, definition, pluginId, onCancel, onS
               </Button>
             )}
           </EditorActions>
-          <Card>
-            <Heading level={2} size={HeadingSize.Large}>
-              {name}
-            </Heading>
-            <StatblockBody {...state} />
-          </Card>
+          <PluginDisplay theme={theme} surface={PluginDisplaySurface.Bare}>
+            <Card>
+              <HeaderLineHeading level={2} size={HeadingSize.Large}>
+                {name}
+              </HeaderLineHeading>
+              <StatblockBody {...state} />
+            </Card>
+          </PluginDisplay>
         </EditorPreview>
       </EditorLayout>
     </EditorForm>

@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
-import { Button, ButtonVariant, Field, Text, TextColor } from '@lorewyrm/design-system';
+import { AppThemeScope, Button, ButtonVariant, Field, Text, TextColor } from '@lorewyrm/design-system';
 
 import { useAnnounceUnsavedInput } from '../../app-steering/unsaved-input-context';
 import { MarkdownInput } from '../../markdown/markdown-input';
@@ -24,18 +24,20 @@ export function NotesWidget({ character, label }: WidgetProps) {
           <MarkdownInput value={draft} onChange={setDraft} />
         </Field>
         <NotesActions>
-          <Button variant={ButtonVariant.Ghost} onClick={() => setDraft(null)}>
-            {t`Cancel`}
-          </Button>
-          <Button
-            variant={ButtonVariant.Primary}
-            onClick={() => {
-              play.change({ notes: draft || null });
-              setDraft(null);
-            }}
-          >
-            {t`Save`}
-          </Button>
+          <AppThemeScope>
+            <Button variant={ButtonVariant.Ghost} onClick={() => setDraft(null)}>
+              {t`Cancel`}
+            </Button>
+            <Button
+              variant={ButtonVariant.Primary}
+              onClick={() => {
+                play.change({ notes: draft || null });
+                setDraft(null);
+              }}
+            >
+              {t`Save`}
+            </Button>
+          </AppThemeScope>
         </NotesActions>
       </NotesRoot>
     );
@@ -45,7 +47,9 @@ export function NotesWidget({ character, label }: WidgetProps) {
       {notes ? <MarkdownText>{notes}</MarkdownText> : <Text color={TextColor.Muted}>{t`No notes yet.`}</Text>}
       {play && (
         <NotesActions>
-          <Button onClick={() => setDraft(notes)}>{notes ? t`Edit notes` : t`Write notes`}</Button>
+          <AppThemeScope>
+            <Button onClick={() => setDraft(notes)}>{notes ? t`Edit notes` : t`Write notes`}</Button>
+          </AppThemeScope>
         </NotesActions>
       )}
     </NotesRoot>

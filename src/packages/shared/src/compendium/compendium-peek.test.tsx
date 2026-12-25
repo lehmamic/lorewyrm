@@ -19,6 +19,7 @@ import {
 import { findDetails, queryDetails } from '../test/find-details';
 import { renderApp } from '../test/render-app';
 import { createTestPluginHost } from '../test/test-plugin-host';
+import { scopeOf, testTheme } from '../test/themed-plugin';
 
 async function openPeek(
   entry: EntryFixture,
@@ -173,5 +174,20 @@ describe('compendium peek', () => {
 
     expect(await peek.findByText('1d10 Fire')).toBeInTheDocument();
     expect(peek.queryByRole('button', { name: /^Roll/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('compendium peek of a rule system with a theme', () => {
+  it('shows the entry in the theme and the head of the panel outside', async () => {
+    const { peek } = await openPeek({ ...caveToad, theme: JSON.stringify(testTheme) });
+
+    expect(scopeOf(peek.getByRole('list', { name: 'Abilities' }))).not.toBeNull();
+    expect(scopeOf(peek.getByRole('link', { name: 'Open' }))).toBeNull();
+  });
+
+  it('has no scope without a theme', async () => {
+    const { peek } = await openPeek(caveToad);
+
+    expect(scopeOf(peek.getByRole('list', { name: 'Abilities' }))).toBeNull();
   });
 });

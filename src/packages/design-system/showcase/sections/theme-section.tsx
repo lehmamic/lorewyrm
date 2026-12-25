@@ -1,5 +1,6 @@
 import {
   Alert,
+  AppThemeScope,
   Button,
   ButtonVariant,
   Card,
@@ -14,6 +15,7 @@ import {
   DialogTrigger,
   Heading,
   HeadingFont,
+  MarkdownView,
   Select,
   ThemeScope,
   Tone,
@@ -30,7 +32,7 @@ export function ThemeSection() {
     <Section id="theme">
       <SectionTitle>Theme Scope</SectionTitle>
       <Example>
-        <ExampleTitle>A campaign with its own accent and serif headings</ExampleTitle>
+        <ExampleTitle>A display of a rule system with its own accent, surface, lines and serif headings</ExampleTitle>
         <ThemeScope tokens={campaignTokens[resolvedTheme]} headingFont={HeadingFont.Serif}>
           <ScopeFrame>
             <Stack>
@@ -41,6 +43,7 @@ export function ThemeSection() {
                   <CardDescription>The party reached the harbour.</CardDescription>
                 </CardHeader>
               </Card>
+              <MarkdownView>{'## Header line\n\n| Item | Value |\n| --- | --- |\n| Torch | 1 |\n\n---'}</MarkdownView>
               <Alert tone={Tone.Danger} title="Danger stays apart from a red accent through its icon." />
               <Row>
                 <Button variant={ButtonVariant.Primary}>Continue</Button>
@@ -64,6 +67,19 @@ export function ThemeSection() {
                     </DialogHeader>
                   </DialogContent>
                 </Dialog>
+                <AppThemeScope>
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button variant={ButtonVariant.Ghost}>Action of the app</Button>
+                    </DialogTrigger>
+                    <DialogContent closeLabel="Close">
+                      <DialogHeader>
+                        <DialogTitle>Back to the look of the app</DialogTitle>
+                        <DialogDescription>An action of the app keeps the neutral tokens.</DialogDescription>
+                      </DialogHeader>
+                    </DialogContent>
+                  </Dialog>
+                </AppThemeScope>
               </Row>
             </Stack>
           </ScopeFrame>

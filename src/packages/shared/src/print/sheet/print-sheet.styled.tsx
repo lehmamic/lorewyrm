@@ -7,7 +7,7 @@ export const PrintPartRoot = styled.div<{ $height: string }>`
   min-height: 0;
 
   & + & {
-    border-top: calc(var(--print-unit) * 0.5) solid var(--print-line-strong);
+    border-top: calc(var(--print-unit) * 0.5) solid var(--print-frame-border);
   }
 `;
 
@@ -31,9 +31,12 @@ export const PrintRestBlock = styled.section`
 
 export const PrintRestTitle = styled.h2`
   margin: 0 0 calc(var(--print-unit) * 4);
+  padding: var(--print-header-padding, 0);
   padding-bottom: calc(var(--print-unit) * 2);
-  border-bottom: calc(var(--print-unit) * 0.75) solid var(--print-ink);
-  color: var(--print-ink);
+  border-bottom: calc(var(--print-unit) * 0.75) solid var(--print-title-line);
+  background: var(--print-header-bg, transparent);
+  color: var(--print-header-text, var(--print-ink));
+  font-family: var(--print-heading-font);
   font-size: calc(var(--print-unit) * 9);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
@@ -78,8 +81,11 @@ export const PrintFallbackRoot = styled.section`
 
 export const PrintFallbackTitle = styled.h2`
   margin: 0 0 var(--print-space-md);
+  padding: var(--print-header-padding, 0);
   column-span: all;
-  color: var(--print-ink);
+  background: var(--print-header-bg, transparent);
+  color: var(--print-header-text, var(--print-ink));
+  font-family: var(--print-heading-font);
   font-size: var(--font-size-xl);
   line-height: var(--line-height-tight);
 `;
@@ -97,7 +103,7 @@ export const PrintFallbackFact = styled.div`
   justify-content: space-between;
   gap: var(--print-space-md);
   padding: var(--print-space-xs) 0;
-  border-bottom: var(--border-width) solid var(--print-fill);
+  border-bottom: var(--border-width) solid var(--print-row-line);
   break-inside: avoid;
 
   & > dt {

@@ -29,12 +29,12 @@ export const PrintTableRow = styled.tr`
 export const PrintTableCell = styled.td<{ $height: number }>`
   height: calc(var(--print-unit) * ${({ $height }) => $height});
   padding: 0 calc(var(--print-unit) * 2);
-  border-bottom: calc(var(--print-unit) * 0.5) solid var(--print-line);
+  border-bottom: calc(var(--print-unit) * 0.5) solid var(--print-divider);
   vertical-align: middle;
   overflow-wrap: anywhere;
 
   & + & {
-    border-left: calc(var(--print-unit) * 0.5) solid var(--print-line);
+    border-left: calc(var(--print-unit) * 0.5) solid var(--print-divider);
   }
 `;
 

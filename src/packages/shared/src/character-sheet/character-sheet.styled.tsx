@@ -96,7 +96,7 @@ export const SheetSide = styled.aside`
 
 export const SheetAttribution = styled.footer`
   padding-top: var(--space-4);
-  border-top: var(--border-width) solid var(--border);
+  border-top: var(--border-width) solid var(--divider);
   color: var(--muted);
   font-size: var(--font-size-xs);
 `;

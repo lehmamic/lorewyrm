@@ -24,6 +24,20 @@
   --print-font-size-lg: 9.5pt;
 }
 
+:root,
+:root [data-app-theme] {
+  --print-frame-border: var(--print-line-strong);
+  --print-card-border: var(--print-line);
+  --print-title-line: var(--print-ink);
+  --print-divider: var(--print-line);
+  --print-divider-strong: var(--print-line-strong);
+  --print-row-line: var(--print-fill);
+  --print-header-bg: initial;
+  --print-header-text: initial;
+  --print-header-padding: initial;
+  --print-heading-font: var(--font-sans);
+}
+
 @page {
   margin: 7mm;
 }

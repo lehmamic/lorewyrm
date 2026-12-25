@@ -29,7 +29,7 @@ function draft(offered: StepOptions, rest: Partial<CharacterDraft> = {}): Charac
   return { systemId: 'demo', values: {}, choices: {}, entries: [], data: { offered }, ...rest } as CharacterDraft;
 }
 
-function check(script: string, character: CharacterDraft, api = '1.18'): StepIssue[] {
+function check(script: string, character: CharacterDraft, api = '1.19'): StepIssue[] {
   const host = createFakeHost();
   host.load(scriptBundle('demo', script, api));
   return host.call('demo', 'validateStep', { workflow: 'create', step: 'training', character }) as StepIssue[];
@@ -98,6 +98,6 @@ describe('limits in validateStep', () => {
       validateStep() { return []; },
     });`;
 
-    expect(check(script, draft(atMost(0, 'stealth'), two), '1.17')).toEqual([]);
+    expect(check(script, draft(atMost(0, 'stealth'), two), '1.18')).toEqual([]);
   });
 });

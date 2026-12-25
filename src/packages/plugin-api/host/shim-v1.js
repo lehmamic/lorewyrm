@@ -29,7 +29,7 @@ __shims['1'] = (function () {
   }
 
   var host = Object.freeze({
-    apiVersion: '1.18',
+    apiVersion: '1.19',
     get locale() {
       return __primitives.locale();
     },
@@ -41,7 +41,7 @@ __shims['1'] = (function () {
     },
   });
 
-  var limitsSinceMinor = 18;
+  var limitsSinceMinor = 19;
   var requiredHooks = ['deriveStats', 'resolveRoll'];
   var optionalHooks = [
     'validateChoices',
@@ -162,7 +162,7 @@ __shims['1'] = (function () {
   }
 
   return {
-    minor: 18,
+    minor: 19,
     host: host,
     validate: validate,
     operations: {

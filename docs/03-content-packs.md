@@ -50,7 +50,7 @@ A choice and each of its fixed options take a `description` next to the `label`,
   "options": [{ "id": "oath", "label": { "en": "Oath" }, "description": { "en": "You swore to keep it burning." } }] }
 ```
 
-This needs plugin API 1.18. Locks and texts that depend on the character come from a rule plugin, not from a pack.
+This needs plugin API 1.19. Locks and texts that depend on the character come from a rule plugin, not from a pack.
 
 ### Rename an entry
 

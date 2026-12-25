@@ -14,7 +14,8 @@
 }
 
 :root,
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+:root [data-app-theme] {
   --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.2);
   --shadow-sm: 0 2px 8px rgb(0 0 0 / 0.28);
   --shadow-md: 0 10px 30px rgb(0 0 0 / 0.45), 0 1px 0 rgb(255 255 255 / 0.03) inset;
@@ -25,7 +26,8 @@
   --shadow-popover-accent: var(--shadow-popover), 0 24px 60px -24px rgb(59 130 246 / 0.45);
 }
 
-:root[data-theme='light'] {
+:root[data-theme='light'],
+:root[data-theme='light'] [data-app-theme] {
   --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.06);
   --shadow-sm: 0 2px 8px rgb(15 23 42 / 0.08);
   --shadow-md: 0 10px 30px rgb(15 23 42 / 0.12);

@@ -1,7 +1,11 @@
 import {
+  type AgentImageRequest,
+  type AgentImageShape,
+  agentImageShapes,
   type AgentJobKind,
   agentJobKinds,
   type AgentJobRequest,
+  maximumPromptLength,
   type StartSessionRequest,
   type TerminalSize,
 } from '../../preload/agent-api';
@@ -12,7 +16,6 @@ import type { StudioAgents } from './studio-agents';
 
 export type HandleIpc = (channel: string, handler: (...args: unknown[]) => unknown) => void;
 
-const maximumPromptLength = 10_000;
 const maximumInputLength = 100_000;
 const maximumSettingsLength = 10;
 
@@ -55,6 +58,15 @@ function isJobRequest(value: unknown): value is AgentJobRequest {
   );
 }
 
+function isImageRequest(value: unknown): value is AgentImageRequest {
+  const request = value as AgentImageRequest | null;
+  return (
+    agentImageShapes.includes(request?.shape as AgentImageShape) &&
+    isText(maximumPromptLength)(request?.prompt) &&
+    request.prompt.trim() !== ''
+  );
+}
+
 const isList = (value: unknown): value is unknown[] => Array.isArray(value) && value.length <= maximumSettingsLength;
 
 export function registerAgentIpc(handle: HandleIpc, agents: StudioAgents): void {
@@ -93,5 +105,6 @@ export function registerAgentIpc(handle: HandleIpc, agents: StudioAgents): void 
   on('sessions:output', (id) => sessions.output(valid(id, isSessionId)));
 
   on('jobs:run', (request) => agents.runJob(valid(request, isJobRequest)));
+  on('jobs:make-image', (request) => agents.makeImage(valid(request, isImageRequest)));
   on('jobs:cancel', () => agents.cancelJob());
 }

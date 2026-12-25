@@ -72,6 +72,9 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.
 
+`character-pictures` also covers, in the Studio and on macOS only, generating a picture: prompt, what stays out of it, preview, stop, failure,
+accept, and the explanation when no agent can.
+
 Not mapped, and why:
 
 - Menus and notifications of the system: no step reaches them.

@@ -14,6 +14,7 @@ import {
   parseCall,
   parseRefused,
   type PathPart,
+  readAgentPrompt,
 } from './api-steps.ts';
 import { CliError, didYouMean, script as cliScript } from './cli.ts';
 import { repository } from './instance.ts';
@@ -403,6 +404,24 @@ function describePictures(element: Locator): Promise<string[]> {
   );
 }
 
+function isCut(element: Locator): Promise<boolean> {
+  return element.evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    const hides = (overflow: string) => overflow === 'hidden' || overflow === 'clip';
+    for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+      const { overflowX, overflowY } = getComputedStyle(parent);
+      const frame = parent.getBoundingClientRect();
+      if (
+        (hides(overflowX) && (box.left < frame.left - 1 || box.right > frame.right + 1)) ||
+        (hides(overflowY) && (box.top < frame.top - 1 || box.bottom > frame.bottom + 1))
+      ) {
+        return true;
+      }
+    }
+    return false;
+  });
+}
+
 function parsePicture(tokens: string[]): Run {
   const target = takeTarget(tokens, 1);
   const expected = takeExpected(tokens);
@@ -577,6 +596,21 @@ export const verbs: Record<string, Verb> = {
     summary: 'waits until it is not on the page',
     parse: onTarget((target) => expect(target).toHaveCount(0, { timeout })),
   },
+  disabled: {
+    group: 'Check',
+    usage: 'disabled <element>',
+    summary: 'waits until it cannot be used',
+    parse: onTarget((target) => expect(target).toBeDisabled({ timeout })),
+  },
+  uncut: {
+    group: 'Check',
+    usage: 'uncut <element>',
+    summary: 'waits until no frame around it cuts a part of it off',
+    parse: onTarget(async (target) => {
+      await expect(target).toBeVisible({ timeout });
+      await expect.poll(() => isCut(target), { timeout, message: 'A frame around it cuts it off' }).toBe(false);
+    }),
+  },
   text: {
     group: 'Check',
     usage: 'text <element> <expected>',
@@ -642,6 +676,16 @@ export const verbs: Record<string, Verb> = {
     usage: 'agent <tool> [<json>]',
     summary: 'calls a tool as the running agent of the Studio, also those that steer the app',
     parseApi: parseCall('agent'),
+  },
+  prompt: {
+    group: 'Call the server',
+    only: 'studio',
+    usage: 'prompt',
+    summary: 'the last prompt the stand-in got for a picture, for "answer" and "lacks"',
+    parseApi: (rest) => {
+      takeOnly(rest, () => undefined);
+      return readAgentPrompt;
+    },
   },
   http: {
     group: 'Call the server',
@@ -897,6 +941,7 @@ export async function runSteps(stepContext: StepContext, steps: Step[]): Promise
   const context = {
     ...stepContext,
     agent: surface?.agent,
+    agentPrompt: surface?.agentPrompt,
     page: surface?.page,
     recorder: surface?.recorder,
   } as PageContext;

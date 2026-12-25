@@ -12,6 +12,7 @@ shell and the settings. The apps (`src/web`, `src/studio/src/renderer`) render `
   createPluginHost={createWorkerPluginHost}
   platform={platform}
   settingsExtensions={[agentSettingsExtension]}
+  imageGenerator={StudioImageGenerator}
   loadMessages={loadStudioMessages}
 />
 ```

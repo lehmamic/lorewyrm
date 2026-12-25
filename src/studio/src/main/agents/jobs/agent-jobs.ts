@@ -1,14 +1,16 @@
 import { randomUUID } from 'node:crypto';
 
-import { AgentFailure, type AgentSettings } from '../../../preload/agent-api';
-import type { AgentAdapter, JobReply } from '../agent-adapter';
+import { AgentFailure, type AgentImageResult, type AgentSettings } from '../../../preload/agent-api';
+import type { AgentAdapter, AgentLaunch, ImageMaker, JobEnd, JobReply, McpAccess } from '../agent-adapter';
 import type { McpProxy } from '../mcp-proxy';
 import type { Programs } from '../programs';
-import type { SessionFolders } from '../session-folders';
+import type { SessionFolder, SessionFolders } from '../session-folders';
 import { type RunningProcess, type StartProcess, startProcess } from '../setup/start-process';
 
 export const jobTimeoutMs = 5 * 60_000;
 const maximumOutputLength = 5 * 1024 * 1024;
+// An agent names its session first, and the clean-up needs that name however much follows
+export const keptStartLength = 64 * 1024;
 
 export type JobOrder = {
   adapter: AgentAdapter;
@@ -19,11 +21,41 @@ export type JobOrder = {
   hasTools: boolean;
 };
 
-const failed = (failure: AgentFailure): JobReply => ({ text: null, failure });
+export type ImageOrder = Omit<JobOrder, 'hasTools'> & { images: ImageMaker };
+
+type Work<Reply> = {
+  adapter: AgentAdapter;
+  hasTools: boolean;
+  launch: (folder: SessionFolder, mcp: McpAccess | undefined) => Promise<AgentLaunch>;
+  conclude: (end: JobEnd, stopped: AgentFailure | null) => Reply | Promise<Reply>;
+  failed: (failure: AgentFailure) => Reply;
+};
+
+type Ending = { end: JobEnd; stopped: AgentFailure | null };
+
+const failedJob = (failure: AgentFailure): JobReply => ({ text: null, failure });
+const failedImage = (failure: AgentFailure): AgentImageResult => ({ image: null, failure });
+
+function collector() {
+  let start = '';
+  let rest = '';
+  let isCut = false;
+  return {
+    add(text: string) {
+      const free = keptStartLength - start.length;
+      start += text.slice(0, free);
+      const more = rest + text.slice(free);
+      isCut ||= more.length > maximumOutputLength;
+      rest = more.slice(-maximumOutputLength);
+    },
+    text: () => (isCut ? `${start}\n${rest}` : start + rest),
+  };
+}
 
 export class AgentJobs {
   private isBusy = false;
   private stop: ((failure: AgentFailure) => void) | null = null;
+  private current: Promise<unknown> = Promise.resolve();
 
   constructor(
     private readonly folders: SessionFolders,
@@ -40,11 +72,51 @@ export class AgentJobs {
     this.stop?.(AgentFailure.Cancelled);
   }
 
-  async run(order: JobOrder): Promise<JobReply> {
+  async settled(): Promise<void> {
+    await this.current;
+  }
+
+  run({ adapter, program, settings, instructions, prompt, hasTools }: JobOrder): Promise<JobReply> {
+    const { model, effort } = settings;
+    return this.runAlone({
+      adapter,
+      hasTools,
+      launch: (folder, mcp) => adapter.job({ program, folder, instructions, prompt, model, effort, mcp }),
+      conclude: (end, stopped) => (stopped ? failedJob(stopped) : adapter.readJob(end)),
+      failed: failedJob,
+    });
+  }
+
+  makeImage({ adapter, images, program, settings, instructions, prompt }: ImageOrder): Promise<AgentImageResult> {
+    const { model, effort } = settings;
+    return this.runAlone({
+      adapter,
+      hasTools: false,
+      launch: (folder) => images.launch({ program, folder, instructions, prompt, model, effort }),
+      conclude: async (end, stopped) => {
+        try {
+          return stopped ? failedImage(stopped) : await images.read(end);
+        } finally {
+          await images.clear(end).catch((error: unknown) => {
+            console.error(`The picture of the agent ${adapter.id} could not be removed`, error);
+          });
+        }
+      },
+      failed: failedImage,
+    });
+  }
+
+  private runAlone<Reply>(work: Work<Reply>): Promise<Reply> {
     if (this.isBusy) {
-      return failed(AgentFailure.Busy);
+      return Promise.resolve(work.failed(AgentFailure.Busy));
     }
     this.isBusy = true;
+    const reply = this.carryOut(work);
+    this.current = reply;
+    return reply;
+  }
+
+  private async carryOut<Reply>({ adapter, hasTools, launch, conclude, failed }: Work<Reply>): Promise<Reply> {
     const id = randomUUID();
     let wasCancelled = false;
     this.stop = () => {
@@ -52,13 +124,15 @@ export class AgentJobs {
     };
     try {
       const folder = await this.folders.openPrivate(id);
-      const mcp = order.hasTools ? await this.proxy.open(id, { isReadOnly: true }) : undefined;
-      const { adapter, program, settings, instructions, prompt } = order;
-      const { model, effort } = settings;
-      const launch = await adapter.job({ program, folder, instructions, prompt, model, effort, mcp });
-      return wasCancelled ? failed(AgentFailure.Cancelled) : await this.execute(adapter, launch);
+      const mcp = hasTools ? await this.proxy.open(id, { isReadOnly: true }) : undefined;
+      const command = await launch(folder, mcp);
+      if (wasCancelled) {
+        return failed(AgentFailure.Cancelled);
+      }
+      const { end, stopped } = await this.execute(command);
+      return await conclude(end, stopped);
     } catch (error) {
-      console.error(`The job of the agent ${order.adapter.id} did not start`, error);
+      console.error(`The job of the agent ${adapter.id} failed`, error);
       return failed(AgentFailure.Failed);
     } finally {
       this.stop = null;
@@ -68,24 +142,20 @@ export class AgentJobs {
     }
   }
 
-  private execute(adapter: AgentAdapter, launch: Awaited<ReturnType<AgentAdapter['job']>>): Promise<JobReply> {
+  private execute(launch: AgentLaunch): Promise<Ending> {
     return new Promise((resolve) => {
-      let out = '';
-      let error = '';
+      const out = collector();
+      const error = collector();
       let stopped: AgentFailure | null = null;
       const child: RunningProcess = this.start(
         { file: launch.file, args: launch.args },
         { env: launch.env, cwd: launch.cwd, platform: this.programs.platform },
         {
-          onOutput: (text) => {
-            out = (out + text).slice(-maximumOutputLength);
-          },
-          onErrorOutput: (text) => {
-            error = (error + text).slice(-maximumOutputLength);
-          },
+          onOutput: out.add,
+          onErrorOutput: error.add,
           onExit: (code) => {
             clearTimeout(timer);
-            resolve(stopped ? failed(stopped) : adapter.readJob({ code, out, error }));
+            resolve({ end: { code, out: out.text(), error: error.text() }, stopped });
           },
         },
       );

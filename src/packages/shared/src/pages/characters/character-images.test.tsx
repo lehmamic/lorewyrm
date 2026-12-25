@@ -4,15 +4,18 @@ import { RelayEnvironmentProvider } from 'react-relay';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { TooltipProvider } from '@lorewyrm/design-system';
+import { DialogDescription, DialogTitle, TooltipProvider } from '@lorewyrm/design-system';
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
 import { CharacterPeek } from '../../characters/character-peek';
+import type { ImageGeneratorProps } from '../../images/image-generator-context';
 import type { PreparedImage, PrepareImageOptions } from '../../images/prepare-image';
 import { PlatformProvider } from '../../platform/platform-context';
 import { createRelayEnvironment } from '../../relay/create-relay-environment';
 import { SideToolsProvider } from '../../side-tools/side-tools-provider';
 import {
+  type ArticleFixture,
+  articleFixture,
   type CharacterFixture,
   characterFixture,
   characterImagesFixture,
@@ -22,6 +25,7 @@ import { createCharacterMutations } from '../../test/character-api';
 import { loadImagesAtOnce } from '../../test/loaded-images';
 import { Providers, renderApp } from '../../test/render-app';
 import { createTestPlatform } from '../../test/test-platform';
+import { rulePluginFixture } from '../../test/test-plugin-host';
 
 const prepareImage = vi.hoisted(() => vi.fn<(file: File, options?: PrepareImageOptions) => Promise<PreparedImage>>());
 
@@ -35,13 +39,32 @@ const png = () => new File(['x'], 'aria.png', { type: 'image/png' });
 const aria = (images = characterImagesFixture()) =>
   characterFixture({ name: 'Aria Thorn', status: 'ACTIVE', currentCampaign: null, assignments: [], images });
 
-function setUp(path: string, characters: CharacterFixture[]) {
+function StubGenerator({ shape, initialPrompt, onAccept, onClose }: ImageGeneratorProps) {
+  return (
+    <>
+      <DialogTitle>{`Stub for ${shape}`}</DialogTitle>
+      <DialogDescription>{initialPrompt}</DialogDescription>
+      <button type="button" onClick={() => onAccept(png())}>
+        Take it
+      </button>
+      <button type="button" onClick={onClose}>
+        Drop it
+      </button>
+    </>
+  );
+}
+
+type SetUpOptions = { articles?: ArticleFixture[]; imageGenerator?: typeof StubGenerator };
+
+function setUp(path: string, characters: CharacterFixture[], { articles, imageGenerator }: SetUpOptions = {}) {
   const mutations = createCharacterMutations([], { systemId: 'dnd-2024', level: 1 } as never, null, characters);
   let uploads = 0;
   const app = renderApp({
     path,
+    imageGenerator,
     fetchGraphQL: createFixtureApi({
       characters,
+      articles,
       onMutation: (name, variables) =>
         name === 'useUploadImageMutation'
           ? { uploadImage: { imageId: `upload-${++uploads}`, errors: null } }
@@ -202,5 +225,137 @@ describe('avatar and cover of a character', () => {
     );
 
     await waitFor(() => expect(document.querySelector('img[src="/images/avatar-1"]')).toBeInTheDocument());
+  });
+});
+
+const label = (en: string) => ({ en });
+
+const emberfall = rulePluginFixture({
+  manifest: { id: 'emberfall', version: '1.0.0' },
+  script: '',
+  pack: {
+    entries: [{ id: 'emberfall:kin:moss', type: 'kin', name: label('Mossfolk') }],
+    workflows: [
+      {
+        id: 'create',
+        kind: 'create',
+        label: label('Create'),
+        steps: [
+          { id: 'kin', kind: 'select-entry', label: label('Kin'), entries: { types: ['kin'] } },
+          { id: 'tale', kind: 'text', label: label('Tale'), fields: [{ id: 'story', label: label('Story') }] },
+        ],
+      },
+    ],
+  },
+} as never);
+
+const emberfallState = JSON.stringify({
+  systemId: 'emberfall',
+  level: 2,
+  values: {},
+  choices: {},
+  entries: [{ id: 'emberfall:kin:moss' }],
+  data: { details: { story: 'Grew up under the old bridge.' } },
+});
+
+describe('generating a picture of a character', () => {
+  const generator = { imageGenerator: StubGenerator };
+  const withPlugin = (overrides: Partial<Record<string, unknown>> = {}) =>
+    characterFixture({
+      name: 'Aria Thorn',
+      status: 'ACTIVE',
+      currentCampaign: null,
+      assignments: [],
+      draft: null,
+      state: emberfallState,
+      play: JSON.stringify({ notes: 'Owes the guild money.' }),
+      rulePlugin: emberfall,
+      ...overrides,
+    });
+
+  it('has no button without a generator', async () => {
+    const { user } = setUp('/characters', [aria()]);
+    const dialog = await openDialog(user);
+
+    expect(within(dialog).queryByRole('button', { name: /Generate/ })).not.toBeInTheDocument();
+  });
+
+  it('fills the prompt from the character and leaves out the notes of play', async () => {
+    const { user } = setUp('/characters', [withPlugin()], generator);
+    const dialog = await openDialog(user);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Generate avatar' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Stub for square' })).toHaveAccessibleDescription(
+      'A portrait of this character from a tabletop role-playing game.\nName: Aria Thorn\nKin: Mossfolk\nLevel: 2\nStory: Grew up under the old bridge.',
+    );
+  });
+
+  it.each([
+    ['DRAFT', 'Kin: Mossfolk\nLevel: 2'],
+    ['PUBLISHED', 'Name: Vex\nKin: Mossfolk\nLevel: 2\nAppearance: A grey cloak.\nBackground: Sells maps.'],
+  ])('takes only public texts for the character of an NPC with an article in %s', async (status, expected) => {
+    const npc = { appearance: 'A grey cloak.', background: 'Sells maps.', secret: 'Spies for the duke.' };
+    const article = articleFixture({ id: 'vex', name: 'Vex', category: 'PERSON', status, npc });
+    const { user } = setUp('/characters/character-1', [withPlugin({ name: 'Vex the traitor', npcArticleId: 'vex' })], {
+      ...generator,
+      articles: [article],
+    });
+    await user.click(await screen.findByRole('button', { name: 'Actions for Vex the traitor' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Avatar and cover…' }));
+
+    await user.click(await screen.findByRole('button', { name: 'Generate cover' }));
+
+    const shown = await screen.findByRole('dialog', { name: 'Stub for wide' });
+    expect(shown).toHaveAccessibleDescription(
+      `A wide cover picture of this character from a tabletop role-playing game.\n${expected}`,
+    );
+  });
+
+  it('takes an accepted avatar to the section and uploads it from there', async () => {
+    const { user, calls } = setUp('/characters', [aria()], generator);
+    const dialog = await openDialog(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Generate avatar' }));
+
+    await user.click(await screen.findByRole('button', { name: 'Take it' }));
+    await user.click(await screen.findByRole('button', { name: 'Use section' }));
+    await user.click(await screen.findByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(calls).toEqual([
+        {
+          name: 'changeCharacterImages',
+          input: { id: 'character-1', images: { avatarImageId: 'upload-1', coverImageId: null } },
+        },
+      ]),
+    );
+  });
+
+  it('uploads an accepted cover at once and changes the character only on save', async () => {
+    const { user, calls } = setUp('/characters', [aria()], generator);
+    const dialog = await openDialog(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Generate cover' }));
+    expect(prepareImage).not.toHaveBeenCalled();
+
+    await user.click(await screen.findByRole('button', { name: 'Take it' }));
+
+    expect(await screen.findByRole('button', { name: 'Replace cover' })).toBeInTheDocument();
+    expect(calls).toEqual([]);
+  });
+
+  it('keeps the draft on discard, stays open on a click beside it and returns to the button', async () => {
+    const { user, calls } = setUp('/characters', [aria(characterImagesFixture('avatar-1', 'cover-1'))], generator);
+    const dialog = await openDialog(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Remove avatar' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Generate cover' }));
+    await screen.findByRole('button', { name: 'Drop it' });
+
+    fireEvent.pointerDown(document.body);
+    await user.click(screen.getByRole('button', { name: 'Drop it' }));
+
+    expect(screen.getByRole('button', { name: 'Choose avatar' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Generate cover' })).toHaveFocus();
+    expect(prepareImage).not.toHaveBeenCalled();
+    expect(calls).toEqual([]);
   });
 });

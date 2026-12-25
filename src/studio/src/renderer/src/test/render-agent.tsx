@@ -37,6 +37,7 @@ export function agentView(id: AgentView['id'], changes: Partial<AgentView> = {})
     canUpdateInApp: true,
     hasUsage: false,
     canWorkWithoutFiles: true,
+    canMakeImages: false,
     models: [{ id: 'sonnet', label: 'Sonnet' }],
     efforts: [],
     settings: { id, isEnabled: true, files: 'off', hasWeb: false },
@@ -54,7 +55,7 @@ export const readyClaude = agentView('claude', {
 
 export function agentsView(changes: Partial<AgentsView> = {}): AgentsView {
   const agents = agentIds.map((id) => (id === 'claude' ? readyClaude : agentView(id)));
-  return { agents, defaultId: 'claude', job: null, ...changes };
+  return { agents, defaultId: 'claude', imageAgentId: null, job: null, ...changes };
 }
 
 export const agentSession = (changes: Partial<AgentSession> = {}): AgentSession => ({
@@ -96,7 +97,11 @@ export function fakeApi(view = agentsView(), sessions: AgentSession[] = []) {
       restore: done(),
       output: vi.fn(() => Promise.resolve({ data: '', end: 0 })),
     },
-    jobs: { run: vi.fn(() => Promise.resolve({ text: '**Done**', failure: null })), cancel: done() },
+    jobs: {
+      run: vi.fn(() => Promise.resolve({ text: '**Done**', failure: null })),
+      makeImage: vi.fn(() => Promise.resolve({ image: new Uint8Array([1]), failure: null })),
+      cancel: done(),
+    },
     onEvent: vi.fn((listener: (event: AgentEvent) => void) => {
       listeners.add(listener);
       return () => listeners.delete(listener);

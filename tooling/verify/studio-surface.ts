@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import {
   appendFileSync,
+  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -23,6 +25,9 @@ import type { Surface } from './surface.ts';
 
 // Fixed in src/studio/src/main/studio-config.ts, because Keycloak only accepts known addresses.
 const signInPort = 47_813;
+
+const standInPictures = 20;
+const standInPicture = join(studioRoot, 'build/icon.png');
 
 type StudioOptions = {
   person: Person;
@@ -57,6 +62,21 @@ async function findAgent(userData: string): Promise<McpClient[]> {
   return Object.values(mcpServers).map(({ url, headers }) =>
     createMcpClient((init) => fetch(url, { ...init, headers: { ...init.headers, ...headers } })),
   );
+}
+
+export function prepareStandInPictures(userData: string): void {
+  const pictures = join(userData, 'agents/codex/generated_images');
+  mkdirSync(pictures, { recursive: true, mode: 0o700 });
+  for (let left = readdirSync(pictures).length; left < standInPictures; left += 1) {
+    const folder = join(pictures, randomUUID());
+    mkdirSync(folder);
+    copyFileSync(standInPicture, join(folder, 'picture.png'));
+  }
+}
+
+export function readStandInPrompt(userData: string): string | undefined {
+  const file = join(userData, 'agents/codex/verify-prompt.txt');
+  return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
 }
 
 function isPortFree(port: number): Promise<boolean> {
@@ -101,6 +121,7 @@ export async function openStudioSurface(
   const { person, issuer, serverUrl, webUrl, userData, downloads, log, update } = options;
   expectDisplay();
   mkdirSync(userData, { recursive: true });
+  prepareStandInPictures(userData);
   const restoreUpdateSettings = update ? switchOffAutomaticUpdates(userData) : undefined;
   const { ELECTRON_RENDERER_URL: _, DM_STUDIO_UPDATE_FAKE: __, ...environment } = process.env;
   const app = await electron.launch({
@@ -177,6 +198,7 @@ export async function openStudioSurface(
       await page.context().setOffline(isOffline);
     },
     agent: () => findAgent(userData),
+    agentPrompt: () => readStandInPrompt(userData),
     prepareSignIn: () => waitForFreeSignInPort(),
     // Done by studio-stand-ins.cjs, when the Studio opens the browser.
     chooseIdentity: async () => undefined,

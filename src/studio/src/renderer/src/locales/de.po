@@ -15,6 +15,34 @@ msgstr "{allowed}. F6 verlässt das Terminal."
 msgid "{allowed}. New sessions share the folder ~/.lorewyrm. F6 leaves the terminal."
 msgstr "{allowed}. Neue Sitzungen teilen sich den Ordner ~/.lorewyrm. F6 verlässt das Terminal."
 
+#: src/studio/src/renderer/src/images/use-unavailable-text.ts
+msgid "{label} can make pictures, but it is not installed. Install it under Settings > Agent."
+msgstr "{label} kann Bilder erzeugen, ist aber nicht installiert. Installiere es unter Einstellungen > Agent."
+
+#: src/studio/src/renderer/src/images/use-unavailable-text.ts
+msgid "{label} can make pictures, but it is not logged in. Log in under Settings > Agent."
+msgstr "{label} kann Bilder erzeugen, ist aber nicht angemeldet. Melde dich unter Einstellungen > Agent an."
+
+#: src/studio/src/renderer/src/images/use-unavailable-text.ts
+msgid "{label} can make pictures, but it is switched off. Switch it on under Settings > Agent."
+msgstr "{label} kann Bilder erzeugen, ist aber ausgeschaltet. Schalte es unter Einstellungen > Agent ein."
+
+#: src/studio/src/renderer/src/images/use-unavailable-text.ts
+msgid "{label} can make pictures, but it is too old. Update it under Settings > Agent."
+msgstr "{label} kann Bilder erzeugen, ist aber zu alt. Aktualisiere es unter Einstellungen > Agent."
+
+#: src/studio/src/renderer/src/images/use-unavailable-text.ts
+msgid "{label} can make pictures, but not on this system."
+msgstr "{label} kann Bilder erzeugen, aber nicht auf diesem System."
+
+#: src/studio/src/renderer/src/images/use-unavailable-text.ts
+msgid "{label} can make pictures. It is still being checked."
+msgstr "{label} kann Bilder erzeugen. Es wird noch geprüft."
+
+#: src/studio/src/renderer/src/images/studio-image-generator.tsx
+msgid "{label} makes the picture. It counts against your account."
+msgstr "{label} erzeugt das Bild. Das zählt auf dein Konto."
+
 #: src/studio/src/renderer/src/settings/agent-test-row.tsx
 msgid "{program} answered after {seconds} seconds."
 msgstr "{program} hat nach {seconds} Sekunden geantwortet."
@@ -39,9 +67,17 @@ msgstr "Eine Änderung wird noch gespeichert. Versuche es gleich noch einmal."
 msgid "A session opens as a terminal. The agent knows this page and sees the same data as you."
 msgstr "Eine Sitzung öffnet sich als Terminal. Der Agent kennt diese Seite und sieht dieselben Daten wie du."
 
+#: src/studio/src/renderer/src/images/studio-image-generator.tsx
+msgid "Accept"
+msgstr "Übernehmen"
+
 #: src/studio/src/renderer/src/settings/agent-access-rows.tsx
 msgid "Access to files"
 msgstr "Zugriff auf Dateien"
+
+#: src/studio/src/renderer/src/images/studio-image-generator.tsx
+msgid "Again"
+msgstr "Nochmals"
 
 #: src/studio/src/renderer/src/agent/agent-panel.tsx
 #: src/studio/src/renderer/src/settings/agent-settings-extension.tsx
@@ -85,6 +121,10 @@ msgstr "Automatisch"
 msgid "Automatic updates"
 msgstr "Automatische Updates"
 
+#: src/studio/src/renderer/src/images/studio-image-generator.tsx
+msgid "Back"
+msgstr "Zurück"
+
 #: src/studio/src/renderer/src/settings/agent-access-rows.tsx
 msgid "Before it changes files outside of ~/.lorewyrm it asks you. A command you approve can also use the network."
 msgstr "Bevor es Dateien ausserhalb von ~/.lorewyrm ändert, fragt es dich. Ein Befehl, den du erlaubst, kann auch das Netzwerk nutzen."
@@ -125,6 +165,10 @@ msgstr "Nach Updates suchen"
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "Check style"
 msgstr "Stil prüfen"
+
+#: src/studio/src/renderer/src/images/studio-image-generator.tsx
+msgid "Check the prompt, then let your agent make the picture."
+msgstr "Prüfe den Prompt und lass dann deinen Agent das Bild erzeugen."
 
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "Checking"
@@ -171,6 +215,14 @@ msgstr "Kopieren hat nicht geklappt"
 msgid "Counts from the next session on."
 msgstr "Gilt ab der nächsten Sitzung."
 
+#: src/studio/src/renderer/src/images/studio-image-generator.tsx
+msgid "Create picture"
+msgstr "Bild erzeugen"
+
+#: src/studio/src/renderer/src/images/studio-image-generator.tsx
+msgid "Discard"
+msgstr "Verwerfen"
+
 #: src/studio/src/renderer/src/agent/agent-panel.tsx
 msgid "Dismiss"
 msgstr "Schliessen"
@@ -214,6 +266,22 @@ msgstr "Dateien überall auf diesem Computer. Gilt ab der nächsten Sitzung."
 #: src/studio/src/renderer/src/settings/agent-program-row.tsx
 msgid "Found at {path}"
 msgstr "Gefunden in {path}"
+
+#: src/studio/src/renderer/src/images/studio-image-generator.tsx
+msgid "Generate avatar"
+msgstr "Avatar generieren"
+
+#: src/studio/src/renderer/src/images/studio-image-generator.tsx
+msgid "Generate cover"
+msgstr "Cover-Bild generieren"
+
+#: src/studio/src/renderer/src/images/studio-image-generator.tsx
+msgid "Generated avatar"
+msgstr "Generierter Avatar"
+
+#: src/studio/src/renderer/src/images/studio-image-generator.tsx
+msgid "Generated cover"
+msgstr "Generiertes Cover-Bild"
 
 #: src/studio/src/renderer/src/settings/agent-model-rows.tsx
 msgid "High"
@@ -340,6 +408,10 @@ msgstr "Kein Web, liest und schreibt Dateien"
 msgid "No web, reads files"
 msgstr "Kein Web, liest Dateien"
 
+#: src/studio/src/renderer/src/images/use-unavailable-text.ts
+msgid "None of the agents can make pictures."
+msgstr "Keiner der Agents kann Bilder erzeugen."
+
 #: src/studio/src/renderer/src/settings/agent-model-rows.tsx
 msgid "Normal"
 msgstr "Normal"
@@ -393,6 +465,14 @@ msgstr "Anderes Modell"
 #: src/studio/src/renderer/src/settings/agent-job-status.tsx
 msgid "Output"
 msgstr "Ausgabe"
+
+#: src/studio/src/renderer/src/images/studio-image-generator.tsx
+msgid "Preview"
+msgstr "Vorschau"
+
+#: src/studio/src/renderer/src/images/studio-image-generator.tsx
+msgid "Prompt"
+msgstr "Prompt"
 
 #: src/studio/src/renderer/src/commands/studio-commands.tsx
 msgid "Question or task for the agent"
@@ -477,6 +557,7 @@ msgid "Stat block"
 msgstr "Statblock"
 
 #: src/studio/src/renderer/src/agent/agent-job-result.tsx
+#: src/studio/src/renderer/src/images/studio-image-generator.tsx
 #: src/studio/src/renderer/src/settings/agent-job-status.tsx
 msgid "Stop"
 msgstr "Stoppen"
@@ -520,6 +601,14 @@ msgid "The account reports no quota."
 msgstr "Das Konto meldet kein Kontingent."
 
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
+msgid "The agent delivered no picture. A free account or a model without pictures can be the reason."
+msgstr "Der Agent hat kein Bild geliefert. Ein Gratis-Konto oder ein Modell ohne Bilder kann der Grund sein."
+
+#: src/studio/src/renderer/src/images/studio-image-generator.tsx
+msgid "The agent is making the picture. This can take a few minutes."
+msgstr "Der Agent erzeugt das Bild. Das kann ein paar Minuten dauern."
+
+#: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "The agent is missing or too old. Look at it under Settings > Agent."
 msgstr "Der Agent fehlt oder ist zu alt. Sieh unter Einstellungen > Agent nach."
 
@@ -543,6 +632,10 @@ msgstr "Der Agent hat mit einem Fehler aufgehört."
 msgid "The agent took too long and was stopped."
 msgstr "Der Agent hat zu lange gebraucht und wurde gestoppt."
 
+#: src/studio/src/renderer/src/images/use-unavailable-text.ts
+msgid "The agents are still being checked."
+msgstr "Die Agents werden noch geprüft."
+
 #: src/studio/src/renderer/src/updates/update-status-row.tsx
 msgid "The download did not work. Try again later."
 msgstr "Der Download hat nicht geklappt. Versuch es später nochmals."
@@ -558,6 +651,10 @@ msgstr "Das Installationsprogramm hat mit einem Fehler aufgehört. Seine Ausgabe
 #: src/studio/src/renderer/src/settings/agent-job-status.tsx
 msgid "The login was not completed."
 msgstr "Die Anmeldung wurde nicht abgeschlossen."
+
+#: src/studio/src/renderer/src/images/studio-image-generator.tsx
+msgid "The prompt is too long. Remove {excess} characters."
+msgstr "Der Prompt ist zu lang. Entferne {excess} Zeichen."
 
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "The quota of your account is used up. Try again later or switch to another agent."
@@ -709,6 +806,10 @@ msgstr "Arbeite mit dem Agent an dieser Seite"
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "World"
 msgstr "Welt"
+
+#: src/studio/src/renderer/src/images/studio-image-generator.tsx
+msgid "Write what the picture should show."
+msgstr "Schreib, was das Bild zeigen soll."
 
 #: src/studio/src/renderer/src/updates/update-status-row.tsx
 msgid "You have the newest version."

@@ -1,6 +1,6 @@
 import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 import { Select as RadixSelect } from 'radix-ui';
-import { type ComponentProps, Fragment, type ReactNode, type Ref } from 'react';
+import { type ComponentProps, Fragment, type PointerEvent, type ReactNode, type Ref } from 'react';
 
 import { usePortalContainer } from '../../theme/portal-container';
 import { ControlSize } from '../core/control-size';
@@ -31,6 +31,7 @@ export function SelectTrigger({
   placeholder,
   invalid,
   children,
+  onPointerDown,
   ...props
 }: SelectTriggerProps) {
   const control = useFieldControl({
@@ -40,8 +41,16 @@ export function SelectTrigger({
     disabled: props.disabled,
   });
 
+  // Radix keeps the browser from focusing the trigger when the mouse opens it.
+  const focusOnMouse = (event: PointerEvent<HTMLButtonElement>) => {
+    onPointerDown?.(event);
+    if (event.pointerType === 'mouse') {
+      event.currentTarget.focus();
+    }
+  };
+
   return (
-    <SelectTriggerRoot data-size={size} {...props} {...control}>
+    <SelectTriggerRoot data-size={size} {...props} {...control} onPointerDown={focusOnMouse}>
       <TriggerValue>{children ?? <RadixSelect.Value placeholder={placeholder} />}</TriggerValue>
       <RadixSelect.Icon asChild>
         <ChevronDown aria-hidden />

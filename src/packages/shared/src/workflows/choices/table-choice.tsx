@@ -5,12 +5,14 @@ import { Button, Field, Select } from '@lorewyrm/design-system';
 
 import { useMeasures } from '../../measures/use-measures';
 import { useLocalize } from '../../rule-engine/use-localize';
+import { OptionCards } from '../option-cards';
+import { optionView, withoutOwned } from '../option-view';
 import { rollDice } from '../roll-dice';
 import { findRow, type TableRow } from '../table-row';
 import { ChoiceActions, ChoiceHint } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
 
-export function TableChoice({ choice, choiceKey, selection, dispatch }: ChoiceProps<'table'>) {
+export function TableChoice({ choice, choiceKey, selection, state, owned, dispatch }: ChoiceProps<'table'>) {
   const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();
@@ -18,10 +20,25 @@ export function TableChoice({ choice, choiceKey, selection, dispatch }: ChoicePr
   const resultId = selection?.options?.[0];
   const labelOf = ({ result }: TableRow) => (result.label ? measures.text(localize(result.label)) : result.id);
   const current = rows.find((row) => row.result.id === resultId);
-  const result = current ? labelOf(current) : '';
   const rolls = selection?.rolls?.join(', ');
   const expression = dice.join(' + ');
-  const results = [...new Map(rows.map((row) => [row.result.id, row])).values()];
+  const picked = resultId ? [resultId] : [];
+  const lockOf = ({ result }: TableRow) => optionView({ id: result.id }, { state, picked: [] }).lockedReason;
+  const refused = selection?.rolls && !resultId ? findRow(rows, selection.rolls) : null;
+  const results = withoutOwned(
+    [...new Map(rows.map((row) => [row.result.id, row])).values()].map((row) => ({
+      id: row.result.id,
+      label: labelOf(row),
+      description: row.result.description && measures.text(localize(row.result.description)),
+      hasDetails: false,
+    })),
+    owned,
+    picked,
+  ).map((option) => optionView(option, { state, picked, replaces: picked }));
+  const needsCards =
+    results.some(({ description, group, lockedReason, confirm }) => description || group || lockedReason || confirm) ||
+    results.some(({ id }) => state?.limits?.some((limit) => limit.options.includes(id)));
+  const pick = (id: string) => dispatch({ type: 'choose', key: choiceKey, selection: { options: [id] } });
 
   const roll = () => {
     const rolled = dice.map((die) => rollDice(die));
@@ -29,8 +46,20 @@ export function TableChoice({ choice, choiceKey, selection, dispatch }: ChoicePr
     dispatch({
       type: 'choose',
       key: choiceKey,
-      selection: { rolls: rolled, options: row ? [row.result.id] : [] },
+      selection: { rolls: rolled, options: row && !lockOf(row) ? [row.result.id] : [] },
     });
+  };
+
+  const statusText = () => {
+    if (refused) {
+      const result = labelOf(refused);
+      return [t`Rolled ${rolls}: ${result} is not chosen.`, lockOf(refused)].filter(Boolean).join(' ');
+    }
+    const result = current ? labelOf(current) : '';
+    if (!rolls) {
+      return result;
+    }
+    return result ? t`Rolled ${rolls}: ${result}` : t`Rolled ${rolls}: no result`;
   };
 
   return (
@@ -39,20 +68,24 @@ export function TableChoice({ choice, choiceKey, selection, dispatch }: ChoicePr
         <Button iconStart={<Dices aria-hidden />} onClick={roll}>
           {rolls ? t`Roll ${expression} again` : t`Roll ${expression}`}
         </Button>
-        <ChoiceHint role="status">
-          {rolls ? (result ? t`Rolled ${rolls}: ${result}` : t`Rolled ${rolls}: no result`) : result}
-        </ChoiceHint>
+        <ChoiceHint role="status">{statusText()}</ChoiceHint>
       </ChoiceActions>
-      {choice.allowPick && (
-        <Field label={t`Or pick a result`}>
-          <Select
-            value={resultId ?? ''}
-            placeholder={t`Pick a result`}
-            options={results.map((row) => ({ value: row.result.id, label: labelOf(row) }))}
-            onValueChange={(id) => dispatch({ type: 'choose', key: choiceKey, selection: { options: [id] } })}
-          />
-        </Field>
-      )}
+      {choice.allowPick &&
+        (needsCards ? (
+          <>
+            <ChoiceHint>{t`Or pick a result`}</ChoiceHint>
+            <OptionCards label={t`Or pick a result`} options={results} value={resultId} onSelect={pick} />
+          </>
+        ) : (
+          <Field label={t`Or pick a result`}>
+            <Select
+              value={resultId ?? ''}
+              placeholder={t`Pick a result`}
+              options={results.map(({ id, label }) => ({ value: id, label }))}
+              onValueChange={pick}
+            />
+          </Field>
+        ))}
     </>
   );
 }

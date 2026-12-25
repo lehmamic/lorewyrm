@@ -1,10 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '../../test/axe';
 import { Field } from './field';
-import { Select } from './select';
+import { Select, SelectRoot, SelectTrigger } from './select';
 
 const options = [
   { value: 'common', label: 'Common' },
@@ -52,6 +52,19 @@ describe('Select', () => {
     await userEvent.click(screen.getByRole('option', { name: 'Legendary' }));
 
     expect(onValueChange).toHaveBeenCalledWith('legendary');
+  });
+
+  it('takes the focus when the mouse opens it', () => {
+    const onFocus = vi.fn();
+    render(
+      <SelectRoot>
+        <SelectTrigger aria-label="Rarity" onFocus={onFocus} />
+      </SelectRoot>,
+    );
+
+    fireEvent.pointerDown(screen.getByRole('combobox', { name: 'Rarity' }), { button: 0, pointerType: 'mouse' });
+
+    expect(onFocus).toHaveBeenCalledOnce();
   });
 
   it('takes its label and error from a Field', () => {

@@ -42,3 +42,10 @@ export const ChoiceActions = styled.div`
   align-items: center;
   gap: var(--space-3);
 `;
+
+export const ChoiceExplanation = styled.p`
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-snug);
+`;

@@ -652,7 +652,8 @@ msgstr "Verbündet"
 msgid "Already played"
 msgstr "Schon gespielt"
 
-#: src/packages/shared/src/workflows/fixed-options.tsx
+#: src/packages/shared/src/workflows/owned-list.tsx
+#: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "Already yours"
 msgstr "Hast du schon"
 
@@ -1037,6 +1038,7 @@ msgstr "Kampagnen"
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/workflows/use-option-confirmation.tsx
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -1194,6 +1196,10 @@ msgstr "Prüfe deine Verbindung und versuche es noch einmal."
 #: src/packages/shared/src/rule-engine/rules-load-error.tsx
 msgid "Check your connection. Nothing is lost."
 msgstr "Prüfe deine Verbindung. Es geht nichts verloren."
+
+#: src/packages/shared/src/workflows/use-option-confirmation.tsx
+msgid "Choose"
+msgstr "Wählen"
 
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 msgid "Choose a campaign"
@@ -2235,7 +2241,6 @@ msgid "Friday"
 msgstr "Freitag"
 
 #: src/packages/shared/src/workflows/choices/choice-field.tsx
-#: src/packages/shared/src/workflows/fixed-options.tsx
 msgid "From {origin}"
 msgstr "Von {origin}"
 
@@ -3986,6 +3991,10 @@ msgstr "Reihenfolge der Bücher"
 msgid "Organisation"
 msgstr "Organisation"
 
+#: src/packages/shared/src/workflows/owned-list.tsx
+msgid "Origin: {origin}"
+msgstr "Herkunft: {origin}"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Other"
 msgstr "Sonstiges"
@@ -4757,6 +4766,10 @@ msgstr "Gewürfelt: {rolled}, wiederhergestellt: {restored}."
 #: src/packages/shared/src/workflows/choices/table-choice.tsx
 msgid "Rolled {rolls}: {result}"
 msgstr "Gewürfelt {rolls}: {result}"
+
+#: src/packages/shared/src/workflows/choices/table-choice.tsx
+msgid "Rolled {rolls}: {result} is not chosen."
+msgstr "Gewürfelt {rolls}: {result} ist nicht gewählt."
 
 #: src/packages/shared/src/workflows/choices/table-choice.tsx
 msgid "Rolled {rolls}: no result"
@@ -5903,6 +5916,10 @@ msgstr "Es haben höchstens {maxItems} Einträge Platz."
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 msgid "These campaigns play single sessions in this world."
 msgstr "Diese Kampagnen spielen einzelne Sessions in dieser Welt."
+
+#: src/packages/shared/src/workflows/owned-list.tsx
+msgid "These do not count towards what you choose here."
+msgstr "Diese zählen nicht zu dem, was du hier wählst."
 
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "They bribed the guard"

@@ -1,0 +1,357 @@
+{
+  "entries": [
+    {
+      "id": "lantern-guild:path:warden",
+      "type": "path",
+      "name": { "en": "Warden", "de": "Wache" },
+      "grants": [{ "type": "entry", "entry": "lantern-guild:craft:wick-trimming" }],
+      "choices": [
+        {
+          "id": "lantern-colour",
+          "type": "pick",
+          "label": { "en": "Lantern colour", "de": "Laternenfarbe" },
+          "description": {
+            "en": "From your path. Pick the colour of your glass, others will know you by it.",
+            "de": "Von deinem Weg. Wähle die Farbe deines Glases, daran erkennt man dich."
+          },
+          "count": 1,
+          "options": [
+            {
+              "id": "amber",
+              "label": { "en": "Amber", "de": "Bernstein" },
+              "description": { "en": "Warm light for crowded lanes.", "de": "Warmes Licht für volle Gassen." }
+            },
+            {
+              "id": "blue",
+              "label": { "en": "Blue", "de": "Blau" },
+              "description": { "en": "The colour of the silent watch.", "de": "Die Farbe der stillen Wacht." }
+            },
+            {
+              "id": "green",
+              "label": { "en": "Green", "de": "Grün" },
+              "description": { "en": "Burns long and smells of copper.", "de": "Brennt lange und riecht nach Kupfer." }
+            },
+            {
+              "id": "violet",
+              "label": { "en": "Violet", "de": "Violett" },
+              "description": { "en": "The rarest glass of the guild.", "de": "Das seltenste Glas der Gilde." }
+            }
+          ]
+        },
+        {
+          "id": "talents",
+          "type": "pick",
+          "label": { "en": "Talents", "de": "Talente" },
+          "description": { "en": "Talents of a warden.", "de": "Talente der Wache." },
+          "count": { "min": 1, "max": 3 },
+          "options": [
+            { "id": "lamp-care", "label": { "en": "Lamp care", "de": "Lampenpflege" } },
+            {
+              "id": "climbing",
+              "label": { "en": "Climbing", "de": "Klettern" },
+              "description": { "en": "Up any wall with a ledge.", "de": "Jede Mauer mit Sims hinauf." }
+            },
+            {
+              "id": "whistling",
+              "label": { "en": "Whistling", "de": "Pfeifen" },
+              "description": {
+                "en": "Signals that carry three lanes far.",
+                "de": "Signale, die drei Gassen weit tragen."
+              }
+            },
+            {
+              "id": "bellringing",
+              "label": { "en": "Bellringing", "de": "Glockenläuten" },
+              "description": { "en": "Wake a whole quarter.", "de": "Ein ganzes Viertel wecken." }
+            },
+            {
+              "id": "nightwalk",
+              "label": { "en": "Nightwalking", "de": "Nachtwandeln" },
+              "description": { "en": "Find the way without a flame.", "de": "Den Weg ohne Flamme finden." }
+            },
+            {
+              "id": "ember-tongue",
+              "label": { "en": "Ember tongue", "de": "Glutzunge" },
+              "description": { "en": "Talk a dying wick back to life.", "de": "Einen sterbenden Docht zurückreden." }
+            },
+            {
+              "id": "soot-step",
+              "label": { "en": "Soot step", "de": "Rußschritt" },
+              "description": { "en": "Leave no print on a sooty floor.", "de": "Keine Spur auf rußigem Boden lassen." }
+            }
+          ]
+        },
+        {
+          "id": "crafts",
+          "type": "pick",
+          "label": { "en": "Crafts", "de": "Handwerke" },
+          "description": {
+            "en": "Learned in the guild hall. Pick two you practise every week.",
+            "de": "Gelernt in der Gildenhalle. Wähle zwei, die du jede Woche übst."
+          },
+          "count": 2,
+          "from": { "types": ["craft"] }
+        },
+        {
+          "id": "gifts",
+          "type": "assign",
+          "label": { "en": "Gifts", "de": "Gaben" },
+          "targets": ["nerve", "wit", "voice"],
+          "patterns": [[2, 1]]
+        },
+        {
+          "id": "fate",
+          "type": "roll",
+          "label": { "en": "Fate", "de": "Schicksal" },
+          "description": {
+            "en": "Roll three dice and give the results to the fates you want.",
+            "de": "Würfle drei Würfel und verteile die Ergebnisse auf die gewünschten Schicksale."
+          },
+          "dice": "3d6",
+          "targets": ["grit", "luck", "charm"],
+          "arrange": "free"
+        },
+        {
+          "id": "omen",
+          "type": "table",
+          "label": { "en": "Omen", "de": "Omen" },
+          "dice": ["1d6"],
+          "allowPick": true,
+          "rows": [
+            {
+              "when": [{ "min": 1, "max": 2 }],
+              "result": {
+                "id": "owl",
+                "label": { "en": "Owl", "de": "Eule" },
+                "description": {
+                  "en": "An owl watched your first round.",
+                  "de": "Eine Eule sah deiner ersten Runde zu."
+                }
+              }
+            },
+            {
+              "when": [{ "min": 3, "max": 4 }],
+              "result": {
+                "id": "moth",
+                "label": { "en": "Moth", "de": "Motte" },
+                "description": { "en": "A moth sleeps in your lantern.", "de": "Eine Motte schläft in deiner Laterne." }
+              }
+            },
+            {
+              "when": [5],
+              "result": {
+                "id": "rat",
+                "label": { "en": "Rat", "de": "Ratte" },
+                "description": { "en": "A rat knows your name.", "de": "Eine Ratte kennt deinen Namen." }
+              }
+            },
+            {
+              "when": [6],
+              "result": {
+                "id": "comet",
+                "label": { "en": "Comet", "de": "Komet" },
+                "description": { "en": "A light nobody lit.", "de": "Ein Licht, das niemand entzündet hat." }
+              }
+            }
+          ]
+        },
+        {
+          "id": "drill",
+          "type": "budget",
+          "label": { "en": "Drill", "de": "Drill" },
+          "description": {
+            "en": "Spend your evenings of drill. Points you keep are lost.",
+            "de": "Verteile deine Übungsabende. Nicht genutzte Punkte verfallen."
+          },
+          "budget": 4,
+          "items": [
+            { "target": "lamp", "min": 0, "costs": [0, 1, 2, 3] },
+            { "target": "rope", "min": 0, "costs": [0, 1, 2, 3] },
+            { "target": "song", "min": 0, "costs": [0, 1, 2, 3] }
+          ]
+        }
+      ],
+      "progression": {
+        "track": "level",
+        "max": 2,
+        "steps": [
+          {
+            "at": 2,
+            "choices": [
+              {
+                "id": "veteran-talent",
+                "type": "pick",
+                "label": { "en": "Veteran talents", "de": "Veteranentalente" },
+                "count": { "min": 1, "max": 2 },
+                "options": [
+                  {
+                    "id": "beacon",
+                    "label": { "en": "Beacon", "de": "Leuchtfeuer" },
+                    "description": {
+                      "en": "Your light is seen from the harbour.",
+                      "de": "Dein Licht sieht man vom Hafen aus."
+                    }
+                  },
+                  {
+                    "id": "long-watch",
+                    "label": { "en": "Long watch", "de": "Lange Wacht" },
+                    "description": {
+                      "en": "Stay awake two nights in a row.",
+                      "de": "Zwei Nächte am Stück wach bleiben."
+                    }
+                  },
+                  {
+                    "id": "rooftop-run",
+                    "label": { "en": "Rooftop run", "de": "Dachlauf" },
+                    "description": {
+                      "en": "Cross the quarter above the lanes.",
+                      "de": "Das Viertel über den Gassen queren."
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    { "id": "lantern-guild:path:tinker", "type": "path", "name": { "en": "Tinker", "de": "Tüftelei" } },
+    { "id": "lantern-guild:path:seer", "type": "path", "name": { "en": "Seer", "de": "Seherschaft" } },
+    { "id": "lantern-guild:calling:lampwright", "type": "calling", "name": { "en": "Lampwright", "de": "Lampenbau" } },
+    {
+      "id": "lantern-guild:calling:night-captain",
+      "type": "calling",
+      "name": { "en": "Night captain", "de": "Nachthauptmann" }
+    },
+    {
+      "id": "lantern-guild:calling:flamekeeper",
+      "type": "calling",
+      "name": { "en": "Flamekeeper", "de": "Flammenhut" }
+    },
+    {
+      "id": "lantern-guild:craft:wick-trimming",
+      "type": "craft",
+      "name": { "en": "Wick trimming", "de": "Dochtschneiden" }
+    },
+    { "id": "lantern-guild:craft:lockwork", "type": "craft", "name": { "en": "Lockwork", "de": "Schlosserei" } },
+    {
+      "id": "lantern-guild:craft:glassblowing",
+      "type": "craft",
+      "name": { "en": "Glassblowing", "de": "Glasbläserei" }
+    },
+    { "id": "lantern-guild:craft:maps", "type": "craft", "name": { "en": "Map making", "de": "Kartenzeichnen" } },
+    { "id": "lantern-guild:craft:herbs", "type": "craft", "name": { "en": "Herb lore", "de": "Kräuterkunde" } },
+    { "id": "lantern-guild:gear:tinderbox", "type": "gear", "name": { "en": "Tinderbox", "de": "Zunderdose" } },
+    { "id": "lantern-guild:gear:hand-lantern", "type": "gear", "name": { "en": "Hand lantern", "de": "Handlaterne" } },
+    { "id": "lantern-guild:gear:rope", "type": "gear", "name": { "en": "Rope", "de": "Seil" } },
+    { "id": "lantern-guild:gear:grapnel", "type": "gear", "name": { "en": "Grapnel", "de": "Wurfanker" } },
+    { "id": "lantern-guild:gear:spyglass", "type": "gear", "name": { "en": "Spyglass", "de": "Fernrohr" } }
+  ],
+  "values": {
+    "nerve": { "label": { "en": "Nerve", "de": "Nerven" }, "min": 0, "default": 1 },
+    "wit": { "label": { "en": "Wit", "de": "Verstand" }, "min": 0, "default": 1 },
+    "voice": { "label": { "en": "Voice", "de": "Stimme" }, "min": 0, "default": 1 },
+    "grit": { "label": { "en": "Grit", "de": "Zähigkeit" }, "min": 0, "default": 0 },
+    "luck": { "label": { "en": "Luck", "de": "Glück" }, "min": 0, "default": 0 },
+    "charm": { "label": { "en": "Charm", "de": "Charme" }, "min": 0, "default": 0 },
+    "lamp": { "label": { "en": "Lamp", "de": "Lampe" }, "min": 0, "default": 0 },
+    "rope": { "label": { "en": "Ropework", "de": "Seilarbeit" }, "min": 0, "default": 0 },
+    "song": { "label": { "en": "Watch song", "de": "Wachlied" }, "min": 0, "default": 0 }
+  },
+  "sheet": {
+    "sections": [
+      {
+        "id": "gifts",
+        "label": { "en": "Gifts", "de": "Gaben" },
+        "layout": "grid",
+        "fields": [
+          { "id": "nerve", "widget": "stat", "bind": "values.nerve" },
+          { "id": "wit", "widget": "stat", "bind": "values.wit" },
+          { "id": "voice", "widget": "stat", "bind": "values.voice" }
+        ]
+      },
+      {
+        "id": "drill",
+        "label": { "en": "Drill", "de": "Drill" },
+        "layout": "grid",
+        "fields": [
+          { "id": "lamp", "widget": "ability", "bind": "values.lamp" },
+          { "id": "rope", "widget": "ability", "bind": "values.rope" },
+          { "id": "song", "widget": "ability", "bind": "values.song" }
+        ]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": { "en": "Join the guild", "de": "Der Gilde beitreten" },
+      "steps": [
+        {
+          "id": "path",
+          "kind": "select-entry",
+          "label": { "en": "Path", "de": "Weg" },
+          "entries": { "types": ["path"] }
+        },
+        { "id": "lantern", "kind": "choices", "label": { "en": "Lantern", "de": "Laterne" } },
+        { "id": "training", "kind": "choices", "label": { "en": "Training", "de": "Ausbildung" } },
+        {
+          "id": "gear",
+          "kind": "equipment",
+          "label": { "en": "Gear", "de": "Ausrüstung" },
+          "entries": { "types": ["gear"] }
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": { "en": "Review", "de": "Übersicht" },
+          "values": ["nerve", "wit", "voice"]
+        }
+      ]
+    },
+    {
+      "id": "level-up",
+      "kind": "advance",
+      "label": { "en": "Level up", "de": "Stufenaufstieg" },
+      "when": { "not": { "value": "level", "min": 2 } },
+      "steps": [
+        {
+          "id": "calling",
+          "kind": "select-entry",
+          "label": { "en": "Calling", "de": "Berufung" },
+          "entries": { "types": ["calling"] }
+        },
+        { "id": "promotion", "kind": "choices", "label": { "en": "Promotion", "de": "Beförderung" } },
+        { "id": "review", "kind": "review", "label": { "en": "Review", "de": "Übersicht" } }
+      ]
+    },
+    {
+      "id": "change",
+      "kind": "custom",
+      "label": { "en": "Change choices", "de": "Wahlen ändern" },
+      "steps": [
+        {
+          "id": "path",
+          "kind": "select-entry",
+          "label": { "en": "Path", "de": "Weg" },
+          "entries": { "types": ["path"] }
+        },
+        { "id": "lantern", "kind": "choices", "label": { "en": "Lantern", "de": "Laterne" } },
+        { "id": "training", "kind": "choices", "label": { "en": "Training", "de": "Ausbildung" } },
+        {
+          "id": "gear",
+          "kind": "equipment",
+          "label": { "en": "Gear", "de": "Ausrüstung" },
+          "entries": { "types": ["gear"] }
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": { "en": "Review", "de": "Übersicht" },
+          "values": ["nerve", "wit", "voice"]
+        }
+      ]
+    }
+  ]
+}

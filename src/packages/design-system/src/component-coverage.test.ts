@@ -26,7 +26,7 @@ const mainComponents = componentFiles
 const missingIn = (text: string) => mainComponents.filter((name) => !new RegExp(`<${name}\\b`).test(text)).sort();
 
 // Why: older than the rule. Take a name out when you add what is missing, never add one.
-const withoutTest = ['MarkdownLink', 'SelectRoot', 'Spinner'];
+const withoutTest = ['MarkdownLink', 'Spinner'];
 const withoutShowcase = [
   'AppShell',
   'Command',

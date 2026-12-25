@@ -11,7 +11,9 @@ import { NumberTargets } from './number-targets';
 export function AssignChoice({
   choice,
   choiceKey,
+  label,
   selection,
+  state,
   character,
   pack,
   sheet,
@@ -46,6 +48,8 @@ export function AssignChoice({
         />
       )}
       <NumberTargets
+        label={label}
+        state={state}
         targets={choice.targets}
         numbers={choice.patterns[pattern] ?? []}
         assign={assign}

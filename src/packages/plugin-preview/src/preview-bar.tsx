@@ -37,7 +37,7 @@ export function PreviewBar({
   const { t } = useLingui();
   const toasts = useToasts();
   const reset = () => {
-    // Why: an open undo would change the character that was just reset.
+    // Why: an open undo belongs to the sheet that the reset replaces.
     toasts.forEach(({ id }) => dismissToast(id));
     onReset();
   };

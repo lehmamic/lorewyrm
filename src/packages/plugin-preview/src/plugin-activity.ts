@@ -8,10 +8,17 @@ export type PluginActivity = {
   subscribe: (listener: () => void) => () => void;
   snapshot: () => ActivitySnapshot;
   observe: (host: PluginHost, revision: number) => PluginHost;
+  reportFailure: (host: PluginHost, operation: string, detail: string) => void;
 };
+
+function isSame(a: PluginProblem, b: PluginProblem): boolean {
+  return a.revision === b.revision && a.operation === b.operation && a.detail === b.detail;
+}
 
 export function createPluginActivity(report: (problem: PluginProblem) => void): PluginActivity {
   let current: ActivitySnapshot = { openCalls: 0, problems: [] };
+  let owned: { owner: PluginHost; problem: PluginProblem }[] = [];
+  const revisions = new WeakMap<PluginHost, number>();
   const listeners = new Set<() => void>();
 
   function update(change: Partial<ActivitySnapshot>) {
@@ -19,21 +26,32 @@ export function createPluginActivity(report: (problem: PluginProblem) => void): 
     listeners.forEach((listener) => listener());
   }
 
-  function add(problem: PluginProblem) {
-    const isKnown = current.problems.some(
-      ({ revision, operation, detail }) =>
-        revision === problem.revision && operation === problem.operation && detail === problem.detail,
-    );
+  function own(next: typeof owned) {
+    owned = next;
+    const problems = owned.map(({ problem }) => problem);
+    update({
+      problems: problems.filter((problem, index) => problems.findIndex((other) => isSame(other, problem)) === index),
+    });
+  }
+
+  function reportFailure(owner: PluginHost, operation: string, detail: string) {
+    const revision = revisions.get(owner);
+    // Why: dispose rejects what is still open, which is no problem of the plugin.
+    if (revision === undefined) {
+      return;
+    }
+    const problem = { revision, operation, detail };
+    if (owned.some((other) => other.owner === owner && isSame(other.problem, problem))) {
+      return;
+    }
+    const isKnown = current.problems.some((other) => isSame(other, problem));
+    own([...owned, { owner, problem }]);
     if (!isKnown) {
-      update({ problems: [...current.problems, problem] });
       report(problem);
     }
   }
 
   function observe(host: PluginHost, revision: number): PluginHost {
-    // Why: dispose rejects what is still open, which is no problem of the plugin.
-    let isDisposed = false;
-
     const watched =
       <A extends unknown[], R>(operation: string, run: (...args: A) => Promise<R>) =>
       async (...args: A): Promise<R> => {
@@ -41,12 +59,10 @@ export function createPluginActivity(report: (problem: PluginProblem) => void): 
         try {
           return await run(...args);
         } catch (error) {
-          if (!isDisposed) {
-            add(
-              error instanceof PluginError
-                ? { revision, operation: error.operation, detail: error.detail }
-                : { revision, operation, detail: error instanceof Error ? error.message : String(error) },
-            );
+          if (error instanceof PluginError) {
+            reportFailure(observed, error.operation, error.detail);
+          } else {
+            reportFailure(observed, operation, error instanceof Error ? error.message : String(error));
           }
           throw error;
         } finally {
@@ -54,7 +70,7 @@ export function createPluginActivity(report: (problem: PluginProblem) => void): 
         }
       };
 
-    return {
+    const observed: PluginHost = {
       load: watched('load', host.load),
       deriveStats: watched('deriveStats', host.deriveStats),
       resolveRoll: watched('resolveRoll', host.resolveRoll),
@@ -68,10 +84,15 @@ export function createPluginActivity(report: (problem: PluginProblem) => void): 
       describeOptions: watched('describeOptions', host.describeOptions),
       migrate: watched('migrate', host.migrate),
       dispose: () => {
-        isDisposed = true;
+        revisions.delete(observed);
+        if (owned.some(({ owner }) => owner === observed)) {
+          own(owned.filter(({ owner }) => owner !== observed));
+        }
         host.dispose();
       },
     };
+    revisions.set(observed, revision);
+    return observed;
   }
 
   return {
@@ -81,5 +102,6 @@ export function createPluginActivity(report: (problem: PluginProblem) => void): 
     },
     snapshot: () => current,
     observe,
+    reportFailure,
   };
 }

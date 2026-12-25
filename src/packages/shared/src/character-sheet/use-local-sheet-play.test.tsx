@@ -11,7 +11,7 @@ const initial = { used: { hp: 1 }, notes: 'Owes the ferry' };
 const wrapper = ({ children }: { children: ReactNode }) => <Providers>{children}</Providers>;
 
 describe('useLocalSheetPlay', () => {
-  it('changes the values, undoes one change and starts again', async () => {
+  it('changes the values and undoes one change', async () => {
     const user = userEvent.setup();
     const { result } = renderHook(() => useLocalSheetPlay({ initial }), { wrapper });
     await waitFor(() => expect(result.current).not.toBeNull());
@@ -27,8 +27,22 @@ describe('useLocalSheetPlay', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Undo' }));
     expect(result.current.values).toEqual({ used: { hp: 1 } });
+  });
 
-    act(() => result.current.reset());
-    expect(result.current.values).toEqual(initial);
+  it('follows changed initial values until something is played', async () => {
+    const { result, rerender } = renderHook((props) => useLocalSheetPlay(props), {
+      wrapper,
+      initialProps: { initial },
+    });
+    await waitFor(() => expect(result.current).not.toBeNull());
+
+    rerender({ initial: { used: { hp: 2 }, notes: 'Paid the ferry' } });
+    expect(result.current.values).toEqual({ used: { hp: 2 }, notes: 'Paid the ferry' });
+
+    act(() => result.current.play.change({ used: { hp: 3 } }));
+    expect(result.current.values).toEqual({ used: { hp: 3 }, notes: 'Paid the ferry' });
+
+    rerender({ initial });
+    expect(result.current.values).toEqual({ used: { hp: 3 }, notes: 'Paid the ferry' });
   });
 });

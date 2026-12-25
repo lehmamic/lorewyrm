@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
@@ -59,7 +59,7 @@ function memoryPlatform(): Platform {
 
 function LocalSheet({ bundle }: { bundle: PluginBundle }) {
   const { locale } = useLocale();
-  const { values, play, reset } = useLocalSheetPlay({ initial: fighter.play ?? {} });
+  const { values, play } = useLocalSheetPlay({ initial: fighter.play ?? {} });
   const character = useMemo(() => ({ ...fighter, play: values }), [values]);
   const entries = useMemo(
     () => createLocalRuleEntries({ pack: bundle.pack, compendium, locale }),
@@ -73,9 +73,19 @@ function LocalSheet({ bundle }: { bundle: PluginBundle }) {
       <SheetPlayProvider value={play}>
         <CharacterSheet pack={bundle.pack} pluginId={pluginId} character={character} />
       </SheetPlayProvider>
-      <button onClick={reset}>Start again</button>
       <output aria-label="Tabs">{shown?.tabs.map((tab) => tab.id).join(' ')}</output>
     </RuleEntriesContext>
+  );
+}
+
+function RestartableSheet({ bundle }: { bundle: PluginBundle }) {
+  const [start, setStart] = useState(0);
+
+  return (
+    <>
+      <LocalSheet key={start} bundle={bundle} />
+      <button onClick={() => setStart(start + 1)}>Start again</button>
+    </>
   );
 }
 
@@ -88,7 +98,7 @@ function renderLocalSheet() {
       element: (
         <PluginHostProvider createPluginHost={() => createTestPluginHost([bundle])}>
           <AppCommandsProvider>
-            <LocalSheet bundle={bundle} />
+            <RestartableSheet bundle={bundle} />
           </AppCommandsProvider>
         </PluginHostProvider>
       ),
@@ -126,7 +136,7 @@ describe('CharacterSheet with local sources', () => {
     );
 
     await user.click(screen.getByRole('button', { name: 'Start again' }));
-    expect(screen.getByRole('progressbar', { name: /Hit Points/ })).toHaveAttribute('aria-valuenow', full);
+    expect(await screen.findByRole('progressbar', { name: /Hit Points/ })).toHaveAttribute('aria-valuenow', full);
 
     await user.click(screen.getByRole('tab', { name: 'Inventory' }));
     await user.click(screen.getByRole('button', { name: 'Add an item' }));

@@ -13,12 +13,13 @@ type CharacterDraftInput = {
   createHost: (revision: number) => PluginHost;
 };
 
-type Migrated = { id: string; revision: number; draft: CharacterDraft };
+// loaded is the build that the draft belongs to, which can be older than the newest one.
+export type ShownDraft = { loaded: LoadedPackage; draft: CharacterDraft };
 
-export type ShownDraft = { draft: CharacterDraft; isCurrent: boolean };
+type LastDraft = ShownDraft & { id: string };
 
 export function useCharacterDraft({ loaded, character, locale, createHost }: CharacterDraftInput): ShownDraft | null {
-  const [migrated, setMigrated] = useState<Migrated | null>(null);
+  const [last, setLast] = useState<LastDraft | null>(null);
 
   useEffect(() => {
     if (!loaded || !character || character.fromVersion === null) {
@@ -37,13 +38,11 @@ export function useCharacterDraft({ loaded, character, locale, createHost }: Cha
         { locale, entries },
       );
       if (isActive) {
-        setMigrated({ id, revision, draft: result });
+        setLast({ id, loaded, draft: result });
       }
     };
     // Why: the observed host has already reported the failure.
-    void migrate()
-      .catch(() => undefined)
-      .finally(() => host.dispose());
+    migrate().catch(() => undefined);
 
     return () => {
       isActive = false;
@@ -55,9 +54,12 @@ export function useCharacterDraft({ loaded, character, locale, createHost }: Cha
     return null;
   }
   if (character.fromVersion === null) {
-    return { draft: character.draft, isCurrent: true };
+    const current = { id: character.id, loaded, draft: character.draft };
+    // Why: the next build may have to migrate this character, and shows this draft until then.
+    if (last?.id !== current.id || last.loaded !== loaded) {
+      setLast(current);
+    }
+    return current;
   }
-  return migrated?.id === character.id
-    ? { draft: migrated.draft, isCurrent: migrated.revision === loaded.revision }
-    : null;
+  return last?.id === character.id ? last : null;
 }

@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { type Ref, useEffect, useImperativeHandle, useMemo, useState } from 'react';
+import { Component, type ReactNode, useEffect, useMemo, useState } from 'react';
 
 import { Spinner } from '@lorewyrm/design-system';
 import { type CharacterDraft, pluginKey } from '@lorewyrm/plugin-api';
@@ -17,6 +17,7 @@ import {
 } from '@lorewyrm/shared/character-sheet';
 import type { PluginHost } from '@lorewyrm/shared/rule-engine';
 
+import type { PluginActivity } from './plugin-activity';
 import { Waiting } from './preview.styled';
 import type { LoadedPackage } from './protocol';
 
@@ -31,8 +32,6 @@ export type SheetAddress = {
   actionFilter: string | null;
   onActionFilterChange: (filter: string | null) => void;
 };
-
-export type PlayedSheetHandle = { reset: () => void };
 
 type LoadedSheetProps = SheetAddress & {
   loaded: LoadedPackage;
@@ -106,23 +105,53 @@ function LoadedSheet({ loaded, ...sheet }: LoadedSheetProps) {
   );
 }
 
+type SheetBoundaryProps = { onError: (error: unknown) => void; children: ReactNode };
+
+class SheetBoundary extends Component<SheetBoundaryProps, { hasError: boolean }> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    this.props.onError(error);
+  }
+
+  render() {
+    return this.state.hasError ? null : this.props.children;
+  }
+}
+
+type ReportFailure = PluginActivity['reportFailure'];
+
+function GuardedSheet({ reportFailure, ...sheet }: LoadedSheetProps & { reportFailure: ReportFailure }) {
+  const host = usePluginHost();
+
+  return (
+    <SheetBoundary
+      onError={(error) => reportFailure(host, 'sheet', error instanceof Error ? error.message : String(error))}
+    >
+      <LoadedSheet {...sheet} />
+    </SheetBoundary>
+  );
+}
+
 const nothingPlayed = {};
 
 type PlayedSheetProps = LoadedSheetProps & {
   createHost: (revision: number) => PluginHost;
-  ref: Ref<PlayedSheetHandle>;
+  reportFailure: ReportFailure;
 };
 
-export function PlayedSheet({ createHost, ref, loaded, character, ...sheet }: PlayedSheetProps) {
-  const { values, play, reset } = useLocalSheetPlay({ initial: character.play ?? nothingPlayed });
+export function PlayedSheet({ createHost, loaded, character, ...sheet }: PlayedSheetProps) {
+  const { values, play } = useLocalSheetPlay({ initial: character.play ?? nothingPlayed });
   const played = useMemo(() => ({ ...character, play: values }), [character, values]);
-
-  useImperativeHandle(ref, () => ({ reset }), [reset]);
 
   return (
     <SheetPlayProvider value={play}>
       <PluginHostProvider key={loaded.revision} createPluginHost={() => createHost(loaded.revision)}>
-        <LoadedSheet loaded={loaded} character={played} {...sheet} />
+        <GuardedSheet loaded={loaded} character={played} {...sheet} />
       </PluginHostProvider>
     </SheetPlayProvider>
   );

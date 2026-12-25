@@ -15,7 +15,7 @@ import { isLocale, useLocale, useUrlState } from '@lorewyrm/shared/character-she
 import type { CreatePluginHost } from '@lorewyrm/shared/rule-engine';
 
 import { sendProblem, useCommandConnection } from './command-connection';
-import { PlayedSheet, type PlayedSheetHandle, type SheetState } from './played-sheet';
+import { PlayedSheet, type SheetState } from './played-sheet';
 import { createPluginActivity } from './plugin-activity';
 import { PreviewFrame, RailSpace, SheetPlace, Waiting } from './preview.styled';
 import { pictureValue, previewSchema } from './preview-address';
@@ -46,7 +46,7 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
   const { locale, setLocale } = useLocale();
   const [address, change] = useUrlState(previewSchema);
   const place = useRef<HTMLDivElement>(null);
-  // Why: a new build starts the sheet again, and a shorter page for a moment would lose the scroll position.
+  // Why: a new build or a reset starts the sheet again, and a shorter page for a moment would lose the scroll position.
   const holdHeight = useCallback(() => {
     if (place.current) {
       place.current.style.minHeight = `${place.current.offsetHeight}px`;
@@ -60,7 +60,7 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
     [activity, createPluginHost],
   );
   const [sheetState, setSheetState] = useState<SheetState | null>(null);
-  const sheet = useRef<PlayedSheetHandle>(null);
+  const [resets, setResets] = useState(0);
 
   const isPicture = address.picture === pictureValue;
   const requestedLocale = isLocale(address.language) ? address.language : null;
@@ -74,7 +74,8 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
   const { characters, character, isUnknown } = useShownCharacter(loaded, address.character, isPicture);
   const shownDraft = useCharacterDraft({ loaded, character, locale, createHost });
   const problems = allProblems.filter(({ revision }) => revision === loaded?.revision);
-  const view = `${loaded?.revision} ${character?.id} ${locale}`;
+  const viewOf = (build: LoadedPackage | null) => `${build?.revision} ${character?.id} ${locale} ${resets}`;
+  const view = viewOf(loaded);
 
   const failure = (() => {
     const [problem] = problems;
@@ -98,7 +99,6 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
   const isShown =
     sheetState?.kind === 'shown' &&
     sheetState.view === view &&
-    shownDraft?.isCurrent === true &&
     openCalls === 0 &&
     i18n.locale === (requestedLocale ?? locale);
 
@@ -114,6 +114,11 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
     failure,
     tabs: isShown ? sheetState.tabs : null,
   });
+
+  const reset = () => {
+    holdHeight();
+    setResets((count) => count + 1);
+  };
 
   const content = () => {
     if (!loaded) {
@@ -148,12 +153,12 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
     }
     return (
       <PlayedSheet
-        key={character.id}
-        ref={sheet}
+        key={`${character.id} ${resets}`}
         createHost={createHost}
-        loaded={loaded}
+        reportFailure={activity.reportFailure}
+        loaded={shownDraft.loaded}
         character={shownDraft.draft}
-        view={view}
+        view={viewOf(shownDraft.loaded)}
         onState={setSheetState}
         activeTab={address.tab}
         onTabChange={(tab) => change({ tab })}
@@ -174,7 +179,7 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
               onCharacterChange={(next) => change({ character: next })}
               locale={locale}
               onLocaleChange={(language) => change({ language })}
-              onReset={() => sheet.current?.reset()}
+              onReset={reset}
             />
           )
         }

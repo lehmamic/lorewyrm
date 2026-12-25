@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -8,6 +8,7 @@ import type { PluginPack } from '@lorewyrm/plugin-api';
 import { createRuleEntries } from '../rule-engine/rule-entries/create-rule-entries';
 import { RuleEntriesContext } from '../rule-engine/rule-entries/rule-entries-context';
 import { useFindEntry } from '../rule-engine/use-find-entry';
+import { loadImagesAtOnce } from '../test/loaded-images';
 import { Providers } from '../test/render-app';
 import type { Fighter } from './fight-order';
 import { FighterRow } from './fighter-row';
@@ -27,6 +28,7 @@ const goblin: Fighter = {
   id: 'combatant-1-1',
   combatantId: 'combatant-1',
   characterId: null,
+  avatarImageId: null,
   name: 'Goblin',
   number: 1,
   side: 'OPPONENT',
@@ -81,6 +83,27 @@ function renderRow(fighter: Fighter, onChange: (fighter: Fighter) => void) {
 }
 
 describe('FighterRow', () => {
+  it('shows initials only for a fighter with a character', async () => {
+    renderRow(goblin, vi.fn());
+    await screen.findByRole('button', { name: 'Raise Dazed' });
+
+    expect(screen.queryByText('GO')).not.toBeInTheDocument();
+  });
+
+  it('shows the avatar of a character, also when out of the fight', async () => {
+    loadImagesAtOnce();
+    renderRow({ ...goblin, characterId: 'character-1', avatarImageId: 'avatar-1', isOut: true }, vi.fn());
+
+    await waitFor(() => expect(document.querySelector('img')).toHaveAttribute('src', '/images/avatar-1'));
+    vi.unstubAllGlobals();
+  });
+
+  it('shows the initials of a character without an avatar', async () => {
+    renderRow({ ...goblin, name: 'Aria Thorn', characterId: 'character-1', isOut: true }, vi.fn());
+
+    expect(await screen.findByText('AT')).toBeInTheDocument();
+  });
+
   it('shows and changes a condition that is saved with a former id', async () => {
     const onChange = vi.fn();
     renderRow(goblin, onChange);

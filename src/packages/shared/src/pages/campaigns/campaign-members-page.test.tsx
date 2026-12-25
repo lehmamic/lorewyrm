@@ -4,7 +4,15 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
-import { campaignFixture, createFixtureApi, memberFixture, membershipFixture } from '../../test/api-fixtures';
+import {
+  campaignFixture,
+  type CharacterFixture,
+  characterFixture,
+  createFixtureApi,
+  memberFixture,
+  membershipFixture,
+  ownerFixture,
+} from '../../test/api-fixtures';
 import { renderApp } from '../../test/render-app';
 
 const gameMaster = memberFixture();
@@ -23,8 +31,9 @@ function renderMembers(
   membership: Membership,
   answers: Membership[] = [],
   errors: { message: string }[] | null = null,
+  characters: CharacterFixture[] = [],
 ) {
-  const campaign = campaignFixture({ membership: membershipFixture('Campaign', membership) });
+  const campaign = campaignFixture({ membership: membershipFixture('Campaign', membership), characters });
   const remaining = [...answers];
   const onMutation = vi.fn((name: string) => {
     const field = name.replace(
@@ -200,5 +209,38 @@ describe('CampaignMembersPage', () => {
     renderApp({ path: '/campaigns/missing/members' });
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Not found' })).toBeInTheDocument();
+  });
+
+  const aria = characterFixture({ name: 'Aria', status: 'ACTIVE', owner: ownerFixture('user-2', 'Bram') });
+  const bo = characterFixture({ id: 'character-2', name: 'Bo', status: 'ACTIVE', owner: ownerFixture() });
+  const gone = characterFixture({
+    id: 'character-3',
+    name: 'Cy',
+    status: 'DEAD',
+    owner: ownerFixture('user-2', 'Bram'),
+  });
+
+  it('shows the game master the current characters under their players', async () => {
+    renderMembers({ members: [gameMaster, player] }, [], null, [aria, bo, gone]);
+
+    const [own, other] = within(await screen.findByRole('list', { name: 'Members' }))
+      .getAllByRole('listitem')
+      .filter((item) => item.parentElement?.getAttribute('aria-label') === 'Members');
+    expect(within(own!).getByRole('link', { name: 'Bo' })).toHaveAttribute(
+      'href',
+      '/campaigns/campaign-1/characters/character-2',
+    );
+    const characters = within(other!).getByRole('list', { name: 'Characters of Bram' });
+    expect(within(characters).getAllByRole('link')).toHaveLength(1);
+    expect(characters).toHaveTextContent('AR');
+    expect(within(characters).getByRole('link', { name: 'Aria' })).toBeInTheDocument();
+  });
+
+  it('shows a player only the characters the server lets them see', async () => {
+    const me = memberFixture({ userId: 'user-2', displayName: 'Bram', role: 'PLAYER' });
+    renderMembers({ members: [memberFixture({ isViewer: false }), me], viewerCanManage: false }, [], null, [aria]);
+
+    expect(await screen.findByRole('list', { name: 'Characters of Bram' })).toHaveTextContent('Aria');
+    expect(screen.queryByRole('list', { name: 'Characters of Mira Stone' })).not.toBeInTheDocument();
   });
 });

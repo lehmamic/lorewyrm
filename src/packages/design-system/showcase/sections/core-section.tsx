@@ -176,6 +176,7 @@ export function CoreSection() {
           <Avatar name="Mira Stonehand" size={AvatarSize.Small} />
           <Avatar name="Theo Brightwater" size={AvatarSize.Medium} />
           <Avatar name="Kael" size={AvatarSize.Large} />
+          <Avatar name="Nadia Vell" size={AvatarSize.ExtraLarge} />
           <AvatarGroup max={3} overflowLabel={(count) => `${count} more players`}>
             <Avatar name="Ana Lux" />
             <Avatar name="Ben Ironfoot" />

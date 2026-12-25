@@ -38,6 +38,7 @@ export function createSessionMutations(campaign: CampaignFixture, sceneNames: Re
       fighterId: id,
       combatantId: null,
       characterId: null,
+      avatarImageId: null,
       number: 1,
       initiative: null,
       initiativeBonus: 2,

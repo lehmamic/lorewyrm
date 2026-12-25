@@ -14,7 +14,9 @@ function Example() {
         badges={<Badge>Accepted</Badge>}
         controls={<button type="button">Remove</button>}
       />
-      <MemberRow name="Bram" />
+      <MemberRow name="Bram">
+        <a href="/characters/1">Aria</a>
+      </MemberRow>
     </MemberList>
   );
 }
@@ -29,6 +31,7 @@ describe('MemberRow', () => {
     expect(mira).toHaveTextContent('Accepted');
     expect(within(mira).getByRole('button', { name: 'Remove' })).toBeInTheDocument();
     expect(within(bram).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(bram).getByRole('link', { name: 'Aria' })).toBeInTheDocument();
   });
 
   it('has no axe violations', async () => {

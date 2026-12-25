@@ -1,6 +1,7 @@
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Images;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Users;
 using DmTool.Infrastructure.Persistence.Migrations;
@@ -30,7 +31,9 @@ internal sealed record CharacterDocument(
     IReadOnlyList<string>? Aliases = null,
     string? StateVersion = null,
     MigrationHoldDocument? MigrationHold = null,
-    IReadOnlyList<MigrationHoldDocument>? RefusedMigrations = null)
+    IReadOnlyList<MigrationHoldDocument>? RefusedMigrations = null,
+    ImageId? AvatarImageId = null,
+    ImageId? CoverImageId = null)
 {
     public const string CollectionName = "characters";
 
@@ -59,7 +62,9 @@ internal sealed record CharacterDocument(
             character.Aliases,
             character.StateVersion.Value,
             MigrationHoldDocument.From(character.MigrationHold),
-            [.. character.RefusedMigrations.All.Select(hold => MigrationHoldDocument.From(hold)!)]);
+            [.. character.RefusedMigrations.All.Select(hold => MigrationHoldDocument.From(hold)!)],
+            character.Images.AvatarImageId,
+            character.Images.CoverImageId);
 
     public Character ToCharacter() =>
         new(
@@ -83,7 +88,8 @@ internal sealed record CharacterDocument(
             NpcArticleId,
             Aliases,
             MigrationHold?.ToHold(),
-            RefusedMigrations?.Select(hold => hold.ToHold()));
+            RefusedMigrations?.Select(hold => hold.ToHold()),
+            new CharacterImages(AvatarImageId, CoverImageId));
 
     private IEnumerable<CampaignAssignment> AssignmentsBeforeHistory() =>
         CampaignId is { } campaign ? [new CampaignAssignment(campaign, CreatedAt, EndedAt: null)] : [];

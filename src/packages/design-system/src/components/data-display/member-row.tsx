@@ -26,10 +26,11 @@ export type MemberRowProps = {
   detail?: ReactNode;
   badges?: ReactNode;
   controls?: ReactNode;
+  children?: ReactNode;
   className?: string;
 };
 
-export function MemberRow({ name, detail, badges, controls, className }: MemberRowProps) {
+export function MemberRow({ name, detail, badges, controls, children, className }: MemberRowProps) {
   return (
     <MemberRowRoot className={className}>
       <MemberIdentity>
@@ -40,6 +41,7 @@ export function MemberRow({ name, detail, badges, controls, className }: MemberR
             {badges}
           </MemberHeadline>
           {detail && <MemberDetail>{detail}</MemberDetail>}
+          {children}
         </MemberText>
       </MemberIdentity>
       {controls && <MemberControls>{controls}</MemberControls>}

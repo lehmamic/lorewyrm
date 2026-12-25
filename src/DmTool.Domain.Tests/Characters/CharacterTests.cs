@@ -1,6 +1,7 @@
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Images;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
@@ -444,6 +445,60 @@ public sealed class CharacterTests
         Assert.Throws<DomainException>(() => Ready().TransferTo(CampaignId.New(), RuleSystemId.From("mausritter"), 1, Later));
         var ready = Ready();
         Assert.Throws<DomainException>(() => ready.TransferTo(ready.CampaignId!.Value, RuleSystemCatalog.DnD2024, 1, Later));
+    }
+
+    [Fact]
+    public void PicturesAreChangedAndRemoved()
+    {
+        var character = Ready();
+        var images = new CharacterImages(ImageId.New(), ImageId.New());
+
+        character.ChangeImages(images, Later);
+
+        Assert.Equal((images, Later), (character.Images, character.UpdatedAt));
+
+        character.ChangeImages(CharacterImages.None, Later);
+
+        Assert.Equal(CharacterImages.None, character.Images);
+    }
+
+    [Fact]
+    public void ADraftAndTheCharacterOfAnNpcTakePictures()
+    {
+        var images = new CharacterImages(ImageId.New(), null);
+        var draft = Start();
+        var npc = Character.StartForNpc(
+            ArticleId.New(), CampaignId.New(), RuleSystemCatalog.DnD2024, "Old Marta", "create", "class", "{}", StateVersions.Current, Now);
+
+        draft.ChangeImages(images, Later);
+        npc.ChangeImages(images, Later);
+
+        Assert.Equal((images, images), (draft.Images, npc.Images));
+    }
+
+    [Fact]
+    public void ADeletedCharacterTakesNoPictures()
+    {
+        var character = Ready();
+        character.Delete(Later);
+
+        Assert.Throws<DomainException>(() => character.ChangeImages(new CharacterImages(ImageId.New(), null), Later));
+    }
+
+    [Fact]
+    public void ATransferCopiesThePicturesAndTheCopyChangesItsOwn()
+    {
+        var character = Ready();
+        var images = new CharacterImages(ImageId.New(), ImageId.New());
+        character.ChangeImages(images, Later);
+
+        var copy = character.TransferTo(CampaignId.New(), character.RuleSystemId, 1, Later);
+
+        Assert.Equal(images, copy.Images);
+
+        copy.ChangeImages(CharacterImages.None, Later);
+
+        Assert.Equal(images, character.Images);
     }
 
     private static Character ForCampaign(UserId? owner) =>

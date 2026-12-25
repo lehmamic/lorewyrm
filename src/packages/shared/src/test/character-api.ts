@@ -6,6 +6,7 @@ import {
   characterCampaignFixture,
   type CharacterFixture,
   characterFixture,
+  characterImagesFixture,
   type FixtureApiOptions,
   ownerFixture,
 } from './api-fixtures';
@@ -22,6 +23,7 @@ type Input = {
   name?: string;
   patch?: string;
   aliases?: string[];
+  images?: { avatarImageId: string | null; coverImageId: string | null };
 };
 type MutationCall = { name: string; input: Input };
 
@@ -84,6 +86,8 @@ export function createCharacterMutations(
         });
       case 'changeCharacterAliases':
         return changed({ aliases: input.aliases! });
+      case 'changeCharacterImages':
+        return changed({ images: characterImagesFixture(input.images!.avatarImageId, input.images!.coverImageId) });
       case 'changeCharacterStatus':
         return changed({ status: input.status! });
       case 'assignCharacter':

@@ -85,6 +85,23 @@ describe('design tokens', () => {
     expect(unreadable).toEqual([]);
   });
 
+  it.each(['dark', 'light'])(
+    'keeps white text readable on a white picture under the strong scrim in %s mode',
+    (theme) => {
+      const block = blockFor(colorCss, `:root[data-theme='${theme}']`);
+      const scrim = /--cover-scrim-strong:([^;]+);/.exec(block)?.[1] ?? '';
+      const stops = [...scrim.matchAll(/rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)/g)].map((match) =>
+        match.slice(1).map(Number),
+      );
+      const white: Rgb = [255, 255, 255];
+
+      expect(stops).toHaveLength(2);
+      for (const [red, green, blue, alpha] of stops) {
+        expect(contrast(white, mix([red, green, blue], white, alpha))).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
+
   it('only references tokens that are defined', () => {
     const undefinedReferences = sources.flatMap(({ path, content }) =>
       [...content.matchAll(/var\((--[a-z0-9-]+)/g)]

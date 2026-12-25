@@ -3,10 +3,11 @@ import { TriangleAlert } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Badge, Button, Card, CardContent, ControlSize, Heading, Tone } from '@lorewyrm/design-system';
+import { AvatarSize, Badge, Button, Card, CardContent, ControlSize, Heading, Tone } from '@lorewyrm/design-system';
 
 import { characterPath, characterWorkflowPath } from '../routing/app-path';
 import type { characterCard_character$key } from './__generated__/characterCard_character.graphql';
+import { CharacterAvatar } from './character-avatar';
 import { CharacterFooter, CharacterHeader, CharacterName } from './character-card.styled';
 import { CharacterFacts } from './character-facts';
 import { CharacterMenu } from './character-menu';
@@ -37,6 +38,7 @@ export function CharacterCard({ character: characterRef, campaignId, actions }: 
         migrationHold {
           reason
         }
+        ...characterAvatar_character
         ...characterFacts_character
         ...characterMenu_character
       }
@@ -49,6 +51,7 @@ export function CharacterCard({ character: characterRef, campaignId, actions }: 
     <Card role="listitem">
       <CardContent>
         <CharacterHeader>
+          <CharacterAvatar character={character} size={AvatarSize.Medium} />
           <CharacterName>
             <Heading level={2}>
               <Link to={characterPath(campaignId, character.id)}>{name}</Link>

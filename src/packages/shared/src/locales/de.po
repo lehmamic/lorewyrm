@@ -754,14 +754,24 @@ msgstr "Angriff"
 msgid "Attack bonus / DC"
 msgstr "Angriffsbonus / SG"
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Avatar"
 msgstr "Avatar"
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Avatar and cover"
+msgstr "Avatar und Cover"
+
+#: src/packages/shared/src/characters/character-menu.tsx
+msgid "Avatar and cover…"
+msgstr "Avatar und Cover…"
 
 #: src/packages/shared/src/loot/loot-roll.tsx
 msgid "Average {average}"
 msgstr "Im Schnitt {average}"
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/print/print-layout.tsx
@@ -1004,6 +1014,7 @@ msgstr "Kampagnen"
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
+#: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 #: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
@@ -1145,6 +1156,10 @@ msgstr "Charaktere und Statblöcke werden auf jede neue Version ihres Regelsyste
 msgid "Characters and stat blocks need a rule system with a plugin."
 msgstr "Charaktere und Statblöcke brauchen ein Regelsystem mit Plugin."
 
+#: src/packages/shared/src/members/campaign-members.tsx
+msgid "Characters of {name}"
+msgstr "Charaktere von {name}"
+
 #: src/packages/shared/src/encounters/encounter-party.tsx
 msgid "Characters taking part"
 msgstr "Teilnehmende Charaktere"
@@ -1223,6 +1238,14 @@ msgstr "Wähle links einen NSC, um mehr zu lesen."
 msgid "Choose another one when you edit the article."
 msgstr "Wähle einen anderen, wenn du den Artikel bearbeitest."
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Choose avatar"
+msgstr "Avatar wählen"
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Choose cover"
+msgstr "Cover wählen"
+
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 msgid "Choose how many dice to spend."
 msgstr "Wähle, wie viele Würfel du einsetzt."
@@ -1234,6 +1257,10 @@ msgstr "Bild wählen"
 #: src/packages/shared/src/members/invite-form.tsx
 msgid "Choose or type a person"
 msgstr "Person wählen oder eingeben"
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Choose the section"
+msgstr "Ausschnitt wählen"
 
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Choose who fights, then roll initiative."
@@ -1274,6 +1301,7 @@ msgstr "Klicke in einem Text auf einen verlinkten Namen, um ihn hier zu sehen."
 
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
+#: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
@@ -1501,6 +1529,7 @@ msgid "Country"
 msgstr "Land"
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
+#: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Cover image"
 msgstr "Cover-Bild"
 
@@ -1827,6 +1856,10 @@ msgstr "Entwurf"
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Drag from the lower dot of a scene to the next one. Click an arrow to change its condition or to remove it."
 msgstr "Ziehe vom unteren Punkt einer Szene zur nächsten. Klicke auf einen Pfeil, um die Bedingung zu ändern oder ihn zu entfernen."
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Drag the picture or use the sliders. The circle shows the avatar."
+msgstr "Verschiebe das Bild oder nutze die Regler. Der Kreis zeigt den Avatar."
 
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Drag to the next scene"
@@ -2426,6 +2459,10 @@ msgstr "Trefferpunkte von {name}"
 #: src/packages/shared/src/sessions/guest-world-field.tsx
 msgid "Home world"
 msgstr "Heimatwelt"
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Horizontal position"
+msgstr "Horizontale Position"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Hours"
@@ -3893,6 +3930,14 @@ msgstr "Optional. Ein, zwei Sätze für deine Spieler."
 msgid "Optional. Replaces the colour on banners and cards."
 msgstr "Optional. Ersetzt die Farbe auf Bannern und Karten."
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Optional. Shown round next to the name."
+msgstr "Optional. Wird rund neben dem Namen angezeigt."
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Optional. The background of the head of the character page."
+msgstr "Optional. Der Hintergrund des Kopfs der Charakterseite."
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Optional. What is this world about?"
 msgstr "Optional. Worum geht es in dieser Welt?"
@@ -4085,6 +4130,10 @@ msgstr "Wähle eine andere Welt, wenn die Gruppe reist. Nur die Spielleitung sie
 msgid "Pick as many as you need."
 msgstr "Wähle so viele, wie du brauchst."
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Pictures of {name}."
+msgstr "Bilder von {name}."
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Pitch"
 msgstr "Pitch"
@@ -4189,6 +4238,7 @@ msgid "Plots & scenes"
 msgstr "Plots & Szenen"
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
+#: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "PNG, JPEG or WebP. Large images are scaled down."
 msgstr "PNG, JPEG oder WebP. Grosse Bilder werden verkleinert."
 
@@ -4425,6 +4475,14 @@ msgstr "{name} entfernen"
 msgid "Remove {text}"
 msgstr "{text} entfernen"
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Remove avatar"
+msgstr "Avatar entfernen"
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Remove cover"
+msgstr "Cover entfernen"
+
 #: src/packages/shared/src/sessions/session-date-form.tsx
 msgid "Remove date"
 msgstr "Termin entfernen"
@@ -4508,6 +4566,14 @@ msgstr "Wieder öffnen"
 #: src/packages/shared/src/sessions/session-detail.tsx
 msgid "Reopen the last poll"
 msgstr "Letzte Umfrage wieder öffnen"
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Replace avatar"
+msgstr "Avatar ersetzen"
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Replace cover"
+msgstr "Cover ersetzen"
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Replace image"
@@ -4753,6 +4819,7 @@ msgstr "Samstag"
 #: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/value-editor.tsx
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
+#: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
@@ -5567,7 +5634,7 @@ msgstr "Die freien Regeln aller Regelsysteme. Inhalte aus Büchern findest du in
 msgid "The group reads your changes as soon as you save."
 msgstr "Die Gruppe liest deine Änderungen, sobald du speicherst."
 
-#: src/packages/shared/src/appearance/appearance-fields.tsx
+#: src/packages/shared/src/images/use-image-upload.ts
 msgid "The image could not be uploaded"
 msgstr "Das Bild konnte nicht hochgeladen werden"
 
@@ -6227,13 +6294,17 @@ msgstr "Nächste Sessions"
 msgid "Update the Studio to use this rule system"
 msgstr "Aktualisiere das Studio, um dieses Regelsystem zu nutzen"
 
-#: src/packages/shared/src/appearance/appearance-fields.tsx
+#: src/packages/shared/src/images/use-image-upload.ts
 msgid "Use a PNG, JPEG or WebP image."
 msgstr "Verwende ein PNG-, JPEG- oder WebP-Bild."
 
 #: src/packages/shared/src/character-sheet/widgets/resource-list-widget.tsx
 msgid "Use one"
 msgstr "Eine verbrauchen"
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Use section"
+msgstr "Ausschnitt übernehmen"
 
 #: src/packages/shared/src/character-sheet/widgets/value-popover.tsx
 msgid "Use the calculated value"
@@ -6257,6 +6328,10 @@ msgstr "Fahrzeug"
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
 msgid "Version"
 msgstr "Version"
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Vertical position"
+msgstr "Vertikale Position"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "View the change"
@@ -6615,6 +6690,10 @@ msgstr "Deine Stimme für {text}"
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Your worlds, campaigns and next sessions at a glance."
 msgstr "Deine Welten, Kampagnen und nächsten Sessions auf einen Blick."
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Zoom"
+msgstr "Zoom"
 
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Zoom in"

@@ -126,7 +126,7 @@ public sealed class CharacterOwnershipApiTests(ApiFactory factory) : IClassFixtu
             .GetProperty("data").GetProperty("myCharacters").EnumerateArray(),
     ];
 
-    private static async Task<string> JoinAsync(HttpClient host, HttpClient guest, string campaignId)
+    internal static async Task<string> JoinAsync(HttpClient host, HttpClient guest, string campaignId)
     {
         var invited = await host.GraphQLAsync(
             """

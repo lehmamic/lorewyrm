@@ -33,6 +33,7 @@ function toFight(fightRef: useSessionFights_fight$key): Fight {
           fighterId
           combatantId
           characterId
+          avatarImageId
           name
           number
           side
@@ -61,6 +62,7 @@ function toFight(fightRef: useSessionFights_fight$key): Fight {
       id: fighterId,
       combatantId: fighter.combatantId ?? null,
       characterId: fighter.characterId ?? null,
+      avatarImageId: fighter.avatarImageId ?? null,
       initiative: fighter.initiative ?? null,
       initiativeBonus: fighter.initiativeBonus ?? null,
       initiativeDice: fighter.initiativeDice ?? null,

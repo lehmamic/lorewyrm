@@ -246,6 +246,8 @@ type Mutation {
     @cost(weight: "10")
   changeCharacterAliases(input: ChangeCharacterAliasesInput!): ChangeCharacterAliasesPayload!
     @cost(weight: "10")
+  changeCharacterImages(input: ChangeCharacterImagesInput!): ChangeCharacterImagesPayload!
+    @cost(weight: "10")
   assignCharacter(input: AssignCharacterInput!): AssignCharacterPayload!
     @cost(weight: "10")
   removeCharacterFromCampaign(input: RemoveCharacterFromCampaignInput!): RemoveCharacterFromCampaignPayload!
@@ -700,6 +702,11 @@ type ChangeCharacterAliasesPayload {
   errors: [ChangeCharacterAliasesError!]
 }
 
+type ChangeCharacterImagesPayload {
+  character: Character
+  errors: [ChangeCharacterImagesError!]
+}
+
 type ChangeCharacterOwnerPayload {
   character: Character
   errors: [ChangeCharacterOwnerError!]
@@ -809,6 +816,8 @@ type Character implements Node {
   "The version of the rule plugin the values belong to. Send it back when saving an edit."
   stateVersion: String!
   migrationHold: MigrationHold
+  "The pictures of the character, read at /images/<id>."
+  images: CharacterImages!
 }
 
 "The values of a character as the server calculated them last."
@@ -826,6 +835,11 @@ type CharacterCampaign {
   campaignId: ID!
   name: String
   viewerCanOpen: Boolean!
+}
+
+type CharacterImages {
+  avatarImageId: String
+  coverImageId: String
 }
 
 type CharacterOrigin {
@@ -1188,6 +1202,8 @@ type Fighter {
   damage: Int!
   conditions: [FighterCondition!]!
   isOut: Boolean!
+  "The avatar of the character. Null without a character or without access to it."
+  avatarImageId: String @cost(weight: "10")
 }
 
 type FighterCondition {
@@ -2122,6 +2138,8 @@ union ChangeCampaignRhythmError = ValidationError
 
 union ChangeCharacterAliasesError = ValidationError
 
+union ChangeCharacterImagesError = ValidationError
+
 union ChangeCharacterOwnerError = ValidationError
 
 union ChangeCharacterPlayError = ValidationError
@@ -2393,6 +2411,11 @@ input ChangeCharacterAliasesInput {
   aliases: [String!]!
 }
 
+input ChangeCharacterImagesInput {
+  id: ID!
+  images: CharacterImagesInput!
+}
+
 input ChangeCharacterOwnerInput {
   id: ID!
   ownerId: ID
@@ -2462,6 +2485,11 @@ input ChangeWorldMemberRoleInput {
   id: ID!
   userId: ID!
   role: WorldRole!
+}
+
+input CharacterImagesInput {
+  avatarImageId: UUID
+  coverImageId: UUID
 }
 
 input ClearSessionDateInput {

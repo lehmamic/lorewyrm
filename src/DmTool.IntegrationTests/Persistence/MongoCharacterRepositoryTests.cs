@@ -3,6 +3,7 @@ using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.Images;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
@@ -61,6 +62,51 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
             cancellationToken: Token);
 
         Assert.Empty((await repository.FindByIdAsync(character.Id, Token))!.Aliases);
+    }
+
+    [Fact]
+    public async Task StoresImagesAndLoadsDocumentsWithoutThem()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoCharacterRepository(database);
+        var character = Start(CampaignId.New());
+        var images = new CharacterImages(ImageId.New(), ImageId.New());
+        character.ChangeImages(images, Now);
+        await repository.AddAsync(character, Token);
+
+        var loaded = (await repository.FindByIdAsync(character.Id, Token))!;
+        Assert.Equal(images, loaded.Images);
+
+        loaded.ChangeImages(images with { AvatarImageId = null }, Now);
+        await repository.UpdateAsync(loaded, Token);
+        Assert.Equal(new CharacterImages(null, images.CoverImageId), (await repository.FindByIdAsync(character.Id, Token))!.Images);
+
+        await database.GetCollection<CharacterDocument>(CharacterDocument.CollectionName).UpdateOneAsync(
+            document => document.Id == character.Id,
+            Builders<CharacterDocument>.Update.Unset(document => document.AvatarImageId).Unset(document => document.CoverImageId),
+            cancellationToken: Token);
+
+        Assert.Equal(CharacterImages.None, (await repository.FindByIdAsync(character.Id, Token))!.Images);
+    }
+
+    [Fact]
+    public async Task ListsTheLiveCharactersThatShowAnImage()
+    {
+        var repository = await CreateAsync();
+        var image = ImageId.New();
+        var asAvatar = Pictured(new CharacterImages(image, null));
+        var asCover = Pictured(new CharacterImages(ImageId.New(), image));
+        var deleted = Pictured(new CharacterImages(image, image));
+        deleted.Delete(Now);
+
+        foreach (var character in new[] { asAvatar, asCover, deleted, Pictured(new CharacterImages(ImageId.New(), null)), Start(null) })
+        {
+            await repository.AddAsync(character, Token);
+        }
+
+        var listed = await repository.ListByImageAsync(image, Token);
+        Assert.Equivalent(new[] { asAvatar.Id, asCover.Id }, listed.Select(character => character.Id), strict: true);
+        Assert.Empty(await repository.ListByImageAsync(ImageId.New(), Token));
     }
 
     [Fact]
@@ -223,6 +269,13 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
 
     private static Character ForCampaign() =>
         Character.StartForCampaign(CampaignId.New(), null, RuleSystemCatalog.DnD2024, "creation", "class", "{}", StateVersions.Current, Now);
+
+    private static Character Pictured(CharacterImages images)
+    {
+        var character = Start(CampaignId.New());
+        character.ChangeImages(images, Now);
+        return character;
+    }
 
     private static Character Start(CampaignId? campaign, UserId? owner = null) =>
         Character.Start(campaign, owner ?? UserId.New(), RuleSystemCatalog.DnD2024, "creation", "class", "{}", StateVersions.Current, Now);

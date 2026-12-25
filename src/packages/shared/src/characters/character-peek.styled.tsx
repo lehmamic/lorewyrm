@@ -6,3 +6,9 @@ export const PeekCharacter = styled.div`
   gap: var(--space-4);
   min-width: 0;
 `;
+
+export const PeekIdentity = styled.div`
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+`;

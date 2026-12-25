@@ -8,6 +8,7 @@ function fighter(id: string, groupKey: string, overrides: Partial<Fighter> = {})
     id,
     combatantId: `combatant-${groupKey}`,
     characterId: null,
+    avatarImageId: null,
     name: groupKey,
     number: 1,
     side: 'ENEMY',

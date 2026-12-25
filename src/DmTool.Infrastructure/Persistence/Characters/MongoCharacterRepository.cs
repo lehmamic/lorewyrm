@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Images;
 using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
@@ -43,6 +44,17 @@ internal sealed class MongoCharacterRepository(IMongoDatabase database) : IChara
         UserId? owner = ownerId;
         var documents = await _characters
             .Find(character => character.DeletedAt == null && character.OwnerId == owner)
+            .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToCharacter())];
+    }
+
+    public async Task<IReadOnlyList<Character>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken)
+    {
+        ImageId? image = imageId;
+        var documents = await _characters
+            .Find(character => character.DeletedAt == null
+                               && (character.AvatarImageId == image || character.CoverImageId == image))
             .ToListAsync(cancellationToken);
 
         return [.. documents.Select(document => document.ToCharacter())];

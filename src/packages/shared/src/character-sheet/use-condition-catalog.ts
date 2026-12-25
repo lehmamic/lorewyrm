@@ -35,11 +35,15 @@ export function useConditionCatalog(pack: PluginPack, field: SheetField | undefi
   const localize = useLocalize();
   const find = useFindEntry(pack);
   const { status, items, retry } = useOfferedEntries(pack, field?.from);
+  const valueOf = <T>(values: Readonly<Record<string, T>> | undefined, id: string): T | undefined => {
+    const key = values && (id in values ? id : Object.keys(values).find((former) => find(former)?.id === id));
+    return key === undefined ? undefined : values?.[key];
+  };
   const toCondition = (id: string, entry: Entry | null): Condition => ({
     id,
     name: entry ? localize(entry.name) : id,
-    icon: field?.icons?.[id] ?? null,
-    highest: field?.levels?.[id] ?? 1,
+    icon: valueOf(field?.icons, id) ?? null,
+    highest: valueOf(field?.levels, id) ?? 1,
   });
 
   return {

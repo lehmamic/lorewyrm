@@ -38,37 +38,37 @@ export const CardGrid = styled.div<Layouts>`
     grid-column: var(--last);
   }
 
-  @container cards (min-width: 200px) {
+  @container cards (min-width: 208px) {
     --columns: var(--columns-2);
     --last: var(--last-2);
   }
 
-  @container cards (min-width: 304px) {
+  @container cards (min-width: 316px) {
     --columns: var(--columns-3);
     --last: var(--last-3);
   }
 
-  @container cards (min-width: 408px) {
+  @container cards (min-width: 424px) {
     --columns: var(--columns-4);
     --last: var(--last-4);
   }
 
-  @container cards (min-width: 512px) {
+  @container cards (min-width: 532px) {
     --columns: var(--columns-5);
     --last: var(--last-5);
   }
 
-  @container cards (min-width: 616px) {
+  @container cards (min-width: 640px) {
     --columns: var(--columns-6);
     --last: var(--last-6);
   }
 
-  @container cards (min-width: 720px) {
+  @container cards (min-width: 748px) {
     --columns: var(--columns-7);
     --last: var(--last-7);
   }
 
-  @container cards (min-width: 824px) {
+  @container cards (min-width: 856px) {
     --columns: var(--columns-8);
     --last: var(--last-8);
   }

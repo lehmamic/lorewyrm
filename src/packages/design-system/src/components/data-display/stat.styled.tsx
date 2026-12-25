@@ -17,7 +17,7 @@ export const StatRoot = styled.div<{ $hasAction: boolean }>`
   ${({ $hasAction }) =>
     $hasAction &&
     css`
-      grid-template-columns: var(--space-6) minmax(0, 1fr) var(--space-6);
+      grid-template-columns: var(--space-4) minmax(0, 1fr) var(--space-4);
       transition: var(--transition-colors);
 
       &:has(button:hover:not(:disabled):not([aria-disabled='true']):not([data-state='open'])) {
@@ -54,13 +54,20 @@ export const StatLabel = styled.span`
   }
 `;
 
-export const StatValue = styled.span<{ $hasAction: boolean }>`
+function valueSize(length: number): string {
+  if (length <= 3) {
+    return 'var(--font-size-2xl)';
+  }
+  return length <= 4 ? 'var(--font-size-xl)' : 'var(--font-size-lg)';
+}
+
+export const StatValue = styled.span<{ $hasAction: boolean; $length: number }>`
   grid-row: 2;
   grid-column: 1 / -1;
   min-width: 0;
   max-width: 100%;
   color: var(--text);
-  font-size: var(--font-size-2xl);
+  font-size: ${({ $length }) => valueSize($length)};
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
   line-height: var(--line-height-tight);
@@ -94,6 +101,8 @@ export const StatAction = styled.span`
   /* Unpositioned and unmoved, so that the hit area below reaches the whole card. */
   & button {
     position: static;
+    justify-content: flex-end;
+    padding-inline-end: var(--space-1-5);
   }
 
   /* On touch the button lies over value and hint, so the card shows its states. */

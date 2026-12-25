@@ -59,6 +59,7 @@ const cards = `<style>.card { border: 1px solid; width: 100px; height: 60px; mar
   <div class="card"><button style="margin-left: 80px; width: 60px">Sticks out</button></div>
   <div class="card low"><button>Lower</button></div>
   <div class="card"><button class="corner">Ring</button></div>
+  <div class="card" style="width: 30px; overflow-wrap: anywhere; line-height: 0.8"><p>12</p><p>120000</p></div>
   <button aria-pressed="true">On</button><button aria-pressed="false">Off</button>`;
 
 const pages: Record<string, string> = {
@@ -304,6 +305,11 @@ describe('steps in a browser', () => {
   it('tells whether two elements stand in one line', async () => {
     expect((await run('goto /cards', 'aligned button "Inside" button "Sticks out"')).isOk).toBe(true);
     expect((await run('goto /cards', 'aligned button "Inside" button "Lower"')).isOk).toBe(false);
+  }, 30_000);
+
+  it('tells whether a text stands in one line, also where the lines overlap', async () => {
+    expect((await run('goto /cards', 'unbroken text ="12"')).isOk).toBe(true);
+    expect((await run('goto /cards', 'unbroken text ="120000"')).isOk).toBe(false);
   }, 30_000);
 
   it('tells a toggle button that is on from one that is off', async () => {

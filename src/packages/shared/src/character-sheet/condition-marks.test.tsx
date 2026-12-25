@@ -11,6 +11,7 @@ import { CompendiumPeekContext } from '../compendium/compendium-peek-context';
 import { Locale } from '../i18n/locale';
 import { createRuleEntries, type RuleEntryLoader } from '../rule-engine/rule-entries/create-rule-entries';
 import { RuleEntriesContext } from '../rule-engine/rule-entries/rule-entries-context';
+import type { RuleEntry } from '../rule-engine/rule-entries/rule-entry';
 import { Providers } from '../test/render-app';
 import { ConditionMarks } from './condition-marks';
 import { type ActiveCondition, conditionFieldOf, useConditionCatalog } from './use-condition-catalog';
@@ -69,6 +70,7 @@ type Options = {
   rules?: PluginPack;
   canChange?: boolean;
   loader?: RuleEntryLoader;
+  replaced?: ReadonlyMap<string, string>;
   locale?: Locale;
   hasPeek?: boolean;
 };
@@ -78,12 +80,13 @@ async function setUp({
   rules = pack,
   canChange = true,
   loader = emptyLoader,
+  replaced,
   locale = Locale.English,
   hasPeek = true,
 }: Options = {}) {
   const onChange = vi.fn();
   const open = vi.fn();
-  const entries = createRuleEntries(rules, loader);
+  const entries = createRuleEntries(rules, loader, replaced);
   const { container } = render(
     <Providers locale={locale}>
       <TooltipProvider>
@@ -228,6 +231,43 @@ describe('ConditionMarks', () => {
       ['demo:condition:dazed', 0],
       ['demo:condition:dizzy', 0],
     ]);
+  });
+
+  it('keeps levels and icon of a condition that a content pack renamed', async () => {
+    const tired: RuleEntry = {
+      entry: condition('tired', 'Tired', 'Müde'),
+      isOpen: true,
+      isInCompendium: true,
+      replacedIds: ['demo:condition:weary'],
+    };
+    const { user } = await setUp({
+      loader: { byFilter: () => Promise.resolve([tired]), byIds: () => Promise.resolve([tired]) },
+      replaced: new Map([['demo:condition:weary', 'demo:condition:tired']]),
+    });
+
+    await user.click(button('Add a condition'));
+    await overview().findByRole('button', { name: 'Tired' });
+
+    expect(iconOf('Tired')).toHaveClass('lucide-moon');
+    await user.dblClick(button('Raise Tired'));
+    expect(overview().getByText('Tired: level 2 of 3')).toBeInTheDocument();
+  });
+
+  it('prefers what the plugin says about the current id over a former one', async () => {
+    const both: SheetField = {
+      ...field,
+      levels: { 'demo:condition:dizzy': 5, 'demo:condition:dazed': 2 },
+      icons: { 'demo:condition:dizzy': { name: 'moon' }, 'demo:condition:dazed': { path: 'M4 4l16 16' } },
+    };
+    const { user } = await setUp({
+      rules: { ...pack, sheet: { sections: [{ id: 'state', label: { en: 'State' }, fields: [both] }] } },
+    });
+
+    await user.click(button('Add a condition'));
+    await user.click(await overview().findByRole('button', { name: 'Raise Dazed' }));
+
+    expect(iconOf('Dazed').querySelector('path')).toHaveAttribute('d', 'M4 4l16 16');
+    expect(overview().getByText('Dazed: level 1 of 2')).toBeInTheDocument();
   });
 
   it('says that the conditions load and offers a retry when that fails', async () => {

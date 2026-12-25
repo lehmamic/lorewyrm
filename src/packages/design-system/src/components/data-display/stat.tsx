@@ -13,6 +13,7 @@ export type StatProps = {
 
 export function Stat({ label, value, icon, hint, action, className }: StatProps) {
   const hasAction = Boolean(action);
+  const length = typeof value === 'string' || typeof value === 'number' ? String(value).length : 0;
 
   return (
     <StatRoot className={className} $hasAction={hasAction}>
@@ -20,7 +21,9 @@ export function Stat({ label, value, icon, hint, action, className }: StatProps)
         {icon}
         {label}
       </StatLabel>
-      <StatValue $hasAction={hasAction}>{value}</StatValue>
+      <StatValue $hasAction={hasAction} $length={length}>
+        {value}
+      </StatValue>
       {hint && <StatHint>{hint}</StatHint>}
       {hasAction && <StatAction>{action}</StatAction>}
     </StatRoot>

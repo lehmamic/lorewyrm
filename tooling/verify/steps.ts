@@ -423,6 +423,31 @@ function parseAligned(tokens: string[]): Run {
   };
 }
 
+function countLines(element: Element): number {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  const boxes = [...range.getClientRects()].filter(({ width }) => width > 0).sort((one, other) => one.top - other.top);
+  let lines = 0;
+  let middle = -Infinity;
+  for (const box of boxes) {
+    if (box.top > middle) {
+      lines += 1;
+      middle = box.top + box.height / 2;
+    }
+  }
+  return lines;
+}
+
+function parseUnbroken(tokens: string[]): Run {
+  const target = takeTarget(tokens);
+  return async ({ page }) => {
+    await expect(target(page)).toBeVisible({ timeout });
+    await expect
+      .poll(() => target(page).evaluate(countLines), { timeout, message: 'how many lines its text takes' })
+      .toBe(1);
+  };
+}
+
 function findOutsideFrame(element: Element): string {
   const drawsFrame = (node: Element) => {
     const { borderTopStyle, borderTopWidth, borderTopColor } = getComputedStyle(node);
@@ -898,6 +923,12 @@ export const verbs: Record<string, Verb> = {
     usage: 'aligned <element> <element>',
     summary: 'waits until both have their middle at the same height, as in one line',
     parse: parseAligned,
+  },
+  unbroken: {
+    group: 'Check',
+    usage: 'unbroken <element>',
+    summary: 'waits until its text stands in one line, to prove that no number or word is broken',
+    parse: parseUnbroken,
   },
   framed: {
     group: 'Check',

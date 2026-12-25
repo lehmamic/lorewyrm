@@ -12,7 +12,7 @@ point card with its dice, what takes its place at 0, the rests and the most impo
 - `header-edit` changes dice, marks, experience, a core value and a toggle.
 - `header-conditions` switches several conditions in one overview, raises and lowers a level, and shows what a condition does.
 - `header-value-cards` keeps the edit button inside its card and the values of a row in one line, also with a long title. The button never
-  covers value or hint, also while it is hovered, focused or open.
+  covers value or hint, also while it is hovered, focused or open. A number of four digits stays in one line on the phone.
 - `header-level` shows the bar to the next level, and at the highest level only the points.
 - `header-read-only` shows the same header without anything to change.
 - `header-phone` puts everything in one column, the card first, with targets for a finger.
@@ -368,6 +368,17 @@ aligned in region "Measures" first text ="2" in region "Measures" text ="3"
 aligned in region "Measures" text ="15" in region "Measures" text ="6"
 above in region "Measures" text ="3" in region "Measures" text ="6"
 text region "Measures" "Changed by hand"
+click button "Change Ward"
+fill spinbutton "Ward" "1200"
+click button ="Save"
+unbroken in region "Measures" text ="1200"
+framed button "Change Ward"
+settle
+shot phone-long-value
+click button "Change Ward"
+fill spinbutton "Ward" "15"
+click button ="Save"
+see in region "Measures" text ="15"
 click button "Change Ward"
 see spinbutton "Ward"
 settle

@@ -581,6 +581,5 @@ shot retired
 
 - A locked checkbox is named by its label alone, an open one by label and text.
 - The toast of a rest and the one of a change both say `Undo`. When both are there, the change is the later one.
-- The side panel shows the sheet without the values of play, so its uses are always all left.
 - `ft.` on the sheet comes from the units of the person, the fixture writes metres.
-- Not driven: a dead character and a character whose migration is on hold (server tests), and the Studio.
+- Not driven: a dead character and a character whose migration is on hold (server tests).

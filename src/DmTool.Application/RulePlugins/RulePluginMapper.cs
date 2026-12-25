@@ -19,7 +19,10 @@ internal static partial class RulePluginMapper
     public static partial RulePluginResponse ToResponse(this RulePlugin plugin);
 
     public static RulePluginScript ToScript(this RulePlugin plugin) =>
-        new(plugin.Manifest.SystemId.Value, plugin.Manifest.Version.Value, plugin.Manifest.Api.Value, plugin.Script);
+        new(plugin.Manifest.SystemId.Value, plugin.Manifest.Version.Value, plugin.Manifest.Api.Value, plugin.Script)
+        {
+            Name = plugin.Manifest.Name,
+        };
 
     public static CampaignRulePluginResponse ToCampaignRulePlugin(
         this Campaign campaign, ClientRulePlugin current, RulePlugin? pending) =>

@@ -102,6 +102,7 @@ public static class ApplicationServiceCollectionExtensions
             options.ServiceLifetime = ServiceLifetime.Scoped;
             options.Telemetry.EnableMetrics = true;
             options.Telemetry.EnableTracing = true;
+            options.PipelineBehaviors = [typeof(RuleEngineFailureLogging<,>)];
         });
 
         return services;

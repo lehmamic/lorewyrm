@@ -4,6 +4,7 @@ import {
   type DerivedStats,
   type DifficultyResult,
   type Entry,
+  type FailedPlugin,
   type OptionDescriptions,
   type PluginCallOptions,
   PluginError,
@@ -43,6 +44,7 @@ type Job = {
   payload: RequestPayload;
   pluginId: string;
   operation: string;
+  plugin: FailedPlugin | undefined;
   resolve: (result: unknown) => void;
   reject: (error: PluginError) => void;
 };
@@ -69,8 +71,8 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
   let startTimer: ReturnType<typeof setTimeout> | null = null;
   let nextId = 1;
 
-  function failure(job: Job, kind: PluginErrorKind, detail: string) {
-    return new PluginError(kind, job.pluginId, job.operation, detail);
+  function failure(job: Job, kind: PluginErrorKind, detail: string, plugin: FailedPlugin | undefined) {
+    return new PluginError(kind, job.pluginId, job.operation, detail, [], plugin);
   }
 
   function stopWorker() {
@@ -86,7 +88,7 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
   function failStart(detail: string) {
     stopWorker();
     for (const job of queue.splice(0)) {
-      job.reject(failure(job, PluginErrorKind.ScriptError, detail));
+      job.reject(failure(job, PluginErrorKind.ScriptError, detail, undefined));
     }
   }
 
@@ -107,7 +109,7 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
     clearTimeout(timer);
     running = null;
     stopWorker();
-    job.reject(failure(job, kind, detail));
+    job.reject(failure(job, kind, detail, job.plugin));
     pump();
   }
 
@@ -122,7 +124,7 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
       job.resolve(response.result);
     } else {
       const { kind, pluginId, operation, detail, missingEntries } = response.error;
-      job.reject(new PluginError(kind, pluginId, operation, detail, missingEntries));
+      job.reject(new PluginError(kind, pluginId, operation, detail, missingEntries, job.plugin));
     }
     pump();
   }
@@ -164,6 +166,7 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
       payload: { type: 'load', bundle },
       pluginId: pluginKey(bundle.manifest),
       operation: 'load',
+      plugin: bundle.manifest,
       resolve: () => undefined,
       reject: () => undefined,
     }));
@@ -192,7 +195,8 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
 
   function enqueue(payload: RequestPayload, pluginId: string, operation: string) {
     return new Promise<unknown>((resolve, reject) => {
-      queue.push({ payload, pluginId, operation, resolve, reject });
+      const plugin = payload.type === 'load' ? payload.bundle.manifest : bundles.get(pluginId)?.manifest;
+      queue.push({ payload, pluginId, operation, plugin, resolve, reject });
       pump();
     });
   }
@@ -291,7 +295,7 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
       }
       stopWorker();
       for (const job of pending) {
-        job.reject(failure(job, PluginErrorKind.ScriptError, detail));
+        job.reject(failure(job, PluginErrorKind.ScriptError, detail, undefined));
       }
     },
   };

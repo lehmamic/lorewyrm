@@ -57,7 +57,7 @@ internal sealed class JintRuleEngine(RuleEngineOptions options) : IRuleEngine
             if (!result.IsString())
             {
                 throw new RuleEngineException(
-                    RuleEngineFailure.ScriptError, plugin.Id, operation, $"operation {operation} returned no result.");
+                    RuleEngineFailure.ScriptError, plugin, operation, $"operation {operation} returned no result.");
             }
 
             using var document = JsonDocument.Parse(result.AsString());
@@ -113,7 +113,7 @@ internal sealed class JintRuleEngine(RuleEngineOptions options) : IRuleEngine
         }
         catch (Exception exception) when (Classify(exception) is { } failure)
         {
-            throw new RuleEngineException(failure.Kind, plugin.Id, operation, failure.Message, exception);
+            throw new RuleEngineException(failure.Kind, plugin, operation, failure.Message, exception);
         }
     }
 
@@ -133,7 +133,7 @@ internal sealed class JintRuleEngine(RuleEngineOptions options) : IRuleEngine
         }
 
         throw new RuleEngineException(
-            RuleEngineFailure.UnsupportedApi, plugin.Id, operation, $"host API {plugin.ApiVersion} is not supported.");
+            RuleEngineFailure.UnsupportedApi, plugin, operation, $"host API {plugin.ApiVersion} is not supported.");
     }
 
     private (RuleEngineFailure Kind, string Message)? Classify(Exception exception) => exception switch
@@ -148,6 +148,7 @@ internal sealed class JintRuleEngine(RuleEngineOptions options) : IRuleEngine
             (RuleEngineFailure.RecursionLimit, $"exceeded the recursion limit of {options.MaxRecursionDepth} calls."),
         JavaScriptException javaScript => (ScriptFailure(javaScript.Message), javaScript.Message),
         JintException jint => (RuleEngineFailure.ScriptError, jint.Message),
+        JsonException => (RuleEngineFailure.ScriptError, "returned a result that is not valid JSON or is nested too deeply."),
         _ => null,
     };
 

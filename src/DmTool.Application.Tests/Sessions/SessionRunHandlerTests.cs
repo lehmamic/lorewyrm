@@ -275,7 +275,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         _engine.InvokeAsync(
                 Arg.Any<RulePluginScript>(), Arg.Any<IRuleEntrySource>(), Arg.Any<string>(),
                 Arg.Any<JsonElement>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns<JsonElement>(_ => throw new RuleEngineException(RuleEngineFailure.ScriptError, "dnd-2024", "read", "boom"));
+            .Returns<JsonElement>(_ => throw new RuleEngineException(RuleEngineFailure.ScriptError, new RulePluginScript("dnd-2024", "1.0.0", "1.0", ""), "read", "boom"));
         await EndAsync(encounter.Id);
         await StartAsync(encounter.Id);
 

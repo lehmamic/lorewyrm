@@ -420,6 +420,18 @@ describe('steps in a browser', () => {
     expect((await run('network')).output).toContain('No requests.');
   });
 
+  it('takes an expected error off, so that it does not fail the drive', async () => {
+    const { output } = await run('goto /loud', 'expect-error "the bell broke"');
+    expect(output).not.toContain('FAIL');
+    expect(recorder.takeErrors()).toEqual([]);
+  });
+
+  it('keeps every other error and fails when the expected one never came', async () => {
+    const { steps } = await run('goto /loud', 'expect-error "the roof fell"');
+    expect(steps.at(-1)).toMatchObject({ ok: false, error: expect.stringContaining('no error of the page') });
+    expect(recorder.takeErrors().join()).toContain('the bell broke');
+  }, 20_000);
+
   it.each([
     ['trace stop flow', /trace start/],
     ['eval "nope.nope"', /not valid JavaScript/],

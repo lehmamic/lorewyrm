@@ -77,6 +77,12 @@ const mutationOutsideOfItsHook = {
   message: 'Wrap a mutation in a use<Name>Mutation hook in use-<name>-mutation.ts.',
 };
 
+const shownErrorMessage = {
+  selector:
+    ":matches(ConditionalExpression, IfStatement)[test.operator='instanceof'][test.right.name=/Error$/] MemberExpression[property.name='message']",
+  message: 'Show an error with useErrorMessage from feedback/use-error-message in @lorewyrm/shared.',
+};
+
 const rawColor = {
   selector: 'TemplateElement[value.raw=/#[0-9a-fA-F]{3,8}\\b|\\b(rgba?|hsla?|oklch)[(]/]',
   message: 'Use a color token from @lorewyrm/design-system.',
@@ -219,8 +225,19 @@ export default defineConfig(
     rules: { 'no-restricted-imports': ['error', restrictedSearchParams, restrictedStyled, restrictedThemeScope] },
   },
   {
+    files: ['src/{packages/shared,web}/src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}', '**/src/test/**'],
+    rules: {
+      'no-restricted-syntax': ['error', ...restrictedSyntax, mutationOutsideOfItsHook, rawColor, shownErrorMessage],
+    },
+  },
+  {
     files: ['src/**/use-*-mutation.ts'],
     rules: { 'no-restricted-syntax': ['error', ...restrictedSyntax, rawColor] },
+  },
+  {
+    files: ['src/{packages/shared,web}/src/**/use-*-mutation.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...restrictedSyntax, rawColor, shownErrorMessage] },
   },
   {
     files: ['src/studio/src/main/**/*.ts'],

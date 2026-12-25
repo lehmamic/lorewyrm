@@ -1,4 +1,4 @@
-export { PluginError } from './plugin-error';
+export { type FailedPlugin, PluginError } from './plugin-error';
 export { PluginErrorKind } from './plugin-error-kind';
 export type {
   CharacterDraft,

@@ -27,7 +27,7 @@ internal sealed class FakeDifficultyEngine : IRuleEngine
         Requests.Add(input.Clone());
 
         return FailureWithOpponents is { } failure && input.GetProperty("opponents").GetArrayLength() > 0
-            ? throw new RuleEngineException(failure, plugin.Id, operation, "boom")
+            ? throw new RuleEngineException(failure, plugin, operation, "boom")
             : Task.FromResult(JsonSerializer.SerializeToElement(new { rating = "low", value = 100 }));
     }
 }

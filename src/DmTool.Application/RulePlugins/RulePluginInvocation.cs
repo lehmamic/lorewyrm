@@ -35,7 +35,7 @@ internal static class RulePluginInvocation
             ? new RuleResultResponse(script.Id, script.Version, result)
             : throw new RuleEngineException(
                 RuleEngineFailure.ScriptError,
-                script.Id,
+                script,
                 operation,
                 $"INVALID_RESULT: the result is no {outputDefinition}: {string.Join("; ", outputErrors)}");
     }

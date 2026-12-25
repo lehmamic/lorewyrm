@@ -668,7 +668,10 @@ public sealed class UploadPackageTests
             {
                 PluginOperation.Migrate => call.ArgAt<IRuleEntrySource>(1).Find(entryId) is null
                     ? throw new RuleEngineException(
-                        RuleEngineFailure.ScriptError, "dnd-2024@1.0.0", PluginOperation.Migrate, "Unknown entry.")
+                        RuleEngineFailure.ScriptError,
+                        new RulePluginScript("dnd-2024", "1.0.0", "1.0", ""),
+                        PluginOperation.Migrate,
+                        "Unknown entry.")
                     : ParsedElement(MigrationScenario.State),
                 _ => ParsedElement("""{"values":{}}"""),
             });

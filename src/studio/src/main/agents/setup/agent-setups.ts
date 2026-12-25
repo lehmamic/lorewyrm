@@ -11,7 +11,7 @@ import type { AgentDetection, AgentSetup } from '../agent-setup';
 import { findLoginLink } from './login-link';
 import type { SetupJobs } from './setup-jobs';
 
-export type SetupView = Omit<AgentView, 'settings' | 'canWorkWithoutFiles'>;
+export type SetupView = Omit<AgentView, 'settings' | 'canWorkWithoutFiles' | 'canMakeImages'>;
 
 export class AgentSetups {
   private detected = new Map<AgentId, AgentDetection>();

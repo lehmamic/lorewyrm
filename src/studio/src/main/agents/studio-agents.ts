@@ -5,6 +5,8 @@ import {
   type AgentEvent,
   AgentFailure,
   AgentId,
+  type AgentImageRequest,
+  type AgentImageResult,
   type AgentJobRequest,
   type AgentJobResult,
   type AgentSettings,
@@ -26,7 +28,7 @@ import { ClaudeSkillPlugin } from './claude/claude-skill-plugin';
 import { createCodexAdapter } from './codex/codex-adapter';
 import { createCodexSetup } from './codex/codex-setup';
 import { AgentJobs } from './jobs/agent-jobs';
-import { jobPrompt } from './jobs/job-prompts';
+import { imageInstructions, jobPrompt } from './jobs/job-prompts';
 import { McpProxy } from './mcp-proxy';
 import { createPrograms } from './programs';
 import { SearchPath } from './search-path';
@@ -133,10 +135,11 @@ export class StudioAgents {
     const agents = this.settings.current().map((settings) => ({
       ...this.setups.view(settings.id),
       canWorkWithoutFiles: this.adapterOf(settings.id).supports(noAccess),
+      canMakeImages: this.adapterOf(settings.id).images !== undefined,
       settings,
     }));
     const defaultId = this.suitableAgent() ?? this.readyAgent();
-    return { agents, defaultId, job: this.setups.job };
+    return { agents, defaultId, imageAgentId: this.imageAgent(), job: this.setups.job };
   }
 
   async check(): Promise<AgentsView> {
@@ -183,13 +186,30 @@ export class StudioAgents {
     return this.jobs.run({ ...selected, instructions: jobInstructions(request.locale), prompt, hasTools: true });
   }
 
+  async makeImage({ shape, prompt }: AgentImageRequest): Promise<AgentImageResult> {
+    const id = this.imageAgent();
+    if (!id) {
+      const isOnlyUnsupported = this.readyAgent((candidate) => this.adapterOf(candidate).images !== undefined);
+      return { image: null, failure: isOnlyUnsupported ? AgentFailure.NeedsMacOs : AgentFailure.NoAgent };
+    }
+    const selected = this.select(id);
+    if (typeof selected === 'string') {
+      return { image: null, failure: selected };
+    }
+    const { images } = selected.adapter;
+    if (!images) {
+      return { image: null, failure: AgentFailure.NoAgent };
+    }
+    return this.jobs.makeImage({ ...selected, images, instructions: imageInstructions(shape), prompt });
+  }
+
   cancelJob(): void {
     this.jobs.cancel();
   }
 
   async endAll(): Promise<void> {
     this.jobs.cancel();
-    await this.sessions.closeAll();
+    await Promise.all([this.jobs.settled(), this.sessions.closeAll()]);
   }
 
   async stop(): Promise<void> {
@@ -222,6 +242,13 @@ export class StudioAgents {
     return this.readyAgent((id) => {
       const settings = this.settings.current().find((candidate) => candidate.id === id);
       return this.adapterOf(id).supports(access ?? settings ?? noAccess);
+    });
+  }
+
+  private imageAgent(): AgentId | null {
+    return this.readyAgent((id) => {
+      const adapter = this.adapterOf(id);
+      return adapter.images !== undefined && adapter.supports(noAccess);
     });
   }
 

@@ -1,4 +1,4 @@
-import type { AgentAccess, AgentEffort, AgentFailure, AgentId } from '../../preload/agent-api';
+import type { AgentAccess, AgentEffort, AgentFailure, AgentId, AgentImageResult } from '../../preload/agent-api';
 import type { Command } from './platform-command';
 import type { SessionFolder } from './session-folders';
 
@@ -27,6 +27,16 @@ export type JobReply = { text: string; failure: null } | { text: null; failure: 
 
 export type JobEnd = { code: number | null; out: string; error: string };
 
+export type ImageRequest = AgentRequest & { prompt: string };
+
+export type ImageReply = AgentImageResult;
+
+export type ImageMaker = {
+  launch: (request: ImageRequest) => Promise<AgentLaunch>;
+  read: (end: JobEnd) => Promise<ImageReply>;
+  clear: (end: JobEnd) => Promise<void>;
+};
+
 export type AgentAdapter = {
   id: AgentId;
   supports: (access: AgentAccess) => boolean;
@@ -35,6 +45,7 @@ export type AgentAdapter = {
   job: (request: JobRequest) => Promise<AgentLaunch>;
   readJob: (end: JobEnd) => JobReply;
   keepOnly?: (sessionIds: readonly string[]) => Promise<void>;
+  images?: ImageMaker;
 };
 
 export type AdapterDependencies = {

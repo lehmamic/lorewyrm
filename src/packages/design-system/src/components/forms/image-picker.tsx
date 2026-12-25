@@ -1,5 +1,5 @@
 import { ImageIcon, Trash2, Upload } from 'lucide-react';
-import { type ChangeEvent, useId, useRef } from 'react';
+import { type ChangeEvent, type ReactNode, useId, useRef } from 'react';
 
 import { Button } from '../core/button';
 import { ButtonVariant } from '../core/button-variant';
@@ -25,6 +25,7 @@ export type ImagePickerProps = {
   isRound?: boolean;
   isBusy?: boolean;
   disabled?: boolean;
+  action?: ReactNode;
 };
 
 export function ImagePicker({
@@ -39,6 +40,7 @@ export function ImagePicker({
   isRound,
   isBusy,
   disabled,
+  action,
 }: ImagePickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const hintId = useId();
@@ -71,6 +73,7 @@ export function ImagePicker({
           >
             {previewUrl ? replaceLabel : chooseLabel}
           </Button>
+          {action}
           {previewUrl && onRemove && (
             <Button
               type="button"

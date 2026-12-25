@@ -98,12 +98,18 @@ export type AgentView = {
   canUpdateInApp: boolean;
   hasUsage: boolean;
   canWorkWithoutFiles: boolean;
+  canMakeImages: boolean;
   models: AgentModel[];
   efforts: AgentEffort[];
   settings: AgentSettings;
 };
 
-export type AgentsView = { agents: AgentView[]; defaultId: AgentId | null; job: SetupJob | null };
+export type AgentsView = {
+  agents: AgentView[];
+  defaultId: AgentId | null;
+  imageAgentId: AgentId | null;
+  job: SetupJob | null;
+};
 
 export const AgentFailure = {
   NoAgent: 'no-agent' as AgentFailure,
@@ -114,10 +120,20 @@ export const AgentFailure = {
   Timeout: 'timeout' as AgentFailure,
   Cancelled: 'cancelled' as AgentFailure,
   UsedUp: 'used-up' as AgentFailure,
+  NoImage: 'no-image' as AgentFailure,
   Failed: 'failed' as AgentFailure,
 };
 export type AgentFailure =
-  'no-agent' | 'not-found' | 'logged-out' | 'needs-mac-os' | 'busy' | 'timeout' | 'cancelled' | 'used-up' | 'failed';
+  | 'no-agent'
+  | 'not-found'
+  | 'logged-out'
+  | 'needs-mac-os'
+  | 'busy'
+  | 'timeout'
+  | 'cancelled'
+  | 'used-up'
+  | 'no-image'
+  | 'failed';
 
 export type AgentTestResult = { failure: AgentFailure | null; durationMs: number };
 
@@ -172,6 +188,19 @@ export type AgentJobRequest = { kind: AgentJobKind; context: AgentViewContext; l
 
 export type AgentJobResult = { text: string; failure: null } | { text: null; failure: AgentFailure };
 
+export const AgentImageShape = {
+  Square: 'square' as AgentImageShape,
+  Wide: 'wide' as AgentImageShape,
+};
+export type AgentImageShape = 'square' | 'wide';
+export const agentImageShapes: readonly AgentImageShape[] = Object.values(AgentImageShape);
+
+export const maximumPromptLength = 10_000;
+
+export type AgentImageRequest = { shape: AgentImageShape; prompt: string };
+
+export type AgentImageResult = { image: Uint8Array; failure: null } | { image: null; failure: AgentFailure };
+
 export type AgentEvent =
   | { type: 'agents'; view: AgentsView }
   | { type: 'sessions'; sessions: AgentSession[] }
@@ -203,6 +232,7 @@ export type StudioAgentsApi = {
   };
   jobs: {
     run: (request: AgentJobRequest) => Promise<AgentJobResult>;
+    makeImage: (request: AgentImageRequest) => Promise<AgentImageResult>;
     cancel: () => Promise<void>;
   };
   onEvent: (listener: (event: AgentEvent) => void) => () => void;

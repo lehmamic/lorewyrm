@@ -11,6 +11,7 @@ import { AppControl } from './app-control/app-control';
 import { useStudioSession } from './auth/use-studio-session';
 import { CopyLinkButton } from './commands/copy-link-button';
 import { StudioCommands } from './commands/studio-commands';
+import { StudioImageGenerator } from './images/studio-image-generator';
 import { loadStudioMessages } from './locales/load-studio-messages';
 import { createStudioPlatform } from './platform/create-studio-platform';
 import { fetchGraphQL } from './relay/fetch-graphql';
@@ -63,6 +64,7 @@ export function App() {
           shellAside={shellAside}
           loadMessages={loadStudioMessages}
           imageUrl={imageUrl}
+          imageGenerator={StudioImageGenerator}
           createPluginHost={createWorkerPluginHost}
           platform={platform}
         />

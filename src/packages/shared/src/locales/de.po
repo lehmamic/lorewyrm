@@ -415,6 +415,10 @@ msgstr "Eine eigene Welt, die du selbst baust."
 msgid "A plot holds scenes and side plots. Arcs and phases are plots too."
 msgstr "Ein Plot enthält Szenen und Seitenplots. Auch Handlungsbögen und Phasen sind Plots."
 
+#: src/packages/shared/src/characters/use-load-character-image-prompt.ts
+msgid "A portrait of this character from a tabletop role-playing game."
+msgstr "Ein Porträt dieses Charakters aus einem Pen-and-Paper-Rollenspiel."
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "A published setting of a rule system, like Eberron."
 msgstr "Ein veröffentlichtes Setting eines Regelsystems, etwa Eberron."
@@ -426,6 +430,10 @@ msgstr "Ein Lauf erscheint hier, wenn eine neue Version eines Regelsystems insta
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "A summary before every session."
 msgstr "Eine Zusammenfassung vor jeder Session."
+
+#: src/packages/shared/src/characters/use-load-character-image-prompt.ts
+msgid "A wide cover picture of this character from a tabletop role-playing game."
+msgstr "Ein breites Titelbild dieses Charakters aus einem Pen-and-Paper-Rollenspiel."
 
 #: src/packages/shared/src/compendium/monster-statblock.tsx
 #: src/packages/shared/src/print/cards/print-monster-card.tsx
@@ -677,6 +685,7 @@ msgstr "API-Version"
 msgid "App"
 msgstr "App"
 
+#: src/packages/shared/src/characters/use-load-character-image-prompt.ts
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
@@ -857,6 +866,7 @@ msgstr "Zurück zu den Statblöcken"
 msgid "Back to the worlds"
 msgstr "Zurück zu den Welten"
 
+#: src/packages/shared/src/characters/use-load-character-image-prompt.ts
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 #: src/packages/shared/src/npcs/use-npc-labels.ts
 msgid "Background"
@@ -2255,6 +2265,18 @@ msgstr "Die Spielleitung sieht alle Geheimnisse und Vorbereitungen der Kampagne,
 msgid "General"
 msgstr "Allgemein"
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Generate"
+msgstr "Generieren"
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Generate avatar"
+msgstr "Avatar generieren"
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Generate cover"
+msgstr "Cover-Bild generieren"
+
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Generated from your initials."
 msgstr "Aus deinen Initialen erzeugt."
@@ -2718,6 +2740,7 @@ msgstr "Längen und Gewichte in Regeltexten werden für die Anzeige umgerechnet.
 msgid "Less"
 msgstr "Weniger"
 
+#: src/packages/shared/src/characters/use-load-character-image-prompt.ts
 #: src/packages/shared/src/compendium/use-entry-view.ts
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "Level"
@@ -3058,6 +3081,7 @@ msgstr "Mythos"
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
+#: src/packages/shared/src/characters/use-load-character-image-prompt.ts
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
@@ -6608,6 +6632,10 @@ msgstr "Session-Log schreiben"
 #: src/packages/shared/src/pages/statblocks/statblocks-workspace.tsx
 msgid "Write your own opponents, copy a monster or make a unique one out of it."
 msgstr "Schreib eigene Gegner, kopiere ein Monster oder mach daraus einen einzigartigen Gegner."
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Writing the prompt"
+msgstr "Prompt wird geschrieben"
 
 #: src/packages/shared/src/encounters/encounter-difficulty.tsx
 msgid "XP budget of the party"

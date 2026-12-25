@@ -21,6 +21,7 @@ export type Surface = {
   prepareSignIn: () => Promise<void>;
   chooseIdentity: () => Promise<void>;
   agent?: () => Promise<McpClient[]>;
+  agentPrompt?: () => string | undefined;
 };
 
 export function parseSurface(name: string): SurfaceName {

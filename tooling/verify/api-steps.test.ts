@@ -7,9 +7,10 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type Api, createApi } from './api.ts';
-import type { Memory } from './api-steps.ts';
+import { type Memory, readAgentPrompt } from './api-steps.ts';
 import { readBody } from './issuer.ts';
 import { parseSteps, runSteps } from './steps.ts';
+import type { Surface } from './surface.ts';
 
 type Sent = { method: string; path: string; type?: string; person: string; body: string };
 type Rpc = { method: string; params: { name: string; arguments: { id?: string } } };
@@ -228,4 +229,28 @@ it.each([
   ['answer "a" "b"', /Not understood/],
 ])('refuses "%s" before anything runs', (step, message) => {
   expect(() => parseSteps(step)).toThrow(message);
+});
+
+describe('the prompt of a picture', () => {
+  const runInStudio = async (agentPrompt: () => string | undefined, ...lines: string[]) => {
+    const surface = { name: 'studio', agentPrompt } as unknown as Surface;
+    const context = { api, memory: { kept: new Map() }, person: 'player' as const, mailUrl: '', folder, surface };
+    return (await runSteps(context, parseSteps(lines.join('\n'), 'studio'))).at(-1)!;
+  };
+
+  it('is the answer that "answer" and "lacks" look at', async () => {
+    const last = await runInStudio(() => 'A lamp keeper', 'prompt', 'answer "lamp"', 'lacks "secret"');
+
+    expect(last).toMatchObject({ ok: true });
+  });
+
+  it('says that there is none', async () => {
+    const context = { api, memory: { kept: new Map() }, person: 'player' as const, folder };
+
+    await expect(readAgentPrompt({ ...context, agentPrompt: () => undefined })).rejects.toThrow('no prompt');
+  });
+
+  it('is only asked for in the Studio', () => {
+    expect(() => parseSteps('prompt')).toThrow(/--on studio/);
+  });
 });

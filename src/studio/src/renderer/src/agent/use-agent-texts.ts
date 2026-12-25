@@ -49,6 +49,7 @@ export function useFailureText(): (failure: AgentFailure) => string {
     timeout: t`The agent took too long and was stopped.`,
     cancelled: t`Stopped.`,
     'used-up': t`The quota of your account is used up. Try again later or switch to another agent.`,
+    'no-image': t`The agent delivered no picture. A free account or a model without pictures can be the reason.`,
     failed: t`The agent stopped with an error.`,
   };
   return (failure) => texts[failure];

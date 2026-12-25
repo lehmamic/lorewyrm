@@ -32,6 +32,24 @@ describe('ImagePicker', () => {
     expect(screen.getByRole('button', { name: 'Replace image' })).toBeInTheDocument();
   });
 
+  it('puts another action beside its buttons', () => {
+    render(
+      <ImagePicker
+        {...labels}
+        previewUrl="/images/1"
+        onSelect={vi.fn()}
+        onRemove={vi.fn()}
+        action={<button type="button">Draw one</button>}
+      />,
+    );
+
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Replace image',
+      'Draw one',
+      'Remove image',
+    ]);
+  });
+
   it('has no axe violations', async () => {
     const { container } = render(
       <ImagePicker {...labels} previewUrl="/images/1" onSelect={vi.fn()} onRemove={vi.fn()} />,

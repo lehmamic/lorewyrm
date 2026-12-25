@@ -1,8 +1,10 @@
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 
-import { expect, type Locator, type Page } from '@playwright/test';
+import { type CDPSession, expect, type Locator, type Page } from '@playwright/test';
+import type { AxeResults } from 'axe-core';
 
 import {
   type ApiContext,
@@ -378,6 +380,121 @@ async function dragOnto(source: Locator, target: Locator) {
   await handle.dragTo(targetRow, { targetPosition: { x: to.width / 2, y }, timeout });
 }
 
+const smallestTarget = 44;
+
+function parseFits(tokens: string[]): Run {
+  const target = takeTarget(tokens);
+  return async ({ page }) => {
+    await expect(target(page)).toBeInViewport({ ratio: 1, timeout });
+    expect(await page.evaluate(() => scrollY), 'the window is not scrolled').toBe(0);
+  };
+}
+
+function parseAbove(tokens: string[]): Run {
+  const first = takeTarget(tokens);
+  const second = takeTarget(tokens);
+  return async ({ page }) => {
+    await expect
+      .poll(
+        async () => {
+          const [upper, lower] = [await first(page).boundingBox(), await second(page).boundingBox()];
+          return upper && lower ? upper.y + upper.height - lower.y : undefined;
+        },
+        { timeout, message: 'how many pixels the first element reaches below the top of the second' },
+      )
+      .toBeLessThanOrEqual(1);
+  };
+}
+
+async function findPlace(target: Locator): Promise<string> {
+  const box = await target.boundingBox({ timeout });
+  if (!box) {
+    throw new Error('The element is not visible.');
+  }
+  return `${Math.round(box.x)}, ${Math.round(box.y)}`;
+}
+
+function parsePlace(tokens: string[]): Run {
+  const name = takeFileName(tokens);
+  const target = takeTarget(tokens);
+  return async ({ page, memory }) => {
+    const place = await findPlace(target(page));
+    memory.kept.set(`place-${name}`, place);
+    return { text: `     ${name} is at ${place}` };
+  };
+}
+
+function parseUnmoved(tokens: string[]): Run {
+  const name = takeFileName(tokens);
+  const target = takeTarget(tokens);
+  return async ({ page, memory }) => {
+    const place = memory.kept.get(`place-${name}`);
+    if (!place) {
+      throw new Error(`No place is kept as "${name}". Keep it with "place ${name} <element>".`);
+    }
+    await expect.poll(() => findPlace(target(page)), { timeout }).toBe(place);
+  };
+}
+
+function findMissedTaps(element: Element, size: number): string[] {
+  element.scrollIntoView({ block: 'center', inline: 'center' });
+  const { x, y, width, height } = element.getBoundingClientRect();
+  const reach = size / 2 - 1;
+  return [
+    [-reach, 0],
+    [reach, 0],
+    [0, -reach],
+    [0, reach],
+  ].flatMap(([right, down]) => {
+    const hit = document.elementFromPoint(x + width / 2 + right!, y + height / 2 + down!);
+    return hit && element.contains(hit) ? [] : [`${right} px right and ${down} px down of the middle`];
+  });
+}
+
+function parseTappable(tokens: string[]): Run {
+  const target = takeTarget(tokens);
+  return async ({ page }) => {
+    await expect
+      .poll(() => target(page).evaluate(findMissedTaps, smallestTarget), {
+        timeout,
+        message: `taps that miss it within ${smallestTarget} x ${smallestTarget} px`,
+      })
+      .toEqual([]);
+  };
+}
+
+const touchSessions = new WeakMap<Page, CDPSession>();
+
+function parseTouch(tokens: string[]): Run {
+  const state = takeValue(tokens);
+  if (state !== 'on' && state !== 'off') {
+    throw new Error(`"${state}" is neither on nor off.`);
+  }
+  return async ({ page }) => {
+    const session = touchSessions.get(page) ?? (await page.context().newCDPSession(page));
+    touchSessions.set(page, session);
+    await session.send('Emulation.setTouchEmulationEnabled', { enabled: state === 'on' });
+  };
+}
+
+function parseAxe(tokens: string[]): Run {
+  const target: Target = tokens.length > 0 ? takeTarget(tokens) : (page) => page.locator('body');
+  return async ({ page }) => {
+    await waitUntilLoaded(page);
+    await page.evaluate(readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8'));
+    const violations = await target(page).evaluate(async (element) => {
+      const { axe } = window as unknown as { axe: { run: (context: Element) => Promise<AxeResults> } };
+      const results = await axe.run(element);
+      return results.violations.map(
+        ({ id, help, nodes }) => `${id}: ${help} (${nodes.map(({ target }) => target.join(' ')).join(', ')})`,
+      );
+    });
+    if (violations.length > 0) {
+      throw new Error(`axe finds:\n${violations.map((violation) => `- ${violation}`).join('\n')}`);
+    }
+  };
+}
+
 function parseStyle(tokens: string[]): Run {
   const target = takeTarget(tokens, 2);
   const property = takeValue(tokens);
@@ -508,6 +625,12 @@ export const verbs: Record<string, Verb> = {
       return ({ surface }) => surface.resize(width, height);
     },
   },
+  touch: {
+    group: 'Go',
+    usage: 'touch on|off',
+    summary: 'a finger instead of a mouse, as on a phone: (pointer: coarse) applies, until the end of the drive',
+    parse: parseTouch,
+  },
   offline: {
     group: 'Go',
     usage: 'offline',
@@ -624,6 +747,42 @@ export const verbs: Record<string, Verb> = {
     usage: 'style <element> <property> <expected>',
     summary: 'waits until the computed CSS property contains it, also a custom property such as --accent',
     parse: parseStyle,
+  },
+  fits: {
+    group: 'Check',
+    usage: 'fits <element>',
+    summary: 'waits until it is completely in the window, at scroll position 0',
+    parse: parseFits,
+  },
+  above: {
+    group: 'Check',
+    usage: 'above <element> <element>',
+    summary: 'waits until the first ends above where the second starts',
+    parse: parseAbove,
+  },
+  place: {
+    group: 'Check',
+    usage: 'place <name> <element>',
+    summary: 'keeps where it stands now',
+    parse: parsePlace,
+  },
+  unmoved: {
+    group: 'Check',
+    usage: 'unmoved <name> <element>',
+    summary: 'waits until it stands where "place <name>" found it, to prove that nothing jumped',
+    parse: parseUnmoved,
+  },
+  tappable: {
+    group: 'Check',
+    usage: 'tappable <element>',
+    summary: 'a tap anywhere in 44 x 44 px around its middle hits it',
+    parse: parseTappable,
+  },
+  axe: {
+    group: 'Check',
+    usage: 'axe [<element>]',
+    summary: 'no violation of the accessibility rules of axe-core in it, or on the whole page',
+    parse: parseAxe,
   },
   page: {
     group: 'Check',

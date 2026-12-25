@@ -49,19 +49,23 @@ type HitPointCardProps = SheetContext & {
   level: SheetSectionLevel;
 };
 
-function CardContent({ onRemovedWithFocus, children }: { onRemovedWithFocus: () => void; children: ReactNode }) {
+type RemovedContent = { height: number; hadFocus: boolean };
+
+type CardContentProps = { minHeight?: number; onRemove: (removed: RemovedContent) => void; children: ReactNode };
+
+function CardContent({ minHeight, onRemove, children }: CardContentProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    const node = ref.current;
-    return () => {
-      if (node?.contains(document.activeElement)) {
-        onRemovedWithFocus();
-      }
-    };
-  }, [onRemovedWithFocus]);
+    const node = ref.current!;
+    return () => onRemove({ height: node.offsetHeight, hadFocus: node.contains(document.activeElement) });
+  }, [onRemove]);
 
-  return <CardBody ref={ref}>{children}</CardBody>;
+  return (
+    <CardBody ref={ref} $heldHeight={minHeight}>
+      {children}
+    </CardBody>
+  );
 }
 
 export function HitPointCard({ points, atZero, level, ...context }: HitPointCardProps) {
@@ -93,8 +97,10 @@ export function HitPointCard({ points, atZero, level, ...context }: HitPointCard
 
   const switchRef = useRef<HTMLButtonElement>(null);
   const hasLostFocus = useRef(false);
-  const loseFocus = useCallback(() => {
-    hasLostFocus.current = true;
+  const [heldHeight, setHeldHeight] = useState<number>();
+  const keepPlace = useCallback(({ height, hadFocus }: RemovedContent) => {
+    setHeldHeight(height);
+    hasLostFocus.current = hadFocus;
   }, []);
   useLayoutEffect(() => {
     if (hasLostFocus.current) {
@@ -125,7 +131,7 @@ export function HitPointCard({ points, atZero, level, ...context }: HitPointCard
         )}
       </CardHead>
       <VisuallyHidden role="status">{`${label}: ${status}. ${shownLabel}`}</VisuallyHidden>
-      <CardContent key={view} onRemovedWithFocus={loseFocus}>
+      <CardContent key={view} minHeight={heldHeight} onRemove={keepPlace}>
         {shown.description && (
           <Text size={TextSize.Small} color={TextColor.Muted}>
             {localize(shown.description)}

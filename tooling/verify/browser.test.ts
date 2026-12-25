@@ -41,7 +41,17 @@ const areas = '<nav aria-label="Areas">Campaigns</nav>';
 
 const dot = '<svg xmlns="http://www.w3.org/2000/svg" width="7" height="5"/>';
 
+const layout = `<style>button { width: 20px; height: 20px; padding: 0 } .wide { width: 60px; height: 60px }
+  .padded { position: relative } .padded::after { content: ''; position: absolute; inset: -16px }</style>
+  <h1>Layout</h1><button>Top</button><p><button class="wide">Wide</button></p>
+  <p style="padding: 20px"><button class="padded">Padded</button></p>
+  <button onclick="this.style.height = '90px'">Grow</button>
+  <section aria-label="Named"><button>Save</button></section>
+  <section aria-label="Nameless"><button></button></section>
+  <div style="height: 2000px"></div><button>Far down</button>`;
+
 const pages: Record<string, string> = {
+  '/layout': layout,
   '/fine': `${areas}<main><h1>Fine</h1></main>`,
   '/wide': `<style>@media (max-width: 400px) { .map { width: 500px } }</style>
     ${areas}<main><h1>Wide</h1><div class="map">Map</div></main>`,
@@ -219,6 +229,55 @@ describe('steps in a browser', () => {
 
     const failed = await run('goto /', 'style h1 "Camp" display "flex"');
     expect(failed.isOk).toBe(false);
+  }, 30_000);
+
+  it('tells whether an element is in the window without scrolling', async () => {
+    expect((await run('goto /layout', 'fits button "Top"')).isOk).toBe(true);
+    expect((await run('goto /layout', 'fits button "Far down"')).isOk).toBe(false);
+    expect((await run('goto /layout', 'scroll button "Far down"', 'fits button "Far down"')).isOk).toBe(false);
+  }, 60_000);
+
+  it('tells whether one element stands above another', async () => {
+    expect((await run('goto /layout', 'above button "Top" button "Far down"')).isOk).toBe(true);
+    expect((await run('goto /layout', 'above button "Far down" button "Top"')).isOk).toBe(false);
+  }, 30_000);
+
+  it('proves that nothing jumped', async () => {
+    const still = await run('goto /layout', 'place low button "Far down"', 'unmoved low button "Far down"');
+    expect(still.isOk).toBe(true);
+
+    const moved = await run(
+      'goto /layout',
+      'place low button "Far down"',
+      'click button "Grow"',
+      'unmoved low button "Far down"',
+    );
+    expect(moved.isOk).toBe(false);
+  }, 30_000);
+
+  it('tells whether a finger hits an element, also by a hit area around it', async () => {
+    expect((await run('goto /layout', 'tappable button "Wide"')).isOk).toBe(true);
+    expect((await run('goto /layout', 'tappable button "Padded"')).isOk).toBe(true);
+    expect((await run('goto /layout', 'tappable button "Top"')).isOk).toBe(false);
+  }, 30_000);
+
+  it('turns the mouse into a finger and back', async () => {
+    const { output } = await run(
+      'goto /layout',
+      'touch on',
+      'eval "matchMedia(\'(pointer: coarse)\').matches"',
+      'touch off',
+      'eval "matchMedia(\'(pointer: coarse)\').matches"',
+    );
+    expect(output).toMatch(/true[\s\S]*false/);
+  });
+
+  it('names what axe finds', async () => {
+    expect((await run('goto /layout', 'axe region "Named"')).isOk).toBe(true);
+
+    const { isOk, output } = await run('goto /layout', 'axe region "Nameless"');
+    expect(isOk).toBe(false);
+    expect(output).toContain('button-name');
   }, 30_000);
 
   it('describes the page and evaluates an expression', async () => {

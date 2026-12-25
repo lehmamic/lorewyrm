@@ -50,21 +50,33 @@ function ProgressSection({
   );
 }
 
+const inHeader = (section: SheetSectionData): SheetSectionData => ({
+  ...section,
+  layout: section.layout ?? 'columns',
+});
+
 export function CharacterHeader({ header, level, rests, ...context }: CharacterHeaderProps) {
   const { identity, progress, hitPoints, atZero, core } = header;
 
   return (
     <HeaderRoot $hasCard={hitPoints !== undefined}>
-      {hitPoints && <HitPointCard points={hitPoints} atZero={atZero} level={level} {...context} />}
+      {hitPoints && (
+        <HitPointCard
+          points={{ ...hitPoints, section: inHeader(hitPoints.section) }}
+          atZero={atZero && inHeader(atZero)}
+          level={level}
+          {...context}
+        />
+      )}
       <HeaderLead>
         {identity && <IdentityLine section={identity} level={level} {...context} />}
-        {progress && <ProgressSection section={progress} level={level} {...context} />}
+        {progress && <ProgressSection section={inHeader(progress)} level={level} {...context} />}
         {rests}
       </HeaderLead>
       {core.length > 0 && (
         <HeaderCore>
           {core.map((section) => (
-            <SheetSection key={section.id} section={section} level={level} {...context} />
+            <SheetSection key={section.id} section={inHeader(section)} level={level} {...context} />
           ))}
         </HeaderCore>
       )}

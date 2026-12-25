@@ -35,12 +35,12 @@ export const CardSwitch = styled(Button)`
   }
 `;
 
-export const CardBody = styled.div`
+export const CardBody = styled.div<{ $heldHeight?: number }>`
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
-  min-height: calc(var(--space-12) * 4);
+  min-height: ${({ $heldHeight }) => ($heldHeight ? `${$heldHeight}px` : 'calc(var(--space-12) * 4.5)')};
 `;
 
 export const PointsLayout = styled.div`
@@ -54,14 +54,17 @@ export const Points = styled.div<{ $hasActions: boolean }>`
   align-items: start;
 
   ${({ $hasActions }) =>
-    $hasActions &&
-    css`
-      @container (min-width: 340px) {
-        grid-template-columns: minmax(0, calc(var(--space-12) * 3)) minmax(0, 1fr);
-        grid-template-rows: auto 1fr;
-        grid-template-areas: 'actions totals' 'actions temporary';
-      }
-    `}
+    $hasActions
+      ? css`
+          @container (min-width: 340px) {
+            grid-template-columns: minmax(0, calc(var(--space-12) * 3)) minmax(0, 1fr);
+            grid-template-rows: auto 1fr;
+            grid-template-areas: 'actions totals' 'actions temporary';
+          }
+        `
+      : css`
+          grid-template-areas: 'totals';
+        `}
 `;
 
 export const PointTotals = styled.dl`

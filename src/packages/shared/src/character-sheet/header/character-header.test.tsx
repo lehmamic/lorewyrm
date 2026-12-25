@@ -1,7 +1,7 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, type Ref, useImperativeHandle, useMemo, useState } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 import type { CharacterDraft, CharacterPlay, DerivedStats, PluginPack } from '@lorewyrm/plugin-api';
@@ -421,5 +421,17 @@ describe('CharacterSheet with a header', () => {
     expect(button('Heilen')).toBeInTheDocument();
     expect(button('Schaden')).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('keeps the height of the card when its content changes, so that nothing below jumps', async () => {
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(320);
+    const user = userEvent.setup();
+    renderHeader();
+    await card();
+
+    await user.click(button('Show The brink'));
+
+    expect((await card('The brink')).querySelector('[style*="320px"]')).toBeInTheDocument();
+    height.mockRestore();
   });
 });

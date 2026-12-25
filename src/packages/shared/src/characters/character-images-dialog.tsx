@@ -22,7 +22,7 @@ import {
 } from '@lorewyrm/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
-import { type ImageGeneratorProps, useImageGenerator } from '../images/image-generator-context';
+import { type GeneratedPicture, type ImageGeneratorProps, useImageGenerator } from '../images/image-generator-context';
 import { acceptedImageTypes, toBase64 } from '../images/prepare-image';
 import { useImageErrorToast, useImageUpload } from '../images/use-image-upload';
 import type { characterImagesDialog_character$key } from './__generated__/characterImagesDialog_character.graphql';
@@ -32,9 +32,9 @@ import { useLoadCharacterImagePrompt } from './use-load-character-image-prompt';
 
 const maxAvatarEdge = 512;
 
-type PickedFile = { file: File; url: string };
 type Shape = ImageGeneratorProps['shape'];
-type Generating = { shape: Shape; request: number; prompt: string | null };
+type Generating = { shape: Shape; request: number; prompt: string | null; picture?: GeneratedPicture };
+type PickedFile = { file: File; url: string; prompt: string | null };
 
 type CharacterImagesDialogProps = {
   character: characterImagesDialog_character$key;
@@ -74,7 +74,9 @@ export function CharacterImagesDialog({ character: characterRef, onClose }: Char
   );
   const Generator = useImageGenerator();
   const loadPrompt = useLoadCharacterImagePrompt();
-  const [generating, setGenerating] = useState<Generating | null>(null);
+  const [generators, setGenerators] = useState<Generating[]>([]);
+  const generating = picked ? undefined : generators[0];
+  const holdsGenerated = generators.length > 0 || typeof picked?.prompt === 'string';
   const requests = useRef(0);
   const generateAvatar = useRef<HTMLButtonElement>(null);
   const generateCover = useRef<HTMLButtonElement>(null);
@@ -87,14 +89,40 @@ export function CharacterImagesDialog({ character: characterRef, onClose }: Char
       showImageError();
       return;
     }
-    const url = `data:${file.type};base64,${await toBase64(file)}`;
-    setCrop(initialCrop);
-    setPicked({ file, url });
+    openSection({ file, url: `data:${file.type};base64,${await toBase64(file)}`, prompt: null });
   };
 
-  const cutSection = ({ file }: PickedFile) => {
+  const openSection = (next: PickedFile) => {
+    setCrop(initialCrop);
+    setPicked(next);
+  };
+
+  const addGenerator = (next: Omit<Generating, 'request'>, place: 'first' | 'last' = 'last') => {
+    const request = ++requests.current;
+    returnTo.current = next.shape;
+    const added = { ...next, request };
+    setGenerators((current) => (place === 'first' ? [added, ...current] : [...current, added]));
+    return request;
+  };
+
+  const closeGenerator = () => setGenerators(([, ...waiting]) => waiting);
+
+  const backToGenerator = ({ file, url, prompt }: PickedFile, place?: 'first') => {
+    if (prompt !== null) {
+      addGenerator({ shape: 'square', prompt, picture: { file, url } }, place);
+    }
+  };
+
+  const leaveSection = (from: PickedFile) => {
     setPicked(null);
-    void avatar.select(file, { crop, maxEdge: maxAvatarEdge });
+    backToGenerator(from, 'first');
+  };
+
+  const cutSection = async (from: PickedFile) => {
+    setPicked(null);
+    if (!(await avatar.select(from.file, { crop, maxEdge: maxAvatarEdge }))) {
+      backToGenerator(from);
+    }
   };
 
   useEffect(() => {
@@ -105,20 +133,18 @@ export function CharacterImagesDialog({ character: characterRef, onClose }: Char
   }, [generating, picked]);
 
   const openGenerator = async (shape: Shape) => {
-    const request = ++requests.current;
-    returnTo.current = shape;
-    setGenerating({ shape, request, prompt: null });
+    const request = addGenerator({ shape, prompt: null });
     const prompt = await loadPrompt(character.id, shape).catch(() => '');
-    setGenerating((current) => (current?.request === request ? { ...current, prompt } : current));
+    setGenerators((current) => current.map((entry) => (entry.request === request ? { ...entry, prompt } : entry)));
   };
 
-  const accept = async (shape: Shape, file: File) => {
+  const accept = async (shape: Shape, picture: GeneratedPicture, prompt: string) => {
+    closeGenerator();
     if (shape === 'square') {
-      await pickAvatar(file);
-    } else {
-      void cover.select(file);
+      openSection({ ...picture, prompt });
+    } else if (!(await cover.select(picture.file))) {
+      addGenerator({ shape, prompt, picture });
     }
-    setGenerating(null);
   };
 
   const generateTitle = (shape: Shape) => (shape === 'square' ? t`Generate avatar` : t`Generate cover`);
@@ -149,7 +175,7 @@ export function CharacterImagesDialog({ character: characterRef, onClose }: Char
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent closeLabel={t`Close`} onInteractOutside={(event) => generating && event.preventDefault()}>
+      <DialogContent closeLabel={t`Close`} onInteractOutside={(event) => holdsGenerated && event.preventDefault()}>
         {generating && Generator ? (
           generating.prompt === null ? (
             <>
@@ -161,17 +187,19 @@ export function CharacterImagesDialog({ character: characterRef, onClose }: Char
                 <Spinner label={t`Writing the prompt`} />
               </DialogBody>
               <DialogFooter>
-                <Button type="button" variant={ButtonVariant.Ghost} onClick={() => setGenerating(null)}>
+                <Button type="button" variant={ButtonVariant.Ghost} onClick={closeGenerator}>
                   {t`Back`}
                 </Button>
               </DialogFooter>
             </>
           ) : (
             <Generator
+              key={generating.request}
               shape={generating.shape}
               initialPrompt={generating.prompt}
-              onAccept={(file) => void accept(generating.shape, file)}
-              onClose={() => setGenerating(null)}
+              initialPicture={generating.picture}
+              onAccept={(picture, prompt) => void accept(generating.shape, picture, prompt)}
+              onClose={closeGenerator}
             />
           )
         ) : (
@@ -197,10 +225,10 @@ export function CharacterImagesDialog({ character: characterRef, onClose }: Char
                   />
                 </DialogBody>
                 <DialogFooter>
-                  <Button type="button" variant={ButtonVariant.Ghost} onClick={() => setPicked(null)}>
+                  <Button type="button" variant={ButtonVariant.Ghost} onClick={() => leaveSection(picked)}>
                     {t`Back`}
                   </Button>
-                  <Button type="button" variant={ButtonVariant.Primary} onClick={() => cutSection(picked)}>
+                  <Button type="button" variant={ButtonVariant.Primary} onClick={() => void cutSection(picked)}>
                     {t`Use section`}
                   </Button>
                 </DialogFooter>

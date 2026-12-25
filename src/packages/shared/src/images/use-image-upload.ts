@@ -30,7 +30,7 @@ export function useImageUpload(imageId: string | null, onUploaded: (imageId: str
     latest.current = onUploaded;
   });
 
-  const select = async (file: File, options?: PrepareImageOptions) => {
+  const select = async (file: File, options?: PrepareImageOptions): Promise<boolean> => {
     setIsPreparing(true);
 
     try {
@@ -42,8 +42,10 @@ export function useImageUpload(imageId: string | null, onUploaded: (imageId: str
         setLocalPreview({ id: uploadedId, url: `data:${prepared.contentType};base64,${prepared.data}` });
         latest.current(uploadedId);
       }
+      return Boolean(uploadedId);
     } catch {
       showError();
+      return false;
     } finally {
       setIsPreparing(false);
     }

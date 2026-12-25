@@ -28,15 +28,20 @@ export function publicNpcTexts(article: NpcArticle | null | undefined): PublicNp
   return { name: article.name, appearance: article.npc?.appearance, background: article.npc?.background };
 }
 
-export type PromptSubject = { kind: 'player'; name: MaybeText } | { kind: 'npc'; texts: PublicNpcTexts | null };
+type PlayerSubject = {
+  kind: 'player';
+  name: MaybeText;
+  character: CharacterDraft | null;
+  pack: PluginPack | null;
+  find: FindEntry;
+};
+
+export type PromptSubject = PlayerSubject | { kind: 'npc'; texts: PublicNpcTexts | null };
 
 export type PromptLabels = { intro: string; name: string; level: string; appearance: string; background: string };
 
 export type CharacterImagePromptInput = {
   subject: PromptSubject;
-  character: CharacterDraft | null;
-  pack: PluginPack | null;
-  find: FindEntry;
   localize: Localize;
   labels: PromptLabels;
 };
@@ -44,7 +49,7 @@ export type CharacterImagePromptInput = {
 type Line = readonly [label: string, value: MaybeText];
 type Step = Workflow['steps'][number];
 
-function entryLines({ character, pack, find, localize }: CharacterImagePromptInput, steps: readonly Step[]): Line[] {
+function entryLines({ character, pack, find }: PlayerSubject, steps: readonly Step[], localize: Localize): Line[] {
   if (!character || !pack) {
     return [];
   }
@@ -67,7 +72,7 @@ function fieldText(field: WorkflowField, value: unknown, localize: Localize): st
   return option ? localize(option.label) : String(value);
 }
 
-function detailLines({ character, localize }: CharacterImagePromptInput, steps: readonly Step[]): Line[] {
+function detailLines({ character }: PlayerSubject, steps: readonly Step[], localize: Localize): Line[] {
   const details: Record<string, unknown> = { ...(character?.data?.details as Record<string, unknown> | undefined) };
   return steps
     .filter((step) => step.kind === 'text')
@@ -75,17 +80,22 @@ function detailLines({ character, localize }: CharacterImagePromptInput, steps: 
     .map((field) => [localize(field.label), fieldText(field, details[field.id], localize)] as const);
 }
 
-export function characterImagePrompt(input: CharacterImagePromptInput): string {
-  const { subject, character, pack, labels } = input;
-  const steps = pack?.workflows?.find((workflow) => workflow.kind === 'create')?.steps ?? [];
-  const level: Line = [labels.level, character?.level?.toString()];
+function playerLines(subject: PlayerSubject, labels: PromptLabels, localize: Localize): Line[] {
+  const steps = subject.pack?.workflows?.find((workflow) => workflow.kind === 'create')?.steps ?? [];
+  return [
+    [labels.name, subject.name],
+    ...entryLines(subject, steps, localize),
+    [labels.level, subject.character?.level?.toString()],
+    ...detailLines(subject, steps, localize),
+  ];
+}
+
+export function characterImagePrompt({ subject, localize, labels }: CharacterImagePromptInput): string {
   const lines: Line[] =
     subject.kind === 'player'
-      ? [[labels.name, subject.name], ...entryLines(input, steps), level, ...detailLines(input, steps)]
+      ? playerLines(subject, labels, localize)
       : [
           [labels.name, subject.texts?.name],
-          ...entryLines(input, steps),
-          level,
           [labels.appearance, subject.texts?.appearance],
           [labels.background, subject.texts?.background],
         ];

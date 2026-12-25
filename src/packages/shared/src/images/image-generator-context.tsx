@@ -1,9 +1,12 @@
 import { type ComponentType, createContext, type ReactNode, useContext } from 'react';
 
+export type GeneratedPicture = { file: File; url: string };
+
 export type ImageGeneratorProps = {
   shape: 'square' | 'wide';
   initialPrompt: string;
-  onAccept: (file: File) => void;
+  initialPicture?: GeneratedPicture;
+  onAccept: (picture: GeneratedPicture, prompt: string) => void;
   onClose: () => void;
 };
 

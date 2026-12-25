@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { type ImageGeneratorProps, toBase64 } from '@lorewyrm/shared';
+import { type GeneratedPicture, type ImageGeneratorProps, toBase64 } from '@lorewyrm/shared';
 
 import { AgentFailure, type AgentImageResult, type StudioAgentsApi } from '../../../preload/agent-api';
-
-export type Picture = { file: File; url: string };
 
 export type ImageRun =
   | { status: 'ready' }
   | { status: 'working'; isStopping: boolean }
-  | { status: 'preview'; picture: Picture }
-  | { status: 'failed'; failure: AgentFailure };
+  | { status: 'preview'; picture: GeneratedPicture }
+  | { status: 'failed'; failure: AgentFailure; picture: GeneratedPicture | null };
 
 type OpenRun = { isStopped: boolean; isAnswered: boolean };
 
@@ -19,9 +17,16 @@ const fileNames: Record<ImageGeneratorProps['shape'], string> = {
   wide: 'generated-cover.png',
 };
 
-async function outcomeOf(result: AgentImageResult, shape: ImageGeneratorProps['shape']): Promise<ImageRun> {
+const withoutRun = (picture: GeneratedPicture | null): ImageRun =>
+  picture ? { status: 'preview', picture } : { status: 'ready' };
+
+async function outcomeOf(
+  result: AgentImageResult,
+  shape: ImageGeneratorProps['shape'],
+  kept: GeneratedPicture | null,
+): Promise<ImageRun> {
   if (result.failure !== null) {
-    return { status: 'failed', failure: result.failure };
+    return { status: 'failed', failure: result.failure, picture: kept };
   }
   const file = new File([new Uint8Array(result.image)], fileNames[shape], { type: 'image/png' });
   return { status: 'preview', picture: { file, url: `data:image/png;base64,${await toBase64(file)}` } };
@@ -33,8 +38,12 @@ function cancelRun(jobs: StudioAgentsApi['jobs'], { isAnswered }: OpenRun) {
   }
 }
 
-export function useImageRun(jobs: StudioAgentsApi['jobs'], shape: ImageGeneratorProps['shape']) {
-  const [run, setRun] = useState<ImageRun>({ status: 'ready' });
+export function useImageRun(
+  jobs: StudioAgentsApi['jobs'],
+  { shape, initialPicture }: Pick<ImageGeneratorProps, 'shape' | 'initialPicture'>,
+) {
+  const [run, setRun] = useState<ImageRun>(() => withoutRun(initialPicture ?? null));
+  const picture = 'picture' in run ? run.picture : null;
   const ownRun = useRef<OpenRun | null>(null);
 
   async function start(prompt: string) {
@@ -44,11 +53,11 @@ export function useImageRun(jobs: StudioAgentsApi['jobs'], shape: ImageGenerator
     const outcome = await jobs
       .makeImage({ shape, prompt })
       .finally(() => (current.isAnswered = true))
-      .then((result) => outcomeOf(result, shape))
-      .catch((): ImageRun => ({ status: 'failed', failure: AgentFailure.Failed }));
+      .then((result) => outcomeOf(result, shape, picture))
+      .catch((): ImageRun => ({ status: 'failed', failure: AgentFailure.Failed, picture }));
     if (ownRun.current === current) {
       ownRun.current = null;
-      setRun(current.isStopped ? { status: 'ready' } : outcome);
+      setRun(current.isStopped ? withoutRun(picture) : outcome);
     }
   }
 
@@ -70,5 +79,5 @@ export function useImageRun(jobs: StudioAgentsApi['jobs'], shape: ImageGenerator
     [jobs],
   );
 
-  return { run, start, stop };
+  return { run, picture, start, stop };
 }

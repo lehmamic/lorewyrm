@@ -14,9 +14,10 @@ In the Studio their own agent can also make them.
 - `picture-remove` brings back the initials and the plain head.
 - `picture-refused` refuses another type of file, somebody without access and the upload of somebody else.
 - `picture-prompt` writes the prompt from name, species, class, level, background and description, and sends exactly what is in the field.
-- `picture-secrets` keeps play notes and everything of an unpublished NPC out of the prompt.
-- `picture-generate` shows a preview with `Accept`, `Again` and `Discard`, stops a run and says why one failed. Studio only.
-- `picture-accept` takes the picture the way of an upload, stored on `Save` only.
+- `picture-secrets` keeps play notes, the sheet of an NPC and everything of an unpublished NPC out of the prompt.
+- `picture-generate` shows a preview with `Accept`, `Again` and `Discard`, stops a run and says why one failed. A picture stays until a new one
+  replaces it. Studio only.
+- `picture-accept` takes the picture the way of an upload, stored on `Save` only. `Back` in the section and a failed upload return to the preview.
 - `picture-unavailable` says why no agent can make pictures, and names Codex.
 
 ## How to get to it (user POV)
@@ -408,7 +409,8 @@ value textbox "Prompt" "A ferry guide [no-picture]"
 shot failed
 ```
 
-- **Preview, Again and Discard.** The agent gets exactly the changed text. Discard changes nothing.
+- **Preview, Again and Discard.** The agent gets exactly the changed text. The picture survives an `Again` that is stopped or fails. Discard
+  changes nothing.
 
 ```steps player on studio
 fill textbox "Prompt" "A ferry guide under a red moon"
@@ -433,6 +435,27 @@ see heading "Preview"
 prompt
 answer "A ferry guide at dawn"
 lacks "red moon"
+click button "Again"
+see text "The agent is making the picture."
+click button "Stop"
+see heading "Preview"
+see img "Generated avatar"
+fill textbox "Prompt" "A ferry guide [used-up]"
+click button "Again"
+see text "The agent is making the picture."
+see text "The quota of your account is used up."
+see heading "Preview"
+see img "Generated avatar"
+uncut img "Generated avatar"
+value textbox "Prompt" "A ferry guide [used-up]"
+see button "Accept"
+see button "Again"
+settle
+shot kept-after-failure
+size 375 812
+see button "Accept"
+shot kept-after-failure-phone
+size 1440 900
 click button "Discard"
 see in dialog "Avatar and cover" button "Choose avatar"
 see in dialog "Avatar and cover" button "Choose cover"
@@ -444,6 +467,11 @@ see in dialog "Avatar and cover" button "Choose cover"
 click button "Generate avatar"
 click button "Create picture"
 see heading "Preview"
+click button "Accept"
+see dialog "Choose the section"
+click button "Back"
+see heading "Preview"
+see img "Generated avatar"
 click button "Accept"
 see dialog "Choose the section"
 click button "Use section"
@@ -543,7 +571,8 @@ click button "Back"
 click in dialog "Avatar and cover" button "Cancel"
 ```
 
-- **The character of an NPC.** While the article is not published nothing of it is in the prompt, then its name and appearance are.
+- **The character of an NPC.** While the article is not published the prompt says nothing about it, then its name and appearance.
+  Species, class and level of its sheet are never in it.
 
 ```steps gm on studio
 signin
@@ -565,17 +594,29 @@ click button "Create character sheet"
 see h2 "Class"
 click radio "Rogue"
 see region "Rogue"
+click button "Next"
+see h2 "Origin: Background"
+click radio "Sage"
+see region "Sage"
+click button "Next"
+see h2 "Origin: Species"
+click radio "Elf"
+see region "Elf"
 settle
 click in main link ="Old Sallow"
 see h1 "Old Sallow"
 click button "Actions for Old Sallow"
 click menuitem "Avatar and cover…"
 click button "Generate avatar"
-value textbox "Prompt" /Class: Rogue/
+value textbox "Prompt" "A portrait of this character from a tabletop role-playing game."
 click button "Create picture"
 see heading "Preview"
 prompt
-answer "Class: Rogue"
+answer "A portrait of this character from a tabletop role-playing game."
+lacks "Rogue"
+lacks "Elf"
+lacks "Sage"
+lacks "Level"
 lacks "Sallow"
 lacks "lantern pole"
 lacks "lamp oil"
@@ -598,6 +639,10 @@ click button "Create picture"
 see heading "Preview"
 prompt
 answer "A lantern pole and a yellow scarf."
+lacks "Rogue"
+lacks "Elf"
+lacks "Sage"
+lacks "Level"
 lacks "lamp oil"
 click button "Discard"
 click in dialog "Avatar and cover" button "Cancel"

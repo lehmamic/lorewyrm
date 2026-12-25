@@ -26,22 +26,22 @@ import { useUnavailableText } from './use-unavailable-text';
 
 const promptRows = 6;
 
-export function StudioImageGenerator({ shape, initialPrompt, onAccept, onClose }: ImageGeneratorProps) {
+export function StudioImageGenerator({ shape, initialPrompt, initialPicture, onAccept, onClose }: ImageGeneratorProps) {
   const { t } = useLingui();
   const store = useAgentStore();
   const { view } = useAgentState();
   const failureText = useFailureText();
   const unavailableText = useUnavailableText();
-  const { run, start, stop } = useImageRun(store.api.jobs, shape);
+  const { run, picture, start, stop } = useImageRun(store.api.jobs, { shape, initialPicture });
   const [prompt, setPrompt] = useState(initialPrompt);
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const stopRef = useRef<HTMLButtonElement>(null);
   const previewRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    const targets = { ready: promptRef, failed: promptRef, working: stopRef, preview: previewRef };
-    targets[run.status].current?.focus();
-  }, [run.status]);
+    const target = run.status === 'working' ? stopRef : picture ? previewRef : promptRef;
+    target.current?.focus();
+  }, [run.status, picture]);
 
   const isWorking = run.status === 'working';
   const agent = view?.agents.find(({ id }) => id === view.imageAgentId);
@@ -66,13 +66,13 @@ export function StudioImageGenerator({ shape, initialPrompt, onAccept, onClose }
       <DialogBody>
         {!isWorking && unavailable !== null && <Alert tone={Tone.Info} description={unavailable} />}
         {run.status === 'failed' && <Alert tone={Tone.Warning} description={failureText(run.failure)} />}
-        {run.status === 'preview' && (
+        {picture && (
           <>
             <PreviewTitle ref={previewRef} tabIndex={-1}>
               {t`Preview`}
             </PreviewTitle>
             <PictureFrame $isWide={shape === 'wide'}>
-              <img src={run.picture.url} alt={shape === 'square' ? t`Generated avatar` : t`Generated cover`} />
+              <img src={picture.url} alt={shape === 'square' ? t`Generated avatar` : t`Generated cover`} />
             </PictureFrame>
           </>
         )}
@@ -97,7 +97,7 @@ export function StudioImageGenerator({ shape, initialPrompt, onAccept, onClose }
         {label && <Note>{t`${label} makes the picture. It counts against your account.`}</Note>}
       </DialogBody>
       <DialogFooter>
-        {run.status === 'preview' ? (
+        {picture ? (
           <>
             <Button variant={ButtonVariant.Ghost} onClick={onClose}>
               {t`Discard`}
@@ -105,7 +105,7 @@ export function StudioImageGenerator({ shape, initialPrompt, onAccept, onClose }
             <Button disabled={!canStart} onClick={create}>
               {t`Again`}
             </Button>
-            <Button variant={ButtonVariant.Primary} onClick={() => onAccept(run.picture.file)}>
+            <Button variant={ButtonVariant.Primary} onClick={() => onAccept(picture, prompt)}>
               {t`Accept`}
             </Button>
           </>

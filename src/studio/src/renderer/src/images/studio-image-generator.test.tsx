@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Dialog, DialogContent } from '@lorewyrm/design-system';
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
+import type { ImageGeneratorProps } from '@lorewyrm/shared';
 
 import {
   type AgentImageResult,
@@ -22,16 +23,22 @@ const codex = (changes: Partial<AgentView> = {}) =>
 const viewWith = (agent: AgentView, imageAgentId: AgentsView['imageAgentId'] = null) =>
   agentsView({ agents: [agent], imageAgentId });
 
-async function setUp(view = viewWith(codex(), 'codex')) {
+async function setUp(view = viewWith(codex(), 'codex'), initialPicture?: ImageGeneratorProps['initialPicture']) {
   const fake = fakeApi(view);
   const store = new AgentStore(fake.api, testStorage);
   store.connect();
-  const onAccept = vi.fn<(file: File) => void>();
+  const onAccept = vi.fn<ImageGeneratorProps['onAccept']>();
   const onClose = vi.fn();
   const rendered = renderAgent(
     <Dialog open>
       <DialogContent>
-        <StudioImageGenerator shape="square" initialPrompt="Name: Aria" onAccept={onAccept} onClose={onClose} />
+        <StudioImageGenerator
+          shape="square"
+          initialPrompt="Name: Aria"
+          initialPicture={initialPicture}
+          onAccept={onAccept}
+          onClose={onClose}
+        />
       </DialogContent>
     </Dialog>,
     { api: fake.api, store },
@@ -92,7 +99,13 @@ describe('StudioImageGenerator', () => {
 
     await user.click(screen.getByRole('button', { name: 'Accept' }));
 
-    expect(onAccept).toHaveBeenCalledWith(expect.objectContaining({ name: 'generated-avatar.png', type: 'image/png' }));
+    expect(onAccept).toHaveBeenCalledWith(
+      {
+        file: expect.objectContaining({ name: 'generated-avatar.png', type: 'image/png' }),
+        url: 'data:image/png;base64,AQ==',
+      },
+      'A ferry guide',
+    );
   });
 
   it('runs again with the prompt as it is now and discards without accepting', async () => {
@@ -108,6 +121,52 @@ describe('StudioImageGenerator', () => {
     expect(api.jobs.makeImage).toHaveBeenLastCalledWith({ shape: 'square', prompt: 'Name: Aria at night' });
     expect(onClose).toHaveBeenCalled();
     expect(onAccept).not.toHaveBeenCalled();
+  });
+
+  it('keeps the last picture when Again fails', async () => {
+    const { user, api, onAccept, container } = await setUp();
+    await user.click(createButton());
+    await screen.findByRole('img', { name: 'Generated avatar' });
+    api.jobs.makeImage.mockResolvedValueOnce({ image: null, failure: 'used-up' } as never);
+
+    await user.click(screen.getByRole('button', { name: 'Again' }));
+
+    expect(await screen.findByText(/The quota of your account is used up/)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Generated avatar' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Preview' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Discard' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Again' })).toBeEnabled();
+    await expectNoAxeViolations(container);
+    await user.click(screen.getByRole('button', { name: 'Accept' }));
+    expect(onAccept).toHaveBeenCalledWith(expect.objectContaining({ url: 'data:image/png;base64,AQ==' }), 'Name: Aria');
+  });
+
+  it('brings the last picture back when Again is stopped', async () => {
+    const { user, api } = await setUp();
+    await user.click(createButton());
+    await screen.findByRole('img', { name: 'Generated avatar' });
+    const late = pending();
+    api.jobs.makeImage.mockReturnValueOnce(late.promise as never);
+    await user.click(screen.getByRole('button', { name: 'Again' }));
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Stop' }));
+    await act(async () => late.resolve({ image: null, failure: 'cancelled' } as never));
+
+    expect(screen.getByRole('img', { name: 'Generated avatar' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Preview' })).toHaveFocus();
+  });
+
+  it('starts in the preview with a picture it gets, and runs nothing', async () => {
+    const picture = { file: new File(['x'], 'kept.png', { type: 'image/png' }), url: 'data:image/png;base64,eA==' };
+    const { user, api, onAccept } = await setUp(undefined, picture);
+
+    expect(screen.getByRole('img', { name: 'Generated avatar' })).toHaveAttribute('src', picture.url);
+    expect(screen.getByRole('heading', { name: 'Preview' })).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Accept' }));
+
+    expect(onAccept).toHaveBeenCalledWith(picture, 'Name: Aria');
+    expect(api.jobs.makeImage).not.toHaveBeenCalled();
   });
 
   it('stays in work after Stop until the run has answered', async () => {

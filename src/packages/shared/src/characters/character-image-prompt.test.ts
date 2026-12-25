@@ -55,21 +55,21 @@ const labels = {
   background: 'Background',
 };
 
-const prompt = (subject: PromptSubject, state: CharacterDraft | null = character, rules: PluginPack | null = pack) =>
-  characterImagePrompt({
-    subject,
-    character: state,
-    pack: rules,
-    find: (id) => entries.find((entry) => entry.id === id) ?? null,
-    localize: (text) => text.en,
-    labels,
-  });
+const prompt = (subject: PromptSubject) => characterImagePrompt({ subject, localize: (text) => text.en, labels });
 
-const player: PromptSubject = { kind: 'player', name: 'Aria' };
+const player = (changes: { name?: null; character?: CharacterDraft; pack?: PluginPack | null } = {}) =>
+  prompt({
+    kind: 'player',
+    name: 'Aria',
+    character,
+    pack,
+    find: (id) => entries.find((entry) => entry.id === id) ?? null,
+    ...changes,
+  });
 
 describe('characterImagePrompt', () => {
   it('lists name, chosen entries, level and texts, and nothing of play', () => {
-    expect(prompt(player)).toBe(
+    expect(player()).toBe(
       'A portrait.\nName: Aria\nKin: Mossfolk\nCalling: Ferry guide\nLevel: 3\nLooks: Tall.\nOne boot.\nMood: Grim',
     );
   });
@@ -77,34 +77,32 @@ describe('characterImagePrompt', () => {
   it('leaves out what a draft does not have yet', () => {
     const draft = { systemId: 'emberfall', values: {}, choices: {}, entries: [] };
 
-    expect(prompt({ kind: 'player', name: null }, draft)).toBe('A portrait.');
+    expect(player({ name: null, character: draft })).toBe('A portrait.');
   });
 
   it('keeps name and level without a plugin', () => {
-    expect(prompt(player, character, null)).toBe('A portrait.\nName: Aria\nLevel: 3');
+    expect(player({ pack: null })).toBe('A portrait.\nName: Aria\nLevel: 3');
   });
 
   it('works for a rule system without steps that select entries', () => {
     const textOnly = { entries: [], workflows: [{ id: 'create', kind: 'create', steps: [textStep] }] };
 
-    expect(prompt(player, character, textOnly as unknown as PluginPack)).toBe(
+    expect(player({ pack: textOnly as unknown as PluginPack })).toBe(
       'A portrait.\nName: Aria\nLevel: 3\nLooks: Tall.\nOne boot.\nMood: Grim',
     );
   });
 
-  it('takes nothing the game master wrote from an NPC whose article is not published', () => {
+  it('takes nothing from an NPC whose article is not published', () => {
     const article = { name: 'Vex', status: 'DRAFT', npc: { appearance: 'A grey cloak.', background: 'A spy.' } };
 
-    expect(prompt({ kind: 'npc', texts: publicNpcTexts(article) })).toBe(
-      'A portrait.\nKin: Mossfolk\nCalling: Ferry guide\nLevel: 3',
-    );
+    expect(prompt({ kind: 'npc', texts: publicNpcTexts(article) })).toBe('A portrait.');
   });
 
-  it('takes name, appearance and background of a published NPC article', () => {
+  it('takes only name, appearance and background of a published NPC article', () => {
     const article = { name: 'Vex', status: 'PUBLISHED', npc: { appearance: 'A grey cloak.', background: null } };
 
     expect(prompt({ kind: 'npc', texts: publicNpcTexts(article) })).toBe(
-      'A portrait.\nName: Vex\nKin: Mossfolk\nCalling: Ferry guide\nLevel: 3\nAppearance: A grey cloak.',
+      'A portrait.\nName: Vex\nAppearance: A grey cloak.',
     );
   });
 });

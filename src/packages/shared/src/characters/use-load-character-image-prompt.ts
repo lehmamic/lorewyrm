@@ -70,10 +70,17 @@ const publicNpcTextsQuery = graphql`
   }
 `;
 
-async function loadSubject(environment: Environment, character: CharacterData | null): Promise<PromptSubject> {
+async function loadSubject(
+  environment: Environment,
+  character: CharacterData | null,
+  locale: RuleEntryScope['locale'],
+): Promise<PromptSubject> {
   const articleId = character?.npcArticleId;
   if (!articleId) {
-    return { kind: 'player', name: character?.name };
+    const state = character?.state ?? character?.draft?.state;
+    const draft = state ? (JSON.parse(state) as CharacterDraft) : null;
+    const rules = await loadRules(environment, character, draft, locale);
+    return { kind: 'player', name: character?.name, character: draft, ...rules };
   }
   const data = await fetchQuery<useLoadCharacterImagePromptArticleQuery>(environment, publicNpcTextsQuery, {
     id: articleId,
@@ -126,18 +133,9 @@ export function useLoadCharacterImagePrompt() {
       const data = await fetchQuery<useLoadCharacterImagePromptQuery>(environment, characterQuery, { characterId })
         .toPromise()
         .catch(() => undefined);
-      const character = data?.character ?? null;
-      const state = character?.state ?? character?.draft?.state;
-      const draft = state ? (JSON.parse(state) as CharacterDraft) : null;
-      const [subject, rules] = await Promise.all([
-        loadSubject(environment, character),
-        loadRules(environment, character, draft, locale),
-      ]);
 
       return characterImagePrompt({
-        ...rules,
-        subject,
-        character: draft,
+        subject: await loadSubject(environment, data?.character ?? null, locale),
         localize,
         labels: {
           intro:

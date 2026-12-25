@@ -36,7 +36,7 @@ export { createDateFormat, type DateFormat, useDateFormat } from './i18n/format-
 export type { LoadMessages } from './i18n/load-messages';
 export { detectLocale, Locale, locales, localeStorageKey } from './i18n/locale';
 export { LocaleProvider, useLocale } from './i18n/locale-provider';
-export type { ImageGenerator, ImageGeneratorProps } from './images/image-generator-context';
+export type { GeneratedPicture, ImageGenerator, ImageGeneratorProps } from './images/image-generator-context';
 export { defaultImageUrl, type ImageUrl, ImageUrlProvider, useImageUrl } from './images/image-url-context';
 export { toBase64 } from './images/prepare-image';
 export { MarkdownText, type MarkdownTextProps } from './markdown/markdown-text';

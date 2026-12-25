@@ -33,7 +33,7 @@ export async function buildAndTestPlugin(
   const compendium = readCompendiumEntries(output);
 
   const { failures, migrated } = verifyPluginMigrations(bundle, snapshots, { compendium, schemaErrors });
-  const problems = [...verifyPluginContract(bundle, golden), ...failures];
+  const problems = [...verifyPluginContract(bundle, golden, { compendium }), ...failures];
   if (problems.length > 0) {
     throw new Error(`${id} ${version} failed:\n${problems.map((problem) => `- ${problem}`).join('\n')}`);
   }

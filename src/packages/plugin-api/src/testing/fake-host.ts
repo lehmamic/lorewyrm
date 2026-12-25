@@ -1,9 +1,11 @@
 import { createScriptHost, type HostScripts, hostScripts } from '../host/index.ts';
 import type { HostApiV1, PluginBundle } from '../v1/contract.ts';
 import type { Entry, PluginOperation } from '../v1/schema-types.ts';
+import { toRuleEntry } from './rule-entry.ts';
 
 export type FakeHostOptions = {
   entries?: Entry[];
+  compendium?: readonly Entry[];
   extraShims?: string[];
 };
 
@@ -21,6 +23,7 @@ function scriptsWith(extraShims: string[] = []): HostScripts {
 export function createFakeHost(options: FakeHostOptions = {}): FakeHost {
   const entriesByPlugin = new Map<string, Map<string, string>>();
   const shared = new Map((options.entries ?? []).map((entry) => [entry.id, JSON.stringify(entry)]));
+  const compendium = new Map((options.compendium ?? []).map((entry) => [entry.id, JSON.stringify(toRuleEntry(entry))]));
   let current: string | null = null;
   let findEntry: CallOptions['findEntry'];
   const host = createScriptHost(scriptsWith(options.extraShims), (id) => {
@@ -28,7 +31,9 @@ export function createFakeHost(options: FakeHostOptions = {}): FakeHost {
       const entry = findEntry(id);
       return entry ? JSON.stringify(entry) : null;
     }
-    return current === null ? null : (entriesByPlugin.get(current)?.get(id) ?? shared.get(id) ?? null);
+    return current === null
+      ? null
+      : (compendium.get(id) ?? entriesByPlugin.get(current)?.get(id) ?? shared.get(id) ?? null);
   });
 
   function as<T>(pluginId: string, action: () => T): T {

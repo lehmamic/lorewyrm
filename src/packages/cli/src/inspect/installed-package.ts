@@ -107,7 +107,7 @@ async function comparePlugin(
       version,
       parts: [{ ...own!, version, languages: manifest.languages, entries: pack.entries }],
       problems: [],
-      plugin: { pack, golden: [] },
+      plugin: { pack, golden: [], compendium: [] },
     },
     after: { ...inspected, parts: [own!] },
     notes:

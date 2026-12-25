@@ -13,7 +13,7 @@ npx lorewyrm --help
 | Command | What it does |
 |---|---|
 | `lorewyrm plugin build <folder…>` | Checks manifest, pack and golden cases and writes the package to `dist/` |
-| `lorewyrm plugin test <folder…>` | Builds, runs the cases in `golden.json` and migrates the characters in `migrations/fixtures/` |
+| `lorewyrm plugin test <folder…>` | Builds, runs the cases in `golden.json` and migrates the characters in `migrations/fixtures/`. It knows the entries of `compendium/` |
 | `lorewyrm plugin release <folder…>` | Tests and writes the character snapshots of the version in `manifest.json`. Uploads nothing |
 | `lorewyrm plugin dev [folder] [--target local] [--inspect]` | Builds and tests again after every change. With `--target local` it also uploads each green build to the local server, with `--inspect` it writes the report of `inspect` |
 | `lorewyrm pack validate <folder>` | Checks `pack.json` and `images/` against the schema and the import rules |
@@ -90,7 +90,7 @@ not find an error in `deriveStats` for that character. Golden cases and migratio
 The log of a CI run may be public. The server replaces the name of a character or stat block and the content of its state in a message by `…`:
 texts, numbers and the names of properties. What stays are entry ids, the id of the rule system, `true`, `false` and `null`, and the
 property names that the plugin API itself fixes, such as `systemId`, `level` or `entries` of a character. The server also replaces the
-texts of entries from content packs that the migration read: names, tags and the texts in their rule data. Identifiers such as `pick` or
+texts of entries from content packs that the migration read: names, descriptions, tags and the texts in their rule data. Identifiers such as `pick` or
 `skill` stay, and so do the entries that a plugin brings itself. This is best effort: a value that
 the plugin changed, cut or calculated with first can slip through. Throw messages without content in `migrate` and `migrateStatblock`.
 The result is true for the moment of the trial: what changes afterwards is not covered.

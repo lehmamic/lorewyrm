@@ -33,7 +33,7 @@ export type InspectedPackage = {
   name: string;
   parts: PackagePart[];
   problems: { entryId?: string; message: string }[];
-  plugin?: { pack: PluginPack; golden: GoldenCase[]; bundle?: PluginBundle };
+  plugin?: { pack: PluginPack; golden: GoldenCase[]; compendium: Entry[]; bundle?: PluginBundle };
 };
 
 export function entriesOf(inspected: InspectedPackage): Entry[] {

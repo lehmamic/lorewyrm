@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import {
   contentPack,
   copyOfMausritter,
+  copyOfMausritterThatNeedsADescription,
   daggerheart,
   editJson,
   entry,
@@ -159,6 +160,14 @@ describe('describeFunctions', () => {
     expect(functions.operations.flatMap(({ cases }) => cases).every(({ passed }) => passed)).toBe(true);
     expect(functions.workflows.length).toBeGreaterThan(0);
     expect(functions.values.map(({ key }) => key)).toContain('str');
+  });
+
+  it('gives golden cases the description of a compendium entry', async () => {
+    const plugin = copyOfMausritterThatNeedsADescription();
+
+    const functions = describeFunctions((await readPackage(plugin, { withCode: true })).plugin!);
+
+    expect(functions.operations.flatMap(({ cases }) => cases).filter(({ passed }) => !passed)).toEqual([]);
   });
 
   it('names the place of a sheet section in the header', async () => {

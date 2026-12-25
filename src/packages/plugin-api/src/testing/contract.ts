@@ -1,11 +1,15 @@
 import type { PluginBundle } from '../v1/contract.ts';
-import type { GoldenCase } from '../v1/schema-types.ts';
+import type { Entry, GoldenCase } from '../v1/schema-types.ts';
 import { createFakeHost } from './fake-host.ts';
 import { goldenEqual, runGoldenCases } from './golden.ts';
 
 export type ContractRun = (bundle: PluginBundle, testCase: GoldenCase) => unknown;
 
-export function verifyPluginContract(bundle: PluginBundle, cases: GoldenCase[], run?: ContractRun): string[] {
+export function verifyPluginContract(
+  bundle: PluginBundle,
+  cases: GoldenCase[],
+  runOrOptions?: ContractRun | { compendium?: readonly Entry[] },
+): string[] {
   const failures: string[] = [];
   const operations = new Set(cases.map((testCase) => testCase.operation));
   for (const required of ['deriveStats', 'resolveRoll'] as const) {
@@ -15,16 +19,17 @@ export function verifyPluginContract(bundle: PluginBundle, cases: GoldenCase[], 
   }
 
   const execute =
-    run ??
-    (() => {
-      const host = createFakeHost();
-      host.load(bundle);
-      return (_: PluginBundle, testCase: GoldenCase) =>
-        host.call(bundle.manifest.id, testCase.operation, testCase.input, {
-          seed: testCase.seed,
-          locale: testCase.locale,
-        });
-    })();
+    typeof runOrOptions === 'function'
+      ? runOrOptions
+      : (() => {
+          const host = createFakeHost(runOrOptions);
+          host.load(bundle);
+          return (_: PluginBundle, testCase: GoldenCase) =>
+            host.call(bundle.manifest.id, testCase.operation, testCase.input, {
+              seed: testCase.seed,
+              locale: testCase.locale,
+            });
+        })();
 
   for (const testCase of cases) {
     let actual: unknown;

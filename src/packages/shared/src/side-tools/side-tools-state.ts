@@ -1,6 +1,6 @@
 import { type Location, NavigationType } from 'react-router';
 
-import type { PeekOptions } from '../links/entry-peek-context';
+import type { DetailsScope, PeekOptions } from '../links/entry-peek-context';
 import { hasSideTool, readSideTool } from './side-tool-url';
 import { type ToolHistory, visitEntry } from './tool-history';
 
@@ -10,6 +10,7 @@ export type SideToolsState = {
   isOpen: boolean;
   view: SideToolView | null;
   histories: Readonly<Record<string, ToolHistory>>;
+  detailsScopes: Readonly<Record<string, DetailsScope | undefined>>;
   mountedIds: readonly string[];
   keepsFocus: boolean;
   focusRequests: number;
@@ -40,6 +41,10 @@ export function openView(state: SideToolsState, view: SideToolView, options?: Pe
   };
 }
 
+export function rememberScope(state: SideToolsState, entry: string, scope: DetailsScope | undefined): SideToolsState {
+  return { ...state, detailsScopes: { ...state.detailsScopes, [entry]: scope } };
+}
+
 export function hideView(state: SideToolsState): SideToolsState {
   return { ...state, isOpen: false };
 }
@@ -51,6 +56,7 @@ export function startState(place: Place, { toolIds, isDocked }: Surroundings, st
     isOpen: false,
     view: null,
     histories: {},
+    detailsScopes: {},
     mountedIds: [],
     keepsFocus: false,
     focusRequests: 0,
@@ -73,7 +79,7 @@ export function moveTo(
   const moved: SideToolsState = {
     ...state,
     ...place,
-    ...(hasContextChanged && { histories: {}, mountedIds: [] }),
+    ...(hasContextChanged && { histories: {}, detailsScopes: {}, mountedIds: [] }),
   };
 
   if (hasSideTool(params)) {

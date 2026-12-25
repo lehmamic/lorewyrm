@@ -54,8 +54,8 @@ export function DetailsTool({ entry, campaignId }: SideToolContentProps) {
     <SideToolFrameContext
       value={{ goBack: stepTo(previousEntry(history)), goForward: stepTo(nextEntry(history)), onLeave: leave }}
     >
-      {Body ? (
-        <ScopedDetails key={entry} campaignId={campaignId}>
+      {entry && Body ? (
+        <ScopedDetails key={entry} opened={state.detailsScopes[entry]} campaignId={campaignId}>
           {(scopeId) => (
             <PeekBoundary>
               <Body id={reference.id} campaignId={scopeId} />

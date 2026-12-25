@@ -19,7 +19,7 @@ import { isInSideTools, sideToolButtonId } from './side-tool-elements';
 import { SideToolId } from './side-tool-id';
 import { hasSideTool, sideToolNavigation, writeSideTool } from './side-tool-url';
 import { SideToolsContext } from './side-tools-context';
-import { hideView, moveTo, openView, type SideToolView, startState } from './side-tools-state';
+import { hideView, moveTo, openView, rememberScope, type SideToolView, startState } from './side-tools-state';
 import { currentEntry } from './tool-history';
 
 function openEntryOf(view: SideToolView | null): EntryRef | null {
@@ -113,8 +113,11 @@ export function SideToolsProvider({ tools, children }: { tools: readonly SideToo
   );
   const entryPeek = useMemo(
     () => ({
-      open: (reference: EntryRef, options?: PeekOptions) =>
-        open({ toolId: SideToolId.Details, entry: entryRefKey(reference) }, options),
+      open: (reference: EntryRef, options?: PeekOptions) => {
+        const entry = entryRefKey(reference);
+        setState((current) => rememberScope(current, entry, options?.scope));
+        open({ toolId: SideToolId.Details, entry }, options);
+      },
     }),
     [open],
   );

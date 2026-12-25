@@ -1,10 +1,16 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { CharacterDraft } from '@lorewyrm/plugin-api';
 
-import { campaignFixture, characterFixture, createFixtureApi } from '../test/api-fixtures';
+import {
+  campaignFixture,
+  characterCampaignFixture,
+  characterFixture,
+  createFixtureApi,
+  statblockFixture,
+} from '../test/api-fixtures';
 import { emberDart, entryFixture } from '../test/compendium-fixtures';
 import { findDetails } from '../test/find-details';
 import { renderApp } from '../test/render-app';
@@ -12,6 +18,7 @@ import { createTestPluginHost, rulePluginFixture, testBundle } from '../test/tes
 
 const path = '/campaigns/campaign-1/characters/character-1';
 const panelPath = '/campaigns/campaign-1?tool=details&entry=character%3Acharacter-1';
+const otherInPanelPath = `${path}?tool=details&entry=character%3Acharacter-2`;
 const emberTarget = {
   __typename: 'CompendiumLinkTarget',
   entryId: emberDart.id,
@@ -19,7 +26,23 @@ const emberTarget = {
   type: 'spell',
   name: 'Ember Dart',
 };
+const guard = statblockFixture({ id: 'guard', name: 'Harbour Guard' });
+const guardTarget = {
+  __typename: 'LinkTarget',
+  kind: 'STATBLOCK',
+  targetId: guard.id,
+  name: guard.name,
+  aliases: [],
+  category: null,
+  isCampaignArticle: false,
+};
 const charm = 'reed-ferry:keepsake:otter-charm';
+const otterCharm = entryFixture({
+  id: charm,
+  type: 'keepsake',
+  name: 'Otter charm',
+  description: `Hums near [Ember Dart](entry:${emberDart.id}).`,
+});
 const plain = testBundle('reed-ferry');
 const sheet = plain.pack.sheet!;
 const tale = { id: 'tale', widget: 'markdown' as const, bind: 'data.details.backstory', label: { en: 'Tale' } };
@@ -36,16 +59,20 @@ const hero: CharacterDraft = {
   values: { reach: 1 },
   choices: {},
   entries: [{ id: 'reed-ferry:crew:pole' }, { id: charm }],
-  data: { details: { backstory: `Knows [Ember Dart](entry:${emberDart.id}).` } },
+  data: {
+    details: { backstory: `Knows [Ember Dart](entry:${emberDart.id}) and [the guard](ref:statblock:${guard.id}).` },
+  },
 };
 
-function setUp(viewerIsOwner: boolean, at = path) {
+function setUp(viewerIsOwner: boolean, at = path, otherCampaign: string | null = 'campaign-1') {
   const rulePlugin = rulePluginFixture(reedFerry);
-  const characters = [
+  const heroOf = (id: string, name: string, viewerIsOwner: boolean, campaignId: string | null) =>
     characterFixture({
-      name: 'Aria',
+      id,
+      name,
       status: 'ACTIVE',
       viewerIsOwner,
+      currentCampaign: campaignId === null ? null : characterCampaignFixture({ campaignId }),
       state: JSON.stringify(hero),
       draft: null,
       calculation: {
@@ -55,7 +82,10 @@ function setUp(viewerIsOwner: boolean, at = path) {
         rolls: '[]',
       },
       rulePlugin,
-    }),
+    });
+  const characters = [
+    heroOf('character-1', 'Aria', viewerIsOwner, 'campaign-1'),
+    heroOf('character-2', 'Bram', !viewerIsOwner, otherCampaign),
   ];
   const app = renderApp({
     path: at,
@@ -67,18 +97,22 @@ function setUp(viewerIsOwner: boolean, at = path) {
           rulePlugin,
           characters,
           compendiumLinkTargets: [emberTarget],
+          linkTargets: [guardTarget],
+          statblocks: [guard],
         }),
+        campaignFixture({ id: 'campaign-2', name: 'The Second Tide' }),
       ],
-      compendium: [emberDart, entryFixture({ id: charm, type: 'keepsake', name: 'Otter charm' })],
+      compendium: [emberDart, otterCharm],
     }),
   });
-  const askedWithOwnBooks = (query: string) =>
+  const askedWith = (query: string, variable: string) =>
     vi
       .mocked(app.fetchGraphQL)
       .mock.calls.filter(([request]) => request.query.includes(`query ${query}(`))
-      .map(([request]) => request.variables.includeOwnBooks);
+      .map(([request]) => request.variables[variable]);
+  const askedWithOwnBooks = (query: string) => askedWith(query, 'includeOwnBooks');
 
-  return { ...app, user: userEvent.setup(), askedWithOwnBooks };
+  return { ...app, user: userEvent.setup(), askedWith, askedWithOwnBooks };
 }
 
 describe.each([
@@ -106,4 +140,72 @@ describe.each([
 
     await waitFor(() => expect(askedWithOwnBooks('entrySummaryCompendiumQuery')).toEqual([viewerIsOwner]));
   });
+});
+
+describe.each([
+  { panel: 'an own character', page: 'the character of someone else', pageIsOwn: false },
+  { panel: 'the character of someone else', page: 'an own character', pageIsOwn: true },
+])('Entries opened from $panel in the side panel over the page of $page', ({ pageIsOwn }) => {
+  const panelIsOwn = !pageIsOwn;
+
+  async function openFromPanel() {
+    const app = setUp(pageIsOwn, otherInPanelPath);
+    const click = (element: HTMLElement) => act(() => app.user.click(element));
+    const panel = await findDetails('Bram');
+    await click(await within(panel).findByRole('button', { name: 'Details of Otter charm' }));
+    await findDetails('Otter charm');
+
+    return { ...app, click, panel };
+  }
+
+  it(`asks with includeOwnBooks ${panelIsOwn}, also for an entry linked in the entry`, async () => {
+    const { askedWithOwnBooks, click, panel } = await openFromPanel();
+
+    await click(await within(panel).findByRole('link', { name: 'Ember Dart' }));
+    await findDetails('Ember Dart');
+
+    expect(askedWithOwnBooks('compendiumPeekQuery')).toEqual([panelIsOwn, panelIsOwn]);
+  });
+
+  it(`asks with includeOwnBooks ${pageIsOwn} once the same entry is opened from the page`, async () => {
+    const { askedWithOwnBooks, click, panel } = await openFromPanel();
+
+    const buttons = await screen.findAllByRole('button', { name: 'Details of Otter charm' });
+    await click(buttons.find((button) => !panel.contains(button))!);
+
+    await waitFor(() => expect(askedWithOwnBooks('compendiumPeekQuery')).toEqual([panelIsOwn, pageIsOwn]));
+  });
+
+  it(`keeps includeOwnBooks ${panelIsOwn} on Back and Forward`, async () => {
+    const { askedWithOwnBooks, click, panel } = await openFromPanel();
+
+    await click(within(panel).getByRole('button', { name: 'Back' }));
+    await findDetails('Bram');
+    await click(within(panel).getByRole('button', { name: 'Forward' }));
+    await findDetails('Otter charm');
+
+    expect(askedWithOwnBooks('compendiumPeekQuery')).toEqual([panelIsOwn]);
+  });
+
+  it(`asks with includeOwnBooks ${pageIsOwn} after another campaign was open in between`, async () => {
+    const { askedWithOwnBooks, router } = await openFromPanel();
+
+    await act(() => router.navigate('/campaigns/campaign-2'));
+    await screen.findByText('Nothing chosen yet');
+    await act(() => router.navigate(-1));
+    await findDetails('Otter charm');
+
+    await waitFor(() => expect(askedWithOwnBooks('compendiumPeekQuery')).toEqual([panelIsOwn, pageIsOwn]));
+  });
+});
+
+it('opens a stat block from the sheet of a character without a campaign in the campaign of the page', async () => {
+  const { user, askedWith } = setUp(false, otherInPanelPath, null);
+  const panel = await findDetails('Bram');
+
+  const link = await within(panel).findByRole('link', { name: 'the guard' });
+  await act(() => user.click(link));
+  await findDetails('Harbour Guard');
+
+  expect(new Set(askedWith('statblockPeekQuery', 'campaignId'))).toEqual(new Set(['campaign-1']));
 });

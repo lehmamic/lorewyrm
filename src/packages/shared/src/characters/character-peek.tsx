@@ -5,12 +5,14 @@ import { AvatarSize } from '@lorewyrm/design-system';
 
 import { CharacterSheet } from '../character-sheet/character-sheet';
 import { OwnBooksContext } from '../compendium/own-books-context';
+import { useLocale } from '../i18n/locale-provider';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import { PeekFrame, PeekNotFound } from '../links/peek-frame';
 import { characterPath } from '../routing/app-path';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
+import { PassDetailsScope } from '../side-tools/details/details-scope';
 import type { characterPeekQuery } from './__generated__/characterPeekQuery.graphql';
 import { AdditionsProvider } from './additions-context';
 import { CharacterAvatar } from './character-avatar';
@@ -21,12 +23,14 @@ import { CharacterStatusBadge } from './character-status-badge';
 import { RuleSystemChanged } from './rule-system-changed';
 import { useCharacterLabels } from './use-character-labels';
 import { parsePlay } from './use-character-play';
+import { useStoredCalculation } from './use-character-state';
 
 export function CharacterPeek({ id, campaignId }: { id: string; campaignId: string | null }) {
+  const { locale } = useLocale();
   const { characterName } = useCharacterLabels();
   const { campaign, character } = useLazyLoadQuery<characterPeekQuery>(
     graphql`
-      query characterPeekQuery($campaignId: ID!, $characterId: ID!, $inCampaign: Boolean!) {
+      query characterPeekQuery($campaignId: ID!, $characterId: ID!, $inCampaign: Boolean!, $locale: String!) {
         campaign(id: $campaignId) @include(if: $inCampaign) {
           id
           ruleSystem {
@@ -60,14 +64,22 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
             note
             isFromGameMaster
           }
+          calculation {
+            stats
+            rolls(locale: $locale)
+          }
+          lockedOptions(locale: $locale) {
+            entryId
+          }
           ...characterAvatar_character
           ...characterFacts_character
         }
       }
     `,
-    { campaignId: campaignId ?? '', characterId: id, inCampaign: campaignId !== null },
+    { campaignId: campaignId ?? '', characterId: id, inCampaign: campaignId !== null, locale },
     { fetchPolicy: 'store-and-network' },
   );
+  const characterCampaignId = character?.currentCampaign?.viewerCanOpen ? character.currentCampaign.campaignId : null;
   const state = character?.state ?? character?.draft?.state;
   const additions = character?.additions;
   const play = character?.play;
@@ -75,6 +87,7 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
     () => (state ? characterDraftOf(state, parsePlay(play), additions ?? []) : null),
     [additions, play, state],
   );
+  const stored = useStoredCalculation(character?.calculation, (character?.lockedOptions.length ?? 0) > 0);
 
   if (!character) {
     return <PeekNotFound />;
@@ -97,15 +110,17 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
                 values && (
                   <RuleEntriesProvider
                     systemId={character.ruleSystem.id}
-                    campaignId={character.currentCampaign?.viewerCanOpen ? character.currentCampaign.campaignId : null}
+                    campaignId={characterCampaignId}
                     onlyAssigned={!character.viewerIsOwner}
                     pack={rules.pack}
                     replacedEntries={rules.replacedEntries}
                   >
                     <OwnBooksContext value={character.viewerIsOwner}>
-                      <AdditionsProvider value={character.additions}>
-                        <CharacterSheet {...rules} character={values} headingLevel={3} />
-                      </AdditionsProvider>
+                      <PassDetailsScope campaignId={characterCampaignId}>
+                        <AdditionsProvider value={character.additions}>
+                          <CharacterSheet {...rules} character={values} stored={stored} headingLevel={3} />
+                        </AdditionsProvider>
+                      </PassDetailsScope>
                     </OwnBooksContext>
                   </RuleEntriesProvider>
                 )

@@ -2,6 +2,7 @@ using System.Text.Json;
 using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Authorization;
 using DmTool.Application.Compendium;
+using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
@@ -96,6 +97,42 @@ public sealed class CharacterOptions(
         }
     }
 
+    internal async Task EnsureReleasedAsync(
+        Character character,
+        CompendiumEntryId id,
+        PluginAdditionKind kind,
+        RulePlugin plugin,
+        SourceAccess access,
+        CancellationToken cancellationToken)
+    {
+        var stored = (await lookup.FindAsync([id], cancellationToken, plugin)).GetValueOrDefault(id) is
+            { IsRemoved: false } found && found.SystemId == character.RuleSystemId
+                ? found
+                : null;
+        var packed = id.SystemId == character.RuleSystemId ? PluginPackEntrySource.Of(plugin).Find(id.Value) : null;
+        if (stored is null && packed is null)
+        {
+            throw new ReferenceNotFoundException($"The rule system has no entry '{id.Value}'.");
+        }
+
+        await EnsureAllOpenAsync([id.Value], character.RuleSystemId, plugin, access, cancellationToken);
+
+        var renamed = await replacements.LoadAsync(character.RuleSystemId, plugin, cancellationToken);
+        var filter = PluginEntryFilter.Parse(renamed.InJson(kind.From));
+        var isReleased = stored?.Read(access) is { } shown
+            ? filter.Matches(id.Value, shown.Type, shown.Tags)
+            : filter.Matches(id.Value, id.Type, TagsOf(packed!.Value));
+        if (!isReleased)
+        {
+            throw new InvalidInputException($"The entry '{id.Value}' cannot be added as '{kind.Id}'.");
+        }
+    }
+
+    private static string[] TagsOf(JsonElement entry) =>
+        entry.TryGetProperty("tags", out var tags)
+            ? [.. tags.EnumerateArray().Select(tag => tag.GetString()!)]
+            : [];
+
     private static HashSet<string> ChosenIn(Character character) =>
         character.State is { } finished
             ? CharacterEntryReferences.Of(CharacterState.Read(finished, character.RuleSystemId))
@@ -122,6 +159,7 @@ public sealed class CharacterOptions(
         var used = GrantedIn(character);
         used.UnionWith(chosen);
         used.UnionWith(items);
+        used.UnionWith(character.Additions.Select(addition => addition.EntryId.Value));
 
         return
         [

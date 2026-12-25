@@ -11,6 +11,7 @@ import { OptionCards } from '../option-cards';
 import { optionView, withoutOwned } from '../option-view';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
 import { OwnedList } from '../owned-list';
+import { useKeptPicks } from '../step-inputs';
 import { toStepOption } from '../to-step-option';
 import { SelectedEntry } from './selected-entry';
 import type { StepProps } from './step-props';
@@ -31,11 +32,12 @@ export function SelectEntryStep({ step, label, state, options, issues, ...contex
   );
   const offer = useMeasuredState(options.offer);
   const picked = character.entries.map(({ id }) => id);
+  const kept = useKeptPicks()(null);
   const items = withoutOwned(
     open.map((found) => toStepOption(found, describe(found.entry.id), imageOf(found.image), localize)),
     offer?.owned ?? [],
     picked,
-  ).map((option) => optionView({ ...option, group: undefined }, { state: offer, picked, replaces: owned }));
+  ).map((option) => optionView({ ...option, group: undefined }, { state: offer, picked, replaces: owned, kept }));
 
   return (
     <>

@@ -1,0 +1,353 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
+import type { RouteObject } from 'react-router';
+import { describe, expect, it } from 'vitest';
+
+import { TooltipProvider } from '@lorewyrm/design-system';
+import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
+import type { CharacterDraft, DerivedStats } from '@lorewyrm/plugin-api';
+
+import { CharacterPeek } from '../../characters/character-peek';
+import { Locale } from '../../i18n/locale';
+import { SideToolsProvider } from '../../side-tools/side-tools-provider';
+import {
+  campaignFixture,
+  type CharacterFixture,
+  characterFixture,
+  createFixtureApi,
+  workflowDraftFixture,
+} from '../../test/api-fixtures';
+import { createCharacterMutations } from '../../test/character-api';
+import { clickOutsideAct } from '../../test/click-outside-act';
+import { renderApp } from '../../test/render-app';
+import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
+import { autosaveDelay } from '../../workflows/use-workflow-draft';
+
+const path = '/campaigns/campaign-1/characters/character-1';
+const reedFerry = testBundle('reed-ferry');
+const marsh = 'reed-ferry:tongue:marsh-cant';
+const heron = 'reed-ferry:tongue:heron-call';
+const eel = 'reed-ferry:tongue:eel-murmur';
+const otter = 'reed-ferry:keepsake:otter-charm';
+const tonguesKey = 'reed-ferry:crew:pole#tongues';
+const hero: CharacterDraft = {
+  systemId: 'reed-ferry',
+  level: 1,
+  values: { reach: 1 },
+  choices: { [tonguesKey]: { entries: [marsh] } },
+  entries: [{ id: 'reed-ferry:crew:pole' }],
+};
+
+type Addition = { entryId: string; role: string | null; note: string | null; isFromGameMaster: boolean };
+
+const addition = (entryId: string, overrides: Partial<Addition> = {}): Addition => ({
+  entryId,
+  role: 'speaker',
+  note: null,
+  isFromGameMaster: true,
+  ...overrides,
+});
+
+type Options = {
+  character?: Partial<CharacterFixture>;
+  routes?: RouteObject[];
+  path?: string;
+  locale?: Locale;
+  refusal?: string;
+  stats?: DerivedStats;
+};
+
+function setUp({ character = {}, path: at = path, routes, locale, refusal, stats }: Options = {}) {
+  const rulePlugin = rulePluginFixture(reedFerry);
+  const characters = [
+    characterFixture({
+      name: 'Aria',
+      status: 'ACTIVE',
+      state: JSON.stringify(hero),
+      draft: null,
+      viewerCanChangeAdditions: true,
+      calculation: {
+        __typename: 'CharacterCalculation',
+        pluginVersion: reedFerry.manifest.version,
+        stats: JSON.stringify({ values: { reach: 1 } } satisfies DerivedStats),
+        rolls: '[]',
+      },
+      rulePlugin,
+      ...character,
+    }),
+  ];
+  const drafts = createCharacterMutations(characters, hero, rulePlugin);
+  const sent: { name: string; input: Record<string, unknown> }[] = [];
+  const onMutation = (name: string, variables: Record<string, unknown>) => {
+    const input = variables.input as { entryId: string; kindId?: string; note?: string | null };
+    const current = characters[0]!;
+    const additions = current.additions as Addition[];
+    if (name === 'useAddCharacterAdditionMutation') {
+      sent.push({ name: 'add', input });
+      if (refusal) {
+        return {
+          addCharacterAddition: {
+            character: null,
+            errors: [{ __typename: 'ValidationError', __isError: 'ValidationError', message: refusal }],
+          },
+        };
+      }
+      const role = input.kindId === 'tongue' ? 'speaker' : null;
+      characters[0] = { ...current, additions: [...additions, addition(input.entryId, { role, note: input.note })] };
+      return { addCharacterAddition: { character: characters[0], errors: null } };
+    }
+    if (name === 'useRemoveCharacterAdditionMutation') {
+      sent.push({ name: 'remove', input });
+      characters[0] = { ...current, additions: additions.filter(({ entryId }) => entryId !== input.entryId) };
+      return { removeCharacterAddition: { character: characters[0], errors: null } };
+    }
+    return drafts.onMutation!(name, variables);
+  };
+  const app = renderApp({
+    path: at,
+    routes,
+    locale,
+    createPluginHost: () => createTestPluginHost([], stats ? { deriveStats: () => Promise.resolve(stats) } : {}),
+    fetchGraphQL: createFixtureApi({
+      preferences: { theme: 'DARK', locale: locale ?? 'en', studioHintDismissed: null, measurementSystem: null },
+      campaigns: [
+        campaignFixture({
+          ruleSystem: { __typename: 'RuleSystem', id: 'dnd-2024', name: 'Rules' },
+          rulePlugin,
+          characters,
+        }),
+      ],
+      onMutation,
+    }),
+  });
+  return { ...app, user: userEvent.setup(), sent, calls: drafts.calls };
+}
+
+const addedSection = () => screen.findByRole('region', { name: 'Added entries' });
+const sheetSection = (name: string) => screen.findByRole('region', { name });
+
+describe('Added entries of a character', () => {
+  it('shows origin and note in the list and in the sheet and derives from them', async () => {
+    setUp({ character: { additions: [addition(otter, { role: null, note: 'Found at the weir' })] } });
+
+    const added = await addedSection();
+    expect(await within(added).findByText('Otter charm')).toBeInTheDocument();
+    expect(added).toHaveTextContent('From the game master · Found at the weir');
+    const keepsakes = await sheetSection('Keepsakes');
+    expect(keepsakes).toHaveTextContent('From the game master');
+    expect(keepsakes).toHaveTextContent('Found at the weir');
+    await waitFor(async () => expect(await sheetSection('Abilities')).toHaveTextContent('3'));
+  });
+
+  it('marks the entry also when the rule system lists the entries of the sheet itself', async () => {
+    const stats = { values: { reach: 1 }, entries: [{ id: marsh }, { id: eel }] };
+    setUp({ character: { additions: [addition(eel)] }, stats });
+
+    const tongues = await sheetSection('Tongues');
+    await waitFor(() => expect(tongues).toHaveTextContent('Eel murmurFrom the game master'));
+    expect(tongues).not.toHaveTextContent('Marsh cantFrom');
+  });
+
+  it('says that the owner added it', async () => {
+    setUp({ character: { additions: [addition(heron, { isFromGameMaster: false })] } });
+
+    expect(await sheetSection('Tongues')).toHaveTextContent('Added by the owner');
+  });
+
+  it('offers only released entries the character does not have and adds one with a note', async () => {
+    const { user, sent } = setUp({ character: { additions: [addition(heron)] } });
+
+    await user.click(await screen.findByRole('button', { name: 'Add entry' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add entry' });
+    expect(await within(dialog).findByRole('radio', { name: 'Eel murmur' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('radio', { name: 'Marsh cant' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('radio', { name: 'Heron call' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('radio', { name: 'First speech' })).not.toBeInTheDocument();
+    await expectNoAxeViolations(document.body);
+
+    await user.type(within(dialog).getByRole('searchbox', { name: 'Search entries' }), 'eel');
+    expect(within(dialog).getAllByRole('radio')).toHaveLength(1);
+    await user.click(within(dialog).getByRole('radio', { name: 'Eel murmur' }));
+    await user.type(within(dialog).getByRole('textbox', { name: 'Note' }), 'From the eels');
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(sent).toEqual([
+      { name: 'add', input: { id: 'character-1', kindId: 'tongue', entryId: eel, note: 'From the eels' } },
+    ]);
+    expect(await addedSection()).toHaveTextContent('From the eels');
+  });
+
+  it.each([
+    { way: 'Escape', close: (user: UserEvent) => user.keyboard('{Escape}') },
+    { way: 'Cancel', close: (user: UserEvent) => user.click(screen.getByRole('button', { name: 'Cancel' })) },
+    { way: 'the close button', close: (user: UserEvent) => user.click(screen.getByRole('button', { name: 'Close' })) },
+    {
+      way: 'adding an entry',
+      close: async (user: UserEvent) => {
+        await user.click(await screen.findByRole('radio', { name: 'Eel murmur' }));
+        await user.click(screen.getByRole('button', { name: 'Add' }));
+      },
+    },
+  ])('gives the focus back to the button after $way', async ({ close }) => {
+    const { user } = setUp();
+    (await screen.findByRole('button', { name: 'Add entry' })).focus();
+    await user.keyboard('{Enter}');
+    await screen.findByRole('dialog', { name: 'Add entry' });
+
+    await close(user);
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Add entry' })).toHaveFocus());
+  });
+
+  it('shows why the server refused', async () => {
+    const { user } = setUp({ refusal: 'The book of this entry is not open here.' });
+
+    await user.click(await screen.findByRole('button', { name: 'Add entry' }));
+    await user.click(await screen.findByRole('radio', { name: 'Eel murmur' }));
+    await user.click(screen.getByRole('button', { name: 'Add' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Add entry' });
+    expect(await within(dialog).findByText('The book of this entry is not open here.')).toBeInTheDocument();
+  });
+
+  it('removes at once and gives the entry back with its note on undo', async () => {
+    const { user, sent } = setUp({ character: { additions: [addition(eel, { note: 'From the eels' })] } });
+
+    await user.click(await screen.findByRole('button', { name: 'Remove Eel murmur' }));
+    expect(await screen.findByText('Nothing added yet.')).toBeInTheDocument();
+    await clickOutsideAct(await screen.findByRole('button', { name: 'Undo' }));
+
+    expect(await screen.findByRole('button', { name: 'Remove Eel murmur' })).toBeInTheDocument();
+    expect(sent.at(-1)).toEqual({
+      name: 'add',
+      input: { id: 'character-1', kindId: 'tongue', entryId: eel, note: 'From the eels' },
+    });
+  });
+
+  it('shows a viewer without the right the entries and no buttons', async () => {
+    setUp({ character: { additions: [addition(eel)], viewerCanChangeAdditions: false } });
+
+    expect(await within(await addedSection()).findByText('Eel murmur')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add entry' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Remove Eel murmur' })).not.toBeInTheDocument();
+  });
+
+  it('shows nothing to a viewer without the right and without entries', async () => {
+    setUp({ character: { viewerCanChangeAdditions: false } });
+
+    await sheetSection('Tongues');
+    expect(screen.queryByRole('region', { name: 'Added entries' })).not.toBeInTheDocument();
+  });
+
+  it('opens the dialog from the command bar', async () => {
+    const { user } = setUp();
+    await screen.findByRole('button', { name: 'Add entry' });
+
+    await user.keyboard('{Control>}p{/Control}');
+    await user.keyboard('Add entry');
+    await user.click(await screen.findByRole('option', { name: /Add entry/ }));
+
+    expect(await screen.findByRole('dialog', { name: 'Add entry' })).toBeInTheDocument();
+  });
+
+  it('has no command for a viewer without the right', async () => {
+    const { user } = setUp({ character: { viewerCanChangeAdditions: false } });
+    await sheetSection('Tongues');
+
+    await user.keyboard('{Control>}p{/Control}');
+    const bar = await screen.findByRole('dialog', { name: 'Command bar' });
+    await user.keyboard('Change choices');
+    expect(await within(bar).findByRole('option', { name: /Change choices/ })).toBeInTheDocument();
+    await user.clear(within(bar).getByRole('combobox'));
+    await user.keyboard('Add entry');
+
+    expect(within(bar).queryByRole('option', { name: /Add entry/ })).not.toBeInTheDocument();
+  });
+
+  it('shows the origin in the side panel', async () => {
+    setUp({
+      path: '/',
+      routes: [
+        {
+          path: '/',
+          element: (
+            <TooltipProvider>
+              <SideToolsProvider tools={[]}>
+                <CharacterPeek id="character-1" campaignId="campaign-1" />
+              </SideToolsProvider>
+            </TooltipProvider>
+          ),
+        },
+      ],
+      character: { additions: [addition(eel, { note: 'From the eels' })] },
+    });
+
+    const tongues = await sheetSection('Tongues');
+    expect(tongues).toHaveTextContent('From the game master');
+    expect(tongues).toHaveTextContent('From the eels');
+  });
+
+  it('speaks German', async () => {
+    setUp({ locale: Locale.German, character: { additions: [addition(eel)] } });
+
+    const added = await screen.findByRole('region', { name: 'Zusätzliche Einträge' });
+    expect(added).toHaveTextContent('Von der Spielleitung');
+    expect(within(added).getByRole('button', { name: 'Eintrag hinzufügen' })).toBeInTheDocument();
+    await expectNoAxeViolations(document.body);
+  });
+});
+
+const kept = JSON.stringify({ choices: { [tonguesKey]: { entries: [heron] } }, entries: ['reed-ferry:crew:pole'] });
+
+function inWorkflow(stepId: string, overrides: Partial<CharacterFixture> = {}) {
+  const state: CharacterDraft = { ...hero, choices: { [tonguesKey]: { entries: [heron] } } };
+  return setUp({
+    path: `${path}/workflow`,
+    character: {
+      state: JSON.stringify(state),
+      draft: workflowDraftFixture({ workflowId: 'change', stepId, state: JSON.stringify(state), kept }),
+      ...overrides,
+    },
+  });
+}
+
+describe('Rule options and additions in a workflow', () => {
+  it('keeps a rare choice selectable and locks another one while the option is off', async () => {
+    const { user } = inWorkflow('tongues');
+
+    const chosen = await screen.findByRole('checkbox', { name: 'Heron call' });
+    expect(chosen).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Eel murmur' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByText('This step is not complete yet')).not.toBeInTheDocument();
+
+    await user.click(chosen);
+    expect(screen.getByRole('checkbox', { name: 'Heron call' })).not.toHaveAttribute('aria-disabled');
+    await user.click(screen.getByRole('checkbox', { name: 'Heron call' }));
+    expect(screen.getByRole('checkbox', { name: 'Heron call' })).toBeChecked();
+  });
+
+  it('opens the rare choices while the option of the campaign is on', async () => {
+    inWorkflow('tongues', { ruleOptions: [{ optionId: 'rare-tongues', isEnabled: true }] });
+
+    expect(await screen.findByRole('checkbox', { name: 'Eel murmur' })).not.toHaveAttribute('aria-disabled');
+    expect(screen.getByRole('group', { name: 'River lore' })).toBeInTheDocument();
+  });
+
+  it('lists an added entry as already yours, does not offer it and does not save it in the draft', async () => {
+    const { user, calls } = inWorkflow('tongues', { additions: [addition(eel)] });
+
+    const tongues = await screen.findByRole('group', { name: 'Tongues' });
+    await waitFor(() => expect(tongues).toHaveTextContent('From the game master'));
+    expect(within(tongues).queryByRole('checkbox', { name: 'Eel murmur' })).not.toBeInTheDocument();
+
+    await user.click(within(tongues).getByRole('checkbox', { name: 'Reed signs' }));
+
+    await waitFor(() => expect(calls.some(({ name }) => name === 'saveCharacterDraft')).toBe(true), {
+      timeout: autosaveDelay * 4,
+    });
+    const saved = calls.find(({ name }) => name === 'saveCharacterDraft')!.input.state!;
+    expect(JSON.parse(saved)).not.toHaveProperty('additions');
+  });
+});

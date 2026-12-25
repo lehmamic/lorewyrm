@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createFakeHost } from './testing/index.ts';
 import { scriptBundle } from './testing/repository.ts';
+import { isLimitBroken } from './v1/limits.ts';
 import { pickedIds } from './v1/picked-ids.ts';
 import type { CharacterDraft, ChoiceSelection, StepIssue, StepOptions } from './v1/schema-types.ts';
 
@@ -34,6 +35,26 @@ function check(script: string, character: CharacterDraft, api = '1.19'): StepIss
   host.load(scriptBundle('demo', script, api));
   return host.call('demo', 'validateStep', { workflow: 'create', step: 'training', character }) as StepIssue[];
 }
+
+const limitCases: {
+  name: string;
+  max: number;
+  spares?: boolean;
+  picked: string[];
+  kept?: string[];
+  broken: boolean;
+}[] = [
+  { name: 'a kept pick without the flag', max: 0, picked: ['a'], kept: ['a'], broken: true },
+  { name: 'a kept pick', max: 0, spares: true, picked: ['a'], kept: ['a'], broken: false },
+  { name: 'a pick without kept choices', max: 0, spares: true, picked: ['a'], broken: true },
+  { name: 'a swapped pick', max: 0, spares: true, picked: ['b'], kept: ['a'], broken: true },
+  { name: 'one pick more than kept', max: 0, spares: true, picked: ['a', 'b'], kept: ['a'], broken: true },
+  { name: 'fewer picks than kept', max: 0, spares: true, picked: ['a'], kept: ['a', 'b'], broken: false },
+  { name: 'a repetition that was not kept', max: 0, spares: true, picked: ['a', 'a'], kept: ['a'], broken: true },
+  { name: 'kept repetitions', max: 0, spares: true, picked: ['a', 'a'], kept: ['a', 'a'], broken: false },
+  { name: 'picks within the maximum', max: 2, spares: true, picked: ['a', 'b'], kept: [], broken: false },
+  { name: 'picks the limit does not name', max: 0, spares: true, picked: ['a', 'z'], kept: ['a'], broken: false },
+];
 
 function atMost(max: number, ...options: string[]): StepOptions {
   return { states: { [key]: { limits: [{ options, max, reason: 'Too many.' }] } } };
@@ -99,5 +120,69 @@ describe('limits in validateStep', () => {
     });`;
 
     expect(check(script, draft(atMost(0, 'stealth'), two), '1.18')).toEqual([]);
+  });
+});
+
+describe('a limit that spares kept choices', () => {
+  const limitOf = ({ max, spares }: (typeof limitCases)[number]) => ({
+    options: ['a', 'b'],
+    max,
+    reason: 'Too many.',
+    ...(spares ? { sparesKept: true } : {}),
+  });
+
+  it.each(limitCases)('is judged in the app for $name', (limitCase) => {
+    const { picked, kept, broken } = limitCase;
+
+    expect(isLimitBroken(limitOf(limitCase), picked, kept)).toBe(broken);
+  });
+
+  function issuesOf(offered: StepOptions, character: Partial<CharacterDraft>, kept: object | undefined) {
+    const host = createFakeHost();
+    host.load(scriptBundle('demo', offering, '1.20'));
+    const request = { workflow: 'change', step: 'training', character: draft(offered, character) };
+    return host.call('demo', 'validateStep', kept ? { ...request, kept } : request);
+  }
+
+  it.each(limitCases)('is judged the same by the host for the choice of $name', (limitCase) => {
+    const { picked, kept, broken } = limitCase;
+    const choices = { [key]: { entries: picked } };
+    const keptChoices = kept && { choices: { [key]: { entries: kept } }, entries: [] };
+
+    const issues = issuesOf({ states: { [key]: { limits: [limitOf(limitCase)] } } }, { choices }, keptChoices);
+
+    expect(issues).toEqual(broken ? [tooMany] : []);
+  });
+
+  it.each(limitCases)('is judged the same by the host for the offer of $name', (limitCase) => {
+    const { picked, kept, broken } = limitCase;
+    const entries = picked.map((id) => ({ id }));
+
+    const issues = issuesOf(
+      { offer: { limits: [limitOf(limitCase)] } },
+      { entries },
+      kept && { choices: {}, entries: kept },
+    );
+
+    expect(issues).toEqual(broken ? [{ code: 'limit-exceeded', message: 'Too many.' }] : []);
+  });
+});
+
+describe('additions in migrate', () => {
+  const additions = [{ id: 'demo:skill:lore' }];
+  const migrate = (hook: string) => {
+    const host = createFakeHost();
+    host.load(scriptBundle('demo', `definePlugin({ ${derived} ${hook} });`, '1.20'));
+    const character = draft({}, { additions });
+    return host.call('demo', 'migrate', { character, fromVersion: '0.0.1' }) as CharacterDraft;
+  };
+
+  it('are not given to the hook and not taken from it', () => {
+    const migrated = migrate(`migrate(character) {
+      return { ...character, level: character.additions ? 9 : 1, additions: [{ id: 'demo:skill:made-up' }] };
+    },`);
+
+    expect(migrated.level).toBe(1);
+    expect(migrated).not.toHaveProperty('additions');
   });
 });

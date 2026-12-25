@@ -8,6 +8,7 @@ import type { CharacterDraft, CharacterPlay, DerivedStats, PluginPack } from '@l
 
 import { SheetSection } from '../character-sheet/sheet-section';
 import { CharacterAvatar } from '../characters/character-avatar';
+import { type AddedEntry, characterDraftOf } from '../characters/character-draft-of';
 import { CharacterStatus } from '../characters/character-status';
 import { useCharacterLabels } from '../characters/use-character-labels';
 import { PluginDisplay } from '../plugin-display/plugin-display';
@@ -16,20 +17,23 @@ import { type LoadedRules, RulesBoundary } from '../rule-engine/rules-boundary';
 import type { npcCharacterSummaryQuery } from './__generated__/npcCharacterSummaryQuery.graphql';
 import { CharacterIdentity, NpcKeyValues } from './npc.styled';
 
-type KeyValuesProps = LoadedRules & { level: 4 | 5; state: string; play: string | null | undefined; stats: string };
+type KeyValuesProps = LoadedRules & {
+  level: 4 | 5;
+  state: string;
+  play: string | null | undefined;
+  additions: readonly AddedEntry[];
+  stats: string;
+};
 
 function keySections(pack: PluginPack) {
   const previewed = new Set(pack.workflows?.flatMap(({ preview }) => preview ?? []));
   return (pack.sheet?.sections ?? []).filter(({ id, area }) => area === 'header' && previewed.has(id));
 }
 
-function KeyValues({ level, pack, pluginId, state, play, stats }: KeyValuesProps) {
+function KeyValues({ level, pack, pluginId, state, play, additions, stats }: KeyValuesProps) {
   const character = useMemo(
-    (): CharacterDraft => ({
-      ...(JSON.parse(state) as CharacterDraft),
-      play: play ? (JSON.parse(play) as CharacterPlay) : undefined,
-    }),
-    [play, state],
+    () => characterDraftOf(state, play ? (JSON.parse(play) as CharacterPlay) : undefined, additions),
+    [additions, play, state],
   );
   const data = useMemo(() => ({ stats: JSON.parse(stats) as DerivedStats, rolls: [], hasFailed: false }), [stats]);
 
@@ -71,6 +75,10 @@ export function NpcCharacterSummary({ campaignId, characterId, sectionLevel }: N
           status
           state
           play
+          additions {
+            entryId
+            role
+          }
           rulePlugin {
             ...rulesBoundary_plugin
           }
@@ -96,7 +104,7 @@ export function NpcCharacterSummary({ campaignId, characterId, sectionLevel }: N
     );
   }
 
-  const { id, state, play, calculation } = character;
+  const { id, state, play, additions, calculation } = character;
   const isDraft = (character.status as CharacterStatus) === CharacterStatus.Draft;
   const level = state ? (JSON.parse(state) as CharacterDraft).level : undefined;
 
@@ -118,7 +126,16 @@ export function NpcCharacterSummary({ campaignId, characterId, sectionLevel }: N
       )}
       {state && calculation && (
         <RulesBoundary plugin={character.rulePlugin} needsClientUpdate={character.rulePluginNeedsClientUpdate}>
-          {(rules) => <KeyValues {...rules} level={sectionLevel} state={state} play={play} stats={calculation.stats} />}
+          {(rules) => (
+            <KeyValues
+              {...rules}
+              level={sectionLevel}
+              state={state}
+              play={play}
+              additions={additions}
+              stats={calculation.stats}
+            />
+          )}
         </RulesBoundary>
       )}
     </>

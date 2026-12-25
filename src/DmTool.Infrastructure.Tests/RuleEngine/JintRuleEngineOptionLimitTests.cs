@@ -41,4 +41,47 @@ public sealed class JintRuleEngineOptionLimitTests
                 issue.GetProperty("choice").GetString()!,
                 issue.GetProperty("message").GetString()!)));
     }
+
+    [Theory]
+    [InlineData(false, """["heron-call"]""", null, true)]
+    [InlineData(true, """["heron-call"]""", null, false)]
+    [InlineData(false, """["heron-call"]""", """["heron-call"]""", false)]
+    [InlineData(false, """["eel-murmur"]""", """["heron-call"]""", true)]
+    [InlineData(false, """["heron-call","eel-murmur"]""", """["heron-call"]""", true)]
+    [InlineData(false, """["heron-call","heron-call"]""", """["heron-call"]""", true)]
+    public async Task SparesWhatAFinishedCharacterKeptAsTheScriptHostDoes(bool allowsRare, string picked, string? kept, bool isRefused)
+    {
+        const string key = "reed-ferry:crew:pole#tongues";
+        var bundle = SystemApiFiles.Bundle("reed-ferry");
+        var request = JsonSerializer.SerializeToElement(new
+        {
+            workflow = "change",
+            step = "tongues",
+            character = new
+            {
+                systemId = "reed-ferry",
+                values = new { },
+                choices = new Dictionary<string, object> { [key] = new { entries = Tongues(picked) } },
+                entries = new[] { new { id = "reed-ferry:crew:pole" } },
+            },
+            ruleOptions = new Dictionary<string, bool> { ["rare-tongues"] = allowsRare, ["river-lore"] = true },
+            kept = new
+            {
+                choices = kept is null
+                    ? new Dictionary<string, object>()
+                    : new Dictionary<string, object> { [key] = new { entries = Tongues(kept) } },
+                entries = Array.Empty<string>(),
+            },
+        });
+
+        var issues = await _engine.InvokeAsync(
+            bundle.Script, bundle.Entries, PluginOperation.ValidateStep, request, 0, "en", Token);
+
+        Assert.Equal(
+            isRefused ? ["Rare tongues need the permission of the game master."] : [],
+            issues.EnumerateArray().Select(issue => issue.GetProperty("message").GetString()!));
+    }
+
+    private static IEnumerable<string> Tongues(string slugs) =>
+        JsonSerializer.Deserialize<string[]>(slugs)!.Select(slug => $"reed-ferry:tongue:{slug}");
 }

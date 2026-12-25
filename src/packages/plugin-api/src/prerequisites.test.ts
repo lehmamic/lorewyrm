@@ -9,6 +9,7 @@ const character: CharacterDraft = {
   values: { str: 13 },
   choices: {},
   entries: [{ id: 'x:class:knight', children: [{ id: 'x:item:crest' }] }],
+  additions: [{ id: 'x:tongue:heron' }],
 };
 
 describe('meetsPrerequisite', () => {
@@ -19,6 +20,7 @@ describe('meetsPrerequisite', () => {
     ['the level', { value: 'level', min: 3 }, true],
     ['an owned entry', { has: 'x:class:knight' }, true],
     ['a child entry', { has: 'x:item:crest' }, true],
+    ['an added entry', { has: 'x:tongue:heron' }, true],
     ['a missing entry', { has: 'x:item:map' }, false],
     ['not', { not: { has: 'x:item:map' } }, true],
     ['all', { all: [{ value: 'str', min: 1 }, { has: 'x:item:map' }] }, false],

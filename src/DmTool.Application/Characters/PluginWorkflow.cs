@@ -11,7 +11,11 @@ internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<Plu
 
     public PluginWorkflowStep FirstStep => Steps[0];
 
-    public static PluginWorkflow Find(string pack, string workflowId)
+    public static PluginWorkflow Find(string pack, string workflowId) =>
+        FindOrDefault(pack, workflowId)
+        ?? throw new ReferenceNotFoundException($"The rule plugin has no workflow '{workflowId}'.");
+
+    public static PluginWorkflow? FindOrDefault(string pack, string workflowId)
     {
         using var document = JsonDocument.Parse(pack);
 
@@ -19,7 +23,7 @@ internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<Plu
                && workflows.EnumerateArray().FirstOrDefault(workflow => IdOf(workflow) == workflowId) is
                    { ValueKind: JsonValueKind.Object } found
             ? Read(found)
-            : throw new ReferenceNotFoundException($"The rule plugin has no workflow '{workflowId}'.");
+            : null;
     }
 
     public static PluginWorkflow FindCreate(string pack)

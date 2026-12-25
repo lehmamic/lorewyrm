@@ -18,6 +18,7 @@ import { optionView, withoutOwned } from '../option-view';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
 import { OwnedList } from '../owned-list';
 import { SearchableList } from '../searchable-list';
+import { useKeptPicks } from '../step-inputs';
 import { hasEntryDetails } from '../to-step-option';
 import { useOptionConfirmation } from '../use-option-confirmation';
 import { equippedRole } from '../workflow-draft';
@@ -41,6 +42,7 @@ export function EquipmentStep({ step, state, options, issues, pack, pluginId, sh
   const offer = useMeasuredState(options.offer);
   const { ask, wrap } = useOptionConfirmation();
   const picked = character.entries.map(({ id }) => id);
+  const kept = useKeptPicks()(null);
   const items = withoutOwned(
     itemIds.map((id) => {
       const entry = find(id);
@@ -48,7 +50,7 @@ export function EquipmentStep({ step, state, options, issues, pack, pluginId, sh
     }),
     offer?.owned ?? [],
     picked,
-  ).map((item) => optionView(item, { state: offer, picked }));
+  ).map((item) => optionView(item, { state: offer, picked, kept }));
   const listLabel = t`More equipment`;
 
   return (

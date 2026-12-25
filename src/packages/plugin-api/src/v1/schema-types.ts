@@ -506,6 +506,14 @@ export interface PluginPack {
   };
   sheet?: Sheet;
   workflows?: Workflow[];
+  /**
+   * Switches a game master sets per campaign. Since API 1.20.
+   */
+  ruleOptions?: RuleOption[];
+  /**
+   * What may be given to a finished character outside its choices. Since API 1.20.
+   */
+  additionKinds?: AdditionKind[];
   theme?: Theme;
   statblock?: Statblock;
   loot?: Loot;
@@ -1260,6 +1268,54 @@ export interface WorkflowFieldOption {
   label: LocalizedText;
 }
 /**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RuleOption".
+ */
+export interface RuleOption {
+  id: Slug;
+  label: LocalizedText;
+  description: LocalizedText;
+  default: boolean;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "AdditionKind".
+ */
+export interface AdditionKind {
+  id: Slug;
+  label: LocalizedText;
+  from: EntryFilter1;
+  /**
+   * Role of an added entry, such as speaker.
+   */
+  as?: string;
+}
+/**
+ * Selects entries. All given conditions must match. Of anyTags one is enough, exceptIds are left out.
+ */
+export interface EntryFilter1 {
+  /**
+   * @minItems 1
+   */
+  types?: Slug[];
+  /**
+   * @minItems 1
+   */
+  tags?: Slug[];
+  /**
+   * @minItems 1
+   */
+  anyTags?: Slug[];
+  /**
+   * @minItems 1
+   */
+  ids?: EntryId[];
+  /**
+   * @minItems 1
+   */
+  exceptIds?: EntryId[];
+}
+/**
  * Overrides of known design tokens, per color scheme, and a heading font from a fixed list. Applies to plugin displays only. Checked for WCAG AA contrast. surface-tint is deprecated: it is accepted and ignored.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -1587,6 +1643,10 @@ export interface CharacterDraft {
   entries: CharacterEntry[];
   data?: SystemData;
   play?: CharacterPlay;
+  /**
+   * Entries given to the finished character outside its choices, only id and as. Never part of a draft that is saved. Since API 1.20.
+   */
+  additions?: CharacterEntry[];
 }
 /**
  * What the player chose. The key in CharacterDraft.choices is <entry id>#<choice id>.
@@ -2008,6 +2068,22 @@ export interface StepRequest {
   workflow: Slug;
   step: Slug;
   character: CharacterDraft;
+  /**
+   * Every rule option the pack declares, set by the campaign or its default. Since API 1.20.
+   */
+  ruleOptions?: {
+    [k: string]: boolean;
+  };
+  kept?: KeptChoices;
+}
+/**
+ * Only for a character that was finished before. Since API 1.20.
+ */
+export interface KeptChoices {
+  choices: {
+    [k: string]: ChoiceSelection;
+  };
+  entries: EntryId[];
 }
 /**
  * What a step offers. Without entries or choices the host offers what the workflow and the entries declare.
@@ -2097,6 +2173,10 @@ export interface OptionLimit {
    * A whole sentence, shown with a locked option and as the message of the server.
    */
   reason: string;
+  /**
+   * The limit is not broken by picks a finished character already had. Since API 1.20.
+   */
+  sparesKept?: boolean;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -2246,6 +2326,18 @@ export interface StatblockSuggestion {
 export interface MigrateStatblockRequest {
   data: StatblockData;
   fromVersion: SemanticVersion;
+}
+/**
+ * What a finished character had chosen when the open workflow began.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "KeptChoices".
+ */
+export interface KeptChoices1 {
+  choices: {
+    [k: string]: ChoiceSelection;
+  };
+  entries: EntryId[];
 }
 /**
  * The entries a player can choose from.

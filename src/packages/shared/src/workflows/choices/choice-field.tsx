@@ -4,6 +4,7 @@ import { useId } from 'react';
 import type { CharacterDraft, Choice, ChoiceState, OpenChoice, PluginPack } from '@lorewyrm/plugin-api';
 
 import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
+import { useFindAddition } from '../../characters/additions-context';
 import { useMeasures } from '../../measures/use-measures';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
@@ -56,6 +57,7 @@ export function ChoiceField({
   const localize = useLocalize();
   const measures = useMeasures();
   const find = useFindEntry(props.pack);
+  const findAddition = useFindAddition();
   const state = useMeasuredState(shownState);
   const owner = originOfChoice(key, find);
   const origin = owner && localize(owner.name);
@@ -63,7 +65,7 @@ export function ChoiceField({
   const explanationId = useId();
   const label = choice.label ? localize(choice.label) : choice.id;
   const explanation = state?.description ?? (choice.description && measures.text(localize(choice.description)));
-  const owned = state?.owned ?? fixedOwned(choice, character, find, localize);
+  const owned = state?.owned ?? fixedOwned(choice, character, find, localize, (id) => findAddition(id)?.origin);
   const describedBy = [explanation && explanationId, error && errorId].filter(Boolean).join(' ');
 
   return (

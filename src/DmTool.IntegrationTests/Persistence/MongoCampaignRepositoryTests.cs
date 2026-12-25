@@ -37,6 +37,26 @@ public sealed class MongoCampaignRepositoryTests(MongoFixture mongo) : IClassFix
     }
 
     [Fact]
+    public async Task StoresRuleOptionsAndLoadsDocumentsWithoutThem()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoCampaignRepository(database);
+        var gameMaster = UserId.New();
+        var campaign = CampaignFactory.Start(WorldFactory.Own(gameMaster), gameMaster);
+        campaign.ChangeRuleOptions(new Dictionary<string, bool> { ["rare"] = true, ["lore"] = false }, WorldFactory.CreatedAt);
+        await repository.AddAsync(campaign, Token);
+
+        Assert.Equal(campaign.RuleOptions, (await repository.FindByIdAsync(campaign.Id, Token))!.RuleOptions);
+
+        await database.GetCollection<CampaignDocument>(CampaignDocument.CollectionName).UpdateOneAsync(
+            document => document.Id == campaign.Id,
+            Builders<CampaignDocument>.Update.Unset(document => document.RuleOptions),
+            cancellationToken: Token);
+
+        Assert.Empty((await repository.FindByIdAsync(campaign.Id, Token))!.RuleOptions);
+    }
+
+    [Fact]
     public async Task ListsTheCampaignsOfOneMajorOrOfAll()
     {
         var repository = await CreateAsync();

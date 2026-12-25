@@ -66,10 +66,11 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 27 | [Update the Studio](update-the-studio.md) | check, download, notice, no restart while an agent works | |
 | 28 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, rename of an entry, trial migration | after 1 to 27 |
 | 29 | [Choose with explanations, locks and what is already there](choose-with-reasons.md) | locks with reasons, confirmation, own things, groups, level up, change, two languages | after 1 to 28 |
-| 30 | [See the theme of a rule system only in its displays](plugin-displays.md) | sheet, workflow, stat block, entry, print, dark and light | |
-| 31 | [Retire a content pack](retire-content-pack.md) | preview, retire, undo, restore, upload again, rights | 28 |
-| 32 | [Open every page](open-every-page.md) | every route in every width, print views on paper | 1 |
-| 33 | [Order the books of a campaign](order-books.md) | newest book, own order, contradictions, recalculated sheet | 1, 7, last |
+| 30 | [Set rule options and give a character more](rule-options-and-additions.md) | options per campaign, locks, kept choices, additions, rights, two languages | after 1 to 29 |
+| 31 | [See the theme of a rule system only in its displays](plugin-displays.md) | sheet, workflow, stat block, entry, print, dark and light | |
+| 32 | [Retire a content pack](retire-content-pack.md) | preview, retire, undo, restore, upload again, rights | 28 |
+| 33 | [Open every page](open-every-page.md) | every route in every width, print views on paper | 1 |
+| 34 | [Order the books of a campaign](order-books.md) | newest book, own order, contradictions, recalculated sheet | 1, 7, last |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.

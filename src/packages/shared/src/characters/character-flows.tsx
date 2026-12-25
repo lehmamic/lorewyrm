@@ -18,6 +18,7 @@ import { useRegisterAppCommands } from '../app-commands/app-commands-context';
 import { boundNumber } from '../character-sheet/bind-value';
 import { useLocalize } from '../rule-engine/use-localize';
 import type { characterFlows_character$key } from './__generated__/characterFlows_character.graphql';
+import { characterDraftOf } from './character-draft-of';
 import { useLockedOptions } from './use-locked-options';
 
 type CharacterFlowsProps = {
@@ -38,12 +39,16 @@ function hasReachedNext(pack: PluginPack, character: CharacterDraft, stats: Deri
 export function CharacterFlows({ character: characterRef, pack, isProcessing, onStart }: CharacterFlowsProps) {
   const { t } = useLingui();
   const localize = useLocalize();
-  const { id, state, play, calculation, currentCampaign } = useFragment(
+  const { id, state, play, additions, calculation, currentCampaign } = useFragment(
     graphql`
       fragment characterFlows_character on Character {
         id
         state
         play
+        additions {
+          entryId
+          role
+        }
         currentCampaign {
           campaignId
         }
@@ -58,11 +63,8 @@ export function CharacterFlows({ character: characterRef, pack, isProcessing, on
     ({ isChosen, isItem }) => isChosen || isItem,
   );
   const character = useMemo(
-    (): CharacterDraft | null =>
-      state
-        ? { ...(JSON.parse(state) as CharacterDraft), play: play ? (JSON.parse(play) as CharacterPlay) : undefined }
-        : null,
-    [play, state],
+    () => (state ? characterDraftOf(state, play ? (JSON.parse(play) as CharacterPlay) : undefined, additions) : null),
+    [additions, play, state],
   );
   const stats = useMemo(
     () => (calculation ? (JSON.parse(calculation.stats) as DerivedStats) : { values: {} }),

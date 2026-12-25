@@ -1,3 +1,4 @@
+using DmTool.Application.Campaigns;
 using DmTool.Application.Migrations;
 using DmTool.Application.RuleSystems;
 using DmTool.Domain.Characters;
@@ -30,4 +31,7 @@ public sealed record CharacterResponse(
     Instant? UpdatedAt,
     string StateVersion,
     MigrationHoldResponse? MigrationHold,
-    CharacterImagesResponse Images);
+    CharacterImagesResponse Images,
+    IReadOnlyList<RuleOptionResponse> RuleOptions,
+    IReadOnlyList<CharacterAdditionResponse> Additions,
+    bool ViewerCanChangeAdditions);

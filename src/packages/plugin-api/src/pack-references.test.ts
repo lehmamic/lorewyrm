@@ -203,6 +203,17 @@ describe('packReferenceErrors', () => {
     ]);
   });
 
+  it('names a rule option and an addition kind that are declared twice', () => {
+    const option = { id: 'rare', label, description: label, default: false };
+    const kind = { id: 'tongue', label, from: { ids: ['x:tongue:of-a-content-pack'] } };
+
+    expect(packReferenceErrors({ entries: [], ruleOptions: [option, option], additionKinds: [kind, kind] })).toEqual([
+      "rule option 'rare' is declared twice",
+      "addition kind 'tongue' is declared twice",
+    ]);
+    expect(packReferenceErrors({ entries: [], ruleOptions: [option], additionKinds: [kind] })).toEqual([]);
+  });
+
   it('names a facet that is declared twice for the same type', () => {
     expect(
       packReferenceErrors({

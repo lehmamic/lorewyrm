@@ -15,27 +15,30 @@ namespace DmTool.Application.Characters;
 public sealed partial class CharacterCalculator(
     CharacterRuleEngine engine, IContentPackRepository packs, IClock clock, ILogger<CharacterCalculator> logger)
 {
-    public async Task CalculateAsync(
+    public async Task<IReadOnlyCollection<string>> CalculateAsync(
         Character character, CharacterRuleSet ruleSet, SourceAccess access, CancellationToken cancellationToken)
     {
         if (ruleSet.Plugin is not { } plugin)
         {
-            return;
+            return [];
         }
 
+        var session = engine.Open((ruleSet.SystemId, ruleSet.Major), plugin, access);
         try
         {
             character.RecordCalculation(await ComputeAsync(
-                character.RequireFinishedState(),
+                CharacterAdditions.AddTo(character.RequireFinishedState(), character.Additions),
                 character.Play,
                 plugin,
-                engine.Open((ruleSet.SystemId, ruleSet.Major), plugin, access),
+                session,
                 cancellationToken));
         }
         catch (RuleEngineException exception)
         {
             LogFailed(logger, exception, character.Id.Value);
         }
+
+        return session.RequestedEntries;
     }
 
     internal async Task<CharacterCalculation> ComputeAsync(

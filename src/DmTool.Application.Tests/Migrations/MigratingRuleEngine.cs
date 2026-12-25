@@ -13,6 +13,14 @@ internal sealed class MigratingRuleEngine : IRuleEngine
 
     public List<string> Calls { get; } = [];
 
+    public List<(string Operation, JsonElement Input)> Inputs { get; } = [];
+
+    public JsonObject? Stats { get; set; }
+
+    public string? StatsAskFor { get; set; }
+
+    public bool ReturnsAdditions { get; set; }
+
     public string? AsksFor { get; set; }
 
     public string? FailsOn { get; set; }
@@ -45,6 +53,7 @@ internal sealed class MigratingRuleEngine : IRuleEngine
         CancellationToken cancellationToken)
     {
         Calls.Add(operation);
+        Inputs.Add((operation, input));
         if (FailsAlways || operation == FailsOn
             || (FailsFor is { } marker && input.GetRawText().Contains(marker, StringComparison.Ordinal)))
         {
@@ -60,9 +69,19 @@ internal sealed class MigratingRuleEngine : IRuleEngine
         {
             PluginOperation.Migrate => Migrate(entries, input),
             PluginOperation.MigrateStatblock => MigrateStatblock(entries, input),
-            PluginOperation.DeriveStats => new JsonObject { ["values"] = new JsonObject() },
+            PluginOperation.DeriveStats => DeriveStats(entries),
             _ => new JsonArray(),
         }));
+    }
+
+    private JsonNode DeriveStats(IRuleEntrySource entries)
+    {
+        if (StatsAskFor is { } id)
+        {
+            entries.Find(id);
+        }
+
+        return Stats?.DeepClone() ?? new JsonObject { ["values"] = new JsonObject() };
     }
 
     private JsonNode Migrate(IRuleEntrySource entries, JsonElement input)
@@ -78,6 +97,11 @@ internal sealed class MigratingRuleEngine : IRuleEngine
         if (DropsPlay)
         {
             character.Remove("play");
+        }
+
+        if (ReturnsAdditions)
+        {
+            character["additions"] = new JsonArray(new JsonObject { ["id"] = "dnd-2024:tongue:invented" });
         }
 
         return character;

@@ -1,4 +1,5 @@
 using DmTool.Application.Characters;
+using DmTool.Application.Characters.Commands.AddCharacterAddition;
 using DmTool.Application.Characters.Commands.AssignCharacter;
 using DmTool.Application.Characters.Commands.ChangeCharacterAliases;
 using DmTool.Application.Characters.Commands.ChangeCharacterImages;
@@ -10,6 +11,7 @@ using DmTool.Application.Characters.Commands.ConfirmCharacterRuleSystemUpgrade;
 using DmTool.Application.Characters.Commands.DeleteCharacter;
 using DmTool.Application.Characters.Commands.DiscardCharacterWorkflow;
 using DmTool.Application.Characters.Commands.RefreshCharacterCalculation;
+using DmTool.Application.Characters.Commands.RemoveCharacterAddition;
 using DmTool.Application.Characters.Commands.RemoveCharacterFromCampaign;
 using DmTool.Application.Characters.Commands.RestoreCharacter;
 using DmTool.Application.Characters.Commands.SaveCharacterDraft;
@@ -157,6 +159,25 @@ internal static partial class CharacterMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         CharacterModel.From(await mediator.Send(new ChangeCharacterPlayCommand(id, patch), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<CharacterModel> AddCharacterAdditionAsync(
+        [ID("Character")] CharacterId id,
+        string kindId,
+        string entryId,
+        string? note,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CharacterModel.From(await mediator.Send(
+            new AddCharacterAdditionCommand(id, kindId, entryId, note), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<CharacterModel> RemoveCharacterAdditionAsync(
+        [ID("Character")] CharacterId id,
+        string entryId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CharacterModel.From(await mediator.Send(new RemoveCharacterAdditionCommand(id, entryId), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<CharacterModel> RefreshCharacterCalculationAsync(

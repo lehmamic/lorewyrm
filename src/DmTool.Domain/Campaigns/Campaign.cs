@@ -37,7 +37,8 @@ public sealed class Campaign : Entity<CampaignId>, IReferencesEntries
         InvitationBook<CampaignInvitation>? invitations = null,
         IEnumerable<RemovedCampaignMember>? removedMembers = null,
         long? version = null,
-        IEnumerable<BookId>? bookOrder = null)
+        IEnumerable<BookId>? bookOrder = null,
+        IEnumerable<KeyValuePair<string, bool>>? ruleOptions = null)
     {
         Id = id;
         WorldId = worldId;
@@ -58,6 +59,7 @@ public sealed class Campaign : Entity<CampaignId>, IReferencesEntries
         _removedMembers = [.. removedMembers ?? []];
         Version = version;
         BookOrder = [.. bookOrder ?? []];
+        RuleOptions = new Dictionary<string, bool>(ruleOptions ?? [], StringComparer.Ordinal);
     }
 
     public WorldId WorldId { get; }
@@ -87,6 +89,8 @@ public sealed class Campaign : Entity<CampaignId>, IReferencesEntries
     public IReadOnlyList<RemovedCampaignMember> RemovedMembers => _removedMembers;
 
     public IReadOnlyList<BookId> BookOrder { get; private set; }
+
+    public IReadOnlyDictionary<string, bool> RuleOptions { get; private set; }
 
     public Instant CreatedAt { get; }
 
@@ -159,6 +163,7 @@ public sealed class Campaign : Entity<CampaignId>, IReferencesEntries
         {
             RuleSystemMajor = RequireRuleSystemMajor(ruleSystemMajor);
             BookOrder = [];
+            RuleOptions = new Dictionary<string, bool>(StringComparer.Ordinal);
         }
 
         RuleSystemId = ruleSystem.Id;
@@ -194,6 +199,20 @@ public sealed class Campaign : Entity<CampaignId>, IReferencesEntries
         }
 
         BookOrder = [.. books];
+        UpdatedAt = now;
+    }
+
+    public void ChangeRuleOptions(IEnumerable<KeyValuePair<string, bool>> changes, Instant now)
+    {
+        EnsureNotDeleted();
+
+        var options = new Dictionary<string, bool>(RuleOptions, StringComparer.Ordinal);
+        foreach (var (option, isEnabled) in changes)
+        {
+            options[option] = isEnabled;
+        }
+
+        RuleOptions = options;
         UpdatedAt = now;
     }
 

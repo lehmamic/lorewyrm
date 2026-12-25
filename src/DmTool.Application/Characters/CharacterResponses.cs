@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.Campaigns;
 using DmTool.Application.RuleSystems;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
@@ -14,7 +15,8 @@ public sealed class CharacterResponses(
     IUserRepository users,
     RuleSystemDirectory ruleSystems,
     CharacterAccess access,
-    IAuthorizationPolicy policy)
+    IAuthorizationPolicy policy,
+    CharacterRules rules)
 {
     public async Task<CharacterResponse> CreateAsync(Character character, CancellationToken cancellationToken) =>
         (await CreateAsync([character], cancellationToken))[0];
@@ -40,8 +42,38 @@ public sealed class CharacterResponses(
 
         var systems = await ruleSystems.LoadAsync(cancellationToken);
 
-        return [.. characters.Select(character => Create(character, systems, campaignsById, ownersById))];
+        var responses = new List<CharacterResponse>(characters.Count);
+        foreach (var character in characters)
+        {
+            var response = Create(character, systems, campaignsById, ownersById);
+            responses.Add(response.Draft is { } draft
+                ? response with { Draft = draft with { Kept = await KeptAsync(character, campaignsById, cancellationToken) } }
+                : response);
+        }
+
+        return responses;
     }
+
+    private async Task<string?> KeptAsync(
+        Character character, Dictionary<CampaignId, Campaign> campaignsById, CancellationToken cancellationToken)
+    {
+        if (character is not { State: { } finished, Draft: { } draft })
+        {
+            return null;
+        }
+
+        var campaign = LiveCampaignOf(character, campaignsById);
+        var plugin = (await rules.ResolveAsync(character, campaign, cancellationToken)).Plugin;
+
+        return plugin is not null
+               && PluginRuleOptions.DefaultsOf(plugin.Pack).Count > 0
+               && PluginWorkflow.FindOrDefault(plugin.Pack, draft.WorkflowId) is { } workflow
+            ? CharacterState.KeptOf(finished, workflow)
+            : null;
+    }
+
+    private static Campaign? LiveCampaignOf(Character character, Dictionary<CampaignId, Campaign> campaignsById) =>
+        character.CampaignId is { } id && campaignsById.GetValueOrDefault(id) is { IsDeleted: false } live ? live : null;
 
     private CharacterResponse Create(
         Character character,
@@ -51,6 +83,7 @@ public sealed class CharacterResponses(
     {
         var isOwner = access.IsOwner(character);
         var current = character.CampaignId is { } id ? campaignsById.GetValueOrDefault(id) : null;
+        var live = LiveCampaignOf(character, campaignsById);
 
         return character.ToResponse(
             systems.Describe(character.RuleSystemId).ToResponse(),
@@ -71,7 +104,9 @@ public sealed class CharacterResponses(
             viewerIsOwner: isOwner,
             viewerCanChangeOwner: character.CanChangeOwner
                                   && current is { IsDeleted: false }
-                                  && policy.Can(current.Members, CampaignPermission.EditContent));
+                                  && policy.Can(current.Members, CampaignPermission.EditContent),
+            ruleOptions: CharacterRules.PlaysBy(character, live) ? RuleOptionResponse.From(live.RuleOptions) : [],
+            viewerCanChangeAdditions: access.CanChangeAdditions(character, live, policy));
 
         CharacterCampaignResponse? Reference(CampaignId campaignId)
         {

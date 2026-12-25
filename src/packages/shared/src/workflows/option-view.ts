@@ -1,9 +1,10 @@
-import type { ChoiceState, OptionGroup, OptionState } from '@lorewyrm/plugin-api';
+import { type ChoiceState, isLimitBroken, type OptionGroup, type OptionState } from '@lorewyrm/plugin-api';
 
 export type OptionContext = {
   state: ChoiceState | undefined;
   picked: readonly string[];
   replaces?: readonly string[];
+  kept?: readonly string[];
 };
 
 export type OptionView = {
@@ -14,11 +15,9 @@ export type OptionView = {
   confirm?: OptionState['confirm'];
 };
 
-function reasonAgainst(id: string, { state, picked, replaces = [] }: OptionContext): string | undefined {
+function reasonAgainst(id: string, { state, picked, replaces = [], kept }: OptionContext): string | undefined {
   const next = [...picked.filter((other) => !replaces.includes(other)), id];
-  return state?.limits?.find(
-    ({ options, max }) => options.includes(id) && next.filter((other) => options.includes(other)).length > max,
-  )?.reason;
+  return state?.limits?.find((limit) => limit.options.includes(id) && isLimitBroken(limit, next, kept))?.reason;
 }
 
 export function optionView<TOption extends OptionView>(option: TOption, context: OptionContext): TOption & OptionView {

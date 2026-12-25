@@ -41,6 +41,8 @@ public sealed class CharacterRuleSession
 
     public IReadOnlyCollection<string> LockedEntries => _lockedEntries;
 
+    public IReadOnlyCollection<string> RequestedEntries => _known.Keys;
+
     public async Task<RuleResultResponse> InvokeAsync(
         string operation,
         (string Definition, JsonElement Value) input,

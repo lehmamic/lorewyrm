@@ -208,6 +208,8 @@ type Mutation {
     @cost(weight: "10")
   changeCampaignRhythm(input: ChangeCampaignRhythmInput!): ChangeCampaignRhythmPayload!
     @cost(weight: "10")
+  changeCampaignRuleOptions(input: ChangeCampaignRuleOptionsInput!): ChangeCampaignRuleOptionsPayload!
+    @cost(weight: "10")
   changeCampaignAppearance(input: ChangeCampaignAppearanceInput!): ChangeCampaignAppearancePayload!
     @cost(weight: "10")
   deleteCampaign(input: DeleteCampaignInput!): DeleteCampaignPayload!
@@ -258,6 +260,10 @@ type Mutation {
     @cost(weight: "10")
   "Changes play values with a JSON merge patch (RFC 7386)."
   changeCharacterPlay(input: ChangeCharacterPlayInput!): ChangeCharacterPlayPayload!
+    @cost(weight: "10")
+  addCharacterAddition(input: AddCharacterAdditionInput!): AddCharacterAdditionPayload!
+    @cost(weight: "10")
+  removeCharacterAddition(input: RemoveCharacterAdditionInput!): RemoveCharacterAdditionPayload!
     @cost(weight: "10")
   refreshCharacterCalculation(input: RefreshCharacterCalculationInput!): RefreshCharacterCalculationPayload!
     @cost(weight: "10")
@@ -410,6 +416,11 @@ type Mutation {
 type AcceptInvitationPayload {
   invitation: Invitation
   errors: [AcceptInvitationError!]
+}
+
+type AddCharacterAdditionPayload {
+  character: Character
+  errors: [AddCharacterAdditionError!]
 }
 
 type AddDateProposalPayload {
@@ -597,6 +608,8 @@ type Campaign implements Node {
   updatedAt: DateTime
   "Whether a game master ordered the books. Otherwise the newest one wins."
   hasBookOrder: Boolean!
+  "Only what a game master has set; every other option has the default of the plugin."
+  ruleOptions: [RuleOptionSetting!]!
   "The articles of the campaign. Players get only the published ones."
   articles: [ArticleSummary!]! @cost(weight: "10")
   "The NPCs of the campaign. Players get only the published ones."
@@ -695,6 +708,11 @@ type ChangeCampaignPartyPayload {
 type ChangeCampaignRhythmPayload {
   campaign: Campaign
   errors: [ChangeCampaignRhythmError!]
+}
+
+type ChangeCampaignRuleOptionsPayload {
+  campaign: Campaign
+  errors: [ChangeCampaignRuleOptionsError!]
 }
 
 type ChangeCharacterAliasesPayload {
@@ -818,6 +836,21 @@ type Character implements Node {
   migrationHold: MigrationHold
   "The pictures of the character, read at /images/<id>."
   images: CharacterImages!
+  "The rule options its campaign has set; every other option has the default of the plugin."
+  ruleOptions: [RuleOptionSetting!]!
+  additions: [CharacterAddition!]!
+  viewerCanChangeAdditions: Boolean!
+}
+
+"An entry given to a finished character outside its choices."
+type CharacterAddition {
+  entryId: String!
+  "The role of the addition kind, as CharacterEntry.as of the plugin API."
+  role: String
+  note: String
+  "False when the owner added it to a character without a campaign."
+  isFromGameMaster: Boolean!
+  addedAt: DateTime!
 }
 
 "The values of a character as the server calculated them last."
@@ -1505,6 +1538,11 @@ type RemoveCampaignMemberPayload {
   errors: [RemoveCampaignMemberError!]
 }
 
+type RemoveCharacterAdditionPayload {
+  character: Character
+  errors: [RemoveCharacterAdditionError!]
+}
+
 type RemoveCharacterFromCampaignPayload {
   character: Character
   errors: [RemoveCharacterFromCampaignError!]
@@ -1670,6 +1708,12 @@ type RollCircumstance {
   "The short form of the label."
   short: String!
   reason: String!
+}
+
+"A rule option of the plugin that a game master has set."
+type RuleOptionSetting {
+  optionId: String!
+  isEnabled: Boolean!
 }
 
 type RulePlugin {
@@ -2047,6 +2091,8 @@ type WorkflowDraft {
   stepId: String!
   state: String!
   updatedAt: DateTime!
+  "JSON, KeptChoices of the plugin API. Null while the character is created."
+  kept: String
 }
 
 type World implements Node {
@@ -2120,6 +2166,8 @@ interface Node {
 
 union AcceptInvitationError = ValidationError
 
+union AddCharacterAdditionError = ValidationError
+
 union AddDateProposalError = ValidationError
 
 union AddSessionLogError = ValidationError
@@ -2137,6 +2185,8 @@ union ChangeCampaignMemberRoleError = ValidationError
 union ChangeCampaignPartyError = ValidationError
 
 union ChangeCampaignRhythmError = ValidationError
+
+union ChangeCampaignRuleOptionsError = ValidationError
 
 union ChangeCharacterAliasesError = ValidationError
 
@@ -2237,6 +2287,8 @@ union ProposeDateError = ValidationError
 union RefreshCharacterCalculationError = ValidationError
 
 union RemoveCampaignMemberError = ValidationError
+
+union RemoveCharacterAdditionError = ValidationError
 
 union RemoveCharacterFromCampaignError = ValidationError
 
@@ -2350,6 +2402,13 @@ input AcceptInvitationInput {
   token: String!
 }
 
+input AddCharacterAdditionInput {
+  id: ID!
+  kindId: String!
+  entryId: String!
+  note: String
+}
+
 input AddDateProposalInput {
   id: ID!
   date: LocalDateTime!
@@ -2406,6 +2465,11 @@ input ChangeCampaignPartyInput {
 input ChangeCampaignRhythmInput {
   id: ID!
   rhythm: RhythmInput!
+}
+
+input ChangeCampaignRuleOptionsInput {
+  id: ID!
+  options: [RuleOptionDataInput!]!
 }
 
 input ChangeCharacterAliasesInput {
@@ -2761,6 +2825,11 @@ input RemoveCampaignMemberInput {
   userId: ID!
 }
 
+input RemoveCharacterAdditionInput {
+  id: ID!
+  entryId: String!
+}
+
 input RemoveCharacterFromCampaignInput {
   id: ID!
 }
@@ -2888,6 +2957,11 @@ input RhythmSlotInput {
   day: IsoDayOfWeek!
   time: LocalTime!
   weeks: [MonthWeek!]!
+}
+
+input RuleOptionDataInput {
+  optionId: String!
+  isEnabled: Boolean!
 }
 
 input SaveCharacterDraftInput {

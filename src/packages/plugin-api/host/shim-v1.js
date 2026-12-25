@@ -29,7 +29,7 @@ __shims['1'] = (function () {
   }
 
   var host = Object.freeze({
-    apiVersion: '1.19',
+    apiVersion: '1.20',
     get locale() {
       return __primitives.locale();
     },
@@ -131,14 +131,26 @@ __shims['1'] = (function () {
     );
   }
 
-  function exceededLimits(state, picked, choice) {
+  function isWithin(ids, pool) {
+    var left = pool.slice();
+    return ids.every(function (id) {
+      var index = left.indexOf(id);
+      if (index < 0) {
+        return false;
+      }
+      left.splice(index, 1);
+      return true;
+    });
+  }
+
+  function exceededLimits(state, picked, kept, choice) {
     var limits = (state && state.limits) || [];
     return limits
       .filter(function (limit) {
         var counted = picked.filter(function (id) {
           return limit.options.indexOf(id) >= 0;
         });
-        return counted.length > limit.max;
+        return counted.length > limit.max && !(limit.sparesKept === true && isWithin(counted, kept));
       })
       .map(function (limit) {
         var issue = { code: 'limit-exceeded', message: limit.reason };
@@ -153,16 +165,27 @@ __shims['1'] = (function () {
     var entryIds = (character.entries || []).map(function (entry) {
       return entry.id;
     });
+    var kept = request.kept || {};
     return Object.keys(states).reduce(
       function (issues, key) {
-        return issues.concat(exceededLimits(states[key], pickedIds((character.choices || {})[key]), key));
+        var picked = pickedIds((character.choices || {})[key]);
+        return issues.concat(exceededLimits(states[key], picked, pickedIds((kept.choices || {})[key]), key));
       },
-      exceededLimits(offered.offer, entryIds),
+      exceededLimits(offered.offer, entryIds, kept.entries || []),
     );
   }
 
+  function withoutAdditions(character) {
+    if (!character || !character.additions) {
+      return character;
+    }
+    var choices = Object.assign({}, character);
+    delete choices.additions;
+    return choices;
+  }
+
   return {
-    minor: 19,
+    minor: 20,
     host: host,
     validate: validate,
     operations: {
@@ -179,7 +202,9 @@ __shims['1'] = (function () {
         return plugin.advanceCost ? plugin.advanceCost(request, host) : unsupported('advanceCost');
       },
       migrate: function (plugin, request) {
-        return plugin.migrate ? plugin.migrate(request.character, request.fromVersion, host) : request.character;
+        return plugin.migrate
+          ? withoutAdditions(plugin.migrate(withoutAdditions(request.character), request.fromVersion, host))
+          : request.character;
       },
       describeRolls: function (plugin, request) {
         return plugin.describeRolls

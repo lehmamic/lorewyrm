@@ -4,8 +4,9 @@ import { graphql } from 'react-relay';
 import { Link, Navigate, useParams } from 'react-router';
 
 import { Alert, Tone } from '@lorewyrm/design-system';
-import type { CharacterDraft } from '@lorewyrm/plugin-api';
 
+import { AdditionsProvider } from '../../characters/additions-context';
+import { characterDraftOf } from '../../characters/character-draft-of';
 import { CharacterRulesScope } from '../../characters/character-rules-scope';
 import { RuleSystemChanged } from '../../characters/rule-system-changed';
 import { useFreshQuery } from '../../relay/use-fresh-query';
@@ -13,6 +14,7 @@ import { characterPath, charactersPath, characterWorkflowPath } from '../../rout
 import { type LoadedRules, RulesBoundary } from '../../rule-engine/rules-boundary';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useRulePack } from '../../rule-engine/use-rule-pack';
+import { StepInputsProvider, useStepInputsOf } from '../../workflows/step-inputs';
 import { WorkflowRunner } from '../../workflows/workflow-runner';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { Page } from '../page';
@@ -29,11 +31,13 @@ type DraftProps = { character: CharacterData; draft: DraftData };
 
 function DraftRunner({ character, draft, pack, pluginId }: DraftProps & LoadedRules) {
   const { t } = useLingui();
-  const values = useMemo(() => JSON.parse(draft.state) as CharacterDraft, [draft.state]);
+  const { additions } = character;
+  const values = useMemo(() => characterDraftOf(draft.state, undefined, additions), [additions, draft.state]);
   const finished = useMemo(
-    () => (character.state ? (JSON.parse(character.state) as CharacterDraft) : null),
-    [character.state],
+    () => (character.state ? characterDraftOf(character.state, undefined, additions) : null),
+    [additions, character.state],
   );
+  const inputs = useStepInputsOf(pack, character.ruleOptions, draft.kept);
   const workflow = pack.workflows?.find((candidate) => candidate.id === draft.workflowId);
 
   if (!workflow) {
@@ -46,17 +50,21 @@ function DraftRunner({ character, draft, pack, pluginId }: DraftProps & LoadedRu
     );
   }
   return (
-    <WorkflowRunner
-      characterId={character.id}
-      stateVersion={character.stateVersion}
-      workflow={workflow}
-      pack={pack}
-      pluginId={pluginId}
-      name={character.name ?? null}
-      savedStepId={draft.stepId}
-      character={values}
-      finished={finished}
-    />
+    <StepInputsProvider value={inputs}>
+      <AdditionsProvider value={additions}>
+        <WorkflowRunner
+          characterId={character.id}
+          stateVersion={character.stateVersion}
+          workflow={workflow}
+          pack={pack}
+          pluginId={pluginId}
+          name={character.name ?? null}
+          savedStepId={draft.stepId}
+          character={values}
+          finished={finished}
+        />
+      </AdditionsProvider>
+    </StepInputsProvider>
   );
 }
 
@@ -131,6 +139,17 @@ function CharacterWorkflowContent({ campaignId, characterId }: { campaignId: str
             workflowId
             stepId
             state
+            kept
+          }
+          ruleOptions {
+            optionId
+            isEnabled
+          }
+          additions {
+            entryId
+            role
+            note
+            isFromGameMaster
           }
         }
       }

@@ -53,6 +53,7 @@ export function RollChoice({
       {rolls.length > 0 &&
         (isFree ? (
           <NumberTargets
+            choiceKey={choiceKey}
             label={label}
             state={state}
             targets={targets}

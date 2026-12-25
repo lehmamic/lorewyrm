@@ -21,6 +21,7 @@ import type {
   useLoadCharacterImagePromptQuery,
   useLoadCharacterImagePromptQuery$data,
 } from './__generated__/useLoadCharacterImagePromptQuery.graphql';
+import { characterDraftOf } from './character-draft-of';
 import { characterImagePrompt, type PromptSubject, publicNpcTexts } from './character-image-prompt';
 
 type CharacterData = NonNullable<useLoadCharacterImagePromptQuery$data['character']>;
@@ -30,6 +31,10 @@ const characterQuery = graphql`
     character(id: $characterId) {
       name
       state
+      additions {
+        entryId
+        role
+      }
       draft {
         state
       }
@@ -78,7 +83,7 @@ async function loadSubject(
   const articleId = character?.npcArticleId;
   if (!articleId) {
     const state = character?.state ?? character?.draft?.state;
-    const draft = state ? (JSON.parse(state) as CharacterDraft) : null;
+    const draft = state ? characterDraftOf(state, undefined, character?.additions ?? []) : null;
     const rules = await loadRules(environment, character, draft, locale);
     return { kind: 'player', name: character?.name, character: draft, ...rules };
   }
@@ -118,7 +123,9 @@ async function loadRules(
     },
     new Map(plugin.replacedEntries.map(({ from, to }) => [from, to])),
   );
-  await entries.load(draft?.entries.map(({ id }) => id) ?? []).catch(() => undefined);
+  await entries
+    .load([...(draft?.entries ?? []), ...(draft?.additions ?? [])].map(({ id }) => id))
+    .catch(() => undefined);
   return { pack, find: entries.findEntry() };
 }
 

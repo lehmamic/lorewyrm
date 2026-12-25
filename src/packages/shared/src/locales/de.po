@@ -480,6 +480,7 @@ msgstr "Aktiv"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
+#: src/packages/shared/src/characters/add-entry-dialog.tsx
 msgid "Add"
 msgstr "Hinzufügen"
 
@@ -527,6 +528,11 @@ msgstr "Termin hinzufügen"
 msgid "Add enemies to see the difficulty."
 msgstr "Füge Gegner hinzu, um die Schwierigkeit zu sehen."
 
+#: src/packages/shared/src/characters/add-entry-dialog.tsx
+#: src/packages/shared/src/characters/character-additions.tsx
+msgid "Add entry"
+msgstr "Eintrag hinzufügen"
+
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 msgid "Add experience"
 msgstr "Erfahrung hinzufügen"
@@ -566,6 +572,14 @@ msgstr "Hinzufügen…"
 #: src/packages/shared/src/encounters/add-combatant.tsx
 msgid "Added {addedName}."
 msgstr "{addedName} hinzugefügt."
+
+#: src/packages/shared/src/characters/additions-context.ts
+msgid "Added by the owner"
+msgstr "Vom Besitzer hinzugefügt"
+
+#: src/packages/shared/src/characters/character-additions.tsx
+msgid "Added entries"
+msgstr "Zusätzliche Einträge"
 
 #: src/packages/shared/src/pages/admin/admin-page.tsx
 #: src/packages/shared/src/pages/admin/administrator-area.tsx
@@ -1025,6 +1039,7 @@ msgstr "Kampagnen"
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
+#: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
@@ -1168,6 +1183,10 @@ msgstr "Charaktere und Statblöcke werden auf jede neue Version ihres Regelsyste
 msgid "Characters and stat blocks need a rule system with a plugin."
 msgstr "Charaktere und Statblöcke brauchen ein Regelsystem mit Plugin."
 
+#: src/packages/shared/src/campaigns/rule-options-section.tsx
+msgid "Characters keep what they have already chosen."
+msgstr "Charaktere behalten, was sie bereits gewählt haben."
+
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "Characters of {name}"
 msgstr "Charaktere von {name}"
@@ -1300,6 +1319,7 @@ msgstr "Filter leeren"
 
 #: src/packages/shared/src/books/book-owner-search.tsx
 #: src/packages/shared/src/books/book-shelf.tsx
+#: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/npcs/npc-list.tsx
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
@@ -1317,6 +1337,7 @@ msgstr "Klicke in einem Text auf einen verlinkten Namen, um ihn hier zu sehen."
 
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
+#: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
@@ -1998,6 +2019,10 @@ msgstr "Genug für das nächste Level."
 msgid "Entries"
 msgstr "Einträge"
 
+#: src/packages/shared/src/characters/add-entry-dialog.tsx
+msgid "Entry"
+msgstr "Eintrag"
+
 #: src/packages/shared/src/migrations/use-migration-labels.ts
 msgid "Entry ids replaced"
 msgstr "Eintrags-IDs ersetzt"
@@ -2243,6 +2268,10 @@ msgstr "Freitag"
 #: src/packages/shared/src/workflows/choices/choice-field.tsx
 msgid "From {origin}"
 msgstr "Von {origin}"
+
+#: src/packages/shared/src/characters/additions-context.ts
+msgid "From the game master"
+msgstr "Von der Spielleitung"
 
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "Game master"
@@ -2683,6 +2712,7 @@ msgid "Keep {name} as a direct member"
 msgstr "{name} als direktes Mitglied behalten"
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+#: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "Kind"
 msgstr "Art"
@@ -3637,6 +3667,10 @@ msgstr "Nicht genommen"
 msgid "Not translated"
 msgstr "Nicht übersetzt"
 
+#: src/packages/shared/src/characters/add-entry-dialog.tsx
+msgid "Note"
+msgstr "Notiz"
+
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Note what you want to prepare before the session."
 msgstr "Notiere, was du vor der Session vorbereiten willst."
@@ -3658,6 +3692,10 @@ msgstr "Notizen dieser Session"
 msgid "Notes on the way"
 msgstr "Notizen unterwegs"
 
+#: src/packages/shared/src/characters/character-additions.tsx
+msgid "Nothing added yet."
+msgstr "Noch nichts hinzugefügt."
+
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "Nothing chosen"
 msgstr "Nichts gewählt"
@@ -3667,6 +3705,7 @@ msgid "Nothing chosen yet"
 msgstr "Noch nichts ausgewählt"
 
 #: src/packages/shared/src/books/book-search-results.tsx
+#: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/lists/list-target-filter.tsx
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 #: src/packages/shared/src/workflows/searchable-list.tsx
@@ -3950,6 +3989,10 @@ msgstr "Gegner und Verbündete"
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Optional, e.g. the name your group gave itself."
 msgstr "Optional, z. B. der Name, den sich eure Gruppe gegeben hat."
+
+#: src/packages/shared/src/characters/add-entry-dialog.tsx
+msgid "Optional: where it comes from."
+msgstr "Optional: woher er kommt."
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Optional. One or two sentences for your players."
@@ -4440,6 +4483,10 @@ msgstr "Leser"
 msgid "Reason"
 msgstr "Anlass"
 
+#: src/packages/shared/src/characters/character-additions.tsx
+msgid "Received outside the choices of this character."
+msgstr "Ausserhalb der Wahlen dieses Charakters erhalten."
+
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "Recent"
 msgstr "Zuletzt"
@@ -4494,6 +4541,7 @@ msgstr "{alias} entfernen"
 #: src/packages/shared/src/campaigns/party-editor.tsx
 #: src/packages/shared/src/character-sheet/condition-list.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+#: src/packages/shared/src/characters/character-additions.tsx
 #: src/packages/shared/src/encounters/combatant-item.tsx
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
@@ -4558,6 +4606,7 @@ msgid "Removed {0}"
 msgstr "{0} entfernt"
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+#: src/packages/shared/src/characters/character-additions.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
 #: src/packages/shared/src/members/world-members.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
@@ -4803,6 +4852,10 @@ msgstr "Runde {round} · {name}"
 msgid "Rule"
 msgstr "Regel"
 
+#: src/packages/shared/src/campaigns/rule-options-section.tsx
+msgid "Rule options"
+msgstr "Regel-Optionen"
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 #: src/packages/shared/src/pages/admin/admin-book.tsx
@@ -4885,6 +4938,10 @@ msgstr "Gruppe speichern"
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Save rhythm"
 msgstr "Rhythmus speichern"
+
+#: src/packages/shared/src/campaigns/rule-options-section.tsx
+msgid "Save rule options"
+msgstr "Regel-Optionen speichern"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 msgid "Save the article as a person first"
@@ -4979,6 +5036,7 @@ msgstr "Wert"
 msgid "Score {score}"
 msgstr "Wert {score}"
 
+#: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 #: src/packages/shared/src/workflows/searchable-list.tsx
 msgid "Search"
@@ -5022,6 +5080,10 @@ msgstr "Zustände suchen"
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Search encounters"
 msgstr "Begegnungen suchen"
+
+#: src/packages/shared/src/characters/add-entry-dialog.tsx
+msgid "Search entries"
+msgstr "Einträge durchsuchen"
 
 #: src/packages/shared/src/workflows/searchable-list.tsx
 msgid "Search in {label}"
@@ -5333,6 +5395,7 @@ msgstr "Jemand"
 msgid "Something that is in no scene. It becomes a note on the path."
 msgstr "Etwas, das in keiner Szene steht. Es wird eine Notiz auf dem Pfad."
 
+#: src/packages/shared/src/characters/character-additions.tsx
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Something went wrong."
 msgstr "Etwas ist schiefgelaufen."
@@ -5543,6 +5606,10 @@ msgstr "Einheiten wechseln"
 msgid "Switch world"
 msgstr "Welt wechseln"
 
+#: src/packages/shared/src/campaigns/rule-options-section.tsx
+msgid "Switches of the rule system for the characters of this campaign."
+msgstr "Schalter des Regelsystems für die Charaktere dieser Kampagne."
+
 #: src/packages/shared/src/shell/use-theme-options.tsx
 msgid "System"
 msgstr "System"
@@ -5636,6 +5703,10 @@ msgstr "Der Charakter braucht einen Namen, bevor du abschliessen kannst."
 msgid "The character now uses version {version}"
 msgstr "Der Charakter nutzt jetzt Version {version}"
 
+#: src/packages/shared/src/characters/add-entry-dialog.tsx
+msgid "The character receives it in addition to what was chosen."
+msgstr "Der Charakter erhält ihn zusätzlich zu dem, was gewählt wurde."
+
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "The compendium could not be searched."
@@ -5658,6 +5729,10 @@ msgstr "Der Termin steht fest."
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 msgid "The draft could not be loaded"
 msgstr "Der Entwurf konnte nicht geladen werden"
+
+#: src/packages/shared/src/characters/add-entry-dialog.tsx
+msgid "The entry was not added"
+msgstr "Der Eintrag wurde nicht hinzugefügt"
 
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "The free rules of every rule system. You find other books in the campaigns that unlock them."

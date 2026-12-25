@@ -1,7 +1,9 @@
+using DmTool.Application.Campaigns;
 using DmTool.Application.Migrations;
 using DmTool.Application.RuleSystems;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
@@ -22,6 +24,7 @@ internal static partial class CharacterMapper
     [MapperIgnoreSource(nameof(Character.Assignments))]
     [MapperIgnoreSource(nameof(Character.Origin))]
     [MapperIgnoreSource(nameof(Character.RefusedMigrations))]
+    [MapperIgnoreSource(nameof(Character.RecordedAdditions))]
     [MapProperty(nameof(Character.RuleSystemId), nameof(CharacterResponse.RuleSystemId))]
     public static partial CharacterResponse ToResponse(
         this Character character,
@@ -33,11 +36,22 @@ internal static partial class CharacterMapper
         CharacterOriginResponse? origin,
         bool viewerCanEdit,
         bool viewerIsOwner,
-        bool viewerCanChangeOwner);
+        bool viewerCanChangeOwner,
+        IReadOnlyList<RuleOptionResponse> ruleOptions,
+        bool viewerCanChangeAdditions);
 
     [MapperIgnoreSource(nameof(CharacterCalculation.ContentPacks))]
     [MapperIgnoreSource(nameof(CharacterCalculation.UsedEntries))]
     private static partial CharacterCalculationResponse MapCalculation(CharacterCalculation calculation);
+
+    private static WorkflowDraftResponse? MapDraft(WorkflowDraft? draft) =>
+        draft is null
+            ? null
+            : new WorkflowDraftResponse(draft.WorkflowId, draft.StepId, draft.State, draft.UpdatedAt, Kept: null);
+
+    private static partial CharacterAdditionResponse MapAddition(CharacterAddition addition);
+
+    private static string MapEntryId(CompendiumEntryId id) => id.Value;
 
     private static string MapVersion(PluginVersion version) => version.Value;
 

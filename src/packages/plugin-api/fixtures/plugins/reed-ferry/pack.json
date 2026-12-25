@@ -1,0 +1,457 @@
+{
+  "entries": [
+    {
+      "id": "reed-ferry:crew:pole",
+      "type": "crew",
+      "name": {
+        "en": "Pole crew",
+        "de": "Stakmannschaft"
+      },
+      "choices": [
+        {
+          "id": "tongues",
+          "type": "pick",
+          "from": {
+            "types": ["tongue"]
+          },
+          "grantAs": "speaker",
+          "count": {
+            "min": 1,
+            "max": 3
+          },
+          "label": {
+            "en": "Tongues",
+            "de": "Sprachen"
+          },
+          "description": {
+            "en": "From your crew. Pick up to three tongues.",
+            "de": "Von deiner Mannschaft. Wähle bis zu drei Sprachen."
+          }
+        },
+        {
+          "id": "river-lore",
+          "type": "pick",
+          "count": 1,
+          "label": {
+            "en": "River lore",
+            "de": "Flusskunde"
+          },
+          "options": [
+            {
+              "id": "currents",
+              "label": {
+                "en": "Currents",
+                "de": "Strömungen"
+              }
+            },
+            {
+              "id": "fords",
+              "label": {
+                "en": "Fords",
+                "de": "Furten"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reed-ferry:crew:net",
+      "type": "crew",
+      "name": {
+        "en": "Net crew",
+        "de": "Netzmannschaft"
+      },
+      "choices": [
+        {
+          "id": "tongues",
+          "type": "pick",
+          "from": {
+            "types": ["tongue"]
+          },
+          "grantAs": "speaker",
+          "count": {
+            "min": 1,
+            "max": 3
+          },
+          "label": {
+            "en": "Tongues",
+            "de": "Sprachen"
+          },
+          "description": {
+            "en": "From your crew. Pick up to three tongues.",
+            "de": "Von deiner Mannschaft. Wähle bis zu drei Sprachen."
+          }
+        },
+        {
+          "id": "river-lore",
+          "type": "pick",
+          "count": 1,
+          "label": {
+            "en": "River lore",
+            "de": "Flusskunde"
+          },
+          "options": [
+            {
+              "id": "currents",
+              "label": {
+                "en": "Currents",
+                "de": "Strömungen"
+              }
+            },
+            {
+              "id": "fords",
+              "label": {
+                "en": "Fords",
+                "de": "Furten"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reed-ferry:tongue:marsh-cant",
+      "type": "tongue",
+      "name": {
+        "en": "Marsh cant",
+        "de": "Marschgeplauder"
+      },
+      "tags": ["common"]
+    },
+    {
+      "id": "reed-ferry:tongue:bargee-talk",
+      "type": "tongue",
+      "name": {
+        "en": "Bargee talk",
+        "de": "Kahndeutsch"
+      },
+      "tags": ["common"]
+    },
+    {
+      "id": "reed-ferry:tongue:reed-signs",
+      "type": "tongue",
+      "name": {
+        "en": "Reed signs",
+        "de": "Schilfzeichen"
+      },
+      "tags": ["common"]
+    },
+    {
+      "id": "reed-ferry:tongue:heron-call",
+      "type": "tongue",
+      "name": {
+        "en": "Heron call",
+        "de": "Reiherruf"
+      },
+      "tags": ["rare"]
+    },
+    {
+      "id": "reed-ferry:tongue:eel-murmur",
+      "type": "tongue",
+      "name": {
+        "en": "Eel murmur",
+        "de": "Aalraunen"
+      },
+      "tags": ["rare"]
+    },
+    {
+      "id": "reed-ferry:tongue:drowned-court",
+      "type": "tongue",
+      "name": {
+        "en": "Drowned court",
+        "de": "Versunkene Hofsprache"
+      },
+      "tags": ["rare"]
+    },
+    {
+      "id": "reed-ferry:tongue:first-speech",
+      "type": "tongue",
+      "name": {
+        "en": "First speech",
+        "de": "Urwort"
+      },
+      "tags": ["sacred"]
+    },
+    {
+      "id": "reed-ferry:keepsake:otter-charm",
+      "type": "keepsake",
+      "name": {
+        "en": "Otter charm",
+        "de": "Otteramulett"
+      },
+      "description": {
+        "en": "Your reach grows by 2.",
+        "de": "Deine Reichweite steigt um 2."
+      },
+      "grants": [
+        {
+          "type": "value",
+          "target": "reach",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "reed-ferry:keepsake:tin-whistle",
+      "type": "keepsake",
+      "name": {
+        "en": "Tin whistle",
+        "de": "Blechpfeife"
+      }
+    }
+  ],
+  "values": {
+    "reach": {
+      "label": {
+        "en": "Reach",
+        "de": "Reichweite"
+      },
+      "min": 0,
+      "default": 1
+    }
+  },
+  "ruleOptions": [
+    {
+      "id": "rare-tongues",
+      "label": {
+        "en": "Allow rare tongues",
+        "de": "Seltene Sprachen erlauben"
+      },
+      "description": {
+        "en": "Players may choose the rare tongues of the delta.",
+        "de": "Spielende dürfen die seltenen Sprachen des Deltas wählen."
+      },
+      "default": false
+    },
+    {
+      "id": "river-lore",
+      "label": {
+        "en": "Teach river lore",
+        "de": "Flusskunde lehren"
+      },
+      "description": {
+        "en": "Every crew member also learns one piece of river lore.",
+        "de": "Alle in der Mannschaft lernen zusätzlich ein Stück Flusskunde."
+      },
+      "default": true
+    }
+  ],
+  "additionKinds": [
+    {
+      "id": "tongue",
+      "label": {
+        "en": "Tongue",
+        "de": "Sprache"
+      },
+      "from": {
+        "types": ["tongue"],
+        "exceptIds": ["reed-ferry:tongue:first-speech"]
+      },
+      "as": "speaker"
+    },
+    {
+      "id": "keepsake",
+      "label": {
+        "en": "Keepsake",
+        "de": "Andenken"
+      },
+      "from": {
+        "types": ["keepsake"]
+      }
+    }
+  ],
+  "sheet": {
+    "sections": [
+      {
+        "id": "crew",
+        "label": {
+          "en": "Crew",
+          "de": "Mannschaft"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "crew",
+            "label": { "en": "Crew", "de": "Mannschaft" },
+            "widget": "entries",
+            "bind": "entries:crew"
+          }
+        ]
+      },
+      {
+        "id": "abilities",
+        "label": {
+          "en": "Abilities",
+          "de": "Fähigkeiten"
+        },
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "reach",
+            "widget": "stat",
+            "bind": "values.reach"
+          }
+        ]
+      },
+      {
+        "id": "tongues",
+        "label": {
+          "en": "Tongues",
+          "de": "Sprachen"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "tongues",
+            "label": { "en": "Tongues", "de": "Sprachen" },
+            "widget": "entries",
+            "bind": "entries:tongue"
+          }
+        ]
+      },
+      {
+        "id": "keepsakes",
+        "label": {
+          "en": "Keepsakes",
+          "de": "Andenken"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "keepsakes",
+            "label": { "en": "Keepsakes", "de": "Andenken" },
+            "widget": "entries",
+            "bind": "entries:keepsake"
+          }
+        ]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": {
+        "en": "Join the ferry",
+        "de": "Zur Fähre gehen"
+      },
+      "steps": [
+        {
+          "id": "crew",
+          "kind": "select-entry",
+          "label": {
+            "en": "Crew",
+            "de": "Mannschaft"
+          },
+          "entries": {
+            "types": ["crew"]
+          }
+        },
+        {
+          "id": "tongues",
+          "kind": "choices",
+          "label": {
+            "en": "Tongues",
+            "de": "Sprachen"
+          }
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          },
+          "values": ["reach"]
+        }
+      ]
+    },
+    {
+      "id": "level-up",
+      "kind": "advance",
+      "label": {
+        "en": "Level up",
+        "de": "Stufenaufstieg"
+      },
+      "when": {
+        "not": {
+          "value": "level",
+          "min": 3
+        }
+      },
+      "steps": [
+        {
+          "id": "learn",
+          "kind": "choices",
+          "label": {
+            "en": "Learn",
+            "de": "Lernen"
+          },
+          "choices": [
+            {
+              "id": "learned",
+              "type": "pick",
+              "from": {
+                "types": ["tongue"]
+              },
+              "grantAs": "speaker",
+              "count": 1,
+              "label": {
+                "en": "Tongue learned on the river",
+                "de": "Auf dem Fluss gelernte Sprache"
+              }
+            }
+          ]
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          },
+          "values": ["reach"]
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "kind": "custom",
+      "label": {
+        "en": "Change choices",
+        "de": "Wahlen ändern"
+      },
+      "steps": [
+        {
+          "id": "crew",
+          "kind": "select-entry",
+          "label": {
+            "en": "Crew",
+            "de": "Mannschaft"
+          },
+          "entries": {
+            "types": ["crew"]
+          }
+        },
+        {
+          "id": "tongues",
+          "kind": "choices",
+          "label": {
+            "en": "Tongues",
+            "de": "Sprachen"
+          }
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          },
+          "values": ["reach"]
+        }
+      ]
+    }
+  ]
+}

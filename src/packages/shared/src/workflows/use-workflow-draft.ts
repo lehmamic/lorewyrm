@@ -28,7 +28,8 @@ const unsaved = '';
 type SavedDraft = { stepId: string; state: string; name: string | null };
 
 function toSavedDraft({ stepId, character, name }: WorkflowDraftState): SavedDraft {
-  return { stepId, state: JSON.stringify(character), name: name.trim() || null };
+  const { additions: _, ...sent } = character;
+  return { stepId, state: JSON.stringify(sent), name: name.trim() || null };
 }
 
 function isSame(left: SavedDraft, right: SavedDraft): boolean {

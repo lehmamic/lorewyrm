@@ -3,6 +3,7 @@ using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Users;
+using DmTool.Server.GraphQL.Campaigns;
 using DmTool.Server.GraphQL.Migrations;
 using DmTool.Server.GraphQL.RuleSystems;
 using NodaTime;
@@ -40,7 +41,11 @@ public sealed record CharacterModel(
     [property: GraphQLDescription("The version of the rule plugin the values belong to. Send it back when saving an edit.")]
     string StateVersion,
     MigrationHoldModel? MigrationHold,
-    [property: GraphQLDescription("The pictures of the character, read at /images/<id>.")] CharacterImagesModel Images)
+    [property: GraphQLDescription("The pictures of the character, read at /images/<id>.")] CharacterImagesModel Images,
+    [property: GraphQLDescription("The rule options its campaign has set; every other option has the default of the plugin.")]
+    IReadOnlyList<RuleOptionSettingModel> RuleOptions,
+    IReadOnlyList<CharacterAdditionModel> Additions,
+    bool ViewerCanChangeAdditions)
 {
     public static CharacterModel From(CharacterResponse character) =>
         new(
@@ -66,7 +71,10 @@ public sealed record CharacterModel(
             character.UpdatedAt,
             character.StateVersion,
             MigrationHoldModel.From(character.MigrationHold),
-            CharacterImagesModel.From(character.Images));
+            CharacterImagesModel.From(character.Images),
+            [.. character.RuleOptions.Select(RuleOptionSettingModel.From)],
+            [.. character.Additions.Select(CharacterAdditionModel.From)],
+            character.ViewerCanChangeAdditions);
 
     [ID("Campaign")]
     [GraphQLDeprecated("Use currentCampaign. Fails for a character without a campaign.")]

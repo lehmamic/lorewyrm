@@ -61,7 +61,15 @@ internal static class PluginPackReferences
             .Where(group => group.Count() > 1)
             .Select(group => $"facet '{group.Key}' is declared twice"));
 
+        CheckDeclarations(pack, errors);
+
         return errors;
+    }
+
+    private static void CheckDeclarations(JsonElement pack, List<string> errors)
+    {
+        RequireUnique("rule option", Items(pack, "ruleOptions"), errors);
+        RequireUnique("addition kind", Items(pack, "additionKinds"), errors);
     }
 
     private static void CheckSheet(JsonElement sheet, HashSet<string> values, List<string> errors)

@@ -95,6 +95,7 @@ export function usedEntries(character: CharacterDraft, data: CharacterSheetData 
   const items = Object.values(inventoryOf(character, data?.stats ?? { values: {} }));
   return [
     ...(data?.stats.entries ?? []).map(({ id }) => id),
+    ...(character.additions ?? []).map(({ id }) => id),
     ...items.flatMap((item) => ('entry' in item ? [item.entry] : [])),
     ...Object.keys(character.play?.conditions ?? {}),
   ];

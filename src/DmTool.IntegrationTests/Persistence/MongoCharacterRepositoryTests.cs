@@ -90,6 +90,28 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
     }
 
     [Fact]
+    public async Task StoresAdditionsAndLoadsDocumentsWithoutThem()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoCharacterRepository(database);
+        var character = Start(CampaignId.New());
+        character.SaveDraft("class", """{"level":1}""", "Mira", Now);
+        character.CompleteWorkflow(Now);
+        character.AddAddition(CompendiumEntryId.From("dnd-2024:tongue:heron"), "speaker", "Marsh", true, Now);
+        character.AddAddition(CompendiumEntryId.From("dnd-2024:item:charm"), null, null, false, Now);
+        await repository.AddAsync(character, Token);
+
+        Assert.Equal(character.Additions, (await repository.FindByIdAsync(character.Id, Token))!.Additions);
+
+        await database.GetCollection<CharacterDocument>(CharacterDocument.CollectionName).UpdateOneAsync(
+            document => document.Id == character.Id,
+            Builders<CharacterDocument>.Update.Unset(document => document.Additions),
+            cancellationToken: Token);
+
+        Assert.Empty((await repository.FindByIdAsync(character.Id, Token))!.Additions);
+    }
+
+    [Fact]
     public async Task ListsTheLiveCharactersThatShowAnImage()
     {
         var repository = await CreateAsync();

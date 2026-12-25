@@ -5,7 +5,7 @@ namespace DmTool.IntegrationTests.RulePlugins;
 
 internal static class CampaignClient
 {
-    public static async Task<string> CreateCampaignAsync(this HttpClient client)
+    public static async Task<string> CreateCampaignAsync(this HttpClient client, string ruleSystemId = "dnd-2024")
     {
         var result = await client.GraphQLAsync(
             """
@@ -20,7 +20,7 @@ internal static class CampaignClient
                     newWorld = new { kind = "OWN", name = "Aerthos", appearance = new { color = "TEAL" } },
                     kind = "CAMPAIGN",
                     name = "The Sunken Crown",
-                    ruleSystemId = "dnd-2024",
+                    ruleSystemId,
                     startLevel = 1,
                     party = new { plannedPlayers = Array.Empty<string>() },
                     rhythm = new { kind = "BY_ARRANGEMENT", slots = Array.Empty<object>() },

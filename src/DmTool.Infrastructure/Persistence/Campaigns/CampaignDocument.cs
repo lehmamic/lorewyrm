@@ -28,7 +28,8 @@ internal sealed record CampaignDocument(
     IReadOnlyList<CampaignInvitationDocument>? Invitations = null,
     IReadOnlyList<RemovedCampaignMemberDocument>? RemovedMembers = null,
     long? Version = null,
-    IReadOnlyList<string>? BookOrder = null)
+    IReadOnlyList<string>? BookOrder = null,
+    IReadOnlyDictionary<string, bool>? RuleOptions = null)
 {
     public const string CollectionName = "campaigns";
 
@@ -54,7 +55,8 @@ internal sealed record CampaignDocument(
             CampaignInvitationDocument.FromBook(campaign.Invitations),
             [.. campaign.RemovedMembers.Select(member => new RemovedCampaignMemberDocument(member.UserId, member.Role, member.RemovedAt))],
             campaign.Version,
-            campaign.BookOrder.Count == 0 ? null : [.. campaign.BookOrder.Select(book => book.Value)]);
+            campaign.BookOrder.Count == 0 ? null : [.. campaign.BookOrder.Select(book => book.Value)],
+            campaign.RuleOptions.Count == 0 ? null : campaign.RuleOptions);
 
     public Campaign ToCampaign() =>
         new(
@@ -78,5 +80,6 @@ internal sealed record CampaignDocument(
             CampaignInvitationDocument.ToBook(Invitations ?? []),
             RemovedMembers?.Select(member => new RemovedCampaignMember(member.UserId, member.Role, member.RemovedAt)),
             Version,
-            BookOrder?.Select(BookId.From));
+            BookOrder?.Select(BookId.From),
+            RuleOptions);
 }

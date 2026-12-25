@@ -8,6 +8,7 @@ import { useLocalize } from '../../rule-engine/use-localize';
 import { OptionCards } from '../option-cards';
 import { optionView, withoutOwned } from '../option-view';
 import { rollDice } from '../roll-dice';
+import { useKeptPicks } from '../step-inputs';
 import { findRow, type TableRow } from '../table-row';
 import { ChoiceActions, ChoiceHint } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
@@ -23,7 +24,8 @@ export function TableChoice({ choice, choiceKey, selection, state, owned, dispat
   const rolls = selection?.rolls?.join(', ');
   const expression = dice.join(' + ');
   const picked = resultId ? [resultId] : [];
-  const lockOf = ({ result }: TableRow) => optionView({ id: result.id }, { state, picked: [] }).lockedReason;
+  const kept = useKeptPicks()(choiceKey);
+  const lockOf = ({ result }: TableRow) => optionView({ id: result.id }, { state, picked: [], kept }).lockedReason;
   const refused = selection?.rolls && !resultId ? findRow(rows, selection.rolls) : null;
   const results = withoutOwned(
     [...new Map(rows.map((row) => [row.result.id, row])).values()].map((row) => ({
@@ -34,7 +36,7 @@ export function TableChoice({ choice, choiceKey, selection, state, owned, dispat
     })),
     owned,
     picked,
-  ).map((option) => optionView(option, { state, picked, replaces: picked }));
+  ).map((option) => optionView(option, { state, picked, replaces: picked, kept }));
   const needsCards =
     results.some(({ description, group, lockedReason, confirm }) => description || group || lockedReason || confirm) ||
     results.some(({ id }) => state?.limits?.some((limit) => limit.options.includes(id)));

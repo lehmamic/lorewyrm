@@ -3,17 +3,32 @@ import { ArrowLeft, Printer } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
-import { Alert, Button, ButtonVariant, SegmentedControl, Spinner, Tone, VisuallyHidden } from '@lorewyrm/design-system';
+import {
+  Alert,
+  Button,
+  ButtonVariant,
+  type PaperFormat,
+  SegmentedControl,
+  Spinner,
+  Tone,
+  VisuallyHidden,
+} from '@lorewyrm/design-system';
 
 import { isLocale, Locale } from '../i18n/locale';
 import { useLocale } from '../i18n/locale-provider';
 import { LocaleScope } from '../i18n/locale-scope';
 import { PageQueryBoundary } from '../pages/page-query-boundary';
+import { isPaperFormat, usePreferredPaperFormat } from '../preferences/paper-format';
+import { usePaperFormatOptions } from '../preferences/use-paper-format-options';
 import { optionalParameter, type UrlSchema, useUrlState } from '../routing/url-state';
 import { type PrintDocument, PrintDocumentContext } from './print-document-context';
+import { PrintFormatContext } from './print-format-context';
 import { PrintContent, PrintLayoutRoot, PrintNotices, PrintToolbar, PrintToolbarEnd } from './print-layout.styled';
 
-const printSchema: UrlSchema<{ locale: string | null }> = { locale: optionalParameter('lang') };
+const printSchema: UrlSchema<{ locale: string | null; format: string | null }> = {
+  locale: optionalParameter('lang'),
+  format: optionalParameter('paper'),
+};
 
 type PrintLayoutProps = {
   backTo: string;
@@ -23,9 +38,12 @@ type PrintLayoutProps = {
 export function PrintLayout({ backTo, children }: PrintLayoutProps) {
   const { t } = useLingui();
   const { locale: appLocale } = useLocale();
-  const [{ locale: requested }, change] = useUrlState(printSchema);
+  const preferredFormat = usePreferredPaperFormat();
+  const formatOptions = usePaperFormatOptions();
+  const [{ locale: requested, format: requestedFormat }, change] = useUrlState(printSchema);
   const [printed, setPrinted] = useState<PrintDocument | null>(null);
   const locale = isLocale(requested) ? requested : appLocale;
+  const format = isPaperFormat(requestedFormat) ? requestedFormat : preferredFormat;
   const title = printed?.title;
   const lockedCount = printed?.lockedCount ?? 0;
 
@@ -41,6 +59,7 @@ export function PrintLayout({ backTo, children }: PrintLayoutProps) {
   }, [title]);
 
   const changeLocale = (next: string) => change({ locale: next === appLocale ? null : next });
+  const changeFormat = (next: string) => change({ format: next === preferredFormat ? null : (next as PaperFormat) });
 
   return (
     <PrintLayoutRoot>
@@ -60,6 +79,12 @@ export function PrintLayout({ backTo, children }: PrintLayoutProps) {
               { value: Locale.English, label: 'English' },
               { value: Locale.German, label: 'Deutsch' },
             ]}
+          />
+          <SegmentedControl
+            aria-label={t`Paper size of the print`}
+            value={format}
+            onValueChange={changeFormat}
+            options={formatOptions}
           />
           <Button
             variant={ButtonVariant.Primary}
@@ -89,7 +114,9 @@ export function PrintLayout({ backTo, children }: PrintLayoutProps) {
       <PrintDocumentContext value={setPrinted}>
         <PrintContent>
           <LocaleScope locale={locale} fallback={<Spinner label={t`Loading`} />}>
-            <PageQueryBoundary>{children}</PageQueryBoundary>
+            <PrintFormatContext value={format}>
+              <PageQueryBoundary>{children}</PageQueryBoundary>
+            </PrintFormatContext>
           </LocaleScope>
         </PrintContent>
       </PrintDocumentContext>

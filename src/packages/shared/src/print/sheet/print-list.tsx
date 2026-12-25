@@ -1,52 +1,55 @@
 import { useLingui } from '@lingui/react/macro';
-import { useLayoutEffect, useRef } from 'react';
+import { useRef } from 'react';
 
 import { PrintAction } from './print-action';
 import type { PrintListItem } from './print-content';
-import { fittingCount } from './print-fit';
-import { PrintListItemRoot, PrintListMark, PrintListReference, PrintListRoot } from './print-list.styled';
+import { shortenText } from './print-density';
+import { measureItems } from './print-fit';
+import { PrintListItemRoot, PrintListMark, PrintListRoot } from './print-list.styled';
+import { PrintNote } from './print-note';
+import { type PartFitting, useFitStep } from './use-print-fit';
 
 type PrintListProps = {
   items: readonly PrintListItem[];
   columns?: number;
-  fit: number | undefined;
-  restPage: number;
-  onFit: (count: number) => void;
+  longest: number | null;
+  fitting: PartFitting;
 };
 
-export function PrintListText({ item }: { item: PrintListItem }) {
+export function PrintListText({ item, longest = null }: { item: PrintListItem; longest?: number | null }) {
   const { t } = useLingui();
 
   if ('action' in item) {
-    return <PrintAction item={item} />;
+    return <PrintAction item={item} longest={longest} />;
   }
   return (
     <>
-      {item.text}
+      {longest === null ? item.text : shortenText(item.text, longest)}
       {item.isEquipped && <PrintListMark> · {t`equipped`}</PrintListMark>}
     </>
   );
 }
 
-export function PrintList({ items, columns = 1, fit, restPage, onFit }: PrintListProps) {
-  const { t } = useLingui();
+export function PrintList({ items, columns = 1, longest, fitting }: PrintListProps) {
   const list = useRef<HTMLUListElement>(null);
-  const shown = items.slice(0, fit ?? items.length);
+  const { fit } = fitting;
+  const shown = items.slice(0, (fit.kind === 'measuring' ? null : fit.shown) ?? items.length);
+  const hidden = items.length - shown.length;
 
-  useLayoutEffect(() => {
-    if (fit === undefined && list.current) {
-      onFit(fittingCount(list.current));
-    }
-  }, [fit, onFit]);
+  useFitStep(list, { ...fitting, total: items.length, measure: measureItems });
 
   return (
-    <PrintListRoot ref={list} $columns={columns}>
+    <PrintListRoot ref={list} data-fit="list" $columns={columns}>
       {shown.map((item) => (
         <PrintListItemRoot key={item.key}>
-          <PrintListText item={item} />
+          <PrintListText item={item} longest={longest} />
         </PrintListItemRoot>
       ))}
-      {shown.length < items.length && <PrintListReference>{t`Continued on page ${restPage}`}</PrintListReference>}
+      {hidden > 0 && (
+        <PrintListItemRoot>
+          <PrintNote count={hidden} />
+        </PrintListItemRoot>
+      )}
     </PrintListRoot>
   );
 }

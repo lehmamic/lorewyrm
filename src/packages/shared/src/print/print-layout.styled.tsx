@@ -29,6 +29,7 @@ export const PrintToolbarEnd = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-3);
   margin-left: auto;
 `;

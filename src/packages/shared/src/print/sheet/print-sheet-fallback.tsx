@@ -30,8 +30,8 @@ import {
   PrintFallbackList,
   PrintFallbackRoot,
   PrintFallbackSection,
+  PrintFallbackSectionTitle,
   PrintFallbackTitle,
-  PrintRestTitle,
 } from './print-sheet.styled';
 
 type Fact = { key: string; label: string; text: string };
@@ -199,7 +199,7 @@ export function PrintSheetFallback({
         const fields = section.fields.map((field) => <FallbackField key={field.id} field={field} content={content} />);
         return (
           <PrintFallbackSection key={section.id}>
-            <PrintRestTitle>{localize(section.label)}</PrintRestTitle>
+            <PrintFallbackSectionTitle>{localize(section.label)}</PrintFallbackSectionTitle>
             {isList ? <PrintFallbackFacts>{fields}</PrintFallbackFacts> : fields}
           </PrintFallbackSection>
         );

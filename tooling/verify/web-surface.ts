@@ -2,10 +2,21 @@ import type { Browser, Page } from '@playwright/test';
 
 import { people, type Person } from './issuer.ts';
 import { createRecorder } from './recorder.ts';
-import type { Surface } from './surface.ts';
+import type { PageSize, Surface } from './surface.ts';
 
 const wrappingWidth = 640;
 const toolRailWidth = 48;
+const millimetresPerPoint = 25.4 / 72;
+
+function readPageSizes(pdf: string): PageSize[] {
+  return pdf
+    .split('endobj')
+    .filter((object) => /\/Type\s*\/Page\b/.test(object))
+    .map((object) => {
+      const [, width, height] = /\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)/.exec(object) ?? [];
+      return { width: Number(width) * millimetresPerPoint, height: Number(height) * millimetresPerPoint };
+    });
+}
 
 export function createWebSurface(page: Page, person: Person, webUrl: string): Surface {
   return {
@@ -18,9 +29,9 @@ export function createWebSurface(page: Page, person: Person, webUrl: string): Su
     resize: (width, height) => page.setViewportSize({ width, height }),
     layoutWidths: [375, wrappingWidth, wrappingWidth + toolRailWidth, 1024, 1440, 1920],
     setOffline: (isOffline) => page.context().setOffline(isOffline),
-    countPrintedPages: async (format) => {
-      const pdf = await page.pdf({ format, printBackground: true });
-      return pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length ?? 0;
+    printPages: async () => {
+      const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+      return readPageSizes(pdf.toString('latin1'));
     },
     prepareSignIn: async () => undefined,
     chooseIdentity: () => page.getByRole('button', { name: people[person].name }).click(),

@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-import type { Theme } from '@lorewyrm/design-system';
+import type { PaperFormat, Theme } from '@lorewyrm/design-system';
 
 import type { Locale } from '../i18n/locale';
 import type { MeasurementSystem } from '../measures/measurement-system';
@@ -10,6 +10,7 @@ export type SavedPreferences = {
   readonly locale: string | null | undefined;
   readonly studioHintDismissed: boolean | null | undefined;
   readonly measurementSystem: string | null | undefined;
+  readonly paperFormat: string | null | undefined;
 };
 
 export type UserPreferences = {
@@ -19,6 +20,8 @@ export type UserPreferences = {
   setLocale: (locale: Locale) => void;
   measurementSystem: MeasurementSystem | null;
   setMeasurementSystem: (system: MeasurementSystem) => void;
+  paperFormat: PaperFormat | null;
+  setPaperFormat: (format: PaperFormat) => void;
   isStudioHintVisible: boolean;
   dismissStudioHint: () => void;
   adoptSaved: (saved: SavedPreferences) => void;

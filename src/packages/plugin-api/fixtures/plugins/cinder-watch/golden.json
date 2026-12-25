@@ -709,5 +709,230 @@
         "choice": "create#watchword"
       }
     ]
+  },
+  {
+    "name": "the notes of the player become a text to print",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "cinder-watch",
+      "level": 1,
+      "values": {
+        "might": 2,
+        "quickness": 1
+      },
+      "choices": {
+        "cinder-watch:calling:warden#drills": {
+          "entries": ["cinder-watch:tool:fire-hook", "cinder-watch:tool:sling"]
+        },
+        "create#watchword": {
+          "options": ["steady"]
+        },
+        "create#home": {
+          "options": ["tower"]
+        }
+      },
+      "entries": [
+        {
+          "id": "cinder-watch:calling:warden"
+        }
+      ],
+      "play": {
+        "notes": "The north well runs dry at noon."
+      }
+    },
+    "expected": {
+      "values": {
+        "level": 1,
+        "might": 2,
+        "quickness": 1,
+        "guard": 12
+      },
+      "resources": {
+        "breath": {
+          "max": 3,
+          "recharge": "breather"
+        },
+        "oil": {
+          "max": 2,
+          "recharge": "night"
+        },
+        "sparks": {
+          "max": 12,
+          "recharge": "night"
+        }
+      },
+      "actions": [
+        {
+          "id": "use-fire-hook",
+          "label": {
+            "en": "Fire hook",
+            "de": "Feuerhaken"
+          },
+          "group": "action",
+          "description": {
+            "en": "A long pole with an iron claw that pulls burning thatch from a roof. Trick: drag the target one step towards you.",
+            "de": "Eine lange Stange mit Eisenklaue, die brennendes Stroh vom Dach zieht. Kniff: Zieh das Ziel einen Schritt zu dir."
+          },
+          "rolls": ["fire-hook"],
+          "entry": "cinder-watch:tool:fire-hook"
+        },
+        {
+          "id": "use-sling",
+          "label": {
+            "en": "Ember sling",
+            "de": "Glutschleuder"
+          },
+          "group": "action",
+          "properties": {
+            "en": "Range 18 m, one hand",
+            "de": "Reichweite 18 m, einhändig"
+          },
+          "description": {
+            "en": "Hurls a clay bead that is still warm from the brazier. Trick: the bead marks the target with soot.",
+            "de": "Schleudert eine Tonkugel, die noch warm vom Kohlebecken ist. Kniff: Die Kugel markiert das Ziel mit Russ."
+          },
+          "rolls": ["sling"],
+          "entry": "cinder-watch:tool:sling"
+        },
+        {
+          "id": "use-hatchet",
+          "label": {
+            "en": "Roof hatchet",
+            "de": "Dachbeil"
+          },
+          "group": "action",
+          "properties": {
+            "en": "One hand, can be thrown 6 m",
+            "de": "Einhändig, 6 m werfbar"
+          },
+          "description": {
+            "en": "Short and heavy, made to open a shingle roof.",
+            "de": "Kurz und schwer, gemacht um ein Schindeldach zu öffnen."
+          },
+          "rolls": ["hatchet"],
+          "entry": "cinder-watch:tool:hatchet"
+        },
+        {
+          "id": "use-smoke-pot",
+          "label": {
+            "en": "Smoke pot",
+            "de": "Rauchtopf"
+          },
+          "group": "action",
+          "properties": {
+            "en": "Thrown 9 m, uses one flask of oil",
+            "de": "9 m werfbar, verbraucht eine Flasche Öl"
+          },
+          "description": {
+            "en": "Bursts into bitter smoke. Everyone close by coughs.",
+            "de": "Zerplatzt zu beissendem Rauch. Alle in der Nähe husten."
+          },
+          "rolls": ["smoke-pot"],
+          "resource": "oil",
+          "entry": "cinder-watch:tool:smoke-pot"
+        },
+        {
+          "id": "keep-low",
+          "label": {
+            "en": "Keep low",
+            "de": "Geduckt bleiben"
+          },
+          "group": "action",
+          "description": {
+            "en": "You move under the smoke. Nobody sees you until you stand up.",
+            "de": "Du bewegst dich unter dem Rauch. Niemand sieht dich, bis du aufstehst."
+          }
+        },
+        {
+          "id": "whistle",
+          "label": {
+            "en": "Whistle code",
+            "de": "Pfeifzeichen"
+          },
+          "group": "bonus-action",
+          "properties": {
+            "en": "Heard 90 m far",
+            "de": "90 m weit hörbar"
+          },
+          "description": {
+            "en": "Three short notes tell the watch where the fire is.",
+            "de": "Drei kurze Töne sagen der Wacht, wo es brennt."
+          },
+          "resource": "breath"
+        },
+        {
+          "id": "rally",
+          "label": {
+            "en": "Rally",
+            "de": "Zuruf"
+          },
+          "group": "bonus-action",
+          "description": {
+            "en": "You steady two allies with a calm word.",
+            "de": "Du beruhigst zwei Verbündete mit einem Wort."
+          },
+          "resource": "breath"
+        },
+        {
+          "id": "riposte",
+          "label": {
+            "en": "Riposte",
+            "de": "Gegenstoss"
+          },
+          "group": "reaction",
+          "description": {
+            "en": "When a foe misses you, you strike back at once.",
+            "de": "Verfehlt dich jemand, schlägst du sofort zurück."
+          },
+          "rolls": ["riposte"]
+        },
+        {
+          "id": "kindle",
+          "label": {
+            "en": "Kindle",
+            "de": "Anfachen"
+          },
+          "group": "reaction",
+          "description": {
+            "en": "Spend a spark to light a wick, however wet it is.",
+            "de": "Gib einen Funken aus, um einen Docht zu entzünden, so nass er auch ist."
+          },
+          "resource": "sparks"
+        },
+        {
+          "id": "read-smoke",
+          "label": {
+            "en": "Read the smoke",
+            "de": "Rauch lesen"
+          },
+          "description": {
+            "en": "Its colour tells you what burns and how long the floor will hold.",
+            "de": "Seine Farbe verrät, was brennt und wie lange der Boden hält."
+          },
+          "rolls": ["read-smoke"]
+        },
+        {
+          "id": "old-bell",
+          "label": {
+            "en": "Old bell song",
+            "de": "Altes Glockenlied"
+          },
+          "group": "song",
+          "description": {
+            "en": "Nobody remembers what it was for.",
+            "de": "Niemand weiss mehr, wozu es gut war."
+          },
+          "rolls": ["forgotten"],
+          "resource": "forgotten"
+        }
+      ],
+      "texts": {
+        "notes": {
+          "en": "The north well runs dry at noon.",
+          "de": "The north well runs dry at noon."
+        }
+      }
+    }
   }
 ]

@@ -1836,7 +1836,7 @@
           "minItems": 1
         },
         "rows": {
-          "description": "Kinds attacks and spells: number of lines. More go to another page.",
+          "description": "Kinds attacks and spells: number of lines to show at least, blank ones included. A longer list makes room as the README says under Print.",
           "type": "integer",
           "minimum": 1,
           "maximum": 60

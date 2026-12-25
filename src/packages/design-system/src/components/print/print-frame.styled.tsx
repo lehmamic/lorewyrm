@@ -6,12 +6,12 @@ type FrameProps = { $shape: PrintFrameShape; $x: number; $y: number; $width: num
 
 export const PrintFrameRoot = styled.section<FrameProps>`
   position: absolute;
-  left: calc(var(--print-unit) * ${({ $x }) => $x});
-  top: calc(var(--print-unit) * ${({ $y }) => $y});
+  left: calc(var(--print-unit-x) * ${({ $x }) => $x});
+  top: calc(var(--print-unit-y) * ${({ $y }) => $y});
   display: flex;
   flex-direction: column;
-  width: calc(var(--print-unit) * ${({ $width }) => $width});
-  height: calc(var(--print-unit) * ${({ $height }) => $height});
+  width: calc(var(--print-unit-x) * ${({ $width }) => $width});
+  height: calc(var(--print-unit-y) * ${({ $height }) => $height});
   overflow: hidden;
 
   ${({ $shape }) =>
@@ -48,7 +48,7 @@ export const PrintFrameLabel = styled.h2<{ $isRuled: boolean }>`
   background: var(--print-header-bg, transparent);
   color: var(--print-header-text, var(--print-ink));
   font-family: var(--print-heading-font);
-  font-size: calc(var(--print-unit) * 7);
+  font-size: max(var(--print-font-size-min), calc(var(--print-unit) * 7));
   font-weight: var(--font-weight-bold);
   letter-spacing: 0;
   line-height: var(--line-height-tight);

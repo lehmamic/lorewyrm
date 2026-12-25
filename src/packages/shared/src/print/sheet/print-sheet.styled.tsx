@@ -1,8 +1,11 @@
 import { styled } from 'next-yak';
 
-export const PrintPartRoot = styled.div<{ $height: string }>`
+export const PrintPartRoot = styled.div<{ $flex: string; $spacing: number; $text: number }>`
+  --print-density-spacing: ${({ $spacing }) => $spacing};
+  --print-density-text: ${({ $text }) => $text};
+
   display: flex;
-  flex: ${({ $height }) => $height};
+  flex: ${({ $flex }) => $flex};
   flex-direction: column;
   min-height: 0;
 
@@ -11,25 +14,25 @@ export const PrintPartRoot = styled.div<{ $height: string }>`
   }
 `;
 
-export const PrintRest = styled.section`
-  width: var(--print-sheet-width);
-  background: var(--print-paper);
-  font-size: calc(var(--print-unit) * 8);
-  line-height: var(--line-height-snug);
-  break-before: page;
-
-  @media screen {
-    margin-bottom: var(--space-6);
-    padding: var(--print-card-gap);
-    box-shadow: var(--shadow-md);
-  }
+export const PrintEmptyBlock = styled.div`
+  flex: 1;
 `;
 
-export const PrintRestBlock = styled.section`
-  margin-bottom: calc(var(--print-unit) * 12);
+export const PrintSheetRoot = styled.div`
+  display: contents;
 `;
 
-export const PrintRestTitle = styled.h2`
+export const PrintNoteText = styled.span`
+  color: var(--print-ink-muted);
+  font-style: italic;
+  font-weight: var(--font-weight-regular);
+`;
+
+export const PrintFooterRoot = styled.div`
+  display: flow-root;
+`;
+
+export const PrintFallbackSectionTitle = styled.h2`
   margin: 0 0 calc(var(--print-unit) * 4);
   padding: var(--print-header-padding, 0);
   padding-bottom: calc(var(--print-unit) * 2);
@@ -37,24 +40,10 @@ export const PrintRestTitle = styled.h2`
   background: var(--print-header-bg, transparent);
   color: var(--print-header-text, var(--print-ink));
   font-family: var(--print-heading-font);
-  font-size: calc(var(--print-unit) * 9);
+  font-size: max(var(--print-font-size-min), calc(var(--print-unit) * 9));
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
   break-after: avoid;
-`;
-
-export const PrintRestList = styled.ul`
-  margin: 0;
-  padding: 0;
-  columns: 2;
-  column-gap: calc(var(--print-unit) * 14);
-  list-style: none;
-
-  & > li {
-    margin-bottom: calc(var(--print-unit) * 3);
-    break-inside: avoid;
-    overflow-wrap: anywhere;
-  }
 `;
 
 export const PrintAttribution = styled.footer`
@@ -135,8 +124,10 @@ export const PrintFallbackAction = styled.li`
 
 export const PrintCircumstanceShort = styled.sup`
   margin-left: calc(var(--print-unit) * 1);
-  font-size: 0.7em;
+  font-size: max(var(--print-font-size-min), 0.7em);
   font-weight: var(--font-weight-bold);
+  line-height: 0;
+  vertical-align: 0.2em;
 `;
 
 export const PrintCircumstanceList = styled.ul`

@@ -51,11 +51,11 @@ The app ships no rule plugin. `rule-plugins.json` pins a release of each plugin 
 | `npm test` | All tests in TypeScript. One workspace: `npm test --workspace=@lorewyrm/shared` |
 | `npm run build:systems` | Builds the fixture plugins and checks them. `dotnet test` needs them and the fetched plugins first |
 | `dotnet test src/DmTool.slnx` | All tests in .NET. The integration tests need Docker |
-| `npm run build`, then `npm run smoke` | The built packages without a backend: the rule plugins in the built worker and the report of `lorewyrm inspect` |
+| `npm run build`, then `npm run smoke` | The built packages without a backend: the rule plugins in the built worker, a printed character sheet and the report of `lorewyrm inspect` |
 | `npm run packages:check` | Whether the npm packages need a new version |
 
-Pull requests run all of them in `.github/workflows/build.yml`, except the smoke tests of the Studio and of the inspect report. The one of the web app
-runs in the compatibility job.
+Pull requests run all of them in `.github/workflows/build.yml`, except the smoke tests of the Studio and of the inspect report. Those of the web app
+run in the compatibility job.
 
 The job **Compatibility with the plugins in production** reads the plugin versions from `GET /api/plugin-host` of production, fetches those releases
 and runs their golden cases on Jint, in the worker runtime and in the built worker of the web app. When production cannot be reached, it takes the
@@ -79,8 +79,9 @@ A test or check fails when one of these is stale.
 
 ## Smoke tests
 
-They check what no person can click through in the built packages, without a backend and without a window: every rule plugin with its golden cases in
-the built worker of the web app and of the Studio under its CSP, and the report of `lorewyrm inspect`. `SMOKE_WEB_PORT` overrides the port.
+They check the built packages without a backend and without a window: every rule plugin with its golden cases in the built worker of the web app and of
+the Studio under its CSP, the character sheet of a fixture plugin printed by the built web app in Chromium on A4 and Letter, in English and German, and
+the report of `lorewyrm inspect`. `SMOKE_WEB_PORT` overrides the port.
 
 ## Journeys
 

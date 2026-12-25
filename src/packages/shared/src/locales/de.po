@@ -71,6 +71,10 @@ msgstr "{count, plural, one {# Würfel} other {# Würfel}}"
 msgid "{count, plural, one {# entry has different rules in two books} other {# entries have different rules in two books}}"
 msgstr "{count, plural, one {# Eintrag hat in zwei Büchern verschiedene Regeln} other {# Einträge haben in zwei Büchern verschiedene Regeln}}"
 
+#: src/packages/shared/src/print/sheet/print-note.tsx
+msgid "{count, plural, one {# more in the digital sheet} other {# more in the digital sheet}}"
+msgstr "{count, plural, one {# weiterer im digitalen Bogen} other {# weitere im digitalen Bogen}}"
+
 #: src/packages/shared/src/workflows/option-groups.tsx
 msgid "{count} chosen"
 msgstr "{count} gewählt"
@@ -448,6 +452,10 @@ msgstr "Eine Zusammenfassung vor jeder Session."
 #: src/packages/shared/src/characters/use-load-character-image-prompt.ts
 msgid "A wide cover picture of this character from a tabletop role-playing game."
 msgstr "Ein breites Titelbild dieses Charakters aus einem Pen-and-Paper-Rollenspiel."
+
+#: src/packages/shared/src/preferences/use-paper-format-options.ts
+msgid "A4"
+msgstr "A4"
 
 #: src/packages/shared/src/compendium/monster-statblock.tsx
 #: src/packages/shared/src/print/cards/print-monster-card.tsx
@@ -1511,10 +1519,6 @@ msgstr "Inhaltspakete"
 msgid "Contents"
 msgstr "Inhalt"
 
-#: src/packages/shared/src/print/sheet/print-rest.tsx
-msgid "Continuation"
-msgstr "Fortsetzung"
-
 #: src/packages/shared/src/characters/character-card.tsx
 #: src/packages/shared/src/pages/characters/character-page.tsx
 msgid "Continue"
@@ -1523,10 +1527,6 @@ msgstr "Fortsetzen"
 #: src/packages/shared/src/characters/character-card.tsx
 msgid "Continue {name}"
 msgstr "{name} fortsetzen"
-
-#: src/packages/shared/src/print/sheet/print-list.tsx
-msgid "Continued on page {restPage}"
-msgstr "Weiter auf Seite {restPage}"
 
 #: src/packages/shared/src/worlds/use-world-role-label.ts
 msgid "Contributor"
@@ -2156,6 +2156,10 @@ msgstr "Alles auf dem Server. Spieler sehen nur, was in ihrer Kampagne freigesch
 #: src/packages/shared/src/pages/characters/character-page.tsx
 msgid "Everything you entered is saved."
 msgstr "Alles, was du eingegeben hast, ist gespeichert."
+
+#: src/packages/shared/src/pages/settings/appearance-settings.tsx
+msgid "Everything you print is laid out for this paper."
+msgstr "Alle Drucke werden für dieses Format gesetzt."
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Existing world"
@@ -2829,6 +2833,10 @@ msgstr "Längen und Gewichte in Regeltexten werden für die Anzeige umgerechnet.
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Less"
 msgstr "Weniger"
+
+#: src/packages/shared/src/preferences/use-paper-format-options.ts
+msgid "Letter"
+msgstr "Letter"
 
 #: src/packages/shared/src/characters/use-load-character-image-prompt.ts
 #: src/packages/shared/src/compendium/use-entry-view.ts
@@ -4189,6 +4197,19 @@ msgstr "Seite {page}"
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "Page not found"
 msgstr "Seite nicht gefunden"
+
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+#: src/packages/shared/src/pages/settings/appearance-settings.tsx
+msgid "Paper size"
+msgstr "Papierformat"
+
+#: src/packages/shared/src/print/print-layout.tsx
+msgid "Paper size of the print"
+msgstr "Papierformat des Ausdrucks"
+
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+msgid "Paper size: {label}"
+msgstr "Papierformat: {label}"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
@@ -5670,6 +5691,10 @@ msgstr "Kampagne wechseln"
 #: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
 msgid "Switch language"
 msgstr "Sprache wechseln"
+
+#: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+msgid "Switch paper size"
+msgstr "Papierformat wechseln"
 
 #: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
 msgid "Switch theme"

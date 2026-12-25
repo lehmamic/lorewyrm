@@ -124,7 +124,11 @@ export const MarkdownViewRoot = styled.div`
     border-radius: var(--radius-xs);
     background: var(--surface-2);
     font-family: var(--font-mono);
-    font-size: 0.9em;
+    font-size: max(var(--print-font-size-min), 0.9em);
+  }
+
+  & :where(sup, sub, small) {
+    font-size: max(var(--print-font-size-min), 0.83em);
   }
 
   & :where(h1, h2, h3, h4, h5, h6, th) code {

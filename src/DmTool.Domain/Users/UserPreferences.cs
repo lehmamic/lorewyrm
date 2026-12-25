@@ -13,6 +13,7 @@ public sealed partial class UserPreferences : Entity<UserId>
         string? locale,
         bool? studioHintDismissed,
         MeasurementSystem? measurementSystem,
+        PaperFormat? paperFormat,
         Instant? updatedAt)
     {
         Id = id;
@@ -20,6 +21,7 @@ public sealed partial class UserPreferences : Entity<UserId>
         Locale = locale;
         StudioHintDismissed = studioHintDismissed;
         MeasurementSystem = measurementSystem;
+        PaperFormat = paperFormat;
         UpdatedAt = updatedAt;
     }
 
@@ -31,10 +33,12 @@ public sealed partial class UserPreferences : Entity<UserId>
 
     public MeasurementSystem? MeasurementSystem { get; private set; }
 
+    public PaperFormat? PaperFormat { get; private set; }
+
     public Instant? UpdatedAt { get; private set; }
 
     public static UserPreferences For(UserId id) =>
-        new(id, theme: null, locale: null, studioHintDismissed: null, measurementSystem: null, updatedAt: null);
+        new(id, theme: null, locale: null, studioHintDismissed: null, measurementSystem: null, paperFormat: null, updatedAt: null);
 
     public static bool IsLocale(string? value) =>
         value is { Length: <= LocaleMaxLength } && LanguageTagPattern().IsMatch(value);
@@ -44,6 +48,7 @@ public sealed partial class UserPreferences : Entity<UserId>
         string? locale,
         bool? studioHintDismissed,
         MeasurementSystem? measurementSystem,
+        PaperFormat? paperFormat,
         Instant now)
     {
         if (locale is not null && !IsLocale(locale))
@@ -55,11 +60,13 @@ public sealed partial class UserPreferences : Entity<UserId>
         var newLocale = locale ?? Locale;
         var newStudioHintDismissed = studioHintDismissed ?? StudioHintDismissed;
         var newMeasurementSystem = measurementSystem ?? MeasurementSystem;
+        var newPaperFormat = paperFormat ?? PaperFormat;
 
         if (newTheme == Theme
             && newLocale == Locale
             && newStudioHintDismissed == StudioHintDismissed
-            && newMeasurementSystem == MeasurementSystem)
+            && newMeasurementSystem == MeasurementSystem
+            && newPaperFormat == PaperFormat)
         {
             return false;
         }
@@ -68,6 +75,7 @@ public sealed partial class UserPreferences : Entity<UserId>
         Locale = newLocale;
         StudioHintDismissed = newStudioHintDismissed;
         MeasurementSystem = newMeasurementSystem;
+        PaperFormat = newPaperFormat;
         UpdatedAt = now;
 
         return true;

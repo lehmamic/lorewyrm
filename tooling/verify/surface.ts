@@ -7,6 +7,8 @@ import type { Recorder } from './recorder.ts';
 export const surfaceNames = ['web', 'studio'] as const;
 export type SurfaceName = (typeof surfaceNames)[number];
 
+export type PageSize = { width: number; height: number };
+
 // What differs between the web app in a browser and the Studio in Electron. The pages are the same.
 export type Surface = {
   name: SurfaceName;
@@ -16,7 +18,7 @@ export type Surface = {
   resize: (width: number, height: number) => Promise<void>;
   layoutWidths: readonly number[];
   setOffline: (isOffline: boolean) => Promise<void>;
-  countPrintedPages?: (format: 'A4' | 'Letter') => Promise<number>;
+  printPages?: () => Promise<PageSize[]>;
   // Before and after the click on "Sign in".
   prepareSignIn: () => Promise<void>;
   chooseIdentity: () => Promise<void>;

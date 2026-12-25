@@ -1,12 +1,14 @@
 # Open every page
 
-Every page of the app opens with stored data and fits every width from a phone to a large screen. Every print view fits its paper.
+Every page of the app opens with stored data and fits every width from a phone to a large screen. Every print view fits
+its paper, A4 and Letter.
 
 ## Sub-features
 
 - `pages-shell` opens every route with its heading, without an error and without sideways scrolling.
 - `pages-variants` opens the views that a query chooses: a tab, a filter, a search, a tool with an entry.
-- `pages-print` shows each print view as paper without cut-off content.
+- `pages-print` shows each print view on A4 and Letter without cut-off content or text under 6 pt, with its number of
+  pages.
 
 ## How to get to it (user POV)
 
@@ -205,23 +207,34 @@ shot studio-updates
 
 ```steps player
 goto /characters/<bruna>/print
-paper
+paper 2 A4
 shot sheet
+click radio "Letter"
+paper 2 Letter
+shot sheet-letter
 goto /characters/<bruna>/print/spells
 see text "This character has no spells"
 goto /campaigns/<every>/characters/<bruna>/print
-paper
+paper 2 A4
+click radio "Letter"
+paper 2 Letter
 goto /campaigns/<every>/characters/<bruna>/print/spells
 see text "This character has no spells"
 goto /campaigns/<every>/compendium/print?id=dnd-2024%3Aspell%3Aember-dart
-paper
+paper 1 A4
 shot card
+click radio "Letter"
+paper 1 Letter
+shot card-letter
 ```
 
 ```steps gm
 goto /campaigns/<gid>/statblocks/<wax>/print
-paper
+paper 1 A4
 shot statblock-card
+click radio "Letter"
+paper 1 Letter
+shot statblock-card-letter
 ```
 
 - **Clean up.** The character leaves the campaign, the journeys after this one expect it free.

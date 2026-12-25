@@ -19,6 +19,7 @@ import { CardsAttribution } from './cards/cards-attribution';
 import { PrintCardsRoot } from './cards/print-card-content.styled';
 import { PrintMonsterCard } from './cards/print-monster-card';
 import { PrintReady } from './print-document-context';
+import { usePrintFormat } from './print-format-context';
 import { PrintNotices } from './print-layout.styled';
 import { PrintMessage } from './print-message';
 
@@ -30,6 +31,7 @@ type PrintStatblockProps = {
 
 export function PrintStatblock({ statblock: statblockKey, pluginId, attribution }: PrintStatblockProps) {
   const { t } = useLingui();
+  const format = usePrintFormat();
   const theme = useRuleEntries()?.pack.theme;
   const { name, data, view } = useFragment(
     graphql`
@@ -77,7 +79,7 @@ export function PrintStatblock({ statblock: statblockKey, pluginId, attribution 
         </PrintNotices>
       )}
       <PluginDisplay theme={theme} surface={PluginDisplaySurface.Print}>
-        <PrintPaper>
+        <PrintPaper format={format}>
           <PrintCardsRoot>
             <PrintCardGrid size={PrintCardSize.Wide}>
               <PrintMonsterCard

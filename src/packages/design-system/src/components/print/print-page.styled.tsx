@@ -1,15 +1,18 @@
 import { styled } from 'next-yak';
 
-export const PrintPageRoot = styled.section<{ $width: number; $height: number }>`
-  --print-unit: calc(var(--print-sheet-width) / ${({ $width }) => $width});
+export const PrintPageRoot = styled.section<{ $text: number; $x: number; $y: number }>`
+  --print-unit: ${({ $text }) => `${$text}mm`};
+  --print-unit-x: ${({ $x }) => `${$x}mm`};
+  --print-unit-y: ${({ $y }) => `${$y}mm`};
 
-  position: relative;
+  display: flex;
+  flex-direction: column;
   width: var(--print-sheet-width);
-  height: calc(var(--print-unit) * ${({ $height }) => $height});
+  height: var(--print-page-height);
   overflow: hidden;
   background: var(--print-paper);
   color: var(--print-ink);
-  font-size: calc(var(--print-unit) * 8);
+  font-size: max(var(--print-font-size-min), calc(var(--print-unit) * 8));
   line-height: var(--line-height-tight);
   break-inside: avoid;
 
@@ -21,4 +24,15 @@ export const PrintPageRoot = styled.section<{ $width: number; $height: number }>
     margin-bottom: var(--space-6);
     box-shadow: var(--shadow-md);
   }
+`;
+
+export const PrintPageBody = styled.div`
+  position: relative;
+  flex: 1;
+  min-height: 0;
+`;
+
+export const PrintPageFooter = styled.div`
+  display: flow-root;
+  flex: none;
 `;

@@ -1,0 +1,24 @@
+{
+  "systemId": "cinder-watch",
+  "level": 2,
+  "values": {
+    "might": 2,
+    "quickness": 1
+  },
+  "choices": {
+    "cinder-watch:calling:warden#drills": {
+      "entries": ["cinder-watch:tool:long-saw", "cinder-watch:tool:hatchet"]
+    },
+    "create#watchword": {
+      "options": ["keen"]
+    },
+    "create#home": {
+      "options": ["ditch"]
+    }
+  },
+  "entries": [
+    {
+      "id": "cinder-watch:calling:warden"
+    }
+  ]
+}

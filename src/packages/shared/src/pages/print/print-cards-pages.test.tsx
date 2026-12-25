@@ -145,6 +145,16 @@ describe('Printing compendium cards', () => {
     expect(card).toHaveTextContent('10 feet');
   });
 
+  it.each([
+    ['cards', `${print}?id=${emberDart.id}&paper=letter`, 'letter'],
+    ['cards without a choice', `${print}?id=${emberDart.id}`, 'a4'],
+  ])('lays out the %s for the chosen paper', async (_, at, format) => {
+    renderCards(at);
+
+    const card = await screen.findByRole('article');
+    expect(card.closest('[data-print-paper]')).toHaveAttribute('data-print-paper', format);
+  });
+
   it('numbers the cards of a long spell', async () => {
     const description = Array.from({ length: 6 }, (_, index) => `Part ${index}. ${'Waves rise and fall. '.repeat(25)}`);
     renderCards(`${print}?id=${emberDart.id}`, [{ ...emberDart, description: description.join('\n\n') }]);

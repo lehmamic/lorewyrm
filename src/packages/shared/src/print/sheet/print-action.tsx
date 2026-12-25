@@ -21,6 +21,9 @@ import {
 } from './print-action.styled';
 import { PrintRollShort } from './print-circumstances';
 import type { PrintActionItem, PrintUses } from './print-content';
+import { shortenText } from './print-density';
+
+type PrintActionProps = { item: PrintActionItem; longest: number | null };
 
 const maxBoxes = 10;
 
@@ -56,9 +59,10 @@ function Damage({ text }: { text: string | null }) {
   );
 }
 
-export function PrintAction({ item: { action, group, uses } }: { item: PrintActionItem }) {
+export function PrintAction({ item: { action, group, uses }, longest }: PrintActionProps) {
   const { rollTypeLabel } = useRollLabels();
   const measures = useMeasures();
+  const description = action.description && measures.text(action.description);
 
   return (
     <PrintActionRoot>
@@ -82,7 +86,7 @@ export function PrintAction({ item: { action, group, uses } }: { item: PrintActi
         </PrintActionRolls>
       </PrintActionHead>
       {action.properties && <PrintActionProperties>{measures.text(action.properties)}</PrintActionProperties>}
-      {action.description && <div>{measures.text(action.description)}</div>}
+      {description && <div>{longest === null ? description : shortenText(description, longest)}</div>}
       {uses && <Uses uses={uses} />}
     </PrintActionRoot>
   );

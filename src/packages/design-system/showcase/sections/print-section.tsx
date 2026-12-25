@@ -1,4 +1,5 @@
 import {
+  PaperFormat,
   PrintCard,
   PrintCardGrid,
   PrintCardSize,
@@ -18,8 +19,8 @@ export function PrintSection() {
       <SectionTitle>Print</SectionTitle>
       <Example>
         <ExampleTitle>Page and frames</ExampleTitle>
-        <PrintPaper>
-          <PrintPage label="Printed page" width={400} height={110}>
+        <PrintPaper format={PaperFormat.A4}>
+          <PrintPage label="Printed page" scale={{ text: 0.33, x: 0.49, y: 0.49 }}>
             <PrintFrame x={10} y={10} width={120} height={90} label="Panel">
               Text
             </PrintFrame>
@@ -34,7 +35,7 @@ export function PrintSection() {
       </Example>
       <Example>
         <ExampleTitle>Marks</ExampleTitle>
-        <PrintPaper>
+        <PrintPaper format={PaperFormat.A4}>
           <Row>
             {Object.values(PrintMarkShape).flatMap((shape) =>
               Object.values(PrintMarkFill).map((fill) => (
@@ -46,7 +47,7 @@ export function PrintSection() {
       </Example>
       <Example>
         <ExampleTitle>Cards</ExampleTitle>
-        <PrintPaper>
+        <PrintPaper format={PaperFormat.A4}>
           <PrintCardGrid>
             <PrintCard title="Ember Dart" subtitle="Level 1 Evocation" counter="1/2" footer="Reed Book, p. 12">
               A dart of fire hits a creature you can see.

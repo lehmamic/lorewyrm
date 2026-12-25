@@ -2,7 +2,7 @@ import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { Theme, toast, Tone, useTheme } from '@lorewyrm/design-system';
+import { type PaperFormat, Theme, toast, Tone, useTheme } from '@lorewyrm/design-system';
 
 import { isLocale, type Locale } from '../i18n/locale';
 import { useLocale } from '../i18n/locale-provider';
@@ -11,8 +11,10 @@ import { usePlatform } from '../platform/platform-context';
 import { useMutationQueue } from '../relay/use-mutation-queue';
 import type {
   MeasurementSystem as SavedMeasurementSystem,
+  PaperFormat as SavedPaperFormat,
   UserTheme,
 } from './__generated__/useUpdateMyPreferencesMutation.graphql';
+import { isPaperFormat } from './paper-format';
 import {
   forgetUnsavedPreferences,
   markPreferencesSaved,
@@ -28,11 +30,14 @@ type PreferencesInput = {
   locale?: Locale;
   studioHintDismissed?: true;
   measurementSystem?: SavedMeasurementSystem;
+  paperFormat?: SavedPaperFormat;
 };
 
 const studioHintStorageKey = 'dm-tool-studio-hint-dismissed';
 
 const measurementSystemStorageKey = 'dm-tool-measurement-system';
+
+const paperFormatStorageKey = 'dm-tool-paper-format';
 
 const savedThemes: Record<Theme, UserTheme> = { dark: 'DARK', light: 'LIGHT', system: 'SYSTEM' };
 
@@ -41,6 +46,8 @@ const savedMeasurementSystems: Record<MeasurementSystem, SavedMeasurementSystem>
   imperial: 'IMPERIAL',
 };
 
+const savedPaperFormats: Record<PaperFormat, SavedPaperFormat> = { a4: 'A4', letter: 'LETTER' };
+
 export function UserPreferencesProvider({ userKey, children }: { userKey: string; children: ReactNode }) {
   const { i18n } = useLingui();
   const { storage } = usePlatform();
@@ -48,19 +55,28 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
   const { locale, setLocale: applyLocale } = useLocale();
   const { execute } = useUpdateMyPreferencesMutation();
   const { enqueue } = useMutationQueue();
-  const changes = useRef<Record<PreferenceField, number>>({ theme: 0, locale: 0, measurementSystem: 0 });
+  const changes = useRef<Record<PreferenceField, number>>({
+    theme: 0,
+    locale: 0,
+    measurementSystem: 0,
+    paperFormat: 0,
+  });
   const [measurementSystem, setMeasurementSystemHere] = useState<MeasurementSystem | null>(() => {
     const cached = storage.get(measurementSystemStorageKey);
     return isMeasurementSystem(cached) ? cached : null;
   });
-  const latest = useRef({ theme, locale, measurementSystem });
+  const [paperFormat, setPaperFormatHere] = useState<PaperFormat | null>(() => {
+    const cached = storage.get(paperFormatStorageKey);
+    return isPaperFormat(cached) ? cached : null;
+  });
+  const latest = useRef({ theme, locale, measurementSystem, paperFormat });
   const [wasHintDismissedAtStart] = useState(() => storage.get(studioHintStorageKey) === 'true');
   const [isHintDismissed, setIsHintDismissed] = useState(wasHintDismissedAtStart);
   const [isSavedKnown, setIsSavedKnown] = useState(false);
 
   useEffect(() => {
-    latest.current = { theme, locale, measurementSystem };
-  }, [locale, measurementSystem, theme]);
+    latest.current = { theme, locale, measurementSystem, paperFormat };
+  }, [locale, measurementSystem, paperFormat, theme]);
 
   const noteChange = useCallback(
     (field: PreferenceField) => {
@@ -132,6 +148,27 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
     [applyMeasurementSystem, noteChange, saveChange],
   );
 
+  const applyPaperFormat = useCallback(
+    (next: PaperFormat | null) => {
+      if (next) {
+        storage.set(paperFormatStorageKey, next);
+      } else {
+        storage.remove(paperFormatStorageKey);
+      }
+      setPaperFormatHere(next);
+    },
+    [storage],
+  );
+
+  const setPaperFormat = useCallback(
+    (next: PaperFormat) => {
+      noteChange(PreferenceField.PaperFormat);
+      applyPaperFormat(next);
+      saveChange({ paperFormat: savedPaperFormats[next] });
+    },
+    [applyPaperFormat, noteChange, saveChange],
+  );
+
   const dismissHintHere = useCallback(() => {
     storage.set(studioHintStorageKey, 'true');
     setIsHintDismissed(true);
@@ -186,6 +223,17 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
         }
       }
 
+      if (unsaved.includes(PreferenceField.PaperFormat) && latest.current.paperFormat) {
+        outgoing.paperFormat = savedPaperFormats[latest.current.paperFormat];
+      } else if (changes.current.paperFormat === 0) {
+        const savedFormat = saved.paperFormat?.toLowerCase();
+        if (isPaperFormat(savedFormat)) {
+          applyPaperFormat(savedFormat);
+        } else if (!savedFormat) {
+          applyPaperFormat(null);
+        }
+      }
+
       setIsSavedKnown(true);
       if (saved.studioHintDismissed) {
         dismissHintHere();
@@ -202,6 +250,7 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
     [
       applyLocale,
       applyMeasurementSystem,
+      applyPaperFormat,
       applyTheme,
       dismissHintHere,
       noteChange,
@@ -220,6 +269,8 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
       setLocale,
       measurementSystem,
       setMeasurementSystem,
+      paperFormat,
+      setPaperFormat,
       isStudioHintVisible: isSavedKnown && !isHintDismissed,
       dismissStudioHint,
       adoptSaved,
@@ -231,8 +282,10 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
       isSavedKnown,
       locale,
       measurementSystem,
+      paperFormat,
       setLocale,
       setMeasurementSystem,
+      setPaperFormat,
       setTheme,
       theme,
     ],

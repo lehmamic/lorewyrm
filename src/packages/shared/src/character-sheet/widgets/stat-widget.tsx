@@ -5,12 +5,13 @@ import { ConditionMonitor, Stat } from '@lorewyrm/design-system';
 import { useMeasures } from '../../measures/use-measures';
 import { bindValue, boundKey, boundNumber } from '../bind-value';
 import { signed } from '../signed';
-import { isOverridden, ValueEditor } from './value-editor';
+import { isOverridden, useEditingPlay, ValueEditor } from './value-editor';
 import { missingValue, type WidgetProps } from './widget-props';
 
 export function StatWidget({ field, label, source, character }: WidgetProps) {
   const { t } = useLingui();
   const measures = useMeasures();
+  const isEditable = useEditingPlay(field.edit) !== null;
   const bound = bindValue(field.bind, source);
   const modifier = field.widget === 'stat' ? boundNumber(`${field.bind}Modifier`, source) : null;
   const valueKey = boundKey(field.bind);
@@ -26,7 +27,7 @@ export function StatWidget({ field, label, source, character }: WidgetProps) {
       value={shown.value}
       hint={hints.length > 0 ? hints.join(' · ') : undefined}
       action={
-        field.edit && (
+        isEditable && (
           <ValueEditor
             edit={field.edit}
             valueKey={valueKey}

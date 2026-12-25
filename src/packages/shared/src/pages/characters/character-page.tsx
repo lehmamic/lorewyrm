@@ -3,12 +3,13 @@ import { Suspense, useCallback, useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 
-import { Alert, Button, ButtonVariant, Spinner, Tone } from '@lorewyrm/design-system';
+import { Alert, AvatarSize, Button, ButtonVariant, Spinner, Tone } from '@lorewyrm/design-system';
 import type { CharacterDraft, Workflow } from '@lorewyrm/plugin-api';
 
 import { AppCommandSection } from '../../app-commands/app-command';
 import { CharacterSheet } from '../../character-sheet/character-sheet';
 import { CharacterAliases } from '../../characters/character-aliases';
+import { CharacterAvatar } from '../../characters/character-avatar';
 import { CharacterFacts } from '../../characters/character-facts';
 import { CharacterFlows } from '../../characters/character-flows';
 import { CharacterHistory } from '../../characters/character-history';
@@ -27,6 +28,7 @@ import { useDiscardWorkflow } from '../../characters/use-discard-workflow';
 import { useStartCharacterWorkflowMutation } from '../../characters/use-start-character-workflow-mutation';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { useLocale } from '../../i18n/locale-provider';
+import { useCoverUrl } from '../../images/image-url-context';
 import { LinkKind } from '../../links/link-kind';
 import { LinkScope } from '../../links/link-scope';
 import { usePrintCommand } from '../../print/use-print-command';
@@ -71,6 +73,7 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
     onRestored: (id) => void navigate(characterPath(campaignId, id)),
   });
   const pack = useRulePack(character.rulePlugin);
+  const coverUrl = useCoverUrl(character.images.coverImageId);
   const isDraft = character.status === CharacterStatus.Draft;
   const isFormer = isFormerCharacter(character.status);
   const state = character.state ?? character.draft?.state;
@@ -108,6 +111,8 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
   return (
     <Page
       title={characterName(character.name)}
+      avatar={<CharacterAvatar character={character} size={AvatarSize.ExtraLarge} />}
+      coverUrl={coverUrl}
       description={
         <Link to={listPath}>{npcPath ? t`Back to the NPC` : campaignId ? t`All characters` : t`My characters`}</Link>
       }
@@ -228,6 +233,9 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
           state
           viewerCanEdit
           npcArticleId
+          images {
+            coverImageId
+          }
           ruleSystem {
             id
           }
@@ -248,6 +256,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
             stepId
             state
           }
+          ...characterAvatar_character
           ...characterAliases_character
           ...characterUpgradeAlert_character
           ...characterFacts_character

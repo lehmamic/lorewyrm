@@ -16,6 +16,13 @@ internal static class CharacterClient
     public static async Task<Guid> CreateFinishedCharacterAsync(this HttpClient client, string campaignId)
     {
         var id = await client.StartCharacterAsync(campaignId);
+        await client.FinishCharacterAsync(id);
+
+        return BookClient.ToGuid(id);
+    }
+
+    public static async Task FinishCharacterAsync(this HttpClient client, string id)
+    {
         var result = await client.GraphQLAsync(
             """
             mutation($draft: SaveCharacterDraftInput!, $complete: CompleteCharacterWorkflowInput!) {
@@ -29,7 +36,5 @@ internal static class CharacterClient
                 complete = new { id },
             });
         Assert.DoesNotContain("message", result.ToString(), StringComparison.Ordinal);
-
-        return BookClient.ToGuid(id);
     }
 }

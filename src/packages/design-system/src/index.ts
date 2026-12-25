@@ -134,8 +134,17 @@ export {
   type ColorSwatchPickerProps,
 } from './components/forms/color-swatch-picker';
 export { Combobox, type ComboboxOption, type ComboboxProps } from './components/forms/combobox';
+export {
+  type CropArea,
+  cropAreaOf,
+  type CropSize,
+  initialCrop,
+  maxCropZoom,
+  type SquareCrop,
+} from './components/forms/crop-area';
 export { Field, type FieldProps } from './components/forms/field';
 export { type FieldControlProps, useFieldControl, useFieldLabelId } from './components/forms/field-context';
+export { ImageCropper, type ImageCropperProps } from './components/forms/image-cropper';
 export { ImagePicker, type ImagePickerProps } from './components/forms/image-picker';
 export { Input, type InputProps } from './components/forms/input';
 export { Label, type LabelProps } from './components/forms/label';

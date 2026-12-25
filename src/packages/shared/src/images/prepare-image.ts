@@ -1,3 +1,5 @@
+import { cropAreaOf, type SquareCrop } from '@lorewyrm/design-system';
+
 export const maxImageEdge = 1600;
 export const imageQuality = 0.82;
 export const acceptedImageTypes = ['image/png', 'image/jpeg', 'image/webp'];
@@ -29,17 +31,25 @@ function encode(canvas: HTMLCanvasElement, type: string): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, type, imageQuality));
 }
 
-export async function prepareImage(file: File): Promise<PreparedImage> {
+export type PrepareImageOptions = { crop?: SquareCrop; maxEdge?: number };
+
+export async function prepareImage(file: File, { crop, maxEdge }: PrepareImageOptions = {}): Promise<PreparedImage> {
   if (!acceptedImageTypes.includes(file.type)) {
     throw new Error(`Unsupported image type ${file.type}`);
   }
 
   const bitmap = await createImageBitmap(file);
-  const size = fitWithin(bitmap.width, bitmap.height);
+  const area = crop ? cropAreaOf(bitmap, crop) : null;
+  const source = area
+    ? { left: area.left, top: area.top, width: area.side, height: area.side }
+    : { left: 0, top: 0, width: bitmap.width, height: bitmap.height };
+  const size = fitWithin(source.width, source.height, maxEdge);
   const canvas = document.createElement('canvas');
   canvas.width = size.width;
   canvas.height = size.height;
-  canvas.getContext('2d')?.drawImage(bitmap, 0, 0, size.width, size.height);
+  canvas
+    .getContext('2d')
+    ?.drawImage(bitmap, source.left, source.top, source.width, source.height, 0, 0, size.width, size.height);
   bitmap.close();
 
   const webp = await encode(canvas, 'image/webp');

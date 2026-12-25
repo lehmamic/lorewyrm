@@ -14,7 +14,8 @@ A player brings a character into a campaign, where the game master sees and chan
 ## How to get to it (user POV)
 
 - Campaign, `Characters`, then `Assign my character` or `Create character`.
-- `Actions for <name>` on the card and on the page: `Change player…`, `Copy to another campaign…`, `Take out of the campaign`, `Delete`.
+- `Actions for <name>` on the card and on the page: `Avatar and cover…` (see `character-pictures.md`), `Change player…`,
+  `Copy to another campaign…`, `Take out of the campaign`, `Delete`.
 - Command bar: `Go to campaign characters`.
 
 ## Driving it with verify.ts
@@ -133,5 +134,5 @@ refused /[Nn]ot found/ mcp get_character {"characterId":"<brunaPlain>"}
 
 - `Change player…` is only there for a character that was created in this campaign, never for an assigned one.
 - A game master may change and delete the character of a player while it is in the campaign.
-- `Copy to another campaign…` is not driven. It needs a second campaign with the same rules.
+- `Copy to another campaign…` is not driven here, `character-pictures` does it.
 - `Unnamed character` needs `=`, because `Continue Unnamed character` matches too.

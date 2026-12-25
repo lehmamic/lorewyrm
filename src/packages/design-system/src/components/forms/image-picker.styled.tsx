@@ -1,4 +1,4 @@
-import { styled } from 'next-yak';
+import { css, styled } from 'next-yak';
 
 import { focusRing } from '../../styles/focus';
 
@@ -8,7 +8,7 @@ export const ImagePickerRoot = styled.div`
   gap: var(--space-4);
 `;
 
-export const ImagePreview = styled.div`
+export const ImagePreview = styled.div<{ $isRound?: boolean }>`
   display: grid;
   flex: none;
   place-items: center;
@@ -30,6 +30,14 @@ export const ImagePreview = styled.div`
     width: var(--icon-size-md);
     height: var(--icon-size-md);
   }
+
+  ${({ $isRound }) =>
+    $isRound &&
+    css`
+      width: var(--space-16);
+      aspect-ratio: 1;
+      border-radius: var(--radius-full);
+    `}
 `;
 
 export const ImagePickerBody = styled.div`

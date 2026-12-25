@@ -88,3 +88,11 @@ export const NpcLinkItem = styled.li`
     color: var(--muted);
   }
 `;
+
+export const CharacterIdentity = styled.div`
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+`;

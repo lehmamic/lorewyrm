@@ -45,29 +45,30 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 6 | [Create a world and a campaign](create-campaign.md) | wizard, dashboard | |
 | 7 | [Invite players](invite-players.md) | mail, acceptance, reduced rights, withdrawal | |
 | 8 | [Bring a character into a campaign](share-character.md) | assign, hand over, delete, leave | 1, 7 |
-| 9 | [Write and publish articles](write-articles.md) | edit, drafts, publish | 7 |
-| 10 | [Describe people of the game master](manage-npcs.md) | NPC, stat block, links, secrets | 7, 9 |
-| 11 | [Plan plots and scenes](plan-scenes.md) | plot, scene graph, transitions | 7, 9 |
-| 12 | [Make own stat blocks](own-stat-blocks.md) | copy, edit, print, delete | 7 |
-| 13 | [Find a date for a session](schedule-session.md) | date poll, votes, bell | 5, 7 |
-| 14 | [Prepare a session](prepare-session.md) | tasks, scenes, delete | 5, 7 |
-| 15 | [Write a session log](write-session-log.md) | log, secret part, diary | 5, 7 |
-| 16 | [Look something up in the compendium](browse-compendium.md) | search, filter, roll, print cards | |
-| 17 | [Assign, unlock and read a book](unlock-books.md) | licenses, reader, revoke | 7 |
-| 18 | [Change and delete a campaign](campaign-settings.md) | basics, party, rhythm, cover | |
-| 19 | [Change and remove members](manage-members.md) | decline, roles, remove | |
-| 20 | [Run a world with others](manage-world.md) | settings, wiki, readers, new owner | |
-| 21 | [Find and do things with the command bar](find-with-command-bar.md) | find, run, copy link | |
-| 22 | [Use tools beside the page](use-tools-beside-the-page.md) | panel, refresh, phone | |
-| 23 | [Lose the connection](lose-the-connection.md) | offline notice, old data, newest data once back | |
-| 24 | [Change the settings of a person](change-settings.md) | theme, language, units, sign out | |
-| 25 | [Work with an agent](work-with-an-agent.md) | MCP, the panel of the Studio, sessions, steering the app | |
-| 26 | [Update the Studio](update-the-studio.md) | check, download, notice, no restart while an agent works | |
-| 27 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, rename of an entry, trial migration | after 1 to 26 |
-| 28 | [See the theme of a rule system only in its displays](plugin-displays.md) | sheet, workflow, stat block, entry, print, dark and light | |
-| 29 | [Retire a content pack](retire-content-pack.md) | preview, retire, undo, restore, upload again, rights | 27 |
-| 30 | [Open every page](open-every-page.md) | every route in every width, print views on paper | 1 |
-| 31 | [Order the books of a campaign](order-books.md) | newest book, own order, contradictions, recalculated sheet | 1, 7, last |
+| 9 | [Give a character an avatar and a cover](character-pictures.md) | upload, crop, lists, members, fight, copy, remove, rights | 1, 7 |
+| 10 | [Write and publish articles](write-articles.md) | edit, drafts, publish | 7 |
+| 11 | [Describe people of the game master](manage-npcs.md) | NPC, stat block, links, secrets | 7, 10 |
+| 12 | [Plan plots and scenes](plan-scenes.md) | plot, scene graph, transitions | 7, 10 |
+| 13 | [Make own stat blocks](own-stat-blocks.md) | copy, edit, print, delete | 7 |
+| 14 | [Find a date for a session](schedule-session.md) | date poll, votes, bell | 5, 7 |
+| 15 | [Prepare a session](prepare-session.md) | tasks, scenes, delete | 5, 7 |
+| 16 | [Write a session log](write-session-log.md) | log, secret part, diary | 5, 7 |
+| 17 | [Look something up in the compendium](browse-compendium.md) | search, filter, roll, print cards | |
+| 18 | [Assign, unlock and read a book](unlock-books.md) | licenses, reader, revoke | 7 |
+| 19 | [Change and delete a campaign](campaign-settings.md) | basics, party, rhythm, cover | |
+| 20 | [Change and remove members](manage-members.md) | decline, roles, remove | |
+| 21 | [Run a world with others](manage-world.md) | settings, wiki, readers, new owner | |
+| 22 | [Find and do things with the command bar](find-with-command-bar.md) | find, run, copy link | |
+| 23 | [Use tools beside the page](use-tools-beside-the-page.md) | panel, refresh, phone | |
+| 24 | [Lose the connection](lose-the-connection.md) | offline notice, old data, newest data once back | |
+| 25 | [Change the settings of a person](change-settings.md) | theme, language, units, sign out | |
+| 26 | [Work with an agent](work-with-an-agent.md) | MCP, the panel of the Studio, sessions, steering the app | |
+| 27 | [Update the Studio](update-the-studio.md) | check, download, notice, no restart while an agent works | |
+| 28 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, rename of an entry, trial migration | after 1 to 27 |
+| 29 | [See the theme of a rule system only in its displays](plugin-displays.md) | sheet, workflow, stat block, entry, print, dark and light | |
+| 30 | [Retire a content pack](retire-content-pack.md) | preview, retire, undo, restore, upload again, rights | 28 |
+| 31 | [Open every page](open-every-page.md) | every route in every width, print views on paper | 1 |
+| 32 | [Order the books of a campaign](order-books.md) | newest book, own order, contradictions, recalculated sheet | 1, 7, last |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.

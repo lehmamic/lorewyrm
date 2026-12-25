@@ -645,6 +645,7 @@ describe('an NPC with a character sheet', () => {
       '36 of 40',
     );
     expect(sheet).toHaveTextContent('Level 5');
+    expect(within(sheet).getByText('VE')).toBeInTheDocument();
     expect(sheet).toHaveTextContent(/Armor Class\D*17/);
     expect(within(sheet).queryByRole('button', { name: 'Damage' })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);

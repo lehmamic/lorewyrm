@@ -40,7 +40,8 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         ArticleId? npcArticleId = null,
         IReadOnlyList<string>? aliases = null,
         MigrationHold? migrationHold = null,
-        IEnumerable<MigrationHold>? refusedMigrations = null)
+        IEnumerable<MigrationHold>? refusedMigrations = null,
+        CharacterImages? images = null)
     {
         Id = id;
         OwnerId = ownerId;
@@ -63,6 +64,7 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         Aliases = aliases ?? [];
         MigrationHold = migrationHold;
         RefusedMigrations = RefusedMigrations.Of(refusedMigrations, migrationHold);
+        Images = images ?? CharacterImages.None;
     }
 
     public UserId? OwnerId { get; private set; }
@@ -72,6 +74,8 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
     public string? Name { get; private set; }
 
     public IReadOnlyList<string> Aliases { get; private set; }
+
+    public CharacterImages Images { get; private set; }
 
     public CharacterStatus Status { get; private set; }
 
@@ -246,6 +250,14 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         UpdatedAt = now;
     }
 
+    public void ChangeImages(CharacterImages images, Instant now)
+    {
+        EnsureNotDeleted();
+
+        Images = images;
+        UpdatedAt = now;
+    }
+
     public void AssignTo(CampaignId campaignId, RuleSystemId ruleSystemId, int ruleSystemMajor, Instant now)
     {
         EnsureNotDeleted();
@@ -339,7 +351,8 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
             calculation: Calculation,
             aliases: Aliases,
             migrationHold: HoldIn(ruleSystemMajor),
-            refusedMigrations: RefusedMigrations.All);
+            refusedMigrations: RefusedMigrations.All,
+            images: Images);
     }
 
     public void Delete(Instant now)

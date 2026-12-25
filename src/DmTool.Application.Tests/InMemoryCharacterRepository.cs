@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Images;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
@@ -34,6 +35,14 @@ internal sealed class InMemoryCharacterRepository : ICharacterRepository
     public Task<IReadOnlyList<Character>> ListByOwnerAsync(UserId ownerId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Character>>(
             [.. _characters.Where(character => !character.IsDeleted && character.OwnerId == ownerId)]);
+
+    public Task<IReadOnlyList<Character>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Character>>(
+        [
+            .. _characters.Where(character => !character.IsDeleted
+                                              && (character.Images.AvatarImageId == imageId
+                                                  || character.Images.CoverImageId == imageId)),
+        ]);
 
     public Task<IReadOnlyList<CharacterMigrationCandidate>> ListMigrationCandidatesAsync(
         RuleSystemId systemId, CampaignId? campaignId, PluginVersion target, CancellationToken cancellationToken) =>

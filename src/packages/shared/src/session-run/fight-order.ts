@@ -11,6 +11,7 @@ export type Fighter = {
   id: string;
   combatantId: string | null;
   characterId: string | null;
+  avatarImageId: string | null;
   name: string;
   number: number;
   side: string;

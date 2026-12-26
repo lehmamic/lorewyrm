@@ -17,6 +17,7 @@ import { CardFields } from './card-fields';
 import { BlockedNotice, DetailAction, DetailGroupBody } from './detail-section';
 import { SectionHead } from './detail-section.styled';
 import { useSheetDetailGroups } from './details-editing-context';
+import { useSheetFeatures } from './features/sheet-features-context';
 import { SectionLabelProvider } from './section-label';
 import { shownFields } from './sheet-content';
 import { SheetField } from './sheet-field';
@@ -93,6 +94,7 @@ export function SheetSectionBody({ section, isDense = false, ...context }: Omit<
   const localize = useLocalize();
   const measures = useMeasures();
   const { groups, details } = useSheetDetailGroups();
+  const { groupedKeys } = useSheetFeatures();
   const find = useFindEntry(context.pack);
   const group = groups.get(section.id);
   const fields = shownFields(group?.others ?? section.fields, {
@@ -100,6 +102,7 @@ export function SheetSectionBody({ section, isDense = false, ...context }: Omit<
     data: context.data,
     find,
     details,
+    groupedKeys,
   });
 
   return (

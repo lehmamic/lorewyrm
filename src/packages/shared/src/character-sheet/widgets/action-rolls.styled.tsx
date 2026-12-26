@@ -13,8 +13,9 @@ export const DamageList = styled.span`
 
 export const DamagePart = styled.span`
   display: inline-flex;
+  flex-wrap: var(--damage-part-wrap, nowrap);
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
   min-width: 0;
   max-width: 100%;
 `;

@@ -11,6 +11,7 @@ import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import { valueLabel } from '../rule-engine/value-label';
 import { boundKey } from './bind-value';
+import { useSheetFeatures } from './features/sheet-features-context';
 import type { CharacterSheetData } from './use-character-sheet';
 import { AbilityWidget } from './widgets/ability-widget';
 import { ActionsWidget } from './widgets/actions-widget';
@@ -72,6 +73,7 @@ export function SheetField(props: SheetFieldProps) {
   const { field, pack, character, data } = props;
   const localize = useLocalize();
   const find = useFindEntry(pack);
+  const { groupedKeys } = useSheetFeatures();
   const Widget = widgets[field.widget];
 
   if (!Widget) {
@@ -83,6 +85,7 @@ export function SheetField(props: SheetFieldProps) {
       label={field.label ? localize(field.label) : valueLabel(pack, boundKey(field.bind), localize)}
       source={{ character, stats: data.stats }}
       find={find}
+      groupedKeys={groupedKeys}
       localize={localize}
     />
   );

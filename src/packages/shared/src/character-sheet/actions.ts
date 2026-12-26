@@ -48,14 +48,10 @@ function shownMark(mark: ActionMark, localize: Localize): ShownMark {
   return 'entry' in mark ? { label, entry: mark.entry } : { label, description: localize(mark.description) };
 }
 
-function shownAction(
-  action: SheetAction,
-  content: SheetContent,
-  localize: Localize,
-  groups: readonly ActionGroup[],
-): ShownAction {
-  const { rolls } = content.data;
-  const referenced = (action.rolls ?? []).flatMap((id) => rolls.find((roll) => roll.id === id) ?? []);
+export function joinedRolls(
+  referenced: readonly RollDescription[],
+  rolls: readonly RollDescription[],
+): Pick<ShownAction, 'checks' | 'damage'> {
   const named = referenced.filter(({ type }) => type === 'damage');
   const checks = referenced
     .filter(({ type }) => type !== 'damage')
@@ -64,14 +60,24 @@ function shownAction(
       return { roll, damage: damageInOrder(length === 1 ? damageOfOnlyCheck(named, own) : own) };
     });
   const owned = new Set(checks.flatMap(({ damage }) => damage.map(({ id }) => id)));
+  return { checks, damage: damageInOrder(named.filter(({ id }) => !owned.has(id))) };
+}
+
+function shownAction(
+  action: SheetAction,
+  content: SheetContent,
+  localize: Localize,
+  groups: readonly ActionGroup[],
+): ShownAction {
+  const { rolls } = content.data;
+  const referenced = (action.rolls ?? []).flatMap((id) => rolls.find((roll) => roll.id === id) ?? []);
   const notes = [...new Set(referenced.flatMap((roll) => roll.notes ?? []))].join(', ');
 
   return {
     id: action.id,
     name: localize(action.label),
     group: groups.find(({ id }) => id === action.group)?.id ?? null,
-    checks,
-    damage: damageInOrder(named.filter(({ id }) => !owned.has(id))),
+    ...joinedRolls(referenced, rolls),
     properties: action.properties ? localize(action.properties) : notes || null,
     description: action.description ? localize(action.description) : null,
     resource: action.resource ? resourceOf(action.resource, content) : null,

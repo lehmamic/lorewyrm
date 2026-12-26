@@ -19,7 +19,11 @@ const widgetsWithRolls: readonly SheetField['widget'][] = ['roll', 'attacks', 'a
 export function needsRolls(sections: readonly SheetSection[]): boolean {
   return sections.some((section) =>
     section.fields.some(
-      ({ widget, roll, rolls }) => widgetsWithRolls.includes(widget) || roll !== undefined || rolls !== undefined,
+      ({ widget, roll, rolls, table }) =>
+        widgetsWithRolls.includes(widget) ||
+        (widget === 'entries' && table === true) ||
+        roll !== undefined ||
+        rolls !== undefined,
     ),
   );
 }

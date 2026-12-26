@@ -1,0 +1,460 @@
+{
+  "entries": [
+    {
+      "id": "ember-choir:calling:cantor",
+      "type": "calling",
+      "name": { "en": "Cantor", "de": "Vorsänger" },
+      "description": {
+        "en": "Leads the choir that keeps the winter fires awake.",
+        "de": "Führt den Chor an, der die Winterfeuer wach hält."
+      },
+      "choices": [
+        {
+          "id": "hums",
+          "type": "pick",
+          "count": 1,
+          "from": { "types": ["verse"], "anyTags": ["circle-0"] },
+          "label": { "en": "Hum", "de": "Summton" }
+        },
+        {
+          "id": "token",
+          "type": "pick",
+          "count": 1,
+          "from": { "types": ["token"] },
+          "changeAt": ["night"],
+          "feature": "ember-choir:feature:songbook",
+          "label": { "en": "Token", "de": "Glücksbringer" }
+        }
+      ],
+      "progression": {
+        "track": "level",
+        "steps": [
+          {
+            "at": 1,
+            "grants": [
+              { "type": "entry", "entry": "ember-choir:feature:songbook" },
+              { "type": "entry", "entry": "ember-choir:feature:hearth-gift" },
+              { "type": "entry", "entry": "ember-choir:verse:hearth-song", "as": "always" }
+            ],
+            "choices": [
+              {
+                "id": "verses-first",
+                "type": "pick",
+                "count": 2,
+                "list": "verses",
+                "from": { "types": ["verse"], "anyTags": ["circle-1", "circle-2"] },
+                "changeAt": ["night"],
+                "feature": "ember-choir:feature:songbook",
+                "label": { "en": "Verses", "de": "Strophen" }
+              }
+            ]
+          },
+          {
+            "at": 2,
+            "choices": [
+              {
+                "id": "verses-second",
+                "type": "pick",
+                "count": 1,
+                "list": "verses",
+                "from": { "types": ["verse"], "anyTags": ["circle-1", "circle-2"] },
+                "changeAt": ["night"],
+                "feature": "ember-choir:feature:songbook",
+                "label": { "en": "Verses", "de": "Strophen" }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ember-choir:feature:songbook",
+      "type": "feature",
+      "name": { "en": "Songbook", "de": "Liederbuch" },
+      "description": {
+        "en": "You keep your verses in a sooty book and may mark others after a night's rest.",
+        "de": "Du sammelst deine Strophen in einem russigen Buch und darfst nach einer Nachtruhe andere anstreichen."
+      }
+    },
+    {
+      "id": "ember-choir:feature:hearth-gift",
+      "type": "feature",
+      "name": { "en": "Hearth gift", "de": "Herdgabe" },
+      "description": {
+        "en": "The hearth taught you one song of its own.",
+        "de": "Der Herd hat dich ein eigenes Lied gelehrt."
+      },
+      "grants": [{ "type": "entry", "entry": "ember-choir:verse:candle-song" }]
+    },
+    {
+      "id": "ember-choir:token:wool-scarf",
+      "type": "token",
+      "name": { "en": "Wool scarf", "de": "Wollschal" },
+      "description": { "en": "Keeps your throat warm.", "de": "Hält deinen Hals warm." }
+    },
+    {
+      "id": "ember-choir:token:brass-fork",
+      "type": "token",
+      "name": { "en": "Brass tuning fork", "de": "Messingstimmgabel" },
+      "description": { "en": "Gives you the first note.", "de": "Gibt dir den ersten Ton." }
+    },
+    {
+      "id": "ember-choir:trait:carrying",
+      "type": "trait",
+      "name": { "en": "Carrying", "de": "Weittragend" },
+      "description": {
+        "en": "The verse is heard through walls and closed doors.",
+        "de": "Die Strophe ist durch Wände und geschlossene Türen zu hören."
+      }
+    },
+    {
+      "id": "ember-choir:verse:ember-spark",
+      "type": "verse",
+      "name": { "en": "Ember spark", "de": "Glutfunke" },
+      "tags": ["circle-0"],
+      "description": {
+        "en": "A short note throws a spark at one target.",
+        "de": "**Zeit:** Aktion\n**Reichweite:** 18 m\n**Dauer:** Sofort\n\nEin kurzer Ton schleudert einen Funken auf ein Ziel."
+      },
+      "data": {
+        "circle": 0,
+        "time": "Action",
+        "range": "18 m",
+        "duration": "Instant",
+        "voices": "One voice",
+        "loud": true,
+        "rolls": [{ "type": "attack", "damage": [{ "die": "1d8", "kind": "burn" }] }]
+      }
+    },
+    {
+      "id": "ember-choir:verse:low-hum",
+      "type": "verse",
+      "name": { "en": "Low hum", "de": "Tiefes Summen" },
+      "tags": ["circle-0"],
+      "description": {
+        "en": "A quiet note that steadies your own hands.",
+        "de": "**Zeit:** Bonusaktion\n**Reichweite:** Selbst\n**Dauer:** 1 Minute\n\nEin leiser Ton, der deine Hände ruhig macht."
+      },
+      "data": {
+        "circle": 0,
+        "time": "Bonus action",
+        "range": "Self",
+        "duration": "1 minute",
+        "held": true,
+        "round": true
+      }
+    },
+    {
+      "id": "ember-choir:verse:kindling-call",
+      "type": "verse",
+      "name": { "en": "Kindling call", "de": "Zunderruf" },
+      "tags": ["circle-1"],
+      "description": {
+        "en": "A bright call hits one foe and flares up around it.",
+        "de": "**Zeit:** Aktion\n**Reichweite:** 27 m\n**Dauer:** Sofort\n\nEin heller Ruf trifft einen Gegner und lodert um ihn auf."
+      },
+      "data": {
+        "circle": 1,
+        "time": "Action",
+        "range": "27 m",
+        "duration": "Instant",
+        "voices": "One voice",
+        "rolls": [
+          { "type": "attack", "damage": [{ "die": "2d6", "kind": "burn" }] },
+          { "type": "save", "damage": [{ "die": "1d6", "kind": "burn" }] }
+        ]
+      }
+    },
+    {
+      "id": "ember-choir:verse:mending-refrain",
+      "type": "verse",
+      "name": { "en": "Mending refrain", "de": "Heilender Kehrvers" },
+      "tags": ["circle-1"],
+      "description": {
+        "en": "A warm refrain closes small wounds.",
+        "de": "**Zeit:** Aktion\n**Reichweite:** 9 m\n**Dauer:** Sofort\n\nEin warmer Kehrvers schliesst kleine Wunden."
+      },
+      "data": {
+        "circle": 1,
+        "time": "Action",
+        "range": "9 m",
+        "duration": "Instant",
+        "round": true,
+        "rolls": [{ "type": "heal", "damage": [{ "die": "2d4", "kind": "mend" }] }]
+      }
+    },
+    {
+      "id": "ember-choir:verse:quiet-watch",
+      "type": "verse",
+      "name": { "en": "Quiet watch", "de": "Stille Wacht" },
+      "tags": ["circle-1"],
+      "description": {
+        "en": "You hum while others sleep and hear every step outside.",
+        "de": "**Zeit:** 1 Minute\n**Reichweite:** 30 m\n**Dauer:** 8 Stunden\n\nDu summst, während andere schlafen, und hörst jeden Schritt draussen."
+      },
+      "data": {
+        "circle": 1,
+        "time": "1 minute",
+        "range": "30 m",
+        "duration": "8 hours",
+        "held": true
+      }
+    },
+    {
+      "id": "ember-choir:verse:five-bells",
+      "type": "verse",
+      "name": {
+        "en": "Five bells over the drowned harbour",
+        "de": "Fünf Glocken über dem versunkenen Hafen"
+      },
+      "tags": ["circle-2"],
+      "description": {
+        "en": "Five voices ring at once and shake everything near the chosen spot.",
+        "de": "**Zeit:** Aktion\n**Reichweite:** 36 m\n**Dauer:** 1 Minute\n\nFünf Stimmen läuten zugleich und erschüttern alles um den gewählten Ort."
+      },
+      "data": {
+        "circle": 2,
+        "time": "Action",
+        "range": "36 m",
+        "duration": "1 minute",
+        "voices": "Five voices",
+        "held": true,
+        "loud": true,
+        "rolls": [
+          {
+            "type": "save",
+            "damage": [
+              { "die": "1d4", "kind": "bruise" },
+              { "die": "1d4", "kind": "burn" },
+              { "die": "1d4", "kind": "frost" },
+              { "die": "1d6", "kind": "frost", "isAlternative": true },
+              { "die": "1d4", "kind": "bruise" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ember-choir:verse:hearth-song",
+      "type": "verse",
+      "name": { "en": "Hearth song", "de": "Herdlied" },
+      "description": {
+        "en": "Every cantor knows the song that lights a cold hearth.",
+        "de": "**Zeit:** Aktion\n**Reichweite:** Berührung\n**Dauer:** 1 Stunde\n\nAlle Vorsänger kennen das Lied, das einen kalten Herd entzündet."
+      },
+      "data": {
+        "circle": 1,
+        "time": "Action",
+        "range": "Touch",
+        "duration": "1 hour"
+      }
+    },
+    {
+      "id": "ember-choir:verse:candle-song",
+      "type": "verse",
+      "name": { "en": "Candle song", "de": "Kerzenlied" },
+      "description": {
+        "en": "A candle flame leaps at whoever you sing to.",
+        "de": "**Zeit:** Aktion\n**Reichweite:** 6 m\n**Dauer:** Sofort\n\nEine Kerzenflamme springt auf die Person, der du singst."
+      },
+      "data": {
+        "circle": 2,
+        "time": "Action",
+        "range": "6 m",
+        "duration": "Instant",
+        "isGift": true,
+        "rolls": [{ "type": "save", "damage": [{ "die": "3d6", "kind": "burn" }] }]
+      }
+    }
+  ],
+  "values": {
+    "level": { "label": { "en": "Level", "de": "Stufe" } },
+    "voice": { "label": { "en": "Voice", "de": "Stimme" }, "min": 0, "max": 6, "default": 3 },
+    "grit": { "label": { "en": "Grit", "de": "Mumm" }, "min": 0, "max": 6, "default": 1 },
+    "voiceAttack": { "label": { "en": "Verse attack", "de": "Strophenangriff" } },
+    "voiceDifficulty": { "label": { "en": "Verse difficulty", "de": "Strophen-SG" } },
+    "giftDifficulty": { "label": { "en": "Gift difficulty", "de": "Gaben-SG" } },
+    "breaths.first": { "label": { "en": "Breaths", "de": "Atemzüge" } },
+    "breaths.hummed": { "label": { "en": "Hummed breath", "de": "Gesummter Atemzug" } },
+    "breaths.second": { "label": { "en": "Deep breaths", "de": "Tiefe Atemzüge" } },
+    "breaths.third": { "label": { "en": "Last breath", "de": "Letzter Atemzug" } },
+    "gifts.candle": { "label": { "en": "Candle song", "de": "Kerzenlied" } },
+    "lozenges": { "label": { "en": "Honey lozenges", "de": "Honigpastillen" } }
+  },
+  "sheet": {
+    "actionGroups": [{ "id": "action", "label": { "en": "Action", "de": "Aktion" } }],
+    "rests": [
+      {
+        "id": "breather",
+        "label": { "en": "Breather", "de": "Verschnaufpause" },
+        "recharge": ["breather"]
+      },
+      {
+        "id": "night",
+        "label": { "en": "Night's rest", "de": "Nachtruhe" },
+        "recharge": ["breather", "night"]
+      }
+    ],
+    "tabs": [
+      { "id": "verses", "label": { "en": "Verses", "de": "Strophen" } },
+      { "id": "deeds", "label": { "en": "Deeds", "de": "Taten" } },
+      { "id": "gifts", "label": { "en": "Features", "de": "Merkmale" } }
+    ],
+    "sections": [
+      {
+        "id": "abilities",
+        "label": { "en": "Abilities", "de": "Fähigkeiten" },
+        "layout": "grid",
+        "fields": [
+          { "id": "voice", "widget": "stat", "bind": "values.voice" },
+          { "id": "grit", "widget": "stat", "bind": "values.grit" }
+        ]
+      },
+      {
+        "id": "breaths",
+        "label": { "en": "Breaths", "de": "Atemzüge" },
+        "layout": "list",
+        "fields": [{ "id": "breaths", "widget": "resource-list", "bind": "resources.breaths", "hideEmpty": true }]
+      },
+      {
+        "id": "stores",
+        "label": { "en": "Stores", "de": "Vorräte" },
+        "layout": "list",
+        "fields": [{ "id": "stores", "widget": "resource-list", "bind": "resources" }]
+      },
+      {
+        "id": "singing",
+        "label": { "en": "Singing", "de": "Gesang" },
+        "tab": "verses",
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "voice-modifier",
+            "label": { "en": "Modifier", "de": "Modifikator" },
+            "widget": "stat",
+            "bind": "texts.voiceModifier"
+          },
+          {
+            "id": "voice-attack",
+            "widget": "stat",
+            "bind": "values.voiceAttack",
+            "roll": "voice-attack",
+            "edit": "override"
+          },
+          { "id": "voice-difficulty", "widget": "stat", "bind": "values.voiceDifficulty", "edit": "override" },
+          {
+            "id": "gift-modifier",
+            "label": { "en": "Gift modifier", "de": "Gabenmodifikator" },
+            "widget": "stat",
+            "bind": "texts.giftModifier"
+          },
+          { "id": "gift-difficulty", "widget": "stat", "bind": "values.giftDifficulty" }
+        ]
+      },
+      {
+        "id": "verses",
+        "label": { "en": "Verses", "de": "Strophen" },
+        "tab": "verses",
+        "layout": "list",
+        "fields": [
+          {
+            "id": "verses",
+            "label": { "en": "Verses", "de": "Strophen" },
+            "widget": "entries",
+            "bind": "entries:verse",
+            "from": { "types": ["verse"] },
+            "table": true,
+            "roleLabels": { "always": { "en": "always ready", "de": "immer bereit" } }
+          }
+        ]
+      },
+      {
+        "id": "deeds",
+        "label": { "en": "Actions", "de": "Aktionen" },
+        "tab": "deeds",
+        "layout": "list",
+        "fields": [{ "id": "actions", "widget": "actions", "bind": "actions" }]
+      },
+      {
+        "id": "gifts",
+        "label": { "en": "Gifts", "de": "Gaben" },
+        "tab": "gifts",
+        "layout": "list",
+        "fields": [
+          {
+            "id": "features",
+            "label": { "en": "Features", "de": "Merkmale" },
+            "widget": "entries",
+            "bind": "entries:feature"
+          }
+        ]
+      }
+    ]
+  },
+  "entryViews": {
+    "verse": {
+      "facts": [
+        { "id": "level", "label": { "en": "Circle", "de": "Kreis" }, "path": "circle" },
+        { "id": "castingTime", "label": { "en": "Time", "de": "Zeit" }, "path": "time" },
+        { "id": "range", "label": { "en": "Range", "de": "Reichweite" }, "path": "range" },
+        { "id": "duration", "label": { "en": "Duration", "de": "Dauer" }, "path": "duration" },
+        { "id": "voices", "label": { "en": "Voices", "de": "Stimmen" }, "path": "voices" }
+      ],
+      "badges": [
+        {
+          "id": "held",
+          "label": { "en": "Held", "de": "Gehalten" },
+          "path": "held",
+          "description": {
+            "en": "Ends when you stop singing it or take a heavy hit.",
+            "de": "Endet, wenn du aufhörst zu singen oder schwer getroffen wirst."
+          }
+        },
+        {
+          "id": "loud",
+          "label": { "en": "Carrying", "de": "Weittragend" },
+          "path": "loud",
+          "entry": "ember-choir:trait:carrying"
+        },
+        { "id": "round", "label": { "en": "Round", "de": "Kanon" }, "path": "round" }
+      ]
+    }
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": { "en": "Join the choir", "de": "Dem Chor beitreten" },
+      "steps": [
+        {
+          "id": "calling",
+          "kind": "select-entry",
+          "label": { "en": "Calling", "de": "Berufung" },
+          "entries": { "types": ["calling"] }
+        },
+        { "id": "verses", "kind": "choices", "label": { "en": "Verses", "de": "Strophen" } },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": { "en": "Review", "de": "Übersicht" },
+          "values": ["voice", "grit"]
+        }
+      ]
+    },
+    {
+      "id": "level-up",
+      "kind": "advance",
+      "label": { "en": "Level up", "de": "Stufenaufstieg" },
+      "when": { "not": { "value": "level", "min": 3 } },
+      "steps": [
+        { "id": "new-verses", "kind": "choices", "label": { "en": "New verses", "de": "Neue Strophen" } },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": { "en": "Review", "de": "Übersicht" },
+          "values": ["voice", "grit"]
+        }
+      ]
+    }
+  ]
+}

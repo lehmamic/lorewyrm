@@ -1,0 +1,265 @@
+[
+  {
+    "name": "a cantor without verses of their own still has every breath",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "ember-choir",
+      "level": 1,
+      "values": {},
+      "choices": {},
+      "entries": [{ "id": "ember-choir:calling:cantor" }]
+    },
+    "expected": {
+      "values": { "level": 1, "voice": 3, "grit": 1, "voiceAttack": 5, "voiceDifficulty": 13, "giftDifficulty": 11 },
+      "resources": {
+        "breaths.first": { "max": 2, "recharge": "night" },
+        "breaths.hummed": { "max": 1, "recharge": "breather" },
+        "breaths.second": { "max": 2, "recharge": "night" },
+        "breaths.third": { "max": 1, "recharge": "night" },
+        "gifts.candle": { "max": 1, "recharge": "breather" },
+        "lozenges": { "max": 3, "recharge": "night" }
+      },
+      "texts": {
+        "voiceModifier": { "en": "+3 (VOX)", "de": "+3 (STI)" },
+        "giftModifier": { "en": "+1 (GRIT)", "de": "+1 (MUM)" }
+      },
+      "entries": [
+        { "id": "ember-choir:calling:cantor" },
+        { "id": "ember-choir:feature:songbook", "group": "gifts" },
+        { "id": "ember-choir:feature:hearth-gift", "group": "gifts" },
+        { "id": "ember-choir:verse:hearth-song", "roles": ["always"], "group": "verse-1" },
+        { "id": "ember-choir:verse:candle-song", "group": "verse-2" }
+      ],
+      "groups": [
+        { "id": "hums", "label": { "en": "Hums", "de": "Summtöne" } },
+        {
+          "id": "verse-1",
+          "label": { "en": "1st verse", "de": "1. Strophe" },
+          "resources": ["breaths.first", "breaths.hummed"]
+        },
+        { "id": "verse-2", "label": { "en": "2nd verse", "de": "2. Strophe" }, "resources": ["breaths.second"] },
+        { "id": "verse-3", "label": { "en": "3rd verse", "de": "3. Strophe" }, "resources": ["breaths.third"] },
+        { "id": "gifts", "label": { "en": "Gifts", "de": "Gaben" } }
+      ],
+      "actions": [
+        {
+          "id": "candle-song",
+          "label": { "en": "Candle song", "de": "Kerzenlied" },
+          "group": "action",
+          "resource": "gifts.candle",
+          "entry": "ember-choir:verse:candle-song"
+        }
+      ]
+    }
+  },
+  {
+    "name": "describes attack and save, healing and five damages with the changed attack and difficulty",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "ember-choir",
+        "level": 2,
+        "values": { "voice": 3, "grit": 1 },
+        "choices": {
+          "ember-choir:calling:cantor#verses-first": {
+            "entries": ["ember-choir:verse:kindling-call", "ember-choir:verse:mending-refrain"]
+          },
+          "ember-choir:calling:cantor#verses-second": { "entries": ["ember-choir:verse:five-bells"] }
+        },
+        "entries": [{ "id": "ember-choir:calling:cantor" }],
+        "play": { "overrides": { "voiceAttack": 7, "voiceDifficulty": 15 } }
+      }
+    },
+    "expected": [
+      {
+        "id": "voice-attack",
+        "type": "attack",
+        "label": "Verse attack",
+        "modifier": 7,
+        "dice": "1d20+7",
+        "text": "+7"
+      },
+      {
+        "id": "kindling-call-attack",
+        "entry": "ember-choir:verse:kindling-call",
+        "label": "Kindling call",
+        "type": "attack",
+        "dice": "1d20+7",
+        "modifier": 7,
+        "text": "+7",
+        "damage": [
+          {
+            "id": "kindling-call-attack-damage-1",
+            "type": "damage",
+            "entry": "ember-choir:verse:kindling-call",
+            "dice": "2d6",
+            "damageType": "fire",
+            "text": "2d6"
+          }
+        ]
+      },
+      {
+        "id": "kindling-call-save",
+        "entry": "ember-choir:verse:kindling-call",
+        "label": "Kindling call",
+        "type": "save",
+        "difficulty": 15,
+        "stat": "Grit",
+        "onSuccess": "half",
+        "text": "DC 15 Grit",
+        "damage": [
+          {
+            "id": "kindling-call-save-damage-1",
+            "type": "damage",
+            "entry": "ember-choir:verse:kindling-call",
+            "dice": "1d6",
+            "damageType": "fire",
+            "text": "1d6"
+          }
+        ]
+      },
+      {
+        "id": "mending-refrain-heal",
+        "entry": "ember-choir:verse:mending-refrain",
+        "label": "Mending refrain",
+        "type": "damage",
+        "dice": "2d4",
+        "damageType": "healing",
+        "text": "2d4"
+      },
+      {
+        "id": "five-bells-save",
+        "entry": "ember-choir:verse:five-bells",
+        "label": "Five bells over the drowned harbour",
+        "type": "save",
+        "difficulty": 15,
+        "stat": "Grit",
+        "onSuccess": "half",
+        "text": "DC 15 Grit",
+        "damage": [
+          {
+            "id": "five-bells-save-damage-1",
+            "type": "damage",
+            "entry": "ember-choir:verse:five-bells",
+            "dice": "1d4",
+            "damageType": "bludgeoning",
+            "text": "1d4"
+          },
+          {
+            "id": "five-bells-save-damage-2",
+            "type": "damage",
+            "entry": "ember-choir:verse:five-bells",
+            "dice": "1d4",
+            "damageType": "fire",
+            "text": "1d4"
+          },
+          {
+            "id": "five-bells-save-damage-3",
+            "type": "damage",
+            "entry": "ember-choir:verse:five-bells",
+            "dice": "1d4",
+            "damageType": "cold",
+            "text": "1d4"
+          },
+          {
+            "id": "five-bells-save-damage-4",
+            "type": "damage",
+            "entry": "ember-choir:verse:five-bells",
+            "dice": "1d6",
+            "damageType": "cold",
+            "text": "1d6",
+            "alternative": true,
+            "label": "Outdoors"
+          },
+          {
+            "id": "five-bells-save-damage-5",
+            "type": "damage",
+            "entry": "ember-choir:verse:five-bells",
+            "dice": "1d4",
+            "damageType": "bludgeoning",
+            "text": "1d4"
+          }
+        ]
+      },
+      {
+        "id": "candle-song-save",
+        "entry": "ember-choir:verse:candle-song",
+        "label": "Candle song",
+        "type": "save",
+        "difficulty": 11,
+        "stat": "Grit",
+        "onSuccess": "half",
+        "text": "DC 11 Grit",
+        "damage": [
+          {
+            "id": "candle-song-save-damage-1",
+            "type": "damage",
+            "entry": "ember-choir:verse:candle-song",
+            "dice": "3d6",
+            "damageType": "fire",
+            "text": "3d6"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a check of 1d20 is a success from 10",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": { "roll": { "id": "breath", "type": "check", "stat": "voice" } },
+    "expected": {
+      "type": "check",
+      "total": 8,
+      "dice": [{ "sides": 20, "value": 8, "kept": true }],
+      "outcome": "failure"
+    }
+  },
+  {
+    "name": "a cantor with a hum, a token and two verses is complete",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "step": "verses",
+      "character": {
+        "systemId": "ember-choir",
+        "level": 1,
+        "values": {},
+        "choices": {
+          "ember-choir:calling:cantor#hums": { "entries": ["ember-choir:verse:ember-spark"] },
+          "ember-choir:calling:cantor#token": { "entries": ["ember-choir:token:wool-scarf"] },
+          "ember-choir:calling:cantor#verses-first": {
+            "entries": ["ember-choir:verse:kindling-call", "ember-choir:verse:mending-refrain"]
+          }
+        },
+        "entries": [{ "id": "ember-choir:calling:cantor" }]
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "a verse chosen at both levels is refused",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "step": "new-verses",
+      "character": {
+        "systemId": "ember-choir",
+        "level": 2,
+        "values": {},
+        "choices": {
+          "ember-choir:calling:cantor#hums": { "entries": ["ember-choir:verse:low-hum"] },
+          "ember-choir:calling:cantor#token": { "entries": ["ember-choir:token:wool-scarf"] },
+          "ember-choir:calling:cantor#verses-first": {
+            "entries": ["ember-choir:verse:quiet-watch", "ember-choir:verse:mending-refrain"]
+          },
+          "ember-choir:calling:cantor#verses-second": { "entries": ["ember-choir:verse:quiet-watch"] }
+        },
+        "entries": [{ "id": "ember-choir:calling:cantor" }]
+      }
+    },
+    "expected": [{ "code": "repeated-verse", "message": "Choose each verse only once." }]
+  }
+]

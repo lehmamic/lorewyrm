@@ -13,14 +13,18 @@ const sheet = (field: Partial<SheetField>): SheetSection[] => [
 ];
 
 describe('needsRolls', () => {
-  it.each<Partial<SheetField>>([{ roll: 'wit' }, { rolls: ['wit'] }, { widget: 'attacks' }])(
-    'asks for the rolls of a sheet with the field %o',
-    (field) => {
-      expect(needsRolls(sheet(field))).toBe(true);
-    },
-  );
+  it.each<Partial<SheetField>>([
+    { roll: 'wit' },
+    { rolls: ['wit'] },
+    { widget: 'attacks' },
+    { widget: 'entries', table: true },
+  ])('asks for the rolls of a sheet with the field %o', (field) => {
+    expect(needsRolls(sheet(field))).toBe(true);
+  });
 
   it('asks for none without a roll', () => {
     expect(needsRolls(sheet({}))).toBe(false);
+    expect(needsRolls(sheet({ widget: 'entries', table: false }))).toBe(false);
+    expect(needsRolls(sheet({ widget: 'entries' }))).toBe(false);
   });
 });

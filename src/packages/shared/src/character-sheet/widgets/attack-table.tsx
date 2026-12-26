@@ -7,6 +7,8 @@ import type { DerivedStats, PluginPack } from '@lorewyrm/plugin-api';
 import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
 import type { ShownAction } from '../actions';
+import type { EntryTableRow } from '../entry-table';
+import { BookNotAvailable } from '../features/list-picks';
 import { DamageRolls, HitRoll, useActionRolls } from './action-rolls';
 import { ActionPropertyList, ActionTitle } from './action-texts';
 import { ActionText } from './actions-widget.styled';
@@ -14,40 +16,64 @@ import {
   AttackCell,
   AttackDetails,
   AttackName,
+  AttackOrigin,
   AttackProperties,
   AttackRange,
   AttackRow,
   AttackTableArea,
   AttackTableHead,
   AttackTableRoot,
+  AttackTime,
+  EntryUses,
 } from './attack-table.styled';
+import { type EntryColumnId as ColumnId, sharedColumns } from './entry-columns';
 import { ResourceUses } from './resource-uses';
+import { missingValue } from './widget-props';
 
-type ColumnId = 'name' | 'range' | 'hit' | 'damage' | 'properties';
+const actionColumns: ColumnId[] = ['name', 'range', 'hit', 'damage', 'properties'];
+const entryColumns: ColumnId[] = ['name', 'time', 'range', 'hit', 'damage', 'properties'];
 
 type Line = { key: string } & Partial<Record<ColumnId, ReactNode>>;
 
-type AttackRowsProps = { action: ShownAction; columns: ColumnId[] } & Pick<AttackTableProps, 'pack' | 'values'>;
+type AttackRowsProps = {
+  action: ShownAction;
+  entry: { row: EntryTableRow; origin: ReactNode } | null;
+  columns: ColumnId[];
+} & Pick<AttackTableProps, 'pack' | 'values'>;
 
-function AttackRows({ action, columns, pack, values }: AttackRowsProps) {
+function AttackRows({ action, entry, columns, pack, values }: AttackRowsProps) {
   const { t } = useLingui();
   const measures = useMeasures();
   const nameId = useId();
-  const { lines, damage } = useActionRolls(action);
+  const { lines, damage } = useActionRolls(action, entry !== null);
   const [only] = lines.length === 1 ? lines : [];
   const hasProperties = action.properties !== null || action.marks.length > 0;
   const damageCell = (rolls: typeof damage, circumstance?: (typeof damage)[number]['roll']['circumstance']) =>
-    rolls.length > 0 && <DamageRolls damage={rolls} circumstance={circumstance} />;
+    rolls.length > 0 ? <DamageRolls damage={rolls} circumstance={circumstance} /> : entry && missingValue;
+  const firstDamage = () => {
+    if (only) {
+      return damageCell([...only.damage, ...damage], only.hit.roll.circumstance);
+    }
+    return entry && lines.length === 0 && damageCell(damage);
+  };
+  const uses = entry ? entry.row.uses : action.resource ? [action.resource] : [];
   const first: Line = {
     key: 'action',
     name: (
       <AttackName>
         <ActionTitle action={action} nameId={nameId} />
+        {entry?.origin && <AttackOrigin>{entry.origin}</AttackOrigin>}
+        {entry?.row.isLocked && (
+          <AttackOrigin>
+            <BookNotAvailable />
+          </AttackOrigin>
+        )}
       </AttackName>
     ),
+    time: entry?.row.time && <AttackTime>{measures.text(entry.row.time)}</AttackTime>,
     range: action.range && <AttackRange>{measures.text(action.range)}</AttackRange>,
     hit: only && <HitRoll {...only.hit} />,
-    damage: only && damageCell([...only.damage, ...damage], only.hit.roll.circumstance),
+    damage: firstDamage(),
     properties: hasProperties && (
       <AttackProperties>
         <ActionPropertyList action={action} />
@@ -62,10 +88,13 @@ function AttackRows({ action, columns, pack, values }: AttackRowsProps) {
         hit: <HitRoll {...line.hit} />,
         damage: damageCell(line.damage, line.hit.roll.circumstance),
       }));
-  const unowned: Line[] = damage.length > 0 ? [{ key: 'damage', name: t`Damage`, damage: damageCell(damage) }] : [];
+  const hasUnowned = damage.length > 0 && !only && !(entry && lines.length === 0);
+  const unowned: Line[] = hasUnowned
+    ? [{ key: 'damage', name: entry ? t`Effect` : t`Damage`, damage: damageCell(damage) }]
+    : [];
   return (
-    <TableBody role="rowgroup">
-      {[first, ...checks, ...(only ? [] : unowned)].map((line) => (
+    <TableBody role="rowgroup" data-entry={entry ? true : undefined}>
+      {[first, ...checks, ...unowned].map((line) => (
         <AttackRow key={line.key} role="row" data-action={line.key === 'action' || undefined}>
           {columns.map((column) => (
             <AttackCell
@@ -79,7 +108,7 @@ function AttackRows({ action, columns, pack, values }: AttackRowsProps) {
           ))}
         </AttackRow>
       ))}
-      {(action.description || action.resource) && (
+      {(action.description || uses.length > 0) && (
         <AttackRow role="row" data-details>
           <AttackCell role="cell" colSpan={columns.length} data-column="details">
             <AttackDetails>
@@ -88,7 +117,10 @@ function AttackRows({ action, columns, pack, values }: AttackRowsProps) {
                   <PluginText self={action.entry ?? undefined}>{measures.text(action.description)}</PluginText>
                 </ActionText>
               )}
-              {action.resource && <ResourceUses pack={pack} values={values} resource={action.resource} />}
+              {uses.map((resource) => {
+                const marks = <ResourceUses key={resource.key} pack={pack} values={values} resource={resource} />;
+                return entry ? <EntryUses key={resource.key}>{marks}</EntryUses> : marks;
+              })}
             </AttackDetails>
           </AttackCell>
         </AttackRow>
@@ -99,32 +131,56 @@ function AttackRows({ action, columns, pack, values }: AttackRowsProps) {
 
 type AttackTableProps = {
   label: string;
-  actions: ShownAction[];
   pack: PluginPack;
   values: DerivedStats['values'];
-};
+} & (
+  | { kind?: 'actions'; actions: ShownAction[] }
+  | {
+      kind: 'entries';
+      actions: EntryTableRow[];
+      fieldRows: readonly EntryTableRow[];
+      originOf: (row: EntryTableRow) => ReactNode;
+    }
+);
 
 // Why: the explicit roles keep the table semantics where the rows are stacked with CSS on a narrow sheet.
-export function AttackTable({ label, actions, pack, values }: AttackTableProps) {
+export function AttackTable(props: AttackTableProps) {
+  const { label, pack, values } = props;
   const { t } = useLingui();
+  const measures = useMeasures();
+  const isEntries = props.kind === 'entries';
   const titles: Record<ColumnId, string> = {
     name: t`Name`,
+    time: t({ message: 'Time', context: 'entries' }),
     range: t({ message: 'Range', context: 'actions' }),
-    hit: t({ message: 'Hit', context: 'actions' }),
-    damage: t`Damage`,
-    properties: t`Properties`,
+    hit: isEntries ? t`Hit or DC` : t({ message: 'Hit', context: 'actions' }),
+    damage: isEntries ? t`Effect` : t`Damage`,
+    properties: isEntries ? t`Notes` : t`Properties`,
   };
+  const measured = props.kind === 'entries' ? props.fieldRows : props.actions;
+  const hasDamage = measured.some(
+    ({ checks, damage }) => damage.length > 0 || checks.some((check) => check.damage.length > 0),
+  );
   const filled: Record<ColumnId, boolean> = {
     name: true,
-    range: actions.some(({ range }) => range !== null),
-    hit: actions.some(({ checks }) => checks.length > 0),
-    damage: actions.some(({ checks, damage }) => damage.length > 0 || checks.some((check) => check.damage.length > 0)),
-    properties: actions.some(({ properties, marks }) => properties !== null || marks.length > 0),
+    time: props.kind === 'entries' && props.fieldRows.some(({ time }) => time !== null),
+    range: measured.some(({ range }) => range !== null),
+    hit: measured.some(({ checks }) => checks.length > 0),
+    damage: isEntries || hasDamage,
+    properties: measured.some(({ properties, marks }) => properties !== null || marks.length > 0),
   };
-  const columns = (Object.keys(titles) as ColumnId[]).filter((column) => filled[column]);
+  const columns = (isEntries ? entryColumns : actionColumns).filter((column) => filled[column]);
+  const shared =
+    props.kind === 'entries'
+      ? sharedColumns({ columns, titles, rows: props.fieldRows, text: (value) => measures.text(value) })
+      : null;
+  const rows =
+    props.kind === 'entries'
+      ? props.actions.map((row) => ({ action: row, entry: { row, origin: props.originOf(row) } }))
+      : props.actions.map((action) => ({ action, entry: null }));
 
   return (
-    <AttackTableArea>
+    <AttackTableArea $tracks={shared?.tracks} $width={shared?.width}>
       <AttackTableRoot role="table" aria-label={label}>
         <AttackTableHead role="rowgroup">
           <TableRow role="row">
@@ -135,8 +191,8 @@ export function AttackTable({ label, actions, pack, values }: AttackTableProps) 
             ))}
           </TableRow>
         </AttackTableHead>
-        {actions.map((action) => (
-          <AttackRows key={action.id} action={action} columns={columns} pack={pack} values={values} />
+        {rows.map(({ action, entry }) => (
+          <AttackRows key={action.id} action={action} entry={entry} columns={columns} pack={pack} values={values} />
         ))}
       </AttackTableRoot>
     </AttackTableArea>

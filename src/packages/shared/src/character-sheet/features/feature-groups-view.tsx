@@ -1,16 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
 
 import { FilteredGroups } from '@lorewyrm/design-system';
-import { type Entry, type TracedEntry, traceEntries } from '@lorewyrm/plugin-api';
 
 import type { ChosenList } from '../../features/chosen-lists';
 import { EntryOriginText } from '../../features/entry-origin-text';
-import { type EntryGroup, originOf, resourceKeysOf } from '../../features/feature-groups';
+import { type EntryGroup, resourceKeysOf } from '../../features/feature-groups';
 import { FeatureRow } from '../../features/feature-row';
 import { FeatureList, UsesSlot } from '../../features/feature-row.styled';
 import { EntryName } from '../../links/entry-name';
 import { useMeasures } from '../../measures/use-measures';
-import { valueLabel } from '../../rule-engine/value-label';
 import { resourceOf, type ShownEntry } from '../sheet-content';
 import { ResourceUses } from '../widgets/resource-uses';
 import type { WidgetProps } from '../widgets/widget-props';
@@ -18,42 +16,28 @@ import { ChoiceRows } from './choice-rows';
 import { useEntryMarks } from './entry-marks';
 import { ListPicks, useIsLocked } from './list-picks';
 import { useSheetFeatures } from './sheet-features-context';
+import { type ShownOrigin, useEntryOrigin } from './use-entry-origin';
 
-type FeatureProps = WidgetProps & { shown: ShownEntry; traced: TracedEntry | undefined };
+type FeatureProps = WidgetProps & { shown: ShownEntry; origin: ShownOrigin | null };
 
-function Feature({ shown: { id, entry }, traced, ...props }: FeatureProps) {
+function Feature({ shown: { id, entry }, origin, ...props }: FeatureProps) {
   const { pack, character, data, localize, find } = props;
-  const { t } = useLingui();
   const measures = useMeasures();
   const { lists } = useSheetFeatures();
   const marksOf = useEntryMarks(props);
   const isLocked = useIsLocked()(id);
   const name = entry ? localize(entry.name) : id;
-  const origin = traced && originOf(traced);
 
   const resources = resourceKeysOf(id, data.stats.actions, find).flatMap(
     (key) => resourceOf(key, { character, data, find }) ?? [],
   );
-
-  const originText = () => {
-    if (origin?.kind !== 'entry') {
-      return null;
-    }
-    const from: Entry | null = find(origin.entryId);
-    const { step } = origin;
-    const level = step?.at;
-    const detail =
-      step &&
-      (step.track === 'level' ? t`Level ${level}` : `${valueLabel(pack, step.track, localize)} ${String(level)}`);
-    return <EntryOriginText from={from ? localize(from.name) : origin.entryId} detail={detail} />;
-  };
 
   return (
     <FeatureRow
       entryId={id}
       name={entry ? <EntryName entryId={id}>{name}</EntryName> : name}
       marks={marksOf(id)}
-      origin={originText()}
+      origin={origin && <EntryOriginText from={origin.from} detail={origin.detail} />}
       text={!isLocked && entry?.description ? measures.text(localize(entry.description)) : null}
     >
       {resources.length > 0 && (
@@ -79,10 +63,10 @@ type FeatureGroupsViewProps = WidgetProps & {
 };
 
 export function FeatureGroupsView({ groups, entries, loose, ...props }: FeatureGroupsViewProps) {
-  const { pack, character, localize, find } = props;
+  const { pack, character, localize } = props;
   const { t } = useLingui();
   const { filter, onFilterChange, level } = useSheetFeatures();
-  const traced = new Map(traceEntries(character, find).map((one) => [one.id, one]));
+  const originOf = useEntryOrigin(props);
   const byId = new Map(entries.map((one) => [one.id, one]));
 
   return (
@@ -94,7 +78,7 @@ export function FeatureGroupsView({ groups, entries, loose, ...props }: FeatureG
           content: (
             <FeatureList>
               {group.entryIds.map((id) => (
-                <Feature key={id} {...props} shown={byId.get(id)!} traced={traced.get(id)} />
+                <Feature key={id} {...props} shown={byId.get(id)!} origin={originOf(id)} />
               ))}
             </FeatureList>
           ),

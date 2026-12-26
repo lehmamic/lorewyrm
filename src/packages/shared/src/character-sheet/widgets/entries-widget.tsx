@@ -4,7 +4,7 @@ import { Text } from '@lorewyrm/design-system';
 import type { Entry } from '@lorewyrm/plugin-api';
 
 import { useFindAddition } from '../../characters/additions-context';
-import type { EntryFact } from '../../compendium/entry-fact';
+import { type EntryFact, isSameFact } from '../../compendium/entry-fact';
 import { splitDescription } from '../../compendium/split-description';
 import { groupedEntries } from '../../features/feature-groups';
 import { featureRows } from '../../features/feature-rows';
@@ -13,6 +13,7 @@ import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
 import { useChoiceChanges } from '../choice-changes-context';
+import { isEntryTable } from '../entry-table';
 import { useEntryMarks } from '../features/entry-marks';
 import { FeatureGroupsView } from '../features/feature-groups-view';
 import { useIsLocked } from '../features/list-picks';
@@ -20,6 +21,7 @@ import { canGroup } from '../features/loose-choices';
 import { useSheetFeatures } from '../features/sheet-features-context';
 import { shownEntries, type ShownEntry } from '../sheet-content';
 import { EntryGroup, EntryList, EntryName as NameCell, EntryRow, FieldLabel } from '../sheet-field.styled';
+import { EntryTableWidget } from './entry-table-widget';
 import { Labelled } from './labelled';
 import { SheetTable } from './sheet-table';
 import { missingValue, type WidgetProps } from './widget-props';
@@ -29,8 +31,6 @@ function factsOf(entry: Entry | null, count: number, localize: Localize): EntryF
     ? splitDescription(localize(entry.description), { dropTables: false }).facts.slice(0, count)
     : [];
 }
-
-const isSameFact = (left: string, right: string) => left.startsWith(right) || right.startsWith(left);
 
 function columnsOf(facts: readonly EntryFact[][]): string[] {
   return facts.flat().reduce<string[]>((columns, { label }) => {
@@ -48,9 +48,12 @@ export function EntriesWidget(props: WidgetProps) {
   const measures = useMeasures();
   const findAddition = useFindAddition();
   const marksOf = useEntryMarks(props);
-  const { isPrinting, lists, looseInFields } = useSheetFeatures();
+  const { isPrinting, lists, tableLists, looseInFields } = useSheetFeatures();
   const { changeable } = useChoiceChanges();
   const isLocked = useIsLocked();
+  if (!isDense && isEntryTable(field, data.stats)) {
+    return <EntryTableWidget {...props} />;
+  }
   const entries = shownEntries(field, props);
   const ids = entries.map(({ id }) => id);
 
@@ -115,7 +118,11 @@ export function EntriesWidget(props: WidgetProps) {
     );
   }
   if (!isDense && !isPrinting && canGroup(field, ids, props)) {
-    const rows = featureRows(ids, data.stats, character.choices, { lists, changeable, isLocked });
+    const rows = featureRows(ids, data.stats, character.choices, {
+      lists,
+      changeable: changeable.filter((one) => !tableLists.includes(one)),
+      isLocked,
+    });
     return (
       <Labelled label={label}>
         <FeatureGroupsView

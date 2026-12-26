@@ -650,6 +650,10 @@ msgstr "Vom Besitzer hinzugefügt"
 msgid "Added damage"
 msgstr "Zusätzlicher Schaden"
 
+#: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
+msgid "Added effect"
+msgstr "Zusätzliche Wirkung"
+
 #: src/packages/shared/src/characters/character-additions.tsx
 msgid "Added entries"
 msgstr "Zusätzliche Einträge"
@@ -681,6 +685,7 @@ msgstr "alles"
 #: src/packages/shared/src/character-sheet/detail-panel.tsx
 #: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/entry-table-widget.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "All"
 msgstr "Alle"
@@ -758,6 +763,10 @@ msgstr "Hast du schon"
 #: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
 msgid "Alternative damage"
 msgstr "Alternativer Schaden"
+
+#: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
+msgid "Alternative effect"
+msgstr "Alternative Wirkung"
 
 #: src/packages/shared/src/character-sheet/widgets/general-actions.tsx
 msgid "Always available:"
@@ -2082,6 +2091,11 @@ msgstr "Übergang bearbeiten"
 msgid "Editor mode"
 msgstr "Editormodus"
 
+#: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
+msgid "Effect"
+msgstr "Wirkung"
+
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Email"
 msgstr "E-Mail"
@@ -2313,6 +2327,10 @@ msgstr "Fülle alle Werte selbst aus."
 #: src/packages/shared/src/statblocks/statblock-list.tsx
 msgid "Filter"
 msgstr "Filtern"
+
+#: src/packages/shared/src/character-sheet/widgets/entry-table-widget.tsx
+msgid "Filter {label}"
+msgstr "{label} filtern"
 
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 msgid "Filter actions"
@@ -2662,6 +2680,10 @@ msgctxt "actions"
 msgid "Hit"
 msgstr "Treffer"
 
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
+msgid "Hit or DC"
+msgstr "Treffer oder SG"
+
 #: src/packages/shared/src/compendium/use-entry-view.ts
 msgid "Hit points"
 msgstr "Trefferpunkte"
@@ -2951,7 +2973,7 @@ msgstr "Letter"
 msgid "Level"
 msgstr "Grad"
 
-#: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
+#: src/packages/shared/src/character-sheet/features/use-entry-origin.ts
 #: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 #: src/packages/shared/src/encounters/encounter-party.tsx
@@ -3879,6 +3901,7 @@ msgstr "Notiz"
 msgid "Note what you want to prepare before the session."
 msgstr "Notiere, was du vor der Session vorbereiten willst."
 
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/print/sheet/print-attacks.tsx
 #: src/packages/shared/src/print/sheet/print-spells.tsx
@@ -3925,6 +3948,10 @@ msgstr "Nichts gefunden. Durchsucht werden nur Bücher, die in dieser Kampagne f
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Nothing found. Try another name."
 msgstr "Nichts gefunden. Versuche einen anderen Namen."
+
+#: src/packages/shared/src/character-sheet/widgets/entry-table-widget.tsx
+msgid "Nothing here yet"
+msgstr "Noch nichts vorhanden"
 
 #: src/packages/shared/src/characters/migration-hold-alert.tsx
 msgid "Nothing is lost. You can go on playing with the stored values. Level-up and other changes are locked until another version of the rules is installed, then the character is converted again."
@@ -4256,6 +4283,11 @@ msgstr "Sonstiges"
 msgctxt "actions"
 msgid "Other"
 msgstr "Andere"
+
+#: src/packages/shared/src/character-sheet/widgets/entry-table-widget.tsx
+msgctxt "entries"
+msgid "Other"
+msgstr "Sonstige"
 
 #: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
 msgctxt "features"
@@ -6511,6 +6543,11 @@ msgstr "Donnerstag"
 #: src/packages/shared/src/sessions/session-date-picker.tsx
 msgid "Time"
 msgstr "Uhrzeit"
+
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
+msgctxt "entries"
+msgid "Time"
+msgstr "Zeit"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/titles/editable-title.tsx

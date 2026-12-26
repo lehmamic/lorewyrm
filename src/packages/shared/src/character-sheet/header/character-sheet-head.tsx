@@ -7,6 +7,7 @@ import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
 import { boundKey } from '../bind-value';
+import { useSheetFeatures } from '../features/sheet-features-context';
 import { RestActions } from '../rest-actions';
 import { shownFields } from '../sheet-content';
 import { useSheetPlay } from '../sheet-play';
@@ -30,7 +31,8 @@ function ProgressSection({
   const headingId = useId();
   const localize = useLocalize();
   const find = useFindEntry(pack);
-  const fields = shownFields(section.fields, { character, data, find });
+  const { groupedKeys } = useSheetFeatures();
+  const fields = shownFields(section.fields, { character, data, find, groupedKeys });
   const experience = fields.find(({ widget }) => widget === 'experience');
   const others = fields.filter((field) => field !== experience);
 

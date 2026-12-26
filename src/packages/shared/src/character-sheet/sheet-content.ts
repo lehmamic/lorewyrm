@@ -6,6 +6,7 @@ import {
   type FindEntry,
   type InventoryItem,
   matchesFilter,
+  type PluginPack,
   type RollDescription,
   type SheetField,
   traceEntries,
@@ -28,9 +29,10 @@ export type SheetContent = {
   data: CharacterSheetData;
   find: FindEntry;
   details?: ShownDetails;
+  groupedKeys?: ReadonlySet<string>;
 };
 
-type ResourceContent = { character: CharacterDraft; data: Pick<CharacterSheetData, 'stats'> };
+type ResourceContent = Pick<SheetContent, 'character' | 'groupedKeys'> & { data: Pick<CharacterSheetData, 'stats'> };
 
 export type ShownEntry = { id: string; entry: Entry | null; roles?: readonly string[]; level?: number };
 
@@ -96,7 +98,12 @@ export function shownResources(field: SheetField, content: ResourceContent): Sho
   const parent = field.bind === 'resources' ? null : boundKey(field.bind);
   return Object.entries(content.data.stats.resources ?? {}).flatMap(([key, resource]) => {
     const isWanted = parent === null || isBelow(key, parent);
-    if (!isWanted || resource.max <= 0 || field.except?.some((excluded) => isBelow(key, excluded))) {
+    if (
+      !isWanted ||
+      resource.max <= 0 ||
+      content.groupedKeys?.has(key) ||
+      field.except?.some((excluded) => isBelow(key, excluded))
+    ) {
       return [];
     }
     return [{ ...resource, key, used: usedOf(content, key, resource.max) }];
@@ -139,10 +146,23 @@ export function inventoryOf(character: CharacterDraft, stats: DerivedStats): Rec
   return character.play?.inventory ?? stats.inventory ?? {};
 }
 
-export function usedEntries(character: CharacterDraft, data: CharacterSheetData | null): string[] {
+function badgeEntries(entryIds: readonly string[], views: PluginPack['entryViews']): string[] {
+  const types = new Set(entryIds.map((id) => id.split(':')[1]!));
+  return [...types].flatMap((type) => views?.[type]?.badges?.flatMap(({ entry }) => entry ?? []) ?? []);
+}
+
+export function usedEntries(
+  character: CharacterDraft,
+  data: CharacterSheetData | null,
+  views?: PluginPack['entryViews'],
+): string[] {
   const items = Object.values(inventoryOf(character, data?.stats ?? { values: {} }));
   return [
     ...(data?.stats.entries ?? []).map(({ id }) => id),
+    ...badgeEntries(
+      (data?.stats.entries ?? []).map(({ id }) => id),
+      views,
+    ),
     ...(data?.stats.actions ?? []).flatMap(({ entry }) => entry ?? []),
     ...(data?.stats.actions ?? []).flatMap(({ marks = [] }) =>
       marks.flatMap((mark) => ('entry' in mark ? [mark.entry] : [])),
@@ -181,7 +201,7 @@ export function hasContent(field: SheetField, content: SheetContent): boolean {
     case 'aliases':
       return (content.details?.aliases.length ?? 0) > 0;
     case 'entries':
-      return shownEntries(field, content).length > 0;
+      return shownEntries(field, content).length > 0 || (!!field.table && !!content.groupedKeys?.size);
     case 'resource-list':
       return shownResources(field, content).length > 0;
     case 'value-list':

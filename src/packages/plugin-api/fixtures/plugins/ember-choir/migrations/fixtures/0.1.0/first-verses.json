@@ -1,0 +1,24 @@
+{
+  "systemId": "ember-choir",
+  "level": 1,
+  "values": {
+    "voice": 3,
+    "grit": 1
+  },
+  "choices": {
+    "ember-choir:calling:cantor#hums": {
+      "entries": ["ember-choir:verse:ember-spark"]
+    },
+    "ember-choir:calling:cantor#token": {
+      "entries": ["ember-choir:token:wool-scarf"]
+    },
+    "ember-choir:calling:cantor#verses-first": {
+      "entries": ["ember-choir:verse:kindling-call", "ember-choir:verse:mending-refrain"]
+    }
+  },
+  "entries": [
+    {
+      "id": "ember-choir:calling:cantor"
+    }
+  ]
+}

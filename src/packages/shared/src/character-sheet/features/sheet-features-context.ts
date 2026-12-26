@@ -11,7 +11,11 @@ export type SheetFeatures = {
   isPrinting: boolean;
   level: SheetSectionLevel;
   lists: readonly ChosenList[];
+  tableLists: readonly ChosenList[];
   looseInFields: ReadonlyMap<SheetField, readonly ChosenList[]>;
+  entryFilter: string | null;
+  onEntryFilterChange: (filter: string | null) => void;
+  groupedKeys?: ReadonlySet<string>;
 };
 
 const SheetFeaturesContext = createContext<SheetFeatures>({
@@ -20,7 +24,10 @@ const SheetFeaturesContext = createContext<SheetFeatures>({
   isPrinting: false,
   level: 2,
   lists: [],
+  tableLists: [],
   looseInFields: new Map(),
+  entryFilter: null,
+  onEntryFilterChange: () => undefined,
 });
 
 export const SheetFeaturesProvider = SheetFeaturesContext.Provider;

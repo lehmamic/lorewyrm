@@ -2,12 +2,14 @@ import { styled } from 'next-yak';
 
 import { Table, TableCell, TableHeader, TableRow } from '@lorewyrm/design-system';
 
-export const AttackTableArea = styled.div`
+export const AttackTableArea = styled.div<{ $tracks?: string; $width?: string }>`
   min-width: 0;
   container-type: inline-size;
 
   --hit-and-gaps: calc(9rem + 4 * var(--space-4));
   --shared-width: calc(100cqw - var(--hit-and-gaps));
+  --entry-tracks: ${({ $tracks }) => $tracks};
+  --entry-width: ${({ $width }) => $width};
 `;
 
 export const AttackTableRoot = styled(Table)`
@@ -41,10 +43,14 @@ export const AttackTableRoot = styled(Table)`
     & table {
       display: grid;
       grid-template-columns:
-        var(--shrinking-track) var(--range-track,) var(--hit-track,) var(--damage-track,)
-        var(--properties-track,);
+        var(--shrinking-track) var(--time-track,) var(--range-track,) var(--hit-track,)
+        var(--damage-track,) var(--properties-track,);
 
       --shrinking-track: minmax(min-content, max-content);
+    }
+
+    & table:has([data-column='time']) {
+      --time-track: var(--shrinking-track);
     }
 
     & table:has([data-column='range']) {
@@ -61,6 +67,21 @@ export const AttackTableRoot = styled(Table)`
 
     & table:has([data-column='properties']) {
       --properties-track: minmax(min-content, 1fr);
+    }
+
+    & table:has(tbody[data-entry]) {
+      grid-template-columns: var(--entry-tracks);
+      width: min(100%, var(--entry-width));
+    }
+
+    & tbody[data-entry] {
+      --damage-part-wrap: wrap;
+    }
+
+    & tbody[data-entry] [data-column]:not([data-column='details']) > div {
+      width: auto;
+      min-width: 0;
+      max-width: 100%;
     }
 
     & :is(thead, tbody, tr) {
@@ -104,6 +125,36 @@ export const AttackTableRoot = styled(Table)`
 
     & tbody:not(:last-child) tr:last-child td {
       border-bottom: 0;
+    }
+
+    & tbody[data-entry]::after {
+      content: '';
+      order: 3;
+      flex-basis: 100%;
+    }
+
+    & tbody[data-entry] tr[data-action] > [data-column='name'] {
+      flex: 1 1 calc(var(--space-12) * 3);
+    }
+
+    & tbody[data-entry] [data-column='time'] {
+      max-width: 50%;
+    }
+
+    & tbody[data-entry] :is([data-column='range'], [data-column='properties']) {
+      order: 4;
+    }
+
+    & tbody[data-entry] [data-column='properties'] {
+      flex: 1 1 calc(var(--space-12) * 3);
+    }
+
+    & tbody[data-entry] [data-column='damage'] {
+      flex-basis: min-content;
+    }
+
+    & tbody[data-entry] tr[data-details] {
+      order: 5;
     }
   }
 `;
@@ -218,6 +269,24 @@ export const AttackRange = styled.div`
   }
 `;
 
+export const AttackTime = styled.div`
+  width: max-content;
+  max-width: calc(0.12 * var(--shared-width));
+  overflow-wrap: anywhere;
+
+  @container (max-width: 740px) {
+    width: auto;
+    max-width: 100%;
+    color: var(--muted);
+  }
+`;
+
+export const AttackOrigin = styled.div`
+  color: var(--muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+`;
+
 export const AttackProperties = styled.div`
   min-width: min(10rem, 0.24 * var(--shared-width));
   color: var(--muted);
@@ -225,6 +294,11 @@ export const AttackProperties = styled.div`
   @container (max-width: 740px) {
     min-width: 0;
   }
+`;
+
+export const EntryUses = styled.div`
+  width: fit-content;
+  max-width: 100%;
 `;
 
 export const AttackDetails = styled.div`

@@ -46,6 +46,12 @@ actions everybody has and that have nothing to roll or use in one line per group
 The table is stacked by the width of its own area (container query), not by the window, and keeps its semantics
 through explicit roles.
 
+A field `entries` with `table` shows each group of its entries as such a table (`entry-table.ts`,
+`widgets/entry-table-widget.tsx`), with the uses of the group beside its heading. `widgets/entry-columns.ts` gives
+all these tables the same column widths, so that they line up. A resource shown there is missing
+in the resource lists of the sheet. The filters of the sheet stay in the address: `actions` for the actions,
+`features` for the features, `entries` for the tables and `section` for the details.
+
 `rolls/` holds what every roll of the app shares. `rollableDice` says whether a described roll can be thrown by the app
 itself, `useShowRoll` rolls it and shows every die in a toast that the next roll replaces, `RollButton` and
 `RollOutcomeText` are the button and the result. A roll asks no server and is not stored. Show dice with

@@ -18,6 +18,7 @@ const directories = {
   tidewardens: 'src/packages/plugin-api/fixtures/plugins/tidewardens',
   'shadowrun-6': 'src/packages/plugin-api/fixtures/plugins/shadowrun-6',
   'salt-ledger': 'src/packages/plugin-api/fixtures/plugins/salt-ledger',
+  'ember-choir': 'src/packages/plugin-api/fixtures/plugins/ember-choir',
 };
 
 type TestPluginId = keyof typeof directories;

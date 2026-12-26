@@ -19,6 +19,14 @@ export const FieldLabel = styled.p`
   font-weight: var(--font-weight-medium);
 `;
 
+export const TableChoices = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+`;
+
 export const RollList = styled.ul`
   display: flex;
   flex-direction: column;

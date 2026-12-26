@@ -70,6 +70,8 @@ internal static class PluginPackReferences
         CheckLists(declared, errors);
         CheckDetails(pack, errors);
         CheckAliases(pack, errors);
+        CheckTables(pack, errors);
+        CheckBadges(pack, errors);
 
         return errors;
     }
@@ -179,6 +181,69 @@ internal static class PluginPackReferences
             {
                 errors.Add($"{what} is another field of the widget aliases, keep only one on the sheet");
             }
+        }
+    }
+
+    private static void CheckTables(JsonElement pack, List<string> errors)
+    {
+        if (!pack.TryGetProperty("sheet", out var sheet))
+        {
+            return;
+        }
+
+        var tables = 0;
+        foreach (var section in Items(sheet, "sections"))
+        {
+            foreach (var field in Items(section, "fields"))
+            {
+                var what = $"field '{Id(field)}' of sheet section '{Id(section)}'";
+                var isTable = field.TryGetProperty("table", out var table) && table.ValueKind == JsonValueKind.True;
+                if (field.TryGetProperty("roleLabels", out _) && !isTable)
+                {
+                    errors.Add($"{what} has roleLabels, which needs table");
+                }
+
+                if (!isTable)
+                {
+                    continue;
+                }
+
+                if (Text(field, "widget") != "entries")
+                {
+                    errors.Add($"{what} has table, which only the widget entries reads");
+                }
+
+                if (field.TryGetProperty("facts", out _))
+                {
+                    errors.Add($"{what} has table, which cannot be used together with facts");
+                }
+
+                if (field.TryGetProperty("groupLabels", out _))
+                {
+                    errors.Add($"{what} has table, which cannot be used together with groupLabels");
+                }
+
+                tables++;
+                if (tables > 1)
+                {
+                    errors.Add($"{what} is another field with table, keep only one on the sheet");
+                }
+            }
+        }
+    }
+
+    private static void CheckBadges(JsonElement pack, List<string> errors)
+    {
+        if (!pack.TryGetProperty("entryViews", out var views))
+        {
+            return;
+        }
+
+        foreach (var view in views.EnumerateObject())
+        {
+            errors.AddRange(Items(view.Value, "badges")
+                .Where(badge => badge.TryGetProperty("entry", out _) && badge.TryGetProperty("description", out _))
+                .Select(badge => $"badge '{Id(badge)}' of the view of '{view.Name}' has entry and description, use only one"));
         }
     }
 

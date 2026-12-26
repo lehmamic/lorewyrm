@@ -14,6 +14,7 @@ import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-cont
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useChoiceChanges } from '../choice-changes-context';
+import { useSheetFeatures } from './sheet-features-context';
 
 export function BookNotAvailable() {
   const { t } = useLingui();
@@ -34,10 +35,13 @@ export function useIsLocked(): (entryId: string) => boolean {
 export function useChangePencil(pack: PluginPack): (list: ChosenList) => ReactNode {
   const { changeable, change } = useChoiceChanges();
   const nameOf = useListsName(pack);
+  const { tableLists } = useSheetFeatures();
+  const samePlace = (list: ChosenList) =>
+    changeable.filter((other) => tableLists.includes(other) === tableLists.includes(list));
 
   return (list) =>
     changeable.includes(list) && (
-      <ChangePencil name={nameOf([list])} onClick={() => change(listsOfFeature(changeable, list))} />
+      <ChangePencil name={nameOf([list])} onClick={() => change(listsOfFeature(samePlace(list), list))} />
     );
 }
 

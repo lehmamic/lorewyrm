@@ -6,6 +6,7 @@ const names: PreviewAddressParameters = {
   character: 'character',
   tab: 'tab',
   actions: 'actions',
+  entries: 'entries',
   language: 'language',
   picture: 'picture',
 };
@@ -18,6 +19,7 @@ export const previewSchema: UrlSchema<PreviewAddress> = {
   character: optionalParameter(names.character),
   tab: optionalParameter(names.tab),
   actions: optionalParameter(names.actions),
+  entries: optionalParameter(names.entries),
   language: optionalParameter(names.language),
   picture: optionalParameter(names.picture),
 };

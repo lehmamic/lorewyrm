@@ -1094,7 +1094,12 @@
       "required": ["id", "label"],
       "properties": {
         "id": { "$ref": "#/$defs/Slug" },
-        "label": { "$ref": "#/$defs/ShortText" }
+        "label": { "$ref": "#/$defs/ShortText" },
+        "resources": {
+          "description": "Keys of resources in resources whose uses stand at the heading of the group, in this order. Only a field with table shows them. An unknown key is ignored. Since API 1.31.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ValueKey" }
+        }
       }
     },
     "SheetAction": {
@@ -1908,6 +1913,17 @@
           "additionalProperties": { "$ref": "#/$defs/LocalizedText" },
           "minProperties": 1
         },
+        "table": {
+          "description": "Widget entries: shows the groups of the stats as tables with rolls, one per group. Not together with facts or groupLabels, and only one field of a sheet has it. Since API 1.31.",
+          "type": "boolean"
+        },
+        "roleLabels": {
+          "description": "Widget entries with table: the word beside the origin of an entry, by the role the character has it in. Since API 1.31.",
+          "type": "object",
+          "propertyNames": { "type": "string", "maxLength": 80 },
+          "additionalProperties": { "$ref": "#/$defs/LocalizedText" },
+          "minProperties": 1
+        },
         "except": {
           "description": "Widgets resource-list and value-list: leaves out these keys and everything below them.",
           "type": "array",
@@ -2281,7 +2297,7 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/EntryViewId",
-          "description": "The spell table of a printed sheet reads the facts level, castingTime, range and duration."
+          "description": "The spell table of a printed sheet reads the facts level, castingTime, range and duration. A field with table shows castingTime and range in the columns of the same name."
         },
         "label": { "$ref": "#/$defs/LocalizedText" },
         "path": { "$ref": "#/$defs/DataPath" },
@@ -2312,7 +2328,7 @@
       }
     },
     "EntryViewBadge": {
-      "description": "Shown when the value at the path is true.",
+      "description": "Shown when the value at the path is true. An entry or a description explains it, never both, since API 1.31.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "label", "path"],
@@ -2326,7 +2342,12 @@
         "listOnly": {
           "description": "Shown only where an entry is one line of a list, not in its own view.",
           "type": "boolean"
-        }
+        },
+        "entry": {
+          "$ref": "#/$defs/EntryId",
+          "description": "The entry that explains the badge. Never together with description. Since API 1.31."
+        },
+        "description": { "$ref": "#/$defs/LocalizedText" }
       }
     },
     "EntryViewScore": {

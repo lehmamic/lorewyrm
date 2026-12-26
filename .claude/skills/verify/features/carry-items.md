@@ -39,9 +39,13 @@ graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<hob>", ste
 graphql mutation { completeCharacterWorkflow(input: { id: "<hob>" }) { errors { ... on Error { message } } } }
 ```
 
-- **The table** under the coins: every column, the kind below the name, the carried weight with the capacity. Opening the sheet writes nothing.
+- **The table** under the coins, in imperial units: every column, the kind below the name, the carried weight with the capacity. Opening the sheet
+  writes nothing.
 
 ```steps player
+goto /settings/appearance
+click radio "Imperial"
+settle
 goto /characters/<hob>
 see h1 "Hob Ashby"
 click tab "Kit"
@@ -284,11 +288,13 @@ touch off
 size 1440 900
 ```
 
-- **German and dark**, with weights in the units of the reader and the prices as the rule system names them.
+- **German and dark**, with weights in the metric units that the reader chose and the prices as the rule system names them. Then back to English,
+  light and imperial units.
 
 ```steps player
 goto /settings/appearance
 click radio "Dark"
+click radio "Metric"
 click combobox "Language"
 click option "Deutsch"
 see h1 "Einstellungen"
@@ -322,6 +328,7 @@ click combobox "Sprache"
 click option "English"
 see h1 "Settings"
 click radio "Light"
+click radio "Imperial"
 settle
 ```
 
@@ -339,7 +346,8 @@ shot print
 ## Gotchas
 
 - Names get `, 1 of 2` only where there are copies, so `="Equip Brass cap"` is the one cap that is left after a removal.
-- A German weight depends on the measurement system of the person, which follows the language until they choose one.
+- A weight depends on the measurement system of the person, which follows the language only until they choose one. Other journeys choose one for the
+  same person, so this one chooses its own before it looks at a weight.
 - Not driven: what a viewer without the right to edit sees, an item of a book that is not open to the viewer, a locked character and the refusals
   of the plugin API. Their tests are in `@lorewyrm/shared`, the server and `@lorewyrm/plugin-api`.
 - The D&D plugin names no details for items yet: `play-character` shows the table with `Active`, `Name` and `Quantity` only.

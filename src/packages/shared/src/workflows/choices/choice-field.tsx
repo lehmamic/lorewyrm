@@ -1,7 +1,14 @@
 import { Trans } from '@lingui/react/macro';
 import { useId } from 'react';
 
-import type { CharacterDraft, Choice, ChoiceState, OpenChoice, PluginPack } from '@lorewyrm/plugin-api';
+import type {
+  CharacterDraft,
+  Choice,
+  ChoiceSelection,
+  ChoiceState,
+  OpenChoice,
+  PluginPack,
+} from '@lorewyrm/plugin-api';
 
 import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
 import { useFindAddition } from '../../characters/additions-context';
@@ -30,6 +37,9 @@ type ChoiceFieldProps = {
   pack: PluginPack;
   pluginId: string;
   sheet: CharacterSheetData | null;
+  selection?: ChoiceSelection;
+  newPicks?: ChoiceProps<'pick'>['newPicks'];
+  memberKeys?: ChoiceProps<'pick'>['memberKeys'];
   dispatch: ChoiceProps<'pick'>['dispatch'];
 };
 
@@ -53,6 +63,7 @@ export function ChoiceField({
   state: shownState,
   error,
   character,
+  selection = character.choices[key],
   ...props
 }: ChoiceFieldProps) {
   const localize = useLocalize();
@@ -90,7 +101,7 @@ export function ChoiceField({
         choiceKey={key}
         choice={choice}
         label={label}
-        selection={character.choices[key]}
+        selection={selection}
         state={state}
         owned={owned}
         character={character}

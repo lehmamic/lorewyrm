@@ -1,0 +1,306 @@
+[
+  {
+    "name": "the choices of the reached level, the entry and its steps before the granted ones",
+    "entry": {
+      "id": "vale:class:warden",
+      "type": "class",
+      "name": { "en": "Warden" },
+      "grants": [
+        { "type": "value", "target": "watch", "amount": 1 },
+        { "type": "choice", "choice": { "id": "oath", "type": "pick", "count": 1, "options": [{ "id": "dawn" }] } }
+      ],
+      "choices": [
+        { "id": "cloak", "type": "pick", "count": 1, "level": 3, "options": [{ "id": "grey" }] },
+        { "id": "horn", "type": "pick", "count": 1, "level": 4, "options": [{ "id": "brass" }] },
+        { "id": "lamp", "type": "pick", "count": 1, "options": [{ "id": "oil" }] }
+      ],
+      "progression": {
+        "track": "level",
+        "steps": [
+          {
+            "at": 1,
+            "grants": [
+              {
+                "type": "choice",
+                "choice": { "id": "post", "type": "pick", "count": 1, "options": [{ "id": "gate" }] }
+              }
+            ],
+            "choices": [{ "id": "path", "type": "pick", "count": 1, "options": [{ "id": "ridge" }] }]
+          },
+          {
+            "at": 3,
+            "choices": [{ "id": "call", "type": "pick", "count": 1, "level": 9, "options": [{ "id": "owl" }] }]
+          },
+          {
+            "at": 4,
+            "grants": [
+              {
+                "type": "choice",
+                "choice": { "id": "tower", "type": "pick", "count": 1, "options": [{ "id": "north" }] }
+              }
+            ],
+            "choices": [{ "id": "banner", "type": "pick", "count": 1, "options": [{ "id": "red" }] }]
+          }
+        ]
+      }
+    },
+    "character": { "level": 3, "values": {}, "choices": {} },
+    "expected": [
+      "vale:class:warden#cloak",
+      "vale:class:warden#lamp",
+      "vale:class:warden#path",
+      "vale:class:warden#call",
+      "vale:class:warden#oath",
+      "vale:class:warden#post"
+    ]
+  },
+  {
+    "name": "a character without a level is at level 1",
+    "entry": {
+      "id": "vale:class:scout",
+      "type": "class",
+      "name": { "en": "Scout" },
+      "choices": [
+        { "id": "boots", "type": "pick", "count": 1, "level": 1, "options": [{ "id": "soft" }] },
+        { "id": "spyglass", "type": "pick", "count": 1, "level": 2, "options": [{ "id": "short" }] }
+      ],
+      "progression": {
+        "track": "level",
+        "steps": [
+          { "at": 1, "choices": [{ "id": "trail", "type": "pick", "count": 1, "options": [{ "id": "moss" }] }] },
+          { "at": 2, "choices": [{ "id": "camp", "type": "pick", "count": 1, "options": [{ "id": "cave" }] }] }
+        ]
+      }
+    },
+    "character": { "values": {}, "choices": {} },
+    "expected": ["vale:class:scout#boots", "vale:class:scout#trail"]
+  },
+  {
+    "name": "another track is read from the values, not from the level",
+    "entry": {
+      "id": "vale:path:tide",
+      "type": "path",
+      "name": { "en": "Tide" },
+      "choices": [
+        { "id": "shell", "type": "pick", "count": 1, "level": 2, "options": [{ "id": "white" }] },
+        { "id": "pearl", "type": "pick", "count": 1, "level": 3, "options": [{ "id": "black" }] }
+      ],
+      "progression": {
+        "track": "depth",
+        "steps": [
+          { "at": 2, "choices": [{ "id": "current", "type": "pick", "count": 1, "options": [{ "id": "warm" }] }] },
+          { "at": 3, "choices": [{ "id": "abyss", "type": "pick", "count": 1, "options": [{ "id": "cold" }] }] }
+        ]
+      }
+    },
+    "character": { "level": 9, "values": { "depth": 2 }, "choices": {} },
+    "expected": ["vale:path:tide#shell", "vale:path:tide#current"]
+  },
+  {
+    "name": "a track without a value is at 0",
+    "entry": {
+      "id": "vale:path:ember",
+      "type": "path",
+      "name": { "en": "Ember" },
+      "choices": [
+        { "id": "spark", "type": "pick", "count": 1, "options": [{ "id": "blue" }] },
+        { "id": "flame", "type": "pick", "count": 1, "level": 1, "options": [{ "id": "green" }] }
+      ],
+      "progression": {
+        "track": "heat",
+        "steps": [
+          { "at": 0, "choices": [{ "id": "ash", "type": "pick", "count": 1, "options": [{ "id": "fine" }] }] },
+          { "at": 1, "choices": [{ "id": "coal", "type": "pick", "count": 1, "options": [{ "id": "hard" }] }] }
+        ]
+      }
+    },
+    "character": { "level": 9, "values": {}, "choices": {} },
+    "expected": ["vale:path:ember#spark", "vale:path:ember#ash"]
+  },
+  {
+    "name": "a track below 0 has reached no choice of the entry, only its grants",
+    "entry": {
+      "id": "vale:path:frost",
+      "type": "path",
+      "name": { "en": "Frost" },
+      "choices": [{ "id": "rime", "type": "pick", "count": 1, "options": [{ "id": "thin" }] }],
+      "grants": [
+        { "type": "choice", "choice": { "id": "vow", "type": "pick", "count": 1, "options": [{ "id": "still" }] } }
+      ],
+      "progression": {
+        "track": "chill",
+        "steps": [
+          { "at": 0, "choices": [{ "id": "hail", "type": "pick", "count": 1, "options": [{ "id": "small" }] }] }
+        ]
+      }
+    },
+    "character": { "values": { "chill": -1 }, "choices": {} },
+    "expected": ["vale:path:frost#vow"]
+  },
+  {
+    "name": "choices that picked options grant, level by level in the order of the options",
+    "entry": {
+      "id": "vale:gift:loom",
+      "type": "gift",
+      "name": { "en": "Loom" },
+      "choices": [
+        {
+          "id": "thread",
+          "type": "pick",
+          "count": 2,
+          "options": [
+            {
+              "id": "silk",
+              "grants": [
+                {
+                  "type": "choice",
+                  "choice": {
+                    "id": "dye",
+                    "type": "pick",
+                    "count": 1,
+                    "options": [
+                      {
+                        "id": "plum",
+                        "grants": [
+                          {
+                            "type": "choice",
+                            "choice": { "id": "shade", "type": "pick", "count": 1, "options": [{ "id": "deep" }] }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "sage",
+                        "grants": [
+                          {
+                            "type": "choice",
+                            "choice": { "id": "tint", "type": "pick", "count": 1, "options": [{ "id": "pale" }] }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "wool",
+              "grants": [
+                {
+                  "type": "choice",
+                  "choice": { "id": "weight", "type": "pick", "count": 1, "options": [{ "id": "light" }] }
+                }
+              ]
+            },
+            {
+              "id": "hemp",
+              "grants": [
+                {
+                  "type": "choice",
+                  "choice": { "id": "knot", "type": "pick", "count": 1, "options": [{ "id": "flat" }] }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pattern",
+          "type": "table",
+          "dice": ["1d2"],
+          "allowPick": true,
+          "rows": [
+            {
+              "when": [1],
+              "result": {
+                "id": "waves",
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": { "id": "crest", "type": "pick", "count": 1, "options": [{ "id": "high" }] }
+                  }
+                ]
+              }
+            },
+            {
+              "when": [2],
+              "result": {
+                "id": "stars",
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": { "id": "points", "type": "pick", "count": 1, "options": [{ "id": "five" }] }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "character": {
+      "values": {},
+      "choices": {
+        "vale:gift:loom#thread": { "options": ["wool", "silk"] },
+        "vale:gift:loom#dye": { "options": ["plum"] },
+        "vale:gift:loom#pattern": { "options": ["waves"] },
+        "vale:gift:loom#knot": { "options": ["flat"] }
+      }
+    },
+    "expected": [
+      "vale:gift:loom#thread",
+      "vale:gift:loom#pattern",
+      "vale:gift:loom#dye",
+      "vale:gift:loom#weight",
+      "vale:gift:loom#crest",
+      "vale:gift:loom#shade"
+    ]
+  },
+  {
+    "name": "a repeated key counts once, as it is declared first",
+    "entry": {
+      "id": "vale:gift:echo",
+      "type": "gift",
+      "name": { "en": "Echo" },
+      "choices": [
+        {
+          "id": "voice",
+          "type": "pick",
+          "count": 1,
+          "options": [
+            {
+              "id": "loud",
+              "grants": [
+                {
+                  "type": "choice",
+                  "choice": { "id": "drum", "type": "pick", "count": 1, "options": [{ "id": "deep" }] }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "grants": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "voice",
+            "type": "pick",
+            "count": 1,
+            "options": [
+              {
+                "id": "loud",
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": { "id": "flute", "type": "pick", "count": 1, "options": [{ "id": "thin" }] }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character": { "values": {}, "choices": { "vale:gift:echo#voice": { "options": ["loud"] } } },
+    "expected": ["vale:gift:echo#voice", "vale:gift:echo#drum"]
+  }
+]

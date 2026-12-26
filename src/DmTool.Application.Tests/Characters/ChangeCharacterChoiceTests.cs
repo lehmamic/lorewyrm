@@ -32,6 +32,25 @@ public sealed class ChangeCharacterChoiceTests
 
     private const string Pick = """ "type": "pick", "count": 1, "label": { "en": "Pick" }, "options": [ { "id": "a", "label": { "en": "A" } } ] """;
 
+    private const string Oath = "dnd-2024:crew:pole#oath";
+    private const string Lesson = "dnd-2024:crew:pole#lesson";
+    private const string Riddle = "dnd-2024:crew:pole#riddle";
+    private const string Trade = "dnd-2024:crew:pole#trade";
+
+    private const string Oaths =
+        $$"""
+        { "id": "oath", "changes": [ { "at": "night" } ], "type": "pick", "count": 1, "label": { "en": "Oath" }, "options": [
+          { "id": "silence", "label": { "en": "Silence" } },
+          { "id": "teaching", "label": { "en": "Teaching" }, "grants": [ { "type": "choice", "choice":
+            { "id": "lesson", "type": "pick", "count": 1, "label": { "en": "Lesson" }, "options": [
+              { "id": "knots", "label": { "en": "Knots" }, "grants": [ { "type": "choice", "choice":
+                { "id": "riddle", {{Pick}} } } ] },
+              { "id": "ladders", "label": { "en": "Ladders" } }
+            ] } } ] }
+        ] },
+        { "id": "trade", "changes": [ { "at": "learn" } ], {{Pick}} }
+        """;
+
     private const string Workflows =
         $$"""
         "workflows": [
@@ -43,7 +62,8 @@ public sealed class ChangeCharacterChoiceTests
               { "id": "home", {{Pick}} },
               { "id": "motto", "changeAt": ["night"], {{Pick}} }
             ] }
-          ] }
+          ] },
+          { "id": "learn", "kind": "advance", "label": { "en": "Learn" }, "steps": [] }
         ]
         """;
 
@@ -53,7 +73,8 @@ public sealed class ChangeCharacterChoiceTests
           { "id": "dnd-2024:crew:pole", "type": "crew", "name": { "en": "Pole" }, "replaces": ["dnd-2024:crew:old-pole"],
             "choices": [
               { "id": "tongues", "changeAt": ["night"], {{Pick}} },
-              { "id": "oar", {{Pick}} }
+              { "id": "oar", {{Pick}} },
+              {{Oaths}}
             ] },
           { "id": "dnd-2024:crew:gone", "type": "crew", "name": { "en": "Gone" },
             "choices": [ { "id": "tongues", "changeAt": ["night"], {{Pick}} } ] },
@@ -154,6 +175,44 @@ public sealed class ChangeCharacterChoiceTests
         var refused = await Assert.ThrowsAsync<InvalidInputException>(() => ChangeAsync(character, key, Heroned));
 
         Assert.Equal(message, refused.Message);
+        AssertNothingStored(character);
+    }
+
+    [Fact]
+    public async Task ChangesAndRemovesSeveralChoicesAtOnce()
+    {
+        var character = Finished();
+
+        await ChangeAllAsync(character, new("create#watch", null), new(Tongues, Heroned));
+
+        var choices = JsonNode.Parse(character.State!)!["choices"]!.AsObject();
+        Assert.False(choices.ContainsKey("create#watch"));
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(Heroned), choices[Tongues]));
+    }
+
+    [Fact]
+    public async Task RefusesAllChoicesWhenOneCannotChange()
+    {
+        var character = Finished();
+
+        var refused = await Assert.ThrowsAsync<InvalidInputException>(
+            () => ChangeAllAsync(character, new(Tongues, Heroned), new("create#home", """{"options":["b"]}""")));
+
+        Assert.Equal("The choice 'create#home' cannot be changed after the character was created.", refused.Message);
+        AssertNothingStored(character);
+    }
+
+    [Fact]
+    public async Task RefusesNoChoiceAndTheSameChoiceTwice()
+    {
+        var character = Finished();
+
+        var empty = await Assert.ThrowsAsync<InvalidInputException>(() => ChangeAllAsync(character));
+        var twice = await Assert.ThrowsAsync<InvalidInputException>(
+            () => ChangeAllAsync(character, new(Tongues, Heroned), new(Tongues, null)));
+
+        Assert.Equal("There is no choice to change.", empty.Message);
+        Assert.Equal($"The choice '{Tongues}' is sent twice.", twice.Message);
         AssertNothingStored(character);
     }
 
@@ -295,6 +354,120 @@ public sealed class ChangeCharacterChoiceTests
         Assert.Null(await KeptAsync(character));
     }
 
+    [Fact]
+    public async Task AFollowUpGoesWithItsOpenerAndUndoBringsItBack()
+    {
+        var character = Finished(Sworn("teaching", "knots", riddle: "a"));
+        var former = character.State!;
+
+        await ChangeAllAsync(character, new(Oath, Picked("silence")), new(Lesson, null), new(Riddle, null));
+
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(Sworn("silence")), JsonNode.Parse(character.State!)), character.State);
+
+        await ChangeAllAsync(
+            character, new(Oath, Picked("teaching")), new(Lesson, Picked("knots")), new(Riddle, Picked("a")));
+
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(former), JsonNode.Parse(character.State!)), character.State);
+    }
+
+    [Fact]
+    public async Task WhatAChangeClosesIsRemovedEvenWhenItIsNotSent()
+    {
+        var character = Finished(Sworn("teaching", "knots", riddle: "a"));
+
+        await ChangeAsync(character, Oath, Picked("silence"));
+
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(Sworn("silence")), JsonNode.Parse(character.State!)), character.State);
+    }
+
+    [Theory]
+    [InlineData(Lesson, "The character has not made the choice 'dnd-2024:crew:pole#lesson'.")]
+    [InlineData(Riddle, "The character has not made the choice 'dnd-2024:crew:pole#riddle'.")]
+    public async Task AFollowUpOfAnOptionThatIsNotChosenStaysClosed(string key, string message)
+    {
+        var state = Sworn("silence");
+        var character = Finished(state);
+
+        var alone = await Assert.ThrowsAsync<InvalidInputException>(() => ChangeAsync(character, key, Picked("a")));
+        var smuggled = await Assert.ThrowsAsync<InvalidInputException>(
+            () => ChangeAllAsync(character, new(Oath, Picked("silence")), new(key, Picked("a"))));
+
+        Assert.Equal(message, alone.Message);
+        Assert.Equal(message, smuggled.Message);
+        AssertNothingStored(character, state);
+    }
+
+    [Fact]
+    public async Task AFollowUpThatTheChangeDoesNotOfferIsRefused()
+    {
+        var state = Sworn("teaching", "ladders");
+        var character = Finished(state);
+
+        var refused = await Assert.ThrowsAsync<InvalidInputException>(
+            () => ChangeAllAsync(character, new(Oath, Picked("silence")), new(Lesson, Picked("knots"))));
+
+        Assert.Equal($"The choice '{Lesson}' is not offered after this change.", refused.Message);
+        AssertNothingStored(character, state);
+    }
+
+    [Theory]
+    [InlineData("dnd-2024:crew:pole#oar", "cannot be changed after the character was created.")]
+    [InlineData(Trade, "cannot be changed after the character was created.")]
+    [InlineData("create#home", "cannot be changed after the character was created.")]
+    public async Task AFixedOrLevelUpChoiceBesideALegalChangeRefusesAll(string key, string refusal)
+    {
+        var state = Sworn("silence", trade: "a");
+        var character = Finished(state);
+
+        var refused = await Assert.ThrowsAsync<InvalidInputException>(
+            () => ChangeAllAsync(character, new(Oath, Picked("teaching")), new(Lesson, Picked("ladders")), new(key, Picked("b"))));
+
+        Assert.Equal($"The choice '{key}' {refusal}", refused.Message);
+        AssertNothingStored(character, state);
+    }
+
+    [Fact]
+    public async Task FixedChoicesDoNotOpenEachOtherByChangingTheirDefinitions()
+    {
+        var character = Finished();
+        Answer(PluginOperation.Options, request =>
+        {
+            if (StepOf(request) != "drills")
+            {
+                return "{}";
+            }
+
+            var choices = request.GetProperty("character").GetProperty("choices");
+            string Mirrored(string key, string other) =>
+                $$"""{"key":"{{key}}","choice":{ "id": "a", "description": { "en": "{{choices.GetProperty(other).GetProperty("options")[0].GetString()}}" }, {{Pick}} } }""";
+            return $$"""
+                {"choices":[{{Mirrored("create#home", "dnd-2024:crew:pole#oar")}},{{Mirrored("dnd-2024:crew:pole#oar", "create#home")}}]}
+                """;
+        });
+
+        await Assert.ThrowsAsync<InvalidInputException>(() => ChangeAllAsync(
+            character, new("create#home", Picked("b")), new("dnd-2024:crew:pole#oar", Picked("b"))));
+
+        AssertNothingStored(character);
+    }
+
+    private static string Picked(string option) => $$"""{"options":["{{option}}"]}""";
+
+    private static string Sworn(string oath, string? lesson = null, string? riddle = null, string? trade = null)
+    {
+        var state = JsonNode.Parse(State())!;
+        var choices = state["choices"]!.AsObject();
+        foreach (var (key, option) in new[] { (Oath, oath), (Lesson, lesson), (Riddle, riddle), (Trade, trade) })
+        {
+            if (option is not null)
+            {
+                choices[key] = JsonNode.Parse(Picked(option));
+            }
+        }
+
+        return state.ToJsonString();
+    }
+
     private static string State() =>
         $$"""
         {"systemId":"dnd-2024","level":1,"values":{},"entries":[{"id":"dnd-2024:crew:pole"}],"choices":{
@@ -305,12 +478,13 @@ public sealed class ChangeCharacterChoiceTests
           "create#home":{"options":["a"]} } }
         """;
 
-    private Character Finished()
+    private Character Finished(string? state = null)
     {
+        state ??= State();
         var character = Character.Start(
-            _campaign.Id, _player, RuleSystemCatalog.DnD2024, "create", "crew", State(), StateVersions.Current,
+            _campaign.Id, _player, RuleSystemCatalog.DnD2024, "create", "crew", state, StateVersions.Current,
             WorldFactory.CreatedAt);
-        character.SaveDraft("crew", State(), "Mira", WorldFactory.CreatedAt);
+        character.SaveDraft("crew", state, "Mira", WorldFactory.CreatedAt);
         character.CompleteWorkflow(WorldFactory.CreatedAt);
         _context.Characters.AddAsync(character, Token);
         return character;
@@ -333,9 +507,10 @@ public sealed class ChangeCharacterChoiceTests
             character.UpdatedAt,
             character.DeletedAt);
 
-    private static void AssertNothingStored(Character character)
+    private static void AssertNothingStored(Character character, string? state = null)
     {
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(State()), JsonNode.Parse(character.State!)), character.State);
+        Assert.True(
+            JsonNode.DeepEquals(JsonNode.Parse(state ?? State()), JsonNode.Parse(character.State!)), character.State);
         Assert.Null(character.Calculation);
     }
 
@@ -354,12 +529,15 @@ public sealed class ChangeCharacterChoiceTests
             .Select(call => (JsonElement)call.GetArguments()[3]!),
     ];
 
-    private async Task<CharacterResponse> ChangeAsync(Character character, string key, string selection) =>
+    private Task<CharacterResponse> ChangeAsync(Character character, string key, string selection) =>
+        ChangeAllAsync(character, new ChoiceSelectionChange(key, selection));
+
+    private async Task<CharacterResponse> ChangeAllAsync(Character character, params ChoiceSelectionChange[] changes) =>
         await new ChangeCharacterChoiceCommandHandler(
                 _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions,
                 _context.EntryReplacementCatalog, _context.CharacterRuleEngine(_engine), _context.CharacterCalculator(_engine),
                 _context.CharacterResponses, _context.Policy, _context.Clock)
-            .Handle(new ChangeCharacterChoiceCommand(character.Id, key, selection, "en"), Token);
+            .Handle(new ChangeCharacterChoiceCommand(character.Id, changes, "en"), Token);
 
     private async Task<string?> KeptAsync(Character character) =>
         await new GetCharacterKeptChoicesQueryHandler(

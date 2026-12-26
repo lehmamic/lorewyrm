@@ -30,6 +30,7 @@ import {
 } from '../../src/components/layout/context-bar';
 import { DocumentAside, DocumentLayout, DocumentMain } from '../../src/components/layout/document-layout';
 import { Expandable } from '../../src/components/layout/expandable';
+import { FilteredGroups } from '../../src/components/layout/filtered-groups';
 import {
   SettingRow,
   SettingsLayout,
@@ -74,6 +75,7 @@ const chronicle = [1203, 1217, 1231, 1240, 1258, 1266];
 
 export function LayoutSection() {
   const [area, setArea] = useState('campaigns');
+  const [place, setPlace] = useState<string | null>(null);
   const [reminder, setReminder] = useState(true);
   const [asideWidth, setAsideWidth] = useState(360);
   const [tool, setTool] = useState<string | null>('Details');
@@ -290,6 +292,20 @@ export function LayoutSection() {
             <p key={year}>In the year {year}, the Lantern council added another lamp to the harbour wall.</p>
           ))}
         </Expandable>
+      </Example>
+      <Example>
+        <ExampleTitle>Filtered Groups · One Filter per Group</ExampleTitle>
+        <FilteredGroups
+          groups={[
+            { id: 'harbour', label: 'Harbour', content: <p>The lamp on the harbour wall burns all night.</p> },
+            { id: 'hills', label: 'Hills', content: <p>The shepherds keep a horn by the door.</p> },
+          ]}
+          value={place}
+          onValueChange={setPlace}
+          allLabel="All"
+          filterLabel="Filter places"
+          headingLevel={4}
+        />
       </Example>
       <Example>
         <ExampleTitle>Document Layout · Content and Metadata</ExampleTitle>

@@ -33,6 +33,12 @@ import {
   SheetStart,
   TabsScroller,
 } from './character-sheet.styled';
+import { useChoiceChanges } from './choice-changes-context';
+import { useIsLocked } from './features/list-picks';
+import { LooseChoiceSection } from './features/loose-choice-section';
+import { looseChoices } from './features/loose-choices';
+import { SheetFeaturesProvider } from './features/sheet-features-context';
+import { useSheetLists } from './features/use-sheet-lists';
 import { CharacterSheetHead } from './header/character-sheet-head';
 import { RestActions } from './rest-actions';
 import { sheetColumnsWidth } from './sheet-columns-width';
@@ -53,6 +59,8 @@ export type CharacterSheetProps = {
   onTabChange?: (tab: string | null) => void;
   actionFilter?: string | null;
   onActionFilterChange?: (filter: string | null) => void;
+  featureFilter?: string | null;
+  onFeatureFilterChange?: (filter: string | null) => void;
   onTabsShown?: (tabs: string[]) => void;
 };
 
@@ -73,6 +81,8 @@ export function CharacterSheet({
   onTabChange,
   actionFilter,
   onActionFilterChange,
+  featureFilter,
+  onFeatureFilterChange,
   onTabsShown,
 }: CharacterSheetProps) {
   const { t } = useLingui();
@@ -85,8 +95,12 @@ export function CharacterSheet({
         : { value: ownFilter, onChange: setOwnFilter },
     [actionFilter, onActionFilterChange, ownFilter],
   );
+  const [ownFeatureFilter, setOwnFeatureFilter] = useState<string | null>(null);
   const localize = useLocalize();
   const find = useFindEntry(pack);
+  const lists = useSheetLists(pack, character, find);
+  const { changeable } = useChoiceChanges();
+  const isLocked = useIsLocked();
   const data = useCharacterSheet(pluginId, character, needsRolls(pack.sheet?.sections ?? noSections), stored);
   const loadStatus = useLoadRuleEntries([...usedEntries(character, data), ...entriesOfValues(pack, data)]);
   const [isNarrow, rootRef] = useIsNarrow(sheetColumnsWidth);
@@ -110,6 +124,15 @@ export function CharacterSheet({
   }
 
   const placed = layout.header;
+  const loose = looseChoices(layout, { character, data, find }, lists, isPrinting ? [] : changeable, isLocked);
+  const sheetFeatures = {
+    filter: onFeatureFilterChange ? (featureFilter ?? null) : ownFeatureFilter,
+    onFilterChange: onFeatureFilterChange ?? setOwnFeatureFilter,
+    isPrinting,
+    level: headingLevel,
+    lists,
+    looseInFields: loose.inFields,
+  };
   const { header, start, side, panels, defaultPanel } = arrangement;
   const hasStartTab = panels[0]?.id === startTabId;
   const requestedTab = onTabChange ? activeTab : ownTab;
@@ -148,63 +171,74 @@ export function CharacterSheet({
           </TabsScroller>
           {panels.map((tab) => (
             <TabsContent key={tab.id} value={tab.id}>
-              <SheetPanel>{render(tab.sections)}</SheetPanel>
+              <SheetPanel>
+                {render(tab.sections)}
+                <LooseChoiceSection
+                  lists={loose.inTabs.get(tab.id)}
+                  pack={pack}
+                  character={character}
+                  level={headingLevel}
+                />
+              </SheetPanel>
             </TabsContent>
           ))}
         </Tabs>
       )}
+      <LooseChoiceSection lists={loose.onSheet} pack={pack} character={character} level={headingLevel} />
     </SheetMain>
   );
 
   return (
     <ActionFilterProvider value={filterState}>
-      <PluginDisplay theme={pack.theme}>
-        <SheetRoot ref={rootRef}>
-          {placed && (
-            <CharacterSheetHead
-              header={placed}
-              level={headingLevel}
-              pack={pack}
-              pluginId={pluginId}
-              character={character}
-              data={data}
-            />
-          )}
-          {data.hasFailed && (
-            <Alert
-              tone={Tone.Warning}
-              title={t`The rule system could not calculate this character`}
-              description={t`Calculated values are missing until the character is complete.`}
-            />
-          )}
-          {loadStatus === LoadStatus.Failed && (
-            <Alert
-              tone={Tone.Warning}
-              title={t`Some entries could not be loaded`}
-              description={t`They may be missing here. Check your connection and reload the page.`}
-            />
-          )}
-          {!placed && <RestActions pack={pack} character={character} stats={data.stats} />}
-          {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
-          {start.length > 0 || hasStartTab ? (
-            <SheetColumns $hasStartTab={hasStartTab}>
-              {start.length > 0 && <SheetStart>{render(start)}</SheetStart>}
-              {main}
-              {side.length > 0 && <SheetBelow>{render(side)}</SheetBelow>}
-            </SheetColumns>
-          ) : (
-            <SheetBody $hasSide={side.length > 0}>
-              {main}
-              {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
-            </SheetBody>
-          )}
-          {pack.attribution && (
-            <SheetAttribution>
-              <MarkdownView>{localize(pack.attribution)}</MarkdownView>
-            </SheetAttribution>
-          )}
-        </SheetRoot>
-      </PluginDisplay>
+      <SheetFeaturesProvider value={sheetFeatures}>
+        <PluginDisplay theme={pack.theme}>
+          <SheetRoot ref={rootRef}>
+            {placed && (
+              <CharacterSheetHead
+                header={placed}
+                level={headingLevel}
+                pack={pack}
+                pluginId={pluginId}
+                character={character}
+                data={data}
+              />
+            )}
+            {data.hasFailed && (
+              <Alert
+                tone={Tone.Warning}
+                title={t`The rule system could not calculate this character`}
+                description={t`Calculated values are missing until the character is complete.`}
+              />
+            )}
+            {loadStatus === LoadStatus.Failed && (
+              <Alert
+                tone={Tone.Warning}
+                title={t`Some entries could not be loaded`}
+                description={t`They may be missing here. Check your connection and reload the page.`}
+              />
+            )}
+            {!placed && <RestActions pack={pack} character={character} stats={data.stats} />}
+            {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
+            {start.length > 0 || hasStartTab ? (
+              <SheetColumns $hasStartTab={hasStartTab}>
+                {start.length > 0 && <SheetStart>{render(start)}</SheetStart>}
+                {main}
+                {side.length > 0 && <SheetBelow>{render(side)}</SheetBelow>}
+              </SheetColumns>
+            ) : (
+              <SheetBody $hasSide={side.length > 0}>
+                {main}
+                {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
+              </SheetBody>
+            )}
+            {pack.attribution && (
+              <SheetAttribution>
+                <MarkdownView>{localize(pack.attribution)}</MarkdownView>
+              </SheetAttribution>
+            )}
+          </SheetRoot>
+        </PluginDisplay>
+      </SheetFeaturesProvider>
     </ActionFilterProvider>
   );
 }

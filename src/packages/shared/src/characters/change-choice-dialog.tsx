@@ -1,5 +1,6 @@
+import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
-import { type FormEvent, useReducer, useState } from 'react';
+import { type FormEvent, useMemo, useReducer, useState } from 'react';
 import { graphql } from 'react-relay';
 
 import {
@@ -12,10 +13,28 @@ import {
   Spinner,
   Tone,
 } from '@lorewyrm/design-system';
-import type { CharacterDraft, ChoiceSelection, StepIssue } from '@lorewyrm/plugin-api';
+import {
+  type CharacterDraft,
+  type ChoiceState,
+  countRange,
+  type SheetRest,
+  type StepIssue,
+  traceEntries,
+} from '@lorewyrm/plugin-api';
 
-import type { ChangeableChoice } from '../character-sheet/choice-changes-context';
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
+import { type ChangeDraftAction, reduceChange } from '../features/change-draft';
+import { amountOf, type ChosenList, type PickMember } from '../features/chosen-lists';
+import {
+  changesBetween,
+  joinedPick,
+  joinedPicks,
+  type SelectionChange,
+  selectionOfPicks,
+  type ShownList,
+  shownLists,
+  withChanges,
+} from '../features/list-selection';
 import { useErrorMessage } from '../feedback/use-error-message';
 import { useLocale } from '../i18n/locale-provider';
 import { PluginDisplay } from '../plugin-display/plugin-display';
@@ -27,38 +46,115 @@ import type { LoadedRules } from '../rule-engine/rules-boundary';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import { ChoiceField } from '../workflows/choices/choice-field';
-import { choiceError } from '../workflows/issues';
+import { ChoiceHint } from '../workflows/choices/choice-field.styled';
 import { type RuleOptionSettings, StepInputsProvider, useStepInputs, useStepInputsOf } from '../workflows/step-inputs';
-import { useStepOptions } from '../workflows/use-step-options';
-import { reduceWithEntries, type WorkflowDraftAction, type WorkflowDraftState } from '../workflows/workflow-draft';
+import type { WorkflowDraftState } from '../workflows/workflow-draft';
 import type { changeChoiceDialogQuery } from './__generated__/changeChoiceDialogQuery.graphql';
-import { ChangeChoiceContent } from './change-choice-dialog.styled';
+import { ChangeChoiceContent, ChangeChoiceList, ChangeFollowUp } from './change-choice-dialog.styled';
 import { ChoiceDialog } from './choice-dialog';
 import { ChoiceForm } from './choice-dialog.styled';
 import { DialogDetails } from './dialog-details';
+import { type Offered, useOfferedChoices } from './use-changeable-choices';
+import { useListsName } from './use-lists-name';
 
 type ChangeChoiceDialogProps = Pick<LoadedRules, 'pack' | 'pluginId'> & {
   characterId: string;
   character: CharacterDraft;
   ruleOptions: RuleOptionSettings;
-  choice: ChangeableChoice;
-  isAfterRest: boolean;
+  lists: readonly ChosenList[];
+  rest: SheetRest | null;
   openedAt: number;
-  onSave: (selection: ChoiceSelection) => Promise<void>;
+  onSave: (changes: SelectionChange[]) => Promise<void>;
   onUnchanged: () => void;
   onClose: () => void;
   onReturnFocus: () => void;
 };
 
-function ChangeChoiceForm({
-  pack,
-  pluginId,
-  character,
-  choice,
-  onSave,
-  onUnchanged,
-  onClose,
-}: ChangeChoiceDialogProps) {
+function mergedState(
+  members: readonly PickMember[],
+  states: Offered['states'],
+  picked: readonly string[],
+): ChoiceState | undefined {
+  const found = members.flatMap(({ key }) => states[key] ?? []);
+  if (found.length === 0) {
+    return undefined;
+  }
+  const owned = found.flatMap((state) => state.owned ?? []).filter(({ id }) => !picked.includes(id));
+  return {
+    description: found.find(({ description }) => description !== undefined)?.description,
+    options: Object.assign({}, ...found.map(({ options }) => options)) as ChoiceState['options'],
+    limits: found.flatMap(({ limits }) => limits ?? []),
+    ...(found.some((state) => state.owned) && {
+      owned: owned.filter(({ id }, index) => owned.findIndex((other) => other.id === id) === index),
+    }),
+  };
+}
+
+type ListFieldProps = ChangeChoiceDialogProps & {
+  shown: ShownList;
+  states: Offered['states'];
+  opened: CharacterDraft;
+  draft: CharacterDraft;
+  issues: readonly StepIssue[];
+  sheet: ReturnType<typeof useCharacterSheet>;
+  dispatch: (action: ChangeDraftAction) => void;
+};
+
+function ListField({ shown, states, opened, draft, issues, sheet, dispatch, ...props }: ListFieldProps) {
+  const { list, members, followUps } = shown;
+  const localize = useLocalize();
+  const { t } = useLingui();
+  const find = useFindEntry(props.pack);
+  const picked = joinedPicks(members, draft.choices);
+  const former = joinedPicks(members, opened.choices);
+  const choice = joinedPick(members);
+  const { key } = members[0]!;
+  const max = amountOf(list, props.rest);
+  const reason =
+    max === null
+      ? null
+      : t`${plural(max, {
+          one: 'Only # new pick is possible on this occasion.',
+          other: 'Only # new picks are possible on this occasion.',
+        })}`;
+  const errorOf = (keys: readonly string[]) =>
+    issues.find((issue) => issue.choice !== undefined && keys.includes(issue.choice))?.message;
+  const field = { character: draft, pack: props.pack, pluginId: props.pluginId, sheet };
+
+  return (
+    <ChangeChoiceList>
+      {reason && countRange(choice.count).max > 1 && <ChoiceHint>{reason}</ChoiceHint>}
+      <ChoiceField
+        {...field}
+        open={{ key, choice }}
+        selection={picked.length > 0 ? selectionOfPicks(choice, picked) : undefined}
+        state={mergedState(members, states, picked)}
+        memberKeys={members.map((member) => member.key)}
+        dispatch={(action) => dispatch({ action, members })}
+        newPicks={max === null ? undefined : { former, max, reason: reason! }}
+        error={errorOf(members.map((member) => member.key))}
+      />
+      {followUps.map(({ open, opener, pick }) => {
+        const option = opener.choice.type === 'pick' && opener.choice.options?.find(({ id }) => id === pick);
+        const name = (option && option.label) || find(pick)?.name;
+        return (
+          <ChangeFollowUp key={open.key} role="group" aria-label={name ? localize(name) : undefined}>
+            <ChoiceField
+              {...field}
+              open={open}
+              state={states[open.key]}
+              error={errorOf([open.key])}
+              dispatch={(action) => dispatch({ action })}
+            />
+          </ChangeFollowUp>
+        );
+      })}
+    </ChangeChoiceList>
+  );
+}
+
+function ChangeChoiceForm(props: ChangeChoiceDialogProps) {
+  const { pack, pluginId, character, lists, onSave, onUnchanged, onClose } = props;
   const { t } = useLingui();
   const { locale } = useLocale();
   const messageOf = useErrorMessage();
@@ -67,36 +163,46 @@ function ChangeChoiceForm({
   const inputs = useStepInputs();
   const find = useFindEntry(pack);
   const workflow = pack.workflows!.find(({ kind }) => kind === 'create')!;
+  const [opened] = useState(character);
+  const former = useMemo(() => ({ choices: opened.choices, traced: traceEntries(opened, find) }), [find, opened]);
   const [state, dispatch] = useReducer(
-    (current: WorkflowDraftState, action: WorkflowDraftAction) => reduceWithEntries(current, action, find),
-    { stepId: choice.step.id, name: '', character, startValues: character.values },
+    (current: WorkflowDraftState, action: ChangeDraftAction) => reduceChange(current, action, former, find),
+    { stepId: lists[0]!.changing[0]!.step.id, name: '', character: opened, startValues: opened.values },
   );
   const [checked, setChecked] = useState<{ character: CharacterDraft; issues: StepIssue[] } | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const options = useStepOptions(pluginId, workflow.id, choice.step.id, state.character);
+  const { offered, failure, load } = useOfferedChoices({ pack, pluginId, character: state.character, inputs });
   const sheet = useCharacterSheet(pluginId, state.character, true);
-  const open = options?.options.choices?.find(({ key }) => key === choice.key) ?? choice;
   const issues = checked?.character === state.character ? checked.issues : [];
-  const otherIssues = issues.filter((issue) => issue.choice !== choice.key);
+  const draft = { choices: state.character.choices, traced: traceEntries(state.character, find) };
+  const shownIn = ({ choices }: Offered) => shownLists(lists, choices, draft, former);
+  const shown = offered ? shownIn(offered) : [];
+  const openIn = (all: readonly ShownList[]) =>
+    all.flatMap(({ members, followUps }) => [...members, ...followUps.map(({ open }) => open)]);
+  const otherIssues = issues.filter((issue) => !openIn(shown).some(({ key }) => key === issue.choice));
 
   const save = async () => {
-    const selection = state.character.choices[choice.key] ?? {};
-    if (JSON.stringify(selection) === JSON.stringify(character.choices[choice.key])) {
-      onUnchanged();
-      return;
-    }
+    const memberKeys = lists.flatMap(({ changing }) => changing.map(({ key }) => key));
     setIsSaving(true);
     setRefusal(null);
     try {
-      const found = await host.validateStep(
-        pluginId,
-        { workflow: workflow.id, step: choice.step.id, character: state.character, ...inputs },
-        { locale, entries },
-      );
+      const current = await load(state.character);
+      const offeredKeys = new Set(current.choices.map(({ key }) => key));
+      const changes = changesBetween(opened.choices, state.character.choices, memberKeys, offeredKeys);
+      if (changes.length === 0) {
+        onUnchanged();
+        return;
+      }
+      const changed = { ...state.character, choices: withChanges(character.choices, changes) };
+      const found: StepIssue[] = [];
+      for (const step of new Set(openIn(shownIn(current)).map((open) => open.step.id))) {
+        const request = { workflow: workflow.id, step, character: changed, ...inputs };
+        found.push(...(await host.validateStep(pluginId, request, { locale, entries })));
+      }
       setChecked({ character: state.character, issues: found });
       if (found.length === 0) {
-        await onSave(selection);
+        await onSave(changes);
       }
     } catch (error) {
       setRefusal(messageOf(error));
@@ -125,20 +231,29 @@ function ChangeChoiceForm({
                 description={otherIssues.map(({ message }) => message).join(' ')}
               />
             )}
-            {options ? (
-              <ChoiceField
-                open={open}
-                state={options.options.states?.[choice.key]}
-                error={choiceError(issues, choice.key)}
-                character={state.character}
-                pack={pack}
-                pluginId={pluginId}
-                sheet={sheet}
-                dispatch={dispatch}
+            {failure && (
+              <Alert
+                tone={Tone.Danger}
+                role="alert"
+                title={t`The options could not be loaded`}
+                description={messageOf(failure.error)}
               />
-            ) : (
-              <Spinner label={t`Loading`} />
             )}
+            {offered
+              ? shown.map((one) => (
+                  <ListField
+                    {...props}
+                    key={one.list.id}
+                    shown={one}
+                    states={offered.states}
+                    opened={opened}
+                    draft={state.character}
+                    issues={issues}
+                    sheet={sheet}
+                    dispatch={dispatch}
+                  />
+                ))
+              : !failure && <Spinner label={t`Loading`} />}
           </ChangeChoiceContent>
         </PluginDisplay>
       </DialogBody>
@@ -146,7 +261,7 @@ function ChangeChoiceForm({
         <Button type="button" variant={ButtonVariant.Ghost} onClick={onClose}>
           {t`Cancel`}
         </Button>
-        <Button type="submit" variant={ButtonVariant.Primary} disabled={!options} isLoading={isSaving}>
+        <Button type="submit" variant={ButtonVariant.Primary} disabled={!offered} isLoading={isSaving}>
           {t`Save`}
         </Button>
       </DialogFooter>
@@ -176,26 +291,44 @@ function ChangeChoiceLoader(props: ChangeChoiceDialogProps) {
   );
 }
 
-export function ChangeChoiceDialog(props: ChangeChoiceDialogProps) {
+function useDescription({ pack, lists, rest }: ChangeChoiceDialogProps): string {
   const { t, i18n } = useLingui();
   const localize = useLocalize();
-  const { choice, isAfterRest, onClose, onReturnFocus } = props;
-  const restNames = new Intl.ListFormat(i18n.locale, { type: 'disjunction' }).format(
-    choice.rests.map(({ label }) => localize(label)),
-  );
-  const name = localize(choice.choice.label ?? { en: choice.choice.id });
+  const find = useFindEntry(pack);
+  const occasions = lists.flatMap((list) => list.occasions);
+  const rests = [...new Map(occasions.map((occasion) => [occasion.rest.id, occasion])).values()];
+
+  if (rest || rests.length === 0) {
+    return t`Your new choice applies as soon as you save it.`;
+  }
+  const names = rests.map(({ rest: { label }, count, feature }) => {
+    const name = localize(label);
+    if (lists.length > 1 || count === null) {
+      return name;
+    }
+    const amount = t`${plural(count, { one: '# new pick', other: '# new picks' })}`;
+    const source = feature ? find(feature) : null;
+    const allowedBy = source ? localize(source.name) : null;
+    return allowedBy ? t`${name} (up to ${amount}, ${allowedBy})` : t`${name} (up to ${amount})`;
+  });
+  const restNames = new Intl.ListFormat(i18n.locale, { type: 'disjunction' }).format(names);
+
+  return t`This choice normally changes after: ${restNames}. You can change it now as well.`;
+}
+
+export function ChangeChoiceDialog(props: ChangeChoiceDialogProps) {
+  const { t } = useLingui();
+  const nameOf = useListsName(props.pack);
+  const description = useDescription(props);
+  const name = nameOf(props.lists);
 
   return (
     <ChoiceDialog
       title={t`Change ${name}`}
-      description={
-        !isAfterRest && choice.rests.length > 0
-          ? t`This choice normally changes after: ${restNames}. You can change it now as well.`
-          : t`Your new choice applies as soon as you save it.`
-      }
+      description={description}
       size={DialogSize.Large}
-      onClose={onClose}
-      onReturnFocus={onReturnFocus}
+      onClose={props.onClose}
+      onReturnFocus={props.onReturnFocus}
     >
       <DialogDetails>
         <ChangeChoiceLoader {...props} />

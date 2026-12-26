@@ -3,5 +3,6 @@ using Mediator;
 
 namespace DmTool.Application.Characters.Commands.ChangeCharacterChoice;
 
-public sealed record ChangeCharacterChoiceCommand(CharacterId CharacterId, string Key, string Selection, string Locale)
+public sealed record ChangeCharacterChoiceCommand(
+    CharacterId CharacterId, IReadOnlyList<ChoiceSelectionChange> Changes, string Locale)
     : ICommand<CharacterResponse>, ICharacterMessage;

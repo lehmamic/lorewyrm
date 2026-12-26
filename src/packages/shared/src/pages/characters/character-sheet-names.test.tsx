@@ -184,8 +184,8 @@ describe('Details opened from a sheet without a campaign', () => {
 describe.each(places)('Changing a choice of a character %s', (...place) => {
   it('opens the details above the dialog and keeps the unsaved choice', async () => {
     const { user, word } = setUp({ place });
-    await user.click(await screen.findByRole('button', { name: 'Change choices' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Drilled tools' }));
+    await user.click(await screen.findByRole('tab', { name: 'Features' }));
+    await user.click(await screen.findByRole('button', { name: 'Change Drilled tools' }));
     const dialog = await screen.findByRole('dialog', { name: 'Change Drilled tools' });
     const hook = await within(dialog).findByRole('checkbox', { name: /Fire hook/ });
     await user.click(hook);
@@ -212,8 +212,8 @@ describe.each(places)('Changing a choice of a character %s', (...place) => {
 
   it('explains a locked option', async () => {
     const { user } = setUp({ place });
-    await user.click(await screen.findByRole('button', { name: 'Change choices' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Drilled tools' }));
+    await user.click(await screen.findByRole('tab', { name: 'Features' }));
+    await user.click(await screen.findByRole('button', { name: 'Change Drilled tools' }));
     const dialog = await screen.findByRole('dialog', { name: 'Change Drilled tools' });
     expect(await within(dialog).findByRole('checkbox', { name: /Ash lance/ })).toHaveAttribute('aria-disabled', 'true');
 

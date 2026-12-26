@@ -1,11 +1,18 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { RouteObject } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TooltipProvider } from '@lorewyrm/design-system';
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
-import type { CharacterDraft, CharacterPlay, PluginBundle, RollDescription, SheetAction } from '@lorewyrm/plugin-api';
+import type {
+  CharacterDraft,
+  CharacterPlay,
+  Choice,
+  PluginBundle,
+  RollDescription,
+  SheetAction,
+} from '@lorewyrm/plugin-api';
 
 import type { PlayPatch } from '../../character-sheet/merge-patch';
 import { CharacterPeek } from '../../characters/character-peek';
@@ -49,6 +56,7 @@ type SetUp = {
   compendium?: EntryFixture[];
   untilAnswered?: Promise<void>;
   validateStep?: PluginHost['validateStep'];
+  optionsOf?: PluginHost['options'];
 };
 
 function setUp({
@@ -61,6 +69,7 @@ function setUp({
   compendium,
   untilAnswered,
   validateStep,
+  optionsOf,
 }: SetUp = {}) {
   const rulePlugin = rulePluginFixture(bundle);
   const characters = [
@@ -75,9 +84,9 @@ function setUp({
       ...character,
     }),
   ];
-  const { onMutation, calls, fail } = createCharacterMutations(characters, warden, rulePlugin);
+  const { onMutation, calls, fail, closes } = createCharacterMutations(characters, warden, rulePlugin);
   const plugin = createTestPluginHost([bundle]);
-  const options = vi.fn<PluginHost['options']>((...call) => plugin.options(...call));
+  const options = vi.fn<PluginHost['options']>((...call) => (optionsOf ?? plugin.options)(...call));
   const app = renderApp({
     path: `${path}${search}`,
     locale,
@@ -103,11 +112,10 @@ function setUp({
   const patches = () =>
     inputsOf<{ patch: string }>('changeCharacterPlay').map(({ patch }) => JSON.parse(patch) as PlayPatch);
   const changes = () =>
-    inputsOf<{ key: string; selection: string }>('changeCharacterChoice').map(({ key, selection }) => ({
-      key,
-      selection: JSON.parse(selection) as unknown,
-    }));
-  return { ...app, user: userEvent.setup(), calls, fail, options, patches, changes };
+    inputsOf<{ changes: { key: string; selection: string | null }[] }>('changeCharacterChoices').flatMap((input) =>
+      input.changes.map(({ key, selection }) => ({ key, selection: selection && (JSON.parse(selection) as unknown) })),
+    );
+  return { ...app, user: userEvent.setup(), calls, fail, closes, options, patches, changes };
 }
 
 function calculated(actions: SheetAction[], rolls: RollDescription[] = []): Partial<CharacterFixture> {
@@ -264,7 +272,8 @@ describe('The actions of a character', () => {
 
     const rally = await action('Rally');
     expect(within(rally).queryByRole('checkbox')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Change choices' })).not.toBeInTheDocument();
+    await openTab(userEvent.setup(), 'Features');
+    expect(screen.queryByRole('button', { name: `Change ${drills}` })).not.toBeInTheDocument();
   });
 
   it('shows the used uses in the side panel, without anything to change', async () => {
@@ -554,12 +563,20 @@ async function dialog(name: string) {
   return within(await screen.findByRole('dialog', { name: `Change ${name}` }));
 }
 
+async function openTab(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(await screen.findByRole('tab', { name }));
+}
+
+async function pressPencil(user: ReturnType<typeof userEvent.setup>, name: string, tab = 'Features') {
+  await openTab(user, tab);
+  await user.click(await screen.findByRole('button', { name: `Change ${name}` }));
+}
+
 describe('Changing a choice', () => {
   it('offers the marked choices after their rest only, and takes the offer back with the rest', async () => {
     const { user } = setUp({ play: { used: { breath: 1 } } });
-    await screen.findByRole('button', { name: 'Change choices' });
 
-    await user.click(screen.getByRole('button', { name: 'Breather' }));
+    await user.click(await screen.findByRole('button', { name: 'Breather' }));
     expect(await screen.findByRole('button', { name: 'Change Watchword' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: `Change ${drills}` })).not.toBeInTheDocument();
 
@@ -577,14 +594,14 @@ describe('Changing a choice', () => {
   it('saves the new choice, follows it on the sheet and undoes it', async () => {
     const { user, changes } = setUp();
 
-    await user.click(await screen.findByRole('button', { name: 'Change choices' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Watchword' }));
+    await pressPencil(user, 'Watchword');
     const shown = await dialog('Watchword');
     expect(shown.getByText(/normally changes after: Breather/)).toBeInTheDocument();
     await user.click(await shown.findByRole('radio', { name: /Keen/ }));
     await user.click(shown.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await openTab(user, 'Deeds');
     expect(await screen.findByText('You steady one ally with a calm word.')).toBeInTheDocument();
 
     const toast = (await screen.findByText('Watchword changed')).closest('li')!;
@@ -600,15 +617,13 @@ describe('Changing a choice', () => {
     const { promise, resolve } = deferred<void>();
     const { user } = setUp({ untilAnswered: promise });
 
-    await user.click(await screen.findByRole('button', { name: 'Change choices' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Watchword' }));
+    await pressPencil(user, 'Watchword');
     const first = await dialog('Watchword');
     await user.click(await first.findByRole('radio', { name: /Keen/ }));
     await user.click(first.getByRole('button', { name: 'Save' }));
     await user.click(first.getByRole('button', { name: 'Cancel' }));
 
-    await user.click(await screen.findByRole('button', { name: 'Change choices' }));
-    await user.click(await screen.findByRole('menuitem', { name: drills }));
+    await pressPencil(user, drills);
     const second = await dialog(drills);
     await user.click(await second.findByRole('checkbox', { name: /Fire hook/ }));
     resolve();
@@ -621,8 +636,7 @@ describe('Changing a choice', () => {
   it('shows what the rule system refuses at the choice and saves nothing', async () => {
     const { user, changes } = setUp();
 
-    await user.click(await screen.findByRole('button', { name: 'Change choices' }));
-    await user.click(await screen.findByRole('menuitem', { name: drills }));
+    await pressPencil(user, drills);
     const shown = await dialog(drills);
     await user.click(await shown.findByRole('checkbox', { name: /Fire hook/ }));
     await user.click(shown.getByRole('button', { name: 'Save' }));
@@ -633,10 +647,9 @@ describe('Changing a choice', () => {
 
   it('keeps the dialog and its input when the server refuses', async () => {
     const { user, fail } = setUp();
-    fail.set('changeCharacterChoice', 'The server refuses this.');
+    fail.set('changeCharacterChoices', 'The server refuses this.');
 
-    await user.click(await screen.findByRole('button', { name: 'Change choices' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Watchword' }));
+    await pressPencil(user, 'Watchword');
     const shown = await dialog('Watchword');
     await user.click(await shown.findByRole('radio', { name: /Keen/ }));
     await user.click(shown.getByRole('button', { name: 'Save' }));
@@ -649,8 +662,7 @@ describe('Changing a choice', () => {
     const abort = new PluginError(PluginErrorKind.MemoryLimit, 'cinder-watch', 'validateStep', 'x', [], failedPlugin);
     const { user, changes } = setUp({ validateStep: () => Promise.reject(abort) });
 
-    await user.click(await screen.findByRole('button', { name: 'Change choices' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Watchword' }));
+    await pressPencil(user, 'Watchword');
     const shown = await dialog('Watchword');
     await user.click(await shown.findByRole('radio', { name: /Keen/ }));
     await user.click(shown.getByRole('button', { name: 'Save' }));
@@ -679,8 +691,9 @@ describe('Changing a choice', () => {
     const { options } = setUp({ character });
 
     await attack('Fire hook');
+    await openTab(userEvent.setup(), 'Features');
 
-    expect(screen.queryByRole('button', { name: 'Change choices' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: `Change ${drills}` })).not.toBeInTheDocument();
     expect(options).not.toHaveBeenCalled();
   });
 
@@ -693,10 +706,10 @@ describe('Changing a choice', () => {
     }));
     const { user } = setUp({ bundle: { ...watch, pack: { ...watch.pack, workflows } } });
 
-    await user.click(await screen.findByRole('button', { name: 'Change choices' }));
+    await pressPencil(user, drills);
 
     expect(await dialog(drills)).toBeDefined();
-    expect(screen.queryByRole('menuitem', { name: 'Watchword' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Change Watchword', hidden: true })).not.toBeInTheDocument();
   });
 
   it('does not ask a plugin of an earlier version for its options', async () => {
@@ -710,28 +723,28 @@ describe('Changing a choice', () => {
   it('speaks German', async () => {
     const { user, container } = setUp({ locale: Locale.German });
 
-    await user.click(await screen.findByRole('button', { name: 'Wahl ändern' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Losung' }));
+    expect(await screen.findByRole('radio', { name: 'Begrenzt nutzbar' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Andere' })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Merkmale' }));
+    await user.click(await screen.findByRole('button', { name: 'Losung ändern' }));
     const shown = within(await screen.findByRole('dialog', { name: 'Losung ändern' }));
     await shown.findByRole('radio', { name: /Wachsam/ });
-    expect(screen.getByRole('radio', { name: 'Begrenzt nutzbar', hidden: true })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Andere', hidden: true })).toBeInTheDocument();
     await expectNoAxeViolations(container.ownerDocument.body);
   });
 
   it('gives the keyboard back to the button that opened the dialog', async () => {
     const { user } = setUp();
-    const button = await screen.findByRole('button', { name: 'Change choices' });
+    await openTab(user, 'Features');
+    const button = await screen.findByRole('button', { name: 'Change Watchword' });
 
     button.focus();
-    await user.keyboard('{Enter}');
-    await screen.findByRole('menuitem', { name: 'Watchword' });
     await user.keyboard('{Enter}');
     await screen.findByRole('dialog');
     await user.keyboard('{Escape}');
 
     await waitFor(() => expect(button).toHaveFocus());
 
+    await openTab(user, 'Deeds');
     await user.click(screen.getByRole('button', { name: 'Breather' }));
     const offered = await screen.findByRole('button', { name: 'Change Watchword' });
     offered.focus();
@@ -746,6 +759,334 @@ describe('Changing a choice', () => {
     await user.click(await shown.findByRole('radio', { name: /Keen/ }));
     await user.click(shown.getByRole('button', { name: 'Save' }));
 
-    await waitFor(() => expect(button).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Breather' })).toHaveFocus());
+  });
+});
+
+const learned: CharacterDraft = {
+  ...warden,
+  choices: {
+    ...warden.choices,
+    'cinder-watch:calling:warden#calls': { options: ['fire', 'water'] },
+    'cinder-watch:calling:warden#spare-call': { options: ['roof'] },
+    'cinder-watch:calling:warden#oath': { options: ['teaching'] },
+    'cinder-watch:calling:warden#lesson': { options: ['knots'] },
+  },
+};
+
+async function open(name: string, state: CharacterDraft = learned, more: SetUp = {}) {
+  const app = setUp({ ...more, character: { state: JSON.stringify(state), ...more.character } });
+  await pressPencil(app.user, name);
+  return { ...app, shown: await dialog(name) };
+}
+
+function withChoices(change: (choice: Choice) => Choice | Choice[]): PluginBundle {
+  const entries = watch.pack.entries.map((entry) =>
+    entry.choices ? { ...entry, choices: entry.choices.flatMap(change) } : entry,
+  );
+  return { ...watch, pack: { ...watch.pack, entries } };
+}
+
+const save = 'Save';
+const spareKey = 'cinder-watch:calling:warden#spare-call';
+const oathKey = 'cinder-watch:calling:warden#oath';
+const lessonKey = 'cinder-watch:calling:warden#lesson';
+
+describe('Changing the choices of a feature', () => {
+  it('shows a list of two choices as one selection and saves each pick where it belongs', async () => {
+    const { user, shown, changes } = await open('Bell calls');
+
+    expect(await shown.findByText('3 of 3 chosen')).toBeInTheDocument();
+    await user.click(shown.getByRole('checkbox', { name: /Roof call/ }));
+    await user.click(shown.getByRole('checkbox', { name: /Child call/ }));
+    await user.click(shown.getByRole('button', { name: save }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(changes()).toEqual([{ key: spareKey, selection: { options: ['child'] } }]);
+  });
+
+  it('limits the change after a rest to its amount and says why', async () => {
+    const { user } = setUp({ character: { state: JSON.stringify(learned) } });
+
+    await user.click(await screen.findByRole('button', { name: 'Breather' }));
+    await user.click(await screen.findByRole('button', { name: 'Change Bell calls' }));
+    const shown = await dialog('Bell calls');
+    await user.click(await shown.findByRole('checkbox', { name: /Fire call/ }));
+    await user.click(shown.getByRole('checkbox', { name: /Child call/ }));
+    await user.click(shown.getByRole('checkbox', { name: /Water call/ }));
+
+    const reason = 'Only 1 new pick is possible on this occasion.';
+    const rest = shown.getByRole('checkbox', { name: /Rest call/ });
+    expect(rest).toHaveAttribute('aria-disabled', 'true');
+    expect(rest).toHaveAccessibleDescription(expect.stringContaining(reason));
+    expect(shown.getByRole('checkbox', { name: /Water call/ })).not.toHaveAttribute('aria-disabled', 'true');
+    expect(shown.getByRole('checkbox', { name: /Fire call/ })).not.toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('opens the follow-up of a newly picked option and removes the one of the former', async () => {
+    const { user, shown, changes } = await open('Oath');
+
+    await shown.findByRole('radio', { name: /Silence/ });
+    expect(shown.queryByText('Lesson')).not.toBeInTheDocument();
+    await user.click(shown.getByRole('radio', { name: /Silence/ }));
+    await user.click(shown.getByRole('button', { name: save }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(changes()).toEqual([
+      { key: oathKey, selection: { options: ['silence'] } },
+      { key: lessonKey, selection: null },
+    ]);
+
+    const toast = (await screen.findByText('Oath changed')).closest('li')!;
+    await user.click(await findUndoButton(toast));
+
+    await waitFor(() => expect(changes()).toHaveLength(4));
+    expect(changes().slice(2)).toEqual([
+      { key: oathKey, selection: { options: ['teaching'] } },
+      { key: lessonKey, selection: { options: ['knots'] } },
+    ]);
+  });
+
+  it('keeps the follow-up of an option that is picked again', async () => {
+    const { user, shown, changes } = await open('Oath');
+
+    await user.click(await shown.findByRole('radio', { name: /Silence/ }));
+    await user.click(shown.getByRole('radio', { name: /Teaching/ }));
+    await user.click(shown.getByRole('button', { name: save }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(changes()).toEqual([]);
+  });
+
+  it('asks for a required follow-up and saves it together with its opener', async () => {
+    const state: CharacterDraft = { ...learned, choices: { ...learned.choices, [oathKey]: { options: ['silence'] } } };
+    delete state.choices[lessonKey];
+    const { user, shown, changes, calls } = await open('Oath', state);
+
+    await user.click(await shown.findByRole('radio', { name: /Teaching/ }));
+    const ladders = await shown.findByRole('radio', { name: /Ladders/ });
+    await user.click(shown.getByRole('button', { name: save }));
+    expect(await shown.findByText('Choose the lesson you teach.')).toBeInTheDocument();
+    expect(changes()).toEqual([]);
+
+    await user.click(ladders);
+    await user.click(shown.getByRole('button', { name: save }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(calls.filter(({ name }) => name === 'changeCharacterChoices')).toHaveLength(1);
+    expect(changes()).toEqual([
+      { key: oathKey, selection: { options: ['teaching'] } },
+      { key: lessonKey, selection: { options: ['ladders'] } },
+    ]);
+  });
+
+  it('removes a changeable follow-up together with its opener', async () => {
+    const bundle = withChoices((choice) =>
+      choice.id === 'oath' && choice.type === 'pick'
+        ? {
+            ...choice,
+            options: choice.options!.map((option) => ({
+              ...option,
+              grants: option.grants?.map((grant) =>
+                grant.type === 'choice' && grant.choice.type === 'pick'
+                  ? { ...grant, choice: { ...grant.choice, changeAt: ['night'] } }
+                  : grant,
+              ),
+            })),
+          }
+        : choice,
+    );
+    const { user, changes } = setUp({ character: { state: JSON.stringify(learned) }, bundle });
+    await pressPencil(user, 'Oath');
+    const shown = await dialog('Sworn oath');
+
+    expect(await shown.findByRole('radio', { name: /Knots/ })).toBeInTheDocument();
+    await user.click(shown.getByRole('radio', { name: /Silence/ }));
+    await waitFor(() => expect(shown.queryByRole('radio', { name: /Knots/ })).not.toBeInTheDocument());
+    await user.click(shown.getByRole('button', { name: save }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(changes()).toEqual([
+      { key: oathKey, selection: { options: ['silence'] } },
+      { key: lessonKey, selection: null },
+    ]);
+  });
+
+  it('changes after a rest only the choices of a list that change at this rest', async () => {
+    const bundle = withChoices((choice) =>
+      choice.id === 'spare-call' ? ({ ...choice, changes: [{ at: 'night' }] } as Choice) : choice,
+    );
+    const { user } = setUp({ character: { state: JSON.stringify(learned) }, bundle });
+
+    await user.click(await screen.findByRole('button', { name: 'Breather' }));
+    await user.click(await screen.findByRole('button', { name: 'Change Bell calls' }));
+
+    expect(await (await dialog('Bell calls')).findByText('2 of 2 chosen')).toBeInTheDocument();
+  });
+
+  it('keeps what was chosen, without a pencil, when the plugin cannot say what it offers', async () => {
+    const failed = Promise.reject(new Error('stopped'));
+    failed.catch(() => undefined);
+    const { user, options } = setUp({ character: { state: JSON.stringify(learned) }, optionsOf: () => failed });
+    await openTab(user, 'Features');
+    await waitFor(() => expect(options).toHaveBeenCalled());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
+    expect(screen.getByRole('listitem', { name: 'Bell calls' })).toHaveTextContent('Fire call');
+    expect(screen.queryByRole('button', { name: /^Change / })).not.toBeInTheDocument();
+  });
+
+  it('says in the dialog that the options could not be loaded', async () => {
+    const plugin = createTestPluginHost([watch]);
+    let isStopped = false;
+    const { user } = setUp({
+      character: { state: JSON.stringify(learned) },
+      optionsOf: (...call) => (isStopped ? Promise.reject(new Error('stopped')) : plugin.options(...call)),
+    });
+    await openTab(user, 'Features');
+    const button = await screen.findByRole('button', { name: 'Change Oath' });
+    isStopped = true;
+    await user.click(button);
+
+    const shown = await dialog('Oath');
+    expect(await shown.findByText('The options could not be loaded')).toBeInTheDocument();
+    expect(shown.queryByText('Loading')).not.toBeInTheDocument();
+    expect(shown.getByRole('button', { name: save })).toBeDisabled();
+  });
+
+  it('brings back with undo what the server removed by itself', async () => {
+    const state = { ...learned, choices: { ...learned.choices, 'create#motto': { options: ['last-out'] } } };
+    const { user, shown, changes, closes } = await open('Motto', state);
+    closes.add('create#home');
+
+    await user.click(await shown.findByRole('radio', { name: /First one up/ }));
+    await user.click(shown.getByRole('button', { name: save }));
+    const toast = (await screen.findByText('Motto changed')).closest('li')!;
+    await user.click(await findUndoButton(toast));
+
+    await waitFor(() => expect(changes().length).toBeGreaterThan(1));
+    expect(changes().slice(1)).toEqual([
+      { key: 'create#motto', selection: { options: ['last-out'] } },
+      { key: 'create#home', selection: { options: ['tower'] } },
+    ]);
+  });
+
+  it('does not bring back with undo what an earlier change removed', async () => {
+    const { promise, resolve } = deferred<void>();
+    const state = { ...learned, choices: { ...learned.choices, 'create#motto': { options: ['last-out'] } } };
+    const { user, shown, changes, closes } = await open('Motto', state, { untilAnswered: promise });
+    closes.add('create#home');
+    await user.click(await shown.findByRole('radio', { name: /First one up/ }));
+    await user.click(shown.getByRole('button', { name: save }));
+    await user.click(shown.getByRole('button', { name: 'Cancel' }));
+
+    const earlierToasts = screen.queryAllByText('Oath changed');
+    const newToast = () => screen.queryAllByText('Oath changed').find((toast) => !earlierToasts.includes(toast));
+    await pressPencil(user, 'Oath');
+    const second = await dialog('Oath');
+    await user.click(await second.findByRole('radio', { name: /Silence/ }));
+    await user.click(second.getByRole('button', { name: save }));
+    await waitFor(() => expect(second.getByRole('button', { name: save })).toHaveAttribute('aria-busy', 'true'));
+    resolve();
+    await waitFor(() => expect(newToast()).toBeDefined());
+    const sent = changes().length;
+    await user.click(await findUndoButton(newToast()!.closest('li')!));
+
+    await waitFor(() => expect(changes().length).toBeGreaterThan(sent));
+    expect(changes().slice(sent)).toEqual([
+      { key: oathKey, selection: { options: ['teaching'] } },
+      { key: lessonKey, selection: { options: ['knots'] } },
+    ]);
+  });
+
+  it('leaves another dialog and the offer after a rest alone when a former save finds no change', async () => {
+    const plugin = createTestPluginHost([watch]);
+    const { promise, resolve } = deferred<void>();
+    let isWaiting = false;
+    const { user } = setUp({
+      character: { state: JSON.stringify(learned) },
+      optionsOf: async (...call) => {
+        await (isWaiting ? promise : undefined);
+        return plugin.options(...call);
+      },
+    });
+    await user.click(await screen.findByRole('button', { name: 'Breather' }));
+    await user.click(await screen.findByRole('button', { name: 'Change Watchword' }));
+    const first = await dialog('Watchword');
+    await first.findByRole('radio', { name: /Keen/ });
+    isWaiting = true;
+    await user.click(first.getByRole('button', { name: save }));
+    await user.click(first.getByRole('button', { name: 'Cancel' }));
+
+    await pressPencil(user, 'Oath');
+    const second = await dialog('Oath');
+    resolve();
+    await act(() => new Promise((done) => setTimeout(done, 50)));
+
+    expect(await second.findByRole('radio', { name: /Silence/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Keep Watchword', hidden: true })).toBeInTheDocument();
+  });
+
+  it('lets a kept pick of every choice of a list be picked again', async () => {
+    const lance = 'cinder-watch:tool:ash-lance';
+    const spareDrill = 'cinder-watch:calling:warden#spare-drill';
+    const bundle = withChoices((choice) =>
+      choice.id === 'drills' && choice.type === 'pick'
+        ? [
+            { ...choice, list: 'drills' },
+            { ...choice, list: 'drills', id: 'spare-drill', count: 1 },
+          ]
+        : choice,
+    );
+    const state: CharacterDraft = { ...learned, choices: { ...learned.choices, [spareDrill]: { entries: [lance] } } };
+    const kept = { entries: [], choices: { [spareDrill]: { entries: [lance] } } };
+    const { user, shown } = await open(drills, state, { bundle, character: { keptChoices: JSON.stringify(kept) } });
+
+    await user.click(await shown.findByRole('checkbox', { name: /Ash lance/ }));
+
+    expect(shown.getByRole('checkbox', { name: /Ash lance/ })).not.toBeChecked();
+    expect(shown.getByRole('checkbox', { name: /Ash lance/ })).not.toHaveAttribute('aria-disabled', 'true');
+    expect(shown.getByRole('checkbox', { name: /Storm lantern/ })).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('does not take back a change that arrives while the dialog is open', async () => {
+    const { promise, resolve } = deferred<void>();
+    const { user, changes, shown: first } = await open(drills, learned, { untilAnswered: promise });
+    await user.click(await first.findByRole('checkbox', { name: /Fire hook/ }));
+    await user.click(first.getByRole('checkbox', { name: /Smoke pot/ }));
+    await user.click(first.getByRole('button', { name: save }));
+    await user.click(first.getByRole('button', { name: 'Cancel' }));
+
+    await pressPencil(user, 'Oath');
+    const second = await dialog('Oath');
+    await user.click(await second.findByRole('radio', { name: /Silence/ }));
+    resolve();
+    await screen.findByText(`${drills} changed`);
+    await user.click(second.getByRole('button', { name: save }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(changes().map(({ key }) => key)).toEqual(['cinder-watch:calling:warden#drills', oathKey, lessonKey]);
+  });
+
+  it('offers no choice that changes at a level-up only', async () => {
+    const trade = { entries: ['cinder-watch:feature:knot-lore'] };
+    const { user } = setUp({
+      character: {
+        state: JSON.stringify({
+          ...learned,
+          choices: { ...learned.choices, 'cinder-watch:calling:warden#trade': trade },
+        }),
+      },
+    });
+
+    await openTab(user, 'Features');
+    await screen.findByRole('button', { name: 'Change Bell calls' });
+
+    expect(
+      screen
+        .getAllByRole('button', { name: /^Change / })
+        .map((button) => button.getAttribute('aria-label'))
+        .sort(),
+    ).toEqual(['Change Bell calls', 'Change Drilled tools', 'Change Oath', 'Change Watchword']);
   });
 });

@@ -15,7 +15,9 @@ actions.
 - `action-filter` offers only the filters that have an entry and keeps the choice in the address.
 - `action-uses` ticks off a limited use at the action, the same value as in the list of resources, and a rest gives it back.
 - `choice-offer` offers the marked choices after the rest that the mark names, and takes the offer back with the rest.
-- `choice-change` changes a choice in a dialog as creation shows it, from the offer, the button and the command bar, with undo.
+- `feature-list` shows every feature in its group with origin, text, uses and what was chosen, with a filter in the address.
+- `choice-change` changes a choice in a dialog as creation shows it, from the offer, the pencil and the command bar, with undo. The pencil
+  opens all changeable choices of its feature with their follow-ups.
 - `choice-check` refuses what creation refuses, also a closed book, and keeps what was chosen before a rule option was switched off.
 - `action-print` prints the actions with empty uses on the pages of the layout, on A4 and Letter, also for a rule system without
   a print layout.
@@ -27,7 +29,7 @@ actions.
 
 ## How to get to it (user POV)
 
-- The page of a character: the section of the actions, and `Change choices` beside the rests.
+- The page of a character: the section of the actions, and the tab `Features` with a pencil on every choice that can change.
 - After a rest, the notice below the rests: `Change` or `Keep`.
 - Command bar on the page of a character: `Change <name of the choice>`.
 - The side panel of a character during a running session, without anything to change.
@@ -76,6 +78,11 @@ click button "Next"
 see h2 "Drills"
 click checkbox /^Fire hook/
 click checkbox /^Ember sling/
+click in group "Bell calls" checkbox /^Fire call/
+click in group "Bell calls" checkbox /^Water call/
+click in group "Spare call" radio /^Roof call/
+click in group "Oath" radio /^Teaching/
+click in group "Lesson" radio /^Knots/
 click button "Next"
 see h2 "Habits"
 click radio /^Steady/
@@ -89,6 +96,122 @@ see h1 "Wren Tallow"
 settle
 graphql { myCharacters { id name } }
 keep wren myCharacters "Wren Tallow" id
+```
+
+- **Features.** One group for each of the rule system with a filter that stays in the address. A feature shows origin, text, uses and what was
+  chosen for it, and the uses are those of the actions.
+
+```steps player
+click tab "Features"
+see h3 "At your post"
+see h3 "Craft"
+see h3 "Other choices"
+gone h3 "Honours"
+text listitem "Roof sense" /Tower warden · Level 1/
+click in listitem "Roof sense" button "Show more"
+see in listitem "Roof sense" button "Show less"
+click in listitem "Roof sense" button "Show less"
+text listitem "Bell calls" /Fire call[\s\S]*One long note: flames in sight\.[\s\S]*Roof call/
+text listitem "Sworn oath" /Teaching[\s\S]*Lesson[\s\S]*Knots/
+see in listitem "Bell calls" button ="Change Bell calls"
+gone button ="Change Lesson"
+gone in listitem "Second trade" button /^Change/
+see button ="Change Watchword"
+click in listitem "Whistle code" checkbox "Breath: use 1"
+click tab "Deeds"
+checked in listitem "Rally" checkbox "Breath: use 1"
+click in listitem "Rally" checkbox "Breath: use 1"
+click tab "Features"
+unchecked in listitem "Whistle code" checkbox "Breath: use 1"
+click radio "Craft"
+url "features=craft"
+see h3 "Craft"
+gone h3 "At your post"
+gone h3 "Other choices"
+reload
+checked radio "Craft"
+click radio "All"
+see h3 "Other choices"
+unscrolled main
+axe main
+shot features
+```
+
+- **The pencil** opens all choices of its feature that can change and saves them together, with undo. Picking another option removes the
+  follow-up of the former one, and undo brings it back.
+
+```steps player
+click button ="Change Bell calls"
+see dialog "Change Bell calls"
+text dialog "Change Bell calls" /This choice normally changes after: Breather \(up to 1 new pick, Bell calls\) or Night's rest/
+click in dialog "Change Bell calls" checkbox /^Roof call/
+click in dialog "Change Bell calls" checkbox /^Child call/
+axe dialog "Change Bell calls"
+shot features-dialog
+click in dialog "Change Bell calls" button "Save"
+gone dialog "Change Bell calls"
+text listitem "Bell calls" /Child call/
+focused button ="Change Bell calls"
+click button "Undo"
+text listitem "Bell calls" /Roof call/
+reload
+text listitem "Bell calls" /Roof call/
+click button ="Change Oath"
+click in dialog "Change Oath" radio /^Silence/
+click in dialog "Change Oath" button "Save"
+gone dialog "Change Oath"
+text listitem "Sworn oath" /Silence/
+gone in listitem "Sworn oath" text ="Knots"
+click button "Undo"
+text listitem "Sworn oath" /Knots/
+reload
+text listitem "Sworn oath" /Teaching[\s\S]*Knots/
+```
+
+- **The features in every width,** in English and in German, without sideways scrolling and with targets for a finger.
+
+```steps player
+size 768 900
+settle
+unscrolled main
+shot features-768
+size 360 800
+touch on
+settle
+unscrolled main
+tappable radio "All"
+tappable button ="Change Bell calls"
+tappable in listitem "Whistle code" checkbox "Breath: use 1"
+tappable in listitem "Roof sense" button "Show more"
+shot features-360
+touch off
+size 1440 900
+goto /settings/appearance
+click combobox "Language"
+click option "Deutsch"
+see h1 "Einstellungen"
+settle
+goto /campaigns/<night>/characters/<wren>?tab=gifts
+see h3 "Auf dem Posten"
+see button ="Glockenrufe ändern"
+unscrolled main
+shot features-german
+size 768 900
+settle
+unscrolled main
+shot features-german-768
+size 360 800
+settle
+unscrolled main
+shot features-german-360
+size 1440 900
+goto /settings/appearance
+click combobox "Sprache"
+click option "English"
+see h1 "Settings"
+settle
+goto /campaigns/<night>/characters/<wren>
+see h1 "Wren Tallow"
 ```
 
 - **Actions.** Attacks stand in a table, name and rolls side by side, the text below. What the rule system does not give leaves no gap.
@@ -294,6 +417,9 @@ click button "Undo"
 gone button "Change Drilled tools"
 click button "Night's rest"
 click button "Keep Drilled tools"
+gone button "Change Drilled tools"
+click button "Keep Bell calls"
+click button "Keep Oath"
 gone text "You can change these choices after: Night's rest"
 click button "Undo"
 ```
@@ -332,13 +458,16 @@ gone dialog "Change Drilled tools"
 see rowheader "Long saw"
 see button "Roll Fire hook, Attack: 1d20+3"
 text region "Abilities" /Guard\s*11/
+gone button "Change Drilled tools"
+click button "Keep Bell calls"
+click button "Keep Oath"
 gone text "You can change these choices after: Night's rest"
 click last button "Undo"
 see button "Roll Fire hook, Attack: 1d20+4"
 gone rowheader "Long saw"
 text region "Abilities" /Guard\s*12/
-click button "Change choices"
-click menuitem "Drilled tools"
+click tab "Features"
+click button ="Change Drilled tools"
 click in dialog "Change Drilled tools" checkbox "Fire hook"
 click in dialog "Change Drilled tools" checkbox "Long saw"
 click in dialog "Change Drilled tools" button "Save"
@@ -347,6 +476,7 @@ text region "Abilities" /Guard\s*11/
 settle
 reload
 text region "Abilities" /Guard\s*11/
+click tab "Deeds"
 see rowheader "Long saw"
 graphql { character(id: "<wren>") { state calculation { stats } } }
 answer "cinder-watch:tool:long-saw"
@@ -358,16 +488,15 @@ answer /guard\\":11/
 
 ```steps player
 size 1280 800
-click button "Change choices"
-click menuitem "Drilled tools"
+click tab "Features"
+click button ="Change Drilled tools"
 see dialog "Change Drilled tools"
 settle
 settle
 gone text /A relic of the first watch/
 press "Escape"
 gone dialog "Change Drilled tools"
-click button "Change choices"
-click menuitem "Drilled tools"
+click button ="Change Drilled tools"
 hover in dialog "Change Drilled tools" text ="Ash lance"
 see text /A relic of the first watch/
 press "Escape"
@@ -375,17 +504,17 @@ gone text /A relic of the first watch/
 press "Escape"
 gone dialog "Change Drilled tools"
 size 1440 900
+click tab "Deeds"
 ```
 
-- **Outside a rest,** from the button and the command bar, with a hint.
+- **Outside a rest,** from the pencil and the command bar, with a hint.
 
 ```steps player
-click button "Change choices"
-see menuitem "Drilled tools"
-gone menuitem "Motto"
-gone menuitem "Home post"
-press "Escape"
-gone menuitem "Watchword"
+click tab "Features"
+see button ="Change Drilled tools"
+gone button ="Change Motto"
+gone button ="Change Home post"
+click tab "Deeds"
 press "ControlOrMeta+Shift+p"
 see dialog "Command bar"
 type "Change Watchword"
@@ -435,12 +564,13 @@ disabled button "Save rule options"
 
 ```steps player
 reload
-click button "Change choices"
-click menuitem "Drilled tools"
+click tab "Features"
+click button ="Change Drilled tools"
 click in dialog "Change Drilled tools" checkbox "Long saw"
 click in dialog "Change Drilled tools" checkbox "Ash lance"
 click in dialog "Change Drilled tools" button "Save"
 gone dialog "Change Drilled tools"
+click tab "Deeds"
 see rowheader "Ash lance"
 ```
 
@@ -452,26 +582,30 @@ disabled button "Save rule options"
 
 ```steps player
 reload
-click button "Change choices"
-click menuitem "Drilled tools"
+click tab "Features"
+click button ="Change Drilled tools"
 checked in dialog "Change Drilled tools" checkbox "Ash lance"
 click in dialog "Change Drilled tools" checkbox "Ember sling"
 click in dialog "Change Drilled tools" checkbox "Fire hook"
 click in dialog "Change Drilled tools" button "Save"
 gone dialog "Change Drilled tools"
+click tab "Deeds"
 see rowheader "Ash lance"
 see rowheader "Fire hook"
-click button "Change choices"
-click menuitem "Drilled tools"
+click tab "Features"
+click button ="Change Drilled tools"
 click in dialog "Change Drilled tools" checkbox "Ash lance"
 click in dialog "Change Drilled tools" checkbox "Ember sling"
 click in dialog "Change Drilled tools" button "Save"
 gone dialog "Change Drilled tools"
+click tab "Deeds"
 gone rowheader "Ash lance"
-click button "Change choices"
-click menuitem "Drilled tools"
+click tab "Features"
+click button ="Change Drilled tools"
 description in dialog "Change Drilled tools" checkbox "Ash lance" "Heirlooms need the permission of the game master."
 press "Escape"
+gone dialog "Change Drilled tools"
+click tab "Deeds"
 refused "Heirlooms need the permission of the game master." graphql mutation { changeCharacterChoice(input: { id: "<wren>", key: "cinder-watch:calling:warden#drills", selection: "{\"entries\":[\"cinder-watch:tool:fire-hook\",\"cinder-watch:tool:ash-lance\"]}" }) { errors { ... on Error { message } } } }
 ```
 
@@ -479,8 +613,8 @@ refused "Heirlooms need the permission of the game master." graphql mutation { c
   of oil.
 
 ```steps player
-click button "Change choices"
-click menuitem "Watchword"
+click tab "Features"
+click button ="Change Watchword"
 click in dialog "Change Watchword" radio /^Steady/
 graphql mutation { startCharacterWorkflow(input: { id: "<wren>", workflowId: "level-up" }) { errors { ... on Error { message } } } }
 click in dialog "Change Watchword" button "Save"
@@ -490,10 +624,14 @@ press "Escape"
 goto /campaigns/<night>/characters/<wren>
 see h1 "Wren Tallow"
 see button "Discard"
-gone button "Change choices"
+click tab "Features"
+see listitem "Practised hands"
+gone button ="Change Watchword"
+gone button ="Change Drilled tools"
 refused "Finish the open workflow of this character first." graphql mutation { changeCharacterChoice(input: { id: "<wren>", key: "create#watchword", selection: "{\"options\":[\"steady\"]}" }) { errors { ... on Error { message } } } }
 graphql mutation { completeCharacterWorkflow(input: { id: "<wren>" }) { errors { ... on Error { message } } } }
 reload
+click tab "Deeds"
 see in region "Stores" group /^Flasks of oil: 3 of 3 left/
 text listitem "Rally" "You steady one ally with a calm word."
 ```
@@ -512,14 +650,14 @@ press " "
 checked in listitem "Whistle code" checkbox "Breath: use 1"
 press " "
 unchecked in listitem "Whistle code" checkbox "Breath: use 1"
-focus button "Change choices"
-press "Enter"
-see menuitem "Drilled tools"
+click tab "Features"
+focus button ="Change Drilled tools"
 press "Enter"
 see dialog "Change Drilled tools"
 press "Escape"
 gone dialog "Change Drilled tools"
-focused button "Change choices"
+focused button ="Change Drilled tools"
+click tab "Deeds"
 click button "Breather"
 focus button "Change Watchword"
 press "Enter"
@@ -535,7 +673,7 @@ checked in dialog "Change Watchword" radio /^Steady/
 focus in dialog "Change Watchword" button "Save"
 press "Enter"
 gone dialog "Change Watchword"
-focused button "Change choices"
+focused button "Breather"
 text listitem "Rally" "You steady two allies with a calm word."
 ```
 
@@ -610,7 +748,7 @@ goto /characters/<slate>
 see h1 "Sella Chalk"
 see listitem "Chalk the door"
 gone radio "Action"
-gone button "Change choices"
+gone button /^Change (Drilled tools|Watchword)$/
 goto /characters/<slate>/print
 see h1 "Print view"
 checked radio "A4"
@@ -642,11 +780,12 @@ goto /campaigns/<night>/characters/<wren>
 see h1 "Wren Tallow"
 click in listitem "Whistle code" checkbox "Breath: use 1"
 see in region "Stores" group "Breath: 2 of 3 left · Breather"
-click button "Change choices"
-click menuitem "Watchword"
+click tab "Features"
+click button ="Change Watchword"
 click in dialog "Change Watchword" radio /^Keen/
 click in dialog "Change Watchword" button "Save"
 gone dialog "Change Watchword"
+click tab "Deeds"
 text listitem "Rally" "You steady one ally with a calm word."
 ```
 
@@ -675,8 +814,8 @@ click button "Accept the invitation to The Night Watch"
 see h1 "The Night Watch"
 goto /campaigns/<night>/characters/<wren>
 settle
-gone button "Change choices"
 gone checkbox /^Breath: use/
+gone button /^Change (Drilled tools|Bell calls|Oath|Watchword)$/
 refused "not found" graphql mutation { changeCharacterChoice(input: { id: "<wren>", key: "create#watchword", selection: "{\"options\":[\"steady\"]}" }) { errors { ... on Error { message } } } }
 ```
 
@@ -716,7 +855,9 @@ click in complementary "Tool: Details" radio "Limited use"
 see in complementary "Tool: Details" first group "Breath: 2 of 3 left · Breather"
 gone in complementary "Tool: Details" checkbox /^Breath: use/
 gone in complementary "Tool: Details" button "Use one"
-gone button "Change choices"
+click in complementary "Tool: Details" tab "Features"
+see in complementary "Tool: Details" listitem "Practised hands"
+gone button /^Change (Drilled tools|Bell calls|Oath|Watchword)$/
 shot side-panel
 click in complementary "Tool: Details" button ="Close"
 ```
@@ -751,10 +892,9 @@ touch on
 tappable radio "Alle"
 tappable radio "Begrenzt nutzbar"
 tappable in listitem "Pfeifzeichen" checkbox "Puste: Anwendung 1"
-tappable button "Wahl ändern"
 tappable button "Eingeübtes Werkzeug ändern"
 tappable button "Eingeübtes Werkzeug behalten"
-scroll button "Wahl ändern"
+scroll button "Eingeübtes Werkzeug behalten"
 shot phone-offer
 scroll radiogroup "Aktionen filtern"
 shot phone-actions
@@ -805,8 +945,11 @@ settle
 press "End"
 press "Enter"
 gone menuitem "Status"
+click tab "Features"
+see listitem "Practised hands"
+gone button /^Change (Drilled tools|Bell calls|Oath|Watchword)$/
+click tab "Deeds"
 see rowheader "Fire hook"
-gone button "Change choices"
 gone checkbox /^Breath: use/
 gone button "Use one"
 click radio "Limited use"

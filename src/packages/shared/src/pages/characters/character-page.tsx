@@ -52,9 +52,10 @@ import { PageQueryBoundary } from '../page-query-boundary';
 import type { characterPageQuery, characterPageQuery$data } from './__generated__/characterPageQuery.graphql';
 import { AlertButtons, CharacterSummary } from './character-page.styled';
 
-const sheetSchema: UrlSchema<{ tab: string | null; actions: string | null }> = {
+const sheetSchema: UrlSchema<{ tab: string | null; actions: string | null; features: string | null }> = {
   tab: optionalParameter('tab'),
   actions: optionalParameter('actions'),
+  features: optionalParameter('features'),
 };
 
 type CharacterData = NonNullable<characterPageQuery$data['character']>;
@@ -72,9 +73,10 @@ function isReplacing({ kind, steps }: Workflow): boolean {
 function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDetailsProps) {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const [{ tab, actions: actionFilter }, change] = useUrlState(sheetSchema);
+  const [{ tab, actions: actionFilter, features: featureFilter }, change] = useUrlState(sheetSchema);
   const onTabChange = (next: string | null) => change({ tab: next });
   const onActionFilterChange = (next: string | null) => change({ actions: next });
+  const onFeatureFilterChange = (next: string | null) => change({ features: next });
   const showError = useErrorToast();
   const { characterName } = useCharacterLabels();
   const { execute: startWorkflow, isProcessing } = useStartCharacterWorkflowMutation();
@@ -258,6 +260,8 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                           onTabChange={onTabChange}
                           actionFilter={actionFilter}
                           onActionFilterChange={onActionFilterChange}
+                          featureFilter={featureFilter}
+                          onFeatureFilterChange={onFeatureFilterChange}
                         />
                       </Suspense>
                     ) : (
@@ -268,6 +272,8 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                         onTabChange={onTabChange}
                         actionFilter={actionFilter}
                         onActionFilterChange={onActionFilterChange}
+                        featureFilter={featureFilter}
+                        onFeatureFilterChange={onFeatureFilterChange}
                       />
                     )}
                     {character.state && <CharacterAdditions character={character} pack={rules.pack} />}

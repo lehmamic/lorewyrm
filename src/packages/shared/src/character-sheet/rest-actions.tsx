@@ -1,25 +1,18 @@
 import { useLingui } from '@lingui/react/macro';
-import { BedDouble, Coffee, Repeat } from 'lucide-react';
-import { type RefObject, useCallback, useMemo, useRef, useState } from 'react';
+import { BedDouble, Coffee } from 'lucide-react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
-import {
-  Alert,
-  Button,
-  ButtonVariant,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  Tone,
-} from '@lorewyrm/design-system';
+import { Alert, Button, ButtonVariant, Tone } from '@lorewyrm/design-system';
 import type { CharacterDraft, DerivedStats, PluginPack, SheetRest } from '@lorewyrm/plugin-api';
 
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';
+import { useListsName } from '../characters/use-lists-name';
+import { changesAt, type ChosenList } from '../features/chosen-lists';
 import { useLocalize } from '../rule-engine/use-localize';
 import { valueLabel } from '../rule-engine/value-label';
 import { rollDie } from '../workflows/roll-dice';
-import { type ChangeableChoice, useChoiceChanges } from './choice-changes-context';
+import { useChoiceChanges } from './choice-changes-context';
 import { OfferList, OfferRow, RestBar, RestRoot } from './rest-actions.styled';
 import { RestDialog } from './rest-dialog';
 import { diceLeft, restPatch } from './rest-patch';
@@ -30,50 +23,26 @@ type RestActionsProps = { pack: PluginPack; character: CharacterDraft; stats: De
 
 type Offer = { rest: SheetRest; settled: readonly string[] };
 
-type ChangeButtonProps = ReturnType<typeof useChoiceChanges> & { buttonRef: RefObject<HTMLButtonElement | null> };
+type OfferedRow = { id: string; lists: ChosenList[] };
 
-function ChangeButton({ choices, change, buttonRef }: ChangeButtonProps) {
-  const { t } = useLingui();
-  const localize = useLocalize();
-  const [only, ...others] = choices;
-  const label = t`Change choices`;
-
-  if (!only) {
-    return null;
+function rowsOf(lists: readonly ChosenList[]): OfferedRow[] {
+  const rows = new Map<string, ChosenList[]>();
+  for (const list of lists) {
+    const id = list.featureId ?? list.id;
+    rows.set(id, [...(rows.get(id) ?? []), list]);
   }
-  if (others.length === 0) {
-    return (
-      <Button ref={buttonRef} iconStart={<Repeat aria-hidden />} onClick={() => change(only)}>
-        {label}
-      </Button>
-    );
-  }
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button ref={buttonRef} iconStart={<Repeat aria-hidden />}>
-          {label}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent>
-        {choices.map((open) => (
-          <DropdownMenuItem key={open.key} onSelect={() => change(open, { fallbackFocus: buttonRef })}>
-            {localize(open.choice.label ?? { en: open.choice.id })}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
+  return [...rows].map(([id, grouped]) => ({ id, lists: grouped }));
 }
 
 type RestOfferProps = {
   rest: SheetRest;
-  choices: readonly ChangeableChoice[];
-  onChange: (choice: ChangeableChoice) => void;
-  onKeep: (key: string) => void;
+  rows: readonly OfferedRow[];
+  nameOf: (lists: readonly ChosenList[]) => string;
+  onChange: (row: OfferedRow) => void;
+  onKeep: (id: string) => void;
 };
 
-function RestOffer({ rest, choices, onChange, onKeep }: RestOfferProps) {
+function RestOffer({ rest, rows, nameOf, onChange, onKeep }: RestOfferProps) {
   const { t } = useLingui();
   const localize = useLocalize();
   const restName = localize(rest.label);
@@ -81,16 +50,16 @@ function RestOffer({ rest, choices, onChange, onKeep }: RestOfferProps) {
   return (
     <Alert tone={Tone.Info} role="status" title={t`You can change these choices after: ${restName}`}>
       <OfferList>
-        {choices.map((open) => {
-          const name = localize(open.choice.label ?? { en: open.choice.id });
+        {rows.map((row) => {
+          const name = nameOf(row.lists);
           return (
-            <OfferRow key={open.key}>
+            <OfferRow key={row.id}>
               <span>{name}</span>
               <div>
-                <Button aria-label={t`Change ${name}`} onClick={() => onChange(open)}>
+                <Button aria-label={t`Change ${name}`} onClick={() => onChange(row)}>
                   {t`Change`}
                 </Button>
-                <Button variant={ButtonVariant.Ghost} aria-label={t`Keep ${name}`} onClick={() => onKeep(open.key)}>
+                <Button variant={ButtonVariant.Ghost} aria-label={t`Keep ${name}`} onClick={() => onKeep(row.id)}>
                   {t`Keep`}
                 </Button>
               </div>
@@ -109,12 +78,13 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
   const dieLabel = useDieLabel();
   const rests = pack.sheet?.rests;
   const changes = useChoiceChanges();
-  const changeButton = useRef<HTMLButtonElement>(null);
+  const restButton = useRef<HTMLButtonElement | null>(null);
+  const nameOf = useListsName(pack);
   const [offer, setOffer] = useState<Offer | null>(null);
-  const settle = (key: string) => setOffer((current) => current && { ...current, settled: [...current.settled, key] });
+  const settle = (id: string) => setOffer((current) => current && { ...current, settled: [...current.settled, id] });
   const offered = offer
-    ? changes.choices.filter(
-        ({ key, rests: marked }) => marked.some(({ id }) => id === offer.rest.id) && !offer.settled.includes(key),
+    ? rowsOf(changes.changeable.filter((list) => changesAt(list, offer.rest.id))).filter(
+        ({ id }) => !offer.settled.includes(id),
       )
     : [];
 
@@ -152,29 +122,30 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
   );
   useRegisterAppCommands(commands);
 
-  if (!rests && changes.choices.length === 0) {
+  if (!rests) {
     return null;
   }
   return (
     <RestRoot>
       <RestBar>
-        {rests?.map((rest) => (
+        {rests.map((rest) => (
           <Button
             key={rest.id}
+            ref={offer?.rest.id === rest.id ? restButton : undefined}
             iconStart={rest.spend ? <Coffee aria-hidden /> : <BedDouble aria-hidden />}
             onClick={() => start(rest)}
           >
             {localize(rest.label)}
           </Button>
         ))}
-        <ChangeButton {...changes} buttonRef={changeButton} />
       </RestBar>
       {offer && offered.length > 0 && (
         <RestOffer
           rest={offer.rest}
-          choices={offered}
-          onChange={(open) =>
-            changes.change(open, { isAfterRest: true, onSaved: () => settle(open.key), fallbackFocus: changeButton })
+          rows={offered}
+          nameOf={nameOf}
+          onChange={(row) =>
+            changes.change(row.lists, { rest: offer.rest, onSaved: () => settle(row.id), fallbackFocus: restButton })
           }
           onKeep={settle}
         />

@@ -12,6 +12,9 @@ public sealed class CharacterChoiceApiTests : IAsyncLifetime
 {
     private const string Drills = "cinder-watch:calling:warden#drills";
     private const string Watchword = "create#watchword";
+    private const string Oath = "cinder-watch:calling:warden#oath";
+    private const string Lesson = "cinder-watch:calling:warden#lesson";
+    private const string Trade = "cinder-watch:calling:warden#trade";
     private const string Hook = "cinder-watch:tool:fire-hook";
     private const string Sling = "cinder-watch:tool:sling";
     private const string Hatchet = "cinder-watch:tool:hatchet";
@@ -71,6 +74,112 @@ public sealed class CharacterChoiceApiTests : IAsyncLifetime
         var stats = character.GetProperty("calculation").GetProperty("stats").GetString()!;
         var actions = JsonNode.Parse(stats)!["actions"]!.AsArray().Select(action => action!["id"]!.GetValue<string>()).ToList();
         Assert.Contains("use-long-saw", actions);
+    }
+
+    [Fact]
+    public async Task ChangesSeveralChoicesTogetherOrNone()
+    {
+        using var gameMaster = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var stranger = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaign = await gameMaster.CreateCampaignAsync("cinder-watch");
+        var id = await FinishedAsync(gameMaster, campaign);
+        var before = (await ReadAsync(gameMaster, id)).GetProperty("state").GetString();
+        object[] changes =
+        [
+            new { key = Drills, selection = (string?)Entries(Saw, Sling) },
+            new { key = Watchword, selection = (string?)Options("keen") },
+        ];
+        object[] half = [changes[0], new { key = "create#home", selection = (string?)Options("ditch") }];
+
+        var hidden = await stranger.GraphQLAsync(ChangesMutation, new { input = new { id, changes } }, allowErrors: true);
+        Assert.Equal("NOT_FOUND", hidden.GetProperty("errors")[0].GetProperty("extensions").GetProperty("code").GetString());
+        Assert.Equal(
+            "The choice 'create#home' cannot be changed after the character was created.",
+            await ChangeAllAsync(gameMaster, id, half));
+        Assert.Equal(before, (await ReadAsync(gameMaster, id)).GetProperty("state").GetString());
+
+        Assert.Null(await ChangeAllAsync(gameMaster, id, changes));
+
+        var choices = JsonNode.Parse((await ReadAsync(gameMaster, id)).GetProperty("state").GetString()!)!["choices"]!;
+        Assert.Equal(Entries(Saw, Sling), choices[Drills]!.ToJsonString());
+        Assert.Equal(Options("keen"), choices[Watchword]!.ToJsonString());
+    }
+
+    [Fact]
+    public async Task AFollowUpGoesAndComesBackWithItsOpener()
+    {
+        using var gameMaster = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaign = await gameMaster.CreateCampaignAsync("cinder-watch");
+        var id = await FinishedAsync(gameMaster, campaign, new()
+        {
+            [Oath] = Options("teaching"),
+            [Lesson] = Options("knots"),
+            [Trade] = Entries("cinder-watch:feature:knot-lore"),
+        });
+        var before = (await ReadAsync(gameMaster, id)).GetProperty("state").GetString()!;
+
+        Assert.Null(await ChangeAllAsync(gameMaster, id, [Change(Oath, Options("silence")), Change(Lesson, null)]));
+
+        Assert.False(ChoicesOf(await ReadAsync(gameMaster, id)).ContainsKey(Lesson));
+        Assert.Equal(
+            $"The character has not made the choice '{Lesson}'.",
+            await ChangeAllAsync(gameMaster, id, [Change(Lesson, Options("ladders"))]));
+        Assert.Equal(
+            "Choose the lesson you teach.",
+            await ChangeAllAsync(gameMaster, id, [Change(Oath, Options("teaching"))]));
+
+        Assert.Null(await ChangeAllAsync(
+            gameMaster, id, [Change(Oath, Options("teaching")), Change(Lesson, Options("knots"))]));
+
+        Assert.True(JsonNode.DeepEquals(
+            JsonNode.Parse(before), JsonNode.Parse((await ReadAsync(gameMaster, id)).GetProperty("state").GetString()!)));
+
+        Assert.Equal(
+            $"The choice '{Trade}' cannot be changed after the character was created.",
+            await ChangeAllAsync(gameMaster, id, [Change(Trade, Entries("cinder-watch:feature:ember-eye"))]));
+        Assert.Null(await ChangeAsync(gameMaster, id, Oath, Options("silence")));
+        Assert.False(ChoicesOf(await ReadAsync(gameMaster, id)).ContainsKey(Lesson));
+    }
+
+    [Fact]
+    public async Task SeveralChoicesHaveTheRightsOfTheCharacter()
+    {
+        using var gameMaster = _factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        using var player = _factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        using var otherPlayer = _factory.CreateClientFor(Guid.NewGuid().ToString(), "Ida");
+        using var otherGameMaster = _factory.CreateClientFor(Guid.NewGuid().ToString(), "Jon");
+        var campaign = await gameMaster.CreateCampaignAsync("cinder-watch");
+        await otherGameMaster.CreateCampaignAsync("cinder-watch");
+        await CharacterOwnershipApiTests.JoinAsync(gameMaster, player, campaign);
+        await CharacterOwnershipApiTests.JoinAsync(gameMaster, otherPlayer, campaign);
+        var id = await FinishedAsync(player, campaign);
+        object[] keen = [Change(Watchword, Options("keen"))];
+        object[] steady = [Change(Watchword, Options("steady"))];
+
+        Assert.Null(await ChangeAllAsync(player, id, keen));
+        Assert.Null(await ChangeAllAsync(gameMaster, id, steady));
+        foreach (var other in (HttpClient[])[otherPlayer, otherGameMaster])
+        {
+            Assert.Equal("NOT_FOUND", await ErrorCodeOfChangeAsync(other, id, keen));
+        }
+
+        Assert.Null(Refusal(await MutateAsync(
+            player, "startCharacterWorkflow", "StartCharacterWorkflowInput", new { id, workflowId = "level-up" })));
+        Assert.Equal("Finish the open workflow of this character first.", await ChangeAllAsync(player, id, keen));
+        Assert.Null(Refusal(await MutateAsync(
+            player, "discardCharacterWorkflow", "DiscardCharacterWorkflowInput", new { id })));
+
+        Assert.Null(Refusal(await MutateAsync(
+            player, "changeCharacterStatus", "ChangeCharacterStatusInput", new { id, status = "RETIRED" })));
+        Assert.NotNull(await ChangeAllAsync(player, id, keen));
+        Assert.Null(Refusal(await MutateAsync(
+            player, "changeCharacterStatus", "ChangeCharacterStatusInput", new { id, status = "ACTIVE" })));
+
+        Assert.Null(Refusal(await MutateAsync(
+            player, "removeCharacterFromCampaign", "RemoveCharacterFromCampaignInput", new { id })));
+        Assert.Equal("NOT_FOUND", await ErrorCodeOfChangeAsync(gameMaster, id, keen));
+        Assert.Equal(Options("steady"), ChoicesOf(await ReadAsync(player, id))[Watchword]!.ToJsonString());
+        Assert.Null(await ChangeAllAsync(player, id, keen));
     }
 
     [Fact]
@@ -170,6 +279,29 @@ public sealed class CharacterChoiceApiTests : IAsyncLifetime
         "mutation($input: ChangeCharacterChoiceInput!) { changeCharacterChoice(input: $input) "
         + "{ character { id } errors { ... on Error { message } } } }";
 
+    private const string ChangesMutation =
+        "mutation($input: ChangeCharacterChoicesInput!) { changeCharacterChoices(input: $input) "
+        + "{ character { id } errors { ... on Error { message } } } }";
+
+    private static async Task<string?> ChangeAllAsync(HttpClient client, string id, object[] changes)
+    {
+        var result = await client.GraphQLAsync(ChangesMutation, new { input = new { id, changes } });
+
+        return Refusal(result.GetProperty("data").GetProperty("changeCharacterChoices"));
+    }
+
+    private static object Change(string key, string? selection) => new { key, selection };
+
+    private static JsonObject ChoicesOf(JsonElement character) =>
+        JsonNode.Parse(character.GetProperty("state").GetString()!)!["choices"]!.AsObject();
+
+    private static async Task<string?> ErrorCodeOfChangeAsync(HttpClient client, string id, object[] changes)
+    {
+        var result = await client.GraphQLAsync(ChangesMutation, new { input = new { id, changes } }, allowErrors: true);
+
+        return result.GetProperty("errors")[0].GetProperty("extensions").GetProperty("code").GetString();
+    }
+
     private static string Entries(params string[] ids) => JsonSerializer.Serialize(new { entries = ids });
 
     private static string Options(params string[] ids) => JsonSerializer.Serialize(new { options = ids });
@@ -196,18 +328,19 @@ public sealed class CharacterChoiceApiTests : IAsyncLifetime
             "ChangeCampaignRuleOptionsInput",
             new { id = campaign, options = new[] { new { optionId = "heirlooms", isEnabled } } })));
 
-    private static async Task<string> FinishedAsync(HttpClient client, string campaign)
+    private static async Task<string> FinishedAsync(
+        HttpClient client, string campaign, Dictionary<string, string>? further = null)
     {
         var started = await client.GraphQLAsync(
             "mutation($input: StartCharacterInput!) { startCharacter(input: $input) { character { id } } }",
             new { input = new { campaignId = campaign, workflowId = "create" } });
         var id = started.GetProperty("data").GetProperty("startCharacter").GetProperty("character").GetProperty("id").GetString()!;
-        await CompleteAsync(client, id);
+        await CompleteAsync(client, id, further);
 
         return id;
     }
 
-    private static async Task CompleteAsync(HttpClient client, string id)
+    private static async Task CompleteAsync(HttpClient client, string id, Dictionary<string, string>? further = null)
     {
         var result = await client.GraphQLAsync("query($id: ID!) { character(id: $id) { draft { state } } }", new { id });
         var state = JsonNode.Parse(
@@ -216,6 +349,11 @@ public sealed class CharacterChoiceApiTests : IAsyncLifetime
         state["choices"]![Drills] = JsonNode.Parse(Entries(Hook, Sling));
         state["choices"]![Watchword] = JsonNode.Parse(Options("steady"));
         state["choices"]!["create#home"] = JsonNode.Parse(Options("tower"));
+        foreach (var (key, selection) in further ?? [])
+        {
+            state["choices"]![key] = JsonNode.Parse(selection);
+        }
+
         Assert.Null(Refusal(await MutateAsync(
             client, "saveCharacterDraft", "SaveCharacterDraftInput",
             new { id, stepId = "review", state = state.ToJsonString(), name = "Mira" })));

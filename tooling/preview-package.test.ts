@@ -176,7 +176,7 @@ describe('lorewyrm plugin preview of the built package', () => {
     const everywhere = (...tabs: string[]) => ({ narrow: tabs, medium: tabs, wide: tabs });
     for (const { plugin, tabs } of [
       { plugin: 'mausritter', tabs: everywhere('') },
-      { plugin: 'cinder-watch', tabs: everywhere('-deeds', '-kit') },
+      { plugin: 'cinder-watch', tabs: everywhere('-deeds', '-kit', '-gifts') },
       {
         plugin: 'shadowrun-6',
         tabs: {

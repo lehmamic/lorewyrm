@@ -326,17 +326,67 @@ finished character. At any other time the player can change it too, with a hint 
 }
 ```
 
-- Put it on a choice of an entry or of a step of the workflow of the kind `create`. The hook `options` may return it too. A choice that only
-  another workflow offers cannot be changed.
-- A marked choice that the player left empty at creation is not offered later and cannot be changed.
-- The options of the choice cannot open further choices, because the dialog shows one choice only. `plugin test` and the upload refuse fixed
-  options that grant a choice. An entry picked with `from` that has choices of its own is not checked: the change is then refused when a player
-  makes it. So do not mark such a choice. What was chosen below a swapped out entry stays in the character and has no effect.
-- The server cannot check a rest that a choice of a content pack names. An unknown one is never offered after a rest and not named in the hint.
-- A character has to pass `validateStep` of every step of `create`, at every level. A change of one choice is refused otherwise.
+`changes` (API `1.28`) says more: each occasion can have its own amount and name the entry that allows it. `changeAt` is its short form
+without `count` and `feature`, so a choice has one of the two.
 
-`plugin test`, `plugin release` and the upload also refuse an action group that is declared twice and a `changeAt` with a rest that the sheet
-does not have.
+```json
+{
+  "id": "calls",
+  "type": "pick",
+  "count": 2,
+  "list": "calls",
+  "feature": "demo:feature:bell-calls",
+  "changes": [{ "at": "breather", "count": 1, "feature": "demo:feature:bell-calls" }, { "at": "night" }],
+  "from": { "types": ["spell"] }
+}
+```
+
+- `at` is the id of a rest of the sheet, or of a workflow of the kind `advance` for a change that happens at a level-up. The same id must not
+  be both. Only rests are offered on the sheet, so a choice that changes only at a level-up cannot be changed there.
+- `count` is the most new picks on that occasion, counted per list. Without it, all of them may change. The server checks neither the rest nor
+  the amount.
+- `feature` on the choice says at which entry of the pack the sheet shows it. Without it, that is the entry that offers the choice. Name it when
+  a class stores what one of its features is about.
+- Choices with the same `list` are one list for the player, such as cantrips that two entries give. The name counts within a character, and
+  the choices offer the same `options` or `from`.
+- Put `changeAt` or `changes` on a choice of an entry or of a step of the workflow of the kind `create`. The hook `options` may return it too. A
+  choice that only another workflow offers cannot be changed.
+- A marked choice that the player left empty at creation is not offered later and cannot be changed.
+- The options of such a choice can open further choices of the type `pick` or `assign`, but not `roll`, `table` or `budget`, which write values
+  of the character. `plugin test` and the upload refuse fixed options that do. An entry picked with `from` that has such a choice of its own is
+  not checked: the change is then refused when a player makes it. So do not mark such a choice.
+- The server cannot check an occasion that a choice of a content pack names. An unknown one is never offered after a rest and not named in the
+  hint.
+- A character has to pass `validateStep` of every step of `create`, at every level. A change is refused otherwise.
+- `changesOf(choice)` returns both forms as one list.
+
+`plugin test`, `plugin release` and the upload also refuse an action group that is declared twice, an unknown `at`, the same `at` twice, a
+`feature` that the pack does not have, `changes` together with `changeAt`, and choices of one `list` with different options.
+
+## Groups of entries
+
+`deriveStats` can sort the entries of the character into groups, such as class and species features (API `1.28`). A field of the widget
+`entries` then shows one group per heading, in the order of `groups`.
+
+```ts
+import { type Entry, type PluginV1, traceEntries } from '@lorewyrm/plugin-api';
+
+export const deriveStats: PluginV1['deriveStats'] = (character, host) => ({
+  values: character.values,
+  groups: [{ id: 'calling', label: { en: 'Calling', de: 'Berufung' } }],
+  entries: traceEntries(character, (id) => host.entries.get<Entry>(id)).map(({ id, sources }) => ({
+    id,
+    ...(sources.some(({ from }) => from.includes(':calling:')) ? { group: 'calling' } : {}),
+  })),
+});
+```
+
+- `stats.entries` replaces the entries the host would trace itself. So list every entry the character has, with its `roles`.
+- A `group` that is not in `groups` counts as none.
+- Such a field shows for each feature its name, origin, description, the uses of the actions that name it with `entry` and `resource`, and what
+  was chosen for it, with a pencil on each choice that can change at a rest. A changeable choice without a shown feature gets a place of its own.
+  A field with `facts` and the printed sheet keep the plain list.
+- `traceEntries` also says where an entry comes from: `from`, and `step` with `track` and `at` when a step of a progression gave it.
 
 ## Theme
 
@@ -556,6 +606,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.27.x` describes API `1.27`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.28.x` describes API `1.28`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

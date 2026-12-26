@@ -48,7 +48,7 @@ The app ships no rule plugin. `rule-plugins.json` pins a release of each plugin 
 
 | Command | What it checks |
 |---|---|
-| `npm run check` | Types, lint, dependency rules, format, translations, file names, links in the docs, the decision log, that no plugin is shipped and that the compatibility job keeps the plugins of production |
+| `npm run check` | Types, lint, dependency rules, format, translations, file names, links in the docs, the decision log, that no plugin is shipped, that CI tests every workspace and that the compatibility job keeps the plugins of production |
 | `npm test` | All tests in TypeScript. One workspace: `npm test --workspace=@lorewyrm/shared` |
 | `npm run build:systems` | Builds the fixture plugins and checks them. `dotnet test` needs them and the fetched plugins first |
 | `dotnet test src/DmTool.slnx` | All tests in .NET. The integration tests need Docker |

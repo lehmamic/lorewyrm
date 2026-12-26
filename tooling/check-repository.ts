@@ -179,6 +179,34 @@ function fetchesPinnedPlugins(command: string): boolean {
   return /\bnpm\s(.*\s)?(test(:\S+)?|smoke)(\s|$)/.test(npmCommand!);
 }
 
+function commandsOf(steps: { run?: string }[]): string[] {
+  return steps.flatMap(({ run = '' }) => run.replace(/\\\n/g, ' ').split(/[\n;&|]+/)).map((command) => command.trim());
+}
+
+const workspaceManifest = /^src\/(packages\/[^/]+|web|studio)\/package\.json$/;
+
+function untestedWorkspaceProblems({ files, read }: Repository): string[] {
+  const jobs = Object.values((parse(read(buildWorkflow)) as Workflow)?.jobs ?? {});
+  const tests = jobs
+    .flatMap((job) => commandsOf(job?.steps ?? []))
+    .filter((command) => /^npm (run )?test(\s|$)/.test(command))
+    .map((command) => command.split(/\s+/));
+  return files
+    .filter((file) => workspaceManifest.test(file))
+    .map((file) => JSON.parse(read(file)) as { name: string; scripts?: { test?: string } })
+    .filter(({ scripts }) => scripts?.test)
+    .filter(
+      ({ name }) =>
+        !tests.some(
+          (words) => words.includes(`--workspace=${name}`) || !words.some((word) => word.startsWith('--workspace')),
+        ),
+    )
+    .map(
+      ({ name }) =>
+        `${buildWorkflow}: no job runs the tests of ${name}. Add --workspace=${name} to the job "test-packages".`,
+    );
+}
+
 function compatibilityJobProblems({ read }: Repository): string[] {
   const steps = (parse(read(buildWorkflow)) as Workflow)?.jobs?.['compatibility']?.steps;
   if (!steps) {
@@ -186,9 +214,7 @@ function compatibilityJobProblems({ read }: Repository): string[] {
       `${buildWorkflow}: has no job "compatibility" with steps. After a rename, change the name in this check too.`,
     ];
   }
-  return steps
-    .flatMap(({ run = '' }) => run.replace(/\\\n/g, ' ').split(/[\n;&|]+/))
-    .map((command) => command.trim())
+  return commandsOf(steps)
     .filter(fetchesPinnedPlugins)
     .map(
       (command) =>
@@ -205,6 +231,7 @@ export function repositoryProblems(repository: Repository = localRepository()): 
     referenceProblems,
     decisionProblems,
     shippedPluginProblems,
+    untestedWorkspaceProblems,
     compatibilityJobProblems,
   ].flatMap((check) => check(repository));
 }
@@ -215,5 +242,5 @@ if (process.argv[1] === import.meta.filename) {
     console.error(problems.join('\n'));
     process.exit(1);
   }
-  console.log('file names, links, decision log, shipped files and compatibility job ok');
+  console.log('file names, links, decision log, shipped files, tested workspaces and compatibility job ok');
 }

@@ -8,6 +8,8 @@ import type {
   SheetSection as SheetSectionData,
 } from '@lorewyrm/plugin-api';
 
+import { PluginText } from '../links/plugin-text';
+import { useMeasures } from '../measures/use-measures';
 import { HeaderLineHeading } from '../plugin-display/header-line.styled';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
@@ -70,6 +72,7 @@ export function SheetSectionFields({ section, fields, isDense = false, ...contex
 
 export function SheetSection({ section, level, isDense = false, ...context }: SheetSectionProps) {
   const localize = useLocalize();
+  const measures = useMeasures();
   const headingId = useId();
   const find = useFindEntry(context.pack);
   const fields = shownFields(section.fields, { character: context.character, data: context.data, find });
@@ -81,7 +84,7 @@ export function SheetSection({ section, level, isDense = false, ...context }: Sh
       </HeaderLineHeading>
       {section.description && (
         <Text size={TextSize.Small} color={TextColor.Muted}>
-          {localize(section.description)}
+          <PluginText>{measures.text(localize(section.description))}</PluginText>
         </Text>
       )}
       <SheetSectionFields section={section} fields={fields} isDense={isDense} {...context} />

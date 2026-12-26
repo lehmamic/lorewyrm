@@ -110,35 +110,52 @@ function setUp(viewerIsOwner: boolean, at = path, otherCampaign: string | null =
       .mocked(app.fetchGraphQL)
       .mock.calls.filter(([request]) => request.query.includes(`query ${query}(`))
       .map(([request]) => request.variables[variable]);
-  const askedWithOwnBooks = (query: string) => askedWith(query, 'includeOwnBooks');
+  const askedForBooks = (query: string) => {
+    const onlyAssigned = askedWith(query, 'onlyAssigned');
+    return askedWith(query, 'includeOwnBooks').map((includeOwnBooks, index) => ({
+      includeOwnBooks,
+      onlyAssigned: onlyAssigned[index],
+    }));
+  };
 
-  return { ...app, user: userEvent.setup(), askedWith, askedWithOwnBooks };
+  return { ...app, user: userEvent.setup(), askedWith, askedForBooks };
 }
+
+const booksOf = (isOwn: boolean) => ({ includeOwnBooks: isOwn, onlyAssigned: !isOwn });
+const booksOfTheReader = { includeOwnBooks: false, onlyAssigned: false };
 
 describe.each([
   { whose: 'the character of someone else', viewerIsOwner: false },
   { whose: 'an own character', viewerIsOwner: true },
 ])('Entries opened from the sheet of $whose', ({ viewerIsOwner }) => {
-  it(`asks for the details with includeOwnBooks ${viewerIsOwner}`, async () => {
-    const { user, askedWithOwnBooks } = setUp(viewerIsOwner);
+  it(`asks for the names to link with includeOwnBooks ${viewerIsOwner}`, async () => {
+    const { askedForBooks } = setUp(viewerIsOwner);
 
-    const button = await screen.findByRole('button', { name: 'Details of Otter charm' });
+    await screen.findByRole('link', { name: 'Ember Dart' });
+
+    expect(askedForBooks('characterLinkIndexQuery')).toEqual([booksOf(viewerIsOwner)]);
+  });
+
+  it(`asks for the details with includeOwnBooks ${viewerIsOwner}`, async () => {
+    const { user, askedForBooks } = setUp(viewerIsOwner);
+
+    const button = await screen.findByRole('button', { name: 'Otter charm' });
     // Why: the details suspend, and React drops the retry when the click is not in an awaited act.
     await act(() => user.click(button));
     await findDetails('Otter charm');
 
-    expect(new Set(askedWithOwnBooks('compendiumPeekQuery'))).toEqual(new Set([viewerIsOwner]));
+    expect(askedForBooks('compendiumPeekQuery')).toEqual([booksOf(viewerIsOwner)]);
   });
 
   it.each([
     { where: 'on the page', at: path },
     { where: 'in the side panel', at: panelPath },
   ])(`asks on hover $where with includeOwnBooks ${viewerIsOwner}`, async ({ at }) => {
-    const { user, askedWithOwnBooks } = setUp(viewerIsOwner, at);
+    const { user, askedForBooks } = setUp(viewerIsOwner, at);
 
     await user.hover(await screen.findByRole('link', { name: 'Ember Dart' }));
 
-    await waitFor(() => expect(askedWithOwnBooks('entrySummaryCompendiumQuery')).toEqual([viewerIsOwner]));
+    await waitFor(() => expect(askedForBooks('entrySummaryCompendiumQuery')).toEqual([booksOf(viewerIsOwner)]));
   });
 });
 
@@ -152,50 +169,54 @@ describe.each([
     const app = setUp(pageIsOwn, otherInPanelPath);
     const click = (element: HTMLElement) => act(() => app.user.click(element));
     const panel = await findDetails('Bram');
-    await click(await within(panel).findByRole('button', { name: 'Details of Otter charm' }));
+    await click(await within(panel).findByRole('button', { name: 'Otter charm' }));
     await findDetails('Otter charm');
 
     return { ...app, click, panel };
   }
 
   it(`asks with includeOwnBooks ${panelIsOwn}, also for an entry linked in the entry`, async () => {
-    const { askedWithOwnBooks, click, panel } = await openFromPanel();
+    const { askedForBooks, click, panel } = await openFromPanel();
 
     await click(await within(panel).findByRole('link', { name: 'Ember Dart' }));
     await findDetails('Ember Dart');
 
-    expect(askedWithOwnBooks('compendiumPeekQuery')).toEqual([panelIsOwn, panelIsOwn]);
+    expect(askedForBooks('compendiumPeekQuery')).toEqual([booksOf(panelIsOwn), booksOf(panelIsOwn)]);
   });
 
   it(`asks with includeOwnBooks ${pageIsOwn} once the same entry is opened from the page`, async () => {
-    const { askedWithOwnBooks, click, panel } = await openFromPanel();
+    const { askedForBooks, click, panel } = await openFromPanel();
 
-    const buttons = await screen.findAllByRole('button', { name: 'Details of Otter charm' });
+    const buttons = await screen.findAllByRole('button', { name: 'Otter charm' });
     await click(buttons.find((button) => !panel.contains(button))!);
 
-    await waitFor(() => expect(askedWithOwnBooks('compendiumPeekQuery')).toEqual([panelIsOwn, pageIsOwn]));
+    await waitFor(() =>
+      expect(askedForBooks('compendiumPeekQuery')).toEqual([booksOf(panelIsOwn), booksOf(pageIsOwn)]),
+    );
   });
 
   it(`keeps includeOwnBooks ${panelIsOwn} on Back and Forward`, async () => {
-    const { askedWithOwnBooks, click, panel } = await openFromPanel();
+    const { askedForBooks, click, panel } = await openFromPanel();
 
     await click(within(panel).getByRole('button', { name: 'Back' }));
     await findDetails('Bram');
     await click(within(panel).getByRole('button', { name: 'Forward' }));
     await findDetails('Otter charm');
 
-    expect(askedWithOwnBooks('compendiumPeekQuery')).toEqual([panelIsOwn]);
+    expect(askedForBooks('compendiumPeekQuery')).toEqual([booksOf(panelIsOwn)]);
   });
 
   it(`asks with includeOwnBooks ${pageIsOwn} after another campaign was open in between`, async () => {
-    const { askedWithOwnBooks, router } = await openFromPanel();
+    const { askedForBooks, router } = await openFromPanel();
 
     await act(() => router.navigate('/campaigns/campaign-2'));
     await screen.findByText('Nothing chosen yet');
     await act(() => router.navigate(-1));
     await findDetails('Otter charm');
 
-    await waitFor(() => expect(askedWithOwnBooks('compendiumPeekQuery')).toEqual([panelIsOwn, pageIsOwn]));
+    await waitFor(() =>
+      expect(askedForBooks('compendiumPeekQuery')).toEqual([booksOf(panelIsOwn), booksOfTheReader, booksOf(pageIsOwn)]),
+    );
   });
 });
 

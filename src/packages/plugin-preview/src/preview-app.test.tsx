@@ -64,6 +64,7 @@ describe('the preview page', () => {
     await user.click(screen.getByRole('tab', { name: 'Inventory' }));
     await user.click(screen.getByRole('button', { name: 'Add an item' }));
     await user.click(await screen.findByRole('option', { name: /Fen Lantern/ }));
+    expect(screen.queryByRole('button', { name: 'Fen Lantern' })).not.toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: 'Remove Fen Lantern' }));
     // Why: Radix lets clicks through to its toasts only one effect after the first one shows.
     await waitFor(() => user.click(screen.getByRole('button', { name: 'Undo' })));

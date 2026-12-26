@@ -16,6 +16,7 @@ import type { CharacterDraft, PluginPack } from '@lorewyrm/plugin-api';
 
 import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
 import { missingValue } from '../../character-sheet/widgets/widget-props';
+import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
@@ -50,7 +51,7 @@ function KeyValueList({ keys, character, pack, sheet }: KeyValuesProps) {
           <DescriptionItem key={key}>
             <DescriptionTerm>{shown.label}</DescriptionTerm>
             <DescriptionDetails>
-              {shown.value}
+              <PluginText>{shown.value}</PluginText>
               {hint && <ValueHint> ({hint})</ValueHint>}
             </DescriptionDetails>
           </DescriptionItem>

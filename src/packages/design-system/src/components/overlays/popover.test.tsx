@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -82,5 +82,55 @@ describe('HoverCard', () => {
 
     expect(await screen.findByText('Medium humanoid, CR 1/8')).toBeInTheDocument();
     await expectNoAxeViolations(document.body);
+  });
+
+  it.each([
+    ['a link', <HoverCardTrigger href="/compendium/bandit">Bandit</HoverCardTrigger>],
+    [
+      'its child',
+      <HoverCardTrigger asChild>
+        <button type="button">Bandit</button>
+      </HoverCardTrigger>,
+    ],
+  ])(
+    'opens with %s as trigger only when the pointer moves, not when the trigger appears under it',
+    async (_, trigger) => {
+      render(
+        <HoverCard openDelay={20} closeDelay={20}>
+          {trigger}
+          <HoverCardContent>Medium humanoid, CR 1/8</HoverCardContent>
+        </HoverCard>,
+      );
+      const element = screen.getByText('Bandit');
+
+      fireEvent.pointerEnter(element, { pointerType: 'mouse' });
+      await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+      expect(screen.queryByText('Medium humanoid, CR 1/8')).not.toBeInTheDocument();
+
+      fireEvent.pointerMove(element, { pointerType: 'mouse' });
+      expect(await screen.findByText('Medium humanoid, CR 1/8')).toBeInTheDocument();
+
+      await userEvent.unhover(element);
+      await waitFor(() => expect(screen.queryByText('Medium humanoid, CR 1/8')).not.toBeInTheDocument());
+
+      await userEvent.hover(element);
+      expect(await screen.findByText('Medium humanoid, CR 1/8')).toBeInTheDocument();
+    },
+  );
+
+  it('does not open for a finger', async () => {
+    render(
+      <HoverCard openDelay={0}>
+        <HoverCardTrigger href="/compendium/bandit">Bandit</HoverCardTrigger>
+        <HoverCardContent>Medium humanoid, CR 1/8</HoverCardContent>
+      </HoverCard>,
+    );
+    const element = screen.getByText('Bandit');
+
+    fireEvent.pointerEnter(element, { pointerType: 'touch' });
+    fireEvent.pointerMove(element, { pointerType: 'touch' });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
+    expect(screen.queryByText('Medium humanoid, CR 1/8')).not.toBeInTheDocument();
   });
 });

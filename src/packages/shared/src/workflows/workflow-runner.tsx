@@ -21,6 +21,8 @@ import { useCharacterSheet } from '../character-sheet/use-character-sheet';
 import { useCompleteCharacterWorkflowMutation } from '../characters/use-complete-character-workflow-mutation';
 import { useErrorMessage } from '../feedback/use-error-message';
 import { useLocale } from '../i18n/locale-provider';
+import { PluginText } from '../links/plugin-text';
+import { useMeasures } from '../measures/use-measures';
 import { WizardFooter, WizardFooterEnd } from '../pages/campaigns/new-campaign-page.styled';
 import { PluginDisplay } from '../plugin-display/plugin-display';
 import { PluginDisplaySurface } from '../plugin-display/plugin-display-surface';
@@ -87,6 +89,7 @@ export function WorkflowRunner({
   const { t } = useLingui();
   const { locale } = useLocale();
   const localize = useLocalize();
+  const measures = useMeasures();
   const messageOf = useErrorMessage();
   const complete = useCompleteCharacterWorkflowMutation();
   const find = useFindEntry(pack);
@@ -267,7 +270,11 @@ export function WorkflowRunner({
             <Heading level={2} ref={headingRef} tabIndex={-1}>
               {label}
             </Heading>
-            {step.description && <Text color={TextColor.Secondary}>{localize(step.description)}</Text>}
+            {step.description && (
+              <Text color={TextColor.Secondary}>
+                <PluginText>{measures.text(localize(step.description))}</PluginText>
+              </Text>
+            )}
             {problem && (
               <Alert
                 ref={problemRef}

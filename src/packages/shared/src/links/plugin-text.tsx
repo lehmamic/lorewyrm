@@ -1,0 +1,61 @@
+import { Fragment, type ReactNode } from 'react';
+
+import { useCompendiumPeek } from '../compendium/compendium-peek-context';
+import { type LinkedPart, linkedParts } from './auto-link';
+import { LinkScopeKind } from './can-link';
+import { EntryRefLink } from './entry-ref-link';
+import { useLinkIndex } from './link-index-context';
+import { LinkKind } from './link-kind';
+import { LinkScope, useLinkRules } from './link-scope';
+
+export type PluginTextProps = { children: string; self?: string };
+
+type PluginLinesProps = { lines: readonly string[]; self?: string; renderLine: (line: ReactNode) => ReactNode };
+
+function PlainLines({ lines, renderLine }: PluginLinesProps) {
+  return lines.map((line, position) => <Fragment key={position}>{renderLine(line)}</Fragment>);
+}
+
+function LinkedLine({ parts }: { parts: readonly LinkedPart[] }) {
+  return parts.map(({ text, target }, position) =>
+    target ? (
+      <EntryRefLink key={position} reference={target} isQuiet>
+        {text}
+      </EntryRefLink>
+    ) : (
+      <Fragment key={position}>{text}</Fragment>
+    ),
+  );
+}
+
+function LinkedLines({ lines, self, renderLine }: PluginLinesProps) {
+  const index = useLinkIndex();
+  const inherited = useLinkRules();
+  const ownRef = self ? { kind: LinkKind.Compendium, id: self } : (inherited.self ?? undefined);
+
+  if (!index) {
+    return <PlainLines lines={lines} renderLine={renderLine} />;
+  }
+
+  const rules = { scope: LinkScopeKind.Compendium, self: ownRef ?? null };
+  const options = { match: index.matcherFor(rules.scope), rules };
+  const mentioned = new Set<string>();
+
+  return (
+    <LinkScope scope={rules.scope} self={ownRef}>
+      {lines.map((line, position) => (
+        <Fragment key={position}>{renderLine(<LinkedLine parts={linkedParts(line, options, mentioned)} />)}</Fragment>
+      ))}
+    </LinkScope>
+  );
+}
+
+export function PluginLines(props: PluginLinesProps) {
+  const peek = useCompendiumPeek();
+
+  return peek ? <LinkedLines {...props} /> : <PlainLines {...props} />;
+}
+
+export function PluginText({ children, self }: PluginTextProps) {
+  return <PluginLines lines={[children]} self={self} renderLine={(line) => line} />;
+}

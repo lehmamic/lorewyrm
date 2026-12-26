@@ -46,6 +46,68 @@ them. Each display component brings its own `PluginDisplay` from `plugin-display
 
 A new display of plugin content goes through `PluginDisplay`. ESLint refuses `ThemeScope` anywhere else.
 
+## Automatic links
+
+Texts link the names of articles, characters, stat blocks and compendium entries by themselves. `src/links/` decides
+which, for Markdown (`MarkdownText`) and plain text (`PluginText`) with the same function.
+
+### Rules
+
+- A name or alias has at least four letters and is found as a whole word with its case, also with the ending `s`, `es`,
+  `e`, `en` or `n`. NPCs and characters are also found by a first name of more than four letters that does not start
+  with `Der`.
+- Words of `link-stop-words.ts`, such as `Light` or `Guard`, never link.
+- At one place the longest name wins. When several targets have the same name, the order is NPC, character, world
+  article, campaign article, own stat block, rule entry, item, creature, then the id.
+- Only the first mention in a text links. A link written by hand counts as a mention. A text never links its own subject.
+- Markdown headings, links, code, images, HTML and bold text in a quote stay as they are.
+
+### Scopes
+
+`LinkScope` says what a text may link to. The nearest one wins.
+
+| Scope | Links | Where |
+|---|---|---|
+| `campaign` | everything of the campaign | pages of a campaign |
+| `world` | articles of the world, not those of a campaign | pages of a world |
+| `compendium` | compendium entries only | texts of a plugin, and everything of a character outside the campaign of the page |
+| `none` | nothing | everywhere else |
+
+### Character sheet and creation
+
+`CharacterLinkIndex` sits inside the rules scope of a character (`CharacterRulesScope`, `CharacterPeek`). It loads
+`compendiumLinkTargets` for the system, campaign, books and language of this character, so sheet, creation, level up
+and the change of a choice link the same. The books follow the owner (`BookScope` in `compendium/book-scope.ts`):
+
+- own character without a campaign: the free rules and the books assigned to the user,
+- own character in a campaign: the books of the campaign, then the own ones,
+- character of someone else in a campaign: only the books of the campaign, also for an administrator.
+
+Without a campaign the scope is `compendium`. A written `ref:` link still resolves, and a click opens the details.
+The server decides what is open: a name of a closed book is not in the list. Until the list is there, or when it cannot
+be loaded, texts stay plain. Entries that only the plugin brings join the list once it is there. They are asked for
+through `RuleEntries` first, so an entry the compendium knows as closed is not linked.
+
+### Which component
+
+| You show | Use |
+|---|---|
+| a name whose entry id you know | `EntryName`, with `as="label"` inside the label of an option, a heading or a tile |
+| a plain text of a plugin | `PluginText`, which never reads it as Markdown |
+| a plain text of a plugin with several lines | `PluginLines`, which links a name once in all of them |
+| a text made of both | `TextParts` with `TextPart[]` |
+| the Markdown of an article or a plugin | `MarkdownText` |
+| a link to a target you know | `EntryRefLink` |
+
+The card shows the description or the facets of an entry. For an open entry with neither, `OpenEntryWithoutText` shows
+what `describeOptions` of the plugin of the character says about it: in the card, in the details and in the features of
+a chosen entry. On touch there is no card, so never put something into the card alone.
+
+Text a player typed is not linked. Never link a name whose id you know through the text: several types share names, and
+short names are never found in text. A dialog that shows such names wraps its content in `DialogDetails`, or the
+details open behind it. Outside the app, in prints and in `lorewyrm plugin preview`, `EntryName` and `PluginText` show
+plain text and load nothing.
+
 ## Data
 
 Queries and fragments use Relay against `src/schema.graphql`. Artifacts are generated into `__generated__/` next to

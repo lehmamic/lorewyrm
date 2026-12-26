@@ -1,5 +1,6 @@
 import { Tag, Text } from '@lorewyrm/design-system';
 
+import { PluginLines } from '../../links/plugin-text';
 import { MarkdownText } from '../../markdown/markdown-text';
 import { useMeasures } from '../../measures/use-measures';
 import { bindValue } from '../bind-value';
@@ -34,15 +35,15 @@ export function TextWidget(props: WidgetProps) {
   const bound = bindValue(field.bind, source);
   const original = { label: props.label, value: boundText(field, bound, pack, localize) ?? missingValue };
   const { label, value: text } = isPlayerText(field.bind) ? original : measures.labelled(original);
+  const lines = text.split('\n').filter((line) => line.trim() !== '');
   const content = (
     <Labelled label={label}>
       {field.widget === 'markdown' ? (
         <MarkdownText>{text}</MarkdownText>
+      ) : isPlayerText(field.bind) ? (
+        lines.map((line, index) => <Text key={index}>{line}</Text>)
       ) : (
-        text
-          .split('\n')
-          .filter((line) => line.trim() !== '')
-          .map((line, index) => <Text key={index}>{line}</Text>)
+        <PluginLines lines={lines} renderLine={(line) => <Text>{line}</Text>} />
       )}
     </Labelled>
   );

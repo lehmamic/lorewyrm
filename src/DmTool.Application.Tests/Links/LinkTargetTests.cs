@@ -1,6 +1,8 @@
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Articles;
 using DmTool.Application.Articles.Commands.UpdateArticle;
 using DmTool.Application.Authorization;
+using DmTool.Application.Exceptions;
 using DmTool.Application.Characters;
 using DmTool.Application.Characters.Commands.ChangeCharacterAliases;
 using DmTool.Application.Links;
@@ -11,15 +13,20 @@ using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Statblocks;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using DmTool.Testing;
+using NSubstitute;
 
 namespace DmTool.Application.Tests.Links;
 
 public sealed class LinkTargetTests
 {
+    private const string CampaignBook = "lantern-atlas";
+    private const string OwnBook = "mire-codex";
+
     private readonly HandlerContext _context = new();
     private readonly UserId _gameMaster = UserId.New();
     private readonly UserId _player = UserId.New();
@@ -94,7 +101,9 @@ public sealed class LinkTargetTests
 
         await Assert.ThrowsAsync<ResourceNotFoundException>(CampaignTargetsAsync);
         await Assert.ThrowsAsync<ResourceNotFoundException>(WorldTargetsAsync);
-        await Assert.ThrowsAsync<ResourceNotFoundException>(() => CompendiumNamesAsync());
+        await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await new ListCompendiumLinkTargetsQueryHandler(
+                _context.Compendium, _context.RealSourceAccess, _context.EntryReplacementCatalog)
+            .Handle(new ListCompendiumLinkTargetsQuery("dnd-2024", _campaign.Id, SourceScope.Campaign, "en"), Token));
     }
 
     [Fact]
@@ -122,6 +131,67 @@ public sealed class LinkTargetTests
         Assert.Empty(await CompendiumNamesAsync());
     }
 
+    [Theory]
+    [InlineData(SourceScope.Character, false, false, "Codex Ember, Mire Step, Rope Knot")]
+    [InlineData(SourceScope.Character, true, false, "Atlas Ember, Lantern Oath, Mire Step, Rope Knot")]
+    [InlineData(SourceScope.OthersCharacter, true, false, "Atlas Ember, Lantern Oath, Rope Knot")]
+    [InlineData(SourceScope.OthersCharacter, true, true, "Atlas Ember, Lantern Oath, Rope Knot")]
+    [InlineData(SourceScope.OthersCharacter, false, false, "Codex Ember, Mire Step, Rope Knot")]
+    [InlineData(SourceScope.OthersCharacter, false, true, "Codex Ember, Mire Step, Rope Knot")]
+    [InlineData(SourceScope.Reader, true, false, "Atlas Ember, Lantern Oath, Rope Knot")]
+    [InlineData(SourceScope.Reader, false, false, "Ember Dart, Rope Knot")]
+    public async Task TheNamesFollowTheBooksOfTheScope(SourceScope scope, bool inCampaign, bool isAdministrator, string names)
+    {
+        await SeedBooksAsync();
+        _context.SignedIn = _player;
+        _context.CurrentUser.IsAdministrator.Returns(isAdministrator);
+
+        var targets = await BookTargetsAsync(scope, inCampaign ? _campaign.Id : null);
+
+        Assert.Equal(names, string.Join(", ", targets.Select(target => target.Name).Order(StringComparer.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData(SourceScope.Campaign)]
+    [InlineData(SourceScope.Reader)]
+    [InlineData(SourceScope.Character)]
+    [InlineData(SourceScope.OthersCharacter)]
+    public async Task AStrangerGetsNoNameOfACampaignAlsoAsAdministrator(SourceScope scope)
+    {
+        await SeedBooksAsync();
+        _context.SignedIn = UserId.New();
+        _context.CurrentUser.IsAdministrator.Returns(true);
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => BookTargetsAsync(scope, _campaign.Id));
+    }
+
+    [Theory]
+    [InlineData(true, "Atlasglut, Fußknoten, Laternenschwur, Moorschritt")]
+    [InlineData(false, "Codexglut, Fußknoten, Moorschritt")]
+    public async Task TheNamesAreInTheLanguageOfTheReader(bool inCampaign, string names)
+    {
+        await SeedBooksAsync();
+        _context.SignedIn = _player;
+
+        var targets = await BookTargetsAsync(SourceScope.Character, inCampaign ? _campaign.Id : null, locale: "de");
+
+        Assert.Equal(names, string.Join(", ", targets.Select(target => target.Name).Order(StringComparer.Ordinal)));
+    }
+
+    [Fact]
+    public async Task AnUnknownRuleSystemHasNoNames()
+    {
+        await SeedBooksAsync();
+        _context.SignedIn = _player;
+
+        Assert.Empty(await BookTargetsAsync(SourceScope.Character, campaignId: null, "lantern-guild"));
+    }
+
+    [Fact]
+    public async Task AMalformedRuleSystemIsRefused() =>
+        await Assert.ThrowsAsync<InvalidInputException>(
+            () => BookTargetsAsync(SourceScope.Character, campaignId: null, "Not a system"));
+
     [Fact]
     public async Task UpdatingAnArticleWithoutAliasesKeepsThem()
     {
@@ -143,6 +213,45 @@ public sealed class LinkTargetTests
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => ChangeAliasesAsync("Nobody"));
     }
 
+    private async Task SeedBooksAsync()
+    {
+        var atlas = BookId.From($"dnd-2024:{CampaignBook}");
+        var codex = BookId.From($"dnd-2024:{OwnBook}");
+        var assigned = BookLicense.Assign(_gameMaster, atlas, UserId.New(), WorldFactory.CreatedAt);
+        await _context.BookLicenses.AddAsync(assigned, Token);
+        await _context.BookUnlocks.AddAsync(
+            BookUnlock.Create(_campaign, atlas, _gameMaster, [assigned], WorldFactory.CreatedAt), Token);
+        await _context.BookLicenses.AddAsync(
+            BookLicense.Assign(_player, codex, UserId.New(), WorldFactory.CreatedAt), Token);
+
+        _context.Compendium.Seed(CompendiumEntryFactory.Layered(
+            "dnd-2024:spell:ember-dart",
+            CompendiumEntryFactory.SrdLayer(name: CompendiumEntryFactory.Text("Ember Dart", "Glutpfeil")),
+            BookLayer(CampaignBook, "Atlas Ember", "Atlasglut"),
+            BookLayer(OwnBook, "Codex Ember", "Codexglut")));
+        _context.Compendium.Seed(CompendiumEntryFactory.Layered(
+            "dnd-2024:item:rope-knot",
+            CompendiumEntryFactory.SrdLayer(name: CompendiumEntryFactory.Text("Rope Knot", "Fußknoten"))));
+        _context.Compendium.Seed(CompendiumEntryFactory.Layered(
+            "dnd-2024:feat:lantern-oath", BookLayer(CampaignBook, "Lantern Oath", "Laternenschwur")));
+        _context.Compendium.Seed(CompendiumEntryFactory.Layered(
+            "dnd-2024:spell:mire-step", BookLayer(OwnBook, "Mire Step", "Moorschritt")));
+        _context.Compendium.Seed(CompendiumEntryFactory.Layered(
+            "dnd-2024:spell:sealed-word", BookLayer("sealed-ledger", "Sealed Word", "Siegelwort")));
+    }
+
+    private static EntryLayer BookLayer(string book, string en, string de) =>
+        CompendiumEntryFactory.Layer(
+            $"{book}-pack",
+            [new EntrySource(book, SourceKind.Book, 1)],
+            name: CompendiumEntryFactory.Text(en, de));
+
+    private async Task<IReadOnlyList<CompendiumLinkTargetResponse>> BookTargetsAsync(
+        SourceScope scope, CampaignId? campaignId, string systemId = "dnd-2024", string locale = "en") =>
+        await new ListCompendiumLinkTargetsQueryHandler(
+                _context.Compendium, _context.RealSourceAccess, _context.EntryReplacementCatalog)
+            .Handle(new ListCompendiumLinkTargetsQuery(systemId, campaignId, scope, locale), Token);
+
     private Character AddCharacter(UserId owner, string? name)
     {
         var character = Character.Start(
@@ -163,8 +272,10 @@ public sealed class LinkTargetTests
 
     private async Task<IEnumerable<string>> CompendiumNamesAsync(string locale = "en") =>
         (await new ListCompendiumLinkTargetsQueryHandler(
-                _context.Campaigns, _context.Compendium, _context.SourceAccess, _context.EntryReplacementCatalog, _context.Policy)
-            .Handle(new ListCompendiumLinkTargetsQuery(_campaign.Id, locale), Token))
+                _context.Compendium, _context.SourceAccess, _context.EntryReplacementCatalog)
+            .Handle(
+                new ListCompendiumLinkTargetsQuery("dnd-2024", _context.SourceAccess.CampaignWithBooks, SourceScope.Campaign, locale),
+                Token))
         .Select(target => target.Name);
 
     private async Task<ArticleResponse> UpdateNpcAsync(IReadOnlyList<string>? aliases) =>

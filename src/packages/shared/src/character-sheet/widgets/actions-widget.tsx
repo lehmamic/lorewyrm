@@ -4,9 +4,9 @@ import { Fragment, useId } from 'react';
 import { Text, ToggleChipGroup, ToggleChipGroupItem } from '@lorewyrm/design-system';
 
 import { useRollLabels } from '../../compendium/use-roll-labels';
+import { EntryName } from '../../links/entry-name';
+import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
-import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
-import { EntryDetailsButton } from '../../workflows/entry-details-button';
 import { useActionFilter } from '../action-filter-context';
 import {
   type ActionFilter,
@@ -79,22 +79,28 @@ function Rolls({ action }: { action: ShownAction }) {
 
 function Action({ action, pack, data }: { action: ShownAction } & Pick<WidgetProps, 'pack' | 'data'>) {
   const measures = useMeasures();
-  const ruleEntries = useRuleEntries();
   const nameId = useId();
   const name = measures.text(action.name);
-  const entry = action.entry ? ruleEntries?.find(action.entry) : null;
+  const self = action.entry ?? undefined;
 
   return (
     <ActionRow aria-labelledby={nameId}>
       <ActionHead>
         <ActionName>
-          <span id={nameId}>{name}</span>
-          {entry && entry.isOpen !== false && <EntryDetailsButton entryId={action.entry!} name={name} />}
+          <span id={nameId}>{action.entry ? <EntryName entryId={action.entry}>{name}</EntryName> : name}</span>
         </ActionName>
         <Rolls action={action} />
       </ActionHead>
-      {action.properties && <ActionProperties>{measures.text(action.properties)}</ActionProperties>}
-      {action.description && <ActionText>{measures.text(action.description)}</ActionText>}
+      {action.properties && (
+        <ActionProperties>
+          <PluginText self={self}>{measures.text(action.properties)}</PluginText>
+        </ActionProperties>
+      )}
+      {action.description && (
+        <ActionText>
+          <PluginText self={self}>{measures.text(action.description)}</PluginText>
+        </ActionText>
+      )}
       {action.resource && <ResourceUses pack={pack} values={data.stats.values} resource={action.resource} />}
     </ActionRow>
   );

@@ -1,5 +1,7 @@
 import { css, styled } from 'next-yak';
 
+import { Text } from '@lorewyrm/design-system';
+
 export const HeadRoot = styled.div`
   display: flex;
   flex-direction: column;
@@ -91,4 +93,10 @@ export const IdentityRoot = styled.section`
   gap: var(--space-2);
   min-width: 0;
   overflow-wrap: anywhere;
+`;
+
+export const IdentityText = styled(Text)`
+  @media (pointer: coarse) {
+    line-height: calc(var(--space-12) - var(--space-1));
+  }
 `;

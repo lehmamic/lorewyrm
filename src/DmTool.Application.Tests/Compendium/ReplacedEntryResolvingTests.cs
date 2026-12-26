@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Articles;
 using DmTool.Application.Characters;
@@ -99,8 +100,8 @@ public sealed class ReplacedEntryResolvingTests
     public async Task ALinkTargetNamesItsFormerIds()
     {
         var targets = await new ListCompendiumLinkTargetsQueryHandler(
-                _context.Campaigns, _context.Compendium, _context.SourceAccess, _context.EntryReplacementCatalog, _context.Policy)
-            .Handle(new ListCompendiumLinkTargetsQuery(_campaign.Id, "en"), Token);
+                _context.Compendium, _context.SourceAccess, _context.EntryReplacementCatalog)
+            .Handle(new ListCompendiumLinkTargetsQuery("dnd-2024", _context.SourceAccess.CampaignWithBooks, SourceScope.Campaign, "en"), Token);
 
         Assert.Equal([Bog, Marsh], targets.Single(target => target.EntryId == Fen).ReplacedIds);
     }

@@ -30,6 +30,10 @@ export const OwnedItems = styled.ul`
   margin: 0;
   padding: 0;
   list-style: none;
+
+  @media (pointer: coarse) {
+    gap: var(--space-6);
+  }
 `;
 
 export const OwnedItem = styled.li`
@@ -41,6 +45,10 @@ export const OwnedItem = styled.li`
   color: var(--text);
   font-size: var(--font-size-sm);
   overflow-wrap: anywhere;
+
+  @media (pointer: coarse) {
+    row-gap: var(--space-6);
+  }
 `;
 
 export const OwnedOrigin = styled.span`

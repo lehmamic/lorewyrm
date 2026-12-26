@@ -30,7 +30,17 @@ export function EntryHoverCard({ target, campaignId, children }: EntryHoverCardP
 
   return (
     <HoverCard openDelay={openDelay}>
-      <HoverCardTrigger asChild>{children}</HoverCardTrigger>
+      <HoverCardTrigger
+        asChild
+        onFocus={(event) => {
+          // Why: a tap and a click focus too, and would leave a card behind.
+          if (!event.target.matches(':focus-visible')) {
+            event.preventDefault();
+          }
+        }}
+      >
+        {children}
+      </HoverCardTrigger>
       <HoverCardContent>
         <QueryBoundary
           fallback={

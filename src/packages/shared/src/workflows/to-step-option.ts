@@ -1,12 +1,9 @@
 import type { OptionDescription } from '@lorewyrm/plugin-api';
 
+import { textParts } from '../links/text-part';
 import type { RuleEntry } from '../rule-engine/rule-entries/rule-entry';
 import type { Localize } from '../rule-engine/use-localize';
 import type { StepOption } from './step-option';
-
-export function hasEntryDetails({ entry, isInCompendium }: RuleEntry): boolean {
-  return isInCompendium || entry.description !== undefined;
-}
 
 export function toStepOption(
   found: RuleEntry,
@@ -17,9 +14,9 @@ export function toStepOption(
   return {
     id: found.entry.id,
     label: localize(found.entry.name),
-    description: description?.subtitle,
+    description: textParts(description?.subtitle),
     group: description?.group,
     image,
-    hasDetails: hasEntryDetails(found),
+    entryId: found.entry.id,
   };
 }

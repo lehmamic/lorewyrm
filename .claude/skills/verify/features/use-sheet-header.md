@@ -11,6 +11,7 @@ scrolling. Nothing of it stands a second time above the sheet.
 - `header-remove-condition` removes a condition right in the card, with undo.
 - `header-die` names the size of the dice of a rest, in German with `W`.
 - `header-other-system` shows a rule system with another layout: three attributes and hit points, no level, no rests, no defenses.
+- `header-names` links the entries of the rule system in the line that says who the character is, also when it has no compendium.
 - `header-hit-points` takes damage, temporary points first, heals and changes the maximum.
 - `header-at-zero` replaces the card at 0, and a switch changes between the two by hand.
 - `header-rests` takes each rest of the rule system, with undo.
@@ -72,6 +73,12 @@ goto /characters
 click link "Ivo Reedbank"
 text region "Who you are" "Reedfolk · Lamplighter of the Salt Road · Level 1"
 text region "Growth" "0 of 10 XP"
+see in region "Who you are" button ="Reedfolk"
+click in region "Who you are" button ="Lamplighter"
+see in complementary "Tool: Details" h2 "Lamplighter"
+click in complementary "Tool: Details" button "Close"
+gone complementary "Tool: Details"
+see in region "Who you are" button ="Salt Road"
 click button "Add a condition"
 see dialog "Conditions"
 unpressed button ="Soaked"

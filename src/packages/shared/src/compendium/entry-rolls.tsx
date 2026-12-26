@@ -19,9 +19,9 @@ import { RulePluginStatus } from '../rule-engine/use-rule-plugin-bundle';
 import { useRules } from '../rule-engine/use-rules';
 import type { entryRollsPluginQuery } from './__generated__/entryRollsPluginQuery.graphql';
 import type { entryRollsQuery } from './__generated__/entryRollsQuery.graphql';
+import { BookScope, useBookArguments, useBookScope } from './book-scope';
 import { RollExpressions, RollLabel, RollList, RollRow, RollSection, RollTotal } from './entry-rolls.styled';
 import { type EntryRoll, parseRolls, rawEntryRolls, resolvedEntryRolls } from './entry-rolls-data';
-import { useIncludeOwnBooks } from './own-books-context';
 import { randomSeed } from './random-seed';
 import { useRollLabels } from './use-roll-labels';
 
@@ -164,7 +164,7 @@ function CampaignRolls({ rolls, campaignId }: { rolls: readonly EntryRoll[]; cam
   const plugin = campaign?.rulePlugin;
   const { status, pluginId, pack, replacedEntries } = useRules(plugin);
   const hasEntries = useRuleEntries() !== null;
-  const includeOwnBooks = useIncludeOwnBooks();
+  const books = useBookScope();
 
   if (!plugin || status !== RulePluginStatus.Ready || !pluginId || !pack) {
     return <RollRows rolls={rolls} />;
@@ -178,7 +178,7 @@ function CampaignRolls({ rolls, campaignId }: { rolls: readonly EntryRoll[]; cam
     <RuleEntriesProvider
       systemId={plugin.systemId}
       campaignId={campaignId}
-      onlyUnlocked={!includeOwnBooks}
+      onlyUnlocked={books !== BookScope.OwnCharacter}
       pack={pack}
       replacedEntries={replacedEntries}
     >
@@ -208,13 +208,14 @@ type EntryRollsProps = {
 
 function ResolvedRolls({ entryId, rolls, campaignId, preferredSource = null }: EntryRollsProps) {
   const { locale } = useLocale();
-  const includeOwnBooks = useIncludeOwnBooks();
+  const books = useBookArguments();
   const data = useLazyLoadQuery<entryRollsQuery>(
     graphql`
       query entryRollsQuery(
         $ids: [String!]!
         $campaignId: ID
         $includeOwnBooks: Boolean!
+        $onlyAssigned: Boolean!
         $preferredSource: String
         $locale: String!
       ) {
@@ -222,6 +223,7 @@ function ResolvedRolls({ entryId, rolls, campaignId, preferredSource = null }: E
           ids: $ids
           campaignId: $campaignId
           includeOwnBooks: $includeOwnBooks
+          onlyAssigned: $onlyAssigned
           preferredSource: $preferredSource
           locale: $locale
         ) {
@@ -246,7 +248,7 @@ function ResolvedRolls({ entryId, rolls, campaignId, preferredSource = null }: E
         }
       }
     `,
-    { ids: [entryId], campaignId, includeOwnBooks, preferredSource, locale },
+    { ids: [entryId], campaignId, ...books, preferredSource, locale },
     { fetchPolicy: 'store-or-network' },
   );
   const resolved = data.compendiumEntriesByIds[0]?.resolvedRolls;

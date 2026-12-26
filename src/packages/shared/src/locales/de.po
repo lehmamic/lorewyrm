@@ -1847,6 +1847,7 @@ msgstr "Von der Basis lösen"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/characters/dialog-details.tsx
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 #: src/packages/shared/src/npcs/npc-view.tsx
 #: src/packages/shared/src/pages/compendium/compendium-entry-page.tsx
@@ -2333,8 +2334,8 @@ msgid "Friday"
 msgstr "Freitag"
 
 #: src/packages/shared/src/workflows/choices/choice-field.tsx
-msgid "From {origin}"
-msgstr "Von {origin}"
+msgid "From <0>{origin}</0>"
+msgstr "Von <0>{origin}</0>"
 
 #: src/packages/shared/src/characters/additions-context.ts
 msgid "From the game master"
@@ -2900,6 +2901,7 @@ msgstr "Mehr laden"
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 #: src/packages/shared/src/links/entry-hover-card.tsx
+#: src/packages/shared/src/links/open-entry-without-text.tsx
 #: src/packages/shared/src/links/peek-boundary.tsx
 #: src/packages/shared/src/npcs/npc-boundary.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
@@ -3625,7 +3627,7 @@ msgstr "Noch keine Sessions"
 msgid "No setting found"
 msgstr "Kein Setting gefunden"
 
-#: src/packages/shared/src/links/entry-summary.tsx
+#: src/packages/shared/src/links/summary-text.tsx
 msgid "No short version yet."
 msgstr "Noch keine Kurzversion."
 
@@ -4138,8 +4140,8 @@ msgid "Organisation"
 msgstr "Organisation"
 
 #: src/packages/shared/src/workflows/owned-list.tsx
-msgid "Origin: {origin}"
-msgstr "Herkunft: {origin}"
+msgid "Origin: {source}"
+msgstr "Herkunft: {source}"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Other"
@@ -6264,7 +6266,8 @@ msgstr "Diese Begegnung gibt es nicht mehr"
 msgid "This entry is locked"
 msgstr "Dieser Eintrag ist gesperrt"
 
-#: src/packages/shared/src/links/entry-summary.tsx
+#: src/packages/shared/src/compendium/compendium-peek.tsx
+#: src/packages/shared/src/links/summary-text.tsx
 msgid "This entry is not available."
 msgstr "Dieser Eintrag ist nicht verfügbar."
 

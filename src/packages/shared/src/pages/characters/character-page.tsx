@@ -242,6 +242,7 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                   campaign={character.currentCampaign}
                   viewerIsOwner={character.viewerIsOwner}
                   pack={rules.pack}
+                  pluginId={rules.pluginId}
                   replacedEntries={rules.replacedEntries}
                 >
                   <LinkScope self={{ kind: LinkKind.Character, id: character.id }}>

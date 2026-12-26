@@ -1,8 +1,8 @@
+import type { ReactNode } from 'react';
+
 import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from '@lorewyrm/design-system';
 
-import type { EntryFact } from './entry-fact';
-
-export function EntryFacts({ facts }: { facts: readonly EntryFact[] }) {
+export function EntryFacts({ facts }: { facts: readonly { label: string; value: ReactNode }[] }) {
   if (facts.length === 0) {
     return null;
   }

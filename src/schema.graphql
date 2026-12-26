@@ -129,6 +129,16 @@ type Query {
     "The source of a book, such as phb-2024, whose version of the entries is wanted. It changes nothing when this book is closed to the viewer or does not have the entry."
     preferredSource: String
   ): [CompendiumEntry!]! @cost(weight: "10")
+  "The compendium entries of one rule system that texts can link to. Entries of closed books are left out."
+  compendiumLinkTargets(
+    systemId: String!
+    campaignId: ID
+    locale: String! = "en"
+    "Includes the books assigned to the viewer, as for an own character."
+    includeOwnBooks: Boolean! = false
+    "For the character of someone else: in a campaign only the unlocked books, without one also the books assigned to the viewer. Without it administrators get every book outside a campaign."
+    onlyAssigned: Boolean! = false
+  ): [CompendiumLinkTarget!]! @cost(weight: "10")
   "Checks the prerequisites of compendium entries against a character draft given as JSON."
   checkPrerequisites(entryIds: [String!]!, character: String!, campaignId: ID): [PrerequisiteCheck!]!
     @cost(weight: "10")

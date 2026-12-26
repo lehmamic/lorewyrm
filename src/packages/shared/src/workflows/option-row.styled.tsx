@@ -11,8 +11,12 @@ export const OptionRow = styled.div`
     min-width: 0;
   }
 
-  & > [role='radio'] {
+  & > :has(> [role='radio']) {
     align-self: stretch;
+  }
+
+  @media (pointer: coarse) {
+    gap: var(--space-2);
   }
 `;
 

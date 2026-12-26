@@ -1,5 +1,6 @@
 import { Lock } from 'lucide-react';
 
+import { TextParts } from '../links/text-parts';
 import type { OptionView } from './option-view';
 import { TargetLock, TargetText } from './target-note.styled';
 
@@ -9,7 +10,11 @@ export function targetNote({ description, lockedReason }: OptionView, hint?: str
   }
   return (
     <>
-      {description && <TargetText>{description}</TargetText>}
+      {description && (
+        <TargetText>
+          <TextParts parts={description} />
+        </TargetText>
+      )}
       {lockedReason && (
         <TargetLock>
           <Lock aria-hidden />

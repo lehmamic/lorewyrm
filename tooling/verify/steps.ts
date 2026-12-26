@@ -437,6 +437,15 @@ function onTarget(act: (target: Locator) => Promise<unknown>) {
   };
 }
 
+async function clickTop(target: Locator) {
+  await target.scrollIntoViewIfNeeded({ timeout });
+  const box = await target.boundingBox({ timeout });
+  if (!box) {
+    throw new Error('The element is not visible.');
+  }
+  await target.click({ timeout, force: true, position: { x: box.width / 2, y: 1 } });
+}
+
 const nearestSortable = 'xpath=ancestor-or-self::*[@draggable="true" or .//*[@draggable="true"]][1]';
 
 async function dragOnto(source: Locator, target: Locator) {
@@ -826,6 +835,12 @@ export const verbs: Record<string, Verb> = {
     usage: 'force-click <element>',
     summary: 'clicks it although it says it is disabled, to prove that nothing happens',
     parse: onTarget((target) => target.click({ timeout, force: true })),
+  },
+  'click-top': {
+    group: 'Act',
+    usage: 'click-top <element>',
+    summary: 'clicks the middle of its upper edge, whatever lies there, to prove that nothing above it takes the click',
+    parse: onTarget(clickTop),
   },
   focus: {
     group: 'Act',

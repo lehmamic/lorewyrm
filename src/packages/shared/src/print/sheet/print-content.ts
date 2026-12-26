@@ -1,4 +1,4 @@
-import { type PluginPack, type PrintField, type PrintPart, rarityOf } from '@lorewyrm/plugin-api';
+import { type PluginPack, type PrintField, type PrintPart, rarityOf, type SheetField } from '@lorewyrm/plugin-api';
 
 import { type ShownAction, shownActions } from '../../character-sheet/actions';
 import { bindValue } from '../../character-sheet/bind-value';
@@ -42,7 +42,9 @@ function withoutRepeats(items: readonly PrintTextItem[]): PrintTextItem[] {
   return items.filter(({ text }, index) => items.findIndex((other) => other.text === text) === index);
 }
 
-export function entryItems(part: PrintPart, content: PrintSheetContent): PrintTextItem[] {
+type EntriesPart = PrintPart & Pick<SheetField, 'from'>;
+
+export function entryItems(part: EntriesPart, content: PrintSheetContent): PrintTextItem[] {
   const { localize } = content;
   const entries = part.bind ? shownEntries({ ...part, bind: part.bind }, content) : [];
   const items = entries

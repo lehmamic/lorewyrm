@@ -69,6 +69,17 @@ public sealed class RulePluginSchemasTests
                 RulePluginSchemas.PluginPack,
                 ParseJson($$$"""{"entries":[],"initiative":{"dice":"1d20","value":"initiative","roll":"{{{roll}}}"}}""")).Count == 0);
 
+    [Theory]
+    [InlineData("\"demo:rule:dusk-sight\"", true)]
+    [InlineData("\"dusk-sight\"", false)]
+    [InlineData("7", false)]
+    public void LetsAValueNameOnlyAnEntryId(string entry, bool valid) =>
+        Assert.Equal(
+            valid,
+            RulePluginSchemas.Errors(
+                RulePluginSchemas.PluginPack,
+                ParseJson($$$$"""{"entries":[],"values":{"ward":{"label":{"en":"Ward"},"entry":{{{{entry}}}}}}}""")).Count == 0);
+
     private static IReadOnlyList<string> DescriptionWith(string circumstance) =>
         RulePluginSchemas.Errors(
             RulePluginSchemas.RollDescriptions,

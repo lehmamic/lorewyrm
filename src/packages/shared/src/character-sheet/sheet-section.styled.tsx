@@ -56,3 +56,18 @@ export const FieldStack = styled.div`
   gap: var(--space-3);
   min-width: 0;
 `;
+
+export const RowStack = styled.div`
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  & > dl + dl {
+    border-top: var(--border-width) solid var(--divider);
+  }
+
+  & > * + div,
+  & > div + * {
+    margin-top: var(--space-3);
+  }
+`;

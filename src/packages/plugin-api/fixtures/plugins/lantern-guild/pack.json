@@ -4,7 +4,14 @@
       "id": "lantern-guild:path:warden",
       "type": "path",
       "name": { "en": "Warden", "de": "Wache" },
-      "grants": [{ "type": "entry", "entry": "lantern-guild:craft:wick-trimming" }],
+      "grants": [
+        { "type": "entry", "entry": "lantern-guild:craft:wick-trimming" },
+        { "type": "entry", "entry": "lantern-guild:training:boathook" },
+        { "type": "entry", "entry": "lantern-guild:training:lantern-staff" },
+        { "type": "entry", "entry": "lantern-guild:training:oilcloth" },
+        { "type": "entry", "entry": "lantern-guild:training:night-oath" },
+        { "type": "entry", "entry": "lantern-guild:tongue:harbour-cant" }
+      ],
       "choices": [
         {
           "id": "lantern-colour",
@@ -215,7 +222,15 @@
         ]
       }
     },
-    { "id": "lantern-guild:path:tinker", "type": "path", "name": { "en": "Tinker", "de": "Tüftelei" } },
+    {
+      "id": "lantern-guild:path:tinker",
+      "type": "path",
+      "name": { "en": "Tinker", "de": "Tüftelei" },
+      "grants": [
+        { "type": "entry", "entry": "lantern-guild:training:boathook" },
+        { "type": "entry", "entry": "lantern-guild:tool:pick-set" }
+      ]
+    },
     { "id": "lantern-guild:path:seer", "type": "path", "name": { "en": "Seer", "de": "Seherschaft" } },
     { "id": "lantern-guild:calling:lampwright", "type": "calling", "name": { "en": "Lampwright", "de": "Lampenbau" } },
     {
@@ -245,18 +260,95 @@
     { "id": "lantern-guild:gear:hand-lantern", "type": "gear", "name": { "en": "Hand lantern", "de": "Handlaterne" } },
     { "id": "lantern-guild:gear:rope", "type": "gear", "name": { "en": "Rope", "de": "Seil" } },
     { "id": "lantern-guild:gear:grapnel", "type": "gear", "name": { "en": "Grapnel", "de": "Wurfanker" } },
-    { "id": "lantern-guild:gear:spyglass", "type": "gear", "name": { "en": "Spyglass", "de": "Fernrohr" } }
+    { "id": "lantern-guild:gear:spyglass", "type": "gear", "name": { "en": "Spyglass", "de": "Fernrohr" } },
+    {
+      "id": "lantern-guild:training:boathook",
+      "type": "training",
+      "name": { "en": "Boathook", "de": "Bootshaken" },
+      "tags": ["arms"]
+    },
+    {
+      "id": "lantern-guild:training:lantern-staff",
+      "type": "training",
+      "name": { "en": "Lantern staff", "de": "Laternenstab" },
+      "tags": ["arms"]
+    },
+    {
+      "id": "lantern-guild:training:oilcloth",
+      "type": "training",
+      "name": { "en": "Oilcloth coat", "de": "Ölzeugmantel" },
+      "tags": ["armour"],
+      "description": {
+        "en": "You move in a heavy coat without tiring.",
+        "de": "Du bewegst dich im schweren Mantel, ohne zu ermüden."
+      }
+    },
+    {
+      "id": "lantern-guild:training:night-oath",
+      "type": "training",
+      "name": { "en": "Night oath", "de": "Nachteid" },
+      "tags": ["oath"]
+    },
+    {
+      "id": "lantern-guild:tongue:harbour-cant",
+      "type": "tongue",
+      "name": { "en": "Harbour speech", "de": "Hafensprache" }
+    },
+    { "id": "lantern-guild:tool:pick-set", "type": "tool", "name": { "en": "Pick set", "de": "Dietrichbund" } },
+    {
+      "id": "lantern-guild:rule:dusk-sight",
+      "type": "rule",
+      "name": { "en": "Dusk sight", "de": "Dämmersicht" },
+      "description": {
+        "en": "You see in dim light as if it were day, up to the range of your sense.",
+        "de": "Du siehst im Zwielicht wie am Tag, so weit dein Sinn reicht."
+      }
+    },
+    {
+      "id": "lantern-guild:rule:watchfulness",
+      "type": "rule",
+      "name": { "en": "Watchfulness", "de": "Wachsamkeit" },
+      "description": {
+        "en": "What you notice without looking for it.",
+        "de": "Was du bemerkst, ohne danach zu suchen."
+      }
+    },
+    {
+      "id": "lantern-guild:rule:wit",
+      "type": "rule",
+      "name": { "en": "Wit", "de": "Verstand" },
+      "description": {
+        "en": "How fast you find the trick in a lock, a riddle or a lie.",
+        "de": "Wie schnell du den Kniff in einem Schloss, einem Rätsel oder einer Lüge findest."
+      }
+    }
   ],
   "values": {
     "nerve": { "label": { "en": "Nerve", "de": "Nerven" }, "min": 0, "default": 1 },
-    "wit": { "label": { "en": "Wit", "de": "Verstand" }, "min": 0, "default": 1 },
+    "wit": {
+      "label": { "en": "Wit", "de": "Verstand" },
+      "min": 0,
+      "default": 1,
+      "entry": "lantern-guild:rule:wit"
+    },
     "voice": { "label": { "en": "Voice", "de": "Stimme" }, "min": 0, "default": 1 },
     "grit": { "label": { "en": "Grit", "de": "Zähigkeit" }, "min": 0, "default": 0 },
     "luck": { "label": { "en": "Luck", "de": "Glück" }, "min": 0, "default": 0 },
     "charm": { "label": { "en": "Charm", "de": "Charme" }, "min": 0, "default": 0 },
     "lamp": { "label": { "en": "Lamp", "de": "Lampe" }, "min": 0, "default": 0 },
     "rope": { "label": { "en": "Ropework", "de": "Seilarbeit" }, "min": 0, "default": 0 },
-    "song": { "label": { "en": "Watch song", "de": "Wachlied" }, "min": 0, "default": 0 }
+    "song": { "label": { "en": "Watch song", "de": "Wachlied" }, "min": 0, "default": 0 },
+    "senses.dusk": {
+      "label": { "en": "Dusk sight (ft.)", "de": "Dämmersicht (Fuß)" },
+      "entry": "lantern-guild:rule:dusk-sight"
+    },
+    "senses.stone": { "label": { "en": "Stone sense (ft.)", "de": "Steingespür (Fuß)" } },
+    "passive.watch": {
+      "label": { "en": "Passive watchfulness", "de": "Passive Wachsamkeit" },
+      "entry": "lantern-guild:rule:watchfulness"
+    },
+    "passive.hearing": { "label": { "en": "Passive hearing", "de": "Passives Gehör" } },
+    "passive.nose": { "label": { "en": "Passive nose", "de": "Passive Spürnase" } }
   },
   "sheet": {
     "sections": [
@@ -267,17 +359,80 @@
         "fields": [
           { "id": "nerve", "widget": "stat", "bind": "values.nerve" },
           { "id": "wit", "widget": "stat", "bind": "values.wit" },
-          { "id": "voice", "widget": "stat", "bind": "values.voice" }
+          { "id": "voice", "widget": "stat", "bind": "values.voice" },
+          { "id": "watch", "widget": "stat", "bind": "values.passive.watch", "edit": "override" }
         ]
       },
       {
         "id": "drill",
         "label": { "en": "Drill", "de": "Drill" },
+        "area": "start",
         "layout": "grid",
         "fields": [
           { "id": "lamp", "widget": "ability", "bind": "values.lamp" },
           { "id": "rope", "widget": "ability", "bind": "values.rope" },
           { "id": "song", "widget": "ability", "bind": "values.song" }
+        ]
+      },
+      {
+        "id": "senses",
+        "label": { "en": "Senses", "de": "Sinne" },
+        "area": "start",
+        "layout": "list",
+        "fields": [
+          {
+            "id": "senses",
+            "widget": "value-list",
+            "bind": "values.senses",
+            "label": { "en": "Sense ranges", "de": "Reichweiten der Sinne" },
+            "hideEmpty": true
+          },
+          {
+            "id": "passive",
+            "widget": "value-list",
+            "bind": "values.passive",
+            "label": { "en": "Passive values", "de": "Passive Werte" },
+            "except": ["passive.watch"],
+            "hideEmpty": true
+          }
+        ]
+      },
+      {
+        "id": "training",
+        "label": { "en": "Training", "de": "Übungen" },
+        "area": "side",
+        "layout": "list",
+        "fields": [
+          {
+            "id": "arms",
+            "widget": "entries",
+            "bind": "entries.training",
+            "label": { "en": "Arms", "de": "Waffen" },
+            "from": { "tags": ["arms"] },
+            "hideEmpty": true
+          },
+          {
+            "id": "armour",
+            "widget": "entries",
+            "bind": "entries.training",
+            "label": { "en": "Armour", "de": "Rüstung" },
+            "from": { "tags": ["armour"] },
+            "hideEmpty": true
+          },
+          {
+            "id": "tools",
+            "widget": "entries",
+            "bind": "entries.tool",
+            "label": { "en": "Tools", "de": "Werkzeuge" },
+            "hideEmpty": true
+          },
+          {
+            "id": "tongues",
+            "widget": "entries",
+            "bind": "entries.tongue",
+            "label": { "en": "Tongues", "de": "Sprachen" },
+            "hideEmpty": true
+          }
         ]
       }
     ]

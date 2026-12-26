@@ -15,6 +15,7 @@ import type { DerivedStats, Inventory, PluginPack, RollDescription } from '@lore
 import { ConditionMarks } from '../character-sheet/condition-marks';
 import { isImpossible } from '../character-sheet/roll-circumstance';
 import { conditionFieldOf, useConditionCatalog } from '../character-sheet/use-condition-catalog';
+import { EntryName } from '../links/entry-name';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import { MarkdownText } from '../markdown/markdown-text';
@@ -30,7 +31,7 @@ import type { storedCharacterValues_character$key } from './__generated__/stored
 import { CharacterRulesScope } from './character-rules-scope';
 import { parsePlay } from './use-character-play';
 
-type StoredValue = { key: string; label: string; text: string };
+type StoredValue = { key: string; label: ReactNode; text: string };
 
 const emptyPack: PluginPack = { entries: [] };
 
@@ -90,14 +91,14 @@ function StoredBelongings({ inventory, conditions, pack }: StoredBelongingsProps
     <>
       {active.length > 0 && (
         <StoredSection title={t`Saved conditions`}>
-          <ConditionMarks label={t`Saved conditions`} active={active} catalog={catalog} />
+          <ConditionMarks label={t`Saved conditions`} active={active} catalog={catalog} explains />
         </StoredSection>
       )}
       <StoredValues
         title={t`Saved inventory`}
         values={items.map(([key, item]) => ({
           key,
-          label: 'name' in item ? item.name : nameOf(item.entry),
+          label: 'name' in item ? item.name : <EntryName entryId={item.entry}>{nameOf(item.entry)}</EntryName>,
           text: [`×${item.quantity}`, 'equipped' in item && item.equipped && t`Equipped`, item.note]
             .filter(Boolean)
             .join(' · '),
@@ -170,6 +171,7 @@ export function StoredCharacterValues({ character: characterRef }: { character: 
       campaign={currentCampaign}
       viewerIsOwner={viewerIsOwner}
       pack={pack ?? emptyPack}
+      pluginId={null}
       replacedEntries={[]}
     >
       {notes && (

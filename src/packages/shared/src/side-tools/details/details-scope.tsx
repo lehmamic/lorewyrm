@@ -1,10 +1,12 @@
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 
+import { BookScopeContext, useBookScope } from '../../compendium/book-scope';
 import { CompendiumPeekContext, useCompendiumPeek } from '../../compendium/compendium-peek-context';
-import { OwnBooksContext, useIncludeOwnBooks } from '../../compendium/own-books-context';
 import { type DetailsScope, EntryPeekContext, type PeekOptions, useEntryPeek } from '../../links/entry-peek-context';
 import type { EntryRef } from '../../links/entry-ref';
+import { LinkIndexContext, useLinkIndex } from '../../links/link-index-context';
 import { LinkKind } from '../../links/link-kind';
+import { LinkScope, useLinkRules } from '../../links/link-scope';
 import { RuleEntriesContext, useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
 
 const DetailsScopeContext = createContext<DetailsScope | null>(null);
@@ -30,10 +32,15 @@ function CampaignPeek({ campaignId, children }: { campaignId: string | null; chi
 }
 
 function useScopeHere(campaignId: string | null): DetailsScope {
-  const includeOwnBooks = useIncludeOwnBooks();
+  const books = useBookScope();
   const ruleEntries = useRuleEntries();
+  const linkIndex = useLinkIndex();
+  const { scope: linkScope } = useLinkRules();
 
-  return useMemo(() => ({ campaignId, includeOwnBooks, ruleEntries }), [campaignId, includeOwnBooks, ruleEntries]);
+  return useMemo(
+    () => ({ campaignId, books, ruleEntries, linkIndex, linkScope }),
+    [campaignId, books, ruleEntries, linkIndex, linkScope],
+  );
 }
 
 export function PassDetailsScope({ campaignId, children }: { campaignId: string | null; children: ReactNode }) {
@@ -100,9 +107,13 @@ export function ScopedDetails({ opened, campaignId, children }: ScopedDetailsPro
 
   return (
     <RuleEntriesContext value={scope.ruleEntries}>
-      <OwnBooksContext value={scope.includeOwnBooks}>
-        <Peek campaignId={scope.campaignId}>{children(scope.campaignId)}</Peek>
-      </OwnBooksContext>
+      <BookScopeContext value={scope.books}>
+        <LinkIndexContext value={scope.linkIndex}>
+          <LinkScope scope={scope.linkScope}>
+            <Peek campaignId={scope.campaignId}>{children(scope.campaignId)}</Peek>
+          </LinkScope>
+        </LinkIndexContext>
+      </BookScopeContext>
     </RuleEntriesContext>
   );
 }

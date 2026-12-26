@@ -79,6 +79,12 @@ export const EntryRow = styled.li`
   gap: var(--space-2);
   font-size: var(--font-size-sm);
   overflow-wrap: anywhere;
+
+  @media (pointer: coarse) {
+    &:has(> button) {
+      min-height: calc(var(--space-12) - var(--space-1));
+    }
+  }
 `;
 
 export const EntryName = styled.span`

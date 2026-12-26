@@ -1,17 +1,23 @@
 import type { CharacterDraft, FindEntry, PluginPack, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
+import { entryPart, joinParts, type TextPart, textPart } from '../../links/text-part';
 import type { Measures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
-import { fixedOwned } from '../fixed-owned';
+import { fixedOwned, type ShownOwnedOption } from '../fixed-owned';
 import { grantedIds } from '../option-contents';
 import { originOfChoice } from '../origin-of-choice';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
 import { choicesOfStep, type StepOptionsState } from '../use-step-options';
-import { entryName, selectionText } from './selection-text';
+import { selectionParts } from './selection-text';
 import type { OptionsByStep } from './use-options-by-step';
 
-export type SummaryLine = { id: string; label: string; text: string };
+export type SummaryLine = {
+  id: string;
+  label: string;
+  origin?: { entryId: string; name: string };
+  text: TextPart[] | string;
+};
 
 export type SummaryContext = {
   workflow: Workflow;
@@ -33,27 +39,45 @@ export function shownChoices(step: WorkflowStep, { options, hasFailed }: StepOpt
 
 export function choiceLines(step: WorkflowStep, options: StepOptionsState, context: SummaryContext): SummaryLine[] {
   const { find, localize } = context;
-  const lines = shownChoices(step, options, context).flatMap(({ key, choice }) => {
-    const text = selectionText(choice, key, context);
-    return text ? [{ id: key, label: choice.label ? localize(choice.label) : choice.id, text }] : [];
+  const lines: SummaryLine[] = shownChoices(step, options, context).flatMap(({ key, choice }) => {
+    const text = selectionParts(choice, key, context);
+    return text.length > 0 ? [{ id: key, label: choice.label ? localize(choice.label) : choice.id, text }] : [];
   });
   return lines.map((line) => {
     const isAmbiguous = lines.filter(({ label }) => label === line.label).length > 1;
     const origin = isAmbiguous ? originOfChoice(line.id, find) : null;
-    return origin ? { ...line, label: `${line.label} (${localize(origin.name)})` } : line;
+    return origin ? { ...line, origin: { entryId: origin.id, name: localize(origin.name) } } : line;
   });
 }
 
-export function alreadyOwned(step: WorkflowStep, options: StepOptionsState, context: SummaryContext): string {
-  const { character, find, localize, measures, additionOriginOf } = context;
+function ownedOptions(step: WorkflowStep, options: StepOptionsState, context: SummaryContext): ShownOwnedOption[] {
+  const { character, find, localize, additionOriginOf } = context;
   const { states, offer } = options.options;
-  const owned = [
+  return [
     ...shownChoices(step, options, context).flatMap(
       ({ key, choice }) => states?.[key]?.owned ?? fixedOwned(choice, character, find, localize, additionOriginOf),
     ),
     ...(offer?.owned ?? []),
   ];
-  return [...new Set(owned.map(({ label, origin }) => measures.text(`${label} (${origin})`)))].join(', ');
+}
+
+export function alreadyOwned(step: WorkflowStep, options: StepOptionsState, context: SummaryContext): TextPart[] {
+  const { find, measures } = context;
+  const nameOf = (id: string | undefined, name: string): TextPart => {
+    const text = measures.text(name);
+    return id && find(id) ? { kind: 'entry', entryId: id, text } : textPart(text);
+  };
+  const distinct = new Map(
+    ownedOptions(step, options, context).map((option) => [`${option.label} (${option.origin})`, option]),
+  );
+  return joinParts(
+    [...distinct.values()].map(({ id, label, origin, originEntryId }) => [
+      nameOf(id, label),
+      textPart(' ('),
+      nameOf(originEntryId, origin),
+      textPart(')'),
+    ]),
+  );
 }
 
 export function valueLines(step: WorkflowStep, { character, pack, localize, measures }: SummaryContext): SummaryLine[] {
@@ -76,15 +100,17 @@ export function fieldLines(step: WorkflowStep, { character, localize, measures }
     }
     const option = field.options?.find(({ id }) => id === value);
     return [
-      { id: field.id, label: localize(field.label), text: option ? measures.text(localize(option.label)) : value },
+      {
+        id: field.id,
+        label: localize(field.label),
+        text: option ? [textPart(measures.text(localize(option.label)))] : value,
+      },
     ];
   });
 }
 
-export function ownedNames(step: WorkflowStep, { character, find, localize }: SummaryContext): string {
-  return ownedIdsOfStep(step.entries, character, find)
-    .map((id) => entryName(id, find, localize))
-    .join(', ');
+export function ownedNames(step: WorkflowStep, { character, find, localize }: SummaryContext): TextPart[] {
+  return joinParts(ownedIdsOfStep(step.entries, character, find).map((id) => [entryPart(id, find, localize)]));
 }
 
 export function summaryEntryIds(
@@ -99,9 +125,10 @@ export function summaryEntryIds(
       const { options: picked = [], entries = [] } = character.choices[key] ?? {};
       const pickedOptions =
         choice.type === 'pick' ? (choice.options ?? []).filter(({ id }) => picked.includes(id)) : [];
-      return [...entries, ...grantedIds(pickedOptions)];
+      return [...entries, ...grantedIds(pickedOptions), ...(choice.type === 'table' ? picked : [])];
     });
-    return [...(options.options.gains ?? []), ...chosen];
+    const owned = ownedOptions(step, options, context).flatMap(({ id, originEntryId }) => [id, originEntryId ?? '']);
+    return [...(options.options.gains ?? []), ...chosen, ...owned].filter((id) => id.includes(':'));
   });
   return [...new Set([...character.entries.map(({ id }) => id), ...ids])];
 }

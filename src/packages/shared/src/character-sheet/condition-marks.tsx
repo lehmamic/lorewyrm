@@ -13,6 +13,7 @@ import {
 } from '@lorewyrm/design-system';
 
 import { useCompendiumPeek } from '../compendium/compendium-peek-context';
+import { EntryName } from '../links/entry-name';
 import { PluginIcon } from '../rule-engine/plugin-icon';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { MarkList, MarksRoot } from './condition-marks.styled';
@@ -25,9 +26,10 @@ type ConditionMarksProps = {
   active: readonly ActiveCondition[];
   catalog: ConditionCatalog;
   onChange?: (entryId: string, level: number) => void;
+  explains?: boolean;
 };
 
-export function ConditionMarks({ label, active, catalog, onChange }: ConditionMarksProps) {
+export function ConditionMarks({ label, active, catalog, onChange, explains = false }: ConditionMarksProps) {
   const { t } = useLingui();
   const peek = useCompendiumPeek();
   const [isOpen, setIsOpen] = useState(false);
@@ -54,7 +56,7 @@ export function ConditionMarks({ label, active, catalog, onChange }: ConditionMa
             </Button>
           </PopoverTrigger>
           <PopoverContent aria-label={label} onCloseAutoFocus={returnFocus}>
-            <ConditionOverview catalog={catalog} held={held} onChange={onChange} />
+            <ConditionOverview catalog={catalog} held={held} onChange={onChange} explains={explains} />
           </PopoverContent>
         </Popover>
       )}
@@ -64,14 +66,21 @@ export function ConditionMarks({ label, active, catalog, onChange }: ConditionMa
           {held.map(({ condition: { id, name, icon, highest }, level, savedId }) => {
             const shown = highest > 1 || level > 1 ? t`${name} ${level}` : name;
             const shared = { tone: Tone.Warning, icon: <PluginIcon icon={icon} /> };
+            const mark = peek ? (
+              <StatusMark {...shared} actionLabel={t`Details of ${shown}`} onClick={() => peek.open(savedId)}>
+                {shown}
+              </StatusMark>
+            ) : (
+              <StatusMark {...shared}>{shown}</StatusMark>
+            );
             return (
               <li key={id}>
-                {peek ? (
-                  <StatusMark {...shared} actionLabel={t`Details of ${shown}`} onClick={() => peek.open(savedId)}>
-                    {shown}
-                  </StatusMark>
+                {explains ? (
+                  <EntryName entryId={savedId} as="label">
+                    {mark}
+                  </EntryName>
                 ) : (
-                  <StatusMark {...shared}>{shown}</StatusMark>
+                  mark
                 )}
               </li>
             );

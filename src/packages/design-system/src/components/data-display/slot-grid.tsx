@@ -1,5 +1,5 @@
 import { TriangleAlert } from 'lucide-react';
-import { useId } from 'react';
+import { type ReactNode, useId } from 'react';
 
 import {
   SlotGridCells,
@@ -12,7 +12,7 @@ import {
   SlotGridUsage,
 } from './slot-grid.styled';
 
-export type SlotGridItemData = { id: string; name: string; size: number };
+export type SlotGridItemData = { id: string; name: ReactNode; size: number };
 
 export type SlotGridSlotData = {
   id: string;

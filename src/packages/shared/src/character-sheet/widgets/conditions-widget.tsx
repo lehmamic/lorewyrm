@@ -14,6 +14,7 @@ export function ConditionsWidget({ field, label, character, pack }: WidgetProps)
         label={label}
         active={Object.entries(character.play?.conditions ?? {}).map(([entryId, level]) => ({ entryId, level }))}
         catalog={catalog}
+        explains
         onChange={play ? (id, level) => play.change({ conditions: { [id]: level > 0 ? level : null } }) : undefined}
       />
     </Labelled>

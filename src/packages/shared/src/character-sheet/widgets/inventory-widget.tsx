@@ -14,8 +14,8 @@ import {
 import { type InventoryItem, rarityOf } from '@lorewyrm/plugin-api';
 
 import { EntryRarityBadge, EntryRarityName } from '../../compendium/entry-rarity';
+import { EntryName } from '../../links/entry-name';
 import { useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';
-import { EntryDetailsButton } from '../../workflows/entry-details-button';
 import { inventoryOf, itemName, type ShownItem, shownItems } from '../sheet-content';
 import { EntryList, FieldBlock } from '../sheet-field.styled';
 import { useSheetPlay } from '../sheet-play';
@@ -91,11 +91,12 @@ export function InventoryWidget(props: WidgetProps) {
               return (
                 <ItemRow key={shown.id}>
                   <ItemName>
-                    <EntryRarityName rarity={rarity}>{name}</EntryRarityName>
+                    <EntryRarityName rarity={rarity}>
+                      {shown.entry ? <EntryName entryId={shown.entry.id}>{name}</EntryName> : name}
+                    </EntryRarityName>
                     {!play && shown.quantity > 1 && ` ×${shown.quantity}`}
                     {!play && shown.isEquipped && ` · ${t`Equipped`}`}
                     <EntryRarityBadge rarity={rarity} />
-                    {shown.entry && <EntryDetailsButton entryId={shown.entry.id} name={name} />}
                   </ItemName>
                   {play && (
                     <ItemControls>

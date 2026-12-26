@@ -28,6 +28,10 @@ export const StackedRow = styled(TableRow)`
     &:last-child {
       border-bottom: 0;
     }
+
+    @media (pointer: coarse) {
+      padding-block: var(--space-3);
+    }
   }
 `;
 

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
@@ -185,8 +186,8 @@ public sealed class LayeredEntryTests
         SwitchBook(isOpen);
 
         var target = (await new ListCompendiumLinkTargetsQueryHandler(
-                _context.Campaigns, _context.Compendium, _context.SourceAccess, _context.EntryReplacementCatalog, _context.Policy)
-            .Handle(new ListCompendiumLinkTargetsQuery(_campaign.Id, "en"), Token)).Single();
+                _context.Compendium, _context.SourceAccess, _context.EntryReplacementCatalog)
+            .Handle(new ListCompendiumLinkTargetsQuery("dnd-2024", _context.SourceAccess.CampaignWithBooks, SourceScope.Campaign, "en"), Token)).Single();
 
         Assert.Equal(name, target.Name);
     }

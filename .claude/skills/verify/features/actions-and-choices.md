@@ -16,6 +16,9 @@ actions.
   a print layout.
 - `action-print-full` keeps that number of pages with a full Kit tab, and a block says how much is only in the digital sheet.
 - `action-read-only` shows actions, filters and uses without anything to change.
+- `entry-names` explains the entries of a character in a campaign by their name and opens the details, also above the change dialog, where the unsaved
+  choice stays.
+- `entry-closed` shows the name of an entry from a book that the viewer may not open, and nothing else of it.
 
 ## How to get to it (user POV)
 
@@ -96,6 +99,12 @@ text list "Bonus action" "Rally"
 text list "Other" /Read the smoke[\s\S]*Old bell song/
 shot actions
 axe main
+hover in listitem "Fire hook" button ="Fire hook"
+see text /A long pole with an iron claw/
+click in listitem "Fire hook" button ="Fire hook"
+see in complementary "Tool: Details" h2 "Fire hook"
+click in complementary "Tool: Details" button ="Close"
+gone complementary "Tool: Details"
 ```
 
 - **Filters.** All of them in this order, each with its entries, also after a reload. An unknown filter in the address shows all.
@@ -192,6 +201,15 @@ description in dialog "Change Drilled tools" checkbox "Ash lance" "Heirlooms nee
 axe dialog "Change Drilled tools"
 shot dialog
 click in dialog "Change Drilled tools" checkbox "Fire hook"
+unchecked in dialog "Change Drilled tools" checkbox "Fire hook"
+click in dialog "Change Drilled tools" button "Details of Roof hatchet"
+see in dialog "Details" h2 "Roof hatchet"
+shot dialog-details
+press "Escape"
+gone dialog "Details"
+unchecked in dialog "Change Drilled tools" checkbox "Fire hook"
+click in dialog "Change Drilled tools" checkbox "Fire hook"
+click in dialog "Change Drilled tools" checkbox "Fire hook"
 click in dialog "Change Drilled tools" button "Save"
 text dialog "Change Drilled tools" "Drill exactly two tools."
 checked in dialog "Change Drilled tools" checkbox "Ember sling"
@@ -220,6 +238,30 @@ see listitem "Long saw"
 graphql { character(id: "<wren>") { state calculation { stats } } }
 answer "cinder-watch:tool:long-saw"
 answer /guard\\":11/
+```
+
+- **A resting pointer** opens no card. In this window the menu item lies over the option "Ash lance", so its name appears under the pointer. One
+  Escape closes the dialog, and a move over the name shows its card.
+
+```steps player
+size 1280 800
+click button "Change choices"
+click menuitem "Drilled tools"
+see dialog "Change Drilled tools"
+settle
+settle
+gone text /A relic of the first watch/
+press "Escape"
+gone dialog "Change Drilled tools"
+click button "Change choices"
+click menuitem "Drilled tools"
+hover in dialog "Change Drilled tools" text ="Ash lance"
+see text /A relic of the first watch/
+press "Escape"
+gone text /A relic of the first watch/
+press "Escape"
+gone dialog "Change Drilled tools"
+size 1440 900
 ```
 
 - **Outside a rest,** from the button and the command bar, with a hint.
@@ -619,9 +661,60 @@ refused "Set this character to active first." graphql mutation { changeCharacter
 shot retired
 ```
 
+- **A closed entry.** The administrator assigns the book to the player, whose character takes an entry from it. The player reads it. The game
+  master, whose campaign has not unlocked the book, sees its name, and card and details say that it is not available.
+
+```steps admin
+goto /admin/books
+click link "The Watch Armory"
+click button "Show everyone"
+click in group "Paul Player" switch "The Watch Armory"
+settle
+```
+
+```steps player
+goto /campaigns/<night>/characters
+click button "Create character"
+see h2 "Calling"
+click radio /^Tower warden/
+click button "Next"
+see h2 "Drills"
+click checkbox /^Bell mace/
+click checkbox /^Ember sling/
+click button "Next"
+see h2 "Habits"
+click radio /^Steady/
+click radio /^Bell tower/
+click button "Next"
+see h2 "Review"
+fill textbox "Character name" "Orla Peal"
+settle
+click button "Finish"
+see h1 "Orla Peal"
+settle
+graphql { myCharacters { id name } }
+keep orla myCharacters "Orla Peal" id
+click first button ="Bell mace"
+see in complementary "Tool: Details" text /The clapper of a fallen bell/
+click in complementary "Tool: Details" button ="Close"
+```
+
+```steps gm
+goto /campaigns/<night>/characters/<orla>
+see h1 "Orla Peal"
+hover first button ="Bell mace"
+see text "This entry is not available."
+click first button ="Bell mace"
+see in complementary "Tool: Details" text "This entry is not available."
+gone in complementary "Tool: Details" text /The clapper of a fallen bell/
+shot closed-entry
+click in complementary "Tool: Details" button ="Close"
+```
+
 ## Gotchas
 
 - A locked checkbox is named by its label alone, an open one by label and text.
+- The rows of the action list are what the rule system calculates for the character, also for an entry of a book that the viewer may not open.
 - The toast of a rest and the one of a change both say `Undo`. When both are there, the change is the later one.
 - `ft.` on the sheet comes from the units of the person, the fixture writes metres.
 - Not driven: a dead character and a character whose migration is on hold (server tests).

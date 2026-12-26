@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
 
 import { CompendiumEntryLink } from '../compendium/compendium-entry-link';
+import { EntryTextLink } from '../compendium/compendium-entry-link.styled';
+import { useCompendiumPeek } from '../compendium/compendium-peek-context';
 import { entryTargetPath } from '../routing/app-path';
 import { isPlainClick } from '../routing/is-plain-click';
-import { canLink } from './can-link';
+import { canFollow } from './can-link';
 import { EntryHoverCard } from './entry-hover-card';
 import { useEntryPeek } from './entry-peek-context';
 import type { EntryRef } from './entry-ref';
@@ -18,7 +19,7 @@ function useLinkTarget(reference: EntryRef): LinkTarget | null {
   const rules = useLinkRules();
   const target = index?.find(reference) ?? null;
 
-  return target && canLink(target, rules) ? target : null;
+  return target && canFollow(target, rules) ? target : null;
 }
 
 export type EntryRefLinkProps = {
@@ -31,7 +32,27 @@ export function EntryRefLink({ reference, isQuiet = false, children }: EntryRefL
   const index = useLinkIndex();
   const target = useLinkTarget(reference);
   const peek = useEntryPeek();
-  const path = target && index && entryTargetPath(target, index);
+  const compendiumPeek = useCompendiumPeek();
+
+  if (!target || !index) {
+    return <>{children}</>;
+  }
+
+  const isOutsideCampaignOfPage = !index.campaignId || compendiumPeek?.campaignId !== index.campaignId;
+
+  if (target.kind === LinkKind.Compendium && compendiumPeek && isOutsideCampaignOfPage) {
+    return (
+      <EntryHoverCard target={target} campaignId={compendiumPeek.campaignId}>
+        <span>
+          <CompendiumEntryLink entryId={target.id} isQuiet={isQuiet}>
+            {children}
+          </CompendiumEntryLink>
+        </span>
+      </EntryHoverCard>
+    );
+  }
+
+  const path = entryTargetPath(target, index);
 
   if (!path || !peek) {
     return <>{children}</>;
@@ -39,7 +60,7 @@ export function EntryRefLink({ reference, isQuiet = false, children }: EntryRefL
 
   return (
     <EntryHoverCard target={target} campaignId={index.campaignId}>
-      <Link
+      <EntryTextLink
         to={path}
         data-quiet={isQuiet || undefined}
         onClick={(event) => {
@@ -50,15 +71,17 @@ export function EntryRefLink({ reference, isQuiet = false, children }: EntryRefL
         }}
       >
         {children}
-      </Link>
+      </EntryTextLink>
     </EntryHoverCard>
   );
 }
 
 export function CompendiumTextLink({ entryId, children }: { entryId: string; children?: ReactNode }) {
-  const campaignId = useLinkIndex()?.campaignId ?? null;
+  const index = useLinkIndex();
+  const compendiumPeek = useCompendiumPeek();
   const target = useLinkTarget({ kind: LinkKind.Compendium, id: entryId });
   const link = <CompendiumEntryLink entryId={entryId}>{children}</CompendiumEntryLink>;
+  const campaignId = compendiumPeek ? compendiumPeek.campaignId : (index?.campaignId ?? null);
 
   return target ? (
     <EntryHoverCard target={target} campaignId={campaignId}>

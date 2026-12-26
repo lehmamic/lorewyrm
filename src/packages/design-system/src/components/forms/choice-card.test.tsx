@@ -109,3 +109,54 @@ describe('ChoiceCard with a locked reason', () => {
     expect(onValueChange).toHaveBeenCalledWith('asking');
   });
 });
+
+describe('ChoiceCard with a link or button in its description', () => {
+  function renderWithAction(lockedReason?: string) {
+    const onValueChange = vi.fn();
+    const onOpen = vi.fn();
+    const view = render(
+      <ChoiceCardGroup aria-label="World" onValueChange={onValueChange}>
+        <ChoiceCard
+          value="marsh"
+          title="Marsh"
+          lockedReason={lockedReason}
+          description={
+            <>
+              Home of the{' '}
+              <button type="button" onClick={onOpen}>
+                heron
+              </button>{' '}
+              <a href="#reed">reed</a>
+            </>
+          }
+        />
+      </ChoiceCardGroup>,
+    );
+    return { ...view, onValueChange, onOpen };
+  }
+
+  it('does not choose by a click on them, and chooses by a click on the text', async () => {
+    const { onValueChange, onOpen } = renderWithAction();
+
+    await userEvent.click(screen.getByRole('button', { name: 'heron' }));
+    // Why: userEvent hands a click on a link to the control of the label, browsers and jsdom do not.
+    fireEvent.click(screen.getByRole('link', { name: 'reed' }));
+    expect(onOpen).toHaveBeenCalledOnce();
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByText(/Home of the/));
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('marsh');
+    expect(screen.getByRole('radio', { name: 'Marsh' })).toBeChecked();
+  });
+
+  it('keeps them usable and chooses nothing while it is locked', async () => {
+    const { onValueChange, onOpen } = renderWithAction('The gate is shut.');
+
+    await userEvent.click(screen.getByText('Marsh'));
+    await userEvent.click(screen.getByRole('button', { name: 'heron' }));
+
+    expect(onOpen).toHaveBeenCalledOnce();
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('radio', { name: 'Marsh' })).not.toBeChecked();
+  });
+});

@@ -1,19 +1,21 @@
-import { useLingui } from '@lingui/react/macro';
 import { type ReactNode, useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 import { Text, TextColor, TextSize } from '@lorewyrm/design-system';
+import type { Entry } from '@lorewyrm/plugin-api';
 
 import { CharacterFacts } from '../characters/character-facts';
 import { CharacterStatusBadge } from '../characters/character-status-badge';
+import { useBookArguments } from '../compendium/book-scope';
 import { EntryFacts } from '../compendium/entry-facts';
-import { useIncludeOwnBooks } from '../compendium/own-books-context';
 import { splitDescription } from '../compendium/split-description';
 import { useLocale } from '../i18n/locale-provider';
 import { useMeasures } from '../measures/use-measures';
 import { parseTheme } from '../plugin-display/parse-theme';
 import { PluginDisplay } from '../plugin-display/plugin-display';
 import { EdgeToEdgeDisplayContext } from '../plugin-display/plugin-display-context';
+import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
+import { useLocalize } from '../rule-engine/use-localize';
 import type { entrySummaryArticleQuery } from './__generated__/entrySummaryArticleQuery.graphql';
 import type { entrySummaryCharacterQuery } from './__generated__/entrySummaryCharacterQuery.graphql';
 import type { entrySummaryCompendiumQuery } from './__generated__/entrySummaryCompendiumQuery.graphql';
@@ -21,27 +23,13 @@ import type { entrySummaryStatblockQuery } from './__generated__/entrySummarySta
 import { SummaryRoot } from './entry-summary.styled';
 import { LinkKind } from './link-kind';
 import type { LinkTarget } from './link-target';
+import { OpenEntryWithoutText } from './open-entry-without-text';
 import { excerptOf } from './plain-text';
+import { NotAvailable, SummaryText } from './summary-text';
 
 const maximumFacts = 4;
 
 type SummaryProps = { id: string; campaignId: string | null };
-
-function SummaryText({ children }: { children: string | null }) {
-  const { t } = useLingui();
-
-  return children ? (
-    <Text size={TextSize.Small}>{children}</Text>
-  ) : (
-    <Text size={TextSize.Small} color={TextColor.Muted}>{t`No short version yet.`}</Text>
-  );
-}
-
-function NotAvailable() {
-  const { t } = useLingui();
-
-  return <Text size={TextSize.Small} color={TextColor.Muted}>{t`This entry is not available.`}</Text>;
-}
 
 function ArticleSummaryBody({ id }: SummaryProps) {
   const { node } = useLazyLoadQuery<entrySummaryArticleQuery>(
@@ -112,19 +100,43 @@ function StatblockSummaryBody({ id }: SummaryProps) {
   return statblock ? <SummaryText>{statblock.view?.summary ?? null}</SummaryText> : <NotAvailable />;
 }
 
+function PackSummary({ entry, head }: { entry: Entry; head: ReactNode }) {
+  const measures = useMeasures();
+  const localize = useLocalize();
+
+  return (
+    <SummaryRoot>
+      {head}
+      {entry.description ? (
+        <SummaryText>{excerptOf(measures.text(localize(entry.description)))}</SummaryText>
+      ) : (
+        <OpenEntryWithoutText id={entry.id} maximumFacts={maximumFacts} />
+      )}
+    </SummaryRoot>
+  );
+}
+
 function CompendiumSummary({ id, campaignId, head }: SummaryProps & { head: ReactNode }) {
   const measures = useMeasures();
   const { locale } = useLocale();
-  const includeOwnBooks = useIncludeOwnBooks();
+  const books = useBookArguments();
+  const ruleEntry = useRuleEntries()?.find(id);
   const { compendiumEntriesByIds } = useLazyLoadQuery<entrySummaryCompendiumQuery>(
     graphql`
       query entrySummaryCompendiumQuery(
         $ids: [String!]!
         $campaignId: ID
         $includeOwnBooks: Boolean!
+        $onlyAssigned: Boolean!
         $locale: String!
       ) {
-        compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, includeOwnBooks: $includeOwnBooks, locale: $locale) {
+        compendiumEntriesByIds(
+          ids: $ids
+          campaignId: $campaignId
+          includeOwnBooks: $includeOwnBooks
+          onlyAssigned: $onlyAssigned
+          locale: $locale
+        ) {
           restricted
           language
           description
@@ -136,13 +148,16 @@ function CompendiumSummary({ id, campaignId, head }: SummaryProps & { head: Reac
         }
       }
     `,
-    { ids: [id], campaignId, includeOwnBooks, locale },
+    { ids: [id], campaignId, ...books, locale },
     { fetchPolicy: 'store-or-network' },
   );
   const entry = compendiumEntriesByIds[0];
   const theme = useMemo(() => parseTheme(entry?.theme), [entry?.theme]);
 
-  if (!entry || entry.restricted) {
+  if (!entry && ruleEntry?.isOpen) {
+    return <PackSummary entry={ruleEntry.entry} head={head} />;
+  }
+  if (!entry || entry.restricted || ruleEntry?.isOpen === false) {
     return (
       <SummaryRoot>
         {head}
@@ -170,7 +185,8 @@ function CompendiumSummary({ id, campaignId, head }: SummaryProps & { head: Reac
             </Text>
           )}
           <EntryFacts facts={shown} />
-          {(body || shown.length === 0) && <SummaryText>{excerptOf(text(body))}</SummaryText>}
+          {body && <SummaryText>{excerptOf(text(body))}</SummaryText>}
+          {!body && shown.length === 0 && <OpenEntryWithoutText id={id} maximumFacts={maximumFacts} />}
         </SummaryRoot>
       </PluginDisplay>
     </EdgeToEdgeDisplayContext>

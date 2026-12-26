@@ -10,13 +10,15 @@ import {
 
 import type { Localize } from '../rule-engine/use-localize';
 
+export type ShownOwnedOption = OwnedOption & { originEntryId?: string };
+
 export function fixedOwned(
   choice: Choice,
   character: CharacterDraft,
   find: FindEntry,
   localize: Localize,
   additionOriginOf: (entryId: string) => string | undefined,
-): OwnedOption[] {
+): ShownOwnedOption[] {
   if (choice.type !== 'pick' || choice.options || !choice.from?.types) {
     return [];
   }
@@ -31,6 +33,6 @@ export function fixedOwned(
     const root = granted && find(granted.root);
     const isAdded = sources.some(({ from, role }) => from === addedSource && role === choice.grantAs);
     const origin = root ? localize(root.name) : isAdded ? additionOriginOf(id) : undefined;
-    return origin ? [{ id, label: localize(entry.name), origin }] : [];
+    return origin ? [{ id, label: localize(entry.name), origin, originEntryId: root ? granted.root : undefined }] : [];
   });
 }

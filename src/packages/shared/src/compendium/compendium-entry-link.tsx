@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
 
 import { compendiumEntryPath } from '../routing/app-path';
 import { isPlainClick } from '../routing/is-plain-click';
-import { EntryPeekButton } from './compendium-entry-link.styled';
+import { EntryPeekButton, EntryTextLink } from './compendium-entry-link.styled';
 import { useCompendiumPeek } from './compendium-peek-context';
 
-export function CompendiumEntryLink({ entryId, children }: { entryId: string; children?: ReactNode }) {
+type CompendiumEntryLinkProps = { entryId: string; isQuiet?: boolean; children?: ReactNode };
+
+export function CompendiumEntryLink({ entryId, isQuiet = false, children }: CompendiumEntryLinkProps) {
   const peek = useCompendiumPeek();
 
   if (!peek) {
@@ -15,15 +16,16 @@ export function CompendiumEntryLink({ entryId, children }: { entryId: string; ch
 
   if (!peek.campaignId) {
     return (
-      <EntryPeekButton type="button" onClick={() => peek.open(entryId)}>
+      <EntryPeekButton type="button" data-quiet={isQuiet || undefined} onClick={() => peek.open(entryId)}>
         {children}
       </EntryPeekButton>
     );
   }
 
   return (
-    <Link
+    <EntryTextLink
       to={compendiumEntryPath(peek.campaignId, entryId)}
+      data-quiet={isQuiet || undefined}
       onClick={(event) => {
         if (isPlainClick(event)) {
           event.preventDefault();
@@ -32,6 +34,6 @@ export function CompendiumEntryLink({ entryId, children }: { entryId: string; ch
       }}
     >
       {children}
-    </Link>
+    </EntryTextLink>
   );
 }

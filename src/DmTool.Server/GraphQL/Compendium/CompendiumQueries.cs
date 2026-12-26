@@ -3,7 +3,9 @@ using DmTool.Application.Compendium.Queries.CheckPrerequisites;
 using DmTool.Application.Compendium.Queries.GetCompendiumEntries;
 using DmTool.Application.Compendium.Queries.GetCompendiumFilters;
 using DmTool.Application.Compendium.Queries.SearchCompendium;
+using DmTool.Application.Links.Queries.ListCompendiumLinkTargets;
 using DmTool.Domain.Campaigns;
+using DmTool.Server.GraphQL.Links;
 using HotChocolate.Types.Pagination;
 using Mediator;
 
@@ -101,6 +103,25 @@ internal static partial class CompendiumQueries
 
         return [.. entries.Select(entry => CompendiumEntryModel.From(entry, campaignId, scope, preferredSource))];
     }
+
+    [GraphQLDescription("The compendium entries of one rule system that texts can link to. Entries of closed books are left out.")]
+    public static async Task<IReadOnlyList<CompendiumLinkTargetModel>> GetCompendiumLinkTargetsAsync(
+        string systemId,
+        [ID("Campaign")] CampaignId? campaignId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken,
+        string locale = "en",
+        [GraphQLDescription("Includes the books assigned to the viewer, as for an own character.")] bool includeOwnBooks = false,
+        [GraphQLDescription(
+            "For the character of someone else: in a campaign only the unlocked books, without one also the books assigned to the viewer. "
+            + "Without it administrators get every book outside a campaign.")]
+        bool onlyAssigned = false) =>
+        [
+            .. (await mediator.Send(
+                    new ListCompendiumLinkTargetsQuery(systemId, campaignId, ScopeOf(includeOwnBooks, onlyAssigned), locale),
+                    cancellationToken))
+                .Select(CompendiumLinkTargetModel.From),
+        ];
 
     [GraphQLDescription("Checks the prerequisites of compendium entries against a character draft given as JSON.")]
     public static async Task<IReadOnlyList<PrerequisiteCheckModel>> CheckPrerequisitesAsync(

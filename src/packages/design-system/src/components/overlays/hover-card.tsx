@@ -1,5 +1,5 @@
-import { HoverCard as RadixHoverCard } from 'radix-ui';
-import type { ComponentProps } from 'react';
+import { HoverCard as RadixHoverCard, Slot } from 'radix-ui';
+import { type ComponentProps, useRef } from 'react';
 
 import { usePortalContainer } from '../../theme/portal-container';
 import { HoverCardPanel } from './popover.styled';
@@ -8,7 +8,44 @@ export function HoverCard({ openDelay = 350, closeDelay = 150, ...props }: Compo
   return <RadixHoverCard.Root openDelay={openDelay} closeDelay={closeDelay} {...props} />;
 }
 
-export const HoverCardTrigger = RadixHoverCard.Trigger;
+type HoverCardTriggerProps = ComponentProps<typeof RadixHoverCard.Trigger>;
+
+function MovedOverTrigger({
+  asChild = false,
+  onPointerEnter,
+  onPointerMove,
+  onPointerLeave,
+  ...props
+}: HoverCardTriggerProps) {
+  const hasMoved = useRef(false);
+  const Trigger = asChild ? Slot.Root : 'a';
+
+  return (
+    <Trigger
+      {...props}
+      onPointerMove={(event) => {
+        onPointerMove?.(event);
+        // Why: the browser also sends an enter when the trigger appears under a resting pointer.
+        if (!hasMoved.current) {
+          hasMoved.current = true;
+          onPointerEnter?.(event);
+        }
+      }}
+      onPointerLeave={(event) => {
+        hasMoved.current = false;
+        onPointerLeave?.(event);
+      }}
+    />
+  );
+}
+
+export function HoverCardTrigger({ asChild, children, ...props }: HoverCardTriggerProps) {
+  return (
+    <RadixHoverCard.Trigger asChild {...props}>
+      <MovedOverTrigger asChild={asChild}>{children}</MovedOverTrigger>
+    </RadixHoverCard.Trigger>
+  );
+}
 
 export function HoverCardContent({
   side = 'bottom',

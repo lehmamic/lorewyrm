@@ -5,11 +5,13 @@ import { type ComponentProps, type FocusEvent, type MouseEvent, type ReactNode, 
 import { ChoiceLockedReason } from './choice.styled';
 import {
   ChoiceCardDescription,
+  ChoiceCardFrame,
   ChoiceCardGroupRoot,
   ChoiceCardIcon,
   ChoiceCardImage,
   ChoiceCardIndicator,
   ChoiceCardItem,
+  ChoiceCardLabel,
   ChoiceCardText,
   ChoiceCardTitle,
 } from './choice-card.styled';
@@ -43,8 +45,11 @@ export function ChoiceCard({
   choosesOnFocus = true,
   onClick,
   onFocus,
+  id,
   ...props
 }: ChoiceCardProps) {
+  const generatedId = useId();
+  const controlId = id ?? generatedId;
   const titleId = useId();
   const descriptionId = useId();
   const reasonId = useId();
@@ -67,34 +72,39 @@ export function ChoiceCard({
   };
 
   return (
-    <ChoiceCardItem
-      aria-labelledby={titleId}
-      aria-describedby={describedBy || undefined}
-      aria-disabled={lockedReason ? true : undefined}
-      onClick={click}
-      onFocus={focus}
-      {...props}
-    >
-      {image && image !== brokenImage && (
-        <ChoiceCardImage src={image} alt="" loading="lazy" onError={() => setBrokenImage(image)} />
-      )}
-      {icon && <ChoiceCardIcon aria-hidden>{icon}</ChoiceCardIcon>}
-      <ChoiceCardText>
-        <ChoiceCardTitle id={titleId}>
-          {title}
-          {badge}
-        </ChoiceCardTitle>
-        {description && <ChoiceCardDescription id={descriptionId}>{description}</ChoiceCardDescription>}
-        {lockedReason && (
-          <ChoiceLockedReason id={reasonId}>
-            <Lock aria-hidden />
-            {lockedReason}
-          </ChoiceLockedReason>
+    <ChoiceCardFrame>
+      <ChoiceCardLabel htmlFor={controlId}>
+        {image && image !== brokenImage && (
+          <ChoiceCardImage src={image} alt="" loading="lazy" onError={() => setBrokenImage(image)} />
         )}
-      </ChoiceCardText>
-      <ChoiceCardIndicator aria-hidden>
-        <Check />
-      </ChoiceCardIndicator>
-    </ChoiceCardItem>
+        {icon && <ChoiceCardIcon aria-hidden>{icon}</ChoiceCardIcon>}
+        <ChoiceCardText>
+          <ChoiceCardTitle id={titleId}>
+            {title}
+            {badge}
+          </ChoiceCardTitle>
+          {description && <ChoiceCardDescription id={descriptionId}>{description}</ChoiceCardDescription>}
+          {lockedReason && (
+            <ChoiceLockedReason id={reasonId}>
+              <Lock aria-hidden />
+              {lockedReason}
+            </ChoiceLockedReason>
+          )}
+        </ChoiceCardText>
+      </ChoiceCardLabel>
+      <ChoiceCardItem
+        id={controlId}
+        aria-labelledby={titleId}
+        aria-describedby={describedBy || undefined}
+        aria-disabled={lockedReason ? true : undefined}
+        onClick={click}
+        onFocus={focus}
+        {...props}
+      >
+        <ChoiceCardIndicator aria-hidden>
+          <Check />
+        </ChoiceCardIndicator>
+      </ChoiceCardItem>
+    </ChoiceCardFrame>
   );
 }

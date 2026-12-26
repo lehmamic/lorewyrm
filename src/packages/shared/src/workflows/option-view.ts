@@ -1,5 +1,7 @@
 import { type ChoiceState, isLimitBroken, type OptionGroup, type OptionState } from '@lorewyrm/plugin-api';
 
+import { type TextPart, textParts } from '../links/text-part';
+
 export type OptionContext = {
   state: ChoiceState | undefined;
   picked: readonly string[];
@@ -9,7 +11,7 @@ export type OptionContext = {
 
 export type OptionView = {
   id: string;
-  description?: string;
+  description?: TextPart[];
   group?: OptionGroup;
   lockedReason?: string;
   confirm?: OptionState['confirm'];
@@ -25,7 +27,7 @@ export function optionView<TOption extends OptionView>(option: TOption, context:
   const isPicked = context.picked.includes(option.id);
   return {
     ...option,
-    description: own?.description ?? option.description,
+    description: own?.description === undefined ? option.description : textParts(own.description),
     group: own?.group ?? option.group,
     lockedReason: isPicked ? undefined : reasonAgainst(option.id, context),
     confirm: isPicked ? undefined : own?.confirm,

@@ -19,6 +19,7 @@ export type RuleEntryLoader = {
 
 export type RuleEntries = RuleEntrySource & {
   pack: PluginPack;
+  pluginId: string | null;
   find: (id: string) => RuleEntry | null;
   load: (ids: readonly string[]) => Promise<void>;
   search: (filter: EntryFilter) => Promise<RuleEntry[]>;
@@ -37,6 +38,7 @@ export function createRuleEntries(
   pack: PluginPack,
   loader: RuleEntryLoader,
   replaced: ReplacedIds = new Map(),
+  pluginId: string | null = null,
 ): RuleEntries {
   const currentId = (id: string) => replaced.get(id) ?? id;
   const withRules = (found: RuleEntry[]): RuleEntry[] =>
@@ -121,6 +123,7 @@ export function createRuleEntries(
 
   return {
     pack,
+    pluginId,
     find,
     load,
     search,

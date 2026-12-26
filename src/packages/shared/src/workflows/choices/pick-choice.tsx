@@ -3,6 +3,8 @@ import { useLingui } from '@lingui/react/macro';
 import { Button, ButtonVariant, Checkbox, ControlSize } from '@lorewyrm/design-system';
 import { type ChoiceOption, countRange } from '@lorewyrm/plugin-api';
 
+import { partsText, textParts } from '../../links/text-part';
+import { TextParts } from '../../links/text-parts';
 import { useMeasures } from '../../measures/use-measures';
 import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
 import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
@@ -15,7 +17,7 @@ import { EntryDetailsButton } from '../entry-details-button';
 import { nestedChoiceKeys } from '../nested-choice-keys';
 import { OfferState } from '../offer-state';
 import { OptionBonus } from '../option-bonus';
-import { OptionCards } from '../option-cards';
+import { OptionCards, OptionName } from '../option-cards';
 import { grantedIds, optionContents } from '../option-contents';
 import { OptionGroups } from '../option-groups';
 import { OptionRow } from '../option-row.styled';
@@ -58,11 +60,15 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
       const label = option.label ? measures.text(localize(option.label)) : option.id;
       const contents = optionContents(option, find, localize);
       const own = option.description && measures.text(localize(option.description));
+      const isNamedByContents = partsText(contents) === label;
+      const [entry, ...others] = contents.filter((part) => part.kind === 'entry');
+      const entryId = isNamedByContents && others.length === 0 ? entry?.entryId : undefined;
+      const isExplained = isNamedByContents ? others.length > 0 : contents.length > 0;
       return {
         id: option.id,
         label,
-        description: own || (contents === label ? undefined : contents || undefined),
-        hasDetails: false,
+        description: textParts(own) ?? (isExplained ? contents : undefined),
+        entryId,
       };
     });
     return { options, status: OfferStatus.Ready, retry: offered.retry };
@@ -79,8 +85,8 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
       return {
         id,
         label: entry ? localize(entry.name) : id,
-        description: isLocked ? t`No longer open here` : undefined,
-        hasDetails: false,
+        description: isLocked ? textParts(t`No longer open here`) : undefined,
+        entryId: entry ? id : undefined,
       };
     });
   return { options: [...open, ...gone], status: offered.status, retry: offered.retry };
@@ -144,8 +150,10 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
                     return (
                       <OptionRow key={option.id}>
                         <Checkbox
-                          label={option.label}
-                          description={option.description}
+                          label={<OptionName option={option} />}
+                          description={
+                            option.description && <TextParts parts={option.description} self={option.entryId} />
+                          }
                           lockedReason={option.lockedReason}
                           checked={isPicked}
                           disabled={!isPicked && !option.lockedReason && count >= max}
@@ -156,7 +164,7 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
                           }
                         />
                         <OptionBonus option={option} />
-                        {option.hasDetails && <EntryDetailsButton entryId={option.id} name={option.label} />}
+                        {option.entryId && <EntryDetailsButton entryId={option.entryId} name={option.label} />}
                       </OptionRow>
                     );
                   })}

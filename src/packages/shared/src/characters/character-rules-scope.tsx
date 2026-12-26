@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 
 import type { PluginPack } from '@lorewyrm/plugin-api';
 
-import { OwnBooksContext } from '../compendium/own-books-context';
+import { BookScopeContext, bookScopeOf } from '../compendium/book-scope';
+import { CharacterLinkIndex } from '../links/character-link-index';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
 import type { ReplacedEntry } from '../rule-engine/rule-entries/rule-entry';
 import { PublishDetailsScope } from '../side-tools/details/details-scope';
@@ -12,6 +13,7 @@ type CharacterRulesScopeProps = {
   campaign: { readonly campaignId: string; readonly viewerCanOpen: boolean } | null | undefined;
   viewerIsOwner: boolean;
   pack: PluginPack;
+  pluginId: string | null;
   replacedEntries: readonly ReplacedEntry[];
   children: ReactNode;
 };
@@ -21,6 +23,7 @@ export function CharacterRulesScope({
   campaign,
   viewerIsOwner,
   pack,
+  pluginId,
   replacedEntries,
   children,
 }: CharacterRulesScopeProps) {
@@ -32,11 +35,14 @@ export function CharacterRulesScope({
       campaignId={campaignId}
       onlyAssigned={!viewerIsOwner}
       pack={pack}
+      pluginId={pluginId}
       replacedEntries={replacedEntries}
     >
-      <OwnBooksContext value={viewerIsOwner}>
-        <PublishDetailsScope campaignId={campaignId}>{children}</PublishDetailsScope>
-      </OwnBooksContext>
+      <BookScopeContext value={bookScopeOf(viewerIsOwner)}>
+        <CharacterLinkIndex systemId={systemId} campaignId={campaignId} pack={pack}>
+          <PublishDetailsScope campaignId={campaignId}>{children}</PublishDetailsScope>
+        </CharacterLinkIndex>
+      </BookScopeContext>
     </RuleEntriesProvider>
   );
 }

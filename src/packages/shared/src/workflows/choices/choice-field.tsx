@@ -1,10 +1,12 @@
-import { useLingui } from '@lingui/react/macro';
+import { Trans } from '@lingui/react/macro';
 import { useId } from 'react';
 
 import type { CharacterDraft, Choice, ChoiceState, OpenChoice, PluginPack } from '@lorewyrm/plugin-api';
 
 import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
 import { useFindAddition } from '../../characters/additions-context';
+import { EntryName } from '../../links/entry-name';
+import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
@@ -53,7 +55,6 @@ export function ChoiceField({
   character,
   ...props
 }: ChoiceFieldProps) {
-  const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();
   const find = useFindEntry(props.pack);
@@ -71,10 +72,20 @@ export function ChoiceField({
   return (
     <ChoiceRoot aria-describedby={describedBy || undefined}>
       <ChoiceLegend>{label}</ChoiceLegend>
-      {origin && origin !== label && <ChoiceHint>{t`From ${origin}`}</ChoiceHint>}
-      {explanation && <ChoiceExplanation id={explanationId}>{explanation}</ChoiceExplanation>}
+      {owner && origin && origin !== label && (
+        <ChoiceHint>
+          <Trans>
+            From <EntryName entryId={owner.id}>{origin}</EntryName>
+          </Trans>
+        </ChoiceHint>
+      )}
+      {explanation && (
+        <ChoiceExplanation id={explanationId}>
+          <PluginText self={owner?.id}>{explanation}</PluginText>
+        </ChoiceExplanation>
+      )}
       {error && <ChoiceError id={errorId}>{error}</ChoiceError>}
-      <OwnedList owned={owned} sheet={props.sheet} />
+      <OwnedList owned={owned} pack={props.pack} sheet={props.sheet} />
       <ChoiceInput
         choiceKey={key}
         choice={choice}

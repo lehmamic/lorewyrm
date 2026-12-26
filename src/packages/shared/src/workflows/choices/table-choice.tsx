@@ -1,9 +1,13 @@
-import { useLingui } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { Dices } from 'lucide-react';
 
 import { Button, Field, Select } from '@lorewyrm/design-system';
 
+import { EntryName } from '../../links/entry-name';
+import { textParts } from '../../links/text-part';
 import { useMeasures } from '../../measures/use-measures';
+import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
+import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { OptionCards } from '../option-cards';
 import { optionView, withoutOwned } from '../option-view';
@@ -13,9 +17,11 @@ import { findRow, type TableRow } from '../table-row';
 import { ChoiceActions, ChoiceHint } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
 
-export function TableChoice({ choice, choiceKey, selection, state, owned, dispatch }: ChoiceProps<'table'>) {
+export function TableChoice({ choice, choiceKey, selection, state, owned, pack, dispatch }: ChoiceProps<'table'>) {
   const { t } = useLingui();
   const localize = useLocalize();
+  const find = useFindEntry(pack);
+  useLoadRuleEntries(choice.rows.map(({ result }) => result.id).filter((id) => id.includes(':')));
   const measures = useMeasures();
   const { dice, rows } = choice;
   const resultId = selection?.options?.[0];
@@ -31,8 +37,8 @@ export function TableChoice({ choice, choiceKey, selection, state, owned, dispat
     [...new Map(rows.map((row) => [row.result.id, row])).values()].map((row) => ({
       id: row.result.id,
       label: labelOf(row),
-      description: row.result.description && measures.text(localize(row.result.description)),
-      hasDetails: false,
+      entryId: find(row.result.id) ? row.result.id : undefined,
+      description: textParts(row.result.description && measures.text(localize(row.result.description))),
     })),
     owned,
     picked,
@@ -57,11 +63,19 @@ export function TableChoice({ choice, choiceKey, selection, state, owned, dispat
       const result = labelOf(refused);
       return [t`Rolled ${rolls}: ${result} is not chosen.`, lockOf(refused)].filter(Boolean).join(' ');
     }
-    const result = current ? labelOf(current) : '';
+    const label = current ? labelOf(current) : '';
+    const result =
+      current && find(current.result.id) ? <EntryName entryId={current.result.id}>{label}</EntryName> : label;
     if (!rolls) {
       return result;
     }
-    return result ? t`Rolled ${rolls}: ${result}` : t`Rolled ${rolls}: no result`;
+    return current ? (
+      <Trans>
+        Rolled {rolls}: {result}
+      </Trans>
+    ) : (
+      t`Rolled ${rolls}: no result`
+    );
   };
 
   return (

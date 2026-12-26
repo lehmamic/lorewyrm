@@ -204,8 +204,8 @@ describe('Creating a character with compendium entries', () => {
     const { container, user } = setUp('equipment', guard);
 
     const packageA = await screen.findByRole('radio', { name: /Package A/ });
-    await waitFor(() => expect(packageA).toHaveTextContent('Chain Mail, Reed Spear ×3, 4 GP'));
-    expect(screen.getByRole('radio', { name: /Package B/ })).toHaveTextContent('90 GP');
+    await waitFor(() => expect(packageA.parentElement).toHaveTextContent('Chain Mail, Reed Spear ×3, 4 GP'));
+    expect(screen.getByRole('radio', { name: /Package B/ })).toHaveAccessibleDescription('90 GP');
     expect(await screen.findByRole('region', { name: 'More equipment' })).toHaveTextContent('Leather');
     await expectNoAxeViolations(container);
 
@@ -309,7 +309,7 @@ describe('Creating a character with compendium entries', () => {
 
     const guard = await screen.findByRole('radio', { name: 'Reed Guard' });
     const url = '/images/image-1?campaignId=campaign-1';
-    expect(guard.querySelector('img')).toHaveAttribute('src', url);
+    expect(guard.parentElement!.querySelector('img')).toHaveAttribute('src', url);
     await user.click(guard);
     expect(
       within(screen.getByRole('region', { name: 'Reed Guard' })).getByRole('img', { name: 'A guard in the reeds' }),
@@ -358,7 +358,8 @@ describe('Creating a character with compendium entries', () => {
     const fixed = within((await screen.findAllByRole('list', { name: 'Already yours' }))[0]!);
     expect(fixed.getByText('Insight')).toBeInTheDocument();
     expect(fixed.queryByRole('checkbox')).not.toBeInTheDocument();
-    expect(fixed.getAllByText('Origin: Acolyte')).toHaveLength(2);
+    const origins = fixed.getAllByRole('listitem').filter(({ textContent }) => textContent.includes('Origin: Acolyte'));
+    expect(origins).toHaveLength(2);
 
     const medicine = await screen.findByRole('checkbox', { name: /Medicine/ });
     const row = within(medicine.closest('div')!.parentElement!);

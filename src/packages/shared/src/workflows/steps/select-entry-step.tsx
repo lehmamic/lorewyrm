@@ -1,3 +1,4 @@
+import { PluginText } from '../../links/plugin-text';
 import { useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';
 import { useRuleEntryImage } from '../../rule-engine/rule-entries/use-rule-entry-image';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
@@ -41,8 +42,12 @@ export function SelectEntryStep({ step, label, state, options, issues, ...contex
 
   return (
     <>
-      {offer?.description && <ChoiceExplanation>{offer.description}</ChoiceExplanation>}
-      <OwnedList owned={offer?.owned ?? []} sheet={sheet} />
+      {offer?.description && (
+        <ChoiceExplanation>
+          <PluginText>{offer.description}</PluginText>
+        </ChoiceExplanation>
+      )}
+      <OwnedList owned={offer?.owned ?? []} pack={pack} sheet={sheet} />
       <OfferState status={offered.status} isEmpty={items.length === 0} onRetry={offered.retry}>
         <OptionCards
           label={label}

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { ChoiceState } from '@lorewyrm/plugin-api';
 
+import { textPart } from '../links/text-part';
 import { optionView, withoutOwned } from './option-view';
 
 const state: ChoiceState = {
@@ -38,13 +39,24 @@ describe('optionView', () => {
   });
 
   it('takes the text and group of the state over the given ones', () => {
-    const given = { description: 'Given', group: { order: 0, label: 'Given' } };
+    const given = { description: [textPart('Given')], group: { order: 0, label: 'Given' } };
 
     expect(optionView({ id: 'axe', ...given }, { state, picked: [] })).toMatchObject({
-      description: 'From the state',
+      description: [textPart('From the state')],
       group: { order: 1, label: 'Heavy' },
     });
     expect(optionView({ id: 'bow', ...given }, { state, picked: [] })).toMatchObject(given);
+  });
+
+  it('lets the state clear the given text', () => {
+    const cleared: ChoiceState = {
+      options: { axe: { description: '' }, bow: { group: { order: 1, label: 'Light' } } },
+    };
+    const textOf = (id: string) =>
+      optionView({ id, description: [textPart('Given')] }, { state: cleared, picked: [] }).description;
+
+    expect(textOf('axe')).toBeUndefined();
+    expect(textOf('bow')).toEqual([textPart('Given')]);
   });
 
   it('leaves out what is owned unless it is picked', () => {

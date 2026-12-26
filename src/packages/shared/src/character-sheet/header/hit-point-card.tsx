@@ -51,7 +51,9 @@ type HitPointCardProps = SheetContext & {
 
 type RemovedContent = { height: number; hadFocus: boolean };
 
-type CardContentProps = { minHeight?: number; onRemove: (removed: RemovedContent) => void; children: ReactNode };
+const faceHeight = 'calc(var(--space-12) * 4.5)';
+
+type CardContentProps = { minHeight?: string; onRemove: (removed: RemovedContent) => void; children: ReactNode };
 
 function CardContent({ minHeight, onRemove, children }: CardContentProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -62,7 +64,7 @@ function CardContent({ minHeight, onRemove, children }: CardContentProps) {
   }, [onRemove]);
 
   return (
-    <CardBody ref={ref} $heldHeight={minHeight}>
+    <CardBody ref={ref} $minHeight={minHeight}>
       {children}
     </CardBody>
   );
@@ -131,7 +133,7 @@ export function HitPointCard({ points, atZero, level, ...context }: HitPointCard
         )}
       </CardHead>
       <VisuallyHidden role="status">{`${label}: ${status}. ${shownLabel}`}</VisuallyHidden>
-      <CardContent key={view} minHeight={heldHeight} onRemove={keepPlace}>
+      <CardContent key={view} minHeight={atZero && (heldHeight ? `${heldHeight}px` : faceHeight)} onRemove={keepPlace}>
         {shown.description && (
           <Text size={TextSize.Small} color={TextColor.Muted}>
             {localize(shown.description)}

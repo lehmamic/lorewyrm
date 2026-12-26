@@ -427,6 +427,16 @@ export function DataDisplaySection() {
           <StatusMark tone={Tone.Warning} icon={<Sparkles aria-hidden />}>
             Dazzled
           </StatusMark>
+          <StatusMark
+            tone={Tone.Warning}
+            icon={<Moon aria-hidden />}
+            actionLabel="Details of Weary 1"
+            onClick={() => undefined}
+            removeLabel="Remove Weary 1"
+            onRemove={() => undefined}
+          >
+            Weary 1
+          </StatusMark>
         </Row>
       </Example>
 

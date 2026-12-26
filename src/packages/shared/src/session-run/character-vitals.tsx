@@ -6,6 +6,7 @@ import { Text, TextColor, TextSize } from '@lorewyrm/design-system';
 import type { DerivedStats } from '@lorewyrm/plugin-api';
 
 import { ConditionMarks } from '../character-sheet/condition-marks';
+import { removeConditions } from '../character-sheet/condition-removal';
 import { damaged, healed, type HitPoints, hitPointsOf, hitPointsPatch } from '../character-sheet/hit-points';
 import { useCharacterPlay } from '../characters/use-character-play';
 import type { characterVitalsQuery } from './__generated__/characterVitalsQuery.graphql';
@@ -74,6 +75,7 @@ export function CharacterVitals({ characterId, name, round, rules }: CharacterVi
             active={Object.entries(values.conditions ?? {}).map(([entryId, level]) => ({ entryId, level }))}
             catalog={conditions}
             onChange={(id, level) => play.change({ conditions: { [id]: level > 0 ? level : null } })}
+            onRemove={(removal) => removeConditions(play, removal)}
           />
         </FighterConditions>
       )}

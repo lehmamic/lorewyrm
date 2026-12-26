@@ -1,11 +1,16 @@
 # Play from the header of the character sheet
 
-A rule system can place sections of its sheet in one header above all others: who the character is, the way to the next level, a compact hit
-point card with its dice, what takes its place at 0, the rests and the most important values. A player plays from there without scrolling.
+A rule system composes one head of the sheet: avatar, name, status, "Level up" and the menu, who the character is, the way to the next level,
+a compact hit point card with its dice, what takes its place at 0, the rests and the most important values. A player plays from there without
+scrolling. Nothing of it stands a second time above the sheet.
 
 ## Sub-features
 
-- `header-overview` shows name, identity, level bar, card, rests, core values and conditions in one window of 1280 x 800.
+- `header-overview` shows name, status, identity, level bar, card, rests, values, defenses and conditions in one window of 1280 x 800.
+- `header-layout` places the blocks as the rule system says. Kinds of defenses without an entry are missing.
+- `header-remove-condition` removes a condition right in the card, with undo.
+- `header-die` names the size of the dice of a rest, in German with `W`.
+- `header-other-system` shows a rule system with another layout: three attributes and hit points, no level, no rests, no defenses.
 - `header-hit-points` takes damage, temporary points first, heals and changes the maximum.
 - `header-at-zero` replaces the card at 0, and a switch changes between the two by hand.
 - `header-rests` takes each rest of the rule system, with undo.
@@ -15,7 +20,7 @@ point card with its dice, what takes its place at 0, the rests and the most impo
   covers value or hint, also while it is hovered, focused or open. A number of four digits stays in one line on the phone.
 - `header-level` shows the bar to the next level, and at the highest level only the points.
 - `header-read-only` shows the same header without anything to change.
-- `header-phone` puts everything in one column, the card first, with targets for a finger.
+- `header-phone` puts everything in one column, in the order of the rule system for small screens, with targets for a finger.
 - All of it in German and English, dark and light.
 
 ## How to get to it (user POV)
@@ -26,7 +31,8 @@ point card with its dice, what takes its place at 0, the rests and the most impo
 
 ## Driving it with verify.ts
 
-Preconditions: none. It installs the test plugin `tidewardens`, an invented rule system with a header, and creates a character of the player.
+Preconditions: none. It installs the test plugins `tidewardens` and `mausritter`, two invented rule systems with different heads, and creates a
+character of the player in each.
 
 - **A rule system with a header.**
 
@@ -94,6 +100,15 @@ click button "Details of Soaked 1"
 text complementary "Tool: Details" "Every step is heavy."
 click in complementary "Tool: Details" button "Close"
 gone complementary "Tool: Details"
+click button "Remove Soaked 1"
+gone button "Details of Soaked 1"
+focused button "Add a condition"
+click button "Undo"
+see button "Details of Soaked 1"
+gone button "Undo"
+text region "State" /Braced against\s*Deep chill\s*Pull of the undertow/
+text region "State" /Frail against\s*Open flame/
+gone in region "State" text "Proof against"
 settle
 reload
 text region "State" "Soaked 1"
@@ -109,9 +124,10 @@ framed button "Change Ward"
 aligned in region "Measures" text ="3" in region "Measures" text ="13"
 aligned in region "Measures" text ="3" in region "Measures" text ="6"
 above h1 "Ivo Reedbank" region "Who you are"
-above text ="Active" region "Who you are"
-above region "Who you are" region "Growth"
+above region "Who you are" text ="Active"
+above text ="Active" region "Growth"
 above region "Vigor" region "Measures"
+above region "Growth" region "Measures"
 shot header
 axe main
 ```
@@ -179,16 +195,16 @@ text region "Vigor" /Current\s*4/
 
 ```steps player
 click checkbox "Reserve dice: use 1"
-see group /^Reserve dice: 0 of 1 left/
+see group /^Reserve dice: d8 · 0 of 1 left/
 click checkbox "Reserve dice: use 1"
-see group /^Reserve dice: 1 of 1 left/
+see group /^Reserve dice: d8 · 1 of 1 left/
 click button "Breather"
 click in dialog "Breather" button "More"
 click in dialog "Breather" button "Roll and rest"
-see group /^Reserve dice: 0 of 1 left/
+see group /^Reserve dice: d8 · 0 of 1 left/
 text region "Vigor" /Current\s*(7|8|9|10)/
 click button "Undo"
-see group /^Reserve dice: 1 of 1 left/
+see group /^Reserve dice: d8 · 1 of 1 left/
 text region "Vigor" /Current\s*4/
 gone button "Undo"
 ```
@@ -269,7 +285,7 @@ text region "Vigor" /Maximum\s*12/
 text region "Measures" /Ward\s*15/
 text region "Growth" "4 of 10 XP"
 text region "State" "Soaked 2"
-see group /^Reserve dice: 0 of 1 left/
+see group /^Reserve dice: d8 · 0 of 1 left/
 click button "Show Last light"
 see group /^Lanterns ashore: 1 of 3/
 see group /^Calls from below: 2 of 3/
@@ -304,6 +320,9 @@ see button "Heilen"
 see button "Schaden"
 see button "Verschnaufpause"
 see button "Nacht an Land"
+see group /^Reservewürfel: W8 · /
+see button "Durchnässt 2 entfernen"
+text region "Zustand" /Gewappnet gegen\s*Tiefenkälte\s*Sog der Unterströmung/
 fits region "Zustand"
 see text "Widerstandsfähigkeit gegen Unterströmungen"
 framed button "Widerstandsfähigkeit gegen Unterströmungen ändern"
@@ -336,19 +355,19 @@ click option "English"
 see h1 "Settings"
 ```
 
-- **Phone.** One column, the card first, nothing scrolls sideways, and a finger hits every control.
+- **Phone.** One column, in the order of the rule system, nothing scrolls sideways, and a finger hits every control.
 
 ```steps player
 goto /characters
 click link "Ivo Reedbank"
 size 390 844
 touch on
-above button "Level up" region "Vigor"
-above region "Vigor" region "Who you are"
+above button "Level up" region "Who you are"
 above region "Who you are" region "Growth"
 above region "Growth" button "Breather"
-above button "Breather" region "Measures"
-above region "Measures" region "State"
+above button "Breather" region "Vigor"
+above region "Vigor" region "State"
+above region "State" region "Measures"
 tappable button "Show Last light"
 tappable button "Change Maximum of Vigor"
 tappable button ="Heal"
@@ -363,6 +382,7 @@ tappable button "Change Ward"
 tappable button "Lantern lit"
 tappable button "Change conditions"
 tappable button "Details of Soaked 2"
+tappable button "Remove Soaked 2"
 framed button "Change Ward"
 aligned in region "Measures" first text ="2" in region "Measures" text ="3"
 aligned in region "Measures" text ="15" in region "Measures" text ="6"
@@ -410,7 +430,7 @@ page /characters/<ivo>
 fill spinbutton "Amount" "20"
 click button ="Damage"
 see region "Last light"
-above region "Last light" region "Who you are"
+above region "Who you are" region "Last light"
 tappable checkbox "Lanterns ashore: mark 2"
 tappable checkbox "Calls from below: mark 3"
 scroll h1 "Ivo Reedbank"
@@ -467,6 +487,7 @@ gone button "Change Ward"
 gone button "Add experience"
 gone button "Add a condition"
 gone button "Change conditions"
+gone button /^Remove /
 click button "Details of Soaked 2"
 text complementary "Tool: Details" "Every step is heavy."
 click in complementary "Tool: Details" button "Close"
@@ -481,10 +502,43 @@ shot read-only
 axe main
 ```
 
+- **Another rule system, another head.** No level, no rests and no defenses, and it is complete with only that.
+
+```steps admin
+http POST /admin/packages @src/packages/plugin-api/fixtures/plugins/mausritter
+answer /"status": "(imported|updated|unchanged)"/
+```
+
+```steps player
+graphql mutation { startOwnCharacter(input: { ruleSystemId: "mausritter" }) { character { id } errors { ... on Error { message } } } }
+keep nib startOwnCharacter character id
+graphql mutation($draft: SaveCharacterDraftInput!, $complete: CompleteCharacterWorkflowInput!) { saveCharacterDraft(input: $draft) { errors { ... on Error { message } } } completeCharacterWorkflow(input: $complete) { errors { ... on Error { message } } } } variables {"draft":{"id":"<nib>","stepId":"review","name":"Nib Thimble","state":"{\"systemId\":\"mausritter\",\"level\":1,\"values\":{\"str\":9,\"dex\":11,\"wil\":8,\"hp\":3,\"pips\":4},\"choices\":{\"mausritter:body:mouse#attributes\":{\"rolls\":[9,11,8]},\"mausritter:body:mouse#hit-protection\":{\"rolls\":[3]},\"mausritter:body:mouse#pips\":{\"rolls\":[4]},\"mausritter:body:mouse#background\":{\"rolls\":[1,2],\"options\":[\"kitchen-forager\"]}},\"entries\":[{\"id\":\"mausritter:body:mouse\"}]}"},"complete":{"id":"<nib>"}}
+size 1280 800
+goto /characters/<nib>
+see h1 "Nib Thimble"
+see region "Attributes"
+text region "Hit protection" /Current\s*3/
+above h1 "Nib Thimble" region "Attributes"
+gone progressbar "Experience"
+gone button "Level up"
+gone region "State"
+fill spinbutton "Amount" "2"
+click button ="Damage"
+text region "Hit protection" /Current\s*1/
+settle
+shot mouse
+axe main
+size 390 844
+above region "Attributes" region "Hit protection"
+fits region "Hit protection"
+shot mouse-phone
+size 1280 800
+```
+
 ## Gotchas
 
 - The card stays where it was chosen only until hit points cross 0. The journey reads the region by the name of the section that is shown.
 - The number of a die is random. The journey accepts every result of one `d8` and the value `grit` added.
 - `touch on` lasts until `touch off` or the end of the drive.
-- Not driven: the side panel, the tracker of a running fight, which changes the same hit points, and a rule system whose header leaves places out.
+- Not driven: the side panel, the tracker of a running fight, which changes the same hit points, and a rule system whose head leaves the name or places out.
 - The sheet of a rule system without a header is driven by `play-character`.

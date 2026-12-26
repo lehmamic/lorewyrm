@@ -22,13 +22,13 @@ type RestDialogProps = {
   label: string;
   description?: string;
   diceLabel: string;
-  sides: number;
+  die: string | null;
   left: number;
   onRest: (dice: number) => void;
   onClose: () => void;
 };
 
-export function RestDialog({ label, description, diceLabel, sides, left, onRest, onClose }: RestDialogProps) {
+export function RestDialog({ label, description, diceLabel, die, left, onRest, onClose }: RestDialogProps) {
   const { t } = useLingui();
   const [dice, setDice] = useState<number | null>(0);
 
@@ -47,7 +47,7 @@ export function RestDialog({ label, description, diceLabel, sides, left, onRest,
         </DialogHeader>
         <RestForm onSubmit={submit}>
           <DialogBody>
-            <Field label={t`${diceLabel} to spend`} description={t`${left} left, d${sides} each`}>
+            <Field label={t`${diceLabel} to spend`} description={die ? t`${left} left, ${die} each` : t`${left} left`}>
               <NumberInput
                 value={dice}
                 onValueChange={setDice}

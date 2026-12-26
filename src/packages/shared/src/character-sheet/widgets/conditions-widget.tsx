@@ -1,4 +1,5 @@
 import { ConditionMarks } from '../condition-marks';
+import { removeConditions } from '../condition-removal';
 import { useSheetPlay } from '../sheet-play';
 import { useConditionCatalog } from '../use-condition-catalog';
 import { Labelled } from './labelled';
@@ -14,7 +15,12 @@ export function ConditionsWidget({ field, label, character, pack }: WidgetProps)
         label={label}
         active={Object.entries(character.play?.conditions ?? {}).map(([entryId, level]) => ({ entryId, level }))}
         catalog={catalog}
-        onChange={play ? (id, level) => play.change({ conditions: { [id]: level > 0 ? level : null } }) : undefined}
+        {...(play
+          ? {
+              onChange: (id, level) => play.change({ conditions: { [id]: level > 0 ? level : null } }),
+              onRemove: (removal) => removeConditions(play, removal),
+            }
+          : { onChange: undefined })}
       />
     </Labelled>
   );

@@ -250,6 +250,8 @@ type Mutation {
     @cost(weight: "10")
   changeCharacterImages(input: ChangeCharacterImagesInput!): ChangeCharacterImagesPayload!
     @cost(weight: "10")
+  changeCharacterName(input: ChangeCharacterNameInput!): ChangeCharacterNamePayload!
+    @cost(weight: "10")
   assignCharacter(input: AssignCharacterInput!): AssignCharacterPayload!
     @cost(weight: "10")
   removeCharacterFromCampaign(input: RemoveCharacterFromCampaignInput!): RemoveCharacterFromCampaignPayload!
@@ -734,6 +736,11 @@ type ChangeCharacterChoicePayload {
 type ChangeCharacterImagesPayload {
   character: Character
   errors: [ChangeCharacterImagesError!]
+}
+
+type ChangeCharacterNamePayload {
+  character: Character
+  errors: [ChangeCharacterNameError!]
 }
 
 type ChangeCharacterOwnerPayload {
@@ -2213,6 +2220,8 @@ union ChangeCharacterChoiceError = ValidationError
 
 union ChangeCharacterImagesError = ValidationError
 
+union ChangeCharacterNameError = ValidationError
+
 union ChangeCharacterOwnerError = ValidationError
 
 union ChangeCharacterPlayError = ValidationError
@@ -2512,6 +2521,11 @@ input ChangeCharacterChoiceInput {
 input ChangeCharacterImagesInput {
   id: ID!
   images: CharacterImagesInput!
+}
+
+input ChangeCharacterNameInput {
+  id: ID!
+  name: String!
 }
 
 input ChangeCharacterOwnerInput {

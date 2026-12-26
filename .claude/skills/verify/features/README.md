@@ -45,7 +45,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 6 | [Create a world and a campaign](create-campaign.md) | wizard, dashboard | |
 | 7 | [Invite players](invite-players.md) | mail, acceptance, reduced rights, withdrawal | |
 | 8 | [Bring a character into a campaign](share-character.md) | assign, hand over, delete, leave | 1, 7 |
-| 9 | [Give a character an avatar and a cover](character-pictures.md) | upload, crop, lists, members, fight, copy, remove, rights | 1, 7 |
+| 9 | [Give a character a name, an avatar and a cover](character-pictures.md) | rename, upload, crop, lists, members, fight, copy, remove, rights | 1, 7 |
 | 10 | [Write and publish articles](write-articles.md) | edit, drafts, publish | 7 |
 | 11 | [Describe people of the game master](manage-npcs.md) | NPC, stat block, links, secrets | 7, 10 |
 | 12 | [Plan plots and scenes](plan-scenes.md) | plot, scene graph, transitions | 7, 10 |
@@ -66,7 +66,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 27 | [Update the Studio](update-the-studio.md) | check, download, notice, no restart while an agent works | |
 | 28 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, rename of an entry, trial migration | after 1 to 27 |
 | 29 | [Choose with explanations, locks and what is already there](choose-with-reasons.md) | locks with reasons, confirmation, own things, groups, level up, change, two languages | after 1 to 28 |
-| 30 | [Play from the header of the character sheet](use-sheet-header.md) | header, damage, what stands at 0, rests, conditions, value cards, phone, German | after 1 to 27 |
+| 30 | [Play from the header of the character sheet](use-sheet-header.md) | head of the plugin, damage, what stands at 0, rests, conditions, value cards, second layout, phone, German | after 1 to 27 |
 | 31 | [Set rule options and give a character more](rule-options-and-additions.md) | options per campaign, locks, kept choices, additions, rights, two languages | after 1 to 30 |
 | 32 | [See the theme of a rule system only in its displays](plugin-displays.md) | sheet, workflow, stat block, entry, print, dark and light | |
 | 33 | [Retire a content pack](retire-content-pack.md) | preview, retire, undo, restore, upload again, rights | 28 |

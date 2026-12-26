@@ -371,6 +371,19 @@ export type IconName =
  */
 export type IconPath = string;
 /**
+ * A section of the sheet or a part of the app.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HeaderBlock".
+ */
+export type HeaderBlock =
+  | {
+      section: Slug;
+    }
+  | {
+      part: 'avatar' | 'name' | 'status' | 'rests' | 'hitPoints';
+    };
+/**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HexColor".
  */
@@ -1280,7 +1293,7 @@ export interface SheetRest {
   };
 }
 /**
- * Places sections of this sheet in the header above all others. Each value is the id of a section. A placed section ignores its area, cannot be on a tab and takes one place only. API 1.20.
+ * Places sections of this sheet in the header above all others. Each place names the id of a section. A section in the header ignores its area, cannot be on a tab and takes one place only. API 1.20.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "SheetHeader".
@@ -1309,6 +1322,59 @@ export interface SheetHeader {
    * @maxItems 4
    */
   core?: Slug[];
+  layout?: HeaderLayout;
+}
+/**
+ * Rows of columns of blocks. What the layout does not name is missing from the header, only the name of the character and its menu are always there. API 1.24.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HeaderLayout".
+ */
+export interface HeaderLayout {
+  /**
+   * From top to bottom.
+   *
+   * @minItems 1
+   * @maxItems 6
+   */
+  rows: HeaderRow[];
+  /**
+   * The ids of all columns, in their order for small screens.
+   *
+   * @minItems 1
+   */
+  compact?: Slug[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HeaderRow".
+ */
+export interface HeaderRow {
+  /**
+   * From left to right.
+   *
+   * @minItems 1
+   * @maxItems 4
+   */
+  columns: HeaderColumn[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HeaderColumn".
+ */
+export interface HeaderColumn {
+  id: Slug;
+  /**
+   * Default normal.
+   */
+  width?: 'narrow' | 'normal' | 'wide';
+  /**
+   * From top to bottom. An avatar with other blocks in its column stands to their left; when the head has one column, beside the first of them only.
+   *
+   * @minItems 1
+   * @maxItems 8
+   */
+  blocks: HeaderBlock[];
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema

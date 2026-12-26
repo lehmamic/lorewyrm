@@ -20,6 +20,7 @@ export function ReviewStep({
   step,
   state,
   issues,
+  asksForName,
   pack,
   pluginId,
   sheet,
@@ -46,7 +47,7 @@ export function ReviewStep({
 
   return (
     <>
-      <NameField state={state} issues={issues} nameInputRef={nameInputRef} dispatch={dispatch} />
+      {asksForName && <NameField state={state} issues={issues} nameInputRef={nameInputRef} dispatch={dispatch} />}
       {step.values && <KeyValues keys={step.values} character={character} pack={pack} sheet={sheet} />}
       {optionsByStep ? (
         shownSteps.map((shown) => (

@@ -171,8 +171,12 @@ msgid "{label}: rolled"
 msgstr "{label}: rolled"
 
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
-msgid "{left} left, d{sides} each"
-msgstr "{left} left, d{sides} each"
+msgid "{left} left"
+msgstr "{left} left"
+
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+msgid "{left} left, {die} each"
+msgstr "{left} left, {die} each"
 
 #: src/packages/shared/src/characters/stored-character-values.tsx
 msgid "{left} of {max}"
@@ -330,6 +334,10 @@ msgstr "{shown} of {total} entries"
 #: src/packages/shared/src/books/book-owner-list.tsx
 msgid "{shown} of {total} users"
 msgstr "{shown} of {total} users"
+
+#: src/packages/shared/src/character-sheet/condition-marks.tsx
+msgid "{shown} removed"
+msgstr "{shown} removed"
 
 #: src/packages/shared/src/books/campaign-book-conflicts.tsx
 msgid "{shownBookName} replaces {replacedBookName} ({entryCount})"
@@ -810,14 +818,6 @@ msgstr "Attack bonus / DC"
 msgid "Avatar"
 msgstr "Avatar"
 
-#: src/packages/shared/src/characters/character-images-dialog.tsx
-msgid "Avatar and cover"
-msgstr "Avatar and cover"
-
-#: src/packages/shared/src/characters/character-menu.tsx
-msgid "Avatar and cover…"
-msgstr "Avatar and cover…"
-
 #: src/packages/shared/src/loot/loot-roll.tsx
 msgid "Average {average}"
 msgstr "Average {average}"
@@ -1152,6 +1152,10 @@ msgstr "Change status: {label}"
 msgid "Change the maximum of {name}"
 msgstr "Change the maximum of {name}"
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Change the name and the pictures of {name}."
+msgstr "Change the name and the pictures of {name}."
+
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 msgid "Change the player of {name}"
 msgstr "Change the player of {name}"
@@ -1198,6 +1202,7 @@ msgstr "Changed, base: {baseText}"
 msgid "Character"
 msgstr "Character"
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/workflows/steps/name-field.tsx
 msgid "Character name"
 msgstr "Character name"
@@ -1681,6 +1686,10 @@ msgstr "Current"
 msgid "Current characters"
 msgstr "Current characters"
 
+#: src/packages/shared/src/character-sheet/use-die-label.ts
+msgid "d{sides}"
+msgstr "d{sides}"
+
 #: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
@@ -1980,6 +1989,10 @@ msgstr "Edit {label}"
 #: src/packages/shared/src/articles/use-article-edit-command.tsx
 msgid "Edit article"
 msgstr "Edit article"
+
+#: src/packages/shared/src/characters/character-head.tsx
+msgid "Edit name, avatar and cover"
+msgstr "Edit name, avatar and cover"
 
 #: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 msgid "Edit notes"
@@ -2379,6 +2392,10 @@ msgstr "Give the campaign a name and a start level between 1 and 20."
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Give the character a name to finish."
 msgstr "Give the character a name to finish."
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Give the character a name."
+msgstr "Give the character a name."
 
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 msgid "GM"
@@ -3223,6 +3240,14 @@ msgstr "Name of the stat block"
 #: src/packages/shared/src/members/invite-form.tsx
 msgid "Name or email"
 msgstr "Name or email"
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Name, avatar and cover"
+msgstr "Name, avatar and cover"
+
+#: src/packages/shared/src/characters/character-menu.tsx
+msgid "Name, avatar and cover…"
+msgstr "Name, avatar and cover…"
 
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "Name, role, place or text"
@@ -4072,6 +4097,10 @@ msgstr "Optional, e.g. the name your group gave itself."
 msgid "Optional: where it comes from."
 msgstr "Optional: where it comes from."
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Optional. A strip at the top of the character sheet."
+msgstr "Optional. A strip at the top of the character sheet."
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Optional. One or two sentences for your players."
 msgstr "Optional. One or two sentences for your players."
@@ -4083,10 +4112,6 @@ msgstr "Optional. Replaces the colour on banners and cards."
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Optional. Shown round next to the name."
 msgstr "Optional. Shown round next to the name."
-
-#: src/packages/shared/src/characters/character-images-dialog.tsx
-msgid "Optional. The background of the head of the character page."
-msgstr "Optional. The background of the head of the character page."
 
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Optional. What is this world about?"
@@ -4642,6 +4667,10 @@ msgstr "Remove {alias}"
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "Remove {name}"
 msgstr "Remove {name}"
+
+#: src/packages/shared/src/character-sheet/condition-marks.tsx
+msgid "Remove {shown}"
+msgstr "Remove {shown}"
 
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Remove {text}"

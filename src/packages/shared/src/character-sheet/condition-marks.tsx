@@ -17,21 +17,31 @@ import { PluginIcon } from '../rule-engine/plugin-icon';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { MarkList, MarksRoot } from './condition-marks.styled';
 import { ConditionOverview } from './condition-overview';
-import { type ActiveCondition, type ConditionCatalog, heldConditions } from './use-condition-catalog';
+import type { ConditionRemoval } from './condition-removal';
+import {
+  type ActiveCondition,
+  type ConditionCatalog,
+  type HeldCondition,
+  heldConditions,
+} from './use-condition-catalog';
 import { missingValue } from './widgets/widget-props';
 
-type ConditionMarksProps = {
+type EditingProps =
+  | { onChange: (entryId: string, level: number) => void; onRemove: (removal: ConditionRemoval) => void }
+  | { onChange?: undefined; onRemove?: undefined };
+
+type ConditionMarksProps = EditingProps & {
   label: string;
   active: readonly ActiveCondition[];
   catalog: ConditionCatalog;
-  onChange?: (entryId: string, level: number) => void;
 };
 
-export function ConditionMarks({ label, active, catalog, onChange }: ConditionMarksProps) {
+export function ConditionMarks({ label, active, catalog, onChange, onRemove }: ConditionMarksProps) {
   const { t } = useLingui();
   const peek = useCompendiumPeek();
   const [isOpen, setIsOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
+  const removeButtons = useRef(new Map<string, HTMLButtonElement>());
   useLoadRuleEntries(active.map(({ entryId }) => entryId));
   const held = heldConditions(active, catalog.of);
   const isEmpty = held.length === 0;
@@ -41,6 +51,21 @@ export function ConditionMarks({ label, active, catalog, onChange }: ConditionMa
     if (document.activeElement === document.body) {
       opener.current?.focus({ preventScroll: true });
     }
+  };
+
+  const remove = ({ condition, savedId, otherIds }: HeldCondition, shown: string) => {
+    const index = held.findIndex((one) => one.condition.id === condition.id);
+    const neighbour = held[index + 1] ?? held[index - 1];
+    const next = neighbour ? removeButtons.current.get(neighbour.condition.id) : opener.current;
+    next?.focus({ preventScroll: true });
+    onRemove?.({ title: t`${shown} removed`, entryIds: [savedId, ...otherIds] });
+  };
+
+  const removeRef = (id: string) => (button: HTMLButtonElement | null) => {
+    if (button) {
+      removeButtons.current.set(id, button);
+    }
+    return () => void removeButtons.current.delete(id);
   };
 
   return (
@@ -61,9 +86,17 @@ export function ConditionMarks({ label, active, catalog, onChange }: ConditionMa
       {isEmpty && !onChange && missingValue}
       {!isEmpty && (
         <MarkList aria-label={label}>
-          {held.map(({ condition: { id, name, icon, highest }, level, savedId }) => {
+          {held.map((one) => {
+            const {
+              condition: { id, name, icon, highest },
+              level,
+              savedId,
+            } = one;
             const shown = highest > 1 || level > 1 ? t`${name} ${level}` : name;
-            const shared = { tone: Tone.Warning, icon: <PluginIcon icon={icon} /> };
+            const removal = onRemove
+              ? { removeLabel: t`Remove ${shown}`, removeRef: removeRef(id), onRemove: () => remove(one, shown) }
+              : {};
+            const shared = { tone: Tone.Warning, icon: <PluginIcon icon={icon} />, ...removal };
             return (
               <li key={id}>
                 {peek ? (

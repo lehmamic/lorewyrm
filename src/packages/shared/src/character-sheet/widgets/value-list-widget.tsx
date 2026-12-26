@@ -31,7 +31,9 @@ export function ValueListWidget(props: WidgetProps) {
       <Labelled label={label}>
         <TagRow>
           {values.map(({ key }) => (
-            <Tag key={key}>{valueLabel(pack, key, localize)}</Tag>
+            <Tag key={key} isWrapping>
+              {valueLabel(pack, key, localize)}
+            </Tag>
           ))}
         </TagRow>
       </Labelled>

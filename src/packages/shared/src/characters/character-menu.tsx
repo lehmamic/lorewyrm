@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { CircleDot, Copy, DoorOpen, EllipsisVertical, Image, Printer, Trash2, UserRoundCog } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
@@ -38,12 +38,14 @@ type CharacterMenuProps = {
   character: characterMenu_character$key;
   campaignId: string | null;
   actions: CharacterActions;
+  onEditImages?: (opener: HTMLElement | null) => void;
 };
 
-export function CharacterMenu({ character: characterRef, campaignId, actions }: CharacterMenuProps) {
+export function CharacterMenu({ character: characterRef, campaignId, actions, onEditImages }: CharacterMenuProps) {
   const { t } = useLingui();
   const { statusLabel, characterName } = useCharacterLabels();
   const [dialog, setDialog] = useState<MenuDialog | null>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const character = useFragment(
     graphql`
       fragment characterMenu_character on Character {
@@ -86,7 +88,12 @@ export function CharacterMenu({ character: characterRef, campaignId, actions }: 
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <IconButton label={t`Actions for ${name}`} icon={<EllipsisVertical aria-hidden />} tooltip={false} />
+          <IconButton
+            ref={trigger}
+            label={t`Actions for ${name}`}
+            icon={<EllipsisVertical aria-hidden />}
+            tooltip={false}
+          />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           {isFinished && viewerCanEdit && (
@@ -107,8 +114,11 @@ export function CharacterMenu({ character: characterRef, campaignId, actions }: 
             </DropdownMenuSub>
           )}
           {viewerCanEdit && (
-            <DropdownMenuItem icon={<Image aria-hidden />} onSelect={() => setDialog(MenuDialog.Images)}>
-              {t`Avatar and cover…`}
+            <DropdownMenuItem
+              icon={<Image aria-hidden />}
+              onSelect={() => (onEditImages ? onEditImages(trigger.current) : setDialog(MenuDialog.Images))}
+            >
+              {t`Name, avatar and cover…`}
             </DropdownMenuItem>
           )}
           {viewerCanEdit && character.viewerCanChangeOwner && (

@@ -1,20 +1,24 @@
 import { useLingui } from '@lingui/react/macro';
-import { Suspense, useCallback, useMemo } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 
-import { Alert, AvatarSize, Button, ButtonVariant, Spinner, Tone } from '@lorewyrm/design-system';
+import { Alert, AppThemeScope, Button, ButtonVariant, Heading, Spinner, Tone } from '@lorewyrm/design-system';
 import type { Workflow } from '@lorewyrm/plugin-api';
 
 import { AppCommandSection } from '../../app-commands/app-command';
 import { CharacterSheet } from '../../character-sheet/character-sheet';
+import { type Head, HeadContext, type HeadParts } from '../../character-sheet/header/head-context';
+import { SheetHead } from '../../character-sheet/header/sheet-head';
 import { CharacterAdditions } from '../../characters/character-additions';
 import { CharacterAliases } from '../../characters/character-aliases';
-import { CharacterAvatar } from '../../characters/character-avatar';
 import { characterDraftOf } from '../../characters/character-draft-of';
 import { CharacterFacts } from '../../characters/character-facts';
-import { CharacterFlows } from '../../characters/character-flows';
+import { CharacterFlowCommands, CharacterFlows } from '../../characters/character-flows';
+import { CharacterHeadAvatar, fallbackHeadLayout } from '../../characters/character-head';
+import { HeadActions, HeadNameBar } from '../../characters/character-head.styled';
 import { CharacterHistory } from '../../characters/character-history';
+import { CharacterImagesDialog } from '../../characters/character-images-dialog';
 import { CharacterMenu } from '../../characters/character-menu';
 import { CharacterPlaySheet } from '../../characters/character-play-sheet';
 import { CharacterRulesScope } from '../../characters/character-rules-scope';
@@ -33,6 +37,7 @@ import { useLocale } from '../../i18n/locale-provider';
 import { useCoverUrl } from '../../images/image-url-context';
 import { LinkKind } from '../../links/link-kind';
 import { LinkScope } from '../../links/link-scope';
+import { PluginDisplay } from '../../plugin-display/plugin-display';
 import { usePrintCommand } from '../../print/use-print-command';
 import { characterPrintPath, characterSpellsPrintPath } from '../../routing/app-path';
 import { campaignNpcsPath, characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
@@ -116,37 +121,66 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
     [character.id, navigate, showError, startWorkflow, workflowPath],
   );
   const replacing = canStart ? pack?.workflows?.find(isReplacing) : undefined;
+  const onStartFlow = useCallback((workflow: Workflow) => void startFlow(workflow), [startFlow]);
+
+  const [sheetHeads, setSheetHeads] = useState(0);
+  const onSheetHead = useCallback(() => {
+    setSheetHeads((count) => count + 1);
+    return () => setSheetHeads((count) => count - 1);
+  }, []);
+
+  const [isEditingImages, setEditingImages] = useState(false);
+  const opener = useRef<HTMLElement | null>(null);
+  const editImages = useCallback((from: HTMLElement | null) => {
+    opener.current = from;
+    setEditingImages(true);
+  }, []);
+  useEffect(() => {
+    if (!isEditingImages && opener.current) {
+      opener.current.focus();
+      opener.current = null;
+    }
+  }, [isEditingImages]);
+
+  const parts: HeadParts = {
+    avatar: <CharacterHeadAvatar character={character} onEdit={character.viewerCanEdit ? editImages : undefined} />,
+    name: (
+      <HeadNameBar>
+        <Heading level={1}>{characterName(character.name)}</Heading>
+        <HeadActions>
+          <AppThemeScope>
+            {canStart && pack && (
+              <Suspense fallback={null}>
+                <CharacterFlows character={character} pack={pack} isProcessing={isProcessing} onStart={onStartFlow} />
+              </Suspense>
+            )}
+            <CharacterMenu character={character} campaignId={campaignId} actions={actions} onEditImages={editImages} />
+          </AppThemeScope>
+        </HeadActions>
+      </HeadNameBar>
+    ),
+    status: (
+      <CharacterSummary>
+        <CharacterStatusBadge status={character.status} />
+        <CharacterFacts character={character} inCampaign={campaignId !== null} />
+      </CharacterSummary>
+    ),
+    coverUrl,
+  };
+  const head: Head = { parts, onSheetHead };
+  const themeOfSheetHead = pack?.sheet?.header ? pack.theme : null;
 
   return (
     <Page
-      title={characterName(character.name)}
-      avatar={<CharacterAvatar character={character} size={AvatarSize.ExtraLarge} />}
-      coverUrl={coverUrl}
-      status={
-        <CharacterSummary>
-          <CharacterStatusBadge status={character.status} />
-          <CharacterFacts character={character} inCampaign={campaignId !== null} />
-        </CharacterSummary>
-      }
       description={
         <Link to={listPath}>{npcPath ? t`Back to the NPC` : campaignId ? t`All characters` : t`My characters`}</Link>
       }
-      actions={
-        <>
-          {canStart && pack && (
-            <Suspense fallback={null}>
-              <CharacterFlows
-                character={character}
-                pack={pack}
-                isProcessing={isProcessing}
-                onStart={(workflow) => void startFlow(workflow)}
-              />
-            </Suspense>
-          )}
-          <CharacterMenu character={character} campaignId={campaignId} actions={actions} />
-        </>
-      }
     >
+      {canStart && pack && (
+        <Suspense fallback={null}>
+          <CharacterFlowCommands character={character} pack={pack} onStart={onStartFlow} />
+        </Suspense>
+      )}
       {!isSameSystem ? (
         <RuleSystemChanged />
       ) : (
@@ -180,6 +214,19 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
               }
             />
           )}
+        </>
+      )}
+      {sheetHeads === 0 && (
+        <PluginDisplay theme={themeOfSheetHead}>
+          <SheetHead
+            layout={fallbackHeadLayout}
+            parts={{ avatar: parts.avatar, name: parts.name, status: parts.status }}
+            coverUrl={coverUrl}
+          />
+        </PluginDisplay>
+      )}
+      {isSameSystem && (
+        <HeadContext value={head}>
           <RulesBoundary
             plugin={character.rulePlugin}
             needsClientUpdate={character.rulePluginNeedsClientUpdate}
@@ -225,10 +272,11 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
               )
             }
           </RulesBoundary>
-        </>
+        </HeadContext>
       )}
       <CharacterAliases character={character} />
       <CharacterHistory character={character} />
+      {isEditingImages && <CharacterImagesDialog character={character} onClose={() => setEditingImages(false)} />}
     </Page>
   );
 }
@@ -291,6 +339,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
           ...characterMenu_character
           ...storedCharacterValues_character
           ...characterHistory_character
+          ...characterImagesDialog_character
         }
       }
     `,

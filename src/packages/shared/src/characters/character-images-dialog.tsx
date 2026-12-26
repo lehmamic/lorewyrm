@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Sparkles } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 import {
@@ -18,6 +18,7 @@ import {
   ImageCropper,
   ImagePicker,
   initialCrop,
+  Input,
   Spinner,
 } from '@lorewyrm/design-system';
 
@@ -26,7 +27,10 @@ import { type GeneratedPicture, type ImageGeneratorProps, useImageGenerator } fr
 import { acceptedImageTypes, toBase64 } from '../images/prepare-image';
 import { useImageErrorToast, useImageUpload } from '../images/use-image-upload';
 import type { characterImagesDialog_character$key } from './__generated__/characterImagesDialog_character.graphql';
+import { CharacterForm } from './character-images-dialog.styled';
+import { characterNameMaxLength } from './character-name';
 import { useChangeCharacterImagesMutation } from './use-change-character-images-mutation';
+import { useChangeCharacterNameMutation } from './use-change-character-name-mutation';
 import { useCharacterLabels } from './use-character-labels';
 import { useLoadCharacterImagePrompt } from './use-load-character-image-prompt';
 
@@ -47,6 +51,7 @@ export function CharacterImagesDialog({ character: characterRef, onClose }: Char
   const showError = useErrorToast();
   const showImageError = useImageErrorToast();
   const change = useChangeCharacterImagesMutation();
+  const rename = useChangeCharacterNameMutation();
   const character = useFragment(
     graphql`
       fragment characterImagesDialog_character on Character {
@@ -60,10 +65,15 @@ export function CharacterImagesDialog({ character: characterRef, onClose }: Char
     `,
     characterRef,
   );
-  const [draft, setDraft] = useState(() => ({
+  const [openedImages] = useState(() => ({
     avatarImageId: character.images.avatarImageId ?? null,
     coverImageId: character.images.coverImageId ?? null,
   }));
+  const [draft, setDraft] = useState(openedImages);
+  const [savedName, setSavedName] = useState(() => character.name ?? '');
+  const [typedName, setTypedName] = useState(savedName);
+  const [isNameMissing, setNameMissing] = useState(false);
+  const nameInput = useRef<HTMLInputElement>(null);
   const [picked, setPicked] = useState<PickedFile | null>(null);
   const [crop, setCrop] = useState(initialCrop);
   const avatar = useImageUpload(draft.avatarImageId, (avatarImageId) =>
@@ -164,9 +174,23 @@ export function CharacterImagesDialog({ character: characterRef, onClose }: Char
       </Button>
     );
 
-  const save = async () => {
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    const nextName = typedName.trim();
+    const isRenamed = nextName !== savedName.trim();
+    if (isRenamed && !nextName) {
+      setNameMissing(true);
+      nameInput.current?.focus();
+      return;
+    }
     try {
-      await change.execute({ input: { id: character.id, images: draft } });
+      if (isRenamed) {
+        await rename.execute({ input: { id: character.id, name: nextName } });
+        setSavedName(nextName);
+      }
+      if (draft.avatarImageId !== openedImages.avatarImageId || draft.coverImageId !== openedImages.coverImageId) {
+        await change.execute({ input: { id: character.id, images: draft } });
+      }
       onClose();
     } catch (error) {
       showError(error);
@@ -205,11 +229,11 @@ export function CharacterImagesDialog({ character: characterRef, onClose }: Char
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>{picked ? t`Choose the section` : t`Avatar and cover`}</DialogTitle>
+              <DialogTitle>{picked ? t`Choose the section` : t`Name, avatar and cover`}</DialogTitle>
               <DialogDescription>
                 {picked
                   ? t`Drag the picture or use the sliders. The circle shows the avatar.`
-                  : t`Pictures of ${name}.`}
+                  : t`Change the name and the pictures of ${name}.`}
               </DialogDescription>
             </DialogHeader>
             {picked ? (
@@ -234,8 +258,20 @@ export function CharacterImagesDialog({ character: characterRef, onClose }: Char
                 </DialogFooter>
               </>
             ) : (
-              <>
+              <CharacterForm noValidate onSubmit={(event) => void save(event)}>
                 <DialogBody>
+                  <Field label={t`Character name`} error={isNameMissing && t`Give the character a name.`}>
+                    <Input
+                      ref={nameInput}
+                      value={typedName}
+                      maxLength={characterNameMaxLength}
+                      autoComplete="off"
+                      onChange={(event) => {
+                        setTypedName(event.target.value);
+                        setNameMissing(false);
+                      }}
+                    />
+                  </Field>
                   <Field label={t`Avatar`} description={t`Optional. Shown round next to the name.`}>
                     <ImagePicker
                       isRound
@@ -250,10 +286,7 @@ export function CharacterImagesDialog({ character: characterRef, onClose }: Char
                       onRemove={() => setDraft((current) => ({ ...current, avatarImageId: null }))}
                     />
                   </Field>
-                  <Field
-                    label={t`Cover image`}
-                    description={t`Optional. The background of the head of the character page.`}
-                  >
+                  <Field label={t`Cover image`} description={t`Optional. A strip at the top of the character sheet.`}>
                     <ImagePicker
                       previewUrl={cover.previewUrl}
                       chooseLabel={t`Choose cover`}
@@ -272,16 +305,15 @@ export function CharacterImagesDialog({ character: characterRef, onClose }: Char
                     {t`Cancel`}
                   </Button>
                   <Button
-                    type="button"
+                    type="submit"
                     variant={ButtonVariant.Primary}
                     disabled={avatar.isBusy || cover.isBusy}
-                    isLoading={change.isProcessing}
-                    onClick={() => void save()}
+                    isLoading={rename.isProcessing || change.isProcessing}
                   >
                     {t`Save`}
                   </Button>
                 </DialogFooter>
-              </>
+              </CharacterForm>
             )}
           </>
         )}

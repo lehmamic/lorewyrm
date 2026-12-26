@@ -77,7 +77,7 @@ function Rolls({ action }: { action: ShownAction }) {
   );
 }
 
-function Action({ action, pack }: { action: ShownAction } & Pick<WidgetProps, 'pack'>) {
+function Action({ action, pack, data }: { action: ShownAction } & Pick<WidgetProps, 'pack' | 'data'>) {
   const measures = useMeasures();
   const ruleEntries = useRuleEntries();
   const nameId = useId();
@@ -95,7 +95,7 @@ function Action({ action, pack }: { action: ShownAction } & Pick<WidgetProps, 'p
       </ActionHead>
       {action.properties && <ActionProperties>{measures.text(action.properties)}</ActionProperties>}
       {action.description && <ActionText>{measures.text(action.description)}</ActionText>}
-      {action.resource && <ResourceUses pack={pack} resource={action.resource} />}
+      {action.resource && <ResourceUses pack={pack} values={data.stats.values} resource={action.resource} />}
     </ActionRow>
   );
 }
@@ -104,7 +104,7 @@ type Section = { key: string; title: string | null; actions: ShownAction[] };
 
 export function ActionsWidget(props: WidgetProps) {
   const { t } = useLingui();
-  const { field, pack, localize } = props;
+  const { field, pack, data, localize } = props;
   const { value, onChange } = useActionFilter();
   const titleId = useId();
   const groups = pack.sheet?.actionGroups ?? [];
@@ -171,7 +171,7 @@ export function ActionsWidget(props: WidgetProps) {
             aria-labelledby={section.title ? `${titleId}-${section.key}` : undefined}
           >
             {section.actions.map((action) => (
-              <Action key={action.id} action={action} pack={pack} />
+              <Action key={action.id} action={action} pack={pack} data={data} />
             ))}
           </ActionList>
         </ActionSection>

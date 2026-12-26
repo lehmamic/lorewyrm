@@ -222,6 +222,7 @@
     "operation": "validateStep",
     "seed": 0,
     "input": {
+      "workflow": "create",
       "step": "verses",
       "character": {
         "systemId": "ember-choir",
@@ -244,6 +245,7 @@
     "operation": "validateStep",
     "seed": 0,
     "input": {
+      "workflow": "level-up",
       "step": "new-verses",
       "character": {
         "systemId": "ember-choir",

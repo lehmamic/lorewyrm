@@ -709,7 +709,7 @@ describe('Printing the actions of a character', () => {
     expect(screen.getByText('Flurry', { selector: 'li strong' }).closest('li')).toHaveTextContent(printed);
   });
 
-  it('writes actions and attacks without the fields of API 1.24 as before', async () => {
+  it('writes actions and attacks without the fields of API 1.27 as before', async () => {
     const actions = [
       { id: 'bow', label: { en: 'Bow' }, rolls: ['shot'], properties: { en: 'Two hands' } },
       { id: 'torch', label: { en: 'Torch' }, rolls: ['swing'], description: { en: 'Burns for an hour.' } },
@@ -746,7 +746,7 @@ describe('Printing the actions of a character', () => {
     `);
   });
 
-  it('writes the damage of the attack table without the fields of API 1.24 as before', async () => {
+  it('writes the damage of the attack table without the fields of API 1.27 as before', async () => {
     const attacks: RollDescription[] = [
       {
         entry: 'dnd-2024:weapon:bow',

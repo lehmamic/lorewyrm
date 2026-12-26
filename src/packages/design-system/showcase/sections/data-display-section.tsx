@@ -382,6 +382,18 @@ export function DataDisplaySection() {
             <DescriptionDetails>Mira Stonehand</DescriptionDetails>
           </DescriptionItem>
         </DescriptionList>
+        <DescriptionList layout={DescriptionListLayout.Rows}>
+          <DescriptionItem>
+            <DescriptionTerm>
+              <a href="#data-display">Dusk sight</a>
+            </DescriptionTerm>
+            <DescriptionDetails>60 ft.</DescriptionDetails>
+          </DescriptionItem>
+          <DescriptionItem>
+            <DescriptionTerm>Passive watchfulness</DescriptionTerm>
+            <DescriptionDetails>12</DescriptionDetails>
+          </DescriptionItem>
+        </DescriptionList>
       </Example>
 
       <Example>
@@ -426,6 +438,16 @@ export function DataDisplaySection() {
           </StatusMark>
           <StatusMark tone={Tone.Warning} icon={<Sparkles aria-hidden />}>
             Dazzled
+          </StatusMark>
+          <StatusMark
+            tone={Tone.Warning}
+            icon={<Moon aria-hidden />}
+            actionLabel="Details of Weary 1"
+            onClick={() => undefined}
+            removeLabel="Remove Weary 1"
+            onRemove={() => undefined}
+          >
+            Weary 1
           </StatusMark>
         </Row>
       </Example>

@@ -17,7 +17,7 @@ export function Stat({ label, value, icon, hint, action, className }: StatProps)
 
   return (
     <StatRoot className={className} $hasAction={hasAction}>
-      <StatLabel>
+      <StatLabel $hasAction={hasAction}>
         {icon}
         {label}
       </StatLabel>

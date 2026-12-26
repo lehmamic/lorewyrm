@@ -80,9 +80,9 @@ function setUp(path: string, characters: CharacterFixture[], { articles, imageGe
 
 async function openDialog(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('button', { name: 'Actions for Aria Thorn' }));
-  await user.click(await screen.findByRole('menuitem', { name: 'Avatar and cover…' }));
+  await user.click(await screen.findByRole('menuitem', { name: 'Name, avatar and cover…' }));
 
-  return screen.findByRole('dialog', { name: 'Avatar and cover' });
+  return screen.findByRole('dialog', { name: 'Name, avatar and cover' });
 }
 
 async function clickBesideDialog() {
@@ -192,31 +192,23 @@ describe('avatar and cover of a character', () => {
     expect(second!.querySelector('img')).not.toBeInTheDocument();
   });
 
-  it('puts the cover behind the head of the page', async () => {
+  it('shows the cover, the avatar and the name in the head, below the link back', async () => {
     const { container } = setUp('/characters/character-1', [aria(characterImagesFixture('avatar-1', 'cover-1'))]);
 
-    const title = await screen.findByRole('heading', { level: 1, name: 'Aria Thorn' });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Aria Thorn' })).toBeInTheDocument();
     await waitFor(() => expect(document.querySelector('img[src="/images/avatar-1"]')).toBeInTheDocument());
-    const banner = document.querySelector('img[src="/images/cover-1"]')!.parentElement!;
-    expect(banner).toContainElement(title);
-    expect(within(banner).getByRole('link', { name: 'My characters' })).toBeInTheDocument();
-    expect(banner).not.toContainElement(screen.getByRole('button', { name: 'Actions for Aria Thorn' }));
-    const status = screen.getByText('Active');
-    expect(banner).not.toContainElement(status);
-    expect(status.closest('div')!.parentElement).toContainElement(
-      screen.getByRole('button', { name: 'Actions for Aria Thorn' }),
-    );
+    const cover = document.querySelector('img[src="/images/cover-1"]')!;
+    const link = within(screen.getByRole('main')).getByRole('link', { name: 'My characters' });
+    expect(link.compareDocumentPosition(cover)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getByText('Active')).toBeInTheDocument();
     expect(screen.getByText(/No campaign/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 
-  it('keeps the head without a cover and shows the initials', async () => {
+  it('has no cover strip without a cover and shows the initials', async () => {
     setUp('/characters/character-1', [aria()]);
 
-    const title = await screen.findByRole('heading', { level: 1, name: 'Aria Thorn' });
-    expect(title.parentElement).toContainElement(screen.getByText('Active'));
-    expect(title.parentElement).toContainElement(screen.getByText(/No campaign/));
-    expect(within(title.parentElement!).getByRole('link', { name: 'My characters' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Aria Thorn' })).toBeInTheDocument();
     expect(screen.getByText('AT')).toBeInTheDocument();
     expect(document.querySelector('img[src^="/images/"]')).not.toBeInTheDocument();
   });
@@ -320,7 +312,7 @@ describe('generating a picture of a character', () => {
       articles: [article],
     });
     await user.click(await screen.findByRole('button', { name: 'Actions for Vex the traitor' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Avatar and cover…' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Name, avatar and cover…' }));
 
     await user.click(await screen.findByRole('button', { name: 'Generate cover' }));
 

@@ -8,12 +8,11 @@ export type CoverProps = {
   color: CoverColor;
   imageUrl?: string | null;
   size?: CoverSize;
-  hasStrongScrim?: boolean;
   children?: ReactNode;
   className?: string;
 };
 
-export function Cover({ color, imageUrl, size = CoverSize.Card, hasStrongScrim, children, className }: CoverProps) {
+export function Cover({ color, imageUrl, size = CoverSize.Card, children, className }: CoverProps) {
   const showsImage = Boolean(imageUrl) && size !== CoverSize.Dot;
 
   return (
@@ -25,7 +24,7 @@ export function Cover({ color, imageUrl, size = CoverSize.Card, hasStrongScrim, 
       aria-hidden={children ? undefined : true}
     >
       {showsImage && imageUrl && <CoverImage src={imageUrl} alt="" loading="lazy" decoding="async" />}
-      {children && size !== CoverSize.Dot && <CoverOverlay $hasStrongScrim={hasStrongScrim}>{children}</CoverOverlay>}
+      {children && size !== CoverSize.Dot && <CoverOverlay>{children}</CoverOverlay>}
     </CoverRoot>
   );
 }

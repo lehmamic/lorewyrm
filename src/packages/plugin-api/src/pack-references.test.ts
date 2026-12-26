@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import { packReferenceErrors } from './pack-references.ts';
 import { findPluginDirectories } from './testing/repository.ts';
-import type { Choice, Entry, SheetField, SheetHeader, SheetSection, Workflow } from './v1/schema-types.ts';
+import type {
+  Choice,
+  Entry,
+  HeaderBlock,
+  HeaderColumn,
+  SheetField,
+  SheetHeader,
+  SheetSection,
+  Workflow,
+} from './v1/schema-types.ts';
 
 const label = { en: 'Label' };
 const field: SheetField = { id: 'str', widget: 'stat', bind: 'values.str' };
@@ -137,6 +146,116 @@ describe('packReferenceErrors', () => {
       ],
     ],
     ['fields that can be edited at another place', { core: ['edited'] }, []],
+  ])('checks %s', (_, header, errors) => {
+    expect(headerErrorsOf(header)).toEqual(errors);
+  });
+
+  const column = (id: string, ...blocks: HeaderBlock[]): HeaderColumn => ({ id, blocks });
+  const layout = (...columns: HeaderColumn[]): SheetHeader => ({ layout: { rows: [{ columns }] } });
+  const card: HeaderBlock = { part: 'hitPoints' };
+  const who: HeaderBlock = { section: 'who' };
+  const more: HeaderBlock = { section: 'more' };
+
+  it.each<[string, SheetHeader, string[]]>([
+    [
+      'a layout with sections, parts and places',
+      {
+        identity: 'who',
+        progress: 'growth',
+        hitPoints: 'health',
+        atZero: 'dying',
+        layout: {
+          rows: [
+            {
+              columns: [
+                {
+                  id: 'me',
+                  width: 'wide',
+                  blocks: [{ part: 'avatar' }, { part: 'name' }, who, { part: 'status' }, { section: 'growth' }],
+                },
+                { id: 'life', blocks: [card, { part: 'rests' }] },
+              ],
+            },
+            { columns: [{ id: 'values', width: 'narrow', blocks: [more] }] },
+          ],
+          compact: ['me', 'values', 'life'],
+        },
+      },
+      [],
+    ],
+    ['an avatar alone in its column', layout(column('face', { part: 'avatar' })), []],
+    [
+      'a section twice in the layout',
+      layout(column('a', more), column('b', more)),
+      ["sheet section 'more' is placed twice in the sheet header layout"],
+    ],
+    [
+      'a part twice in the layout',
+      layout(column('a', { part: 'name' }), column('b', { part: 'name' })),
+      ["part 'name' is placed twice in the sheet header layout"],
+    ],
+    ['a column id twice', layout(column('a', more), column('a', who)), ["sheet header column 'a' is declared twice"]],
+    [
+      'an unknown section in the layout',
+      layout(column('a', { section: 'gone' })),
+      ["sheet header places the unknown section 'gone'"],
+    ],
+    [
+      'a section on a tab in the layout',
+      layout(column('a', { section: 'away' })),
+      ["sheet section 'away' is in the sheet header and cannot be on a tab"],
+    ],
+    [
+      'the card placed by its sections',
+      {
+        hitPoints: 'health',
+        atZero: 'dying',
+        ...layout(column('a', { section: 'health' }, { section: 'dying' }, card)),
+      },
+      [
+        "sheet section 'health' is in the sheet header at hitPoints, which the layout places as the part hitPoints",
+        "sheet section 'dying' is in the sheet header at atZero, which the layout places as the part hitPoints",
+      ],
+    ],
+    [
+      'the part hitPoints without the place',
+      layout(column('a', card)),
+      ['sheet header layout places the part hitPoints, which needs hitPoints'],
+    ],
+    [
+      'core together with a layout',
+      { core: ['more'], ...layout(column('a', who)) },
+      ['sheet header cannot have core together with layout, which places those sections itself'],
+    ],
+    [
+      'places that the layout leaves out',
+      { identity: 'who', progress: 'growth', hitPoints: 'health', ...layout(column('a', more)) },
+      [
+        "sheet section 'who' is in the sheet header at identity but not in its layout",
+        "sheet section 'growth' is in the sheet header at progress but not in its layout",
+        "sheet section 'health' is in the sheet header at hitPoints but its layout has no part hitPoints",
+      ],
+    ],
+    ...[['a'], ['a', 'a'], ['a', 'b', 'b'], ['a', 'c'], ['a', 'b', 'c']].map(
+      (compact): [string, SheetHeader, string[]] => [
+        `compact as ${compact.join()}`,
+        { layout: { rows: [{ columns: [column('a', who), column('b', more)] }], compact } },
+        ['compact of the sheet header layout must name every column exactly once'],
+      ],
+    ),
+    [
+      'an avatar below another block',
+      layout(column('a', who, { part: 'avatar' })),
+      ["part avatar must be the first block of sheet header column 'a'"],
+    ],
+    [
+      'an avatar that is first and below another block',
+      layout(column('a', { part: 'avatar' }, { part: 'name' }, { part: 'avatar' })),
+      [
+        "part 'avatar' is placed twice in the sheet header layout",
+        "part avatar must be the first block of sheet header column 'a'",
+      ],
+    ],
   ])('checks %s', (_, header, errors) => {
     expect(headerErrorsOf(header)).toEqual(errors);
   });

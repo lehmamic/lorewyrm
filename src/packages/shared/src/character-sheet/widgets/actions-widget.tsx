@@ -78,7 +78,7 @@ function Rolls({ action }: { action: ShownAction }) {
   );
 }
 
-function Feature({ action, pack }: { action: ShownAction } & Pick<WidgetProps, 'pack'>) {
+function Feature({ action, pack, data }: { action: ShownAction } & Pick<WidgetProps, 'pack' | 'data'>) {
   const measures = useMeasures();
   const nameId = useId();
 
@@ -101,16 +101,16 @@ function Feature({ action, pack }: { action: ShownAction } & Pick<WidgetProps, '
           <PluginText self={action.entry ?? undefined}>{measures.text(action.description)}</PluginText>
         </ActionText>
       )}
-      {action.resource && <ResourceUses pack={pack} resource={action.resource} />}
+      {action.resource && <ResourceUses pack={pack} values={data.stats.values} resource={action.resource} />}
     </ActionRow>
   );
 }
 
 type ShownSection = { key: string; title: string | null; actions: ShownAction[] };
 
-type SectionProps = { section: ShownSection; titleId: string; label: string } & Pick<WidgetProps, 'pack'>;
+type SectionProps = { section: ShownSection; titleId: string; label: string } & Pick<WidgetProps, 'pack' | 'data'>;
 
-function Section({ section: { title, actions }, titleId, label, pack }: SectionProps) {
+function Section({ section: { title, actions }, titleId, label, pack, data }: SectionProps) {
   const placed = (place: ActionPlace) => actions.filter((action) => placeOf(action) === place);
   const attacks = placed('attack');
   const features = placed('feature');
@@ -119,11 +119,13 @@ function Section({ section: { title, actions }, titleId, label, pack }: SectionP
   return (
     <ActionSection>
       {title && <FieldLabel id={titleId}>{title}</FieldLabel>}
-      {attacks.length > 0 && <AttackTable label={title ?? label} actions={attacks} pack={pack} />}
+      {attacks.length > 0 && (
+        <AttackTable label={title ?? label} actions={attacks} pack={pack} values={data.stats.values} />
+      )}
       {features.length > 0 && (
         <ActionList aria-label={title ? undefined : label} aria-labelledby={title ? titleId : undefined}>
           {features.map((action) => (
-            <Feature key={action.id} action={action} pack={pack} />
+            <Feature key={action.id} action={action} pack={pack} data={data} />
           ))}
         </ActionList>
       )}
@@ -134,7 +136,7 @@ function Section({ section: { title, actions }, titleId, label, pack }: SectionP
 
 export function ActionsWidget(props: WidgetProps) {
   const { t } = useLingui();
-  const { field, pack, localize } = props;
+  const { field, pack, data, localize } = props;
   const { value, onChange } = useActionFilter();
   const titleId = useId();
   const groups = pack.sheet?.actionGroups ?? [];
@@ -194,7 +196,14 @@ export function ActionsWidget(props: WidgetProps) {
         </ToggleChipGroup>
       )}
       {sections.map((section) => (
-        <Section key={section.key} section={section} titleId={`${titleId}-${section.key}`} label={label} pack={pack} />
+        <Section
+          key={section.key}
+          section={section}
+          titleId={`${titleId}-${section.key}`}
+          label={label}
+          pack={pack}
+          data={data}
+        />
       ))}
     </ActionsRoot>
   );

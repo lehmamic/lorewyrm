@@ -2,8 +2,10 @@ import {
   type CharacterDraft,
   type DerivedStats,
   type Entry,
+  type EntryFilter,
   type FindEntry,
   type InventoryItem,
+  matchesFilter,
   type RollDescription,
   type SheetField,
   type SheetRest,
@@ -41,17 +43,29 @@ function activeEntries({ character, data, find }: SheetContent): ShownEntry[] {
   });
 }
 
-type EntriesField = Pick<SheetField, 'bind' | 'roles' | 'exceptRoles'>;
+function withCurrentIds(filter: EntryFilter, find: FindEntry): EntryFilter {
+  const currentId = (id: string) => find(id)?.id ?? id;
+  const { ids, exceptIds } = filter;
+  return {
+    ...filter,
+    ...(ids && { ids: ids.map(currentId) }),
+    ...(exceptIds && { exceptIds: exceptIds.map(currentId) }),
+  };
+}
+
+type EntriesField = Pick<SheetField, 'bind' | 'roles' | 'exceptRoles' | 'from'>;
 
 export function shownEntries(field: EntriesField, content: SheetContent): ShownEntry[] {
   const bound = bindValue(field.bind, { character: content.character, stats: content.data.stats });
   if (bound?.kind !== 'entries') {
     return [];
   }
+  const from = field.from && withCurrentIds(field.from, content.find);
   return activeEntries(content).filter(({ id, entry, roles }) => {
     const isWanted = !field.roles || (roles ?? []).some((role) => field.roles!.includes(role));
     const isHidden = roles !== undefined && roles.every((role) => field.exceptRoles?.includes(role));
-    return (entry?.type ?? id.split(':')[1]) === bound.type && isWanted && !isHidden;
+    const filtered = entry ?? { id, type: id.split(':')[1]!, name: { en: id } };
+    return filtered.type === bound.type && isWanted && !isHidden && matchesFilter(filtered, from);
   });
 }
 

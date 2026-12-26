@@ -121,7 +121,7 @@ click in complementary "Tool: Details" button ="Close"
 gone complementary "Tool: Details"
 ```
 
-- **Every width.** The table never scrolls sideways or cuts anything off, stacked or with columns.
+- **Every width.** The table never scrolls sideways or cuts anything off, stacked or with columns. Properties wrap before damage rolls do.
 
 ```steps player
 size 768 900
@@ -132,6 +132,7 @@ size 840 900
 settle
 unscrolled main
 unbroken rowheader "Roof hatchet"
+unbroken in row /^Roof hatchet/ cell /Two hands/
 shot actions-840
 size 960 900
 settle

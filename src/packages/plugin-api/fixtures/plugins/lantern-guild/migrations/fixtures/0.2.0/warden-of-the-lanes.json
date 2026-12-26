@@ -1,0 +1,11 @@
+{
+  "systemId": "lantern-guild",
+  "level": 1,
+  "values": {
+    "nerve": 1,
+    "wit": 1,
+    "voice": 1
+  },
+  "choices": {},
+  "entries": [{ "id": "lantern-guild:path:warden" }]
+}

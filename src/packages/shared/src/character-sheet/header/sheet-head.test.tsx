@@ -1,7 +1,7 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, type Ref, useImperativeHandle, useMemo, useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 import type { CharacterDraft, CharacterPlay, DerivedStats, PluginPack } from '@lorewyrm/plugin-api';
@@ -16,6 +16,7 @@ import { createTestPluginHost } from '../../test/test-plugin-host';
 import { CharacterSheet } from '../character-sheet';
 import { mergePatch, type PlayPatch } from '../merge-patch';
 import { SheetPlayProvider } from '../sheet-play';
+import { type Head, HeadContext } from './head-context';
 
 const label = (en: string, de = en) => ({ en, de });
 
@@ -120,8 +121,10 @@ const hero: CharacterDraft = {
 
 function statsOf(character: CharacterDraft, nextXp: number | null): DerivedStats {
   const overrides = character.play?.overrides ?? {};
+  const resistances = Object.fromEntries(Object.entries(overrides).filter(([key]) => key.startsWith('resist.')));
   return {
     values: {
+      ...resistances,
       level: character.level ?? 1,
       sides: 8,
       bonus: 1,
@@ -150,12 +153,14 @@ type Options = {
   nextXp?: number | null;
   hasFailed?: boolean;
   sheetPack?: PluginPack;
+  head?: Head;
 };
 
 function Harness({
   play: initial = {},
   canPlay = true,
   sheetPack = pack,
+  head,
   patches,
   ref,
   commands,
@@ -175,7 +180,9 @@ function Harness({
 
   return (
     <SheetPlayProvider value={canPlay ? sheetPlay : null}>
-      <CharacterSheet pack={sheetPack} pluginId="tide" character={character} />
+      <HeadContext value={head ?? null}>
+        <CharacterSheet pack={sheetPack} pluginId="tide" character={character} />
+      </HeadContext>
     </SheetPlayProvider>
   );
 }
@@ -188,16 +195,18 @@ function renderHeader(options: Options = {}) {
   const deriveStats: PluginHost['deriveStats'] = (_, character) =>
     hasFailed ? Promise.reject(new Error('broken')) : Promise.resolve(statsOf(character, nextXp));
   const host = createTestPluginHost({ deriveStats });
-  const rendered = render(
+  const tree = (head: Head | undefined) => (
     <Providers locale={locale}>
       <PluginHostProvider createPluginHost={() => host}>
         <AppCommandsProvider>
-          <Harness {...options} patches={patches} ref={control} commands={commands} />
+          <Harness {...options} head={head} patches={patches} ref={control} commands={commands} />
         </AppCommandsProvider>
       </PluginHostProvider>
-    </Providers>,
+    </Providers>
   );
-  return { ...rendered, patches, control, commands };
+  const rendered = render(tree(options.head));
+  const showHead = (head: Head) => rendered.rerender(tree(head));
+  return { ...rendered, showHead, patches, control, commands };
 }
 
 const card = (name = 'Vigour') => screen.findByRole('region', { name });
@@ -217,7 +226,7 @@ describe('CharacterSheet with a header', () => {
       '40 of 100 XP',
     );
     expect(await card()).toHaveTextContent(/Current12.*Maximum12.*Temporary/);
-    expect(within(await card()).getByRole('group', { name: /^Tide dice/ })).toBeInTheDocument();
+    expect(within(await card()).getByRole('group', { name: /^Tide dice: d8 · 2 of 2 left/ })).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: /^Holding on/ })).not.toBeInTheDocument();
     expect(button('Breather')).toBeInTheDocument();
     expect(button('Night')).toBeInTheDocument();
@@ -231,7 +240,7 @@ describe('CharacterSheet with a header', () => {
     await card();
 
     const headings = screen.getAllByRole('heading').map((heading) => heading.textContent);
-    expect(headings).toEqual(['Vigour', 'Who', 'Growth', 'Powers', 'States', 'Omens']);
+    expect(headings).toEqual(['Who', 'Growth', 'Vigour', 'Powers', 'States', 'Omens']);
   });
 
   it('shows the section for 0 after the damage, moves the focus to the switch and announces it', async () => {
@@ -324,6 +333,7 @@ describe('CharacterSheet with a header', () => {
 
     expect(await card()).toHaveTextContent('Current0');
     expect(screen.queryByRole('button', { name: /^Show / })).not.toBeInTheDocument();
+    expect((await card()).querySelector('[style*="space-12) * 4.5"]')).not.toBeInTheDocument();
   });
 
   it.each([
@@ -443,11 +453,59 @@ describe('CharacterSheet with a header', () => {
     expect(screen.getByRole('dialog', { name: 'Breather' })).toBeInTheDocument();
   });
 
+  it('names the die in the dialog of the rest', async () => {
+    const user = userEvent.setup();
+    renderHeader();
+    await card();
+
+    await user.click(button('Breather'));
+
+    expect(screen.getByRole('spinbutton', { name: 'Tide dice to spend' })).toHaveAccessibleDescription(
+      '2 left, d8 each',
+    );
+  });
+
+  it('names the die of the chosen rest when two rests spend the same dice', async () => {
+    const user = userEvent.setup();
+    const [breather, night] = pack.sheet!.rests!;
+    const nap = { ...breather!, id: 'nap', label: label('Nap'), spend: { ...breather!.spend!, sides: 'xp.current' } };
+    renderHeader({ sheetPack: { ...pack, sheet: { ...pack.sheet!, rests: [breather!, nap, night!] } } });
+    await card();
+
+    await user.click(button('Nap'));
+
+    expect(screen.getByRole('spinbutton', { name: 'Tide dice to spend' })).toHaveAccessibleDescription(
+      '2 left, d10 each',
+    );
+  });
+
+  it.each([
+    ['no spend', { rests: [{ id: 'night', label: label('Night'), recharge: ['long-rest'] }] }],
+    [
+      'no value for the sides',
+      {
+        rests: [
+          {
+            id: 'breather',
+            label: label('Breather'),
+            recharge: ['long-rest'],
+            spend: { resource: 'dice.d8', restores: 'vigour', sides: 'unknown', bonus: 'bonus' },
+          },
+        ],
+      },
+    ],
+  ])('shows the dice without a size when there is %s', async (_, rests) => {
+    renderHeader({ sheetPack: { ...pack, sheet: { ...pack.sheet!, ...rests } } });
+
+    expect(within(await card()).getByRole('group', { name: /^Tide dice: 2 of 2 left/ })).toBeInTheDocument();
+  });
+
   it('shows the header in German', async () => {
     const { container } = renderHeader({ locale: Locale.German, play: { values: { 'vigour.temp': 3 } } });
 
     expect(await screen.findByRole('region', { name: 'Who' })).toHaveTextContent('Riffvolk · Gezeitenrufer · Stufe 2');
     const points = await card('Lebenskraft');
+    expect(within(points).getByRole('group', { name: /^Gezeitenwürfel: W8 · / })).toBeInTheDocument();
     expect(points).toHaveTextContent(/Aktuell12.*Maximum12.*Temporär3/);
     expect(button('Am Abgrund anzeigen')).toBeInTheDocument();
     expect(button('Heilen')).toBeInTheDocument();
@@ -459,11 +517,244 @@ describe('CharacterSheet with a header', () => {
     const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(320);
     const user = userEvent.setup();
     renderHeader();
-    await card();
+    expect((await card()).querySelector('[style*="space-12) * 4.5"]')).toBeInTheDocument();
 
     await user.click(button('Show The brink'));
 
     expect((await card('The brink')).querySelector('[style*="320px"]')).toBeInTheDocument();
     height.mockRestore();
+  });
+});
+
+const parts = { name: <h1>Aria Thorn</h1>, avatar: <img alt="Avatar" />, status: <p>Active</p> };
+
+const threeValues: PluginPack = {
+  ...pack,
+  sheet: {
+    ...pack.sheet!,
+    header: {
+      hitPoints: 'health',
+      layout: {
+        rows: [
+          {
+            columns: [
+              { id: 'values', blocks: [{ section: 'powers' }] },
+              { id: 'life', blocks: [{ part: 'hitPoints' }] },
+            ],
+          },
+          { columns: [{ id: 'me', blocks: [{ part: 'avatar' }, { part: 'name' }] }] },
+        ],
+      },
+    },
+  },
+};
+
+const follows = (first: HTMLElement, second: HTMLElement) =>
+  Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+describe('head of a sheet', () => {
+  let observed: (() => void)[] = [];
+  let width = 0;
+
+  beforeEach(() => {
+    observed = [];
+    width = 0;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          observed.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => width);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const resize = (next: number) => {
+    width = next;
+    act(() => observed.forEach((callback) => callback()));
+  };
+
+  it('places the parts of the app and says that it shows them until it goes away', async () => {
+    const onHide = vi.fn();
+    const onSheetHead = vi.fn(() => onHide);
+    const { unmount, container } = renderHeader({ head: { parts, onSheetHead } });
+    await card();
+
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('img', { name: 'Avatar' })).toBeInTheDocument();
+    expect(follows(screen.getByRole('heading', { level: 1 }), screen.getByRole('region', { name: 'Who' }))).toBe(true);
+    expect(follows(screen.getByRole('region', { name: 'Who' }), screen.getByText('Active'))).toBe(true);
+    expect(follows(screen.getByText('Active'), screen.getByRole('region', { name: 'Growth' }))).toBe(true);
+    expect(onSheetHead).toHaveBeenCalledOnce();
+    await expectNoAxeViolations(container);
+
+    unmount();
+    expect(onHide).toHaveBeenCalledOnce();
+  });
+
+  it('follows the layout of the plugin and leaves out what it does not name', async () => {
+    renderHeader({ head: { parts }, sheetPack: threeValues });
+    await card();
+
+    expect(
+      follows(screen.getByRole('region', { name: 'Powers' }), screen.getByRole('region', { name: 'Vigour' })),
+    ).toBe(true);
+    expect(follows(screen.getByRole('region', { name: 'Vigour' }), screen.getByRole('heading', { level: 1 }))).toBe(
+      true,
+    );
+    expect(screen.queryByText('Active')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Night' })).not.toBeInTheDocument();
+  });
+
+  it('keeps an amount being typed and the focus when the width changes the order', async () => {
+    const user = userEvent.setup();
+    width = 1100;
+    renderHeader({
+      head: { parts },
+      sheetPack: {
+        ...threeValues,
+        sheet: {
+          ...threeValues.sheet!,
+          header: {
+            ...threeValues.sheet!.header!,
+            layout: { ...threeValues.sheet!.header!.layout!, compact: ['me', 'life', 'values'] },
+          },
+        },
+      },
+    });
+    await card();
+    await user.type(amountField(), '17');
+    expect(follows(screen.getByRole('region', { name: 'Vigour' }), screen.getByRole('heading', { level: 1 }))).toBe(
+      true,
+    );
+
+    resize(390);
+
+    expect(follows(screen.getByRole('heading', { level: 1 }), screen.getByRole('region', { name: 'Vigour' }))).toBe(
+      true,
+    );
+    expect(amountField()).toHaveValue('17');
+    expect(amountField()).toHaveFocus();
+  });
+
+  it('gives the blocks below the first one the whole width only when the head has one column', async () => {
+    const user = userEvent.setup();
+    width = 1100;
+    const { container } = renderHeader({
+      head: { parts },
+      sheetPack: {
+        ...threeValues,
+        sheet: {
+          ...threeValues.sheet!,
+          header: {
+            hitPoints: 'health',
+            layout: {
+              rows: [
+                {
+                  columns: [
+                    { id: 'me', blocks: [{ part: 'avatar' }, { part: 'name' }, { part: 'hitPoints' }] },
+                    { id: 'values', blocks: [{ section: 'powers' }] },
+                  ],
+                },
+              ],
+            },
+          },
+        },
+      },
+    });
+    await card();
+    await user.type(amountField(), '17');
+    const hasCellWith = (area: string) => container.querySelector(`[style*="${area}"]`) !== null;
+    expect(hasCellWith("'avatar block1'")).toBe(true);
+
+    resize(390);
+
+    expect(hasCellWith("'block1 block1'")).toBe(true);
+    expect(hasCellWith("'avatar block0'")).toBe(true);
+    expect(follows(screen.getByRole('img', { name: 'Avatar' }), screen.getByRole('heading', { level: 1 }))).toBe(true);
+    expect(follows(screen.getByRole('heading', { level: 1 }), screen.getByRole('region', { name: 'Vigour' }))).toBe(
+      true,
+    );
+    expect(amountField()).toHaveValue('17');
+    expect(amountField()).toHaveFocus();
+  });
+
+  it('keeps the input when a cover is set and removed', async () => {
+    const user = userEvent.setup();
+    const { showHead, container } = renderHeader({ head: { parts } });
+    await card();
+    await user.type(amountField(), '4');
+
+    showHead({ parts: { ...parts, coverUrl: '/images/cover' } });
+    expect(container.querySelector('img[src="/images/cover"]')).toBeInTheDocument();
+    expect(amountField()).toHaveValue('4');
+
+    showHead({ parts });
+    expect(container.querySelector('img[src="/images/cover"]')).not.toBeInTheDocument();
+    expect(amountField()).toHaveValue('4');
+  });
+});
+
+const guarded: PluginPack = {
+  ...pack,
+  values: {
+    ...pack.values,
+    'resist.cold': { label: label('Cold') },
+    'resist.fire': { label: label('Fire') },
+    'immune.cold': { label: label('Poison') },
+  },
+  sheet: {
+    header: {
+      layout: { rows: [{ columns: [{ id: 'guard', width: 'narrow', blocks: [{ section: 'guard' }] }] }] },
+    },
+    sections: [
+      {
+        id: 'guard',
+        label: label('Defenses'),
+        fields: [
+          {
+            id: 'resist',
+            widget: 'value-list',
+            bind: 'values.resist',
+            flags: true,
+            hideEmpty: true,
+            label: label('Resistances'),
+          },
+          {
+            id: 'immune',
+            widget: 'value-list',
+            bind: 'values.ward',
+            flags: true,
+            hideEmpty: true,
+            label: label('Immunities'),
+          },
+          { id: 'conditions', widget: 'conditions', bind: 'conditions', from: { types: ['condition'] } },
+        ],
+      },
+    ],
+  },
+};
+
+describe('defenses and conditions in one section of the head', () => {
+  it('shows the kinds that have an entry and the active conditions', async () => {
+    renderHeader({
+      sheetPack: guarded,
+      head: { parts },
+      play: { overrides: { 'resist.cold': 1 }, conditions: { 'tide:condition:soaked': 1 } },
+    });
+
+    const section = await screen.findByRole('region', { name: 'Defenses' });
+    expect(section).toHaveTextContent(/ResistancesCold/);
+    expect(section).not.toHaveTextContent('Fire');
+    expect(section).not.toHaveTextContent('Immunities');
+    expect(within(section).getByRole('button', { name: 'Remove Soaked' })).toBeInTheDocument();
   });
 });

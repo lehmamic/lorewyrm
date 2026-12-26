@@ -147,6 +147,14 @@ describe('the v1 schema', () => {
     expect(schemaErrors('StepOptions', withState({ owned: [{ id: 'lore', label: 'Lore' }] }))).not.toEqual([]);
   });
 
+  it('accepts the entry of a value since API 1.25 and refuses what is no entry id', () => {
+    const value = { label: { en: 'Dusk sight (ft.)' } };
+
+    expect(schemaErrors('ValueDefinition', { ...value, entry: 'demo:rule:dusk-sight' })).toEqual([]);
+    expect(schemaErrors('ValueDefinition', { ...value, entry: 'dusk-sight' })).not.toEqual([]);
+    expect(schemaErrors('ValueDefinition', { ...value, entry: ['demo:rule:dusk-sight'] })).not.toEqual([]);
+  });
+
   it('accepts the rule options and additions of API 1.21 and refuses unknown names', () => {
     const label = { en: 'Label' };
     const option = { id: 'rare', label, description: label, default: false };
@@ -202,7 +210,7 @@ describe('the v1 schema', () => {
     expect(schemaErrors('DerivedStats', { values: {}, actions: Array(101).fill(action) })).not.toEqual([]);
   });
 
-  it('accepts general actions, range, marks and alternative damage of API 1.24 and limits them', () => {
+  it('accepts general actions, range, marks and alternative damage of API 1.27 and limits them', () => {
     const label = { en: 'Label' };
     const entryMark = { label, entry: 'x:feature:balanced' };
     const textMark = { label, description: label };
@@ -225,6 +233,16 @@ describe('the v1 schema', () => {
     ).not.toEqual([]);
     expect(schemaErrors('DerivedStats', stats({ range: '5 ft.' }))).not.toEqual([]);
     expect(schemaErrors('DerivedStats', stats({ general: 'yes' }))).not.toEqual([]);
+  });
+
+  it('takes a header block as a section or a part, never both', () => {
+    const layout = (block: object) => ({ rows: [{ columns: [{ id: 'all', blocks: [block] }] }] });
+    const header = (block: object) => schemaErrors('SheetHeader', { layout: layout(block) });
+
+    expect(header({ section: 'who' })).toEqual([]);
+    expect(header({ part: 'avatar' })).toEqual([]);
+    expect(header({ section: 'who', part: 'avatar' })).not.toEqual([]);
+    expect(header({ part: 'portrait' })).not.toEqual([]);
   });
 
   it('rejects a float in derived stats and a roll result without dice', () => {

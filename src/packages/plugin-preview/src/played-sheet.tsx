@@ -19,6 +19,7 @@ import type { PluginHost } from '@lorewyrm/shared/rule-engine';
 
 import type { PluginActivity } from './plugin-activity';
 import { Waiting } from './preview.styled';
+import { PreviewHead } from './preview-head';
 import type { LoadedPackage } from './protocol';
 
 export type SheetState =
@@ -63,7 +64,11 @@ function ReportedSheet({ pack, pluginId, character, view, onState, ...address }:
     }
   }, [entries, hasFailed, onState, pack.sheet, tabs, view]);
 
-  return <CharacterSheet pack={pack} pluginId={pluginId} character={character} {...address} />;
+  return (
+    <PreviewHead pack={pack}>
+      <CharacterSheet pack={pack} pluginId={pluginId} character={character} {...address} />
+    </PreviewHead>
+  );
 }
 
 function LoadedSheet({ loaded, ...sheet }: LoadedSheetProps) {

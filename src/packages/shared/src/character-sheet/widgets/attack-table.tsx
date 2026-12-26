@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { type ReactNode, useId } from 'react';
 
 import { TableBody, TableHead, TableRow } from '@lorewyrm/design-system';
-import type { PluginPack } from '@lorewyrm/plugin-api';
+import type { DerivedStats, PluginPack } from '@lorewyrm/plugin-api';
 
 import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
@@ -12,7 +12,6 @@ import { ActionPropertyList, ActionTitle } from './action-texts';
 import { ActionText } from './actions-widget.styled';
 import {
   AttackCell,
-  AttackDamage,
   AttackDetails,
   AttackName,
   AttackProperties,
@@ -28,7 +27,9 @@ type ColumnId = 'name' | 'range' | 'hit' | 'damage' | 'properties';
 
 type Line = { key: string } & Partial<Record<ColumnId, ReactNode>>;
 
-function AttackRows({ action, columns, pack }: { action: ShownAction; columns: ColumnId[]; pack: PluginPack }) {
+type AttackRowsProps = { action: ShownAction; columns: ColumnId[] } & Pick<AttackTableProps, 'pack' | 'values'>;
+
+function AttackRows({ action, columns, pack, values }: AttackRowsProps) {
   const { t } = useLingui();
   const measures = useMeasures();
   const nameId = useId();
@@ -36,11 +37,7 @@ function AttackRows({ action, columns, pack }: { action: ShownAction; columns: C
   const [only] = lines.length === 1 ? lines : [];
   const hasProperties = action.properties !== null || action.marks.length > 0;
   const damageCell = (rolls: typeof damage, circumstance?: (typeof damage)[number]['roll']['circumstance']) =>
-    rolls.length > 0 && (
-      <AttackDamage>
-        <DamageRolls damage={rolls} circumstance={circumstance} />
-      </AttackDamage>
-    );
+    rolls.length > 0 && <DamageRolls damage={rolls} circumstance={circumstance} />;
   const first: Line = {
     key: 'action',
     name: (
@@ -91,7 +88,7 @@ function AttackRows({ action, columns, pack }: { action: ShownAction; columns: C
                   <PluginText self={action.entry ?? undefined}>{measures.text(action.description)}</PluginText>
                 </ActionText>
               )}
-              {action.resource && <ResourceUses pack={pack} resource={action.resource} />}
+              {action.resource && <ResourceUses pack={pack} values={values} resource={action.resource} />}
             </AttackDetails>
           </AttackCell>
         </AttackRow>
@@ -100,10 +97,15 @@ function AttackRows({ action, columns, pack }: { action: ShownAction; columns: C
   );
 }
 
-type AttackTableProps = { label: string; actions: ShownAction[]; pack: PluginPack };
+type AttackTableProps = {
+  label: string;
+  actions: ShownAction[];
+  pack: PluginPack;
+  values: DerivedStats['values'];
+};
 
 // Why: the explicit roles keep the table semantics where the rows are stacked with CSS on a narrow sheet.
-export function AttackTable({ label, actions, pack }: AttackTableProps) {
+export function AttackTable({ label, actions, pack, values }: AttackTableProps) {
   const { t } = useLingui();
   const titles: Record<ColumnId, string> = {
     name: t`Name`,
@@ -134,7 +136,7 @@ export function AttackTable({ label, actions, pack }: AttackTableProps) {
           </TableRow>
         </AttackTableHead>
         {actions.map((action) => (
-          <AttackRows key={action.id} action={action} columns={columns} pack={pack} />
+          <AttackRows key={action.id} action={action} columns={columns} pack={pack} values={values} />
         ))}
       </AttackTableRoot>
     </AttackTableArea>

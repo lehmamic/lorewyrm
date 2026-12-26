@@ -18,6 +18,7 @@ async function renderCard(edit: SheetField['edit'], play: SheetPlay | null): Pro
     field,
     label: 'Ward',
     character,
+    pack: { entries: [] },
     source: { character, stats: { values: {} } },
   } as unknown as WidgetProps;
   const { container, unmount } = render(

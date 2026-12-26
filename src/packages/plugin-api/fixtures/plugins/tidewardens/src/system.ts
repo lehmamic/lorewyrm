@@ -7,7 +7,7 @@ import {
   type StepIssue,
 } from '@lorewyrm/plugin-api';
 
-type FolkData = { vigor: number; stride: number; tide: number; darkSight: number };
+type FolkData = { vigor: number; stride: number; tide: number; darkSight: number; defenses: string[] };
 type CallingData = { vigorPerLevel: number; reserveSides: number; grit: number; wits: number };
 type PathData = { wits: number };
 
@@ -59,6 +59,7 @@ export default definePlugin({
         ...(next === undefined ? {} : { 'experience.next': next }),
         'sight.fog': folk?.tide ?? 0,
         'sight.night': folk?.darkSight ?? 0,
+        ...Object.fromEntries((folk?.defenses ?? []).map((key) => [key, 1])),
       },
       resources: {
         vigor: { max: (folk?.vigor ?? 0) + (level - 1) * (calling?.vigorPerLevel ?? 0), recharge: 'long-rest' },

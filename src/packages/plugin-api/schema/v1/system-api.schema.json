@@ -1026,7 +1026,7 @@
       }
     },
     "SheetAction": {
-      "description": "Something the character can do. It refers to rolls and resources and never repeats them. Without properties, the notes of its rolls are shown. Since API 1.23. range, such as 5 ft. or 20/60 ft., since API 1.24.",
+      "description": "Something the character can do. It refers to rolls and resources and never repeats them. Without properties, the notes of its rolls are shown. Since API 1.23. range, such as 5 ft. or 20/60 ft., since API 1.27.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "label"],
@@ -1050,10 +1050,10 @@
           "description": "Key of a resource in resources whose uses the action spends. An unknown key is ignored."
         },
         "entry": { "$ref": "#/$defs/EntryId", "description": "The entry that opens the details." },
-        "general": { "type": "boolean", "description": "Everybody can do it at any time. Since API 1.24." },
+        "general": { "type": "boolean", "description": "Everybody can do it at any time. Since API 1.27." },
         "range": { "$ref": "#/$defs/ShortText" },
         "marks": {
-          "description": "Named marks of the action, each explained by an entry or a text. Since API 1.24.",
+          "description": "Named marks of the action, each explained by an entry or a text. Since API 1.27.",
           "type": "array",
           "items": { "$ref": "#/$defs/ActionMark" },
           "maxItems": 5
@@ -1061,7 +1061,7 @@
       }
     },
     "ActionMark": {
-      "description": "A named mark of an action with either an entry or a text that explains it. Since API 1.24.",
+      "description": "A named mark of an action with either an entry or a text that explains it. Since API 1.27.",
       "oneOf": [
         {
           "type": "object",
@@ -1220,7 +1220,7 @@
         "damage": { "type": "array", "items": { "$ref": "#/$defs/RollDescription" } },
         "alternative": {
           "type": "boolean",
-          "description": "In damage: replaces the first damage instead of adding to it. Since API 1.24."
+          "description": "In damage: replaces the first damage instead of adding to it. Since API 1.27."
         },
         "circumstance": { "$ref": "#/$defs/RollCircumstance" }
       }
@@ -1305,7 +1305,11 @@
         "abbreviation": { "$ref": "#/$defs/LocalizedText" },
         "min": { "type": "integer" },
         "max": { "type": "integer" },
-        "default": { "type": "integer", "description": "The value a new character starts with." }
+        "default": { "type": "integer", "description": "The value a new character starts with." },
+        "entry": {
+          "allOf": [{ "$ref": "#/$defs/EntryId" }],
+          "description": "The entry with the rule that explains the value, such as a sense or the armor class. Since API 1.25."
+        }
       }
     },
     "StepRequest": {
@@ -1516,7 +1520,7 @@
       }
     },
     "SheetHeader": {
-      "description": "Places sections of this sheet in the header above all others. Each value is the id of a section. A placed section ignores its area, cannot be on a tab and takes one place only. API 1.20.",
+      "description": "Places sections of this sheet in the header above all others. Each place names the id of a section. A section in the header ignores its area, cannot be on a tab and takes one place only. API 1.20.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
@@ -1540,8 +1544,77 @@
           "minItems": 1,
           "maxItems": 4,
           "description": "The most important values, conditions and toggles."
+        },
+        "layout": { "$ref": "#/$defs/HeaderLayout" }
+      }
+    },
+    "HeaderLayout": {
+      "description": "Rows of columns of blocks. What the layout does not name is missing from the header, only the name of the character and its menu are always there. API 1.26.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rows"],
+      "properties": {
+        "rows": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/HeaderRow" },
+          "minItems": 1,
+          "maxItems": 6,
+          "description": "From top to bottom."
+        },
+        "compact": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Slug" },
+          "minItems": 1,
+          "description": "The ids of all columns, in their order for small screens."
         }
       }
+    },
+    "HeaderRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["columns"],
+      "properties": {
+        "columns": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/HeaderColumn" },
+          "minItems": 1,
+          "maxItems": 4,
+          "description": "From left to right."
+        }
+      }
+    },
+    "HeaderColumn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "blocks"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "width": { "enum": ["narrow", "normal", "wide"], "description": "Default normal." },
+        "blocks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/HeaderBlock" },
+          "minItems": 1,
+          "maxItems": 8,
+          "description": "From top to bottom. An avatar with other blocks in its column stands to their left; when the head has one column, beside the first of them only."
+        }
+      }
+    },
+    "HeaderBlock": {
+      "description": "A section of the sheet or a part of the app.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["section"],
+          "properties": { "section": { "$ref": "#/$defs/Slug" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["part"],
+          "properties": { "part": { "enum": ["avatar", "name", "status", "rests", "hitPoints"] } }
+        }
+      ]
     },
     "SheetRest": {
       "description": "A rest, applied by the app to the play values without the plugin.",
@@ -1767,7 +1840,10 @@
           "items": { "$ref": "#/$defs/ValueKey" },
           "minItems": 1
         },
-        "from": { "$ref": "#/$defs/EntryFilter" },
+        "from": {
+          "allOf": [{ "$ref": "#/$defs/EntryFilter" }],
+          "description": "Shows only the matching entries. Read by the widgets conditions and inventory, and by entries since API 1.25."
+        },
         "hideEmpty": { "description": "Leaves the field out while it has nothing to show.", "type": "boolean" },
         "flags": {
           "description": "Widget value-list: the values are yes or no, so only the labels of those above 0 are shown.",

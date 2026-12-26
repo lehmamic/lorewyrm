@@ -371,6 +371,19 @@ export type IconName =
  */
 export type IconPath = string;
 /**
+ * A section of the sheet or a part of the app.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HeaderBlock".
+ */
+export type HeaderBlock =
+  | {
+      section: Slug;
+    }
+  | {
+      part: 'avatar' | 'name' | 'status' | 'rests' | 'hitPoints';
+    };
+/**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HexColor".
  */
@@ -429,7 +442,7 @@ export type InventoryItem =
       note?: string;
     };
 /**
- * A named mark of an action with either an entry or a text that explains it. Since API 1.24.
+ * A named mark of an action with either an entry or a text that explains it. Since API 1.27.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "ActionMark".
@@ -929,6 +942,10 @@ export interface ValueDefinition {
    * The value a new character starts with.
    */
   default?: number;
+  /**
+   * The entry with the rule that explains the value, such as a sense or the armor class. Since API 1.25.
+   */
+  entry?: EntryId;
 }
 /**
  * Declarative character sheet, rendered by the app. Sections without a tab stay visible above the tabs.
@@ -1067,6 +1084,9 @@ export interface SheetField {
    * @minItems 1
    */
   except?: ValueKey[];
+  /**
+   * Shows only the matching entries. Read by the widgets conditions and inventory, and by entries since API 1.25.
+   */
   from?: EntryFilter;
   /**
    * Leaves the field out while it has nothing to show.
@@ -1295,7 +1315,7 @@ export interface SheetRest {
   };
 }
 /**
- * Places sections of this sheet in the header above all others. Each value is the id of a section. A placed section ignores its area, cannot be on a tab and takes one place only. API 1.20.
+ * Places sections of this sheet in the header above all others. Each place names the id of a section. A section in the header ignores its area, cannot be on a tab and takes one place only. API 1.20.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "SheetHeader".
@@ -1324,6 +1344,59 @@ export interface SheetHeader {
    * @maxItems 4
    */
   core?: Slug[];
+  layout?: HeaderLayout;
+}
+/**
+ * Rows of columns of blocks. What the layout does not name is missing from the header, only the name of the character and its menu are always there. API 1.26.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HeaderLayout".
+ */
+export interface HeaderLayout {
+  /**
+   * From top to bottom.
+   *
+   * @minItems 1
+   * @maxItems 6
+   */
+  rows: HeaderRow[];
+  /**
+   * The ids of all columns, in their order for small screens.
+   *
+   * @minItems 1
+   */
+  compact?: Slug[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HeaderRow".
+ */
+export interface HeaderRow {
+  /**
+   * From left to right.
+   *
+   * @minItems 1
+   * @maxItems 4
+   */
+  columns: HeaderColumn[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HeaderColumn".
+ */
+export interface HeaderColumn {
+  id: Slug;
+  /**
+   * Default normal.
+   */
+  width?: 'narrow' | 'normal' | 'wide';
+  /**
+   * From top to bottom. An avatar with other blocks in its column stands to their left; when the head has one column, beside the first of them only.
+   *
+   * @minItems 1
+   * @maxItems 8
+   */
+  blocks: HeaderBlock[];
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -1920,7 +1993,7 @@ export interface DerivedStats {
   actions?: SheetAction[];
 }
 /**
- * Something the character can do. It refers to rolls and resources and never repeats them. Without properties, the notes of its rolls are shown. Since API 1.23. range, such as 5 ft. or 20/60 ft., since API 1.24.
+ * Something the character can do. It refers to rolls and resources and never repeats them. Without properties, the notes of its rolls are shown. Since API 1.23. range, such as 5 ft. or 20/60 ft., since API 1.27.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "SheetAction".
@@ -1952,12 +2025,12 @@ export interface SheetAction {
    */
   entry?: string;
   /**
-   * Everybody can do it at any time. Since API 1.24.
+   * Everybody can do it at any time. Since API 1.27.
    */
   general?: boolean;
   range?: ShortText;
   /**
-   * Named marks of the action, each explained by an entry or a text. Since API 1.24.
+   * Named marks of the action, each explained by an entry or a text. Since API 1.27.
    *
    * @maxItems 5
    */
@@ -2215,7 +2288,7 @@ export interface RollDescription {
   text: string;
   damage?: RollDescription[];
   /**
-   * In damage: replaces the first damage instead of adding to it. Since API 1.24.
+   * In damage: replaces the first damage instead of adding to it. Since API 1.27.
    */
   alternative?: boolean;
   circumstance?: RollCircumstance;

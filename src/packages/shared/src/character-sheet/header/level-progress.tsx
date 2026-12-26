@@ -31,7 +31,7 @@ export function LevelProgress({ label, ...props }: LevelProgressProps) {
           <LevelName>{levelName(level + 1)}</LevelName>
         </LevelRow>
       )}
-      <LevelPoints>
+      <LevelPoints $isBelowBar={hasNext}>
         <Text size={TextSize.Small} color={TextColor.Muted}>
           {text}
         </Text>

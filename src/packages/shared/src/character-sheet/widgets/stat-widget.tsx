@@ -3,12 +3,13 @@ import { useLingui } from '@lingui/react/macro';
 import { ConditionMonitor, Stat } from '@lorewyrm/design-system';
 
 import { useMeasures } from '../../measures/use-measures';
+import { ValueName } from '../../rule-engine/value-name';
 import { bindValue, boundKey, boundNumber } from '../bind-value';
 import { signed } from '../signed';
 import { isOverridden, useEditingPlay, ValueEditor } from './value-editor';
 import { missingValue, type WidgetProps } from './widget-props';
 
-export function StatWidget({ field, label, source, character }: WidgetProps) {
+export function StatWidget({ field, label, source, character, pack }: WidgetProps) {
   const { t } = useLingui();
   const measures = useMeasures();
   const isEditable = useEditingPlay(field.edit) !== null;
@@ -23,7 +24,11 @@ export function StatWidget({ field, label, source, character }: WidgetProps) {
 
   return (
     <Stat
-      label={shown.label}
+      label={
+        <ValueName pack={pack} valueKey={valueKey}>
+          {shown.label}
+        </ValueName>
+      }
       value={shown.value}
       hint={hints.length > 0 ? hints.join(' · ') : undefined}
       action={

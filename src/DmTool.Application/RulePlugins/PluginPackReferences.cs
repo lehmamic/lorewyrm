@@ -199,11 +199,9 @@ internal static class PluginPackReferences
             .. new[] { identity, Text(header, "progress"), hitPoints, atZero }.OfType<string>(),
             .. Items(header, "core").Select(item => item.GetString()!),
         ];
-        errors.AddRange(placed
-            .GroupBy(id => id, StringComparer.Ordinal)
-            .Where(group => group.Count() > 1)
-            .Select(group => $"sheet section '{group.Key}' is placed twice in the sheet header"));
-        foreach (var id in placed.Distinct(StringComparer.Ordinal))
+        var layout = header.TryGetProperty("layout", out var composed) ? composed : (JsonElement?)null;
+        errors.AddRange(Duplicates(placed).Select(id => $"sheet section '{id}' is placed twice in the sheet header"));
+        foreach (var id in placed.Concat(layout is { } named ? LayoutSections(named) : []).Distinct(StringComparer.Ordinal))
         {
             if (SectionOf(sections, id) is not { } section)
             {
@@ -242,6 +240,81 @@ internal static class PluginPackReferences
                 }
             }
         }
+
+        if (layout is { } given)
+        {
+            CheckLayout(header, given, errors);
+        }
+    }
+
+    private static JsonElement[] Columns(JsonElement layout) =>
+        [.. Items(layout, "rows").SelectMany(row => Items(row, "columns"))];
+
+    private static string[] LayoutSections(JsonElement layout) =>
+        [.. Columns(layout).SelectMany(column => Items(column, "blocks")).Select(block => Text(block, "section")).OfType<string>()];
+
+    private static void CheckLayout(JsonElement header, JsonElement layout, List<string> errors)
+    {
+        var identity = Text(header, "identity");
+        var progress = Text(header, "progress");
+        var hitPoints = Text(header, "hitPoints");
+        var atZero = Text(header, "atZero");
+        var columns = Columns(layout);
+        string[] columnIds = [.. columns.Select(Id)];
+        var sections = LayoutSections(layout);
+        string[] parts =
+        [
+            .. columns.SelectMany(column => Items(column, "blocks")).Select(block => Text(block, "part")).OfType<string>(),
+        ];
+        errors.AddRange(Duplicates(sections)
+            .Select(id => $"sheet section '{id}' is placed twice in the sheet header layout"));
+        errors.AddRange(Duplicates(parts).Select(part => $"part '{part}' is placed twice in the sheet header layout"));
+        errors.AddRange(Duplicates(columnIds).Select(id => $"sheet header column '{id}' is declared twice"));
+        foreach (var (place, id) in new[] { ("hitPoints", hitPoints), ("atZero", atZero) })
+        {
+            if (id is not null && sections.Contains(id, StringComparer.Ordinal))
+            {
+                errors.Add($"sheet section '{id}' is in the sheet header at {place}, which the layout places as the part hitPoints");
+            }
+        }
+
+        var hasCard = parts.Contains("hitPoints", StringComparer.Ordinal);
+        if (hasCard && hitPoints is null)
+        {
+            errors.Add("sheet header layout places the part hitPoints, which needs hitPoints");
+        }
+
+        if (header.TryGetProperty("core", out _))
+        {
+            errors.Add("sheet header cannot have core together with layout, which places those sections itself");
+        }
+
+        foreach (var (place, id) in new[] { ("identity", identity), ("progress", progress) })
+        {
+            if (id is not null && !sections.Contains(id, StringComparer.Ordinal))
+            {
+                errors.Add($"sheet section '{id}' is in the sheet header at {place} but not in its layout");
+            }
+        }
+
+        if (hitPoints is not null && !hasCard)
+        {
+            errors.Add($"sheet section '{hitPoints}' is in the sheet header at hitPoints but its layout has no part hitPoints");
+        }
+
+        if (layout.TryGetProperty("compact", out _))
+        {
+            string[] compact = [.. Items(layout, "compact").Select(item => item.GetString()!)];
+            if (compact.Length != columnIds.Distinct(StringComparer.Ordinal).Count()
+                || !columnIds.All(id => compact.Contains(id, StringComparer.Ordinal)))
+            {
+                errors.Add("compact of the sheet header layout must name every column exactly once");
+            }
+        }
+
+        errors.AddRange(columns
+            .Where(column => Items(column, "blocks").Skip(1).Any(block => Text(block, "part") == "avatar"))
+            .Select(column => $"part avatar must be the first block of sheet header column '{Id(column)}'"));
     }
 
     private static JsonElement? SectionOf(IReadOnlyList<JsonElement> sections, string? id)
@@ -316,10 +389,12 @@ internal static class PluginPackReferences
             .Select(key => $"{what} uses the unknown value '{key}'"));
 
     private static void RequireUnique(string what, IReadOnlyList<JsonElement> items, List<string> errors) =>
-        errors.AddRange(items
-            .GroupBy(Id, StringComparer.Ordinal)
+        errors.AddRange(Duplicates(items.Select(Id)).Select(id => $"{what} '{id}' is declared twice"));
+
+    private static IEnumerable<string> Duplicates(IEnumerable<string> ids) =>
+        ids.GroupBy(id => id, StringComparer.Ordinal)
             .Where(group => group.Count() > 1)
-            .Select(group => $"{what} '{group.Key}' is declared twice"));
+            .Select(group => group.Key);
 
     private static JsonElement[] Items(JsonElement element, string property) =>
         element.TryGetProperty(property, out var items) ? [.. items.EnumerateArray()] : [];

@@ -171,8 +171,12 @@ msgid "{label}: rolled"
 msgstr "{label}: gewürfelt"
 
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
-msgid "{left} left, d{sides} each"
-msgstr "{left} übrig, je W{sides}"
+msgid "{left} left"
+msgstr "{left} übrig"
+
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+msgid "{left} left, {die} each"
+msgstr "{left} übrig, je {die}"
 
 #: src/packages/shared/src/characters/stored-character-values.tsx
 msgid "{left} of {max}"
@@ -330,6 +334,10 @@ msgstr "{shown} von {total} Einträgen"
 #: src/packages/shared/src/books/book-owner-list.tsx
 msgid "{shown} of {total} users"
 msgstr "{shown} von {total} Personen"
+
+#: src/packages/shared/src/character-sheet/condition-marks.tsx
+msgid "{shown} removed"
+msgstr "{shown} entfernt"
 
 #: src/packages/shared/src/books/campaign-book-conflicts.tsx
 msgid "{shownBookName} replaces {replacedBookName} ({entryCount})"
@@ -826,14 +834,6 @@ msgstr "Angriffsbonus / SG"
 msgid "Avatar"
 msgstr "Avatar"
 
-#: src/packages/shared/src/characters/character-images-dialog.tsx
-msgid "Avatar and cover"
-msgstr "Avatar und Cover"
-
-#: src/packages/shared/src/characters/character-menu.tsx
-msgid "Avatar and cover…"
-msgstr "Avatar und Cover…"
-
 #: src/packages/shared/src/loot/loot-roll.tsx
 msgid "Average {average}"
 msgstr "Im Schnitt {average}"
@@ -1168,6 +1168,10 @@ msgstr "Status ändern: {label}"
 msgid "Change the maximum of {name}"
 msgstr "Maximum von {name} ändern"
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Change the name and the pictures of {name}."
+msgstr "Name und Bilder von {name} ändern."
+
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 msgid "Change the player of {name}"
 msgstr "Spieler von {name} ändern"
@@ -1214,6 +1218,7 @@ msgstr "Geändert, Basis: {baseText}"
 msgid "Character"
 msgstr "Charakter"
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/workflows/steps/name-field.tsx
 msgid "Character name"
 msgstr "Name des Charakters"
@@ -1697,6 +1702,10 @@ msgstr "Aktuell"
 msgid "Current characters"
 msgstr "Aktuelle Charaktere"
 
+#: src/packages/shared/src/character-sheet/use-die-label.ts
+msgid "d{sides}"
+msgstr "W{sides}"
+
 #: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
 #: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
@@ -2001,6 +2010,10 @@ msgstr "{label} bearbeiten"
 #: src/packages/shared/src/articles/use-article-edit-command.tsx
 msgid "Edit article"
 msgstr "Artikel bearbeiten"
+
+#: src/packages/shared/src/characters/character-head.tsx
+msgid "Edit name, avatar and cover"
+msgstr "Name, Avatar und Cover bearbeiten"
 
 #: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 msgid "Edit notes"
@@ -2400,6 +2413,10 @@ msgstr "Gib der Kampagne einen Namen und eine Startstufe zwischen 1 und 20."
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Give the character a name to finish."
 msgstr "Gib dem Charakter einen Namen, um abzuschliessen."
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Give the character a name."
+msgstr "Gib dem Charakter einen Namen."
 
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 msgid "GM"
@@ -3256,6 +3273,14 @@ msgstr "Name des Statblocks"
 msgid "Name or email"
 msgstr "Name oder E-Mail"
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Name, avatar and cover"
+msgstr "Name, Avatar und Cover"
+
+#: src/packages/shared/src/characters/character-menu.tsx
+msgid "Name, avatar and cover…"
+msgstr "Name, Avatar und Cover…"
+
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "Name, role, place or text"
 msgstr "Name, Rolle, Ort oder Text"
@@ -4104,6 +4129,10 @@ msgstr "Optional, z. B. der Name, den sich eure Gruppe gegeben hat."
 msgid "Optional: where it comes from."
 msgstr "Optional: woher er kommt."
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Optional. A strip at the top of the character sheet."
+msgstr "Optional. Ein Streifen oben auf dem Charakterbogen."
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Optional. One or two sentences for your players."
 msgstr "Optional. Ein, zwei Sätze für deine Spieler."
@@ -4115,10 +4144,6 @@ msgstr "Optional. Ersetzt die Farbe auf Bannern und Karten."
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Optional. Shown round next to the name."
 msgstr "Optional. Wird rund neben dem Namen angezeigt."
-
-#: src/packages/shared/src/characters/character-images-dialog.tsx
-msgid "Optional. The background of the head of the character page."
-msgstr "Optional. Der Hintergrund des Kopfs der Charakterseite."
 
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Optional. What is this world about?"
@@ -4688,6 +4713,10 @@ msgstr "{alias} entfernen"
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "Remove {name}"
 msgstr "{name} entfernen"
+
+#: src/packages/shared/src/character-sheet/condition-marks.tsx
+msgid "Remove {shown}"
+msgstr "{shown} entfernen"
 
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Remove {text}"
@@ -5514,6 +5543,10 @@ msgstr "Schiefer"
 msgid "Slot {0}"
 msgstr "Termin {0}"
 
+#: src/packages/shared/src/character-sheet/character-sheet.tsx
+msgid "Some entries could not be loaded"
+msgstr "Einige Einträge konnten nicht geladen werden"
+
 #: src/packages/shared/src/characters/locked-options-alert.tsx
 msgid "Some options of this character are not available here"
 msgstr "Einige Optionen dieses Charakters sind hier nicht verfügbar"
@@ -6153,6 +6186,10 @@ msgstr "Sie haben die Wache bestochen"
 #: src/packages/shared/src/print/cards/print-entry-cards.tsx
 msgid "They come from books that are not unlocked for you here."
 msgstr "Sie stammen aus Büchern, die hier nicht für dich freigeschaltet sind."
+
+#: src/packages/shared/src/character-sheet/character-sheet.tsx
+msgid "They may be missing here. Check your connection and reload the page."
+msgstr "Sie fehlen hier möglicherweise. Prüfe deine Verbindung und lade die Seite neu."
 
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
 msgid "They stay as they are when you save."

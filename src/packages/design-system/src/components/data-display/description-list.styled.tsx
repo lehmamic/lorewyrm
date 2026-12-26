@@ -41,6 +41,45 @@ export const StyledDescriptionList = styled.dl<{ $layout: DescriptionListLayout 
         font-size: var(--font-size-sm);
       }
     `}
+
+  ${({ $layout }) =>
+    $layout === DescriptionListLayout.Rows &&
+    css`
+      grid-template-columns: minmax(0, 1fr);
+
+      & > div {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-4);
+        min-width: 0;
+        padding-block: var(--space-2);
+      }
+
+      & > div + div {
+        border-top: var(--border-width) solid var(--divider);
+      }
+
+      & dt {
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-medium);
+        overflow-wrap: anywhere;
+      }
+
+      & dd {
+        flex: none;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      @media (pointer: coarse) {
+        & > div:has(button, a) {
+          align-items: center;
+          min-height: calc(var(--space-12) - var(--space-1));
+        }
+      }
+    `}
 `;
 
 export const DescriptionItem = styled.div``;

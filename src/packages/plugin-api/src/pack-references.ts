@@ -4,6 +4,7 @@ import type {
   Choice,
   Entry,
   Grant,
+  HeaderLayout,
   PluginPack,
   Prerequisite,
   SheetField,
@@ -96,12 +97,75 @@ function changeErrors({ entries, sheet, workflows = [] }: PluginPack): string[] 
   });
 }
 
+function headerColumns(layout: HeaderLayout) {
+  return layout.rows.flatMap((row) => row.columns);
+}
+
+export function layoutSectionIds(layout: HeaderLayout): string[] {
+  return headerColumns(layout)
+    .flatMap((column) => column.blocks)
+    .flatMap((block) => ('section' in block ? [block.section] : []));
+}
+
+function layoutErrors({ identity, progress, hitPoints, atZero, core }: SheetHeader, layout: HeaderLayout): string[] {
+  const columns = headerColumns(layout);
+  const columnIds = columns.map((column) => column.id);
+  const sections = layoutSectionIds(layout);
+  const parts = columns.flatMap((column) => column.blocks).flatMap((block) => ('part' in block ? [block.part] : []));
+  const errors = [
+    ...duplicates(sections).map((id) => `sheet section '${id}' is placed twice in the sheet header layout`),
+    ...duplicates(parts).map((part) => `part '${part}' is placed twice in the sheet header layout`),
+    ...duplicates(columnIds).map((id) => `sheet header column '${id}' is declared twice`),
+  ];
+  const card = [
+    ['hitPoints', hitPoints],
+    ['atZero', atZero],
+  ] as const;
+  for (const [place, id] of card) {
+    if (id !== undefined && sections.includes(id)) {
+      errors.push(
+        `sheet section '${id}' is in the sheet header at ${place}, which the layout places as the part hitPoints`,
+      );
+    }
+  }
+  if (parts.includes('hitPoints') && hitPoints === undefined) {
+    errors.push('sheet header layout places the part hitPoints, which needs hitPoints');
+  }
+  if (core !== undefined) {
+    errors.push('sheet header cannot have core together with layout, which places those sections itself');
+  }
+  const named = [
+    ['identity', identity],
+    ['progress', progress],
+  ] as const;
+  for (const [place, id] of named) {
+    if (id !== undefined && !sections.includes(id)) {
+      errors.push(`sheet section '${id}' is in the sheet header at ${place} but not in its layout`);
+    }
+  }
+  if (hitPoints !== undefined && !parts.includes('hitPoints')) {
+    errors.push(
+      `sheet section '${hitPoints}' is in the sheet header at hitPoints but its layout has no part hitPoints`,
+    );
+  }
+  const { compact } = layout;
+  if (compact && (compact.length !== new Set(columnIds).size || !columnIds.every((id) => compact.includes(id)))) {
+    errors.push('compact of the sheet header layout must name every column exactly once');
+  }
+  for (const column of columns) {
+    if (column.blocks.slice(1).some((block) => 'part' in block && block.part === 'avatar')) {
+      errors.push(`part avatar must be the first block of sheet header column '${column.id}'`);
+    }
+  }
+  return errors;
+}
+
 function headerErrors(header: SheetHeader, sections: readonly SheetSection[]): string[] {
-  const { identity, progress, hitPoints, atZero, core = [] } = header;
+  const { identity, progress, hitPoints, atZero, core = [], layout } = header;
   const placed = [identity, progress, hitPoints, atZero, ...core].filter((id) => id !== undefined);
   const sectionOf = (id: string | undefined) => sections.find((section) => section.id === id);
   const errors = duplicates(placed).map((id) => `sheet section '${id}' is placed twice in the sheet header`);
-  for (const id of new Set(placed)) {
+  for (const id of new Set([...placed, ...(layout ? layoutSectionIds(layout) : [])])) {
     const section = sectionOf(id);
     if (!section) {
       errors.push(`sheet header places the unknown section '${id}'`);
@@ -129,6 +193,9 @@ function headerErrors(header: SheetHeader, sections: readonly SheetSection[]): s
         `field '${field.id}' of sheet section '${identity}' is in the sheet header at identity, which cannot be edited`,
       );
     }
+  }
+  if (layout) {
+    errors.push(...layoutErrors(header, layout));
   }
   return errors;
 }

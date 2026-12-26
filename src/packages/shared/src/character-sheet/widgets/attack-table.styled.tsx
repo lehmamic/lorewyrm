@@ -12,7 +12,7 @@ export const AttackTableArea = styled.div`
 
 export const AttackTableRoot = styled(Table)`
   & table {
-    width: auto;
+    width: fit-content;
     max-width: 100%;
   }
 
@@ -35,6 +35,47 @@ export const AttackTableRoot = styled(Table)`
 
   & tbody:not(:last-child) tr:last-child td {
     border-bottom: var(--border-width) solid var(--divider);
+  }
+
+  @container (width > 740px) {
+    & table {
+      display: grid;
+      grid-template-columns:
+        var(--shrinking-track) var(--range-track,) var(--hit-track,) var(--damage-track,)
+        var(--properties-track,);
+
+      --shrinking-track: minmax(min-content, max-content);
+    }
+
+    & table:has([data-column='range']) {
+      --range-track: var(--shrinking-track);
+    }
+
+    & table:has([data-column='hit']) {
+      --hit-track: var(--shrinking-track);
+    }
+
+    & table:has([data-column='damage']) {
+      --damage-track: var(--shrinking-track);
+    }
+
+    & table:has([data-column='properties']) {
+      --properties-track: minmax(min-content, 1fr);
+    }
+
+    & :is(thead, tbody, tr) {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+
+    & :is(th, td) {
+      align-content: center;
+    }
+
+    & [data-column='details'] {
+      grid-column: 1 / -1;
+    }
   }
 
   @container (max-width: 740px) {
@@ -174,16 +215,6 @@ export const AttackRange = styled.div`
     width: auto;
     max-width: 100%;
     color: var(--muted);
-  }
-`;
-
-export const AttackDamage = styled.div`
-  width: max-content;
-  max-width: min(24rem, 0.34 * var(--shared-width));
-
-  @container (max-width: 740px) {
-    width: auto;
-    max-width: 100%;
   }
 `;
 

@@ -62,7 +62,18 @@ const cards = `<style>.card { border: 1px solid; width: 100px; height: 60px; mar
   <div class="card" style="width: 30px; overflow-wrap: anywhere; line-height: 0.8"><p>12</p><p>120000</p></div>
   <button aria-pressed="true">On</button><button aria-pressed="false">Off</button>`;
 
+const covered = `<style>.card { position: relative; width: 100px; height: 60px } .number { position: absolute; top: 20px }
+  .name { position: absolute; z-index: 1; height: 30px }</style><h1>Covered</h1>
+  ${['17', '18']
+    .map(
+      (value) => `<div class="card" onclick="result.textContent = event.target.closest('button') ? 'Name' : 'Card'">
+    ${value === '17' ? '<button class="name">Watchfulness</button>' : ''}<span class="number">${value}</span></div>`,
+    )
+    .join('')}
+  <p id="result" role="status"></p>`;
+
 const pages: Record<string, string> = {
+  '/covered': covered,
   '/cards': cards,
   '/layout': layout,
   '/locked': `${areas}<main><h1>Locked</h1><button disabled>Save</button><button>Cancel</button></main>`,
@@ -351,6 +362,14 @@ describe('steps in a browser', () => {
     expect((await run('goto /layout', 'tappable button "Wide"')).isOk).toBe(true);
     expect((await run('goto /layout', 'tappable button "Padded"')).isOk).toBe(true);
     expect((await run('goto /layout', 'tappable button "Top"')).isOk).toBe(false);
+  }, 30_000);
+
+  it('clicks the upper edge of an element, also where another one reaches over it', async () => {
+    const covered = await run('goto /covered', 'click-top text ="17"', 'text status "Name"');
+    expect(covered.output).not.toContain('FAIL');
+
+    const free = await run('goto /covered', 'click-top text ="18"', 'text status "Card"');
+    expect(free.output).not.toContain('FAIL');
   }, 30_000);
 
   it('turns the mouse into a finger and back', async () => {

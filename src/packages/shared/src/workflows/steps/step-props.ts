@@ -16,6 +16,7 @@ export type StepProps = {
   pack: PluginPack;
   pluginId: string;
   sheet: CharacterSheetData | null;
+  asksForName: boolean;
   nameInputRef?: Ref<HTMLInputElement>;
   openStep: (stepId: string) => void;
   dispatch: Dispatch<WorkflowDraftAction>;

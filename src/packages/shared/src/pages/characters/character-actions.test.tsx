@@ -19,6 +19,7 @@ import { createCharacterMutations } from '../../test/character-api';
 import { type EntryFixture, entryFixture } from '../../test/compendium-fixtures';
 import { deferred } from '../../test/deferred';
 import { failedPlugin } from '../../test/failed-answers';
+import { findUndoButton } from '../../test/find-undo-button';
 import { renderApp } from '../../test/render-app';
 import { createTestPluginHost, rulePluginFixture, testBundleWithPackEntries } from '../../test/test-plugin-host';
 
@@ -562,7 +563,7 @@ describe('Changing a choice', () => {
     expect(await screen.findByRole('button', { name: 'Change Watchword' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: `Change ${drills}` })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    await user.click(await findUndoButton());
     expect(screen.queryByRole('button', { name: 'Change Watchword' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: "Night's rest" }));
@@ -587,7 +588,7 @@ describe('Changing a choice', () => {
     expect(await screen.findByText('You steady one ally with a calm word.')).toBeInTheDocument();
 
     const toast = (await screen.findByText('Watchword changed')).closest('li')!;
-    await user.click(within(toast).getByRole('button', { name: 'Undo' }));
+    await user.click(await findUndoButton(toast));
     expect(await screen.findByText('You steady two allies with a calm word.')).toBeInTheDocument();
     expect(changes()).toEqual([
       { key: 'create#watchword', selection: { options: ['keen'] } },

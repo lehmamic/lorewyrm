@@ -164,6 +164,7 @@ describe('package @lorewyrm/cli', () => {
     });
     cpSync(join(fixtures, 'plugins/mausritter'), join(consumer, 'released-plugin'), { recursive: true });
     const snapshots = join(consumer, 'released-plugin/migrations/fixtures');
+    rmSync(snapshots, { recursive: true });
     mkdirSync(join(snapshots, '0.1.0'), { recursive: true });
     writeFileSync(join(snapshots, '0.1.0/pip.json'), JSON.stringify(finishedMouse));
     expect(lorewyrm('plugin', 'release', 'released-plugin')).toMatchObject({

@@ -152,8 +152,16 @@ describe('previewPlugin', () => {
       });
     const problems = () => error.mock.calls.map(([line]) => String(line)).filter((line) => line.includes('boom'));
 
-    await report(1);
-    await report(1);
+    const reportUntilPrinted = (count: number) =>
+      vi.waitFor(async () => {
+        const { revision } = (await preview.state()).loaded!;
+        await report(revision);
+        expect(problems()).toHaveLength(count);
+        return revision;
+      }, 10_000);
+
+    const first = await reportUntilPrinted(1);
+    await report(first);
     expect(problems()).toHaveLength(1);
     expect(problems()[0]).toMatch(/^The plugin failed in load: \[2Jboom x+…$/);
     expect(problems()[0]!.length).toBeLessThan(600);
@@ -161,9 +169,8 @@ describe('previewPlugin', () => {
     editJson<{ name: { en: string } }>(join(plugin, 'manifest.json'), (manifest) => {
       manifest.name.en = 'Renamed Mice';
     });
-    await preview.until((state) => built(state) && state.loaded!.revision > 1);
-    await report((await preview.state()).loaded!.revision);
-    expect(problems()).toHaveLength(2);
+    await preview.until((state) => built(state) && state.loaded!.revision > first);
+    await reportUntilPrinted(2);
     await preview.end();
   }, 30_000);
 });

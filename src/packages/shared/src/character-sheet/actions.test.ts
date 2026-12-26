@@ -23,6 +23,17 @@ const rolls: RollDescription[] = [
   { id: 'con', type: 'save', text: 'DC 14' },
   { id: 'maul', type: 'attack', text: '+5', damage: [{ id: 'maul-hit', type: 'damage', text: '1d8+3' }] },
   { id: 'two-hands', type: 'damage', text: '1d10+3', label: 'Two hands', alternative: true },
+  { id: 'grip', type: 'damage', text: '1d12+3', label: 'Firm grip' },
+  {
+    id: 'axe',
+    type: 'attack',
+    text: '+5',
+    damage: [
+      { id: 'axe-hit', type: 'damage', text: '1d8+3' },
+      { id: 'grip', type: 'damage', text: '1d12+3', label: 'Firm grip', alternative: true },
+      { id: 'sparks', type: 'damage', text: '2d6' },
+    ],
+  },
 ];
 const english = (text: { en?: string }) => text.en!;
 
@@ -93,6 +104,18 @@ describe('Shown actions', () => {
 
     expect(damageText(owned!.checks[0]!.damage)).toBe('1d8+3 / Two hands 1d10+3');
     expect(damageText(unowned!.damage)).toBe('1d4 / Two hands 1d10+3');
+  });
+
+  it('keeps added damage behind the alternative it follows', () => {
+    const [axe] = shownActions(contentOf([action('axe', { rolls: ['axe'] })]), english);
+
+    expect(damageText(axe!.checks[0]!.damage)).toBe('1d8+3 / Firm grip 1d12+3 + 2d6');
+  });
+
+  it('takes the damage of the attack for a named roll, in the place of the named one', () => {
+    const [axe] = shownActions(contentOf([action('axe', { rolls: ['axe', 'ash', 'grip'] })]), english);
+
+    expect(damageText(axe!.checks[0]!.damage)).toBe('1d4 / Firm grip 1d12+3 + 1d8+3 + 2d6');
   });
 
   it('ignores unknown rolls, resources and groups and resources without a maximum', () => {

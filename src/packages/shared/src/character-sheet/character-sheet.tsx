@@ -15,6 +15,7 @@ import {
 import type { CharacterDraft, PluginPack, SheetSection as SheetSectionData } from '@lorewyrm/plugin-api';
 
 import { PluginDisplay } from '../plugin-display/plugin-display';
+import { LoadStatus } from '../rule-engine/rule-entries/load-status';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
@@ -32,7 +33,7 @@ import {
   SheetStart,
   TabsScroller,
 } from './character-sheet.styled';
-import { CharacterHeader } from './header/character-header';
+import { CharacterSheetHead } from './header/character-sheet-head';
 import { RestActions } from './rest-actions';
 import { usedEntries } from './sheet-content';
 import { sheetLayout } from './sheet-layout';
@@ -52,6 +53,11 @@ export type CharacterSheetProps = {
 };
 
 const noSections: SheetSectionData[] = [];
+
+function entriesOfValues(pack: PluginPack, data: CharacterSheetData | null): string[] {
+  const keys = Object.keys({ ...data?.stats.values, ...data?.stats.resources });
+  return keys.flatMap((key) => pack.values?.[key]?.entry ?? []);
+}
 
 export function CharacterSheet({
   pack,
@@ -77,7 +83,7 @@ export function CharacterSheet({
   const localize = useLocalize();
   const find = useFindEntry(pack);
   const data = useCharacterSheet(pluginId, character, needsRolls(pack.sheet?.sections ?? noSections), stored);
-  useLoadRuleEntries(usedEntries(character, data));
+  const loadStatus = useLoadRuleEntries([...usedEntries(character, data), ...entriesOfValues(pack, data)]);
 
   if (!pack.sheet) {
     return <Alert tone={Tone.Info} title={t`This rule system has no character sheet yet`} />;
@@ -138,12 +144,20 @@ export function CharacterSheet({
     </SheetMain>
   );
 
-  const rests = <RestActions pack={pack} character={character} stats={data.stats} />;
-
   return (
     <ActionFilterProvider value={filterState}>
       <PluginDisplay theme={pack.theme}>
         <SheetRoot>
+          {placed && (
+            <CharacterSheetHead
+              header={placed}
+              level={headingLevel}
+              pack={pack}
+              pluginId={pluginId}
+              character={character}
+              data={data}
+            />
+          )}
           {data.hasFailed && (
             <Alert
               tone={Tone.Warning}
@@ -151,19 +165,14 @@ export function CharacterSheet({
               description={t`Calculated values are missing until the character is complete.`}
             />
           )}
-          {placed ? (
-            <CharacterHeader
-              header={placed}
-              level={headingLevel}
-              rests={rests}
-              pack={pack}
-              pluginId={pluginId}
-              character={character}
-              data={data}
+          {loadStatus === LoadStatus.Failed && (
+            <Alert
+              tone={Tone.Warning}
+              title={t`Some entries could not be loaded`}
+              description={t`They may be missing here. Check your connection and reload the page.`}
             />
-          ) : (
-            rests
           )}
+          {!placed && <RestActions pack={pack} character={character} stats={data.stats} />}
           {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
           {start.length > 0 ? (
             <SheetColumns>

@@ -35,7 +35,12 @@ function withoutRepeats(rolls: readonly RollDescription[]): RollDescription[] {
 
 function damageInOrder(rolls: readonly RollDescription[]): RollDescription[] {
   const damage = withoutRepeats(rolls);
-  return [...damage.filter(({ alternative }) => !alternative), ...damage.filter(({ alternative }) => alternative)];
+  const base = damage.find(({ alternative }) => !alternative);
+  return base ? [base, ...damage.filter((roll) => roll !== base)] : damage;
+}
+
+function damageOfOnlyCheck(named: readonly RollDescription[], own: readonly RollDescription[]): RollDescription[] {
+  return [...named.map((roll) => own.find(({ id }) => id === roll.id) ?? roll), ...own];
 }
 
 function shownMark(mark: ActionMark, localize: Localize): ShownMark {
@@ -54,10 +59,10 @@ function shownAction(
   const named = referenced.filter(({ type }) => type === 'damage');
   const checks = referenced
     .filter(({ type }) => type !== 'damage')
-    .map((roll, _, { length }): ShownCheck => ({
-      roll,
-      damage: damageInOrder([...(length === 1 ? named : []), ...damageOf(roll, rolls)]),
-    }));
+    .map((roll, _, { length }): ShownCheck => {
+      const own = damageOf(roll, rolls);
+      return { roll, damage: damageInOrder(length === 1 ? damageOfOnlyCheck(named, own) : own) };
+    });
   const owned = new Set(checks.flatMap(({ damage }) => damage.map(({ id }) => id)));
   const notes = [...new Set(referenced.flatMap((roll) => roll.notes ?? []))].join(', ');
 

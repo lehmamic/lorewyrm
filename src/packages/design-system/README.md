@@ -52,7 +52,6 @@ What the names do not say:
 - `ActivityPill` shows what happens on its own right now and takes no clicks. `Banner` is a hint that can be closed for good.
 - `markdownReferenceCompletion` is an extension for `MarkdownEditor`: `@` and `[[` open a list of references.
 - `ImageCropper` chooses a square section of a picture. `cropAreaOf` turns its value into pixels for cutting it.
-- `Cover` with `hasStrongScrim` keeps white text readable on any picture, at any height of its content.
 - Never place `RarityBadge` on `--surface-3`.
 - `PrintPaper` goes around everything that is printed. It is black on white in both themes.
 - `loadHeadingFont(font)` loads the font of a `HeadingFont`, for a view that measures its text before it is shown.

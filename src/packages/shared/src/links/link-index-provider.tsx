@@ -1,15 +1,16 @@
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
-import { fetchQuery, graphql, useRelayEnvironment, useSubscribeToInvalidationState } from 'react-relay';
+import { type ReactNode, useCallback, useMemo, useState } from 'react';
+import { graphql, useSubscribeToInvalidationState } from 'react-relay';
 import { useLocation } from 'react-router';
-import type { GraphQLTaggedNode, OperationType } from 'relay-runtime';
 
 import { useLocale } from '../i18n/locale-provider';
+import { useQuietQuery } from '../relay/use-quiet-query';
 import { packOf } from '../rule-engine/parse-pack';
 import { useQuietPluginSource } from '../rule-engine/use-plugin-source';
 import type { linkIndexProviderCampaignQuery } from './__generated__/linkIndexProviderCampaignQuery.graphql';
 import type { linkIndexProviderCompendiumQuery } from './__generated__/linkIndexProviderCompendiumQuery.graphql';
 import type { linkIndexProviderWorldQuery } from './__generated__/linkIndexProviderWorldQuery.graphql';
 import { LinkScopeKind } from './can-link';
+import { compendiumTargetsOf } from './compendium-targets';
 import { createLinkIndex } from './link-index';
 import { LinkIndexContext, RefreshLinksContext } from './link-index-context';
 import { LinkKind } from './link-kind';
@@ -74,44 +75,6 @@ const compendiumQuery = graphql`
     }
   }
 `;
-
-type Snapshot<T> = { key: string; data: T; text: string };
-
-function useQuietQuery<TQuery extends OperationType>(
-  query: GraphQLTaggedNode,
-  variables: TQuery['variables'] | null,
-  trigger: string,
-  retryTrigger = trigger,
-): TQuery['response'] | null {
-  const environment = useRelayEnvironment();
-  const key = variables && JSON.stringify(variables);
-  const [snapshot, setSnapshot] = useState<Snapshot<TQuery['response']> | null>(null);
-  const [hasFailed, setHasFailed] = useState(false);
-  const [attempt, setAttempt] = useState({ retryTrigger, count: 0 });
-
-  if (attempt.retryTrigger !== retryTrigger) {
-    setAttempt({ retryTrigger, count: hasFailed ? attempt.count + 1 : attempt.count });
-    setHasFailed(false);
-  }
-
-  useEffect(() => {
-    if (key === null) {
-      return;
-    }
-
-    const subscription = fetchQuery<TQuery>(environment, query, JSON.parse(key) as TQuery['variables']).subscribe({
-      next: (data) => {
-        const text = JSON.stringify(data);
-        setHasFailed(false);
-        setSnapshot((current) => (current?.key === key && current.text === text ? current : { key, data, text }));
-      },
-      error: () => setHasFailed(true),
-    });
-    return () => subscription.unsubscribe();
-  }, [environment, key, query, trigger, attempt.count]);
-
-  return snapshot?.key === key ? snapshot.data : null;
-}
 
 const kindOf: Record<string, LinkKind | undefined> = {
   ARTICLE: LinkKind.Article,
@@ -178,15 +141,7 @@ export function LinkIndexProvider({ campaignId, worldId, children }: LinkIndexPr
       worldId: campaign?.world.worldId ?? routeWorldId,
       targets: [
         ...loaded.linkTargets.flatMap(toTarget),
-        ...(compendium?.compendiumLinkTargets ?? []).map(({ entryId, replacedIds, type, name }) => ({
-          kind: LinkKind.Compendium,
-          id: entryId,
-          replacedIds,
-          name,
-          aliases: [],
-          category: type,
-          isCampaignArticle: false,
-        })),
+        ...compendiumTargetsOf(compendium?.compendiumLinkTargets ?? []),
       ],
       types: { loot: pack?.loot?.entryTypes ?? [], statblock: pack?.statblock?.entryTypes ?? [] },
     });

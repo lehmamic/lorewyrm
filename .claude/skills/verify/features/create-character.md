@@ -8,6 +8,8 @@ A player builds a D&D character step by step with the free rules. The rule plugi
 - `character-values` calculates hit points and armor class from the choices.
 - `character-open-points` names a step that misses a choice.
 - `character-finish` turns the draft into a sheet that is kept.
+- `character-entry-card` explains the name of an entry with a hover card, in the flow and on the sheet of a character without a campaign.
+- `character-entry-details` opens the details with a click on the name, and the flow keeps its input.
 
 ## How to get to it (user POV)
 
@@ -29,12 +31,27 @@ click in navigation "Areas" link "My characters"
 click button "Create character"
 click in dialog "New character" button "Create character"
 see h2 "Class"
+hover text ="Fighter"
+see text /^Primary Ability/
+unchecked radio "Fighter"
 click radio "Fighter"
 see region "Fighter"
 click checkbox /^Flail/
 click checkbox /^Greatsword/
 click checkbox /^Longbow/
 click radio "Defense"
+```
+
+- **Options with a finger.** On a phone the info button of an option has a target of 44 x 44 px.
+
+```steps player
+touch on
+size 390 844
+tappable button "Details of Bard"
+tappable button "Details of Flail"
+tappable button "Details of Defense"
+size 1440 900
+touch off
 ```
 
 - **Background.** Leaving a choice open marks the step.
@@ -44,6 +61,8 @@ click button "Next"
 see h2 "Origin: Background"
 click radio "Soldier"
 see region "Soldier"
+axe main
+shot chosen-option
 click button "Next"
 see h2 "Origin: Species"
 see in list "Steps" button "Origin: Background open points"
@@ -82,10 +101,16 @@ click option ="10"
 click button "Next"
 ```
 
-- **Skills and equipment.** Chain mail gives an armor class of 16, the fighting style `Defense` one more.
+- **Skills and equipment.** A tap on a name in the text of a package opens that entry, not its neighbour. Chain mail gives an armor class of 16, the fighting style `Defense` one more.
 
 ```steps player
 see h2 "Skills"
+touch on
+size 390 844
+tappable in list "Already yours" button ="Athletics"
+tappable in list "Already yours" button ="Intimidation"
+size 1440 900
+touch off
 click checkbox /^Perception/
 click checkbox /^Survival/
 click radio "Dice"
@@ -93,6 +118,14 @@ click checkbox /^Dwarvish/
 click checkbox /^Giant/
 click button "Next"
 see h2 "Equipment"
+touch on
+size 390 844
+click first button ="Chain Mail"
+see in dialog "Details" h2 "Chain Mail"
+click in dialog "Details" button ="Close"
+gone dialog "Details"
+size 1440 900
+touch off
 click first radio "Package A"
 click radio "50 GP"
 text complementary "Your character" /Armor Class\s*17/
@@ -107,6 +140,12 @@ fill textbox "Character name" "Bruna Wick"
 click button "Next"
 see h2 "Review"
 shot review
+click first button ="Soldier"
+see in complementary "Tool: Details" h2 "Soldier"
+click in complementary "Tool: Details" button ="Close"
+gone complementary "Tool: Details"
+see h2 "Review"
+text main "Bruna Wick"
 click button "Finish"
 see h1 "Bruna Wick"
 see text ="Level 1"
@@ -122,6 +161,23 @@ text region "Overview" /Armor Class\s*17/
 shot sheet
 ```
 
+- **Names on the sheet.** A weapon has no description. Its card shows what the rule system says about it, by pointer and by keyboard. A click opens its details, which say the same.
+
+```steps player
+click tab "Actions"
+hover first button ="Greatsword"
+see text /^2d6 slashing · /
+shot name-card
+press "Escape"
+gone text /^2d6 slashing · /
+focus first button ="Flail"
+press "Enter"
+see in complementary "Tool: Details" h2 "Flail"
+see in complementary "Tool: Details" text /^1d8 bludgeoning · /
+click in complementary "Tool: Details" button ="Close"
+gone complementary "Tool: Details"
+```
+
 - **Stored.** The character is no draft any more.
 
 ```steps player
@@ -130,6 +186,9 @@ answer /"Bruna Wick",\s+"draft": null/
 ```
 
 ## Gotchas
+
+- The card and the details of an entry without a description and without facets show the line of `describeOptions` of the rule system. Where the rule system has none, such as for armor and items of D&D, the card says `No short version yet.`.
+- In a list of options the name is the label of the control: a click on it chooses, and `Details of <name>` opens the details.
 
 - Not driven: continuing a draft and `Change choices` on a finished character. `create-spellcaster` drives the step `Spells`.
 - The step `Equipment` has two choices called `Package A`: the first is the class, the second the background.

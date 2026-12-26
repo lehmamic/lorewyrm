@@ -1,6 +1,5 @@
-import { canLink, type LinkRules } from './can-link';
+import { type AutoLinkOptions, linkedParts } from './auto-link';
 import { entryRefHref, entryRefKey, mentionedEntry } from './entry-ref';
-import type { LinkMatcher } from './link-matcher';
 
 type MarkdownNode = {
   type: string;
@@ -10,7 +9,7 @@ type MarkdownNode = {
   children?: MarkdownNode[];
 };
 
-export type AutoLinkOptions = { match: LinkMatcher; rules: LinkRules };
+export type { AutoLinkOptions };
 
 const skippedTypes = new Set([
   'heading',
@@ -32,37 +31,21 @@ function collectMentions(node: MarkdownNode, mentioned: Set<string>) {
   node.children?.forEach((child) => collectMentions(child, mentioned));
 }
 
-export function remarkAutoLink({ match, rules }: AutoLinkOptions) {
+export function remarkAutoLink(options: AutoLinkOptions) {
   return (tree: MarkdownNode) => {
     const mentioned = new Set<string>();
 
-    const linked = (text: string): MarkdownNode[] => {
-      const nodes: MarkdownNode[] = [];
-      let last = 0;
-
-      for (const { start, end, target } of match(text)) {
-        const key = entryRefKey(target);
-        const isMentioned = [target.id, ...(target.replacedIds ?? [])].some((id) =>
-          mentioned.has(entryRefKey({ kind: target.kind, id })),
-        );
-
-        if (isMentioned || !canLink(target, rules)) {
-          continue;
-        }
-        mentioned.add(key);
-        nodes.push(
-          { type: 'text', value: text.slice(last, start) },
-          {
-            type: 'link',
-            url: entryRefHref(target),
-            data: { hProperties: { 'data-quiet': 'true' } },
-            children: [{ type: 'text', value: text.slice(start, end) }],
-          },
-        );
-        last = end;
-      }
-      return [...nodes, { type: 'text', value: text.slice(last) }].filter(({ value }) => value !== '');
-    };
+    const linked = (text: string): MarkdownNode[] =>
+      linkedParts(text, options, mentioned).map(({ text, target }) =>
+        target
+          ? {
+              type: 'link',
+              url: entryRefHref(target),
+              data: { hProperties: { 'data-quiet': 'true' } },
+              children: [{ type: 'text', value: text }],
+            }
+          : { type: 'text', value: text },
+      );
 
     const visit = (node: MarkdownNode, isInQuote: boolean) => {
       node.children = node.children?.flatMap((child) => {

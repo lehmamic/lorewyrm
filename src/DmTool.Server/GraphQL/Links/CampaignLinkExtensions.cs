@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Links.Queries.ListCampaignLinkTargets;
 using DmTool.Application.Links.Queries.ListCompendiumLinkTargets;
 using DmTool.Server.GraphQL.Campaigns;
@@ -20,7 +21,7 @@ internal static partial class CampaignLinkExtensions
         CancellationToken cancellationToken,
         string locale = "en") =>
         [
-            .. (await mediator.Send(new ListCompendiumLinkTargetsQuery(campaign.Id, locale), cancellationToken))
+            .. (await mediator.Send(new ListCompendiumLinkTargetsQuery(campaign.RuleSystem.Id, campaign.Id, SourceScope.Campaign, locale), cancellationToken))
                 .Select(CompendiumLinkTargetModel.From),
         ];
 }

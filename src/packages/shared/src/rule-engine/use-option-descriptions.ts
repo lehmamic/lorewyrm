@@ -9,15 +9,12 @@ import { useRuleEntries } from './rule-entries/rule-entries-context';
 
 const noDescriptions: OptionDescriptions = {};
 
-export function useOptionDescriptions(
-  pluginId: string,
-  ids: readonly string[],
-): (id: string) => OptionDescription | undefined {
+export function useAnsweredOptionDescriptions(pluginId: string, ids: readonly string[]): OptionDescriptions | null {
   const host = usePluginHost();
   const { locale } = useLocale();
   const { text } = useMeasures();
   const entries = useRuleEntries() ?? undefined;
-  const [descriptions, setDescriptions] = useState(noDescriptions);
+  const [descriptions, setDescriptions] = useState<OptionDescriptions | null>(null);
   const key = ids.join(' ');
 
   useEffect(() => {
@@ -34,8 +31,9 @@ export function useOptionDescriptions(
     };
   }, [entries, host, key, locale, pluginId]);
 
-  const shown = useMemo<OptionDescriptions>(
+  return useMemo(
     () =>
+      descriptions &&
       Object.fromEntries(
         Object.entries(descriptions).map(([id, description]) => [
           id,
@@ -50,6 +48,13 @@ export function useOptionDescriptions(
       ),
     [descriptions, text],
   );
+}
 
-  return (id) => shown[id];
+export function useOptionDescriptions(
+  pluginId: string,
+  ids: readonly string[],
+): (id: string) => OptionDescription | undefined {
+  const descriptions = useAnsweredOptionDescriptions(pluginId, ids);
+
+  return (id) => descriptions?.[id];
 }

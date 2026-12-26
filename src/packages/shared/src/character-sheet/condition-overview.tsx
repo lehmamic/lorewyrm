@@ -12,6 +12,7 @@ import {
   ToggleTile,
 } from '@lorewyrm/design-system';
 
+import { EntryName } from '../links/entry-name';
 import { PluginIcon } from '../rule-engine/plugin-icon';
 import { OfferStatus } from '../rule-engine/rule-entries/use-offered-entries';
 import { OverviewGrid, OverviewRoot } from './condition-overview.styled';
@@ -21,9 +22,10 @@ type ConditionOverviewProps = {
   catalog: ConditionCatalog;
   held: readonly HeldCondition[];
   onChange: (entryId: string, level: number) => void;
+  explains: boolean;
 };
 
-export function ConditionOverview({ catalog, held, onChange }: ConditionOverviewProps) {
+export function ConditionOverview({ catalog, held, onChange, explains }: ConditionOverviewProps) {
   const { t, i18n } = useLingui();
   const [heldAtOpening] = useState(() => held.map(({ condition }) => condition.id));
   const heldById = new Map(held.map((one) => [one.condition.id, one]));
@@ -81,7 +83,13 @@ export function ConditionOverview({ catalog, held, onChange }: ConditionOverview
                     )
                   }
                 >
-                  {name}
+                  {explains ? (
+                    <EntryName entryId={id} as="label">
+                      {name}
+                    </EntryName>
+                  ) : (
+                    name
+                  )}
                 </ToggleTile>
               </li>
             );

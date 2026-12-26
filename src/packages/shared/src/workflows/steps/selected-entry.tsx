@@ -14,7 +14,14 @@ import {
 } from '@lorewyrm/design-system';
 import type { PluginPack } from '@lorewyrm/plugin-api';
 
+import { EntryCard } from '../../compendium/entry-card.styled';
 import { EntryFacts } from '../../compendium/entry-facts';
+import { EntryName } from '../../links/entry-name';
+import { LinkKind } from '../../links/link-kind';
+import { LinkScope } from '../../links/link-scope';
+import { OpenEntryWithoutText } from '../../links/open-entry-without-text';
+import { PluginText } from '../../links/plugin-text';
+import { NotAvailable } from '../../links/summary-text';
 import { MarkdownText } from '../../markdown/markdown-text';
 import { useMeasures } from '../../measures/use-measures';
 import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
@@ -23,7 +30,25 @@ import { useRuleEntryImage } from '../../rule-engine/rule-entries/use-rule-entry
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
+import { EntryDetailsButton } from '../entry-details-button';
 import { SelectedEntryImage, SelectedEntryRoot } from './selected-entry.styled';
+
+type FeatureTextProps = { entryId: string; text: string | undefined; isOpen: boolean };
+
+function FeatureText({ entryId, text, isOpen }: FeatureTextProps) {
+  if (!isOpen) {
+    return <NotAvailable />;
+  }
+  return text ? (
+    <LinkScope self={{ kind: LinkKind.Compendium, id: entryId }}>
+      <MarkdownText>{text}</MarkdownText>
+    </LinkScope>
+  ) : (
+    <EntryCard>
+      <OpenEntryWithoutText id={entryId} />
+    </EntryCard>
+  );
+}
 
 type EntryFeaturesProps = { entryIds: readonly string[]; label: string; pack: PluginPack };
 
@@ -31,11 +56,19 @@ function EntryFeatures({ entryIds, label, pack }: EntryFeaturesProps) {
   const localize = useLocalize();
   const measures = useMeasures();
   const find = useFindEntry(pack);
+  const ruleEntries = useRuleEntries();
   useLoadRuleEntries(entryIds);
   const features = entryIds.flatMap((id) => {
     const entry = find(id);
-    return entry?.description
-      ? [{ id, name: localize(entry.name), text: measures.text(localize(entry.description)) }]
+    return entry
+      ? [
+          {
+            id,
+            name: localize(entry.name),
+            text: entry.description && measures.text(localize(entry.description)),
+            isOpen: ruleEntries?.find(id)?.isOpen ?? true,
+          },
+        ]
       : [];
   });
 
@@ -44,11 +77,16 @@ function EntryFeatures({ entryIds, label, pack }: EntryFeaturesProps) {
   }
   return (
     <Accordion type="multiple" aria-label={label}>
-      {features.map(({ id, name, text }) => (
+      {features.map(({ id, name, text, isOpen }) => (
         <AccordionItem key={id} value={id}>
-          <AccordionTrigger>{name}</AccordionTrigger>
+          <AccordionTrigger>
+            <EntryName entryId={id} as="label">
+              {name}
+            </EntryName>
+          </AccordionTrigger>
           <AccordionContent role="group">
-            <MarkdownText>{text}</MarkdownText>
+            <FeatureText entryId={id} text={text} isOpen={isOpen} />
+            <EntryDetailsButton entryId={id} name={name} />
           </AccordionContent>
         </AccordionItem>
       ))}
@@ -74,7 +112,7 @@ export function SelectedEntry({ entryId, pack, pluginId }: SelectedEntryProps) {
   return (
     <SelectedEntryRoot aria-labelledby={headingId}>
       <Heading level={3} size={HeadingSize.Small} id={headingId}>
-        {name}
+        <EntryName entryId={entryId}>{name}</EntryName>
       </Heading>
       {!isOpen && (
         <Alert
@@ -85,14 +123,21 @@ export function SelectedEntry({ entryId, pack, pluginId }: SelectedEntryProps) {
       )}
       {image && <SelectedEntryImage src={image} alt={found?.image?.alt ?? ''} loading="lazy" />}
       {isOpen && described?.facts && (
-        <EntryFacts facts={described.facts.map(({ label, text }) => ({ label, value: text }))} />
+        <EntryFacts
+          facts={described.facts.map(({ label, text }) => ({
+            label,
+            value: <PluginText self={entryId}>{text}</PluginText>,
+          }))}
+        />
       )}
       {isOpen && described?.features && (
         <EntryFeatures entryIds={described.features} label={t`What ${name} brings`} pack={pack} />
       )}
       {isOpen && description && (
         <Expandable key={entryId} moreLabel={t`Show more`} lessLabel={t`Show less`}>
-          <MarkdownText>{description}</MarkdownText>
+          <LinkScope self={{ kind: LinkKind.Compendium, id: entryId }}>
+            <MarkdownText>{description}</MarkdownText>
+          </LinkScope>
         </Expandable>
       )}
     </SelectedEntryRoot>

@@ -7,12 +7,13 @@ import type { Entry } from '@lorewyrm/plugin-api';
 import { useFindAddition } from '../../characters/additions-context';
 import type { EntryFact } from '../../compendium/entry-fact';
 import { splitDescription } from '../../compendium/split-description';
+import { EntryName } from '../../links/entry-name';
+import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
 import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
 import type { Localize } from '../../rule-engine/use-localize';
-import { EntryDetailsButton } from '../../workflows/entry-details-button';
 import { shownEntries, type ShownEntry } from '../sheet-content';
-import { EntryGroup, EntryList, EntryName, EntryNote, EntryRow, FieldLabel } from '../sheet-field.styled';
+import { EntryGroup, EntryList, EntryName as NameCell, EntryNote, EntryRow, FieldLabel } from '../sheet-field.styled';
 import { Labelled } from './labelled';
 import { SheetTable } from './sheet-table';
 import { missingValue, type WidgetProps } from './widget-props';
@@ -50,17 +51,15 @@ export function EntriesWidget(props: WidgetProps) {
     const addition = findAddition(id);
     return (
       <>
-        {entryName}
+        {entry ? <EntryName entryId={id}>{entryName}</EntryName> : entryName}
         {owned?.quantity !== undefined && owned.quantity > 1 && <span>×{owned.quantity}</span>}
         {owned?.as === 'equipped' && <Badge tone={Tone.Accent}>{t`Equipped`}</Badge>}
         {addition && <Badge tone={Tone.Dm}>{addition.origin}</Badge>}
-        {isLocked ? (
+        {isLocked && (
           <Badge>
             <Lock aria-hidden />
             {t`Book not available`}
           </Badge>
-        ) : (
-          !isDense && entry?.description && <EntryDetailsButton entryId={id} name={entryName} />
         )}
         {addition?.note && <EntryNote>{addition.note}</EntryNote>}
       </>
@@ -82,10 +81,17 @@ export function EntriesWidget(props: WidgetProps) {
           rows={shown.map((entry, index) => ({
             id: entry.id,
             cells: [
-              <EntryName key="name">{row(entry)}</EntryName>,
-              ...columns.map(
-                (column) => facts[index]!.find(({ label }) => isSameFact(label, column))?.value ?? missingValue,
-              ),
+              <NameCell key="name">{row(entry)}</NameCell>,
+              ...columns.map((column) => {
+                const fact = facts[index]!.find(({ label }) => isSameFact(label, column));
+                return fact ? (
+                  <PluginText key={column} self={entry.id}>
+                    {fact.value}
+                  </PluginText>
+                ) : (
+                  missingValue
+                );
+              }),
             ],
           }))}
         />

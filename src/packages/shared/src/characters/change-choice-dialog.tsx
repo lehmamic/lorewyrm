@@ -35,6 +35,7 @@ import type { changeChoiceDialogQuery } from './__generated__/changeChoiceDialog
 import { ChangeChoiceContent } from './change-choice-dialog.styled';
 import { ChoiceDialog } from './choice-dialog';
 import { ChoiceForm } from './choice-dialog.styled';
+import { DialogDetails } from './dialog-details';
 
 type ChangeChoiceDialogProps = Pick<LoadedRules, 'pack' | 'pluginId'> & {
   characterId: string;
@@ -196,7 +197,9 @@ export function ChangeChoiceDialog(props: ChangeChoiceDialogProps) {
       onClose={onClose}
       onReturnFocus={onReturnFocus}
     >
-      <ChangeChoiceLoader {...props} />
+      <DialogDetails>
+        <ChangeChoiceLoader {...props} />
+      </DialogDetails>
     </ChoiceDialog>
   );
 }

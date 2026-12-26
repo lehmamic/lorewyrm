@@ -1,11 +1,12 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useReducer } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 import type { CharacterDraft, Choice, ChoiceState, Entry, OptionDescriptions, PluginPack } from '@lorewyrm/plugin-api';
 
+import { type CompendiumPeek, CompendiumPeekContext } from '../../compendium/compendium-peek-context';
 import { PluginHostProvider } from '../../rule-engine/plugin-host-context';
 import { Providers } from '../../test/render-app';
 import { createTestPluginHost } from '../../test/test-plugin-host';
@@ -70,6 +71,7 @@ async function renderChoice(
   choice: Choice,
   {
     descriptions = {},
+    peek = null,
     ...options
   }: {
     initial?: Partial<CharacterDraft>;
@@ -78,6 +80,7 @@ async function renderChoice(
     nested?: Choice;
     extraEntries?: Entry[];
     descriptions?: OptionDescriptions;
+    peek?: CompendiumPeek | null;
   } = {},
 ) {
   let character!: CharacterDraft;
@@ -86,7 +89,9 @@ async function renderChoice(
       <PluginHostProvider
         createPluginHost={() => createTestPluginHost({ describeOptions: () => Promise.resolve(descriptions) })}
       >
-        <Harness choice={choice} {...options} onState={(next) => (character = next)} />
+        <CompendiumPeekContext value={peek}>
+          <Harness choice={choice} {...options} onState={(next) => (character = next)} />
+        </CompendiumPeekContext>
       </PluginHostProvider>
     </Providers>,
   );
@@ -215,6 +220,30 @@ describe('ChoiceField', () => {
     await user.click(screen.getByRole('radio', { name: 'Long rest' }));
 
     expect(selection()).toEqual({ options: ['long'] });
+  });
+
+  it.each([1, 2])('leads to the entries of an option that is named by them in a pick of %i', async (count) => {
+    const open = vi.fn();
+    const grant = (name: string, quantity = 1) => ({ type: 'entry' as const, entry: `demo:skill:${name}`, quantity });
+    const { user } = await renderChoice(
+      {
+        id: 'pack',
+        type: 'pick',
+        count,
+        options: [
+          { id: 'two', label: { en: 'Arcana ×2' }, grants: [grant('arcana', 2)] },
+          { id: 'both', label: { en: 'History, Insight' }, grants: [grant('history'), grant('insight')] },
+        ],
+      },
+      { peek: { campaignId: null, open } },
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Details of Arcana ×2' }));
+    expect(open).toHaveBeenLastCalledWith('demo:skill:arcana');
+    await user.click(screen.getByRole('button', { name: 'History' }));
+    expect(open).toHaveBeenLastCalledWith('demo:skill:history');
+    await user.click(screen.getByRole('button', { name: 'Insight' }));
+    expect(open).toHaveBeenLastCalledWith('demo:skill:insight');
   });
 
   it('assigns the numbers of a pattern to targets', async () => {

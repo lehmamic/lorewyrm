@@ -7,6 +7,7 @@ A player builds a cleric with the free rules only, chooses cantrips and spells, 
 - `spells-open-points` names a choice that is left open at the class.
 - `spells-choose` chooses cantrips and spells of the class and of a feat.
 - `spells-details` shows a spell beside the page while it is chosen.
+- `spells-linked-word` opens the details from a linked word inside an option without choosing it, while a click on the name chooses.
 - `spells-values` calculates scores, saving throws and skills.
 - `spells-print` prints the sheet and the spell cards in English and German, on A4 and Letter.
 - `spells-level-up` gains level 2 with `Channel Divinity` and a new spell.
@@ -98,11 +99,17 @@ text complementary "Tool: Details" "bless up to three creatures"
 shot spell-details
 click in complementary "Tool: Details" button "Close"
 gone complementary "Tool: Details"
+click first button ="Concentration"
+see in complementary "Tool: Details" h2 "Concentration"
+unchecked first checkbox /^Guidance/
+click in complementary "Tool: Details" button "Close"
+gone complementary "Tool: Details"
 click first checkbox /^Light/
 click first checkbox /^Sacred Flame/
 click first checkbox /^Thaumaturgy/
 click checkbox /^Bless/
-click checkbox /^Cure Wounds/
+click first text ="Cure Wounds"
+checked checkbox /^Cure Wounds/
 click checkbox /^Guiding Bolt/
 click checkbox /^Healing Word/
 click last checkbox /^Guidance/

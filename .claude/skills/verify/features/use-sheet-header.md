@@ -6,6 +6,7 @@ point card with its dice, what takes its place at 0, the rests and the most impo
 ## Sub-features
 
 - `header-overview` shows name, identity, level bar, card, rests, core values and conditions in one window of 1280 x 800.
+- `header-names` links the entries of the rule system in the line that says who the character is, also when it has no compendium.
 - `header-hit-points` takes damage, temporary points first, heals and changes the maximum.
 - `header-at-zero` replaces the card at 0, and a switch changes between the two by hand.
 - `header-rests` takes each rest of the rule system, with undo.
@@ -66,6 +67,12 @@ goto /characters
 click link "Ivo Reedbank"
 text region "Who you are" "Reedfolk · Lamplighter of the Salt Road · Level 1"
 text region "Growth" "0 of 10 XP"
+see in region "Who you are" button ="Reedfolk"
+click in region "Who you are" button ="Lamplighter"
+see in complementary "Tool: Details" h2 "Lamplighter"
+click in complementary "Tool: Details" button "Close"
+gone complementary "Tool: Details"
+see in region "Who you are" button ="Salt Road"
 click button "Add a condition"
 see dialog "Conditions"
 unpressed button ="Soaked"

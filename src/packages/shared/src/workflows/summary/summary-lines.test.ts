@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+
+import type { CharacterDraft, PluginPack, StepOptions, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
+
+import { type SummaryContext, summaryEntryIds } from './summary-lines';
+
+const step: WorkflowStep = {
+  id: 'story',
+  kind: 'choices',
+  label: { en: 'Story' },
+  choices: [
+    {
+      id: 'omen',
+      type: 'table',
+      dice: ['1d2'],
+      rows: [
+        { when: [1], result: { id: 'demo:omen:storm' } },
+        { when: [2], result: { id: 'demo:omen:calm' } },
+      ],
+    },
+    { id: 'crafts', type: 'pick', count: 1, from: { types: ['craft'] } },
+  ],
+};
+const workflow: Workflow = { id: 'create', kind: 'create', label: { en: 'Create' }, steps: [step] };
+const pack: PluginPack = { entries: [] };
+
+function idsOf(options: StepOptions, choices: CharacterDraft['choices'] = {}) {
+  const context: SummaryContext = {
+    workflow,
+    character: { systemId: 'demo', values: {}, choices, entries: [] },
+    pack,
+    find: () => null,
+    localize: (text) => text.en,
+    measures: { system: 'metric', text: (text) => text, labelled: (labelled) => labelled },
+    additionOriginOf: () => undefined,
+  };
+  return summaryEntryIds([step], { [step.id]: { options, hasFailed: false } }, context);
+}
+
+describe('summaryEntryIds', () => {
+  it('asks for what is already owned, by a choice and by the offer', () => {
+    const owned = (id: string) => [{ id, label: 'Known', origin: 'Guild' }];
+
+    expect(
+      idsOf({
+        states: { 'create#crafts': { owned: owned('demo:craft:rope-work') } },
+        offer: { owned: owned('demo:item:coat') },
+      }),
+    ).toEqual(['demo:craft:rope-work', 'demo:item:coat']);
+  });
+
+  it('asks for the result of a table, but not for one that is no entry', () => {
+    expect(idsOf({}, { 'create#omen': { options: ['demo:omen:storm'] } })).toEqual(['demo:omen:storm']);
+    expect(idsOf({}, { 'create#omen': { options: ['plain'] } })).toEqual([]);
+  });
+});

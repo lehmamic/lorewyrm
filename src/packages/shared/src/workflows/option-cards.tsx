@@ -1,5 +1,7 @@
 import { ChoiceCard, ChoiceCardGroup } from '@lorewyrm/design-system';
 
+import { EntryName } from '../links/entry-name';
+import { TextParts } from '../links/text-parts';
 import { ChoiceColumns } from './choices/choice-field.styled';
 import { EntryDetailsButton } from './entry-details-button';
 import { OptionGroups } from './option-groups';
@@ -15,18 +17,28 @@ type OptionCardsProps = {
   onSelect: (id: string) => void;
 };
 
+export function OptionName({ option: { entryId, label } }: { option: Pick<StepOption, 'entryId' | 'label'> }) {
+  return entryId ? (
+    <EntryName entryId={entryId} as="label">
+      {label}
+    </EntryName>
+  ) : (
+    label
+  );
+}
+
 function Card({ option }: { option: StepOption }) {
   return (
     <OptionRow>
       <ChoiceCard
         value={option.id}
-        title={option.label}
-        description={option.description}
+        title={<OptionName option={option} />}
+        description={option.description && <TextParts parts={option.description} self={option.entryId} />}
         image={option.image}
         lockedReason={option.lockedReason}
         choosesOnFocus={!option.confirm}
       />
-      {option.hasDetails && <EntryDetailsButton entryId={option.id} name={option.label} />}
+      {option.entryId && <EntryDetailsButton entryId={option.entryId} name={option.label} />}
     </OptionRow>
   );
 }

@@ -13,6 +13,7 @@ A player plays from the sheet: hit points, resources, conditions and items are k
 - `level-up` walks through hit points and new features.
 - `character-status` retires a character, with undo.
 - `play-private` keeps the sheet from other people.
+- `play-entry-names` opens the details of an entry from its name, with a finger on a phone.
 
 ## How to get to it (user POV)
 
@@ -107,6 +108,29 @@ keep bruna myCharacters "Bruna Wick" id
 mcp list_my_characters
 answer /"level":\s*2/
 keep brunaPlain "Bruna Wick" id
+```
+
+- **Names with a finger.** On a phone the name of a weapon is 44 px high, also in the first row of the attacks and in a list that wraps, and a tap opens its details, which say what the card says elsewhere.
+
+```steps player
+touch on
+size 390 844
+reload
+see h1 "Bruna Wick"
+click tab "Actions"
+scroll table "Attacks"
+tappable first button ="Greatsword"
+click first button ="Greatsword"
+see in dialog "Details" h2 "Greatsword"
+see in dialog "Details" text /^2d6 slashing · /
+shot phone-name-details
+click in dialog "Details" button ="Close"
+gone dialog "Details"
+click tab "Features"
+tappable button ="Simple Weapons"
+tappable button ="Medium Armor"
+size 1440 900
+touch off
 ```
 
 - **Not visible to others.** The admin is no owner and shares no campaign with the character.

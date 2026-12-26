@@ -1,10 +1,11 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 import { type CharacterDraft, type Entry, type PluginBundle, pluginKey, type SheetField } from '@lorewyrm/plugin-api';
 
+import { type CompendiumPeek, CompendiumPeekContext } from '../compendium/compendium-peek-context';
 import { Locale } from '../i18n/locale';
 import type { PluginHost } from '../rule-engine/plugin-host';
 import { PluginHostProvider } from '../rule-engine/plugin-host-context';
@@ -36,15 +37,19 @@ const runner: CharacterDraft = {
   entries: [],
 };
 
+type RenderOptions = { locale?: Locale; host?: Partial<PluginHost>; peek?: CompendiumPeek | null };
+
 function renderSheet(
   bundle: PluginBundle,
   character: CharacterDraft,
-  { locale = Locale.English, host }: { locale?: Locale; host?: Partial<PluginHost> } = {},
+  { locale = Locale.English, host, peek = null }: RenderOptions = {},
 ) {
   return render(
     <Providers locale={locale}>
       <PluginHostProvider createPluginHost={() => createTestPluginHost([bundle], host)}>
-        <CharacterSheet pack={bundle.pack} pluginId={pluginKey(bundle.manifest)} character={character} />
+        <CompendiumPeekContext value={peek}>
+          <CharacterSheet pack={bundle.pack} pluginId={pluginKey(bundle.manifest)} character={character} />
+        </CompendiumPeekContext>
       </PluginHostProvider>
     </Providers>,
   );
@@ -250,6 +255,17 @@ describe('CharacterSheet', () => {
     expect(screen.queryByText(/Fuß/)).not.toBeInTheDocument();
   });
 
+  it('shows the measures of a section text in metric units', async () => {
+    const bundle = testBundle('mausritter');
+    const [first, ...others] = bundle.pack.sheet!.sections;
+    const described = { ...first!, description: { en: 'Reach 30 feet', de: 'Reichweite 30 Fuß' } };
+    renderSheet({ ...bundle, pack: { ...bundle.pack, sheet: { sections: [described, ...others] } } }, mouse, {
+      locale: Locale.German,
+    });
+
+    expect(await screen.findByText('Reichweite 9 Meter')).toBeInTheDocument();
+  });
+
   it('keeps the measures a player wrote', async () => {
     const bundle = withFields(testBundleWithPackEntries('dnd-2024'), [
       { id: 'speed', widget: 'stat', bind: 'values.speed.walk' },
@@ -264,6 +280,21 @@ describe('CharacterSheet', () => {
 
     expect(await screen.findByText('Bewegungsrate (m)')).toBeInTheDocument();
     expect(screen.getByText('I am 6 feet tall')).toBeInTheDocument();
+  });
+
+  it('names the items in the slots with their details, the quantity beside the name', async () => {
+    const user = userEvent.setup();
+    const open = vi.fn();
+    const stacked: CharacterDraft = {
+      ...mouse,
+      entries: [...mouse.entries, { id: 'mausritter:item:shield', slot: 'pack', quantity: 2 }],
+    };
+    renderSheet(testBundle('mausritter'), stacked, { peek: { campaignId: null, open } });
+
+    const slots = await screen.findByRole('group', { name: 'Slots' });
+    await user.click(within(slots).getByRole('button', { name: 'Heavy weapon' }));
+    expect(open).toHaveBeenCalledWith('mausritter:item:heavy-weapon');
+    expect(within(slots).getByRole('button', { name: 'Shield' }).closest('li')).toHaveTextContent('Shield ×2');
   });
 
   it('shows the slots of a mouse and marks overfull ones', async () => {

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { CharacterDraft, Choice, ChoiceSelection, Entry, PluginPack } from '@lorewyrm/plugin-api';
 
-import { selectionText } from './selection-text';
+import { partsText } from '../../links/text-part';
+import { selectionParts } from './selection-text';
 
 const entries: Record<string, Entry> = {
   'test:item:rope': { id: 'test:item:rope', type: 'item', name: { en: 'Rope' } },
@@ -14,8 +15,12 @@ const pack = {
 } as unknown as PluginPack;
 
 function textOf(choice: Choice, selection?: ChoiceSelection, values: CharacterDraft['values'] = {}) {
+  return partsText(partsOf(choice, selection, values));
+}
+
+function partsOf(choice: Choice, selection?: ChoiceSelection, values: CharacterDraft['values'] = {}) {
   const choices: CharacterDraft['choices'] = selection ? { key: selection } : {};
-  return selectionText(choice, 'key', {
+  return selectionParts(choice, 'key', {
     character: { systemId: 'test', values, choices, entries: [] },
     pack,
     find: (id) => entries[id] ?? null,
@@ -68,6 +73,18 @@ describe('selectionText', () => {
     expect(textOf(gear, { options: ['a'] })).toBe('Package A: Torch ×2, 8 GP');
     expect(textOf(gear, { options: ['rope'] })).toBe('Rope');
     expect(textOf(gear, { options: ['plain', 'gone'] })).toBe('plain, gone');
+  });
+
+  it('keeps the id of every entry, also inside a package', () => {
+    expect(partsOf(gear, { options: ['a', 'rope'] })).toEqual([
+      { kind: 'text', text: 'Package A: ' },
+      { kind: 'entry', entryId: 'test:item:torch', text: 'Torch' },
+      { kind: 'text', text: ' ×2' },
+      { kind: 'text', text: ', ' },
+      { kind: 'text', text: '8 GP' },
+      { kind: 'text', text: ', ' },
+      { kind: 'entry', entryId: 'test:item:rope', text: 'Rope' },
+    ]);
   });
 
   it('names picked entries and falls back to the id', () => {

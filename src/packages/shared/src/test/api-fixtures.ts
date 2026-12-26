@@ -702,6 +702,7 @@ export function createFixtureApi({
           pageInfo: { __typename: 'PageInfo', endCursor: null, hasNextPage: false },
         },
         compendiumFilters: compendiumQueries(compendium)(name, variables).compendiumFilters,
+        compendiumLinkTargets: campaign?.compendiumLinkTargets ?? [],
         compendiumEntriesByIds: compendium.filter((entry) =>
           [entry.id, ...entry.replacedIds].some((id) => (variables.ids as string[] | undefined)?.includes(id)),
         ),

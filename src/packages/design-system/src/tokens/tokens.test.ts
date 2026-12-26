@@ -102,6 +102,19 @@ describe('design tokens', () => {
     },
   );
 
+  it.each(['dark', 'light'])('keeps text and links readable on a chosen or hovered option in %s mode', (theme) => {
+    const block = blockFor(colorCss, `:root[data-theme='${theme}']`);
+    const [red, green, blue, share] = (/--accent-soft: rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)/.exec(block) ?? [])
+      .slice(1)
+      .map(Number);
+    const chosen = mix([red, green, blue], resolveColor(block, '--surface'), share);
+
+    for (const text of ['--text-2', '--accent-text']) {
+      expect(contrast(resolveColor(block, text), chosen)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(resolveColor(block, text), resolveColor(block, '--hover'))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it('only references tokens that are defined', () => {
     const undefinedReferences = sources.flatMap(({ path, content }) =>
       [...content.matchAll(/var\((--[a-z0-9-]+)/g)]

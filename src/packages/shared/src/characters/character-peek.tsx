@@ -4,8 +4,9 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 import { AvatarSize } from '@lorewyrm/design-system';
 
 import { CharacterSheet } from '../character-sheet/character-sheet';
-import { OwnBooksContext } from '../compendium/own-books-context';
+import { BookScopeContext, bookScopeOf } from '../compendium/book-scope';
 import { useLocale } from '../i18n/locale-provider';
+import { CharacterLinkIndex } from '../links/character-link-index';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import { PeekFrame, PeekNotFound } from '../links/peek-frame';
@@ -113,15 +114,22 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
                     campaignId={characterCampaignId}
                     onlyAssigned={!character.viewerIsOwner}
                     pack={rules.pack}
+                    pluginId={rules.pluginId}
                     replacedEntries={rules.replacedEntries}
                   >
-                    <OwnBooksContext value={character.viewerIsOwner}>
-                      <PassDetailsScope campaignId={characterCampaignId}>
-                        <AdditionsProvider value={character.additions}>
-                          <CharacterSheet {...rules} character={values} stored={stored} headingLevel={3} />
-                        </AdditionsProvider>
-                      </PassDetailsScope>
-                    </OwnBooksContext>
+                    <BookScopeContext value={bookScopeOf(character.viewerIsOwner)}>
+                      <CharacterLinkIndex
+                        systemId={character.ruleSystem.id}
+                        campaignId={characterCampaignId}
+                        pack={rules.pack}
+                      >
+                        <PassDetailsScope campaignId={characterCampaignId}>
+                          <AdditionsProvider value={character.additions}>
+                            <CharacterSheet {...rules} character={values} stored={stored} headingLevel={3} />
+                          </AdditionsProvider>
+                        </PassDetailsScope>
+                      </CharacterLinkIndex>
+                    </BookScopeContext>
                   </RuleEntriesProvider>
                 )
               }

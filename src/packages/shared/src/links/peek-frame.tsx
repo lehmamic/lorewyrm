@@ -11,14 +11,15 @@ import { SideToolHeader } from '../side-tools/side-tool-header';
 
 export function PeekFrame({ title, path, children }: { title: ReactNode; path: string | null; children: ReactNode }) {
   const { t } = useLingui();
-  const { onLeave } = useSideToolFrame();
+  const { onLeave, staysHere } = useSideToolFrame();
 
   return (
     <>
       <SideToolHeader
         title={title}
         actions={
-          path && (
+          path &&
+          !staysHere && (
             <Button asChild size={ControlSize.Small}>
               <Link to={path} onClick={(event) => isPlainClick(event) && onLeave?.()}>
                 {t`Open`}

@@ -14,6 +14,8 @@ const directories = {
   mausritter: 'src/packages/plugin-api/fixtures/plugins/mausritter',
   'reed-ferry': 'src/packages/plugin-api/fixtures/plugins/reed-ferry',
   'cinder-watch': 'src/packages/plugin-api/fixtures/plugins/cinder-watch',
+  'lantern-guild': 'src/packages/plugin-api/fixtures/plugins/lantern-guild',
+  tidewardens: 'src/packages/plugin-api/fixtures/plugins/tidewardens',
   'shadowrun-6': 'src/packages/plugin-api/fixtures/plugins/shadowrun-6',
 };
 

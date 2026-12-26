@@ -15,6 +15,7 @@ type RuleEntriesProviderProps = {
   onlyAssigned?: boolean;
   onlyUnlocked?: boolean;
   pack: PluginPack;
+  pluginId?: string | null;
   replacedEntries: readonly ReplacedEntry[];
   children: ReactNode;
 };
@@ -25,6 +26,7 @@ export function RuleEntriesProvider({
   onlyAssigned = false,
   onlyUnlocked = false,
   pack,
+  pluginId = null,
   replacedEntries,
   children,
 }: RuleEntriesProviderProps) {
@@ -41,8 +43,9 @@ export function RuleEntriesProvider({
         byIds: (ids) => loadRuleEntriesByIds(environment, scope, ids),
       },
       replaced,
+      pluginId,
     );
-  }, [campaignId, environment, locale, onlyAssigned, onlyUnlocked, pack, replacedKey, systemId]);
+  }, [campaignId, environment, locale, onlyAssigned, onlyUnlocked, pack, pluginId, replacedKey, systemId]);
 
   return <RuleEntriesContext value={entries}>{children}</RuleEntriesContext>;
 }

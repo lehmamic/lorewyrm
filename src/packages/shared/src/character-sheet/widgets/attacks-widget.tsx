@@ -2,6 +2,8 @@ import { useLingui } from '@lingui/react/macro';
 
 import { Text } from '@lorewyrm/design-system';
 
+import { EntryName } from '../../links/entry-name';
+import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
 import { isImpossible } from '../roll-circumstance';
 import { RollMark } from '../roll-mark';
@@ -25,13 +27,23 @@ export function AttacksWidget(props: WidgetProps) {
       rows={attacks.map((attack) => ({
         id: attack.id,
         cells: [
-          attack.label ?? attack.id,
+          attack.entry ? (
+            <EntryName key="name" entryId={attack.entry}>
+              {attack.label ?? attack.id}
+            </EntryName>
+          ) : (
+            (attack.label ?? attack.id)
+          ),
           <RollOutcome key="attack">
             <RollText>{isImpossible(attack.circumstance) ? missingValue : attack.text}</RollText>
             <RollMark circumstance={attack.circumstance} />
           </RollOutcome>,
           (!isImpossible(attack.circumstance) && attack.damage?.map(({ text }) => text).join(' + ')) || missingValue,
-          attack.notes ? measures.text(attack.notes) : null,
+          attack.notes ? (
+            <PluginText key="notes" self={attack.entry}>
+              {measures.text(attack.notes)}
+            </PluginText>
+          ) : null,
         ],
       }))}
     />

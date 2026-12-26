@@ -4,6 +4,8 @@ export type SideToolFrame = {
   goBack?: (() => void) | null;
   goForward?: (() => void) | null;
   onLeave?: () => void;
+  close?: () => void;
+  staysHere?: boolean;
 };
 
 export const SideToolFrameContext = createContext<SideToolFrame>({});

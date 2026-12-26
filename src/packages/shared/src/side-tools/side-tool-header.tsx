@@ -17,7 +17,7 @@ function StepButton({ label, icon, onStep }: StepButtonProps) {
 
 export function SideToolHeader({ title, actions }: { title: ReactNode; actions?: ReactNode }) {
   const { t } = useLingui();
-  const { goBack, goForward } = useSideToolFrame();
+  const { goBack, goForward, close: closeFrame } = useSideToolFrame();
   const { isSheet, close } = useSideTools();
   const start = (goBack !== undefined || goForward !== undefined) && (
     <>
@@ -29,7 +29,12 @@ export function SideToolHeader({ title, actions }: { title: ReactNode; actions?:
   );
 
   return (
-    <ToolPanelHeader start={start} actions={actions} closeLabel={t`Close`} onClose={isSheet ? undefined : close}>
+    <ToolPanelHeader
+      start={start}
+      actions={actions}
+      closeLabel={t`Close`}
+      onClose={closeFrame ?? (isSheet ? undefined : close)}
+    >
       <ToolPanelTitle>{title}</ToolPanelTitle>
     </ToolPanelHeader>
   );

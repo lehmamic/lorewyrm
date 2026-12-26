@@ -43,7 +43,14 @@ import { PluginDisplay } from '../../plugin-display/plugin-display';
 import { usePrintCommand } from '../../print/use-print-command';
 import { characterPrintPath, characterSpellsPrintPath } from '../../routing/app-path';
 import { campaignNpcsPath, characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
-import { optionalParameter, type UrlSchema, urlSearchOf, useUrlState } from '../../routing/url-state';
+import {
+  optionalParameter,
+  textParameter,
+  UrlHistory,
+  type UrlSchema,
+  urlSearchOf,
+  useUrlState,
+} from '../../routing/url-state';
 import { RulesBoundary } from '../../rule-engine/rules-boundary';
 import { useRulePack } from '../../rule-engine/use-rule-pack';
 import { ResourceNotFound } from '../not-found/resource-not-found';
@@ -52,10 +59,20 @@ import { PageQueryBoundary } from '../page-query-boundary';
 import type { characterPageQuery, characterPageQuery$data } from './__generated__/characterPageQuery.graphql';
 import { AlertButtons, CharacterSummary } from './character-page.styled';
 
-const sheetSchema: UrlSchema<{ tab: string | null; actions: string | null; features: string | null }> = {
+type SheetAddress = {
+  tab: string | null;
+  actions: string | null;
+  features: string | null;
+  itemSearch: string;
+  items: string | null;
+};
+
+const sheetSchema: UrlSchema<SheetAddress> = {
   tab: optionalParameter('tab'),
   actions: optionalParameter('actions'),
   features: optionalParameter('features'),
+  itemSearch: textParameter('itemSearch'),
+  items: optionalParameter('items'),
 };
 
 type CharacterData = NonNullable<characterPageQuery$data['character']>;
@@ -73,7 +90,13 @@ function isReplacing({ kind, steps }: Workflow): boolean {
 function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDetailsProps) {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const [{ tab, actions: actionFilter, features: featureFilter }, change] = useUrlState(sheetSchema);
+  const [{ tab, actions: actionFilter, features: featureFilter, itemSearch, items: itemFilter }, change] =
+    useUrlState(sheetSchema);
+  const onItemSearchChange = useCallback(
+    (next: string) => change({ itemSearch: next }, { history: UrlHistory.Replace }),
+    [change],
+  );
+  const onItemFilterChange = (next: string | null) => change({ items: next });
   const onTabChange = (next: string | null) => change({ tab: next });
   const onActionFilterChange = (next: string | null) => change({ actions: next });
   const onFeatureFilterChange = (next: string | null) => change({ features: next });
@@ -262,6 +285,10 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                           onActionFilterChange={onActionFilterChange}
                           featureFilter={featureFilter}
                           onFeatureFilterChange={onFeatureFilterChange}
+                          itemSearch={itemSearch}
+                          onItemSearchChange={onItemSearchChange}
+                          itemFilter={itemFilter}
+                          onItemFilterChange={onItemFilterChange}
                         />
                       </Suspense>
                     ) : (
@@ -274,6 +301,10 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                         onActionFilterChange={onActionFilterChange}
                         featureFilter={featureFilter}
                         onFeatureFilterChange={onFeatureFilterChange}
+                        itemSearch={itemSearch}
+                        onItemSearchChange={onItemSearchChange}
+                        itemFilter={itemFilter}
+                        onItemFilterChange={onItemFilterChange}
                       />
                     )}
                     {character.state && <CharacterAdditions character={character} pack={rules.pack} />}

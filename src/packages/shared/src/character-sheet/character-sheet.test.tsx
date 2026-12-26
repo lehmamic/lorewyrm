@@ -125,7 +125,7 @@ describe('CharacterSheet', () => {
     await user.click(screen.getByRole('tab', { name: 'Actions' }));
     await user.keyboard('{ArrowRight}{Enter}');
     expect(screen.getByRole('tab', { name: 'Inventory' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('list', { name: 'Items' })).toHaveTextContent('Chain Mail · Equipped');
+    expect(screen.getByRole('row', { name: /Chain Mail/ })).toHaveTextContent('Equipped');
     expect(screen.getByRole('region', { name: 'Coins' })).toHaveTextContent(/Platinum.*Gold.*Electrum.*Silver.*Copper/);
 
     await user.keyboard('{End}{Enter}');
@@ -271,7 +271,7 @@ describe('CharacterSheet', () => {
     );
 
     await user.click(await screen.findByRole('tab', { name: 'Inventory' }));
-    const weapons = screen.getByRole('list', { name: 'Items' });
+    const weapons = screen.getByRole('table', { name: 'Equipment' });
     expect(weapons).toHaveTextContent('test-club');
     expect(weapons).not.toHaveTextContent('test-pike');
     await user.click(screen.getByRole('tab', { name: 'Background' }));

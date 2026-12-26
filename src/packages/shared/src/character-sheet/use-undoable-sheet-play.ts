@@ -3,16 +3,17 @@ import { useMemo } from 'react';
 import type { CharacterPlay } from '@lorewyrm/plugin-api';
 
 import { useUndoToast } from '../feedback/use-undo-toast';
-import { inversePatch, type PlayPatch } from './merge-patch';
+import { inversePatch, type PatchOf, type PlayPatch } from './merge-patch';
 import type { SheetPlay, UndoableChange } from './sheet-play';
 
 type UndoableSheetPlay = {
   values: CharacterPlay;
   isFrozen: boolean;
   save: (patch: PlayPatch) => Promise<boolean>;
+  changeCurrent: (patchOf: PatchOf) => void;
 };
 
-export function useUndoableSheetPlay({ values, isFrozen, save }: UndoableSheetPlay): SheetPlay {
+export function useUndoableSheetPlay({ values, isFrozen, save, changeCurrent }: UndoableSheetPlay): SheetPlay {
   const showUndo = useUndoToast();
 
   return useMemo(
@@ -37,11 +38,15 @@ export function useUndoableSheetPlay({ values, isFrozen, save }: UndoableSheetPl
             description,
             onUndo: () => {
               onUndone?.();
-              void save(undoPatch);
+              if (typeof undoPatch === 'function') {
+                changeCurrent(undoPatch);
+              } else {
+                void save(undoPatch);
+              }
             },
           });
         }),
     }),
-    [isFrozen, save, showUndo, values],
+    [changeCurrent, isFrozen, save, showUndo, values],
   );
 }

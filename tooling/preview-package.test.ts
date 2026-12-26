@@ -114,9 +114,8 @@ describe('lorewyrm plugin preview of the built package', () => {
     await equip.click();
     await patient(abilities).toContainText(/Guard\s*13/);
 
-    await page.getByRole('button', { name: 'Add an item' }).click();
-    await page.getByRole('combobox', { name: /type a name/ }).fill('Rope');
-    await page.getByRole('option', { name: /Rope/ }).click();
+    await page.getByRole('textbox', { name: 'Name of your own item' }).fill('Rope');
+    await page.getByRole('button', { name: 'Add your own item' }).click();
     await remove.click();
     await patient(remove).toHaveCount(0);
     await page.getByRole('button', { name: 'Undo' }).click();

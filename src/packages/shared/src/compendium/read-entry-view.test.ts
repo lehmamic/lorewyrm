@@ -52,6 +52,20 @@ describe('readEntryView', () => {
     expect(factOf(fact, { value: 3 })).toBeNull();
   });
 
+  const currencies = [{ key: 'crown', label: { en: 'cr', de: 'Kr' } }];
+
+  it.each([
+    [{ amount: 75, currency: 'crown' }, '75 Kr'],
+    [{ amount: 0.5, currency: 'crown' }, '0.5 Kr'],
+    [{ amount: 75, currency: 'pearl' }, null],
+    [{ amount: '75', currency: 'crown' }, null],
+    [{ amount: 75 }, null],
+    [75, null],
+    ['75 cr', null],
+  ])('shows the price %j as %j', (value, expected) => {
+    expect(factOf({ format: 'price', currencies }, { value })).toBe(expected);
+  });
+
   it('adds a detail only to a value that exists', () => {
     expect(factOf({ detail: 'dice' }, { value: 9, dice: '2d8' })).toBe('9 (2d8)');
     expect(factOf({ detail: 'dice' }, { value: 9, dice: { count: 2 } })).toBe('9');

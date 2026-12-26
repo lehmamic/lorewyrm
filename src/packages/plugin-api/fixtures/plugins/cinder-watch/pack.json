@@ -687,8 +687,340 @@
         "de": "Du siehst, welche Glut noch lebt."
       },
       "tags": ["knack"]
+    },
+    {
+      "id": "cinder-watch:wear:soot-coat",
+      "type": "wear",
+      "name": {
+        "en": "Soot coat",
+        "de": "Russmantel"
+      },
+      "description": {
+        "en": "A thick coat that sparks slide off.",
+        "de": "Ein dicker Mantel, von dem Funken abgleiten."
+      },
+      "tags": ["coat"],
+      "data": {
+        "slot": "coat",
+        "cover": 2,
+        "weight": 6,
+        "price": {
+          "amount": 12,
+          "currency": "crown"
+        },
+        "singed": true
+      }
+    },
+    {
+      "id": "cinder-watch:wear:oilskin-coat",
+      "type": "wear",
+      "name": {
+        "en": "Oilskin coat",
+        "de": "Öltuchmantel"
+      },
+      "description": {
+        "en": "A light coat against the rain on the roofs.",
+        "de": "Ein leichter Mantel gegen den Regen auf den Dächern."
+      },
+      "tags": ["coat"],
+      "data": {
+        "slot": "coat",
+        "cover": 1,
+        "weight": 4,
+        "price": {
+          "amount": 8,
+          "currency": "crown"
+        },
+        "rainproof": true
+      }
+    },
+    {
+      "id": "cinder-watch:wear:brass-cap",
+      "type": "wear",
+      "name": {
+        "en": "Brass cap",
+        "de": "Messinghaube"
+      },
+      "description": {
+        "en": "A dented cap that keeps falling slate off your head.",
+        "de": "Eine verbeulte Haube, die fallenden Schiefer vom Kopf hält."
+      },
+      "tags": ["cap"],
+      "data": {
+        "slot": "cap",
+        "weight": 2,
+        "price": {
+          "amount": 30,
+          "currency": "bit"
+        }
+      }
+    },
+    {
+      "id": "cinder-watch:gear:hand-bell",
+      "type": "gear",
+      "name": {
+        "en": "Hand bell",
+        "de": "Handglocke"
+      },
+      "description": {
+        "en": "Small enough for one hand, loud enough for a street.",
+        "de": "Klein genug für eine Hand, laut genug für eine Gasse."
+      },
+      "tags": ["signal"],
+      "data": {
+        "givesAction": true,
+        "weight": 1,
+        "price": {
+          "amount": 4,
+          "currency": "crown"
+        },
+        "loud": true
+      }
+    },
+    {
+      "id": "cinder-watch:gear:iron-wedge",
+      "type": "gear",
+      "name": {
+        "en": "Iron wedge",
+        "de": "Eisenkeil"
+      },
+      "description": {
+        "en": "Holds a door open while the buckets pass.",
+        "de": "Hält eine Tür offen, während die Eimer durchgehen."
+      },
+      "tags": ["iron"],
+      "data": {
+        "weight": 0.5,
+        "price": {
+          "amount": 5,
+          "currency": "bit"
+        }
+      }
+    },
+    {
+      "id": "cinder-watch:supply:tar-rope",
+      "type": "supply",
+      "name": {
+        "en": "Tar rope",
+        "de": "Teerseil"
+      },
+      "description": {
+        "en": "A coil of rope that does not rot.",
+        "de": "Ein Seil, das nicht fault."
+      },
+      "data": {
+        "weight": 3,
+        "price": {
+          "amount": 2,
+          "currency": "crown"
+        }
+      }
+    },
+    {
+      "id": "cinder-watch:supply:lamp-wick",
+      "type": "supply",
+      "name": {
+        "en": "Lamp wick",
+        "de": "Lampendocht"
+      },
+      "description": {
+        "en": "A spare wick for the watch lantern.",
+        "de": "Ein Ersatzdocht für die Wachlaterne."
+      },
+      "data": {
+        "price": {
+          "amount": 1,
+          "currency": "bit"
+        }
+      }
     }
   ],
+  "entryViews": {
+    "wear": {
+      "groups": [
+        {
+          "id": "coat",
+          "label": {
+            "en": "Coat",
+            "de": "Mantel"
+          },
+          "tags": ["coat"]
+        },
+        {
+          "id": "cap",
+          "label": {
+            "en": "Cap",
+            "de": "Haube"
+          },
+          "tags": ["cap"]
+        }
+      ],
+      "facts": [
+        {
+          "id": "weight",
+          "label": {
+            "en": "Weight (lb.)",
+            "de": "Gewicht (lb.)"
+          },
+          "path": "weight"
+        },
+        {
+          "id": "price",
+          "label": {
+            "en": "Price",
+            "de": "Preis"
+          },
+          "path": "price",
+          "format": "price",
+          "currencies": [
+            {
+              "key": "crown",
+              "label": {
+                "en": "cr",
+                "de": "Kr"
+              }
+            },
+            {
+              "key": "bit",
+              "label": {
+                "en": "bits",
+                "de": "Bit"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cover",
+          "label": {
+            "en": "Cover",
+            "de": "Deckung"
+          },
+          "path": "cover",
+          "format": "signed"
+        }
+      ],
+      "badges": [
+        {
+          "id": "singed",
+          "label": {
+            "en": "Singed",
+            "de": "Angesengt"
+          },
+          "path": "singed"
+        },
+        {
+          "id": "rainproof",
+          "label": {
+            "en": "Rainproof",
+            "de": "Regendicht"
+          },
+          "path": "rainproof"
+        }
+      ]
+    },
+    "gear": {
+      "groups": [
+        {
+          "id": "signal",
+          "label": {
+            "en": "Signal gear",
+            "de": "Signalgerät"
+          },
+          "anyTags": ["signal", "light"]
+        },
+        {
+          "id": "iron",
+          "label": {
+            "en": "Ironwork",
+            "de": "Eisenzeug"
+          },
+          "tags": ["iron"]
+        }
+      ],
+      "facts": [
+        {
+          "id": "weight",
+          "label": {
+            "en": "Weight (lb.)",
+            "de": "Gewicht (lb.)"
+          },
+          "path": "weight"
+        },
+        {
+          "id": "price",
+          "label": {
+            "en": "Price",
+            "de": "Preis"
+          },
+          "path": "price",
+          "format": "price",
+          "currencies": [
+            {
+              "key": "crown",
+              "label": {
+                "en": "cr",
+                "de": "Kr"
+              }
+            },
+            {
+              "key": "bit",
+              "label": {
+                "en": "bits",
+                "de": "Bit"
+              }
+            }
+          ]
+        }
+      ],
+      "badges": [
+        {
+          "id": "loud",
+          "label": {
+            "en": "Loud",
+            "de": "Laut"
+          },
+          "path": "loud"
+        }
+      ]
+    },
+    "supply": {
+      "facts": [
+        {
+          "id": "weight",
+          "label": {
+            "en": "Weight (lb.)",
+            "de": "Gewicht (lb.)"
+          },
+          "path": "weight"
+        },
+        {
+          "id": "price",
+          "label": {
+            "en": "Price",
+            "de": "Preis"
+          },
+          "path": "price",
+          "format": "price",
+          "currencies": [
+            {
+              "key": "crown",
+              "label": {
+                "en": "cr",
+                "de": "Kr"
+              }
+            },
+            {
+              "key": "bit",
+              "label": {
+                "en": "bits",
+                "de": "Bit"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
   "values": {
     "level": {
       "label": {
@@ -743,6 +1075,17 @@
         "en": "Signal flares",
         "de": "Leuchtkugeln"
       }
+    },
+    "capacity": {
+      "label": { "en": "Capacity (lb.)", "de": "Traglast (lb.)" }
+    },
+    "crowns": {
+      "label": { "en": "Crowns", "de": "Kronen" },
+      "min": 0
+    },
+    "bits": {
+      "label": { "en": "Bits", "de": "Bit" },
+      "min": 0
     }
   },
   "ruleOptions": [
@@ -890,6 +1233,19 @@
         ]
       },
       {
+        "id": "coins",
+        "label": {
+          "en": "Coins",
+          "de": "Münzen"
+        },
+        "tab": "kit",
+        "layout": "grid",
+        "fields": [
+          { "id": "crowns", "widget": "number", "bind": "values.crowns", "edit": "play" },
+          { "id": "bits", "widget": "number", "bind": "values.bits", "edit": "play" }
+        ]
+      },
+      {
         "id": "tools",
         "label": {
           "en": "Tools",
@@ -924,7 +1280,9 @@
               "de": "Gepäck"
             },
             "widget": "inventory",
-            "bind": "inventory"
+            "bind": "inventory",
+            "max": "values.capacity",
+            "from": { "types": ["wear", "gear", "supply"] }
           }
         ]
       },

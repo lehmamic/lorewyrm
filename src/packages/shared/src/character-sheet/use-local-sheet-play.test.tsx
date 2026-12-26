@@ -29,6 +29,25 @@ describe('useLocalSheetPlay', () => {
     expect(result.current.values).toEqual({ used: { hp: 1 } });
   });
 
+  it('undoes against the newest values, also those that were played after the change', async () => {
+    const user = userEvent.setup();
+    const { result } = renderHook(() => useLocalSheetPlay({ initial }), { wrapper });
+    await waitFor(() => expect(result.current).not.toBeNull());
+
+    await act(async () => {
+      result.current.play.changeWithUndo({
+        title: 'Hit',
+        patch: { used: { hp: 4 } },
+        undoPatch: ({ used }) => ({ used: { hp: (used?.hp ?? 0) - 3 } }),
+      });
+      await Promise.resolve();
+    });
+    act(() => result.current.play.change({ used: { hp: 9 } }));
+
+    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+    expect(result.current.values.used).toEqual({ hp: 6 });
+  });
+
   it('follows changed initial values until something is played', async () => {
     const { result, rerender } = renderHook((props) => useLocalSheetPlay(props), {
       wrapper,

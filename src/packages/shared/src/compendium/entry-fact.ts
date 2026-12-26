@@ -1,1 +1,1 @@
-export type EntryFact = { label: string; value: string };
+export type EntryFact = { label: string; value: string; isVerbatim?: boolean };

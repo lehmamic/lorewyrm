@@ -63,6 +63,7 @@ internal static class PluginPackReferences
             .Where(group => group.Count() > 1)
             .Select(group => $"facet '{group.Key}' is declared twice"));
 
+        CheckEntryViews(pack, errors);
         CheckDeclarations(pack, errors);
         var declared = DeclaredChoices(pack);
         CheckChanges(pack, declared, errors);
@@ -70,6 +71,22 @@ internal static class PluginPackReferences
         CheckLists(declared, errors);
 
         return errors;
+    }
+
+    private static void CheckEntryViews(JsonElement pack, List<string> errors)
+    {
+        if (!pack.TryGetProperty("entryViews", out var views))
+        {
+            return;
+        }
+
+        foreach (var view in views.EnumerateObject())
+        {
+            RequireUnique($"group of the view of '{view.Name}'", Items(view.Value, "groups"), errors);
+            errors.AddRange(Items(view.Value, "facts")
+                .Where(fact => (Text(fact, "format") == "price") != fact.TryGetProperty("currencies", out _))
+                .Select(fact => $"fact '{Id(fact)}' of the view of '{view.Name}' needs the format price and currencies together"));
+        }
     }
 
     private static void CheckDeclarations(JsonElement pack, List<string> errors)

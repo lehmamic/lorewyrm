@@ -1,155 +1,282 @@
 import { useLingui } from '@lingui/react/macro';
-import { Trash2 } from 'lucide-react';
+import { Check, Trash2 } from 'lucide-react';
 
 import {
-  Combobox,
   ControlSize,
+  FilteredGroups,
   IconButton,
   NumberInput,
+  SearchInput,
   Switch,
   Text,
   TextColor,
   TextSize,
+  VisuallyHidden,
 } from '@lorewyrm/design-system';
-import { type InventoryItem, rarityOf } from '@lorewyrm/plugin-api';
+import { rarityOf } from '@lorewyrm/plugin-api';
 
+import { readEntryDetails } from '../../compendium/entry-details';
+import { EntryDetailsTable, filledDetailColumns } from '../../compendium/entry-details-table';
 import { EntryRarityBadge, EntryRarityName } from '../../compendium/entry-rarity';
+import { useWeightText } from '../../compendium/use-weight-text';
+import { useLocale } from '../../i18n/locale-provider';
 import { EntryName } from '../../links/entry-name';
-import { useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';
-import { inventoryOf, itemName, type ShownItem, shownItems } from '../sheet-content';
-import { EntryList, FieldBlock } from '../sheet-field.styled';
+import { useMeasures } from '../../measures/use-measures';
+import { useSearchDraft } from '../../routing/url-state';
+import { boundNumber } from '../bind-value';
+import { useSheetFeatures } from '../features/sheet-features-context';
+import {
+  addEntry,
+  addOwnItem,
+  changesEquipment,
+  equipRow,
+  type InventoryChanges,
+  inventoryPatches,
+  type InventoryRow,
+  inventoryRows,
+  maxQuantity,
+  removeRow,
+  setQuantity,
+} from '../inventory-rows';
+import { useInventoryView } from '../inventory-view-context';
+import { itemName, shownItems } from '../sheet-content';
+import { FieldBlock } from '../sheet-field.styled';
 import { useSheetPlay } from '../sheet-play';
-import { ItemControls, ItemName, ItemRow } from './inventory-widget.styled';
+import { AddEquipment, AddOwnItem } from './inventory-adding';
+import { Adding, EquippedMark, GroupBody, InventoryBody, ItemName, QuantityField } from './inventory-widget.styled';
 import { Labelled } from './labelled';
+import { type RowFocus, useRowFocus } from './use-row-focus';
 import { missingValue, type WidgetProps } from './widget-props';
 
-function withoutSlot(item: InventoryItem): InventoryItem {
-  const { slot: _slot, ...kept } = item as InventoryItem & { slot?: string };
-  return kept as InventoryItem;
-}
-
-function freeId(prefix: string, taken: Readonly<Record<string, unknown>>): string {
-  let number = 1;
-  while (Object.hasOwn(taken, `${prefix}-${number}`)) {
-    number += 1;
-  }
-  return `${prefix}-${number}`;
-}
+const ItemGroup = {
+  Equipment: 'equipment' as ItemGroup,
+  Other: 'other' as ItemGroup,
+};
+type ItemGroup = 'equipment' | 'other';
 
 export function InventoryWidget(props: WidgetProps) {
   const { t } = useLingui();
+  const { locale } = useLocale();
+  const measures = useMeasures();
+  const weightText = useWeightText();
   const play = useSheetPlay();
-  const { field, label, character, data, pack, localize } = props;
+  const { level } = useSheetFeatures();
+  const { search, onSearchChange, filter, onFilterChange } = useInventoryView();
+  const [draft, setDraft] = useSearchDraft(search, onSearchChange);
+  const { field, label, pack, localize, source } = props;
   const items = shownItems(props);
-  const { items: offered } = useOfferedEntries(pack, play && !play.isFrozen ? field.from : undefined);
-  const options = offered.map(({ entry }) => ({ value: entry.id, label: localize(entry.name) }));
-  const inventory = inventoryOf(character, data.stats);
-
-  const patchOf = (changes: Record<string, unknown>) =>
-    character.play?.inventory
-      ? changes
-      : {
-          ...Object.fromEntries(Object.entries(inventory).map(([id, item]) => [id, withoutSlot(item)])),
-          ...Object.fromEntries(
-            Object.entries(changes).map(([id, change]) => [
-              id,
-              change && inventory[id] ? { ...withoutSlot(inventory[id]), ...change } : change,
-            ]),
-          ),
-        };
-  const change = (changes: Record<string, unknown>) => play?.change({ inventory: patchOf(changes) });
-
-  const nameOf = (item: ShownItem) => itemName(item, localize);
-
-  const equip = ({ id, slot }: ShownItem, isEquipped: boolean) => {
-    const replaced = items.filter((other) => isEquipped && slot && other.id !== id && other.slot === slot);
-    change({
-      ...Object.fromEntries(replaced.map((other) => [other.id, { equipped: false }])),
-      [id]: { equipped: isEquipped },
-    });
+  const rows = inventoryRows(items);
+  const { rootRef, focusAfterChange } = useRowFocus(
+    JSON.stringify(rows.map(({ key, quantity, isEquipped }) => [key, quantity, isEquipped])),
+  );
+  const change = (changes: InventoryChanges) => play?.change(inventoryPatches(props, changes).patch);
+  const add = (changes: InventoryChanges) => {
+    setDraft('');
+    change(changes);
   };
-  const add = (entryId: string) => {
-    const owned = items.find(({ item }) => 'entry' in item && item.entry === entryId);
-    change(
-      owned
-        ? { [owned.id]: { quantity: owned.quantity + 1 } }
-        : { [freeId(entryId.split(':').slice(1).join('-'), inventory)]: { entry: entryId, quantity: 1 } },
+
+  const listed = rows.map((row) => ({
+    row,
+    group: 'entry' in row.shown.item ? ItemGroup.Equipment : ItemGroup.Other,
+    name: itemName(row.shown, localize),
+    details: readEntryDetails(row.shown.entry, pack.entryViews, localize),
+  }));
+  type Listed = (typeof listed)[number];
+
+  const query = search.trim().toLocaleLowerCase(locale);
+  const matches = ({ name, details }: Listed) =>
+    [name, details.kind ? measures.text(details.kind) : ''].some((text) =>
+      text.toLocaleLowerCase(locale).includes(query),
+    );
+
+  const columns = {
+    ...filledDetailColumns(listed.map(({ details }) => details)),
+    before: rows.some(({ isEquipped }) => (play ? isEquipped !== null : isEquipped === true)),
+    actions: Boolean(play),
+  };
+
+  const weighed = listed.flatMap(({ row, details: { weight } }) =>
+    weight ? [{ label: weight.label, amount: weight.amount * row.quantity }] : [],
+  );
+  const [first] = weighed;
+  const hasOneUnit = first && weighed.every((one) => one.label === first.label);
+  const carried = () => {
+    if (!hasOneUnit) {
+      return null;
+    }
+    const total = weightText({ label: first.label, amount: weighed.reduce((sum, one) => sum + one.amount, 0) });
+    const max = boundNumber(field.max, source);
+    const capacity = max === null ? null : weightText({ label: first.label, amount: max });
+    return capacity === null ? t`Carried weight: ${total}` : t`Carried weight: ${total} of ${capacity}`;
+  };
+  const carriedText = carried();
+
+  const rowOf = ({ row, group, name, details }: Listed, position: number) => {
+    const { shown, position: among } = row;
+    const found = shown.entry && rarityOf(pack, shown.entry);
+    const rarity = found && { level: found.level, name: localize(found.name) };
+    const index = among?.index;
+    const total = among?.total;
+    const copy = among ? t`${name}, ${index} of ${total}` : name;
+    const focusOn = (column: RowFocus['column'], move?: RowFocus['move']) =>
+      focusAfterChange({
+        group,
+        row: row.key,
+        sharedRow: `${row.group}:rest`,
+        position,
+        column,
+        move,
+      });
+
+    const lock = { isLocked: play?.isFrozen ?? false };
+    const removal = play && removeRow(items, row, lock);
+
+    return {
+      key: row.key,
+      details,
+      count: row.quantity,
+      name: (
+        <ItemName>
+          <EntryRarityName rarity={rarity}>
+            {shown.entry ? <EntryName entryId={shown.entry.id}>{name}</EntryName> : name}
+          </EntryRarityName>
+          <EntryRarityBadge rarity={rarity} />
+        </ItemName>
+      ),
+      before: equipControl(row, copy, focusOn),
+      quantity:
+        play && (row.isEquipped === null || row.isShared) ? (
+          <QuantityField>
+            <NumberInput
+              aria-label={t`Quantity of ${copy}`}
+              size={ControlSize.Small}
+              value={row.quantity}
+              min={1}
+              max={maxQuantity}
+              onValueChange={(next) => {
+                const changes = next === null ? {} : setQuantity(items, row, Math.round(next), lock);
+                if (Object.keys(changes).length > 0) {
+                  focusOn('before');
+                  change(changes);
+                }
+              }}
+              decrementLabel={t`One ${copy} less`}
+              incrementLabel={t`One ${copy} more`}
+            />
+          </QuantityField>
+        ) : (
+          String(row.quantity)
+        ),
+      actions: removal && (
+        <IconButton
+          label={t`Remove ${copy}`}
+          icon={<Trash2 aria-hidden />}
+          disabled={play.isFrozen && changesEquipment(removal)}
+          onClick={() => {
+            focusOn('actions', 'always');
+            play.changeWithUndo({ title: t`Removed ${copy}`, ...inventoryPatches(props, removal) });
+          }}
+        />
+      ),
+    };
+  };
+
+  const equipControl = (
+    row: InventoryRow,
+    copy: string,
+    focusOn: (column: RowFocus['column'], move?: RowFocus['move']) => void,
+  ) => {
+    if (play && row.isEquipped !== null) {
+      return (
+        <label>
+          <Switch
+            aria-label={t`Equip ${copy}`}
+            checked={row.isEquipped}
+            disabled={play.isFrozen}
+            onCheckedChange={(next) => {
+              focusOn('before', next ? undefined : 'toRest');
+              change(equipRow(items, row, next));
+            }}
+          />
+        </label>
+      );
+    }
+    return (
+      row.isEquipped && (
+        <EquippedMark>
+          <Check aria-hidden />
+          <VisuallyHidden>{t`Equipped`}</VisuallyHidden>
+        </EquippedMark>
+      )
+    );
+  };
+
+  const titles: Record<ItemGroup, string> = { equipment: t`Equipment`, other: t`Other possessions` };
+  const groups = Object.values(ItemGroup).filter((group) => play || listed.some((one) => one.group === group));
+
+  const contentOf = (group: ItemGroup) => {
+    const visible = listed.filter((one) => one.group === group && matches(one));
+    return (
+      <GroupBody data-group={group}>
+        {visible.length > 0 && (
+          <EntryDetailsTable
+            label={titles[group]}
+            beforeTitle={t({ message: 'Active', context: 'items' })}
+            columns={columns}
+            rows={visible.map(rowOf)}
+          />
+        )}
+        {visible.length === 0 && (query !== '' || filter === group) && (
+          <Text size={TextSize.Small} color={TextColor.Muted}>
+            {query === '' ? t`Nothing here yet.` : t`No item matches the search.`}
+          </Text>
+        )}
+        {play && (
+          <Adding data-adding>
+            {group === ItemGroup.Equipment ? (
+              <AddEquipment
+                field={field}
+                pack={pack}
+                localize={localize}
+                onAdd={(entryId) => add(addEntry(items, entryId))}
+              />
+            ) : (
+              <AddOwnItem onAdd={(name) => add(addOwnItem(items, name))} />
+            )}
+          </Adding>
+        )}
+      </GroupBody>
     );
   };
 
   return (
     <FieldBlock>
       <Labelled label={label}>
-        {items.length === 0 ? (
-          <Text>{missingValue}</Text>
-        ) : (
-          <EntryList aria-label={label}>
-            {items.map((shown) => {
-              const name = nameOf(shown);
-              const found = shown.entry && rarityOf(pack, shown.entry);
-              const rarity = found && { level: found.level, name: localize(found.name) };
-              return (
-                <ItemRow key={shown.id}>
-                  <ItemName>
-                    <EntryRarityName rarity={rarity}>
-                      {shown.entry ? <EntryName entryId={shown.entry.id}>{name}</EntryName> : name}
-                    </EntryRarityName>
-                    {!play && shown.quantity > 1 && ` ×${shown.quantity}`}
-                    {!play && shown.isEquipped && ` · ${t`Equipped`}`}
-                    <EntryRarityBadge rarity={rarity} />
-                  </ItemName>
-                  {play && (
-                    <ItemControls>
-                      {shown.isEquipped !== null && (
-                        <Switch
-                          aria-label={t`Equip ${name}`}
-                          label={t`Equipped`}
-                          checked={shown.isEquipped}
-                          disabled={play.isFrozen}
-                          onCheckedChange={(next) => equip(shown, next)}
-                        />
-                      )}
-                      <NumberInput
-                        aria-label={t`Quantity of ${name}`}
-                        size={ControlSize.Small}
-                        value={shown.quantity}
-                        min={1}
-                        onValueChange={(next) => next !== null && change({ [shown.id]: { quantity: next } })}
-                        decrementLabel={t`One ${name} less`}
-                        incrementLabel={t`One ${name} more`}
-                      />
-                      <IconButton
-                        label={t`Remove ${name}`}
-                        icon={<Trash2 aria-hidden />}
-                        onClick={() =>
-                          play.changeWithUndo({
-                            title: t`Removed ${name}`,
-                            patch: { inventory: patchOf({ [shown.id]: null }) },
-                            undoPatch: { inventory: { [shown.id]: withoutSlot(shown.item) } },
-                          })
-                        }
-                      />
-                    </ItemControls>
-                  )}
-                </ItemRow>
-              );
-            })}
-          </EntryList>
-        )}
+        <InventoryBody ref={rootRef}>
+          {carriedText && <Text size={TextSize.Small}>{carriedText}</Text>}
+          {(items.length > 0 || search !== '') && (
+            <SearchInput
+              aria-label={t`Search items`}
+              placeholder={t`Search items`}
+              clearLabel={t`Clear the search`}
+              value={draft}
+              onValueChange={setDraft}
+            />
+          )}
+          {groups.length === 0 ? (
+            <Text>{missingValue}</Text>
+          ) : (
+            <FilteredGroups
+              groups={groups.map((group) => ({ id: group, label: titles[group], content: contentOf(group) }))}
+              value={filter}
+              onValueChange={onFilterChange}
+              allLabel={t`All`}
+              filterLabel={t`Filter items`}
+              headingLevel={level === 5 ? 6 : ((level + 1) as 3 | 4 | 5)}
+            />
+          )}
+        </InventoryBody>
       </Labelled>
-      {play && (
-        <Combobox
-          aria-label={t`Add an item`}
-          options={options}
-          value={null}
-          onValueChange={add}
-          placeholder={t`Add an item`}
-          searchPlaceholder={t`Search, or type a name of your own`}
-          emptyText={t`Type a name to add your own item`}
-          onCreate={(name) => change({ [freeId('own', inventory)]: { name: name.trim(), quantity: 1 } })}
-          createLabel={(name) => t`Add “${name}” as your own item`}
-        />
-      )}
       {play?.isFrozen && (
         <Text size={TextSize.Small} color={TextColor.Muted}>
           {t`Equipping and items from the compendium are locked until the missing option is available again.`}

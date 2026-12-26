@@ -19,7 +19,16 @@ import { useRefreshCharacterCalculationMutation } from './use-refresh-character-
 type CharacterPlaySheetProps = LoadedRules &
   Pick<
     CharacterSheetProps,
-    'activeTab' | 'onTabChange' | 'actionFilter' | 'onActionFilterChange' | 'featureFilter' | 'onFeatureFilterChange'
+    | 'activeTab'
+    | 'onTabChange'
+    | 'actionFilter'
+    | 'onActionFilterChange'
+    | 'featureFilter'
+    | 'onFeatureFilterChange'
+    | 'itemSearch'
+    | 'onItemSearchChange'
+    | 'itemFilter'
+    | 'onItemFilterChange'
   > & {
     character: characterPlaySheet_character$key;
     isPlayable: boolean;
@@ -41,6 +50,10 @@ export function CharacterPlaySheet({
   onActionFilterChange,
   featureFilter,
   onFeatureFilterChange,
+  itemSearch,
+  onItemSearchChange,
+  itemFilter,
+  onItemFilterChange,
 }: CharacterPlaySheetProps) {
   const { locale } = useLocale();
   const { execute: refresh } = useRefreshCharacterCalculationMutation();
@@ -127,6 +140,10 @@ export function CharacterPlaySheet({
                 onActionFilterChange={onActionFilterChange}
                 featureFilter={featureFilter}
                 onFeatureFilterChange={onFeatureFilterChange}
+                itemSearch={itemSearch}
+                onItemSearchChange={onItemSearchChange}
+                itemFilter={itemFilter}
+                onItemFilterChange={onItemFilterChange}
               />
             </ChoiceChanges>
           </AdditionsProvider>

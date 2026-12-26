@@ -3,6 +3,7 @@ import { type PluginPack, type PrintField, type PrintPart, rarityOf, type SheetF
 import { type ShownAction, shownActions } from '../../character-sheet/actions';
 import { bindValue } from '../../character-sheet/bind-value';
 import { detailText, isPlayerText } from '../../character-sheet/detail-text';
+import { type InventoryRow, inventoryRows } from '../../character-sheet/inventory-rows';
 import {
   itemName,
   type SheetContent,
@@ -60,14 +61,15 @@ export function entryItems(part: EntriesPart, content: PrintSheetContent): Print
 
 export function inventoryItems(content: PrintSheetContent): PrintTextItem[] {
   const { localize, pack } = content;
-  return shownItems(content).map((item) => {
-    const rarity = item.entry && rarityOf(pack, item.entry);
-    const name = `${itemName(item, localize)}${rarity ? ` (${localize(rarity.name)})` : ''}`;
-    return {
-      key: item.id,
-      text: `${name}${item.quantity > 1 ? ` ×${item.quantity}` : ''}`,
-      isEquipped: item.isEquipped === true,
-    };
+  const lines = new Map<string, { row: InventoryRow; quantity: number }>();
+  for (const row of inventoryRows(shownItems(content))) {
+    const key = row.isEquipped === null ? row.key : `${row.group}:${row.isEquipped}`;
+    lines.set(key, { row: lines.get(key)?.row ?? row, quantity: (lines.get(key)?.quantity ?? 0) + row.quantity });
+  }
+  return [...lines].map(([key, { row, quantity }]) => {
+    const rarity = row.shown.entry && rarityOf(pack, row.shown.entry);
+    const name = `${itemName(row.shown, localize)}${rarity ? ` (${localize(rarity.name)})` : ''}`;
+    return { key, text: `${name}${quantity > 1 ? ` ×${quantity}` : ''}`, isEquipped: row.isEquipped === true };
   });
 }
 

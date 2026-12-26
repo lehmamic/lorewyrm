@@ -32,6 +32,8 @@ environment, the session (`useSession`) and the router with the app shell.
   over with `HeadContext`; without it the head has no name, avatar or status.
 - `features/` holds the model of features and their choices and the views of it (`FeatureRow`, `ChosenPicks`, `ChangePencil`), which know
   nothing of the sheet. `character-sheet/features/` shows them for a field whose entries have groups.
+- `character-sheet/inventory-rows.ts` alone turns stored items into the rows of the inventory, and a change of a row into a patch. The widget and
+  the print read it. `compendium/entry-details-table.tsx` shows rows with the details of their entries and knows no inventory.
 - `workflows/` renders any plugin `workflow` (creation, level up, rest) and saves the draft while the user types.
 - `RulesBoundary` loads the rule plugin of a campaign or character and hands over its pack and plugin id.
 

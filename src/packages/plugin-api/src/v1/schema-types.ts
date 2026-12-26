@@ -418,7 +418,7 @@ export type StatblockOptionId = string;
  */
 export type DataPath = string;
 /**
- * text (default): a string or a number as it is. signed: a number with its sign. fraction: 0.125, 0.25 and 0.5 as 1/8, 1/4 and 1/2. flags: the labels of the flags that are true. An app that does not know a format shows nothing.
+ * text (default): a string or a number as it is. signed: a number with its sign. fraction: 0.125, 0.25 and 0.5 as 1/8, 1/4 and 1/2. flags: the labels of the flags that are true. price (since API 1.30): an object with a number amount and a currency, a key of currencies, such as 75 GP. An app that does not know a format shows nothing.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "EntryViewFormat".
@@ -439,6 +439,9 @@ export type InventoryItem =
   | {
       entry: EntryId;
       quantity: number;
+      /**
+       * With a quantity above 1, one of them is equipped.
+       */
       equipped?: boolean;
       /**
        * Only one item per slot can be equipped.
@@ -1797,6 +1800,10 @@ export interface EntryView {
   facts?: EntryViewFact[];
   badges?: EntryViewBadge[];
   scores?: EntryViewScore[];
+  /**
+   * Kinds of the entries, such as light armor, in the order of display. An entry belongs to the first group it matches. Since API 1.30.
+   */
+  groups?: EntryViewGroup[];
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -1804,7 +1811,7 @@ export interface EntryView {
  */
 export interface EntryViewFact {
   /**
-   * The spell table of a printed sheet reads the facts level, castingTime, range and duration.
+   * Some ids are reserved. The spell table of a printed sheet reads the facts level, castingTime, range and duration. weight, a number with its unit in the label such as Weight (lb.), and price fill the columns of these names in the inventory.
    */
   id: string;
   label: LocalizedText;
@@ -1816,6 +1823,12 @@ export interface EntryViewFact {
    * @minItems 1
    */
   flags?: EntryViewFlag[];
+  /**
+   * For the format price: the currencies with the labels they are shown with. Since API 1.30.
+   *
+   * @minItems 1
+   */
+  currencies?: EntryViewFlag[];
   /**
    * Path into the data of the entry, such as components.material.
    */
@@ -1863,6 +1876,24 @@ export interface EntryViewScore {
   score: DataPath;
   modifier?: DataPath;
   save?: DataPath;
+}
+/**
+ * A group of entries by their tags, with at least one of tags and anyTags. All tags must match, of anyTags one is enough. Since API 1.30.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryViewGroup".
+ */
+export interface EntryViewGroup {
+  id: Slug;
+  label: LocalizedText;
+  /**
+   * @minItems 1
+   */
+  tags?: Slug[];
+  /**
+   * @minItems 1
+   */
+  anyTags?: Slug[];
 }
 /**
  * Makes one key of the data of an entry type filterable. Its values are strings, numbers, booleans or lists of strings.

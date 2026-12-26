@@ -45,7 +45,9 @@ export function useEntryContent() {
       return { kind: EntryContentKind.Other, subtitle: null, facts: facetFacts(entry), body: description };
     }
     const { subtitle, facts, body } = splitDescription(description, { dropTables: values.scores.length > 0 });
-    const ownFacts = values.facts.filter(({ isListOnly }) => !isListOnly).map(({ label, value }) => ({ label, value }));
+    const ownFacts = values.facts
+      .filter(({ isListOnly }) => !isListOnly)
+      .map(({ label, value, isVerbatim }) => ({ label, value, isVerbatim }));
     const shared = {
       subtitle: subtitle ?? values.subtitle,
       body,
@@ -73,7 +75,7 @@ export function useEntryContent() {
     return {
       ...content,
       subtitle: content.subtitle && text(content.subtitle),
-      facts: content.facts.map(({ label, value }) => ({ label, value: text(value) })),
+      facts: content.facts.map(({ label, value, isVerbatim }) => ({ label, value: isVerbatim ? value : text(value) })),
       body: text(content.body),
     };
   };

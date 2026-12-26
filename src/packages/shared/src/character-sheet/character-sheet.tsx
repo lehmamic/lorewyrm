@@ -40,6 +40,7 @@ import { looseChoices } from './features/loose-choices';
 import { SheetFeaturesProvider } from './features/sheet-features-context';
 import { useSheetLists } from './features/use-sheet-lists';
 import { CharacterSheetHead } from './header/character-sheet-head';
+import { InventoryViewProvider } from './inventory-view-context';
 import { RestActions } from './rest-actions';
 import { sheetColumnsWidth } from './sheet-columns-width';
 import { usedEntries } from './sheet-content';
@@ -61,6 +62,10 @@ export type CharacterSheetProps = {
   onActionFilterChange?: (filter: string | null) => void;
   featureFilter?: string | null;
   onFeatureFilterChange?: (filter: string | null) => void;
+  itemSearch?: string;
+  onItemSearchChange?: (search: string) => void;
+  itemFilter?: string | null;
+  onItemFilterChange?: (filter: string | null) => void;
   onTabsShown?: (tabs: string[]) => void;
 };
 
@@ -83,6 +88,10 @@ export function CharacterSheet({
   onActionFilterChange,
   featureFilter,
   onFeatureFilterChange,
+  itemSearch,
+  onItemSearchChange,
+  itemFilter,
+  onItemFilterChange,
   onTabsShown,
 }: CharacterSheetProps) {
   const { t } = useLingui();
@@ -96,6 +105,17 @@ export function CharacterSheet({
     [actionFilter, onActionFilterChange, ownFilter],
   );
   const [ownFeatureFilter, setOwnFeatureFilter] = useState<string | null>(null);
+  const [ownItemSearch, setOwnItemSearch] = useState('');
+  const [ownItemFilter, setOwnItemFilter] = useState<string | null>(null);
+  const inventoryView = useMemo(
+    () => ({
+      search: onItemSearchChange ? (itemSearch ?? '') : ownItemSearch,
+      onSearchChange: onItemSearchChange ?? setOwnItemSearch,
+      filter: onItemFilterChange ? (itemFilter ?? null) : ownItemFilter,
+      onFilterChange: onItemFilterChange ?? setOwnItemFilter,
+    }),
+    [itemFilter, itemSearch, onItemFilterChange, onItemSearchChange, ownItemFilter, ownItemSearch],
+  );
   const localize = useLocalize();
   const find = useFindEntry(pack);
   const lists = useSheetLists(pack, character, find);
@@ -191,53 +211,55 @@ export function CharacterSheet({
   return (
     <ActionFilterProvider value={filterState}>
       <SheetFeaturesProvider value={sheetFeatures}>
-        <PluginDisplay theme={pack.theme}>
-          <SheetRoot ref={rootRef}>
-            {placed && (
-              <CharacterSheetHead
-                header={placed}
-                level={headingLevel}
-                pack={pack}
-                pluginId={pluginId}
-                character={character}
-                data={data}
-              />
-            )}
-            {data.hasFailed && (
-              <Alert
-                tone={Tone.Warning}
-                title={t`The rule system could not calculate this character`}
-                description={t`Calculated values are missing until the character is complete.`}
-              />
-            )}
-            {loadStatus === LoadStatus.Failed && (
-              <Alert
-                tone={Tone.Warning}
-                title={t`Some entries could not be loaded`}
-                description={t`They may be missing here. Check your connection and reload the page.`}
-              />
-            )}
-            {!placed && <RestActions pack={pack} character={character} stats={data.stats} />}
-            {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
-            {start.length > 0 || hasStartTab ? (
-              <SheetColumns $hasStartTab={hasStartTab}>
-                {start.length > 0 && <SheetStart>{render(start)}</SheetStart>}
-                {main}
-                {side.length > 0 && <SheetBelow>{render(side)}</SheetBelow>}
-              </SheetColumns>
-            ) : (
-              <SheetBody $hasSide={side.length > 0}>
-                {main}
-                {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
-              </SheetBody>
-            )}
-            {pack.attribution && (
-              <SheetAttribution>
-                <MarkdownView>{localize(pack.attribution)}</MarkdownView>
-              </SheetAttribution>
-            )}
-          </SheetRoot>
-        </PluginDisplay>
+        <InventoryViewProvider value={inventoryView}>
+          <PluginDisplay theme={pack.theme}>
+            <SheetRoot ref={rootRef}>
+              {placed && (
+                <CharacterSheetHead
+                  header={placed}
+                  level={headingLevel}
+                  pack={pack}
+                  pluginId={pluginId}
+                  character={character}
+                  data={data}
+                />
+              )}
+              {data.hasFailed && (
+                <Alert
+                  tone={Tone.Warning}
+                  title={t`The rule system could not calculate this character`}
+                  description={t`Calculated values are missing until the character is complete.`}
+                />
+              )}
+              {loadStatus === LoadStatus.Failed && (
+                <Alert
+                  tone={Tone.Warning}
+                  title={t`Some entries could not be loaded`}
+                  description={t`They may be missing here. Check your connection and reload the page.`}
+                />
+              )}
+              {!placed && <RestActions pack={pack} character={character} stats={data.stats} />}
+              {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
+              {start.length > 0 || hasStartTab ? (
+                <SheetColumns $hasStartTab={hasStartTab}>
+                  {start.length > 0 && <SheetStart>{render(start)}</SheetStart>}
+                  {main}
+                  {side.length > 0 && <SheetBelow>{render(side)}</SheetBelow>}
+                </SheetColumns>
+              ) : (
+                <SheetBody $hasSide={side.length > 0}>
+                  {main}
+                  {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
+                </SheetBody>
+              )}
+              {pack.attribution && (
+                <SheetAttribution>
+                  <MarkdownView>{localize(pack.attribution)}</MarkdownView>
+                </SheetAttribution>
+              )}
+            </SheetRoot>
+          </PluginDisplay>
+        </InventoryViewProvider>
       </SheetFeaturesProvider>
     </ActionFilterProvider>
   );

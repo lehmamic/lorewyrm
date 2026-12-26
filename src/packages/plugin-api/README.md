@@ -289,6 +289,8 @@ A value of the sheet has a button that rolls it when its field names one of the 
 - The app never guesses a roll from a key or a number. A value without `roll` or `rolls` stays text, and so does one whose roll is unknown, has no
   `dice` or has a type the app does not roll itself, such as `roll-under`. It rolls `attack`, `check`, `save` and `damage`.
 - The button stands in the place of the number when the `modifier` of the roll is that number, and beside it otherwise.
+  The score of a `stat` with a `<key>Modifier` always stays. There the button takes the place of that modifier when it is the same
+  number.
 - `circumstance` of the roll shows its mark at the button. `impossible` removes the button and keeps the reason.
 - The result is named after the value. A saving throw of an ability (`type: "save"`) and its own roll are named after the ability, a skill by the
   `label` of the roll, a card by its own label.

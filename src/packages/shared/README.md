@@ -48,7 +48,8 @@ itself, `useShowRoll` rolls it and shows every die in a toast that the next roll
 `DescribedRoll` is the button of one described roll, used by the actions, the ability block and the cards. Which roll
 belongs to a value comes only from `roll` and `rolls` of the sheet field. `valueRoll` (`character-sheet/value-roll.ts`)
 decides where the button stands: in the place of the number when the modifier of the roll is that number, beside it
-otherwise, so that a number never disappears behind another one.
+otherwise, so that a number never disappears behind another one. A `stat` with a modifier of its own always keeps its
+score, and the button takes the place of that modifier when it is the same number.
 
 ## Plugin displays
 

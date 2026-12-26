@@ -51,20 +51,18 @@ it.each<[string, SheetField['edit'], SheetPlay]>([
   expect(await renderCard(edit, play)).toContain('Change Ward');
 });
 
-it.each([
-  ['stays text on a dense display', true],
-  ['rolls on the sheet', false],
-])('a card that names a roll %s', async (_, isDense) => {
-  const character = { systemId: 'x', values: { ward: 14 }, choices: {}, entries: [] };
-  const field: SheetField = { id: 'ward', widget: 'stat', bind: 'values.ward', roll: 'ward' };
-  const roll = { id: 'ward', type: 'check' as const, modifier: 2, dice: '1d20+2', text: '1d20+2' };
+function renderRollCard(widget: SheetField['widget'], score: number, { isDense = false, modifier = 2 } = {}) {
+  const character = { systemId: 'x', values: { ward: score }, choices: {}, entries: [] };
+  const field: SheetField = { id: 'ward', widget, bind: 'values.ward', roll: 'ward' };
+  const circumstance = { tone: 'favorable' as const, label: 'Advantage', short: 'A', reason: 'Alert' };
+  const roll = { id: 'ward', type: 'check' as const, modifier: 2, dice: '1d20+2', text: '1d20+2', circumstance };
   const props = {
     field,
     isDense,
     label: 'Ward',
     character,
     pack: { entries: [] },
-    source: { character, stats: { values: { wardModifier: 2 } } },
+    source: { character, stats: { values: { wardModifier: modifier } } },
     data: { stats: { values: {} }, rolls: [roll], hasFailed: false },
   } as unknown as WidgetProps;
   render(
@@ -72,8 +70,33 @@ it.each([
       <StatWidget {...props} />
     </Providers>,
   );
+}
+
+it.each([
+  ['stays text on a dense display', true],
+  ['rolls on the sheet', false],
+])('a card that names a roll %s', async (_, isDense) => {
+  renderRollCard('stat', 14, { isDense });
 
   expect(await screen.findByText('14')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Roll Ward: 1d20+2' }) === null).toBe(isDense);
   expect(screen.queryByText('+2', { ignore: 'button' }) === null).toBe(!isDense);
+});
+
+it.each([
+  ['in place of the modifier', 2, 0],
+  ['beside another modifier', 5, 1],
+])('keeps a score that equals the bonus of the roll and rolls %s', async (_, modifier, shownModifiers) => {
+  renderRollCard('stat', 2, { modifier });
+
+  expect(await screen.findByText('2')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Roll Ward: 1d20+2' })).toBeVisible();
+  expect(screen.queryAllByText(/\+\d/, { ignore: 'button' })).toHaveLength(shownModifiers);
+});
+
+it('never rolls a resource', async () => {
+  renderRollCard('resource', 2);
+
+  expect(await screen.findByText('2')).toBeVisible();
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
 });

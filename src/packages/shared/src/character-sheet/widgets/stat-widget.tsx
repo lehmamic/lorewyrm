@@ -24,12 +24,13 @@ export function StatWidget({ field, isDense, label, source, character, data, pac
   const number = boundNumber(field.bind, source);
   const valueKey = boundKey(field.bind);
   const shown = measures.labelled({ label, value: bound?.kind === 'value' ? String(bound.value) : missingValue });
-  const own = isDense ? null : valueRoll(field, data.rolls, number);
+  const canRoll = !isDense && field.widget !== 'resource';
+  const own = canRoll ? valueRoll(field, data.rolls, modifier === null ? number : null) : null;
   const button = own && !isImpossible(own.roll.circumstance) && (
     <DescribedRoll
       roll={own.roll}
       label={shown.label}
-      shown={rollValue(own.roll)}
+      shown={measures.text(rollValue(own.roll))}
       as={ValueRollButton}
       nameDice={withZeroBonus(own.roll)}
       fallback={null}

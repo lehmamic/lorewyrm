@@ -3,6 +3,8 @@ import { useLingui } from '@lingui/react/macro';
 import { type ProficiencyLevel, ProficiencyMark } from '@lorewyrm/design-system';
 import type { RollDescription } from '@lorewyrm/plugin-api';
 
+import { useLocale } from '../../i18n/locale-provider';
+import { localizeDice } from '../../loot/dice-expression';
 import { useMeasures } from '../../measures/use-measures';
 import { DescribedRoll } from '../../rolls/described-roll';
 import { boundKey, boundNumber } from '../bind-value';
@@ -31,6 +33,7 @@ import { missingValue, type WidgetProps } from './widget-props';
 
 export function AbilityWidget({ field, isDense, label, source, character, data }: WidgetProps) {
   const { t } = useLingui();
+  const { locale } = useLocale();
   const measures = useMeasures();
   const score = boundNumber(field.bind, source);
   const modifier = boundNumber(`${field.bind}Modifier`, source);
@@ -41,13 +44,15 @@ export function AbilityWidget({ field, isDense, label, source, character, data }
     roll.type === 'save' ? t`Saving throw` : measures.text(roll.label ?? roll.id);
   const name = measures.text(label);
   const resultNameOf = (roll: RollDescription) => (roll.type === 'save' ? t`${name} saving throw` : nameOf(roll));
+  const shownOf = (roll: RollDescription) => measures.text(rollValue(roll));
+  const rowText = (roll: RollDescription) => <RollText>{localizeDice(shownOf(roll), locale)}</RollText>;
   const own = isDense ? null : valueRoll(field, data.rolls, modifier);
   const shownModifier = <AbilityModifier>{modifier === null ? missingValue : signed(modifier)}</AbilityModifier>;
   const ownButton = own && !isImpossible(own.roll.circumstance) && (
     <DescribedRoll
       roll={own.roll}
-      label={t`${name} check`}
-      shown={rollValue(own.roll)}
+      label={own.roll.type === 'save' ? resultNameOf(own.roll) : t`${name} check`}
+      shown={shownOf(own.roll)}
       as={ValueRollButton}
       nameDice={withZeroBonus(own.roll)}
       fallback={null}
@@ -88,15 +93,15 @@ export function AbilityWidget({ field, isDense, label, source, character, data }
               <AbilityRollEnd>
                 <RollMark circumstance={roll.circumstance} />
                 {isDense ? (
-                  <RollText>{rollValue(roll)}</RollText>
+                  rowText(roll)
                 ) : (
                   <DescribedRoll
                     roll={roll}
                     label={resultNameOf(roll)}
-                    shown={rollValue(roll)}
+                    shown={shownOf(roll)}
                     as={RowRollButton}
                     nameDice={withZeroBonus(roll)}
-                    fallback={<RollText>{rollValue(roll)}</RollText>}
+                    fallback={rowText(roll)}
                   />
                 )}
               </AbilityRollEnd>

@@ -50,6 +50,8 @@ function rollsOf(character: CharacterDraft): RollDescription[] {
     described('save-nerve', 'save', nerve + 1),
     described('skill-climb', 'check', -1, { label: 'Climbing', circumstance: advantage }),
     described('readiness', 'check', valueOf(character, 'readiness'), { circumstance: advantage }),
+    { id: 'leap', type: 'check', label: 'Leap', dice: '1d6', text: '1d6, 30 ft.' },
+    { id: 'balance', type: 'roll-under', label: 'Balance', dice: '1d20', text: '1d20 ≤ 14, 30 ft.' },
   ];
 }
 
@@ -167,6 +169,24 @@ describe('Rolls from the values of the sheet', () => {
     expect(toasts()).toHaveTextContent('Probe Nerven 1W20+2: 13');
     expect(await button('Rettungswurf Nerven würfeln: 1W20+3')).toBeVisible();
     expect(await button('Bereitschaft würfeln: 1W20+3')).toBeVisible();
+  });
+
+  it('names the own roll of an ability a saving throw when it is one', async () => {
+    renderSheet({ section: sectionOf({ ...nerve, roll: 'save-nerve', rolls: [] }) });
+
+    expect(await button('Roll Nerve saving throw: 1d20+3')).toBeVisible();
+  });
+
+  it('converts the text of a roll without a modifier', async () => {
+    renderSheet({
+      section: sectionOf({ ...nerve, roll: 'leap', rolls: ['leap', 'balance'] }, { ...readiness, roll: 'leap' }),
+      locale: Locale.German,
+    });
+
+    await button('Leap würfeln: 1W6, 9 m');
+    const texts = screen.getAllByRole('button', { name: /würfeln/ }).map(({ textContent }) => textContent);
+    expect(texts).toEqual(['1W6, 9 m', '1W6, 9 m', '1W6, 9 m']);
+    expect(screen.getByText('1W20 ≤ 14, 9 m')).toBeVisible();
   });
 
   it('keeps the score as text and rolls instead of showing the modifier', async () => {

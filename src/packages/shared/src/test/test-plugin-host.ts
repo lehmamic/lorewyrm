@@ -17,6 +17,7 @@ const directories = {
   'lantern-guild': 'src/packages/plugin-api/fixtures/plugins/lantern-guild',
   tidewardens: 'src/packages/plugin-api/fixtures/plugins/tidewardens',
   'shadowrun-6': 'src/packages/plugin-api/fixtures/plugins/shadowrun-6',
+  'salt-ledger': 'src/packages/plugin-api/fixtures/plugins/salt-ledger',
 };
 
 type TestPluginId = keyof typeof directories;

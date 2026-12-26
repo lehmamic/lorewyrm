@@ -9,7 +9,7 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 namespace DmTool.IntegrationTests.Api;
 
-public sealed class LoginLocaleTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class LoginLocaleTests(SharedApi factory)
 {
     [Theory]
     [InlineData("/bff/login?locale=de", "de")]

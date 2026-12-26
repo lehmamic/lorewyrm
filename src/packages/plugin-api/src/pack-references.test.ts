@@ -629,3 +629,92 @@ describe('packReferenceErrors', () => {
     ).toEqual(["facet 'spell.level' is declared twice"]);
   });
 });
+
+describe('packReferenceErrors of the details of a character', () => {
+  const eyes = { id: 'eyes', label, section: 'body' };
+  const names: SheetField = { id: 'names', widget: 'aliases', bind: 'aliases' };
+  const eyesField: SheetField = { id: 'eyes', widget: 'text', bind: 'data.details.eyes' };
+  const body: SheetSection = { id: 'body', label, fields: [eyesField, names] };
+  const step = (id: string, fields: Workflow['steps'][number]['fields']): Workflow['steps'][number] => ({
+    id,
+    label,
+    kind: 'text',
+    fields,
+  });
+  const create = (...steps: Workflow['steps']): Workflow => ({ ...workflow, steps });
+
+  function errors({
+    sections = [body],
+    header,
+    steps = [step('details', [eyes])],
+  }: {
+    sections?: SheetSection[];
+    header?: SheetHeader;
+    steps?: Workflow['steps'];
+  }) {
+    return packReferenceErrors({ entries: [], sheet: { sections, header }, workflows: [create(...steps)] });
+  }
+
+  const what = "field 'eyes' of step 'details' of workflow 'create'";
+
+  it('accepts a field in a section that lists it, next to the further names', () => {
+    expect(errors({})).toEqual([]);
+  });
+
+  it('accepts fields without a section that have the same id in two steps', () => {
+    const plain = { id: 'note', label };
+
+    expect(errors({ steps: [step('one', [plain]), step('two', [plain])] })).toEqual([]);
+  });
+
+  it('names a section the sheet does not have', () => {
+    expect(errors({ steps: [step('details', [{ ...eyes, section: 'gone' }])] })).toEqual([
+      `${what} names the unknown section 'gone', name a section of the sheet`,
+    ]);
+  });
+
+  it('names a section that does not list the field', () => {
+    expect(errors({ sections: [{ ...body, fields: [names] }] })).toEqual([
+      `${what} is in the section 'body', which does not list it: add a field with bind 'data.details.eyes' to that section`,
+    ]);
+  });
+
+  it('names a section in the sheet header', () => {
+    expect(errors({ sections: [{ ...body, fields: [eyesField] }], header: { core: ['body'] } })).toEqual([
+      `${what} is in the section 'body', which is in the sheet header: name a section outside the header`,
+    ]);
+  });
+
+  it('names a section in the area of the header', () => {
+    expect(errors({ sections: [{ ...body, area: 'header', fields: [eyesField] }] })).toEqual([
+      `${what} is in the section 'body', which is in the sheet header: name a section outside the header`,
+    ]);
+  });
+
+  it('names a field with a section that the create workflow has twice', () => {
+    expect(errors({ steps: [step('details', [eyes]), step('more', [{ id: 'eyes', label }])] })).toEqual([
+      "field 'eyes' of workflow 'create' has a section and is declared twice, give it an id that no other field of the workflow has",
+    ]);
+  });
+
+  it('names further names bound to something else', () => {
+    expect(errors({ sections: [{ ...body, fields: [eyesField, { ...names, bind: 'data.names' }] }] })).toEqual([
+      "field 'names' of sheet section 'body' must be bound to aliases",
+    ]);
+  });
+
+  it('names further names in the sheet header', () => {
+    const who: SheetSection = { id: 'who', label, fields: [names] };
+
+    expect(errors({ sections: [{ ...body, fields: [eyesField] }, who], header: { identity: 'who' } })).toEqual([
+      "field 'names' of sheet section 'who' is in the sheet header at identity, which takes only text, entries and number",
+      "field 'names' of sheet section 'who' is in the sheet header, which cannot show aliases: move it to a section outside the header",
+    ]);
+  });
+
+  it('names a second widget of the further names', () => {
+    expect(errors({ sections: [body, { id: 'more', label, fields: [names] }] })).toEqual([
+      "field 'names' of sheet section 'more' is another field of the widget aliases, keep only one on the sheet",
+    ]);
+  });
+});

@@ -231,6 +231,14 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         UpdatedAt = now;
     }
 
+    public void ChangeDetails(string state, Instant now)
+    {
+        EnsureChoicesCanChange();
+
+        State = RequireState(state);
+        UpdatedAt = now;
+    }
+
     public void DiscardWorkflow(Instant now)
     {
         EnsureNotDeleted();

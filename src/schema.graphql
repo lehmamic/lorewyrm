@@ -279,6 +279,9 @@ type Mutation {
   "Changes several choices of a finished character at once, checked as at its creation. All are stored or none."
   changeCharacterChoices(input: ChangeCharacterChoicesInput!): ChangeCharacterChoicesPayload!
     @cost(weight: "10")
+  "Changes texts about the person of a finished character, only the sent fields. All are stored or none."
+  changeCharacterDetails(input: ChangeCharacterDetailsInput!): ChangeCharacterDetailsPayload!
+    @cost(weight: "10")
   addCharacterAddition(input: AddCharacterAdditionInput!): AddCharacterAdditionPayload!
     @cost(weight: "10")
   removeCharacterAddition(input: RemoveCharacterAdditionInput!): RemoveCharacterAdditionPayload!
@@ -749,6 +752,11 @@ type ChangeCharacterChoicePayload {
 type ChangeCharacterChoicesPayload {
   character: Character
   errors: [ChangeCharacterChoicesError!]
+}
+
+type ChangeCharacterDetailsPayload {
+  character: Character
+  errors: [ChangeCharacterDetailsError!]
 }
 
 type ChangeCharacterImagesPayload {
@@ -2238,6 +2246,8 @@ union ChangeCharacterChoiceError = ValidationError
 
 union ChangeCharacterChoicesError = ValidationError
 
+union ChangeCharacterDetailsError = ValidationError
+
 union ChangeCharacterImagesError = ValidationError
 
 union ChangeCharacterNameError = ValidationError
@@ -2544,6 +2554,11 @@ input ChangeCharacterChoicesInput {
   locale: String! = "en"
 }
 
+input ChangeCharacterDetailsInput {
+  id: ID!
+  changes: [DetailChangeInput!]!
+}
+
 input ChangeCharacterImagesInput {
   id: ID!
   images: CharacterImagesInput!
@@ -2761,6 +2776,13 @@ input DeleteStatblockInput {
 
 input DeleteWorldInput {
   id: ID!
+}
+
+input DetailChangeInput {
+  "Id of a text field with a section in the creation workflow of the rule system."
+  fieldId: String!
+  "The new text. Without it, empty or only white space, the field is removed."
+  text: String
 }
 
 input DiscardCharacterWorkflowInput {

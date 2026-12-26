@@ -6,7 +6,7 @@ using MongoDB.Driver;
 
 namespace DmTool.IntegrationTests.Api;
 
-public sealed class UserProvisioningTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class UserProvisioningTests(SharedApi factory)
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 

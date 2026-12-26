@@ -1,47 +1,23 @@
-using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using DmTool.IntegrationTests.Api;
-using DmTool.IntegrationTests.Compendium;
-using DmTool.IntegrationTests.Packages;
-using DmTool.Testing;
 
 namespace DmTool.IntegrationTests.RulePlugins;
 
-public sealed class OptionLimitApiTests : IAsyncLifetime
+public sealed class OptionLimitApiTests(SharedApi factory) : IAsyncLifetime
 {
     private const string Colour = "lantern-guild:path:warden#lantern-colour";
 
-    private static readonly string Fixture = Path.Combine(
-        Repository.Root, "src", "packages", "plugin-api", "fixtures", "plugins", "lantern-guild", "dist");
+    public async ValueTask InitializeAsync() => await factory.InstallFixturePluginAsync("lantern-guild");
 
-    private readonly ApiFactory _factory = new() { PackPath = string.Empty };
-
-    private static CancellationToken Token => TestContext.Current.CancellationToken;
-
-    public async ValueTask InitializeAsync()
-    {
-        await _factory.InitializeAsync();
-
-        var files = new List<(string, byte[])>();
-        foreach (var name in (string[])["manifest.json", "system.js", "pack.json"])
-        {
-            files.Add((name, await File.ReadAllBytesAsync(Path.Combine(Fixture, name), Token)));
-        }
-
-        using var administrator = _factory.CreateAdministratorClient();
-        var (status, body) = await administrator.UploadPackageAsync(ContentPackArchive.Of([.. files]));
-        Assert.True(status == HttpStatusCode.OK, body.ToString());
-    }
-
-    public async ValueTask DisposeAsync() => await _factory.DisposeAsync();
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     [Theory]
     [InlineData("en", "Violet glass is reserved for the guild master.")]
     [InlineData("de", "Violettes Glas ist der Gildenmeisterin vorbehalten.")]
     public async Task RefusesToCreateACharacterWithALockedOption(string locale, string reason)
     {
-        using var player = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var player = factory.CreateClientFor(Guid.NewGuid().ToString());
         var id = await StartAsync(player);
         var state = await DraftAsync(player, id);
         state["entries"]!.AsArray().Add(new JsonObject { ["id"] = "lantern-guild:path:warden" });
@@ -59,7 +35,7 @@ public sealed class OptionLimitApiTests : IAsyncLifetime
     [InlineData("de", "Übe die Lampe auf 2, bevor du die Flamme hütest.")]
     public async Task RefusesALevelUpWithALockedOption(string locale, string reason)
     {
-        using var player = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var player = factory.CreateClientFor(Guid.NewGuid().ToString());
         var id = await StartAsync(player);
         var created = await DraftAsync(player, id);
         created["entries"]!.AsArray().Add(new JsonObject { ["id"] = "lantern-guild:path:warden" });

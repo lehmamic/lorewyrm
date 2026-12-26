@@ -8,6 +8,7 @@ import type { Workflow } from '@lorewyrm/plugin-api';
 
 import { AppCommandSection } from '../../app-commands/app-command';
 import { CharacterSheet } from '../../character-sheet/character-sheet';
+import { DetailsEditingProvider } from '../../character-sheet/details-editing-context';
 import { type Head, HeadContext, type HeadParts } from '../../character-sheet/header/head-context';
 import { SheetHead } from '../../character-sheet/header/sheet-head';
 import { CharacterAdditions } from '../../characters/character-additions';
@@ -63,6 +64,7 @@ type SheetAddress = {
   tab: string | null;
   actions: string | null;
   features: string | null;
+  section: string | null;
   itemSearch: string;
   items: string | null;
 };
@@ -71,6 +73,7 @@ const sheetSchema: UrlSchema<SheetAddress> = {
   tab: optionalParameter('tab'),
   actions: optionalParameter('actions'),
   features: optionalParameter('features'),
+  section: optionalParameter('section'),
   itemSearch: textParameter('itemSearch'),
   items: optionalParameter('items'),
 };
@@ -90,8 +93,10 @@ function isReplacing({ kind, steps }: Workflow): boolean {
 function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDetailsProps) {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const [{ tab, actions: actionFilter, features: featureFilter, itemSearch, items: itemFilter }, change] =
-    useUrlState(sheetSchema);
+  const [
+    { tab, actions: actionFilter, features: featureFilter, section: sectionFilter, itemSearch, items: itemFilter },
+    change,
+  ] = useUrlState(sheetSchema);
   const onItemSearchChange = useCallback(
     (next: string) => change({ itemSearch: next }, { history: UrlHistory.Replace }),
     [change],
@@ -100,6 +105,13 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
   const onTabChange = (next: string | null) => change({ tab: next });
   const onActionFilterChange = (next: string | null) => change({ actions: next });
   const onFeatureFilterChange = (next: string | null) => change({ features: next });
+  const onSectionFilterChange = (next: string | null) => change({ section: next });
+  const onShowSection = useCallback((next: string) => change({ tab: next, section: null }), [change]);
+  const [aliasOffers, setAliasOffers] = useState(0);
+  const onOffersAliases = useCallback(() => {
+    setAliasOffers((count) => count + 1);
+    return () => setAliasOffers((count) => count - 1);
+  }, []);
   const showError = useErrorToast();
   const { characterName } = useCharacterLabels();
   const { execute: startWorkflow, isProcessing } = useStartCharacterWorkflowMutation();
@@ -285,27 +297,35 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                           onActionFilterChange={onActionFilterChange}
                           featureFilter={featureFilter}
                           onFeatureFilterChange={onFeatureFilterChange}
+                          sectionFilter={sectionFilter}
+                          onSectionFilterChange={onSectionFilterChange}
+                          itemSearch={itemSearch}
+                          onItemSearchChange={onItemSearchChange}
+                          itemFilter={itemFilter}
+                          onItemFilterChange={onItemFilterChange}
+                          onShowSection={onShowSection}
+                          onOffersAliases={onOffersAliases}
+                        />
+                      </Suspense>
+                    ) : (
+                      <DetailsEditingProvider value={{ kind: 'readOnly', aliases: character.aliases }}>
+                        <CharacterSheet
+                          {...rules}
+                          character={values}
+                          activeTab={tab}
+                          onTabChange={onTabChange}
+                          actionFilter={actionFilter}
+                          onActionFilterChange={onActionFilterChange}
+                          featureFilter={featureFilter}
+                          onFeatureFilterChange={onFeatureFilterChange}
+                          sectionFilter={sectionFilter}
+                          onSectionFilterChange={onSectionFilterChange}
                           itemSearch={itemSearch}
                           onItemSearchChange={onItemSearchChange}
                           itemFilter={itemFilter}
                           onItemFilterChange={onItemFilterChange}
                         />
-                      </Suspense>
-                    ) : (
-                      <CharacterSheet
-                        {...rules}
-                        character={values}
-                        activeTab={tab}
-                        onTabChange={onTabChange}
-                        actionFilter={actionFilter}
-                        onActionFilterChange={onActionFilterChange}
-                        featureFilter={featureFilter}
-                        onFeatureFilterChange={onFeatureFilterChange}
-                        itemSearch={itemSearch}
-                        onItemSearchChange={onItemSearchChange}
-                        itemFilter={itemFilter}
-                        onItemFilterChange={onItemFilterChange}
-                      />
+                      </DetailsEditingProvider>
                     )}
                     {character.state && <CharacterAdditions character={character} pack={rules.pack} />}
                   </LinkScope>
@@ -315,7 +335,7 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
           </RulesBoundary>
         </HeadContext>
       )}
-      <CharacterAliases character={character} />
+      {aliasOffers === 0 && <CharacterAliases character={character} />}
       <CharacterHistory character={character} />
       <CharacterDialogs character={character} dialog={dialog} actions={actions} onClose={closeDialog} />
     </Page>
@@ -341,6 +361,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
           name
           status
           state
+          aliases
           viewerCanEdit
           npcArticleId
           additions {

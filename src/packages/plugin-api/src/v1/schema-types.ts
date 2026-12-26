@@ -418,7 +418,7 @@ export type StatblockOptionId = string;
  */
 export type DataPath = string;
 /**
- * text (default): a string or a number as it is. signed: a number with its sign. fraction: 0.125, 0.25 and 0.5 as 1/8, 1/4 and 1/2. flags: the labels of the flags that are true. price (since API 1.30): an object with a number amount and a currency, a key of currencies, such as 75 GP. An app that does not know a format shows nothing.
+ * text (default): a string or a number as it is. signed: a number with its sign. fraction: 0.125, 0.25 and 0.5 as 1/8, 1/4 and 1/2. flags: the labels of the flags that are true. price (since API 1.31): an object with a number amount and a currency, a key of currencies, such as 75 GP. An app that does not know a format shows nothing.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "EntryViewFormat".
@@ -1050,6 +1050,9 @@ export interface SheetSection {
 export interface SheetField {
   id: Slug;
   label?: LocalizedText;
+  /**
+   * aliases shows the further names of the character and is bound to aliases, since API 1.30.
+   */
   widget:
     | 'number'
     | 'stat'
@@ -1073,7 +1076,8 @@ export interface SheetField {
     | 'inventory'
     | 'notes'
     | 'ability'
-    | 'actions';
+    | 'actions'
+    | 'aliases';
   bind: BindPath;
   /**
    * Path into the character or the derived stats, such as values.str or entries:item.
@@ -1513,6 +1517,10 @@ export interface WorkflowStep {
 export interface WorkflowField {
   id: Slug;
   label: LocalizedText;
+  /**
+   * Id of the sheet section the field belongs to. The section lists it with a field bound to data.details.<id>. Since API 1.30.
+   */
+  section?: string;
   multiline?: boolean;
   maxLength?: number;
   /**
@@ -1801,7 +1809,7 @@ export interface EntryView {
   badges?: EntryViewBadge[];
   scores?: EntryViewScore[];
   /**
-   * Kinds of the entries, such as light armor, in the order of display. An entry belongs to the first group it matches. Since API 1.30.
+   * Kinds of the entries, such as light armor, in the order of display. An entry belongs to the first group it matches. Since API 1.31.
    */
   groups?: EntryViewGroup[];
 }
@@ -1824,7 +1832,7 @@ export interface EntryViewFact {
    */
   flags?: EntryViewFlag[];
   /**
-   * For the format price: the currencies with the labels they are shown with. Since API 1.30.
+   * For the format price: the currencies with the labels they are shown with. Since API 1.31.
    *
    * @minItems 1
    */
@@ -1878,7 +1886,7 @@ export interface EntryViewScore {
   save?: DataPath;
 }
 /**
- * A group of entries by their tags, with at least one of tags and anyTags. All tags must match, of anyTags one is enough. Since API 1.30.
+ * A group of entries by their tags, with at least one of tags and anyTags. All tags must match, of anyTags one is enough. Since API 1.31.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "EntryViewGroup".

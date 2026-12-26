@@ -1,14 +1,11 @@
-using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using DmTool.IntegrationTests.Api;
 using DmTool.IntegrationTests.Compendium;
-using DmTool.IntegrationTests.Packages;
-using DmTool.Testing;
 
 namespace DmTool.IntegrationTests.RulePlugins;
 
-public sealed class RuleOptionAndAdditionApiTests : IAsyncLifetime
+public sealed class RuleOptionAndAdditionApiTests(SharedApi factory) : IAsyncLifetime
 {
     private const string Heron = "reed-ferry:tongue:heron-call";
     private const string Eel = "reed-ferry:tongue:eel-murmur";
@@ -22,35 +19,15 @@ public sealed class RuleOptionAndAdditionApiTests : IAsyncLifetime
         "character { id viewerCanChangeAdditions ruleOptions { optionId isEnabled } "
         + "additions { entryId role note isFromGameMaster addedAt } draft { state kept } }";
 
-    private static readonly string Fixture = Path.Combine(
-        Repository.Root, "src", "packages", "plugin-api", "fixtures", "plugins", "reed-ferry", "dist");
+    public async ValueTask InitializeAsync() => await factory.InstallFixturePluginAsync("reed-ferry");
 
-    private readonly ApiFactory _factory = new() { PackPath = string.Empty };
-
-    private static CancellationToken Token => TestContext.Current.CancellationToken;
-
-    public async ValueTask InitializeAsync()
-    {
-        await _factory.InitializeAsync();
-
-        var files = new List<(string, byte[])>();
-        foreach (var name in (string[])["manifest.json", "system.js", "pack.json"])
-        {
-            files.Add((name, await File.ReadAllBytesAsync(Path.Combine(Fixture, name), Token)));
-        }
-
-        using var administrator = _factory.CreateAdministratorClient();
-        var (status, body) = await administrator.UploadPackageAsync(ContentPackArchive.Of([.. files]));
-        Assert.True(status == HttpStatusCode.OK, body.ToString());
-    }
-
-    public async ValueTask DisposeAsync() => await _factory.DisposeAsync();
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     [Fact]
     public async Task SetsOptionsOfACampaignAndRefusesOthers()
     {
-        using var gameMaster = _factory.CreateClientFor(Guid.NewGuid().ToString());
-        using var stranger = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var stranger = factory.CreateClientFor(Guid.NewGuid().ToString());
         var campaign = await gameMaster.CreateCampaignAsync("reed-ferry");
 
         var changed = await ChangeOptionsAsync(gameMaster, campaign, "rare-tongues");
@@ -68,8 +45,8 @@ public sealed class RuleOptionAndAdditionApiTests : IAsyncLifetime
     [Fact]
     public async Task AddsAndRemovesAnEntryOfAFinishedCharacterAndNamesTheKeptChoices()
     {
-        using var gameMaster = _factory.CreateClientFor(Guid.NewGuid().ToString());
-        using var stranger = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var stranger = factory.CreateClientFor(Guid.NewGuid().ToString());
         var campaign = await gameMaster.CreateCampaignAsync("reed-ferry");
         await ChangeOptionsAsync(gameMaster, campaign, "rare-tongues");
         var id = await FinishedAsync(gameMaster, campaign);
@@ -121,7 +98,7 @@ public sealed class RuleOptionAndAdditionApiTests : IAsyncLifetime
     [Fact]
     public async Task ChecksCreationLevelUpsAndChangesWithTheOptionsAndSparesKeptChoices()
     {
-        using var gameMaster = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString());
         var campaign = await gameMaster.CreateCampaignAsync("reed-ferry");
         var id = await StartInAsync(gameMaster, campaign);
 
@@ -145,7 +122,7 @@ public sealed class RuleOptionAndAdditionApiTests : IAsyncLifetime
     [Fact]
     public async Task ChecksACharacterWithoutACampaignWithTheDefaults()
     {
-        using var owner = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var owner = factory.CreateClientFor(Guid.NewGuid().ToString());
         var started = await owner.GraphQLAsync(
             """mutation { startOwnCharacter(input: { ruleSystemId: "reed-ferry" }) { character { id } } }""");
         var id = started.GetProperty("data").GetProperty("startOwnCharacter").GetProperty("character")
@@ -158,8 +135,8 @@ public sealed class RuleOptionAndAdditionApiTests : IAsyncLifetime
     [Fact]
     public async Task CalculatesAnAdditionAndRefusesThePlayerWhoOwnsTheCharacter()
     {
-        using var gameMaster = _factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
-        using var player = _factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        using var player = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
         var campaign = await gameMaster.CreateCampaignAsync("reed-ferry");
         await CharacterOwnershipApiTests.JoinAsync(gameMaster, player, campaign);
         var id = await FinishedAsync(player, campaign);
@@ -200,7 +177,7 @@ public sealed class RuleOptionAndAdditionApiTests : IAsyncLifetime
     {
         const string book = "reed-ferry:sample-book";
         const string chant = "reed-ferry:tongue:otter-chant";
-        await _factory.ImportBookAsync("reed-ferry", "sample-book", new
+        await factory.ImportBookAsync("reed-ferry", "sample-book", new
         {
             id = chant,
             type = "tongue",
@@ -209,10 +186,10 @@ public sealed class RuleOptionAndAdditionApiTests : IAsyncLifetime
             description = new { en = "Invented test text.", de = "Erfundener Testtext." },
             sources = new[] { new { source = "sample-book", page = 1 } },
         });
-        using var gameMaster = await _factory.CreateGameMasterAsync(isAdministrator, book);
-        using var player = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var gameMaster = await factory.CreateGameMasterAsync(isAdministrator, book);
+        using var player = factory.CreateClientFor(Guid.NewGuid().ToString());
         var campaign = await gameMaster.CreateCampaignAsync("reed-ferry");
-        await _factory.JoinAsync(campaign, player);
+        await factory.JoinAsync(campaign, player);
         var id = await BookClient.StartCharacterAsync(gameMaster, player, campaign, whose);
         Assert.Null(await FinishAsync(gameMaster, id, "review", state => Join(state, "reed-ferry:tongue:marsh-cant")));
         var addition = new { id, kindId = "tongue", entryId = chant };

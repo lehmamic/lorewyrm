@@ -67,3 +67,19 @@ it('prints a card that names a roll as its value, without a button', async () =>
   expect(sheet).toHaveTextContent('Readiness3');
   expect(within(sheet).queryByRole('button')).not.toBeInTheDocument();
 });
+
+it('prints the details of a section by their own rule of hiding and nothing for the further names', async () => {
+  const section: SheetSection = {
+    id: 'person',
+    label: { en: 'Person' },
+    fields: [
+      { id: 'faith', widget: 'text', label: { en: 'Faith' }, bind: 'data.details.faith', hideEmpty: true },
+      { id: 'also', widget: 'aliases', label: { en: 'Further names' }, bind: 'aliases' },
+    ],
+  };
+
+  const sheet = await printSections([section], {}, []);
+
+  expect(sheet).not.toHaveTextContent('Faith');
+  expect(sheet).not.toHaveTextContent('Further names');
+});

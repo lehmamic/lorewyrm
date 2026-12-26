@@ -25,6 +25,7 @@ describe('plugin contract on the script host', () => {
         'mausritter',
         'migrating',
         'reed-ferry',
+        'salt-ledger',
         'shadowrun-6',
         'tidewardens',
         'v2-demo',

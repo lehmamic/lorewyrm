@@ -4,7 +4,7 @@ using DmTool.IntegrationTests.RulePlugins;
 
 namespace DmTool.IntegrationTests.Api;
 
-public sealed class SessionApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class SessionApiTests(SharedApi factory)
 {
     private const string Fields =
         """

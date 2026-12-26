@@ -39,6 +39,10 @@ export const SelectItemRoot = styled(Select.Item)`
   padding-right: var(--space-8);
   color: var(--text);
 
+  @media (pointer: coarse) {
+    min-height: calc(var(--space-12) - var(--space-1));
+  }
+
   &[data-state='checked'] {
     background: var(--accent-soft);
     color: var(--accent-text);

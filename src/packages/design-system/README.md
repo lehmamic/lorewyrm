@@ -47,6 +47,7 @@ What the names do not say:
 - `Stat` takes a button or link in its label, value and hint. Each stays above the hit area of the `action`, which covers
   the card.
 - `ToggleChipGroup` chooses several chips. With `type="single"` it chooses one, which cannot be taken back.
+- `FilteredGroups` takes an `action` per group, which stands beside its heading.
 - `ToolPanel` with `hidden` stays mounted.
 - `InfoPopover` explains a text or an icon (`icon` with `label`) on hover, and keeps it open after a click, tap or key. A button inside closes it
   with `PopoverClose`.

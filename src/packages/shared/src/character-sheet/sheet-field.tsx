@@ -65,6 +65,7 @@ const widgets: Partial<Record<string, (props: WidgetProps) => ReactNode>> = {
   notes: NotesWidget,
   ability: AbilityWidget,
   actions: ActionsWidget,
+  aliases: () => null,
 } satisfies Record<SheetFieldData['widget'], (props: WidgetProps) => ReactNode>;
 
 export function SheetField(props: SheetFieldProps) {

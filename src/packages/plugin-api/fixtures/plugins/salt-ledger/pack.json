@@ -1,0 +1,195 @@
+{
+  "entries": [
+    {
+      "id": "salt-ledger:kin:flatfolk",
+      "type": "kin",
+      "name": { "en": "Flatfolk", "de": "Ebenenvolk" },
+      "data": { "size": { "en": "Tall and narrow", "de": "Groß und schmal" } }
+    },
+    {
+      "id": "salt-ledger:kin:pitfolk",
+      "type": "kin",
+      "name": { "en": "Pitfolk", "de": "Grubenvolk" },
+      "data": { "size": { "en": "Short and broad", "de": "Klein und breit" } }
+    }
+  ],
+  "values": {
+    "grit": { "label": { "en": "Grit", "de": "Zähigkeit" }, "min": 0, "default": 2 }
+  },
+  "sheet": {
+    "tabs": [
+      { "id": "background", "label": { "en": "Background", "de": "Hintergrund" } },
+      { "id": "accounts", "label": { "en": "Accounts", "de": "Rechnungen" } }
+    ],
+    "sections": [
+      {
+        "id": "kinship",
+        "label": { "en": "Kinship", "de": "Sippe" },
+        "tab": "background",
+        "layout": "list",
+        "fields": [{ "id": "kin", "widget": "entries", "bind": "entries:kin", "label": { "en": "Kin", "de": "Volk" } }]
+      },
+      {
+        "id": "person",
+        "label": { "en": "Person", "de": "Zur Person" },
+        "tab": "background",
+        "fields": [
+          { "id": "age", "widget": "text", "bind": "data.details.age", "label": { "en": "Age", "de": "Alter" } },
+          { "id": "size", "widget": "text", "bind": "texts.size", "label": { "en": "Size", "de": "Größe" } },
+          {
+            "id": "eyes",
+            "widget": "text",
+            "bind": "data.details.eyes",
+            "label": { "en": "Eye colour", "de": "Augenfarbe" }
+          },
+          {
+            "id": "temper",
+            "widget": "text",
+            "bind": "data.details.temper",
+            "label": { "en": "Temper", "de": "Gemüt" }
+          },
+          {
+            "id": "names",
+            "widget": "aliases",
+            "bind": "aliases",
+            "label": { "en": "Further names", "de": "Weitere Namen" }
+          }
+        ]
+      },
+      {
+        "id": "tales",
+        "label": { "en": "Tales", "de": "Erzählungen" },
+        "tab": "background",
+        "fields": [
+          {
+            "id": "looks",
+            "widget": "text",
+            "bind": "data.details.looks",
+            "label": { "en": "Looks", "de": "Aussehen" }
+          },
+          {
+            "id": "manner",
+            "widget": "text",
+            "bind": "data.details.manner",
+            "label": { "en": "Manner", "de": "Auftreten" }
+          },
+          {
+            "id": "past",
+            "widget": "markdown",
+            "bind": "data.details.past",
+            "label": { "en": "Past", "de": "Vorgeschichte" }
+          }
+        ]
+      },
+      {
+        "id": "oath",
+        "label": { "en": "Oath", "de": "Eid" },
+        "tab": "background",
+        "fields": [
+          { "id": "oath", "widget": "text", "bind": "data.details.oath", "label": { "en": "Oath", "de": "Eid" } }
+        ]
+      },
+      {
+        "id": "standing",
+        "label": { "en": "Standing", "de": "Ansehen" },
+        "tab": "accounts",
+        "layout": "grid",
+        "fields": [{ "id": "grit", "widget": "stat", "bind": "values.grit" }]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": { "en": "Open a ledger", "de": "Ein Salzbuch beginnen" },
+      "steps": [
+        {
+          "id": "kin",
+          "kind": "select-entry",
+          "label": { "en": "Kin", "de": "Volk" },
+          "entries": { "types": ["kin"] }
+        },
+        {
+          "id": "person",
+          "kind": "text",
+          "label": { "en": "About you", "de": "Über dich" },
+          "fields": [
+            { "id": "seal", "label": { "en": "Seal mark", "de": "Siegelzeichen" }, "maxLength": 40 },
+            { "id": "age", "label": { "en": "Age", "de": "Alter" }, "section": "person", "maxLength": 40 },
+            { "id": "eyes", "label": { "en": "Eye colour", "de": "Augenfarbe" }, "section": "person", "maxLength": 40 },
+            {
+              "id": "temper",
+              "label": { "en": "Temper", "de": "Gemüt" },
+              "section": "person",
+              "options": [
+                { "id": "calm", "label": { "en": "Calm", "de": "Gelassen" } },
+                { "id": "brisk", "label": { "en": "Brisk", "de": "Forsch" } },
+                { "id": "wary", "label": { "en": "Wary", "de": "Argwöhnisch" } }
+              ]
+            },
+            {
+              "id": "looks",
+              "label": { "en": "Looks", "de": "Aussehen" },
+              "section": "tales",
+              "multiline": true,
+              "maxLength": 2000
+            },
+            {
+              "id": "manner",
+              "label": { "en": "Manner", "de": "Auftreten" },
+              "section": "tales",
+              "multiline": true,
+              "maxLength": 300
+            },
+            { "id": "past", "label": { "en": "Past", "de": "Vorgeschichte" }, "section": "tales", "multiline": true },
+            {
+              "id": "oath",
+              "label": { "en": "Oath", "de": "Eid" },
+              "section": "oath",
+              "multiline": true,
+              "maxLength": 500
+            }
+          ]
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": { "en": "Review", "de": "Übersicht" },
+          "values": ["grit"]
+        }
+      ]
+    },
+    {
+      "id": "level-up",
+      "kind": "advance",
+      "label": { "en": "Level up", "de": "Stufenaufstieg" },
+      "when": { "not": { "value": "level", "min": 3 } },
+      "steps": [
+        {
+          "id": "learn",
+          "kind": "choices",
+          "label": { "en": "Learn", "de": "Lernen" },
+          "choices": [
+            {
+              "id": "craft",
+              "type": "pick",
+              "count": 1,
+              "label": { "en": "New craft", "de": "Neues Handwerk" },
+              "options": [
+                { "id": "raking", "label": { "en": "Raking", "de": "Harken" } },
+                { "id": "weighing", "label": { "en": "Weighing", "de": "Wiegen" } }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": { "en": "Review", "de": "Übersicht" },
+          "values": ["grit"]
+        }
+      ]
+    }
+  ]
+}

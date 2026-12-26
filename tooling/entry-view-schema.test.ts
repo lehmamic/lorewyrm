@@ -23,7 +23,7 @@ describe('the entry views of a pack', () => {
       },
     ],
     [
-      'groups and a price of API 1.30',
+      'groups and a price of API 1.31',
       {
         facts: [{ ...fact, format: 'price', currencies: [{ key: 'crown', label }] }],
         groups: [

@@ -210,6 +210,16 @@ describe('the v1 schema', () => {
     expect(schemaErrors('DerivedStats', { values: {}, actions: Array(101).fill(action) })).not.toEqual([]);
   });
 
+  it('accepts the section of a text field and the widget aliases of API 1.30 and limits them', () => {
+    const field = { id: 'eyes', label: { en: 'Eyes' } };
+    const names = { id: 'names', widget: 'aliases', bind: 'aliases' };
+
+    expect(schemaErrors('WorkflowField', { ...field, section: 'body' })).toEqual([]);
+    expect(schemaErrors('WorkflowField', { ...field, section: 'The body' })).not.toEqual([]);
+    expect(schemaErrors('SheetField', names)).toEqual([]);
+    expect(schemaErrors('SheetField', { ...names, widget: 'alias' })).not.toEqual([]);
+  });
+
   it('accepts the recharges of a resource of API 1.29 and limits them', () => {
     const stats = (resource: object) =>
       schemaErrors('DerivedStats', { values: {}, resources: { calls: { max: 3, ...resource } } });

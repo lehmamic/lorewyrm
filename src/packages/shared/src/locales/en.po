@@ -117,6 +117,10 @@ msgstr "{diceLabel} to spend"
 msgid "{entryCount, plural, =0 {No entry disappears from the compendium.} one {# entry disappears from the compendium, because no other pack has it.} other {# entries disappear from the compendium, because no other pack has them.}}"
 msgstr "{entryCount, plural, =0 {No entry disappears from the compendium.} one {# entry disappears from the compendium, because no other pack has it.} other {# entries disappear from the compendium, because no other pack has them.}}"
 
+#: src/packages/shared/src/details/use-length-error.ts
+msgid "{excess, plural, one {# character too long} other {# characters too long}}"
+msgstr "{excess, plural, one {# character too long} other {# characters too long}}"
+
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "{expression}, average {average}"
 msgstr "{expression}, average {average}"
@@ -231,6 +235,7 @@ msgid "{name} bonus"
 msgstr "{name} bonus"
 
 #: src/packages/shared/src/characters/choice-changes.tsx
+#: src/packages/shared/src/characters/detail-changes.tsx
 msgid "{name} changed"
 msgstr "{name} changed"
 
@@ -559,6 +564,10 @@ msgstr "Add"
 msgid "Add «{entered}» as free text"
 msgstr "Add «{entered}» as free text"
 
+#: src/packages/shared/src/details/editable-text.tsx
+msgid "Add {name}"
+msgstr "Add {name}"
+
 #: src/packages/shared/src/character-sheet/condition-marks.tsx
 msgid "Add a condition"
 msgstr "Add a condition"
@@ -680,6 +689,7 @@ msgstr "Aliases"
 msgid "all"
 msgstr "all"
 
+#: src/packages/shared/src/character-sheet/detail-panel.tsx
 #: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
@@ -712,6 +722,10 @@ msgstr "All migrations"
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "All NPCs"
 msgstr "All NPCs"
+
+#: src/packages/shared/src/characters/details-dialog.tsx
+msgid "All of this is optional."
+msgstr "All of this is optional."
 
 #: src/packages/shared/src/encounters/encounter-list.tsx
 #: src/packages/shared/src/session-run/where-to.tsx
@@ -1131,8 +1145,10 @@ msgstr "Campaigns"
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
+#: src/packages/shared/src/characters/details-dialog.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 #: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+#: src/packages/shared/src/details/editable-text.tsx
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 #: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
@@ -1194,6 +1210,7 @@ msgstr "Change {label}"
 #: src/packages/shared/src/character-sheet/rest-actions.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/choice-changes.tsx
+#: src/packages/shared/src/characters/detail-changes.tsx
 #: src/packages/shared/src/features/change-pencil.tsx
 msgid "Change {name}"
 msgstr "Change {name}"
@@ -2346,6 +2363,10 @@ msgstr "Filter features"
 msgid "Filter items"
 msgstr "Filter items"
 
+#: src/packages/shared/src/character-sheet/detail-panel.tsx
+msgid "Filter sections"
+msgstr "Filter sections"
+
 #: src/packages/shared/src/statblocks/statblock-list.tsx
 msgid "Filter stat blocks"
 msgstr "Filter stat blocks"
@@ -2427,6 +2448,11 @@ msgstr "From <0>{origin}</0>"
 #: src/packages/shared/src/characters/additions-context.ts
 msgid "From the game master"
 msgstr "From the game master"
+
+#: src/packages/shared/src/character-sheet/detail-section.tsx
+#: src/packages/shared/src/characters/details-dialog.tsx
+msgid "Further names"
+msgstr "Further names"
 
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "Game master"
@@ -3832,7 +3858,7 @@ msgstr "Not available"
 msgid "Not available any more, or in a locked book: {who}."
 msgstr "Not available any more, or in a locked book: {who}."
 
-#: src/packages/shared/src/workflows/steps/text-step.tsx
+#: src/packages/shared/src/details/detail-input.tsx
 msgid "Not chosen"
 msgstr "Not chosen"
 
@@ -5202,6 +5228,8 @@ msgstr "Saturday"
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 #: src/packages/shared/src/characters/character-images-dialog.tsx
+#: src/packages/shared/src/characters/details-dialog.tsx
+#: src/packages/shared/src/details/editable-text.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
@@ -6304,6 +6332,18 @@ msgstr "There is room for at most {maxItems} items."
 msgid "These campaigns play single sessions in this world."
 msgstr "These campaigns play single sessions in this world."
 
+#: src/packages/shared/src/character-sheet/detail-section.tsx
+msgid "These details cannot be changed for a dead or retired character."
+msgstr "These details cannot be changed for a dead or retired character."
+
+#: src/packages/shared/src/character-sheet/detail-section.tsx
+msgid "These details cannot be changed until the character is converted to the new version of the rules."
+msgstr "These details cannot be changed until the character is converted to the new version of the rules."
+
+#: src/packages/shared/src/character-sheet/detail-section.tsx
+msgid "These details cannot be changed while there are changes that are not finished."
+msgstr "These details cannot be changed while there are changes that are not finished."
+
 #: src/packages/shared/src/workflows/owned-list.tsx
 msgid "These do not count towards what you choose here."
 msgstr "These do not count towards what you choose here."
@@ -6427,6 +6467,7 @@ msgid "This could not be loaded"
 msgstr "This could not be loaded"
 
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
+#: src/packages/shared/src/characters/details-dialog.tsx
 msgid "This could not be saved"
 msgstr "This could not be saved"
 

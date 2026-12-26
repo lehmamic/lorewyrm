@@ -3,9 +3,15 @@ import { type ReactNode, useId } from 'react';
 import { Heading, type HeadingProps } from '../core/heading';
 import { HeadingSize } from '../core/heading-size';
 import { ToggleChipGroup, ToggleChipGroupItem } from '../forms/toggle-chip';
-import { FilteredGroupRoot, FilteredGroupsRoot } from './filtered-groups.styled';
+import { FilteredGroupHead, FilteredGroupRoot, FilteredGroupsRoot } from './filtered-groups.styled';
 
-export type FilteredGroup = { id: string; label: string; content: ReactNode; hasNoFilter?: boolean };
+export type FilteredGroup = {
+  id: string;
+  label: string;
+  content: ReactNode;
+  action?: ReactNode;
+  hasNoFilter?: boolean;
+};
 
 export type FilteredGroupsProps = {
   groups: readonly FilteredGroup[];
@@ -47,11 +53,14 @@ export function FilteredGroups({
           ))}
         </ToggleChipGroup>
       )}
-      {(active ? [active] : groups).map(({ id, label, content }) => (
+      {(active ? [active] : groups).map(({ id, label, action, content }) => (
         <FilteredGroupRoot key={id} aria-labelledby={`${headingId}-${id}`}>
-          <Heading level={headingLevel} size={HeadingSize.Small} id={`${headingId}-${id}`}>
-            {label}
-          </Heading>
+          <FilteredGroupHead>
+            <Heading level={headingLevel} size={HeadingSize.Small} id={`${headingId}-${id}`}>
+              {label}
+            </Heading>
+            {action}
+          </FilteredGroupHead>
           {content}
         </FilteredGroupRoot>
       ))}

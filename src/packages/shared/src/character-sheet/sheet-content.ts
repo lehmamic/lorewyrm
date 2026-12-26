@@ -16,7 +16,19 @@ import { bindValue, boundKey } from './bind-value';
 import type { Resource } from './resource-recharge';
 import type { CharacterSheetData } from './use-character-sheet';
 
-export type SheetContent = { character: CharacterDraft; data: CharacterSheetData; find: FindEntry };
+export type ShownDetails = {
+  own: ReadonlySet<SheetField>;
+  rules: ReadonlySet<SheetField>;
+  isEditor: boolean;
+  aliases: readonly string[];
+};
+
+export type SheetContent = {
+  character: CharacterDraft;
+  data: CharacterSheetData;
+  find: FindEntry;
+  details?: ShownDetails;
+};
 
 type ResourceContent = { character: CharacterDraft; data: Pick<CharacterSheetData, 'stats'> };
 
@@ -175,6 +187,8 @@ export function itemName({ id, item, entry }: ShownItem, localize: Localize): st
 
 export function hasContent(field: SheetField, content: SheetContent): boolean {
   switch (field.widget) {
+    case 'aliases':
+      return (content.details?.aliases.length ?? 0) > 0;
     case 'entries':
       return shownEntries(field, content).length > 0;
     case 'resource-list':
@@ -191,5 +205,12 @@ export function hasContent(field: SheetField, content: SheetContent): boolean {
 }
 
 export function shownFields(fields: readonly SheetField[], content: SheetContent): SheetField[] {
-  return fields.filter((field) => !field.hideEmpty || hasContent(field, content));
+  const { details } = content;
+  return fields.filter((field) => {
+    if (details?.own.has(field)) {
+      return details.isEditor || hasContent(field, content);
+    }
+    const hidesEmpty = field.hideEmpty || (details?.rules.has(field) && !details.isEditor);
+    return !hidesEmpty || hasContent(field, content);
+  });
 }

@@ -333,7 +333,7 @@ So nothing disappears silently. Spell cards are not part of the sheet, and a lon
 
 ## Entries in the inventory
 
-`entryViews.<type>` says which data of an entry of this type the app shows. The inventory of the sheet reads it too. API `1.30` adds what
+`entryViews.<type>` says which data of an entry of this type the app shows. The inventory of the sheet reads it too. API `1.31` adds what
 follows, so name it in `manifest.json`.
 
 ```json
@@ -443,6 +443,39 @@ export const deriveStats: PluginV1['deriveStats'] = (character, host) => ({
   was chosen for it, with a pencil on each choice that can change at a rest. A changeable choice without a shown feature gets a place of its own.
   A field with `facts` and the printed sheet keep the plain list.
 - `traceEntries` also says where an entry comes from: `from`, and `step` with `track` and `at` when a step of a progression gave it.
+
+## Details of a character
+
+The text fields of a step of kind `text` are stored in `data.details.<id>` of the character. A field with `section` (API `1.30`)
+names the sheet section it belongs to. The player changes it there, and the creation groups it under the same heading:
+
+```json
+{ "id": "eyes", "label": { "en": "Eyes" }, "section": "body", "maxLength": 80 }
+```
+
+The section lists the field with the bind `data.details.<id>`, so the section decides order and label on the sheet, and it can
+show values of the rules in between:
+
+```json
+{
+  "id": "body",
+  "label": { "en": "Body" },
+  "tab": "background",
+  "fields": [
+    { "id": "eyes", "widget": "text", "bind": "data.details.eyes", "label": { "en": "Eyes" } },
+    { "id": "size", "widget": "text", "bind": "texts.size", "label": { "en": "Size" } },
+    { "id": "names", "widget": "aliases", "bind": "aliases", "label": { "en": "Further names" } }
+  ]
+}
+```
+
+- Only fields of the workflow of the kind `create` can be changed on the sheet.
+- `multiline` makes a long text, which is edited in place. The other fields of a section are changed together in one dialog.
+- A field of the widget `aliases` (API `1.30`) shows the further names of the character. It is always bound to `aliases`.
+- `plugin test` and the upload refuse a `section` that the sheet does not have, that does not list the field or that is in the
+  header of the sheet, a field with `section` whose id the create workflow has twice, and a widget `aliases` that is bound to
+  something else, is in the header or exists twice.
+- The print does not change: it shows no further names.
 
 ## Theme
 
@@ -662,6 +695,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.30.x` describes API `1.30`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.31.x` describes API `1.31`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

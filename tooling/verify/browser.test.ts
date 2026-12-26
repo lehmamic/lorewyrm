@@ -65,6 +65,12 @@ const cards = `<style>.card { border: 1px solid; width: 100px; height: 60px; mar
   <div class="card" style="width: 30px; overflow-wrap: anywhere; line-height: 0.8"><p>12</p><p>120000</p></div>
   <button aria-pressed="true">On</button><button aria-pressed="false">Off</button>`;
 
+const fieldBox = (name: string, style: string, onTap = '') => `<div onmousedown="${onTap}"
+  style="border: 1px solid; width: 200px; padding: 6px; ${style}"><input aria-label="${name}" style="border: 0"></div>`;
+const focusesField = "if (event.target === this) { event.preventDefault(); this.querySelector('input').focus() }";
+const fields = `<h1>Fields</h1>${fieldBox('Whole', 'height: 44px', focusesField)}${fieldBox('Dead edge', 'height: 44px')}
+  ${fieldBox('Low', 'height: 20px', focusesField)}`;
+
 const covered = `<style>.card { position: relative; width: 100px; height: 60px } .number { position: absolute; top: 20px }
   .name { position: absolute; z-index: 1; height: 30px }</style><h1>Covered</h1>
   ${['17', '18']
@@ -77,6 +83,7 @@ const covered = `<style>.card { position: relative; width: 100px; height: 60px }
 
 const pages: Record<string, string> = {
   '/covered': covered,
+  '/fields': fields,
   '/cards': cards,
   '/layout': layout,
   '/locked': `${areas}<main><h1>Locked</h1><button disabled>Save</button><button>Cancel</button></main>`,
@@ -376,6 +383,14 @@ describe('steps in a browser', () => {
     expect((await run('goto /layout', 'tappable button "Padded"')).isOk).toBe(true);
     expect((await run('goto /layout', 'tappable button "Top"')).isOk).toBe(false);
   }, 30_000);
+
+  it('tells whether a tap at the edge of the box around a text field reaches the field', async () => {
+    expect((await run('goto /fields', 'tappable-field textbox "Whole"')).isOk).toBe(true);
+    expect((await run('goto /fields', 'tappable-field textbox "Dead edge"')).isOk).toBe(false);
+    const low = await run('goto /fields', 'tappable-field textbox "Low"');
+    expect(low.isOk).toBe(false);
+    expect(low.output).toContain('height of the box around the field');
+  }, 40_000);
 
   it('clicks the upper edge of an element, also where another one reaches over it', async () => {
     const covered = await run('goto /covered', 'click-top text ="17"', 'text status "Name"');

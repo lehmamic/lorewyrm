@@ -23,7 +23,7 @@ import { useErrorMessage } from '../feedback/use-error-message';
 import { useLocale } from '../i18n/locale-provider';
 import { PluginText } from '../links/plugin-text';
 import { useMeasures } from '../measures/use-measures';
-import { WizardFooter, WizardFooterEnd } from '../pages/campaigns/new-campaign-page.styled';
+import { WizardFooterEnd } from '../pages/campaigns/new-campaign-page.styled';
 import { PluginDisplay } from '../plugin-display/plugin-display';
 import { PluginDisplaySurface } from '../plugin-display/plugin-display-surface';
 import { useFindEntry } from '../rule-engine/use-find-entry';
@@ -44,7 +44,7 @@ import { useStepOptions } from './use-step-options';
 import { SaveStatus, useWorkflowDraft } from './use-workflow-draft';
 import { currentStep, visibleSteps } from './visible-steps';
 import { WorkflowPreview } from './workflow-preview';
-import { IssueList, RunnerCard, RunnerLayout, SaveText } from './workflow-runner.styled';
+import { IssueList, RunnerCard, RunnerFooter, RunnerLayout, SaveText } from './workflow-runner.styled';
 
 const stepInputs: Partial<Record<WorkflowStep['kind'], ComponentType<StepProps>>> = {
   'select-entry': SelectEntryStep,
@@ -338,7 +338,7 @@ export function WorkflowRunner({
                 <Spinner label={t`Loading the step`} />
               ))}
 
-            <WizardFooter>
+            <RunnerFooter>
               <div>
                 {index > 0 && (
                   <AppThemeScope>
@@ -369,7 +369,7 @@ export function WorkflowRunner({
                   </Button>
                 </AppThemeScope>
               </WizardFooterEnd>
-            </WizardFooter>
+            </RunnerFooter>
           </RunnerCard>
           {previewed.length > 0 && (
             <WorkflowPreview

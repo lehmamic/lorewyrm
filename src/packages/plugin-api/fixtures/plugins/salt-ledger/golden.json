@@ -1,0 +1,72 @@
+[
+  {
+    "name": "the size comes from the kin",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "salt-ledger",
+      "level": 1,
+      "values": { "grit": 2 },
+      "choices": {},
+      "entries": [{ "id": "salt-ledger:kin:pitfolk" }],
+      "data": { "details": { "age": "31", "temper": "wary" } }
+    },
+    "expected": {
+      "values": { "grit": 2 },
+      "texts": { "size": { "en": "Short and broad", "de": "Klein und breit" } }
+    }
+  },
+  {
+    "name": "a check adds the grit",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": {
+      "roll": { "id": "haggle", "type": "check", "stat": "grit", "difficulty": 9 },
+      "character": {
+        "systemId": "salt-ledger",
+        "level": 1,
+        "values": { "grit": 2 },
+        "choices": {},
+        "entries": [{ "id": "salt-ledger:kin:flatfolk" }]
+      }
+    },
+    "expected": {
+      "type": "check",
+      "total": 10,
+      "dice": [{ "sides": 12, "value": 8, "kept": true }],
+      "outcome": "success"
+    }
+  },
+  {
+    "name": "describes no rolls",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "salt-ledger",
+        "level": 1,
+        "values": { "grit": 2 },
+        "choices": {},
+        "entries": [{ "id": "salt-ledger:kin:flatfolk" }]
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "a ledger needs a kin",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "kin",
+      "character": {
+        "systemId": "salt-ledger",
+        "level": 1,
+        "values": { "grit": 2 },
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": [{ "code": "missing-entry", "message": "Choose a kin." }]
+  }
+]

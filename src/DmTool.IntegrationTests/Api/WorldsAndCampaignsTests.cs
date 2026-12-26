@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace DmTool.IntegrationTests.Api;
 
-public sealed class WorldsAndCampaignsTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class WorldsAndCampaignsTests(SharedApi factory)
 {
     private const string CampaignFields = "id name kind world { worldId name } ruleSystem { id name } viewerRole viewerCanDelete";
 

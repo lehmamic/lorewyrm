@@ -4,7 +4,7 @@ using DmTool.IntegrationTests.Compendium;
 
 namespace DmTool.IntegrationTests.Mcp;
 
-public sealed class McpPrototypeFlowTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class McpPrototypeFlowTests(SharedApi factory)
 {
     private const string CaveToad = "dnd-2024:monster:cave-toad";
 

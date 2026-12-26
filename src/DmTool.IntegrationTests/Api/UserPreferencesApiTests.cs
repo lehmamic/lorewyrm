@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace DmTool.IntegrationTests.Api;
 
-public sealed class UserPreferencesApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class UserPreferencesApiTests(SharedApi factory)
 {
     private const string Query = "{ myPreferences { theme locale studioHintDismissed measurementSystem paperFormat } }";
 

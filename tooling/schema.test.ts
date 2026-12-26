@@ -147,6 +147,14 @@ describe('the v1 schema', () => {
     expect(schemaErrors('StepOptions', withState({ owned: [{ id: 'lore', label: 'Lore' }] }))).not.toEqual([]);
   });
 
+  it('accepts the entry of a value since API 1.25 and refuses what is no entry id', () => {
+    const value = { label: { en: 'Dusk sight (ft.)' } };
+
+    expect(schemaErrors('ValueDefinition', { ...value, entry: 'demo:rule:dusk-sight' })).toEqual([]);
+    expect(schemaErrors('ValueDefinition', { ...value, entry: 'dusk-sight' })).not.toEqual([]);
+    expect(schemaErrors('ValueDefinition', { ...value, entry: ['demo:rule:dusk-sight'] })).not.toEqual([]);
+  });
+
   it('accepts the rule options and additions of API 1.21 and refuses unknown names', () => {
     const label = { en: 'Label' };
     const option = { id: 'rare', label, description: label, default: false };

@@ -5499,6 +5499,10 @@ msgstr "Slate"
 msgid "Slot {0}"
 msgstr "Slot {0}"
 
+#: src/packages/shared/src/character-sheet/character-sheet.tsx
+msgid "Some entries could not be loaded"
+msgstr "Some entries could not be loaded"
+
 #: src/packages/shared/src/characters/locked-options-alert.tsx
 msgid "Some options of this character are not available here"
 msgstr "Some options of this character are not available here"
@@ -6138,6 +6142,10 @@ msgstr "They bribed the guard"
 #: src/packages/shared/src/print/cards/print-entry-cards.tsx
 msgid "They come from books that are not unlocked for you here."
 msgstr "They come from books that are not unlocked for you here."
+
+#: src/packages/shared/src/character-sheet/character-sheet.tsx
+msgid "They may be missing here. Check your connection and reload the page."
+msgstr "They may be missing here. Check your connection and reload the page."
 
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
 msgid "They stay as they are when you save."

@@ -9,6 +9,8 @@ import { type CompendiumPeek, CompendiumPeekContext } from '../compendium/compen
 import { Locale } from '../i18n/locale';
 import type { PluginHost } from '../rule-engine/plugin-host';
 import { PluginHostProvider } from '../rule-engine/plugin-host-context';
+import { createRuleEntries, type RuleEntryLoader } from '../rule-engine/rule-entries/create-rule-entries';
+import { RuleEntriesContext } from '../rule-engine/rule-entries/rule-entries-context';
 import { Providers } from '../test/render-app';
 import { createTestPluginHost, testBundle, testBundleWithPackEntries } from '../test/test-plugin-host';
 import { CharacterSheet } from './character-sheet';
@@ -37,19 +39,29 @@ const runner: CharacterDraft = {
   entries: [],
 };
 
-type RenderOptions = { locale?: Locale; host?: Partial<PluginHost>; peek?: CompendiumPeek | null };
+type RenderOptions = {
+  locale?: Locale;
+  host?: Partial<PluginHost>;
+  peek?: CompendiumPeek | null;
+  loadByIds?: RuleEntryLoader['byIds'];
+};
 
 function renderSheet(
   bundle: PluginBundle,
   character: CharacterDraft,
-  { locale = Locale.English, host, peek = null }: RenderOptions = {},
+  { locale = Locale.English, host, peek = null, loadByIds }: RenderOptions = {},
 ) {
+  const entries = loadByIds
+    ? createRuleEntries(bundle.pack, { byFilter: () => Promise.resolve([]), byIds: loadByIds })
+    : null;
   return render(
     <Providers locale={locale}>
       <PluginHostProvider createPluginHost={() => createTestPluginHost([bundle], host)}>
-        <CompendiumPeekContext value={peek}>
-          <CharacterSheet pack={bundle.pack} pluginId={pluginKey(bundle.manifest)} character={character} />
-        </CompendiumPeekContext>
+        <RuleEntriesContext value={entries}>
+          <CompendiumPeekContext value={peek}>
+            <CharacterSheet pack={bundle.pack} pluginId={pluginKey(bundle.manifest)} character={character} />
+          </CompendiumPeekContext>
+        </RuleEntriesContext>
       </PluginHostProvider>
     </Providers>,
   );
@@ -60,7 +72,36 @@ function withFields(bundle: PluginBundle, fields: unknown[]): PluginBundle {
   return { ...bundle, pack: { ...bundle.pack, sheet: { sections: [section] } } };
 }
 
+const mouseStats: Partial<PluginHost> = {
+  deriveStats: () => Promise.resolve({ values: { str: 9 }, entries: [{ id: 'mausritter:item:torch' }] }),
+};
+
 describe('CharacterSheet', () => {
+  it.each([
+    [Locale.English, 'Some entries could not be loaded'],
+    [Locale.German, 'Einige Einträge konnten nicht geladen werden'],
+  ])('says in %s that entries are missing when they could not be loaded', async (locale, title) => {
+    const { container } = renderSheet(testBundle('mausritter'), mouse, {
+      locale,
+      host: mouseStats,
+      loadByIds: () => Promise.reject(new Error('offline')),
+    });
+
+    expect(await screen.findByText(title)).toBeInTheDocument();
+    expect(screen.getAllByRole('region').length).toBeGreaterThan(0);
+    await expectNoAxeViolations(container);
+  });
+
+  it('says nothing about loading when the entries are loaded', async () => {
+    const loadByIds = vi.fn<RuleEntryLoader['byIds']>(() => Promise.resolve([]));
+    renderSheet(testBundle('mausritter'), mouse, { host: mouseStats, loadByIds });
+
+    expect((await screen.findAllByRole('region')).length).toBeGreaterThan(0);
+    await vi.waitFor(() => expect(loadByIds).toHaveBeenCalled());
+    await loadByIds.mock.results[0]!.value;
+    expect(screen.queryByText('Some entries could not be loaded')).not.toBeInTheDocument();
+  });
+
   it('shows the D&D sheet and switches its tabs with the keyboard', async () => {
     const user = userEvent.setup();
     const { container } = renderSheet(testBundleWithPackEntries('dnd-2024'), fighter);

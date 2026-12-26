@@ -927,6 +927,10 @@ export interface ValueDefinition {
    * The value a new character starts with.
    */
   default?: number;
+  /**
+   * The entry with the rule that explains the value, such as a sense or the armor class. Since API 1.25.
+   */
+  entry?: EntryId;
 }
 /**
  * Declarative character sheet, rendered by the app. Sections without a tab stay visible above the tabs.
@@ -1065,6 +1069,9 @@ export interface SheetField {
    * @minItems 1
    */
   except?: ValueKey[];
+  /**
+   * Shows only the matching entries. Read by the widgets conditions and inventory, and by entries since API 1.25.
+   */
   from?: EntryFilter;
   /**
    * Leaves the field out while it has nothing to show.
@@ -1325,7 +1332,7 @@ export interface SheetHeader {
   layout?: HeaderLayout;
 }
 /**
- * Rows of columns of blocks. What the layout does not name is missing from the header, only the name of the character and its menu are always there. API 1.24.
+ * Rows of columns of blocks. What the layout does not name is missing from the header, only the name of the character and its menu are always there. API 1.26.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HeaderLayout".

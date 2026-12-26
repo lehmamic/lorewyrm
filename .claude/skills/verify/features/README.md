@@ -74,6 +74,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 35 | [Order the books of a campaign](order-books.md) | newest book, own order, contradictions, recalculated sheet | 1, 7, last |
 | 36 | [Use actions and change choices at a rest](actions-and-choices.md) | action list, filters, uses, rests, change dialog, print, side panel, phone | after 1 to 35, or alone |
 | 37 | [Read why a rule plugin could not finish](rule-plugin-aborts.md) | abort at finishing and at a change, draft kept, refusal, offline, German, agent | after 1 to 36, or alone |
+| 38 | [Read the senses and the training of a character](senses-and-proficiencies.md) | rows with units, rules of values, groups, phone, German, read only | after 1 to 37, or alone |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.
@@ -86,7 +87,8 @@ Not mapped, and why:
 - Menus and notifications of the system: no step reaches them.
 - The other rule systems: D&D is the only one with a plugin of its own. `install-rule-system` proves that another one can be added, and
   `use-sheet-header`,
-  `actions-and-choices` and `rule-plugin-aborts` install invented ones with a header, a list of actions or a check that aborts.
+  `actions-and-choices`, `rule-plugin-aborts` and `senses-and-proficiencies` install invented ones with a header, a list of actions, a check that aborts or
+  grouped training.
 - Many MCP tools: the journeys call only some of them. After a change in one, search for its name in this folder. When no journey calls it, drive it
   with `mcp` and prove a refusal with `refused`.
 - Parts of a mapped feature that a journey leaves out are listed under `Gotchas` of its file as "not driven".

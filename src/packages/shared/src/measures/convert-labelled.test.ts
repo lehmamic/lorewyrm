@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { Locale } from '../i18n/locale';
-import { convertLabelled } from './convert-labelled';
+import { convertLabelled, unitAtValue } from './convert-labelled';
 import { MeasurementSystem } from './measurement-system';
 
 const metric = { system: MeasurementSystem.Metric, language: Locale.English };
@@ -28,5 +28,26 @@ describe('convertLabelled', () => {
     { label: 'Speed (m)', value: '9' },
   ])('leaves %o', (source) => {
     expect(convertLabelled(source, metric)).toEqual(source);
+  });
+});
+
+describe('unitAtValue', () => {
+  const metricGerman = { ...metric, language: Locale.German };
+
+  it.each([
+    [{ label: 'Darkvision (ft.)', value: '120' }, imperial, { label: 'Darkvision', value: '120 ft.' }],
+    [{ label: 'Dunkelsicht (Fuß)', value: '120' }, imperial, { label: 'Dunkelsicht', value: '120 Fuß' }],
+    [{ label: 'Darkvision (ft.)', value: '60' }, metric, { label: 'Darkvision', value: '18 m' }],
+    [{ label: 'Dunkelsicht (Fuß)', value: '25' }, metricGerman, { label: 'Dunkelsicht', value: '7,5 m' }],
+  ])('moves the unit of %o to the value', (source, options, expected) => {
+    expect(unitAtValue(convertLabelled(source, options))).toEqual(expected);
+  });
+
+  it.each([
+    { label: 'Passive watchfulness', value: '12' },
+    { label: 'Charges (daily)', value: '3' },
+    { label: 'Darkvision (ft.)', value: '—' },
+  ])('leaves %o', (source) => {
+    expect(unitAtValue(source)).toEqual(source);
   });
 });

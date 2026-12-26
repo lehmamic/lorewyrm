@@ -2,6 +2,7 @@ import { css, styled } from 'next-yak';
 
 export const StatRoot = styled.div<{ $hasAction: boolean }>`
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr auto 1fr;
@@ -30,7 +31,7 @@ export const StatRoot = styled.div<{ $hasAction: boolean }>`
     `}
 `;
 
-export const StatLabel = styled.span`
+export const StatLabel = styled.span<{ $hasAction: boolean }>`
   display: flex;
   grid-row: 1;
   grid-column: 1 / -1;
@@ -52,6 +53,25 @@ export const StatLabel = styled.span`
     width: var(--icon-size-sm);
     height: var(--icon-size-sm);
   }
+
+  /* A link in the label stays above the action, whose hit area covers the card. */
+  & button,
+  & a {
+    position: relative;
+    z-index: 1;
+    text-align: inherit;
+  }
+
+  ${({ $hasAction }) =>
+    $hasAction &&
+    css`
+      /* Room for the target of the link, so that it ends above the value, which belongs to the action. */
+      @media (pointer: coarse) {
+        &:has(button, a) {
+          padding-block-end: calc((var(--space-12) - var(--space-1) - 1lh) / 2);
+        }
+      }
+    `}
 `;
 
 function valueSize(length: number): string {

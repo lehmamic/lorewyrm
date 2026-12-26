@@ -15,6 +15,7 @@ import {
 import type { CharacterDraft, PluginPack, SheetSection as SheetSectionData } from '@lorewyrm/plugin-api';
 
 import { PluginDisplay } from '../plugin-display/plugin-display';
+import { LoadStatus } from '../rule-engine/rule-entries/load-status';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
@@ -53,6 +54,11 @@ export type CharacterSheetProps = {
 
 const noSections: SheetSectionData[] = [];
 
+function entriesOfValues(pack: PluginPack, data: CharacterSheetData | null): string[] {
+  const keys = Object.keys({ ...data?.stats.values, ...data?.stats.resources });
+  return keys.flatMap((key) => pack.values?.[key]?.entry ?? []);
+}
+
 export function CharacterSheet({
   pack,
   pluginId,
@@ -77,7 +83,7 @@ export function CharacterSheet({
   const localize = useLocalize();
   const find = useFindEntry(pack);
   const data = useCharacterSheet(pluginId, character, needsRolls(pack.sheet?.sections ?? noSections), stored);
-  useLoadRuleEntries(usedEntries(character, data));
+  const loadStatus = useLoadRuleEntries([...usedEntries(character, data), ...entriesOfValues(pack, data)]);
 
   if (!pack.sheet) {
     return <Alert tone={Tone.Info} title={t`This rule system has no character sheet yet`} />;
@@ -157,6 +163,13 @@ export function CharacterSheet({
               tone={Tone.Warning}
               title={t`The rule system could not calculate this character`}
               description={t`Calculated values are missing until the character is complete.`}
+            />
+          )}
+          {loadStatus === LoadStatus.Failed && (
+            <Alert
+              tone={Tone.Warning}
+              title={t`Some entries could not be loaded`}
+              description={t`They may be missing here. Check your connection and reload the page.`}
             />
           )}
           {!placed && <RestActions pack={pack} character={character} stats={data.stats} />}

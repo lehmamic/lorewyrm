@@ -47,6 +47,9 @@ export const SheetColumns = styled.div`
 
 export const SheetStart = styled.div`
   grid-area: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
   min-width: 0;
 `;
 

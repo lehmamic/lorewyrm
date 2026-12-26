@@ -10,7 +10,18 @@
       "choices": { "lantern-guild:path:warden#gifts": { "assign": { "nerve": 2, "wit": 1 } } },
       "entries": [{ "id": "lantern-guild:path:warden" }]
     },
-    "expected": { "values": { "nerve": 3, "wit": 2, "voice": 1 } }
+    "expected": {
+      "values": {
+        "nerve": 3,
+        "wit": 2,
+        "voice": 1,
+        "passive.watch": 12,
+        "passive.hearing": 11,
+        "passive.nose": 10,
+        "senses.dusk": 60,
+        "senses.stone": 30
+      }
+    }
   },
   {
     "name": "a check adds the gift",

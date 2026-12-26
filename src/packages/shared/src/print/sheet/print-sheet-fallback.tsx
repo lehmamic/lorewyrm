@@ -145,7 +145,7 @@ function FallbackField({ field, content }: { field: SheetField; content: PrintSh
       field.widget === 'inventory'
         ? inventoryItems(content)
         : entryItems(
-            { kind: 'entries', bind: field.bind, roles: field.roles, exceptRoles: field.exceptRoles },
+            { kind: 'entries', bind: field.bind, roles: field.roles, exceptRoles: field.exceptRoles, from: field.from },
             content,
           );
     return (

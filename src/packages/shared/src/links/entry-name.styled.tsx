@@ -18,6 +18,7 @@ export const EntryNameButton = styled(EntryPeekButton)<{ $isInText?: boolean }>`
     css`
       @media (pointer: coarse) {
         position: relative;
+        min-width: calc(var(--space-12) - var(--space-1));
 
         &::after {
           content: '';

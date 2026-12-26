@@ -2,26 +2,22 @@ import { useLingui } from '@lingui/react/macro';
 import { Repeat } from 'lucide-react';
 import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 
-import type { ChoiceSelection } from '@lorewyrm/plugin-api';
-
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';
-import {
-  type ChangeableChoice,
-  type ChoiceChangeRequest,
-  ChoiceChangesProvider,
-} from '../character-sheet/choice-changes-context';
+import { type ChoiceChangeRequest, ChoiceChangesProvider } from '../character-sheet/choice-changes-context';
+import { type ChosenList, chosenLists } from '../features/chosen-lists';
+import { reversedChanges, type SelectionChange } from '../features/list-selection';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import { useLocale } from '../i18n/locale-provider';
 import type { MutationQueue } from '../relay/use-mutation-queue';
 import type { LoadedRules } from '../rule-engine/rules-boundary';
-import { useLocalize } from '../rule-engine/use-localize';
 import { type RuleOptionSettings, useStepInputsOf } from '../workflows/step-inputs';
 import { ChangeChoiceDialog } from './change-choice-dialog';
 import { type AddedEntry, characterDraftOf } from './character-draft-of';
-import { useChangeCharacterChoiceMutation } from './use-change-character-choice-mutation';
-import { marksChoices, useChangeableChoices } from './use-changeable-choices';
+import { useChangeCharacterChoicesMutation } from './use-change-character-choices-mutation';
+import { marksChoices, useOfferedChoices } from './use-changeable-choices';
+import { useListsName } from './use-lists-name';
 
 type ChoiceChangesProps = Pick<LoadedRules, 'pack' | 'pluginId' | 'api'> & {
   characterId: string;
@@ -29,11 +25,14 @@ type ChoiceChangesProps = Pick<LoadedRules, 'pack' | 'pluginId' | 'api'> & {
   additions: readonly AddedEntry[];
   ruleOptions: RuleOptionSettings;
   isAllowed: boolean;
+  hasGroups: boolean;
   enqueue: MutationQueue['enqueue'];
   children: ReactNode;
 };
 
-type Asked = ChoiceChangeRequest & { choice: ChangeableChoice; openedAt: number; origin: Element | null };
+type Asked = ChoiceChangeRequest & { lists: readonly ChosenList[]; openedAt: number; origin: Element | null };
+
+const none: readonly ChosenList[] = [];
 
 function returnFocus({ origin, fallbackFocus }: Asked) {
   const isThere = origin instanceof HTMLElement && origin.isConnected && origin !== document.body;
@@ -49,67 +48,91 @@ export function ChoiceChanges({
   additions,
   ruleOptions,
   isAllowed,
+  hasGroups,
   enqueue,
   children,
 }: ChoiceChangesProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
-  const localize = useLocalize();
-  const { execute } = useChangeCharacterChoiceMutation();
+  const { execute } = useChangeCharacterChoicesMutation();
   const showUndo = useUndoToast();
   const showError = useErrorToast();
+  const nameOf = useListsName(pack);
   const isEnabled = isAllowed && marksChoices(api);
+  const isLoaded = isEnabled || hasGroups;
   const character = useMemo(
-    () => (isEnabled && state ? characterDraftOf(state, undefined, additions) : null),
-    [additions, isEnabled, state],
+    () => (isLoaded && state ? characterDraftOf(state, undefined, additions) : null),
+    [additions, isLoaded, state],
   );
   const inputs = useStepInputsOf(pack, ruleOptions, null);
-  const choices = useChangeableChoices({ pack, pluginId, character, inputs });
+  const offered = useOfferedChoices({ pack, pluginId, character, inputs });
+  const lists = useMemo(
+    () => (character && offered ? chosenLists(offered.choices, character, pack.sheet?.rests ?? []) : null),
+    [character, offered, pack],
+  );
+  const changeable = useMemo(
+    () => (isEnabled && lists ? lists.filter(({ changing }) => changing.length > 0) : none),
+    [isEnabled, lists],
+  );
   const [asked, setAsked] = useState<Asked | null>(null);
   const openings = useRef(0);
 
-  const change = useCallback((choice: ChangeableChoice, request: ChoiceChangeRequest = {}) => {
+  const change = useCallback((edited: readonly ChosenList[], request: ChoiceChangeRequest = {}) => {
     openings.current += 1;
-    setAsked({ ...request, choice, openedAt: openings.current, origin: document.activeElement });
+    setAsked({ ...request, lists: edited, openedAt: openings.current, origin: document.activeElement });
   }, []);
-  const changes = useMemo(() => ({ choices, change }), [change, choices]);
-  const nameOf = useCallback(({ choice }: ChangeableChoice) => localize(choice.label ?? { en: choice.id }), [localize]);
+  const changes = useMemo(() => ({ lists, changeable, change }), [change, changeable, lists]);
 
   const commands = useMemo(
     (): AppCommand[] =>
-      choices.map((choice) => {
-        const name = nameOf(choice);
+      changeable.map((list) => {
+        const name = nameOf([list]);
         return {
-          id: `character.choice.${choice.key}`,
+          id: `character.choice.${list.changing[0]!.key}`,
           title: t`Change ${name}`,
           section: AppCommandSection.Character,
           effect: AppCommandEffect.Change,
           icon: <Repeat aria-hidden />,
           parameters: noParameters,
           isAvailable: true,
-          run: () => change(choice),
+          run: () => change([list]),
         };
       }),
-    [change, choices, nameOf, t],
+    [change, changeable, nameOf, t],
   );
   useRegisterAppCommands(commands);
 
-  const send = (key: string, selection: ChoiceSelection) =>
-    enqueue(() => execute({ input: { id: characterId, key, selection: JSON.stringify(selection), locale }, locale }));
+  const send = (selections: readonly SelectionChange[]) =>
+    enqueue(() =>
+      execute({
+        input: {
+          id: characterId,
+          changes: selections.map(({ key, selection }) => ({
+            key,
+            selection: selection && JSON.stringify(selection),
+          })),
+          locale,
+        },
+        locale,
+      }),
+    );
 
-  const save = async ({ choice, openedAt, onSaved }: Asked, selection: ChoiceSelection) => {
-    const former = character?.choices[choice.key] ?? {};
-    await send(choice.key, selection);
+  const save = async ({ lists: edited, openedAt, onSaved }: Asked, selections: readonly SelectionChange[]) => {
+    const former = character?.choices ?? {};
+    await send(selections);
     setAsked((current) => (current?.openedAt === openedAt ? null : current));
     onSaved?.();
-    const name = nameOf(choice);
-    showUndo({ title: t`${name} changed`, onUndo: () => void send(choice.key, former).catch(showError) });
+    const name = nameOf(edited);
+    showUndo({
+      title: t`${name} changed`,
+      onUndo: () => void send(reversedChanges(former, selections)).catch(showError),
+    });
   };
 
   return (
     <ChoiceChangesProvider value={changes}>
       {children}
-      {asked && character && (
+      {asked && character && offered && (
         <ChangeChoiceDialog
           key={asked.openedAt}
           pack={pack}
@@ -117,10 +140,10 @@ export function ChoiceChanges({
           characterId={characterId}
           character={character}
           ruleOptions={ruleOptions}
-          choice={asked.choice}
-          isAfterRest={asked.isAfterRest ?? false}
+          lists={asked.lists}
+          rest={asked.rest ?? null}
           openedAt={asked.openedAt}
-          onSave={(selection) => save(asked, selection)}
+          onSave={(selections) => save(asked, selections)}
           onUnchanged={() => {
             asked.onSaved?.();
             setAsked(null);

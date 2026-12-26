@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+
+import { groupedEntries, originOf, otherGroupId, resourceKeysOf } from './feature-groups';
+
+const groups = [
+  { id: 'post', label: { en: 'Post' } },
+  { id: 'honours', label: { en: 'Honours' } },
+  { id: 'craft', label: { en: 'Craft' } },
+];
+const entries = [
+  { id: 'x:feature:a', group: 'craft' },
+  { id: 'x:feature:b', group: 'post' },
+  { id: 'x:feature:c', group: 'unknown' },
+];
+
+describe('The groups of features', () => {
+  it('follows the order of the plugin, leaves out empty ones and puts the rest last', () => {
+    const found = groupedEntries(['x:feature:a', 'x:feature:b', 'x:feature:c', 'x:feature:d'], { groups, entries });
+
+    expect(found?.map(({ id, entryIds }) => [id, entryIds])).toEqual([
+      ['post', ['x:feature:b']],
+      ['craft', ['x:feature:a']],
+      [otherGroupId, ['x:feature:c', 'x:feature:d']],
+    ]);
+  });
+
+  it('groups nothing when no entry has a known group', () => {
+    expect(groupedEntries(['x:feature:c'], { groups, entries })).toBeNull();
+    expect(groupedEntries(['x:feature:a'], { entries })).toBeNull();
+  });
+});
+
+describe('The uses of a feature', () => {
+  it('takes each resource of the actions of the entry once', () => {
+    const action = (id: string, entry: string, resource?: string) => ({ id, label: { en: id }, entry, resource });
+
+    expect(
+      resourceKeysOf('x:feature:a', [
+        action('one', 'x:feature:a', 'breath'),
+        action('two', 'x:feature:a', 'breath'),
+        action('three', 'x:feature:b', 'oil'),
+        action('four', 'x:feature:a'),
+      ]),
+    ).toEqual(['breath']);
+  });
+});
+
+describe('The origin of a feature', () => {
+  const from = (source: string, step?: { track: string; at: number }) =>
+    originOf({ id: 'x:feature:a', sources: [{ from: source, root: source, step }] });
+
+  it('names the entry and the step', () => {
+    expect(from('x:calling:one', { track: 'level', at: 2 })).toEqual({
+      kind: 'entry',
+      entryId: 'x:calling:one',
+      step: { track: 'level', at: 2 },
+    });
+    expect(from('x:calling:one#trade')).toMatchObject({ entryId: 'x:calling:one' });
+  });
+
+  it('knows additions and has none for what the character owns itself', () => {
+    expect(from('added')).toEqual({ kind: 'added' });
+    expect(from('owned')).toBeNull();
+    expect(from('create#word')).toBeNull();
+  });
+});

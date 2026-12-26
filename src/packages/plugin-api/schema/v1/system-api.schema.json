@@ -495,7 +495,11 @@
           "minimum": 0,
           "description": "Step of the progression track where the choice is made."
         },
-        "optional": { "type": "boolean" }
+        "optional": { "type": "boolean" },
+        "feature": {
+          "$ref": "#/$defs/EntryId",
+          "description": "Entry of the pack that the choice is shown with on the sheet. Default: the entry that offers it. Since API 1.28."
+        }
       }
     },
     "PickChoice": {
@@ -516,9 +520,38 @@
           "items": { "$ref": "#/$defs/Slug" },
           "minItems": 1,
           "uniqueItems": true
+        },
+        "changes": {
+          "description": "Occasions on which a player may change this choice of a finished character, each with its own amount. Never together with changeAt, which is the short form without count and feature. Since API 1.28.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ChoiceChange" },
+          "minItems": 1
+        },
+        "list": {
+          "$ref": "#/$defs/Slug",
+          "description": "Choices of the same name within a character are shown and changed as one list. They offer the same options. Since API 1.28."
         }
       },
-      "oneOf": [{ "required": ["options"] }, { "required": ["from"] }]
+      "oneOf": [{ "required": ["options"] }, { "required": ["from"] }],
+      "not": { "required": ["changeAt", "changes"] }
+    },
+    "ChoiceChange": {
+      "description": "One occasion on which a choice can change. Since API 1.28.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at"],
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Slug",
+          "description": "Id of a rest of the sheet, or of a workflow of the kind advance."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "At most this many new picks per list. Without it, all of them may change."
+        },
+        "feature": { "$ref": "#/$defs/EntryId", "description": "Entry of the pack that allows the change." }
+      }
     },
     "ChoiceOption": {
       "type": "object",
@@ -1012,9 +1045,18 @@
             "properties": {
               "id": { "$ref": "#/$defs/EntryId" },
               "roles": { "type": "array", "items": { "type": "string", "maxLength": 80 } },
-              "level": { "type": "integer" }
+              "level": { "type": "integer" },
+              "group": {
+                "$ref": "#/$defs/Slug",
+                "description": "Id of a group of the stats. An unknown one counts as none. Since API 1.28."
+              }
             }
           }
+        },
+        "groups": {
+          "description": "Groups of the entries, in the order of display. Since API 1.28.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/StatsGroup" }
         },
         "inventory": { "$ref": "#/$defs/Inventory" },
         "actions": {
@@ -1023,6 +1065,16 @@
           "items": { "$ref": "#/$defs/SheetAction" },
           "maxItems": 100
         }
+      }
+    },
+    "StatsGroup": {
+      "description": "A group of entries with its heading. Since API 1.28.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/ShortText" }
       }
     },
     "SheetAction": {

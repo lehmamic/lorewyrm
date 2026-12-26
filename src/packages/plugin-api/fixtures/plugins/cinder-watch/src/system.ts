@@ -1,8 +1,10 @@
 import {
   type ActionMark,
   type CharacterDraft,
+  type ChoiceSelection,
   type ChoiceState,
   definePlugin,
+  type DerivedStats,
   type Entry,
   type HostApiV1,
   type LocalizedText,
@@ -57,6 +59,20 @@ function toolsOf(character: CharacterDraft, host: HostApiV1): Tool[] {
         ]
       : [],
   );
+}
+
+const groups: NonNullable<DerivedStats['groups']> = [
+  { id: 'post', label: { en: 'At your post', de: 'Auf dem Posten' } },
+  { id: 'honours', label: { en: 'Honours', de: 'Ehrungen' } },
+  { id: 'craft', label: { en: 'Craft', de: 'Handwerk' } },
+];
+
+function watchEntries(character: CharacterDraft, host: HostApiV1): NonNullable<DerivedStats['entries']> {
+  return traceEntries(character, (id) => host.entries.get<Entry>(id)).map(({ id, entry, sources }) => {
+    const roles = sources.flatMap(({ role }) => role ?? []);
+    const group = entry?.type === 'feature' ? (entry.data as { group?: string } | undefined)?.group : undefined;
+    return { id, ...(roles.length === sources.length ? { roles } : {}), ...(group ? { group } : {}) };
+  });
 }
 
 function chosen(character: CharacterDraft, key: string): string | undefined {
@@ -132,6 +148,7 @@ function watchActions(character: CharacterDraft): SheetAction[] {
         de: 'Drei kurze Töne sagen der Wacht, wo es brennt.',
       },
       resource: 'breath',
+      entry: 'cinder-watch:feature:whistle-code',
     },
     {
       id: 'rally',
@@ -347,6 +364,20 @@ function drillState({ ruleOptions }: StepRequest, host: HostApiV1): ChoiceState 
   };
 }
 
+type PickRule = { count: number; isRequired?: boolean; en: string; de: string };
+
+const pickRules: Record<string, PickRule> = {
+  calls: { count: 2, en: 'Choose two bell calls.', de: 'Wähle zwei Glockenrufe.' },
+  'spare-call': { count: 1, en: 'Choose one spare call.', de: 'Wähle einen Zusatzruf.' },
+  oath: { count: 1, en: 'Swear one oath.', de: 'Schwöre einen Eid.' },
+  lesson: { count: 1, isRequired: true, en: 'Choose the lesson you teach.', de: 'Wähle die Lektion, die du lehrst.' },
+  trade: { count: 1, en: 'Choose one knack.', de: 'Wähle einen Kniff.' },
+};
+
+function picksOf(selection: ChoiceSelection | undefined): string[] {
+  return [...(selection?.options ?? []), ...(selection?.entries ?? [])];
+}
+
 function issuesOf({ step, character }: StepRequest, host: HostApiV1): StepIssue[] {
   const issue = (code: string, en: string, de: string, choice?: string): StepIssue => ({
     code,
@@ -359,13 +390,30 @@ function issuesOf({ step, character }: StepRequest, host: HostApiV1): StepIssue[
       : [issue('missing-entry', 'Choose a calling.', 'Wähle eine Berufung.')];
   }
   if (step === 'drills') {
-    return openChoices(character, (id) => host.entries.get<Entry>(id)).flatMap(({ key }) => {
-      const picked = character.choices[key]?.entries ?? [];
-      const tools = picked.filter((id) => host.entries.get<Entry>(id)?.type === 'tool');
-      return picked.length === 2 && tools.length === 2 && new Set(tools).size === 2
+    const open = openChoices(character, (id) => host.entries.get<Entry>(id));
+    const calls = open.filter(({ choice }) => choice.type === 'pick' && choice.list === 'calls');
+    const called = calls.flatMap(({ key }) => picksOf(character.choices[key]));
+    const repeated =
+      new Set(called).size === called.length
         ? []
-        : [issue('wrong-count', 'Drill exactly two tools.', 'Übe genau zwei Werkzeuge ein.', key)];
-    });
+        : [issue('repeated-call', 'Choose each call only once.', 'Wähle jeden Ruf nur einmal.', calls[0]!.key)];
+    return [
+      ...repeated,
+      ...open.flatMap(({ key, choice }) => {
+        const selection = character.choices[key];
+        const picked = picksOf(selection);
+        if (choice.id === 'drills') {
+          const tools = picked.filter((id) => host.entries.get<Entry>(id)?.type === 'tool');
+          return picked.length === 2 && tools.length === 2 && new Set(tools).size === 2
+            ? []
+            : [issue('wrong-count', 'Drill exactly two tools.', 'Übe genau zwei Werkzeuge ein.', key)];
+        }
+        const rule = pickRules[choice.id];
+        return !rule || (!selection && !rule.isRequired) || picked.length === rule.count
+          ? []
+          : [issue('wrong-count', rule.en, rule.de, key)];
+      }),
+    ];
   }
   if (step === 'habits') {
     const rules = [
@@ -420,6 +468,8 @@ export default definePlugin({
         sparks: { max: 12, recharge: 'night' },
       },
       actions: [...tools.map(toolAction), ...watchActions(character)],
+      entries: watchEntries(character, host),
+      groups,
       ...(notes ? { texts: { notes: { en: notes, de: notes } } } : {}),
     };
   },
@@ -449,7 +499,8 @@ export default definePlugin({
     }
     const choices = openChoices(request.character, (id) => host.entries.get<Entry>(id));
     const state = drillState(request, host);
-    return { choices, states: Object.fromEntries(choices.map(({ key }) => [key, state])) };
+    const drills = choices.filter(({ choice }) => choice.id === 'drills');
+    return { choices, states: Object.fromEntries(drills.map(({ key }) => [key, state])) };
   },
 
   validateStep(request, host) {

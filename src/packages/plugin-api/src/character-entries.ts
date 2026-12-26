@@ -27,6 +27,12 @@ export function matchesFilter(entry: Entry, filter: EntryFilter | undefined): bo
 
 type Contribution = { grants: Grant[]; choices: OpenChoice[] };
 
+export type ProgressionPoint = { track: string; at: number };
+
+type Stepped<T> = { item: T; step?: ProgressionPoint };
+
+type SteppedContribution = { grants: Stepped<Grant>[]; choices: Stepped<OpenChoice>[] };
+
 function trackValue(track: string, character: CharacterDraft): number {
   return track === 'level' ? (character.level ?? 1) : (character.values[track] ?? 0);
 }
@@ -45,29 +51,37 @@ export function chosenOptions(choice: Choice, selection: ChoiceSelection | undef
   return offered.filter((option, index) => chosen.includes(option.id) && offered.indexOf(option) === index);
 }
 
-function contributionOf(entry: Entry, character: CharacterDraft): Contribution {
-  const progress = entry.progression ? trackValue(entry.progression.track, character) : (character.level ?? 1);
-  const steps = (entry.progression?.steps ?? []).filter((step) => step.at <= progress);
-  const grants = [...(entry.grants ?? []), ...steps.flatMap((step) => step.grants ?? [])];
-  const choices: OpenChoice[] = [];
-  const pending = [
-    ...(entry.choices ?? []).filter((choice) => (choice.level ?? 0) <= progress),
-    ...steps.flatMap((step) => step.choices ?? []),
-    ...grants.flatMap((grant) => (grant.type === 'choice' ? [grant.choice] : [])),
+function contributionOf(entry: Entry, character: CharacterDraft): SteppedContribution {
+  const { progression } = entry;
+  const progress = progression ? trackValue(progression.track, character) : (character.level ?? 1);
+  const steps = progression
+    ? progression.steps
+        .filter((step) => step.at <= progress)
+        .map((step) => ({ ...step, point: { track: progression.track, at: step.at } }))
+    : [];
+  const stepped = <T>(items: readonly T[] = [], step?: ProgressionPoint): Stepped<T>[] =>
+    items.map((item) => ({ item, step }));
+  const grants = [...stepped(entry.grants), ...steps.flatMap((step) => stepped(step.grants, step.point))];
+  const choiceGrants = (from: readonly Stepped<Grant>[]) =>
+    from.flatMap(({ item, step }) => (item.type === 'choice' ? [{ item: item.choice, step }] : []));
+  const choices: Stepped<OpenChoice>[] = [];
+  const pending: Stepped<Choice>[] = [
+    ...stepped((entry.choices ?? []).filter((choice) => (choice.level ?? 0) <= progress)),
+    ...steps.flatMap((step) => stepped(step.choices, step.point)),
+    ...choiceGrants(grants),
   ];
 
-  for (let choice = pending.shift(); choice; choice = pending.shift()) {
+  for (let next = pending.shift(); next; next = pending.shift()) {
+    const { item: choice, step } = next;
     const key = choiceKey(entry.id, choice.id);
-    if (choices.some((open) => open.key === key)) {
+    if (choices.some((open) => open.item.key === key)) {
       continue;
     }
-    choices.push({ key, choice });
-    for (const grant of chosenOptions(choice, character.choices[key]).flatMap((option) => option.grants ?? [])) {
-      grants.push(grant);
-      if (grant.type === 'choice') {
-        pending.push(grant.choice);
-      }
-    }
+    choices.push({ item: { key, choice }, step });
+    const chosen = chosenOptions(choice, character.choices[key]);
+    const added = chosen.flatMap((option) => stepped(option.grants, step));
+    grants.push(...added);
+    pending.push(...choiceGrants(added));
   }
   return { grants, choices };
 }
@@ -75,7 +89,7 @@ function contributionOf(entry: Entry, character: CharacterDraft): Contribution {
 export function openChoices(character: CharacterDraft, find: FindEntry): OpenChoice[] {
   return [...new Set(ownedEntries(character.entries).map(({ id }) => id))].flatMap((id) => {
     const entry = find(id);
-    return entry ? contributionOf(entry, character).choices : [];
+    return entry ? contributionOf(entry, character).choices.map(({ item }) => item) : [];
   });
 }
 
@@ -83,6 +97,7 @@ export type EntryOrigin = {
   from: string;
   root: string;
   role?: string;
+  step?: ProgressionPoint;
 };
 
 export type TracedEntry = { id: string; entry: Entry | null; sources: EntryOrigin[] } & Contribution;
@@ -119,17 +134,31 @@ export function traceEntries(character: CharacterDraft, find: FindEntry): Traced
       continue;
     }
     const entry = find(id);
-    const { grants, choices } = entry ? contributionOf(entry, character) : { grants: [], choices: [] };
-    found.set(id, { id, entry, sources: [source], grants, choices });
+    const { grants, choices }: SteppedContribution = entry
+      ? contributionOf(entry, character)
+      : { grants: [], choices: [] };
+    found.set(id, {
+      id,
+      entry,
+      sources: [source],
+      grants: grants.map(({ item }) => item),
+      choices: choices.map(({ item }) => item),
+    });
     const { root } = source;
+    const originOf = (from: string, role: string | undefined, step: ProgressionPoint | undefined): EntryOrigin => ({
+      from,
+      root,
+      role,
+      ...(step && { step }),
+    });
     pending.push(
-      ...grants.flatMap((grant) =>
-        grant.type === 'entry' ? [{ id: grant.entry, source: { from: id, root, role: grant.as } }] : [],
+      ...grants.flatMap(({ item: grant, step }) =>
+        grant.type === 'entry' ? [{ id: grant.entry, source: originOf(id, grant.as, step) }] : [],
       ),
-      ...choices.flatMap(({ key, choice }) =>
+      ...choices.flatMap(({ item: { key, choice }, step }) =>
         (character.choices[key]?.entries ?? []).map((picked) => ({
           id: picked,
-          source: { from: key, root, role: choice.type === 'pick' ? choice.grantAs : undefined },
+          source: originOf(key, choice.type === 'pick' ? choice.grantAs : undefined, step),
         })),
       ),
     );

@@ -1,19 +1,23 @@
 import { useLingui } from '@lingui/react/macro';
-import { Lock } from 'lucide-react';
 
-import { Badge, Text, Tone } from '@lorewyrm/design-system';
+import { Text } from '@lorewyrm/design-system';
 import type { Entry } from '@lorewyrm/plugin-api';
 
 import { useFindAddition } from '../../characters/additions-context';
 import type { EntryFact } from '../../compendium/entry-fact';
 import { splitDescription } from '../../compendium/split-description';
+import { groupedEntries } from '../../features/feature-groups';
+import { featureRows } from '../../features/feature-rows';
 import { EntryName } from '../../links/entry-name';
 import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
-import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
 import type { Localize } from '../../rule-engine/use-localize';
+import { useEntryMarks } from '../features/entry-marks';
+import { FeatureGroupsView } from '../features/feature-groups-view';
+import { canGroup } from '../features/loose-choices';
+import { useSheetFeatures } from '../features/sheet-features-context';
 import { shownEntries, type ShownEntry } from '../sheet-content';
-import { EntryGroup, EntryList, EntryName as NameCell, EntryNote, EntryRow, FieldLabel } from '../sheet-field.styled';
+import { EntryGroup, EntryList, EntryName as NameCell, EntryRow, FieldLabel } from '../sheet-field.styled';
 import { Labelled } from './labelled';
 import { SheetTable } from './sheet-table';
 import { missingValue, type WidgetProps } from './widget-props';
@@ -40,28 +44,18 @@ export function EntriesWidget(props: WidgetProps) {
   const { t } = useLingui();
   const { field, isDense, label, character, data, localize } = props;
   const measures = useMeasures();
-  const ruleEntries = useRuleEntries();
   const findAddition = useFindAddition();
+  const marksOf = useEntryMarks(props);
+  const { isPrinting, lists, looseInFields } = useSheetFeatures();
   const entries = shownEntries(field, props);
+  const ids = entries.map(({ id }) => id);
 
   const row = ({ id, entry }: ShownEntry) => {
     const entryName = entry ? localize(entry.name) : id;
-    const owned = data.stats.entries ? undefined : character.entries.find((candidate) => candidate.id === id);
-    const isLocked = ruleEntries?.find(id)?.isOpen === false;
-    const addition = findAddition(id);
     return (
       <>
         {entry ? <EntryName entryId={id}>{entryName}</EntryName> : entryName}
-        {owned?.quantity !== undefined && owned.quantity > 1 && <span>×{owned.quantity}</span>}
-        {owned?.as === 'equipped' && <Badge tone={Tone.Accent}>{t`Equipped`}</Badge>}
-        {addition && <Badge tone={Tone.Dm}>{addition.origin}</Badge>}
-        {isLocked && (
-          <Badge>
-            <Lock aria-hidden />
-            {t`Book not available`}
-          </Badge>
-        )}
-        {addition?.note && <EntryNote>{addition.note}</EntryNote>}
+        {marksOf(id)}
       </>
     );
   };
@@ -113,6 +107,19 @@ export function EntriesWidget(props: WidgetProps) {
     return (
       <Labelled label={label}>
         <Text>{missingValue}</Text>
+      </Labelled>
+    );
+  }
+  if (!isDense && !isPrinting && canGroup(field, ids, props)) {
+    const rows = featureRows(ids, data.stats, lists, character.choices);
+    return (
+      <Labelled label={label}>
+        <FeatureGroupsView
+          {...props}
+          groups={groupedEntries(rows, data.stats)!}
+          entries={entries}
+          loose={looseInFields.get(field) ?? []}
+        />
       </Labelled>
     );
   }

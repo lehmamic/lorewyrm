@@ -72,7 +72,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 33 | [Retire a content pack](retire-content-pack.md) | preview, retire, undo, restore, upload again, rights | 28 |
 | 34 | [Open every page](open-every-page.md) | every route in every width, print views on paper | 1 |
 | 35 | [Order the books of a campaign](order-books.md) | newest book, own order, contradictions, recalculated sheet | 1, 7, last |
-| 36 | [Use actions and change choices at a rest](actions-and-choices.md) | action list, filters, uses, rests, change dialog, print, side panel, phone | after 1 to 35, or alone |
+| 36 | [Use actions and change choices at a rest](actions-and-choices.md) | action list, features, pencil, filters, uses, rests, change dialog, print, side panel, phone | after 1 to 35, or alone |
 | 37 | [Read why a rule plugin could not finish](rule-plugin-aborts.md) | abort at finishing and at a change, draft kept, refusal, offline, German, agent | after 1 to 36, or alone |
 | 38 | [Read the senses and the training of a character](senses-and-proficiencies.md) | rows with units, rules of values, groups, phone, German, read only | after 1 to 37, or alone |
 

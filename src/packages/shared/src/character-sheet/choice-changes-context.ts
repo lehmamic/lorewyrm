@@ -1,21 +1,22 @@
 import { createContext, type RefObject, useContext } from 'react';
 
-import type { OpenChoice, SheetRest, WorkflowStep } from '@lorewyrm/plugin-api';
+import type { SheetRest } from '@lorewyrm/plugin-api';
 
-export type ChangeableChoice = OpenChoice & { step: WorkflowStep; rests: SheetRest[] };
+import type { ChosenList } from '../features/chosen-lists';
 
 export type ChoiceChangeRequest = {
-  isAfterRest?: boolean;
+  rest?: SheetRest;
   onSaved?: () => void;
   fallbackFocus?: RefObject<HTMLElement | null>;
 };
 
 export type ChoiceChanges = {
-  choices: readonly ChangeableChoice[];
-  change: (choice: ChangeableChoice, request?: ChoiceChangeRequest) => void;
+  lists: readonly ChosenList[] | null;
+  changeable: readonly ChosenList[];
+  change: (lists: readonly ChosenList[], request?: ChoiceChangeRequest) => void;
 };
 
-const ChoiceChangesContext = createContext<ChoiceChanges>({ choices: [], change: () => undefined });
+const ChoiceChangesContext = createContext<ChoiceChanges>({ lists: null, changeable: [], change: () => undefined });
 
 export const ChoiceChangesProvider = ChoiceChangesContext.Provider;
 

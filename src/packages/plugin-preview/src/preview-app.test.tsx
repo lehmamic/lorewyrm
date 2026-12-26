@@ -81,7 +81,7 @@ describe('the preview page', () => {
     const loaded = fixturePackage('cinder-watch');
     const { send } = await renderPreview({ state: buildOf(loaded), search: '?language=de' });
     await user.click(await screen.findByRole('tab', { name: 'Ausrüstung' }));
-    await waitFor(() => expect(previewReport()).toEqual({ kind: 'ready', tabs: ['deeds', 'kit'] }));
+    await waitFor(() => expect(previewReport()).toEqual({ kind: 'ready', tabs: ['deeds', 'kit', 'gifts'] }));
     expect(window.location.search).toContain('tab=kit');
 
     await send(buildOf({ ...loaded, revision: 2 }));

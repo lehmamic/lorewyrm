@@ -48,6 +48,7 @@ internal static class RulePluginSchemas
 
         string[] errors =
         [
+            .. ChoiceChanges.Conflicts(instance),
             .. (results.Details ?? [])
                 .Where(detail => detail.Errors is { Count: > 0 })
                 .SelectMany(detail => detail.Errors!.Values.Select(message => $"{Location(detail)}: {message}"))

@@ -5,6 +5,7 @@ A player plays from the sheet: hit points, resources, conditions and items are k
 ## Sub-features
 
 - `play-hit-points` takes damage and heals.
+- `play-rolls` rolls a saving throw and a skill from the sheet, with disadvantage in armor without training.
 - `play-resources` uses up a feature such as `Second Wind`.
 - `play-conditions` switches a condition on in the overview of the sheet.
 - `play-inventory` equips and adds items. Armor changes the armor class.
@@ -34,6 +35,12 @@ signin
 click in navigation "Areas" link "My characters"
 click link ="Bruna Wick"
 see h1 "Bruna Wick"
+click in group ="Strength" button /^Roll Strength saving throw: 1d20\+\d+$/
+see first text /Strength saving throw 1d20\+\d+: \d+ · \d+/
+click in group ="Strength" button /^Roll Athletics: 1d20\+\d+$/
+see first text /Athletics 1d20\+\d+: \d+ · \d+/
+gone button /^Roll (Strength check|Initiative)/
+shot value-rolls
 fill spinbutton "Amount" "4"
 click button ="Damage"
 text region "Hit Points" /9\s*\/\s*13/
@@ -220,6 +227,11 @@ text region "Overview" "No training with Leather Armor: Disadvantage on D20 Test
 text region "Overview" "No training with Shield: no Armor Class bonus."
 shot armor-on-inventory
 click tab "Actions"
+click in group ="Dexterity" button /^Roll Dexterity saving throw: 2d20kl1\+\d+$/
+see first text /Dexterity saving throw 2d20kl1\+\d+: \d+ · \d+ \(\d+\), \d+, does not count/
+click in group ="Dexterity" button /^Roll Acrobatics: 2d20kl1\+\d+$/
+see first text /Acrobatics 2d20kl1\+\d+: \d+ · \d+ \(\d+\), \d+, does not count/
+shot armor-on-skill-roll
 text row /^Spear/ /2d20kl1\+3.*1d6\+1 piercing/
 text row /^Guiding Bolt/ /—/
 see first button "Disadvantage: No training with Leather Armor"
@@ -241,12 +253,20 @@ settle
 reload
 see h1 "Sora Reed"
 text region "Overview" /Armor Class\s*14/
+size 900 900
+max-height in region "Abilities and Skills" listitem 28
 size 390 844
 scroll region "Overview"
 shot armor-on-phone-overview
 click tab "Attributes"
+touch on
 scroll group "Dexterity"
 shot armor-on-phone-abilities
+unbroken in group ="Strength" text ="Athletics"
+unbroken in group ="Dexterity" text ="Acrobatics"
+unbroken in group ="Intelligence" text ="Investigation"
+unbroken in group ="Wisdom" text ="Perception"
+touch off
 click tab "Actions"
 scroll table "Attacks"
 shot armor-on-phone-attacks
@@ -289,6 +309,8 @@ click tab "Actions"
 text row /^Spear/ /1d20\+5.*1d6\+3 piercing/
 text row /^Guiding Bolt/ /1d20\+2/
 gone button "Disadvantage: No training with Leather Armor"
+click in group ="Dexterity" button /^Roll Acrobatics: 1d20\+\d+$/
+see first text /Acrobatics 1d20\+\d+: \d+ · \d+/
 shot armor-off-actions
 click tab "Features"
 gone text "Inactive Features"

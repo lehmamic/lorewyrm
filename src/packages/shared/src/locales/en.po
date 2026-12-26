@@ -218,6 +218,10 @@ msgstr "{name} bonus"
 msgid "{name} changed"
 msgstr "{name} changed"
 
+#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
+msgid "{name} check"
+msgstr "{name} check"
+
 #: src/packages/shared/src/articles/article-document.tsx
 #: src/packages/shared/src/statblocks/statblock-document.tsx
 msgid "{name} deleted"
@@ -272,6 +276,10 @@ msgstr "{name} now plays in {0}"
 #: src/packages/shared/src/articles/use-article-status-change.ts
 msgid "{name} published"
 msgstr "{name} published"
+
+#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
+msgid "{name} saving throw"
+msgstr "{name} saving throw"
 
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 msgid "{name} then manages the members and can delete the world. You stay a contributor and cannot undo this yourself."

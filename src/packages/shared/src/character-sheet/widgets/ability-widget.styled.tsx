@@ -30,7 +30,8 @@ export const AbilityName = styled.p`
 
 export const AbilityNumbers = styled.div`
   display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
 `;
 
@@ -56,29 +57,55 @@ export const AbilityRolls = styled.ul`
   padding: var(--space-2) 0 0;
   border-top: var(--border-width) solid var(--divider);
   list-style: none;
+
+  @media (pointer: coarse) {
+    gap: var(--space-2);
+  }
 `;
 
 export const AbilityRoll = styled.li`
   display: flex;
-  align-items: baseline;
-  gap: var(--space-1-5);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-0-5) var(--space-1-5);
   min-width: 0;
   color: var(--text-2);
   font-size: var(--font-size-sm);
-
-  & > :first-child[data-level] {
-    align-self: center;
-  }
+  overflow-wrap: break-word;
 
   &[data-type='save'] {
     color: var(--text);
     font-weight: var(--font-weight-medium);
   }
+
+  &[data-dense] {
+    flex-wrap: nowrap;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+`;
+
+export const AbilityRollStart = styled.span`
+  display: flex;
+  flex: 1 1 min-content;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-width: 0;
 `;
 
 export const AbilityRollName = styled.span`
-  flex: 1;
   min-width: 0;
-  hyphens: auto;
-  overflow-wrap: anywhere;
+`;
+
+export const AbilityRollEnd = styled.span`
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1-5);
+  max-width: 100%;
+  margin-inline-start: auto;
+
+  @media (pointer: fine) {
+    gap: var(--space-1);
+  }
 `;

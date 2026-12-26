@@ -339,6 +339,14 @@ describe('steps in a browser', () => {
     expect((await run('goto /cards', 'unbroken text ="120000"')).isOk).toBe(false);
   }, 30_000);
 
+  it('tells whether every element that matches is low enough and names those that are not', async () => {
+    expect((await run('goto /layout', 'max-height in region "Named" button 20')).isOk).toBe(true);
+    const { isOk, output } = await run('goto /layout', 'max-height button 20');
+    expect(isOk).toBe(false);
+    expect(output).toContain('60 px: Wide');
+    expect((await run('goto /layout', 'max-height button "Nowhere" 20')).isOk).toBe(false);
+  }, 40_000);
+
   it('tells a toggle button that is on from one that is off', async () => {
     expect((await run('goto /cards', 'pressed button "On"', 'unpressed button "Off"')).isOk).toBe(true);
     expect((await run('goto /cards', 'pressed button "Off"')).isOk).toBe(false);

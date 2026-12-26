@@ -6,9 +6,7 @@ import { useRollLabels } from '../../compendium/use-roll-labels';
 import { useLocale } from '../../i18n/locale-provider';
 import { localizeDice } from '../../loot/dice-expression';
 import { useMeasures } from '../../measures/use-measures';
-import { rollableDice } from '../../rolls/described-dice';
-import { RollButton } from '../../rolls/roll-button';
-import { useShowRoll } from '../../rolls/use-show-roll';
+import { DescribedRoll } from '../../rolls/described-roll';
 import type { ShownAction } from '../actions';
 import { isImpossible, rollValue } from '../roll-circumstance';
 import { RollMark } from '../roll-mark';
@@ -62,24 +60,16 @@ export function useActionRolls(action: ShownAction): ActionRolls {
   return { lines, damage: damageRolls(action.damage, name) };
 }
 
-function Rollable({ roll, label, shown: text }: NamedRoll & { shown: string }) {
+function ActionRoll({ roll, label, shown }: NamedRoll & { shown: string }) {
   const { locale } = useLocale();
-  const showRoll = useShowRoll();
-  const shown = localizeDice(text, locale);
-  const dice = rollableDice(roll);
-
-  if (dice === null) {
-    return <HitText>{shown}</HitText>;
-  }
-  const Button = roll.alternative ? AlternativeRollButton : RollButton;
-  const expression = localizeDice(dice, locale);
 
   return (
-    <Button
+    <DescribedRoll
+      roll={roll}
       label={label}
-      text={shown}
-      expression={shown.includes(expression) ? shown : expression}
-      onRoll={() => showRoll(roll, label)}
+      shown={shown}
+      as={roll.alternative ? AlternativeRollButton : undefined}
+      fallback={<HitText>{localizeDice(shown, locale)}</HitText>}
     />
   );
 }
@@ -90,7 +80,7 @@ export function HitRoll({ roll, label }: NamedRoll) {
 
   return (
     <RollOutcome>
-      <Rollable roll={roll} label={label} shown={measures.text(value)} />
+      <ActionRoll roll={roll} label={label} shown={measures.text(value)} />
       <RollMark circumstance={roll.circumstance} />
     </RollOutcome>
   );
@@ -113,7 +103,7 @@ export function DamageRolls({ damage, circumstance }: DamageRollsProps) {
       {damage.map(({ roll, label, note }, index) => (
         <DamagePart key={roll.id}>
           {index > 0 && <DamageJoiner>{roll.alternative ? t({ message: 'or', context: 'damage' }) : '+'}</DamageJoiner>}
-          <Rollable roll={roll} label={label} shown={measures.text(roll.text)} />
+          <ActionRoll roll={roll} label={label} shown={measures.text(roll.text)} />
           {note && <DamageLabel>{note}</DamageLabel>}
         </DamagePart>
       ))}

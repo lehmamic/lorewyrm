@@ -3,12 +3,15 @@ import { useLingui } from '@lingui/react/macro';
 import { type ProficiencyLevel, ProficiencyMark } from '@lorewyrm/design-system';
 import type { RollDescription } from '@lorewyrm/plugin-api';
 
+import { useMeasures } from '../../measures/use-measures';
+import { DescribedRoll } from '../../rolls/described-roll';
 import { boundKey, boundNumber } from '../bind-value';
-import { rollValue } from '../roll-circumstance';
+import { isImpossible, rollValue } from '../roll-circumstance';
 import { RollMark } from '../roll-mark';
 import { RollText } from '../sheet-field.styled';
 import { signed } from '../signed';
 import { useProficiencyNames } from '../use-proficiency-names';
+import { valueRoll, withZeroBonus } from '../value-roll';
 import {
   AbilityBlock,
   AbilityHeader,
@@ -16,21 +19,40 @@ import {
   AbilityName,
   AbilityNumbers,
   AbilityRoll,
+  AbilityRollEnd,
   AbilityRollName,
   AbilityRolls,
+  AbilityRollStart,
   AbilityScore,
 } from './ability-widget.styled';
 import { isOverridden, ValueEditor } from './value-editor';
+import { RowRollButton, ValueRollButton } from './value-roll.styled';
 import { missingValue, type WidgetProps } from './widget-props';
 
-export function AbilityWidget({ field, label, source, character, data }: WidgetProps) {
+export function AbilityWidget({ field, isDense, label, source, character, data }: WidgetProps) {
   const { t } = useLingui();
+  const measures = useMeasures();
   const score = boundNumber(field.bind, source);
   const modifier = boundNumber(`${field.bind}Modifier`, source);
   const valueKey = boundKey(field.bind);
   const rolls = (field.rolls ?? []).flatMap((id) => data.rolls.find((roll) => roll.id === id) ?? []);
   const levelNames = useProficiencyNames();
-  const nameOf = (roll: RollDescription) => (roll.type === 'save' ? t`Saving throw` : (roll.label ?? roll.id));
+  const nameOf = (roll: RollDescription) =>
+    roll.type === 'save' ? t`Saving throw` : measures.text(roll.label ?? roll.id);
+  const name = measures.text(label);
+  const resultNameOf = (roll: RollDescription) => (roll.type === 'save' ? t`${name} saving throw` : nameOf(roll));
+  const own = isDense ? null : valueRoll(field, data.rolls, modifier);
+  const shownModifier = <AbilityModifier>{modifier === null ? missingValue : signed(modifier)}</AbilityModifier>;
+  const ownButton = own && !isImpossible(own.roll.circumstance) && (
+    <DescribedRoll
+      roll={own.roll}
+      label={t`${name} check`}
+      shown={rollValue(own.roll)}
+      as={ValueRollButton}
+      nameDice={withZeroBonus(own.roll)}
+      fallback={null}
+    />
+  );
 
   return (
     <AbilityBlock role="group" aria-label={label}>
@@ -39,7 +61,15 @@ export function AbilityWidget({ field, label, source, character, data }: WidgetP
         <ValueEditor edit={field.edit} valueKey={valueKey} label={label} value={score} character={character} />
       </AbilityHeader>
       <AbilityNumbers>
-        <AbilityModifier>{modifier === null ? missingValue : signed(modifier)}</AbilityModifier>
+        {own?.place === 'value' && ownButton ? (
+          ownButton
+        ) : (
+          <>
+            {shownModifier}
+            {ownButton}
+          </>
+        )}
+        {own && <RollMark circumstance={own.roll.circumstance} />}
         <AbilityScore>
           {score === null ? missingValue : t`Score ${score}`}
           {isOverridden(character, valueKey) && ` · ${t`Changed by hand`}`}
@@ -48,13 +78,28 @@ export function AbilityWidget({ field, label, source, character, data }: WidgetP
       {rolls.length > 0 && (
         <AbilityRolls>
           {rolls.map((roll) => (
-            <AbilityRoll key={roll.id} data-type={roll.type}>
-              {roll.proficiency && (
-                <ProficiencyMark level={roll.proficiency as ProficiencyLevel} label={levelNames[roll.proficiency]} />
-              )}
-              <AbilityRollName>{nameOf(roll)}</AbilityRollName>
-              <RollMark circumstance={roll.circumstance} />
-              <RollText>{rollValue(roll)}</RollText>
+            <AbilityRoll key={roll.id} data-type={roll.type} data-dense={isDense || undefined}>
+              <AbilityRollStart>
+                {roll.proficiency && (
+                  <ProficiencyMark level={roll.proficiency as ProficiencyLevel} label={levelNames[roll.proficiency]} />
+                )}
+                <AbilityRollName>{nameOf(roll)}</AbilityRollName>
+              </AbilityRollStart>
+              <AbilityRollEnd>
+                <RollMark circumstance={roll.circumstance} />
+                {isDense ? (
+                  <RollText>{rollValue(roll)}</RollText>
+                ) : (
+                  <DescribedRoll
+                    roll={roll}
+                    label={resultNameOf(roll)}
+                    shown={rollValue(roll)}
+                    as={RowRollButton}
+                    nameDice={withZeroBonus(roll)}
+                    fallback={<RollText>{rollValue(roll)}</RollText>}
+                  />
+                )}
+              </AbilityRollEnd>
             </AbilityRoll>
           ))}
         </AbilityRolls>

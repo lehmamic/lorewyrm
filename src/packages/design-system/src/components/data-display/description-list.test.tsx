@@ -6,7 +6,7 @@ import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm }
 import { DescriptionListLayout } from './description-list-layout';
 
 describe('DescriptionList', () => {
-  it.each([DescriptionListLayout.Grid, DescriptionListLayout.Inline])(
+  it.each([DescriptionListLayout.Grid, DescriptionListLayout.Inline, DescriptionListLayout.Rows])(
     'renders terms and details (%s)',
     async (layout) => {
       const { container } = render(

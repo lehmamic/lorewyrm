@@ -367,6 +367,51 @@ file, markup or color.
 
 `plugin test`, `plugin release` and the upload refuse an unknown name, an icon with both or neither of the two, and invalid path data.
 
+## Group entries and explain values
+
+A field of the widget `entries` shows only the entries that match its `from` (API 1.25), so one section with one field per kind
+shows them grouped. `hideEmpty` leaves out a group without an entry, and a section without any content disappears. `except` of a
+`value-list` leaves out a value that the sheet shows elsewhere, such as on a card.
+
+A value can name the entry with its rule in `entry` (API 1.25). The sheet shows that rule on hover and focus and opens it on a
+click. Without such an entry, or while the sources of the character do not have it, the name is plain text.
+
+In a section with `"layout": "list"`, a `value-list` shows one value per row, and a unit in brackets at the end of its label moves
+to the value: "Dusk sight (ft.)" with 60 reads "Dusk sight 60 ft.".
+
+```json
+{
+  "entries": [{ "id": "demo:rule:dusk-sight", "type": "rule", "name": { "en": "Dusk sight" }, "description": { "en": "See in dim light." } }],
+  "values": { "senses.dusk": { "label": { "en": "Dusk sight (ft.)" }, "entry": "demo:rule:dusk-sight" } },
+  "sheet": {
+    "sections": [
+      {
+        "id": "senses",
+        "label": { "en": "Senses" },
+        "area": "start",
+        "layout": "list",
+        "fields": [
+          { "id": "senses", "widget": "value-list", "bind": "values.senses" },
+          { "id": "passive", "widget": "value-list", "bind": "values.passive", "except": ["passive.watch"] }
+        ]
+      },
+      {
+        "id": "training",
+        "label": { "en": "Training" },
+        "fields": [
+          { "id": "arms", "widget": "entries", "bind": "entries.training", "label": { "en": "Arms" }, "from": { "tags": ["arms"] }, "hideEmpty": true },
+          { "id": "tools", "widget": "entries", "bind": "entries.tool", "label": { "en": "Tools" }, "from": { "types": ["tool"] }, "hideEmpty": true }
+        ]
+      }
+    ]
+  }
+}
+```
+
+An entry that matches no field of the sheet is not shown. So group by types and tags that entries of content packs have to carry
+too, or an entry of a pack disappears without a message. An entry of a closed book comes without tags, so it is in no group by tag.
+A group by type keeps it.
+
 ## Rename an entry
 
 An entry whose id changes names its former ids in `replaces` (API 1.17). The app then leads every old id to the new entry and rewrites the
@@ -386,6 +431,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.23.x` describes API `1.23`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.25.x` describes API `1.25`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

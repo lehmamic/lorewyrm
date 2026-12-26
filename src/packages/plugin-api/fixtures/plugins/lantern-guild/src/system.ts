@@ -585,6 +585,16 @@ export default definePlugin({
         }
       }
     }
+    const path = pathOf(character);
+    if (path) {
+      values['passive.watch'] = 10 + (values.wit ?? 0);
+      values['passive.hearing'] = 10 + (values.voice ?? 0);
+      values['passive.nose'] = 10 + (values.grit ?? 0);
+    }
+    if (path === warden) {
+      values['senses.dusk'] = 60;
+      values['senses.stone'] = 30;
+    }
     return { values };
   },
 

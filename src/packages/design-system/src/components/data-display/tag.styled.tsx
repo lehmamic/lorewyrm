@@ -23,6 +23,12 @@ export const TagRoot = styled.span<{ $tone: Tone }>`
     padding-right: var(--space-0-5);
   }
 
+  @media (pointer: coarse) {
+    &:has(> span > button, > span > a) {
+      min-height: calc(var(--space-12) - var(--space-1));
+    }
+  }
+
   & > svg {
     flex: none;
     width: var(--icon-size-xs);
@@ -35,6 +41,12 @@ export const TagLabel = styled.span`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  &:has(> button, > a) {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
 `;
 
 export const TagRemove = styled.button`

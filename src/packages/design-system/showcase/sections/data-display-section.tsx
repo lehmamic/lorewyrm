@@ -382,6 +382,18 @@ export function DataDisplaySection() {
             <DescriptionDetails>Mira Stonehand</DescriptionDetails>
           </DescriptionItem>
         </DescriptionList>
+        <DescriptionList layout={DescriptionListLayout.Rows}>
+          <DescriptionItem>
+            <DescriptionTerm>
+              <a href="#data-display">Dusk sight</a>
+            </DescriptionTerm>
+            <DescriptionDetails>60 ft.</DescriptionDetails>
+          </DescriptionItem>
+          <DescriptionItem>
+            <DescriptionTerm>Passive watchfulness</DescriptionTerm>
+            <DescriptionDetails>12</DescriptionDetails>
+          </DescriptionItem>
+        </DescriptionList>
       </Example>
 
       <Example>

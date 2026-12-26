@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react';
 
-import type { CharacterDraft, PluginPack, SheetField as SheetFieldData } from '@lorewyrm/plugin-api';
+import type {
+  CharacterDraft,
+  PluginPack,
+  SheetField as SheetFieldData,
+  SheetSection as SheetSectionData,
+} from '@lorewyrm/plugin-api';
 
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
@@ -29,6 +34,7 @@ import type { WidgetProps } from './widgets/widget-props';
 type SheetFieldProps = {
   field: SheetFieldData;
   isDense?: boolean;
+  layout?: SheetSectionData['layout'];
   pack: PluginPack;
   pluginId: string;
   character: CharacterDraft;

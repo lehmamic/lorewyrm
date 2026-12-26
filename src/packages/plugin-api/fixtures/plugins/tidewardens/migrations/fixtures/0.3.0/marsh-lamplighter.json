@@ -1,0 +1,17 @@
+{
+  "systemId": "tidewardens",
+  "level": 1,
+  "values": {},
+  "choices": {},
+  "entries": [
+    {
+      "id": "tidewardens:folk:reedfolk"
+    },
+    {
+      "id": "tidewardens:calling:lamplighter"
+    },
+    {
+      "id": "tidewardens:path:salt-road"
+    }
+  ]
+}

@@ -279,6 +279,23 @@
     }
   },
   "sheet": {
+    "header": {
+      "hitPoints": "health",
+      "layout": {
+        "rows": [
+          {
+            "columns": [
+              {
+                "id": "mouse",
+                "width": "wide",
+                "blocks": [{ "part": "avatar" }, { "part": "name" }, { "part": "status" }, { "section": "attributes" }]
+              },
+              { "id": "life", "blocks": [{ "part": "hitPoints" }] }
+            ]
+          }
+        ]
+      }
+    },
     "sections": [
       {
         "id": "attributes",
@@ -302,16 +319,20 @@
             "id": "wil",
             "widget": "stat",
             "bind": "values.wil"
-          },
+          }
+        ]
+      },
+      {
+        "id": "health",
+        "label": {
+          "en": "Hit protection",
+          "de": "Trefferschutz"
+        },
+        "fields": [
           {
             "id": "hit-protection",
-            "widget": "resource",
+            "widget": "hit-points",
             "bind": "resources.hitProtection"
-          },
-          {
-            "id": "pips",
-            "widget": "number",
-            "bind": "values.pips"
           }
         ]
       },
@@ -336,6 +357,11 @@
             "id": "free-slots",
             "widget": "number",
             "bind": "values.freeSlots"
+          },
+          {
+            "id": "pips",
+            "widget": "number",
+            "bind": "values.pips"
           },
           {
             "id": "conditions",

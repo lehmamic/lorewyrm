@@ -5,7 +5,9 @@ using DmTool.Application.Authorization;
 using DmTool.Application.Compendium;
 using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.RulePlugins;
 using Mediator;
 using NodaTime;
 
@@ -51,28 +53,25 @@ public sealed class ChangeCharacterChoiceCommandHandler(
         var ruleSet = await rules.ResolveAsync(character, campaign, cancellationToken);
         var plugin = ruleSet.RequirePlugin();
         var renamed = await replacements.LoadAsync(character.RuleSystemId, plugin, cancellationToken);
-        var (key, selection) = Read(renamed, command.Key, command.Selection);
+        var sent = command.Changes.Select(change => Read(renamed, change)).ToList();
+        if (sent.Count == 0)
+        {
+            throw new InvalidInputException("There is no choice to change.");
+        }
+
+        if (sent.GroupBy(change => change.Key, StringComparer.Ordinal).FirstOrDefault(group => group.Count() > 1) is { } twice)
+        {
+            throw new InvalidInputException($"The choice '{twice.Key}' is sent twice.");
+        }
 
         var finished = JsonNode.Parse(character.RequireFinishedState())!.AsObject();
-        if (!finished[Choices]!.AsObject().ContainsKey(key))
-        {
-            throw new InvalidInputException($"The character has not made the choice '{key}'.");
-        }
 
         var bookAccess = await options.AccessAsync(character, campaign, cancellationToken);
         var session = engine.Open((ruleSet.SystemId, ruleSet.Major), plugin, bookAccess);
         var check = new CharacterStepCheck(
             session, character, campaign, plugin, PluginWorkflow.FindCreate(plugin.Pack), command.Locale);
+        await ApplyAsync(character, plugin, check, finished, sent, cancellationToken);
 
-        var former = CharacterAdditions.AddTo(finished.ToJsonString(), character.Additions);
-        var choice = await check.FindChoiceAsync(
-            former, CharacterState.Read(former, character.RuleSystemId), key, cancellationToken);
-        if (choice?.TryGetProperty("changeAt", out _) != true)
-        {
-            throw new InvalidInputException($"The choice '{key}' cannot be changed after the character was created.");
-        }
-
-        finished[Choices]![key] = selection;
         var changed = finished.ToJsonString();
         var ruled = CharacterAdditions.AddTo(changed, character.Additions);
         var state = CharacterState.Read(ruled, character.RuleSystemId);
@@ -86,7 +85,126 @@ public sealed class ChangeCharacterChoiceCommandHandler(
         return await responses.CreateAsync(character, cancellationToken);
     }
 
-    private static (string Key, JsonNode Selection) Read(EntryReplacements renamed, string key, string selection)
+    private static async Task ApplyAsync(
+        Character character,
+        RulePlugin plugin,
+        CharacterStepCheck check,
+        JsonObject finished,
+        IReadOnlyList<(string Key, JsonNode? Selection)> sent,
+        CancellationToken cancellationToken)
+    {
+        var made = finished[Choices]!.AsObject();
+        Task<IReadOnlyDictionary<string, JsonElement>> OfferedAsync()
+        {
+            var ruled = CharacterAdditions.AddTo(finished.ToJsonString(), character.Additions);
+            return check.OfferedChoicesAsync(
+                ruled, CharacterState.Read(ruled, character.RuleSystemId), cancellationToken);
+        }
+
+        var before = await OfferedAsync();
+        var written = await WriteAllowedChangesAsync(plugin, made, before, sent, OfferedAsync);
+        var offered = await RemoveClosedChoicesAsync(made, before, written, OfferedAsync);
+
+        if (sent.FirstOrDefault(change => change.Selection is not null && !offered.ContainsKey(change.Key))
+            is { Selection: not null } lost)
+        {
+            throw new InvalidInputException($"The choice '{lost.Key}' is not offered after this change.");
+        }
+    }
+
+    private static async Task<IReadOnlyDictionary<string, JsonElement>> WriteAllowedChangesAsync(
+        RulePlugin plugin,
+        JsonObject made,
+        IReadOnlyDictionary<string, JsonElement> before,
+        IReadOnlyList<(string Key, JsonNode? Selection)> sent,
+        Func<Task<IReadOnlyDictionary<string, JsonElement>>> offeredAsync)
+    {
+        var madeBefore = made.Select(choice => choice.Key).ToHashSet(StringComparer.Ordinal);
+        var offered = before;
+        var pending = sent.ToList();
+        var due = pending
+            .Where(change => madeBefore.Contains(change.Key)
+                             && before.TryGetValue(change.Key, out var choice)
+                             && ChoiceChanges.IsAtRest(choice, plugin.Pack))
+            .ToList();
+        while (pending.Count > 0)
+        {
+            if (due.Count == 0)
+            {
+                var refused = pending[0].Key;
+                throw new InvalidInputException(madeBefore.Contains(refused)
+                    ? $"The choice '{refused}' cannot be changed after the character was created."
+                    : $"The character has not made the choice '{refused}'.");
+            }
+
+            foreach (var change in due)
+            {
+                pending.Remove(change);
+                if (change.Selection is null)
+                {
+                    made.Remove(change.Key);
+                }
+                else
+                {
+                    made[change.Key] = change.Selection;
+                }
+            }
+
+            offered = await offeredAsync();
+            due = [.. pending.Where(change => !IsSame(before, offered, change.Key))];
+        }
+
+        return offered;
+    }
+
+    private static async Task<IReadOnlyDictionary<string, JsonElement>> RemoveClosedChoicesAsync(
+        JsonObject made,
+        IReadOnlyDictionary<string, JsonElement> before,
+        IReadOnlyDictionary<string, JsonElement> offered,
+        Func<Task<IReadOnlyDictionary<string, JsonElement>>> offeredAsync)
+    {
+        while (made.Select(choice => choice.Key)
+                   .Where(key => before.ContainsKey(key) && !offered.ContainsKey(key))
+                   .ToList() is { Count: > 0 } closed)
+        {
+            foreach (var key in closed)
+            {
+                made.Remove(key);
+            }
+
+            offered = await offeredAsync();
+        }
+
+        return offered;
+    }
+
+    private static bool IsSame(
+        IReadOnlyDictionary<string, JsonElement> before,
+        IReadOnlyDictionary<string, JsonElement> after,
+        string key) =>
+        before.TryGetValue(key, out var former)
+            ? after.TryGetValue(key, out var choice) && JsonElement.DeepEquals(former, choice)
+            : !after.ContainsKey(key);
+
+    private static (string Key, JsonNode? Selection) Read(EntryReplacements renamed, ChoiceSelectionChange change)
+    {
+        if (change.Selection is { } selection)
+        {
+            RequireValidSelection(selection);
+        }
+
+        // Replaced like a sent draft, where the key is a property name
+        var replaced = JsonNode.Parse(renamed.InJson(new JsonObject
+        {
+            [change.Key] = change.Selection is null ? null : JsonNode.Parse(change.Selection),
+        }.ToJsonString()))!
+            .AsObject()
+            .Single();
+
+        return (replaced.Key, replaced.Value?.DeepClone());
+    }
+
+    private static void RequireValidSelection(string selection)
     {
         JsonElement sent;
         try
@@ -104,12 +222,5 @@ public sealed class ChangeCharacterChoiceCommandHandler(
         {
             throw new InvalidInputException($"The selection is not valid: {string.Join("; ", errors)}.");
         }
-
-        // Replaced like a sent draft, where the key is a property name
-        var replaced = JsonNode.Parse(renamed.InJson(new JsonObject { [key] = JsonNode.Parse(selection) }.ToJsonString()))!
-            .AsObject()
-            .Single();
-
-        return (replaced.Key, replaced.Value!.DeepClone());
     }
 }

@@ -189,6 +189,30 @@ describe('describeFunctions', () => {
     expect(report).toContain('(header: core)');
   });
 
+  it('names a sheet section that only the layout of the header places', async () => {
+    const plugin = copyOfMausritter();
+    let onlyInLayout = '';
+    let withPlace = '';
+    editJson<{ sheet: { header?: unknown; sections: { id: string; tab?: string }[] } }>(
+      join(plugin, 'pack.json'),
+      ({ sheet }) => {
+        [onlyInLayout, withPlace] = sheet.sections.filter(({ tab }) => tab === undefined).map(({ id }) => id) as [
+          string,
+          string,
+        ];
+        sheet.header = {
+          identity: withPlace,
+          layout: { rows: [{ columns: [{ id: 'all', blocks: [{ section: onlyInLayout }, { section: withPlace }] }] }] },
+        };
+      },
+    );
+
+    const functions = describeFunctions((await readPackage(plugin, { withCode: true })).plugin!);
+    const sections = functions.tabs.flatMap((tab) => tab.sections);
+
+    expect(sections.map(({ headerPlace }) => headerPlace).filter(Boolean)).toEqual(['layout', 'identity']);
+  });
+
   it('says where a failed case differs', async () => {
     const plugin = copyOfMausritter();
     editJson<{ expected?: unknown }[]>(join(plugin, 'golden.json'), (cases) => {

@@ -45,7 +45,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 6 | [Create a world and a campaign](create-campaign.md) | wizard, dashboard | |
 | 7 | [Invite players](invite-players.md) | mail, acceptance, reduced rights, withdrawal | |
 | 8 | [Bring a character into a campaign](share-character.md) | assign, hand over, delete, leave | 1, 7 |
-| 9 | [Give a character an avatar and a cover](character-pictures.md) | upload, crop, lists, members, fight, copy, remove, rights | 1, 7 |
+| 9 | [Give a character a name, an avatar and a cover](character-pictures.md) | rename, upload, crop, lists, members, fight, copy, remove, rights | 1, 7 |
 | 10 | [Write and publish articles](write-articles.md) | edit, drafts, publish | 7 |
 | 11 | [Describe people of the game master](manage-npcs.md) | NPC, stat block, links, secrets | 7, 10 |
 | 12 | [Plan plots and scenes](plan-scenes.md) | plot, scene graph, transitions | 7, 10 |
@@ -66,15 +66,16 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 27 | [Update the Studio](update-the-studio.md) | check, download, notice, no restart while an agent works | |
 | 28 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, rename of an entry, trial migration | after 1 to 27 |
 | 29 | [Choose with explanations, locks and what is already there](choose-with-reasons.md) | locks with reasons, confirmation, own things, groups, level up, change, two languages | after 1 to 28 |
-| 30 | [Play from the header of the character sheet](use-sheet-header.md) | header, damage, what stands at 0, rests, conditions, value cards, phone, German | after 1 to 27 |
+| 30 | [Play from the header of the character sheet](use-sheet-header.md) | head of the plugin, damage, what stands at 0, rests, conditions, value cards, second layout, phone, German | after 1 to 27 |
 | 31 | [Set rule options and give a character more](rule-options-and-additions.md) | options per campaign, locks, kept choices, additions, rights, two languages | after 1 to 30 |
 | 32 | [See the theme of a rule system only in its displays](plugin-displays.md) | sheet, workflow, stat block, entry, print, dark and light | |
 | 33 | [Retire a content pack](retire-content-pack.md) | preview, retire, undo, restore, upload again, rights | 28 |
 | 34 | [Open every page](open-every-page.md) | every route in every width, print views on paper | 1 |
 | 35 | [Order the books of a campaign](order-books.md) | newest book, own order, contradictions, recalculated sheet | 1, 7, last |
-| 36 | [Use actions and change choices at a rest](actions-and-choices.md) | action list, filters, uses, rests, change dialog, print, side panel, phone | after 1 to 35, or alone |
+| 36 | [Use actions and change choices at a rest](actions-and-choices.md) | action list, features, pencil, filters, uses, rests, change dialog, print, side panel, phone | after 1 to 35, or alone |
 | 37 | [Read why a rule plugin could not finish](rule-plugin-aborts.md) | abort at finishing and at a change, draft kept, refusal, offline, German, agent | after 1 to 36, or alone |
 | 38 | [Read the senses and the training of a character](senses-and-proficiencies.md) | rows with units, rules of values, groups, phone, German, read only | after 1 to 37, or alone |
+| 39 | [Roll abilities, saving throws, skills and cards from the sheet](roll-from-the-sheet.md) | buttons and result, advantage, impossible, change by hand, keyboard, phone, German, retired | after 1 to 38, or alone |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.

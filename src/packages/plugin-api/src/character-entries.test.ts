@@ -11,6 +11,12 @@ const filterCases = JSON.parse(
   readFileSync(new URL('../fixtures/entry-filter-cases.json', import.meta.url), 'utf8'),
 ) as FilterCase[];
 
+type OpenChoiceCase = { name: string; entry: Entry; character: Partial<CharacterDraft>; expected: string[] };
+
+const openChoiceCases = JSON.parse(
+  readFileSync(new URL('../fixtures/open-choice-cases.json', import.meta.url), 'utf8'),
+) as OpenChoiceCase[];
+
 const entries: Entry[] = [
   {
     id: 'x:class:knight',
@@ -109,6 +115,21 @@ describe('openChoices', () => {
       'x:path:shadow#trick',
     ]);
   });
+
+  it.each(openChoiceCases.map((openCase) => [openCase.name, openCase] as const))(
+    'gives the shared case: %s',
+    (_, { entry, character, expected }) => {
+      const owner: CharacterDraft = {
+        systemId: 'vale',
+        values: {},
+        choices: {},
+        ...character,
+        entries: [{ id: entry.id }],
+      };
+
+      expect(openChoices(owner, () => entry).map((open) => open.key)).toEqual(expected);
+    },
+  );
 });
 
 describe('characterEntryIds', () => {
@@ -198,5 +219,61 @@ describe('additions', () => {
 
   it('open no choices', () => {
     expect(openChoices(character, find)).toEqual([]);
+  });
+});
+
+describe('the step an entry comes from', () => {
+  const name = { en: 'Name' };
+  const entries: Entry[] = [
+    {
+      id: 'x:crew:a',
+      type: 'crew',
+      name,
+      grants: [{ type: 'entry', entry: 'x:feature:plain' }],
+      progression: {
+        track: 'level',
+        steps: [
+          {
+            at: 2,
+            grants: [{ type: 'entry', entry: 'x:feature:later' }],
+            choices: [
+              {
+                id: 'knack',
+                type: 'pick',
+                count: 1,
+                options: [{ id: 'oar', grants: [{ type: 'entry', entry: 'x:feature:opened' }] }],
+              },
+              { id: 'trade', type: 'pick', count: 1, from: { types: ['feature'] } },
+            ],
+          },
+        ],
+      },
+    },
+  ];
+
+  it('names track and level for what a step of the progression gives, also through its choices', () => {
+    const character: CharacterDraft = {
+      systemId: 'x',
+      level: 3,
+      values: {},
+      entries: [{ id: 'x:crew:a' }],
+      choices: {
+        'x:crew:a#knack': { options: ['oar'] },
+        'x:crew:a#trade': { entries: ['x:feature:picked'] },
+      },
+    };
+
+    const steps = traceEntries(character, (id) => entries.find((entry) => entry.id === id) ?? null).map(
+      ({ id, sources }) => [id, sources[0]!.step],
+    );
+
+    const second = { track: 'level', at: 2 };
+    expect(Object.fromEntries(steps)).toEqual({
+      'x:crew:a': undefined,
+      'x:feature:plain': undefined,
+      'x:feature:later': second,
+      'x:feature:opened': second,
+      'x:feature:picked': second,
+    });
   });
 });

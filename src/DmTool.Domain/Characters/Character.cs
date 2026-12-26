@@ -181,7 +181,11 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         EnsureNotOnHold();
 
         Draft = RequireDraft() with { StepId = stepId, State = RequireState(state), UpdatedAt = now };
-        Name = Text.Optional(name, NameMaxLength, "name of a character");
+        if (Status == CharacterStatus.Draft)
+        {
+            Name = Text.Optional(name, NameMaxLength, "name of a character");
+        }
+
         UpdatedAt = now;
     }
 
@@ -273,6 +277,14 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         EnsureNotDeleted();
 
         Aliases = Domain.Aliases.Normalize(aliases, NameMaxLength, "alias of a character");
+        UpdatedAt = now;
+    }
+
+    public void Rename(string name, Instant now)
+    {
+        EnsureNotDeleted();
+
+        Name = Text.Required(name, NameMaxLength, "name of a character");
         UpdatedAt = now;
     }
 

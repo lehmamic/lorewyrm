@@ -87,12 +87,6 @@
   --cover-violet-solid: var(--violet-400);
   --cover-rose-solid: var(--rose-400);
   --cover-scrim: linear-gradient(180deg, transparent 30%, rgb(2 6 23 / 0.72) 100%);
-  --cover-scrim-strong: linear-gradient(
-    180deg,
-    transparent 0,
-    rgb(2 6 23 / 0.64) calc(var(--space-6) * 4),
-    rgb(2 6 23 / 0.72) 100%
-  );
 
   --glow:
     radial-gradient(ellipse 60% 50% at 50% 42%, rgb(124 92 246 / 0.13), transparent 72%),
@@ -173,12 +167,6 @@
   --cover-violet-solid: var(--violet-600);
   --cover-rose-solid: var(--rose-600);
   --cover-scrim: linear-gradient(180deg, transparent 30%, rgb(2 6 23 / 0.72) 100%);
-  --cover-scrim-strong: linear-gradient(
-    180deg,
-    transparent 0,
-    rgb(2 6 23 / 0.64) calc(var(--space-6) * 4),
-    rgb(2 6 23 / 0.72) 100%
-  );
 
   --glow:
     radial-gradient(ellipse 60% 50% at 50% 42%, rgb(124 92 246 / 0.16), transparent 72%),

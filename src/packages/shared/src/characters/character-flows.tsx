@@ -36,9 +36,7 @@ function hasReachedNext(pack: PluginPack, character: CharacterDraft, stats: Deri
   return typeof points === 'number' && typeof next === 'number' && next > 0 && points >= next;
 }
 
-export function CharacterFlows({ character: characterRef, pack, isProcessing, onStart }: CharacterFlowsProps) {
-  const { t } = useLingui();
-  const localize = useLocalize();
+function useCharacterFlows({ character: characterRef, pack }: Pick<CharacterFlowsProps, 'character' | 'pack'>) {
   const { id, state, play, additions, calculation, currentCampaign } = useFragment(
     graphql`
       fragment characterFlows_character on Character {
@@ -77,9 +75,18 @@ export function CharacterFlows({ character: characterRef, pack, isProcessing, on
       ),
     [character, pack],
   );
-  const isReady = character !== null && hasReachedNext(pack, character, stats);
-  const isBlocked = (workflow: Workflow) => isLocked && workflow.kind === 'advance';
 
+  return {
+    flows,
+    isReady: character !== null && hasReachedNext(pack, character, stats),
+    isBlocked: (workflow: Workflow) => isLocked && workflow.kind === 'advance',
+    isLocked,
+  };
+}
+
+export function CharacterFlowCommands({ onStart, ...props }: Omit<CharacterFlowsProps, 'isProcessing'>) {
+  const localize = useLocalize();
+  const { flows, isLocked } = useCharacterFlows(props);
   const commands = useMemo(
     (): AppCommand[] =>
       flows.map((workflow) => ({
@@ -95,6 +102,14 @@ export function CharacterFlows({ character: characterRef, pack, isProcessing, on
     [flows, isLocked, localize, onStart],
   );
   useRegisterAppCommands(commands);
+
+  return null;
+}
+
+export function CharacterFlows({ isProcessing, onStart, ...props }: CharacterFlowsProps) {
+  const { t } = useLingui();
+  const localize = useLocalize();
+  const { flows, isReady, isBlocked } = useCharacterFlows(props);
 
   return flows.map((workflow) => (
     <Button

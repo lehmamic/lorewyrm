@@ -14,7 +14,7 @@ A player brings a character into a campaign, where the game master sees and chan
 ## How to get to it (user POV)
 
 - Campaign, `Characters`, then `Assign my character` or `Create character`.
-- `Actions for <name>` on the card and on the page: `Avatar and cover…` (see `character-pictures.md`), `Change player…`,
+- `Actions for <name>` on the card and on the page: `Name, avatar and cover…` (see `character-pictures.md`), `Change player…`,
   `Copy to another campaign…`, `Take out of the campaign`, `Delete`.
 - Command bar: `Go to campaign characters`.
 
@@ -45,6 +45,7 @@ click in navigation "Campaign modes" link "Characters"
 text list "Characters" "Played by Paul Player"
 click link ="Bruna Wick"
 see h1 "Bruna Wick"
+see button "Edit name, avatar and cover"
 text region "Campaign history" "The Dimming Lamps"
 fill spinbutton "Amount" "5"
 click button "Set temporary"

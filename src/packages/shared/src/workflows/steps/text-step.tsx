@@ -49,13 +49,13 @@ function DetailInput({ field, text, onChange }: DetailInputProps) {
   );
 }
 
-export function TextStep({ step, state, issues, dispatch }: StepProps) {
+export function TextStep({ step, state, issues, asksForName, dispatch }: StepProps) {
   const localize = useLocalize();
   const details = (state.character.data?.details ?? {}) as Record<string, unknown>;
 
   return (
     <>
-      <NameField state={state} issues={issues} dispatch={dispatch} />
+      {asksForName && <NameField state={state} issues={issues} dispatch={dispatch} />}
       {(step.fields ?? []).map((field) => {
         const text = details[field.id];
         return (

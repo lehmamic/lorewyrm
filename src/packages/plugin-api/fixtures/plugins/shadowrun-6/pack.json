@@ -271,6 +271,7 @@
           "en": "Attributes",
           "de": "Attribute"
         },
+        "area": "start",
         "layout": "grid",
         "fields": [
           {

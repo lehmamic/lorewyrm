@@ -16,7 +16,7 @@ their input is not the cause and that the draft is kept. They never read a techn
 ## How to get to it (user POV)
 
 - `My characters`, `Create character`, then `Finish`, with a rule system whose plugin aborts.
-- The page of a character, `Change choices`, then `Save`.
+- The page of a character, the pencil `Change <choice>`, then `Save`.
 
 ## Driving it with verify.ts
 
@@ -161,7 +161,7 @@ shot refusal
 goto /characters
 click link ="Tilda Toll"
 see h1 "Tilda Toll"
-click button "Change choices"
+click button ="Change Chime"
 see dialog "Change Chime"
 click in dialog "Change Chime" radio "Echo in the well"
 click in dialog "Change Chime" button "Save"
@@ -181,7 +181,7 @@ gone dialog "Change Chime"
 - **Change a choice, no end in the browser.**
 
 ```steps player
-click button "Change choices"
+click button ="Change Chime"
 click in dialog "Change Chime" radio "Endless ringing"
 click in dialog "Change Chime" button "Save"
 text dialog "Change Chime" "The rule plugin Cracked Bell (fixture) 1.0.0 could not finish the check. This is not because of your input."

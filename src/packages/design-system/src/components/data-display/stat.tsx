@@ -25,7 +25,7 @@ export function Stat({ label, value, icon, hint, action, className }: StatProps)
         {value}
       </StatValue>
       {hint && <StatHint>{hint}</StatHint>}
-      {hasAction && <StatAction>{action}</StatAction>}
+      {hasAction && <StatAction data-stat-action>{action}</StatAction>}
     </StatRoot>
   );
 }

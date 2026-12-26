@@ -1,9 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
-import { Dices } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-import { Button, ControlSize, HeadingSize, Text, TextColor, TextElement } from '@lorewyrm/design-system';
+import { HeadingSize, Text, TextColor, TextElement } from '@lorewyrm/design-system';
 import type { RollResult } from '@lorewyrm/plugin-api';
 
 import { isImpossible } from '../character-sheet/roll-circumstance';
@@ -12,6 +11,8 @@ import { missingValue } from '../character-sheet/widgets/widget-props';
 import { useLocale } from '../i18n/locale-provider';
 import { HeaderLineHeading } from '../plugin-display/header-line.styled';
 import { QueryBoundary } from '../relay/query-boundary';
+import { RollButton } from '../rolls/roll-button';
+import { RollOutcomeText } from '../rolls/roll-outcome-text';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
@@ -20,7 +21,7 @@ import { useRules } from '../rule-engine/use-rules';
 import type { entryRollsPluginQuery } from './__generated__/entryRollsPluginQuery.graphql';
 import type { entryRollsQuery } from './__generated__/entryRollsQuery.graphql';
 import { BookScope, useBookArguments, useBookScope } from './book-scope';
-import { RollExpressions, RollLabel, RollList, RollRow, RollSection, RollTotal } from './entry-rolls.styled';
+import { RollExpressions, RollLabel, RollList, RollRow, RollSection } from './entry-rolls.styled';
 import { type EntryRoll, parseRolls, rawEntryRolls, resolvedEntryRolls } from './entry-rolls-data';
 import { randomSeed } from './random-seed';
 import { useRollLabels } from './use-roll-labels';
@@ -28,7 +29,6 @@ import { useRollLabels } from './use-roll-labels';
 type RollHandler = (roll: EntryRoll, label: string) => void;
 
 function RollExpression({ roll, label, onRoll }: { roll: EntryRoll; label: string; onRoll?: RollHandler }) {
-  const { t } = useLingui();
   const text = roll.text;
 
   if (isImpossible(roll.circumstance)) {
@@ -47,16 +47,7 @@ function RollExpression({ roll, label, onRoll }: { roll: EntryRoll; label: strin
     );
   }
 
-  return (
-    <Button
-      size={ControlSize.Small}
-      iconStart={<Dices aria-hidden />}
-      aria-label={t`Roll ${label}: ${text}`}
-      onClick={() => onRoll(roll, label)}
-    >
-      {text}
-    </Button>
-  );
+  return <RollButton label={label} text={text} onRoll={() => onRoll(roll, label)} />;
 }
 
 function RollRows({ rolls, onRoll }: { rolls: readonly EntryRoll[]; onRoll?: RollHandler }) {
@@ -95,29 +86,13 @@ type RollState =
 
 function RollResultText({ state }: { state: RollState }) {
   const { t } = useLingui();
-  const { outcomeLabel } = useRollLabels();
   const label = state.label;
 
   if (state.status === 'failed') {
     return <Text color={TextColor.Danger}>{t`${label} could not be rolled. Try again.`}</Text>;
   }
 
-  const { total, dice, outcome, successes } = state.result;
-  const details = [
-    dice.map((die) => (die.kept ? `${die.value}` : `(${die.value})`)).join(' + '),
-    outcome && outcomeLabel(outcome),
-  ].filter(Boolean);
-
-  return (
-    <Text>
-      {label} {state.text}: <RollTotal>{total ?? successes ?? '\u2013'}</RollTotal>
-      {details.length > 0 && (
-        <Text as={TextElement.Span} color={TextColor.Secondary}>
-          {` \u00b7 ${details.join(' \u00b7 ')}`}
-        </Text>
-      )}
-    </Text>
-  );
+  return <RollOutcomeText label={label} text={state.text} result={state.result} />;
 }
 
 function PluginRolls({ pluginId, rolls }: { pluginId: string; rolls: readonly EntryRoll[] }) {

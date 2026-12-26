@@ -11,6 +11,120 @@ public sealed class PluginPackReferencesTests
     [InlineData("""{"core":["edited"]}""")]
     public void AcceptsAHeader(string header) => Assert.Empty(Errors(header));
 
+    [Theory]
+    [InlineData(
+        """
+        {"identity":"who","progress":"growth","hitPoints":"health","atZero":"dying","layout":{"rows":[
+        {"columns":[
+        {"id":"me","width":"wide","blocks":[{"part":"avatar"},{"part":"name"},{"section":"who"},{"part":"status"},{"section":"growth"}]},
+        {"id":"life","blocks":[{"part":"hitPoints"},{"part":"rests"}]}]},
+        {"columns":[{"id":"values","width":"narrow","blocks":[{"section":"more"}]}]}],
+        "compact":["me","values","life"]}}
+        """)]
+    [InlineData("""{"layout":{"rows":[{"columns":[{"id":"face","blocks":[{"part":"avatar"}]}]}]}}""")]
+    public void AcceptsAHeaderWithALayout(string header) => Assert.Empty(Errors(header));
+
+    [Fact]
+    public void NamesASectionThatTheLayoutPlacesTwice() =>
+        Assert.Equal(
+            ["sheet section 'more' is placed twice in the sheet header layout"],
+            Errors(Layout("", Column("a", More), Column("b", More))));
+
+    [Fact]
+    public void NamesAPartThatTheLayoutPlacesTwice() =>
+        Assert.Equal(
+            ["part 'name' is placed twice in the sheet header layout"],
+            Errors(Layout("", Column("a", """{"part":"name"}"""), Column("b", """{"part":"name"}"""))));
+
+    [Fact]
+    public void NamesAColumnIdThatIsDeclaredTwice() =>
+        Assert.Equal(
+            ["sheet header column 'a' is declared twice"],
+            Errors(Layout("", Column("a", More), Column("a", Who))));
+
+    [Fact]
+    public void NamesAnUnknownSectionInTheLayout() =>
+        Assert.Equal(
+            ["sheet header places the unknown section 'gone'"],
+            Errors(Layout("", Column("a", """{"section":"gone"}"""))));
+
+    [Fact]
+    public void NamesASectionInTheLayoutThatIsOnATab() =>
+        Assert.Equal(
+            ["sheet section 'away' is in the sheet header and cannot be on a tab"],
+            Errors(Layout("", Column("a", """{"section":"away"}"""))));
+
+    [Fact]
+    public void NamesTheSectionsOfTheCardThatTheLayoutPlaces() =>
+        Assert.Equal(
+            [
+                "sheet section 'health' is in the sheet header at hitPoints, which the layout places as the part hitPoints",
+                "sheet section 'dying' is in the sheet header at atZero, which the layout places as the part hitPoints",
+            ],
+            Errors(Layout(
+                "\"hitPoints\":\"health\",\"atZero\":\"dying\",",
+                Column("a", """{"section":"health"}""", """{"section":"dying"}""", Card))));
+
+    [Fact]
+    public void NamesThePartHitPointsWithoutThePlace() =>
+        Assert.Equal(
+            ["sheet header layout places the part hitPoints, which needs hitPoints"],
+            Errors(Layout("", Column("a", Card))));
+
+    [Fact]
+    public void NamesCoreTogetherWithALayout() =>
+        Assert.Equal(
+            ["sheet header cannot have core together with layout, which places those sections itself"],
+            Errors(Layout("\"core\":[\"more\"],", Column("a", Who))));
+
+    [Fact]
+    public void NamesThePlacesThatTheLayoutLeavesOut() =>
+        Assert.Equal(
+            [
+                "sheet section 'who' is in the sheet header at identity but not in its layout",
+                "sheet section 'growth' is in the sheet header at progress but not in its layout",
+                "sheet section 'health' is in the sheet header at hitPoints but its layout has no part hitPoints",
+            ],
+            Errors(Layout("\"identity\":\"who\",\"progress\":\"growth\",\"hitPoints\":\"health\",", Column("a", More))));
+
+    [Theory]
+    [InlineData("""["a"]""")]
+    [InlineData("""["a","a"]""")]
+    [InlineData("""["a","b","b"]""")]
+    [InlineData("""["a","c"]""")]
+    [InlineData("""["a","b","c"]""")]
+    public void NamesACompactThatDoesNotNameEveryColumnOnce(string compact) =>
+        Assert.Equal(
+            ["compact of the sheet header layout must name every column exactly once"],
+            Errors($$$$"""{"layout":{"rows":[{"columns":[{{{{Column("a", Who)}}}},{{{{Column("b", More)}}}}]}],"compact":{{{{compact}}}}}}"""));
+
+    [Fact]
+    public void NamesAnAvatarThatIsNotFirstInItsColumn() =>
+        Assert.Equal(
+            ["part avatar must be the first block of sheet header column 'a'"],
+            Errors(Layout("", Column("a", Who, """{"part":"avatar"}"""))));
+
+    [Fact]
+    public void NamesAnAvatarThatIsFirstAndBelowAnotherBlock() =>
+        Assert.Equal(
+            [
+                "part 'avatar' is placed twice in the sheet header layout",
+                "part avatar must be the first block of sheet header column 'a'",
+            ],
+            Errors(Layout("", Column("a", """{"part":"avatar"}""", """{"part":"name"}""", """{"part":"avatar"}"""))));
+
+    private const string Who = """{"section":"who"}""";
+
+    private const string More = """{"section":"more"}""";
+
+    private const string Card = """{"part":"hitPoints"}""";
+
+    private static string Column(string id, params string[] blocks) =>
+        $$$"""{"id":"{{{id}}}","blocks":[{{{string.Join(',', blocks)}}}]}""";
+
+    private static string Layout(string places, params string[] columns) =>
+        $$$"""{{{{places}}}"layout":{"rows":[{"columns":[{{{string.Join(',', columns)}}}]}]}}""";
+
     [Fact]
     public void NamesAnUnknownSectionInTheHeader() =>
         Assert.Equal(["sheet header places the unknown section 'gone'"], Errors("""{"progress":"gone"}"""));
@@ -88,19 +202,86 @@ public sealed class PluginPackReferencesTests
             ChangeErrors("", $"{Workflow("grow", "advance", Marked("style"))},{Workflow("free", null, Marked("style"))}"));
 
     [Fact]
-    public void NamesAMarkedChoiceWhoseOptionsOpenFurtherChoices()
-    {
-        var opening =
-            $$$"""
-            "choices":[{"id":"style","type":"pick","changeAt":["night"],"options":[{"id":"oar","grants":[{"type":"choice","choice":{{{Marked("grip", "dawn")}}}}]}]}]
-            """;
+    public void AcceptsAChangeableChoiceWhoseOptionsOpenPicksAndAssignments() =>
+        Assert.Empty(ChangeErrors(
+            Entry(Opening(Marked("grip"), """{"id":"share","type":"assign","targets":["might"],"patterns":[[1]]}""")),
+            ""));
 
+    [Fact]
+    public void NamesAChangeableChoiceWhoseOptionsOpenAChoiceThatWritesValues() =>
+        Assert.Equal(
+            ["choice 'style' of entry 'x:crew:a' can change, so its options can only open choices of the type pick or assign"],
+            ChangeErrors(Entry(Opening("""{"id":"cast","type":"roll","dice":"1d6","targets":["might"]}""")), ""));
+
+    [Fact]
+    public void AcceptsOccasionsAtARestAndAtALevelUpWithAFeatureOfThePack() =>
+        Assert.Empty(ChangeErrors(
+            Entry(Choices(Listed("style", """["oar"]""", "\"feature\":\"x:crew:a\",\"changes\":[{\"at\":\"night\",\"count\":1,\"feature\":\"x:crew:a\"},{\"at\":\"grow\"}]"))),
+            Workflow("grow", "advance", "")));
+
+    [Fact]
+    public void NamesAnUnknownOccasionARepeatedOneAndOneThatIsARestAndAWorkflow() =>
         Assert.Equal(
             [
-                "choice 'style' of entry 'x:crew:a' changes at a rest and cannot have options that open further choices",
-                "choice 'grip' of entry 'x:crew:a' changes at the unknown rest 'dawn'",
+                "choice 'style' of entry 'x:crew:a' names 'night' twice in changes",
+                "choice 'style' of entry 'x:crew:a' changes at 'dawn', which is no rest of the sheet and no workflow of the kind advance",
+                "choice 'style' of entry 'x:crew:a' changes at 'night', which is a rest and a workflow",
             ],
-            ChangeErrors(Entry(opening), ""));
+            ChangeErrors(
+                Entry(Choices(Listed("style", """["oar"]""", """
+                    "changes":[{"at":"dawn"},{"at":"night"},{"at":"night","count":2}]
+                    """))),
+                Workflow("night", "advance", "")));
+
+    [Fact]
+    public void NamesChangesOfAChoiceOutsideCreation() =>
+        Assert.Equal(
+            ["choice 'style' of step 'gear' of workflow 'grow' can change, which needs a workflow of the kind create"],
+            ChangeErrors("", Workflow("grow", "advance", Listed("style", """["oar"]""", """
+                "changes":[{"at":"grow"}]
+                """))));
+
+    [Fact]
+    public void NamesAFeatureThatThePackDoesNotHave() =>
+        Assert.Equal(
+            [
+                "choice 'style' of entry 'x:crew:a' names the feature 'x:feature:gone', which the pack does not have",
+                "choice 'style' of entry 'x:crew:a' names the feature 'x:feature:later', which the pack does not have",
+            ],
+            ChangeErrors(
+                Entry(Choices(Listed("style", """["oar"]""", """
+                    "feature":"x:feature:gone","changes":[{"at":"night","feature":"x:feature:later"}]
+                    """))),
+                ""));
+
+    [Fact]
+    public void AcceptsChoicesOfOneListWithTheSameOptionsAndNamesDifferentOnes()
+    {
+        var first = Listed("first", """["oar","pole"]""");
+        var second = Listed("second", """["pole","oar"]""");
+
+        Assert.Empty(ChangeErrors(Entry(Choices($"{first},{second}")), ""));
+        Assert.Equal(
+            ["choices of the list 'calls' offer different options: choice 'first' of entry 'x:crew:a' and choice 'third' of entry 'x:crew:a'"],
+            ChangeErrors(Entry(Choices($"{first},{second},{Listed("third", """["oar"]""")}")), ""));
+    }
+
+    private static string Opening(params string[] choices)
+    {
+        var grants = string.Join(",", choices.Select(choice => $$"""{"type":"choice","choice":{{choice}}}"""));
+
+        return Choices($$$"""{"id":"style","type":"pick","changeAt":["night"],"options":[{"id":"oar","grants":[{{{grants}}}]}]}""");
+    }
+
+    private static string Choices(string choices) => $"\"choices\":[{choices}]";
+
+    private static string Listed(string id, string options, string content = "")
+    {
+        using var document = JsonDocument.Parse(options);
+        var offered = string.Join(",", document.RootElement.EnumerateArray().Select(option => $$"""{"id":"{{option.GetString()}}"}"""));
+        var more = content.Length == 0 ? "" : $",{content}";
+
+        return $$"""{"id":"{{id}}","type":"pick","list":"calls","options":[{{offered}}]{{more}}}""";
     }
 
     private static string Marked(string id, string rest = "night") =>

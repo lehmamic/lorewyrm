@@ -8,14 +8,26 @@
         "en": "Raised in the stilt villages of the marsh.",
         "de": "Aufgewachsen in den Pfahldörfern der Marsch."
       },
-      "data": { "vigor": 10, "stride": 6, "tide": 2, "darkSight": 1 }
+      "data": {
+        "vigor": 10,
+        "stride": 6,
+        "tide": 2,
+        "darkSight": 1,
+        "defenses": ["resistance.chill", "resistance.undertow", "weakness.flame"]
+      }
     },
     {
       "id": "tidewardens:folk:shellfolk",
       "type": "folk",
       "name": { "en": "Shellfolk", "de": "Muschelvolk" },
       "description": { "en": "Slow, patient and hard to crack.", "de": "Langsam, geduldig und schwer zu knacken." },
-      "data": { "vigor": 12, "stride": 5, "tide": 1, "darkSight": 2 }
+      "data": {
+        "vigor": 12,
+        "stride": 5,
+        "tide": 1,
+        "darkSight": 2,
+        "defenses": ["resistance.brine", "immunity.murk"]
+      }
     },
     {
       "id": "tidewardens:calling:lamplighter",
@@ -100,7 +112,12 @@
     "experience": { "label": { "en": "Experience", "de": "Erfahrung" }, "min": 0 },
     "lanternLit": { "label": { "en": "Lantern lit", "de": "Laterne brennt" }, "min": 0, "max": 1 },
     "sight.fog": { "label": { "en": "Through fog", "de": "Durch Nebel" } },
-    "sight.night": { "label": { "en": "At night", "de": "Bei Nacht" } }
+    "sight.night": { "label": { "en": "At night", "de": "Bei Nacht" } },
+    "resistance.brine": { "label": { "en": "Brine", "de": "Salzlauge" } },
+    "resistance.chill": { "label": { "en": "Deep chill", "de": "Tiefenkälte" } },
+    "resistance.undertow": { "label": { "en": "Pull of the undertow", "de": "Sog der Unterströmung" } },
+    "immunity.murk": { "label": { "en": "Murk fever", "de": "Trübfieber" } },
+    "weakness.flame": { "label": { "en": "Open flame", "de": "Offenes Feuer" } }
   },
   "sheet": {
     "header": {
@@ -108,7 +125,34 @@
       "progress": "growth",
       "hitPoints": "health",
       "atZero": "last-light",
-      "core": ["measures", "state"]
+      "layout": {
+        "rows": [
+          {
+            "columns": [
+              {
+                "id": "me",
+                "width": "wide",
+                "blocks": [
+                  { "part": "avatar" },
+                  { "part": "name" },
+                  { "section": "who" },
+                  { "part": "status" },
+                  { "section": "growth" },
+                  { "part": "rests" }
+                ]
+              },
+              { "id": "life", "blocks": [{ "part": "hitPoints" }] }
+            ]
+          },
+          {
+            "columns": [
+              { "id": "values", "width": "wide", "blocks": [{ "section": "measures" }] },
+              { "id": "defenses", "width": "narrow", "blocks": [{ "section": "state" }] }
+            ]
+          }
+        ],
+        "compact": ["me", "life", "defenses", "values"]
+      }
     },
     "tabs": [{ "id": "journal", "label": { "en": "Journal", "de": "Logbuch" } }],
     "sections": [
@@ -183,6 +227,30 @@
               },
               "tidewardens:condition:lost": { "name": "cloud-fog" }
             }
+          },
+          {
+            "id": "resistances",
+            "widget": "value-list",
+            "bind": "values.resistance",
+            "flags": true,
+            "hideEmpty": true,
+            "label": { "en": "Braced against", "de": "Gewappnet gegen" }
+          },
+          {
+            "id": "immunities",
+            "widget": "value-list",
+            "bind": "values.immunity",
+            "flags": true,
+            "hideEmpty": true,
+            "label": { "en": "Proof against", "de": "Gefeit gegen" }
+          },
+          {
+            "id": "weaknesses",
+            "widget": "value-list",
+            "bind": "values.weakness",
+            "flags": true,
+            "hideEmpty": true,
+            "label": { "en": "Frail against", "de": "Anfällig für" }
           }
         ]
       },

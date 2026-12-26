@@ -43,11 +43,13 @@ npx lorewyrm plugin preview . --screenshot pictures --width narrow --locale en
 | `--with <folder\|zip>` | A content pack whose entries are added. May be repeated |
 | `--no-open` | Only prints the address |
 | `--screenshot <folder>` | Writes PNG pictures of the whole sheet, then ends |
-| `--tab <id>` | Only this tab. May be repeated, the default is every tab |
+| `--tab <id>` | Only this tab, in the widths that have it. May be repeated, the default is every tab |
 | `--width narrow\|medium\|wide` | 390, 820 or 1440 pixels. May be repeated, the default is all three |
 | `--locale de\|en` | May be repeated, the default is both |
 
 The last three need `--screenshot`. A picture is named `<character>-<tab>-<width>-<locale>.png`, without `<tab>` for a sheet without tabs.
+A sheet in one column (`narrow` and `medium`) with tabs and sections in the area `start` has one tab more, `_start`: it is named
+"Attributes" and holds the sections of `start` and `side`. A wide picture has no such tab.
 The character is the one of `--character`, else the first example. The command ends with exit code 1 when the build or the plugin fails or
 there is no character, so a script or CI notices it.
 

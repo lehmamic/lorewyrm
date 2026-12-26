@@ -236,6 +236,66 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
 - Game masters also see stored stats and rolls. Do not copy the description of an entry into them. Name the `entry` instead.
 - Keep the texts short: one or two sentences. They are stored with every character and read by agents. A label and `properties` have at most
   300 characters, a `description` 1000, and a character at most 100 actions.
+- The app may roll `dice` of a described roll itself. So `dice` is exactly what is rolled: with advantage or disadvantage it keeps a die with
+  `kh` or `kl`, such as `2d20kl1+5`, and `circumstance` says why.
+
+### General actions, range and marks
+
+These fields need API `1.27`: name it in `manifest.json`. All of them are optional.
+
+```ts
+import type { PluginV1 } from '@lorewyrm/plugin-api';
+
+export const deriveStats: PluginV1['deriveStats'] = (character) => ({
+  values: character.values,
+  actions: [
+    {
+      id: 'hatchet',
+      label: { en: 'Hatchet' },
+      range: { en: '20/60 ft.' },
+      rolls: ['hatchet'],
+      marks: [
+        { label: { en: 'Balanced' }, entry: 'demo:feature:balanced' },
+        { label: { en: 'Heavy head' }, description: { en: 'A hit also pushes the target back.' } },
+      ],
+    },
+    { id: 'wait', label: { en: 'Wait' }, general: true, description: { en: 'You act later.' } },
+  ],
+});
+```
+
+- `general` marks an action that everybody can do at any time. The sheet lists such actions compactly.
+- `range` is a short text, such as `5 ft.` or `20/60 ft.`
+- `marks` are at most 5 per action. Each has a `label` and either an `entry` or a `description` of at most 1000 characters, never both.
+  Prefer the `entry`: its text follows the rights of the viewer and is not copied into the stats.
+- Do not repeat `range` or the labels of `marks` in `properties`.
+- `alternative: true` on a roll in `damage` says that it replaces the first damage instead of adding to it, such as a weapon held in both
+  hands. Name it with its `label`.
+
+## Rolls from the sheet
+
+A value of the sheet has a button that rolls it when its field names one of the character's own rolls of `describeRolls`:
+
+| Widget | Field | The button |
+|---|---|---|
+| `number`, `stat` | `roll` | Rolls the card |
+| `ability` | `roll` | Rolls the ability itself |
+| `ability` | `rolls` | Rolls each saving throw and skill in the block |
+
+```json
+{ "id": "nerve", "widget": "ability", "bind": "values.nerve", "roll": "check-nerve", "rolls": ["save-nerve"] }
+```
+
+- The app never guesses a roll from a key or a number. A value without `roll` or `rolls` stays text, and so does one whose roll is unknown, has no
+  `dice` or has a type the app does not roll itself, such as `roll-under`. It rolls `attack`, `check`, `save` and `damage`.
+- The button stands in the place of the number when the `modifier` of the roll is that number, and beside it otherwise.
+  The score of a `stat` with a `<key>Modifier` always stays. There the button takes the place of that modifier when it is the same
+  number.
+- `circumstance` of the roll shows its mark at the button. `impossible` removes the button and keeps the reason.
+- The result is named after the value. A saving throw of an ability (`type: "save"`) and its own roll are named after the ability, a skill by the
+  `label` of the roll, a card by its own label.
+- `describeRolls` has to respect `play.overrides`. The app puts a value changed by hand only into the result of `deriveStats`, so a roll that is
+  computed from the unchanged value rolls the old bonus.
 
 ## Print
 
@@ -266,17 +326,67 @@ finished character. At any other time the player can change it too, with a hint 
 }
 ```
 
-- Put it on a choice of an entry or of a step of the workflow of the kind `create`. The hook `options` may return it too. A choice that only
-  another workflow offers cannot be changed.
-- A marked choice that the player left empty at creation is not offered later and cannot be changed.
-- The options of the choice cannot open further choices, because the dialog shows one choice only. `plugin test` and the upload refuse fixed
-  options that grant a choice. An entry picked with `from` that has choices of its own is not checked: the change is then refused when a player
-  makes it. So do not mark such a choice. What was chosen below a swapped out entry stays in the character and has no effect.
-- The server cannot check a rest that a choice of a content pack names. An unknown one is never offered after a rest and not named in the hint.
-- A character has to pass `validateStep` of every step of `create`, at every level. A change of one choice is refused otherwise.
+`changes` (API `1.28`) says more: each occasion can have its own amount and name the entry that allows it. `changeAt` is its short form
+without `count` and `feature`, so a choice has one of the two.
 
-`plugin test`, `plugin release` and the upload also refuse an action group that is declared twice and a `changeAt` with a rest that the sheet
-does not have.
+```json
+{
+  "id": "calls",
+  "type": "pick",
+  "count": 2,
+  "list": "calls",
+  "feature": "demo:feature:bell-calls",
+  "changes": [{ "at": "breather", "count": 1, "feature": "demo:feature:bell-calls" }, { "at": "night" }],
+  "from": { "types": ["spell"] }
+}
+```
+
+- `at` is the id of a rest of the sheet, or of a workflow of the kind `advance` for a change that happens at a level-up. The same id must not
+  be both. Only rests are offered on the sheet, so a choice that changes only at a level-up cannot be changed there.
+- `count` is the most new picks on that occasion, counted per list. Without it, all of them may change. The server checks neither the rest nor
+  the amount.
+- `feature` on the choice says at which entry of the pack the sheet shows it. Without it, that is the entry that offers the choice. Name it when
+  a class stores what one of its features is about.
+- Choices with the same `list` are one list for the player, such as cantrips that two entries give. The name counts within a character, and
+  the choices offer the same `options` or `from`.
+- Put `changeAt` or `changes` on a choice of an entry or of a step of the workflow of the kind `create`. The hook `options` may return it too. A
+  choice that only another workflow offers cannot be changed.
+- A marked choice that the player left empty at creation is not offered later and cannot be changed.
+- The options of such a choice can open further choices of the type `pick` or `assign`, but not `roll`, `table` or `budget`, which write values
+  of the character. `plugin test` and the upload refuse fixed options that do. An entry picked with `from` that has such a choice of its own is
+  not checked: the change is then refused when a player makes it. So do not mark such a choice.
+- The server cannot check an occasion that a choice of a content pack names. An unknown one is never offered after a rest and not named in the
+  hint.
+- A character has to pass `validateStep` of every step of `create`, at every level. A change is refused otherwise.
+- `changesOf(choice)` returns both forms as one list.
+
+`plugin test`, `plugin release` and the upload also refuse an action group that is declared twice, an unknown `at`, the same `at` twice, a
+`feature` that the pack does not have, `changes` together with `changeAt`, and choices of one `list` with different options.
+
+## Groups of entries
+
+`deriveStats` can sort the entries of the character into groups, such as class and species features (API `1.28`). A field of the widget
+`entries` then shows one group per heading, in the order of `groups`.
+
+```ts
+import { type Entry, type PluginV1, traceEntries } from '@lorewyrm/plugin-api';
+
+export const deriveStats: PluginV1['deriveStats'] = (character, host) => ({
+  values: character.values,
+  groups: [{ id: 'calling', label: { en: 'Calling', de: 'Berufung' } }],
+  entries: traceEntries(character, (id) => host.entries.get<Entry>(id)).map(({ id, sources }) => ({
+    id,
+    ...(sources.some(({ from }) => from.includes(':calling:')) ? { group: 'calling' } : {}),
+  })),
+});
+```
+
+- `stats.entries` replaces the entries the host would trace itself. So list every entry the character has, with its `roles`.
+- A `group` that is not in `groups` counts as none.
+- Such a field shows for each feature its name, origin, description, the uses of the actions that name it with `entry` and `resource`, and what
+  was chosen for it, with a pencil on each choice that can change at a rest. A changeable choice without a shown feature gets a place of its own.
+  A field with `facts` and the printed sheet keep the plain list.
+- `traceEntries` also says where an entry comes from: `from`, and `step` with `track` and `at` when a step of a progression gave it.
 
 ## Theme
 
@@ -343,6 +453,71 @@ level, the hit points and the most important values. It holds no fields of its o
 - No field at `identity` can have `edit`, because the line shows text only. Put a value that can be edited into `core`.
 
 `plugin test`, `plugin release` and the upload refuse a header that breaks these rules.
+
+In a sheet narrower than 800 px with tabs and sections in the area `start`, the app shows the sections of `start` and `side` without
+a `tab` in a first tab "Attributes" of its own, and still opens the first tab of the plugin.
+
+### Layout
+
+`header.layout` (API `1.26`) says how the header is composed. Name `1.26` in `manifest.json`. A layout is a valid header on its own.
+
+A layout has 1 to 6 `rows` from top to bottom. A row has 1 to 4 `columns` from left to right. A column has an `id`, a `width` and 1 to 8
+`blocks` from top to bottom. The `width` is `narrow`, `normal` (the default) or `wide`.
+
+A block is either `{ "section": "<id>" }` or `{ "part": "<name>" }`:
+
+| Part | What the app draws |
+|---|---|
+| `avatar` | Picture of the character |
+| `name` | Name, "Level up" and the menu |
+| `status` | Status and player |
+| `rests` | Buttons of the rests |
+| `hitPoints` | The card of the places `hitPoints` and `atZero` |
+
+The places keep their meaning, and the layout says where they stand. The section at `identity` is drawn as one line, the one at `progress`
+with the bar. Name both as `{ "section": … }` and the card as `{ "part": "hitPoints" }`. Every other section is drawn as usual.
+
+What the layout does not name is missing. Name and menu are always there; without the part `name` they stand on top.
+
+An `avatar` with other blocks in its column stands to their left. When the head has one column, as on a phone, it stands beside the first
+of them only, and the others take the full width. It must be the first block there. Alone in a column it stands alone.
+
+`compact` lists the ids of all columns in their order for small screens. A row that does not fit wraps in this order. Without `compact`,
+the columns keep the order of the rows.
+
+```json
+{
+  "header": {
+    "identity": "who",
+    "hitPoints": "health",
+    "layout": {
+      "rows": [
+        {
+          "columns": [
+            { "id": "me", "width": "wide", "blocks": [{ "part": "avatar" }, { "part": "name" }, { "section": "who" }] },
+            { "id": "life", "blocks": [{ "part": "hitPoints" }, { "part": "rests" }] }
+          ]
+        },
+        { "columns": [{ "id": "values", "blocks": [{ "section": "abilities" }] }] }
+      ],
+      "compact": ["me", "values", "life"]
+    }
+  }
+}
+```
+
+The check refuses a layout that:
+
+- places a section or a part twice, or uses a column `id` twice;
+- names a section that is unknown or on a `tab`;
+- places the section of `hitPoints` or `atZero` as `{ "section": … }`, or the part `hitPoints` without the place `hitPoints`;
+- stands together with `core`, because the layout names those sections itself;
+- leaves out a section named at `identity` or `progress`, or the part `hitPoints` while the place `hitPoints` is named;
+- has a `compact` that does not name every column exactly once;
+- has an `avatar` that is not the first block of its column.
+
+Without a layout, the app arranges the header from the places. The first row has two columns. The wider one holds avatar, name, `identity`,
+status, `progress` and rests. The other one holds the hit points. The second row has one column for each `core` section.
 
 ## Icons of conditions
 
@@ -431,6 +606,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.25.x` describes API `1.25`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.28.x` describes API `1.28`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

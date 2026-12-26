@@ -5,6 +5,7 @@ import { temporaryFolder } from './fixtures.ts';
 
 export type FakeBrowserScript = {
   tabs?: string[];
+  tabsAt?: Record<number, string[]>;
   loadingPolls?: number;
   height?: number;
   failure?: string;
@@ -31,6 +32,7 @@ async function answer({ id, method, params, sessionId }) {
     result = { sessionId: params.targetId };
     pages.set(params.targetId, { polls: 0 });
   }
+  if (method === 'Emulation.setDeviceMetricsOverride') page.width = params.width;
   if (method === 'Page.navigate') {
     page.url = params.url;
     if (script.problem) {
@@ -46,7 +48,7 @@ async function answer({ id, method, params, sessionId }) {
     const report = script.failure
       ? { kind: 'failed', message: script.failure }
       : page.polls > (script.loadingPolls ?? 0)
-        ? { kind: 'ready', tabs: script.tabs ?? [] }
+        ? { kind: 'ready', tabs: script.tabsAt?.[page.width] ?? script.tabs ?? [] }
         : { kind: 'loading' };
     result = { result: { value: report } };
   }

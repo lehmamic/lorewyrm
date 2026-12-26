@@ -1,7 +1,7 @@
 import { css, styled } from 'next-yak';
 import { Avatar } from 'radix-ui';
 
-import { toneColor, toneSoft } from '../../styles/tone';
+import { toneSoft } from '../../styles/tone';
 import { AvatarSize } from './avatar-size';
 import { Tone } from './tone';
 
@@ -68,8 +68,10 @@ export const AvatarFallback = styled(Avatar.Fallback)<{ $tone: Tone }>`
   place-items: center;
   width: 100%;
   height: 100%;
+  border-radius: inherit;
   background: ${({ $tone }) => toneSoft($tone, 22)};
-  color: ${({ $tone }) => toneColor($tone)};
+  box-shadow: inset 0 0 0 var(--border-width) ${({ $tone }) => toneSoft($tone, 55)};
+  color: var(--text);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--tracking-normal);
   line-height: 1;

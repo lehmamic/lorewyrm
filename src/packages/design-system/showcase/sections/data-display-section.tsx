@@ -1,4 +1,4 @@
-import { Heart, Map as MapIcon, Moon, Pencil, ScrollText, Shield, Sparkles, Swords, Trash2 } from 'lucide-react';
+import { Dices, Heart, Map as MapIcon, Moon, Pencil, ScrollText, Shield, Sparkles, Swords, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Avatar } from '../../src/components/core/avatar';
@@ -244,6 +244,16 @@ export function DataDisplaySection() {
             action={<IconButton label="Change Initiative" tooltip={false} icon={<Pencil aria-hidden />} />}
           />
           <Stat label="Speed" value={9} />
+          <Stat
+            label="Readiness"
+            value={
+              <Button size={ControlSize.Small} iconStart={<Dices aria-hidden />} aria-label="Roll Readiness: 1d20+12">
+                +12
+              </Button>
+            }
+            hint={<HintMark short="A" label="Advantage" reason="You are alert." tone={Tone.Success} />}
+            action={<IconButton label="Change Readiness" tooltip={false} icon={<Pencil aria-hidden />} />}
+          />
         </NarrowCards>
         <Stack>
           <Progress value={62} label="Experience" valueLabel="6200 of 10000 XP" />
@@ -438,6 +448,16 @@ export function DataDisplaySection() {
           </StatusMark>
           <StatusMark tone={Tone.Warning} icon={<Sparkles aria-hidden />}>
             Dazzled
+          </StatusMark>
+          <StatusMark
+            tone={Tone.Warning}
+            icon={<Moon aria-hidden />}
+            actionLabel="Details of Weary 1"
+            onClick={() => undefined}
+            removeLabel="Remove Weary 1"
+            onRemove={() => undefined}
+          >
+            Weary 1
           </StatusMark>
         </Row>
       </Example>

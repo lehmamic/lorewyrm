@@ -9,7 +9,13 @@ import { useLinkIndex } from './link-index-context';
 import { LinkKind } from './link-kind';
 import type { LinkTarget } from './link-target';
 
-export type EntryNameProps = { entryId: string; children: ReactNode; as?: 'details' | 'label'; isInText?: boolean };
+export type EntryNameProps = {
+  entryId: string;
+  children: ReactNode;
+  as?: 'details' | 'label';
+  isInText?: boolean;
+  name?: string;
+};
 
 export function useEntryTarget(entryId: string, children: ReactNode): LinkTarget {
   const ruleEntries = useRuleEntries();
@@ -31,8 +37,11 @@ export function useEntryTarget(entryId: string, children: ReactNode): LinkTarget
   };
 }
 
-function ExplainedName({ entryId, children, as, isInText, peek }: Required<EntryNameProps> & { peek: CompendiumPeek }) {
-  const target = useEntryTarget(entryId, children);
+type ExplainedNameProps = Required<Omit<EntryNameProps, 'name'>> &
+  Pick<EntryNameProps, 'name'> & { peek: CompendiumPeek };
+
+function ExplainedName({ entryId, children, as, isInText, name, peek }: ExplainedNameProps) {
+  const target = useEntryTarget(entryId, name ?? children);
 
   return (
     <EntryHoverCard target={target} campaignId={peek.campaignId}>
@@ -47,14 +56,14 @@ function ExplainedName({ entryId, children, as, isInText, peek }: Required<Entry
   );
 }
 
-export function EntryName({ entryId, children, as = 'details', isInText = false }: EntryNameProps) {
+export function EntryName({ entryId, children, as = 'details', isInText = false, name }: EntryNameProps) {
   const peek = useCompendiumPeek();
 
   if (!peek) {
     return <>{children}</>;
   }
   return (
-    <ExplainedName entryId={entryId} as={as} isInText={isInText} peek={peek}>
+    <ExplainedName entryId={entryId} as={as} isInText={isInText} name={name} peek={peek}>
       {children}
     </ExplainedName>
   );

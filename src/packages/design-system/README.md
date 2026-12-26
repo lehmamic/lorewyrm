@@ -32,8 +32,8 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 | Core | `Avatar`, `AvatarGroup`, `Badge`, `Button`, `CountBadge`, `Heading`, `IconButton`, `IconTile`, `Kbd`, `Logo`, `Separator`, `Skeleton`, `Spinner`, `StatusDot`, `Text`, `VisuallyHidden` |
 | Forms | `Checkbox`, `ChoiceCard`, `ColorSwatchPicker`, `Combobox`, `Field`, `ImageCropper`, `ImagePicker`, `Input`, `Label`, `MarkdownEditor`, `MarkdownField`, `NumberInput`, `RadioGroup`, `SearchInput`, `SegmentedControl`, `Select`, `Switch`, `TagInput`, `Textarea`, `LevelStepper`, `ToggleChip`, `ToggleTile`, `ToggleChipGroup` |
 | Date and time | `Calendar`, `DatePicker`, `DateTimePicker`, `TimePicker` |
-| Overlays | `AlertDialog`, `Command`, `CommandDialog`, `Dialog`, `DropdownMenu`, `HoverCard`, `Popover`, `Sheet`, `Tooltip` |
-| Layout | `AppShell`, `ContentArea`, `ContextBar`, `DocumentLayout`, `Expandable`, `SettingRow`, `SettingsLayout`, `SettingsSection`, `ToolPanel`, `ToolRail`, `WorkspaceLayout` |
+| Overlays | `AlertDialog`, `Command`, `CommandDialog`, `Dialog`, `DropdownMenu`, `HoverCard`, `InfoPopover`, `Popover`, `Sheet`, `Tooltip` |
+| Layout | `AppShell`, `ContentArea`, `ContextBar`, `DocumentLayout`, `Expandable`, `FilteredGroups`, `SettingRow`, `SettingsLayout`, `SettingsSection`, `ToolPanel`, `ToolRail`, `WorkspaceLayout` |
 | Navigation | `Accordion`, `Breadcrumb`, `NavList`, `Stepper`, `Tabs`, `Tree` |
 | Feedback | `ActivityPill`, `Alert`, `Banner`, `Toaster` with `toast()` |
 | Data display | `Card`, `Checklist`, `ConditionMonitor`, `Cover`, `DescriptionList`, `DicePool`, `EmptyState`, `HintMark`, `HitPointBar`, `MarkdownView`, `MemberList`, `Pips`, `ProficiencyMark`, `Progress`, `RarityBadge`, `RarityName`, `SlotGrid`, `SortableList`, `Stat`, `StatusMark`, `Table`, `Tag` |
@@ -44,12 +44,16 @@ What the names do not say:
 
 - `FlowGraph` has its own entry point `@lorewyrm/design-system/flow-graph`, so that its libraries load on demand.
 - `Sheet` with `modal={false}` and `keepsFocus` on its content opens next to the work, takes no focus and stays open.
+- `Stat` takes a button or link in its label, value and hint. Each stays above the hit area of the `action`, which covers
+  the card.
 - `ToggleChipGroup` chooses several chips. With `type="single"` it chooses one, which cannot be taken back.
 - `ToolPanel` with `hidden` stays mounted.
+- `InfoPopover` explains a text or an icon (`icon` with `label`) on hover, and keeps it open after a click, tap or key. A button inside closes it
+  with `PopoverClose`.
+- `toast()` with an `id` replaces the toast with that id, restarts its time and announces it again.
 - `ActivityPill` shows what happens on its own right now and takes no clicks. `Banner` is a hint that can be closed for good.
 - `markdownReferenceCompletion` is an extension for `MarkdownEditor`: `@` and `[[` open a list of references.
 - `ImageCropper` chooses a square section of a picture. `cropAreaOf` turns its value into pixels for cutting it.
-- `Cover` with `hasStrongScrim` keeps white text readable on any picture, at any height of its content.
 - Never place `RarityBadge` on `--surface-3`.
 - `PrintPaper` goes around everything that is printed. It is black on white in both themes.
 - `loadHeadingFont(font)` loads the font of a `HeadingFont`, for a view that measures its text before it is shown.

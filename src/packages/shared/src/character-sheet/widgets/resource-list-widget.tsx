@@ -7,7 +7,7 @@ import { ResourceUses } from './resource-uses';
 import { missingValue, type WidgetProps } from './widget-props';
 
 export function ResourceListWidget(props: WidgetProps) {
-  const { field, isDense, label, pack } = props;
+  const { field, isDense, label, pack, data } = props;
   const resources = shownResources(field, props);
 
   if (field.marks && isDense) {
@@ -23,7 +23,13 @@ export function ResourceListWidget(props: WidgetProps) {
   const grid = (
     <ResourceGrid role="group" aria-label={label}>
       {resources.map((resource) => (
-        <ResourceUses key={resource.key} pack={pack} resource={resource} marks={field.marks} />
+        <ResourceUses
+          key={resource.key}
+          pack={pack}
+          values={data.stats.values}
+          resource={resource}
+          marks={field.marks}
+        />
       ))}
     </ResourceGrid>
   );

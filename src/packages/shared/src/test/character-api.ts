@@ -22,8 +22,7 @@ type Input = {
   state?: string;
   name?: string;
   patch?: string;
-  key?: string;
-  selection?: string;
+  changes?: { key: string; selection: string | null }[];
   aliases?: string[];
   images?: { avatarImageId: string | null; coverImageId: string | null };
 };
@@ -37,6 +36,7 @@ export function createCharacterMutations(
 ) {
   const calls: MutationCall[] = [];
   const fail = new Map<string, string>();
+  const closes = new Set<string>();
 
   const update = (id: string, change: (character: CharacterFixture) => CharacterFixture) => {
     const list = [characters, ownCharacters].find((candidates) => candidates.some((character) => character.id === id))!;
@@ -89,6 +89,8 @@ export function createCharacterMutations(
         });
       case 'changeCharacterAliases':
         return changed({ aliases: input.aliases! });
+      case 'changeCharacterName':
+        return changed({ name: input.name!.trim() });
       case 'changeCharacterImages':
         return changed({ images: characterImagesFixture(input.images!.avatarImageId, input.images!.coverImageId) });
       case 'changeCharacterStatus':
@@ -122,7 +124,7 @@ export function createCharacterMutations(
           [field]: {
             character: update(input.id, (character) => ({
               ...character,
-              name: input.name ?? null,
+              name: character.status === 'DRAFT' ? (input.name ?? null) : character.name,
               draft: draftOf(character.draft!.workflowId, input.stepId!, input.state!),
             })),
             errors: null,
@@ -161,10 +163,18 @@ export function createCharacterMutations(
           ),
         });
       }
-      case 'changeCharacterChoice': {
+      case 'changeCharacterChoices': {
         const state = JSON.parse(characters.find(({ id }) => id === input.id)!.state!) as CharacterDraft;
-        const choices = { ...state.choices, [input.key!]: JSON.parse(input.selection!) as ChoiceSelection };
-        return changed({ state: JSON.stringify({ ...state, choices }) });
+        const choices = { ...state.choices };
+        for (const { key, selection } of input.changes!) {
+          if (selection === null) {
+            delete choices[key];
+          } else {
+            choices[key] = JSON.parse(selection) as ChoiceSelection;
+          }
+        }
+        const left = Object.fromEntries(Object.entries(choices).filter(([key]) => !closes.has(key)));
+        return changed({ state: JSON.stringify({ ...state, choices: left }) });
       }
       case 'refreshCharacterCalculation':
         return changed({ isCalculationOutdated: false });
@@ -177,5 +187,5 @@ export function createCharacterMutations(
     }
   };
 
-  return { onMutation, calls, fail };
+  return { onMutation, calls, fail, closes };
 }

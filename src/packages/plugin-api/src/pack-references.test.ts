@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import { packReferenceErrors } from './pack-references.ts';
+import { changeConflictErrors, packReferenceErrors } from './pack-references.ts';
 import { findPluginDirectories } from './testing/repository.ts';
-import type { Choice, Entry, SheetField, SheetHeader, SheetSection, Workflow } from './v1/schema-types.ts';
+import type {
+  Choice,
+  Entry,
+  HeaderBlock,
+  HeaderColumn,
+  PickChoice,
+  SheetField,
+  SheetHeader,
+  SheetSection,
+  Workflow,
+} from './v1/schema-types.ts';
 
 const label = { en: 'Label' };
 const field: SheetField = { id: 'str', widget: 'stat', bind: 'values.str' };
@@ -137,6 +147,116 @@ describe('packReferenceErrors', () => {
       ],
     ],
     ['fields that can be edited at another place', { core: ['edited'] }, []],
+  ])('checks %s', (_, header, errors) => {
+    expect(headerErrorsOf(header)).toEqual(errors);
+  });
+
+  const column = (id: string, ...blocks: HeaderBlock[]): HeaderColumn => ({ id, blocks });
+  const layout = (...columns: HeaderColumn[]): SheetHeader => ({ layout: { rows: [{ columns }] } });
+  const card: HeaderBlock = { part: 'hitPoints' };
+  const who: HeaderBlock = { section: 'who' };
+  const more: HeaderBlock = { section: 'more' };
+
+  it.each<[string, SheetHeader, string[]]>([
+    [
+      'a layout with sections, parts and places',
+      {
+        identity: 'who',
+        progress: 'growth',
+        hitPoints: 'health',
+        atZero: 'dying',
+        layout: {
+          rows: [
+            {
+              columns: [
+                {
+                  id: 'me',
+                  width: 'wide',
+                  blocks: [{ part: 'avatar' }, { part: 'name' }, who, { part: 'status' }, { section: 'growth' }],
+                },
+                { id: 'life', blocks: [card, { part: 'rests' }] },
+              ],
+            },
+            { columns: [{ id: 'values', width: 'narrow', blocks: [more] }] },
+          ],
+          compact: ['me', 'values', 'life'],
+        },
+      },
+      [],
+    ],
+    ['an avatar alone in its column', layout(column('face', { part: 'avatar' })), []],
+    [
+      'a section twice in the layout',
+      layout(column('a', more), column('b', more)),
+      ["sheet section 'more' is placed twice in the sheet header layout"],
+    ],
+    [
+      'a part twice in the layout',
+      layout(column('a', { part: 'name' }), column('b', { part: 'name' })),
+      ["part 'name' is placed twice in the sheet header layout"],
+    ],
+    ['a column id twice', layout(column('a', more), column('a', who)), ["sheet header column 'a' is declared twice"]],
+    [
+      'an unknown section in the layout',
+      layout(column('a', { section: 'gone' })),
+      ["sheet header places the unknown section 'gone'"],
+    ],
+    [
+      'a section on a tab in the layout',
+      layout(column('a', { section: 'away' })),
+      ["sheet section 'away' is in the sheet header and cannot be on a tab"],
+    ],
+    [
+      'the card placed by its sections',
+      {
+        hitPoints: 'health',
+        atZero: 'dying',
+        ...layout(column('a', { section: 'health' }, { section: 'dying' }, card)),
+      },
+      [
+        "sheet section 'health' is in the sheet header at hitPoints, which the layout places as the part hitPoints",
+        "sheet section 'dying' is in the sheet header at atZero, which the layout places as the part hitPoints",
+      ],
+    ],
+    [
+      'the part hitPoints without the place',
+      layout(column('a', card)),
+      ['sheet header layout places the part hitPoints, which needs hitPoints'],
+    ],
+    [
+      'core together with a layout',
+      { core: ['more'], ...layout(column('a', who)) },
+      ['sheet header cannot have core together with layout, which places those sections itself'],
+    ],
+    [
+      'places that the layout leaves out',
+      { identity: 'who', progress: 'growth', hitPoints: 'health', ...layout(column('a', more)) },
+      [
+        "sheet section 'who' is in the sheet header at identity but not in its layout",
+        "sheet section 'growth' is in the sheet header at progress but not in its layout",
+        "sheet section 'health' is in the sheet header at hitPoints but its layout has no part hitPoints",
+      ],
+    ],
+    ...[['a'], ['a', 'a'], ['a', 'b', 'b'], ['a', 'c'], ['a', 'b', 'c']].map(
+      (compact): [string, SheetHeader, string[]] => [
+        `compact as ${compact.join()}`,
+        { layout: { rows: [{ columns: [column('a', who), column('b', more)] }], compact } },
+        ['compact of the sheet header layout must name every column exactly once'],
+      ],
+    ),
+    [
+      'an avatar below another block',
+      layout(column('a', who, { part: 'avatar' })),
+      ["part avatar must be the first block of sheet header column 'a'"],
+    ],
+    [
+      'an avatar that is first and below another block',
+      layout(column('a', { part: 'avatar' }, { part: 'name' }, { part: 'avatar' })),
+      [
+        "part 'avatar' is placed twice in the sheet header layout",
+        "part avatar must be the first block of sheet header column 'a'",
+      ],
+    ],
   ])('checks %s', (_, header, errors) => {
     expect(headerErrorsOf(header)).toEqual(errors);
   });
@@ -330,13 +450,13 @@ describe('packReferenceErrors', () => {
     changeAt: [rest],
     options: [{ id: 'oar' }],
   });
-  const opening: Choice = {
+  const openingWith = (...choices: Choice[]): Choice => ({
     id: 'style',
     type: 'pick',
     count: 1,
     changeAt: ['night'],
-    options: [{ id: 'oar', grants: [{ type: 'choice', choice: marked('grip', 'dawn') }] }],
-  };
+    options: [{ id: 'oar', grants: choices.map((choice) => ({ type: 'choice' as const, choice })) }],
+  });
   const changeErrorsOf = (entries: Entry[], workflows: Workflow[] = []) =>
     packReferenceErrors({
       entries,
@@ -345,6 +465,7 @@ describe('packReferenceErrors', () => {
     });
   const entry: Entry = { id: 'x:crew:a', type: 'crew', name: label };
   const stepsOf = (choice: Choice): Workflow['steps'] => [{ id: 'gear', label, kind: 'choices', choices: [choice] }];
+  const grow: Workflow = { ...workflow, id: 'grow', kind: 'advance' };
 
   it('accepts a choice of an entry and of creation that changes at a rest of the sheet', () => {
     expect(
@@ -386,11 +507,89 @@ describe('packReferenceErrors', () => {
     ]);
   });
 
-  it('names a marked choice whose options open further choices', () => {
-    expect(changeErrorsOf([{ ...entry, choices: [opening] }])).toEqual([
-      "choice 'style' of entry 'x:crew:a' changes at a rest and cannot have options that open further choices",
-      "choice 'grip' of entry 'x:crew:a' changes at the unknown rest 'dawn'",
+  it('accepts a changeable choice whose options open picks and assignments', () => {
+    const assign: Choice = { id: 'share', type: 'assign', targets: ['might'], patterns: [[1]] };
+
+    expect(changeErrorsOf([{ ...entry, choices: [openingWith(marked('grip'), assign)] }])).toEqual([]);
+  });
+
+  it('names a changeable choice whose options open a choice that writes values', () => {
+    const roll: Choice = { id: 'cast', type: 'roll', dice: '1d6', targets: ['might'] };
+
+    expect(changeErrorsOf([{ ...entry, choices: [openingWith(roll)] }])).toEqual([
+      "choice 'style' of entry 'x:crew:a' can change, so its options can only open choices of the type pick or assign",
     ]);
+  });
+
+  const listed = (id: string, options: string[], changed: Partial<PickChoice> = {}): Choice => ({
+    id,
+    type: 'pick',
+    count: 1,
+    list: 'calls',
+    options: options.map((option) => ({ id: option })),
+    ...changed,
+  });
+
+  it('accepts occasions at a rest and at a level-up with a feature of the pack', () => {
+    const changes = [{ at: 'night', count: 1, feature: entry.id }, { at: 'grow' }];
+    const choice = listed('style', ['oar'], { feature: entry.id, changes });
+
+    expect(changeErrorsOf([{ ...entry, choices: [choice] }], [grow])).toEqual([]);
+  });
+
+  it('names an unknown occasion, a repeated one and one that is a rest and a workflow', () => {
+    const changes = [{ at: 'dawn' }, { at: 'create' }, { at: 'night' }, { at: 'night', count: 2 }];
+
+    expect(
+      changeErrorsOf(
+        [{ ...entry, choices: [listed('style', ['oar'], { changes })] }],
+        [
+          { ...workflow, steps: stepsOf(listed('other', ['oar'])) },
+          { ...grow, id: 'night' },
+        ],
+      ),
+    ).toEqual([
+      "choice 'style' of entry 'x:crew:a' names 'night' twice in changes",
+      "choice 'style' of entry 'x:crew:a' changes at 'dawn', which is no rest of the sheet and no workflow of the kind advance",
+      "choice 'style' of entry 'x:crew:a' changes at 'create', which is no rest of the sheet and no workflow of the kind advance",
+      "choice 'style' of entry 'x:crew:a' changes at 'night', which is a rest and a workflow",
+    ]);
+  });
+
+  it('names changes of a choice outside creation', () => {
+    const choice = listed('style', ['oar'], { changes: [{ at: 'grow' }] });
+
+    expect(changeErrorsOf([], [{ ...grow, steps: stepsOf(choice) }])).toEqual([
+      "choice 'style' of step 'gear' of workflow 'grow' can change, which needs a workflow of the kind create",
+    ]);
+  });
+
+  it('names a feature that the pack does not have', () => {
+    const changes = [{ at: 'night', feature: 'x:feature:later' }];
+    const choice = listed('style', ['oar'], { feature: 'x:feature:gone', changes });
+
+    expect(changeErrorsOf([{ ...entry, choices: [choice] }])).toEqual([
+      "choice 'style' of entry 'x:crew:a' names the feature 'x:feature:gone', which the pack does not have",
+      "choice 'style' of entry 'x:crew:a' names the feature 'x:feature:later', which the pack does not have",
+    ]);
+  });
+
+  it('accepts choices of one list with the same options and names different ones', () => {
+    const same = [listed('first', ['oar', 'pole']), listed('second', ['pole', 'oar'], { count: 2 })];
+
+    expect(changeErrorsOf([{ ...entry, choices: same }])).toEqual([]);
+    expect(changeErrorsOf([{ ...entry, choices: [...same, listed('third', ['oar'])] }])).toEqual([
+      "choices of the list 'calls' offer different options: choice 'first' of entry 'x:crew:a' and choice 'third' of entry 'x:crew:a'",
+    ]);
+  });
+
+  it('explains changes together with changeAt, wherever the choice stands', () => {
+    const both = { ...marked('style'), changes: [{ at: 'night' }] };
+
+    expect(changeConflictErrors({ entries: [{ ...entry, choices: [both] }] })).toEqual([
+      "choice 'style' has changes and changeAt, use only changes",
+    ]);
+    expect(changeConflictErrors({ entries: [{ ...entry, choices: [marked('style')] }] })).toEqual([]);
   });
 
   it('names a facet that is declared twice for the same type', () => {

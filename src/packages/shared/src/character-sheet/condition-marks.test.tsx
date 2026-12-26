@@ -12,9 +12,12 @@ import { Locale } from '../i18n/locale';
 import { createRuleEntries, type RuleEntryLoader } from '../rule-engine/rule-entries/create-rule-entries';
 import { RuleEntriesContext } from '../rule-engine/rule-entries/rule-entries-context';
 import type { RuleEntry } from '../rule-engine/rule-entries/rule-entry';
+import { findUndoButton } from '../test/find-undo-button';
 import { Providers } from '../test/render-app';
 import { ConditionMarks } from './condition-marks';
+import { removeConditions } from './condition-removal';
 import { type ActiveCondition, conditionFieldOf, useConditionCatalog } from './use-condition-catalog';
+import { useLocalSheetPlay } from './use-local-sheet-play';
 
 const condition = (key: string, en: string, de: string) => ({
   id: `demo:condition:${key}`,
@@ -51,17 +54,25 @@ type HarnessProps = {
 
 function Harness({ initial, rules, canChange, onChange }: HarnessProps) {
   const catalog = useConditionCatalog(rules, conditionFieldOf(rules));
-  const [active, setActive] = useState(initial);
+  const [conditions] = useState(() => ({
+    conditions: Object.fromEntries(initial.map(({ entryId, level }) => [entryId, level])),
+  }));
+  const { values, play } = useLocalSheetPlay({ initial: conditions });
+  const active = Object.entries(values.conditions ?? {}).map(([entryId, level]) => ({ entryId, level }));
   const change = (entryId: string, level: number) => {
     onChange(entryId, level);
-    setActive((current) => {
-      const others = current.filter((one) => one.entryId !== entryId);
-      return level > 0 ? [...others, { entryId, level }] : others;
-    });
+    play.change({ conditions: { [entryId]: level > 0 ? level : null } });
   };
 
   return (
-    <ConditionMarks label="Conditions" active={active} catalog={catalog} onChange={canChange ? change : undefined} />
+    <ConditionMarks
+      label="Conditions"
+      active={active}
+      catalog={catalog}
+      {...(canChange
+        ? { onChange: change, onRemove: (removal) => removeConditions(play, removal) }
+        : { onChange: undefined })}
+    />
   );
 }
 
@@ -314,10 +325,60 @@ describe('ConditionMarks', () => {
     await expectNoAxeViolations(container);
   });
 
+  const two = [
+    { entryId: 'demo:condition:mute', level: 1 },
+    { entryId: 'demo:condition:weary', level: 2 },
+  ];
+
+  it('removes a condition at its mark and brings it back with its level on undo', async () => {
+    const { user, container } = await setUp({ active: two });
+    await expectNoAxeViolations(container);
+
+    await user.click(button('Remove Weary 2'));
+
+    expect(marks().queryByText('Weary 2')).not.toBeInTheDocument();
+    expect(marks().getByText('Mute')).toBeInTheDocument();
+    expect(await screen.findByText('Weary 2 removed')).toBeInTheDocument();
+
+    await user.click(await findUndoButton());
+
+    expect(marks().getByText('Weary 2')).toBeInTheDocument();
+  });
+
+  it('moves the focus to the next mark, else to the one before, else to the button that adds', async () => {
+    const { user } = await setUp({ active: [...two, { entryId: 'demo:condition:dazed', level: 1 }] });
+    const order = marks()
+      .getAllByRole('button', { name: /^Remove / })
+      .map((one) => one.getAttribute('aria-label')!);
+
+    await user.click(button(order[1]!));
+    expect(button(order[2]!)).toHaveFocus();
+
+    await user.click(button(order[2]!));
+    expect(button(order[0]!)).toHaveFocus();
+
+    await user.click(button(order[0]!));
+    expect(button('Add a condition')).toHaveFocus();
+  });
+
+  it('removes a condition that is saved twice under both ids', async () => {
+    const { user } = await setUp({
+      active: [
+        { entryId: 'demo:condition:dizzy', level: 1 },
+        { entryId: 'demo:condition:dazed', level: 1 },
+      ],
+    });
+
+    await user.click(button('Remove Dazed'));
+
+    expect(screen.queryByRole('list', { name: 'Conditions' })).not.toBeInTheDocument();
+  });
+
   it('speaks German', async () => {
     const { user } = await setUp({ locale: Locale.German, active: [{ entryId: 'demo:condition:weary', level: 1 }] });
 
     expect(button('Details zu Erschöpft 1')).toBeInTheDocument();
+    expect(button('Erschöpft 1 entfernen')).toBeInTheDocument();
     await user.click(button('Zustände ändern'));
 
     expect(await screen.findByRole('button', { name: 'Erschöpft erhöhen' })).toBeInTheDocument();

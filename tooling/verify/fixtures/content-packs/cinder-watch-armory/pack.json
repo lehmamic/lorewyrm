@@ -2,7 +2,7 @@
   "manifest": {
     "id": "cinder-watch-armory",
     "system": "cinder-watch",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "schemaVersion": 1,
     "name": { "en": "Watch armory (fixture)", "de": "Wachkammer (Fixture)" },
     "originalLanguage": "en",
@@ -32,8 +32,20 @@
         "kind": "strike",
         "die": "1d8",
         "damageType": "bruise",
-        "trick": { "en": "Trick: a hit rings in the ears.", "de": "Kniff: Ein Treffer dröhnt in den Ohren." }
+        "trick": { "en": "Trick: a hit rings in the ears.", "de": "Kniff: Ein Treffer dröhnt in den Ohren." },
+        "mark": { "label": { "en": "Tolling", "de": "Nachhall" }, "entry": "cinder-watch:trait:toll" }
       }
+    },
+    {
+      "id": "cinder-watch:trait:toll",
+      "type": "trait",
+      "schemaVersion": 1,
+      "name": { "en": "Tolling", "de": "Nachhall" },
+      "description": {
+        "en": "The target hears the bell again at the start of its next turn.",
+        "de": "Das Ziel hört die Glocke zu Beginn seines nächsten Zuges erneut."
+      },
+      "sources": [{ "source": "watch-armory", "page": 5 }]
     }
   ]
 }

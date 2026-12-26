@@ -17,7 +17,11 @@ const emptyStats: DerivedStats = { values: {} };
 const widgetsWithRolls: readonly SheetField['widget'][] = ['roll', 'attacks', 'ability', 'actions'];
 
 export function needsRolls(sections: readonly SheetSection[]): boolean {
-  return sections.some((section) => section.fields.some(({ widget }) => widgetsWithRolls.includes(widget)));
+  return sections.some((section) =>
+    section.fields.some(
+      ({ widget, roll, rolls }) => widgetsWithRolls.includes(widget) || roll !== undefined || rolls !== undefined,
+    ),
+  );
 }
 
 export function useCharacterSheet(

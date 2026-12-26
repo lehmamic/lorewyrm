@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { SheetField, SheetHeader, SheetSection } from '@lorewyrm/plugin-api';
 
 import type { SheetContent } from '../sheet-content';
-import { placeSections } from './place-sections';
+import { placedSectionIds, placeSections } from './place-sections';
 
 const points: SheetField = { id: 'hp', widget: 'hit-points', bind: 'resources.vigour' };
 const dice: SheetField = { id: 'dice', widget: 'resource-list', bind: 'resources.dice' };
@@ -54,14 +54,15 @@ describe('placeSections', () => {
     expect(placed?.progress?.id).toBe('growth');
     expect(placed?.hitPoints).toMatchObject({ section: { id: 'health' }, field: points, others: [dice] });
     expect(placed?.atZero?.id).toBe('dying');
-    expect(ids(placed!.core)).toEqual(['states', 'might']);
+    expect(ids(placed!.sections)).toEqual(['who', 'growth', 'states', 'might']);
     expect(ids(others)).toEqual(['rest-of-it']);
   });
 
   it('fills only the places the header names', () => {
     const { header: placed, others } = placeSections({ header: { core: ['might'] } }, shown, content);
 
-    expect(placed).toEqual({ core: [shown[4]] });
+    expect(placed).toMatchObject({ sections: [shown[4]] });
+    expect(placed?.identity).toBeUndefined();
     expect(ids(others)).toEqual(['who', 'growth', 'health', 'dying', 'states', 'rest-of-it']);
   });
 
@@ -96,5 +97,35 @@ describe('placeSections', () => {
     const { header: placed, others } = placeSections({ header }, hiding, contentWith(0));
     expect(placed?.hitPoints).toBeUndefined();
     expect(ids(others)).toEqual(['health', 'dying', 'rest-of-it']);
+  });
+});
+
+describe('placeSections with a layout', () => {
+  it('takes the sections of the layout out of the others', () => {
+    const { header: placed, others } = placeSections(
+      {
+        header: {
+          identity: 'who',
+          layout: { rows: [{ columns: [{ id: 'side', blocks: [{ section: 'who' }, { section: 'states' }] }] }] },
+        },
+      },
+      shown,
+      content,
+    );
+
+    expect(ids(placed!.sections)).toEqual(['who', 'states']);
+    expect(ids(others)).toEqual(['growth', 'health', 'dying', 'might', 'rest-of-it']);
+  });
+});
+
+describe('placedSectionIds', () => {
+  it('counts the sections of the places and of the layout', () => {
+    expect(
+      placedSectionIds({
+        identity: 'who',
+        core: ['might'],
+        layout: { rows: [{ columns: [{ id: 'side', blocks: [{ part: 'rests' }, { section: 'states' }] }] }] },
+      }),
+    ).toEqual(['who', 'might', 'states']);
   });
 });

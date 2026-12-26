@@ -100,6 +100,49 @@ describe.skipIf(process.platform === 'win32')('plugin preview --screenshot', () 
     expect(asked().filter(({ method }) => method === 'Target.createTarget')).toHaveLength(2);
   }, 30_000);
 
+  const narrowTabs = { 390: ['mouse', '_start', 'pack'], 820: ['mouse', '_start', 'pack'], 1440: ['mouse', 'pack'] };
+
+  it('pictures every tab only in the widths that have it', async () => {
+    const { running, folder } = shoot({ tabsAt: narrowTabs }, { locales: ['en'] });
+    await running;
+
+    expect(readdirSync(folder).sort()).toEqual(
+      [
+        'mouse-narrow',
+        'mouse-medium',
+        'mouse-wide',
+        '_start-narrow',
+        '_start-medium',
+        'pack-narrow',
+        'pack-medium',
+        'pack-wide',
+      ]
+        .map((part) => `${character}-${part}-en.png`)
+        .sort(),
+    );
+    const tabOf = (name: string) =>
+      new URL(readFileSync(join(folder, `${character}-${name}-en.png`), 'utf8')).searchParams.get('tab');
+    expect(tabOf('_start-narrow')).toBe('_start');
+    expect(tabOf('mouse-narrow')).toBeNull();
+    expect(tabOf('pack-wide')).toBe('pack');
+  }, 30_000);
+
+  it('takes a chosen tab that only some of the chosen widths have', async () => {
+    const { running, folder } = shoot({ tabsAt: narrowTabs }, { tabs: ['_start'], locales: ['en'] });
+    await running;
+
+    expect(readdirSync(folder).sort()).toEqual(
+      [`${character}-_start-medium-en.png`, `${character}-_start-narrow-en.png`].sort(),
+    );
+  }, 30_000);
+
+  it('refuses a tab that no chosen width has', async () => {
+    const { running, folder } = shoot({ tabsAt: narrowTabs }, { tabs: ['_start'], widths: ['wide'] });
+
+    await expect(running).rejects.toThrow('no tab _start, its tabs are mouse, pack.');
+    expect(existsSync(folder)).toBe(false);
+  }, 30_000);
+
   it('leaves the tab out of the name for a sheet without tabs', async () => {
     const { running, folder } = shoot({}, { widths: ['narrow'], locales: ['en'] });
     await running;

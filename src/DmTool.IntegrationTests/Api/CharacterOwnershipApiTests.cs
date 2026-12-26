@@ -83,6 +83,29 @@ public sealed class CharacterOwnershipApiTests(ApiFactory factory) : IClassFixtu
     }
 
     [Fact]
+    public async Task ThePlayerRenamesACharacterAndOthersDoNot()
+    {
+        using var player = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        using var stranger = factory.CreateClientFor(Guid.NewGuid().ToString(), "Sam");
+        var id = (await MutateAsync(player, "startOwnCharacter", new { ruleSystemId = "dnd-2024" })).GetProperty("id").GetString()!;
+        await FinishAsync(player, id);
+
+        var renamed = await MutateAsync(player, "changeCharacterName", new { id, name = "Nela" });
+        var refused = await stranger.GraphQLAsync(
+            "mutation($input: ChangeCharacterNameInput!) { changeCharacterName(input: $input) { character { id } } }",
+            new { input = new { id, name = "Red" } },
+            allowErrors: true);
+        var blank = await player.GraphQLAsync(
+            "mutation($input: ChangeCharacterNameInput!) { changeCharacterName(input: $input) { errors { ... on Error { message } } } }",
+            new { input = new { id, name = " " } });
+
+        Assert.Equal("Nela", renamed.GetProperty("name").GetString());
+        Assert.NotEmpty(refused.GetProperty("errors").EnumerateArray());
+        Assert.NotEmpty(blank.GetProperty("data").GetProperty("changeCharacterName").GetProperty("errors").EnumerateArray());
+        Assert.Equal("Nela", Assert.Single(await MineAsync(player)).GetProperty("name").GetString());
+    }
+
+    [Fact]
     public async Task OldClientsStillReadTheCampaignOfACharacter()
     {
         using var player = factory.CreateClientFor(Guid.NewGuid().ToString());

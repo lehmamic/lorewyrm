@@ -15,7 +15,7 @@ import { boundText } from '../bound-text';
 import { isPlayerText } from '../detail-text';
 import { shownEntries, shownFields } from '../sheet-content';
 import type { SheetContext, SheetSectionLevel } from '../sheet-section';
-import { IdentityRoot, IdentityText } from './character-header.styled';
+import { IdentityRoot, IdentityText } from './sheet-head.styled';
 
 type IdentityLineProps = SheetContext & { section: SheetSection; level: SheetSectionLevel };
 

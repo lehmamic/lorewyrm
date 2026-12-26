@@ -93,6 +93,7 @@ export function WorkflowRunner({
   const messageOf = useErrorMessage();
   const complete = useCompleteCharacterWorkflowMutation();
   const find = useFindEntry(pack);
+  const asksForName = finished === null;
   const { state, dispatch, goTo, flush, status, refusal } = useWorkflowDraft(
     { characterId, stateVersion },
     {
@@ -143,9 +144,10 @@ export function WorkflowRunner({
     steps.filter((candidate) => isPassed(candidate)),
     state.character,
   );
-  const missingName = state.name.trim()
-    ? []
-    : [{ code: missingNameCode, message: t`Give the character a name to finish.` }];
+  const missingName =
+    !asksForName || state.name.trim()
+      ? []
+      : [{ code: missingNameCode, message: t`Give the character a name to finish.` }];
   const nameStep = steps.find(({ kind }) => kind === 'text') ?? steps.at(-1)!;
   const issuesOf = (candidate: WorkflowStep) =>
     isPassed(candidate)
@@ -327,6 +329,7 @@ export function WorkflowRunner({
                   pack={pack}
                   pluginId={pluginId}
                   sheet={sheet}
+                  asksForName={asksForName}
                   nameInputRef={nameInputRef}
                   openStep={moveTo}
                   dispatch={dispatch}

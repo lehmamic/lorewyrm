@@ -1,0 +1,24 @@
+{
+  "systemId": "shadowrun-6",
+  "values": {
+    "body": 5,
+    "agility": 6,
+    "reaction": 5,
+    "strength": 4,
+    "willpower": 3,
+    "logic": 2,
+    "intuition": 4,
+    "charisma": 2,
+    "edge": 3,
+    "magic": 0,
+    "firearms": 4
+  },
+  "choices": {
+    "shadowrun-6:metatype:human#adjustment-points": {
+      "spend": {
+        "edge": 6
+      }
+    }
+  },
+  "entries": [{ "id": "shadowrun-6:metatype:human" }, { "id": "shadowrun-6:cyberware:wired-reflexes", "rating": 2 }]
+}

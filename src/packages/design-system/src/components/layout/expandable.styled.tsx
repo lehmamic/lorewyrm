@@ -6,6 +6,12 @@ export const ExpandableRoot = styled.div`
   align-items: flex-start;
   gap: var(--space-2);
   min-width: 0;
+
+  @media (pointer: coarse) {
+    & > button {
+      min-height: calc(var(--space-12) - var(--space-1));
+    }
+  }
 `;
 
 export const ExpandableClip = styled.div<{ $isOpen: boolean; $isFaded: boolean }>`

@@ -22,7 +22,6 @@ import {
   SheetPlayProvider,
   useLocale,
   useLocalSheetPlay,
-  useShownSheet,
 } from './index';
 
 const fighter: CharacterDraft = {
@@ -66,14 +65,14 @@ function LocalSheet({ bundle }: { bundle: PluginBundle }) {
     [bundle.pack, locale],
   );
   const pluginId = pluginKey(bundle.manifest);
-  const shown = useShownSheet({ pack: bundle.pack, pluginId, character });
+  const [shownTabs, setShownTabs] = useState<string[]>([]);
 
   return (
     <RuleEntriesContext value={entries}>
       <SheetPlayProvider value={play}>
-        <CharacterSheet pack={bundle.pack} pluginId={pluginId} character={character} />
+        <CharacterSheet pack={bundle.pack} pluginId={pluginId} character={character} onTabsShown={setShownTabs} />
       </SheetPlayProvider>
-      <output aria-label="Tabs">{shown?.tabs.map((tab) => tab.id).join(' ')}</output>
+      <output aria-label="Tabs">{shownTabs.join(' ')}</output>
     </RuleEntriesContext>
   );
 }

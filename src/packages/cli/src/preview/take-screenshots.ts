@@ -1,6 +1,11 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import type { PreviewAddressParameters, PreviewPictureValue, PreviewReport } from '@lorewyrm/plugin-preview/protocol';
+import type {
+  PreviewAddressParameters,
+  PreviewPictureValue,
+  PreviewReport,
+  PreviewStartTab,
+} from '@lorewyrm/plugin-preview/protocol';
 
 import { type Browser, launchBrowser } from './launch-browser.ts';
 import { printable } from './printable.ts';
@@ -18,6 +23,7 @@ const parameters: PreviewAddressParameters = {
   picture: 'picture',
 };
 const pictureValue: PreviewPictureValue = '1';
+const startTab: PreviewStartTab = '_start';
 const viewportHeight = 900;
 const pollMs = 50;
 const slug = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -49,8 +55,12 @@ export async function takeScreenshots(shoot: Shoot): Promise<Picture[]> {
   shoot.signal.addEventListener('abort', stop);
   try {
     shoot.signal.throwIfAborted();
-    const first = { width: shoot.widths[0]!, locale: shoot.locales[0]! };
-    const sheetTabs = await withPage(browser, shoot, first, (_, tabs) => Promise.resolve(tabs));
+    const tabsAt = new Map<Width, string[]>();
+    for (const width of shoot.widths) {
+      const view = { width, locale: shoot.locales[0]! };
+      tabsAt.set(width, await withPage(browser, shoot, view, (_, tabs) => Promise.resolve(tabs)));
+    }
+    const sheetTabs = [...new Set([...tabsAt.values()].flat())];
     const unknown = shoot.tabs.filter((tab) => !sheetTabs.includes(tab));
     if (unknown.length > 0) {
       const known = sheetTabs.length > 0 ? `its tabs are ${sheetTabs.join(', ')}` : 'it has no tabs';
@@ -61,8 +71,12 @@ export async function takeScreenshots(shoot: Shoot): Promise<Picture[]> {
     const pictures: Picture[] = [];
     for (const tab of chosen.length > 0 ? chosen : [undefined]) {
       for (const width of shoot.widths) {
+        const tabs = tabsAt.get(width)!;
+        if (tab !== undefined && !tabs.includes(tab)) {
+          continue;
+        }
         for (const locale of shoot.locales) {
-          const view = { tab: tab === sheetTabs[0] ? undefined : tab, width, locale };
+          const view = { tab: tab === tabs[0] ? undefined : tab, width, locale };
           const name = `${[shoot.character, tab, width, locale].filter(Boolean).join('-')}.png`;
           const content = await withPage(browser, shoot, view, (session) =>
             capture(browser, session, shoot, { name, width }),
@@ -131,7 +145,7 @@ async function readyTabs(browser: Browser, session: string, shoot: Shoot): Promi
       // Why: a round trip to the server, so that a problem the page has just sent has arrived.
       await evaluate(browser, session, "fetch('/state').then(() => true)");
       shoot.throwIfPluginFailed();
-      const unusable = report.tabs.find((tab) => !slug.test(tab));
+      const unusable = report.tabs.find((tab) => tab !== startTab && !slug.test(tab));
       if (unusable !== undefined) {
         throw new Error(`The sheet has a tab with the id "${printable(unusable, 80)}", which cannot name a picture.`);
       }

@@ -50,6 +50,80 @@ describe('Toaster', () => {
     await waitFor(() => expect(screen.queryByText('Uploading')).not.toBeInTheDocument());
   });
 
+  it('replaces the toast with the same id and announces an equal text again', async () => {
+    render(<Toaster regionLabel="Notifications" />);
+    const announcements = () =>
+      screen.queryAllByRole('status').filter((status) => status.textContent.includes('Attack: 17'));
+
+    act(() => {
+      toast({ id: 'roll', title: 'Attack: 17' });
+    });
+    await waitFor(() => expect(announcements()).toHaveLength(1));
+    await waitFor(() => expect(announcements()).toHaveLength(0), { timeout: 2000 });
+
+    act(() => {
+      toast({ id: 'roll', title: 'Attack: 17' });
+    });
+
+    await waitFor(() => expect(announcements()).toHaveLength(1));
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+
+    act(() => {
+      toast({ id: 'roll', title: 'Damage: 6' });
+    });
+
+    expect(await screen.findByRole('listitem')).toHaveTextContent('Damage: 6');
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    act(() => dismissToast('roll'));
+  });
+
+  it('restarts the time of a replaced toast', () => {
+    vi.useFakeTimers();
+    render(<Toaster regionLabel="Notifications" duration={1000} />);
+    const advance = (milliseconds: number) => {
+      act(() => {
+        vi.advanceTimersByTime(milliseconds);
+      });
+    };
+
+    act(() => {
+      toast({ id: 'timed', title: 'First roll' });
+    });
+    advance(800);
+    act(() => {
+      toast({ id: 'timed', title: 'Second roll' });
+    });
+    advance(800);
+    expect(screen.getByRole('listitem')).toHaveTextContent('Second roll');
+
+    advance(300);
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it('keeps a toast that replaces one that is still closing', () => {
+    vi.useFakeTimers();
+    render(<Toaster regionLabel="Notifications" />);
+
+    act(() => {
+      toast({ id: 'closing', title: 'Old' });
+    });
+    act(() => dismissToast('closing'));
+    act(() => {
+      toast({ id: 'closing', title: 'New' });
+    });
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+
+    expect(screen.getByRole('listitem')).toHaveTextContent('New');
+    act(() => dismissToast('closing'));
+    act(() => {
+      vi.runAllTimers();
+    });
+    vi.useRealTimers();
+  });
+
   it('has no close button without closeLabel', async () => {
     render(<Toaster regionLabel="Notifications" />);
 

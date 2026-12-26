@@ -28,8 +28,30 @@ environment, the session (`useSession`) and the router with the app shell.
 ## Rule system UI
 
 - `character-sheet/` renders the `sheet` of any plugin pack from the design system widgets.
+- `character-sheet/header/` draws the head of a sheet: `SheetHead` takes a layout, the parts of the app and the sections. A page hands its parts
+  over with `HeadContext`; without it the head has no name, avatar or status.
+- `features/` holds the model of features and their choices and the views of it (`FeatureRow`, `ChosenPicks`, `ChangePencil`), which know
+  nothing of the sheet. `character-sheet/features/` shows them for a field whose entries have groups.
 - `workflows/` renders any plugin `workflow` (creation, level up, rest) and saves the draft while the user types.
 - `RulesBoundary` loads the rule plugin of a campaign or character and hands over its pack and plugin id.
+
+## Actions and rolls
+
+The `actions` widget decides with `placeOf` (`character-sheet/actions.ts`) where an action stands: attacks in a table,
+actions everybody has and that have nothing to roll or use in one line per group, everything else as a row with its text.
+The table is stacked by the width of its own area (container query), not by the window, and keeps its semantics
+through explicit roles.
+
+`rolls/` holds what every roll of the app shares. `rollableDice` says whether a described roll can be thrown by the app
+itself, `useShowRoll` rolls it and shows every die in a toast that the next roll replaces, `RollButton` and
+`RollOutcomeText` are the button and the result. A roll asks no server and is not stored. Show dice with
+`localizeDice` (1W20 in German).
+
+`DescribedRoll` is the button of one described roll, used by the actions, the ability block and the cards. Which roll
+belongs to a value comes only from `roll` and `rolls` of the sheet field. `valueRoll` (`character-sheet/value-roll.ts`)
+decides where the button stands: in the place of the number when the modifier of the roll is that number, beside it
+otherwise, so that a number never disappears behind another one. A `stat` with a modifier of its own always keeps its
+score, and the button takes the place of that modifier when it is the same number.
 
 ## Plugin displays
 
@@ -64,12 +86,12 @@ which, for Markdown (`MarkdownText`) and plain text (`PluginText`) with the same
 
 `LinkScope` says what a text may link to. The nearest one wins.
 
-| Scope | Links | Where |
-|---|---|---|
-| `campaign` | everything of the campaign | pages of a campaign |
-| `world` | articles of the world, not those of a campaign | pages of a world |
-| `compendium` | compendium entries only | texts of a plugin, and everything of a character outside the campaign of the page |
-| `none` | nothing | everywhere else |
+| Scope        | Links                                          | Where                                                                             |
+| ------------ | ---------------------------------------------- | --------------------------------------------------------------------------------- |
+| `campaign`   | everything of the campaign                     | pages of a campaign                                                               |
+| `world`      | articles of the world, not those of a campaign | pages of a world                                                                  |
+| `compendium` | compendium entries only                        | texts of a plugin, and everything of a character outside the campaign of the page |
+| `none`       | nothing                                        | everywhere else                                                                   |
 
 ### Character sheet and creation
 
@@ -88,14 +110,14 @@ through `RuleEntries` first, so an entry the compendium knows as closed is not l
 
 ### Which component
 
-| You show | Use |
-|---|---|
-| a name whose entry id you know | `EntryName`, with `as="label"` inside the label of an option, a heading or a tile |
-| a plain text of a plugin | `PluginText`, which never reads it as Markdown |
-| a plain text of a plugin with several lines | `PluginLines`, which links a name once in all of them |
-| a text made of both | `TextParts` with `TextPart[]` |
-| the Markdown of an article or a plugin | `MarkdownText` |
-| a link to a target you know | `EntryRefLink` |
+| You show                                    | Use                                                                               |
+| ------------------------------------------- | --------------------------------------------------------------------------------- |
+| a name whose entry id you know              | `EntryName`, with `as="label"` inside the label of an option, a heading or a tile |
+| a plain text of a plugin                    | `PluginText`, which never reads it as Markdown                                    |
+| a plain text of a plugin with several lines | `PluginLines`, which links a name once in all of them                             |
+| a text made of both                         | `TextParts` with `TextPart[]`                                                     |
+| the Markdown of an article or a plugin      | `MarkdownText`                                                                    |
+| a link to a target you know                 | `EntryRefLink`                                                                    |
 
 The card shows the description or the facets of an entry. For an open entry with neither, `OpenEntryWithoutText` shows
 what `describeOptions` of the plugin of the character says about it: in the card, in the details and in the features of
@@ -138,7 +160,12 @@ const commands = useMemo(
       },
       isAvailable: true,
       run: ({ sessionId }) => navigate(sessionPath(sessionId)),
-      search: { kind: AppCommandSearchKind.List, group: AppCommandGroup.Sessions, load: loadSessions, next: loadNextSession },
+      search: {
+        kind: AppCommandSearchKind.List,
+        group: AppCommandGroup.Sessions,
+        load: loadSessions,
+        next: loadNextSession,
+      },
     },
   ],
   [navigate, t],

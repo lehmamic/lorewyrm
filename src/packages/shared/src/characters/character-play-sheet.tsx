@@ -1,5 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { graphql, useFragment } from 'react-relay';
+
+import type { DerivedStats } from '@lorewyrm/plugin-api';
 
 import { CharacterSheet, type CharacterSheetProps } from '../character-sheet/character-sheet';
 import { SheetPlayProvider } from '../character-sheet/sheet-play';
@@ -15,7 +17,10 @@ import { useLockedOptions } from './use-locked-options';
 import { useRefreshCharacterCalculationMutation } from './use-refresh-character-calculation-mutation';
 
 type CharacterPlaySheetProps = LoadedRules &
-  Pick<CharacterSheetProps, 'activeTab' | 'onTabChange' | 'actionFilter' | 'onActionFilterChange'> & {
+  Pick<
+    CharacterSheetProps,
+    'activeTab' | 'onTabChange' | 'actionFilter' | 'onActionFilterChange' | 'featureFilter' | 'onFeatureFilterChange'
+  > & {
     character: characterPlaySheet_character$key;
     isPlayable: boolean;
     onReplace?: () => void;
@@ -34,6 +39,8 @@ export function CharacterPlaySheet({
   onTabChange,
   actionFilter,
   onActionFilterChange,
+  featureFilter,
+  onFeatureFilterChange,
 }: CharacterPlaySheetProps) {
   const { locale } = useLocale();
   const { execute: refresh } = useRefreshCharacterCalculationMutation();
@@ -78,6 +85,11 @@ export function CharacterPlaySheet({
   const draft = useCharacterState(state, values, character.additions);
   const stored = useStoredCalculation(calculation, isFrozen);
 
+  const hasGroups = useMemo(
+    () => Boolean(calculation?.stats && (JSON.parse(calculation.stats) as DerivedStats).groups?.length),
+    [calculation?.stats],
+  );
+
   const hasRefreshed = useRef(false);
   useEffect(() => {
     if (isPlayable && isOutdated && !isFrozen && !hasRefreshed.current) {
@@ -101,6 +113,7 @@ export function CharacterPlaySheet({
               additions={character.additions}
               ruleOptions={character.ruleOptions}
               isAllowed={isPlayable && !isFrozen && !character.draft}
+              hasGroups={hasGroups}
               enqueue={enqueue}
             >
               <CharacterSheet
@@ -112,6 +125,8 @@ export function CharacterPlaySheet({
                 onTabChange={onTabChange}
                 actionFilter={actionFilter}
                 onActionFilterChange={onActionFilterChange}
+                featureFilter={featureFilter}
+                onFeatureFilterChange={onFeatureFilterChange}
               />
             </ChoiceChanges>
           </AdditionsProvider>

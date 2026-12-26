@@ -32,6 +32,19 @@ function twoMice() {
 }
 
 describe('the preview page', () => {
+  it('shows placeholders for the parts of the app in the head of the sheet', async () => {
+    const loaded = fixturePackage('mausritter');
+    const { pack } = loaded.bundle;
+    const sheet = { ...pack.sheet!, header: {} };
+    await renderPreview({ state: buildOf({ ...loaded, bundle: { ...loaded.bundle, pack: { ...pack, sheet } } }) });
+    await ready();
+
+    expect(screen.getByText('Character name')).toBeInTheDocument();
+    expect(screen.getByText('Player')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Actions' })).toBeDisabled();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
   it('shows the character sheet of the plugin and plays it without storing anything', async () => {
     const stored = vi.spyOn(Storage.prototype, 'setItem');
     const user = userEvent.setup();
@@ -68,13 +81,26 @@ describe('the preview page', () => {
     const loaded = fixturePackage('cinder-watch');
     const { send } = await renderPreview({ state: buildOf(loaded), search: '?language=de' });
     await user.click(await screen.findByRole('tab', { name: 'Ausrüstung' }));
-    await waitFor(() => expect(previewReport()).toEqual({ kind: 'ready', tabs: ['deeds', 'kit'] }));
+    await waitFor(() => expect(previewReport()).toEqual({ kind: 'ready', tabs: ['deeds', 'kit', 'gifts'] }));
     expect(window.location.search).toContain('tab=kit');
 
     await send(buildOf({ ...loaded, revision: 2 }));
 
     expect(await screen.findByRole('tab', { name: 'Ausrüstung' })).toHaveAttribute('aria-selected', 'true');
     await ready();
+  });
+
+  it.each([
+    [390, '', ['status', '_start', 'combat'], 'Status'],
+    [390, '&tab=_start', ['status', '_start', 'combat'], 'Attributes'],
+    [1440, '', ['status', 'combat'], 'Status'],
+    [1440, '&tab=_start', ['status', 'combat'], 'Status'],
+  ])('reports the tabs of a sheet %s pixels wide, asked for "%s"', async (width, tab, tabs, open) => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, width, 0));
+    await renderPreview({ state: buildOf(fixturePackage('shadowrun-6')), search: `?language=en${tab}` });
+
+    await waitFor(() => expect(previewReport()).toEqual({ kind: 'ready', tabs }));
+    expect(screen.getByRole('tab', { name: open })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('keeps the damage taken over a new build', async () => {
@@ -112,10 +138,11 @@ describe('the preview page', () => {
     await send(buildOf({ ...loaded, revision: 2 }));
     const spinner = await screen.findByRole('status', { name: 'Loading the character sheet' });
 
-    expect(spinner.closest('[style*="min-height"]')).toHaveStyle({ minHeight: '900px' });
+    const place = spinner.closest<HTMLElement>('[style*="min-height"]')!;
+    expect(place).toHaveStyle({ minHeight: '900px' });
     answer();
     await ready();
-    expect(screen.getByRole('main').querySelector('[style*="min-height"]')).toBeNull();
+    expect(place.style.minHeight).toBe('');
   });
 
   it('offers a choice of characters and keeps it in the address', async () => {

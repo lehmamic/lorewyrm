@@ -47,6 +47,45 @@ export const StatusMarkButton = styled.button<{ $tone: Tone }>`
   }
 `;
 
+export const StatusMarkGroup = styled.span`
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+
+  & > :first-child {
+    min-width: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+`;
+
+export const StatusMarkRemove = styled.button<{ $tone: Tone }>`
+  ${markFrame};
+  position: relative;
+  flex: none;
+  justify-content: center;
+  min-width: var(--control-height-md);
+  margin-inline-start: calc(-1 * var(--border-width));
+  padding: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  cursor: pointer;
+  transition: var(--transition-colors);
+  ${focusRing};
+
+  &:hover {
+    border-color: ${({ $tone }) => ($tone === Tone.Neutral ? 'var(--muted)' : toneColor($tone))};
+  }
+
+  &:focus-visible {
+    z-index: 1;
+  }
+
+  @media (pointer: coarse) {
+    min-width: calc(var(--space-12) - var(--space-1));
+  }
+`;
+
 export const StatusMarkLabel = styled.span`
   min-width: 0;
   overflow: hidden;

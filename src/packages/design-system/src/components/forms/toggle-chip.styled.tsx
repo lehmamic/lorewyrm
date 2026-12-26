@@ -16,6 +16,8 @@ export const SingleChipGroupRoot = styled(ToggleGroup.Root)`
 
   @media (pointer: coarse) {
     & > button {
+      justify-content: center;
+      min-width: calc(var(--space-12) - var(--space-1));
       min-height: calc(var(--space-12) - var(--space-1));
     }
   }

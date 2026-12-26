@@ -32,7 +32,10 @@
         "experience.current": 0,
         "experience.next": 10,
         "sight.fog": 2,
-        "sight.night": 1
+        "sight.night": 1,
+        "resistance.chill": 1,
+        "resistance.undertow": 1,
+        "weakness.flame": 1
       },
       "resources": {
         "vigor": {
@@ -105,7 +108,9 @@
         "reserveDie.sides": 10,
         "experience.current": 70,
         "sight.fog": 1,
-        "sight.night": 2
+        "sight.night": 2,
+        "resistance.brine": 1,
+        "immunity.murk": 1
       },
       "resources": {
         "vigor": {
@@ -180,7 +185,10 @@
         "experience.current": 10,
         "experience.next": 25,
         "sight.fog": 2,
-        "sight.night": 1
+        "sight.night": 1,
+        "resistance.chill": 1,
+        "resistance.undertow": 1,
+        "weakness.flame": 1
       },
       "resources": {
         "vigor": {

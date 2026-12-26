@@ -210,6 +210,59 @@ describe('the v1 schema', () => {
     expect(schemaErrors('DerivedStats', { values: {}, actions: Array(101).fill(action) })).not.toEqual([]);
   });
 
+  it('accepts feature, list, changes and groups of API 1.28 and limits them', () => {
+    const pick = { id: 'style', type: 'pick', count: 1, options: [{ id: 'oar' }] };
+    const changes = [{ at: 'night', count: 1, feature: 'x:feature:calls' }, { at: 'grow' }];
+    const group = { id: 'post', label: { en: 'Post' } };
+
+    expect(schemaErrors('Choice', { ...pick, changes, list: 'calls', feature: 'x:feature:calls' })).toEqual([]);
+    expect(schemaErrors('Choice', { ...pick, changes, changeAt: ['night'] })).not.toEqual([]);
+    expect(schemaErrors('Choice', { ...pick, changes: [] })).not.toEqual([]);
+    expect(schemaErrors('Choice', { ...pick, changes: [{ count: 1 }] })).not.toEqual([]);
+    expect(schemaErrors('Choice', { ...pick, changes: [{ at: 'night', count: 0 }] })).not.toEqual([]);
+    expect(schemaErrors('Choice', { ...pick, changes: [{ at: 'night', rest: 'night' }] })).not.toEqual([]);
+    expect(schemaErrors('Choice', { ...pick, feature: 'calls' })).not.toEqual([]);
+    expect(
+      schemaErrors('DerivedStats', { values: {}, groups: [group], entries: [{ id: 'x:feature:a', group: 'post' }] }),
+    ).toEqual([]);
+    expect(schemaErrors('DerivedStats', { values: {}, groups: [{ id: 'post' }] })).not.toEqual([]);
+  });
+
+  it('accepts general actions, range, marks and alternative damage of API 1.27 and limits them', () => {
+    const label = { en: 'Label' };
+    const entryMark = { label, entry: 'x:feature:balanced' };
+    const textMark = { label, description: label };
+    const action = { id: 'oar', label, general: true, range: label, marks: [entryMark, textMark] };
+    const stats = (changed: object) => ({ values: {}, actions: [{ ...action, ...changed }] });
+    const damage = { id: 'two-handed', type: 'damage', text: '1d10', alternative: true };
+
+    expect(schemaErrors('DerivedStats', stats({}))).toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ marks: Array(5).fill(textMark) }))).toEqual([]);
+    expect(schemaErrors('RollDescriptions', [{ id: 'oar', type: 'attack', text: '1d20', damage: [damage] }])).toEqual(
+      [],
+    );
+    expect(schemaErrors('DerivedStats', stats({ marks: Array(6).fill(textMark) }))).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ marks: [{ ...entryMark, ...textMark }] }))).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ marks: [{ label }] }))).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ marks: [{ entry: entryMark.entry }] }))).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ marks: [{ label, entry: 'balanced' }] }))).not.toEqual([]);
+    expect(
+      schemaErrors('DerivedStats', stats({ marks: [{ label, description: { en: 'a'.repeat(1001) } }] })),
+    ).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ range: '5 ft.' }))).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ general: 'yes' }))).not.toEqual([]);
+  });
+
+  it('takes a header block as a section or a part, never both', () => {
+    const layout = (block: object) => ({ rows: [{ columns: [{ id: 'all', blocks: [block] }] }] });
+    const header = (block: object) => schemaErrors('SheetHeader', { layout: layout(block) });
+
+    expect(header({ section: 'who' })).toEqual([]);
+    expect(header({ part: 'avatar' })).toEqual([]);
+    expect(header({ section: 'who', part: 'avatar' })).not.toEqual([]);
+    expect(header({ part: 'portrait' })).not.toEqual([]);
+  });
+
   it('rejects a float in derived stats and a roll result without dice', () => {
     expect(schemaErrors('DerivedStats', { values: { armorClass: 12.5 } })).not.toEqual([]);
     expect(schemaErrors('RollResult', { type: 'check', total: 3, outcome: null })).not.toEqual([]);

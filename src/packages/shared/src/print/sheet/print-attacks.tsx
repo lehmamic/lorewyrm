@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 
 import type { RollDescription } from '@lorewyrm/plugin-api';
 
+import { damageText } from '../../character-sheet/actions';
 import { isImpossible, rollValue } from '../../character-sheet/roll-circumstance';
 import { missingValue } from '../../character-sheet/widgets/widget-props';
 import { useMeasures } from '../../measures/use-measures';
@@ -34,7 +35,7 @@ export function PrintAttacks({ label, attacks, ...size }: PrintAttacksProps) {
             {rollValue(attack.type === 'attack' ? attack : { ...attack, modifier: undefined })}
             <PrintRollShort circumstance={attack.circumstance} />
           </>,
-          isImpossible(attack.circumstance) ? missingValue : attack.damage?.map(({ text }) => text).join(' + '),
+          isImpossible(attack.circumstance) ? missingValue : damageText(attack.damage ?? []),
           attack.notes && measures.text(attack.notes),
         ],
       }))}

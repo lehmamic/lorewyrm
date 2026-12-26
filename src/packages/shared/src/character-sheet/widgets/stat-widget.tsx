@@ -1,26 +1,49 @@
 import { useLingui } from '@lingui/react/macro';
+import { Fragment } from 'react';
 
 import { ConditionMonitor, Stat } from '@lorewyrm/design-system';
 
 import { useMeasures } from '../../measures/use-measures';
+import { DescribedRoll } from '../../rolls/described-roll';
 import { ValueName } from '../../rule-engine/value-name';
 import { bindValue, boundKey, boundNumber } from '../bind-value';
+import { isImpossible, rollValue } from '../roll-circumstance';
+import { RollMark } from '../roll-mark';
 import { signed } from '../signed';
+import { valueRoll, withZeroBonus } from '../value-roll';
 import { isOverridden, useEditingPlay, ValueEditor } from './value-editor';
+import { ValueRollButton } from './value-roll.styled';
 import { missingValue, type WidgetProps } from './widget-props';
 
-export function StatWidget({ field, label, source, character, pack }: WidgetProps) {
+export function StatWidget({ field, isDense, label, source, character, data, pack }: WidgetProps) {
   const { t } = useLingui();
   const measures = useMeasures();
   const isEditable = useEditingPlay(field.edit) !== null;
   const bound = bindValue(field.bind, source);
   const modifier = field.widget === 'stat' ? boundNumber(`${field.bind}Modifier`, source) : null;
+  const number = boundNumber(field.bind, source);
   const valueKey = boundKey(field.bind);
   const shown = measures.labelled({ label, value: bound?.kind === 'value' ? String(bound.value) : missingValue });
+  const canRoll = !isDense && field.widget !== 'resource';
+  const own = canRoll ? valueRoll(field, data.rolls, modifier === null ? number : null) : null;
+  const button = own && !isImpossible(own.roll.circumstance) && (
+    <DescribedRoll
+      roll={own.roll}
+      label={shown.label}
+      shown={measures.text(rollValue(own.roll))}
+      as={ValueRollButton}
+      nameDice={withZeroBonus(own.roll)}
+      fallback={null}
+    />
+  );
+  const isInValue = own?.place === 'value' && button;
+  const isInHint = own?.place === 'beside' && button;
   const hints = [
-    ...(modifier === null ? [] : [signed(modifier)]),
-    ...(isOverridden(character, valueKey) ? [t`Changed by hand`] : []),
-  ];
+    isInHint,
+    modifier !== null && !(isInHint && own.roll.modifier === modifier) && signed(modifier),
+    own?.roll.circumstance && <RollMark circumstance={own.roll.circumstance} />,
+    isOverridden(character, valueKey) && t`Changed by hand`,
+  ].filter(Boolean);
 
   return (
     <Stat
@@ -29,17 +52,20 @@ export function StatWidget({ field, label, source, character, pack }: WidgetProp
           {shown.label}
         </ValueName>
       }
-      value={shown.value}
-      hint={hints.length > 0 ? hints.join(' · ') : undefined}
+      value={isInValue || shown.value}
+      hint={
+        hints.length > 0
+          ? hints.map((hint, index) => (
+              <Fragment key={index}>
+                {index > 0 && ' \u00b7 '}
+                {hint}
+              </Fragment>
+            ))
+          : undefined
+      }
       action={
         isEditable && (
-          <ValueEditor
-            edit={field.edit}
-            valueKey={valueKey}
-            label={label}
-            value={boundNumber(field.bind, source)}
-            character={character}
-          />
+          <ValueEditor edit={field.edit} valueKey={valueKey} label={label} value={number} character={character} />
         )
       }
     />

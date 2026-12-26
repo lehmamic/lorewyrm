@@ -1,5 +1,6 @@
 import { Ajv2020 } from 'ajv/dist/2020.js';
 
+import { changeConflictErrors } from '@lorewyrm/plugin-api';
 import schema from '@lorewyrm/plugin-api/schema/v1.json' with { type: 'json' };
 
 const ajv = new Ajv2020({
@@ -20,5 +21,8 @@ export function schemaErrors(definition: SchemaDefinition, data: unknown): strin
   }
   return validate(data)
     ? []
-    : (validate.errors ?? []).map((error) => `${error.instancePath || '/'} ${error.message ?? 'is invalid'}`);
+    : [
+        ...changeConflictErrors(data),
+        ...(validate.errors ?? []).map((error) => `${error.instancePath || '/'} ${error.message ?? 'is invalid'}`),
+      ];
 }

@@ -47,7 +47,7 @@ export const CoverImage = styled.img`
   object-fit: cover;
 `;
 
-export const CoverOverlay = styled.div<{ $hasStrongScrim?: boolean }>`
+export const CoverOverlay = styled.div`
   position: relative;
   display: flex;
   flex-direction: column;
@@ -62,14 +62,4 @@ export const CoverOverlay = styled.div<{ $hasStrongScrim?: boolean }>`
     background: var(--cover-scrim);
     content: '';
   }
-
-  ${({ $hasStrongScrim }) =>
-    $hasStrongScrim &&
-    css`
-      isolation: isolate;
-
-      &::before {
-        background: var(--cover-scrim-strong);
-      }
-    `}
 `;

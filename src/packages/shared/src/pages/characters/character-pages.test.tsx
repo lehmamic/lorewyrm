@@ -516,7 +516,8 @@ describe('CharacterPage', () => {
       ],
       { bundle: mausritter },
     );
-    expect(await screen.findByRole('button', { name: 'Rest' })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Hit protection' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rest' })).toBeInTheDocument();
 
     await openMenu(user, 'Aria');
     await screen.findByRole('menuitem', { name: 'Status' });
@@ -981,11 +982,13 @@ describe('The review of a workflow', () => {
     data: { details: { alignment: 'neutral-good', appearance: 'Tall, with a lantern' } },
   };
   const summaryOf = (name: string) => screen.findByRole('region', { name });
-  const expectNoSheet = () => {
+  const expectNoSheet = ({ asksForName = true } = {}) => {
     for (const role of ['progressbar', 'switch', 'tab', 'spinbutton']) {
       expect(screen.queryByRole(role)).not.toBeInTheDocument();
     }
-    expect(screen.getAllByRole('textbox')).toEqual([screen.getByRole('textbox', { name: 'Character name' })]);
+    expect(screen.queryAllByRole('textbox')).toEqual(
+      asksForName ? [screen.getByRole('textbox', { name: 'Character name' })] : [],
+    );
     expect(
       screen.queryByText(/Experience Points|Conditions|Death Saving Throws|Heroic Inspiration/i),
     ).not.toBeInTheDocument();
@@ -1045,7 +1048,7 @@ describe('The review of a workflow', () => {
     expect(await summaryOf('Hit Points')).toHaveTextContent('Average (6)');
     expect(await summaryOf('Features')).toHaveTextContent('What you gain');
     expect(screen.queryByRole('region', { name: 'Class' })).not.toBeInTheDocument();
-    expectNoSheet();
+    expectNoSheet({ asksForName: false });
   });
 
   it('sums up changed choices', async () => {
@@ -1053,7 +1056,7 @@ describe('The review of a workflow', () => {
 
     expect(await summaryOf('Class')).toHaveTextContent('Fighter');
     expect(await summaryOf('At a glance')).toBeInTheDocument();
-    expectNoSheet();
+    expectNoSheet({ asksForName: false });
   });
 
   it('shows only the choices when the plugin names no values', async () => {

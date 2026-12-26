@@ -314,6 +314,15 @@
       }
     },
     {
+      "id": "lantern-guild:rule:readiness",
+      "type": "rule",
+      "name": { "en": "Readiness", "de": "Bereitschaft" },
+      "description": {
+        "en": "How fast you are on your feet when the bell rings.",
+        "de": "Wie schnell du auf den Beinen bist, wenn die Glocke läutet."
+      }
+    },
+    {
       "id": "lantern-guild:rule:wit",
       "type": "rule",
       "name": { "en": "Wit", "de": "Verstand" },
@@ -338,6 +347,11 @@
     "lamp": { "label": { "en": "Lamp", "de": "Lampe" }, "min": 0, "default": 0 },
     "rope": { "label": { "en": "Ropework", "de": "Seilarbeit" }, "min": 0, "default": 0 },
     "song": { "label": { "en": "Watch song", "de": "Wachlied" }, "min": 0, "default": 0 },
+    "readiness": {
+      "label": { "en": "Readiness", "de": "Bereitschaft" },
+      "entry": "lantern-guild:rule:readiness"
+    },
+    "horn": { "label": { "en": "Signal horn", "de": "Signalhorn" } },
     "senses.dusk": {
       "label": { "en": "Dusk sight (ft.)", "de": "Dämmersicht (Fuß)" },
       "entry": "lantern-guild:rule:dusk-sight"
@@ -351,7 +365,14 @@
     "passive.nose": { "label": { "en": "Passive nose", "de": "Passive Spürnase" } }
   },
   "sheet": {
+    "header": { "core": ["round"] },
     "sections": [
+      {
+        "id": "round",
+        "label": { "en": "Night round", "de": "Nachtrunde" },
+        "layout": "grid",
+        "fields": [{ "id": "horn", "widget": "stat", "bind": "values.horn", "roll": "horn" }]
+      },
       {
         "id": "gifts",
         "label": { "en": "Gifts", "de": "Gaben" },
@@ -360,7 +381,8 @@
           { "id": "nerve", "widget": "stat", "bind": "values.nerve" },
           { "id": "wit", "widget": "stat", "bind": "values.wit" },
           { "id": "voice", "widget": "stat", "bind": "values.voice" },
-          { "id": "watch", "widget": "stat", "bind": "values.passive.watch", "edit": "override" }
+          { "id": "watch", "widget": "stat", "bind": "values.passive.watch", "edit": "override" },
+          { "id": "readiness", "widget": "stat", "bind": "values.readiness", "roll": "readiness", "edit": "override" }
         ]
       },
       {
@@ -369,9 +391,30 @@
         "area": "start",
         "layout": "grid",
         "fields": [
-          { "id": "lamp", "widget": "ability", "bind": "values.lamp" },
-          { "id": "rope", "widget": "ability", "bind": "values.rope" },
-          { "id": "song", "widget": "ability", "bind": "values.song" }
+          {
+            "id": "lamp",
+            "widget": "ability",
+            "bind": "values.lamp",
+            "roll": "check-lamp",
+            "rolls": ["save-lamp", "skill-wicks"],
+            "edit": "override"
+          },
+          {
+            "id": "rope",
+            "widget": "ability",
+            "bind": "values.rope",
+            "roll": "check-rope",
+            "rolls": ["save-rope", "skill-knots"],
+            "edit": "override"
+          },
+          {
+            "id": "song",
+            "widget": "ability",
+            "bind": "values.song",
+            "roll": "check-song",
+            "rolls": ["save-song", "skill-calls"],
+            "edit": "override"
+          }
         ]
       },
       {

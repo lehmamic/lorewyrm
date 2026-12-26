@@ -51,6 +51,8 @@ export type PreviewAddressParameters = {
 
 export type PreviewPictureValue = '1';
 
+export type PreviewStartTab = '_start';
+
 export type PreviewReport =
   { kind: 'loading' } | { kind: 'ready'; tabs: string[] } | { kind: 'failed'; message: string };
 

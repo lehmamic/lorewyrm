@@ -20,7 +20,8 @@ internal static class RollDescriptionReader
             Text(description, "onSuccess"),
             description.GetProperty("text").GetString()!,
             description.TryGetProperty("damage", out var damage) ? ReadAll(damage) : [],
-            description.TryGetProperty("circumstance", out var circumstance) ? ReadCircumstance(circumstance) : null);
+            description.TryGetProperty("circumstance", out var circumstance) ? ReadCircumstance(circumstance) : null,
+            Flag(description, "alternative"));
 
     private static RollCircumstanceResponse ReadCircumstance(JsonElement circumstance) =>
         new(
@@ -34,4 +35,7 @@ internal static class RollDescriptionReader
 
     private static int? Number(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) ? value.GetInt32() : null;
+
+    private static bool? Flag(JsonElement element, string name) =>
+        element.TryGetProperty(name, out var value) ? value.GetBoolean() : null;
 }

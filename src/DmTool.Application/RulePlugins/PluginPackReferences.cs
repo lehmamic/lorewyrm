@@ -64,7 +64,10 @@ internal static class PluginPackReferences
             .Select(group => $"facet '{group.Key}' is declared twice"));
 
         CheckDeclarations(pack, errors);
-        CheckChanges(pack, errors);
+        var declared = DeclaredChoices(pack);
+        CheckChanges(pack, declared, errors);
+        CheckFeatures(pack, declared, errors);
+        CheckLists(declared, errors);
 
         return errors;
     }
@@ -75,43 +78,136 @@ internal static class PluginPackReferences
         RequireUnique("addition kind", Items(pack, "additionKinds"), errors);
     }
 
-    private static void CheckChanges(JsonElement pack, List<string> errors)
+    private sealed record DeclaredChoice(JsonElement Choice, string Owner, bool IsOfCreation)
+    {
+        public string What => $"choice '{Id(Choice)}' of {Owner}";
+    }
+
+    private static DeclaredChoice[] DeclaredChoices(JsonElement pack)
+    {
+        var ofEntries = Items(pack, "entries")
+            .SelectMany(entry => EntryChoices(entry)
+                .Select(choice => new DeclaredChoice(choice, $"entry '{Id(entry)}'", true)));
+        var ofSteps = Items(pack, "workflows")
+            .SelectMany(workflow => Items(workflow, "steps")
+                .SelectMany(step => WithNested(Items(step, "choices"))
+                    .Select(choice => new DeclaredChoice(
+                        choice,
+                        $"step '{Id(step)}' of workflow '{Id(workflow)}'",
+                        Text(workflow, "kind") == "create"))));
+
+        return [.. ofEntries, .. ofSteps];
+    }
+
+    private static void CheckChanges(JsonElement pack, IReadOnlyList<DeclaredChoice> declared, List<string> errors)
     {
         var rests = pack.TryGetProperty("sheet", out var sheet)
             ? Items(sheet, "rests").Select(Id).ToHashSet(StringComparer.Ordinal)
             : [];
-        var ofEntries = Items(pack, "entries")
-            .SelectMany(entry => EntryChoices(entry)
-                .Select(choice => (Choice: choice, Owner: $"entry '{Id(entry)}'", IsOfCreation: true)));
-        var ofSteps = Items(pack, "workflows")
-            .SelectMany(workflow => Items(workflow, "steps")
-                .SelectMany(step => WithNested(Items(step, "choices"))
-                    .Select(choice => (
-                        Choice: choice,
-                        Owner: $"step '{Id(step)}' of workflow '{Id(workflow)}'",
-                        IsOfCreation: Text(workflow, "kind") == "create"))));
-        foreach (var (choice, owner, isOfCreation) in ofEntries.Concat(ofSteps))
+        var advances = Items(pack, "workflows")
+            .Where(workflow => Text(workflow, "kind") == "advance")
+            .Select(Id)
+            .ToHashSet(StringComparer.Ordinal);
+        foreach (var item in declared)
         {
-            if (!choice.TryGetProperty("changeAt", out var changeAt))
+            var occasions = ChoiceChanges.Of(item.Choice).Select(change => change.At).ToArray();
+            if (occasions.Length == 0)
             {
                 continue;
             }
 
-            var what = $"choice '{Id(choice)}' of {owner}";
-            errors.AddRange(changeAt.EnumerateArray()
-                .Select(rest => rest.GetString()!)
-                .Where(rest => !rests.Contains(rest))
-                .Select(rest => $"{what} changes at the unknown rest '{rest}'"));
-            if (!isOfCreation)
+            CheckOccasions(item, occasions, rests, advances, errors);
+            if (!item.IsOfCreation)
             {
-                errors.Add($"{what} changes at a rest, which needs a workflow of the kind create");
+                var change = item.Choice.TryGetProperty("changeAt", out _) ? "changes at a rest" : "can change";
+                errors.Add($"{item.What} {change}, which needs a workflow of the kind create");
             }
 
-            if (Items(choice, "options").Any(option => GrantedChoices(option).Any()))
+            if (WithNested([item.Choice]).Skip(1).Any(choice => Text(choice, "type") is not ("pick" or "assign")))
             {
-                errors.Add($"{what} changes at a rest and cannot have options that open further choices");
+                errors.Add($"{item.What} can change, so its options can only open choices of the type pick or assign");
             }
         }
+    }
+
+    private static void CheckOccasions(
+        DeclaredChoice item,
+        string[] occasions,
+        HashSet<string> rests,
+        HashSet<string> advances,
+        List<string> errors)
+    {
+        if (!item.Choice.TryGetProperty("changes", out _))
+        {
+            errors.AddRange(occasions
+                .Where(at => !rests.Contains(at))
+                .Select(at => $"{item.What} changes at the unknown rest '{at}'"));
+            return;
+        }
+
+        errors.AddRange(Duplicates(occasions).Select(at => $"{item.What} names '{at}' twice in changes"));
+        foreach (var at in occasions.Distinct(StringComparer.Ordinal))
+        {
+            if (rests.Contains(at) && advances.Contains(at))
+            {
+                errors.Add($"{item.What} changes at '{at}', which is a rest and a workflow");
+            }
+            else if (!rests.Contains(at) && !advances.Contains(at))
+            {
+                errors.Add($"{item.What} changes at '{at}', which is no rest of the sheet and no workflow of the kind advance");
+            }
+        }
+    }
+
+    private static void CheckFeatures(JsonElement pack, IReadOnlyList<DeclaredChoice> declared, List<string> errors)
+    {
+        var entries = Items(pack, "entries").Select(Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var item in declared)
+        {
+            errors.AddRange(ChoiceChanges.Of(item.Choice)
+                .Select(change => change.Feature)
+                .Prepend(Text(item.Choice, "feature"))
+                .OfType<string>()
+                .Distinct(StringComparer.Ordinal)
+                .Where(feature => !entries.Contains(feature))
+                .Select(feature => $"{item.What} names the feature '{feature}', which the pack does not have"));
+        }
+    }
+
+    private static void CheckLists(IReadOnlyList<DeclaredChoice> declared, List<string> errors)
+    {
+        var firstOfList = new Dictionary<string, DeclaredChoice>(StringComparer.Ordinal);
+        foreach (var item in declared)
+        {
+            if (Text(item.Choice, "type") != "pick" || Text(item.Choice, "list") is not { } list)
+            {
+                continue;
+            }
+
+            if (!firstOfList.TryGetValue(list, out var first))
+            {
+                firstOfList.Add(list, item);
+            }
+            else if (OfferOf(first.Choice) != OfferOf(item.Choice))
+            {
+                errors.Add($"choices of the list '{list}' offer different options: {first.What} and {item.What}");
+            }
+        }
+    }
+
+    private static string OfferOf(JsonElement choice)
+    {
+        static string[]? Sorted(IEnumerable<string>? items) => items?.Order(StringComparer.Ordinal).ToArray();
+        var options = choice.TryGetProperty("options", out _) ? Sorted(Items(choice, "options").Select(Id)) : null;
+        var from = choice.TryGetProperty("from", out var filter)
+            ? new[] { "types", "tags", "anyTags", "ids", "exceptIds" }
+                .Select(name => filter.TryGetProperty(name, out _)
+                    ? Sorted(Items(filter, name).Select(item => item.GetString()!))
+                    : null)
+                .ToArray()
+            : null;
+
+        return JsonSerializer.Serialize(new { options, from });
     }
 
     internal static IEnumerable<JsonElement> EntryChoices(JsonElement entry)
@@ -123,6 +219,50 @@ internal static class PluginPackReferences
             .. GrantedChoices(entry),
             .. steps.SelectMany(step => Items(step, "choices").Concat(GrantedChoices(step))),
         ]);
+    }
+
+    internal static IEnumerable<(string Key, JsonElement Choice)> OpenEntryChoices(
+        JsonElement entry, JsonElement character)
+    {
+        var level = character.TryGetProperty("level", out var sent) ? sent.GetInt32() : 1;
+        var progress = level;
+        var steps = Array.Empty<JsonElement>();
+        if (entry.TryGetProperty("progression", out var progression))
+        {
+            var track = Text(progression, "track")!;
+            progress = track == "level" ? level
+                : character.GetProperty("values").TryGetProperty(track, out var value) ? value.GetInt32() : 0;
+            steps = [.. Items(progression, "steps").Where(step => step.GetProperty("at").GetInt32() <= progress)];
+        }
+
+        var pending = new Queue<JsonElement>(
+        [
+            .. Items(entry, "choices")
+                .Where(choice => (choice.TryGetProperty("level", out var from) ? from.GetInt32() : 0) <= progress),
+            .. steps.SelectMany(step => Items(step, "choices")),
+            .. GrantedChoices(entry),
+            .. steps.SelectMany(GrantedChoices),
+        ]);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var made = character.GetProperty("choices");
+        while (pending.TryDequeue(out var choice))
+        {
+            var key = $"{Id(entry)}#{Id(choice)}";
+            if (!seen.Add(key))
+            {
+                continue;
+            }
+
+            yield return (key, choice);
+
+            var picked = made.TryGetProperty(key, out var selection)
+                ? Items(selection, "options").Select(option => option.GetString()).ToHashSet(StringComparer.Ordinal)
+                : [];
+            foreach (var next in FixedOptions(choice).Where(option => picked.Contains(Id(option))).SelectMany(GrantedChoices))
+            {
+                pending.Enqueue(next);
+            }
+        }
     }
 
     private static IEnumerable<JsonElement> WithNested(IEnumerable<JsonElement> choices) =>
@@ -199,11 +339,9 @@ internal static class PluginPackReferences
             .. new[] { identity, Text(header, "progress"), hitPoints, atZero }.OfType<string>(),
             .. Items(header, "core").Select(item => item.GetString()!),
         ];
-        errors.AddRange(placed
-            .GroupBy(id => id, StringComparer.Ordinal)
-            .Where(group => group.Count() > 1)
-            .Select(group => $"sheet section '{group.Key}' is placed twice in the sheet header"));
-        foreach (var id in placed.Distinct(StringComparer.Ordinal))
+        var layout = header.TryGetProperty("layout", out var composed) ? composed : (JsonElement?)null;
+        errors.AddRange(Duplicates(placed).Select(id => $"sheet section '{id}' is placed twice in the sheet header"));
+        foreach (var id in placed.Concat(layout is { } named ? LayoutSections(named) : []).Distinct(StringComparer.Ordinal))
         {
             if (SectionOf(sections, id) is not { } section)
             {
@@ -242,6 +380,81 @@ internal static class PluginPackReferences
                 }
             }
         }
+
+        if (layout is { } given)
+        {
+            CheckLayout(header, given, errors);
+        }
+    }
+
+    private static JsonElement[] Columns(JsonElement layout) =>
+        [.. Items(layout, "rows").SelectMany(row => Items(row, "columns"))];
+
+    private static string[] LayoutSections(JsonElement layout) =>
+        [.. Columns(layout).SelectMany(column => Items(column, "blocks")).Select(block => Text(block, "section")).OfType<string>()];
+
+    private static void CheckLayout(JsonElement header, JsonElement layout, List<string> errors)
+    {
+        var identity = Text(header, "identity");
+        var progress = Text(header, "progress");
+        var hitPoints = Text(header, "hitPoints");
+        var atZero = Text(header, "atZero");
+        var columns = Columns(layout);
+        string[] columnIds = [.. columns.Select(Id)];
+        var sections = LayoutSections(layout);
+        string[] parts =
+        [
+            .. columns.SelectMany(column => Items(column, "blocks")).Select(block => Text(block, "part")).OfType<string>(),
+        ];
+        errors.AddRange(Duplicates(sections)
+            .Select(id => $"sheet section '{id}' is placed twice in the sheet header layout"));
+        errors.AddRange(Duplicates(parts).Select(part => $"part '{part}' is placed twice in the sheet header layout"));
+        errors.AddRange(Duplicates(columnIds).Select(id => $"sheet header column '{id}' is declared twice"));
+        foreach (var (place, id) in new[] { ("hitPoints", hitPoints), ("atZero", atZero) })
+        {
+            if (id is not null && sections.Contains(id, StringComparer.Ordinal))
+            {
+                errors.Add($"sheet section '{id}' is in the sheet header at {place}, which the layout places as the part hitPoints");
+            }
+        }
+
+        var hasCard = parts.Contains("hitPoints", StringComparer.Ordinal);
+        if (hasCard && hitPoints is null)
+        {
+            errors.Add("sheet header layout places the part hitPoints, which needs hitPoints");
+        }
+
+        if (header.TryGetProperty("core", out _))
+        {
+            errors.Add("sheet header cannot have core together with layout, which places those sections itself");
+        }
+
+        foreach (var (place, id) in new[] { ("identity", identity), ("progress", progress) })
+        {
+            if (id is not null && !sections.Contains(id, StringComparer.Ordinal))
+            {
+                errors.Add($"sheet section '{id}' is in the sheet header at {place} but not in its layout");
+            }
+        }
+
+        if (hitPoints is not null && !hasCard)
+        {
+            errors.Add($"sheet section '{hitPoints}' is in the sheet header at hitPoints but its layout has no part hitPoints");
+        }
+
+        if (layout.TryGetProperty("compact", out _))
+        {
+            string[] compact = [.. Items(layout, "compact").Select(item => item.GetString()!)];
+            if (compact.Length != columnIds.Distinct(StringComparer.Ordinal).Count()
+                || !columnIds.All(id => compact.Contains(id, StringComparer.Ordinal)))
+            {
+                errors.Add("compact of the sheet header layout must name every column exactly once");
+            }
+        }
+
+        errors.AddRange(columns
+            .Where(column => Items(column, "blocks").Skip(1).Any(block => Text(block, "part") == "avatar"))
+            .Select(column => $"part avatar must be the first block of sheet header column '{Id(column)}'"));
     }
 
     private static JsonElement? SectionOf(IReadOnlyList<JsonElement> sections, string? id)
@@ -316,10 +529,12 @@ internal static class PluginPackReferences
             .Select(key => $"{what} uses the unknown value '{key}'"));
 
     private static void RequireUnique(string what, IReadOnlyList<JsonElement> items, List<string> errors) =>
-        errors.AddRange(items
-            .GroupBy(Id, StringComparer.Ordinal)
+        errors.AddRange(Duplicates(items.Select(Id)).Select(id => $"{what} '{id}' is declared twice"));
+
+    private static IEnumerable<string> Duplicates(IEnumerable<string> ids) =>
+        ids.GroupBy(id => id, StringComparer.Ordinal)
             .Where(group => group.Count() > 1)
-            .Select(group => $"{what} '{group.Key}' is declared twice"));
+            .Select(group => group.Key);
 
     private static JsonElement[] Items(JsonElement element, string property) =>
         element.TryGetProperty(property, out var items) ? [.. items.EnumerateArray()] : [];

@@ -75,6 +75,10 @@ msgstr "{count, plural, one {# Eintrag hat in zwei Büchern verschiedene Regeln}
 msgid "{count, plural, one {# more in the digital sheet} other {# more in the digital sheet}}"
 msgstr "{count, plural, one {# weiterer im digitalen Bogen} other {# weitere im digitalen Bogen}}"
 
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "{count, plural, one {# new pick} other {# new picks}}"
+msgstr "{count, plural, one {# neue Wahl} other {# neue Wahlen}}"
+
 #: src/packages/shared/src/workflows/option-groups.tsx
 msgid "{count} chosen"
 msgstr "{count} gewählt"
@@ -171,8 +175,12 @@ msgid "{label}: rolled"
 msgstr "{label}: gewürfelt"
 
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
-msgid "{left} left, d{sides} each"
-msgstr "{left} übrig, je W{sides}"
+msgid "{left} left"
+msgstr "{left} übrig"
+
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+msgid "{left} left, {die} each"
+msgstr "{left} übrig, je {die}"
 
 #: src/packages/shared/src/characters/stored-character-values.tsx
 msgid "{left} of {max}"
@@ -185,6 +193,10 @@ msgstr "{left} von {max} übrig"
 #: src/packages/shared/src/print/print-layout.tsx
 msgid "{lockedCount, plural, one {# locked entry is not printed} other {# locked entries are not printed}}"
 msgstr "{lockedCount, plural, one {# gesperrter Eintrag wird nicht gedruckt} other {# gesperrte Einträge werden nicht gedruckt}}"
+
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "{max, plural, one {Only # new pick is possible on this occasion.} other {Only # new picks are possible on this occasion.}}"
+msgstr "{max, plural, one {Bei diesem Anlass ist nur # neue Wahl möglich.} other {Bei diesem Anlass sind nur # neue Wahlen möglich.}}"
 
 #: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
 msgid "{migrated, plural, one {# character or stat block goes back to the state before the run.} other {# characters and stat blocks go back to the state before the run.}}"
@@ -202,6 +214,14 @@ msgstr "{migrated} umgestellt"
 msgid "{minutes} min"
 msgstr "{minutes} Min."
 
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "{name} (up to {amount}, {allowedBy})"
+msgstr "{name} (höchstens {amount}, {allowedBy})"
+
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "{name} (up to {amount})"
+msgstr "{name} (höchstens {amount})"
+
 #: src/packages/shared/src/character-sheet/condition-marks.tsx
 msgid "{name} {level}"
 msgstr "{name} {level}"
@@ -213,6 +233,10 @@ msgstr "{name} Bonus"
 #: src/packages/shared/src/characters/choice-changes.tsx
 msgid "{name} changed"
 msgstr "{name} geändert"
+
+#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
+msgid "{name} check"
+msgstr "Probe {name}"
 
 #: src/packages/shared/src/articles/article-document.tsx
 #: src/packages/shared/src/statblocks/statblock-document.tsx
@@ -268,6 +292,10 @@ msgstr "{name} spielt jetzt in {0}"
 #: src/packages/shared/src/articles/use-article-status-change.ts
 msgid "{name} published"
 msgstr "{name} veröffentlicht"
+
+#: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
+msgid "{name} saving throw"
+msgstr "Rettungswurf {name}"
 
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 msgid "{name} then manages the members and can delete the world. You stay a contributor and cannot undo this yourself."
@@ -331,6 +359,10 @@ msgstr "{shown} von {total} Einträgen"
 msgid "{shown} of {total} users"
 msgstr "{shown} von {total} Personen"
 
+#: src/packages/shared/src/character-sheet/condition-marks.tsx
+msgid "{shown} removed"
+msgstr "{shown} entfernt"
+
 #: src/packages/shared/src/books/campaign-book-conflicts.tsx
 msgid "{shownBookName} replaces {replacedBookName} ({entryCount})"
 msgstr "{shownBookName} ersetzt {replacedBookName} ({entryCount})"
@@ -379,6 +411,10 @@ msgstr "{used} von {size}"
 #: src/packages/shared/src/character-sheet/widgets/stat-widget.tsx
 msgid "{value} of {max}"
 msgstr "{value} von {max}"
+
+#: src/packages/shared/src/rolls/roll-outcome-text.tsx
+msgid "{value}, does not count"
+msgstr "{value}, zählt nicht"
 
 #: src/packages/shared/src/migrations/use-migration-labels.ts
 msgid "{waiting} waiting"
@@ -601,6 +637,10 @@ msgstr "{addedName} hinzugefügt."
 msgid "Added by the owner"
 msgstr "Vom Besitzer hinzugefügt"
 
+#: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
+msgid "Added damage"
+msgstr "Zusätzlicher Schaden"
+
 #: src/packages/shared/src/characters/character-additions.tsx
 msgid "Added entries"
 msgstr "Zusätzliche Einträge"
@@ -625,6 +665,7 @@ msgstr "Agent"
 msgid "Aliases"
 msgstr "Aliase"
 
+#: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "All"
@@ -695,6 +736,14 @@ msgstr "Schon gespielt"
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "Already yours"
 msgstr "Hast du schon"
+
+#: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
+msgid "Alternative damage"
+msgstr "Alternativer Schaden"
+
+#: src/packages/shared/src/character-sheet/widgets/general-actions.tsx
+msgid "Always available:"
+msgstr "Immer möglich:"
 
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Amber"
@@ -805,18 +854,14 @@ msgstr "Angriff"
 msgid "Attack bonus / DC"
 msgstr "Angriffsbonus / SG"
 
+#: src/packages/shared/src/character-sheet/character-sheet.tsx
+msgid "Attributes"
+msgstr "Attribute"
+
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Avatar"
 msgstr "Avatar"
-
-#: src/packages/shared/src/characters/character-images-dialog.tsx
-msgid "Avatar and cover"
-msgstr "Avatar und Cover"
-
-#: src/packages/shared/src/characters/character-menu.tsx
-msgid "Avatar and cover…"
-msgstr "Avatar und Cover…"
 
 #: src/packages/shared/src/loot/loot-roll.tsx
 msgid "Average {average}"
@@ -957,7 +1002,7 @@ msgstr "Gehört zu nichts"
 msgid "Book"
 msgstr "Buch"
 
-#: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
+#: src/packages/shared/src/character-sheet/features/list-picks.tsx
 msgid "Book not available"
 msgstr "Buch nicht verfügbar"
 
@@ -1125,12 +1170,9 @@ msgstr "{label} ändern"
 #: src/packages/shared/src/character-sheet/rest-actions.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/choice-changes.tsx
+#: src/packages/shared/src/features/change-pencil.tsx
 msgid "Change {name}"
 msgstr "{name} ändern"
-
-#: src/packages/shared/src/character-sheet/rest-actions.tsx
-msgid "Change choices"
-msgstr "Wahl ändern"
 
 #: src/packages/shared/src/character-sheet/condition-marks.tsx
 msgid "Change conditions"
@@ -1151,6 +1193,10 @@ msgstr "Status ändern: {label}"
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Change the maximum of {name}"
 msgstr "Maximum von {name} ändern"
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Change the name and the pictures of {name}."
+msgstr "Name und Bilder von {name} ändern."
 
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 msgid "Change the player of {name}"
@@ -1198,6 +1244,7 @@ msgstr "Geändert, Basis: {baseText}"
 msgid "Character"
 msgstr "Charakter"
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/workflows/steps/name-field.tsx
 msgid "Character name"
 msgstr "Name des Charakters"
@@ -1681,8 +1728,14 @@ msgstr "Aktuell"
 msgid "Current characters"
 msgstr "Aktuelle Charaktere"
 
+#: src/packages/shared/src/character-sheet/use-die-label.ts
+msgid "d{sides}"
+msgstr "W{sides}"
+
 #: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
+#: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
@@ -1838,6 +1891,7 @@ msgstr "Von der Basis lösen"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/character-sheet/widgets/general-actions.tsx
 #: src/packages/shared/src/characters/dialog-details.tsx
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 #: src/packages/shared/src/npcs/npc-view.tsx
@@ -1847,6 +1901,7 @@ msgstr "Von der Basis lösen"
 msgid "Details"
 msgstr "Details"
 
+#: src/packages/shared/src/character-sheet/widgets/general-actions.tsx
 #: src/packages/shared/src/workflows/entry-details-button.tsx
 msgid "Details of {name}"
 msgstr "Details zu {name}"
@@ -1982,6 +2037,10 @@ msgstr "{label} bearbeiten"
 msgid "Edit article"
 msgstr "Artikel bearbeiten"
 
+#: src/packages/shared/src/characters/character-head.tsx
+msgid "Edit name, avatar and cover"
+msgstr "Name, Avatar und Cover bearbeiten"
+
 #: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 msgid "Edit notes"
 msgstr "Notizen bearbeiten"
@@ -2099,7 +2158,7 @@ msgstr "Rüste im Inventar eine Waffe aus, dann siehst du hier ihre Angriffe."
 msgid "equipped"
 msgstr "ausgerüstet"
 
-#: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
+#: src/packages/shared/src/character-sheet/features/entry-marks.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 #: src/packages/shared/src/characters/stored-character-values.tsx
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
@@ -2246,6 +2305,10 @@ msgstr "Nach Szene filtern"
 msgid "Filter by session"
 msgstr "Nach Session filtern"
 
+#: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
+msgid "Filter features"
+msgstr "Merkmale filtern"
+
 #: src/packages/shared/src/statblocks/statblock-list.tsx
 msgid "Filter stat blocks"
 msgstr "Statblöcke filtern"
@@ -2380,6 +2443,10 @@ msgstr "Gib der Kampagne einen Namen und eine Startstufe zwischen 1 und 20."
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Give the character a name to finish."
 msgstr "Gib dem Charakter einen Namen, um abzuschliessen."
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Give the character a name."
+msgstr "Gib dem Charakter einen Namen."
 
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 msgid "GM"
@@ -2555,6 +2622,11 @@ msgstr "Hoch"
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Higher level"
 msgstr "Höhere Stufe"
+
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
+msgctxt "actions"
+msgid "Hit"
+msgstr "Treffer"
 
 #: src/packages/shared/src/compendium/use-entry-view.ts
 msgid "Hit points"
@@ -2845,6 +2917,7 @@ msgstr "Letter"
 msgid "Level"
 msgstr "Grad"
 
+#: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
 #: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 #: src/packages/shared/src/encounters/encounter-party.tsx
@@ -3018,6 +3091,10 @@ msgstr "Alle als gelesen markieren"
 msgid "Mark as played"
 msgstr "Als gespielt markieren"
 
+#: src/packages/shared/src/character-sheet/widgets/action-texts.tsx
+msgid "Mark of {name}: {label}"
+msgstr "Markierung von {name}: {label}"
+
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Markdown supported"
 msgstr "Markdown wird unterstützt"
@@ -3189,6 +3266,7 @@ msgstr "Mythos"
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/articles/use-article-edit-command.tsx
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
 #: src/packages/shared/src/characters/use-load-character-image-prompt.ts
@@ -3225,6 +3303,14 @@ msgstr "Name des Statblocks"
 #: src/packages/shared/src/members/invite-form.tsx
 msgid "Name or email"
 msgstr "Name oder E-Mail"
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Name, avatar and cover"
+msgstr "Name, Avatar und Cover"
+
+#: src/packages/shared/src/characters/character-menu.tsx
+msgid "Name, avatar and cover…"
+msgstr "Name, Avatar und Cover…"
 
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "Name, role, place or text"
@@ -3776,6 +3862,7 @@ msgstr "Notizen unterwegs"
 msgid "Nothing added yet."
 msgstr "Noch nichts hinzugefügt."
 
+#: src/packages/shared/src/features/chosen-picks.tsx
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "Nothing chosen"
 msgstr "Nichts gewählt"
@@ -4074,6 +4161,10 @@ msgstr "Optional, z. B. der Name, den sich eure Gruppe gegeben hat."
 msgid "Optional: where it comes from."
 msgstr "Optional: woher er kommt."
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Optional. A strip at the top of the character sheet."
+msgstr "Optional. Ein Streifen oben auf dem Charakterbogen."
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 msgid "Optional. One or two sentences for your players."
 msgstr "Optional. Ein, zwei Sätze für deine Spieler."
@@ -4086,13 +4177,14 @@ msgstr "Optional. Ersetzt die Farbe auf Bannern und Karten."
 msgid "Optional. Shown round next to the name."
 msgstr "Optional. Wird rund neben dem Namen angezeigt."
 
-#: src/packages/shared/src/characters/character-images-dialog.tsx
-msgid "Optional. The background of the head of the character page."
-msgstr "Optional. Der Hintergrund des Kopfs der Charakterseite."
-
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Optional. What is this world about?"
 msgstr "Optional. Worum geht es in dieser Welt?"
+
+#: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
+msgctxt "damage"
+msgid "or"
+msgstr "oder"
 
 #: src/packages/shared/src/workflows/choices/table-choice.tsx
 msgid "Or pick a result"
@@ -4126,6 +4218,16 @@ msgstr "Sonstiges"
 msgctxt "actions"
 msgid "Other"
 msgstr "Andere"
+
+#: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
+msgctxt "features"
+msgid "Other"
+msgstr "Sonstige"
+
+#: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
+#: src/packages/shared/src/character-sheet/features/loose-choice-section.tsx
+msgid "Other choices"
+msgstr "Weitere Auswahlen"
 
 #: src/packages/shared/src/characters/character-aliases.tsx
 msgid "Other names of this character. Texts link to it by these names too. Changes are saved at once."
@@ -4498,6 +4600,10 @@ msgstr "Profil"
 msgid "Profile and settings"
 msgstr "Profil und Einstellungen"
 
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
+msgid "Properties"
+msgstr "Eigenschaften"
+
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Propose date"
 msgstr "Termin vorschlagen"
@@ -4557,6 +4663,11 @@ msgstr "{name} erhöhen"
 
 #: src/packages/shared/src/compendium/use-entry-view.ts
 #: src/packages/shared/src/print/sheet/print-spells.tsx
+msgid "Range"
+msgstr "Reichweite"
+
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
+msgctxt "actions"
 msgid "Range"
 msgstr "Reichweite"
 
@@ -4644,6 +4755,10 @@ msgstr "{alias} entfernen"
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "Remove {name}"
 msgstr "{name} entfernen"
+
+#: src/packages/shared/src/character-sheet/condition-marks.tsx
+msgid "Remove {shown}"
+msgstr "{shown} entfernen"
 
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Remove {text}"
@@ -4877,7 +4992,7 @@ msgstr "{expression} nochmals würfeln"
 msgid "Roll {label}: {expression}"
 msgstr "{label} würfeln: {expression}"
 
-#: src/packages/shared/src/compendium/entry-rolls.tsx
+#: src/packages/shared/src/rolls/roll-button.tsx
 msgid "Roll {label}: {text}"
 msgstr "{label} würfeln: {text}"
 
@@ -5399,6 +5514,7 @@ msgstr "Alle anzeigen"
 msgid "Show everyone to assign this book to a person."
 msgstr "Zeige alle an, um dieses Buch einer Person zuzuweisen."
 
+#: src/packages/shared/src/features/feature-row.tsx
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "Show less"
 msgstr "Weniger anzeigen"
@@ -5407,6 +5523,7 @@ msgstr "Weniger anzeigen"
 msgid "Show message"
 msgstr "Meldung zeigen"
 
+#: src/packages/shared/src/features/feature-row.tsx
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "Show more"
 msgstr "Mehr anzeigen"
@@ -5884,6 +6001,7 @@ msgstr "Die Liste konnte nicht geladen werden. Lade die Seite neu, um es nochmal
 msgid "The newest book applies first again"
 msgstr "Das neueste Buch gilt wieder zuerst"
 
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
 msgid "The options could not be loaded"
 msgstr "Die Optionen konnten nicht geladen werden"

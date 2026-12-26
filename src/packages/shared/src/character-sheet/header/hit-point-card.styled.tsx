@@ -35,12 +35,12 @@ export const CardSwitch = styled(Button)`
   }
 `;
 
-export const CardBody = styled.div<{ $heldHeight?: number }>`
+export const CardBody = styled.div<{ $minHeight?: string }>`
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
-  min-height: ${({ $heldHeight }) => ($heldHeight ? `${$heldHeight}px` : 'calc(var(--space-12) * 4.5)')};
+  min-height: ${({ $minHeight }) => $minHeight ?? 'auto'};
 `;
 
 export const PointsLayout = styled.div`

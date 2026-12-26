@@ -57,6 +57,7 @@ function renderStep(Step: ComponentType<StepProps>, step: WorkflowStep, options:
         state={state}
         options={options}
         issues={[]}
+        asksForName
         pack={pack}
         pluginId="demo@1.0.0"
         sheet={null}

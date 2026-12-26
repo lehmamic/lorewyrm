@@ -1,4 +1,10 @@
-import type { GoldenCase, PluginOperation, PluginPack, SheetHeader } from '@lorewyrm/plugin-api';
+import {
+  type GoldenCase,
+  layoutSectionIds,
+  type PluginOperation,
+  type PluginPack,
+  type SheetHeader,
+} from '@lorewyrm/plugin-api';
 import { createFakeHost, type GoldenOutcome, runGoldenCases } from '@lorewyrm/plugin-api/testing';
 
 import { type InspectedPackage, textIn } from './inspected-package.ts';
@@ -62,7 +68,9 @@ function operationResults(golden: GoldenCase[], outcomes: GoldenOutcome[] | stri
 }
 
 function headerPlace(header: SheetHeader | undefined, sectionId: string): string | undefined {
-  return Object.entries(header ?? {}).find(([, placed]) => [placed].flat().includes(sectionId))?.[0];
+  const { layout, ...places }: SheetHeader = header ?? {};
+  const place = Object.entries(places).find(([, placed]) => [placed].flat().includes(sectionId))?.[0];
+  return place ?? (layout && layoutSectionIds(layout).includes(sectionId) ? 'layout' : undefined);
 }
 
 function sheetTabs({ sheet }: PluginPack): PluginFunctions['tabs'] {

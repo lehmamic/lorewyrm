@@ -4,6 +4,7 @@ using DmTool.Application.Characters.Commands.AssignCharacter;
 using DmTool.Application.Characters.Commands.ChangeCharacterAliases;
 using DmTool.Application.Characters.Commands.ChangeCharacterChoice;
 using DmTool.Application.Characters.Commands.ChangeCharacterImages;
+using DmTool.Application.Characters.Commands.ChangeCharacterName;
 using DmTool.Application.Characters.Commands.ChangeCharacterOwner;
 using DmTool.Application.Characters.Commands.ChangeCharacterPlay;
 using DmTool.Application.Characters.Commands.ChangeCharacterStatus;
@@ -123,6 +124,14 @@ internal static partial class CharacterMutations
         CharacterModel.From(await mediator.Send(new ChangeCharacterImagesCommand(id, images), cancellationToken));
 
     [Error<ValidationError>]
+    public static async Task<CharacterModel> ChangeCharacterNameAsync(
+        [ID("Character")] CharacterId id,
+        string name,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CharacterModel.From(await mediator.Send(new ChangeCharacterNameCommand(id, name), cancellationToken));
+
+    [Error<ValidationError>]
     public static async Task<CharacterModel> AssignCharacterAsync(
         [ID("Character")] CharacterId id,
         [ID("Campaign")] CampaignId campaignId,
@@ -173,7 +182,21 @@ internal static partial class CharacterMutations
         CancellationToken cancellationToken,
         string locale = "en") =>
         CharacterModel.From(await mediator.Send(
-            new ChangeCharacterChoiceCommand(id, key, selection, locale), cancellationToken));
+            new ChangeCharacterChoiceCommand(id, [new ChoiceSelectionChange(key, selection)], locale), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription(
+        "Changes several choices of a finished character at once, checked as at its creation. All are stored or none.")]
+    public static async Task<CharacterModel> ChangeCharacterChoicesAsync(
+        [ID("Character")] CharacterId id,
+        IReadOnlyList<ChoiceChangeInput> changes,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken,
+        string locale = "en") =>
+        CharacterModel.From(await mediator.Send(
+            new ChangeCharacterChoiceCommand(
+                id, [.. changes.Select(change => new ChoiceSelectionChange(change.Key, change.Selection))], locale),
+            cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<CharacterModel> AddCharacterAdditionAsync(

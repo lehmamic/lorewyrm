@@ -4,7 +4,7 @@ A rule system with a theme colors its own displays: sheet, workflow, stat block 
 
 ## Sub-features
 
-- `theme-sheet` a character sheet takes surface and accent of the rule system, the page around it does not.
+- `theme-sheet` a character sheet, with the name in its head, takes surface, accent and heading font of the rule system, the page around it does not.
 - `theme-workflow` so does a step of a workflow, its `Back` and `Next` stay those of Lorewyrm.
 - `theme-statblock` and `theme-entry` a stat block and a compendium entry, with the actions of Lorewyrm unchanged.
 - `theme-link` the popover of a link to a compendium entry, from its name to its text.
@@ -52,7 +52,8 @@ goto /settings/appearance
 click radio "Dark"
 goto /characters/<pip>
 see h1 "Pip"
-style h1 "Pip" font-family "Plus Jakarta Sans"
+style h1 "Pip" font-family "Source Serif"
+style first link "My characters" font-family "Plus Jakarta Sans"
 style button "Profile and settings" --accent "#3b82f6"
 style last h2 --surface "#241d14"
 style last h2 --accent "#3f7d3a"

@@ -2,6 +2,8 @@ import { css, styled } from 'next-yak';
 
 import { mainArea } from '@lorewyrm/design-system';
 
+import { sheetColumnsWidth } from './sheet-columns-width';
+
 export const SheetRoot = styled.div`
   display: flex;
   flex-direction: column;
@@ -31,18 +33,26 @@ export const SheetHeader = styled.div`
   align-items: start;
 `;
 
-export const SheetColumns = styled.div`
+export const SheetColumns = styled.div<{ $hasStartTab: boolean }>`
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'start' 'main' 'side';
   gap: var(--space-5) var(--space-6);
   align-items: start;
 
-  @container (min-width: 800px) {
-    grid-template-columns: minmax(calc(var(--space-12) * 7), 5fr) minmax(0, 8fr);
-    grid-template-rows: auto 1fr;
-    grid-template-areas: 'start main' 'side main';
-  }
+  ${({ $hasStartTab }) =>
+    $hasStartTab
+      ? css`
+          grid-template-areas: 'main';
+        `
+      : css`
+          grid-template-areas: 'start' 'main' 'side';
+
+          @container (min-width: ${sheetColumnsWidth}px) {
+            grid-template-columns: minmax(calc(var(--space-12) * 7), 5fr) minmax(0, 8fr);
+            grid-template-rows: auto 1fr;
+            grid-template-areas: 'start main' 'side main';
+          }
+        `}
 `;
 
 export const SheetStart = styled.div`

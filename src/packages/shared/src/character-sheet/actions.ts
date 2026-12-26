@@ -1,4 +1,4 @@
-import type { ActionGroup, RollDescription, SheetAction } from '@lorewyrm/plugin-api';
+import type { ActionGroup, ActionMark, RollDescription, SheetAction } from '@lorewyrm/plugin-api';
 
 import type { Localize } from '../rule-engine/use-localize';
 import { isImpossible } from './roll-circumstance';
@@ -6,6 +6,8 @@ import { damageOf, isAttackRoll, resourceOf, type SheetContent, type ShownResour
 import { missingValue } from './widgets/widget-props';
 
 export type ShownCheck = { roll: RollDescription; damage: RollDescription[] };
+
+export type ShownMark = { label: string; entry: string } | { label: string; description: string };
 
 export type ShownAction = {
   id: string;
@@ -17,13 +19,33 @@ export type ShownAction = {
   description: string | null;
   resource: ShownResource | null;
   entry: string | null;
+  isGeneral: boolean;
+  range: string | null;
+  marks: ShownMark[];
 };
+
+export type ActionPlace = 'attack' | 'feature' | 'general';
 
 export type ActionFilter =
   { kind: 'all' } | { kind: 'attack' } | { kind: 'group'; id: string } | { kind: 'other' } | { kind: 'limited' };
 
 function withoutRepeats(rolls: readonly RollDescription[]): RollDescription[] {
   return rolls.filter((roll, index) => rolls.findIndex(({ id }) => id === roll.id) === index);
+}
+
+function damageInOrder(rolls: readonly RollDescription[]): RollDescription[] {
+  const damage = withoutRepeats(rolls);
+  const base = damage.find(({ alternative }) => !alternative);
+  return base ? [base, ...damage.filter((roll) => roll !== base)] : damage;
+}
+
+function damageOfOnlyCheck(named: readonly RollDescription[], own: readonly RollDescription[]): RollDescription[] {
+  return [...named.map((roll) => own.find(({ id }) => id === roll.id) ?? roll), ...own];
+}
+
+function shownMark(mark: ActionMark, localize: Localize): ShownMark {
+  const label = localize(mark.label);
+  return 'entry' in mark ? { label, entry: mark.entry } : { label, description: localize(mark.description) };
 }
 
 function shownAction(
@@ -37,10 +59,10 @@ function shownAction(
   const named = referenced.filter(({ type }) => type === 'damage');
   const checks = referenced
     .filter(({ type }) => type !== 'damage')
-    .map((roll, _, { length }): ShownCheck => ({
-      roll,
-      damage: withoutRepeats([...(length === 1 ? named : []), ...damageOf(roll, rolls)]),
-    }));
+    .map((roll, _, { length }): ShownCheck => {
+      const own = damageOf(roll, rolls);
+      return { roll, damage: damageInOrder(length === 1 ? damageOfOnlyCheck(named, own) : own) };
+    });
   const owned = new Set(checks.flatMap(({ damage }) => damage.map(({ id }) => id)));
   const notes = [...new Set(referenced.flatMap((roll) => roll.notes ?? []))].join(', ');
 
@@ -49,11 +71,14 @@ function shownAction(
     name: localize(action.label),
     group: groups.find(({ id }) => id === action.group)?.id ?? null,
     checks,
-    damage: withoutRepeats(named.filter(({ id }) => !owned.has(id))),
+    damage: damageInOrder(named.filter(({ id }) => !owned.has(id))),
     properties: action.properties ? localize(action.properties) : notes || null,
     description: action.description ? localize(action.description) : null,
     resource: action.resource ? resourceOf(action.resource, content) : null,
     entry: action.entry ?? null,
+    isGeneral: action.general ?? false,
+    range: action.range ? localize(action.range) : null,
+    marks: (action.marks ?? []).map((mark) => shownMark(mark, localize)),
   };
 }
 
@@ -72,7 +97,17 @@ export function damageText(
   if (damage.length === 0) {
     return null;
   }
-  return isImpossible(circumstance) ? missingValue : damage.map(({ text }) => text).join(' + ');
+  if (isImpossible(circumstance)) {
+    return missingValue;
+  }
+  return damage
+    .map(({ text, label, alternative }, index) => {
+      if (index === 0) {
+        return text;
+      }
+      return alternative ? ` / ${label ? `${label} ` : ''}${text}` : ` + ${text}`;
+    })
+    .join('');
 }
 
 export function filterValue(filter: ActionFilter): string {
@@ -92,6 +127,14 @@ export function matchesFilter(action: ShownAction, filter: ActionFilter): boolea
     case 'limited':
       return action.resource !== null;
   }
+}
+
+export function placeOf(action: ShownAction): ActionPlace {
+  if (matchesFilter(action, { kind: 'attack' })) {
+    return 'attack';
+  }
+  const hasNothingToUse = action.checks.length === 0 && action.damage.length === 0 && action.resource === null;
+  return action.isGeneral && hasNothingToUse ? 'general' : 'feature';
 }
 
 export function offeredFilters(actions: readonly ShownAction[], groups: readonly ActionGroup[]): ActionFilter[] {

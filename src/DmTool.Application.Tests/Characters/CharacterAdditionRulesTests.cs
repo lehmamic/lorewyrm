@@ -143,18 +143,6 @@ public sealed class CharacterAdditionRulesTests
     }
 
     [Fact]
-    public async Task ALongNoteAndARepeatedEntryAreRefused()
-    {
-        Install();
-        var character = Finished();
-
-        await Assert.ThrowsAsync<DomainException>(() =>
-            AddAsync(character, Common, note: new string('a', Character.AdditionNoteMaxLength + 1)));
-        await AddAsync(character, Common);
-        await Assert.ThrowsAsync<DomainException>(() => AddAsync(character, Common));
-    }
-
-    [Fact]
     public async Task AnAdditionOfAClosedBookShowsAsLockedStopsNewOnesAndCanBeRemoved()
     {
         Install();

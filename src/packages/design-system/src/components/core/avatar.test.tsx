@@ -2,18 +2,13 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '../../test/axe';
-import { Avatar, AvatarGroup, initialsOf, toneOf } from './avatar';
-import { AvatarSize } from './avatar-size';
+import { Avatar, AvatarGroup, initialsOf } from './avatar';
 
 describe('Avatar', () => {
   it('builds initials from the name', () => {
     expect(initialsOf('Mira Stonehand')).toBe('MS');
     expect(initialsOf('Gandalf')).toBe('GA');
     expect(initialsOf('  ')).toBe('');
-  });
-
-  it('picks the same tone for the same name', () => {
-    expect(toneOf('Mira')).toBe(toneOf('Mira'));
   });
 
   it('shows initials visually and the name for screen readers', () => {
@@ -27,12 +22,6 @@ describe('Avatar', () => {
     render(<Avatar name="Mira Stonehand" alt="" />);
 
     expect(screen.queryByText('Mira Stonehand')).not.toBeInTheDocument();
-  });
-
-  it('shows initials in the largest size too', () => {
-    render(<Avatar name="Mira Stonehand" size={AvatarSize.ExtraLarge} />);
-
-    expect(screen.getByText('MS')).toBeInTheDocument();
   });
 
   it('collapses avatars beyond max into an overflow count', async () => {

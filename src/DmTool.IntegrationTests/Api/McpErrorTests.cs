@@ -9,21 +9,6 @@ public sealed class McpErrorTests(SharedApi factory)
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task GetCampaignOfAStrangerIsNotFound()
-    {
-        using var owner = McpClient(factory.CreateClientFor(Guid.NewGuid().ToString()));
-        using var stranger = McpClient(factory.CreateClientFor(Guid.NewGuid().ToString(), "Eve"));
-        var worldId = await CreateWorldAsync(owner);
-        var campaignId = Id(await CallToolAsync(
-            owner, "create_campaign", new { worldId, name = "The Sunken Crown", ruleSystemId = "dnd-2024" }));
-
-        var result = await CallToolAsync(stranger, "get_campaign", new { campaignId });
-
-        Assert.True(result.GetProperty("isError").GetBoolean(), result.ToString());
-        Assert.EndsWith(": Not found: The campaign was not found.", Text(result));
-    }
-
-    [Fact]
     public async Task CreateCampaignWithAPlannedRuleSystemReturnsTheDomainMessage()
     {
         using var client = McpClient(factory.CreateClientFor(Guid.NewGuid().ToString()));

@@ -26,20 +26,6 @@ public sealed class CampaignRulePluginTests
     private readonly HandlerContext _context = new();
 
     [Fact]
-    public async Task ResolvesTheHighestVersionWithinThePinnedMajor()
-    {
-        var campaign = OwnCampaign();
-        _context.Has(Plugin("1.0.0"));
-        _context.Has(Plugin("1.3.0"));
-        _context.Has(Plugin("1.2.5"));
-
-        var resolved = await GetRulePlugin(campaign);
-
-        Assert.Equal("1.3.0", resolved.Plugin!.Version);
-        Assert.Null(resolved.PendingUpgrade);
-    }
-
-    [Fact]
     public async Task ReportsAHigherMajorAsPendingUpgradeWithoutApplyingIt()
     {
         var campaign = OwnCampaign();

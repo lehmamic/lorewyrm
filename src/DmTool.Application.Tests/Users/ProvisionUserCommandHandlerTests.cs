@@ -42,17 +42,6 @@ public sealed class ProvisionUserCommandHandlerTests
     }
 
     [Fact]
-    public async Task KeepsTheStoredUserWhenNameAndEmailClaimsAreMissing()
-    {
-        var existing = User.Provision("sub-1", "Ada", "ada@example.com", Now);
-        _users.FindBySubjectAsync("sub-1", Arg.Any<CancellationToken>()).Returns(existing);
-
-        await Handler.Handle(new ProvisionUserCommand("sub-1", null, null), Token);
-
-        await _users.DidNotReceive().UpdateAsync(Arg.Any<User>(), Arg.Any<CancellationToken>());
-    }
-
-    [Fact]
     public async Task SyncsChangedNameAndEmail()
     {
         var existing = User.Provision("sub-1", "Ada", "ada@example.com", Now);

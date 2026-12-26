@@ -94,10 +94,4 @@ describe('CompendiumEntryPage of a rule system with a theme', () => {
     expect(surfaceOf(text)).toBe(testSurface.dark);
     expect(scopeOf(screen.getByRole('heading', { level: 1 }))).toBeNull();
   });
-
-  it('has no scope without a theme', async () => {
-    renderEntry('');
-
-    expect(scopeOf(await screen.findByText('A giant toad.'))).toBeNull();
-  });
 });

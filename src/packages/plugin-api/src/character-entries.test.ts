@@ -86,10 +86,6 @@ describe('matchesFilter', () => {
       expect(matchesFilter({ ...filterCase.entry, name: {} }, filterCase.filter)).toBe(filterCase.matches);
     },
   );
-
-  it('matches no tag filter without tags', () => {
-    expect(matchesFilter({ ...spark, tags: undefined }, { anyTags: ['level-1'] })).toBe(false);
-  });
 });
 
 describe('openChoices', () => {

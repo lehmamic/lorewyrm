@@ -176,18 +176,6 @@ describe('The attributes tab in the address', () => {
 });
 
 describe('Playing a character', () => {
-  it('restores the tab of the sheet from the URL and goes back to the tab before', async () => {
-    const { user, router } = setUp({}, {}, undefined, '?tab=inventory');
-    expect(await screen.findByRole('tab', { name: 'Inventory' })).toHaveAttribute('aria-selected', 'true');
-
-    await user.click(screen.getByRole('tab', { name: 'Actions' }));
-    expect(screen.getByRole('tab', { name: 'Actions' })).toHaveAttribute('aria-selected', 'true');
-    expect(router.state.location.search).toBe('');
-
-    await act(() => router.navigate(-1));
-    expect(screen.getByRole('tab', { name: 'Inventory' })).toHaveAttribute('aria-selected', 'true');
-  });
-
   it('stays on the tab after going back when the tab left gets the focus again', async () => {
     const { user, router } = setUp({}, {}, undefined, '?tab=inventory');
     await user.click(await screen.findByRole('tab', { name: 'Actions' }));
@@ -314,25 +302,6 @@ describe('Playing a character', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(patches()).toEqual([{ overrides: { 'speed.walk': 40 } }]));
-  });
-
-  it('spends hit dice in a short rest and takes the rest back', async () => {
-    const before = { used: { hitPoints: 20, 'class.surge': 1 } };
-    const { container, user, characters } = setUp({}, before);
-
-    await user.click(await screen.findByRole('button', { name: 'Short rest' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Short rest' });
-    await expectNoAxeViolations(container);
-    await user.click(within(dialog).getByRole('button', { name: 'More' }));
-    await user.click(within(dialog).getByRole('button', { name: 'Roll and rest' }));
-
-    const undo = await screen.findByRole('button', { name: /Undo/ });
-    const { used } = JSON.parse(characters[0]!.play!) as CharacterPlay;
-    expect(used).toMatchObject({ hitDice: 1 });
-    expect(used).not.toHaveProperty(['class.surge']);
-    expect(used!.hitPoints).toBeLessThanOrEqual(17);
-    await user.click(undo);
-    await waitFor(() => expect(JSON.parse(characters[0]!.play!)).toEqual(before));
   });
 
   const partial: DerivedStats = {

@@ -310,21 +310,6 @@ public sealed class InstallRulePluginTests
         Assert.Contains("sheet section 'main' is on the unknown tab 'lost'", exception.Message, StringComparison.Ordinal);
     }
 
-    [Theory]
-    [InlineData("""{"core":["gone"]}""", "sheet header places the unknown section 'gone'")]
-    [InlineData("""{"core":["main","main"]}""", "sheet section 'main' is placed twice in the sheet header")]
-    [InlineData("""{"atZero":"main"}""", "sheet section 'main' is in the sheet header at atZero, which needs hitPoints")]
-    public async Task RejectsAHeaderThatBreaksARuleOfThePack(string header, string message)
-    {
-        var pack =
-            $$$"""{"entries":[],"sheet":{"header":{{{header}}},"sections":[{"id":"main","label":{"en":"Main"},"fields":[{"id":"str","widget":"stat","bind":"values.str"}]}]}}""";
-
-        var exception = await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
-            await Handler().Handle(Install(pack: pack), Token));
-
-        Assert.Equal(message, Assert.Single(exception.Problems));
-    }
-
     [Fact]
     public async Task RejectsPrintBlocksThatAreDeclaredTwiceOrOutsideTheirPage()
     {

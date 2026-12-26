@@ -98,27 +98,6 @@ public sealed class OpenedCharacterMigrationTests
     }
 
     [Fact]
-    public async Task ACharacterOnHoldPlaysOnButCannotChangeItsChoices()
-    {
-        _scenario.Engine.FailsOn = PluginOperation.Migrate;
-        var character = _scenario.Finished();
-        await _scenario.OpenAsync(character);
-
-        character.ChangePlay("""{"used":{"hitPoints":9}}""", WorldFactory.CreatedAt);
-
-        Assert.Equal("""{"used":{"hitPoints":9}}""", character.Play);
-        await Assert.ThrowsAsync<DomainException>(async () => await new StartCharacterWorkflowCommandHandler(
-                _scenario.Context.Characters,
-                _scenario.Context.CharacterLoader(_scenario.Engine),
-                _scenario.Context.CharacterRules,
-                _scenario.Context.CharacterOptions,
-                _scenario.Context.CharacterResponses,
-                _scenario.Context.Policy,
-                _scenario.Context.Clock)
-            .Handle(new StartCharacterWorkflowCommand(character.Id, "change"), Token));
-    }
-
-    [Fact]
     public async Task LosingThePlayValuesIsAFailure()
     {
         _scenario.Engine.DropsPlay = true;

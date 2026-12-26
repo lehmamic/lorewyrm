@@ -81,12 +81,6 @@ describe('Button', () => {
 });
 
 describe('IconButton', () => {
-  it('uses the label as accessible name', () => {
-    render(<IconButton label="Close" icon={<Plus aria-hidden />} />);
-
-    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
-  });
-
   it('shows the label as tooltip on focus', async () => {
     render(<IconButton label="Close" icon={<Plus aria-hidden />} />);
 

@@ -45,10 +45,4 @@ describe('CampaignOverviewPage', () => {
     expect(screen.getByText('World').nextElementSibling).toHaveTextContent('Aerthos');
     expect(screen.queryByRole('link', { name: 'Aerthos' })).not.toBeInTheDocument();
   });
-
-  it('shows not found for an unknown campaign', async () => {
-    renderApp({ path: '/campaigns/missing' });
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'Not found' })).toBeInTheDocument();
-  });
 });

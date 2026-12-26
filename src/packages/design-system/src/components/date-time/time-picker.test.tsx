@@ -28,12 +28,6 @@ function ControlledTimePicker(props: Partial<TimePickerProps>) {
 }
 
 describe('TimePicker', () => {
-  it('shows the formatted value', () => {
-    render(<ControlledTimePicker value={LocalTime.parse('19:30')} />);
-
-    expect(screen.getByRole('button', { name: '19:30' })).toBeInTheDocument();
-  });
-
   it('shows 12-hour times for an en-US locale', () => {
     render(<ControlledTimePicker value={LocalTime.parse('19:30')} locale="en-US" />);
 

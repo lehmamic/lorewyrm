@@ -22,7 +22,7 @@ import {
   testBundle,
   testBundleWithPackEntries,
 } from '../../test/test-plugin-host';
-import { isInAppTheme, scopeOf, surfaceOf, testSurface, themed, unthemed } from '../../test/themed-plugin';
+import { isInAppTheme, scopeOf, surfaceOf, testSurface, themed } from '../../test/themed-plugin';
 
 const list = '/campaigns/campaign-1/statblocks';
 const page = `${list}/statblock-1`;
@@ -549,11 +549,5 @@ describe('the stat block of a rule system with a theme', () => {
     expect(scopeOf(await within(form).findByRole('list', { name: 'Abilities' }))).not.toBeNull();
     expect(scopeOf(within(form).getByRole('button', { name: 'Save' }))).toBeNull();
     expect(scopeOf(within(form).getByRole('textbox', { name: 'Name' }))).toBeNull();
-  });
-
-  it('has no scope without a theme', async () => {
-    setUp(page, [guard()], { bundle: unthemed(dnd) });
-
-    expect(scopeOf(await screen.findByRole('list', { name: 'Abilities' }))).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 import { type CharacterDraft, type Entry, type PluginBundle, pluginKey, type SheetField } from '@lorewyrm/plugin-api';
@@ -12,6 +12,7 @@ import { PluginHostProvider } from '../rule-engine/plugin-host-context';
 import { createRuleEntries, type RuleEntryLoader } from '../rule-engine/rule-entries/create-rule-entries';
 import { RuleEntriesContext } from '../rule-engine/rule-entries/rule-entries-context';
 import { Providers } from '../test/render-app';
+import { stubElementWidth } from '../test/stub-element-width';
 import { createTestPluginHost, testBundle, testBundleWithPackEntries } from '../test/test-plugin-host';
 import { CharacterSheet } from './character-sheet';
 
@@ -44,12 +45,13 @@ type RenderOptions = {
   host?: Partial<PluginHost>;
   peek?: CompendiumPeek | null;
   loadByIds?: RuleEntryLoader['byIds'];
+  onTabsShown?: (tabs: string[]) => void;
 };
 
 function renderSheet(
   bundle: PluginBundle,
   character: CharacterDraft,
-  { locale = Locale.English, host, peek = null, loadByIds }: RenderOptions = {},
+  { locale = Locale.English, host, peek = null, loadByIds, onTabsShown }: RenderOptions = {},
 ) {
   const entries = loadByIds
     ? createRuleEntries(bundle.pack, { byFilter: () => Promise.resolve([]), byIds: loadByIds })
@@ -59,7 +61,12 @@ function renderSheet(
       <PluginHostProvider createPluginHost={() => createTestPluginHost([bundle], host)}>
         <RuleEntriesContext value={entries}>
           <CompendiumPeekContext value={peek}>
-            <CharacterSheet pack={bundle.pack} pluginId={pluginKey(bundle.manifest)} character={character} />
+            <CharacterSheet
+              pack={bundle.pack}
+              pluginId={pluginKey(bundle.manifest)}
+              character={character}
+              onTabsShown={onTabsShown}
+            />
           </CompendiumPeekContext>
         </RuleEntriesContext>
       </PluginHostProvider>
@@ -381,5 +388,213 @@ describe('CharacterSheet', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('could not calculate this character');
     expect(screen.getByRole('region', { name: 'Abilities and Skills' })).toHaveTextContent('16');
     await expectNoAxeViolations(container);
+  });
+});
+
+describe('CharacterSheet in one column', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const lantern: CharacterDraft = {
+    systemId: 'lantern-guild',
+    level: 1,
+    values: { nerve: 1, wit: 1, voice: 1 },
+    choices: {},
+    entries: [{ id: 'lantern-guild:path:warden' }],
+  };
+  const tabNames = () => screen.queryAllByRole('tab').map((tab) => tab.textContent);
+  const attributes = () => screen.queryAllByRole('region', { name: 'Attributes' });
+  const selected = () => screen.getByRole('tab', { selected: true }).textContent;
+
+  it('puts the attributes into a first tab and still opens the first tab of the plugin', async () => {
+    stubElementWidth(390);
+    const user = userEvent.setup();
+    const shown = vi.fn();
+    const { container } = renderSheet(testBundle('shadowrun-6'), runner, { onTabsShown: shown });
+
+    await screen.findByRole('tab', { name: 'Attributes' });
+    expect(tabNames()).toEqual(['Attributes', 'Status', 'Combat']);
+    expect(selected()).toBe('Status');
+    expect(attributes()).toHaveLength(0);
+    expect(shown.mock.calls).toEqual([[['status', '_start', 'combat']]]);
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('tab', { name: 'Attributes' }));
+    expect(attributes()).toHaveLength(1);
+    expect(screen.getByRole('tabpanel', { name: 'Attributes' })).toContainElement(attributes()[0]!);
+    await expectNoAxeViolations(container);
+  });
+
+  it('keeps the two columns of a wide sheet without such a tab', async () => {
+    stubElementWidth(800);
+    const shown = vi.fn();
+    renderSheet(testBundle('shadowrun-6'), runner, { onTabsShown: shown });
+
+    await screen.findByRole('tab', { name: 'Status' });
+    expect(tabNames()).toEqual(['Status', 'Combat']);
+    expect(screen.getAllByRole('tabpanel', { hidden: true })).toHaveLength(2);
+    expect(attributes()).toHaveLength(1);
+    expect(shown.mock.calls).toEqual([[['status', 'combat']]]);
+  });
+
+  it('counts a sheet just below 800 px as narrow', async () => {
+    stubElementWidth(799.5);
+    renderSheet(testBundle('shadowrun-6'), runner);
+
+    expect(await screen.findByRole('tab', { name: 'Attributes' })).toBeInTheDocument();
+  });
+
+  it.each([
+    { scrollBar: 11, without: 806, beside: 795 },
+    { scrollBar: 11.4, without: 811.2, beside: 799.8 },
+  ])('settles when only the two columns need a scroll bar of $scrollBar px', async ({ scrollBar, without, beside }) => {
+    const sheet = stubElementWidth(without, scrollBar);
+    renderSheet(testBundle('shadowrun-6'), runner);
+    await screen.findByRole('tab', { name: 'Status' });
+    const hasStartTab = () => screen.queryByRole('tab', { name: 'Attributes' }) !== null;
+
+    const answers = Array.from({ length: 6 }, () => {
+      if (hasStartTab()) {
+        sheet.resize(without);
+      } else {
+        sheet.resize(beside, true);
+      }
+      return hasStartTab();
+    });
+
+    expect(answers).toEqual([true, true, true, true, true, true]);
+  });
+
+  it.each([
+    { change: 'they fit beside a scroll bar', width: 811, pageScrolls: false },
+    { change: 'the sheet grows and the scroll bar stays', width: 800, pageScrolls: true },
+  ])('returns to two columns when $change', async ({ width, pageScrolls }) => {
+    const sheet = stubElementWidth(806);
+    renderSheet(testBundle('shadowrun-6'), runner);
+    await screen.findByRole('tab', { name: 'Status' });
+    sheet.resize(795, true);
+    expect(screen.getByRole('tab', { name: 'Attributes' })).toBeInTheDocument();
+
+    sheet.resize(width, pageScrolls);
+    expect(screen.queryByRole('tab', { name: 'Attributes' })).not.toBeInTheDocument();
+  });
+
+  it('never leaves an empty tab when the width changes with the attributes open', async () => {
+    const sheet = stubElementWidth(390);
+    const user = userEvent.setup();
+    renderSheet(testBundle('shadowrun-6'), runner);
+    await user.click(await screen.findByRole('tab', { name: 'Attributes' }));
+
+    sheet.resize(1200);
+    expect(tabNames()).toEqual(['Status', 'Combat']);
+    expect(selected()).toBe('Status');
+    expect(screen.getByRole('tabpanel', { name: 'Status' })).not.toBeEmptyDOMElement();
+    expect(attributes()).toHaveLength(1);
+
+    sheet.resize(390);
+    expect(selected()).toBe('Attributes');
+    expect(attributes()).toHaveLength(1);
+  });
+
+  it('does not mount the open tab again when the width changes', async () => {
+    const sheet = stubElementWidth(390);
+    const user = userEvent.setup();
+    renderSheet(testBundle('shadowrun-6'), runner);
+    await user.click(await screen.findByRole('tab', { name: 'Combat' }));
+    const pool = screen.getByRole('group', { name: 'Firearms' });
+    await user.click(within(pool).getByRole('button', { name: /Roll/ }));
+    const result = await within(pool).findByText(/^\d+ hits?$/);
+
+    sheet.resize(1200);
+    expect(selected()).toBe('Combat');
+    expect(screen.getByRole('group', { name: 'Firearms' })).toBe(pool);
+    expect(result).toBeInTheDocument();
+
+    sheet.resize(390);
+    expect(selected()).toBe('Combat');
+    expect(screen.getByRole('group', { name: 'Firearms' })).toBe(pool);
+    expect(result).toBeInTheDocument();
+  });
+
+  it.each([
+    { open: 'Combat', printed: 'Combat' },
+    { open: 'Attributes', printed: 'Status' },
+  ])('prints the attributes beside the tabs while $open is open', async ({ open, printed }) => {
+    stubElementWidth(390);
+    const user = userEvent.setup();
+    const shown = vi.fn();
+    renderSheet(testBundle('shadowrun-6'), runner, { onTabsShown: shown });
+    await user.click(await screen.findByRole('tab', { name: open }));
+    const panel = screen.getByRole('tabpanel', { name: open });
+
+    act(() => {
+      window.dispatchEvent(new Event('beforeprint'));
+      expect(attributes()).toHaveLength(1);
+    });
+    expect(tabNames()).toEqual(['Status', 'Combat']);
+    expect(selected()).toBe(printed);
+    expect(screen.getByRole('tabpanel')).not.toContainElement(attributes()[0]!);
+    expect(panel.isConnected).toBe(open === printed);
+
+    fireEvent(window, new Event('afterprint'));
+    expect(tabNames()).toEqual(['Attributes', 'Status', 'Combat']);
+    expect(selected()).toBe(open);
+    expect(attributes()).toHaveLength(open === 'Attributes' ? 1 : 0);
+    expect(shown).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the last answer while the sheet is hidden', async () => {
+    const sheet = stubElementWidth(390);
+    renderSheet(testBundle('shadowrun-6'), runner);
+    await screen.findByRole('tab', { name: 'Attributes' });
+
+    sheet.resize(0);
+    expect(screen.getByRole('tab', { name: 'Attributes' })).toBeInTheDocument();
+  });
+
+  it('reaches the attributes with the keyboard', async () => {
+    stubElementWidth(390);
+    const user = userEvent.setup();
+    renderSheet(testBundle('shadowrun-6'), runner);
+    await user.click(await screen.findByRole('tab', { name: 'Status' }));
+
+    await user.keyboard('{ArrowLeft}{Enter}');
+
+    expect(selected()).toBe('Attributes');
+  });
+
+  it('names the tab in German', async () => {
+    stubElementWidth(390);
+    renderSheet(testBundle('shadowrun-6'), runner, { locale: Locale.German });
+
+    expect(await screen.findByRole('tab', { name: 'Attribute' })).toBeInTheDocument();
+  });
+
+  it('holds start above side in the order of the plugin', async () => {
+    stubElementWidth(390);
+    const user = userEvent.setup();
+    renderSheet(testBundleWithPackEntries('dnd-2024'), fighter);
+
+    await user.click(await screen.findByRole('tab', { name: 'Attributes' }));
+
+    const panel = screen.getByRole('tabpanel', { name: 'Attributes' });
+    const [first, second] = within(panel).getAllByRole('region');
+    expect(first).toHaveAccessibleName('Abilities and Skills');
+    expect(second).toHaveAccessibleName('Proficiencies');
+    expect(screen.getAllByRole('region', { name: 'Abilities and Skills' })).toHaveLength(1);
+  });
+
+  it('leaves a sheet without tabs as it is', async () => {
+    const sheet = stubElementWidth(1200);
+    renderSheet(testBundle('lantern-guild'), lantern);
+    await screen.findByRole('region', { name: 'Training' });
+    const regions = screen.getAllByRole('region');
+
+    sheet.resize(390);
+
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('region')).toEqual(regions);
   });
 });

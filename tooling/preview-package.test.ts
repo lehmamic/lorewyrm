@@ -172,9 +172,19 @@ describe('lorewyrm plugin preview of the built package', () => {
   }, 60_000);
 
   it('writes a picture of every tab, width and language', () => {
+    const widths = { narrow: 390, medium: 820, wide: 1440 };
+    const everywhere = (...tabs: string[]) => ({ narrow: tabs, medium: tabs, wide: tabs });
     for (const { plugin, tabs } of [
-      { plugin: 'mausritter', tabs: [''] },
-      { plugin: 'cinder-watch', tabs: ['-deeds', '-kit'] },
+      { plugin: 'mausritter', tabs: everywhere('') },
+      { plugin: 'cinder-watch', tabs: everywhere('-deeds', '-kit') },
+      {
+        plugin: 'shadowrun-6',
+        tabs: {
+          narrow: ['-status', '-_start', '-combat'],
+          medium: ['-status', '-_start', '-combat'],
+          wide: ['-status', '-combat'],
+        },
+      },
     ]) {
       const pictures = join(consumer.folder, `pictures-${plugin}`);
 
@@ -182,11 +192,8 @@ describe('lorewyrm plugin preview of the built package', () => {
 
       expect({ status, output }).toMatchObject({ status: 0 });
       const character = /^Character: .+ \((.+)\)$/m.exec(output)![1]!;
-      const widths = { narrow: 390, medium: 820, wide: 1440 };
-      const expected = tabs.flatMap((part) =>
-        Object.keys(widths).flatMap((width) =>
-          ['de', 'en'].map((locale) => `${character}${part}-${width}-${locale}.png`),
-        ),
+      const expected = Object.entries(tabs).flatMap(([width, parts]) =>
+        parts.flatMap((part) => ['de', 'en'].map((locale) => `${character}${part}-${width}-${locale}.png`)),
       );
       expect(readdirSync(pictures).sort()).toEqual(expected.sort());
       for (const name of expected) {

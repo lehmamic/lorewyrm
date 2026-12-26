@@ -15,6 +15,7 @@ const directories = {
   mausritter: 'src/packages/plugin-api/fixtures/plugins/mausritter',
   'cinder-watch': 'src/packages/plugin-api/fixtures/plugins/cinder-watch',
   'dnd-2024': 'src/systems/dnd-2024',
+  'shadowrun-6': 'src/packages/plugin-api/fixtures/plugins/shadowrun-6',
 };
 
 export type TestPlugin = keyof typeof directories;

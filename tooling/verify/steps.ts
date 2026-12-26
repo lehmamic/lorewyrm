@@ -562,6 +562,32 @@ function parseUnbroken(tokens: string[]): Run {
   };
 }
 
+function takePixels(tokens: string[]): number {
+  const pixels = Number(takeValue(tokens));
+  if (!(pixels > 0)) {
+    throw new Error('The height is a number of pixels above 0.');
+  }
+  return pixels;
+}
+
+async function checkMaxHeight(targets: Locator, limit: number) {
+  await expect(targets.first()).toBeVisible({ timeout });
+  await expect
+    .poll(
+      () =>
+        targets.evaluateAll(
+          (elements, most) =>
+            elements
+              .map((element) => ({ height: element.getBoundingClientRect().height, text: element.textContent }))
+              .filter(({ height }) => height > most + 0.5)
+              .map(({ height, text }) => `${Math.round(height)} px: ${text.trim()}`),
+          limit,
+        ),
+      { timeout, message: `higher than ${limit} px` },
+    )
+    .toEqual([]);
+}
+
 function findOutsideFrame(element: Element): string {
   const drawsFrame = (node: Element) => {
     const { borderTopStyle, borderTopWidth, borderTopColor } = getComputedStyle(node);
@@ -1055,6 +1081,12 @@ export const verbs: Record<string, Verb> = {
     usage: 'unbroken <element>',
     summary: 'waits until its text stands in one line, to prove that no number or word is broken',
     parse: parseUnbroken,
+  },
+  'max-height': {
+    group: 'Check',
+    usage: 'max-height <element> <pixels>',
+    summary: 'waits until every element that matches is at most so high, such as all rows of a list',
+    parse: onTargetWith(takePixels, checkMaxHeight),
   },
   framed: {
     group: 'Check',

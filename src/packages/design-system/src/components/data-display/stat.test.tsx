@@ -4,6 +4,7 @@ import { Pencil, Shield } from 'lucide-react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '../../test/axe';
+import { Button } from '../core/button';
 import { IconButton } from '../core/icon-button';
 import { Stat } from './stat';
 
@@ -34,6 +35,30 @@ describe('Stat', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Change Armor Class' }));
 
     expect(onClick).toHaveBeenCalledOnce();
+    await expectNoAxeViolations(container);
+  });
+
+  it('keeps a button in value and hint apart from the action', async () => {
+    const onRoll = vi.fn();
+    const onMark = vi.fn();
+    const onChange = vi.fn();
+    const { container } = render(
+      <Stat
+        label="Initiative"
+        value={<Button onClick={onRoll}>+12</Button>}
+        hint={<Button onClick={onMark}>Advantage</Button>}
+        action={
+          <IconButton label="Change Initiative" tooltip={false} icon={<Pencil aria-hidden />} onClick={onChange} />
+        }
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: '+12' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Advantage' }));
+
+    expect(onRoll).toHaveBeenCalledOnce();
+    expect(onMark).toHaveBeenCalledOnce();
+    expect(onChange).not.toHaveBeenCalled();
     await expectNoAxeViolations(container);
   });
 });

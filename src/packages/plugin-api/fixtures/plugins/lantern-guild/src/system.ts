@@ -7,6 +7,8 @@ import {
   type OpenChoice,
   openChoices,
   pickedIds,
+  type RollCircumstance,
+  type RollDescription,
   type StepOptions,
 } from '@lorewyrm/plugin-api';
 
@@ -575,27 +577,163 @@ const requiredEntries: Partial<Record<string, { prefix: string; en: string; de: 
   calling: { prefix: 'lantern-guild:calling:', en: 'Choose a calling.', de: 'Wähle eine Berufung.' },
 };
 
-export default definePlugin({
-  deriveStats(character) {
-    const values = { ...character.values };
-    for (const [key, selection] of Object.entries(character.choices)) {
-      if (key.endsWith('#gifts')) {
-        for (const [target, bonus] of Object.entries(selection.assign ?? {})) {
-          values[target] = (values[target] ?? 0) + bonus;
-        }
+const abilities = ['lamp', 'rope', 'song'];
+
+function sheetValues(character: CharacterDraft): Record<string, number> {
+  const values = { ...character.values };
+  for (const [key, selection] of Object.entries(character.choices)) {
+    if (key.endsWith('#gifts')) {
+      for (const [target, bonus] of Object.entries(selection.assign ?? {})) {
+        values[target] = (values[target] ?? 0) + bonus;
       }
     }
-    const path = pathOf(character);
-    if (path) {
-      values['passive.watch'] = 10 + (values.wit ?? 0);
-      values['passive.hearing'] = 10 + (values.voice ?? 0);
-      values['passive.nose'] = 10 + (values.grit ?? 0);
+  }
+  const overrides = character.play?.overrides ?? {};
+  const current = (key: string): number | undefined => overrides[key] ?? values[key];
+  const path = pathOf(character);
+  if (path) {
+    values['passive.watch'] = 10 + (values.wit ?? 0);
+    values['passive.hearing'] = 10 + (values.voice ?? 0);
+    values['passive.nose'] = 10 + (values.grit ?? 0);
+    values.readiness = (current('nerve') ?? 0) + 1;
+    values.horn = (current('voice') ?? 0) + 2;
+  }
+  if (path === warden) {
+    values['senses.dusk'] = 60;
+    values['senses.stone'] = 30;
+  }
+  for (const ability of abilities) {
+    const score = current(ability);
+    if (score !== undefined) {
+      values[`${ability}Modifier`] = score - 2;
     }
-    if (path === warden) {
-      values['senses.dusk'] = 60;
-      values['senses.stone'] = 30;
-    }
-    return { values };
+  }
+  return values;
+}
+
+type Words = { en: string; de: string };
+
+type Circumstance = { tone: RollCircumstance['tone']; reason: Words };
+
+const circumstanceNames: Record<RollCircumstance['tone'], { label: Words; short: Words }> = {
+  favorable: { label: { en: 'Advantage', de: 'Vorteil' }, short: { en: 'A', de: 'V' } },
+  unfavorable: { label: { en: 'Disadvantage', de: 'Nachteil' }, short: { en: 'D', de: 'N' } },
+  impossible: { label: { en: 'Not possible', de: 'Nicht möglich' }, short: { en: '—', de: '—' } },
+};
+
+type GuildRoll = {
+  id: string;
+  type: 'check' | 'save';
+  value: string;
+  label: Words;
+  bonus?: number;
+  circumstance?: Circumstance;
+};
+
+const guildRolls: GuildRoll[] = [
+  { id: 'check-lamp', type: 'check', value: 'lampModifier', label: { en: 'Lamp check', de: 'Lampenprobe' } },
+  {
+    id: 'save-lamp',
+    type: 'save',
+    value: 'lampModifier',
+    label: { en: 'Lamp save', de: 'Lampenrettung' },
+    bonus: 2,
+    circumstance: {
+      tone: 'favorable',
+      reason: { en: 'You know your own flame.', de: 'Du kennst deine eigene Flamme.' },
+    },
+  },
+  { id: 'skill-wicks', type: 'check', value: 'lampModifier', label: { en: 'Wick reading', de: 'Dochtlesen' } },
+  {
+    id: 'check-rope',
+    type: 'check',
+    value: 'ropeModifier',
+    label: { en: 'Ropework check', de: 'Seilprobe' },
+    circumstance: {
+      tone: 'unfavorable',
+      reason: { en: 'Your hands are stiff from the frost.', de: 'Deine Hände sind vom Frost steif.' },
+    },
+  },
+  { id: 'save-rope', type: 'save', value: 'ropeModifier', label: { en: 'Ropework save', de: 'Seilrettung' } },
+  {
+    id: 'skill-knots',
+    type: 'check',
+    value: 'ropeModifier',
+    label: { en: 'Knot tying', de: 'Knotenkunde' },
+    circumstance: {
+      tone: 'impossible',
+      reason: { en: 'You have no rope left.', de: 'Du hast kein Seil mehr.' },
+    },
+  },
+  {
+    id: 'check-song',
+    type: 'check',
+    value: 'songModifier',
+    label: { en: 'Watch song check', de: 'Wachliedprobe' },
+    circumstance: {
+      tone: 'impossible',
+      reason: { en: 'Your voice is gone until dawn.', de: 'Deine Stimme ist bis zum Morgen weg.' },
+    },
+  },
+  {
+    id: 'save-song',
+    type: 'save',
+    value: 'songModifier',
+    label: { en: 'Watch song save', de: 'Wachliedrettung' },
+    bonus: 2,
+  },
+  {
+    id: 'skill-calls',
+    type: 'check',
+    value: 'songModifier',
+    label: { en: 'Calling the hours', de: 'Stundenruf' },
+    circumstance: {
+      tone: 'unfavorable',
+      reason: { en: 'The harbour wind drowns you out.', de: 'Der Hafenwind übertönt dich.' },
+    },
+  },
+  {
+    id: 'readiness',
+    type: 'check',
+    value: 'readiness',
+    label: { en: 'Readiness', de: 'Bereitschaft' },
+    circumstance: {
+      tone: 'favorable',
+      reason: { en: 'You sleep with your boots on.', de: 'Du schläfst in Stiefeln.' },
+    },
+  },
+  { id: 'horn', type: 'check', value: 'horn', label: { en: 'Signal horn', de: 'Signalhorn' } },
+];
+
+const favouredDice: Partial<Record<RollCircumstance['tone'], string>> = {
+  favorable: '2d20kh1',
+  unfavorable: '2d20kl1',
+};
+
+function circumstanceOf({ tone, reason }: Circumstance, host: HostApiV1): RollCircumstance {
+  const { label, short } = circumstanceNames[tone];
+  return { tone, label: host.localize(label), short: host.localize(short), reason: host.localize(reason) };
+}
+
+function describedRoll(roll: GuildRoll, value: number, host: HostApiV1): RollDescription {
+  const modifier = value + (roll.bonus ?? 0);
+  const die = (roll.circumstance && favouredDice[roll.circumstance.tone]) ?? '1d20';
+  const dice = modifier === 0 ? die : `${die}${modifier > 0 ? '+' : ''}${modifier}`;
+  return {
+    id: roll.id,
+    type: roll.type,
+    label: host.localize(roll.label),
+    modifier,
+    dice,
+    text: dice,
+    ...(roll.bonus ? { proficiency: 'proficient' as const } : {}),
+    ...(roll.circumstance ? { circumstance: circumstanceOf(roll.circumstance, host) } : {}),
+  };
+}
+
+export default definePlugin({
+  deriveStats(character) {
+    return { values: sheetValues(character) };
   },
 
   resolveRoll(request, host) {
@@ -613,7 +751,16 @@ export default definePlugin({
     };
   },
 
-  describeRolls: () => [],
+  describeRolls({ character, rolls }, host) {
+    if (rolls || !character) {
+      return [];
+    }
+    const values = { ...sheetValues(character), ...character.play?.overrides };
+    return guildRolls.flatMap((roll) => {
+      const value = values[roll.value];
+      return value === undefined ? [] : [describedRoll(roll, value, host)];
+    });
+  },
 
   options({ step, character }, host): StepOptions {
     const open = openChoices(character, (id) => host.entries.get<Entry>(id));

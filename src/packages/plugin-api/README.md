@@ -272,6 +272,31 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
 - `alternative: true` on a roll in `damage` says that it replaces the first damage instead of adding to it, such as a weapon held in both
   hands. Name it with its `label`.
 
+## Rolls from the sheet
+
+A value of the sheet has a button that rolls it when its field names one of the character's own rolls of `describeRolls`:
+
+| Widget | Field | The button |
+|---|---|---|
+| `number`, `stat` | `roll` | Rolls the card |
+| `ability` | `roll` | Rolls the ability itself |
+| `ability` | `rolls` | Rolls each saving throw and skill in the block |
+
+```json
+{ "id": "nerve", "widget": "ability", "bind": "values.nerve", "roll": "check-nerve", "rolls": ["save-nerve"] }
+```
+
+- The app never guesses a roll from a key or a number. A value without `roll` or `rolls` stays text, and so does one whose roll is unknown, has no
+  `dice` or has a type the app does not roll itself, such as `roll-under`. It rolls `attack`, `check`, `save` and `damage`.
+- The button stands in the place of the number when the `modifier` of the roll is that number, and beside it otherwise.
+  The score of a `stat` with a `<key>Modifier` always stays. There the button takes the place of that modifier when it is the same
+  number.
+- `circumstance` of the roll shows its mark at the button. `impossible` removes the button and keeps the reason.
+- The result is named after the value. A saving throw of an ability (`type: "save"`) and its own roll are named after the ability, a skill by the
+  `label` of the roll, a card by its own label.
+- `describeRolls` has to respect `play.overrides`. The app puts a value changed by hand only into the result of `deriveStats`, so a roll that is
+  computed from the unchanged value rolls the old bonus.
+
 ## Print
 
 `sheet.print` lays out the printed character sheet: pages of blocks with parts of the kinds `fields`, `ability`, `attacks`, `entries`, `checks`,

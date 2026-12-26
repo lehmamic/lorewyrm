@@ -1,5 +1,13 @@
 import { css, styled } from 'next-yak';
 
+const aboveAction = css`
+  & button,
+  & a {
+    position: relative;
+    z-index: 1;
+  }
+`;
+
 export const StatRoot = styled.div<{ $hasAction: boolean }>`
   position: relative;
   isolation: isolate;
@@ -21,11 +29,11 @@ export const StatRoot = styled.div<{ $hasAction: boolean }>`
       grid-template-columns: var(--space-4) minmax(0, 1fr) var(--space-4);
       transition: var(--transition-colors);
 
-      &:has(button:hover:not(:disabled):not([aria-disabled='true']):not([data-state='open'])) {
+      &:has([data-stat-action] button:hover:not(:disabled):not([aria-disabled='true']):not([data-state='open'])) {
         border-color: var(--border-strong);
       }
 
-      &:has(button[data-state='open']) {
+      &:has([data-stat-action] button[data-state='open']) {
         border-color: var(--accent);
       }
     `}
@@ -54,11 +62,10 @@ export const StatLabel = styled.span<{ $hasAction: boolean }>`
     height: var(--icon-size-sm);
   }
 
-  /* A link in the label stays above the action, whose hit area covers the card. */
+  ${aboveAction};
+
   & button,
   & a {
-    position: relative;
-    z-index: 1;
     text-align: inherit;
   }
 
@@ -93,10 +100,22 @@ export const StatValue = styled.span<{ $hasAction: boolean; $length: number }>`
   line-height: var(--line-height-tight);
   overflow-wrap: anywhere;
 
+  ${aboveAction};
+
+  &:has(button) {
+    display: flex;
+    justify-content: center;
+  }
+
   ${({ $hasAction }) =>
     $hasAction &&
     css`
       grid-column: 2;
+
+      /* A control needs more room than a number and may use the empty column at the start. */
+      &:has(button) {
+        grid-column: 1 / 3;
+      }
     `}
 `;
 
@@ -108,6 +127,12 @@ export const StatHint = styled.span`
   color: var(--muted);
   font-size: var(--font-size-xs);
   overflow-wrap: anywhere;
+
+  ${aboveAction};
+
+  & button {
+    vertical-align: middle;
+  }
 `;
 
 export const StatAction = styled.span`

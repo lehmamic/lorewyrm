@@ -1,0 +1,8 @@
+{
+  "systemId": "lantern-guild",
+  "level": 1,
+  "values": { "nerve": 1, "wit": 1, "voice": 1, "lamp": 5, "rope": 0, "song": 12 },
+  "choices": {},
+  "entries": [{ "id": "lantern-guild:path:warden" }],
+  "play": { "overrides": { "lamp": 9, "readiness": 12 } }
+}

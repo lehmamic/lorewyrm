@@ -44,6 +44,8 @@ What the names do not say:
 
 - `FlowGraph` has its own entry point `@lorewyrm/design-system/flow-graph`, so that its libraries load on demand.
 - `Sheet` with `modal={false}` and `keepsFocus` on its content opens next to the work, takes no focus and stays open.
+- `Stat` takes a button or link in its label, value and hint. Each stays above the hit area of the `action`, which covers
+  the card.
 - `ToggleChipGroup` chooses several chips. With `type="single"` it chooses one, which cannot be taken back.
 - `ToolPanel` with `hidden` stays mounted.
 - `InfoPopover` explains a text or an icon (`icon` with `label`) on hover, and keeps it open after a click, tap or key. A button inside closes it

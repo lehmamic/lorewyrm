@@ -4,7 +4,7 @@ using DmTool.IntegrationTests.RulePlugins;
 
 namespace DmTool.IntegrationTests.Api;
 
-public sealed class CharacterImageApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class CharacterImageApiTests(SharedApi factory)
 {
     private const string Fights = "run { fights { fighters { name characterId avatarImageId } } }";
 

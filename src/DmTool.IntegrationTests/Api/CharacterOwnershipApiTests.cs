@@ -3,7 +3,7 @@ using DmTool.IntegrationTests.RulePlugins;
 
 namespace DmTool.IntegrationTests.Api;
 
-public sealed class CharacterOwnershipApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class CharacterOwnershipApiTests(SharedApi factory)
 {
     private const string Fields =
         """

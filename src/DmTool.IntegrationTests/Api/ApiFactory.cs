@@ -11,7 +11,7 @@ using MongoDB.Driver;
 
 namespace DmTool.IntegrationTests.Api;
 
-public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private string _serverConnectionString = string.Empty;
 
@@ -39,7 +39,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             AuthenticationSource = "admin",
         }.ToMongoUrl().Url;
 
-    public async ValueTask InitializeAsync()
+    public virtual async ValueTask InitializeAsync()
     {
         if (BundlePath == SystemsFolder && !File.Exists(Path.Combine(DndPluginDist, "manifest.json")))
         {

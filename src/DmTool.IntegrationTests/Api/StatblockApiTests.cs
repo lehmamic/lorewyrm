@@ -4,7 +4,7 @@ using DmTool.IntegrationTests.RulePlugins;
 
 namespace DmTool.IntegrationTests.Api;
 
-public sealed class StatblockApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class StatblockApiTests(SharedApi factory)
 {
     private const string CaveToad = "dnd-2024:monster:cave-toad";
 

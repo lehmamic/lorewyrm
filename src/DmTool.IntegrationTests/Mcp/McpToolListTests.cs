@@ -4,7 +4,7 @@ using DmTool.IntegrationTests.Compendium;
 
 namespace DmTool.IntegrationTests.Mcp;
 
-public sealed class McpToolListTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class McpToolListTests(SharedApi factory)
 {
     private static readonly string[] ReadTools =
     [

@@ -6,7 +6,7 @@ using DmTool.IntegrationTests.RulePlugins;
 
 namespace DmTool.IntegrationTests.Api;
 
-public sealed class ArticlesTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class ArticlesTests(SharedApi factory)
 {
     private const string ArticleFields = "id name category parentId status summary content viewerCanEdit references { field target { articleId name } }";
 

@@ -4,7 +4,7 @@ using DmTool.IntegrationTests.RulePlugins;
 
 namespace DmTool.IntegrationTests.Api;
 
-public sealed class SessionLogApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class SessionLogApiTests(SharedApi factory)
 {
     private const string Fields =
         "id kind text secret isReleased isSecretReleased viewerCanEdit author { displayName isViewer } character { name }";

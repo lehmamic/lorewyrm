@@ -4,7 +4,7 @@ using DmTool.IntegrationTests.Compendium;
 
 namespace DmTool.IntegrationTests.RulePlugins;
 
-public sealed class RollAndDifficultyApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class RollAndDifficultyApiTests(SharedApi factory)
 {
     private const string ResolvedRolls =
         """

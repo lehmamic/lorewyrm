@@ -2,10 +2,9 @@ import { useLingui } from '@lingui/react/macro';
 
 import { Field, Input } from '@lorewyrm/design-system';
 
+import { characterNameMaxLength } from '../../characters/character-name';
 import { nameError } from '../issues';
 import type { StepProps } from './step-props';
-
-const longestName = 120;
 
 export function NameField({
   state,
@@ -24,7 +23,7 @@ export function NameField({
       <Input
         ref={nameInputRef}
         value={state.name}
-        maxLength={longestName}
+        maxLength={characterNameMaxLength}
         autoComplete="off"
         onChange={(event) => dispatch({ type: 'rename', name: event.target.value })}
       />

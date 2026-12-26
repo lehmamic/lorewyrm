@@ -1,12 +1,13 @@
-# Give a character an avatar and a cover
+# Give a character a name, an avatar and a cover
 
-Whoever may edit a character gives it an avatar, shown round, and a cover behind the head of its page. Everybody who may see the character
-sees them.
+Whoever may edit a character gives it an avatar, shown round, and a cover, a strip at the top of its sheet, and changes its name. Everybody who may
+see the character sees them.
 In the Studio their own agent can also make them.
 
 ## Sub-features
 
 - `picture-upload` stores both pictures on `Save`, `Cancel` stores nothing.
+- `name-change` renames from the pen at the avatar, refuses an empty name, and an open level-up does not bring the old name back.
 - `picture-crop` cuts a square section of the avatar, chosen with sliders or by dragging.
 - `picture-shown` shows the avatar in lists, on the page, in the member list, in a fight and in the side panel, and the initials without one.
 - `picture-replace` lets the game master change the picture of a player.
@@ -22,11 +23,12 @@ In the Studio their own agent can also make them.
 
 ## How to get to it (user POV)
 
-- `Actions for <name>` on the card of a character or on its page, then `Avatar and cover…`.
+- `Actions for <name>` on the card of a character or on its page, then `Name, avatar and cover…`.
+- On the sheet, the pen `Edit name, avatar and cover` at the avatar.
 - `Choose avatar` or `Replace avatar`, then `Choose the section` with `Use section`, then `Save`. `Choose cover` has no section.
 - Cards in `My characters` and in `Characters` of a campaign, the page, `Members`, the tab `Initiative` of a session, the side panel that a
   fighter opens, and the article of an NPC with a character.
-- Studio: `Generate` next to each upload in `Avatar and cover`, then `Create picture`. The web app has upload only.
+- Studio: `Generate` next to each upload in `Name, avatar and cover`, then `Create picture`. The web app has upload only.
 
 ## Driving it with verify.ts
 
@@ -52,8 +54,8 @@ see in list "Characters" text ="BW"
 
 ```steps player
 click button "Actions for Bruna Wick"
-click menuitem "Avatar and cover…"
-upload in dialog "Avatar and cover" button "Choose avatar" "src/studio/build/icon.png"
+click menuitem "Name, avatar and cover…"
+upload in dialog "Name, avatar and cover" button "Choose avatar" "src/studio/build/icon.png"
 see dialog "Choose the section"
 settle
 fill slider "Zoom" "2"
@@ -68,16 +70,16 @@ see button "Use section"
 shot crop-phone
 size 1440 900
 click button "Use section"
-see in dialog "Avatar and cover" button "Replace avatar"
+see in dialog "Name, avatar and cover" button "Replace avatar"
 ```
 
 - **Cancel** stores nothing.
 
 ```steps player
-upload in dialog "Avatar and cover" button "Choose cover" "src/studio/build/icon.png"
-see in dialog "Avatar and cover" button "Replace cover"
-click in dialog "Avatar and cover" button "Cancel"
-gone dialog "Avatar and cover"
+upload in dialog "Name, avatar and cover" button "Choose cover" "src/studio/build/icon.png"
+see in dialog "Name, avatar and cover" button "Replace cover"
+click in dialog "Name, avatar and cover" button "Cancel"
+gone dialog "Name, avatar and cover"
 reload
 see in list "Characters" text ="BW"
 graphql { myCharacters { name images { avatarImageId coverImageId } } }
@@ -89,26 +91,26 @@ answer "\"coverImageId\": null"
 
 ```steps player
 click button "Actions for Bruna Wick"
-click menuitem "Avatar and cover…"
-upload in dialog "Avatar and cover" button "Choose avatar" "README.md"
+click menuitem "Name, avatar and cover…"
+upload in dialog "Name, avatar and cover" button "Choose avatar" "README.md"
 see first text ="The image could not be uploaded"
-see in dialog "Avatar and cover" button "Choose avatar"
-upload in dialog "Avatar and cover" button "Choose avatar" "src/studio/build/icon.png"
+see in dialog "Name, avatar and cover" button "Choose avatar"
+upload in dialog "Name, avatar and cover" button "Choose avatar" "src/studio/build/icon.png"
 see dialog "Choose the section"
 settle
 fill slider "Zoom" "2"
 drag in dialog "Choose the section" presentation by 1000 1000
 value slider "Horizontal position" "0"
 click button "Use section"
-see in dialog "Avatar and cover" button "Replace avatar"
-upload in dialog "Avatar and cover" button "Choose cover" "src/studio/build/icon.png"
-see in dialog "Avatar and cover" button "Replace cover"
-upload in dialog "Avatar and cover" button "Replace cover" "README.md"
+see in dialog "Name, avatar and cover" button "Replace avatar"
+upload in dialog "Name, avatar and cover" button "Choose cover" "src/studio/build/icon.png"
+see in dialog "Name, avatar and cover" button "Replace cover"
+upload in dialog "Name, avatar and cover" button "Replace cover" "README.md"
 see first text ="The image could not be uploaded"
 settle
 shot dialog
-click in dialog "Avatar and cover" button "Save"
-gone dialog "Avatar and cover"
+click in dialog "Name, avatar and cover" button "Save"
+gone dialog "Name, avatar and cover"
 reload
 see link ="Bruna Wick"
 graphql { myCharacters { id name images { avatarImageId coverImageId } } }
@@ -131,6 +133,42 @@ size 375 812
 see h1 "Bruna Wick"
 shot head-phone
 size 1440 900
+```
+
+- **The name,** from the pen at the avatar. An empty one is refused at the field. A level-up that is open keeps neither the old name when it
+  is saved nor when it is discarded.
+
+```steps player
+click button "Level up"
+see h1 "Level up"
+gone textbox "Character name"
+click radio /^Average/
+click button ="Next"
+see h2 ="Features"
+see text ="Saved"
+settle
+goto /characters/<bruna>
+see h1 "Bruna Wick"
+click button "Edit name, avatar and cover"
+fill in dialog "Name, avatar and cover" textbox "Character name" ""
+click in dialog "Name, avatar and cover" button "Save"
+see text "Give the character a name."
+fill in dialog "Name, avatar and cover" textbox "Character name" "Bruna Wickham"
+click in dialog "Name, avatar and cover" button "Save"
+gone dialog "Name, avatar and cover"
+see h1 "Bruna Wickham"
+click button "Discard"
+gone button "Discard"
+reload
+see h1 "Bruna Wickham"
+graphql query { character(id: "<bruna>") { name } }
+answer "Bruna Wickham"
+shot renamed
+click button "Edit name, avatar and cover"
+fill in dialog "Name, avatar and cover" textbox "Character name" "Bruna Wick"
+click in dialog "Name, avatar and cover" button "Save"
+gone dialog "Name, avatar and cover"
+see h1 "Bruna Wick"
 ```
 
 - **The game master sees them** in the list, the members, a fight and the side panel.
@@ -176,12 +214,12 @@ shot side-panel
 ```steps gm
 click in navigation "Campaign modes" link "Characters"
 click button "Actions for Bruna Wick"
-click menuitem "Avatar and cover…"
-upload in dialog "Avatar and cover" button "Replace avatar" "src/web/public/apple-touch-icon.png"
+click menuitem "Name, avatar and cover…"
+upload in dialog "Name, avatar and cover" button "Replace avatar" "src/web/public/apple-touch-icon.png"
 see dialog "Choose the section"
 click button "Use section"
-click in dialog "Avatar and cover" button "Save"
-gone dialog "Avatar and cover"
+click in dialog "Name, avatar and cover" button "Save"
+gone dialog "Name, avatar and cover"
 reload
 graphql query { character(id: "<bruna>") { images { avatarImageId coverImageId } } }
 keep replaced character images avatarImageId
@@ -217,10 +255,10 @@ click link ="Bruna Wick"
 picture main "180x180 <replaced>"
 picture main "1024x1024 <cover>"
 click button "Actions for Bruna Wick"
-click menuitem "Avatar and cover…"
-click in dialog "Avatar and cover" button "Remove avatar"
-click in dialog "Avatar and cover" button "Save"
-gone dialog "Avatar and cover"
+click menuitem "Name, avatar and cover…"
+click in dialog "Name, avatar and cover" button "Remove avatar"
+click in dialog "Name, avatar and cover" button "Save"
+gone dialog "Name, avatar and cover"
 reload
 see h1 "Bruna Wick"
 see text ="BW"
@@ -278,11 +316,11 @@ mcp delete_encounter {"encounterId":"<ambush>"}
 ```steps player
 reload
 click button "Actions for Bruna Wick"
-click menuitem "Avatar and cover…"
-click in dialog "Avatar and cover" button "Remove avatar"
-click in dialog "Avatar and cover" button "Remove cover"
-click in dialog "Avatar and cover" button "Save"
-gone dialog "Avatar and cover"
+click menuitem "Name, avatar and cover…"
+click in dialog "Name, avatar and cover" button "Remove avatar"
+click in dialog "Name, avatar and cover" button "Remove cover"
+click in dialog "Name, avatar and cover" button "Save"
+gone dialog "Name, avatar and cover"
 reload
 see h1 "Bruna Wick"
 see text ="BW"
@@ -308,11 +346,11 @@ see h1 "Campaigns"
 signin
 goto /characters
 click button "Actions for Bruna Wick"
-click menuitem "Avatar and cover…"
-see in dialog "Avatar and cover" button "Choose avatar"
-see in dialog "Avatar and cover" button "Choose cover"
+click menuitem "Name, avatar and cover…"
+see in dialog "Name, avatar and cover" button "Choose avatar"
+see in dialog "Name, avatar and cover" button "Choose cover"
 gone button /^Generate/
-click in dialog "Avatar and cover" button "Cancel"
+click in dialog "Name, avatar and cover" button "Cancel"
 ```
 
 - **A character to generate for,** an unfinished one with a class, a background, a species and a description.
@@ -358,8 +396,8 @@ keep mira myCharacters "Mira Fen" id
 
 ```steps player on studio
 click button "Actions for Mira Fen"
-click menuitem "Avatar and cover…"
-see in dialog "Avatar and cover" button "Generate cover"
+click menuitem "Name, avatar and cover…"
+see in dialog "Name, avatar and cover" button "Generate cover"
 click button "Generate avatar"
 value textbox "Prompt" /Name: Mira Fen[\s\S]*Class: Wizard[\s\S]*Background: Sage[\s\S]*Species: Elf[\s\S]*Level: 1[\s\S]*Silver braids[\s\S]*lamp keepers/
 see text "Codex makes the picture."
@@ -391,7 +429,7 @@ see text "The agent is making the picture."
 click in dialog "Generate avatar" button "Close"
 gone dialog "Generate avatar"
 click button "Actions for Mira Fen"
-click menuitem "Avatar and cover…"
+click menuitem "Name, avatar and cover…"
 click button "Generate avatar"
 fill textbox "Prompt" "A ferry guide [used-up]"
 ```
@@ -457,8 +495,8 @@ see button "Accept"
 shot kept-after-failure-phone
 size 1440 900
 click button "Discard"
-see in dialog "Avatar and cover" button "Choose avatar"
-see in dialog "Avatar and cover" button "Choose cover"
+see in dialog "Name, avatar and cover" button "Choose avatar"
+see in dialog "Name, avatar and cover" button "Choose cover"
 ```
 
 - **Accept takes the way of an upload.** The avatar goes to the section, the cover is uploaded at once, and the character changes with `Save`.
@@ -475,7 +513,7 @@ see img "Generated avatar"
 click button "Accept"
 see dialog "Choose the section"
 click button "Use section"
-see in dialog "Avatar and cover" button "Replace avatar"
+see in dialog "Name, avatar and cover" button "Replace avatar"
 click button "Generate cover"
 value textbox "Prompt" /^A wide cover picture/
 click button "Create picture"
@@ -489,13 +527,13 @@ uncut img "Generated cover"
 shot preview-cover-phone
 size 1440 900
 click button "Accept"
-see in dialog "Avatar and cover" button "Replace cover"
+see in dialog "Name, avatar and cover" button "Replace cover"
 graphql query { character(id: "<mira>") { images { avatarImageId coverImageId } } }
 answer "\"avatarImageId\": null"
 answer "\"coverImageId\": null"
 shot accepted
-click in dialog "Avatar and cover" button "Save"
-gone dialog "Avatar and cover"
+click in dialog "Name, avatar and cover" button "Save"
+gone dialog "Name, avatar and cover"
 reload
 graphql query { character(id: "<mira>") { images { avatarImageId coverImageId } } }
 lacks "null"
@@ -522,7 +560,7 @@ settle
 reload
 see text "Owes the ferryman nine wicks."
 click button "Actions for Bruna Wick"
-click menuitem "Avatar and cover…"
+click menuitem "Name, avatar and cover…"
 click button "Generate avatar"
 value textbox "Prompt" /Name: Bruna Wick/
 click button "Create picture"
@@ -531,7 +569,7 @@ prompt
 answer "Name: Bruna Wick"
 lacks "ferryman"
 click button "Discard"
-click in dialog "Avatar and cover" button "Cancel"
+click in dialog "Name, avatar and cover" button "Cancel"
 click button "Edit notes"
 fill textbox "Notes" ""
 click button ="Save"
@@ -547,7 +585,7 @@ click switch "Use Codex"
 settle
 goto /characters
 click button "Actions for Bruna Wick"
-click menuitem "Avatar and cover…"
+click menuitem "Name, avatar and cover…"
 click button "Generate avatar"
 see text "Codex can make pictures, but it is switched off. Switch it on under Settings > Agent."
 disabled button "Create picture"
@@ -557,18 +595,18 @@ see text "Codex can make pictures, but it is switched off."
 shot unavailable-phone
 size 1440 900
 click button "Back"
-click in dialog "Avatar and cover" button "Cancel"
+click in dialog "Name, avatar and cover" button "Cancel"
 goto /settings/agent
 click switch "Use Codex"
 settle
 goto /characters
 click button "Actions for Bruna Wick"
-click menuitem "Avatar and cover…"
+click menuitem "Name, avatar and cover…"
 click button "Generate avatar"
 see text "Codex makes the picture."
 gone text "it is switched off"
 click button "Back"
-click in dialog "Avatar and cover" button "Cancel"
+click in dialog "Name, avatar and cover" button "Cancel"
 ```
 
 - **The character of an NPC.** While the article is not published the prompt says nothing about it, then its name and appearance.
@@ -606,7 +644,7 @@ settle
 click in main link ="Old Sallow"
 see h1 "Old Sallow"
 click button "Actions for Old Sallow"
-click menuitem "Avatar and cover…"
+click menuitem "Name, avatar and cover…"
 click button "Generate avatar"
 value textbox "Prompt" "A portrait of this character from a tabletop role-playing game."
 click button "Create picture"
@@ -621,7 +659,7 @@ lacks "Sallow"
 lacks "lantern pole"
 lacks "lamp oil"
 click button "Discard"
-click in dialog "Avatar and cover" button "Cancel"
+click in dialog "Name, avatar and cover" button "Cancel"
 click link "Back to the NPC"
 see h2 "Old Sallow"
 click button ="Publish"
@@ -632,7 +670,7 @@ see h1 "Create a character"
 click in main link ="Old Sallow"
 see h1 "Old Sallow"
 click button "Actions for Old Sallow"
-click menuitem "Avatar and cover…"
+click menuitem "Name, avatar and cover…"
 click button "Generate avatar"
 value textbox "Prompt" /Name: Old Sallow[\s\S]*yellow scarf/
 click button "Create picture"
@@ -645,7 +683,7 @@ lacks "Sage"
 lacks "Level"
 lacks "lamp oil"
 click button "Discard"
-click in dialog "Avatar and cover" button "Cancel"
+click in dialog "Name, avatar and cover" button "Cancel"
 click link "Back to the NPC"
 see h2 "Old Sallow"
 click in complementary "Details" button "Delete"

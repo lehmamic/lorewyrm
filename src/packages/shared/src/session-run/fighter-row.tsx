@@ -15,6 +15,8 @@ import {
 } from '@lorewyrm/design-system';
 
 import { ConditionMarks } from '../character-sheet/condition-marks';
+import type { ConditionRemoval } from '../character-sheet/condition-removal';
+import { useUndoToast } from '../feedback/use-undo-toast';
 import { useCoverUrl } from '../images/image-url-context';
 import type { EntryRef } from '../links/entry-ref';
 import { EntryRefLink } from '../links/entry-ref-link';
@@ -82,6 +84,16 @@ export function FighterRow({ fighter, label, reference, round, rules, onChange, 
   const avatarUrl = useCoverUrl(fighter.avatarImageId);
   const limitOf = (max: number | null) => max ?? Number.MAX_SAFE_INTEGER;
   useLoadRuleEntries(fighter.conditions.map(({ entryId }) => entryId));
+  const showUndo = useUndoToast();
+  const setCondition = (entryId: string, level: number) =>
+    onChange(id, (current) =>
+      withCondition({ ...current, conditions: currentConditions(current, rules) }, entryId, level),
+    );
+  const removeWithUndo = ({ title, entryIds }: ConditionRemoval) => {
+    const removed = currentConditions(fighter, rules).filter(({ entryId }) => entryIds.includes(entryId));
+    entryIds.forEach((entryId) => setCondition(entryId, 0));
+    showUndo({ title, onUndo: () => removed.forEach(({ entryId, level }) => setCondition(entryId, level)) });
+  };
 
   return (
     <FighterRoot aria-label={label}>
@@ -156,11 +168,8 @@ export function FighterRow({ fighter, label, reference, round, rules, onChange, 
                   label={t`Conditions of ${label}`}
                   active={currentConditions(fighter, rules)}
                   catalog={rules.conditions}
-                  onChange={(entryId, level) =>
-                    onChange(id, (current) =>
-                      withCondition({ ...current, conditions: currentConditions(current, rules) }, entryId, level),
-                    )
-                  }
+                  onChange={setCondition}
+                  onRemove={removeWithUndo}
                 />
               </FighterConditions>
             )}

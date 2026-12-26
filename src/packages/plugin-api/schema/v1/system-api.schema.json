@@ -1485,7 +1485,7 @@
       }
     },
     "SheetHeader": {
-      "description": "Places sections of this sheet in the header above all others. Each value is the id of a section. A placed section ignores its area, cannot be on a tab and takes one place only. API 1.20.",
+      "description": "Places sections of this sheet in the header above all others. Each place names the id of a section. A section in the header ignores its area, cannot be on a tab and takes one place only. API 1.20.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
@@ -1509,8 +1509,77 @@
           "minItems": 1,
           "maxItems": 4,
           "description": "The most important values, conditions and toggles."
+        },
+        "layout": { "$ref": "#/$defs/HeaderLayout" }
+      }
+    },
+    "HeaderLayout": {
+      "description": "Rows of columns of blocks. What the layout does not name is missing from the header, only the name of the character and its menu are always there. API 1.26.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rows"],
+      "properties": {
+        "rows": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/HeaderRow" },
+          "minItems": 1,
+          "maxItems": 6,
+          "description": "From top to bottom."
+        },
+        "compact": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Slug" },
+          "minItems": 1,
+          "description": "The ids of all columns, in their order for small screens."
         }
       }
+    },
+    "HeaderRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["columns"],
+      "properties": {
+        "columns": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/HeaderColumn" },
+          "minItems": 1,
+          "maxItems": 4,
+          "description": "From left to right."
+        }
+      }
+    },
+    "HeaderColumn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "blocks"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "width": { "enum": ["narrow", "normal", "wide"], "description": "Default normal." },
+        "blocks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/HeaderBlock" },
+          "minItems": 1,
+          "maxItems": 8,
+          "description": "From top to bottom. An avatar with other blocks in its column stands to their left; when the head has one column, beside the first of them only."
+        }
+      }
+    },
+    "HeaderBlock": {
+      "description": "A section of the sheet or a part of the app.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["section"],
+          "properties": { "section": { "$ref": "#/$defs/Slug" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["part"],
+          "properties": { "part": { "enum": ["avatar", "name", "status", "rests", "hitPoints"] } }
+        }
+      ]
     },
     "SheetRest": {
       "description": "A rest, applied by the app to the play values without the plugin.",

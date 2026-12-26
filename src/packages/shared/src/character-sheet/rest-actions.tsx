@@ -24,6 +24,7 @@ import { OfferList, OfferRow, RestBar, RestRoot } from './rest-actions.styled';
 import { RestDialog } from './rest-dialog';
 import { diceLeft, restPatch } from './rest-patch';
 import { type SheetPlay, useSheetPlay } from './sheet-play';
+import { useDieLabel } from './use-die-label';
 
 type RestActionsProps = { pack: PluginPack; character: CharacterDraft; stats: DerivedStats };
 
@@ -105,6 +106,7 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
   const { t } = useLingui();
   const localize = useLocalize();
   const [asked, setAsked] = useState<SheetRest | null>(null);
+  const dieLabel = useDieLabel();
   const rests = pack.sheet?.rests;
   const changes = useChoiceChanges();
   const changeButton = useRef<HTMLButtonElement>(null);
@@ -182,7 +184,7 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
           label={localize(asked.label)}
           description={asked.description && localize(asked.description)}
           diceLabel={valueLabel(pack, asked.spend.resource, localize)}
-          sides={stats.values[asked.spend.sides] ?? 0}
+          die={dieLabel(stats.values[asked.spend.sides])}
           left={diceLeft(asked, stats, character.play ?? {})}
           onRest={(dice) => take(asked, dice)}
           onClose={() => setAsked(null)}

@@ -33,7 +33,7 @@ import {
   SheetStart,
   TabsScroller,
 } from './character-sheet.styled';
-import { CharacterHeader } from './header/character-header';
+import { CharacterSheetHead } from './header/character-sheet-head';
 import { RestActions } from './rest-actions';
 import { sheetColumnsWidth } from './sheet-columns-width';
 import { usedEntries } from './sheet-content';
@@ -156,12 +156,20 @@ export function CharacterSheet({
     </SheetMain>
   );
 
-  const rests = <RestActions pack={pack} character={character} stats={data.stats} />;
-
   return (
     <ActionFilterProvider value={filterState}>
       <PluginDisplay theme={pack.theme}>
         <SheetRoot ref={rootRef}>
+          {placed && (
+            <CharacterSheetHead
+              header={placed}
+              level={headingLevel}
+              pack={pack}
+              pluginId={pluginId}
+              character={character}
+              data={data}
+            />
+          )}
           {data.hasFailed && (
             <Alert
               tone={Tone.Warning}
@@ -176,19 +184,7 @@ export function CharacterSheet({
               description={t`They may be missing here. Check your connection and reload the page.`}
             />
           )}
-          {placed ? (
-            <CharacterHeader
-              header={placed}
-              level={headingLevel}
-              rests={rests}
-              pack={pack}
-              pluginId={pluginId}
-              character={character}
-              data={data}
-            />
-          ) : (
-            rests
-          )}
+          {!placed && <RestActions pack={pack} character={character} stats={data.stats} />}
           {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
           {start.length > 0 || hasStartTab ? (
             <SheetColumns $hasStartTab={hasStartTab}>

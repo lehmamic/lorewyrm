@@ -1,6 +1,14 @@
-import type { PluginPack, SheetField, SheetHeader, SheetSection } from '@lorewyrm/plugin-api';
+import {
+  type HeaderLayout,
+  layoutSectionIds,
+  type PluginPack,
+  type SheetField,
+  type SheetHeader,
+  type SheetSection,
+} from '@lorewyrm/plugin-api';
 
 import { type SheetContent, shownFields } from '../sheet-content';
+import { layoutOf } from './layout-of';
 
 export type PlacedHitPoints = { section: SheetSection; field: SheetField; others: SheetField[] };
 
@@ -9,13 +17,15 @@ export type PlacedHeader = {
   progress?: SheetSection;
   hitPoints?: PlacedHitPoints;
   atZero?: SheetSection;
-  core: SheetSection[];
+  layout: HeaderLayout;
+  sections: SheetSection[];
 };
 
 type Sheet = NonNullable<PluginPack['sheet']>;
 
 export function placedSectionIds(header: SheetHeader | undefined): string[] {
-  return Object.values(header ?? {}).flat();
+  const { layout, ...places }: SheetHeader = header ?? {};
+  return [...Object.values(places).flat(), ...(layout ? layoutSectionIds(layout) : [])];
 }
 
 function hitPointsIn(section: SheetSection | undefined, content: SheetContent): PlacedHitPoints | undefined {
@@ -38,11 +48,12 @@ export function placeSections(
   const progress = sectionOf(header.progress);
   const hitPoints = hitPointsIn(sectionOf(header.hitPoints), content);
   const atZero = hitPoints && sectionOf(header.atZero);
-  const core = (header.core ?? []).flatMap((id) => sectionOf(id) ?? []);
-  const placed = [identity, progress, hitPoints?.section, atZero, ...core];
+  const layout = layoutOf(header);
+  const sections = layoutSectionIds(layout).flatMap((id) => sectionOf(id) ?? []);
+  const placed = [identity, progress, hitPoints?.section, atZero, ...sections];
 
   return {
-    header: { identity, progress, hitPoints, atZero, core },
+    header: { identity, progress, hitPoints, atZero, layout, sections },
     others: shown.filter((section) => !placed.includes(section)),
   };
 }

@@ -36,15 +36,15 @@ export const TagRoot = styled.span<{ $tone: Tone }>`
   }
 `;
 
-export const TagLabel = styled.span`
+export const TagLabel = styled.span<{ $isWrapping: boolean }>`
   min-width: 0;
   overflow: hidden;
+  overflow-wrap: anywhere;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: ${({ $isWrapping }) => ($isWrapping ? 'normal' : 'nowrap')};
 
   &:has(> button, > a) {
     overflow: visible;
-    overflow-wrap: anywhere;
     white-space: normal;
   }
 `;

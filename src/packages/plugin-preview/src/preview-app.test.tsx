@@ -32,6 +32,19 @@ function twoMice() {
 }
 
 describe('the preview page', () => {
+  it('shows placeholders for the parts of the app in the head of the sheet', async () => {
+    const loaded = fixturePackage('mausritter');
+    const { pack } = loaded.bundle;
+    const sheet = { ...pack.sheet!, header: {} };
+    await renderPreview({ state: buildOf({ ...loaded, bundle: { ...loaded.bundle, pack: { ...pack, sheet } } }) });
+    await ready();
+
+    expect(screen.getByText('Character name')).toBeInTheDocument();
+    expect(screen.getByText('Player')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Actions' })).toBeDisabled();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
   it('shows the character sheet of the plugin and plays it without storing anything', async () => {
     const stored = vi.spyOn(Storage.prototype, 'setItem');
     const user = userEvent.setup();
@@ -125,10 +138,11 @@ describe('the preview page', () => {
     await send(buildOf({ ...loaded, revision: 2 }));
     const spinner = await screen.findByRole('status', { name: 'Loading the character sheet' });
 
-    expect(spinner.closest('[style*="min-height"]')).toHaveStyle({ minHeight: '900px' });
+    const place = spinner.closest<HTMLElement>('[style*="min-height"]')!;
+    expect(place).toHaveStyle({ minHeight: '900px' });
     answer();
     await ready();
-    expect(screen.getByRole('main').querySelector('[style*="min-height"]')).toBeNull();
+    expect(place.style.minHeight).toBe('');
   });
 
   it('offers a choice of characters and keeps it in the address', async () => {

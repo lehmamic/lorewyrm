@@ -276,6 +276,9 @@ type Mutation {
   "Changes one choice of a finished character that its rule plugin marks as changeable at a rest, checked as at its creation."
   changeCharacterChoice(input: ChangeCharacterChoiceInput!): ChangeCharacterChoicePayload!
     @cost(weight: "10")
+  "Changes several choices of a finished character at once, checked as at its creation. All are stored or none."
+  changeCharacterChoices(input: ChangeCharacterChoicesInput!): ChangeCharacterChoicesPayload!
+    @cost(weight: "10")
   addCharacterAddition(input: AddCharacterAdditionInput!): AddCharacterAdditionPayload!
     @cost(weight: "10")
   removeCharacterAddition(input: RemoveCharacterAdditionInput!): RemoveCharacterAdditionPayload!
@@ -741,6 +744,11 @@ type ChangeCharacterAliasesPayload {
 type ChangeCharacterChoicePayload {
   character: Character
   errors: [ChangeCharacterChoiceError!]
+}
+
+type ChangeCharacterChoicesPayload {
+  character: Character
+  errors: [ChangeCharacterChoicesError!]
 }
 
 type ChangeCharacterImagesPayload {
@@ -2228,6 +2236,8 @@ union ChangeCharacterAliasesError = ValidationError
 
 union ChangeCharacterChoiceError = ValidationError
 
+union ChangeCharacterChoicesError = ValidationError
+
 union ChangeCharacterImagesError = ValidationError
 
 union ChangeCharacterNameError = ValidationError
@@ -2528,6 +2538,12 @@ input ChangeCharacterChoiceInput {
   locale: String! = "en"
 }
 
+input ChangeCharacterChoicesInput {
+  id: ID!
+  changes: [ChoiceChangeInput!]!
+  locale: String! = "en"
+}
+
 input ChangeCharacterImagesInput {
   id: ID!
   images: CharacterImagesInput!
@@ -2612,6 +2628,13 @@ input ChangeWorldMemberRoleInput {
 input CharacterImagesInput {
   avatarImageId: UUID
   coverImageId: UUID
+}
+
+input ChoiceChangeInput {
+  "Key of the choice in the choices of the character, such as create#watchword."
+  key: String!
+  "JSON, ChoiceSelection of the plugin API. Without it, the choice is removed."
+  selection: String
 }
 
 input ClearSessionDateInput {

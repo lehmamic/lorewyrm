@@ -75,6 +75,10 @@ msgstr "{count, plural, one {# entry has different rules in two books} other {# 
 msgid "{count, plural, one {# more in the digital sheet} other {# more in the digital sheet}}"
 msgstr "{count, plural, one {# more in the digital sheet} other {# more in the digital sheet}}"
 
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "{count, plural, one {# new pick} other {# new picks}}"
+msgstr "{count, plural, one {# new pick} other {# new picks}}"
+
 #: src/packages/shared/src/workflows/option-groups.tsx
 msgid "{count} chosen"
 msgstr "{count} chosen"
@@ -190,6 +194,10 @@ msgstr "{left} of {max} left"
 msgid "{lockedCount, plural, one {# locked entry is not printed} other {# locked entries are not printed}}"
 msgstr "{lockedCount, plural, one {# locked entry is not printed} other {# locked entries are not printed}}"
 
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "{max, plural, one {Only # new pick is possible on this occasion.} other {Only # new picks are possible on this occasion.}}"
+msgstr "{max, plural, one {Only # new pick is possible on this occasion.} other {Only # new picks are possible on this occasion.}}"
+
 #: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
 msgid "{migrated, plural, one {# character or stat block goes back to the state before the run.} other {# characters and stat blocks go back to the state before the run.}}"
 msgstr "{migrated, plural, one {# character or stat block goes back to the state before the run.} other {# characters and stat blocks go back to the state before the run.}}"
@@ -205,6 +213,14 @@ msgstr "{migrated} converted"
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{minutes} min"
 msgstr "{minutes} min"
+
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "{name} (up to {amount}, {allowedBy})"
+msgstr "{name} (up to {amount}, {allowedBy})"
+
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "{name} (up to {amount})"
+msgstr "{name} (up to {amount})"
 
 #: src/packages/shared/src/character-sheet/condition-marks.tsx
 msgid "{name} {level}"
@@ -641,6 +657,7 @@ msgstr "Agent"
 msgid "Aliases"
 msgstr "Aliases"
 
+#: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "All"
@@ -977,7 +994,7 @@ msgstr "Belongs to nothing"
 msgid "Book"
 msgstr "Book"
 
-#: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
+#: src/packages/shared/src/character-sheet/features/list-picks.tsx
 msgid "Book not available"
 msgstr "Book not available"
 
@@ -1145,12 +1162,9 @@ msgstr "Change {label}"
 #: src/packages/shared/src/character-sheet/rest-actions.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/choice-changes.tsx
+#: src/packages/shared/src/features/change-pencil.tsx
 msgid "Change {name}"
 msgstr "Change {name}"
-
-#: src/packages/shared/src/character-sheet/rest-actions.tsx
-msgid "Change choices"
-msgstr "Change choices"
 
 #: src/packages/shared/src/character-sheet/condition-marks.tsx
 msgid "Change conditions"
@@ -2136,7 +2150,7 @@ msgstr "Equip a weapon in the inventory to see its attacks here."
 msgid "equipped"
 msgstr "equipped"
 
-#: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
+#: src/packages/shared/src/character-sheet/features/entry-marks.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 #: src/packages/shared/src/characters/stored-character-values.tsx
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
@@ -2282,6 +2296,10 @@ msgstr "Filter by scene"
 #: src/packages/shared/src/encounters/encounter-list.tsx
 msgid "Filter by session"
 msgstr "Filter by session"
+
+#: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
+msgid "Filter features"
+msgstr "Filter features"
 
 #: src/packages/shared/src/statblocks/statblock-list.tsx
 msgid "Filter stat blocks"
@@ -2891,6 +2909,7 @@ msgstr "Letter"
 msgid "Level"
 msgstr "Level"
 
+#: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
 #: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 #: src/packages/shared/src/encounters/encounter-party.tsx
@@ -3835,6 +3854,7 @@ msgstr "Notes on the way"
 msgid "Nothing added yet."
 msgstr "Nothing added yet."
 
+#: src/packages/shared/src/features/chosen-picks.tsx
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "Nothing chosen"
 msgstr "Nothing chosen"
@@ -4190,6 +4210,16 @@ msgstr "Other"
 msgctxt "actions"
 msgid "Other"
 msgstr "Other"
+
+#: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
+msgctxt "features"
+msgid "Other"
+msgstr "Other"
+
+#: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
+#: src/packages/shared/src/character-sheet/features/loose-choice-section.tsx
+msgid "Other choices"
+msgstr "Other choices"
 
 #: src/packages/shared/src/characters/character-aliases.tsx
 msgid "Other names of this character. Texts link to it by these names too. Changes are saved at once."
@@ -5476,6 +5506,7 @@ msgstr "Show everyone"
 msgid "Show everyone to assign this book to a person."
 msgstr "Show everyone to assign this book to a person."
 
+#: src/packages/shared/src/features/feature-row.tsx
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "Show less"
 msgstr "Show less"
@@ -5484,6 +5515,7 @@ msgstr "Show less"
 msgid "Show message"
 msgstr "Show message"
 
+#: src/packages/shared/src/features/feature-row.tsx
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "Show more"
 msgstr "Show more"
@@ -5961,6 +5993,7 @@ msgstr "The list could not be loaded. Reload the page to try again."
 msgid "The newest book applies first again"
 msgstr "The newest book applies first again"
 
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
 msgid "The options could not be loaded"
 msgstr "The options could not be loaded"

@@ -64,6 +64,16 @@ export type PickChoice = ChoiceBase & {
    * @minItems 1
    */
   changeAt?: Slug[];
+  /**
+   * Occasions on which a player may change this choice of a finished character, each with its own amount. Never together with changeAt, which is the short form without count and feature. Since API 1.28.
+   *
+   * @minItems 1
+   */
+  changes?: ChoiceChange[];
+  /**
+   * Choices of the same name within a character are shown and changed as one list. They offer the same options. Since API 1.28.
+   */
+  list?: string;
 } & PickChoice1;
 /**
  * How many: an exact number or a range.
@@ -759,6 +769,10 @@ export interface ChoiceBase {
    */
   level?: number;
   optional?: boolean;
+  /**
+   * Id of an entry: <system id>:<entry type>:<slug>.
+   */
+  feature?: string;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -820,6 +834,26 @@ export interface CurrencyGrant {
 export interface ChoiceGrant {
   type: 'choice';
   choice: Choice;
+}
+/**
+ * One occasion on which a choice can change. Since API 1.28.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ChoiceChange".
+ */
+export interface ChoiceChange {
+  /**
+   * Id of a rest of the sheet, or of a workflow of the kind advance.
+   */
+  at: string;
+  /**
+   * At most this many new picks per list. Without it, all of them may change.
+   */
+  count?: number;
+  /**
+   * Id of an entry: <system id>:<entry type>:<slug>.
+   */
+  feature?: string;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -1983,7 +2017,15 @@ export interface DerivedStats {
     id: EntryId;
     roles?: string[];
     level?: number;
+    /**
+     * Id of a group of the stats. An unknown one counts as none. Since API 1.28.
+     */
+    group?: string;
   }[];
+  /**
+   * Groups of the entries, in the order of display. Since API 1.28.
+   */
+  groups?: StatsGroup[];
   inventory?: Inventory;
   /**
    * What the character can do, shown by the widget actions and the print part actions. Since API 1.23.
@@ -1991,6 +2033,16 @@ export interface DerivedStats {
    * @maxItems 100
    */
   actions?: SheetAction[];
+}
+/**
+ * A group of entries with its heading. Since API 1.28.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatsGroup".
+ */
+export interface StatsGroup {
+  id: Slug;
+  label: ShortText;
 }
 /**
  * Something the character can do. It refers to rolls and resources and never repeats them. Without properties, the notes of its rolls are shown. Since API 1.23. range, such as 5 ft. or 20/60 ft., since API 1.27.

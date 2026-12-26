@@ -34,6 +34,25 @@
         "quickness": 1,
         "guard": 12
       },
+      "entries": [
+        { "id": "cinder-watch:calling:warden" },
+        { "id": "cinder-watch:tool:fire-hook" },
+        { "id": "cinder-watch:tool:sling" },
+        { "id": "cinder-watch:tool:hatchet" },
+        { "id": "cinder-watch:tool:smoke-pot" },
+        { "id": "cinder-watch:feature:whistle-code", "group": "post" },
+        { "id": "cinder-watch:feature:practised-hands", "group": "craft" },
+        { "id": "cinder-watch:feature:bell-calls", "group": "craft" },
+        { "id": "cinder-watch:feature:sworn-oath", "group": "post" },
+        { "id": "cinder-watch:feature:second-trade", "group": "craft" },
+        { "id": "cinder-watch:feature:tower-key", "group": "keepsakes" },
+        { "id": "cinder-watch:feature:roof-sense", "group": "post" }
+      ],
+      "groups": [
+        { "id": "post", "label": { "en": "At your post", "de": "Auf dem Posten" } },
+        { "id": "honours", "label": { "en": "Honours", "de": "Ehrungen" } },
+        { "id": "craft", "label": { "en": "Craft", "de": "Handwerk" } }
+      ],
       "resources": {
         "breath": {
           "max": 3,
@@ -184,7 +203,8 @@
             "en": "Three short notes tell the watch where the fire is.",
             "de": "Drei kurze Töne sagen der Wacht, wo es brennt."
           },
-          "resource": "breath"
+          "resource": "breath",
+          "entry": "cinder-watch:feature:whistle-code"
         },
         {
           "id": "rally",
@@ -502,6 +522,7 @@
             "grantAs": "drilled",
             "count": 2,
             "changeAt": ["night"],
+            "feature": "cinder-watch:feature:practised-hands",
             "label": {
               "en": "Drilled tools",
               "de": "Eingeübtes Werkzeug"
@@ -509,6 +530,274 @@
             "description": {
               "en": "Drill two tools. A drilled tool gets +1 and shows its trick. You may drill others after a night's rest.",
               "de": "Übe zwei Werkzeuge ein. Eingeübtes Werkzeug erhält +1 und zeigt seinen Kniff. Nach einer Nachtruhe darfst du andere einüben."
+            }
+          }
+        },
+        {
+          "key": "cinder-watch:calling:warden#calls",
+          "choice": {
+            "id": "calls",
+            "type": "pick",
+            "count": 2,
+            "list": "calls",
+            "feature": "cinder-watch:feature:bell-calls",
+            "changes": [
+              {
+                "at": "breather",
+                "count": 1,
+                "feature": "cinder-watch:feature:bell-calls"
+              },
+              {
+                "at": "night"
+              }
+            ],
+            "label": {
+              "en": "Bell calls",
+              "de": "Glockenrufe"
+            },
+            "options": [
+              {
+                "id": "fire",
+                "label": {
+                  "en": "Fire call",
+                  "de": "Feuerruf"
+                },
+                "description": {
+                  "en": "One long note: flames in sight.",
+                  "de": "Ein langer Ton: Flammen in Sicht."
+                }
+              },
+              {
+                "id": "water",
+                "label": {
+                  "en": "Water call",
+                  "de": "Wasserruf"
+                },
+                "description": {
+                  "en": "Two low notes: bring buckets.",
+                  "de": "Zwei tiefe Töne: Eimer her."
+                }
+              },
+              {
+                "id": "roof",
+                "label": {
+                  "en": "Roof call",
+                  "de": "Dachruf"
+                },
+                "description": {
+                  "en": "Three quick notes: the roof gives way.",
+                  "de": "Drei rasche Töne: Das Dach gibt nach."
+                }
+              },
+              {
+                "id": "rest",
+                "label": {
+                  "en": "Rest call",
+                  "de": "Ruheruf"
+                },
+                "description": {
+                  "en": "A soft note: the fire is out.",
+                  "de": "Ein leiser Ton: Der Brand ist aus."
+                }
+              },
+              {
+                "id": "child",
+                "label": {
+                  "en": "Child call",
+                  "de": "Kinderruf"
+                },
+                "description": {
+                  "en": "A rising note: somebody small is inside.",
+                  "de": "Ein steigender Ton: Jemand Kleines ist drinnen."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "cinder-watch:calling:warden#spare-call",
+          "choice": {
+            "id": "spare-call",
+            "type": "pick",
+            "count": 1,
+            "list": "calls",
+            "feature": "cinder-watch:feature:bell-calls",
+            "changes": [
+              {
+                "at": "breather",
+                "count": 1,
+                "feature": "cinder-watch:feature:bell-calls"
+              },
+              {
+                "at": "night"
+              }
+            ],
+            "label": {
+              "en": "Spare call",
+              "de": "Zusatzruf"
+            },
+            "options": [
+              {
+                "id": "fire",
+                "label": {
+                  "en": "Fire call",
+                  "de": "Feuerruf"
+                },
+                "description": {
+                  "en": "One long note: flames in sight.",
+                  "de": "Ein langer Ton: Flammen in Sicht."
+                }
+              },
+              {
+                "id": "water",
+                "label": {
+                  "en": "Water call",
+                  "de": "Wasserruf"
+                },
+                "description": {
+                  "en": "Two low notes: bring buckets.",
+                  "de": "Zwei tiefe Töne: Eimer her."
+                }
+              },
+              {
+                "id": "roof",
+                "label": {
+                  "en": "Roof call",
+                  "de": "Dachruf"
+                },
+                "description": {
+                  "en": "Three quick notes: the roof gives way.",
+                  "de": "Drei rasche Töne: Das Dach gibt nach."
+                }
+              },
+              {
+                "id": "rest",
+                "label": {
+                  "en": "Rest call",
+                  "de": "Ruheruf"
+                },
+                "description": {
+                  "en": "A soft note: the fire is out.",
+                  "de": "Ein leiser Ton: Der Brand ist aus."
+                }
+              },
+              {
+                "id": "child",
+                "label": {
+                  "en": "Child call",
+                  "de": "Kinderruf"
+                },
+                "description": {
+                  "en": "A rising note: somebody small is inside.",
+                  "de": "Ein steigender Ton: Jemand Kleines ist drinnen."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "cinder-watch:calling:warden#oath",
+          "choice": {
+            "id": "oath",
+            "type": "pick",
+            "count": 1,
+            "feature": "cinder-watch:feature:sworn-oath",
+            "changes": [
+              {
+                "at": "night"
+              }
+            ],
+            "label": {
+              "en": "Oath",
+              "de": "Eid"
+            },
+            "description": {
+              "en": "What you swore on the bell rope.",
+              "de": "Was du am Glockenseil geschworen hast."
+            },
+            "options": [
+              {
+                "id": "silence",
+                "label": {
+                  "en": "Silence",
+                  "de": "Schweigen"
+                },
+                "description": {
+                  "en": "You tell nobody what you saw in the fire.",
+                  "de": "Du erzählst niemandem, was du im Feuer gesehen hast."
+                }
+              },
+              {
+                "id": "teaching",
+                "label": {
+                  "en": "Teaching",
+                  "de": "Lehren"
+                },
+                "description": {
+                  "en": "You pass one lesson on to the young wardens.",
+                  "de": "Du gibst den jungen Wachen eine Lektion weiter."
+                },
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "lesson",
+                      "type": "pick",
+                      "count": 1,
+                      "label": {
+                        "en": "Lesson",
+                        "de": "Lektion"
+                      },
+                      "options": [
+                        {
+                          "id": "knots",
+                          "label": {
+                            "en": "Knots",
+                            "de": "Knoten"
+                          },
+                          "description": {
+                            "en": "You teach how to tie off a bucket line.",
+                            "de": "Du lehrst, eine Eimerkette festzubinden."
+                          }
+                        },
+                        {
+                          "id": "ladders",
+                          "label": {
+                            "en": "Ladders",
+                            "de": "Leitern"
+                          },
+                          "description": {
+                            "en": "You teach how to set a ladder on wet stone.",
+                            "de": "Du lehrst, eine Leiter auf nassem Stein zu stellen."
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "cinder-watch:calling:warden#trade",
+          "choice": {
+            "id": "trade",
+            "type": "pick",
+            "count": 1,
+            "feature": "cinder-watch:feature:second-trade",
+            "from": {
+              "types": ["feature"],
+              "tags": ["knack"]
+            },
+            "changes": [
+              {
+                "at": "level-up"
+              }
+            ],
+            "label": {
+              "en": "Knack",
+              "de": "Kniff"
             }
           }
         }
@@ -824,6 +1113,25 @@
         "quickness": 1,
         "guard": 12
       },
+      "entries": [
+        { "id": "cinder-watch:calling:warden" },
+        { "id": "cinder-watch:tool:fire-hook" },
+        { "id": "cinder-watch:tool:sling" },
+        { "id": "cinder-watch:tool:hatchet" },
+        { "id": "cinder-watch:tool:smoke-pot" },
+        { "id": "cinder-watch:feature:whistle-code", "group": "post" },
+        { "id": "cinder-watch:feature:practised-hands", "group": "craft" },
+        { "id": "cinder-watch:feature:bell-calls", "group": "craft" },
+        { "id": "cinder-watch:feature:sworn-oath", "group": "post" },
+        { "id": "cinder-watch:feature:second-trade", "group": "craft" },
+        { "id": "cinder-watch:feature:tower-key", "group": "keepsakes" },
+        { "id": "cinder-watch:feature:roof-sense", "group": "post" }
+      ],
+      "groups": [
+        { "id": "post", "label": { "en": "At your post", "de": "Auf dem Posten" } },
+        { "id": "honours", "label": { "en": "Honours", "de": "Ehrungen" } },
+        { "id": "craft", "label": { "en": "Craft", "de": "Handwerk" } }
+      ],
       "resources": {
         "breath": {
           "max": 3,
@@ -974,7 +1282,8 @@
             "en": "Three short notes tell the watch where the fire is.",
             "de": "Drei kurze Töne sagen der Wacht, wo es brennt."
           },
-          "resource": "breath"
+          "resource": "breath",
+          "entry": "cinder-watch:feature:whistle-code"
         },
         {
           "id": "rally",
@@ -1049,5 +1358,53 @@
         }
       }
     }
+  },
+  {
+    "name": "asks for the lesson of a teaching oath and refuses a call chosen twice",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "drills",
+      "character": {
+        "systemId": "cinder-watch",
+        "level": 1,
+        "values": {
+          "might": 2,
+          "quickness": 1
+        },
+        "choices": {
+          "cinder-watch:calling:warden#drills": {
+            "entries": ["cinder-watch:tool:fire-hook", "cinder-watch:tool:sling"]
+          },
+          "cinder-watch:calling:warden#calls": {
+            "options": ["fire", "water"]
+          },
+          "cinder-watch:calling:warden#spare-call": {
+            "options": ["fire"]
+          },
+          "cinder-watch:calling:warden#oath": {
+            "options": ["teaching"]
+          }
+        },
+        "entries": [
+          {
+            "id": "cinder-watch:calling:warden"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "code": "repeated-call",
+        "message": "Choose each call only once.",
+        "choice": "cinder-watch:calling:warden#calls"
+      },
+      {
+        "code": "wrong-count",
+        "message": "Choose the lesson you teach.",
+        "choice": "cinder-watch:calling:warden#lesson"
+      }
+    ]
   }
 ]

@@ -1,98 +1,84 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import {
-  type CharacterDraft,
-  type FindEntry,
-  type PluginPack,
-  type StepOptions,
-  type Workflow,
-  type WorkflowStep,
-} from '@lorewyrm/plugin-api';
+import type { CharacterDraft, ChoiceState, PluginPack, StepOptions } from '@lorewyrm/plugin-api';
 
-import type { ChangeableChoice } from '../character-sheet/choice-changes-context';
+import { type OfferedChoice, offeredChoices } from '../features/offered-choices';
 import { useLocale } from '../i18n/locale-provider';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import type { StepInputs } from '../workflows/step-inputs';
-import { choicesOfStep } from '../workflows/use-step-options';
 import { visibleSteps } from '../workflows/visible-steps';
-
-const none: readonly ChangeableChoice[] = [];
 
 export function marksChoices(api: string): boolean {
   const [major = 0, minor = 0] = api.split('.').map(Number);
   return major > 1 || (major === 1 && minor >= 23);
 }
 
-function offeredChoices(
-  workflow: Workflow,
-  step: WorkflowStep,
-  options: StepOptions,
-  character: CharacterDraft,
-  find: FindEntry,
-) {
-  const isFallbackShown = step.kind === 'choices';
-  return options.choices || step.choices || isFallbackShown
-    ? choicesOfStep(workflow, step, options, character, find)
-    : [];
-}
+export type Offered = { choices: readonly OfferedChoice[]; states: Readonly<Record<string, ChoiceState>> };
 
-type ChangeableChoicesRequest = {
+type OfferedChoices = {
+  offered: Offered | null;
+  failure: { error: unknown } | null;
+  load: (character: CharacterDraft) => Promise<Offered>;
+};
+
+type OfferedChoicesRequest = {
   pack: PluginPack;
   pluginId: string;
   character: CharacterDraft | null;
   inputs: StepInputs;
 };
 
-export function useChangeableChoices({
-  pack,
-  pluginId,
-  character,
-  inputs,
-}: ChangeableChoicesRequest): readonly ChangeableChoice[] {
+export function useOfferedChoices({ pack, pluginId, character, inputs }: OfferedChoicesRequest): OfferedChoices {
   const host = usePluginHost();
   const { locale } = useLocale();
   const entries = useRuleEntries() ?? undefined;
   const find = useFindEntry(pack);
-  const [choices, setChoices] = useState<readonly ChangeableChoice[]>(none);
+  const [offered, setOffered] = useState<Offered | null>(null);
+  const [failure, setFailure] = useState<OfferedChoices['failure']>(null);
+  const workflow = pack.workflows?.find(({ kind }) => kind === 'create');
+
+  const load = useCallback(
+    async (made: CharacterDraft): Promise<Offered> => {
+      if (!workflow) {
+        return { choices: [], states: {} };
+      }
+      const optionsOfSteps = new Map<string, StepOptions>();
+      for (const step of visibleSteps(workflow, made)) {
+        const request = { workflow: workflow.id, step: step.id, character: made, ...inputs };
+        optionsOfSteps.set(step.id, await host.options(pluginId, request, { locale, entries }));
+      }
+      return {
+        choices: offeredChoices(workflow, made, find, optionsOfSteps),
+        states: Object.assign({}, ...[...optionsOfSteps.values()].map(({ states }) => states)) as Offered['states'],
+      };
+    },
+    [entries, find, host, inputs, locale, pluginId, workflow],
+  );
 
   useEffect(() => {
-    const workflow = pack.workflows?.find(({ kind }) => kind === 'create');
     if (!character || !workflow) {
       return;
     }
     let active = true;
-    const load = async () => {
-      const found = new Map<string, ChangeableChoice>();
-      const seen = new Set<string>();
-      for (const step of visibleSteps(workflow, character)) {
-        const options = await host.options(
-          pluginId,
-          { workflow: workflow.id, step: step.id, character, ...inputs },
-          { locale, entries },
-        );
-        for (const { key, choice } of offeredChoices(workflow, step, options, character, find)) {
-          if (seen.has(key)) {
-            continue;
-          }
-          seen.add(key);
-          if (choice.type === 'pick' && choice.changeAt && character.choices[key]) {
-            const rests = (pack.sheet?.rests ?? []).filter(({ id }) => choice.changeAt!.includes(id));
-            found.set(key, { key, choice, step, rests });
-          }
+    load(character).then(
+      (loaded) => {
+        if (active) {
+          setOffered(loaded);
+          setFailure(null);
         }
-      }
-      return [...found.values()];
-    };
-    load().then(
-      (loaded) => active && setChoices(loaded),
-      () => active && setChoices(none),
+      },
+      (error: unknown) => {
+        if (active) {
+          setFailure({ error });
+        }
+      },
     );
     return () => {
       active = false;
     };
-  }, [character, entries, find, host, inputs, locale, pack, pluginId]);
+  }, [character, load, workflow]);
 
-  return character ? choices : none;
+  return { offered: character ? offered : null, failure: character ? failure : null, load };
 }

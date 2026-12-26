@@ -7,7 +7,6 @@ import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
 import { boundKey } from '../bind-value';
-import { useChoiceChanges } from '../choice-changes-context';
 import { RestActions } from '../rest-actions';
 import { shownFields } from '../sheet-content';
 import { useSheetPlay } from '../sheet-play';
@@ -64,8 +63,7 @@ export function CharacterSheetHead({ header, level, ...context }: CharacterSheet
   const { identity, progress, hitPoints, atZero, layout, sections } = header;
   const head = useContext(HeadContext);
   const play = useSheetPlay();
-  const { choices } = useChoiceChanges();
-  const hasRests = play !== null && (context.pack.sheet?.rests !== undefined || choices.length > 0);
+  const hasRests = play !== null && context.pack.sheet?.rests !== undefined;
   const onSheetHead = head?.onSheetHead;
 
   useLayoutEffect(() => onSheetHead?.(), [onSheetHead]);

@@ -1,4 +1,5 @@
 import { fixedOptions } from './character-entries.ts';
+import { changesOf } from './helpers.ts';
 import { isIconPath } from './icon-path.ts';
 import type {
   Choice,
@@ -63,9 +64,10 @@ function entryChoices({ choices = [], grants, progression }: Entry): Choice[] {
   ]);
 }
 
-function changeErrors({ entries, sheet, workflows = [] }: PluginPack): string[] {
-  const rests = (sheet?.rests ?? []).map((rest) => rest.id);
-  const declared = [
+type DeclaredChoice = { choice: Choice; owner: string; isOfCreation: boolean };
+
+function declaredChoices({ entries, workflows = [] }: PluginPack): DeclaredChoice[] {
+  return [
     ...entries.flatMap((entry) =>
       entryChoices(entry).map((choice) => ({ choice, owner: `entry '${entry.id}'`, isOfCreation: true })),
     ),
@@ -79,21 +81,99 @@ function changeErrors({ entries, sheet, workflows = [] }: PluginPack): string[] 
       ),
     ),
   ];
-  return declared.flatMap(({ choice, owner, isOfCreation }) => {
-    if (choice.type !== 'pick' || !choice.changeAt) {
+}
+
+function describeChoice({ choice, owner }: DeclaredChoice): string {
+  return `choice '${choice.id}' of ${owner}`;
+}
+
+function opensOnlyPicksAndAssignments(choice: Choice): boolean {
+  return withNested([choice])
+    .slice(1)
+    .every(({ type }) => type === 'pick' || type === 'assign');
+}
+
+function occasionErrors(what: string, choice: Choice, { sheet, workflows = [] }: PluginPack): string[] {
+  const rests = (sheet?.rests ?? []).map((rest) => rest.id);
+  if (choice.type !== 'pick' || !choice.changes) {
+    return changesOf(choice)
+      .filter(({ at }) => !rests.includes(at))
+      .map(({ at }) => `${what} changes at the unknown rest '${at}'`);
+  }
+  const advances = workflows.filter((workflow) => workflow.kind === 'advance').map((workflow) => workflow.id);
+  const occasions = choice.changes.map(({ at }) => at);
+  return [
+    ...duplicates(occasions).map((at) => `${what} names '${at}' twice in changes`),
+    ...[...new Set(occasions)].flatMap((at) => {
+      if (rests.includes(at) && advances.includes(at)) {
+        return [`${what} changes at '${at}', which is a rest and a workflow`];
+      }
+      return rests.includes(at) || advances.includes(at)
+        ? []
+        : [`${what} changes at '${at}', which is no rest of the sheet and no workflow of the kind advance`];
+    }),
+  ];
+}
+
+function changeErrors(pack: PluginPack): string[] {
+  return declaredChoices(pack).flatMap((declared) => {
+    const { choice, isOfCreation } = declared;
+    if (changesOf(choice).length === 0) {
       return [];
     }
-    const what = `choice '${choice.id}' of ${owner}`;
-    const errors = choice.changeAt
-      .filter((rest) => !rests.includes(rest))
-      .map((rest) => `${what} changes at the unknown rest '${rest}'`);
+    const what = describeChoice(declared);
+    const errors = occasionErrors(what, choice, pack);
     if (!isOfCreation) {
-      errors.push(`${what} changes at a rest, which needs a workflow of the kind create`);
+      const change = choice.type === 'pick' && choice.changeAt ? 'changes at a rest' : 'can change';
+      errors.push(`${what} ${change}, which needs a workflow of the kind create`);
     }
-    if ((choice.options ?? []).some((option) => grantedChoices(option.grants).length > 0)) {
-      errors.push(`${what} changes at a rest and cannot have options that open further choices`);
+    if (!opensOnlyPicksAndAssignments(choice)) {
+      errors.push(`${what} can change, so its options can only open choices of the type pick or assign`);
     }
     return errors;
+  });
+}
+
+function featureErrors(pack: PluginPack): string[] {
+  const entries = new Set(pack.entries.map((entry) => entry.id));
+  return declaredChoices(pack).flatMap((declared) => {
+    const { choice } = declared;
+    const features = [choice.feature, ...changesOf(choice).map((change) => change.feature)];
+    return [...new Set(features)]
+      .filter((feature) => feature !== undefined && !entries.has(feature))
+      .map((feature) => `${describeChoice(declared)} names the feature '${feature}', which the pack does not have`);
+  });
+}
+
+function offerOf(choice: Choice): string {
+  if (choice.type !== 'pick') {
+    return choice.type;
+  }
+  const sorted = (items: readonly string[] | undefined) => (items ? [...items].sort() : null);
+  const { types, tags, anyTags, ids, exceptIds } = choice.from ?? {};
+  return JSON.stringify([
+    sorted(choice.options?.map((option) => option.id)),
+    choice.from ? [types, tags, anyTags, ids, exceptIds].map(sorted) : null,
+  ]);
+}
+
+function listErrors(pack: PluginPack): string[] {
+  const firstOfList = new Map<string, DeclaredChoice>();
+  return declaredChoices(pack).flatMap((declared) => {
+    const { choice } = declared;
+    if (choice.type !== 'pick' || choice.list === undefined) {
+      return [];
+    }
+    const first = firstOfList.get(choice.list);
+    if (!first) {
+      firstOfList.set(choice.list, declared);
+      return [];
+    }
+    return offerOf(first.choice) === offerOf(choice)
+      ? []
+      : [
+          `choices of the list '${choice.list}' offer different options: ${describeChoice(first)} and ${describeChoice(declared)}`,
+        ];
   });
 }
 
@@ -318,5 +398,18 @@ export function packReferenceErrors(pack: PluginPack): string[] {
       errors.push(`stat block field '${field.id}' can only have marks with the widget scores`);
     }
   }
-  return [...errors, ...declarationErrors(pack), ...changeErrors(pack)];
+  return [...errors, ...declarationErrors(pack), ...changeErrors(pack), ...featureErrors(pack), ...listErrors(pack)];
+}
+
+export function changeConflictErrors(data: unknown): string[] {
+  if (Array.isArray(data)) {
+    return data.flatMap(changeConflictErrors);
+  }
+  if (typeof data !== 'object' || data === null) {
+    return [];
+  }
+  const nested = Object.values(data).flatMap(changeConflictErrors);
+  return 'type' in data && data.type === 'pick' && 'id' in data && 'changeAt' in data && 'changes' in data
+    ? [`choice '${String(data.id)}' has changes and changeAt, use only changes`, ...nested]
+    : nested;
 }

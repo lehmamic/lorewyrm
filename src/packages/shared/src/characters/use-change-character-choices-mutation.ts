@@ -1,11 +1,11 @@
 import { graphql } from 'react-relay';
 
 import { usePromiseMutation } from '../relay/use-promise-mutation';
-import type { useChangeCharacterChoiceMutation as Mutation } from './__generated__/useChangeCharacterChoiceMutation.graphql';
+import type { useChangeCharacterChoicesMutation as Mutation } from './__generated__/useChangeCharacterChoicesMutation.graphql';
 
 const mutation = graphql`
-  mutation useChangeCharacterChoiceMutation($input: ChangeCharacterChoiceInput!, $locale: String!) {
-    changeCharacterChoice(input: $input) {
+  mutation useChangeCharacterChoicesMutation($input: ChangeCharacterChoicesInput!, $locale: String!) {
+    changeCharacterChoices(input: $input) {
       character {
         id
         state
@@ -33,8 +33,8 @@ const mutation = graphql`
   }
 `;
 
-const errorsOf = (response: Mutation['response']) => response.changeCharacterChoice.errors;
+const errorsOf = (response: Mutation['response']) => response.changeCharacterChoices.errors;
 
-export function useChangeCharacterChoiceMutation() {
+export function useChangeCharacterChoicesMutation() {
   return usePromiseMutation<Mutation>(mutation, errorsOf);
 }

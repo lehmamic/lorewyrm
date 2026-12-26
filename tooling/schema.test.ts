@@ -210,6 +210,24 @@ describe('the v1 schema', () => {
     expect(schemaErrors('DerivedStats', { values: {}, actions: Array(101).fill(action) })).not.toEqual([]);
   });
 
+  it('accepts feature, list, changes and groups of API 1.28 and limits them', () => {
+    const pick = { id: 'style', type: 'pick', count: 1, options: [{ id: 'oar' }] };
+    const changes = [{ at: 'night', count: 1, feature: 'x:feature:calls' }, { at: 'grow' }];
+    const group = { id: 'post', label: { en: 'Post' } };
+
+    expect(schemaErrors('Choice', { ...pick, changes, list: 'calls', feature: 'x:feature:calls' })).toEqual([]);
+    expect(schemaErrors('Choice', { ...pick, changes, changeAt: ['night'] })).not.toEqual([]);
+    expect(schemaErrors('Choice', { ...pick, changes: [] })).not.toEqual([]);
+    expect(schemaErrors('Choice', { ...pick, changes: [{ count: 1 }] })).not.toEqual([]);
+    expect(schemaErrors('Choice', { ...pick, changes: [{ at: 'night', count: 0 }] })).not.toEqual([]);
+    expect(schemaErrors('Choice', { ...pick, changes: [{ at: 'night', rest: 'night' }] })).not.toEqual([]);
+    expect(schemaErrors('Choice', { ...pick, feature: 'calls' })).not.toEqual([]);
+    expect(
+      schemaErrors('DerivedStats', { values: {}, groups: [group], entries: [{ id: 'x:feature:a', group: 'post' }] }),
+    ).toEqual([]);
+    expect(schemaErrors('DerivedStats', { values: {}, groups: [{ id: 'post' }] })).not.toEqual([]);
+  });
+
   it('accepts general actions, range, marks and alternative damage of API 1.27 and limits them', () => {
     const label = { en: 'Label' };
     const entryMark = { label, entry: 'x:feature:balanced' };

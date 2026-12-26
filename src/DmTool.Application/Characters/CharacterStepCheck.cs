@@ -49,9 +49,10 @@ internal sealed class CharacterStepCheck
         }
     }
 
-    public async Task<JsonElement?> FindChoiceAsync(
-        string ruled, JsonElement state, string key, CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<string, JsonElement>> OfferedChoicesAsync(
+        string ruled, JsonElement state, CancellationToken cancellationToken)
     {
+        var found = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         foreach (var step in _workflow.Steps.Where(step => step.AppliesTo(state)))
         {
             var options = await InvokeAsync(
@@ -60,52 +61,34 @@ internal sealed class CharacterStepCheck
             {
                 foreach (var open in offered.EnumerateArray())
                 {
-                    if (open.GetProperty("key").GetString() == key)
-                    {
-                        return open.GetProperty("choice");
-                    }
+                    found.TryAdd(open.GetProperty("key").GetString()!, open.GetProperty("choice"));
                 }
             }
             else if (step.Choices is { } declared)
             {
                 foreach (var choice in declared.EnumerateArray())
                 {
-                    if ($"{_workflow.Id}#{IdOf(choice)}" == key)
+                    found.TryAdd($"{_workflow.Id}#{IdOf(choice)}", choice);
+                }
+            }
+            else if (step.Kind == PluginWorkflowStep.ChoicesKind)
+            {
+                foreach (var id in OwnedEntries(state).Distinct(StringComparer.Ordinal))
+                {
+                    if (await _session.FindEntryAsync(id, cancellationToken) is not { } entry)
                     {
-                        return choice;
+                        continue;
+                    }
+
+                    foreach (var (key, choice) in PluginPackReferences.OpenEntryChoices(entry, state))
+                    {
+                        found.TryAdd(key, choice);
                     }
                 }
             }
-            else if (step.Kind == PluginWorkflowStep.ChoicesKind
-                     && await FindChoiceOfEntryAsync(state, key, cancellationToken) is { } found)
-            {
-                return found;
-            }
         }
 
-        return null;
-    }
-
-    private async Task<JsonElement?> FindChoiceOfEntryAsync(
-        JsonElement state, string key, CancellationToken cancellationToken)
-    {
-        var parts = key.Split('#', 2);
-        if (parts.Length != 2
-            || !OwnedEntries(state).Contains(parts[0], StringComparer.Ordinal)
-            || await _session.FindEntryAsync(parts[0], cancellationToken) is not { } entry)
-        {
-            return null;
-        }
-
-        foreach (var choice in PluginPackReferences.EntryChoices(entry))
-        {
-            if (IdOf(choice) == parts[1])
-            {
-                return choice;
-            }
-        }
-
-        return null;
+        return found;
     }
 
     private static IEnumerable<string> OwnedEntries(JsonElement owner) =>

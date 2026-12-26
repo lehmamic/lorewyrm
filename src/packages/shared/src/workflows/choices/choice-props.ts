@@ -12,6 +12,8 @@ import type {
 import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
 import type { WorkflowDraftAction } from '../workflow-draft';
 
+export type NewPicksLimit = { former: readonly string[]; max: number; reason: string };
+
 export type ChoiceProps<TType extends Choice['type']> = {
   choiceKey: string;
   choice: Extract<Choice, { type: TType }>;
@@ -23,5 +25,7 @@ export type ChoiceProps<TType extends Choice['type']> = {
   pack: PluginPack;
   pluginId: string;
   sheet: CharacterSheetData | null;
+  newPicks?: NewPicksLimit;
+  memberKeys?: readonly string[];
   dispatch: Dispatch<WorkflowDraftAction>;
 };

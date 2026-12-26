@@ -22,7 +22,6 @@ export { RuleEntriesContext } from '../rule-engine/rule-entries/rule-entries-con
 export { CharacterSheet, type CharacterSheetProps } from './character-sheet';
 export { type Head, HeadContext, type HeadParts } from './header/head-context';
 export type { SheetContent } from './sheet-content';
-export { shownTabs } from './sheet-layout';
 export { type SheetPlay, SheetPlayProvider } from './sheet-play';
 export { type LocalSheetPlay, useLocalSheetPlay } from './use-local-sheet-play';
 export { type ShownSheet, useShownSheet } from './use-shown-sheet';

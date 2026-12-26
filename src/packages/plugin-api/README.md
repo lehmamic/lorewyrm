@@ -344,6 +344,9 @@ level, the hit points and the most important values. It holds no fields of its o
 
 `plugin test`, `plugin release` and the upload refuse a header that breaks these rules.
 
+In a sheet narrower than 800 px with tabs and sections in the area `start`, the app shows the sections of `start` and `side` without
+a `tab` in a first tab "Attributes" of its own, and still opens the first tab of the plugin.
+
 ### Layout
 
 `header.layout` (API `1.26`) says how the header is composed. Name `1.26` in `manifest.json`. A layout is a valid header on its own.

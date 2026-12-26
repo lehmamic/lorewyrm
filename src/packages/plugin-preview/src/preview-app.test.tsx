@@ -90,6 +90,19 @@ describe('the preview page', () => {
     await ready();
   });
 
+  it.each([
+    [390, '', ['status', '_start', 'combat'], 'Status'],
+    [390, '&tab=_start', ['status', '_start', 'combat'], 'Attributes'],
+    [1440, '', ['status', 'combat'], 'Status'],
+    [1440, '&tab=_start', ['status', 'combat'], 'Status'],
+  ])('reports the tabs of a sheet %s pixels wide, asked for "%s"', async (width, tab, tabs, open) => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, width, 0));
+    await renderPreview({ state: buildOf(fixturePackage('shadowrun-6')), search: `?language=en${tab}` });
+
+    await waitFor(() => expect(previewReport()).toEqual({ kind: 'ready', tabs }));
+    expect(screen.getByRole('tab', { name: open })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('keeps the damage taken over a new build', async () => {
     const user = userEvent.setup();
     const loaded = fixturePackage('dnd-2024');

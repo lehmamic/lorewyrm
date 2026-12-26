@@ -553,7 +553,7 @@ const follows = (first: HTMLElement, second: HTMLElement) =>
   Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
 
 describe('head of a sheet', () => {
-  let observed: (() => void)[] = [];
+  let observed: ((entries: { contentRect: DOMRect }[]) => void)[] = [];
   let width = 0;
 
   beforeEach(() => {
@@ -562,7 +562,7 @@ describe('head of a sheet', () => {
     vi.stubGlobal(
       'ResizeObserver',
       class {
-        constructor(callback: () => void) {
+        constructor(callback: (entries: { contentRect: DOMRect }[]) => void) {
           observed.push(callback);
         }
         observe() {}
@@ -579,7 +579,7 @@ describe('head of a sheet', () => {
 
   const resize = (next: number) => {
     width = next;
-    act(() => observed.forEach((callback) => callback()));
+    act(() => observed.forEach((callback) => callback([{ contentRect: new DOMRect(0, 0, width, 0) }])));
   };
 
   it('places the parts of the app and says that it shows them until it goes away', async () => {

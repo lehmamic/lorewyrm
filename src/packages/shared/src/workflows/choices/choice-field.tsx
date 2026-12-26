@@ -39,6 +39,7 @@ type ChoiceFieldProps = {
   sheet: CharacterSheetData | null;
   selection?: ChoiceSelection;
   newPicks?: ChoiceProps<'pick'>['newPicks'];
+  memberKeys?: ChoiceProps<'pick'>['memberKeys'];
   dispatch: ChoiceProps<'pick'>['dispatch'];
 };
 

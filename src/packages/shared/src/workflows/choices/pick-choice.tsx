@@ -94,7 +94,7 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
 
 export function PickChoice(props: ChoiceProps<'pick'>) {
   const { t } = useLingui();
-  const { choice, choiceKey, label, selection, state, owned, newPicks, dispatch } = props;
+  const { choice, choiceKey, label, selection, state, owned, newPicks, memberKeys = [choiceKey], dispatch } = props;
   const picked = (choice.options ? selection?.options : selection?.entries) ?? [];
   const { options, status, retry } = useOffer(props, picked);
   const { ask, wrap } = useOptionConfirmation();
@@ -113,7 +113,7 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
     state: limits ? { ...state, limits } : state,
     picked,
     replaces: max === 1 ? picked : [],
-    kept: keptOf(choiceKey),
+    kept: memberKeys.flatMap(keptOf),
   };
   const isAdded = ({ id }: { id: string }) => props.character.additions?.some((addition) => addition.id === id);
   const hidden = max === 1 ? (state?.owned ?? owned.filter(isAdded)) : owned;

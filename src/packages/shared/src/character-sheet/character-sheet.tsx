@@ -34,6 +34,7 @@ import {
   TabsScroller,
 } from './character-sheet.styled';
 import { useChoiceChanges } from './choice-changes-context';
+import { useIsLocked } from './features/list-picks';
 import { LooseChoiceSection } from './features/loose-choice-section';
 import { looseChoices } from './features/loose-choices';
 import { SheetFeaturesProvider } from './features/sheet-features-context';
@@ -99,6 +100,7 @@ export function CharacterSheet({
   const find = useFindEntry(pack);
   const lists = useSheetLists(pack, character, find);
   const { changeable } = useChoiceChanges();
+  const isLocked = useIsLocked();
   const data = useCharacterSheet(pluginId, character, needsRolls(pack.sheet?.sections ?? noSections), stored);
   const loadStatus = useLoadRuleEntries([...usedEntries(character, data), ...entriesOfValues(pack, data)]);
   const [isNarrow, rootRef] = useIsNarrow(sheetColumnsWidth);
@@ -122,7 +124,7 @@ export function CharacterSheet({
   }
 
   const placed = layout.header;
-  const loose = looseChoices(layout, { character, data, find }, lists, isPrinting ? [] : changeable);
+  const loose = looseChoices(layout, { character, data, find }, lists, isPrinting ? [] : changeable, isLocked);
   const sheetFeatures = {
     filter: onFeatureFilterChange ? (featureFilter ?? null) : ownFeatureFilter,
     onFilterChange: onFeatureFilterChange ?? setOwnFeatureFilter,

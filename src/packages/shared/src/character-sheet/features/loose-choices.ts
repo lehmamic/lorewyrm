@@ -37,6 +37,7 @@ export function looseChoices(
   content: SheetContent,
   lists: readonly ChosenList[],
   changeable: readonly ChosenList[],
+  isLocked: (entryId: string) => boolean,
 ): LooseChoices {
   const loose: LooseChoices = { inFields: new Map(), inTabs: new Map(), onSheet: [] };
   if (changeable.length === 0) {
@@ -54,7 +55,9 @@ export function looseChoices(
   const visible = new Set(
     fields
       .filter(({ isGrouped }) => isGrouped)
-      .flatMap(({ entryIds }) => featureRows(entryIds, content.data.stats, lists, content.character.choices)),
+      .flatMap(({ entryIds }) =>
+        featureRows(entryIds, content.data.stats, content.character.choices, { lists, changeable, isLocked }),
+      ),
   );
   const traced = traceEntries(content.character, content.find);
   const add = <Key>(into: Map<Key, ChosenList[]>, key: Key, list: ChosenList) =>

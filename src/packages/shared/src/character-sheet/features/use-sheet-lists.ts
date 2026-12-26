@@ -14,6 +14,8 @@ export function useSheetLists(pack: PluginPack, character: CharacterDraft, find:
       return lists;
     }
     const workflow = pack.workflows?.find(({ kind }) => kind === 'create');
-    return workflow ? chosenLists(offeredChoices(workflow, character, find), character, pack.sheet?.rests ?? []) : [];
+    return workflow
+      ? chosenLists(offeredChoices(workflow, character, find), character, pack.sheet?.rests ?? [], find)
+      : [];
   }, [character, find, lists, pack]);
 }

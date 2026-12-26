@@ -1,4 +1,11 @@
-import type { DerivedStats, LocalizedText, ProgressionPoint, SheetAction, TracedEntry } from '@lorewyrm/plugin-api';
+import type {
+  DerivedStats,
+  FindEntry,
+  LocalizedText,
+  ProgressionPoint,
+  SheetAction,
+  TracedEntry,
+} from '@lorewyrm/plugin-api';
 import { addedSource, ownedSource } from '@lorewyrm/plugin-api';
 
 import { ownerOfKey } from './chosen-lists';
@@ -25,8 +32,15 @@ export function groupedEntries(
   return [...known, other].filter((group) => group.entryIds.length > 0);
 }
 
-export function resourceKeysOf(entryId: string, actions: readonly SheetAction[] = []): string[] {
-  return [...new Set(actions.flatMap(({ entry, resource }) => (entry === entryId && resource ? [resource] : [])))];
+export function resourceKeysOf(
+  entryId: string,
+  actions: readonly SheetAction[] = [],
+  find: FindEntry = () => null,
+): string[] {
+  const isOfEntry = (entry: string) => (find(entry)?.id ?? entry) === entryId;
+  return [
+    ...new Set(actions.flatMap(({ entry, resource }) => (entry && resource && isOfEntry(entry) ? [resource] : []))),
+  ];
 }
 
 export type FeatureOrigin =

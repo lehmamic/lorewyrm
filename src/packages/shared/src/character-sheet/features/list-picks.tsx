@@ -7,7 +7,7 @@ import type { CharacterDraft, PluginPack } from '@lorewyrm/plugin-api';
 
 import { useListsName } from '../../characters/use-lists-name';
 import { ChangePencil } from '../../features/change-pencil';
-import { type ChosenList, chosenPicks, listsOfFeature, ownerOfKey } from '../../features/chosen-lists';
+import { type ChosenList, chosenPicks, listsOfFeature, readableMembers } from '../../features/chosen-lists';
 import { ChosenPicks } from '../../features/chosen-picks';
 import { useMeasures } from '../../measures/use-measures';
 import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
@@ -56,11 +56,9 @@ export function ListPicks({ list, pack, character, isNamed = true, hidesPicks = 
   const isLocked = useIsLocked();
   const pencilOf = useChangePencil(pack);
   const nameOf = useListsName(pack);
-  const members = list.members.filter(({ key }) => {
-    const owner = ownerOfKey(key);
-    return !owner || !isLocked(owner);
-  });
-  const { options, entryIds } = chosenPicks({ ...list, members }, character.choices);
+  const { options, entryIds } = chosenPicks({ members: readableMembers(list, isLocked) }, character.choices);
+  const all = chosenPicks(list, character.choices);
+  const hasLockedPicks = all.options.length > options.length || all.entryIds.length > entryIds.length;
   const pencil = pencilOf(list);
 
   if (!pencil && (hidesPicks || (options.length === 0 && entryIds.length === 0))) {
@@ -71,6 +69,7 @@ export function ListPicks({ list, pack, character, isNamed = true, hidesPicks = 
       name={isNamed ? nameOf([list]) : undefined}
       action={pencil}
       hidesPicks={hidesPicks}
+      emptyMark={hasLockedPicks && <BookNotAvailable />}
       selfId={list.featureId ?? undefined}
       options={options.map(({ id, label, description }) => ({
         id,

@@ -36,6 +36,7 @@ export function createCharacterMutations(
 ) {
   const calls: MutationCall[] = [];
   const fail = new Map<string, string>();
+  const closes = new Set<string>();
 
   const update = (id: string, change: (character: CharacterFixture) => CharacterFixture) => {
     const list = [characters, ownCharacters].find((candidates) => candidates.some((character) => character.id === id))!;
@@ -172,7 +173,8 @@ export function createCharacterMutations(
             choices[key] = JSON.parse(selection) as ChoiceSelection;
           }
         }
-        return changed({ state: JSON.stringify({ ...state, choices }) });
+        const left = Object.fromEntries(Object.entries(choices).filter(([key]) => !closes.has(key)));
+        return changed({ state: JSON.stringify({ ...state, choices: left }) });
       }
       case 'refreshCharacterCalculation':
         return changed({ isCalculationOutdated: false });
@@ -185,5 +187,5 @@ export function createCharacterMutations(
     }
   };
 
-  return { onMutation, calls, fail };
+  return { onMutation, calls, fail, closes };
 }

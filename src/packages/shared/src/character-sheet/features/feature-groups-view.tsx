@@ -31,7 +31,7 @@ function Feature({ shown: { id, entry }, traced, ...props }: FeatureProps) {
   const name = entry ? localize(entry.name) : id;
   const origin = traced && originOf(traced);
 
-  const resources = resourceKeysOf(id, data.stats.actions).flatMap(
+  const resources = resourceKeysOf(id, data.stats.actions, find).flatMap(
     (key) => resourceOf(key, { character, data, find }) ?? [],
   );
 

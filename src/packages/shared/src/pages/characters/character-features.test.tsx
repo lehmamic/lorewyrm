@@ -217,6 +217,42 @@ describe('features on the character sheet', () => {
     act(() => void window.dispatchEvent(new Event('afterprint')));
   });
 
+  it('shows a chosen entry in a row of its own when the book of its feature is closed', async () => {
+    const trade = entryFixture({
+      id: 'cinder-watch:feature:second-trade',
+      systemId: 'cinder-watch',
+      type: 'feature',
+      name: 'Second trade',
+      description: 'Invented words of the trade.',
+      restricted: true,
+      data: JSON.stringify({ group: 'craft' }),
+    });
+    setUp({ compendium: [trade] });
+    await waitFor(async () => expect(await feature('Second trade')).toHaveTextContent('Book not available'));
+
+    expect(await feature('Knot lore')).toBeInTheDocument();
+    expect(await feature('Second trade')).not.toHaveTextContent('Invented words of the trade.');
+  });
+
+  it('says that the book is not available when it hides what was chosen', async () => {
+    const calling = entryFixture({
+      id: 'cinder-watch:calling:warden',
+      systemId: 'cinder-watch',
+      type: 'calling',
+      name: 'Tower warden',
+      description: 'Invented words of the calling.',
+      restricted: true,
+      data: null,
+    });
+    setUp({ compendium: [calling] });
+    await pencil('Bell calls');
+    const calls = await feature('Bell calls');
+
+    await waitFor(() => expect(calls).not.toHaveTextContent('Fire call'));
+    expect(calls).toHaveTextContent('Book not available');
+    expect(calls).not.toHaveTextContent('Nothing chosen');
+  });
+
   it.each([
     { whose: 'an SRD text', viewerIsOwner: false, restricted: false },
     { whose: 'a book of the reader', viewerIsOwner: true, restricted: false },

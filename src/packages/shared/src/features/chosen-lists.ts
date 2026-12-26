@@ -4,6 +4,7 @@ import {
   type Choice,
   type ChoiceOption,
   chosenOptions,
+  type FindEntry,
   type LocalizedText,
   type SheetRest,
 } from '@lorewyrm/plugin-api';
@@ -38,15 +39,15 @@ function opens(choice: Choice, id: string): boolean {
   );
 }
 
-function featureOf(open: OfferedChoice, offered: readonly OfferedChoice[]): string | null {
+function featureOf(open: OfferedChoice, offered: readonly OfferedChoice[], find: FindEntry): string | null {
   if (open.choice.feature) {
-    return open.choice.feature;
+    return find(open.choice.feature)?.id ?? open.choice.feature;
   }
   const owner = ownerOfKey(open.key);
   const opener = offered.find(
     (other) => other.key !== open.key && ownerOfKey(other.key) === owner && opens(other.choice, open.choice.id),
   );
-  return opener ? featureOf(opener, offered) : owner;
+  return opener ? featureOf(opener, offered, find) : owner;
 }
 
 function isChanging(open: OfferedChoice, character: CharacterDraft, rests: readonly SheetRest[]): open is PickMember {
@@ -60,8 +61,35 @@ function isChanging(open: OfferedChoice, character: CharacterDraft, rests: reado
 function occasionsOf(members: readonly PickMember[], rests: readonly SheetRest[]): Occasion[] {
   const changes = members.flatMap(({ choice }) => changesOf(choice));
   return rests.flatMap((rest) => {
-    const change = changes.find(({ at }) => at === rest.id);
+    const atRest = changes.filter(({ at }) => at === rest.id);
+    const largest = Math.max(...atRest.map(({ count = Infinity }) => count));
+    const change = atRest.find(({ count = Infinity }) => count === largest);
     return change ? [{ rest, count: change.count ?? null, feature: change.feature ?? null }] : [];
+  });
+}
+
+function offerOf({ options, from }: PickDefinition): string {
+  const sorted = (items: readonly string[] | undefined) => (items ? [...items].sort() : null);
+  const { types, tags, anyTags, ids, exceptIds } = from ?? {};
+  return JSON.stringify([
+    sorted(options?.map(({ id }) => id)),
+    from ? [types, tags, anyTags, ids, exceptIds].map(sorted) : null,
+  ]);
+}
+
+function listIds(offered: readonly OfferedChoice[]): string[] {
+  const idOfOffer = new Map<string, string>();
+  const used = new Set<string>();
+  return offered.map(({ key, choice }) => {
+    if (choice.type !== 'pick' || !choice.list) {
+      return key;
+    }
+    const name = `list:${choice.list}`;
+    const offer = `${name} ${offerOf(choice)}`;
+    const id = idOfOffer.get(offer) ?? (used.has(name) ? `${name}:${key}` : name);
+    used.add(name);
+    idOfOffer.set(offer, id);
+    return id;
   });
 }
 
@@ -69,18 +97,19 @@ export function chosenLists(
   offered: readonly OfferedChoice[],
   character: CharacterDraft,
   rests: readonly SheetRest[],
+  find: FindEntry,
 ): ChosenList[] {
   const grouped = new Map<string, OfferedChoice[]>();
-  for (const open of offered) {
-    const list = open.choice.type === 'pick' ? open.choice.list : undefined;
-    const id = list ? `list:${list}` : open.key;
+  const ids = listIds(offered);
+  for (const [index, open] of offered.entries()) {
+    const id = ids[index]!;
     grouped.set(id, [...(grouped.get(id) ?? []), open]);
   }
   return [...grouped].map(([id, members]) => {
     const changing = members.filter((open) => isChanging(open, character, rests));
     return {
       id,
-      featureId: featureOf(members[0]!, offered),
+      featureId: featureOf(members[0]!, offered, find),
       members,
       changing,
       occasions: occasionsOf(changing, rests),
@@ -101,13 +130,28 @@ export function changesAt({ occasions }: ChosenList, restId: string): boolean {
   return occasions.some(({ rest }) => rest.id === restId);
 }
 
+export function listAtRest(list: ChosenList, rest: SheetRest): ChosenList {
+  const changing = list.changing.filter(({ choice }) => changesOf(choice).some(({ at }) => at === rest.id));
+  return { ...list, changing, occasions: occasionsOf(changing, [rest]) };
+}
+
 export function amountOf({ occasions }: ChosenList, rest: SheetRest | null): number | null {
   const counts = occasions.filter((occasion) => !rest || occasion.rest.id === rest.id).map(({ count }) => count);
   return counts.length === 0 || counts.includes(null) ? null : Math.max(...(counts as number[]));
 }
 
-export function chosenPicks(
+export function readableMembers(
   { members }: ChosenList,
+  isLocked: (entryId: string) => boolean,
+): readonly OfferedChoice[] {
+  return members.filter(({ key }) => {
+    const owner = ownerOfKey(key);
+    return !owner || !isLocked(owner);
+  });
+}
+
+export function chosenPicks(
+  { members }: Pick<ChosenList, 'members'>,
   choices: CharacterDraft['choices'],
 ): { options: ChoiceOption[]; entryIds: string[] } {
   return {

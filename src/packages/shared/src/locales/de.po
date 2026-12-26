@@ -5993,6 +5993,7 @@ msgstr "Die Liste konnte nicht geladen werden. Lade die Seite neu, um es nochmal
 msgid "The newest book applies first again"
 msgstr "Das neueste Buch gilt wieder zuerst"
 
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
 msgid "The options could not be loaded"
 msgstr "Die Optionen konnten nicht geladen werden"

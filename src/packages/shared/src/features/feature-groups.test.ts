@@ -43,6 +43,14 @@ describe('The uses of a feature', () => {
       ]),
     ).toEqual(['breath']);
   });
+
+  it('finds the action of an entry that was replaced', () => {
+    const action = { id: 'one', label: { en: 'One' }, entry: 'x:feature:old', resource: 'breath' };
+    const find = (id: string) =>
+      id === 'x:feature:old' ? { id: 'x:feature:a', type: 'feature', name: { en: 'A' } } : null;
+
+    expect(resourceKeysOf('x:feature:a', [action], find)).toEqual(['breath']);
+  });
 });
 
 describe('The origin of a feature', () => {

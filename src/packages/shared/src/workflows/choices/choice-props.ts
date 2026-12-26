@@ -26,5 +26,6 @@ export type ChoiceProps<TType extends Choice['type']> = {
   pluginId: string;
   sheet: CharacterSheetData | null;
   newPicks?: NewPicksLimit;
+  memberKeys?: readonly string[];
   dispatch: Dispatch<WorkflowDraftAction>;
 };

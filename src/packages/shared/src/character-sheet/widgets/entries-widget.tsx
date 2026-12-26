@@ -12,8 +12,10 @@ import { EntryName } from '../../links/entry-name';
 import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
+import { useChoiceChanges } from '../choice-changes-context';
 import { useEntryMarks } from '../features/entry-marks';
 import { FeatureGroupsView } from '../features/feature-groups-view';
+import { useIsLocked } from '../features/list-picks';
 import { canGroup } from '../features/loose-choices';
 import { useSheetFeatures } from '../features/sheet-features-context';
 import { shownEntries, type ShownEntry } from '../sheet-content';
@@ -47,6 +49,8 @@ export function EntriesWidget(props: WidgetProps) {
   const findAddition = useFindAddition();
   const marksOf = useEntryMarks(props);
   const { isPrinting, lists, looseInFields } = useSheetFeatures();
+  const { changeable } = useChoiceChanges();
+  const isLocked = useIsLocked();
   const entries = shownEntries(field, props);
   const ids = entries.map(({ id }) => id);
 
@@ -111,7 +115,7 @@ export function EntriesWidget(props: WidgetProps) {
     );
   }
   if (!isDense && !isPrinting && canGroup(field, ids, props)) {
-    const rows = featureRows(ids, data.stats, lists, character.choices);
+    const rows = featureRows(ids, data.stats, character.choices, { lists, changeable, isLocked });
     return (
       <Labelled label={label}>
         <FeatureGroupsView

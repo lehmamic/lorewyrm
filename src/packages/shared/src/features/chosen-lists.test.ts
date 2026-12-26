@@ -55,7 +55,8 @@ const character: CharacterDraft = {
   },
 };
 
-const lists = chosenLists(offered, character, [short, long]);
+const nothingReplaced = () => null;
+const lists = chosenLists(offered, character, [short, long], nothingReplaced);
 const list = (id: string) => lists.find((candidate) => candidate.id === id)!;
 
 describe('The chosen lists of a character', () => {
@@ -83,6 +84,51 @@ describe('The chosen lists of a character', () => {
     expect(amountOf(list('list:calls'), short)).toBe(1);
     expect(amountOf(list('list:calls'), long)).toBeNull();
     expect(amountOf(list('list:calls'), null)).toBeNull();
+  });
+
+  it('takes the most generous amount of all choices of a list, whatever their order', () => {
+    const joined = (counts: (number | undefined)[]) => {
+      const members = counts.map((count, index): OfferedChoice => ({
+        key: `x:calling:one#c${index}`,
+        step,
+        choice: { id: `c${index}`, type: 'pick', count: 1, list: 'joined', options, changes: [{ at: 'long', count }] },
+      }));
+      const choices = Object.fromEntries(members.map(({ key }) => [key, { options: ['a'] }]));
+      return chosenLists(members, { ...character, choices }, [short, long], nothingReplaced)[0]!;
+    };
+
+    expect(amountOf(joined([1, 2]), long)).toBe(2);
+    expect(amountOf(joined([2, 1]), long)).toBe(2);
+    expect(amountOf(joined([1, undefined]), long)).toBeNull();
+  });
+
+  it('joins only choices with the same offer and keeps the others apart', () => {
+    const member = (id: string, ids: string[]): OfferedChoice => ({
+      key: `x:calling:one#${id}`,
+      step,
+      choice: { id, type: 'pick', count: 1, list: 'same', options: ids.map((option) => ({ id: option })) },
+    });
+    const found = chosenLists(
+      [member('one', ['a', 'b']), member('two', ['c']), member('three', ['b', 'a'])],
+      character,
+      [short, long],
+      nothingReplaced,
+    );
+
+    expect(found.map(({ members }) => members.map(({ choice }) => choice.id))).toEqual([['one', 'three'], ['two']]);
+    expect(new Set(found.map(({ id }) => id)).size).toBe(2);
+  });
+
+  it('finds the feature of a step choice by the current id of a replaced entry', () => {
+    const renamed: OfferedChoice = {
+      key: 'create#home',
+      step,
+      choice: { id: 'home', type: 'pick', count: 1, options, feature: 'x:feature:old' },
+    };
+    const current = { id: 'x:feature:new', type: 'feature', name: { en: 'New' } };
+    const find = (id: string) => (id === 'x:feature:old' ? current : null);
+
+    expect(chosenLists([renamed], character, [short, long], find)[0]!.featureId).toBe('x:feature:new');
   });
 
   it('shows what was chosen in all choices of a list', () => {

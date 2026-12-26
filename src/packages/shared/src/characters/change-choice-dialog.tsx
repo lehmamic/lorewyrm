@@ -1,6 +1,6 @@
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
-import { type FormEvent, useReducer, useState } from 'react';
+import { type FormEvent, useMemo, useReducer, useState } from 'react';
 import { graphql } from 'react-relay';
 
 import {
@@ -19,18 +19,20 @@ import {
   countRange,
   type SheetRest,
   type StepIssue,
+  traceEntries,
 } from '@lorewyrm/plugin-api';
 
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
-import { reduceChange } from '../features/change-draft';
+import { type ChangeDraftAction, reduceChange } from '../features/change-draft';
 import { amountOf, type ChosenList, type PickMember } from '../features/chosen-lists';
 import {
   changesBetween,
-  followUpsOf,
   joinedPick,
   joinedPicks,
   type SelectionChange,
   selectionOfPicks,
+  type ShownList,
+  shownLists,
   withChanges,
 } from '../features/list-selection';
 import { useErrorMessage } from '../feedback/use-error-message';
@@ -46,7 +48,7 @@ import { useLocalize } from '../rule-engine/use-localize';
 import { ChoiceField } from '../workflows/choices/choice-field';
 import { ChoiceHint } from '../workflows/choices/choice-field.styled';
 import { type RuleOptionSettings, StepInputsProvider, useStepInputs, useStepInputsOf } from '../workflows/step-inputs';
-import type { WorkflowDraftAction, WorkflowDraftState } from '../workflows/workflow-draft';
+import type { WorkflowDraftState } from '../workflows/workflow-draft';
 import type { changeChoiceDialogQuery } from './__generated__/changeChoiceDialogQuery.graphql';
 import { ChangeChoiceContent, ChangeChoiceList, ChangeFollowUp } from './change-choice-dialog.styled';
 import { ChoiceDialog } from './choice-dialog';
@@ -67,13 +69,6 @@ type ChangeChoiceDialogProps = Pick<LoadedRules, 'pack' | 'pluginId'> & {
   onClose: () => void;
   onReturnFocus: () => void;
 };
-
-function membersOf(list: ChosenList, offered: Offered): PickMember[] {
-  return list.changing.map((member) => {
-    const found = offered.choices.find(({ key }) => key === member.key);
-    return found?.choice.type === 'pick' ? { ...found, choice: found.choice } : member;
-  });
-}
 
 function mergedState(
   members: readonly PickMember[],
@@ -96,21 +91,22 @@ function mergedState(
 }
 
 type ListFieldProps = ChangeChoiceDialogProps & {
-  list: ChosenList;
-  offered: Offered;
+  shown: ShownList;
+  states: Offered['states'];
+  opened: CharacterDraft;
   draft: CharacterDraft;
   issues: readonly StepIssue[];
   sheet: ReturnType<typeof useCharacterSheet>;
-  dispatch: (action: WorkflowDraftAction) => void;
+  dispatch: (action: ChangeDraftAction) => void;
 };
 
-function ListField({ list, offered, draft, issues, sheet, dispatch, ...props }: ListFieldProps) {
+function ListField({ shown, states, opened, draft, issues, sheet, dispatch, ...props }: ListFieldProps) {
+  const { list, members, followUps } = shown;
   const localize = useLocalize();
   const { t } = useLingui();
   const find = useFindEntry(props.pack);
-  const members = membersOf(list, offered);
   const picked = joinedPicks(members, draft.choices);
-  const former = joinedPicks(members, props.character.choices);
+  const former = joinedPicks(members, opened.choices);
   const choice = joinedPick(members);
   const { key } = members[0]!;
   const max = amountOf(list, props.rest);
@@ -123,7 +119,7 @@ function ListField({ list, offered, draft, issues, sheet, dispatch, ...props }: 
         })}`;
   const errorOf = (keys: readonly string[]) =>
     issues.find((issue) => issue.choice !== undefined && keys.includes(issue.choice))?.message;
-  const field = { character: draft, pack: props.pack, pluginId: props.pluginId, sheet, dispatch };
+  const field = { character: draft, pack: props.pack, pluginId: props.pluginId, sheet };
 
   return (
     <ChangeChoiceList>
@@ -132,16 +128,24 @@ function ListField({ list, offered, draft, issues, sheet, dispatch, ...props }: 
         {...field}
         open={{ key, choice }}
         selection={picked.length > 0 ? selectionOfPicks(choice, picked) : undefined}
-        state={mergedState(members, offered.states, picked)}
+        state={mergedState(members, states, picked)}
+        memberKeys={members.map((member) => member.key)}
+        dispatch={(action) => dispatch({ action, members })}
         newPicks={max === null ? undefined : { former, max, reason: reason! }}
         error={errorOf(members.map((member) => member.key))}
       />
-      {followUpsOf(members, offered.choices, draft.choices, props.character.choices).map(({ open, opener, pick }) => {
+      {followUps.map(({ open, opener, pick }) => {
         const option = opener.choice.type === 'pick' && opener.choice.options?.find(({ id }) => id === pick);
         const name = (option && option.label) || find(pick)?.name;
         return (
           <ChangeFollowUp key={open.key} role="group" aria-label={name ? localize(name) : undefined}>
-            <ChoiceField {...field} open={open} state={offered.states[open.key]} error={errorOf([open.key])} />
+            <ChoiceField
+              {...field}
+              open={open}
+              state={states[open.key]}
+              error={errorOf([open.key])}
+              dispatch={(action) => dispatch({ action })}
+            />
           </ChangeFollowUp>
         );
       })}
@@ -159,39 +163,40 @@ function ChangeChoiceForm(props: ChangeChoiceDialogProps) {
   const inputs = useStepInputs();
   const find = useFindEntry(pack);
   const workflow = pack.workflows!.find(({ kind }) => kind === 'create')!;
+  const [opened] = useState(character);
+  const former = useMemo(() => ({ choices: opened.choices, traced: traceEntries(opened, find) }), [find, opened]);
   const [state, dispatch] = useReducer(
-    (current: WorkflowDraftState, action: WorkflowDraftAction) =>
-      reduceChange(current, action, lists, character.choices, find),
-    { stepId: lists[0]!.changing[0]!.step.id, name: '', character, startValues: character.values },
+    (current: WorkflowDraftState, action: ChangeDraftAction) => reduceChange(current, action, former, find),
+    { stepId: lists[0]!.changing[0]!.step.id, name: '', character: opened, startValues: opened.values },
   );
   const [checked, setChecked] = useState<{ character: CharacterDraft; issues: StepIssue[] } | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const offered = useOfferedChoices({ pack, pluginId, character: state.character, inputs });
+  const { offered, failure, load } = useOfferedChoices({ pack, pluginId, character: state.character, inputs });
   const sheet = useCharacterSheet(pluginId, state.character, true);
   const issues = checked?.character === state.character ? checked.issues : [];
-  const shown = offered
-    ? lists.flatMap((list) => {
-        const members = membersOf(list, offered);
-        const followUps = followUpsOf(members, offered.choices, state.character.choices, character.choices);
-        return [...members, ...followUps.map(({ open }) => open)];
-      })
-    : [];
-  const otherIssues = issues.filter((issue) => !shown.some(({ key }) => key === issue.choice));
+  const draft = { choices: state.character.choices, traced: traceEntries(state.character, find) };
+  const shownIn = ({ choices }: Offered) => shownLists(lists, choices, draft, former);
+  const shown = offered ? shownIn(offered) : [];
+  const openIn = (all: readonly ShownList[]) =>
+    all.flatMap(({ members, followUps }) => [...members, ...followUps.map(({ open }) => open)]);
+  const otherIssues = issues.filter((issue) => !openIn(shown).some(({ key }) => key === issue.choice));
 
   const save = async () => {
     const memberKeys = lists.flatMap(({ changing }) => changing.map(({ key }) => key));
-    const changes = changesBetween(character.choices, state.character.choices, memberKeys);
-    if (changes.length === 0) {
-      onUnchanged();
-      return;
-    }
     setIsSaving(true);
     setRefusal(null);
     try {
+      const current = await load(state.character);
+      const offeredKeys = new Set(current.choices.map(({ key }) => key));
+      const changes = changesBetween(opened.choices, state.character.choices, memberKeys, offeredKeys);
+      if (changes.length === 0) {
+        onUnchanged();
+        return;
+      }
       const changed = { ...state.character, choices: withChanges(character.choices, changes) };
       const found: StepIssue[] = [];
-      for (const step of new Set(shown.map((open) => open.step.id))) {
+      for (const step of new Set(openIn(shownIn(current)).map((open) => open.step.id))) {
         const request = { workflow: workflow.id, step, character: changed, ...inputs };
         found.push(...(await host.validateStep(pluginId, request, { locale, entries })));
       }
@@ -226,22 +231,29 @@ function ChangeChoiceForm(props: ChangeChoiceDialogProps) {
                 description={otherIssues.map(({ message }) => message).join(' ')}
               />
             )}
-            {offered ? (
-              lists.map((list) => (
-                <ListField
-                  {...props}
-                  key={list.id}
-                  list={list}
-                  offered={offered}
-                  draft={state.character}
-                  issues={issues}
-                  sheet={sheet}
-                  dispatch={dispatch}
-                />
-              ))
-            ) : (
-              <Spinner label={t`Loading`} />
+            {failure && (
+              <Alert
+                tone={Tone.Danger}
+                role="alert"
+                title={t`The options could not be loaded`}
+                description={messageOf(failure.error)}
+              />
             )}
+            {offered
+              ? shown.map((one) => (
+                  <ListField
+                    {...props}
+                    key={one.list.id}
+                    shown={one}
+                    states={offered.states}
+                    opened={opened}
+                    draft={state.character}
+                    issues={issues}
+                    sheet={sheet}
+                    dispatch={dispatch}
+                  />
+                ))
+              : !failure && <Spinner label={t`Loading`} />}
           </ChangeChoiceContent>
         </PluginDisplay>
       </DialogBody>

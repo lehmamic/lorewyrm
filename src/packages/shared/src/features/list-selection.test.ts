@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { type CharacterDraft, type Entry, type TracedEntry, traceEntries } from '@lorewyrm/plugin-api';
+
 import type { PickMember } from './chosen-lists';
 import {
   changesBetween,
@@ -8,6 +10,7 @@ import {
   joinedPicks,
   restoredFollowUps,
   reversedChanges,
+  shownLists,
   splitPicks,
   withChanges,
 } from './list-selection';
@@ -22,6 +25,7 @@ const spare: PickMember = {
   step,
   choice: { id: 'spare', type: 'pick', count: { min: 0, max: 1 }, options },
 };
+const listKeys = [calls.key, spare.key];
 const former = { [calls.key]: { options: ['a', 'b'] }, [spare.key]: { options: ['c'] } };
 
 describe('A list of several choices', () => {
@@ -68,12 +72,13 @@ const oath: PickMember = {
   },
 };
 const taught = { [oath.key]: { options: ['teach'] }, [lesson.key]: { options: ['a'] } };
+const made = (choices: CharacterDraft['choices'], traced: TracedEntry[] = []) => ({ choices, traced });
 const silent = { [oath.key]: { options: ['silence'] } };
 
 describe('Follow-ups', () => {
   it('shows the one of a newly picked option only', () => {
-    expect(followUpsOf([oath], [oath, lesson], taught, taught)).toEqual([]);
-    expect(followUpsOf([oath], [oath, lesson], taught, silent)).toEqual([
+    expect(followUpsOf([oath], [oath, lesson], made(taught), made(taught))).toEqual([]);
+    expect(followUpsOf([oath], [oath, lesson], made(taught), made(silent))).toEqual([
       { open: lesson, opener: oath, pick: 'teach' },
     ]);
   });
@@ -83,7 +88,7 @@ describe('Follow-ups', () => {
     const owned: OfferedChoice = { ...lesson, key: 'x:feature:new#lesson' };
     const choices = { [picker.key]: { entries: ['x:feature:new'] } };
 
-    expect(followUpsOf([picker], [picker, owned], choices, {})).toEqual([
+    expect(followUpsOf([picker], [picker, owned], made(choices), made({}))).toEqual([
       { open: owned, opener: picker, pick: 'x:feature:new' },
     ]);
   });
@@ -94,15 +99,84 @@ describe('Follow-ups', () => {
   });
 });
 
+const craft: OfferedChoice = { ...lesson, key: 'x:feature:craft#lesson' };
+const mentor: PickMember = {
+  key: 'x:c:one#mentor',
+  step,
+  choice: {
+    id: 'mentor',
+    type: 'pick',
+    count: 1,
+    options: [{ id: 'guild', grants: [{ type: 'entry', entry: 'x:feature:guild' }] }, { id: 'none' }],
+  },
+};
+const entries: Entry[] = [
+  { id: 'x:c:one', type: 'c', name: { en: 'One' }, choices: [mentor.choice] },
+  {
+    id: 'x:feature:guild',
+    type: 'feature',
+    name: { en: 'Guild' },
+    grants: [{ type: 'entry', entry: 'x:feature:craft' }],
+  },
+  { id: 'x:feature:craft', type: 'feature', name: { en: 'Craft' }, choices: [craft.choice] },
+];
+const guilded = { [mentor.key]: { options: ['guild'] }, [craft.key]: { options: ['a'] } };
+const alone = { [mentor.key]: { options: ['none'] } };
+
+function tracedOf(choices: CharacterDraft['choices'], owned = ['x:c:one']): TracedEntry[] {
+  const character = { systemId: 'x', values: {}, entries: owned.map((id) => ({ id })), choices };
+  return traceEntries(character, (id) => entries.find((entry) => entry.id === id) ?? null);
+}
+
+describe('Follow-ups of entries that a pick grants', () => {
+  const offered = [mentor, craft];
+
+  it('shows a choice of an entry that the picked option grants, also over a further entry', () => {
+    expect(followUpsOf([mentor], offered, made(guilded, tracedOf(guilded)), made(alone, tracedOf(alone)))).toEqual([
+      { open: craft, opener: mentor, pick: 'guild' },
+    ]);
+  });
+
+  it('does not show a choice of an entry that the character already had', () => {
+    const owned = ['x:c:one', 'x:feature:craft'];
+
+    expect(
+      followUpsOf([mentor], offered, made(guilded, tracedOf(guilded, owned)), made(alone, tracedOf(alone, owned))),
+    ).toEqual([]);
+  });
+});
+
+describe('The lists of the dialog', () => {
+  const oathList = { id: oath.key, featureId: null, members: [oath], changing: [oath], occasions: [] };
+  const lessons: PickMember = { ...lesson, choice: { id: 'lesson', type: 'pick', count: 1, options } };
+  const lessonList = { ...oathList, id: lesson.key, members: [lessons], changing: [lessons] };
+  const shown = (offered: OfferedChoice[], choices: CharacterDraft['choices'], before: CharacterDraft['choices']) =>
+    shownLists([oathList, lessonList], offered, made(choices), made(before)).map(({ list, followUps }) => [
+      list.id,
+      followUps.length,
+    ]);
+
+  it('leaves out a list whose choices are closed', () => {
+    expect(shown([oath], silent, taught)).toEqual([[oath.key, 0]]);
+  });
+
+  it('shows a follow-up that has a list of its own only there', () => {
+    expect(shown([oath, lesson], taught, silent)).toEqual([
+      [oath.key, 0],
+      [lesson.key, 0],
+    ]);
+  });
+});
+
 describe('The difference of a change', () => {
   it('sends null for a removed follow-up and reverses to the former', () => {
-    const changes = changesBetween(taught, silent, [oath.key]);
+    const changes = changesBetween(taught, silent, [oath.key], new Set([oath.key]));
 
     expect(changes).toEqual([
       { key: oath.key, selection: { options: ['silence'] } },
       { key: lesson.key, selection: null },
     ]);
-    expect(reversedChanges(taught, changes)).toEqual([
+    expect(reversedChanges(taught, changes, { before: taught, after: silent })).toEqual([
       { key: oath.key, selection: { options: ['teach'] } },
       { key: lesson.key, selection: { options: ['a'] } },
     ]);
@@ -110,12 +184,33 @@ describe('The difference of a change', () => {
   });
 
   it('empties a choice of the list instead of removing it', () => {
-    expect(changesBetween(former, { [calls.key]: former[calls.key]! }, [calls.key, spare.key])).toEqual([
+    expect(changesBetween(former, { [calls.key]: former[calls.key]! }, listKeys, new Set(listKeys))).toEqual([
       { key: spare.key, selection: {} },
     ]);
   });
 
+  it('removes a changeable follow-up that its opener closed', () => {
+    expect(changesBetween(taught, silent, [oath.key, lesson.key], new Set([oath.key]))).toEqual([
+      { key: oath.key, selection: { options: ['silence'] } },
+      { key: lesson.key, selection: null },
+    ]);
+  });
+
+  it('brings back a former choice that the server removed by itself, and nothing else', () => {
+    const before = { ...taught, 'create#home': { options: ['a'] }, 'create#word': { options: ['a'] } };
+    const after = { [oath.key]: { options: ['silence'] }, 'create#word': { options: ['b'] } };
+    const changes = changesBetween(taught, silent, [oath.key], new Set([oath.key]));
+
+    expect(reversedChanges(before, changes, { before, after })).toEqual([
+      { key: oath.key, selection: { options: ['teach'] } },
+      { key: lesson.key, selection: { options: ['a'] } },
+      { key: 'create#home', selection: { options: ['a'] } },
+    ]);
+  });
+
   it('ignores the order of the picks', () => {
-    expect(changesBetween(former, { ...former, [calls.key]: { options: ['b', 'a'] } }, [calls.key])).toEqual([]);
+    expect(
+      changesBetween(former, { ...former, [calls.key]: { options: ['b', 'a'] } }, listKeys, new Set(listKeys)),
+    ).toEqual([]);
   });
 });

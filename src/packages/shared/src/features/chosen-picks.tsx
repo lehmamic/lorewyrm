@@ -13,12 +13,21 @@ type ChosenPicksProps = {
   name?: string;
   action?: ReactNode;
   hidesPicks?: boolean;
+  emptyMark?: ReactNode;
   selfId?: string;
   options: readonly ShownOption[];
   entries: readonly ShownPickedEntry[];
 };
 
-export function ChosenPicks({ name, action, hidesPicks = false, selfId, options, entries }: ChosenPicksProps) {
+export function ChosenPicks({
+  name,
+  action,
+  hidesPicks = false,
+  emptyMark,
+  selfId,
+  options,
+  entries,
+}: ChosenPicksProps) {
   const { t } = useLingui();
   const isEmpty = options.length === 0 && entries.length === 0;
 
@@ -30,7 +39,7 @@ export function ChosenPicks({ name, action, hidesPicks = false, selfId, options,
           {action}
         </PickHead>
       )}
-      {!hidesPicks && isEmpty && <PickText>{t`Nothing chosen`}</PickText>}
+      {!hidesPicks && isEmpty && (emptyMark || <PickText>{t`Nothing chosen`}</PickText>)}
       {!hidesPicks && !isEmpty && (
         <PickList aria-label={name}>
           {options.map(({ id, label, description }) => (

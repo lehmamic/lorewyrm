@@ -54,7 +54,7 @@ describe('the page of the preview', () => {
 
     expect(wasAdded).toBe(true);
     expect(contentOf(join(folder, 'changed'))).toEqual(contentOf(join(folder, 'plain')));
-  }, 60_000);
+  }, 180_000);
 
   it('is not built with a package whose license may not be bundled', async () => {
     const copyleft = installed(

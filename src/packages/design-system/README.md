@@ -32,7 +32,7 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 | Core | `Avatar`, `AvatarGroup`, `Badge`, `Button`, `CountBadge`, `Heading`, `IconButton`, `IconTile`, `Kbd`, `Logo`, `Separator`, `Skeleton`, `Spinner`, `StatusDot`, `Text`, `VisuallyHidden` |
 | Forms | `Checkbox`, `ChoiceCard`, `ColorSwatchPicker`, `Combobox`, `Field`, `ImageCropper`, `ImagePicker`, `Input`, `Label`, `MarkdownEditor`, `MarkdownField`, `NumberInput`, `RadioGroup`, `SearchInput`, `SegmentedControl`, `Select`, `Switch`, `TagInput`, `Textarea`, `LevelStepper`, `ToggleChip`, `ToggleTile`, `ToggleChipGroup` |
 | Date and time | `Calendar`, `DatePicker`, `DateTimePicker`, `TimePicker` |
-| Overlays | `AlertDialog`, `Command`, `CommandDialog`, `Dialog`, `DropdownMenu`, `HoverCard`, `Popover`, `Sheet`, `Tooltip` |
+| Overlays | `AlertDialog`, `Command`, `CommandDialog`, `Dialog`, `DropdownMenu`, `HoverCard`, `InfoPopover`, `Popover`, `Sheet`, `Tooltip` |
 | Layout | `AppShell`, `ContentArea`, `ContextBar`, `DocumentLayout`, `Expandable`, `SettingRow`, `SettingsLayout`, `SettingsSection`, `ToolPanel`, `ToolRail`, `WorkspaceLayout` |
 | Navigation | `Accordion`, `Breadcrumb`, `NavList`, `Stepper`, `Tabs`, `Tree` |
 | Feedback | `ActivityPill`, `Alert`, `Banner`, `Toaster` with `toast()` |
@@ -46,6 +46,9 @@ What the names do not say:
 - `Sheet` with `modal={false}` and `keepsFocus` on its content opens next to the work, takes no focus and stays open.
 - `ToggleChipGroup` chooses several chips. With `type="single"` it chooses one, which cannot be taken back.
 - `ToolPanel` with `hidden` stays mounted.
+- `InfoPopover` explains a text or an icon (`icon` with `label`) on hover, and keeps it open after a click, tap or key. A button inside closes it
+  with `PopoverClose`.
+- `toast()` with an `id` replaces the toast with that id, restarts its time and announces it again.
 - `ActivityPill` shows what happens on its own right now and takes no clicks. `Banner` is a hint that can be closed for good.
 - `markdownReferenceCompletion` is an extension for `MarkdownEditor`: `@` and `[[` open a list of references.
 - `ImageCropper` chooses a square section of a picture. `cropAreaOf` turns its value into pixels for cutting it.

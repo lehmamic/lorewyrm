@@ -195,16 +195,50 @@ function measureSidewaysScroll(page: Page): Promise<string> {
   });
 }
 
-async function findSidewaysScroll(page: Page): Promise<string> {
+async function waitForNoScroll(page: Page, measure: () => Promise<string>): Promise<string> {
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   await waitUntilLoaded(page);
   const deadline = Date.now() + 2_000;
-  let found = await measureSidewaysScroll(page);
+  let found = await measure();
   while (found && Date.now() < deadline) {
     await page.waitForTimeout(50);
-    found = await measureSidewaysScroll(page);
+    found = await measure();
   }
   return found;
+}
+
+const findSidewaysScroll = (page: Page) => waitForNoScroll(page, () => measureSidewaysScroll(page));
+
+function findHiddenSideways(element: Element): string {
+  const describe = (node: Element) => {
+    const tag = (node.cloneNode() as Element).outerHTML.replace(/<\/.*$/, '').slice(0, 160);
+    return `${tag} ${node.textContent?.trim().replace(/\s+/g, ' ').slice(0, 60)}`;
+  };
+  const isOnlyForScreenReaders = (node: Element) => {
+    const { clip, clipPath } = getComputedStyle(node);
+    return clipPath === 'inset(50%)' || clip === 'rect(0px, 0px, 0px, 0px)';
+  };
+  const outside = Math.round(element.getBoundingClientRect().right - document.documentElement.clientWidth);
+  const problems = outside > 0 ? [`${outside} px outside of the window, ${describe(element)}`] : [];
+  for (const node of [element, ...element.querySelectorAll('*')]) {
+    const hidden = node.scrollWidth - node.clientWidth;
+    const isFrame = node === element || getComputedStyle(node).overflowX !== 'visible';
+    if (hidden > 0 && node.clientWidth > 0 && isFrame && !isOnlyForScreenReaders(node)) {
+      problems.push(`${hidden} px, ${describe(node)}`);
+    }
+  }
+  return problems.join('\n');
+}
+
+function parseUnscrolled(tokens: string[]): Run {
+  const target = takeTarget(tokens);
+  return async ({ page }) => {
+    await expect(target(page)).toBeVisible({ timeout });
+    const found = await waitForNoScroll(page, () => target(page).evaluate(findHiddenSideways));
+    if (found) {
+      throw new Error(`It scrolls sideways or cuts something off:\n${found}`);
+    }
+  };
 }
 
 const administratorsOnly = 'Only administrators can open this area';
@@ -983,6 +1017,12 @@ export const verbs: Record<string, Verb> = {
     summary: 'waits until it is completely in the window, at scroll position 0',
     parse: parseFits,
   },
+  unscrolled: {
+    group: 'Check',
+    usage: 'unscrolled <element>',
+    summary: 'waits until neither it nor a frame inside it scrolls sideways or cuts something off at its side',
+    parse: parseUnscrolled,
+  },
   above: {
     group: 'Check',
     usage: 'above <element> <element>',
@@ -1169,14 +1209,23 @@ export const verbs: Record<string, Verb> = {
   },
   network: {
     group: 'Debug',
-    usage: 'network',
-    summary: 'requests since the last "network": status, duration, GraphQL operation (the last 500)',
-    parse:
-      () =>
-      async ({ recorder }) => {
+    usage: 'network [none]',
+    summary:
+      'requests since the last "network": status, duration, GraphQL operation (the last 500). "none" fails when there is one',
+    parse: (tokens) => {
+      const expectsNone = tokens[0] === 'none' && tokens.shift() !== undefined;
+      return async ({ recorder }) => {
+        if (expectsNone) {
+          await recorder.waitUntilQuiet(timeout);
+        }
         const requests = recorder.takeRequests();
-        return { text: requests.map(renderRequest).join('\n') || 'No requests.', data: requests };
-      },
+        const text = requests.map(renderRequest).join('\n') || 'No requests.';
+        if (expectsNone && requests.length > 0) {
+          throw new Error(`The drive expected no request, but the page made these:\n${text}`);
+        }
+        return { text, data: requests };
+      };
+    },
   },
   'expect-error': {
     group: 'Check',

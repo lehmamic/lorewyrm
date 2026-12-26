@@ -9,6 +9,7 @@ export type ToastAction = {
 };
 
 export type ToastOptions = {
+  id?: string;
   title: ReactNode;
   description?: ReactNode;
   tone?: Tone;
@@ -18,6 +19,7 @@ export type ToastOptions = {
 
 export type ToastEntry = ToastOptions & {
   id: string;
+  revision: number;
   open: boolean;
 };
 
@@ -46,8 +48,8 @@ function snapshot() {
 
 export function toast(options: ToastOptions): string {
   counter += 1;
-  const id = `toast-${counter}`;
-  toasts = [...toasts, { ...options, id, open: true }];
+  const id = options.id ?? `toast-${counter}`;
+  toasts = [...toasts.filter((entry) => entry.id !== id), { ...options, id, revision: counter, open: true }];
   emit();
   return id;
 }
@@ -61,7 +63,7 @@ export function dismissToast(id: string) {
 }
 
 function removeToast(id: string) {
-  toasts = toasts.filter((entry) => entry.id !== id);
+  toasts = toasts.filter((entry) => entry.id !== id || entry.open);
   emit();
 }
 

@@ -111,7 +111,10 @@ function setUp({ place = places[1], system = 'cinder-watch', path }: SetUpOption
   return { ...app, user: userEvent.setup(), asked, word };
 }
 
-const action = async (name: string) => screen.findByRole('listitem', { name });
+const action = async (name: string) => {
+  const headers = await screen.findAllByRole('rowheader', { name });
+  return headers.find((header) => !header.closest('table[aria-label="Attacks"]'))!.closest('tbody')!;
+};
 
 describe.each(places)('Entry names on the sheet of a character %s', (...place) => {
   it('names actions, attacks and inventory with the card and links the texts of the plugin', async () => {

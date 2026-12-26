@@ -30,6 +30,18 @@ public sealed class RulePluginSchemasTests
         Assert.Equal(valid, RulePluginSchemas.Errors(RulePluginSchemas.DerivedStats, ParseJson(json)).Count == 0);
 
     [Theory]
+    [InlineData("""{"label":{"en":"Balanced"},"entry":"demo:feature:balanced"}""", true)]
+    [InlineData("""{"label":{"en":"Balanced"},"description":{"en":"It flies true."}}""", true)]
+    [InlineData("""{"label":{"en":"Balanced"},"entry":"demo:feature:balanced","description":{"en":"It flies true."}}""", false)]
+    [InlineData("""{"label":{"en":"Balanced"}}""", false)]
+    public void ExplainsAMarkOfAnActionWithAnEntryOrAText(string mark, bool valid)
+    {
+        var stats = ParseJson($$"""{"values":{},"actions":[{"id":"oar","label":{"en":"Oar"},"marks":[{{mark}}]}]}""");
+
+        Assert.Equal(valid, RulePluginSchemas.Errors(RulePluginSchemas.DerivedStats, stats).Count == 0);
+    }
+
+    [Theory]
     [InlineData("""{"roll":{"id":"athletics","type":"check","stat":"str"}}""", true)]
     [InlineData("""{"roll":{"id":"athletics","type":"check","stat":"str","unknown":1}}""", false)]
     public void ValidatesRollRequestsWithUnevaluatedProperties(string json, bool valid) =>

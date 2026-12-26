@@ -2,8 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import type { RollDescription, SheetAction } from '@lorewyrm/plugin-api';
 
-import { type ActionFilter, filterValue, matchesFilter, offeredFilters, shownActions } from './actions';
-import type { SheetContent } from './sheet-content';
+import {
+  type ActionFilter,
+  damageText,
+  filterValue,
+  matchesFilter,
+  offeredFilters,
+  placeOf,
+  shownActions,
+} from './actions';
+import { type SheetContent, usedEntries } from './sheet-content';
 
 const rolls: RollDescription[] = [
   { id: 'hook', type: 'attack', entry: 'x:tool:hook', text: '+4', notes: 'Reach', damage: [{ text: '1d8' }] as never },
@@ -13,6 +21,8 @@ const rolls: RollDescription[] = [
   { id: 'ash', type: 'damage', text: '1d4' },
   { id: 'dex', type: 'save', text: 'DC 13' },
   { id: 'con', type: 'save', text: 'DC 14' },
+  { id: 'maul', type: 'attack', text: '+5', damage: [{ id: 'maul-hit', type: 'damage', text: '1d8+3' }] },
+  { id: 'two-hands', type: 'damage', text: '1d10+3', label: 'Two hands', alternative: true },
 ];
 const english = (text: { en?: string }) => text.en!;
 
@@ -72,6 +82,19 @@ describe('Shown actions', () => {
     });
   });
 
+  it('puts alternative damage after the damage it replaces', () => {
+    const [owned, unowned] = shownActions(
+      contentOf([
+        action('owned', { rolls: ['maul', 'two-hands'] }),
+        action('unowned', { rolls: ['dex', 'con', 'two-hands', 'ash'] }),
+      ]),
+      english,
+    );
+
+    expect(damageText(owned!.checks[0]!.damage)).toBe('1d8+3 / Two hands 1d10+3');
+    expect(damageText(unowned!.damage)).toBe('1d4 / Two hands 1d10+3');
+  });
+
   it('ignores unknown rolls, resources and groups and resources without a maximum', () => {
     const shown = shownActions(
       contentOf([
@@ -128,5 +151,69 @@ describe('Shown actions', () => {
     expect(matching({ kind: 'group', id: 'attack' })).toEqual(['pot']);
     expect(matching({ kind: 'other' })).toEqual(['song']);
     expect(matching({ kind: 'limited' })).toEqual(['pot']);
+  });
+});
+
+describe('Place of an action', () => {
+  it('shows general actions in the general line only without rolls and uses', () => {
+    const shown = shownActions(
+      contentOf([
+        action('dash', { general: true }),
+        action('study', { general: true, rolls: ['look'] }),
+        action('rest', { general: true, resource: 'breath' }),
+        action('shove', { general: true, rolls: ['pot'] }),
+        action('ash', { general: true, rolls: ['ash'] }),
+        action('song'),
+      ]),
+      english,
+    );
+
+    expect(shown.map(placeOf)).toEqual(['general', 'feature', 'feature', 'attack', 'feature', 'feature']);
+  });
+});
+
+describe('Damage text', () => {
+  const part = (text: string, rest: Partial<RollDescription> = {}): RollDescription => ({
+    id: text,
+    type: 'damage',
+    text,
+    ...rest,
+  });
+  const twoHanded = part('1d10+3', { alternative: true, label: 'Two-handed' });
+
+  it.each([
+    ['added damage', [part('1d8+3'), part('1d6')], '1d8+3 + 1d6'],
+    ['alternative damage', [part('1d8+3'), twoHanded], '1d8+3 / Two-handed 1d10+3'],
+    ['both', [part('1d8+3'), twoHanded, part('1d6')], '1d8+3 / Two-handed 1d10+3 + 1d6'],
+    ['a first damage marked alternative', [twoHanded, part('1d6')], '1d10+3 + 1d6'],
+    ['no damage', [], null],
+  ])('writes %s', (_, damage, text) => {
+    expect(damageText(damage)).toBe(text);
+  });
+});
+
+describe('Marks of actions', () => {
+  const marks: NonNullable<SheetAction['marks']> = [
+    { label: { en: 'Heavy' }, entry: 'x:rule:heavy' },
+    { label: { en: 'Loud' }, description: { en: 'Everybody hears it.' } },
+  ];
+  const content = contentOf([action('maul', { range: { en: '5 ft.' }, marks }), action('song')]);
+
+  it('takes range and marks in the language of the sheet', () => {
+    const [maul, song] = shownActions(content, english);
+
+    expect(maul).toMatchObject({
+      isGeneral: false,
+      range: '5 ft.',
+      marks: [
+        { label: 'Heavy', entry: 'x:rule:heavy' },
+        { label: 'Loud', description: 'Everybody hears it.' },
+      ],
+    });
+    expect(song).toMatchObject({ isGeneral: false, range: null, marks: [] });
+  });
+
+  it('loads the entries of marks', () => {
+    expect(usedEntries(content.character, content.data)).toEqual(['x:rule:heavy']);
   });
 });

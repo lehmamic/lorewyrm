@@ -69,6 +69,10 @@
           "en": "Trick: drag the target one step towards you.",
           "de": "Kniff: Zieh das Ziel einen Schritt zu dir."
         },
+        "mark": {
+          "label": { "en": "Hooked", "de": "Widerhaken" },
+          "entry": "cinder-watch:trait:hooked"
+        },
         "notes": {
           "en": "Reach 3 m, two hands",
           "de": "Reichweite 3 m, beidhändig"
@@ -94,10 +98,8 @@
           "en": "Trick: the bead marks the target with soot.",
           "de": "Kniff: Die Kugel markiert das Ziel mit Russ."
         },
-        "properties": {
-          "en": "Range 18 m, one hand",
-          "de": "Reichweite 18 m, einhändig"
-        }
+        "range": { "en": "18/54 m", "de": "18/54 m" },
+        "properties": { "en": "One hand", "de": "Einhändig" }
       }
     },
     {
@@ -119,10 +121,16 @@
           "en": "Trick: a hit also splits wood.",
           "de": "Kniff: Ein Treffer spaltet auch Holz."
         },
-        "properties": {
-          "en": "One hand, can be thrown 6 m",
-          "de": "Einhändig, 6 m werfbar"
-        }
+        "range": { "en": "6/18 m", "de": "6/18 m" },
+        "twoHandedDie": "1d8",
+        "mark": {
+          "label": { "en": "Splitting", "de": "Spaltend" },
+          "description": {
+            "en": "A hit on wood or shingle counts twice.",
+            "de": "Ein Treffer auf Holz oder Schindeln zählt doppelt."
+          }
+        },
+        "properties": { "en": "One hand, can be thrown", "de": "Einhändig, werfbar" }
       }
     },
     {
@@ -226,6 +234,24 @@
           "en": "Flash 6 m, uses one flask of oil",
           "de": "Blitz 6 m, verbraucht eine Flasche Öl"
         }
+      }
+    },
+    {
+      "id": "cinder-watch:trait:hooked",
+      "type": "trait",
+      "name": { "en": "Hooked", "de": "Widerhaken" },
+      "description": {
+        "en": "A claw that catches holds on until you let go.",
+        "de": "Eine Klaue, die gefasst hat, hält, bis du loslässt."
+      }
+    },
+    {
+      "id": "cinder-watch:trait:alarm",
+      "type": "trait",
+      "name": { "en": "Alarm call", "de": "Alarmruf" },
+      "description": {
+        "en": "Every warden who hears the call wakes at once and knows the direction.",
+        "de": "Jede Wache, die den Ruf hört, ist sofort wach und kennt die Richtung."
       }
     }
   ],

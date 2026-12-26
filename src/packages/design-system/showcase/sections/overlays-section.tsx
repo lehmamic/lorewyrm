@@ -11,6 +11,7 @@ import {
   Settings,
   Skull,
   Sparkles,
+  Star,
   Sun,
   Swords,
   Trash2,
@@ -73,6 +74,7 @@ import {
 import { DropdownMenuRadioIndicator } from '../../src/components/overlays/dropdown-menu-radio-indicator';
 import { DropdownMenuSegmentedControl } from '../../src/components/overlays/dropdown-menu-segmented-control';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '../../src/components/overlays/hover-card';
+import { InfoPopover } from '../../src/components/overlays/info-popover';
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '../../src/components/overlays/popover';
 import {
   Sheet,
@@ -298,6 +300,31 @@ export function OverlaysSection() {
           <Tooltip content="Tooltips show short labels" shortcut="⌘ I">
             <Button variant={ButtonVariant.Ghost}>Hover Me</Button>
           </Tooltip>
+        </Row>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Info Popover</ExampleTitle>
+        <Row>
+          <Hint>
+            Always available:{' '}
+            <InfoPopover text="Disengage" title="Disengage">
+              <Stack>
+                <span>Your movement does not provoke attacks for the rest of the turn.</span>
+                <PopoverClose asChild>
+                  <Button size={ControlSize.Small}>Show Details</Button>
+                </PopoverClose>
+              </Stack>
+            </InfoPopover>
+            {', '}
+            <InfoPopover text="Dodge">Attacks against you are harder until your next turn.</InfoPopover>
+          </Hint>
+          <Hint>
+            Longsword{' '}
+            <InfoPopover icon={<Star aria-hidden />} label="Versatile" title="Versatile">
+              Held in two hands, it deals more damage.
+            </InfoPopover>
+          </Hint>
         </Row>
       </Example>
 

@@ -342,6 +342,7 @@ export {
   type DropdownMenuSegmentedControlProps,
 } from './components/overlays/dropdown-menu-segmented-control';
 export { HoverCard, HoverCardContent, HoverCardTrigger } from './components/overlays/hover-card';
+export { InfoPopover, type InfoPopoverProps } from './components/overlays/info-popover';
 export { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from './components/overlays/popover';
 export {
   Sheet,

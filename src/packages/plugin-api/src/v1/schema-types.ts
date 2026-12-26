@@ -429,6 +429,21 @@ export type InventoryItem =
       note?: string;
     };
 /**
+ * A named mark of an action with either an entry or a text that explains it. Since API 1.24.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ActionMark".
+ */
+export type ActionMark =
+  | {
+      label: ShortText;
+      entry: EntryId;
+    }
+  | {
+      label: ShortText;
+      description: Explanation;
+    };
+/**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "RollOutcome".
  */
@@ -1905,7 +1920,7 @@ export interface DerivedStats {
   actions?: SheetAction[];
 }
 /**
- * Something the character can do. It refers to rolls and resources and never repeats them. Without properties, the notes of its rolls are shown. Since API 1.23.
+ * Something the character can do. It refers to rolls and resources and never repeats them. Without properties, the notes of its rolls are shown. Since API 1.23. range, such as 5 ft. or 20/60 ft., since API 1.24.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "SheetAction".
@@ -1936,6 +1951,17 @@ export interface SheetAction {
    * Id of an entry: <system id>:<entry type>:<slug>.
    */
   entry?: string;
+  /**
+   * Everybody can do it at any time. Since API 1.24.
+   */
+  general?: boolean;
+  range?: ShortText;
+  /**
+   * Named marks of the action, each explained by an entry or a text. Since API 1.24.
+   *
+   * @maxItems 5
+   */
+  marks?: ActionMark[];
 }
 /**
  * A short explanation per locale. English is required.
@@ -2188,6 +2214,10 @@ export interface RollDescription {
    */
   text: string;
   damage?: RollDescription[];
+  /**
+   * In damage: replaces the first damage instead of adding to it. Since API 1.24.
+   */
+  alternative?: boolean;
   circumstance?: RollCircumstance;
 }
 /**

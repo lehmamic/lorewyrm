@@ -59,6 +59,23 @@ public sealed class RollDescriptionTests
     }
 
     [Fact]
+    public async Task TellsWhichDamageReplacesTheFirst()
+    {
+        var campaign = OwnCampaign();
+        _context.Has(Plugin("1.0.0"));
+        Returns(
+            """
+            [{"id":"maul","type":"attack","text":"1d20+5",
+              "damage":[{"id":"one-hand","type":"damage","text":"1d8+3"},
+                        {"id":"two-hands","type":"damage","text":"1d10+3","alternative":true}]}]
+            """);
+
+        var rolls = await Handler().Handle(new DescribeCharacterRollsQuery(campaign.Id, Character), Token);
+
+        Assert.Equal([null, true], Assert.Single(rolls).Damage.Select(damage => damage.Alternative));
+    }
+
+    [Fact]
     public async Task RejectsACharacterOfAnotherSystem()
     {
         var campaign = OwnCampaign();

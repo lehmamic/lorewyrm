@@ -120,6 +120,9 @@ export function usedEntries(character: CharacterDraft, data: CharacterSheetData 
   return [
     ...(data?.stats.entries ?? []).map(({ id }) => id),
     ...(data?.stats.actions ?? []).flatMap(({ entry }) => entry ?? []),
+    ...(data?.stats.actions ?? []).flatMap(({ marks = [] }) =>
+      marks.flatMap((mark) => ('entry' in mark ? [mark.entry] : [])),
+    ),
     ...(character.additions ?? []).map(({ id }) => id),
     ...items.flatMap((item) => ('entry' in item ? [item.entry] : [])),
     ...Object.keys(character.play?.conditions ?? {}),

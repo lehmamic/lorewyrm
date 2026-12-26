@@ -71,6 +71,12 @@ const pages: Record<string, string> = {
   '/fine': `${areas}<main><h1>Fine</h1></main>`,
   '/wide': `<style>@media (max-width: 400px) { .map { width: 500px } }</style>
     ${areas}<main><h1>Wide</h1><div class="map">Map</div></main>`,
+  '/wide-shell': `${areas}<div style="width: 500px">Header</div><main><h1>Fine</h1>
+    <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap">For
+    screen readers</span></main>`,
+  '/scrolling': `<main><div class="scrolling" style="width: 100px; overflow-x: auto"><p style="width: 300px">Table</p></div></main>`,
+  '/clipping': `<main><div class="clipping" style="width: 100px; overflow: hidden"><p style="width: 300px">Table</p></div></main>`,
+  '/stretched': `<style>body { margin: 0 }</style><main style="width: 500px">Table</main>`,
   '/loud': `${areas}<main><h1>Loud</h1></main><script>console.error("the bell broke")</script>`,
   '/untitled': `${areas}<main><p>No heading</p></main>`,
   '/gone': `${areas}<main><h1>Not found</h1></main>`,
@@ -418,6 +424,29 @@ describe('steps in a browser', () => {
     expect(output).toMatch(/500 \d+ ms GET \/broken/);
     expect(recorder.takeErrors().join()).toContain('500');
     expect((await run('network')).output).toContain('No requests.');
+  });
+
+  it('proves that nothing was asked since the last look at the network', async () => {
+    await run('goto /', 'settle', 'network');
+    expect((await run('click button "Warn"', 'network none')).isOk).toBe(true);
+    const { isOk, output } = await run('click button "Later"', 'network none');
+    expect(isOk).toBe(false);
+    expect(output).toMatch(/expected no request[\s\S]*GET \/slow/);
+  });
+
+  it('proves that nothing in an element scrolls sideways or is cut off, whatever is around it', async () => {
+    expect((await run('size 390 800', 'goto /wide-shell', 'unscrolled main')).output).not.toContain('FAIL');
+    const { isOk, output } = await run('goto /wide', 'unscrolled main');
+    expect(isOk).toBe(false);
+    expect(output).toMatch(/scrolls sideways[\s\S]*\d+ px, <main>/);
+  }, 20_000);
+
+  it.each(['scrolling', 'clipping', 'stretched'])('names what is hidden sideways by a %s frame', async (kind) => {
+    const { isOk, output } = await run('size 390 800', `goto /${kind}`, 'unscrolled main');
+    expect(isOk).toBe(false);
+    expect(output).toContain(
+      kind === 'stretched' ? '110 px outside of the window, <main' : `200 px, <div class="${kind}"`,
+    );
   });
 
   it('takes an expected error off, so that it does not fail the drive', async () => {

@@ -36,8 +36,3 @@ export const RollExpressions = styled.span`
   gap: var(--space-2);
   font-size: var(--font-size-sm);
 `;
-
-export const RollTotal = styled.strong`
-  font-size: var(--font-size-lg);
-  font-variant-numeric: tabular-nums;
-`;

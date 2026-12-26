@@ -19,7 +19,7 @@ const blockNames = {
   de: { actions: 'Aktionen', tools: 'Werkzeug', belongings: 'Gepäck', notes: 'Notizen', attacks: 'Angriffe' },
 };
 
-const entriesOfTheCharacter = { actions: 14, tools: 7, belongings: 30, notes: 30, attacks: 7 };
+const entriesOfTheCharacter = { actions: 17, tools: 7, belongings: 30, notes: 30, attacks: 7 };
 
 for (const paper of ['a4', 'letter'] as const) {
   for (const language of ['en', 'de'] as const) {

@@ -56,6 +56,12 @@
             "de": "Feuerhaken"
           },
           "group": "action",
+          "marks": [
+            {
+              "label": { "en": "Hooked", "de": "Widerhaken" },
+              "entry": "cinder-watch:trait:hooked"
+            }
+          ],
           "description": {
             "en": "A long pole with an iron claw that pulls burning thatch from a roof. Trick: drag the target one step towards you.",
             "de": "Eine lange Stange mit Eisenklaue, die brennendes Stroh vom Dach zieht. Kniff: Zieh das Ziel einen Schritt zu dir."
@@ -70,10 +76,8 @@
             "de": "Glutschleuder"
           },
           "group": "action",
-          "properties": {
-            "en": "Range 18 m, one hand",
-            "de": "Reichweite 18 m, einhändig"
-          },
+          "properties": { "en": "One hand", "de": "Einhändig" },
+          "range": { "en": "18/54 m", "de": "18/54 m" },
           "description": {
             "en": "Hurls a clay bead that is still warm from the brazier. Trick: the bead marks the target with soot.",
             "de": "Schleudert eine Tonkugel, die noch warm vom Kohlebecken ist. Kniff: Die Kugel markiert das Ziel mit Russ."
@@ -88,10 +92,17 @@
             "de": "Dachbeil"
           },
           "group": "action",
-          "properties": {
-            "en": "One hand, can be thrown 6 m",
-            "de": "Einhändig, 6 m werfbar"
-          },
+          "properties": { "en": "One hand, can be thrown", "de": "Einhändig, werfbar" },
+          "range": { "en": "6/18 m", "de": "6/18 m" },
+          "marks": [
+            {
+              "label": { "en": "Splitting", "de": "Spaltend" },
+              "description": {
+                "en": "A hit on wood or shingle counts twice.",
+                "de": "Ein Treffer auf Holz oder Schindeln zählt doppelt."
+              }
+            }
+          ],
           "description": {
             "en": "Short and heavy, made to open a shingle roof.",
             "de": "Kurz und schwer, gemacht um ein Schindeldach zu öffnen."
@@ -119,16 +130,44 @@
           "entry": "cinder-watch:tool:smoke-pot"
         },
         {
+          "id": "ash-sweep",
+          "label": { "en": "Ash sweep", "de": "Aschenschwung" },
+          "group": "action",
+          "properties": { "en": "Reach 2 m, two hands", "de": "Reichweite 2 m, beidhändig" },
+          "description": {
+            "en": "A burning broom swung low. The ash it throws up stings the eyes.",
+            "de": "Ein brennender Besen, tief geschwungen. Die Asche, die er aufwirbelt, brennt in den Augen."
+          },
+          "rolls": ["ash-sweep", "ash-sweep-cloud"]
+        },
+        {
           "id": "keep-low",
           "label": {
             "en": "Keep low",
             "de": "Geduckt bleiben"
           },
           "group": "action",
+          "general": true,
           "description": {
             "en": "You move under the smoke. Nobody sees you until you stand up.",
             "de": "Du bewegst dich unter dem Rauch. Niemand sieht dich, bis du aufstehst."
           }
+        },
+        {
+          "id": "raise-alarm",
+          "label": { "en": "Raise the alarm", "de": "Alarm schlagen" },
+          "group": "action",
+          "general": true,
+          "description": { "en": "You call the watch to you.", "de": "Du rufst die Wacht zu dir." },
+          "entry": "cinder-watch:trait:alarm"
+        },
+        {
+          "id": "catch-breath",
+          "label": { "en": "Catch your breath", "de": "Durchatmen" },
+          "group": "action",
+          "general": true,
+          "description": { "en": "You step out of the smoke for a moment.", "de": "Du trittst kurz aus dem Rauch." },
+          "resource": "breath"
         },
         {
           "id": "whistle",
@@ -305,7 +344,7 @@
           }
         ],
         "type": "attack",
-        "dice": "1d20+3",
+        "dice": "2d20kl1+3",
         "modifier": 3,
         "text": "+3",
         "circumstance": {
@@ -327,6 +366,16 @@
             "dice": "1d6+2",
             "damageType": "slashing",
             "text": "1d6+2"
+          },
+          {
+            "id": "hatchet-damage-two-hands",
+            "type": "damage",
+            "entry": "cinder-watch:tool:hatchet",
+            "dice": "1d8+2",
+            "damageType": "slashing",
+            "text": "1d8+2",
+            "label": "Two hands",
+            "alternative": true
           }
         ],
         "type": "attack",
@@ -353,6 +402,33 @@
         "stat": "Quickness",
         "onSuccess": "half",
         "text": "DC 12 Quickness"
+      },
+      {
+        "id": "ash-sweep",
+        "type": "attack",
+        "label": "Ash sweep",
+        "modifier": 3,
+        "dice": "1d20+3",
+        "text": "+3",
+        "damage": [
+          {
+            "id": "ash-sweep-damage",
+            "type": "damage",
+            "dice": "1d6+2",
+            "damageType": "bludgeoning",
+            "text": "1d6+2"
+          },
+          { "id": "ash-sweep-embers", "type": "damage", "dice": "1d4", "damageType": "fire", "text": "1d4" }
+        ]
+      },
+      {
+        "id": "ash-sweep-cloud",
+        "type": "save",
+        "label": "Ash sweep",
+        "difficulty": 10,
+        "stat": "Quickness",
+        "onSuccess": "none",
+        "text": "DC 10 Quickness"
       },
       {
         "id": "riposte",
@@ -770,6 +846,12 @@
             "de": "Feuerhaken"
           },
           "group": "action",
+          "marks": [
+            {
+              "label": { "en": "Hooked", "de": "Widerhaken" },
+              "entry": "cinder-watch:trait:hooked"
+            }
+          ],
           "description": {
             "en": "A long pole with an iron claw that pulls burning thatch from a roof. Trick: drag the target one step towards you.",
             "de": "Eine lange Stange mit Eisenklaue, die brennendes Stroh vom Dach zieht. Kniff: Zieh das Ziel einen Schritt zu dir."
@@ -784,10 +866,8 @@
             "de": "Glutschleuder"
           },
           "group": "action",
-          "properties": {
-            "en": "Range 18 m, one hand",
-            "de": "Reichweite 18 m, einhändig"
-          },
+          "properties": { "en": "One hand", "de": "Einhändig" },
+          "range": { "en": "18/54 m", "de": "18/54 m" },
           "description": {
             "en": "Hurls a clay bead that is still warm from the brazier. Trick: the bead marks the target with soot.",
             "de": "Schleudert eine Tonkugel, die noch warm vom Kohlebecken ist. Kniff: Die Kugel markiert das Ziel mit Russ."
@@ -802,10 +882,17 @@
             "de": "Dachbeil"
           },
           "group": "action",
-          "properties": {
-            "en": "One hand, can be thrown 6 m",
-            "de": "Einhändig, 6 m werfbar"
-          },
+          "properties": { "en": "One hand, can be thrown", "de": "Einhändig, werfbar" },
+          "range": { "en": "6/18 m", "de": "6/18 m" },
+          "marks": [
+            {
+              "label": { "en": "Splitting", "de": "Spaltend" },
+              "description": {
+                "en": "A hit on wood or shingle counts twice.",
+                "de": "Ein Treffer auf Holz oder Schindeln zählt doppelt."
+              }
+            }
+          ],
           "description": {
             "en": "Short and heavy, made to open a shingle roof.",
             "de": "Kurz und schwer, gemacht um ein Schindeldach zu öffnen."
@@ -833,16 +920,44 @@
           "entry": "cinder-watch:tool:smoke-pot"
         },
         {
+          "id": "ash-sweep",
+          "label": { "en": "Ash sweep", "de": "Aschenschwung" },
+          "group": "action",
+          "properties": { "en": "Reach 2 m, two hands", "de": "Reichweite 2 m, beidhändig" },
+          "description": {
+            "en": "A burning broom swung low. The ash it throws up stings the eyes.",
+            "de": "Ein brennender Besen, tief geschwungen. Die Asche, die er aufwirbelt, brennt in den Augen."
+          },
+          "rolls": ["ash-sweep", "ash-sweep-cloud"]
+        },
+        {
           "id": "keep-low",
           "label": {
             "en": "Keep low",
             "de": "Geduckt bleiben"
           },
           "group": "action",
+          "general": true,
           "description": {
             "en": "You move under the smoke. Nobody sees you until you stand up.",
             "de": "Du bewegst dich unter dem Rauch. Niemand sieht dich, bis du aufstehst."
           }
+        },
+        {
+          "id": "raise-alarm",
+          "label": { "en": "Raise the alarm", "de": "Alarm schlagen" },
+          "group": "action",
+          "general": true,
+          "description": { "en": "You call the watch to you.", "de": "Du rufst die Wacht zu dir." },
+          "entry": "cinder-watch:trait:alarm"
+        },
+        {
+          "id": "catch-breath",
+          "label": { "en": "Catch your breath", "de": "Durchatmen" },
+          "group": "action",
+          "general": true,
+          "description": { "en": "You step out of the smoke for a moment.", "de": "Du trittst kurz aus dem Rauch." },
+          "resource": "breath"
         },
         {
           "id": "whistle",

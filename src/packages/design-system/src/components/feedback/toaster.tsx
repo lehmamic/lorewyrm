@@ -34,7 +34,7 @@ export function Toaster({ closeLabel, regionLabel, duration = 5000 }: ToasterPro
 
         return (
           <ToastRoot
-            key={entry.id}
+            key={entry.revision}
             open={entry.open}
             duration={entry.duration}
             type={tone === Tone.Danger ? 'foreground' : 'background'}

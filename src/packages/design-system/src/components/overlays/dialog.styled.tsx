@@ -97,6 +97,16 @@ export const DialogCloseSlot = styled.div`
   position: absolute;
   top: var(--space-3);
   right: var(--space-3);
+
+  @media (pointer: coarse) {
+    top: var(--space-1);
+    right: var(--space-1);
+
+    & > button {
+      min-width: calc(var(--space-12) - var(--space-1));
+      min-height: calc(var(--space-12) - var(--space-1));
+    }
+  }
 `;
 
 export const DialogHeader = styled.div`

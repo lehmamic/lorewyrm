@@ -210,6 +210,16 @@ describe('the v1 schema', () => {
     expect(schemaErrors('DerivedStats', { values: {}, actions: Array(101).fill(action) })).not.toEqual([]);
   });
 
+  it('accepts the section of a text field and the widget aliases of API 1.29 and limits them', () => {
+    const field = { id: 'eyes', label: { en: 'Eyes' } };
+    const names = { id: 'names', widget: 'aliases', bind: 'aliases' };
+
+    expect(schemaErrors('WorkflowField', { ...field, section: 'body' })).toEqual([]);
+    expect(schemaErrors('WorkflowField', { ...field, section: 'The body' })).not.toEqual([]);
+    expect(schemaErrors('SheetField', names)).toEqual([]);
+    expect(schemaErrors('SheetField', { ...names, widget: 'alias' })).not.toEqual([]);
+  });
+
   it('accepts feature, list, changes and groups of API 1.28 and limits them', () => {
     const pick = { id: 'style', type: 'pick', count: 1, options: [{ id: 'oar' }] };
     const changes = [{ at: 'night', count: 1, feature: 'x:feature:calls' }, { at: 'grow' }];

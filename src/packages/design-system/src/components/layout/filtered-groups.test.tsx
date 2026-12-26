@@ -49,6 +49,17 @@ describe('FilteredGroups', () => {
     expect(onValueChange).toHaveBeenCalledWith(null);
   });
 
+  it('shows the action of a group beside its heading', async () => {
+    const { container } = renderGroups({
+      groups: [{ ...groups[0]!, action: <button type="button">Change sailing</button> }, groups[1]!],
+    });
+
+    expect(screen.getByRole('heading', { name: 'At sea' }).parentElement).toContainElement(
+      screen.getByRole('button', { name: 'Change sailing' }),
+    );
+    await expectNoAxeViolations(container);
+  });
+
   it('takes an unknown value as all and needs two groups for a filter', () => {
     renderGroups({ value: 'air', groups: groups.slice(0, 1) });
 

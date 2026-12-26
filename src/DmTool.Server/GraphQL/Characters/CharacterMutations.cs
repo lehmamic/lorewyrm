@@ -3,6 +3,7 @@ using DmTool.Application.Characters.Commands.AddCharacterAddition;
 using DmTool.Application.Characters.Commands.AssignCharacter;
 using DmTool.Application.Characters.Commands.ChangeCharacterAliases;
 using DmTool.Application.Characters.Commands.ChangeCharacterChoice;
+using DmTool.Application.Characters.Commands.ChangeCharacterDetails;
 using DmTool.Application.Characters.Commands.ChangeCharacterImages;
 using DmTool.Application.Characters.Commands.ChangeCharacterName;
 using DmTool.Application.Characters.Commands.ChangeCharacterOwner;
@@ -196,6 +197,18 @@ internal static partial class CharacterMutations
         CharacterModel.From(await mediator.Send(
             new ChangeCharacterChoiceCommand(
                 id, [.. changes.Select(change => new ChoiceSelectionChange(change.Key, change.Selection))], locale),
+            cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription(
+        "Changes texts about the person of a finished character, only the sent fields. All are stored or none.")]
+    public static async Task<CharacterModel> ChangeCharacterDetailsAsync(
+        [ID("Character")] CharacterId id,
+        IReadOnlyList<DetailChangeInput> changes,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CharacterModel.From(await mediator.Send(
+            new ChangeCharacterDetailsCommand(id, [.. changes.Select(change => new DetailChange(change.FieldId, change.Text))]),
             cancellationToken));
 
     [Error<ValidationError>]

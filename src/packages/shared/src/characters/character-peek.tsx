@@ -4,6 +4,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 import { AvatarSize } from '@lorewyrm/design-system';
 
 import { CharacterSheet } from '../character-sheet/character-sheet';
+import { DetailsEditingProvider } from '../character-sheet/details-editing-context';
 import { BookScopeContext, bookScopeOf } from '../compendium/book-scope';
 import { useLocale } from '../i18n/locale-provider';
 import { CharacterLinkIndex } from '../links/character-link-index';
@@ -45,6 +46,7 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
           viewerIsOwner
           state
           play
+          aliases
           ruleSystem {
             id
           }
@@ -125,7 +127,9 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
                       >
                         <PassDetailsScope campaignId={characterCampaignId}>
                           <AdditionsProvider value={character.additions}>
-                            <CharacterSheet {...rules} character={values} stored={stored} headingLevel={3} />
+                            <DetailsEditingProvider value={{ kind: 'readOnly', aliases: character.aliases }}>
+                              <CharacterSheet {...rules} character={values} stored={stored} headingLevel={3} />
+                            </DetailsEditingProvider>
                           </AdditionsProvider>
                         </PassDetailsScope>
                       </CharacterLinkIndex>

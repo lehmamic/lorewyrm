@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useEffect, useMemo, useState } from 'react';
+import { createRef, useEffect, useMemo, useState } from 'react';
 
 import {
   Alert,
@@ -14,6 +14,7 @@ import {
 } from '@lorewyrm/design-system';
 import type { CharacterDraft, PluginPack, SheetSection as SheetSectionData } from '@lorewyrm/plugin-api';
 
+import { detailGroups, ownFields, ruleFields } from '../details/detail-groups';
 import { PluginDisplay } from '../plugin-display/plugin-display';
 import { LoadStatus } from '../rule-engine/rule-entries/load-status';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
@@ -34,6 +35,8 @@ import {
   TabsScroller,
 } from './character-sheet.styled';
 import { useChoiceChanges } from './choice-changes-context';
+import { DetailPanel } from './detail-panel';
+import { SheetDetailGroupsProvider, useDetailsEditing } from './details-editing-context';
 import { useIsLocked } from './features/list-picks';
 import { LooseChoiceSection } from './features/loose-choice-section';
 import { looseChoices } from './features/loose-choices';
@@ -61,6 +64,8 @@ export type CharacterSheetProps = {
   onActionFilterChange?: (filter: string | null) => void;
   featureFilter?: string | null;
   onFeatureFilterChange?: (filter: string | null) => void;
+  sectionFilter?: string | null;
+  onSectionFilterChange?: (filter: string | null) => void;
   onTabsShown?: (tabs: string[]) => void;
 };
 
@@ -83,6 +88,8 @@ export function CharacterSheet({
   onActionFilterChange,
   featureFilter,
   onFeatureFilterChange,
+  sectionFilter,
+  onSectionFilterChange,
   onTabsShown,
 }: CharacterSheetProps) {
   const { t } = useLingui();
@@ -96,6 +103,16 @@ export function CharacterSheet({
     [actionFilter, onActionFilterChange, ownFilter],
   );
   const [ownFeatureFilter, setOwnFeatureFilter] = useState<string | null>(null);
+  const [ownSectionFilter, setOwnSectionFilter] = useState<string | null>(null);
+  const editing = useDetailsEditing();
+  const groups = useMemo(() => detailGroups(pack, character), [character, pack]);
+  const own = useMemo(() => ownFields(groups), [groups]);
+  const rules = useMemo(() => ruleFields(groups), [groups]);
+  const pencils = useMemo(
+    () => new Map([...groups.keys()].map((sectionId) => [sectionId, createRef<HTMLSpanElement>()])),
+    [groups],
+  );
+  const details = { own, rules, isEditor: editing.kind !== 'readOnly', aliases: editing.aliases };
   const localize = useLocalize();
   const find = useFindEntry(pack);
   const lists = useSheetLists(pack, character, find);
@@ -105,7 +122,7 @@ export function CharacterSheet({
   const loadStatus = useLoadRuleEntries([...usedEntries(character, data), ...entriesOfValues(pack, data)]);
   const [isNarrow, rootRef] = useIsNarrow(sheetColumnsWidth);
   const isPrinting = useIsPrinting();
-  const layout = pack.sheet && data ? sheetLayout(pack.sheet, { character, data, find }) : null;
+  const layout = pack.sheet && data ? sheetLayout(pack.sheet, { character, data, find, details }) : null;
   const onScreen = layout && arrangeSections(layout, isNarrow ?? false);
   const arrangement = layout && isPrinting ? arrangeSections(layout, false) : onScreen;
   const tabsShown = onScreen && isNarrow !== null ? JSON.stringify(panelIds(onScreen)) : null;
@@ -116,6 +133,19 @@ export function CharacterSheet({
     }
   }, [onTabsShown, tabsShown]);
 
+  const offersAliases =
+    onScreen !== null &&
+    [
+      ...onScreen.header,
+      ...onScreen.start,
+      ...onScreen.main,
+      ...onScreen.side,
+      ...onScreen.panels.flatMap(({ sections }) => sections),
+    ].some(({ id }) => groups.get(id)?.facts.some(({ kind }) => kind === 'aliases'));
+  const offerAliases = editing.kind === 'open' ? editing.offerAliases : null;
+
+  useEffect(() => (offersAliases ? offerAliases?.() : undefined), [offerAliases, offersAliases]);
+
   if (!pack.sheet) {
     return <Alert tone={Tone.Info} title={t`This rule system has no character sheet yet`} />;
   }
@@ -124,7 +154,7 @@ export function CharacterSheet({
   }
 
   const placed = layout.header;
-  const loose = looseChoices(layout, { character, data, find }, lists, isPrinting ? [] : changeable, isLocked);
+  const loose = looseChoices(layout, { character, data, find, details }, lists, isPrinting ? [] : changeable, isLocked);
   const sheetFeatures = {
     filter: onFeatureFilterChange ? (featureFilter ?? null) : ownFeatureFilter,
     onFilterChange: onFeatureFilterChange ?? setOwnFeatureFilter,
@@ -172,7 +202,20 @@ export function CharacterSheet({
           {panels.map((tab) => (
             <TabsContent key={tab.id} value={tab.id}>
               <SheetPanel>
-                {render(tab.sections)}
+                {tab.sections.some(({ id }) => groups.has(id)) ? (
+                  <DetailPanel
+                    sections={tab.sections}
+                    level={headingLevel}
+                    filter={onSectionFilterChange ? (sectionFilter ?? null) : ownSectionFilter}
+                    onFilterChange={onSectionFilterChange ?? setOwnSectionFilter}
+                    pack={pack}
+                    pluginId={pluginId}
+                    character={character}
+                    data={data}
+                  />
+                ) : (
+                  render(tab.sections)
+                )}
                 <LooseChoiceSection
                   lists={loose.inTabs.get(tab.id)}
                   pack={pack}
@@ -191,53 +234,55 @@ export function CharacterSheet({
   return (
     <ActionFilterProvider value={filterState}>
       <SheetFeaturesProvider value={sheetFeatures}>
-        <PluginDisplay theme={pack.theme}>
-          <SheetRoot ref={rootRef}>
-            {placed && (
-              <CharacterSheetHead
-                header={placed}
-                level={headingLevel}
-                pack={pack}
-                pluginId={pluginId}
-                character={character}
-                data={data}
-              />
-            )}
-            {data.hasFailed && (
-              <Alert
-                tone={Tone.Warning}
-                title={t`The rule system could not calculate this character`}
-                description={t`Calculated values are missing until the character is complete.`}
-              />
-            )}
-            {loadStatus === LoadStatus.Failed && (
-              <Alert
-                tone={Tone.Warning}
-                title={t`Some entries could not be loaded`}
-                description={t`They may be missing here. Check your connection and reload the page.`}
-              />
-            )}
-            {!placed && <RestActions pack={pack} character={character} stats={data.stats} />}
-            {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
-            {start.length > 0 || hasStartTab ? (
-              <SheetColumns $hasStartTab={hasStartTab}>
-                {start.length > 0 && <SheetStart>{render(start)}</SheetStart>}
-                {main}
-                {side.length > 0 && <SheetBelow>{render(side)}</SheetBelow>}
-              </SheetColumns>
-            ) : (
-              <SheetBody $hasSide={side.length > 0}>
-                {main}
-                {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
-              </SheetBody>
-            )}
-            {pack.attribution && (
-              <SheetAttribution>
-                <MarkdownView>{localize(pack.attribution)}</MarkdownView>
-              </SheetAttribution>
-            )}
-          </SheetRoot>
-        </PluginDisplay>
+        <SheetDetailGroupsProvider value={{ groups, details, pencils }}>
+          <PluginDisplay theme={pack.theme}>
+            <SheetRoot ref={rootRef}>
+              {placed && (
+                <CharacterSheetHead
+                  header={placed}
+                  level={headingLevel}
+                  pack={pack}
+                  pluginId={pluginId}
+                  character={character}
+                  data={data}
+                />
+              )}
+              {data.hasFailed && (
+                <Alert
+                  tone={Tone.Warning}
+                  title={t`The rule system could not calculate this character`}
+                  description={t`Calculated values are missing until the character is complete.`}
+                />
+              )}
+              {loadStatus === LoadStatus.Failed && (
+                <Alert
+                  tone={Tone.Warning}
+                  title={t`Some entries could not be loaded`}
+                  description={t`They may be missing here. Check your connection and reload the page.`}
+                />
+              )}
+              {!placed && <RestActions pack={pack} character={character} stats={data.stats} />}
+              {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
+              {start.length > 0 || hasStartTab ? (
+                <SheetColumns $hasStartTab={hasStartTab}>
+                  {start.length > 0 && <SheetStart>{render(start)}</SheetStart>}
+                  {main}
+                  {side.length > 0 && <SheetBelow>{render(side)}</SheetBelow>}
+                </SheetColumns>
+              ) : (
+                <SheetBody $hasSide={side.length > 0}>
+                  {main}
+                  {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
+                </SheetBody>
+              )}
+              {pack.attribution && (
+                <SheetAttribution>
+                  <MarkdownView>{localize(pack.attribution)}</MarkdownView>
+                </SheetAttribution>
+              )}
+            </SheetRoot>
+          </PluginDisplay>
+        </SheetDetailGroupsProvider>
       </SheetFeaturesProvider>
     </ActionFilterProvider>
   );

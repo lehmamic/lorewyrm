@@ -59,7 +59,7 @@ internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<Plu
             KindOf(workflow),
             [
                 .. workflow.GetProperty("steps").EnumerateArray().Select(step =>
-                    new PluginWorkflowStep(IdOf(step), KindOf(step), WhenOf(step), ChoicesOf(step))),
+                    new PluginWorkflowStep(IdOf(step), KindOf(step), WhenOf(step), ChoicesOf(step), FieldsOf(step))),
             ],
             WhenOf(workflow));
 
@@ -68,6 +68,9 @@ internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<Plu
 
     private static JsonElement? ChoicesOf(JsonElement step) =>
         step.TryGetProperty("choices", out var choices) ? choices.Clone() : null;
+
+    private static PluginTextField[] FieldsOf(JsonElement step) =>
+        step.TryGetProperty("fields", out var fields) ? [.. fields.EnumerateArray().Select(PluginTextField.Read)] : [];
 
     private static string? KindOf(JsonElement element) =>
         element.TryGetProperty("kind", out var kind) ? kind.GetString() : null;

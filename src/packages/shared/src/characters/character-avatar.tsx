@@ -6,7 +6,7 @@ import { useCoverUrl } from '../images/image-url-context';
 import type { characterAvatar_character$key } from './__generated__/characterAvatar_character.graphql';
 import { useCharacterLabels } from './use-character-labels';
 
-type CharacterAvatarProps = {
+export type CharacterAvatarProps = {
   character: characterAvatar_character$key;
   size: AvatarSize;
 };

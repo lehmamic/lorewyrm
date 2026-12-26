@@ -4,6 +4,8 @@ export const LevelRoot = styled.div`
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  width: 100%;
+  max-width: calc(var(--space-12) * 8 + var(--space-4));
   min-width: 0;
 `;
 
@@ -21,10 +23,10 @@ export const LevelName = styled.span`
   white-space: nowrap;
 `;
 
-export const LevelPoints = styled.div`
+export const LevelPoints = styled.div<{ $isBelowBar: boolean }>`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: ${({ $isBelowBar }) => ($isBelowBar ? 'center' : 'flex-start')};
   gap: var(--space-1) var(--space-2);
 `;

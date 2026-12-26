@@ -89,6 +89,8 @@ export function createCharacterMutations(
         });
       case 'changeCharacterAliases':
         return changed({ aliases: input.aliases! });
+      case 'changeCharacterName':
+        return changed({ name: input.name!.trim() });
       case 'changeCharacterImages':
         return changed({ images: characterImagesFixture(input.images!.avatarImageId, input.images!.coverImageId) });
       case 'changeCharacterStatus':
@@ -122,7 +124,7 @@ export function createCharacterMutations(
           [field]: {
             character: update(input.id, (character) => ({
               ...character,
-              name: input.name ?? null,
+              name: character.status === 'DRAFT' ? (input.name ?? null) : character.name,
               draft: draftOf(character.draft!.workflowId, input.stepId!, input.state!),
             })),
             errors: null,

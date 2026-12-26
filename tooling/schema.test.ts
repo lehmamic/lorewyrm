@@ -210,6 +210,16 @@ describe('the v1 schema', () => {
     expect(schemaErrors('DerivedStats', { values: {}, actions: Array(101).fill(action) })).not.toEqual([]);
   });
 
+  it('takes a header block as a section or a part, never both', () => {
+    const layout = (block: object) => ({ rows: [{ columns: [{ id: 'all', blocks: [block] }] }] });
+    const header = (block: object) => schemaErrors('SheetHeader', { layout: layout(block) });
+
+    expect(header({ section: 'who' })).toEqual([]);
+    expect(header({ part: 'avatar' })).toEqual([]);
+    expect(header({ section: 'who', part: 'avatar' })).not.toEqual([]);
+    expect(header({ part: 'portrait' })).not.toEqual([]);
+  });
+
   it('rejects a float in derived stats and a roll result without dice', () => {
     expect(schemaErrors('DerivedStats', { values: { armorClass: 12.5 } })).not.toEqual([]);
     expect(schemaErrors('RollResult', { type: 'check', total: 3, outcome: null })).not.toEqual([]);

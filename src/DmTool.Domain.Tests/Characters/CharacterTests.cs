@@ -40,6 +40,86 @@ public sealed class CharacterTests
     }
 
     [Fact]
+    public void AnOpenWorkflowOfAFinishedCharacterLeavesTheNameAsItIs()
+    {
+        var character = Ready();
+        character.StartWorkflow("level-up", "points", """{"level":2}""", Later);
+        character.Rename("Mira the Bold", Later);
+
+        character.SaveDraft("review", """{"level":2}""", "Mira", Later);
+        character.SaveDraft("review", """{"level":2}""", null, Later);
+        character.SaveDraft("review", """{"level":2}""", new string('a', Character.NameMaxLength + 1), Later);
+
+        Assert.Equal("Mira the Bold", character.Name);
+
+        character.CompleteWorkflow(Later);
+
+        Assert.Equal("Mira the Bold", character.Name);
+        Assert.Equal("""{"level":2}""", character.State);
+    }
+
+    [Fact]
+    public void ADiscardedWorkflowKeepsTheNewName()
+    {
+        var character = Ready();
+        character.StartWorkflow("level-up", "points", """{"level":2}""", Later);
+        character.Rename("Mira the Bold", Later);
+
+        character.DiscardWorkflow(Later);
+
+        Assert.Equal("Mira the Bold", character.Name);
+    }
+
+    [Fact]
+    public void ACharacterInCreationIsRenamedAndTheDraftStillNamesIt()
+    {
+        var character = Start();
+
+        character.Rename("  Mira ", Later);
+
+        Assert.Equal("Mira", character.Name);
+        Assert.Equal(Later, character.UpdatedAt);
+
+        character.SaveDraft("review", "{}", "Nela", Later);
+        character.CompleteWorkflow(Later);
+
+        Assert.Equal("Nela", character.Name);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void ARenameNeedsAName(string name)
+    {
+        var character = Ready();
+
+        Assert.Throws<DomainException>(() => character.Rename(name, Later));
+        Assert.Equal("Mira", character.Name);
+    }
+
+    [Fact]
+    public void ARenameTakesAtMostTheLongestName()
+    {
+        var character = Ready();
+        var longest = new string('a', Character.NameMaxLength);
+
+        character.Rename(longest, Later);
+
+        Assert.Throws<DomainException>(() => character.Rename(longest + "a", Later));
+        Assert.Equal(longest, character.Name);
+    }
+
+    [Fact]
+    public void ADeletedCharacterIsNotRenamed()
+    {
+        var character = Ready();
+        character.Delete(Later);
+
+        Assert.Throws<DomainException>(() => character.Rename("Nela", Later));
+        Assert.Equal("Mira", character.Name);
+    }
+
+    [Fact]
     public void CompletingMovesTheDraftToTheState()
     {
         var character = Ready();

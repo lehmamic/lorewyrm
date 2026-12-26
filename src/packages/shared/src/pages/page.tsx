@@ -1,95 +1,45 @@
 import type { ReactNode, Ref } from 'react';
 
-import { ContentArea, type ContentWidth, Cover, CoverColor, CoverSize, Heading } from '@lorewyrm/design-system';
+import { ContentArea, type ContentWidth, Heading } from '@lorewyrm/design-system';
 
-import {
-  BannerDescription,
-  BannerIdentity,
-  PageActions,
-  PageDescription,
-  PageHeader,
-  PageHeading,
-  PageIdentity,
-  PageStatus,
-} from './page.styled';
+import { PageActions, PageDescription, PageHeader, PageHeading } from './page.styled';
 
 export { CardGrid, PageSection } from './page.styled';
 
-type PageProps = {
+type TitledHead = {
   title: ReactNode;
-  description?: ReactNode;
   actions?: ReactNode;
   status?: ReactNode;
-  width?: ContentWidth;
   headingRef?: Ref<HTMLHeadingElement>;
-  avatar?: ReactNode;
-  coverUrl?: string | null;
+};
+
+type UntitledHead = { title?: never; actions?: never; status?: never; headingRef?: never };
+
+type PageProps = (TitledHead | UntitledHead) & {
+  description?: ReactNode;
+  width?: ContentWidth;
   children?: ReactNode;
 };
 
-export function Page({
-  title,
-  description,
-  actions,
-  status,
-  width,
-  headingRef,
-  avatar,
-  coverUrl,
-  children,
-}: PageProps) {
-  const heading = (
-    <Heading level={1} ref={headingRef} tabIndex={headingRef ? -1 : undefined}>
-      {title}
-    </Heading>
-  );
-  const buttons = actions && <PageActions>{actions}</PageActions>;
-
-  const text = (
-    <PageHeading>
-      {heading}
-      {description && <PageDescription>{description}</PageDescription>}
-      {status}
-    </PageHeading>
-  );
-
-  const head = coverUrl ? (
-    <>
-      <Cover color={CoverColor.Slate} imageUrl={coverUrl} size={CoverSize.Banner} hasStrongScrim>
-        <BannerIdentity>
-          {avatar}
-          <PageHeading>
-            {heading}
-            {description && <BannerDescription>{description}</BannerDescription>}
-          </PageHeading>
-        </BannerIdentity>
-      </Cover>
-      {status ? (
-        <PageStatus>
-          {status}
-          {buttons}
-        </PageStatus>
-      ) : (
-        buttons
-      )}
-    </>
-  ) : (
-    <PageHeader>
-      {avatar ? (
-        <PageIdentity>
-          {avatar}
-          {text}
-        </PageIdentity>
-      ) : (
-        text
-      )}
-      {buttons}
-    </PageHeader>
-  );
+export function Page({ title, description, actions, status, width, headingRef, children }: PageProps) {
+  const link = description && <PageDescription>{description}</PageDescription>;
 
   return (
     <ContentArea width={width}>
-      {head}
+      {title === undefined ? (
+        link
+      ) : (
+        <PageHeader>
+          <PageHeading>
+            <Heading level={1} ref={headingRef} tabIndex={headingRef ? -1 : undefined}>
+              {title}
+            </Heading>
+            {link}
+            {status}
+          </PageHeading>
+          {actions && <PageActions>{actions}</PageActions>}
+        </PageHeader>
+      )}
       {children}
     </ContentArea>
   );

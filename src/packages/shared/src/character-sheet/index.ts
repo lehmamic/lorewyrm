@@ -20,6 +20,7 @@ export type { RuleEntries } from '../rule-engine/rule-entries/create-rule-entrie
 export { LoadStatus } from '../rule-engine/rule-entries/load-status';
 export { RuleEntriesContext } from '../rule-engine/rule-entries/rule-entries-context';
 export { CharacterSheet, type CharacterSheetProps } from './character-sheet';
+export { type Head, HeadContext, type HeadParts } from './header/head-context';
 export type { SheetContent } from './sheet-content';
 export { shownTabs } from './sheet-layout';
 export { type SheetPlay, SheetPlayProvider } from './sheet-play';

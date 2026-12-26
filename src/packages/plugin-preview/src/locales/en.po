@@ -7,6 +7,10 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: src/packages/plugin-preview/src/preview-head.tsx
+msgid "Actions"
+msgstr "Actions"
+
 #: src/packages/plugin-preview/src/preview-screen.tsx
 msgid "Building the plugin"
 msgstr "Building the plugin"
@@ -14,6 +18,10 @@ msgstr "Building the plugin"
 #: src/packages/plugin-preview/src/preview-bar.tsx
 msgid "Character"
 msgstr "Character"
+
+#: src/packages/plugin-preview/src/preview-head.tsx
+msgid "Character name"
+msgstr "Character name"
 
 #: src/packages/plugin-preview/src/preview-screen.tsx
 msgid "Character sheet preview"
@@ -51,6 +59,10 @@ msgstr "Migrating the character"
 msgid "Notifications"
 msgstr "Notifications"
 
+#: src/packages/plugin-preview/src/preview-head.tsx
+msgid "Player"
+msgstr "Player"
+
 #: src/packages/plugin-preview/src/preview-bar.tsx
 msgid "Reset the character"
 msgstr "Reset the character"
@@ -58,6 +70,10 @@ msgstr "Reset the character"
 #: src/packages/plugin-preview/src/preview-screen.tsx
 msgid "Start the preview with --character <file> to show one."
 msgstr "Start the preview with --character <file> to show one."
+
+#: src/packages/plugin-preview/src/preview-head.tsx
+msgid "Status"
+msgstr "Status"
 
 #: src/packages/plugin-preview/src/preview-messages.tsx
 msgid "The plugin could not be built"

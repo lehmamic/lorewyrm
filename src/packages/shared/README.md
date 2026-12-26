@@ -28,6 +28,8 @@ environment, the session (`useSession`) and the router with the app shell.
 ## Rule system UI
 
 - `character-sheet/` renders the `sheet` of any plugin pack from the design system widgets.
+- `character-sheet/header/` draws the head of a sheet: `SheetHead` takes a layout, the parts of the app and the sections. A page hands its parts
+  over with `HeadContext`; without it the head has no name, avatar or status.
 - `workflows/` renders any plugin `workflow` (creation, level up, rest) and saves the draft while the user types.
 - `RulesBoundary` loads the rule plugin of a campaign or character and hands over its pack and plugin id.
 

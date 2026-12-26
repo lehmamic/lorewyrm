@@ -1,0 +1,44 @@
+{
+  "systemId": "mausritter",
+  "level": 1,
+  "values": {
+    "str": 9,
+    "dex": 11,
+    "wil": 8,
+    "hp": 3,
+    "pips": 4
+  },
+  "choices": {
+    "mausritter:body:mouse#attributes": {
+      "rolls": [9, 11, 8]
+    },
+    "mausritter:body:mouse#hit-protection": {
+      "rolls": [3]
+    },
+    "mausritter:body:mouse#pips": {
+      "rolls": [4]
+    },
+    "mausritter:body:mouse#background": {
+      "rolls": [1, 2],
+      "options": ["kitchen-forager"]
+    }
+  },
+  "entries": [
+    {
+      "id": "mausritter:body:mouse"
+    },
+    {
+      "id": "mausritter:item:heavy-weapon",
+      "slot": "paws"
+    },
+    {
+      "id": "mausritter:item:shield",
+      "slot": "body"
+    },
+    {
+      "id": "mausritter:item:torch",
+      "slot": "pack",
+      "quantity": 7
+    }
+  ]
+}

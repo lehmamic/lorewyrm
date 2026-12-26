@@ -8,19 +8,21 @@ import {
   matchesFilter,
   type RollDescription,
   type SheetField,
-  type SheetRest,
   traceEntries,
 } from '@lorewyrm/plugin-api';
 
 import type { Localize } from '../rule-engine/use-localize';
 import { bindValue, boundKey } from './bind-value';
+import type { Resource } from './resource-recharge';
 import type { CharacterSheetData } from './use-character-sheet';
 
 export type SheetContent = { character: CharacterDraft; data: CharacterSheetData; find: FindEntry };
 
+type ResourceContent = { character: CharacterDraft; data: Pick<CharacterSheetData, 'stats'> };
+
 export type ShownEntry = { id: string; entry: Entry | null; roles?: readonly string[]; level?: number };
 
-export type ShownResource = { key: string; max: number; used: number; recharge?: string };
+export type ShownResource = Resource & { key: string; used: number };
 
 export type ShownItem = {
   id: string;
@@ -69,27 +71,23 @@ export function shownEntries(field: EntriesField, content: SheetContent): ShownE
   });
 }
 
-function usedOf({ character }: SheetContent, key: string, max: number): number {
+function usedOf({ character }: ResourceContent, key: string, max: number): number {
   return Math.min(max, character.play?.used?.[key] ?? 0);
 }
 
 export function resourceOf(key: string, content: SheetContent): ShownResource | null {
-  const { max, recharge } = content.data.stats.resources?.[key] ?? { max: 0 };
-  return max > 0 ? { key, max, recharge, used: usedOf(content, key, max) } : null;
+  const resource = content.data.stats.resources?.[key];
+  return resource && resource.max > 0 ? { ...resource, key, used: usedOf(content, key, resource.max) } : null;
 }
 
-export function restOfRecharge(rests: readonly SheetRest[], recharge: string | undefined): SheetRest | undefined {
-  return rests.find((rest) => recharge && rest.recharge.includes(recharge));
-}
-
-export function shownResources(field: SheetField, content: SheetContent): ShownResource[] {
+export function shownResources(field: SheetField, content: ResourceContent): ShownResource[] {
   const parent = field.bind === 'resources' ? null : boundKey(field.bind);
-  return Object.entries(content.data.stats.resources ?? {}).flatMap(([key, { max, recharge }]) => {
+  return Object.entries(content.data.stats.resources ?? {}).flatMap(([key, resource]) => {
     const isWanted = parent === null || isBelow(key, parent);
-    if (!isWanted || max <= 0 || field.except?.some((excluded) => isBelow(key, excluded))) {
+    if (!isWanted || resource.max <= 0 || field.except?.some((excluded) => isBelow(key, excluded))) {
       return [];
     }
-    return [{ key, max, recharge, used: usedOf(content, key, max) }];
+    return [{ ...resource, key, used: usedOf(content, key, resource.max) }];
   });
 }
 

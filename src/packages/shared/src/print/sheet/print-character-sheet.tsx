@@ -6,6 +6,7 @@ import type { CharacterDraft } from '@lorewyrm/plugin-api';
 
 import { usedEntries } from '../../character-sheet/sheet-content';
 import { type CharacterSheetData, useCharacterSheet } from '../../character-sheet/use-character-sheet';
+import { useRechargeText } from '../../character-sheet/use-recharge-text';
 import { useLocale } from '../../i18n/locale-provider';
 import { useMeasures } from '../../measures/use-measures';
 import { PluginDisplay } from '../../plugin-display/plugin-display';
@@ -35,6 +36,7 @@ export function PrintCharacterSheet({ name, character, stored, pack, pluginId }:
   const { locale } = useLocale();
   const localize = useLocalize();
   const measures = useMeasures();
+  const rechargeText = useRechargeText(pack.sheet?.rests);
   const find = useFindEntry(pack);
   const data = useCharacterSheet(pluginId, character, true, stored);
   const status = useLoadRuleEntries(usedEntries(character, data));
@@ -65,7 +67,7 @@ export function PrintCharacterSheet({ name, character, stored, pack, pluginId }:
     return <Spinner label={t`Loading the character sheet`} />;
   }
 
-  const content = { name, character, data, find, pack, localize, measures };
+  const content = { name, character, data, find, pack, localize, measures, rechargeText };
   const printedContent = JSON.stringify([format, locale, measures.system, name, character, data.stats, data.rolls]);
   const attribution = pack.attribution && (
     <PrintAttribution>

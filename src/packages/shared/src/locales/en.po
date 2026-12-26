@@ -665,6 +665,10 @@ msgstr "Agent"
 msgid "Aliases"
 msgstr "Aliases"
 
+#: src/packages/shared/src/character-sheet/use-recharge-text.ts
+msgid "all"
+msgstr "all"
+
 #: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
@@ -1288,6 +1292,10 @@ msgstr "Characters taking part"
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Check"
 msgstr "Check"
+
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+msgid "Check what this rest gives back."
+msgstr "Check what this rest gives back."
 
 #: src/packages/shared/src/links/peek-boundary.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
@@ -3106,6 +3114,10 @@ msgstr "Marked {title} as played"
 #: src/packages/shared/src/print/sheet/print-circumstances.tsx
 msgid "Marks"
 msgstr "Marks"
+
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+msgid "Marks removed"
+msgstr "Marks removed"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Material"
@@ -6999,6 +7011,10 @@ msgstr "You can go on playing with the last calculated values. Level-up and othe
 #: src/packages/shared/src/characters/locked-options-alert.tsx
 msgid "You can go on playing with the last calculated values. They are calculated again when the book is open."
 msgstr "You can go on playing with the last calculated values. They are calculated again when the book is open."
+
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+msgid "You get back"
+msgstr "You get back"
 
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
 msgid "You have no other active character with this rule system."

@@ -1002,6 +1002,19 @@
         }
       ]
     },
+    "ResourceRecharge": {
+      "description": "What one kind of rest gives back of a resource. Since API 1.29.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rest", "amount"],
+      "properties": {
+        "rest": { "$ref": "#/$defs/Slug", "description": "A recharge of sheet.rests, such as short-rest." },
+        "amount": {
+          "description": "Uses that come back, never more than were used.",
+          "anyOf": [{ "type": "integer", "minimum": 1 }, { "const": "all" }]
+        }
+      }
+    },
     "DerivedStats": {
       "type": "object",
       "additionalProperties": false,
@@ -1024,8 +1037,15 @@
               "recharge": {
                 "$ref": "#/$defs/Slug",
                 "description": "The rest that gives the resource back, such as short-rest."
+              },
+              "recharges": {
+                "description": "The rests that give uses back, each with its amount. Never together with recharge, which is the short form of one entry with all. A rest that matches several entries gives the greatest amount. Since API 1.29.",
+                "type": "array",
+                "items": { "$ref": "#/$defs/ResourceRecharge" },
+                "minItems": 1
               }
-            }
+            },
+            "not": { "required": ["recharge", "recharges"] }
           }
         },
         "texts": {
@@ -1681,7 +1701,7 @@
           "type": "array",
           "items": { "$ref": "#/$defs/Slug" },
           "minItems": 1,
-          "description": "Gives back every resource with one of these recharges."
+          "description": "The words of this rest. It gives back every resource whose recharge or recharges names one of them: all of it, or the greatest amount of the matching entries."
         },
         "clears": {
           "type": "array",

@@ -69,4 +69,52 @@ describe('restPatch', () => {
     });
     expect(restPatch(long, stats, {}).patch).toEqual({});
   });
+
+  it('gives back the amount of a rest, never more than is used, counting from the maximum', () => {
+    const limited: DerivedStats = {
+      values: {},
+      resources: {
+        surge: {
+          max: 3,
+          recharges: [
+            { rest: 'short-rest', amount: 1 },
+            { rest: 'long-rest', amount: 'all' },
+          ],
+        },
+        charm: { max: 5, recharges: [{ rest: 'short-rest', amount: 2 }] },
+      },
+    };
+    const left = (rest: SheetRest, used: Record<string, number>) => restPatch(rest, limited, { used }).patch.used;
+
+    expect(left(short, { surge: 3 })).toEqual({ surge: 2 });
+    expect(left(short, { surge: 2 })).toEqual({ surge: 1 });
+    expect(left(long, { surge: 3 })).toEqual({ surge: null });
+    expect(left(short, { charm: 1 })).toEqual({ charm: null });
+    expect(left(short, { charm: 9 })).toEqual({ charm: 3 });
+    expect(left(short, { surge: 0 })).toBeUndefined();
+  });
+
+  it('gives part of the spent dice back in the same rest', () => {
+    const limited: DerivedStats = {
+      values: stats.values,
+      resources: {
+        hitPoints: { max: 30, recharges: [{ rest: 'short-rest', amount: 2 }] },
+        hitDice: { max: 4, recharges: [{ rest: 'short-rest', amount: 1 }] },
+      },
+    };
+
+    expect(restPatch(short, limited, { used: { hitPoints: 20 } }, [5, 5])).toEqual({
+      restored: 6,
+      patch: { used: { hitPoints: 12, hitDice: 1 } },
+    });
+    expect(restPatch(short, limited, { used: { hitPoints: 2 } }, [8]).patch).toEqual({
+      used: { hitPoints: null, hitDice: null },
+    });
+  });
+
+  it('leaves dice spent by a rest that gives all of them back when none was used before', () => {
+    expect(restPatch({ ...short, recharge: ['long-rest'] }, stats, { used: { hitPoints: 20 } }, [5]).patch).toEqual({
+      used: { hitPoints: null, hitDice: 1 },
+    });
+  });
 });

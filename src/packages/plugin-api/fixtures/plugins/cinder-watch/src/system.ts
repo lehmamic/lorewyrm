@@ -199,6 +199,16 @@ function watchActions(character: CharacterDraft): SheetAction[] {
       rolls: ['forgotten'],
       resource: 'forgotten',
     },
+    {
+      id: 'signal-flare',
+      label: { en: 'Signal flare', de: 'Leuchtzeichen' },
+      group: 'bonus-action',
+      description: {
+        en: 'A red light over the roofs calls the next post.',
+        de: 'Ein rotes Licht über den Dächern ruft den nächsten Posten.',
+      },
+      resource: 'flares',
+    },
   ];
 }
 
@@ -466,6 +476,13 @@ export default definePlugin({
         breath: { max: 3, recharge: 'breather' },
         oil: { max: 1 + level, recharge: 'night' },
         sparks: { max: 12, recharge: 'night' },
+        flares: {
+          max: 3,
+          recharges: [
+            { rest: 'breather', amount: 1 },
+            { rest: 'night', amount: 'all' },
+          ],
+        },
       },
       actions: [...tools.map(toolAction), ...watchActions(character)],
       entries: watchEntries(character, host),

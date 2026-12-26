@@ -924,6 +924,20 @@ describe('Changing the choices of a feature', () => {
     expect(await (await dialog('Bell calls')).findByText('2 of 2 chosen')).toBeInTheDocument();
   });
 
+  it('offers the marked choices after a rest that shows first what it gives back', async () => {
+    const { user, patches } = setUp({ character: { state: JSON.stringify(learned) }, play: { used: { flares: 3 } } });
+    const flare = await action('Signal flare');
+    expect(flare).toHaveTextContent("0 of 3 left · Breather: 1 · Night's rest: all");
+
+    await user.click(screen.getByRole('button', { name: 'Breather' }));
+    const shown = await screen.findByRole('dialog', { name: 'Breather' });
+    expect(within(shown).getByRole('region', { name: 'You get back' })).toHaveTextContent('Signal flares1');
+    await user.click(within(shown).getByRole('button', { name: 'Rest' }));
+
+    expect(await screen.findByRole('button', { name: 'Change Watchword' })).toBeInTheDocument();
+    await waitFor(() => expect(patches()).toEqual([{ used: { flares: 2 } }]));
+  });
+
   it('keeps what was chosen, without a pencil, when the plugin cannot say what it offers', async () => {
     const failed = Promise.reject(new Error('stopped'));
     failed.catch(() => undefined);

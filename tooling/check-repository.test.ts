@@ -132,6 +132,24 @@ describe('repositoryProblems', () => {
     ]);
   });
 
+  it.each([
+    ['another workspace', 'npm test --workspace=@lorewyrm/web', true],
+    ['another workspace with the same start', 'npm test --workspace=@lorewyrm/new-tool', true],
+    ['the workspace', 'npm test --workspace=@lorewyrm/web --workspace=@lorewyrm/new', false],
+    ['the workspace in parts', 'npm run test --workspace=@lorewyrm/new -- --shard=1/3', false],
+    ['all workspaces', 'npm test', false],
+  ])('checks that CI tests every workspace: it tests %s', (_, command, isMissing) => {
+    const problems = repositoryProblems(
+      repository({
+        'src/packages/new/package.json': '{ "name": "@lorewyrm/new", "scripts": { "test": "vitest run" } }',
+        'src/packages/untested/package.json': '{ "name": "@lorewyrm/untested" }',
+        [buildWorkflow]: workflow('npm run build').replace('npm test', command),
+      }),
+    );
+
+    expect(problems).toEqual(isMissing ? [expect.stringContaining('no job runs the tests of @lorewyrm/new.')] : []);
+  });
+
   it('ignores links in code and links to other sites', () => {
     const text = '`[a](b.md)` [c](https://example.com)\n\n```md\n[d](e.md)\n```\n';
 

@@ -1,6 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations, typeInMarkdownEditor } from '@lorewyrm/design-system/testing';
 import type { CharacterDraft, CharacterPlay, DerivedStats, RollDescription } from '@lorewyrm/plugin-api';
@@ -17,6 +17,7 @@ import {
 import { createCharacterMutations } from '../../test/character-api';
 import { type EntryFixture, entryFixture } from '../../test/compendium-fixtures';
 import { renderApp } from '../../test/render-app';
+import { stubElementWidth } from '../../test/stub-element-width';
 import { createTestPluginHost, rulePluginFixture, testBundleWithPackEntries } from '../../test/test-plugin-host';
 
 const path = '/campaigns/campaign-1/characters/character-1';
@@ -126,6 +127,53 @@ async function enter(user: User, amount: string, button: string) {
   await user.type(await screen.findByRole('spinbutton', { name: 'Amount' }), amount);
   await user.click(screen.getByRole('button', { name: button }));
 }
+
+describe('The attributes tab in the address', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const selected = () => screen.getByRole('tab', { selected: true }).textContent;
+
+  it('is written there, survives a reload and going back', async () => {
+    stubElementWidth(390);
+    const { user, router, unmount } = setUp();
+    await user.click(await screen.findByRole('tab', { name: 'Attributes' }));
+    expect(router.state.location.search).toBe('?tab=_start');
+
+    await user.click(screen.getByRole('tab', { name: 'Actions' }));
+    expect(router.state.location.search).toBe('');
+    await act(() => router.navigate(-1));
+    expect(selected()).toBe('Attributes');
+
+    unmount();
+    setUp({}, {}, undefined, '?tab=_start');
+    expect(await screen.findByRole('tab', { name: 'Attributes' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('shows the first tab of the plugin on a wide sheet and leaves the address alone', async () => {
+    const sheet = stubElementWidth(1200);
+    const { router } = setUp({}, {}, undefined, '?tab=_start');
+
+    expect(await screen.findByRole('tab', { name: 'Actions' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('tab', { name: 'Attributes' })).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe('?tab=_start');
+
+    sheet.resize(390);
+    expect(selected()).toBe('Attributes');
+    expect(router.state.location.search).toBe('?tab=_start');
+  });
+
+  it('opens a tab of the plugin at both widths', async () => {
+    const sheet = stubElementWidth(390);
+    setUp({}, {}, undefined, '?tab=inventory');
+    expect(await screen.findByRole('tab', { name: 'Inventory' })).toHaveAttribute('aria-selected', 'true');
+
+    sheet.resize(1200);
+    expect(selected()).toBe('Inventory');
+  });
+});
 
 describe('Playing a character', () => {
   it('restores the tab of the sheet from the URL and goes back to the tab before', async () => {

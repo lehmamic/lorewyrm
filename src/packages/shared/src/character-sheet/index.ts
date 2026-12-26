@@ -21,7 +21,6 @@ export { LoadStatus } from '../rule-engine/rule-entries/load-status';
 export { RuleEntriesContext } from '../rule-engine/rule-entries/rule-entries-context';
 export { CharacterSheet, type CharacterSheetProps } from './character-sheet';
 export type { SheetContent } from './sheet-content';
-export { shownTabs } from './sheet-layout';
 export { type SheetPlay, SheetPlayProvider } from './sheet-play';
 export { type LocalSheetPlay, useLocalSheetPlay } from './use-local-sheet-play';
 export { type ShownSheet, useShownSheet } from './use-shown-sheet';

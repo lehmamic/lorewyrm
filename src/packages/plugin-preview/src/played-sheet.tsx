@@ -47,7 +47,8 @@ type ReportedSheetProps = Omit<LoadedSheetProps, 'loaded'> & {
 
 function ReportedSheet({ pack, pluginId, character, view, onState, ...address }: ReportedSheetProps) {
   const shown = useShownSheet({ pack, pluginId, character });
-  const tabs = shown && JSON.stringify(shown.tabs.map(({ id }) => id));
+  const [shownTabs, setShownTabs] = useState<string[] | null>(null);
+  const tabs = shown && shownTabs && JSON.stringify(shownTabs);
   const entries = shown?.entries;
   const hasFailed = shown?.hasFailed;
 
@@ -63,7 +64,9 @@ function ReportedSheet({ pack, pluginId, character, view, onState, ...address }:
     }
   }, [entries, hasFailed, onState, pack.sheet, tabs, view]);
 
-  return <CharacterSheet pack={pack} pluginId={pluginId} character={character} {...address} />;
+  return (
+    <CharacterSheet pack={pack} pluginId={pluginId} character={character} onTabsShown={setShownTabs} {...address} />
+  );
 }
 
 function LoadedSheet({ loaded, ...sheet }: LoadedSheetProps) {

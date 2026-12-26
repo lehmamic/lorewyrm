@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import {
   Alert,
@@ -35,10 +35,12 @@ import {
 } from './character-sheet.styled';
 import { CharacterHeader } from './header/character-header';
 import { RestActions } from './rest-actions';
+import { sheetColumnsWidth } from './sheet-columns-width';
 import { usedEntries } from './sheet-content';
-import { sheetLayout } from './sheet-layout';
+import { arrangeSections, openPanel, panelIds, sheetLayout, startTabId } from './sheet-layout';
 import { SheetSection, type SheetSectionLevel } from './sheet-section';
 import { type CharacterSheetData, needsRolls, useCharacterSheet } from './use-character-sheet';
+import { useIsNarrow } from './use-is-narrow';
 
 export type CharacterSheetProps = {
   pack: PluginPack;
@@ -50,6 +52,7 @@ export type CharacterSheetProps = {
   onTabChange?: (tab: string | null) => void;
   actionFilter?: string | null;
   onActionFilterChange?: (filter: string | null) => void;
+  onTabsShown?: (tabs: string[]) => void;
 };
 
 const noSections: SheetSectionData[] = [];
@@ -69,6 +72,7 @@ export function CharacterSheet({
   onTabChange,
   actionFilter,
   onActionFilterChange,
+  onTabsShown,
 }: CharacterSheetProps) {
   const { t } = useLingui();
   const [ownTab, setOwnTab] = useState<string | null>(null);
@@ -84,24 +88,29 @@ export function CharacterSheet({
   const find = useFindEntry(pack);
   const data = useCharacterSheet(pluginId, character, needsRolls(pack.sheet?.sections ?? noSections), stored);
   const loadStatus = useLoadRuleEntries([...usedEntries(character, data), ...entriesOfValues(pack, data)]);
+  const [isNarrow, rootRef] = useIsNarrow(sheetColumnsWidth);
+  const layout = pack.sheet && data ? sheetLayout(pack.sheet, { character, data, find }) : null;
+  const arrangement = layout && arrangeSections(layout, isNarrow ?? false);
+  const tabsShown = arrangement && isNarrow !== null ? JSON.stringify(panelIds(arrangement)) : null;
+
+  useEffect(() => {
+    if (tabsShown !== null) {
+      onTabsShown?.(JSON.parse(tabsShown) as string[]);
+    }
+  }, [onTabsShown, tabsShown]);
 
   if (!pack.sheet) {
     return <Alert tone={Tone.Info} title={t`This rule system has no character sheet yet`} />;
   }
-  if (!data) {
+  if (!data || !layout || !arrangement) {
     return <Spinner label={t`Loading the character sheet`} />;
   }
 
-  const { header: placed, others, tabs } = sheetLayout(pack.sheet, { character, data, find });
-  const firstTab = tabs[0]?.id;
+  const placed = layout.header;
+  const { header, start, side, panels, defaultPanel } = arrangement;
+  const hasStartTab = panels[0]?.id === startTabId;
   const requestedTab = onTabChange ? activeTab : ownTab;
-  const shownTab = tabs.find((tab) => tab.id === requestedTab)?.id ?? firstTab;
   const changeTab = onTabChange ?? setOwnTab;
-  const inArea = (area: NonNullable<SheetSectionData['area']>) =>
-    others.filter((section) => !section.tab && (section.area ?? 'main') === area);
-  const header = inArea('header');
-  const start = inArea('start');
-  const side = inArea('side');
   const render = (shown: readonly SheetSectionData[]) =>
     shown.map((section) => (
       <SheetSection
@@ -117,26 +126,26 @@ export function CharacterSheet({
 
   const main = (
     <SheetMain $isBesideStart={start.length > 0}>
-      {render(inArea('main'))}
-      {tabs.length > 0 && (
+      {render(arrangement.main)}
+      {panels.length > 0 && (
         <Tabs
           variant={TabsVariant.Underline}
           activationMode="manual"
-          value={shownTab}
-          onValueChange={(tab) => changeTab(tab === firstTab ? null : tab)}
+          value={openPanel(arrangement, requestedTab)}
+          onValueChange={(tab) => changeTab(tab === defaultPanel ? null : tab)}
         >
           <TabsScroller>
             <TabsList aria-label={t`Character sheet`}>
-              {tabs.map((tab) => (
+              {panels.map((tab) => (
                 <TabsTrigger key={tab.id} value={tab.id}>
-                  {localize(tab.label)}
+                  {tab.label ? localize(tab.label) : t`Attributes`}
                 </TabsTrigger>
               ))}
             </TabsList>
           </TabsScroller>
-          {tabs.map((tab) => (
+          {panels.map((tab) => (
             <TabsContent key={tab.id} value={tab.id}>
-              <SheetPanel>{render(others.filter((section) => section.tab === tab.id))}</SheetPanel>
+              <SheetPanel>{render(tab.sections)}</SheetPanel>
             </TabsContent>
           ))}
         </Tabs>
@@ -149,7 +158,7 @@ export function CharacterSheet({
   return (
     <ActionFilterProvider value={filterState}>
       <PluginDisplay theme={pack.theme}>
-        <SheetRoot>
+        <SheetRoot ref={rootRef}>
           {data.hasFailed && (
             <Alert
               tone={Tone.Warning}
@@ -178,9 +187,9 @@ export function CharacterSheet({
             rests
           )}
           {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
-          {start.length > 0 ? (
-            <SheetColumns>
-              <SheetStart>{render(start)}</SheetStart>
+          {start.length > 0 || hasStartTab ? (
+            <SheetColumns $hasStartTab={hasStartTab}>
+              {start.length > 0 && <SheetStart>{render(start)}</SheetStart>}
               {main}
               {side.length > 0 && <SheetBelow>{render(side)}</SheetBelow>}
             </SheetColumns>

@@ -805,6 +805,10 @@ msgstr "Angriff"
 msgid "Attack bonus / DC"
 msgstr "Angriffsbonus / SG"
 
+#: src/packages/shared/src/character-sheet/character-sheet.tsx
+msgid "Attributes"
+msgstr "Attribute"
+
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Avatar"

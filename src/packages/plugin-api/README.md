@@ -344,6 +344,9 @@ level, the hit points and the most important values. It holds no fields of its o
 
 `plugin test`, `plugin release` and the upload refuse a header that breaks these rules.
 
+In a sheet narrower than 800 px with tabs and sections in the area `start`, the app shows the sections of `start` and `side` without
+a `tab` in a first tab "Attributes" of its own, and still opens the first tab of the plugin.
+
 ## Icons of conditions
 
 `icons` of a `conditions` field (API 1.22) gives a condition an icon, by the id of the condition, next to `levels`. An icon is

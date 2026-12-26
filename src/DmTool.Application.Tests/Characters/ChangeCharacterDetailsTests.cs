@@ -233,11 +233,14 @@ public sealed class ChangeCharacterDetailsTests
             "1.0.0", WorldFactory.CreatedAt, """{"values":{"ac":9}}""", new Dictionary<string, string>(),
             new Dictionary<ContentPackId, string>(), new Dictionary<CompendiumEntryId, ContentPackId>());
         character.RecordCalculation(former);
+        var plugin = Plugin("1.0.0", pack: Declared);
 
         await ChangeAsync(character, new DetailChange("eyes", "Green"));
 
         Assert.Equal("Green", DetailOf(character, "eyes"));
-        Assert.Equal(former, character.Calculation);
+        Assert.Equal(former with { ContentPacks = null }, character.Calculation);
+        Assert.False(former.IsOutdated(plugin, []));
+        Assert.True(character.Calculation!.IsOutdated(plugin, []));
         Assert.Empty(_engine.ReceivedCalls());
 
         _context.SourceAccess.UnlockedBooks.Add(CompendiumEntryFactory.Book);

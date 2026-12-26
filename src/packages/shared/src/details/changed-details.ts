@@ -11,7 +11,7 @@ export function detailsOf(character: Pick<CharacterDraft, 'data'> | null): Detai
   );
 }
 
-const storedText = (text: string | undefined) => (text?.trim() ? text : null);
+export const storedText = (text: string | undefined) => (text?.trim() ? text : null);
 
 export function changedDetails(before: Details, draft: Details): DetailChange[] {
   return Object.keys(draft).flatMap((fieldId) => {

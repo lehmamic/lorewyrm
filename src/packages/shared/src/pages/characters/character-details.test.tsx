@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,6 +13,7 @@ import {
   workflowDraftFixture,
 } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
+import { deferred } from '../../test/deferred';
 import { detailsBundle, detailsPack } from '../../test/details-plugin';
 import { findDetails } from '../../test/find-details';
 import { findUndoButton } from '../../test/find-undo-button';
@@ -38,6 +39,7 @@ type Options = {
   search?: string;
   bundle?: PluginBundle;
   derived?: DerivedStats;
+  reply?: Promise<void>;
 };
 
 function setUp({
@@ -46,6 +48,7 @@ function setUp({
   search = '?tab=story',
   bundle = detailsBundle,
   derived = stats,
+  reply,
 }: Options = {}) {
   const rulePlugin = rulePluginFixture(bundle);
   const characters = [
@@ -77,11 +80,17 @@ function setUp({
           characters,
         }),
       ],
-      onMutation,
+      onMutation: async (name, variables) => {
+        await reply;
+        return onMutation(name, variables);
+      },
     }),
   });
   const inputsOf = (mutation: string) => calls.filter(({ name }) => name === mutation).map(({ input }) => input);
-  return { ...app, user: userEvent.setup(), fail, hasUnsavedInput, inputsOf };
+  const changeElsewhere = (draft: CharacterDraft) => {
+    characters[0] = { ...characters[0]!, state: JSON.stringify(draft) };
+  };
+  return { ...app, user: userEvent.setup(), fail, hasUnsavedInput, inputsOf, changeElsewhere };
 }
 
 const group = (name: string) => screen.findByRole('region', { name });
@@ -190,6 +199,65 @@ describe('The details of a character on the sheet', () => {
     );
   });
 
+  it('takes in fields that appear while the dialog is open and sends only the touched ones', async () => {
+    const [create] = detailsPack.workflows!;
+    const later = ['oath', 'guild'];
+    const sections = detailsPack.sheet!.sections.map((section) =>
+      section.id === 'person'
+        ? {
+            ...section,
+            fields: [
+              ...section.fields,
+              ...later.map((id) => ({ id, widget: 'text' as const, bind: `data.details.${id}`, hideEmpty: true })),
+            ],
+          }
+        : section,
+    );
+    const step = {
+      id: 'later',
+      kind: 'text' as const,
+      label: { en: 'Later' },
+      when: { value: 'level', min: 2 },
+      fields: later.map((id) => ({ id, label: { en: id }, section: 'person', maxLength: 20 })),
+    };
+    const { promise: reply, resolve: answer } = deferred<void>();
+    const { user, inputsOf, changeElsewhere } = setUp({
+      reply,
+      bundle: {
+        ...detailsBundle,
+        pack: {
+          ...detailsPack,
+          sheet: { ...detailsPack.sheet!, sections },
+          workflows: [{ ...create!, steps: [...create!.steps, step] }],
+        },
+      },
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Add Ideals' }));
+    await user.type(screen.getByRole('textbox', { name: 'Ideals' }), 'Freedom');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Change Person' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Person' });
+    await user.type(within(dialog).getByRole('textbox', { name: 'Faith' }), 'Salt');
+    changeElsewhere({ ...hero({ oath: 'Old vow', guild: 'Ropers' }), level: 2 });
+    answer();
+
+    const oath = await within(dialog).findByRole('textbox', { name: 'oath' });
+    expect(oath).toHaveValue('Old vow');
+    expect(within(dialog).getByRole('textbox', { name: 'Faith' })).toHaveValue('Salt');
+    await user.clear(oath);
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(inputsOf('changeCharacterDetails')).toHaveLength(2));
+    expect(inputsOf('changeCharacterDetails')[1]).toEqual({
+      id: 'character-1',
+      changes: [
+        { fieldId: 'faith', text: 'Salt' },
+        { fieldId: 'oath', text: null },
+      ],
+    });
+  });
+
   it('edits a long text in place, keeps blank lines and gives the focus back', async () => {
     const { user, inputsOf } = setUp({ details: { flaws: 'Proud' } });
 
@@ -211,6 +279,34 @@ describe('The details of a character on the sheet', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'Add Ideals' })).toHaveFocus());
+  });
+
+  it.each(['has finished', 'is still running'])('stores the shown text when an undo %s', async (undoing) => {
+    const { user, inputsOf } = setUp({ details: { flaws: 'Order' } });
+
+    await user.click(await screen.findByRole('button', { name: 'Change Flaws' }));
+    const former = new Set(screen.queryAllByText('Flaws changed'));
+    await user.type(screen.getByRole('textbox', { name: 'Flaws' }), ' and law');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    const newToast = () => screen.queryAllByText('Flaws changed').find((title) => !former.has(title));
+    await waitFor(() => expect(newToast()).toBeDefined());
+    const undo = await findUndoButton(newToast()!.closest('li')!);
+    await user.click(await screen.findByRole('button', { name: 'Change Flaws' }));
+    fireEvent.click(undo);
+    if (undoing === 'has finished') {
+      await waitFor(() => expect(inputsOf('changeCharacterDetails')).toHaveLength(2));
+      await act(() => new Promise((resolve) => setTimeout(resolve)));
+    }
+    expect(screen.getByRole('textbox', { name: 'Flaws' })).toHaveValue('Order and law');
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Flaws' })).not.toBeInTheDocument());
+    expect(await screen.findByText('Order and law')).toBeInTheDocument();
+    expect(inputsOf('changeCharacterDetails').at(-1)).toEqual({
+      id: 'character-1',
+      changes: [{ fieldId: 'flaws', text: 'Order and law' }],
+    });
+    expect(inputsOf('changeCharacterDetails')).toHaveLength(3);
   });
 
   it('gives the focus back after cancel and stores nothing', async () => {
@@ -255,6 +351,44 @@ describe('The details of a character on the sheet', () => {
     expect(await screen.findByRole('textbox', { name: 'Ideals' })).toHaveValue('Freedom');
     expect(screen.getByRole('textbox', { name: 'Flaws' })).toHaveValue('Pride');
     expect(hasUnsavedInput()).toBe(true);
+  });
+
+  it('prints every group like for a reader and comes back with the filter and the open text', async () => {
+    const { user } = setUp({
+      details: { faith: 'Salt', flaws: 'Proud' },
+      character: { aliases: ['The Grey'] },
+      search: '?tab=story&section=nature',
+    });
+    await user.click(await screen.findByRole('button', { name: 'Add Ideals' }));
+    await user.type(screen.getByRole('textbox', { name: 'Ideals' }), 'Freedom');
+
+    act(() => void window.dispatchEvent(new Event('beforeprint')));
+
+    expect(screen.queryByRole('radiogroup', { name: 'Filter sections' })).not.toBeInTheDocument();
+    expect(factsOf(screen.getByRole('region', { name: 'Person' }))).toEqual(['Faith: Salt', 'Stature: Small']);
+    expect(screen.getByText('Proud')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^(Change|Add) / })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Ideals' })).not.toBeInTheDocument();
+    expect(screen.queryByText('—')).not.toBeInTheDocument();
+    expect(aliasesBlock()).not.toBeInTheDocument();
+
+    act(() => void window.dispatchEvent(new Event('afterprint')));
+
+    expect(screen.getByRole('radio', { name: 'Nature' })).toBeChecked();
+    expect(screen.getByRole('textbox', { name: 'Ideals' })).toHaveValue('Freedom');
+    expect(aliasesBlock()).not.toBeInTheDocument();
+  });
+
+  it('does not bring up the aliases block while a group without content is left out of the print', async () => {
+    setUp({ derived: { values: {} } });
+    await group('Person');
+    await waitFor(() => expect(aliasesBlock()).not.toBeInTheDocument());
+
+    act(() => void window.dispatchEvent(new Event('beforeprint')));
+
+    expect(screen.queryByRole('region', { name: 'Person' })).not.toBeInTheDocument();
+    expect(aliasesBlock()).not.toBeInTheDocument();
+    act(() => void window.dispatchEvent(new Event('afterprint')));
   });
 
   it('keeps the text after a refused save', async () => {

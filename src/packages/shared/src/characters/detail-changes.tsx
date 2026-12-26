@@ -14,7 +14,7 @@ import {
   DetailsEditingProvider,
 } from '../character-sheet/details-editing-context';
 import { startTabId } from '../character-sheet/sheet-layout';
-import { changedDetails, type DetailChange, detailsOf } from '../details/changed-details';
+import { type DetailChange, detailsOf, storedText } from '../details/changed-details';
 import { detailGroups, editableFacts } from '../details/detail-groups';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
@@ -81,11 +81,16 @@ export function DetailChanges({
     latestAliases.current = aliases;
   }, [aliases, state]);
 
-  const sendDetails = async (changes: DetailChange[]): Promise<DetailChange[]> => {
+  const sendDetails = async (wanted: DetailChange[]): Promise<DetailChange[]> => {
     let before = detailsOf(null);
+    let changes: DetailChange[] = [];
     await enqueue(async () => {
       const current = latestState.current;
       before = detailsOf(current ? (JSON.parse(current) as CharacterDraft) : null);
+      changes = wanted.filter(({ fieldId, text }) => text !== storedText(before[fieldId]));
+      if (changes.length === 0) {
+        return;
+      }
       const { changeCharacterDetails } = await changeDetails({ input: { id: characterId, changes }, locale });
       latestState.current = changeCharacterDetails.character?.state ?? current;
     });
@@ -123,14 +128,9 @@ export function DetailChanges({
     if (!draft || saving.has(fieldId)) {
       return;
     }
-    const changes = changedDetails({ [fieldId]: draft.base }, { [fieldId]: draft.text });
-    if (changes.length === 0) {
-      setDrafts((current) => without(current, fieldId));
-      return;
-    }
     setSaving((current) => new Set(current).add(fieldId));
     try {
-      const details = await sendDetails(changes);
+      const details = await sendDetails([{ fieldId, text: storedText(draft.text) }]);
       setDrafts((current) => {
         const latest = current.get(fieldId);
         return !latest || latest.text === draft.text

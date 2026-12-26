@@ -65,6 +65,10 @@ public sealed class ChangeCharacterDetailsCommandHandler(
         {
             await calculator.CalculateAsync(character, ruleSet, bookAccess, cancellationToken);
         }
+        else if (character.Calculation is { } former)
+        {
+            character.RecordCalculation(former.AsOutdated());
+        }
 
         await characters.UpdateAsync(character, cancellationToken);
 

@@ -34,28 +34,24 @@ type DetailsDialogProps = {
 const isSame = (left: readonly string[], right: readonly string[]) => JSON.stringify(left) === JSON.stringify(right);
 
 export function DetailsDialog(props: DetailsDialogProps) {
-  const { title, group, canSave, saveDetails, saveAliases, onClose, onReturnFocus } = props;
+  const { title, group, stored, canSave, saveDetails, saveAliases, onClose, onReturnFocus } = props;
   const { t } = useLingui();
   const localize = useLocalize();
   const lengthError = useLengthError();
   const messageOf = useErrorMessage();
   const facts = editableFacts(group);
-  const [base, setBase] = useState<Details>(() =>
-    Object.fromEntries(
-      facts.flatMap((fact) => (fact.kind === 'detail' ? [[fact.field.id, props.stored[fact.field.id] ?? '']] : [])),
-    ),
-  );
-  const [values, setValues] = useState(base);
+  const [touched, setTouched] = useState<Details>({});
+  const textOf = (fieldId: string) => touched[fieldId] ?? stored[fieldId] ?? '';
   const [baseAliases, setBaseAliases] = useState(props.aliases);
   const [aliases, setAliases] = useState(props.aliases);
   const [refusal, setRefusal] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const undone = useRef<UndoneDetails>({ details: [], aliases: null });
-  const changes = changedDetails(base, values);
+  const changes = changedDetails(stored, touched);
   const hasNewAliases = !isSame(baseAliases, aliases);
   useAnnounceUnsavedInput(changes.length > 0 || hasNewAliases);
   const isTooLong = facts.some(
-    (fact) => fact.kind === 'detail' && lengthError(values[fact.field.id]!, fact.field.maxLength) !== undefined,
+    (fact) => fact.kind === 'detail' && lengthError(textOf(fact.field.id), fact.field.maxLength) !== undefined,
   );
   const isBlocked = isTooLong || !canSave;
 
@@ -73,7 +69,6 @@ export function DetailsDialog(props: DetailsDialogProps) {
         const reverse = await saveDetails(changes);
         const known = new Set(undone.current.details.map(({ fieldId }) => fieldId));
         undone.current.details.push(...reverse.filter(({ fieldId }) => !known.has(fieldId)));
-        setBase(values);
       }
       if (hasNewAliases) {
         const before = await saveAliases(aliases);
@@ -107,11 +102,11 @@ export function DetailsDialog(props: DetailsDialogProps) {
               if (fact.kind === 'detail') {
                 const { id, label, maxLength } = fact.field;
                 return (
-                  <Field key={id} label={localize(label)} error={lengthError(values[id]!, maxLength)}>
+                  <Field key={id} label={localize(label)} error={lengthError(textOf(id), maxLength)}>
                     <DetailInput
                       field={fact.field}
-                      text={values[id]!}
-                      onChange={(text) => setValues((current) => ({ ...current, [id]: text }))}
+                      text={textOf(id)}
+                      onChange={(text) => setTouched((current) => ({ ...current, [id]: text }))}
                     />
                   </Field>
                 );

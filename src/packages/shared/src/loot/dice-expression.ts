@@ -55,9 +55,13 @@ export function rollExpression({ count, sides, factor, bonus }: DiceExpression, 
   return rollDice(`${count}d${sides}`, roll) * factor + bonus;
 }
 
+export function localizeDice(expression: string, locale: Locale): string {
+  return locale === Locale.German ? expression.replace(/(?<=\d)d(?=\d)/g, 'W') : expression;
+}
+
 export function formatDice({ count, sides, factor, bonus }: DiceExpression, locale: Locale): string {
   const numbers = new Intl.NumberFormat(locale);
-  const dice = `${count}${locale === Locale.German ? 'W' : 'd'}${sides}`;
+  const dice = localizeDice(`${count}d${sides}`, locale);
   const times = factor === 1 ? '' : ` × ${numbers.format(factor)}`;
   const plus = bonus === 0 ? '' : ` ${bonus > 0 ? '+' : '−'} ${numbers.format(Math.abs(bonus))}`;
 

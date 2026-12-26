@@ -5,6 +5,7 @@ import { Text } from '@lorewyrm/design-system';
 import { EntryName } from '../../links/entry-name';
 import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
+import { damageText } from '../actions';
 import { isImpossible } from '../roll-circumstance';
 import { RollMark } from '../roll-mark';
 import { shownAttacks } from '../sheet-content';
@@ -38,7 +39,7 @@ export function AttacksWidget(props: WidgetProps) {
             <RollText>{isImpossible(attack.circumstance) ? missingValue : attack.text}</RollText>
             <RollMark circumstance={attack.circumstance} />
           </RollOutcome>,
-          (!isImpossible(attack.circumstance) && attack.damage?.map(({ text }) => text).join(' + ')) || missingValue,
+          damageText(attack.damage ?? [], attack.circumstance) ?? missingValue,
           attack.notes ? (
             <PluginText key="notes" self={attack.entry}>
               {measures.text(attack.notes)}

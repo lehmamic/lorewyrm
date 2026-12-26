@@ -210,6 +210,31 @@ describe('the v1 schema', () => {
     expect(schemaErrors('DerivedStats', { values: {}, actions: Array(101).fill(action) })).not.toEqual([]);
   });
 
+  it('accepts general actions, range, marks and alternative damage of API 1.27 and limits them', () => {
+    const label = { en: 'Label' };
+    const entryMark = { label, entry: 'x:feature:balanced' };
+    const textMark = { label, description: label };
+    const action = { id: 'oar', label, general: true, range: label, marks: [entryMark, textMark] };
+    const stats = (changed: object) => ({ values: {}, actions: [{ ...action, ...changed }] });
+    const damage = { id: 'two-handed', type: 'damage', text: '1d10', alternative: true };
+
+    expect(schemaErrors('DerivedStats', stats({}))).toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ marks: Array(5).fill(textMark) }))).toEqual([]);
+    expect(schemaErrors('RollDescriptions', [{ id: 'oar', type: 'attack', text: '1d20', damage: [damage] }])).toEqual(
+      [],
+    );
+    expect(schemaErrors('DerivedStats', stats({ marks: Array(6).fill(textMark) }))).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ marks: [{ ...entryMark, ...textMark }] }))).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ marks: [{ label }] }))).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ marks: [{ entry: entryMark.entry }] }))).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ marks: [{ label, entry: 'balanced' }] }))).not.toEqual([]);
+    expect(
+      schemaErrors('DerivedStats', stats({ marks: [{ label, description: { en: 'a'.repeat(1001) } }] })),
+    ).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ range: '5 ft.' }))).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ general: 'yes' }))).not.toEqual([]);
+  });
+
   it('takes a header block as a section or a part, never both', () => {
     const layout = (block: object) => ({ rows: [{ columns: [{ id: 'all', blocks: [block] }] }] });
     const header = (block: object) => schemaErrors('SheetHeader', { layout: layout(block) });

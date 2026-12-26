@@ -4,101 +4,101 @@ import { Fragment, useId } from 'react';
 import { Text, ToggleChipGroup, ToggleChipGroupItem } from '@lorewyrm/design-system';
 
 import { useRollLabels } from '../../compendium/use-roll-labels';
-import { EntryName } from '../../links/entry-name';
 import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
 import { useActionFilter } from '../action-filter-context';
 import {
   type ActionFilter,
-  damageText,
+  type ActionPlace,
   filterValue,
   matchesFilter,
   offeredFilters,
+  placeOf,
   type ShownAction,
   shownActions,
 } from '../actions';
-import { isImpossible } from '../roll-circumstance';
-import { RollMark } from '../roll-mark';
-import { FieldLabel, RollOutcome, RollText } from '../sheet-field.styled';
+import { FieldLabel } from '../sheet-field.styled';
+import { DamageRolls, HitRoll, useActionRolls } from './action-rolls';
+import { ActionPropertyList, ActionTitle } from './action-texts';
 import {
   ActionHead,
   ActionList,
   ActionName,
   ActionProperties,
+  ActionRange,
   ActionRoll,
-  ActionRolls,
+  ActionRollList,
   ActionRow,
   ActionSection,
   ActionsRoot,
   ActionText,
 } from './actions-widget.styled';
+import { AttackTable } from './attack-table';
+import { GeneralActions } from './general-actions';
 import { ResourceUses } from './resource-uses';
 import { missingValue, type WidgetProps } from './widget-props';
 
-function Damage({ text }: { text: string | null }) {
-  const { t } = useLingui();
-
-  return (
-    text && (
-      <ActionRoll>
-        <dt>{t`Damage`}</dt>
-        <dd>
-          <RollText>{text}</RollText>
-        </dd>
-      </ActionRoll>
-    )
-  );
-}
-
 function Rolls({ action }: { action: ShownAction }) {
+  const { t } = useLingui();
   const { rollTypeLabel } = useRollLabels();
+  const { lines, damage } = useActionRolls(action);
 
-  if (action.checks.length === 0 && action.damage.length === 0) {
+  if (lines.length === 0 && damage.length === 0) {
     return null;
   }
   return (
-    <ActionRolls>
-      {action.checks.map(({ roll, damage }) => (
-        <Fragment key={roll.id}>
+    <ActionRollList>
+      {lines.map((line) => (
+        <Fragment key={line.hit.roll.id}>
           <ActionRoll>
-            <dt>{rollTypeLabel(roll.type)}</dt>
+            <dt>{lines.length > 1 ? line.title : rollTypeLabel(line.hit.roll.type)}</dt>
             <dd>
-              <RollOutcome>
-                <RollText>{isImpossible(roll.circumstance) ? missingValue : roll.text}</RollText>
-                <RollMark circumstance={roll.circumstance} />
-              </RollOutcome>
+              <HitRoll {...line.hit} />
             </dd>
           </ActionRoll>
-          <Damage text={damageText(damage, roll.circumstance)} />
+          {line.damage.length > 0 && (
+            <ActionRoll>
+              <dt>{t`Damage`}</dt>
+              <dd>
+                <DamageRolls damage={line.damage} circumstance={line.hit.roll.circumstance} />
+              </dd>
+            </ActionRoll>
+          )}
         </Fragment>
       ))}
-      <Damage text={damageText(action.damage)} />
-    </ActionRolls>
+      {damage.length > 0 && (
+        <ActionRoll>
+          <dt>{t`Damage`}</dt>
+          <dd>
+            <DamageRolls damage={damage} />
+          </dd>
+        </ActionRoll>
+      )}
+    </ActionRollList>
   );
 }
 
-function Action({ action, pack, data }: { action: ShownAction } & Pick<WidgetProps, 'pack' | 'data'>) {
+function Feature({ action, pack, data }: { action: ShownAction } & Pick<WidgetProps, 'pack' | 'data'>) {
   const measures = useMeasures();
   const nameId = useId();
-  const name = measures.text(action.name);
-  const self = action.entry ?? undefined;
 
   return (
     <ActionRow aria-labelledby={nameId}>
       <ActionHead>
         <ActionName>
-          <span id={nameId}>{action.entry ? <EntryName entryId={action.entry}>{name}</EntryName> : name}</span>
+          <ActionTitle action={action} nameId={nameId} />
+          {action.range && <ActionRange>{measures.text(action.range)}</ActionRange>}
         </ActionName>
         <Rolls action={action} />
       </ActionHead>
-      {action.properties && (
+      {(action.properties || action.marks.length > 0) && (
         <ActionProperties>
-          <PluginText self={self}>{measures.text(action.properties)}</PluginText>
+          <ActionPropertyList action={action} />
         </ActionProperties>
       )}
       {action.description && (
         <ActionText>
-          <PluginText self={self}>{measures.text(action.description)}</PluginText>
+          <PluginText self={action.entry ?? undefined}>{measures.text(action.description)}</PluginText>
         </ActionText>
       )}
       {action.resource && <ResourceUses pack={pack} values={data.stats.values} resource={action.resource} />}
@@ -106,7 +106,33 @@ function Action({ action, pack, data }: { action: ShownAction } & Pick<WidgetPro
   );
 }
 
-type Section = { key: string; title: string | null; actions: ShownAction[] };
+type ShownSection = { key: string; title: string | null; actions: ShownAction[] };
+
+type SectionProps = { section: ShownSection; titleId: string; label: string } & Pick<WidgetProps, 'pack' | 'data'>;
+
+function Section({ section: { title, actions }, titleId, label, pack, data }: SectionProps) {
+  const placed = (place: ActionPlace) => actions.filter((action) => placeOf(action) === place);
+  const attacks = placed('attack');
+  const features = placed('feature');
+  const general = placed('general');
+
+  return (
+    <ActionSection>
+      {title && <FieldLabel id={titleId}>{title}</FieldLabel>}
+      {attacks.length > 0 && (
+        <AttackTable label={title ?? label} actions={attacks} pack={pack} values={data.stats.values} />
+      )}
+      {features.length > 0 && (
+        <ActionList aria-label={title ? undefined : label} aria-labelledby={title ? titleId : undefined}>
+          {features.map((action) => (
+            <Feature key={action.id} action={action} pack={pack} data={data} />
+          ))}
+        </ActionList>
+      )}
+      {general.length > 0 && <GeneralActions actions={general} />}
+    </ActionSection>
+  );
+}
 
 export function ActionsWidget(props: WidgetProps) {
   const { t } = useLingui();
@@ -138,7 +164,7 @@ export function ActionsWidget(props: WidgetProps) {
   };
 
   const isGrouped = active.kind === 'all' && actions.some(({ group }) => group !== null);
-  const sections: Section[] = isGrouped
+  const sections: ShownSection[] = isGrouped
     ? [
         ...groups.map((group) => ({
           key: `group-${group.id}`,
@@ -170,17 +196,14 @@ export function ActionsWidget(props: WidgetProps) {
         </ToggleChipGroup>
       )}
       {sections.map((section) => (
-        <ActionSection key={section.key}>
-          {section.title && <FieldLabel id={`${titleId}-${section.key}`}>{section.title}</FieldLabel>}
-          <ActionList
-            aria-label={section.title ? undefined : label}
-            aria-labelledby={section.title ? `${titleId}-${section.key}` : undefined}
-          >
-            {section.actions.map((action) => (
-              <Action key={action.id} action={action} pack={pack} data={data} />
-            ))}
-          </ActionList>
-        </ActionSection>
+        <Section
+          key={section.key}
+          section={section}
+          titleId={`${titleId}-${section.key}`}
+          label={label}
+          pack={pack}
+          data={data}
+        />
       ))}
     </ActionsRoot>
   );

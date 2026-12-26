@@ -1026,7 +1026,7 @@
       }
     },
     "SheetAction": {
-      "description": "Something the character can do. It refers to rolls and resources and never repeats them. Without properties, the notes of its rolls are shown. Since API 1.23.",
+      "description": "Something the character can do. It refers to rolls and resources and never repeats them. Without properties, the notes of its rolls are shown. Since API 1.23. range, such as 5 ft. or 20/60 ft., since API 1.27.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "label"],
@@ -1049,8 +1049,39 @@
           "$ref": "#/$defs/ValueKey",
           "description": "Key of a resource in resources whose uses the action spends. An unknown key is ignored."
         },
-        "entry": { "$ref": "#/$defs/EntryId", "description": "The entry that opens the details." }
+        "entry": { "$ref": "#/$defs/EntryId", "description": "The entry that opens the details." },
+        "general": { "type": "boolean", "description": "Everybody can do it at any time. Since API 1.27." },
+        "range": { "$ref": "#/$defs/ShortText" },
+        "marks": {
+          "description": "Named marks of the action, each explained by an entry or a text. Since API 1.27.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ActionMark" },
+          "maxItems": 5
+        }
       }
+    },
+    "ActionMark": {
+      "description": "A named mark of an action with either an entry or a text that explains it. Since API 1.27.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "entry"],
+          "properties": {
+            "label": { "$ref": "#/$defs/ShortText" },
+            "entry": { "$ref": "#/$defs/EntryId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "description"],
+          "properties": {
+            "label": { "$ref": "#/$defs/ShortText" },
+            "description": { "$ref": "#/$defs/Explanation" }
+          }
+        }
+      ]
     },
     "RollRequest": {
       "type": "object",
@@ -1187,6 +1218,10 @@
           "description": "The expression as the user reads it."
         },
         "damage": { "type": "array", "items": { "$ref": "#/$defs/RollDescription" } },
+        "alternative": {
+          "type": "boolean",
+          "description": "In damage: replaces the first damage instead of adding to it. Since API 1.27."
+        },
         "circumstance": { "$ref": "#/$defs/RollCircumstance" }
       }
     },

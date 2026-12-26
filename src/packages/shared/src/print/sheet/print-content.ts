@@ -115,9 +115,10 @@ export function actionItems(content: PrintSheetContent): PrintActionItem[] {
     const group = groups.find(({ id }) => id === action.group);
     const { resource } = action;
     const rest = restOfRecharge(pack.sheet?.rests ?? [], resource?.recharge);
+    const properties = [action.range, action.properties, ...action.marks.map(({ label }) => label)];
     return {
       key: action.id,
-      action,
+      action: { ...action, properties: properties.filter(Boolean).join(', ') || null },
       group: group ? localize(group.label) : null,
       uses: resource && {
         name: valueLabel(pack, resource.key, localize),

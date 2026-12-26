@@ -81,6 +81,9 @@ export function FeedbackSection() {
           >
             With Action
           </Button>
+          <Button onClick={() => toast({ id: 'showcase-roll', title: 'Attack: 17', description: '1d20+5' })}>
+            Replaced by Id
+          </Button>
           <Button
             variant={ButtonVariant.Destructive}
             onClick={() =>

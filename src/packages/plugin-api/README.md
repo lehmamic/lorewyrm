@@ -236,6 +236,41 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
 - Game masters also see stored stats and rolls. Do not copy the description of an entry into them. Name the `entry` instead.
 - Keep the texts short: one or two sentences. They are stored with every character and read by agents. A label and `properties` have at most
   300 characters, a `description` 1000, and a character at most 100 actions.
+- The app may roll `dice` of a described roll itself. So `dice` is exactly what is rolled: with advantage or disadvantage it keeps a die with
+  `kh` or `kl`, such as `2d20kl1+5`, and `circumstance` says why.
+
+### General actions, range and marks
+
+These fields need API `1.27`: name it in `manifest.json`. All of them are optional.
+
+```ts
+import type { PluginV1 } from '@lorewyrm/plugin-api';
+
+export const deriveStats: PluginV1['deriveStats'] = (character) => ({
+  values: character.values,
+  actions: [
+    {
+      id: 'hatchet',
+      label: { en: 'Hatchet' },
+      range: { en: '20/60 ft.' },
+      rolls: ['hatchet'],
+      marks: [
+        { label: { en: 'Balanced' }, entry: 'demo:feature:balanced' },
+        { label: { en: 'Heavy head' }, description: { en: 'A hit also pushes the target back.' } },
+      ],
+    },
+    { id: 'wait', label: { en: 'Wait' }, general: true, description: { en: 'You act later.' } },
+  ],
+});
+```
+
+- `general` marks an action that everybody can do at any time. The sheet lists such actions compactly.
+- `range` is a short text, such as `5 ft.` or `20/60 ft.`
+- `marks` are at most 5 per action. Each has a `label` and either an `entry` or a `description` of at most 1000 characters, never both.
+  Prefer the `entry`: its text follows the rights of the viewer and is not copied into the stats.
+- Do not repeat `range` or the labels of `marks` in `properties`.
+- `alternative: true` on a roll in `damage` says that it replaces the first damage instead of adding to it, such as a weapon held in both
+  hands. Name it with its `label`.
 
 ## Print
 
@@ -496,6 +531,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.26.x` describes API `1.26`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.27.x` describes API `1.27`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

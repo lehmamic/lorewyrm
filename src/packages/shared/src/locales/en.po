@@ -388,6 +388,10 @@ msgstr "{used} of {size}"
 msgid "{value} of {max}"
 msgstr "{value} of {max}"
 
+#: src/packages/shared/src/rolls/roll-outcome-text.tsx
+msgid "{value}, does not count"
+msgstr "{value}, does not count"
+
 #: src/packages/shared/src/migrations/use-migration-labels.ts
 msgid "{waiting} waiting"
 msgstr "{waiting} waiting"
@@ -609,6 +613,10 @@ msgstr "Added {addedName}."
 msgid "Added by the owner"
 msgstr "Added by the owner"
 
+#: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
+msgid "Added damage"
+msgstr "Added damage"
+
 #: src/packages/shared/src/characters/character-additions.tsx
 msgid "Added entries"
 msgstr "Added entries"
@@ -703,6 +711,14 @@ msgstr "Already played"
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "Already yours"
 msgstr "Already yours"
+
+#: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
+msgid "Alternative damage"
+msgstr "Alternative damage"
+
+#: src/packages/shared/src/character-sheet/widgets/general-actions.tsx
+msgid "Always available:"
+msgstr "Always available:"
 
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Amber"
@@ -1695,7 +1711,9 @@ msgid "d{sides}"
 msgstr "d{sides}"
 
 #: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
+#: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
@@ -1851,6 +1869,7 @@ msgstr "Detach from the base"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/article-view.tsx
+#: src/packages/shared/src/character-sheet/widgets/general-actions.tsx
 #: src/packages/shared/src/characters/dialog-details.tsx
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 #: src/packages/shared/src/npcs/npc-view.tsx
@@ -1860,6 +1879,7 @@ msgstr "Detach from the base"
 msgid "Details"
 msgstr "Details"
 
+#: src/packages/shared/src/character-sheet/widgets/general-actions.tsx
 #: src/packages/shared/src/workflows/entry-details-button.tsx
 msgid "Details of {name}"
 msgstr "Details of {name}"
@@ -2577,6 +2597,11 @@ msgstr "High"
 msgid "Higher level"
 msgstr "Higher level"
 
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
+msgctxt "actions"
+msgid "Hit"
+msgstr "Hit"
+
 #: src/packages/shared/src/compendium/use-entry-view.ts
 msgid "Hit points"
 msgstr "Hit points"
@@ -3039,6 +3064,10 @@ msgstr "Mark all as read"
 msgid "Mark as played"
 msgstr "Mark as played"
 
+#: src/packages/shared/src/character-sheet/widgets/action-texts.tsx
+msgid "Mark of {name}: {label}"
+msgstr "Mark of {name}: {label}"
+
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Markdown supported"
 msgstr "Markdown supported"
@@ -3210,6 +3239,7 @@ msgstr "Myth"
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/articles/use-article-edit-command.tsx
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
 #: src/packages/shared/src/characters/use-load-character-image-prompt.ts
@@ -4123,6 +4153,11 @@ msgstr "Optional. Shown round next to the name."
 msgid "Optional. What is this world about?"
 msgstr "Optional. What is this world about?"
 
+#: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
+msgctxt "damage"
+msgid "or"
+msgstr "or"
+
 #: src/packages/shared/src/workflows/choices/table-choice.tsx
 msgid "Or pick a result"
 msgstr "Or pick a result"
@@ -4527,6 +4562,10 @@ msgstr "Profile"
 msgid "Profile and settings"
 msgstr "Profile and settings"
 
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
+msgid "Properties"
+msgstr "Properties"
+
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Propose date"
 msgstr "Propose date"
@@ -4586,6 +4625,11 @@ msgstr "Raise {name}"
 
 #: src/packages/shared/src/compendium/use-entry-view.ts
 #: src/packages/shared/src/print/sheet/print-spells.tsx
+msgid "Range"
+msgstr "Range"
+
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
+msgctxt "actions"
 msgid "Range"
 msgstr "Range"
 
@@ -4910,7 +4954,7 @@ msgstr "Roll {expression} again"
 msgid "Roll {label}: {expression}"
 msgstr "Roll {label}: {expression}"
 
-#: src/packages/shared/src/compendium/entry-rolls.tsx
+#: src/packages/shared/src/rolls/roll-button.tsx
 msgid "Roll {label}: {text}"
 msgstr "Roll {label}: {text}"
 

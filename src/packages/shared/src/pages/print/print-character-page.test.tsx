@@ -529,7 +529,10 @@ const actionNames = [
   'Ember sling',
   'Roof hatchet',
   'Smoke pot',
+  'Ash sweep',
   'Keep low',
+  'Raise the alarm',
+  'Catch your breath',
   'Whistle code',
   'Rally',
   'Riposte',
@@ -665,7 +668,7 @@ describe('Printing the actions of a character', () => {
     expect(rowOf('Fire hook')).toHaveTextContent(
       /Fire hook.*Action.*Attack \+4.*Damage .*A long pole with an iron claw/,
     );
-    expect(rowOf('Ember sling')).toHaveTextContent('Range 60 ft., one hand');
+    expect(rowOf('Ember sling')).toHaveTextContent('60/180 ft., One hand');
     expect(itemOf('Riposte').getByText('—')).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Marks' })).toHaveTextContent('Nobody has attacked you this round.');
     expect(rowOf('Whistle code')).toHaveTextContent('Breath');
@@ -704,6 +707,115 @@ describe('Printing the actions of a character', () => {
     await findPrintable();
 
     expect(screen.getByText('Flurry', { selector: 'li strong' }).closest('li')).toHaveTextContent(printed);
+  });
+
+  it('writes actions and attacks without the fields of API 1.27 as before', async () => {
+    const actions = [
+      { id: 'bow', label: { en: 'Bow' }, rolls: ['shot'], properties: { en: 'Two hands' } },
+      { id: 'torch', label: { en: 'Torch' }, rolls: ['swing'], description: { en: 'Burns for an hour.' } },
+      { id: 'ward', label: { en: 'Ward' } },
+    ];
+    const damage = [
+      { id: 'cut', type: 'damage' as const, text: '1d8+3' },
+      { id: 'fire', type: 'damage' as const, text: '1d6 Fire' },
+    ];
+    setUp({
+      bundle: watch,
+      bundles: [watch],
+      compendium: [],
+      host: {
+        deriveStats: vi.fn(() => Promise.resolve({ values: {}, resources: {}, actions })),
+        describeRolls: vi.fn(() =>
+          Promise.resolve<RollDescription[]>([
+            { id: 'shot', type: 'attack', text: '+5', damage },
+            { id: 'swing', type: 'attack', text: '+2', notes: 'Light', damage, circumstance: impossible },
+          ]),
+        ),
+      },
+      character: { state: JSON.stringify(warden), calculation: null },
+    });
+    await findPrintable();
+
+    const block = within(screen.getByRole('region', { name: 'Actions' }));
+    expect(block.getAllByRole('listitem').map((item) => item.textContent)).toMatchInlineSnapshot(`
+      [
+        "BowAttack +5Damage 1d8+3 + 1d6 FireTwo hands",
+        "TorchAttack —XDamage —LightBurns for an hour.",
+        "Ward",
+      ]
+    `);
+  });
+
+  it('writes the damage of the attack table without the fields of API 1.27 as before', async () => {
+    const attacks: RollDescription[] = [
+      {
+        entry: 'dnd-2024:weapon:bow',
+        id: 'shot',
+        type: 'attack',
+        label: 'Bow',
+        text: '1d20+5',
+        modifier: 5,
+        damage: [
+          { id: 'cut', type: 'damage', text: '1d8+3' },
+          { id: 'fire', type: 'damage', text: '1d6 Fire' },
+        ],
+      },
+      { entry: 'dnd-2024:weapon:net', id: 'net', type: 'attack', label: 'Net', text: '1d20+1', modifier: 1 },
+    ];
+    setUp({
+      host: {
+        deriveStats: vi.fn(() => Promise.resolve(stats)),
+        describeRolls: vi.fn(() => Promise.resolve(attacks)),
+      },
+    });
+    const sheet = await findSheet();
+
+    expect(['Bow', 'Net'].map((name) => within(sheet).getByRole('row', { name: new RegExp(`^${name}`) }).textContent))
+      .toMatchInlineSnapshot(`
+      [
+        "Bow+51d8+3 + 1d6 Fire",
+        "Net+1",
+      ]
+    `);
+  });
+
+  it('prints range, names of marks and alternative damage', async () => {
+    const marks = [
+      { label: { en: 'Heavy' }, entry: 'dnd-2024:rule:heavy' },
+      { label: { en: 'Loud' }, description: { en: 'Everybody hears it.' } },
+    ];
+    const damage: RollDescription[] = [
+      { id: 'one', type: 'damage', text: '1d8+3' },
+      { id: 'two', type: 'damage', text: '1d10+3', label: 'Two-handed', alternative: true },
+    ];
+    setUp({
+      bundle: watch,
+      bundles: [watch],
+      compendium: [],
+      host: {
+        deriveStats: vi.fn(() =>
+          Promise.resolve({
+            values: {},
+            resources: {},
+            actions: [
+              { id: 'axe', label: { en: 'Axe' }, rolls: ['hew'], range: { en: '5 ft.' }, marks },
+              { id: 'bow', label: { en: 'Bow' }, range: { en: '60 ft.' }, properties: { en: 'Two hands' } },
+            ],
+          }),
+        ),
+        describeRolls: vi.fn(() =>
+          Promise.resolve<RollDescription[]>([{ id: 'hew', type: 'attack', text: '+5', damage, notes: 'Reach' }]),
+        ),
+      },
+      character: { state: JSON.stringify(warden), calculation: null },
+    });
+    await findPrintable();
+
+    const block = within(screen.getByRole('region', { name: 'Actions' }));
+    expect(block.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'AxeAttack +5Damage 1d8+3 / Two-handed 1d10+35 ft., Reach, Heavy, Loud',
+      'Bow60 ft., Two hands',
+    ]);
   });
 
   function setUpActions(actions: NonNullable<DerivedStats['actions']>) {

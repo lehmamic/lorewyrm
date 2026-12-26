@@ -1,4 +1,5 @@
 import {
+  type ActionMark,
   type CharacterDraft,
   type ChoiceState,
   definePlugin,
@@ -22,6 +23,9 @@ type ToolData = {
   trick: LocalizedText;
   notes?: LocalizedText;
   properties?: LocalizedText;
+  range?: LocalizedText;
+  twoHandedDie?: string;
+  mark?: ActionMark;
 };
 
 type Tool = { entry: Entry; data: ToolData; slug: string; isDrilled: boolean };
@@ -69,6 +73,8 @@ function toolAction({ entry, data, slug, isDrilled }: Tool): SheetAction {
     label: entry.name,
     group: 'action',
     ...(data.properties ? { properties: data.properties } : {}),
+    ...(data.range ? { range: data.range } : {}),
+    ...(data.mark ? { marks: [data.mark] } : {}),
     description: isDrilled ? join(entry.description, data.trick) : entry.description,
     rolls: [slug],
     ...(data.kind === 'pot' ? { resource: 'oil' } : {}),
@@ -80,13 +86,41 @@ function watchActions(character: CharacterDraft): SheetAction[] {
   const isSteady = chosen(character, 'create#watchword') === 'steady';
   return [
     {
+      id: 'ash-sweep',
+      label: { en: 'Ash sweep', de: 'Aschenschwung' },
+      group: 'action',
+      properties: { en: 'Reach 2 m, two hands', de: 'Reichweite 2 m, beidhändig' },
+      description: {
+        en: 'A burning broom swung low. The ash it throws up stings the eyes.',
+        de: 'Ein brennender Besen, tief geschwungen. Die Asche, die er aufwirbelt, brennt in den Augen.',
+      },
+      rolls: ['ash-sweep', 'ash-sweep-cloud'],
+    },
+    {
       id: 'keep-low',
       label: { en: 'Keep low', de: 'Geduckt bleiben' },
       group: 'action',
+      general: true,
       description: {
         en: 'You move under the smoke. Nobody sees you until you stand up.',
         de: 'Du bewegst dich unter dem Rauch. Niemand sieht dich, bis du aufstehst.',
       },
+    },
+    {
+      id: 'raise-alarm',
+      label: { en: 'Raise the alarm', de: 'Alarm schlagen' },
+      group: 'action',
+      general: true,
+      description: { en: 'You call the watch to you.', de: 'Du rufst die Wacht zu dir.' },
+      entry: 'cinder-watch:trait:alarm',
+    },
+    {
+      id: 'catch-breath',
+      label: { en: 'Catch your breath', de: 'Durchatmen' },
+      group: 'action',
+      general: true,
+      description: { en: 'You step out of the smoke for a moment.', de: 'Du trittst kurz aus dem Rauch.' },
+      resource: 'breath',
     },
     {
       id: 'whistle',
@@ -165,12 +199,22 @@ function toolRoll(tool: Tool, character: CharacterDraft, host: HostApiV1): RollD
     damageType: host.localize(damageTypes[data.damageType]),
     text: dice,
   };
+  const twoHanded: RollDescription | undefined = data.twoHandedDie
+    ? {
+        ...damage,
+        id: `${slug}-damage-two-hands`,
+        label: host.localize({ en: 'Two hands', de: 'Beidhändig' }),
+        alternative: true,
+        dice: `${data.twoHandedDie}+${bonus}`,
+        text: `${data.twoHandedDie}+${bonus}`,
+      }
+    : undefined;
   const shared = {
     id: slug,
     entry: entry.id,
     label: host.localize(entry.name),
     ...(data.notes ? { notes: host.localize(data.notes) } : {}),
-    damage: [damage],
+    damage: twoHanded ? [damage, twoHanded] : [damage],
   };
   if (data.kind === 'pot') {
     const difficulty = 10 + modifier;
@@ -187,7 +231,7 @@ function toolRoll(tool: Tool, character: CharacterDraft, host: HostApiV1): RollD
   return {
     ...shared,
     type: 'attack',
-    dice: `1d20+${modifier}`,
+    dice: data.kind === 'throw' ? `2d20kl1+${modifier}` : `1d20+${modifier}`,
     modifier,
     text: `+${modifier}`,
     ...(data.kind === 'throw'
@@ -208,7 +252,44 @@ function toolRoll(tool: Tool, character: CharacterDraft, host: HostApiV1): RollD
 
 function watchRolls(character: CharacterDraft, host: HostApiV1): RollDescription[] {
   const modifier = statOf(character, 'quickness') + (chosen(character, 'create#watchword') === 'keen' ? 2 : 0);
+  const might = statOf(character, 'might');
+  const sweep = might + (character.level ?? 1);
+  const difficulty = 8 + statOf(character, 'quickness') + (character.level ?? 1);
+  const nimble = host.localize({ en: 'Quickness', de: 'Flinkheit' });
   return [
+    {
+      id: 'ash-sweep',
+      type: 'attack',
+      label: host.localize({ en: 'Ash sweep', de: 'Aschenschwung' }),
+      modifier: sweep,
+      dice: `1d20+${sweep}`,
+      text: `+${sweep}`,
+      damage: [
+        {
+          id: 'ash-sweep-damage',
+          type: 'damage',
+          dice: `1d6+${might}`,
+          damageType: host.localize(damageTypes.bruise),
+          text: `1d6+${might}`,
+        },
+        {
+          id: 'ash-sweep-embers',
+          type: 'damage',
+          dice: '1d4',
+          damageType: host.localize(damageTypes.burn),
+          text: '1d4',
+        },
+      ],
+    },
+    {
+      id: 'ash-sweep-cloud',
+      type: 'save',
+      label: host.localize({ en: 'Ash sweep', de: 'Aschenschwung' }),
+      difficulty,
+      stat: nimble,
+      onSuccess: 'none',
+      text: host.localize({ en: `DC ${difficulty} ${nimble}`, de: `SG ${difficulty} ${nimble}` }),
+    },
     {
       id: 'riposte',
       type: 'attack',

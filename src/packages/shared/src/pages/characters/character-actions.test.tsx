@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { RouteObject } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TooltipProvider } from '@lorewyrm/design-system';
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
@@ -132,19 +132,23 @@ function calculated(actions: SheetAction[], rolls: RollDescription[] = []): Part
 }
 
 const action = (name: string) => screen.findByRole('listitem', { name });
+const attack = async (name: string) => (await screen.findByRole('rowheader', { name })).closest('tbody')!;
+const queryAttack = (name: string) => screen.queryByRole('rowheader', { name });
 const filters = () => within(screen.getByRole('radiogroup', { name: 'Filter actions' })).getAllByRole('radio');
 
 describe('The actions of a character', () => {
   it('shows rolls, damage, properties and the explanation of every action', async () => {
     const { container } = setUp();
 
-    const hook = await action('Fire hook');
+    const hook = await attack('Fire hook');
     expect(within(hook).getByText('+4')).toBeInTheDocument();
     expect(within(hook).getByText('1d8+3')).toBeInTheDocument();
     expect(within(hook).getByText(/two hands/)).toBeInTheDocument();
     expect(within(hook).getByText(/Trick: drag the target/)).toBeInTheDocument();
-    expect(within(await action('Keep low')).queryByRole('term')).not.toBeInTheDocument();
-    expect(within(await action('Smoke pot')).getByText(/^DC \d+ Quickness$/)).toBeInTheDocument();
+    expect(within(await action('Kindle')).queryByRole('term')).not.toBeInTheDocument();
+    const general = within(screen.getByRole('list', { name: 'Always available:' }));
+    expect(general.getByRole('button', { name: 'Keep low' })).toBeInTheDocument();
+    expect(within(await attack('Smoke pot')).getByText(/^DC \d+ Quickness$/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 
@@ -167,8 +171,31 @@ describe('The actions of a character', () => {
       character: calculated([{ id: 'flurry', label: { en: 'Flurry' }, rolls: ['main', 'burn', 'off'] }], rolls),
     });
 
-    const flurry = within(await action('Flurry'));
-    expect(flurry.getAllByRole('definition').map(({ textContent }) => textContent)).toEqual(shown);
+    const cells = within(await attack('Flurry'))
+      .getAllByRole('cell')
+      .filter((cell) => ['hit', 'damage'].includes(cell.dataset.column!) && cell.textContent !== '');
+    expect(cells.map(({ textContent }) => textContent)).toEqual(shown);
+  });
+
+  it('does not repeat the name of the action beside its damage', async () => {
+    setUp({
+      character: calculated(
+        [{ id: 'cone', label: { en: 'Cone of Cold' }, rolls: ['cone'] }],
+        [
+          {
+            id: 'cone',
+            type: 'save',
+            text: 'DC 16 CON',
+            damage: [{ id: 'cone-damage', type: 'damage', label: 'Cone of Cold', dice: '8d8', text: '8d8 cold' }],
+          },
+        ],
+      ),
+    });
+
+    const cone = await attack('Cone of Cold');
+
+    expect(within(cone).getByRole('button', { name: 'Roll Cone of Cold, Damage: 8d8 cold' })).toBeInTheDocument();
+    expect(within(cone).getAllByText('Cone of Cold')).toHaveLength(1);
   });
 
   it('opens the details of an entry that only an action of the stored calculation names', async () => {
@@ -183,7 +210,7 @@ describe('The actions of a character', () => {
 
   it('filters the actions and keeps the filter in the URL', async () => {
     const { user, router } = setUp();
-    await action('Fire hook');
+    await attack('Fire hook');
 
     expect(filters().map((chip) => chip.textContent)).toEqual([
       'All',
@@ -197,8 +224,8 @@ describe('The actions of a character', () => {
 
     await user.click(screen.getByRole('radio', { name: 'Reaction' }));
     expect(router.state.location.search).toBe('?actions=group-reaction');
-    expect(screen.getByRole('listitem', { name: 'Riposte' })).toBeInTheDocument();
-    expect(screen.queryByRole('listitem', { name: 'Fire hook' })).not.toBeInTheDocument();
+    expect(screen.getByRole('rowheader', { name: 'Riposte' })).toBeInTheDocument();
+    expect(queryAttack('Fire hook')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('radio', { name: 'Reaction' }));
     expect(screen.getByRole('radio', { name: 'Reaction' })).toBeChecked();
@@ -210,15 +237,15 @@ describe('The actions of a character', () => {
   it.each(['?actions=group-song', '?actions='])('shows all actions for %s', async (search) => {
     setUp({ search });
 
-    expect(await action('Fire hook')).toBeInTheDocument();
+    expect(await attack('Fire hook')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'All' })).toBeChecked();
   });
 
   it('opens with the filter of the URL', async () => {
     setUp({ search: '?actions=limited' });
 
-    expect(await action('Smoke pot')).toBeInTheDocument();
-    expect(screen.queryByRole('listitem', { name: 'Fire hook' })).not.toBeInTheDocument();
+    expect(await attack('Smoke pot')).toBeInTheDocument();
+    expect(queryAttack('Fire hook')).not.toBeInTheDocument();
   });
 
   it('ticks off a use that two actions and the resource list share', async () => {
@@ -228,7 +255,7 @@ describe('The actions of a character', () => {
 
     const whistle = await action('Whistle code');
     expect(within(whistle).getByRole('group', { name: 'Breath: 2 of 3 left · Breather' })).toBeInTheDocument();
-    expect(screen.getAllByRole('group', { name: 'Breath: 2 of 3 left · Breather' })).toHaveLength(3);
+    expect(screen.getAllByRole('group', { name: 'Breath: 2 of 3 left · Breather' })).toHaveLength(4);
     await waitFor(() => expect(patches()).toEqual([{ used: { breath: 1 } }]));
   });
 
@@ -260,6 +287,264 @@ describe('The actions of a character', () => {
     const rally = await action('Rally');
     expect(within(rally).getByText('2 of 3 left · Breather')).toBeInTheDocument();
     expect(within(rally).queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+});
+
+const clicked: RollDescription = {
+  id: 'main',
+  type: 'attack',
+  text: '+5',
+  modifier: 5,
+  dice: '1d20+5',
+  damage: [
+    { id: 'one', type: 'damage', dice: '1d8+3', text: '1d8+3' },
+    { id: 'two', type: 'damage', dice: '1d10+3', text: '1d10+3', label: 'Two-handed', alternative: true },
+    { id: 'extra', type: 'damage', dice: '1d6', text: '1d6' },
+    { id: 'fixed', type: 'damage', dice: '1d1+3', text: '4' },
+  ],
+};
+
+const lowered: RollDescription = {
+  id: 'low',
+  type: 'attack',
+  text: '+4',
+  modifier: 4,
+  dice: '2d20kl1+4',
+  damage: [{ id: 'low-hit', type: 'damage', dice: '1d4+1', text: '1d4+1' }],
+  circumstance: { tone: 'unfavorable', label: 'Disadvantage', short: 'Dis', reason: 'Smoke' },
+};
+
+const armed: SheetAction[] = [
+  { id: 'hammer', label: { en: 'Hammer' }, range: { en: '5 ft.' }, rolls: ['main'] },
+  { id: 'net', label: { en: 'Net' }, rolls: ['low'] },
+];
+
+const columnTitles = (name: string) =>
+  within(screen.getByRole('table', { name }))
+    .getAllByRole('columnheader')
+    .map(({ textContent }) => textContent);
+
+function randomDice(...values: number[]) {
+  const queue = [...values];
+  return vi.spyOn(crypto, 'getRandomValues').mockImplementation((buffer) => {
+    new Uint32Array(buffer!.buffer)[0] = queue.shift()! - 1;
+    return buffer;
+  });
+}
+
+async function shownToast() {
+  return (await screen.findByRole('button', { name: 'Dismiss' })).closest('li')!;
+}
+
+describe('The attacks of a character', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('stand in a table with the columns that have content', async () => {
+    const { container } = setUp({ character: calculated(armed, [clicked, lowered]) });
+
+    const hammer = within(await attack('Hammer'));
+    expect(columnTitles('Actions')).toEqual(['Name', 'Range', 'Hit', 'Damage']);
+    expect(hammer.getByRole('button', { name: 'Roll Hammer, Attack: 1d20+5' })).toHaveTextContent('+5');
+    expect(hammer.getByRole('button', { name: 'Roll Hammer, Damage: 1d8+3' })).toHaveTextContent('1d8+3');
+    expect(
+      hammer.getByRole('button', { name: 'Roll Hammer, Alternative damage Two-handed: 1d10+3' }),
+    ).toHaveTextContent('1d10+3');
+    expect(hammer.getByText('Two-handed')).toBeInTheDocument();
+    expect(hammer.getByRole('button', { name: 'Roll Hammer, Added damage: 1d6' })).toBeInTheDocument();
+    expect(hammer.getByText('or')).toBeInTheDocument();
+    expect(hammer.getByText('4')).toBeInTheDocument();
+    expect(hammer.queryByRole('button', { name: /1d1\+3/ })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('give each check of an action a line of its own', async () => {
+    setUp({
+      character: calculated(
+        [{ id: 'fist', label: { en: 'Fist' }, rolls: ['main', 'grab'] }],
+        [clicked, { id: 'grab', type: 'save', text: 'DC 13 Might', label: 'Grab' }],
+      ),
+    });
+
+    const rows = within(await attack('Fist')).getAllByRole('row');
+    expect(rows.map((row) => within(row).getByRole('rowheader').textContent)).toEqual(['Fist', 'Attack', 'Grab']);
+    expect(within(rows[2]!).getByText('DC 13 Might')).toBeInTheDocument();
+    expect(within(rows[2]!).queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('show the text of a save that has a modifier, and a dash when it is impossible', async () => {
+    const save: RollDescription = { id: 'gust', type: 'save', text: 'DC 13 DEX', modifier: 5 };
+    setUp({
+      character: calculated(
+        [{ id: 'storm', label: { en: 'Storm' }, rolls: ['gust', 'blocked', 'burn'] }],
+        [
+          save,
+          { ...save, id: 'blocked', label: 'Blocked', circumstance: impossible },
+          { id: 'burn', type: 'damage', text: '1d10' },
+        ],
+      ),
+    });
+
+    const storm = within(await attack('Storm'));
+    expect(
+      storm
+        .getAllByRole('cell')
+        .filter((cell) => cell.dataset.column === 'hit' && cell.textContent !== '')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['DC 13 DEX', expect.stringMatching(/^—/)]);
+  });
+
+  it('rolls with every die and replaces the result with the next roll, without asking the server', async () => {
+    randomDice(14, 6);
+    const { user, calls } = setUp({ character: { ...calculated(armed, [clicked, lowered]), viewerCanEdit: false } });
+    await attack('Hammer');
+
+    await user.click(screen.getByRole('button', { name: 'Roll Hammer, Attack: 1d20+5' }));
+    expect(await shownToast()).toHaveTextContent('Hammer, Attack 1d20+5: 19 · 14');
+
+    screen.getByRole('button', { name: 'Roll Hammer, Damage: 1d8+3' }).focus();
+    await user.keyboard('{Enter}');
+    expect(await screen.findByText('9', { selector: 'strong' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Dismiss' })).toHaveLength(1);
+    expect(await shownToast()).toHaveTextContent('Hammer, Damage 1d8+3: 9 · 6');
+    expect(calls).toEqual([]);
+  });
+
+  it('says in words which die does not count', async () => {
+    randomDice(12, 7);
+    const { user } = setUp({ character: calculated(armed, [clicked, lowered]) });
+    await attack('Net');
+
+    await user.click(screen.getByRole('button', { name: 'Roll Net, Attack: 2d20kl1+4' }));
+
+    const toast = await shownToast();
+    expect(toast).toHaveTextContent('Net, Attack 2d20kl1+4: 11 · 7 (12), 12, does not count');
+    expect(within(toast).getByText('(12)')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('reads the dice in German', async () => {
+    const { container } = setUp({ character: calculated(armed, [clicked, lowered]), locale: Locale.German });
+
+    expect(await screen.findByRole('button', { name: 'Hammer, Angriff würfeln: 1W20+5' })).toBeInTheDocument();
+    expect(columnTitles('Aktionen')).toEqual(['Name', 'Reichweite', 'Treffer', 'Schaden']);
+    expect(screen.getByRole('button', { name: 'Hammer, Schaden würfeln: 1W8+3' })).toHaveTextContent('1W8+3');
+    await expectNoAxeViolations(container);
+  });
+
+  it('can be rolled in the side panel', async () => {
+    const { user } = setUp({
+      character: calculated(armed, [clicked, lowered]),
+      routes: [
+        {
+          path: '*',
+          element: (
+            <TooltipProvider>
+              <SideToolsProvider tools={[]}>
+                <CharacterPeek id="character-1" campaignId="campaign-1" />
+              </SideToolsProvider>
+            </TooltipProvider>
+          ),
+        },
+      ],
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Roll Hammer, Attack: 1d20+5' }));
+
+    expect(await shownToast()).toHaveTextContent('Hammer, Attack 1d20+5');
+  });
+});
+
+describe('Actions everybody has and marks', () => {
+  const entryId = 'cinder-watch:tool:signal-lamp';
+  const lamp = entryFixture({
+    id: entryId,
+    systemId: 'cinder-watch',
+    type: 'tool',
+    name: 'Signal lamp',
+    data: null,
+    description: 'It shines far.',
+  });
+
+  it('stand in one line, with their text in a popover and a way to the details', async () => {
+    const { user, container } = setUp({
+      character: calculated(
+        [
+          { id: 'dash', label: { en: 'Dash' }, general: true, description: { en: 'Move further.' }, entry: entryId },
+          { id: 'hide', label: { en: 'Hide' }, general: true },
+          { id: 'aid', label: { en: 'Aid' }, general: true, resource: 'none', rolls: ['main'] },
+        ],
+        [{ id: 'main', type: 'check', text: '+1', modifier: 1, dice: '1d20+1' }],
+      ),
+      compendium: [lamp],
+    });
+
+    const line = await screen.findByRole('list', { name: 'Always available:' });
+    expect(
+      within(line)
+        .getAllByRole('listitem')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Dash', 'Hide']);
+    expect(await action('Aid')).toBeInTheDocument();
+
+    await user.click(within(line).getByRole('button', { name: 'Dash' }));
+    const popover = await screen.findByRole('dialog', { name: 'Dash' });
+    expect(within(popover).getByText('Move further.')).toBeInTheDocument();
+    expect(await within(popover).findByRole('button', { name: 'Details of Dash' })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('explain a mark at its star and among the properties', async () => {
+    const { user, container } = setUp({
+      character: calculated(
+        [
+          {
+            id: 'hammer',
+            label: { en: 'Hammer' },
+            rolls: ['main'],
+            properties: { en: 'Heavy' },
+            marks: [
+              { label: { en: 'Versatile' }, description: { en: 'Use both hands.' } },
+              { label: { en: 'Beacon' }, entry: entryId },
+            ],
+          },
+        ],
+        [clicked],
+      ),
+      compendium: [lamp],
+    });
+
+    const hammer = within(await attack('Hammer'));
+    expect(columnTitles('Actions')).toEqual(['Name', 'Hit', 'Damage', 'Properties']);
+    await user.click(hammer.getByRole('button', { name: 'Mark of Hammer: Versatile' }));
+    expect(
+      within(await screen.findByRole('dialog', { name: 'Versatile' })).getByText('Use both hands.'),
+    ).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(hammer.getByRole('button', { name: 'Versatile' })).toBeInTheDocument();
+    expect(hammer.getByRole('button', { name: 'Mark of Hammer: Beacon' })).toBeInTheDocument();
+    expect(hammer.getByRole('button', { name: 'Beacon' })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('shows the name of a mark whose entry is closed and that it is not available', async () => {
+    const { user } = setUp({
+      character: calculated(
+        [
+          {
+            id: 'hammer',
+            label: { en: 'Hammer' },
+            rolls: ['main'],
+            marks: [{ label: { en: 'Secret' }, entry: 'cinder-watch:tool:locked' }],
+          },
+        ],
+        [clicked],
+      ),
+    });
+
+    const hammer = within(await attack('Hammer'));
+    await user.hover(hammer.getByRole('button', { name: 'Mark of Hammer: Secret' }));
+
+    const card = (await screen.findByText('This entry is not available.')).parentElement!;
+    expect(card).toHaveTextContent('Secret');
   });
 });
 
@@ -393,7 +678,7 @@ describe('Changing a choice', () => {
   ])('offers no change with %s', async (_, character) => {
     const { options } = setUp({ character });
 
-    await action('Fire hook');
+    await attack('Fire hook');
 
     expect(screen.queryByRole('button', { name: 'Change choices' })).not.toBeInTheDocument();
     expect(options).not.toHaveBeenCalled();
@@ -417,7 +702,7 @@ describe('Changing a choice', () => {
   it('does not ask a plugin of an earlier version for its options', async () => {
     const { options } = setUp({ bundle: { ...watch, manifest: { ...watch.manifest, api: '1.22' } } });
 
-    await action('Fire hook');
+    await attack('Fire hook');
 
     expect(options).not.toHaveBeenCalled();
   });

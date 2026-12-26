@@ -134,10 +134,11 @@ describe.each(places)('Entry names on the sheet of a character %s', (...place) =
     await user.unhover(within(hatchet).getByRole('button', { name: 'Roof hatchet' }));
 
     await user.click(screen.getByRole('tab', { name: 'Kit' }));
-    const inventory = await screen.findByRole('list', { name: 'Belongings' });
-    expect(within(inventory).getByRole('button', { name: 'Roof hatchet' })).toBeInTheDocument();
-    expect(within(inventory).getByText('Lucky coin')).toBeInTheDocument();
-    expect(within(inventory).queryByRole('button', { name: 'Lucky coin' })).not.toBeInTheDocument();
+    const equipment = await screen.findByRole('table', { name: 'Equipment' });
+    expect(within(equipment).getByRole('button', { name: 'Roof hatchet' })).toBeInTheDocument();
+    const own = screen.getByRole('table', { name: 'Other possessions' });
+    expect(within(own).getByText('Lucky coin')).toBeInTheDocument();
+    expect(within(own).queryByRole('button', { name: 'Lucky coin' })).not.toBeInTheDocument();
   });
 
   it('names the entries of the header and the set conditions and links the section text', async () => {

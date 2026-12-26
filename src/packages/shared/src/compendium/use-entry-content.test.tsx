@@ -50,6 +50,25 @@ describe('useEntryContent', () => {
     expect(content.facts).toEqual([{ label: 'Reach (de)', value: '18 meters' }]);
   });
 
+  it('never converts a price, whatever the plugin names its currency', async () => {
+    const view = JSON.stringify({
+      facts: [
+        {
+          id: 'price',
+          label: label('Price'),
+          path: 'price',
+          format: 'price',
+          currencies: [{ key: 'm', label: label('m') }],
+        },
+      ],
+    });
+    const data = JSON.stringify({ price: { amount: 75, currency: 'm' } });
+
+    const content = await contentOf({ view, data, language: 'de' });
+
+    expect(content.facts).toEqual([{ label: 'Price', value: '75 m' }]);
+  });
+
   it('prefers the head of the description', async () => {
     const description = 'Fine tool\n\n**Reach:** 5 feet\n\nIt hums.';
 

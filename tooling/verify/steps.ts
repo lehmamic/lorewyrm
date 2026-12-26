@@ -651,6 +651,7 @@ function findMissedTaps(element: Element, size: number): string[] {
   element.scrollIntoView({ block: 'center', inline: 'center' });
   const { x, y, width, height } = element.getBoundingClientRect();
   const reach = size / 2 - 1;
+  const targets = [element, ...((element as HTMLButtonElement).labels ?? [])];
   return [
     [-reach, 0],
     [reach, 0],
@@ -658,7 +659,9 @@ function findMissedTaps(element: Element, size: number): string[] {
     [0, reach],
   ].flatMap(([right, down]) => {
     const hit = document.elementFromPoint(x + width / 2 + right!, y + height / 2 + down!);
-    return hit && element.contains(hit) ? [] : [`${right} px right and ${down} px down of the middle`];
+    return targets.some((target) => target.contains(hit))
+      ? []
+      : [`${right} px right and ${down} px down of the middle`];
   });
 }
 
@@ -1142,7 +1145,7 @@ export const verbs: Record<string, Verb> = {
   tappable: {
     group: 'Check',
     usage: 'tappable <element>',
-    summary: 'a tap anywhere in 44 x 44 px around its middle hits it',
+    summary: 'a tap anywhere in 44 x 44 px around its middle hits it or its label',
     parse: parseTappable,
   },
   'tappable-field': {

@@ -154,17 +154,26 @@ export function usedEntries(character: CharacterDraft, data: CharacterSheetData 
 }
 
 export function shownItems({ character, data, find }: SheetContent): ShownItem[] {
-  return Object.entries(inventoryOf(character, data.stats)).map(([id, item]) => {
+  const items = Object.entries(inventoryOf(character, data.stats));
+  const statsByEntry = new Map(
+    items.flatMap(([id, item]) => {
+      const stats = data.stats.inventory?.[id];
+      return 'entry' in item && stats ? [[item.entry, stats] as const] : [];
+    }),
+  );
+  return items.map(([id, item]) => {
     const derived = data.stats.inventory?.[id];
-    const isEquippable = derived !== undefined && 'equipped' in derived && derived.equipped !== undefined;
-    const equipped = 'equipped' in item ? item.equipped : isEquippable ? derived.equipped : undefined;
+    const known = derived ?? ('entry' in item ? statsByEntry.get(item.entry) : undefined);
+    const isEquippable = known !== undefined && 'equipped' in known && known.equipped !== undefined;
+    const derivedEquipped = derived && 'equipped' in derived ? derived.equipped : undefined;
+    const equipped = 'equipped' in item ? item.equipped : derivedEquipped;
     return {
       id,
       item,
       entry: 'entry' in item ? find(item.entry) : null,
       quantity: item.quantity,
       isEquipped: isEquippable ? equipped === true : null,
-      slot: derived && 'slot' in derived ? derived.slot : undefined,
+      slot: known && 'slot' in known ? known.slot : undefined,
     };
   });
 }

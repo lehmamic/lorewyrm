@@ -44,9 +44,12 @@ const areas = '<nav aria-label="Areas">Campaigns</nav>';
 const dot = '<svg xmlns="http://www.w3.org/2000/svg" width="7" height="5"/>';
 
 const layout = `<style>button { width: 20px; height: 20px; padding: 0 } .wide { width: 60px; height: 60px }
-  .padded { position: relative } .padded::after { content: ''; position: absolute; inset: -16px }</style>
+  .padded { position: relative } .padded::after { content: ''; position: absolute; inset: -16px }
+  label { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px }
+  .large { width: 48px; height: 48px }</style>
   <h1>Layout</h1><button>Top</button><p><button class="wide">Wide</button></p>
   <p style="padding: 20px"><button class="padded">Padded</button></p>
+  <p style="padding: 20px"><label class="large"><button aria-label="Framed"></button></label> <label><button aria-label="Cramped"></button></label></p>
   <button onclick="this.style.height = '90px'">Grow</button>
   <section aria-label="Named"><button>Save</button></section>
   <section aria-label="Nameless"><button></button></section>
@@ -373,7 +376,9 @@ describe('steps in a browser', () => {
     expect(moved.isOk).toBe(false);
   }, 30_000);
 
-  it('tells whether a finger hits an element, also by a hit area around it', async () => {
+  it('tells whether a finger hits an element, also by its label or a hit area around it', async () => {
+    expect((await run('goto /layout', 'tappable button "Framed"')).isOk).toBe(true);
+    expect((await run('goto /layout', 'tappable button "Cramped"')).output).toContain('taps that miss it');
     expect((await run('goto /layout', 'tappable button "Wide"')).isOk).toBe(true);
     expect((await run('goto /layout', 'tappable button "Padded"')).isOk).toBe(true);
     expect((await run('goto /layout', 'tappable button "Top"')).isOk).toBe(false);

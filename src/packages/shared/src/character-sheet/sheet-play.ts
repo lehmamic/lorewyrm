@@ -1,12 +1,12 @@
 import { createContext, useContext } from 'react';
 
-import type { PlayPatch } from './merge-patch';
+import type { PatchOf, PlayPatch } from './merge-patch';
 
 export type UndoableChange = {
   title: string;
   description?: string;
   patch: PlayPatch;
-  undoPatch?: PlayPatch;
+  undoPatch?: PlayPatch | PatchOf;
   onSaved?: () => void;
   onUndone?: () => void;
 };

@@ -36,6 +36,8 @@ environment, the session (`useSession`) and the router with the app shell.
   `detailGroups` is the only reader of that `section`, for sheet and creation. `EditableText` edits one text in place and knows neither details
   nor plugin. Who may change them comes from `DetailsEditingProvider`; without it a sheet is a reader, so only `characters/detail-changes.tsx`,
   which holds the unsaved texts above the tabs, offers to change anything. Print reads nothing of this.
+- `character-sheet/inventory-rows.ts` alone turns stored items into the rows of the inventory, and a change of a row into a patch. The widget and
+  the print read it. `compendium/entry-details-table.tsx` shows rows with the details of their entries and knows no inventory.
 - `workflows/` renders any plugin `workflow` (creation, level up, rest) and saves the draft while the user types.
 - `RulesBoundary` loads the rule plugin of a campaign or character and hands over its pack and plugin id.
 

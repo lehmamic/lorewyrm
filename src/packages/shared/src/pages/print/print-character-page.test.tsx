@@ -240,6 +240,33 @@ describe('Printing a character sheet', () => {
     expect(screen.getAllByText('Lucky coin').length).toBeGreaterThan(0);
   });
 
+  it('joins copies in the same state and marks an equipped one once', async () => {
+    const armor = { entry: 'dnd-2024:magic-item:adamantine-armor', quantity: 1 };
+    const inventory = { worn: { ...armor, quantity: 2, equipped: true }, spare: armor };
+    const derived = { ...stats, inventory };
+    setUp({
+      play: { inventory },
+      host: {
+        deriveStats: vi.fn(() => Promise.resolve(derived)),
+        describeRolls: vi.fn(() => Promise.resolve(rolls)),
+      },
+      character: {
+        calculation: {
+          __typename: 'CharacterCalculation',
+          pluginVersion: dnd.manifest.version,
+          stats: JSON.stringify(derived),
+          rolls: JSON.stringify(rolls),
+        },
+      },
+    });
+
+    await screen.findAllByText('Adamantine Armor (Uncommon) ×2');
+    const lines = screen.getAllByText(/^Adamantine Armor/).map((line) => line.textContent);
+    const [equipped, spares] = ['Adamantine Armor (Uncommon) · equipped', 'Adamantine Armor (Uncommon) ×2'];
+    expect(new Set(lines)).toEqual(new Set([equipped, spares]));
+    expect(lines.filter((line) => line === equipped)).toHaveLength(lines.filter((line) => line === spares).length);
+  });
+
   it('marks proficiency and expertise differently', async () => {
     setUp();
     await findSheet();

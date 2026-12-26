@@ -443,9 +443,13 @@ export function packReferenceErrors(pack: PluginPack): string[] {
     requireUnique(`fact of the view of '${type}'`, view.facts ?? []);
     requireUnique(`badge of the view of '${type}'`, view.badges ?? []);
     requireUnique(`score of the view of '${type}'`, view.scores ?? []);
+    requireUnique(`group of the view of '${type}'`, view.groups ?? []);
     for (const fact of view.facts ?? []) {
       if ((fact.format === 'flags') !== (fact.flags !== undefined)) {
         errors.push(`fact '${fact.id}' of the view of '${type}' needs the format flags and flags together`);
+      }
+      if ((fact.format === 'price') !== (fact.currencies !== undefined)) {
+        errors.push(`fact '${fact.id}' of the view of '${type}' needs the format price and currencies together`);
       }
     }
   }

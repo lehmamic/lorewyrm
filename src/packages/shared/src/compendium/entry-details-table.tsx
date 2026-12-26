@@ -1,0 +1,134 @@
+import { useLingui } from '@lingui/react/macro';
+import type { ReactNode } from 'react';
+
+import { TableBody, TableHead, TableRow, VisuallyHidden } from '@lorewyrm/design-system';
+
+import { unitAtValue } from '../measures/convert-labelled';
+import { useMeasures } from '../measures/use-measures';
+import type { EntryDetails, EntryHint } from './entry-details';
+import {
+  DetailsArea,
+  DetailsCell,
+  DetailsHead,
+  DetailsHint,
+  DetailsKind,
+  DetailsLabel,
+  DetailsRow,
+  DetailsTableRoot,
+} from './entry-details-table.styled';
+import { useWeightText } from './use-weight-text';
+
+export type DetailColumns = { before: boolean; weight: boolean; price: boolean; hints: boolean; actions: boolean };
+
+export function filledDetailColumns(all: readonly EntryDetails[]) {
+  return {
+    weight: all.some(({ weight }) => weight !== null),
+    price: all.some(({ price }) => price !== null),
+    hints: all.some(({ hints }) => hints.length > 0),
+  };
+}
+
+export type EntryDetailsRow = {
+  key: string;
+  details: EntryDetails;
+  count: number;
+  before?: ReactNode;
+  name: ReactNode;
+  quantity: ReactNode;
+  actions?: ReactNode;
+};
+
+type ColumnId = 'before' | 'name' | 'weight' | 'quantity' | 'price' | 'hints' | 'actions';
+
+type EntryDetailsTableProps = {
+  label: string;
+  beforeTitle: string;
+  columns: DetailColumns;
+  rows: readonly EntryDetailsRow[];
+};
+
+// Why: the explicit roles keep the table semantics where the rows are stacked with CSS in a narrow area.
+export function EntryDetailsTable({ label, beforeTitle, columns, rows }: EntryDetailsTableProps) {
+  const { t } = useLingui();
+  const measures = useMeasures();
+  const weightText = useWeightText();
+  const titles: Record<ColumnId, string> = {
+    before: beforeTitle,
+    name: t`Name`,
+    weight: t({ message: 'Weight', context: 'items' }),
+    quantity: t({ message: 'Quantity', context: 'items' }),
+    price: t({ message: 'Price', context: 'items' }),
+    hints: t({ message: 'Notes', context: 'items' }),
+    actions: t`Actions`,
+  };
+  const isShown: Record<ColumnId, boolean> = { name: true, quantity: true, ...columns };
+  const shown = (Object.keys(titles) as ColumnId[]).filter((column) => isShown[column]);
+  const hintText = ({ label: name, value, isVerbatim }: EntryHint) => {
+    if (name === null || isVerbatim) {
+      return name === null ? value : `${name}: ${value}`;
+    }
+    const measure = unitAtValue(measures.labelled({ label: name, value }));
+    return `${measure.label}: ${measure.value}`;
+  };
+
+  const cellsOf = ({ details, count, before, name, quantity, actions }: EntryDetailsRow) => {
+    const { kind, weight, price, hints } = details;
+    const cells: Record<ColumnId, ReactNode> = {
+      before,
+      name: (
+        <>
+          {name}
+          {kind && <DetailsKind>{measures.text(kind)}</DetailsKind>}
+        </>
+      ),
+      weight: weight && weightText({ label: weight.label, amount: weight.amount * count }),
+      quantity,
+      price,
+      hints: hints.length > 0 && hints.map((hint) => <DetailsHint key={hint.id}>{hintText(hint)}</DetailsHint>),
+      actions,
+    };
+    return cells;
+  };
+
+  return (
+    <DetailsArea>
+      <DetailsTableRoot role="table" aria-label={label}>
+        <DetailsHead role="rowgroup">
+          <TableRow role="row">
+            {shown.map((column) => (
+              <TableHead key={column} role="columnheader" data-column={column}>
+                {column === 'actions' ? <VisuallyHidden>{titles[column]}</VisuallyHidden> : titles[column]}
+              </TableHead>
+            ))}
+          </TableRow>
+        </DetailsHead>
+        <TableBody role="rowgroup">
+          {rows.map((row) => {
+            const cells = cellsOf(row);
+            return (
+              <DetailsRow
+                key={row.key}
+                role="row"
+                data-row={row.key}
+                data-plain={!columns.weight && !columns.price && !columns.hints ? true : undefined}
+              >
+                {shown.map((column) => (
+                  <DetailsCell key={column} role={column === 'name' ? 'rowheader' : 'cell'} data-column={column}>
+                    {cells[column] && (
+                      <>
+                        {(column === 'weight' || column === 'quantity' || column === 'price') && (
+                          <DetailsLabel aria-hidden>{titles[column]}</DetailsLabel>
+                        )}
+                        {cells[column]}
+                      </>
+                    )}
+                  </DetailsCell>
+                ))}
+              </DetailsRow>
+            );
+          })}
+        </TableBody>
+      </DetailsTableRoot>
+    </DetailsArea>
+  );
+}

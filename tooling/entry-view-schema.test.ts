@@ -22,6 +22,16 @@ describe('the entry views of a pack', () => {
         scores: [{ id: 'str', label, score: 'str.score', modifier: 'str.mod', save: 'str.save' }],
       },
     ],
+    [
+      'groups and a price of API 1.31',
+      {
+        facts: [{ ...fact, format: 'price', currencies: [{ key: 'crown', label }] }],
+        groups: [
+          { id: 'light', label, tags: ['light'] },
+          { id: 'martial', label, anyTags: ['martial'] },
+        ],
+      },
+    ],
   ])('accept %s', (_, view) => {
     expect(schemaErrors('PluginPack', packWith(view))).toEqual([]);
   });
@@ -32,6 +42,10 @@ describe('the entry views of a pack', () => {
     ['a broken path', { facts: [{ ...fact, path: 'range..normal' }] }],
     ['a score without its path', { scores: [{ id: 'str', label }] }],
     ['an unknown part', { colors: [] }],
+    ['a group without tags and anyTags', { groups: [{ id: 'light', label }] }],
+    ['a group with an empty list of tags', { groups: [{ id: 'light', label, tags: [] }] }],
+    ['a group without a label', { groups: [{ id: 'light', tags: ['light'] }] }],
+    ['a price with an empty list of currencies', { facts: [{ ...fact, format: 'price', currencies: [] }] }],
   ])('reject %s', (_, view) => {
     expect(schemaErrors('PluginPack', packWith(view))).not.toEqual([]);
   });

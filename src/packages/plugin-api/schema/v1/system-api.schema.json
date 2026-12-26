@@ -1701,7 +1701,7 @@
           "type": "array",
           "items": { "$ref": "#/$defs/Slug" },
           "minItems": 1,
-          "description": "Gives back every resource with one of these recharges."
+          "description": "The words of this rest. It gives back every resource whose recharge or recharges names one of them: all of it, or the greatest amount of the matching entries."
         },
         "clears": {
           "type": "array",

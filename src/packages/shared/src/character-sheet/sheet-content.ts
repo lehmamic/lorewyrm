@@ -18,6 +18,8 @@ import type { CharacterSheetData } from './use-character-sheet';
 
 export type SheetContent = { character: CharacterDraft; data: CharacterSheetData; find: FindEntry };
 
+type ResourceContent = { character: CharacterDraft; data: Pick<CharacterSheetData, 'stats'> };
+
 export type ShownEntry = { id: string; entry: Entry | null; roles?: readonly string[]; level?: number };
 
 export type ShownResource = Resource & { key: string; used: number };
@@ -69,7 +71,7 @@ export function shownEntries(field: EntriesField, content: SheetContent): ShownE
   });
 }
 
-function usedOf({ character }: SheetContent, key: string, max: number): number {
+function usedOf({ character }: ResourceContent, key: string, max: number): number {
   return Math.min(max, character.play?.used?.[key] ?? 0);
 }
 
@@ -78,7 +80,7 @@ export function resourceOf(key: string, content: SheetContent): ShownResource | 
   return resource && resource.max > 0 ? { ...resource, key, used: usedOf(content, key, resource.max) } : null;
 }
 
-export function shownResources(field: SheetField, content: SheetContent): ShownResource[] {
+export function shownResources(field: SheetField, content: ResourceContent): ShownResource[] {
   const parent = field.bind === 'resources' ? null : boundKey(field.bind);
   return Object.entries(content.data.stats.resources ?? {}).flatMap(([key, resource]) => {
     const isWanted = parent === null || isBelow(key, parent);

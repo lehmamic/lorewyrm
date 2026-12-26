@@ -349,21 +349,21 @@ describe('Playing a character', () => {
       },
     },
   };
-  const setUpPartial = (play: CharacterPlay) =>
+  const setUpPartial = (play: CharacterPlay, derived = partial) =>
     setUp(
       {
         calculation: {
           __typename: 'CharacterCalculation',
           pluginVersion: dnd.manifest.version,
-          stats: JSON.stringify(partial),
+          stats: JSON.stringify(derived),
           rolls: JSON.stringify(rolls),
         },
       },
       play,
-      { deriveStats: () => Promise.resolve(partial), describeRolls: () => Promise.resolve(rolls) },
+      { deriveStats: () => Promise.resolve(derived), describeRolls: () => Promise.resolve(rolls) },
     );
-  const returned = (dialog: HTMLElement) =>
-    within(within(dialog).getByRole('region', { name: 'You get back' }))
+  const returned = (dialog: HTMLElement, list = 'You get back') =>
+    within(within(dialog).getByRole('region', { name: list }))
       .getAllByRole('term')
       .map((term) => [term.textContent, term.nextElementSibling?.textContent]);
 
@@ -410,6 +410,60 @@ describe('Playing a character', () => {
     expect(stored().used!.hitPoints).toBeLessThanOrEqual(17);
     await user.click(undo);
     await waitFor(() => expect(stored()).toEqual(before));
+  });
+
+  it('lists the marks that a rest removes apart from what it gives back', async () => {
+    const resources = {
+      ...partial.resources,
+      'deathSaves.failures': { max: 3, recharges: [{ rest: 'long-rest', amount: 1 }] },
+    };
+    const used = { hitPoints: 5, 'deathSaves.failures': 2 };
+    const { container, user } = setUpPartial({ used }, { ...partial, resources });
+
+    await user.click(await screen.findByRole('button', { name: 'Long rest' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Long rest' });
+
+    expect(returned(dialog)).toEqual([['Hit Points', '5']]);
+    expect(returned(dialog, 'Marks removed')).toEqual([[expect.any(String), '1']]);
+    await expectNoAxeViolations(container);
+  });
+
+  it('shows no list without rows when a rest only removes marks', async () => {
+    const resources = { 'deathSaves.failures': { max: 3, recharges: [{ rest: 'long-rest', amount: 1 }] } };
+    const { user } = setUpPartial({ used: { 'deathSaves.failures': 2 } }, { ...partial, resources });
+
+    await user.click(await screen.findByRole('button', { name: 'Long rest' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Long rest' });
+
+    expect(within(dialog).getAllByRole('region')).toHaveLength(1);
+    expect(returned(dialog, 'Marks removed')).toHaveLength(1);
+  });
+
+  it('counts no dice in the list when they have no sides', async () => {
+    const values = { ...partial.values, 'hitDie.sides': 0 };
+    const resources = { ...partial.resources, hitDice: { max: 3, recharges: [{ rest: 'short-rest', amount: 1 }] } };
+    const { user } = setUpPartial({}, { ...partial, values, resources });
+
+    await user.click(await screen.findByRole('button', { name: 'Short rest' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Short rest' });
+    await user.click(within(dialog).getByRole('button', { name: 'More' }));
+
+    expect(within(dialog).getByRole('spinbutton')).toHaveValue('1');
+    expect(within(dialog).queryByRole('region', { name: 'You get back' })).not.toBeInTheDocument();
+  });
+
+  it('focuses the button of the rest after its dialog, also when the command bar started it', async () => {
+    const { user } = setUpPartial({ used: { hitDice: 1 } });
+    await screen.findByRole('button', { name: 'Long rest' });
+
+    await user.keyboard('{Control>}p{/Control}');
+    await screen.findByRole('dialog', { name: 'Command bar' });
+    await user.keyboard('Long rest');
+    await user.click(await screen.findByRole('option', { name: /Long rest/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Long rest' });
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Long rest' })).toHaveFocus());
   });
 
   it('takes a rest that only gives back in full with one click', async () => {

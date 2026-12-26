@@ -3115,6 +3115,10 @@ msgstr "Marked {title} as played"
 msgid "Marks"
 msgstr "Marks"
 
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+msgid "Marks removed"
+msgstr "Marks removed"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Material"
 msgstr "Material"

@@ -1321,7 +1321,7 @@ export interface SheetRest {
   label: LocalizedText;
   description?: LocalizedText;
   /**
-   * Gives back every resource with one of these recharges.
+   * The words of this rest. It gives back every resource whose recharge or recharges names one of them: all of it, or the greatest amount of the matching entries.
    *
    * @minItems 1
    */

@@ -60,6 +60,24 @@ describe('the recharges of a resource', () => {
     ]);
   });
 
+  it('names both rests that give the same amount, whatever the order of the entries and the rests', () => {
+    const first = { rest: 'breather', amount: 1 };
+    const second = { rest: 'night', amount: 1 };
+    const named = [
+      { rest: breather, amount: 1 },
+      { rest: night, amount: 1 },
+    ];
+
+    for (const recharges of [
+      [first, second],
+      [second, first],
+    ]) {
+      expect(rechargesOf([breather, night], { max: 3, recharges })).toEqual(named);
+      expect(rechargesOf([night, breather], { max: 3, recharges })).toEqual(named.toReversed());
+    }
+    expect(rechargesOf([breather, night], { max: 3, recharges: [first] })).toEqual([{ rest: breather, amount: 1 }]);
+  });
+
   it('lists only what is used and comes back, never more than the maximum', () => {
     expect(returnedUses(night, stats, { used: { calls: 9, relic: 1, charms: 0 } })).toEqual([
       { key: 'calls', count: 3, max: 3, isLimited: false },

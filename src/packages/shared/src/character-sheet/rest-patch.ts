@@ -10,6 +10,11 @@ export function diceLeft(rest: SheetRest, stats: DerivedStats, play: CharacterPl
   return key ? Math.max(0, (stats.resources?.[key]?.max ?? 0) - (play.used?.[key] ?? 0)) : 0;
 }
 
+export function rollableDice(rest: SheetRest, stats: DerivedStats, dice: number): { count: number; sides: number } {
+  const sides = stats.values[rest.spend?.sides ?? ''] ?? 0;
+  return { count: sides > 0 ? dice : 0, sides };
+}
+
 export function restPatch(
   rest: SheetRest,
   stats: DerivedStats,

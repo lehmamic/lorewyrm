@@ -27,7 +27,7 @@ actions.
   choice stays.
 - `entry-closed` shows the name of an entry from a book that the viewer may not open, and nothing else of it.
 - `rest-return` names at a use what each rest gives back. A rest that gives back only a part shows the list first, gives exactly that back, and can be
-  cancelled and undone.
+  cancelled and undone. Marks that the rest removes stand in a list of their own, "Marks removed".
 
 ## How to get to it (user POV)
 
@@ -1120,3 +1120,4 @@ see h1 "Settings"
 - The toast of a rest and the one of a change both say `Undo`. When both are there, the change is the later one.
 - `ft.` on the sheet comes from the units of the person, the fixture writes metres.
 - Not driven: a dead character and a character whose migration is on hold (server tests).
+- Not driven: the list "Marks removed", because `cinder-watch` has no field with marks (component tests).

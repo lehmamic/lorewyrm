@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { BedDouble, Coffee } from 'lucide-react';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { createRef, useCallback, useMemo, useState } from 'react';
 
 import { Alert, Button, ButtonVariant, Tone } from '@lorewyrm/design-system';
 import type { CharacterDraft, DerivedStats, PluginPack, SheetRest } from '@lorewyrm/plugin-api';
@@ -16,7 +16,8 @@ import { useChoiceChanges } from './choice-changes-context';
 import { returnedUses } from './resource-recharge';
 import { OfferList, OfferRow, RestBar, RestRoot } from './rest-actions.styled';
 import { RestDialog, type ReturnedRow } from './rest-dialog';
-import { diceLeft, restPatch } from './rest-patch';
+import { diceLeft, restPatch, rollableDice } from './rest-patch';
+import { shownResources } from './sheet-content';
 import { type SheetPlay, useSheetPlay } from './sheet-play';
 import { useDieLabel } from './use-die-label';
 
@@ -76,11 +77,10 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
   const { t } = useLingui();
   const localize = useLocalize();
   const [asked, setAsked] = useState<SheetRest | null>(null);
-  const opener = useRef<Element | null>(null);
   const dieLabel = useDieLabel();
   const rests = pack.sheet?.rests;
   const changes = useChoiceChanges();
-  const restButton = useRef<HTMLButtonElement | null>(null);
+  const buttons = useMemo(() => new Map((rests ?? []).map(({ id }) => [id, createRef<HTMLButtonElement>()])), [rests]);
   const nameOf = useListsName(pack);
   const [offer, setOffer] = useState<Offer | null>(null);
   const settle = (id: string) => setOffer((current) => current && { ...current, settled: [...current.settled, id] });
@@ -92,8 +92,8 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
 
   const take = useCallback(
     (rest: SheetRest, dice = 0) => {
-      const sides = stats.values[rest.spend?.sides ?? ''] ?? 0;
-      const rolls = sides > 0 ? Array.from({ length: dice }, () => rollDie(sides)) : [];
+      const { count, sides } = rollableDice(rest, stats, dice);
+      const rolls = Array.from({ length: count }, () => rollDie(sides));
       const { patch, restored } = restPatch(rest, stats, character.play ?? {}, rolls);
       const rolled = rolls.join(', ');
       play.changeWithUndo({
@@ -108,17 +108,29 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
   );
   const returnsOf = useCallback(
     (rest: SheetRest, dice: number): ReturnedRow[] => {
-      const returned = returnedUses(rest, stats, character.play ?? {}, dice);
-      return returned.some(({ isLimited }) => isLimited)
-        ? returned.map(({ key, count }) => ({ key, name: valueLabel(pack, key, localize), count }))
-        : [];
+      const returned = returnedUses(rest, stats, character.play ?? {}, rollableDice(rest, stats, dice).count);
+      if (!returned.some(({ isLimited }) => isLimited)) {
+        return [];
+      }
+      const marks = new Set(
+        (pack.sheet?.sections ?? [])
+          .flatMap(({ fields }) => fields)
+          .filter(({ widget, marks }) => widget === 'resource-list' && marks)
+          .flatMap((field) => shownResources(field, { character, data: { stats } }))
+          .map(({ key }) => key),
+      );
+      return returned.map(({ key, count }) => ({
+        key,
+        name: valueLabel(pack, key, localize),
+        count,
+        isMark: marks.has(key),
+      }));
     },
-    [character.play, localize, pack, stats],
+    [character, localize, pack, stats],
   );
   const start = useCallback(
     (rest: SheetRest) => {
       if (rest.spend || returnsOf(rest, 0).length > 0) {
-        opener.current = document.activeElement;
         setAsked(rest);
       } else {
         take(rest);
@@ -152,7 +164,7 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
         {rests.map((rest) => (
           <Button
             key={rest.id}
-            ref={offer?.rest.id === rest.id ? restButton : undefined}
+            ref={buttons.get(rest.id)}
             iconStart={rest.spend ? <Coffee aria-hidden /> : <BedDouble aria-hidden />}
             onClick={() => start(rest)}
           >
@@ -166,7 +178,11 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
           rows={offered}
           nameOf={nameOf}
           onChange={(row) =>
-            changes.change(row.lists, { rest: offer.rest, onSaved: () => settle(row.id), fallbackFocus: restButton })
+            changes.change(row.lists, {
+              rest: offer.rest,
+              onSaved: () => settle(row.id),
+              fallbackFocus: buttons.get(offer.rest.id),
+            })
           }
           onKeep={settle}
         />
@@ -185,7 +201,7 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
           returnsOf={(dice) => returnsOf(asked, dice)}
           onRest={(dice) => take(asked, dice)}
           onClose={() => setAsked(null)}
-          onReturnFocus={() => opener.current instanceof HTMLElement && opener.current.focus()}
+          onReturnFocus={() => buttons.get(asked.id)?.current?.focus()}
         />
       )}
     </RestRoot>

@@ -13,24 +13,28 @@ const isGreater = (amount: RechargeAmount, other: RechargeAmount) =>
 const rechargesOfPlugin = ({ recharge, recharges }: Resource): readonly Recharge[] =>
   recharges ?? (recharge ? [{ rest: recharge, amount: 'all' }] : []);
 
-const decidingRecharge = (recharges: readonly Recharge[], rest: SheetRest): Recharge | null =>
-  recharges
-    .filter((recharge) => rest.recharge.includes(recharge.rest))
-    .reduce<Recharge | null>((best, next) => (best && !isGreater(next.amount, best.amount) ? best : next), null);
+function decidingRecharges(recharges: readonly Recharge[], rest: SheetRest): Recharge[] {
+  const matching = recharges.filter((recharge) => rest.recharge.includes(recharge.rest));
+  return matching.filter(({ amount }) => !matching.some((other) => isGreater(other.amount, amount)));
+}
+
+const isSame = (recharges: readonly Recharge[], others: readonly Recharge[]) =>
+  recharges.length === others.length && recharges.every((recharge, index) => recharge === others[index]);
 
 export function amountAtRest(resource: Resource, rest: SheetRest): RechargeAmount | null {
-  return decidingRecharge(rechargesOfPlugin(resource), rest)?.amount ?? null;
+  return decidingRecharges(rechargesOfPlugin(resource), rest)[0]?.amount ?? null;
 }
 
 export function rechargesOf(rests: readonly SheetRest[], resource: Resource): RestRecharge[] {
   const recharges = rechargesOfPlugin(resource);
-  const shown = new Set<Recharge>();
+  const shown: Recharge[][] = [];
   return rests.flatMap((rest) => {
-    const recharge = decidingRecharge(recharges, rest);
-    if (!recharge || shown.has(recharge)) {
+    const deciding = decidingRecharges(recharges, rest);
+    const [recharge] = deciding;
+    if (!recharge || shown.some((earlier) => isSame(earlier, deciding))) {
       return [];
     }
-    shown.add(recharge);
+    shown.push(deciding);
     return [{ rest, amount: recharge.amount }];
   });
 }

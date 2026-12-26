@@ -23,9 +23,9 @@ import {
   NumberInput,
 } from '@lorewyrm/design-system';
 
-import { RestForm } from './rest-dialog.styled';
+import { RestForm, ReturnLists } from './rest-dialog.styled';
 
-export type ReturnedRow = { key: string; name: string; count: number };
+export type ReturnedRow = { key: string; name: string; count: number; isMark: boolean };
 
 type RestDialogProps = {
   label: string;
@@ -40,7 +40,6 @@ type RestDialogProps = {
 export function RestDialog({ label, description, spend, returnsOf, onRest, onClose, onReturnFocus }: RestDialogProps) {
   const { t } = useLingui();
   const [dice, setDice] = useState<number | null>(0);
-  const returnsTitle = useId();
   const returns = returnsOf(dice ?? 0);
 
   const submit = (event: FormEvent) => {
@@ -67,23 +66,10 @@ export function RestDialog({ label, description, spend, returnsOf, onRest, onClo
         <RestForm onSubmit={submit}>
           <DialogBody>
             {spend && <DiceField {...spend} dice={dice} onChange={setDice} />}
-            <div aria-live="polite">
-              {returns.length > 0 && (
-                <section aria-labelledby={returnsTitle}>
-                  <Heading level={3} size={HeadingSize.Small} id={returnsTitle}>
-                    {t`You get back`}
-                  </Heading>
-                  <DescriptionList layout={DescriptionListLayout.Rows}>
-                    {returns.map(({ key, name, count }) => (
-                      <DescriptionItem key={key}>
-                        <DescriptionTerm>{name}</DescriptionTerm>
-                        <DescriptionDetails>{count}</DescriptionDetails>
-                      </DescriptionItem>
-                    ))}
-                  </DescriptionList>
-                </section>
-              )}
-            </div>
+            <ReturnLists aria-live="polite">
+              <ReturnList title={t`You get back`} rows={returns.filter(({ isMark }) => !isMark)} />
+              <ReturnList title={t`Marks removed`} rows={returns.filter(({ isMark }) => isMark)} />
+            </ReturnLists>
           </DialogBody>
           <DialogFooter>
             <Button type="button" variant={ButtonVariant.Ghost} onClick={onClose}>
@@ -96,6 +82,29 @@ export function RestDialog({ label, description, spend, returnsOf, onRest, onClo
         </RestForm>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function ReturnList({ title, rows }: { title: string; rows: readonly ReturnedRow[] }) {
+  const titleId = useId();
+
+  if (rows.length === 0) {
+    return null;
+  }
+  return (
+    <section aria-labelledby={titleId}>
+      <Heading level={3} size={HeadingSize.Small} id={titleId}>
+        {title}
+      </Heading>
+      <DescriptionList layout={DescriptionListLayout.Rows}>
+        {rows.map(({ key, name, count }) => (
+          <DescriptionItem key={key}>
+            <DescriptionTerm>{name}</DescriptionTerm>
+            <DescriptionDetails>{count}</DescriptionDetails>
+          </DescriptionItem>
+        ))}
+      </DescriptionList>
+    </section>
   );
 }
 

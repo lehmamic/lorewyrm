@@ -248,6 +248,14 @@ describe('packReferenceErrors', () => {
       layout(column('a', who, { part: 'avatar' })),
       ["part avatar must be the first block of sheet header column 'a'"],
     ],
+    [
+      'an avatar that is first and below another block',
+      layout(column('a', { part: 'avatar' }, { part: 'name' }, { part: 'avatar' })),
+      [
+        "part 'avatar' is placed twice in the sheet header layout",
+        "part avatar must be the first block of sheet header column 'a'",
+      ],
+    ],
   ])('checks %s', (_, header, errors) => {
     expect(headerErrorsOf(header)).toEqual(errors);
   });

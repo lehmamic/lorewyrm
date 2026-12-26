@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useMemo, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 
@@ -12,13 +12,14 @@ import { type Head, HeadContext, type HeadParts } from '../../character-sheet/he
 import { SheetHead } from '../../character-sheet/header/sheet-head';
 import { CharacterAdditions } from '../../characters/character-additions';
 import { CharacterAliases } from '../../characters/character-aliases';
+import { CharacterDialog } from '../../characters/character-dialog';
+import { CharacterDialogs } from '../../characters/character-dialogs';
 import { characterDraftOf } from '../../characters/character-draft-of';
 import { CharacterFacts } from '../../characters/character-facts';
 import { CharacterFlowCommands, CharacterFlows } from '../../characters/character-flows';
 import { CharacterHeadAvatar, fallbackHeadLayout } from '../../characters/character-head';
 import { HeadActions, HeadNameBar } from '../../characters/character-head.styled';
 import { CharacterHistory } from '../../characters/character-history';
-import { CharacterImagesDialog } from '../../characters/character-images-dialog';
 import { CharacterMenu } from '../../characters/character-menu';
 import { CharacterPlaySheet } from '../../characters/character-play-sheet';
 import { CharacterRulesScope } from '../../characters/character-rules-scope';
@@ -31,6 +32,7 @@ import { StoredCharacterValues } from '../../characters/stored-character-values'
 import { useCharacterActions } from '../../characters/use-character-actions';
 import { useCharacterLabels } from '../../characters/use-character-labels';
 import { useDiscardWorkflow } from '../../characters/use-discard-workflow';
+import { useHeadDialog } from '../../characters/use-head-dialog';
 import { useStartCharacterWorkflowMutation } from '../../characters/use-start-character-workflow-mutation';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { useLocale } from '../../i18n/locale-provider';
@@ -129,21 +131,16 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
     return () => setSheetHeads((count) => count - 1);
   }, []);
 
-  const [isEditingImages, setEditingImages] = useState(false);
-  const opener = useRef<HTMLElement | null>(null);
-  const editImages = useCallback((from: HTMLElement | null) => {
-    opener.current = from;
-    setEditingImages(true);
-  }, []);
-  useEffect(() => {
-    if (!isEditingImages && opener.current) {
-      opener.current.focus();
-      opener.current = null;
-    }
-  }, [isEditingImages]);
+  const { dialog, open: openDialog, close: closeDialog, penRef, menuRef } = useHeadDialog();
 
   const parts: HeadParts = {
-    avatar: <CharacterHeadAvatar character={character} onEdit={character.viewerCanEdit ? editImages : undefined} />,
+    avatar: (
+      <CharacterHeadAvatar
+        character={character}
+        penRef={penRef}
+        onEdit={character.viewerCanEdit ? () => openDialog(CharacterDialog.Images, 'pen') : undefined}
+      />
+    ),
     name: (
       <HeadNameBar>
         <Heading level={1}>{characterName(character.name)}</Heading>
@@ -154,7 +151,13 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                 <CharacterFlows character={character} pack={pack} isProcessing={isProcessing} onStart={onStartFlow} />
               </Suspense>
             )}
-            <CharacterMenu character={character} campaignId={campaignId} actions={actions} onEditImages={editImages} />
+            <CharacterMenu
+              character={character}
+              campaignId={campaignId}
+              actions={actions}
+              buttonRef={menuRef}
+              onOpenDialog={(next) => openDialog(next, 'menu')}
+            />
           </AppThemeScope>
         </HeadActions>
       </HeadNameBar>
@@ -276,7 +279,7 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
       )}
       <CharacterAliases character={character} />
       <CharacterHistory character={character} />
-      {isEditingImages && <CharacterImagesDialog character={character} onClose={() => setEditingImages(false)} />}
+      <CharacterDialogs character={character} dialog={dialog} actions={actions} onClose={closeDialog} />
     </Page>
   );
 }
@@ -339,7 +342,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
           ...characterMenu_character
           ...storedCharacterValues_character
           ...characterHistory_character
-          ...characterImagesDialog_character
+          ...characterDialogs_character
         }
       }
     `,

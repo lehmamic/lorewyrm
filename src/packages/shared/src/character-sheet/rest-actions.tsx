@@ -184,7 +184,7 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
           label={localize(asked.label)}
           description={asked.description && localize(asked.description)}
           diceLabel={valueLabel(pack, asked.spend.resource, localize)}
-          die={dieLabel(rests ?? [], asked.spend.resource, stats.values)}
+          die={dieLabel(stats.values[asked.spend.sides])}
           left={diceLeft(asked, stats, character.play ?? {})}
           onRest={(dice) => take(asked, dice)}
           onClose={() => setAsked(null)}

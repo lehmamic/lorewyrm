@@ -12,6 +12,7 @@ import { Locale } from '../i18n/locale';
 import { createRuleEntries, type RuleEntryLoader } from '../rule-engine/rule-entries/create-rule-entries';
 import { RuleEntriesContext } from '../rule-engine/rule-entries/rule-entries-context';
 import type { RuleEntry } from '../rule-engine/rule-entries/rule-entry';
+import { findUndoButton } from '../test/find-undo-button';
 import { Providers } from '../test/render-app';
 import { ConditionMarks } from './condition-marks';
 import { removeConditions } from './condition-removal';
@@ -339,7 +340,7 @@ describe('ConditionMarks', () => {
     expect(marks().getByText('Mute')).toBeInTheDocument();
     expect(await screen.findByText('Weary 2 removed')).toBeInTheDocument();
 
-    await user.click(button('Undo'));
+    await user.click(await findUndoButton());
 
     expect(marks().getByText('Weary 2')).toBeInTheDocument();
   });

@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Pencil } from 'lucide-react';
+import type { Ref } from 'react';
 
 import { AppThemeScope, AvatarSize, ButtonVariant, ControlSize } from '@lorewyrm/design-system';
 import type { HeaderLayout } from '@lorewyrm/plugin-api';
@@ -16,10 +17,11 @@ export const fallbackHeadLayout: HeaderLayout = {
 };
 
 type CharacterHeadAvatarProps = Pick<CharacterAvatarProps, 'character'> & {
-  onEdit?: (opener: HTMLElement) => void;
+  penRef?: Ref<HTMLButtonElement>;
+  onEdit?: () => void;
 };
 
-export function CharacterHeadAvatar({ character, onEdit }: CharacterHeadAvatarProps) {
+export function CharacterHeadAvatar({ character, penRef, onEdit }: CharacterHeadAvatarProps) {
   const { t } = useLingui();
 
   return (
@@ -28,11 +30,12 @@ export function CharacterHeadAvatar({ character, onEdit }: CharacterHeadAvatarPr
       {onEdit && (
         <AppThemeScope>
           <HeadAvatarEdit
+            ref={penRef}
             label={t`Edit name, avatar and cover`}
             icon={<Pencil aria-hidden />}
             variant={ButtonVariant.Secondary}
             size={ControlSize.Small}
-            onClick={(event) => onEdit(event.currentTarget)}
+            onClick={onEdit}
           />
         </AppThemeScope>
       )}

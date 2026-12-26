@@ -39,6 +39,7 @@ function setUp({ bundle = withHeader, canEdit = true, load, campaignSystemId }: 
       ruleSystem: { __typename: 'RuleSystem', id: 'cinder-watch', name: 'Cinder Watch' },
       rulePlugin,
       viewerCanEdit: canEdit,
+      viewerCanChangeOwner: Boolean(campaignSystemId),
     }),
   ];
   const { onMutation } = createCharacterMutations(characters, JSON.parse(state), rulePlugin);
@@ -120,6 +121,48 @@ describe('head of the character page', () => {
     await user.click(await screen.findByRole('menuitem', { name: 'Name, avatar and cover…' }));
 
     expect(await screen.findAllByRole('dialog', { name: 'Name, avatar and cover' })).toHaveLength(1);
+  });
+
+  it.each([
+    ['Change player…', 'Change the player of Aria'],
+    ['Copy to another campaign…', 'Copy Aria to another campaign'],
+  ])('keeps the dialog of "%s" open when the rules arrive', async (item, title) => {
+    const rules = deferred<void>();
+    const { user } = setUp({ load: rules.promise, campaignSystemId: 'cinder-watch' });
+    await screen.findByRole('status', { name: 'Loading the rule system' });
+
+    await user.click(screen.getByRole('button', { name: 'Actions for Aria' }));
+    await user.click(await screen.findByRole('menuitem', { name: item }));
+    const dialog = await screen.findByRole('dialog', { name: title });
+    rules.resolve();
+
+    expect(await screen.findByRole('region', { name: sectionName, hidden: true })).toBeInTheDocument();
+    expect(dialog).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Actions for Aria' })).toHaveFocus());
+  });
+
+  it.each([
+    ['pen', 'Edit name, avatar and cover'],
+    ['menu', 'Actions for Aria'],
+  ])('gives the focus to the %s of the new head when the rules arrive behind the dialog', async (_, control) => {
+    const rules = deferred<void>();
+    const { user } = setUp({ load: rules.promise });
+    await screen.findByRole('status', { name: 'Loading the rule system' });
+
+    await user.click(screen.getByRole('button', { name: control }));
+    const item = screen.queryByRole('menuitem', { name: 'Name, avatar and cover…' });
+    if (item) {
+      await user.click(item);
+    }
+    const dialog = await screen.findByRole('dialog', { name: 'Name, avatar and cover' });
+    rules.resolve();
+    await screen.findByRole('region', { name: sectionName, hidden: true });
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: control })).toHaveFocus());
   });
 
   it('has no pen for someone who may not edit', async () => {

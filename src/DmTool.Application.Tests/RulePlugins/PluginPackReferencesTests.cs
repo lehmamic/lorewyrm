@@ -104,6 +104,15 @@ public sealed class PluginPackReferencesTests
             ["part avatar must be the first block of sheet header column 'a'"],
             Errors(Layout("", Column("a", Who, """{"part":"avatar"}"""))));
 
+    [Fact]
+    public void NamesAnAvatarThatIsFirstAndBelowAnotherBlock() =>
+        Assert.Equal(
+            [
+                "part 'avatar' is placed twice in the sheet header layout",
+                "part avatar must be the first block of sheet header column 'a'",
+            ],
+            Errors(Layout("", Column("a", """{"part":"avatar"}""", """{"part":"name"}""", """{"part":"avatar"}"""))));
+
     private const string Who = """{"section":"who"}""";
 
     private const string More = """{"section":"more"}""";

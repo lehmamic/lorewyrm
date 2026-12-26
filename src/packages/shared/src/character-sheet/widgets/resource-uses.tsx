@@ -30,7 +30,8 @@ export function ResourceUses({ pack, values, resource, marks }: ResourceUsesProp
   const rest = restOfRecharge(pack.sheet?.rests ?? [], recharge);
   const left = max - used;
   const count = marks ? t`${used} of ${max}` : t`${left} of ${max} left`;
-  const die = dieLabel(pack.sheet?.rests ?? [], key, values);
+  const spend = pack.sheet?.rests?.find((candidate) => candidate.spend?.resource === key)?.spend;
+  const die = dieLabel(spend && values[spend.sides]);
   const valueText = [die, count, rest && !marks ? localize(rest.label) : null].filter(Boolean).join(' · ');
   const change = (next: number) => play?.change({ used: { [key]: next || null } });
 

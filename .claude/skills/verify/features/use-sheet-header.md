@@ -176,6 +176,7 @@ see region "Last light"
 - **Back above 0 the card is back,** also after a choice by hand, and the marks stay. Above 0 the switch works too.
 
 ```steps player
+settle
 goto /characters
 click link "Ivo Reedbank"
 see region "Last light"

@@ -465,6 +465,20 @@ describe('CharacterSheet with a header', () => {
     );
   });
 
+  it('names the die of the chosen rest when two rests spend the same dice', async () => {
+    const user = userEvent.setup();
+    const [breather, night] = pack.sheet!.rests!;
+    const nap = { ...breather!, id: 'nap', label: label('Nap'), spend: { ...breather!.spend!, sides: 'xp.current' } };
+    renderHeader({ sheetPack: { ...pack, sheet: { ...pack.sheet!, rests: [breather!, nap, night!] } } });
+    await card();
+
+    await user.click(button('Nap'));
+
+    expect(screen.getByRole('spinbutton', { name: 'Tide dice to spend' })).toHaveAccessibleDescription(
+      '2 left, d10 each',
+    );
+  });
+
   it.each([
     ['no spend', { rests: [{ id: 'night', label: label('Night'), recharge: ['long-rest'] }] }],
     [

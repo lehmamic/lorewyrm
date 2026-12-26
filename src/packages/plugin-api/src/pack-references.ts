@@ -153,7 +153,7 @@ function layoutErrors({ identity, progress, hitPoints, atZero, core }: SheetHead
     errors.push('compact of the sheet header layout must name every column exactly once');
   }
   for (const column of columns) {
-    if (column.blocks.findIndex((block) => 'part' in block && block.part === 'avatar') > 0) {
+    if (column.blocks.slice(1).some((block) => 'part' in block && block.part === 'avatar')) {
       errors.push(`part avatar must be the first block of sheet header column '${column.id}'`);
     }
   }

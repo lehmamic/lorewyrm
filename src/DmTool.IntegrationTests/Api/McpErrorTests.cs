@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace DmTool.IntegrationTests.Api;
 
-public sealed class McpErrorTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class McpErrorTests(SharedApi factory)
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 

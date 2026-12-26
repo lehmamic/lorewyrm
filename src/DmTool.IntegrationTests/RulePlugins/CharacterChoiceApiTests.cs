@@ -1,14 +1,11 @@
-using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using DmTool.IntegrationTests.Api;
 using DmTool.IntegrationTests.Compendium;
-using DmTool.IntegrationTests.Packages;
-using DmTool.Testing;
 
 namespace DmTool.IntegrationTests.RulePlugins;
 
-public sealed class CharacterChoiceApiTests : IAsyncLifetime
+public sealed class CharacterChoiceApiTests(SharedApi factory) : IAsyncLifetime
 {
     private const string Drills = "cinder-watch:calling:warden#drills";
     private const string Watchword = "create#watchword";
@@ -21,37 +18,17 @@ public sealed class CharacterChoiceApiTests : IAsyncLifetime
     private const string Saw = "cinder-watch:tool:long-saw";
     private const string Lance = "cinder-watch:tool:ash-lance";
 
-    private static readonly string Fixture = Path.Combine(
-        Repository.Root, "src", "packages", "plugin-api", "fixtures", "plugins", "cinder-watch", "dist");
+    public async ValueTask InitializeAsync() => await factory.InstallFixturePluginAsync("cinder-watch");
 
-    private readonly ApiFactory _factory = new() { PackPath = string.Empty };
-
-    private static CancellationToken Token => TestContext.Current.CancellationToken;
-
-    public async ValueTask InitializeAsync()
-    {
-        await _factory.InitializeAsync();
-
-        var files = new List<(string, byte[])>();
-        foreach (var name in (string[])["manifest.json", "system.js", "pack.json"])
-        {
-            files.Add((name, await File.ReadAllBytesAsync(Path.Combine(Fixture, name), Token)));
-        }
-
-        using var administrator = _factory.CreateAdministratorClient();
-        var (status, body) = await administrator.UploadPackageAsync(ContentPackArchive.Of([.. files]));
-        Assert.True(status == HttpStatusCode.OK, body.ToString());
-    }
-
-    public async ValueTask DisposeAsync() => await _factory.DisposeAsync();
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     [Fact]
     public async Task TheOwnerAndTheGameMasterChangeAMarkedChoiceAndNobodyElse()
     {
-        using var gameMaster = _factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
-        using var player = _factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
-        using var otherPlayer = _factory.CreateClientFor(Guid.NewGuid().ToString(), "Ida");
-        using var stranger = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        using var player = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        using var otherPlayer = factory.CreateClientFor(Guid.NewGuid().ToString(), "Ida");
+        using var stranger = factory.CreateClientFor(Guid.NewGuid().ToString());
         var campaign = await gameMaster.CreateCampaignAsync("cinder-watch");
         await CharacterOwnershipApiTests.JoinAsync(gameMaster, player, campaign);
         await CharacterOwnershipApiTests.JoinAsync(gameMaster, otherPlayer, campaign);
@@ -79,8 +56,8 @@ public sealed class CharacterChoiceApiTests : IAsyncLifetime
     [Fact]
     public async Task ChangesSeveralChoicesTogetherOrNone()
     {
-        using var gameMaster = _factory.CreateClientFor(Guid.NewGuid().ToString());
-        using var stranger = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var stranger = factory.CreateClientFor(Guid.NewGuid().ToString());
         var campaign = await gameMaster.CreateCampaignAsync("cinder-watch");
         var id = await FinishedAsync(gameMaster, campaign);
         var before = (await ReadAsync(gameMaster, id)).GetProperty("state").GetString();
@@ -108,7 +85,7 @@ public sealed class CharacterChoiceApiTests : IAsyncLifetime
     [Fact]
     public async Task AFollowUpGoesAndComesBackWithItsOpener()
     {
-        using var gameMaster = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString());
         var campaign = await gameMaster.CreateCampaignAsync("cinder-watch");
         var id = await FinishedAsync(gameMaster, campaign, new()
         {
@@ -144,10 +121,10 @@ public sealed class CharacterChoiceApiTests : IAsyncLifetime
     [Fact]
     public async Task SeveralChoicesHaveTheRightsOfTheCharacter()
     {
-        using var gameMaster = _factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
-        using var player = _factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
-        using var otherPlayer = _factory.CreateClientFor(Guid.NewGuid().ToString(), "Ida");
-        using var otherGameMaster = _factory.CreateClientFor(Guid.NewGuid().ToString(), "Jon");
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        using var player = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        using var otherPlayer = factory.CreateClientFor(Guid.NewGuid().ToString(), "Ida");
+        using var otherGameMaster = factory.CreateClientFor(Guid.NewGuid().ToString(), "Jon");
         var campaign = await gameMaster.CreateCampaignAsync("cinder-watch");
         await otherGameMaster.CreateCampaignAsync("cinder-watch");
         await CharacterOwnershipApiTests.JoinAsync(gameMaster, player, campaign);
@@ -185,7 +162,7 @@ public sealed class CharacterChoiceApiTests : IAsyncLifetime
     [Fact]
     public async Task RefusesWhatCreationRefusesAndStoresNothing()
     {
-        using var gameMaster = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString());
         var campaign = await gameMaster.CreateCampaignAsync("cinder-watch");
         var id = await FinishedAsync(gameMaster, campaign);
         var before = (await ReadAsync(gameMaster, id)).GetProperty("state").GetString();
@@ -222,7 +199,7 @@ public sealed class CharacterChoiceApiTests : IAsyncLifetime
     [Fact]
     public async Task KeepsAPickTheRuleOptionsNoLongerAllow()
     {
-        using var gameMaster = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString());
         var campaign = await gameMaster.CreateCampaignAsync("cinder-watch");
         var id = await FinishedAsync(gameMaster, campaign);
         await SetHeirloomsAsync(gameMaster, campaign, isEnabled: true);
@@ -245,7 +222,7 @@ public sealed class CharacterChoiceApiTests : IAsyncLifetime
     {
         const string book = "cinder-watch:sample-book";
         const string pike = "cinder-watch:tool:reed-pike";
-        await _factory.ImportBookAsync("cinder-watch", "sample-book", new
+        await factory.ImportBookAsync("cinder-watch", "sample-book", new
         {
             id = pike,
             type = "tool",
@@ -255,10 +232,10 @@ public sealed class CharacterChoiceApiTests : IAsyncLifetime
             sources = new[] { new { source = "sample-book", page = 1 } },
             data = new { kind = "strike", die = "1d6", damageType = "pierce" },
         });
-        using var gameMaster = await _factory.CreateGameMasterAsync(isAdministrator, book);
-        using var player = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        using var gameMaster = await factory.CreateGameMasterAsync(isAdministrator, book);
+        using var player = factory.CreateClientFor(Guid.NewGuid().ToString());
         var campaign = await gameMaster.CreateCampaignAsync("cinder-watch");
-        await _factory.JoinAsync(campaign, player);
+        await factory.JoinAsync(campaign, player);
         var id = await BookClient.StartCharacterAsync(gameMaster, player, campaign, whose);
         await CompleteAsync(gameMaster, id);
 

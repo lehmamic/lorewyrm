@@ -16,7 +16,7 @@ using ModelContextProtocol.AspNetCore.Authentication;
 
 namespace DmTool.IntegrationTests.Mcp;
 
-public sealed class McpAuthenticationTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class McpAuthenticationTests(SharedApi factory)
 {
     private const string Issuer = "https://auth.example.com/realms/test";
     private const string Audience = "lorewyrm-api";

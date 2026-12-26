@@ -5,7 +5,7 @@ using DmTool.IntegrationTests.RulePlugins;
 
 namespace DmTool.IntegrationTests.Mcp;
 
-public sealed class McpPermissionTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsyncLifetime
+public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
 {
     private const string Date = "2026-12-04T19:00";
 

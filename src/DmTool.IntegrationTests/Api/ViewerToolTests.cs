@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 
 namespace DmTool.IntegrationTests.Api;
 
-public sealed class ViewerToolTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class ViewerToolTests(SharedApi factory)
 {
     [Fact]
     public async Task GetViewerReturnsTheSignedInUser()

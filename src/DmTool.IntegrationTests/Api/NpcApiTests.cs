@@ -6,7 +6,7 @@ using MongoDB.Driver;
 
 namespace DmTool.IntegrationTests.Api;
 
-public sealed class NpcApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class NpcApiTests(SharedApi factory)
 {
     private const string CaveToad = "dnd-2024:monster:cave-toad";
 

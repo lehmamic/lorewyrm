@@ -3,7 +3,7 @@ using DmTool.IntegrationTests.RulePlugins;
 
 namespace DmTool.IntegrationTests.Api;
 
-public sealed class CharacterApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class CharacterApiTests(SharedApi factory)
 {
     private const string Fields =
         "id name status state ruleSystemId viewerCanEdit draft { workflowId stepId state } ";

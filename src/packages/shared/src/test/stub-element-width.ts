@@ -1,9 +1,7 @@
 import { act } from '@testing-library/react';
 import { vi } from 'vitest';
 
-export const stubbedScrollBar = 11;
-
-export function stubElementWidth(first: number) {
+export function stubElementWidth(first: number, scrollBar = 11) {
   let width = first;
   let scrolls = false;
   const observers = new Set<WidthObserver>();
@@ -33,8 +31,10 @@ export function stubElementWidth(first: number) {
   }
 
   vi.stubGlobal('ResizeObserver', WidthObserver);
-  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(() => new DOMRect(0, 0, width, 0));
-  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(stubbedScrollBar);
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    const isScrollBarProbe = this.style.overflowY === 'scroll';
+    return new DOMRect(0, 0, isScrollBarProbe ? scrollBar : width, 0);
+  });
   vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockImplementation(() => (scrolls ? 1 : 0));
 
   return {

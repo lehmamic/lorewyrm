@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -446,17 +446,20 @@ describe('CharacterSheet in one column', () => {
     expect(await screen.findByRole('tab', { name: 'Attributes' })).toBeInTheDocument();
   });
 
-  it('settles when only the two columns need a scroll bar', async () => {
-    const sheet = stubElementWidth(806);
+  it.each([
+    { scrollBar: 11, without: 806, beside: 795 },
+    { scrollBar: 11.4, without: 811.2, beside: 799.8 },
+  ])('settles when only the two columns need a scroll bar of $scrollBar px', async ({ scrollBar, without, beside }) => {
+    const sheet = stubElementWidth(without, scrollBar);
     renderSheet(testBundle('shadowrun-6'), runner);
     await screen.findByRole('tab', { name: 'Status' });
     const hasStartTab = () => screen.queryByRole('tab', { name: 'Attributes' }) !== null;
 
     const answers = Array.from({ length: 6 }, () => {
       if (hasStartTab()) {
-        sheet.resize(806);
+        sheet.resize(without);
       } else {
-        sheet.resize(795, true);
+        sheet.resize(beside, true);
       }
       return hasStartTab();
     });
@@ -513,6 +516,33 @@ describe('CharacterSheet in one column', () => {
     expect(selected()).toBe('Combat');
     expect(screen.getByRole('group', { name: 'Firearms' })).toBe(pool);
     expect(result).toBeInTheDocument();
+  });
+
+  it.each([
+    { open: 'Combat', printed: 'Combat' },
+    { open: 'Attributes', printed: 'Status' },
+  ])('prints the attributes beside the tabs while $open is open', async ({ open, printed }) => {
+    stubElementWidth(390);
+    const user = userEvent.setup();
+    const shown = vi.fn();
+    renderSheet(testBundle('shadowrun-6'), runner, { onTabsShown: shown });
+    await user.click(await screen.findByRole('tab', { name: open }));
+    const panel = screen.getByRole('tabpanel', { name: open });
+
+    act(() => {
+      window.dispatchEvent(new Event('beforeprint'));
+      expect(attributes()).toHaveLength(1);
+    });
+    expect(tabNames()).toEqual(['Status', 'Combat']);
+    expect(selected()).toBe(printed);
+    expect(screen.getByRole('tabpanel')).not.toContainElement(attributes()[0]!);
+    expect(panel.isConnected).toBe(open === printed);
+
+    fireEvent(window, new Event('afterprint'));
+    expect(tabNames()).toEqual(['Attributes', 'Status', 'Combat']);
+    expect(selected()).toBe(open);
+    expect(attributes()).toHaveLength(open === 'Attributes' ? 1 : 0);
+    expect(shown).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the last answer while the sheet is hidden', async () => {

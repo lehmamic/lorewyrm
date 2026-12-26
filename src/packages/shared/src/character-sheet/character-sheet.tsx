@@ -41,6 +41,7 @@ import { arrangeSections, openPanel, panelIds, sheetLayout, startTabId } from '.
 import { SheetSection, type SheetSectionLevel } from './sheet-section';
 import { type CharacterSheetData, needsRolls, useCharacterSheet } from './use-character-sheet';
 import { useIsNarrow } from './use-is-narrow';
+import { useIsPrinting } from './use-is-printing';
 
 export type CharacterSheetProps = {
   pack: PluginPack;
@@ -89,9 +90,11 @@ export function CharacterSheet({
   const data = useCharacterSheet(pluginId, character, needsRolls(pack.sheet?.sections ?? noSections), stored);
   const loadStatus = useLoadRuleEntries([...usedEntries(character, data), ...entriesOfValues(pack, data)]);
   const [isNarrow, rootRef] = useIsNarrow(sheetColumnsWidth);
+  const isPrinting = useIsPrinting();
   const layout = pack.sheet && data ? sheetLayout(pack.sheet, { character, data, find }) : null;
-  const arrangement = layout && arrangeSections(layout, isNarrow ?? false);
-  const tabsShown = arrangement && isNarrow !== null ? JSON.stringify(panelIds(arrangement)) : null;
+  const onScreen = layout && arrangeSections(layout, isNarrow ?? false);
+  const arrangement = layout && isPrinting ? arrangeSections(layout, false) : onScreen;
+  const tabsShown = onScreen && isNarrow !== null ? JSON.stringify(panelIds(onScreen)) : null;
 
   useEffect(() => {
     if (tabsShown !== null) {

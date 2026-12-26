@@ -9,7 +9,7 @@ function scrollBarWidth() {
   const probe = document.createElement('div');
   probe.style.cssText = 'position: absolute; visibility: hidden; overflow-y: scroll';
   document.body.append(probe);
-  const width = probe.offsetWidth - probe.clientWidth;
+  const width = Math.ceil(probe.getBoundingClientRect().width);
   probe.remove();
   return width;
 }

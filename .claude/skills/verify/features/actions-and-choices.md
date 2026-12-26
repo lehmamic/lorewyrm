@@ -26,6 +26,8 @@ actions.
 - `entry-names` explains the entries of a character in a campaign by their name and opens the details, also above the change dialog, where the unsaved
   choice stays.
 - `entry-closed` shows the name of an entry from a book that the viewer may not open, and nothing else of it.
+- `rest-return` names at a use what each rest gives back. A rest that gives back only a part shows the list first, gives exactly that back, and can be
+  cancelled and undone.
 
 ## How to get to it (user POV)
 
@@ -1016,6 +1018,98 @@ see text "This entry is not available."
 gone text /hears the bell again/
 shot closed-mark
 press "Escape"
+```
+
+- **A rest that gives back a part.** The flares get one back at a breather and all at the night's rest. The breather shows the list first, the
+  night's rest is one click.
+
+```steps player
+goto /campaigns/<night>/characters/<orla>
+see h1 "Orla Peal"
+click tab "Deeds"
+text listitem "Signal flare" "3 of 3 left · Breather: 1 · Night's rest: all"
+click in listitem "Signal flare" checkbox "Signal flares: use 1"
+click in listitem "Signal flare" checkbox "Signal flares: use 2"
+click in listitem "Signal flare" checkbox "Signal flares: use 3"
+text listitem "Signal flare" "0 of 3 left"
+click button "Breather"
+see dialog "Breather"
+text region "You get back" /Signal flares\s*1/
+axe dialog "Breather"
+shot rest-return
+click in dialog "Breather" button "Cancel"
+gone dialog "Breather"
+text listitem "Signal flare" "0 of 3 left"
+click button "Breather"
+click in dialog "Breather" button "Rest"
+text listitem "Signal flare" "1 of 3 left"
+see text "You can change these choices after: Breather"
+see button "Change Watchword"
+click button "Breather"
+text region "You get back" /Signal flares\s*1/
+click in dialog "Breather" button "Rest"
+text listitem "Signal flare" "2 of 3 left"
+settle
+click last button "Undo"
+text listitem "Signal flare" "1 of 3 left"
+settle
+reload
+text listitem "Signal flare" "1 of 3 left"
+graphql { character(id: "<orla>") { play } }
+answer /flares\\":\s*2/
+click button "Night's rest"
+text listitem "Signal flare" "3 of 3 left"
+gone dialog "Night's rest"
+```
+
+- **The list by keyboard,** at the width of 320 px and in German.
+
+```steps player
+click in listitem "Signal flare" checkbox "Signal flares: use 1"
+click in listitem "Signal flare" checkbox "Signal flares: use 2"
+click in listitem "Signal flare" checkbox "Signal flares: use 3"
+focus button "Breather"
+press "Enter"
+see dialog "Breather"
+press "Escape"
+gone dialog "Breather"
+focused button "Breather"
+press "Enter"
+focus in dialog "Breather" button "Rest"
+press "Enter"
+text listitem "Signal flare" "1 of 3 left"
+size 320 800
+touch on
+settle
+unscrolled main
+click button "Breather"
+see dialog "Breather"
+settle
+unscrolled dialog "Breather"
+shot rest-return-320
+click in dialog "Breather" button "Cancel"
+touch off
+size 1440 900
+goto /settings/appearance
+click combobox "Language"
+click option "Deutsch"
+see h1 "Einstellungen"
+settle
+goto /campaigns/<night>/characters/<orla>
+text listitem "Leuchtzeichen" "1 von 3 übrig · Verschnaufpause: 1 · Nachtruhe: alles"
+size 320 800
+settle
+click button "Verschnaufpause"
+text region "Du bekommst zurück" /Leuchtkugeln\s*1/
+unscrolled dialog "Verschnaufpause"
+shot rest-return-german-320
+click in dialog "Verschnaufpause" button "Abbrechen"
+unscrolled main
+size 1440 900
+goto /settings/appearance
+click combobox "Sprache"
+click option "English"
+see h1 "Settings"
 ```
 
 ## Gotchas

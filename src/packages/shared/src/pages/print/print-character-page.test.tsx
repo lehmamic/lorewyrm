@@ -539,6 +539,7 @@ const actionNames = [
   'Kindle',
   'Read the smoke',
   'Old bell song',
+  'Signal flare',
 ];
 
 function setUpWatch({ at = path, bundle = watch, play = {} as CharacterPlay } = {}) {
@@ -676,6 +677,31 @@ describe('Printing the actions of a character', () => {
     expect(itemOf('Whistle code').getByRole('img', { name: '3' }).childElementCount).toBe(3);
     expect(rowOf('Kindle')).toHaveTextContent(/Sparks12· Night's rest/);
     expect(itemOf('Kindle').queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['en' as const, "· Breather: 1 · Night's rest: all"],
+    ['de' as const, '· Verschnaufpause: 1 · Nachtruhe: alles'],
+  ])('prints every rest with its amount for uses that come back in part, in %s', async (language, printed) => {
+    const actions = [{ id: 'rally', label: { en: 'Rally' }, resource: 'calls' }];
+    const recharges = [
+      { rest: 'breather', amount: 1 },
+      { rest: 'night', amount: 'all' as const },
+    ];
+    setUp({
+      at: `${path}?lang=${language}`,
+      bundle: watch,
+      bundles: [watch],
+      compendium: [],
+      host: {
+        deriveStats: vi.fn(() => Promise.resolve({ values: {}, resources: { calls: { max: 3, recharges } }, actions })),
+        describeRolls: vi.fn(() => Promise.resolve([])),
+      },
+      character: { state: JSON.stringify(warden), calculation: null },
+    });
+
+    const row = (await screen.findByText('Rally', { selector: 'li strong' })).closest('li');
+    expect(row).toHaveTextContent(printed);
   });
 
   it.each([

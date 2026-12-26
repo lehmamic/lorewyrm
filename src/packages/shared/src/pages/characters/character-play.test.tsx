@@ -335,6 +335,93 @@ describe('Playing a character', () => {
     await waitFor(() => expect(JSON.parse(characters[0]!.play!)).toEqual(before));
   });
 
+  const partial: DerivedStats = {
+    ...stats,
+    resources: {
+      ...stats.resources,
+      hitDice: { max: 3, recharges: [{ rest: 'long-rest', amount: 2 }] },
+      'spellSlots.level1': {
+        max: 3,
+        recharges: [
+          { rest: 'short-rest', amount: 1 },
+          { rest: 'long-rest', amount: 'all' },
+        ],
+      },
+    },
+  };
+  const setUpPartial = (play: CharacterPlay) =>
+    setUp(
+      {
+        calculation: {
+          __typename: 'CharacterCalculation',
+          pluginVersion: dnd.manifest.version,
+          stats: JSON.stringify(partial),
+          rolls: JSON.stringify(rolls),
+        },
+      },
+      play,
+      { deriveStats: () => Promise.resolve(partial), describeRolls: () => Promise.resolve(rolls) },
+    );
+  const returned = (dialog: HTMLElement) =>
+    within(within(dialog).getByRole('region', { name: 'You get back' }))
+      .getAllByRole('term')
+      .map((term) => [term.textContent, term.nextElementSibling?.textContent]);
+
+  it('shows what a rest gives back before it, and gives exactly that back with undo', async () => {
+    const before = { used: { hitDice: 1, hitPoints: 5 } };
+    const { container, user, calls, characters } = setUpPartial(before);
+    const stored = () => JSON.parse(characters[0]!.play!) as CharacterPlay;
+
+    await user.click(await screen.findByRole('button', { name: 'Long rest' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Long rest' });
+    expect(returned(dialog)).toEqual([
+      ['Hit Points', '5'],
+      ['Hit Dice', '1'],
+    ]);
+    expect(within(dialog).queryByRole('spinbutton')).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(calls).toEqual([]);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Long rest' })).toHaveFocus());
+
+    await user.click(screen.getByRole('button', { name: 'Long rest' }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Rest' }));
+    const undo = await screen.findByRole('button', { name: /Undo/ });
+    await waitFor(() => expect(stored().used ?? {}).toEqual({}));
+    await user.click(undo);
+    await waitFor(() => expect(stored()).toEqual(before));
+  });
+
+  it('lists what comes back with the chosen dice and gives it back after the roll', async () => {
+    const before = { used: { hitPoints: 20, 'spellSlots.level1': 3 } };
+    const { container, user, characters } = setUpPartial(before);
+    const stored = () => JSON.parse(characters[0]!.play!) as CharacterPlay;
+
+    await user.click(await screen.findByRole('button', { name: 'Short rest' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Short rest' });
+    expect(returned(dialog)).toEqual([['Level 1', '1']]);
+    await user.click(within(dialog).getByRole('button', { name: 'More' }));
+    await expectNoAxeViolations(container);
+    await user.click(within(dialog).getByRole('button', { name: 'Roll and rest' }));
+
+    const undo = await screen.findByRole('button', { name: /Undo/ });
+    await waitFor(() => expect(stored().used).toMatchObject({ hitDice: 1, 'spellSlots.level1': 2 }));
+    expect(stored().used!.hitPoints).toBeLessThanOrEqual(17);
+    await user.click(undo);
+    await waitFor(() => expect(stored()).toEqual(before));
+  });
+
+  it('takes a rest that only gives back in full with one click', async () => {
+    const { user, patches } = setUp({}, { used: { hitDice: 2, 'spellSlots.level1': 3 } });
+
+    await user.click(await screen.findByRole('button', { name: 'Long rest' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() => expect(patches()).toEqual([{ used: { hitDice: null, 'spellSlots.level1': null } }]));
+    await user.click(await screen.findByRole('button', { name: /Undo/ }));
+  });
+
   it('keeps one piece per slot equipped and removes an item with undo', async () => {
     const { user, characters, container } = setUp();
     const inventory = () => (JSON.parse(characters[0]!.play!) as CharacterPlay).inventory;

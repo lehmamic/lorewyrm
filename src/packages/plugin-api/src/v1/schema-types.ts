@@ -2001,6 +2001,12 @@ export interface DerivedStats {
        * The rest that gives the resource back, such as short-rest.
        */
       recharge?: string;
+      /**
+       * The rests that give uses back, each with its amount. Never together with recharge, which is the short form of one entry with all. A rest that matches several entries gives the greatest amount. Since API 1.29.
+       *
+       * @minItems 1
+       */
+      recharges?: ResourceRecharge[];
     };
   };
   /**
@@ -2033,6 +2039,22 @@ export interface DerivedStats {
    * @maxItems 100
    */
   actions?: SheetAction[];
+}
+/**
+ * What one kind of rest gives back of a resource. Since API 1.29.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ResourceRecharge".
+ */
+export interface ResourceRecharge {
+  /**
+   * A recharge of sheet.rests, such as short-rest.
+   */
+  rest: string;
+  /**
+   * Uses that come back, never more than were used.
+   */
+  amount: number | 'all';
 }
 /**
  * A group of entries with its heading. Since API 1.28.

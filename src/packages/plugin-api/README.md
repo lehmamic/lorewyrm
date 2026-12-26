@@ -225,10 +225,10 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
 ```
 
 - An action refers to rolls and resources and never repeats them. `rolls` names ids of `describeRolls`, which give attack bonus or difficulty,
-  damage and circumstance. `resource` names a key of `resources`, which gives the maximum and the rest that brings the uses back. Actions with
+  damage and circumstance. `resource` names a key of `resources`, which gives the maximum and the [rests that bring the uses back](#uses-that-a-rest-gives-back). Actions with
   the same resource share their uses. An unknown id is ignored.
 - A part of the kind `actions` prints the actions, and [makes room](#print) when they do not fit its block. A limited use is printed as one empty box
-  per use, above ten as a number, each with its rest. A sheet without a print layout prints the actions in its sections.
+  per use, above ten as a number, each with its rests and their amounts. A sheet without a print layout prints the actions in its sections.
 - `group` names an id of `sheet.actionGroups`. Their order is the order of the filters. An action without a group, or with an unknown one, is
   listed under Other.
 - Without `properties`, the notes of the rolls are shown. `entry` opens the details of an entry.
@@ -271,6 +271,27 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
 - Do not repeat `range` or the labels of `marks` in `properties`.
 - `alternative: true` on a roll in `damage` says that it replaces the first damage instead of adding to it, such as a weapon held in both
   hands. Name it with its `label`.
+
+## Uses that a rest gives back
+
+`resources.<key>.recharge` names the rest that gives all uses back. `recharges` (API `1.29`) says more: each rest can have its own
+`amount`, a number of uses from 1 or `"all"`. `recharge` is its short form for one rest with `"all"`, so a resource has one of the two.
+
+```json
+{
+  "values": {},
+  "resources": {
+    "calls": { "max": 3, "recharges": [{ "rest": "breather", "amount": 1 }, { "rest": "night", "amount": "all" }] }
+  }
+}
+```
+
+- `rest` is not the id of a rest. It is one of the words that `sheet.rests[].recharge` lists, the same as for `recharge`. A word that no
+  rest lists is ignored.
+- A rest can match several entries, such as a long rest whose `recharge` also lists the word of the short one. Then the greatest amount
+  counts, and `"all"` is the greatest. The amounts are never added.
+- No more comes back than was used. The sheet names the amounts beside the uses, and a rest with a fixed amount shows what comes back
+  before the player confirms it.
 
 ## Print
 
@@ -581,6 +602,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.28.x` describes API `1.28`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.29.x` describes API `1.29`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

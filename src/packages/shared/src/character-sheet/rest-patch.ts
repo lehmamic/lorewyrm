@@ -1,6 +1,7 @@
 import type { CharacterPlay, DerivedStats, SheetRest } from '@lorewyrm/plugin-api';
 
 import type { PlayPatch } from './merge-patch';
+import { returnAtRest } from './resource-recharge';
 
 export type SpentDice = { patch: PlayPatch; restored: number };
 
@@ -26,9 +27,11 @@ export function restPatch(
     used[resource] = (play.used?.[resource] ?? 0) + rolls.length;
     used[restores] = missing - restored || null;
   }
-  for (const [key, { recharge }] of Object.entries(stats.resources ?? {})) {
-    if (recharge && rest.recharge.includes(recharge) && play.used?.[key]) {
-      used[key] = null;
+  for (const [key, resource] of Object.entries(stats.resources ?? {})) {
+    const before = play.used?.[key] ?? 0;
+    const returned = returnAtRest(resource, rest, before, used[key] === undefined ? before : (used[key] ?? 0));
+    if (returned) {
+      used[key] = returned.left || null;
     }
   }
   const values = (rest.clears ?? []).filter((key) => play.values?.[key] !== undefined).map((key) => [key, null]);

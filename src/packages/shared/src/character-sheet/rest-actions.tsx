@@ -13,8 +13,9 @@ import { useLocalize } from '../rule-engine/use-localize';
 import { valueLabel } from '../rule-engine/value-label';
 import { rollDie } from '../workflows/roll-dice';
 import { useChoiceChanges } from './choice-changes-context';
+import { returnedUses } from './resource-recharge';
 import { OfferList, OfferRow, RestBar, RestRoot } from './rest-actions.styled';
-import { RestDialog } from './rest-dialog';
+import { RestDialog, type ReturnedRow } from './rest-dialog';
 import { diceLeft, restPatch } from './rest-patch';
 import { type SheetPlay, useSheetPlay } from './sheet-play';
 import { useDieLabel } from './use-die-label';
@@ -75,6 +76,7 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
   const { t } = useLingui();
   const localize = useLocalize();
   const [asked, setAsked] = useState<SheetRest | null>(null);
+  const opener = useRef<Element | null>(null);
   const dieLabel = useDieLabel();
   const rests = pack.sheet?.rests;
   const changes = useChoiceChanges();
@@ -104,7 +106,26 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
     },
     [character.play, localize, play, stats, t],
   );
-  const start = useCallback((rest: SheetRest) => (rest.spend ? setAsked(rest) : take(rest)), [take]);
+  const returnsOf = useCallback(
+    (rest: SheetRest, dice: number): ReturnedRow[] => {
+      const returned = returnedUses(rest, stats, character.play ?? {}, dice);
+      return returned.some(({ isLimited }) => isLimited)
+        ? returned.map(({ key, count }) => ({ key, name: valueLabel(pack, key, localize), count }))
+        : [];
+    },
+    [character.play, localize, pack, stats],
+  );
+  const start = useCallback(
+    (rest: SheetRest) => {
+      if (rest.spend || returnsOf(rest, 0).length > 0) {
+        opener.current = document.activeElement;
+        setAsked(rest);
+      } else {
+        take(rest);
+      }
+    },
+    [returnsOf, take],
+  );
 
   const commands = useMemo(
     (): AppCommand[] =>
@@ -150,15 +171,21 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
           onKeep={settle}
         />
       )}
-      {asked?.spend && (
+      {asked && (
         <RestDialog
           label={localize(asked.label)}
           description={asked.description && localize(asked.description)}
-          diceLabel={valueLabel(pack, asked.spend.resource, localize)}
-          die={dieLabel(stats.values[asked.spend.sides])}
-          left={diceLeft(asked, stats, character.play ?? {})}
+          spend={
+            asked.spend && {
+              diceLabel: valueLabel(pack, asked.spend.resource, localize),
+              die: dieLabel(stats.values[asked.spend.sides]),
+              left: diceLeft(asked, stats, character.play ?? {}),
+            }
+          }
+          returnsOf={(dice) => returnsOf(asked, dice)}
           onRest={(dice) => take(asked, dice)}
           onClose={() => setAsked(null)}
+          onReturnFocus={() => opener.current instanceof HTMLElement && opener.current.focus()}
         />
       )}
     </RestRoot>

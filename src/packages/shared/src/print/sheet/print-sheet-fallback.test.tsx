@@ -28,6 +28,7 @@ it('prints each entry of a grouped training once, in its group', async () => {
       text: (text: string) => text,
       labelled: <T,>(labelled: T) => labelled,
     },
+    rechargeText: () => null,
   };
 
   render(

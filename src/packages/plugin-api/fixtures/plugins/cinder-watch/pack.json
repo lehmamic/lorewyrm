@@ -737,6 +737,12 @@
         "en": "Sparks",
         "de": "Funken"
       }
+    },
+    "flares": {
+      "label": {
+        "en": "Signal flares",
+        "de": "Leuchtkugeln"
+      }
     }
   },
   "ruleOptions": [

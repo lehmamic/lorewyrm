@@ -32,7 +32,22 @@ const reason = 'No training with Leather Armor';
 const disadvantage = { tone: 'unfavorable' as const, label: 'Disadvantage', short: 'D', reason };
 const impossible = { tone: 'impossible' as const, label: 'Cannot be made', short: 'X', reason };
 const rolls = (marked: boolean): RollDescription[] => [
-  { id: 'save-str', type: 'save', modifier: 5, text: '2d20kl1+5', ...(marked && { circumstance: disadvantage }) },
+  {
+    id: 'save-str',
+    type: 'save',
+    modifier: 5,
+    dice: marked ? '2d20kl1+5' : '1d20+5',
+    text: '2d20kl1+5',
+    ...(marked && { circumstance: disadvantage }),
+  },
+  {
+    id: 'burden',
+    type: 'check',
+    modifier: 3,
+    dice: '1d20+3',
+    text: '1d20+3',
+    ...(marked && { circumstance: impossible }),
+  },
   {
     id: 'bolt',
     type: 'attack',
@@ -64,6 +79,7 @@ const fields = [
   { id: 'save', widget: 'roll', bind: 'rolls', roll: 'save-str', label: { en: 'Save' } },
   { id: 'bolt', widget: 'roll', bind: 'rolls', roll: 'bolt', label: { en: 'Cast' } },
   { id: 'attacks', widget: 'attacks', bind: 'rolls', label: { en: 'Attacks' } },
+  { id: 'burden', widget: 'number', bind: 'values.str', roll: 'burden', label: { en: 'Burden' } },
   { id: 'training', widget: 'text', bind: 'texts.armorTraining', label: { en: 'Armor' }, hideEmpty: true },
   { id: 'strength', widget: 'text', bind: 'texts.armorStrength', label: { en: 'Weight' }, hideEmpty: true },
 ] as [SheetField, ...SheetField[]];
@@ -110,6 +126,25 @@ describe('A roll with a circumstance on the sheet', () => {
 
     await user.click(mark);
     expect(await screen.findByRole('dialog', { name: 'Disadvantage' })).toHaveTextContent(reason);
+  });
+
+  it('puts the mark at the button and drops one of the two dice', async () => {
+    const user = userEvent.setup();
+    renderSheet(true);
+
+    const strength = await screen.findByRole('group', { name: 'Strength' });
+    await user.click(within(strength).getByRole('button', { name: 'Roll Strength saving throw: 2d20kl1+5' }));
+
+    expect(await screen.findByRole('region', { name: /Notifications/ })).toHaveTextContent('does not count');
+  });
+
+  it('keeps the value of a card with an impossible roll readable, with the reason and without a button', async () => {
+    renderSheet(true);
+
+    const card = (await screen.findByText('Burden')).parentElement!;
+    expect(card).toHaveTextContent('16');
+    expect(within(card).getByRole('button', { name: `Cannot be made: ${reason}` })).toBeInTheDocument();
+    expect(within(card).queryByRole('button', { name: /^Roll/ })).not.toBeInTheDocument();
   });
 
   it('shows no dice for an impossible roll', async () => {

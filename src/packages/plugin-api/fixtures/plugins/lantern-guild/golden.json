@@ -18,6 +18,8 @@
         "passive.watch": 12,
         "passive.hearing": 11,
         "passive.nose": 10,
+        "readiness": 4,
+        "horn": 3,
         "senses.dusk": 60,
         "senses.stone": 30
       }
@@ -42,13 +44,84 @@
     }
   },
   {
-    "name": "describes no rolls",
+    "name": "describes no rolls without a path or a score",
     "operation": "describeRolls",
     "seed": 0,
     "input": {
       "character": { "systemId": "lantern-guild", "level": 1, "values": {}, "choices": {}, "entries": [] }
     },
     "expected": []
+  },
+  {
+    "name": "rolls follow the values changed by hand",
+    "operation": "describeRolls",
+    "seed": 0,
+    "locale": "en",
+    "input": {
+      "character": {
+        "systemId": "lantern-guild",
+        "level": 1,
+        "values": { "lamp": 5, "rope": 0 },
+        "choices": {},
+        "entries": [],
+        "play": { "overrides": { "rope": 2 } }
+      }
+    },
+    "expected": [
+      { "id": "check-lamp", "type": "check", "label": "Lamp check", "modifier": 3, "dice": "1d20+3", "text": "1d20+3" },
+      {
+        "id": "save-lamp",
+        "type": "save",
+        "label": "Lamp save",
+        "modifier": 5,
+        "dice": "2d20kh1+5",
+        "text": "2d20kh1+5",
+        "proficiency": "proficient",
+        "circumstance": {
+          "tone": "favorable",
+          "label": "Advantage",
+          "short": "A",
+          "reason": "You know your own flame."
+        }
+      },
+      {
+        "id": "skill-wicks",
+        "type": "check",
+        "label": "Wick reading",
+        "modifier": 3,
+        "dice": "1d20+3",
+        "text": "1d20+3"
+      },
+      {
+        "id": "check-rope",
+        "type": "check",
+        "label": "Ropework check",
+        "modifier": 0,
+        "dice": "2d20kl1",
+        "text": "2d20kl1",
+        "circumstance": {
+          "tone": "unfavorable",
+          "label": "Disadvantage",
+          "short": "D",
+          "reason": "Your hands are stiff from the frost."
+        }
+      },
+      { "id": "save-rope", "type": "save", "label": "Ropework save", "modifier": 0, "dice": "1d20", "text": "1d20" },
+      {
+        "id": "skill-knots",
+        "type": "check",
+        "label": "Knot tying",
+        "modifier": 0,
+        "dice": "1d20",
+        "text": "1d20",
+        "circumstance": {
+          "tone": "impossible",
+          "label": "Not possible",
+          "short": "—",
+          "reason": "You have no rope left."
+        }
+      }
+    ]
   },
   {
     "name": "the paths are explained, one is locked and one asks",

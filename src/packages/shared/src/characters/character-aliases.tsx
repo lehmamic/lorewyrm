@@ -10,7 +10,7 @@ import { useRefreshLinks } from '../links/link-index-context';
 import type { characterAliases_character$key } from './__generated__/characterAliases_character.graphql';
 import { useChangeCharacterAliasesMutation } from './use-change-character-aliases-mutation';
 
-const nameMaximumLength = 120;
+export const aliasMaximumLength = 120;
 
 export function CharacterAliases({ character: characterKey }: { character: characterAliases_character$key }) {
   const { t } = useLingui();
@@ -64,7 +64,7 @@ export function CharacterAliases({ character: characterKey }: { character: chara
       label={t`Aliases`}
       description={t`Other names of this character. Texts link to it by these names too. Changes are saved at once.`}
     >
-      <AliasInput value={pending ?? aliases} onChange={(next) => void save(next)} maxLength={nameMaximumLength} />
+      <AliasInput value={pending ?? aliases} onChange={(next) => void save(next)} maxLength={aliasMaximumLength} />
     </Field>
   );
 }

@@ -1842,6 +1842,7 @@
         "id": { "$ref": "#/$defs/Slug" },
         "label": { "$ref": "#/$defs/LocalizedText" },
         "widget": {
+          "description": "aliases shows the further names of the character and is bound to aliases, since API 1.30.",
           "enum": [
             "number",
             "stat",
@@ -1865,7 +1866,8 @@
             "inventory",
             "notes",
             "ability",
-            "actions"
+            "actions",
+            "aliases"
           ]
         },
         "bind": { "$ref": "#/$defs/BindPath" },
@@ -2155,6 +2157,10 @@
       "properties": {
         "id": { "$ref": "#/$defs/Slug" },
         "label": { "$ref": "#/$defs/LocalizedText" },
+        "section": {
+          "$ref": "#/$defs/Slug",
+          "description": "Id of the sheet section the field belongs to. The section lists it with a field bound to data.details.<id>. Since API 1.30."
+        },
         "multiline": { "type": "boolean" },
         "maxLength": { "type": "integer", "minimum": 1, "maximum": 20000 },
         "options": {

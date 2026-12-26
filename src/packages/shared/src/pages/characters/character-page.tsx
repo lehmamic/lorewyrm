@@ -8,6 +8,7 @@ import type { Workflow } from '@lorewyrm/plugin-api';
 
 import { AppCommandSection } from '../../app-commands/app-command';
 import { CharacterSheet } from '../../character-sheet/character-sheet';
+import { DetailsEditingProvider } from '../../character-sheet/details-editing-context';
 import { type Head, HeadContext, type HeadParts } from '../../character-sheet/header/head-context';
 import { SheetHead } from '../../character-sheet/header/sheet-head';
 import { CharacterAdditions } from '../../characters/character-additions';
@@ -52,10 +53,13 @@ import { PageQueryBoundary } from '../page-query-boundary';
 import type { characterPageQuery, characterPageQuery$data } from './__generated__/characterPageQuery.graphql';
 import { AlertButtons, CharacterSummary } from './character-page.styled';
 
-const sheetSchema: UrlSchema<{ tab: string | null; actions: string | null; features: string | null }> = {
+type SheetState = { tab: string | null; actions: string | null; features: string | null; section: string | null };
+
+const sheetSchema: UrlSchema<SheetState> = {
   tab: optionalParameter('tab'),
   actions: optionalParameter('actions'),
   features: optionalParameter('features'),
+  section: optionalParameter('section'),
 };
 
 type CharacterData = NonNullable<characterPageQuery$data['character']>;
@@ -73,10 +77,18 @@ function isReplacing({ kind, steps }: Workflow): boolean {
 function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDetailsProps) {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const [{ tab, actions: actionFilter, features: featureFilter }, change] = useUrlState(sheetSchema);
+  const [{ tab, actions: actionFilter, features: featureFilter, section: sectionFilter }, change] =
+    useUrlState(sheetSchema);
   const onTabChange = (next: string | null) => change({ tab: next });
   const onActionFilterChange = (next: string | null) => change({ actions: next });
   const onFeatureFilterChange = (next: string | null) => change({ features: next });
+  const onSectionFilterChange = (next: string | null) => change({ section: next });
+  const onShowSection = useCallback((next: string) => change({ tab: next, section: null }), [change]);
+  const [aliasOffers, setAliasOffers] = useState(0);
+  const onOffersAliases = useCallback(() => {
+    setAliasOffers((count) => count + 1);
+    return () => setAliasOffers((count) => count - 1);
+  }, []);
   const showError = useErrorToast();
   const { characterName } = useCharacterLabels();
   const { execute: startWorkflow, isProcessing } = useStartCharacterWorkflowMutation();
@@ -262,19 +274,27 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                           onActionFilterChange={onActionFilterChange}
                           featureFilter={featureFilter}
                           onFeatureFilterChange={onFeatureFilterChange}
+                          sectionFilter={sectionFilter}
+                          onSectionFilterChange={onSectionFilterChange}
+                          onShowSection={onShowSection}
+                          onOffersAliases={onOffersAliases}
                         />
                       </Suspense>
                     ) : (
-                      <CharacterSheet
-                        {...rules}
-                        character={values}
-                        activeTab={tab}
-                        onTabChange={onTabChange}
-                        actionFilter={actionFilter}
-                        onActionFilterChange={onActionFilterChange}
-                        featureFilter={featureFilter}
-                        onFeatureFilterChange={onFeatureFilterChange}
-                      />
+                      <DetailsEditingProvider value={{ kind: 'readOnly', aliases: character.aliases }}>
+                        <CharacterSheet
+                          {...rules}
+                          character={values}
+                          activeTab={tab}
+                          onTabChange={onTabChange}
+                          actionFilter={actionFilter}
+                          onActionFilterChange={onActionFilterChange}
+                          featureFilter={featureFilter}
+                          onFeatureFilterChange={onFeatureFilterChange}
+                          sectionFilter={sectionFilter}
+                          onSectionFilterChange={onSectionFilterChange}
+                        />
+                      </DetailsEditingProvider>
                     )}
                     {character.state && <CharacterAdditions character={character} pack={rules.pack} />}
                   </LinkScope>
@@ -284,7 +304,7 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
           </RulesBoundary>
         </HeadContext>
       )}
-      <CharacterAliases character={character} />
+      {aliasOffers === 0 && <CharacterAliases character={character} />}
       <CharacterHistory character={character} />
       <CharacterDialogs character={character} dialog={dialog} actions={actions} onClose={closeDialog} />
     </Page>
@@ -310,6 +330,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
           name
           status
           state
+          aliases
           viewerCanEdit
           npcArticleId
           additions {

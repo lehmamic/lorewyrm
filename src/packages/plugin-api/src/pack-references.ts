@@ -11,6 +11,7 @@ import type {
   SheetField,
   SheetHeader,
   SheetSection,
+  WorkflowField,
 } from './v1/schema-types.ts';
 
 const boundWidgets: Partial<Record<SheetField['widget'], string>> = {
@@ -286,6 +287,78 @@ function iconErrors(what: string, { icons = {} }: SheetField): string[] {
     .map(([id]) => `${what} has an icon for '${id}' that is no valid SVG path data`);
 }
 
+function headerSectionIds({ sheet }: PluginPack): string[] {
+  const { identity, progress, hitPoints, atZero, core = [], layout }: SheetHeader = sheet?.header ?? {};
+  const named = [identity, progress, hitPoints, atZero, ...core].filter((id) => id !== undefined);
+  const inArea = (sheet?.sections ?? []).filter(({ area, tab }) => area === 'header' && !tab).map(({ id }) => id);
+  return [...named, ...(layout ? layoutSectionIds(layout) : []), ...inArea];
+}
+
+function detailSectionErrors(what: string, { id, section }: WorkflowField, pack: PluginPack): string[] {
+  if (section === undefined) {
+    return [];
+  }
+  const named = pack.sheet?.sections.find((candidate) => candidate.id === section);
+  if (!named) {
+    return [`${what} names the unknown section '${section}', name a section of the sheet`];
+  }
+  const errors: string[] = [];
+  const bind = `data.details.${id}`;
+  if (!named.fields.some((field) => field.bind === bind)) {
+    errors.push(
+      `${what} is in the section '${section}', which does not list it: add a field with bind '${bind}' to that section`,
+    );
+  }
+  if (headerSectionIds(pack).includes(section)) {
+    errors.push(
+      `${what} is in the section '${section}', which is in the sheet header: name a section outside the header`,
+    );
+  }
+  return errors;
+}
+
+function detailErrors(pack: PluginPack): string[] {
+  return (pack.workflows ?? []).flatMap((workflow) => {
+    const fields = workflow.steps.flatMap((step) => (step.fields ?? []).map((field) => ({ step, field })));
+    const errors = fields.flatMap(({ step, field }) =>
+      detailSectionErrors(`field '${field.id}' of step '${step.id}' of workflow '${workflow.id}'`, field, pack),
+    );
+    if (workflow.kind !== 'create') {
+      return errors;
+    }
+    const sectioned = new Set(fields.flatMap(({ field }) => (field.section === undefined ? [] : [field.id])));
+    const twice = duplicates(fields.map(({ field }) => field.id)).filter((id) => sectioned.has(id));
+    return [
+      ...errors,
+      ...twice.map(
+        (id) =>
+          `field '${id}' of workflow '${workflow.id}' has a section and is declared twice, give it an id that no other field of the workflow has`,
+      ),
+    ];
+  });
+}
+
+function aliasesErrors(pack: PluginPack): string[] {
+  const inHeader = headerSectionIds(pack);
+  const widgets = (pack.sheet?.sections ?? []).flatMap((section) =>
+    section.fields.filter((field) => field.widget === 'aliases').map((field) => ({ section, field })),
+  );
+  return widgets.flatMap(({ section, field }, index) => {
+    const what = `field '${field.id}' of sheet section '${section.id}'`;
+    const errors: string[] = [];
+    if (field.bind !== 'aliases') {
+      errors.push(`${what} must be bound to aliases`);
+    }
+    if (inHeader.includes(section.id)) {
+      errors.push(`${what} is in the sheet header, which cannot show aliases: move it to a section outside the header`);
+    }
+    if (index > 0) {
+      errors.push(`${what} is another field of the widget aliases, keep only one on the sheet`);
+    }
+    return errors;
+  });
+}
+
 export function packReferenceErrors(pack: PluginPack): string[] {
   const errors: string[] = [];
   const requireUnique = (what: string, items: readonly { id: string }[]) =>
@@ -398,7 +471,15 @@ export function packReferenceErrors(pack: PluginPack): string[] {
       errors.push(`stat block field '${field.id}' can only have marks with the widget scores`);
     }
   }
-  return [...errors, ...declarationErrors(pack), ...changeErrors(pack), ...featureErrors(pack), ...listErrors(pack)];
+  return [
+    ...errors,
+    ...declarationErrors(pack),
+    ...changeErrors(pack),
+    ...featureErrors(pack),
+    ...listErrors(pack),
+    ...detailErrors(pack),
+    ...aliasesErrors(pack),
+  ];
 }
 
 export function changeConflictErrors(data: unknown): string[] {

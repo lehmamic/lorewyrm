@@ -89,6 +89,18 @@ export function createCharacterMutations(
         });
       case 'changeCharacterAliases':
         return changed({ aliases: input.aliases! });
+      case 'changeCharacterDetails': {
+        const state = JSON.parse(characters.find(({ id }) => id === input.id)!.state!) as CharacterDraft;
+        const details = { ...(state.data?.details as Record<string, string> | undefined) };
+        for (const { fieldId, text } of input.changes as unknown as { fieldId: string; text: string | null }[]) {
+          if (text === null) {
+            delete details[fieldId];
+          } else {
+            details[fieldId] = text;
+          }
+        }
+        return changed({ state: JSON.stringify({ ...state, data: { ...state.data, details } }) });
+      }
       case 'changeCharacterName':
         return changed({ name: input.name!.trim() });
       case 'changeCharacterImages':

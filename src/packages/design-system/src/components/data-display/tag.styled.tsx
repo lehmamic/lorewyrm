@@ -73,6 +73,11 @@ export const TagRemove = styled.button`
 
   ${focusRing};
 
+  @media (pointer: coarse) {
+    width: calc(var(--space-12) - var(--space-1));
+    height: calc(var(--space-12) - var(--space-1));
+  }
+
   & svg {
     width: var(--icon-size-xs);
     height: var(--icon-size-xs);

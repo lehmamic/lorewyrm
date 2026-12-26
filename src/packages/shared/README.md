@@ -32,6 +32,10 @@ environment, the session (`useSession`) and the router with the app shell.
   over with `HeadContext`; without it the head has no name, avatar or status.
 - `features/` holds the model of features and their choices and the views of it (`FeatureRow`, `ChosenPicks`, `ChangePencil`), which know
   nothing of the sheet. `character-sheet/features/` shows them for a field whose entries have groups.
+- `details/` holds the personal details of a character: a text field of the creation with a `section` can be changed on the sheet.
+  `detailGroups` is the only reader of that `section`, for sheet and creation. `EditableText` edits one text in place and knows neither details
+  nor plugin. Who may change them comes from `DetailsEditingProvider`; without it a sheet is a reader, so only `characters/detail-changes.tsx`,
+  which holds the unsaved texts above the tabs, offers to change anything. Print reads nothing of this.
 - `workflows/` renders any plugin `workflow` (creation, level up, rest) and saves the draft while the user types.
 - `RulesBoundary` loads the rule plugin of a campaign or character and hands over its pack and plugin id.
 

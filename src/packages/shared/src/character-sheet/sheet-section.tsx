@@ -14,6 +14,9 @@ import { HeaderLineHeading } from '../plugin-display/header-line.styled';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import { CardFields } from './card-fields';
+import { BlockedNotice, DetailAction, DetailGroupBody } from './detail-section';
+import { SectionHead } from './detail-section.styled';
+import { useSheetDetailGroups } from './details-editing-context';
 import { SectionLabelProvider } from './section-label';
 import { shownFields } from './sheet-content';
 import { SheetField } from './sheet-field';
@@ -86,24 +89,61 @@ export function SheetSectionFields({ section, fields, isDense = false, ...contex
   );
 }
 
-export function SheetSection({ section, level, isDense = false, ...context }: SheetSectionProps) {
+export function SheetSectionBody({ section, isDense = false, ...context }: Omit<SheetSectionProps, 'level'>) {
   const localize = useLocalize();
   const measures = useMeasures();
-  const headingId = useId();
+  const { groups, details } = useSheetDetailGroups();
   const find = useFindEntry(context.pack);
-  const fields = shownFields(section.fields, { character: context.character, data: context.data, find });
+  const group = groups.get(section.id);
+  const fields = shownFields(group?.others ?? section.fields, {
+    character: context.character,
+    data: context.data,
+    find,
+    details,
+  });
 
   return (
-    <SectionRoot aria-labelledby={headingId}>
-      <HeaderLineHeading level={level} size={HeadingSize.Small} id={headingId}>
-        {localize(section.label)}
-      </HeaderLineHeading>
+    <>
       {section.description && (
         <Text size={TextSize.Small} color={TextColor.Muted}>
           <PluginText>{measures.text(localize(section.description))}</PluginText>
         </Text>
       )}
-      <SheetSectionFields section={section} fields={fields} isDense={isDense} {...context} />
+      {group ? (
+        <DetailGroupBody section={section} pack={context.pack} character={context.character} data={context.data}>
+          {isFilled(fields) && <SheetSectionFields section={section} fields={fields} isDense={isDense} {...context} />}
+        </DetailGroupBody>
+      ) : (
+        <SheetSectionFields section={section} fields={fields} isDense={isDense} {...context} />
+      )}
+    </>
+  );
+}
+
+export function SheetSection({ section, level, isDense = false, ...context }: SheetSectionProps) {
+  const localize = useLocalize();
+  const headingId = useId();
+  const isDetailGroup = useSheetDetailGroups().groups.has(section.id);
+  const heading = (
+    <HeaderLineHeading level={level} size={HeadingSize.Small} id={headingId}>
+      {localize(section.label)}
+    </HeaderLineHeading>
+  );
+
+  return (
+    <SectionRoot aria-labelledby={headingId}>
+      {isDetailGroup ? (
+        <>
+          <BlockedNotice />
+          <SectionHead>
+            {heading}
+            <DetailAction section={section} character={context.character} />
+          </SectionHead>
+        </>
+      ) : (
+        heading
+      )}
+      <SheetSectionBody section={section} isDense={isDense} {...context} />
     </SectionRoot>
   );
 }

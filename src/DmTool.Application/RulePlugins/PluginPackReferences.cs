@@ -68,8 +68,118 @@ internal static class PluginPackReferences
         CheckChanges(pack, declared, errors);
         CheckFeatures(pack, declared, errors);
         CheckLists(declared, errors);
+        CheckDetails(pack, errors);
+        CheckAliases(pack, errors);
 
         return errors;
+    }
+
+    private static HashSet<string> HeaderSections(JsonElement sheet)
+    {
+        var inArea = Items(sheet, "sections")
+            .Where(section => Text(section, "area") == "header" && Text(section, "tab") is null)
+            .Select(Id);
+        if (!sheet.TryGetProperty("header", out var header))
+        {
+            return inArea.ToHashSet(StringComparer.Ordinal);
+        }
+
+        return new[] { "identity", "progress", "hitPoints", "atZero" }
+            .Select(place => Text(header, place))
+            .OfType<string>()
+            .Concat(Items(header, "core").Select(item => item.GetString()!))
+            .Concat(header.TryGetProperty("layout", out var layout) ? LayoutSections(layout) : [])
+            .Concat(inArea)
+            .ToHashSet(StringComparer.Ordinal);
+    }
+
+    private static void CheckDetails(JsonElement pack, List<string> errors)
+    {
+        foreach (var workflow in Items(pack, "workflows"))
+        {
+            var fields = Items(workflow, "steps")
+                .SelectMany(step => Items(step, "fields").Select(field => (Step: step, Field: field)))
+                .ToArray();
+            foreach (var (step, field) in fields)
+            {
+                CheckDetailSection(
+                    $"field '{Id(field)}' of step '{Id(step)}' of workflow '{Id(workflow)}'", field, pack, errors);
+            }
+
+            if (Text(workflow, "kind") != "create")
+            {
+                continue;
+            }
+
+            var sectioned = fields
+                .Where(item => Text(item.Field, "section") is not null)
+                .Select(item => Id(item.Field))
+                .ToHashSet(StringComparer.Ordinal);
+            errors.AddRange(Duplicates(fields.Select(item => Id(item.Field)))
+                .Where(sectioned.Contains)
+                .Select(id =>
+                    $"field '{id}' of workflow '{Id(workflow)}' has a section and is declared twice, give it an id that no other field of the workflow has"));
+        }
+    }
+
+    private static void CheckDetailSection(string what, JsonElement field, JsonElement pack, List<string> errors)
+    {
+        if (Text(field, "section") is not { } section)
+        {
+            return;
+        }
+
+        var hasSheet = pack.TryGetProperty("sheet", out var sheet);
+        if (!hasSheet || SectionOf(Items(sheet, "sections"), section) is not { } named)
+        {
+            errors.Add($"{what} names the unknown section '{section}', name a section of the sheet");
+            return;
+        }
+
+        var bind = $"data.details.{Id(field)}";
+        if (!Items(named, "fields").Any(item => Text(item, "bind") == bind))
+        {
+            errors.Add($"{what} is in the section '{section}', which does not list it: add a field with bind '{bind}' to that section");
+        }
+
+        if (HeaderSections(sheet).Contains(section))
+        {
+            errors.Add($"{what} is in the section '{section}', which is in the sheet header: name a section outside the header");
+        }
+    }
+
+    private static void CheckAliases(JsonElement pack, List<string> errors)
+    {
+        if (!pack.TryGetProperty("sheet", out var sheet))
+        {
+            return;
+        }
+
+        var inHeader = HeaderSections(sheet);
+        var widgets = Items(sheet, "sections")
+            .SelectMany(section => Items(section, "fields")
+                .Where(field => Text(field, "widget") == "aliases")
+                .Select(field => (Section: section, Field: field)))
+            .ToArray();
+        for (var index = 0; index < widgets.Length; index++)
+        {
+            var (section, field) = widgets[index];
+            var what = $"field '{Id(field)}' of sheet section '{Id(section)}'";
+            if (Text(field, "bind") != "aliases")
+            {
+                errors.Add($"{what} must be bound to aliases");
+            }
+
+            if (inHeader.Contains(Id(section)))
+            {
+                errors.Add($"{what} is in the sheet header, which cannot show aliases: move it to a section outside the header");
+            }
+
+            if (index > 0)
+            {
+                errors.Add($"{what} is another field of the widget aliases, keep only one on the sheet");
+            }
+        }
     }
 
     private static void CheckDeclarations(JsonElement pack, List<string> errors)

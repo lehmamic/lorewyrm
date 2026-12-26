@@ -674,6 +674,38 @@ function parseTappable(tokens: string[]): Run {
   };
 }
 
+type FieldBox = { height: number; taps: { x: number; y: number }[] };
+
+function findFieldBox(element: Element): FieldBox {
+  element.scrollIntoView({ block: 'center', inline: 'center' });
+  let box = element;
+  while (box.parentElement && parseFloat(getComputedStyle(box).borderTopWidth) === 0) {
+    box = box.parentElement;
+  }
+  const { left, right, top, bottom, width, height } = box.getBoundingClientRect();
+  const inset = 3;
+  const taps = [left + inset, left + width / 2, right - inset]
+    .flatMap((x) => [top + inset, bottom - inset].map((y) => ({ x, y })))
+    .filter(({ x, y }) => !document.elementFromPoint(x, y)?.closest('button, a'));
+  return { height, taps };
+}
+
+function parseTappableField(tokens: string[]): Run {
+  const target = takeTarget(tokens);
+  return async ({ page }) => {
+    const field = target(page);
+    await expect(field).toBeVisible({ timeout });
+    const { height, taps } = await field.evaluate(findFieldBox);
+    expect(Math.round(height), 'height of the box around the field').toBeGreaterThanOrEqual(smallestTarget);
+    expect(taps, 'free places at the edge of the box').not.toEqual([]);
+    for (const { x, y } of taps) {
+      await field.blur();
+      await page.mouse.click(x, y);
+      await expect(field, `a tap at ${Math.round(x)}, ${Math.round(y)}`).toBeFocused({ timeout });
+    }
+  };
+}
+
 const touchSessions = new WeakMap<Page, CDPSession>();
 
 function parseTouch(tokens: string[]): Run {
@@ -1112,6 +1144,12 @@ export const verbs: Record<string, Verb> = {
     usage: 'tappable <element>',
     summary: 'a tap anywhere in 44 x 44 px around its middle hits it',
     parse: parseTappable,
+  },
+  'tappable-field': {
+    group: 'Check',
+    usage: 'tappable-field <element>',
+    summary: 'a tap at any edge of the box around this text field gives it the keyboard, and the box is 44 px high',
+    parse: parseTappableField,
   },
   axe: {
     group: 'Check',

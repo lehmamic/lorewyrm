@@ -322,4 +322,85 @@ public sealed class PluginPackReferencesTests
         using var document = JsonDocument.Parse(pack);
         return PluginPackReferences.Errors(document.RootElement);
     }
+
+    private const string Eyes = """{"id":"eyes","section":"body"}""";
+    private const string EyesField = """{"id":"eyes","widget":"text","bind":"data.details.eyes"}""";
+    private const string Names = """{"id":"names","widget":"aliases","bind":"aliases"}""";
+    private const string What = "field 'eyes' of step 'details' of workflow 'create'";
+
+    [Fact]
+    public void AcceptsAFieldInASectionThatListsItNextToTheFurtherNames() =>
+        Assert.Empty(DetailErrors(Section("body", $"{EyesField},{Names}"), Step("details", Eyes)));
+
+    [Fact]
+    public void AcceptsFieldsWithoutASectionThatHaveTheSameIdInTwoSteps() =>
+        Assert.Empty(DetailErrors(
+            Section("body", Names),
+            $"{Step("one", """{"id":"note"}""")},{Step("two", """{"id":"note"}""")}"));
+
+    [Fact]
+    public void NamesASectionTheSheetDoesNotHave() =>
+        Assert.Equal(
+            [$"{What} names the unknown section 'gone', name a section of the sheet"],
+            DetailErrors(Section("body", EyesField), Step("details", """{"id":"eyes","section":"gone"}""")));
+
+    [Fact]
+    public void NamesASectionThatDoesNotListTheField() =>
+        Assert.Equal(
+            [$"{What} is in the section 'body', which does not list it: add a field with bind 'data.details.eyes' to that section"],
+            DetailErrors(Section("body", Names), Step("details", Eyes)));
+
+    [Fact]
+    public void NamesASectionInTheSheetHeader() =>
+        Assert.Equal(
+            [$"{What} is in the section 'body', which is in the sheet header: name a section outside the header"],
+            DetailErrors(Section("body", EyesField), Step("details", Eyes), """{"core":["body"]}"""));
+
+    [Fact]
+    public void NamesASectionInTheAreaOfTheHeader() =>
+        Assert.Equal(
+            [$"{What} is in the section 'body', which is in the sheet header: name a section outside the header"],
+            DetailErrors(
+                Section("body", EyesField).Replace("\"id\":\"body\"", "\"id\":\"body\",\"area\":\"header\""),
+                Step("details", Eyes)));
+
+    [Fact]
+    public void NamesAFieldWithASectionThatTheCreateWorkflowHasTwice() =>
+        Assert.Equal(
+            ["field 'eyes' of workflow 'create' has a section and is declared twice, give it an id that no other field of the workflow has"],
+            DetailErrors(
+                Section("body", EyesField),
+                $"{Step("details", Eyes)},{Step("more", """{"id":"eyes"}""")}"));
+
+    [Fact]
+    public void NamesFurtherNamesBoundToSomethingElse() =>
+        Assert.Equal(
+            ["field 'names' of sheet section 'body' must be bound to aliases"],
+            DetailErrors(Section("body", """{"id":"names","widget":"aliases","bind":"data.names"}"""), ""));
+
+    [Fact]
+    public void NamesFurtherNamesInTheSheetHeader() =>
+        Assert.Equal(
+            [
+                "field 'names' of sheet section 'who' is in the sheet header at identity, which takes only text, entries and number",
+                "field 'names' of sheet section 'who' is in the sheet header, which cannot show aliases: move it to a section outside the header",
+            ],
+            DetailErrors(Section("who", Names), "", """{"identity":"who"}"""));
+
+    [Fact]
+    public void NamesASecondWidgetOfTheFurtherNames() =>
+        Assert.Equal(
+            ["field 'names' of sheet section 'more' is another field of the widget aliases, keep only one on the sheet"],
+            DetailErrors($"{Section("body", Names)},{Section("more", Names)}", ""));
+
+    private static string Section(string id, string fields) => $$"""{"id":"{{id}}","fields":[{{fields}}]}""";
+
+    private static string Step(string id, string fields) => $$"""{"id":"{{id}}","kind":"text","fields":[{{fields}}]}""";
+
+    private static IReadOnlyList<string> DetailErrors(string sections, string steps, string? header = null)
+    {
+        var placed = header is null ? "" : $"\"header\":{header},";
+        return ErrorsOf(
+            $$$$"""{"sheet":{{{{{placed}}}}"sections":[{{{{sections}}}}]},"workflows":[{"id":"create","kind":"create","steps":[{{{{steps}}}}]}]}""");
+    }
 }

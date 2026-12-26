@@ -71,9 +71,11 @@ export function TagInput({
     >
       {value.map((tag) =>
         control.disabled ? (
-          <Tag key={tag}>{tag}</Tag>
+          <Tag key={tag} isWrapping>
+            {tag}
+          </Tag>
         ) : (
-          <Tag key={tag} onRemove={() => remove(tag)} removeLabel={removeLabel(tag)}>
+          <Tag key={tag} isWrapping onRemove={() => remove(tag)} removeLabel={removeLabel(tag)}>
             {tag}
           </Tag>
         ),

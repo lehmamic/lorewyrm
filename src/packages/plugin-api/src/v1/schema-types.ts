@@ -1047,6 +1047,9 @@ export interface SheetSection {
 export interface SheetField {
   id: Slug;
   label?: LocalizedText;
+  /**
+   * aliases shows the further names of the character and is bound to aliases, since API 1.30.
+   */
   widget:
     | 'number'
     | 'stat'
@@ -1070,7 +1073,8 @@ export interface SheetField {
     | 'inventory'
     | 'notes'
     | 'ability'
-    | 'actions';
+    | 'actions'
+    | 'aliases';
   bind: BindPath;
   /**
    * Path into the character or the derived stats, such as values.str or entries:item.
@@ -1510,6 +1514,10 @@ export interface WorkflowStep {
 export interface WorkflowField {
   id: Slug;
   label: LocalizedText;
+  /**
+   * Id of the sheet section the field belongs to. The section lists it with a field bound to data.details.<id>. Since API 1.30.
+   */
+  section?: string;
   multiline?: boolean;
   maxLength?: number;
   /**

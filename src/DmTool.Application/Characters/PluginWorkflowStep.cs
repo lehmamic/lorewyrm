@@ -3,7 +3,8 @@ using DmTool.Application.Compendium;
 
 namespace DmTool.Application.Characters;
 
-internal sealed record PluginWorkflowStep(string Id, string? Kind, JsonElement? When, JsonElement? Choices)
+internal sealed record PluginWorkflowStep(
+    string Id, string? Kind, JsonElement? When, JsonElement? Choices, IReadOnlyList<PluginTextField> Fields)
 {
     public const string ChoicesKind = "choices";
 

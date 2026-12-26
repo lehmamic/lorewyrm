@@ -9,7 +9,9 @@ import { useLocale } from '../i18n/locale-provider';
 import type { LoadedRules } from '../rule-engine/rules-boundary';
 import type { characterPlaySheet_character$key } from './__generated__/characterPlaySheet_character.graphql';
 import { AdditionsProvider } from './additions-context';
+import { isFormerCharacter } from './character-status';
 import { ChoiceChanges } from './choice-changes';
+import { DetailChanges } from './detail-changes';
 import { LockedOptionsAlert } from './locked-options-alert';
 import { useCharacterPlay } from './use-character-play';
 import { useCharacterState, useStoredCalculation } from './use-character-state';
@@ -19,8 +21,17 @@ import { useRefreshCharacterCalculationMutation } from './use-refresh-character-
 type CharacterPlaySheetProps = LoadedRules &
   Pick<
     CharacterSheetProps,
-    'activeTab' | 'onTabChange' | 'actionFilter' | 'onActionFilterChange' | 'featureFilter' | 'onFeatureFilterChange'
+    | 'activeTab'
+    | 'onTabChange'
+    | 'actionFilter'
+    | 'onActionFilterChange'
+    | 'featureFilter'
+    | 'onFeatureFilterChange'
+    | 'sectionFilter'
+    | 'onSectionFilterChange'
   > & {
+    onShowSection: (tab: string) => void;
+    onOffersAliases: () => () => void;
     character: characterPlaySheet_character$key;
     isPlayable: boolean;
     onReplace?: () => void;
@@ -41,6 +52,10 @@ export function CharacterPlaySheet({
   onActionFilterChange,
   featureFilter,
   onFeatureFilterChange,
+  sectionFilter,
+  onSectionFilterChange,
+  onShowSection,
+  onOffersAliases,
 }: CharacterPlaySheetProps) {
   const { locale } = useLocale();
   const { execute: refresh } = useRefreshCharacterCalculationMutation();
@@ -50,6 +65,9 @@ export function CharacterPlaySheet({
         id
         state
         play
+        status
+        viewerCanEdit
+        aliases
         additions {
           entryId
           role
@@ -98,6 +116,14 @@ export function CharacterPlaySheet({
     }
   }, [enqueue, id, isFrozen, isOutdated, isPlayable, locale, refresh]);
 
+  const blockedReason = isFormerCharacter(character.status)
+    ? 'former'
+    : character.migrationHold
+      ? 'migration'
+      : character.draft
+        ? 'openWorkflow'
+        : null;
+
   return (
     draft && (
       <>
@@ -116,18 +142,33 @@ export function CharacterPlaySheet({
               hasGroups={hasGroups}
               enqueue={enqueue}
             >
-              <CharacterSheet
+              <DetailChanges
                 pack={pack}
-                pluginId={pluginId}
+                characterId={id}
+                state={state}
                 character={draft}
-                stored={stored}
-                activeTab={activeTab}
-                onTabChange={onTabChange}
-                actionFilter={actionFilter}
-                onActionFilterChange={onActionFilterChange}
-                featureFilter={featureFilter}
-                onFeatureFilterChange={onFeatureFilterChange}
-              />
+                aliases={character.aliases}
+                viewerCanEdit={character.viewerCanEdit}
+                blockedReason={blockedReason}
+                enqueue={enqueue}
+                onShowSection={onShowSection}
+                onOffersAliases={onOffersAliases}
+              >
+                <CharacterSheet
+                  pack={pack}
+                  pluginId={pluginId}
+                  character={draft}
+                  stored={stored}
+                  activeTab={activeTab}
+                  onTabChange={onTabChange}
+                  actionFilter={actionFilter}
+                  onActionFilterChange={onActionFilterChange}
+                  featureFilter={featureFilter}
+                  onFeatureFilterChange={onFeatureFilterChange}
+                  sectionFilter={sectionFilter}
+                  onSectionFilterChange={onSectionFilterChange}
+                />
+              </DetailChanges>
             </ChoiceChanges>
           </AdditionsProvider>
         </SheetPlayProvider>

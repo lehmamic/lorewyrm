@@ -68,6 +68,12 @@ export const StyledTabsTrigger = styled(Tabs.Trigger)<ListProps>`
 
   ${focusRingInset};
 
+  @media (pointer: coarse) {
+    justify-content: center;
+    min-width: calc(var(--space-12) - var(--space-1));
+    min-height: calc(var(--space-12) - var(--space-1));
+  }
+
   &:hover:not(:disabled) {
     color: var(--text);
   }

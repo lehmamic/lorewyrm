@@ -187,7 +187,9 @@ export function PrintSheetFallback({
   const shown = sections
     .map((section) => ({
       ...section,
-      fields: shownFields(section.fields, content).filter(({ widget }) => !trackedWidgets.includes(widget)),
+      fields: shownFields(section.fields, content).filter(
+        ({ widget }) => widget !== 'aliases' && !trackedWidgets.includes(widget),
+      ),
     }))
     .filter(({ fields }) => fields.length > 0);
 

@@ -2,13 +2,21 @@ import { styled } from 'next-yak';
 
 import { mainArea } from '@lorewyrm/design-system';
 
-import { WizardCard } from '../pages/campaigns/new-campaign-page.styled';
+import { WizardCard, WizardFooter } from '../pages/campaigns/new-campaign-page.styled';
 
 export const RunnerCard = styled(WizardCard)`
   --sheet-surface: var(--surface);
 
   min-width: 0;
   max-width: none;
+`;
+
+export const RunnerFooter = styled(WizardFooter)`
+  @media (pointer: coarse) {
+    & button {
+      min-height: calc(var(--space-12) - var(--space-1));
+    }
+  }
 `;
 
 export const IssueList = styled.ul`

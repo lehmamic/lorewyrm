@@ -94,4 +94,11 @@ export const ToastActions = styled.div`
   flex: none;
   align-items: center;
   gap: var(--space-1);
+
+  @media (pointer: coarse) {
+    & > button {
+      min-width: calc(var(--space-12) - var(--space-1));
+      min-height: calc(var(--space-12) - var(--space-1));
+    }
+  }
 `;

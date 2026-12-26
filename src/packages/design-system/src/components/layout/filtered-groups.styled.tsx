@@ -13,3 +13,15 @@ export const FilteredGroupRoot = styled.section`
   gap: var(--space-2);
   min-width: 0;
 `;
+
+export const FilteredGroupHead = styled.div`
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+
+  & > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+`;

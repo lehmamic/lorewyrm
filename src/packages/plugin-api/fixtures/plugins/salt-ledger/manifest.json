@@ -1,0 +1,8 @@
+{
+  "id": "salt-ledger",
+  "version": "0.1.0",
+  "api": "1.30",
+  "name": { "en": "Salt Ledger (fixture)", "de": "Salzbuch (Fixture)" },
+  "languages": ["en", "de"],
+  "license": "proprietary"
+}

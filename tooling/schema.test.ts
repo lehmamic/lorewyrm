@@ -210,7 +210,7 @@ describe('the v1 schema', () => {
     expect(schemaErrors('DerivedStats', { values: {}, actions: Array(101).fill(action) })).not.toEqual([]);
   });
 
-  it('accepts the section of a text field and the widget aliases of API 1.29 and limits them', () => {
+  it('accepts the section of a text field and the widget aliases of API 1.30 and limits them', () => {
     const field = { id: 'eyes', label: { en: 'Eyes' } };
     const names = { id: 'names', widget: 'aliases', bind: 'aliases' };
 
@@ -218,6 +218,25 @@ describe('the v1 schema', () => {
     expect(schemaErrors('WorkflowField', { ...field, section: 'The body' })).not.toEqual([]);
     expect(schemaErrors('SheetField', names)).toEqual([]);
     expect(schemaErrors('SheetField', { ...names, widget: 'alias' })).not.toEqual([]);
+  });
+
+  it('accepts the recharges of a resource of API 1.29 and limits them', () => {
+    const stats = (resource: object) =>
+      schemaErrors('DerivedStats', { values: {}, resources: { calls: { max: 3, ...resource } } });
+    const some = { rest: 'breather', amount: 1 };
+    const all = { rest: 'night', amount: 'all' };
+
+    expect(stats({ recharges: [some, all] })).toEqual([]);
+    expect(stats({ recharges: [some] })).toEqual([]);
+    expect(stats({ recharge: 'night' })).toEqual([]);
+    expect(stats({ recharges: [] })).not.toEqual([]);
+    expect(stats({ recharges: [{ ...some, amount: 0 }] })).not.toEqual([]);
+    expect(stats({ recharges: [{ ...some, amount: 1.5 }] })).not.toEqual([]);
+    expect(stats({ recharges: [{ ...some, amount: 'half' }] })).not.toEqual([]);
+    expect(stats({ recharges: [{ amount: 1 }] })).not.toEqual([]);
+    expect(stats({ recharges: [{ rest: 'breather' }] })).not.toEqual([]);
+    expect(stats({ recharges: [{ ...some, dice: '1d4' }] })).not.toEqual([]);
+    expect(stats({ recharge: 'night', recharges: [some] })).not.toEqual([]);
   });
 
   it('accepts feature, list, changes and groups of API 1.28 and limits them', () => {

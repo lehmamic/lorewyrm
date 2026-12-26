@@ -65,6 +65,13 @@
         "sparks": {
           "max": 12,
           "recharge": "night"
+        },
+        "flares": {
+          "max": 3,
+          "recharges": [
+            { "rest": "breather", "amount": 1 },
+            { "rest": "night", "amount": "all" }
+          ]
         }
       },
       "actions": [
@@ -270,6 +277,19 @@
           },
           "rolls": ["forgotten"],
           "resource": "forgotten"
+        },
+        {
+          "id": "signal-flare",
+          "label": {
+            "en": "Signal flare",
+            "de": "Leuchtzeichen"
+          },
+          "group": "bonus-action",
+          "description": {
+            "en": "A red light over the roofs calls the next post.",
+            "de": "Ein rotes Licht über den Dächern ruft den nächsten Posten."
+          },
+          "resource": "flares"
         }
       ]
     }
@@ -1144,6 +1164,13 @@
         "sparks": {
           "max": 12,
           "recharge": "night"
+        },
+        "flares": {
+          "max": 3,
+          "recharges": [
+            { "rest": "breather", "amount": 1 },
+            { "rest": "night", "amount": "all" }
+          ]
         }
       },
       "actions": [
@@ -1349,6 +1376,19 @@
           },
           "rolls": ["forgotten"],
           "resource": "forgotten"
+        },
+        {
+          "id": "signal-flare",
+          "label": {
+            "en": "Signal flare",
+            "de": "Leuchtzeichen"
+          },
+          "group": "bonus-action",
+          "description": {
+            "en": "A red light over the roofs calls the next post.",
+            "de": "Ein rotes Licht über den Dächern ruft den nächsten Posten."
+          },
+          "resource": "flares"
         }
       ],
       "texts": {

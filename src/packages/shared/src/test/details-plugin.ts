@@ -76,7 +76,7 @@ export const detailsPack: PluginPack = {
 };
 
 export const detailsBundle: PluginBundle = {
-  manifest: { id: 'salt-road', name: named('Salt Road'), version: '1.0.0', api: '1.29' } as PluginBundle['manifest'],
+  manifest: { id: 'salt-road', name: named('Salt Road'), version: '1.0.0', api: '1.30' } as PluginBundle['manifest'],
   pack: detailsPack,
   script: '',
 };

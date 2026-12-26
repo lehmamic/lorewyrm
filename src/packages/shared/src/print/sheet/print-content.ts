@@ -5,13 +5,13 @@ import { bindValue } from '../../character-sheet/bind-value';
 import { detailText, isPlayerText } from '../../character-sheet/detail-text';
 import {
   itemName,
-  restOfRecharge,
   type SheetContent,
   shownAttacks,
   shownEntries,
   shownItems,
 } from '../../character-sheet/sheet-content';
 import { signed } from '../../character-sheet/signed';
+import type { RechargeText } from '../../character-sheet/use-recharge-text';
 import type { Measures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
@@ -21,6 +21,7 @@ export type PrintSheetContent = SheetContent & {
   pack: PluginPack;
   localize: Localize;
   measures: Measures;
+  rechargeText: RechargeText;
 };
 
 export type PrintTextItem = { key: string; text: string; isEquipped?: boolean };
@@ -109,12 +110,11 @@ export function textItems(part: PrintPart, content: PrintSheetContent): PrintTex
 }
 
 export function actionItems(content: PrintSheetContent): PrintActionItem[] {
-  const { localize, pack } = content;
+  const { localize, pack, rechargeText } = content;
   const groups = pack.sheet?.actionGroups ?? [];
   return shownActions(content, localize, groups).map((action) => {
     const group = groups.find(({ id }) => id === action.group);
     const { resource } = action;
-    const rest = restOfRecharge(pack.sheet?.rests ?? [], resource?.recharge);
     const properties = [action.range, action.properties, ...action.marks.map(({ label }) => label)];
     return {
       key: action.id,
@@ -123,7 +123,7 @@ export function actionItems(content: PrintSheetContent): PrintActionItem[] {
       uses: resource && {
         name: valueLabel(pack, resource.key, localize),
         max: resource.max,
-        rest: rest ? localize(rest.label) : null,
+        rest: rechargeText(resource),
       },
     };
   });

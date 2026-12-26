@@ -9,7 +9,7 @@ import { DetailInput } from '../../details/detail-input';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { NameField } from './name-field';
 import type { StepProps } from './step-props';
-import { DetailFields } from './text-step.styled';
+import { DetailFields, TextFields } from './text-step.styled';
 
 export function TextStep({ step, state, issues, asksForName, pack, dispatch }: StepProps) {
   const headingId = useId();
@@ -42,7 +42,7 @@ export function TextStep({ step, state, issues, asksForName, pack, dispatch }: S
   );
 
   return (
-    <>
+    <TextFields>
       {asksForName && <NameField state={state} issues={issues} dispatch={dispatch} />}
       {fields.filter(({ id }) => !groupedIds.has(id)).map(inputOf)}
       {sections.map(({ section, grouped }) => (
@@ -53,6 +53,6 @@ export function TextStep({ step, state, issues, asksForName, pack, dispatch }: S
           {grouped.map(inputOf)}
         </DetailFields>
       ))}
-    </>
+    </TextFields>
   );
 }

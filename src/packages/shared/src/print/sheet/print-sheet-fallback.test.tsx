@@ -27,6 +27,7 @@ function printSections(sections: SheetSection[], values: Record<string, number>,
       text: (text: string) => text,
       labelled: <T,>(labelled: T) => labelled,
     },
+    rechargeText: () => null,
   };
 
   render(

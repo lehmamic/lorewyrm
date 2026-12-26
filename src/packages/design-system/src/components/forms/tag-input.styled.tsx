@@ -37,6 +37,10 @@ export const TagInputField = styled.input`
   font: inherit;
   outline: none;
 
+  @media (pointer: coarse) {
+    min-height: calc(var(--space-12) - var(--space-1));
+  }
+
   &::placeholder {
     color: var(--muted);
   }

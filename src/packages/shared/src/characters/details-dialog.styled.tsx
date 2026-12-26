@@ -1,5 +1,7 @@
 import { styled } from 'next-yak';
 
+import { fieldTouchStyles } from '../details/field-touch-styles';
+
 export const DetailFieldset = styled.fieldset`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-12) * 5)), 1fr));
@@ -11,12 +13,7 @@ export const DetailFieldset = styled.fieldset`
   border: 0;
   overflow-wrap: anywhere;
 
-  @media (pointer: coarse) {
-    & input,
-    & button[role='combobox'] {
-      min-height: calc(var(--space-12) - var(--space-1));
-    }
-  }
+  ${fieldTouchStyles};
 `;
 
 export const WideField = styled.div`

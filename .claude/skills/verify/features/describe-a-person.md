@@ -68,6 +68,38 @@ above in group "Tales" textbox "Looks" in group "Tales" textbox "Manner"
 above in group "Tales" textbox "Manner" in group "Tales" textbox "Past"
 see in group "Person" combobox "Temper"
 gone in group "Person" textbox "Seal mark"
+size 375 812
+touch on
+settle
+unscrolled main
+tappable textbox "Character name"
+tappable textbox "Seal mark"
+tappable textbox "Age"
+tappable textbox "Eye colour"
+tappable textbox "Looks"
+tappable textbox "Manner"
+tappable textbox "Past"
+tappable textbox "Oath"
+tappable combobox "Temper"
+tappable button "Back"
+tappable button "Next"
+shot creation-375
+click combobox "Temper"
+tappable option "Not chosen"
+tappable option "Calm"
+tappable option "Brisk"
+tappable option "Wary"
+shot creation-375-options
+press "Escape"
+size 320 800
+settle
+unscrolled main
+tappable button "Back"
+tappable button "Next"
+shot creation-320
+touch off
+size 1440 900
+settle
 fill textbox "Seal mark" "Heron"
 fill textbox "Age" "31"
 fill textbox "Looks" "Broad shoulders, salt in the braids."
@@ -122,6 +154,15 @@ gone button /^Add Looks/
 gone textbox "Aliases"
 axe main
 shot wide-english
+size 375 812
+touch on
+settle
+tappable button "Add Manner"
+tappable button "Add Past"
+tappable button "Add Oath"
+touch off
+size 1440 900
+settle
 ```
 
 - **The dialog of a group** asks for its short details and further names, offers "Not chosen" and no size, and stores what changed.
@@ -420,6 +461,12 @@ touch on
 settle
 unscrolled main
 tappable radio "All"
+tappable radio "Kinship"
+tappable radio "Person"
+tappable radio "Tales"
+tappable radio "Oath"
+tappable in region "Kinship" button "Pitfolk"
+tappable button ="Change Manner"
 tappable button ="Change Person"
 tappable button ="Change Looks"
 tappable button ="Change Past"
@@ -444,6 +491,14 @@ tappable in dialog "Person" button "Remove Brine"
 shot narrow-320-dialog-names
 tappable in dialog "Person" button ="Close"
 shot narrow-320-dialog
+click in dialog "Person" combobox "Temper"
+tappable option "Not chosen"
+tappable option "Calm"
+tappable option "Brisk"
+tappable option "Wary"
+shot narrow-320-options
+press "Escape"
+gone option "Calm"
 press "Escape"
 gone dialog "Person"
 click button ="Change Looks"
@@ -451,7 +506,17 @@ unscrolled main
 scroll button "Save"
 tappable button "Save"
 tappable button "Cancel"
+tappable textbox "Looks"
 shot narrow-320-editor
+click button "Cancel"
+click button ="Change Past"
+unscrolled main
+tappable-field textbox "Past"
+tappable radio "Write"
+tappable radio "Preview"
+tappable button "Save"
+tappable button "Cancel"
+shot narrow-320-markdown
 click button "Cancel"
 size 375 812
 settle
@@ -462,11 +527,27 @@ tappable in dialog "Person" button "Remove Lantern Wife"
 tappable in dialog "Person" button "Remove Brine"
 shot narrow-375-dialog-names
 tappable in dialog "Person" button ="Close"
+tappable in dialog "Person" button "Save"
+tappable in dialog "Person" button "Cancel"
+tappable in dialog "Person" textbox "Age"
+tappable in dialog "Person" textbox "Eye colour"
+tappable in dialog "Person" combobox "Temper"
+tappable in dialog "Person" textbox "Further names"
+tappable-field in dialog "Person" textbox "Further names"
 shot narrow-375-dialog
+click in dialog "Person" combobox "Temper"
+tappable option "Not chosen"
+tappable option "Calm"
+tappable option "Brisk"
+tappable option "Wary"
+shot narrow-375-options
+press "Escape"
+gone option "Calm"
 fill in dialog "Person" textbox "Age" "34"
 click in dialog "Person" button "Save"
 gone dialog "Person"
 tappable last button "Undo"
+tappable last button "Dismiss"
 shot narrow-375-toast
 click last button "Undo"
 text region "Person" /Age\s*33/
@@ -476,7 +557,16 @@ see textbox "Aliases"
 unscrolled main
 tappable button "Remove Lantern Wife"
 tappable button "Remove Brine"
+tappable textbox "Aliases"
+tappable-field textbox "Aliases"
 shot narrow-375-aliases
+size 320 800
+settle
+unscrolled main
+tappable-field textbox "Aliases"
+shot narrow-320-aliases
+size 375 812
+settle
 graphql mutation { discardCharacterWorkflow(input: { id: "<ott>" }) { errors { ... on Error { message } } } }
 reload
 see button ="Change Person"

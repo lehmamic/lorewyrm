@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./rule-engine": "./src/rule-engine/index.ts",
-    "./character-sheet": "./src/character-sheet/index.ts"
+    "./character-sheet": "./src/character-sheet/index.ts",
+    "./workflows": "./src/workflows/index.ts"
   },
   "scripts": {
     "typecheck": "relay-compiler --project shared && node ../../../node_modules/typescript-7/bin/tsc -p .",

@@ -97,20 +97,21 @@ module.exports = {
     },
     {
       name: 'preview-uses-only-the-sheet-of-shared',
-      comment: 'Import @lorewyrm/shared/character-sheet or /rule-engine, so that the preview page stays small.',
+      comment:
+        'Import @lorewyrm/shared/character-sheet, /workflows or /rule-engine, so that the preview page stays small.',
       severity: 'error',
       from: { path: '^src/packages/plugin-preview/' },
       to: {
         path: '^src/packages/shared/',
-        pathNot: '^src/packages/shared/src/(character-sheet|rule-engine)/index[.]ts$',
+        pathNot: '^src/packages/shared/src/(character-sheet|rule-engine|workflows)/index[.]ts$',
       },
     },
     {
       name: 'sheet-entry-stays-free-of-the-app-shell',
       comment:
-        'The plugin preview bundles @lorewyrm/shared/character-sheet: keep routes, pages and the shell out of it.',
+        'The plugin preview bundles @lorewyrm/shared/character-sheet and /workflows: keep routes, pages and the shell out of them.',
       severity: 'error',
-      from: { path: '^src/packages/shared/src/character-sheet/index[.]ts$' },
+      from: { path: '^src/packages/shared/src/(character-sheet|workflows)/index[.]ts$' },
       to: {
         path: '^src/packages/shared/src/(index[.]ts$|app/|pages/|shell/|routing/create-app-routes)',
         reachable: true,

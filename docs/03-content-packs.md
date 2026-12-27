@@ -67,6 +67,22 @@ An entry and a variant take a `summary` next to the `description`, a fixed optio
 
 This needs plugin API 1.35.
 
+### Word forms
+
+Texts on a character sheet link the name of an entry. An entry and a variant give further forms of it, per language:
+
+```json
+{ "wordForms": { "de": ["Seilknotens", "Fussseilknoten"] }, "listForms": { "de": ["Knoten"] } }
+```
+
+- `wordForms` link like the name, everywhere. Use them for inflections, compounds and joined words. A form has at least four characters.
+- `listForms` link only in a list of terms, such as the properties of a weapon. Use them for a short or common word.
+- No language is required, and a language without forms takes none from another one.
+- Who does not have the book gets no form of it.
+- [`npm run links:compare`](08-development.md#compare-links) shows which links the word forms add, take or change in texts you have.
+
+The rules are in the [plugin API](../src/packages/plugin-api/README.md#word-forms). This needs plugin API 1.37.
+
 ### Rename an entry
 
 An entry whose id changes names its former ids, so that characters, loot, encounters and links keep working:

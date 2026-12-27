@@ -1,12 +1,10 @@
-import { useLingui } from '@lingui/react/macro';
 import { type ReactNode, useId } from 'react';
-
-import { Expandable } from '@lorewyrm/design-system';
 
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import { MarkdownText } from '../markdown/markdown-text';
 import { FeatureCard, FeatureHead, FeatureName } from './feature-row.styled';
+import { SummarizedText } from './summarized-text';
 
 type FeatureRowProps = {
   entryId?: string;
@@ -15,11 +13,11 @@ type FeatureRowProps = {
   origin?: ReactNode;
   action?: ReactNode;
   text?: string | null;
+  summary?: string | null;
   children?: ReactNode;
 };
 
-export function FeatureRow({ entryId, name, marks, origin, action, text, children }: FeatureRowProps) {
-  const { t } = useLingui();
+export function FeatureRow({ entryId, name, marks, origin, action, text, summary, children }: FeatureRowProps) {
   const nameId = useId();
 
   return (
@@ -30,12 +28,18 @@ export function FeatureRow({ entryId, name, marks, origin, action, text, childre
         {action}
         {origin}
       </FeatureHead>
-      {entryId && text && (
-        <Expandable moreLabel={t`Show more`} lessLabel={t`Show less`}>
-          <LinkScope self={{ kind: LinkKind.Compendium, id: entryId }}>
-            <MarkdownText>{text}</MarkdownText>
-          </LinkScope>
-        </Expandable>
+      {entryId && (
+        <SummarizedText
+          self={entryId}
+          summary={summary}
+          text={
+            text ? (
+              <LinkScope self={{ kind: LinkKind.Compendium, id: entryId }}>
+                <MarkdownText>{text}</MarkdownText>
+              </LinkScope>
+            ) : null
+          }
+        />
       )}
       {children}
     </FeatureCard>

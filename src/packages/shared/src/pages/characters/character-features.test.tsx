@@ -144,7 +144,7 @@ describe('features on the character sheet', () => {
     const calls = await feature('Bell calls');
     expect(within(calls).getByText('Fire call')).toBeInTheDocument();
     expect(within(calls).getByText('Roof call')).toBeInTheDocument();
-    expect(within(calls).getByText('One long note: flames in sight.')).toBeInTheDocument();
+    expect(within(calls).getByText('Flames in sight.')).toBeInTheDocument();
     expect(within(await feature('Sworn oath')).getByText('Lesson')).toBeInTheDocument();
     expect(within(await feature('Second trade')).getByRole('button', { name: 'Knot lore' })).toBeInTheDocument();
     expect(screen.queryByRole('listitem', { name: 'Knot lore' })).not.toBeInTheDocument();

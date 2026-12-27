@@ -75,9 +75,10 @@ export function ListPicks({ list, pack, character, isNamed = true, hidesPicks = 
       hidesPicks={hidesPicks}
       emptyMark={hasLockedPicks && <BookNotAvailable />}
       selfId={list.featureId ?? undefined}
-      options={options.map(({ id, label, description }) => ({
+      options={options.map(({ id, label, summary, description }) => ({
         id,
         label: label ? localize(label) : id,
+        summary: summary ? measures.text(localize(summary)) : null,
         description: description ? measures.text(localize(description)) : null,
       }))}
       entries={entryIds.map((id) => {

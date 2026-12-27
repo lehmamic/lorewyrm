@@ -102,6 +102,11 @@ export const PickText = styled.span`
   color: var(--muted);
 `;
 
+export const PickDetail = styled.div`
+  flex-basis: 100%;
+  color: var(--muted);
+`;
+
 export const PencilSlot = styled.span`
   display: inline-flex;
   flex: none;

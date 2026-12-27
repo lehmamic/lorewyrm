@@ -63,6 +63,16 @@ public sealed partial class CharacterPlayTests
     }
 
     [Fact]
+    public async Task AnItemThatNoLongerOffersTheStateTakesNoPlace()
+    {
+        var character = Bonding(("ring", Ring, true), ("rope", Rope, true), ("lamp", "dnd-2024:item:lamp", false));
+
+        var changed = await PatchAsync(character, Switch("lamp", true));
+
+        Assert.True(IsBonded(changed.Play!, "lamp"));
+    }
+
+    [Fact]
     public async Task AnOverrideOfTheMaximumGivesAnotherPlace()
     {
         var character = Bonding(("ring", Ring, true), ("lamp", "dnd-2024:item:lamp", true), ("horn", "dnd-2024:item:horn", false));

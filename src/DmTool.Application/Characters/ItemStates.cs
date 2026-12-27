@@ -49,7 +49,7 @@ internal static class ItemStates
                 var items = inventory!.Where(item => EntryOf(item.Value) == entry && On(item.Value).Contains(state)).ToArray();
                 foreach (var (id, _) in items)
                 {
-                    EnsureOpen(stats[CharacterPlay.Inventory]?[id], state);
+                    EnsureOpen(stats, id, state);
                 }
 
                 if (items.Length > 1 && declared.TryGetProperty("single", out var single))
@@ -59,21 +59,24 @@ internal static class ItemStates
             }
 
             if (declared.TryGetProperty("limit", out var limit)
-                && inventory!.Count(item => On(item.Value).Contains(state)) > Places(stats, limit))
+                && inventory!.Count(item => On(item.Value).Contains(state) && Offers(stats, item.Key, state)) > Places(stats, limit))
             {
                 throw Refusal(limit.GetProperty("reason"));
             }
         }
     }
 
-    private static void EnsureOpen(JsonNode? calculated, string state)
+    private static bool Offers(JsonNode stats, string id, string state) =>
+        stats[CharacterPlay.Inventory]?[id]?[States]?[state] is not null;
+
+    private static void EnsureOpen(JsonNode stats, string id, string state)
     {
-        if (calculated?[States]?[state] is null)
+        if (!Offers(stats, id, state))
         {
             throw new InvalidInputException($"This item does not offer the state '{state}'.");
         }
 
-        if (calculated[Locks]?[state] is { } reason)
+        if (stats[CharacterPlay.Inventory]?[id]?[Locks]?[state] is { } reason)
         {
             throw new InvalidInputException(reason["en"]!.GetValue<string>());
         }

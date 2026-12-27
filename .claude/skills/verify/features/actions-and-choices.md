@@ -11,7 +11,8 @@ actions.
 - `attack-table` shows the attacks in a table, stacked in a narrow area such as the side panel or a phone, without sideways scroll.
 - `action-roll` rolls a hit or damage on the device with every die, also with disadvantage and by keyboard, and asks the server nothing.
 - `action-general` puts the actions everybody has into one line with their text in a popover. One with a use stays a row of its own.
-- `action-marks` explains a mark at its star and among the properties, with the card of its entry or the text of the rule system.
+- `action-marks` explains every mark among the properties, with the card of its entry or the text of the rule system. A mark with an entry on an
+  attack is also a star at the name.
 - `action-filter` offers only the filters that have an entry and keeps the choice in the address.
 - `action-uses` ticks off a limited use at the action, the same value as in the list of resources, and a rest gives it back.
 - `choice-offer` offers the marked choices after the rest that the mark names, and takes the offer back with the rest.
@@ -305,7 +306,8 @@ click in complementary "Tool: Details" button ="Close"
 gone complementary "Tool: Details"
 ```
 
-- **Marks** are a star behind the name and a word among the properties: the card of the entry, or the text of the rule system.
+- **Marks** are a word among the properties: the card of the entry, or the text of the rule system. A mark with an entry on an attack is also a
+  star behind the name.
 
 ```steps player
 hover button "Mark of Fire hook: Hooked"
@@ -318,12 +320,13 @@ text dialog "Splitting" "A hit on wood or shingle counts twice."
 shot mark-text
 press "Escape"
 gone dialog "Splitting"
-focus button "Mark of Roof hatchet: Splitting"
+gone button "Mark of Roof hatchet: Splitting"
+focus button ="Splitting"
 press "Enter"
 see dialog "Splitting"
 press "Escape"
 gone dialog "Splitting"
-focused button "Mark of Roof hatchet: Splitting"
+focused button ="Splitting"
 ```
 
 - **Rolls** on the device: every die, with disadvantage the one that does not count, a new roll replaces the last, by keyboard too. Nothing is asked

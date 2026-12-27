@@ -8,7 +8,7 @@ limited uses of a level stand beside its heading and are marked off there. Choic
 - `spells-values` shows modifier, attack and difficulty above the tables, the attack to roll, attack and difficulty to change by hand.
 - `spells-table` shows a table per group with the same columns, a dash without dice, and every damage roll of an entry.
 - `spells-roll` rolls hit and effect on the device. A difficulty is a text.
-- `spells-marks` explains a mark at the name and in the notes, with the card of its entry or the text of the rule system.
+- `spells-marks` explains a mark in the notes, with the card of its entry or the text of the rule system. A row of a table has no star.
 - `spells-uses` marks off a use at the heading, keeps it after a reload, and a rest gives back only what it should.
 - `spells-once` shows a use of a group in no other list of the sheet, and a group with uses but without entries with a hint.
 - `spells-filter` filters by group and by mark, with the choice in the address.
@@ -150,19 +150,16 @@ see first text /Alternative effect Outdoors 1d6: \d+/
 network none
 ```
 
-- **Marks** are a star at the name and a word in the notes: the text of the rule system, or the card of an entry.
+- **Marks** are a word in the notes, without a star: the text of the rule system, or the card of an entry.
 
 ```steps player
-click button "Mark of Five bells over the drowned harbour: Held"
+gone button /^Mark of/
+click in row /^Five bells/ button ="Held"
 text dialog "Held" "Ends when you stop singing it"
 shot mark
 press "Escape"
 gone dialog "Held"
-focused button "Mark of Five bells over the drowned harbour: Held"
-click in row /^Five bells/ button ="Held"
-text dialog "Held" "Ends when you stop singing it"
-press "Escape"
-gone dialog "Held"
+focused in row /^Five bells/ button ="Held"
 hover in row /^Ember spark/ button ="Carrying"
 see text "The verse is heard through walls and closed doors."
 press "Escape"
@@ -293,7 +290,7 @@ tappable radio "2nd verse"
 tappable button ="Change Verses"
 tappable in region "1st verse" checkbox "Breaths: use 1"
 tappable button ="Roll Kindling call, Attack: 1d20+5"
-tappable button "Mark of Quiet watch: Held"
+tappable in row /^Quiet watch/ button ="Held"
 shot phone
 ```
 

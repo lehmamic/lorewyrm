@@ -190,16 +190,12 @@ describe('a table of entries on the character sheet', () => {
     expect(bells.textContent).toMatch(/1d4.*\+.*1d4.*\+.*1d4.*or.*1d6.*\+.*1d4/);
   });
 
-  it('opens the entry from its name and explains the marks at the name and in the notes', async () => {
+  it('opens the entry from its name and explains the marks in the notes, without a star', async () => {
     const { user } = setUp();
     await table('2nd verse');
 
     const bells = () => row(/Five bells/);
-    await user.click(
-      within(bells()).getByRole('button', { name: 'Mark of Five bells over the drowned harbour: Held' }),
-    );
-    expect(await screen.findByRole('dialog')).toHaveTextContent('Ends when you stop singing it');
-    await user.keyboard('{Escape}');
+    expect(within(bells()).queryByRole('button', { name: /^Mark of/ })).not.toBeInTheDocument();
     const note = within(cell(/Five bells/, 'properties')).getByRole('button', { name: 'Held' });
     await user.click(note);
     expect(await screen.findByRole('dialog')).toHaveTextContent('Ends when you stop singing it');
@@ -319,7 +315,7 @@ describe('a table of entries on the character sheet', () => {
     expect(cell(/Five bells/, 'time')).toBeEmptyDOMElement();
     expect(cell(/Five bells/, 'range')).toBeEmptyDOMElement();
     expect(cell(/Five bells/, 'properties')).toBeEmptyDOMElement();
-    expect(within(row(/Five bells/)).queryByRole('button', { name: /^Mark of/ })).not.toBeInTheDocument();
+    expect(within(row(/Five bells/)).queryByRole('button', { name: 'Held' })).not.toBeInTheDocument();
   });
 
   it('shows the range in the measurement system of the reader', async () => {

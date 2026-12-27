@@ -1,19 +1,11 @@
 import { styled } from 'next-yak';
 import { Link } from 'react-router';
 
+import { quietLink } from '@lorewyrm/design-system';
+
 export const EntryTextLink = styled(Link)`
   &[data-quiet] {
-    border-radius: var(--radius-xs);
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-style: dotted;
-    text-decoration-color: var(--muted);
-    text-underline-offset: var(--underline-offset);
-  }
-
-  &[data-quiet]:hover {
-    color: var(--accent-text);
-    text-decoration-color: currentcolor;
+    ${quietLink};
   }
 `;
 
@@ -41,13 +33,6 @@ export const EntryPeekButton = styled.button`
   }
 
   &[data-quiet] {
-    color: inherit;
-    text-decoration-style: dotted;
-    text-decoration-color: var(--muted);
-  }
-
-  &[data-quiet]:hover {
-    color: var(--accent-text);
-    text-decoration-color: currentcolor;
+    ${quietLink};
   }
 `;

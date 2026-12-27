@@ -9,7 +9,6 @@ import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
 import type { ShownAction } from '../actions';
 import { ActionPropertyList } from './action-texts';
-import { ExplainedNames } from './action-texts.styled';
 import { GeneralDetails, GeneralItem, GeneralLabel, GeneralLine, GeneralList } from './general-actions.styled';
 
 function GeneralName({ action }: { action: ShownAction }) {
@@ -59,9 +58,7 @@ export function GeneralActions({ actions }: { actions: ShownAction[] }) {
       <GeneralList aria-labelledby={labelId}>
         {actions.map((action) => (
           <GeneralItem key={action.id}>
-            <ExplainedNames>
-              <GeneralName action={action} />
-            </ExplainedNames>
+            <GeneralName action={action} />
           </GeneralItem>
         ))}
       </GeneralList>

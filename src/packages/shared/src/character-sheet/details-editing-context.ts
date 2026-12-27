@@ -1,22 +1,14 @@
 import { createContext, type RefObject, useContext } from 'react';
 
 import type { DetailGroup } from '../details/detail-groups';
+import type { TextDrafts } from '../details/use-text-drafts';
 import type { ShownDetails } from './sheet-content';
 
 export type BlockedReason = 'openWorkflow' | 'migration' | 'former';
 
-export type DetailDraft = { base: string; text: string };
-
-export type DetailEditor = {
+export type DetailEditor = Omit<TextDrafts, 'save'> & {
   aliases: readonly string[];
-  drafts: ReadonlyMap<string, DetailDraft>;
-  saving: ReadonlySet<string>;
-  focusing: string | null;
-  edit: (fieldId: string, value: string) => void;
-  changeDraft: (fieldId: string, text: string) => void;
-  cancel: (fieldId: string) => void;
   save: (fieldId: string, name: string) => void;
-  focusTaken: () => void;
   openGroup: (sectionId: string) => void;
   offerAliases: () => () => void;
 };

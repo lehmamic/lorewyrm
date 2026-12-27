@@ -6,16 +6,15 @@ import type { CharacterDraft, PluginPack } from '@lorewyrm/plugin-api';
 
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';
-import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import {
   type BlockedReason,
-  type DetailDraft,
   type DetailsEditing,
   DetailsEditingProvider,
 } from '../character-sheet/details-editing-context';
 import { startTabId } from '../character-sheet/sheet-layout';
 import { type DetailChange, detailsOf, storedText } from '../details/changed-details';
 import { detailGroups, editableFacts } from '../details/detail-groups';
+import { useTextDrafts } from '../details/use-text-drafts';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import { useLocale } from '../i18n/locale-provider';
@@ -42,12 +41,6 @@ type DetailChangesProps = {
 
 type AskedGroup = { sectionId: string; origin: Element | null };
 
-function without<T>(map: ReadonlyMap<string, T>, key: string): Map<string, T> {
-  const next = new Map(map);
-  next.delete(key);
-  return next;
-}
-
 export function DetailChanges({
   pack,
   characterId,
@@ -69,11 +62,9 @@ export function DetailChanges({
   const refreshLinks = useRefreshLinks();
   const showUndo = useUndoToast();
   const showError = useErrorToast();
-  const [drafts, setDrafts] = useState<ReadonlyMap<string, DetailDraft>>(new Map());
-  const [saving, setSaving] = useState<ReadonlySet<string>>(new Set());
-  const [focusing, setFocusing] = useState<string | null>(null);
+  const texts = useTextDrafts();
+  const { edit } = texts;
   const [asked, setAsked] = useState<AskedGroup | null>(null);
-  useAnnounceUnsavedInput([...drafts.values()].some(({ base, text }) => base !== text));
   const latestState = useRef(state);
   const latestAliases = useRef(aliases);
   useEffect(() => {
@@ -123,35 +114,13 @@ export function DetailChanges({
     showUndo({ title: t`${name} changed`, onUndo: () => void undo().catch(showError) });
   };
 
-  const save = async (fieldId: string, name: string) => {
-    const draft = drafts.get(fieldId);
-    if (!draft || saving.has(fieldId)) {
-      return;
-    }
-    setSaving((current) => new Set(current).add(fieldId));
-    try {
-      const details = await sendDetails([{ fieldId, text: storedText(draft.text) }]);
-      setDrafts((current) => {
-        const latest = current.get(fieldId);
-        return !latest || latest.text === draft.text
-          ? without(current, fieldId)
-          : new Map(current).set(fieldId, { base: draft.text, text: latest.text });
-      });
+  const save = (fieldId: string, name: string) =>
+    void texts.save(fieldId, async (text) => {
+      const details = await sendDetails([{ fieldId, text: storedText(text) }]);
       offerUndo(name, { details, aliases: null });
-    } catch (error) {
-      showError(error);
-    } finally {
-      setSaving((current) => new Set([...current].filter((id) => id !== fieldId)));
-    }
-  };
+      return true;
+    });
 
-  const edit = useCallback((fieldId: string, value: string) => {
-    setDrafts((current) =>
-      current.has(fieldId) ? current : new Map(current).set(fieldId, { base: value, text: value }),
-    );
-    setFocusing(fieldId);
-  }, []);
-  const focusTaken = useCallback(() => setFocusing(null), []);
   const openGroup = useCallback((sectionId: string) => setAsked({ sectionId, origin: document.activeElement }), []);
 
   const groups = useMemo(() => detailGroups(pack, character), [character, pack]);
@@ -195,23 +164,7 @@ export function DetailChanges({
   }, [character, edit, groups, isOpen, localize, onShowSection, openGroup, pack, t]);
   useRegisterAppCommands(commands);
 
-  const editor = {
-    aliases,
-    drafts,
-    saving,
-    focusing,
-    edit,
-    changeDraft: (fieldId: string, text: string) =>
-      setDrafts((current) => {
-        const draft = current.get(fieldId);
-        return draft ? new Map(current).set(fieldId, { ...draft, text }) : current;
-      }),
-    cancel: (fieldId: string) => setDrafts((current) => without(current, fieldId)),
-    save: (fieldId: string, name: string) => void save(fieldId, name),
-    focusTaken,
-    openGroup,
-    offerAliases: onOffersAliases,
-  };
+  const editor = { ...texts, aliases, save, openGroup, offerAliases: onOffersAliases };
   const editing: DetailsEditing = !viewerCanEdit
     ? { kind: 'readOnly', aliases }
     : blockedReason

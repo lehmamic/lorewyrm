@@ -48,6 +48,7 @@ export const ItemStateControl = styled.div`
     & label {
       min-width: calc(var(--space-12) - var(--space-1));
       min-height: calc(var(--space-12) - var(--space-1));
+      padding-inline-start: var(--space-1);
     }
   }
 `;

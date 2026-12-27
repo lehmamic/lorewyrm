@@ -379,7 +379,7 @@ click option "Ember key"
 see switch ="Bonded: Ember key"
 text region "Bonds" /0 of 2/
 text region "Bonds" "A new bond takes a night's rest."
-above region "Bonds" table "Other possessions"
+above region "Bonds" region "Other possessions"
 disabled switch ="Bonded: Ember key"
 text region "Bonds" /Needs the drilled Long saw or a bond to the Ember ring\./
 settle
@@ -406,7 +406,7 @@ text region "Abilities" /Guard\s*13/
 gone text "Bonded, but not equipped"
 text row /Ember ring[\s\S]*Bonded/ /Ember ring/
 settle
-refused "two of the same thing" graphql mutation($patch: String!) { changeCharacterPlay(input: { id: "<nell>", patch: $patch }) { errors { ... on Error { message } } } } variables {"patch":"{\"inventory\":{\"wear-ember-ring-2\":{\"states\":{\"bonded\":true}}}}"}
+refused "two of the same thing" graphql mutation($patch: String!) { changeCharacterPlay(input: { id: "<nell>", patch: $patch }) { errors { ... on Error { message } } } } variables {"patch":"{\"inventory\":{\"wear-ember-ring-2\":{\"entry\":\"cinder-watch:wear:ember-ring\",\"quantity\":1,\"states\":{\"bonded\":true}}}}"}
 click switch ="Bonded: Watch horn"
 checked switch ="Bonded: Watch horn"
 text region "Bonds" /2 of 2/
@@ -423,7 +423,9 @@ text region "Abilities" /Guard\s*13/
 graphql { character(id: "<nell>") { play } }
 answer /states/
 lacks "stateLocks"
-mcp get_character {"characterId":"<nell>"}
+mcp list_my_characters
+keep nellPlain "Nell Ashby" id
+mcp get_character {"characterId":"<nellPlain>"}
 answer /stateLocks/
 answer /bonded/
 ```
@@ -556,7 +558,8 @@ shot print-bonds
 
 ## Gotchas
 
-- The ids in the calls to the server (`wear-ember-ring-2`) are the ones the app gives new items, so the blocks of the states run in their order.
+- The ids in the calls to the server (`gear-ember-key-1`) are the ones the app gives new items. Two equal rings are one item with quantity 2, so the
+  refusal of a second bond sends another ring.
 - Names get `, 1 of 2` only where there are copies, so `="Equip Brass cap"` is the one cap that is left after a removal.
 - A weight depends on the measurement system of the person, which follows the language only until they choose one. Other journeys choose one for the
   same person, so this one chooses its own before it looks at a weight.

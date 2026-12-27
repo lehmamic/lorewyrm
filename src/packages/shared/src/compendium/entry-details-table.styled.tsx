@@ -20,6 +20,10 @@ export const DetailsTableRoot = styled(Table)`
     padding-right: 0;
   }
 
+  & th[data-column='sort'] {
+    width: var(--space-10);
+  }
+
   & th[data-column='before'] {
     width: calc(var(--space-12) + var(--space-4));
   }
@@ -103,6 +107,10 @@ export const DetailsCell = styled(TableCell)`
       min-height: calc(var(--space-12) - var(--space-1));
     }
 
+    &[data-column='sort'] button {
+      min-width: var(--space-8);
+    }
+
     &[data-column='before'] button {
       min-width: 0;
       min-height: 0;
@@ -121,6 +129,13 @@ export const DetailsCell = styled(TableCell)`
 
     &:empty {
       display: none;
+    }
+
+    &[data-column='sort'] {
+      display: block;
+      flex: none;
+      order: 0;
+      width: var(--space-8);
     }
 
     &[data-column='before'] {

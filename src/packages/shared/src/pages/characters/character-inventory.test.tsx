@@ -23,11 +23,20 @@ const thing = (type: string, slug: string, name: string, tags: string[], data: o
 
 const crowns = (amount: number) => ({ amount, currency: 'crown' });
 
+// The part reed-net is not in the pack of the plugin, only a content pack can bring it.
+function kit(slug: string, name: string, parts: Record<string, number>): Entry {
+  const contents = Object.entries(parts).map(([part, quantity]) => ({ entry: `dnd-2024:item:${part}`, quantity }));
+  return { ...thing('item', slug, name, [], {}), contents };
+}
+
 const things = [
   thing('armor', 'reed-coat', 'Reed Coat', ['light'], { weight: 8, price: crowns(5), guard: 11 }),
   thing('armor', 'oak-vest', 'Oak Vest', [], { weight: 20, price: crowns(30) }),
   thing('weapon', 'eel-hook', 'Eel Hook', [], { weight: 0.5, price: crowns(2) }),
   thing('item', 'tallow', 'Tallow Candle', [], { weight: 1 }),
+  thing('item', 'wick', 'Lamp Wick', [], {}),
+  kit('roof-kit', 'Roof Kit', { tallow: 2, wick: 5 }),
+  kit('sunk-kit', 'Sunk Kit', { tallow: 1, 'reed-net': 1 }),
 ];
 
 const price = {
@@ -125,11 +134,12 @@ type Options = {
   lockedOptions?: object[];
   compendium?: EntryFixture[];
   bonds?: Bonds;
+  order?: string[];
 };
 
 function setUp(
   inventory: Inventory,
-  { search = '', hasDetails = true, compendium = [], lockedOptions, bonds, ...viewer }: Options = {},
+  { search = '', hasDetails = true, compendium = [], lockedOptions, bonds, order, ...viewer }: Options = {},
 ) {
   const rulePlugin = rulePluginFixture(bundle(hasDetails, bonds !== undefined));
   const stats = statsOf(inventory, bonds);
@@ -139,7 +149,7 @@ function setUp(
       status: 'ACTIVE',
       state: JSON.stringify(hero),
       draft: null,
-      play: JSON.stringify({ inventory }),
+      play: JSON.stringify({ inventory, inventoryOrder: order }),
       calculation: {
         __typename: 'CharacterCalculation',
         pluginVersion: JSON.parse(rulePlugin.manifest).version as string,
@@ -171,11 +181,13 @@ function setUp(
       onMutation,
     }),
   });
-  const stored = () => (JSON.parse(characters[0]!.play!) as CharacterPlay).inventory!;
+  const play = () => JSON.parse(characters[0]!.play!) as CharacterPlay;
+  const stored = () => play().inventory!;
+  const storedOrder = () => play().inventoryOrder;
   const change = (patch: PlayPatch) => {
     characters[0]!.play = JSON.stringify(mergePatch(JSON.parse(characters[0]!.play!) as CharacterPlay, patch));
   };
-  return { ...app, user: userEvent.setup(), calls, stored, change };
+  return { ...app, user: userEvent.setup(), calls, stored, storedOrder, change };
 }
 
 const equipment = () => screen.findByRole('table', { name: 'Equipment' });
@@ -328,7 +340,7 @@ describe('The inventory of the character sheet', () => {
   it('shows the details of the entries, the carried weight and no column without content', async () => {
     setUp({ coats: of('reed-coat'), candles: of('tallow', 3), coin: { name: 'Lucky coin', quantity: 1 } });
     const table = await equipment();
-    const all = ['Active', 'Name', 'Weight', 'Quantity', 'Price', 'Notes', 'Actions'];
+    const all = ['Order', 'Active', 'Name', 'Weight', 'Quantity', 'Price', 'Notes', 'Actions'];
 
     expect(columns(table)).toEqual(all);
     expect(columns(screen.getByRole('table', { name: 'Other possessions' }))).toEqual(all);
@@ -625,5 +637,181 @@ describe('The item state in the inventory', () => {
     expect(bondSwitch('Tallow Candle')).toBeDisabled();
     expect(bondSwitch('Tallow Candle')).toHaveAccessibleDescription(text);
     expect(screen.getByRole('button', { name: 'Remove Reed Coat' })).toBeEnabled();
+  });
+});
+
+const mixed: Inventory = {
+  coats: of('reed-coat', 2),
+  candles: of('tallow', 3),
+  coin: { name: 'Lucky coin', quantity: 1 },
+  vest: of('oak-vest'),
+};
+
+const namesIn = async (table: string) => rowNames(await screen.findByRole('table', { name: table }));
+const handle = (name: string) => screen.getByRole('button', { name: `Move ${name}` });
+const handles = () => screen.queryAllByRole('button', { name: /^Move / });
+
+describe('The order of the inventory', () => {
+  it('moves all copies of an item with the arrow keys, saves the ids and announces the position', async () => {
+    const { user, stored, storedOrder, container } = setUp(mixed);
+    await equipment();
+    expect(handles().map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Move Reed Coat',
+      'Move Tallow Candle',
+      'Move Oak Vest',
+    ]);
+    await expectNoAxeViolations(container);
+
+    handle('Reed Coat').focus();
+    await user.keyboard('{ArrowDown}');
+
+    expect(await namesIn('Equipment')).toEqual([
+      'Tallow Candle',
+      'Reed CoatLight armor',
+      'Reed CoatLight armor',
+      'Oak Vest',
+    ]);
+    expect(handle('Reed Coat')).toHaveFocus();
+    expect(screen.getByText('Reed Coat moved to position 2 of 3')).toHaveAttribute('aria-live', 'polite');
+    await waitFor(() => expect(storedOrder()).toEqual(['candles', 'coats', 'coin', 'vest']));
+    expect(stored()).toEqual(mixed);
+
+    await user.keyboard('{ArrowDown}');
+    await waitFor(() => expect(storedOrder()).toEqual(['candles', 'vest', 'coin', 'coats']));
+    expect(handle('Reed Coat')).toHaveFocus();
+  });
+
+  it('moves one of two stacks of the same item through the menu and keeps the focus on it', async () => {
+    const { user, storedOrder } = setUp({ first: of('tallow', 2), second: of('tallow', 7) });
+    await equipment();
+
+    handle('Tallow Candle, 1 of 2').focus();
+    await user.keyboard('{Enter}');
+    await user.click(screen.getByRole('menuitem', { name: 'Move to bottom' }));
+
+    await waitFor(() => expect(storedOrder()).toEqual(['second', 'first']));
+    await waitFor(() => expect(handle('Tallow Candle, 2 of 2')).toHaveFocus());
+    expect(screen.getByRole('spinbutton', { name: 'Quantity of Tallow Candle, 2 of 2' })).toHaveValue('2');
+  });
+
+  it('shows the stored order and keeps it through equipping and a new quantity, new items last', async () => {
+    const { user, storedOrder } = setUp(mixed, { order: ['vest', 'candles', 'gone', 'coats'] });
+    await equipment();
+    const ordered = ['Oak Vest', 'Tallow Candle', 'Reed CoatLight armor', 'Reed CoatLight armor'];
+    expect(await namesIn('Equipment')).toEqual(ordered);
+
+    await user.click(switchOf('Reed Coat, 2 of 2'));
+    await user.click(screen.getByRole('button', { name: 'One Tallow Candle more' }));
+    await user.click(screen.getByRole('button', { name: 'Add an item' }));
+    await user.click(await screen.findByRole('option', { name: /Eel Hook/ }));
+
+    await waitFor(async () => expect(await namesIn('Equipment')).toEqual([...ordered, 'Eel Hook']));
+    expect(storedOrder()!.slice(0, 2)).toEqual(['vest', 'candles']);
+  });
+
+  it('has no handle and no column for someone who cannot edit, but shows the order', async () => {
+    setUp(mixed, { order: ['vest'], viewerCanEdit: false });
+    const table = await equipment();
+
+    expect(rowNames(table)[0]).toBe('Oak Vest');
+    expect(handles()).toEqual([]);
+    expect(columns(table)).not.toContain('Order');
+  });
+
+  it('has no handle during a search', async () => {
+    const { user } = setUp(mixed);
+    await equipment();
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search items' }), 'coat');
+
+    await waitFor(() => expect(handles()).toEqual([]));
+    expect(columns(await equipment())).not.toContain('Order');
+  });
+
+  it('still moves while the character is locked', async () => {
+    const { user, storedOrder } = setUp(mixed, { lockedOptions: [lockedClass] });
+    await equipment();
+
+    handle('Oak Vest').focus();
+    await user.keyboard('{ArrowUp}');
+
+    await waitFor(() => expect(storedOrder()).toEqual(['coats', 'vest', 'coin', 'candles']));
+  });
+});
+
+const lockedClass = {
+  __typename: 'LockedOption',
+  entryId: 'dnd-2024:class:fighter',
+  name: 'Fighter',
+  books: ['Sample Handbook'],
+  isChosen: true,
+  isItem: false,
+};
+
+const unpack = (name: string) => screen.getByRole('button', { name: `Unpack ${name}` });
+const unavailable = 'A part of it is not available to you.';
+
+describe('Unpacking in the inventory', () => {
+  it('replaces one pack by its parts, adds to what is carried and takes it back with undo', async () => {
+    const before = { kits: of('roof-kit', 2), candles: of('tallow', 3) };
+    const { user, stored } = setUp(before);
+    await equipment();
+
+    await user.click(unpack('Roof Kit'));
+    const toast = (await screen.findByText('Unpacked Roof Kit')).closest('li')!;
+
+    await waitFor(() =>
+      expect(stored()).toEqual({
+        kits: of('roof-kit'),
+        candles: of('tallow', 5),
+        'item-wick-1': of('wick', 5),
+      }),
+    );
+    expect(await namesIn('Equipment')).toEqual(['Roof KitUnpack', 'Tallow Candle', 'Lamp Wick']);
+    expect(unpack('Roof Kit')).toHaveFocus();
+
+    await user.click(screen.getByRole('button', { name: 'One Tallow Candle more' }));
+    await user.click(within(toast).getByRole('button', { name: /Undo/ }));
+
+    await waitFor(() => expect(stored()).toEqual({ kits: of('roof-kit', 2), candles: of('tallow', 4) }));
+  });
+
+  it('waits for a part of a content pack instead of calling it missing', async () => {
+    const net = entryFixture({ id: 'dnd-2024:item:reed-net', type: 'item', name: 'Reed Net' });
+    const { user, stored } = setUp({ kit: of('sunk-kit') }, { compendium: [net] });
+    await equipment();
+
+    expect(screen.queryByText(unavailable)).not.toBeInTheDocument();
+    await waitFor(() => expect(unpack('Sunk Kit')).toBeEnabled());
+    await user.click(unpack('Sunk Kit'));
+
+    await waitFor(() => expect(Object.keys(stored())).toEqual(['item-tallow-1', 'item-reed-net-1']));
+  });
+
+  it.each([
+    ['nobody has it', []],
+    [
+      'its book is closed',
+      [entryFixture({ id: 'dnd-2024:item:reed-net', type: 'item', name: 'Reed Net', restricted: true })],
+    ],
+  ])('cannot unpack when %s and says why', async (_, compendium) => {
+    const { container } = setUp({ kit: of('sunk-kit') }, { compendium });
+    await equipment();
+
+    expect(await screen.findByText(unavailable)).toBeVisible();
+    expect(unpack('Sunk Kit')).toBeDisabled();
+    expect(unpack('Sunk Kit')).toHaveAccessibleDescription(unavailable);
+    await expectNoAxeViolations(container);
+  });
+
+  it('does not unpack while the character is locked and shows someone who cannot edit no button', async () => {
+    const { unmount } = setUp({ kit: of('roof-kit') }, { lockedOptions: [lockedClass] });
+    await equipment();
+    expect(unpack('Roof Kit')).toBeDisabled();
+    unmount();
+
+    setUp({ kit: of('roof-kit') }, { viewerCanEdit: false });
+    await equipment();
+    expect(screen.queryByRole('button', { name: /^Unpack/ })).not.toBeInTheDocument();
   });
 });

@@ -2,6 +2,7 @@ import {
   type Entry,
   type EntryFilter,
   type FindEntry,
+  isEntryId,
   matchesFilter,
   type PluginPack,
   type ReplacedIds,
@@ -26,11 +27,6 @@ export type RuleEntries = RuleEntrySource & {
   subscribe: (listener: () => void) => () => void;
   findEntry: () => FindEntry;
 };
-
-const entryIdPattern = /^[a-z0-9]+(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*){2}$/;
-
-// The server refuses a whole request when one id in it is not valid, and its own rule engine skips such ids.
-const isEntryId = (id: string) => id.length <= 200 && entryIdPattern.test(id);
 
 const identify = ({ entry, replacedIds }: RuleEntry) => ({ id: entry.id, replacedIds });
 
@@ -72,6 +68,7 @@ export function createRuleEntries(
   }
 
   async function load(ids: readonly string[]) {
+    // The server refuses a whole request when one id in it is not valid, and its own rule engine skips such ids.
     const wanted = [...new Set(ids.map(currentId))].filter(isEntryId);
     const missing = wanted.filter((id) => !known.has(id) && !loading.has(id));
     if (missing.length > 0) {

@@ -13,7 +13,7 @@ npx lorewyrm --help
 | Command | What it does |
 |---|---|
 | `lorewyrm plugin build <folder…>` | Checks manifest, pack and golden cases and writes the package to `dist/` |
-| `lorewyrm plugin test <folder…>` | Builds, runs the cases in `golden.json` and migrates the characters in `migrations/fixtures/`. It knows the entries of `compendium/` |
+| `lorewyrm plugin test <folder…>` | Builds, runs the cases in `golden.json` and migrates the characters in `migrations/fixtures/`. It knows the entries of `compendium/` and fails when the plugin asks for an id that is no entry id |
 | `lorewyrm plugin release <folder…>` | Tests and writes the character snapshots of the version in `manifest.json`. Uploads nothing |
 | `lorewyrm plugin dev [folder] [--target local] [--inspect]` | Builds and tests again after every change. With `--target local` it also uploads each green build to the local server, with `--inspect` it writes the report of `inspect` |
 | `lorewyrm plugin preview [folder] [options]` | Shows the [character sheet](#preview-the-character-sheet) of the plugin in the browser, or writes pictures of it |

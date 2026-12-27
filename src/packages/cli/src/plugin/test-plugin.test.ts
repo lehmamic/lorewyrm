@@ -39,6 +39,28 @@ describe('testPlugin', () => {
     expect(error.match(/^- mausritter \/ /gm)).toHaveLength(2);
   });
 
+  it.each([
+    ['a golden case', () => undefined, /^- mausritter \/ [^/]+: INVALID_ENTRY_ID: .*"owned"/m],
+    [
+      'a character of an earlier release',
+      (plugin: string) => {
+        editJson<Cases>(join(plugin, 'golden.json'), (cases) => cases.splice(0));
+        writeSnapshot(plugin, '0.2.0', 'pip');
+      },
+      /^- mausritter \/ 0\.2\.0\/pip: deriveStats: INVALID_ENTRY_ID: .*"owned"/m,
+    ],
+  ])('refuses an id that is no entry id in %s', async (_, prepare, message) => {
+    const plugin = copyOfMausritter();
+    const source = join(plugin, 'src/system.ts');
+    const system = readFileSync(source, 'utf8');
+    const changed = system.replace(/(deriveStats[^{]*\{)/, "$1\n    host.entries.get('owned');");
+    expect(changed).not.toBe(system);
+    writeFileSync(source, changed);
+    prepare(plugin);
+
+    await expect(testPlugin(plugin)).rejects.toThrow(message);
+  });
+
   it('migrates the snapshots of every release', async () => {
     const plugin = copyOfMausritter();
     writeSnapshot(plugin, '0.2.0', 'pip');

@@ -1,3 +1,4 @@
+import { isEntryId } from '../entry-id.ts';
 import { createScriptHost, type HostScripts, hostScripts } from '../host/index.ts';
 import type { HostApiV1, PluginBundle } from '../v1/contract.ts';
 import type { Entry, PluginOperation } from '../v1/schema-types.ts';
@@ -7,6 +8,7 @@ export type FakeHostOptions = {
   entries?: Entry[];
   compendium?: readonly Entry[];
   extraShims?: string[];
+  refusesInvalidIds?: boolean;
 };
 
 export type CallOptions = { seed?: number; locale?: string; findEntry?: (id: string) => Entry | null };
@@ -27,6 +29,11 @@ export function createFakeHost(options: FakeHostOptions = {}): FakeHost {
   let current: string | null = null;
   let findEntry: CallOptions['findEntry'];
   const host = createScriptHost(scriptsWith(options.extraShims), (id) => {
+    if (options.refusesInvalidIds && !isEntryId(id)) {
+      throw new Error(
+        `INVALID_ENTRY_ID: the plugin asked for the entry "${id}", which is no entry id (<system>:<type>:<slug>). Check the id before host.entries.get().`,
+      );
+    }
     if (findEntry) {
       const entry = findEntry(id);
       return entry ? JSON.stringify(entry) : null;

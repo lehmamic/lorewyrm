@@ -32,6 +32,7 @@ const pack = {
     packed('x:spell:reed', 'Reed Song', 'A tune of the marsh.'),
     packed('x:spell:hidden', 'Hidden Verse', 'An old text.'),
     packed('x:spell:echo', 'Echo Song', 'Echo Song repeats Reed Song.'),
+    packed('x:spell:ranged', 'Far Song', '**Range:** Far away\n\nA tune over the hills.'),
     { id: 'x:spell:bare', type: 'spell', name: { en: 'Bare Rune' } } as Entry,
     { id: 'x:spell:plain', type: 'spell', name: { en: 'Plain Rune' }, replaces: ['x:spell:old-plain'] } as Entry,
     { ...packed('x:spell:tide', 'Tide Call', 'Calls the water.'), replaces: ['x:spell:former'] },
@@ -191,6 +192,16 @@ describe('EntryName', () => {
     await user.hover(screen.getByRole('button', { name: 'Reed Song' }));
 
     expect(await screen.findByText('A tune of the marsh.')).toBeInTheDocument();
+  });
+
+  it('keeps the facts of an entry that only the pack knows', async () => {
+    const { user } = await setUp(<EntryName entryId="x:spell:ranged">Far Song</EntryName>);
+
+    await user.hover(screen.getByRole('button', { name: 'Far Song' }));
+
+    expect(await screen.findByText('A tune over the hills.')).toBeInTheDocument();
+    expect(screen.getByRole('term')).toHaveTextContent('Range');
+    expect(screen.getByRole('definition')).toHaveTextContent('Far away');
   });
 
   describe('without a text and facets', () => {

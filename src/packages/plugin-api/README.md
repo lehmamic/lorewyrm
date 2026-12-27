@@ -128,7 +128,7 @@ always shows the description.
 
 - It follows the text like the description: a variant shows only its own `summary`, never the one of the entry, and a locked entry shows none.
 - A content pack gives it in every language of the pack, or lists the language in `untranslated`.
-- Name `1.35` in `manifest.json` when a fixed option or a print layout of your plugin uses it.
+- Name `1.35` in `manifest.json` when your plugin uses `summary` or `summaries` anywhere. An older server refuses the package otherwise with a schema error.
 
 ## Rule options and additions
 

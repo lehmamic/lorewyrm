@@ -491,7 +491,7 @@ answer /guard\\":11/
 ```
 
 - **A resting pointer** opens no card. In this window the menu item lies over the option "Ash lance", so its name appears under the pointer. One
-  Escape closes the dialog, and a move over the name shows its card.
+  Escape closes the dialog, and a move over the name shows its card. The option shows the short text too, only the card names the type "Tool".
 
 ```steps player
 size 1280 800
@@ -500,14 +500,15 @@ click button ="Change Drilled tools"
 see dialog "Change Drilled tools"
 settle
 settle
-gone text /A relic of the first watch/
+see in dialog "Change Drilled tools" text /A relic of the first watch/
+gone text ="Tool"
 press "Escape"
 gone dialog "Change Drilled tools"
 click button ="Change Drilled tools"
 hover in dialog "Change Drilled tools" text ="Ash lance"
-see text /A relic of the first watch/
+see text ="Tool"
 press "Escape"
-gone text /A relic of the first watch/
+gone text ="Tool"
 press "Escape"
 gone dialog "Change Drilled tools"
 size 1440 900

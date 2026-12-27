@@ -105,11 +105,17 @@ function PackSummary({ entry, head }: { entry: Entry; head: ReactNode }) {
   const measures = useMeasures();
   const localize = useLocalize();
   const short = ruleShortTextOf(entry, localize, measures.text);
+  const description = entry.description ? localize(entry.description) : '';
+  const facts = splitDescription(description, { dropTables: true })
+    .facts.slice(0, maximumFacts)
+    .map(({ label, value }) => ({ label, value: measures.text(value) }));
 
   return (
     <SummaryRoot>
       {head}
-      {short ? <SummaryText>{short}</SummaryText> : <OpenEntryWithoutText id={entry.id} maximumFacts={maximumFacts} />}
+      <EntryFacts facts={facts} />
+      {short && <SummaryText>{short}</SummaryText>}
+      {!short && facts.length === 0 && <OpenEntryWithoutText id={entry.id} maximumFacts={maximumFacts} />}
     </SummaryRoot>
   );
 }

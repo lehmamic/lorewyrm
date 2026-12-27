@@ -78,8 +78,8 @@ export const EntryTableCell = styled(TableCell)`
       border: 0;
     }
 
-    &:empty {
-      display: none;
+    &&:empty {
+      padding-block: 0;
     }
 
     &[data-column='name'] {

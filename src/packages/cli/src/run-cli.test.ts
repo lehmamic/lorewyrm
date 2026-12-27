@@ -3,11 +3,19 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
-import type { PluginPack } from '@lorewyrm/plugin-api';
+import type { ContentPack, Entry, PluginPack } from '@lorewyrm/plugin-api';
 
 import packageJson from '../package.json' with { type: 'json' };
 import { runCli } from './run-cli.ts';
-import { contentPack, copyOfMausritter, editJson, entry, temporaryFolder, writePack } from './test/fixtures.ts';
+import {
+  contentPack,
+  copyOfMausritter,
+  copyOfMausritterThatNeedsADescription,
+  editJson,
+  entry,
+  temporaryFolder,
+  writePack,
+} from './test/fixtures.ts';
 
 let log: MockInstance<typeof console.log>;
 let error: MockInstance<typeof console.error>;
@@ -126,7 +134,7 @@ describe('runCli', () => {
     expect(error).not.toHaveBeenCalled();
   });
 
-  it('counts every entry of a plugin and takes the texts of its compendium first', async () => {
+  it('counts every entry of a plugin without texts', async () => {
     const plugin = copyOfMausritter();
     const file = join(plugin, 'pack.json');
     const ids = (JSON.parse(readFileSync(file, 'utf8')) as PluginPack).entries.map(({ id }) => id);
@@ -144,6 +152,23 @@ describe('runCli', () => {
     });
     expect(await runCli(['plugin', 'build', plugin])).toBe(0);
     expect(error).not.toHaveBeenCalled();
+  });
+
+  it('takes the texts of the compendium of a plugin before those of its pack.json', async () => {
+    const plugin = copyOfMausritterThatNeedsADescription();
+    const spear = 'mausritter:item:twig-spear';
+    const summarize = (entries: Entry[], isSummarized: (id: string) => boolean) => {
+      for (const item of entries) {
+        item.summary = isSummarized(item.id) ? { en: 'Short.', de: 'Kurz.' } : undefined;
+      }
+    };
+    editJson<PluginPack>(join(plugin, 'pack.json'), ({ entries }) => summarize(entries, () => true));
+    editJson<ContentPack>(join(plugin, 'compendium/mausritter-sample/pack.json'), ({ entries }) =>
+      summarize(entries, (id) => id !== spear),
+    );
+
+    expect(await runCli(['plugin', 'build', plugin])).toBe(0);
+    expect(printed(error)).toContain(`Warning: 1 entry has no summary (${spear})`);
   });
 
   it('writes the report of a package', async () => {

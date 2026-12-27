@@ -9,15 +9,17 @@ import type { StepOption } from './step-option';
 
 export function toStepOption(
   found: RuleEntry,
-  description: OptionDescription | undefined,
+  description: OptionDescription | null,
   image: string | undefined,
   localize: Localize,
   convert: Measures['text'],
 ): StepOption {
+  // Why: null means that the plugin has not answered yet, and its subtitle would replace the short text.
+  const text = description && (description.subtitle || ruleShortTextOf(found.entry, localize, convert));
   return {
     id: found.entry.id,
     label: localize(found.entry.name),
-    description: textParts(description?.subtitle || (ruleShortTextOf(found.entry, localize, convert) ?? undefined)),
+    description: textParts(text ?? undefined),
     group: description?.group,
     image,
     entryId: found.entry.id,

@@ -28,9 +28,9 @@ export function useUndoableSheetPlay({ values, isFrozen, save, changeCurrent }: 
         onSaved,
         onUndone,
       }: UndoableChange) =>
-        void save(patch).then((isSaved) => {
+        save(patch).then((isSaved) => {
           if (!isSaved) {
-            return;
+            return false;
           }
           onSaved?.();
           showUndo({
@@ -45,6 +45,7 @@ export function useUndoableSheetPlay({ values, isFrozen, save, changeCurrent }: 
               }
             },
           });
+          return true;
         }),
     }),
     [changeCurrent, isFrozen, save, showUndo, values],

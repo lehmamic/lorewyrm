@@ -10,6 +10,7 @@ import { TextWidget } from '../character-sheet/widgets/text-widget';
 import type { WidgetProps } from '../character-sheet/widgets/widget-props';
 import { CompendiumPeek } from '../compendium/compendium-peek';
 import { CompendiumPeekContext } from '../compendium/compendium-peek-context';
+import { LootList } from '../loot/loot-list';
 import type { PluginHost } from '../rule-engine/plugin-host';
 import { createRuleEntries, type RuleEntryLoader } from '../rule-engine/rule-entries/create-rule-entries';
 import { RuleEntriesContext } from '../rule-engine/rule-entries/rule-entries-context';
@@ -145,6 +146,32 @@ describe('EntryName', () => {
     });
 
     expect(queries()).not.toContain('entrySummaryCompendiumQuery');
+  });
+
+  it.each([
+    ['its summary', { summary: 'A spark.', summaryLanguage: 'en' }, 'A spark.'],
+    ['the start of its description without a summary', {}, 'You hurl a mote of fire.'],
+    ['its summary next to facts alone', { description: '**Range** 60 ft', summary: 'A spark.' }, 'A spark.'],
+  ])('shows on the card %s', async (_, texts, shown) => {
+    const { user } = await setUp(name, { entry: { ...emberDart, ...texts } });
+
+    await user.hover(screen.getByRole('button', { name: 'Ember Dart' }));
+
+    expect(await screen.findByText(shown)).toBeInTheDocument();
+    if (shown === 'A spark.') {
+      expect(screen.queryByText(/You hurl/)).not.toBeInTheDocument();
+    }
+  });
+
+  it('shows the same card for an entry in loot', async () => {
+    const { user } = await setUp(
+      <LootList items={[{ key: 'a', entryId: emberDart.id, name: 'Ember Dart', text: null, rarity: null }]} />,
+      { entry: { ...emberDart, summary: 'A spark.' } },
+    );
+
+    await user.hover(screen.getByRole('button', { name: 'Ember Dart' }));
+
+    expect(await screen.findByText('A spark.')).toBeInTheDocument();
   });
 
   it('shows only the name of a closed entry', async () => {

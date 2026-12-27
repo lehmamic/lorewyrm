@@ -4,24 +4,24 @@ import type { MouseEvent } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
-import {
-  ControlSize,
-  IconButton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  VisuallyHidden,
-} from '@lorewyrm/design-system';
+import { ControlSize, IconButton, Table, TableHead, TableRow, VisuallyHidden } from '@lorewyrm/design-system';
 
 import { useMeasures } from '../measures/use-measures';
 import { compendiumEntryPath } from '../routing/app-path';
 import type { compendiumEntryTable_entry$key } from './__generated__/compendiumEntryTable_entry.graphql';
-import { EntryNameCell, EntryNameLink } from './compendium-entry-table.styled';
+import {
+  EntryNameCell,
+  EntryNameLink,
+  EntryShortText,
+  EntryTableArea,
+  EntryTableBody,
+  EntryTableCell,
+  EntryTableHead,
+  EntryTableRow,
+} from './compendium-entry-table.styled';
 import { useCompendiumPeek } from './compendium-peek-context';
 import { EntryRarityBadge, EntryRarityName } from './entry-rarity';
+import { shortTextOf } from './short-text';
 import { useEntryTypeLabels } from './use-entry-type-labels';
 
 type RowProps = {
@@ -42,6 +42,9 @@ function EntryRow({ entry: entryKey, campaignId, showType }: RowProps) {
         type
         name
         language
+        description
+        summary
+        summaryLanguage
         rarity {
           level
           name
@@ -55,6 +58,7 @@ function EntryRow({ entry: entryKey, campaignId, showType }: RowProps) {
     entryKey,
   );
   const name = entry.name;
+  const short = shortTextOf(entry, measures.text);
 
   const openPeek = (event: MouseEvent<HTMLTableRowElement>) => {
     if (!(event.target as HTMLElement).closest('a, button')) {
@@ -63,8 +67,8 @@ function EntryRow({ entry: entryKey, campaignId, showType }: RowProps) {
   };
 
   return (
-    <TableRow interactive onClick={openPeek}>
-      <TableCell>
+    <EntryTableRow interactive onClick={openPeek}>
+      <EntryTableCell data-column="name">
         <EntryNameCell>
           <EntryNameLink>
             <Link to={compendiumEntryPath(campaignId, entry.id)}>
@@ -73,14 +77,15 @@ function EntryRow({ entry: entryKey, campaignId, showType }: RowProps) {
           </EntryNameLink>
           <EntryRarityBadge rarity={entry.rarity} />
         </EntryNameCell>
-      </TableCell>
-      {showType && <TableCell>{typeLabel(entry.type)}</TableCell>}
-      <TableCell>
+        {short && <EntryShortText>{short}</EntryShortText>}
+      </EntryTableCell>
+      {showType && <EntryTableCell data-column="type">{typeLabel(entry.type)}</EntryTableCell>}
+      <EntryTableCell data-column="details">
         {entry.facets
           .map((facet) => facet.values.map((value) => measures.text(value, entry.language)).join(', '))
           .join(' \u00b7 ')}
-      </TableCell>
-      <TableCell numeric>
+      </EntryTableCell>
+      <EntryTableCell data-column="peek" numeric>
         <IconButton
           label={t`Peek at ${name}`}
           icon={<PanelRightOpen aria-hidden />}
@@ -88,8 +93,8 @@ function EntryRow({ entry: entryKey, campaignId, showType }: RowProps) {
           tooltip={false}
           onClick={() => peek?.open(entry.id)}
         />
-      </TableCell>
-    </TableRow>
+      </EntryTableCell>
+    </EntryTableRow>
   );
 }
 
@@ -103,22 +108,24 @@ export function CompendiumEntryTable({ entries, campaignId, showType }: Compendi
   const { t } = useLingui();
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{t`Name`}</TableHead>
-          {showType && <TableHead>{t`Type`}</TableHead>}
-          <TableHead>{t`Details`}</TableHead>
-          <TableHead>
-            <VisuallyHidden>{t`Peek`}</VisuallyHidden>
-          </TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {entries.map((entry) => (
-          <EntryRow key={entry.id} entry={entry} campaignId={campaignId} showType={showType} />
-        ))}
-      </TableBody>
-    </Table>
+    <EntryTableArea>
+      <Table>
+        <EntryTableHead>
+          <TableRow>
+            <TableHead>{t`Name`}</TableHead>
+            {showType && <TableHead>{t`Type`}</TableHead>}
+            <TableHead>{t`Details`}</TableHead>
+            <TableHead>
+              <VisuallyHidden>{t`Peek`}</VisuallyHidden>
+            </TableHead>
+          </TableRow>
+        </EntryTableHead>
+        <EntryTableBody>
+          {entries.map((entry) => (
+            <EntryRow key={entry.id} entry={entry} campaignId={campaignId} showType={showType} />
+          ))}
+        </EntryTableBody>
+      </Table>
+    </EntryTableArea>
   );
 }

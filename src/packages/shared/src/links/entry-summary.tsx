@@ -8,6 +8,7 @@ import { CharacterFacts } from '../characters/character-facts';
 import { CharacterStatusBadge } from '../characters/character-status-badge';
 import { useBookArguments } from '../compendium/book-scope';
 import { EntryFacts } from '../compendium/entry-facts';
+import { ruleShortTextOf, shortTextOf } from '../compendium/short-text';
 import { splitDescription } from '../compendium/split-description';
 import { useLocale } from '../i18n/locale-provider';
 import { useMeasures } from '../measures/use-measures';
@@ -103,15 +104,12 @@ function StatblockSummaryBody({ id }: SummaryProps) {
 function PackSummary({ entry, head }: { entry: Entry; head: ReactNode }) {
   const measures = useMeasures();
   const localize = useLocalize();
+  const short = ruleShortTextOf(entry, localize, measures.text);
 
   return (
     <SummaryRoot>
       {head}
-      {entry.description ? (
-        <SummaryText>{excerptOf(measures.text(localize(entry.description)))}</SummaryText>
-      ) : (
-        <OpenEntryWithoutText id={entry.id} maximumFacts={maximumFacts} />
-      )}
+      {short ? <SummaryText>{short}</SummaryText> : <OpenEntryWithoutText id={entry.id} maximumFacts={maximumFacts} />}
     </SummaryRoot>
   );
 }
@@ -140,6 +138,8 @@ function CompendiumSummary({ id, campaignId, head }: SummaryProps & { head: Reac
           restricted
           language
           description
+          summary
+          summaryLanguage
           theme
           facets {
             label
@@ -167,7 +167,8 @@ function CompendiumSummary({ id, campaignId, head }: SummaryProps & { head: Reac
   }
 
   const text = (value: string) => measures.text(value, entry.language);
-  const { subtitle, facts, body } = splitDescription(entry.description ?? '', { dropTables: true });
+  const { subtitle, facts } = splitDescription(entry.description ?? '', { dropTables: true });
+  const short = shortTextOf(entry, measures.text);
   const facets = entry.facets.map(({ label, values }) => ({ label, value: values.join(', ') }));
   const shown = (facts.length > 0 ? facts : facets).slice(0, maximumFacts).map(({ label, value }) => ({
     label,
@@ -185,8 +186,8 @@ function CompendiumSummary({ id, campaignId, head }: SummaryProps & { head: Reac
             </Text>
           )}
           <EntryFacts facts={shown} />
-          {body && <SummaryText>{excerptOf(text(body))}</SummaryText>}
-          {!body && shown.length === 0 && <OpenEntryWithoutText id={id} maximumFacts={maximumFacts} />}
+          {short && <SummaryText>{short}</SummaryText>}
+          {!short && shown.length === 0 && <OpenEntryWithoutText id={id} maximumFacts={maximumFacts} />}
         </SummaryRoot>
       </PluginDisplay>
     </EdgeToEdgeDisplayContext>

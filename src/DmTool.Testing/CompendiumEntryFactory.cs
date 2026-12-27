@@ -14,6 +14,10 @@ public static class CompendiumEntryFactory
             ? new Dictionary<string, string> { ["en"] = en }
             : new Dictionary<string, string> { ["en"] = en, ["de"] = de });
 
+    public static EntryForms Forms(string[] words, string[] list, string language = "en") => new(
+        new Dictionary<string, IReadOnlyList<string>> { [language] = words },
+        new Dictionary<string, IReadOnlyList<string>> { [language] = list });
+
     public static CompendiumEntry Entry(
         string id = "dnd-2024:spell:ember-dart",
         string pack = "dnd-2024-sample",
@@ -29,7 +33,8 @@ public static class CompendiumEntryFactory
         IReadOnlyList<EntryFacet>? facets = null,
         IReadOnlyList<string>? untranslated = null,
         string data = """{"level":0}""",
-        LocalizedText? summary = null) =>
+        LocalizedText? summary = null,
+        EntryForms? forms = null) =>
         new(
             CompendiumEntryId.From(id),
             [
@@ -47,7 +52,8 @@ public static class CompendiumEntryFactory
                     facets,
                     untranslated,
                     data,
-                    summary: summary),
+                    summary: summary,
+                    forms: forms),
             ]);
 
     public static CompendiumEntry Layered(string id, params EntryLayer[] layers) => new(CompendiumEntryId.From(id), layers);
@@ -69,7 +75,8 @@ public static class CompendiumEntryFactory
         string? rolls = null,
         PackOrigin origin = PackOrigin.ContentPack,
         Instant? firstImportedAt = null,
-        LocalizedText? summary = null) =>
+        LocalizedText? summary = null,
+        EntryForms? forms = null) =>
         new(
             ContentPackId.From(pack),
             origin,
@@ -89,6 +96,7 @@ public static class CompendiumEntryFactory
             removedAt)
         {
             Summary = summary,
+            Forms = forms ?? EntryForms.None,
         };
 
     public static EntryLayer SrdLayer(
@@ -104,7 +112,8 @@ public static class CompendiumEntryFactory
         string? rolls = null,
         PackOrigin origin = PackOrigin.Plugin,
         Instant? firstImportedAt = null,
-        LocalizedText? summary = null) =>
+        LocalizedText? summary = null,
+        EntryForms? forms = null) =>
         Layer(
             pack,
             [new EntrySource(Srd, SourceKind.Srd, null)],
@@ -119,7 +128,8 @@ public static class CompendiumEntryFactory
             rolls: rolls,
             origin: origin,
             firstImportedAt: firstImportedAt,
-            summary: summary);
+            summary: summary,
+            forms: forms);
 
     public static EntryImage Image() => new(ImageId.New(), Text("A toad", "Eine Kröte"), null);
 }

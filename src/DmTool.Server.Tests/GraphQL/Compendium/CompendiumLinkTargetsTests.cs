@@ -63,6 +63,19 @@ public sealed class CompendiumLinkTargetsTests
     }
 
     [Fact]
+    public async Task ServesTheFormsInTheAskedLanguageAndNoneOfAClosedBook()
+    {
+        var result = await ExecuteAsync(
+            _ => """{ compendiumLinkTargets(systemId: "dnd-2024", locale: "de-CH") { name wordForms listForms } }""");
+
+        var target = Assert.Single(result.GetProperty("data").GetProperty("compendiumLinkTargets").EnumerateArray());
+        Assert.Equal(
+            """{"name":"Rope Knot","wordForms":["Seilknotens"],"listForms":["Knoten"]}""",
+            JsonSerializer.Serialize(target));
+        Assert.DoesNotContain("Laternen", result.GetRawText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task ACampaignThatIsNotVisibleIsNotFoundAsForTheEntries()
     {
         var links = await ExecuteAsync(
@@ -130,10 +143,13 @@ public sealed class CompendiumLinkTargetsTests
                 "dnd-2024:feat:lantern-oath",
                 CompendiumEntryFactory.Layer(
                     sources: [new EntrySource(ClosedBook, SourceKind.Book, 1)],
-                    name: CompendiumEntryFactory.Text("Lantern Oath"))),
+                    name: CompendiumEntryFactory.Text("Lantern Oath"),
+                    forms: CompendiumEntryFactory.Forms(["Laternenschwurs"], ["Laternen"], "de"))),
             CompendiumEntryFactory.Layered(
                 "dnd-2024:item:rope-knot",
-                CompendiumEntryFactory.SrdLayer(name: CompendiumEntryFactory.Text("Rope Knot"))),
+                CompendiumEntryFactory.SrdLayer(
+                    name: CompendiumEntryFactory.Text("Rope Knot"),
+                    forms: CompendiumEntryFactory.Forms(["Seilknotens"], ["Knoten"], "de"))),
         ];
 
         return
@@ -141,7 +157,7 @@ public sealed class CompendiumLinkTargetsTests
             .. entries
                 .Select(entry => entry.Read(access))
                 .Where(entry => !entry.Restricted)
-                .Select(entry => new CompendiumEntryName(entry.Id, entry.Name, entry.OriginalLanguage)),
+                .Select(entry => new CompendiumEntryName(entry.Id, entry.Name, entry.OriginalLanguage) { Forms = entry.Forms }),
         ];
     }
 }

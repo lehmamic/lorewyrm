@@ -28,7 +28,9 @@ public sealed class ListCompendiumLinkTargetsQueryHandler(
                     entry.Id.Value,
                     entry.Id.Type,
                     entry.Name.Resolve(query.Locale, entry.OriginalLanguage).Text,
-                    renamed.ReplacedBy(entry.Id)))
+                    renamed.ReplacedBy(entry.Id),
+                    entry.Forms.WordFormsIn(query.Locale),
+                    entry.Forms.ListFormsIn(query.Locale)))
                 .OrderBy(target => target.EntryId, StringComparer.Ordinal),
         ];
     }

@@ -31,6 +31,18 @@ public sealed class EntryTextsTests
                 variants: [new EntryVariant("old-book", SourceKind.Book, null, Text("Old text."), Text("Old short."))])));
 
     [Fact]
+    public void HasTheWordFormsAndListForms() =>
+        Assert.Equal(
+            ["Ember", "Book text.", "Buchtext.", "Old text.", "Embers", "glow", "Old Embers"],
+            Texts(Layer(
+                name: Text("Ember"),
+                forms: Forms(["Embers"], ["glow"]),
+                variants:
+                [
+                    new EntryVariant("old-book", SourceKind.Book, null, Text("Old text.")) { Forms = Forms(["Old Embers"], []) },
+                ])));
+
+    [Fact]
     public void HasTheStringsOfTagsAndRulesWithoutIdentifiers() =>
         Assert.Equal(
             ["Ember", "Book text.", "Buchtext.", "Fire magic", "60 ft", "Pick a flame", "2d6"],

@@ -109,6 +109,7 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
             layer.SchemaVersion)
         {
             Summary = view.Summary,
+            Forms = view.Forms,
         };
     }
 

@@ -11,7 +11,6 @@ const nameStep: NameStep = { id: nameStepId, kind: 'name' };
 
 export const isPluginStep = (step: ShownStep): step is WorkflowStep => step.kind !== 'name';
 
-// The steps of the plugin.
 export function visibleSteps(
   workflow: Workflow,
   character: CharacterDraft,
@@ -22,7 +21,6 @@ export function visibleSteps(
   );
 }
 
-// The steps of the wizard, with the own ones of the app.
 export function wizardSteps(
   workflow: Workflow,
   character: CharacterDraft,

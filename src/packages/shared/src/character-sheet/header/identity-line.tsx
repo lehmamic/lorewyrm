@@ -17,7 +17,6 @@ import { shownEntries, shownFields } from '../sheet-content';
 import type { SheetContext, SheetSectionLevel } from '../sheet-section';
 import { IdentityRoot, IdentityText } from './sheet-head.styled';
 
-// Without a level the line has no heading of its own, only its name.
 type IdentityLineProps = SheetContext & { section: SheetSection; level?: SheetSectionLevel; emptyText?: string };
 
 export function IdentityLine({ section, level, emptyText, pack, character, data }: IdentityLineProps) {

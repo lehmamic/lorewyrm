@@ -20,7 +20,6 @@ export type StepOptionsState = { options: StepOptions; hasFailed: boolean };
 
 const nothingToAsk: StepOptionsState = { options: {}, hasFailed: false };
 
-// stepId is null for a step of the app, the plugin does not know it.
 export function useStepOptions(
   pluginId: string,
   workflowId: string,

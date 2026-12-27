@@ -43,7 +43,6 @@ type PickedFile = { file: File; url: string; prompt: string | null };
 type CharacterImagesDialogProps = {
   character: characterImagesDialog_character$key;
   onClose: () => void;
-  // For a draft, whose name is typed and saved beside this dialog.
   hidesName?: boolean;
 };
 

@@ -22,7 +22,6 @@ type CreationHeadProps = {
   actions: ReactNode;
 };
 
-// For a plugin that names no identity section: what each step with one pick holds.
 function chosenSection(workflow: Workflow, label: string): SheetSection {
   return {
     id: 'app-chosen',

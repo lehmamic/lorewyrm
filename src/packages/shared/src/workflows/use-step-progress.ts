@@ -20,11 +20,9 @@ type Progress = {
   find: FindEntry;
 };
 
-// How far the player came and what is still open there.
 export function useStepProgress({ pluginId, workflow, steps, step, name, character, find }: Progress) {
   const { t } = useLingui();
   const localize = useLocalize();
-  // The name step of the app comes before every step of the plugin.
   const positionOf = (stepId: string) =>
     stepId === nameStepId ? -1 : workflow.steps.findIndex(({ id }) => id === stepId);
   const [furthest, setFurthest] = useState(() => positionOf(step.id));

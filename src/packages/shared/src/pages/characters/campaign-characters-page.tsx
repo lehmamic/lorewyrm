@@ -46,7 +46,6 @@ function CharacterList({ campaign, onChanged }: { campaign: CampaignData; onChan
     }
   };
 
-  // A game master starts with nobody and picks the player in the first step.
   const create = async (workflowId: string) => {
     try {
       if (campaign.viewerCanEdit) {

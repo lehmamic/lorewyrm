@@ -7,12 +7,10 @@ export type Problem = { title: string; description: string };
 
 type Leaving = {
   flush: () => Promise<boolean>;
-  // Answers whether the plugin and the app find nothing open.
   isComplete: () => Promise<boolean>;
   complete: () => Promise<unknown>;
 };
 
-// The two ways out of a workflow, neither leaves while the last change is unsaved.
 export function useLeaveWorkflow({ flush, isComplete, complete }: Leaving) {
   const { t } = useLingui();
   const messageOf = useErrorMessage();

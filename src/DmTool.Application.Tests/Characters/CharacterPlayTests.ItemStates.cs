@@ -147,6 +147,25 @@ public sealed partial class CharacterPlayTests
             "Equipment and overridden values cannot change while an option of this character is not available or its migration is open.");
     }
 
+    [Theory]
+    [InlineData(2, true, false)]
+    [InlineData(0, false, false)]
+    [InlineData(2, false, true)]
+    public async Task AFrozenCharacterGetsARemovedItemBackWithItsState(int places, bool isLocked, bool isOutdated)
+    {
+        var item = isLocked ? ("key", Key, true) : ("ring", Ring, true);
+        var stored = Bonding(item);
+        var calculation = Calculation(BondStats(Inventory([item]), places));
+        var character = Finished(Surveyor, isOutdated ? calculation.AsOutdated() : calculation);
+        character.ChangePlay(stored.Play!, WorldFactory.CreatedAt);
+        _context.SourceAccess.UnlockedBooks.Clear();
+        await PatchAsync(character, "{\"inventory\":{\"" + item.Item1 + "\":null}}");
+
+        var changed = await PatchAsync(character, Play(Inventory([item])));
+
+        Assert.True(IsBonded(changed.Play!, item.Item1));
+    }
+
     [Fact]
     public async Task NoStateIsSwitchedOnWhileTheCalculationFails()
     {

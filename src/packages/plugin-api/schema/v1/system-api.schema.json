@@ -2417,7 +2417,10 @@
           "additionalProperties": false,
           "required": ["label"],
           "properties": {
-            "label": { "$ref": "#/$defs/LocalizedText", "description": "How the other entry calls this direction, such as Subclasses on a class." }
+            "label": {
+              "$ref": "#/$defs/LocalizedText",
+              "description": "How the other entry calls this direction, such as Subclasses on a class."
+            }
           }
         }
       }

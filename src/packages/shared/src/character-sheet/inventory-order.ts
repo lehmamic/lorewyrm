@@ -18,7 +18,7 @@ type OrderedChange = {
   returning?: ReadonlySet<string>;
 };
 
-// A new copy goes behind its siblings, another new item is last. Removed ids stay, so that undo finds the place again.
+// A new copy of an entry goes behind its siblings, another new item is last. Removed ids stay, so that undo finds the place again.
 export function keptOrder({ order, before, after, returning = new Set() }: OrderedChange): string[] {
   const created = Object.keys(after).filter(
     (id) => !Object.hasOwn(before, id) && !(returning.has(id) && order.includes(id)),
@@ -27,7 +27,7 @@ export function keptOrder({ order, before, after, returning = new Set() }: Order
   const placed = new Set(Object.keys(after).filter((id) => !created.includes(id)));
   for (const id of created) {
     const key = groupKeyOf(after[id]!);
-    const carried = Object.keys(after).filter((other) => placed.has(other));
+    const carried = 'entry' in after[id]! ? Object.keys(after).filter((other) => placed.has(other)) : [];
     const sibling = inOrder(carried, (other) => other, next).findLast((other) => groupKeyOf(after[other]!) === key);
     if (sibling !== undefined && next.includes(sibling)) {
       next.splice(next.indexOf(sibling) + 1, 0, id);

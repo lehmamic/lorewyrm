@@ -209,7 +209,7 @@ export function InventoryWidget(props: WidgetProps) {
     if (!play || !state) {
       return null;
     }
-    const reason = state === Unpackable.Missing ? missingId : undefined;
+    const reason = state === Unpackable.Missing ? `${missingId}-${row.shown.id}-${row.copy}` : undefined;
     return (
       <>
         <Button

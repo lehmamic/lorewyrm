@@ -99,6 +99,12 @@ describe('the order of the inventory', () => {
     expect(names(added.play)).toEqual(['own-1:Map', 'item-rope-1:rope', 'item-lamp-1:lamp', 'own-2:Bell']);
   });
 
+  it('puts another own item last, also with a name that is carried', () => {
+    const added = changed(bag, (items) => addOwnItem(items, 'Map'));
+
+    expect(names(added.play)).toEqual(['own-1:Map', 'item-rope-1:rope', 'item-lamp-1:lamp', 'own-2:Map']);
+  });
+
   it('puts a new copy behind its siblings', () => {
     const play: CharacterPlay = { inventory: { a: of(hook, 2, false), r: of(rope) }, inventoryOrder: ['a', 'r'] };
 

@@ -59,6 +59,43 @@ public sealed class SessionLogApiTests(SharedApi factory)
         Assert.True((await MutateAsync(guest, "restoreSessionLog", new { id })).GetProperty("isReleased").GetBoolean());
     }
 
+    [Fact]
+    public async Task NewSessionLogsShowWhatOthersSharedAndNeverASecret()
+    {
+        using var host = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        using var guest = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        using var stranger = factory.CreateClientFor(Guid.NewGuid().ToString(), "Sol");
+        var sessionId = await CreateSessionAsync(host, guest);
+        await MutateAsync(
+            host, "addSessionLog", new { sessionId, kind = "GAME_MASTER", text = "The bridge fell", secret = "The baron did it" });
+        var diary = (await MutateAsync(guest, "addSessionLog", new { sessionId, kind = "DIARY", text = "Dear diary" }))
+            .GetProperty("id").GetString()!;
+        Assert.Empty(await NewLogsAsync(host));
+
+        await MutateAsync(guest, "setSessionLogRelease", new { id = diary, isReleased = true });
+        await ChangeSessionAsync(host, "markSessionPlayed", sessionId);
+
+        var ofHost = Assert.Single(await NewLogsAsync(host));
+        Assert.Equal(
+            (diary, "DIARY", "Dear diary", sessionId, "Session 1", "Gus"),
+            (ofHost.GetProperty("logId").GetString(), ofHost.GetProperty("kind").GetString(),
+                ofHost.GetProperty("text").GetString(), ofHost.GetProperty("sessionId").GetString(),
+                ofHost.GetProperty("sessionTitle").GetString(),
+                ofHost.GetProperty("author").GetProperty("displayName").GetString()));
+        var ofGuest = Assert.Single(await NewLogsAsync(guest));
+        Assert.Equal("The bridge fell", ofGuest.GetProperty("text").GetString());
+        Assert.DoesNotContain("The baron did it", ofGuest.GetRawText(), StringComparison.Ordinal);
+        Assert.Empty(await NewLogsAsync(stranger));
+    }
+
+    private static async Task<JsonElement[]> NewLogsAsync(HttpClient client) =>
+    [
+        .. (await client.GraphQLAsync(
+                "{ newSessionLogs { logId kind text sharedSince sessionId sessionTitle author { displayName } character { name } campaign { name } } }",
+                new { }))
+            .GetProperty("data").GetProperty("newSessionLogs").EnumerateArray(),
+    ];
+
     private async Task<string> CreateSessionAsync(HttpClient host, HttpClient guest)
     {
         var campaignId = await host.CreateCampaignAsync();

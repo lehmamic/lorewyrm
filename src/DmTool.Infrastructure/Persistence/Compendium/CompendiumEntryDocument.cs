@@ -1,4 +1,5 @@
 using DmTool.Domain.Compendium;
+using MongoDB.Bson.Serialization.Attributes;
 using NodaTime;
 
 namespace DmTool.Infrastructure.Persistence.Compendium;
@@ -32,7 +33,8 @@ internal sealed record CompendiumEntryDocument(
     List<string>? FacetValues = null,
     Dictionary<string, string>? SortNames = null,
     List<EntryLayerDocument>? Layers = null,
-    List<EntryViewDocument>? SearchViews = null)
+    List<EntryViewDocument>? SearchViews = null,
+    [property: BsonIgnoreIfNull] string? Contents = null)
 {
     public const string CollectionName = "compendiumEntries";
 
@@ -68,7 +70,8 @@ internal sealed record CompendiumEntryDocument(
             [.. main.Facets.Select(FacetValue)],
             SearchableText.SortNames(main.Name, main.OriginalLanguage, main.Untranslated),
             [.. entry.Layers.Select(EntryLayerDocument.From)],
-            entry.IsRemoved ? [] : [.. entry.Views.Select(EntryViewDocument.From)]);
+            entry.IsRemoved ? [] : [.. entry.Views.Select(EntryViewDocument.From)],
+            main.Rules.Contents);
     }
 
     public static string FacetValue(EntryFacet facet) => $"{facet.Key}={facet.Value}";
@@ -98,7 +101,7 @@ internal sealed record CompendiumEntryDocument(
                     [.. Variants.Select(variant => variant.ToVariant())],
                     Image?.ToImage(),
                     Untranslated,
-                    new EntryRules(Data, Choices, Grants, Rolls, Progression, Prerequisites, Params, Capacity),
+                    new EntryRules(Data, Choices, Grants, Rolls, Progression, Prerequisites, Params, Capacity, Contents),
                     [.. (FacetValues ?? []).Select(ToFacet)],
                     SchemaVersion,
                     ContentHash,

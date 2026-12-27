@@ -254,6 +254,18 @@ public sealed class ImportContentPackTests
     }
 
     [Fact]
+    public async Task AnEntryThatHoldsItselfRejectsThePack()
+    {
+        var pack = Sample();
+        pack["entries"]![0]!["contents"] = new JsonArray(
+            new JsonObject { ["entry"] = pack["entries"]![0]!["id"]!.GetValue<string>(), ["quantity"] = 1 });
+
+        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+
+        Assert.Equal(["entry 'dnd-2024:spell:ember-dart' holds itself, take it out of its contents"], exception.Problems);
+    }
+
+    [Fact]
     public async Task AMissingGermanDescriptionIsRejectedUnlessMarkedAsUntranslated()
     {
         var pack = Sample();

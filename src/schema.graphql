@@ -1001,6 +1001,8 @@ type CompendiumEntry {
   prerequisites: String
   params: String
   capacity: String
+  "What one of the entry holds, as JSON. Null without contents."
+  contents: String
   schemaVersion: Int!
   facets: [EntryFacet!]!
   rarity: EntryRarity

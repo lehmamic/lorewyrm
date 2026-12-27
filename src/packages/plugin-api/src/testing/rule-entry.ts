@@ -15,6 +15,7 @@ const fields = [
   'prerequisites',
   'params',
   'capacity',
+  'contents',
 ] as const;
 
 type RuleEntry = Pick<Entry, (typeof fields)[number]>;

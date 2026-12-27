@@ -19,6 +19,12 @@ internal static class EntryRulesHash
                 WritePart(writer, part, languages);
             }
 
+            // Only when set, so that the hashes of all other entries stay
+            if (rules.Contents is { } contents)
+            {
+                WritePart(writer, contents, languages);
+            }
+
             writer.WriteEndArray();
         }
 

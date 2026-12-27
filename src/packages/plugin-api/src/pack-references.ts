@@ -91,6 +91,18 @@ function noteGroupErrors(sections: readonly SheetSection[]): string[] {
   );
 }
 
+export function contentsErrors(entries: readonly Entry[]): string[] {
+  const current = new Map(entries.flatMap(({ id, replaces = [] }) => replaces.map((former) => [former, id] as const)));
+  const currentId = (id: string) => current.get(id) ?? id;
+  return entries.flatMap(({ id, contents = [] }) => {
+    const parts = contents.map(({ entry }) => currentId(entry));
+    return [
+      ...(parts.includes(id) ? [`entry '${id}' holds itself, take it out of its contents`] : []),
+      ...duplicates(parts).map((part) => `entry '${id}' holds '${part}' twice, name it once with the whole quantity`),
+    ];
+  });
+}
+
 function grantedChoices(grants: readonly Grant[] = []): Choice[] {
   return grants.flatMap((grant) => (grant.type === 'choice' ? [grant.choice] : []));
 }
@@ -568,6 +580,7 @@ export function packReferenceErrors(pack: PluginPack): string[] {
     ...detailErrors(pack),
     ...aliasesErrors(pack),
     ...tableErrors(pack),
+    ...contentsErrors(pack.entries),
   ];
 }
 

@@ -19,7 +19,14 @@ import {
 } from './entry-details-table.styled';
 import { useWeightText } from './use-weight-text';
 
-export type DetailColumns = { before: boolean; weight: boolean; price: boolean; hints: boolean; actions: boolean };
+export type DetailColumns = {
+  sort?: boolean;
+  before: boolean;
+  weight: boolean;
+  price: boolean;
+  hints: boolean;
+  actions: boolean;
+};
 
 export function filledDetailColumns(all: readonly EntryDetails[]) {
   return {
@@ -33,6 +40,9 @@ export type EntryDetailsRow = {
   key: string;
   details: EntryDetails;
   count: number;
+  // The id of what the row moves with, and its handle on the first such row.
+  reorderItem?: string;
+  sort?: ReactNode;
   before?: ReactNode;
   name: ReactNode;
   quantity: ReactNode;
@@ -40,7 +50,7 @@ export type EntryDetailsRow = {
   marks?: readonly string[];
 };
 
-type ColumnId = 'before' | 'name' | 'weight' | 'quantity' | 'price' | 'hints' | 'actions';
+type ColumnId = 'sort' | 'before' | 'name' | 'weight' | 'quantity' | 'price' | 'hints' | 'actions';
 
 type EntryDetailsTableProps = {
   label: string;
@@ -55,6 +65,7 @@ export function EntryDetailsTable({ label, beforeTitle, columns, rows }: EntryDe
   const measures = useMeasures();
   const weightText = useWeightText();
   const titles: Record<ColumnId, string> = {
+    sort: t({ message: 'Order', context: 'items' }),
     before: beforeTitle,
     name: t`Name`,
     weight: t({ message: 'Weight', context: 'items' }),
@@ -63,7 +74,7 @@ export function EntryDetailsTable({ label, beforeTitle, columns, rows }: EntryDe
     hints: t({ message: 'Notes', context: 'items' }),
     actions: t`Actions`,
   };
-  const isShown: Record<ColumnId, boolean> = { name: true, quantity: true, ...columns };
+  const isShown: Record<ColumnId, boolean> = { sort: false, name: true, quantity: true, ...columns };
   const shown = (Object.keys(titles) as ColumnId[]).filter((column) => isShown[column]);
   const hintText = ({ label: name, value, isVerbatim }: EntryHint) => {
     if (name === null || isVerbatim) {
@@ -73,9 +84,10 @@ export function EntryDetailsTable({ label, beforeTitle, columns, rows }: EntryDe
     return `${measure.label}: ${measure.value}`;
   };
 
-  const cellsOf = ({ details, count, before, name, quantity, actions, marks = [] }: EntryDetailsRow) => {
+  const cellsOf = ({ details, count, sort, before, name, quantity, actions, marks = [] }: EntryDetailsRow) => {
     const { kind, weight, price, hints } = details;
     const cells: Record<ColumnId, ReactNode> = {
+      sort,
       before,
       name: (
         <>
@@ -114,7 +126,11 @@ export function EntryDetailsTable({ label, beforeTitle, columns, rows }: EntryDe
           <TableRow role="row">
             {shown.map((column) => (
               <TableHead key={column} role="columnheader" data-column={column}>
-                {column === 'actions' ? <VisuallyHidden>{titles[column]}</VisuallyHidden> : titles[column]}
+                {column === 'actions' || column === 'sort' ? (
+                  <VisuallyHidden>{titles[column]}</VisuallyHidden>
+                ) : (
+                  titles[column]
+                )}
               </TableHead>
             ))}
           </TableRow>
@@ -127,6 +143,7 @@ export function EntryDetailsTable({ label, beforeTitle, columns, rows }: EntryDe
                 key={row.key}
                 role="row"
                 data-row={row.key}
+                data-reorder-item={row.reorderItem}
                 data-plain={!columns.weight && !columns.price && !columns.hints ? true : undefined}
               >
                 {shown.map((column) => (

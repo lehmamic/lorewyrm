@@ -128,6 +128,16 @@ describe('content packs', () => {
     ]);
   });
 
+  it('rejects an entry that holds itself', () => {
+    const directory = copyOf('dnd-2024-sample', (pack) => {
+      pack.entries[0]!['contents'] = [{ entry: 'dnd-2024:spell:ember-dart', quantity: 1 }];
+    });
+
+    expect(contentPackProblems(directory)).toEqual([
+      "entry 'dnd-2024:spell:ember-dart' holds itself, take it out of its contents",
+    ]);
+  });
+
   it('rejects a facet that is declared twice', () => {
     const directory = copyOf('dnd-2024-sample', (pack) => {
       pack.manifest.facets.push({ ...pack.manifest.facets[0]! });

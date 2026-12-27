@@ -226,6 +226,10 @@ msgstr "{migrated} umgestellt"
 msgid "{minutes} min"
 msgstr "{minutes} Min."
 
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "{moved} moved to position {place} of {count}"
+msgstr "{moved} an Position {place} von {count} verschoben"
+
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 msgid "{name} (up to {amount}, {allowedBy})"
 msgstr "{name} (höchstens {amount}, {allowedBy})"
@@ -486,6 +490,10 @@ msgstr "Ein Inhaltspaket erscheint hier, sobald es auf den Server hochgeladen is
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "A homebrew world you build yourself."
 msgstr "Eine eigene Welt, die du selbst baust."
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "A part of it is not available to you."
+msgstr "Ein Teil davon ist für dich nicht verfügbar."
 
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "A plot holds scenes and side plots. Arcs and phases are plots too."
@@ -3348,6 +3356,10 @@ msgstr "Meiste Stimmen"
 msgid "Motivation"
 msgstr "Motivation"
 
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Move {moved}"
+msgstr "{moved} verschieben"
+
 #: src/packages/shared/src/books/campaign-books-section.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Move {name} down"
@@ -3358,6 +3370,10 @@ msgstr "{name} nach unten"
 msgid "Move {name} up"
 msgstr "{name} nach oben"
 
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Move down"
+msgstr "Nach unten"
+
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Move or delete its campaigns first."
 msgstr "Verschiebe oder lösche zuerst ihre Kampagnen."
@@ -3365,6 +3381,18 @@ msgstr "Verschiebe oder lösche zuerst ihre Kampagnen."
 #: src/packages/shared/src/sessions/session-date-form.tsx
 msgid "Move session"
 msgstr "Session verschieben"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Move to bottom"
+msgstr "Ans Ende"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Move to top"
+msgstr "An den Anfang"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Move up"
+msgstr "Nach oben"
 
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 msgid "Moved {title} here"
@@ -4331,6 +4359,11 @@ msgstr "oder"
 #: src/packages/shared/src/workflows/choices/table-choice.tsx
 msgid "Or pick a result"
 msgstr "Oder wähle ein Ergebnis"
+
+#: src/packages/shared/src/compendium/entry-details-table.tsx
+msgctxt "items"
+msgid "Order"
+msgstr "Reihenfolge"
 
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "Order by date"
@@ -6809,6 +6842,18 @@ msgstr "Unbenannter Charakter"
 #: src/packages/shared/src/books/book-owner-row.tsx
 msgid "Unnamed user"
 msgstr "Person ohne Namen"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Unpack"
+msgstr "Auspacken"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Unpack {copy}"
+msgstr "{copy} auspacken"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Unpacked {copy}"
+msgstr "{copy} ausgepackt"
 
 #: src/packages/shared/src/notifications/notification-bell.tsx
 msgid "unread"

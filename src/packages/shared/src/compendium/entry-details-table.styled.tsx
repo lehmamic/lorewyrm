@@ -20,6 +20,10 @@ export const DetailsTableRoot = styled(Table)`
     padding-right: 0;
   }
 
+  & th[data-column='sort'] {
+    width: calc(var(--space-12) + var(--space-2));
+  }
+
   & th[data-column='before'] {
     width: calc(var(--space-12) + var(--space-4));
   }
@@ -121,6 +125,13 @@ export const DetailsCell = styled(TableCell)`
 
     &:empty {
       display: none;
+    }
+
+    &[data-column='sort'] {
+      display: block;
+      flex: none;
+      order: 0;
+      width: calc(var(--space-12) - var(--space-1));
     }
 
     &[data-column='before'] {

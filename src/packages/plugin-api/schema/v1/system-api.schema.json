@@ -180,6 +180,12 @@
         "tags": { "type": "array", "items": { "$ref": "#/$defs/Slug" }, "uniqueItems": true },
         "params": { "$ref": "#/$defs/EntryParams" },
         "capacity": { "$ref": "#/$defs/Capacity" },
+        "contents": {
+          "description": "What one of this entry holds, such as the parts of a pack. The player can unpack it into its parts. Since API 1.36.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ContentsPart" },
+          "minItems": 1
+        },
         "choices": { "type": "array", "items": { "$ref": "#/$defs/Choice" } },
         "grants": { "type": "array", "items": { "$ref": "#/$defs/Grant" } },
         "progression": { "$ref": "#/$defs/Progression" },
@@ -209,6 +215,15 @@
           "minimum": 1,
           "description": "Version of the entry shape. Missing means 1."
         }
+      }
+    },
+    "ContentsPart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entry", "quantity"],
+      "properties": {
+        "entry": { "$ref": "#/$defs/EntryId" },
+        "quantity": { "type": "integer", "minimum": 1, "maximum": 1000000 }
       }
     },
     "EntrySource": {
@@ -965,6 +980,12 @@
           "additionalProperties": { "type": "integer" }
         },
         "inventory": { "$ref": "#/$defs/Inventory" },
+        "inventoryOrder": {
+          "description": "The order of the player: ids of the inventory, the first is on top. Ids that are not carried are ignored, items not named follow. Since API 1.36.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 200 },
+          "uniqueItems": true
+        },
         "notes": { "description": "Markdown.", "type": "string", "maxLength": 50000 },
         "noteGroups": {
           "description": "Further notes, one Markdown text per group, bound on the sheet as notes.<id>. Since API 1.34.",

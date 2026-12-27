@@ -16,6 +16,7 @@ const rulePartNames = [
   'prerequisites',
   'params',
   'capacity',
+  'contents',
 ] as const;
 
 export function toRuleEntry(key: toRuleEntry_entry$key, locale: Locale): RuleEntry {
@@ -39,6 +40,7 @@ export function toRuleEntry(key: toRuleEntry_entry$key, locale: Locale): RuleEnt
         prerequisites
         params
         capacity
+        contents
         imageId
         imageCampaignId
         imageUrl

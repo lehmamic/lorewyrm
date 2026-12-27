@@ -14,6 +14,9 @@ is switched in a group of its own.
 - `item-search` searches name and kind and filters the two groups, both in the address.
 - `item-undo` removes one row, or the shared row with its quantity, and brings exactly that back.
 - `item-print` names every item with the right number.
+- `item-order` gives every item of a group a handle that moves it by dragging, with the arrow keys or through a menu, announces the new place and
+  keeps the order for every device. A search hides the handles.
+- `item-unpack` replaces one pack by its parts, adds to what is carried already and takes it back with undo.
 - `item-state` switches a state of an item, counts the taken places, says why it cannot be switched on and marks the copy in the table.
 - `item-state-limits` keeps a state whose place or lock was lost and says so; the server and MCP know the same.
 
@@ -556,6 +559,91 @@ see h1 "Print view"
 text region "Belongings" /Ember ring[^\n]*equipped[^\n]*Bonded|more in the digital sheet/
 paper 1 A4
 shot print-bonds
+```
+
+- **An own order.** A warden of its own has six things to carry. The arrow keys on a handle move an item at once, the focus stays, and the new place
+  is announced. All copies of an item move together, and nothing covers the handle after a move.
+
+```steps player
+graphql mutation { startOwnCharacter(input: { ruleSystemId: "cinder-watch" }) { character { id } errors { ... on Error { message } } } }
+keep ivy startOwnCharacter character id
+graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<ivy>", stepId: "review", state: $state, name: "Ivy Ashby" }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"cinder-watch\",\"level\":1,\"values\":{\"might\":2,\"quickness\":1},\"choices\":{\"cinder-watch:calling:warden#drills\":{\"entries\":[\"cinder-watch:tool:fire-hook\",\"cinder-watch:tool:sling\"]},\"create#watchword\":{\"options\":[\"steady\"]},\"create#home\":{\"options\":[\"tower\"]}},\"entries\":[{\"id\":\"cinder-watch:calling:warden\"}]}"}
+graphql mutation { completeCharacterWorkflow(input: { id: "<ivy>" }) { errors { ... on Error { message } } } }
+goto /characters/<ivy>?tab=kit
+see h1 "Ivy Ashby"
+see table "Equipment"
+focus button ="Move Tar rope"
+press "ArrowUp"
+focused button ="Move Tar rope"
+see text "Tar rope moved to position 5 of 6"
+above button "Remove Tar rope" switch ="Equip Iron wedge, 1 of 2"
+settle
+drag button ="Move Tar rope" by 0 -900
+see text "Tar rope moved to position 1 of 6"
+above button "Remove Tar rope" switch ="Equip Brass cap, 1 of 2"
+settle
+click button ="Move Tar rope"
+click menuitem "Move to bottom"
+focused button ="Move Tar rope"
+above switch ="Equip Iron wedge, 2 of 2" button "Remove Tar rope"
+click button ="Move Tar rope"
+click menuitem "Move to top"
+focused button ="Move Tar rope"
+click-top button ="Move Tar rope"
+see menuitem "Move to bottom"
+press "Escape"
+shot own-order
+settle
+reload
+above button "Remove Tar rope" switch ="Equip Brass cap, 1 of 2"
+graphql { character(id: "<ivy>") { play } }
+answer /inventoryOrder/
+fill searchbox "Search items" "rope"
+gone button ="Move Tar rope"
+gone columnheader "Order"
+fill searchbox "Search items" ""
+see button ="Move Tar rope"
+```
+
+- **Unpacking** a roof kit, which stands last: the tar rope that is carried already is raised, the wick is new and last. Undo takes both back.
+
+```steps player
+click button "Add an item"
+type "Roof kit"
+click option "Roof kit"
+see button "Unpack Roof kit"
+settle
+click button "Unpack Roof kit"
+see first text "Unpacked Roof kit"
+gone button "Unpack Roof kit"
+value spinbutton "Quantity of Tar rope" "5"
+value spinbutton "Quantity of Lamp wick" "5"
+above button "Remove Tar rope" button "Remove Lamp wick"
+shot unpacked
+click button "Undo"
+see button "Unpack Roof kit"
+value spinbutton "Quantity of Tar rope" "3"
+gone spinbutton "Quantity of Lamp wick"
+settle
+reload
+see button "Unpack Roof kit"
+value spinbutton "Quantity of Tar rope" "3"
+size 390 844
+touch on
+settle
+unscrolled main
+tappable button ="Move Tar rope"
+tappable button "Unpack Roof kit"
+drag button ="Move Tar rope" by 0 300
+see text /^Tar rope moved to position [2-7] of 7$/
+scroll table "Equipment"
+shot order-390
+size 320 700
+settle
+unscrolled main
+axe main
+touch off
+size 1440 900
 ```
 
 ## Gotchas

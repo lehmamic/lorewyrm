@@ -1,5 +1,6 @@
 import type { CharacterPlay, DerivedStats, Inventory, InventoryItem, ItemState } from '@lorewyrm/plugin-api';
 
+import { groupKeyOf, inOrder, keptOrder, movedOrder, refOf, withFormerPlaces } from './inventory-order';
 import { stateObstacle, statePlaces, statesOn } from './item-states';
 import { inversePatch, mergePatch, type PatchOf, type PlayPatch } from './merge-patch';
 import { inventoryOf, type SheetContent, type ShownItem } from './sheet-content';
@@ -43,10 +44,6 @@ type Group = Copies & { stored: [ShownItem, ...ShownItem[]] };
 
 const noMarks: Marks = new Set();
 
-const refOf = (item: InventoryItem) => ('entry' in item ? ['entry', item.entry] : ['name', item.name]);
-
-const groupKeyOf = (item: InventoryItem) => JSON.stringify([...refOf(item), item.note ?? '']);
-
 const statesIn = (marks: Marks) => [...marks].filter((mark) => mark !== equippedMark);
 
 const byCopyNumber = (marked: MarkedCopies) => [...marked].sort(([left], [right]) => left - right);
@@ -69,6 +66,18 @@ function marking(marked: MarkedCopies, copy: number, mark: Mark, isOn: boolean):
   return next;
 }
 
+// Why: like the rules, the first equipped item of the stored inventory takes a slot, however the player orders the rows.
+function slotWearers(items: readonly ShownItem[]): ReadonlyMap<string, ShownItem> {
+  const wearers = new Map<string, ShownItem>();
+  for (const shown of items) {
+    const known = shown.slot && wearers.get(shown.slot);
+    if (shown.slot && shown.isEquipped && !(known && known.inventoryIndex < shown.inventoryIndex)) {
+      wearers.set(shown.slot, shown);
+    }
+  }
+  return wearers;
+}
+
 // What can be equipped or offers a state is listed copy by copy.
 function copyGroups(items: readonly ShownItem[]): Map<string, Group> {
   const byCopy = new Set(
@@ -76,7 +85,7 @@ function copyGroups(items: readonly ShownItem[]): Map<string, Group> {
       isEquipped !== null || states.length > 0 ? [groupKeyOf(item)] : [],
     ),
   );
-  const takenSlots = new Set<string>();
+  const wearers = slotWearers(items);
   const groups = new Map<string, Group & { marked: Map<number, Marks> }>();
   for (const shown of items) {
     const key = groupKeyOf(shown.item);
@@ -87,11 +96,8 @@ function copyGroups(items: readonly ShownItem[]): Map<string, Group> {
     const group = known ?? { stored: [shown], total: 0, marked: new Map<number, Marks>() };
     known?.stored.push(shown);
     const marks = new Set<Mark>(statesOn(shown.item));
-    if (shown.isEquipped && !(shown.slot && takenSlots.has(shown.slot))) {
+    if (shown.isEquipped && (!shown.slot || wearers.get(shown.slot) === shown)) {
       marks.add(equippedMark);
-      if (shown.slot) {
-        takenSlots.add(shown.slot);
-      }
     }
     if (marks.size > 0) {
       group.marked.set(group.total, marks);
@@ -175,7 +181,7 @@ export function inventoryRows(items: readonly ShownItem[]): InventoryRow[] {
   });
 }
 
-function freeId(prefix: string, taken: ReadonlySet<string>): string {
+export function freeId(prefix: string, taken: ReadonlySet<string>): string {
   let number = 1;
   while (taken.has(`${prefix}-${number}`)) {
     number += 1;
@@ -183,7 +189,7 @@ function freeId(prefix: string, taken: ReadonlySet<string>): string {
   return `${prefix}-${number}`;
 }
 
-const idPrefix = (entryId: string) => entryId.split(':').slice(1).join('-');
+export const idPrefix = (entryId: string) => entryId.split(':').slice(1).join('-');
 
 function storedForm({ total, marked }: Copies): { quantity: number; marks: Marks }[] {
   const starts = total === 0 ? [] : [...new Set([0, ...marked.keys()])].sort((left, right) => left - right);
@@ -259,6 +265,26 @@ function changesOf({ group, wanted, taken, keepsMarks }: Write): InventoryChange
     }
   }
   return changes;
+}
+
+export type ReorderUnit = { key: string; ids: string[] };
+
+// What moves as one: all copies of an item that is listed copy by copy, else the one stored item.
+export function unitOf(items: readonly ShownItem[], { isByCopy, group, shown }: InventoryRow): ReorderUnit {
+  return isByCopy
+    ? { key: group, ids: items.flatMap(({ id, item }) => (groupKeyOf(item) === group ? [id] : [])) }
+    : { key: shown.id, ids: [shown.id] };
+}
+
+type Move = { units: readonly ReorderUnit[]; from: number; to: number; order?: readonly string[] };
+
+export function movedUnit(items: readonly ShownItem[], { units, from, to, order = [] }: Move): string[] {
+  return movedOrder(
+    [...new Set([...order, ...items.map(({ id }) => id)])],
+    units.map(({ ids }) => ids),
+    from,
+    to,
+  );
 }
 
 const idsOf = (items: readonly ShownItem[]) => new Set(items.map(({ id }) => id));
@@ -369,7 +395,7 @@ function withoutDerived(item: InventoryItem): InventoryItem {
   return kept as InventoryItem;
 }
 
-type InventoryContent = { character: SheetContent['character']; data: Pick<SheetContent['data'], 'stats'> };
+export type InventoryContent = { character: SheetContent['character']; data: Pick<SheetContent['data'], 'stats'> };
 
 type RemovedCopies = { template: InventoryItem; quantity: number; isEquipped: boolean; states: readonly string[] };
 
@@ -399,8 +425,10 @@ function takeOff(inventory: Inventory): Inventory {
 function restoredItems(
   { template, quantity, isEquipped, states }: RemovedCopies,
   current: Inventory,
+  removedIds: readonly string[],
 ): InventoryChanges {
   const taken = new Set(Object.keys(current));
+  const formerIds = removedIds.filter((id) => !taken.has(id));
   const alike =
     isEquipped || states.length > 0
       ? undefined
@@ -417,7 +445,7 @@ function restoredItems(
     ...(alike && raised > 0 && { [alike[0]]: { quantity: alike[1].quantity + raised } }),
     ...Object.fromEntries(
       segments.map((segment) => {
-        const id = freeId('entry' in template ? idPrefix(template.entry) : 'own', taken);
+        const id = formerIds.shift() ?? freeId('entry' in template ? idPrefix(template.entry) : 'own', taken);
         taken.add(id);
         const equipped = ('equipped' in template || isEquipped) && { equipped: segment.marks.has(equippedMark) };
         const on = statesIn(segment.marks);
@@ -426,6 +454,26 @@ function restoredItems(
       }),
     ),
   };
+}
+
+function orderPatch(
+  order: readonly string[] | undefined,
+  before: Inventory,
+  after: Inventory,
+  returned?: { ids: readonly string[]; former: readonly string[] },
+): { inventoryOrder?: string[] } {
+  if (!order) {
+    return {};
+  }
+  const next = returned
+    ? keptOrder({
+        order: withFormerPlaces(order, returned.former, returned.ids),
+        before,
+        after,
+        returning: new Set(returned.ids),
+      })
+    : keptOrder({ order, before, after });
+  return next.join() === order.join() ? {} : { inventoryOrder: next };
 }
 
 export type UndoStates = { declared: ItemState; isLocked: boolean };
@@ -490,8 +538,11 @@ export function inventoryPatches(
         ...inventory,
         ...Object.fromEntries(Object.entries(changes).map(([id, change]) => [id, change && changed[id]])),
       };
-  const patch = { inventory: stored };
+  const order = character.play?.inventoryOrder;
+  const patch = { inventory: stored, ...orderPatch(order, inventory, changed) };
   const ids = Object.keys(changes);
+  const former = inOrder(Object.keys(inventory), (id) => id, order);
+  const removedIds = former.filter((id) => !changed[id]);
   const slots = new Map(
     Object.values(derived).flatMap((item) =>
       'entry' in item && 'slot' in item && item.slot ? [[item.entry, item.slot] as const] : [],
@@ -543,10 +594,10 @@ export function inventoryPatches(
         (state) => countOf(before.states, state) > countOf(after.states, state),
       ),
     };
-    return restoredItems(removed, current);
+    return restoredItems(removed, current, removedIds);
   };
 
-  const undoPatch = ({ inventory: current }: CharacterPlay): PlayPatch => {
+  const undoPatch = ({ inventory: current, inventoryOrder }: CharacterPlay): PlayPatch => {
     if (!current) {
       return {};
     }
@@ -555,7 +606,9 @@ export function inventoryPatches(
       return {};
     }
     const isChecked = states && !states.isLocked;
-    return { inventory: isChecked ? withPossibleStates(current, restored, states.declared, data.stats) : restored };
+    const inventory = isChecked ? withPossibleStates(current, restored, states.declared, data.stats) : restored;
+    const after = mergePatch({ inventory: current }, { inventory }).inventory ?? {};
+    return { inventory, ...orderPatch(inventoryOrder, current, after, { ids: removedIds, former }) };
   };
 
   return { patch, undoPatch };

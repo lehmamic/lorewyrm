@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
 import { changeConflictErrors, packReferenceErrors } from './pack-references.ts';
@@ -10,6 +12,7 @@ import type {
   HeaderBlock,
   HeaderColumn,
   PickChoice,
+  PluginPack,
   SheetField,
   SheetHeader,
   SheetSection,
@@ -825,5 +828,17 @@ describe('packReferenceErrors of a table of entries', () => {
     expect(viewErrors({ ...badge, description: label })).toEqual([
       "badge 'held' of the view of 'call' has entry and description, use only one",
     ]);
+  });
+});
+
+describe('packReferenceErrors of the contents of an entry', () => {
+  const cases = JSON.parse(readFileSync(new URL('../fixtures/contents-cases.json', import.meta.url), 'utf8')) as {
+    name: string;
+    entries: PluginPack['entries'];
+    errors: string[];
+  }[];
+
+  it.each(cases)('$name', ({ entries, errors }) => {
+    expect(packReferenceErrors({ entries })).toEqual(errors);
   });
 });

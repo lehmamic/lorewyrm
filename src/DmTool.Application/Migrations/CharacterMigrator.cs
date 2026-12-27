@@ -249,6 +249,7 @@ public sealed partial class CharacterMigrator(
         if (migratedPlay is JsonObject migratedValues)
         {
             CharacterPlay.KeepDroppedNoteGroups(CharacterPlay.Read(play), migratedValues);
+            CharacterPlay.KeepDroppedInventoryOrder(CharacterPlay.Read(play), migratedValues);
         }
 
         return (

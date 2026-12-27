@@ -71,6 +71,13 @@ export { RarityBadge, type RarityBadgeProps } from './components/data-display/ra
 export { RarityLevel } from './components/data-display/rarity-level';
 export { RarityName, type RarityNameProps } from './components/data-display/rarity-name';
 export {
+  ReorderHandle,
+  type ReorderHandleProps,
+  ReorderList,
+  type ReorderListProps,
+  type ReorderMenuLabels,
+} from './components/data-display/reorder';
+export {
   SlotGrid,
   type SlotGridItemData,
   type SlotGridProps,

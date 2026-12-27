@@ -1,12 +1,16 @@
 import { useLingui } from '@lingui/react/macro';
-import { Check, Trash2 } from 'lucide-react';
+import { Check, PackageOpen, Trash2 } from 'lucide-react';
 import { useId } from 'react';
 
 import {
+  Button,
+  ButtonVariant,
   ControlSize,
   FilteredGroups,
   IconButton,
   NumberInput,
+  ReorderHandle,
+  ReorderList,
   SearchInput,
   Switch,
   Text,
@@ -37,10 +41,14 @@ import {
   type InventoryRow,
   inventoryRows,
   maxQuantity,
+  movedUnit,
   removeRow,
+  type ReorderUnit,
   setQuantity,
   stateRow,
+  unitOf,
 } from '../inventory-rows';
+import { unpackPatches } from '../inventory-unpack';
 import { useInventoryView } from '../inventory-view-context';
 import { ItemStateRow } from '../item-state-row';
 import { ItemStateList } from '../item-state-row.styled';
@@ -52,6 +60,7 @@ import { AddEquipment, AddOwnItem } from './inventory-adding';
 import { Adding, EquippedMark, GroupBody, InventoryBody, ItemName, QuantityField } from './inventory-widget.styled';
 import { Labelled } from './labelled';
 import { type RowFocus, useRowFocus } from './use-row-focus';
+import { Unpackable, useUnpacking } from './use-unpacking';
 import { missingValue, type WidgetProps } from './widget-props';
 
 const ItemGroup = {
@@ -60,6 +69,9 @@ const ItemGroup = {
   Other: 'other' as ItemGroup,
 };
 type ItemGroup = 'equipment' | 'state' | 'other';
+
+// Why: a stored item that is not listed by copy keeps its row when it moves, so its handle and the focus go with it.
+const keyOf = ({ isByCopy, key, shown }: InventoryRow) => (isByCopy ? key : shown.id);
 
 type FocusOn = (column: RowFocus['column'], move?: RowFocus['move']) => void;
 
@@ -75,10 +87,12 @@ export function InventoryWidget(props: WidgetProps) {
   const { field, label, pack, localize, source } = props;
   const items = shownItems(props);
   const rows = inventoryRows(items);
+  const { currentId, unpackable } = useUnpacking(items, props.find);
   const { rootRef, focusAfterChange } = useRowFocus(
     JSON.stringify(rows.map(({ key, quantity, isEquipped, states }) => [key, quantity, isEquipped, ...states])),
   );
   const lockId = useId();
+  const missingId = useId();
   const change = (changes: InventoryChanges) => play?.change(inventoryPatches(props, changes).patch);
   const add = (changes: InventoryChanges) => {
     setDraft('');
@@ -112,9 +126,21 @@ export function InventoryWidget(props: WidgetProps) {
   const offering = listed.filter(({ row }) => offeredBy(row) !== undefined);
   const stateTitle = stateText?.title;
 
+  const unitsIn = (group: ItemGroup): ReorderUnit[] => {
+    const units = listed.filter((one) => one.group === group).map(({ row }) => unitOf(items, row));
+    return [...new Map(units.map((unit) => [unit.key, unit])).values()];
+  };
+  const units: Record<ItemGroup, ReorderUnit[]> = {
+    equipment: unitsIn(ItemGroup.Equipment),
+    state: [],
+    other: unitsIn(ItemGroup.Other),
+  };
+  const isSortable = Boolean(play) && query === '' && Object.values(units).some((group) => group.length > 1);
+
   const filled = filledDetailColumns(listed.map(({ details }) => details));
   const columns = {
     ...filled,
+    sort: isSortable,
     hints: filled.hints || rows.some((row) => marksOf(row).length > 0),
     before: rows.some(({ isEquipped }) => (play ? isEquipped !== null : isEquipped === true)),
     actions: Boolean(play),
@@ -139,7 +165,7 @@ export function InventoryWidget(props: WidgetProps) {
   const focusFor =
     (group: ItemGroup, row: InventoryRow, position: number): FocusOn =>
     (column, move) =>
-      focusAfterChange({ group, row: row.key, sharedRow: `${row.group}:rest`, position, column, move });
+      focusAfterChange({ group, row: keyOf(row), sharedRow: `${row.group}:rest`, position, column, move });
 
   const copyOf = ({ row: { position }, name }: Listed) => {
     const index = position?.index;
@@ -160,18 +186,83 @@ export function InventoryWidget(props: WidgetProps) {
     );
   };
 
-  const rowOf = (one: Listed, position: number) => {
+  const handleOf = ({ row, name, group }: Listed, copy: string, unit: ReorderUnit) => {
+    const ordered = units[group];
+    const position = ordered.findIndex(({ key }) => key === unit.key);
+    const count = ordered.length;
+    const order = props.character.play?.inventoryOrder;
+    const moved = row.isByCopy ? name : copy;
+    return count > 1 ? (
+      <ReorderHandle
+        id={unit.key}
+        label={t`Move ${moved}`}
+        position={position}
+        count={count}
+        menuLabels={{ top: t`Move to top`, up: t`Move up`, down: t`Move down`, bottom: t`Move to bottom` }}
+        announcement={(place) => t`${moved} moved to position ${place} of ${count}`}
+        onMove={(to) =>
+          play?.change({ inventoryOrder: movedUnit(items, { units: ordered, from: position, to, order }) })
+        }
+      />
+    ) : null;
+  };
+
+  const unpackButton = ({ row }: Listed, copy: string, focusOn: FocusOn) => {
+    const state = play && unpackable(row.shown.entry);
+    if (!play || !state) {
+      return null;
+    }
+    const reason = state === Unpackable.Missing ? `${missingId}-${row.shown.id}-${row.copy}` : undefined;
+    return (
+      <>
+        <Button
+          variant={ButtonVariant.Secondary}
+          size={ControlSize.Small}
+          iconStart={<PackageOpen aria-hidden />}
+          aria-label={t`Unpack ${copy}`}
+          aria-describedby={play.isFrozen ? lockId : reason}
+          disabled={play.isFrozen || state !== Unpackable.Ready}
+          onClick={() => {
+            focusOn('actions');
+            const states = declared && { declared, isLocked: false };
+            void play.changeWithUndo({
+              title: t`Unpacked ${copy}`,
+              ...unpackPatches(props, { items, row, currentId, states }),
+            });
+          }}
+        >
+          {t`Unpack`}
+        </Button>
+        {reason && (
+          <Text id={reason} as={TextElement.Span} size={TextSize.Small} color={TextColor.Muted}>
+            {t`A part of it is not available to you.`}
+          </Text>
+        )}
+      </>
+    );
+  };
+
+  const rowOf = (one: Listed, position: number, visible: readonly Listed[]) => {
     const { row, group, details } = one;
     const copy = copyOf(one);
     const focusOn = focusFor(group, row, position);
     const lock = { isLocked: play?.isFrozen ?? false };
     const removal = play && removeRow(items, row, lock);
+    const unit = isSortable ? unitOf(items, row) : null;
+    const isFirstOfUnit = unit && visible.findIndex((other) => unitOf(items, other.row).key === unit.key) === position;
 
     return {
-      key: row.key,
+      key: keyOf(row),
+      reorderItem: unit?.key,
+      sort: isFirstOfUnit && handleOf(one, copy, unit),
       details,
       count: row.quantity,
-      name: nameOf(one),
+      name: (
+        <>
+          {nameOf(one)}
+          {unpackButton(one, copy, focusOn)}
+        </>
+      ),
       marks: marksOf(row),
       before: equipControl(row, copy, focusOn),
       quantity:
@@ -339,12 +430,14 @@ export function InventoryWidget(props: WidgetProps) {
     return (
       <GroupBody data-group={group}>
         {visible.length > 0 && (
-          <EntryDetailsTable
-            label={titles[group]}
-            beforeTitle={t({ message: 'Active', context: 'items' })}
-            columns={columns}
-            rows={visible.map(rowOf)}
-          />
+          <ReorderList>
+            <EntryDetailsTable
+              label={titles[group]}
+              beforeTitle={t({ message: 'Active', context: 'items' })}
+              columns={columns}
+              rows={visible.map((one, position) => rowOf(one, position, visible))}
+            />
+          </ReorderList>
         )}
         {visible.length === 0 && (query !== '' || filter === group) && (
           <Text size={TextSize.Small} color={TextColor.Muted}>

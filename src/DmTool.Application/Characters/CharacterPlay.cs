@@ -10,6 +10,7 @@ internal static class CharacterPlay
 {
     public const string Property = "play";
     public const string Inventory = "inventory";
+    public const string InventoryOrder = "inventoryOrder";
     public const string Overrides = "overrides";
     public const string Notes = "notes";
     public const string NoteGroups = "noteGroups";
@@ -80,6 +81,14 @@ internal static class CharacterPlay
         foreach (var (id, text) in dropped)
         {
             migrated[id] = text;
+        }
+    }
+
+    public static void KeepDroppedInventoryOrder(JsonObject before, JsonObject after)
+    {
+        if (before[InventoryOrder] is { } order && !after.ContainsKey(InventoryOrder))
+        {
+            after[InventoryOrder] = order.DeepClone();
         }
     }
 

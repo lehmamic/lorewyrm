@@ -7,6 +7,7 @@ import {
   choiceNames,
   choiceOf,
   distributionsOf,
+  hidingButtons,
   holds,
   mainOf,
   openPointsOf,
@@ -127,8 +128,27 @@ function findOption(container: AxNode, name: string, option: string): AxNode {
   return found[0]!;
 }
 
+// Opens what a picker hides until all wanted options are in the page.
+async function reveal(flow: Flow, look: () => Promise<AxNode>, wanted: readonly string[]): Promise<AxNode> {
+  let container = await look();
+  for (const hiding of hidingButtons) {
+    const shown = new Set(optionsOf(container).map(({ name }) => name));
+    if (wanted.every((option) => shown.has(option))) {
+      break;
+    }
+    // Why: the radio group of a step holds only the cards, the buttons of its list are beside it.
+    const scope = container.role === 'radiogroup' ? mainOf(await flow.page.tree()) : container;
+    const button = withRole(scope, 'button').find((node) => hiding.test(node.name) && !node.isExpanded);
+    if (button) {
+      await click(flow, button);
+      container = await look();
+    }
+  }
+  return container;
+}
+
 async function pick(flow: Flow, named: Named, option: string): Promise<void> {
-  const node = findOption(await choice(flow, named), named.choice, option);
+  const node = findOption(await reveal(flow, () => choice(flow, named), [option]), named.choice, option);
   if (node.isChecked) {
     return;
   }
@@ -166,7 +186,7 @@ async function selectIn(flow: Flow, field: AxNode, pickFrom: (options: AxNode[])
 
 async function choose(flow: Flow, { choice: name, from, options }: Extract<FlowCommand, { op: 'choose' }>) {
   const named = { choice: name, from };
-  const container = await choice(flow, named);
+  const container = await reveal(flow, () => choice(flow, named), options);
   const all = optionsOf(container);
   const [list] = withRole(container, 'combobox');
 
@@ -231,7 +251,7 @@ async function selectEntry(flow: Flow, entry: string) {
       (tree) => withRole(mainOf(tree), 'radiogroup').find((node) => node.name === named.choice),
       () => `The step ${quoted(label)} has no cards to select.`,
     );
-  const node = findOption(await cards(), named.choice, entry);
+  const node = findOption(await reveal(flow, cards, [entry]), named.choice, entry);
   if (!node.isChecked) {
     if (node.isDisabled) {
       throw new FlowFailure(`${quoted(entry)} cannot be picked: ${node.description || 'it is disabled'}`);
@@ -367,8 +387,11 @@ async function dice(flow: Flow, { choice: name, from, totals }: Extract<FlowComm
 
 async function locked(flow: Flow, command: Extract<FlowCommand, { op: 'locked' }>) {
   const { choice: name, from, option, why } = command;
-  const container = await choice(flow, { choice: name, from });
+  let container = await choice(flow, { choice: name, from });
   const field = withRole(container, 'combobox', 'spinbutton').find((node) => node.name === option);
+  if (!field) {
+    container = await reveal(flow, () => choice(flow, { choice: name, from }), [option]);
+  }
   const node = field ?? findOption(container, name, option);
   // Why: a value offers no number either when all are handed out, only the reason tells a lock.
   if (field && why === undefined) {

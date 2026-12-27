@@ -215,6 +215,58 @@ function numbersPage({ asks = false } = {}) {
   return { flow, values };
 }
 
+describe('play on a list that hides options', () => {
+  function hidingPage() {
+    let isReopened = false;
+    let isClosedOpen = false;
+    const clicked: string[] = [];
+    const tree = () =>
+      node(
+        'main',
+        '',
+        {},
+        node(
+          'group',
+          'Talents',
+          {},
+          node('checkbox', 'Climbing', { isChecked: true }),
+          ...(isReopened
+            ? [node('button', 'Not available yet (1)', isClosedOpen ? { isExpanded: true } : {})]
+            : [node('button', 'Change selection')]),
+          ...(isClosedOpen ? [node('checkbox', 'Soot step', { isDisabled: true, description: 'Too early.' })] : []),
+        ),
+      );
+    const { flow } = fakePage([]);
+    flow.page = {
+      ...flow.page,
+      tree: () => Promise.resolve(tree()),
+      click: ({ name }) => {
+        clicked.push(name);
+        isReopened ||= name === 'Change selection';
+        isClosedOpen ||= name.startsWith('Not available yet');
+        return Promise.resolve();
+      },
+    };
+    return { flow, clicked };
+  }
+
+  it('opens the collapsed list and its closed section to read a lock', async () => {
+    const { flow, clicked } = hidingPage();
+
+    await play(flow, { op: 'locked', choice: 'Talents', option: 'Soot step', why: 'Too early.' });
+
+    expect(clicked).toEqual(['Change selection', 'Not available yet (1)']);
+  });
+
+  it('opens nothing when the option is shown', async () => {
+    const { flow, clicked } = hidingPage();
+
+    await play(flow, { op: 'choose', choice: 'Talents', options: ['Climbing'] });
+
+    expect(clicked).toEqual([]);
+  });
+});
+
 describe('play on a choice of numbers', () => {
   it.each<[string, PlayedCommand, string]>([
     ['choose', { op: 'choose', choice: 'Gifts', options: ['+1'] }, '"Gifts" hands out numbers, use assign.'],

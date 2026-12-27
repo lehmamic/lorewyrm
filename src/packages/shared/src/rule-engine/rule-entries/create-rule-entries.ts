@@ -27,6 +27,11 @@ export type RuleEntries = RuleEntrySource & {
   findEntry: () => FindEntry;
 };
 
+const entryIdPattern = /^[a-z0-9]+(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*){2}$/;
+
+// The server refuses a whole request when one id in it is not valid, and its own rule engine skips such ids.
+const isEntryId = (id: string) => id.length <= 200 && entryIdPattern.test(id);
+
 const identify = ({ entry, replacedIds }: RuleEntry) => ({ id: entry.id, replacedIds });
 
 function withCurrentRules(entry: Entry, replaced: ReplacedIds): Entry {
@@ -67,7 +72,7 @@ export function createRuleEntries(
   }
 
   async function load(ids: readonly string[]) {
-    const wanted = [...new Set(ids.map(currentId))];
+    const wanted = [...new Set(ids.map(currentId))].filter(isEntryId);
     const missing = wanted.filter((id) => !known.has(id) && !loading.has(id));
     if (missing.length > 0) {
       const request = loader

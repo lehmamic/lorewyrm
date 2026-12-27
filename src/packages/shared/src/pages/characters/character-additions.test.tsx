@@ -372,10 +372,10 @@ describe('Rule options and additions in a workflow', () => {
     const { user, calls } = inWorkflow('tongues', { additions: [addition(eel)] });
 
     const tongues = await screen.findByRole('group', { name: 'Tongues' });
-    await waitFor(() => expect(tongues).toHaveTextContent('From the game master'));
+    await waitFor(() => expect(tongues).toHaveTextContent('from the game master'));
     const added = within(tongues).getByRole('checkbox', { name: 'Eel murmur' });
     expect(added).toHaveAttribute('aria-disabled', 'true');
-    expect(added).toHaveAccessibleDescription(/You already have this from From the game master/);
+    expect(added).toHaveAccessibleDescription(/You already have this from the game master/);
 
     await user.click(within(tongues).getByRole('checkbox', { name: 'Reed signs' }));
 

@@ -91,8 +91,8 @@ export async function openPage(browser: Browser, settings: PageSettings, initial
       seen = next && next === last ? seen + 1 : next ? 1 : 0;
       last = next;
       if (report?.kind === 'ready' && seen >= looks) {
-        // Why: a round trip to the server, so that a problem the page has just sent has arrived.
-        await evaluate("fetch('/state').then(() => true)");
+        // Why: a round trip to the server, so that a problem the page has just sent has arrived. An unread body would keep its connection.
+        await evaluate("fetch('/', { method: 'HEAD' }).then(() => true)");
         settings.throwIfPluginFailed();
         return report;
       }

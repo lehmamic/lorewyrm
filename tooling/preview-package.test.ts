@@ -281,6 +281,12 @@ export default {
 
   it('plays a creation and a level-up with a script and writes the character', () => {
     const directory = copyOfPlugin('lantern-guild', 'lantern-played');
+    // Why: as big as the bundle of a real rule system, a small one hides a connection that stays open.
+    edit(
+      join(directory, 'src/system.ts'),
+      'const context = { character, host, open };',
+      `if (step === '${'x'.repeat(5_000_000)}') {\n      throw new Error('never');\n    }\n    const context = { character, host, open };`,
+    );
     const file = (name: string) => join(consumer.folder, name);
     writeFileSync(file('create.flow'), creation);
     writeFileSync(file('promotion.flow'), promotion);

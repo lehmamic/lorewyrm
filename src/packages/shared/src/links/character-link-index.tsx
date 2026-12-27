@@ -13,7 +13,7 @@ import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-en
 import { useLocalize } from '../rule-engine/use-localize';
 import type { characterLinkIndexQuery } from './__generated__/characterLinkIndexQuery.graphql';
 import { LinkScopeKind } from './can-link';
-import { compendiumTargetsOf, unlistedIds } from './compendium-targets';
+import { compendiumTargetsOf, packFormsOf, unlistedIds } from './compendium-targets';
 import { createLinkIndex } from './link-index';
 import { LinkIndexContext, useLinkIndex } from './link-index-context';
 import { LinkKind } from './link-kind';
@@ -58,6 +58,8 @@ export function CharacterLinkIndex({ systemId, campaignId, pack, children }: Cha
           replacedIds
           type
           name
+          wordForms
+          listForms
         }
       }
     `,
@@ -68,10 +70,12 @@ export function CharacterLinkIndex({ systemId, campaignId, pack, children }: Cha
   const listed = loaded?.compendiumLinkTargets;
   const unlisted = useMemo(() => (listed ? unlistedIds(pack, listed) : []), [listed, pack]);
   const areUnlistedKnown = useLoadRuleEntries(unlisted) === LoadStatus.Ready;
+  const packEntries = useMemo(() => new Map(pack.entries.map((entry) => [entry.id, entry])), [pack]);
   const packTargets = useMemo(
     () =>
       (areUnlistedKnown ? unlisted : []).flatMap((id) => {
         const found = ruleEntries?.find(id);
+        const own = packEntries.get(id);
         return found?.isOpen
           ? [
               {
@@ -79,11 +83,12 @@ export function CharacterLinkIndex({ systemId, campaignId, pack, children }: Cha
                 replacedIds: found.replacedIds ?? [],
                 type: found.entry.type,
                 name: localize(found.entry.name),
+                ...(own ? packFormsOf(own, locale) : {}),
               },
             ]
           : [];
       }),
-    [areUnlistedKnown, localize, ruleEntries, unlisted],
+    [areUnlistedKnown, locale, localize, packEntries, ruleEntries, unlisted],
   );
   const index = useMemo(
     () =>

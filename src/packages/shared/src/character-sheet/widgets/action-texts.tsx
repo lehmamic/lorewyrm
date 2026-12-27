@@ -63,7 +63,9 @@ export function ActionPropertyList({ action, isMeasured = false }: ActionPropert
   return (
     <>
       {action.properties && (
-        <PluginText self={self}>{isMeasured ? action.properties : measures.text(action.properties)}</PluginText>
+        <PluginText self={self} isTermList>
+          {isMeasured ? action.properties : measures.text(action.properties)}
+        </PluginText>
       )}
       {action.marks.map((mark, index) => (
         <Fragment key={mark.label}>

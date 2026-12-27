@@ -12,7 +12,9 @@ export function TextParts({ parts, self }: { parts: readonly TextPart[]; self?: 
           {part.text}
         </EntryName>
       ) : (
-        <PluginText self={self}>{part.text}</PluginText>
+        <PluginText self={self} isTermList={part.isTermList}>
+          {part.text}
+        </PluginText>
       )}
     </Fragment>
   ));

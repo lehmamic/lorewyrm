@@ -13,6 +13,17 @@ internal static class ContentPackJson
         new(element.EnumerateObject().ToDictionary(
             property => property.Name, property => property.Value.GetString()!, StringComparer.Ordinal));
 
+    public static EntryForms ReadForms(JsonElement element) =>
+        new(Forms(element, "wordForms"), Forms(element, "listForms"));
+
+    private static Dictionary<string, IReadOnlyList<string>> Forms(JsonElement element, string property) =>
+        Optional(element, property) is { } languages
+            ? languages.EnumerateObject().ToDictionary(
+                language => language.Name,
+                IReadOnlyList<string> (language) => [.. language.Value.EnumerateArray().Select(form => form.GetString()!)],
+                StringComparer.Ordinal)
+            : [];
+
     public static JsonElement? Optional(JsonElement element, string property) =>
         element.TryGetProperty(property, out var value) ? value : null;
 

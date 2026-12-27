@@ -243,6 +243,7 @@ internal sealed class ContentPackReader
                     RemovedAt: null)
                 {
                     Summary = summary,
+                    Forms = ReadForms(element),
                     Replaces = [.. Strings(element, "replaces").Select(CompendiumEntryId.From)],
                 };
                 result.Add(new CompendiumEntry(entryId, [layer]));
@@ -316,7 +317,10 @@ internal sealed class ContentPackReader
                     source.Kind,
                     Optional(item, "name") is { } name ? Text(name) : null,
                     Text(item.GetProperty("description")),
-                    Optional(item, "summary") is { } summary ? Text(summary) : null));
+                    Optional(item, "summary") is { } summary ? Text(summary) : null)
+                {
+                    Forms = ReadForms(item),
+                });
             }
         }
 

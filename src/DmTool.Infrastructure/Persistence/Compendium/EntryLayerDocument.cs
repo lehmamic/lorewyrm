@@ -31,7 +31,9 @@ internal sealed record EntryLayerDocument(
     Instant? RetiredAt = null,
     [property: BsonIgnoreIfNull] List<string>? Replaces = null,
     [property: BsonIgnoreIfNull] Dictionary<string, string>? Summary = null,
-    [property: BsonIgnoreIfNull] string? Contents = null)
+    [property: BsonIgnoreIfNull] string? Contents = null,
+    [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? WordForms = null,
+    [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? ListForms = null)
 {
     public static EntryLayerDocument From(EntryLayer layer) =>
         new(
@@ -61,7 +63,9 @@ internal sealed record EntryLayerDocument(
             layer.RetiredAt,
             layer.Replaces.Count == 0 ? null : [.. layer.Replaces.Select(replaced => replaced.Value)],
             LocalizedTexts.ToDocument(layer.Summary),
-            layer.Rules.Contents);
+            layer.Rules.Contents,
+            EntryFormsDocuments.ToDocument(layer.Forms.WordForms),
+            EntryFormsDocuments.ToDocument(layer.Forms.ListForms));
 
     public EntryLayer ToLayer() =>
         new(
@@ -84,6 +88,7 @@ internal sealed record EntryLayerDocument(
             RetiredAt)
         {
             Summary = LocalizedTexts.FromDocument(Summary),
+            Forms = EntryFormsDocuments.FromDocument(WordForms, ListForms),
             Replaces = [.. (Replaces ?? []).Select(CompendiumEntryId.From)],
         };
 }

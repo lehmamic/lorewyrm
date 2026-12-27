@@ -1050,6 +1050,10 @@ type CompendiumLinkTarget {
   name: String!
   "The former ids of this entry that still lead to it."
   replacedIds: [String!]!
+  "Further forms of the name that texts link like the name."
+  wordForms: [String!]!
+  "Short names that only count in a list of terms."
+  listForms: [String!]!
 }
 
 type CompendiumType {

@@ -25,6 +25,8 @@ public sealed record EntryLayer(
 
     public LocalizedText? Summary { get; init; }
 
+    public EntryForms Forms { get; init; } = EntryForms.None;
+
     public bool IsRemoved => RemovedAt is not null || RetiredAt is not null;
 
     public EntrySource PrimarySource => Sources[0];
@@ -34,6 +36,6 @@ public sealed record EntryLayer(
             .Concat(Variants.Select(variant => (variant.Source, variant.Kind)))
             .Distinct()
             .Select(candidate => Variants.FirstOrDefault(variant => variant.Source == candidate.Source) is { } variant
-                ? new EntryView(this, candidate.Source, candidate.Kind, variant.Name ?? Name, variant.Description, variant.Summary)
-                : new EntryView(this, candidate.Source, candidate.Kind, Name, Description, Summary));
+                ? new EntryView(this, candidate.Source, candidate.Kind, variant.Name ?? Name, variant.Description, variant.Summary, variant.Forms)
+                : new EntryView(this, candidate.Source, candidate.Kind, Name, Description, Summary, Forms));
 }

@@ -147,7 +147,7 @@ async function comparePack(
     before: { ...inspected, version: installed.version, parts: [served(entries)], problems: [] },
     after: { ...inspected, parts: [served(part.entries.map((entry) => asServed(entry, part)))] },
     notes: [
-      'The server does not return untranslated, variants, images and book text, so they are not compared.',
+      'The server does not return untranslated, variants, word forms, images and book text, so they are not compared.',
       `Only the languages of the inspected package are compared (${part.languages.join(', ')}), others on the server are not.`,
     ],
   };

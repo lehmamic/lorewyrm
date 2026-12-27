@@ -306,6 +306,43 @@ public sealed class ImportContentPackTests
     }
 
     [Fact]
+    public async Task ReadsTheWordFormsAndListFormsOfEntriesAndVariants()
+    {
+        var pack = Sample();
+        var veil = pack["entries"]!.AsArray().Single(entry => entry!["id"]!.GetValue<string>() == "dnd-2024:spell:frost-veil")!;
+        veil["wordForms"] = new JsonObject { ["de"] = new JsonArray("Frostschleiers") };
+        veil["variants"]![0]!["listForms"] = new JsonObject { ["en"] = new JsonArray("Veil") };
+
+        await Import(pack);
+
+        var layer = Entry("dnd-2024:spell:frost-veil").MainLayer;
+        Assert.Equal(["Frostschleiers"], layer.Forms.WordFormsIn("de"));
+        Assert.Empty(layer.Forms.WordFormsIn("en"));
+        var variant = Assert.Single(layer.Variants);
+        Assert.Equal(["Veil"], variant.Forms.ListFormsIn("en"));
+        Assert.Empty(variant.Forms.WordFormsIn("de"));
+    }
+
+    [Theory]
+    [InlineData("wordForms", "Fog")]
+    [InlineData("wordForms", "Fog, thick")]
+    [InlineData("wordForms", " Fogs")]
+    [InlineData("listForms", "Fog ")]
+    [InlineData("listForms", "")]
+    [InlineData("listForms", "Fog · Mist")]
+    [InlineData("listForms", "Fog (6 m)")]
+    public async Task AFormThatNoTextCouldHoldIsRejected(string field, string form)
+    {
+        var pack = Sample();
+        pack["entries"]![0]![field] = new JsonObject { ["en"] = new JsonArray(form) };
+
+        var rejected = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+
+        Assert.Contains(
+            rejected.Problems, problem => problem.StartsWith($"/entries/0/{field}/en/0:", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task APackWithoutAnySummaryIsImportedAsBefore()
     {
         var pack = Sample();

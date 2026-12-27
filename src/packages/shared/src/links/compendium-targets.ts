@@ -1,4 +1,4 @@
-import type { PluginPack } from '@lorewyrm/plugin-api';
+import type { Entry, PluginPack } from '@lorewyrm/plugin-api';
 
 import { LinkKind } from './link-kind';
 import type { LinkTarget } from './link-target';
@@ -8,15 +8,21 @@ type LoadedCompendiumTarget = {
   readonly replacedIds: readonly string[];
   readonly type: string;
   readonly name: string;
+  readonly wordForms?: readonly string[];
+  readonly listForms?: readonly string[];
 };
 
+type EntryForms = Pick<LoadedCompendiumTarget, 'wordForms' | 'listForms'>;
+
 export function compendiumTargetsOf(loaded: readonly LoadedCompendiumTarget[]): LinkTarget[] {
-  return loaded.map(({ entryId, replacedIds, type, name }) => ({
+  return loaded.map(({ entryId, replacedIds, type, name, wordForms, listForms }) => ({
     kind: LinkKind.Compendium,
     id: entryId,
     replacedIds,
     name,
     aliases: [],
+    wordForms,
+    listForms,
     category: type,
     isCampaignArticle: false,
   }));
@@ -28,4 +34,15 @@ export function unlistedIds(pack: PluginPack, listed: readonly LoadedCompendiumT
   return pack.entries
     .filter(({ id, replaces = [] }) => ![id, ...replaces].some((own) => known.has(own)))
     .map(({ id }) => id);
+}
+
+// Why: like the server, a variant of the first source brings only its own forms, and no language stands in for another.
+export function packFormsOf(entry: Entry, locale: string): EntryForms {
+  const own = entry.variants?.find(({ source }) => source === entry.sources?.[0]?.source) ?? entry;
+  const language = locale.split('-')[0]!;
+
+  return {
+    wordForms: own.wordForms?.[locale] ?? own.wordForms?.[language],
+    listForms: own.listForms?.[locale] ?? own.listForms?.[language],
+  };
 }

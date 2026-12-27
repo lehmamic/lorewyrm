@@ -1,7 +1,7 @@
 import type { OptionDescription } from '@lorewyrm/plugin-api';
 
 import { ruleShortTextOf } from '../compendium/short-text';
-import { textParts } from '../links/text-part';
+import { termListParts, textParts } from '../links/text-part';
 import type { Measures } from '../measures/use-measures';
 import type { RuleEntry } from '../rule-engine/rule-entries/rule-entry';
 import type { Localize } from '../rule-engine/use-localize';
@@ -15,11 +15,11 @@ export function toStepOption(
   convert: Measures['text'],
 ): StepOption {
   // Why: null means that the plugin has not answered yet, and its subtitle would replace the short text.
-  const text = description && (description.subtitle || ruleShortTextOf(found.entry, localize, convert));
+  const shortText = description && !description.subtitle ? ruleShortTextOf(found.entry, localize, convert) : null;
   return {
     id: found.entry.id,
     label: localize(found.entry.name),
-    description: textParts(text ?? undefined),
+    description: termListParts(description?.subtitle) ?? textParts(shortText ?? undefined),
     group: description?.group,
     image,
     entryId: found.entry.id,

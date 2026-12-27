@@ -8,9 +8,14 @@ import { useLinkIndex } from './link-index-context';
 import { LinkKind } from './link-kind';
 import { LinkScope, useLinkRules } from './link-scope';
 
-export type PluginTextProps = { children: string; self?: string };
+export type PluginTextProps = { children: string; self?: string; isTermList?: boolean };
 
-type PluginLinesProps = { lines: readonly string[]; self?: string; renderLine: (line: ReactNode) => ReactNode };
+type PluginLinesProps = {
+  lines: readonly string[];
+  self?: string;
+  isTermList?: boolean;
+  renderLine: (line: ReactNode) => ReactNode;
+};
 
 function PlainLines({ lines, renderLine }: PluginLinesProps) {
   return lines.map((line, position) => <Fragment key={position}>{renderLine(line)}</Fragment>);
@@ -28,7 +33,7 @@ function LinkedLine({ parts }: { parts: readonly LinkedPart[] }) {
   );
 }
 
-function LinkedLines({ lines, self, renderLine }: PluginLinesProps) {
+function LinkedLines({ lines, self, isTermList = false, renderLine }: PluginLinesProps) {
   const index = useLinkIndex();
   const inherited = useLinkRules();
   const ownRef = self ? { kind: LinkKind.Compendium, id: self } : (inherited.self ?? undefined);
@@ -38,7 +43,8 @@ function LinkedLines({ lines, self, renderLine }: PluginLinesProps) {
   }
 
   const rules = { scope: LinkScopeKind.Compendium, self: ownRef ?? null };
-  const options = { match: index.matcherFor(rules.scope), rules };
+  const match = isTermList ? index.listMatcherFor(rules.scope) : index.matcherFor(rules.scope);
+  const options = { match, rules };
   const mentioned = new Set<string>();
 
   return (
@@ -56,6 +62,6 @@ export function PluginLines(props: PluginLinesProps) {
   return peek ? <LinkedLines {...props} /> : <PlainLines {...props} />;
 }
 
-export function PluginText({ children, self }: PluginTextProps) {
-  return <PluginLines lines={[children]} self={self} renderLine={(line) => line} />;
+export function PluginText({ children, self, isTermList }: PluginTextProps) {
+  return <PluginLines lines={[children]} self={self} isTermList={isTermList} renderLine={(line) => line} />;
 }

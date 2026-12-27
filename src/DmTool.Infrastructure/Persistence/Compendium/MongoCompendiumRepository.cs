@@ -114,7 +114,7 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
             .Project(entry => new
             {
                 entry.Id,
-                Views = entry.SearchViews!.Select(view => new { view.Source, view.Kind, view.Name, view.OriginalLanguage }),
+                Views = entry.SearchViews!.Select(view => new { view.Source, view.Kind, view.Name, view.OriginalLanguage, view.WordForms, view.ListForms }),
             })
             .ToListAsync(cancellationToken);
 
@@ -123,7 +123,10 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
             .. entries
                 .Select(entry => (entry.Id, View: access.Choose(systemId, entry.Views, view => (view.Source, view.Kind))!))
                 .Select(entry => new CompendiumEntryName(
-                    CompendiumEntryId.From(entry.Id), LocalizedTexts.FromDocument(entry.View.Name)!, entry.View.OriginalLanguage)),
+                    CompendiumEntryId.From(entry.Id), LocalizedTexts.FromDocument(entry.View.Name)!, entry.View.OriginalLanguage)
+                {
+                    Forms = EntryFormsDocuments.FromDocument(entry.View.WordForms, entry.View.ListForms),
+                }),
         ];
     }
 

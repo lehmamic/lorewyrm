@@ -78,6 +78,17 @@ A test or check fails when one of these is stale.
 | The logo | `npm run build:brand` |
 | The pin of `dnd-2024`, when `HighestLevelTests` fails | Copy src/test/level-20-characters.snap.json of [lorewyrm.plugins.dnd2024](https://github.com/lehmamic/lorewyrm.plugins.dnd2024) at the tag of that release to `src/DmTool.IntegrationTests/RulePlugins/level-20-characters.json` |
 
+## Compare links
+
+Word forms of a content pack or plugin must not add false links to articles, notes and books. `links:compare` reads built `pack.json` files and
+folders of texts (`.md` files and every string of `.json` files), links them once without and once with the word forms, as the app links Markdown,
+and lists what is new, gone and changed. Moved means that another word of the same text now links to the same entry, because only the first mention
+links. `--quiet` prints only the counts. Its only targets are the entries of the packs, not articles, characters or stat blocks.
+
+```sh
+npm run links:compare -- --locale de src/systems/dnd-2024/dist/compendium/dnd-2024-srd/pack.json ~/exported-articles
+```
+
 ## Smoke tests
 
 They check the built packages without a backend and without a window: every rule plugin with its golden cases in the built worker of the web app and of

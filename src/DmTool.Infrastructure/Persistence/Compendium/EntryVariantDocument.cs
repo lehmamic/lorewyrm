@@ -8,7 +8,9 @@ internal sealed record EntryVariantDocument(
     SourceKind Kind,
     Dictionary<string, string>? Name,
     Dictionary<string, string> Description,
-    [property: BsonIgnoreIfNull] Dictionary<string, string>? Summary = null)
+    [property: BsonIgnoreIfNull] Dictionary<string, string>? Summary = null,
+    [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? WordForms = null,
+    [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? ListForms = null)
 {
     public static EntryVariantDocument From(EntryVariant variant) =>
         new(
@@ -16,7 +18,9 @@ internal sealed record EntryVariantDocument(
             variant.Kind,
             LocalizedTexts.ToDocument(variant.Name),
             LocalizedTexts.ToDocument(variant.Description)!,
-            LocalizedTexts.ToDocument(variant.Summary));
+            LocalizedTexts.ToDocument(variant.Summary),
+            EntryFormsDocuments.ToDocument(variant.Forms.WordForms),
+            EntryFormsDocuments.ToDocument(variant.Forms.ListForms));
 
     public EntryVariant ToVariant() =>
         new(
@@ -24,5 +28,8 @@ internal sealed record EntryVariantDocument(
             Kind,
             LocalizedTexts.FromDocument(Name),
             LocalizedTexts.FromDocument(Description)!,
-            LocalizedTexts.FromDocument(Summary));
+            LocalizedTexts.FromDocument(Summary))
+        {
+            Forms = EntryFormsDocuments.FromDocument(WordForms, ListForms),
+        };
 }

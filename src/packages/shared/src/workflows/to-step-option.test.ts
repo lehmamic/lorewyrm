@@ -22,7 +22,7 @@ const offer = (description: OptionDescription | null) =>
 
 describe('toStepOption', () => {
   it('shows the subtitle of the plugin, else the short text of the entry', () => {
-    expect(offer({ subtitle: '1st level' })).toEqual([{ kind: 'text', text: '1st level' }]);
+    expect(offer({ subtitle: '1st level' })).toEqual([{ kind: 'text', text: '1st level', isTermList: true }]);
     expect(offer({})).toEqual([{ kind: 'text', text: 'Short.' }]);
   });
 

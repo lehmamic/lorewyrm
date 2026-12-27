@@ -32,7 +32,7 @@ using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
 namespace DmTool.Application.Tests.Characters;
 
-public sealed class CharacterPlayTests
+public sealed partial class CharacterPlayTests
 {
     private const string Surveyor = "dnd-2024:background:surveyor";
     private const string Sense = "dnd-2024:feature:marsh-sense";

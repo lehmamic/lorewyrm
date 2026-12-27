@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Compendium;
@@ -67,6 +68,8 @@ public sealed class ChangeCharacterPlayCommandHandler(
             await calculator.CalculateAsync(character, ruleSet, bookAccess, cancellationToken);
         }
 
+        ItemStates.EnsureAllowed(
+            knownInventory, after[CharacterPlay.Inventory] as JsonObject, ruleSet.Plugin, character.Calculation);
         await characters.UpdateAsync(character, cancellationToken);
 
         return await responses.CreateAsync(character, cancellationToken);

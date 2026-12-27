@@ -136,6 +136,7 @@ export {
   type ChoiceCardGroupProps,
   type ChoiceCardProps,
 } from './components/forms/choice-card';
+export { ChoiceCheckCard, type ChoiceCheckCardProps } from './components/forms/choice-check-card';
 export {
   type ColorSwatchOption,
   ColorSwatchPicker,

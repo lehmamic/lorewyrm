@@ -1,5 +1,5 @@
-import { styled } from 'next-yak';
-import { RadioGroup } from 'radix-ui';
+import { css, styled } from 'next-yak';
+import { Checkbox, RadioGroup } from 'radix-ui';
 
 export const ChoiceCardGroupRoot = styled(RadioGroup.Root)`
   display: grid;
@@ -7,9 +7,10 @@ export const ChoiceCardGroupRoot = styled(RadioGroup.Root)`
   gap: var(--space-3);
 `;
 
-export const ChoiceCardFrame = styled.div`
+export const ChoiceCardFrame = styled.div<{ $isWide: boolean }>`
   position: relative;
   display: flex;
+  flex-direction: column;
   min-width: 0;
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-md);
@@ -18,26 +19,32 @@ export const ChoiceCardFrame = styled.div`
   text-align: left;
   transition: var(--transition-colors);
 
-  &:has(> [role='radio']:focus-visible) {
+  ${({ $isWide }) =>
+    $isWide &&
+    css`
+      grid-column: 1 / -1;
+    `}
+
+  &:has(> [data-choice-control]:focus-visible) {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
 
-  &:hover:not(:has(> [role='radio']:disabled, > [role='radio'][aria-disabled='true'])) {
+  &:hover:not(:has(> [data-choice-control]:disabled, > [data-choice-control][aria-disabled='true'])) {
     border-color: var(--border-strong);
     background: var(--hover);
   }
 
-  &:has(> [role='radio'][data-state='checked']) {
+  &:has(> [data-choice-control][data-state='checked']) {
     border-color: var(--accent);
     background: var(--accent-soft);
   }
 
-  &:has(> [role='radio']:disabled) {
+  &:has(> [data-choice-control]:disabled) {
     opacity: 0.55;
   }
 
-  &:has(> [role='radio'][aria-disabled='true']) {
+  &:has(> [data-choice-control][aria-disabled='true']) {
     border-style: dashed;
     color: var(--text-2);
   }
@@ -59,23 +66,85 @@ export const ChoiceCardLabel = styled.label`
   }
 `;
 
-export const ChoiceCardItem = styled(RadioGroup.Item)`
+const control = css`
   position: absolute;
   top: var(--space-4);
   right: var(--space-4);
+  display: grid;
+  place-items: center;
   width: var(--control-height-xs);
   height: var(--control-height-xs);
   padding: 0;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: transparent;
+  border: var(--border-width-thick) solid var(--border-strong);
+  background: var(--surface);
   cursor: pointer;
   outline: none;
+
+  &[data-state='checked'] {
+    border-color: transparent;
+    background: var(--accent);
+  }
 
   &:disabled,
   &[aria-disabled='true'] {
     cursor: not-allowed;
   }
+
+  &[aria-disabled='true'] {
+    border-style: dashed;
+  }
+`;
+
+export const ChoiceCardItem = styled(RadioGroup.Item)`
+  ${control};
+  border-radius: var(--radius-full);
+`;
+
+export const ChoiceCardBox = styled(Checkbox.Root)`
+  ${control};
+  border-radius: var(--radius-xs);
+`;
+
+const indicator = css`
+  display: grid;
+  place-items: center;
+  color: var(--on-accent);
+
+  & svg {
+    width: var(--icon-size-xs);
+    height: var(--icon-size-xs);
+  }
+`;
+
+export const ChoiceCardIndicator = styled(RadioGroup.Indicator)`
+  ${indicator};
+`;
+
+export const ChoiceCardBoxIndicator = styled(Checkbox.Indicator)`
+  ${indicator};
+`;
+
+export const ChoiceCardFooter = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0 var(--space-4) var(--space-3);
+`;
+
+export const ChoiceCardFacts = styled.span`
+  color: var(--text-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-snug);
+  overflow-wrap: anywhere;
+`;
+
+export const ChoiceCardNote = styled.span`
+  color: var(--accent-text);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-snug);
 `;
 
 export const ChoiceCardIcon = styled.span`
@@ -103,27 +172,12 @@ export const ChoiceCardImage = styled.img`
   object-position: top;
 `;
 
-export const ChoiceCardIndicator = styled(RadioGroup.Indicator)`
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--control-height-xs);
-  height: var(--control-height-xs);
-  border-radius: var(--radius-full);
-  background: var(--accent);
-  color: var(--on-accent);
-
-  & svg {
-    width: var(--icon-size-xs);
-    height: var(--icon-size-xs);
-  }
-`;
-
 export const ChoiceCardText = styled.span`
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
+  overflow-wrap: anywhere;
 `;
 
 export const ChoiceCardTitle = styled.span`
@@ -141,7 +195,7 @@ export const ChoiceCardDescription = styled.span`
   line-height: var(--line-height-snug);
 
   ${ChoiceCardFrame}:hover &,
-  ${ChoiceCardFrame}:has(> [role='radio'][data-state='checked']) & {
+  ${ChoiceCardFrame}:has(> [data-choice-control][data-state='checked']) & {
     color: var(--text-2);
   }
 `;

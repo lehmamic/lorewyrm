@@ -5,14 +5,8 @@ import {
   Alert,
   Button,
   ButtonVariant,
-  Dialog,
   DialogBody,
-  DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
-  DialogSize,
-  DialogTitle,
   Field,
   Select,
   type SelectOption,
@@ -22,56 +16,38 @@ import {
 
 import { QueryBoundary } from '../relay/query-boundary';
 import { ChoiceForm } from './choice-dialog.styled';
+import { ChoiceDialogFrame, type ChoiceDialogProps } from './choice-dialog-frame';
 
-type ChoiceDialogProps = {
-  title: string;
-  description: string;
-  onClose: () => void;
-  size?: DialogSize;
-  children: ReactNode;
-  onReturnFocus?: () => void;
-};
-
-export function ChoiceDialog({ title, description, size, onClose, onReturnFocus, children }: ChoiceDialogProps) {
+export function DialogQueryBoundary({ children }: { children: ReactNode }) {
   const { t } = useLingui();
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent
-        closeLabel={t`Close`}
-        size={size}
-        onCloseAutoFocus={
-          onReturnFocus &&
-          ((event) => {
-            event.preventDefault();
-            onReturnFocus();
-          })
-        }
-      >
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
-        <QueryBoundary
-          fallback={
-            <DialogBody>
-              <Spinner label={t`Loading`} />
-            </DialogBody>
-          }
-          errorFallback={
-            <DialogBody>
-              <Alert
-                tone={Tone.Danger}
-                title={t`This could not be loaded`}
-                description={t`Check your connection and try again.`}
-              />
-            </DialogBody>
-          }
-        >
-          {children}
-        </QueryBoundary>
-      </DialogContent>
-    </Dialog>
+    <QueryBoundary
+      fallback={
+        <DialogBody>
+          <Spinner label={t`Loading`} />
+        </DialogBody>
+      }
+      errorFallback={
+        <DialogBody>
+          <Alert
+            tone={Tone.Danger}
+            title={t`This could not be loaded`}
+            description={t`Check your connection and try again.`}
+          />
+        </DialogBody>
+      }
+    >
+      {children}
+    </QueryBoundary>
+  );
+}
+
+export function ChoiceDialog({ children, ...props }: ChoiceDialogProps) {
+  return (
+    <ChoiceDialogFrame {...props}>
+      <DialogQueryBoundary>{children}</DialogQueryBoundary>
+    </ChoiceDialogFrame>
   );
 }
 

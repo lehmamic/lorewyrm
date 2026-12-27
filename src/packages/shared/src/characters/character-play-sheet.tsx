@@ -17,6 +17,7 @@ import { useCharacterPlay } from './use-character-play';
 import { useCharacterState, useStoredCalculation } from './use-character-state';
 import { useLockedOptions } from './use-locked-options';
 import { useRefreshCharacterCalculationMutation } from './use-refresh-character-calculation-mutation';
+import { useServerChoiceSaving } from './use-server-choice-saving';
 
 type CharacterPlaySheetProps = LoadedRules &
   Pick<
@@ -109,6 +110,7 @@ export function CharacterPlaySheet({
     characterRef,
   );
   const { id, state, calculation, isCalculationOutdated: isOutdated } = character;
+  const choiceSaving = useServerChoiceSaving(id);
   const locked = useLockedOptions(id, character.currentCampaign?.campaignId ?? null);
   const isFrozen = locked.length > 0 || Boolean(character.migrationHold);
   const { values, play, enqueue } = useCharacterPlay(id, character.play, isFrozen);
@@ -146,7 +148,7 @@ export function CharacterPlaySheet({
               pack={pack}
               pluginId={pluginId}
               api={api}
-              characterId={id}
+              saving={choiceSaving}
               state={state}
               additions={character.additions}
               ruleOptions={character.ruleOptions}

@@ -14,11 +14,24 @@ and what the character already has. The rule plugin says all of it, and the serv
 - `option-groups` shows options under headings.
 - `server-refuses` does not finish a draft with a locked option, in the language of the request.
 - `choice-language` follows the language of the person.
+- `preview-workflows` `lorewyrm plugin preview` plays the same workflows without a server, by hand and with `--flow`.
 
 ## How to get to it (user POV)
 
 - `My characters`, then `Create character` with a rule system whose plugin says these things.
 - The character page: `Level up` and `Change choices`.
+- `lorewyrm plugin preview <folder>`: the same buttons on the sheet, `Create a new character` in its bar.
+
+## The workflows in the plugin preview
+
+Driven without the app. `tooling/preview-package.test.ts` plays creation, level-up and the failures on `lantern-guild` with a real Chromium:
+`npx vitest run --config tooling/vitest.config.ts preview-package`. For another look, write a flow file (the commands are in
+`src/packages/cli/README.md`) and keep its pictures as evidence, with `CHROME_PATH` set to a Chrome without a window:
+
+```sh
+npm run build --workspace=@lorewyrm/plugin-preview
+node tooling/lorewyrm.ts plugin preview src/packages/plugin-api/fixtures/plugins/lantern-guild --flow <file> --screenshot <folder>
+```
 
 ## Driving it with verify.ts
 
@@ -118,7 +131,7 @@ description group ="Talents" "Rare talents you may learn at level 1: 1."
 text in group ="Talents" list "Already yours" /Lamp care\s*Origin: Warden\s*Every warden learns it first/
 see h3 "Common talents"
 see h3 "Rare talents"
-see checkbox /Up any wall with a ledge/
+description checkbox ="Climbing" "Up any wall with a ledge."
 click checkbox /^Whistling/
 click checkbox /^Nightwalking/
 see alertdialog "Walk without a flame?"
@@ -150,7 +163,7 @@ text in group "Crafts" list "Already yours" "Street cant"
 gone checkbox /Wick trimming/
 see h3 "Handwork"
 see h3 "Headwork"
-see checkbox /Draw lanes before they change/
+description checkbox ="Map making" "Draw lanes before they change."
 description checkbox ="Herb lore" "The herb loft is closed this winter."
 force-click checkbox ="Herb lore"
 unchecked checkbox ="Herb lore"
@@ -273,16 +286,16 @@ gone checkbox /Tinderbox/
 see h3 "Light"
 see h3 "Heights"
 see h3 "Sight"
-see checkbox /Brass, with a cracked lens/
+description checkbox ="Spyglass" "Brass, with a cracked lens."
 description checkbox ="Grapnel" "A grapnel needs the talent Climbing."
 force-click checkbox ="Grapnel"
 unchecked checkbox ="Grapnel"
 click checkbox /^Hand lantern/
-click checkbox /^Rope Twenty/
+click checkbox ="Rope"
 description checkbox ="Spyglass" "At level 1 the store gives you at most 2 pieces."
 force-click checkbox ="Spyglass"
 unchecked checkbox ="Spyglass"
-click checkbox /^Rope Twenty/
+click checkbox ="Rope"
 gone text "At level 1 the store gives you at most 2 pieces."
 click checkbox /^Spyglass/
 see alertdialog "Sign for the spyglass?"
@@ -356,7 +369,7 @@ description group "Veteranentalente" "Wähle ein oder zwei, das früher Gelernte
 text list "Hast du schon" /Pfeifen.*Signale, die drei Gassen weit tragen.*Nachtwandeln/
 see h3 "Auf Wacht"
 see h3 "Auf den Dächern"
-see checkbox /Dein Licht sieht man vom Hafen aus/
+description checkbox ="Leuchtfeuer" "Dein Licht sieht man vom Hafen aus."
 description checkbox ="Dachlauf" "Lerne Klettern, bevor du über die Dächer läufst."
 force-click checkbox ="Dachlauf"
 unchecked checkbox ="Dachlauf"
@@ -439,7 +452,7 @@ see h2 "Gear"
 see text "From the guild store. Pieces you may take at level 2: 3."
 gone text "A grapnel needs the talent Climbing."
 click checkbox /^Grapnel/
-checked checkbox /^Grapnel Three/
+checked checkbox ="Grapnel"
 description checkbox ="Rope" "At level 2 the store gives you at most 3 pieces."
 shot gear-level-2
 click button "Back"
@@ -494,7 +507,7 @@ answer /"Violet Vex",\s+"status": "DRAFT"/
 
 ## Gotchas
 
-- A locked checkbox or card is named by its label alone, an open checkbox by label and text: `="Rope"` is the locked one.
+- A checkbox or card is named by its label alone. Its text and the reason of a lock are its description.
 - A locked option says it is disabled, so `click` waits for it. `force-click` proves that it does nothing.
 - A change is saved 600 ms after the last click, or at once with `Back` and `Next`. A page that is opened again before that misses it.
 - A roll on the table that lands on a locked result chooses nothing: the status beside the button names the result and the reason.

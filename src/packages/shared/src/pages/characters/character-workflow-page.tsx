@@ -9,6 +9,8 @@ import { AdditionsProvider } from '../../characters/additions-context';
 import { characterDraftOf } from '../../characters/character-draft-of';
 import { CharacterRulesScope } from '../../characters/character-rules-scope';
 import { RuleSystemChanged } from '../../characters/rule-system-changed';
+import { useServerWorkflowSaving } from '../../characters/use-server-workflow-saving';
+import { useLocale } from '../../i18n/locale-provider';
 import { useFreshQuery } from '../../relay/use-fresh-query';
 import { characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
 import { type LoadedRules, RulesBoundary } from '../../rule-engine/rules-boundary';
@@ -38,6 +40,8 @@ function DraftRunner({ character, draft, pack, pluginId }: DraftProps & LoadedRu
     [additions, character.state],
   );
   const inputs = useStepInputsOf(pack, character.ruleOptions, draft.kept);
+  const { locale } = useLocale();
+  const saving = useServerWorkflowSaving(character.id, character.stateVersion, locale);
   const workflow = pack.workflows?.find((candidate) => candidate.id === draft.workflowId);
 
   if (!workflow) {
@@ -53,8 +57,7 @@ function DraftRunner({ character, draft, pack, pluginId }: DraftProps & LoadedRu
     <StepInputsProvider value={inputs}>
       <AdditionsProvider value={additions}>
         <WorkflowRunner
-          characterId={character.id}
-          stateVersion={character.stateVersion}
+          saving={saving}
           workflow={workflow}
           pack={pack}
           pluginId={pluginId}

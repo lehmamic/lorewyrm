@@ -34,6 +34,14 @@ describe('Checkbox', () => {
   });
 });
 
+describe('Checkbox with a description', () => {
+  it('is named by its label alone', () => {
+    render(<Checkbox label="Climbing" description="Up any wall." />);
+
+    expect(screen.getByRole('checkbox', { name: 'Climbing' })).toHaveAccessibleDescription('Up any wall.');
+  });
+});
+
 describe('RadioGroup', () => {
   it('moves focus with the arrow keys and selects with space', async () => {
     const onValueChange = vi.fn();

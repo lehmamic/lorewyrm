@@ -23,7 +23,14 @@ const character = 'mouse-with-a-full-pack-is-encumbered';
 
 function shoot(
   script: FakeBrowserScript,
-  { directory = copyOfMausritter(), signal, readyTimeoutMs = 20_000, ...options }: Partial<Screenshots> & Shoot = {},
+  {
+    directory = copyOfMausritter(),
+    signal,
+    readyTimeoutMs = 20_000,
+    workflow,
+    steps,
+    ...options
+  }: Partial<Screenshots> & Shoot = {},
 ) {
   const browser = fakeBrowser(script);
   vi.stubEnv('CHROME_PATH', browser.path);
@@ -35,6 +42,8 @@ function shoot(
       directory,
       additions: [],
       withBrowser: false,
+      workflow,
+      steps,
       screenshots: { folder, tabs: [], widths: ['narrow', 'medium', 'wide'], locales: ['de', 'en'], ...options },
     },
     { pageFolder: page, signal, readyTimeoutMs },
@@ -43,7 +52,7 @@ function shoot(
   return { running, folder, asked: browser.asked, profileRemoved };
 }
 
-type Shoot = { directory?: string; signal?: AbortSignal; readyTimeoutMs?: number };
+type Shoot = { directory?: string; signal?: AbortSignal; readyTimeoutMs?: number; workflow?: string; steps?: string[] };
 
 const navigated = (asked: ReturnType<typeof fakeBrowser>['asked']) =>
   asked()
@@ -177,6 +186,50 @@ describe.skipIf(process.platform === 'win32')('plugin preview --screenshot', () 
     await expect(running).rejects.toThrow('Stopped before the end.');
     expect(existsSync(folder)).toBe(false);
     expect(profileRemoved()).toBe(true);
+  }, 30_000);
+
+  const withWorkflow = () => {
+    const directory = copyOfMausritter();
+    editJson<{ workflows?: unknown[] }>(join(directory, 'pack.json'), (pack) => {
+      pack.workflows = [
+        {
+          id: 'create',
+          kind: 'create',
+          label: { en: 'Create' },
+          steps: [{ id: 'mouse', kind: 'review', label: { en: 'Mouse' } }],
+        },
+      ];
+    });
+    return directory;
+  };
+
+  it('pictures every step of a workflow and starts an empty character for one that creates', async () => {
+    const { running, folder, asked } = shoot(
+      { steps: ['mouse', 'items'] },
+      { directory: withWorkflow(), workflow: 'create', widths: ['wide'], locales: ['en'] },
+    );
+    await running;
+
+    expect(readdirSync(folder).sort()).toEqual(['_new-create-items-wide-en.png', '_new-create-mouse-wide-en.png']);
+    expect(navigated(asked).at(-1)!.searchParams.get('step')).toBe('items');
+    expect(navigated(asked).at(-1)!.searchParams.get('character')).toBe('_new');
+  }, 30_000);
+
+  it('takes no picture of a step under a wrong name', async () => {
+    const { running, folder } = shoot(
+      { steps: ['mouse', 'items'], shownStep: 'mouse' },
+      { directory: withWorkflow(), workflow: 'create', steps: ['items'], widths: ['wide'], locales: ['en'] },
+    );
+
+    await expect(running).rejects.toThrow('does not show the step items of create');
+    expect(existsSync(folder)).toBe(false);
+  }, 30_000);
+
+  it('refuses a workflow that the plugin does not have', async () => {
+    const { running, asked } = shoot({}, { directory: withWorkflow(), workflow: 'level-up' });
+
+    await expect(running).rejects.toThrow('There is no workflow level-up, there are: create.');
+    expect(asked()).toEqual([]);
   }, 30_000);
 
   it('ends without a character', async () => {

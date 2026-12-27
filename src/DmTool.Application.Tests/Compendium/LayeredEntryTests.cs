@@ -193,6 +193,25 @@ public sealed class LayeredEntryTests
     }
 
     [Theory]
+    [InlineData(false, "Open Toads|Open")]
+    [InlineData(true, "Book Toads|Book")]
+    public async Task ALinkHasOnlyTheFormsOfTheShownLayer(bool isOpen, string forms)
+    {
+        _context.Compendium.Seed(Layered(
+            "dnd-2024:monster:marsh-toad",
+            SrdLayer(forms: Forms(["Open Toads"], ["Open"])),
+            Layer(BookPack, forms: Forms(["Book Toads"], ["Book"]))));
+        SwitchBook(isOpen);
+
+        var target = (await new ListCompendiumLinkTargetsQueryHandler(
+                _context.Compendium, _context.SourceAccess, _context.EntryReplacementCatalog)
+            .Handle(new ListCompendiumLinkTargetsQuery("dnd-2024", _context.SourceAccess.CampaignWithBooks, SourceScope.Campaign, "en"), Token))
+            .Single(target => target.EntryId == "dnd-2024:monster:marsh-toad");
+
+        Assert.Equal(forms, string.Join('|', target.WordForms.Concat(target.ListForms)));
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task TheImageOfABookLayerIsServedOnlyWithTheBook(bool isOpen)

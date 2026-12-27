@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -118,6 +118,7 @@ describe('Creating a character with compendium entries', () => {
     await waitFor(() => expect(preview()).toHaveTextContent(/Hit points\D*11/i));
     await expectNoAxeViolations(container);
 
+    await user.click(screen.getByRole('button', { name: 'Change selection' }));
     await user.click(screen.getByRole('radio', { name: 'Reed Seer' }));
     await waitFor(() => expect(preview()).toHaveTextContent(/Hit points\D*5/i));
     expect(preview()).toHaveTextContent(/Spell save DC\D*9/i);
@@ -159,11 +160,11 @@ describe('Creating a character with compendium entries', () => {
   it('opens the details of an option without choosing it', async () => {
     const { user } = setUp('class', empty, { path: anywhere, character: { currentCampaign: null } });
 
-    clickOutsideAct(await screen.findByRole('button', { name: 'Details of Reed Seer' }));
+    await user.click(await screen.findByRole('button', { name: 'More about it: Reed Seer' }));
+    clickOutsideAct(screen.getByRole('button', { name: 'Details of Reed Seer' }));
 
     const details = await findDetails('Reed Seer');
     expect(await within(details).findByText('story')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Details of Fighter' })).toBeInTheDocument();
     await user.keyboard('{Escape}');
     expect(await screen.findByRole('radio', { name: 'Reed Seer' })).not.toBeChecked();
   });
@@ -265,6 +266,7 @@ describe('Creating a character with compendium entries', () => {
     expect(hasUnsavedInput()).toBe(true);
 
     fail.clear();
+    await user.click(screen.getByRole('button', { name: 'Change selection' }));
     await user.click(screen.getByRole('radio', { name: 'Reed Seer' }));
     expect(await screen.findByText('Saved', undefined, slow)).toBeInTheDocument();
     await waitFor(() => expect(hasUnsavedInput()).toBe(false));
@@ -293,7 +295,7 @@ describe('Creating a character with compendium entries', () => {
     const { container, user } = setUp('class', empty);
 
     const cleric = await screen.findByRole('radio', { name: 'Cleric' });
-    await waitFor(() => expect(cleric).toHaveAccessibleDescription('D8 · Wisdom · Spells'));
+    await waitFor(() => expect(cleric).toHaveAccessibleDescription(/^D8 · Wisdom · Spells Primary Ability/));
     expect(cleric.querySelector('img')).toBeNull();
     await user.click(cleric);
 
@@ -319,7 +321,8 @@ describe('Creating a character with compendium entries', () => {
   it('opens the details of an option that exists only in the rule system', async () => {
     setUp('spells', { ...empty, entries: [{ id: 'dnd-2024:class:cleric' }] });
 
-    clickOutsideAct(await screen.findByRole('button', { name: 'Details of Guidance' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'More about it: Guidance' }));
+    clickOutsideAct(screen.getByRole('button', { name: 'Details of Guidance' }));
 
     const details = await findDetails('Guidance');
     expect(await within(details).findByText(/You touch a willing creature/)).toBeInTheDocument();

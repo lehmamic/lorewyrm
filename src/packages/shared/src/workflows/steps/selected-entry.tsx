@@ -14,14 +14,11 @@ import {
 } from '@lorewyrm/design-system';
 import type { PluginPack } from '@lorewyrm/plugin-api';
 
-import { EntryCard } from '../../compendium/entry-card.styled';
 import { EntryFacts } from '../../compendium/entry-facts';
 import { EntryName } from '../../links/entry-name';
 import { LinkKind } from '../../links/link-kind';
 import { LinkScope } from '../../links/link-scope';
-import { OpenEntryWithoutText } from '../../links/open-entry-without-text';
 import { PluginText } from '../../links/plugin-text';
-import { NotAvailable } from '../../links/summary-text';
 import { MarkdownText } from '../../markdown/markdown-text';
 import { useMeasures } from '../../measures/use-measures';
 import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
@@ -31,24 +28,8 @@ import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
 import { EntryDetailsButton } from '../entry-details-button';
+import { EntryText } from '../entry-text';
 import { SelectedEntryImage, SelectedEntryRoot } from './selected-entry.styled';
-
-type FeatureTextProps = { entryId: string; text: string | undefined; isOpen: boolean };
-
-function FeatureText({ entryId, text, isOpen }: FeatureTextProps) {
-  if (!isOpen) {
-    return <NotAvailable />;
-  }
-  return text ? (
-    <LinkScope self={{ kind: LinkKind.Compendium, id: entryId }}>
-      <MarkdownText>{text}</MarkdownText>
-    </LinkScope>
-  ) : (
-    <EntryCard>
-      <OpenEntryWithoutText id={entryId} />
-    </EntryCard>
-  );
-}
 
 type EntryFeaturesProps = { entryIds: readonly string[]; label: string; pack: PluginPack };
 
@@ -85,7 +66,7 @@ function EntryFeatures({ entryIds, label, pack }: EntryFeaturesProps) {
             </EntryName>
           </AccordionTrigger>
           <AccordionContent role="group">
-            <FeatureText entryId={id} text={text} isOpen={isOpen} />
+            <EntryText entryId={id} text={text} isOpen={isOpen} />
             <EntryDetailsButton entryId={id} name={name} />
           </AccordionContent>
         </AccordionItem>

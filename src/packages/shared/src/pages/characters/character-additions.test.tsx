@@ -351,6 +351,7 @@ describe('Rule options and additions in a workflow', () => {
 
     const chosen = await screen.findByRole('checkbox', { name: 'Heron call' });
     expect(chosen).toBeChecked();
+    await user.click(screen.getByRole('button', { name: /^Not available yet/ }));
     expect(screen.getByRole('checkbox', { name: 'Eel murmur' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.queryByText('This step is not complete yet')).not.toBeInTheDocument();
 
@@ -367,12 +368,14 @@ describe('Rule options and additions in a workflow', () => {
     expect(screen.getByRole('group', { name: 'River lore' })).toBeInTheDocument();
   });
 
-  it('lists an added entry as already yours, does not offer it and does not save it in the draft', async () => {
+  it('locks an added entry as already yours and does not save it in the draft', async () => {
     const { user, calls } = inWorkflow('tongues', { additions: [addition(eel)] });
 
     const tongues = await screen.findByRole('group', { name: 'Tongues' });
     await waitFor(() => expect(tongues).toHaveTextContent('From the game master'));
-    expect(within(tongues).queryByRole('checkbox', { name: 'Eel murmur' })).not.toBeInTheDocument();
+    const added = within(tongues).getByRole('checkbox', { name: 'Eel murmur' });
+    expect(added).toHaveAttribute('aria-disabled', 'true');
+    expect(added).toHaveAccessibleDescription(/You already have this from From the game master/);
 
     await user.click(within(tongues).getByRole('checkbox', { name: 'Reed signs' }));
 

@@ -49,11 +49,11 @@ describe('shortTextOf', () => {
 });
 
 describe('optionTextOf', () => {
-  it('takes the summary, else the whole description', () => {
+  it('takes the summary, else the beginning of the description', () => {
     const description = { en: 'Long. '.repeat(80).trim() };
 
     expect(optionTextOf({ summary: { en: 'Short.' }, description }, localize, asWritten)).toBe('Short.');
-    expect(optionTextOf({ description }, localize, asWritten)).toBe(description.en);
+    expect(optionTextOf({ description }, localize, asWritten)).toMatch(/^Long\. .*…$/);
     expect(optionTextOf({}, localize, asWritten)).toBeUndefined();
   });
 });

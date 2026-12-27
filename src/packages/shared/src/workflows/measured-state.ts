@@ -21,11 +21,11 @@ export function measuredState(state: ChoiceState, text: (value: string) => strin
         ]),
       ),
     limits: state.limits?.map((limit) => ({ ...limit, reason: text(limit.reason) })),
-    owned: state.owned?.map(({ id, label, origin, description }) => ({
-      id,
-      label: text(label),
-      origin: text(origin),
-      description: optional(description),
+    owned: state.owned?.map((owned) => ({
+      ...owned,
+      label: text(owned.label),
+      origin: text(owned.origin),
+      description: optional(owned.description),
     })),
   };
 }

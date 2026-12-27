@@ -40,6 +40,7 @@ type ChoiceFieldProps = {
   selection?: ChoiceSelection;
   newPicks?: ChoiceProps<'pick'>['newPicks'];
   memberKeys?: ChoiceProps<'pick'>['memberKeys'];
+  startsOpen?: boolean;
   dispatch: ChoiceProps<'pick'>['dispatch'];
 };
 
@@ -96,7 +97,9 @@ export function ChoiceField({
         </ChoiceExplanation>
       )}
       {error && <ChoiceError id={errorId}>{error}</ChoiceError>}
-      <OwnedList owned={owned} pack={props.pack} sheet={props.sheet} />
+      {choice.type !== 'pick' && choice.type !== 'table' && (
+        <OwnedList owned={owned} pack={props.pack} sheet={props.sheet} />
+      )}
       <ChoiceInput
         choiceKey={key}
         choice={choice}

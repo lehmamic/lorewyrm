@@ -5,7 +5,7 @@ import { textParts } from '../links/text-part';
 import type { Measures } from '../measures/use-measures';
 import type { RuleEntry } from '../rule-engine/rule-entries/rule-entry';
 import type { Localize } from '../rule-engine/use-localize';
-import type { StepOption } from './step-option';
+import type { OptionData } from './step-option';
 
 export function toStepOption(
   found: RuleEntry,
@@ -13,15 +13,16 @@ export function toStepOption(
   image: string | undefined,
   localize: Localize,
   convert: Measures['text'],
-): StepOption {
-  // Why: null means that the plugin has not answered yet, and its subtitle would replace the short text.
-  const text = description && (description.subtitle || ruleShortTextOf(found.entry, localize, convert));
+): OptionData {
+  const { entry } = found;
   return {
-    id: found.entry.id,
-    label: localize(found.entry.name),
-    description: textParts(text ?? undefined),
+    id: entry.id,
+    label: localize(entry.name),
+    facts: description?.subtitle,
+    description: textParts(ruleShortTextOf(entry, localize, convert) ?? undefined),
+    more: { entryId: entry.id },
     group: description?.group,
     image,
-    entryId: found.entry.id,
+    entryId: entry.id,
   };
 }

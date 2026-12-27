@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { ChoiceState } from '@lorewyrm/plugin-api';
 
 import { textPart } from '../links/text-part';
-import { optionView, withoutOwned } from './option-view';
+import { lockedReasonOf, type OptionContext, optionView } from './option-view';
 
 const state: ChoiceState = {
   options: {
@@ -15,7 +15,11 @@ const state: ChoiceState = {
   ],
 };
 
-const view = (id: string, picked: string[], replaces?: string[]) => optionView({ id }, { state, picked, replaces });
+const locked = (id: string, context: OptionContext) => {
+  const found = optionView({ id }, context);
+  return { ...found, lockedReason: lockedReasonOf(found.status) };
+};
+const view = (id: string, picked: string[], replaces?: string[]) => locked(id, { state, picked, replaces });
 
 describe('optionView', () => {
   it('locks what would exceed a limit and unlocks it after removing', () => {
@@ -59,17 +63,57 @@ describe('optionView', () => {
     expect(textOf('bow')).toEqual([textPart('Given')]);
   });
 
-  it('leaves out what is owned unless it is picked', () => {
-    const options = [{ id: 'axe' }, { id: 'bow' }, { id: 'rope' }];
+  it('closes what a limit of the plugin allows none of, and keeps every other lock in place', () => {
+    expect(view('rope', []).status).toEqual({ kind: 'unavailable', reason: 'Not for you.' });
+    expect(view('axe', ['bow']).status).toEqual({ kind: 'limited', reason: 'One weapon only.' });
+    const appLimits = [{ options: ['pike'], max: 0, reason: 'No new picks.' }];
+    expect(optionView({ id: 'pike' }, { state, picked: [], appLimits }).status).toEqual({
+      kind: 'limited',
+      reason: 'No new picks.',
+    });
+  });
+});
 
-    expect(withoutOwned(options, [{ id: 'axe' }, { id: 'bow' }], ['bow'])).toEqual([{ id: 'bow' }, { id: 'rope' }]);
+describe('optionView with what the character has', () => {
+  const owned = { id: 'axe', label: 'Axe', origin: 'Hermit' };
+  const statusOf = (context: Partial<OptionContext>) =>
+    optionView({ id: 'axe' }, { state: undefined, picked: [], ...context });
+
+  it('takes what the plugin says is owned and names the origin', () => {
+    expect(statusOf({ state: { owned: [owned] } })).toMatchObject({
+      status: { kind: 'taken' },
+      owned: { origin: 'Hermit' },
+    });
+  });
+
+  it('keeps a repeatable option open, with its origin, and lets the limits decide', () => {
+    const repeatable = { owned: [{ ...owned, repeatable: true }] };
+    expect(statusOf({ state: repeatable })).toMatchObject({ status: { kind: 'open' }, owned: { origin: 'Hermit' } });
+    const limits = [{ options: ['axe'], max: 0, reason: 'Not now.' }];
+    expect(statusOf({ state: { ...repeatable, limits } }).status).toEqual({ kind: 'limited', reason: 'Not now.' });
+  });
+
+  it('keeps a picked option open and still names the other source', () => {
+    expect(statusOf({ state: { owned: [owned] }, picked: ['axe'] })).toMatchObject({
+      status: { kind: 'open' },
+      owned: { origin: 'Hermit' },
+    });
+  });
+
+  it('takes what only the app knows of, unless it can be taken again', () => {
+    expect(statusOf({ fixedOwned: [owned] }).status).toEqual({ kind: 'taken' });
+    expect(statusOf({ fixedOwned: [owned], canRetake: () => true })).toMatchObject({
+      status: { kind: 'open' },
+      owned: { origin: 'Hermit' },
+    });
+    expect(statusOf({ state: { owned: [] }, fixedOwned: [owned] }).owned).toBeUndefined();
   });
 });
 
 describe('optionView with kept picks', () => {
   const sparing: ChoiceState = { limits: [{ options: ['heron', 'eel'], max: 0, sparesKept: true, reason: 'Rare.' }] };
   const lockOf = (id: string, picked: string[], kept?: string[]) =>
-    optionView({ id }, { state: sparing, picked, kept }).lockedReason;
+    lockedReasonOf(optionView({ id }, { state: sparing, picked, kept }).status);
 
   it('allows a kept option again after it was removed and locks another one', () => {
     expect(lockOf('heron', [], ['heron'])).toBeUndefined();
@@ -79,12 +123,12 @@ describe('optionView with kept picks', () => {
 
   it('locks everything without kept picks, and a second copy of a kept one', () => {
     expect(lockOf('heron', [])).toBe('Rare.');
-    expect(optionView({ id: 'heron' }, { state: sparing, picked: [], kept: [] }).lockedReason).toBe('Rare.');
+    expect(locked('heron', { state: sparing, picked: [], kept: [] }).lockedReason).toBe('Rare.');
   });
 
   it('does not spare a limit without the flag', () => {
     const strict: ChoiceState = { limits: [{ options: ['heron'], max: 0, reason: 'Never.' }] };
 
-    expect(optionView({ id: 'heron' }, { state: strict, picked: [], kept: ['heron'] }).lockedReason).toBe('Never.');
+    expect(locked('heron', { state: strict, picked: [], kept: ['heron'] }).lockedReason).toBe('Never.');
   });
 });

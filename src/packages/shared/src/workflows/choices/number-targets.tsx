@@ -7,7 +7,7 @@ import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
 import { assignNumber, numbersFor } from '../assign-numbers';
 import { OptionGroups } from '../option-groups';
-import { optionView } from '../option-view';
+import { lockedReasonOf, optionView } from '../option-view';
 import { useKeptPicks } from '../step-inputs';
 import { targetNote } from '../target-note';
 import { useOptionConfirmation } from '../use-option-confirmation';
@@ -48,7 +48,8 @@ export function NumberTargets({
   const viewOf = (target: string) => views.find(({ id }) => id === target)!;
 
   const select = (target: string) => {
-    const { lockedReason, confirm } = viewOf(target);
+    const { status, confirm } = viewOf(target);
+    const lockedReason = lockedReasonOf(status);
     return (
       <Select
         value={assign[target] === undefined ? none : String(assign[target])}

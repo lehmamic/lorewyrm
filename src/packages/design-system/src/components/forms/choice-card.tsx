@@ -2,8 +2,8 @@ import { Check } from 'lucide-react';
 import type { RadioGroup } from 'radix-ui';
 import type { ComponentProps, FocusEvent, MouseEvent } from 'react';
 
-import { type ChoiceCardContent, ChoiceCardShell } from './choice-card-frame';
 import { ChoiceCardGroupRoot, ChoiceCardIndicator, ChoiceCardItem } from './choice-card.styled';
+import { type ChoiceCardContent, ChoiceCardShell } from './choice-card-frame';
 import { useFieldLabelId } from './field-context';
 
 export type ChoiceCardGroupProps = ComponentProps<typeof RadioGroup.Root>;

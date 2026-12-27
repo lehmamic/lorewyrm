@@ -11,6 +11,8 @@ type OptionGroupsProps<TOption> = {
   options: TOption[];
   label: string;
   picked: readonly string[];
+  // Hides cards without moving the others to another place in the document.
+  isShown?: (option: TOption) => boolean;
   children: (options: TOption[]) => ReactNode;
 };
 
@@ -18,6 +20,7 @@ export function OptionGroups<TOption extends { id: string; group?: OptionGroup }
   options,
   label,
   picked,
+  isShown = () => true,
   children,
 }: OptionGroupsProps<TOption>) {
   const { t } = useLingui();
@@ -25,16 +28,17 @@ export function OptionGroups<TOption extends { id: string; group?: OptionGroup }
   const ungrouped = options.filter(({ group }) => !group);
 
   if (groups.length === 0 || (groups.length === 1 && ungrouped.length === 0)) {
-    return children(options);
+    return children(options.filter(isShown));
   }
   return (
     <>
       {groups
         .sort((left, right) => left.order - right.order)
         .map(({ order, label: name }) => {
-          const shown = options.filter(({ group }) => group?.order === order);
-          const count = shown.filter(({ id }) => picked.includes(id)).length;
-          return (
+          const members = options.filter(({ group }) => group?.order === order);
+          const shown = members.filter(isShown);
+          const count = members.filter(({ id }) => picked.includes(id)).length;
+          return shown.length === 0 ? null : (
             <OptionGroupRoot key={order} aria-label={`${label}: ${name}`}>
               <OptionGroupHeader>
                 <Heading level={3} size={HeadingSize.Small}>
@@ -46,7 +50,7 @@ export function OptionGroups<TOption extends { id: string; group?: OptionGroup }
             </OptionGroupRoot>
           );
         })}
-      {ungrouped.length > 0 && children(ungrouped)}
+      {ungrouped.some(isShown) && children(ungrouped.filter(isShown))}
     </>
   );
 }

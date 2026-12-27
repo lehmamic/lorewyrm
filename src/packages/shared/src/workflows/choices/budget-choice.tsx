@@ -8,7 +8,7 @@ import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
 import { baseValue, type BudgetItem, highestValue, pointsFor, remainingPoints } from '../budget';
 import { OptionGroups } from '../option-groups';
-import { optionView } from '../option-view';
+import { lockedReasonOf, optionView } from '../option-view';
 import { useKeptPicks } from '../step-inputs';
 import { targetNote } from '../target-note';
 import { useOptionConfirmation } from '../use-option-confirmation';
@@ -46,7 +46,7 @@ export function BudgetChoice({
     const highest = highestValue(item);
     const min = value > highest ? value : base;
     let max = value;
-    const isLocked = viewOf(item.target).lockedReason !== undefined;
+    const isLocked = lockedReasonOf(viewOf(item.target).status) !== undefined;
     while (!isLocked && max < highest && pointsFor(item, base, max + 1) <= spent + remaining) {
       max += 1;
     }

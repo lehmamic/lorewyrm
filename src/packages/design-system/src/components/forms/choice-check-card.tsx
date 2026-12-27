@@ -2,8 +2,8 @@ import { Check } from 'lucide-react';
 import type { Checkbox } from 'radix-ui';
 import type { ComponentProps, MouseEvent } from 'react';
 
-import { type ChoiceCardContent, ChoiceCardShell } from './choice-card-frame';
 import { ChoiceCardBox, ChoiceCardBoxIndicator } from './choice-card.styled';
+import { type ChoiceCardContent, ChoiceCardShell } from './choice-card-frame';
 
 export type ChoiceCheckCardProps = Omit<ComponentProps<typeof Checkbox.Root>, 'title'> & ChoiceCardContent;
 

@@ -1081,6 +1081,7 @@ describe('Changing the choices of a feature', () => {
 
     expect(shown.getByRole('checkbox', { name: /Ash lance/ })).not.toBeChecked();
     expect(shown.getByRole('checkbox', { name: /Ash lance/ })).not.toHaveAttribute('aria-disabled', 'true');
+    await user.click(shown.getByRole('button', { name: /^Not available yet/ }));
     expect(shown.getByRole('checkbox', { name: /Storm lantern/ })).toHaveAttribute('aria-disabled', 'true');
   });
 

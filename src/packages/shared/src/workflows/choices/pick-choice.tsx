@@ -1,11 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Button, ButtonVariant, Checkbox, ControlSize } from '@lorewyrm/design-system';
 import { type ChoiceOption, countRange } from '@lorewyrm/plugin-api';
 
-import { optionTextOf } from '../../compendium/short-text';
 import { partsText, textParts } from '../../links/text-part';
-import { TextParts } from '../../links/text-parts';
 import { useMeasures } from '../../measures/use-measures';
 import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
 import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
@@ -14,23 +11,18 @@ import { useRuleEntryImage } from '../../rule-engine/rule-entries/use-rule-entry
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
-import { EntryDetailsButton } from '../entry-details-button';
 import { nestedChoiceKeys } from '../nested-choice-keys';
 import { OfferState } from '../offer-state';
-import { OptionBonus } from '../option-bonus';
-import { OptionCards, OptionName } from '../option-cards';
 import { grantedIds, optionContents } from '../option-contents';
-import { OptionGroups } from '../option-groups';
-import { OptionRow } from '../option-row.styled';
-import { optionView, withoutOwned } from '../option-view';
+import { OptionPicker } from '../option-picker';
+import { optionView } from '../option-view';
+import { OwnedList } from '../owned-list';
 import { rollOf } from '../roll-of';
-import { SearchableList } from '../searchable-list';
 import { useKeptPicks } from '../step-inputs';
-import type { StepOption } from '../step-option';
+import type { OptionData } from '../step-option';
 import { toStepOption } from '../to-step-option';
-import { useOptionConfirmation } from '../use-option-confirmation';
-import { ChoiceActions, ChoiceColumns, ChoiceHint } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
+import { fixedOptionText } from './fixed-option-text';
 
 function budgetTargets(options: readonly ChoiceOption[]): string[] {
   return options
@@ -40,7 +32,7 @@ function budgetTargets(options: readonly ChoiceOption[]): string[] {
     );
 }
 
-type Offer = { options: StepOption[]; status: OfferStatus; retry: () => void };
+type Offer = { options: OptionData[]; status: OfferStatus; retry: () => void };
 
 function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked: readonly string[]): Offer {
   const { t } = useLingui();
@@ -60,7 +52,7 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
     const options = choice.options.map((option) => {
       const label = option.label ? measures.text(localize(option.label)) : option.id;
       const contents = optionContents(option, find, localize);
-      const own = optionTextOf(option, localize, measures.text);
+      const own = fixedOptionText(option, localize, measures.text);
       const isNamedByContents = partsText(contents) === label;
       const [entry, ...others] = contents.filter((part) => part.kind === 'entry');
       const entryId = isNamedByContents && others.length === 0 ? entry?.entryId : undefined;
@@ -68,7 +60,8 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
       return {
         id: option.id,
         label,
-        description: textParts(own) ?? (isExplained ? contents : undefined),
+        description: textParts(own.short) ?? (isExplained ? contents : undefined),
+        more: own.more ?? (entryId ? { entryId } : undefined),
         entryId,
       };
     });
@@ -87,6 +80,7 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
         id,
         label: entry ? localize(entry.name) : id,
         description: isLocked ? textParts(t`No longer open here`) : undefined,
+        more: entry ? { entryId: id } : undefined,
         entryId: entry ? id : undefined,
       };
     });
@@ -94,33 +88,29 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
 }
 
 export function PickChoice(props: ChoiceProps<'pick'>) {
-  const { t } = useLingui();
-  const { choice, choiceKey, label, selection, state, owned, newPicks, memberKeys = [choiceKey], dispatch } = props;
+  const { choice, choiceKey, label, selection, state, owned, pack, sheet, newPicks, startsOpen, dispatch } = props;
+  const { memberKeys = [choiceKey] } = props;
   const picked = (choice.options ? selection?.options : selection?.entries) ?? [];
   const { options, status, retry } = useOffer(props, picked);
-  const { ask, wrap } = useOptionConfirmation();
   const keptOf = useKeptPicks();
-  const { min, max } = countRange(choice.count);
-  const count = picked.length;
-  const limits = newPicks && [
-    ...(state?.limits ?? []),
-    {
-      options: options.map(({ id }) => id).filter((id) => !newPicks.former.includes(id)),
-      max: newPicks.max,
-      reason: newPicks.reason,
-    },
-  ];
+  const count = countRange(choice.count);
+  const isSingle = count.max === 1;
   const context = {
-    state: limits ? { ...state, limits } : state,
+    state,
     picked,
-    replaces: max === 1 ? picked : [],
+    replaces: isSingle ? picked : [],
     kept: memberKeys.flatMap(keptOf),
+    fixedOwned: owned,
+    canRetake: (id: string) => isSingle && !props.character.additions?.some((addition) => addition.id === id),
+    appLimits: newPicks && [
+      {
+        options: options.map(({ id }) => id).filter((id) => !newPicks.former.includes(id)),
+        max: newPicks.max,
+        reason: newPicks.reason,
+      },
+    ],
   };
-  const isAdded = ({ id }: { id: string }) => props.character.additions?.some((addition) => addition.id === id);
-  const hidden = max === 1 ? (state?.owned ?? owned.filter(isAdded)) : owned;
-  const listed = withoutOwned(options, hidden, picked).map((option) =>
-    optionView(max === 1 ? { ...option, group: undefined } : option, context),
-  );
+  const listed = options.map((option) => optionView(option, context));
 
   const select = (ids: string[]) =>
     dispatch({
@@ -131,63 +121,23 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
       resets: budgetTargets((choice.options ?? []).filter(({ id }) => ids.includes(id) && !picked.includes(id))),
     });
 
-  if (max === 1) {
-    return (
-      <>
-        <OfferState status={status} isEmpty={listed.length === 0} onRetry={retry}>
-          <OptionCards label={label} options={listed} value={picked[0]} onSelect={(id) => select([id])} />
-        </OfferState>
-        {count > 0 && (min === 0 || choice.optional) && (
-          <ChoiceActions>
-            <Button variant={ButtonVariant.Ghost} size={ControlSize.Small} onClick={() => select([])}>
-              {t`Clear the selection`}
-            </Button>
-          </ChoiceActions>
-        )}
-      </>
-    );
-  }
-
-  return wrap(
+  return (
     <>
-      <ChoiceHint aria-live="polite">
-        {min === max ? t`${count} of ${max} chosen` : t`${count} chosen, ${min} to ${max} possible`}
-      </ChoiceHint>
+      {status !== OfferStatus.Loading && (
+        <OwnedList owned={owned.filter(({ id }) => !listed.some((o) => o.id === id))} pack={pack} sheet={sheet} />
+      )}
       <OfferState status={status} isEmpty={listed.length === 0} onRetry={retry}>
-        <SearchableList items={listed} label={label}>
-          {(found) => (
-            <OptionGroups options={found} label={label} picked={picked}>
-              {(shown) => (
-                <ChoiceColumns>
-                  {shown.map((option) => {
-                    const isPicked = picked.includes(option.id);
-                    return (
-                      <OptionRow key={option.id}>
-                        <Checkbox
-                          label={<OptionName option={option} />}
-                          description={
-                            option.description && <TextParts parts={option.description} self={option.entryId} />
-                          }
-                          lockedReason={option.lockedReason}
-                          checked={isPicked}
-                          disabled={!isPicked && !option.lockedReason && count >= max}
-                          onCheckedChange={() =>
-                            isPicked
-                              ? select(picked.filter((id) => id !== option.id))
-                              : ask(option.confirm, () => select([...picked, option.id]))
-                          }
-                        />
-                        <OptionBonus option={option} />
-                        {option.entryId && <EntryDetailsButton entryId={option.entryId} name={option.label} />}
-                      </OptionRow>
-                    );
-                  })}
-                </ChoiceColumns>
-              )}
-            </OptionGroups>
-          )}
-        </SearchableList>
+        <OptionPicker
+          label={label}
+          options={listed}
+          picked={picked}
+          count={count}
+          pack={pack}
+          optional={choice.optional}
+          startsOpen={startsOpen}
+          onChange={select}
+        />
       </OfferState>
-    </>,
+    </>
   );
 }

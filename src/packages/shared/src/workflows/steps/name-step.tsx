@@ -23,10 +23,12 @@ type NameStepProps = {
   onRename: (name: string) => void;
   pictures: ReactNode;
   player: ReactNode;
+  isLeaving: boolean;
   onLeaveAsShell: (() => void) | undefined;
 };
 
-export function NameStep({ name, error, inputRef, onRename, pictures, player, onLeaveAsShell }: NameStepProps) {
+export function NameStep(props: NameStepProps) {
+  const { name, error, inputRef, onRename, pictures, player, isLeaving, onLeaveAsShell } = props;
   const { t } = useLingui();
   const picturesId = useId();
 
@@ -58,7 +60,7 @@ export function NameStep({ name, error, inputRef, onRename, pictures, player, on
       {onLeaveAsShell && (
         <div>
           <AppThemeScope>
-            <Button variant={ButtonVariant.Secondary} onClick={onLeaveAsShell}>
+            <Button variant={ButtonVariant.Secondary} isLoading={isLeaving} onClick={onLeaveAsShell}>
               {t`Save as empty shell`}
             </Button>
           </AppThemeScope>

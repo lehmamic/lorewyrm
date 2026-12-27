@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { useErrorMessage } from '../feedback/use-error-message';
 
@@ -17,10 +17,15 @@ export function useLeaveWorkflow({ flush, isComplete, complete }: Leaving) {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [isFinishing, setIsFinishing] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
+  const isLeaving = useRef(false);
   const unsaved = t`The last changes are not saved yet. Try again.`;
   const notFinished = (description: string) => setProblem({ title: t`This could not be finished`, description });
 
   const finish = async () => {
+    if (isLeaving.current) {
+      return;
+    }
+    isLeaving.current = true;
     setIsFinishing(true);
     setProblem(null);
     try {
@@ -36,14 +41,20 @@ export function useLeaveWorkflow({ flush, isComplete, complete }: Leaving) {
       const isKept = await flush();
       notFinished(messageOf(error, isKept ? { kept: t`Your draft is kept.` } : {}));
     } finally {
+      isLeaving.current = false;
       setIsFinishing(false);
     }
   };
 
   const close = async (leave: () => void) => {
+    if (isLeaving.current) {
+      return;
+    }
+    isLeaving.current = true;
     setIsClosing(true);
     setProblem(null);
     const isSaved = await flush();
+    isLeaving.current = false;
     setIsClosing(false);
     if (isSaved) {
       leave();

@@ -52,10 +52,10 @@ export function CreationHead(props: CreationHeadProps) {
             <HeadActions>{actions}</HeadActions>
           </HeadNameBar>
         ),
-        status: sheet && (
+        status: sheet && identity.fields.length > 0 && (
           <IdentityLine
             section={identity}
-            emptyText={t`Nothing chosen yet`}
+            emptyText={character.entries.length === 0 ? t`Nothing chosen yet` : undefined}
             pack={pack}
             pluginId={pluginId}
             character={character}

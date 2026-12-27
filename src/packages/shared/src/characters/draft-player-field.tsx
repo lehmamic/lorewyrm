@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
-import { Field, Select, Spinner, toast, Tone } from '@lorewyrm/design-system';
+import { Field, Select, Spinner, Text, TextColor, toast, Tone } from '@lorewyrm/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { QueryBoundary } from '../relay/query-boundary';
@@ -21,9 +21,11 @@ function PlayerSelect({ characterId, campaignId, ownerId, runAfterSave }: DraftP
   const { execute } = useChangeCharacterOwnerMutation();
   const showError = useErrorToast();
   const [chosen, setChosen] = useState<string | null>(null);
+  const changes = useRef(0);
   const value = chosen ?? ownerId ?? noPlayer;
 
-  const change = async (next: string) => {
+  const give = async (next: string) => {
+    const change = ++changes.current;
     setChosen(next);
     try {
       const input = { id: characterId, ownerId: next === noPlayer ? null : next };
@@ -33,7 +35,9 @@ function PlayerSelect({ characterId, campaignId, ownerId, runAfterSave }: DraftP
     } catch (error) {
       showError(error);
     } finally {
-      setChosen(null);
+      if (change === changes.current) {
+        setChosen(null);
+      }
     }
   };
 
@@ -44,7 +48,7 @@ function PlayerSelect({ characterId, campaignId, ownerId, runAfterSave }: DraftP
         value === noPlayer ? t`Only the game masters see this character until you give it to a player.` : undefined
       }
     >
-      <Select options={options} value={value} disabled={chosen !== null} onValueChange={(next) => void change(next)} />
+      <Select options={options} value={value} onValueChange={(next) => void give(next)} />
     </Field>
   );
 }
@@ -53,7 +57,10 @@ export function DraftPlayerField(props: DraftPlayerFieldProps) {
   const { t } = useLingui();
 
   return (
-    <QueryBoundary fallback={<Spinner label={t`Loading`} />} errorFallback={null}>
+    <QueryBoundary
+      fallback={<Spinner label={t`Loading`} />}
+      errorFallback={<Text color={TextColor.Muted}>{t`The players could not be loaded`}</Text>}
+    >
       <PlayerSelect {...props} />
     </QueryBoundary>
   );

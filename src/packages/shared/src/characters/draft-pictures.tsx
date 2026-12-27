@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Image } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Button, toast, Tone } from '@lorewyrm/design-system';
 
@@ -15,6 +15,15 @@ type DraftPicturesProps = {
 export function DraftPictures({ character, save }: DraftPicturesProps) {
   const { t } = useLingui();
   const [isOpen, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+
+  useEffect(() => {
+    if (wasOpen.current && !isOpen) {
+      button.current?.focus();
+    }
+    wasOpen.current = isOpen;
+  }, [isOpen]);
 
   // The dialog changes the character itself, so the draft is written before.
   const open = async () => {
@@ -27,7 +36,7 @@ export function DraftPictures({ character, save }: DraftPicturesProps) {
 
   return (
     <>
-      <Button iconStart={<Image aria-hidden />} onClick={() => void open()}>
+      <Button ref={button} iconStart={<Image aria-hidden />} onClick={() => void open()}>
         {t`Choose avatar and cover`}
       </Button>
       {isOpen && <CharacterImagesDialog character={character} hidesName onClose={() => setOpen(false)} />}

@@ -6309,6 +6309,10 @@ msgstr "The player sees the character in their own list and can take it to other
 msgid "The players are voting on the date."
 msgstr "The players are voting on the date."
 
+#: src/packages/shared/src/characters/draft-player-field.tsx
+msgid "The players could not be loaded"
+msgstr "The players could not be loaded"
+
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "The players vote on these dates and can propose their own. You fix the date."
 msgstr "The players vote on these dates and can propose their own. You fix the date."

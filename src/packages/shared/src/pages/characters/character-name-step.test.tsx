@@ -33,6 +33,7 @@ const empty: CharacterDraft = {
 const fighter: CharacterDraft = { ...empty, entries: [{ id: 'dnd-2024:class:fighter' }] };
 const nameLabel = 'What is your character called?';
 const playerLabel = 'Who plays this character?';
+const ownerDelay = 100;
 const shellLabel = 'Save as empty shell';
 
 const members = membershipFixture('Campaign', {
@@ -50,15 +51,21 @@ function setUp(character: Partial<CharacterFixture>, { bundle = dnd, locale }: O
   const rulePlugin = rulePluginFixture(bundle);
   const characters = [characterFixture({ rulePlugin, draft: draftAt('app.name'), ...character })];
   const { onMutation, calls, fail } = createCharacterMutations(characters, empty, rulePlugin);
+  const answer = createFixtureApi({
+    campaigns: [campaignFixture({ rulePlugin, characters, membership: members })],
+    characters,
+    onMutation,
+  });
   const app = renderApp({
     path: workflow,
     locale,
     createPluginHost: () => createTestPluginHost([]),
-    fetchGraphQL: createFixtureApi({
-      campaigns: [campaignFixture({ rulePlugin, characters, membership: members })],
-      characters,
-      onMutation,
-    }),
+    fetchGraphQL: async (...request: Parameters<typeof answer>) => {
+      if (JSON.stringify(request).includes('changeCharacterOwner')) {
+        await new Promise((resolve) => setTimeout(resolve, ownerDelay));
+      }
+      return answer(...request);
+    },
   });
 
   return { ...app, user: userEvent.setup(), calls, fail, names: () => calls.map(({ name }) => name) };
@@ -153,6 +160,9 @@ describe('The first step of a creation', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Avatar and cover' });
     expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument();
     expect(names()).toEqual(['saveCharacterDraft']);
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Choose avatar and cover' })).toHaveFocus());
   });
 });
 
@@ -175,6 +185,17 @@ describe('Save and close', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe(list));
     expect(await screen.findByText('The draft is saved.')).toBeInTheDocument();
+  });
+
+  it('keeps the step the pen was used in', async () => {
+    const { user, router, calls } = setUp({ name: 'Aria', draft: draftAt('background', fighter) });
+
+    await user.click(await screen.findByRole('button', { name: 'Change name and picture' }));
+    await user.type(await nameField(), ' Reed');
+    await user.click(screen.getByRole('button', { name: 'Save and close' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(list));
+    expect(calls.at(-1)!.input).toMatchObject({ stepId: 'background', name: 'Aria Reed' });
   });
 
   it('stays while the last change is not saved', async () => {
@@ -218,17 +239,19 @@ describe('An empty shell of a game master', () => {
   it('gives the player after the name is saved and closes', async () => {
     const { container, user, router, calls, names } = setUp(asGameMaster);
 
-    await user.type(await nameField(), 'Aria');
+    await user.type(await nameField(), 'Brina');
     await user.click(await screen.findByRole('combobox', { name: playerLabel }));
     await user.click(await screen.findByRole('option', { name: 'Ada' }));
 
     await waitFor(() => expect(names()).toEqual(['saveCharacterDraft', 'changeCharacterOwner']));
     expect(calls[1]!.input).toEqual({ id: 'character-1', ownerId: 'user-2' });
     await waitFor(() => expect(screen.getByRole('combobox', { name: playerLabel })).toHaveTextContent('Ada'));
+    expect(screen.getByRole('combobox', { name: playerLabel })).toHaveFocus();
     await expectNoAxeViolations(container);
-    await user.click(screen.getByRole('button', { name: shellLabel }));
+    await user.dblClick(screen.getByRole('button', { name: shellLabel }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe(list));
+    expect(await screen.findAllByText('The draft of Brina is saved.')).toHaveLength(1);
   });
 
   it('shows the stored player again when the change fails', async () => {

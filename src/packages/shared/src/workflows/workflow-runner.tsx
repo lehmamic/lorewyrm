@@ -288,6 +288,7 @@ export function WorkflowRunner({
                 onRename={(next) => dispatch({ type: 'rename', name: next })}
                 pictures={creation.renderPictures?.(flush)}
                 player={player}
+                isLeaving={isClosing}
                 onLeaveAsShell={player && saveAndClose && isUntouched ? leaveAsShell : undefined}
               />
             )}

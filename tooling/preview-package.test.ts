@@ -119,8 +119,8 @@ assign "Drill" "Lamp"=2 "Ropework"=2
 next
 choose "More equipment" "Rope" "Grapnel"
 choose "More equipment" "Grapnel" "Hand lantern"
-goto review
-type "Character name" "Brina Tallow"
+goto app.name
+type "What is your character called?" "Brina Tallow"
 locale de
 see "Brina Tallow"
 locale en

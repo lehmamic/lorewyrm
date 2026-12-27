@@ -111,6 +111,23 @@ describe('runCli', () => {
     expect(printed(error)).toContain('Usage: lorewyrm');
   });
 
+  it.each<[string[], string]>([
+    [['--tab', 'kit'], '--tab works only with --screenshot <folder>.'],
+    [['--flow', 'a.flow', '--tab', 'kit', '--screenshot', 'out'], '--tab does not go with --flow'],
+    [['--flow', 'a.flow', '--workflow', 'create', '--step', 'path'], 'does not go with --flow'],
+    [['--flow', 'a.flow', '--width', 'wide'], '--width works only with --screenshot <folder>.'],
+    [['--output', 'hero.json'], '--output works only with --flow <file>.'],
+    [['--step', 'path'], '--step works only with --workflow <id>.'],
+    [['--workflow', 'create', '--step', 'path', '--step', 'review'], 'Several --step work only with --screenshot'],
+    [['--workflow', 'create', '--tab', 'kit', '--screenshot', 'out'], '--tab does not go with --workflow'],
+    [['--workflow', ''], '--workflow needs a value.'],
+    [['--flow', ''], '--flow needs a value.'],
+  ])('refuses the preview options %j', async (options, message) => {
+    expect(await runCli(['plugin', 'preview', ...options])).toBe(1);
+    expect(printed(error)).toContain(message);
+    expect(printed(error)).toContain('Usage: lorewyrm plugin preview');
+  });
+
   it('runs a command', async () => {
     expect(await runCli(['pack', 'validate', contentPack])).toBe(0);
     expect(await runCli(['plugin', 'build', copyOfMausritter()])).toBe(0);

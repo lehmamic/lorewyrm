@@ -1124,7 +1124,7 @@ see h1 "Settings"
 
 ## Gotchas
 
-- A locked checkbox is named by its label alone, an open one by label and text.
+- A checkbox is named by its label alone, its text and the reason of a lock are its description.
 - An attack is a `rowheader` and its rows, not a list item. The row of its checks is found by `row /^<name>/`, its text and uses in the row below.
 - The rows of the action list are what the rule system calculates for the character, also for an entry of a book that the viewer may not open.
 - The toast of a rest and the one of a change both say `Undo`. When both are there, the change is the later one.

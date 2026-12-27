@@ -1,0 +1,105 @@
+import { allOf, type AxNode, textOf, withRole } from './accessibility-tree.ts';
+import { FlowFailure } from './flow-failure.ts';
+import type { Named } from './flow-script.ts';
+import { printable } from './printable.ts';
+
+const listed = 12;
+// Why: the only words of the app that are read here, the language of a flow is one of the two.
+const from = ['From', 'Von'];
+
+export const quoted = (name: string) => `"${printable(name, 80)}"`;
+
+export function someOf(names: readonly string[]): string {
+  const unique = [...new Set(names)];
+  const more = unique.length > listed ? ` and ${unique.length - listed} more` : '';
+  return unique.length > 0 ? `${unique.slice(0, listed).map(quoted).join(', ')}${more}` : 'none';
+}
+
+export function mainOf(tree: AxNode): AxNode {
+  return withRole(tree, 'main')[0] ?? tree;
+}
+
+function originOf(group: AxNode): string | undefined {
+  for (const child of group.children.filter(({ role }) => role === 'paragraph')) {
+    const text = textOf(child);
+    const word = from.find((candidate) => text.startsWith(`${candidate} `));
+    if (word) {
+      return text.slice(word.length + 1);
+    }
+  }
+  return undefined;
+}
+
+// The part of the page that holds a choice: its fieldset, else the radio group or region of that name.
+export function choiceOf(tree: AxNode, { choice, from: origin }: Named): AxNode | null {
+  const main = mainOf(tree);
+  const groups = withRole(main, 'group').filter(({ name }) => name === choice);
+  const named =
+    groups.length > 0
+      ? groups
+      : withRole(main, 'radiogroup', 'region').filter(
+          (node, _, found) =>
+            node.name === choice && !found.some((other) => other !== node && allOf(other).includes(node)),
+        );
+  const fitting = origin === undefined ? named : named.filter((node) => originOf(node) === origin);
+  if (fitting.length > 1) {
+    const origins = fitting.map((node) => originOf(node)).filter((found) => found !== undefined);
+    throw new FlowFailure(
+      `There are ${fitting.length} choices ${quoted(choice)}, name one with from: ${someOf(origins)}.`,
+    );
+  }
+  return fitting[0] ?? null;
+}
+
+export function choiceNames(tree: AxNode): string[] {
+  return withRole(mainOf(tree), 'group', 'radiogroup')
+    .map(({ name }) => name)
+    .filter(Boolean);
+}
+
+export function optionsOf(container: AxNode): AxNode[] {
+  const options = withRole(container, 'radio', 'checkbox');
+  // Why: the switch "<item>: equipped" belongs to an item, it is no option.
+  return options.filter(
+    ({ name, role }) =>
+      role === 'radio' || !options.some((other) => name.startsWith(`${other.name}: `) && other.name !== name),
+  );
+}
+
+// The radio group of the numbers to hand out, such as "2 / 1".
+export function distributionsOf(container: AxNode): { radio: AxNode; numbers: number[] }[] {
+  const pattern = /^[+−-]?\d+( \/ [+−-]?\d+)*$/;
+  const group = withRole(container, 'radiogroup').find((node) => {
+    const radios = withRole(node, 'radio');
+    return radios.length > 0 && radios.every(({ name }) => pattern.test(name));
+  });
+  return (group ? withRole(group, 'radio') : []).map((radio) => ({
+    radio,
+    numbers: radio.name.split(' / ').map(toNumber),
+  }));
+}
+
+export function toNumber(text: string): number {
+  return Number(text.replace('−', '-'));
+}
+
+export function holds(pool: readonly number[], wanted: readonly number[]): boolean {
+  const left = [...pool];
+  return wanted.every((value) => {
+    const at = left.indexOf(value);
+    if (at >= 0) {
+      left.splice(at, 1);
+    }
+    return at >= 0;
+  });
+}
+
+// The texts of the open points that keep a workflow from being finished.
+export function openPointsOf(tree: AxNode): string[] {
+  const main = mainOf(tree);
+  const points = withRole(main, 'status')
+    .flatMap((status) => withRole(status, 'listitem'))
+    .map(textOf);
+  const invalid = withRole(main, 'alert').map(textOf);
+  return [...points, ...invalid].filter(Boolean);
+}

@@ -1,0 +1,94 @@
+{
+  "new": [
+    {
+      "name": "takes the values that have a default",
+      "systemId": "lantern-guild",
+      "level": 1,
+      "pack": { "values": { "nerve": { "default": 1 }, "grit": { "default": 0 }, "horn": {} } },
+      "expected": {
+        "systemId": "lantern-guild",
+        "level": 1,
+        "values": { "nerve": 1, "grit": 0 },
+        "choices": {},
+        "entries": []
+      }
+    },
+    {
+      "name": "starts empty without values",
+      "systemId": "lantern-guild",
+      "level": 3,
+      "pack": {},
+      "expected": { "systemId": "lantern-guild", "level": 3, "values": {}, "choices": {}, "entries": [] }
+    }
+  ],
+  "workflow": [
+    {
+      "name": "advance raises the level and keeps the earlier choices under the level they were made at",
+      "workflow": { "id": "level-up", "kind": "advance", "steps": [{ "id": "calling", "kind": "choices" }] },
+      "finished": {
+        "systemId": "lantern-guild",
+        "level": 2,
+        "values": { "nerve": 2 },
+        "choices": {
+          "create#colour": { "options": ["amber"] },
+          "level-up#talent": { "options": ["beacon"] },
+          "level-up#craft": { "entries": ["lantern-guild:craft:maps"] },
+          "level-up@1#talent": { "options": ["long-watch"] }
+        },
+        "entries": [{ "id": "lantern-guild:path:warden" }]
+      },
+      "started": {
+        "systemId": "lantern-guild",
+        "level": 3,
+        "values": { "nerve": 2 },
+        "choices": {
+          "create#colour": { "options": ["amber"] },
+          "level-up@1#talent": { "options": ["long-watch"] },
+          "level-up@2#talent": { "options": ["beacon"] },
+          "level-up@2#craft": { "entries": ["lantern-guild:craft:maps"] }
+        },
+        "entries": [{ "id": "lantern-guild:path:warden" }, { "id": "lantern-guild:craft:maps" }]
+      },
+      "kept": {
+        "choices": {
+          "create#colour": { "options": ["amber"] },
+          "level-up@1#talent": { "options": ["long-watch"] }
+        },
+        "entries": ["lantern-guild:path:warden", "lantern-guild:craft:maps"]
+      }
+    },
+    {
+      "name": "another workflow asks its own choices again and keeps the picked entries",
+      "workflow": { "id": "change", "kind": "custom", "steps": [{ "id": "training", "kind": "choices" }] },
+      "finished": {
+        "systemId": "lantern-guild",
+        "level": 1,
+        "values": {},
+        "choices": {
+          "create#colour": { "options": ["blue"] },
+          "change#craft": { "entries": ["lantern-guild:craft:herbs"] },
+          "changes#craft": { "entries": ["lantern-guild:craft:maps"] }
+        },
+        "entries": [{ "id": "lantern-guild:path:seer" }]
+      },
+      "started": {
+        "systemId": "lantern-guild",
+        "level": 1,
+        "values": {},
+        "choices": {
+          "create#colour": { "options": ["blue"] },
+          "changes#craft": { "entries": ["lantern-guild:craft:maps"] }
+        },
+        "entries": [{ "id": "lantern-guild:path:seer" }, { "id": "lantern-guild:craft:herbs" }]
+      },
+      "kept": {
+        "choices": {
+          "create#colour": { "options": ["blue"] },
+          "change#craft": { "entries": ["lantern-guild:craft:herbs"] },
+          "changes#craft": { "entries": ["lantern-guild:craft:maps"] }
+        },
+        "entries": ["lantern-guild:path:seer", "lantern-guild:craft:herbs"]
+      }
+    }
+  ]
+}

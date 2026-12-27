@@ -98,9 +98,9 @@ const commands: Record<string, Command> = {
   },
   'plugin preview': {
     parameters:
-      '[folder] [--character <file>] [--with <folder|zip>…] [--no-open] [--screenshot <folder> [--tab <id>…] [--width narrow|medium|wide…] [--locale de|en…]]',
+      '[folder] [--character <file>] [--with <folder|zip>…] [--no-open] [--workflow <id> [--step <id>…]] [--flow <file> [--output <file>]] [--screenshot <folder> [--tab <id>…] [--width narrow|medium|wide…] [--locale de|en…]]',
     summary:
-      'Shows the character sheet of a rule plugin in the browser and builds it again after every change, with --screenshot it writes pictures of the sheet with an installed Chrome or Chromium',
+      'Shows the character sheet and the workflows of a rule plugin in the browser and builds it again after every change. --screenshot writes pictures and --flow plays a script, both with an installed Chrome or Chromium',
     run: (args) => {
       const { positionals, values } = parse(
         args,
@@ -108,6 +108,10 @@ const commands: Record<string, Command> = {
           character: { type: 'string' },
           with: { type: 'string', multiple: true },
           'no-open': { type: 'boolean', default: false },
+          workflow: { type: 'string' },
+          step: { type: 'string', multiple: true },
+          flow: { type: 'string' },
+          output: { type: 'string' },
           screenshot: { type: 'string' },
           tab: { type: 'string', multiple: true },
           width: { type: 'string', multiple: true },
@@ -115,20 +119,18 @@ const commands: Record<string, Command> = {
         },
         { max: 1 },
       );
-      const { screenshot, tab, width, locale } = values;
-      const alone = Object.entries({ tab, width, locale }).find(([, value]) => value !== undefined);
-      if (screenshot === undefined && alone) {
-        throw new UsageError(`--${alone[0]} works only with --screenshot <folder>.`);
-      }
-      if (screenshot === '') {
-        throw new UsageError('--screenshot needs a folder.');
-      }
+      checkPreviewOptions(values);
+      const { screenshot, tab, width, locale, workflow, step, flow, output } = values;
       return previewPlugin(
         {
           directory: resolve(positionals[0] ?? '.'),
           character: values.character === undefined ? undefined : resolve(values.character),
           additions: (values.with ?? []).map((path) => resolve(path)),
           withBrowser: !values['no-open'],
+          workflow,
+          steps: step,
+          flow: flow === undefined ? undefined : resolve(flow),
+          output: output === undefined ? undefined : resolve(output),
           screenshots:
             screenshot === undefined
               ? undefined
@@ -161,6 +163,39 @@ const commands: Record<string, Command> = {
     },
   },
 };
+
+type PreviewValues = Partial<Record<'screenshot' | 'workflow' | 'flow' | 'output', string>> &
+  Partial<Record<'tab' | 'width' | 'locale' | 'step', string[]>>;
+
+function checkPreviewOptions(values: PreviewValues): void {
+  const { screenshot, tab, width, locale, workflow, step, flow, output } = values;
+  const given = (options: Record<string, unknown>) =>
+    Object.entries(options).find(([, value]) => value !== undefined)?.[0];
+  const empty = Object.entries({ screenshot, workflow, flow, output }).find(([, value]) => value === '')?.[0];
+  if (empty) {
+    throw new UsageError(`--${empty} needs a value.`);
+  }
+  const alone = screenshot === undefined ? given({ tab, width, locale }) : undefined;
+  if (alone) {
+    throw new UsageError(`--${alone} works only with --screenshot <folder>.`);
+  }
+  const besideFlow = flow === undefined ? undefined : given({ tab, step, workflow });
+  if (besideFlow) {
+    throw new UsageError(`--${besideFlow} does not go with --flow, the script says what is shown.`);
+  }
+  if (flow === undefined && output !== undefined) {
+    throw new UsageError('--output works only with --flow <file>.');
+  }
+  if (step !== undefined && workflow === undefined) {
+    throw new UsageError('--step works only with --workflow <id>.');
+  }
+  if (step !== undefined && step.length > 1 && screenshot === undefined) {
+    throw new UsageError('Several --step work only with --screenshot <folder>.');
+  }
+  if (workflow !== undefined && tab !== undefined) {
+    throw new UsageError('--tab does not go with --workflow, a step has no tabs.');
+  }
+}
 
 function warn(warnings: string[]): void {
   for (const warning of warnings) {

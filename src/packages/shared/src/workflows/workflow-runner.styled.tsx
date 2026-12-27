@@ -2,7 +2,7 @@ import { styled } from 'next-yak';
 
 import { mainArea } from '@lorewyrm/design-system';
 
-import { WizardCard, WizardFooter } from '../pages/campaigns/new-campaign-page.styled';
+import { WizardCard, WizardFooter } from './wizard.styled';
 
 export const RunnerCard = styled(WizardCard)`
   --sheet-surface: var(--surface);

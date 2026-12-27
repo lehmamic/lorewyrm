@@ -5,7 +5,7 @@ import { Button, DescriptionDetails, DescriptionItem, DescriptionList, Descripti
 
 import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
-import { rollDice } from '../roll-dice';
+import { useDice } from '../dice-context';
 import { ChoiceActions, ChoiceHint } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
 import { NumberTargets } from './number-targets';
@@ -23,6 +23,7 @@ export function RollChoice({
 }: ChoiceProps<'roll'>) {
   const { t } = useLingui();
   const localize = useLocalize();
+  const rollDice = useDice();
   const { dice, targets } = choice;
   const isFree = choice.arrange === 'free';
   const rolls = selection?.rolls ?? [];
@@ -38,7 +39,10 @@ export function RollChoice({
     });
 
   const roll = () => {
-    const results = targets.map(() => rollDice(dice));
+    const results = targets.flatMap(() => rollDice(dice) ?? []);
+    if (results.length < targets.length) {
+      return;
+    }
     save(results, isFree ? {} : Object.fromEntries(targets.map((target, index) => [target, results[index]!])));
   };
 

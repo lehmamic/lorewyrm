@@ -39,13 +39,13 @@ import { useErrorToast } from '../../feedback/use-error-toast';
 import { campaignPath } from '../../routing/app-path';
 import { optionalParameter, type UrlSchema, useUrlState } from '../../routing/url-state';
 import { firstActiveRuleSystem } from '../../rule-systems/rule-system-option';
+import { WizardCard, WizardFooter, WizardFooterEnd } from '../../workflows/wizard.styled';
 import { toWorldDraftInput } from '../../worlds/world-draft';
 import { WorldForm } from '../../worlds/world-form';
 import { FormHint } from '../form-actions.styled';
 import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { newCampaignPageQuery } from './__generated__/newCampaignPageQuery.graphql';
-import { WizardCard, WizardFooter, WizardFooterEnd } from './new-campaign-page.styled';
 
 const newCampaignSchema: UrlSchema<{ world: string | null }> = { world: optionalParameter('world') };
 

@@ -1,7 +1,6 @@
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { type FormEvent, useMemo, useReducer, useState } from 'react';
-import { graphql } from 'react-relay';
 
 import {
   Alert,
@@ -39,7 +38,6 @@ import { useErrorMessage } from '../feedback/use-error-message';
 import { useLocale } from '../i18n/locale-provider';
 import { PluginDisplay } from '../plugin-display/plugin-display';
 import { PluginDisplaySurface } from '../plugin-display/plugin-display-surface';
-import { useFreshQuery } from '../relay/use-fresh-query';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import type { LoadedRules } from '../rule-engine/rules-boundary';
@@ -49,16 +47,16 @@ import { ChoiceField } from '../workflows/choices/choice-field';
 import { ChoiceHint } from '../workflows/choices/choice-field.styled';
 import { type RuleOptionSettings, StepInputsProvider, useStepInputs, useStepInputsOf } from '../workflows/step-inputs';
 import type { WorkflowDraftState } from '../workflows/workflow-draft';
-import type { changeChoiceDialogQuery } from './__generated__/changeChoiceDialogQuery.graphql';
 import { ChangeChoiceContent, ChangeChoiceList, ChangeFollowUp } from './change-choice-dialog.styled';
-import { ChoiceDialog } from './choice-dialog';
 import { ChoiceForm } from './choice-dialog.styled';
+import { ChoiceDialogFrame } from './choice-dialog-frame';
+import type { ChoiceSaving } from './choice-saving';
 import { DialogDetails } from './dialog-details';
 import { type Offered, useOfferedChoices } from './use-changeable-choices';
 import { useListsName } from './use-lists-name';
 
 type ChangeChoiceDialogProps = Pick<LoadedRules, 'pack' | 'pluginId'> & {
-  characterId: string;
+  keptChoices: ChoiceSaving['keptChoices'];
   character: CharacterDraft;
   ruleOptions: RuleOptionSettings;
   lists: readonly ChosenList[];
@@ -269,20 +267,8 @@ function ChangeChoiceForm(props: ChangeChoiceDialogProps) {
   );
 }
 
-function ChangeChoiceLoader(props: ChangeChoiceDialogProps) {
-  const { character } = useFreshQuery<changeChoiceDialogQuery>(
-    graphql`
-      query changeChoiceDialogQuery($characterId: ID!) {
-        character(id: $characterId) {
-          id
-          keptChoices
-        }
-      }
-    `,
-    { characterId: props.characterId },
-    { fetchKey: String(props.openedAt) },
-  );
-  const inputs = useStepInputsOf(props.pack, props.ruleOptions, character?.keptChoices);
+function KeptChoicesForm({ kept, ...props }: ChangeChoiceDialogProps & { kept: string | null | undefined }) {
+  const inputs = useStepInputsOf(props.pack, props.ruleOptions, kept);
 
   return (
     <StepInputsProvider value={inputs}>
@@ -323,7 +309,7 @@ export function ChangeChoiceDialog(props: ChangeChoiceDialogProps) {
   const name = nameOf(props.lists);
 
   return (
-    <ChoiceDialog
+    <ChoiceDialogFrame
       title={t`Change ${name}`}
       description={description}
       size={DialogSize.Large}
@@ -331,8 +317,10 @@ export function ChangeChoiceDialog(props: ChangeChoiceDialogProps) {
       onReturnFocus={props.onReturnFocus}
     >
       <DialogDetails>
-        <ChangeChoiceLoader {...props} />
+        {props.keptChoices(props.openedAt, (kept) => (
+          <KeptChoicesForm {...props} kept={kept} />
+        ))}
       </DialogDetails>
-    </ChoiceDialog>
+    </ChoiceDialogFrame>
   );
 }

@@ -1,4 +1,4 @@
-import { PluginError, type PluginHost } from '@lorewyrm/shared/rule-engine';
+import { PluginError, PluginErrorKind, type PluginHost } from '@lorewyrm/shared/rule-engine';
 
 import type { PluginProblem } from './protocol';
 
@@ -7,9 +7,13 @@ export type ActivitySnapshot = { openCalls: number; problems: PluginProblem[] };
 export type PluginActivity = {
   subscribe: (listener: () => void) => () => void;
   snapshot: () => ActivitySnapshot;
-  observe: (host: PluginHost, revision: number) => PluginHost;
+  // isDraft tells whether the shown character is still open in a workflow.
+  observe: (host: PluginHost, revision: number, isDraft?: () => boolean) => PluginHost;
   reportFailure: (host: PluginHost, operation: string, detail: string) => void;
 };
+
+// Why: a rule system may refuse to calculate a character that has no class yet, and the app shows an empty preview then.
+const refusableForDraft: readonly string[] = ['deriveStats', 'describeRolls'];
 
 function isSame(a: PluginProblem, b: PluginProblem): boolean {
   return a.revision === b.revision && a.operation === b.operation && a.detail === b.detail;
@@ -51,14 +55,18 @@ export function createPluginActivity(report: (problem: PluginProblem) => void): 
     }
   }
 
-  function observe(host: PluginHost, revision: number): PluginHost {
+  function observe(host: PluginHost, revision: number, isDraft: () => boolean = () => false): PluginHost {
     const watched =
       <A extends unknown[], R>(operation: string, run: (...args: A) => Promise<R>) =>
       async (...args: A): Promise<R> => {
+        const canRefuse = refusableForDraft.includes(operation) && isDraft();
         update({ openCalls: current.openCalls + 1 });
         try {
           return await run(...args);
         } catch (error) {
+          if (canRefuse && error instanceof PluginError && error.kind === PluginErrorKind.ScriptError) {
+            throw error;
+          }
           if (error instanceof PluginError) {
             reportFailure(observed, error.operation, error.detail);
           } else {

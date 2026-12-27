@@ -24,32 +24,36 @@ export function Checkbox({ label, description, invalid, lockedReason, className,
     disabled: props.disabled,
   });
 
-  const describedBy = [control['aria-describedby'], description ? descriptionId : undefined, reasonId]
-    .filter(Boolean)
-    .join(' ');
-  const locked = lockedReason
-    ? {
-        'aria-disabled': true,
-        'aria-labelledby': label ? labelId : undefined,
-        'aria-describedby': describedBy,
-        onClick: (event: { preventDefault: () => void }) => event.preventDefault(),
-      }
-    : undefined;
-
-  const box = (
-    <CheckboxRoot className={label ? undefined : className} {...props} {...control} {...locked}>
-      <CheckboxIndicator>
-        <Check aria-hidden />
-        <Minus aria-hidden />
-      </CheckboxIndicator>
-    </CheckboxRoot>
-  );
-
   const reason = lockedReason && (
     <ChoiceLockedReason id={reasonId}>
       <Lock aria-hidden />
       {lockedReason}
     </ChoiceLockedReason>
+  );
+
+  const describedBy = [
+    control['aria-describedby'],
+    description ? descriptionId : undefined,
+    lockedReason ? reasonId : undefined,
+  ]
+    .filter(Boolean)
+    .join(' ');
+  // Why: the wrapping label would otherwise put the description and the reason into the name.
+  const named = {
+    ...(label && !props['aria-label'] && !props['aria-labelledby'] && { 'aria-labelledby': labelId }),
+    ...(describedBy && { 'aria-describedby': describedBy }),
+  };
+  const locked = lockedReason
+    ? { 'aria-disabled': true, onClick: (event: { preventDefault: () => void }) => event.preventDefault() }
+    : undefined;
+
+  const box = (
+    <CheckboxRoot className={label ? undefined : className} {...props} {...control} {...named} {...locked}>
+      <CheckboxIndicator>
+        <Check aria-hidden />
+        <Minus aria-hidden />
+      </CheckboxIndicator>
+    </CheckboxRoot>
   );
 
   if (!label) {

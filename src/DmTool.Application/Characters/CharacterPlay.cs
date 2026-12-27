@@ -60,13 +60,12 @@ internal static class CharacterPlay
             return;
         }
 
-        var rewritten = NoteTexts(after).Except(NoteTexts(before)).Select(note => note.Text).ToArray();
         var migrated = after[NoteGroups] as JsonObject;
         var dropped = groups
-            .Where(group => migrated?.ContainsKey(group.Key) != true)
             .Select(group => (group.Key, Text: group.Value!.GetValue<string>()))
-            .Where(group => group.Text.Length > 0
-                            && !rewritten.Any(text => text.Contains(group.Text, StringComparison.Ordinal)))
+            .Where(group => !string.IsNullOrWhiteSpace(group.Text)
+                            && string.IsNullOrWhiteSpace(migrated?[group.Key]?.GetValue<string>())
+                            && !HasMoved(group.Text, before, after))
             .ToArray();
         if (dropped.Length == 0)
         {
@@ -132,6 +131,17 @@ internal static class CharacterPlay
         }
 
         return inventory.Any(item => !knownInventories.Any(known => IsSameItem(known?[item.Key], item.Value)));
+    }
+
+    // Moved: a note has the text now and did not have it before, so words another note already had do not count
+    private static bool HasMoved(string text, JsonObject before, JsonObject after)
+    {
+        var had = NoteTexts(before)
+            .Where(note => note.Text.Contains(text, StringComparison.Ordinal))
+            .Select(note => note.Group)
+            .ToHashSet();
+        return NoteTexts(after)
+            .Any(note => !had.Contains(note.Group) && note.Text.Contains(text, StringComparison.Ordinal));
     }
 
     private static IEnumerable<(string? Group, string Text)> NoteTexts(JsonObject play)

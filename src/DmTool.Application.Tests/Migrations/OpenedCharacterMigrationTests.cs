@@ -179,6 +179,30 @@ public sealed class OpenedCharacterMigrationTests
         AssertPlay("""{"notes":"Ada owes","noteGroups":{"debtors":"Ada","routes":"Ada"}}""", play);
     }
 
+    [Fact]
+    public async Task ADroppedNoteGroupIsKeptAlthoughARewrittenNoteAlreadyHadItsWords()
+    {
+        _scenario.Engine.ChangesPlay = play =>
+        {
+            play["notes"] = $"{play["notes"]}.";
+            play.Remove("noteGroups");
+        };
+
+        var play = await MigratedPlayAsync("""{"notes":"Ada owes 2 coins","noteGroups":{"debtors":"Ada"}}""");
+
+        AssertPlay("""{"notes":"Ada owes 2 coins.","noteGroups":{"debtors":"Ada"}}""", play);
+    }
+
+    [Fact]
+    public async Task ANoteGroupThatAMigrationEmptiesKeepsItsText()
+    {
+        _scenario.Engine.ChangesPlay = play => play["noteGroups"]!["debtors"] = " ";
+
+        var play = await MigratedPlayAsync("""{"noteGroups":{"debtors":"Ada"}}""");
+
+        AssertPlay("""{"noteGroups":{"debtors":"Ada"}}""", play);
+    }
+
     private async Task<string> MigratedPlayAsync(string play)
     {
         var character = _scenario.Finished();

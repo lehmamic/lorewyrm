@@ -16,6 +16,7 @@ internal static partial class EntryTexts
             .Concat(layer.Variants.Select(variant => variant.Summary).Prepend(layer.Summary))
             .OfType<LocalizedText>()
             .SelectMany(text => text.Texts.Values),
+        .. layer.Variants.Select(variant => variant.Forms).Prepend(layer.Forms).SelectMany(forms => forms.All),
         .. layer.Tags.Concat(StringsOf(layer.Rules)).Where(text => !Identifier().IsMatch(text)),
     ];
 

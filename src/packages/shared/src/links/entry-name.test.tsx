@@ -10,6 +10,7 @@ import { TextWidget } from '../character-sheet/widgets/text-widget';
 import type { WidgetProps } from '../character-sheet/widgets/widget-props';
 import { CompendiumPeek } from '../compendium/compendium-peek';
 import { CompendiumPeekContext } from '../compendium/compendium-peek-context';
+import { EntryFacts } from '../compendium/entry-facts';
 import { LootList } from '../loot/loot-list';
 import type { PluginHost } from '../rule-engine/plugin-host';
 import { createRuleEntries, type RuleEntryLoader } from '../rule-engine/rule-entries/create-rule-entries';
@@ -19,6 +20,7 @@ import { createFixtureApi } from '../test/api-fixtures';
 import { compendiumQueries, emberDart, type EntryFixture } from '../test/compendium-fixtures';
 import { renderApp } from '../test/render-app';
 import { createTestPluginHost } from '../test/test-plugin-host';
+import { OptionPicker } from '../workflows/option-picker';
 import { LinkScopeKind } from './can-link';
 import { CharacterLinkIndex } from './character-link-index';
 import { EntryName } from './entry-name';
@@ -76,7 +78,11 @@ async function setUp(
         throw new Error('Cannot query field "compendiumLinkTargets" on type "Query".');
       }
       return {
-        compendiumLinkTargets: [target(emberDart.id, 'Ember Dart'), target('x:spell:former', 'Tide Call')],
+        compendiumLinkTargets: [
+          target(emberDart.id, 'Ember Dart'),
+          target('x:spell:former', 'Tide Call'),
+          { ...target('x:rule:gleam', 'Gleaming'), wordForms: ['Gleaming Edge'], listForms: ['Glow'] },
+        ],
       };
     },
   });
@@ -457,5 +463,47 @@ describe('PluginText', () => {
     expect(screen.getByText('Casts Ember Dart and Reed Song.')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('links word forms everywhere and list forms only in a list of terms', async () => {
+    await setUp(
+      <CharacterLinkIndex systemId="x" campaignId={null} pack={pack}>
+        <p>
+          <PluginText>A Gleaming Edge gives a Glow.</PluginText>
+        </p>
+        <p>
+          <PluginText isTermList>Glow (9 m), heavy</PluginText>
+        </p>
+      </CharacterLinkIndex>,
+    );
+
+    expect(await screen.findByRole('button', { name: 'Gleaming Edge' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Glow/ })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Glow' }).closest('p')).toHaveTextContent('Glow (9 m), heavy');
+  });
+
+  it('links list forms in the facts of an entry that are flags and in the subtitle of an option', async () => {
+    await setUp(
+      <CharacterLinkIndex systemId="x" campaignId={null} pack={pack}>
+        <EntryFacts
+          facts={[
+            { label: 'Properties', value: 'heavy, Glow', isTermList: true },
+            { label: 'Look', value: 'Glow' },
+          ]}
+        />
+        <OptionPicker
+          label="Weapon"
+          options={[{ id: 'bow', label: 'Bow', facts: '1d6 · Glow', status: { kind: 'open' } }]}
+          picked={[]}
+          count={{ min: 1, max: 1 }}
+          pack={pack}
+          onChange={vi.fn()}
+        />
+      </CharacterLinkIndex>,
+    );
+
+    const links = await screen.findAllByRole('button', { name: 'Glow' });
+
+    expect(links.map((link) => link.closest('dd, label span[id]')!.textContent)).toEqual(['heavy, Glow', '1d6 · Glow']);
   });
 });

@@ -17,7 +17,7 @@ public sealed class PluginHostApiTests(ApiFactory factory) : IClassFixture<ApiFa
         {
             var host = await GetAsync(client);
 
-            Assert.Equal(["1.37"], host.GetProperty("apiVersions").EnumerateArray().Select(version => version.GetString()));
+            Assert.Equal(["1.38"], host.GetProperty("apiVersions").EnumerateArray().Select(version => version.GetString()));
             Assert.NotEmpty(host.GetProperty("buildId").GetString()!);
             var plugin = host.GetProperty("plugins").EnumerateArray()
                 .Single(candidate => candidate.GetProperty("systemId").GetString() == "dnd-2024");

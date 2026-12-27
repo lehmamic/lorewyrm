@@ -41,7 +41,7 @@ export function AttacksWidget(props: WidgetProps) {
           </RollOutcome>,
           damageText(attack.damage ?? [], attack.circumstance) ?? missingValue,
           attack.notes ? (
-            <PluginText key="notes" self={attack.entry}>
+            <PluginText key="notes" self={attack.entry} isTermList>
               {measures.text(attack.notes)}
             </PluginText>
           ) : null,

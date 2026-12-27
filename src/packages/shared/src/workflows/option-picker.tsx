@@ -63,7 +63,11 @@ function cardOf(option: StepOption, isPicked: boolean, addedBy: ReactNode) {
       label
     ),
     badge: roll?.proficiency ? <OptionBonus option={option} /> : undefined,
-    facts: facts && <PluginText self={entryId}>{facts}</PluginText>,
+    facts: facts && (
+      <PluginText self={entryId} isTermList>
+        {facts}
+      </PluginText>
+    ),
     description: description && <TextParts parts={description} self={entryId} />,
     image: option.image,
     note:

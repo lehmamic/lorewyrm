@@ -674,6 +674,8 @@ export interface Entry {
   name: LocalizedText;
   description?: LocalizedText;
   summary?: ShortText;
+  wordForms?: WordForms;
+  listForms?: ListForms;
   tags?: Slug[];
   params?: EntryParams;
   capacity?: Capacity;
@@ -717,6 +719,32 @@ export interface Entry {
  */
 export interface ShortText {
   [k: string]: string;
+}
+/**
+ * Further forms of a name per locale, such as inflections and compounds. Texts link them like the name. A locale without forms has none, there is no fallback to another one. Since API 1.37.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "WordForms".
+ */
+export interface WordForms {
+  /**
+   * @minItems 1
+   * @maxItems 200
+   */
+  [k: string]: string[];
+}
+/**
+ * Short names per locale that only count in a list of terms, never in running text. A locale without forms has none, there is no fallback to another one. Since API 1.37.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ListForms".
+ */
+export interface ListForms {
+  /**
+   * @minItems 1
+   * @maxItems 200
+   */
+  [k: string]: string[];
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -991,6 +1019,8 @@ export interface EntryVariant {
   name?: LocalizedText;
   description: LocalizedText;
   summary?: ShortText;
+  wordForms?: WordForms;
+  listForms?: ListForms;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -2673,7 +2703,7 @@ export interface OwnedOption {
   origin: string;
   description?: string;
   /**
-   * The option with this id can be chosen again. Without it an offered option with this id is locked. Since API 1.37.
+   * The option with this id can be chosen again. Without it an offered option with this id is locked. Since API 1.38.
    */
   repeatable?: boolean;
 }

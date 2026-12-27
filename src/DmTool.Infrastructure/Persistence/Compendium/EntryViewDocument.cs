@@ -1,4 +1,5 @@
 using DmTool.Domain.Compendium;
+using MongoDB.Bson.Serialization.Attributes;
 
 namespace DmTool.Infrastructure.Persistence.Compendium;
 
@@ -11,7 +12,9 @@ internal sealed record EntryViewDocument(
     List<string> Tags,
     List<string> FacetValues,
     string SearchText,
-    Dictionary<string, string> SortNames)
+    Dictionary<string, string> SortNames,
+    [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? WordForms = null,
+    [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? ListForms = null)
 {
     public static EntryViewDocument From(EntryView view)
     {
@@ -25,6 +28,8 @@ internal sealed record EntryViewDocument(
             [.. layer.Tags],
             [.. layer.Facets.Select(CompendiumEntryDocument.FacetValue)],
             SearchableText.Of(view.Name.Texts.Values.Concat(layer.Tags)),
-            SearchableText.SortNames(view.Name, layer.OriginalLanguage, layer.Untranslated.Concat(layer.Name.Texts.Keys)));
+            SearchableText.SortNames(view.Name, layer.OriginalLanguage, layer.Untranslated.Concat(layer.Name.Texts.Keys)),
+            EntryFormsDocuments.ToDocument(view.Forms.WordForms),
+            EntryFormsDocuments.ToDocument(view.Forms.ListForms));
     }
 }

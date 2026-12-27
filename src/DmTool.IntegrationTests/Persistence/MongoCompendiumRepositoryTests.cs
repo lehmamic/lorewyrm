@@ -116,7 +116,14 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
         var (repository, _) = await CreateAsync();
         var entry = Entry(
             sources: [new EntrySource(Book, SourceKind.Book, 12), new EntrySource(Srd, SourceKind.Srd, null)],
-            variants: [new EntryVariant(Srd, SourceKind.Srd, Text("Ember Dart"), Text("Open.", "Offen."), Text("Short.", "Kurz."))],
+            variants:
+            [
+                new EntryVariant(Srd, SourceKind.Srd, Text("Ember Dart"), Text("Open.", "Offen."), Text("Short.", "Kurz."))
+                {
+                    Forms = Forms(["Open Darts"], ["Open"]),
+                },
+            ],
+            forms: Forms(["Glutpfeile"], ["Glut"], "de"),
             summary: Text("Book short.", "Buch kurz."),
             tags: ["evocation"],
             image: Image(),
@@ -132,6 +139,8 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
         Assert.Equal("Offen.", Assert.Single(actual.Variants).Description.Texts["de"]);
         Assert.Equal("Kurz.", Assert.Single(actual.Variants).Summary!.Texts["de"]);
         Assert.Equal(expected.Summary!.Texts, actual.Summary!.Texts);
+        Assert.Equal(["Glutpfeile", "Glut"], actual.Forms.All);
+        Assert.Equal(["Open Darts", "Open"], Assert.Single(actual.Variants).Forms.All);
         Assert.Equal(expected.Image!.ImageId, actual.Image!.ImageId);
         Assert.Equal(expected.Image.Alt!.Texts, actual.Image.Alt!.Texts);
         Assert.Equal(expected.Rules, actual.Rules);
@@ -318,6 +327,54 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
 
         Assert.Equal("Offener Pfeil", open.Name.Texts["de"]);
         Assert.Equal(["Glutpfeil", "Glutpfeil"], withBook.Select(entry => entry.Name.Texts["de"]));
+    }
+
+    [Fact]
+    public async Task ListsTheFormsOfTheViewThatNamesTheEntry()
+    {
+        var (repository, _) = await CreateAsync();
+        var bookForms = Forms(["Book Darts"], ["Book"]);
+        await repository.SaveAsync(
+            [
+                Entry(
+                    "dnd-2024:spell:own",
+                    forms: bookForms,
+                    variants: [new EntryVariant(Srd, SourceKind.Srd, null, Text("Open.")) { Forms = Forms(["Open Darts"], ["Open"]) }]),
+                Entry("dnd-2024:spell:bare", forms: bookForms, variants: [new EntryVariant(Srd, SourceKind.Srd, null, Text("Open."))]),
+                Entry("dnd-2024:spell:closed", forms: bookForms),
+            ],
+            Token);
+
+        async Task<IEnumerable<string>> FormsOf(SourceAccess access) =>
+            (await repository.ListNamesAsync(Dnd, access, Token))
+                .OrderBy(name => name.Id.Value, StringComparer.Ordinal)
+                .Select(name => $"{name.Id.Slug}:{string.Join('|', name.Forms.All)}");
+
+        Assert.Equal(["bare:", "own:Open Darts|Open"], await FormsOf(SourceAccess.OnlyOpen));
+        Assert.Equal(["bare:Book Darts|Book", "closed:Book Darts|Book", "own:Book Darts|Book"], await FormsOf(WithBook));
+    }
+
+    [Fact]
+    public async Task ADocumentWithoutFormsHasNoFieldAndStillReads()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoCompendiumRepository(database);
+        var entry = Entry(variants: [new EntryVariant(Srd, SourceKind.Srd, null, Text("Open."))]);
+        await repository.SaveAsync([entry], Token);
+
+        var stored = await database.GetCollection<BsonDocument>(CompendiumEntryDocument.CollectionName)
+            .Find(new BsonDocument()).SingleAsync(Token);
+
+        var layer = stored["layers"][0].AsBsonDocument;
+        BsonDocument[] documents =
+        [
+            layer,
+            layer["variants"][0].AsBsonDocument,
+            .. stored["searchViews"].AsBsonArray.Select(view => view.AsBsonDocument),
+        ];
+        Assert.All(documents, document => Assert.False(document.Contains("wordForms") || document.Contains("listForms")));
+        Assert.Empty(Assert.Single(await repository.FindByIdsAsync([entry.Id], Token)).MainLayer.Forms.All);
+        Assert.Empty(Assert.Single(await repository.ListNamesAsync(Dnd, SourceAccess.OnlyOpen, Token)).Forms.All);
     }
 
     [Fact]

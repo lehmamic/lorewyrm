@@ -47,7 +47,7 @@ export function useEntryContent() {
     const { subtitle, facts, body } = splitDescription(description, { dropTables: values.scores.length > 0 });
     const ownFacts = values.facts
       .filter(({ isListOnly }) => !isListOnly)
-      .map(({ label, value, isVerbatim }) => ({ label, value, isVerbatim }));
+      .map(({ label, value, isVerbatim, isTermList }) => ({ label, value, isVerbatim, isTermList }));
     const shared = {
       subtitle: subtitle ?? values.subtitle,
       body,
@@ -75,7 +75,11 @@ export function useEntryContent() {
     return {
       ...content,
       subtitle: content.subtitle && text(content.subtitle),
-      facts: content.facts.map(({ label, value, isVerbatim }) => ({ label, value: isVerbatim ? value : text(value) })),
+      facts: content.facts.map(({ label, value, isVerbatim, isTermList }) => ({
+        label,
+        value: isVerbatim ? value : text(value),
+        isTermList,
+      })),
       body: text(content.body),
     };
   };

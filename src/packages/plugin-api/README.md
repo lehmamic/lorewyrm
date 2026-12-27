@@ -117,8 +117,8 @@ A workflow cannot be finished while a limit is broken, also when the character b
 in `options` fails the check.
 
 `owned` lists what the character already has, with its origin. It is not counted in a limit. An owned item with the id of an offered option
-tells the app that this option is the same thing: the option of a `pick`, a `table` or the offer is locked and names the origin, numbers are locked only by limits. With `repeatable: true` (API `1.37`) the option can
-be chosen again and only shows where the character already has it from. Name `1.37` in `manifest.json` when you use `repeatable`, an older
+tells the app that this option is the same thing: the option of a `pick`, a `table` or the offer is locked and names the origin, numbers are locked only by limits. With `repeatable: true` (API `1.38`) the option can
+be chosen again and only shows where the character already has it from. Name `1.38` in `manifest.json` when you use `repeatable`, an older
 server refuses the package otherwise.
 
 A roll on a `table` that lands on a locked result, or on no row, is stored with its `rolls` and empty `options`. A `validateStep` that requires
@@ -137,6 +137,31 @@ always shows the description.
 - It follows the text like the description: a variant shows only its own `summary`, never the one of the entry, and a locked entry shows none.
 - A content pack gives it in every language of the pack, or lists the language in `untranslated`.
 - Name `1.35` in `manifest.json` when your plugin uses `summary` or `summaries` anywhere. An older server refuses the package otherwise with a schema error.
+
+## Word forms
+
+A text on the character sheet links the name of an entry. Since API `1.37` an entry and a variant take further forms of that
+name, a list of strings per language:
+
+```json
+{
+  "id": "demo:trait:hooked",
+  "wordForms": { "de": ["Widerhakens", "Doppelwiderhaken"] },
+  "listForms": { "en": ["Hook"], "de": ["Haken"] }
+}
+```
+
+- `wordForms`: inflections, compounds and joined words. Texts link them exactly like the name: the whole word, with its
+  case, also with the endings `s es e en n`. A form has at least four characters, a stop word never links. A name or an alias
+  always wins over a word form.
+- `listForms`: short names, without a comma, a `·` or parentheses, that only count in a list of terms, such as the `properties` of an action, the `notes` of an
+  attack, the `subtitle` of a described option or a fact with the format `flags`. A list form wins over an entry with this name. The text is split at commas and `·`, an item without its trailing parentheses has to equal the form. Stop words and
+  the four characters do not count there. In running text they never link.
+- A form has no white space at its ends and no comma, at most 100 characters and at most 200 forms per language.
+- A language without forms has none. There is no fallback to another language: a German form is no form of an English text.
+- A variant shows only its own forms, never those of the entry, and a locked entry shows none.
+- Plugins do not receive the forms in their rule entries.
+- Name `1.37` in `manifest.json` when an entry has forms. An older server refuses the package otherwise with a schema error.
 
 ## Rule options and additions
 
@@ -868,6 +893,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.37.x` describes API `1.37`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.38.x` describes API `1.38`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

@@ -62,7 +62,7 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
         RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CompendiumEntryName>>(
         [
-            .. Open(systemId, access).Select(entry => new CompendiumEntryName(entry.Id, entry.Name, entry.OriginalLanguage)),
+            .. Open(systemId, access).Select(entry => new CompendiumEntryName(entry.Id, entry.Name, entry.OriginalLanguage) { Forms = entry.Forms }),
         ]);
 
     public Task<IReadOnlyList<CompendiumEntry>> FindByIdsAsync(

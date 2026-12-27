@@ -234,4 +234,36 @@ public sealed class CompendiumEntryTests
 
     private static SourceAccess Open(params string[] books) =>
         new(books.Select(book => BookId.From($"dnd-2024:{book}")).ToHashSet());
+
+    [Fact]
+    public void TheFormsFollowTheLayerThatIsRead()
+    {
+        var entry = Layered(Dart, SrdLayer(forms: Forms(["Open Darts"], ["Open"])), Layer(forms: Forms(["Book Darts"], ["Book"])));
+
+        Assert.Equal(["Book Darts", "Book"], entry.Read(WithBook).Forms.All);
+        Assert.Equal(["Open Darts", "Open"], entry.Read(SourceAccess.OnlyOpen).Forms.All);
+    }
+
+    [Fact]
+    public void AClosedBookShowsNoForms() =>
+        Assert.Empty(Entry(forms: Forms(["Book Darts"], ["Book"])).Read(SourceAccess.OnlyOpen).Forms.All);
+
+    [Fact]
+    public void AVariantShowsOnlyItsOwnForms()
+    {
+        var bookForms = Forms(["Book Darts"], ["Book"]);
+        var without = Entry(variants: [SrdVariant], forms: bookForms);
+        var with = Entry(variants: [SrdVariant with { Forms = Forms(["Open Darts"], []) }], forms: bookForms);
+
+        Assert.Empty(without.Read(SourceAccess.OnlyOpen).Forms.All);
+        Assert.Equal(["Open Darts"], with.Read(SourceAccess.OnlyOpen).Forms.All);
+        Assert.Equal(["Book Darts", "Book"], with.Read(WithBook).Forms.All);
+    }
+
+    [Theory]
+    [InlineData("de", new[] { "Glutpfeile" })]
+    [InlineData("de-CH", new[] { "Glutpfeile" })]
+    [InlineData("en", new string[0])]
+    public void FormsHaveNoFallbackToAnotherLanguage(string locale, string[] forms) =>
+        Assert.Equal(forms, Forms(["Glutpfeile"], [], "de").WordFormsIn(locale));
 }

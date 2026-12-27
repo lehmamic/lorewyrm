@@ -78,6 +78,32 @@
       "propertyNames": { "$ref": "#/$defs/Locale" },
       "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 300 }
     },
+    "WordForms": {
+      "description": "Further forms of a name per locale, such as inflections and compounds. Texts link them like the name. A locale without forms has none, there is no fallback to another one. Since API 1.37.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/Locale" },
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 4, "maxLength": 100, "pattern": "^[^,\\s]([^,]*[^,\\s])?$" },
+        "minItems": 1,
+        "maxItems": 200,
+        "uniqueItems": true
+      }
+    },
+    "ListForms": {
+      "description": "Short names per locale that only count in a list of terms, never in running text. A locale without forms has none, there is no fallback to another one. Since API 1.37.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/Locale" },
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[^,·()\\s]([^,·()]*[^,·()\\s])?$" },
+        "minItems": 1,
+        "maxItems": 200,
+        "uniqueItems": true
+      }
+    },
     "Explanation": {
       "description": "A short explanation per locale. English is required.",
       "type": "object",
@@ -177,6 +203,8 @@
         "name": { "$ref": "#/$defs/LocalizedText" },
         "description": { "$ref": "#/$defs/LocalizedText" },
         "summary": { "$ref": "#/$defs/ShortText" },
+        "wordForms": { "$ref": "#/$defs/WordForms" },
+        "listForms": { "$ref": "#/$defs/ListForms" },
         "tags": { "type": "array", "items": { "$ref": "#/$defs/Slug" }, "uniqueItems": true },
         "params": { "$ref": "#/$defs/EntryParams" },
         "capacity": { "$ref": "#/$defs/Capacity" },
@@ -243,7 +271,9 @@
         "source": { "$ref": "#/$defs/Slug" },
         "name": { "$ref": "#/$defs/LocalizedText" },
         "description": { "$ref": "#/$defs/LocalizedText" },
-        "summary": { "$ref": "#/$defs/ShortText" }
+        "summary": { "$ref": "#/$defs/ShortText" },
+        "wordForms": { "$ref": "#/$defs/WordForms" },
+        "listForms": { "$ref": "#/$defs/ListForms" }
       }
     },
     "EntryImage": {
@@ -1589,7 +1619,7 @@
         },
         "description": { "type": "string", "minLength": 1, "maxLength": 2000 },
         "repeatable": {
-          "description": "The option with this id can be chosen again. Without it an offered option with this id is locked. Since API 1.37.",
+          "description": "The option with this id can be chosen again. Without it an offered option with this id is locked. Since API 1.38.",
           "type": "boolean"
         }
       }

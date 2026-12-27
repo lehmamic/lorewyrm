@@ -18,6 +18,8 @@ public sealed record EntryReading(
 {
     public LocalizedText? Summary { get; init; }
 
+    public EntryForms Forms { get; init; } = EntryForms.None;
+
     public RuleSystemId SystemId => Id.SystemId;
 
     public string Type => Id.Type;

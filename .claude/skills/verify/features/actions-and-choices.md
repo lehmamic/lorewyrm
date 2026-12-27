@@ -13,6 +13,7 @@ actions.
 - `action-general` puts the actions everybody has into one line with their text in a popover. One with a use stays a row of its own.
 - `action-marks` explains every mark among the properties, with the card of its entry or the text of the rule system. A mark with an entry on an
   attack is also a star at the name.
+- `action-terms` links a rule term among the properties, also one that only counts in a list, such as `two hands`.
 - `action-filter` offers only the filters that have an entry and keeps the choice in the address.
 - `action-uses` ticks off a limited use at the action, the same value as in the list of resources, and a rest gives it back.
 - `choice-offer` offers the marked choices after the rest that the mark names, and takes the offer back with the rest.
@@ -284,6 +285,9 @@ aligned button "Roll Ash sweep, Attack: 1d20+3" button "Roll Ash sweep, Attack, 
 aligned button "Roll Ash sweep, Attack, Damage: 1d6+2" button "Roll Ash sweep, Attack, Added damage: 1d4"
 scroll rowheader "Ash sweep"
 shot two-checks
+click in row /^Ash sweep/ link "two hands"
+see in complementary "Tool: Details" h2 "Two-handed"
+click in complementary "Tool: Details" button ="Close"
 ```
 
 - **General actions** stand in one line with their text in a popover, and a way to the details. One with a use is a row of its own.

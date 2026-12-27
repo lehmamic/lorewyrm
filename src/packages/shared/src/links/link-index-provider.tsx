@@ -71,6 +71,8 @@ const compendiumQuery = graphql`
         replacedIds
         type
         name
+        wordForms
+        listForms
       }
     }
   }

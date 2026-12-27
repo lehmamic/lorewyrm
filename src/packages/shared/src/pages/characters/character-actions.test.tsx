@@ -161,6 +161,18 @@ describe('The actions of a character', () => {
   });
 
   it.each([
+    [Locale.English, 'two hands', 'iron claw'],
+    [Locale.German, 'beidhändig', 'Eisenklaue'],
+  ])('links a weapon property and a word form of its plugin in %s', async (locale, property, wordForm) => {
+    setUp({ locale });
+
+    const [term] = await screen.findAllByRole('link', { name: property });
+    const [form] = await screen.findAllByRole('link', { name: wordForm });
+    expect(term).toHaveAttribute('href', expect.stringMatching(/trait%3Atwo-handed$/));
+    expect(form).toHaveAttribute('href', expect.stringMatching(/trait%3Ahooked$/));
+  });
+
+  it.each([
     ['every roll', undefined, ['+5', '1d6+3', '+4', '1d6+1', '1d10']],
     ['the other rolls when one is impossible', impossible, ['+5', '1d6+3', expect.stringMatching(/^—/), '—', '1d10']],
   ])('shows the damage of %s directly after its roll', async (_, circumstance, shown) => {

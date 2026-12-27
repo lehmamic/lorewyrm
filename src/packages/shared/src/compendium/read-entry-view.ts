@@ -104,6 +104,7 @@ function readFact(fact: EntryViewFact, data: JsonObject, localize: Localize): Vi
       label: localize(fact.label),
       value: detail === null ? value : `${value} (${detail})`,
       ...(fact.format === EntryValueFormat.Price && { isVerbatim: true }),
+      ...(fact.format === EntryValueFormat.Flags && { isTermList: true }),
       isListOnly: fact.listOnly === true,
     },
   ];

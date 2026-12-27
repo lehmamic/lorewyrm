@@ -551,7 +551,7 @@ public sealed partial class CharacterPlayTests
         Character.Start(
             _campaign.Id, _player, RuleSystemCatalog.DnD2024, "create", "class", state ?? State(1), StateVersions.Current, WorldFactory.CreatedAt);
 
-    private static Character SavedMeanwhile(Character character)
+    private static Character SavedMeanwhile(Character character, string play = """{"notes":"Meanwhile"}""")
     {
         var saved = new Character(
             character.Id,
@@ -568,7 +568,7 @@ public sealed partial class CharacterPlayTests
             character.CreatedAt,
             character.UpdatedAt,
             character.DeletedAt);
-        saved.ChangePlay("""{"notes":"Meanwhile"}""", WorldFactory.CreatedAt);
+        saved.ChangePlay(play, WorldFactory.CreatedAt);
         return saved;
     }
 

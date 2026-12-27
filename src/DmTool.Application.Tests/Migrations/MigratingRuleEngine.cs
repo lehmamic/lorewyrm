@@ -33,6 +33,8 @@ internal sealed class MigratingRuleEngine : IRuleEngine
 
     public bool DropsPlay { get; set; }
 
+    public Action<JsonObject>? ChangesPlay { get; set; }
+
     public Action? BeforeMigrate { get; set; }
 
     public JsonElement? Found { get; private set; }
@@ -94,6 +96,11 @@ internal sealed class MigratingRuleEngine : IRuleEngine
 
         var character = JsonNode.Parse(input.GetProperty("character").GetRawText())!.AsObject();
         character["data"] = new JsonObject { ["from"] = input.GetProperty("fromVersion").GetString() };
+        if (character["play"] is JsonObject play)
+        {
+            ChangesPlay?.Invoke(play);
+        }
+
         if (DropsPlay)
         {
             character.Remove("play");

@@ -1,13 +1,16 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useReducer } from 'react';
+import { RelayEnvironmentProvider } from 'react-relay';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 import type { CharacterDraft, Choice, ChoiceState, Entry, OptionDescriptions, PluginPack } from '@lorewyrm/plugin-api';
 
 import { type CompendiumPeek, CompendiumPeekContext } from '../../compendium/compendium-peek-context';
+import { createRelayEnvironment } from '../../relay/create-relay-environment';
 import { PluginHostProvider } from '../../rule-engine/plugin-host-context';
+import { createFixtureApi } from '../../test/api-fixtures';
 import { Providers } from '../../test/render-app';
 import { createTestPluginHost } from '../../test/test-plugin-host';
 import { workflowDraftReducer } from '../workflow-draft';
@@ -89,9 +92,11 @@ async function renderChoice(
       <PluginHostProvider
         createPluginHost={() => createTestPluginHost({ describeOptions: () => Promise.resolve(descriptions) })}
       >
-        <CompendiumPeekContext value={peek}>
-          <Harness choice={choice} {...options} onState={(next) => (character = next)} />
-        </CompendiumPeekContext>
+        <RelayEnvironmentProvider environment={createRelayEnvironment(createFixtureApi())}>
+          <CompendiumPeekContext value={peek}>
+            <Harness choice={choice} {...options} onState={(next) => (character = next)} />
+          </CompendiumPeekContext>
+        </RelayEnvironmentProvider>
       </PluginHostProvider>
     </Providers>,
   );

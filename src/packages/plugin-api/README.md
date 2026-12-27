@@ -88,7 +88,10 @@ export const options: NonNullable<PluginV1['options']> = (request, host) => ({
       description: host.localize({ en: 'Your class trains you.', de: 'Deine Klasse bildet dich aus.' }),
       options: { stealth: { group: { order: 1, label: 'Body' }, confirm: { title: 'Walk the night?' } } },
       limits: [{ options: ['stealth', 'climbing'], max: 1, reason: 'You can only learn one of these.' }],
-      owned: [{ id: 'demo:skill:lore', label: 'Lore', origin: 'Species' }],
+      owned: [
+        { id: 'demo:skill:lore', label: 'Lore', origin: 'Species' },
+        { id: 'climbing', label: 'Climbing', origin: 'Background', repeatable: true },
+      ],
     },
   },
 });
@@ -117,10 +120,6 @@ in `options` fails the check.
 tells the app that this option is the same thing: the option of a `pick`, a `table` or the offer is locked and names the origin, numbers are locked only by limits. With `repeatable: true` (API `1.37`) the option can
 be chosen again and only shows where the character already has it from. Name `1.37` in `manifest.json` when you use `repeatable`, an older
 server refuses the package otherwise.
-
-```ts
-owned: [{ id: 'demo:gear:rope', label: 'Rope', origin: 'Background', repeatable: true }],
-```
 
 A roll on a `table` that lands on a locked result, or on no row, is stored with its `rolls` and empty `options`. A `validateStep` that requires
 a result must check `options`, not only that the selection exists.

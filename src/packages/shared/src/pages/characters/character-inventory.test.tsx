@@ -39,12 +39,28 @@ const price = {
 };
 const weight = { id: 'weight', label: { en: 'Weight (lb.)' }, path: 'weight' };
 
-function bundle(hasDetails: boolean) {
+const bonded = {
+  id: 'bonded',
+  label: { en: 'Bonded' },
+  title: { en: 'Bonds' },
+  description: { en: "A new bond takes a night's rest." },
+  limit: { resource: 'bonds', reason: { en: 'All your bonds are taken.' } },
+  single: { en: 'You cannot bond with two of the same thing.' },
+};
+
+type Bonds = { places: number; offering?: string[]; locked?: string[] };
+
+const bondable = ['reed-coat', 'eel-hook', 'tallow'];
+const lock = { en: 'Needs the drilled fire hook.' };
+
+function bundle(hasDetails: boolean, hasBonds = false) {
   const base = testBundleWithPackEntries('dnd-2024');
   const sections = base.pack.sheet!.sections.map((section) => ({
     ...section,
     fields: section.fields?.map((field) =>
-      field.widget === 'inventory' ? { ...field, max: 'values.capacity' } : field,
+      field.widget === 'inventory'
+        ? { ...field, max: 'values.capacity', ...(hasBonds && { itemState: bonded }) }
+        : field,
     ),
   }));
   const pack: PluginPack = {
@@ -74,14 +90,22 @@ const hero: CharacterDraft = {
   entries: [{ id: 'dnd-2024:class:fighter' }],
 };
 
-function statsOf(inventory: Inventory): DerivedStats {
+function statsOf(inventory: Inventory, bonds?: Bonds): DerivedStats {
+  const isOneOf = (entry: string, slugs: string[]) => slugs.some((slug) => entry.endsWith(`:${slug}`));
   return {
     values: { level: 1, capacity: 150 },
     entries: [{ id: 'dnd-2024:class:fighter' }],
+    ...(bonds && { resources: { bonds: { max: bonds.places } } }),
     inventory: Object.fromEntries(
       Object.entries(inventory).map(([id, item]) => {
         const known = 'entry' in item ? slots[item.entry] : undefined;
-        return [id, known ? { ...item, equipped: 'equipped' in item && item.equipped === true, ...known } : item];
+        const derived = known ? { ...item, equipped: 'equipped' in item && item.equipped === true, ...known } : item;
+        if (!bonds || !('entry' in derived) || !isOneOf(derived.entry, bonds.offering ?? bondable)) {
+          return [id, derived];
+        }
+        const states = { bonded: derived.states?.bonded === true };
+        const locks = isOneOf(derived.entry, bonds.locked ?? []) && { stateLocks: { bonded: lock } };
+        return [id, { ...derived, states, ...locks }];
       }),
     ),
   };
@@ -100,14 +124,15 @@ type Options = {
   viewerIsOwner?: boolean;
   lockedOptions?: object[];
   compendium?: EntryFixture[];
+  bonds?: Bonds;
 };
 
 function setUp(
   inventory: Inventory,
-  { search = '', hasDetails = true, compendium = [], lockedOptions, ...viewer }: Options = {},
+  { search = '', hasDetails = true, compendium = [], lockedOptions, bonds, ...viewer }: Options = {},
 ) {
-  const rulePlugin = rulePluginFixture(bundle(hasDetails));
-  const stats = statsOf(inventory);
+  const rulePlugin = rulePluginFixture(bundle(hasDetails, bonds !== undefined));
+  const stats = statsOf(inventory, bonds);
   const characters = [
     characterFixture({
       name: 'Aria',
@@ -131,7 +156,7 @@ function setUp(
     path: `/campaigns/campaign-1/characters/character-1?tab=inventory${search}`,
     createPluginHost: () =>
       createTestPluginHost([], {
-        deriveStats: vi.fn((_, character) => Promise.resolve(statsOf(character.play?.inventory ?? inventory))),
+        deriveStats: vi.fn((_, character) => Promise.resolve(statsOf(character.play?.inventory ?? inventory, bonds))),
         describeRolls: vi.fn(() => Promise.resolve([])),
       }),
     fetchGraphQL: createFixtureApi({
@@ -417,5 +442,188 @@ describe('The inventory of the character sheet', () => {
     const row = await screen.findByRole('row', { name: /Reed Mail/ });
     expect(within(row).getByRole('rowheader')).toHaveTextContent(/^Reed Mail$/);
     expect(row).not.toHaveTextContent(/lb\.|cr|Guard/);
+  });
+});
+
+const withBond = (slug: string, quantity = 1, equipped = false) => ({
+  ...of(slug, quantity, equipped),
+  states: { bonded: true },
+});
+
+const bondSwitch = (name: string) => screen.getByRole('switch', { name: `Bonded: ${name}` });
+const bonds = () => screen.findByRole('list', { name: 'Bonds' });
+const bondedOf = (inventory: Inventory) =>
+  Object.values(inventory).filter((item) => 'states' in item && item.states?.bonded);
+const counter = (text: string) => within(screen.getByRole('region', { name: 'Bonds' })).getByText(text);
+
+describe('The item state in the inventory', () => {
+  it('switches it by keyboard, keeps the focus, counts it and marks the copy in the table', async () => {
+    const { user, stored, container } = setUp({ coats: of('reed-coat', 2, true) }, { bonds: { places: 2 } });
+    await bonds();
+    expect(screen.getAllByRole('heading', { level: 3 }).map(({ textContent }) => textContent)).toEqual([
+      'Equipment',
+      'Bonds',
+      'Other possessions',
+    ]);
+    expect(counter('0 of 2')).toBeInTheDocument();
+    expect(screen.getByText("A new bond takes a night's rest.")).toBeInTheDocument();
+
+    bondSwitch('Reed Coat, 2 of 2').focus();
+    await user.keyboard(' ');
+
+    await waitFor(() => expect(bondedOf(stored())).toEqual([expect.objectContaining({ quantity: 1 })]));
+    expect(bondSwitch('Reed Coat, 2 of 2')).toBeChecked();
+    expect(bondSwitch('Reed Coat, 2 of 2')).toHaveFocus();
+    expect(bondSwitch('Reed Coat, 1 of 2')).toBeDisabled();
+    expect(counter('1 of 2')).toBeInTheDocument();
+    expect(within(await bonds()).getByText('Bonded, but not equipped')).toBeInTheDocument();
+    expect(switchOf('Reed Coat, 1 of 2')).toBeChecked();
+    const [first, second] = within(await equipment()).getAllByRole('row', { name: /Reed Coat/ });
+    expect(first).not.toHaveTextContent('Bonded');
+    expect(second).toHaveTextContent('Bonded');
+    await expectNoAxeViolations(container);
+
+    await user.keyboard(' ');
+    await waitFor(() => expect(bondedOf(stored())).toEqual([]));
+    expect(bondSwitch('Reed Coat, 2 of 2')).toHaveFocus();
+  });
+
+  it('takes one of the shared row and gives the focus to it again', async () => {
+    const { user, stored } = setUp({ candles: of('tallow', 5) }, { bonds: { places: 2 } });
+    await bonds();
+
+    await user.click(bondSwitch('Tallow Candle'));
+
+    await waitFor(() => expect(bondSwitch('Tallow Candle, 1 of 2')).toBeChecked());
+    expect(bondSwitch('Tallow Candle, 2 of 2')).toBeDisabled();
+    expect(screen.getByRole('spinbutton', { name: 'Quantity of Tallow Candle, 2 of 2' })).toHaveValue('4');
+    expect(screen.queryByRole('spinbutton', { name: 'Quantity of Tallow Candle, 1 of 2' })).not.toBeInTheDocument();
+
+    await user.click(bondSwitch('Tallow Candle, 1 of 2'));
+
+    await waitFor(() => expect(bondSwitch('Tallow Candle')).toHaveFocus());
+    expect(Object.values(stored())).toEqual([expect.objectContaining({ quantity: 5 })]);
+  });
+
+  it.each<[string, Inventory, Bonds, string]>([
+    [
+      'all places are taken',
+      { hook: withBond('eel-hook'), candle: of('tallow') },
+      { places: 1 },
+      'All your bonds are taken.',
+    ],
+    [
+      'another of the same has it',
+      { one: withBond('tallow'), candle: of('tallow', 1) },
+      { places: 3 },
+      'You cannot bond with two of the same thing.',
+    ],
+    ['the item is locked', { candle: of('tallow') }, { places: 3, locked: ['tallow'] }, lock.en],
+    ['there are no places', { candle: of('tallow') }, { places: 0 }, 'All your bonds are taken.'],
+  ])('cannot be switched on when %s and says why', async (_, inventory, options, reason) => {
+    const { container } = setUp(inventory, { bonds: options });
+    await bonds();
+    const names = screen.getAllByRole('switch', { name: /^Bonded: Tallow Candle/ });
+    const blocked = names.filter((element) => element.getAttribute('aria-checked') !== 'true');
+
+    expect(blocked).toHaveLength(1);
+    expect(blocked[0]).toBeDisabled();
+    expect(blocked[0]).toHaveAccessibleDescription(reason);
+    expect(within(await bonds()).getByText(reason)).toBeVisible();
+    await expectNoAxeViolations(container);
+  });
+
+  it('keeps a state over the limit with a hint until it is switched off', async () => {
+    const { user, stored } = setUp({ hook: withBond('eel-hook') }, { bonds: { places: 0 } });
+    await bonds();
+
+    expect(counter('1 of 0')).toBeInTheDocument();
+    expect(bondSwitch('Eel Hook')).toBeChecked();
+    expect(bondSwitch('Eel Hook')).toBeEnabled();
+    expect(bondSwitch('Eel Hook')).toHaveAccessibleDescription('All your bonds are taken.');
+
+    await user.click(bondSwitch('Eel Hook'));
+
+    await waitFor(() => expect(bondedOf(stored())).toEqual([]));
+    expect(bondSwitch('Eel Hook')).toBeDisabled();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(within(screen.getByRole('list', { name: 'Bonds' })).getByRole('button')),
+    );
+  });
+
+  it.each<[string, Inventory, Bonds | undefined]>([
+    ['the sheet declares no state', { coats: of('reed-coat') }, undefined],
+    ['no item offers it', { vest: of('oak-vest') }, { places: 2 }],
+  ])('has no group when %s', async (_, inventory, options) => {
+    setUp(inventory, { bonds: options, search: '&items=state' });
+    await equipment();
+
+    expect(screen.queryByRole('heading', { name: 'Bonds' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Bonds' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Other possessions' })).toBeInTheDocument();
+  });
+
+  it('keeps its filter in the address and follows the search', async () => {
+    const { user, router } = setUp({ coats: of('reed-coat'), candle: of('tallow') }, { bonds: { places: 2 } });
+    await bonds();
+
+    await user.click(screen.getByRole('radio', { name: 'Bonds' }));
+    expect(router.state.location.search).toBe('?tab=inventory&items=state');
+    expect(screen.queryByRole('table', { name: 'Equipment' })).not.toBeInTheDocument();
+    expect(within(await bonds()).getAllByRole('listitem')).toHaveLength(2);
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search items' }), 'candle');
+    await waitFor(() => expect(screen.queryByRole('switch', { name: 'Bonded: Reed Coat' })).not.toBeInTheDocument());
+    await user.clear(screen.getByRole('searchbox', { name: 'Search items' }));
+    await user.type(screen.getByRole('searchbox', { name: 'Search items' }), 'nothing');
+    expect(await screen.findByText('No item matches the search.')).toBeInTheDocument();
+  });
+
+  it('shows someone who cannot edit a mark instead of a switch', async () => {
+    const { container } = setUp(
+      { coats: withBond('reed-coat'), candle: of('tallow') },
+      { bonds: { places: 2 }, viewerCanEdit: false },
+    );
+    const [coat, candle] = within(await bonds()).getAllByRole('listitem');
+
+    expect(coat).toHaveTextContent('Bonded');
+    expect(candle).not.toHaveTextContent('Bonded');
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(counter('1 of 2')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('brings the state back with the undo of a removal', async () => {
+    const { user, stored } = setUp({ hook: withBond('eel-hook') }, { bonds: { places: 1 } });
+    await bonds();
+
+    await user.click(screen.getByRole('button', { name: 'Remove Eel Hook' }));
+    await waitFor(() => expect(stored()).toEqual({}));
+    const toast = (await screen.findByText('Removed Eel Hook')).closest('li')!;
+    await user.click(within(toast).getByRole('button', { name: /Undo/ }));
+
+    await waitFor(() => expect(bondSwitch('Eel Hook')).toBeChecked());
+  });
+
+  it('switches nothing while the character is locked', async () => {
+    const lockedOptions = [
+      {
+        __typename: 'LockedOption',
+        entryId: 'dnd-2024:class:fighter',
+        name: 'Fighter',
+        books: ['Sample Handbook'],
+        isChosen: true,
+        isItem: false,
+      },
+    ];
+    setUp({ coats: withBond('reed-coat'), candle: of('tallow') }, { bonds: { places: 2 }, lockedOptions });
+    await bonds();
+    const text =
+      'Equipping, Bonds and items from the compendium are locked until the missing option is available again.';
+
+    expect(bondSwitch('Reed Coat')).toBeDisabled();
+    expect(bondSwitch('Tallow Candle')).toBeDisabled();
+    expect(bondSwitch('Tallow Candle')).toHaveAccessibleDescription(text);
+    expect(screen.getByRole('button', { name: 'Remove Reed Coat' })).toBeEnabled();
   });
 });

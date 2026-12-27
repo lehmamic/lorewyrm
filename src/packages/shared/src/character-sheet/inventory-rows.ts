@@ -1,6 +1,6 @@
 import type { CharacterPlay, DerivedStats, Inventory, InventoryItem, ItemState } from '@lorewyrm/plugin-api';
 
-import { statePlaces, stateObstacle, statesOn } from './item-states';
+import { stateObstacle, statePlaces, statesOn } from './item-states';
 import { inversePatch, mergePatch, type PatchOf, type PlayPatch } from './merge-patch';
 import { inventoryOf, type SheetContent, type ShownItem } from './sheet-content';
 
@@ -220,9 +220,7 @@ function changesOf({ group, wanted, taken, keepsMarks }: Write): InventoryChange
   let next = 0;
   segments.forEach(({ quantity, marks }, index) => {
     const last = stored.length - (segments.length - index);
-    const alike = keepsMarks
-      ? stored.findIndex((shown, at) => at >= next && at <= last && hasMarks(shown, marks))
-      : -1;
+    const alike = keepsMarks ? stored.findIndex((shown, at) => at >= next && at <= last && hasMarks(shown, marks)) : -1;
     const at = alike < 0 ? next : alike;
     next = at + 1;
     const shown = stored[at];
@@ -302,7 +300,7 @@ export function stateRow(
   return changesOf({ group, wanted, taken: idsOf(items) });
 }
 
-// Why: a locked character may not change what a copy is marked with, so its ids keep their marks. Otherwise the order of the ids holds the rows in place.
+// Why: a locked character may not change the marks of a copy, so its ids keep theirs. Else the order of the ids holds the rows.
 type Lock = { isLocked: boolean };
 
 export function removeRow(items: readonly ShownItem[], row: InventoryRow, { isLocked }: Lock): InventoryChanges {
@@ -398,14 +396,20 @@ function takeOff(inventory: Inventory): Inventory {
   );
 }
 
-function restoredItems({ template, quantity, isEquipped, states }: RemovedCopies, current: Inventory): InventoryChanges {
+function restoredItems(
+  { template, quantity, isEquipped, states }: RemovedCopies,
+  current: Inventory,
+): InventoryChanges {
   const taken = new Set(Object.keys(current));
   const alike =
     isEquipped || states.length > 0
       ? undefined
       : Object.entries(current).findLast(([, item]) => groupKeyOf(item) === groupKeyOf(template));
   const raised = alike ? Math.min(quantity, maxQuantity - alike[1].quantity) : 0;
-  const marks = new Set<Mark>([...(isEquipped ? [equippedMark] : []), ...states]);
+  const marks = new Set<Mark>(states);
+  if (isEquipped) {
+    marks.add(equippedMark);
+  }
   const marked = new Map(marks.size > 0 ? [[0, marks]] : []);
   const segments = storedForm({ total: quantity - raised, marked });
   const { states: _states, ...base } = template as InventoryItem & { states?: unknown };

@@ -14,7 +14,6 @@ export function statePlaces({ limit }: ItemState, stats: DerivedStats): number |
   return limit ? (stats.resources?.[limit.resource]?.max ?? 0) : null;
 }
 
-/** Items that have the state: all of them, and those of one entry. */
 export type StateHolders = { taken: number; alike: number };
 
 type Candidate = { isOn: boolean; lock?: Explanation };

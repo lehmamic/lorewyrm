@@ -11,15 +11,20 @@ export type RowFocus = {
 
 const controls = 'button:not(:disabled), input:not(:disabled)';
 
-function focusTarget(root: HTMLElement, { group, row, sharedRow, position, column, move }: RowFocus) {
+function rowsIn(root: HTMLElement, group: string) {
   const section = root.querySelector(`[data-group="${group}"]`);
-  const rows = [...(section?.querySelectorAll<HTMLElement>('[data-row]') ?? [])];
+  return { section, rows: [...(section?.querySelectorAll<HTMLElement>('[data-row]') ?? [])] };
+}
+
+function focusTarget(root: HTMLElement, { group, row, sharedRow, position, column, move }: RowFocus) {
+  const { section, rows } = rowsIn(root, group);
   const shared = rows.find((element) => element.dataset.row === sharedRow);
-  const isKept = rows.some((element) => element.dataset.row === row);
-  if ((move === 'toRest' && !shared) || (!move && isKept)) {
+  const kept = rows.find((element) => element.dataset.row === row);
+  if (!move && kept?.querySelector(`[data-column="${column}"] :is(${controls})`)) {
     return null;
   }
-  const next = (move && shared) || rows[Math.min(position, rows.length - 1)];
+  const atPosition = rows[Math.min(position, rows.length - 1)];
+  const next = (move ? shared : kept) ?? atPosition;
   return (
     next?.querySelector<HTMLElement>(`[data-column="${column}"] :is(${controls})`) ??
     next?.querySelector<HTMLElement>(controls) ??
@@ -40,14 +45,17 @@ export function useRowFocus(state: string) {
       return;
     }
     pending.current = null;
-    if (change.focus.move) {
+    const { move, group, sharedRow } = change.focus;
+    const hasRest = rowsIn(rootRef.current, group).rows.some((element) => element.dataset.row === sharedRow);
+    if (move === 'always' || (move === 'toRest' && hasRest)) {
       focusTarget(rootRef.current, change.focus)?.focus();
       return;
     }
     // Why: during a blur the browser has not yet focused the next control, so only afterwards it shows whether the focus is lost.
     timer.current = window.setTimeout(() => {
-      if (rootRef.current && document.activeElement === document.body) {
-        focusTarget(rootRef.current, change.focus)?.focus();
+      const active = document.activeElement;
+      if (rootRef.current && (active === document.body || active?.matches(':disabled'))) {
+        focusTarget(rootRef.current, { ...change.focus, move: undefined })?.focus();
       }
     });
   }, [state]);

@@ -178,6 +178,14 @@ export const DetailsHint = styled.span`
   }
 `;
 
+export const DetailsMarks = styled.span`
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  max-width: 100%;
+  margin-right: var(--space-1-5);
+`;
+
 export const DetailsLabel = styled.span`
   display: none;
 

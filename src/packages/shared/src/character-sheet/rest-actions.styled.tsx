@@ -17,7 +17,12 @@ export const RestRoot = styled.div`
 export const RestBar = styled.div`
   display: flex;
   flex-wrap: wrap;
+  justify-content: var(--rest-justify, flex-start);
   gap: var(--space-2);
+
+  & > button {
+    flex-grow: var(--rest-grow, 0);
+  }
 `;
 
 export const OfferList = styled.ul`

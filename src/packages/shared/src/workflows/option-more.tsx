@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useId } from 'react';
 
-import { Button, ButtonVariant, ControlSize } from '@lorewyrm/design-system';
+import { ButtonVariant, ControlSize } from '@lorewyrm/design-system';
 import type { PluginPack } from '@lorewyrm/plugin-api';
 
 import { MarkdownText } from '../markdown/markdown-text';
@@ -13,7 +13,7 @@ import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import { EntryDetailsButton } from './entry-details-button';
 import { EntryText } from './entry-text';
-import { MorePanel } from './option-more.styled';
+import { MoreButton, MorePanel } from './option-more.styled';
 import type { OptionData, OptionMore as More } from './step-option';
 
 function EntryMore({ entryId, pack }: { entryId: string; pack: PluginPack }) {
@@ -40,7 +40,7 @@ export function OptionMore({ option: { label, more, entryId }, pack, isOpen, onT
 
   return (
     <>
-      <Button
+      <MoreButton
         type="button"
         variant={ButtonVariant.Ghost}
         size={ControlSize.Small}
@@ -51,7 +51,7 @@ export function OptionMore({ option: { label, more, entryId }, pack, isOpen, onT
         onClick={onToggle}
       >
         {isOpen ? t`Less` : t`More about it`}
-      </Button>
+      </MoreButton>
       <MorePanel id={panelId} hidden={!isOpen}>
         {isOpen && (
           <>

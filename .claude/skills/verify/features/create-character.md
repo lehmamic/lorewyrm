@@ -32,7 +32,7 @@ click button "Create character"
 click in dialog "New character" button "Create character"
 see h2 "Class"
 hover text ="Fighter"
-see text /^Primary Ability/
+see first text /^Primary Ability/
 unchecked radio "Fighter"
 click radio "Fighter"
 see region "Fighter"
@@ -42,14 +42,14 @@ click checkbox /^Longbow/
 click radio "Defense"
 ```
 
-- **Options with a finger.** On a phone the info button of an option has a target of 44 x 44 px.
+- **Options with a finger.** On a phone `More about it` of an option has a target of 44 x 44 px.
 
 ```steps player
 touch on
 size 390 844
-tappable button "Details of Bard"
-tappable button "Details of Flail"
-tappable button "Details of Defense"
+tappable button "More about it: Bard"
+tappable button "More about it: Flail"
+tappable button "More about it: Defense"
 size 1440 900
 touch off
 ```

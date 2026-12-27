@@ -1,5 +1,13 @@
 import { styled } from 'next-yak';
 
+import { Button } from '@lorewyrm/design-system';
+
+export const MoreButton = styled(Button)`
+  @media (pointer: coarse) {
+    min-height: calc(var(--space-12) - var(--space-1));
+  }
+`;
+
 export const MorePanel = styled.div`
   display: flex;
   flex-direction: column;

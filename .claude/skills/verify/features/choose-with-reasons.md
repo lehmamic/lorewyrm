@@ -10,8 +10,9 @@ and what the character already has. The rule plugin says all of it, and the serv
 - `option-lock` keeps a locked option visible and focusable, with its reason beside it, and nothing chooses it.
 - `lock-follows` locks and unlocks at once, within a choice, across choices, across steps and with the level.
 - `option-confirm` asks before an option is chosen; `Cancel` changes nothing and goes back to the option.
-- `already-yours` lists apart what the character has from elsewhere, also on the review step.
-- `option-groups` shows options under headings.
+- `already-yours` shows what the character has from elsewhere with its origin: an offered option stays on its card, locked unless the plugin
+  says it can be taken again, the rest is listed apart. The review step lists all of it.
+- `option-groups` shows the options that are offered under headings, what is closed lies below them without headings.
 - `server-refuses` does not finish a draft with a locked option, in the language of the request.
 - `choice-language` follows the language of the person.
 - `preview-workflows` `lorewyrm plugin preview` plays the same workflows without a server, by hand and with `--flow`.
@@ -45,8 +46,8 @@ http POST /admin/packages @src/packages/plugin-api/fixtures/plugins/lantern-guil
 answer /"status": "(imported|unchanged)"/
 ```
 
-- **Path, a list of entries.** Explanation, groups, own things, one locked path. The arrow keys pass the locked card and the one that asks,
-  without choosing either. `Space` asks, `Cancel` goes back to the card.
+- **Path, a list of entries.** Explanation, groups, own things, one locked path, closed below the others. The arrow keys pass the locked card
+  and the one that asks, without choosing either. `Space` asks, `Cancel` goes back to the card.
 
 ```steps player
 signin
@@ -62,13 +63,15 @@ see h3 "Under the roof"
 description radio "Warden" "Keeps the lanes lit and safe."
 text list "Already yours" /Apprentice's badge\s*Origin: Everyone who joins\s*Opens the guild hall/
 see text "These do not count towards what you choose here."
+gone radio "Seer"
+click button "Not available yet (1)"
 description radio "Seer" "The guild takes no new seers this year."
 see text "The guild takes no new seers this year."
 click radio "Tinker"
 checked radio "Tinker"
-press "ArrowUp"
+press "ArrowDown"
 focused radio "Seer"
-press "ArrowUp"
+press "ArrowDown"
 focused radio "Warden"
 checked radio "Tinker"
 gone alertdialog
@@ -98,6 +101,7 @@ description group "Lantern colour" "Pick the colour of your glass"
 see h3 "Warm light"
 see h3 "Cold light"
 description radio "Green" "Burns long and smells of copper."
+click in group "Lantern colour" button "Not available yet (1)"
 description radio "Violet" "Violet glass is reserved for the guild master."
 focus radio "Amber"
 press " "
@@ -105,7 +109,9 @@ checked radio "Amber"
 press "ArrowDown"
 focused radio "Blue"
 checked radio "Blue"
+click in group ="Talents" button "Not available yet (1)"
 description checkbox "Bellringing" "A blue lantern keeps the silent watch and rings no bells."
+focus radio "Blue"
 press "ArrowDown"
 focused radio "Green"
 checked radio "Blue"
@@ -128,7 +134,8 @@ gone text "A blue lantern keeps the silent watch and rings no bells."
 
 ```steps player
 description group ="Talents" "Rare talents you may learn at level 1: 1."
-text in group ="Talents" list "Already yours" /Lamp care\s*Origin: Warden\s*Every warden learns it first/
+description checkbox ="Lamp care" /Every warden learns it first/
+description checkbox ="Lamp care" /You already have this from Warden/
 see h3 "Common talents"
 see h3 "Rare talents"
 description checkbox ="Climbing" "Up any wall with a ledge."
@@ -158,12 +165,14 @@ focused checkbox /^Nightwalking/
 - **Entries, several.** `Climbing` stays unlearned, for the locks further on.
 
 ```steps player
-text in group "Crafts" list "Already yours" /Wick trimming\s*Origin: Warden\s*You learned it on your first night/
+description checkbox ="Wick trimming" /You already have this from Warden/
+force-click checkbox ="Wick trimming"
+unchecked checkbox ="Wick trimming"
 text in group "Crafts" list "Already yours" "Street cant"
-gone checkbox /Wick trimming/
 see h3 "Handwork"
 see h3 "Headwork"
 description checkbox ="Map making" "Draw lanes before they change."
+click in group "Crafts" button "Not available yet (1)"
 description checkbox ="Herb lore" "The herb loft is closed this winter."
 force-click checkbox ="Herb lore"
 unchecked checkbox ="Herb lore"
@@ -251,6 +260,7 @@ text in group "Omen" list "Already yours" /First spark\s*Origin: Your oath/
 see h3 "Signs of the night"
 see h3 "Signs of the street"
 description radio "Moth" "A moth sleeps in your lantern."
+click in group "Omen" button "Not available yet (1)"
 description radio "Comet" "The guild struck the comet from its records."
 force-click radio "Comet"
 unchecked radio "Comet"
@@ -280,13 +290,14 @@ click button "Next"
 ```steps player
 see h2 "Gear"
 see text "From the guild store. Pieces you may take at level 1: 2."
-text list "Already yours" /Tinderbox\s*Origin: Warden\s*Comes with your path/
+description checkbox ="Tinderbox" /You already have this from Warden/
+unchecked checkbox ="Tinderbox"
 text list "Already yours" "Guild coat"
-gone checkbox /Tinderbox/
 see h3 "Light"
 see h3 "Heights"
 see h3 "Sight"
 description checkbox ="Spyglass" "Brass, with a cracked lens."
+click button "Not available yet (1)"
 description checkbox ="Grapnel" "A grapnel needs the talent Climbing."
 force-click checkbox ="Grapnel"
 unchecked checkbox ="Grapnel"
@@ -343,13 +354,13 @@ text list "Hast du schon" /Wache\s*Herkunft: Beim Beitritt gewählt/
 see h3 "Handwerk"
 see h3 "Befehl"
 description radio "Lampenbau" "Laternen für andere bauen."
+click button "Noch nicht verfügbar (1)"
 description radio "Flammenhut" "Übe die Lampe auf 2, bevor du die Flamme hütest."
 click radio "Lampenbau"
 press "ArrowDown"
 focused radio "Nachthauptmann"
 checked radio "Lampenbau"
-press "ArrowUp"
-press "ArrowUp"
+press "ArrowDown"
 focused radio "Flammenhut"
 checked radio "Lampenbau"
 force-click radio "Flammenhut"
@@ -368,8 +379,9 @@ see h2 "Beförderung"
 description group "Veteranentalente" "Wähle ein oder zwei, das früher Gelernte bleibt."
 text list "Hast du schon" /Pfeifen.*Signale, die drei Gassen weit tragen.*Nachtwandeln/
 see h3 "Auf Wacht"
-see h3 "Auf den Dächern"
+gone h3 "Auf den Dächern"
 description checkbox ="Leuchtfeuer" "Dein Licht sieht man vom Hafen aus."
+click button "Noch nicht verfügbar (1)"
 description checkbox ="Dachlauf" "Lerne Klettern, bevor du über die Dächer läufst."
 force-click checkbox ="Dachlauf"
 unchecked checkbox ="Dachlauf"
@@ -415,11 +427,13 @@ click button "Change choices"
 see h1 "Change choices"
 see h2 "Path"
 see text "Your path decides what the guild teaches you. Pick one."
+click button "Not available yet (1)"
 description radio "Seer" "The guild takes no new seers this year."
 click button "Next"
 see h2 "Lantern"
 description group ="Talents" "Rare talents you may learn at level 2: 2."
 gone text "At level 2 the number of rare talents you can learn is 2."
+click in group "Veteran talents" button "Not available yet (1)"
 description checkbox ="Rooftop run" "Learn climbing before you run the rooftops."
 click checkbox /^Climbing/
 gone text "Learn climbing before you run the rooftops."
@@ -507,6 +521,7 @@ answer /"Violet Vex",\s+"status": "DRAFT"/
 
 ## Gotchas
 
+- What is not available yet lies in a closed section, open it with `click button "Not available yet (n)"` before looking at its cards.
 - A checkbox or card is named by its label alone. Its text and the reason of a lock are its description.
 - A locked option says it is disabled, so `click` waits for it. `force-click` proves that it does nothing.
 - A change is saved 600 ms after the last click, or at once with `Back` and `Next`. A page that is opened again before that misses it.

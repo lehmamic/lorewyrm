@@ -9,6 +9,8 @@ import { OptionGroupHeader, OptionGroupRoot } from './option-row.styled';
 
 type OptionGroupsProps<TOption> = {
   options: TOption[];
+  // All options of the choice, so that the headings do not depend on what is closed.
+  known?: TOption[];
   label: string;
   picked: readonly string[];
   // Hides cards without moving the others to another place in the document.
@@ -18,16 +20,17 @@ type OptionGroupsProps<TOption> = {
 
 export function OptionGroups<TOption extends { id: string; group?: OptionGroup }>({
   options,
+  known = options,
   label,
   picked,
   isShown = () => true,
   children,
 }: OptionGroupsProps<TOption>) {
   const { t } = useLingui();
-  const groups = [...new Map(options.flatMap(({ group }) => (group ? [[group.order, group] as const] : []))).values()];
+  const groups = [...new Map(known.flatMap(({ group }) => (group ? [[group.order, group] as const] : []))).values()];
   const ungrouped = options.filter(({ group }) => !group);
 
-  if (groups.length === 0 || (groups.length === 1 && ungrouped.length === 0)) {
+  if (groups.length === 0 || (groups.length === 1 && known.every(({ group }) => group))) {
     return children(options.filter(isShown));
   }
   return (

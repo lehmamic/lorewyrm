@@ -17,6 +17,7 @@ import {
 } from '@lorewyrm/design-system';
 import type { PluginPack } from '@lorewyrm/plugin-api';
 
+import { useFindAddition } from '../characters/additions-context';
 import { EntryName } from '../links/entry-name';
 import { PluginText } from '../links/plugin-text';
 import { TextParts } from '../links/text-parts';
@@ -49,9 +50,9 @@ function Source({ owned: { origin, originEntryId } }: { owned: OptionOrigin }) {
   return originEntryId ? <EntryName entryId={originEntryId}>{origin}</EntryName> : <PluginText>{origin}</PluginText>;
 }
 
-function cardOf(option: StepOption, isPicked: boolean) {
+function cardOf(option: StepOption, isPicked: boolean, addedBy: ReactNode) {
   const { label, entryId, facts, description, owned, status, roll } = option;
-  const source = owned && <Source owned={owned} />;
+  const source = addedBy ?? (owned && <Source owned={owned} />);
   const isTaken = status.kind === 'taken';
   return {
     title: entryId ? (
@@ -89,6 +90,7 @@ export function OptionPicker({
   onChange,
 }: OptionPickerProps) {
   const { t } = useLingui();
+  const findAddition = useFindAddition();
   const { ask, wrap } = useOptionConfirmation();
   const [search, setSearch] = useState('');
   const [isReopened, setIsReopened] = useState(startsOpen);
@@ -123,6 +125,14 @@ export function OptionPicker({
       return next;
     });
 
+  // The origin of an addition is a sentence of its own, inside another sentence it needs a name.
+  const addedBy = ({ id, owned }: StepOption) => {
+    const addition = findAddition(id);
+    if (!addition || owned?.origin !== addition.origin) {
+      return undefined;
+    }
+    return addition.isFromGameMaster ? t`the game master` : t`the owner`;
+  };
   const card = (option: StepOption) => {
     const isPicked = picked.includes(option.id);
     const isOpen = expanded.has(option.id);
@@ -140,7 +150,7 @@ export function OptionPicker({
         {added}
       </>
     );
-    const shared = { ...cardOf(option, isPicked), footer, isWide: isOpen };
+    const shared = { ...cardOf(option, isPicked, addedBy(option)), footer, isWide: isOpen };
     if (isSingle) {
       return <ChoiceCard key={option.id} value={option.id} choosesOnFocus={!option.confirm && !isLong} {...shared} />;
     }
@@ -158,7 +168,7 @@ export function OptionPicker({
 
   const sections = (
     <CardSections>
-      <OptionGroups options={offered} label={label} picked={picked} isShown={isShown}>
+      <OptionGroups options={offered} known={options} label={label} picked={picked} isShown={isShown}>
         {(shown) => <ChoiceColumns>{shown.map(card)}</ChoiceColumns>}
       </OptionGroups>
       {showsClosed && (

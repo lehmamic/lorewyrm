@@ -6193,6 +6193,10 @@ msgstr "Die freien Regeln aller Regelsysteme. Andere Bücher findest du in den K
 msgid "The free rules of every rule system. You find the content of books in the campaigns that unlock them."
 msgstr "Die freien Regeln aller Regelsysteme. Inhalte aus Büchern findest du in den Kampagnen, die sie freischalten."
 
+#: src/packages/shared/src/workflows/option-picker.tsx
+msgid "the game master"
+msgstr "die Spielleitung"
+
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "The group reads your changes as soon as you save."
 msgstr "Die Gruppe liest deine Änderungen, sobald du speicherst."
@@ -6233,6 +6237,10 @@ msgstr "Die Optionen konnten nicht geladen werden"
 #: src/packages/shared/src/characters/transfer-character-dialog.tsx
 msgid "The other campaign gets an active copy that remembers where it came from. This character stays as it is."
 msgstr "Die andere Kampagne erhält eine aktive Kopie, die sich ihre Herkunft merkt. Dieser Charakter bleibt, wie er ist."
+
+#: src/packages/shared/src/workflows/option-picker.tsx
+msgid "the owner"
+msgstr "den Besitzer"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 msgid "The parent article in the tree, such as a city or a chapter."

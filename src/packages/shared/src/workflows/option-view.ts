@@ -73,7 +73,10 @@ export function optionView<TOption extends ViewInput>(
       : statusOf(id, context, source !== undefined);
   return {
     ...option,
-    description: own?.description === undefined ? option.description : textParts(own.description),
+    description:
+      own?.description === undefined
+        ? (option.description ?? textParts(source?.description))
+        : textParts(own.description),
     group: own?.group ?? option.group,
     status,
     owned: source && { origin: source.origin, originEntryId: source.originEntryId },

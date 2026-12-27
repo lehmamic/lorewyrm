@@ -93,6 +93,18 @@ describe('optionView with what the character has', () => {
     expect(statusOf({ state: { ...repeatable, limits } }).status).toEqual({ kind: 'limited', reason: 'Not now.' });
   });
 
+  it('shows the text of what is owned on an option without a text of its own', () => {
+    const owned = { owned: [{ id: 'axe', label: 'Axe', origin: 'Guild', description: 'Handed out to all.' }] };
+    const context = { state: owned, picked: [] };
+
+    expect(optionView({ id: 'axe', description: undefined }, context).description).toEqual([
+      textPart('Handed out to all.'),
+    ]);
+    expect(optionView({ id: 'axe', description: [textPart('Sharp')] }, context).description).toEqual([
+      textPart('Sharp'),
+    ]);
+  });
+
   it('keeps a picked option open and still names the other source', () => {
     expect(statusOf({ state: { owned: [owned] }, picked: ['axe'] })).toMatchObject({
       status: { kind: 'open' },

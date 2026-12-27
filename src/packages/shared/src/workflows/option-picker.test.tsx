@@ -191,6 +191,17 @@ describe('OptionPicker', () => {
     expect(await screen.findByText('This entry is not available.')).toBeInTheDocument();
   });
 
+  it('keeps the heading of a group when the other one is closed', async () => {
+    const options = [
+      option('Ash', { group: { order: 1, label: 'Near' } }),
+      option('Yew', { group: { order: 2, label: 'Far' }, status: { kind: 'unavailable', reason: 'Too far.' } }),
+    ];
+    await setUp({ options });
+
+    expect(screen.getByRole('heading', { name: 'Near' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Far' })).not.toBeInTheDocument();
+  });
+
   it('opens the whole text in the card without choosing it', async () => {
     const options = [
       option('Short', { more: { text: 'The whole **story**.' } }),

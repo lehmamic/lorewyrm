@@ -610,6 +610,7 @@ describe('A character whose rules the client cannot run', () => {
         lamp: { entry: 'dnd-2024:gear:lamp', quantity: 1, equipped: true },
       },
       notes: 'Owes **Vex** 20 gold',
+      noteGroups: { debtors: 'The **miller**' },
     };
     const { container } = setUp({ ...needsUpdate, ...overrides }, play, undefined, '', [
       entryFixture({ id: 'dnd-2024:condition:tired', type: 'condition', name: 'Tired', data: null }),
@@ -618,6 +619,7 @@ describe('A character whose rules the client cannot run', () => {
 
     expect(await screen.findByText(hint)).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Saved notes' })).toHaveTextContent('Owes Vex 20 gold');
+    expect(screen.getByRole('region', { name: 'debtors' })).toHaveTextContent('The miller');
     expect(screen.getByRole('region', { name: 'Saved tracked values' })).toHaveTextContent(/\D5$/);
     const inventory = screen.getByRole('region', { name: 'Saved inventory' });
     expect(inventory).toHaveTextContent(/Silk Rope\s*×2 · Borrowed from Vex/);

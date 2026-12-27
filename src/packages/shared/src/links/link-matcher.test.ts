@@ -123,6 +123,13 @@ describe('word forms', () => {
     expect(found('Vexia', { ...knot, wordForms: ['Vexia'] }, npc)).toEqual(['Vexia=npc']);
   });
 
+  it.each([
+    ['Die Angriffe der Bande', articleTarget('other', 'Angriff'), 'Angriffe'],
+    ['Vexias Ring', npcTarget('other', 'Vexia Thorn'), 'Vexias'],
+  ])('never take a name with an ending in %j', (text, other, form) => {
+    expect(found(text, { ...knot, wordForms: [form] }, other)).toEqual([`${form}=other`]);
+  });
+
   it('stay out of the stop list and under four letters', () => {
     expect(found('Light and Fog.', { ...knot, wordForms: ['Light', 'Fog'] })).toEqual([]);
   });
@@ -160,6 +167,16 @@ describe('createTermListMatcher', () => {
     ['Volley · Light', ['Volley=volley', 'Light=light']],
   ])('looks up every item without its parentheses in %j', (text, expected) => {
     expect(foundInList(text, light, volley, bow)).toEqual(expected);
+  });
+
+  it('keeps a name that contains a separator', () => {
+    const rope = compendiumTarget('rope', 'Rope, long', 'item');
+
+    expect(foundInList('Rope, long, Light', rope, light)).toEqual(['Rope, long=rope', 'Light=light']);
+  });
+
+  it('prefers the list form to an entry with this name', () => {
+    expect(foundInList('Volley', compendiumTarget('spell', 'Volley', 'spell'), volley)).toEqual(['Volley=volley']);
   });
 
   it('matches a list form exactly and reads any other item as running text', () => {

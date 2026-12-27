@@ -41,7 +41,7 @@ export function useEntryView() {
         { id: 'level', label: t`Level`, value: spell.level, isListOnly: true },
         { id: 'castingTime', label: t`Casting time`, value: spell.castingTime },
         { id: 'range', label: t`Range`, value: spell.range },
-        { id: 'components', label: t`Components`, value: spell.components },
+        { id: 'components', label: t`Components`, value: spell.components, isTermList: true },
         { id: 'duration', label: t`Duration`, value: spell.duration },
       ]),
       badges: badges.filter(({ isShown }) => isShown).map(({ id, label, isListOnly }) => ({ id, label, isListOnly })),

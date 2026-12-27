@@ -28,11 +28,11 @@ export function createLinkIndex({ campaignId, worldId, targets: source, types }:
   }));
   const matchers = new Map<LinkScopeKind, { text: LinkMatcher; list: LinkMatcher }>();
   const matchersFor = (scope: LinkScopeKind) => {
-    const linkable = () => targets.filter((target) => canLinkInScope(target, scope));
     let found = matchers.get(scope);
     if (!found) {
-      const text = createLinkMatcher(linkable());
-      found = { text, list: createTermListMatcher(linkable(), text) };
+      const linkable = targets.filter((target) => canLinkInScope(target, scope));
+      const text = createLinkMatcher(linkable);
+      found = { text, list: createTermListMatcher(linkable, text) };
       matchers.set(scope, found);
     }
     return found;

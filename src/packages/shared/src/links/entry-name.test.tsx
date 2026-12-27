@@ -10,6 +10,7 @@ import { TextWidget } from '../character-sheet/widgets/text-widget';
 import type { WidgetProps } from '../character-sheet/widgets/widget-props';
 import { CompendiumPeek } from '../compendium/compendium-peek';
 import { CompendiumPeekContext } from '../compendium/compendium-peek-context';
+import { EntryFacts } from '../compendium/entry-facts';
 import { LootList } from '../loot/loot-list';
 import type { PluginHost } from '../rule-engine/plugin-host';
 import { createRuleEntries, type RuleEntryLoader } from '../rule-engine/rule-entries/create-rule-entries';
@@ -24,6 +25,8 @@ import { CharacterLinkIndex } from './character-link-index';
 import { EntryName } from './entry-name';
 import { LinkScope } from './link-scope';
 import { PluginText } from './plugin-text';
+import { termListParts } from './text-part';
+import { TextParts } from './text-parts';
 
 const packed = (id: string, name: string, description: string) =>
   ({ id, type: 'spell', name: { en: name }, description: { en: description } }) as unknown as Entry;
@@ -478,5 +481,25 @@ describe('PluginText', () => {
     expect(await screen.findByRole('button', { name: 'Gleaming Edge' })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Glow/ })).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Glow' }).closest('p')).toHaveTextContent('Glow (9 m), heavy');
+  });
+
+  it('links list forms in the facts of an entry that are flags and in the subtitle of an option', async () => {
+    await setUp(
+      <CharacterLinkIndex systemId="x" campaignId={null} pack={pack}>
+        <EntryFacts
+          facts={[
+            { label: 'Properties', value: 'heavy, Glow', isTermList: true },
+            { label: 'Look', value: 'Glow' },
+          ]}
+        />
+        <p>
+          <TextParts parts={termListParts('1d6 · Glow')!} />
+        </p>
+      </CharacterLinkIndex>,
+    );
+
+    const links = await screen.findAllByRole('button', { name: 'Glow' });
+
+    expect(links.map((link) => link.closest('dd, p')!.textContent)).toEqual(['heavy, Glow', '1d6 · Glow']);
   });
 });

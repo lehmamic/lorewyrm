@@ -97,12 +97,12 @@ which, for Markdown (`MarkdownText`) and plain text (`PluginText`) with the same
   `e`, `en` or `n`. NPCs and characters are also found by a first name of more than four letters that does not start
   with `Der`.
 - A compendium entry can have `wordForms` (inflections, compounds), which link like the name. They are looked up after all
-  names, aliases and first names, so a word form never takes a text that another target is called.
+  names, aliases and first names, so a word form never takes a text that another target is called, also not with an ending.
 - Words of `link-stop-words.ts`, such as `Light` or `Guard`, never link, also not as a word form.
 - A compendium entry can have `listForms`, short names that only count in a list of terms: `PluginText` with `isTermList`,
-  such as the properties of an action or the notes of an attack. The list is split at commas and `·` outside of
+  such as the properties of an action, the notes of an attack, the subtitle of an option or a fact of flags. The list is split at commas and `·` outside of
   parentheses. An item without its trailing parentheses that equals a list form links that term, also a stop word or a
-  short one. Any other item is read as running text.
+  short one, and wins over an entry with this name. The rest is read as running text.
 - The forms come from the rule plugin or content pack, per language and without a fallback to another one. A closed book
   gives none. The app knows no forms of its own.
 - At one place the longest name or form wins. When several targets have the same name, the order is NPC, character, world

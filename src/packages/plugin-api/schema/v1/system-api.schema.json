@@ -98,7 +98,7 @@
       "propertyNames": { "$ref": "#/$defs/Locale" },
       "additionalProperties": {
         "type": "array",
-        "items": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[^,\\s]([^,]*[^,\\s])?$" },
+        "items": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[^,·()\\s]([^,·()]*[^,·()\\s])?$" },
         "minItems": 1,
         "maxItems": 200,
         "uniqueItems": true

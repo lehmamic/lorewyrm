@@ -4,7 +4,7 @@ import { useId } from 'react';
 import { Checkbox, Heading, HeadingSize } from '@lorewyrm/design-system';
 
 import { PluginText } from '../../links/plugin-text';
-import { textParts } from '../../links/text-part';
+import { termListParts } from '../../links/text-part';
 import { TextParts } from '../../links/text-parts';
 import { useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
@@ -51,7 +51,7 @@ export function EquipmentStep({ step, state, options, issues, pack, pluginId, sh
       return {
         id,
         label: entry ? localize(entry.name) : id,
-        description: textParts(describe(id)?.subtitle),
+        description: termListParts(describe(id)?.subtitle),
         entryId: entry ? id : undefined,
       };
     }),

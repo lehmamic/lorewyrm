@@ -329,6 +329,8 @@ public sealed class ImportContentPackTests
     [InlineData("wordForms", " Fogs")]
     [InlineData("listForms", "Fog ")]
     [InlineData("listForms", "")]
+    [InlineData("listForms", "Fog · Mist")]
+    [InlineData("listForms", "Fog (6 m)")]
     public async Task AFormThatNoTextCouldHoldIsRejected(string field, string form)
     {
         var pack = Sample();

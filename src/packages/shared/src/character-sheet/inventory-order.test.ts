@@ -178,10 +178,13 @@ describe('the order of the inventory', () => {
     expect(movedUnit(items, { units, from: 0, to: 1 })).toEqual(['r', 'note', 'a', 'b']);
   });
 
-  it('gives a removed item its place back, also when another one was moved in between', () => {
+  it.each([
+    ['a stored order', { inventoryOrder: ['x', 'y', 'z'] }],
+    ['the first move of the character', {}],
+  ])('gives a removed item its place back after another one was moved, with %s', (_, stored) => {
     const play: CharacterPlay = {
       inventory: { x: of(rope), y: of(lamp), z: { name: 'Map', quantity: 1 } },
-      inventoryOrder: ['x', 'y', 'z'],
+      ...stored,
     };
     const removed = changed(play, remove('x'));
     const items = shownItems(contentOf(removed.play));

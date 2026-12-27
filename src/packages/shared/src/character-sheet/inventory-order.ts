@@ -37,6 +37,16 @@ export function keptOrder({ order, before, after, returning = new Set() }: Order
   return next;
 }
 
+// Why: the first order of a character is written without what was removed before, so undo finds the place by the former neighbour.
+export function withFormerPlaces(order: readonly string[], former: readonly string[], ids: readonly string[]) {
+  return ids
+    .filter((id) => !order.includes(id))
+    .reduce<readonly string[]>((next, id) => {
+      const neighbour = former.slice(0, former.indexOf(id)).findLast((other) => next.includes(other));
+      return next.toSpliced(neighbour === undefined ? 0 : next.indexOf(neighbour) + 1, 0, id);
+    }, order);
+}
+
 export function movedOrder(
   ids: readonly string[],
   units: readonly (readonly string[])[],

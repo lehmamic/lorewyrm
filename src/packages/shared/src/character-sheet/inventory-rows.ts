@@ -1,6 +1,6 @@
 import type { CharacterPlay, DerivedStats, Inventory, InventoryItem, ItemState } from '@lorewyrm/plugin-api';
 
-import { groupKeyOf, keptOrder, movedOrder, refOf } from './inventory-order';
+import { groupKeyOf, inOrder, keptOrder, movedOrder, refOf, withFormerPlaces } from './inventory-order';
 import { stateObstacle, statePlaces, statesOn } from './item-states';
 import { inversePatch, mergePatch, type PatchOf, type PlayPatch } from './merge-patch';
 import { inventoryOf, type SheetContent, type ShownItem } from './sheet-content';
@@ -460,12 +460,19 @@ function orderPatch(
   order: readonly string[] | undefined,
   before: Inventory,
   after: Inventory,
-  returning?: ReadonlySet<string>,
+  returned?: { ids: readonly string[]; former: readonly string[] },
 ): { inventoryOrder?: string[] } {
   if (!order) {
     return {};
   }
-  const next = keptOrder({ order, before, after, returning });
+  const next = returned
+    ? keptOrder({
+        order: withFormerPlaces(order, returned.former, returned.ids),
+        before,
+        after,
+        returning: new Set(returned.ids),
+      })
+    : keptOrder({ order, before, after });
   return next.join() === order.join() ? {} : { inventoryOrder: next };
 }
 
@@ -534,7 +541,8 @@ export function inventoryPatches(
   const order = character.play?.inventoryOrder;
   const patch = { inventory: stored, ...orderPatch(order, inventory, changed) };
   const ids = Object.keys(changes);
-  const removedIds = ids.filter((id) => inventory[id] && !changed[id]);
+  const former = inOrder(Object.keys(inventory), (id) => id, order);
+  const removedIds = former.filter((id) => !changed[id]);
   const slots = new Map(
     Object.values(derived).flatMap((item) =>
       'entry' in item && 'slot' in item && item.slot ? [[item.entry, item.slot] as const] : [],
@@ -600,7 +608,7 @@ export function inventoryPatches(
     const isChecked = states && !states.isLocked;
     const inventory = isChecked ? withPossibleStates(current, restored, states.declared, data.stats) : restored;
     const after = mergePatch({ inventory: current }, { inventory }).inventory ?? {};
-    return { inventory, ...orderPatch(inventoryOrder, current, after, new Set(removedIds)) };
+    return { inventory, ...orderPatch(inventoryOrder, current, after, { ids: removedIds, former }) };
   };
 
   return { patch, undoPatch };

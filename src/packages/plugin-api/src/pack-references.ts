@@ -68,7 +68,7 @@ function noteGroupErrors(sections: readonly SheetSection[]): string[] {
   const prefix = 'notes.';
   const bound = new Set<string>();
   return sections.flatMap((section) =>
-    section.fields.flatMap(({ id, widget, bind }) => {
+    section.fields.flatMap(({ id, widget, bind, label }) => {
       if (widget !== 'notes' || !bind.startsWith(prefix)) {
         return [];
       }
@@ -78,6 +78,9 @@ function noteGroupErrors(sections: readonly SheetSection[]): string[] {
         return [
           `${what} is bound to '${bind}': after notes. comes an id of at most 64 lower-case letters, digits and single hyphens`,
         ];
+      }
+      if (!label) {
+        return [`${what} is bound to '${bind}' and has no label, add one that names the note group`];
       }
       if (bound.has(group)) {
         return [`${what} is another field bound to '${bind}', keep each note group only once on the sheet`];

@@ -299,6 +299,10 @@ internal static partial class PluginPackReferences
                 {
                     errors.Add($"{what} is bound to '{bind}': after notes. comes an id of at most 64 lower-case letters, digits and single hyphens");
                 }
+                else if (!field.TryGetProperty("label", out _))
+                {
+                    errors.Add($"{what} is bound to '{bind}' and has no label, add one that names the note group");
+                }
                 else if (!bound.Add(group))
                 {
                     errors.Add($"{what} is another field bound to '{bind}', keep each note group only once on the sheet");

@@ -743,7 +743,7 @@ describe('packReferenceErrors of the details of a character', () => {
 });
 
 describe('packReferenceErrors of the note groups', () => {
-  const notes = (id: string, bind: string): SheetField => ({ id, widget: 'notes', bind });
+  const notes = (id: string, bind: string): SheetField => ({ id, widget: 'notes', bind, label });
   const errors = (...sections: SheetSection[]) => packReferenceErrors({ entries: [], sheet: { sections } });
   const inMain = (...fields: SheetField[]) => ({ ...section, fields });
 
@@ -761,6 +761,14 @@ describe('packReferenceErrors of the note groups', () => {
       ]);
     },
   );
+
+  it('asks for the label of a note group, not of the plain notes', () => {
+    const unnamed = (id: string, bind: string): SheetField => ({ id, widget: 'notes', bind });
+
+    expect(errors(inMain(unnamed('a', 'notes'), unnamed('b', 'notes.debtors')))).toEqual([
+      "field 'b' of sheet section 'main' is bound to 'notes.debtors' and has no label, add one that names the note group",
+    ]);
+  });
 
   it('names a group that is on the sheet twice', () => {
     const more: SheetSection = { id: 'more', label, fields: [notes('b', 'notes.debtors')] };

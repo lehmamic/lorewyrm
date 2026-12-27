@@ -588,12 +588,12 @@ is a field of the widget `notes` with the bind `notes.<id>`.
 { "id": "debtors", "widget": "notes", "bind": "notes.debtors", "label": { "en": "Debtors", "de": "Schuldner" } }
 ```
 
-- The id is a slug of at most 64 characters, and each group stands on the sheet once. The bind `notes` keeps meaning the one text `play.notes`.
+- The id is a slug of at most 64 characters, each group stands on the sheet once and needs a `label`. The bind `notes` keeps meaning the one text `play.notes`.
 - The texts are Markdown in `play.noteGroups`, by the id of the group, at most 20 000 characters each. `play.notes` takes 50 000 characters.
 - The server stores `notes` and `noteGroups` together in at most 70 000 characters, counted as `storedNotesLength(play)` does it: a character outside
   plain ASCII takes six. `noteLimits` holds the three limits.
-- When a new version drops a group, its text stays stored. When `migrate` removes a text from `play.noteGroups`, the server puts it back, unless the
-  migration wrote it into the notes or into another group.
+- When a new version drops a group, its text stays stored. When `migrate` removes or empties a text in `play.noteGroups`, the server puts it back,
+  unless the migration wrote it into the notes or into another group.
 
 ## Theme
 
@@ -813,6 +813,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.33.x` describes API `1.33`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.34.x` describes API `1.34`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

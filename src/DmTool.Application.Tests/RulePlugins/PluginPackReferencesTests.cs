@@ -510,6 +510,14 @@ public sealed class PluginPackReferencesTests
             DetailErrors(Section("body", NotesField("a", bind)), ""));
 
     [Fact]
+    public void AsksForTheLabelOfANoteGroupNotOfThePlainNotes() =>
+        Assert.Equal(
+            ["field 'b' of sheet section 'body' is bound to 'notes.debtors' and has no label, add one that names the note group"],
+            DetailErrors(
+                Section("body", """{"id":"a","widget":"notes","bind":"notes"},{"id":"b","widget":"notes","bind":"notes.debtors"}"""),
+                ""));
+
+    [Fact]
     public void NamesANoteGroupThatIsOnTheSheetTwice() =>
         Assert.Equal(
             ["field 'b' of sheet section 'more' is another field bound to 'notes.debtors', keep each note group only once on the sheet"],
@@ -518,7 +526,7 @@ public sealed class PluginPackReferencesTests
                 ""));
 
     private static string NotesField(string id, string bind) =>
-        $$"""{"id":"{{id}}","widget":"notes","bind":"{{bind}}"}""";
+        $$"""{"label":{"en":"Notes"},"id":"{{id}}","widget":"notes","bind":"{{bind}}"}""";
 
     private static string Section(string id, string fields) => $$"""{"id":"{{id}}","fields":[{{fields}}]}""";
 

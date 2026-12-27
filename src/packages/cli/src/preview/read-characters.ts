@@ -2,7 +2,7 @@ import { basename, extname } from 'node:path';
 
 import { type CharacterDraft, type Entry, type GoldenCase, withoutReplacedIds } from '@lorewyrm/plugin-api';
 import { readCharacterSnapshots } from '@lorewyrm/plugin-api/testing';
-import type { PreviewCharacter } from '@lorewyrm/plugin-preview/protocol';
+import type { PreviewCharacter, PreviewDraftFile } from '@lorewyrm/plugin-preview/protocol';
 
 import { displayPath, readJson } from '../read-json.ts';
 import { schemaErrors } from '../schema-errors.ts';
@@ -13,23 +13,52 @@ const maxIdLength = 60;
 
 type Candidate = { label: string; draft: unknown; fromVersion: string | null };
 
-export function readCharacterFile(file: string, system: string | undefined): CharacterDraft {
-  const draft = readJson<unknown>(file);
+export type CharacterFile = { draft: CharacterDraft; open?: PreviewCharacter['open'] };
+
+function requireCharacter(file: string, draft: unknown, system: string | undefined, part = ''): CharacterDraft {
   const errors = schemaErrors('CharacterDraft', draft);
   if (errors.length > 0) {
-    throw new Error(`${displayPath(file)} does not match the schema CharacterDraft:\n  ${errors.join('\n  ')}`);
+    throw new Error(`${displayPath(file)}${part} does not match the schema CharacterDraft:\n  ${errors.join('\n  ')}`);
   }
   const character = draft as CharacterDraft;
   if (system !== undefined && character.systemId !== system) {
-    throw new Error(`${displayPath(file)}: the character belongs to ${character.systemId}, the plugin is ${system}.`);
+    throw new Error(
+      `${displayPath(file)}${part}: the character belongs to ${character.systemId}, the plugin is ${system}.`,
+    );
   }
   return character;
 }
 
+// A file holds a character, or a character in an open workflow (PreviewDraftFile).
+export function readCharacterFile(file: string, system: string | undefined): CharacterFile {
+  const content = readJson<unknown>(file);
+  if (typeof content !== 'object' || content === null || !('workflow' in content)) {
+    return { draft: requireCharacter(file, content, system) };
+  }
+  const { workflow, step, name, character, finished } = content as Partial<Record<keyof PreviewDraftFile, unknown>>;
+  if (typeof workflow !== 'string' || [step, name].some((text) => text !== undefined && typeof text !== 'string')) {
+    throw new Error(`${displayPath(file)}: workflow, step and name of a draft file are texts.`);
+  }
+  return {
+    draft: requireCharacter(file, character, system, ', character'),
+    open: {
+      workflow,
+      ...(typeof step === 'string' && { step }),
+      ...(typeof name === 'string' && { name }),
+      ...(finished !== undefined && { finished: requireCharacter(file, finished, system, ', finished') }),
+    },
+  };
+}
+
 export function characterOfFile(file: string, system: string, entries: readonly Entry[]): PreviewCharacter {
   const label = basename(file, extname(file));
-  const [character] = identified([{ label, draft: readCharacterFile(file, system), fromVersion: null }], entries);
-  return character!;
+  const { draft, open } = readCharacterFile(file, system);
+  const [character] = identified([{ label, draft, fromVersion: null }], entries);
+  if (!open) {
+    return character!;
+  }
+  const finished = open.finished && (withoutReplacedIds(open.finished, replacedIds(entries)) as CharacterDraft);
+  return { ...character!, open: { ...open, ...(finished && { finished }) } };
 }
 
 export function exampleCharacters(input: {

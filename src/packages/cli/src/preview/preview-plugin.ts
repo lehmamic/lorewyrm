@@ -1,19 +1,27 @@
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { PluginManifest } from '@lorewyrm/plugin-api';
-import type { PluginProblem, PreviewState } from '@lorewyrm/plugin-preview/protocol';
+import type { PluginManifest, PluginPack } from '@lorewyrm/plugin-api';
+import type {
+  LoadedPackage,
+  PluginProblem,
+  PreviewNewCharacter,
+  PreviewState,
+} from '@lorewyrm/plugin-preview/protocol';
 
 import { openBrowser } from '../open-browser.ts';
 import { displayPath, readJson } from '../read-json.ts';
 import { runAfterEveryChange } from '../run-after-every-change.ts';
 import { findBrowser } from './find-browser.ts';
+import { type FlowLine, parseFlow } from './flow-script.ts';
 import { loadPackage, type PackageSources, readAdditions } from './load-package.ts';
+import { playFlow } from './play-flow.ts';
+import { parameters, type PictureLocale, pictureLocales, type Width, widths } from './preview-page.ts';
 import { type PreviewServer, startPreviewServer } from './preview-server.ts';
 import { printable } from './printable.ts';
 import { readCharacterFile } from './read-characters.ts';
-import { type PictureLocale, pictureLocales, takeScreenshots, type Width, widths } from './take-screenshots.ts';
+import { type Shoot, takeScreenshots } from './take-screenshots.ts';
 
 const maxProblemsPerBuild = 20;
 
@@ -24,7 +32,18 @@ export type Screenshots = {
   locales: readonly PictureLocale[];
 };
 
-export type PreviewOptions = PackageSources & { withBrowser: boolean; screenshots?: Screenshots };
+export type PreviewOptions = PackageSources & {
+  withBrowser: boolean;
+  screenshots?: Screenshots;
+  workflow?: string;
+  // Only with workflow, several only with screenshots.
+  steps?: readonly string[];
+  // A script file, replaces the pictures of the sheet: screenshots then holds the views of its shots.
+  flow?: string;
+  output?: string;
+};
+
+const newCharacter: PreviewNewCharacter = '_new';
 
 export type PreviewSurroundings = {
   pageFolder: string;
@@ -55,7 +74,10 @@ export function screenshotOptions(input: {
 }
 
 export async function previewPlugin(options: PreviewOptions, surroundings: PreviewSurroundings): Promise<void> {
-  const { directory, character, additions, screenshots } = options;
+  const { directory, character, additions, screenshots, flow } = options;
+  const lines = flow === undefined ? undefined : readFlow(flow);
+  // Without a person there is nothing to watch, and a problem of the plugin ends the command.
+  const isUnattended = screenshots !== undefined || lines !== undefined;
   const system = systemOf(directory);
   if (character) {
     readCharacterFile(character, system);
@@ -67,7 +89,7 @@ export async function previewPlugin(options: PreviewOptions, surroundings: Previ
       'The page of the preview is missing. In the repository, build it with npm run build --workspace=@lorewyrm/plugin-preview.',
     );
   }
-  const executable = screenshots ? findBrowser() : undefined;
+  const executable = isUnattended ? findBrowser() : undefined;
 
   const stop = new AbortController();
   const abort = () => stop.abort(new Error('Stopped before the end.'));
@@ -83,7 +105,7 @@ export async function previewPlugin(options: PreviewOptions, surroundings: Previ
 
   const onProblem = ({ revision, operation, detail }: PluginProblem) => {
     const text = `The plugin failed in ${printable(operation, 40)}: ${printable(detail, 500)}`;
-    if (screenshots) {
+    if (isUnattended) {
       runtimeProblem ??= text;
       return;
     }
@@ -114,10 +136,11 @@ export async function previewPlugin(options: PreviewOptions, surroundings: Previ
   try {
     server = await startPreviewServer({ pageFolder: surroundings.pageFolder, state: () => state, onProblem });
 
-    if (!screenshots) {
-      console.log(`Preview: ${server.address}`);
+    if (!isUnattended) {
+      const address = addressOf(server.address, options);
+      console.log(`Preview: ${address}`);
       if (options.withBrowser) {
-        openBrowser(server.address);
+        openBrowser(address);
       }
       stop.signal.throwIfAborted();
       await runAfterEveryChange(
@@ -132,17 +155,10 @@ export async function previewPlugin(options: PreviewOptions, surroundings: Previ
       return;
     }
 
-    const { characters } = await build();
-    const [shown] = characters;
-    if (!shown) {
-      throw new Error('There is no character: the plugin has no examples, name one with --character <file>.');
-    }
-    console.log(`Character: ${printable(shown.label, 100)} (${shown.id})`);
-    const pictures = await takeScreenshots({
-      ...screenshots,
+    const loaded = await build();
+    const page = {
       executable: executable!,
       address: server.address,
-      character: shown.id,
       readyTimeoutMs: surroundings.readyTimeoutMs,
       maxHeight: surroundings.maxPictureHeight,
       signal: stop.signal,
@@ -151,9 +167,29 @@ export async function previewPlugin(options: PreviewOptions, surroundings: Previ
           throw new Error(runtimeProblem);
         }
       },
+    };
+    if (lines) {
+      await playFlow({
+        ...page,
+        file: flow!,
+        lines,
+        workflows: loaded.bundle.pack.workflows ?? [],
+        character: loaded.characters[0]?.id,
+        shots: screenshots,
+        output: options.output,
+      });
+      return;
+    }
+    const shown = viewOfPictures(loaded, options);
+    console.log(`Character: ${printable(shown.label, 100)} (${shown.character})`);
+    const pictures = await takeScreenshots({
+      ...screenshots!,
+      ...page,
+      character: shown.character,
+      workflow: shown.workflow,
     });
-    writePictures(screenshots.folder, pictures);
-    console.log(`${pictures.length} pictures written to ${displayPath(screenshots.folder)}`);
+    writePictures(screenshots!.folder, pictures);
+    console.log(`${pictures.length} pictures written to ${displayPath(screenshots!.folder)}`);
   } finally {
     signals.forEach((name) => process.removeListener(name, abort));
     surroundings.signal?.removeEventListener('abort', abort);
@@ -186,4 +222,61 @@ function writePictures(folder: string, pictures: readonly { name: string; conten
       cause: error,
     });
   }
+}
+
+function readFlow(file: string): FlowLine[] {
+  let content: string;
+  try {
+    content = readFileSync(file, 'utf8');
+  } catch (error) {
+    throw new Error(`${displayPath(file)} cannot be read (${(error as Error).message}).`, { cause: error });
+  }
+  return parseFlow(content, displayPath(file));
+}
+
+// Why: the page is built after the address is printed, so the kind of a workflow comes from the source.
+function isCreation(directory: string, workflow: string): boolean {
+  try {
+    const pack = readJson<PluginPack>(join(directory, 'pack.json'));
+    return pack.workflows?.some(({ id, kind }) => id === workflow && kind === 'create') ?? false;
+  } catch {
+    return false;
+  }
+}
+
+// A workflow that creates starts with an empty character, unless a file gives its draft.
+function addressOf(address: string, { directory, character, workflow, steps = [] }: PreviewOptions): string {
+  const url = new URL(address);
+  if (workflow !== undefined) {
+    if (character === undefined && isCreation(directory, workflow)) {
+      url.searchParams.set(parameters.character, newCharacter);
+    }
+    url.searchParams.set(parameters.workflow, workflow);
+    if (steps[0] !== undefined) {
+      url.searchParams.set(parameters.step, steps[0]);
+    }
+  }
+  return url.href;
+}
+
+type ShownInPictures = { character: string; label: string; workflow: Shoot['workflow'] };
+
+function viewOfPictures({ bundle, characters }: LoadedPackage, options: PreviewOptions): ShownInPictures {
+  const { character: file, steps = [] } = options;
+  const [first] = characters;
+  // Why: a file in an open workflow shows that step, its picture must say so.
+  const resumed = options.workflow === undefined ? first?.open : undefined;
+  const id = options.workflow ?? resumed?.workflow;
+  const workflows = bundle.pack.workflows ?? [];
+  const found = workflows.find((candidate) => candidate.id === id);
+  if (id !== undefined && !found) {
+    const known = workflows.map((candidate) => candidate.id).join(', ') || 'none';
+    throw new Error(`There is no workflow ${printable(id, 80)}, there are: ${printable(known, 500)}.`);
+  }
+  const shown = file === undefined && found?.kind === 'create' ? { id: newCharacter, label: 'New character' } : first;
+  if (!shown) {
+    throw new Error('There is no character: the plugin has no examples, name one with --character <file>.');
+  }
+  const chosen = resumed?.step !== undefined ? [resumed.step] : steps;
+  return { character: shown.id, label: shown.label, workflow: id === undefined ? undefined : { id, steps: chosen } };
 }

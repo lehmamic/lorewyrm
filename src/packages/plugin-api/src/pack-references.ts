@@ -91,7 +91,7 @@ function noteGroupErrors(sections: readonly SheetSection[]): string[] {
   );
 }
 
-function contentsErrors(entries: readonly Entry[]): string[] {
+export function contentsErrors(entries: readonly Entry[]): string[] {
   const current = new Map(entries.flatMap(({ id, replaces = [] }) => replaces.map((former) => [former, id] as const)));
   const currentId = (id: string) => current.get(id) ?? id;
   return entries.flatMap(({ id, contents = [] }) => {

@@ -37,7 +37,6 @@ export function keptOrder({ order, before, after, returning = new Set() }: Order
   return next;
 }
 
-// The units move among the places that their ids have, every other id keeps its own.
 export function movedOrder(
   ids: readonly string[],
   units: readonly (readonly string[])[],

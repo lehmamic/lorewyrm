@@ -312,7 +312,7 @@ internal static partial class PluginPackReferences
         }
     }
 
-    private static void CheckContents(JsonElement pack, List<string> errors)
+    public static void CheckContents(JsonElement pack, List<string> errors)
     {
         var current = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var entry in Items(pack, "entries"))

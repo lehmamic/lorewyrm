@@ -84,7 +84,6 @@ internal static class CharacterPlay
         }
     }
 
-    // A migrate that knows no order must not lose it
     public static void KeepDroppedInventoryOrder(JsonObject before, JsonObject after)
     {
         if (before[InventoryOrder] is { } order && !after.ContainsKey(InventoryOrder))

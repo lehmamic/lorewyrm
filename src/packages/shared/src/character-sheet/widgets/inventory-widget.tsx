@@ -190,6 +190,7 @@ export function InventoryWidget(props: WidgetProps) {
     const ordered = units[group];
     const position = ordered.findIndex(({ key }) => key === unit.key);
     const count = ordered.length;
+    const order = props.character.play?.inventoryOrder;
     const moved = row.isByCopy ? name : copy;
     return count > 1 ? (
       <ReorderHandle
@@ -199,7 +200,9 @@ export function InventoryWidget(props: WidgetProps) {
         count={count}
         menuLabels={{ top: t`Move to top`, up: t`Move up`, down: t`Move down`, bottom: t`Move to bottom` }}
         announcement={(place) => t`${moved} moved to position ${place} of ${count}`}
-        onMove={(to) => play?.change({ inventoryOrder: movedUnit(items, ordered, position, to) })}
+        onMove={(to) =>
+          play?.change({ inventoryOrder: movedUnit(items, { units: ordered, from: position, to, order }) })
+        }
       />
     ) : null;
   };

@@ -10,8 +10,11 @@ const names = ['Rope', 'Wick', 'Horn'];
 const menuLabels = { top: 'Move to the top', up: 'Move up', down: 'Move down', bottom: 'Move to the bottom' };
 const rowHeight = 20;
 
-function Example({ onMove }: { onMove?: (name: string, toIndex: number) => void }) {
-  const [order, setOrder] = useState(names);
+type ExampleProps = { onMove?: (name: string, toIndex: number) => void; without?: string };
+
+function Example({ onMove, without }: ExampleProps) {
+  const [all, setOrder] = useState(names);
+  const order = all.filter((name) => name !== without);
 
   return (
     <ReorderList>
@@ -140,6 +143,36 @@ describe('ReorderList', () => {
 
     expect(onMove).not.toHaveBeenCalled();
     expect(container.querySelector('[data-reorder-line]')).not.toBeInTheDocument();
+  });
+
+  it('takes the line away when the dragged item disappears', () => {
+    layOutRows();
+    const { container, rerender } = render(<Example />);
+
+    press('Rope', 55);
+    expect(container.querySelector('[data-reorder-line]')).toBeInTheDocument();
+    rerender(<Example without="Rope" />);
+
+    expect(container.querySelector('[data-reorder-line]')).not.toBeInTheDocument();
+  });
+
+  it('follows only the first finger and leaves Escape to the page after the drag', () => {
+    layOutRows();
+    const onEscape = vi.fn();
+    render(
+      <div onKeyDown={onEscape}>
+        <Example />
+      </div>,
+    );
+
+    const handle = press('Rope', 55);
+    fireEvent.pointerDown(handle, { ...point(10), pointerId: 2 });
+    fireEvent.pointerCancel(handle, { ...point(10), pointerId: 2 });
+    fireEvent.pointerUp(handle, point(55));
+    expect(shownOrder()).toEqual(['Wick', 'Horn', 'Rope']);
+
+    fireEvent.keyDown(handleOf('Wick'), { key: 'Escape' });
+    expect(onEscape).toHaveBeenCalledOnce();
   });
 
   it('has no axe violations', async () => {

@@ -21,19 +21,21 @@ export function useUnpacking(items: readonly ShownItem[], find: FindEntry) {
   ]);
   const currentId = (id: string) => find(id)?.id ?? id;
   const carried = new Set(items.flatMap(({ item }) => ('entry' in item ? [currentId(item.entry)] : [])));
-  // The server takes what is carried already and what the player may read.
-  const isOpen = (id: string) => (ruleEntries ? ruleEntries.find(id)?.isOpen === true : find(id) !== null);
+  const mayRead = (id: string) => (ruleEntries ? ruleEntries.find(id)?.isOpen === true : find(id) !== null);
 
   const unpackable = (entry: Entry | null): Unpackable | null => {
     const parts: ContentsPart[] = partsOf(entry, currentId);
-    const unknown = parts.filter((part) => !carried.has(part.entry));
+    const notCarried = parts.filter((part) => !carried.has(part.entry));
     if (parts.length === 0) {
       return null;
     }
-    if (unknown.length > 0 && status === LoadStatus.Loading) {
+    if (notCarried.length > 0 && status === LoadStatus.Loading) {
       return Unpackable.Loading;
     }
-    return unknown.every((part) => isOpen(part.entry)) ? Unpackable.Ready : Unpackable.Missing;
+    // Why: after a failed request only the server knows whether the player may read the parts.
+    return status === LoadStatus.Failed || notCarried.every((part) => mayRead(part.entry))
+      ? Unpackable.Ready
+      : Unpackable.Missing;
   };
 
   return { currentId, unpackable };

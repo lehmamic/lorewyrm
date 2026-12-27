@@ -103,6 +103,16 @@ describe('unpacking', () => {
     expect(undone(change, { inventory })).toEqual({ k: of(kit), other: of(rope, 1) });
   });
 
+  it('takes the copies without a mark first when it is undone', () => {
+    const change = unpacked({
+      inventory: { r: { ...of(rope), states: { bonded: true } } as InventoryItem, k: of(kit) },
+    });
+    const bonded = { ...of(rope, 2), states: { bonded: true } } as InventoryItem;
+    const inventory: Inventory = { r: bonded, 'item-rope-1': { ...of(rope), equipped: true } as InventoryItem };
+
+    expect(undone(change, { inventory })).toEqual({ r: { ...bonded, quantity: 1 }, k: of(kit) });
+  });
+
   it('puts new parts last in a stored order and gives the pack its place back', () => {
     const play: CharacterPlay = {
       inventory: { r: of(rope), k: of(kit), own: { name: 'Map', quantity: 1 } },

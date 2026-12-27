@@ -7,6 +7,7 @@ import {
   type BookContent,
   type BookSection,
   type ContentPack,
+  contentsErrors,
   type Entry,
   isEntryId,
   type LocalizedText,
@@ -83,6 +84,7 @@ export function contentPackProblems(directory: string): string[] {
   }
 
   problems.push(...replacementProblems([{ name: manifest.id, entries }]));
+  problems.push(...contentsErrors(entries));
 
   const facets = (manifest.facets ?? []).map((facet) => `${facet.type}.${facet.key}`);
   for (const facet of duplicates(facets)) {

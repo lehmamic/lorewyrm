@@ -166,16 +166,47 @@ describe('the order of the inventory', () => {
     expect(changed({ inventory: starting }, add(lamp)).patch).not.toHaveProperty('inventoryOrder');
   });
 
-  it('moves a unit among the places of its ids and prunes ids that are not carried', () => {
+  it('moves a unit among the places of its ids', () => {
     const play: CharacterPlay = {
       inventory: { a: of(hook, 1, false), note: { name: 'Map', quantity: 1 }, r: of(rope), b: of(hook, 1, false) },
-      inventoryOrder: ['gone'],
     };
     const items = shownItems(contentOf(play));
     const equipment = inventoryRows(items).filter(({ shown }) => 'entry' in shown.item);
     const units = [...new Map(equipment.map((row) => [unitOf(items, row).key, unitOf(items, row)])).values()];
 
     expect(units.map(({ ids }) => ids)).toEqual([['a', 'b'], ['r']]);
-    expect(movedUnit(items, units, 0, 1)).toEqual(['r', 'note', 'a', 'b']);
+    expect(movedUnit(items, { units, from: 0, to: 1 })).toEqual(['r', 'note', 'a', 'b']);
+  });
+
+  it('gives a removed item its place back, also when another one was moved in between', () => {
+    const play: CharacterPlay = {
+      inventory: { x: of(rope), y: of(lamp), z: { name: 'Map', quantity: 1 } },
+      inventoryOrder: ['x', 'y', 'z'],
+    };
+    const removed = changed(play, remove('x'));
+    const items = shownItems(contentOf(removed.play));
+    const units = inventoryRows(items).map((row) => unitOf(items, row));
+    const inventoryOrder = movedUnit(items, { units, from: 0, to: 1, order: removed.play.inventoryOrder });
+
+    expect(names(undone({ ...removed.play, inventoryOrder }, removed.undoPatch))).toEqual([
+      'x:rope',
+      'z:Map',
+      'y:lamp',
+    ]);
+  });
+
+  it('shows the item that the rules count in a slot, however the player orders the rows', () => {
+    const inventory = { a: of(hook, 1, true), b: of(lamp, 1, true) };
+    const content = contentOf({ inventory, inventoryOrder: ['b', 'a'] });
+    const stats = {
+      values: {},
+      inventory: { a: { ...inventory.a, slot: 'hand' }, b: { ...inventory.b, slot: 'hand' } },
+    };
+    const rows = inventoryRows(shownItems({ ...content, data: { ...content.data, stats: stats as DerivedStats } }));
+
+    expect(rows.map(({ shown, isEquipped }) => [shown.id, isEquipped])).toEqual([
+      ['b', false],
+      ['a', true],
+    ]);
   });
 });

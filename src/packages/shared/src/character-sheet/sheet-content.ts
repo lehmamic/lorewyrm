@@ -48,6 +48,7 @@ export type ShownItem = {
   item: InventoryItem;
   entry: Entry | null;
   quantity: number;
+  inventoryIndex: number;
   isEquipped: boolean | null;
   slot?: string;
   states: readonly ShownState[];
@@ -180,18 +181,14 @@ export function usedEntries(
 }
 
 export function shownItems({ character, data, find }: SheetContent): ShownItem[] {
-  const items = inOrder(
-    Object.entries(inventoryOf(character, data.stats)),
-    ([id]) => id,
-    character.play?.inventoryOrder,
-  );
+  const items = Object.entries(inventoryOf(character, data.stats));
   const statsByEntry = new Map(
     items.flatMap(([id, item]) => {
       const stats = data.stats.inventory?.[id];
       return 'entry' in item && stats ? [[item.entry, stats] as const] : [];
     }),
   );
-  return items.map(([id, item]) => {
+  const shown = items.map(([id, item], inventoryIndex): ShownItem => {
     const derived = data.stats.inventory?.[id];
     const known = derived ?? ('entry' in item ? statsByEntry.get(item.entry) : undefined);
     const isEquippable = known !== undefined && 'equipped' in known && known.equipped !== undefined;
@@ -205,11 +202,13 @@ export function shownItems({ character, data, find }: SheetContent): ShownItem[]
       item,
       entry: 'entry' in item ? find(item.entry) : null,
       quantity: item.quantity,
+      inventoryIndex,
       isEquipped: isEquippable ? equipped === true : null,
       slot: known && 'slot' in known ? known.slot : undefined,
       states: offered.map((state) => ({ id: state, isOn: on.includes(state), lock: locks?.[state] })),
     };
   });
+  return inOrder(shown, ({ id }) => id, character.play?.inventoryOrder);
 }
 
 export function itemName({ id, item, entry }: ShownItem, localize: Localize): string {

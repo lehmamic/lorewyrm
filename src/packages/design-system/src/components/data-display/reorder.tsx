@@ -6,7 +6,6 @@ import {
   type ReactNode,
   useContext,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -62,7 +61,6 @@ function boxesIn(root: HTMLElement): Box[] {
   return [...boxes.values()];
 }
 
-// The place among the other items, and where the line shows it.
 function dropAt(root: HTMLElement, id: string, clientY: number): { toIndex: number; top: number | null } {
   const boxes = boxesIn(root);
   const from = boxes.findIndex((box) => box.id === id);
@@ -111,24 +109,14 @@ export function ReorderHandle({ id, label, position, count, menuLabels, announce
   const buttonRef = useRef<HTMLButtonElement>(null);
   const drag = useRef<Drag | null>(null);
   const hasDragged = useRef(false);
-  const keepsFocus = useRef(false);
   const stopWatching = useRef<() => void>(() => undefined);
   const [isDragging, setIsDragging] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-
-  // Why: the browser drops the focus of a row that moves in the document.
-  useLayoutEffect(() => {
-    if (keepsFocus.current) {
-      keepsFocus.current = false;
-      buttonRef.current?.focus();
-    }
-  }, [position]);
 
   const move = (toIndex: number) => {
     if (toIndex === position || toIndex < 0 || toIndex >= count) {
       return;
     }
-    keepsFocus.current = true;
     list?.announce(announcement(toIndex + 1));
     onMove(toIndex);
   };
@@ -136,11 +124,7 @@ export function ReorderHandle({ id, label, position, count, menuLabels, announce
   const endDrag = () => {
     stopWatching.current();
     stopWatching.current = () => undefined;
-    if (drag.current) {
-      cancelAnimationFrame(drag.current.frame);
-      drag.current = null;
-    }
-    list?.showLine(null);
+    drag.current = null;
     setIsDragging(false);
   };
 
@@ -166,7 +150,13 @@ export function ReorderHandle({ id, label, position, count, menuLabels, announce
     current.frame = requestAnimationFrame(scroll);
   };
 
-  const startMoving = () => {
+  const endOwnDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    if (drag.current?.pointerId === event.pointerId) {
+      endDrag();
+    }
+  };
+
+  const startMoving = (current: Drag) => {
     const cancel = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -175,16 +165,20 @@ export function ReorderHandle({ id, label, position, count, menuLabels, announce
       }
     };
     document.addEventListener('keydown', cancel, true);
-    stopWatching.current = () => document.removeEventListener('keydown', cancel, true);
+    stopWatching.current = () => {
+      document.removeEventListener('keydown', cancel, true);
+      cancelAnimationFrame(current.frame);
+      list?.showLine(null);
+    };
     setIsDragging(true);
-    drag.current!.isMoving = true;
-    drag.current!.frame = requestAnimationFrame(scroll);
+    current.isMoving = true;
+    current.frame = requestAnimationFrame(scroll);
   };
 
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
     // Why: the menu would open on the press already, before it is known whether this is a drag.
     event.preventDefault();
-    if (event.button !== 0) {
+    if (event.button !== 0 || drag.current) {
       return;
     }
     event.currentTarget.focus();
@@ -205,7 +199,7 @@ export function ReorderHandle({ id, label, position, count, menuLabels, announce
         return;
       }
       hasDragged.current = true;
-      startMoving();
+      startMoving(current);
     }
     follow();
   };
@@ -256,8 +250,8 @@ export function ReorderHandle({ id, label, position, count, menuLabels, announce
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
-            onPointerCancel={endDrag}
-            onLostPointerCapture={endDrag}
+            onPointerCancel={endOwnDrag}
+            onLostPointerCapture={endOwnDrag}
             onKeyDown={onKeyDown}
             onClick={() => {
               if (!hasDragged.current) {

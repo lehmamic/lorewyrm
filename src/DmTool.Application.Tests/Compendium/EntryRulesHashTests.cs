@@ -32,9 +32,10 @@ public sealed class EntryRulesHashTests
         [
             layer.Rules with { Choices = "1" }, layer.Rules with { Grants = "1" }, layer.Rules with { Rolls = "1" },
             layer.Rules with { Progression = "1" }, layer.Rules with { Prerequisites = "1" },
+            layer.Rules with { Contents = "1" },
         ];
 
         Assert.Equal(EntryRulesHash.Of(layer), HashWith(layer.Rules with { Params = "1", Capacity = "2" }));
-        Assert.Equal(6, changed.Append(layer.Rules).Select(HashWith).Distinct().Count());
+        Assert.Equal(7, changed.Append(layer.Rules).Select(HashWith).Distinct().Count());
     }
 }

@@ -74,6 +74,7 @@ internal sealed class ContentPackReader
             .Select(group => $"the facet {group.Key.Type}.{group.Key.Key} is declared twice"));
         var entries = ReadEntries(
             root.Value.GetProperty("entries"), packId, systemId, originalLanguage, languages, sources, facets);
+        PluginPackReferences.CheckContents(root.Value, _problems);
         var sections = new BookContentReader(packId, systemId, originalLanguage, languages, sources, _images, _problems)
             .Read(root.Value);
 

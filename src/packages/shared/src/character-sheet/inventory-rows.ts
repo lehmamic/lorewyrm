@@ -66,6 +66,18 @@ function marking(marked: MarkedCopies, copy: number, mark: Mark, isOn: boolean):
   return next;
 }
 
+// Why: like the rules, the first equipped item of the stored inventory takes a slot, however the player orders the rows.
+function slotWearers(items: readonly ShownItem[]): ReadonlyMap<string, ShownItem> {
+  const wearers = new Map<string, ShownItem>();
+  for (const shown of items) {
+    const known = shown.slot && wearers.get(shown.slot);
+    if (shown.slot && shown.isEquipped && !(known && known.inventoryIndex < shown.inventoryIndex)) {
+      wearers.set(shown.slot, shown);
+    }
+  }
+  return wearers;
+}
+
 // What can be equipped or offers a state is listed copy by copy.
 function copyGroups(items: readonly ShownItem[]): Map<string, Group> {
   const byCopy = new Set(
@@ -73,7 +85,7 @@ function copyGroups(items: readonly ShownItem[]): Map<string, Group> {
       isEquipped !== null || states.length > 0 ? [groupKeyOf(item)] : [],
     ),
   );
-  const takenSlots = new Set<string>();
+  const wearers = slotWearers(items);
   const groups = new Map<string, Group & { marked: Map<number, Marks> }>();
   for (const shown of items) {
     const key = groupKeyOf(shown.item);
@@ -84,11 +96,8 @@ function copyGroups(items: readonly ShownItem[]): Map<string, Group> {
     const group = known ?? { stored: [shown], total: 0, marked: new Map<number, Marks>() };
     known?.stored.push(shown);
     const marks = new Set<Mark>(statesOn(shown.item));
-    if (shown.isEquipped && !(shown.slot && takenSlots.has(shown.slot))) {
+    if (shown.isEquipped && (!shown.slot || wearers.get(shown.slot) === shown)) {
       marks.add(equippedMark);
-      if (shown.slot) {
-        takenSlots.add(shown.slot);
-      }
     }
     if (marks.size > 0) {
       group.marked.set(group.total, marks);
@@ -267,9 +276,11 @@ export function unitOf(items: readonly ShownItem[], { isByCopy, group, shown }: 
     : { key: shown.id, ids: [shown.id] };
 }
 
-export function movedUnit(items: readonly ShownItem[], units: readonly ReorderUnit[], from: number, to: number) {
+type Move = { units: readonly ReorderUnit[]; from: number; to: number; order?: readonly string[] };
+
+export function movedUnit(items: readonly ShownItem[], { units, from, to, order = [] }: Move): string[] {
   return movedOrder(
-    items.map(({ id }) => id),
+    [...new Set([...order, ...items.map(({ id }) => id)])],
     units.map(({ ids }) => ids),
     from,
     to,

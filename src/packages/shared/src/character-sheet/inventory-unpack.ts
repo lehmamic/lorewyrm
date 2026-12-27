@@ -13,13 +13,13 @@ import {
   type UndoStates,
 } from './inventory-rows';
 import { mergePatch, type PatchOf, type PlayPatch } from './merge-patch';
+import { statesOn } from './item-states';
 import type { ShownItem } from './sheet-content';
 
 type CurrentId = (id: string) => string;
 
 type Added = { id: string; entry: string; quantity: number };
 
-// What one of the entry holds, each part once and by its current id.
 export function partsOf(entry: Entry | null, currentId: CurrentId): ContentsPart[] {
   const quantities = new Map<string, number>();
   for (const part of entry?.contents ?? []) {
@@ -55,22 +55,30 @@ function addedParts(items: readonly ShownItem[], parts: readonly ContentsPart[],
   return { changes, added };
 }
 
-// Takes the added quantities off what is carried now, first where they were added, so that changes in between survive.
+const isMarked = (item: Inventory[string]) =>
+  ('equipped' in item && item.equipped === true) || statesOn(item).length > 0;
+
+// Takes from what is carried now, so that changes in between survive, and an equipped copy or one with a state last.
 function takenOff(inventory: Inventory, added: readonly Added[], currentId: CurrentId): InventoryChanges {
   const left = new Map(Object.entries(inventory).map(([id, item]) => [id, item.quantity]));
-  const take = (id: string, entry: string, quantity: number) => {
+  const take = (id: string, { entry, quantity }: Omit<Added, 'id'>, keepsMarked: boolean) => {
     const item = inventory[id];
-    const taken = item && isPart(item, entry, currentId) ? Math.min(quantity, left.get(id)!) : 0;
+    const kept = keepsMarked && item && isMarked(item) ? 1 : 0;
+    const taken = item && isPart(item, entry, currentId) ? Math.max(0, Math.min(quantity, left.get(id)! - kept)) : 0;
     if (taken > 0) {
       left.set(id, left.get(id)! - taken);
     }
     return quantity - taken;
   };
-  const missing = added.map(({ id, entry, quantity }) => ({ entry, quantity: take(id, entry, quantity) }));
   const lastFirst = Object.keys(inventory).reverse();
-  for (const { entry, quantity } of missing) {
-    lastFirst.reduce((rest, id) => take(id, entry, rest), quantity);
-  }
+  const takeFrom = (ids: readonly string[], { entry, quantity }: Omit<Added, 'id'>, keepsMarked: boolean) => ({
+    entry,
+    quantity: ids.reduce((rest, id) => take(id, { entry, quantity: rest }, keepsMarked), quantity),
+  });
+  added
+    .map((one) => takeFrom([one.id], one, true))
+    .map((one) => takeFrom(lastFirst, one, true))
+    .forEach((one) => takeFrom(lastFirst, one, false));
   return Object.fromEntries(
     [...left].flatMap(([id, quantity]) =>
       quantity === inventory[id]!.quantity ? [] : [[id, quantity > 0 ? { quantity } : null]],
@@ -85,7 +93,6 @@ type Unpacking = {
   states?: UndoStates;
 };
 
-// Replaces one pack of the row by its parts, in one patch.
 export function unpackPatches(
   content: InventoryContent,
   { items, row, currentId, states }: Unpacking,

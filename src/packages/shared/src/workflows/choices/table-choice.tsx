@@ -12,7 +12,7 @@ import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { OptionCards } from '../option-cards';
 import { optionView, withoutOwned } from '../option-view';
-import { rollDice } from '../roll-dice';
+import { useDice } from '../dice-context';
 import { useKeptPicks } from '../step-inputs';
 import { findRow, type TableRow } from '../table-row';
 import { ChoiceActions, ChoiceHint } from './choice-field.styled';
@@ -25,6 +25,7 @@ export function TableChoice({ choice, choiceKey, selection, state, owned, pack, 
   useLoadRuleEntries(choice.rows.map(({ result }) => result.id).filter((id) => id.includes(':')));
   const measures = useMeasures();
   const { dice, rows } = choice;
+  const rollDice = useDice();
   const resultId = selection?.options?.[0];
   const labelOf = ({ result }: TableRow) => (result.label ? measures.text(localize(result.label)) : result.id);
   const current = rows.find((row) => row.result.id === resultId);
@@ -50,7 +51,10 @@ export function TableChoice({ choice, choiceKey, selection, state, owned, pack, 
   const pick = (id: string) => dispatch({ type: 'choose', key: choiceKey, selection: { options: [id] } });
 
   const roll = () => {
-    const rolled = dice.map((die) => rollDice(die));
+    const rolled = dice.flatMap((die) => rollDice(die) ?? []);
+    if (rolled.length < dice.length) {
+      return;
+    }
     const row = findRow(rows, rolled);
     dispatch({
       type: 'choose',

@@ -45,7 +45,7 @@ import { FormHint } from '../form-actions.styled';
 import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { newCampaignPageQuery } from './__generated__/newCampaignPageQuery.graphql';
-import { WizardCard, WizardFooter, WizardFooterEnd } from './new-campaign-page.styled';
+import { WizardCard, WizardFooter, WizardFooterEnd } from '../../workflows/wizard.styled';
 
 const newCampaignSchema: UrlSchema<{ world: string | null }> = { world: optionalParameter('world') };
 

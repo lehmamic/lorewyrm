@@ -18,12 +18,9 @@ import {
 import type { CharacterDraft, PluginPack, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
-import { useCompleteCharacterWorkflowMutation } from '../characters/use-complete-character-workflow-mutation';
 import { useErrorMessage } from '../feedback/use-error-message';
-import { useLocale } from '../i18n/locale-provider';
 import { PluginText } from '../links/plugin-text';
 import { useMeasures } from '../measures/use-measures';
-import { WizardFooterEnd } from '../pages/campaigns/new-campaign-page.styled';
 import { PluginDisplay } from '../plugin-display/plugin-display';
 import { PluginDisplaySurface } from '../plugin-display/plugin-display-surface';
 import { useFindEntry } from '../rule-engine/use-find-entry';
@@ -44,7 +41,9 @@ import { useStepOptions } from './use-step-options';
 import { SaveStatus, useWorkflowDraft } from './use-workflow-draft';
 import { currentStep, visibleSteps } from './visible-steps';
 import { WorkflowPreview } from './workflow-preview';
+import { WizardFooterEnd } from './wizard.styled';
 import { IssueList, RunnerCard, RunnerFooter, RunnerLayout, SaveText } from './workflow-runner.styled';
+import type { WorkflowSaving } from './workflow-saving';
 
 const stepInputs: Partial<Record<WorkflowStep['kind'], ComponentType<StepProps>>> = {
   'select-entry': SelectEntryStep,
@@ -55,9 +54,17 @@ const stepInputs: Partial<Record<WorkflowStep['kind'], ComponentType<StepProps>>
   review: ReviewStep,
 };
 
+export type ShownSteps = {
+  step: string;
+  steps: readonly { id: string; label: string }[];
+  // Steps that hide because they offer nothing, also the shown one.
+  emptySteps: readonly string[];
+  isLoaded: boolean;
+};
+
 export type WorkflowRunnerProps = {
-  characterId: string;
-  stateVersion: string;
+  saving: WorkflowSaving;
+  onStepsShown?: (shown: ShownSteps) => void;
   workflow: Workflow;
   pack: PluginPack;
   pluginId: string;
@@ -76,8 +83,8 @@ function startValuesOf(pack: PluginPack): Record<string, number> {
 }
 
 export function WorkflowRunner({
-  characterId,
-  stateVersion,
+  saving,
+  onStepsShown,
   workflow,
   pack,
   pluginId,
@@ -87,15 +94,13 @@ export function WorkflowRunner({
   finished,
 }: WorkflowRunnerProps) {
   const { t } = useLingui();
-  const { locale } = useLocale();
   const localize = useLocalize();
   const measures = useMeasures();
   const messageOf = useErrorMessage();
-  const complete = useCompleteCharacterWorkflowMutation();
   const find = useFindEntry(pack);
   const asksForName = finished === null;
   const { state, dispatch, goTo, flush, status, refusal } = useWorkflowDraft(
-    { characterId, stateVersion },
+    saving,
     {
       stepId: currentStep(visibleSteps(workflow, character), savedStepId).id,
       name: name ?? '',
@@ -175,6 +180,16 @@ export function WorkflowRunner({
     }
   }, [step.id]);
 
+  const shownSteps = JSON.stringify({
+    step: step.id,
+    steps: steps.map((candidate) => ({ id: candidate.id, label: localize(candidate.label) })),
+    emptySteps: emptyStepIds,
+    isLoaded: options !== null,
+  } satisfies ShownSteps);
+  useEffect(() => {
+    onStepsShown?.(JSON.parse(shownSteps) as ShownSteps);
+  }, [onStepsShown, shownSteps]);
+
   const moveTo = (stepId: string) => {
     hasMoved.current = true;
     setProblem(null);
@@ -219,7 +234,7 @@ export function WorkflowRunner({
         setProblem(t`The last changes are not saved yet. Try again.`);
         return;
       }
-      await complete.execute({ input: { id: characterId, locale } });
+      await saving.complete();
     } catch (error) {
       const isKept = await flush();
       setProblem(messageOf(error, isKept ? { kept: t`Your draft is kept.` } : {}));

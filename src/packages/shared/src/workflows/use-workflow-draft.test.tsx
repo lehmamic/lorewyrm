@@ -5,6 +5,7 @@ import { expect, it, vi } from 'vitest';
 
 import { createRelayEnvironment } from '../relay/create-relay-environment';
 import { characterFixture, createFixtureApi } from '../test/api-fixtures';
+import { useServerWorkflowSaving } from '../characters/use-server-workflow-saving';
 import { useWorkflowDraft } from './use-workflow-draft';
 
 it('sends the version it was opened with after a refresh brought a newer one', async () => {
@@ -18,7 +19,7 @@ it('sends the version it was opened with after a refresh brought a newer one', a
   const { result, rerender } = renderHook(
     ({ stateVersion }) =>
       useWorkflowDraft(
-        { characterId: 'character-1', stateVersion },
+        useServerWorkflowSaving('character-1', stateVersion, 'en'),
         { stepId: 'class', name: '', character, startValues: {} },
         'class',
         find,

@@ -11,19 +11,18 @@ import { type ChosenList, chosenLists, listAtRest } from '../features/chosen-lis
 import { reversedChanges, type SelectionChange } from '../features/list-selection';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
-import { useLocale } from '../i18n/locale-provider';
 import type { MutationQueue } from '../relay/use-mutation-queue';
 import type { LoadedRules } from '../rule-engine/rules-boundary';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { type RuleOptionSettings, useStepInputsOf } from '../workflows/step-inputs';
 import { ChangeChoiceDialog } from './change-choice-dialog';
 import { type AddedEntry, characterDraftOf } from './character-draft-of';
-import { useChangeCharacterChoicesMutation } from './use-change-character-choices-mutation';
+import type { ChoiceSaving } from './choice-saving';
 import { marksChoices, useOfferedChoices } from './use-changeable-choices';
 import { useListsName } from './use-lists-name';
 
 type ChoiceChangesProps = Pick<LoadedRules, 'pack' | 'pluginId' | 'api'> & {
-  characterId: string;
+  saving: ChoiceSaving;
   state: string | null | undefined;
   additions: readonly AddedEntry[];
   ruleOptions: RuleOptionSettings;
@@ -48,7 +47,7 @@ export function ChoiceChanges({
   pack,
   pluginId,
   api,
-  characterId,
+  saving,
   state,
   additions,
   ruleOptions,
@@ -58,8 +57,6 @@ export function ChoiceChanges({
   children,
 }: ChoiceChangesProps) {
   const { t } = useLingui();
-  const { locale } = useLocale();
-  const { execute } = useChangeCharacterChoicesMutation();
   const showUndo = useUndoToast();
   const showError = useErrorToast();
   const nameOf = useListsName(pack);
@@ -122,18 +119,7 @@ export function ChoiceChanges({
     let after: string | null | undefined;
     await enqueue(async () => {
       before = latestState.current;
-      const { changeCharacterChoices } = await execute({
-        input: {
-          id: characterId,
-          changes: selections.map(({ key, selection }) => ({
-            key,
-            selection: selection && JSON.stringify(selection),
-          })),
-          locale,
-        },
-        locale,
-      });
-      after = changeCharacterChoices.character?.state ?? before;
+      after = (await saving.change(selections)) ?? before;
       latestState.current = after;
     });
     return { before: choicesOf(before), after: choicesOf(after) };
@@ -168,7 +154,7 @@ export function ChoiceChanges({
           key={asked.openedAt}
           pack={pack}
           pluginId={pluginId}
-          characterId={characterId}
+          keptChoices={saving.keptChoices}
           character={character}
           ruleOptions={ruleOptions}
           lists={asked.lists}

@@ -1,24 +1,21 @@
-import { useLingui } from '@lingui/react/macro';
 import { ArrowUpRight, ListChecks } from 'lucide-react';
 import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
-import { Button, ButtonVariant } from '@lorewyrm/design-system';
 import {
   type CharacterDraft,
   type CharacterPlay,
   type DerivedStats,
-  meetsPrerequisite,
   type PluginPack,
   type Workflow,
 } from '@lorewyrm/plugin-api';
 
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';
-import { boundNumber } from '../character-sheet/bind-value';
 import { useLocalize } from '../rule-engine/use-localize';
 import type { characterFlows_character$key } from './__generated__/characterFlows_character.graphql';
 import { characterDraftOf } from './character-draft-of';
+import { FlowButtons, flowsOf, hasReachedNext } from './flow-buttons';
 import { useLockedOptions } from './use-locked-options';
 
 type CharacterFlowsProps = {
@@ -27,14 +24,6 @@ type CharacterFlowsProps = {
   isProcessing: boolean;
   onStart: (workflow: Workflow) => void;
 };
-
-function hasReachedNext(pack: PluginPack, character: CharacterDraft, stats: DerivedStats): boolean {
-  const fields = pack.sheet?.sections.flatMap((section) => section.fields) ?? [];
-  const experience = fields.find((field) => field.widget === 'experience');
-  const points = experience && boundNumber(experience.bind, { character, stats });
-  const next = experience && boundNumber(experience.max, { character, stats });
-  return typeof points === 'number' && typeof next === 'number' && next > 0 && points >= next;
-}
 
 function useCharacterFlows({ character: characterRef, pack }: Pick<CharacterFlowsProps, 'character' | 'pack'>) {
   const { id, state, play, additions, calculation, currentCampaign } = useFragment(
@@ -68,13 +57,7 @@ function useCharacterFlows({ character: characterRef, pack }: Pick<CharacterFlow
     () => (calculation ? (JSON.parse(calculation.stats) as DerivedStats) : { values: {} }),
     [calculation],
   );
-  const flows = useMemo(
-    () =>
-      (character ? (pack.workflows ?? []) : []).filter(
-        (workflow) => workflow.kind !== 'create' && (!workflow.when || meetsPrerequisite(workflow.when, character!)),
-      ),
-    [character, pack],
-  );
+  const flows = useMemo(() => flowsOf(pack, character), [character, pack]);
 
   return {
     flows,
@@ -107,20 +90,9 @@ export function CharacterFlowCommands({ onStart, ...props }: Omit<CharacterFlows
 }
 
 export function CharacterFlows({ isProcessing, onStart, ...props }: CharacterFlowsProps) {
-  const { t } = useLingui();
-  const localize = useLocalize();
   const { flows, isReady, isBlocked } = useCharacterFlows(props);
 
-  return flows.map((workflow) => (
-    <Button
-      key={workflow.id}
-      variant={workflow.kind === 'advance' && isReady ? ButtonVariant.Primary : undefined}
-      iconStart={workflow.kind === 'advance' ? <ArrowUpRight aria-hidden /> : undefined}
-      disabled={isProcessing || isBlocked(workflow)}
-      title={isBlocked(workflow) ? t`Locked until what is missing is open again, replaced or removed` : undefined}
-      onClick={() => onStart(workflow)}
-    >
-      {localize(workflow.label)}
-    </Button>
-  ));
+  return (
+    <FlowButtons flows={flows} isReady={isReady} isBlocked={isBlocked} isProcessing={isProcessing} onStart={onStart} />
+  );
 }

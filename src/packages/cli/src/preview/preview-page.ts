@@ -215,6 +215,11 @@ export async function openPage(browser: Browser, settings: PageSettings, initial
     show: async (view: { language: PictureLocale; picture: boolean }): Promise<void> =>
       void (await actions(`show(${JSON.stringify(view)})`)),
     output: () => actions('output()'),
+    // The workflow and step that the address of the page names, also when the report says it failed.
+    place: async (): Promise<{ workflow: string | null; step: string | null }> => {
+      const query = new URLSearchParams((await evaluate<string>('location.search')) ?? '');
+      return { workflow: query.get(parameters.workflow), step: query.get(parameters.step) };
+    },
     close: () => browser.send('Target.closeTarget', { targetId }),
   };
 }

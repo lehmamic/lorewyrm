@@ -64,9 +64,10 @@ async function failurePicture(page: PreviewPage, { file, shots }: Play): Promise
   }
 }
 
-function placeOf({ report }: Flow): string {
-  const workflow = report?.workflow;
-  return workflow ? `Step ${printable(workflow.step, 80)} of ${printable(workflow.id, 80)}` : 'On the sheet';
+// Why: the address names the step also when it never became ready.
+async function placeOf(page: PreviewPage): Promise<string> {
+  const { workflow, step } = await page.place().catch(() => ({ workflow: null, step: null }));
+  return workflow && step ? `Step ${printable(step, 80)} of ${printable(workflow, 80)}` : 'On the sheet';
 }
 
 async function run(page: PreviewPage, flow: Flow, input: Play): Promise<void> {
@@ -110,7 +111,7 @@ async function run(page: PreviewPage, flow: Flow, input: Play): Promise<void> {
     throw new Error(
       [
         `${displayPath(input.file)}:${at.line}: ${printable(at.text, 200)}`,
-        `  ${placeOf(flow)}`,
+        `  ${await placeOf(page)}`,
         `  ${printable((error as Error).message, 2000)}`,
         `  ${await failurePicture(page, input)}`,
       ].join('\n'),

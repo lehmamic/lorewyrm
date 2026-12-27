@@ -1,17 +1,20 @@
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, type ParseArgsOptionsConfig } from 'node:util';
+
+import type { ContentPack } from '@lorewyrm/plugin-api';
 
 import { inspectPackage } from './inspect/inspect-package.ts';
 import { checkOptions } from './pack/check-options.ts';
 import { requireValidContentPack } from './pack/content-pack-problems.ts';
-import { buildPlugin } from './plugin/build-plugin.ts';
+import { textWarnings } from './pack/text-warnings.ts';
+import { buildPlugin, pluginEntries } from './plugin/build-plugin.ts';
 import { devPlugin } from './plugin/dev-plugin.ts';
 import { releasePlugin } from './plugin/release-plugin.ts';
 import { testPlugin } from './plugin/test-plugin.ts';
 import { previewPlugin, screenshotOptions } from './preview/preview-plugin.ts';
-import { displayPath } from './read-json.ts';
+import { displayPath, readJson } from './read-json.ts';
 import { uploadPackage } from './upload/upload-package.ts';
 import { UsageError } from './usage-error.ts';
 
@@ -55,6 +58,7 @@ const commands: Record<string, Command> = {
       for (const folder of parse(args, {}, { min: 1 }).positionals) {
         const { id, version } = await buildPlugin(resolve(folder));
         console.log(`built ${id} ${version} in ${displayPath(resolve(folder, 'dist'))}`);
+        warn(textWarnings(pluginEntries(resolve(folder)), resolve(folder)));
       }
     },
   },
@@ -141,6 +145,7 @@ const commands: Record<string, Command> = {
       const directory = resolve(parse(args, {}, { min: 1, max: 1 }).positionals[0]!);
       requireValidContentPack(directory);
       console.log(`The content pack in ${displayPath(directory)} is valid.`);
+      warn(textWarnings(readJson<ContentPack>(join(directory, 'pack.json')).entries, directory));
       return Promise.resolve();
     },
   },
@@ -156,6 +161,12 @@ const commands: Record<string, Command> = {
     },
   },
 };
+
+function warn(warnings: string[]): void {
+  for (const warning of warnings) {
+    console.error(warning);
+  }
+}
 
 function parse<T extends ParseArgsOptionsConfig>(
   args: string[],

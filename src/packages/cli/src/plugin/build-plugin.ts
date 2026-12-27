@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 
 import { build } from 'esbuild';
 
-import { type ContentPack, packReferenceErrors, type PluginManifest } from '@lorewyrm/plugin-api';
+import { type ContentPack, type Entry, packReferenceErrors, type PluginManifest } from '@lorewyrm/plugin-api';
 import { hasDynamicImport } from '@lorewyrm/plugin-api/host';
 import { themeContrastErrors } from '@lorewyrm/plugin-api/theme';
 
@@ -23,14 +23,20 @@ function requireValid(definition: SchemaDefinition, data: unknown, file: string)
   }
 }
 
-function compendiumPacks(directory: string, system: string): string[] {
+function compendiumNames(directory: string): string[] {
   const root = join(directory, compendiumFolder);
   if (!existsSync(root)) {
     return [];
   }
-  const folders = readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory());
-  for (const { name } of folders) {
-    const folder = join(root, name);
+  return readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+}
+
+function compendiumPacks(directory: string, system: string): string[] {
+  const names = compendiumNames(directory);
+  for (const name of names) {
+    const folder = join(directory, compendiumFolder, name);
     requireValidContentPack(folder);
     const { manifest } = readJson<ContentPack>(join(folder, 'pack.json'));
     if (manifest.id !== name) {
@@ -44,7 +50,7 @@ function compendiumPacks(directory: string, system: string): string[] {
       throw new Error(`${displayPath(folder)}: a plugin contains no books (${books.join(', ')}).`);
     }
   }
-  return folders.map((entry) => entry.name);
+  return names;
 }
 
 function compendiumEntries(directory: string, packs: readonly string[]): EntryPack[] {
@@ -52,6 +58,15 @@ function compendiumEntries(directory: string, packs: readonly string[]): EntryPa
     name: `${compendiumFolder}/${name}`,
     entries: readJson<ContentPack>(join(directory, compendiumFolder, name, 'pack.json')).entries,
   }));
+}
+
+// Why: the app shows an entry of the compendium instead of the one of pack.json with the same id.
+export function pluginEntries(directory: string): Entry[] {
+  const all = [
+    ...readPluginPack(directory).entries,
+    ...compendiumEntries(directory, compendiumNames(directory)).flatMap((pack) => pack.entries),
+  ];
+  return [...new Map(all.map((entry) => [entry.id, entry])).values()];
 }
 
 function setPackPrerelease(file: string, prerelease: string): void {

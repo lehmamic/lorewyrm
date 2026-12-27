@@ -12,6 +12,8 @@ import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { PluginPack } from '@lorewyrm/plugin-api';
+
 import { copyOfMausritter, editJson, mausritterPack } from '../test/fixtures.ts';
 import { buildPlugin } from './build-plugin.ts';
 
@@ -40,6 +42,43 @@ describe('buildPlugin', () => {
       'system.js',
     ]);
     expect(readFileSync(join(plugin, 'dist/system.js'), 'utf8')).toContain('definePlugin(__plugin.default);');
+  });
+
+  it('takes a short text of an option and short texts on paper, but none longer than 300 characters', async () => {
+    const plugin = copyOfMausritter();
+    const file = join(plugin, 'pack.json');
+    const option = (length: number) =>
+      editJson<PluginPack>(file, (pack) => {
+        const summary = { en: 'x'.repeat(length) };
+        pack.entries[0]!.choices = [{ id: 'mood', type: 'pick', count: 1, options: [{ id: 'calm', summary }] }];
+        pack.sheet = {
+          ...pack.sheet!,
+          print: {
+            pages: [
+              {
+                width: 600,
+                height: 800,
+                blocks: [
+                  {
+                    id: 'gear',
+                    x: 0,
+                    y: 0,
+                    width: 600,
+                    height: 100,
+                    parts: [{ kind: 'entries', bind: 'entries:item', summaries: true }],
+                  },
+                ],
+              },
+            ],
+          },
+        };
+      });
+
+    option(300);
+    await expect(buildPlugin(plugin)).resolves.toMatchObject({ id: 'mausritter' });
+
+    option(301);
+    await expect(buildPlugin(plugin)).rejects.toThrow('/choices/0/options/0/summary/en');
   });
 
   it('writes the same bytes from every current folder', async () => {

@@ -47,11 +47,27 @@ describe('content packs', () => {
     const marked = copyOf('dnd-2024-sample', (pack) => {
       delete (pack.entries[0]!['name'] as Record<string, string>)['de'];
       delete (pack.entries[0]!['description'] as Record<string, string>)['de'];
+      delete (pack.entries[0]!['summary'] as Record<string, string>)['de'];
       pack.entries[0]!['untranslated'] = ['de'];
     });
 
     expect(contentPackProblems(missing)).toEqual(['dnd-2024:spell:ember-dart: the name has no de text']);
     expect(contentPackProblems(marked)).toEqual([]);
+  });
+
+  it('rejects a summary in a missing language and one longer than 300 characters', () => {
+    const summaryOf = (summary: Record<string, string>) =>
+      copyOf('dnd-2024-sample', (pack) => {
+        pack.entries[0]!['summary'] = summary;
+      });
+
+    expect(contentPackProblems(summaryOf({ en: 'A dart.' }))).toEqual([
+      'dnd-2024:spell:ember-dart: the summary has no de text',
+    ]);
+    expect(contentPackProblems(summaryOf({ en: 'x'.repeat(300), de: 'x'.repeat(300) }))).toEqual([]);
+    expect(contentPackProblems(summaryOf({ en: 'x'.repeat(301), de: 'x' }))).toEqual([
+      expect.stringContaining('/entries/0/summary/en'),
+    ]);
   });
 
   it('rejects undeclared sources, missing images and duplicate ids', () => {

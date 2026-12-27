@@ -180,6 +180,7 @@ function missingLanguage(entry: Entry, language: string): string[] {
   return [
     ...(missing(entry.name) ? [`${entry.id}: the name has no ${language} text`] : []),
     ...(missing(entry.description) ? [`${entry.id}: the description has no ${language} text`] : []),
+    ...(missing(entry.summary) ? [`${entry.id}: the summary has no ${language} text`] : []),
   ];
 }
 

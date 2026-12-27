@@ -22,6 +22,9 @@ npx lorewyrm --help
 | `lorewyrm inspect <folder\|zip> [options]` | Writes an HTML report of what a plugin or a pack contains and what is missing |
 | `lorewyrm upload <folder\|zip> [--target local\|production] [--dry-run]` | Checks a plugin or a pack and uploads it. `local` is the default target, a dry run writes nothing |
 
+`plugin build` and `pack validate` warn on stderr about entries without a description and about entries without a `summary`, the short text of
+popovers, lists and print. Warnings do not change the exit code.
+
 A failed command prints the reason and ends with exit code 1. So does a dry run of a plugin whose [trial migration](#trial-migration) failed.
 
 `plugin test`, `plugin release`, `plugin dev` and `inspect` (only for a plugin) run the code of the plugin with your rights. Use them only for code you trust.
@@ -160,7 +163,7 @@ npx lorewyrm inspect . --compare production@1.2.0
 
 The report shows the entries per type with source and languages, what an entry grants per level and what belongs to it, for a plugin also
 its golden cases, workflows, sheet and values. **Gaps** are errors: an invalid entry, an unknown id, a choice without entries, a missing
-translation. **Hints** may be on purpose: no description, `untranslated`, an entry nothing leads to, a class without spells. The command
+translation. **Hints** may be on purpose: no description, no `summary`, `untranslated`, an entry nothing leads to, a class without spells. The command
 ends with exit code 0 also with gaps; `plugin build` and `pack validate` are the checks. The HTML may change in every version.
 
 An entry belongs to another one when a key in its `data` is named like an entry type (`class` or `classes`) and holds ids or slugs of that type.

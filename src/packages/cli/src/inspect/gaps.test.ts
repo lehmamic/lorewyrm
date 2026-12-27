@@ -85,11 +85,15 @@ describe('findGaps', () => {
         entry('test:spell:a', { name: { en: 'A' } }),
         entry('test:spell:b', { description: { en: 'B' }, untranslated: ['de'] }),
         entry('test:spell:c', { description: undefined }),
+        entry('test:spell:d', { summary: undefined }),
+        entry('test:spell:e', { summary: { en: 'Short.' } }),
       ]),
     ).toEqual([
       'missing-translation test:spell:a',
       'hint untranslated test:spell:b',
       'hint missing-description test:spell:c',
+      'hint missing-summary test:spell:d',
+      'missing-translation test:spell:e',
     ]);
   });
 

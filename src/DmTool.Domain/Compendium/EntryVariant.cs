@@ -1,3 +1,3 @@
 namespace DmTool.Domain.Compendium;
 
-public sealed record EntryVariant(string Source, SourceKind Kind, LocalizedText? Name, LocalizedText Description);
+public sealed record EntryVariant(string Source, SourceKind Kind, LocalizedText? Name, LocalizedText Description, LocalizedText? Summary = null);

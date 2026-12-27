@@ -13,6 +13,7 @@ internal static partial class EntryTexts
     [
         .. layer.Variants.Select(variant => variant.Name).Prepend(layer.Name)
             .Concat(layer.Variants.Select(variant => variant.Description).Prepend(layer.Description))
+            .Concat(layer.Variants.Select(variant => variant.Summary).Prepend(layer.Summary))
             .OfType<LocalizedText>()
             .SelectMany(text => text.Texts.Values),
         .. layer.Tags.Concat(StringsOf(layer.Rules)).Where(text => !Identifier().IsMatch(text)),

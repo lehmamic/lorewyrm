@@ -17,6 +17,7 @@ internal static partial class CompendiumMapper
         var reading = entry.Read(access);
         var name = reading.Name.Resolve(locale, reading.OriginalLanguage);
         var description = reading.Description?.Resolve(locale, reading.OriginalLanguage);
+        var summary = reading.Summary?.Resolve(locale, reading.OriginalLanguage);
 
         return new CompendiumEntryResponse(
             reading.Id.Value,
@@ -27,6 +28,8 @@ internal static partial class CompendiumMapper
             name.Text,
             description?.Text,
             description?.Language ?? name.Language,
+            summary?.Text,
+            summary?.Language,
             reading.Restricted,
             entry.IsRemoved,
             reading.TextSource,

@@ -134,6 +134,30 @@ public sealed class CompendiumEntryTests
     }
 
     [Fact]
+    public void TheSummaryFollowsTheLayerThatIsRead()
+    {
+        var entry = Layered(Dart, SrdLayer(summary: Text("Open short.")), Layer(summary: Text("Book short.")));
+
+        Assert.Equal("Book short.", entry.Read(WithBook).Summary!.Texts["en"]);
+        Assert.Equal("Open short.", entry.Read(SourceAccess.OnlyOpen).Summary!.Texts["en"]);
+    }
+
+    [Fact]
+    public void AClosedBookShowsNoSummary() =>
+        Assert.Null(Entry(summary: Text("Book short.")).Read(SourceAccess.OnlyOpen).Summary);
+
+    [Fact]
+    public void AVariantShowsOnlyItsOwnSummary()
+    {
+        var without = Entry(variants: [SrdVariant], summary: Text("Book short."));
+        var with = Entry(variants: [SrdVariant with { Summary = Text("Open short.") }], summary: Text("Book short."));
+
+        Assert.Null(without.Read(SourceAccess.OnlyOpen).Summary);
+        Assert.Equal("Open short.", with.Read(SourceAccess.OnlyOpen).Summary!.Texts["en"]);
+        Assert.Equal("Book short.", with.Read(WithBook).Summary!.Texts["en"]);
+    }
+
+    [Fact]
     public void TheSourcesNameTheShownLayerFirstAndThenTheOthersOnce()
     {
         var entry = Layered(

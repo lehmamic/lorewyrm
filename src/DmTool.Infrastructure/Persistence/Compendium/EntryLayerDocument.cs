@@ -29,7 +29,8 @@ internal sealed record EntryLayerDocument(
     string ContentHash,
     Instant? RemovedAt,
     Instant? RetiredAt = null,
-    [property: BsonIgnoreIfNull] List<string>? Replaces = null)
+    [property: BsonIgnoreIfNull] List<string>? Replaces = null,
+    [property: BsonIgnoreIfNull] Dictionary<string, string>? Summary = null)
 {
     public static EntryLayerDocument From(EntryLayer layer) =>
         new(
@@ -57,7 +58,8 @@ internal sealed record EntryLayerDocument(
             layer.ContentHash,
             layer.RemovedAt,
             layer.RetiredAt,
-            layer.Replaces.Count == 0 ? null : [.. layer.Replaces.Select(replaced => replaced.Value)]);
+            layer.Replaces.Count == 0 ? null : [.. layer.Replaces.Select(replaced => replaced.Value)],
+            LocalizedTexts.ToDocument(layer.Summary));
 
     public EntryLayer ToLayer() =>
         new(
@@ -79,6 +81,7 @@ internal sealed record EntryLayerDocument(
             RemovedAt,
             RetiredAt)
         {
+            Summary = LocalizedTexts.FromDocument(Summary),
             Replaces = [.. (Replaces ?? []).Select(CompendiumEntryId.From)],
         };
 }

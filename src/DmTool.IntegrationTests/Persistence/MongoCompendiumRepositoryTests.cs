@@ -93,12 +93,31 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     }
 
     [Fact]
+    public async Task ADocumentWithoutSummariesHasNoFieldAndStillReads()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoCompendiumRepository(database);
+        var entry = Entry(variants: [new EntryVariant(Srd, SourceKind.Srd, null, Text("Open."))]);
+        await repository.SaveAsync([entry], Token);
+
+        var stored = await database.GetCollection<BsonDocument>(CompendiumEntryDocument.CollectionName)
+            .Find(new BsonDocument()).SingleAsync(Token);
+        var loaded = Assert.Single(await repository.FindByIdsAsync([entry.Id], Token));
+
+        var layer = stored["layers"][0].AsBsonDocument;
+        Assert.False(layer.Contains("summary"));
+        Assert.False(layer["variants"][0].AsBsonDocument.Contains("summary"));
+        Assert.Equal((null, null), (loaded.MainLayer.Summary, Assert.Single(loaded.MainLayer.Variants).Summary));
+    }
+
+    [Fact]
     public async Task StoresAndLoadsAnEntryWithAllItsParts()
     {
         var (repository, _) = await CreateAsync();
         var entry = Entry(
             sources: [new EntrySource(Book, SourceKind.Book, 12), new EntrySource(Srd, SourceKind.Srd, null)],
-            variants: [new EntryVariant(Srd, SourceKind.Srd, Text("Ember Dart"), Text("Open.", "Offen."))],
+            variants: [new EntryVariant(Srd, SourceKind.Srd, Text("Ember Dart"), Text("Open.", "Offen."), Text("Short.", "Kurz."))],
+            summary: Text("Book short.", "Buch kurz."),
             tags: ["evocation"],
             image: Image(),
             prerequisites: """{"value":"int","min":13}""");
@@ -111,6 +130,8 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
         Assert.Equal(expected.Description!.Texts, actual.Description!.Texts);
         Assert.Equal(expected.Sources, actual.Sources);
         Assert.Equal("Offen.", Assert.Single(actual.Variants).Description.Texts["de"]);
+        Assert.Equal("Kurz.", Assert.Single(actual.Variants).Summary!.Texts["de"]);
+        Assert.Equal(expected.Summary!.Texts, actual.Summary!.Texts);
         Assert.Equal(expected.Image!.ImageId, actual.Image!.ImageId);
         Assert.Equal(expected.Image.Alt!.Texts, actual.Image.Alt!.Texts);
         Assert.Equal(expected.Rules, actual.Rules);

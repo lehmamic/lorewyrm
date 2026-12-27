@@ -11,6 +11,7 @@
         "de": "Eine Laterne, die Geflüster wiederholt.",
         "fr": " "
       },
+      "summary": { "en": "Repeats whispers.", "de": "Wiederholt Geflüster.", "fr": " " },
       "tags": ["light", "wondrous"],
       "params": { "rating": { "min": 1, "max": 3, "default": 1 } },
       "capacity": { "size": 2, "slots": [{ "id": "wick", "size": 1 }] },
@@ -22,7 +23,12 @@
       "prerequisites": { "value": "wisdom", "min": 12 },
       "sources": [{ "source": "open-rules", "page": 7 }, { "source": "other-rules" }],
       "variants": [
-        { "source": "other-rules", "name": { "en": "Murmur Lamp" }, "description": { "en": "A lamp that murmurs." } }
+        {
+          "source": "other-rules",
+          "name": { "en": "Murmur Lamp" },
+          "description": { "en": "A lamp that murmurs." },
+          "summary": { "en": "Murmurs." }
+        }
       ],
       "image": { "file": "cave-toad.png", "alt": { "en": "A lantern", "de": "Eine Laterne" }, "credit": "Invented" },
       "untranslated": ["fr"],
@@ -33,6 +39,7 @@
       "type": "item",
       "name": { "en": "Echo Lantern", "de": "Echolaterne" },
       "description": { "en": "A lantern that repeats whispers.", "de": "Eine Laterne, die Geflüster wiederholt." },
+      "summary": { "en": "Repeats whispers.", "de": "Wiederholt Geflüster." },
       "tags": ["light", "wondrous"],
       "data": { "weight": 2, "fuel": ["oil", "wax"] },
       "choices": [{ "id": "hum", "type": "pick", "count": 1, "options": [{ "id": "low" }, { "id": "high" }] }],
@@ -80,6 +87,7 @@
       "type": "item",
       "name": { "en": "Reed Flute", "de": "Schilfflöte" },
       "description": { "en": "Base wording.", "de": "Grundtext." },
+      "summary": { "en": "Base short text.", "de": "Grundkurztext." },
       "sources": [{ "source": "open-rules" }, { "source": "other-rules" }],
       "variants": [{ "source": "open-rules", "description": { "en": "Open wording.", "de": "Offener Text." } }]
     },
@@ -101,7 +109,8 @@
         {
           "source": "open-rules",
           "name": { "en": "Green Cloak", "de": "Grüner Umhang" },
-          "description": { "en": "Open cloak.", "de": "Offener Umhang." }
+          "description": { "en": "Open cloak.", "de": "Offener Umhang." },
+          "summary": { "en": "A cloak.", "de": "Ein Umhang." }
         }
       ]
     },
@@ -109,7 +118,8 @@
       "id": "dnd-2024:item:moss-cloak",
       "type": "item",
       "name": { "en": "Green Cloak", "de": "Grüner Umhang" },
-      "description": { "en": "Open cloak.", "de": "Offener Umhang." }
+      "description": { "en": "Open cloak.", "de": "Offener Umhang." },
+      "summary": { "en": "A cloak.", "de": "Ein Umhang." }
     }
   },
   {
@@ -118,15 +128,22 @@
       "id": "dnd-2024:item:tin-whistle",
       "type": "item",
       "name": { "en": "Tin Whistle", "de": "Blechpfeife" },
+      "summary": { "en": "A whistle.", "de": "Eine Pfeife." },
       "sources": [{ "source": "open-rules" }],
       "variants": [
-        { "source": "other-rules", "name": { "en": "Steel Whistle" }, "description": { "en": "Other wording." } }
+        {
+          "source": "other-rules",
+          "name": { "en": "Steel Whistle" },
+          "description": { "en": "Other wording." },
+          "summary": { "en": "Other short text." }
+        }
       ]
     },
     "expected": {
       "id": "dnd-2024:item:tin-whistle",
       "type": "item",
-      "name": { "en": "Tin Whistle", "de": "Blechpfeife" }
+      "name": { "en": "Tin Whistle", "de": "Blechpfeife" },
+      "summary": { "en": "A whistle.", "de": "Eine Pfeife." }
     }
   }
 ]

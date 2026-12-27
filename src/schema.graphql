@@ -978,6 +978,10 @@ type CompendiumEntry {
   name: String!
   description: String
   language: String!
+  "The short text of the entry, plain text. Null without one, or for an entry the reader may not read."
+  summary: String
+  "The language of the summary, which can differ from the one of the description."
+  summaryLanguage: String
   restricted: Boolean!
   removed: Boolean!
   textSource: String

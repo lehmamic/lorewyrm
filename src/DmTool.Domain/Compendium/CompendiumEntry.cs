@@ -106,7 +106,10 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
             layer.Rules,
             layer.Facets,
             OpensImage(layer, access) ? layer.Image : null,
-            layer.SchemaVersion);
+            layer.SchemaVersion)
+        {
+            Summary = view.Summary,
+        };
     }
 
     public bool ShowsImage(ImageId imageId, SourceAccess access) =>

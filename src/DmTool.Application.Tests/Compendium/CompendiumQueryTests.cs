@@ -172,6 +172,20 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task NamesTheLanguageOfTheSummaryApartFromTheOneOfTheDescription()
+    {
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry(
+            "dnd-2024:spell:moth-light",
+            description: CompendiumEntryFactory.Text("Open text."),
+            summary: CompendiumEntryFactory.Text("Short.", "Kurz.")));
+        _context.SourceAccess.UnlockedBooks.Add(CompendiumEntryFactory.Book);
+
+        var light = (await ByIdsIn("de", "dnd-2024:spell:moth-light")).Single();
+
+        Assert.Equal(("Open text.", "en", "Kurz.", "de"), (light.Description, light.Language, light.Summary, light.SummaryLanguage));
+    }
+
+    [Fact]
     public async Task ReportsTheUnmetPrerequisites()
     {
         _context.SourceAccess.UnlockedBooks.Add("sample-book");

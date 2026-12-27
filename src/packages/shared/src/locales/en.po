@@ -1505,7 +1505,7 @@ msgstr "Click a linked name in a text to see it here."
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/characters/character-images-dialog.tsx
-#: src/packages/shared/src/characters/choice-dialog.tsx
+#: src/packages/shared/src/characters/choice-dialog-frame.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx

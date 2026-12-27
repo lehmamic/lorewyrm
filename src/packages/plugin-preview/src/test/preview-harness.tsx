@@ -13,6 +13,7 @@ import type { LoadedPackage, PluginProblem, PreviewCharacter, PreviewState, Prev
 
 const directories = {
   mausritter: 'src/packages/plugin-api/fixtures/plugins/mausritter',
+  'lantern-guild': 'src/packages/plugin-api/fixtures/plugins/lantern-guild',
   'cinder-watch': 'src/packages/plugin-api/fixtures/plugins/cinder-watch',
   'dnd-2024': 'src/systems/dnd-2024',
   'shadowrun-6': 'src/packages/plugin-api/fixtures/plugins/shadowrun-6',
@@ -62,7 +63,7 @@ export function nodePluginHost(overrides: Partial<PluginHost> = {}): PluginHost 
     resolveRoll: (pluginId, request, seed, options) => call(pluginId, 'resolveRoll', request, seed, options?.locale),
     describeRolls: (pluginId, request, options) => call(pluginId, 'describeRolls', request, 0, options?.locale),
     migrate: (pluginId, request, options) => call(pluginId, 'migrate', request, 0, options?.locale),
-    describeOptions: unused,
+    describeOptions: (pluginId, request, options) => call(pluginId, 'describeOptions', request, 0, options?.locale),
     validateChoices: unused,
     difficulty: unused,
     options: (pluginId, request, options) => call(pluginId, 'options', request, 0, options?.locale),

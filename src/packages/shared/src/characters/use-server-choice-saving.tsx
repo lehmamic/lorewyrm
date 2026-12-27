@@ -4,6 +4,7 @@ import { graphql } from 'react-relay';
 import { useLocale } from '../i18n/locale-provider';
 import { useFreshQuery } from '../relay/use-fresh-query';
 import type { useServerChoiceSavingKeptQuery } from './__generated__/useServerChoiceSavingKeptQuery.graphql';
+import { DialogQueryBoundary } from './choice-dialog';
 import type { ChoiceSaving } from './choice-saving';
 import { useChangeCharacterChoicesMutation } from './use-change-character-choices-mutation';
 
@@ -51,7 +52,9 @@ export function useServerChoiceSaving(characterId: string): ChoiceSaving {
         return changeCharacterChoices.character?.state;
       },
       keptChoices: (openedAt, render) => (
-        <ServerKeptChoices characterId={characterId} openedAt={openedAt} render={render} />
+        <DialogQueryBoundary>
+          <ServerKeptChoices characterId={characterId} openedAt={openedAt} render={render} />
+        </DialogQueryBoundary>
       ),
     }),
     [characterId, execute, locale],

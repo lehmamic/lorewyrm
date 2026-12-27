@@ -48,7 +48,7 @@ import { ChoiceHint } from '../workflows/choices/choice-field.styled';
 import { type RuleOptionSettings, StepInputsProvider, useStepInputs, useStepInputsOf } from '../workflows/step-inputs';
 import type { WorkflowDraftState } from '../workflows/workflow-draft';
 import { ChangeChoiceContent, ChangeChoiceList, ChangeFollowUp } from './change-choice-dialog.styled';
-import { ChoiceDialog } from './choice-dialog';
+import { ChoiceDialogFrame } from './choice-dialog-frame';
 import { ChoiceForm } from './choice-dialog.styled';
 import type { ChoiceSaving } from './choice-saving';
 import { DialogDetails } from './dialog-details';
@@ -309,7 +309,7 @@ export function ChangeChoiceDialog(props: ChangeChoiceDialogProps) {
   const name = nameOf(props.lists);
 
   return (
-    <ChoiceDialog
+    <ChoiceDialogFrame
       title={t`Change ${name}`}
       description={description}
       size={DialogSize.Large}
@@ -321,6 +321,6 @@ export function ChangeChoiceDialog(props: ChangeChoiceDialogProps) {
           <KeptChoicesForm {...props} kept={kept} />
         ))}
       </DialogDetails>
-    </ChoiceDialog>
+    </ChoiceDialogFrame>
   );
 }

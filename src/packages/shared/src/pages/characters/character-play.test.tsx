@@ -502,7 +502,7 @@ describe('Playing a character', () => {
 
     await user.click(await screen.findByRole('tab', { name: 'Inventory' }));
 
-    const item = (await screen.findByText('Adamantine Armor')).closest('li')!;
+    const item = (await screen.findByText('Adamantine Armor')).closest('tr')!;
     expect(within(item).getByText('Uncommon')).toBeInTheDocument();
     expect(within(item).getByRole('button', { name: 'Remove Adamantine Armor' })).toBeInTheDocument();
     expect(screen.getAllByText('Uncommon')).toHaveLength(1);
@@ -513,9 +513,8 @@ describe('Playing a character', () => {
     const { user, characters } = setUp();
 
     await user.click(await screen.findByRole('tab', { name: 'Inventory' }));
-    await user.click(screen.getByRole('button', { name: 'Add an item' }));
-    await user.keyboard('Lucky coin');
-    await user.click(await screen.findByRole('option', { name: /Lucky coin/ }));
+    await user.type(screen.getByRole('textbox', { name: 'Name of your own item' }), 'Lucky coin');
+    await user.click(screen.getByRole('button', { name: 'Add your own item' }));
 
     expect(await screen.findByText('Lucky coin')).toBeInTheDocument();
     await waitFor(() => expect(characters[0]!.play).toContain('"own-1":{"name":"Lucky coin","quantity":1}'));

@@ -8,24 +8,64 @@ type SharedColumnsOptions = {
   titles: Record<EntryColumnId, string>;
   rows: readonly EntryTableRow[];
   text: (value: string) => string;
+  titlesOf?: (row: EntryTableRow) => readonly string[];
+  originOf?: (row: EntryTableRow) => string;
 };
 
-type Size = { least: number; full: number };
+type Size = { word: number; full: number };
 
-const emPerCharacter = 0.55;
-const cellGap = 2;
-const buttonFrame = 6.5;
-const joiner = 3.5;
-const star = 3.5;
-const kept = 14;
-const originLength = 26;
+// Why: widths in em of the font of the app in semibold, rounded up, so that no word is wider than its estimate.
+const characterWidths: readonly [characters: string, em: number][] = [
+  [' ', 0.2],
+  ["ijlIrft,.·():;|'", 0.4],
+  ['aäcehknoösuüvxyzßEFJLPRSTXYZ123456789-+–/', 0.65],
+  ['mwCGMOÖQ', 0.92],
+  ['W%&—', 1.02],
+];
+const otherCharacter = 0.75;
+const widthOfCharacter = new Map(
+  characterWidths.flatMap(([characters, em]) => [...characters].map((character) => [character, em] as const)),
+);
+
+const tableFontSize = 13;
+const smallFont = 12 / tableFontSize;
+const inEm = (pixels: number) => pixels / tableFontSize;
+const cellPadding = inEm(16);
+const buttonFrame = inEm(44);
+const markFrame = inEm(20);
+const longestMark = inEm(86);
+const joiner = inEm(25);
+const star = inEm(20);
+const originWidth = 12;
 const longestNotes = 40;
+const shortText = 7.7;
+const narrowestTable = inEm(740);
+const step = 0.25;
 
 const longest = (sizes: readonly number[]) => Math.max(0, ...sizes);
+const sum = (sizes: readonly number[]) => sizes.reduce((total, size) => total + size, 0);
 
-function sizeOf(texts: readonly string[], extra = 0): Size {
-  const full = longest(texts.map(({ length }) => length)) + extra;
-  return { least: Math.min(kept, full), full };
+const textWidth = (text: string) =>
+  sum([...text].map((character) => widthOfCharacter.get(character) ?? otherCharacter));
+const breakingSpaces = /[^\S\u00a0\u202f]+/;
+const wordWidth = (text: string) => longest(text.split(breakingSpaces).map(textWidth));
+
+const sizeOf = (texts: readonly string[]): Size => ({
+  word: longest(texts.map(wordWidth)),
+  full: longest(texts.map(textWidth)),
+});
+
+function hitSize({ roll }: EntryTableRow['checks'][number], text: (value: string) => string): Size {
+  const isSave = roll.type === 'save';
+  const value = text(rollValue(isSave ? { ...roll, modifier: undefined } : roll));
+  const mark = roll.circumstance
+    ? Math.min(longestMark, markFrame + textWidth(roll.circumstance.short) * smallFont)
+    : 0;
+  if (isSave) {
+    return { word: wordWidth(value) + mark, full: textWidth(value) + mark };
+  }
+  const button = textWidth(value) * smallFont + buttonFrame + mark;
+  return { word: button, full: button };
 }
 
 function effectSize(rows: readonly EntryTableRow[], text: (value: string) => string): Size {
@@ -34,59 +74,78 @@ function effectSize(rows: readonly EntryTableRow[], text: (value: string) => str
       checks.length === 1 ? [[...checks[0]!.damage, ...damage]] : [...checks.map((check) => check.damage), damage];
     return lines.map((line) =>
       line.map((roll, index) => ({
-        button: text(roll.text).length + buttonFrame,
+        button: textWidth(text(roll.text)) * smallFont + buttonFrame,
         joined: index > 0 ? joiner : 0,
-        note: roll.label && roll.label !== name ? text(roll.label) : '',
+        note: roll.label && roll.label !== name ? ` ${text(roll.label)}` : '',
       })),
     );
   });
   return {
-    least: longest(
-      parts
-        .flat()
-        .flatMap(({ button, joined, note }) => [joined + button, ...note.split(/\s+/).map((word) => word.length)]),
-    ),
+    word: longest(parts.flat().flatMap(({ button, joined, note }) => [joined + button, wordWidth(note) * smallFont])),
     full: longest(
-      parts.map((line) =>
-        line.reduce((sum, { button, note }) => sum + button + (note ? note.length + 1 : 0) + joiner, 0),
-      ),
+      parts.map((line) => sum(line.map(({ button, note }) => button + textWidth(note) * smallFont + joiner))),
     ),
   };
 }
 
+function leastWidths(columns: readonly (Size & { title: number })[]): number[] {
+  const widths = (text: number, word: number) =>
+    columns.map((size) => Math.max(size.title, Math.min(text, size.full), Math.min(word, size.word)) + cellPadding);
+  const isTooWide = (sizes: readonly number[]) => sum(sizes) > narrowestTable;
+
+  let text = shortText;
+  let word = longest(columns.map((size) => size.word));
+  while (text > 0 && isTooWide(widths(text, word))) {
+    text -= step;
+  }
+  while (word > 0 && isTooWide(widths(text, word))) {
+    word -= step;
+  }
+  return widths(text, word);
+}
+
 // Why: every group is a table of its own, so the columns only line up when all get the same tracks.
-export function sharedColumns({ columns, titles, rows, text }: SharedColumnsOptions): {
+export function sharedColumns({
+  columns,
+  titles,
+  rows,
+  text,
+  titlesOf = () => [],
+  originOf = () => '',
+}: SharedColumnsOptions): {
   tracks: string;
   width: string;
 } {
   const texts = (values: readonly (string | null)[]) =>
     values.flatMap((value) => (value === null ? [] : [text(value)]));
-  const checks = rows.flatMap((row) => row.checks.map(({ roll }) => roll));
-  const hits = checks.map((roll) => text(rollValue(roll.type === 'save' ? { ...roll, modifier: undefined } : roll)));
+  const hits = rows.flatMap((row) => row.checks.map((check) => hitSize(check, text)));
   const notes = rows.map(({ properties, marks }) =>
-    [...texts([properties]), ...texts(marks.map(({ label }) => label))].join(', '),
+    [...(properties === null ? [] : [properties]), ...texts(marks.map(({ label }) => label))].join(', '),
   );
-  const names = rows.map(({ name, marks }) => ({ name: text(name), stars: marks.length * star }));
+  const rowTitles = sizeOf(rows.flatMap(titlesOf));
   const content: Record<EntryColumnId, Size> = {
     name: {
-      least: kept,
-      full: longest([originLength, ...names.map(({ name, stars }) => name.length + stars)]),
+      word: longest([
+        rowTitles.word,
+        ...rows.flatMap((row) => [wordWidth(text(row.name)), wordWidth(originOf(row)) * smallFont]),
+      ]),
+      full: longest([
+        originWidth,
+        rowTitles.full,
+        ...rows.map(({ name, marks }) => textWidth(text(name)) + marks.length * star),
+      ]),
     },
     time: sizeOf(texts(rows.map(({ time }) => time))),
     range: sizeOf(texts(rows.map(({ range }) => range))),
-    hit: sizeOf(hits, checks.some(({ type }) => type !== 'save') ? buttonFrame / 4 : 0),
+    hit: { word: longest(hits.map(({ word }) => word)), full: longest(hits.map(({ full }) => full)) },
     damage: effectSize(rows, text),
-    properties: sizeOf(notes.map((one) => one.slice(0, longestNotes))),
+    properties: { word: sizeOf(notes).word, full: sizeOf(notes.map((one) => one.slice(0, longestNotes))).full },
   };
-  const sizes = columns.map((column): Size => {
-    const title = sizeOf([titles[column]]);
-    return {
-      least: Math.max(title.least, content[column].least) + cellGap,
-      full: Math.max(title.full, content[column].full) + cellGap,
-    };
-  });
+  const sizes = columns.map((column) => ({ ...content[column], title: textWidth(titles[column]) * smallFont }));
+  const least = leastWidths(sizes);
+  const full = sizes.map((size) => Math.max(size.title, size.full) + cellPadding);
   return {
-    tracks: sizes.map(({ least, full }) => `minmax(${least * emPerCharacter}em, ${full}fr)`).join(' '),
-    width: `${sizes.reduce((sum, { full }) => sum + full, 0) * emPerCharacter}em`,
+    tracks: full.map((width, index) => `minmax(${least[index]!.toFixed(3)}em, ${width.toFixed(3)}fr)`).join(' '),
+    width: `${sum(full).toFixed(3)}em`,
   };
 }

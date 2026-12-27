@@ -29,20 +29,25 @@ export function EntryTableWidget(props: WidgetProps) {
   const { entryFilter, onEntryFilterChange, isPrinting, level, tableLists } = useSheetFeatures();
   const groups = entryTableGroups(field, props, {
     localize,
+    measure: (text) => measures.text(text),
     isLocked,
     valuesOf: (entry) => viewOf(entry.type, pack.entryViews?.[entry.type], entry.data),
   });
   const rows = groups.flatMap((group) => group.rows);
   const roles = new Map(shownEntries(field, props).map((one) => [one.id, one.roles ?? []]));
 
-  const originOf = ({ id }: EntryTableRow) => {
+  const originTextOf = ({ id }: EntryTableRow) => {
     const origin = originOfEntry(id);
     const words = [...new Set(roles.get(id))].flatMap((role) => {
       const word = field.roleLabels?.[role];
       return word ? [localize(word)] : [];
     });
-    const text = [origin?.from, origin?.detail, ...words].filter(Boolean).join(' · ');
-    const addition = findAddition(id);
+    return [origin?.from, origin?.detail, ...words].filter(Boolean).join(' · ');
+  };
+
+  const originOf = (row: EntryTableRow) => {
+    const text = originTextOf(row);
+    const addition = findAddition(row.id);
     if (!text && !addition) {
       return null;
     }
@@ -75,6 +80,7 @@ export function EntryTableWidget(props: WidgetProps) {
             actions={shown}
             fieldRows={rows}
             originOf={originOf}
+            originTextOf={originTextOf}
             pack={pack}
             values={data.stats.values}
           />

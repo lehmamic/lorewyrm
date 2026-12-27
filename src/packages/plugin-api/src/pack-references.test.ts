@@ -6,6 +6,7 @@ import type {
   Choice,
   Entry,
   EntryViewBadge,
+  EntryViewFact,
   HeaderBlock,
   HeaderColumn,
   PickChoice,
@@ -423,6 +424,29 @@ describe('packReferenceErrors', () => {
       "fact 'parts' of the view of 'spell' needs the format flags and flags together",
       "fact 'marks' of the view of 'spell' needs the format flags and flags together",
     ]);
+  });
+
+  it('names a group that is declared twice and a price and currencies without each other', () => {
+    const price = { id: 'price', label, path: 'price', format: 'price' };
+    const currencies = [{ key: 'crown', label }];
+    const group = { id: 'light', label, tags: ['light'] };
+    const view = (...facts: object[]) => ({ facts: facts as EntryViewFact[], groups: [group] });
+
+    expect(
+      packReferenceErrors({
+        entries: [],
+        entryViews: {
+          armor: { ...view({ ...price, currencies }), groups: [group, group] },
+          gear: view(price),
+          tool: view({ ...price, format: 'text', currencies }),
+        },
+      }),
+    ).toEqual([
+      "group of the view of 'armor' 'light' is declared twice",
+      "fact 'price' of the view of 'gear' needs the format price and currencies together",
+      "fact 'price' of the view of 'tool' needs the format price and currencies together",
+    ]);
+    expect(packReferenceErrors({ entries: [], entryViews: { armor: view({ ...price, currencies }) } })).toEqual([]);
   });
 
   it('names a rule option and an addition kind that are declared twice', () => {

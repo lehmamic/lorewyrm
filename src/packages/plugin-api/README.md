@@ -331,6 +331,41 @@ pages than `print.pages`. When a list or table does not fit its block, the app t
 
 So nothing disappears silently. Spell cards are not part of the sheet, and a long spell keeps its extra cards.
 
+## Entries in the inventory
+
+`entryViews.<type>` says which data of an entry of this type the app shows. The inventory of the sheet reads it too. API `1.31` adds what
+follows, so name it in `manifest.json`.
+
+```json
+{
+  "entries": [],
+  "entryViews": {
+    "armor": {
+      "groups": [{ "id": "light-armor", "label": { "en": "Light armor" }, "tags": ["light"] }],
+      "facts": [
+        { "id": "weight", "label": { "en": "Weight (lb.)" }, "path": "weight" },
+        {
+          "id": "price",
+          "label": { "en": "Price" },
+          "path": "price",
+          "format": "price",
+          "currencies": [{ "key": "crown", "label": { "en": "cr" } }]
+        }
+      ]
+    }
+  }
+}
+```
+
+- `groups` names the kind of an entry by its tags: all of `tags` and one of `anyTags`, with at least one of the two lists. The first group
+  that matches wins, so put the narrow ones first. `groupOf(view, entry)` reads it.
+- The format `price` reads `{ "amount": 75, "currency": "crown" }` at the path and shows "75 cr". `currencies` names the labels and comes
+  only with this format. An unknown currency or another shape shows nothing.
+- The fact ids `weight` and `price` are reserved: they fill the columns of these names in the inventory. `weight` is a number with its unit
+  in the label.
+- The capacity of the inventory is the `max` of its field, such as `values.capacity`.
+- An item has one `equipped` for its whole `quantity`. With a quantity above 1, one of them is equipped.
+
 ## Choices that change at a rest
 
 `changeAt` (API `1.23`) on a choice of the type `pick` names ids of `sheet.rests`. After such a rest the sheet offers to change the choice of a
@@ -411,8 +446,8 @@ export const deriveStats: PluginV1['deriveStats'] = (character, host) => ({
 
 ### Groups as tables
 
-With `table` (API `1.31`) a field of the widget `entries` shows each group as a table with rolls, such as the spells of one level. Name
-`1.31` in `manifest.json`. Without groups in the stats the field shows the plain list.
+With `table` (API `1.32`) a field of the widget `entries` shows each group as a table with rolls, such as the spells of one level. Name
+`1.32` in `manifest.json`. Without groups in the stats the field shows the plain list.
 
 ```json
 {
@@ -707,6 +742,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.31.x` describes API `1.31`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.32.x` describes API `1.32`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

@@ -27,10 +27,18 @@ export type ActionLine = { title: string; hit: NamedRoll; damage: NamedRoll[] };
 
 export type ActionRolls = { lines: ActionLine[]; damage: NamedRoll[] };
 
+export function useCheckTitle(): (action: ShownAction, roll: RollDescription) => string {
+  const measures = useMeasures();
+  const { rollTypeLabel } = useRollLabels();
+
+  return (action, roll) =>
+    roll.label && roll.label !== action.name ? measures.text(roll.label) : rollTypeLabel(roll.type);
+}
+
 export function useActionRolls(action: ShownAction, isEffect = false): ActionRolls {
   const { t } = useLingui();
   const measures = useMeasures();
-  const { rollTypeLabel } = useRollLabels();
+  const checkTitle = useCheckTitle();
   const name = measures.text(action.name);
   const counts = new Map<string, number>();
 
@@ -52,7 +60,7 @@ export function useActionRolls(action: ShownAction, isEffect = false): ActionRol
     });
 
   const lines = action.checks.map(({ roll, damage }): ActionLine => {
-    const title = roll.label && roll.label !== action.name ? measures.text(roll.label) : rollTypeLabel(roll.type);
+    const title = checkTitle(action, roll);
     return {
       title,
       hit: { roll, label: distinct(`${name}, ${title}`) },

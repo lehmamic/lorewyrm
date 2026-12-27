@@ -110,6 +110,29 @@ shot wide
 size 1440 900
 ```
 
+- **Short words in metric units.** The ranges are short then, and no longer value in the column makes room for them.
+
+```steps player
+goto /settings/appearance
+click radio "Metric"
+settle
+goto /campaigns/<winter>/characters/<vesna>
+text row /^Ember spark/ "18 m"
+unbroken in row /^Hearth song/ cell "Touch"
+unbroken in row /^Hearth song/ cell "Action"
+size 1024 900
+settle
+unscrolled main
+unbroken in row /^Hearth song/ cell "Touch"
+unbroken in row /^Hearth song/ cell "Action"
+size 1440 900
+goto /settings/appearance
+click radio "Imperial"
+settle
+goto /campaigns/<winter>/characters/<vesna>
+text row /^Ember spark/ "60 ft."
+```
+
 - **Rolls** of a verse, by keyboard too. Nothing is asked of the server.
 
 ```steps player

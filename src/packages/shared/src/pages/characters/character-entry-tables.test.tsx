@@ -210,7 +210,8 @@ describe('a table of entries on the character sheet', () => {
     expect(await screen.findByText(/The verse is heard through walls/)).toBeInTheDocument();
 
     await user.click(within(bells()).getByRole('button', { name: 'Five bells over the drowned harbour' }));
-    expect(await screen.findByText(/Five voices ring at once/)).toBeInTheDocument();
+    const details = await screen.findByRole('complementary', { name: 'Tool: Details' });
+    expect(await within(details).findByText(/Five voices ring at once/)).toBeInTheDocument();
   });
 
   it('says below the name where the entry comes from and which role it has', async () => {
@@ -327,6 +328,20 @@ describe('a table of entries on the character sheet', () => {
     await table('Hums');
 
     expect(cell(/Ember spark/, 'range')).toHaveTextContent('18 m');
+    window.localStorage.removeItem('dm-tool-measurement-system');
+  });
+
+  it('never converts a price in the notes, whatever the plugin names its currency', async () => {
+    window.localStorage.setItem('dm-tool-measurement-system', 'metric');
+    const priced = withEntryData('ember-spark', { fee: { amount: 5, currency: 'pound' } });
+    const verses = priced.pack.entryViews!.verse!;
+    const currencies: [{ key: string; label: { en: string } }] = [{ key: 'pound', label: { en: 'pounds' } }];
+    const fee = { id: 'fee', label: { en: 'Fee' }, path: 'fee', format: 'price' as const, currencies };
+    const entryViews = { ...priced.pack.entryViews, verse: { ...verses, facts: [...(verses.facts ?? []), fee] } };
+    setUp({ bundle: { ...priced, pack: { ...priced.pack, entryViews } }, state: released('first-verses') });
+    await table('Hums');
+
+    expect(cell(/Ember spark/, 'properties')).toHaveTextContent('5 pounds');
     window.localStorage.removeItem('dm-tool-measurement-system');
   });
 

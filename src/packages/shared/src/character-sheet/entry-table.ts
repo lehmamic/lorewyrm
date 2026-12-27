@@ -30,6 +30,7 @@ export type EntryTableFilter = { kind: 'all' } | { kind: 'group'; id: string } |
 
 export type EntryTableView = {
   localize: Localize;
+  measure: (text: string) => string;
   valuesOf: (entry: Entry) => EntryViewValues | null;
   isLocked: (entryId: string) => boolean;
 };
@@ -58,7 +59,7 @@ function factsOfView(entry: Entry, values: EntryViewValues, localize: Localize):
   });
 }
 
-function detailsOf(entry: Entry, { localize, valuesOf }: EntryTableView): Details {
+function detailsOf(entry: Entry, { localize, measure, valuesOf }: EntryTableView): Details {
   const values = valuesOf(entry);
   if (!values) {
     return noDetails;
@@ -69,8 +70,10 @@ function detailsOf(entry: Entry, { localize, valuesOf }: EntryTableView): Detail
   const badges = values.badges.filter(({ id }) => !(id === 'material' && hasComponents));
   const explained = badges.filter(isExplained);
   const notes = [
-    ...facts.filter(({ id }) => id !== 'level' && !columnFacts.has(id)).map(({ value }) => value),
-    ...badges.filter((badge) => !isExplained(badge)).map(({ label }) => label),
+    ...facts
+      .filter(({ id }) => id !== 'level' && !columnFacts.has(id))
+      .map(({ value, isVerbatim }) => (isVerbatim ? value : measure(value))),
+    ...badges.filter((badge) => !isExplained(badge)).map(({ label }) => measure(label)),
   ];
   return {
     time: valueOf('castingTime'),

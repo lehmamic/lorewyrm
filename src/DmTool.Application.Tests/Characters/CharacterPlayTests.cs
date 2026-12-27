@@ -40,6 +40,14 @@ public sealed class CharacterPlayTests
     private const string Robe = "dnd-2024:item:robe";
     private const string Stats = """{"values":{"ac":12},"inventory":{"robe":{"entry":"dnd-2024:item:robe","quantity":1,"equipped":false}}}""";
 
+    private const string SplitRobe =
+        """
+        {"inventory":{
+          "robe":{"entry":"dnd-2024:item:robe","quantity":1,"equipped":true},
+          "second":{"entry":"dnd-2024:item:robe","quantity":2,"equipped":false}
+        }}
+        """;
+
     private const string WorkflowPack =
         """
         {
@@ -204,6 +212,36 @@ public sealed class CharacterPlayTests
 
         await Assert.ThrowsAsync<InvalidInputException>(() => PatchAsync(character, patch));
         Assert.Null(character.Play);
+    }
+
+    [Fact]
+    public async Task AnItemSplitIntoTwoIsCalculated()
+    {
+        var character = Finished(calculation: Calculation(Stats));
+
+        await PatchAsync(character, SplitRobe);
+
+        var sent = Assert.Single(Calls(PluginOperation.DeriveStats));
+        Assert.Equal(2, sent.GetProperty("play").GetProperty("inventory").EnumerateObject().Count());
+    }
+
+    [Fact]
+    public async Task WhileABookIsMissingASplitItemChangesInQuantityAndGoesButNoEquippedCopyComes()
+    {
+        var character = Finished(calculation: Calculation(Stats));
+        await PatchAsync(character, SplitRobe);
+        character.RecordCalculation(Calculation(Stats));
+        await PatchAsync(character, """{"inventory":{"mail":{"entry":"dnd-2024:armor:reed-mail","quantity":1}}}""");
+        _context.SourceAccess.UnlockedBooks.Clear();
+        _engine.ClearReceivedCalls();
+
+        await Assert.ThrowsAsync<InvalidInputException>(() => PatchAsync(
+            character, """{"inventory":{"robe-1":{"entry":"dnd-2024:item:robe","quantity":1,"equipped":true}}}"""));
+        await PatchAsync(character, """{"inventory":{"second":{"quantity":4}}}""");
+        var removed = await PatchAsync(character, """{"inventory":{"second":null}}""");
+
+        Assert.Equal(["mail", "robe"], JsonNode.Parse(removed.Play!)!["inventory"]!.AsObject().Select(item => item.Key).Order());
+        Assert.Empty(Calls(PluginOperation.DeriveStats));
     }
 
     [Fact]

@@ -4,12 +4,14 @@ import { type ReactNode, useId } from 'react';
 import { TableBody, TableHead, TableRow } from '@lorewyrm/design-system';
 import type { DerivedStats, PluginPack } from '@lorewyrm/plugin-api';
 
+import { useLocale } from '../../i18n/locale-provider';
 import { PluginText } from '../../links/plugin-text';
+import { localizeDice } from '../../loot/dice-expression';
 import { useMeasures } from '../../measures/use-measures';
 import type { ShownAction } from '../actions';
 import type { EntryTableRow } from '../entry-table';
 import { BookNotAvailable } from '../features/list-picks';
-import { DamageRolls, HitRoll, useActionRolls } from './action-rolls';
+import { DamageRolls, HitRoll, useActionRolls, useCheckTitle } from './action-rolls';
 import { ActionPropertyList, ActionTitle } from './action-texts';
 import { ActionText } from './actions-widget.styled';
 import {
@@ -35,6 +37,18 @@ const entryColumns: ColumnId[] = ['name', 'time', 'range', 'hit', 'damage', 'pro
 
 type Line = { key: string } & Partial<Record<ColumnId, ReactNode>>;
 
+function useDamageRowTitle(): (action: ShownAction, isEntry: boolean) => string | null {
+  const { t } = useLingui();
+
+  return ({ checks, damage }, isEntry) => {
+    const isInFirstRow = checks.length === 1 || (isEntry && checks.length === 0);
+    if (damage.length === 0 || isInFirstRow) {
+      return null;
+    }
+    return isEntry ? t`Effect` : t`Damage`;
+  };
+}
+
 type AttackRowsProps = {
   action: ShownAction;
   entry: { row: EntryTableRow; origin: ReactNode } | null;
@@ -42,8 +56,8 @@ type AttackRowsProps = {
 } & Pick<AttackTableProps, 'pack' | 'values'>;
 
 function AttackRows({ action, entry, columns, pack, values }: AttackRowsProps) {
-  const { t } = useLingui();
   const measures = useMeasures();
+  const damageTitle = useDamageRowTitle()(action, entry !== null);
   const nameId = useId();
   const { lines, damage } = useActionRolls(action, entry !== null);
   const [only] = lines.length === 1 ? lines : [];
@@ -76,7 +90,7 @@ function AttackRows({ action, entry, columns, pack, values }: AttackRowsProps) {
     damage: firstDamage(),
     properties: hasProperties && (
       <AttackProperties>
-        <ActionPropertyList action={action} />
+        <ActionPropertyList action={action} isMeasured={entry !== null} />
       </AttackProperties>
     ),
   };
@@ -88,10 +102,8 @@ function AttackRows({ action, entry, columns, pack, values }: AttackRowsProps) {
         hit: <HitRoll {...line.hit} />,
         damage: damageCell(line.damage, line.hit.roll.circumstance),
       }));
-  const hasUnowned = damage.length > 0 && !only && !(entry && lines.length === 0);
-  const unowned: Line[] = hasUnowned
-    ? [{ key: 'damage', name: entry ? t`Effect` : t`Damage`, damage: damageCell(damage) }]
-    : [];
+  const unowned: Line[] =
+    damageTitle === null ? [] : [{ key: 'damage', name: damageTitle, damage: damageCell(damage) }];
   return (
     <TableBody role="rowgroup" data-entry={entry ? true : undefined}>
       {[first, ...checks, ...unowned].map((line) => (
@@ -140,6 +152,7 @@ type AttackTableProps = {
       actions: EntryTableRow[];
       fieldRows: readonly EntryTableRow[];
       originOf: (row: EntryTableRow) => ReactNode;
+      originTextOf: (row: EntryTableRow) => string;
     }
 );
 
@@ -147,7 +160,10 @@ type AttackTableProps = {
 export function AttackTable(props: AttackTableProps) {
   const { label, pack, values } = props;
   const { t } = useLingui();
+  const { locale } = useLocale();
   const measures = useMeasures();
+  const checkTitle = useCheckTitle();
+  const damageRowTitle = useDamageRowTitle();
   const isEntries = props.kind === 'entries';
   const titles: Record<ColumnId, string> = {
     name: t`Name`,
@@ -170,9 +186,21 @@ export function AttackTable(props: AttackTableProps) {
     properties: measured.some(({ properties, marks }) => properties !== null || marks.length > 0),
   };
   const columns = (isEntries ? entryColumns : actionColumns).filter((column) => filled[column]);
+  const titlesOf = (row: EntryTableRow) => {
+    const damageTitle = damageRowTitle(row, true);
+    const checks = row.checks.length > 1 ? row.checks.map(({ roll }) => checkTitle(row, roll)) : [];
+    return damageTitle === null ? checks : [...checks, damageTitle];
+  };
   const shared =
     props.kind === 'entries'
-      ? sharedColumns({ columns, titles, rows: props.fieldRows, text: (value) => measures.text(value) })
+      ? sharedColumns({
+          columns,
+          titles,
+          rows: props.fieldRows,
+          text: (value) => localizeDice(measures.text(value), locale),
+          titlesOf,
+          originOf: props.originTextOf,
+        })
       : null;
   const rows =
     props.kind === 'entries'

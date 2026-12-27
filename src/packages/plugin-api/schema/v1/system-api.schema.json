@@ -985,7 +985,10 @@
           "properties": {
             "entry": { "$ref": "#/$defs/EntryId" },
             "quantity": { "type": "integer", "minimum": 1, "maximum": 1000000 },
-            "equipped": { "type": "boolean" },
+            "equipped": {
+              "type": "boolean",
+              "description": "With a quantity above 1, one of them is equipped."
+            },
             "slot": { "$ref": "#/$defs/Slug", "description": "Only one item per slot can be equipped." },
             "note": { "type": "string", "maxLength": 500 }
           }
@@ -1096,7 +1099,7 @@
         "id": { "$ref": "#/$defs/Slug" },
         "label": { "$ref": "#/$defs/ShortText" },
         "resources": {
-          "description": "Keys of resources in resources whose uses stand at the heading of the group, in this order. Only a field with table shows them. An unknown key is ignored. Since API 1.31.",
+          "description": "Keys of resources in resources whose uses stand at the heading of the group, in this order. Only a field with table shows them. An unknown key is ignored. Since API 1.32.",
           "type": "array",
           "items": { "$ref": "#/$defs/ValueKey" }
         }
@@ -1914,11 +1917,11 @@
           "minProperties": 1
         },
         "table": {
-          "description": "Widget entries: shows the groups of the stats as tables with rolls, one per group. Not together with facts or groupLabels, and only one field of a sheet has it. Since API 1.31.",
+          "description": "Widget entries: shows the groups of the stats as tables with rolls, one per group. Not together with facts or groupLabels, and only one field of a sheet has it. Since API 1.32.",
           "type": "boolean"
         },
         "roleLabels": {
-          "description": "Widget entries with table: the word beside the origin of an entry, by the role the character has it in. Since API 1.31.",
+          "description": "Widget entries with table: the word beside the origin of an entry, by the role the character has it in. Since API 1.32.",
           "type": "object",
           "propertyNames": { "type": "string", "maxLength": 80 },
           "additionalProperties": { "$ref": "#/$defs/LocalizedText" },
@@ -2274,7 +2277,25 @@
         },
         "facts": { "type": "array", "items": { "$ref": "#/$defs/EntryViewFact" } },
         "badges": { "type": "array", "items": { "$ref": "#/$defs/EntryViewBadge" } },
-        "scores": { "type": "array", "items": { "$ref": "#/$defs/EntryViewScore" } }
+        "scores": { "type": "array", "items": { "$ref": "#/$defs/EntryViewScore" } },
+        "groups": {
+          "description": "Kinds of the entries, such as light armor, in the order of display. An entry belongs to the first group it matches. Since API 1.31.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryViewGroup" }
+        }
+      }
+    },
+    "EntryViewGroup": {
+      "description": "A group of entries by their tags, with at least one of tags and anyTags. All tags must match, of anyTags one is enough. Since API 1.31.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "minProperties": 3,
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "tags": { "type": "array", "items": { "$ref": "#/$defs/Slug" }, "minItems": 1 },
+        "anyTags": { "type": "array", "items": { "$ref": "#/$defs/Slug" }, "minItems": 1 }
       }
     },
     "DataPath": {
@@ -2284,7 +2305,7 @@
       "maxLength": 200
     },
     "EntryViewFormat": {
-      "description": "text (default): a string or a number as it is. signed: a number with its sign. fraction: 0.125, 0.25 and 0.5 as 1/8, 1/4 and 1/2. flags: the labels of the flags that are true. An app that does not know a format shows nothing.",
+      "description": "text (default): a string or a number as it is. signed: a number with its sign. fraction: 0.125, 0.25 and 0.5 as 1/8, 1/4 and 1/2. flags: the labels of the flags that are true. price (since API 1.31): an object with a number amount and a currency, a key of currencies, such as 75 GP. An app that does not know a format shows nothing.",
       "type": "string",
       "minLength": 1,
       "maxLength": 64
@@ -2297,13 +2318,19 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/EntryViewId",
-          "description": "The spell table of a printed sheet reads the facts level, castingTime, range and duration. A field with table shows castingTime and range in the columns of the same name."
+          "description": "Some ids are reserved. The spell table of a printed sheet reads the facts level, castingTime, range and duration. A field with table shows castingTime and range in the columns of the same name. weight, a number with its unit in the label such as Weight (lb.), and price fill the columns of these names in the inventory."
         },
         "label": { "$ref": "#/$defs/LocalizedText" },
         "path": { "$ref": "#/$defs/DataPath" },
         "format": { "$ref": "#/$defs/EntryViewFormat" },
         "flags": {
           "description": "For the format flags: the keys of the object at the path, in the order they are shown.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/EntryViewFlag" }
+        },
+        "currencies": {
+          "description": "For the format price: the currencies with the labels they are shown with. Since API 1.31.",
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/$defs/EntryViewFlag" }
@@ -2328,7 +2355,7 @@
       }
     },
     "EntryViewBadge": {
-      "description": "Shown when the value at the path is true. An entry or a description explains it, never both, since API 1.31.",
+      "description": "Shown when the value at the path is true. An entry or a description explains it, never both, since API 1.32.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "label", "path"],
@@ -2345,7 +2372,7 @@
         },
         "entry": {
           "$ref": "#/$defs/EntryId",
-          "description": "The entry that explains the badge. Never together with description. Since API 1.31."
+          "description": "The entry that explains the badge. Never together with description. Since API 1.32."
         },
         "description": { "$ref": "#/$defs/LocalizedText" }
       }

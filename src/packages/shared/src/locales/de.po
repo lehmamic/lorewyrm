@@ -306,6 +306,10 @@ msgstr "Rettungswurf {name}"
 msgid "{name} then manages the members and can delete the world. You stay a contributor and cannot undo this yourself."
 msgstr "{name} verwaltet danach die Mitglieder und kann die Welt löschen. Du wirkst weiter mit, kannst das aber nicht selbst rückgängig machen."
 
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "{name}, {index} of {total}"
+msgstr "{name}, {index} von {total}"
+
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
 msgid "{name}: equipped"
 msgstr "{name}: ausgerüstet"
@@ -525,6 +529,7 @@ msgid "Account"
 msgstr "Konto"
 
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
+#: src/packages/shared/src/compendium/entry-details-table.tsx
 #: src/packages/shared/src/pages/admin/admin-content-packs.tsx
 #: src/packages/shared/src/print/sheet/print-sheet-fallback.tsx
 #: src/packages/shared/src/sessions/date-poll.tsx
@@ -543,15 +548,17 @@ msgstr "Aktionen für {name}"
 msgid "Active"
 msgstr "Aktiv"
 
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgctxt "items"
+msgid "Active"
+msgstr "Aktiv"
+
 #: src/packages/shared/src/campaigns/party-editor.tsx
 #: src/packages/shared/src/character-sheet/widgets/add-experience.tsx
+#: src/packages/shared/src/character-sheet/widgets/inventory-adding.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 msgid "Add"
 msgstr "Hinzufügen"
-
-#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
-msgid "Add “{name}” as your own item"
-msgstr "«{name}» als eigenen Gegenstand hinzufügen"
 
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "Add «{entered}» as free text"
@@ -581,7 +588,7 @@ msgstr "Bestehende Begegnung hinzufügen"
 msgid "Add an expected scene"
 msgstr "Erwartete Szene hinzufügen"
 
-#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/inventory-adding.tsx
 msgid "Add an item"
 msgstr "Gegenstand hinzufügen"
 
@@ -633,6 +640,10 @@ msgstr "Zu {label} hinzufügen"
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Add to the path"
 msgstr "Zum Pfad hinzufügen"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-adding.tsx
+msgid "Add your own item"
+msgstr "Eigenen Gegenstand hinzufügen"
 
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "Add…"
@@ -686,6 +697,7 @@ msgstr "alles"
 #: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/entry-table-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "All"
 msgstr "Alle"
@@ -1167,6 +1179,14 @@ msgstr "Umfrage abbrechen"
 msgid "Cancelled the date poll of {title}"
 msgstr "Terminumfrage von {title} abgebrochen"
 
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Carried weight: {total}"
+msgstr "Getragenes Gewicht: {total}"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Carried weight: {total} of {capacity}"
+msgstr "Getragenes Gewicht: {total} von {capacity}"
+
 #: src/packages/shared/src/compendium/use-entry-view.ts
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "Casting time"
@@ -1443,6 +1463,7 @@ msgstr "Filter leeren"
 
 #: src/packages/shared/src/books/book-owner-search.tsx
 #: src/packages/shared/src/books/book-shelf.tsx
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/npcs/npc-list.tsx
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
@@ -2186,12 +2207,16 @@ msgid "Entry types"
 msgstr "Arten von Einträgen"
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
-msgid "Equip {name}"
-msgstr "{name} ausrüsten"
+msgid "Equip {copy}"
+msgstr "{copy} ausrüsten"
 
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 msgid "Equip a weapon in the inventory to see its attacks here."
 msgstr "Rüste im Inventar eine Waffe aus, dann siehst du hier ihre Angriffe."
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Equipment"
+msgstr "Ausrüstung"
 
 #: src/packages/shared/src/print/sheet/print-list.tsx
 msgid "equipped"
@@ -2351,6 +2376,10 @@ msgstr "Nach Session filtern"
 #: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
 msgid "Filter features"
 msgstr "Merkmale filtern"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Filter items"
+msgstr "Gegenstände filtern"
 
 #: src/packages/shared/src/character-sheet/detail-panel.tsx
 msgid "Filter sections"
@@ -3331,6 +3360,7 @@ msgstr "Mythos"
 #: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
 #: src/packages/shared/src/characters/use-load-character-image-prompt.ts
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
+#: src/packages/shared/src/compendium/entry-details-table.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
@@ -3358,6 +3388,10 @@ msgstr "Name des NSC"
 #: src/packages/shared/src/app-commands/commands/statblock-commands.tsx
 msgid "Name of the stat block"
 msgstr "Name des Statblocks"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-adding.tsx
+msgid "Name of your own item"
+msgstr "Name des eigenen Gegenstands"
 
 #: src/packages/shared/src/books/book-owner-search.tsx
 #: src/packages/shared/src/members/invite-form.tsx
@@ -3637,6 +3671,14 @@ msgstr "Zu dieser Kampagne gehört noch kein fertiger Charakter."
 msgid "No groups"
 msgstr "Ohne Gruppen"
 
+#: src/packages/shared/src/character-sheet/widgets/inventory-adding.tsx
+msgid "No item found"
+msgstr "Kein Gegenstand gefunden"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "No item matches the search."
+msgstr "Kein Gegenstand passt zur Suche."
+
 #: src/packages/shared/src/session-logs/session-logs.tsx
 msgid "No log entry here yet."
 msgstr "Noch kein Log-Eintrag."
@@ -3911,6 +3953,11 @@ msgstr "Notiere, was du vor der Session vorbereiten willst."
 msgid "Notes"
 msgstr "Notizen"
 
+#: src/packages/shared/src/compendium/entry-details-table.tsx
+msgctxt "items"
+msgid "Notes"
+msgstr "Hinweise"
+
 #: src/packages/shared/src/session-run/live-notes.tsx
 msgid "Notes of this session"
 msgstr "Notizen dieser Session"
@@ -3952,6 +3999,10 @@ msgstr "Nichts gefunden. Versuche einen anderen Namen."
 #: src/packages/shared/src/character-sheet/widgets/entry-table-widget.tsx
 msgid "Nothing here yet"
 msgstr "Noch nichts vorhanden"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Nothing here yet."
+msgstr "Noch nichts hier."
 
 #: src/packages/shared/src/characters/migration-hold-alert.tsx
 msgid "Nothing is lost. You can go on playing with the stored values. Level-up and other changes are locked until another version of the rules is installed, then the character is converted again."
@@ -4036,12 +4087,12 @@ msgid "On turn"
 msgstr "Am Zug"
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
-msgid "One {name} less"
-msgstr "{name}: eins weniger"
+msgid "One {copy} less"
+msgstr "{copy}: eins weniger"
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
-msgid "One {name} more"
-msgstr "{name}: eins mehr"
+msgid "One {copy} more"
+msgstr "{copy}: eins mehr"
 
 #: src/packages/shared/src/encounters/combatant-item.tsx
 msgid "One less"
@@ -4314,6 +4365,10 @@ msgstr "Weitere Namen. Texte verlinken den Artikel auch unter diesen Namen. Spie
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Other plot: {plot}"
 msgstr "Anderer Plot: {plot}"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Other possessions"
+msgstr "Weiterer Besitz"
 
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Other scene"
@@ -4618,6 +4673,11 @@ msgstr "Voriger Monat"
 msgid "Previous: {0}"
 msgstr "Zurück: {0}"
 
+#: src/packages/shared/src/compendium/entry-details-table.tsx
+msgctxt "items"
+msgid "Price"
+msgstr "Preis"
+
 #: src/packages/shared/src/print/print-layout.tsx
 msgid "Print"
 msgstr "Drucken"
@@ -4715,9 +4775,14 @@ msgstr "Stelle Monster, Statblöcke und NSCs zusammen und sieh, wie schwierig es
 msgid "Put monsters, stat blocks and NPCs together first."
 msgstr "Stelle zuerst Monster, Statblöcke und NSCs zusammen."
 
+#: src/packages/shared/src/compendium/entry-details-table.tsx
+msgctxt "items"
+msgid "Quantity"
+msgstr "Menge"
+
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
-msgid "Quantity of {name}"
-msgstr "Menge von {name}"
+msgid "Quantity of {copy}"
+msgstr "Menge von {copy}"
 
 #: src/packages/shared/src/migrations/use-migration-labels.ts
 msgid "Queued"
@@ -4813,8 +4878,11 @@ msgstr "{0} von hier entfernen"
 msgid "Remove {alias}"
 msgstr "{alias} entfernen"
 
-#: src/packages/shared/src/campaigns/party-editor.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Remove {copy}"
+msgstr "{copy} entfernen"
+
+#: src/packages/shared/src/campaigns/party-editor.tsx
 #: src/packages/shared/src/characters/character-additions.tsx
 #: src/packages/shared/src/encounters/combatant-item.tsx
 #: src/packages/shared/src/loot/loot-editor.tsx
@@ -4884,6 +4952,9 @@ msgid "Removed {0}"
 msgstr "{0} entfernt"
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Removed {copy}"
+msgstr "{copy} entfernt"
+
 #: src/packages/shared/src/characters/character-additions.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
 #: src/packages/shared/src/members/world-members.tsx
@@ -5374,6 +5445,11 @@ msgstr "In allen Büchern suchen"
 msgid "Search in this book"
 msgstr "In diesem Buch suchen"
 
+#: src/packages/shared/src/character-sheet/widgets/inventory-adding.tsx
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Search items"
+msgstr "Gegenstände suchen"
+
 #: src/packages/shared/src/encounters/add-combatant.tsx
 msgid "Search monsters, stat blocks and NPCs"
 msgstr "Monster, Statblöcke und NSCs suchen"
@@ -5422,10 +5498,6 @@ msgstr "Kompendium durchsuchen"
 #: src/packages/shared/src/sessions/guest-world-field.tsx
 msgid "Search worlds"
 msgstr "Welten suchen"
-
-#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
-msgid "Search, or type a name of your own"
-msgstr "Suchen oder eigenen Namen eingeben"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Search…"
@@ -6654,10 +6726,6 @@ msgstr "Name oder E-Mail eingeben"
 msgid "Type a name or an email to invite someone new."
 msgstr "Gib einen Namen oder eine E-Mail ein, um jemand Neues einzuladen."
 
-#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
-msgid "Type a name to add your own item"
-msgstr "Gib einen Namen ein, um einen eigenen Gegenstand hinzuzufügen"
-
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Type a name to search, or > for commands."
 msgstr "Gib einen Namen ein, oder > für Befehle."
@@ -6829,6 +6897,11 @@ msgstr "Wöchentlich"
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Weeks of the month"
 msgstr "Wochen im Monat"
+
+#: src/packages/shared/src/compendium/entry-details-table.tsx
+msgctxt "items"
+msgid "Weight"
+msgstr "Gewicht"
 
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Welcome, {name}"

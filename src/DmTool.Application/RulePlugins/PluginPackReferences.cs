@@ -63,6 +63,7 @@ internal static class PluginPackReferences
             .Where(group => group.Count() > 1)
             .Select(group => $"facet '{group.Key}' is declared twice"));
 
+        CheckEntryViews(pack, errors);
         CheckDeclarations(pack, errors);
         var declared = DeclaredChoices(pack);
         CheckChanges(pack, declared, errors);
@@ -71,7 +72,6 @@ internal static class PluginPackReferences
         CheckDetails(pack, errors);
         CheckAliases(pack, errors);
         CheckTables(pack, errors);
-        CheckBadges(pack, errors);
 
         return errors;
     }
@@ -232,7 +232,7 @@ internal static class PluginPackReferences
         }
     }
 
-    private static void CheckBadges(JsonElement pack, List<string> errors)
+    private static void CheckEntryViews(JsonElement pack, List<string> errors)
     {
         if (!pack.TryGetProperty("entryViews", out var views))
         {
@@ -241,6 +241,10 @@ internal static class PluginPackReferences
 
         foreach (var view in views.EnumerateObject())
         {
+            RequireUnique($"group of the view of '{view.Name}'", Items(view.Value, "groups"), errors);
+            errors.AddRange(Items(view.Value, "facts")
+                .Where(fact => (Text(fact, "format") == "price") != fact.TryGetProperty("currencies", out _))
+                .Select(fact => $"fact '{Id(fact)}' of the view of '{view.Name}' needs the format price and currencies together"));
             errors.AddRange(Items(view.Value, "badges")
                 .Where(badge => badge.TryGetProperty("entry", out _) && badge.TryGetProperty("description", out _))
                 .Select(badge => $"badge '{Id(badge)}' of the view of '{view.Name}' has entry and description, use only one"));

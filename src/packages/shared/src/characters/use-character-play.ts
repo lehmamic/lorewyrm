@@ -3,7 +3,7 @@ import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 
 import type { CharacterPlay } from '@lorewyrm/plugin-api';
 
-import { mergePatch, type PlayPatch } from '../character-sheet/merge-patch';
+import { mergePatch, type PatchOf, type PlayPatch } from '../character-sheet/merge-patch';
 import { useUndoableSheetPlay } from '../character-sheet/use-undoable-sheet-play';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useLocale } from '../i18n/locale-provider';
@@ -11,7 +11,6 @@ import { type MutationQueue, useMutationQueue } from '../relay/use-mutation-queu
 import type { useCharacterPlayQuery } from './__generated__/useCharacterPlayQuery.graphql';
 import { useChangeCharacterPlayMutation } from './use-change-character-play-mutation';
 
-type PatchOf = (current: CharacterPlay) => PlayPatch;
 type PendingPatch = { number: number; patchOf: PatchOf };
 
 const query = graphql`
@@ -90,7 +89,7 @@ export function useCharacterPlay(
     [environment, id, saveWhilePending, send],
   );
 
-  const play = useUndoableSheetPlay({ values, isFrozen, save });
+  const play = useUndoableSheetPlay({ values, isFrozen, save, changeCurrent });
 
   return { values, play, changeCurrent, enqueue, isSaving: isProcessing };
 }

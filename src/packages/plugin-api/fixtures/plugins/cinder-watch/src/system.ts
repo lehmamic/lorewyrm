@@ -7,6 +7,7 @@ import {
   type DerivedStats,
   type Entry,
   type HostApiV1,
+  type Inventory,
   type LocalizedText,
   openChoices,
   type OptionLimit,
@@ -31,6 +32,57 @@ type ToolData = {
 };
 
 type Tool = { entry: Entry; data: ToolData; slug: string; isDrilled: boolean };
+
+type ItemData = { slot?: string; cover?: number; givesAction?: boolean };
+
+const equippableTypes = ['wear', 'gear'];
+
+const startingEquipment: Inventory = {
+  'wear-brass-cap-1': { entry: 'cinder-watch:wear:brass-cap', quantity: 2, equipped: true },
+  'wear-oilskin-coat-1': { entry: 'cinder-watch:wear:oilskin-coat', quantity: 1 },
+  'wear-soot-coat-1': { entry: 'cinder-watch:wear:soot-coat', quantity: 1 },
+  'gear-hand-bell-1': { entry: 'cinder-watch:gear:hand-bell', quantity: 2 },
+  'gear-iron-wedge-1': { entry: 'cinder-watch:gear:iron-wedge', quantity: 6, equipped: true },
+  'supply-tar-rope-1': { entry: 'cinder-watch:supply:tar-rope', quantity: 3 },
+};
+
+function inventoryOf(character: CharacterDraft, host: HostApiV1): Inventory | undefined {
+  const isWarden = character.entries.some(({ id }) => id.startsWith('cinder-watch:calling:'));
+  const inventory = character.play?.inventory ?? (isWarden ? startingEquipment : undefined);
+  const takenSlots = new Set<string>();
+  return (
+    inventory &&
+    Object.fromEntries(
+      Object.entries(inventory).map(([id, item]) => {
+        const entry = 'entry' in item ? host.entries.get<Entry>(item.entry) : null;
+        if (!('entry' in item) || !entry || !equippableTypes.includes(entry.type)) {
+          return [id, item];
+        }
+        const { slot } = entry.data as ItemData;
+        const equipped = item.equipped === true && !(slot && takenSlots.has(slot));
+        if (equipped && slot) {
+          takenSlots.add(slot);
+        }
+        return [id, { ...item, equipped, ...(slot ? { slot } : {}) }];
+      }),
+    )
+  );
+}
+
+function equippedEntries(inventory: Inventory, host: HostApiV1): Entry[] {
+  const ids = Object.values(inventory).flatMap((item) => ('entry' in item && item.equipped ? [item.entry] : []));
+  return [...new Set(ids)].flatMap((id) => host.entries.get<Entry>(id) ?? []);
+}
+
+function itemAction(entry: Entry): SheetAction {
+  return {
+    id: `use-${entry.id.split(':')[2]!}`,
+    label: entry.name,
+    group: 'action',
+    description: entry.description,
+    entry: entry.id,
+  };
+}
 
 const heirlooms = ['cinder-watch:tool:ash-lance', 'cinder-watch:tool:storm-lantern'];
 const oneHanders = ['cinder-watch:tool:sling', 'cinder-watch:tool:hatchet'];
@@ -465,12 +517,20 @@ export default definePlugin({
     const hasHook = tools.some(({ slug, isDrilled }) => slug === 'fire-hook' && isDrilled);
     const level = character.level ?? 1;
     const notes = character.play?.notes?.slice(0, 20000);
+    const inventory = inventoryOf(character, host);
+    const worn = equippedEntries(inventory ?? {}, host);
+    const cover = worn.reduce((sum, { data }) => sum + ((data as ItemData).cover ?? 0), 0);
+    const might = statOf(character, 'might');
+    const itemActions = worn.filter(({ data }) => (data as ItemData).givesAction).map(itemAction);
     return {
       values: {
         level,
-        might: statOf(character, 'might'),
+        might,
         quickness: statOf(character, 'quickness'),
-        guard: 10 + statOf(character, 'quickness') + (hasHook ? 1 : 0),
+        guard: 10 + statOf(character, 'quickness') + cover + (hasHook ? 1 : 0),
+        capacity: 40 + 10 * might,
+        crowns: character.values.crowns ?? 12,
+        bits: character.values.bits ?? 40,
       },
       resources: {
         breath: { max: 3, recharge: 'breather' },
@@ -484,7 +544,8 @@ export default definePlugin({
           ],
         },
       },
-      actions: [...tools.map(toolAction), ...watchActions(character)],
+      ...(inventory ? { inventory } : {}),
+      actions: [...tools.map(toolAction), ...watchActions(character), ...itemActions],
       entries: watchEntries(character, host),
       groups,
       ...(notes ? { texts: { notes: { en: notes, de: notes } } } : {}),

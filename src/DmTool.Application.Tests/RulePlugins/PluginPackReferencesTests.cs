@@ -266,6 +266,29 @@ public sealed class PluginPackReferencesTests
             ChangeErrors(Entry(Choices($"{first},{second},{Listed("third", """["oar"]""")}")), ""));
     }
 
+    [Fact]
+    public void NamesAGroupOfAnEntryViewThatIsDeclaredTwice() =>
+        Assert.Equal(
+            ["group of the view of 'armor' 'light' is declared twice"],
+            ErrorsOf("""{"entryViews":{"armor":{"groups":[{"id":"light"},{"id":"light"}]}}}"""));
+
+    [Theory]
+    [InlineData("""{"id":"price","format":"price"}""")]
+    [InlineData("""{"id":"price","format":"text","currencies":[{"key":"crown"}]}""")]
+    [InlineData("""{"id":"price","currencies":[{"key":"crown"}]}""")]
+    public void NamesAPriceAndCurrenciesWithoutEachOther(string fact) =>
+        Assert.Equal(
+            ["fact 'price' of the view of 'armor' needs the format price and currencies together"],
+            ErrorsOf($$$$"""{"entryViews":{"armor":{"facts":[{{{{fact}}}}]}}}"""));
+
+    [Fact]
+    public void AcceptsAPriceWithCurrenciesAndGroups() =>
+        Assert.Empty(ErrorsOf(
+            """
+            {"entryViews":{"armor":{"groups":[{"id":"light"},{"id":"heavy"}],
+            "facts":[{"id":"price","format":"price","currencies":[{"key":"crown"}]},{"id":"weight"}]}}}
+            """));
+
     private const string Table = """{"id":"calls","widget":"entries","bind":"entries.call","table":true,"roleLabels":{"always":{"en":"always"}}}""";
     private const string WhatCalls = "field 'calls' of sheet section 'main'";
 

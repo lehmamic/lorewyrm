@@ -12,8 +12,9 @@ export const EntryValueFormat = {
   Signed: 'signed' as EntryValueFormat,
   Fraction: 'fraction' as EntryValueFormat,
   Flags: 'flags' as EntryValueFormat,
+  Price: 'price' as EntryValueFormat,
 };
-export type EntryValueFormat = 'text' | 'signed' | 'fraction' | 'flags';
+export type EntryValueFormat = 'text' | 'signed' | 'fraction' | 'flags' | 'price';
 
 export type ViewFact = EntryFact & { id: string; isListOnly?: boolean };
 export type ViewBadge = EntryBadge & { isListOnly?: boolean; entry?: string; description?: string };
@@ -59,9 +60,18 @@ function flagsOf(value: unknown, flags: EntryViewFact['flags'], localize: Locali
   return labels.length === 0 ? null : labels.join(', ');
 }
 
+function priceOf(value: unknown, currencies: EntryViewFact['currencies'], localize: Localize): string | null {
+  if (!isJsonObject(value)) {
+    return null;
+  }
+  const amount = numberOf(value.amount);
+  const currency = currencies?.find(({ key }) => key === value.currency);
+  return amount === null || !currency ? null : `${amount} ${localize(currency.label)}`;
+}
+
 function formatValue(
   value: unknown,
-  { format = EntryValueFormat.Text, flags }: Pick<EntryViewFact, 'format' | 'flags'>,
+  { format = EntryValueFormat.Text, flags, currencies }: Pick<EntryViewFact, 'format' | 'flags' | 'currencies'>,
   localize: Localize,
 ): string | null {
   const number = numberOf(value);
@@ -75,6 +85,8 @@ function formatValue(
       return (number === null ? null : fractions[number]) ?? textOf(value);
     case EntryValueFormat.Flags:
       return flagsOf(value, flags, localize);
+    case EntryValueFormat.Price:
+      return priceOf(value, currencies, localize);
     default:
       return null;
   }
@@ -91,6 +103,7 @@ function readFact(fact: EntryViewFact, data: JsonObject, localize: Localize): Vi
       id: fact.id,
       label: localize(fact.label),
       value: detail === null ? value : `${value} (${detail})`,
+      ...(fact.format === EntryValueFormat.Price && { isVerbatim: true }),
       isListOnly: fact.listOnly === true,
     },
   ];

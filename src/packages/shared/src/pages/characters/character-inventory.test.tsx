@@ -1,0 +1,421 @@
+import { act, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+
+import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
+import type { CharacterDraft, CharacterPlay, DerivedStats, Entry, Inventory, PluginPack } from '@lorewyrm/plugin-api';
+
+import { mergePatch, type PlayPatch } from '../../character-sheet/merge-patch';
+import { campaignFixture, characterFixture, createFixtureApi } from '../../test/api-fixtures';
+import { createCharacterMutations } from '../../test/character-api';
+import { type EntryFixture, entryFixture } from '../../test/compendium-fixtures';
+import { renderApp } from '../../test/render-app';
+import { createTestPluginHost, rulePluginFixture, testBundleWithPackEntries } from '../../test/test-plugin-host';
+
+const slots: Record<string, { slot?: string }> = {
+  'dnd-2024:armor:reed-coat': { slot: 'armor' },
+  'dnd-2024:armor:oak-vest': { slot: 'armor' },
+  'dnd-2024:weapon:eel-hook': {},
+};
+
+const thing = (type: string, slug: string, name: string, tags: string[], data: object) =>
+  ({ id: `dnd-2024:${type}:${slug}`, type, name: { en: name }, tags, data }) as Entry;
+
+const crowns = (amount: number) => ({ amount, currency: 'crown' });
+
+const things = [
+  thing('armor', 'reed-coat', 'Reed Coat', ['light'], { weight: 8, price: crowns(5), guard: 11 }),
+  thing('armor', 'oak-vest', 'Oak Vest', [], { weight: 20, price: crowns(30) }),
+  thing('weapon', 'eel-hook', 'Eel Hook', [], { weight: 0.5, price: crowns(2) }),
+  thing('item', 'tallow', 'Tallow Candle', [], { weight: 1 }),
+];
+
+const price = {
+  id: 'price',
+  label: { en: 'Price' },
+  path: 'price',
+  format: 'price' as const,
+  currencies: [{ key: 'crown', label: { en: 'cr' } }],
+};
+const weight = { id: 'weight', label: { en: 'Weight (lb.)' }, path: 'weight' };
+
+function bundle(hasDetails: boolean) {
+  const base = testBundleWithPackEntries('dnd-2024');
+  const sections = base.pack.sheet!.sections.map((section) => ({
+    ...section,
+    fields: section.fields?.map((field) =>
+      field.widget === 'inventory' ? { ...field, max: 'values.capacity' } : field,
+    ),
+  }));
+  const pack: PluginPack = {
+    ...base.pack,
+    entries: [...base.pack.entries, ...things],
+    sheet: { ...base.pack.sheet!, sections },
+    entryViews: {
+      ...base.pack.entryViews,
+      ...(hasDetails && {
+        armor: {
+          groups: [{ id: 'light', label: { en: 'Light armor' }, tags: ['light'] }],
+          facts: [weight, price, { id: 'guard', label: { en: 'Guard' }, path: 'guard' }],
+        },
+        weapon: { facts: [weight, price] },
+        item: { facts: [weight] },
+      }),
+    },
+  };
+  return { ...base, pack };
+}
+
+const hero: CharacterDraft = {
+  systemId: 'dnd-2024',
+  level: 1,
+  values: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+  choices: {},
+  entries: [{ id: 'dnd-2024:class:fighter' }],
+};
+
+function statsOf(inventory: Inventory): DerivedStats {
+  return {
+    values: { level: 1, capacity: 150 },
+    entries: [{ id: 'dnd-2024:class:fighter' }],
+    inventory: Object.fromEntries(
+      Object.entries(inventory).map(([id, item]) => {
+        const known = 'entry' in item ? slots[item.entry] : undefined;
+        return [id, known ? { ...item, equipped: 'equipped' in item && item.equipped === true, ...known } : item];
+      }),
+    ),
+  };
+}
+
+const of = (slug: string, quantity = 1, equipped = false) => ({
+  entry: things.find(({ id }) => id.endsWith(`:${slug}`))!.id,
+  quantity,
+  ...(equipped && { equipped }),
+});
+
+type Options = {
+  search?: string;
+  hasDetails?: boolean;
+  viewerCanEdit?: boolean;
+  viewerIsOwner?: boolean;
+  lockedOptions?: object[];
+  compendium?: EntryFixture[];
+};
+
+function setUp(
+  inventory: Inventory,
+  { search = '', hasDetails = true, compendium = [], lockedOptions, ...viewer }: Options = {},
+) {
+  const rulePlugin = rulePluginFixture(bundle(hasDetails));
+  const stats = statsOf(inventory);
+  const characters = [
+    characterFixture({
+      name: 'Aria',
+      status: 'ACTIVE',
+      state: JSON.stringify(hero),
+      draft: null,
+      play: JSON.stringify({ inventory }),
+      calculation: {
+        __typename: 'CharacterCalculation',
+        pluginVersion: JSON.parse(rulePlugin.manifest).version as string,
+        stats: JSON.stringify(stats),
+        rolls: '[]',
+      },
+      rulePlugin,
+      ...(lockedOptions && { lockedOptions }),
+      ...viewer,
+    }),
+  ];
+  const { onMutation, calls } = createCharacterMutations(characters, hero, rulePlugin);
+  const app = renderApp({
+    path: `/campaigns/campaign-1/characters/character-1?tab=inventory${search}`,
+    createPluginHost: () =>
+      createTestPluginHost([], {
+        deriveStats: vi.fn((_, character) => Promise.resolve(statsOf(character.play?.inventory ?? inventory))),
+        describeRolls: vi.fn(() => Promise.resolve([])),
+      }),
+    fetchGraphQL: createFixtureApi({
+      compendium,
+      campaigns: [
+        campaignFixture({
+          ruleSystem: { __typename: 'RuleSystem', id: 'dnd-2024', name: 'Rules' },
+          rulePlugin,
+          characters,
+        }),
+      ],
+      onMutation,
+    }),
+  });
+  const stored = () => (JSON.parse(characters[0]!.play!) as CharacterPlay).inventory!;
+  const change = (patch: PlayPatch) => {
+    characters[0]!.play = JSON.stringify(mergePatch(JSON.parse(characters[0]!.play!) as CharacterPlay, patch));
+  };
+  return { ...app, user: userEvent.setup(), calls, stored, change };
+}
+
+const equipment = () => screen.findByRole('table', { name: 'Equipment' });
+const switchOf = (name: string) => screen.getByRole('switch', { name: `Equip ${name}` });
+const columns = (table: HTMLElement) =>
+  within(table)
+    .getAllByRole('columnheader')
+    .map(({ textContent }) => textContent);
+const rowNames = (table: HTMLElement) =>
+  within(table)
+    .getAllByRole('rowheader')
+    .map(({ textContent }) => textContent);
+const equippedOf = (inventory: Inventory) =>
+  Object.values(inventory).flatMap((item) => ('equipped' in item && item.equipped ? [item] : []));
+
+describe('The inventory of the character sheet', () => {
+  it('shows each copy of an equippable item in a row of its own and keeps one per slot', async () => {
+    const { user, stored, container } = setUp({ coats: of('reed-coat', 2), vest: of('oak-vest', 1, true) });
+    const table = await equipment();
+
+    expect(rowNames(table)).toEqual(['Reed CoatLight armor', 'Reed CoatLight armor', 'Oak Vest']);
+    expect(switchOf('Oak Vest')).toBeChecked();
+    await expectNoAxeViolations(container);
+
+    await user.click(switchOf('Reed Coat, 2 of 2'));
+
+    await waitFor(() => expect(equippedOf(stored())).toEqual([{ ...of('reed-coat'), equipped: true }]));
+    expect(switchOf('Reed Coat, 2 of 2')).toBeChecked();
+    expect(switchOf('Reed Coat, 2 of 2')).toHaveFocus();
+    expect(switchOf('Reed Coat, 1 of 2')).not.toBeChecked();
+    expect(switchOf('Oak Vest')).not.toBeChecked();
+  });
+
+  it('equips any number of items without a slot and keeps one row for what cannot be equipped', async () => {
+    const { user, stored } = setUp({ hooks: of('eel-hook', 2), candles: of('tallow', 3) });
+    await equipment();
+
+    await user.click(switchOf('Eel Hook, 1 of 2'));
+    await user.click(switchOf('Eel Hook, 2 of 2'));
+    await waitFor(() => expect(equippedOf(stored()).length).toBeGreaterThan(0));
+    expect(switchOf('Eel Hook, 1 of 2')).toBeChecked();
+    expect(switchOf('Eel Hook, 2 of 2')).toBeChecked();
+
+    expect(screen.queryByRole('switch', { name: 'Equip Tallow Candle' })).not.toBeInTheDocument();
+    expect(screen.getByRole('spinbutton', { name: 'Quantity of Tallow Candle' })).toHaveValue('3');
+    await user.click(screen.getByRole('button', { name: 'Add an item' }));
+    await user.click(await screen.findByRole('option', { name: /Tallow Candle/ }));
+    await waitFor(() => expect(stored().candles).toMatchObject({ quantity: 4 }));
+
+    await user.click(screen.getByRole('button', { name: 'Add an item' }));
+    await user.click(await screen.findByRole('option', { name: /Eel Hook/ }));
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Equip Eel Hook, 3 of 3' })).not.toBeChecked());
+  });
+
+  it('shares one row from five copies on', async () => {
+    const { user } = setUp({ hooks: of('eel-hook', 6) });
+    const table = await equipment();
+    const quantity = () => screen.getByRole('spinbutton', { name: 'Quantity of Eel Hook' });
+
+    expect(quantity()).toHaveValue('6');
+    await user.click(switchOf('Eel Hook'));
+    await waitFor(() => expect(rowNames(table)).toHaveLength(2));
+    expect(screen.getByRole('spinbutton', { name: 'Quantity of Eel Hook, 2 of 2' })).toHaveValue('5');
+
+    await user.click(switchOf('Eel Hook, 1 of 2'));
+    await waitFor(() => expect(rowNames(table)).toHaveLength(1));
+    expect(quantity()).toHaveValue('6');
+    expect(switchOf('Eel Hook')).toHaveFocus();
+
+    await user.clear(quantity());
+    await user.type(quantity(), '4{Enter}');
+    await waitFor(() => expect(rowNames(table)).toHaveLength(4));
+    expect(switchOf('Eel Hook, 1 of 4')).toHaveFocus();
+  });
+
+  it('leaves the focus where the user went when the typed quantity splits the shared row', async () => {
+    const { user } = setUp({ hooks: of('eel-hook', 6) });
+    const table = await equipment();
+    const quantity = screen.getByRole('spinbutton', { name: 'Quantity of Eel Hook' });
+    const ownItem = screen.getByRole('textbox', { name: 'Name of your own item' });
+
+    await user.clear(quantity);
+    await user.type(quantity, '4');
+    await user.click(ownItem);
+
+    await waitFor(() => expect(rowNames(table)).toHaveLength(4));
+    expect(ownItem).toHaveFocus();
+    await user.keyboard('Map');
+    expect(ownItem).toHaveValue('Map');
+  });
+
+  it('sends nothing when the typed quantity is the one that is already there', async () => {
+    const { user, calls, stored } = setUp({ hooks: of('eel-hook', 6), candles: of('tallow', 3) });
+    await equipment();
+    const quantityOf = (name: string) => screen.getByRole('spinbutton', { name: `Quantity of ${name}` });
+
+    await user.clear(quantityOf('Tallow Candle'));
+    await user.type(quantityOf('Tallow Candle'), '3{Enter}');
+    await user.clear(quantityOf('Eel Hook'));
+    await user.type(quantityOf('Eel Hook'), '6{Enter}');
+    await user.click(screen.getByRole('button', { name: 'One Tallow Candle more' }));
+
+    await waitFor(() => expect(stored().candles).toMatchObject({ quantity: 4 }));
+    expect(calls.filter(({ name }) => name === 'changeCharacterPlay')).toHaveLength(1);
+  });
+
+  it('undoes a removal without losing what was added and changed since', async () => {
+    const { user, stored } = setUp({ hooks: of('eel-hook', 3), candles: of('tallow', 3) });
+    const table = await equipment();
+    const hooks = () => rowNames(table).filter((name) => name === 'Eel Hook');
+
+    await user.click(screen.getByRole('button', { name: 'Remove Eel Hook, 1 of 3' }));
+    const undo = await screen.findByRole('button', { name: /Undo/ });
+    await user.click(screen.getByRole('button', { name: 'Add an item' }));
+    await user.click(await screen.findByRole('option', { name: /Eel Hook/ }));
+    await waitFor(() => expect(hooks()).toHaveLength(3));
+    await user.click(screen.getByRole('button', { name: 'One Tallow Candle more' }));
+    await user.click(undo);
+
+    await waitFor(() => expect(hooks()).toHaveLength(4));
+    await waitFor(() => expect(stored().candles).toMatchObject({ quantity: 4 }));
+  });
+
+  it('undoes a removal against the newest state after another tab was opened', async () => {
+    const { user, router, stored, change } = setUp({ hooks: of('eel-hook', 3) });
+    await equipment();
+
+    await user.click(screen.getByRole('button', { name: 'Remove Eel Hook, 1 of 3' }));
+    const undo = await screen.findByRole('button', { name: /Undo/ });
+    await act(() => router.navigate('/characters'));
+    change({ inventory: { hooks: { quantity: 3 } } });
+    await user.click(undo);
+
+    await waitFor(() => expect(Object.values(stored()).reduce((total, { quantity }) => total + quantity, 0)).toBe(4));
+  });
+
+  it('removes one row, moves the focus on and brings it back with undo', async () => {
+    const before = { coats: of('reed-coat', 2, true) };
+    const { user, stored } = setUp(before);
+    await equipment();
+
+    await user.click(screen.getByRole('button', { name: 'Remove Reed Coat, 1 of 2' }));
+
+    await waitFor(() => expect(stored()).toEqual({ coats: { ...of('reed-coat'), equipped: false } }));
+    expect(screen.getByRole('button', { name: 'Remove Reed Coat' })).toHaveFocus();
+    await user.click(await screen.findByRole('button', { name: /Undo/ }));
+    await waitFor(() => expect(switchOf('Reed Coat, 1 of 2')).toBeChecked());
+  });
+
+  it('shows the details of the entries, the carried weight and no column without content', async () => {
+    setUp({ coats: of('reed-coat'), candles: of('tallow', 3), coin: { name: 'Lucky coin', quantity: 1 } });
+    const table = await equipment();
+    const all = ['Active', 'Name', 'Weight', 'Quantity', 'Price', 'Notes', 'Actions'];
+
+    expect(columns(table)).toEqual(all);
+    expect(columns(screen.getByRole('table', { name: 'Other possessions' }))).toEqual(all);
+    const coat = within(table).getByRole('row', { name: /Reed Coat/ });
+    expect(coat).toHaveTextContent('Weight8 lb.');
+    expect(coat).toHaveTextContent('5 cr');
+    expect(coat).toHaveTextContent('Guard: 11');
+    expect(within(table).getByRole('row', { name: /Tallow/ })).toHaveTextContent('3 lb.');
+    expect(screen.getByText('Carried weight: 11 lb. of 150 lb.')).toBeInTheDocument();
+  });
+
+  it('shows only the switch, name and quantity without details in the plugin', async () => {
+    setUp({ coats: of('reed-coat') }, { hasDetails: false });
+
+    expect(columns(await equipment())).toEqual(['Active', 'Name', 'Quantity', 'Actions']);
+    expect(screen.queryByText(/Carried weight/)).not.toBeInTheDocument();
+  });
+
+  it('keeps search and filter in the address and combines them', async () => {
+    const { user, router } = setUp({ coats: of('reed-coat'), coin: { name: 'Lucky coin', quantity: 1 } });
+    await equipment();
+    const names = () => screen.queryAllByRole('rowheader').map(({ textContent }) => textContent);
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search items' }), 'LIGHT');
+    await waitFor(() => expect(router.state.location.search).toBe('?tab=inventory&itemSearch=LIGHT'));
+    await waitFor(() => expect(names()).toEqual(['Reed CoatLight armor']));
+
+    await user.click(screen.getByRole('radio', { name: 'Other possessions' }));
+    expect(router.state.location.search).toBe('?tab=inventory&itemSearch=LIGHT&items=other');
+    expect(names()).toEqual([]);
+    expect(screen.getByText('No item matches the search.')).toBeInTheDocument();
+
+    await act(() => router.navigate(-1));
+    expect(router.state.location.search).toBe('?tab=inventory&itemSearch=LIGHT');
+    expect(names()).toEqual(['Reed CoatLight armor']);
+  });
+
+  it('keeps the search usable until it is cleared when the last item is gone', async () => {
+    const { user, router } = setUp({ coats: of('reed-coat') }, { search: '&itemSearch=coat' });
+    await equipment();
+
+    await user.click(screen.getByRole('button', { name: 'Remove Reed Coat' }));
+    await waitFor(() => expect(screen.queryByRole('table', { name: 'Equipment' })).not.toBeInTheDocument());
+
+    expect(screen.getByRole('searchbox', { name: 'Search items' })).toHaveValue('coat');
+    await user.click(screen.getByRole('button', { name: 'Clear the search' }));
+    await waitFor(() => expect(screen.queryByRole('searchbox', { name: 'Search items' })).not.toBeInTheDocument());
+    expect(router.state.location.search).toBe('?tab=inventory');
+  });
+
+  it('reads search and filter from the address', async () => {
+    setUp({ coats: of('reed-coat'), coin: { name: 'Lucky coin', quantity: 1 } }, { search: '&items=other' });
+
+    expect(await screen.findByRole('table', { name: 'Other possessions' })).toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: 'Equipment' })).not.toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Search items' })).toHaveValue('');
+  });
+
+  it('shows someone who cannot edit no controls and no empty group', async () => {
+    const { container } = setUp({ coats: of('reed-coat', 2, true) }, { viewerCanEdit: false });
+    const table = await equipment();
+
+    expect(within(table).getAllByRole('row', { name: /Reed Coat/ })).toHaveLength(2);
+    expect(within(table).getByText('Equipped')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Other possessions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^(Remove|Add)/ })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('locks equipping and the compendium, not removing, quantities and own items', async () => {
+    const lockedOptions = [
+      {
+        __typename: 'LockedOption',
+        entryId: 'dnd-2024:class:fighter',
+        name: 'Fighter',
+        books: ['Sample Handbook'],
+        isChosen: true,
+        isItem: false,
+      },
+    ];
+    const { user, stored } = setUp({ coats: of('reed-coat', 2, true), candles: of('tallow', 2) }, { lockedOptions });
+    await equipment();
+
+    expect(switchOf('Reed Coat, 1 of 2')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add an item' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Remove Reed Coat, 1 of 2' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Remove Reed Coat, 2 of 2' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Remove Tallow Candle' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'One Tallow Candle more' }));
+    await waitFor(() => expect(stored().candles).toMatchObject({ quantity: 3 }));
+    await user.type(screen.getByRole('textbox', { name: 'Name of your own item' }), 'Map{Enter}');
+    await waitFor(() => expect(stored()['own-1']).toEqual({ name: 'Map', quantity: 1 }));
+  });
+
+  it.each([true, false])('shows nothing of an entry of a closed book (owner: %s)', async (viewerIsOwner) => {
+    const closed = entryFixture({
+      id: 'dnd-2024:armor:reed-mail',
+      type: 'armor',
+      name: 'Reed Mail',
+      restricted: true,
+      description: null,
+      data: null,
+    });
+    setUp(
+      { mail: { entry: 'dnd-2024:armor:reed-mail', quantity: 1 }, coats: of('reed-coat') },
+      { viewerIsOwner, compendium: [closed] },
+    );
+
+    const row = await screen.findByRole('row', { name: /Reed Mail/ });
+    expect(within(row).getByRole('rowheader')).toHaveTextContent(/^Reed Mail$/);
+    expect(row).not.toHaveTextContent(/lb\.|cr|Guard/);
+  });
+});

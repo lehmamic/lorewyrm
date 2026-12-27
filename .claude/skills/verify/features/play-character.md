@@ -59,9 +59,13 @@ click switch "Equip Chain Mail"
 text region "Overview" /Armor Class\s*11/
 click switch "Equip Chain Mail"
 text region "Overview" /Armor Class\s*17/
-click button "Add an item"
-type "Wax Seal"
-click option /Wax Seal/
+see in table "Equipment" columnheader "Active"
+see in table "Equipment" columnheader "Quantity"
+gone columnheader "Weight"
+gone columnheader "Price"
+gone columnheader "Notes"
+fill textbox "Name of your own item" "Wax Seal"
+click button "Add your own item"
 see button "Remove Wax Seal"
 settle
 reload
@@ -271,7 +275,7 @@ click tab "Actions"
 scroll table "Attacks"
 shot armor-on-phone-attacks
 click tab "Inventory"
-scroll list "Items"
+scroll table "Equipment"
 shot armor-on-phone-inventory
 click tab "Features"
 scroll region "Features and Feats"

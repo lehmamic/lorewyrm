@@ -63,13 +63,17 @@ function MarkName({ mark, self }: { mark: ShownMark; self?: string }) {
   );
 }
 
-export function ActionPropertyList({ action }: { action: ShownAction }) {
+type ActionPropertyListProps = { action: ShownAction; isMeasured?: boolean };
+
+export function ActionPropertyList({ action, isMeasured = false }: ActionPropertyListProps) {
   const measures = useMeasures();
   const self = action.entry ?? undefined;
 
   return (
     <>
-      {action.properties && <PluginText self={self}>{measures.text(action.properties)}</PluginText>}
+      {action.properties && (
+        <PluginText self={self}>{isMeasured ? action.properties : measures.text(action.properties)}</PluginText>
+      )}
       {action.marks.map((mark, index) => (
         <Fragment key={mark.label}>
           {(index > 0 || action.properties !== null) && ', '}

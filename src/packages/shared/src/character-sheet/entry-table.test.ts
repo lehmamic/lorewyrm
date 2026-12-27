@@ -96,6 +96,7 @@ function viewOf(
 ): EntryTableView {
   return {
     localize: (text) => text[language] ?? text.en!,
+    measure: (text) => text,
     valuesOf: ({ id }) => byId[id.split(':')[2]!] ?? null,
     isLocked: (id) => locked.includes(id.split(':')[2]!),
   };

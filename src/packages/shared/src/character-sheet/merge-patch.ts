@@ -8,6 +8,8 @@ export type PlayPatch = {
     : { [key: string]: unknown } | null;
 };
 
+export type PatchOf = (current: CharacterPlay) => PlayPatch;
+
 function isObject(value: unknown): value is JsonObject {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

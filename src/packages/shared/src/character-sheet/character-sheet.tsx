@@ -152,8 +152,8 @@ export function CharacterSheet({
   const isPrinting = useIsPrinting();
   const canEditNotes = play !== null;
   const openNotes = JSON.stringify([...notesEditing.drafts.keys()]);
-  const notes = useMemo((): SheetNotes => {
-    return {
+  const notes = useMemo(
+    (): SheetNotes => ({
       play: character.play,
       isEditor: canEditNotes,
       open: new Set(JSON.parse(openNotes) as string[]),
@@ -162,8 +162,9 @@ export function CharacterSheet({
         earlierNotes: t`Earlier notes`,
         earlierGroup: (id) => t`Earlier group: ${id}`,
       },
-    };
-  }, [canEditNotes, character.play, openNotes, t]);
+    }),
+    [canEditNotes, character.play, openNotes, t],
+  );
   const screenSheet = useMemo(() => pack.sheet && sheetWithNotes(pack.sheet, notes), [notes, pack.sheet]);
   const printedSheet = useMemo(
     () => pack.sheet && sheetWithNotes(pack.sheet, { ...notes, isEditor: false, open: new Set() }),
@@ -218,7 +219,7 @@ export function CharacterSheet({
 
   useEffect(() => (offersAliases ? offerAliases?.() : undefined), [offerAliases, offersAliases]);
 
-  if (!pack.sheet || !sheet) {
+  if (!sheet) {
     return <Alert tone={Tone.Info} title={t`This rule system has no character sheet yet`} />;
   }
   if (!data || !layout || !arrangement) {

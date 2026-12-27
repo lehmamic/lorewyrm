@@ -47,7 +47,7 @@ export type EditableTextProps = {
 
 export function EditableText(props: EditableTextProps) {
   const { name, value, draft, isMarkdown, canEdit, hidesName = false, outsidePencil, takesFocus } = props;
-  const { onFocusTaken, onEdit, addLabel = undefined, keepsSheetLook = false } = props;
+  const { onFocusTaken, onEdit, addLabel, keepsSheetLook = false } = props;
   const { t } = useLingui();
   const lengthError = useLengthError();
   const trigger = useRef<HTMLSpanElement>(null);

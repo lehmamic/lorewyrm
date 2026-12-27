@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { useLengthError } from '../../details/use-length-error';
 import { EditableText } from '../../details/editable-text';
+import { useLengthError } from '../../details/use-length-error';
 import { areNotesTooLong, noteBind, noteGroupOf, noteLimit, notePatch, noteText } from '../notes';
 import { useNoteHeading, useNotesEditing } from '../notes-context';
 import { useSheetPlay } from '../sheet-play';

@@ -20,7 +20,7 @@ describe('useLocalSheetPlay', () => {
     expect(result.current.values).toEqual({ used: { hp: 1 } });
 
     await act(async () => {
-      result.current.play.changeWithUndo({ title: 'Hit', patch: { used: { hp: 4 } } });
+      void result.current.play.changeWithUndo({ title: 'Hit', patch: { used: { hp: 4 } } });
       await Promise.resolve();
     });
     expect(result.current.values).toEqual({ used: { hp: 4 } });
@@ -35,7 +35,7 @@ describe('useLocalSheetPlay', () => {
     await waitFor(() => expect(result.current).not.toBeNull());
 
     await act(async () => {
-      result.current.play.changeWithUndo({
+      void result.current.play.changeWithUndo({
         title: 'Hit',
         patch: { used: { hp: 4 } },
         undoPatch: ({ used }) => ({ used: { hp: (used?.hp ?? 0) - 3 } }),

@@ -6,11 +6,11 @@ import { expect, it, vi } from 'vitest';
 import { replaceMarkdownEditorText } from '@lorewyrm/design-system/testing';
 
 import { UnsavedInputProvider } from '../../app-steering/unsaved-input-context';
+import { useTextDrafts } from '../../details/use-text-drafts';
 import { PluginDisplay } from '../../plugin-display/plugin-display';
 import { Providers } from '../../test/render-app';
 import { isInAppTheme, testTheme } from '../../test/themed-plugin';
 import { createUnsavedInputProbe } from '../../test/unsaved-input-probe';
-import { useTextDrafts } from '../../details/use-text-drafts';
 import { NotesEditingProvider } from '../notes-context';
 import { type SheetPlay, SheetPlayProvider } from '../sheet-play';
 import { NotesWidget } from './notes-widget';

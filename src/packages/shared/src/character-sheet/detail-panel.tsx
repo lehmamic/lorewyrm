@@ -4,8 +4,6 @@ import { createRef } from 'react';
 import { type FilteredGroup, FilteredGroups } from '@lorewyrm/design-system';
 import type { SheetField as SheetFieldData } from '@lorewyrm/plugin-api';
 
-import { PluginText } from '../links/plugin-text';
-import { useMeasures } from '../measures/use-measures';
 import { useLocalize } from '../rule-engine/use-localize';
 import { BlockedNotice, DetailAction } from './detail-section';
 import { useSheetDetailGroups } from './details-editing-context';

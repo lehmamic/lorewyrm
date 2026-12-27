@@ -552,7 +552,7 @@ see h1 "My characters"
 goto /characters
 click link ="Bruna Wick"
 click tab "Notes"
-click button "Write notes"
+click button "Add notes"
 fill textbox "Notes" "Owes the ferryman nine wicks."
 click button ="Save"
 see text "Owes the ferryman nine wicks."
@@ -570,10 +570,11 @@ answer "Name: Bruna Wick"
 lacks "ferryman"
 click button "Discard"
 click in dialog "Name, avatar and cover" button "Cancel"
-click button "Edit notes"
+click button "Change Notes"
 fill textbox "Notes" ""
 click button ="Save"
-see text "No notes yet."
+see button "Add notes"
+gone text "Owes the ferryman nine wicks."
 settle
 ```
 

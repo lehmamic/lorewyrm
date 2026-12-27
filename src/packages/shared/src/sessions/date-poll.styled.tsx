@@ -26,11 +26,6 @@ export const ProposedBy = styled.span`
 export const VoteButtons = styled.div`
   display: flex;
   gap: var(--space-2);
-
-  /* A vote never wraps: the column of the table gives way instead */
-  & > button {
-    flex: none;
-  }
 `;
 
 export const VoteMark = styled.span<{ $vote: DateVote }>`

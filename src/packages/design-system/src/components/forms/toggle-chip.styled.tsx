@@ -27,7 +27,6 @@ export const ChipButton = styled.button<{ $color: string; $soft: string; $border
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  max-width: 100%;
   min-height: var(--control-height-xs);
   padding: var(--space-0-5) var(--space-2-5);
   border: var(--border-width) solid var(--border);
@@ -37,8 +36,7 @@ export const ChipButton = styled.button<{ $color: string; $soft: string; $border
   font: inherit;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
-  text-align: start;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
   cursor: pointer;
   transition: var(--transition-colors);
   ${focusRing};

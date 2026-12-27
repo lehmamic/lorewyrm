@@ -162,6 +162,11 @@ describe('play', () => {
       { op: 'locked', choice: 'Talents', from: 'Warden', option: 'Bellringing', why: 'red' },
       'is locked for another reason',
     ],
+    [
+      'a click on a part of a name',
+      { op: 'click', name: 'Bell' },
+      'There is nothing "Bell" to click. There are: "Bellringing".',
+    ],
     ['a missing text', { op: 'see', texts: ['Juggling'] }, 'The page does not show "Juggling".'],
     ['a text that is there', { op: 'gone', texts: ['From Seer'] }, 'The page shows "From Seer".'],
   ])('fails for %s', async (_, command, message) => {

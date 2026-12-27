@@ -407,7 +407,11 @@ async function clickNamed(flow: Flow, name: string) {
       const nodes = allOf(tree).filter((node) => clickable.includes(node.role) && node.name === name);
       return nodes.length > 0 ? nodes : null;
     },
-    () => `There is nothing ${quoted(name)} to click.`,
+    (tree) => {
+      const names = allOf(tree).filter((node) => clickable.includes(node.role) && node.name.includes(name));
+      const similar = names.length > 0 ? ` There are: ${someOf(names.map((node) => node.name))}.` : '';
+      return `There is nothing ${quoted(name)} to click.${similar}`;
+    },
   );
   if (found.length > 1) {
     throw new FlowFailure(`There are ${found.length} elements ${quoted(name)}, click needs one.`);

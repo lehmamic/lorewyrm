@@ -582,7 +582,7 @@ export default definePlugin({
         level,
         might,
         quickness: statOf(character, 'quickness'),
-        guard: 10 + statOf(character, 'quickness') + cover + (hasHook ? 1 : 0) + (isWarmed ? 1 : 0),
+        guard: 10 + statOf(character, 'quickness') + cover + (isWarmed ? 1 : 0) + (hasHook ? 1 : 0),
         capacity: 40 + 10 * might,
         crowns: character.values.crowns ?? 12,
         bits: character.values.bits ?? 40,

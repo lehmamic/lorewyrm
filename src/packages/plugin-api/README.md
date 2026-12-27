@@ -394,11 +394,19 @@ character cannot switch it on, such as a missing prerequisite, goes into `stateL
 has states.
 
 ```ts
-inventory[id] = {
-  ...item,
-  states: { bonded: item.states?.bonded === true },
-  stateLocks: { bonded: { en: 'Needs the drilled Fire hook.' } },
-};
+import type { Inventory } from '@lorewyrm/plugin-api';
+
+export function withBonds(inventory: Inventory): Inventory {
+  return Object.fromEntries(
+    Object.entries(inventory).map(([id, item]) => {
+      if (!('entry' in item)) {
+        return [id, item];
+      }
+      const states = { bonded: item.states?.bonded === true };
+      return [id, { ...item, states, stateLocks: { bonded: { en: 'Needs the drilled Fire hook.' } } }];
+    }),
+  );
+}
 ```
 
 The number of places is `resources.bonds.max`, so it can depend on the character and an override `bonds.max` counts. Declare `bonds` in `values` for

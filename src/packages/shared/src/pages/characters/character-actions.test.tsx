@@ -216,6 +216,13 @@ describe('The actions of a character', () => {
     expect(await within(await action('Signal')).findByRole('button')).toBeInTheDocument();
   });
 
+  it('titles each group of actions with a heading below the one of the section', async () => {
+    setUp();
+    await attack('Fire hook');
+
+    expect(screen.getByRole('heading', { level: 3, name: 'Reaction' })).toBeInTheDocument();
+  });
+
   it('filters the actions and keeps the filter in the URL', async () => {
     const { user, router } = setUp();
     await attack('Fire hook');
@@ -501,7 +508,7 @@ describe('Actions everybody has and marks', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('explain a mark at its star and among the properties', async () => {
+  it('explain every mark among the properties and star only the ones with an entry', async () => {
     const { user, container } = setUp({
       character: calculated(
         [
@@ -523,15 +530,29 @@ describe('Actions everybody has and marks', () => {
 
     const hammer = within(await attack('Hammer'));
     expect(columnTitles('Actions')).toEqual(['Name', 'Hit', 'Damage', 'Properties']);
-    await user.click(hammer.getByRole('button', { name: 'Mark of Hammer: Versatile' }));
+    expect(hammer.queryByRole('button', { name: 'Mark of Hammer: Versatile' })).not.toBeInTheDocument();
+    await user.click(hammer.getByRole('button', { name: 'Versatile' }));
     expect(
       within(await screen.findByRole('dialog', { name: 'Versatile' })).getByText('Use both hands.'),
     ).toBeInTheDocument();
     await user.keyboard('{Escape}');
-    expect(hammer.getByRole('button', { name: 'Versatile' })).toBeInTheDocument();
     expect(hammer.getByRole('button', { name: 'Mark of Hammer: Beacon' })).toBeInTheDocument();
     expect(hammer.getByRole('button', { name: 'Beacon' })).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('draws no star on an action that is no attack', async () => {
+    setUp({
+      character: calculated(
+        [{ id: 'flare', label: { en: 'Flare' }, marks: [{ label: { en: 'Beacon' }, entry: entryId }] }],
+        [],
+      ),
+      compendium: [lamp],
+    });
+
+    const flare = within(await action('Flare'));
+    expect(flare.getByRole('button', { name: 'Beacon' })).toBeInTheDocument();
+    expect(flare.queryByRole('button', { name: /^Mark of/ })).not.toBeInTheDocument();
   });
 
   it('shows the name of a mark whose entry is closed and that it is not available', async () => {

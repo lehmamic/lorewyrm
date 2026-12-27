@@ -160,6 +160,19 @@ describe('ThemeScope', () => {
     }
   });
 
+  it('leaves the track of a switched off switch to the app, also for a theme with its own border', () => {
+    const lines = { border: { color: '#111111', strong: '#222222' }, divider: '#333333' };
+    const { container } = render(
+      <ThemeScope tokens={{ ...tokens, surface, lines }}>
+        <Content />
+      </ThemeScope>,
+    );
+    const style = getComputedStyle(scopeOf(container)!);
+
+    expect(style.getPropertyValue('--border-strong').trim()).toBe('#222222');
+    expect(style.getPropertyValue('--switch-off')).toBe('');
+  });
+
   it('declares nothing without tokens', () => {
     const { container } = render(
       <ThemeScope tokens={null}>

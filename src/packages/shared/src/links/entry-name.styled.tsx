@@ -1,17 +1,13 @@
 import { css, styled } from 'next-yak';
 
+import { quietLink } from '@lorewyrm/design-system';
+
 import { EntryPeekButton } from '../compendium/compendium-entry-link.styled';
 
 export const EntryNameButton = styled(EntryPeekButton)<{ $isInText?: boolean }>`
-  color: inherit;
+  ${quietLink};
   letter-spacing: inherit;
   text-transform: inherit;
-  text-decoration-color: transparent;
-
-  &:hover,
-  &:focus-visible {
-    text-decoration-color: currentcolor;
-  }
 
   ${({ $isInText }) =>
     !$isInText &&

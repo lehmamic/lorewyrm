@@ -383,6 +383,7 @@ export { PrintPage, type PrintPageProps, type PrintScale } from './components/pr
 export { PrintPaper, type PrintPaperProps } from './components/print/print-paper';
 export { highlightElement } from './highlight-element';
 export { Breakpoint, mainArea, viewport } from './styles/breakpoint';
+export { quietLink } from './styles/link';
 export { AppThemeScope } from './theme/app-theme-scope';
 export { HeadingFont } from './theme/heading-font';
 export { loadHeadingFont } from './theme/load-heading-font';

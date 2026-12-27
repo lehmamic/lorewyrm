@@ -16,6 +16,7 @@ type Fixture = 'cinder-watch' | 'tidewardens';
 const descriptions: Record<string, string> = {
   'cinder-watch:tool:hatchet': 'Short and heavy, kept beside the Fire hook.',
   'cinder-watch:tool:fire-hook': 'A long pole that pulls burning thatch from a roof.',
+  'cinder-watch:feature:knot-lore': 'Sworn to the [Ember sling](entry:cinder-watch:tool:sling).',
   'tidewardens:folk:reedfolk': 'Born on the water.',
 };
 
@@ -44,7 +45,7 @@ const warden: CharacterDraft = {
     'create#watchword': { options: ['steady'] },
     'create#home': { options: ['tower'] },
   },
-  entries: [{ id: 'cinder-watch:calling:warden' }],
+  entries: [{ id: 'cinder-watch:calling:warden' }, { id: 'cinder-watch:feature:knot-lore' }],
   play: {
     inventory: {
       hatchet: { entry: 'cinder-watch:tool:hatchet', quantity: 1 },
@@ -139,6 +140,15 @@ describe.each(places)('Entry names on the sheet of a character %s', (...place) =
     const own = screen.getByRole('table', { name: 'Other possessions' });
     expect(within(own).getByText('Lucky coin')).toBeInTheDocument();
     expect(within(own).queryByRole('button', { name: 'Lucky coin' })).not.toBeInTheDocument();
+  });
+
+  it('draws a written link in a text like every other link', async () => {
+    const { user, word } = setUp({ place });
+
+    await user.click(await screen.findByRole('tab', { name: 'Features' }));
+
+    const text = (await screen.findByText(/^Sworn to the/)).closest('p')!;
+    expect(within(text).getByRole(word, { name: 'Ember sling' })).toHaveAttribute('data-quiet', 'true');
   });
 
   it('names the entries of the header and the set conditions and links the section text', async () => {

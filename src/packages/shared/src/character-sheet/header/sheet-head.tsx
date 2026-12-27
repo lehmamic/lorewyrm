@@ -2,7 +2,7 @@ import { Fragment, type ReactNode, useRef } from 'react';
 
 import type { HeaderBlock, HeaderLayout, Slug } from '@lorewyrm/plugin-api';
 
-import { arrange, gridOf } from './arrange';
+import { arrange, gridOf, oneColumnBelow } from './arrange';
 import { filledLayout } from './filled-layout';
 import type { HeadPart } from './layout-of';
 import { type CellTemplate, HeadAvatar, HeadCell, HeadCover, HeadGrid, HeadRoot, HeadStack } from './sheet-head.styled';
@@ -32,6 +32,13 @@ export function SheetHead({ layout, parts, sections = new Map(), coverUrl }: She
   const rows = arrange(filledLayout(layout, new Set(sections.keys()), present), width);
   const { tracks, cells } = gridOf(rows);
   const isOneColumn = rows.every((row) => row.length === 1);
+  const isPhone = width !== null && width < oneColumnBelow;
+  const restPlace = (to: number) => {
+    if (isPhone) {
+      return 'fill';
+    }
+    return to === tracks.length + 1 ? 'end' : 'start';
+  };
   const content = (block: HeaderBlock) => (
     <Fragment key={keyOf(block)}>{'part' in block ? parts[block.part] : sections.get(block.section)}</Fragment>
   );
@@ -49,7 +56,13 @@ export function SheetHead({ layout, parts, sections = new Map(), coverUrl }: She
           const hasAvatar = first !== undefined && isAvatar(first);
           const template = hasAvatar && others.length > 0 ? besideAvatar(others.length, isOneColumn) : undefined;
           return (
-            <HeadCell key={column.id} $column={`${from} / ${to}`} $row={row} $template={template}>
+            <HeadCell
+              key={column.id}
+              $column={`${from} / ${to}`}
+              $row={row}
+              $template={template}
+              $rests={restPlace(to)}
+            >
               {hasAvatar && (
                 <HeadAvatar $area={template && 'avatar'} $isOnCover={Boolean(coverUrl) && row === 1}>
                   {parts.avatar}

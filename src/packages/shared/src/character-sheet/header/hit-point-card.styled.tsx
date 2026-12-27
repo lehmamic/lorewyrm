@@ -2,15 +2,13 @@ import { css, styled } from 'next-yak';
 
 import { Button } from '@lorewyrm/design-system';
 
+import { headFrame } from './head-frame.styled';
+
 export const CardRoot = styled.section`
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  min-width: 0;
-  padding: var(--space-3) var(--space-4);
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
+  ${headFrame};
 `;
 
 export const CardHead = styled.div`

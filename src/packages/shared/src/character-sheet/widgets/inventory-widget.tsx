@@ -30,7 +30,7 @@ import { EntryName } from '../../links/entry-name';
 import { useMeasures } from '../../measures/use-measures';
 import { useSearchDraft } from '../../routing/url-state';
 import { boundNumber } from '../bind-value';
-import { useSheetFeatures } from '../features/sheet-features-context';
+import { levelBelow, useSheetFeatures } from '../features/sheet-features-context';
 import {
   addEntry,
   addOwnItem,
@@ -485,7 +485,7 @@ export function InventoryWidget(props: WidgetProps) {
               onValueChange={onFilterChange}
               allLabel={t`All`}
               filterLabel={t`Filter items`}
-              headingLevel={level === 5 ? 6 : ((level + 1) as 3 | 4 | 5)}
+              headingLevel={levelBelow(level)}
             />
           )}
         </InventoryBody>

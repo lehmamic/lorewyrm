@@ -282,6 +282,7 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
 - `range` is a short text, such as `5 ft.` or `20/60 ft.`
 - `marks` are at most 5 per action. Each has a `label` and either an `entry` or a `description` of at most 1000 characters, never both.
   Prefer the `entry`: its text follows the rights of the viewer and is not copied into the stats.
+  Only a mark with an `entry` on an attack also stands as a star at the name. Every mark is listed among the properties.
 - Do not repeat `range` or the labels of `marks` in `properties`.
 - `alternative: true` on a roll in `damage` says that it replaces the first damage instead of adding to it, such as a weapon held in both
   hands. Name it with its `label`.

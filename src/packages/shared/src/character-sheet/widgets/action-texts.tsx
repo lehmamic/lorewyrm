@@ -7,40 +7,35 @@ import { InfoPopover, VisuallyHidden } from '@lorewyrm/design-system';
 import { EntryName } from '../../links/entry-name';
 import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
-import type { ShownAction, ShownMark } from '../actions';
-import { ExplainedNames, MarkStar, NameWithMarks } from './action-texts.styled';
+import { type ShownAction, type ShownMark, type StarredMark, starredMarks } from '../actions';
+import { MarkStar, NameWithMarks } from './action-texts.styled';
 
-function MarkOfName({ mark, name, self }: { mark: ShownMark; name: string; self?: string }) {
+function MarkOfName({ mark, name }: { mark: StarredMark; name: string }) {
   const { t } = useLingui();
   const measures = useMeasures();
   const label = measures.text(mark.label);
-  const starLabel = t`Mark of ${name}: ${label}`;
 
   return (
     <MarkStar>
-      {'entry' in mark ? (
-        <EntryName entryId={mark.entry} name={label}>
-          <Star aria-hidden />
-          <VisuallyHidden>{starLabel}</VisuallyHidden>
-        </EntryName>
-      ) : (
-        <InfoPopover icon={<Star aria-hidden />} label={starLabel} title={label}>
-          <PluginText self={self}>{measures.text(mark.description)}</PluginText>
-        </InfoPopover>
-      )}
+      <EntryName entryId={mark.entry} name={label}>
+        <Star aria-hidden />
+        <VisuallyHidden>{t`Mark of ${name}: ${label}`}</VisuallyHidden>
+      </EntryName>
     </MarkStar>
   );
 }
 
-export function ActionTitle({ action, nameId }: { action: ShownAction; nameId: string }) {
+type ActionTitleProps = { action: ShownAction; nameId: string; isEntryRow?: boolean };
+
+export function ActionTitle({ action, nameId, isEntryRow = false }: ActionTitleProps) {
   const measures = useMeasures();
   const name = measures.text(action.name);
 
   return (
     <NameWithMarks>
       <span id={nameId}>{action.entry ? <EntryName entryId={action.entry}>{name}</EntryName> : name}</span>
-      {action.marks.map((mark) => (
-        <MarkOfName key={mark.label} mark={mark} name={name} self={action.entry ?? undefined} />
+      {starredMarks(action, isEntryRow).map((mark) => (
+        <MarkOfName key={mark.label} mark={mark} name={name} />
       ))}
     </NameWithMarks>
   );
@@ -50,16 +45,12 @@ function MarkName({ mark, self }: { mark: ShownMark; self?: string }) {
   const measures = useMeasures();
   const label = measures.text(mark.label);
 
-  return (
-    <ExplainedNames>
-      {'entry' in mark ? (
-        <EntryName entryId={mark.entry}>{label}</EntryName>
-      ) : (
-        <InfoPopover text={label} title={label}>
-          <PluginText self={self}>{measures.text(mark.description)}</PluginText>
-        </InfoPopover>
-      )}
-    </ExplainedNames>
+  return 'entry' in mark ? (
+    <EntryName entryId={mark.entry}>{label}</EntryName>
+  ) : (
+    <InfoPopover text={label} title={label}>
+      <PluginText self={self}>{measures.text(mark.description)}</PluginText>
+    </InfoPopover>
   );
 }
 

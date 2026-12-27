@@ -13,6 +13,7 @@ import { useLinkIndex } from './link-index-context';
 import { LinkKind } from './link-kind';
 import { useLinkRules } from './link-scope';
 import type { LinkTarget } from './link-target';
+import { useHasQuietLinks } from './quiet-links-context';
 
 function useLinkTarget(reference: EntryRef): LinkTarget | null {
   const index = useLinkIndex();
@@ -28,7 +29,8 @@ export type EntryRefLinkProps = {
   children?: ReactNode;
 };
 
-export function EntryRefLink({ reference, isQuiet = false, children }: EntryRefLinkProps) {
+export function EntryRefLink({ reference, isQuiet: isQuietHere = false, children }: EntryRefLinkProps) {
+  const isQuiet = useHasQuietLinks() || isQuietHere;
   const index = useLinkIndex();
   const target = useLinkTarget(reference);
   const peek = useEntryPeek();
@@ -80,7 +82,12 @@ export function CompendiumTextLink({ entryId, children }: { entryId: string; chi
   const index = useLinkIndex();
   const compendiumPeek = useCompendiumPeek();
   const target = useLinkTarget({ kind: LinkKind.Compendium, id: entryId });
-  const link = <CompendiumEntryLink entryId={entryId}>{children}</CompendiumEntryLink>;
+  const isQuiet = useHasQuietLinks();
+  const link = (
+    <CompendiumEntryLink entryId={entryId} isQuiet={isQuiet}>
+      {children}
+    </CompendiumEntryLink>
+  );
   const campaignId = compendiumPeek ? compendiumPeek.campaignId : (index?.campaignId ?? null);
 
   return target ? (

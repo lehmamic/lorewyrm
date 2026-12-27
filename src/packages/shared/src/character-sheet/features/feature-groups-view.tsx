@@ -15,7 +15,7 @@ import type { WidgetProps } from '../widgets/widget-props';
 import { ChoiceRows } from './choice-rows';
 import { useEntryMarks } from './entry-marks';
 import { ListPicks, useIsLocked } from './list-picks';
-import { useSheetFeatures } from './sheet-features-context';
+import { levelBelow, useSheetFeatures } from './sheet-features-context';
 import { type ShownOrigin, useEntryOrigin } from './use-entry-origin';
 
 type FeatureProps = WidgetProps & { shown: ShownEntry; origin: ShownOrigin | null };
@@ -99,7 +99,7 @@ export function FeatureGroupsView({ groups, entries, loose, ...props }: FeatureG
       onValueChange={onFilterChange}
       allLabel={t`All`}
       filterLabel={t`Filter features`}
-      headingLevel={level === 5 ? 6 : ((level + 1) as 3 | 4 | 5)}
+      headingLevel={levelBelow(level)}
     />
   );
 }

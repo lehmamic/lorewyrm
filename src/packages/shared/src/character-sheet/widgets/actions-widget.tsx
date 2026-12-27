@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Fragment, useId } from 'react';
 
-import { Text, ToggleChipGroup, ToggleChipGroupItem } from '@lorewyrm/design-system';
+import { Heading, HeadingSize, Text, ToggleChipGroup, ToggleChipGroupItem } from '@lorewyrm/design-system';
 
 import { useRollLabels } from '../../compendium/use-roll-labels';
 import { PluginText } from '../../links/plugin-text';
@@ -17,7 +17,7 @@ import {
   type ShownAction,
   shownActions,
 } from '../actions';
-import { FieldLabel } from '../sheet-field.styled';
+import { levelBelow, useSheetFeatures } from '../features/sheet-features-context';
 import { DamageRolls, HitRoll, useActionRolls } from './action-rolls';
 import { ActionPropertyList, ActionTitle } from './action-texts';
 import {
@@ -115,10 +115,15 @@ function Section({ section: { title, actions }, titleId, label, pack, data }: Se
   const attacks = placed('attack');
   const features = placed('feature');
   const general = placed('general');
+  const { level } = useSheetFeatures();
 
   return (
     <ActionSection>
-      {title && <FieldLabel id={titleId}>{title}</FieldLabel>}
+      {title && (
+        <Heading level={levelBelow(level)} size={HeadingSize.Small} id={titleId}>
+          {title}
+        </Heading>
+      )}
       {attacks.length > 0 && (
         <AttackTable label={title ?? label} actions={attacks} pack={pack} values={data.stats.values} />
       )}

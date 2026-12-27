@@ -1,7 +1,7 @@
 import { type ReactNode, useContext, useId, useLayoutEffect } from 'react';
 
 import { Heading, HeadingSize, VisuallyHidden } from '@lorewyrm/design-system';
-import type { SheetSection as SheetSectionData } from '@lorewyrm/plugin-api';
+import type { SheetField, SheetSection as SheetSectionData } from '@lorewyrm/plugin-api';
 
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
@@ -13,6 +13,7 @@ import { shownFields } from '../sheet-content';
 import { useSheetPlay } from '../sheet-play';
 import { type SheetContext, SheetSection, SheetSectionFields, type SheetSectionLevel } from '../sheet-section';
 import { HeadContext } from './head-context';
+import { HeadFrame } from './head-frame.styled';
 import { HitPointCard } from './hit-point-card';
 import { IdentityLine } from './identity-line';
 import { LevelProgress } from './level-progress';
@@ -61,6 +62,8 @@ const inHeader = (section: SheetSectionData): SheetSectionData => ({
   layout: section.layout ?? 'columns',
 });
 
+const framedWidgets = new Set<SheetField['widget']>(['conditions', 'value-list']);
+
 export function CharacterSheetHead({ header, level, ...context }: CharacterSheetHeadProps) {
   const { identity, progress, hitPoints, atZero, layout, sections } = header;
   const head = useContext(HeadContext);
@@ -77,7 +80,8 @@ export function CharacterSheetHead({ header, level, ...context }: CharacterSheet
     if (section === progress) {
       return <ProgressSection section={inHeader(section)} level={level} {...context} />;
     }
-    return <SheetSection section={inHeader(section)} level={level} {...context} />;
+    const content = <SheetSection section={inHeader(section)} level={level} {...context} />;
+    return section.fields.some(({ widget }) => framedWidgets.has(widget)) ? <HeadFrame>{content}</HeadFrame> : content;
   };
 
   return (

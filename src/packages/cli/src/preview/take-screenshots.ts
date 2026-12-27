@@ -21,6 +21,8 @@ const parameters: PreviewAddressParameters = {
   actions: 'actions',
   entries: 'entries',
   language: 'language',
+  workflow: 'workflow',
+  step: 'step',
   picture: 'picture',
 };
 const pictureValue: PreviewPictureValue = '1';

@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { expect, it, vi } from 'vitest';
 
+import { useServerWorkflowSaving } from '../characters/use-server-workflow-saving';
 import { createRelayEnvironment } from '../relay/create-relay-environment';
 import { characterFixture, createFixtureApi } from '../test/api-fixtures';
-import { useServerWorkflowSaving } from '../characters/use-server-workflow-saving';
 import { useWorkflowDraft } from './use-workflow-draft';
 
 it('sends the version it was opened with after a refresh brought a newer one', async () => {

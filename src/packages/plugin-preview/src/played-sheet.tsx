@@ -29,8 +29,8 @@ import {
 import { type PlayedCharacter, started } from './played-character';
 import { type ChangePlayed, PlayedWorkflow } from './played-workflow';
 import type { PluginActivity } from './plugin-activity';
-import { PreviewChoices } from './preview-choices';
 import { Waiting } from './preview.styled';
+import { PreviewChoices } from './preview-choices';
 import { PreviewHead } from './preview-head';
 import type { LoadedPackage } from './protocol';
 import type { SheetState } from './sheet-state';

@@ -223,7 +223,7 @@ describe('a workflow in the preview', () => {
     const user = userEvent.setup();
     const loaded = guild();
     const { pack } = loaded.bundle;
-    const rests = [{ id: 'dawn', label: { en: 'Dawn' } }];
+    const rests = [{ id: 'dawn', label: { en: 'Dawn' }, recharge: [] }];
     const changeAt = ['dawn'];
     const entries = pack.entries.map((entry) =>
       entry.id === warden

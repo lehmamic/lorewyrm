@@ -5,7 +5,13 @@
       "systemId": "lantern-guild",
       "level": 1,
       "pack": { "values": { "nerve": { "default": 1 }, "grit": { "default": 0 }, "horn": {} } },
-      "expected": { "systemId": "lantern-guild", "level": 1, "values": { "nerve": 1, "grit": 0 }, "choices": {}, "entries": [] }
+      "expected": {
+        "systemId": "lantern-guild",
+        "level": 1,
+        "values": { "nerve": 1, "grit": 0 },
+        "choices": {},
+        "entries": []
+      }
     },
     {
       "name": "starts empty without values",

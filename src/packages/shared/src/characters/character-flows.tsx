@@ -2,13 +2,7 @@ import { ArrowUpRight, ListChecks } from 'lucide-react';
 import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
-import {
-  type CharacterDraft,
-  type CharacterPlay,
-  type DerivedStats,
-  type PluginPack,
-  type Workflow,
-} from '@lorewyrm/plugin-api';
+import { type CharacterPlay, type DerivedStats, type PluginPack, type Workflow } from '@lorewyrm/plugin-api';
 
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';

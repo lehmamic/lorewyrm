@@ -40,8 +40,8 @@ import { useEmptySteps, useStepIssues } from './use-step-checks';
 import { useStepOptions } from './use-step-options';
 import { SaveStatus, useWorkflowDraft } from './use-workflow-draft';
 import { currentStep, visibleSteps } from './visible-steps';
-import { WorkflowPreview } from './workflow-preview';
 import { WizardFooterEnd } from './wizard.styled';
+import { WorkflowPreview } from './workflow-preview';
 import { IssueList, RunnerCard, RunnerFooter, RunnerLayout, SaveText } from './workflow-runner.styled';
 import type { WorkflowSaving } from './workflow-saving';
 

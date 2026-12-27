@@ -53,8 +53,7 @@ export type PreviewEvent = { kind: 'changed' };
 // POST of a PluginProblem as application/json, answers 204.
 export type PreviewProblemsPath = '/problems';
 
-// language is 'de' or 'en', tab is missing for the first tab.
-// workflow opens a workflow of the character, step one of its steps. The page keeps both in step with what it shows.
+// language is 'de' or 'en', tab is missing for the first tab; workflow and step follow what the page shows.
 export type PreviewAddressParameters = {
   character: 'character';
   tab: 'tab';

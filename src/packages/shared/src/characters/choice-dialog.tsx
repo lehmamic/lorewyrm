@@ -15,8 +15,8 @@ import {
 } from '@lorewyrm/design-system';
 
 import { QueryBoundary } from '../relay/query-boundary';
-import { ChoiceDialogFrame, type ChoiceDialogProps } from './choice-dialog-frame';
 import { ChoiceForm } from './choice-dialog.styled';
+import { ChoiceDialogFrame, type ChoiceDialogProps } from './choice-dialog-frame';
 
 export function DialogQueryBoundary({ children }: { children: ReactNode }) {
   const { t } = useLingui();

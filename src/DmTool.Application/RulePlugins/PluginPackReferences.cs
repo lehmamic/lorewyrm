@@ -71,6 +71,7 @@ internal static class PluginPackReferences
         CheckLists(declared, errors);
         CheckDetails(pack, errors);
         CheckAliases(pack, errors);
+        CheckItemStates(pack, values, errors);
 
         return errors;
     }
@@ -179,6 +180,41 @@ internal static class PluginPackReferences
             if (index > 0)
             {
                 errors.Add($"{what} is another field of the widget aliases, keep only one on the sheet");
+            }
+        }
+    }
+
+    private static void CheckItemStates(JsonElement pack, HashSet<string> values, List<string> errors)
+    {
+        if (!pack.TryGetProperty("sheet", out var sheet))
+        {
+            return;
+        }
+
+        var fields = Items(sheet, "sections")
+            .SelectMany(section => Items(section, "fields")
+                .Where(field => field.TryGetProperty("itemState", out _))
+                .Select(field => (Section: section, Field: field)))
+            .ToArray();
+        for (var index = 0; index < fields.Length; index++)
+        {
+            var (section, field) = fields[index];
+            var what = $"field '{Id(field)}' of sheet section '{Id(section)}'";
+            if (Text(field, "widget") != "inventory")
+            {
+                errors.Add($"{what} has itemState, which only the widget inventory reads: move it to the inventory field");
+            }
+
+            if (index > 0)
+            {
+                errors.Add($"{what} is another field with itemState, keep only one on the sheet");
+            }
+
+            if (field.GetProperty("itemState").TryGetProperty("limit", out var limit)
+                && Text(limit, "resource") is { } resource
+                && !values.Contains(resource))
+            {
+                errors.Add($"{what} limits its item state by the unknown value '{resource}': declare it in values");
             }
         }
     }

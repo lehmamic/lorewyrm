@@ -67,7 +67,7 @@ export function definePlugin<T extends PluginV1>(plugin: T): T {
   return plugin;
 }
 
-export const supportedApiVersions = ['1.36'] as const;
+export const supportedApiVersions = ['1.37'] as const;
 
 export type PluginBundle = {
   manifest: PluginManifest;

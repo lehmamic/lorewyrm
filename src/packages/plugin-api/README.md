@@ -113,6 +113,15 @@ What counts as picked, only for the ids the limit names:
 A workflow cannot be finished while a limit is broken, also when the character broke it before. Saving a draft does not check them. An error
 in `options` fails the check.
 
+`owned` lists what the character already has, with its origin. It is not counted in a limit. An owned item with the id of an offered option
+tells the app that this option is the same thing: the option is locked and names the origin. With `repeatable: true` (API `1.37`) the option can
+be chosen again and only shows where the character already has it from. Name `1.37` in `manifest.json` when you use `repeatable`, an older
+server refuses the package otherwise.
+
+```ts
+owned: [{ id: 'demo:gear:rope', label: 'Rope', origin: 'Background', repeatable: true }],
+```
+
 A roll on a `table` that lands on a locked result, or on no row, is stored with its `rolls` and empty `options`. A `validateStep` that requires
 a result must check `options`, not only that the selection exists.
 
@@ -860,6 +869,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.36.x` describes API `1.36`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.37.x` describes API `1.37`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

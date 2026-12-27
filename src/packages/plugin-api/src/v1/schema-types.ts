@@ -2672,6 +2672,10 @@ export interface OwnedOption {
    */
   origin: string;
   description?: string;
+  /**
+   * The option with this id can be chosen again. Without it an offered option with this id is locked. Since API 1.37.
+   */
+  repeatable?: boolean;
 }
 /**
  * Why a step is not complete. The plugin localizes the message.

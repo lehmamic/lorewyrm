@@ -29,7 +29,7 @@ export type LinkComparison = { texts: number; before: number; after: number; cha
 
 type Link = { word: string; id: string };
 
-type Node = { type: string; url?: string; data?: unknown; children?: Node[]; value?: string };
+type Node = { type: string; url?: string; data?: Record<string, unknown>; children?: Node[]; value?: string };
 
 function filesUnder(path: string): string[] {
   return statSync(path).isDirectory()

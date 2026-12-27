@@ -7,51 +7,31 @@
   },
   "choices": {
     "cinder-watch:calling:warden#drills": {
-      "entries": [
-        "cinder-watch:tool:fire-hook",
-        "cinder-watch:tool:sling"
-      ]
+      "entries": ["cinder-watch:tool:fire-hook", "cinder-watch:tool:sling"]
     },
     "cinder-watch:calling:warden#calls": {
-      "options": [
-        "fire",
-        "water"
-      ]
+      "options": ["fire", "water"]
     },
     "cinder-watch:calling:warden#spare-call": {
-      "options": [
-        "roof"
-      ]
+      "options": ["roof"]
     },
     "cinder-watch:calling:warden#oath": {
-      "options": [
-        "teaching"
-      ]
+      "options": ["teaching"]
     },
     "cinder-watch:calling:warden#lesson": {
-      "options": [
-        "knots"
-      ]
+      "options": ["knots"]
     },
     "cinder-watch:calling:warden#trade": {
-      "entries": [
-        "cinder-watch:feature:knot-lore"
-      ]
+      "entries": ["cinder-watch:feature:knot-lore"]
     },
     "create#watchword": {
-      "options": [
-        "steady"
-      ]
+      "options": ["steady"]
     },
     "create#home": {
-      "options": [
-        "tower"
-      ]
+      "options": ["tower"]
     },
     "create#motto": {
-      "options": [
-        "last-out"
-      ]
+      "options": ["last-out"]
     }
   },
   "entries": [

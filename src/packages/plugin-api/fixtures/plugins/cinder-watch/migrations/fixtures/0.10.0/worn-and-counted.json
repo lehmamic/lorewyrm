@@ -7,20 +7,13 @@
   },
   "choices": {
     "cinder-watch:calling:warden#drills": {
-      "entries": [
-        "cinder-watch:tool:fire-hook",
-        "cinder-watch:tool:sling"
-      ]
+      "entries": ["cinder-watch:tool:fire-hook", "cinder-watch:tool:sling"]
     },
     "create#watchword": {
-      "options": [
-        "steady"
-      ]
+      "options": ["steady"]
     },
     "create#home": {
-      "options": [
-        "tower"
-      ]
+      "options": ["tower"]
     }
   },
   "entries": [

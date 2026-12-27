@@ -58,8 +58,8 @@ export function CharacterLinkIndex({ systemId, campaignId, pack, children }: Cha
           replacedIds
           type
           name
-         wordForms
-         listForms
+          wordForms
+          listForms
         }
       }
     `,

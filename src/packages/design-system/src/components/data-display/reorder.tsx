@@ -42,7 +42,7 @@ export function ReorderList({ children, className }: ReorderListProps) {
     <ListContext.Provider value={list}>
       <ReorderRoot ref={ref} className={className}>
         {children}
-        {line !== null && <ReorderDropLine data-reorder-line style={{ top: line }} />}
+        {line !== null && <ReorderDropLine data-reorder-line $top={line} />}
         <VisuallyHidden aria-live="polite">{announcement}</VisuallyHidden>
       </ReorderRoot>
     </ListContext.Provider>

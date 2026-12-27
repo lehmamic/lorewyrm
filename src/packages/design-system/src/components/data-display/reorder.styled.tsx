@@ -5,8 +5,9 @@ export const ReorderRoot = styled.div`
   min-width: 0;
 `;
 
-export const ReorderDropLine = styled.div`
+export const ReorderDropLine = styled.div<{ $top: number }>`
   position: absolute;
+  top: ${({ $top }) => $top}px;
   right: 0;
   left: 0;
   height: var(--border-width-thick);

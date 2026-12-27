@@ -18,10 +18,13 @@ import { useStepInputs } from './step-inputs';
 
 export type StepOptionsState = { options: StepOptions; hasFailed: boolean };
 
+const nothingToAsk: StepOptionsState = { options: {}, hasFailed: false };
+
+// stepId is null for a step of the app, the plugin does not know it.
 export function useStepOptions(
   pluginId: string,
   workflowId: string,
-  stepId: string,
+  stepId: string | null,
   character: CharacterDraft,
 ): StepOptionsState | null {
   const host = usePluginHost();
@@ -31,6 +34,9 @@ export function useStepOptions(
   const [result, setResult] = useState<(StepOptionsState & { stepId: string }) | null>(null);
 
   useEffect(() => {
+    if (stepId === null) {
+      return;
+    }
     let active = true;
     host.options(pluginId, { workflow: workflowId, step: stepId, character, ...inputs }, { locale, entries }).then(
       (options) => active && setResult({ stepId, options, hasFailed: false }),
@@ -41,6 +47,9 @@ export function useStepOptions(
     };
   }, [character, entries, host, inputs, locale, pluginId, stepId, workflowId]);
 
+  if (stepId === null) {
+    return nothingToAsk;
+  }
   return result?.stepId === stepId ? result : null;
 }
 

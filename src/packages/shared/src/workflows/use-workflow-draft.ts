@@ -81,6 +81,18 @@ export function useWorkflowDraft(
     );
   }, [enqueue, saveDraft]);
 
+  // For a change of the character beside the draft, the server refuses changes that overlap.
+  const runAfterSave = useCallback(
+    async (change: () => Promise<unknown>) => {
+      if (!(await flush())) {
+        return false;
+      }
+      await enqueue(change);
+      return true;
+    },
+    [enqueue, flush],
+  );
+
   useEffect(() => {
     if (state.isCleanupPending) {
       dispatch({ type: 'cleanUp' });
@@ -123,5 +135,5 @@ export function useWorkflowDraft(
     };
   }, [flush]);
 
-  return { state, dispatch, goTo, flush, status, refusal };
+  return { state, dispatch, goTo, flush, runAfterSave, status, refusal };
 }

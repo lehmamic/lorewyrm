@@ -72,7 +72,14 @@ describe('a workflow in the preview', () => {
     expect(previewReport()).toMatchObject({
       workflow: {
         id: 'create',
-        steps: [{ label: 'Path' }, { label: 'Lantern' }, { label: 'Training' }, { label: 'Gear' }, { label: 'Review' }],
+        steps: [
+          { label: 'Name' },
+          { label: 'Path' },
+          { label: 'Lantern' },
+          { label: 'Training' },
+          { label: 'Gear' },
+          { label: 'Review' },
+        ],
       },
       controls: { next: 'Next', back: 'Back', finish: 'Finish', choose: 'Choose', cancel: 'Cancel' },
     });
@@ -111,7 +118,11 @@ describe('a workflow in the preview', () => {
     await user.click(screen.getByRole('checkbox', { name: /^Hand lantern/ }));
     await next(user);
     await atStep('review');
+    await user.click(within(screen.getByRole('list', { name: 'Steps' })).getByRole('button', { name: /Name/ }));
+    await atStep('app.name');
     await user.type(screen.getByRole('textbox'), 'Wren');
+    await user.click(within(screen.getByRole('list', { name: 'Steps' })).getByRole('button', { name: /Review/ }));
+    await atStep('review');
     await user.click(button('Finish'));
     await onSheet();
 
@@ -218,6 +229,17 @@ describe('a workflow in the preview', () => {
     await renderPreview({ state: buildOf(guild()), search: '?language=en&workflow=level-up&step=promotion' });
 
     await atStep('promotion');
+  });
+
+  it('opens the name step of a creation that the address asks for, with a head and nothing to close', async () => {
+    await renderPreview({ state: buildOf(guild([])), search: `${creation}&step=app.name` });
+
+    await atStep('app.name');
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Unnamed character');
+    expect(screen.getByRole('textbox', { name: 'What is your character called?' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save and close' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Choose avatar and cover' })).not.toBeInTheDocument();
   });
 
   it('changes a choice through the pencil of the sheet', async () => {

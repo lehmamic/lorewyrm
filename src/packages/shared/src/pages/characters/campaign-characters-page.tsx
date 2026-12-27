@@ -8,7 +8,6 @@ import { Button, ButtonVariant, EmptyState } from '@lorewyrm/design-system';
 
 import { AssignCharacterDialog } from '../../characters/assign-character-dialog';
 import { CharacterCard } from '../../characters/character-card';
-import { NewCampaignCharacterDialog } from '../../characters/new-campaign-character-dialog';
 import { useCharacterActions } from '../../characters/use-character-actions';
 import { useStartCampaignCharacterMutation } from '../../characters/use-start-campaign-character-mutation';
 import { useStartCharacterMutation } from '../../characters/use-start-character-mutation';
@@ -28,12 +27,6 @@ import type {
 
 type CampaignData = NonNullable<campaignCharactersPageQuery$data['campaign']>;
 
-const PageDialog = {
-  Create: 'create' as PageDialog,
-  Assign: 'assign' as PageDialog,
-};
-type PageDialog = 'create' | 'assign';
-
 function CharacterList({ campaign, onChanged }: { campaign: CampaignData; onChanged: () => void }) {
   const { t } = useLingui();
   const navigate = useNavigate();
@@ -43,10 +36,9 @@ function CharacterList({ campaign, onChanged }: { campaign: CampaignData; onChan
   const actions = useCharacterActions({ onChanged });
   const pack = useRulePack(campaign.rulePlugin);
   const { hasFailed, retry } = useRulePackFailure(campaign.rulePlugin);
-  const [dialog, setDialog] = useState<PageDialog | null>(null);
+  const [isAssigning, setAssigning] = useState(false);
   const createFlow = pack?.workflows?.find((workflow) => workflow.kind === 'create');
   const characters = campaign.characters.filter((character) => !actions.deletedIds.includes(character.id));
-  const closeDialog = () => setDialog(null);
 
   const open = (id: string | undefined) => {
     if (id) {
@@ -54,19 +46,16 @@ function CharacterList({ campaign, onChanged }: { campaign: CampaignData; onChan
     }
   };
 
+  // A game master starts with nobody and picks the player in the first step.
   const create = async (workflowId: string) => {
     try {
-      const response = await start.execute({ input: { campaignId: campaign.id, workflowId } });
-      open(response.startCharacter.character?.id);
-    } catch (error) {
-      showError(error);
-    }
-  };
-
-  const createForPlayer = async (ownerId: string | null) => {
-    try {
-      const response = await startForPlayer.execute({ input: { campaignId: campaign.id, ownerId } });
-      open(response.startCampaignCharacter.character?.id);
+      if (campaign.viewerCanEdit) {
+        const response = await startForPlayer.execute({ input: { campaignId: campaign.id, ownerId: null } });
+        open(response.startCampaignCharacter.character?.id);
+      } else {
+        const response = await start.execute({ input: { campaignId: campaign.id, workflowId } });
+        open(response.startCharacter.character?.id);
+      }
     } catch (error) {
       showError(error);
     }
@@ -74,15 +63,15 @@ function CharacterList({ campaign, onChanged }: { campaign: CampaignData; onChan
 
   const buttons = (
     <>
-      <Button iconStart={<UserRoundPlus aria-hidden />} onClick={() => setDialog(PageDialog.Assign)}>
+      <Button iconStart={<UserRoundPlus aria-hidden />} onClick={() => setAssigning(true)}>
         {t`Assign my character`}
       </Button>
       {createFlow && (
         <Button
           variant={ButtonVariant.Primary}
           iconStart={<Plus aria-hidden />}
-          isLoading={start.isProcessing}
-          onClick={() => (campaign.viewerCanEdit ? setDialog(PageDialog.Create) : void create(createFlow.id))}
+          isLoading={start.isProcessing || startForPlayer.isProcessing}
+          onClick={() => void create(createFlow.id)}
         >
           {t`Create character`}
         </Button>
@@ -114,22 +103,14 @@ function CharacterList({ campaign, onChanged }: { campaign: CampaignData; onChan
           action={<PageActions>{buttons}</PageActions>}
         />
       )}
-      {dialog === PageDialog.Create && (
-        <NewCampaignCharacterDialog
-          campaignId={campaign.id}
-          isProcessing={startForPlayer.isProcessing}
-          onCreate={(ownerId) => void createForPlayer(ownerId)}
-          onClose={closeDialog}
-        />
-      )}
-      {dialog === PageDialog.Assign && (
+      {isAssigning && (
         <AssignCharacterDialog
           campaign={{ id: campaign.id, name: campaign.name, ruleSystemId: campaign.ruleSystem.id }}
           isProcessing={actions.isAssigning}
           onAssign={(character) =>
-            void actions.assign(character, campaign).then((isAssigned) => isAssigned && closeDialog())
+            void actions.assign(character, campaign).then((isAssigned) => isAssigned && setAssigning(false))
           }
-          onClose={closeDialog}
+          onClose={() => setAssigning(false)}
         />
       )}
     </Page>

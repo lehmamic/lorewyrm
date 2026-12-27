@@ -237,8 +237,10 @@ describe('Creating a character with compendium entries', () => {
   it('keeps the name and the details', async () => {
     const { container, user, lastState } = setUp('details', guard);
 
-    await user.type(await screen.findByRole('textbox', { name: 'Character name' }), 'Aria');
-    await user.type(screen.getByRole('textbox', { name: 'Appearance' }), 'Tall');
+    await user.click(await screen.findByRole('button', { name: 'Change name and picture' }));
+    await user.type(await screen.findByRole('textbox', { name: 'What is your character called?' }), 'Aria');
+    await user.click(within(screen.getByRole('list', { name: 'Steps' })).getByRole('button', { name: /Details/ }));
+    await user.type(await screen.findByRole('textbox', { name: 'Appearance' }), 'Tall');
     await user.click(screen.getByRole('combobox', { name: 'Alignment' }));
     await user.click(await screen.findByRole('option', { name: 'Neutral Good' }));
     await waitFor(
@@ -251,7 +253,8 @@ describe('Creating a character with compendium entries', () => {
     await user.click(await screen.findByRole('option', { name: 'Not chosen' }));
     await waitFor(() => expect(lastState()?.data).toEqual({ details: { appearance: 'Tall' } }), slow);
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(await screen.findByRole('textbox', { name: 'Character name' })).toHaveValue('Aria');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Review' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Aria' })).toBeInTheDocument();
   });
 
   it('shows why the server refuses to save', async () => {

@@ -17,9 +17,10 @@ import { shownEntries, shownFields } from '../sheet-content';
 import type { SheetContext, SheetSectionLevel } from '../sheet-section';
 import { IdentityRoot, IdentityText } from './sheet-head.styled';
 
-type IdentityLineProps = SheetContext & { section: SheetSection; level: SheetSectionLevel };
+// Without a level the line has no heading of its own, only its name.
+type IdentityLineProps = SheetContext & { section: SheetSection; level?: SheetSectionLevel; emptyText?: string };
 
-export function IdentityLine({ section, level, pack, character, data }: IdentityLineProps) {
+export function IdentityLine({ section, level, emptyText, pack, character, data }: IdentityLineProps) {
   const headingId = useId();
   const localize = useLocalize();
   const measures = useMeasures();
@@ -49,17 +50,23 @@ export function IdentityLine({ section, level, pack, character, data }: Identity
   };
   const items = shownFields(section.fields, content).flatMap(itemsOf);
 
-  if (items.length === 0) {
+  if (items.length === 0 && emptyText === undefined) {
     return null;
   }
   return (
-    <IdentityRoot aria-labelledby={headingId}>
-      <VisuallyHidden asChild>
-        <Heading level={level} size={HeadingSize.Small} id={headingId}>
-          {localize(section.label)}
-        </Heading>
-      </VisuallyHidden>
+    <IdentityRoot
+      aria-labelledby={level ? headingId : undefined}
+      aria-label={level ? undefined : localize(section.label)}
+    >
+      {level && (
+        <VisuallyHidden asChild>
+          <Heading level={level} size={HeadingSize.Small} id={headingId}>
+            {localize(section.label)}
+          </Heading>
+        </VisuallyHidden>
+      )}
       <IdentityText size={TextSize.Large}>
+        {items.length === 0 && emptyText}
         {items.map(({ key, shown }, position) => (
           <Fragment key={key}>
             {position > 0 && ' · '}

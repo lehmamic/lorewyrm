@@ -366,6 +366,61 @@ follows, so name it in `manifest.json`.
 - The capacity of the inventory is the `max` of its field, such as `values.capacity`.
 - An item has one `equipped` for its whole `quantity`. With a quantity above 1, one of them is equipped.
 
+## States of items
+
+Players switch a state per item in the inventory, such as charged or bonded. API `1.32` adds it, so name it in `manifest.json`. The app knows no
+word for it: everything it shows comes from the plugin.
+
+One field of the sheet with the widget `inventory` declares the state:
+
+```json
+{
+  "id": "belongings",
+  "widget": "inventory",
+  "bind": "inventory",
+  "itemState": {
+    "id": "bonded",
+    "label": { "en": "Bonded" },
+    "title": { "en": "Bonds" },
+    "description": { "en": "A new bond takes a night's rest." },
+    "limit": { "resource": "bonds", "reason": { "en": "All your bonds are taken." } },
+    "single": { "en": "You cannot bond with two of the same thing." }
+  }
+}
+```
+
+`deriveStats` says which items offer it. It answers `states.<id>` with `true` or `false` for them and leaves the key out for all others. Why this
+character cannot switch it on, such as a missing prerequisite, goes into `stateLocks.<id>`, also while the state is on. Only an item with an `entry`
+has states.
+
+```ts
+import type { Inventory } from '@lorewyrm/plugin-api';
+
+export function withBonds(inventory: Inventory): Inventory {
+  return Object.fromEntries(
+    Object.entries(inventory).map(([id, item]) => {
+      if (!('entry' in item)) {
+        return [id, item];
+      }
+      const states = { bonded: item.states?.bonded === true };
+      return [id, { ...item, states, stateLocks: { bonded: { en: 'Needs the drilled Fire hook.' } } }];
+    }),
+  );
+}
+```
+
+The number of places is `resources.bonds.max`, so it can depend on the character and an override `bonds.max` counts. Declare `bonds` in `values` for
+its label, and list it in `except` of a field with the widget `resource-list`, so that it is not shown as uses to spend.
+
+Who checks what:
+
+- The plugin: which item offers the state, the locks, the number of places and what the state does. It counts no places and no duplicates.
+- The app and the server, from the declaration: a state is switched on only if the item offers it and has no lock, at most `limit` items have it and,
+  with `single`, only one of the items of an entry. An item with a quantity above 1 counts once, and a missing resource means no places.
+- Switching off and removing are always possible. A state stays when a lock or a lost place comes later, the sheet shows the reason.
+- Choices, level-ups and migrations check nothing.
+- `plugin test` and the upload refuse `itemState` on another widget, a second field with it and a `limit.resource` that `values` does not declare.
+
 ## Choices that change at a rest
 
 `changeAt` (API `1.23`) on a choice of the type `pick` names ids of `sheet.rests`. After such a rest the sheet offers to change the choice of a
@@ -446,8 +501,8 @@ export const deriveStats: PluginV1['deriveStats'] = (character, host) => ({
 
 ### Groups as tables
 
-With `table` (API `1.32`) a field of the widget `entries` shows each group as a table with rolls, such as the spells of one level. Name
-`1.32` in `manifest.json`. Without groups in the stats the field shows the plain list.
+With `table` (API `1.33`) a field of the widget `entries` shows each group as a table with rolls, such as the spells of one level. Name
+`1.33` in `manifest.json`. Without groups in the stats the field shows the plain list.
 
 ```json
 {
@@ -742,6 +797,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.32.x` describes API `1.32`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.33.x` describes API `1.33`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

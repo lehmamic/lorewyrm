@@ -45,6 +45,23 @@ function declarationErrors({ ruleOptions = [], additionKinds = [] }: PluginPack)
   return [...declaredTwice('rule option', ruleOptions), ...declaredTwice('addition kind', additionKinds)];
 }
 
+function itemStateErrors(sections: readonly SheetSection[], values: readonly string[]): string[] {
+  const fields = sections.flatMap((section) =>
+    section.fields.flatMap(({ id, widget, itemState }) =>
+      itemState ? [{ what: `field '${id}' of sheet section '${section.id}'`, widget, itemState }] : [],
+    ),
+  );
+  return fields.flatMap(({ what, widget, itemState: { limit } }, index) => [
+    ...(widget === 'inventory'
+      ? []
+      : [`${what} has itemState, which only the widget inventory reads: move it to the inventory field`]),
+    ...(index > 0 ? [`${what} is another field with itemState, keep only one on the sheet`] : []),
+    ...(!limit || values.includes(limit.resource)
+      ? []
+      : [`${what} limits its item state by the unknown value '${limit.resource}': declare it in values`]),
+  ]);
+}
+
 function grantedChoices(grants: readonly Grant[] = []): Choice[] {
   return grants.flatMap((grant) => (grant.type === 'choice' ? [grant.choice] : []));
 }
@@ -424,6 +441,8 @@ export function packReferenceErrors(pack: PluginPack): string[] {
       }
     }
   }
+
+  errors.push(...itemStateErrors(sections, values));
 
   if (pack.sheet?.header) {
     errors.push(...headerErrors(pack.sheet.header, sections));

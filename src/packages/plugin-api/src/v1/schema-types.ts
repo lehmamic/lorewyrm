@@ -448,6 +448,18 @@ export type InventoryItem =
        */
       slot?: string;
       note?: string;
+      /**
+       * States of the item by the id of itemState. With a quantity above 1, one of them has it. The stats have the key if the item offers the state. Since API 1.32.
+       */
+      states?: {
+        [k: string]: boolean;
+      };
+      /**
+       * Only from deriveStats: why this character cannot switch a state of the item on, also while it is on. Since API 1.32.
+       */
+      stateLocks?: {
+        [k: string]: Explanation;
+      };
     }
   | {
       name: string;
@@ -1120,11 +1132,11 @@ export interface SheetField {
     [k: string]: LocalizedText;
   };
   /**
-   * Widget entries: shows the groups of the stats as tables with rolls, one per group. Not together with facts or groupLabels, and only one field of a sheet has it. Since API 1.32.
+   * Widget entries: shows the groups of the stats as tables with rolls, one per group. Not together with facts or groupLabels, and only one field of a sheet has it. Since API 1.33.
    */
   table?: boolean;
   /**
-   * Widget entries with table: the word beside the origin of an entry, by the role the character has it in. Since API 1.32.
+   * Widget entries with table: the word beside the origin of an entry, by the role the character has it in. Since API 1.33.
    */
   roleLabels?: {
     [k: string]: LocalizedText;
@@ -1164,6 +1176,42 @@ export interface SheetField {
    */
   edit?: 'override' | 'play';
   action?: Roll;
+  itemState?: ItemState;
+}
+/**
+ * A state that players switch per item in the inventory, such as charged. Read by the widget inventory, on at most one field of the sheet. id is the key in InventoryItem.states. label names the switch and the mark, title the group and its filter, description is the hint under the group. With limit, stats.resources[limit.resource].max is the number of places, a missing resource means none, and limit.reason is the sentence when all are taken. With single, only one of several items of one entry can have the state, and single is the sentence that says so. Since API 1.32.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ItemState".
+ */
+export interface ItemState {
+  id: Slug;
+  label: ShortText;
+  title: ShortText;
+  description?: Explanation;
+  limit?: {
+    resource: ValueKey;
+    reason: Explanation;
+  };
+  single?: Explanation;
+}
+/**
+ * A short text per locale, such as a name. English is required.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ShortText".
+ */
+export interface ShortText {
+  [k: string]: string;
+}
+/**
+ * A short explanation per locale. English is required.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Explanation".
+ */
+export interface Explanation {
+  [k: string]: string;
 }
 /**
  * Layout of the printed character sheet. Without it the app prints the sections of the sheet one below the other.
@@ -1456,15 +1504,6 @@ export interface HeaderColumn {
 export interface ActionGroup {
   id: Slug;
   label: ShortText;
-}
-/**
- * A short text per locale, such as a name. English is required.
- *
- * This interface was referenced by `SystemApiV1`'s JSON-Schema
- * via the `definition` "ShortText".
- */
-export interface ShortText {
-  [k: string]: string;
 }
 /**
  * A guided flow such as character creation, level up or a rest, rendered by the app.
@@ -1865,7 +1904,7 @@ export interface EntryViewFlag {
   label: LocalizedText;
 }
 /**
- * Shown when the value at the path is true. An entry or a description explains it, never both, since API 1.32.
+ * Shown when the value at the path is true. An entry or a description explains it, never both, since API 1.33.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "EntryViewBadge".
@@ -2120,7 +2159,7 @@ export interface StatsGroup {
   id: Slug;
   label: ShortText;
   /**
-   * Keys of resources in resources whose uses stand at the heading of the group, in this order. Only a field with table shows them. An unknown key is ignored. Since API 1.32.
+   * Keys of resources in resources whose uses stand at the heading of the group, in this order. Only a field with table shows them. An unknown key is ignored. Since API 1.33.
    */
   resources?: ValueKey[];
 }
@@ -2167,15 +2206,6 @@ export interface SheetAction {
    * @maxItems 5
    */
   marks?: ActionMark[];
-}
-/**
- * A short explanation per locale. English is required.
- *
- * This interface was referenced by `SystemApiV1`'s JSON-Schema
- * via the `definition` "Explanation".
- */
-export interface Explanation {
-  [k: string]: string;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema

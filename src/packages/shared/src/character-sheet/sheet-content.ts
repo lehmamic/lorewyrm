@@ -3,6 +3,7 @@ import {
   type DerivedStats,
   type Entry,
   type EntryFilter,
+  type Explanation,
   type FindEntry,
   type InventoryItem,
   matchesFilter,
@@ -14,6 +15,7 @@ import {
 
 import type { Localize } from '../rule-engine/use-localize';
 import { bindValue, boundKey } from './bind-value';
+import { statesOn } from './item-states';
 import type { Resource } from './resource-recharge';
 import type { CharacterSheetData } from './use-character-sheet';
 
@@ -38,6 +40,8 @@ export type ShownEntry = { id: string; entry: Entry | null; roles?: readonly str
 
 export type ShownResource = Resource & { key: string; used: number };
 
+export type ShownState = { id: string; isOn: boolean; lock?: Explanation };
+
 export type ShownItem = {
   id: string;
   item: InventoryItem;
@@ -45,6 +49,7 @@ export type ShownItem = {
   quantity: number;
   isEquipped: boolean | null;
   slot?: string;
+  states: readonly ShownState[];
 };
 
 const isBelow = (key: string, parent: string) => key === parent || key.startsWith(`${parent}.`);
@@ -187,6 +192,9 @@ export function shownItems({ character, data, find }: SheetContent): ShownItem[]
     const isEquippable = known !== undefined && 'equipped' in known && known.equipped !== undefined;
     const derivedEquipped = derived && 'equipped' in derived ? derived.equipped : undefined;
     const equipped = 'equipped' in item ? item.equipped : derivedEquipped;
+    const offered = known && 'states' in known ? Object.keys(known.states ?? {}) : [];
+    const locks = known && 'stateLocks' in known ? known.stateLocks : undefined;
+    const on = statesOn(item);
     return {
       id,
       item,
@@ -194,6 +202,7 @@ export function shownItems({ character, data, find }: SheetContent): ShownItem[]
       quantity: item.quantity,
       isEquipped: isEquippable ? equipped === true : null,
       slot: known && 'slot' in known ? known.slot : undefined,
+      states: offered.map((state) => ({ id: state, isOn: on.includes(state), lock: locks?.[state] })),
     };
   });
 }

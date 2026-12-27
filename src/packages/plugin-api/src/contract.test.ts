@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createFakeHost, verifyPluginContract, verifyPluginMigrations } from './testing/index.ts';
 import { findPluginDirectories, testShims } from './testing/repository.ts';
+import type { DerivedStats } from './v1/schema-types.ts';
 
 const plugins = findPluginDirectories();
 
@@ -64,6 +65,26 @@ describe('plugin contract on the script host', () => {
       .map((plugin) => [plugin.bundle.manifest.id, plugin] as const),
   )('has a golden case for every hook of %s', (_, plugin) => {
     expect(hooksWithoutGoldenCase(plugin), 'Add a case for these hooks to golden.json').toEqual([]);
+  });
+
+  it('keeps a state that cinder-watch locks, so that nothing is removed silently', () => {
+    const plugin = plugins.find(({ bundle }) => bundle.manifest.id === 'cinder-watch')!;
+    const host = createFakeHost();
+    host.load(plugin.bundle);
+    const horn = { entry: 'cinder-watch:gear:watch-horn', quantity: 1, states: { bonded: true } };
+
+    const stats = host.call('cinder-watch', 'deriveStats', {
+      systemId: 'cinder-watch',
+      values: {},
+      choices: {},
+      entries: [],
+      play: { inventory: { horn } },
+    }) as DerivedStats;
+
+    expect(stats.inventory?.['horn']).toMatchObject({
+      states: { bonded: true },
+      stateLocks: { bonded: { en: 'Needs the drilled Fire hook.' } },
+    });
   });
 
   it('notices a hook without a golden case', () => {

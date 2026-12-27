@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Check, Trash2 } from 'lucide-react';
+import { useId } from 'react';
 
 import {
   ControlSize,
@@ -10,10 +11,11 @@ import {
   Switch,
   Text,
   TextColor,
+  TextElement,
   TextSize,
   VisuallyHidden,
 } from '@lorewyrm/design-system';
-import { rarityOf } from '@lorewyrm/plugin-api';
+import { type ItemState, rarityOf } from '@lorewyrm/plugin-api';
 
 import { readEntryDetails } from '../../compendium/entry-details';
 import { EntryDetailsTable, filledDetailColumns } from '../../compendium/entry-details-table';
@@ -37,8 +39,12 @@ import {
   maxQuantity,
   removeRow,
   setQuantity,
+  stateRow,
 } from '../inventory-rows';
 import { useInventoryView } from '../inventory-view-context';
+import { ItemStateRow } from '../item-state-row';
+import { ItemStateList } from '../item-state-row.styled';
+import { stateObstacle, statePlaces } from '../item-states';
 import { itemName, shownItems } from '../sheet-content';
 import { FieldBlock } from '../sheet-field.styled';
 import { useSheetPlay } from '../sheet-play';
@@ -50,9 +56,12 @@ import { missingValue, type WidgetProps } from './widget-props';
 
 const ItemGroup = {
   Equipment: 'equipment' as ItemGroup,
+  State: 'state' as ItemGroup,
   Other: 'other' as ItemGroup,
 };
-type ItemGroup = 'equipment' | 'other';
+type ItemGroup = 'equipment' | 'state' | 'other';
+
+type FocusOn = (column: RowFocus['column'], move?: RowFocus['move']) => void;
 
 export function InventoryWidget(props: WidgetProps) {
   const { t } = useLingui();
@@ -67,8 +76,9 @@ export function InventoryWidget(props: WidgetProps) {
   const items = shownItems(props);
   const rows = inventoryRows(items);
   const { rootRef, focusAfterChange } = useRowFocus(
-    JSON.stringify(rows.map(({ key, quantity, isEquipped }) => [key, quantity, isEquipped])),
+    JSON.stringify(rows.map(({ key, quantity, isEquipped, states }) => [key, quantity, isEquipped, ...states])),
   );
+  const lockId = useId();
   const change = (changes: InventoryChanges) => play?.change(inventoryPatches(props, changes).patch);
   const add = (changes: InventoryChanges) => {
     setDraft('');
@@ -89,8 +99,23 @@ export function InventoryWidget(props: WidgetProps) {
       text.toLocaleLowerCase(locale).includes(query),
     );
 
+  const declared = field.itemState;
+  const stateText = declared && {
+    label: measures.text(localize(declared.label)),
+    title: measures.text(localize(declared.title)),
+  };
+  const offeredBy = ({ shown }: InventoryRow) => shown.states.find(({ id }) => id === declared?.id);
+  const marksOf = (row: InventoryRow) => {
+    const offered = offeredBy(row);
+    return stateText && offered && row.states.has(offered.id) ? [stateText.label] : [];
+  };
+  const offering = listed.filter(({ row }) => offeredBy(row) !== undefined);
+  const stateTitle = stateText?.title;
+
+  const filled = filledDetailColumns(listed.map(({ details }) => details));
   const columns = {
-    ...filledDetailColumns(listed.map(({ details }) => details)),
+    ...filled,
+    hints: filled.hints || rows.some((row) => marksOf(row).length > 0),
     before: rows.some(({ isEquipped }) => (play ? isEquipped !== null : isEquipped === true)),
     actions: Boolean(play),
   };
@@ -111,23 +136,34 @@ export function InventoryWidget(props: WidgetProps) {
   };
   const carriedText = carried();
 
-  const rowOf = ({ row, group, name, details }: Listed, position: number) => {
-    const { shown, position: among } = row;
+  const focusFor =
+    (group: ItemGroup, row: InventoryRow, position: number): FocusOn =>
+    (column, move) =>
+      focusAfterChange({ group, row: row.key, sharedRow: `${row.group}:rest`, position, column, move });
+
+  const copyOf = ({ row: { position }, name }: Listed) => {
+    const index = position?.index;
+    const total = position?.total;
+    return position ? t`${name}, ${index} of ${total}` : name;
+  };
+
+  const nameOf = ({ row: { shown }, name }: Listed) => {
     const found = shown.entry && rarityOf(pack, shown.entry);
     const rarity = found && { level: found.level, name: localize(found.name) };
-    const index = among?.index;
-    const total = among?.total;
-    const copy = among ? t`${name}, ${index} of ${total}` : name;
-    const focusOn = (column: RowFocus['column'], move?: RowFocus['move']) =>
-      focusAfterChange({
-        group,
-        row: row.key,
-        sharedRow: `${row.group}:rest`,
-        position,
-        column,
-        move,
-      });
+    return (
+      <ItemName>
+        <EntryRarityName rarity={rarity}>
+          {shown.entry ? <EntryName entryId={shown.entry.id}>{name}</EntryName> : name}
+        </EntryRarityName>
+        <EntryRarityBadge rarity={rarity} />
+      </ItemName>
+    );
+  };
 
+  const rowOf = (one: Listed, position: number) => {
+    const { row, group, details } = one;
+    const copy = copyOf(one);
+    const focusOn = focusFor(group, row, position);
     const lock = { isLocked: play?.isFrozen ?? false };
     const removal = play && removeRow(items, row, lock);
 
@@ -135,17 +171,11 @@ export function InventoryWidget(props: WidgetProps) {
       key: row.key,
       details,
       count: row.quantity,
-      name: (
-        <ItemName>
-          <EntryRarityName rarity={rarity}>
-            {shown.entry ? <EntryName entryId={shown.entry.id}>{name}</EntryName> : name}
-          </EntryRarityName>
-          <EntryRarityBadge rarity={rarity} />
-        </ItemName>
-      ),
+      name: nameOf(one),
+      marks: marksOf(row),
       before: equipControl(row, copy, focusOn),
       quantity:
-        play && (row.isEquipped === null || row.isShared) ? (
+        play && (!row.isByCopy || row.isShared) ? (
           <QuantityField>
             <NumberInput
               aria-label={t`Quantity of ${copy}`}
@@ -174,18 +204,15 @@ export function InventoryWidget(props: WidgetProps) {
           disabled={play.isFrozen && changesEquipment(removal)}
           onClick={() => {
             focusOn('actions', 'always');
-            play.changeWithUndo({ title: t`Removed ${copy}`, ...inventoryPatches(props, removal) });
+            const states = declared && { declared, isLocked: play.isFrozen };
+            play.changeWithUndo({ title: t`Removed ${copy}`, ...inventoryPatches(props, removal, states) });
           }}
         />
       ),
     };
   };
 
-  const equipControl = (
-    row: InventoryRow,
-    copy: string,
-    focusOn: (column: RowFocus['column'], move?: RowFocus['move']) => void,
-  ) => {
+  const equipControl = (row: InventoryRow, copy: string, focusOn: FocusOn) => {
     if (play && row.isEquipped !== null) {
       return (
         <label>
@@ -194,7 +221,7 @@ export function InventoryWidget(props: WidgetProps) {
             checked={row.isEquipped}
             disabled={play.isFrozen}
             onCheckedChange={(next) => {
-              focusOn('before', next ? undefined : 'toRest');
+              focusOn('before', next || row.states.size > 0 ? undefined : 'toRest');
               change(equipRow(items, row, next));
             }}
           />
@@ -211,8 +238,101 @@ export function InventoryWidget(props: WidgetProps) {
     );
   };
 
-  const titles: Record<ItemGroup, string> = { equipment: t`Equipment`, other: t`Other possessions` };
-  const groups = Object.values(ItemGroup).filter((group) => play || listed.some((one) => one.group === group));
+  const titles: Record<ItemGroup, string> = {
+    equipment: t`Equipment`,
+    state: stateText?.title ?? '',
+    other: t`Other possessions`,
+  };
+  const groups = Object.values(ItemGroup).filter((group) =>
+    group === ItemGroup.State ? offering.length > 0 : play || listed.some((one) => one.group === group),
+  );
+
+  const holders = items.filter(({ states }) => states.some(({ id, isOn }) => id === declared?.id && isOn));
+  const places = declared ? statePlaces(declared, props.data.stats) : null;
+
+  const stateLineOf = (one: Listed, position: number, state: ItemState, label: string) => {
+    const { row, details } = one;
+    const { shown, isShared, quantity } = row;
+    const isOn = row.states.has(state.id);
+    const entryId = 'entry' in shown.item ? shown.item.entry : null;
+    const alike = holders.filter(({ item }) => 'entry' in item && item.entry === entryId).length;
+    const obstacle = stateObstacle(
+      { isOn, lock: offeredBy(row)?.lock },
+      { taken: holders.length, alike },
+      state,
+      places,
+    );
+    const copy = copyOf(one);
+    const kind = details.kind && measures.text(details.kind);
+    const focusOn = focusFor(ItemGroup.State, row, position);
+
+    return (
+      <ItemStateRow
+        key={row.key}
+        rowKey={row.key}
+        name={
+          <>
+            {nameOf(one)}
+            {isShared && <Text as={TextElement.Span}>{`×${quantity}`}</Text>}
+          </>
+        }
+        detail={isOn && row.isEquipped === false ? t`${label}, but not equipped` : kind}
+        label={label}
+        accessibleName={t`${label}: ${copy}`}
+        isOn={isOn}
+        onToggle={
+          play
+            ? (next) => {
+                const keepsItsRow = next || row.isEquipped || row.states.size > 1;
+                focusOn('before', keepsItsRow ? undefined : 'toRest');
+                change(stateRow(items, row, state.id, next));
+              }
+            : undefined
+        }
+        isDisabled={play?.isFrozen || (!isOn && obstacle !== null)}
+        reason={obstacle && (play || isOn) ? measures.text(localize(obstacle)) : null}
+        describedBy={play?.isFrozen ? lockId : undefined}
+      />
+    );
+  };
+
+  const stateContent = (state: ItemState, label: string) => {
+    const visible = offering.filter(matches);
+    return (
+      <GroupBody data-group={ItemGroup.State}>
+        {visible.length > 0 ? (
+          <ItemStateList aria-label={titles.state}>
+            {visible.map((one, position) => stateLineOf(one, position, state, label))}
+          </ItemStateList>
+        ) : (
+          <Text size={TextSize.Small} color={TextColor.Muted}>
+            {t`No item matches the search.`}
+          </Text>
+        )}
+        {state.description && (
+          <Text size={TextSize.Small} color={TextColor.Muted}>
+            {measures.text(localize(state.description))}
+          </Text>
+        )}
+      </GroupBody>
+    );
+  };
+
+  const counter = () => {
+    const taken = holders.length;
+    return places === null ? null : (
+      <Text as={TextElement.Span} size={TextSize.Small} color={TextColor.Muted} numeric>
+        {t`${taken} of ${places}`}
+      </Text>
+    );
+  };
+
+  const groupOf = (group: ItemGroup) => {
+    const label = titles[group];
+    return group === ItemGroup.State && declared && stateText
+      ? { id: group, label, action: counter(), content: stateContent(declared, stateText.label) }
+      : { id: group, label, content: contentOf(group) };
+  };
 
   const contentOf = (group: ItemGroup) => {
     const visible = listed.filter((one) => one.group === group && matches(one));
@@ -267,7 +387,7 @@ export function InventoryWidget(props: WidgetProps) {
             <Text>{missingValue}</Text>
           ) : (
             <FilteredGroups
-              groups={groups.map((group) => ({ id: group, label: titles[group], content: contentOf(group) }))}
+              groups={groups.map(groupOf)}
               value={filter}
               onValueChange={onFilterChange}
               allLabel={t`All`}
@@ -278,8 +398,10 @@ export function InventoryWidget(props: WidgetProps) {
         </InventoryBody>
       </Labelled>
       {play?.isFrozen && (
-        <Text size={TextSize.Small} color={TextColor.Muted}>
-          {t`Equipping and items from the compendium are locked until the missing option is available again.`}
+        <Text id={lockId} size={TextSize.Small} color={TextColor.Muted}>
+          {offering.length > 0
+            ? t`Equipping, ${stateTitle} and items from the compendium are locked until the missing option is available again.`
+            : t`Equipping and items from the compendium are locked until the missing option is available again.`}
         </Text>
       )}
     </FieldBlock>

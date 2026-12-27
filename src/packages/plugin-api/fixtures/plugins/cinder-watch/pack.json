@@ -833,6 +833,71 @@
           "currency": "bit"
         }
       }
+    },
+    {
+      "id": "cinder-watch:wear:ember-ring",
+      "type": "wear",
+      "name": {
+        "en": "Ember ring",
+        "de": "Glutring"
+      },
+      "description": {
+        "en": "A warm ring that steadies the hand of who is bonded to it.",
+        "de": "Ein warmer Ring, der die Hand der gebundenen Person ruhig macht."
+      },
+      "data": {
+        "bond": {}
+      }
+    },
+    {
+      "id": "cinder-watch:gear:watch-horn",
+      "type": "gear",
+      "name": {
+        "en": "Watch horn",
+        "de": "Wachthorn"
+      },
+      "description": {
+        "en": "A horn with a hooked grip that answers only trained hands.",
+        "de": "Ein Horn mit Hakengriff, das nur geübten Händen antwortet."
+      },
+      "data": {
+        "bond": {
+          "drilled": "cinder-watch:tool:fire-hook"
+        }
+      }
+    },
+    {
+      "id": "cinder-watch:supply:ash-lantern",
+      "type": "supply",
+      "name": {
+        "en": "Ash lantern",
+        "de": "Aschenlaterne"
+      },
+      "description": {
+        "en": "A lantern that burns without oil for its keeper.",
+        "de": "Eine Laterne, die für ihre Hüterin ohne Öl brennt."
+      },
+      "data": {
+        "bond": {}
+      }
+    },
+    {
+      "id": "cinder-watch:gear:ember-key",
+      "type": "gear",
+      "name": {
+        "en": "Ember key",
+        "de": "Glutschlüssel"
+      },
+      "description": {
+        "en": "A key that glows near the ember ring.",
+        "de": "Ein Schlüssel, der in der Nähe des Glutrings glimmt."
+      },
+      "data": {
+        "bond": {
+          "drilled": "cinder-watch:tool:long-saw",
+          "bondedTo": "cinder-watch:wear:ember-ring"
+        }
+      }
     }
   ],
   "entryViews": {
@@ -1086,6 +1151,9 @@
     "bits": {
       "label": { "en": "Bits", "de": "Bit" },
       "min": 0
+    },
+    "bonds": {
+      "label": { "en": "Bonds", "de": "Bindungen" }
     }
   },
   "ruleOptions": [
@@ -1212,7 +1280,8 @@
           {
             "id": "stores",
             "widget": "resource-list",
-            "bind": "resources"
+            "bind": "resources",
+            "except": ["bonds"]
           }
         ]
       },
@@ -1282,7 +1351,24 @@
             "widget": "inventory",
             "bind": "inventory",
             "max": "values.capacity",
-            "from": { "types": ["wear", "gear", "supply"] }
+            "from": { "types": ["wear", "gear", "supply"] },
+            "itemState": {
+              "id": "bonded",
+              "label": { "en": "Bonded", "de": "Verbunden" },
+              "title": { "en": "Bonds", "de": "Bindungen" },
+              "description": {
+                "en": "A new bond takes a night's rest.",
+                "de": "Eine neue Bindung braucht eine Nachtruhe."
+              },
+              "limit": {
+                "resource": "bonds",
+                "reason": { "en": "All your bonds are taken.", "de": "Alle deine Bindungen sind vergeben." }
+              },
+              "single": {
+                "en": "You cannot bond with two of the same thing.",
+                "de": "Du kannst dich nicht mit zwei gleichen Dingen verbinden."
+              }
+            }
           }
         ]
       },

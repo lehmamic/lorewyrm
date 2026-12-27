@@ -337,6 +337,35 @@ public sealed class PluginPackReferencesTests
     private static IReadOnlyList<string> BadgeErrors(string badge) =>
         ErrorsOf($$$$"""{"entryViews":{"call":{"badges":[{{{{badge}}}}]}}}""");
 
+    [Fact]
+    public void AcceptsAnItemStateOfTheInventory() =>
+        Assert.Empty(ErrorsOf(ItemStateSheet(ItemStateField("gear", "inventory", "bonds"))));
+
+    [Fact]
+    public void NamesAnItemStateOnAnotherWidget() =>
+        Assert.Equal(
+            ["field 'gear' of sheet section 'main' has itemState, which only the widget inventory reads: move it to the inventory field"],
+            ErrorsOf(ItemStateSheet(ItemStateField("gear", "resource-list", "bonds"))));
+
+    [Fact]
+    public void NamesASecondItemStateAndAnUnknownLimit() =>
+        Assert.Equal(
+            [
+                "field 'more' of sheet section 'main' is another field with itemState, keep only one on the sheet",
+                "field 'more' of sheet section 'main' limits its item state by the unknown value 'knots': declare it in values",
+            ],
+            ErrorsOf(ItemStateSheet(
+                $"{ItemStateField("gear", "inventory", "bonds")},{ItemStateField("more", "inventory", "knots")}")));
+
+    private static string ItemStateSheet(string fields) =>
+        $$$"""{"values":{"bonds":{}},"sheet":{"sections":[{"id":"main","fields":[{{{fields}}}]}]}}""";
+
+    private static string ItemStateField(string id, string widget, string resource) =>
+        $$$$"""
+        {"id":"{{{{id}}}}","widget":"{{{{widget}}}}","bind":"inventory",
+        "itemState":{"id":"bonded","limit":{"resource":"{{{{resource}}}}"}}}
+        """;
+
     private static string Opening(params string[] choices)
     {
         var grants = string.Join(",", choices.Select(choice => $$"""{"type":"choice","choice":{{choice}}}"""));

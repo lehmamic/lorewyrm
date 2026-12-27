@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Compendium;
@@ -65,6 +66,9 @@ public sealed class ChangeCharacterPlayCommandHandler(
         if (CharacterPlay.ChangesCalculation(before, after) && !await IsFrozenAsync())
         {
             await calculator.CalculateAsync(character, ruleSet, bookAccess, cancellationToken);
+            // A frozen character only gets items back that it had, so its states are not checked again
+            ItemStates.EnsureAllowed(
+                knownInventory, after[CharacterPlay.Inventory] as JsonObject, ruleSet.Plugin, character.Calculation);
         }
 
         await characters.UpdateAsync(character, cancellationToken);

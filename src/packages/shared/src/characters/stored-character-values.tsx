@@ -13,6 +13,7 @@ import {
 import type { DerivedStats, Inventory, PluginPack, RollDescription } from '@lorewyrm/plugin-api';
 
 import { ConditionMarks } from '../character-sheet/condition-marks';
+import { itemStateOf, statesOn } from '../character-sheet/item-states';
 import { isImpossible } from '../character-sheet/roll-circumstance';
 import { conditionFieldOf, useConditionCatalog } from '../character-sheet/use-condition-catalog';
 import { EntryName } from '../links/entry-name';
@@ -74,6 +75,7 @@ type StoredBelongingsProps = {
 function StoredBelongings({ inventory, conditions, pack }: StoredBelongingsProps) {
   const { t } = useLingui();
   const localize = useLocalize();
+  const measures = useMeasures();
   const find = useFindEntry(pack);
   const catalog = useConditionCatalog(pack, conditionFieldOf(pack));
   const items = Object.entries(inventory);
@@ -86,6 +88,8 @@ function StoredBelongings({ inventory, conditions, pack }: StoredBelongingsProps
     const entry = find(entryId);
     return entry ? localize(entry.name) : entryId;
   };
+  const state = itemStateOf(pack);
+  const stateName = (id: string) => (state?.id === id ? measures.text(localize(state.label)) : id);
 
   return (
     <>
@@ -99,7 +103,12 @@ function StoredBelongings({ inventory, conditions, pack }: StoredBelongingsProps
         values={items.map(([key, item]) => ({
           key,
           label: 'name' in item ? item.name : <EntryName entryId={item.entry}>{nameOf(item.entry)}</EntryName>,
-          text: [`×${item.quantity}`, 'equipped' in item && item.equipped && t`Equipped`, item.note]
+          text: [
+            `×${item.quantity}`,
+            'equipped' in item && item.equipped && t`Equipped`,
+            ...statesOn(item).map(stateName),
+            item.note,
+          ]
             .filter(Boolean)
             .join(' · '),
         }))}

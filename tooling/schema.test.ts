@@ -210,7 +210,7 @@ describe('the v1 schema', () => {
     expect(schemaErrors('DerivedStats', { values: {}, actions: Array(101).fill(action) })).not.toEqual([]);
   });
 
-  it('accepts group resources, a table field, role labels and explained badges of API 1.32 and limits them', () => {
+  it('accepts group resources, a table field, role labels and explained badges of API 1.33 and limits them', () => {
     const group = { id: 'post', label: { en: 'Post' } };
     const table = {
       id: 'calls',

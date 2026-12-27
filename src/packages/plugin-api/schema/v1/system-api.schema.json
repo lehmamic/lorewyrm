@@ -990,7 +990,19 @@
               "description": "With a quantity above 1, one of them is equipped."
             },
             "slot": { "$ref": "#/$defs/Slug", "description": "Only one item per slot can be equipped." },
-            "note": { "type": "string", "maxLength": 500 }
+            "note": { "type": "string", "maxLength": 500 },
+            "states": {
+              "description": "States of the item by the id of itemState. With a quantity above 1, one of them has it. The stats have the key if the item offers the state. Since API 1.32.",
+              "type": "object",
+              "propertyNames": { "$ref": "#/$defs/Slug" },
+              "additionalProperties": { "type": "boolean" }
+            },
+            "stateLocks": {
+              "description": "Only from deriveStats: why this character cannot switch a state of the item on, also while it is on. Since API 1.32.",
+              "type": "object",
+              "propertyNames": { "$ref": "#/$defs/Slug" },
+              "additionalProperties": { "$ref": "#/$defs/Explanation" }
+            }
           }
         },
         {
@@ -1099,7 +1111,7 @@
         "id": { "$ref": "#/$defs/Slug" },
         "label": { "$ref": "#/$defs/ShortText" },
         "resources": {
-          "description": "Keys of resources in resources whose uses stand at the heading of the group, in this order. Only a field with table shows them. An unknown key is ignored. Since API 1.32.",
+          "description": "Keys of resources in resources whose uses stand at the heading of the group, in this order. Only a field with table shows them. An unknown key is ignored. Since API 1.33.",
           "type": "array",
           "items": { "$ref": "#/$defs/ValueKey" }
         }
@@ -1917,11 +1929,11 @@
           "minProperties": 1
         },
         "table": {
-          "description": "Widget entries: shows the groups of the stats as tables with rolls, one per group. Not together with facts or groupLabels, and only one field of a sheet has it. Since API 1.32.",
+          "description": "Widget entries: shows the groups of the stats as tables with rolls, one per group. Not together with facts or groupLabels, and only one field of a sheet has it. Since API 1.33.",
           "type": "boolean"
         },
         "roleLabels": {
-          "description": "Widget entries with table: the word beside the origin of an entry, by the role the character has it in. Since API 1.32.",
+          "description": "Widget entries with table: the word beside the origin of an entry, by the role the character has it in. Since API 1.33.",
           "type": "object",
           "propertyNames": { "type": "string", "maxLength": 80 },
           "additionalProperties": { "$ref": "#/$defs/LocalizedText" },
@@ -1958,7 +1970,30 @@
           "description": "How the value can be changed: as an override of the calculation, or as a value tracked while playing.",
           "enum": ["override", "play"]
         },
-        "action": { "$ref": "#/$defs/Roll" }
+        "action": { "$ref": "#/$defs/Roll" },
+        "itemState": { "$ref": "#/$defs/ItemState" }
+      }
+    },
+    "ItemState": {
+      "description": "A state that players switch per item in the inventory, such as charged. Read by the widget inventory, on at most one field of the sheet. id is the key in InventoryItem.states. label names the switch and the mark, title the group and its filter, description is the hint under the group. With limit, stats.resources[limit.resource].max is the number of places, a missing resource means none, and limit.reason is the sentence when all are taken. With single, only one of several items of one entry can have the state, and single is the sentence that says so. Since API 1.32.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "title"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/ShortText" },
+        "title": { "$ref": "#/$defs/ShortText" },
+        "description": { "$ref": "#/$defs/Explanation" },
+        "limit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["resource", "reason"],
+          "properties": {
+            "resource": { "$ref": "#/$defs/ValueKey" },
+            "reason": { "$ref": "#/$defs/Explanation" }
+          }
+        },
+        "single": { "$ref": "#/$defs/Explanation" }
       }
     },
     "SheetPrint": {
@@ -2355,7 +2390,7 @@
       }
     },
     "EntryViewBadge": {
-      "description": "Shown when the value at the path is true. An entry or a description explains it, never both, since API 1.32.",
+      "description": "Shown when the value at the path is true. An entry or a description explains it, never both, since API 1.33.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "label", "path"],
@@ -2372,7 +2407,7 @@
         },
         "entry": {
           "$ref": "#/$defs/EntryId",
-          "description": "The entry that explains the badge. Never together with description. Since API 1.32."
+          "description": "The entry that explains the badge. Never together with description. Since API 1.33."
         },
         "description": { "$ref": "#/$defs/LocalizedText" }
       }

@@ -267,6 +267,44 @@ describe('Printing a character sheet', () => {
     expect(lines.filter((line) => line === equipped)).toHaveLength(lines.filter((line) => line === spares).length);
   });
 
+  it('marks the state of a copy after that it is equipped', async () => {
+    const itemState = { id: 'bonded', label: { en: 'Bonded' }, title: { en: 'Bonds' } };
+    const sections = dnd.pack.sheet!.sections.map((section) => ({
+      ...section,
+      fields: section.fields?.map((field) => (field.widget === 'inventory' ? { ...field, itemState } : field)),
+    }));
+    const bundle = { ...dnd, pack: { ...dnd.pack, sheet: { ...dnd.pack.sheet!, sections } } };
+    const armor = { entry: 'dnd-2024:magic-item:adamantine-armor', quantity: 1 };
+    const inventory = {
+      worn: { ...armor, quantity: 3, equipped: true, states: { bonded: true } },
+      spare: { ...armor, states: { bonded: false } },
+    };
+    const derived = { ...stats, inventory };
+    setUp({
+      bundle,
+      play: { inventory },
+      host: {
+        deriveStats: vi.fn(() => Promise.resolve(derived)),
+        describeRolls: vi.fn(() => Promise.resolve(rolls)),
+      },
+      character: {
+        calculation: {
+          __typename: 'CharacterCalculation',
+          pluginVersion: dnd.manifest.version,
+          stats: JSON.stringify(derived),
+          rolls: JSON.stringify(rolls),
+        },
+      },
+    });
+
+    await screen.findAllByText('Adamantine Armor (Uncommon) ×3');
+    const lines = screen.getAllByText(/^Adamantine Armor/).map((line) => line.textContent);
+
+    expect(new Set(lines)).toEqual(
+      new Set(['Adamantine Armor (Uncommon) · equipped · Bonded', 'Adamantine Armor (Uncommon) ×3']),
+    );
+  });
+
   it('marks proficiency and expertise differently', async () => {
     setUp();
     await findSheet();

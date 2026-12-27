@@ -85,7 +85,9 @@ internal static class CharacterPlay
     }
 
     private static bool IsSameItem(JsonNode? known, JsonNode? item) =>
-        JsonNode.DeepEquals(known?[Entry], item?[Entry]) && JsonNode.DeepEquals(known?[Equipped], item?[Equipped]);
+        JsonNode.DeepEquals(known?[Entry], item?[Entry])
+        && JsonNode.DeepEquals(known?[Equipped], item?[Equipped])
+        && ItemStates.On(known).SetEquals(ItemStates.On(item));
 
     private static bool ChangesOverrides(JsonObject before, JsonObject after) =>
         !JsonNode.DeepEquals(before[Overrides] ?? new JsonObject(), after[Overrides] ?? new JsonObject());

@@ -91,6 +91,7 @@
         { "id": "craft", "label": { "en": "Craft", "de": "Handwerk" } }
       ],
       "resources": {
+        "bonds": { "max": 2 },
         "breath": {
           "max": 3,
           "recharge": "breather"
@@ -1227,6 +1228,7 @@
         { "id": "craft", "label": { "en": "Craft", "de": "Handwerk" } }
       ],
       "resources": {
+        "bonds": { "max": 2 },
         "breath": {
           "max": 3,
           "recharge": "breather"
@@ -1684,6 +1686,7 @@
         }
       ],
       "resources": {
+        "bonds": { "max": 2 },
         "breath": {
           "max": 3,
           "recharge": "breather"
@@ -1975,6 +1978,1396 @@
             "de": "Klein genug für eine Hand, laut genug für eine Gasse."
           },
           "entry": "cinder-watch:gear:hand-bell"
+        }
+      ]
+    }
+  },
+  {
+    "name": "items that offer a bond start without it, and a missing drill or bond locks the horn and the key",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "cinder-watch",
+      "level": 1,
+      "values": {
+        "might": 2,
+        "quickness": 1
+      },
+      "choices": {
+        "cinder-watch:calling:warden#drills": {
+          "entries": ["cinder-watch:tool:sling", "cinder-watch:tool:hatchet"]
+        },
+        "create#watchword": {
+          "options": ["steady"]
+        },
+        "create#home": {
+          "options": ["tower"]
+        }
+      },
+      "entries": [
+        {
+          "id": "cinder-watch:calling:warden"
+        }
+      ],
+      "play": {
+        "inventory": {
+          "ring": {
+            "entry": "cinder-watch:wear:ember-ring",
+            "quantity": 1,
+            "equipped": true
+          },
+          "horn": {
+            "entry": "cinder-watch:gear:watch-horn",
+            "quantity": 1
+          },
+          "lantern": {
+            "entry": "cinder-watch:supply:ash-lantern",
+            "quantity": 1
+          },
+          "key": {
+            "entry": "cinder-watch:gear:ember-key",
+            "quantity": 1
+          },
+          "bell": {
+            "entry": "cinder-watch:gear:hand-bell",
+            "quantity": 1,
+            "states": {
+              "bonded": true
+            }
+          }
+        }
+      }
+    },
+    "expected": {
+      "values": {
+        "level": 1,
+        "might": 2,
+        "quickness": 1,
+        "guard": 11,
+        "capacity": 60,
+        "crowns": 12,
+        "bits": 40
+      },
+      "resources": {
+        "bonds": {
+          "max": 2
+        },
+        "breath": {
+          "max": 3,
+          "recharge": "breather"
+        },
+        "oil": {
+          "max": 2,
+          "recharge": "night"
+        },
+        "sparks": {
+          "max": 12,
+          "recharge": "night"
+        },
+        "flares": {
+          "max": 3,
+          "recharges": [
+            {
+              "rest": "breather",
+              "amount": 1
+            },
+            {
+              "rest": "night",
+              "amount": "all"
+            }
+          ]
+        }
+      },
+      "inventory": {
+        "ring": {
+          "entry": "cinder-watch:wear:ember-ring",
+          "quantity": 1,
+          "equipped": true,
+          "states": {
+            "bonded": false
+          }
+        },
+        "horn": {
+          "entry": "cinder-watch:gear:watch-horn",
+          "quantity": 1,
+          "equipped": false,
+          "states": {
+            "bonded": false
+          },
+          "stateLocks": {
+            "bonded": {
+              "en": "Needs the drilled Fire hook.",
+              "de": "Braucht: Feuerhaken eingeübt."
+            }
+          }
+        },
+        "lantern": {
+          "entry": "cinder-watch:supply:ash-lantern",
+          "quantity": 1,
+          "states": {
+            "bonded": false
+          }
+        },
+        "key": {
+          "entry": "cinder-watch:gear:ember-key",
+          "quantity": 1,
+          "equipped": false,
+          "states": {
+            "bonded": false
+          },
+          "stateLocks": {
+            "bonded": {
+              "en": "Needs the drilled Long saw or a bond to the Ember ring.",
+              "de": "Braucht: Zugsäge eingeübt oder eine Bindung mit: Glutring."
+            }
+          }
+        },
+        "bell": {
+          "entry": "cinder-watch:gear:hand-bell",
+          "quantity": 1,
+          "equipped": false
+        }
+      },
+      "actions": [
+        {
+          "id": "use-fire-hook",
+          "label": {
+            "en": "Fire hook",
+            "de": "Feuerhaken"
+          },
+          "group": "action",
+          "marks": [
+            {
+              "label": {
+                "en": "Hooked",
+                "de": "Widerhaken"
+              },
+              "entry": "cinder-watch:trait:hooked"
+            }
+          ],
+          "description": {
+            "en": "A long pole with an iron claw that pulls burning thatch from a roof.",
+            "de": "Eine lange Stange mit Eisenklaue, die brennendes Stroh vom Dach zieht."
+          },
+          "rolls": ["fire-hook"],
+          "entry": "cinder-watch:tool:fire-hook"
+        },
+        {
+          "id": "use-sling",
+          "label": {
+            "en": "Ember sling",
+            "de": "Glutschleuder"
+          },
+          "group": "action",
+          "properties": {
+            "en": "One hand",
+            "de": "Einhändig"
+          },
+          "range": {
+            "en": "18/54 m",
+            "de": "18/54 m"
+          },
+          "description": {
+            "en": "Hurls a clay bead that is still warm from the brazier. Trick: the bead marks the target with soot.",
+            "de": "Schleudert eine Tonkugel, die noch warm vom Kohlebecken ist. Kniff: Die Kugel markiert das Ziel mit Russ."
+          },
+          "rolls": ["sling"],
+          "entry": "cinder-watch:tool:sling"
+        },
+        {
+          "id": "use-hatchet",
+          "label": {
+            "en": "Roof hatchet",
+            "de": "Dachbeil"
+          },
+          "group": "action",
+          "properties": {
+            "en": "One hand, can be thrown",
+            "de": "Einhändig, werfbar"
+          },
+          "range": {
+            "en": "6/18 m",
+            "de": "6/18 m"
+          },
+          "marks": [
+            {
+              "label": {
+                "en": "Splitting",
+                "de": "Spaltend"
+              },
+              "description": {
+                "en": "A hit on wood or shingle counts twice.",
+                "de": "Ein Treffer auf Holz oder Schindeln zählt doppelt."
+              }
+            }
+          ],
+          "description": {
+            "en": "Short and heavy, made to open a shingle roof. Trick: a hit also splits wood.",
+            "de": "Kurz und schwer, gemacht um ein Schindeldach zu öffnen. Kniff: Ein Treffer spaltet auch Holz."
+          },
+          "rolls": ["hatchet"],
+          "entry": "cinder-watch:tool:hatchet"
+        },
+        {
+          "id": "use-smoke-pot",
+          "label": {
+            "en": "Smoke pot",
+            "de": "Rauchtopf"
+          },
+          "group": "action",
+          "properties": {
+            "en": "Thrown 9 m, uses one flask of oil",
+            "de": "9 m werfbar, verbraucht eine Flasche Öl"
+          },
+          "description": {
+            "en": "Bursts into bitter smoke. Everyone close by coughs.",
+            "de": "Zerplatzt zu beissendem Rauch. Alle in der Nähe husten."
+          },
+          "rolls": ["smoke-pot"],
+          "resource": "oil",
+          "entry": "cinder-watch:tool:smoke-pot"
+        },
+        {
+          "id": "ash-sweep",
+          "label": {
+            "en": "Ash sweep",
+            "de": "Aschenschwung"
+          },
+          "group": "action",
+          "properties": {
+            "en": "Reach 2 m, two hands",
+            "de": "Reichweite 2 m, beidhändig"
+          },
+          "description": {
+            "en": "A burning broom swung low. The ash it throws up stings the eyes.",
+            "de": "Ein brennender Besen, tief geschwungen. Die Asche, die er aufwirbelt, brennt in den Augen."
+          },
+          "rolls": ["ash-sweep", "ash-sweep-cloud"]
+        },
+        {
+          "id": "keep-low",
+          "label": {
+            "en": "Keep low",
+            "de": "Geduckt bleiben"
+          },
+          "group": "action",
+          "general": true,
+          "description": {
+            "en": "You move under the smoke. Nobody sees you until you stand up.",
+            "de": "Du bewegst dich unter dem Rauch. Niemand sieht dich, bis du aufstehst."
+          }
+        },
+        {
+          "id": "raise-alarm",
+          "label": {
+            "en": "Raise the alarm",
+            "de": "Alarm schlagen"
+          },
+          "group": "action",
+          "general": true,
+          "description": {
+            "en": "You call the watch to you.",
+            "de": "Du rufst die Wacht zu dir."
+          },
+          "entry": "cinder-watch:trait:alarm"
+        },
+        {
+          "id": "catch-breath",
+          "label": {
+            "en": "Catch your breath",
+            "de": "Durchatmen"
+          },
+          "group": "action",
+          "general": true,
+          "description": {
+            "en": "You step out of the smoke for a moment.",
+            "de": "Du trittst kurz aus dem Rauch."
+          },
+          "resource": "breath"
+        },
+        {
+          "id": "whistle",
+          "label": {
+            "en": "Whistle code",
+            "de": "Pfeifzeichen"
+          },
+          "group": "bonus-action",
+          "properties": {
+            "en": "Heard 90 m far",
+            "de": "90 m weit hörbar"
+          },
+          "description": {
+            "en": "Three short notes tell the watch where the fire is.",
+            "de": "Drei kurze Töne sagen der Wacht, wo es brennt."
+          },
+          "resource": "breath",
+          "entry": "cinder-watch:feature:whistle-code"
+        },
+        {
+          "id": "rally",
+          "label": {
+            "en": "Rally",
+            "de": "Zuruf"
+          },
+          "group": "bonus-action",
+          "description": {
+            "en": "You steady two allies with a calm word.",
+            "de": "Du beruhigst zwei Verbündete mit einem Wort."
+          },
+          "resource": "breath"
+        },
+        {
+          "id": "riposte",
+          "label": {
+            "en": "Riposte",
+            "de": "Gegenstoss"
+          },
+          "group": "reaction",
+          "description": {
+            "en": "When a foe misses you, you strike back at once.",
+            "de": "Verfehlt dich jemand, schlägst du sofort zurück."
+          },
+          "rolls": ["riposte"]
+        },
+        {
+          "id": "kindle",
+          "label": {
+            "en": "Kindle",
+            "de": "Anfachen"
+          },
+          "group": "reaction",
+          "description": {
+            "en": "Spend a spark to light a wick, however wet it is.",
+            "de": "Gib einen Funken aus, um einen Docht zu entzünden, so nass er auch ist."
+          },
+          "resource": "sparks"
+        },
+        {
+          "id": "read-smoke",
+          "label": {
+            "en": "Read the smoke",
+            "de": "Rauch lesen"
+          },
+          "description": {
+            "en": "Its colour tells you what burns and how long the floor will hold.",
+            "de": "Seine Farbe verrät, was brennt und wie lange der Boden hält."
+          },
+          "rolls": ["read-smoke"]
+        },
+        {
+          "id": "old-bell",
+          "label": {
+            "en": "Old bell song",
+            "de": "Altes Glockenlied"
+          },
+          "group": "song",
+          "description": {
+            "en": "Nobody remembers what it was for.",
+            "de": "Niemand weiss mehr, wozu es gut war."
+          },
+          "rolls": ["forgotten"],
+          "resource": "forgotten"
+        },
+        {
+          "id": "signal-flare",
+          "label": {
+            "en": "Signal flare",
+            "de": "Leuchtzeichen"
+          },
+          "group": "bonus-action",
+          "description": {
+            "en": "A red light over the roofs calls the next post.",
+            "de": "Ein rotes Licht über den Dächern ruft den nächsten Posten."
+          },
+          "resource": "flares"
+        }
+      ],
+      "entries": [
+        {
+          "id": "cinder-watch:calling:warden"
+        },
+        {
+          "id": "cinder-watch:tool:fire-hook"
+        },
+        {
+          "id": "cinder-watch:tool:sling"
+        },
+        {
+          "id": "cinder-watch:tool:hatchet"
+        },
+        {
+          "id": "cinder-watch:tool:smoke-pot"
+        },
+        {
+          "id": "cinder-watch:feature:whistle-code",
+          "group": "post"
+        },
+        {
+          "id": "cinder-watch:feature:practised-hands",
+          "group": "craft"
+        },
+        {
+          "id": "cinder-watch:feature:bell-calls",
+          "group": "craft"
+        },
+        {
+          "id": "cinder-watch:feature:sworn-oath",
+          "group": "post"
+        },
+        {
+          "id": "cinder-watch:feature:second-trade",
+          "group": "craft"
+        },
+        {
+          "id": "cinder-watch:feature:tower-key",
+          "group": "keepsakes"
+        },
+        {
+          "id": "cinder-watch:feature:roof-sense",
+          "group": "post"
+        }
+      ],
+      "groups": [
+        {
+          "id": "post",
+          "label": {
+            "en": "At your post",
+            "de": "Auf dem Posten"
+          }
+        },
+        {
+          "id": "honours",
+          "label": {
+            "en": "Honours",
+            "de": "Ehrungen"
+          }
+        },
+        {
+          "id": "craft",
+          "label": {
+            "en": "Craft",
+            "de": "Handwerk"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a bond to the worn ring raises the guard and unlocks the key, the drilled hook unlocks the horn",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "cinder-watch",
+      "level": 1,
+      "values": {
+        "might": 2,
+        "quickness": 1
+      },
+      "choices": {
+        "cinder-watch:calling:warden#drills": {
+          "entries": ["cinder-watch:tool:fire-hook", "cinder-watch:tool:sling"]
+        },
+        "create#watchword": {
+          "options": ["steady"]
+        },
+        "create#home": {
+          "options": ["tower"]
+        }
+      },
+      "entries": [
+        {
+          "id": "cinder-watch:calling:warden"
+        }
+      ],
+      "play": {
+        "inventory": {
+          "ring": {
+            "entry": "cinder-watch:wear:ember-ring",
+            "quantity": 1,
+            "equipped": true,
+            "states": {
+              "bonded": true
+            }
+          },
+          "horn": {
+            "entry": "cinder-watch:gear:watch-horn",
+            "quantity": 1,
+            "states": {
+              "bonded": true
+            }
+          },
+          "lantern": {
+            "entry": "cinder-watch:supply:ash-lantern",
+            "quantity": 1
+          },
+          "key": {
+            "entry": "cinder-watch:gear:ember-key",
+            "quantity": 1
+          }
+        }
+      }
+    },
+    "expected": {
+      "values": {
+        "level": 1,
+        "might": 2,
+        "quickness": 1,
+        "guard": 13,
+        "capacity": 60,
+        "crowns": 12,
+        "bits": 40
+      },
+      "resources": {
+        "bonds": {
+          "max": 2
+        },
+        "breath": {
+          "max": 3,
+          "recharge": "breather"
+        },
+        "oil": {
+          "max": 2,
+          "recharge": "night"
+        },
+        "sparks": {
+          "max": 12,
+          "recharge": "night"
+        },
+        "flares": {
+          "max": 3,
+          "recharges": [
+            {
+              "rest": "breather",
+              "amount": 1
+            },
+            {
+              "rest": "night",
+              "amount": "all"
+            }
+          ]
+        }
+      },
+      "inventory": {
+        "ring": {
+          "entry": "cinder-watch:wear:ember-ring",
+          "quantity": 1,
+          "equipped": true,
+          "states": {
+            "bonded": true
+          }
+        },
+        "horn": {
+          "entry": "cinder-watch:gear:watch-horn",
+          "quantity": 1,
+          "equipped": false,
+          "states": {
+            "bonded": true
+          }
+        },
+        "lantern": {
+          "entry": "cinder-watch:supply:ash-lantern",
+          "quantity": 1,
+          "states": {
+            "bonded": false
+          }
+        },
+        "key": {
+          "entry": "cinder-watch:gear:ember-key",
+          "quantity": 1,
+          "equipped": false,
+          "states": {
+            "bonded": false
+          }
+        }
+      },
+      "actions": [
+        {
+          "id": "use-fire-hook",
+          "label": {
+            "en": "Fire hook",
+            "de": "Feuerhaken"
+          },
+          "group": "action",
+          "marks": [
+            {
+              "label": {
+                "en": "Hooked",
+                "de": "Widerhaken"
+              },
+              "entry": "cinder-watch:trait:hooked"
+            }
+          ],
+          "description": {
+            "en": "A long pole with an iron claw that pulls burning thatch from a roof. Trick: drag the target one step towards you.",
+            "de": "Eine lange Stange mit Eisenklaue, die brennendes Stroh vom Dach zieht. Kniff: Zieh das Ziel einen Schritt zu dir."
+          },
+          "rolls": ["fire-hook"],
+          "entry": "cinder-watch:tool:fire-hook"
+        },
+        {
+          "id": "use-sling",
+          "label": {
+            "en": "Ember sling",
+            "de": "Glutschleuder"
+          },
+          "group": "action",
+          "properties": {
+            "en": "One hand",
+            "de": "Einhändig"
+          },
+          "range": {
+            "en": "18/54 m",
+            "de": "18/54 m"
+          },
+          "description": {
+            "en": "Hurls a clay bead that is still warm from the brazier. Trick: the bead marks the target with soot.",
+            "de": "Schleudert eine Tonkugel, die noch warm vom Kohlebecken ist. Kniff: Die Kugel markiert das Ziel mit Russ."
+          },
+          "rolls": ["sling"],
+          "entry": "cinder-watch:tool:sling"
+        },
+        {
+          "id": "use-hatchet",
+          "label": {
+            "en": "Roof hatchet",
+            "de": "Dachbeil"
+          },
+          "group": "action",
+          "properties": {
+            "en": "One hand, can be thrown",
+            "de": "Einhändig, werfbar"
+          },
+          "range": {
+            "en": "6/18 m",
+            "de": "6/18 m"
+          },
+          "marks": [
+            {
+              "label": {
+                "en": "Splitting",
+                "de": "Spaltend"
+              },
+              "description": {
+                "en": "A hit on wood or shingle counts twice.",
+                "de": "Ein Treffer auf Holz oder Schindeln zählt doppelt."
+              }
+            }
+          ],
+          "description": {
+            "en": "Short and heavy, made to open a shingle roof.",
+            "de": "Kurz und schwer, gemacht um ein Schindeldach zu öffnen."
+          },
+          "rolls": ["hatchet"],
+          "entry": "cinder-watch:tool:hatchet"
+        },
+        {
+          "id": "use-smoke-pot",
+          "label": {
+            "en": "Smoke pot",
+            "de": "Rauchtopf"
+          },
+          "group": "action",
+          "properties": {
+            "en": "Thrown 9 m, uses one flask of oil",
+            "de": "9 m werfbar, verbraucht eine Flasche Öl"
+          },
+          "description": {
+            "en": "Bursts into bitter smoke. Everyone close by coughs.",
+            "de": "Zerplatzt zu beissendem Rauch. Alle in der Nähe husten."
+          },
+          "rolls": ["smoke-pot"],
+          "resource": "oil",
+          "entry": "cinder-watch:tool:smoke-pot"
+        },
+        {
+          "id": "ash-sweep",
+          "label": {
+            "en": "Ash sweep",
+            "de": "Aschenschwung"
+          },
+          "group": "action",
+          "properties": {
+            "en": "Reach 2 m, two hands",
+            "de": "Reichweite 2 m, beidhändig"
+          },
+          "description": {
+            "en": "A burning broom swung low. The ash it throws up stings the eyes.",
+            "de": "Ein brennender Besen, tief geschwungen. Die Asche, die er aufwirbelt, brennt in den Augen."
+          },
+          "rolls": ["ash-sweep", "ash-sweep-cloud"]
+        },
+        {
+          "id": "keep-low",
+          "label": {
+            "en": "Keep low",
+            "de": "Geduckt bleiben"
+          },
+          "group": "action",
+          "general": true,
+          "description": {
+            "en": "You move under the smoke. Nobody sees you until you stand up.",
+            "de": "Du bewegst dich unter dem Rauch. Niemand sieht dich, bis du aufstehst."
+          }
+        },
+        {
+          "id": "raise-alarm",
+          "label": {
+            "en": "Raise the alarm",
+            "de": "Alarm schlagen"
+          },
+          "group": "action",
+          "general": true,
+          "description": {
+            "en": "You call the watch to you.",
+            "de": "Du rufst die Wacht zu dir."
+          },
+          "entry": "cinder-watch:trait:alarm"
+        },
+        {
+          "id": "catch-breath",
+          "label": {
+            "en": "Catch your breath",
+            "de": "Durchatmen"
+          },
+          "group": "action",
+          "general": true,
+          "description": {
+            "en": "You step out of the smoke for a moment.",
+            "de": "Du trittst kurz aus dem Rauch."
+          },
+          "resource": "breath"
+        },
+        {
+          "id": "whistle",
+          "label": {
+            "en": "Whistle code",
+            "de": "Pfeifzeichen"
+          },
+          "group": "bonus-action",
+          "properties": {
+            "en": "Heard 90 m far",
+            "de": "90 m weit hörbar"
+          },
+          "description": {
+            "en": "Three short notes tell the watch where the fire is.",
+            "de": "Drei kurze Töne sagen der Wacht, wo es brennt."
+          },
+          "resource": "breath",
+          "entry": "cinder-watch:feature:whistle-code"
+        },
+        {
+          "id": "rally",
+          "label": {
+            "en": "Rally",
+            "de": "Zuruf"
+          },
+          "group": "bonus-action",
+          "description": {
+            "en": "You steady two allies with a calm word.",
+            "de": "Du beruhigst zwei Verbündete mit einem Wort."
+          },
+          "resource": "breath"
+        },
+        {
+          "id": "riposte",
+          "label": {
+            "en": "Riposte",
+            "de": "Gegenstoss"
+          },
+          "group": "reaction",
+          "description": {
+            "en": "When a foe misses you, you strike back at once.",
+            "de": "Verfehlt dich jemand, schlägst du sofort zurück."
+          },
+          "rolls": ["riposte"]
+        },
+        {
+          "id": "kindle",
+          "label": {
+            "en": "Kindle",
+            "de": "Anfachen"
+          },
+          "group": "reaction",
+          "description": {
+            "en": "Spend a spark to light a wick, however wet it is.",
+            "de": "Gib einen Funken aus, um einen Docht zu entzünden, so nass er auch ist."
+          },
+          "resource": "sparks"
+        },
+        {
+          "id": "read-smoke",
+          "label": {
+            "en": "Read the smoke",
+            "de": "Rauch lesen"
+          },
+          "description": {
+            "en": "Its colour tells you what burns and how long the floor will hold.",
+            "de": "Seine Farbe verrät, was brennt und wie lange der Boden hält."
+          },
+          "rolls": ["read-smoke"]
+        },
+        {
+          "id": "old-bell",
+          "label": {
+            "en": "Old bell song",
+            "de": "Altes Glockenlied"
+          },
+          "group": "song",
+          "description": {
+            "en": "Nobody remembers what it was for.",
+            "de": "Niemand weiss mehr, wozu es gut war."
+          },
+          "rolls": ["forgotten"],
+          "resource": "forgotten"
+        },
+        {
+          "id": "signal-flare",
+          "label": {
+            "en": "Signal flare",
+            "de": "Leuchtzeichen"
+          },
+          "group": "bonus-action",
+          "description": {
+            "en": "A red light over the roofs calls the next post.",
+            "de": "Ein rotes Licht über den Dächern ruft den nächsten Posten."
+          },
+          "resource": "flares"
+        }
+      ],
+      "entries": [
+        {
+          "id": "cinder-watch:calling:warden"
+        },
+        {
+          "id": "cinder-watch:tool:fire-hook"
+        },
+        {
+          "id": "cinder-watch:tool:sling"
+        },
+        {
+          "id": "cinder-watch:tool:hatchet"
+        },
+        {
+          "id": "cinder-watch:tool:smoke-pot"
+        },
+        {
+          "id": "cinder-watch:feature:whistle-code",
+          "group": "post"
+        },
+        {
+          "id": "cinder-watch:feature:practised-hands",
+          "group": "craft"
+        },
+        {
+          "id": "cinder-watch:feature:bell-calls",
+          "group": "craft"
+        },
+        {
+          "id": "cinder-watch:feature:sworn-oath",
+          "group": "post"
+        },
+        {
+          "id": "cinder-watch:feature:second-trade",
+          "group": "craft"
+        },
+        {
+          "id": "cinder-watch:feature:tower-key",
+          "group": "keepsakes"
+        },
+        {
+          "id": "cinder-watch:feature:roof-sense",
+          "group": "post"
+        }
+      ],
+      "groups": [
+        {
+          "id": "post",
+          "label": {
+            "en": "At your post",
+            "de": "Auf dem Posten"
+          }
+        },
+        {
+          "id": "honours",
+          "label": {
+            "en": "Honours",
+            "de": "Ehrungen"
+          }
+        },
+        {
+          "id": "craft",
+          "label": {
+            "en": "Craft",
+            "de": "Handwerk"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a second level has three bonds, and the drilled saw unlocks the key without the ring",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "cinder-watch",
+      "level": 2,
+      "values": {
+        "might": 2,
+        "quickness": 1
+      },
+      "choices": {
+        "cinder-watch:calling:warden#drills": {
+          "entries": ["cinder-watch:tool:long-saw", "cinder-watch:tool:sling"]
+        },
+        "create#watchword": {
+          "options": ["steady"]
+        },
+        "create#home": {
+          "options": ["tower"]
+        }
+      },
+      "entries": [
+        {
+          "id": "cinder-watch:calling:warden"
+        }
+      ],
+      "play": {
+        "inventory": {
+          "ring": {
+            "entry": "cinder-watch:wear:ember-ring",
+            "quantity": 1,
+            "states": {
+              "bonded": true
+            }
+          },
+          "lantern": {
+            "entry": "cinder-watch:supply:ash-lantern",
+            "quantity": 1,
+            "states": {
+              "bonded": true
+            }
+          },
+          "key": {
+            "entry": "cinder-watch:gear:ember-key",
+            "quantity": 1,
+            "states": {
+              "bonded": true
+            }
+          }
+        }
+      }
+    },
+    "expected": {
+      "values": {
+        "level": 2,
+        "might": 2,
+        "quickness": 1,
+        "guard": 11,
+        "capacity": 60,
+        "crowns": 12,
+        "bits": 40
+      },
+      "resources": {
+        "bonds": {
+          "max": 3
+        },
+        "breath": {
+          "max": 3,
+          "recharge": "breather"
+        },
+        "oil": {
+          "max": 3,
+          "recharge": "night"
+        },
+        "sparks": {
+          "max": 12,
+          "recharge": "night"
+        },
+        "flares": {
+          "max": 3,
+          "recharges": [
+            {
+              "rest": "breather",
+              "amount": 1
+            },
+            {
+              "rest": "night",
+              "amount": "all"
+            }
+          ]
+        }
+      },
+      "inventory": {
+        "ring": {
+          "entry": "cinder-watch:wear:ember-ring",
+          "quantity": 1,
+          "equipped": false,
+          "states": {
+            "bonded": true
+          }
+        },
+        "lantern": {
+          "entry": "cinder-watch:supply:ash-lantern",
+          "quantity": 1,
+          "states": {
+            "bonded": true
+          }
+        },
+        "key": {
+          "entry": "cinder-watch:gear:ember-key",
+          "quantity": 1,
+          "equipped": false,
+          "states": {
+            "bonded": true
+          }
+        }
+      },
+      "actions": [
+        {
+          "id": "use-fire-hook",
+          "label": {
+            "en": "Fire hook",
+            "de": "Feuerhaken"
+          },
+          "group": "action",
+          "marks": [
+            {
+              "label": {
+                "en": "Hooked",
+                "de": "Widerhaken"
+              },
+              "entry": "cinder-watch:trait:hooked"
+            }
+          ],
+          "description": {
+            "en": "A long pole with an iron claw that pulls burning thatch from a roof.",
+            "de": "Eine lange Stange mit Eisenklaue, die brennendes Stroh vom Dach zieht."
+          },
+          "rolls": ["fire-hook"],
+          "entry": "cinder-watch:tool:fire-hook"
+        },
+        {
+          "id": "use-sling",
+          "label": {
+            "en": "Ember sling",
+            "de": "Glutschleuder"
+          },
+          "group": "action",
+          "properties": {
+            "en": "One hand",
+            "de": "Einhändig"
+          },
+          "range": {
+            "en": "18/54 m",
+            "de": "18/54 m"
+          },
+          "description": {
+            "en": "Hurls a clay bead that is still warm from the brazier. Trick: the bead marks the target with soot.",
+            "de": "Schleudert eine Tonkugel, die noch warm vom Kohlebecken ist. Kniff: Die Kugel markiert das Ziel mit Russ."
+          },
+          "rolls": ["sling"],
+          "entry": "cinder-watch:tool:sling"
+        },
+        {
+          "id": "use-hatchet",
+          "label": {
+            "en": "Roof hatchet",
+            "de": "Dachbeil"
+          },
+          "group": "action",
+          "properties": {
+            "en": "One hand, can be thrown",
+            "de": "Einhändig, werfbar"
+          },
+          "range": {
+            "en": "6/18 m",
+            "de": "6/18 m"
+          },
+          "marks": [
+            {
+              "label": {
+                "en": "Splitting",
+                "de": "Spaltend"
+              },
+              "description": {
+                "en": "A hit on wood or shingle counts twice.",
+                "de": "Ein Treffer auf Holz oder Schindeln zählt doppelt."
+              }
+            }
+          ],
+          "description": {
+            "en": "Short and heavy, made to open a shingle roof.",
+            "de": "Kurz und schwer, gemacht um ein Schindeldach zu öffnen."
+          },
+          "rolls": ["hatchet"],
+          "entry": "cinder-watch:tool:hatchet"
+        },
+        {
+          "id": "use-smoke-pot",
+          "label": {
+            "en": "Smoke pot",
+            "de": "Rauchtopf"
+          },
+          "group": "action",
+          "properties": {
+            "en": "Thrown 9 m, uses one flask of oil",
+            "de": "9 m werfbar, verbraucht eine Flasche Öl"
+          },
+          "description": {
+            "en": "Bursts into bitter smoke. Everyone close by coughs.",
+            "de": "Zerplatzt zu beissendem Rauch. Alle in der Nähe husten."
+          },
+          "rolls": ["smoke-pot"],
+          "resource": "oil",
+          "entry": "cinder-watch:tool:smoke-pot"
+        },
+        {
+          "id": "use-long-saw",
+          "label": {
+            "en": "Long saw",
+            "de": "Zugsäge"
+          },
+          "group": "action",
+          "properties": {
+            "en": "Two hands, slow",
+            "de": "Beidhändig, träge"
+          },
+          "description": {
+            "en": "Cuts a beam before the fire can follow it. Trick: a hit slows the target.",
+            "de": "Trennt einen Balken, bevor ihm das Feuer folgen kann. Kniff: Ein Treffer bremst das Ziel."
+          },
+          "rolls": ["long-saw"],
+          "entry": "cinder-watch:tool:long-saw"
+        },
+        {
+          "id": "ash-sweep",
+          "label": {
+            "en": "Ash sweep",
+            "de": "Aschenschwung"
+          },
+          "group": "action",
+          "properties": {
+            "en": "Reach 2 m, two hands",
+            "de": "Reichweite 2 m, beidhändig"
+          },
+          "description": {
+            "en": "A burning broom swung low. The ash it throws up stings the eyes.",
+            "de": "Ein brennender Besen, tief geschwungen. Die Asche, die er aufwirbelt, brennt in den Augen."
+          },
+          "rolls": ["ash-sweep", "ash-sweep-cloud"]
+        },
+        {
+          "id": "keep-low",
+          "label": {
+            "en": "Keep low",
+            "de": "Geduckt bleiben"
+          },
+          "group": "action",
+          "general": true,
+          "description": {
+            "en": "You move under the smoke. Nobody sees you until you stand up.",
+            "de": "Du bewegst dich unter dem Rauch. Niemand sieht dich, bis du aufstehst."
+          }
+        },
+        {
+          "id": "raise-alarm",
+          "label": {
+            "en": "Raise the alarm",
+            "de": "Alarm schlagen"
+          },
+          "group": "action",
+          "general": true,
+          "description": {
+            "en": "You call the watch to you.",
+            "de": "Du rufst die Wacht zu dir."
+          },
+          "entry": "cinder-watch:trait:alarm"
+        },
+        {
+          "id": "catch-breath",
+          "label": {
+            "en": "Catch your breath",
+            "de": "Durchatmen"
+          },
+          "group": "action",
+          "general": true,
+          "description": {
+            "en": "You step out of the smoke for a moment.",
+            "de": "Du trittst kurz aus dem Rauch."
+          },
+          "resource": "breath"
+        },
+        {
+          "id": "whistle",
+          "label": {
+            "en": "Whistle code",
+            "de": "Pfeifzeichen"
+          },
+          "group": "bonus-action",
+          "properties": {
+            "en": "Heard 90 m far",
+            "de": "90 m weit hörbar"
+          },
+          "description": {
+            "en": "Three short notes tell the watch where the fire is.",
+            "de": "Drei kurze Töne sagen der Wacht, wo es brennt."
+          },
+          "resource": "breath",
+          "entry": "cinder-watch:feature:whistle-code"
+        },
+        {
+          "id": "rally",
+          "label": {
+            "en": "Rally",
+            "de": "Zuruf"
+          },
+          "group": "bonus-action",
+          "description": {
+            "en": "You steady two allies with a calm word.",
+            "de": "Du beruhigst zwei Verbündete mit einem Wort."
+          },
+          "resource": "breath"
+        },
+        {
+          "id": "riposte",
+          "label": {
+            "en": "Riposte",
+            "de": "Gegenstoss"
+          },
+          "group": "reaction",
+          "description": {
+            "en": "When a foe misses you, you strike back at once.",
+            "de": "Verfehlt dich jemand, schlägst du sofort zurück."
+          },
+          "rolls": ["riposte"]
+        },
+        {
+          "id": "kindle",
+          "label": {
+            "en": "Kindle",
+            "de": "Anfachen"
+          },
+          "group": "reaction",
+          "description": {
+            "en": "Spend a spark to light a wick, however wet it is.",
+            "de": "Gib einen Funken aus, um einen Docht zu entzünden, so nass er auch ist."
+          },
+          "resource": "sparks"
+        },
+        {
+          "id": "read-smoke",
+          "label": {
+            "en": "Read the smoke",
+            "de": "Rauch lesen"
+          },
+          "description": {
+            "en": "Its colour tells you what burns and how long the floor will hold.",
+            "de": "Seine Farbe verrät, was brennt und wie lange der Boden hält."
+          },
+          "rolls": ["read-smoke"]
+        },
+        {
+          "id": "old-bell",
+          "label": {
+            "en": "Old bell song",
+            "de": "Altes Glockenlied"
+          },
+          "group": "song",
+          "description": {
+            "en": "Nobody remembers what it was for.",
+            "de": "Niemand weiss mehr, wozu es gut war."
+          },
+          "rolls": ["forgotten"],
+          "resource": "forgotten"
+        },
+        {
+          "id": "signal-flare",
+          "label": {
+            "en": "Signal flare",
+            "de": "Leuchtzeichen"
+          },
+          "group": "bonus-action",
+          "description": {
+            "en": "A red light over the roofs calls the next post.",
+            "de": "Ein rotes Licht über den Dächern ruft den nächsten Posten."
+          },
+          "resource": "flares"
+        }
+      ],
+      "entries": [
+        {
+          "id": "cinder-watch:calling:warden"
+        },
+        {
+          "id": "cinder-watch:tool:fire-hook"
+        },
+        {
+          "id": "cinder-watch:tool:sling"
+        },
+        {
+          "id": "cinder-watch:tool:hatchet"
+        },
+        {
+          "id": "cinder-watch:tool:smoke-pot"
+        },
+        {
+          "id": "cinder-watch:feature:whistle-code",
+          "group": "post"
+        },
+        {
+          "id": "cinder-watch:feature:practised-hands",
+          "group": "craft"
+        },
+        {
+          "id": "cinder-watch:feature:bell-calls",
+          "group": "craft"
+        },
+        {
+          "id": "cinder-watch:feature:sworn-oath",
+          "group": "post"
+        },
+        {
+          "id": "cinder-watch:feature:second-trade",
+          "group": "craft"
+        },
+        {
+          "id": "cinder-watch:feature:tower-key",
+          "group": "keepsakes"
+        },
+        {
+          "id": "cinder-watch:feature:roof-sense",
+          "group": "post"
+        },
+        {
+          "id": "cinder-watch:feature:second-wind",
+          "group": "post"
+        },
+        {
+          "id": "cinder-watch:tool:long-saw",
+          "roles": ["drilled"]
+        }
+      ],
+      "groups": [
+        {
+          "id": "post",
+          "label": {
+            "en": "At your post",
+            "de": "Auf dem Posten"
+          }
+        },
+        {
+          "id": "honours",
+          "label": {
+            "en": "Honours",
+            "de": "Ehrungen"
+          }
+        },
+        {
+          "id": "craft",
+          "label": {
+            "en": "Craft",
+            "de": "Handwerk"
+          }
         }
       ]
     }

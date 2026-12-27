@@ -384,6 +384,10 @@ disabled switch ="Bonded: Ember key"
 text region "Bonds" /Needs the drilled Long saw or a bond to the Ember ring\./
 settle
 refused "bond to the Ember ring" graphql mutation($patch: String!) { changeCharacterPlay(input: { id: "<nell>", patch: $patch }) { errors { ... on Error { message } } } } variables {"patch":"{\"inventory\":{\"gear-ember-key-1\":{\"states\":{\"bonded\":true}}}}"}
+mcp list_my_characters
+keep nellPlain "Nell Ashby" id
+mcp get_character {"characterId":"<nellPlain>"}
+answer /stateLocks/
 ```
 
 - **Bonding** one ring by keyboard keeps the focus, opens the key and refuses the second ring. Worn and bonded, the ring adds to `Guard`.
@@ -423,10 +427,7 @@ text region "Abilities" /Guard\s*13/
 graphql { character(id: "<nell>") { play } }
 answer /states/
 lacks "stateLocks"
-mcp list_my_characters
-keep nellPlain "Nell Ashby" id
 mcp get_character {"characterId":"<nellPlain>"}
-answer /stateLocks/
 answer /bonded/
 ```
 

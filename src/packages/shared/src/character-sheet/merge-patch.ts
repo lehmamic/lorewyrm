@@ -5,7 +5,9 @@ type JsonObject = { [key: string]: unknown };
 export type PlayPatch = {
   [Part in keyof CharacterPlay]?: CharacterPlay[Part] extends string | undefined
     ? string | null
-    : { [key: string]: unknown } | null;
+    : CharacterPlay[Part] extends string[] | undefined
+      ? string[] | null
+      : { [key: string]: unknown } | null;
 };
 
 export type PatchOf = (current: CharacterPlay) => PlayPatch;

@@ -15,6 +15,7 @@ import {
 
 import type { Localize } from '../rule-engine/use-localize';
 import { bindValue, boundKey } from './bind-value';
+import { inOrder } from './inventory-order';
 import { statesOn } from './item-states';
 import type { Resource } from './resource-recharge';
 import type { CharacterSheetData } from './use-character-sheet';
@@ -179,7 +180,11 @@ export function usedEntries(
 }
 
 export function shownItems({ character, data, find }: SheetContent): ShownItem[] {
-  const items = Object.entries(inventoryOf(character, data.stats));
+  const items = inOrder(
+    Object.entries(inventoryOf(character, data.stats)),
+    ([id]) => id,
+    character.play?.inventoryOrder,
+  );
   const statsByEntry = new Map(
     items.flatMap(([id, item]) => {
       const stats = data.stats.inventory?.[id];

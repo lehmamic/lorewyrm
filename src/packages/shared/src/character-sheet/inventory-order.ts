@@ -1,0 +1,51 @@
+import type { Inventory, InventoryItem } from '@lorewyrm/plugin-api';
+
+export const refOf = (item: InventoryItem) => ('entry' in item ? ['entry', item.entry] : ['name', item.name]);
+
+export const groupKeyOf = (item: InventoryItem) => JSON.stringify([...refOf(item), item.note ?? '']);
+
+export function inOrder<Item>(items: readonly Item[], idOf: (item: Item) => string, order: readonly string[] = []) {
+  const ranks = new Map(order.map((id, rank) => [id, rank]));
+  const rankOf = (item: Item) => ranks.get(idOf(item)) ?? order.length;
+  return items.toSorted((left, right) => rankOf(left) - rankOf(right));
+}
+
+type OrderedChange = {
+  order: readonly string[];
+  before: Inventory;
+  after: Inventory;
+  // Removed ids that the change brings back, they keep their place in the order.
+  returning?: ReadonlySet<string>;
+};
+
+// A new copy goes behind its siblings, another new item is last. Removed ids stay, so that undo finds the place again.
+export function keptOrder({ order, before, after, returning = new Set() }: OrderedChange): string[] {
+  const created = Object.keys(after).filter(
+    (id) => !Object.hasOwn(before, id) && !(returning.has(id) && order.includes(id)),
+  );
+  const next = order.filter((id) => !created.includes(id));
+  const placed = new Set(Object.keys(after).filter((id) => !created.includes(id)));
+  for (const id of created) {
+    const key = groupKeyOf(after[id]!);
+    const carried = Object.keys(after).filter((other) => placed.has(other));
+    const sibling = inOrder(carried, (other) => other, next).findLast((other) => groupKeyOf(after[other]!) === key);
+    if (sibling !== undefined && next.includes(sibling)) {
+      next.splice(next.indexOf(sibling) + 1, 0, id);
+    }
+    placed.add(id);
+  }
+  return next;
+}
+
+// The units move among the places that their ids have, every other id keeps its own.
+export function movedOrder(
+  ids: readonly string[],
+  units: readonly (readonly string[])[],
+  from: number,
+  to: number,
+): string[] {
+  const next = units.toSpliced(from, 1).toSpliced(to, 0, units[from]!).flat();
+  const moving = new Set(next);
+  let place = 0;
+  return ids.map((id) => (moving.has(id) ? next[place++]! : id));
+}

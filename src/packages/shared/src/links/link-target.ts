@@ -5,6 +5,8 @@ import { LinkKind } from './link-kind';
 export type LinkTarget = EntryRef & {
   name: string;
   aliases: readonly string[];
+  wordForms?: readonly string[];
+  listForms?: readonly string[];
   category: string | null;
   isCampaignArticle: boolean;
   replacedIds?: readonly string[];

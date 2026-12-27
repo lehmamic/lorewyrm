@@ -1,7 +1,7 @@
 import { byEntryId } from '../compendium/by-entry-id';
 import { canLinkInScope, LinkScopeKind } from './can-link';
 import { type EntryRef, entryRefKey } from './entry-ref';
-import { createLinkMatcher, type LinkMatcher } from './link-matcher';
+import { createLinkMatcher, createTermListMatcher, type LinkMatcher } from './link-matcher';
 import { byPriority, type CompendiumTypeOrder, type LinkTarget } from './link-target';
 
 export type LinkIndex = {
@@ -10,6 +10,7 @@ export type LinkIndex = {
   targets: readonly LinkTarget[];
   find: (reference: EntryRef) => LinkTarget | null;
   matcherFor: (scope: LinkScopeKind) => LinkMatcher;
+  listMatcherFor: (scope: LinkScopeKind) => LinkMatcher;
 };
 
 export type LinkIndexSource = {
@@ -25,18 +26,24 @@ export function createLinkIndex({ campaignId, worldId, targets: source, types }:
     id: entryRefKey(target),
     replacedIds: target.replacedIds?.map((id) => entryRefKey({ kind: target.kind, id })),
   }));
-  const matchers = new Map<LinkScopeKind, LinkMatcher>();
+  const matchers = new Map<LinkScopeKind, { text: LinkMatcher; list: LinkMatcher }>();
+  const matchersFor = (scope: LinkScopeKind) => {
+    const linkable = () => targets.filter((target) => canLinkInScope(target, scope));
+    let found = matchers.get(scope);
+    if (!found) {
+      const text = createLinkMatcher(linkable());
+      found = { text, list: createTermListMatcher(linkable(), text) };
+      matchers.set(scope, found);
+    }
+    return found;
+  };
 
   return {
     campaignId,
     worldId,
     targets,
     find: (reference) => byKey.get(entryRefKey(reference)) ?? null,
-    matcherFor: (scope) => {
-      const matcher =
-        matchers.get(scope) ?? createLinkMatcher(targets.filter((target) => canLinkInScope(target, scope)));
-      matchers.set(scope, matcher);
-      return matcher;
-    },
+    matcherFor: (scope) => matchersFor(scope).text,
+    listMatcherFor: (scope) => matchersFor(scope).list,
   };
 }

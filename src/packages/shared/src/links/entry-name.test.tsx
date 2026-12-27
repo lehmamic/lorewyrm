@@ -76,7 +76,11 @@ async function setUp(
         throw new Error('Cannot query field "compendiumLinkTargets" on type "Query".');
       }
       return {
-        compendiumLinkTargets: [target(emberDart.id, 'Ember Dart'), target('x:spell:former', 'Tide Call')],
+        compendiumLinkTargets: [
+          target(emberDart.id, 'Ember Dart'),
+          target('x:spell:former', 'Tide Call'),
+          { ...target('x:rule:gleam', 'Gleaming'), wordForms: ['Gleaming Edge'], listForms: ['Glow'] },
+        ],
       };
     },
   });
@@ -457,5 +461,22 @@ describe('PluginText', () => {
     expect(screen.getByText('Casts Ember Dart and Reed Song.')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('links word forms everywhere and list forms only in a list of terms', async () => {
+    await setUp(
+      <CharacterLinkIndex systemId="x" campaignId={null} pack={pack}>
+        <p>
+          <PluginText>A Gleaming Edge gives a Glow.</PluginText>
+        </p>
+        <p>
+          <PluginText isTermList>Glow (9 m), heavy</PluginText>
+        </p>
+      </CharacterLinkIndex>,
+    );
+
+    expect(await screen.findByRole('button', { name: 'Gleaming Edge' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Glow/ })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Glow' }).closest('p')).toHaveTextContent('Glow (9 m), heavy');
   });
 });

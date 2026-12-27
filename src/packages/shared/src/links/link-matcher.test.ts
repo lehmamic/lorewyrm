@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
 import { articleTarget, characterTarget, compendiumTarget, npcTarget, statblockTarget } from '../test/link-fixtures';
-import { createLinkMatcher } from './link-matcher';
+import { linkedParts } from './auto-link';
+import { LinkScopeKind } from './can-link';
+import { createLinkMatcher, createTermListMatcher, type LinkMatcher } from './link-matcher';
 import { byPriority, type LinkTarget } from './link-target';
 
+const shown = (match: LinkMatcher, text: string) =>
+  match(text).map(({ start, end, target }) => `${text.slice(start, end)}=${target.id}`);
+
 function found(text: string, ...targets: LinkTarget[]) {
-  return createLinkMatcher(targets)(text).map(({ start, end, target }) => `${text.slice(start, end)}=${target.id}`);
+  return shown(createLinkMatcher(targets), text);
+}
+
+function foundInList(text: string, ...targets: LinkTarget[]) {
+  return shown(createTermListMatcher(targets, createLinkMatcher(targets)), text);
 }
 
 describe('createLinkMatcher', () => {
@@ -84,5 +93,76 @@ describe('createLinkMatcher', () => {
 
     expect(byPriority([...ordered].reverse(), types).map(({ id }) => id)).toEqual(ordered.map(({ id }) => id));
     expect(found('Amber', ...byPriority([...ordered].reverse(), types))).toEqual(['Amber=z-npc']);
+  });
+});
+
+describe('word forms', () => {
+  const save = compendiumTarget('save', 'Saving Throw', 'rule');
+  const knot = { ...save, id: 'knot', name: 'Rope Knot', wordForms: ['Rope Knotting', 'Fussseilknoten'] };
+
+  it.each([
+    ['A Rope Knotting contest.', ['Rope Knotting=knot']],
+    ['Der Fussseilknotens hält.', ['Fussseilknotens=knot']],
+    ['A rope knotting contest.', []],
+    ['Rope Knottingly', []],
+  ])('links compounds and inflections like the name in %j', (text, expected) => {
+    expect(found(text, knot)).toEqual(expected);
+  });
+
+  it.each([
+    ['name', articleTarget('other', 'Fussseilknoten')],
+    ['alias', articleTarget('other', 'Old Harbour', { aliases: ['Fussseilknoten'] })],
+  ])('never take the %s of another target, whatever the order of priority', (_, other) => {
+    expect(found('Fussseilknoten', knot, other)).toEqual(['Fussseilknoten=other']);
+    expect(found('Fussseilknoten', other, knot)).toEqual(['Fussseilknoten=other']);
+  });
+
+  it('never take a long first name', () => {
+    const npc = npcTarget('npc', 'Vexia Thorn');
+
+    expect(found('Vexia', { ...knot, wordForms: ['Vexia'] }, npc)).toEqual(['Vexia=npc']);
+  });
+
+  it('stay out of the stop list and under four letters', () => {
+    expect(found('Light and Fog.', { ...knot, wordForms: ['Light', 'Fog'] })).toEqual([]);
+  });
+
+  it('win against a shorter name at the same place', () => {
+    const port = articleTarget('port', 'Port');
+
+    expect(found('Port Lanterns', port, { ...knot, wordForms: ['Port Lantern'] })).toEqual(['Port Lanterns=knot']);
+  });
+
+  it('link only the first mention of an entry, in whatever form', () => {
+    const match = createLinkMatcher([knot]);
+    const rules = { scope: LinkScopeKind.Compendium, self: null };
+
+    const parts = linkedParts('Fussseilknoten and Rope Knot.', { match, rules }, new Set());
+
+    expect(parts.filter(({ target }) => target).map(({ text }) => text)).toEqual(['Fussseilknoten']);
+  });
+});
+
+describe('createTermListMatcher', () => {
+  const light = { ...compendiumTarget('light', 'Light Weapon', 'rule'), listForms: ['Light', 'Aim'] };
+  const volley = { ...compendiumTarget('volley', 'Volley Weapon', 'rule'), listForms: ['Volley'] };
+  const bow = compendiumTarget('bow', 'Longbow', 'item');
+
+  it('links a list form in a list of terms and never in running text', () => {
+    expect(foundInList('Light, Aim', light)).toEqual(['Light=light', 'Aim=light']);
+    expect(found('Light the Aim of a Light Weapons master.', light)).toEqual(['Light Weapons=light']);
+  });
+
+  it.each([
+    ['Volley (80/320 ft.), Light', ['Volley=volley', 'Light=light']],
+    ['Volley (Light, 80 ft.), Longbow', ['Volley=volley', 'Longbow=bow']],
+    ['Volley (range (80/320 ft.), Light) · Light', ['Volley=volley', 'Light=light']],
+    ['Volley · Light', ['Volley=volley', 'Light=light']],
+  ])('looks up every item without its parentheses in %j', (text, expected) => {
+    expect(foundInList(text, light, volley, bow)).toEqual(expected);
+  });
+
+  it('matches a list form exactly and reads any other item as running text', () => {
+    expect(foundInList('light, Lights, Very Light, a Longbow', light, bow)).toEqual(['Longbow=bow']);
   });
 });

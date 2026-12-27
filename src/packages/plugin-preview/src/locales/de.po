@@ -79,6 +79,10 @@ msgstr "Sieh im Terminal nach. Wurde der Befehl neu gestartet, öffne die Adress
 msgid "Migrating the character"
 msgstr "Charakter wird migriert"
 
+#: src/packages/plugin-preview/src/preview-bar.tsx
+msgid "More actions"
+msgstr "Weitere Aktionen"
+
 #: src/packages/plugin-preview/src/preview-screen.tsx
 msgid "New character"
 msgstr "Neuer Charakter"

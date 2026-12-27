@@ -79,6 +79,10 @@ msgstr "Look at the terminal. If the command was started again, open the address
 msgid "Migrating the character"
 msgstr "Migrating the character"
 
+#: src/packages/plugin-preview/src/preview-bar.tsx
+msgid "More actions"
+msgstr "More actions"
+
 #: src/packages/plugin-preview/src/preview-screen.tsx
 msgid "New character"
 msgstr "New character"

@@ -75,6 +75,7 @@ internal static partial class PluginPackReferences
         CheckItemStates(pack, values, errors);
         CheckNoteGroups(pack, errors);
         CheckTables(pack, errors);
+        CheckContents(pack, errors);
 
         return errors;
     }
@@ -308,6 +309,36 @@ internal static partial class PluginPackReferences
                     errors.Add($"{what} is another field bound to '{bind}', keep each note group only once on the sheet");
                 }
             }
+        }
+    }
+
+    private static void CheckContents(JsonElement pack, List<string> errors)
+    {
+        var current = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var entry in Items(pack, "entries"))
+        {
+            foreach (var former in Items(entry, "replaces"))
+            {
+                current[former.GetString()!] = Id(entry);
+            }
+        }
+
+        foreach (var entry in Items(pack, "entries"))
+        {
+            var id = Id(entry);
+            var parts = Items(entry, "contents")
+                .Select(part => Text(part, "entry")!)
+                .Select(part => current.GetValueOrDefault(part, part))
+                .ToArray();
+            if (parts.Contains(id, StringComparer.Ordinal))
+            {
+                errors.Add($"entry '{id}' holds itself, take it out of its contents");
+            }
+
+            errors.AddRange(parts
+                .GroupBy(part => part, StringComparer.Ordinal)
+                .Where(group => group.Count() > 1)
+                .Select(group => $"entry '{id}' holds '{group.Key}' twice, name it once with the whole quantity"));
         }
     }
 

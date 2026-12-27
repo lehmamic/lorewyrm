@@ -30,7 +30,8 @@ internal sealed record EntryLayerDocument(
     Instant? RemovedAt,
     Instant? RetiredAt = null,
     [property: BsonIgnoreIfNull] List<string>? Replaces = null,
-    [property: BsonIgnoreIfNull] Dictionary<string, string>? Summary = null)
+    [property: BsonIgnoreIfNull] Dictionary<string, string>? Summary = null,
+    [property: BsonIgnoreIfNull] string? Contents = null)
 {
     public static EntryLayerDocument From(EntryLayer layer) =>
         new(
@@ -59,7 +60,8 @@ internal sealed record EntryLayerDocument(
             layer.RemovedAt,
             layer.RetiredAt,
             layer.Replaces.Count == 0 ? null : [.. layer.Replaces.Select(replaced => replaced.Value)],
-            LocalizedTexts.ToDocument(layer.Summary));
+            LocalizedTexts.ToDocument(layer.Summary),
+            layer.Rules.Contents);
 
     public EntryLayer ToLayer() =>
         new(
@@ -74,7 +76,7 @@ internal sealed record EntryLayerDocument(
             [.. Variants.Select(variant => variant.ToVariant())],
             Image?.ToImage(),
             Untranslated,
-            new EntryRules(Data, Choices, Grants, Rolls, Progression, Prerequisites, Params, Capacity),
+            new EntryRules(Data, Choices, Grants, Rolls, Progression, Prerequisites, Params, Capacity, Contents),
             [.. FacetValues.Select(CompendiumEntryDocument.ToFacet)],
             SchemaVersion,
             ContentHash,

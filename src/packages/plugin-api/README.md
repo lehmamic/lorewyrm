@@ -383,6 +383,35 @@ follows, so name it in `manifest.json`.
 - The capacity of the inventory is the `max` of its field, such as `values.capacity`.
 - An item has one `equipped` for its whole `quantity`. With a quantity above 1, one of them is equipped.
 
+## Packs and the order of the inventory
+
+An entry that names `contents` (API 1.36) holds other entries, such as a pack of gear. The player sees the button "Unpack" at it.
+It takes one pack out of the inventory and adds its parts, and it can be undone.
+
+```json
+{
+  "id": "demo:gear:roof-kit",
+  "type": "gear",
+  "name": { "en": "Roof kit" },
+  "contents": [
+    { "entry": "demo:gear:rope", "quantity": 2 },
+    { "entry": "demo:gear:wick", "quantity": 5 }
+  ]
+}
+```
+
+- `quantity` is what one pack holds. A part the character already carries, without a note of its own, is raised by it.
+- A part that is a pack itself is added as a pack. The player unpacks it in a second step.
+- A part need not be an entry of your package, a content pack can bring it. While the player may not read a part, the pack cannot be unpacked.
+- Refused: contents that name their own entry, or one part twice, also by a former id in `replaces`.
+- Name `1.36` in `manifest.json` when an entry has `contents`. An older server refuses the package otherwise with a schema error.
+- An item the player already carries is never unpacked for them.
+
+Players order the items of the equipment and of their other possessions themselves. The order is `play.inventoryOrder`, a list of ids of
+`play.inventory` with the first on top. Ids that are not carried are ignored, and items it does not name follow in the order of the
+inventory. Your plugin need not do anything for it. A `migrate` that renames ids of the inventory renames them in the list as well. One
+that leaves the list out changes nothing about it.
+
 ## States of items
 
 Players switch a state per item in the inventory, such as charged or bonded. API `1.32` adds it, so name it in `manifest.json`. The app knows no
@@ -830,6 +859,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.35.x` describes API `1.35`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.36.x` describes API `1.36`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

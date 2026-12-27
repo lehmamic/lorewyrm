@@ -225,7 +225,8 @@ internal sealed class ContentPackReader
                         Raw(element, "progression"),
                         Raw(element, "prerequisites"),
                         Raw(element, "params"),
-                        Raw(element, "capacity")),
+                        Raw(element, "capacity"),
+                        Raw(element, "contents")),
                     FacetReader.ReadValues(entryId.Type, data, definitions).Facets,
                     Optional(element, "schemaVersion")?.GetInt32() ?? CompendiumEntry.CurrentSchemaVersion,
                     Hash(

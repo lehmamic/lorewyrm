@@ -31,6 +31,7 @@ internal static partial class EntryTexts
             rules.Prerequisites,
             rules.Params,
             rules.Capacity,
+            rules.Contents,
         ];
         foreach (var json in documents.OfType<string>())
         {

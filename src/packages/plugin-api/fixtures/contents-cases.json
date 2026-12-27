@@ -1,0 +1,124 @@
+[
+  {
+    "name": "parts of the pack and parts a content pack brings",
+    "entries": [
+      {
+        "id": "x:gear:pack",
+        "contents": [
+          {
+            "entry": "x:gear:rope",
+            "quantity": 1
+          },
+          {
+            "entry": "x:gear:elsewhere",
+            "quantity": 10
+          }
+        ]
+      },
+      {
+        "id": "x:gear:rope"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "a pack that holds itself",
+    "entries": [
+      {
+        "id": "x:gear:pack",
+        "contents": [
+          {
+            "entry": "x:gear:pack",
+            "quantity": 1
+          }
+        ]
+      }
+    ],
+    "errors": ["entry 'x:gear:pack' holds itself, take it out of its contents"]
+  },
+  {
+    "name": "a pack that holds itself by a former id",
+    "entries": [
+      {
+        "id": "x:gear:pack",
+        "contents": [
+          {
+            "entry": "x:gear:old-pack",
+            "quantity": 1
+          }
+        ],
+        "replaces": ["x:gear:old-pack"]
+      }
+    ],
+    "errors": ["entry 'x:gear:pack' holds itself, take it out of its contents"]
+  },
+  {
+    "name": "one part twice",
+    "entries": [
+      {
+        "id": "x:gear:pack",
+        "contents": [
+          {
+            "entry": "x:gear:rope",
+            "quantity": 1
+          },
+          {
+            "entry": "x:gear:rope",
+            "quantity": 2
+          }
+        ]
+      }
+    ],
+    "errors": ["entry 'x:gear:pack' holds 'x:gear:rope' twice, name it once with the whole quantity"]
+  },
+  {
+    "name": "one part twice by a former id",
+    "entries": [
+      {
+        "id": "x:gear:pack",
+        "contents": [
+          {
+            "entry": "x:gear:old-rope",
+            "quantity": 1
+          },
+          {
+            "entry": "x:gear:rope",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "id": "x:gear:rope",
+        "replaces": ["x:gear:old-rope"]
+      }
+    ],
+    "errors": ["entry 'x:gear:pack' holds 'x:gear:rope' twice, name it once with the whole quantity"]
+  },
+  {
+    "name": "a pack in a pack",
+    "entries": [
+      {
+        "id": "x:gear:pack",
+        "contents": [
+          {
+            "entry": "x:gear:torch",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "id": "x:gear:torch",
+        "contents": [
+          {
+            "entry": "x:gear:rope",
+            "quantity": 5
+          }
+        ]
+      },
+      {
+        "id": "x:gear:rope"
+      }
+    ],
+    "errors": []
+  }
+]

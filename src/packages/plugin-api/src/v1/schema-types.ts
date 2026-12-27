@@ -677,6 +677,12 @@ export interface Entry {
   tags?: Slug[];
   params?: EntryParams;
   capacity?: Capacity;
+  /**
+   * What one of this entry holds, such as the parts of a pack. The player can unpack it into its parts. Since API 1.36.
+   *
+   * @minItems 1
+   */
+  contents?: ContentsPart[];
   choices?: Choice[];
   grants?: Grant[];
   progression?: Progression;
@@ -780,6 +786,14 @@ export interface EntryFilter {
    * @minItems 1
    */
   exceptIds?: EntryId[];
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ContentsPart".
+ */
+export interface ContentsPart {
+  entry: EntryId;
+  quantity: number;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -2072,6 +2086,10 @@ export interface CharacterPlay {
     [k: string]: number;
   };
   inventory?: Inventory;
+  /**
+   * The order of the player: ids of the inventory, the first is on top. Ids that are not carried are ignored, items not named follow. Since API 1.36.
+   */
+  inventoryOrder?: string[];
   /**
    * Markdown.
    */

@@ -182,6 +182,26 @@ public sealed class OpenedCharacterMigrationTests
         AssertPlay("""{"noteGroups":{"debtors":"Ada"}}""", play);
     }
 
+    [Fact]
+    public async Task AMigrationThatDropsTheOrderOfTheInventoryKeepsIt()
+    {
+        _scenario.Engine.ChangesPlay = play => play.Remove("inventoryOrder");
+
+        var play = await MigratedPlayAsync("""{"inventoryOrder":["b","a"]}""");
+
+        AssertPlay("""{"inventoryOrder":["b","a"]}""", play);
+    }
+
+    [Fact]
+    public async Task AMigrationMayChangeTheOrderOfTheInventory()
+    {
+        _scenario.Engine.ChangesPlay = play => play["inventoryOrder"] = new JsonArray("c");
+
+        var play = await MigratedPlayAsync("""{"inventoryOrder":["b","a"]}""");
+
+        AssertPlay("""{"inventoryOrder":["c"]}""", play);
+    }
+
     private async Task<string> MigratedPlayAsync(string play)
     {
         var character = _scenario.Finished();

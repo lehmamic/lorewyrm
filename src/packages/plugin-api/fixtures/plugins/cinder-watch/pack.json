@@ -887,6 +887,20 @@
       }
     },
     {
+      "id": "cinder-watch:supply:roof-kit",
+      "type": "supply",
+      "name": { "en": "Roof kit", "de": "Dachbündel" },
+      "description": {
+        "en": "Everything for a night on the roofs, tied into one bundle.",
+        "de": "Alles für eine Nacht auf den Dächern, zu einem Bündel verschnürt."
+      },
+      "data": { "weight": 7, "price": { "amount": 5, "currency": "crown" } },
+      "contents": [
+        { "entry": "cinder-watch:supply:tar-rope", "quantity": 2 },
+        { "entry": "cinder-watch:supply:lamp-wick", "quantity": 5 }
+      ]
+    },
+    {
       "id": "cinder-watch:supply:ash-lantern",
       "type": "supply",
       "name": {

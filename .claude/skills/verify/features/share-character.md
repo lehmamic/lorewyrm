@@ -8,6 +8,7 @@ A player brings a character into a campaign, where the game master sees and chan
 - `character-gm-view` lets the game master read and change it.
 - `character-gm-create` creates a character without a player.
 - `character-change-owner` hands it to a player.
+- `character-empty-shell` saves a named character for a player who finishes it.
 - `character-delete-undo` deletes and restores it.
 - `character-leave` takes a character out and ends the access of the game master.
 
@@ -54,8 +55,8 @@ settle
 shot gm-sheet
 click in navigation "Campaign modes" link "Characters"
 click button "Create character"
-click in dialog "New character" button "Create character"
-see h2 ="Class"
+see h2 ="Name"
+see combobox "Who plays this character?"
 click in navigation "Campaign modes" link "Characters"
 text list "Characters" "No player yet"
 ```
@@ -107,6 +108,39 @@ answer "The Dimming Lamps"
 lacks "\"name\": null"
 mcp list_my_characters
 keep brunaPlain "Bruna Wick" id
+```
+
+- **An empty shell.** The game master names a character, picks the player in the first step and leaves the rest to them.
+
+```steps gm
+click in navigation "Campaign modes" link "Characters"
+click button "Create character"
+see h2 ="Name"
+click button "Save as empty shell"
+see text "Give the character a name."
+fill textbox "What is your character called?" "Jory Flint"
+click combobox "Who plays this character?"
+click option "Paul Player"
+see text ="Saved"
+axe main
+shot shell
+click button "Save as empty shell"
+see text "The draft of Jory Flint is saved."
+see link ="Jory Flint"
+```
+
+```steps player
+click in navigation "Campaign modes" link "Characters"
+click link /^Continue Jory Flint/
+see h2 ="Name"
+see h1 "Jory Flint"
+gone combobox "Who plays this character?"
+gone button "Save as empty shell"
+click button "Next"
+see h2 ="Class"
+click radio "Fighter"
+click button "Save and close"
+see text "The draft of Jory Flint is saved."
 ```
 
 - **Leave the campaign.** Until then the game master may read the character over MCP.

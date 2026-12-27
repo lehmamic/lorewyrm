@@ -187,7 +187,8 @@ mcp list_campaigns
 keep vaultuuid "The Locked Vault" id
 goto /campaigns/<vault>/characters
 click button "Create character"
-click in dialog "New character" button "Create character"
+see h2 ="Name"
+click button "Next"
 see h2 ="Class"
 click radio "Fighter"
 see in group "Feat" radio /^Alert/

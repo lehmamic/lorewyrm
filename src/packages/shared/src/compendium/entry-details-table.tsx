@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 
-import { TableBody, TableHead, TableRow, VisuallyHidden } from '@lorewyrm/design-system';
+import { Badge, TableBody, TableHead, TableRow, Tone, VisuallyHidden } from '@lorewyrm/design-system';
 
 import { unitAtValue } from '../measures/convert-labelled';
 import { useMeasures } from '../measures/use-measures';
@@ -13,6 +13,7 @@ import {
   DetailsHint,
   DetailsKind,
   DetailsLabel,
+  DetailsMarks,
   DetailsRow,
   DetailsTableRoot,
 } from './entry-details-table.styled';
@@ -36,6 +37,7 @@ export type EntryDetailsRow = {
   name: ReactNode;
   quantity: ReactNode;
   actions?: ReactNode;
+  marks?: readonly string[];
 };
 
 type ColumnId = 'before' | 'name' | 'weight' | 'quantity' | 'price' | 'hints' | 'actions';
@@ -71,7 +73,7 @@ export function EntryDetailsTable({ label, beforeTitle, columns, rows }: EntryDe
     return `${measure.label}: ${measure.value}`;
   };
 
-  const cellsOf = ({ details, count, before, name, quantity, actions }: EntryDetailsRow) => {
+  const cellsOf = ({ details, count, before, name, quantity, actions, marks = [] }: EntryDetailsRow) => {
     const { kind, weight, price, hints } = details;
     const cells: Record<ColumnId, ReactNode> = {
       before,
@@ -84,7 +86,22 @@ export function EntryDetailsTable({ label, beforeTitle, columns, rows }: EntryDe
       weight: weight && weightText({ label: weight.label, amount: weight.amount * count }),
       quantity,
       price,
-      hints: hints.length > 0 && hints.map((hint) => <DetailsHint key={hint.id}>{hintText(hint)}</DetailsHint>),
+      hints: (marks.length > 0 || hints.length > 0) && (
+        <>
+          {marks.length > 0 && (
+            <DetailsMarks>
+              {marks.map((mark) => (
+                <Badge key={mark} tone={Tone.Accent}>
+                  {mark}
+                </Badge>
+              ))}
+            </DetailsMarks>
+          )}
+          {hints.map((hint) => (
+            <DetailsHint key={hint.id}>{hintText(hint)}</DetailsHint>
+          ))}
+        </>
+      ),
       actions,
     };
     return cells;

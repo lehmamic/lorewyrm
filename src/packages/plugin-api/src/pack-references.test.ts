@@ -448,6 +448,28 @@ describe('packReferenceErrors', () => {
     expect(packReferenceErrors({ entries: [], entryViews: { armor: view({ ...price, currencies }) } })).toEqual([]);
   });
 
+  it('names an item state on another widget, a second one and an unknown limit', () => {
+    const itemState = { id: 'bonded', label, title: label, limit: { resource: 'bonds', reason: label } };
+    const gear: SheetField = { id: 'gear', widget: 'inventory', bind: 'inventory', itemState };
+    const errorsOf = (...fields: SheetField[]) =>
+      packReferenceErrors({
+        entries: [],
+        values: { bonds: { label } },
+        sheet: { sections: [{ id: 'main', label, fields }] },
+      });
+
+    expect(errorsOf(gear)).toEqual([]);
+    expect(errorsOf({ ...gear, widget: 'resource-list', bind: 'resources' })).toEqual([
+      "field 'gear' of sheet section 'main' has itemState, which only the widget inventory reads: move it to the inventory field",
+    ]);
+    expect(
+      errorsOf(gear, { ...gear, id: 'more', itemState: { ...itemState, limit: { resource: 'knots', reason: label } } }),
+    ).toEqual([
+      "field 'more' of sheet section 'main' is another field with itemState, keep only one on the sheet",
+      "field 'more' of sheet section 'main' limits its item state by the unknown value 'knots': declare it in values",
+    ]);
+  });
+
   it('names a rule option and an addition kind that are declared twice', () => {
     const option = { id: 'rare', label, description: label, default: false };
     const kind = { id: 'tongue', label, from: { ids: ['x:tongue:of-a-content-pack'] } };

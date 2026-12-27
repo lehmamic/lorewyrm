@@ -13,7 +13,9 @@ import {
   inventoryRows,
   removeRow,
   setQuantity,
+  stateRow,
 } from './inventory-rows';
+import { stateObstacle } from './item-states';
 import { mergePatch, type PatchOf } from './merge-patch';
 import { type SheetContent, shownItems } from './sheet-content';
 
@@ -521,5 +523,232 @@ describe('any sequence of changes', () => {
       const worn = after.filter(({ isEquipped, shown }) => isEquipped && shown.slot).map(slotOf);
       expect(worn).toEqual([...new Set(worn)]);
     }
+  });
+});
+
+describe('items that offer a state', () => {
+  const ring = 'demo:gear:ring';
+  const lamp = 'demo:gear:lamp';
+  const horn = 'demo:gear:horn';
+  const cloak = 'demo:armor:cloak';
+  const offering: Record<string, { equipped?: boolean; slot?: string }> = {
+    [ring]: { equipped: false },
+    [lamp]: {},
+    [horn]: {},
+    [cloak]: { equipped: false, slot: 'armor' },
+  };
+  const lock = { en: 'Needs the drilled hook.' };
+  const declared = {
+    id: 'bonded',
+    label: { en: 'Bonded' },
+    title: { en: 'Bonds' },
+    limit: { resource: 'bonds', reason: { en: 'All taken.' } },
+    single: { en: 'Not two of one.' },
+  };
+  const checked = { declared, isLocked: false };
+
+  function statsWith(inventory: Inventory, places: number): DerivedStats {
+    return {
+      values: {},
+      resources: { bonds: { max: places } },
+      inventory: Object.fromEntries(
+        Object.entries(inventory).map(([id, item]) => {
+          const found = 'entry' in item ? offering[item.entry] : undefined;
+          if (!('entry' in item) || !found) {
+            return [id, statsFor({ [id]: item }).inventory![id]!];
+          }
+          return [
+            id,
+            {
+              ...item,
+              ...(found.equipped !== undefined && { equipped: item.equipped === true }),
+              ...(found.slot && { slot: found.slot }),
+              states: { bonded: item.states?.bonded === true },
+              ...(item.entry === horn && { stateLocks: { bonded: lock } }),
+            },
+          ];
+        }),
+      ),
+    };
+  }
+
+  const content = (inventory: Inventory, places = 2) => sheet({ inventory }, statsWith(inventory, places));
+  const items = (inventory: Inventory) => shownItems(content(inventory));
+  const rows = (inventory: Inventory) => inventoryRows(items(inventory));
+  const bonded = (entry: string, quantity = 1, equipped?: boolean) =>
+    ({ ...of(entry, quantity, equipped), states: { bonded: true } }) as InventoryItem;
+  const show = (inventory: Inventory) => rows(inventory).map((row) => `${text(row)}${row.states.size > 0 ? ' *' : ''}`);
+  const change = (inventory: Inventory, changes: InventoryChanges) =>
+    mergePatch({ inventory }, inventoryPatches(content(inventory), changes).patch).inventory!;
+  const bond = (inventory: Inventory, row: number, isOn = true) =>
+    change(inventory, stateRow(items(inventory), rows(inventory)[row]!, 'bonded', isOn));
+  const wear = (inventory: Inventory, row: number, isEquipped = true) =>
+    change(inventory, equipRow(items(inventory), rows(inventory)[row]!, isEquipped));
+  const drop = (inventory: Inventory, row: number, isLocked = false) =>
+    change(inventory, removeRow(items(inventory), rows(inventory)[row]!, { isLocked }));
+  const dropped = (inventory: Inventory, row: number, places = 2, states = checked) => {
+    const changes = removeRow(items(inventory), rows(inventory)[row]!, unlocked);
+    const { patch, undoPatch } = inventoryPatches(content(inventory, places), changes, states);
+    return { removed: mergePatch({ inventory }, patch).inventory!, undoPatch };
+  };
+  const undo = (current: Inventory, undoPatch: PatchOf) => undone({ inventory: current }, undoPatch).inventory!;
+
+  it('lists what offers a state copy by copy, without equipping what cannot be equipped', () => {
+    const inventory = { a: of(lamp, 2) };
+
+    expect(show(inventory)).toEqual(['lamp', 'lamp']);
+    const changed = bond(inventory, 1);
+
+    expect(show(changed)).toEqual(['lamp', 'lamp *']);
+    expect(Object.values(changed)).toEqual([of(lamp), bonded(lamp)].map((item) => expect.objectContaining(item)));
+    expect(Object.values(changed).some((item) => 'equipped' in item)).toBe(false);
+  });
+
+  it('bonds the second copy while the first one is equipped', () => {
+    const changed = bond({ a: of(ring, 2, true) }, 1);
+
+    expect(show(changed)).toEqual(['ring +', 'ring - *']);
+    expect(changed).toEqual({ a: of(ring, 1, true), 'gear-ring-1': bonded(ring, 1, false) });
+    expect(show(bond(changed, 1, false))).toEqual(['ring +', 'ring -']);
+  });
+
+  it('keeps each mark of a copy when the other one changes', () => {
+    const both = bond(wear({ a: of(ring, 2) }, 0), 0);
+
+    expect(show(both)).toEqual(['ring + *', 'ring -']);
+    expect(show(wear(both, 0, false))).toEqual(['ring - *', 'ring -']);
+    expect(show(bond(both, 0, false))).toEqual(['ring +', 'ring -']);
+    expect(show(wear(both, 1))).toEqual(['ring + *', 'ring +']);
+  });
+
+  it('keeps the state when the slot goes to another item', () => {
+    const changed = wear({ a: bonded(cloak, 1, true), b: of(mail) }, 1);
+
+    expect(show(changed)).toEqual(['cloak - *', 'mail +']);
+  });
+
+  it.each<[string, Inventory, number, string[]]>([
+    ['a copy before the one with the state', { a: of(ring), b: bonded(ring) }, 0, ['ring - *']],
+    ['a copy before it in one stored item', { a: of(ring), b: bonded(ring, 2) }, 0, ['ring - *', 'ring -']],
+    ['the copy with the state', { a: of(ring), b: bonded(ring) }, 1, ['ring -']],
+  ])('removes %s and brings it back', (_, inventory, row, expected) => {
+    const { removed, undoPatch } = dropped(inventory, row);
+
+    expect(show(removed)).toEqual(expected);
+    expect(show(undo(removed, undoPatch))).toEqual(show(inventory));
+  });
+
+  it('shares one row from five copies on and takes one out to switch it on', () => {
+    const inventory = { a: of(lamp, 5) };
+
+    expect(show(inventory)).toEqual(['lamp ×5']);
+    const changed = bond(inventory, 0);
+
+    expect(show(changed)).toEqual(['lamp *', 'lamp ×4']);
+    expect(show(bond(changed, 0, false))).toEqual(['lamp ×5']);
+    expect(show(change(changed, setQuantity(items(changed), rows(changed)[1]!, 7, unlocked)))).toEqual([
+      'lamp *',
+      'lamp ×7',
+    ]);
+  });
+
+  it.each<[string, Inventory, number, string[]]>([
+    ['the place is still free', {}, 1, ['ring - *']],
+    ['the place was taken meanwhile', { b: bonded(lamp) }, 1, ['lamp *', 'ring -']],
+    ['two places are left', { b: bonded(lamp) }, 2, ['lamp *', 'ring - *']],
+    ['another of the same entry has it now', { b: bonded(ring) }, 2, ['ring - *', 'ring -']],
+  ])('gives the state back with the undo of a removal if %s', (_, added, places, expected) => {
+    const { removed, undoPatch } = dropped({ a: bonded(ring) }, 0, places);
+
+    expect(show(undo({ ...removed, ...added }, undoPatch)).sort()).toEqual([...expected].sort());
+  });
+
+  it('gives the state back when nothing changed since, and not when it has no place any more', () => {
+    const inventory = { a: bonded(ring), b: bonded(lamp) };
+    const enough = dropped(inventory, 0);
+    const lowered = dropped(inventory, 0, 1);
+
+    expect(undo(enough.removed, enough.undoPatch)).toEqual(inventory);
+    expect(show(undo(lowered.removed, lowered.undoPatch))).toEqual(['lamp *', 'ring -']);
+  });
+
+  it('brings a locked item back without the state, which a locked character keeps', () => {
+    const open = dropped({ a: bonded(horn) }, 0);
+    const frozen = dropped({ a: bonded(horn) }, 0, 2, { declared, isLocked: true });
+
+    expect(show(undo(open.removed, open.undoPatch))).toEqual(['horn']);
+    expect(show(undo(frozen.removed, frozen.undoPatch))).toEqual(['horn *']);
+  });
+
+  it.each<[string, Inventory, number, boolean]>([
+    ['a copy stored on its own', { a: bonded(lamp) }, 0, false],
+    ['a copy without it', { a: bonded(lamp), b: of(lamp) }, 1, false],
+    ['a copy that shares its item', { a: bonded(lamp, 2) }, 0, true],
+  ])('knows whether removing %s changes a state', (_, inventory, row, expected) => {
+    expect(changesEquipment(removeRow(items(inventory), rows(inventory)[row]!, locked))).toBe(expected);
+  });
+
+  it('keeps the ids of a locked character with their states', () => {
+    const changed = drop({ a: of(lamp), b: bonded(lamp) }, 0, true);
+
+    expect(changed).toEqual({ b: bonded(lamp) });
+  });
+
+  it('keeps a state that the stats do not offer when a copy is split off', () => {
+    const inventory = { a: { ...of(hook, 2), states: { bonded: true } } as InventoryItem };
+
+    expect(Object.values(wear(inventory, 1))).toEqual([
+      expect.objectContaining({ states: { bonded: true }, quantity: 1 }),
+      { entry: hook, quantity: 1, equipped: true },
+    ]);
+  });
+
+  it('writes no state for an item without states', () => {
+    const inventory = { a: of(hook, 2), r: of(rope, 2) };
+    const { patch } = inventoryPatches(content(inventory), equipRow(items(inventory), rows(inventory)[1]!, true));
+
+    expect(patch).toStrictEqual({
+      inventory: { a: { quantity: 1 }, 'weapon-hook-1': { entry: hook, quantity: 1, equipped: true } },
+    });
+  });
+
+  it('stores the starting equipment whole with the first state, without what only the plugin says', () => {
+    const starting = sheet({}, statsWith({ a: of(horn), c: of(cloak, 1, true), r: of(rope) }, 2));
+    const shownAtStart = shownItems(starting);
+    const [first] = inventoryRows(shownAtStart);
+    const { patch } = inventoryPatches(starting, stateRow(shownAtStart, first!, 'bonded', true));
+
+    expect(patch).toStrictEqual({
+      inventory: {
+        a: { entry: horn, quantity: 1, states: { bonded: true } },
+        c: { entry: cloak, quantity: 1, equipped: true, states: { bonded: false } },
+        r: { entry: rope, quantity: 1 },
+      },
+    });
+  });
+});
+
+describe('stateObstacle', () => {
+  const declared = {
+    id: 'bonded',
+    label: { en: 'Bonded' },
+    title: { en: 'Bonds' },
+    limit: { resource: 'bonds', reason: { en: 'All taken.' } },
+    single: { en: 'Not two of one.' },
+  };
+  const lock = { en: 'Locked.' };
+
+  it.each<[string, boolean, boolean, number, number, string | undefined]>([
+    ['nothing', false, false, 1, 0, undefined],
+    ['the lock before everything', false, true, 2, 1, 'Locked.'],
+    ['another of the entry before the places', false, false, 2, 1, 'Not two of one.'],
+    ['the places', false, false, 2, 0, 'All taken.'],
+    ['nothing for one that has it within the limit', true, false, 2, 1, undefined],
+    ['the places for one over the limit', true, false, 3, 1, 'All taken.'],
+    ['a second one of the entry that already has it', true, false, 2, 2, 'Not two of one.'],
+  ])('names %s', (_, isOn, isLocked, taken, alike, expected) => {
+    const obstacle = stateObstacle({ isOn, ...(isLocked && { lock }) }, { taken, alike }, declared, 2);
+
+    expect(obstacle?.en).toBe(expected);
   });
 });

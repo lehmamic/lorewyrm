@@ -1,7 +1,8 @@
 # Carry items on the character sheet
 
 The inventory of the character sheet is a table. What can be equipped stands one by one, so that one of two equal coats can be worn, and everything
-else keeps one row with a quantity. A search and a filter keep a long list usable.
+else keeps one row with a quantity. A search and a filter keep a long list usable. A rule system can offer a state per item, such as a bond, which
+is switched in a group of its own.
 
 ## Sub-features
 
@@ -13,6 +14,8 @@ else keeps one row with a quantity. A search and a filter keep a long list usabl
 - `item-search` searches name and kind and filters the two groups, both in the address.
 - `item-undo` removes one row, or the shared row with its quantity, and brings exactly that back.
 - `item-print` names every item with the right number.
+- `item-state` switches a state of an item, counts the taken places, says why it cannot be switched on and marks the copy in the table.
+- `item-state-limits` keeps a state whose place or lock was lost and says so; the server and MCP know the same.
 
 ## How to get to it (user POV)
 
@@ -343,11 +346,224 @@ paper 1 A4
 shot print
 ```
 
+- **A state per item** (`cinder-watch` calls it a bond). A warden of its own gets four items of which the fire hook drill opens the horn, while the
+  key needs a bond to the ring. No group before an item offers it, then `0 of 2`.
+
+```steps player
+graphql mutation { startOwnCharacter(input: { ruleSystemId: "cinder-watch" }) { character { id } errors { ... on Error { message } } } }
+keep nell startOwnCharacter character id
+graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<nell>", stepId: "review", state: $state, name: "Nell Ashby" }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"cinder-watch\",\"level\":1,\"values\":{\"might\":2,\"quickness\":1},\"choices\":{\"cinder-watch:calling:warden#drills\":{\"entries\":[\"cinder-watch:tool:fire-hook\",\"cinder-watch:tool:sling\"]},\"create#watchword\":{\"options\":[\"steady\"]},\"create#home\":{\"options\":[\"tower\"]}},\"entries\":[{\"id\":\"cinder-watch:calling:warden\"}]}"}
+graphql mutation { completeCharacterWorkflow(input: { id: "<nell>" }) { errors { ... on Error { message } } } }
+goto /characters/<nell>?tab=kit
+see h1 "Nell Ashby"
+see table "Equipment"
+gone heading "Bonds"
+gone radio "Bonds"
+click button "Add an item"
+type "Ember ring"
+click option "Ember ring"
+see heading "Bonds"
+click button "Add an item"
+type "Ember ring"
+click option "Ember ring"
+see switch ="Bonded: Ember ring, 2 of 2"
+click button "Add an item"
+type "Watch horn"
+click option "Watch horn"
+click button "Add an item"
+type "Ash lantern"
+click option "Ash lantern"
+click button "Add an item"
+type "Ember key"
+click option "Ember key"
+see switch ="Bonded: Ember key"
+text region "Bonds" /0 of 2/
+text region "Bonds" "A new bond takes a night's rest."
+above region "Bonds" region "Other possessions"
+disabled switch ="Bonded: Ember key"
+text region "Bonds" /Needs the drilled Long saw or a bond to the Ember ring\./
+settle
+refused "bond to the Ember ring" graphql mutation($patch: String!) { changeCharacterPlay(input: { id: "<nell>", patch: $patch }) { errors { ... on Error { message } } } } variables {"patch":"{\"inventory\":{\"gear-ember-key-1\":{\"states\":{\"bonded\":true}}}}"}
+mcp list_my_characters
+keep nellPlain "Nell Ashby" id
+mcp get_character {"characterId":"<nellPlain>"}
+answer /stateLocks/
+```
+
+- **Bonding** one ring by keyboard keeps the focus, opens the key and refuses the second ring. Worn and bonded, the ring adds to `Guard`.
+
+```steps player
+text region "Abilities" /Guard\s*12/
+focus switch ="Bonded: Ember ring, 1 of 2"
+press " "
+checked switch ="Bonded: Ember ring, 1 of 2"
+focused switch ="Bonded: Ember ring, 1 of 2"
+text region "Bonds" /1 of 2/
+text region "Bonds" "Bonded, but not equipped"
+disabled switch ="Bonded: Ember ring, 2 of 2"
+text region "Bonds" "You cannot bond with two of the same thing."
+focus switch ="Bonded: Ember key"
+focused switch ="Bonded: Ember key"
+text region "Abilities" /Guard\s*12/
+click switch ="Equip Ember ring, 1 of 2"
+text region "Abilities" /Guard\s*13/
+gone text "Bonded, but not equipped"
+text row /Ember ring[\s\S]*Bonded/ /Ember ring/
+settle
+refused "two of the same thing" graphql mutation($patch: String!) { changeCharacterPlay(input: { id: "<nell>", patch: $patch }) { errors { ... on Error { message } } } } variables {"patch":"{\"inventory\":{\"wear-ember-ring-2\":{\"entry\":\"cinder-watch:wear:ember-ring\",\"quantity\":1,\"states\":{\"bonded\":true}}}}"}
+click switch ="Bonded: Watch horn"
+checked switch ="Bonded: Watch horn"
+text region "Bonds" /2 of 2/
+disabled switch ="Bonded: Ash lantern"
+disabled switch ="Bonded: Ember key"
+text region "Bonds" "All your bonds are taken."
+shot bonds-taken
+settle
+refused "All your bonds are taken" graphql mutation($patch: String!) { changeCharacterPlay(input: { id: "<nell>", patch: $patch }) { errors { ... on Error { message } } } } variables {"patch":"{\"inventory\":{\"supply-ash-lantern-1\":{\"states\":{\"bonded\":true}}}}"}
+reload
+checked switch ="Bonded: Ember ring, 1 of 2"
+checked switch ="Bonded: Watch horn"
+text region "Abilities" /Guard\s*13/
+graphql { character(id: "<nell>") { play } }
+answer /states/
+lacks "stateLocks"
+mcp get_character {"characterId":"<nellPlain>"}
+answer /bonded/
+```
+
+- **Removing** a bonded ring and undo brings ring and bond back.
+
+```steps player
+click button "Remove Ember ring, 1 of 2"
+unchecked switch ="Bonded: Ember ring"
+text region "Bonds" /1 of 2/
+click button "Undo"
+checked switch ="Bonded: Ember ring, 1 of 2"
+text region "Bonds" /2 of 2/
+settle
+```
+
+- **A lower maximum** removes nothing: both stay on with a hint. Switched off, the horn cannot come back.
+
+```steps player
+graphql mutation($patch: String!) { changeCharacterPlay(input: { id: "<nell>", patch: $patch }) { errors { ... on Error { message } } } } variables {"patch":"{\"overrides\":{\"bonds.max\":1}}"}
+reload
+text region "Bonds" /2 of 1/
+checked switch ="Bonded: Ember ring, 1 of 2"
+checked switch ="Bonded: Watch horn"
+focus switch ="Bonded: Watch horn"
+focused switch ="Bonded: Watch horn"
+text region "Bonds" "All your bonds are taken."
+shot over-the-limit
+click switch ="Bonded: Watch horn"
+unchecked switch ="Bonded: Watch horn"
+disabled switch ="Bonded: Watch horn"
+text region "Bonds" /1 of 1/
+settle
+graphql mutation($patch: String!) { changeCharacterPlay(input: { id: "<nell>", patch: $patch }) { errors { ... on Error { message } } } } variables {"patch":"{\"overrides\":{\"bonds.max\":null}}"}
+reload
+focus switch ="Bonded: Watch horn"
+focused switch ="Bonded: Watch horn"
+```
+
+- **Filter and search** of the group, both in the address.
+
+```steps player
+click radio "Bonds"
+url "items=state"
+gone table "Equipment"
+see switch ="Bonded: Watch horn"
+fill searchbox "Search items" "lantern"
+url "itemSearch=lantern"
+see switch ="Bonded: Ash lantern"
+gone switch ="Bonded: Watch horn"
+reload
+checked radio "Bonds"
+see switch ="Bonded: Ash lantern"
+fill searchbox "Search items" "nothing like this"
+text region "Bonds" "No item matches the search."
+fill searchbox "Search items" ""
+click radio "All"
+see table "Equipment"
+```
+
+- **Every width** of the group, with a target for a finger.
+
+```steps player
+scroll region "Bonds"
+shot bonds-1440
+size 768 900
+settle
+unscrolled main
+shot bonds-768
+size 390 844
+touch on
+settle
+unscrolled main
+tappable switch ="Bonded: Watch horn"
+scroll region "Bonds"
+shot bonds-390
+size 320 700
+settle
+unscrolled main
+scroll region "Bonds"
+shot bonds-320
+axe main
+touch off
+size 1440 900
+```
+
+- **German and dark**, with the words of the rule system, then back to English and light.
+
+```steps player
+goto /settings/appearance
+click radio "Dark"
+click combobox "Language"
+click option "Deutsch"
+see h1 "Einstellungen"
+settle
+goto /characters/<nell>?tab=kit
+see heading "Bindungen"
+text region "Bindungen" /1 von 2/
+checked switch ="Verbunden: Glutring, 1 von 2"
+disabled switch ="Verbunden: Glutring, 2 von 2"
+text region "Bindungen" "Du kannst dich nicht mit zwei gleichen Dingen verbinden."
+text region "Bindungen" "Eine neue Bindung braucht eine Nachtruhe."
+unscrolled main
+axe main
+scroll region "Bindungen"
+shot bonds-german-dark
+size 320 700
+settle
+unscrolled main
+scroll region "Bindungen"
+shot bonds-german-320
+size 1440 900
+goto /settings/appearance
+click combobox "Sprache"
+click option "English"
+see h1 "Settings"
+click radio "Light"
+settle
+```
+
+- **Print** marks the bonded ring after that it is equipped.
+
+```steps player
+goto /characters/<nell>/print
+see h1 "Print view"
+text region "Belongings" /Ember ring[^\n]*equipped[^\n]*Bonded|more in the digital sheet/
+paper 1 A4
+shot print-bonds
+```
+
 ## Gotchas
 
+- The ids in the calls to the server (`gear-ember-key-1`) are the ones the app gives new items. Two equal rings are one item with quantity 2, so the
+  refusal of a second bond sends another ring.
 - Names get `, 1 of 2` only where there are copies, so `="Equip Brass cap"` is the one cap that is left after a removal.
 - A weight depends on the measurement system of the person, which follows the language only until they choose one. Other journeys choose one for the
   same person, so this one chooses its own before it looks at a weight.
-- Not driven: what a viewer without the right to edit sees, an item of a book that is not open to the viewer, a locked character and the refusals
-  of the plugin API. Their tests are in `@lorewyrm/shared`, the server and `@lorewyrm/plugin-api`.
+- Not driven: what a viewer without the right to edit sees, an item of a book that is not open to the viewer, a locked character, an undo after the
+  place was taken and the refusals of the plugin API. Their tests are in `@lorewyrm/shared`, the server and `@lorewyrm/plugin-api`.
 - The D&D plugin names no details for items yet: `play-character` shows the table with `Active`, `Name` and `Quantity` only.

@@ -77,7 +77,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 38 | [Read the senses and the training of a character](senses-and-proficiencies.md) | rows with units, rules of values, groups, phone, German, read only | after 1 to 37, or alone |
 | 39 | [Roll abilities, saving throws, skills and cards from the sheet](roll-from-the-sheet.md) | buttons and result, advantage, impossible, change by hand, keyboard, phone, German, retired | after 1 to 38, or alone |
 | 40 | [Describe the person of a character on the sheet](describe-a-person.md) | groups, filter, dialog, text in place, draft, further names, undo, level up, reader, phone, German, print | after 1 to 39, or alone |
-| 41 | [Carry items on the character sheet](carry-items.md) | table, copies, slot, shared row, adding, search and filter, undo, widths, German, print | after 1 to 40, or alone |
+| 41 | [Carry items on the character sheet](carry-items.md) | table, copies, slot, shared row, adding, search and filter, undo, item states, widths, German, print | after 1 to 40, or alone |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.

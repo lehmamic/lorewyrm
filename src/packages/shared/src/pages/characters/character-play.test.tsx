@@ -79,8 +79,9 @@ function setUp(
   },
   search = '',
   compendium: EntryFixture[] = [],
+  bundle = dnd,
 ) {
-  const rulePlugin = rulePluginFixture(dnd);
+  const rulePlugin = rulePluginFixture(bundle);
   const characters = [
     characterFixture({
       name: 'Aria',
@@ -622,6 +623,21 @@ describe('A character whose rules the client cannot run', () => {
     expect(conditions).toHaveTextContent('Tired 2');
     expect(conditions).toHaveTextContent('dnd-2024:condition:gone');
     await expectNoAxeViolations(container);
+  });
+
+  it('names the states of a saved item as the rule system does, else by their id', async () => {
+    const itemState = { id: 'bonded', label: { en: 'Bonded' }, title: { en: 'Bonds' } };
+    const sections = dnd.pack.sheet!.sections.map((section) => ({
+      ...section,
+      fields: section.fields?.map((field) => (field.widget === 'inventory' ? { ...field, itemState } : field)),
+    }));
+    const bundle = { ...dnd, pack: { ...dnd.pack, sheet: { ...dnd.pack.sheet!, sections } } };
+    const lamp = { entry: 'dnd-2024:gear:lamp', quantity: 1, states: { bonded: true, lit: true, hidden: false } };
+    setUp(needsUpdate, { inventory: { lamp } }, undefined, '', [], bundle);
+
+    const inventory = await screen.findByRole('region', { name: 'Saved inventory' });
+
+    await waitFor(() => expect(inventory).toHaveTextContent(/×1 · Bonded · lit$/));
   });
 
   it('shows only the hint without a calculation', async () => {

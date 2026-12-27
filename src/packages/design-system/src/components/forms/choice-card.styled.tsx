@@ -40,7 +40,8 @@ export const ChoiceCardFrame = styled.div<{ $isWide: boolean }>`
     background: var(--accent-soft);
   }
 
-  &:has(> [data-choice-control]:disabled) {
+  /* The footer stays readable, its buttons work on a disabled card too. */
+  &:has(> [data-choice-control]:disabled) > :is(label, [data-choice-control]) {
     opacity: 0.55;
   }
 

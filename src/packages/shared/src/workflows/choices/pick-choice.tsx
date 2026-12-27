@@ -52,16 +52,16 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
     const options = choice.options.map((option) => {
       const label = option.label ? measures.text(localize(option.label)) : option.id;
       const contents = optionContents(option, find, localize);
-      const own = fixedOptionText(option, localize, measures.text);
       const isNamedByContents = partsText(contents) === label;
       const [entry, ...others] = contents.filter((part) => part.kind === 'entry');
       const entryId = isNamedByContents && others.length === 0 ? entry?.entryId : undefined;
+      const own = fixedOptionText(option, entryId ? find(entryId) : undefined, localize, measures.text);
       const isExplained = isNamedByContents ? others.length > 0 : contents.length > 0;
       return {
         id: option.id,
         label,
         description: textParts(own.short) ?? (isExplained ? contents : undefined),
-        more: own.more ?? (entryId ? { entryId } : undefined),
+        more: own.more,
         entryId,
       };
     });

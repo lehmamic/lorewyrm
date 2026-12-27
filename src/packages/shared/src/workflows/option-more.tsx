@@ -23,8 +23,9 @@ function EntryMore({ entryId, pack }: { entryId: string; pack: PluginPack }) {
   const entry = useFindEntry(pack)(entryId);
   const isOpen = useRuleEntries()?.find(entryId)?.isOpen ?? true;
   const text = entry?.description && measures.text(localize(entry.description));
+  const summary = entry?.summary && measures.text(localize(entry.summary));
 
-  return <EntryText entryId={entryId} text={text} isOpen={isOpen} />;
+  return <EntryText entryId={entryId} text={text} summary={summary} isOpen={isOpen} />;
 }
 
 type OptionMoreProps = {

@@ -45,14 +45,14 @@ export function TableChoice(props: ChoiceProps<'table'>) {
   };
   const refused = selection?.rolls && !resultId ? findRow(rows, selection.rolls) : null;
   const results = [...new Map(rows.map((row) => [row.result.id, row])).values()].map((row) => {
-    const own = fixedOptionText(row.result, localize, measures.text);
-    const entryId = find(row.result.id) ? row.result.id : undefined;
+    const entry = find(row.result.id);
+    const own = fixedOptionText(row.result, entry, localize, measures.text);
     const data = {
       id: row.result.id,
       label: labelOf(row),
-      entryId,
+      entryId: entry ? row.result.id : undefined,
       description: textParts(own.short),
-      more: own.more ?? (entryId ? { entryId } : undefined),
+      more: own.more,
     };
     return optionView(data, { state, picked, replaces: picked, kept });
   });

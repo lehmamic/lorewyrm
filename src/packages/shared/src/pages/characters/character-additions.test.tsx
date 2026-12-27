@@ -351,7 +351,7 @@ describe('Rule options and additions in a workflow', () => {
 
     const chosen = await screen.findByRole('checkbox', { name: 'Heron call' });
     expect(chosen).toBeChecked();
-    await user.click(screen.getByRole('button', { name: /^Not available yet/ }));
+    await user.click(screen.getByRole('button', { name: /^Not available/ }));
     expect(screen.getByRole('checkbox', { name: 'Eel murmur' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.queryByText('This step is not complete yet')).not.toBeInTheDocument();
 

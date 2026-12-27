@@ -16,7 +16,10 @@ import { OptionPicker } from './option-picker';
 import type { StepOption } from './step-option';
 
 const pack: PluginPack = {
-  entries: [{ id: 'demo:skill:lore', type: 'skill', name: { en: 'Lore' }, description: { en: 'Old tales.' } }],
+  entries: [
+    { id: 'demo:skill:lore', type: 'skill', name: { en: 'Lore' }, description: { en: 'Old tales.' } },
+    { id: 'demo:skill:knots', type: 'skill', name: { en: 'Knots' }, summary: { en: 'Ties that hold.' } },
+  ],
 };
 
 const option = (id: string, extra: Partial<StepOption> = {}): StepOption => ({
@@ -144,7 +147,7 @@ describe('OptionPicker', () => {
   it('keeps what is not available yet closed below, and opens it for a search that finds it by its facts', async () => {
     const { user, changes, container } = await setUp({ options: [...trees, sealed] });
     expect(screen.queryByRole('radio', { name: 'Yew' })).not.toBeInTheDocument();
-    expect(button('Not available yet (1)')).toHaveAttribute('aria-expanded', 'false');
+    expect(button('Not available (1)')).toHaveAttribute('aria-expanded', 'false');
 
     await user.type(screen.getByRole('searchbox', { name: 'Search in Trees' }), 'poison');
 
@@ -163,6 +166,29 @@ describe('OptionPicker', () => {
     await setUp({ options: [sealed] });
 
     expect(radio('Yew')).toBeInTheDocument();
+  });
+
+  it('stays open when what was chosen is no longer offered', async () => {
+    await setUp({ initial: ['Willow'] });
+
+    expect(screen.getAllByRole('radio')).toHaveLength(13);
+    expect(screen.queryByRole('button', { name: 'Change selection' })).not.toBeInTheDocument();
+  });
+
+  it('names an option by its label alone and describes it with its bonus', async () => {
+    const roll = { id: 'ash', type: 'check', text: '1d20 + 2', proficiency: 'none', modifier: 2 } as const;
+    await setUp({ options: [option('Ash', { roll, facts: 'Wisdom' })] });
+
+    expect(radio('Ash')).toHaveAccessibleDescription(/\+2 Wisdom$/);
+  });
+
+  it('shows the short text again when an entry has no longer text', async () => {
+    const { user } = await setUp({ options: [option('Knots', { more: { entryId: 'demo:skill:knots' } })] });
+
+    await user.click(button('More about it: Knots'));
+
+    expect(await screen.findByText('Ties that hold.')).toBeInTheDocument();
+    expect(screen.queryByText('No short version yet.')).not.toBeInTheDocument();
   });
 
   it('clears an optional pick of one', async () => {

@@ -1,13 +1,21 @@
-import type { ChoiceOption } from '@lorewyrm/plugin-api';
+import type { ChoiceOption, Entry } from '@lorewyrm/plugin-api';
 
-import { optionTextOf } from '../../compendium/short-text';
+import { optionTextOf, ruleShortTextOf } from '../../compendium/short-text';
 import type { Measures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
 
 type FixedOption = Pick<ChoiceOption, 'summary' | 'description'>;
 
-export function fixedOptionText(option: FixedOption, localize: Localize, convert: Measures['text']) {
-  const short = optionTextOf(option, localize, convert);
+// The entry is the one the option stands for, it explains an option without a text of its own.
+export function fixedOptionText(
+  option: FixedOption,
+  entry: Entry | null | undefined,
+  localize: Localize,
+  convert: Measures['text'],
+) {
+  const own = optionTextOf(option, localize, convert);
+  const short = own ?? ((entry && ruleShortTextOf(entry, localize, convert)) || undefined);
   const whole = option.description && convert(localize(option.description));
-  return { short, more: whole && whole !== short ? { text: whole } : undefined };
+  const more = whole && whole !== own ? { text: whole } : entry ? { entryId: entry.id } : undefined;
+  return { short, more };
 }

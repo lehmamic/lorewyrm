@@ -231,7 +231,7 @@ describe('play on a list that hides options', () => {
           {},
           node('checkbox', 'Climbing', { isChecked: true }),
           ...(isReopened
-            ? [node('button', 'Not available yet (1)', isClosedOpen ? { isExpanded: true } : {})]
+            ? [node('button', 'Not available (1)', isClosedOpen ? { isExpanded: true } : {})]
             : [node('button', 'Change selection')]),
           ...(isClosedOpen ? [node('checkbox', 'Soot step', { isDisabled: true, description: 'Too early.' })] : []),
         ),
@@ -243,7 +243,7 @@ describe('play on a list that hides options', () => {
       click: ({ name }) => {
         clicked.push(name);
         isReopened ||= name === 'Change selection';
-        isClosedOpen ||= name.startsWith('Not available yet');
+        isClosedOpen ||= name.startsWith('Not available');
         return Promise.resolve();
       },
     };
@@ -255,7 +255,7 @@ describe('play on a list that hides options', () => {
 
     await play(flow, { op: 'locked', choice: 'Talents', option: 'Soot step', why: 'Too early.' });
 
-    expect(clicked).toEqual(['Change selection', 'Not available yet (1)']);
+    expect(clicked).toEqual(['Change selection', 'Not available (1)']);
   });
 
   it('opens nothing when the option is shown', async () => {

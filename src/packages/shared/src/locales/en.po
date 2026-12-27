@@ -3951,13 +3951,13 @@ msgstr "Not assigned to anyone yet"
 msgid "Not available"
 msgstr "Not available"
 
+#: src/packages/shared/src/workflows/option-picker.tsx
+msgid "Not available ({closedCount})"
+msgstr "Not available ({closedCount})"
+
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "Not available any more, or in a locked book: {who}."
 msgstr "Not available any more, or in a locked book: {who}."
-
-#: src/packages/shared/src/workflows/option-picker.tsx
-msgid "Not available yet ({closedCount})"
-msgstr "Not available yet ({closedCount})"
 
 #: src/packages/shared/src/details/detail-input.tsx
 msgid "Not chosen"

@@ -94,8 +94,8 @@ export const options: NonNullable<PluginV1['options']> = (request, host) => ({
 });
 ```
 
-Options are keyed by option id, entry id or value key. The plugin localizes every text with `host.localize`. A text of the state wins over
-`describeOptions`, which wins over the pack.
+Options are keyed by option id, entry id or value key. The plugin localizes every text with `host.localize`. A text of the state wins over the one of the pack, and its group over the one of
+`describeOptions`. The `subtitle` of `describeOptions` stands beside the text.
 
 A lock is a limit: at most `max` of `options` may be picked, and `max: 0` locks them outright. The app applies it to the draft at once.
 Compute `max` in `options` when it depends on the character. `reason` is a whole sentence, because it is also the message of the server.
@@ -114,7 +114,7 @@ A workflow cannot be finished while a limit is broken, also when the character b
 in `options` fails the check.
 
 `owned` lists what the character already has, with its origin. It is not counted in a limit. An owned item with the id of an offered option
-tells the app that this option is the same thing: the option is locked and names the origin. With `repeatable: true` (API `1.37`) the option can
+tells the app that this option is the same thing: the option of a `pick`, a `table` or the offer is locked and names the origin, numbers are locked only by limits. With `repeatable: true` (API `1.37`) the option can
 be chosen again and only shows where the character already has it from. Name `1.37` in `manifest.json` when you use `repeatable`, an older
 server refuses the package otherwise.
 

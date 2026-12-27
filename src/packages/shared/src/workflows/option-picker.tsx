@@ -101,7 +101,8 @@ export function OptionPicker({
   const isLong = options.length >= longFrom;
   const chosen = picked.length;
   const isComplete = count !== null && chosen >= Math.max(count.max, 1);
-  const isCollapsed = isLong && isComplete && !isReopened;
+  const isCollapsible = isLong && isComplete && picked.every((id) => options.some((option) => option.id === id));
+  const isCollapsed = isCollapsible && !isReopened;
   const term = isCollapsed || !isLong ? '' : search.trim().toLowerCase();
   const matches = (option: StepOption) => `${option.label} ${option.facts ?? ''}`.toLowerCase().includes(term);
   const isShown = (option: StepOption) => (isCollapsed ? picked.includes(option.id) : matches(option));
@@ -179,7 +180,7 @@ export function OptionPicker({
           onValueChange={(value) => setIsClosedOpen(value !== '')}
         >
           <AccordionItem value="closed">
-            <AccordionTrigger>{t`Not available yet (${closedCount})`}</AccordionTrigger>
+            <AccordionTrigger>{t`Not available (${closedCount})`}</AccordionTrigger>
             <AccordionContent>
               <ChoiceColumns>{closed.filter(matches).map(card)}</ChoiceColumns>
             </AccordionContent>
@@ -237,9 +238,9 @@ export function OptionPicker({
       ) : (
         sections
       )}
-      {((isLong && isComplete) || isClearable) && (
+      {(isCollapsible || isClearable) && (
         <ChoiceActions>
-          {isLong && isComplete && (
+          {isCollapsible && (
             <Button
               type="button"
               variant={ButtonVariant.Ghost}

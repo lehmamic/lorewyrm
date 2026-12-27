@@ -116,6 +116,21 @@ const acolyteStart = { extraEntries: [acolyte], initial: { entries: [{ id: acoly
 const oneFeat: Choice = { id: 'feat', type: 'pick', count: 1, from: { types: ['skill'] }, grantAs: 'proficiency' };
 
 describe('ChoiceField', () => {
+  it('explains a fixed option without a text by the entry it stands for', async () => {
+    const lore: Entry = { id: 'demo:skill:lore', type: 'skill', name: { en: 'Lore' }, summary: { en: 'Old tales.' } };
+    await renderChoice(
+      {
+        id: 'gift',
+        type: 'pick',
+        count: 1,
+        options: [{ id: 'lore', label: { en: 'Lore' }, grants: [{ type: 'entry', entry: lore.id }] }],
+      },
+      { extraEntries: [lore] },
+    );
+
+    expect(screen.getByRole('radio', { name: 'Lore' })).toHaveAccessibleDescription('Old tales.');
+  });
+
   it('lists the options under their headings with a counter each', async () => {
     const { user } = await renderChoice(
       { id: 'skills', type: 'pick', label: { en: 'Skills' }, count: 2, from: { types: ['skill'] } },
@@ -531,7 +546,7 @@ describe('ChoiceField with a state', () => {
     expect(screen.getByRole('radio', { name: 'Axe' })).toHaveAccessibleDescription('Static text');
     expect(screen.getByRole('region', { name: 'Weapon: Blades' })).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: 'Rope' })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Not available yet (1)' }));
+    await user.click(screen.getByRole('button', { name: 'Not available (1)' }));
     const rope = screen.getByRole('radio', { name: 'Rope' });
     expect(rope).toHaveAccessibleDescription('No rope for you.');
 
@@ -565,7 +580,7 @@ describe('ChoiceField with a state', () => {
     );
 
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Not available yet (1)' }));
+    await user.click(screen.getByRole('button', { name: 'Not available (1)' }));
     expect(screen.getByRole('radio', { name: 'Herder' })).toHaveAccessibleDescription('No herds here.');
     await user.click(screen.getByRole('radio', { name: 'Forager' }));
     expect(selection()).toEqual({ options: ['forager'] });

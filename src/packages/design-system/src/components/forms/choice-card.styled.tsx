@@ -30,7 +30,7 @@ export const ChoiceCardFrame = styled.div<{ $isWide: boolean }>`
     outline-offset: var(--focus-ring-offset);
   }
 
-  &:hover:not(:has(> [data-choice-control]:disabled, > [data-choice-control][aria-disabled='true'])) {
+  &:hover:not(:has(> [data-choice-control]:is(:disabled, [aria-disabled='true'], [data-state='checked']))) {
     border-color: var(--border-strong);
     background: var(--hover);
   }

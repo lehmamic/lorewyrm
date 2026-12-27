@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { ChoiceState } from '@lorewyrm/plugin-api';
 
 import { textPart } from '../links/text-part';
-import { lockedReasonOf, type OptionContext, optionView } from './option-view';
+import { lockedReasonOf, type OptionContext, optionView, targetView } from './option-view';
 
 const state: ChoiceState = {
   options: {
@@ -26,6 +26,13 @@ describe('optionView', () => {
     expect(view('axe', ['bow']).lockedReason).toBe('One weapon only.');
     expect(view('axe', []).lockedReason).toBeUndefined();
     expect(view('rope', []).lockedReason).toBe('Not for you.');
+  });
+
+  it('locks a target for numbers by its limits alone, also when the character has it', () => {
+    const owned = [{ id: 'rope', label: 'Rope', origin: 'Kit' }];
+
+    expect(lockedReasonOf(targetView('rope', { state: { ...state, owned }, picked: [] }).status)).toBe('Not for you.');
+    expect(targetView('rope', { state: { owned }, picked: [] }).status).toEqual({ kind: 'open' });
   });
 
   it('does not lock a choice of one against its own change', () => {

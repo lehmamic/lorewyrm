@@ -58,12 +58,19 @@ export function ChoiceCardShell({
   const generatedId = useId();
   const controlId = id ?? generatedId;
   const titleId = useId();
+  const badgeId = useId();
   const factsId = useId();
   const descriptionId = useId();
   const noteId = useId();
   const reasonId = useId();
   const [brokenImage, setBrokenImage] = useState<string>();
-  const describedBy = [facts && factsId, description && descriptionId, note && noteId, lockedReason && reasonId]
+  const describedBy = [
+    badge && badgeId,
+    facts && factsId,
+    description && descriptionId,
+    note && noteId,
+    lockedReason && reasonId,
+  ]
     .filter(Boolean)
     .join(' ');
 
@@ -75,9 +82,9 @@ export function ChoiceCardShell({
         )}
         {icon && <ChoiceCardIcon aria-hidden>{icon}</ChoiceCardIcon>}
         <ChoiceCardText>
-          <ChoiceCardTitle id={titleId}>
-            {title}
-            {badge}
+          <ChoiceCardTitle>
+            <span id={titleId}>{title}</span>
+            {badge && <span id={badgeId}>{badge}</span>}
           </ChoiceCardTitle>
           {facts && <ChoiceCardFacts id={factsId}>{facts}</ChoiceCardFacts>}
           {description && <ChoiceCardDescription id={descriptionId}>{description}</ChoiceCardDescription>}
@@ -85,7 +92,7 @@ export function ChoiceCardShell({
           {lockedReason && (
             <ChoiceLockedReason id={reasonId}>
               <Lock aria-hidden />
-              {lockedReason}
+              <span>{lockedReason}</span>
             </ChoiceLockedReason>
           )}
         </ChoiceCardText>

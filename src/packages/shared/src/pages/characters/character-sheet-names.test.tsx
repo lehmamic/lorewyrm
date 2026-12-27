@@ -227,7 +227,7 @@ describe.each(places)('Changing a choice of a character %s', (...place) => {
     await user.click(await screen.findByRole('tab', { name: 'Features' }));
     await user.click(await screen.findByRole('button', { name: 'Change Drilled tools' }));
     const dialog = await screen.findByRole('dialog', { name: 'Change Drilled tools' });
-    await user.click(await within(dialog).findByRole('button', { name: /^Not available yet/ }));
+    await user.click(await within(dialog).findByRole('button', { name: /^Not available/ }));
     expect(within(dialog).getByRole('checkbox', { name: /Ash lance/ })).toHaveAttribute('aria-disabled', 'true');
 
     await user.click(within(dialog).getByRole('button', { name: 'More about it: Ash lance' }));

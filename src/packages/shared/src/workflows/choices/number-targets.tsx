@@ -7,7 +7,7 @@ import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
 import { assignNumber, numbersFor } from '../assign-numbers';
 import { OptionGroups } from '../option-groups';
-import { lockedReasonOf, optionView } from '../option-view';
+import { lockedReasonOf, targetView } from '../option-view';
 import { useKeptPicks } from '../step-inputs';
 import { targetNote } from '../target-note';
 import { useOptionConfirmation } from '../use-option-confirmation';
@@ -44,7 +44,7 @@ export function NumberTargets({
   const { targets, pack } = context;
   const picked = Object.keys(assign);
   const kept = useKeptPicks()(choiceKey);
-  const views = targets.map((id) => optionView({ id }, { state, picked, kept }));
+  const views = targets.map((id) => targetView(id, { state, picked, kept }));
   const viewOf = (target: string) => views.find(({ id }) => id === target)!;
 
   const select = (target: string) => {

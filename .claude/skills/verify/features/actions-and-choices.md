@@ -446,7 +446,7 @@ checked in dialog "Change Drilled tools" checkbox "Fire hook"
 checked in dialog "Change Drilled tools" checkbox "Ember sling"
 gone in dialog "Change Drilled tools" checkbox "Bell mace"
 description in dialog "Change Drilled tools" checkbox "Roof hatchet" "Sling and hatchet share a belt loop: drill only one of them."
-click in dialog "Change Drilled tools" button /^Not available yet/
+click in dialog "Change Drilled tools" button /^Not available/
 description in dialog "Change Drilled tools" checkbox "Ash lance" "Heirlooms need the permission of the game master."
 axe dialog "Change Drilled tools"
 shot dialog
@@ -506,13 +506,13 @@ see dialog "Change Drilled tools"
 settle
 settle
 gone text ="Tool"
-click in dialog "Change Drilled tools" button /^Not available yet/
+click in dialog "Change Drilled tools" button /^Not available/
 see in dialog "Change Drilled tools" text /A relic of the first watch/
 gone text ="Tool"
 press "Escape"
 gone dialog "Change Drilled tools"
 click button ="Change Drilled tools"
-click in dialog "Change Drilled tools" button /^Not available yet/
+click in dialog "Change Drilled tools" button /^Not available/
 hover in dialog "Change Drilled tools" text ="Ash lance"
 see text ="Tool"
 press "Escape"
@@ -618,7 +618,7 @@ click tab "Deeds"
 gone rowheader "Ash lance"
 click tab "Features"
 click button ="Change Drilled tools"
-click in dialog "Change Drilled tools" button /^Not available yet/
+click in dialog "Change Drilled tools" button /^Not available/
 description in dialog "Change Drilled tools" checkbox "Ash lance" "Heirlooms need the permission of the game master."
 press "Escape"
 gone dialog "Change Drilled tools"

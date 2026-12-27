@@ -53,6 +53,12 @@ function statusOf(id: string, context: OptionContext, isOwned: boolean): OptionS
   return first ? { kind: 'limited', reason: first.reason } : { kind: 'open' };
 }
 
+// A number may be raised on a target the character already has, only the limits lock it.
+export function targetView(id: string, context: OptionContext) {
+  const { state } = context;
+  return optionView({ id }, { ...context, state: state && { ...state, owned: undefined } });
+}
+
 type ViewInput = { id: string; description?: TextPart[]; group?: OptionGroup };
 
 export function optionView<TOption extends ViewInput>(

@@ -49,7 +49,7 @@ shot name-step-phone
 size 1440 900
 touch off
 click button "Save and close"
-see text "The draft of Bruna Wick is saved."
+see text ="The draft of Bruna Wick is saved."
 click link /^Continue Bruna Wick/
 see h2 ="Name"
 value textbox "What is your character called?" "Bruna Wick"

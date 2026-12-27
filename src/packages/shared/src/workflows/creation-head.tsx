@@ -47,20 +47,22 @@ export function CreationHead(props: CreationHeadProps) {
       parts={{
         avatar,
         name: (
-          <HeadNameBar>
-            <Heading level={1}>{name.trim() || t`Unnamed character`}</Heading>
-            <HeadActions>{actions}</HeadActions>
-          </HeadNameBar>
-        ),
-        status: sheet && identity.fields.length > 0 && (
-          <IdentityLine
-            section={identity}
-            emptyText={character.entries.length === 0 ? t`Nothing chosen yet` : undefined}
-            pack={pack}
-            pluginId={pluginId}
-            character={character}
-            data={sheet}
-          />
+          <>
+            <HeadNameBar>
+              <Heading level={1}>{name.trim() || t`Unnamed character`}</Heading>
+              <HeadActions>{actions}</HeadActions>
+            </HeadNameBar>
+            {sheet && identity.fields.length > 0 && (
+              <IdentityLine
+                section={identity}
+                emptyText={character.entries.length === 0 ? t`Nothing chosen yet` : undefined}
+                pack={pack}
+                pluginId={pluginId}
+                character={character}
+                data={sheet}
+              />
+            )}
+          </>
         ),
       }}
     />

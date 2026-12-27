@@ -53,12 +53,11 @@ export function useLeaveWorkflow({ flush, isComplete, complete }: Leaving) {
     isLeaving.current = true;
     setIsClosing(true);
     setProblem(null);
-    const isSaved = await flush();
-    isLeaving.current = false;
-    setIsClosing(false);
-    if (isSaved) {
+    if (await flush()) {
       leave();
     } else {
+      isLeaving.current = false;
+      setIsClosing(false);
       setProblem({ title: t`This could not be saved`, description: unsaved });
     }
   };

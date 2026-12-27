@@ -14,7 +14,7 @@ import {
 } from '@lorewyrm/design-system';
 
 import { characterNameMaxLength } from '../../characters/character-name';
-import { DetailFields, TextFields } from './text-step.styled';
+import { DetailFields, StepAction, TextFields } from './text-step.styled';
 
 type NameStepProps = {
   name: string;
@@ -53,18 +53,20 @@ export function NameStep(props: NameStepProps) {
             {t`Picture`}
           </Heading>
           <Text color={TextColor.Secondary}>{t`Optional. You can add it later.`}</Text>
-          <AppThemeScope>{pictures}</AppThemeScope>
+          <AppThemeScope>
+            <StepAction>{pictures}</StepAction>
+          </AppThemeScope>
         </DetailFields>
       )}
       {player && <AppThemeScope>{player}</AppThemeScope>}
       {onLeaveAsShell && (
-        <div>
-          <AppThemeScope>
+        <AppThemeScope>
+          <StepAction>
             <Button variant={ButtonVariant.Secondary} isLoading={isLeaving} onClick={onLeaveAsShell}>
               {t`Save as empty shell`}
             </Button>
-          </AppThemeScope>
-        </div>
+          </StepAction>
+        </AppThemeScope>
       )}
     </TextFields>
   );

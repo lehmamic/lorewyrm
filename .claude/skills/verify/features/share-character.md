@@ -125,12 +125,12 @@ see text ="Saved"
 axe main
 shot shell
 click button "Save as empty shell"
-see text "The draft of Jory Flint is saved."
+see text ="The draft of Jory Flint is saved."
 see link ="Jory Flint"
 ```
 
 ```steps player
-click in navigation "Campaign modes" link "Characters"
+reload
 click link /^Continue Jory Flint/
 see h2 ="Name"
 see h1 "Jory Flint"
@@ -140,7 +140,7 @@ click button "Next"
 see h2 ="Class"
 click radio "Fighter"
 click button "Save and close"
-see text "The draft of Jory Flint is saved."
+see text ="The draft of Jory Flint is saved."
 ```
 
 - **Leave the campaign.** Until then the game master may read the character over MCP.

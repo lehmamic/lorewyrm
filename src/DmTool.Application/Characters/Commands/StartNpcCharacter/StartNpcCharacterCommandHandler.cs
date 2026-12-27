@@ -35,7 +35,7 @@ public sealed class StartNpcCharacterCommandHandler(
             campaign.RuleSystemId,
             article.Name,
             workflow.Id,
-            workflow.FirstStep.Id,
+            workflow.EntryStepId,
             CharacterState.New(campaign.RuleSystemId, campaign.StartLevel, plugin.Pack),
             plugin.Manifest.Version,
             now);

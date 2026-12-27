@@ -82,8 +82,9 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
   const { state, isConnected } = useCommandConnection(holdHeight);
   const [activity] = useState(() => createPluginActivity(sendProblem));
   const { openCalls, problems: allProblems } = useSyncExternalStore(activity.subscribe, activity.snapshot);
+  const isDraft = useRef(false);
   const createHost = useCallback(
-    (revision: number) => activity.observe(createPluginHost(), revision),
+    (revision: number) => activity.observe(createPluginHost(), revision, () => isDraft.current),
     [activity, createPluginHost],
   );
   const [sheetState, setSheetState] = useState<SheetState | null>(null);
@@ -116,6 +117,9 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
   } = usePlayedCharacter({ key, loaded: shownDraft?.loaded ?? null, source, requested });
   const openWorkflow = played?.open?.workflow ?? null;
   const openStep = played?.open?.step || null;
+  useLayoutEffect(() => {
+    isDraft.current = openWorkflow !== null;
+  }, [openWorkflow]);
   const playedValues = useRef<CharacterPlay>({});
   const keepValues = useCallback((values: CharacterPlay) => void (playedValues.current = values), []);
   const [diceFailure, setDiceFailure] = useState<{ key: string; message: string } | null>(null);

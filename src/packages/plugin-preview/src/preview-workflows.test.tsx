@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { CharacterDraft } from '@lorewyrm/plugin-api';
+import { PluginError, PluginErrorKind } from '@lorewyrm/shared/rule-engine';
 
 import type { PreviewCharacter, PreviewDraftFile, PreviewWindow } from './protocol';
 import {
@@ -349,6 +350,42 @@ describe('a workflow in the preview', () => {
 
       await failsWith('The dice 3d6 cannot give 19.');
       expect(screen.queryByText(/^Rolled/)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('with a rule system that calculates no character without a path', () => {
+    const refusing = (kind: PluginErrorKind) => {
+      const working = nodePluginHost();
+      return {
+        deriveStats: (...[pluginId, made, options]: Parameters<typeof working.deriveStats>) =>
+          made.entries.length > 0
+            ? working.deriveStats(pluginId, made, options)
+            : Promise.reject(new PluginError(kind, pluginId, 'deriveStats', 'no path yet')),
+      };
+    };
+
+    it('starts a creation all the same', async () => {
+      await renderPreview({
+        state: buildOf(guild()),
+        search: creation,
+        host: refusing(PluginErrorKind.ScriptError),
+      });
+
+      await atStep('path');
+      expect(screen.queryByText(/no path yet/)).not.toBeInTheDocument();
+    });
+
+    it('still reports a time limit', async () => {
+      await renderPreview({ state: buildOf(guild()), search: creation, host: refusing(PluginErrorKind.Timeout) });
+
+      await failsWith('no path yet');
+    });
+
+    it('still reports it for a finished character', async () => {
+      const empty = character('first', { ...wardenCharacter, entries: [], choices: {} });
+      await renderPreview({ state: buildOf(guild([empty])), host: refusing(PluginErrorKind.ScriptError) });
+
+      await failsWith('no path yet');
     });
   });
 

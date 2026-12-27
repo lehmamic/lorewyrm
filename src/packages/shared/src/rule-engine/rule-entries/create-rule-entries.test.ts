@@ -74,6 +74,19 @@ describe('createRuleEntries', () => {
     expect(entries.find('demo:class:scholar')?.isOpen).toBe(false);
   });
 
+  it.each(['owned', 'create', 'demo:class', ''])('knows no entry %j and still resolves the others', async (invalid) => {
+    const { entries, loader } = setUp();
+    loader.byIds.mockImplementation((ids) =>
+      ids.includes(invalid) ? Promise.reject(new Error('not a compendium entry id')) : Promise.resolve([guard]),
+    );
+
+    const resolved = await entries.resolve([invalid, 'demo:class:guard']);
+
+    expect(resolved).toEqual({ [invalid]: null, 'demo:class:guard': guard.entry });
+    await expect(entries.resolve([invalid])).resolves.toEqual({ [invalid]: null });
+    expect(loader.byIds.mock.calls).toEqual([[['demo:class:guard']]]);
+  });
+
   it('tells its listeners about new entries only', async () => {
     const { entries } = setUp();
     const listener = vi.fn();

@@ -27,6 +27,7 @@ export function toRuleEntry(key: toRuleEntry_entry$key, locale: Locale): RuleEnt
         type
         name
         description
+        summary
         restricted
         removed
         tags
@@ -61,6 +62,7 @@ export function toRuleEntry(key: toRuleEntry_entry$key, locale: Locale): RuleEnt
       name: texts(node.name),
       tags: [...node.tags],
       ...(node.description ? { description: texts(node.description) } : {}),
+      ...(node.summary ? { summary: texts(node.summary) } : {}),
       ...rules,
     } as Entry,
     isOpen: !node.restricted && !node.removed,

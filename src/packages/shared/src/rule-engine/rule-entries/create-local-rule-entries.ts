@@ -23,11 +23,13 @@ function resolveText(text: LocalizedText, locale: Locale, originalLanguage: stri
 function readEntry(entry: Entry, locale: Locale, originalLanguage: string): Entry {
   const variant = entry.variants?.find(({ source }) => source === entry.sources?.[0]?.source);
   const description = variant ? variant.description : entry.description;
+  const summary = variant ? variant.summary : entry.summary;
 
   return {
     ...entry,
     name: resolveText(variant?.name ?? entry.name, locale, originalLanguage),
     description: description && resolveText(description, locale, originalLanguage),
+    summary: summary && resolveText(summary, locale, originalLanguage),
     tags: entry.tags ?? [],
   };
 }

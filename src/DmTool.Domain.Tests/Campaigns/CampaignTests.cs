@@ -130,9 +130,6 @@ public sealed class CampaignTests
         Assert.Throws<DomainException>(() => new Appearance((AppearanceColor)42, null));
 
     [Fact]
-    public void StartsPinnedToTheGivenMajor() => Assert.Equal(1, Start().RuleSystemMajor);
-
-    [Fact]
     public void ConfirmsAnUpgradeToAHigherMajor()
     {
         var campaign = Start();

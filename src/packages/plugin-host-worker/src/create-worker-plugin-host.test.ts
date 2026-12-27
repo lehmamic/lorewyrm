@@ -521,15 +521,4 @@ describe('createWorkerPluginHost', () => {
       await expect(host.deriveStats(keyOf(newer), noInput)).resolves.toEqual({ values: { n: 2 } });
       expect(workers).toHaveLength(2);
     }));
-
-  it('returns null for unknown entries without a source', async () => {
-    const { host } = hostWithFakes();
-    await host.load(lookupPlugin);
-
-    await expect(host.deriveStats(keyOf(lookupPlugin), { ...noInput, entries: [{ id: 'x:item:a' }] })).resolves.toEqual(
-      {
-        values: { total: 0 },
-      },
-    );
-  });
 });

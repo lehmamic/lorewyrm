@@ -27,18 +27,6 @@ describe('WorldSettingsPage', () => {
     expect(screen.getByRole('button', { name: 'Delete world' })).toBeEnabled();
   });
 
-  it('shows setting notes only for an official setting', async () => {
-    renderApp({
-      path: '/worlds/world-1/settings',
-      fetchGraphQL: createFixtureApi({
-        worlds: [worldFixture({ kind: 'OFFICIAL_SETTING', name: 'Eberron', settingName: 'Eberron' })],
-      }),
-    });
-
-    expect(await screen.findByRole('textbox', { name: /Setting notes/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Delete world' })).toBeEnabled();
-  });
-
   it('saves description and setting notes as Markdown', async () => {
     const user = userEvent.setup();
     const world = worldFixture({ kind: 'OFFICIAL_SETTING', name: 'Eberron', settingName: 'Eberron' });

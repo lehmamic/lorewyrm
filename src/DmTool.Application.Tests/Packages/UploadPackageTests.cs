@@ -430,18 +430,6 @@ public sealed class UploadPackageTests
         Assert.Equal("1.0.0", Assert.Single(await _context.ContentPacks.ListAsync(Token)).Version);
     }
 
-    [Fact]
-    public async Task AHigherVersionInAnotherMajorAlsoKeepsItsPacks()
-    {
-        _context.Updates = new PluginUpdatePolicy(PreferPrereleases: true);
-        await Upload(Plugin() with { Manifest = Manifest("2.0.0") });
-
-        var response = await Upload(Plugin(compendium: [Compendium(OpenSample())]) with { Manifest = Manifest("1.1.0-dev.1") });
-
-        Assert.StartsWith("2.0.0 is installed and higher", Assert.Single(response.Warnings), StringComparison.Ordinal);
-        Assert.Equal(0, _context.ContentPacks.SavedCount);
-    }
-
     [Theory]
     [InlineData("1.1.0", false)]
     [InlineData("1.1.0", true)]

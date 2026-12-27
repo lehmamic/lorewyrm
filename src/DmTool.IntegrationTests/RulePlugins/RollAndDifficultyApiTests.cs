@@ -94,7 +94,7 @@ public sealed class RollAndDifficultyApiTests(SharedApi factory)
             new { campaignId },
             allowErrors: true);
 
-        Assert.True(result.TryGetProperty("errors", out var errors) && errors.GetArrayLength() > 0, result.ToString());
+        Assert.Equal("NOT_FOUND", result.GetProperty("errors")[0].GetProperty("extensions").GetProperty("code").GetString());
     }
 
     [Fact]

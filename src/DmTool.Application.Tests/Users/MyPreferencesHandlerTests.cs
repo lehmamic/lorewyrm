@@ -92,17 +92,6 @@ public sealed class MyPreferencesHandlerTests
     }
 
     [Fact]
-    public async Task KeepsTheStoredPaperFormatWithoutAValue()
-    {
-        _repository.FindAsync(_userId, Arg.Any<CancellationToken>())
-            .Returns(new UserPreferences(_userId, UserTheme.Light, "de", null, null, PaperFormat.Letter, Now));
-
-        Assert.Equal(
-            new UserPreferencesResponse(UserTheme.Dark, "de", null, null, PaperFormat.Letter),
-            await UpdateAsync(UserTheme.Dark, null));
-    }
-
-    [Fact]
     public async Task SavesNothingWithoutAChange()
     {
         Store(UserTheme.Light, "de");

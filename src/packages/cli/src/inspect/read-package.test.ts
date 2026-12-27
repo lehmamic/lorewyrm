@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import { cpSync, existsSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -90,9 +92,11 @@ describe('readPackage', () => {
   });
 
   it('writes nothing outside its folder for a zip with other paths', async () => {
-    const zip = zipOf(contentPack, { '../outside.txt': 'x', 'images/../../outside.txt': 'x' });
+    const names = [randomUUID(), randomUUID()];
+    const zip = zipOf(contentPack, { [`../${names[0]}`]: 'x', [`images/../../${names[1]}`]: 'x' });
 
     expect((await readPackage(zip)).id).toBe('dnd-2024-sample');
+    expect(names.filter((name) => existsSync(join(tmpdir(), name)))).toEqual([]);
   });
 
   it('refuses what is no package', async () => {

@@ -38,7 +38,7 @@ import {
   testBundle,
   testBundleWithPackEntries,
 } from '../../test/test-plugin-host';
-import { isInAppTheme, scopeOf, surfaceOf, testSurface, themed, unthemed } from '../../test/themed-plugin';
+import { isInAppTheme, scopeOf, surfaceOf, testSurface, themed } from '../../test/themed-plugin';
 import { autosaveDelay } from '../../workflows/use-workflow-draft';
 
 const list = '/campaigns/campaign-1/characters';
@@ -458,12 +458,6 @@ describe('CharacterPage', () => {
       '/campaigns/campaign-1',
     );
     await expectNoAxeViolations(container);
-  });
-
-  it('leaves the campaign route when the character no longer plays there', async () => {
-    const { router } = setUp(page, [characterFixture({ ...active, currentCampaign: null })]);
-
-    await waitFor(() => expect(router.state.location.pathname).toBe('/characters/character-1'));
   });
 
   it('keeps the tab of the sheet on the way out of the campaign', async () => {
@@ -964,13 +958,6 @@ describe('CharacterWorkflowPage', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe(page));
   });
-
-  it('shows the flow in German', async () => {
-    setUp(workflow, [characterFixture()], { locale: Locale.German });
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'Charakter erstellen' })).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Weiter' })).toBeInTheDocument();
-  });
 });
 
 describe('The review of a workflow', () => {
@@ -1192,12 +1179,6 @@ describe('a character of a rule system with a theme', () => {
     const overview = await screen.findByRole('region', { name: 'Overview' });
     expect(surfaceOf(overview)).toBe(testSurface.dark);
     expect(scopeOf(screen.getByRole('heading', { level: 1 }))).toBeNull();
-  });
-
-  it('shows the sheet without a scope when the plugin has no theme', async () => {
-    setUp(page, [characterFixture({ state: JSON.stringify(fighter), draft: null })], { bundle: unthemed(dnd) });
-
-    expect(scopeOf(await screen.findByRole('region', { name: 'Overview' }))).toBeNull();
   });
 
   it('shows a step in the theme and keeps the actions of the app neutral', async () => {

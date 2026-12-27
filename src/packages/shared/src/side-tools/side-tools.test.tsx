@@ -97,13 +97,6 @@ describe('tool panel', () => {
     expect(window.localStorage.getItem(sideToolStorageKey)).toBe('');
   });
 
-  it('opens a link with a tool and an entry in the same state', async () => {
-    open(`${campaign}?${emberParams}`);
-
-    expect(await findDetails('Ember Dart')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'the toad' })).toBeInTheDocument();
-  });
-
   it('follows Back and Forward of the browser', async () => {
     const { user, router } = open();
     await user.click(await screen.findByRole('link', { name: 'the dart' }));
@@ -122,6 +115,7 @@ describe('tool panel', () => {
   it('goes along to other pages of the campaign, but not after it was closed', async () => {
     const { user, router, params } = open(`${campaign}?${emberParams}`);
     await findDetails('Ember Dart');
+    expect(screen.getByRole('link', { name: 'the toad' })).toBeInTheDocument();
 
     await act(() => router.navigate(`${campaign}/npcs`));
     expect(await findDetails('Ember Dart')).toBeInTheDocument();
@@ -295,16 +289,6 @@ describe('compendium tool', () => {
     expect(panel.getByRole('button', { name: /Cave Toad/ })).toBeInTheDocument();
   });
 
-  it('loads more entries', async () => {
-    const { user } = open(`${campaign}?tool=compendium`, { entries: manySpells });
-    const panel = within(await findCompendium());
-
-    await user.click(await panel.findByRole('button', { name: 'Load more' }));
-
-    expect(await panel.findByRole('button', { name: /Mist 59/ })).toBeInTheDocument();
-    expect(panel.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
-  });
-
   it('keeps the search and the loaded pages in a refresh', async () => {
     const entries = [caveToad, ...manySpells].map((entry) => ({ ...entry }));
     const { user } = open(`${campaign}?tool=compendium`, { entries });
@@ -313,6 +297,7 @@ describe('compendium tool', () => {
     await panel.findByText('60 entries');
     await user.click(await panel.findByRole('button', { name: 'Load more' }));
     await panel.findByRole('button', { name: /Mist 59/ });
+    expect(panel.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
     entries[60].name = 'Mist changed';
 
     await user.click(screen.getByRole('button', { name: 'Refresh' }));

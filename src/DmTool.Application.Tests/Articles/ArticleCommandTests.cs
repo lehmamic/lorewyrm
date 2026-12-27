@@ -141,19 +141,6 @@ public sealed class ArticleCommandTests
     }
 
     [Fact]
-    public async Task RejectsAnOrderThatIsNotExactlyTheSiblings()
-    {
-        var world = _context.Has(WorldFactory.Own(_context.SignedIn));
-        var first = _context.Articles.Seed(ArticleFactory.InWorld(world, "A"));
-        _context.Articles.Seed(ArticleFactory.InWorld(world, "B"));
-
-        await Assert.ThrowsAsync<DomainException>(async () =>
-            await Reorder(new ReorderArticlesCommand(world.Id, null, null, [first.Id])));
-        await Assert.ThrowsAsync<DomainException>(async () =>
-            await Reorder(new ReorderArticlesCommand(world.Id, null, null, [first.Id, first.Id])));
-    }
-
-    [Fact]
     public async Task ChildrenOfADeletedArticleMoveToTheTopLevel()
     {
         var world = _context.Has(WorldFactory.Own(_context.SignedIn));

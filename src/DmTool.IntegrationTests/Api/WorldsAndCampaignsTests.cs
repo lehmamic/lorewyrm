@@ -102,7 +102,7 @@ public sealed class WorldsAndCampaignsTests(SharedApi factory)
     }
 
     [Fact]
-    public async Task GetCampaignToolReturnsTheRuleSystemAsContext()
+    public async Task ListCampaignsToolReturnsTheRuleSystemAsContext()
     {
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
         await CreateCampaignAsync(client);

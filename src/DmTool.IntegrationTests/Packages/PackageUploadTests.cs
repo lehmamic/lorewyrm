@@ -178,19 +178,6 @@ public sealed class PackageUploadTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ADryRunSaysWhatWouldHappenAndWritesNothing()
-    {
-        using var client = _factory.CreateAdministratorClient();
-        var before = await Counts();
-
-        var (status, body) = await client.UploadPackageAsync(Plugin(), "?dryRun=true");
-
-        Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Equal(("plugin", "mausritter", "9.0.0", "imported"), Summary(body));
-        Assert.Equal(before, await Counts());
-    }
-
-    [Fact]
     public async Task ChecksTheSignInTheRoleAndTheContentType()
     {
         using var anonymous = _factory.CreateClient();

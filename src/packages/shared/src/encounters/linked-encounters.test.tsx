@@ -16,15 +16,16 @@ import { renderApp } from '../test/render-app';
 
 const sceneOf = (articleId: string, name: string) => ({ __typename: 'EncounterScene', articleId, name });
 
-function open(path: string, encounters: ReturnType<typeof encounterFixture>[], overrides = {}) {
-  const campaign = campaignFixture({ sessions: [sessionFixture()], encounters, ...overrides });
+function open(path: string, encounters: ReturnType<typeof encounterFixture>[], viewerRole = 'GAME_MASTER') {
+  const viewerCanEdit = viewerRole === 'GAME_MASTER';
+  const campaign = campaignFixture({ sessions: [sessionFixture()], encounters, viewerRole, viewerCanEdit });
   const api = createEncounterMutations(campaign, { 'scene-1': 'The gate', 'scene-2': 'The vault' });
   const app = renderApp({
     path: `/campaigns/campaign-1/${path}`,
     fetchGraphQL: createFixtureApi({
       campaigns: [campaign],
       articles: [
-        articleFixture({ id: 'scene-1', name: 'The gate', category: 'SCENE', isCampaignArticle: true }),
+        articleFixture({ id: 'scene-1', name: 'The gate', category: 'SCENE', isCampaignArticle: true, viewerCanEdit }),
         articleFixture({ id: 'person-1', name: 'Captain Vex', category: 'PERSON', isCampaignArticle: true }),
       ],
       onMutation: api.onMutation,
@@ -93,7 +94,14 @@ describe('LinkedEncounters', () => {
     });
   });
 
-  it('appears only for game masters and only on scenes', async () => {
+  it('does not appear for players', async () => {
+    open('articles/scene-1', [encounterFixture({ scene: sceneOf('scene-1', 'The gate') })], 'PLAYER');
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'The gate' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Encounters' })).not.toBeInTheDocument();
+  });
+
+  it('appears only on scenes', async () => {
     const { router } = open('articles/person-1', [encounterFixture()]);
     expect(await screen.findByRole('heading', { level: 2, name: 'Captain Vex' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/campaigns/campaign-1/npcs/person-1');

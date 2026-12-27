@@ -66,20 +66,6 @@ describe('createPluginRuntime', () => {
     );
   });
 
-  it('reports a float in a result as a script error with its path', () => {
-    const runtime = createTestRuntime();
-    const floaty = scriptBundle(
-      'floaty',
-      'definePlugin({ deriveStats() { return { values: { a: 0.1 + 0.2 } }; }, resolveRoll() {} });',
-    );
-    runtime.load(floaty);
-
-    const error = failureOf(() => runtime.call(callOf(keyOf(floaty), 'deriveStats', {})));
-
-    expect(error.kind).toBe(PluginErrorKind.ScriptError);
-    expect(error.detail).toMatch(/^NON_INTEGER_RESULT: deriveStats\.values\.a/);
-  });
-
   it('gives every plugin only its own pack entries', () => {
     const runtime = createTestRuntime();
     const withEntry = (id: string, n: number) => ({

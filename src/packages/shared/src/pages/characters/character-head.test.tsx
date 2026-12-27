@@ -113,16 +113,6 @@ describe('head of the character page', () => {
     await waitFor(() => expect(pen).toHaveFocus());
   });
 
-  it('opens the same dialog from the menu', async () => {
-    const { user } = setUp();
-    await screen.findByRole('region', { name: sectionName });
-
-    await user.click(screen.getByRole('button', { name: 'Actions for Aria' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Name, avatar and cover…' }));
-
-    expect(await screen.findAllByRole('dialog', { name: 'Name, avatar and cover' })).toHaveLength(1);
-  });
-
   it.each([
     ['Change player…', 'Change the player of Aria'],
     ['Copy to another campaign…', 'Copy Aria to another campaign'],

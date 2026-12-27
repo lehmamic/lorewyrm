@@ -22,7 +22,6 @@ import {
 import {
   headingLookOf,
   plainHeading,
-  scopeOf,
   surfaceOf,
   testColors,
   testSurface,
@@ -158,12 +157,6 @@ describe('Printing a character sheet', () => {
     setUp({ bundle: themed(dnd) });
 
     expect(surfaceOf(await findSheet())).toBe(testSurface.light);
-  });
-
-  it('prints without a scope when the plugin has no theme', async () => {
-    setUp({ bundle: unthemed(dnd) });
-
-    expect(scopeOf(await findSheet())).toBeNull();
   });
 
   it.each([

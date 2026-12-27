@@ -253,21 +253,12 @@ describe('the NPC list', () => {
   it('resets search and filter but keeps the grouping', async () => {
     const { user, router } = setUp('/npcs?q=dragon&parent=heist&group=parent', heistCrew());
 
-    await user.click(await screen.findByRole('button', { name: 'Show all NPCs' }));
+    expect(await screen.findByText('No NPC matches.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Show all NPCs' }));
 
     expect(await screen.findByRole('list', { name: 'The heist' })).toBeInTheDocument();
     expect(router.state.location.search).toBe('?group=parent');
     expect(screen.getByRole('searchbox', { name: 'Search NPCs' })).toHaveValue('');
-  });
-
-  it('leads back to all NPCs when nothing matches', async () => {
-    const { user } = setUp('/npcs', [vex()]);
-
-    await user.type(await screen.findByRole('searchbox', { name: 'Search NPCs' }), 'dragon');
-    expect(screen.getByText('No NPC matches.')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Show all NPCs' }));
-
-    expect(await npcItems()).toHaveLength(1);
   });
 
   it('creates an NPC right there and opens it', async () => {

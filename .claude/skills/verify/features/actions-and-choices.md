@@ -78,6 +78,7 @@ see h2 "Calling"
 click radio /^Tower warden/
 click button "Next"
 see h2 "Drills"
+see text "Pulls down burning beams from a safe distance."
 click checkbox /^Fire hook/
 click checkbox /^Ember sling/
 click in group "Bell calls" checkbox /^Fire call/
@@ -113,7 +114,11 @@ text listitem "Roof sense" /Tower warden · Level 1/
 click in listitem "Roof sense" button "Show more"
 see in listitem "Roof sense" button "Show less"
 click in listitem "Roof sense" button "Show less"
-text listitem "Bell calls" /Fire call[\s\S]*One long note: flames in sight\.[\s\S]*Roof call/
+text listitem "Bell calls" /Fire call[\s\S]*Flames in sight\.[\s\S]*Roof call/
+gone in listitem "Bell calls" text "One long note: flames in sight."
+click in listitem "Bell calls" button "Show more"
+see in listitem "Bell calls" text "One long note: flames in sight."
+click in listitem "Bell calls" button "Show less"
 text listitem "Sworn oath" /Teaching[\s\S]*Lesson[\s\S]*Knots/
 see in listitem "Bell calls" button ="Change Bell calls"
 gone button ="Change Lesson"
@@ -239,7 +244,7 @@ text list "Other" /Read the smoke[\s\S]*Old bell song/
 shot actions
 axe main
 hover in row /^Fire hook/ button ="Fire hook"
-see text /A long pole with an iron claw/
+see text "Pulls down burning beams from a safe distance."
 click in row /^Fire hook/ button ="Fire hook"
 see in complementary "Tool: Details" h2 "Fire hook"
 click in complementary "Tool: Details" button ="Close"
@@ -685,6 +690,7 @@ text listitem "Rally" "You steady two allies with a calm word."
 ```steps player
 goto /campaigns/<night>/characters/<wren>/print?actions=group-reaction
 see h1 "Print view"
+text region "Tools" /Fire hook[\s\S]*Pulls down burning beams from a safe distance\./
 text region "Actions" /Fire hook[\s\S]*Attack[\s\S]*Damage[\s\S]*Reach 10 ft\., two hands, Hooked[\s\S]*A long pole/
 text region "Actions" /20\/60 ft\., One hand, can be thrown, Splitting/
 text region "Actions" /1d6\+2\s*\/ Two hands 1d8\+2/

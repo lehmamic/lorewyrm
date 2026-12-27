@@ -59,6 +59,7 @@ see link "Sample Rule"
 click tab /^Spells/
 fill searchbox "Search the compendium" "veil"
 see link "Frost Veil"
+see in row /^Frost Veil/ text "A veil of frost wraps around you. Open wording."
 click button "School"
 click option /^Evocation/
 url "f.school=evocation"
@@ -69,6 +70,7 @@ see text ="1 entry"
 reload
 see text ="1 entry"
 see link "Ember Dart"
+see in row /^Ember Dart/ text "A dart of fire at one creature."
 url "f.school=evocation"
 shot filtered
 ```

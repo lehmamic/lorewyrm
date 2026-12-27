@@ -5,6 +5,7 @@ const fields = [
   'type',
   'name',
   'description',
+  'summary',
   'tags',
   'data',
   'choices',
@@ -25,10 +26,12 @@ function filled(text: LocalizedText): LocalizedText {
 export function toRuleEntry(entry: Entry): RuleEntry {
   const variant = entry.variants?.find(({ source }) => source === entry.sources?.[0]?.source);
   const description = variant ? variant.description : entry.description;
+  const summary = variant ? variant.summary : entry.summary;
   const read: Entry = {
     ...entry,
     name: filled(variant?.name ?? entry.name),
     description: description && filled(description),
+    summary: summary && filled(summary),
     tags: entry.tags?.length ? entry.tags : undefined,
   };
   return Object.fromEntries(

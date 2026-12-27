@@ -64,6 +64,7 @@ type SheetAddress = {
   tab: string | null;
   actions: string | null;
   features: string | null;
+  entries: string | null;
   section: string | null;
   itemSearch: string;
   items: string | null;
@@ -73,6 +74,7 @@ const sheetSchema: UrlSchema<SheetAddress> = {
   tab: optionalParameter('tab'),
   actions: optionalParameter('actions'),
   features: optionalParameter('features'),
+  entries: optionalParameter('entries'),
   section: optionalParameter('section'),
   itemSearch: textParameter('itemSearch'),
   items: optionalParameter('items'),
@@ -94,7 +96,15 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
   const { t } = useLingui();
   const navigate = useNavigate();
   const [
-    { tab, actions: actionFilter, features: featureFilter, section: sectionFilter, itemSearch, items: itemFilter },
+    {
+      tab,
+      actions: actionFilter,
+      features: featureFilter,
+      entries: entryFilter,
+      section: sectionFilter,
+      itemSearch,
+      items: itemFilter,
+    },
     change,
   ] = useUrlState(sheetSchema);
   const onItemSearchChange = useCallback(
@@ -105,6 +115,7 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
   const onTabChange = (next: string | null) => change({ tab: next });
   const onActionFilterChange = (next: string | null) => change({ actions: next });
   const onFeatureFilterChange = (next: string | null) => change({ features: next });
+  const onEntryFilterChange = (next: string | null) => change({ entries: next });
   const onSectionFilterChange = (next: string | null) => change({ section: next });
   const onShowSection = useCallback((next: string) => change({ tab: next, section: null }), [change]);
   const [aliasOffers, setAliasOffers] = useState(0);
@@ -297,6 +308,8 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                           onActionFilterChange={onActionFilterChange}
                           featureFilter={featureFilter}
                           onFeatureFilterChange={onFeatureFilterChange}
+                          entryFilter={entryFilter}
+                          onEntryFilterChange={onEntryFilterChange}
                           sectionFilter={sectionFilter}
                           onSectionFilterChange={onSectionFilterChange}
                           itemSearch={itemSearch}
@@ -318,6 +331,8 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                           onActionFilterChange={onActionFilterChange}
                           featureFilter={featureFilter}
                           onFeatureFilterChange={onFeatureFilterChange}
+                          entryFilter={entryFilter}
+                          onEntryFilterChange={onEntryFilterChange}
                           sectionFilter={sectionFilter}
                           onSectionFilterChange={onSectionFilterChange}
                           itemSearch={itemSearch}

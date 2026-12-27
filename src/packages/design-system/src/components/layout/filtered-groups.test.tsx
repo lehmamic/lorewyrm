@@ -66,4 +66,61 @@ describe('FilteredGroups', () => {
     expect(headings()).toEqual(['At sea']);
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
   });
+
+  it('shows the aside of a group beside its heading and keeps the action with the heading', async () => {
+    const { container } = renderGroups({
+      groups: [{ ...groups[0]!, action: <button type="button">Change sailing</button>, aside: <p>2 sails left</p> }],
+    });
+
+    const section = screen.getByRole('region', { name: 'At sea' });
+    expect(section).toHaveTextContent('2 sails left');
+    expect(screen.getByRole('heading', { name: 'At sea' }).parentElement).toContainElement(
+      screen.getByRole('button', { name: 'Change sailing' }),
+    );
+    await expectNoAxeViolations(container);
+  });
+
+  const tides = {
+    id: 'tides',
+    label: 'With the tide',
+    groups: [{ id: 'sea', label: 'At sea', content: <p>Wait for high water</p> }],
+  };
+
+  it('offers further filters after those of the groups and shows their own groups', async () => {
+    const { onValueChange } = renderGroups({ filters: [tides] });
+
+    expect(screen.getAllByRole('radio').map(({ textContent }) => textContent)).toEqual([
+      'All',
+      'At sea',
+      'On land',
+      'With the tide',
+    ]);
+    await userEvent.click(screen.getByRole('radio', { name: 'With the tide' }));
+    expect(onValueChange).toHaveBeenCalledWith('tides');
+  });
+
+  it('shows only the groups of the chosen further filter', () => {
+    renderGroups({ filters: [tides], value: 'tides' });
+
+    expect(headings()).toEqual(['At sea']);
+    expect(screen.getByText('Wait for high water')).toBeInTheDocument();
+    expect(screen.queryByText('Sail')).not.toBeInTheDocument();
+  });
+
+  it('counts groups and further filters together before it shows chips', () => {
+    renderGroups({ groups: groups.slice(0, 1), filters: [tides] });
+
+    expect(screen.getAllByRole('radio').map(({ textContent }) => textContent)).toEqual([
+      'All',
+      'At sea',
+      'With the tide',
+    ]);
+  });
+
+  it('takes the only further filter and an unknown value as all', () => {
+    renderGroups({ groups: groups.slice(2), filters: [tides], value: 'tides' });
+
+    expect(headings()).toEqual(['Without a filter']);
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+  });
 });

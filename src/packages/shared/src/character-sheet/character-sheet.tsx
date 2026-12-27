@@ -42,6 +42,7 @@ import {
   SheetDetailGroupsProvider,
   useDetailsEditing,
 } from './details-editing-context';
+import { groupedResourceKeys, isEntryTable, splitLists } from './entry-table';
 import { useIsLocked } from './features/list-picks';
 import { LooseChoiceSection } from './features/loose-choice-section';
 import { looseChoices } from './features/loose-choices';
@@ -51,7 +52,7 @@ import { CharacterSheetHead } from './header/character-sheet-head';
 import { InventoryViewProvider } from './inventory-view-context';
 import { RestActions } from './rest-actions';
 import { sheetColumnsWidth } from './sheet-columns-width';
-import { type ShownDetails, usedEntries } from './sheet-content';
+import { type ShownDetails, shownFields, usedEntries } from './sheet-content';
 import { arrangeSections, openPanel, panelIds, sheetLayout, startTabId } from './sheet-layout';
 import { SheetSection, type SheetSectionLevel } from './sheet-section';
 import { type CharacterSheetData, needsRolls, useCharacterSheet } from './use-character-sheet';
@@ -70,6 +71,8 @@ export type CharacterSheetProps = {
   onActionFilterChange?: (filter: string | null) => void;
   featureFilter?: string | null;
   onFeatureFilterChange?: (filter: string | null) => void;
+  entryFilter?: string | null;
+  onEntryFilterChange?: (filter: string | null) => void;
   itemSearch?: string;
   onItemSearchChange?: (search: string) => void;
   itemFilter?: string | null;
@@ -100,6 +103,8 @@ export function CharacterSheet({
   onActionFilterChange,
   featureFilter,
   onFeatureFilterChange,
+  entryFilter,
+  onEntryFilterChange,
   itemSearch,
   onItemSearchChange,
   itemFilter,
@@ -119,6 +124,7 @@ export function CharacterSheet({
     [actionFilter, onActionFilterChange, ownFilter],
   );
   const [ownFeatureFilter, setOwnFeatureFilter] = useState<string | null>(null);
+  const [ownEntryFilter, setOwnEntryFilter] = useState<string | null>(null);
   const [ownItemSearch, setOwnItemSearch] = useState('');
   const [ownItemFilter, setOwnItemFilter] = useState<string | null>(null);
   const inventoryView = useMemo(
@@ -145,14 +151,18 @@ export function CharacterSheet({
   const { changeable } = useChoiceChanges();
   const isLocked = useIsLocked();
   const data = useCharacterSheet(pluginId, character, needsRolls(pack.sheet?.sections ?? noSections), stored);
-  const loadStatus = useLoadRuleEntries([...usedEntries(character, data), ...entriesOfValues(pack, data)]);
+  const loadStatus = useLoadRuleEntries([
+    ...usedEntries(character, data, pack.entryViews),
+    ...entriesOfValues(pack, data),
+  ]);
   const [isNarrow, rootRef] = useIsNarrow(sheetColumnsWidth);
   const isPrinting = useIsPrinting();
   const shownEditing = isPrinting ? printedEditing : editing;
   const detailsFor = ({ kind, aliases }: DetailsEditing) => ({ own, rules, isEditor: kind !== 'readOnly', aliases });
   const details = detailsFor(shownEditing);
+  const groupedKeys = data ? groupedResourceKeys(pack.sheet, data.stats) : undefined;
   const layoutWith = (shown: ShownDetails) =>
-    pack.sheet && data ? sheetLayout(pack.sheet, { character, data, find, details: shown }) : null;
+    pack.sheet && data ? sheetLayout(pack.sheet, { character, data, find, details: shown, groupedKeys }) : null;
   const layout = layoutWith(details);
   const screenLayout = isPrinting ? layoutWith(detailsFor(editing)) : layout;
   const onScreen = screenLayout && arrangeSections(screenLayout, isNarrow ?? false);
@@ -186,14 +196,29 @@ export function CharacterSheet({
   }
 
   const placed = layout.header;
-  const loose = looseChoices(layout, { character, data, find, details }, lists, isPrinting ? [] : changeable, isLocked);
+  const content = { character, data, find, details, groupedKeys };
+  const tableField = [...layout.others, ...(layout.header?.sections ?? [])]
+    .flatMap((section) => shownFields(section.fields, content))
+    .find((field) => isEntryTable(field, data.stats));
+  const { inTable, others } = splitLists(lists, tableField ?? null, find);
+  const loose = looseChoices(
+    layout,
+    content,
+    others,
+    isPrinting ? [] : changeable.filter((list) => !inTable.includes(list)),
+    isLocked,
+  );
   const sheetFeatures = {
     filter: onFeatureFilterChange ? (featureFilter ?? null) : ownFeatureFilter,
     onFilterChange: onFeatureFilterChange ?? setOwnFeatureFilter,
     isPrinting,
     level: headingLevel,
-    lists,
+    lists: others,
+    tableLists: inTable,
     looseInFields: loose.inFields,
+    entryFilter: onEntryFilterChange ? (entryFilter ?? null) : ownEntryFilter,
+    onEntryFilterChange: onEntryFilterChange ?? setOwnEntryFilter,
+    groupedKeys,
   };
   const { header, start, side, panels, defaultPanel } = arrangement;
   const hasStartTab = panels[0]?.id === startTabId;

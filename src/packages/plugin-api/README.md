@@ -499,6 +499,53 @@ export const deriveStats: PluginV1['deriveStats'] = (character, host) => ({
   A field with `facts` and the printed sheet keep the plain list.
 - `traceEntries` also says where an entry comes from: `from`, and `step` with `track` and `at` when a step of a progression gave it.
 
+### Groups as tables
+
+With `table` (API `1.33`) a field of the widget `entries` shows each group as a table with rolls, such as the spells of one level. Name
+`1.33` in `manifest.json`. Without groups in the stats the field shows the plain list.
+
+```json
+{
+  "entries": [],
+  "sheet": {
+    "sections": [
+      {
+        "id": "calls",
+        "label": { "en": "Calls" },
+        "fields": [
+          {
+            "id": "calls",
+            "widget": "entries",
+            "bind": "entries.call",
+            "from": { "types": ["call"] },
+            "table": true,
+            "roleLabels": { "always": { "en": "always ready" } }
+          }
+        ]
+      }
+    ]
+  },
+  "entryViews": {
+    "call": {
+      "facts": [{ "id": "castingTime", "label": { "en": "Time" }, "path": "time" }],
+      "badges": [{ "id": "held", "label": { "en": "Held" }, "path": "held", "description": { "en": "Ends when you let go." } }]
+    }
+  }
+}
+```
+
+- The groups and their order come from `stats.groups`, the order of the rows from `stats.entries`.
+- `resources` of a group are keys of `stats.resources`. Their uses stand beside the heading, in this order. Only a field with `table`
+  reads them, and an unknown key is ignored. A group with uses but without entries is shown too.
+- A roll of `describeRolls` that names the entry with `entry` is rolled from its row. No action is needed for it.
+- The facts `castingTime` and `range` of the view of the type fill the columns of the same name.
+- `roleLabels` names a role of `stats.entries` beside the origin of an entry.
+- A badge with an explanation, either `entry` or `description`, is a mark: it stands at the name, its name stands in the notes and the
+  list can be filtered by it. A badge without one is only a word in the notes.
+
+`plugin test`, `plugin release` and the upload refuse `table` on another widget or together with `facts` or `groupLabels`, a second field
+with `table`, `roleLabels` without `table`, and a badge with both `entry` and `description`.
+
 ## Details of a character
 
 The text fields of a step of kind `text` are stored in `data.details.<id>` of the character. A field with `section` (API `1.30`)
@@ -750,6 +797,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.32.x` describes API `1.32`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.33.x` describes API `1.33`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

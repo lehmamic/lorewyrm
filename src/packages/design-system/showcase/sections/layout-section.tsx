@@ -7,6 +7,7 @@ import { ButtonVariant } from '../../src/components/core/button-variant';
 import { Logo } from '../../src/components/core/logo';
 import { LogoSize } from '../../src/components/core/logo-size';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../src/components/data-display/table';
+import { Tag } from '../../src/components/data-display/tag';
 import { Field } from '../../src/components/forms/field';
 import { Input } from '../../src/components/forms/input';
 import { Switch } from '../../src/components/forms/switch';
@@ -73,9 +74,15 @@ const ranges = [
 
 const chronicle = [1203, 1217, 1231, 1240, 1258, 1266];
 
+const watches = [
+  { id: 'dusk', label: 'Dusk watch', content: <p>Two wardens walk the harbour wall.</p> },
+  { id: 'dawn', label: 'Dawn watch', content: <p>One shepherd climbs to the horn.</p> },
+] as const;
+
 export function LayoutSection() {
   const [area, setArea] = useState('campaigns');
   const [place, setPlace] = useState<string | null>(null);
+  const [watch, setWatch] = useState<string | null>(null);
   const [reminder, setReminder] = useState(true);
   const [asideWidth, setAsideWidth] = useState(360);
   const [tool, setTool] = useState<string | null>('Details');
@@ -304,6 +311,21 @@ export function LayoutSection() {
           onValueChange={setPlace}
           allLabel="All"
           filterLabel="Filter places"
+          headingLevel={4}
+        />
+      </Example>
+      <Example>
+        <ExampleTitle>Filtered Groups · Aside and Further Filters</ExampleTitle>
+        <FilteredGroups
+          groups={[
+            { ...watches[0], aside: <Tag>2 lamps left</Tag> },
+            { ...watches[1], aside: <Tag>1 horn left</Tag> },
+          ]}
+          filters={[{ id: 'night', label: 'Night only', groups: [watches[0]] }]}
+          value={watch}
+          onValueChange={setWatch}
+          allLabel="All"
+          filterLabel="Filter watches"
           headingLevel={4}
         />
       </Example>

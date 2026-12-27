@@ -344,6 +344,11 @@ describe('steps in a browser', () => {
     expect((await run('goto /cards', 'aligned button "Inside" button "Lower"')).isOk).toBe(false);
   }, 30_000);
 
+  it('tells whether two elements start at the same left edge', async () => {
+    expect((await run('goto /layout', 'flush button "Top" button "Far down"')).isOk).toBe(true);
+    expect((await run('goto /layout', 'flush button "Top" button "Padded"')).isOk).toBe(false);
+  }, 30_000);
+
   it('tells whether a text stands in one line, also where the lines overlap', async () => {
     expect((await run('goto /cards', 'unbroken text ="12"')).isOk).toBe(true);
     expect((await run('goto /cards', 'unbroken text ="120000"')).isOk).toBe(false);

@@ -568,6 +568,58 @@ describe('Printing a character sheet', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('prints the slots and the plain list of a plugin with a table of entries in its print layout', async () => {
+    const choir = testBundleWithPackEntries('ember-choir');
+    const block = { y: 0, width: 300, height: 400 };
+    const bundle: PluginBundle = {
+      ...choir,
+      pack: {
+        ...choir.pack,
+        sheet: {
+          ...choir.pack.sheet!,
+          print: {
+            pages: [
+              {
+                width: 600,
+                height: 800,
+                blocks: [
+                  {
+                    ...block,
+                    id: 'uses',
+                    x: 0,
+                    parts: [
+                      { kind: 'slots', fields: [{ id: 'first', label: { en: 'Breath slots' }, bind: 'values.voice' }] },
+                    ],
+                  },
+                  { ...block, id: 'known', x: 300, parts: [{ kind: 'entries', bind: 'entries.verse' }] },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    };
+    const singer = {
+      systemId: 'ember-choir',
+      level: 1,
+      values: { voice: 3, grit: 1 },
+      choices: { 'ember-choir:calling:cantor#verses-first': { entries: ['ember-choir:verse:quiet-watch'] } },
+      entries: [{ id: 'ember-choir:calling:cantor' }],
+    };
+    setUp({
+      bundle,
+      bundles: [bundle],
+      compendium: [],
+      host: {},
+      character: { state: JSON.stringify(singer), calculation: null },
+    });
+
+    const page = await findSheet();
+    expect(page).toHaveTextContent('Quiet watch');
+    expect(page).toHaveTextContent('Breath slots3');
+    expect(within(page).queryByRole('columnheader', { name: 'Hit or DC' })).not.toBeInTheDocument();
+  });
+
   it('does not print a character that is not finished', async () => {
     setUp({ character: { status: 'DRAFT', state: null, calculation: null } });
 

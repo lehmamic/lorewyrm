@@ -29,7 +29,9 @@ function entryIdsOf(field: SheetField, content: SheetContent): string[] {
 }
 
 export function canGroup(field: SheetField, entryIds: readonly string[], content: SheetContent): boolean {
-  return field.widget === 'entries' && !field.facts && groupedEntries(entryIds, content.data.stats) !== null;
+  return (
+    field.widget === 'entries' && !field.table && !field.facts && groupedEntries(entryIds, content.data.stats) !== null
+  );
 }
 
 export function looseChoices(

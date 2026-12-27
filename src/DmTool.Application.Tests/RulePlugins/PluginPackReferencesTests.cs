@@ -289,6 +289,54 @@ public sealed class PluginPackReferencesTests
             "facts":[{"id":"price","format":"price","currencies":[{"key":"crown"}]},{"id":"weight"}]}}}
             """));
 
+    private const string Table = """{"id":"calls","widget":"entries","bind":"entries.call","table":true,"roleLabels":{"always":{"en":"always"}}}""";
+    private const string WhatCalls = "field 'calls' of sheet section 'main'";
+
+    [Fact]
+    public void AcceptsOneFieldWithTableAndRoleLabels() => Assert.Empty(TableErrors(Table));
+
+    [Fact]
+    public void NamesTableOnAnotherWidget() =>
+        Assert.Equal(
+            [$"{WhatCalls} has table, which only the widget entries reads"],
+            TableErrors("""{"id":"calls","widget":"attacks","table":true}"""));
+
+    [Fact]
+    public void NamesTableTogetherWithFactsOrGroupLabels() =>
+        Assert.Equal(
+            [
+                $"{WhatCalls} has table, which cannot be used together with facts",
+                $"{WhatCalls} has table, which cannot be used together with groupLabels",
+            ],
+            TableErrors("""{"id":"calls","widget":"entries","table":true,"facts":2,"groupLabels":{"1":{"en":"One"}}}"""));
+
+    [Fact]
+    public void NamesASecondFieldWithTable() =>
+        Assert.Equal(
+            ["field 'more' of sheet section 'main' is another field with table, keep only one on the sheet"],
+            TableErrors($$"""{{Table}},{"id":"more","widget":"entries","table":true}"""));
+
+    [Fact]
+    public void NamesRoleLabelsWithoutTable() =>
+        Assert.Equal(
+            [$"{WhatCalls} has roleLabels, which needs table"],
+            TableErrors("""{"id":"calls","widget":"entries","table":false,"roleLabels":{"always":{"en":"always"}}}"""));
+
+    [Fact]
+    public void AcceptsABadgeExplainedByAMissingEntryAndNamesOneWithBothExplanations()
+    {
+        Assert.Empty(BadgeErrors("""{"id":"held","entry":"x:rule:gone"}"""));
+        Assert.Equal(
+            ["badge 'held' of the view of 'call' has entry and description, use only one"],
+            BadgeErrors("""{"id":"held","entry":"x:rule:gone","description":{"en":"Ends."}}"""));
+    }
+
+    private static IReadOnlyList<string> TableErrors(string fields) =>
+        ErrorsOf($$$$"""{"sheet":{"sections":[{"id":"main","fields":[{{{{fields}}}}]}]}}""");
+
+    private static IReadOnlyList<string> BadgeErrors(string badge) =>
+        ErrorsOf($$$$"""{"entryViews":{"call":{"badges":[{{{{badge}}}}]}}}""");
+
     [Fact]
     public void AcceptsAnItemStateOfTheInventory() =>
         Assert.Empty(ErrorsOf(ItemStateSheet(ItemStateField("gear", "inventory", "bonds"))));

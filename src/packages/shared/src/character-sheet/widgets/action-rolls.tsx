@@ -27,10 +27,18 @@ export type ActionLine = { title: string; hit: NamedRoll; damage: NamedRoll[] };
 
 export type ActionRolls = { lines: ActionLine[]; damage: NamedRoll[] };
 
-export function useActionRolls(action: ShownAction): ActionRolls {
-  const { t } = useLingui();
+export function useCheckTitle(): (action: ShownAction, roll: RollDescription) => string {
   const measures = useMeasures();
   const { rollTypeLabel } = useRollLabels();
+
+  return (action, roll) =>
+    roll.label && roll.label !== action.name ? measures.text(roll.label) : rollTypeLabel(roll.type);
+}
+
+export function useActionRolls(action: ShownAction, isEffect = false): ActionRolls {
+  const { t } = useLingui();
+  const measures = useMeasures();
+  const checkTitle = useCheckTitle();
   const name = measures.text(action.name);
   const counts = new Map<string, number>();
 
@@ -43,13 +51,16 @@ export function useActionRolls(action: ShownAction): ActionRolls {
   const damageRolls = (damage: readonly RollDescription[], of: string): NamedRoll[] =>
     damage.map((roll, index) => {
       const added = roll.alternative ? t`Alternative damage` : t`Added damage`;
-      const kind = index === 0 ? t`Damage` : added;
+      const addedEffect = roll.alternative ? t`Alternative effect` : t`Added effect`;
+      const first = isEffect ? t`Effect` : t`Damage`;
+      const other = isEffect ? addedEffect : added;
+      const kind = index === 0 ? first : other;
       const note = roll.label && roll.label !== action.name ? measures.text(roll.label) : undefined;
       return { roll, label: distinct(`${of}, ${kind}${note ? ` ${note}` : ''}`), note };
     });
 
   const lines = action.checks.map(({ roll, damage }): ActionLine => {
-    const title = roll.label && roll.label !== action.name ? measures.text(roll.label) : rollTypeLabel(roll.type);
+    const title = checkTitle(action, roll);
     return {
       title,
       hit: { roll, label: distinct(`${name}, ${title}`) },

@@ -110,7 +110,7 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
   }, [isSettled, view]);
 
   usePreviewReport({
-    view: `${view} ${address.tab} ${address.actions}`,
+    view: `${view} ${address.tab} ${address.actions} ${address.entries}`,
     failure,
     tabs: isShown ? sheetState.tabs : null,
   });
@@ -164,6 +164,8 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
         onTabChange={(tab) => change({ tab })}
         actionFilter={address.actions}
         onActionFilterChange={(actions) => change({ actions })}
+        entryFilter={address.entries}
+        onEntryFilterChange={(entries) => change({ entries })}
       />
     );
   };

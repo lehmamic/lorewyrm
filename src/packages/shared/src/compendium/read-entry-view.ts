@@ -17,7 +17,7 @@ export const EntryValueFormat = {
 export type EntryValueFormat = 'text' | 'signed' | 'fraction' | 'flags' | 'price';
 
 export type ViewFact = EntryFact & { id: string; isListOnly?: boolean };
-export type ViewBadge = EntryBadge & { isListOnly?: boolean };
+export type ViewBadge = EntryBadge & { isListOnly?: boolean; entry?: string; description?: string };
 export type EntryViewValues = {
   isStatblock: boolean;
   subtitle: string | null;
@@ -118,7 +118,13 @@ export function readEntryView(view: EntryView, data: JsonObject, localize: Local
     facts: facts.flatMap((fact) => readFact(fact, data, localize)),
     badges: badges
       .filter(({ path }) => valueAt(data, path) === true)
-      .map(({ id, label, listOnly }) => ({ id, label: localize(label), isListOnly: listOnly === true })),
+      .map(({ id, label, listOnly, entry, description }) => ({
+        id,
+        label: localize(label),
+        isListOnly: listOnly === true,
+        ...(entry && { entry }),
+        ...(description && { description: localize(description) }),
+      })),
     scores: scores.flatMap(({ id, label, score: path, modifier, save }) => {
       const score = numberAt(data, path);
       return score === null

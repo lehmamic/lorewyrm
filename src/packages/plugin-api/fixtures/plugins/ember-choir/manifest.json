@@ -1,0 +1,8 @@
+{
+  "id": "ember-choir",
+  "version": "0.1.0",
+  "api": "1.33",
+  "name": { "en": "Ember Choir (fixture)", "de": "Glutchor (Fixture)" },
+  "languages": ["en", "de"],
+  "license": "proprietary"
+}

@@ -673,6 +673,10 @@ msgstr "Added by the owner"
 msgid "Added damage"
 msgstr "Added damage"
 
+#: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
+msgid "Added effect"
+msgstr "Added effect"
+
 #: src/packages/shared/src/characters/character-additions.tsx
 msgid "Added entries"
 msgstr "Added entries"
@@ -704,6 +708,7 @@ msgstr "all"
 #: src/packages/shared/src/character-sheet/detail-panel.tsx
 #: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
+#: src/packages/shared/src/character-sheet/widgets/entry-table-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "All"
@@ -782,6 +787,10 @@ msgstr "Already yours"
 #: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
 msgid "Alternative damage"
 msgstr "Alternative damage"
+
+#: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
+msgid "Alternative effect"
+msgstr "Alternative effect"
 
 #: src/packages/shared/src/character-sheet/widgets/general-actions.tsx
 msgid "Always available:"
@@ -2115,6 +2124,11 @@ msgstr "Edit transition"
 msgid "Editor mode"
 msgstr "Editor mode"
 
+#: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
+msgid "Effect"
+msgstr "Effect"
+
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Email"
 msgstr "Email"
@@ -2354,6 +2368,10 @@ msgstr "Fill in every value yourself."
 #: src/packages/shared/src/statblocks/statblock-list.tsx
 msgid "Filter"
 msgstr "Filter"
+
+#: src/packages/shared/src/character-sheet/widgets/entry-table-widget.tsx
+msgid "Filter {label}"
+msgstr "Filter {label}"
 
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 msgid "Filter actions"
@@ -2707,6 +2725,10 @@ msgctxt "actions"
 msgid "Hit"
 msgstr "Hit"
 
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
+msgid "Hit or DC"
+msgstr "Hit or DC"
+
 #: src/packages/shared/src/compendium/use-entry-view.ts
 msgid "Hit points"
 msgstr "Hit points"
@@ -2996,7 +3018,7 @@ msgstr "Letter"
 msgid "Level"
 msgstr "Level"
 
-#: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
+#: src/packages/shared/src/character-sheet/features/use-entry-origin.ts
 #: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 #: src/packages/shared/src/encounters/encounter-party.tsx
@@ -3937,6 +3959,7 @@ msgstr "Note"
 msgid "Note what you want to prepare before the session."
 msgstr "Note what you want to prepare before the session."
 
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/print/sheet/print-attacks.tsx
 #: src/packages/shared/src/print/sheet/print-spells.tsx
@@ -3988,6 +4011,10 @@ msgstr "Nothing found. Only books that are unlocked in this campaign are searche
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Nothing found. Try another name."
 msgstr "Nothing found. Try another name."
+
+#: src/packages/shared/src/character-sheet/widgets/entry-table-widget.tsx
+msgid "Nothing here yet"
+msgstr "Nothing here yet"
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "Nothing here yet."
@@ -4321,6 +4348,11 @@ msgstr "Other"
 
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 msgctxt "actions"
+msgid "Other"
+msgstr "Other"
+
+#: src/packages/shared/src/character-sheet/widgets/entry-table-widget.tsx
+msgctxt "entries"
 msgid "Other"
 msgstr "Other"
 
@@ -6597,6 +6629,11 @@ msgstr "Thursday"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 #: src/packages/shared/src/sessions/session-date-picker.tsx
+msgid "Time"
+msgstr "Time"
+
+#: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
+msgctxt "entries"
 msgid "Time"
 msgstr "Time"
 

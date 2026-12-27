@@ -44,6 +44,7 @@ export type PreviewAddressParameters = {
   character: 'character';
   tab: 'tab';
   actions: 'actions';
+  entries: 'entries';
   language: 'language';
   // Hides the bar of the preview, for screenshots.
   picture: 'picture';

@@ -78,6 +78,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 39 | [Roll abilities, saving throws, skills and cards from the sheet](roll-from-the-sheet.md) | buttons and result, advantage, impossible, change by hand, keyboard, phone, German, retired | after 1 to 38, or alone |
 | 40 | [Describe the person of a character on the sheet](describe-a-person.md) | groups, filter, dialog, text in place, draft, further names, undo, level up, reader, phone, German, print | after 1 to 39, or alone |
 | 41 | [Carry items on the character sheet](carry-items.md) | table, copies, slot, shared row, adding, search and filter, undo, item states, widths, German, print | after 1 to 40, or alone |
+| 42 | [Use the spells of a character](use-spells.md) | values, tables per level, rolls, marks, uses at the heading, rests, filter, pencil, phone, German, reader, retired | after 1 to 41, or alone |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.
@@ -90,8 +91,8 @@ Not mapped, and why:
 - Menus and notifications of the system: no step reaches them.
 - The other rule systems: D&D is the only one with a plugin of its own. `install-rule-system` proves that another one can be added, and
   `use-sheet-header`,
-  `actions-and-choices`, `rule-plugin-aborts`, `senses-and-proficiencies`, `describe-a-person` and `carry-items` install invented ones with a header, a
-  list of actions, a check that aborts, grouped training, details of a person or details of items.
+  `actions-and-choices`, `rule-plugin-aborts`, `senses-and-proficiencies`, `describe-a-person`, `carry-items` and `use-spells` install invented ones
+  with a header, a list of actions, a check that aborts, grouped training, details of a person, details of items or tables of spells.
 - Many MCP tools: the journeys call only some of them. After a change in one, search for its name in this folder. When no journey calls it, drive it
   with `mcp` and prove a refusal with `refused`.
 - Parts of a mapped feature that a journey leaves out are listed under `Gotchas` of its file as "not driven".

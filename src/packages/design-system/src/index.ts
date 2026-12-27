@@ -236,7 +236,12 @@ export {
   type DocumentMainProps,
 } from './components/layout/document-layout';
 export { Expandable, type ExpandableProps } from './components/layout/expandable';
-export { type FilteredGroup, FilteredGroups, type FilteredGroupsProps } from './components/layout/filtered-groups';
+export {
+  type FilteredGroup,
+  FilteredGroups,
+  type FilteredGroupsFilter,
+  type FilteredGroupsProps,
+} from './components/layout/filtered-groups';
 export {
   SettingRow,
   type SettingRowProps,

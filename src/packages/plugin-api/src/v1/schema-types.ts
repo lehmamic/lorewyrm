@@ -1132,6 +1132,16 @@ export interface SheetField {
     [k: string]: LocalizedText;
   };
   /**
+   * Widget entries: shows the groups of the stats as tables with rolls, one per group. Not together with facts or groupLabels, and only one field of a sheet has it. Since API 1.33.
+   */
+  table?: boolean;
+  /**
+   * Widget entries with table: the word beside the origin of an entry, by the role the character has it in. Since API 1.33.
+   */
+  roleLabels?: {
+    [k: string]: LocalizedText;
+  };
+  /**
    * Widgets resource-list and value-list: leaves out these keys and everything below them.
    *
    * @minItems 1
@@ -1858,7 +1868,7 @@ export interface EntryView {
  */
 export interface EntryViewFact {
   /**
-   * Some ids are reserved. The spell table of a printed sheet reads the facts level, castingTime, range and duration. weight, a number with its unit in the label such as Weight (lb.), and price fill the columns of these names in the inventory.
+   * Some ids are reserved. The spell table of a printed sheet reads the facts level, castingTime, range and duration. A field with table shows castingTime and range in the columns of the same name. weight, a number with its unit in the label such as Weight (lb.), and price fill the columns of these names in the inventory.
    */
   id: string;
   label: LocalizedText;
@@ -1894,7 +1904,7 @@ export interface EntryViewFlag {
   label: LocalizedText;
 }
 /**
- * Shown when the value at the path is true.
+ * Shown when the value at the path is true. An entry or a description explains it, never both, since API 1.33.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "EntryViewBadge".
@@ -1910,6 +1920,11 @@ export interface EntryViewBadge {
    * Shown only where an entry is one line of a list, not in its own view.
    */
   listOnly?: boolean;
+  /**
+   * Id of an entry: <system id>:<entry type>:<slug>.
+   */
+  entry?: string;
+  description?: LocalizedText;
 }
 /**
  * An attribute. It is left out when there is no number at the path of the score.
@@ -2143,6 +2158,10 @@ export interface ResourceRecharge {
 export interface StatsGroup {
   id: Slug;
   label: ShortText;
+  /**
+   * Keys of resources in resources whose uses stand at the heading of the group, in this order. Only a field with table shows them. An unknown key is ignored. Since API 1.33.
+   */
+  resources?: ValueKey[];
 }
 /**
  * Something the character can do. It refers to rolls and resources and never repeats them. Without properties, the notes of its rolls are shown. Since API 1.23. range, such as 5 ft. or 20/60 ft., since API 1.27.

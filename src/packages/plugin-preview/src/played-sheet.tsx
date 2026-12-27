@@ -32,6 +32,8 @@ export type SheetAddress = {
   onTabChange: (tab: string | null) => void;
   actionFilter: string | null;
   onActionFilterChange: (filter: string | null) => void;
+  entryFilter: string | null;
+  onEntryFilterChange: (filter: string | null) => void;
 };
 
 type LoadedSheetProps = SheetAddress & {

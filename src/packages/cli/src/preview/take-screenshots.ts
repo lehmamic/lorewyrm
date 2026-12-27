@@ -19,6 +19,7 @@ const parameters: PreviewAddressParameters = {
   character: 'character',
   tab: 'tab',
   actions: 'actions',
+  entries: 'entries',
   language: 'language',
   picture: 'picture',
 };

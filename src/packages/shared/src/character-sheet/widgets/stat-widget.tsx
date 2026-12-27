@@ -15,7 +15,7 @@ import { isOverridden, useEditingPlay, ValueEditor } from './value-editor';
 import { ValueRollButton } from './value-roll.styled';
 import { missingValue, type WidgetProps } from './widget-props';
 
-export function StatWidget({ field, isDense, label, source, character, data, pack }: WidgetProps) {
+export function StatWidget({ field, isDense, label, source, character, data, pack, localize }: WidgetProps) {
   const { t } = useLingui();
   const measures = useMeasures();
   const isEditable = useEditingPlay(field.edit) !== null;
@@ -23,7 +23,9 @@ export function StatWidget({ field, isDense, label, source, character, data, pac
   const modifier = field.widget === 'stat' ? boundNumber(`${field.bind}Modifier`, source) : null;
   const number = boundNumber(field.bind, source);
   const valueKey = boundKey(field.bind);
-  const shown = measures.labelled({ label, value: bound?.kind === 'value' ? String(bound.value) : missingValue });
+  const text = bound?.kind === 'text' ? localize(bound.text) : null;
+  const value = bound?.kind === 'value' ? String(bound.value) : text;
+  const shown = measures.labelled({ label, value: value ?? missingValue });
   const canRoll = !isDense && field.widget !== 'resource';
   const own = canRoll ? valueRoll(field, data.rolls, modifier === null ? number : null) : null;
   const button = own && !isImpossible(own.roll.circumstance) && (

@@ -3,18 +3,32 @@ import { type ReactNode, useId } from 'react';
 import { Heading, type HeadingProps } from '../core/heading';
 import { HeadingSize } from '../core/heading-size';
 import { ToggleChipGroup, ToggleChipGroupItem } from '../forms/toggle-chip';
-import { FilteredGroupHead, FilteredGroupRoot, FilteredGroupsRoot } from './filtered-groups.styled';
+import {
+  FilteredGroupAside,
+  FilteredGroupAsideHead,
+  FilteredGroupHead,
+  FilteredGroupRoot,
+  FilteredGroupsRoot,
+} from './filtered-groups.styled';
 
 export type FilteredGroup = {
   id: string;
   label: string;
   content: ReactNode;
   action?: ReactNode;
+  aside?: ReactNode;
   hasNoFilter?: boolean;
+};
+
+export type FilteredGroupsFilter = {
+  id: string;
+  label: string;
+  groups: readonly FilteredGroup[];
 };
 
 export type FilteredGroupsProps = {
   groups: readonly FilteredGroup[];
+  filters?: readonly FilteredGroupsFilter[];
   value: string | null;
   onValueChange: (value: string | null) => void;
   allLabel: string;
@@ -26,6 +40,7 @@ const all = '_all';
 
 export function FilteredGroups({
   groups,
+  filters = [],
   value,
   onValueChange,
   allLabel,
@@ -33,12 +48,17 @@ export function FilteredGroups({
   headingLevel,
 }: FilteredGroupsProps) {
   const headingId = useId();
-  const filters = groups.filter(({ hasNoFilter }) => !hasNoFilter);
-  const active = filters.length > 1 ? filters.find(({ id }) => id === value) : undefined;
+  const choices: readonly FilteredGroupsFilter[] = [
+    ...groups
+      .filter(({ hasNoFilter }) => !hasNoFilter)
+      .map((group) => ({ id: group.id, label: group.label, groups: [group] })),
+    ...filters,
+  ];
+  const active = choices.length > 1 ? choices.find(({ id }) => id === value) : undefined;
 
   return (
     <FilteredGroupsRoot>
-      {filters.length > 1 && (
+      {choices.length > 1 && (
         <ToggleChipGroup
           type="single"
           aria-label={filterLabel}
@@ -46,24 +66,36 @@ export function FilteredGroups({
           onValueChange={(next) => onValueChange(next === all ? null : next)}
         >
           <ToggleChipGroupItem value={all}>{allLabel}</ToggleChipGroupItem>
-          {filters.map(({ id, label }) => (
+          {choices.map(({ id, label }) => (
             <ToggleChipGroupItem key={id} value={id}>
               {label}
             </ToggleChipGroupItem>
           ))}
         </ToggleChipGroup>
       )}
-      {(active ? [active] : groups).map(({ id, label, action, content }) => (
-        <FilteredGroupRoot key={id} aria-labelledby={`${headingId}-${id}`}>
-          <FilteredGroupHead>
+      {(active?.groups ?? groups).map(({ id, label, action, aside, content }) => {
+        const title = (
+          <>
             <Heading level={headingLevel} size={HeadingSize.Small} id={`${headingId}-${id}`}>
               {label}
             </Heading>
             {action}
-          </FilteredGroupHead>
-          {content}
-        </FilteredGroupRoot>
-      ))}
+          </>
+        );
+        return (
+          <FilteredGroupRoot key={id} aria-labelledby={`${headingId}-${id}`}>
+            {aside ? (
+              <FilteredGroupAsideHead>
+                <FilteredGroupHead>{title}</FilteredGroupHead>
+                <FilteredGroupAside>{aside}</FilteredGroupAside>
+              </FilteredGroupAsideHead>
+            ) : (
+              <FilteredGroupHead>{title}</FilteredGroupHead>
+            )}
+            {content}
+          </FilteredGroupRoot>
+        );
+      })}
     </FilteredGroupsRoot>
   );
 }

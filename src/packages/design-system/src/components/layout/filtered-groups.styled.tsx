@@ -25,3 +25,23 @@ export const FilteredGroupHead = styled.div`
     overflow-wrap: anywhere;
   }
 `;
+
+export const FilteredGroupAsideHead = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-6);
+  min-width: 0;
+
+  & > * {
+    max-width: 100%;
+  }
+`;
+
+export const FilteredGroupAside = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-6);
+  min-width: 0;
+`;

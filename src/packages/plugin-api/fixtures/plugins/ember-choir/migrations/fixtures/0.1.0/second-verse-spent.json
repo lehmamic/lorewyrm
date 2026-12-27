@@ -1,0 +1,40 @@
+{
+  "systemId": "ember-choir",
+  "level": 2,
+  "values": {
+    "voice": 3,
+    "grit": 1
+  },
+  "choices": {
+    "ember-choir:calling:cantor#hums": {
+      "entries": ["ember-choir:verse:low-hum"]
+    },
+    "ember-choir:calling:cantor#token": {
+      "entries": ["ember-choir:token:brass-fork"]
+    },
+    "ember-choir:calling:cantor#verses-first": {
+      "entries": ["ember-choir:verse:quiet-watch", "ember-choir:verse:mending-refrain"]
+    },
+    "ember-choir:calling:cantor#verses-second": {
+      "entries": ["ember-choir:verse:five-bells"]
+    }
+  },
+  "entries": [
+    {
+      "id": "ember-choir:calling:cantor"
+    }
+  ],
+  "play": {
+    "used": {
+      "breaths.first": 1,
+      "breaths.hummed": 1,
+      "breaths.second": 2,
+      "gifts.candle": 1,
+      "lozenges": 1
+    },
+    "overrides": {
+      "voiceAttack": 7,
+      "voiceDifficulty": 15
+    }
+  }
+}

@@ -376,6 +376,36 @@ function aliasesErrors(pack: PluginPack): string[] {
   });
 }
 
+function tableErrors({ sheet }: PluginPack): string[] {
+  const errors: string[] = [];
+  let tables = 0;
+  for (const section of sheet?.sections ?? []) {
+    for (const { id, widget, table, facts, groupLabels, roleLabels } of section.fields) {
+      const what = `field '${id}' of sheet section '${section.id}'`;
+      if (roleLabels !== undefined && !table) {
+        errors.push(`${what} has roleLabels, which needs table`);
+      }
+      if (!table) {
+        continue;
+      }
+      if (widget !== 'entries') {
+        errors.push(`${what} has table, which only the widget entries reads`);
+      }
+      if (facts !== undefined) {
+        errors.push(`${what} has table, which cannot be used together with facts`);
+      }
+      if (groupLabels !== undefined) {
+        errors.push(`${what} has table, which cannot be used together with groupLabels`);
+      }
+      tables += 1;
+      if (tables > 1) {
+        errors.push(`${what} is another field with table, keep only one on the sheet`);
+      }
+    }
+  }
+  return errors;
+}
+
 export function packReferenceErrors(pack: PluginPack): string[] {
   const errors: string[] = [];
   const requireUnique = (what: string, items: readonly { id: string }[]) =>
@@ -471,6 +501,11 @@ export function packReferenceErrors(pack: PluginPack): string[] {
         errors.push(`fact '${fact.id}' of the view of '${type}' needs the format price and currencies together`);
       }
     }
+    for (const badge of view.badges ?? []) {
+      if (badge.entry !== undefined && badge.description !== undefined) {
+        errors.push(`badge '${badge.id}' of the view of '${type}' has entry and description, use only one`);
+      }
+    }
   }
 
   const facets = (pack.facets ?? []).map(({ type, key }) => `${type}.${key}`);
@@ -502,6 +537,7 @@ export function packReferenceErrors(pack: PluginPack): string[] {
     ...listErrors(pack),
     ...detailErrors(pack),
     ...aliasesErrors(pack),
+    ...tableErrors(pack),
   ];
 }
 

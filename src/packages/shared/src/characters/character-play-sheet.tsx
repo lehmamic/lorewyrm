@@ -27,6 +27,8 @@ type CharacterPlaySheetProps = LoadedRules &
     | 'onActionFilterChange'
     | 'featureFilter'
     | 'onFeatureFilterChange'
+    | 'entryFilter'
+    | 'onEntryFilterChange'
     | 'itemSearch'
     | 'onItemSearchChange'
     | 'itemFilter'
@@ -56,6 +58,8 @@ export function CharacterPlaySheet({
   onActionFilterChange,
   featureFilter,
   onFeatureFilterChange,
+  entryFilter,
+  onEntryFilterChange,
   itemSearch,
   onItemSearchChange,
   itemFilter,
@@ -173,6 +177,8 @@ export function CharacterPlaySheet({
                   onActionFilterChange={onActionFilterChange}
                   featureFilter={featureFilter}
                   onFeatureFilterChange={onFeatureFilterChange}
+                  entryFilter={entryFilter}
+                  onEntryFilterChange={onEntryFilterChange}
                   sectionFilter={sectionFilter}
                   onSectionFilterChange={onSectionFilterChange}
                   itemSearch={itemSearch}

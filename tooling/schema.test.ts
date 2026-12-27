@@ -210,6 +210,29 @@ describe('the v1 schema', () => {
     expect(schemaErrors('DerivedStats', { values: {}, actions: Array(101).fill(action) })).not.toEqual([]);
   });
 
+  it('accepts group resources, a table field, role labels and explained badges of API 1.33 and limits them', () => {
+    const group = { id: 'post', label: { en: 'Post' } };
+    const table = {
+      id: 'calls',
+      widget: 'entries',
+      bind: 'entries.call',
+      table: true,
+      roleLabels: { always: { en: 'always' } },
+    };
+    const badge = { id: 'held', label: { en: 'Held' }, path: 'held' };
+
+    expect(schemaErrors('StatsGroup', { ...group, resources: ['breath', 'calls.first'] })).toEqual([]);
+    expect(schemaErrors('StatsGroup', { ...group, resources: 'breath' })).not.toEqual([]);
+    expect(schemaErrors('SheetField', table)).toEqual([]);
+    expect(schemaErrors('SheetField', { ...table, table: 'yes' })).not.toEqual([]);
+    expect(schemaErrors('SheetField', { ...table, roleLabels: {} })).not.toEqual([]);
+    expect(schemaErrors('SheetField', { ...table, roleLabels: { always: 'always' } })).not.toEqual([]);
+    expect(schemaErrors('EntryViewBadge', { ...badge, entry: 'x:rule:held' })).toEqual([]);
+    expect(schemaErrors('EntryViewBadge', { ...badge, description: { en: 'Ends.' } })).toEqual([]);
+    expect(schemaErrors('EntryViewBadge', { ...badge, entry: 'held' })).not.toEqual([]);
+    expect(schemaErrors('EntryViewBadge', { ...badge, description: { de: 'Endet.' } })).not.toEqual([]);
+  });
+
   it('accepts the section of a text field and the widget aliases of API 1.30 and limits them', () => {
     const field = { id: 'eyes', label: { en: 'Eyes' } };
     const names = { id: 'names', widget: 'aliases', bind: 'aliases' };

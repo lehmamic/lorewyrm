@@ -5,6 +5,7 @@ import { findPluginDirectories } from './testing/repository.ts';
 import type {
   Choice,
   Entry,
+  EntryViewBadge,
   EntryViewFact,
   HeaderBlock,
   HeaderColumn,
@@ -737,6 +738,55 @@ describe('packReferenceErrors of the details of a character', () => {
   it('names a second widget of the further names', () => {
     expect(errors({ sections: [body, { id: 'more', label, fields: [names] }] })).toEqual([
       "field 'names' of sheet section 'more' is another field of the widget aliases, keep only one on the sheet",
+    ]);
+  });
+});
+
+describe('packReferenceErrors of a table of entries', () => {
+  const table: SheetField = {
+    id: 'calls',
+    widget: 'entries',
+    bind: 'entries.call',
+    table: true,
+    roleLabels: { always: label },
+  };
+  const what = "field 'calls' of sheet section 'main'";
+  const errors = (...fields: SheetField[]) =>
+    packReferenceErrors({ entries: [], sheet: { sections: [{ ...section, fields }] } });
+
+  it('accepts one field with table and role labels', () => {
+    expect(errors(table)).toEqual([]);
+  });
+
+  it('names table on another widget', () => {
+    expect(errors({ ...table, widget: 'attacks' })).toEqual([`${what} has table, which only the widget entries reads`]);
+  });
+
+  it('names table together with facts or groupLabels', () => {
+    expect(errors({ ...table, facts: 2, groupLabels: { '1': label } })).toEqual([
+      `${what} has table, which cannot be used together with facts`,
+      `${what} has table, which cannot be used together with groupLabels`,
+    ]);
+  });
+
+  it('names a second field with table', () => {
+    expect(errors(table, { ...table, id: 'more' })).toEqual([
+      "field 'more' of sheet section 'main' is another field with table, keep only one on the sheet",
+    ]);
+  });
+
+  it('names role labels without table', () => {
+    expect(errors({ ...table, table: false })).toEqual([`${what} has roleLabels, which needs table`]);
+  });
+
+  it('accepts a badge explained by a missing entry and names one with both explanations', () => {
+    const badge: EntryViewBadge = { id: 'held', label, path: 'held', entry: 'x:rule:gone' };
+    const viewErrors = (...badges: EntryViewBadge[]) =>
+      packReferenceErrors({ entries: [], entryViews: { call: { badges } } });
+
+    expect(viewErrors(badge)).toEqual([]);
+    expect(viewErrors({ ...badge, description: label })).toEqual([
+      "badge 'held' of the view of 'call' has entry and description, use only one",
     ]);
   });
 });

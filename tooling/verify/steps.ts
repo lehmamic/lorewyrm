@@ -537,6 +537,22 @@ function parseAligned(tokens: string[]): Run {
   };
 }
 
+function parseFlush(tokens: string[]): Run {
+  const first = takeTarget(tokens);
+  const second = takeTarget(tokens);
+  return async ({ page }) => {
+    await expect
+      .poll(
+        async () => {
+          const [one, other] = [await first(page).boundingBox(), await second(page).boundingBox()];
+          return one && other ? Math.abs(one.x - other.x) : undefined;
+        },
+        { timeout, message: 'how many pixels the left edges of the two are apart' },
+      )
+      .toBeLessThanOrEqual(1);
+  };
+}
+
 function countLines(element: Element): number {
   const range = document.createRange();
   range.selectNodeContents(element);
@@ -1110,6 +1126,12 @@ export const verbs: Record<string, Verb> = {
     usage: 'aligned <element> <element>',
     summary: 'waits until both have their middle at the same height, as in one line',
     parse: parseAligned,
+  },
+  flush: {
+    group: 'Check',
+    usage: 'flush <element> <element>',
+    summary: 'waits until both start at the same left edge, as in one column',
+    parse: parseFlush,
   },
   unbroken: {
     group: 'Check',

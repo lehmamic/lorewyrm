@@ -80,6 +80,7 @@ lacks "inventory"
 ```steps player
 checked switch ="Equip Brass cap, 1 of 2"
 unchecked switch ="Equip Brass cap, 2 of 2"
+style switch ="Equip Brass cap, 2 of 2" background-color "rgb(100, 116, 139)"
 focus switch ="Equip Brass cap, 2 of 2"
 place second-cap switch ="Equip Brass cap, 2 of 2"
 press " "

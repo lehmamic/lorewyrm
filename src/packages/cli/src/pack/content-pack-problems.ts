@@ -3,14 +3,20 @@ import { join } from 'node:path';
 
 import { LocalDate } from '@js-joda/core';
 
-import type { BookContent, BookSection, ContentPack, Entry, LocalizedText } from '@lorewyrm/plugin-api';
+import {
+  type BookContent,
+  type BookSection,
+  type ContentPack,
+  type Entry,
+  isEntryId,
+  type LocalizedText,
+} from '@lorewyrm/plugin-api';
 
 import { displayPath } from '../read-json.ts';
 import { schemaErrors } from '../schema-errors.ts';
 import { replacementProblems } from './replacement-problems.ts';
 
 const maxImageBytes = 2 * 1024 * 1024;
-const entryId = /^[a-z0-9]+(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*){2}$/;
 const markdownTarget = /(!?)\[[^\]]*\]\(\s*<?([^)\s>]+)/g;
 
 export function contentPackProblems(directory: string): string[] {
@@ -146,7 +152,7 @@ function targetProblems(directory: string, where: string, section: BookSection, 
         ? imageProblems(directory, where, target.slice('!images/'.length))
         : [`${where}: the image ${target.slice(1)} must be a file in images/`];
     }
-    if (target.startsWith('entry:') && !entryId.test(target.slice('entry:'.length))) {
+    if (target.startsWith('entry:') && !isEntryId(target.slice('entry:'.length))) {
       return [`${where}: ${target} is no link to a compendium entry`];
     }
     if (target.startsWith('section:') && !sections.has(target.slice('section:'.length))) {

@@ -22,7 +22,7 @@ export function verifyPluginContract(
     typeof runOrOptions === 'function'
       ? runOrOptions
       : (() => {
-          const host = createFakeHost(runOrOptions);
+          const host = createFakeHost({ ...runOrOptions, refusesInvalidIds: true });
           host.load(bundle);
           return (_: PluginBundle, testCase: GoldenCase) =>
             host.call(bundle.manifest.id, testCase.operation, testCase.input, {

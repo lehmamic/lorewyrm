@@ -166,7 +166,7 @@ function problemsOf(check: () => string[]): string[] {
 }
 
 function callOnFakeHost(bundle: PluginBundle, compendium?: readonly Entry[]): NonNullable<MigrationOptions['call']> {
-  const host = createFakeHost({ compendium });
+  const host = createFakeHost({ compendium, refusesInvalidIds: true });
   host.load(bundle);
   return (operation, input) => host.call(bundle.manifest.id, operation, input);
 }

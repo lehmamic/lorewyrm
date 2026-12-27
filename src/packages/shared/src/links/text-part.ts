@@ -2,8 +2,7 @@ import type { FindEntry } from '@lorewyrm/plugin-api';
 
 import type { Localize } from '../rule-engine/use-localize';
 
-export type TextPart =
-  { kind: 'text'; text: string; isTermList?: boolean } | { kind: 'entry'; entryId: string; text: string };
+export type TextPart = { kind: 'text'; text: string } | { kind: 'entry'; entryId: string; text: string };
 
 export function textPart(text: string): TextPart {
   return { kind: 'text', text };
@@ -11,10 +10,6 @@ export function textPart(text: string): TextPart {
 
 export function textParts(text: string | undefined): TextPart[] | undefined {
   return text ? [textPart(text)] : undefined;
-}
-
-export function termListParts(text: string | undefined): TextPart[] | undefined {
-  return text ? [{ kind: 'text', text, isTermList: true }] : undefined;
 }
 
 export function entryPart(id: string, find: FindEntry, localize: Localize): TextPart {

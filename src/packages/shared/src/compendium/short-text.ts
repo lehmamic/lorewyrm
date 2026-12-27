@@ -29,12 +29,11 @@ export function ruleShortTextOf(entry: Entry, localize: Localize, convert: Measu
   return shortTextOf({ summary, description }, convert);
 }
 
-// A fixed option has no entry page, so its description is not cut.
 export function optionTextOf(
   { summary, description }: Pick<ChoiceOption, 'summary' | 'description'>,
   localize: Localize,
   convert: Measures['text'],
 ): string | undefined {
-  const text = summary ?? description;
-  return text && convert(localize(text));
+  const texts = { summary: summary && localize(summary), description: description && localize(description) };
+  return shortTextOf(texts, convert) ?? undefined;
 }

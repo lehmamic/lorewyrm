@@ -6,6 +6,10 @@ import { printable } from './printable.ts';
 const listed = 12;
 // Why: the only words of the app that are read here, the language of a flow is one of the two.
 const from = ['From', 'Von'];
+const reopen = /^(Change selection|Auswahl ändern)$/;
+const closedSection = /^(Not available|Nicht verfügbar) \(\d+\)$/;
+// A collapsed list is opened first, its closed section shows only then.
+export const hidingButtons = [reopen, closedSection];
 
 export const quoted = (name: string) => `"${printable(name, 80)}"`;
 

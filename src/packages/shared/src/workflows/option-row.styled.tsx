@@ -1,25 +1,5 @@
 import { styled } from 'next-yak';
 
-export const OptionRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 0;
-
-  & > :first-child {
-    flex: 1;
-    min-width: 0;
-  }
-
-  & > :has(> [role='radio']) {
-    align-self: stretch;
-  }
-
-  @media (pointer: coarse) {
-    gap: var(--space-2);
-  }
-`;
-
 export const OptionBonusRoot = styled.span`
   display: inline-flex;
   flex: none;

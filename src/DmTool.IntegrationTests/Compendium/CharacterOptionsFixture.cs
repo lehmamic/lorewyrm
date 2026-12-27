@@ -15,6 +15,8 @@ public sealed class CharacterOptionsFixture : IAsyncLifetime
     public const string OpenBackgroundWithBookFeat = "dnd-2024:background:marsh-guide";
     public const string OpenBackgroundWithRetiredFeat = "dnd-2024:background:rite-keeper";
     public const string SrdSpecies = "dnd-2024:species:marshling";
+    public const string BookLore = "dnd-2024:feat:book-lore";
+    public const string OpenLore = "dnd-2024:feat:open-lore";
 
     private const string Entries =
         """
@@ -73,6 +75,40 @@ public sealed class CharacterOptionsFixture : IAsyncLifetime
             "description": { "en": "Invented test text.", "de": "Erfundener Testtext." },
             "sources": [{ "source": "sample-book", "page": 5 }],
             "data": { "category": "heavy", "baseArmorClass": 17 }
+          },
+          {
+            "id": "dnd-2024:feat:book-lore", "type": "feat", "schemaVersion": 1,
+            "name": { "en": "Book Lore", "de": "Buchwissen" },
+            "summary": { "en": "Sealed entry summary.", "de": "Sealed Kurztext." },
+            "description": { "en": "Sealed entry description.", "de": "Sealed Beschreibung." },
+            "sources": [{ "source": "sample-book" }],
+            "choices": [{ "id": "path", "type": "pick", "count": 1, "options": [{
+              "id": "reed", "label": { "en": "Reed", "de": "Schilf" },
+              "summary": { "en": "Sealed option summary.", "de": "Sealed Kurztext der Option." },
+              "description": { "en": "Sealed option description.", "de": "Sealed Text der Option." }
+            }] }],
+            "grants": [{ "type": "choice", "choice": { "id": "gift", "type": "pick", "count": 1, "options": [{
+              "id": "rush", "label": { "en": "Rush", "de": "Binse" },
+              "summary": { "en": "Sealed granted summary.", "de": "Sealed Kurztext der Gabe." },
+              "description": { "en": "Sealed granted description.", "de": "Sealed Text der Gabe." }
+            }] } }]
+          },
+          {
+            "id": "dnd-2024:feat:open-lore", "type": "feat", "schemaVersion": 1,
+            "name": { "en": "Open Lore", "de": "Freies Wissen" },
+            "summary": { "en": "Public entry summary.", "de": "Public Kurztext." },
+            "description": { "en": "Public entry description.", "de": "Public Beschreibung." },
+            "sources": [{ "source": "sample-srd" }],
+            "choices": [{ "id": "path", "type": "pick", "count": 1, "options": [{
+              "id": "reed", "label": { "en": "Reed", "de": "Schilf" },
+              "summary": { "en": "Public option summary.", "de": "Public Kurztext der Option." },
+              "description": { "en": "Public option description.", "de": "Public Text der Option." }
+            }] }],
+            "grants": [{ "type": "choice", "choice": { "id": "gift", "type": "pick", "count": 1, "options": [{
+              "id": "rush", "label": { "en": "Rush", "de": "Binse" },
+              "summary": { "en": "Public granted summary.", "de": "Public Kurztext der Gabe." },
+              "description": { "en": "Public granted description.", "de": "Public Text der Gabe." }
+            }] } }]
           }
         ]
         """;

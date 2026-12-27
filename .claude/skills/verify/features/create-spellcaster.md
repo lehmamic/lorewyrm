@@ -95,6 +95,7 @@ click button "Next"
 
 ```steps player
 see h2 "Spells"
+click first button ="More about it: Bless"
 click first button ="Details of Bless"
 see in complementary "Tool: Details" h2 "Bless"
 text complementary "Tool: Details" "bless up to three creatures"

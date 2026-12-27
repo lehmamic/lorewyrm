@@ -110,7 +110,7 @@ describe.each(places)('Entry names in the flows of a character %s', (...place) =
     const { container, user, cardQueries, word } = setUp(place, 'path', draft);
 
     const radio = await screen.findByRole('radio', { name: 'Warden' });
-    expect(name('Details of Tinker')).toBeInTheDocument();
+    expect(name('More about it: Tinker')).toBeInTheDocument();
 
     await user.hover(screen.getByText('Warden'));
     expect(await screen.findByText('Wardens know their Lockwork.')).toBeInTheDocument();
@@ -139,26 +139,34 @@ describe.each(places)('Entry names in the flows of a character %s', (...place) =
     expect(cardQueries()).toHaveLength(0);
   });
 
-  it('shows the card of the details button on keyboard focus', async () => {
+  it('shows the card of the details button in the opened text on keyboard focus', async () => {
     const { user, cardQueries } = setUp(place, 'path', draft);
     await screen.findByRole('radio', { name: 'Warden' });
     const radios = screen.getAllByRole('radio');
 
     act(() => radios[0]!.focus());
     await user.tab();
+    expect(document.activeElement).toHaveAccessibleName(/^More about it: /);
+    await user.keyboard('{Enter}');
+    const details = await screen.findByRole('button', { name: /^Details of / });
+    for (let step = 0; step < 4 && document.activeElement !== details; step += 1) {
+      await user.tab();
+    }
 
-    await waitFor(() => expect(document.activeElement).toHaveAccessibleName(/^Details of /));
+    expect(details).toHaveFocus();
     await waitFor(() => expect(cardQueries().length).toBeGreaterThan(0));
   });
 
   it('links names inside an option without choosing it', async () => {
-    const { saved, word } = setUp(place, 'lantern', asWarden);
+    const { saved, word, user } = setUp(place, 'lantern', asWarden);
     const crafts = await screen.findByRole('group', { name: 'Crafts' });
 
+    await user.click(await within(crafts).findByRole('button', { name: 'More about it: Lockwork' }));
     expect(await within(crafts).findByRole('button', { name: 'Details of Lockwork' })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Warden' }).length).toBeGreaterThan(0);
-    const owned = screen.getAllByRole('list', { name: 'Already yours' })[0]!;
-    expect(within(owned).getByRole(word, { name: 'Warden' })).toBeInTheDocument();
+    const taken = within(crafts).getByRole('checkbox', { name: 'Wick trimming' });
+    expect(taken).toHaveAccessibleDescription(/You already have this from Warden/);
+    expect(within(crafts).getAllByRole(word, { name: 'Warden' }).length).toBeGreaterThan(0);
     expect(saved()).toHaveLength(0);
   });
 
@@ -190,7 +198,8 @@ describe.each(places)('Entry names in the flows of a character %s', (...place) =
   it('opens the details of equipment without a text and keeps the step', async () => {
     const { user } = setUp(place, 'gear', asWarden);
 
-    clickOutsideAct(await screen.findByRole('button', { name: 'Details of Rope' }));
+    await user.click(await screen.findByRole('button', { name: 'More about it: Rope' }));
+    clickOutsideAct(screen.getByRole('button', { name: 'Details of Rope' }));
 
     expect(await findDetails('Rope')).toBeInTheDocument();
     await user.keyboard('{Escape}');
@@ -215,7 +224,7 @@ describe.each(places)('Entry names in the flows of a character %s', (...place) =
   it('explains the options of a level-up', async () => {
     const { user, word } = setUp(place, 'calling', { ...asWarden, level: 2 }, 'level-up');
     const radio = await screen.findByRole('radio', { name: 'Lampwright' });
-    expect(name('Details of Lampwright')).toBeInTheDocument();
+    expect(name('More about it: Lampwright')).toBeInTheDocument();
 
     await user.click(screen.getByText('Lampwright'));
 

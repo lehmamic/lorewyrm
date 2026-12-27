@@ -9,8 +9,8 @@ import { ChoiceList } from '../choice-list';
 import { ChoiceExplanation } from '../choices/choice-field.styled';
 import { useMeasuredState } from '../measured-state';
 import { OfferState } from '../offer-state';
-import { OptionCards } from '../option-cards';
-import { optionView, withoutOwned } from '../option-view';
+import { OptionPicker } from '../option-picker';
+import { optionView } from '../option-view';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
 import { OwnedList } from '../owned-list';
 import { useKeptPicks } from '../step-inputs';
@@ -36,11 +36,10 @@ export function SelectEntryStep({ step, label, state, options, issues, ...contex
   const offer = useMeasuredState(options.offer);
   const picked = character.entries.map(({ id }) => id);
   const kept = useKeptPicks()(null);
-  const items = withoutOwned(
-    open.map((found) => toStepOption(found, describe(found.entry.id), imageOf(found.image), localize, measures.text)),
-    offer?.owned ?? [],
-    picked,
-  ).map((option) => optionView({ ...option, group: undefined }, { state: offer, picked, replaces: owned, kept }));
+  const items = open
+    .map((found) => toStepOption(found, describe(found.entry.id), imageOf(found.image), localize, measures.text))
+    .map((option) => optionView({ ...option, group: undefined }, { state: offer, picked, replaces: owned, kept }));
+  const unlisted = offer?.owned?.filter(({ id }) => !items.some((item) => item.id === id)) ?? [];
 
   return (
     <>
@@ -49,13 +48,15 @@ export function SelectEntryStep({ step, label, state, options, issues, ...contex
           <PluginText>{offer.description}</PluginText>
         </ChoiceExplanation>
       )}
-      <OwnedList owned={offer?.owned ?? []} pack={pack} sheet={sheet} />
+      <OwnedList owned={unlisted} pack={pack} sheet={sheet} />
       <OfferState status={offered.status} isEmpty={items.length === 0} onRetry={offered.retry}>
-        <OptionCards
+        <OptionPicker
           label={label}
           options={items}
-          value={selected}
-          onSelect={(entryId) => dispatch({ type: 'selectEntry', entryId, replaces: owned })}
+          picked={selected ? [selected] : []}
+          count={{ min: 1, max: 1 }}
+          pack={pack}
+          onChange={([entryId]) => entryId && dispatch({ type: 'selectEntry', entryId, replaces: owned })}
         />
       </OfferState>
       {selected && <SelectedEntry entryId={selected} pack={pack} pluginId={pluginId} />}

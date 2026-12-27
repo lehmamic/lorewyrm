@@ -88,8 +88,10 @@ describe('steps with an offer state', () => {
     const rope = await screen.findByRole('checkbox', { name: /^Rope/ });
 
     expect(screen.getByText('Pack your bag.')).toBeInTheDocument();
-    expect(screen.getByRole('list', { name: 'Already yours' })).toHaveTextContent('TentOrigin: Scout');
-    expect(screen.queryByRole('checkbox', { name: /^Tent/ })).not.toBeInTheDocument();
+    const tent = screen.getByRole('checkbox', { name: 'Tent' });
+    expect(tent).toHaveAccessibleDescription('You already have this from Scout');
+    expect(tent).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByRole('list', { name: 'Already yours' })).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'More equipment: Light' })).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
@@ -114,7 +116,7 @@ describe('steps with an offer state', () => {
     await user.click(screen.getByRole('button', { name: 'Choose' }));
 
     expect(entries()).toEqual(['demo:item:rope']);
-    expect(screen.getByRole('list', { name: 'Already yours' })).toHaveTextContent('Tent');
+    expect(screen.getByRole('radio', { name: 'Tent' })).toHaveAccessibleDescription('You already have this from Scout');
   });
 
   it('lists what is already owned in the review', async () => {

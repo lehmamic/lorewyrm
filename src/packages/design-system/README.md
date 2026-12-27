@@ -30,7 +30,7 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 | Group | Components |
 |---|---|
 | Core | `Avatar`, `AvatarGroup`, `Badge`, `Button`, `CountBadge`, `Heading`, `IconButton`, `IconTile`, `Kbd`, `Logo`, `Separator`, `Skeleton`, `Spinner`, `StatusDot`, `Text`, `VisuallyHidden` |
-| Forms | `Checkbox`, `ChoiceCard`, `ColorSwatchPicker`, `Combobox`, `Field`, `ImageCropper`, `ImagePicker`, `Input`, `Label`, `MarkdownEditor`, `MarkdownField`, `NumberInput`, `RadioGroup`, `SearchInput`, `SegmentedControl`, `Select`, `Switch`, `TagInput`, `Textarea`, `LevelStepper`, `ToggleChip`, `ToggleTile`, `ToggleChipGroup` |
+| Forms | `Checkbox`, `ChoiceCard`, `ChoiceCheckCard`, `ColorSwatchPicker`, `Combobox`, `Field`, `ImageCropper`, `ImagePicker`, `Input`, `Label`, `MarkdownEditor`, `MarkdownField`, `NumberInput`, `RadioGroup`, `SearchInput`, `SegmentedControl`, `Select`, `Switch`, `TagInput`, `Textarea`, `LevelStepper`, `ToggleChip`, `ToggleTile`, `ToggleChipGroup` |
 | Date and time | `Calendar`, `DatePicker`, `DateTimePicker`, `TimePicker` |
 | Overlays | `AlertDialog`, `Command`, `CommandDialog`, `Dialog`, `DropdownMenu`, `HoverCard`, `InfoPopover`, `Popover`, `Sheet`, `Tooltip` |
 | Layout | `AppShell`, `ContentArea`, `ContextBar`, `DocumentLayout`, `Expandable`, `FilteredGroups`, `SettingRow`, `SettingsLayout`, `SettingsSection`, `ToolPanel`, `ToolRail`, `WorkspaceLayout` |

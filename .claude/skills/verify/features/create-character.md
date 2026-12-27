@@ -61,7 +61,7 @@ click button "Next"
 ```steps player
 see h2 "Class"
 hover text ="Fighter"
-see text /^Primary Ability/
+see first text /^Primary Ability/
 unchecked radio "Fighter"
 click radio "Fighter"
 see region "Fighter"
@@ -76,14 +76,14 @@ click button "Next"
 see h2 "Class"
 ```
 
-- **Options with a finger.** On a phone the info button of an option has a target of 44 x 44 px.
+- **Options with a finger.** On a phone `More about it` of an option has a target of 44 x 44 px.
 
 ```steps player
 touch on
 size 390 844
-tappable button "Details of Bard"
-tappable button "Details of Flail"
-tappable button "Details of Defense"
+tappable button "More about it: Bard"
+tappable button "More about it: Flail"
+tappable button "More about it: Defense"
 size 1440 900
 touch off
 ```
@@ -221,7 +221,9 @@ answer /"Bruna Wick",\s+"draft": null/
 ## Gotchas
 
 - The card and the details of an entry without a description and without facets show the line of `describeOptions` of the rule system. Where the rule system has none, such as for armor and items of D&D, the card says `No short version yet.`.
-- In a list of options the name is the label of the control: a click on it chooses, and `Details of <name>` opens the details.
+- In a list of options the name is the label of the control: a click on it chooses. `More about it: <name>` shows the whole text in the card,
+  with `Details of <name>` under it.
+- A list of 13 options or more has a search, and once it is complete it shows only what is chosen until `Change selection`.
 
 - Not driven: continuing a draft and `Change choices` on a finished character. `create-spellcaster` drives the step `Spells`.
 - The step `Equipment` has two choices called `Package A`: the first is the class, the second the background.

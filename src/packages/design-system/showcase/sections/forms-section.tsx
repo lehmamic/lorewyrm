@@ -8,6 +8,7 @@ import { Tone } from '../../src/components/core/tone';
 import { CoverColor, coverColors } from '../../src/components/data-display/cover-color';
 import { Checkbox } from '../../src/components/forms/checkbox';
 import { ChoiceCard, ChoiceCardGroup } from '../../src/components/forms/choice-card';
+import { ChoiceCheckCard } from '../../src/components/forms/choice-check-card';
 import { ColorSwatchPicker } from '../../src/components/forms/color-swatch-picker';
 import { Combobox, type ComboboxOption } from '../../src/components/forms/combobox';
 import { initialCrop } from '../../src/components/forms/crop-area';
@@ -366,6 +367,27 @@ export function FormsSection() {
           <ChoiceCard value="planned" title="Mausritter" description="Planned" disabled />
           <ChoiceCard value="locked" title="Sealed world" lockedReason="Not open to this campaign." />
         </ChoiceCardGroup>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Choice cards for several picks</ExampleTitle>
+        <ChoiceCardGroup aria-label="Gear, one of several" defaultValue="lantern">
+          <ChoiceCard
+            value="lantern"
+            title="Hand lantern"
+            facts="1 kg · 5 crowns"
+            description="Burns for one night."
+            note="You also get this from Warden."
+            footer={<Button size={ControlSize.Small}>More about it</Button>}
+          />
+          <ChoiceCard value="rope" title="Rope" description="Twenty paces." />
+        </ChoiceCardGroup>
+        <Stack>
+          <ChoiceCheckCard title="Grapnel" description="Three iron hooks." defaultChecked />
+          <ChoiceCheckCard title="Spyglass" description="Brass, with a cracked lens." />
+          <ChoiceCheckCard title="Guild coat" lockedReason="You already have this from Everyone who joins." />
+          <ChoiceCheckCard title="Tinderbox" disabled />
+        </Stack>
       </Example>
 
       <Example>

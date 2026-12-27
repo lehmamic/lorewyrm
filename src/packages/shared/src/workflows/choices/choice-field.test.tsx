@@ -1,13 +1,16 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useReducer } from 'react';
+import { RelayEnvironmentProvider } from 'react-relay';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 import type { CharacterDraft, Choice, ChoiceState, Entry, OptionDescriptions, PluginPack } from '@lorewyrm/plugin-api';
 
 import { type CompendiumPeek, CompendiumPeekContext } from '../../compendium/compendium-peek-context';
+import { createRelayEnvironment } from '../../relay/create-relay-environment';
 import { PluginHostProvider } from '../../rule-engine/plugin-host-context';
+import { createFixtureApi } from '../../test/api-fixtures';
 import { Providers } from '../../test/render-app';
 import { createTestPluginHost } from '../../test/test-plugin-host';
 import { workflowDraftReducer } from '../workflow-draft';
@@ -89,9 +92,11 @@ async function renderChoice(
       <PluginHostProvider
         createPluginHost={() => createTestPluginHost({ describeOptions: () => Promise.resolve(descriptions) })}
       >
-        <CompendiumPeekContext value={peek}>
-          <Harness choice={choice} {...options} onState={(next) => (character = next)} />
-        </CompendiumPeekContext>
+        <RelayEnvironmentProvider environment={createRelayEnvironment(createFixtureApi())}>
+          <CompendiumPeekContext value={peek}>
+            <Harness choice={choice} {...options} onState={(next) => (character = next)} />
+          </CompendiumPeekContext>
+        </RelayEnvironmentProvider>
       </PluginHostProvider>
     </Providers>,
   );
@@ -116,6 +121,21 @@ const acolyteStart = { extraEntries: [acolyte], initial: { entries: [{ id: acoly
 const oneFeat: Choice = { id: 'feat', type: 'pick', count: 1, from: { types: ['skill'] }, grantAs: 'proficiency' };
 
 describe('ChoiceField', () => {
+  it('explains a fixed option without a text by the entry it stands for', async () => {
+    const lore: Entry = { id: 'demo:skill:lore', type: 'skill', name: { en: 'Lore' }, summary: { en: 'Old tales.' } };
+    await renderChoice(
+      {
+        id: 'gift',
+        type: 'pick',
+        count: 1,
+        options: [{ id: 'lore', label: { en: 'Lore' }, grants: [{ type: 'entry', entry: lore.id }] }],
+      },
+      { extraEntries: [lore] },
+    );
+
+    expect(screen.getByRole('radio', { name: 'Lore' })).toHaveAccessibleDescription('Old tales.');
+  });
+
   it('lists the options under their headings with a counter each', async () => {
     const { user } = await renderChoice(
       { id: 'skills', type: 'pick', label: { en: 'Skills' }, count: 2, from: { types: ['skill'] } },
@@ -182,12 +202,13 @@ describe('ChoiceField', () => {
     );
     expect(screen.getByRole('checkbox', { name: 'History' })).toBeDisabled();
 
-    await user.click(screen.getByRole('checkbox', { name: 'Insight' }));
-    expect(screen.queryByRole('checkbox', { name: 'Insight' })).not.toBeInTheDocument();
-    const owned = screen.getByRole('list', { name: 'Already yours' });
-    expect(owned).toHaveTextContent('InsightOrigin: Acolyte');
-    expect(owned).toHaveAccessibleDescription('These do not count towards what you choose here.');
-    expect(within(owned).queryByRole('checkbox')).not.toBeInTheDocument();
+    const insight = screen.getByRole('checkbox', { name: 'Insight' });
+    expect(insight).toHaveAccessibleDescription('You also get this from Acolyte');
+    await user.click(insight);
+    expect(insight).toHaveAttribute('aria-disabled', 'true');
+    expect(insight).toHaveAccessibleDescription('You already have this from Acolyte');
+    expect(screen.queryByRole('list', { name: 'Already yours' })).not.toBeInTheDocument();
+    await user.click(insight);
     await user.click(screen.getByRole('checkbox', { name: 'History' }));
 
     expect(selection()).toEqual({ entries: ['demo:skill:arcana', 'demo:skill:history'] });
@@ -195,9 +216,11 @@ describe('ChoiceField', () => {
 
   it('offers a pick of one again that something else grants already', async () => {
     const { user, selection } = await renderChoice(oneFeat, acolyteStart);
-    expect(screen.getByRole('list', { name: 'Already yours' })).toHaveTextContent('InsightOrigin: Acolyte');
+    const insight = screen.getByRole('radio', { name: 'Insight' });
+    expect(insight).toHaveAccessibleDescription('You already have this from Acolyte');
 
-    await user.click(screen.getByRole('radio', { name: 'Insight' }));
+    await user.click(insight);
+    expect(insight).toHaveAccessibleDescription('You also get this from Acolyte');
 
     expect(selection()).toEqual({ entries: ['demo:skill:insight'] });
   });
@@ -238,6 +261,7 @@ describe('ChoiceField', () => {
       { peek: { campaignId: null, open } },
     );
 
+    await user.click(screen.getByRole('button', { name: 'More about it: Arcana ×2' }));
     await user.click(screen.getByRole('button', { name: 'Details of Arcana ×2' }));
     expect(open).toHaveBeenLastCalledWith('demo:skill:arcana');
     await user.click(screen.getByRole('button', { name: 'History' }));
@@ -318,8 +342,7 @@ describe('ChoiceField', () => {
     expect(screen.getByText('Rolled 1: Forager')).toBeInTheDocument();
     expect(selection()).toEqual({ rolls: [1], options: ['forager'] });
 
-    await user.click(screen.getByRole('combobox', { name: 'Or pick a result' }));
-    await user.click(screen.getByRole('option', { name: 'Herder' }));
+    await user.click(screen.getByRole('radio', { name: 'Herder' }));
     expect(selection()).toEqual({ options: ['herder'] });
   });
 
@@ -477,8 +500,10 @@ describe('ChoiceField with a state', () => {
       },
     });
     expect(screen.getByRole('group', { name: 'Skills' })).toHaveAccessibleDescription('Pick what you practised.');
-    expect(screen.getByRole('list', { name: 'Already yours' })).toHaveTextContent('InsightOrigin: HermitFrom level 1');
-    expect(screen.queryByRole('checkbox', { name: 'Insight' })).not.toBeInTheDocument();
+    const insight = screen.getByRole('checkbox', { name: 'Insight' });
+    expect(insight).toHaveAttribute('aria-disabled', 'true');
+    expect(insight).toHaveAccessibleDescription('From level 1 You already have this from Hermit');
+    expect(screen.queryByRole('list', { name: 'Already yours' })).not.toBeInTheDocument();
     const history = screen.getByRole('checkbox', { name: 'History' });
     expect(history).not.toHaveAttribute('aria-disabled');
 
@@ -525,6 +550,8 @@ describe('ChoiceField with a state', () => {
     expect(screen.getByText('Static explanation')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Axe' })).toHaveAccessibleDescription('Static text');
     expect(screen.getByRole('region', { name: 'Weapon: Blades' })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Rope' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Not available (1)' }));
     const rope = screen.getByRole('radio', { name: 'Rope' });
     expect(rope).toHaveAccessibleDescription('No rope for you.');
 
@@ -558,26 +585,45 @@ describe('ChoiceField with a state', () => {
     );
 
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Not available (1)' }));
     expect(screen.getByRole('radio', { name: 'Herder' })).toHaveAccessibleDescription('No herds here.');
     await user.click(screen.getByRole('radio', { name: 'Forager' }));
     expect(selection()).toEqual({ options: ['forager'] });
   });
 
-  it('hides from a pick of one what the plugin says is owned', async () => {
-    await renderChoice(oneFeat, {
-      ...acolyteStart,
-      state: { owned: [{ id: 'demo:skill:insight', label: 'Insight', origin: 'Hermit' }] },
+  it('locks in a pick of one what the plugin says is owned, unless it can be taken again', async () => {
+    const owned = (repeatable: boolean) => ({
+      id: `demo:skill:${repeatable ? 'history' : 'insight'}`,
+      label: 'Owned',
+      origin: 'Hermit',
+      repeatable,
     });
+    const { user, selection } = await renderChoice(oneFeat, {
+      ...acolyteStart,
+      state: { owned: [owned(false), owned(true)] },
+    });
+    const insight = screen.getByRole('radio', { name: 'Insight' });
+    expect(insight).toHaveAccessibleDescription('You already have this from Hermit');
+    expect(insight).toHaveAttribute('aria-disabled', 'true');
+    await user.click(insight);
+    expect(selection()).toBeUndefined();
 
-    expect(screen.getByRole('radio', { name: 'Arcana' })).toBeInTheDocument();
-    expect(screen.queryByRole('radio', { name: 'Insight' })).not.toBeInTheDocument();
+    const history = screen.getByRole('radio', { name: 'History' });
+    expect(history).toHaveAccessibleDescription('You already have this from Hermit');
+    expect(history).not.toHaveAttribute('aria-disabled');
+    await user.click(history);
+    expect(selection()).toEqual({ entries: ['demo:skill:history'] });
+    expect(history).toHaveAccessibleDescription('You also get this from Hermit');
   });
 
-  it.each([1, 2])('says that nothing is left to choose when all is owned, for a pick of %i', async (count) => {
-    const owned = pack.entries.map(({ id, name }) => ({ id, label: name.en, origin: 'Hermit' }));
-    await renderChoice({ id: 'skills', type: 'pick', count, from: { types: ['skill'] } }, { state: { owned } });
+  it('lists what is owned but not offered above the choice', async () => {
+    await renderChoice(oneFeat, {
+      state: { owned: [{ id: 'lamp-care', label: 'Lamp care', origin: 'Warden' }] },
+    });
 
-    expect(screen.getByText('There is nothing to choose here.')).toBeInTheDocument();
+    const list = screen.getByRole('list', { name: 'Already yours' });
+    expect(list).toHaveTextContent('Lamp careOrigin: Warden');
+    expect(list).toHaveAccessibleDescription('These do not count towards what you choose here.');
   });
 
   it.each([true, false])('does not choose a locked result of a roll, with allowPick %s', async (allowPick) => {

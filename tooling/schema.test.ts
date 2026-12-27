@@ -320,6 +320,15 @@ describe('the v1 schema', () => {
     expect(schemaErrors('RollResult', { type: 'check', total: 3, outcome: null })).not.toEqual([]);
   });
 
+  it('accepts an owned option that can be chosen again, since API 1.38', () => {
+    const offer = (owned: object) =>
+      schemaErrors('StepOptions', { offer: { owned: [{ id: 'rope', label: 'Rope', origin: 'Kit', ...owned }] } });
+
+    expect(offer({ repeatable: true })).toEqual([]);
+    expect(offer({ repeatable: 'yes' })).not.toEqual([]);
+    expect(offer({ again: true })).not.toEqual([]);
+  });
+
   it('covers every choice, grant and roll type of the vocabulary', () => {
     const schema = JSON.parse(
       readFileSync(`${import.meta.dirname}/../src/packages/plugin-api/schema/v1/system-api.schema.json`, 'utf8'),

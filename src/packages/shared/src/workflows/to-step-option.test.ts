@@ -18,15 +18,16 @@ const found: RuleEntry = {
 };
 const localize = (text: { en?: string }) => text.en ?? '';
 const offer = (description: OptionDescription | null) =>
-  toStepOption(found, description, undefined, localize, (text) => text).description;
+  toStepOption(found, description, undefined, localize, (text) => text);
 
 describe('toStepOption', () => {
-  it('shows the subtitle of the plugin, else the short text of the entry', () => {
-    expect(offer({ subtitle: '1st level' })).toEqual([{ kind: 'text', text: '1st level', isTermList: true }]);
-    expect(offer({})).toEqual([{ kind: 'text', text: 'Short.' }]);
-  });
-
-  it('shows no text until the plugin has answered', () => {
-    expect(offer(null)).toBeUndefined();
+  it('shows the subtitle of the plugin as facts beside the short text of the entry', () => {
+    expect(offer({ subtitle: '1st level' })).toMatchObject({
+      facts: '1st level',
+      description: [{ kind: 'text', text: 'Short.' }],
+      more: { entryId: 'demo:spell:a' },
+    });
+    expect(offer({}).facts).toBeUndefined();
+    expect(offer(null).description).toEqual([{ kind: 'text', text: 'Short.' }]);
   });
 });

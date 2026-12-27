@@ -59,6 +59,14 @@ msgstr "{changedSince} seither geändert"
 msgid "{chapterCount, plural, =0 {No book chapter loses sections.} one {# book chapter loses sections that no other pack has.} other {# book chapters lose sections that no other pack has.}}"
 msgstr "{chapterCount, plural, =0 {Kein Buchkapitel verliert Abschnitte.} one {# Buchkapitel verliert Abschnitte, die kein anderes Paket hat.} other {# Buchkapitel verlieren Abschnitte, die kein anderes Paket hat.}}"
 
+#: src/packages/shared/src/workflows/option-picker.tsx
+msgid "{chosen} chosen, {min} to {max} possible"
+msgstr "{chosen} gewählt, {min} bis {max} möglich"
+
+#: src/packages/shared/src/workflows/option-picker.tsx
+msgid "{chosen} of {max} chosen"
+msgstr "{chosen} von {max} gewählt"
+
 #: src/packages/shared/src/print/cards/too-many-cards.tsx
 msgid "{count, plural, one {# card is too many to print at once} other {# cards are too many to print at once}}"
 msgstr "{count, plural, one {# Karte ist zu viel für einen Druck} other {# Karten sind zu viele für einen Druck}}"
@@ -82,14 +90,6 @@ msgstr "{count, plural, one {# neue Wahl} other {# neue Wahlen}}"
 #: src/packages/shared/src/workflows/option-groups.tsx
 msgid "{count} chosen"
 msgstr "{count} gewählt"
-
-#: src/packages/shared/src/workflows/choices/pick-choice.tsx
-msgid "{count} chosen, {min} to {max} possible"
-msgstr "{count} gewählt, {min} bis {max} möglich"
-
-#: src/packages/shared/src/workflows/choices/pick-choice.tsx
-msgid "{count} of {max} chosen"
-msgstr "{count} von {max} gewählt"
 
 #: src/packages/shared/src/character-sheet/use-hit-points.ts
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
@@ -1273,6 +1273,10 @@ msgstr "Spieler ändern …"
 msgid "Change rhythm"
 msgstr "Rhythmus ändern"
 
+#: src/packages/shared/src/workflows/option-picker.tsx
+msgid "Change selection"
+msgstr "Auswahl ändern"
+
 #: src/packages/shared/src/articles/article-status-control.tsx
 msgid "Change status: {label}"
 msgstr "Status ändern: {label}"
@@ -1408,6 +1412,10 @@ msgstr "Prüfe deine Verbindung. Es geht nichts verloren."
 msgid "Choose"
 msgstr "Wählen"
 
+#: src/packages/shared/src/workflows/option-picker.tsx
+msgid "Choose {max}"
+msgstr "Wähle {max}"
+
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 msgid "Choose a campaign"
 msgstr "Kampagne wählen"
@@ -1520,7 +1528,7 @@ msgstr "Filter leeren"
 msgid "Clear the search"
 msgstr "Suche leeren"
 
-#: src/packages/shared/src/workflows/choices/pick-choice.tsx
+#: src/packages/shared/src/workflows/option-picker.tsx
 msgid "Clear the selection"
 msgstr "Auswahl aufheben"
 
@@ -2072,6 +2080,7 @@ msgstr "erledigt"
 
 #: src/packages/shared/src/articles/scene-graph.tsx
 #: src/packages/shared/src/sessions/session-date-picker.tsx
+#: src/packages/shared/src/workflows/option-picker.tsx
 msgid "Done"
 msgstr "Fertig"
 
@@ -3045,8 +3054,13 @@ msgstr "Längen und Gewichte in Regeltexten werden für die Anzeige umgerechnet.
 #: src/packages/shared/src/character-sheet/widgets/value-popover.tsx
 #: src/packages/shared/src/session-run/fight-group.tsx
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
+#: src/packages/shared/src/workflows/option-more.tsx
 msgid "Less"
 msgstr "Weniger"
+
+#: src/packages/shared/src/workflows/option-more.tsx
+msgid "Less: {label}"
+msgstr "Weniger: {label}"
 
 #: src/packages/shared/src/preferences/use-paper-format-options.ts
 msgid "Letter"
@@ -3354,6 +3368,14 @@ msgstr "Monatlich"
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "More"
 msgstr "Mehr"
+
+#: src/packages/shared/src/workflows/option-more.tsx
+msgid "More about it"
+msgstr "Mehr dazu"
+
+#: src/packages/shared/src/workflows/option-more.tsx
+msgid "More about it: {label}"
+msgstr "Mehr dazu: {label}"
 
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "More dates"
@@ -3950,6 +3972,10 @@ msgstr "Noch niemandem zugewiesen"
 msgid "Not available"
 msgstr "Nicht verfügbar"
 
+#: src/packages/shared/src/workflows/option-picker.tsx
+msgid "Not available ({closedCount})"
+msgstr "Nicht verfügbar ({closedCount})"
+
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "Not available any more, or in a locked book: {who}."
 msgstr "Nicht mehr verfügbar oder in einem gesperrten Buch: {who}."
@@ -4059,7 +4085,7 @@ msgstr "Noch nichts ausgewählt"
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/lists/list-target-filter.tsx
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
-#: src/packages/shared/src/workflows/searchable-list.tsx
+#: src/packages/shared/src/workflows/option-picker.tsx
 msgid "Nothing found"
 msgstr "Nichts gefunden"
 
@@ -4569,10 +4595,6 @@ msgstr "Person"
 #: src/packages/shared/src/sessions/session-date-picker.tsx
 msgid "Pick a date"
 msgstr "Termin wählen"
-
-#: src/packages/shared/src/workflows/choices/table-choice.tsx
-msgid "Pick a result"
-msgstr "Ergebnis wählen"
 
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Pick a scene"
@@ -5485,7 +5507,7 @@ msgstr "Wert {score}"
 
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
-#: src/packages/shared/src/workflows/searchable-list.tsx
+#: src/packages/shared/src/workflows/option-picker.tsx
 msgid "Search"
 msgstr "Suchen"
 
@@ -5528,7 +5550,7 @@ msgstr "Begegnungen suchen"
 msgid "Search entries"
 msgstr "Einträge durchsuchen"
 
-#: src/packages/shared/src/workflows/searchable-list.tsx
+#: src/packages/shared/src/workflows/option-picker.tsx
 msgid "Search in {label}"
 msgstr "In {label} suchen"
 
@@ -6216,6 +6238,10 @@ msgstr "Die freien Regeln aller Regelsysteme. Andere Bücher findest du in den K
 msgid "The free rules of every rule system. You find the content of books in the campaigns that unlock them."
 msgstr "Die freien Regeln aller Regelsysteme. Inhalte aus Büchern findest du in den Kampagnen, die sie freischalten."
 
+#: src/packages/shared/src/workflows/option-picker.tsx
+msgid "the game master"
+msgstr "die Spielleitung"
+
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "The group reads your changes as soon as you save."
 msgstr "Die Gruppe liest deine Änderungen, sobald du speicherst."
@@ -6258,6 +6284,10 @@ msgstr "Die Optionen konnten nicht geladen werden"
 #: src/packages/shared/src/characters/transfer-character-dialog.tsx
 msgid "The other campaign gets an active copy that remembers where it came from. This character stays as it is."
 msgstr "Die andere Kampagne erhält eine aktive Kopie, die sich ihre Herkunft merkt. Dieser Charakter bleibt, wie er ist."
+
+#: src/packages/shared/src/workflows/option-picker.tsx
+msgid "the owner"
+msgstr "den Besitzer"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 msgid "The parent article in the tree, such as a city or a chapter."
@@ -6734,6 +6764,10 @@ msgstr "Titel"
 #: src/packages/shared/src/app-commands/commands/encounter-commands.tsx
 msgid "Title of the encounter"
 msgstr "Titel der Begegnung"
+
+#: src/packages/shared/src/workflows/option-picker.tsx
+msgid "To swap, remove one first."
+msgstr "Zum Tauschen zuerst eine abwählen."
 
 #. placeholder {0}: campaignName(campaign.name)
 #: src/packages/shared/src/characters/use-character-actions.tsx
@@ -7260,6 +7294,18 @@ msgstr "Ja"
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "You"
 msgstr "Du"
+
+#: src/packages/shared/src/workflows/choices/table-choice.tsx
+msgid "You already have this from {origin}"
+msgstr "Hast du schon durch {origin}"
+
+#: src/packages/shared/src/workflows/option-picker.tsx
+msgid "You already have this from {source}"
+msgstr "Hast du schon durch {source}"
+
+#: src/packages/shared/src/workflows/option-picker.tsx
+msgid "You also get this from {source}"
+msgstr "Bekommst du auch durch {source}"
 
 #: src/packages/shared/src/members/invitation-card.tsx
 msgid "You are already a member. The invitation stays open."

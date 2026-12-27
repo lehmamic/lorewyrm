@@ -39,6 +39,7 @@ function Feature({ shown: { id, entry }, origin, ...props }: FeatureProps) {
       marks={marksOf(id)}
       origin={origin && <EntryOriginText from={origin.from} detail={origin.detail} />}
       text={!isLocked && entry?.description ? measures.text(localize(entry.description)) : null}
+      summary={!isLocked && entry?.summary ? measures.text(localize(entry.summary)) : null}
     >
       {resources.length > 0 && (
         <UsesSlot>

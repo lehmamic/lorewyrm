@@ -26,6 +26,7 @@ function printSections(
     },
     data: { stats: { values: {} }, rolls, hasFailed: false },
     find: (id: string) => pack.entries.find((entry) => entry.id === id) ?? null,
+    isLocked: () => false,
     pack,
     localize: (text: LocalizedText) => text.en ?? '',
     measures: {

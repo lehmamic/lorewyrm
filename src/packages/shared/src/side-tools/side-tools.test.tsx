@@ -12,6 +12,7 @@ import {
   compendiumQueries,
   emberDart,
   entryFixture,
+  frostVeil,
   lockedEntry,
   rulePluginFixture,
 } from '../test/compendium-fixtures';
@@ -266,6 +267,16 @@ describe('compendium tool', () => {
     await user.click(panel.getByRole('button', { name: 'Back' }));
     expect(await panel.findByRole('searchbox', { name: 'Search the compendium' })).toHaveValue('ember');
     expect(params().has('entry')).toBe(false);
+  });
+
+  it('reads the short text as the description of a row, not as its name', async () => {
+    const bare = { ...frostVeil, description: null };
+    open(`${campaign}?tool=compendium`, { entries: [{ ...emberDart, summary: 'A spark.' }, caveToad, bare] });
+    const panel = within(await findCompendium());
+
+    expect(await panel.findByRole('button', { name: /^Ember Dart ?Spell$/ })).toHaveAccessibleDescription('A spark.');
+    expect(panel.getByRole('button', { name: /Cave Toad/ })).toHaveAccessibleDescription(/The toad bites/);
+    expect(panel.getByRole('button', { name: /Frost Veil/ })).not.toHaveAttribute('aria-describedby');
   });
 
   it('keeps a link inside an entry in the tool', async () => {

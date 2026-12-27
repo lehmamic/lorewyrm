@@ -3,6 +3,7 @@ import { Dices } from 'lucide-react';
 
 import { Button, Field, Select } from '@lorewyrm/design-system';
 
+import { optionTextOf } from '../../compendium/short-text';
 import { EntryName } from '../../links/entry-name';
 import { textParts } from '../../links/text-part';
 import { useMeasures } from '../../measures/use-measures';
@@ -38,7 +39,7 @@ export function TableChoice({ choice, choiceKey, selection, state, owned, pack, 
       id: row.result.id,
       label: labelOf(row),
       entryId: find(row.result.id) ? row.result.id : undefined,
-      description: textParts(row.result.description && measures.text(localize(row.result.description))),
+      description: textParts(optionTextOf(row.result, localize, measures.text)),
     })),
     owned,
     picked,

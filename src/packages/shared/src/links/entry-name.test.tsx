@@ -10,6 +10,7 @@ import { TextWidget } from '../character-sheet/widgets/text-widget';
 import type { WidgetProps } from '../character-sheet/widgets/widget-props';
 import { CompendiumPeek } from '../compendium/compendium-peek';
 import { CompendiumPeekContext } from '../compendium/compendium-peek-context';
+import { LootList } from '../loot/loot-list';
 import type { PluginHost } from '../rule-engine/plugin-host';
 import { createRuleEntries, type RuleEntryLoader } from '../rule-engine/rule-entries/create-rule-entries';
 import { RuleEntriesContext } from '../rule-engine/rule-entries/rule-entries-context';
@@ -31,6 +32,7 @@ const pack = {
     packed('x:spell:reed', 'Reed Song', 'A tune of the marsh.'),
     packed('x:spell:hidden', 'Hidden Verse', 'An old text.'),
     packed('x:spell:echo', 'Echo Song', 'Echo Song repeats Reed Song.'),
+    packed('x:spell:ranged', 'Far Song', '**Range:** Far away\n\nA tune over the hills.'),
     { id: 'x:spell:bare', type: 'spell', name: { en: 'Bare Rune' } } as Entry,
     { id: 'x:spell:plain', type: 'spell', name: { en: 'Plain Rune' }, replaces: ['x:spell:old-plain'] } as Entry,
     { ...packed('x:spell:tide', 'Tide Call', 'Calls the water.'), replaces: ['x:spell:former'] },
@@ -147,6 +149,32 @@ describe('EntryName', () => {
     expect(queries()).not.toContain('entrySummaryCompendiumQuery');
   });
 
+  it.each([
+    ['its summary', { summary: 'A spark.', summaryLanguage: 'en' }, 'A spark.'],
+    ['the start of its description without a summary', {}, 'You hurl a mote of fire.'],
+    ['its summary next to facts alone', { description: '**Range** 60 ft', summary: 'A spark.' }, 'A spark.'],
+  ])('shows on the card %s', async (_, texts, shown) => {
+    const { user } = await setUp(name, { entry: { ...emberDart, ...texts } });
+
+    await user.hover(screen.getByRole('button', { name: 'Ember Dart' }));
+
+    expect(await screen.findByText(shown)).toBeInTheDocument();
+    if (shown === 'A spark.') {
+      expect(screen.queryByText(/You hurl/)).not.toBeInTheDocument();
+    }
+  });
+
+  it('shows the same card for an entry in loot', async () => {
+    const { user } = await setUp(
+      <LootList items={[{ key: 'a', entryId: emberDart.id, name: 'Ember Dart', text: null, rarity: null }]} />,
+      { entry: { ...emberDart, summary: 'A spark.' } },
+    );
+
+    await user.hover(screen.getByRole('button', { name: 'Ember Dart' }));
+
+    expect(await screen.findByText('A spark.')).toBeInTheDocument();
+  });
+
   it('shows only the name of a closed entry', async () => {
     const { user } = await setUp(<EntryName entryId={closed.id}>Hidden Verse</EntryName>, {
       entry: { ...emberDart, id: closed.id, name: 'Hidden Verse', restricted: true },
@@ -164,6 +192,16 @@ describe('EntryName', () => {
     await user.hover(screen.getByRole('button', { name: 'Reed Song' }));
 
     expect(await screen.findByText('A tune of the marsh.')).toBeInTheDocument();
+  });
+
+  it('keeps the facts of an entry that only the pack knows', async () => {
+    const { user } = await setUp(<EntryName entryId="x:spell:ranged">Far Song</EntryName>);
+
+    await user.hover(screen.getByRole('button', { name: 'Far Song' }));
+
+    expect(await screen.findByText('A tune over the hills.')).toBeInTheDocument();
+    expect(screen.getByRole('term')).toHaveTextContent('Range');
+    expect(screen.getByRole('definition')).toHaveTextContent('Far away');
   });
 
   describe('without a text and facets', () => {

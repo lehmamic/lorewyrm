@@ -673,6 +673,7 @@ export interface Entry {
   type: Slug;
   name: LocalizedText;
   description?: LocalizedText;
+  summary?: ShortText;
   tags?: Slug[];
   params?: EntryParams;
   capacity?: Capacity;
@@ -701,6 +702,15 @@ export interface Entry {
    * Version of the entry shape. Missing means 1.
    */
   schemaVersion?: number;
+}
+/**
+ * A short text per locale, such as a name. English is required.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ShortText".
+ */
+export interface ShortText {
+  [k: string]: string;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -797,6 +807,7 @@ export interface ChoiceOption {
   id: Slug;
   label?: LocalizedText;
   description?: LocalizedText;
+  summary?: ShortText;
   grants?: Grant[];
 }
 /**
@@ -965,6 +976,7 @@ export interface EntryVariant {
   source: Slug;
   name?: LocalizedText;
   description: LocalizedText;
+  summary?: ShortText;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -1196,15 +1208,6 @@ export interface ItemState {
   single?: Explanation;
 }
 /**
- * A short text per locale, such as a name. English is required.
- *
- * This interface was referenced by `SystemApiV1`'s JSON-Schema
- * via the `definition` "ShortText".
- */
-export interface ShortText {
-  [k: string]: string;
-}
-/**
  * A short explanation per locale. English is required.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -1316,6 +1319,10 @@ export interface PrintPart {
    */
   tags?: Slug[];
   prefix?: LocalizedText1;
+  /**
+   * Kind entries: prints the short text after the name of an entry. Since API 1.35.
+   */
+  summaries?: boolean;
   /**
    * Kind entries: also lists the traits that the description of the entry names in bold italics.
    */

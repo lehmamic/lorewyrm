@@ -18,7 +18,7 @@ export type PackageComparison = {
 
 const sectionType = 'book section';
 const pluginPartType = 'plugin part';
-const nestedFields = ['name', 'description', 'data', 'title', 'text'];
+const nestedFields = ['name', 'description', 'summary', 'data', 'title', 'text'];
 
 function canonical(value: unknown): unknown {
   if (Array.isArray(value)) {

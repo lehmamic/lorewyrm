@@ -266,6 +266,46 @@ public sealed class ImportContentPackTests
         Assert.Equal(ImportStatus.Imported, (await Import(pack)).Status);
     }
 
+    [Fact]
+    public async Task AMissingGermanSummaryIsRejectedUnlessMarkedAsUntranslated()
+    {
+        var pack = Sample();
+        pack["entries"]![0]!["summary"]!.AsObject().Remove("de");
+
+        var rejected = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+        Assert.Contains("summary has no 'de' text", Assert.Single(rejected.Problems), StringComparison.Ordinal);
+
+        pack["entries"]![0]!["untranslated"] = new JsonArray("de");
+        Assert.Equal(ImportStatus.Imported, (await Import(pack)).Status);
+    }
+
+    [Fact]
+    public async Task ASummaryHasAtMost300Characters()
+    {
+        var pack = Sample();
+        var summary = pack["entries"]![0]!["summary"]!.AsObject();
+        summary["en"] = new string('x', 301);
+
+        var rejected = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+        Assert.Contains(rejected.Problems, problem => problem.StartsWith("/entries/0/summary/en:", StringComparison.Ordinal));
+
+        summary["en"] = new string('x', 300);
+        Assert.Equal(ImportStatus.Imported, (await Import(pack)).Status);
+    }
+
+    [Fact]
+    public async Task APackWithoutAnySummaryIsImportedAsBefore()
+    {
+        var pack = Sample();
+        foreach (var entry in pack["entries"]!.AsArray())
+        {
+            entry!.AsObject().Remove("summary");
+        }
+
+        Assert.Equal(ImportStatus.Imported, (await Import(pack)).Status);
+        Assert.All(_context.Compendium.All, entry => Assert.Null(entry.MainLayer.Summary));
+    }
+
     [Theory]
     [InlineData("1.0.0")]
     [InlineData("1.0.0-beta.1")]

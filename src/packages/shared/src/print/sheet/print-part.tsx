@@ -37,7 +37,7 @@ function PartBody({ block, part, content, scale, fit, isPlaced, onFit }: PrintPa
 
   if (items) {
     const density = printDensities[fit.kind === 'measuring' ? 0 : fit.density]!;
-    const isShortened = part.kind === 'text' || part.kind === 'actions';
+    const isShortened = part.kind === 'text' || part.kind === 'actions' || (part.kind === 'entries' && part.summaries);
     const longest = isShortened ? longestText(density, { width: block.width, columns: part.columns, scale }) : null;
     return <PrintList items={items} columns={part.columns} longest={longest} fitting={fitting} />;
   }

@@ -3,9 +3,19 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
+import type { ContentPack, Entry, PluginPack } from '@lorewyrm/plugin-api';
+
 import packageJson from '../package.json' with { type: 'json' };
 import { runCli } from './run-cli.ts';
-import { contentPack, copyOfMausritter, temporaryFolder } from './test/fixtures.ts';
+import {
+  contentPack,
+  copyOfMausritter,
+  copyOfMausritterThatNeedsADescription,
+  editJson,
+  entry,
+  temporaryFolder,
+  writePack,
+} from './test/fixtures.ts';
 
 let log: MockInstance<typeof console.log>;
 let error: MockInstance<typeof console.error>;
@@ -105,6 +115,60 @@ describe('runCli', () => {
     expect(await runCli(['pack', 'validate', contentPack])).toBe(0);
     expect(await runCli(['plugin', 'build', copyOfMausritter()])).toBe(0);
     expect(printed(log)).toMatch(/is valid\.\nbuilt mausritter /);
+  });
+
+  it('warns about entries without texts and still succeeds', async () => {
+    const pack = writePack([
+      entry('test:spell:dim', { description: undefined }),
+      entry('test:spell:dot', { summary: undefined }),
+    ]);
+
+    expect(await runCli(['pack', 'validate', pack])).toBe(0);
+    expect(error.mock.calls.flat()).toEqual([
+      expect.stringContaining('Warning: 1 entry has no description (test:spell:dim). See all with: lorewyrm inspect'),
+      expect.stringContaining('Warning: 1 entry has no summary (test:spell:dot).'),
+    ]);
+
+    error.mockClear();
+    expect(await runCli(['pack', 'validate', writePack([entry('test:spell:dot')])])).toBe(0);
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it('counts every entry of a plugin without texts', async () => {
+    const plugin = copyOfMausritter();
+    const file = join(plugin, 'pack.json');
+    const ids = (JSON.parse(readFileSync(file, 'utf8')) as PluginPack).entries.map(({ id }) => id);
+
+    expect(await runCli(['plugin', 'build', plugin])).toBe(0);
+    expect(printed(error)).toContain(`Warning: ${ids.length} entries have no description`);
+    expect(printed(error)).toContain(`Warning: ${ids.length} entries have no summary`);
+
+    error.mockClear();
+    editJson<PluginPack>(file, ({ entries }) => {
+      for (const item of entries) {
+        item.description = { en: 'Text.', de: 'Text.' };
+        item.summary = { en: 'Short.', de: 'Kurz.' };
+      }
+    });
+    expect(await runCli(['plugin', 'build', plugin])).toBe(0);
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it('takes the texts of the compendium of a plugin before those of its pack.json', async () => {
+    const plugin = copyOfMausritterThatNeedsADescription();
+    const spear = 'mausritter:item:twig-spear';
+    const summarize = (entries: Entry[], isSummarized: (id: string) => boolean) => {
+      for (const item of entries) {
+        item.summary = isSummarized(item.id) ? { en: 'Short.', de: 'Kurz.' } : undefined;
+      }
+    };
+    editJson<PluginPack>(join(plugin, 'pack.json'), ({ entries }) => summarize(entries, () => true));
+    editJson<ContentPack>(join(plugin, 'compendium/mausritter-sample/pack.json'), ({ entries }) =>
+      summarize(entries, (id) => id !== spear),
+    );
+
+    expect(await runCli(['plugin', 'build', plugin])).toBe(0);
+    expect(printed(error)).toContain(`Warning: 1 entry has no summary (${spear})`);
   });
 
   it('writes the report of a package', async () => {

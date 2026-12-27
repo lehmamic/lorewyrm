@@ -17,6 +17,8 @@ type ServedEntry = {
   name: string;
   description: string | null;
   language: string;
+  summary: string | null;
+  summaryLanguage: string | null;
   restricted: boolean;
   removed: boolean;
   sources: { source: string; page: number | null }[];
@@ -44,7 +46,7 @@ const jsonFields = [
 const entriesQuery = `query InspectEntries($systemId: String!, $locale: String!, $after: String) {
   compendiumEntries(systemId: $systemId, locale: $locale, first: 200, after: $after) {
     nodes {
-      id type packId name description language restricted removed sources { source page } tags schemaVersion
+      id type packId name description language summary summaryLanguage restricted removed sources { source page } tags schemaVersion
       ${jsonFields.join(' ')}
     }
     pageInfo { hasNextPage endCursor }
@@ -255,16 +257,18 @@ function toEntry(item: ServedEntry): Entry {
   } as Entry;
 }
 
-function withText(entry: Entry, { name, description, language: actual }: TextIn, language: string): Entry {
+function withText(entry: Entry, text: TextIn, language: string): Entry {
+  const { name, description, language: actual, summary, summaryLanguage } = text;
   return {
     ...entry,
     name: { ...entry.name, [language]: name },
     // Why: the server falls back to another language, which must not count as a translation.
     ...(description ? { description: { ...entry.description, [language]: `${actual}: ${description}` } } : {}),
+    ...(summary ? { summary: { ...entry.summary, [language]: `${summaryLanguage}: ${summary}` } } : {}),
   };
 }
 
-type TextIn = Pick<ServedEntry, 'name' | 'description' | 'language'>;
+type TextIn = Pick<ServedEntry, 'name' | 'description' | 'language' | 'summary' | 'summaryLanguage'>;
 
 function resolved(
   texts: Record<string, string>,
@@ -283,9 +287,16 @@ export function asServed(entry: Entry, { languages, originalLanguage }: PackageP
   return languages.reduce((result, language) => {
     const name = resolved(textsOf(entry.name), language, originalLanguage);
     const description = entry.description && resolved(textsOf(entry.description), language, originalLanguage);
+    const summary = entry.summary && resolved(textsOf(entry.summary), language, originalLanguage);
     return withText(
       result,
-      { name: name.text, description: description?.text ?? null, language: (description ?? name).language },
+      {
+        name: name.text,
+        description: description?.text ?? null,
+        language: (description ?? name).language,
+        summary: summary?.text ?? null,
+        summaryLanguage: summary?.language ?? null,
+      },
       language,
     );
   }, base);

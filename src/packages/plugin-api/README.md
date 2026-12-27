@@ -116,6 +116,20 @@ in `options` fails the check.
 A roll on a `table` that lands on a locked result, or on no row, is stored with its `rolls` and empty `options`. A `validateStep` that requires
 a result must check `options`, not only that the selection exists.
 
+## Short descriptions
+
+Since API `1.35` an entry, a variant and a fixed option take a `summary` next to the `description`: plain text per language, at most 300
+characters. Popovers, lists and print show it. Without one the app shows the shortened beginning of the description, and the page of an entry
+always shows the description.
+
+```json
+{ "id": "dnd-2024:item:echo-lantern", "summary": { "en": "Repeats whispers.", "de": "Wiederholt Geflüster." } }
+```
+
+- It follows the text like the description: a variant shows only its own `summary`, never the one of the entry, and a locked entry shows none.
+- A content pack gives it in every language of the pack, or lists the language in `untranslated`.
+- Name `1.35` in `manifest.json` when your plugin uses `summary` or `summaries` anywhere. An older server refuses the package otherwise with a schema error.
+
 ## Rule options and additions
 
 Both need API `1.21`: name it in `manifest.json`.
@@ -330,6 +344,9 @@ pages than `print.pages`. When a list or table does not fit its block, the app t
 4. A note counts the entries that are only in the digital sheet.
 
 So nothing disappears silently. Spell cards are not part of the sheet, and a long spell keeps its extra cards.
+
+A part of the kind `entries` with `"summaries": true` (API `1.35`) prints the [short description](#short-descriptions) after the name of each
+entry. It is off by default, because the texts take room.
 
 ## Entries in the inventory
 
@@ -813,6 +830,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.34.x` describes API `1.34`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.35.x` describes API `1.35`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

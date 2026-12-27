@@ -22,7 +22,7 @@ import { type InspectedPackage, PackageKind, type PackagePart, textIn } from './
 
 type Problem = InspectedPackage['problems'][number];
 
-const missingText = /: the (name|description) has no \S+ text$/;
+const missingText = /: the (name|description|summary) has no \S+ text$/;
 
 // Why: only the package that is inspected runs code of the plugin, never one it is compared with.
 export type ReadOptions = { withCode?: boolean };

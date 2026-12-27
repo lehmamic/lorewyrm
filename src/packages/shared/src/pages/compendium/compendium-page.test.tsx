@@ -44,6 +44,18 @@ describe('CompendiumPage', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('shows the short text under a name without growing the name of the row controls', async () => {
+    const bare = { ...frostVeil, description: null };
+    renderCompendium('', [{ ...emberDart, summary: 'A spark.' }, caveToad, bare]);
+
+    const rowOf = async (name: string) => (await screen.findByRole('link', { name })).closest('tr')!;
+    expect(within(await rowOf('Ember Dart')).getByText('A spark.')).toBeInTheDocument();
+    expect(within(await rowOf('Ember Dart')).queryByText(/You hurl/)).not.toBeInTheDocument();
+    expect(within(await rowOf('Cave Toad')).getByText(/The toad bites/)).toBeInTheDocument();
+    expect((await rowOf('Frost Veil')).querySelector('p')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Peek at Ember Dart' })).toBeInTheDocument();
+  });
+
   it('names the rarity of an entry in the list and on its page', async () => {
     const user = userEvent.setup();
     const { container } = renderCompendium('', [caveToad, tideRing]);

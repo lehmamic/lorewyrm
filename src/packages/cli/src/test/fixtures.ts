@@ -91,6 +91,7 @@ export function entry(id: string, changes: Partial<Entry> = {}): Entry {
     type,
     name: { en: slug, de: `${slug} (de)` },
     description: { en: 'Text.', de: 'Text.' },
+    summary: { en: 'Short.', de: 'Kurz.' },
     sources: [{ source: 'free' }],
     ...changes,
   };

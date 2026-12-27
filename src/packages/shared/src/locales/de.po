@@ -5683,7 +5683,7 @@ msgstr "Alle anzeigen"
 msgid "Show everyone to assign this book to a person."
 msgstr "Zeige alle an, um dieses Buch einer Person zuzuweisen."
 
-#: src/packages/shared/src/features/feature-row.tsx
+#: src/packages/shared/src/features/summarized-text.tsx
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "Show less"
 msgstr "Weniger anzeigen"
@@ -5692,7 +5692,7 @@ msgstr "Weniger anzeigen"
 msgid "Show message"
 msgstr "Meldung zeigen"
 
-#: src/packages/shared/src/features/feature-row.tsx
+#: src/packages/shared/src/features/summarized-text.tsx
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "Show more"
 msgstr "Mehr anzeigen"

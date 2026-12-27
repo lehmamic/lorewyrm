@@ -9,6 +9,8 @@ public sealed record CompendiumEntryResponse(
     string Name,
     string? Description,
     string Language,
+    string? Summary,
+    string? SummaryLanguage,
     bool Restricted,
     bool Removed,
     string? TextSource,

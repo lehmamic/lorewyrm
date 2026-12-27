@@ -12,6 +12,7 @@ export const GapKind = {
   Unreachable: 'unreachable' as GapKind,
   Untranslated: 'untranslated' as GapKind,
   MissingDescription: 'missing-description' as GapKind,
+  MissingSummary: 'missing-summary' as GapKind,
 };
 export type GapKind =
   | 'invalid'
@@ -21,7 +22,8 @@ export type GapKind =
   | 'no-members'
   | 'unreachable'
   | 'untranslated'
-  | 'missing-description';
+  | 'missing-description'
+  | 'missing-summary';
 
 export type Gap = { kind: GapKind; isHint: boolean; entryId?: string; message: string };
 
@@ -34,11 +36,12 @@ export const gapTitles: Record<GapKind, string> = {
   unreachable: 'Never granted or offered',
   untranslated: 'Untranslated on purpose',
   'missing-description': 'No description',
+  'missing-summary': 'No short description',
 };
 
 const idPattern = /^[a-z0-9-]+:[a-z0-9-]+:[a-z0-9-]+$/;
 const entryLink = /\]\(\s*<?entry:([^)\s>]+)/g;
-const textFields = ['id', 'name', 'description', 'variants', 'sources'];
+const textFields = ['id', 'name', 'description', 'summary', 'variants', 'sources'];
 
 function strings(value: unknown): string[] {
   if (typeof value === 'string') {
@@ -124,6 +127,7 @@ function translationGaps(entry: Entry, languages: string[]): Gap[] {
     const missing = [
       ...(textsOf(entry.name)[language] ? [] : ['name']),
       ...(entry.description && !textsOf(entry.description)[language] ? ['description'] : []),
+      ...(entry.summary && !textsOf(entry.summary)[language] ? ['summary'] : []),
     ];
     if (missing.length > 0) {
       const isOnPurpose = entry.untranslated?.includes(language) ?? false;
@@ -137,6 +141,9 @@ function translationGaps(entry: Entry, languages: string[]): Gap[] {
   }
   if (!entry.description) {
     gaps.push({ kind: GapKind.MissingDescription, isHint: true, entryId: entry.id, message: 'no description' });
+  }
+  if (!entry.summary) {
+    gaps.push({ kind: GapKind.MissingSummary, isHint: true, entryId: entry.id, message: 'no summary' });
   }
   return gaps;
 }

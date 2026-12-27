@@ -176,6 +176,7 @@
         "type": { "$ref": "#/$defs/Slug" },
         "name": { "$ref": "#/$defs/LocalizedText" },
         "description": { "$ref": "#/$defs/LocalizedText" },
+        "summary": { "$ref": "#/$defs/ShortText" },
         "tags": { "type": "array", "items": { "$ref": "#/$defs/Slug" }, "uniqueItems": true },
         "params": { "$ref": "#/$defs/EntryParams" },
         "capacity": { "$ref": "#/$defs/Capacity" },
@@ -226,7 +227,8 @@
       "properties": {
         "source": { "$ref": "#/$defs/Slug" },
         "name": { "$ref": "#/$defs/LocalizedText" },
-        "description": { "$ref": "#/$defs/LocalizedText" }
+        "description": { "$ref": "#/$defs/LocalizedText" },
+        "summary": { "$ref": "#/$defs/ShortText" }
       }
     },
     "EntryImage": {
@@ -561,6 +563,7 @@
         "id": { "$ref": "#/$defs/Slug" },
         "label": { "$ref": "#/$defs/LocalizedText" },
         "description": { "$ref": "#/$defs/LocalizedText" },
+        "summary": { "$ref": "#/$defs/ShortText" },
         "grants": { "type": "array", "items": { "$ref": "#/$defs/Grant" } }
       }
     },
@@ -2108,6 +2111,10 @@
         "prefix": {
           "$ref": "#/$defs/LocalizedText",
           "description": "Kind entries: a first entry that every character has."
+        },
+        "summaries": {
+          "description": "Kind entries: prints the short text after the name of an entry. Since API 1.35.",
+          "type": "boolean"
         },
         "traits": {
           "description": "Kind entries: also lists the traits that the description of the entry names in bold italics.",

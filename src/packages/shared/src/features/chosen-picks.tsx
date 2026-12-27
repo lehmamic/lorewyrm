@@ -3,9 +3,10 @@ import type { ReactNode } from 'react';
 
 import { EntryName } from '../links/entry-name';
 import { PluginText } from '../links/plugin-text';
-import { PickBlock, PickHead, PickItem, PickList, PickName, PickText } from './feature-row.styled';
+import { PickBlock, PickDetail, PickHead, PickItem, PickList, PickName, PickText } from './feature-row.styled';
+import { SummarizedText } from './summarized-text';
 
-export type ShownOption = { id: string; label: string; description: string | null };
+export type ShownOption = { id: string; label: string; summary: string | null; description: string | null };
 
 export type ShownPickedEntry = { id: string; name: string; marks?: ReactNode };
 
@@ -42,13 +43,23 @@ export function ChosenPicks({
       {!hidesPicks && isEmpty && (emptyMark || <PickText>{t`Nothing chosen`}</PickText>)}
       {!hidesPicks && !isEmpty && (
         <PickList aria-label={name}>
-          {options.map(({ id, label, description }) => (
+          {options.map(({ id, label, summary, description }) => (
             <PickItem key={id}>
               <span>{label}</span>
-              {description && (
-                <PickText>
-                  <PluginText self={selfId}>{description}</PluginText>
-                </PickText>
+              {summary ? (
+                <PickDetail>
+                  <SummarizedText
+                    self={selfId}
+                    summary={summary}
+                    text={description && <PluginText self={selfId}>{description}</PluginText>}
+                  />
+                </PickDetail>
+              ) : (
+                description && (
+                  <PickText>
+                    <PluginText self={selfId}>{description}</PluginText>
+                  </PickText>
+                )
               )}
             </PickItem>
           ))}

@@ -32,7 +32,7 @@ export function useEntryTarget(entryId: string, children: ReactNode): LinkTarget
     id: entryId,
     name: entry ? localize(entry.name) : (listed?.name ?? (typeof children === 'string' ? children : '')),
     aliases: [],
-    category: entry?.type ?? listed?.category ?? null,
+    category: entry?.type ?? listed?.category ?? entryId.split(':')[1] ?? null,
     isCampaignArticle: false,
   };
 }

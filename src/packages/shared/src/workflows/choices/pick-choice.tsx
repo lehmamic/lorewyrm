@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Button, ButtonVariant, Checkbox, ControlSize } from '@lorewyrm/design-system';
 import { type ChoiceOption, countRange } from '@lorewyrm/plugin-api';
 
+import { optionTextOf } from '../../compendium/short-text';
 import { partsText, textParts } from '../../links/text-part';
 import { TextParts } from '../../links/text-parts';
 import { useMeasures } from '../../measures/use-measures';
@@ -59,7 +60,7 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
     const options = choice.options.map((option) => {
       const label = option.label ? measures.text(localize(option.label)) : option.id;
       const contents = optionContents(option, find, localize);
-      const own = option.description && measures.text(localize(option.description));
+      const own = optionTextOf(option, localize, measures.text);
       const isNamedByContents = partsText(contents) === label;
       const [entry, ...others] = contents.filter((part) => part.kind === 'entry');
       const entryId = isNamedByContents && others.length === 0 ? entry?.entryId : undefined;
@@ -74,7 +75,7 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
     return { options, status: OfferStatus.Ready, retry: offered.retry };
   }
   const open = offered.items.map((found) => ({
-    ...toStepOption(found, describe(found.entry.id), imageOf(found.image), localize),
+    ...toStepOption(found, describe(found.entry.id), imageOf(found.image), localize, measures.text),
     roll: rollOf(sheet, found.entry.id),
   }));
   const gone = picked

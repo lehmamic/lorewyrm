@@ -623,6 +623,10 @@
                 "description": {
                   "en": "One long note: flames in sight.",
                   "de": "Ein langer Ton: Flammen in Sicht."
+                },
+                "summary": {
+                  "en": "Flames in sight.",
+                  "de": "Flammen in Sicht."
                 }
               },
               {
@@ -704,6 +708,10 @@
                 "description": {
                   "en": "One long note: flames in sight.",
                   "de": "Ein langer Ton: Flammen in Sicht."
+                },
+                "summary": {
+                  "en": "Flames in sight.",
+                  "de": "Flammen in Sicht."
                 }
               },
               {

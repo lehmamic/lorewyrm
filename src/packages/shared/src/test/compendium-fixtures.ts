@@ -10,6 +10,8 @@ export function entryFixture(overrides: Partial<Record<string, unknown>> = {}) {
     name: 'Ember Dart',
     description: 'You hurl a mote of fire.' as string | null,
     language: 'en',
+    summary: null as string | null,
+    summaryLanguage: null as string | null,
     restricted: false,
     removed: false,
     textSource: 'sample-srd' as string | null,

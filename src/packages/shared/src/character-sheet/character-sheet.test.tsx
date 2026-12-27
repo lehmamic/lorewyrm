@@ -305,6 +305,30 @@ describe('CharacterSheet', () => {
     expect(screen.queryByText(/Fuß/)).not.toBeInTheDocument();
   });
 
+  it('shows the summaries of a feature and of its chosen options, and the rest on demand', async () => {
+    const user = userEvent.setup();
+    const bundle = withFields(testBundleWithPackEntries('cinder-watch'), [
+      { id: 'features', widget: 'entries', bind: 'entries.feature', label: { en: 'Features' } },
+    ]);
+    const character: CharacterDraft = {
+      systemId: 'cinder-watch',
+      values: {},
+      choices: {},
+      entries: [{ id: 'cinder-watch:feature:practised-hands' }],
+    };
+    renderSheet(bundle, character);
+
+    const summary = await screen.findByText('Your drilled tools hit harder and show their trick.');
+    const card = within(summary.closest('li')!);
+    expect(card.queryByText(/two tools better/)).not.toBeInTheDocument();
+
+    card.getByRole('button', { name: 'Show more' }).focus();
+    await user.keyboard('{Enter}');
+
+    expect(card.getByText(/two tools better/)).toBeInTheDocument();
+    expect(card.getByRole('button', { name: 'Show less' })).toHaveAttribute('aria-expanded', 'true');
+  });
+
   it('shows the measures of a section text in metric units', async () => {
     const bundle = testBundle('mausritter');
     const [first, ...others] = bundle.pack.sheet!.sections;

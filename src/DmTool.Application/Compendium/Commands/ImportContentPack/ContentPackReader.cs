@@ -187,7 +187,8 @@ internal sealed class ContentPackReader
             var untranslated = Strings(element, "untranslated");
             var name = Text(element.GetProperty("name"));
             var description = Optional(element, "description") is { } text ? Text(text) : null;
-            CheckLanguages(id, name, description, languages.Except(untranslated, StringComparer.Ordinal));
+            var summary = Optional(element, "summary") is { } brief ? Text(brief) : null;
+            CheckLanguages(id, name, description, summary, languages.Except(untranslated, StringComparer.Ordinal));
 
             var entrySources = ReadEntrySources(id, element, sources);
             var variants = ReadVariants(id, element, sources);
@@ -239,6 +240,7 @@ internal sealed class ContentPackReader
                     ]),
                     RemovedAt: null)
                 {
+                    Summary = summary,
                     Replaces = [.. Strings(element, "replaces").Select(CompendiumEntryId.From)],
                 };
                 result.Add(new CompendiumEntry(entryId, [layer]));
@@ -252,7 +254,8 @@ internal sealed class ContentPackReader
         return result;
     }
 
-    private void CheckLanguages(string id, LocalizedText name, LocalizedText? description, IEnumerable<string> required)
+    private void CheckLanguages(
+        string id, LocalizedText name, LocalizedText? description, LocalizedText? summary, IEnumerable<string> required)
     {
         foreach (var language in required)
         {
@@ -264,6 +267,11 @@ internal sealed class ContentPackReader
             if (description is not null && !description.Has(language))
             {
                 _problems.Add($"{id}: the description has no '{language}' text (add it or list the language in untranslated)");
+            }
+
+            if (summary is not null && !summary.Has(language))
+            {
+                _problems.Add($"{id}: the summary has no '{language}' text (add it or list the language in untranslated)");
             }
         }
     }
@@ -305,7 +313,8 @@ internal sealed class ContentPackReader
                     source.Id,
                     source.Kind,
                     Optional(item, "name") is { } name ? Text(name) : null,
-                    Text(item.GetProperty("description"))));
+                    Text(item.GetProperty("description")),
+                    Optional(item, "summary") is { } summary ? Text(summary) : null));
             }
         }
 

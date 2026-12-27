@@ -22,6 +22,15 @@ public sealed class EntryTextsTests
                 ])));
 
     [Fact]
+    public void HasTheSummaries() =>
+        Assert.Equal(
+            ["Ember", "Book text.", "Buchtext.", "Old text.", "short", "Kurz.", "Old short."],
+            Texts(Layer(
+                name: Text("Ember"),
+                summary: Text("short", "Kurz."),
+                variants: [new EntryVariant("old-book", SourceKind.Book, null, Text("Old text."), Text("Old short."))])));
+
+    [Fact]
     public void HasTheStringsOfTagsAndRulesWithoutIdentifiers() =>
         Assert.Equal(
             ["Ember", "Book text.", "Buchtext.", "Fire magic", "60 ft", "Pick a flame", "2d6"],

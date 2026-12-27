@@ -28,7 +28,8 @@ public static class CompendiumEntryFactory
         Instant? removedAt = null,
         IReadOnlyList<EntryFacet>? facets = null,
         IReadOnlyList<string>? untranslated = null,
-        string data = """{"level":0}""") =>
+        string data = """{"level":0}""",
+        LocalizedText? summary = null) =>
         new(
             CompendiumEntryId.From(id),
             [
@@ -45,7 +46,8 @@ public static class CompendiumEntryFactory
                     removedAt,
                     facets,
                     untranslated,
-                    data),
+                    data,
+                    summary: summary),
             ]);
 
     public static CompendiumEntry Layered(string id, params EntryLayer[] layers) => new(CompendiumEntryId.From(id), layers);
@@ -66,7 +68,8 @@ public static class CompendiumEntryFactory
         string data = """{"level":0}""",
         string? rolls = null,
         PackOrigin origin = PackOrigin.ContentPack,
-        Instant? firstImportedAt = null) =>
+        Instant? firstImportedAt = null,
+        LocalizedText? summary = null) =>
         new(
             ContentPackId.From(pack),
             origin,
@@ -83,7 +86,10 @@ public static class CompendiumEntryFactory
             facets ?? [],
             CompendiumEntry.CurrentSchemaVersion,
             hash,
-            removedAt);
+            removedAt)
+        {
+            Summary = summary,
+        };
 
     public static EntryLayer SrdLayer(
         string pack = "dnd-2024-srd",
@@ -97,7 +103,8 @@ public static class CompendiumEntryFactory
         string data = """{"level":0}""",
         string? rolls = null,
         PackOrigin origin = PackOrigin.Plugin,
-        Instant? firstImportedAt = null) =>
+        Instant? firstImportedAt = null,
+        LocalizedText? summary = null) =>
         Layer(
             pack,
             [new EntrySource(Srd, SourceKind.Srd, null)],
@@ -111,7 +118,8 @@ public static class CompendiumEntryFactory
             data: data,
             rolls: rolls,
             origin: origin,
-            firstImportedAt: firstImportedAt);
+            firstImportedAt: firstImportedAt,
+            summary: summary);
 
     public static EntryImage Image() => new(ImageId.New(), Text("A toad", "Eine Kröte"), null);
 }

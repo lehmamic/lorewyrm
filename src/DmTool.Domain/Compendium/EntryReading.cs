@@ -16,6 +16,8 @@ public sealed record EntryReading(
     EntryImage? Image,
     int SchemaVersion)
 {
+    public LocalizedText? Summary { get; init; }
+
     public RuleSystemId SystemId => Id.SystemId;
 
     public string Type => Id.Type;

@@ -80,3 +80,12 @@ export const ToolEntryType = styled.span`
   color: var(--text-2);
   font-size: var(--font-size-xs);
 `;
+
+export const ToolEntryText = styled.span`
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--font-size-xs);
+`;

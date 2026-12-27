@@ -1,4 +1,5 @@
 import { PluginText } from '../../links/plugin-text';
+import { useMeasures } from '../../measures/use-measures';
 import { useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';
 import { useRuleEntryImage } from '../../rule-engine/rule-entries/use-rule-entry-image';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
@@ -20,6 +21,7 @@ import type { StepProps } from './step-props';
 export function SelectEntryStep({ step, label, state, options, issues, ...context }: StepProps) {
   const { pack, pluginId, sheet, dispatch } = context;
   const localize = useLocalize();
+  const measures = useMeasures();
   const find = useFindEntry(pack);
   const imageOf = useRuleEntryImage();
   const { character } = state;
@@ -35,7 +37,7 @@ export function SelectEntryStep({ step, label, state, options, issues, ...contex
   const picked = character.entries.map(({ id }) => id);
   const kept = useKeptPicks()(null);
   const items = withoutOwned(
-    open.map((found) => toStepOption(found, describe(found.entry.id), imageOf(found.image), localize)),
+    open.map((found) => toStepOption(found, describe(found.entry.id), imageOf(found.image), localize, measures.text)),
     offer?.owned ?? [],
     picked,
   ).map((option) => optionView({ ...option, group: undefined }, { state: offer, picked, replaces: owned, kept }));

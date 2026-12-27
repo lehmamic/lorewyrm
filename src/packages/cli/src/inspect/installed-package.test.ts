@@ -19,6 +19,7 @@ function served(source: Entry, language: string, changes: Served = {}): Served {
   const texts = (text: unknown) => text as Record<string, string>;
   const isTranslated = Boolean(texts(source.description)[language]);
   const used = isTranslated ? language : 'en';
+  const summaryLanguage = source.summary && (texts(source.summary)[language] ? language : 'en');
   return {
     id: source.id,
     type: source.type,
@@ -26,6 +27,8 @@ function served(source: Entry, language: string, changes: Served = {}): Served {
     name: texts(source.name)[used],
     description: texts(source.description)[used],
     language: used,
+    summary: summaryLanguage ? texts(source.summary)[summaryLanguage] : null,
+    summaryLanguage: summaryLanguage ?? null,
     restricted: false,
     removed: false,
     sources: [{ source: 'free', page: null }],
@@ -126,7 +129,13 @@ describe('compareWithInstalled', () => {
     const gone = entry('test:spell:gone');
     stubServer({
       host: packHost,
-      pages: (locale) => [[served(light, locale, { data: '{"level":2}' }), served(dark, locale), served(gone, locale)]],
+      pages: (locale) => [
+        [
+          served(light, locale, { data: '{"level":2}', ...(locale === 'en' ? { summary: 'Older.' } : {}) }),
+          served(dark, locale),
+          served(gone, locale),
+        ],
+      ],
     });
 
     expect(await compared(inspected)).toMatchObject({
@@ -134,7 +143,7 @@ describe('compareWithInstalled', () => {
       added: [],
       removed: [{ id: 'test:spell:gone' }],
       changed: [
-        { id: 'test:spell:light', fields: ['data.level'] },
+        { id: 'test:spell:light', fields: ['data.level', 'summary.en'] },
         { id: 'test:spell:dark', fields: ['name.de', 'description.de'] },
       ],
     });

@@ -53,8 +53,8 @@ export function useAnsweredOptionDescriptions(pluginId: string, ids: readonly st
 export function useOptionDescriptions(
   pluginId: string,
   ids: readonly string[],
-): (id: string) => OptionDescription | undefined {
+): (id: string) => OptionDescription | null {
   const descriptions = useAnsweredOptionDescriptions(pluginId, ids);
 
-  return (id) => descriptions?.[id];
+  return (id) => descriptions && (descriptions[id] ?? {});
 }

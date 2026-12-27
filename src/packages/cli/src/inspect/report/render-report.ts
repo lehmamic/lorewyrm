@@ -327,7 +327,8 @@ function entryRow(
   const others = Object.entries(names).filter(([language, name]) => language !== 'en' && name !== names['en']);
   const search = [entry.id, ...Object.values(names), ...(entry.sources ?? []).map(({ source }) => source)].join(' ');
   const incomplete = (language: string) =>
-    !names[language] || (entry.description !== undefined && !textsOf(entry.description)[language]);
+    !names[language] ||
+    [entry.description, entry.summary].some((text) => text !== undefined && !textsOf(text)[language]);
   const isTranslationGap = ({ kind }: Gap) => kind === 'missing-translation' || kind === 'untranslated';
 
   return html`<tr${isFirst && html` id="${anchorOf(entry.id)}"`} data-text="${search.toLowerCase()}"${gaps.some((gap) => !gap.isHint) && trusted(' data-gaps')}>

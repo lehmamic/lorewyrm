@@ -23,6 +23,8 @@ public sealed record EntryLayer(
 {
     public IReadOnlyList<CompendiumEntryId> Replaces { get; init; } = [];
 
+    public LocalizedText? Summary { get; init; }
+
     public bool IsRemoved => RemovedAt is not null || RetiredAt is not null;
 
     public EntrySource PrimarySource => Sources[0];
@@ -32,6 +34,6 @@ public sealed record EntryLayer(
             .Concat(Variants.Select(variant => (variant.Source, variant.Kind)))
             .Distinct()
             .Select(candidate => Variants.FirstOrDefault(variant => variant.Source == candidate.Source) is { } variant
-                ? new EntryView(this, candidate.Source, candidate.Kind, variant.Name ?? Name, variant.Description)
-                : new EntryView(this, candidate.Source, candidate.Kind, Name, Description));
+                ? new EntryView(this, candidate.Source, candidate.Kind, variant.Name ?? Name, variant.Description, variant.Summary)
+                : new EntryView(this, candidate.Source, candidate.Kind, Name, Description, Summary));
 }

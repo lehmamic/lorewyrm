@@ -8,20 +8,22 @@ import { ExpandableClip, ExpandableRoot } from './expandable.styled';
 export type ExpandableProps = {
   moreLabel: string;
   lessLabel: string;
+  preview?: ReactNode;
   children: ReactNode;
 };
 
-export function Expandable({ moreLabel, lessLabel, children }: ExpandableProps) {
+export function Expandable({ moreLabel, lessLabel, preview, children }: ExpandableProps) {
   const clipId = useId();
   const clipRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isClipped, setIsClipped] = useState(false);
+  const hasPreview = preview !== undefined;
 
   useEffect(() => {
     const clip = clipRef.current;
     const content = contentRef.current;
-    if (isOpen || !clip || !content) {
+    if (isOpen || hasPreview || !clip || !content) {
       return;
     }
     const measure = () => setIsClipped(clip.scrollHeight > clip.clientHeight + 1);
@@ -29,14 +31,19 @@ export function Expandable({ moreLabel, lessLabel, children }: ExpandableProps) 
     const observer = new ResizeObserver(measure);
     observer.observe(content);
     return () => observer.disconnect();
-  }, [isOpen]);
+  }, [isOpen, hasPreview]);
 
   return (
     <ExpandableRoot>
-      <ExpandableClip ref={clipRef} id={clipId} $isOpen={isOpen} $isFaded={isClipped && !isOpen}>
-        <div ref={contentRef}>{children}</div>
+      <ExpandableClip
+        ref={clipRef}
+        id={clipId}
+        $isOpen={isOpen || hasPreview}
+        $isFaded={isClipped && !isOpen && !hasPreview}
+      >
+        <div ref={contentRef}>{hasPreview && !isOpen ? preview : children}</div>
       </ExpandableClip>
-      {(isClipped || isOpen) && (
+      {(hasPreview || isClipped || isOpen) && (
         <Button
           variant={ButtonVariant.Ghost}
           size={ControlSize.Small}

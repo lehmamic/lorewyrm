@@ -40,6 +40,25 @@ describe('createLocalRuleEntries', () => {
     expect(found['demo:class:french']).toMatchObject({ name: { de: 'Français' } });
   });
 
+  it('gives a variant without a summary none, not the one of the entry', async () => {
+    const entries = entriesOf([
+      {
+        originalLanguage: 'en',
+        entries: [
+          entry('demo:class:open', {
+            summary: { en: 'Book short text' },
+            sources: [{ source: 'open-rules' }],
+            variants: [{ source: 'open-rules', description: { en: 'Open text' } }],
+          }),
+        ],
+      },
+    ]);
+
+    const found = await entries.resolve(['demo:class:open']);
+
+    expect(found['demo:class:open']!.summary).toBeUndefined();
+  });
+
   it('takes the variant of the primary source', async () => {
     const entries = entriesOf([
       {

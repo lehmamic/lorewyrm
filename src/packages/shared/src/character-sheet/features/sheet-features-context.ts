@@ -32,6 +32,10 @@ const SheetFeaturesContext = createContext<SheetFeatures>({
 
 export const SheetFeaturesProvider = SheetFeaturesContext.Provider;
 
+export function levelBelow(level: SheetSectionLevel) {
+  return (level + 1) as 3 | 4 | 5 | 6;
+}
+
 export function useSheetFeatures(): SheetFeatures {
   return useContext(SheetFeaturesContext);
 }

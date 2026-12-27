@@ -51,14 +51,11 @@ export async function openPage(browser: Browser, settings: PageSettings, initial
   const send = <T>(method: string, params: object = {}) => browser.send<T>(method, params, sessionId);
   let width = initialWidth;
 
+  const resize = (height: number) =>
+    send('Emulation.setDeviceMetricsOverride', { width: widths[width], height, deviceScaleFactor: 1, mobile: false });
   const setWidth = async (next: Width) => {
     width = next;
-    await send('Emulation.setDeviceMetricsOverride', {
-      width: widths[next],
-      height: viewportHeight,
-      deviceScaleFactor: 1,
-      mobile: false,
-    });
+    await resize(viewportHeight);
   };
   await setWidth(width);
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
@@ -118,11 +115,19 @@ export async function openPage(browser: Browser, settings: PageSettings, initial
     if (height > maxHeight) {
       throw new Error(`${name} would be ${height} pixels high, Chrome takes no picture higher than ${maxHeight}.`);
     }
+    // Why: a bar that sticks to the edge of a lower window would cover the middle of the picture. A dialog keeps its window.
+    const isDialogOpen = await evaluate<boolean>("document.querySelector('[role=dialog], [role=alertdialog]') !== null");
+    if (!isDialogOpen) {
+      await resize(Math.max(height, viewportHeight));
+    }
     const { data } = await send<{ data: string }>('Page.captureScreenshot', {
       format: 'png',
       captureBeyondViewport: true,
       clip: { x: 0, y: 0, width: widths[width], height, scale: 1 },
     });
+    if (!isDialogOpen) {
+      await resize(viewportHeight);
+    }
     return Buffer.from(data, 'base64');
   };
 

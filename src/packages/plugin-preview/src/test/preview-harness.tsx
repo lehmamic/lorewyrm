@@ -47,15 +47,17 @@ export function character(id: string, draft: CharacterDraft, fromVersion: string
   return { id, label: `Character ${id}`, draft, fromVersion };
 }
 
+// Why: a test overrides single calls of another host, which must see the plugins that this one loaded.
+const fake = createFakeHost();
+
 // Why: jsdom has no worker.
 export function nodePluginHost(overrides: Partial<PluginHost> = {}): PluginHost {
-  const host = createFakeHost();
   const call = <T,>(pluginId: string, operation: PluginOperation, input: unknown, seed = 0, locale = 'en') =>
-    Promise.resolve().then(() => host.call(pluginId.split('@')[0]!, operation, input, { seed, locale }) as T);
+    Promise.resolve().then(() => fake.call(pluginId.split('@')[0]!, operation, input, { seed, locale }) as T);
   const unused = () => Promise.reject(new Error('not part of the character sheet'));
 
   return {
-    load: (bundle: PluginBundle) => Promise.resolve().then(() => host.load(bundle)),
+    load: (bundle: PluginBundle) => Promise.resolve().then(() => fake.load(bundle)),
     deriveStats: (pluginId, draft, options) => call(pluginId, 'deriveStats', draft, 0, options?.locale),
     resolveRoll: (pluginId, request, seed, options) => call(pluginId, 'resolveRoll', request, seed, options?.locale),
     describeRolls: (pluginId, request, options) => call(pluginId, 'describeRolls', request, 0, options?.locale),
@@ -63,8 +65,8 @@ export function nodePluginHost(overrides: Partial<PluginHost> = {}): PluginHost 
     describeOptions: unused,
     validateChoices: unused,
     difficulty: unused,
-    options: unused,
-    validateStep: unused,
+    options: (pluginId, request, options) => call(pluginId, 'options', request, 0, options?.locale),
+    validateStep: (pluginId, request, options) => call(pluginId, 'validateStep', request, 0, options?.locale),
     readStatblock: unused,
     describeStatblock: unused,
     dispose: () => undefined,

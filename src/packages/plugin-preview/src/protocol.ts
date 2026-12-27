@@ -1,11 +1,25 @@
 import type { CharacterDraft, Entry, PluginBundle } from '@lorewyrm/plugin-api';
 
+// A character in an open workflow: what output() answers then, and what --character can read.
+export type PreviewDraftFile = {
+  workflow: string;
+  // Missing for the first step.
+  step?: string;
+  name?: string;
+  // The draft of the workflow.
+  character: CharacterDraft;
+  // The character before the workflow, missing while it is created.
+  finished?: CharacterDraft;
+};
+
 export type PreviewCharacter = {
   // Stable for the same plugin folder, part of the address and of file names.
   id: string;
   label: string;
   // Replaced entry ids are already renamed (withoutReplacedIds).
   draft: CharacterDraft;
+  // Set for a draft file: draft is then its character, and the page resumes this workflow.
+  open?: Omit<PreviewDraftFile, 'character'>;
   // When set, the page migrates the draft from this version before it shows it.
   fromVersion: string | null;
 };
@@ -40,12 +54,15 @@ export type PreviewEvent = { kind: 'changed' };
 export type PreviewProblemsPath = '/problems';
 
 // language is 'de' or 'en', tab is missing for the first tab.
+// workflow opens a workflow of the character, step one of its steps. The page keeps both in step with what it shows.
 export type PreviewAddressParameters = {
   character: 'character';
   tab: 'tab';
   actions: 'actions';
   entries: 'entries';
   language: 'language';
+  workflow: 'workflow';
+  step: 'step';
   // Hides the bar of the preview, for screenshots.
   picture: 'picture';
 };
@@ -54,10 +71,32 @@ export type PreviewPictureValue = '1';
 
 export type PreviewStartTab = '_start';
 
-export type PreviewReport =
-  { kind: 'loading' } | { kind: 'ready'; tabs: string[] } | { kind: 'failed'; message: string };
+// The value of character for an empty character.
+export type PreviewNewCharacter = '_new';
 
-export type PreviewWindow = { lorewyrmPreview?: PreviewReport };
+export type PreviewWorkflow = { id: string; step: string; steps: { id: string; label: string }[] };
+
+// The visible names of these buttons in the shown language.
+export type PreviewControls = { next: string; back: string; finish: string; choose: string; cancel: string };
+
+export type PreviewReport =
+  | { kind: 'loading' }
+  // tabs is empty while a workflow is open.
+  | { kind: 'ready'; tabs: string[]; workflow: PreviewWorkflow | null; controls: PreviewControls }
+  | { kind: 'failed'; message: string };
+
+export type PreviewView = { language?: 'de' | 'en'; picture?: boolean };
+
+// Nothing here chooses anything, that is what the page is for.
+export type PreviewActions = {
+  // The report is loading until the asked view is shown.
+  show: (view: PreviewView) => void;
+  // The next rolls of a workflow give these totals in order.
+  queueDice: (totals: number[]) => void;
+  output: () => CharacterDraft | PreviewDraftFile;
+};
+
+export type PreviewWindow = { lorewyrmPreview?: PreviewReport; lorewyrmPreviewActions?: PreviewActions };
 
 // Relative to the folder of the built page.
 export type PreviewWorkerFile = 'assets/plugin-worker.js';

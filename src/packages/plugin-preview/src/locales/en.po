@@ -12,8 +12,16 @@ msgid "Actions"
 msgstr "Actions"
 
 #: src/packages/plugin-preview/src/preview-screen.tsx
+msgid "Back"
+msgstr "Back"
+
+#: src/packages/plugin-preview/src/preview-screen.tsx
 msgid "Building the plugin"
 msgstr "Building the plugin"
+
+#: src/packages/plugin-preview/src/preview-screen.tsx
+msgid "Cancel"
+msgstr "Cancel"
 
 #: src/packages/plugin-preview/src/preview-bar.tsx
 msgid "Character"
@@ -27,6 +35,18 @@ msgstr "Character name"
 msgid "Character sheet preview"
 msgstr "Character sheet preview"
 
+#: src/packages/plugin-preview/src/preview-screen.tsx
+msgid "Choose"
+msgstr "Choose"
+
+#: src/packages/plugin-preview/src/preview-bar.tsx
+msgid "Close the workflow"
+msgstr "Close the workflow"
+
+#: src/packages/plugin-preview/src/preview-bar.tsx
+msgid "Create a new character"
+msgstr "Create a new character"
+
 #: src/packages/plugin-preview/src/preview-bar.tsx
 msgid "Dark mode"
 msgstr "Dark mode"
@@ -34,6 +54,10 @@ msgstr "Dark mode"
 #: src/packages/plugin-preview/src/preview-app.tsx
 msgid "Dismiss"
 msgstr "Dismiss"
+
+#: src/packages/plugin-preview/src/preview-screen.tsx
+msgid "Finish"
+msgstr "Finish"
 
 #: src/packages/plugin-preview/src/preview-bar.tsx
 msgid "Language"
@@ -55,6 +79,14 @@ msgstr "Look at the terminal. If the command was started again, open the address
 msgid "Migrating the character"
 msgstr "Migrating the character"
 
+#: src/packages/plugin-preview/src/preview-screen.tsx
+msgid "New character"
+msgstr "New character"
+
+#: src/packages/plugin-preview/src/preview-screen.tsx
+msgid "Next"
+msgstr "Next"
+
 #: src/packages/plugin-preview/src/preview-app.tsx
 msgid "Notifications"
 msgstr "Notifications"
@@ -66,6 +98,10 @@ msgstr "Player"
 #: src/packages/plugin-preview/src/preview-bar.tsx
 msgid "Reset the character"
 msgstr "Reset the character"
+
+#: src/packages/plugin-preview/src/preview-bar.tsx
+msgid "Save as a file"
+msgstr "Save as a file"
 
 #: src/packages/plugin-preview/src/preview-screen.tsx
 msgid "Start the preview with --character <file> to show one."
@@ -87,6 +123,10 @@ msgstr "The plugin failed in {operation}"
 msgid "The preview lost its connection to the command"
 msgstr "The preview lost its connection to the command"
 
+#: src/packages/plugin-preview/src/preview-screen.tsx
+msgid "The queued dice do not fit"
+msgstr "The queued dice do not fit"
+
 #: src/packages/plugin-preview/src/preview-messages.tsx
 msgid "The sheet shows the last good build."
 msgstr "The sheet shows the last good build."
@@ -94,6 +134,10 @@ msgstr "The sheet shows the last good build."
 #: src/packages/plugin-preview/src/preview-screen.tsx
 msgid "There is no character {requested}"
 msgstr "There is no character {requested}"
+
+#: src/packages/plugin-preview/src/preview-screen.tsx
+msgid "This cannot be shown"
+msgstr "This cannot be shown"
 
 #: src/packages/plugin-preview/src/preview-screen.tsx
 msgid "This plugin has no example character"

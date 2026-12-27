@@ -1,31 +1,55 @@
 import { useLingui } from '@lingui/react/macro';
-import { UserRound } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { TriangleAlert, UserRound } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import {
+  Alert,
   AppShell,
   AppShellMain,
   ContentArea,
   EmptyState,
   Heading,
   Spinner,
+  Tone,
   VisuallyHidden,
 } from '@lorewyrm/design-system';
-import { isLocale, useLocale, useUrlState } from '@lorewyrm/shared/character-sheet';
+import type { CharacterPlay } from '@lorewyrm/plugin-api';
+import { isLocale, UrlHistory, useLocale, useUrlState } from '@lorewyrm/shared/character-sheet';
 import type { CreatePluginHost } from '@lorewyrm/shared/rule-engine';
+import { newCharacter } from '@lorewyrm/shared/workflows';
 
 import { sendProblem, useCommandConnection } from './command-connection';
-import { PlayedSheet, type SheetState } from './played-sheet';
+import { closed, outputOf, started } from './played-character';
+import { PlayedSheet } from './played-sheet';
 import { createPluginActivity } from './plugin-activity';
 import { PreviewFrame, RailSpace, SheetPlace, Waiting } from './preview.styled';
-import { pictureValue, previewSchema } from './preview-address';
+import { newCharacterId, pictureValue, previewSchema } from './preview-address';
 import { PreviewBar } from './preview-bar';
+import { createPreviewDice } from './preview-dice';
 import { PreviewMessages } from './preview-messages';
-import type { LoadedPackage, PreviewCharacter } from './protocol';
+import type { LoadedPackage, PreviewCharacter, PreviewView } from './protocol';
+import { saveFile } from './save-file';
+import type { SheetState } from './sheet-state';
 import { useCharacterDraft } from './use-character-draft';
+import { heldOf, usePlayedCharacter } from './use-played-character';
+import { usePreviewActions } from './use-preview-actions';
 import { usePreviewReport } from './use-preview-report';
 
+function useEmptyCharacter(loaded: LoadedPackage | null): PreviewCharacter | null {
+  const { t } = useLingui();
+  const label = t`New character`;
+
+  return useMemo(() => {
+    if (!loaded) {
+      return null;
+    }
+    const { pack, manifest } = loaded.bundle;
+    return { id: newCharacterId, label, draft: newCharacter(pack, manifest.id), fromVersion: null };
+  }, [label, loaded]);
+}
+
 function useShownCharacter(loaded: LoadedPackage | null, requested: string | null, isPicture: boolean) {
+  const empty = useEmptyCharacter(loaded);
   const [pinned, setPinned] = useState<string | null>(null);
   const characters = loaded?.characters ?? [];
   const find = (id: string | null) => characters.find((character) => character.id === id);
@@ -35,10 +59,13 @@ function useShownCharacter(loaded: LoadedPackage | null, requested: string | nul
   if (fallback && fallback.id !== pinned) {
     setPinned(fallback.id);
   }
-  const found = find(requested);
+  const found = requested === newCharacterId ? (empty ?? undefined) : find(requested);
   const isUnknown = isPicture && requested !== null && loaded !== null && !found;
 
-  return { characters, character: isUnknown ? null : (found ?? fallback), isUnknown };
+  const character = isUnknown ? null : (found ?? fallback);
+  const offered = character && character === empty ? [...characters, empty] : characters;
+
+  return { characters: offered, character, isUnknown };
 }
 
 export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePluginHost }) {
@@ -74,8 +101,40 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
   const { characters, character, isUnknown } = useShownCharacter(loaded, address.character, isPicture);
   const shownDraft = useCharacterDraft({ loaded, character, locale, createHost });
   const problems = allProblems.filter(({ revision }) => revision === loaded?.revision);
-  const viewOf = (build: LoadedPackage | null) => `${build?.revision} ${character?.id} ${locale} ${resets}`;
+  const source = useMemo(
+    () => (character && shownDraft ? { ...character, draft: shownDraft.draft } : null),
+    [character, shownDraft],
+  );
+  const key = `${character?.id} ${resets}`;
+  const requested = { workflow: address.workflow, step: address.step };
+  const {
+    played,
+    change: changePlayed,
+    begin,
+    requestedStep,
+    failure: beginningFailure,
+  } = usePlayedCharacter({ key, loaded: shownDraft?.loaded ?? null, source, requested });
+  const openWorkflow = played?.open?.workflow ?? null;
+  const openStep = played?.open?.step || null;
+  const playedValues = useRef<CharacterPlay>({});
+  const keepValues = useCallback((values: CharacterPlay) => void (playedValues.current = values), []);
+  const [diceFailure, setDiceFailure] = useState<{ key: string; message: string } | null>(null);
+  const latestKey = useRef(key);
+  useLayoutEffect(() => {
+    latestKey.current = key;
+  }, [key]);
+  const [dice] = useState(() => createPreviewDice((message) => setDiceFailure({ key: latestKey.current, message })));
+  const impossibleDice = diceFailure?.key === key ? diceFailure.message : null;
+  const viewOf = (build: LoadedPackage | null) =>
+    `${build?.revision} ${character?.id} ${locale} ${resets} ${openWorkflow}`;
   const view = viewOf(loaded);
+
+  // Why: the address names what is shown, so that it can be opened again.
+  useEffect(() => {
+    if (played && (address.workflow !== openWorkflow || address.step !== openStep)) {
+      change({ workflow: openWorkflow, step: openStep }, { history: UrlHistory.Replace });
+    }
+  }, [address.step, address.workflow, change, openStep, openWorkflow, played]);
 
   const failure = (() => {
     const [problem] = problems;
@@ -94,6 +153,10 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
     if (!character) {
       return 'There is no character to show. Pass --character <file>.';
     }
+    const ownFailure = beginningFailure ?? impossibleDice;
+    if (ownFailure) {
+      return ownFailure;
+    }
     return sheetState?.kind === 'failed' && sheetState.view === view ? sheetState.message : null;
   })();
   const isShown =
@@ -109,16 +172,67 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
     }
   }, [isSettled, view]);
 
+  const [shows, setShows] = useState(0);
   usePreviewReport({
-    view: `${view} ${address.tab} ${address.actions} ${address.entries}`,
+    view: `${view} ${shows} ${isPicture} ${address.tab} ${address.actions} ${address.entries}`,
     failure,
-    tabs: isShown ? sheetState.tabs : null,
+    shown: isShown ? { tabs: sheetState.tabs, workflow: sheetState.workflow } : null,
+    controls: { next: t`Next`, back: t`Back`, finish: t`Finish`, choose: t`Choose`, cancel: t`Cancel` },
+  });
+
+  usePreviewActions({
+    show: ({ language, picture }: PreviewView) => {
+      setShows((count) => count + 1);
+      change({
+        ...(language && { language }),
+        ...(picture !== undefined && { picture: picture ? pictureValue : null }),
+      });
+    },
+    queueDice: dice.queue,
+    output: () => {
+      if (!played) {
+        throw new Error('There is no character to write.');
+      }
+      return outputOf(played, playedValues.current);
+    },
   });
 
   const reset = () => {
     holdHeight();
-    setResets((count) => count + 1);
+    setResets(resets + 1);
+    if (source && shownDraft) {
+      begin(heldOf(`${source.id} ${resets + 1}`, shownDraft.loaded, source, { workflow: null, step: null }));
+    }
   };
+
+  const creation = loaded?.bundle.pack.workflows?.find(({ kind }) => kind === 'create');
+  const newOne = () => {
+    if (!loaded || !creation) {
+      return;
+    }
+    if (character?.id !== newCharacterId) {
+      change({ character: newCharacterId, workflow: creation.id, step: null });
+      return;
+    }
+    const { pack, manifest } = loaded.bundle;
+    setResets(resets + 1);
+    begin({
+      key: `${newCharacterId} ${resets + 1}`,
+      revision: loaded.revision,
+      changed: started(newCharacter(pack, manifest.id), null, creation),
+      requestedStep: null,
+      failure: null,
+    });
+  };
+
+  const close = () => source && changePlayed((current) => closed(current, source));
+  const save = () =>
+    played &&
+    character &&
+    saveFile(`${character.id}.json`, `${JSON.stringify(outputOf(played, playedValues.current), null, 2)}\n`);
+
+  const label = loaded?.bundle.pack.workflows?.find(({ id }) => id === openWorkflow)?.label;
+  const workflowName = label && (label[locale] ?? label.en);
 
   const content = () => {
     if (!loaded) {
@@ -144,7 +258,10 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
         />
       );
     }
-    if (!shownDraft) {
+    if (beginningFailure) {
+      return <EmptyState icon={<TriangleAlert />} title={t`This cannot be shown`} description={beginningFailure} />;
+    }
+    if (!shownDraft || !played) {
       return problems.length > 0 ? null : (
         <Waiting>
           <Spinner label={t`Migrating the character`} />
@@ -153,11 +270,15 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
     }
     return (
       <PlayedSheet
-        key={`${character.id} ${resets}`}
+        key={key}
         createHost={createHost}
         reportFailure={activity.reportFailure}
         loaded={shownDraft.loaded}
-        character={shownDraft.draft}
+        played={played}
+        onChange={changePlayed}
+        requestedStep={requestedStep}
+        dice={dice.roll}
+        onPlayed={keepValues}
         view={viewOf(shownDraft.loaded)}
         onState={setSheetState}
         activeTab={address.tab}
@@ -182,6 +303,9 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
               locale={locale}
               onLocaleChange={(language) => change({ language })}
               onReset={reset}
+              onNewCharacter={creation && newOne}
+              onCloseWorkflow={openWorkflow ? close : undefined}
+              onSaveFile={played ? save : undefined}
             />
           )
         }
@@ -189,9 +313,16 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
       >
         <AppShellMain>
           <ContentArea>
-            <VisuallyHidden>
-              <Heading level={1}>{t`Character sheet preview`}</Heading>
-            </VisuallyHidden>
+            {workflowName ? (
+              <Heading level={1}>{workflowName}</Heading>
+            ) : (
+              <VisuallyHidden>
+                <Heading level={1}>{t`Character sheet preview`}</Heading>
+              </VisuallyHidden>
+            )}
+            {impossibleDice && (
+              <Alert tone={Tone.Danger} title={t`The queued dice do not fit`} description={impossibleDice} />
+            )}
             <PreviewMessages
               build={state?.build ?? null}
               hasSheet={loaded !== null}

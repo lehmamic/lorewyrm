@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { RotateCcw } from 'lucide-react';
+import { Download, RotateCcw, UserRoundPlus, X } from 'lucide-react';
 
 import {
   AppShellActions,
@@ -24,6 +24,10 @@ type PreviewBarProps = {
   locale: Locale;
   onLocaleChange: (locale: Locale) => void;
   onReset: () => void;
+  // Missing where there is nothing to do.
+  onNewCharacter?: () => void;
+  onCloseWorkflow?: () => void;
+  onSaveFile?: () => void;
 };
 
 export function PreviewBar({
@@ -33,13 +37,16 @@ export function PreviewBar({
   locale,
   onLocaleChange,
   onReset,
+  onNewCharacter,
+  onCloseWorkflow,
+  onSaveFile,
 }: PreviewBarProps) {
   const { t } = useLingui();
   const toasts = useToasts();
-  const reset = () => {
-    // Why: an open undo belongs to the sheet that the reset replaces.
+  // Why: an open undo belongs to the sheet that is replaced.
+  const replacing = (replace: () => void) => () => {
     toasts.forEach(({ id }) => dismissToast(id));
-    onReset();
+    replace();
   };
 
   return (
@@ -56,6 +63,17 @@ export function PreviewBar({
         </BarCharacter>
       )}
       <AppShellActions>
+        {onCloseWorkflow && (
+          <IconButton label={t`Close the workflow`} icon={<X aria-hidden />} onClick={replacing(onCloseWorkflow)} />
+        )}
+        {onNewCharacter && (
+          <IconButton
+            label={t`Create a new character`}
+            icon={<UserRoundPlus aria-hidden />}
+            onClick={replacing(onNewCharacter)}
+          />
+        )}
+        {onSaveFile && <IconButton label={t`Save as a file`} icon={<Download aria-hidden />} onClick={onSaveFile} />}
         <SegmentedControl
           aria-label={t`Language`}
           size={ControlSize.Small}
@@ -72,7 +90,7 @@ export function PreviewBar({
           label={t`Reset the character`}
           icon={<RotateCcw aria-hidden />}
           disabled={!character}
-          onClick={reset}
+          onClick={replacing(onReset)}
         />
       </AppShellActions>
     </AppShellHeader>

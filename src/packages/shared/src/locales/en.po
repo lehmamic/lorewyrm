@@ -3129,7 +3129,7 @@ msgstr "Located in"
 msgid "Location"
 msgstr "Location"
 
-#: src/packages/shared/src/characters/character-flows.tsx
+#: src/packages/shared/src/characters/flow-buttons.tsx
 msgid "Locked until what is missing is open again, replaced or removed"
 msgstr "Locked until what is missing is open again, replaced or removed"
 

@@ -20,7 +20,7 @@ type SessionLog = ReturnType<typeof sessionLogFixture>;
 const viewerId = 'user-1';
 const sessionLogMutation = /^(add|update|delete|restore|set)SessionLog/;
 
-export function createSessionMutations(campaign: CampaignFixture, sceneNames: Record<string, string> = {}) {
+export function createSessionMutations(campaign: CampaignFixture, names: Record<string, string> = {}) {
   const calls: { name: string; input: Input }[] = [];
   const failures = new Map<string, string>();
   const deleted = new Map<string, SessionFixture>();
@@ -217,13 +217,26 @@ export function createSessionMutations(campaign: CampaignFixture, sceneNames: Re
                   __typename: 'SessionPathStep',
                   stepId: `step-${++stepCount}`,
                   sceneId: sceneId ?? null,
-                  sceneName: sceneId ? (sceneNames[sceneId] ?? sceneId) : null,
+                  sceneName: sceneId ? (names[sceneId] ?? sceneId) : null,
                   isSceneAvailable: true,
                   note,
                 },
             ),
           }),
         };
+      case 'setSessionNpc': {
+        const sceneId = input.sceneId as string;
+        const npcId = input.npcId as string;
+        const run = sessionRunFixture(session.run ?? {});
+        const others = run.npcs.filter((npc) => npc.sceneId !== sceneId || npc.npcId !== npcId);
+        const name = names[npcId] ?? npcId;
+        return {
+          run: {
+            ...run,
+            npcs: input.isPresent ? [...others, { __typename: 'SessionNpc', sceneId, npcId, name }] : others,
+          },
+        };
+      }
       case 'changeSessionNotes':
         return { run: sessionRunFixture({ ...session.run, notes: input.notes }) };
       case 'startSessionFight': {

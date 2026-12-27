@@ -1,6 +1,6 @@
 import { styled } from 'next-yak';
 
-export const ArticleEncounters = styled.div`
+export const ArticleAsideSection = styled.div`
   padding-top: var(--space-4);
   border-top: var(--border-width) solid var(--border);
 `;

@@ -173,12 +173,15 @@ export function sessionPlanFixture(overrides: Partial<Record<string, unknown>> =
   };
 }
 
+export type SessionNpcFixture = { __typename: 'SessionNpc'; sceneId: string; npcId: string; name: string };
+
 export function sessionRunFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'SessionRun',
     path: [] as Record<string, unknown>[],
     notes: '',
     fights: [] as (Record<string, unknown> & { encounterId: string; fighters: Record<string, unknown>[] })[],
+    npcs: [] as SessionNpcFixture[],
     ...overrides,
   };
 }
@@ -300,6 +303,10 @@ export function encounterCharacterFixture(overrides: Partial<Record<string, unkn
   };
 }
 
+export function encounterSceneFixture(articleId: string, name: string) {
+  return { __typename: 'EncounterScene', articleId, name };
+}
+
 export function encounterFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'Encounter',
@@ -310,7 +317,7 @@ export function encounterFixture(overrides: Partial<Record<string, unknown>> = {
     party: [] as ReturnType<typeof encounterCharacterFixture>[],
     usesActiveParty: true,
     isPlayed: false,
-    scene: null as { __typename: string; articleId: string; name: string } | null,
+    scenes: [] as ReturnType<typeof encounterSceneFixture>[],
     session: null as { __typename: string; sessionId: string; title: string } | null,
     rating: encounterRatingFixture() as ReturnType<typeof encounterRatingFixture> | null,
     ...overrides,
@@ -492,6 +499,20 @@ export function migrationRunFixture(overrides: Partial<Record<string, unknown>> 
 
 export type ArticleFixture = ReturnType<typeof articleFixture>;
 
+export function assignedNpcFixture(npcId: string, name: string, sourceId: string, sourceName: string) {
+  return {
+    __typename: 'AssignedNpc',
+    npcId,
+    name,
+    role: null as string | null,
+    summary: null as string | null,
+    sourceId,
+    sourceName,
+  };
+}
+
+type AssignedNpcFixture = ReturnType<typeof assignedNpcFixture>;
+
 export function articleFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'Article',
@@ -511,6 +532,7 @@ export function articleFixture(overrides: Partial<Record<string, unknown>> = {})
     references: [] as unknown[],
     transitions: [] as TransitionFixture[],
     appearsIn: null as Record<string, unknown> | null,
+    assignedNpcs: [] as AssignedNpcFixture[],
     ...overrides,
   };
 }

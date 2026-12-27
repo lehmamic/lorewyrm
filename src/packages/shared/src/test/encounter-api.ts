@@ -4,6 +4,7 @@ import {
   type EncounterFixture,
   encounterFixture,
   encounterRatingFixture,
+  encounterSceneFixture,
   type FixtureApiOptions,
 } from './api-fixtures';
 
@@ -21,8 +22,7 @@ export function createEncounterMutations(campaign: CampaignFixture, scenes: Reco
   const deleted = new Map<string, EncounterFixture>();
   let created = 0;
 
-  const sceneOf = (id: unknown) =>
-    typeof id === 'string' ? { __typename: 'EncounterScene', articleId: id, name: scenes[id] ?? id } : null;
+  const sceneOf = (id: string) => encounterSceneFixture(id, scenes[id] ?? id);
   const sessionOf = (id: unknown) =>
     typeof id === 'string'
       ? {
@@ -64,8 +64,11 @@ export function createEncounterMutations(campaign: CampaignFixture, scenes: Reco
       }
       case 'setEncounterPlayed':
         return { isPlayed: input.isPlayed as boolean };
-      case 'linkEncounterToScene':
-        return { scene: sceneOf(input.sceneId) };
+      case 'setEncounterScene': {
+        const sceneId = input.sceneId as string;
+        const others = encounter.scenes.filter(({ articleId }) => articleId !== sceneId);
+        return { scenes: input.isAssigned ? [...others, sceneOf(sceneId)] : others };
+      }
       case 'linkEncounterToSession':
         return { session: sessionOf(input.sessionId) };
       default:
@@ -88,7 +91,7 @@ export function createEncounterMutations(campaign: CampaignFixture, scenes: Reco
       const encounter = encounterFixture({
         id: `encounter-${campaign.encounters.length + 1}`,
         title: input.title,
-        scene: sceneOf(input.sceneId),
+        scenes: typeof input.sceneId === 'string' ? [sceneOf(input.sceneId)] : [],
         session: sessionOf(input.sessionId),
         rating: encounterRatingFixture('trivial', 0),
       });

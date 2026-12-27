@@ -81,8 +81,9 @@ export function InitiativeTab({
         encounters {
           id
           title
-          scene {
+          scenes {
             articleId
+            name
           }
           session {
             sessionId
@@ -130,7 +131,7 @@ export function InitiativeTab({
     );
   }
 
-  const ofScene = encounters.filter(({ scene }) => scene !== null && scene?.articleId === sceneId);
+  const ofScene = encounters.filter(({ scenes }) => scenes.some(({ articleId }) => articleId === sceneId));
   const ofSession = encounters.filter(
     (encounter) => !ofScene.includes(encounter) && encounter.session?.sessionId === sessionId,
   );

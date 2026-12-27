@@ -8,10 +8,12 @@ import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 import {
   type ArticleFixture,
   articleFixture,
+  assignedNpcFixture,
   campaignFixture,
   createFixtureApi,
   transitionFixture,
 } from '../../test/api-fixtures';
+import { createArticleNpcMutations } from '../../test/article-npc-api';
 import { renderApp } from '../../test/render-app';
 
 const inCampaign = (overrides: Parameters<typeof articleFixture>[0]) =>
@@ -443,5 +445,95 @@ describe('CampaignPlanPage', () => {
 
     expect(await screen.findByText('Only the game masters plan the campaign')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Plan' })).not.toBeInTheDocument();
+  });
+});
+
+describe('CampaignPlanPage, NPCs of a plot and a scene', () => {
+  const person = (id: string, name: string, role: string) => inCampaign({ id, name, role, category: 'PERSON' });
+
+  function openCast(path: string, viewer: { viewerRole?: string; viewerCanEdit?: boolean } = {}) {
+    const stored = [
+      ...articles,
+      person('bram', 'Bram', 'Cook'),
+      person('mira', 'Mira', 'Fence'),
+      person('oda', 'Oda', 'Scribe'),
+    ].map((article) => ({ ...article, viewerCanEdit: viewer.viewerCanEdit ?? true }));
+    const find = (id: string) => stored.find((article) => article.id === id)!;
+    find('act-one').assignedNpcs = [assignedNpcFixture('mira', 'Mira', 'act-one', 'Act one')];
+    find('road').assignedNpcs = [
+      assignedNpcFixture('bram', 'Bram', 'road', 'Road'),
+      assignedNpcFixture('mira', 'Mira', 'act-one', 'Act one'),
+    ];
+    const api = createArticleNpcMutations(stored);
+    const app = renderApp({
+      path: `/campaigns/campaign-1/${path}`,
+      fetchGraphQL: createFixtureApi({
+        campaigns: [campaignFixture(viewer)],
+        articles: stored,
+        onMutation: api.onMutation,
+      }),
+    });
+
+    return { ...app, ...api, user: userEvent.setup() };
+  }
+
+  const block = () => screen.findByRole('region', { name: 'NPCs' });
+  const rows = async () =>
+    within(await block())
+      .queryAllByRole('listitem')
+      .map(({ textContent }) => textContent);
+  const pick = async (user: ReturnType<typeof userEvent.setup>, name: RegExp) => {
+    await user.click(await within(await block()).findByRole('button', { name: 'Add an NPC' }));
+    await user.click(await screen.findByRole('option', { name }));
+  };
+
+  it('assigns an NPC to a plot', async () => {
+    const { user, calls, container } = openCast('plan/act-one');
+    await waitFor(async () => expect(await rows()).toEqual(['Mira']));
+
+    await pick(user, /Oda.*Scribe/);
+
+    await waitFor(async () => expect(await rows()).toEqual(['Mira', 'OdaScribe']));
+    expect(calls).toEqual([{ id: 'act-one', npcId: 'oda', isAssigned: true }]);
+    expect(within(await block()).getByRole('link', { name: 'Oda' })).toHaveAttribute(
+      'href',
+      '/campaigns/campaign-1/npcs/oda',
+    );
+    await expectNoAxeViolations(container);
+  });
+
+  it('shows in a scene what the plot holds, removes its own NPCs only and brings them back', async () => {
+    const { user, calls } = openCast('plan/road');
+    await waitFor(async () => expect(await rows()).toEqual(['Bram', 'MiraFrom Act one']));
+    expect(screen.queryByRole('button', { name: 'Remove Mira from here' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Remove Bram from here' }));
+    await waitFor(async () => expect(await rows()).toEqual(['MiraFrom Act one']));
+    await waitFor(async () => expect(within(await block()).getByRole('listitem')).toHaveFocus());
+    expect(await screen.findByText('Removed Bram from here')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Undo/ }));
+
+    await waitFor(async () => expect(await rows()).toContain('BramCook'));
+    expect(calls.map(({ npcId, isAssigned }) => [npcId, isAssigned])).toEqual([
+      ['bram', false],
+      ['bram', true],
+    ]);
+  });
+
+  it('says when an NPC could not be assigned', async () => {
+    const { user, failures } = openCast('plan/act-one');
+    failures.push('This NPC does not exist any more.');
+
+    await pick(user, /Oda/);
+
+    expect(await screen.findByText('This NPC does not exist any more.')).toBeInTheDocument();
+    expect(await rows()).toEqual(['Mira']);
+  });
+
+  it('shows a player no NPCs of a scene', async () => {
+    openCast('articles/camp', { viewerRole: 'PLAYER', viewerCanEdit: false });
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Camp' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'NPCs' })).not.toBeInTheDocument();
   });
 });

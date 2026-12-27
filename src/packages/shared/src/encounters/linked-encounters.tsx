@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { Plus, Unlink } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
@@ -10,22 +10,22 @@ import {
   Field,
   Heading,
   HeadingSize,
-  IconButton,
   Spinner,
   Text,
   TextColor,
 } from '@lorewyrm/design-system';
 
+import { useChangeWithUndo } from '../feedback/use-change-with-undo';
 import { useErrorToast } from '../feedback/use-error-toast';
-import { useUndoToast } from '../feedback/use-undo-toast';
 import { useLocale } from '../i18n/locale-provider';
+import { LinkedRow, LinkedSection } from '../lists/linked-list';
+import { LinkedItems } from '../lists/linked-list.styled';
 import { QueryBoundary } from '../relay/query-boundary';
 import { campaignEncountersPath } from '../routing/app-path';
 import type { linkedEncountersQuery } from './__generated__/linkedEncountersQuery.graphql';
 import { EncounterLinkKind } from './encounter-link';
 import { byTitle } from './encounter-order';
 import { EncounterRatingDot } from './encounter-rating-dot';
-import { LinkedFacts, LinkedItem, LinkedItems, LinkedRoot, LinkedTitle } from './linked-encounters.styled';
 import { type EncounterTarget, useCreateEncounter } from './use-create-encounter';
 import { useEncounterLink } from './use-encounter-link';
 
@@ -38,7 +38,7 @@ function LoadedEncounters({ campaignId, target }: LinkedEncountersProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const showError = useErrorToast();
-  const showUndo = useUndoToast();
+  const changeWithUndo = useChangeWithUndo();
   const { link, isProcessing } = useEncounterLink(target.kind);
   const creation = useCreateEncounter(campaignId);
   const { campaign } = useLazyLoadQuery<linkedEncountersQuery>(
@@ -49,7 +49,7 @@ function LoadedEncounters({ campaignId, target }: LinkedEncountersProps) {
           encounters {
             id
             title
-            scene {
+            scenes {
               articleId
               name
             }
@@ -66,50 +66,56 @@ function LoadedEncounters({ campaignId, target }: LinkedEncountersProps) {
     { fetchPolicy: 'store-and-network' },
   );
   const encounters = byTitle(campaign?.encounters ?? [], locale);
-  const placeOf = ({ scene, session }: (typeof encounters)[number]) =>
-    target.kind === EncounterLinkKind.Scene
-      ? scene && { id: scene.articleId, name: scene.name }
-      : session && { id: session.sessionId, name: session.title };
-  const linked = encounters.filter((encounter) => placeOf(encounter)?.id === target.id);
-  const others = encounters.filter((encounter) => placeOf(encounter)?.id !== target.id);
+  const isScene = target.kind === EncounterLinkKind.Scene;
+  const placesOf = ({ scenes, session }: (typeof encounters)[number]) => {
+    if (isScene) {
+      return scenes.map(({ articleId, name }) => ({ id: articleId, name }));
+    }
+    return session ? [{ id: session.sessionId, name: session.title }] : [];
+  };
+  const isHere = (encounter: (typeof encounters)[number]) => placesOf(encounter).some(({ id }) => id === target.id);
+  const linked = encounters.filter(isHere);
+  const others = encounters.filter((encounter) => !isHere(encounter));
 
-  const change = async (encounter: (typeof encounters)[number], targetId: string | null) => {
-    const { id, title } = encounter;
-    const previous = placeOf(encounter);
+  const add = (encounter: (typeof encounters)[number]) => {
+    const { id, title, session } = encounter;
+    const left = isScene ? null : session?.sessionId;
 
-    try {
-      await link(id, targetId);
-      if (previous) {
-        showUndo({
-          title: targetId ? t`Moved ${title} here` : t`Removed ${title} from here`,
-          onUndo: () => void link(id, previous.id).catch(showError),
-        });
-      }
-    } catch (error) {
-      showError(error);
+    if (left) {
+      void changeWithUndo(
+        t`Moved ${title} here`,
+        () => link(id, target.id, true),
+        () => link(id, left, true),
+      );
+    } else if (isScene) {
+      void changeWithUndo(
+        t`Added ${title} here`,
+        () => link(id, target.id, true),
+        () => link(id, target.id, false),
+      );
+    } else {
+      void link(id, target.id, true).catch(showError);
     }
   };
+  const remove = ({ id, title }: (typeof encounters)[number]) =>
+    void changeWithUndo(
+      t`Removed ${title} from here`,
+      () => link(id, target.id, false),
+      () => link(id, target.id, true),
+    );
 
   return (
     <>
       {linked.length > 0 ? (
         <LinkedItems aria-label={t`Encounters`}>
           {linked.map((encounter) => (
-            <LinkedItem key={encounter.id}>
-              <LinkedFacts>
-                <LinkedTitle>
-                  <Link to={campaignEncountersPath(campaignId, encounter.id)}>{encounter.title}</Link>
-                </LinkedTitle>
-                <EncounterRatingDot encounter={encounter} />
-              </LinkedFacts>
-              <IconButton
-                label={t`Remove ${encounter.title} from here`}
-                icon={<Unlink aria-hidden />}
-                size={ControlSize.Small}
-                disabled={isProcessing}
-                onClick={() => void change(encounter, null)}
-              />
-            </LinkedItem>
+            <LinkedRow
+              key={encounter.id}
+              title={<Link to={campaignEncountersPath(campaignId, encounter.id)}>{encounter.title}</Link>}
+              remove={{ label: t`Remove ${encounter.title} from here`, onRemove: () => remove(encounter) }}
+            >
+              <EncounterRatingDot encounter={encounter} />
+            </LinkedRow>
           ))}
         </LinkedItems>
       ) : (
@@ -121,14 +127,17 @@ function LoadedEncounters({ campaignId, target }: LinkedEncountersProps) {
             options={others.map((encounter) => ({
               value: encounter.id,
               label: encounter.title,
-              description: placeOf(encounter)?.name,
+              description:
+                placesOf(encounter)
+                  .map(({ name }) => name)
+                  .join(', ') || undefined,
             }))}
             value={null}
             disabled={isProcessing}
             onValueChange={(id) => {
               const encounter = others.find((candidate) => candidate.id === id);
               if (encounter) {
-                void change(encounter, target.id);
+                add(encounter);
               }
             }}
             placeholder={t`Pick an encounter`}
@@ -160,7 +169,7 @@ export function LinkedEncounters(props: LinkedEncountersProps) {
   const { t } = useLingui();
 
   return (
-    <LinkedRoot aria-labelledby="linked-encounters-heading">
+    <LinkedSection labelledBy="linked-encounters-heading">
       <Heading level={3} size={HeadingSize.Small} id="linked-encounters-heading">
         {t`Encounters`}
       </Heading>
@@ -170,6 +179,6 @@ export function LinkedEncounters(props: LinkedEncountersProps) {
       >
         <LoadedEncounters {...props} />
       </QueryBoundary>
-    </LinkedRoot>
+    </LinkedSection>
   );
 }

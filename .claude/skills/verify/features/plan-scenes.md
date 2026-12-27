@@ -7,6 +7,7 @@ A game master builds a plot from scenes, says what leads where and sees it as a 
 - `plot-create` and `scene-create` create a plot with scenes.
 - `scene-transition` says which scene comes next, and when.
 - `graph-edit` changes and removes an arrow in the graph, with undo.
+- `plot-npcs` assigns NPCs to a plot and to a scene. A scene shows those of the plots above it.
 - `plan-hidden` keeps the plan from players, also for a published scene.
 
 ## How to get to it (user POV)
@@ -14,11 +15,12 @@ A game master builds a plot from scenes, says what leads where and sees it as a 
 - `Plan` in `Campaign modes` opens `Plots & scenes`.
 - Command bar: `Go to planning`.
 - A scene in the graph, or a link under `Comes from` and `What happens next?`.
+- Page of a plot or a scene: `Add an NPC` under `NPCs`. The page of an NPC does the same from the other side, see `manage-npcs.md`.
 - `New article` with the category `Plot` or `Scene`.
 
 ## Driving it with verify.ts
 
-Preconditions: `invite-players` and `write-articles` have passed on this launch.
+Preconditions: `invite-players` and `write-articles` have passed on this launch. The seed contains the NPC `Tallow`.
 
 - **Create a plot with two scenes.** The plot of the seed shows how the graph looks.
 
@@ -80,15 +82,48 @@ see button "Boarding in fog leads to The open sea: if the rope breaks"
 settle
 ```
 
-- **Stored.**
+- **NPCs of a plot and a scene.** `Tallow` joins the plot and shows in its scene, without a button to remove it there. A new NPC joins the scene
+  only, is removed and brought back.
 
 ```steps gm
 mcp list_campaigns
 keep campaign "The Dimming Lamps" id
+mcp create_article {"campaignId":"<campaign>","name":"Ilse Marrow","category":"Person"}
+reload
+click in tree "Plan" text ="The night ferry"
+see h2 "The night ferry"
+click in region "NPCs" button "Add an NPC"
+click option /^Tallow/
+see in region "NPCs" button "Remove Tallow from here"
+click in tree "Plan" text ="Boarding in fog"
+see h2 "Boarding in fog"
+see in region "NPCs" link "Tallow"
+see in region "NPCs" text "From The night ferry"
+gone in region "NPCs" button "Remove Tallow from here"
+click in region "NPCs" button "Add an NPC"
+click option /^Ilse Marrow/
+click in region "NPCs" button "Remove Ilse Marrow from here"
+gone in region "NPCs" link "Ilse Marrow"
+click button ="Undo"
+see in region "NPCs" link "Ilse Marrow"
+settle
+reload
+see in region "NPCs" button "Remove Ilse Marrow from here"
+see in region "NPCs" text "From The night ferry"
+shot scene-npcs-plan
+```
+
+- **Stored.**
+
+```steps gm
 mcp list_scene_transitions {"campaignId":"<campaign>"}
 answer "if the rope breaks"
 mcp list_articles {"campaignId":"<campaign>"}
 keep scene "Boarding in fog" id
+mcp list_assigned_npcs {"articleId":"<scene>"}
+answer "Ilse Marrow"
+answer "Tallow"
+answer "The night ferry"
 ```
 
 - **Players** read the published scene, but not what comes next.
@@ -101,6 +136,7 @@ click in navigation "Campaign modes" link "Articles"
 click treeitem "Boarding in fog"
 see h2 "Boarding in fog"
 gone region "What happens next?"
+gone region "NPCs"
 gone treeitem "The open sea"
 graphql { myCampaigns { id name } }
 keep gid myCampaigns "The Dimming Lamps" id
@@ -111,6 +147,15 @@ mcp list_scene_transitions {"campaignId":"<campaign>"}
 lacks "if the rope breaks"
 mcp get_article {"articleId":"<scene>"}
 lacks "if the rope breaks"
+mcp list_assigned_npcs {"articleId":"<scene>"}
+lacks "Ilse Marrow"
+lacks "Tallow"
+graphql { myCampaigns { id name articles { articleId name } } }
+keep gscene myCampaigns "The Dimming Lamps" articles "Boarding in fog" articleId
+graphql { node(id: "<gscene>") { ... on Article { name assignedNpcs { name } } } }
+answer "Boarding in fog"
+lacks "Ilse Marrow"
+lacks "Tallow"
 ```
 
 ## Gotchas

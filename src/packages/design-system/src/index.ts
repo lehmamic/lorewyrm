@@ -76,6 +76,13 @@ export {
   type SlotGridProps,
   type SlotGridSlotData,
 } from './components/data-display/slot-grid';
+export {
+  ReorderHandle,
+  type ReorderHandleProps,
+  ReorderList,
+  type ReorderListProps,
+  type ReorderMenuLabels,
+} from './components/data-display/reorder';
 export { SortableList, type SortableListItem, type SortableListProps } from './components/data-display/sortable-list';
 export { Stat, type StatProps } from './components/data-display/stat';
 export { StatusMark, type StatusMarkProps } from './components/data-display/status-mark';

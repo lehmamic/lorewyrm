@@ -1,0 +1,32 @@
+import { styled } from 'next-yak';
+
+export const ReorderRoot = styled.div`
+  position: relative;
+  min-width: 0;
+`;
+
+export const ReorderDropLine = styled.div`
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: var(--border-width-thick);
+  border-radius: var(--radius-full);
+  background: var(--brand);
+  transform: translateY(-50%);
+  pointer-events: none;
+`;
+
+export const ReorderGrip = styled.span`
+  display: inline-flex;
+
+  button {
+    touch-action: none;
+    cursor: grab;
+  }
+
+  button[data-dragging='true'] {
+    cursor: grabbing;
+    color: var(--text);
+    background: var(--hover);
+  }
+`;

@@ -1,0 +1,150 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { expectNoAxeViolations } from '../../test/axe';
+import { ReorderHandle, ReorderList } from './reorder';
+
+const names = ['Rope', 'Wick', 'Horn'];
+const menuLabels = { top: 'Move to the top', up: 'Move up', down: 'Move down', bottom: 'Move to the bottom' };
+const rowHeight = 20;
+
+function Example({ onMove }: { onMove?: (name: string, toIndex: number) => void }) {
+  const [order, setOrder] = useState(names);
+
+  return (
+    <ReorderList>
+      <ul>
+        {order.map((name, position) => (
+          <li key={name} data-reorder-item={name}>
+            <ReorderHandle
+              id={name}
+              label={`Move ${name}`}
+              position={position}
+              count={order.length}
+              menuLabels={menuLabels}
+              announcement={(place) => `${name} moved to position ${place} of ${order.length}`}
+              onMove={(toIndex) => {
+                onMove?.(name, toIndex);
+                setOrder((current) => current.filter((other) => other !== name).toSpliced(toIndex, 0, name));
+              }}
+            />
+            <span>{name}</span>
+          </li>
+        ))}
+      </ul>
+    </ReorderList>
+  );
+}
+
+const shownOrder = () => screen.getAllByRole('listitem').map((item) => item.textContent);
+const handleOf = (name: string) => screen.getByRole('button', { name: `Move ${name}` });
+
+// Why: jsdom has no layout, every item is a row of 20 pixels in the order of the document.
+function layOutRows() {
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    const item = this.closest('li');
+    const top = item ? [...item.parentElement!.children].indexOf(item) * rowHeight : 0;
+    return { top, bottom: top + rowHeight, left: 0, right: 100, height: rowHeight } as DOMRect;
+  });
+}
+
+const point = (clientY: number) => ({ pointerId: 1, button: 0, clientY });
+
+function press(name: string, to: number) {
+  const handle = handleOf(name);
+  fireEvent.pointerDown(handle, point(names.indexOf(name) * rowHeight + 10));
+  fireEvent.pointerMove(handle, point(to));
+  return handle;
+}
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('ReorderList', () => {
+  it('moves an item with the arrow keys, keeps the focus on its handle and announces the position', async () => {
+    const user = userEvent.setup();
+    render(<Example />);
+
+    handleOf('Rope').focus();
+    await user.keyboard('{ArrowDown}');
+
+    expect(shownOrder()).toEqual(['Wick', 'Rope', 'Horn']);
+    expect(handleOf('Rope')).toHaveFocus();
+    expect(screen.getByText('Rope moved to position 2 of 3')).toHaveAttribute('aria-live', 'polite');
+
+    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowUp}');
+
+    expect(shownOrder()).toEqual(['Wick', 'Rope', 'Horn']);
+    expect(handleOf('Rope')).toHaveFocus();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it.each(['{Enter}', ' '])('opens a menu with %j and keeps the focus on the handle after a move', async (key) => {
+    const user = userEvent.setup();
+    render(<Example />);
+
+    handleOf('Horn').focus();
+    await user.keyboard(key);
+    expect(screen.getByRole('menuitem', { name: 'Move down' })).toHaveAttribute('aria-disabled', 'true');
+    await user.click(screen.getByRole('menuitem', { name: 'Move to the top' }));
+
+    expect(shownOrder()).toEqual(['Horn', 'Rope', 'Wick']);
+    await waitFor(() => expect(handleOf('Horn')).toHaveFocus());
+    expect(screen.getByText('Horn moved to position 1 of 3')).toBeInTheDocument();
+  });
+
+  it('opens the menu with a click or a tap without moving anything', async () => {
+    const user = userEvent.setup();
+    const onMove = vi.fn();
+    render(<Example onMove={onMove} />);
+
+    await user.click(handleOf('Wick'));
+
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+    expect(onMove).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('menuitem', { name: 'Move to the bottom' }));
+    expect(shownOrder()).toEqual(['Rope', 'Horn', 'Wick']);
+  });
+
+  it.each([
+    ['Rope', 55, ['Wick', 'Horn', 'Rope']],
+    ['Rope', 35, ['Wick', 'Rope', 'Horn']],
+    ['Horn', 2, ['Horn', 'Rope', 'Wick']],
+  ])('drags %s to %i and shows a line there', (name, clientY, order) => {
+    layOutRows();
+    const { container } = render(<Example />);
+
+    const handle = press(name, clientY);
+    expect(container.querySelector('[data-reorder-line]')).toBeInTheDocument();
+    fireEvent.pointerUp(handle, point(clientY));
+    fireEvent.click(handle);
+
+    expect(shownOrder()).toEqual(order);
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(container.querySelector('[data-reorder-line]')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['Escape', (handle: HTMLElement) => fireEvent.keyDown(handle, { key: 'Escape' })],
+    ['a cancelled pointer', (handle: HTMLElement) => fireEvent.pointerCancel(handle, point(55))],
+  ])('drops a drag on %s', (_, cancel) => {
+    layOutRows();
+    const onMove = vi.fn();
+    const { container } = render(<Example onMove={onMove} />);
+
+    const handle = press('Rope', 55);
+    cancel(handle);
+    fireEvent.pointerUp(handle, point(55));
+
+    expect(onMove).not.toHaveBeenCalled();
+    expect(container.querySelector('[data-reorder-line]')).not.toBeInTheDocument();
+  });
+
+  it('has no axe violations', async () => {
+    const { container } = render(<Example />);
+
+    await expectNoAxeViolations(container);
+  });
+});

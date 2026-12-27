@@ -3,6 +3,7 @@ using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Compendium.Queries.CheckPrerequisites;
 using DmTool.Application.Compendium.Queries.GetCompendiumEntries;
 using DmTool.Application.Compendium.Queries.GetCompendiumFilters;
+using DmTool.Application.Compendium.Queries.GetEntryRelations;
 using DmTool.Application.Compendium.Queries.SearchCompendium;
 using DmTool.Application.Exceptions;
 using DmTool.Domain;
@@ -374,6 +375,25 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
                 WorldFactory.CreatedAt,
                 facets),
             Token);
+
+    [Fact]
+    public async Task WithoutRelationsThereIsNoMainFilterAndNoRelation()
+    {
+        _context.Has(Plugin("1.0.0", pack: FacetPack(Facet("spell", "level", "Spell level"))));
+
+        var relations = await new GetEntryRelationsQueryHandler(
+                _context.Compendium,
+                _context.CompendiumEntryLookup,
+                _context.EntryReplacementCatalog,
+                _context.SourceAccess,
+                _context.FacetCatalog,
+                _context.Campaigns,
+                _context.RulePluginSelection)
+            .Handle(new GetEntryRelationsQuery(["dnd-2024:spell:frost-veil"]), Token);
+
+        Assert.Empty(Assert.Single(relations).Relations);
+        Assert.All((await Filters("spell")).Facets, facet => Assert.False(facet.IsMain));
+    }
 
     private static SearchCompendiumQuery Spells(params SearchCompendiumFacet[] facets) =>
         new("dnd-2024", Types: ["spell"], Facets: facets);

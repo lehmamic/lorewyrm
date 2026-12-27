@@ -1274,7 +1274,7 @@ type EntryRarity {
   name: String!
 }
 
-type EntryRelation {
+type EntryRelation @cost(weight: "0") {
   "Unique among the relations of the entry."
   id: String!
   "The key of the facet of the entry that this shows. Null when other entries name this one."
@@ -1287,13 +1287,13 @@ type EntryRelation {
 }
 
 "The type, facet and facet value to filter compendiumEntries by."
-type EntryRelationList {
+type EntryRelationList @cost(weight: "0") {
   type: String!
   facet: String!
   value: String!
 }
 
-type EntryRelationValue {
+type EntryRelationValue @cost(weight: "0") {
   label: String!
   entryId: String
 }

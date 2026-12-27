@@ -395,6 +395,28 @@ public sealed class PluginPackReferencesTests
         return $$$$"""{"id":"{{{{id}}}}",{{{{declared}}}}"steps":[{"id":"gear","choices":[{{{{choice}}}}]}]}""";
     }
 
+    private const string EntryFacet = """{"type":"song","key":"choirs","label":{"en":"Choirs"},"entryType":"choir"}""";
+
+    [Theory]
+    [InlineData(EntryFacet, """{"facet":"choirs","reverse":{"label":{"en":"Songs"}}}""", null)]
+    [InlineData(EntryFacet, """{"facet":"choirs"},{"facet":"choirs"}""", "relation 'choirs' of the view of 'song' is declared twice")]
+    [InlineData(EntryFacet, """{"facet":"tide"}""", "relation 'tide' of the view of 'song' needs the facet 'song.tide'")]
+    [InlineData(
+        """{"type":"song","key":"choirs","label":{"en":"Choirs"}}""",
+        """{"facet":"choirs","reverse":{"label":{"en":"Songs"}}}""",
+        "relation 'choirs' of the view of 'song' has reverse, so its facet needs entryType")]
+    [InlineData(
+        """{"type":"song","key":"choirs","label":{"en":"Choirs"},"entryType":"choir","values":{}}""",
+        """{"facet":"choirs"}""",
+        "facet 'song.choirs' has values and entryType, use only one")]
+    public void ChecksTheRelationsOfAView(string facet, string relations, string? error)
+    {
+        var errors = ErrorsOf(
+            $$$$"""{"entries":[],"facets":[{{{{facet}}}}],"entryViews":{"song":{"relations":[{{{{relations}}}}]}}}""");
+
+        Assert.Equal(error is null ? [] : [error], errors);
+    }
+
     private static IReadOnlyList<string> ChangeErrors(string entries, string workflows) =>
         ErrorsOf($$$$"""{"entries":[{{{{entries}}}}],"workflows":[{{{{workflows}}}}],"sheet":{"rests":[{"id":"night"}]}}""");
 

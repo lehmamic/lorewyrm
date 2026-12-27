@@ -1,8 +1,10 @@
 using DmTool.Application.Compendium.Queries.GetEntryRelations;
+using HotChocolate.CostAnalysis.Types;
 
 namespace DmTool.Server.GraphQL.Compendium;
 
 [GraphQLName("EntryRelation")]
+[Cost(0)]
 public sealed record EntryRelationModel(
     [property: GraphQLDescription("Unique among the relations of the entry.")] string Id,
     [property: GraphQLDescription("The key of the facet of the entry that this shows. Null when other entries name this one.")] string? Facet,

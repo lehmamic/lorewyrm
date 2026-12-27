@@ -15,9 +15,9 @@
     "name": "one die",
     "operation": "resolveRoll",
     "seed": 3,
-    "input": { "roll": { "id": "luck", "type": "luck", "stat": "charms" } },
+    "input": { "roll": { "id": "luck", "type": "check", "stat": "charms" } },
     "expected": {
-      "type": "luck",
+      "type": "check",
       "total": 5,
       "dice": [{ "sides": 6, "value": 5, "kept": true }],
       "outcome": null,

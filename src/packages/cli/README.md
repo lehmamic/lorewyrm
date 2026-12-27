@@ -16,7 +16,7 @@ npx lorewyrm --help
 | `lorewyrm plugin test <folder…>` | Builds, runs the cases in `golden.json` and migrates the characters in `migrations/fixtures/`. It knows the entries of `compendium/` and fails when the plugin asks for an id that is no entry id |
 | `lorewyrm plugin release <folder…>` | Tests and writes the character snapshots of the version in `manifest.json`. Uploads nothing |
 | `lorewyrm plugin dev [folder] [--target local] [--inspect]` | Builds and tests again after every change. With `--target local` it also uploads each green build to the local server, with `--inspect` it writes the report of `inspect` |
-| `lorewyrm plugin preview [folder] [options]` | Shows the [character sheet](#preview-the-character-sheet) of the plugin in the browser, or writes pictures of it |
+| `lorewyrm plugin preview [folder] [options]` | Shows the [character sheet and the workflows](#preview-the-character-sheet-and-the-workflows) of the plugin in the browser, plays them with a script or writes pictures |
 | `lorewyrm pack validate <folder>` | Checks `pack.json` and `images/` against the schema and the import rules |
 | `lorewyrm pack check-options <folder> --plugin <folder>` | Runs the npm script `check-options` of the plugin with the pack |
 | `lorewyrm inspect <folder\|zip> [options]` | Writes an HTML report of what a plugin or a pack contains and what is missing |
@@ -29,43 +29,138 @@ A failed command prints the reason and ends with exit code 1. So does a dry run 
 
 `plugin test`, `plugin release`, `plugin dev` and `inspect` (only for a plugin) run the code of the plugin with your rights. Use them only for code you trust.
 
-## Preview the character sheet
+## Preview the character sheet and the workflows
 
-`plugin preview` builds the plugin into a temporary folder and shows the character sheet of the Lorewyrm app in your browser, without a
-server, a sign-in or a database. `dist/` stays as it is.
+`plugin preview` builds the plugin into a temporary folder and shows the character sheet and the workflows of the Lorewyrm app (creation,
+level-up, change of choices) in your browser, without a server, a sign-in or a database. `dist/` stays as it is.
 
 ```sh
 npx lorewyrm plugin preview .
 npx lorewyrm plugin preview . --character hero.json --with my-pack
+npx lorewyrm plugin preview . --workflow create
 npx lorewyrm plugin preview . --screenshot pictures --width narrow --locale en
+npx lorewyrm plugin preview . --workflow create --screenshot pictures
+npx lorewyrm plugin preview . --flow create.flow --output hero.json
+npx lorewyrm plugin preview . --character hero.json --flow level-up.flow --screenshot pictures
 ```
 
 | Option | Meaning |
 |---|---|
-| `--character <file>` | The character to show, a JSON file of the schema `CharacterDraft`. Without it the page offers the examples: the `deriveStats` cases in `golden.json` without an expected error, and the newest folder of `migrations/fixtures/` |
+| `--character <file>` | The character to show: a JSON file of the schema `CharacterDraft`, or a [character in an open workflow](#the-written-character). Without it the page offers the examples: the `deriveStats` cases in `golden.json` without an expected error, and the newest folder of `migrations/fixtures/` |
 | `--with <folder\|zip>` | A content pack whose entries are added. May be repeated |
 | `--no-open` | Only prints the address |
-| `--screenshot <folder>` | Writes PNG pictures of the whole sheet, then ends |
-| `--tab <id>` | Only this tab, in the widths that have it. May be repeated, the default is every tab |
+| `--workflow <id>` | Opens this workflow. One of the kind `create` starts with an empty character, or takes the character of `--character` as its draft |
+| `--step <id>` | With `--workflow`: opens this step. May be repeated with `--screenshot` |
+| `--flow <file>` | [Plays a script](#play-a-script) without a window, then ends |
+| `--output <file>` | With `--flow`: writes the character after the last line. Nothing is written when the script fails |
+| `--screenshot <folder>` | Writes PNG pictures, then ends. With `--flow` it is the folder of the `shot` lines |
+| `--tab <id>` | Only this tab of the sheet, in the widths that have it. May be repeated, the default is every tab |
 | `--width narrow\|medium\|wide` | 390, 820 or 1440 pixels. May be repeated, the default is all three |
 | `--locale de\|en` | May be repeated, the default is both |
 
-The last three need `--screenshot`. A picture is named `<character>-<tab>-<width>-<locale>.png`, without `<tab>` for a sheet without tabs.
-A sheet in one column (`narrow` and `medium`) with tabs and sections in the area `start` has one tab more, `_start`: it is named
-"Attributes" and holds the sections of `start` and `side`. A wide picture has no such tab.
-The character is the one of `--character`, else the first example. The command ends with exit code 1 when the build or the plugin fails or
-there is no character, so a script or CI notices it.
+`--tab`, `--width` and `--locale` need `--screenshot`. `--tab`, `--step` and `--workflow` do not go with `--flow`.
 
-You can switch tabs, roll, take damage, heal, set conditions and equip items. Nothing is saved, a reload brings the character back. After a
-change in the plugin folder or in the file of `--character` the command builds again and the open page updates. A pack of `--with` is read
-again with the next build. A failed build shows in the terminal and on the page, above the last good sheet.
+In the browser you can switch tabs, roll, take damage, heal, set conditions and equip items, start a workflow with its button on the sheet,
+change choices with the pencils and after a rest, create a new character and save it as a file. Nothing is saved otherwise, a reload brings
+the character back. After a change in the plugin folder or in the file of `--character` the command builds again and the open page updates. A
+pack of `--with` is read again with the next build. A failed build shows in the terminal and on the page, above the last good sheet.
 
-The pictures need an installed Chrome or Chromium, nothing is downloaded. Set `CHROME_PATH` to its program when it is not in a usual place.
-Chrome takes no picture higher than 16,384 pixels, the command then fails instead of writing a cut one.
+### Pictures
 
-The preview shows the sheet of **this version of the CLI**, which can differ from the one of the app. It has no permissions, does not save
-and runs none of the checks of the server. The code of the plugin runs only in the locked worker of the browser, as in the app. The server
-of the preview listens only on your computer. With `--with` the page and the pictures may hold the text of a book: do not publish them.
+Without `--workflow` the pictures show the whole sheet. A picture is named `<character>-<tab>-<width>-<locale>.png`, without `<tab>` for a
+sheet without tabs. A sheet in one column (`narrow` and `medium`) with tabs and sections in the area `start` has one tab more, `_start`: it is
+named "Attributes" and holds the sections of `start` and `side`. A wide picture has no such tab.
+
+With `--workflow` there is a picture of every step the workflow shows, or of the steps of `--step`:
+`<character>-<workflow>-<step>-<width>-<locale>.png`. The empty character is `_new`. Nothing is chosen in these pictures, use a script for that.
+
+The character is the one of `--character`, else the first example.
+
+### Play a script
+
+A flow file holds one command per line. Names are the visible ones, in double quotes, exact apart from whitespace. `#` starts a comment.
+The script acts like a person who reads the page with a screen reader: it finds elements by role and name, and clicks and types with real
+mouse and key events. A covered or unnamed element is a failure. It runs 1440 pixels wide and in English until `locale de`.
+
+```
+create
+confirm "Path" "Warden"
+select "Warden"
+next
+choose "Lantern colour" "Blue"
+locked "Lantern colour" "Violet" "guild master"
+shot lantern
+goto review
+type "Character name" "Brina Tallow"
+finish
+see "Brina Tallow"
+```
+
+| Line | What it does |
+|---|---|
+| `create` | Starts the workflow of the kind `create` with an empty character |
+| `level-up` | Presses the button of the workflow of the kind `advance` on the sheet |
+| `start <workflow>` | Presses the button of this workflow on the sheet |
+| `goto <step>` | Opens a reached step with the stepper, else presses Next until it is there |
+| `next`, `back` | The buttons of a step |
+| `finish` | Goes to the last step, presses Finish and waits for the sheet. Open points are a failure that lists them |
+| `select "<entry>"` | Takes a card of the step, such as a class |
+| `choose "<choice>" "<option>"…` | Ends with exactly these options or entries picked. `"More equipment"` is a choice too. Without an option every box is cleared |
+| `confirm "<choice>" "<option>"` | Says yes to the question of this option, for the next line of the choice. A question without it is a failure |
+| `assign "<choice>" "<value>"=<n>…` | Hands out numbers, or sets the values of point buy |
+| `dice "<choice>" <n>…` | Rolls the dice of the choice with these results, one for every roll |
+| `type "<field>" "<text>"` | Fills a field |
+| `click "<name>"` | Clicks anything else, such as a tab of the sheet or `"Clear the selection"` |
+| `locked "<choice>" "<option>" ["<why>"]` | Fails unless the option is locked, with this text in its description. A value of `assign` needs `<why>` |
+| `see "<text>"…`, `gone "<text>"…` | Fails unless the page shows these texts, or none of them |
+| `shot <name>` | Pictures of what is open, `<name>-<width>-<locale>.png`, in every `--width` and `--locale`. Left out without `--screenshot` |
+| `locale en\|de` | Changes the language of the page. The names of the following lines are the ones of that language |
+
+`choose`, `confirm`, `assign`, `dice` and `locked` take `from "<entry>"` after the name of the choice, when two choices have the same name. It
+is the entry under the heading of the choice, `From …`: `choose "Cantrips" from "Magic Initiate" "Light"`.
+
+A script that ends while a dialog is open fails: what it asks or refuses is not done yet.
+
+### The written character
+
+`--output` and the button of the page write a finished character as a `CharacterDraft`, and a character in an open workflow as
+`{ "workflow", "step", "name", "character", "finished" }`. `--character` reads both, so one script can continue where another ended:
+
+```sh
+npx lorewyrm plugin preview . --flow create.flow --output hero.json
+npx lorewyrm plugin preview . --character hero.json --flow level-up.flow
+```
+
+A finished character holds no name: the app keeps names apart from the rules.
+
+### Exit codes and Chrome
+
+The command ends with exit code 0 when all went well, and with 1 when the build or the plugin fails, there is no character, or a line of a
+script cannot be done, so a script or CI notices it. A failed script names the line, the step and the reason, and takes a picture,
+`<flow>-failed.png`, in the folder of `--screenshot` or in a new temporary folder.
+
+```
+create.flow:5: choose "Lantern colour" "Violet"
+  Step lantern of create
+  "Violet" cannot be picked: The rarest glass of the guild. Violet glass is reserved for the guild master.
+  Picture: /tmp/lorewyrm-flow-x1/create-failed.png
+```
+
+`--screenshot` and `--flow` need an installed Chrome or Chromium, nothing is downloaded. Set `CHROME_PATH` to its program when it is not in a
+usual place. Chrome takes no picture higher than 16,384 pixels, the command then fails instead of writing a cut one.
+
+### What the preview does not show
+
+The preview shows the app of **this version of the CLI**, which can differ from the one of the server.
+
+- It runs none of the checks of the server: locked books, permissions, the second check of the steps and the limits of sizes.
+- A new character starts at level 1, the server takes the start level of the campaign.
+- Rule options have their defaults, there is no campaign that switches them.
+- Personal details cannot be changed on the sheet of the preview.
+- Names of characters are not in a finished file.
+
+The code of the plugin runs only in the locked worker of the browser, as in the app. The server of the preview listens only on your computer.
+With `--with` the page, the pictures and the output of a failed script may hold the text of a book: do not publish them.
 
 ## A rule plugin
 

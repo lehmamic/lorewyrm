@@ -1,11 +1,13 @@
 import { useLayoutEffect } from 'react';
 
-import type { PreviewReport, PreviewWindow } from './protocol';
+import type { PreviewControls, PreviewReport, PreviewWindow, PreviewWorkflow } from './protocol';
 
 export type PreviewOutcome = {
   view: string;
   failure: string | null;
-  tabs: string[] | null;
+  // null while something is loading.
+  shown: { tabs: string[]; workflow: PreviewWorkflow | null } | null;
+  controls: PreviewControls;
 };
 
 export function publishReport(report: PreviewReport) {
@@ -22,8 +24,8 @@ async function painted() {
   await twoFrames();
 }
 
-export function usePreviewReport({ view, failure, tabs }: PreviewOutcome) {
-  const shownTabs = tabs && JSON.stringify(tabs);
+export function usePreviewReport({ view, failure, shown, controls }: PreviewOutcome) {
+  const ready = shown && JSON.stringify({ ...shown, controls });
 
   useLayoutEffect(() => {
     if (failure !== null) {
@@ -31,17 +33,18 @@ export function usePreviewReport({ view, failure, tabs }: PreviewOutcome) {
       return;
     }
     publishReport({ kind: 'loading' });
-    if (shownTabs === null) {
+    if (ready === null) {
       return;
     }
     let isActive = true;
     void painted().then(() => {
       if (isActive) {
-        publishReport({ kind: 'ready', tabs: JSON.parse(shownTabs) as string[] });
+        const { tabs, workflow, controls } = JSON.parse(ready) as Extract<PreviewReport, { kind: 'ready' }>;
+        publishReport({ kind: 'ready', tabs, workflow, controls });
       }
     });
     return () => {
       isActive = false;
     };
-  }, [failure, shownTabs, view]);
+  }, [failure, ready, view]);
 }

@@ -81,7 +81,14 @@ describe('the preview page', () => {
     const loaded = fixturePackage('cinder-watch');
     const { send } = await renderPreview({ state: buildOf(loaded), search: '?language=de' });
     await user.click(await screen.findByRole('tab', { name: 'Ausrüstung' }));
-    await waitFor(() => expect(previewReport()).toEqual({ kind: 'ready', tabs: ['deeds', 'kit', 'gifts'] }));
+    await waitFor(() =>
+      expect(previewReport()).toEqual({
+        kind: 'ready',
+        tabs: ['deeds', 'kit', 'gifts'],
+        workflow: null,
+        controls: expect.any(Object) as unknown,
+      }),
+    );
     expect(window.location.search).toContain('tab=kit');
 
     await send(buildOf({ ...loaded, revision: 2 }));
@@ -99,7 +106,9 @@ describe('the preview page', () => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, width, 0));
     await renderPreview({ state: buildOf(fixturePackage('shadowrun-6')), search: `?language=en${tab}` });
 
-    await waitFor(() => expect(previewReport()).toEqual({ kind: 'ready', tabs }));
+    await waitFor(() =>
+      expect(previewReport()).toEqual({ kind: 'ready', tabs, workflow: null, controls: expect.any(Object) as unknown }),
+    );
     expect(screen.getByRole('tab', { name: open })).toHaveAttribute('aria-selected', 'true');
   });
 

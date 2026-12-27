@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import type { FindEntry } from '@lorewyrm/plugin-api';
 
 import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
-import { useSaveCharacterDraftMutation } from '../characters/use-save-character-draft-mutation';
 import { FailureKind, failureOf } from '../relay/failure';
 import { useMutationQueue } from '../relay/use-mutation-queue';
 import {
@@ -12,6 +11,7 @@ import {
   workflowDraftReducer,
   type WorkflowDraftState,
 } from './workflow-draft';
+import type { WorkflowDraftSave, WorkflowSaving } from './workflow-saving';
 
 export const autosaveDelay = 600;
 
@@ -25,38 +25,34 @@ export type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
 
 const unsaved = '';
 
-type SavedDraft = { stepId: string; state: string; name: string | null };
-
-function toSavedDraft({ stepId, character, name }: WorkflowDraftState): SavedDraft {
+function toSavedDraft({ stepId, character, name }: WorkflowDraftState): WorkflowDraftSave {
   const { additions: _, ...sent } = character;
   return { stepId, state: JSON.stringify(sent), name: name.trim() || null };
 }
 
-function isSame(left: SavedDraft, right: SavedDraft): boolean {
+function isSame(left: WorkflowDraftSave, right: WorkflowDraftSave): boolean {
   return left.stepId === right.stepId && left.state === right.state && left.name === right.name;
 }
 
 export function useWorkflowDraft(
-  { characterId, stateVersion: loadedStateVersion }: { characterId: string; stateVersion: string },
+  { saveDraft, autosaveDelay: delay = autosaveDelay }: WorkflowSaving,
   initial: WorkflowDraftState,
   savedStepId: string,
   find: FindEntry,
 ) {
-  const [stateVersion] = useState(loadedStateVersion);
   const [state, dispatch] = useReducer(
     (current: WorkflowDraftState, action: WorkflowDraftAction) => reduceWithEntries(current, action, find),
     initial,
   );
-  const { execute } = useSaveCharacterDraftMutation();
   const { enqueue } = useMutationQueue();
   const [status, setStatus] = useState<SaveStatus>(SaveStatus.Idle);
-  const [saved, setSaved] = useState<SavedDraft>(() => ({ ...toSavedDraft(initial), stepId: savedStepId }));
+  const [saved, setSaved] = useState<WorkflowDraftSave>(() => ({ ...toSavedDraft(initial), stepId: savedStepId }));
   const isSaved = useMemo(() => isSame(toSavedDraft(state), saved), [saved, state]);
   useAnnounceUnsavedInput(!isSaved);
   const [refusal, setRefusal] = useState<unknown>(null);
   const current = useRef(initial);
-  const latest = useRef<SavedDraft>(toSavedDraft(initial));
-  const sent = useRef<SavedDraft>({ ...toSavedDraft(initial), stepId: savedStepId });
+  const latest = useRef<WorkflowDraftSave>(toSavedDraft(initial));
+  const sent = useRef<WorkflowDraftSave>({ ...toSavedDraft(initial), stepId: savedStepId });
 
   const flush = useCallback((): Promise<boolean> => {
     const draft = latest.current;
@@ -65,9 +61,7 @@ export function useWorkflowDraft(
       sent.current = draft;
       setStatus(SaveStatus.Saving);
     }
-    return enqueue(() =>
-      isUnchanged ? Promise.resolve() : execute({ input: { id: characterId, stateVersion, ...draft } }),
-    ).then(
+    return enqueue(() => (isUnchanged ? Promise.resolve() : saveDraft(draft))).then(
       () => {
         setSaved(draft);
         if (sent.current === draft) {
@@ -85,7 +79,7 @@ export function useWorkflowDraft(
         return false;
       },
     );
-  }, [characterId, enqueue, execute, stateVersion]);
+  }, [enqueue, saveDraft]);
 
   useEffect(() => {
     if (state.isCleanupPending) {
@@ -109,9 +103,9 @@ export function useWorkflowDraft(
     if (isSame(latest.current, sent.current)) {
       return;
     }
-    const timer = window.setTimeout(() => void flush(), autosaveDelay);
+    const timer = window.setTimeout(() => void flush(), delay);
     return () => window.clearTimeout(timer);
-  }, [flush, state]);
+  }, [delay, flush, state]);
 
   useEffect(() => {
     const saveWhenHidden = () => {

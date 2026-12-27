@@ -210,8 +210,9 @@ export async function openPage(browser: Browser, settings: PageSettings, initial
     click,
     press,
     insert,
-    queueDice: async (totals: readonly number[]) => void (await actions(`queueDice(${JSON.stringify(totals)})`)),
-    show: async (view: { language: PictureLocale; picture: boolean }) =>
+    queueDice: async (totals: readonly number[]): Promise<void> =>
+      void (await actions(`queueDice(${JSON.stringify(totals)})`)),
+    show: async (view: { language: PictureLocale; picture: boolean }): Promise<void> =>
       void (await actions(`show(${JSON.stringify(view)})`)),
     output: () => actions('output()'),
     close: () => browser.send('Target.closeTarget', { targetId }),

@@ -10,6 +10,9 @@ export type FakeBrowserScript = {
   height?: number;
   failure?: string;
   problem?: string;
+  // The steps of an open workflow, shownStep replaces the step the address asks for.
+  steps?: string[];
+  shownStep?: string;
 };
 
 const program = `
@@ -22,6 +25,14 @@ const pages = new Map();
 let targets = 0;
 let buffer = '';
 const send = (message) => writeFileSync(4, JSON.stringify(message) + '\\0');
+
+function workflowOf(address) {
+  const asked = new URL(address).searchParams;
+  const id = asked.get('workflow');
+  if (!id || !script.steps) return null;
+  const step = script.shownStep ?? asked.get('step') ?? script.steps[0];
+  return { id, step, steps: script.steps.map((name) => ({ id: name, label: name })) };
+}
 
 async function answer({ id, method, params, sessionId }) {
   appendFileSync(record, JSON.stringify({ method, params, sessionId }) + '\\n');
@@ -48,7 +59,7 @@ async function answer({ id, method, params, sessionId }) {
     const report = script.failure
       ? { kind: 'failed', message: script.failure }
       : page.polls > (script.loadingPolls ?? 0)
-        ? { kind: 'ready', tabs: script.tabsAt?.[page.width] ?? script.tabs ?? [] }
+        ? { kind: 'ready', tabs: script.tabsAt?.[page.width] ?? script.tabs ?? [], workflow: workflowOf(page.url) }
         : { kind: 'loading' };
     result = { result: { value: report } };
   }

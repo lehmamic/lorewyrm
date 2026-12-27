@@ -126,7 +126,8 @@ async function run(page: PreviewPage, flow: Flow, input: Play): Promise<void> {
 }
 
 export async function playFlow(input: Play): Promise<void> {
-  if (input.lines[0]!.command.op !== 'create' && input.character === undefined) {
+  const first = input.lines.find(({ command }) => command.op !== 'locale');
+  if (first?.command.op !== 'create' && input.character === undefined) {
     throw new Error('There is no character: start the flow with create, or name one with --character <file>.');
   }
   const browser = launchBrowser(input.executable);

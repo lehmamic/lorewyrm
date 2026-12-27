@@ -55,6 +55,29 @@ describe('readCharacterFile', () => {
     );
   });
 
+  it('reads a draft file with the workflow it resumes', () => {
+    const draft = { workflow: 'create', step: 'items', name: 'Pip', character: mouse, finished: mouse };
+
+    const read = characterOfFile(file(JSON.stringify(draft)), 'mausritter', [torch]);
+
+    expect(read.draft.entries).toEqual([{ id: 'mausritter:item:torch' }]);
+    expect(read.open).toEqual({
+      workflow: 'create',
+      step: 'items',
+      name: 'Pip',
+      finished: { ...mouse, entries: [{ id: 'mausritter:item:torch' }] },
+    });
+  });
+
+  it.each([
+    [{ workflow: 'create' }, 'hero.json, character does not match the schema CharacterDraft'],
+    [{ workflow: 'create', character: mouse, finished: {} }, 'hero.json, finished does not match the schema'],
+    [{ workflow: 1, character: mouse }, 'workflow, step and name of a draft file are texts'],
+    [{ workflow: 'create', character: { ...mouse, systemId: 'other' } }, 'character: the character belongs to other'],
+  ])('refuses the draft file %j', (content, message) => {
+    expect(() => readCharacterFile(file(JSON.stringify(content)), 'mausritter')).toThrow(message);
+  });
+
   it('renames replaced entries and names the character after the file', () => {
     expect(characterOfFile(file(JSON.stringify(mouse)), 'mausritter', [torch])).toEqual({
       id: 'hero',

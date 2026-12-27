@@ -742,6 +742,35 @@ describe('packReferenceErrors of the details of a character', () => {
   });
 });
 
+describe('packReferenceErrors of the note groups', () => {
+  const notes = (id: string, bind: string): SheetField => ({ id, widget: 'notes', bind });
+  const errors = (...sections: SheetSection[]) => packReferenceErrors({ entries: [], sheet: { sections } });
+  const inMain = (...fields: SheetField[]) => ({ ...section, fields });
+
+  it('accepts the notes, each group once and any other bind of the widget', () => {
+    const fields = [notes('a', 'notes'), notes('b', 'notes.debtors'), notes('c', 'play.notes'), notes('d', 'notes')];
+
+    expect(errors(inMain(...fields))).toEqual([]);
+  });
+
+  it.each(['notes.', 'notes.Debtors', 'notes.salt.routes', `notes.${'a'.repeat(65)}`])(
+    'names %s, which has no slug',
+    (bind) => {
+      expect(errors(inMain(notes('a', bind)))).toEqual([
+        `field 'a' of sheet section 'main' is bound to '${bind}': after notes. comes an id of at most 64 lower-case letters, digits and single hyphens`,
+      ]);
+    },
+  );
+
+  it('names a group that is on the sheet twice', () => {
+    const more: SheetSection = { id: 'more', label, fields: [notes('b', 'notes.debtors')] };
+
+    expect(errors(inMain(notes('a', 'notes.debtors')), more)).toEqual([
+      "field 'b' of sheet section 'more' is another field bound to 'notes.debtors', keep each note group only once on the sheet",
+    ]);
+  });
+});
+
 describe('packReferenceErrors of a table of entries', () => {
   const table: SheetField = {
     id: 'calls',

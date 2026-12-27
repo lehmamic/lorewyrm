@@ -62,6 +62,32 @@ function itemStateErrors(sections: readonly SheetSection[], values: readonly str
   ]);
 }
 
+const groupId = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+function noteGroupErrors(sections: readonly SheetSection[]): string[] {
+  const prefix = 'notes.';
+  const bound = new Set<string>();
+  return sections.flatMap((section) =>
+    section.fields.flatMap(({ id, widget, bind }) => {
+      if (widget !== 'notes' || !bind.startsWith(prefix)) {
+        return [];
+      }
+      const what = `field '${id}' of sheet section '${section.id}'`;
+      const group = bind.slice(prefix.length);
+      if (group.length > 64 || !groupId.test(group)) {
+        return [
+          `${what} is bound to '${bind}': after notes. comes an id of at most 64 lower-case letters, digits and single hyphens`,
+        ];
+      }
+      if (bound.has(group)) {
+        return [`${what} is another field bound to '${bind}', keep each note group only once on the sheet`];
+      }
+      bound.add(group);
+      return [];
+    }),
+  );
+}
+
 function grantedChoices(grants: readonly Grant[] = []): Choice[] {
   return grants.flatMap((grant) => (grant.type === 'choice' ? [grant.choice] : []));
 }
@@ -443,6 +469,7 @@ export function packReferenceErrors(pack: PluginPack): string[] {
   }
 
   errors.push(...itemStateErrors(sections, values));
+  errors.push(...noteGroupErrors(sections));
 
   if (pack.sheet?.header) {
     errors.push(...headerErrors(pack.sheet.header, sections));

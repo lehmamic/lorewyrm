@@ -12,8 +12,8 @@ import {
   setQuantity,
   type UndoStates,
 } from './inventory-rows';
-import { mergePatch, type PatchOf, type PlayPatch } from './merge-patch';
 import { statesOn } from './item-states';
+import { mergePatch, type PatchOf, type PlayPatch } from './merge-patch';
 import type { ShownItem } from './sheet-content';
 
 type CurrentId = (id: string) => string;

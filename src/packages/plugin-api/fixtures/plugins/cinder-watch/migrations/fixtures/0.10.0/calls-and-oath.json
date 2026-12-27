@@ -1,0 +1,62 @@
+{
+  "systemId": "cinder-watch",
+  "level": 2,
+  "values": {
+    "might": 2,
+    "quickness": 1
+  },
+  "choices": {
+    "cinder-watch:calling:warden#drills": {
+      "entries": [
+        "cinder-watch:tool:fire-hook",
+        "cinder-watch:tool:sling"
+      ]
+    },
+    "cinder-watch:calling:warden#calls": {
+      "options": [
+        "fire",
+        "water"
+      ]
+    },
+    "cinder-watch:calling:warden#spare-call": {
+      "options": [
+        "roof"
+      ]
+    },
+    "cinder-watch:calling:warden#oath": {
+      "options": [
+        "teaching"
+      ]
+    },
+    "cinder-watch:calling:warden#lesson": {
+      "options": [
+        "knots"
+      ]
+    },
+    "cinder-watch:calling:warden#trade": {
+      "entries": [
+        "cinder-watch:feature:knot-lore"
+      ]
+    },
+    "create#watchword": {
+      "options": [
+        "steady"
+      ]
+    },
+    "create#home": {
+      "options": [
+        "tower"
+      ]
+    },
+    "create#motto": {
+      "options": [
+        "last-out"
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "cinder-watch:calling:warden"
+    }
+  ]
+}

@@ -547,6 +547,23 @@
       "description": {
         "en": "A claw that catches holds on until you let go.",
         "de": "Eine Klaue, die gefasst hat, hält, bis du loslässt."
+      },
+      "wordForms": { "en": ["iron claw"], "de": ["Eisenklaue", "Widerhakens"] }
+    },
+    {
+      "id": "cinder-watch:trait:two-handed",
+      "type": "trait",
+      "name": {
+        "en": "Two-handed",
+        "de": "Zweihandführung"
+      },
+      "description": {
+        "en": "Only a warden with both hands free can use it.",
+        "de": "Nur wer beide Hände frei hat, kann es führen."
+      },
+      "listForms": {
+        "en": ["two hands", "Two hands"],
+        "de": ["beidhändig", "Beidhändig"]
       }
     },
     {

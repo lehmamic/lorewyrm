@@ -87,6 +87,8 @@
         "en": "Ember Dart",
         "de": "Glutpfeil"
       },
+      "wordForms": { "en": ["Ember Darts"], "de": ["Glutpfeilzauber"] },
+      "listForms": { "en": ["Dart"], "de": ["Pfeil"] },
       "description": {
         "en": "You hurl a mote of fire at a creature you can see.",
         "de": "Du schleuderst einen Funken auf eine Kreatur, die du sehen kannst."

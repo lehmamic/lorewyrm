@@ -1,0 +1,29 @@
+{
+  "entries": [],
+  "facets": [
+    { "type": "path", "key": "craft", "label": { "en": "Craft", "de": "Handwerk" }, "entryType": "craft" },
+    { "type": "spell", "key": "crafts", "label": { "en": "Crafts", "de": "Handwerke" }, "entryType": "craft" },
+    {
+      "type": "spell",
+      "key": "season",
+      "label": { "en": "Season", "de": "Jahreszeit" },
+      "values": {
+        "spring": { "en": "Spring", "de": "Frühling" },
+        "autumn": { "en": "Autumn", "de": "Herbst" }
+      }
+    },
+    { "type": "spell", "key": "ring", "label": { "en": "Ring", "de": "Ring" } }
+  ],
+  "entryViews": {
+    "spell": {
+      "relations": [
+        { "facet": "crafts", "reverse": { "label": { "en": "Charms", "de": "Zauberwerke" } } },
+        { "facet": "season" },
+        { "facet": "ring" }
+      ]
+    },
+    "path": {
+      "relations": [{ "facet": "craft", "reverse": { "label": { "en": "Paths", "de": "Pfade" } } }]
+    }
+  }
+}

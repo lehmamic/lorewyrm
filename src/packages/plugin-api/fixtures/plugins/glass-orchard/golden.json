@@ -1,0 +1,27 @@
+[
+  {
+    "name": "counts what the character holds",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "glass-orchard",
+      "values": {},
+      "choices": {},
+      "entries": [{ "id": "glass-orchard:craft:grafter" }]
+    },
+    "expected": { "values": { "charms": 1 } }
+  },
+  {
+    "name": "one die",
+    "operation": "resolveRoll",
+    "seed": 3,
+    "input": { "roll": { "id": "luck", "type": "luck", "stat": "charms" } },
+    "expected": {
+      "type": "luck",
+      "total": 5,
+      "dice": [{ "sides": 6, "value": 5, "kept": true }],
+      "outcome": null,
+      "tags": []
+    }
+  }
+]

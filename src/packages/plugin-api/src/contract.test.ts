@@ -24,6 +24,7 @@ describe('plugin contract on the script host', () => {
         'daggerheart',
         'dnd-2024',
         'ember-choir',
+        'glass-orchard',
         'mausritter',
         'migrating',
         'reed-ferry',

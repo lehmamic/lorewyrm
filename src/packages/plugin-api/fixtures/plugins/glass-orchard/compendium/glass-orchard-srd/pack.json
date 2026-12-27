@@ -1,0 +1,165 @@
+{
+  "manifest": {
+    "id": "glass-orchard-srd",
+    "system": "glass-orchard",
+    "version": "0.1.0",
+    "schemaVersion": 1,
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "glass-orchard-srd",
+        "kind": "srd",
+        "name": { "en": "Free rules (fixture)", "de": "Freie Regeln (Fixture)" },
+        "license": "CC-BY-4.0",
+        "attribution": "Invented rules of the test plugin, written for [Lorewyrm](https://lorewyrm.lehmamic.ch) and available under CC BY 4.0."
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "glass-orchard:craft:grafter",
+      "type": "craft",
+      "name": { "en": "Grafter", "de": "Veredlerin" },
+      "sources": [{ "source": "glass-orchard-srd" }]
+    },
+    {
+      "id": "glass-orchard:craft:beekeeper",
+      "type": "craft",
+      "name": { "en": "Beekeeper", "de": "Imkerin" },
+      "sources": [{ "source": "glass-orchard-srd" }]
+    },
+    {
+      "id": "glass-orchard:craft:glazier",
+      "type": "craft",
+      "name": { "en": "Glazier", "de": "Glaserin" },
+      "sources": [{ "source": "glass-orchard-srd" }]
+    },
+    {
+      "id": "glass-orchard:path:espalier",
+      "type": "path",
+      "name": { "en": "Espalier", "de": "Spalier" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "craft": "glass-orchard:craft:grafter" }
+    },
+    {
+      "id": "glass-orchard:path:rootstock",
+      "type": "path",
+      "name": { "en": "Rootstock", "de": "Wurzelstock" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "craft": "glass-orchard:craft:grafter" }
+    },
+    {
+      "id": "glass-orchard:path:swarm-caller",
+      "type": "path",
+      "name": { "en": "Swarm Caller", "de": "Schwarmruferin" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "craft": "glass-orchard:craft:beekeeper" }
+    },
+    {
+      "id": "glass-orchard:spell:amber-seal",
+      "type": "spell",
+      "name": { "en": "Amber Seal", "de": "Bernsteinsiegel" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "crafts": ["grafter"], "season": "autumn", "ring": 1 }
+    },
+    {
+      "id": "glass-orchard:spell:bark-mend",
+      "type": "spell",
+      "name": { "en": "Bark Mend", "de": "Rindenflicken" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "crafts": ["grafter"], "season": "spring", "ring": 1 }
+    },
+    {
+      "id": "glass-orchard:spell:blossom-veil",
+      "type": "spell",
+      "name": { "en": "Blossom Veil", "de": "Blütenschleier" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "crafts": ["grafter"], "season": "spring", "ring": 2 }
+    },
+    {
+      "id": "glass-orchard:spell:cider-mist",
+      "type": "spell",
+      "name": { "en": "Cider Mist", "de": "Mostnebel" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "crafts": ["grafter"], "season": "autumn", "ring": 2 }
+    },
+    {
+      "id": "glass-orchard:spell:dew-glass",
+      "type": "spell",
+      "name": { "en": "Dew Glass", "de": "Tauglas" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "crafts": ["grafter"], "season": "spring", "ring": 1 }
+    },
+    {
+      "id": "glass-orchard:spell:frost-guard",
+      "type": "spell",
+      "name": { "en": "Frost Guard", "de": "Frostwache" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "crafts": ["grafter"], "season": "autumn", "ring": 3 }
+    },
+    {
+      "id": "glass-orchard:spell:grafting-knot",
+      "type": "spell",
+      "name": { "en": "Grafting Knot", "de": "Veredlungsknoten" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "crafts": ["grafter"], "season": "spring", "ring": 1 }
+    },
+    {
+      "id": "glass-orchard:spell:late-ripening",
+      "type": "spell",
+      "name": { "en": "Late Ripening", "de": "Späte Reife" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "crafts": ["grafter"], "season": "autumn", "ring": 2 }
+    },
+    {
+      "id": "glass-orchard:spell:moss-cradle",
+      "type": "spell",
+      "name": { "en": "Moss Cradle", "de": "Mooswiege" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "crafts": ["grafter"], "season": "spring", "ring": 3 }
+    },
+    {
+      "id": "glass-orchard:spell:pruning-song",
+      "type": "spell",
+      "name": { "en": "Pruning Song", "de": "Schnittlied" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "crafts": ["grafter"], "season": "spring", "ring": 1 }
+    },
+    {
+      "id": "glass-orchard:spell:root-whisper",
+      "type": "spell",
+      "name": { "en": "Root Whisper", "de": "Wurzelflüstern" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "crafts": ["grafter"], "season": "autumn", "ring": 2 }
+    },
+    {
+      "id": "glass-orchard:spell:sap-call",
+      "type": "spell",
+      "name": { "en": "Sap Call", "de": "Saftruf" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "crafts": ["grafter"], "season": "spring", "ring": 2 }
+    },
+    {
+      "id": "glass-orchard:spell:windfall",
+      "type": "spell",
+      "name": { "en": "Windfall", "de": "Fallobst" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "crafts": ["grafter"], "season": "autumn", "ring": 1 }
+    },
+    {
+      "id": "glass-orchard:spell:smoke-lull",
+      "type": "spell",
+      "name": { "en": "Smoke Lull", "de": "Rauchschlummer" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "crafts": ["beekeeper"], "season": "autumn", "ring": 1 }
+    },
+    {
+      "id": "glass-orchard:spell:honey-light",
+      "type": "spell",
+      "name": { "en": "Honey Light", "de": "Honiglicht" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "crafts": ["grafter", "beekeeper", "lamplighter"], "season": "spring", "ring": 2 }
+    }
+  ]
+}

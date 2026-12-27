@@ -21,7 +21,7 @@ export const DetailsTableRoot = styled(Table)`
   }
 
   & th[data-column='sort'] {
-    width: var(--space-10);
+    width: calc(var(--space-12) + var(--space-2));
   }
 
   & th[data-column='before'] {
@@ -107,10 +107,6 @@ export const DetailsCell = styled(TableCell)`
       min-height: calc(var(--space-12) - var(--space-1));
     }
 
-    &[data-column='sort'] button {
-      min-width: var(--space-8);
-    }
-
     &[data-column='before'] button {
       min-width: 0;
       min-height: 0;
@@ -135,7 +131,7 @@ export const DetailsCell = styled(TableCell)`
       display: block;
       flex: none;
       order: 0;
-      width: var(--space-8);
+      width: calc(var(--space-12) - var(--space-1));
     }
 
     &[data-column='before'] {

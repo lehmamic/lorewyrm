@@ -19,7 +19,8 @@
   "sheet": {
     "tabs": [
       { "id": "background", "label": { "en": "Background", "de": "Hintergrund" } },
-      { "id": "accounts", "label": { "en": "Accounts", "de": "Rechnungen" } }
+      { "id": "accounts", "label": { "en": "Accounts", "de": "Rechnungen" } },
+      { "id": "jottings", "label": { "en": "Jottings", "de": "Merkzettel" } }
     ],
     "sections": [
       {
@@ -87,6 +88,32 @@
         "tab": "background",
         "fields": [
           { "id": "oath", "widget": "text", "bind": "data.details.oath", "label": { "en": "Oath", "de": "Eid" } }
+        ]
+      },
+      {
+        "id": "scribblings",
+        "label": { "en": "Scribblings", "de": "Gekritzel" },
+        "tab": "jottings",
+        "fields": [
+          {
+            "id": "loose",
+            "widget": "notes",
+            "bind": "notes",
+            "label": { "en": "Loose leaves", "de": "Lose Blätter" }
+          },
+          {
+            "id": "debtors",
+            "widget": "notes",
+            "bind": "notes.debtors",
+            "label": { "en": "Debtors", "de": "Schuldner" }
+          },
+          {
+            "id": "salt-routes",
+            "widget": "notes",
+            "bind": "notes.salt-routes",
+            "label": { "en": "Salt routes", "de": "Salzwege" }
+          },
+          { "id": "omens", "widget": "notes", "bind": "notes.omens", "label": { "en": "Omens", "de": "Vorzeichen" } }
         ]
       },
       {

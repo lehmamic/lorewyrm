@@ -1,0 +1,26 @@
+{
+  "systemId": "salt-ledger",
+  "level": 1,
+  "values": {
+    "grit": 2
+  },
+  "choices": {},
+  "entries": [
+    {
+      "id": "salt-ledger:kin:pitfolk"
+    }
+  ],
+  "data": {
+    "details": {
+      "age": "31"
+    }
+  },
+  "play": {
+    "notes": "Owes the ferrywoman a sack of salt.",
+    "noteGroups": {
+      "debtors": "Old Brannet, two coins.",
+      "salt-routes": "North past the pans.",
+      "omens": "Three gulls on the roof."
+    }
+  }
+}

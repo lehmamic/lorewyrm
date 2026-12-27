@@ -579,6 +579,22 @@ show values of the rules in between:
   something else, is in the header or exists twice.
 - The print does not change: it shows no further names.
 
+## Notes in groups
+
+Since API `1.34` a player can split the notes of a character by topic. The plugin says which groups there are and what they are called: every group
+is a field of the widget `notes` with the bind `notes.<id>`.
+
+```json
+{ "id": "debtors", "widget": "notes", "bind": "notes.debtors", "label": { "en": "Debtors", "de": "Schuldner" } }
+```
+
+- The id is a slug of at most 64 characters, and each group stands on the sheet once. The bind `notes` keeps meaning the one text `play.notes`.
+- The texts are Markdown in `play.noteGroups`, by the id of the group, at most 20 000 characters each. `play.notes` takes 50 000 characters.
+- The server stores `notes` and `noteGroups` together in at most 70 000 characters, counted as `storedNotesLength(play)` does it: a character outside
+  plain ASCII takes six. `noteLimits` holds the three limits.
+- When a new version drops a group, its text stays stored. When `migrate` removes a text from `play.noteGroups`, the server puts it back, unless the
+  migration wrote it into the notes or into another group.
+
 ## Theme
 
 `pack.theme` styles the displays of your plugin: character sheet, character creation and level-up, stat blocks, compendium entries and print.

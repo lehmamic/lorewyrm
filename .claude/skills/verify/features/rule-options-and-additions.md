@@ -104,6 +104,7 @@ see h2 "Crew"
 click radio "Pole crew"
 click button "Next"
 see h2 "Tongues"
+click button /^Not available/
 description checkbox ="Heron call" "Rare tongues need the permission of the game master."
 force-click checkbox ="Heron call"
 unchecked checkbox ="Heron call"
@@ -171,6 +172,7 @@ see h2 "Crew"
 click button "Next"
 see h2 "Tongues"
 checked checkbox /^Heron call/
+click button /^Not available/
 description checkbox ="Eel murmur" "Rare tongues need the permission of the game master."
 click button "Next"
 see h2 "Review"
@@ -281,9 +283,10 @@ reload
 click button "Level up"
 see h1 "Level up"
 see h2 "Learn"
-text list "Already yours" /Drowned court\s*Origin: From the game master/
-gone checkbox /Drowned court/
-gone radio /Drowned court/
+description radio "Drowned court" /You already have this from the game master/
+force-click radio "Drowned court"
+unchecked radio "Drowned court"
+click button /^Not available/
 description radio ="Eel murmur" "Rare tongues need the permission of the game master."
 click radio /^Reed signs/
 shot already-yours

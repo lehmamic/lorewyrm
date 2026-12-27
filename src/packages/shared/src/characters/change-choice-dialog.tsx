@@ -12,18 +12,11 @@ import {
   Spinner,
   Tone,
 } from '@lorewyrm/design-system';
-import {
-  type CharacterDraft,
-  type ChoiceState,
-  countRange,
-  type SheetRest,
-  type StepIssue,
-  traceEntries,
-} from '@lorewyrm/plugin-api';
+import { type CharacterDraft, countRange, type SheetRest, type StepIssue, traceEntries } from '@lorewyrm/plugin-api';
 
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
 import { type ChangeDraftAction, reduceChange } from '../features/change-draft';
-import { amountOf, type ChosenList, type PickMember } from '../features/chosen-lists';
+import { amountOf, type ChosenList } from '../features/chosen-lists';
 import {
   changesBetween,
   joinedPick,
@@ -52,6 +45,7 @@ import { ChoiceForm } from './choice-dialog.styled';
 import { ChoiceDialogFrame } from './choice-dialog-frame';
 import type { ChoiceSaving } from './choice-saving';
 import { DialogDetails } from './dialog-details';
+import { mergedState } from './merged-state';
 import { type Offered, useOfferedChoices } from './use-changeable-choices';
 import { useListsName } from './use-lists-name';
 
@@ -67,26 +61,6 @@ type ChangeChoiceDialogProps = Pick<LoadedRules, 'pack' | 'pluginId'> & {
   onClose: () => void;
   onReturnFocus: () => void;
 };
-
-function mergedState(
-  members: readonly PickMember[],
-  states: Offered['states'],
-  picked: readonly string[],
-): ChoiceState | undefined {
-  const found = members.flatMap(({ key }) => states[key] ?? []);
-  if (found.length === 0) {
-    return undefined;
-  }
-  const owned = found.flatMap((state) => state.owned ?? []).filter(({ id }) => !picked.includes(id));
-  return {
-    description: found.find(({ description }) => description !== undefined)?.description,
-    options: Object.assign({}, ...found.map(({ options }) => options)) as ChoiceState['options'],
-    limits: found.flatMap(({ limits }) => limits ?? []),
-    ...(found.some((state) => state.owned) && {
-      owned: owned.filter(({ id }, index) => owned.findIndex((other) => other.id === id) === index),
-    }),
-  };
-}
 
 type ListFieldProps = ChangeChoiceDialogProps & {
   shown: ShownList;
@@ -126,7 +100,8 @@ function ListField({ shown, states, opened, draft, issues, sheet, dispatch, ...p
         {...field}
         open={{ key, choice }}
         selection={picked.length > 0 ? selectionOfPicks(choice, picked) : undefined}
-        state={mergedState(members, states, picked)}
+        state={mergedState(members, states, draft.choices)}
+        startsOpen
         memberKeys={members.map((member) => member.key)}
         dispatch={(action) => dispatch({ action, members })}
         newPicks={max === null ? undefined : { former, max, reason: reason! }}
@@ -140,6 +115,7 @@ function ListField({ shown, states, opened, draft, issues, sheet, dispatch, ...p
             <ChoiceField
               {...field}
               open={open}
+              startsOpen
               state={states[open.key]}
               error={errorOf([open.key])}
               dispatch={(action) => dispatch({ action })}

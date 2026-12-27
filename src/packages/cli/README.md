@@ -118,6 +118,7 @@ see "Brina Tallow"
 
 `choose`, `confirm`, `assign`, `dice` and `locked` take `from "<entry>"` after the name of the choice, when two choices have the same name. It
 is the entry under the heading of the choice, `From …`: `choose "Cantrips" from "Magic Initiate" "Light"`.
+`select`, `choose` and `locked` open a collapsed list and the options that are not available yet by themselves.
 
 A script that ends while a dialog is open fails: what it asks or refuses is not done yet.
 

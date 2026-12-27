@@ -450,11 +450,13 @@ checked in dialog "Change Drilled tools" checkbox "Fire hook"
 checked in dialog "Change Drilled tools" checkbox "Ember sling"
 gone in dialog "Change Drilled tools" checkbox "Bell mace"
 description in dialog "Change Drilled tools" checkbox "Roof hatchet" "Sling and hatchet share a belt loop: drill only one of them."
+click in dialog "Change Drilled tools" button /^Not available/
 description in dialog "Change Drilled tools" checkbox "Ash lance" "Heirlooms need the permission of the game master."
 axe dialog "Change Drilled tools"
 shot dialog
 click in dialog "Change Drilled tools" checkbox "Fire hook"
 unchecked in dialog "Change Drilled tools" checkbox "Fire hook"
+click in dialog "Change Drilled tools" button "More about it: Roof hatchet"
 click in dialog "Change Drilled tools" button "Details of Roof hatchet"
 see in dialog "Details" h2 "Roof hatchet"
 shot dialog-details
@@ -497,8 +499,8 @@ answer "cinder-watch:tool:long-saw"
 answer /guard\\":11/
 ```
 
-- **A resting pointer** opens no card. In this window the menu item lies over the option "Ash lance", so its name appears under the pointer. One
-  Escape closes the dialog, and a move over the name shows its card. The option shows the short text too, only the card names the type "Tool".
+- **A resting pointer** opens no card. The dialog opens under the pointer of the menu item and shows no card. `Ash lance` lies in the closed
+  section: its short text shows there, only the card names the type "Tool".
 
 ```steps player
 size 1280 800
@@ -507,11 +509,14 @@ click button ="Change Drilled tools"
 see dialog "Change Drilled tools"
 settle
 settle
+gone text ="Tool"
+click in dialog "Change Drilled tools" button /^Not available/
 see in dialog "Change Drilled tools" text /A relic of the first watch/
 gone text ="Tool"
 press "Escape"
 gone dialog "Change Drilled tools"
 click button ="Change Drilled tools"
+click in dialog "Change Drilled tools" button /^Not available/
 hover in dialog "Change Drilled tools" text ="Ash lance"
 see text ="Tool"
 press "Escape"
@@ -617,6 +622,7 @@ click tab "Deeds"
 gone rowheader "Ash lance"
 click tab "Features"
 click button ="Change Drilled tools"
+click in dialog "Change Drilled tools" button /^Not available/
 description in dialog "Change Drilled tools" checkbox "Ash lance" "Heirlooms need the permission of the game master."
 press "Escape"
 gone dialog "Change Drilled tools"

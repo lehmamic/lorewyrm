@@ -271,7 +271,8 @@
             "id": "lantern-guild:gear:tinderbox",
             "label": "Zunderdose",
             "origin": "Wache",
-            "description": "Gehört zu deinem Weg."
+            "description": "Gehört zu deinem Weg.",
+            "repeatable": true
           },
           { "id": "guild-coat", "label": "Gildenmantel", "origin": "Alle, die beitreten" }
         ]

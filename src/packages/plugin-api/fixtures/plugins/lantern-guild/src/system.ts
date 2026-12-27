@@ -457,6 +457,8 @@ function gearOffer({ character, host }: Context): ChoiceState {
             label: nameOf('lantern-guild:gear:tinderbox', host),
             origin: nameOf(warden, host),
             description: say(host, 'Comes with your path.', 'Gehört zu deinem Weg.'),
+            // A second one is fine, so the store offers it again.
+            repeatable: true,
           },
         ]
       : [];

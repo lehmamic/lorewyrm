@@ -1,9 +1,8 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Dices } from 'lucide-react';
 
-import { Button, Field, Select } from '@lorewyrm/design-system';
+import { Button } from '@lorewyrm/design-system';
 
-import { optionTextOf } from '../../compendium/short-text';
 import { EntryName } from '../../links/entry-name';
 import { textParts } from '../../links/text-part';
 import { useMeasures } from '../../measures/use-measures';
@@ -11,14 +10,17 @@ import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useDice } from '../dice-context';
-import { OptionCards } from '../option-cards';
-import { optionView, withoutOwned } from '../option-view';
+import { OptionPicker } from '../option-picker';
+import { lockedReasonOf, optionView } from '../option-view';
+import { OwnedList } from '../owned-list';
 import { useKeptPicks } from '../step-inputs';
 import { findRow, type TableRow } from '../table-row';
 import { ChoiceActions, ChoiceHint } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
+import { fixedOptionText } from './fixed-option-text';
 
-export function TableChoice({ choice, choiceKey, selection, state, owned, pack, dispatch }: ChoiceProps<'table'>) {
+export function TableChoice(props: ChoiceProps<'table'>) {
+  const { choice, choiceKey, selection, state, owned, pack, sheet, startsOpen, dispatch } = props;
   const { t } = useLingui();
   const localize = useLocalize();
   const find = useFindEntry(pack);
@@ -33,21 +35,28 @@ export function TableChoice({ choice, choiceKey, selection, state, owned, pack, 
   const expression = dice.join(' + ');
   const picked = resultId ? [resultId] : [];
   const kept = useKeptPicks()(choiceKey);
-  const lockOf = ({ result }: TableRow) => optionView({ id: result.id }, { state, picked: [], kept }).lockedReason;
+  const lockOf = ({ result }: TableRow) => {
+    const view = optionView({ id: result.id }, { state, picked: [], kept });
+    if (view.status.kind !== 'taken') {
+      return lockedReasonOf(view.status);
+    }
+    const origin = view.owned?.origin;
+    return t`You already have this from ${origin}`;
+  };
   const refused = selection?.rolls && !resultId ? findRow(rows, selection.rolls) : null;
-  const results = withoutOwned(
-    [...new Map(rows.map((row) => [row.result.id, row])).values()].map((row) => ({
+  const results = [...new Map(rows.map((row) => [row.result.id, row])).values()].map((row) => {
+    const entry = find(row.result.id);
+    const own = fixedOptionText(row.result, entry, localize, measures.text);
+    const data = {
       id: row.result.id,
       label: labelOf(row),
-      entryId: find(row.result.id) ? row.result.id : undefined,
-      description: textParts(optionTextOf(row.result, localize, measures.text)),
-    })),
-    owned,
-    picked,
-  ).map((option) => optionView(option, { state, picked, replaces: picked, kept }));
-  const needsCards =
-    results.some(({ description, group, lockedReason, confirm }) => description || group || lockedReason || confirm) ||
-    results.some(({ id }) => state?.limits?.some((limit) => limit.options.includes(id)));
+      entryId: entry ? row.result.id : undefined,
+      description: textParts(own.short),
+      more: own.more,
+    };
+    return optionView(data, { state, picked, replaces: picked, kept });
+  });
+  const listed = choice.allowPick ? results : [];
   const pick = (id: string) => dispatch({ type: 'choose', key: choiceKey, selection: { options: [id] } });
 
   const roll = () => {
@@ -91,22 +100,21 @@ export function TableChoice({ choice, choiceKey, selection, state, owned, pack, 
         </Button>
         <ChoiceHint role="status">{statusText()}</ChoiceHint>
       </ChoiceActions>
-      {choice.allowPick &&
-        (needsCards ? (
-          <>
-            <ChoiceHint>{t`Or pick a result`}</ChoiceHint>
-            <OptionCards label={t`Or pick a result`} options={results} value={resultId} onSelect={pick} />
-          </>
-        ) : (
-          <Field label={t`Or pick a result`}>
-            <Select
-              value={resultId ?? ''}
-              placeholder={t`Pick a result`}
-              options={results.map(({ id, label }) => ({ value: id, label }))}
-              onValueChange={pick}
-            />
-          </Field>
-        ))}
+      <OwnedList owned={owned.filter(({ id }) => !listed.some((o) => o.id === id))} pack={pack} sheet={sheet} />
+      {choice.allowPick && (
+        <>
+          <ChoiceHint>{t`Or pick a result`}</ChoiceHint>
+          <OptionPicker
+            label={t`Or pick a result`}
+            options={results}
+            picked={picked}
+            count={{ min: 1, max: 1 }}
+            pack={pack}
+            startsOpen={startsOpen}
+            onChange={([id]) => id && pick(id)}
+          />
+        </>
+      )}
     </>
   );
 }

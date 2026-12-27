@@ -76,11 +76,13 @@ describe('a workflow in the preview', () => {
       },
       controls: { next: 'Next', back: 'Back', finish: 'Finish', choose: 'Choose', cancel: 'Cancel' },
     });
+    await user.click(button('Not available (1)'));
     expect(screen.getByRole('radio', { name: 'Seer' })).toHaveAttribute('aria-disabled', 'true');
     await choosePath(user);
     await next(user);
     await atStep('lantern');
 
+    await user.click(screen.getAllByRole('button', { name: 'Not available (1)' })[0]!);
     expect(screen.getByRole('radio', { name: 'Violet' })).toHaveAttribute('aria-disabled', 'true');
     await user.click(screen.getByRole('radio', { name: 'Green' }));
     expect(await screen.findByRole('alertdialog')).toHaveTextContent('Burn the green flame?');

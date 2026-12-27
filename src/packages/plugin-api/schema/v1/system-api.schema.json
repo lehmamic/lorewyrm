@@ -1617,7 +1617,11 @@
           "minLength": 1,
           "maxLength": 300
         },
-        "description": { "type": "string", "minLength": 1, "maxLength": 2000 }
+        "description": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "repeatable": {
+          "description": "The option with this id can be chosen again. Without it an offered option with this id is locked. Since API 1.38.",
+          "type": "boolean"
+        }
       }
     },
     "StepChoice": {

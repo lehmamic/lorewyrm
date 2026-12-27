@@ -3,34 +3,32 @@ import { useId } from 'react';
 
 import { Checkbox, Heading, HeadingSize } from '@lorewyrm/design-system';
 
+import { ruleShortTextOf } from '../../compendium/short-text';
 import { PluginText } from '../../links/plugin-text';
-import { termListParts } from '../../links/text-part';
-import { TextParts } from '../../links/text-parts';
+import { textParts } from '../../links/text-part';
+import { useMeasures } from '../../measures/use-measures';
 import { useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
 import { ChoiceList } from '../choice-list';
 import { ChoiceExplanation } from '../choices/choice-field.styled';
-import { EntryDetailsButton } from '../entry-details-button';
 import { useMeasuredState } from '../measured-state';
 import { OfferState } from '../offer-state';
-import { OptionName } from '../option-cards';
-import { OptionGroups } from '../option-groups';
-import { OptionRow } from '../option-row.styled';
-import { optionView, withoutOwned } from '../option-view';
+import { OptionPicker } from '../option-picker';
+import { optionView } from '../option-view';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
 import { OwnedList } from '../owned-list';
-import { SearchableList } from '../searchable-list';
 import { useKeptPicks } from '../step-inputs';
-import { useOptionConfirmation } from '../use-option-confirmation';
+import type { StepOption } from '../step-option';
 import { equippedRole } from '../workflow-draft';
-import { EquipmentList, EquipmentRow, EquipmentSection } from './equipment-step.styled';
+import { EquipmentSection } from './equipment-step.styled';
 import type { StepProps } from './step-props';
 
 export function EquipmentStep({ step, state, options, issues, pack, pluginId, sheet, dispatch }: StepProps) {
   const { t } = useLingui();
   const localize = useLocalize();
+  const measures = useMeasures();
   const headingId = useId();
   const find = useFindEntry(pack);
   const { character } = state;
@@ -42,23 +40,42 @@ export function EquipmentStep({ step, state, options, issues, pack, pluginId, sh
   const itemIds = [...new Set([...offeredIds, ...ownedIdsOfStep(step.entries, character, find)])];
   const describe = useOptionDescriptions(pluginId, itemIds);
   const offer = useMeasuredState(options.offer);
-  const { ask, wrap } = useOptionConfirmation();
   const picked = character.entries.map(({ id }) => id);
   const kept = useKeptPicks()(null);
-  const items = withoutOwned(
-    itemIds.map((id) => {
+  const items = itemIds
+    .map((id) => {
       const entry = find(id);
       return {
         id,
         label: entry ? localize(entry.name) : id,
-        description: termListParts(describe(id)?.subtitle),
+        facts: describe(id)?.subtitle,
+        description: textParts((entry && ruleShortTextOf(entry, localize, measures.text)) ?? undefined),
+        more: entry ? { entryId: id } : undefined,
         entryId: entry ? id : undefined,
       };
-    }),
-    offer?.owned ?? [],
-    picked,
-  ).map((item) => optionView(item, { state: offer, picked, kept }));
+    })
+    .map((item) => optionView(item, { state: offer, picked, kept }));
+  const unlisted = offer?.owned?.filter(({ id }) => !itemIds.includes(id)) ?? [];
   const listLabel = t`More equipment`;
+  const toggle = (ids: string[]) => {
+    const entryId = ids.find((id) => !picked.includes(id)) ?? picked.find((id) => !ids.includes(id));
+    if (entryId) {
+      dispatch({ type: 'toggleEntry', entryId });
+    }
+  };
+  const equippedOf = ({ id, label: name }: StepOption) => {
+    const entry = character.entries.find((candidate) => candidate.id === id);
+    return (
+      entry && (
+        <Checkbox
+          label={t`Equipped`}
+          aria-label={t`${name}: equipped`}
+          checked={entry.as === equippedRole}
+          onCheckedChange={() => dispatch({ type: 'toggleEquipped', entryId: id })}
+        />
+      )
+    );
+  };
 
   return (
     <>
@@ -81,46 +98,17 @@ export function EquipmentStep({ step, state, options, issues, pack, pluginId, sh
             <PluginText>{offer.description}</PluginText>
           </ChoiceExplanation>
         )}
-        <OwnedList owned={offer?.owned ?? []} pack={pack} sheet={sheet} />
+        <OwnedList owned={unlisted} pack={pack} sheet={sheet} />
         <OfferState status={offered.status} isEmpty={items.length === 0} onRetry={offered.retry}>
-          {wrap(
-            <SearchableList items={items} label={listLabel}>
-              {(found) => (
-                <OptionGroups options={found} label={listLabel} picked={picked}>
-                  {(shown) => (
-                    <EquipmentList aria-label={listLabel}>
-                      {shown.map(({ id, entryId, label: name, description, lockedReason, confirm }) => {
-                        const entry = character.entries.find((candidate) => candidate.id === id);
-                        const toggle = () => dispatch({ type: 'toggleEntry', entryId: id });
-                        return (
-                          <EquipmentRow key={id}>
-                            <OptionRow>
-                              <Checkbox
-                                label={<OptionName option={{ entryId, label: name }} />}
-                                description={description && <TextParts parts={description} self={entryId} />}
-                                lockedReason={lockedReason}
-                                checked={entry !== undefined}
-                                onCheckedChange={() => (entry ? toggle() : ask(confirm, toggle))}
-                              />
-                              {entryId && <EntryDetailsButton entryId={entryId} name={name} />}
-                            </OptionRow>
-                            {entry && (
-                              <Checkbox
-                                label={t`Equipped`}
-                                aria-label={t`${name}: equipped`}
-                                checked={entry.as === equippedRole}
-                                onCheckedChange={() => dispatch({ type: 'toggleEquipped', entryId: id })}
-                              />
-                            )}
-                          </EquipmentRow>
-                        );
-                      })}
-                    </EquipmentList>
-                  )}
-                </OptionGroups>
-              )}
-            </SearchableList>,
-          )}
+          <OptionPicker
+            label={listLabel}
+            options={items}
+            picked={picked}
+            count={null}
+            pack={pack}
+            extra={equippedOf}
+            onChange={toggle}
+          />
         </OfferState>
       </EquipmentSection>
     </>

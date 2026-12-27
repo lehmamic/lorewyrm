@@ -20,13 +20,12 @@ import { createFixtureApi } from '../test/api-fixtures';
 import { compendiumQueries, emberDart, type EntryFixture } from '../test/compendium-fixtures';
 import { renderApp } from '../test/render-app';
 import { createTestPluginHost } from '../test/test-plugin-host';
+import { OptionPicker } from '../workflows/option-picker';
 import { LinkScopeKind } from './can-link';
 import { CharacterLinkIndex } from './character-link-index';
 import { EntryName } from './entry-name';
 import { LinkScope } from './link-scope';
 import { PluginText } from './plugin-text';
-import { termListParts } from './text-part';
-import { TextParts } from './text-parts';
 
 const packed = (id: string, name: string, description: string) =>
   ({ id, type: 'spell', name: { en: name }, description: { en: description } }) as unknown as Entry;
@@ -492,14 +491,19 @@ describe('PluginText', () => {
             { label: 'Look', value: 'Glow' },
           ]}
         />
-        <p>
-          <TextParts parts={termListParts('1d6 · Glow')!} />
-        </p>
+        <OptionPicker
+          label="Weapon"
+          options={[{ id: 'bow', label: 'Bow', facts: '1d6 · Glow', status: { kind: 'open' } }]}
+          picked={[]}
+          count={{ min: 1, max: 1 }}
+          pack={pack}
+          onChange={vi.fn()}
+        />
       </CharacterLinkIndex>,
     );
 
     const links = await screen.findAllByRole('button', { name: 'Glow' });
 
-    expect(links.map((link) => link.closest('dd, p')!.textContent)).toEqual(['heavy, Glow', '1d6 · Glow']);
+    expect(links.map((link) => link.closest('dd, label span[id]')!.textContent)).toEqual(['heavy, Glow', '1d6 · Glow']);
   });
 });

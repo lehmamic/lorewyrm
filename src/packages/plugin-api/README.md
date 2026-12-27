@@ -88,14 +88,17 @@ export const options: NonNullable<PluginV1['options']> = (request, host) => ({
       description: host.localize({ en: 'Your class trains you.', de: 'Deine Klasse bildet dich aus.' }),
       options: { stealth: { group: { order: 1, label: 'Body' }, confirm: { title: 'Walk the night?' } } },
       limits: [{ options: ['stealth', 'climbing'], max: 1, reason: 'You can only learn one of these.' }],
-      owned: [{ id: 'demo:skill:lore', label: 'Lore', origin: 'Species' }],
+      owned: [
+        { id: 'demo:skill:lore', label: 'Lore', origin: 'Species' },
+        { id: 'climbing', label: 'Climbing', origin: 'Background', repeatable: true },
+      ],
     },
   },
 });
 ```
 
-Options are keyed by option id, entry id or value key. The plugin localizes every text with `host.localize`. A text of the state wins over
-`describeOptions`, which wins over the pack.
+Options are keyed by option id, entry id or value key. The plugin localizes every text with `host.localize`. A text of the state wins over the one of the pack, and its group over the one of
+`describeOptions`. The `subtitle` of `describeOptions` stands beside the text.
 
 A lock is a limit: at most `max` of `options` may be picked, and `max: 0` locks them outright. The app applies it to the draft at once.
 Compute `max` in `options` when it depends on the character. `reason` is a whole sentence, because it is also the message of the server.
@@ -112,6 +115,11 @@ What counts as picked, only for the ids the limit names:
 `validateStep` of the host also checks the limits, for a plugin with or without that hook, and reports each broken one as `limit-exceeded`.
 A workflow cannot be finished while a limit is broken, also when the character broke it before. Saving a draft does not check them. An error
 in `options` fails the check.
+
+`owned` lists what the character already has, with its origin. It is not counted in a limit. An owned item with the id of an offered option
+tells the app that this option is the same thing: the option of a `pick`, a `table` or the offer is locked and names the origin, numbers are locked only by limits. With `repeatable: true` (API `1.38`) the option can
+be chosen again and only shows where the character already has it from. Name `1.38` in `manifest.json` when you use `repeatable`, an older
+server refuses the package otherwise.
 
 A roll on a `table` that lands on a locked result, or on no row, is stored with its `rolls` and empty `options`. A `validateStep` that requires
 a result must check `options`, not only that the selection exists.
@@ -885,6 +893,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.37.x` describes API `1.37`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.38.x` describes API `1.38`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

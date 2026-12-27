@@ -363,6 +363,70 @@ public sealed class CharacterOptionLicenseApiTests(CharacterOptionsFixture fixtu
         Assert.Equal(17, await StoredValueAsync(gameMaster, id, "armorClass"));
     }
 
+    [Theory]
+    [InlineData("SRD only", false)]
+    [InlineData("own book without a campaign", true)]
+    [InlineData("own book in a campaign", true)]
+    [InlineData("book of the campaign", true)]
+    [InlineData("locked book", false)]
+    public async Task TheTextsOfAnEntryAndItsFixedOptionsLeaveTheServerOnlyFromAnOpenBook(string access, bool isOpen)
+    {
+        using var gameMaster = NewUser();
+        using var player = NewUser();
+        var campaignId = await CampaignForAsync(access, gameMaster, player);
+
+        var answer = (await player.GraphQLAsync(
+            """
+            query($campaignId: ID, $ids: [String!]!) {
+              compendiumEntries(systemId: "dnd-2024", campaignId: $campaignId, includeOwnBooks: true, types: ["feat"], first: 50) {
+                nodes { id summary description choices grants }
+              }
+              compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, includeOwnBooks: true) { id summary description choices grants }
+            }
+            """,
+            new { campaignId, ids = new[] { BookLore, OpenLore } })).GetRawText();
+
+        string[] texts = ["entry summary", "entry description", "option summary", "option description", "granted summary", "granted description"];
+        Assert.All(texts, text => Assert.Contains($"Public {text}.", answer, StringComparison.Ordinal));
+        if (isOpen)
+        {
+            Assert.All(texts, text => Assert.Contains($"Sealed {text}.", answer, StringComparison.Ordinal));
+        }
+        else
+        {
+            Assert.DoesNotContain("Sealed", answer, StringComparison.Ordinal);
+        }
+    }
+
+    private async Task<string?> CampaignForAsync(string access, HttpClient gameMaster, HttpClient player)
+    {
+        if (access is "SRD only" or "own book without a campaign")
+        {
+            if (access != "SRD only")
+            {
+                await Api.AssignBookAsync(player, BookClient.SampleBook);
+            }
+
+            return null;
+        }
+
+        var campaignId = access is "own book in a campaign"
+            ? await gameMaster.CreateCampaignAsync()
+            : await Api.CreateCampaignWithBooksAsync(gameMaster, BookClient.SampleBook);
+        await Api.JoinAsync(campaignId, player);
+        if (access == "own book in a campaign")
+        {
+            await Api.AssignBookAsync(player, BookClient.SampleBook);
+        }
+
+        if (access == "locked book")
+        {
+            await gameMaster.SwitchCampaignBookAsync("lockCampaignBook", campaignId, BookClient.SampleBook);
+        }
+
+        return campaignId;
+    }
+
     private static async Task<string> FinishedInAsync(HttpClient client, string campaignId)
     {
         var id = await StartInAsync(client, campaignId);

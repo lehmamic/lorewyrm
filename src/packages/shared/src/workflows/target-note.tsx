@@ -1,10 +1,11 @@
 import { Lock } from 'lucide-react';
 
 import { TextParts } from '../links/text-parts';
-import type { OptionView } from './option-view';
+import { lockedReasonOf, type OptionView } from './option-view';
 import { TargetLock, TargetText } from './target-note.styled';
 
-export function targetNote({ description, lockedReason }: OptionView, hint?: string) {
+export function targetNote({ description, status }: Pick<OptionView, 'description' | 'status'>, hint?: string) {
+  const lockedReason = lockedReasonOf(status);
   if (!description && !lockedReason && !hint) {
     return undefined;
   }

@@ -31,6 +31,23 @@ describe('Expandable', () => {
     expect(screen.getByRole('button', { name: 'Show more' })).toBeInTheDocument();
   });
 
+  it('shows the preview until it is opened', async () => {
+    render(
+      <Expandable moreLabel="Show more" lessLabel="Show less" preview={<p>In short.</p>}>
+        <p>A long story.</p>
+      </Expandable>,
+    );
+    expect(screen.getByText('In short.')).toBeInTheDocument();
+    expect(screen.queryByText('A long story.')).not.toBeInTheDocument();
+
+    screen.getByRole('button', { name: 'Show more' }).focus();
+    await userEvent.keyboard('{Enter}');
+
+    expect(screen.getByText('A long story.')).toBeInTheDocument();
+    expect(screen.queryByText('In short.')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show less' })).toHaveAttribute('aria-expanded', 'true');
+  });
+
   it('shows no button for a text that fits', () => {
     renderWithHeight(120);
 

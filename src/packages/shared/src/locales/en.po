@@ -169,10 +169,9 @@ msgstr "{label} damage"
 msgid "{label} is out of the fight"
 msgstr "{label} is out of the fight"
 
-#. placeholder {0}: character.name
-#: src/packages/shared/src/session-logs/session-log-entry.tsx
-msgid "{label} of {0}"
-msgstr "{label} of {0}"
+#: src/packages/shared/src/session-logs/use-session-log-labels.ts
+msgid "{label} of {characterName}"
+msgstr "{label} of {characterName}"
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "{label}, but not equipped"
@@ -3563,6 +3562,10 @@ msgstr "New scene"
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "New session"
 msgstr "New session"
+
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+msgid "New session logs"
+msgstr "New session logs"
 
 #: src/packages/shared/src/app-commands/commands/statblock-commands.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx

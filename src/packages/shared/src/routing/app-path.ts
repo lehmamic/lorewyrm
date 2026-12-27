@@ -150,6 +150,12 @@ export function newSessionLogPath(campaignId: string, sessionId: string): string
   return `${campaignSessionsPath(campaignId, sessionId)}?${newLogParameter}=1`;
 }
 
+export const logParameter = 'log';
+
+export function sessionLogPath(campaignId: string, sessionId: string, logId: string): string {
+  return `${campaignSessionsPath(campaignId, sessionId)}?${new URLSearchParams({ [logParameter]: logId }).toString()}`;
+}
+
 export const RunTab = {
   Scene: 'scene' as RunTab,
   Initiative: 'initiative' as RunTab,

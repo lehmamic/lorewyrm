@@ -61,6 +61,7 @@ import { earlierSectionId, type NotedSection, type SheetNotes, sheetWithNotes, s
 import { useSheetPlay } from './sheet-play';
 import { SheetSection, type SheetSectionLevel } from './sheet-section';
 import { type CharacterSheetData, needsRolls, useCharacterSheet } from './use-character-sheet';
+import { sheetRootAttribute } from './use-focus-when-removed';
 import { useIsNarrow } from './use-is-narrow';
 import { useIsPrinting } from './use-is-printing';
 
@@ -346,7 +347,7 @@ export function CharacterSheet({
                   />
                 )}
                 <PluginDisplay theme={pack.theme}>
-                  <SheetRoot ref={rootRef}>
+                  <SheetRoot ref={rootRef} {...{ [sheetRootAttribute]: true }}>
                     {placed && (
                       <CharacterSheetHead
                         header={placed}

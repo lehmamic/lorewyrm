@@ -14,6 +14,7 @@ import type { DerivedStats, Inventory, PluginPack, RollDescription } from '@lore
 
 import { ConditionMarks } from '../character-sheet/condition-marks';
 import { itemStateOf, statesOn } from '../character-sheet/item-states';
+import { noteGroupOf } from '../character-sheet/notes';
 import { isImpossible } from '../character-sheet/roll-circumstance';
 import { conditionFieldOf, useConditionCatalog } from '../character-sheet/use-condition-catalog';
 import { EntryName } from '../links/entry-name';
@@ -154,6 +155,11 @@ export function StoredCharacterValues({ character: characterRef }: { character: 
   );
 
   const labelOf = (key: string) => (pack ? valueLabel(pack, key, localize) : key);
+  const noteFields = pack?.sheet?.sections.flatMap(({ fields }) => fields.filter(({ widget }) => widget === 'notes'));
+  const noteGroupName = (group: string) => {
+    const label = noteFields?.find((field) => noteGroupOf(field) === group)?.label;
+    return label ? measures.text(localize(label)) : group;
+  };
   const {
     used = {},
     values: tracked = {},
@@ -191,7 +197,7 @@ export function StoredCharacterValues({ character: characterRef }: { character: 
           </StoredSection>
         )}
         {Object.entries(noteGroups).map(([group, text]) => (
-          <StoredSection key={group} title={group}>
+          <StoredSection key={group} title={noteGroupName(group)}>
             <MarkdownText>{text}</MarkdownText>
           </StoredSection>
         ))}

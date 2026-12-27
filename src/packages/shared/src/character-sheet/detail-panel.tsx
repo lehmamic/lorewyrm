@@ -37,19 +37,14 @@ export function DetailPanel({ sections, level, filter, onFilterChange, ...contex
 
   const groupsOf = (section: NotedSection): FilteredGroup[] => {
     if (section.notesLook === 'grouped') {
-      return section.fields.map((field, index) => {
+      return section.fields.map((field) => {
         const label = localize(field.label ?? section.label);
         const { action, wrap } = noteGroup(section, field, label);
         return {
           id: `${section.id}.${field.id}`,
           label,
           action,
-          content: (
-            <>
-              {index === 0 && <SheetSectionDescription section={section} />}
-              {wrap(<SheetField field={field} {...context} />)}
-            </>
-          ),
+          content: wrap(<SheetField field={field} {...context} />),
         };
       });
     }
@@ -65,6 +60,11 @@ export function DetailPanel({ sections, level, filter, onFilterChange, ...contex
   return (
     <>
       {sections.some(({ id }) => groups.has(id)) && <BlockedNotice />}
+      {sections
+        .filter(({ notesLook }) => notesLook === 'grouped')
+        .map((section) => (
+          <SheetSectionDescription key={section.id} section={section} />
+        ))}
       <FilteredGroups
         groups={sections.flatMap(groupsOf)}
         value={filter}

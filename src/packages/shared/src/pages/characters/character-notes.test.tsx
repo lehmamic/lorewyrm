@@ -108,6 +108,26 @@ describe('The note groups of a character sheet', () => {
     expect(screen.queryByRole('region', { name: 'Omens' })).not.toBeInTheDocument();
   });
 
+  it('keeps the description of the section above its groups, whatever the filter shows', async () => {
+    const description = 'Whatever the salt leaves behind.';
+    const bundle = withSections((sections) =>
+      sections.map((section) =>
+        section.id === 'scribblings' ? { ...section, description: { en: description } } : section,
+      ),
+    );
+    const { user } = setUp({ bundle });
+    const isAboveTheFilter = () =>
+      screen
+        .getByText(description)
+        .compareDocumentPosition(screen.getByRole('radiogroup', { name: 'Filter sections' }));
+
+    await region('Debtors');
+    expect(isAboveTheFilter()).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+    await user.click(screen.getByRole('radio', { name: 'Omens' }));
+    expect(isAboveTheFilter()).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it('changes only the one group, returns the focus to its pencil and offers undo', async () => {
     const { user, patches } = setUp({ play: { notes: 'Owes Vex' } });
 
@@ -261,7 +281,49 @@ describe('The note groups of a character sheet', () => {
       expect(screen.queryByRole('region', { name: 'Earlier group: old-allies' })).not.toBeInTheDocument(),
     );
     expect(screen.queryByRole('radio', { name: 'Earlier group: old-allies' })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'All' })).toHaveFocus());
     expect(patches()).toEqual([{ noteGroups: { 'old-allies': null } }]);
+
+    const toast = (await screen.findByText('Earlier group: old-allies changed')).closest('li')!;
+    await user.click(await findUndoButton(toast));
+
+    expect(within(await region('Earlier group: old-allies')).getByText('Mira')).toBeInTheDocument();
+    expect(document.body).not.toHaveFocus();
+  });
+
+  it('keeps the focus on the panel when the filtered group disappears', async () => {
+    const { user } = setUp({
+      play: { noteGroups: { 'old-allies': 'Mira' } },
+      search: '?tab=jottings&section=scribblings._earlier_old-allies',
+    });
+
+    await user.click(await findButton('Change Earlier group: old-allies'));
+    await write('Earlier group: old-allies', '');
+    await user.click(save());
+
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'All' })).toHaveFocus());
+  });
+
+  it('moves the focus to the tabs when the section of the last earlier text disappears', async () => {
+    const { user } = setUp({ bundle: withoutNotes, play: { noteGroups: { debtors: 'Mira' } }, search: '' });
+
+    await user.click(await findButton('Change Earlier group: debtors'));
+    await write('Earlier group: debtors', '');
+    await user.click(save());
+
+    await waitFor(() => expect(screen.getByRole('tab', { selected: true })).toHaveFocus());
+    expect(screen.queryByRole('region', { name: 'Earlier group: debtors' })).not.toBeInTheDocument();
+  });
+
+  it('moves the focus to the pencil that stays in a section of earlier texts', async () => {
+    const play = { notes: 'Owes Vex', noteGroups: { debtors: 'Mira' } };
+    const { user } = setUp({ bundle: withoutNotes, play, search: '' });
+
+    await user.click(await findButton('Change Earlier group: debtors'));
+    await write('Earlier group: debtors', '');
+    await user.click(save());
+
+    await waitFor(async () => expect(await findButton('Change Earlier notes')).toHaveFocus());
   });
 
   it('gives texts without any notes field a section of their own after the tabs', async () => {

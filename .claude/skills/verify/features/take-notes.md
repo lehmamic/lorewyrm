@@ -127,6 +127,7 @@ click button ="Save"
 see button ="Change Omens"
 click last button "Undo"
 see button ="Add Omens"
+settle
 graphql { character(id: "<wil>") { play } }
 lacks "grey heron"
 ```
@@ -224,7 +225,7 @@ click button ="Save"
 see button ="Change Loose leaves"
 ```
 
-- **A group the rule system no longer names** stands after the others with its id, and is gone once emptied.
+- **A group the rule system no longer names** stands after the others with its id, and is gone once emptied, with the focus back on the filter. A long id wraps in its chip.
 
 ```steps player
 graphql mutation { changeCharacterPlay(input: { id: "<wil>", patch: "{\"noteGroups\":{\"allies-and-acquaintances-of-the-lower-salt-pans-and-the-ferries\":\"Mira at the landing.\"}}" }) { errors { ... on Error { message } } } }
@@ -235,6 +236,7 @@ text region /^Earlier group/ "Mira at the landing."
 size 320 800
 settle
 unscrolled main
+see radio /^Earlier group/
 shot dropped-320-english
 size 1440 900
 settle
@@ -243,6 +245,7 @@ fill textbox /^Earlier group/ ""
 click button ="Save"
 gone region /^Earlier group/
 gone radio /^Earlier group/
+focused radio "All"
 graphql { character(id: "<wil>") { play } }
 lacks "allies-and-acquaintances"
 ```

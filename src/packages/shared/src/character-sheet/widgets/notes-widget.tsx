@@ -5,6 +5,7 @@ import { useLengthError } from '../../details/use-length-error';
 import { areNotesTooLong, noteBind, noteGroupOf, noteLimit, notePatch, noteText } from '../notes';
 import { useNoteHeading, useNotesEditing } from '../notes-context';
 import { useSheetPlay } from '../sheet-play';
+import { useFocusWhenRemoved } from '../use-focus-when-removed';
 import { NotesRoot } from './notes-widget.styled';
 import type { WidgetProps } from './widget-props';
 
@@ -20,6 +21,8 @@ export function NotesWidget({ character, field, label }: WidgetProps) {
   const name = heading?.name ?? label;
   const draft = editing?.drafts.get(bind)?.text ?? null;
   const canEdit = play !== null && editing !== null;
+  // Saving or cancelling an emptied earlier text removes this field
+  const root = useFocusWhenRemoved(draft !== null);
   const isTooLongInAll =
     draft !== null && !lengthError(draft, noteLimit(group)) && areNotesTooLong(character.play, group, draft);
 
@@ -30,7 +33,7 @@ export function NotesWidget({ character, field, label }: WidgetProps) {
     });
 
   return (
-    <NotesRoot>
+    <NotesRoot ref={root}>
       <EditableText
         name={name}
         value={value}

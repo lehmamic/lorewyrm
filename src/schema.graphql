@@ -173,6 +173,8 @@ type Query {
   ruleSystems: [RuleSystem!]! @cost(weight: "10")
   "The sessions of every campaign the viewer belongs to."
   mySessions: [Session!]! @cost(weight: "10")
+  "The newest log entries others shared in the last 30 days, at most five, across the campaigns of the viewer."
+  newSessionLogs: [NewSessionLog!]! @cost(weight: "10")
   statblock(id: ID!): Statblock @cost(weight: "10")
   myWorlds: [World!]! @cost(weight: "10")
   world(id: ID!): World @cost(weight: "10")
@@ -1437,6 +1439,21 @@ type MigrationRunDetail {
   run: MigrationRun!
   "What failed, waits for a book or was changed since the run. Deleted together with the backups."
   items: [MigrationItem!]!
+}
+
+type NewSessionLog {
+  logId: ID!
+  kind: SessionLogKind!
+  author: SessionLogAuthor!
+  "The character that keeps the diary."
+  character: SessionLogCharacter
+  "Never the secret part, empty when only that is open."
+  text: String!
+  "Since when the others can read the entry."
+  sharedSince: DateTime!
+  sessionId: ID!
+  sessionTitle: String!
+  campaign: SessionCampaign!
 }
 
 type Notification {

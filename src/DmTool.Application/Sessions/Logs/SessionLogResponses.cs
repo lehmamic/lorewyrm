@@ -28,12 +28,7 @@ public sealed class SessionLogResponses(
             return [];
         }
 
-        UserId[] authorIds = [.. logs.Select(log => log.AuthorId).Distinct()];
-        CharacterId[] characterIds = [.. logs.Select(log => log.CharacterId).OfType<CharacterId>().Distinct()];
-        var authorsById = (await users.FindByIdsAsync(authorIds, cancellationToken)).ToDictionary(user => user.Id);
-        var charactersById = characterIds.Length == 0
-            ? []
-            : (await characters.FindByIdsAsync(characterIds, cancellationToken)).ToDictionary(character => character.Id);
+        var people = await LoadPeopleAsync(logs, cancellationToken);
 
         var isGameMaster = policy.RoleIn(campaign.Members) == CampaignRole.GameMaster;
 
@@ -45,17 +40,27 @@ public sealed class SessionLogResponses(
             var visibleSecret = string.IsNullOrEmpty(secret) ? null : secret;
 
             return log.ToResponse(
-                new SessionLogAuthorResponse(
-                    log.AuthorId.Value,
-                    authorsById.GetValueOrDefault(log.AuthorId)?.DisplayName,
-                    log.AuthorId == currentUser.Id),
-                log.CharacterId is { } id && charactersById.GetValueOrDefault(id) is { Name: { } name }
-                    ? new SessionReferenceResponse(id.Value, name)
-                    : null,
+                people.AuthorOf(log),
+                people.CharacterOf(log),
                 visibleSecret,
                 visibleSecret is null ? null : log.IsSecretReleased,
                 access.CanChange(log, campaign, policy),
                 log.IsByGameMaster && !isGameMaster ? null : log.UpdatedAt);
         }
+    }
+
+    public async Task<SessionLogPeople> LoadPeopleAsync(
+        IReadOnlyCollection<SessionLog> logs, CancellationToken cancellationToken)
+    {
+        UserId[] authorIds = [.. logs.Select(log => log.AuthorId).Distinct()];
+        CharacterId[] characterIds = [.. logs.Select(log => log.CharacterId).OfType<CharacterId>().Distinct()];
+        var authorsById = authorIds.Length == 0
+            ? []
+            : (await users.FindByIdsAsync(authorIds, cancellationToken)).ToDictionary(user => user.Id);
+        var charactersById = characterIds.Length == 0
+            ? []
+            : (await characters.FindByIdsAsync(characterIds, cancellationToken)).ToDictionary(character => character.Id);
+
+        return new SessionLogPeople(authorsById, charactersById, currentUser.Id);
     }
 }

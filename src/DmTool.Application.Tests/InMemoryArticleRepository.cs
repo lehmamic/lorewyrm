@@ -10,6 +10,8 @@ internal sealed class InMemoryArticleRepository : IArticleRepository
 
     public IReadOnlyList<Article> All => _articles;
 
+    public Action<Article>? CompetingChange { get; set; }
+
     public Article Seed(Article article)
     {
         _articles.Add(article);
@@ -31,7 +33,17 @@ internal sealed class InMemoryArticleRepository : IArticleRepository
         return Task.CompletedTask;
     }
 
-    public Task UpdateAsync(Article article, CancellationToken cancellationToken) => Task.CompletedTask;
+    public Task UpdateAsync(Article article, CancellationToken cancellationToken)
+    {
+        if (CompetingChange is { } compete)
+        {
+            CompetingChange = null;
+            compete(article);
+            throw new ConcurrentChangeException();
+        }
+
+        return Task.CompletedTask;
+    }
 
     public Task UpdateOrdersAsync(IReadOnlyList<Article> articles, Instant now, CancellationToken cancellationToken) =>
         Task.CompletedTask;

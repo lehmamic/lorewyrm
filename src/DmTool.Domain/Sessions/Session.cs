@@ -275,6 +275,12 @@ public sealed class Session : Entity<SessionId>, IReferencesEntries
     public void ReopenFight(EncounterId encounterId, Instant now) =>
         ChangeRun(run => run.WithChangedFight(encounterId, fight => fight.Reopen()), now);
 
+    public void AddNpc(ArticleId sceneId, ArticleId npcId, Instant now) =>
+        ChangeRun(run => run.WithNpc(new SessionNpc(sceneId, npcId)), now);
+
+    public void RemoveNpc(ArticleId sceneId, ArticleId npcId, Instant now) =>
+        ChangeRun(run => run.WithoutNpc(new SessionNpc(sceneId, npcId)), now);
+
     public void Delete(Instant now)
     {
         EnsureNotDeleted();

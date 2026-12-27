@@ -1,4 +1,5 @@
 using DmTool.Application.Articles.Queries.GetArticle;
+using DmTool.Application.Articles.Queries.ListAssignedNpcs;
 using DmTool.Application.Articles.Queries.ListNpcAppearances;
 using DmTool.Application.Authorization;
 using DmTool.Domain.Articles;
@@ -22,6 +23,23 @@ internal static partial class ArticleNode
         catch (ResourceNotFoundException)
         {
             return null;
+        }
+    }
+
+    [GraphQLDescription("The NPCs of a plot or a scene, with those of the plots above it. Empty for players and for every other article.")]
+    public static async Task<IReadOnlyList<AssignedNpcModel>> GetAssignedNpcsAsync(
+        [Parent] ArticleModel article, [Service] IMediator mediator, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return
+            [
+                .. (await mediator.Send(new ListAssignedNpcsQuery(article.Id), cancellationToken)).Select(AssignedNpcModel.From),
+            ];
+        }
+        catch (ResourceNotFoundException)
+        {
+            return [];
         }
     }
 

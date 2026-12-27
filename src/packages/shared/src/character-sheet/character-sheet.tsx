@@ -16,6 +16,7 @@ import type { CharacterDraft, PluginPack, SheetSection as SheetSectionData } fro
 
 import { detailGroups, ownFields, ruleFields } from '../details/detail-groups';
 import { useTextDrafts } from '../details/use-text-drafts';
+import { QuietLinksProvider } from '../links/quiet-links-context';
 import { PluginDisplay } from '../plugin-display/plugin-display';
 import { LoadStatus } from '../rule-engine/rule-entries/load-status';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
@@ -332,72 +333,74 @@ export function CharacterSheet({
   );
 
   return (
-    <ActionFilterProvider value={filterState}>
-      <SheetFeaturesProvider value={sheetFeatures}>
-        <DetailsEditingProvider value={shownEditing}>
-          <SheetDetailGroupsProvider value={{ groups, details, pencils }}>
-            <InventoryViewProvider value={inventoryView}>
-              <NotesEditingProvider value={isPrinting ? null : notesEditing}>
-                {noteCommands.length > 0 && onShowSection && (
-                  <NoteCommands
-                    notes={JSON.stringify(noteCommands)}
-                    character={character}
-                    edit={notesEditing.edit}
-                    onShowSection={onShowSection}
-                  />
-                )}
-                <PluginDisplay theme={pack.theme}>
-                  <SheetRoot ref={rootRef} {...{ [sheetRootAttribute]: true }}>
-                    {placed && (
-                      <CharacterSheetHead
-                        header={placed}
-                        level={headingLevel}
-                        pack={pack}
-                        pluginId={pluginId}
-                        character={character}
-                        data={data}
-                      />
-                    )}
-                    {data.hasFailed && (
-                      <Alert
-                        tone={Tone.Warning}
-                        title={t`The rule system could not calculate this character`}
-                        description={t`Calculated values are missing until the character is complete.`}
-                      />
-                    )}
-                    {loadStatus === LoadStatus.Failed && (
-                      <Alert
-                        tone={Tone.Warning}
-                        title={t`Some entries could not be loaded`}
-                        description={t`They may be missing here. Check your connection and reload the page.`}
-                      />
-                    )}
-                    {!placed && <RestActions pack={pack} character={character} stats={data.stats} />}
-                    {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
-                    {start.length > 0 || hasStartTab ? (
-                      <SheetColumns $hasStartTab={hasStartTab}>
-                        {start.length > 0 && <SheetStart>{render(start)}</SheetStart>}
-                        {main}
-                        {side.length > 0 && <SheetBelow>{render(side)}</SheetBelow>}
-                      </SheetColumns>
-                    ) : (
-                      <SheetBody $hasSide={side.length > 0}>
-                        {main}
-                        {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
-                      </SheetBody>
-                    )}
-                    {pack.attribution && (
-                      <SheetAttribution>
-                        <MarkdownView>{localize(pack.attribution)}</MarkdownView>
-                      </SheetAttribution>
-                    )}
-                  </SheetRoot>
-                </PluginDisplay>
-              </NotesEditingProvider>
-            </InventoryViewProvider>
-          </SheetDetailGroupsProvider>
-        </DetailsEditingProvider>
-      </SheetFeaturesProvider>
-    </ActionFilterProvider>
+    <QuietLinksProvider value>
+      <ActionFilterProvider value={filterState}>
+        <SheetFeaturesProvider value={sheetFeatures}>
+          <DetailsEditingProvider value={shownEditing}>
+            <SheetDetailGroupsProvider value={{ groups, details, pencils }}>
+              <InventoryViewProvider value={inventoryView}>
+                <NotesEditingProvider value={isPrinting ? null : notesEditing}>
+                  {noteCommands.length > 0 && onShowSection && (
+                    <NoteCommands
+                      notes={JSON.stringify(noteCommands)}
+                      character={character}
+                      edit={notesEditing.edit}
+                      onShowSection={onShowSection}
+                    />
+                  )}
+                  <PluginDisplay theme={pack.theme}>
+                    <SheetRoot ref={rootRef} {...{ [sheetRootAttribute]: true }}>
+                      {placed && (
+                        <CharacterSheetHead
+                          header={placed}
+                          level={headingLevel}
+                          pack={pack}
+                          pluginId={pluginId}
+                          character={character}
+                          data={data}
+                        />
+                      )}
+                      {data.hasFailed && (
+                        <Alert
+                          tone={Tone.Warning}
+                          title={t`The rule system could not calculate this character`}
+                          description={t`Calculated values are missing until the character is complete.`}
+                        />
+                      )}
+                      {loadStatus === LoadStatus.Failed && (
+                        <Alert
+                          tone={Tone.Warning}
+                          title={t`Some entries could not be loaded`}
+                          description={t`They may be missing here. Check your connection and reload the page.`}
+                        />
+                      )}
+                      {!placed && <RestActions pack={pack} character={character} stats={data.stats} />}
+                      {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
+                      {start.length > 0 || hasStartTab ? (
+                        <SheetColumns $hasStartTab={hasStartTab}>
+                          {start.length > 0 && <SheetStart>{render(start)}</SheetStart>}
+                          {main}
+                          {side.length > 0 && <SheetBelow>{render(side)}</SheetBelow>}
+                        </SheetColumns>
+                      ) : (
+                        <SheetBody $hasSide={side.length > 0}>
+                          {main}
+                          {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
+                        </SheetBody>
+                      )}
+                      {pack.attribution && (
+                        <SheetAttribution>
+                          <MarkdownView>{localize(pack.attribution)}</MarkdownView>
+                        </SheetAttribution>
+                      )}
+                    </SheetRoot>
+                  </PluginDisplay>
+                </NotesEditingProvider>
+              </InventoryViewProvider>
+            </SheetDetailGroupsProvider>
+          </DetailsEditingProvider>
+        </SheetFeaturesProvider>
+      </ActionFilterProvider>
+    </QuietLinksProvider>
   );
 }

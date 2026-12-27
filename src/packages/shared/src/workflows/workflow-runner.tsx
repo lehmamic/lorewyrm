@@ -20,6 +20,7 @@ import type { CharacterDraft, PluginPack, Workflow, WorkflowStep } from '@lorewy
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
 import { useErrorMessage } from '../feedback/use-error-message';
 import { PluginText } from '../links/plugin-text';
+import { QuietLinksProvider } from '../links/quiet-links-context';
 import { useMeasures } from '../measures/use-measures';
 import { PluginDisplay } from '../plugin-display/plugin-display';
 import { PluginDisplaySurface } from '../plugin-display/plugin-display-surface';
@@ -267,7 +268,7 @@ export function WorkflowRunner({
   };
 
   return (
-    <>
+    <QuietLinksProvider value>
       <Stepper
         label={t`Steps`}
         steps={steps.map((candidate) => ({
@@ -397,6 +398,6 @@ export function WorkflowRunner({
           )}
         </RunnerLayout>
       </PluginDisplay>
-    </>
+    </QuietLinksProvider>
   );
 }

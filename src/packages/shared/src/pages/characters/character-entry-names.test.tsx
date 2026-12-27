@@ -31,6 +31,7 @@ const asWarden: CharacterDraft = { ...draft, entries: [{ id: warden }] };
 const descriptions: Record<string, string> = {
   [warden]: 'Wardens know their Lockwork.',
   'lantern-guild:craft:maps': 'Drawn with a Spyglass at hand.',
+  'lantern-guild:calling:lampwright': 'Bound to the [Warden](entry:lantern-guild:path:warden).',
 };
 
 const optionTexts: Record<string, string> = {
@@ -212,13 +213,15 @@ describe.each(places)('Entry names in the flows of a character %s', (...place) =
   });
 
   it('explains the options of a level-up', async () => {
-    const { user } = setUp(place, 'calling', { ...asWarden, level: 2 }, 'level-up');
+    const { user, word } = setUp(place, 'calling', { ...asWarden, level: 2 }, 'level-up');
     const radio = await screen.findByRole('radio', { name: 'Lampwright' });
     expect(name('Details of Lampwright')).toBeInTheDocument();
 
     await user.click(screen.getByText('Lampwright'));
 
     expect(radio).toBeChecked();
-    expect(name('Lampwright', await screen.findByRole('region', { name: 'Lampwright' }))).toBeInTheDocument();
+    const chosen = await screen.findByRole('region', { name: 'Lampwright' });
+    expect(name('Lampwright', chosen)).toBeInTheDocument();
+    expect(within(chosen).getByRole(word, { name: 'Warden' })).toHaveAttribute('data-quiet', 'true');
   });
 });

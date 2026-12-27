@@ -33,7 +33,9 @@ type ToolData = {
 
 type Tool = { entry: Entry; data: ToolData; slug: string; isDrilled: boolean };
 
-type ItemData = { slot?: string; cover?: number; givesAction?: boolean };
+type Bond = { drilled?: string; bondedTo?: string };
+
+type ItemData = { slot?: string; cover?: number; givesAction?: boolean; bond?: Bond };
 
 const equippableTypes = ['wear', 'gear'];
 
@@ -69,6 +71,53 @@ function inventoryOf(character: CharacterDraft, host: HostApiV1): Inventory | un
   );
 }
 
+function isBondedTo(inventory: Inventory, entry: string): boolean {
+  return Object.values(inventory).some(
+    (item) => 'entry' in item && item.entry === entry && item.states?.bonded === true,
+  );
+}
+
+function bondLock(
+  bond: Bond,
+  inventory: Inventory,
+  drilled: readonly string[],
+  host: HostApiV1,
+): LocalizedText | undefined {
+  const { drilled: tool, bondedTo } = bond;
+  if ((!tool && !bondedTo) || (tool && drilled.includes(tool)) || (bondedTo && isBondedTo(inventory, bondedTo))) {
+    return undefined;
+  }
+  const name = (id: string) => host.entries.get<Entry>(id)!.name;
+  const needs = (locale: 'en' | 'de') =>
+    [
+      tool && (locale === 'en' ? `the drilled ${name(tool).en}` : `${name(tool).de} eingeübt`),
+      bondedTo && (locale === 'en' ? `a bond to the ${name(bondedTo).en}` : `eine Bindung mit: ${name(bondedTo).de}`),
+    ]
+      .filter(Boolean)
+      .join(locale === 'en' ? ' or ' : ' oder ');
+  return { en: `Needs ${needs('en')}.`, de: `Braucht: ${needs('de')}.` };
+}
+
+function withStates(inventory: Inventory, drilled: readonly string[], host: HostApiV1): Inventory {
+  return Object.fromEntries(
+    Object.entries(inventory).map(([id, item]) => {
+      if (!('entry' in item)) {
+        return [id, item];
+      }
+      const { states, stateLocks: _, ...rest } = item;
+      const bond = (host.entries.get<Entry>(item.entry)?.data as ItemData | undefined)?.bond;
+      if (!bond) {
+        return [id, rest];
+      }
+      const lock = bondLock(bond, inventory, drilled, host);
+      return [
+        id,
+        { ...rest, states: { bonded: states?.bonded === true }, ...(lock ? { stateLocks: { bonded: lock } } : {}) },
+      ];
+    }),
+  );
+}
+
 function equippedEntries(inventory: Inventory, host: HostApiV1): Entry[] {
   const ids = Object.values(inventory).flatMap((item) => ('entry' in item && item.equipped ? [item.entry] : []));
   return [...new Set(ids)].flatMap((id) => host.entries.get<Entry>(id) ?? []);
@@ -84,6 +133,7 @@ function itemAction(entry: Entry): SheetAction {
   };
 }
 
+const emberRing = 'cinder-watch:wear:ember-ring';
 const heirlooms = ['cinder-watch:tool:ash-lance', 'cinder-watch:tool:storm-lantern'];
 const oneHanders = ['cinder-watch:tool:sling', 'cinder-watch:tool:hatchet'];
 
@@ -517,22 +567,28 @@ export default definePlugin({
     const hasHook = tools.some(({ slug, isDrilled }) => slug === 'fire-hook' && isDrilled);
     const level = character.level ?? 1;
     const notes = character.play?.notes?.slice(0, 20000);
-    const inventory = inventoryOf(character, host);
+    const own = inventoryOf(character, host);
+    const drilled = tools.filter(({ isDrilled }) => isDrilled).map(({ entry }) => entry.id);
+    const inventory = own && withStates(own, drilled, host);
     const worn = equippedEntries(inventory ?? {}, host);
     const cover = worn.reduce((sum, { data }) => sum + ((data as ItemData).cover ?? 0), 0);
     const might = statOf(character, 'might');
+    const isWarmed = Object.values(inventory ?? {}).some(
+      (item) => 'entry' in item && item.entry === emberRing && item.equipped && item.states?.bonded,
+    );
     const itemActions = worn.filter(({ data }) => (data as ItemData).givesAction).map(itemAction);
     return {
       values: {
         level,
         might,
         quickness: statOf(character, 'quickness'),
-        guard: 10 + statOf(character, 'quickness') + cover + (hasHook ? 1 : 0),
+        guard: 10 + statOf(character, 'quickness') + cover + (hasHook ? 1 : 0) + (isWarmed ? 1 : 0),
         capacity: 40 + 10 * might,
         crowns: character.values.crowns ?? 12,
         bits: character.values.bits ?? 40,
       },
       resources: {
+        bonds: { max: 1 + level },
         breath: { max: 3, recharge: 'breather' },
         oil: { max: 1 + level, recharge: 'night' },
         sparks: { max: 12, recharge: 'night' },

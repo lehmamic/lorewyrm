@@ -977,6 +977,22 @@ export const verbs: Record<string, Verb> = {
     summary: 'replaces the text of a field',
     parse: onTargetWith(takeValue, (target, text) => target.fill(text, { timeout })),
   },
+  'fill-times': {
+    group: 'Act',
+    usage: 'fill-times <element> <count> "<text>"',
+    summary: 'fills a field with the text repeated, to reach a limit of its length',
+    parse: (tokens) => {
+      const target = takeTarget(tokens, 2);
+      const count = Number(takeValue(tokens));
+      if (!(Number.isInteger(count) && count > 0)) {
+        throw new Error('The number of repetitions is a whole number above 0.');
+      }
+      const text = takeValue(tokens).repeat(count);
+      return async ({ page }) => {
+        await target(page).fill(text, { timeout });
+      };
+    },
+  },
   type: {
     group: 'Act',
     usage: 'type "<text>"',

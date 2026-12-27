@@ -1,14 +1,19 @@
 import { render, screen, within } from '@testing-library/react';
 import { expect, it } from 'vitest';
 
-import type { LocalizedText, RollDescription, SheetSection } from '@lorewyrm/plugin-api';
+import type { CharacterPlay, LocalizedText, RollDescription, SheetSection } from '@lorewyrm/plugin-api';
 
 import { MeasurementSystem } from '../../measures/measurement-system';
 import { Providers } from '../../test/render-app';
 import { testBundle } from '../../test/test-plugin-host';
 import { PrintSheetFallback } from './print-sheet-fallback';
 
-function printSections(sections: SheetSection[], values: Record<string, number>, rolls: RollDescription[]) {
+function printSections(
+  sections: SheetSection[],
+  values: Record<string, number>,
+  rolls: RollDescription[],
+  play?: CharacterPlay,
+) {
   const { pack } = testBundle('lantern-guild');
   const content = {
     name: 'Lio Lantern',
@@ -17,6 +22,7 @@ function printSections(sections: SheetSection[], values: Record<string, number>,
       values,
       choices: {},
       entries: [{ id: 'lantern-guild:path:warden' }],
+      play,
     },
     data: { stats: { values: {} }, rolls, hasFailed: false },
     find: (id: string) => pack.entries.find((entry) => entry.id === id) ?? null,
@@ -82,4 +88,13 @@ it('prints the details of a section by their own rule of hiding and nothing for 
 
   expect(sheet).not.toHaveTextContent('Faith');
   expect(sheet).not.toHaveTextContent('Further names');
+});
+
+it('prints the plain notes once and no note group', async () => {
+  const scribblings = testBundle('salt-ledger').pack.sheet!.sections.filter(({ id }) => id === 'scribblings');
+
+  const sheet = await printSections(scribblings, {}, [], { notes: 'Owes Vex', noteGroups: { debtors: 'Mira' } });
+
+  expect(within(sheet).getAllByText('Owes Vex')).toHaveLength(1);
+  expect(within(sheet).queryByText('Mira')).not.toBeInTheDocument();
 });

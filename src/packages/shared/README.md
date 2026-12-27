@@ -36,6 +36,10 @@ environment, the session (`useSession`) and the router with the app shell.
   `detailGroups` is the only reader of that `section`, for sheet and creation. `EditableText` edits one text in place and knows neither details
   nor plugin. Who may change them comes from `DetailsEditingProvider`; without it a sheet is a reader, so only `characters/detail-changes.tsx`,
   which holds the unsaved texts above the tabs, offers to change anything. Print reads nothing of this.
+- `details/use-text-drafts.ts` holds the texts that are open in an editor: draft, saving, focus and unsaved input. Details and notes use it.
+- `character-sheet/notes.ts` alone says which text a field of the widget `notes` shows, and how long it may be. `sheet-notes.ts` turns the sheet of
+  the plugin into the one a viewer sees: texts that no field names are added, and a reader gets no empty field. The drafts live in `CharacterSheet`,
+  and `SheetPlayProvider` says who may change them.
 - `character-sheet/inventory-rows.ts` alone turns stored items into the rows of the inventory, and a change of a row into a patch. The widget and
   the print read it. `compendium/entry-details-table.tsx` shows rows with the details of their entries and knows no inventory.
 - A state of an item (`itemState` of the plugin) marks a copy like being equipped does. `character-sheet/item-states.ts` alone says why it cannot

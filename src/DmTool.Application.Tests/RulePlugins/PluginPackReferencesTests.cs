@@ -493,6 +493,41 @@ public sealed class PluginPackReferencesTests
             ["field 'names' of sheet section 'more' is another field of the widget aliases, keep only one on the sheet"],
             DetailErrors($"{Section("body", Names)},{Section("more", Names)}", ""));
 
+    [Fact]
+    public void AcceptsTheNotesAndEachNoteGroupOnceAndAnyOtherBindOfTheWidget() =>
+        Assert.Empty(DetailErrors(
+            Section("body", $"{NotesField("a", "notes")},{NotesField("b", "notes.debtors")},{NotesField("c", "play.notes")},{NotesField("d", "notes")}"),
+            ""));
+
+    [Theory]
+    [InlineData("notes.")]
+    [InlineData("notes.Debtors")]
+    [InlineData("notes.salt.routes")]
+    [InlineData("notes.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")]
+    public void NamesANoteGroupWithoutASlug(string bind) =>
+        Assert.Equal(
+            [$"field 'a' of sheet section 'body' is bound to '{bind}': after notes. comes an id of at most 64 lower-case letters, digits and single hyphens"],
+            DetailErrors(Section("body", NotesField("a", bind)), ""));
+
+    [Fact]
+    public void AsksForTheLabelOfANoteGroupNotOfThePlainNotes() =>
+        Assert.Equal(
+            ["field 'b' of sheet section 'body' is bound to 'notes.debtors' and has no label, add one that names the note group"],
+            DetailErrors(
+                Section("body", """{"id":"a","widget":"notes","bind":"notes"},{"id":"b","widget":"notes","bind":"notes.debtors"}"""),
+                ""));
+
+    [Fact]
+    public void NamesANoteGroupThatIsOnTheSheetTwice() =>
+        Assert.Equal(
+            ["field 'b' of sheet section 'more' is another field bound to 'notes.debtors', keep each note group only once on the sheet"],
+            DetailErrors(
+                $"{Section("body", NotesField("a", "notes.debtors"))},{Section("more", NotesField("b", "notes.debtors"))}",
+                ""));
+
+    private static string NotesField(string id, string bind) =>
+        $$"""{"label":{"en":"Notes"},"id":"{{id}}","widget":"notes","bind":"{{bind}}"}""";
+
     private static string Section(string id, string fields) => $$"""{"id":"{{id}}","fields":[{{fields}}]}""";
 
     private static string Step(string id, string fields) => $$"""{"id":"{{id}}","kind":"text","fields":[{{fields}}]}""";

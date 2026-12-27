@@ -90,7 +90,11 @@ function Sheet({ section, canPlay, isInHead }: Required<Omit<Options, 'locale'>>
 
   return (
     <SheetPlayProvider
-      value={canPlay ? { isFrozen: false, change, changeWithUndo: ({ patch }) => change(patch) } : null}
+      value={
+        canPlay
+          ? { isFrozen: false, change, changeWithUndo: ({ patch }) => Promise.resolve(change(patch)).then(() => true) }
+          : null
+      }
     >
       <CharacterSheet pack={{ ...bundle.pack, sheet }} pluginId={pluginKey(bundle.manifest)} character={character} />
     </SheetPlayProvider>

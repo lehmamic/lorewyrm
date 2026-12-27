@@ -246,6 +246,11 @@ public sealed partial class CharacterMigrator(
             throw new InvalidInputException("The migrated character has lost its play values.");
         }
 
+        if (migratedPlay is JsonObject migratedValues)
+        {
+            CharacterPlay.KeepDroppedNoteGroups(CharacterPlay.Read(play), migratedValues);
+        }
+
         return (
             Keep(state, result, Domain.Characters.Character.StateMaxLength),
             migratedPlay is null ? play : Keep(play, migratedPlay, Domain.Characters.Character.PlayMaxLength));

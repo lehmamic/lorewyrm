@@ -16,6 +16,7 @@ import {
 } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
 import { type EntryFixture, entryFixture } from '../../test/compendium-fixtures';
+import { findUndoButton } from '../../test/find-undo-button';
 import { renderApp } from '../../test/render-app';
 import { stubElementWidth } from '../../test/stub-element-width';
 import { createTestPluginHost, rulePluginFixture, testBundleWithPackEntries } from '../../test/test-plugin-host';
@@ -525,12 +526,14 @@ describe('Playing a character', () => {
     const { user, patches } = setUp();
 
     await user.click(await screen.findByRole('tab', { name: 'Notes' }));
-    await user.click(screen.getByRole('button', { name: 'Write notes' }));
+    await user.click(screen.getByRole('button', { name: 'Add notes' }));
     typeInMarkdownEditor(screen.getByRole('textbox', { name: 'Notes' }), 'Owes the smith');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByText('Owes the smith')).toBeInTheDocument();
-    await waitFor(() => expect(patches()).toEqual([{ notes: 'Owes the smith' }]));
+    await user.click(await findUndoButton());
+    await waitFor(() => expect(patches()).toEqual([{ notes: 'Owes the smith' }, { notes: null }]));
+    await waitFor(() => expect(screen.queryByText('Owes the smith')).not.toBeInTheDocument());
   });
 
   it('shows the sheet of someone else without controls', async () => {
@@ -607,14 +610,30 @@ describe('A character whose rules the client cannot run', () => {
         lamp: { entry: 'dnd-2024:gear:lamp', quantity: 1, equipped: true },
       },
       notes: 'Owes **Vex** 20 gold',
+      noteGroups: { debtors: 'The **miller**', 'old-allies': 'Mira' },
     };
-    const { container } = setUp({ ...needsUpdate, ...overrides }, play, undefined, '', [
-      entryFixture({ id: 'dnd-2024:condition:tired', type: 'condition', name: 'Tired', data: null }),
-      entryFixture({ id: 'dnd-2024:gear:lamp', type: 'gear', name: 'Brass Lamp', data: null }),
-    ]);
+    const [first, ...others] = dnd.pack.sheet!.sections;
+    const debtors = { id: 'debtors', widget: 'notes' as const, bind: 'notes.debtors', label: { en: 'Debtors' } };
+    const sections = [{ ...first!, fields: [...first!.fields, debtors] as typeof first.fields }, ...others];
+    const bundle = { ...dnd, pack: { ...dnd.pack, sheet: { ...dnd.pack.sheet!, sections } } };
+    const { container } = setUp(
+      { ...needsUpdate, ...overrides },
+      play,
+      undefined,
+      '',
+      [
+        entryFixture({ id: 'dnd-2024:condition:tired', type: 'condition', name: 'Tired', data: null }),
+        entryFixture({ id: 'dnd-2024:gear:lamp', type: 'gear', name: 'Brass Lamp', data: null }),
+      ],
+      bundle,
+    );
 
     expect(await screen.findByText(hint)).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Saved notes' })).toHaveTextContent('Owes Vex 20 gold');
+    // The label comes with the pack of the calculation, which a character without one does not have
+    const debtorsName = 'calculation' in overrides ? 'debtors' : 'Debtors';
+    expect(await screen.findByRole('region', { name: debtorsName })).toHaveTextContent('The miller');
+    expect(screen.getByRole('region', { name: 'old-allies' })).toHaveTextContent('Mira');
     expect(screen.getByRole('region', { name: 'Saved tracked values' })).toHaveTextContent(/\D5$/);
     const inventory = screen.getByRole('region', { name: 'Saved inventory' });
     expect(inventory).toHaveTextContent(/Silk Rope\s*×2 · Borrowed from Vex/);

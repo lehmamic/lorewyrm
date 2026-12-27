@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Plus } from 'lucide-react';
-import { type FormEvent, type RefObject, useEffect, useRef } from 'react';
+import { type FormEvent, type ReactNode, type RefObject, useEffect, useRef } from 'react';
 
 import {
   AppThemeScope,
@@ -34,6 +34,10 @@ export type EditableTextProps = {
   emptyText?: string;
   hidesName?: boolean;
   outsidePencil?: RefObject<HTMLSpanElement | null>;
+  addLabel?: string;
+  error?: string;
+  // Only the buttons take the look of the app, the field keeps the one of the sheet
+  keepsSheetLook?: boolean;
   onFocusTaken: () => void;
   onEdit: () => void;
   onChange: (text: string) => void;
@@ -43,7 +47,7 @@ export type EditableTextProps = {
 
 export function EditableText(props: EditableTextProps) {
   const { name, value, draft, isMarkdown, canEdit, hidesName = false, outsidePencil, takesFocus } = props;
-  const { onFocusTaken, onEdit } = props;
+  const { onFocusTaken, onEdit, addLabel, keepsSheetLook = false } = props;
   const { t } = useLingui();
   const lengthError = useLengthError();
   const trigger = useRef<HTMLSpanElement>(null);
@@ -66,7 +70,7 @@ export function EditableText(props: EditableTextProps) {
   }, [isEditing, onFocusTaken, takesFocus]);
 
   if (draft !== null) {
-    const error = lengthError(draft, props.maxLength);
+    const error = lengthError(draft, props.maxLength) ?? props.error;
     const isBlocked = error !== undefined || !props.canSave;
     const submit = (event: FormEvent) => {
       event.preventDefault();
@@ -75,31 +79,38 @@ export function EditableText(props: EditableTextProps) {
       }
     };
 
+    const field = (
+      <Field label={hidesName ? <VisuallyHidden>{name}</VisuallyHidden> : name} error={error}>
+        {isMarkdown ? (
+          <MarkdownInput value={draft} onChange={props.onChange} />
+        ) : (
+          <Textarea
+            autoResize
+            minRows={textRows}
+            value={draft}
+            onChange={(event) => props.onChange(event.target.value)}
+          />
+        )}
+      </Field>
+    );
+    const buttons = (
+      <TextActions>
+        <AppThemeScope>
+          <Button type="button" variant={ButtonVariant.Ghost} disabled={props.isSaving} onClick={props.onCancel}>
+            {t`Cancel`}
+          </Button>
+          <Button type="submit" variant={ButtonVariant.Primary} disabled={isBlocked} isLoading={props.isSaving}>
+            {t`Save`}
+          </Button>
+        </AppThemeScope>
+      </TextActions>
+    );
+
     return (
       <TextRoot>
         <TextForm ref={form} onSubmit={submit} noValidate>
-          <AppThemeScope>
-            <Field label={hidesName ? <VisuallyHidden>{name}</VisuallyHidden> : name} error={error}>
-              {isMarkdown ? (
-                <MarkdownInput value={draft} onChange={props.onChange} />
-              ) : (
-                <Textarea
-                  autoResize
-                  minRows={textRows}
-                  value={draft}
-                  onChange={(event) => props.onChange(event.target.value)}
-                />
-              )}
-            </Field>
-            <TextActions>
-              <Button type="button" variant={ButtonVariant.Ghost} disabled={props.isSaving} onClick={props.onCancel}>
-                {t`Cancel`}
-              </Button>
-              <Button type="submit" variant={ButtonVariant.Primary} disabled={isBlocked} isLoading={props.isSaving}>
-                {t`Save`}
-              </Button>
-            </TextActions>
-          </AppThemeScope>
+          {keepsSheetLook ? field : <AppThemeScope>{field}</AppThemeScope>}
+          {buttons}
         </TextForm>
       </TextRoot>
     );
@@ -107,26 +118,25 @@ export function EditableText(props: EditableTextProps) {
 
   const hasText = value.trim() !== '';
   const hasPencil = canEdit && hasText && !outsidePencil;
+  const inLook = (button: ReactNode) => (keepsSheetLook ? <AppThemeScope>{button}</AppThemeScope> : button);
 
   return (
     <TextRoot>
       {!hidesName && (
         <TextHead>
           <span>{name}</span>
-          {hasPencil && (
-            <span ref={trigger}>
-              <ChangePencil name={name} onClick={onEdit} />
-            </span>
-          )}
+          {hasPencil && <span ref={trigger}>{inLook(<ChangePencil name={name} onClick={onEdit} />)}</span>}
         </TextHead>
       )}
       {hasText ? (
         <TextShown>{isMarkdown ? <MarkdownText>{value}</MarkdownText> : <PlainText>{value}</PlainText>}</TextShown>
       ) : canEdit ? (
         <AddSlot ref={trigger}>
-          <Button variant={ButtonVariant.Ghost} iconStart={<Plus aria-hidden />} onClick={onEdit}>
-            {t`Add ${name}`}
-          </Button>
+          {inLook(
+            <Button variant={ButtonVariant.Ghost} iconStart={<Plus aria-hidden />} onClick={onEdit}>
+              {addLabel ?? t`Add ${name}`}
+            </Button>,
+          )}
         </AddSlot>
       ) : (
         <Text color={TextColor.Muted}>{props.emptyText}</Text>

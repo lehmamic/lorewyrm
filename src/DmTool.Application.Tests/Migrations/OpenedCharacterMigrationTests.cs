@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Characters.Commands.StartCharacterWorkflow;
 using DmTool.Domain;
@@ -128,6 +129,93 @@ public sealed class OpenedCharacterMigrationTests
 
         Assert.Equal((MigrationHoldReason.Failed, MigrationScenario.Play), (character.MigrationHold!.Reason, character.Play));
     }
+
+    [Fact]
+    public async Task AMigrationThatDropsTheNoteGroupsKeepsTheirTexts()
+    {
+        _scenario.Engine.ChangesPlay = play => play.Remove("noteGroups");
+
+        var play = await MigratedPlayAsync("""{"notes":"Loose","noteGroups":{"debtors":"Ada","routes":""}}""");
+
+        AssertPlay("""{"notes":"Loose","noteGroups":{"debtors":"Ada"}}""", play);
+    }
+
+    [Fact]
+    public async Task ANoteGroupThatAMigrationRenamesIsNotDoubled()
+    {
+        _scenario.Engine.ChangesPlay = play =>
+        {
+            var groups = play["noteGroups"]!.AsObject();
+            groups.Remove("debtors", out var text);
+            groups["owing"] = text;
+        };
+
+        var play = await MigratedPlayAsync("""{"noteGroups":{"debtors":"Ada","routes":"North"}}""");
+
+        AssertPlay("""{"noteGroups":{"owing":"Ada","routes":"North"}}""", play);
+    }
+
+    [Fact]
+    public async Task ANoteGroupThatAMigrationMergesIntoTheNotesIsNotDoubled()
+    {
+        _scenario.Engine.ChangesPlay = play =>
+        {
+            play["notes"] = $"{play["notes"]}\n\n{play["noteGroups"]!["debtors"]}";
+            play.Remove("noteGroups");
+        };
+
+        var play = await MigratedPlayAsync("""{"notes":"Loose","noteGroups":{"debtors":"Ada"}}""");
+
+        AssertPlay("""{"notes":"Loose\n\nAda"}""", play);
+    }
+
+    [Fact]
+    public async Task ADroppedNoteGroupIsKeptAlthoughAnUntouchedOneHasTheSameWords()
+    {
+        _scenario.Engine.ChangesPlay = play => play["noteGroups"]!.AsObject().Remove("debtors");
+
+        var play = await MigratedPlayAsync("""{"notes":"Ada owes","noteGroups":{"debtors":"Ada","routes":"Ada"}}""");
+
+        AssertPlay("""{"notes":"Ada owes","noteGroups":{"debtors":"Ada","routes":"Ada"}}""", play);
+    }
+
+    [Fact]
+    public async Task ADroppedNoteGroupIsKeptAlthoughARewrittenNoteAlreadyHadItsWords()
+    {
+        _scenario.Engine.ChangesPlay = play =>
+        {
+            play["notes"] = $"{play["notes"]}.";
+            play.Remove("noteGroups");
+        };
+
+        var play = await MigratedPlayAsync("""{"notes":"Ada owes 2 coins","noteGroups":{"debtors":"Ada"}}""");
+
+        AssertPlay("""{"notes":"Ada owes 2 coins.","noteGroups":{"debtors":"Ada"}}""", play);
+    }
+
+    [Fact]
+    public async Task ANoteGroupThatAMigrationEmptiesKeepsItsText()
+    {
+        _scenario.Engine.ChangesPlay = play => play["noteGroups"]!["debtors"] = " ";
+
+        var play = await MigratedPlayAsync("""{"noteGroups":{"debtors":"Ada"}}""");
+
+        AssertPlay("""{"noteGroups":{"debtors":"Ada"}}""", play);
+    }
+
+    private async Task<string> MigratedPlayAsync(string play)
+    {
+        var character = _scenario.Finished();
+        character.ChangePlay(play, WorldFactory.CreatedAt);
+
+        var opened = await _scenario.OpenAsync(character);
+
+        Assert.Equal((MigrationScenario.Current.Value, null), (opened.StateVersion, opened.MigrationHold));
+        return character.Play!;
+    }
+
+    private static void AssertPlay(string expected, string actual) =>
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(expected), JsonNode.Parse(actual)), actual);
 
     [Fact]
     public async Task AMigrationCalculatesWithTheFirstBookInTheOrderOfTheCampaign()

@@ -172,7 +172,11 @@ function Harness({
       patches.push(patch);
       setPlay((current) => mergePatch(current, patch));
     };
-    return { isFrozen: false, change, changeWithUndo: ({ patch }: { patch: PlayPatch }) => change(patch) };
+    const changeWithUndo = ({ patch }: { patch: PlayPatch }) => {
+      change(patch);
+      return Promise.resolve(true);
+    };
+    return { isFrozen: false, change, changeWithUndo };
   }, [patches]);
   useImperativeHandle(ref, () => ({ change: sheetPlay.change }), [sheetPlay]);
   const appCommands = useAppCommands();

@@ -1,8 +1,9 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace DmTool.Application.RulePlugins;
 
-internal static class PluginPackReferences
+internal static partial class PluginPackReferences
 {
     private static readonly Dictionary<string, string> BoundWidgets = new(StringComparer.Ordinal)
     {
@@ -72,6 +73,7 @@ internal static class PluginPackReferences
         CheckDetails(pack, errors);
         CheckAliases(pack, errors);
         CheckItemStates(pack, values, errors);
+        CheckNoteGroups(pack, errors);
         CheckTables(pack, errors);
 
         return errors;
@@ -264,6 +266,47 @@ internal static class PluginPackReferences
                 && !values.Contains(resource))
             {
                 errors.Add($"{what} limits its item state by the unknown value '{resource}': declare it in values");
+            }
+        }
+    }
+
+    [GeneratedRegex(@"^[a-z0-9]+(-[a-z0-9]+)*\z")]
+    private static partial Regex GroupId();
+
+    private static void CheckNoteGroups(JsonElement pack, List<string> errors)
+    {
+        const string Prefix = "notes.";
+        if (!pack.TryGetProperty("sheet", out var sheet))
+        {
+            return;
+        }
+
+        var bound = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var section in Items(sheet, "sections"))
+        {
+            foreach (var field in Items(section, "fields"))
+            {
+                if (Text(field, "widget") != "notes"
+                    || Text(field, "bind") is not { } bind
+                    || !bind.StartsWith(Prefix, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                var what = $"field '{Id(field)}' of sheet section '{Id(section)}'";
+                var group = bind[Prefix.Length..];
+                if (group.Length > 64 || !GroupId().IsMatch(group))
+                {
+                    errors.Add($"{what} is bound to '{bind}': after notes. comes an id of at most 64 lower-case letters, digits and single hyphens");
+                }
+                else if (!field.TryGetProperty("label", out _))
+                {
+                    errors.Add($"{what} is bound to '{bind}' and has no label, add one that names the note group");
+                }
+                else if (!bound.Add(group))
+                {
+                    errors.Add($"{what} is another field bound to '{bind}', keep each note group only once on the sheet");
+                }
             }
         }
     }

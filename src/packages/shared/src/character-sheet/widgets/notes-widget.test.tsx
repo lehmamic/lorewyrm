@@ -1,20 +1,29 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { expect, it, vi } from 'vitest';
 
 import { replaceMarkdownEditorText } from '@lorewyrm/design-system/testing';
 
 import { UnsavedInputProvider } from '../../app-steering/unsaved-input-context';
+import { useTextDrafts } from '../../details/use-text-drafts';
 import { PluginDisplay } from '../../plugin-display/plugin-display';
 import { Providers } from '../../test/render-app';
 import { isInAppTheme, testTheme } from '../../test/themed-plugin';
 import { createUnsavedInputProbe } from '../../test/unsaved-input-probe';
-import { SheetPlayProvider } from '../sheet-play';
+import { NotesEditingProvider } from '../notes-context';
+import { type SheetPlay, SheetPlayProvider } from '../sheet-play';
 import { NotesWidget } from './notes-widget';
 import type { WidgetProps } from './widget-props';
 
+const field = { id: 'notes', widget: 'notes', bind: 'notes' };
+
+function Editing({ children }: { children: ReactNode }) {
+  return <NotesEditingProvider value={useTextDrafts()}>{children}</NotesEditingProvider>;
+}
+
 function renderNotes(notes = 'Owes Vex') {
-  const change = vi.fn();
+  const changeWithUndo = vi.fn<SheetPlay['changeWithUndo']>(() => Promise.resolve(true));
   const { probe, hasUnsavedInput } = createUnsavedInputProbe();
 
   const character = { systemId: 'x', values: {}, choices: {}, entries: [], play: { notes } };
@@ -22,33 +31,35 @@ function renderNotes(notes = 'Owes Vex') {
     <Providers>
       <UnsavedInputProvider>
         {probe}
-        <SheetPlayProvider value={{ isFrozen: false, change, changeWithUndo: vi.fn() }}>
+        <SheetPlayProvider value={{ isFrozen: false, change: vi.fn(), changeWithUndo }}>
           <PluginDisplay theme={testTheme}>
-            <NotesWidget {...({ character, label: 'Notes' } as unknown as WidgetProps)} />
+            <Editing>
+              <NotesWidget {...({ character, field, label: 'Notes' } as unknown as WidgetProps)} />
+            </Editing>
           </PluginDisplay>
         </SheetPlayProvider>
       </UnsavedInputProvider>
     </Providers>,
   );
-  return { change, user: userEvent.setup(), hasUnsavedInput };
+  return { changeWithUndo, user: userEvent.setup(), hasUnsavedInput };
 }
 
 it.each(['Save', 'Cancel'])('announces changed notes until %s', async (button) => {
-  const { user, hasUnsavedInput, change } = renderNotes();
-  await user.click(await screen.findByRole('button', { name: 'Edit notes' }));
+  const { user, hasUnsavedInput, changeWithUndo } = renderNotes();
+  await user.click(await screen.findByRole('button', { name: 'Change Notes' }));
   expect(hasUnsavedInput()).toBe(false);
 
   replaceMarkdownEditorText(await screen.findByRole('textbox', { name: 'Notes' }), 'Owes Vex 20 gold');
   expect(hasUnsavedInput()).toBe(true);
 
   await user.click(screen.getByRole('button', { name: button }));
-  expect(hasUnsavedInput()).toBe(false);
-  expect(change).toHaveBeenCalledTimes(button === 'Save' ? 1 : 0);
+  await waitFor(() => expect(hasUnsavedInput()).toBe(false));
+  expect(changeWithUndo).toHaveBeenCalledTimes(button === 'Save' ? 1 : 0);
 });
 
 it.each([
-  ['Write notes', ''],
-  ['Edit notes', 'Owes Vex'],
+  ['Add notes', ''],
+  ['Change Notes', 'Owes Vex'],
 ])('keeps "%s", "Cancel" and "Save" in the look of the app', async (name, notes) => {
   const { user } = renderNotes(notes);
   const open = await screen.findByRole('button', { name });

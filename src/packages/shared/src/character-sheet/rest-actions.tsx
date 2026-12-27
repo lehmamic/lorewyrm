@@ -96,7 +96,7 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
       const rolls = Array.from({ length: count }, () => rollDie(sides));
       const { patch, restored } = restPatch(rest, stats, character.play ?? {}, rolls);
       const rolled = rolls.join(', ');
-      play.changeWithUndo({
+      void play.changeWithUndo({
         title: localize(rest.label),
         description: rolls.length > 0 ? t`Rolled ${rolled}, restored ${restored}.` : undefined,
         patch,

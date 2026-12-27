@@ -1,0 +1,119 @@
+{
+  "limits": {
+    "notes": 50000,
+    "group": 20000,
+    "storedTotal": 70000
+  },
+  "cases": [
+    {
+      "name": "nothing",
+      "play": {},
+      "storedLength": 0
+    },
+    {
+      "name": "an empty text",
+      "play": {
+        "notes": ""
+      },
+      "storedLength": 2
+    },
+    {
+      "name": "plain ascii",
+      "play": {
+        "notes": "Owes a favour."
+      },
+      "storedLength": 16
+    },
+    {
+      "name": "umlauts",
+      "play": {
+        "notes": "Grüße"
+      },
+      "storedLength": 17
+    },
+    {
+      "name": "quotes and markup",
+      "play": {
+        "notes": "\"a\" & 'b' + <c> `d`"
+      },
+      "storedLength": 71
+    },
+    {
+      "name": "line breaks, tabs and a backslash",
+      "play": {
+        "notes": "a\nb\r\nc\td\\e"
+      },
+      "storedLength": 17
+    },
+    {
+      "name": "a slash",
+      "play": {
+        "notes": "and/or"
+      },
+      "storedLength": 8
+    },
+    {
+      "name": "an emoji",
+      "play": {
+        "notes": "🎲"
+      },
+      "storedLength": 14
+    },
+    {
+      "name": "a control character",
+      "play": {
+        "notes": "\u0001"
+      },
+      "storedLength": 8
+    },
+    {
+      "name": "delete",
+      "play": {
+        "notes": ""
+      },
+      "storedLength": 8
+    },
+    {
+      "name": "separators and other alphabets",
+      "play": {
+        "notes": "   漢Ω"
+      },
+      "storedLength": 32
+    },
+    {
+      "name": "every ascii character",
+      "play": {
+        "notes": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
+      },
+      "storedLength": 311
+    },
+    {
+      "name": "one group",
+      "play": {
+        "noteGroups": {
+          "debtors": "Mira"
+        }
+      },
+      "storedLength": 18
+    },
+    {
+      "name": "no group left",
+      "play": {
+        "noteGroups": {}
+      },
+      "storedLength": 2
+    },
+    {
+      "name": "notes and several groups",
+      "play": {
+        "notes": "Zoë",
+        "noteGroups": {
+          "debtors": "two\nlines",
+          "salt-routes": "\"north\"",
+          "omens": ""
+        }
+      },
+      "storedLength": 79
+    }
+  ]
+}

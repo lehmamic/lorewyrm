@@ -7,6 +7,17 @@ export const FilteredGroupsRoot = styled.div`
   min-width: 0;
 `;
 
+export const FilteredGroupsChips = styled.div`
+  min-width: 0;
+
+  & button {
+    max-width: 100%;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+`;
+
 export const FilteredGroupRoot = styled.section`
   display: flex;
   flex-direction: column;

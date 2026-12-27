@@ -2,6 +2,7 @@ export * from './character-entries.ts';
 export * from './entry-view-groups.ts';
 export * from './helpers.ts';
 export * from './icon-path.ts';
+export * from './note-limits.ts';
 export * from './pack-references.ts';
 export * from './prerequisites.ts';
 export * from './rarity.ts';

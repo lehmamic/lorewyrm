@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { expect, it } from 'vitest';
 
 import packageJson from '../package.json' with { type: 'json' };
@@ -9,4 +11,12 @@ it('has the major and minor version of the host API', () => {
 
   expect(apiVersion).toBe(supportedApiVersions.at(-1));
   expect(apiVersion).toBe(createTestHostApi().apiVersion);
+});
+
+it('names the current version in its README', () => {
+  const api = supportedApiVersions.at(-1);
+
+  expect(readFileSync(new URL('../README.md', import.meta.url), 'utf8')).toContain(
+    `\`${api}.x\` describes API \`${api}\``,
+  );
 });

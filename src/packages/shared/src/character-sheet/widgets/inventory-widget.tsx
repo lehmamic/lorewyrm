@@ -205,7 +205,7 @@ export function InventoryWidget(props: WidgetProps) {
           onClick={() => {
             focusOn('actions', 'always');
             const states = declared && { declared, isLocked: play.isFrozen };
-            play.changeWithUndo({ title: t`Removed ${copy}`, ...inventoryPatches(props, removal, states) });
+            void play.changeWithUndo({ title: t`Removed ${copy}`, ...inventoryPatches(props, removal, states) });
           }}
         />
       ),

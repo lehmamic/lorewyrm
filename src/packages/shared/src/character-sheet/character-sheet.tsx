@@ -15,6 +15,7 @@ import {
 import type { CharacterDraft, PluginPack, SheetSection as SheetSectionData } from '@lorewyrm/plugin-api';
 
 import { detailGroups, ownFields, ruleFields } from '../details/detail-groups';
+import { useTextDrafts } from '../details/use-text-drafts';
 import { PluginDisplay } from '../plugin-display/plugin-display';
 import { LoadStatus } from '../rule-engine/rule-entries/load-status';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
@@ -50,12 +51,17 @@ import { SheetFeaturesProvider } from './features/sheet-features-context';
 import { useSheetLists } from './features/use-sheet-lists';
 import { CharacterSheetHead } from './header/character-sheet-head';
 import { InventoryViewProvider } from './inventory-view-context';
+import { type NoteCommand, NoteCommands } from './note-commands';
+import { NotesEditingProvider } from './notes-context';
 import { RestActions } from './rest-actions';
 import { sheetColumnsWidth } from './sheet-columns-width';
 import { type ShownDetails, shownFields, usedEntries } from './sheet-content';
 import { arrangeSections, openPanel, panelIds, sheetLayout, startTabId } from './sheet-layout';
+import { earlierSectionId, type NotedSection, type SheetNotes, sheetWithNotes, shownNotes } from './sheet-notes';
+import { useSheetPlay } from './sheet-play';
 import { SheetSection, type SheetSectionLevel } from './sheet-section';
 import { type CharacterSheetData, needsRolls, useCharacterSheet } from './use-character-sheet';
+import { sheetRootAttribute } from './use-focus-when-removed';
 import { useIsNarrow } from './use-is-narrow';
 import { useIsPrinting } from './use-is-printing';
 
@@ -80,6 +86,8 @@ export type CharacterSheetProps = {
   sectionFilter?: string | null;
   onSectionFilterChange?: (filter: string | null) => void;
   onTabsShown?: (tabs: string[]) => void;
+  // Opens the tab without a filter. With it, the sheet offers a command for each of its notes.
+  onShowSection?: (tab: string) => void;
 };
 
 const noSections: SheetSectionData[] = [];
@@ -112,6 +120,7 @@ export function CharacterSheet({
   sectionFilter,
   onSectionFilterChange,
   onTabsShown,
+  onShowSection,
 }: CharacterSheetProps) {
   const { t } = useLingui();
   const [ownTab, setOwnTab] = useState<string | null>(null);
@@ -138,7 +147,32 @@ export function CharacterSheet({
   );
   const [ownSectionFilter, setOwnSectionFilter] = useState<string | null>(null);
   const editing = useDetailsEditing();
-  const groups = useMemo(() => detailGroups(pack, character), [character, pack]);
+  const play = useSheetPlay();
+  const notesEditing = useTextDrafts();
+  const [isNarrow, rootRef] = useIsNarrow(sheetColumnsWidth);
+  const isPrinting = useIsPrinting();
+  const canEditNotes = play !== null;
+  const openNotes = JSON.stringify([...notesEditing.drafts.keys()]);
+  const notes = useMemo(
+    (): SheetNotes => ({
+      play: character.play,
+      isEditor: canEditNotes,
+      open: new Set(JSON.parse(openNotes) as string[]),
+      labels: {
+        notes: t`Notes`,
+        earlierNotes: t`Earlier notes`,
+        earlierGroup: (id) => t`Earlier group: ${id}`,
+      },
+    }),
+    [canEditNotes, character.play, openNotes, t],
+  );
+  const screenSheet = useMemo(() => pack.sheet && sheetWithNotes(pack.sheet, notes), [notes, pack.sheet]);
+  const printedSheet = useMemo(
+    () => pack.sheet && sheetWithNotes(pack.sheet, { ...notes, isEditor: false, open: new Set() }),
+    [notes, pack.sheet],
+  );
+  const sheet = isPrinting ? printedSheet : screenSheet;
+  const groups = useMemo(() => detailGroups({ ...pack, sheet }, character), [character, pack, sheet]);
   const own = useMemo(() => ownFields(groups), [groups]);
   const rules = useMemo(() => ruleFields(groups), [groups]);
   const pencils = useMemo(
@@ -155,16 +189,14 @@ export function CharacterSheet({
     ...usedEntries(character, data, pack.entryViews),
     ...entriesOfValues(pack, data),
   ]);
-  const [isNarrow, rootRef] = useIsNarrow(sheetColumnsWidth);
-  const isPrinting = useIsPrinting();
   const shownEditing = isPrinting ? printedEditing : editing;
   const detailsFor = ({ kind, aliases }: DetailsEditing) => ({ own, rules, isEditor: kind !== 'readOnly', aliases });
   const details = detailsFor(shownEditing);
   const groupedKeys = data ? groupedResourceKeys(pack.sheet, data.stats) : undefined;
-  const layoutWith = (shown: ShownDetails) =>
-    pack.sheet && data ? sheetLayout(pack.sheet, { character, data, find, details: shown, groupedKeys }) : null;
-  const layout = layoutWith(details);
-  const screenLayout = isPrinting ? layoutWith(detailsFor(editing)) : layout;
+  const layoutWith = (of: typeof sheet, shown: ShownDetails) =>
+    of && data ? sheetLayout(of, { character, data, find, details: shown, groupedKeys }) : null;
+  const layout = layoutWith(sheet, details);
+  const screenLayout = isPrinting ? layoutWith(screenSheet, detailsFor(editing)) : layout;
   const onScreen = screenLayout && arrangeSections(screenLayout, isNarrow ?? false);
   const arrangement = layout && isPrinting ? arrangeSections(layout, false) : onScreen;
   const tabsShown = onScreen && isNarrow !== null ? JSON.stringify(panelIds(onScreen)) : null;
@@ -188,7 +220,7 @@ export function CharacterSheet({
 
   useEffect(() => (offersAliases ? offerAliases?.() : undefined), [offerAliases, offersAliases]);
 
-  if (!pack.sheet) {
+  if (!sheet) {
     return <Alert tone={Tone.Info} title={t`This rule system has no character sheet yet`} />;
   }
   if (!data || !layout || !arrangement) {
@@ -224,6 +256,13 @@ export function CharacterSheet({
   const hasStartTab = panels[0]?.id === startTabId;
   const requestedTab = onTabChange ? activeTab : ownTab;
   const changeTab = onTabChange ?? setOwnTab;
+  const noteCommands =
+    onShowSection && play && !isPrinting && onScreen
+      ? shownNotes(sheet.sections).map(({ bind, sectionId, label }): NoteCommand => {
+          const panel = onScreen.panels.find(({ sections }) => sections.some(({ id }) => id === sectionId));
+          return { bind, name: localize(label), tab: panel?.id ?? null };
+        })
+      : [];
   const render = (shown: readonly SheetSectionData[]) =>
     shown.map((section) => (
       <SheetSection
@@ -239,7 +278,7 @@ export function CharacterSheet({
 
   const main = (
     <SheetMain $isBesideStart={start.length > 0}>
-      {render(arrangement.main)}
+      {render(arrangement.main.filter(({ id }) => id !== earlierSectionId))}
       {panels.length > 0 && (
         <Tabs
           variant={TabsVariant.Underline}
@@ -259,7 +298,10 @@ export function CharacterSheet({
           {panels.map((tab) => (
             <TabsContent key={tab.id} value={tab.id}>
               <SheetPanel>
-                {!isPrinting && tab.sections.some(({ id }) => groups.has(id)) ? (
+                {!isPrinting &&
+                tab.sections.some(
+                  (section: NotedSection) => groups.has(section.id) || section.notesLook === 'grouped',
+                ) ? (
                   <DetailPanel
                     sections={tab.sections}
                     level={headingLevel}
@@ -285,6 +327,7 @@ export function CharacterSheet({
         </Tabs>
       )}
       <LooseChoiceSection lists={loose.onSheet} pack={pack} character={character} level={headingLevel} />
+      {render(arrangement.main.filter(({ id }) => id === earlierSectionId))}
     </SheetMain>
   );
 
@@ -294,53 +337,63 @@ export function CharacterSheet({
         <DetailsEditingProvider value={shownEditing}>
           <SheetDetailGroupsProvider value={{ groups, details, pencils }}>
             <InventoryViewProvider value={inventoryView}>
-              <PluginDisplay theme={pack.theme}>
-                <SheetRoot ref={rootRef}>
-                  {placed && (
-                    <CharacterSheetHead
-                      header={placed}
-                      level={headingLevel}
-                      pack={pack}
-                      pluginId={pluginId}
-                      character={character}
-                      data={data}
-                    />
-                  )}
-                  {data.hasFailed && (
-                    <Alert
-                      tone={Tone.Warning}
-                      title={t`The rule system could not calculate this character`}
-                      description={t`Calculated values are missing until the character is complete.`}
-                    />
-                  )}
-                  {loadStatus === LoadStatus.Failed && (
-                    <Alert
-                      tone={Tone.Warning}
-                      title={t`Some entries could not be loaded`}
-                      description={t`They may be missing here. Check your connection and reload the page.`}
-                    />
-                  )}
-                  {!placed && <RestActions pack={pack} character={character} stats={data.stats} />}
-                  {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
-                  {start.length > 0 || hasStartTab ? (
-                    <SheetColumns $hasStartTab={hasStartTab}>
-                      {start.length > 0 && <SheetStart>{render(start)}</SheetStart>}
-                      {main}
-                      {side.length > 0 && <SheetBelow>{render(side)}</SheetBelow>}
-                    </SheetColumns>
-                  ) : (
-                    <SheetBody $hasSide={side.length > 0}>
-                      {main}
-                      {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
-                    </SheetBody>
-                  )}
-                  {pack.attribution && (
-                    <SheetAttribution>
-                      <MarkdownView>{localize(pack.attribution)}</MarkdownView>
-                    </SheetAttribution>
-                  )}
-                </SheetRoot>
-              </PluginDisplay>
+              <NotesEditingProvider value={isPrinting ? null : notesEditing}>
+                {noteCommands.length > 0 && onShowSection && (
+                  <NoteCommands
+                    notes={JSON.stringify(noteCommands)}
+                    character={character}
+                    edit={notesEditing.edit}
+                    onShowSection={onShowSection}
+                  />
+                )}
+                <PluginDisplay theme={pack.theme}>
+                  <SheetRoot ref={rootRef} {...{ [sheetRootAttribute]: true }}>
+                    {placed && (
+                      <CharacterSheetHead
+                        header={placed}
+                        level={headingLevel}
+                        pack={pack}
+                        pluginId={pluginId}
+                        character={character}
+                        data={data}
+                      />
+                    )}
+                    {data.hasFailed && (
+                      <Alert
+                        tone={Tone.Warning}
+                        title={t`The rule system could not calculate this character`}
+                        description={t`Calculated values are missing until the character is complete.`}
+                      />
+                    )}
+                    {loadStatus === LoadStatus.Failed && (
+                      <Alert
+                        tone={Tone.Warning}
+                        title={t`Some entries could not be loaded`}
+                        description={t`They may be missing here. Check your connection and reload the page.`}
+                      />
+                    )}
+                    {!placed && <RestActions pack={pack} character={character} stats={data.stats} />}
+                    {header.length > 0 && <SheetHeader>{render(header)}</SheetHeader>}
+                    {start.length > 0 || hasStartTab ? (
+                      <SheetColumns $hasStartTab={hasStartTab}>
+                        {start.length > 0 && <SheetStart>{render(start)}</SheetStart>}
+                        {main}
+                        {side.length > 0 && <SheetBelow>{render(side)}</SheetBelow>}
+                      </SheetColumns>
+                    ) : (
+                      <SheetBody $hasSide={side.length > 0}>
+                        {main}
+                        {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
+                      </SheetBody>
+                    )}
+                    {pack.attribution && (
+                      <SheetAttribution>
+                        <MarkdownView>{localize(pack.attribution)}</MarkdownView>
+                      </SheetAttribution>
+                    )}
+                  </SheetRoot>
+                </PluginDisplay>
+              </NotesEditingProvider>
             </InventoryViewProvider>
           </SheetDetailGroupsProvider>
         </DetailsEditingProvider>

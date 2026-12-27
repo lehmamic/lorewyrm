@@ -8,6 +8,7 @@ import {
   FilteredGroupAsideHead,
   FilteredGroupHead,
   FilteredGroupRoot,
+  FilteredGroupsChips,
   FilteredGroupsRoot,
 } from './filtered-groups.styled';
 
@@ -59,19 +60,21 @@ export function FilteredGroups({
   return (
     <FilteredGroupsRoot>
       {choices.length > 1 && (
-        <ToggleChipGroup
-          type="single"
-          aria-label={filterLabel}
-          value={active?.id ?? all}
-          onValueChange={(next) => onValueChange(next === all ? null : next)}
-        >
-          <ToggleChipGroupItem value={all}>{allLabel}</ToggleChipGroupItem>
-          {choices.map(({ id, label }) => (
-            <ToggleChipGroupItem key={id} value={id}>
-              {label}
-            </ToggleChipGroupItem>
-          ))}
-        </ToggleChipGroup>
+        <FilteredGroupsChips>
+          <ToggleChipGroup
+            type="single"
+            aria-label={filterLabel}
+            value={active?.id ?? all}
+            onValueChange={(next) => onValueChange(next === all ? null : next)}
+          >
+            <ToggleChipGroupItem value={all}>{allLabel}</ToggleChipGroupItem>
+            {choices.map(({ id, label }) => (
+              <ToggleChipGroupItem key={id} value={id}>
+                {label}
+              </ToggleChipGroupItem>
+            ))}
+          </ToggleChipGroup>
+        </FilteredGroupsChips>
       )}
       {(active?.groups ?? groups).map(({ id, label, action, aside, content }) => {
         const title = (

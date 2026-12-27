@@ -111,7 +111,9 @@ describe('CharacterSheet', () => {
 
   it('shows the D&D sheet and switches its tabs with the keyboard', async () => {
     const user = userEvent.setup();
-    const { container } = renderSheet(testBundleWithPackEntries('dnd-2024'), fighter);
+    // A reader sees the tab of the notes only with a text in it
+    const noted = { ...fighter, play: { ...fighter.play, notes: 'Owes the smith' } };
+    const { container } = renderSheet(testBundleWithPackEntries('dnd-2024'), noted);
 
     expect(await screen.findByRole('region', { name: 'Overview' })).toHaveTextContent(/Armor Class\D*16/);
     expect(screen.getByRole('group', { name: 'Strength' })).toHaveTextContent('+3Score 16');

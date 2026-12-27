@@ -71,6 +71,8 @@ describe('parseSteps', () => {
     ['click "Save"', /names no element/],
     ['click text', /needs the text/],
     ['fill textbox', /missing its last value/],
+    ['fill-times textbox "Notes" many "x"', /repetitions is a whole number above 0/],
+    ['fill-times textbox 3', /missing its last value/],
     ['text text "Saved"', /needs the text/],
     ['text h1', /missing what to expect/],
     ['url', /missing what to expect/],

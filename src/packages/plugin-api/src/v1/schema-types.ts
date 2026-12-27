@@ -1063,7 +1063,7 @@ export interface SheetField {
   id: Slug;
   label?: LocalizedText;
   /**
-   * aliases shows the further names of the character and is bound to aliases, since API 1.30.
+   * aliases shows the further names of the character and is bound to aliases, since API 1.30. notes shows notes of the player and is bound to notes or, since API 1.34, to notes.<id>, the group of that id in play.noteGroups.
    */
   widget:
     | 'number'
@@ -2069,6 +2069,12 @@ export interface CharacterPlay {
    * Markdown.
    */
   notes?: string;
+  /**
+   * Further notes, one Markdown text per group, bound on the sheet as notes.<id>. Since API 1.34.
+   */
+  noteGroups?: {
+    [k: string]: string;
+  };
 }
 /**
  * What a character carries, by an id that is unique within the character. Missing play values mean the starting equipment.

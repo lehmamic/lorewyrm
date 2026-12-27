@@ -5,6 +5,7 @@ import { type SheetField, type SheetSection, sum } from '@lorewyrm/plugin-api';
 
 import { bindValue, boundKey, boundNumber } from '../../character-sheet/bind-value';
 import { isPlayerText } from '../../character-sheet/detail-text';
+import { noteGroupOf } from '../../character-sheet/notes';
 import { rollValue } from '../../character-sheet/roll-circumstance';
 import { shownFields, shownResources, shownValues } from '../../character-sheet/sheet-content';
 import { signed } from '../../character-sheet/signed';
@@ -188,7 +189,10 @@ export function PrintSheetFallback({
     .map((section) => ({
       ...section,
       fields: shownFields(section.fields, content).filter(
-        ({ widget }) => widget !== 'aliases' && !trackedWidgets.includes(widget),
+        (field) =>
+          field.widget !== 'aliases' &&
+          !trackedWidgets.includes(field.widget) &&
+          (field.widget !== 'notes' || noteGroupOf(field) === null),
       ),
     }))
     .filter(({ fields }) => fields.length > 0);

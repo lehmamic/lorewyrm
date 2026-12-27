@@ -37,7 +37,7 @@ export const AddSlot = styled.span`
   max-width: calc(100% + var(--space-3));
   margin-inline-start: calc(-1 * var(--space-3));
 
-  & > button {
+  & button {
     flex: 0 1 auto;
     height: auto;
     min-height: var(--control-height-md);
@@ -49,7 +49,7 @@ export const AddSlot = styled.span`
   }
 
   @media (pointer: coarse) {
-    & > button {
+    & button {
       min-height: calc(var(--space-12) - var(--space-1));
     }
   }

@@ -185,6 +185,7 @@ export function CharacterPlaySheet({
                   onItemSearchChange={onItemSearchChange}
                   itemFilter={itemFilter}
                   onItemFilterChange={onItemFilterChange}
+                  onShowSection={onShowSection}
                 />
               </DetailChanges>
             </ChoiceChanges>

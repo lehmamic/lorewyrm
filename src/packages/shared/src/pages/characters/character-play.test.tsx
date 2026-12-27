@@ -16,6 +16,7 @@ import {
 } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
 import { type EntryFixture, entryFixture } from '../../test/compendium-fixtures';
+import { findUndoButton } from '../../test/find-undo-button';
 import { renderApp } from '../../test/render-app';
 import { stubElementWidth } from '../../test/stub-element-width';
 import { createTestPluginHost, rulePluginFixture, testBundleWithPackEntries } from '../../test/test-plugin-host';
@@ -525,12 +526,14 @@ describe('Playing a character', () => {
     const { user, patches } = setUp();
 
     await user.click(await screen.findByRole('tab', { name: 'Notes' }));
-    await user.click(screen.getByRole('button', { name: 'Write notes' }));
+    await user.click(screen.getByRole('button', { name: 'Add notes' }));
     typeInMarkdownEditor(screen.getByRole('textbox', { name: 'Notes' }), 'Owes the smith');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByText('Owes the smith')).toBeInTheDocument();
-    await waitFor(() => expect(patches()).toEqual([{ notes: 'Owes the smith' }]));
+    await user.click(await findUndoButton());
+    await waitFor(() => expect(patches()).toEqual([{ notes: 'Owes the smith' }, { notes: null }]));
+    await waitFor(() => expect(screen.queryByText('Owes the smith')).not.toBeInTheDocument());
   });
 
   it('shows the sheet of someone else without controls', async () => {

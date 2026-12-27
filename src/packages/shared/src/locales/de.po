@@ -242,6 +242,7 @@ msgstr "{name} {level}"
 msgid "{name} bonus"
 msgstr "{name} Bonus"
 
+#: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 #: src/packages/shared/src/characters/choice-changes.tsx
 #: src/packages/shared/src/characters/detail-changes.tsx
 msgid "{name} changed"
@@ -637,6 +638,10 @@ msgstr "Neue Kämpfer hinzufügen"
 msgid "Add next scene"
 msgstr "Folgeszene hinzufügen"
 
+#: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
+msgid "Add notes"
+msgstr "Notizen hinzufügen"
+
 #: src/packages/shared/src/encounters/add-combatant.tsx
 msgid "Add opponents and allies"
 msgstr "Gegner und Verbündete hinzufügen"
@@ -731,6 +736,10 @@ msgstr "Alle Charaktere"
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "All encounters"
 msgstr "Alle Begegnungen"
+
+#: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
+msgid "All groups together are too long. Shorten this group or another one."
+msgstr "Alle Gruppen zusammen sind zu lang. Kürze diese oder eine andere Gruppe."
 
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "All migrations"
@@ -1161,7 +1170,6 @@ msgstr "Kampagnen"
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
-#: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/character-images-dialog.tsx
@@ -1228,6 +1236,7 @@ msgstr "Ändern"
 msgid "Change {label}"
 msgstr "{label} ändern"
 
+#: src/packages/shared/src/character-sheet/note-commands.tsx
 #: src/packages/shared/src/character-sheet/rest-actions.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/choice-changes.tsx
@@ -2090,6 +2099,14 @@ msgstr "z. B. Aerthos"
 msgid "e.g. The Sunken Crown"
 msgstr "z. B. Die versunkene Krone"
 
+#: src/packages/shared/src/character-sheet/character-sheet.tsx
+msgid "Earlier group: {id}"
+msgstr "Frühere Gruppe: {id}"
+
+#: src/packages/shared/src/character-sheet/character-sheet.tsx
+msgid "Earlier notes"
+msgstr "Frühere Notizen"
+
 #: src/packages/shared/src/articles/article-toolbar.tsx
 #: src/packages/shared/src/statblocks/statblock-card.tsx
 msgid "Edit"
@@ -2107,10 +2124,6 @@ msgstr "Artikel bearbeiten"
 #: src/packages/shared/src/characters/character-head.tsx
 msgid "Edit name, avatar and cover"
 msgstr "Name, Avatar und Cover bearbeiten"
-
-#: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
-msgid "Edit notes"
-msgstr "Notizen bearbeiten"
 
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
 msgid "Edit stat block"
@@ -3723,10 +3736,6 @@ msgstr "Keine nächste Szene geplant. Springe zu einer anderen Szene."
 msgid "No next scene yet."
 msgstr "Noch keine Folgeszene."
 
-#: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
-msgid "No notes yet."
-msgstr "Noch keine Notizen."
-
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "No NPC matches."
 msgstr "Kein NSC passt."
@@ -3959,6 +3968,7 @@ msgstr "Notiz"
 msgid "Note what you want to prepare before the session."
 msgstr "Notiere, was du vor der Session vorbereiten willst."
 
+#: src/packages/shared/src/character-sheet/character-sheet.tsx
 #: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/print/sheet/print-attacks.tsx
@@ -5271,7 +5281,6 @@ msgid "Saturday"
 msgstr "Samstag"
 
 #: src/packages/shared/src/articles/article-editor.tsx
-#: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/value-editor.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
@@ -7116,10 +7125,6 @@ msgstr "Pitch schreiben"
 #: src/packages/shared/src/session-logs/session-logs.tsx
 msgid "Write log"
 msgstr "Log schreiben"
-
-#: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
-msgid "Write notes"
-msgstr "Notizen schreiben"
 
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Write one in the articles"

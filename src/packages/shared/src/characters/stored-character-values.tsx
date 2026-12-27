@@ -160,6 +160,7 @@ export function StoredCharacterValues({ character: characterRef }: { character: 
     conditions = {},
     inventory = stats?.inventory ?? {},
     notes,
+    noteGroups = {},
   } = parsePlay(play);
   const resources = Object.entries(stats?.resources ?? {}).map(([key, { max }]) => {
     const left = Math.max(0, max - (used[key] ?? 0));
@@ -183,13 +184,18 @@ export function StoredCharacterValues({ character: characterRef }: { character: 
       pluginId={null}
       replacedEntries={[]}
     >
-      {notes && (
-        <StoredSection title={t`Saved notes`}>
-          <LinkScope self={{ kind: LinkKind.Character, id }}>
+      <LinkScope self={{ kind: LinkKind.Character, id }}>
+        {notes && (
+          <StoredSection title={t`Saved notes`}>
             <MarkdownText>{notes}</MarkdownText>
-          </LinkScope>
-        </StoredSection>
-      )}
+          </StoredSection>
+        )}
+        {Object.entries(noteGroups).map(([group, text]) => (
+          <StoredSection key={group} title={group}>
+            <MarkdownText>{text}</MarkdownText>
+          </StoredSection>
+        ))}
+      </LinkScope>
       <StoredValues
         title={t`Saved tracked values`}
         values={Object.entries(tracked).map(([key, value]) => storedValue(key, String(value)))}

@@ -6,6 +6,7 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -109,14 +110,23 @@ export function ReorderHandle({ id, label, position, count, menuLabels, announce
   const buttonRef = useRef<HTMLButtonElement>(null);
   const drag = useRef<Drag | null>(null);
   const hasDragged = useRef(false);
+  const hasMoved = useRef(false);
   const stopWatching = useRef<() => void>(() => undefined);
   const [isDragging, setIsDragging] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+
+  useLayoutEffect(() => {
+    if (hasMoved.current) {
+      hasMoved.current = false;
+      buttonRef.current?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [position]);
 
   const move = (toIndex: number) => {
     if (toIndex === position || toIndex < 0 || toIndex >= count) {
       return;
     }
+    hasMoved.current = true;
     list?.announce(announcement(toIndex + 1));
     onMove(toIndex);
   };

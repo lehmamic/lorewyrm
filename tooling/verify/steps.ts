@@ -726,6 +726,7 @@ function parseTappableField(tokens: string[]): Run {
 }
 
 const touchSessions = new WeakMap<Page, CDPSession>();
+const touchedPages = new WeakSet<Page>();
 
 function parseTouch(tokens: string[]): Run {
   const state = takeValue(tokens);
@@ -736,6 +737,7 @@ function parseTouch(tokens: string[]): Run {
     const session = touchSessions.get(page) ?? (await page.context().newCDPSession(page));
     touchSessions.set(page, session);
     await session.send('Emulation.setTouchEmulationEnabled', { enabled: state === 'on' });
+    touchedPages[state === 'on' ? 'add' : 'delete'](page);
   };
 }
 
@@ -771,6 +773,16 @@ function parseStyle(tokens: string[]): Run {
   };
 }
 
+async function swipe(session: CDPSession, [fromX, fromY]: [number, number], [x, y]: [number, number]) {
+  const touch = (type: 'touchStart' | 'touchMove', part: number) =>
+    session.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x: fromX + x * part, y: fromY + y * part }] });
+  await touch('touchStart', 0);
+  for (const part of [0.2, 0.4, 0.6, 0.8, 1]) {
+    await touch('touchMove', part);
+  }
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
 async function dragBy(source: Locator, x: number, y: number) {
   await source.scrollIntoViewIfNeeded({ timeout });
   const box = await source.boundingBox({ timeout });
@@ -779,6 +791,10 @@ async function dragBy(source: Locator, x: number, y: number) {
   }
   const { mouse } = source.page();
   const [fromX, fromY] = [box.x + box.width / 2, box.y + box.height / 2];
+  if (touchedPages.has(source.page())) {
+    await swipe(touchSessions.get(source.page())!, [fromX, fromY], [x, y]);
+    return;
+  }
   await mouse.move(fromX, fromY);
   await mouse.down();
   await mouse.move(fromX + x, fromY + y, { steps: 5 });
@@ -962,7 +978,8 @@ export const verbs: Record<string, Verb> = {
   drag: {
     group: 'Act',
     usage: 'drag <element> onto <element> | by <x> <y>',
-    summary: 'drags a row by its handle to the place of another, or from its middle by so many pixels',
+    summary:
+      'drags a row by its handle to the place of another, or from its middle by so many pixels, with "touch on" by a finger',
     parse: parseDrag,
   },
   scroll: {

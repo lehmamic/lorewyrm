@@ -561,7 +561,7 @@ shot print-bonds
 ```
 
 - **An own order.** A warden of its own has six things to carry. The arrow keys on a handle move an item at once, the focus stays, and the new place
-  is announced. All copies of an item move together.
+  is announced. All copies of an item move together, and nothing covers the handle after a move.
 
 ```steps player
 graphql mutation { startOwnCharacter(input: { ruleSystemId: "cinder-watch" }) { character { id } errors { ... on Error { message } } } }
@@ -571,23 +571,26 @@ graphql mutation { completeCharacterWorkflow(input: { id: "<ivy>" }) { errors { 
 goto /characters/<ivy>?tab=kit
 see h1 "Ivy Ashby"
 see table "Equipment"
-focus button "Move Tar rope"
+focus button ="Move Tar rope"
 press "ArrowUp"
-focused button "Move Tar rope"
+focused button ="Move Tar rope"
 see text "Tar rope moved to position 5 of 6"
 above button "Remove Tar rope" switch ="Equip Iron wedge, 1 of 2"
 settle
-drag button "Move Tar rope" by 0 -900
+drag button ="Move Tar rope" by 0 -900
 see text "Tar rope moved to position 1 of 6"
 above button "Remove Tar rope" switch ="Equip Brass cap, 1 of 2"
 settle
-click button "Move Tar rope"
+click button ="Move Tar rope"
 click menuitem "Move to bottom"
-focused button "Move Tar rope"
+focused button ="Move Tar rope"
 above switch ="Equip Iron wedge, 2 of 2" button "Remove Tar rope"
-click button "Move Tar rope"
+click button ="Move Tar rope"
 click menuitem "Move to top"
-focused button "Move Tar rope"
+focused button ="Move Tar rope"
+click-top button ="Move Tar rope"
+see menuitem "Move to bottom"
+press "Escape"
 shot own-order
 settle
 reload
@@ -595,10 +598,10 @@ above button "Remove Tar rope" switch ="Equip Brass cap, 1 of 2"
 graphql { character(id: "<ivy>") { play } }
 answer /inventoryOrder/
 fill searchbox "Search items" "rope"
-gone button "Move Tar rope"
+gone button ="Move Tar rope"
 gone columnheader "Order"
 fill searchbox "Search items" ""
-see button "Move Tar rope"
+see button ="Move Tar rope"
 ```
 
 - **Unpacking** a roof kit, which stands last: the tar rope that is carried already is raised, the wick is new and last. Undo takes both back.
@@ -628,8 +631,10 @@ size 390 844
 touch on
 settle
 unscrolled main
-tappable button "Move Tar rope"
+tappable button ="Move Tar rope"
 tappable button "Unpack Roof kit"
+drag button ="Move Tar rope" by 0 300
+see text /^Tar rope moved to position [2-7] of 7$/
 scroll table "Equipment"
 shot order-390
 size 320 700

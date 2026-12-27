@@ -260,6 +260,19 @@ describe('steps in a browser', () => {
     expect(output).not.toContain('FAIL');
   });
 
+  it('drags with a finger after "touch on"', async () => {
+    const { output } = await run(
+      'goto /',
+      `eval "document.querySelector('img').addEventListener('pointerdown', (event) => { document.title = event.pointerType })"`,
+      'touch on',
+      'drag first presentation by 30 -10',
+      'text status "moved 30 -10"',
+      'eval "document.title"',
+    );
+    expect(output).not.toContain('FAIL');
+    expect(output).toContain('"touch"');
+  });
+
   it('finds a loaded picture by its size and name, and only a loaded one', async () => {
     const { output, steps } = await run(
       'goto /',

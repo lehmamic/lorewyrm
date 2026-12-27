@@ -97,6 +97,17 @@ describe('ReorderList', () => {
     expect(screen.getByText('Horn moved to position 1 of 3')).toBeInTheDocument();
   });
 
+  it('brings the handle of a moved item back into view', async () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+    const user = userEvent.setup();
+    render(<Example />);
+
+    handleOf('Rope').focus();
+    await user.keyboard('{ArrowDown}');
+
+    expect(scrolled.mock.contexts).toEqual([handleOf('Rope')]);
+  });
+
   it('opens the menu with a click or a tap without moving anything', async () => {
     const user = userEvent.setup();
     const onMove = vi.fn();

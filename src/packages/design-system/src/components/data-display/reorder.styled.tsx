@@ -21,6 +21,7 @@ export const ReorderGrip = styled.span`
   display: inline-flex;
 
   button {
+    scroll-margin-block: calc(var(--layout-shell-top-height, 0px) + var(--space-16)) var(--space-16);
     touch-action: none;
     cursor: grab;
   }

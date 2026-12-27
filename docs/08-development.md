@@ -82,7 +82,8 @@ A test or check fails when one of these is stale.
 
 Word forms of a content pack or plugin must not add false links to articles, notes and books. `links:compare` reads built `pack.json` files and
 folders of texts (`.md` files and every string of `.json` files), links them once without and once with the word forms, as the app links Markdown,
-and lists what is new, gone and changed. `--quiet` prints only the counts.
+and lists what is new, gone and changed. Moved means that another word of the same text now links to the same entry, because only the first mention
+links. `--quiet` prints only the counts.
 
 ```sh
 npm run links:compare -- --locale de src/systems/dnd-2024/dist/compendium/dnd-2024-srd/pack.json ~/exported-articles

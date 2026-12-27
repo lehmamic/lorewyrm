@@ -146,8 +146,9 @@ export async function compareLinks(
       changes.set(key, { ...change, count: change.count + 1 });
     };
     for (const { word, id } of added) {
-      const replaced = gone.findIndex((link) => link.word === word);
-      count(word, replaced < 0 ? null : gone.splice(replaced, 1)[0]!.id, id);
+      const former = gone.findIndex((link) => link.word === word || link.id === id);
+      const link = former < 0 ? null : gone.splice(former, 1)[0]!;
+      count(link && link.word !== word ? `${link.word}" -> "${word}` : word, link?.id ?? null, id);
     }
     gone.forEach(({ word, id }) => count(word, id, null));
   }
@@ -158,7 +159,11 @@ export async function compareLinks(
 const kinds = [
   { title: 'New', isKind: ({ before }: LinkChange) => before === null },
   { title: 'Gone', isKind: ({ after }: LinkChange) => after === null },
-  { title: 'Changed', isKind: ({ before, after }: LinkChange) => before !== null && after !== null },
+  { title: 'Moved', isKind: ({ before, after }: LinkChange) => before === after },
+  {
+    title: 'Changed',
+    isKind: ({ before, after }: LinkChange) => before !== null && after !== null && before !== after,
+  },
 ];
 
 export function formatComparison({ texts, before, after, changes }: LinkComparison, isQuiet: boolean): string {
@@ -177,7 +182,7 @@ export function formatComparison({ texts, before, after, changes }: LinkComparis
                 `\n${title}:`,
                 ...list.map(
                   (change) =>
-                    `  ${change.count}x "${change.word}" ${[change.before, change.after].filter(Boolean).join(' -> ')} (${change.file})`,
+                    `  ${change.count}x "${change.word}" ${[...new Set([change.before, change.after])].filter(Boolean).join(' -> ')} (${change.file})`,
                 ),
               ],
         )),

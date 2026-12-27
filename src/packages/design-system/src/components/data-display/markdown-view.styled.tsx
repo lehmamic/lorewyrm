@@ -1,5 +1,7 @@
 import { styled } from 'next-yak';
 
+import { quietLink } from '../../styles/link';
+
 export const MarkdownViewRoot = styled.div`
   max-width: var(--measure-prose);
   min-width: 0;
@@ -94,18 +96,7 @@ export const MarkdownViewRoot = styled.div`
   }
 
   & a[data-quiet] {
-    color: inherit;
-    text-decoration-style: dotted;
-    text-decoration-color: var(--muted);
-  }
-
-  & a[data-quiet]:hover {
-    color: var(--accent-text);
-    text-decoration-color: currentcolor;
-  }
-
-  & :where(h1, h2, h3, h4, h5, h6, th) a[data-quiet]:hover {
-    color: var(--header-text, var(--accent-text));
+    ${quietLink};
   }
 
   & a:focus-visible {
@@ -135,7 +126,7 @@ export const MarkdownViewRoot = styled.div`
     color: var(--text);
   }
 
-  & :where(h1, h2, h3, h4, h5, h6, th) :where(a:not([data-quiet]), a:hover) code {
+  & :where(h1, h2, h3, h4, h5, h6, th) a:where(:not([data-quiet])) code {
     color: var(--accent-text);
   }
 

@@ -16,7 +16,7 @@ export const SwitchRoot = styled(Switch.Root)<{ $size: ControlSize }>`
   padding: 0;
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--border-strong);
+  background: var(--switch-off);
   cursor: pointer;
   transition:
     var(--transition-colors),

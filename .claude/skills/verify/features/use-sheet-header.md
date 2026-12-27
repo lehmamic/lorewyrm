@@ -8,6 +8,7 @@ scrolling. Nothing of it stands a second time above the sheet.
 
 - `header-overview` shows name, status, identity, level bar, card, rests, values, defenses and conditions in one window of 1280 x 800.
 - `header-layout` places the blocks as the rule system says. Kinds of defenses without an entry are missing.
+- `header-frames` frames each section with conditions or a list of values, and puts the rests at the right edge when their column ends there.
 - `header-remove-condition` removes a condition right in the card, with undo.
 - `header-die` names the size of the dice of a rest, in German with `W`.
 - `header-other-system` shows a rule system with another layout: three attributes and hit points, no level, no rests, no defenses.
@@ -113,6 +114,7 @@ focused button "Add a condition"
 click button "Undo"
 see button "Details of Soaked 1"
 gone button "Undo"
+framed in region "State" h2 "State"
 text region "State" /Braced against\s*Deep chill\s*Pull of the undertow/
 text region "State" /Frail against\s*Open flame/
 gone in region "State" text "Proof against"
@@ -376,6 +378,7 @@ above region "Growth" button "Breather"
 above button "Breather" region "Vigor"
 above region "Vigor" region "State"
 above region "State" region "Measures"
+style button "Breather" flex-grow "1"
 tappable button "Show Last light"
 tappable button "Change Maximum of Vigor"
 tappable button ="Heal"

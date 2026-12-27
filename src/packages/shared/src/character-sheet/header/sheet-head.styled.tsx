@@ -40,7 +40,9 @@ export const HeadGrid = styled.div<{ $tracks: string }>`
 
 export type CellTemplate = { areas: string; rows: string };
 
-export const HeadCell = styled.div<{ $column: string; $row: number; $template?: CellTemplate }>`
+type HeadCellProps = { $column: string; $row: number; $template?: CellTemplate; $rests: 'start' | 'end' | 'fill' };
+
+export const HeadCell = styled.div<HeadCellProps>`
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: ${({ $template }) => $template?.rows ?? '1fr'};
@@ -51,6 +53,8 @@ export const HeadCell = styled.div<{ $column: string; $row: number; $template?: 
   min-width: 0;
   padding-inline: var(--space-2);
   overflow-wrap: anywhere;
+  --rest-justify: ${({ $rests }) => ($rests === 'end' ? 'flex-end' : 'flex-start')};
+  --rest-grow: ${({ $rests }) => ($rests === 'fill' ? 1 : 0)};
 
   ${({ $template }) =>
     $template &&

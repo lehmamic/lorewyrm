@@ -10,6 +10,7 @@ import {
   offeredFilters,
   placeOf,
   shownActions,
+  starredMarks,
 } from './actions';
 import { type SheetContent, usedEntries } from './sheet-content';
 
@@ -234,6 +235,18 @@ describe('Marks of actions', () => {
       ],
     });
     expect(song).toMatchObject({ isGeneral: false, range: null, marks: [] });
+  });
+
+  it('stars only the marks with an entry, and only on an attack that is no row of a table of entries', () => {
+    const [strike, song] = shownActions(
+      contentOf([action('maul', { rolls: ['maul'], marks }), action('song', { marks })]),
+      english,
+    );
+    const starred = (of: typeof strike, isEntryRow: boolean) => starredMarks(of!, isEntryRow).map(({ label }) => label);
+
+    expect(starred(strike, false)).toEqual(['Heavy']);
+    expect(starred(strike, true)).toEqual([]);
+    expect(starred(song, false)).toEqual([]);
   });
 
   it('loads the entries of marks', () => {

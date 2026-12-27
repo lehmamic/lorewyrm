@@ -1,6 +1,7 @@
 import { css, styled } from 'next-yak';
 
 import { focusRing } from '../../styles/focus';
+import { quietLink } from '../../styles/link';
 import { PopoverContent } from './popover';
 
 export const InfoPopoverButton = styled.button<{ $isIcon: boolean }>`
@@ -25,14 +26,7 @@ export const InfoPopoverButton = styled.button<{ $isIcon: boolean }>`
           vertical-align: middle;
         `
       : css`
-          text-decoration: underline dotted var(--muted);
-          text-underline-offset: var(--underline-offset);
-
-          &:hover,
-          &:focus-visible {
-            text-decoration-style: solid;
-            text-decoration-color: currentcolor;
-          }
+          ${quietLink};
         `}
 
   @media (pointer: coarse) {

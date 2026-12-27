@@ -7,7 +7,9 @@ import { missingValue } from './widgets/widget-props';
 
 export type ShownCheck = { roll: RollDescription; damage: RollDescription[] };
 
-export type ShownMark = { label: string; entry: string } | { label: string; description: string };
+export type StarredMark = { label: string; entry: string };
+
+export type ShownMark = StarredMark | { label: string; description: string };
 
 export type ShownAction = {
   id: string;
@@ -133,6 +135,13 @@ export function matchesFilter(action: ShownAction, filter: ActionFilter): boolea
     case 'limited':
       return action.resource !== null;
   }
+}
+
+export function starredMarks(action: ShownAction, isEntryRow: boolean): StarredMark[] {
+  if (isEntryRow || !matchesFilter(action, { kind: 'attack' })) {
+    return [];
+  }
+  return action.marks.filter((mark) => 'entry' in mark);
 }
 
 export function placeOf(action: ShownAction): ActionPlace {

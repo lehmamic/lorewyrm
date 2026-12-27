@@ -8,7 +8,7 @@ import { useMeasures } from '../../measures/use-measures';
 import { useChoiceChanges } from '../choice-changes-context';
 import { type EntryTableGroup, entryTableGroups, type EntryTableRow, offeredMarks, withMark } from '../entry-table';
 import { ListPicks, useIsLocked } from '../features/list-picks';
-import { useSheetFeatures } from '../features/sheet-features-context';
+import { levelBelow, useSheetFeatures } from '../features/sheet-features-context';
 import { useEntryOrigin } from '../features/use-entry-origin';
 import { shownEntries } from '../sheet-content';
 import { EntryNote, TableChoices } from '../sheet-field.styled';
@@ -126,7 +126,7 @@ export function EntryTableWidget(props: WidgetProps) {
         onValueChange={onEntryFilterChange}
         allLabel={t`All`}
         filterLabel={t`Filter ${label}`}
-        headingLevel={level === 5 ? 6 : ((level + 1) as 3 | 4 | 5)}
+        headingLevel={levelBelow(level)}
       />
     </Labelled>
   );

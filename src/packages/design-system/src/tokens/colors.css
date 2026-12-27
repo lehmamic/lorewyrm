@@ -5,6 +5,7 @@
   --on-accent: var(--white);
   --on-danger: var(--white);
   --knob: var(--white);
+  --switch-off: var(--slate-500);
   --brand: var(--indigo-500);
   --divider: var(--border);
   --header-bg: initial;

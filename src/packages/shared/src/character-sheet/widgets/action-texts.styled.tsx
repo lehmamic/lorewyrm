@@ -1,12 +1,5 @@
 import { styled } from 'next-yak';
 
-export const ExplainedNames = styled.span`
-  & button {
-    text-decoration: underline dotted var(--muted);
-    text-underline-offset: var(--underline-offset);
-  }
-`;
-
 export const NameWithMarks = styled.span`
   min-width: 0;
   overflow-wrap: anywhere;
@@ -21,6 +14,7 @@ export const MarkStar = styled.span`
   & button {
     display: inline-flex;
     color: inherit;
+    text-decoration: none;
   }
 
   & svg {

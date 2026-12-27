@@ -75,7 +75,7 @@ function AttackRows({ action, entry, columns, pack, values }: AttackRowsProps) {
     key: 'action',
     name: (
       <AttackName>
-        <ActionTitle action={action} nameId={nameId} />
+        <ActionTitle action={action} nameId={nameId} isEntryRow={entry !== null} />
         {entry?.origin && <AttackOrigin>{entry.origin}</AttackOrigin>}
         {entry?.row.isLocked && (
           <AttackOrigin>

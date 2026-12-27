@@ -24,7 +24,12 @@ export function PrintListText({ item, longest = null }: { item: PrintListItem; l
   }
   return (
     <>
-      {longest === null ? item.text : shortenText(item.text, longest)}
+      {longest === null || item.isName ? item.text : shortenText(item.text, longest)}
+      {item.detail && (
+        <PrintListMark>
+          : {longest === null ? item.detail : shortenText(item.detail, longest - item.text.length - ': '.length)}
+        </PrintListMark>
+      )}
       {item.isEquipped && <PrintListMark> · {t`equipped`}</PrintListMark>}
       {item.marks?.map((mark) => (
         <PrintListMark key={mark}> · {mark}</PrintListMark>

@@ -1,4 +1,11 @@
-import { type PluginPack, type PrintField, type PrintPart, rarityOf, type SheetField } from '@lorewyrm/plugin-api';
+import {
+  type Entry,
+  type PluginPack,
+  type PrintField,
+  type PrintPart,
+  rarityOf,
+  type SheetField,
+} from '@lorewyrm/plugin-api';
 
 import { type ShownAction, shownActions } from '../../character-sheet/actions';
 import { bindValue } from '../../character-sheet/bind-value';
@@ -14,6 +21,7 @@ import {
 } from '../../character-sheet/sheet-content';
 import { signed } from '../../character-sheet/signed';
 import type { RechargeText } from '../../character-sheet/use-recharge-text';
+import { ruleShortTextOf } from '../../compendium/short-text';
 import type { Measures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
@@ -24,9 +32,17 @@ export type PrintSheetContent = SheetContent & {
   localize: Localize;
   measures: Measures;
   rechargeText: RechargeText;
+  isLocked: (entryId: string) => boolean;
 };
 
-export type PrintTextItem = { key: string; text: string; isEquipped?: boolean; marks?: readonly string[] };
+export type PrintTextItem = {
+  key: string;
+  text: string;
+  detail?: string;
+  isName?: boolean;
+  isEquipped?: boolean;
+  marks?: readonly string[];
+};
 
 export type PrintUses = { name: string; max: number; rest: string | null };
 
@@ -42,22 +58,32 @@ export function traitNames(description: string): string[] {
 }
 
 function withoutRepeats(items: readonly PrintTextItem[]): PrintTextItem[] {
-  return items.filter(({ text }, index) => items.findIndex((other) => other.text === text) === index);
+  const isSame = (one: PrintTextItem, other: PrintTextItem) => one.text === other.text && one.detail === other.detail;
+  return items.filter((item, index) => items.findIndex((other) => isSame(item, other)) === index);
 }
 
 type EntriesPart = PrintPart & Pick<SheetField, 'from'>;
 
 export function entryItems(part: EntriesPart, content: PrintSheetContent): PrintTextItem[] {
-  const { localize } = content;
+  const { isLocked, localize, measures } = content;
+  const shortTextFor = (id: string, entry: Entry) =>
+    part.summaries && !isLocked(id) ? ruleShortTextOf(entry, localize, measures.text) : null;
   const entries = part.bind ? shownEntries({ ...part, bind: part.bind }, content) : [];
   const items = entries
     .filter(({ entry }) => !part.tags || part.tags.some((tag) => entry?.tags?.includes(tag)))
     .flatMap(({ id, entry }) => {
       const name = entry ? localize(entry.name) : id;
       const traits = part.traits && entry?.description ? traitNames(localize(entry.description)) : [];
-      return (traits.length > 0 ? traits : [name]).map((text, index) => ({ key: `${id}-${index}`, text }));
+      if (traits.length > 0) {
+        return traits.map((text, index) => ({ key: `${id}-${index}`, text, isName: true }));
+      }
+      const detail = entry && shortTextFor(id, entry);
+      return [{ key: `${id}-0`, text: name, isName: true, ...(detail && { detail }) }];
     });
-  return withoutRepeats([...(part.prefix ? [{ key: 'prefix', text: localize(part.prefix) }] : []), ...items]);
+  return withoutRepeats([
+    ...(part.prefix ? [{ key: 'prefix', text: localize(part.prefix), isName: true }] : []),
+    ...items,
+  ]);
 }
 
 export function inventoryItems(content: PrintSheetContent): PrintTextItem[] {

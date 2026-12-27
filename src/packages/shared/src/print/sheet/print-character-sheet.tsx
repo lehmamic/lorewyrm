@@ -4,6 +4,7 @@ import { CloudOff, ScrollText } from 'lucide-react';
 import { MarkdownView, PrintPaper, Spinner } from '@lorewyrm/design-system';
 import type { CharacterDraft } from '@lorewyrm/plugin-api';
 
+import { useIsLocked } from '../../character-sheet/features/list-picks';
 import { usedEntries } from '../../character-sheet/sheet-content';
 import { type CharacterSheetData, useCharacterSheet } from '../../character-sheet/use-character-sheet';
 import { useRechargeText } from '../../character-sheet/use-recharge-text';
@@ -38,6 +39,7 @@ export function PrintCharacterSheet({ name, character, stored, pack, pluginId }:
   const measures = useMeasures();
   const rechargeText = useRechargeText(pack.sheet?.rests);
   const find = useFindEntry(pack);
+  const isLocked = useIsLocked();
   const data = useCharacterSheet(pluginId, character, true, stored);
   const status = useLoadRuleEntries(usedEntries(character, data));
   const areFontsReady = useFontsReady(pack.theme?.headingFont);
@@ -67,7 +69,7 @@ export function PrintCharacterSheet({ name, character, stored, pack, pluginId }:
     return <Spinner label={t`Loading the character sheet`} />;
   }
 
-  const content = { name, character, data, find, pack, localize, measures, rechargeText };
+  const content = { name, character, data, find, isLocked, pack, localize, measures, rechargeText };
   const printedContent = JSON.stringify([format, locale, measures.system, name, character, data.stats, data.rolls]);
   const attribution = pack.attribution && (
     <PrintAttribution>

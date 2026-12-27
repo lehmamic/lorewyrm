@@ -52,6 +52,21 @@ A choice and each of its fixed options take a `description` next to the `label`,
 
 This needs plugin API 1.19. Locks and texts that depend on the character come from a rule plugin, not from a pack.
 
+### Short descriptions
+
+An entry and a variant take a `summary` next to the `description`, a fixed option too:
+
+```json
+{ "summary": { "en": "Repeats whispers.", "de": "Wiederholt Geflüster." } }
+```
+
+- Plain text without Markdown, at most 300 characters per language, in every language of the pack or listed in `untranslated`.
+- Popovers, lists and print show it. Without one the app shows the shortened beginning of the description, the page of an entry always shows the
+  description.
+- Who does not have the book sees no summary of it.
+
+This needs plugin API 1.35.
+
 ### Rename an entry
 
 An entry whose id changes names its former ids, so that characters, loot, encounters and links keep working:

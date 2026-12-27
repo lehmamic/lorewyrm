@@ -482,7 +482,7 @@ describe('ChoiceField with a state', () => {
     expect(screen.getByRole('group', { name: 'Skills' })).toHaveAccessibleDescription('Pick what you practised.');
     const insight = screen.getByRole('checkbox', { name: 'Insight' });
     expect(insight).toHaveAttribute('aria-disabled', 'true');
-    expect(insight).toHaveAccessibleDescription('You already have this from Hermit');
+    expect(insight).toHaveAccessibleDescription('From level 1 You already have this from Hermit');
     expect(screen.queryByRole('list', { name: 'Already yours' })).not.toBeInTheDocument();
     const history = screen.getByRole('checkbox', { name: 'History' });
     expect(history).not.toHaveAttribute('aria-disabled');

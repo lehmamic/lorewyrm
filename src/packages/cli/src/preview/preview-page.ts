@@ -116,7 +116,9 @@ export async function openPage(browser: Browser, settings: PageSettings, initial
       throw new Error(`${name} would be ${height} pixels high, Chrome takes no picture higher than ${maxHeight}.`);
     }
     // Why: a bar that sticks to the edge of a lower window would cover the middle of the picture. A dialog keeps its window.
-    const isDialogOpen = await evaluate<boolean>("document.querySelector('[role=dialog], [role=alertdialog]') !== null");
+    const isDialogOpen = await evaluate<boolean>(
+      "document.querySelector('[role=dialog], [role=alertdialog]') !== null",
+    );
     if (!isDialogOpen) {
       await resize(Math.max(height, viewportHeight));
     }

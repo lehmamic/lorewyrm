@@ -229,7 +229,10 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
     });
   };
 
-  const close = () => source && changePlayed((current) => closed(current, source));
+  const open = (id: string) => change({ character: id, workflow: null, step: null });
+  const before = played && source && closed(played, source);
+  const other = characters.find(({ id, open: draft }) => id !== newCharacterId && id !== character?.id && !draft);
+  const close = before ? () => changePlayed(() => before) : other && (() => open(other.id));
   const save = () =>
     played &&
     character &&
@@ -303,7 +306,7 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
             <PreviewBar
               characters={characters}
               character={character}
-              onCharacterChange={(next) => change({ character: next })}
+              onCharacterChange={open}
               locale={locale}
               onLocaleChange={(language) => change({ language })}
               onReset={reset}

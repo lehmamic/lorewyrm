@@ -1,6 +1,6 @@
 import { type Dice, parseDice, rollDice } from '@lorewyrm/shared/workflows';
 
-export type PreviewDice = { roll: Dice; queue: (totals: readonly number[]) => void; clear: () => void };
+export type PreviewDice = { roll: Dice; queue: (totals: readonly number[]) => void };
 
 function canGive(expression: string, total: number): boolean {
   const parsed = parseDice(expression);
@@ -29,6 +29,5 @@ export function createPreviewDice(onImpossible: (message: string) => void): Prev
       return null;
     },
     queue: (totals) => void queued.push(...totals),
-    clear: () => (queued = []),
   };
 }

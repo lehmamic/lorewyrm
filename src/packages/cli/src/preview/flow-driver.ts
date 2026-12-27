@@ -172,6 +172,10 @@ async function choose(flow: Flow, { choice: name, from, options }: Extract<FlowC
 
   if (all.length === 0 && list && options.length === 1) {
     await selectIn(flow, list, (found) => {
+      const [unset, ...numbers] = found.map((node) => toNumber(node.name));
+      if (Number.isNaN(unset) && numbers.length > 0 && !numbers.some(Number.isNaN)) {
+        throw new FlowFailure(`${quoted(name)} hands out numbers, use assign.`);
+      }
       const wanted = found.find((node) => node.name === options[0]);
       if (!wanted) {
         throw new FlowFailure(
@@ -180,8 +184,15 @@ async function choose(flow: Flow, { choice: name, from, options }: Extract<FlowC
       }
       return wanted;
     });
+    await answer(flow, named, options[0]!);
+    if (withRole(await choice(flow, named), 'combobox')[0]?.value !== options[0]) {
+      throw new FlowFailure(`${quoted(options[0]!)} is not picked after the click.`);
+    }
     requireAsked(flow, named, options);
     return;
+  }
+  if (all.length === 0 && options.length === 0) {
+    throw new FlowFailure(`${quoted(name)} has no option to clear.`);
   }
 
   options.forEach((option) => findOption(container, name, option));
@@ -197,6 +208,12 @@ async function choose(flow: Flow, { choice: name, from, options }: Extract<FlowC
   }
   for (const option of options) {
     await pick(flow, named, option);
+  }
+  const extra = optionsOf(await choice(flow, named)).find(
+    (node) => node.role === 'checkbox' && node.isChecked && !options.includes(node.name),
+  );
+  if (extra) {
+    throw new FlowFailure(`${quoted(extra.name)} is still picked.`);
   }
   requireAsked(flow, named, options);
 }
@@ -353,6 +370,12 @@ async function locked(flow: Flow, command: Extract<FlowCommand, { op: 'locked' }
   const container = await choice(flow, { choice: name, from });
   const field = withRole(container, 'combobox', 'spinbutton').find((node) => node.name === option);
   const node = field ?? findOption(container, name, option);
+  // Why: a value offers no number either when all are handed out, only the reason tells a lock.
+  if (field && why === undefined) {
+    throw new FlowFailure(
+      `${quoted(option)} is a value, name the reason of its lock: locked … ${quoted(option)} "<why>".`,
+    );
+  }
   let isLocked = node.isDisabled && !node.isChecked;
   if (node.role === 'spinbutton') {
     isLocked = node.max !== undefined && toNumber(node.value) >= node.max;
@@ -369,6 +392,13 @@ async function locked(flow: Flow, command: Extract<FlowCommand, { op: 'locked' }
   }
   if (why !== undefined && !node.description.includes(collapsed(why))) {
     throw new FlowFailure(`${quoted(option)} is locked for another reason: ${node.description || 'none is shown'}`);
+  }
+}
+
+export async function requireNoDialog(flow: Flow): Promise<void> {
+  const [dialog] = withRole(await flow.page.tree(), 'alertdialog', 'dialog');
+  if (dialog) {
+    throw new FlowFailure(`The script ends while the dialog ${quoted(dialog.name)} is open.`);
   }
 }
 

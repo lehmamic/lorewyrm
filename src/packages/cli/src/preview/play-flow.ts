@@ -6,7 +6,7 @@ import type { Workflow } from '@lorewyrm/plugin-api';
 import type { PreviewNewCharacter } from '@lorewyrm/plugin-preview/protocol';
 
 import { displayPath } from '../read-json.ts';
-import { type Flow, open, play, settle } from './flow-driver.ts';
+import { type Flow, open, play, requireNoDialog, settle } from './flow-driver.ts';
 import type { FlowLine } from './flow-script.ts';
 import { launchBrowser } from './launch-browser.ts';
 import { openPage, type PageSettings, type PictureLocale, type PreviewPage, type Width } from './preview-page.ts';
@@ -101,6 +101,7 @@ async function run(page: PreviewPage, flow: Flow, input: Play): Promise<void> {
     if (unused) {
       throw new Error(`No line has asked about "${printable(unused.option, 80)}", remove the confirm line.`);
     }
+    await requireNoDialog(flow);
     if (input.output) {
       const character = await page.output();
       writeInto(input.output, `${JSON.stringify(character, null, 2)}\n`, 'The character');

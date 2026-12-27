@@ -276,6 +276,29 @@ describe('a workflow in the preview', () => {
     expect(screen.getByRole('combobox', { name: 'Character' })).toHaveTextContent('New character');
   });
 
+  it('goes back to a finished character when a creation is closed', async () => {
+    const user = userEvent.setup();
+    await renderPreview({ state: buildOf(guild()), search: creation });
+    await atStep('path');
+
+    await user.click(button('Close the workflow'));
+
+    await onSheet();
+    expect(actions().output()).toEqual(wardenCharacter);
+  });
+
+  it('shows the sheet of another character that is picked during a workflow', async () => {
+    const user = userEvent.setup();
+    await renderPreview({ state: buildOf(guild()), search: creation });
+    await atStep('path');
+
+    await user.click(screen.getByRole('combobox', { name: 'Character' }));
+    await user.click(await screen.findByRole('option', { name: /first/i }));
+
+    await onSheet();
+    expect(actions().output()).toEqual(wardenCharacter);
+  });
+
   it('saves what it shows as a file', async () => {
     const user = userEvent.setup();
     let written: Blob | undefined;

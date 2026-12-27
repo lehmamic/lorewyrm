@@ -327,6 +327,17 @@ export default {
     expect(JSON.parse(readFileSync(file('promoted.json'), 'utf8'))).toMatchObject({ level: 2 });
   }, 90_000);
 
+  it('fails a script that leaves a question open, and writes no character', () => {
+    const directory = copyOfPlugin('lantern-guild', 'lantern-asking');
+    writeFileSync(join(consumer.folder, 'asking.flow'), 'create\nclick "Warden"\n');
+
+    const { status, output } = screenshot(directory, '--flow', 'asking.flow', '--output', 'asked.json');
+
+    expect(status, output).toBe(1);
+    expect(output).toContain('The script ends while the dialog');
+    expect(existsSync(join(consumer.folder, 'asked.json'))).toBe(false);
+  }, 60_000);
+
   it('ends a script that cannot go on with the line, the step, the reason and a picture', () => {
     const directory = copyOfPlugin('lantern-guild', 'lantern-failing');
     const failing = copyOfPlugin('lantern-guild', 'lantern-throwing');

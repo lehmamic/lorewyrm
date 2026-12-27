@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { AxNode } from './accessibility-tree.ts';
-import { type DriverPage, type Flow, play, type PlayedCommand } from './flow-driver.ts';
+import { type DriverPage, type Flow, play, type PlayedCommand, requireNoDialog } from './flow-driver.ts';
 import type { ReadyReport } from './preview-page.ts';
 
 let ids = 0;
@@ -174,5 +174,66 @@ describe('play', () => {
 
     await expect(play(flow, command)).rejects.toThrow(message);
     expect(clicked).toEqual([]);
+  });
+});
+
+// A page with a choice of numbers, whose lists open on a click. asks raises a question for a number.
+function numbersPage({ asks = false } = {}) {
+  const values = new Map([
+    ['Nerve', 'Not assigned'],
+    ['Wit', '+2'],
+  ]);
+  let opened: string | null = null;
+  let isAsking = false;
+  const { flow } = fakePage([]);
+  const tree = () => {
+    const fields = [...values].map(([name, value]) => node('combobox', name, { value }));
+    const list = opened ? ['Not assigned', '+1'].map((name) => node('option', name)) : [];
+    const dialog = isAsking
+      ? [node('alertdialog', 'Train it?', {}, node('button', 'Cancel'), node('button', 'Choose'))]
+      : [];
+    return node('RootWebArea', '', {}, node('main', '', {}, node('group', 'Gifts', {}, ...fields)), ...list, ...dialog);
+  };
+  flow.page = {
+    ...flow.page,
+    tree: () => Promise.resolve(tree()),
+    click: ({ role, name }) => {
+      if (role === 'combobox') {
+        opened = name;
+      } else if (role === 'option') {
+        isAsking = asks;
+        values.set(opened!, name);
+        opened = null;
+      }
+      return Promise.resolve();
+    },
+    press: () => {
+      opened = null;
+      return Promise.resolve();
+    },
+  };
+  return { flow, values };
+}
+
+describe('play on a choice of numbers', () => {
+  it.each<[string, PlayedCommand, string]>([
+    ['choose', { op: 'choose', choice: 'Gifts', options: ['+1'] }, '"Gifts" hands out numbers, use assign.'],
+    ['choose without options', { op: 'choose', choice: 'Gifts', options: [] }, '"Gifts" has no option to clear.'],
+    ['locked without a reason', { op: 'locked', choice: 'Gifts', option: 'Nerve' }, 'name the reason of its lock'],
+  ])('refuses %s', async (_, command, message) => {
+    const { flow, values } = numbersPage();
+
+    await expect(play(flow, command)).rejects.toThrow(message);
+    expect([...values.values()]).toEqual(['Not assigned', '+2']);
+  });
+
+  it('finds a dialog that is still open', async () => {
+    const { flow } = numbersPage({ asks: true });
+    await expect(requireNoDialog(flow)).resolves.toBeUndefined();
+
+    await play(flow, { op: 'click', name: 'Nerve' });
+    await play(flow, { op: 'click', name: '+1' });
+
+    await expect(requireNoDialog(flow)).rejects.toThrow('The script ends while the dialog "Train it?" is open.');
   });
 });

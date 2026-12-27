@@ -111,13 +111,15 @@ see "Brina Tallow"
 | `dice "<choice>" <n>…` | Rolls the dice of the choice with these results, one for every roll |
 | `type "<field>" "<text>"` | Fills a field |
 | `click "<name>"` | Clicks anything else, such as a tab of the sheet or `"Clear the selection"` |
-| `locked "<choice>" "<option>" ["<why>"]` | Fails unless the option is locked, with this text in its description |
+| `locked "<choice>" "<option>" ["<why>"]` | Fails unless the option is locked, with this text in its description. A value of `assign` needs `<why>` |
 | `see "<text>"…`, `gone "<text>"…` | Fails unless the page shows these texts, or none of them |
 | `shot <name>` | Pictures of what is open, `<name>-<width>-<locale>.png`, in every `--width` and `--locale`. Left out without `--screenshot` |
 | `locale en\|de` | Changes the language of the page. The names of the following lines are the ones of that language |
 
 `choose`, `confirm`, `assign`, `dice` and `locked` take `from "<entry>"` after the name of the choice, when two choices have the same name. It
 is the entry under the heading of the choice, `From …`: `choose "Cantrips" from "Magic Initiate" "Light"`.
+
+A script that ends while a dialog is open fails: what it asks or refuses is not done yet.
 
 ### The written character
 
@@ -152,6 +154,7 @@ usual place. Chrome takes no picture higher than 16,384 pixels, the command then
 The preview shows the app of **this version of the CLI**, which can differ from the one of the server.
 
 - It runs none of the checks of the server: locked books, permissions, the second check of the steps and the limits of sizes.
+- A new character starts at level 1, the server takes the start level of the campaign.
 - Rule options have their defaults, there is no campaign that switches them.
 - Personal details cannot be changed on the sheet of the preview.
 - Names of characters are not in a finished file.

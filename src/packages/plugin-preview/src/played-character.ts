@@ -1,6 +1,7 @@
 import { type CharacterDraft, meetsPrerequisite, type PluginPack, type Workflow } from '@lorewyrm/plugin-api';
 import { characterForWorkflow, currentStep, visibleSteps } from '@lorewyrm/shared/workflows';
 
+import { newCharacterId } from './preview-address';
 import type { PreviewCharacter, PreviewDraftFile } from './protocol';
 
 export type OpenWorkflow = { workflow: string; step: string; character: CharacterDraft };
@@ -95,9 +96,11 @@ export function completed(played: PlayedCharacter): PlayedCharacter {
   return { finished: { ...played.open.character, ...(play && { play }) }, name: played.name, open: null };
 }
 
-// A workflow that is closed keeps the character from before, one that creates keeps nothing.
-export function closed(played: PlayedCharacter, source: PreviewCharacter): PlayedCharacter {
-  return { finished: played.finished ?? source.draft, name: played.name, open: null };
+// A workflow that is closed keeps the character from before. A draft alone has none, its sheet cannot be calculated.
+export function closed(played: PlayedCharacter, source: PreviewCharacter): PlayedCharacter | null {
+  const isDraft = source.open !== undefined || source.id === newCharacterId;
+  const finished = played.finished ?? (isDraft ? null : source.draft);
+  return finished && { finished, name: played.name, open: null };
 }
 
 export function outputOf(

@@ -5,6 +5,8 @@ using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
 using DmTool.Infrastructure.Persistence.Sessions;
 using DmTool.Testing;
+using MongoDB.Bson;
+using MongoDB.Driver;
 using NodaTime;
 
 namespace DmTool.IntegrationTests.Persistence;
@@ -70,6 +72,61 @@ public sealed class MongoSessionLogRepositoryTests(MongoFixture mongo) : IClassF
 
         await Assert.ThrowsAsync<ConcurrentChangeException>(() => repository.UpdateAsync(stale, Token));
         Assert.False((await repository.FindByIdAsync(log.Id, Token))!.IsDeleted);
+    }
+
+    [Fact]
+    public async Task ListsTheCandidatesOfTheCampaigns()
+    {
+        var repository = await CreateAsync();
+        var since = Now + Duration.FromDays(10);
+        var old = Create(_session);
+        var released = Create(_session);
+        released.SetRelease(true, since);
+        var played = Create(Session.Create(_session.CampaignId, "Played", null, Now));
+        var fresh = SessionLog.Create(_session, UserId.New(), SessionLogKind.Notes, "x", null, null, since);
+        var deleted = SessionLog.Create(_session, UserId.New(), SessionLogKind.Notes, "x", null, null, since);
+        deleted.Delete(since);
+        var foreign = SessionLog.Create(
+            Session.Create(CampaignId.New(), "Elsewhere", null, Now), UserId.New(), SessionLogKind.Notes, "x", null, null, since);
+        foreach (var log in new[] { old, released, played, fresh, deleted, foreign })
+        {
+            await repository.AddAsync(log, Token);
+        }
+
+        var found = await repository.ListSharedCandidatesAsync([_session.CampaignId], [played.SessionId], since, Token);
+
+        Assert.Equal(
+            new[] { released.Id.Value, played.Id.Value, fresh.Id.Value }.Order(), found.Select(log => log.Id.Value).Order());
+        Assert.Equal(since, found.Single(log => log.Id == released.Id).ReleasedAt);
+    }
+
+    [Fact]
+    public async Task LoadsDocumentsWithoutTheInstantsOfSharing()
+    {
+        var database = mongo.NewDatabase();
+        var logs = new MongoSessionLogRepository(database);
+        var sessions = new MongoSessionRepository(database);
+        var log = Create(_session);
+        log.SetRelease(true, Now);
+        _session.Schedule(new LocalDateTime(2026, 12, 4, 19, 0), Now);
+        _session.MarkPlayed(Now);
+        await logs.AddAsync(log, Token);
+        await sessions.AddAsync(_session, Token);
+        Assert.Equal(Now, (await sessions.FindByIdAsync(_session.Id, Token))!.PlayedAt);
+
+        await RemoveFieldAsync(database, "sessionLogs", "releasedAt");
+        await RemoveFieldAsync(database, "sessions", "playedAt");
+
+        Assert.Null((await logs.FindByIdAsync(log.Id, Token))!.ReleasedAt);
+        Assert.Null((await sessions.FindByIdAsync(_session.Id, Token))!.PlayedAt);
+    }
+
+    private static async Task RemoveFieldAsync(IMongoDatabase database, string collection, string field)
+    {
+        var removed = await database.GetCollection<BsonDocument>(collection).UpdateManyAsync(
+            FilterDefinition<BsonDocument>.Empty, Builders<BsonDocument>.Update.Unset(field), cancellationToken: Token);
+
+        Assert.Equal(1, removed.ModifiedCount);
     }
 
     private static SessionLog Create(Session session) =>

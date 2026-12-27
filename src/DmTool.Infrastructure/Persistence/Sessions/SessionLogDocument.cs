@@ -20,7 +20,8 @@ internal sealed record SessionLogDocument(
     Instant CreatedAt,
     Instant? UpdatedAt,
     Instant? DeletedAt,
-    long? Version = null)
+    long? Version = null,
+    Instant? ReleasedAt = null)
 {
     public const string CollectionName = "sessionLogs";
 
@@ -39,7 +40,8 @@ internal sealed record SessionLogDocument(
             log.CreatedAt,
             log.UpdatedAt,
             log.DeletedAt,
-            log.Version);
+            log.Version,
+            log.ReleasedAt);
 
     public SessionLog ToSessionLog() =>
         new(
@@ -56,5 +58,6 @@ internal sealed record SessionLogDocument(
             CreatedAt,
             UpdatedAt,
             DeletedAt,
-            Version);
+            Version,
+            ReleasedAt);
 }

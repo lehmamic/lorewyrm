@@ -200,6 +200,22 @@ export function sessionLogFixture(overrides: Partial<Record<string, unknown>> = 
   };
 }
 
+export function newSessionLogFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'NewSessionLog',
+    logId: 'log-1',
+    kind: 'DIARY',
+    text: 'The **bridge** fell.',
+    sharedSince: '2026-12-05T08:00:00Z',
+    author: { __typename: 'SessionLogAuthor', displayName: 'Mira Stone' },
+    character: null as { __typename: string; name: string } | null,
+    sessionId: 'session-1',
+    sessionTitle: 'Session 1',
+    campaign: { __typename: 'SessionCampaign', campaignId: 'campaign-1', name: 'The Sunken Crown' },
+    ...overrides,
+  };
+}
+
 export function sessionFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'Session',
@@ -572,6 +588,7 @@ export type FixtureApiOptions = {
   articles?: ArticleFixture[];
   compendium?: EntryFixture[];
   invitations?: ReturnType<typeof invitationFixture>[];
+  newSessionLogs?: ReturnType<typeof newSessionLogFixture>[];
   notifications?: NotificationFixture[];
   guestCampaigns?: CampaignFixture[];
   knownPeople?: { userId: string; displayName: string }[];
@@ -604,6 +621,7 @@ export function createFixtureApi({
   articles = [],
   compendium = [],
   invitations = [],
+  newSessionLogs = [],
   notifications = [],
   guestCampaigns = [],
   knownPeople = [],
@@ -668,6 +686,7 @@ export function createFixtureApi({
         myNotifications: notifications,
         ruleSystems: ruleSystemsFixture,
         myPreferences: { __typename: 'UserPreferences', ...preferences },
+        newSessionLogs,
         myInvitations: invitations.filter((invitation) => !invitation.viewerIsMember),
         invitation: invitations.find((invitation) => invitation.token === variables.token) ?? null,
         knownPeople: knownPeople.map((person) => ({ __typename: 'KnownPerson', ...person })),

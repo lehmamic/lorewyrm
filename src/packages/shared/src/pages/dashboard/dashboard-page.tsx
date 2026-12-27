@@ -12,6 +12,7 @@ import { CampaignRole } from '../../campaigns/use-campaign-labels';
 import { InvitationCard } from '../../members/invitation-card';
 import { AppPath } from '../../routing/app-path';
 import { useSession } from '../../session/session-context';
+import { NewSessionLogs } from '../../session-logs/new-session-logs';
 import { groupSessions } from '../../sessions/group-sessions';
 import { SessionList } from '../../sessions/session-list';
 import { StudioDownloadBanner } from '../../studio-download/studio-download-banner';
@@ -41,6 +42,9 @@ function DashboardContent() {
           status
           date
           ...sessionList_session
+        }
+        newSessionLogs {
+          ...newSessionLogs_log
         }
         myInvitations {
           token
@@ -105,6 +109,17 @@ function DashboardContent() {
           </CardContent>
         </Card>
       </PageSection>
+
+      {data.newSessionLogs.length > 0 && (
+        <PageSection aria-labelledby="dashboard-new-logs">
+          <Heading level={2} id="dashboard-new-logs">{t`New session logs`}</Heading>
+          <Card>
+            <CardContent>
+              <NewSessionLogs label={t`New session logs`} logs={data.newSessionLogs} />
+            </CardContent>
+          </Card>
+        </PageSection>
+      )}
 
       <PageSection aria-labelledby="dashboard-worlds">
         <Heading level={2} id="dashboard-worlds">{t`Worlds`}</Heading>

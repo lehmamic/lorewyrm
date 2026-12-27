@@ -1,6 +1,8 @@
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Campaigns;
 using DmTool.Domain.Sessions;
 using MongoDB.Driver;
+using NodaTime;
 
 namespace DmTool.Infrastructure.Persistence.Sessions;
 
@@ -20,6 +22,21 @@ internal sealed class MongoSessionLogRepository(IMongoDatabase database) : ISess
     {
         var documents = await _logs
             .Find(log => log.DeletedAt == null && log.SessionId == sessionId)
+            .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToSessionLog())];
+    }
+
+    public async Task<IReadOnlyList<SessionLog>> ListSharedCandidatesAsync(
+        IReadOnlyCollection<CampaignId> campaignIds,
+        IReadOnlyCollection<SessionId> playedSessionIds,
+        Instant since,
+        CancellationToken cancellationToken)
+    {
+        var documents = await _logs
+            .Find(log => log.DeletedAt == null
+                         && campaignIds.Contains(log.CampaignId)
+                         && (log.CreatedAt >= since || log.ReleasedAt >= since || playedSessionIds.Contains(log.SessionId)))
             .ToListAsync(cancellationToken);
 
         return [.. documents.Select(document => document.ToSessionLog())];

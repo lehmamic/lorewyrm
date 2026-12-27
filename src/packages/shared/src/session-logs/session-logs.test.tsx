@@ -76,6 +76,41 @@ function open(
 const findLogs = () => screen.findByRole('region', { name: 'Session log' });
 
 describe('SessionLogs', () => {
+  const logs = [
+    sessionLogFixture(),
+    sessionLogFixture({ id: 'log-2', kind: 'SUMMARY', createdAt: '2026-12-06T08:00:00Z' }),
+  ];
+
+  it('jumps to the entry the link points to, and not again when it changes', async () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+    const { user } = open({ logs }, {}, '?log=log-2');
+
+    const entry = await screen.findByRole('article', { name: 'Summary' });
+    await waitFor(() => expect(entry).toHaveFocus());
+    expect(entry).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('article', { name: 'Game master log' })).not.toHaveAttribute('aria-current');
+
+    expect(scrollIntoView.mock.contexts.at(-1)).toBe(entry);
+    expect(scrollIntoView).toHaveBeenLastCalledWith(expect.objectContaining({ block: 'start' }));
+    scrollIntoView.mockClear();
+
+    await user.click(within(entry).getByRole('switch', { name: 'Show to the group' }));
+
+    expect(await within(entry).findByText('Visible to the group')).toBeInTheDocument();
+    expect(entry).not.toHaveFocus();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    scrollIntoView.mockRestore();
+  });
+
+  it('does nothing for a link to an entry that is not there', async () => {
+    open({ logs }, {}, '?log=gone');
+
+    const entries = await screen.findAllByRole('article');
+
+    expect(entries.filter((entry) => entry.hasAttribute('aria-current'))).toEqual([]);
+    expect(document.body).toHaveFocus();
+  });
+
   it('drafts the game master log from the path and the live notes and saves it only on request', async () => {
     const { user, calls, container, router } = open({
       run: sessionRunFixture({

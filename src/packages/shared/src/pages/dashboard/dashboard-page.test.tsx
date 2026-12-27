@@ -8,6 +8,7 @@ import {
   campaignFixture,
   createFixtureApi,
   invitationFixture,
+  newSessionLogFixture,
   sessionFixture,
   worldFixture,
 } from '../../test/api-fixtures';
@@ -72,6 +73,35 @@ describe('DashboardPage', () => {
       'href',
       '/campaigns/campaign-1/sessions/session-1',
     );
+  });
+
+  it('lists the new session logs of others and links each to its entry', async () => {
+    const { container } = renderApp({
+      path: '/',
+      fetchGraphQL: createFixtureApi({
+        campaigns: [campaignFixture()],
+        newSessionLogs: [
+          newSessionLogFixture({ character: { __typename: 'SessionLogCharacter', name: 'Mira' } }),
+          newSessionLogFixture({ logId: 'log-2', kind: 'GAME_MASTER', text: '' }),
+        ],
+      }),
+    });
+
+    const section = await screen.findByRole('region', { name: 'New session logs' });
+    const [diary, log] = within(section).getAllByRole('link');
+    expect(diary).toHaveAccessibleName(/^Diary of Mira Mira Stone · .+2026.*Session 1 · The Sunken Crown$/);
+    expect(diary).toHaveAccessibleDescription('The bridge fell.');
+    expect(diary).toHaveAttribute('href', '/campaigns/campaign-1/sessions/session-1?log=log-1');
+    expect(log).toHaveAccessibleName(/^Game master log/);
+    expect(log).not.toHaveAccessibleDescription();
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
+      'Upcoming sessions',
+      'New session logs',
+      'Worlds',
+      'I lead',
+    ]);
+
+    await expectNoAxeViolations(container);
   });
 
   it('shows open invitations also without any campaign and removes a declined one', async () => {

@@ -18,6 +18,7 @@ internal static partial class SessionLogMapper
     [MapperIgnoreSource(nameof(SessionLog.DeletedAt))]
     [MapperIgnoreSource(nameof(SessionLog.UpdatedAt))]
     [MapperIgnoreSource(nameof(SessionLog.Version))]
+    [MapperIgnoreSource(nameof(SessionLog.ReleasedAt))]
     public static partial SessionLogResponse ToResponse(
         this SessionLog log,
         SessionLogAuthorResponse author,

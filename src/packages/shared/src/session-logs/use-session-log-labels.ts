@@ -20,6 +20,11 @@ export function useSessionLogLabels() {
           return t`Notes`;
       }
     };
+    const logTitle = (kind: string, characterName: string | null | undefined) => {
+      const label = kindLabel(kind);
+
+      return characterName ? t`${label} of ${characterName}` : label;
+    };
     const visibilityLabel = (visibility: SessionLogVisibility) => {
       switch (visibility) {
         case SessionLogVisibility.OnlyAuthor:
@@ -33,6 +38,6 @@ export function useSessionLogLabels() {
       }
     };
 
-    return { kindLabel, visibilityLabel };
+    return { kindLabel, logTitle, visibilityLabel };
   }, [t]);
 }

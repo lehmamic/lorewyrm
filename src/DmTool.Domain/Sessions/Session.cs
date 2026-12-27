@@ -31,7 +31,8 @@ public sealed class Session : Entity<SessionId>, IReferencesEntries
         Instant? deletedAt,
         Instant? pollCancelledAt = null,
         long? version = null,
-        SessionRun? run = null)
+        SessionRun? run = null,
+        Instant? playedAt = null)
     {
         Id = id;
         CampaignId = campaignId;
@@ -46,6 +47,7 @@ public sealed class Session : Entity<SessionId>, IReferencesEntries
         DeletedAt = deletedAt;
         PollCancelledAt = pollCancelledAt;
         Version = version;
+        PlayedAt = playedAt;
     }
 
     public CampaignId CampaignId { get; }
@@ -73,6 +75,8 @@ public sealed class Session : Entity<SessionId>, IReferencesEntries
     public Instant? PollCancelledAt { get; private set; }
 
     public long? Version { get; private set; }
+
+    public Instant? PlayedAt { get; private set; }
 
     public bool IsDeleted => DeletedAt is not null;
 
@@ -327,6 +331,7 @@ public sealed class Session : Entity<SessionId>, IReferencesEntries
         Status = status;
         Date = date;
         PollCancelledAt = null;
+        PlayedAt = status == SessionStatus.Played ? now : null;
         UpdatedAt = now;
     }
 

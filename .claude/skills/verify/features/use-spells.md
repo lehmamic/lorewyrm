@@ -295,6 +295,7 @@ touch off
 size 1440 1900
 goto /settings/appearance
 click radio "Dark"
+click radio "Metric"
 click combobox "Language"
 click option "Deutsch"
 see h1 "Einstellungen"
@@ -331,6 +332,7 @@ click radio "Hell"
 click combobox "Sprache"
 click option "English"
 see h1 "Settings"
+click radio "Imperial"
 settle
 ```
 

@@ -72,6 +72,7 @@ internal sealed class ContentPackReader
             .GroupBy(facet => (facet.Type, facet.Key))
             .Where(group => group.Count() > 1)
             .Select(group => $"the facet {group.Key.Type}.{group.Key.Key} is declared twice"));
+        PluginPackReferences.CheckEntryFacets(manifest, _problems);
         var entries = ReadEntries(
             root.Value.GetProperty("entries"), packId, systemId, originalLanguage, languages, sources, facets);
         PluginPackReferences.CheckContents(root.Value, _problems);
@@ -195,9 +196,11 @@ internal sealed class ContentPackReader
             var variants = ReadVariants(id, element, sources);
             var (image, imageHash) = ReadImage(id, element);
             var data = Raw(element, "data");
-            var ownFacets = FacetReader.ReadValues(entryId.Type, data, ownDefinitions);
-            _problems.AddRange(ownFacets.UnreadableKeys.Select(key =>
-                $"{id}: data.{key} is a facet and must be text, a number, a boolean or a list of them"));
+            var ownFacets = FacetReader.ReadValues(entryId, data, ownDefinitions);
+            _problems.AddRange(ownFacets.UnreadableKeys.Distinct(StringComparer.Ordinal).Select(key =>
+                EntryTypeOf(ownDefinitions, entryId.Type, key) is { } named
+                    ? $"{id}: data.{key} is a facet of entries and must name a {named} by its id or slug, or a list of them"
+                    : $"{id}: data.{key} is a facet and must be text, a number, a boolean or a list of them"));
 
             if (_problems.Count > problemsBefore)
             {
@@ -228,7 +231,7 @@ internal sealed class ContentPackReader
                         Raw(element, "params"),
                         Raw(element, "capacity"),
                         Raw(element, "contents")),
-                    FacetReader.ReadValues(entryId.Type, data, definitions).Facets,
+                    FacetReader.ReadValues(entryId, data, definitions).Facets,
                     Optional(element, "schemaVersion")?.GetInt32() ?? CompendiumEntry.CurrentSchemaVersion,
                     Hash(
                     [
@@ -256,6 +259,9 @@ internal sealed class ContentPackReader
 
         return result;
     }
+
+    private static string? EntryTypeOf(IEnumerable<FacetDefinition> definitions, string type, string key) =>
+        definitions.FirstOrDefault(definition => definition.Type == type && definition.Key == key)?.EntryType;
 
     private void CheckLanguages(
         string id, LocalizedText name, LocalizedText? description, LocalizedText? summary, IEnumerable<string> required)

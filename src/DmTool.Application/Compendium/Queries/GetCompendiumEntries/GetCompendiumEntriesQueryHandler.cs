@@ -29,12 +29,14 @@ public sealed class GetCompendiumEntriesQueryHandler(
 
         var labels = await facetCatalog.LoadAsync(entries.Select(entry => entry.SystemId), query.Locale, cancellationToken);
         var rarities = await rarityCatalog.LoadAsync(entries, query.CampaignId, query.Locale, cancellationToken);
+        var targets = await EntryTargets.LoadAsync(
+            lookup, labels.EntryValues(entries.Select(entry => entry.Read(access))), access, query.Locale, cancellationToken);
 
         var responses = new List<CompendiumEntryResponse>(entries.Length);
         foreach (var entry in entries)
         {
             var renamed = await replacements.LoadAsync(entry.SystemId, plugin: null, cancellationToken);
-            responses.Add(entry.ToResponse(access, query.Locale, labels, rarities, renamed.ReplacedBy(entry.Id)));
+            responses.Add(entry.ToResponse(access, query.Locale, labels, targets, rarities, renamed.ReplacedBy(entry.Id)));
         }
 
         return responses;

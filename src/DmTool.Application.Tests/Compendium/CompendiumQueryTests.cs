@@ -378,9 +378,11 @@ public sealed class CompendiumQueryTests : IAsyncLifetime
     private static SearchCompendiumQuery Spells(params SearchCompendiumFacet[] facets) =>
         new("dnd-2024", Types: ["spell"], Facets: facets);
 
-    private async Task<Application.Compendium.CompendiumFiltersResponse> Filters(string type) =>
-        await new GetCompendiumFiltersQueryHandler(_context.Compendium, _context.SourceAccess, _context.FacetCatalog)
-            .Handle(new GetCompendiumFiltersQuery("dnd-2024", type, "en", _context.SourceAccess.CampaignWithBooks), Token);
+    private async Task<Application.Compendium.CompendiumFiltersResponse> Filters(string type)
+    {
+        _context.SourceAccess.ReadsEverything = true;
+        return await _context.FiltersHandler.Handle(new GetCompendiumFiltersQuery("dnd-2024", type), Token);
+    }
 
     private static JsonElement Character(int intelligence, params string[] entries) =>
         JsonSerializer.SerializeToElement(new

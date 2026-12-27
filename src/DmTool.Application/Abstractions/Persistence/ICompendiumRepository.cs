@@ -14,6 +14,13 @@ public interface ICompendiumRepository : ICompendiumEntryReader
     Task<IReadOnlyList<CompendiumEntryName>> ListNamesAsync(
         RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<RelatedEntry>> ListRelatedAsync(
+        RuleSystemId systemId,
+        SourceAccess access,
+        string type,
+        IReadOnlyCollection<EntryFacet> facets,
+        CancellationToken cancellationToken);
+
     Task<IReadOnlyList<CompendiumEntryId>> ListIdsInSeveralBooksAsync(
         RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken);
 

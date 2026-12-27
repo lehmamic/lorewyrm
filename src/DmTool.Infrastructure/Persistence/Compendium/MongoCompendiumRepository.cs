@@ -130,6 +130,42 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
         ];
     }
 
+    public async Task<IReadOnlyList<RelatedEntry>> ListRelatedAsync(
+        RuleSystemId systemId,
+        SourceAccess access,
+        string type,
+        IReadOnlyCollection<EntryFacet> facets,
+        CancellationToken cancellationToken)
+    {
+        if (facets.Count == 0)
+        {
+            return [];
+        }
+
+        var values = facets.Select(CompendiumEntryDocument.FacetValue).ToArray();
+        var filter = OpenIn(systemId, access) & Builders<CompendiumEntryDocument>.Filter.Where(entry =>
+            entry.Type == type && entry.SearchViews!.Any(view => view.FacetValues.Any(value => values.Contains(value))));
+        var entries = await _entries.Find(filter)
+            .Project(entry => new
+            {
+                entry.Id,
+                Views = entry.SearchViews!.Select(view => new { view.Source, view.Kind, view.Name, view.OriginalLanguage, view.FacetValues }),
+            })
+            .ToListAsync(cancellationToken);
+
+        return
+        [
+            .. entries
+                .Select(entry => (entry.Id, View: access.Choose(systemId, entry.Views, view => (view.Source, view.Kind))!))
+                .Select(entry => new RelatedEntry(
+                    CompendiumEntryId.From(entry.Id),
+                    LocalizedTexts.FromDocument(entry.View.Name)!,
+                    entry.View.OriginalLanguage,
+                    [.. entry.View.FacetValues.Where(values.Contains).Select(CompendiumEntryDocument.ToFacet)]))
+                .Where(entry => entry.Facets.Count > 0),
+        ];
+    }
+
     public async Task<IReadOnlyList<CompendiumEntry>> FindByIdsAsync(
         IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken)
     {

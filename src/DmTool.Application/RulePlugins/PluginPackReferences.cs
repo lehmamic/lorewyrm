@@ -63,6 +63,8 @@ internal static partial class PluginPackReferences
             .GroupBy(facet => facet, StringComparer.Ordinal)
             .Where(group => group.Count() > 1)
             .Select(group => $"facet '{group.Key}' is declared twice"));
+        CheckEntryFacets(pack, errors);
+        CheckRelations(pack, errors);
 
         CheckEntryViews(pack, errors);
         CheckDeclarations(pack, errors);
@@ -358,6 +360,43 @@ internal static partial class PluginPackReferences
             errors.AddRange(Items(view.Value, "badges")
                 .Where(badge => badge.TryGetProperty("entry", out _) && badge.TryGetProperty("description", out _))
                 .Select(badge => $"badge '{Id(badge)}' of the view of '{view.Name}' has entry and description, use only one"));
+        }
+    }
+
+    public static void CheckEntryFacets(JsonElement declaring, List<string> errors) =>
+        errors.AddRange(Items(declaring, "facets")
+            .Where(facet => facet.TryGetProperty("values", out _) && facet.TryGetProperty("entryType", out _))
+            .Select(facet => $"facet '{Text(facet, "type")}.{Text(facet, "key")}' has values and entryType, use only one"));
+
+    private static void CheckRelations(JsonElement pack, List<string> errors)
+    {
+        if (!pack.TryGetProperty("entryViews", out var views))
+        {
+            return;
+        }
+
+        var facets = Items(pack, "facets");
+        foreach (var view in views.EnumerateObject())
+        {
+            var relations = Items(view.Value, "relations");
+            errors.AddRange(Duplicates(relations.Select(relation => Text(relation, "facet")!))
+                .Select(facet => $"relation '{facet}' of the view of '{view.Name}' is declared twice"));
+            foreach (var relation in relations)
+            {
+                var key = Text(relation, "facet")!;
+                var what = $"relation '{key}' of the view of '{view.Name}'";
+                var declared = facets
+                    .Where(facet => Text(facet, "type") == view.Name && Text(facet, "key") == key)
+                    .ToArray();
+                if (declared.Length == 0)
+                {
+                    errors.Add($"{what} needs the facet '{view.Name}.{key}'");
+                }
+                else if (relation.TryGetProperty("reverse", out _) && Text(declared[0], "entryType") is null)
+                {
+                    errors.Add($"{what} has reverse, so its facet needs entryType");
+                }
+            }
         }
     }
 

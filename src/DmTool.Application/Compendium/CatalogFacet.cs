@@ -31,6 +31,8 @@ internal sealed class CatalogFacet
 
     public string Key => _first.Definition.Key;
 
+    public string? EntryType => _first.Definition.EntryType;
+
     public IReadOnlyList<string> LabelledValues => _labelled;
 
     public string Label(string locale) => _first.Definition.Label.Resolve(locale, _first.OriginalLanguage).Text;

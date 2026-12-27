@@ -1343,6 +1343,10 @@ msgstr "Character name"
 msgid "Character or stat block opened"
 msgstr "Character or stat block opened"
 
+#: src/packages/shared/src/pages/characters/character-workflow-page.tsx
+msgid "Character page"
+msgstr "Character page"
+
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 #: src/packages/shared/src/npcs/use-npc-statblock-name.ts
 #: src/packages/shared/src/print/sheet/print-sheet-fallback.tsx

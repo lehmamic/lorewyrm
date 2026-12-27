@@ -117,15 +117,12 @@ function CharacterWorkflow({ campaignId, isSameSystem, character, draft }: Chara
   const workflow = isSameSystem ? pack?.workflows?.find((candidate) => candidate.id === draft.workflowId) : undefined;
 
   // A creation has the name of the character as its title, in the head of the runner.
-  const head =
-    workflow?.kind === 'create' && !character.rulePluginNeedsClientUpdate
-      ? {}
-      : {
-          title: workflow ? localize(workflow.label) : (character.name ?? t`Unnamed character`),
-          description: (
-            <Link to={characterPath(campaignId, character.id)}>{character.name ?? t`Unnamed character`}</Link>
-          ),
-        };
+  const isTitledByHead = workflow?.kind === 'create' && !character.rulePluginNeedsClientUpdate;
+  const name = character.name ?? t`Unnamed character`;
+  const link = <Link to={characterPath(campaignId, character.id)}>{isTitledByHead ? t`Character page` : name}</Link>;
+  const head = isTitledByHead
+    ? { description: link }
+    : { title: workflow ? localize(workflow.label) : name, description: link };
 
   return (
     <Page {...head}>

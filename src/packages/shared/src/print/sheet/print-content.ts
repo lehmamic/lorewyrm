@@ -4,6 +4,7 @@ import { type ShownAction, shownActions } from '../../character-sheet/actions';
 import { bindValue } from '../../character-sheet/bind-value';
 import { detailText, isPlayerText } from '../../character-sheet/detail-text';
 import { type InventoryRow, inventoryRows } from '../../character-sheet/inventory-rows';
+import { itemStateOf } from '../../character-sheet/item-states';
 import {
   itemName,
   type SheetContent,
@@ -25,7 +26,7 @@ export type PrintSheetContent = SheetContent & {
   rechargeText: RechargeText;
 };
 
-export type PrintTextItem = { key: string; text: string; isEquipped?: boolean };
+export type PrintTextItem = { key: string; text: string; isEquipped?: boolean; marks?: readonly string[] };
 
 export type PrintUses = { name: string; max: number; rest: string | null };
 
@@ -60,16 +61,22 @@ export function entryItems(part: EntriesPart, content: PrintSheetContent): Print
 }
 
 export function inventoryItems(content: PrintSheetContent): PrintTextItem[] {
-  const { localize, pack } = content;
+  const { localize, measures, pack } = content;
+  const state = itemStateOf(pack);
+  const marksOf = ({ shown, states }: InventoryRow) =>
+    state && states.has(state.id) && shown.states.some(({ id }) => id === state.id)
+      ? [measures.text(localize(state.label))]
+      : [];
   const lines = new Map<string, { row: InventoryRow; quantity: number }>();
   for (const row of inventoryRows(shownItems(content))) {
-    const key = row.isEquipped === null ? row.key : `${row.group}:${row.isEquipped}`;
+    const key = row.isByCopy ? [row.group, row.isEquipped, ...row.states].join(':') : row.key;
     lines.set(key, { row: lines.get(key)?.row ?? row, quantity: (lines.get(key)?.quantity ?? 0) + row.quantity });
   }
   return [...lines].map(([key, { row, quantity }]) => {
     const rarity = row.shown.entry && rarityOf(pack, row.shown.entry);
     const name = `${itemName(row.shown, localize)}${rarity ? ` (${localize(rarity.name)})` : ''}`;
-    return { key, text: `${name}${quantity > 1 ? ` ×${quantity}` : ''}`, isEquipped: row.isEquipped === true };
+    const text = `${name}${quantity > 1 ? ` ×${quantity}` : ''}`;
+    return { key, text, isEquipped: row.isEquipped === true, marks: marksOf(row) };
   });
 }
 

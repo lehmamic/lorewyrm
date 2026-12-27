@@ -61,6 +61,10 @@
               "description": {
                 "en": "One long note: flames in sight.",
                 "de": "Ein langer Ton: Flammen in Sicht."
+              },
+              "summary": {
+                "en": "Flames in sight.",
+                "de": "Flammen in Sicht."
               }
             },
             {
@@ -139,6 +143,10 @@
               "description": {
                 "en": "One long note: flames in sight.",
                 "de": "Ein langer Ton: Flammen in Sicht."
+              },
+              "summary": {
+                "en": "Flames in sight.",
+                "de": "Flammen in Sicht."
               }
             },
             {
@@ -349,6 +357,10 @@
         "en": "A long pole with an iron claw that pulls burning thatch from a roof.",
         "de": "Eine lange Stange mit Eisenklaue, die brennendes Stroh vom Dach zieht."
       },
+      "summary": {
+        "en": "Pulls down burning beams from a safe distance.",
+        "de": "Reisst brennende Balken aus sicherem Abstand herunter."
+      },
       "data": {
         "kind": "strike",
         "die": "1d8",
@@ -377,6 +389,10 @@
       "description": {
         "en": "Hurls a clay bead that is still warm from the brazier.",
         "de": "Schleudert eine Tonkugel, die noch warm vom Kohlebecken ist."
+      },
+      "summary": {
+        "en": "Throws glowing stones far.",
+        "de": "Schleudert glühende Steine weit."
       },
       "data": {
         "kind": "throw",
@@ -612,6 +628,10 @@
       "description": {
         "en": "Your hands know two tools better than any other.",
         "de": "Deine Hände kennen zwei Werkzeuge besser als alle anderen."
+      },
+      "summary": {
+        "en": "Your drilled tools hit harder and show their trick.",
+        "de": "Geübtes Werkzeug trifft besser und zeigt seinen Kniff."
       },
       "data": {
         "group": "craft"
@@ -1524,7 +1544,8 @@
                 {
                   "kind": "entries",
                   "bind": "entries:tool",
-                  "columns": 2
+                  "columns": 2,
+                  "summaries": true
                 }
               ]
             },

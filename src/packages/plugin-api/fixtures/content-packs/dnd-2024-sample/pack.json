@@ -91,6 +91,10 @@
         "en": "You hurl a mote of fire at a creature you can see.",
         "de": "Du schleuderst einen Funken auf eine Kreatur, die du sehen kannst."
       },
+      "summary": {
+        "en": "A dart of fire at one creature.",
+        "de": "Ein Feuerpfeil auf eine Kreatur."
+      },
       "tags": ["evocation", "cantrip"],
       "sources": [
         {
@@ -133,6 +137,10 @@
       "description": {
         "en": "A veil of frost wraps around you. Book wording.",
         "de": "Ein Frostschleier legt sich um dich. Buchtext."
+      },
+      "summary": {
+        "en": "A shell of frost that shields you.",
+        "de": "Eine Hülle aus Frost, die dich schützt."
       },
       "tags": ["abjuration"],
       "sources": [
@@ -180,6 +188,10 @@
         "en": "A pale toad of the deep caves.",
         "de": "Eine bleiche Kröte der tiefen Höhlen."
       },
+      "summary": {
+        "en": "A sluggish toad that hides among wet stones.",
+        "de": "Eine träge Kröte, die sich zwischen nassen Steinen versteckt."
+      },
       "tags": ["beast"],
       "sources": [
         {
@@ -226,8 +238,8 @@
         "de": "Scharfer Zauberwirker"
       },
       "description": {
-        "en": "You sharpen your spellcasting.",
-        "de": "Du schärfst dein Zauberwirken."
+        "en": "You sharpen your spellcasting. You read the flow of a spell before it leaves your hand, so you can bend it around an ally who stands in the way. After a night spent copying old diagrams you may trade one prepared spell for another. Apprentices who watch you at work swear that you are only guessing, and you let them.",
+        "de": "Du schärfst dein Zauberwirken. Du erkennst den Fluss eines Zaubers, bevor er deine Hand verlässt, und lenkst ihn um Verbündete herum, die im Weg stehen. Nach einer Nacht, in der du alte Zeichnungen abgeschrieben hast, darfst du einen vorbereiteten Zauber gegen einen anderen tauschen. Lehrlinge, die dir zusehen, schwören, du würdest nur raten, und du lässt sie."
       },
       "sources": [
         {

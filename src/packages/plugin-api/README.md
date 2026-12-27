@@ -874,6 +874,48 @@ An entry that matches no field of the sheet is not shown. So group by types and 
 too, or an entry of a pack disappears without a message. An entry of a closed book comes without tags, so it is in no group by tag.
 A group by type keeps it.
 
+## Relationships between entries
+
+An entry can show what it belongs to and what belongs to it (API 1.39). A relationship is a facet whose values name entries.
+Declare two things in `pack.json`: `entryType` on the facet, and `relations` on the view of the type that names the others.
+
+```json
+{
+  "facets": [{ "type": "song", "key": "choirs", "label": { "en": "Choirs" }, "entryType": "choir" }],
+  "entryViews": { "song": { "relations": [{ "facet": "choirs", "reverse": { "label": { "en": "Songs" } } }] } }
+}
+```
+
+An entry of the compendium then names the others in its data, by whole id or by slug:
+
+```json
+{ "id": "demo:song:low-tide", "type": "song", "name": { "en": "Low Tide" }, "data": { "choirs": ["ferry", "demo:choir:lantern"] } }
+```
+
+The app then shows:
+
+- On "Low Tide" the choirs with their names, each a link, under "Choirs". `label` of the relation replaces the label of the facet.
+- On each of these choirs the songs that name it, under "Songs". Only with `reverse`.
+- A filter "Choirs" of the songs with names instead of ids. The list of the type shows the first relation in a column of its own.
+
+A facet without `entryType` can be a relation too, without `reverse`. It shows its values with their labels.
+
+- A slug means an entry of `entryType` in the same rule system. Data that is no such id or slug is not read as a value. A content
+  pack whose own facet has such data is rejected.
+- Only entries of the compendium take part. An entry that is only in `entries` of the plugin's `pack.json` is not in the
+  compendium, so it is neither linked nor counted.
+- A reader never sees an entry of a book that is closed to them, not by name, not as a filter value and not in a count. A named
+  entry that is missing or removed is left out. A new id in `replaces` keeps the old value working.
+- The other direction lists up to 12 entries by name. With more, the app shows their number and a link to the filtered list.
+
+A plugin is refused when:
+
+- a view names a relation twice, or names a facet that `facets` of the same `pack.json` does not declare for its type
+- a relation has `reverse` and its facet has no `entryType`
+- a facet has both `values` and `entryType`
+
+Name `1.39` in `manifest.json` when you use `entryType` or `relations`, an older app refuses both.
+
 ## Rename an entry
 
 An entry whose id changes names its former ids in `replaces` (API 1.17). The app then leads every old id to the new entry and rewrites the
@@ -893,6 +935,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.38.x` describes API `1.38`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.39.x` describes API `1.39`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

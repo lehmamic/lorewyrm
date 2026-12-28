@@ -7,6 +7,7 @@ reload, and start the session log.
 
 - `session-create` plans a session on the next date of the rhythm.
 - `encounter-build` adds opponents and links the encounter to the session.
+- `encounter-loot` says for a loot item of a row of several opponents whether each has it or only some.
 - `encounter-scenes` links one encounter to several scenes.
 - `scene-run` starts with a scene, goes on to the next one and keeps the path and the live notes.
 - `scene-npcs` shows the NPCs of the running scene and adds one, for this session only or for good.
@@ -17,6 +18,8 @@ reload, and start the session log.
 - `fight-line-up` chooses who takes part before the fight starts, without a change to the encounter.
 - `fight-late` adds combatants to a running fight, gives them an initiative and removes fighters with undo.
 - `fight-end` marks the encounter as played.
+- `fight-loot` sums up the loot of a fight with its origin, that of defeated opponents first while the fight runs, all of it after the end.
+- `loot-hand-out` rolls the dice in a text for every opponent, checks loot off and gives it to the inventory of a character, with undo.
 - `run-npcs` shows the NPCs of the running scene with the values that the rule plugin puts first, and opens one beside them.
 - `run-characters` shows the characters of the players with hit points and values, and opens a sheet beside them.
 - `session-presence` leaves out a character that is absent from one session (`setSessionCharacterPresence`, MCP
@@ -35,6 +38,8 @@ reload, and start the session log.
 - Command bar: `New session`, `Run session`, `Open session`, `Next turn`.
 - Tab `Encounter`: `Start the fight` and, after the end, `Start again` with the choice of who takes part. In a running fight `Add combatants`,
   `Remove … from the fight` at a fighter and `Remove all: …` at a group.
+- Encounter, `Loot` at a row: `Each` or `Only some`, from two opponents in the row.
+- Tab `Encounter` in a running fight: `Loot` in the bar. After the end the loot stands below `This fight has ended`.
 - `Run session` on the page of the session. An encounter linked to it offers `Run initiative`.
 - A running session, tab `Scene`: `Other scene`, a scene under `Where to`, `Live notes`, and in `NPCs` the field `Add an NPC` with
   `This session` or `Always in this scene`.
@@ -502,7 +507,7 @@ see listitem "Wax Guard 3"
 gone listitem "Wax Guard 4"
 ```
 
-- **Clean up.** The second encounter and Nils are deleted again, for the journeys after this one.
+- **End and start again.** The second encounter is deleted again.
 
 ```steps gm
 click button "End fight"
@@ -514,6 +519,156 @@ focused button "Start again"
 click in navigation "Campaign modes" link "Plan"
 click in navigation "Planning" link "Encounters"
 click in list "Encounters" link /Encounter 2/
+click button "Delete Encounter 2"
+gone in list "Encounters" link /Encounter 2/
+settle
+```
+
+- **Loot for each or only for one.** Every guard has gold to roll, one of the three has an amulet.
+
+```steps gm
+click button "New encounter"
+see h2 "Encounter 2"
+click button "Add opponents and allies"
+click option "Wax Guard"
+fill spinbutton "Number of Wax Guard" "3"
+click button "Loot: Wax Guard"
+see dialog "Loot of Wax Guard"
+fill in dialog "Loot of Wax Guard" combobox "Add loot" "2d6 gold pieces"
+click option "as free text"
+checked in radiogroup "Who has 2d6 gold pieces" radio "Each"
+fill in dialog "Loot of Wax Guard" combobox "Add loot" "Amulet of Health"
+click option /^Amulet of Health/
+click in radiogroup "Who has Amulet of Health" radio "Only some"
+value spinbutton "How many have Amulet of Health" "1"
+axe dialog "Loot of Wax Guard"
+shot loot-editor
+size 320 700
+unscrolled dialog "Loot of Wax Guard"
+size 1440 900
+press "Escape"
+text in list "Loot" listitem "Amulet of Health" "1 of 3"
+settle
+reload
+text in list "Loot" listitem "Amulet of Health" "1 of 3"
+graphql { myCampaigns { name encounters { id title } } }
+keep looted myCampaigns "The Dimming Lamps" encounters "Encounter 2" id
+```
+
+- **Loot during the fight.** The first guard falls, so its loot stands first. The view is kept in the address.
+
+```steps gm
+click in navigation "Campaign modes" link "Sessions"
+click first link /Session 1/
+click link "Run session"
+click tab "Encounter"
+click button ="Encounter"
+click option "Encounter 2"
+click button "Start the fight"
+see listitem "Wax Guard 3"
+click button ="Loot"
+url "loot=shown"
+gone list "From defeated opponents"
+see in list "Still carried" listitem "Amulet of Health"
+fill spinbutton "Damage or healing for Wax Guard 1" "13"
+click button "Damage Wax Guard 1"
+text in list "From defeated opponents" listitem "2d6 gold pieces" "Wax Guard 1"
+see in list "From defeated opponents" listitem "Amulet of Health"
+text in list "Still carried" listitem "2d6 gold pieces" "Wax Guard 2, 3"
+gone in list "Still carried" listitem "Amulet of Health"
+above list "From defeated opponents" list "Still carried"
+settle
+reload
+see in list "From defeated opponents" listitem "Amulet of Health"
+axe region ="Loot"
+shot loot-in-fight
+size 320 700
+unscrolled region ="Loot"
+size 1440 900
+```
+
+- **Roll and hand out.** The whole loot after the fight. The dice are rolled for each guard and the sum is kept. The gold becomes one item of
+  Nils, `Undo` takes the amulet out again, and what is given stays after a reload.
+
+```steps gm
+click button "End fight"
+see h2 "This fight has ended"
+text in list "Loot of this fight" listitem "2d6 gold pieces" "Wax Guard 1, 2, 3"
+see region ="Loot"
+text in region ="Loot" status "0 of 4 handed out"
+click button "Roll 2d6 gold pieces: 3"
+text in listitem "2d6 gold pieces" status /\d+ gold pieces/
+settle
+reload
+text in listitem "2d6 gold pieces" status /\d+ gold pieces/
+click button "Give 2d6 gold pieces"
+click in dialog "Give 2d6 gold pieces to a character" button "Nils Tallow"
+see in listitem "2d6 gold pieces" text /^Given to Nils Tallow: \d+ gold pieces$/
+checked checkbox "2d6 gold pieces handed out"
+focused checkbox "2d6 gold pieces handed out"
+click button "Give Amulet of Health"
+click in dialog "Give Amulet of Health to a character" button "Nils Tallow"
+see text "Nils Tallow received Amulet of Health"
+click last button ="Undo"
+unchecked checkbox "Amulet of Health handed out"
+settle
+graphql { character(id: "<nils>") { play } }
+answer "gold pieces"
+lacks "amulet-of-health"
+click checkbox "Amulet of Health handed out"
+see in listitem "Amulet of Health" text "Handed out: 1"
+text in region ="Loot" status "4 of 4 handed out"
+click checkbox "Amulet of Health handed out"
+unchecked checkbox "Amulet of Health handed out"
+click button "Give Amulet of Health"
+click in dialog "Give Amulet of Health to a character" button "Nils Tallow"
+see text "Nils Tallow received Amulet of Health"
+settle
+reload
+see in listitem "Amulet of Health" text "Given to Nils Tallow: 1"
+text in region ="Loot" status "4 of 4 handed out"
+axe region ="Loot"
+shot loot-handed-out
+size 320 700
+unscrolled region ="Loot"
+touch on
+tappable checkbox "Amulet of Health handed out"
+touch off
+size 1440 900
+```
+
+- **Stored.** The items are on the sheet, and the encounter is as it was prepared.
+
+```steps gm
+goto /characters/<nils>
+see h1 "Nils Tallow"
+click tab "Inventory"
+see button "Remove Amulet of Health"
+see button /^Remove \d+ gold pieces$/
+shot loot-on-sheet
+graphql { character(id: "<nils>") { play } }
+answer "amulet-of-health"
+answer /\d+ gold pieces/
+graphql { encounter(id: "<looted>") { combatants { name quantity loot { entryId text carriers } } } }
+answer /"quantity": 3/
+answer /"text": "2d6 gold pieces",\s+"carriers": null/
+answer /amulet-of-health",\s+"text": null,\s+"carriers": 1/
+```
+
+- **Nobody else** gets the run or the loot. What a player of the campaign gets is in [Prepare a session](prepare-session.md).
+
+```steps player
+graphql { encounter(id: "<looted>") { combatants { loot { text } } } }
+answer /"encounter": null/
+graphql { mySessions { title run { fights { lootMarks { text rolls } } } } }
+lacks "gold pieces"
+```
+
+- **Clean up.** The encounter and Nils are deleted again, for the journeys after this one.
+
+```steps gm
+goto /campaigns/<lamps>/encounters/<looted>
+see h2 "Encounter 2"
 click button "Delete Encounter 2"
 gone in list "Encounters" link /Encounter 2/
 settle
@@ -529,6 +684,7 @@ answer "\"errors\": null"
 - The editors of the notes and of the log are no input fields: check them with `text`, not `value`.
 - The difficulty says `Not rated` because no finished character belongs to the campaign. That is no error.
 - All fighters of one group share an initiative, so with one group every `Next turn` starts a new round.
+- The dice of the loot are random. Assert that there is a number, never which one.
 - Initiative is random. Assert that there is a number, never which one.
 - The tracker shows a change at once and stores the changes one after the other. A reload within that moment loses the last one, so `reload`
   waits for the requests first.

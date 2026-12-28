@@ -19,7 +19,11 @@ export type WorkflowDraftState = {
   character: CharacterDraft;
   startValues: StartValues;
   isCleanupPending?: boolean;
+  // What fell away with a replaced entry, by its id, until it is selected again. It is never saved.
+  shelf?: Readonly<Record<string, Shelved>>;
 };
+
+type Shelved = Pick<CharacterDraft, 'choices' | 'values'>;
 
 export type ValueChanges = Record<string, number | null>;
 
@@ -192,6 +196,50 @@ function withoutOrphans(state: WorkflowDraftState, find: FindEntry): WorkflowDra
   return withoutOrphans({ ...state, character: withoutChoices(state, isOrphan) }, find);
 }
 
+function fallenFrom(before: CharacterDraft, after: CharacterDraft): Shelved {
+  const choices = Object.fromEntries(Object.entries(before.choices).filter(([key]) => !(key in after.choices)));
+  const written = Object.values(choices).flatMap(writtenTargets);
+  const values = written.flatMap((key) => (key in before.values ? [[key, before.values[key]!]] : []));
+  return { choices, values: Object.fromEntries(values) };
+}
+
+// What was chosen since wins over what comes back.
+function restored(character: CharacterDraft, shelved: Shelved): CharacterDraft {
+  const added = Object.entries(shelved.choices).filter(([key]) => !(key in character.choices));
+  const taken = new Set(Object.values(character.choices).flatMap(writtenTargets));
+  const values = added
+    .flatMap(([, selection]) => writtenTargets(selection))
+    .filter((key) => !taken.has(key) && key in shelved.values)
+    .map((key) => [key, shelved.values[key]!]);
+  return {
+    ...character,
+    choices: { ...character.choices, ...Object.fromEntries(added) },
+    values: { ...character.values, ...Object.fromEntries(values) },
+  };
+}
+
+function withShelf(
+  before: WorkflowDraftState,
+  after: WorkflowDraftState,
+  { entryId, replaces }: { entryId: string; replaces: readonly string[] },
+  find: FindEntry,
+): WorkflowDraftState {
+  const { [entryId]: shelved, ...shelf } = before.shelf ?? {};
+  const [replaced] = replaces;
+  if (replaced !== undefined) {
+    shelf[replaced] = fallenFrom(before.character, after.character);
+  }
+  const next = { ...after, shelf };
+  return shelved ? withoutOrphans({ ...next, character: restored(next.character, shelved) }, find) : next;
+}
+
+function withoutGone(state: WorkflowDraftState, next: WorkflowDraftState, find: FindEntry): WorkflowDraftState {
+  const left = new Set(characterEntryIds(next.character, find));
+  const gone = characterEntryIds(state.character, find).filter((id) => !left.has(id));
+  const cleaned = gone.length > 0 ? { ...next, character: withoutChoices(next, belongsTo(gone)) } : next;
+  return withoutOrphans(cleaned, find);
+}
+
 export function reduceWithEntries(
   state: WorkflowDraftState,
   action: WorkflowDraftAction,
@@ -205,8 +253,6 @@ export function reduceWithEntries(
   if (next.character.entries === entries && next.character.choices === choices) {
     return next;
   }
-  const left = new Set(characterEntryIds(next.character, find));
-  const gone = characterEntryIds(state.character, find).filter((id) => !left.has(id));
-  const cleaned = gone.length > 0 ? { ...next, character: withoutChoices(next, belongsTo(gone)) } : next;
-  return withoutOrphans(cleaned, find);
+  const cleaned = withoutGone(state, next, find);
+  return action.type === 'selectEntry' ? withShelf(state, cleaned, action, find) : cleaned;
 }

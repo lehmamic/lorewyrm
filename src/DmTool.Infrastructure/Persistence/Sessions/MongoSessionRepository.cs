@@ -34,6 +34,15 @@ internal sealed class MongoSessionRepository(IMongoDatabase database) : ISession
         return [.. documents.Select(document => document.ToSession())];
     }
 
+    public async Task<IReadOnlyList<PlayedSession>> ListPlayedAsync(
+        CampaignId campaignId, CancellationToken cancellationToken) =>
+        await _sessions
+            .Find(session => session.DeletedAt == null
+                             && session.CampaignId == campaignId
+                             && session.Status == SessionStatus.Played)
+            .Project(session => new PlayedSession(session.Id, session.Title, session.Date, session.CreatedAt))
+            .ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<Session>> ListByGuestWorldAsync(WorldId worldId, CancellationToken cancellationToken)
     {
         WorldId? world = worldId;

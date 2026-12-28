@@ -6,6 +6,7 @@ import { useParams } from 'react-router';
 
 import { ContentArea, ContentWidth, Spinner } from '@lorewyrm/design-system';
 
+import { parseEntryTypeDefinition } from '../../compendium/parse-entry-type-definition';
 import {
   compendiumFilterSchema,
   compendiumFilterSearch,
@@ -97,6 +98,7 @@ function Cards({ campaignId, ids, title }: CardsProps) {
       entries={compendiumEntriesByIds}
       title={title ?? first.name}
       requestedCount={ids.length}
+      packViews={pack?.entryViews}
       attribution={pack?.attribution}
       theme={pack?.theme}
     />
@@ -113,6 +115,7 @@ function FilteredCards({ campaignId, systemId, filters, listLocale }: FilteredCa
         compendiumFilters(systemId: $systemId, campaignId: $campaignId, type: $type, locale: $locale) {
           types {
             type
+            typeDefinition
           }
           facets {
             key
@@ -146,6 +149,7 @@ function FilteredCards({ campaignId, systemId, filters, listLocale }: FilteredCa
           facets: $facets
           first: $count
           locale: $locale
+          hideUnlisted: true
         ) {
           totalCount
           edges {
@@ -182,7 +186,10 @@ function FilteredCards({ campaignId, systemId, filters, listLocale }: FilteredCa
       />
     );
   }
-  return <Cards campaignId={campaignId} ids={ids} title={typePluralLabel(type!)} />;
+  const definition = parseEntryTypeDefinition(
+    compendiumFilters.types.find((candidate) => candidate.type === type)?.typeDefinition,
+  );
+  return <Cards campaignId={campaignId} ids={ids} title={typePluralLabel(type!, definition)} />;
 }
 
 function CompendiumPrint({ campaignId, listLocale }: { campaignId: string; listLocale: Locale }) {

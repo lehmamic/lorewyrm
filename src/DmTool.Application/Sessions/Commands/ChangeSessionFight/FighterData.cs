@@ -8,4 +8,5 @@ public sealed record FighterData(
     int? MaximumHitPoints,
     int Damage,
     IReadOnlyList<FighterConditionData> Conditions,
-    bool IsOut);
+    bool IsOut,
+    int? TemporaryHitPoints = null);

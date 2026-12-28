@@ -12,6 +12,7 @@ up, not in a name, a filter option or a count.
 - `relation-popover` shows them in the popover of a link.
 - `relation-print` prints them as plain text.
 - `relation-locked` leaves out everything of a locked book, and counts it once the book is unlocked.
+- `relation-unlisted` keeps unlisted entries out of the list and its counts, and shows them by search, by filter and from their collective entry.
 
 ## How to get to it (user POV)
 
@@ -79,6 +80,46 @@ see in main text "14 entries"
 see link "Honey Light"
 ```
 
+- **Unlisted entries** are not in the list or its counts. Search, a filter and the collective entry show them.
+
+```steps gm
+goto /campaigns/<orchard>/compendium
+click tab "Lanterns 2"
+url "type=lantern"
+see in main text ="2 entries"
+see link ="Orchard Lantern"
+see link ="Cellar Lantern"
+gone link /^Orchard Lantern \+/
+shot lanterns-listed
+fill searchbox "Search the compendium" "lantern +"
+see in main text ="3 entries"
+see link ="Orchard Lantern +1"
+fill searchbox "Search the compendium" ""
+see in main text ="2 entries"
+click button "Glow"
+click option /^Moss/
+url "f.glow=moss"
+see link ="Orchard Lantern +2"
+see link ="Cellar Lantern"
+reload
+see link ="Orchard Lantern +2"
+shot lanterns-filtered
+goto /campaigns/<orchard>/compendium/entries/glass-orchard%3Alantern%3Aorchard-lantern
+see h1 "Orchard Lantern"
+click in main in list "Variants" link "Orchard Lantern +1"
+see in complementary "Tool: Details" in list "Base" link "Orchard Lantern"
+shot lantern-variant
+goto /campaigns/<orchard>
+click in navigation "Tools" button "Compendium"
+click in complementary "Tool: Compendium" combobox "Entry type"
+click option "Lanterns (2)"
+see in complementary "Tool: Compendium" button /^Cellar Lantern/
+gone in complementary "Tool: Compendium" button /^Orchard Lantern \+/
+shot lanterns-beside
+click in navigation "Tools" button "Compendium"
+gone complementary "Tool: Compendium"
+```
+
 - **Print** has plain text.
 
 ```steps gm
@@ -110,7 +151,7 @@ unscrolled main
 shot charm-phone
 goto /campaigns/<orchard>/compendium?type=spell
 see link "Honey Light"
-unscrolled main
+unscrolled in main table
 shot list-phone
 size 1440 900
 goto /settings/appearance
@@ -201,5 +242,5 @@ graphql mutation { deleteWorld(input: { id: "<vale>" }) { errors { ... on Error 
 - A relationship with more than 12 entries is not named, it leads to the list. Where the list would not show the same, such as beside an editor, the
   count is plain text.
 - The column is there only with a chosen type.
-- The type tabs say `Spells`: the app names the entry type. `Charms` is what a craft calls the spells that name it.
+- The type tabs say `Charms`: the rule system names its entry types. A craft calls the spells that name it `Charms` too.
 - Not driven: the `+n` of a shortened popover, no entry of the fixture names more than three. A test of the app covers it.

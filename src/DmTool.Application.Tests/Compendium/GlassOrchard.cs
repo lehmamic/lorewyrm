@@ -19,6 +19,7 @@ internal sealed class GlassOrchard
     public const string Glazier = "glass-orchard:craft:glazier";
     public const string Lamplighter = "glass-orchard:craft:lamplighter";
     public const string HoneyLight = "glass-orchard:spell:honey-light";
+    public const string OrchardLantern = "glass-orchard:lantern:orchard-lantern";
     public const string Espalier = "glass-orchard:path:espalier";
     public const string Book = "orchard-almanac";
 
@@ -128,7 +129,8 @@ internal sealed class GlassOrchard
                 Context.EntryReplacementCatalog,
                 Context.SourceAccess,
                 Context.FacetCatalog,
-                Context.RarityCatalog)
+                Context.RarityCatalog,
+                Context.EntryListOrderCatalog)
             .Handle(
                 new SearchCompendiumQuery(System.Value, [type], Facets: [new SearchCompendiumFacet(facet, [value])]), Token);
 
@@ -138,8 +140,8 @@ internal sealed class GlassOrchard
         return RulePlugin.Install(
             PluginManifest.Create(
                 System,
-                PluginVersion.From("0.1.0"),
-                ApiVersion.From("1.39"),
+                PluginVersion.From("0.2.0"),
+                ApiVersion.From("1.43"),
                 new Dictionary<string, string> { ["en"] = "Glass Orchard", ["de"] = "Glasgarten" },
                 ["en", "de"],
                 "CC-BY-4.0"),

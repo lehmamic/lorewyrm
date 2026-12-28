@@ -9,6 +9,9 @@ A member of a campaign finds spells, monsters and rules, opens an entry, rolls f
 - `compendium-entry` shows an entry.
 - `compendium-roll` rolls attack and damage.
 - `compendium-print` prints the filtered list as cards, in English or German, on A4 or Letter.
+- `compendium-order` lists one type under the groups of the rule system, in its order, with the facts of each entry. The journey is
+  `actions-and-choices`.
+- `compendium-unlisted` leaves unlisted entries out of the list until a search or filter. The journey is `follow-entry-relations`.
 
 ## How to get to it (user POV)
 

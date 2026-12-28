@@ -43,6 +43,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<LootReferences>();
         services.AddScoped<EntryReplacementCatalog>();
         services.AddScoped<CompendiumEntryLookup>();
+        services.AddScoped<EntryReferenceScanner>();
+        services.AddScoped<ReferencingObjectDescriber>();
         services.AddScoped<NpcReferences>();
         services.AddScoped<CharacterAccess>();
         services.AddScoped<CharacterRules>();
@@ -81,6 +83,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<OpponentNames>();
         services.AddScoped<EncounterEditor>();
         services.AddScoped<PlayedEncounters>();
+        services.AddScoped<PlayedScenes>();
         services.AddScoped<KnownPeople>();
         services.AddScoped<Invitees>();
         services.AddScoped<InvitationAccess>();
@@ -89,6 +92,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<FacetCatalog>();
         services.AddScoped<FacetRefresh>();
         services.AddScoped<RarityCatalog>();
+        services.AddScoped<EntryListOrderCatalog>();
         services.AddScoped<ContentPackImporter>();
         services.AddScoped<ContentPackRetirements>();
         services.AddScoped<PluginCompendium>();

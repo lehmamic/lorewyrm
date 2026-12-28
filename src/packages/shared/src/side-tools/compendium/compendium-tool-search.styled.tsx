@@ -33,6 +33,14 @@ export const ToolEntryList = styled.ul`
   margin: 0 calc(var(--space-2) * -1);
   padding: 0;
   list-style: none;
+
+  & h3 {
+    padding: var(--space-3) var(--space-2) var(--space-1);
+  }
+
+  & ul {
+    margin: 0;
+  }
 `;
 
 export const ToolEntryButton = styled.button`

@@ -62,7 +62,12 @@ const linkTarget = (kind: string, targetId: string, name: string, category: stri
 function openRun(
   overrides: Partial<CampaignFixture> = {},
   run: Parameters<typeof sessionRunFixture>[0] = {},
-  { search = '', play = {}, people = [] }: { search?: string; play?: CharacterPlay; people?: ArticleFixture[] } = {},
+  {
+    search = '',
+    play = {},
+    people = [],
+    played = [],
+  }: { search?: string; play?: CharacterPlay; people?: ArticleFixture[]; played?: string[] } = {},
 ) {
   const rulePlugin = rulePluginFixture(dnd);
   const aria = characterFixture({
@@ -108,7 +113,10 @@ function openRun(
     ],
     ...overrides,
   });
-  const articles = [gate, vault, tower, cellar, vex, ...people].map((article) => ({ ...article }));
+  const articles = [gate, vault, tower, cellar, vex, ...people].map((article) => ({
+    ...article,
+    isPlayed: played.includes(article.id) || article.isPlayed,
+  }));
   const sessions = createSessionMutations(campaign, Object.fromEntries(articles.map(({ id, name }) => [id, name])));
   const sceneNpcs = createArticleNpcMutations(articles);
   const held = new Map<string, Promise<void>>();
@@ -185,7 +193,7 @@ const undo = async (title: string) => {
   return within(toast).getByRole('button', { name: 'Undo' });
 };
 const region = (name: string) => screen.getByRole('region', { name });
-const openInitiative = () => act(async () => void fireEvent.mouseDown(screen.getByRole('tab', { name: 'Initiative' })));
+const openInitiative = () => act(async () => void fireEvent.mouseDown(screen.getByRole('tab', { name: 'Encounter' })));
 const runInitiative = async (user: UserEvent) => {
   const button = await screen.findByRole('button', { name: 'Run initiative: Ambush at the docks' });
   // Why: the tab suspends, and React drops its retry when the click is not in an awaited act.
@@ -225,14 +233,14 @@ describe('SessionRunPage, view in the URL', () => {
     const encounters = ['encounter-1', 'encounter-2'].map((id) => encounterFixture({ id, title: `Fight ${id}` }));
     const { user, router } = openRun({ encounters }, {}, { search: '?tab=initiative&encounter=encounter-2' });
 
-    expect(await screen.findByRole('tab', { name: 'Initiative' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByRole('tab', { name: 'Encounter' })).toHaveAttribute('aria-selected', 'true');
     expect(await screen.findByRole('button', { name: 'Encounter' })).toHaveTextContent('Fight encounter-2');
 
     await user.click(screen.getByRole('tab', { name: 'Scene' }));
     expect(router.state.location.search).toBe('?encounter=encounter-2');
     await act(() => router.navigate(-1));
 
-    expect(screen.getByRole('tab', { name: 'Initiative' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Encounter' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('stays on the tab after going back when the tab left gets the focus again', async () => {
@@ -484,7 +492,7 @@ describe('SessionRunPage, scene', () => {
       const panel = await findDetails(name);
       expect(router.state.location.pathname).toBe(path);
       await user.keyboard('{Escape}');
-      await waitFor(() => expect(panel).not.toBeInTheDocument());
+      await waitFor(() => expect(panel).not.toBeVisible());
     }
     expect(note).toBeInTheDocument();
     expect(note).toHaveValue('Not saved yet');
@@ -844,6 +852,126 @@ describe('SessionRunPage, initiative', () => {
     );
     expect(aria.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '22 of 28');
     expect(calls).toHaveLength(before);
+  });
+
+  it.each([
+    ['a monster', 'Harbour Guard 1', 10],
+    ['an NPC', 'Captain Vex', 10],
+    ['a character', 'Aria', 28],
+  ])('gives, changes and removes temporary hit points of %s', async (_, name, max) => {
+    const { user } = await startFight();
+    const rows = await screen.findAllByRole('listitem', { name });
+    const fighter = within(rows.find((row) => row.id.startsWith('fighter-'))!);
+    const bar = await fighter.findByRole('progressbar');
+    const amount = () => fighter.getByRole('spinbutton', { name: `Damage or healing for ${name}` });
+    const enter = async (points: string, action: string) => {
+      await user.clear(amount());
+      await user.type(amount(), points);
+      await user.click(fighter.getByRole('button', { name: `${action} ${name}` }));
+    };
+    const remove = () => fighter.queryByRole('button', { name: `Remove the temporary hit points of ${name}` });
+
+    await enter('5', 'Set temporary hit points of');
+    expect(bar).toHaveAttribute('aria-valuetext', `${max} of ${max}, 5 temporary`);
+
+    await enter('3', 'Set temporary hit points of');
+    const choice = within(fighter.getByRole('group', { name: `Temporary hit points of ${name}` }));
+    expect(choice.getByRole('button', { name: `Use 5 for ${name}` })).toHaveFocus();
+    await user.click(choice.getByRole('button', { name: `Use 3 for ${name}` }));
+    expect(bar).toHaveAttribute('aria-valuetext', `${max} of ${max}, 3 temporary`);
+    expect(amount()).toHaveFocus();
+
+    await enter('4', 'Damage');
+    expect(bar).toHaveAttribute('aria-valuetext', `${max - 1} of ${max}`);
+    expect(remove()).not.toBeInTheDocument();
+    await enter('6', 'Set temporary hit points of');
+    await enter('1', 'Heal');
+    expect(bar).toHaveAttribute('aria-valuetext', `${max} of ${max}, 6 temporary`);
+
+    await user.click(remove()!);
+    expect(bar).toHaveAttribute('aria-valuetext', `${max} of ${max}`);
+    expect(amount()).toHaveFocus();
+  });
+
+  it('saves the temporary hit points of a monster in the fight', async () => {
+    const { user, calls } = await startFight();
+
+    await user.type(screen.getByRole('spinbutton', { name: 'Damage or healing for Harbour Guard 1' }), '5');
+    await user.click(screen.getByRole('button', { name: 'Set temporary hit points of Harbour Guard 1' }));
+
+    await waitFor(() => expect(fightersOf(calls)[0]).toMatchObject({ damage: 0, temporaryHitPoints: 5 }));
+    expect(fightersOf(calls)[1]).toMatchObject({ temporaryHitPoints: 0 });
+  });
+
+  it('keeps higher temporary hit points that a player got on the sheet meanwhile', async () => {
+    const { user, characterCalls, characters } = await startFight();
+    const aria = within(await screen.findByRole('list', { name: 'Fighters of Aria' }));
+    const bar = await aria.findByRole('progressbar');
+    characters[0] = { ...characters[0]!, play: JSON.stringify({ values: { 'hitPoints.temp': 9 } }) };
+
+    await user.type(aria.getByRole('spinbutton', { name: 'Damage or healing for Aria' }), '4');
+    await user.click(aria.getByRole('button', { name: 'Set temporary hit points of Aria' }));
+
+    await waitFor(() =>
+      expect(characterCalls.map(({ input }) => JSON.parse(input.patch!) as CharacterPlay)).toEqual([
+        { used: { hitPoints: null }, values: { 'hitPoints.temp': 9 } },
+      ]),
+    );
+    await waitFor(() => expect(bar).toHaveAttribute('aria-valuetext', '28 of 28, 9 temporary'));
+  });
+
+  it('changes a monster on the fight that is saved, not on the one that is shown', async () => {
+    const { user, calls, campaign, failQuery } = await startFight();
+    const guard = within(await screen.findByRole('listitem', { name: 'Harbour Guard 1' }));
+    const [session] = campaign.sessions;
+    const [fight] = session!.run!.fights;
+    const fighters = fight!.fighters.map((fighter) =>
+      fighter.fighterId === 'combatant-1-1' ? { ...fighter, damage: 2, temporaryHitPoints: 4 } : fighter,
+    );
+    campaign.sessions = [{ ...session!, run: { ...session!.run!, fights: [{ ...fight!, fighters }] } }];
+    const damage = async (points: string) => {
+      await user.type(guard.getByRole('spinbutton', { name: 'Damage or healing for Harbour Guard 1' }), points);
+      await user.click(guard.getByRole('button', { name: 'Damage Harbour Guard 1' }));
+    };
+
+    await damage('5');
+    await waitFor(() => expect(fightersOf(calls)[0]).toMatchObject({ damage: 3, temporaryHitPoints: 0 }));
+    await waitFor(() => expect(guard.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '7 of 10'));
+
+    const before = calls.length;
+    failQuery('useSessionFightsQuery');
+    await damage('1');
+    expect(await screen.findByText('That did not work')).toBeInTheDocument();
+    expect(guard.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '7 of 10');
+    expect(calls).toHaveLength(before);
+
+    // Toasts outlive the test that raised them
+    for (const button of screen.getAllByRole('button', { name: 'Dismiss' })) {
+      await user.click(button);
+    }
+  });
+
+  it('shows temporary hit points of a fighter without a known maximum as text', async () => {
+    const { user, calls } = await startFight();
+    const guard = within(await screen.findByRole('listitem', { name: 'Harbour Guard 1' }));
+    const amount = () => guard.getByRole('spinbutton', { name: 'Damage or healing for Harbour Guard 1' });
+    await user.click(guard.getByRole('button', { name: 'Change the maximum of Harbour Guard 1' }));
+    await user.clear(guard.getByRole('spinbutton', { name: 'Maximum hit points of Harbour Guard 1' }));
+    await user.click(guard.getByRole('button', { name: 'Set the maximum of Harbour Guard 1' }));
+
+    await user.type(amount(), '5');
+    await user.click(guard.getByRole('button', { name: 'Set temporary hit points of Harbour Guard 1' }));
+    expect(guard.getByText('0 damage taken, 5 temporary')).toBeInTheDocument();
+    await user.type(amount(), '7');
+    await user.click(guard.getByRole('button', { name: 'Damage Harbour Guard 1' }));
+    expect(guard.getByText('2 damage taken')).toBeInTheDocument();
+    await user.type(amount(), '8');
+    await user.click(guard.getByRole('button', { name: 'Set temporary hit points of Harbour Guard 1' }));
+    await user.click(guard.getByRole('button', { name: 'Remove the temporary hit points of Harbour Guard 1' }));
+
+    expect(guard.getByText('2 damage taken')).toBeInTheDocument();
+    expect(amount()).toHaveFocus();
+    await waitFor(() => expect(fightersOf(calls)[0]).toMatchObject({ damage: 2, temporaryHitPoints: 0 }));
   });
 
   it.each([
@@ -1389,5 +1517,75 @@ describe('SessionRunPage, who takes part', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await saved();
     expect(fighters().toSorted()).toEqual(['Aria', 'Captain Vex', 'Harbour Guard 1', 'Harbour Guard 2', 'Nils']);
+  });
+});
+
+describe('SessionRunPage, scenes of earlier sessions', () => {
+  const pathOfScenes = (...sceneIds: string[]) =>
+    sceneIds.map((sceneId) => ({
+      __typename: 'SessionPathStep',
+      stepId: sceneId,
+      sceneId,
+      sceneName: sceneId,
+      isSceneAvailable: true,
+      note: null,
+    }));
+  const playedSession = (id: string, title: string, date: string, ...sceneIds: string[]) =>
+    sessionFixture({
+      id,
+      title,
+      date,
+      status: 'PLAYED',
+      run: sessionRunFixture({ path: pathOfScenes(...sceneIds) }),
+    });
+  const running = sessionFixture({
+    plan: sessionPlanFixture({ startScene: sceneRef(gate), expectedScenes: [sceneRef(tower)] }),
+  });
+  const history = [
+    running,
+    playedSession('session-a', 'The arrival', '2026-01-02T19:00:00', 'gate', 'vault'),
+    playedSession('session-b', 'The return', '2026-02-06T19:00:00', 'gate'),
+  ];
+
+  it('names the earlier sessions of the current scene and links to them', async () => {
+    const { container } = openRun({ sessions: history });
+    await current('The gate');
+
+    const links = [screen.getByRole('link', { name: 'The return' }), screen.getByRole('link', { name: 'The arrival' })];
+    expect(screen.getByText('Played in')).toBeInTheDocument();
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/campaigns/campaign-1/sessions/session-b',
+      '/campaigns/campaign-1/sessions/session-a',
+    ]);
+    await expectNoAxeViolations(container);
+  });
+
+  it('says so on the transitions and in the picker, apart from what was visited now', async () => {
+    const { user } = openRun({ sessions: history });
+    await current('The gate');
+
+    const transition = within(region('Where to')).getByRole('button', { name: /The vault/ });
+    expect(transition).toHaveTextContent('Played in The arrival');
+    expect(within(transition).queryByRole('link')).not.toBeInTheDocument();
+
+    await user.click(transition);
+    await current('The vault');
+    await user.click(screen.getByRole('button', { name: 'Other scene' }));
+
+    expect(screen.getByRole('option', { name: /The gate/ })).toHaveTextContent(
+      'The gate Already played in this session · Played in The return, The arrival',
+    );
+    expect(screen.getByRole('option', { name: 'The tower' })).toBeInTheDocument();
+  });
+
+  it('shows the played mark of a scene that no earlier session passed', async () => {
+    openRun({}, {}, { played: ['gate', 'vault'] });
+    await current('The gate');
+
+    // Once under the heading of the current scene and once on the way to the vault.
+    expect(screen.getAllByText('Played')).toHaveLength(2);
+    expect(within(region('Where to')).getByRole('button', { name: /The vault/ })).toHaveTextContent('Played');
+    expect(within(region('Where to')).getByRole('button', { name: /The cellar/ })).not.toHaveTextContent('Played');
+    expect(screen.queryByText('Played in')).not.toBeInTheDocument();
   });
 });

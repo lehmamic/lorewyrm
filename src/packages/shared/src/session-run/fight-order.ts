@@ -1,3 +1,5 @@
+import type { PointsChange } from '../character-sheet/hit-points';
+
 export const FighterSide = {
   Party: 'PARTY' as FighterSide,
   Ally: 'ALLY' as FighterSide,
@@ -24,6 +26,7 @@ export type Fighter = {
   initiativeDice: string | null;
   maximumHitPoints: number | null;
   damage: number;
+  temporaryHitPoints: number;
   conditions: readonly FighterCondition[];
   isOut: boolean;
 };
@@ -37,7 +40,23 @@ export type Fight = {
 
 export type FightGroup = { key: string; initiative: number | null; fighters: readonly Fighter[] };
 
-export function isDown({ characterId, maximumHitPoints, damage }: Fighter): boolean {
+export const limitOf = (max: number | null) => max ?? Number.MAX_SAFE_INTEGER;
+
+export function withPoints(fighter: Fighter, change: PointsChange): Fighter {
+  const { used, temporary } = change({
+    max: limitOf(fighter.maximumHitPoints),
+    used: fighter.damage,
+    temporary: fighter.temporaryHitPoints,
+  });
+
+  return { ...fighter, damage: used, temporaryHitPoints: temporary };
+}
+
+export function isDown({
+  characterId,
+  maximumHitPoints,
+  damage,
+}: Pick<Fighter, 'characterId' | 'maximumHitPoints' | 'damage'>): boolean {
   return characterId === null && maximumHitPoints !== null && damage >= maximumHitPoints;
 }
 

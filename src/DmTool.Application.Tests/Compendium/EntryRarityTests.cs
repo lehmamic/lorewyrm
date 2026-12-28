@@ -30,7 +30,7 @@ public sealed class EntryRarityTests
         _context.Has(Plugin("1.0.0", pack: PackWith("Fine", "Fein")));
 
         var page = await new SearchCompendiumQueryHandler(
-                _context.Compendium, _context.CompendiumEntryLookup, _context.EntryReplacementCatalog, _context.SourceAccess, _context.FacetCatalog, _context.RarityCatalog)
+                _context.Compendium, _context.CompendiumEntryLookup, _context.EntryReplacementCatalog, _context.SourceAccess, _context.FacetCatalog, _context.RarityCatalog, _context.EntryListOrderCatalog)
             .Handle(new SearchCompendiumQuery("dnd-2024", Locale: "de", CampaignId: _context.SourceAccess.CampaignWithBooks), Token);
 
         Assert.Equal(new EntryRarityResponse(2, "Fein"), Assert.Single(page.Entries).Rarity);

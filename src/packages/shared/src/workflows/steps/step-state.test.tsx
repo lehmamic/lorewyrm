@@ -10,6 +10,7 @@ import { PluginHostProvider } from '../../rule-engine/plugin-host-context';
 import { Providers } from '../../test/render-app';
 import { createTestPluginHost } from '../../test/test-plugin-host';
 import { workflowDraftReducer } from '../workflow-draft';
+import { ChoicesStep } from './choices-step';
 import { EquipmentStep } from './equipment-step';
 import { ReviewStep } from './review-step';
 import { SelectEntryStep } from './select-entry-step';
@@ -56,10 +57,15 @@ function renderStep(Step: ComponentType<StepProps>, step: WorkflowStep, options:
         label={step.label.en}
         state={state}
         options={options}
+        areOptionsCurrent
         issues={[]}
+        openIssues={[]}
+        optionsByStep={{ [gear.id]: { options, hasFailed: false } }}
+        offered={[]}
         pack={pack}
         pluginId="demo@1.0.0"
         sheet={null}
+        finished={null}
         openStep={() => undefined}
         dispatch={dispatch}
       />
@@ -112,10 +118,12 @@ describe('steps with an offer state', () => {
     const { user, entries } = renderStep(SelectEntryStep, pick);
 
     await user.click(await screen.findByRole('radio', { name: 'Lamp' }));
+    await user.click(screen.getByRole('button', { name: 'Change Lamp' }));
     await user.click(screen.getByRole('radio', { name: 'Rope' }));
     await user.click(screen.getByRole('button', { name: 'Choose' }));
 
     expect(entries()).toEqual(['demo:item:rope']);
+    await user.click(screen.getByRole('button', { name: 'Change Rope' }));
     expect(screen.getByRole('radio', { name: 'Tent' })).toHaveAccessibleDescription('You already have this from Scout');
   });
 
@@ -125,5 +133,34 @@ describe('steps with an offer state', () => {
     const summary = await screen.findByRole('region', { name: 'Gear' });
     expect(within(summary).getByText('Already yours')).toBeInTheDocument();
     expect(within(summary).getByText('Tent (Scout)')).toBeInTheDocument();
+  });
+});
+
+describe('ChoicesStep', () => {
+  const asked = (id: string, feature?: string) => ({
+    key: `demo:item:rope#${id}`,
+    ownerId: 'demo:item:rope',
+    choice: {
+      id,
+      type: 'pick' as const,
+      count: 1,
+      label: { en: id },
+      ...(feature && { feature }),
+      options: [{ id: 'one', label: { en: 'One' }, grants: [] }],
+    },
+  });
+  const knots = asked('Knots');
+  const light = asked('Light', 'demo:item:lamp');
+  const training: WorkflowStep = { ...gear, id: 'training', kind: 'choices' };
+
+  it.each([
+    { first: 'the entry of the character', choices: [knots, light], order: ['Rope', 'Lamp'] },
+    { first: 'a feature', choices: [light, knots], order: ['Lamp', 'Rope'] },
+  ])('starts with the block of $first when the plugin lists it first', async ({ choices, order }) => {
+    renderStep(ChoicesStep, training, { choices });
+
+    await screen.findByRole('button', { name: /^Lamp/ });
+    const rows = within(screen.getByRole('group', { name: 'Features and choices' })).getAllByRole('heading');
+    expect(rows.map((row) => order.find((name) => row.textContent.startsWith(name)))).toEqual(order);
   });
 });

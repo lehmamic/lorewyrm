@@ -384,6 +384,29 @@ describe('a workflow in the preview', () => {
       await failsWith('The plugin failed in options: no offer today');
     });
 
+    it('for an error in a later step only once that step is open', async () => {
+      const user = userEvent.setup();
+      const { options } = nodePluginHost();
+      const { problems } = await renderPreview({
+        state: buildOf(guild()),
+        search: creation,
+        host: {
+          options: (pluginId, request, given) =>
+            request.step === 'lantern'
+              ? Promise.reject(new Error('the lamp went out'))
+              : options(pluginId, request, given),
+        },
+      });
+      await atStep('path');
+      await choosePath(user);
+      await atStep('path');
+      expect(problems).toEqual([]);
+
+      await next(user);
+
+      await failsWith('The plugin failed in options: the lamp went out');
+    });
+
     it('for queued dice that the expression cannot give, and chooses nothing', async () => {
       const user = userEvent.setup();
       await renderPreview({ state: buildOf(guild()), search: creation });

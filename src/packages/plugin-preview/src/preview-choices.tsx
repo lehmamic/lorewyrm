@@ -29,8 +29,8 @@ type PreviewChoicesProps = {
 export function PreviewChoices({ pack, pluginId, api, character, hasGroups, onChange, children }: PreviewChoicesProps) {
   const creation = pack.workflows?.find(({ kind }) => kind === 'create');
   const kept = useMemo(
-    () => (pack.ruleOptions && creation ? JSON.stringify(keptChoicesOf(character, creation)) : null),
-    [character, creation, pack],
+    () => (creation ? JSON.stringify(keptChoicesOf(character, creation)) : null),
+    [character, creation],
   );
   const inputs = useStepInputsOf(pack, noRuleOptions, kept);
   const { load } = useOfferedChoices({ pack, pluginId, character: null, inputs });

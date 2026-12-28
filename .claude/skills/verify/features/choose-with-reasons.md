@@ -5,6 +5,7 @@ and what the character already has. The rule plugin says all of it, and the serv
 
 ## Sub-features
 
+- `choice-card` shows the chosen path or calling as a card with links to the steps that ask its choices; the arrow keys never pick there.
 - `choice-explanation` says under the label where a choice comes from and what to do, fixed or depending on the character.
 - `option-text` shows a text on every option without a click: entries, fixed options, table results and the targets of numbers.
 - `option-lock` keeps a locked option visible and focusable, with its reason beside it, and nothing chooses it.
@@ -12,6 +13,10 @@ and what the character already has. The rule plugin says all of it, and the serv
 - `option-confirm` asks before an option is chosen; `Cancel` changes nothing and goes back to the option.
 - `already-yours` shows what the character has from elsewhere with its origin: an offered option stays on its card, locked unless the plugin
   says it can be taken again, the rest is listed apart. The review step lists all of it.
+- `source-blocks` shows the choices of a step in one block per source and picks that fell away with their source (`No longer yours: …`).
+  `lantern-guild` asks every step from one source and shows no blocks, `create-spellcaster` drives them.
+- `already-have` shows beside every step but the review what the character already has, in the groups of the rule system, each entry with
+  every origin. It follows each choice. On a narrow screen a button opens the same list as a dialog.
 - `option-groups` shows the options that are offered under headings, what is closed lies below them without headings.
 - `server-refuses` does not finish a draft with a locked option, in the language of the request.
 - `choice-language` follows the language of the person.
@@ -71,7 +76,12 @@ click button "Not available (1)"
 description radio "Seer" "The guild takes no new seers this year."
 see text "The guild takes no new seers this year."
 click radio "Tinker"
-checked radio "Tinker"
+see region "Tinker"
+gone radio "Warden"
+click button "Change Tinker"
+focused radio "Tinker"
+click button "Not available (1)"
+focus radio "Tinker"
 press "ArrowDown"
 focused radio "Seer"
 press "ArrowDown"
@@ -88,11 +98,17 @@ focused radio "Warden"
 checked radio "Tinker"
 press " "
 click in alertdialog button "Choose"
+see region "Warden"
+see button /^Step “Lantern”/
+click button "Change Warden"
 checked radio "Warden"
 focused radio "Warden"
+click button "Not available (1)"
 force-click radio "Seer"
 checked radio "Warden"
 shot path
+click button "Keep Warden"
+see region "Warden"
 click button "Next"
 ```
 
@@ -191,6 +207,29 @@ click in alertdialog button "Choose"
 click checkbox /^Map making/
 shot lantern
 click button "Next"
+```
+
+- **What the character already has,** beside the steps and, on a phone, behind a button.
+
+```steps player
+see h2 "Training"
+text in complementary "What you already have" list "Crafts" /Lockwork\s*Warden/
+text in complementary "What you already have" list "Crafts" /Wick trimming\s*Warden/
+text in complementary "What you already have" list "Arms" /Boathook\s*Warden/
+shot already-have
+axe main
+size 390 844
+touch on
+gone in complementary "What you already have" text "Wick trimming"
+tappable button "What you already have"
+click button "What you already have"
+see in dialog "What you already have" text "Wick trimming"
+shot already-have-phone
+press "Escape"
+gone dialog "What you already have"
+focused button "What you already have"
+touch off
+size 1440 900
 ```
 
 - **Numbers on targets, a select each.** The voice is locked and offers no number. A target that asks goes back to its field on `Cancel`, with
@@ -323,12 +362,16 @@ shot gear
 click button "Next"
 ```
 
-- **Review and finish.** The review lists what was there already.
+- **Review and finish.** The review lists what the character receives, also from the sections that only stand beside the steps, and what was
+  there already.
 
 ```steps player
 see h2 "Review"
 text region "Path" "Apprentice's badge (Everyone who joins)"
-text region "Lantern" "Lamp care (Warden), Wick trimming (Warden), Street cant (Everyone in the guild)"
+text region "What you receive" /Wick trimming\s*from Warden/
+text region "What you receive" /Night oath\s*from Warden/
+text region "What you receive" /Boathook\s*from Warden/
+text region "Lantern" "Lamp care (Warden), Street cant (Everyone in the guild)"
 text region "Training" "First spark (Your oath)"
 text region "Gear" "Tinderbox (Warden), Guild coat (Everyone who joins)"
 shot review
@@ -339,7 +382,8 @@ reload
 see h1 "Lio Lantern"
 ```
 
-- **Level up in German.** The same in a workflow that advances: the calling and the talents of a veteran.
+- **Level up in German.** The same in a workflow that advances: the calling and the talents of a veteran. The review repeats nothing the
+  character had before.
 
 ```steps player
 goto /settings/appearance
@@ -352,6 +396,7 @@ click link ="Lio Lantern"
 click button "Stufenaufstieg"
 see h2 "Berufung"
 see text "Von deiner Beförderung auf Stufe 2. Wähle deine Berufung."
+text in complementary "Das hast du schon" list "Handwerke" /Dochtschneiden\s*Wache/
 text list "Hast du schon" /Wache\s*Herkunft: Beim Beitritt gewählt/
 see h3 "Handwerk"
 see h3 "Befehl"
@@ -359,6 +404,12 @@ description radio "Lampenbau" "Laternen für andere bauen."
 click button "Nicht verfügbar (1)"
 description radio "Flammenhut" "Übe die Lampe auf 2, bevor du die Flamme hütest."
 click radio "Lampenbau"
+see region "Lampenbau"
+text in complementary "Das hast du schon" list "Handwerke" /Dochtschneiden\s*Wache, Lampenbau/
+click button "Lampenbau ändern"
+focused radio "Lampenbau"
+click button "Nicht verfügbar (1)"
+focus radio "Lampenbau"
 press "ArrowDown"
 focused radio "Nachthauptmann"
 checked radio "Lampenbau"
@@ -374,7 +425,7 @@ focused radio "Nachthauptmann"
 checked radio "Lampenbau"
 click radio "Nachthauptmann"
 click in alertdialog button "Wählen"
-checked radio "Nachthauptmann"
+see region "Nachthauptmann"
 shot calling-german
 click button "Weiter"
 see h2 "Beförderung"
@@ -406,6 +457,7 @@ shot promotion-german-phone
 size 1440 900
 click button "Weiter"
 see h2 "Übersicht"
+gone region "Das bekommst du"
 text region "Berufung" "Wache (Beim Beitritt gewählt)"
 text region "Beförderung" "Pfeifen (Beim Beitritt gewählt), Nachtwandeln (Beim Beitritt gewählt)"
 text region "Beförderung" "Leuchtfeuer"
@@ -428,9 +480,12 @@ click link ="Lio Lantern"
 click button "Change choices"
 see h1 "Change choices"
 see h2 "Path"
+see region "Warden"
+click button "Change Warden"
 see text "Your path decides what the guild teaches you. Pick one."
 click button "Not available (1)"
 description radio "Seer" "The guild takes no new seers this year."
+click button "Keep Warden"
 click button "Next"
 see h2 "Lantern"
 description group ="Talents" "Rare talents you may learn at level 2: 2."

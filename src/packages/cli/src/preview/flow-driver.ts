@@ -4,15 +4,22 @@ import type { Workflow } from '@lorewyrm/plugin-api';
 
 import { allOf, type AxNode, collapsed, textOf, withRole } from './accessibility-tree.ts';
 import {
+  type BonusButton,
+  bonusButtons,
   choiceNames,
   choiceOf,
+  closedRow,
   distributionsOf,
+  entryCard,
   hidingButtons,
   holds,
+  keepButton,
   mainOf,
   openPointsOf,
   optionsOf,
+  originOf,
   quoted,
+  shortenedRule,
   someOf,
   toNumber,
 } from './flow-elements.ts';
@@ -46,11 +53,15 @@ export async function settle(flow: Flow): Promise<ReadyReport> {
 }
 
 // Looks until it finds something, the page may still be showing it.
-async function find<T>(flow: Flow, look: (tree: AxNode) => T | null | undefined, missing: (tree: AxNode) => string) {
+async function find<T>(
+  flow: Flow,
+  look: (tree: AxNode) => T | null | undefined | Promise<T | null | undefined>,
+  missing: (tree: AxNode) => string,
+) {
   const deadline = performance.now() + (flow.findTimeoutMs ?? 3000);
   for (;;) {
     const tree = await flow.page.tree();
-    const found = look(tree);
+    const found = await look(tree);
     if (found !== null && found !== undefined) {
       return found;
     }
@@ -76,10 +87,61 @@ async function clickButton(flow: Flow, name: string): Promise<ReadyReport> {
   return click(flow, button);
 }
 
+// Opens the rows of a step, their choices are in the page only then. Also their shortened rules, to read them.
+async function openRows(flow: Flow, withRules = false): Promise<void> {
+  const next = (tree: AxNode) => closedRow(tree) ?? (withRules ? shortenedRule(tree) : undefined);
+  const pressed = new Set<number | undefined>();
+  for (let button = next(await flow.page.tree()); button; button = next(await flow.page.tree())) {
+    if (pressed.has(button.id)) {
+      throw new FlowFailure(`${quoted(button.name)} does not open.`);
+    }
+    pressed.add(button.id);
+    await click(flow, button);
+  }
+}
+
+// Opens the rows only when the page does not show what is looked for.
+async function openRowsUnless(flow: Flow, isShown: (tree: AxNode) => boolean): Promise<void> {
+  if (!isShown(await flow.page.tree())) {
+    await openRows(flow, true);
+  }
+}
+
+function shownStep(flow: Flow): { id: string; label: string } | undefined {
+  const workflow = flow.report?.workflow;
+  return workflow?.steps.find(({ id }) => id === workflow.step);
+}
+
+const cardsOf = (tree: AxNode, step: string) => withRole(mainOf(tree), 'radiogroup').find((node) => node.name === step);
+
+// Brings back the picker behind the card of a selected entry, and says which entry that was.
+async function openPicker(flow: Flow, step: string): Promise<string | null> {
+  const tree = await flow.page.tree();
+  const card = cardsOf(tree, step) ? null : entryCard(tree);
+  if (!card) {
+    return null;
+  }
+  await click(flow, card.change);
+  return card.entry;
+}
+
+async function closePicker(flow: Flow, entry: string): Promise<void> {
+  const keep = keepButton(await flow.page.tree(), entry);
+  if (keep) {
+    await click(flow, keep);
+  }
+}
+
 function choice(flow: Flow, named: Named): Promise<AxNode> {
   return find(
     flow,
-    (tree) => choiceOf(tree, named),
+    async () => {
+      await openRows(flow);
+      if (named.choice === collapsed(shownStep(flow)?.label ?? '')) {
+        await openPicker(flow, named.choice);
+      }
+      return choiceOf(await flow.page.tree(), named);
+    },
     (tree) => {
       const origin = named.from === undefined ? '' : ` from ${quoted(named.from)}`;
       return `There is no choice ${quoted(named.choice)}${origin}, there are: ${someOf(choiceNames(tree))}.`;
@@ -186,6 +248,10 @@ async function selectIn(flow: Flow, field: AxNode, pickFrom: (options: AxNode[])
 
 async function choose(flow: Flow, { choice: name, from, options }: Extract<FlowCommand, { op: 'choose' }>) {
   const named = { choice: name, from };
+  const [only, ...more] = options;
+  if (only !== undefined && more.length === 0 && isEntryStep(flow, name)) {
+    return selectEntry(flow, only);
+  }
   const container = await reveal(flow, () => choice(flow, named), options);
   const all = optionsOf(container);
   const [list] = withRole(container, 'combobox');
@@ -238,27 +304,41 @@ async function choose(flow: Flow, { choice: name, from, options }: Extract<FlowC
   requireAsked(flow, named, options);
 }
 
+function isEntryStep(flow: Flow, label: string): boolean {
+  const step = shownStep(flow);
+  const workflow = flow.workflows.find(({ id }) => id === flow.report?.workflow?.id);
+  const isSelect = workflow?.steps.some(({ id, kind }) => id === step?.id && kind === 'select-entry') ?? false;
+  return isSelect && collapsed(step!.label) === label;
+}
+
 async function selectEntry(flow: Flow, entry: string) {
-  const { workflow } = await settle(flow);
-  const label = workflow?.steps.find(({ id }) => id === workflow.step)?.label;
+  await settle(flow);
+  const label = shownStep(flow)?.label;
   if (label === undefined) {
     throw new FlowFailure('select works on a step of a workflow, none is open.');
   }
   const named = { choice: collapsed(label) };
-  const cards = () =>
-    find(
-      flow,
-      (tree) => withRole(mainOf(tree), 'radiogroup').find((node) => node.name === named.choice),
-      () => `The step ${quoted(label)} has no cards to select.`,
-    );
+  const missing = () => `The step ${quoted(label)} has no cards to select.`;
+  const cards = () => find(flow, (tree) => cardsOf(tree, named.choice), missing);
+  const card = await find(flow, (tree) => (cardsOf(tree, named.choice) ? 'picker' : entryCard(tree)), missing);
+  if (card !== 'picker') {
+    if (card.entry === entry) {
+      return requireAsked(flow, named, [entry]);
+    }
+    await click(flow, card.change);
+  }
   const node = findOption(await reveal(flow, cards, [entry]), named.choice, entry);
-  if (!node.isChecked) {
+  if (node.isChecked) {
+    await closePicker(flow, entry);
+  } else {
     if (node.isDisabled) {
       throw new FlowFailure(`${quoted(entry)} cannot be picked: ${node.description || 'it is disabled'}`);
     }
     await click(flow, node);
     await answer(flow, named, entry);
-    if (!findOption(await cards(), named.choice, entry).isChecked) {
+    const tree = await flow.page.tree();
+    const left = cardsOf(tree, named.choice);
+    if (left ? !findOption(left, named.choice, entry).isChecked : entryCard(tree)?.entry !== entry) {
       throw new FlowFailure(`${quoted(entry)} is not picked after the click.`);
     }
   }
@@ -305,24 +385,71 @@ async function spend(flow: Flow, named: Named, values: readonly [string, number]
   }
 }
 
-// "Not assigned" is the first entry of the list of a value.
-async function handOut(flow: Flow, named: Named, values: readonly [string, number][]) {
+// Picks the distribution, such as "2 / 1", that holds the numbers.
+async function distribute(flow: Flow, named: Named, values: readonly [string, number][]): Promise<AxNode> {
   const numbers = values.map(([, value]) => value);
-  let container = await choice(flow, named);
-  values.forEach(([name]) => fieldOf(container, name, named.choice));
-
+  const container = await choice(flow, named);
   const distributions = distributionsOf(container);
   const current = distributions.find(({ radio }) => radio.isChecked);
-  if (distributions.length > 0 && !(current && holds(current.numbers, numbers))) {
-    const fitting = distributions.find((one) => holds(one.numbers, numbers));
-    if (!fitting) {
+  if (distributions.length === 0 || (current && holds(current.numbers, numbers))) {
+    return container;
+  }
+  const fitting = distributions.find((one) => holds(one.numbers, numbers));
+  if (!fitting) {
+    throw new FlowFailure(
+      `No distribution of ${quoted(named.choice)} fits ${numbers.join(', ')}, there are: ${someOf(distributions.map(({ radio }) => radio.name))}.`,
+    );
+  }
+  await click(flow, fitting.radio);
+  // Equal numbers go out at once, one question then asks for all their targets.
+  const names = values.map(([name]) => name);
+  const agreed = flow.agreed.filter((one) => one.choice === named.choice && names.includes(one.option));
+  if (await answer(flow, named, agreed[0]?.option ?? names[0]!)) {
+    flow.agreed = flow.agreed.filter((one) => !agreed.includes(one));
+  }
+  return choice(flow, named);
+}
+
+// A bonus on the tiles has no fields, its buttons stand on the tiles outside of its heading.
+async function handOutBonus(flow: Flow, named: Named, values: readonly [string, number][]) {
+  const container = await distribute(flow, named, values);
+  const origin = originOf(container) ?? named.choice;
+  const buttons = async () => bonusButtons(await flow.page.tree(), origin);
+  const isWanted = ({ value, amount }: BonusButton) =>
+    values.some(([name, wanted]) => name === value && wanted === amount);
+  for (const { node } of (await buttons()).filter((button) => button.node.isPressed && !isWanted(button))) {
+    const extra = (await buttons()).find((button) => button.node.name === node.name && button.node.isPressed);
+    if (extra) {
+      await click(flow, extra.node);
+    }
+  }
+  for (const [name, amount] of values) {
+    const find = async () => (await buttons()).find((button) => button.value === name && button.amount === amount);
+    const button = await find();
+    if (!button) {
       throw new FlowFailure(
-        `No distribution of ${quoted(named.choice)} fits ${numbers.join(', ')}, there are: ${someOf(distributions.map(({ radio }) => radio.name))}.`,
+        `${quoted(named.choice)} has no button for ${amount} on ${quoted(name)}, there are: ${someOf((await buttons()).map(({ node }) => node.name))}.`,
       );
     }
-    await click(flow, fitting.radio);
-    container = await choice(flow, named);
+    if (button.node.isPressed) {
+      continue;
+    }
+    if (button.node.isDisabled) {
+      throw new FlowFailure(`${quoted(name)} cannot take ${amount}: ${button.node.description || 'it is disabled'}`);
+    }
+    await click(flow, button.node);
+    await answer(flow, named, name);
+    if (!(await find())?.node.isPressed) {
+      throw new FlowFailure(`${quoted(name)} did not take ${amount}.`);
+    }
   }
+}
+
+// "Not assigned" is the first entry of the list of a value.
+async function handOut(flow: Flow, named: Named, values: readonly [string, number][]) {
+  let container = await choice(flow, named);
+  values.forEach(([name]) => fieldOf(container, name, named.choice));
+  container = await distribute(flow, named, values);
 
   const fields = withRole(container, 'combobox');
   // Why: a value that the target had before the command was agreed to, clearing it must not ask again.
@@ -356,8 +483,10 @@ async function handOut(flow: Flow, named: Named, values: readonly [string, numbe
 
 async function assign(flow: Flow, { choice: name, from, values }: Extract<FlowCommand, { op: 'assign' }>) {
   const named = { choice: name, from };
-  const isBudget = withRole(await choice(flow, named), 'spinbutton').length > 0;
-  await (isBudget ? spend : handOut)(flow, named, values);
+  const container = await choice(flow, named);
+  const isBudget = withRole(container, 'spinbutton').length > 0;
+  const hasFields = isBudget || withRole(container, 'combobox').length > 0;
+  await (isBudget ? spend : hasFields ? handOut : handOutBonus)(flow, named, values);
   requireAsked(
     flow,
     named,
@@ -385,10 +514,31 @@ async function dice(flow: Flow, { choice: name, from, totals }: Extract<FlowComm
   }
 }
 
+function requireLockedBonus(option: string, buttons: readonly BonusButton[], why: string | undefined): void {
+  if (!buttons.every(({ node }) => node.isDisabled)) {
+    throw new FlowFailure(`${quoted(option)} is not locked.`);
+  }
+  if (why !== undefined && !buttons.some(({ node }) => node.description.includes(collapsed(why)))) {
+    throw new FlowFailure(
+      `${quoted(option)} is locked for another reason: ${buttons[0]!.node.description || 'none is shown'}`,
+    );
+  }
+}
+
 async function locked(flow: Flow, command: Extract<FlowCommand, { op: 'locked' }>) {
   const { choice: name, from, option, why } = command;
+  const card = entryCard(await flow.page.tree());
   let container = await choice(flow, { choice: name, from });
   const field = withRole(container, 'combobox', 'spinbutton').find((node) => node.name === option);
+  if (!field && withRole(container, 'combobox', 'spinbutton').length === 0) {
+    const bonus = bonusButtons(await flow.page.tree(), originOf(container) ?? name).filter(
+      ({ value }) => value === option,
+    );
+    if (bonus.length > 0) {
+      requireLockedBonus(option, bonus, why);
+      return;
+    }
+  }
   if (!field) {
     container = await reveal(flow, () => choice(flow, { choice: name, from }), [option]);
   }
@@ -416,6 +566,10 @@ async function locked(flow: Flow, command: Extract<FlowCommand, { op: 'locked' }
   if (why !== undefined && !node.description.includes(collapsed(why))) {
     throw new FlowFailure(`${quoted(option)} is locked for another reason: ${node.description || 'none is shown'}`);
   }
+  // Why: the rows of the step are not in the page while its picker is open.
+  if (card) {
+    await closePicker(flow, card.entry);
+  }
 }
 
 export async function requireNoDialog(flow: Flow): Promise<void> {
@@ -430,6 +584,7 @@ async function see(flow: Flow, texts: readonly string[], isWanted: boolean) {
     const shown = [mainOf(tree), ...withRole(tree, 'dialog', 'alertdialog')].map(textOf).join(' ');
     return texts.filter((text) => shown.includes(collapsed(text)) !== isWanted);
   };
+  await openRowsUnless(flow, (tree) => isWanted && holding(tree).length === 0);
   await find(
     flow,
     (tree) => (holding(tree).length === 0 ? true : null),
@@ -438,6 +593,9 @@ async function see(flow: Flow, texts: readonly string[], isWanted: boolean) {
 }
 
 async function type(flow: Flow, field: string, text: string) {
+  await openRowsUnless(flow, (tree) =>
+    withRole(mainOf(tree), 'textbox', 'searchbox', 'spinbutton').some((node) => node.name === field),
+  );
   const input = await find(
     flow,
     (tree) => withRole(mainOf(tree), 'textbox', 'searchbox', 'spinbutton').find((node) => node.name === field),
@@ -454,6 +612,7 @@ async function type(flow: Flow, field: string, text: string) {
 const clickable = ['button', 'link', 'tab', 'radio', 'checkbox', 'switch', 'menuitem', 'option', 'combobox'];
 
 async function clickNamed(flow: Flow, name: string) {
+  await openRowsUnless(flow, (tree) => allOf(tree).some((node) => clickable.includes(node.role) && node.name === name));
   const found = await find(
     flow,
     (tree) => {
@@ -530,21 +689,13 @@ async function goTo(flow: Flow, step: string) {
   if (open.step === step) {
     return;
   }
-  // Why: the stepper has a button only for a step that was reached.
   const label = collapsed(open.steps[target]!.label);
   const stepper = withRole(mainOf(await flow.page.tree()), 'listitem').flatMap((item) => withRole(item, 'button'));
-  const reached = stepper.find(({ name }) => name === label || name.startsWith(`${label} `));
-  if (reached) {
-    await click(flow, reached);
-    return;
+  const button = stepper.find(({ name }) => name === label || name.startsWith(`${label} `));
+  if (!button) {
+    throw new FlowFailure(`The step ${quoted(step)} has no button to open it.`);
   }
-  for (let presses = 0; presses < open.steps.length; presses += 1) {
-    await next(flow);
-    if (flow.report?.workflow?.step === step) {
-      return;
-    }
-  }
-  throw new FlowFailure(`The step ${quoted(step)} was not reached.`);
+  await click(flow, button);
 }
 
 async function finish(flow: Flow) {

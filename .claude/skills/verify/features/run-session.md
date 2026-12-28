@@ -7,31 +7,48 @@ reload, and start the session log.
 
 - `session-create` plans a session on the next date of the rhythm.
 - `encounter-build` adds opponents and links the encounter to the session.
+- `encounter-loot` says for a loot item of a row of several opponents whether each has it or only some.
 - `encounter-scenes` links one encounter to several scenes.
 - `scene-run` starts with a scene, goes on to the next one and keeps the path and the live notes.
 - `scene-npcs` shows the NPCs of the running scene and adds one, for this session only or for good.
 - `log-draft` fills a new log with the scenes and the live notes.
 - `fight-run` rolls initiative, starts rounds and records damage.
+- `fight-temporary` gives, changes and removes temporary hit points of a monster and of a character. A lower value is
+  taken only on request, and the character keeps its value on the sheet.
 - `fight-conditions` switches conditions of a monster and of a character, with levels and descriptions.
 - `fight-persist` restores the running fight after a reload.
 - `fight-line-up` chooses who takes part before the fight starts, without a change to the encounter.
 - `fight-late` adds combatants to a running fight, gives them an initiative and removes fighters with undo.
 - `fight-end` marks the encounter as played.
+- `fight-loot` sums up the loot of a fight with its origin, that of defeated opponents first while the fight runs, all of it after the end.
+- `loot-hand-out` rolls the dice in a text for every opponent, checks loot off and gives it to the inventory of a character, with undo.
+- `run-npcs` shows the NPCs of the running scene with the values that the rule plugin puts first, and opens one beside them.
+- `run-characters` shows the characters of the players with hit points and values, and opens a sheet beside them.
+- `session-presence` leaves out a character that is absent from one session (`setSessionCharacterPresence`, MCP
+  `set_session_character_presence`).
+- `run-input` keeps what is typed while another tab or a detail is shown.
+- `scenes-played` marks the scenes of the path when the session counts as played, and `Not played yet` takes that back.
+  The start scene counts until another scene is entered.
+- `played-before` names, while a later session is led, the sessions in which a scene was played.
 
 ## How to get to it (user POV)
 
 - Campaign, `Sessions`, then `New session`, `Without a date` or a date under "Next free dates".
 - Campaign, `Plan`, then `Encounters` in the navigation `Planning`.
 - Dashboard: `Upcoming sessions`. Overview: `Sessions`, or `Open sessions` under "Next steps".
-- Page of the session: `New encounter` and `Add an existing encounter`. A running session: tab `Initiative`.
+- Page of the session: `New encounter` and `Add an existing encounter`. A running session: tab `Encounter`.
 - Command bar: `New session`, `Run session`, `Open session`, `Next turn`.
-- Tab `Initiative`: `Start the fight` and, after the end, `Start again` with the choice of who takes part. In a running fight `Add combatants`,
+- Tab `Encounter`: `Start the fight` and, after the end, `Start again` with the choice of who takes part. In a running fight `Add combatants`,
   `Remove … from the fight` at a fighter and `Remove all: …` at a group.
+- Encounter, `Loot` at a row: `Each` or `Only some`, from two opponents in the row.
+- Tab `Encounter` in a running fight: `Loot` in the bar. After the end the loot stands below `This fight has ended`.
 - `Run session` on the page of the session. An encounter linked to it offers `Run initiative`.
 - A running session, tab `Scene`: `Other scene`, a scene under `Where to`, `Live notes`, and in `NPCs` the field `Add an NPC` with
   `This session` or `Always in this scene`.
+- A running session, tabs `NPCs` and `Characters`: a card opens the NPC or the sheet beside the page, `Here in this session` says who is there.
 - Page of the encounter: `Add a scene` under `Scenes`.
 - Page of the session, region `Session log`, `Write log`.
+- Page of the session: `Mark as played`, `Not played yet`.
 
 ## Driving it with verify.ts
 
@@ -136,6 +153,26 @@ graphql { node(id: "<gcellar>") { ... on Article { name assignedNpcs { name } } 
 answer /"The cellar door",\s+"assignedNpcs": \[\s+\{\s+"name": "Tallow"/
 ```
 
+- **The NPCs beside the scene.** `Tallow` has the stat block of the seed. The card shows its values, a click opens the text and the stat
+  block without leaving the page, and an improvised note that is not saved yet stays.
+
+```steps gm
+fill textbox "Improvised…" "The bell rings"
+click tab "NPCs"
+see h2 "NPCs in The cellar door"
+text listitem "Tallow" /Hit Points\s*13\s*Armor Class/
+click in listitem "Tallow" link "Tallow"
+see in complementary "Tool: Details" h2 "Tallow"
+see in complementary "Tool: Details" h4 "Stat block"
+see h2 "NPCs in The cellar door"
+shot run-npcs
+click tab "Scene"
+see in complementary "Tool: Details" h2 "Tallow"
+value textbox "Improvised…" "The bell rings"
+fill textbox "Improvised…" ""
+click in complementary "Tool: Details" button "Close"
+```
+
 - **Start the fight.**
 
 ```steps gm
@@ -198,6 +235,50 @@ text listitem "Wax Guard 1" /9\s*\/\s*13/
 shot fight
 ```
 
+- **Temporary hit points of a monster.** A lower value asks first. Damage uses the temporary points up before it counts,
+  healing gives none back. The first guard ends at 9 again.
+
+```steps gm
+fill spinbutton "Damage or healing for Wax Guard 1" "5"
+click button "Set temporary hit points of Wax Guard 1"
+text listitem "Wax Guard 1" "+5 temporary"
+fill spinbutton "Damage or healing for Wax Guard 1" "3"
+click button "Set temporary hit points of Wax Guard 1"
+see group "Temporary hit points of Wax Guard 1"
+focused button "Use 5 for Wax Guard 1"
+shot fight-temporary-choice
+click button "Use 3 for Wax Guard 1"
+gone group "Temporary hit points of Wax Guard 1"
+focused spinbutton "Damage or healing for Wax Guard 1"
+text listitem "Wax Guard 1" "+3 temporary"
+settle
+reload
+text listitem "Wax Guard 1" "+3 temporary"
+axe listitem "Wax Guard 1"
+shot fight-temporary
+size 390 844
+unscrolled list "Order of initiative"
+shot fight-temporary-phone
+size 1440 900
+fill spinbutton "Damage or healing for Wax Guard 1" "4"
+click button "Damage Wax Guard 1"
+text listitem "Wax Guard 1" /8\s*\/\s*13/
+gone button "Remove the temporary hit points of Wax Guard 1"
+fill spinbutton "Damage or healing for Wax Guard 1" "2"
+click button "Set temporary hit points of Wax Guard 1"
+fill spinbutton "Damage or healing for Wax Guard 1" "1"
+click button "Heal Wax Guard 1"
+text listitem "Wax Guard 1" /9\s*\/\s*13/
+text listitem "Wax Guard 1" "+2 temporary"
+click button "Remove the temporary hit points of Wax Guard 1"
+gone button "Remove the temporary hit points of Wax Guard 1"
+focused spinbutton "Damage or healing for Wax Guard 1"
+settle
+reload
+text listitem "Wax Guard 1" /9\s*\/\s*13/
+gone button "Remove the temporary hit points of Wax Guard 1"
+```
+
 - **A character in the fight.** A character created after the fight started joins it. What changes in the tracker is on its sheet. It is deleted
   again, so that the campaign has no characters for the journeys after this one.
 
@@ -208,6 +289,10 @@ graphql mutation { startCampaignCharacter(input: { campaignId: "<lamps>" }) { ch
 keep nils startCampaignCharacter character id
 graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<nils>", stepId: "details", state: $state, name: "Nils Tallow" }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"dnd-2024\",\"level\":1,\"values\":{\"str\":10,\"dex\":10,\"con\":10,\"int\":10,\"wis\":10,\"cha\":10},\"choices\":{\"dnd-2024:class:monk#skills\":{\"entries\":[\"dnd-2024:skill:acrobatics\",\"dnd-2024:skill:athletics\"]},\"dnd-2024:class:monk#tool\":{\"entries\":[\"dnd-2024:tool:alchemists-supplies\"]},\"create#languages\":{\"entries\":[\"dnd-2024:language:common-sign-language\",\"dnd-2024:language:draconic\"]},\"dnd-2024:feat:magic-initiate-cleric#cantrips\":{\"entries\":[\"dnd-2024:spell:guidance\",\"dnd-2024:spell:light\"]},\"dnd-2024:feat:magic-initiate-cleric#spellcasting-ability\":{\"options\":[\"int\"]},\"create#ability-method\":{\"options\":[\"roll\"]},\"create#rolled-scores\":{\"rolls\":[12,16,12,10,16,10],\"assign\":{\"str\":12,\"dex\":16,\"con\":12,\"int\":10,\"wis\":16,\"cha\":10}},\"dnd-2024:background:acolyte#ability-scores\":{\"assign\":{\"cha\":2,\"int\":1}},\"dnd-2024:feat:magic-initiate-cleric#level-1-spell\":{\"entries\":[\"dnd-2024:spell:guiding-bolt\"]},\"dnd-2024:class:monk#equipment\":{\"options\":[\"a\"]},\"dnd-2024:background:acolyte#equipment\":{\"options\":[\"b\"]}},\"entries\":[{\"id\":\"dnd-2024:class:monk\"},{\"id\":\"dnd-2024:background:acolyte\"},{\"id\":\"dnd-2024:species:dwarf\"}]}"}
 graphql mutation { completeCharacterWorkflow(input: { id: "<nils>" }) { errors { ... on Error { message } } } }
+answer "\"errors\": null"
+graphql { myCampaigns { name membership { members { userId displayName } } } }
+keep greta myCampaigns "The Dimming Lamps" membership members 0 userId
+graphql mutation { changeCharacterOwner(input: { id: "<nils>", ownerId: "<greta>" }) { errors { ... on Error { message } } } }
 answer "\"errors\": null"
 reload
 click button "Add combatants"
@@ -226,9 +311,17 @@ press "Escape"
 see in list "Conditions of Nils Tallow" button "Details of Prone"
 see in list "Conditions of Nils Tallow" button "Details of Exhaustion 1"
 see in listitem "Wax Guard 2" button "Add a condition"
+fill spinbutton "Damage or healing for Nils Tallow" "5"
+click button "Set temporary hit points of Nils Tallow"
+text list "Fighters of Nils Tallow" "+5 temporary"
 settle
 goto /characters/<nils>
 see h1 "Nils Tallow"
+text region "Hit Points" "+5 temporary"
+fill spinbutton "Amount" "3"
+click button "Set temporary"
+click button ="Use 3"
+text region "Hit Points" "+3 temporary"
 see button "Details of Prone"
 see button "Details of Exhaustion 1"
 click button "Change conditions"
@@ -242,9 +335,30 @@ see h1 "The Dimming Lamps"
 click in navigation "Campaign modes" link "Sessions"
 click first link /Session 1/
 click link "Run session"
-click tab "Initiative"
+click tab "Encounter"
 see in list "Conditions of Nils Tallow" button "Details of Exhaustion 1"
 gone in list "Conditions of Nils Tallow" button "Details of Prone"
+text list "Fighters of Nils Tallow" "+3 temporary"
+shot fight-temporary-character
+click button "Remove the temporary hit points of Nils Tallow"
+gone button "Remove the temporary hit points of Nils Tallow"
+click tab "Characters"
+see h2 "Characters in this session"
+see in listitem "Nils Tallow" progressbar "Hit Points"
+text listitem "Nils Tallow" /Armor Class.*Passive Perception/
+click in listitem "Nils Tallow" link "Nils Tallow"
+see in complementary "Tool: Details" h2 "Nils Tallow"
+shot run-characters
+click in complementary "Tool: Details" button "Close"
+click in toolbar "Here in this session" button "Nils Tallow"
+see text "Nobody is here in this session."
+settle
+reload
+see text "Nobody is here in this session."
+click in toolbar "Here in this session" button "Nils Tallow"
+see link ="Nils Tallow"
+settle
+click tab "Encounter"
 click button "Take Nils Tallow out of the fight"
 see button "Bring Nils Tallow back"
 settle
@@ -295,6 +409,39 @@ answer /"text": "## Scenes\\n\\n- Fog on the pier\\n- The cellar door"/
 answer /"secret": "## Live notes\\n\\nThe miller lied about the keys."/
 ```
 
+- **The scenes of a played session are marked,** and a later session says where they were played. The second session is deleted again and the
+  first one is planned again, so that the journeys after this one find what they expect.
+
+```steps gm
+click button "Mark as played"
+see button "Status: Played"
+graphql { myCampaigns { id name articles { articleId name } } }
+keep gpier myCampaigns "The Dimming Lamps" articles "Fog on the pier" articleId
+graphql { node(id: "<gpier>") { ... on Article { isPlayed } } }
+answer /"isPlayed": true/
+click button "New session"
+see h2 "Session 2"
+click link "Run session"
+see h2 "No scene yet"
+click button "Other scene"
+click option /^Fog on the pier/
+see h2 "Fog on the pier"
+see text ="Played in"
+see link ="Session 1"
+text in region "Where to" button /The cellar door/ "Played in Session 1"
+shot played-before
+click link "Back to the session"
+see h2 "Session 2"
+click button "Delete Session 2"
+gone link /Session 2/
+click first link /Session 1/
+see h2 "Session 1"
+click button "Not played yet"
+see button /^Status: Scheduled/
+graphql { node(id: "<gpier>") { ... on Article { isPlayed } } }
+answer /"isPlayed": false/
+```
+
 - **Choose who fights.** A second encounter has a fixed choice of characters. Nils comes back into the campaign after that, so the choice leaves
   him out, and the start screen says so. He, a second guard and one more guard take part, `Tallow` was added and left out again. The encounter
   stays as it was.
@@ -317,8 +464,8 @@ answer "\"errors\": null"
 click in navigation "Campaign modes" link "Sessions"
 click first link /Session 1/
 click link "Run session"
-click tab "Initiative"
-click button "Encounter"
+click tab "Encounter"
+click button ="Encounter"
 click option "Encounter 2"
 see region "Encounter 2"
 unpressed button /^Nils Tallow/
@@ -418,7 +565,7 @@ see listitem "Wax Guard 3"
 gone listitem "Wax Guard 4"
 ```
 
-- **Clean up.** The second encounter and Nils are deleted again, for the journeys after this one.
+- **End and start again.** The second encounter is deleted again.
 
 ```steps gm
 click button "End fight"
@@ -433,17 +580,169 @@ click in list "Encounters" link /Encounter 2/
 click button "Delete Encounter 2"
 gone in list "Encounters" link /Encounter 2/
 settle
+```
+
+- **Loot for each or only for one.** Every guard has gold to roll, one of the three has an amulet.
+
+```steps gm
+click button "New encounter"
+see h2 "Encounter 2"
+click button "Add opponents and allies"
+click option "Wax Guard"
+fill spinbutton "Number of Wax Guard" "3"
+click button "Loot: Wax Guard"
+see dialog "Loot of Wax Guard"
+fill in dialog "Loot of Wax Guard" combobox "Add loot" "2d6 gold pieces"
+click option "as free text"
+checked in radiogroup "Who has 2d6 gold pieces" radio "Each"
+fill in dialog "Loot of Wax Guard" combobox "Add loot" "Amulet of Health"
+click option /^Amulet of Health/
+click in radiogroup "Who has Amulet of Health" radio "Only some"
+value spinbutton "How many have Amulet of Health" "1"
+axe dialog "Loot of Wax Guard"
+shot loot-editor
+size 320 700
+unscrolled dialog "Loot of Wax Guard"
+size 1440 900
+press "Escape"
+see in list "Loot" text "1 of 3"
+settle
+reload
+see in list "Loot" text "1 of 3"
+graphql { myCampaigns { name encounters { id title } } }
+keep looted myCampaigns "The Dimming Lamps" encounters "Encounter 2" id
+```
+
+- **Loot during the fight.** The first guard falls, so its loot stands first. The view is kept in the address.
+
+```steps gm
+click in navigation "Campaign modes" link "Sessions"
+click first link /Session 1/
+click link "Run session"
+click tab "Encounter"
+click button ="Encounter"
+click option "Encounter 2"
+click button "Start the fight"
+see listitem "Wax Guard 3"
+click button ="Loot"
+url "loot=shown"
+gone list "From defeated opponents"
+see in list "Still carried" listitem "Amulet of Health"
+fill spinbutton "Damage or healing for Wax Guard 1" "13"
+click button "Damage Wax Guard 1"
+text in list "From defeated opponents" listitem "2d6 gold pieces" "Wax Guard 1"
+see in list "From defeated opponents" listitem "Amulet of Health"
+text in list "Still carried" listitem "2d6 gold pieces" "Wax Guard 2, 3"
+gone in list "Still carried" listitem "Amulet of Health"
+above list "From defeated opponents" list "Still carried"
+settle
+reload
+see in list "From defeated opponents" listitem "Amulet of Health"
+axe region ="Loot"
+shot loot-in-fight
+size 320 700
+unscrolled region ="Loot"
+size 1440 900
+```
+
+- **Roll and hand out.** The whole loot after the fight. The dice are rolled for each guard and the sum is kept. The gold becomes one item of
+  Nils, `Undo` takes the amulet out again, and what is given stays after a reload.
+
+```steps gm
+click button "End fight"
+see h2 "This fight has ended"
+text in list "Loot of this fight" listitem "2d6 gold pieces" "Wax Guard 1, 2, 3"
+see region ="Loot"
+see in region ="Loot" text "0 of 4 handed out"
+click button "Roll 2d6 gold pieces: 3"
+text in listitem "2d6 gold pieces" status /\d+ gold pieces/
+settle
+reload
+text in listitem "2d6 gold pieces" status /\d+ gold pieces/
+click button "Give 2d6 gold pieces"
+click in dialog "Give 2d6 gold pieces to a character" button "Nils Tallow"
+see in listitem "2d6 gold pieces" text /^Given to Nils Tallow: \d+ gold pieces$/
+checked checkbox "2d6 gold pieces handed out"
+focused checkbox "2d6 gold pieces handed out"
+click button "Give Amulet of Health"
+click in dialog "Give Amulet of Health to a character" button "Nils Tallow"
+see text ="Nils Tallow received Amulet of Health"
+click last button ="Undo"
+unchecked checkbox "Amulet of Health handed out"
+settle
+graphql { character(id: "<nils>") { play } }
+answer "gold pieces"
+lacks "amulet-of-health"
+click checkbox "Amulet of Health handed out"
+see in listitem "Amulet of Health" text "Handed out: 1"
+see in region ="Loot" text "4 of 4 handed out"
+click checkbox "Amulet of Health handed out"
+unchecked checkbox "Amulet of Health handed out"
+click button "Give Amulet of Health"
+click in dialog "Give Amulet of Health to a character" button "Nils Tallow"
+see text ="Nils Tallow received Amulet of Health"
+settle
+reload
+see in listitem "Amulet of Health" text "Given to Nils Tallow: 1"
+see in region ="Loot" text "4 of 4 handed out"
+axe region ="Loot"
+shot loot-handed-out
+size 320 700
+unscrolled region ="Loot"
+touch on
+tappable checkbox "Amulet of Health handed out"
+touch off
+size 1440 900
+```
+
+- **Stored.** The items are on the sheet, and the encounter is as it was prepared.
+
+```steps gm
+goto /characters/<nils>
+see h1 "Nils Tallow"
+click tab "Inventory"
+see button "Remove Amulet of Health"
+see button /^Remove \d+ gold pieces$/
+shot loot-on-sheet
+graphql { character(id: "<nils>") { play } }
+answer "amulet-of-health"
+answer /\d+ gold pieces/
+graphql { encounter(id: "<looted>") { combatants { name quantity loot { entryId text carriers } } } }
+answer /"quantity": 3/
+answer /"text": "2d6 gold pieces",\s+"carriers": null/
+answer /amulet-of-health",\s+"text": null,\s+"carriers": 1/
+```
+
+- **Nobody else** gets the run or the loot. What a player of the campaign gets is in [Prepare a session](prepare-session.md).
+
+```steps player
+graphql { encounter(id: "<looted>") { combatants { loot { text } } } }
+answer /"encounter": null/
+graphql { mySessions { title run { fights { lootMarks { text rolls } } } } }
+lacks "gold pieces"
+```
+
+- **Clean up.** The encounter and Nils are deleted again, for the journeys after this one.
+
+```steps gm
+goto /campaigns/<lamps>/encounters/<looted>
+see h2 "Encounter 2"
+click button "Delete Encounter 2"
+gone in list "Encounters" link /Encounter 2/
+settle
 graphql mutation { deleteCharacter(input: { id: "<nils>" }) { errors { ... on Error { message } } } }
 answer "\"errors\": null"
 ```
 
 ## Gotchas
 
+- Only a character with a player is on the tab `Characters`, so `gm` becomes the player of `Nils Tallow`.
 - `Tallow` stays an NPC of `The cellar door` after this journey.
-- Not driven: stepping back, an improvised note on the path, healing and reopening a fight.
+- Not driven: stepping back, an improvised note on the path and reopening a fight.
 - The editors of the notes and of the log are no input fields: check them with `text`, not `value`.
 - The difficulty says `Not rated` because no finished character belongs to the campaign. That is no error.
 - All fighters of one group share an initiative, so with one group every `Next turn` starts a new round.
+- The dice of the loot are random. Assert that there is a number, never which one.
 - Initiative is random. Assert that there is a number, never which one.
 - The tracker shows a change at once and stores the changes one after the other. A reload within that moment loses the last one, so `reload`
   waits for the requests first.

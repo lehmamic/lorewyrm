@@ -24,12 +24,13 @@ import { ArticleStatusFilter, matchesStatusFilter, statusFilterParameter } from 
 import { applyOrder, filterTree, moveAmongSiblings } from '../../articles/article-tree';
 import { ArticleTreePanel } from '../../articles/article-tree-panel';
 import { NewArticleDialog } from '../../articles/new-article-dialog';
+import { withoutPlayed } from '../../articles/played-scenes';
 import { useArticleItems } from '../../articles/use-article-items';
 import { useReorderArticlesMutation } from '../../articles/use-reorder-articles-mutation';
 import { useSceneLinks } from '../../articles/use-scene-links';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { useRefreshLinks } from '../../links/link-index-context';
-import { withSearch } from '../../routing/app-path';
+import { PlayedFilter, playedSchema } from '../../played/played-filter';
 import { type UrlSchema, urlSearchOf, useUrlState } from '../../routing/url-state';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { articlesWorkspace_sceneLinks$key } from './__generated__/articlesWorkspace_sceneLinks.graphql';
@@ -43,7 +44,10 @@ const sceneLinksFragment = graphql`
   }
 `;
 
-const treeSchema: UrlSchema<{ status: ArticleStatusFilter }> = { status: statusFilterParameter };
+const treeSchema: UrlSchema<{ played: PlayedFilter; status: ArticleStatusFilter }> = {
+  ...playedSchema,
+  status: statusFilterParameter,
+};
 
 export type ArticlesWorkspaceProps = {
   scope: ArticleScope;
@@ -56,8 +60,8 @@ export type ArticlesWorkspaceProps = {
   isStoryline?: boolean;
   canEdit: boolean;
   activeArticleId: string | null;
-  articlePath: (id: string) => string;
-  listPath: string;
+  articlePath: (id: string, search: string) => string;
+  listPath: (search: string) => string;
   pathOf: ArticlePathOf;
   fetchKey: number;
   onChanged: () => void;
@@ -79,8 +83,8 @@ export function ArticlesWorkspace({
   isStoryline = false,
   canEdit,
   activeArticleId,
-  articlePath,
-  listPath,
+  articlePath: articlePathWith,
+  listPath: listPathWith,
   pathOf,
   fetchKey,
   onChanged: onArticlesChanged,
@@ -108,17 +112,30 @@ export function ArticlesWorkspace({
   const treeArticles = useMemo(() => (treeOf ? treeOf(articles) : articles), [articles, treeOf]);
   const treeIds = useMemo(() => new Set(treeArticles.map((article) => article.id)), [treeArticles]);
   const [urlState, changeUrlState] = useUrlState(treeSchema);
+  const hidesPlayed = urlState.played === PlayedFilter.Hide;
   const statusFilter = canEdit ? urlState.status : ArticleStatusFilter.All;
-  const search = urlSearchOf(treeSchema, { status: statusFilter });
-  const filteredPath = useCallback((id: string) => withSearch(articlePath(id), search), [articlePath, search]);
+  const hasPlayable = canEdit && treeArticles.some((article) => article.isPlayed !== null);
   const shown = useMemo(
-    () => filterTree(treeArticles, (article) => matchesStatusFilter(article.status, statusFilter)),
-    [statusFilter, treeArticles],
+    () =>
+      filterTree(hasPlayable && hidesPlayed ? withoutPlayed(treeArticles) : treeArticles, (article) =>
+        matchesStatusFilter(article.status, statusFilter),
+      ),
+    [hasPlayable, hidesPlayed, statusFilter, treeArticles],
   );
   const shownIds = useMemo(() => new Set(shown.articles.map((article) => article.id)), [shown]);
+  const search = urlSearchOf(treeSchema, { played: urlState.played, status: statusFilter });
+  const articlePath = useCallback((id: string) => articlePathWith(id, search), [articlePathWith, search]);
+  const listPath = listPathWith(search);
+  const noMatchText = () => {
+    if (statusFilter !== ArticleStatusFilter.All) {
+      return t`No article matches.`;
+    }
+
+    return isStoryline ? t`Every plot has been played.` : t`Everything here has been played.`;
+  };
   const treePathOf = useCallback<ArticlePathOf>(
-    (target) => (treeIds.has(target.id) && !isCampaignNpc(target) ? filteredPath(target.id) : pathOf(target)),
-    [filteredPath, pathOf, treeIds],
+    (target) => (treeIds.has(target.id) && !isCampaignNpc(target) ? articlePath(target.id) : pathOf(target)),
+    [articlePath, pathOf, treeIds],
   );
   const candidates = useMemo(() => [...articles, ...references], [articles, references]);
 
@@ -154,15 +171,32 @@ export function ArticlesWorkspace({
         <ArticleTreePanel
           label={title}
           articles={shown.articles}
+          allArticles={articles}
           mutedIds={shown.mutedIds}
-          hasArticles={treeArticles.length > 0}
-          statusFilter={statusFilter}
+          statusFilter={canEdit && treeArticles.length > 0 ? statusFilter : null}
           onStatusFilterChange={(status) => changeUrlState({ status })}
+          playedFilter={
+            hasPlayable
+              ? {
+                  hidesPlayed,
+                  onChange: (hides) => changeUrlState({ played: hides ? PlayedFilter.Hide : PlayedFilter.Show }),
+                }
+              : null
+          }
+          noMatch={
+            treeArticles.length > 0
+              ? {
+                  text: noMatchText(),
+                  showAllLabel: isStoryline ? t`Show all plots` : t`Show all articles`,
+                  onShowAll: () => changeUrlState({ played: PlayedFilter.Show, status: ArticleStatusFilter.All }),
+                }
+              : null
+          }
           activeId={activeArticleId}
           canEdit={canEdit}
           onSelect={(id) => {
             const article = treeArticles.find((candidate) => candidate.id === id);
-            void navigate((article && treePathOf(article)) ?? filteredPath(id));
+            void navigate((article && treePathOf(article)) ?? articlePath(id));
           }}
           onMove={move}
           newLabel={isStoryline ? t`New plot` : t`New article`}
@@ -181,7 +215,7 @@ export function ArticlesWorkspace({
               candidates={candidates}
               scenes={canEdit ? scenes : undefined}
               pathOf={treePathOf}
-              listPath={withSearch(listPath, search)}
+              listPath={listPath}
               onChanged={onChanged}
               onCreateChild={(parentId, category) => setNewArticle({ parentId, category })}
             />
@@ -222,8 +256,9 @@ export function ArticlesWorkspace({
           onCreated={(article) => {
             setNewArticle(null);
             onChanged();
+            const unfilteredSearch = urlSearchOf(treeSchema, { ...urlState, status: ArticleStatusFilter.All });
             const isInTree = !treeOf || treeOf([...articles, article]).some(({ id }) => id === article.id);
-            void navigate((isInTree ? articlePath(article.id) : pathOf(article)) ?? listPath);
+            void navigate((isInTree ? articlePathWith(article.id, unfilteredSearch) : pathOf(article)) ?? listPath);
           }}
         />
       )}

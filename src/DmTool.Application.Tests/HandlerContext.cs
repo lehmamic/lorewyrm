@@ -127,7 +127,7 @@ internal sealed class HandlerContext
     public ContentPackWriteLock WriteLock { get; } = new();
 
     public ContentPackRetirements ContentPackRetirements =>
-        new(Compendium, BookContent, ContentPacks, RuleSystems, WriteLock, ContentPackImporter, MigrationRuns, Clock);
+        new(Compendium, BookContent, ContentPacks, RuleSystems, RulePluginSelection, WriteLock, ContentPackImporter, MigrationRuns, Clock);
 
     public PluginCompendium PluginCompendium => new(ContentPackImporter);
 
@@ -141,6 +141,8 @@ internal sealed class HandlerContext
     public FacetCatalog FacetCatalog => new(ContentPacks, RulePluginSelection);
 
     public RarityCatalog RarityCatalog => new(RulePluginSelection, Campaigns);
+
+    public EntryListOrderCatalog EntryListOrderCatalog => new(RulePluginSelection, Campaigns);
 
     public GetCompendiumFiltersQueryHandler FiltersHandler =>
         new(Compendium, SourceAccess, FacetCatalog, CompendiumEntryLookup, Campaigns, RulePluginSelection);

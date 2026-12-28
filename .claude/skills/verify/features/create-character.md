@@ -8,10 +8,19 @@ A player builds a D&D character step by step with the free rules. The rule plugi
 - `character-head` shows the name and what is chosen in every step, `Change name and picture` leads back.
 - `character-save-close` saves the draft in any step and closes, `Continue <name>` opens it where it stopped.
 - `character-values` calculates hit points and armor class from the choices.
-- `character-open-points` names a step that misses a choice.
+- `character-open-points` counts in the step bar how many choices each step still has open and names them.
+- `character-choice-rows` shows each choice in the row of what grants it, open while something is to choose.
+- `character-change-entry` shows the selected class, species or background as a card. `Change <name>` brings the cards back, and a choice made before returns with its entry.
+- `character-packages` shows the starting packages of class and background as cards with their contents, and adds up the coins. A choice
+  of a package that another choice answers says that it is made elsewhere.
+- `character-overview` names every step with open choices and leads there, shows what is received from where, and finishes. For a
+  finished character it lists only what is new. While something is open its button is `Save draft`. Until the checks of the last change are
+  through it is `Finish`, which checks again.
 - `character-finish` turns the draft into a sheet that is kept.
 - `character-entry-card` explains the name of an entry with a hover card, in the flow and on the sheet of a character without a campaign.
 - `character-entry-details` opens the details with a click on the name, and the flow keeps its input.
+- A choice of entries stands under the groups of the rule system, in its order, with the facts of each entry. The journey is
+  `actions-and-choices`.
 
 ## How to get to it (user POV)
 
@@ -81,11 +90,34 @@ see h2 "Class"
 ```steps player
 touch on
 size 390 844
-tappable button "More about it: Bard"
+tappable first button ="Weapon Mastery"
+click first button ="Weapon Mastery"
 tappable button "More about it: Flail"
+click button ="Fighting Style"
 tappable button "More about it: Defense"
+click button "Change Fighter"
+tappable button "More about it: Bard"
+tappable button "Keep Fighter"
+click button "Keep Fighter"
 size 1440 900
 touch off
+```
+
+- **Another class and back.** The choices of the fighter are there again.
+
+```steps player
+click button "Change Fighter"
+gone group "Features and choices"
+click radio "Bard"
+see region "Bard"
+click button "Change Bard"
+click radio "Fighter"
+see region "Fighter"
+see button ="Fighting Style"
+settle
+click first button ="Weapon Mastery"
+checked checkbox /^Flail/
+shot choices-restored
 ```
 
 - **Background.** Leaving a choice open marks the step.
@@ -99,7 +131,7 @@ axe main
 shot chosen-option
 click button "Next"
 see h2 "Origin: Species"
-see in list "Steps" button "Origin: Background open points"
+see in list "Steps" button /^Origin: Background \d+ open$/
 click in list "Steps" button /Background/
 see h2 "Origin: Background"
 see first text "Ability Scores: make your choice."
@@ -132,6 +164,8 @@ click in group "Standard array" combobox "Wisdom"
 click option ="12"
 click in group "Standard array" combobox "Charisma"
 click option ="10"
+text in group "Standard array" group "Strength" "Score 17 = 15 + 2 Soldier"
+text in group "Standard array" group "Constitution" "Score 15 = 14 + 1 Soldier"
 click button "Next"
 ```
 
@@ -160,9 +194,19 @@ click in dialog "Details" button ="Close"
 gone dialog "Details"
 size 1440 900
 touch off
+see h3 "Fighter"
+see h3 "Soldier"
+description first radio "Package A" /Chain Mail.*4 GP/
 click first radio "Package A"
 click radio "50 GP"
-text complementary "Your character" /Armor Class\s*17/
+see text /^Starting money: 54 GP \(Fighter 4 GP, Soldier 50 GP\)$/
+text complementary "What you already have" /Armor Class\s*17/
+axe main
+shot packages
+size 390 844
+unscrolled main
+shot packages-phone
+size 1440 900
 click button "Next"
 ```
 
@@ -172,6 +216,9 @@ click button "Next"
 see h2 "Details"
 click button "Next"
 see h2 "Review"
+see text "Everything is chosen"
+text region "What you receive" "Starting money: 54 GP"
+text region "What you receive" /Chain Mail\s*from Fighter/
 shot review
 click first button ="Soldier"
 see in complementary "Tool: Details" h2 "Soldier"
@@ -224,6 +271,8 @@ answer /"Bruna Wick",\s+"draft": null/
 - In a list of options the name is the label of the control: a click on it chooses. `More about it: <name>` shows the whole text in the card,
   with `Details of <name>` under it.
 - A list of 13 options or more has a search, and once it is complete it shows only what is chosen until `Change selection`.
+- On the steps `Class`, `Background` and `Species` the cards are gone once one is chosen, until `Change <name>`.
+- A row is open when it was shown with something to choose. Else its button opens it.
 
 - Not driven: continuing a draft and `Change choices` on a finished character. `create-spellcaster` drives the step `Spells`.
 - The step `Equipment` has two choices called `Package A`: the first is the class, the second the background.

@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
-import { Dices, Flag, Play, SkipForward } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { Dices, Flag, Gem, Play, SkipForward } from 'lucide-react';
+import { type ReactNode, useId, useRef, useState } from 'react';
 
 import { Button, ButtonVariant, Switch, Text, TextColor } from '@lorewyrm/design-system';
 
@@ -46,10 +46,25 @@ type RunningFightProps = {
   party: readonly LineUpCharacter[];
   sources: LineUpSources;
   referenceOf: (fighter: Fighter) => EntryRef | null;
+  isLootShown: boolean;
+  onShowLoot: (isShown: boolean) => void;
+  renderLoot: (id: string) => ReactNode;
 };
 
-export function RunningFight({ sessionId, encounter, state, rules, party, sources, referenceOf }: RunningFightProps) {
+export function RunningFight({
+  sessionId,
+  encounter,
+  state,
+  rules,
+  party,
+  sources,
+  referenceOf,
+  isLootShown,
+  onShowLoot,
+  renderLoot,
+}: RunningFightProps) {
   const { t } = useLingui();
+  const lootId = useId();
   const { fight, change, isSaving } = state;
   const statusRef = useRef<HTMLParagraphElement>(null);
   const { characterName } = useCharacterLabels();
@@ -134,6 +149,14 @@ export function RunningFight({ sessionId, encounter, state, rules, party, source
               </Button>
             </>
           )}
+          <Button
+            iconStart={<Gem aria-hidden />}
+            aria-expanded={isLootShown}
+            aria-controls={isLootShown ? lootId : undefined}
+            onClick={() => onShowLoot(!isLootShown)}
+          >
+            {t`Loot`}
+          </Button>
           <AddCombatantsDialog
             sessionId={sessionId}
             encounterId={encounter.id}
@@ -169,6 +192,7 @@ export function RunningFight({ sessionId, encounter, state, rules, party, source
           )}
         </FightActions>
       </FightBar>
+      {isLootShown && renderLoot(lootId)}
       {round === 0 && absent && <Text color={TextColor.Muted}>{t`Not in this fight: ${absent}`}</Text>}
       {groups.length === 0 && <Text color={TextColor.Muted}>{t`Nobody is in this fight any more.`}</Text>}
       <GroupList aria-label={t`Order of initiative`}>

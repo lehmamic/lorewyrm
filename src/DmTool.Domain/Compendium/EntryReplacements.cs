@@ -1,11 +1,7 @@
-using System.Text.RegularExpressions;
-
 namespace DmTool.Domain.Compendium;
 
-public sealed partial class EntryReplacements
+public sealed class EntryReplacements
 {
-    private const char ChoiceSeparator = '#';
-
     private readonly Dictionary<string, CompendiumEntryId> _targets;
     private readonly ILookup<CompendiumEntryId, string> _sources;
 
@@ -72,18 +68,13 @@ public sealed partial class EntryReplacements
 
     public string InId(string value)
     {
-        var separator = value.IndexOf(ChoiceSeparator, StringComparison.Ordinal);
-        var id = separator < 0 ? value : value[..separator];
+        var id = EntryReferenceSyntax.IdOf(value);
         return _targets.TryGetValue(id, out var target) ? target.Value + value[id.Length..] : value;
     }
 
     public string InMarkdown(string text) =>
         IsEmpty
             ? text
-            : EntryLinkTarget().Replace(
-                text,
-                match => _targets.TryGetValue(match.Groups["id"].Value, out var target) ? $"entry:{target.Value}" : match.Value);
-
-    [GeneratedRegex(@"(?<=\]\(\s*<?|\]:[ \t]*<?|<)entry:(?<id>[^)\s>]+)")]
-    private static partial Regex EntryLinkTarget();
+            : EntryReferenceSyntax.RewriteLinks(
+                text, id => _targets.TryGetValue(id, out var target) ? target.Value : null);
 }

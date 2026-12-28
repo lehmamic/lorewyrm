@@ -10,6 +10,7 @@ import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useDice } from '../dice-context';
+import { isShownBelow } from '../fixed-owned';
 import { OptionPicker } from '../option-picker';
 import { lockedReasonOf, optionView } from '../option-view';
 import { OwnedList } from '../owned-list';
@@ -20,7 +21,7 @@ import type { ChoiceProps } from './choice-props';
 import { fixedOptionText } from './fixed-option-text';
 
 export function TableChoice(props: ChoiceProps<'table'>) {
-  const { choice, choiceKey, selection, state, owned, pack, sheet, startsOpen, dispatch } = props;
+  const { choice, choiceKey, selection, state, owned, shownBelow, pack, sheet, startsOpen, dispatch } = props;
   const { t } = useLingui();
   const localize = useLocalize();
   const find = useFindEntry(pack);
@@ -100,7 +101,11 @@ export function TableChoice(props: ChoiceProps<'table'>) {
         </Button>
         <ChoiceHint role="status">{statusText()}</ChoiceHint>
       </ChoiceActions>
-      <OwnedList owned={owned.filter(({ id }) => !listed.some((o) => o.id === id))} pack={pack} sheet={sheet} />
+      <OwnedList
+        owned={owned.filter((one) => !isShownBelow(one, shownBelow) && !listed.some(({ id }) => id === one.id))}
+        pack={pack}
+        sheet={sheet}
+      />
       {choice.allowPick && (
         <>
           <ChoiceHint>{t`Or pick a result`}</ChoiceHint>

@@ -28,6 +28,7 @@ import { OptionMore } from './option-more';
 import { PickerRoot, PickerStatus } from './option-picker.styled';
 import { CardSections } from './option-row.styled';
 import { lockedReasonOf, type OptionOrigin } from './option-view';
+import { RecommendedMark } from './recommended-mark';
 import type { StepOption } from './step-option';
 import { useOptionConfirmation } from './use-option-confirmation';
 
@@ -42,7 +43,10 @@ type OptionPickerProps = {
   pack: PluginPack;
   optional?: boolean;
   startsOpen?: boolean;
+  // The list closes with a pick: the arrow keys must not pick, and it never collapses to the picked one.
+  closesOnPick?: boolean;
   extra?: (option: StepOption) => ReactNode;
+  isWide?: (option: StepOption) => boolean;
   onChange: (ids: string[]) => void;
 };
 
@@ -50,8 +54,8 @@ function Source({ owned: { origin, originEntryId } }: { owned: OptionOrigin }) {
   return originEntryId ? <EntryName entryId={originEntryId}>{origin}</EntryName> : <PluginText>{origin}</PluginText>;
 }
 
-function cardOf(option: StepOption, isPicked: boolean, addedBy: ReactNode) {
-  const { label, entryId, facts, description, owned, status, roll } = option;
+function cardOf(option: StepOption, isPicked: boolean, addedBy: ReactNode, pack: PluginPack) {
+  const { label, entryId, facts, description, owned, status, roll, recommended } = option;
   const source = addedBy ?? (owned && <Source owned={owned} />);
   const isTaken = status.kind === 'taken';
   return {
@@ -62,7 +66,13 @@ function cardOf(option: StepOption, isPicked: boolean, addedBy: ReactNode) {
     ) : (
       label
     ),
-    badge: roll?.proficiency ? <OptionBonus option={option} /> : undefined,
+    badge:
+      recommended || roll?.proficiency ? (
+        <>
+          {recommended && <RecommendedMark pack={pack} from={recommended.from} />}
+          {roll?.proficiency && <OptionBonus option={option} />}
+        </>
+      ) : undefined,
     facts: facts && (
       <PluginText self={entryId} isTermList>
         {facts}
@@ -90,7 +100,9 @@ export function OptionPicker({
   pack,
   optional = false,
   startsOpen = false,
+  closesOnPick = false,
   extra,
+  isWide,
   onChange,
 }: OptionPickerProps) {
   const { t } = useLingui();
@@ -105,10 +117,12 @@ export function OptionPicker({
   const isLong = options.length >= longFrom;
   const chosen = picked.length;
   const isComplete = count !== null && chosen >= Math.max(count.max, 1);
-  const isCollapsible = isLong && isComplete && picked.every((id) => options.some((option) => option.id === id));
+  const isCollapsible =
+    !closesOnPick && isLong && isComplete && picked.every((id) => options.some((option) => option.id === id));
   const isCollapsed = isCollapsible && !isReopened;
   const term = isCollapsed || !isLong ? '' : search.trim().toLowerCase();
-  const matches = (option: StepOption) => `${option.label} ${option.facts ?? ''}`.toLowerCase().includes(term);
+  const matches = (option: StepOption) =>
+    `${option.label} ${option.facts ?? ''} ${option.group?.label ?? ''}`.toLowerCase().includes(term);
   const isShown = (option: StepOption) => (isCollapsed ? picked.includes(option.id) : matches(option));
   const offered = options.filter(({ status }) => status.kind !== 'unavailable');
   const closed = options.filter(({ status }) => status.kind === 'unavailable');
@@ -155,9 +169,16 @@ export function OptionPicker({
         {added}
       </>
     );
-    const shared = { ...cardOf(option, isPicked, addedBy(option)), footer, isWide: isOpen };
+    const shared = { ...cardOf(option, isPicked, addedBy(option), pack), footer, isWide: isOpen || isWide?.(option) };
     if (isSingle) {
-      return <ChoiceCard key={option.id} value={option.id} choosesOnFocus={!option.confirm && !isLong} {...shared} />;
+      return (
+        <ChoiceCard
+          key={option.id}
+          value={option.id}
+          choosesOnFocus={!closesOnPick && !option.confirm && !isLong}
+          {...shared}
+        />
+      );
     }
     const isFull = count !== null && chosen >= count.max;
     return (

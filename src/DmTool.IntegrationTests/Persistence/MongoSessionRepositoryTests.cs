@@ -1,10 +1,12 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
+using DmTool.Domain.Statblocks;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using DmTool.Infrastructure.Persistence.Notifications;
@@ -84,7 +86,7 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
             fighters[1].Id,
             [
                 .. fighters.Select(fighter => new FighterState(
-                    fighter.Id, 12, 18, 3, [new FighterCondition(CompendiumEntryId.From("dnd-2024:rule:prone"), 1)], false)),
+                    fighter.Id, 12, 18, 3, [new FighterCondition(CompendiumEntryId.From("dnd-2024:rule:prone"), 1)], false, 5)),
             ],
             [],
             Now);
@@ -97,6 +99,28 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
         Assert.Equal("The baron lies", loaded.Notes);
         Assert.Equivalent(session.Run.Value.Fights, loaded.Fights, strict: true);
         Assert.Equal((fighters[0].Id, 3), (Assert.Single(loaded.Fights[0].Removed).Id, loaded.Fights[0].Removed[0].Damage));
+        Assert.Equal(5, loaded.Fights[0].Fighters[0].TemporaryHitPoints);
+    }
+
+    [Fact]
+    public async Task ReadsAFighterStoredWithoutTemporaryHitPoints()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoSessionRepository(database);
+        var session = Create(CampaignId.New());
+        var goblins = new Combatant(
+            CombatantId.New(), "Goblin", CombatantSource.OfStatblock(StatblockId.New()), CombatantSide.Enemy, 1, []);
+        session.StartFight(EncounterId.New(), [Contender.Of(goblins, null, FighterValues.Unknown)], Now);
+        await repository.AddAsync(session, Token);
+        var sessions = database.GetCollection<BsonDocument>(SessionDocument.CollectionName);
+        var stored = await sessions.Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(Token);
+        Assert.True(stored["run"]["fights"][0]["fighters"][0].AsBsonDocument.Contains("temporaryHitPoints"));
+        stored["run"]["fights"][0]["fighters"][0].AsBsonDocument.Remove("temporaryHitPoints");
+        await sessions.ReplaceOneAsync(Builders<BsonDocument>.Filter.Empty, stored, cancellationToken: Token);
+
+        var fighter = (await repository.FindByIdAsync(session.Id, Token))!.Run.Value.Fights[0].Fighters[0];
+
+        Assert.Equal(0, fighter.TemporaryHitPoints);
     }
 
     [Fact]
@@ -122,6 +146,40 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
     }
 
     [Fact]
+    public async Task StoresLootMarksAndReadsAFightStoredWithoutThem()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoSessionRepository(database);
+        var campaignId = CampaignId.New();
+        var session = Create(campaignId);
+        var encounterId = EncounterId.New();
+        session.StartFight(
+            encounterId, [Contender.Of(CharacterFactory.InCampaign(campaignId, "Mira"), FighterValues.Unknown)], Now);
+        var fighter = session.Run.Value.Fights[0].Fighters[0].Id;
+        session.MarkLoot(
+            encounterId,
+            [
+                new LootMark(fighter, LootItem.OfText("2d6 gold"), 1, [-3, 12], isHandedOut: false, null),
+                new LootMark(
+                    fighter, LootItem.OfEntry(CompendiumEntryId.From("dnd-2024:item:rope")), 2, [], isHandedOut: true,
+                    CharacterId.New()),
+            ],
+            Now);
+        await repository.AddAsync(session, Token);
+
+        var loaded = (await repository.FindByIdAsync(session.Id, Token))!.Run.Value.Fights[0];
+        Assert.Equivalent(session.Run.Value.Fights[0].LootMarks, loaded.LootMarks, strict: true);
+
+        var sessions = database.GetCollection<BsonDocument>(SessionDocument.CollectionName);
+        var stored = await sessions.Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(Token);
+        Assert.True(stored["run"]["fights"][0].AsBsonDocument.Contains("lootMarks"));
+        stored["run"]["fights"][0].AsBsonDocument.Remove("lootMarks");
+        await sessions.ReplaceOneAsync(Builders<BsonDocument>.Filter.Empty, stored, cancellationToken: Token);
+
+        Assert.Empty((await repository.FindByIdAsync(session.Id, Token))!.Run.Value.Fights[0].LootMarks);
+    }
+
+    [Fact]
     public async Task StoresAddedNpcsAndReadsARunWithoutThem()
     {
         var database = mongo.NewDatabase();
@@ -137,6 +195,24 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
             .UpdateManyAsync(new BsonDocument(), new BsonDocument("$unset", new BsonDocument("run.npcs", 1)), cancellationToken: Token);
 
         Assert.Empty((await repository.FindByIdAsync(session.Id, Token))!.Run.Value.Npcs);
+    }
+
+    [Fact]
+    public async Task StoresAbsentCharactersAndReadsARunWithoutThem()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoSessionRepository(database);
+        var session = Create(CampaignId.New());
+        var character = CharacterId.New();
+        session.SetCharacterPresence(character, isPresent: false, Now);
+        await repository.AddAsync(session, Token);
+
+        Assert.Equal([character], (await repository.FindByIdAsync(session.Id, Token))!.Run.Value.AbsentCharacterIds);
+
+        await database.GetCollection<BsonDocument>(SessionDocument.CollectionName).UpdateManyAsync(
+            new BsonDocument(), new BsonDocument("$unset", new BsonDocument("run.absentCharacterIds", 1)), cancellationToken: Token);
+
+        Assert.Empty((await repository.FindByIdAsync(session.Id, Token))!.Run.Value.AbsentCharacterIds);
     }
 
     [Fact]
@@ -225,6 +301,31 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
 
         await Assert.ThrowsAsync<ConcurrentChangeException>(() => repository.UpdateAsync(stale, Token));
         Assert.Equal("First", (await repository.FindByIdAsync(session.Id, Token))!.Title);
+    }
+
+    [Fact]
+    public async Task ListsTheHeadsOfThePlayedSessionsOfACampaign()
+    {
+        var repository = await CreateAsync();
+        var campaign = CampaignId.New();
+        var played = Play(Create(campaign));
+        var deleted = Play(Create(campaign));
+        deleted.Delete(Now);
+        foreach (var session in new[] { played, deleted, Create(campaign), Play(Create(CampaignId.New())) })
+        {
+            await repository.AddAsync(session, Token);
+        }
+
+        Assert.Equal(
+            [new PlayedSession(played.Id, "Session 1", Friday, Now)],
+            await repository.ListPlayedAsync(campaign, Token));
+    }
+
+    private static Session Play(Session session)
+    {
+        session.Schedule(Friday, Now);
+        session.MarkPlayed(Now);
+        return session;
     }
 
     [Fact]

@@ -1,10 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
 import { CloudOff, ScrollText } from 'lucide-react';
+import { useMemo } from 'react';
 
 import { MarkdownView, PrintPaper, Spinner } from '@lorewyrm/design-system';
 import type { CharacterDraft } from '@lorewyrm/plugin-api';
 
 import { useIsLocked } from '../../character-sheet/features/list-picks';
+import { packOfSheet } from '../../character-sheet/preview-sections';
 import { usedEntries } from '../../character-sheet/sheet-content';
 import { type CharacterSheetData, useCharacterSheet } from '../../character-sheet/use-character-sheet';
 import { useRechargeText } from '../../character-sheet/use-recharge-text';
@@ -31,7 +33,8 @@ type PrintCharacterSheetProps = LoadedRules & {
   stored: CharacterSheetData | null;
 };
 
-export function PrintCharacterSheet({ name, character, stored, pack, pluginId }: PrintCharacterSheetProps) {
+export function PrintCharacterSheet({ name, character, stored, pack: wholePack, pluginId }: PrintCharacterSheetProps) {
+  const pack = useMemo(() => packOfSheet(wholePack), [wholePack]);
   const { t } = useLingui();
   const format = usePrintFormat();
   const { locale } = useLocale();

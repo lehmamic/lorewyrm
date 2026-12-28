@@ -4,6 +4,7 @@ using DmTool.Application.Articles.Commands.DeleteArticle;
 using DmTool.Application.Articles.Commands.ReorderArticles;
 using DmTool.Application.Articles.Commands.RestoreArticle;
 using DmTool.Application.Articles.Commands.SetArticleNpc;
+using DmTool.Application.Articles.Commands.SetArticlePlayed;
 using DmTool.Application.Articles.Commands.SetArticleStatus;
 using DmTool.Application.Articles.Commands.SetNpcStatblock;
 using DmTool.Application.Articles.Commands.SetSceneTransitions;
@@ -70,6 +71,15 @@ internal static partial class ArticleMutations
         CancellationToken cancellationToken) =>
         ArticleModel.From(
             await mediator.Send(new SetArticleStatusCommand(id, status.ToArticleStatus()), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Marks a plot or a scene of a campaign as played, or as not played again. Publishes nothing. Marking a session as played marks the scenes of its path by itself.")]
+    public static async Task<ArticleModel> SetArticlePlayedAsync(
+        [ID("Article")] ArticleId id,
+        bool isPlayed,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        ArticleModel.From(await mediator.Send(new SetArticlePlayedCommand(id, isPlayed), cancellationToken));
 
     [Error<ValidationError>]
     [GraphQLDescription("Publishes an article, or sets a published one back to READY, which hides it from players.")]

@@ -88,6 +88,74 @@ public sealed class SessionLogApiTests(SharedApi factory)
         Assert.Empty(await NewLogsAsync(stranger));
     }
 
+    [Fact]
+    public async Task TheStoryTellsThePlayedSessionsInPages()
+    {
+        using var host = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        using var guest = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        using var stranger = factory.CreateClientFor(Guid.NewGuid().ToString(), "Sol");
+        var campaignId = await host.CreateCampaignAsync();
+        await factory.JoinAsync(campaignId, guest);
+        List<string> sessions = [];
+        foreach (var day in new[] { 4, 11 })
+        {
+            var created = await host.GraphQLAsync(
+                "mutation($input: CreateSessionInput!) { createSession(input: $input) { session { id } } }",
+                new { input = new { campaignId, title = $"Day {day}", date = $"2026-12-{day:00}T19:00:00" } });
+            sessions.Add(created.GetProperty("data").GetProperty("createSession").GetProperty("session").GetProperty("id").GetString()!);
+            await ChangeSessionAsync(host, "markSessionPlayed", sessions[^1]);
+        }
+
+        var logId = (await MutateAsync(
+                host, "addSessionLog", new { sessionId = sessions[0], kind = "GAME_MASTER", text = "The bridge fell", secret = "The baron did it" }))
+            .GetProperty("id").GetString();
+
+        var first = await StoryAsync(guest, campaignId, "first: 1");
+        Assert.True(first.GetProperty("pageInfo").GetProperty("hasNextPage").GetBoolean());
+        Assert.Equal("Day 11", Assert.Single(first.GetProperty("nodes").EnumerateArray()).GetProperty("title").GetString());
+
+        var cursor = first.GetProperty("pageInfo").GetProperty("endCursor").GetString();
+        var next = await StoryAsync(guest, campaignId, $"first: 1, after: \"{cursor}\"");
+        Assert.False(next.GetProperty("pageInfo").GetProperty("hasNextPage").GetBoolean());
+        var told = Assert.Single(next.GetProperty("nodes").EnumerateArray());
+        Assert.Equal(sessions[0], told.GetProperty("sessionId").GetString());
+        var entry = Assert.Single(told.GetProperty("entries").EnumerateArray());
+        Assert.Equal(logId, entry.GetProperty("logId").GetString());
+        Assert.Equal(JsonValueKind.Null, entry.GetProperty("secret").ValueKind);
+
+        var ofHost = await StoryAsync(host, campaignId, "oldestFirst: true, kind: GAME_MASTER");
+        Assert.Contains("The baron did it", ofHost.GetRawText(), StringComparison.Ordinal);
+        var asPlayers = await StoryAsync(host, campaignId, "asPlayers: true");
+        Assert.DoesNotContain("The baron did it", asPlayers.GetRawText(), StringComparison.Ordinal);
+
+        var rest = await host.GraphQLAsync(
+            """query($id: ID!) { node(id: $id) { ... on Campaign { storyCharacters { characterId name } linkTargets(asPlayers: true) { name } } } }""",
+            new { id = campaignId });
+        Assert.Equal(0, rest.GetProperty("data").GetProperty("node").GetProperty("storyCharacters").GetArrayLength());
+        Assert.Equal(0, rest.GetProperty("data").GetProperty("node").GetProperty("linkTargets").GetArrayLength());
+
+        var unknown = await stranger.GraphQLAsync(
+            """query($id: ID!) { node(id: $id) { ... on Campaign { story { nodes { title } } } } }""", new { id = campaignId });
+        Assert.Equal(JsonValueKind.Null, unknown.GetProperty("data").GetProperty("node").ValueKind);
+    }
+
+    private static async Task<JsonElement> StoryAsync(HttpClient client, string campaignId, string arguments) =>
+        (await client.GraphQLAsync(
+            $$"""
+            query($id: ID!) {
+              node(id: $id) {
+                ... on Campaign {
+                  story({{arguments}}) {
+                    nodes { sessionId title date entries { logId kind text secret isReleased isSecretReleased createdAt author { displayName } character { name } } }
+                    pageInfo { hasNextPage endCursor }
+                  }
+                }
+              }
+            }
+            """,
+            new { id = campaignId }))
+        .GetProperty("data").GetProperty("node").GetProperty("story");
+
     private static async Task<JsonElement[]> NewLogsAsync(HttpClient client) =>
     [
         .. (await client.GraphQLAsync(

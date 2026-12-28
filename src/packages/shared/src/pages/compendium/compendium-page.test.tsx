@@ -44,6 +44,31 @@ describe('CompendiumPage', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('leaves unlisted entries out of the list and its counts until something narrows it', async () => {
+    const user = userEvent.setup();
+    const plusOne = entryFixture({ id: 'dnd-2024:spell:ember-dart-1', name: 'Ember Dart +1', unlisted: true });
+    renderCompendium('', [emberDart, plusOne, caveToad]);
+
+    expect(await screen.findByRole('link', { name: 'Ember Dart' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ember Dart +1' })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'All 2' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Spells 1' })).toBeInTheDocument();
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search the compendium' }), 'dart');
+
+    expect(await screen.findByRole('link', { name: 'Ember Dart +1' })).toBeInTheDocument();
+  });
+
+  it('does not call the compendium empty when a type holds only unlisted entries', async () => {
+    const hidden = entryFixture({ id: 'dnd-2024:magic-item:tide-ring-1', type: 'magic-item', unlisted: true });
+    renderCompendium('?type=magic-item', [emberDart, hidden]);
+
+    expect(await screen.findByText('These entries are not listed')).toBeInTheDocument();
+    expect(screen.getByText('They appear when you search by name or choose a filter.')).toBeInTheDocument();
+    expect(screen.queryByText('The compendium is empty')).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Magic items 0' })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('shows the short text under a name without growing the name of the row controls', async () => {
     const bare = { ...frostVeil, description: null };
     renderCompendium('', [{ ...emberDart, summary: 'A spark.' }, caveToad, bare]);
@@ -203,6 +228,54 @@ describe('CompendiumPage', () => {
     expect(await screen.findByRole('link', { name: 'Spell 59' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
     expect(router.state.location.search).toBe('?page=2');
+  });
+
+  it('heads the groups of a type once across loaded pages, with the facts of each entry', async () => {
+    const user = userEvent.setup();
+    const view = JSON.stringify({
+      groups: [
+        { id: 'throwing', label: { en: 'Throwing tools' }, tags: ['throwing'] },
+        { id: 'hand', label: { en: 'Hand tools' }, tags: ['hand'] },
+      ],
+      facts: [
+        { id: 'heft', label: { en: 'Heft' }, path: 'heft' },
+        { id: 'reach', label: { en: 'Reach' }, path: 'range' },
+      ],
+    });
+    const tool = (index: number) =>
+      entryFixture({
+        id: `demo:tool:${index}`,
+        type: 'tool',
+        name: `Tool ${index}`,
+        view,
+        tags: index < 30 ? ['throwing'] : index < 55 ? ['hand'] : [],
+        data: JSON.stringify({ heft: index, range: 'near' }),
+        facets: [
+          { __typename: 'EntryFacet', key: 'range', label: 'Reach', values: ['Near the hand'] },
+          { __typename: 'EntryFacet', key: 'make', label: 'Make', values: ['Iron'] },
+        ],
+      });
+    const { container } = renderCompendium(
+      '?type=tool',
+      Array.from({ length: 60 }, (_, index) => tool(index)),
+    );
+    const headings = () =>
+      screen
+        .getAllByRole('rowheader')
+        .filter((header) => header.getAttribute('scope') === 'rowgroup')
+        .map((header) => header.textContent);
+
+    expect(await screen.findByRole('link', { name: 'Tool 3' })).toBeInTheDocument();
+    expect(headings()).toEqual(['Throwing tools', 'Hand tools']);
+    expect(screen.getByRole('link', { name: 'Tool 3' }).closest('tr')).toHaveTextContent(
+      'Heft: 3 \u00b7 Near the hand \u00b7 Iron',
+    );
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: 'Load more' }));
+
+    expect(await screen.findByRole('link', { name: 'Tool 59' })).toBeInTheDocument();
+    expect(headings()).toEqual(['Throwing tools', 'Hand tools', 'Other']);
   });
 
   it('says when a rule system has no content', async () => {

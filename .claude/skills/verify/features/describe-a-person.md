@@ -7,6 +7,8 @@ group.
 ## Sub-features
 
 - `details-create` asks for the details in the creation, in the same groups and order as the sheet. A field without a group stands first.
+  Choices of the step stand above the fields, what is optional says so.
+- `details-open` names on the overview the step with an open choice, leads there and offers the draft instead of finishing.
 - `details-groups` shows each group with its heading and filters them, with the filter in the address.
 - `details-grid` shows every short detail to whoever may edit, an empty one as a dash, and a value of the rules without a pencil.
 - `details-dialog` changes the short details of a group in a dialog, only the changed ones, with undo.
@@ -21,7 +23,7 @@ group.
 
 - The page of a character: the tab `Background`, with a pencil at a group or a text and `+ Add` for a missing text.
 - Command bar on the page of a character: `Change <name of the group or the text>`.
-- The side panel of a character during a running session, without anything to change.
+- The side panel of a character during a running session.
 - The creation of a character, in the step that asks about the person.
 
 ## Driving it with verify.ts
@@ -63,6 +65,9 @@ see h2 "Kin"
 click radio /^Pitfolk/
 click button "Next"
 see h2 "About you"
+above group "Birth tide" textbox "Seal mark"
+description group "Keepsake" "Optional"
+description textbox "Seal mark" "Optional"
 above textbox "Seal mark" group "Person"
 above group "Person" group "Tales"
 above group "Tales" group "Oath"
@@ -109,7 +114,15 @@ axe main
 shot creation
 click button "Next"
 see h2 "Review"
-settle
+see button "Save draft"
+gone button ="Finish"
+click last button /^About you 1 open/
+see h2 "About you"
+click radio "Flood"
+click button "Next"
+see h2 "Review"
+see text "Everything is chosen"
+text region "About you" "Flood"
 click button "Finish"
 see h1 "Ottoline Quarrelbrook-Saltmarshensdottir"
 settle
@@ -642,7 +655,7 @@ click radio "Dark"
 page /campaigns/<salt>/characters/<ott>
 ```
 
-- **A reader.** In the side panel of a running session the details stand without pencil, "Add" or dash, and empty groups are missing.
+- **The side panel** of a running session shows the details with their pencils, and an empty group with "Add".
 
 ```steps player
 graphql mutation { changeCharacterDetails(input: { id: "<ott>", changes: [{ fieldId: "oath", text: null }, { fieldId: "temper", text: null }] }) { errors { ... on Error { message } } } }
@@ -659,15 +672,13 @@ click button "Run initiative: Thieves at the sluice"
 click button "Start the fight"
 click in list "Fighters of Ottoline" link /^Ottoline/
 see in complementary "Tool: Details" region "Person"
-text in complementary "Tool: Details" region "Person" /^Person\s*Age\s*33\s*Size\s*Short and broad\s*Eye colour\s*Hazel\s*Further names\s*Lantern Wife$/
+text in complementary "Tool: Details" region "Person" /^Person\s*Age\s*33\s*Size\s*Short and broad\s*Eye colour\s*Hazel\s*Temper\s*—\s*Further names\s*Lantern Wife$/
 see in complementary "Tool: Details" region "Tales"
-gone in complementary "Tool: Details" region "Oath"
-gone in complementary "Tool: Details" button /^(Change|Add) (Person|Looks|Manner|Past|Oath)$/
-gone in complementary "Tool: Details" button /^Add /
-gone in complementary "Tool: Details" text ="—"
+see in complementary "Tool: Details" button "Change Person"
+see in complementary "Tool: Details" button "Add Oath"
 unscrolled in complementary "Tool: Details" region "Person"
 unscrolled in complementary "Tool: Details" region "Tales"
-shot reader-side-panel
+shot side-panel
 click in complementary "Tool: Details" button ="Close"
 ```
 
@@ -707,10 +718,11 @@ lacks "Black"
 ## Gotchas
 
 - On the server whoever may read a character may also edit it, so there is no game master who only reads on the page of a character. A
-  reader is shown the side panel of a running session or the preview.
+  retired character or the preview shows what a reader sees.
 - `text` with a string joins white space. Line breaks are proven with a regular expression.
 - The head of the side panel shortens a long name with an ellipsis, so only the groups in it are checked for width.
 - `salt-ledger` has no print layout, its print view shows the sections of the sheet.
 - A group with one text of the same name has one heading, so its name is not repeated above the text.
 - The size is a value of the rules and every kin has one. An empty value of the rules is proven by the component test, not here.
+- A required choice that a finished character never made is in `fill-a-gap`.
 - Not driven: a dead character and a character whose migration is on hold (server and component tests), the command bar (component test).

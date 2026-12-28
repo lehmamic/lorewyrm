@@ -15,6 +15,8 @@ internal sealed class InMemorySessionRepository : ISessionRepository
 
     public Action<Session>? CompetingChange { get; set; }
 
+    public Action? AfterUpdate { get; set; }
+
     public Session Seed(Session session)
     {
         _sessions[session.Id] = Copy(session);
@@ -33,6 +35,17 @@ internal sealed class InMemorySessionRepository : ISessionRepository
     public Task<IReadOnlyList<Session>> ListByCampaignsAsync(
         IReadOnlyCollection<CampaignId> campaignIds, CancellationToken cancellationToken) =>
         Find(session => !session.IsDeleted && campaignIds.Contains(session.CampaignId));
+
+    public Task<IReadOnlyList<PlayedSession>> ListPlayedAsync(
+        CampaignId campaignId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<PlayedSession>>(
+        [
+            .. _sessions.Values
+                .Where(session => !session.IsDeleted
+                                  && session.CampaignId == campaignId
+                                  && session.Status == SessionStatus.Played)
+                .Select(session => new PlayedSession(session.Id, session.Title, session.Date, session.CreatedAt)),
+        ]);
 
     public Task<IReadOnlyList<Session>> ListByGuestWorldAsync(WorldId worldId, CancellationToken cancellationToken) =>
         Find(session => !session.IsDeleted && session.Plan.Value.GuestWorldId == worldId);
@@ -59,6 +72,7 @@ internal sealed class InMemorySessionRepository : ISessionRepository
         }
 
         Seed(session);
+        AfterUpdate?.Invoke();
         return Task.CompletedTask;
     }
 

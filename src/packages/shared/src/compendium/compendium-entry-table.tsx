@@ -1,10 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import { PanelRightOpen } from 'lucide-react';
-import type { MouseEvent } from 'react';
+import { type MouseEvent, useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
 import { ControlSize, IconButton, Table, TableHead, TableRow, VisuallyHidden } from '@lorewyrm/design-system';
+import { type Entry, type EntrySection, entrySectionKey, type EntryViews } from '@lorewyrm/plugin-api';
 
 import { useMeasures } from '../measures/use-measures';
 import { compendiumEntryPath } from '../routing/app-path';
@@ -12,17 +13,26 @@ import type { compendiumEntryTable_entry$key } from './__generated__/compendiumE
 import {
   EntryNameCell,
   EntryNameLink,
+  EntrySectionHead,
+  EntrySectionRow,
   EntryShortText,
   EntryTableArea,
   EntryTableBody,
   EntryTableCell,
   EntryTableHead,
   EntryTableRow,
+  EntryTypeName,
 } from './compendium-entry-table.styled';
 import { useCompendiumPeek } from './compendium-peek-context';
 import { EntryRarityBadge, EntryRarityName } from './entry-rarity';
+import { EntryTypeIcon } from './entry-type-icon';
+import { entryTypesOfRows, type ListedRow, sectionsOfRows, viewsOfRows } from './listed-rows';
+import { parseEntryTypeDefinition } from './parse-entry-type-definition';
+import { parseJson } from './parse-json';
 import { shortTextOf } from './short-text';
+import { useEntryFactsLine } from './use-entry-facts-line';
 import { useEntryTypeLabels } from './use-entry-type-labels';
+import { useSectionLabel } from './use-section-label';
 
 export type MainFacet = { readonly key: string; readonly label: string };
 
@@ -31,21 +41,26 @@ type RowProps = {
   campaignId: string | null;
   showType: boolean;
   mainFacet: MainFacet | null;
+  views: EntryViews;
 };
 
-function EntryRow({ entry: entryKey, campaignId, showType, mainFacet }: RowProps) {
+function EntryRow({ entry: entryKey, campaignId, showType, mainFacet, views }: RowProps) {
   const { t } = useLingui();
   const peek = useCompendiumPeek();
   const measures = useMeasures();
   const { typeLabel } = useEntryTypeLabels();
+  const factsOf = useEntryFactsLine();
   const entry = useFragment(
     graphql`
       fragment compendiumEntryTable_entry on CompendiumEntry {
         id
         type
+        typeDefinition
         name
         language
         description
+        tags
+        data
         summary
         summaryLanguage
         rarity {
@@ -64,6 +79,24 @@ function EntryRow({ entry: entryKey, campaignId, showType, mainFacet }: RowProps
   const valuesOf = (values: readonly string[]) =>
     values.map((value) => measures.text(value, entry.language)).join(', ');
   const short = shortTextOf(entry, measures.text);
+  const typeDefinition = parseEntryTypeDefinition(entry.typeDefinition);
+  const view = Object.hasOwn(views, entry.type) ? views[entry.type] : undefined;
+  const facets = entry.facets.filter(({ values }) => values.length > 0);
+  // A facet shows the label of its value, a fact of the same value only the value.
+  const shownByFacet = (view?.facts ?? []).filter(({ id, path }) =>
+    facets.some(({ key }) => key === id || key === path),
+  );
+  const listed = {
+    type: entry.type,
+    tags: [...entry.tags],
+    data: (parseJson(entry.data) ?? undefined) as Entry['data'],
+  };
+  const details = [
+    factsOf(listed, views, new Set(shownByFacet.map(({ id }) => id))),
+    ...facets.filter(({ key }) => key !== mainFacet?.key).map((facet) => valuesOf(facet.values)),
+  ]
+    .filter(Boolean)
+    .join(' \u00b7 ');
 
   const openPeek = (event: MouseEvent<HTMLTableRowElement>) => {
     if (!(event.target as HTMLElement).closest('a, button')) {
@@ -84,18 +117,20 @@ function EntryRow({ entry: entryKey, campaignId, showType, mainFacet }: RowProps
         </EntryNameCell>
         {short && <EntryShortText>{short}</EntryShortText>}
       </EntryTableCell>
-      {showType && <EntryTableCell data-column="type">{typeLabel(entry.type)}</EntryTableCell>}
+      {showType && (
+        <EntryTableCell data-column="type">
+          <EntryTypeName>
+            <EntryTypeIcon type={entry.type} definition={typeDefinition} />
+            {typeLabel(entry.type, typeDefinition)}
+          </EntryTypeName>
+        </EntryTableCell>
+      )}
       {mainFacet && (
         <EntryTableCell data-column="main">
           {valuesOf(entry.facets.find(({ key }) => key === mainFacet.key)?.values ?? [])}
         </EntryTableCell>
       )}
-      <EntryTableCell data-column="details">
-        {entry.facets
-          .filter(({ key }) => key !== mainFacet?.key)
-          .map((facet) => valuesOf(facet.values))
-          .join(' \u00b7 ')}
-      </EntryTableCell>
+      <EntryTableCell data-column="details">{details}</EntryTableCell>
       <EntryTableCell data-column="peek" numeric>
         <IconButton
           label={t`Peek at ${name}`}
@@ -109,8 +144,10 @@ function EntryRow({ entry: entryKey, campaignId, showType, mainFacet }: RowProps
   );
 }
 
+type TableEntry = compendiumEntryTable_entry$key & { readonly id: string } & ListedRow;
+
 export type CompendiumEntryTableProps = {
-  entries: ReadonlyArray<compendiumEntryTable_entry$key & { readonly id: string }>;
+  entries: readonly TableEntry[];
   campaignId: string | null;
   showType: boolean;
   mainFacet: MainFacet | null;
@@ -118,6 +155,13 @@ export type CompendiumEntryTableProps = {
 
 export function CompendiumEntryTable({ entries, campaignId, showType, mainFacet }: CompendiumEntryTableProps) {
   const { t } = useLingui();
+  const sectionLabel = useSectionLabel(entryTypesOfRows(entries));
+  const views = useMemo(() => viewsOfRows(entries), [entries]);
+  // The list of all types is flat.
+  const sections: EntrySection<TableEntry>[] = showType
+    ? [{ kind: 'all', items: [...entries] }]
+    : sectionsOfRows(entries, views);
+  const columns = 3 + Number(showType) + Number(mainFacet !== null);
 
   return (
     <EntryTableArea>
@@ -133,11 +177,30 @@ export function CompendiumEntryTable({ entries, campaignId, showType, mainFacet 
             </TableHead>
           </TableRow>
         </EntryTableHead>
-        <EntryTableBody>
-          {entries.map((entry) => (
-            <EntryRow key={entry.id} entry={entry} campaignId={campaignId} showType={showType} mainFacet={mainFacet} />
-          ))}
-        </EntryTableBody>
+        {sections.map((section, index) => {
+          const heading = sectionLabel(section);
+          return (
+            <EntryTableBody key={`${index}:${entrySectionKey(section)}`}>
+              {heading !== null && (
+                <EntrySectionRow>
+                  <EntrySectionHead scope="rowgroup" colSpan={columns}>
+                    {heading}
+                  </EntrySectionHead>
+                </EntrySectionRow>
+              )}
+              {section.items.map((entry) => (
+                <EntryRow
+                  key={entry.id}
+                  entry={entry}
+                  campaignId={campaignId}
+                  showType={showType}
+                  mainFacet={mainFacet}
+                  views={views}
+                />
+              ))}
+            </EntryTableBody>
+          );
+        })}
       </Table>
     </EntryTableArea>
   );

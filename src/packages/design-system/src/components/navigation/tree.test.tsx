@@ -104,6 +104,18 @@ describe('Tree', () => {
     expect(screen.getByRole('treeitem', { name: 'Brinmoor' })).toHaveAttribute('tabindex', '0');
   });
 
+  it('describes a node with its trailing content and names it by its label alone', () => {
+    renderTree({
+      nodes: [
+        { id: 'vesper', label: 'Vesperhold', trailing: <span>Published</span> },
+        { id: 'brin', label: 'Brinmoor', trailing: false },
+      ],
+    });
+
+    expect(screen.getByRole('treeitem', { name: 'Vesperhold' })).toHaveAccessibleDescription('Published');
+    expect(screen.getByRole('treeitem', { name: 'Brinmoor' })).not.toHaveAttribute('aria-describedby');
+  });
+
   it('collapses and expands by clicking the toggle', async () => {
     const user = userEvent.setup();
     renderTree();

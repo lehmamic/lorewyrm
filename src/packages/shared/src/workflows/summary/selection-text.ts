@@ -17,13 +17,14 @@ type SelectionContext = {
   measures: Measures;
 };
 
-function optionParts(choice: PickedChoice, id: string, { find, localize, measures }: SelectionContext): TextPart[] {
+function optionParts(choice: PickedChoice, id: string, context: SelectionContext): TextPart[] {
+  const { localize, measures } = context;
   const option = choice.options?.find((candidate) => candidate.id === id);
   if (!option) {
     return [textPart(id)];
   }
   const label = option.label ? measures.text(localize(option.label)) : id;
-  const contents = optionContents(option, find, localize);
+  const contents = optionContents(option, context);
   if (partsText(contents) === label) {
     return contents;
   }

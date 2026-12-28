@@ -317,6 +317,7 @@ const listOf = (changing: PickMember[], members: PickMember[] = changing): Chose
   featureId: 'x:feature:one',
   members,
   changing,
+  isGap: false,
   occasions: [],
 });
 

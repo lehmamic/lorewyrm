@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 import type { Entry, PluginPack } from '@lorewyrm/plugin-api';
@@ -118,6 +118,9 @@ const linked = (children: string, self?: string) => (
 );
 const name = <EntryName entryId={emberDart.id}>Ember Dart</EntryName>;
 
+// Why: a click leaves a timer of the hover card behind that unmounting does not clear, and it needs the window.
+afterAll(() => new Promise((resolve) => setTimeout(resolve, 400)));
+
 describe('EntryName', () => {
   it('opens the details on a click and on Enter and leaves no card behind a click', async () => {
     const { user, open, queries } = await setUp(name);
@@ -172,7 +175,9 @@ describe('EntryName', () => {
 
   it('shows the same card for an entry in loot', async () => {
     const { user } = await setUp(
-      <LootList items={[{ key: 'a', entryId: emberDart.id, name: 'Ember Dart', text: null, rarity: null }]} />,
+      <LootList
+        items={[{ key: 'a', entryId: emberDart.id, name: 'Ember Dart', text: null, rarity: null, carriers: null }]}
+      />,
       { entry: { ...emberDart, summary: 'A spark.' } },
     );
 

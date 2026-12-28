@@ -83,6 +83,27 @@ public sealed class LinkTargetTests
     }
 
     [Fact]
+    public async Task AsPlayersAGameMasterLinksOnlyToWhatEveryPlayerMayOpen()
+    {
+        Assert.Empty(await CampaignTargetsAsync(asPlayers: true));
+
+        _npc.ChangeStatus(ArticleStatus.Ready, WorldFactory.CreatedAt);
+        Assert.Empty(await CampaignTargetsAsync(asPlayers: true));
+
+        _npc.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
+        Assert.Equal(["Captain Vex"], (await CampaignTargetsAsync(asPlayers: true)).Select(target => target.Name));
+
+        var shared = _context.Articles.Seed(ArticleFactory.InWorld(_world, "Old map"));
+        shared.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
+        Assert.Equal(["Captain Vex"], (await CampaignTargetsAsync(asPlayers: true)).Select(target => target.Name));
+
+        _context.Has(WorldFactory.InheritingFrom(_world, _campaign));
+        Assert.Equal(
+            ["Captain Vex", "Old map"],
+            (await CampaignTargetsAsync(asPlayers: true)).Select(target => target.Name).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
     public async Task DeletedArticlesAreNoTargets()
     {
         _npc.Delete(WorldFactory.CreatedAt);
@@ -261,10 +282,12 @@ public sealed class LinkTargetTests
         return character;
     }
 
-    private async Task<IReadOnlyList<LinkTargetResponse>> CampaignTargetsAsync() =>
+    private Task<IReadOnlyList<LinkTargetResponse>> CampaignTargetsAsync() => CampaignTargetsAsync(asPlayers: false);
+
+    private async Task<IReadOnlyList<LinkTargetResponse>> CampaignTargetsAsync(bool asPlayers) =>
         await new ListCampaignLinkTargetsQueryHandler(
                 _context.Campaigns, _context.Articles, _context.Characters, _context.Statblocks, _context.Scopes, _context.CharacterAccess, _context.Policy)
-            .Handle(new ListCampaignLinkTargetsQuery(_campaign.Id), Token);
+            .Handle(new ListCampaignLinkTargetsQuery(_campaign.Id, asPlayers), Token);
 
     private async Task<IReadOnlyList<LinkTargetResponse>> WorldTargetsAsync() =>
         await new ListWorldLinkTargetsQueryHandler(_context.Articles, _context.Scopes, _context.Policy)

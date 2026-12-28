@@ -1,0 +1,139 @@
+{
+  "values": {},
+  "entries": [],
+  "sheet": {
+    "rests": [
+      {
+        "id": "tide",
+        "label": {
+          "en": "High tide",
+          "de": "Flut"
+        },
+        "recharge": ["tide"]
+      }
+    ],
+    "sections": [
+      {
+        "id": "berth",
+        "label": {
+          "en": "Berth",
+          "de": "Liegeplatz"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "actions",
+            "widget": "actions",
+            "bind": "actions"
+          }
+        ]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": {
+        "en": "Berth a boat",
+        "de": "Boot anlegen"
+      },
+      "steps": [
+        {
+          "id": "boat",
+          "kind": "choices",
+          "label": {
+            "en": "Boat",
+            "de": "Boot"
+          },
+          "choices": [
+            {
+              "id": "hull",
+              "type": "pick",
+              "count": 1,
+              "label": {
+                "en": "Hull",
+                "de": "Rumpf"
+              },
+              "options": [
+                {
+                  "id": "oak",
+                  "label": {
+                    "en": "Oak",
+                    "de": "Eiche"
+                  }
+                },
+                {
+                  "id": "tin",
+                  "label": {
+                    "en": "Tin",
+                    "de": "Zinn"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "flag",
+              "type": "pick",
+              "count": 1,
+              "label": {
+                "en": "Flag",
+                "de": "Flagge"
+              },
+              "options": [
+                {
+                  "id": "red",
+                  "label": {
+                    "en": "Red pennant",
+                    "de": "Roter Wimpel"
+                  }
+                },
+                {
+                  "id": "blue",
+                  "label": {
+                    "en": "Blue pennant",
+                    "de": "Blauer Wimpel"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "watch",
+              "type": "pick",
+              "count": 1,
+              "changeAt": ["tide"],
+              "label": {
+                "en": "Night watch",
+                "de": "Nachtwache"
+              },
+              "options": [
+                {
+                  "id": "bow",
+                  "label": {
+                    "en": "Bow",
+                    "de": "Bug"
+                  }
+                },
+                {
+                  "id": "stern",
+                  "label": {
+                    "en": "Stern",
+                    "de": "Heck"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          }
+        }
+      ]
+    }
+  ]
+}

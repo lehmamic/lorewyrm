@@ -12,6 +12,7 @@ import {
   ToolPanel,
 } from '@lorewyrm/design-system';
 
+import { KeptView } from '../kept-view/kept-view';
 import { usePlatform } from '../platform/platform-context';
 import { useActiveContext } from '../routing/use-active-context';
 import { readSideToolWidth, sideToolWidth, sideToolWidthStorageKey } from './panel-storage';
@@ -41,7 +42,7 @@ export function SideToolPanel() {
   const content = useRef<HTMLDivElement>(null);
   const { focusRequests, keepsFocus } = state;
   const tool = tools.find(({ id }) => id === state.view?.toolId);
-  const title = tool && i18n._(tool.title);
+  const title = tool ? i18n._(tool.title) : '';
 
   useEffect(() => {
     if (focusRequests > 0) {
@@ -69,35 +70,36 @@ export function SideToolPanel() {
 
   if (isSheet) {
     return (
-      <Sheet open={shown !== null} onOpenChange={(isOpen) => !isOpen && close()} modal={!keepsFocus}>
-        <SheetContent
-          id={sideToolPanelId}
-          side={SheetSide.Bottom}
-          keepsFocus={keepsFocus}
-          aria-describedby={undefined}
-          onOpenAutoFocus={(event) => {
-            event.preventDefault();
-            if (!keepsFocus) {
-              content.current?.focus({ preventScroll: true });
-            }
-          }}
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            returnFocus();
-          }}
-        >
-          <SheetHeader closeLabel={t`Close`} actions={<SideToolButtons />}>
-            <SheetTitle>{title}</SheetTitle>
-          </SheetHeader>
-          {mountedTools}
-        </SheetContent>
-      </Sheet>
+      <KeptView isShown={shown !== null}>
+        <Sheet open onOpenChange={(isOpen) => !isOpen && close()} modal={!keepsFocus}>
+          <SheetContent
+            id={sideToolPanelId}
+            side={SheetSide.Bottom}
+            keepsFocus={keepsFocus}
+            aria-describedby={undefined}
+            onOpenAutoFocus={(event) => {
+              event.preventDefault();
+              if (!keepsFocus) {
+                content.current?.focus({ preventScroll: true });
+              }
+            }}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              returnFocus();
+            }}
+          >
+            <SheetHeader closeLabel={t`Close`} actions={<SideToolButtons />}>
+              <SheetTitle>{title}</SheetTitle>
+            </SheetHeader>
+            {mountedTools}
+          </SheetContent>
+        </Sheet>
+      </KeptView>
     );
   }
 
   return (
-    shown &&
-    title && (
+    <KeptView isShown={shown !== null}>
       <AppShellAside
         id={sideToolPanelId}
         kind={AppShellAsideKind.Tool}
@@ -111,6 +113,6 @@ export function SideToolPanel() {
       >
         {mountedTools}
       </AppShellAside>
-    )
+    </KeptView>
   );
 }

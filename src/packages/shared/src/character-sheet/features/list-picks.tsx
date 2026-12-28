@@ -41,7 +41,11 @@ export function useChangePencil(pack: PluginPack): (list: ChosenList) => ReactNo
 
   return (list) =>
     changeable.includes(list) && (
-      <ChangePencil name={nameOf([list])} onClick={() => change(listsOfFeature(samePlace(list), list))} />
+      <ChangePencil
+        name={nameOf([list])}
+        isMissing={list.isGap}
+        onClick={() => change(listsOfFeature(samePlace(list), list))}
+      />
     );
 }
 

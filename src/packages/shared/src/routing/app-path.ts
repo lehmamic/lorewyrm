@@ -27,6 +27,19 @@ export const adminBooksPath = `${AppPath.Admin}/books`;
 export const adminUsersPath = `${AppPath.Admin}/users`;
 export const adminMigrationsPath = `${AppPath.Admin}/migrations`;
 export const adminContentPacksPath = `${AppPath.Admin}/packs`;
+export const adminCleanupPath = `${AppPath.Admin}/cleanup`;
+
+export function adminCleanupPackPath(packId: string): string {
+  return `${adminCleanupPath}/packs/${encodeURIComponent(packId)}`;
+}
+
+export function adminCleanupEntryPath(entryId: string): string {
+  return `${adminCleanupPath}/entries/${encodeURIComponent(entryId)}`;
+}
+
+export function adminCleanupLayerPath(entryId: string, packId: string): string {
+  return `${adminCleanupEntryPath(entryId)}/layers/${encodeURIComponent(packId)}`;
+}
 
 export function adminBookPath(bookId: string): string {
   return `${adminBooksPath}/${encodeURIComponent(bookId)}`;
@@ -51,7 +64,7 @@ export function campaignSettingsPath(id: string): string {
   return `${campaignPath(id)}/settings`;
 }
 
-export function withSearch(path: string, search?: string): string {
+function withSearch(path: string, search?: string): string {
   return search ? `${path}?${search}` : path;
 }
 
@@ -118,14 +131,14 @@ export function invitationPath(token: string): string {
   return `/invitations/${encodeURIComponent(token)}`;
 }
 
-export function worldWikiPath(worldId: string, articleId?: string): string {
+export function worldWikiPath(worldId: string, articleId?: string, search?: string): string {
   const wiki = `${worldPath(worldId)}/wiki`;
-  return articleId ? `${wiki}/${encodeURIComponent(articleId)}` : wiki;
+  return withSearch(articleId ? `${wiki}/${encodeURIComponent(articleId)}` : wiki, search);
 }
 
-export function campaignArticlesPath(campaignId: string, articleId?: string): string {
+export function campaignArticlesPath(campaignId: string, articleId?: string, search?: string): string {
   const articles = `${campaignPath(campaignId)}/articles`;
-  return articleId ? `${articles}/${encodeURIComponent(articleId)}` : articles;
+  return withSearch(articleId ? `${articles}/${encodeURIComponent(articleId)}` : articles, search);
 }
 
 export function campaignNpcsPath(campaignId: string, articleId?: string, search?: string): string {
@@ -139,9 +152,9 @@ export function campaignArticlePath(campaignId: string, article: { id: string; c
     : campaignArticlesPath(campaignId, article.id);
 }
 
-export function campaignSessionsPath(campaignId: string, sessionId?: string): string {
+export function campaignSessionsPath(campaignId: string, sessionId?: string, search?: string): string {
   const sessions = `${campaignPath(campaignId)}/sessions`;
-  return sessionId ? `${sessions}/${encodeURIComponent(sessionId)}` : sessions;
+  return withSearch(sessionId ? `${sessions}/${encodeURIComponent(sessionId)}` : sessions, search);
 }
 
 export const newLogParameter = 'writeLog';
@@ -156,11 +169,21 @@ export function sessionLogPath(campaignId: string, sessionId: string, logId: str
   return `${campaignSessionsPath(campaignId, sessionId)}?${new URLSearchParams({ [logParameter]: logId }).toString()}`;
 }
 
+export function campaignStoryPath(campaignId: string, search?: string): string {
+  return withSearch(`${campaignPath(campaignId)}/story`, search);
+}
+
+export function campaignStoryPrintPath(campaignId: string, search?: string): string {
+  return withSearch(`${campaignPath(campaignId)}/story/print`, search);
+}
+
 export const RunTab = {
   Scene: 'scene' as RunTab,
   Initiative: 'initiative' as RunTab,
+  Npcs: 'npcs' as RunTab,
+  Characters: 'characters' as RunTab,
 };
-export type RunTab = 'scene' | 'initiative';
+export type RunTab = 'scene' | 'initiative' | 'npcs' | 'characters';
 
 export const sessionPattern = `${AppPath.Campaigns}/:campaignId/sessions/:sessionId/*`;
 export const sessionRunPattern = `${AppPath.Campaigns}/:campaignId/sessions/:sessionId/run`;
@@ -174,9 +197,9 @@ export function campaignEncountersPath(campaignId: string, encounterId?: string,
   return withSearch(encounterId ? `${encounters}/${encodeURIComponent(encounterId)}` : encounters, search);
 }
 
-export function campaignPlanPath(campaignId: string, articleId?: string): string {
+export function campaignPlanPath(campaignId: string, articleId?: string, search?: string): string {
   const plan = `${campaignPath(campaignId)}/plan`;
-  return articleId ? `${plan}/${encodeURIComponent(articleId)}` : plan;
+  return withSearch(articleId ? `${plan}/${encodeURIComponent(articleId)}` : plan, search);
 }
 
 export function campaignCharactersPath(campaignId: string): string {

@@ -6,6 +6,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 import { EmptyState, SearchInput, Select } from '@lorewyrm/design-system';
 
 import { useIsAdministrator } from '../../account/use-is-administrator';
+import { parseEntryTypeDefinition } from '../../compendium/parse-entry-type-definition';
 import { searchableSystems } from '../../compendium/searchable-systems';
 import { useEntryTypeLabels } from '../../compendium/use-entry-type-labels';
 import { useLocale } from '../../i18n/locale-provider';
@@ -48,7 +49,8 @@ function ScopeSearch({ scope }: { scope: Scope }) {
         compendiumFilters(systemId: $systemId, campaignId: $campaignId, locale: $locale) {
           types {
             type
-            count
+            listedCount
+            typeDefinition
           }
         }
       }
@@ -77,9 +79,9 @@ function ScopeSearch({ scope }: { scope: Scope }) {
           onValueChange={setType}
           options={[
             { value: allTypes, label: t`All types` },
-            ...compendiumFilters.types.map(({ type, count }) => ({
+            ...compendiumFilters.types.map(({ type, listedCount, typeDefinition }) => ({
               value: type,
-              label: `${typePluralLabel(type)} (${count})`,
+              label: `${typePluralLabel(type, parseEntryTypeDefinition(typeDefinition))} (${listedCount})`,
             })),
           ]}
         />

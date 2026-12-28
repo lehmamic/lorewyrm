@@ -19,7 +19,7 @@ limited uses of a level stand beside its heading and are marked off there. Choic
 ## How to get to it (user POV)
 
 - The page of a character: the tab that the rule system gives its spells, here `Verses`.
-- The side panel of a character during a running session, without anything to change.
+- The side panel of a character during a running session.
 - After a rest: the offer above the sheet opens the verses together with the other choices of their feature.
 - `lorewyrm plugin preview`, which shows the same sheet.
 
@@ -61,7 +61,7 @@ goto /campaigns/<winter>/characters/<vesna>
 see h1 "Vesna Emberlode"
 click button "Level up"
 see h2 "New verses"
-click in last group "Verses" radio /^Five bells/
+click in group "Verses" checkbox /^Five bells/
 click button "Next"
 see h2 "Review"
 click button "Finish"
@@ -356,8 +356,7 @@ click radio "Imperial"
 settle
 ```
 
-- **A reader.** In the side panel of a running session the tables have no pencil and nothing to mark off, and the server hides the character from
-  another person.
+- **The side panel** of a running session shows the tables with what can be marked off. The server hides the character from another person.
 
 ```steps gm
 signin
@@ -374,10 +373,9 @@ click in list "Fighters of Vesna Emberlode" link /^Vesna Emberlode/
 see in complementary "Tool: Details" region "1st verse"
 see in complementary "Tool: Details" group "Breaths: 3 of 3 left · Night's rest"
 see in complementary "Tool: Details" button ="Roll Kindling call, Attack: 1d20+5"
-gone in complementary "Tool: Details" button /^Change/
-gone in complementary "Tool: Details" checkbox
+see in complementary "Tool: Details" first checkbox "Breaths: use 1"
 unscrolled complementary "Tool: Details"
-shot reader
+shot side-panel
 click in complementary "Tool: Details" button ="Close"
 ```
 

@@ -124,6 +124,32 @@ server refuses the package otherwise.
 A roll on a `table` that lands on a locked result, or on no row, is stored with its `rolls` and empty `options`. A `validateStep` that requires
 a result must check `options`, not only that the selection exists.
 
+## Suggest a choice
+
+Since API `1.42` `states` can suggest what to choose, so name `1.42` in `manifest.json`. An older server refuses the package otherwise.
+
+```ts
+import type { StepOptions } from '@lorewyrm/plugin-api';
+
+export const states: StepOptions['states'] = {
+  'demo:class:warden#scores': {
+    suggestion: { selection: { assign: { might: 15, wits: 13, heart: 12 } }, from: 'demo:class:warden' },
+    options: { might: { recommended: true } },
+  },
+};
+```
+
+- `suggestion.selection` is what the player takes over with one button, in the shape of the type of the choice: `options` or `entries` of a
+  `pick`, `assign` of an `assign`, `spend` of a `budget`, `rolls` with `assign` of a `roll`. Everything can be changed afterwards.
+- A suggestion for a `roll` counts only when its `rolls` are the ones the player rolled. It never replaces dice.
+- `suggestion.from` is the entry the suggestion belongs to, such as the class. The app shows its name as the player may read it. Without it
+  the button names nothing.
+- `options.<id>.recommended` marks an option, an entry or a value as important.
+- Without `suggestion` there is no button.
+
+An `assign` with `mode: 'add'` in the step of the choice that writes the same values, such as a bonus of a background beside the scores, is
+handed out on the tiles of those values. The tiles show the recommendation and the limits of both choices.
+
 ## Short descriptions
 
 Since API `1.35` an entry, a variant and a fixed option take a `summary` next to the `description`: plain text per language, at most 300
@@ -188,7 +214,7 @@ A rule option is a switch that a game master sets per campaign. When the pack de
 `validateStep` has `ruleOptions`: every declared id with the value of the campaign, or its default. A character without a campaign gets the
 defaults. `deriveStats` never sees the options, so switching one never changes the sheet of a finished character.
 
-The request of a character that was finished before also has `kept`: the `choices` it had when the open workflow began, and `entries`, the ids
+The request of a character that was finished before also has `kept`, with or without `ruleOptions`: the `choices` it had when the open workflow began, and `entries`, the ids
 of the top-level entries it has when the workflow starts, including its earlier picks of the workflow's own choices. In a workflow of the kind
 `advance`, `kept.choices` leaves out the choices of that workflow's own steps, because they belong to the former level.
 
@@ -217,6 +243,25 @@ may keep it, but may not swap it for another one or add a second.
 - Compute `max` from `ruleOptions` when a permission raises a number instead of lifting a limit.
 
 Your own `validateStep` can read `request.kept` for the same purpose.
+
+### Spare a gap
+
+The server checks every step of `create` on every change of a finished character. When a new version of your plugin asks a choice that older
+characters never made, `validateStep` must not report it for them, or they could not change anything else:
+
+```ts
+import type { PluginV1 } from '@lorewyrm/plugin-api';
+
+export const validateStep: NonNullable<PluginV1['validateStep']> = ({ step, character, kept }) => {
+  const isMissing = !character.choices['create#tide'];
+  const hadNone = kept && !kept.choices['create#tide'];
+  return step === 'person' && isMissing && !hadNone
+    ? [{ code: 'missing-choice', choice: 'create#tide', message: 'Choose a birth tide.' }]
+    : [];
+};
+```
+
+`plugin test` checks the characters of `migrations/fixtures/` with `kept` in the same way.
 
 ### Additions
 
@@ -409,13 +454,66 @@ follows, so name it in `manifest.json`.
 ```
 
 - `groups` names the kind of an entry by its tags: all of `tags` and one of `anyTags`, with at least one of the two lists. The first group
-  that matches wins, so put the narrow ones first. `groupOf(view, entry)` reads it.
+  that matches wins, so put the narrow ones first. `groupOf(view, entry)` reads it. The groups also order the lists of the app, see
+  [groups and order of entries](#groups-and-order-of-entries).
 - The format `price` reads `{ "amount": 75, "currency": "crown" }` at the path and shows "75 cr". `currencies` names the labels and comes
   only with this format. An unknown currency or another shape shows nothing.
 - The fact ids `weight` and `price` are reserved: they fill the columns of these names in the inventory. `weight` is a number with its unit
   in the label.
 - The capacity of the inventory is the `max` of its field, such as `values.capacity`.
 - An item has one `equipped` for its whole `quantity`. With a quantity above 1, one of them is equipped.
+
+## Groups and order of entries
+
+`groups` and `sort` of `entryViews.<type>` state once how entries of a type are listed. It applies to every list of the type in the app:
+the options of a choice, adding an item, the compendium and every picker. API `1.40` adds `sort`, so name it in `manifest.json`.
+
+```json
+{ "entryViews": { "armor": { "groups": [{ "id": "light-armor", "label": { "en": "Light armor" }, "tags": ["light"] }], "sort": ["cover"] } } }
+```
+
+- `sort` is a list of paths into `data`, such as `price.amount`. The numbers there order the entries inside a group, ascending, the first
+  path first. An entry without a number at a path comes after the others. Ties and types without `sort` are alphabetical in the shown language.
+- A list of several types keeps the order of the types as the list names them. Each type shows its groups in the order of the view, a type
+  without `groups` is a section of its own.
+- Entries of no group of a type with `groups` come last, together.
+- A list whose types have neither `groups` nor `sort` stays alphabetical, and so does one whose filter names no `types`.
+- A group your plugin states for the options of one choice wins over the groups of the type. The options inside keep the order of the type.
+- `groups` or `sort` also show the facts and badges of the view in each line of these lists, unless `describeOptions` has a `subtitle`.
+- The lists of the sheet itself keep your order of `stats.entries` and the player's order of the inventory.
+- Content packs fill the groups and the order only through `tags` and `data` of their entries.
+
+`entrySections(items, { entryOf, types, views, compareNames })` computes the sections as the app does.
+
+## Entries outside the default list
+
+Generated variants of one item, such as a sword with each bonus, would bury everything else in the compendium. Mark them with
+`unlisted` (API 1.43, so name it in `manifest.json`):
+
+```json
+{
+  "id": "sample:lantern:orchard-lantern-1",
+  "type": "lantern",
+  "name": { "en": "Orchard Lantern +1" },
+  "unlisted": true,
+  "data": { "base": "sample:lantern:orchard-lantern" }
+}
+```
+
+- The compendium list, the list in the side bar and the cards printed from the list leave the entry out, and so do the counts of the
+  types, as long as nothing narrows the list. Choosing a type does not narrow it.
+- A search, a filter and every link still show the entry. So do the pickers of the app (adding an item, loot, stat blocks), the
+  choices of your plugin and agents.
+- It works for entries of the compendium. In `entries` of the plugin's own `pack.json` it changes nothing, they are not in the compendium.
+- Let a collective entry lead to its variants: declare `base` as a facet with the `entryType` of the entries and as a relation with
+  `reverse`, see [relationships between entries](#relationships-between-entries).
+
+```json
+{
+  "facets": [{ "type": "lantern", "key": "base", "label": { "en": "Base" }, "entryType": "lantern" }],
+  "entryViews": { "lantern": { "relations": [{ "facet": "base", "reverse": { "label": { "en": "Variants" } } }] } }
+}
+```
 
 ## Packs and the order of the inventory
 
@@ -539,10 +637,17 @@ without `count` and `feature`, so a choice has one of the two.
 - `feature` on the choice says at which entry of the pack the sheet shows it. Without it, that is the entry that offers the choice. Name it when
   a class stores what one of its features is about.
 - Choices with the same `list` are one list for the player, such as cantrips that two entries give. The name counts within a character, and
-  the choices offer the same `options` or `from`.
+  the choices offer the same `options` or `from`. In a step of the kind `choices` of a workflow and in `Change choices` they are one field
+  with the name and the text of the first one, the sum of their counts and where each part comes from. Choices of the same entry with other
+  names, such as one per level, are all named. When the choice also names a `feature`, entries of its type that the character gets in a role
+  without a choice stand below the choices of the step, not at each of them. The `limits` of each choice count for the whole list. Every pick
+  stays stored under its own choice, and goes when the source of that choice goes.
 - Put `changeAt` or `changes` on a choice of an entry or of a step of the workflow of the kind `create`. The hook `options` may return it too. A
   choice that only another workflow offers cannot be changed.
-- A marked choice that the player left empty at creation is not offered later and cannot be changed.
+- An optional choice that the player left empty at creation is not offered later and cannot be changed.
+- A required `pick` without an answer can be filled in on the sheet of a finished character at any time, marked or not. That happens when a new
+  version adds a choice and `validateStep` spares the gap, see [spare a gap](#spare-a-gap). It stands apart from the other choices of its
+  `list` until it is filled.
 - The options of such a choice can open further choices of the type `pick` or `assign`, but not `roll`, `table` or `budget`, which write values
   of the character. `plugin test` and the upload refuse fixed options that do. An entry picked with `from` that has such a choice of its own is
   not checked: the change is then refused when a player makes it. So do not mark such a choice.
@@ -624,7 +729,7 @@ With `table` (API `1.33`) a field of the widget `entries` shows each group as a 
   list can be filtered by it. A badge without one is only a word in the notes.
 
 `plugin test`, `plugin release` and the upload refuse `table` on another widget or together with `facts` or `groupLabels`, a second field
-with `table`, `roleLabels` without `table`, and a badge with both `entry` and `description`.
+with `table`, `roleLabels` without `table` outside of a [section of the area `preview`](#sections-beside-the-steps-of-a-workflow), and a badge with both `entry` and `description`.
 
 ## Details of a character
 
@@ -658,6 +763,47 @@ show values of the rules in between:
   header of the sheet, a field with `section` whose id the create workflow has twice, and a widget `aliases` that is bound to
   something else, is in the header or exists twice.
 - The print does not change: it shows no further names.
+
+## Choices of a text step
+
+A step of the kind `text` can ask choices besides its fields, declared with `choices` or returned by the hook `options`. The app shows
+them above the fields, in the creation and in its summary. Fields are always optional, so what the player must say is a choice without
+`optional`, which `validateStep` reports while it is missing. API `1.45` shows them, so name it in `manifest.json`.
+
+```json
+{
+  "id": "person",
+  "kind": "text",
+  "label": { "en": "About you" },
+  "choices": [
+    {
+      "id": "tide",
+      "type": "pick",
+      "count": 1,
+      "label": { "en": "Birth tide" },
+      "options": [{ "id": "ebb" }, { "id": "flood" }]
+    }
+  ],
+  "fields": [{ "id": "eyes", "label": { "en": "Eye colour" } }]
+}
+```
+
+## Packages in an equipment step
+
+A choice that the hook `options` returns for a step of the kind `equipment` shows under the name of the entry that declares it, with its
+options as cards. The app writes nothing about your rules, it reads the grants of an option:
+
+- A card lists what its option grants: entries with their quantity, coins and the label of a choice inside, and then what was picked for it.
+  The `description` stands behind "More about it", or the `summary` where there is no description.
+- An option that grants only coins shows its own `summary` or `description`.
+- A choice that an option grants is asked inside the card of that option, at any depth. When several options grant it, that is the picked one.
+  When the hook does not offer it although its option is picked, the card says "you choose this elsewhere". Leave it out this way when another
+  choice answers it. The app does not know which one, or whether it is made.
+- Under the packages the app adds up the `currency` grants of the picked options and names what each entry gives. A currency has the label that
+  `currencies` of a fact with the format `price` gives it, without one the app shows its id in capitals.
+- The overview of a workflow lists what the `entries` and `inventory` fields of your sheet show, and those of the sections with the area
+  `preview` that the workflow names, with the entry that gives it. An item from the `contents` of a pack that your plugin unpacks names the
+  pack. For a character that was finished before, the overview lists only what is new.
 
 ## Notes in groups
 
@@ -806,6 +952,21 @@ The check refuses a layout that:
 Without a layout, the app arranges the header from the places. The first row has two columns. The wider one holds avatar, name, `identity`,
 status, `progress` and rests. The other one holds the hit points. The second row has one column for each `core` section.
 
+## Sections beside the steps of a workflow
+
+A section with the area `preview` (API 1.44) is not on the sheet and not printed. It shows only beside the steps of the workflows that
+name it in `preview`, so name `1.44` in `manifest.json`. Use it for what the sheet shows somewhere else, such as skills that stand at
+the abilities: the player sees there what the character already has, each entry with its origin.
+
+```json
+{ "id": "known", "label": { "en": "Skills" }, "area": "preview", "fields": [{ "id": "skills", "widget": "entries", "bind": "entries.skill" }] }
+```
+
+`roleLabels` of an `entries` field names a role of `stats.entries` in its rows, here without `table`.
+
+Such a section has no `tab`, takes no place in the header, is named by the `preview` of a workflow, and no field of a step names it as
+its `section`. It has no field with `table` or of the widgets `notes` and `aliases`. `plugin test`, `plugin release` and the upload refuse a plugin that breaks these rules.
+
 ## Icons of conditions
 
 `icons` of a `conditions` field (API 1.22) gives a condition an icon, by the id of the condition, next to `levels`. An icon is
@@ -916,6 +1077,32 @@ A plugin is refused when:
 
 Name `1.39` in `manifest.json` when you use `entryType` or `relations`, an older app refuses both.
 
+## Names and icons of entry types
+
+`entryTypes` in `pack.json` (API 1.41) says what the app calls the entries of a type, how it marks them and in which order it
+shows the types:
+
+```json
+{
+  "entryTypes": [
+    { "type": "song", "name": { "en": "Song" }, "plural": { "en": "Songs" }, "icon": { "name": "wind" } },
+    { "type": "choir", "name": { "en": "Choir" }, "plural": { "en": "Choirs" } }
+  ]
+}
+```
+
+- `name` is one entry and `plural` several of them. Give both in every language of the `manifest.json`.
+- `icon` is written like an [icon of a condition](#icons-of-conditions): the `name` of a built-in icon or a `path` of your own.
+  Without it the app keeps its own icon of the type, or a neutral one.
+- The order of the list is the order of the types. A type that is not in it follows, sorted by its id.
+- They count for every entry of the system, also for those of content packs. A campaign shows those of its plugin version.
+
+A type without an item keeps the name the app knows for it, or its id written out, such as "Weather sign" for `weather-sign`.
+`plugin build` warns about it, and `pack validate --plugin <folder>` does so for a content pack.
+
+A plugin is refused when it declares a type twice or an icon path is no path data. Name `1.41` in `manifest.json` when you use
+`entryTypes`, an older app refuses it.
+
 ## Rename an entry
 
 An entry whose id changes names its former ids in `replaces` (API 1.17). The app then leads every old id to the new entry and rewrites the
@@ -935,6 +1122,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.39.x` describes API `1.39`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.45.x` describes API `1.45`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

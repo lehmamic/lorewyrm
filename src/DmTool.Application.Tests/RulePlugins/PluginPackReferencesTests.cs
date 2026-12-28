@@ -319,7 +319,7 @@ public sealed class PluginPackReferencesTests
     [Fact]
     public void NamesRoleLabelsWithoutTable() =>
         Assert.Equal(
-            [$"{WhatCalls} has roleLabels, which needs table"],
+            [$"{WhatCalls} has roleLabels, which needs table or a section of the area preview"],
             TableErrors("""{"id":"calls","widget":"entries","table":false,"roleLabels":{"always":{"en":"always"}}}"""));
 
     [Fact]
@@ -486,6 +486,70 @@ public sealed class PluginPackReferencesTests
                 Section("body", EyesField).Replace("\"id\":\"body\"", "\"id\":\"body\",\"area\":\"header\""),
                 Step("details", Eyes)));
 
+    private static IReadOnlyList<string> BesideErrors(string sheet, string preview, string field = "")
+    {
+        var workflow = $$"""
+            {"id":"create","kind":"create","label":{"en":"Create"},"preview":[{{preview}}],"steps":[{"id":"details","kind":"text","label":{"en":"Details"},"fields":[{{field}}]}]}
+            """;
+        using var document = JsonDocument.Parse($$"""{"entries":[],"sheet":{{sheet}},"workflows":[{{workflow}}]}""");
+        return PluginPackReferences.Errors(document.RootElement);
+    }
+
+    private const string Beside = """{"id":"body","area":"preview","fields":[{"id":"eyes","widget":"text","bind":"data.details.eyes"}]}""";
+
+    [Fact]
+    public void AcceptsASectionOfTheAreaPreviewThatAWorkflowPreviews() =>
+        Assert.Empty(BesideErrors($$"""{"sections":[{{Beside}}]}""", "\"body\""));
+
+    [Fact]
+    public void NamesASectionOfTheAreaPreviewThatNoWorkflowPreviews() =>
+        Assert.Equal(
+            ["sheet section 'body' has the area preview, so name it in the preview of a workflow"],
+            BesideErrors($$"""{"sections":[{{Beside}}]}""", ""));
+
+    [Fact]
+    public void NamesASectionOfTheAreaPreviewOnATabAndInTheHeader()
+    {
+        var onTab = Beside.Replace("\"area\":\"preview\"", "\"area\":\"preview\",\"tab\":\"extra\"");
+
+        var errors = BesideErrors(
+            $$"""{"tabs":[{"id":"extra","label":{"en":"Extra"} }],"header":{"core":["body"]},"sections":[{{onTab}}]}""", "\"body\"");
+
+        Assert.Contains("sheet section 'body' has the area preview and cannot be on a tab", errors);
+        Assert.Contains("sheet section 'body' has the area preview and cannot be in the sheet header", errors);
+    }
+
+    [Fact]
+    public void NamesWhatASectionOfTheAreaPreviewCannotShow()
+    {
+        const string fields = """
+            {"id":"journal","widget":"notes","bind":"notes"},{"id":"names","widget":"aliases","bind":"aliases"},{"id":"calls","widget":"entries","bind":"entries.call","table":true}
+            """;
+
+        Assert.Equal(
+            [
+                "sheet section 'body' has the area preview and cannot have field 'journal' of the widget notes",
+                "sheet section 'body' has the area preview and cannot have field 'names' of the widget aliases",
+                "sheet section 'body' has the area preview and cannot have field 'calls' with table",
+            ],
+            BesideErrors($$"""{"sections":[{"id":"body","area":"preview","fields":[{{fields}}]}]}""", "\"body\""));
+    }
+
+    [Fact]
+    public void AcceptsRoleLabelsInASectionOfTheAreaPreviewBesideATableOnTheSheet()
+    {
+        var words = Table.Replace("\"table\":true,", "");
+
+        Assert.Empty(BesideErrors(
+            $$"""{"sections":[{"id":"body","area":"preview","fields":[{{words}}]},{"id":"main","fields":[{{Table}}]}]}""", "\"body\""));
+    }
+
+    [Fact]
+    public void NamesAFieldInASectionOfTheAreaPreview() =>
+        Assert.Equal(
+            [$"{What} is in the section 'body', which is not on the sheet: name a section of the sheet"],
+            BesideErrors($$"""{"sections":[{{Beside}}]}""", "\"body\"", Eyes));
+
     [Fact]
     public void NamesAFieldWithASectionThatTheCreateWorkflowHasTwice() =>
         Assert.Equal(
@@ -546,6 +610,16 @@ public sealed class PluginPackReferencesTests
             DetailErrors(
                 $"{Section("body", NotesField("a", "notes.debtors"))},{Section("more", NotesField("b", "notes.debtors"))}",
                 ""));
+
+    [Fact]
+    public void NamesAnEntryTypeThatIsDeclaredTwiceAndOneWhoseIconIsNoPathData() =>
+        Assert.Equal(
+            ["entry type 'spell' is declared twice", "entry type 'path' has an icon that is no valid SVG path data"],
+            ErrorsOf(
+                """
+                {"entryTypes":[{"type":"spell"},{"type":"spell","icon":{"name":"flame"}},
+                {"type":"path","icon":{"path":"not a path"}},{"type":"craft","icon":{"path":"M4 4l16 16"}}]}
+                """));
 
     private static string NotesField(string id, string bind) =>
         $$"""{"label":{"en":"Notes"},"id":"{{id}}","widget":"notes","bind":"{{bind}}"}""";

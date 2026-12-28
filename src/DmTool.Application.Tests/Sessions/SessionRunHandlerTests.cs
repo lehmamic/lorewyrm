@@ -1,17 +1,20 @@
 using System.Text.Json;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Encounters;
 using DmTool.Application.Exceptions;
 using DmTool.Application.Sessions;
 using DmTool.Application.Sessions.Commands.AddSessionFighters;
+using DmTool.Application.Sessions.Commands.MarkSessionFightLoot;
 using DmTool.Application.Sessions.Commands.ChangeSessionFight;
 using DmTool.Application.Sessions.Commands.ChangeSessionNotes;
 using DmTool.Application.Sessions.Commands.ChangeSessionPath;
 using DmTool.Application.Sessions.Commands.EndSessionFight;
 using DmTool.Application.Sessions.Commands.ReopenSessionFight;
+using DmTool.Application.Sessions.Commands.SetSessionCharacterPresence;
 using DmTool.Application.Sessions.Commands.SetSessionNpc;
 using DmTool.Application.Sessions.Commands.StartSessionFight;
 using DmTool.Application.Sessions.Queries.GetSession;
@@ -90,6 +93,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
                 _context.CurrentUser,
                 _context.Clock,
                 NullLogger<SessionNotifier>.Instance),
+            new PlayedScenes(_context.Articles, _sessions),
             _context.CurrentUser,
             _context.Clock);
 
@@ -360,6 +364,57 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task LootIsMarkedPerFighterAndStaysWithARemovedOne()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+        var mira = Add(CharacterFactory.InCampaign(_campaign.Id, "Mira"));
+        var (first, second) = (Fight.Fighters[0].Id, Fight.Fighters[1].Id);
+        await RemoveAsync(encounter.Id, [], second);
+        await EndAsync(encounter.Id);
+
+        var marked = await MarkAsync(
+            encounter.Id,
+            new LootMarkData(first, null, " 2d6 gold ", 1, [7], IsHandedOut: false, null),
+            new LootMarkData(second, "dnd-2024:item:anything", null, 2, null, IsHandedOut: true, mira.Id));
+
+        var fight = Assert.Single(marked.Run!.Fights);
+        Assert.Equal(
+            [
+                (first.Value, null, "2d6 gold", 1, false, (Guid?)null),
+                (second.Value, "dnd-2024:item:anything", null, 2, true, mira.Id.Value),
+            ],
+            fight.LootMarks.Select(mark =>
+                (mark.FighterId, mark.EntryId, mark.Text, mark.Number, mark.IsHandedOut, mark.CharacterId)));
+        Assert.Equal([7], fight.LootMarks[0].Rolls);
+        Assert.Equal(("Cave Toad", second.Value), (Assert.Single(fight.RemovedFighters).Name, fight.RemovedFighters[0].Id));
+    }
+
+    [Fact]
+    public async Task RefusesLootOfNothingAndACharacterWhoDoesNotPlayInTheCampaign()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+        var id = Fight.Fighters[0].Id;
+        var gold = new LootMarkData(id, null, "Gold", 1, null, IsHandedOut: true, null);
+        var foreign = Add(CharacterFactory.InCampaign(CampaignFactory.Start(_world, _host).Id, "Tom"));
+        var sheet = Add(SheetOf(Npc("Vex", null), "{}"));
+
+        await Assert.ThrowsAsync<InvalidInputException>(() => MarkAsync(encounter.Id, gold with { Text = null }));
+        await Assert.ThrowsAsync<InvalidInputException>(() =>
+            MarkAsync(encounter.Id, gold with { EntryId = "dnd-2024:item:rope" }));
+        await Assert.ThrowsAsync<InvalidInputException>(() =>
+            MarkAsync(encounter.Id, gold with { EntryId = "rope", Text = null }));
+        foreach (var character in new[] { CharacterId.New(), foreign.Id, sheet.Id })
+        {
+            await Assert.ThrowsAsync<ReferenceNotFoundException>(() =>
+                MarkAsync(encounter.Id, gold with { CharacterId = character }));
+        }
+
+        Assert.Empty(Fight.LootMarks);
+    }
+
+    [Fact]
     public async Task CharactersAndCombatantsJoinARunningFight()
     {
         var encounter = Ambush();
@@ -428,6 +483,20 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TemporaryHitPointsStayUntilTheyAreSent()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+
+        await ChangeAsync(encounter.Id, fighter => fighter with { TemporaryHitPoints = 7 });
+        await ChangeAsync(encounter.Id);
+        Assert.All(Fight.Fighters, fighter => Assert.Equal(7, fighter.TemporaryHitPoints));
+
+        await ChangeAsync(encounter.Id, fighter => fighter with { TemporaryHitPoints = 0 });
+        Assert.All(Fight.Fighters, fighter => Assert.Equal(0, fighter.TemporaryHitPoints));
+    }
+
+    [Fact]
     public async Task ALockedBookOrABrokenPluginLeavesTheValuesOpen()
     {
         var encounter = Ambush();
@@ -477,6 +546,37 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         await Assert.ThrowsAsync<ReferenceNotFoundException>(() => NpcAsync(bridge.Id, plot.Id, isPresent: true));
         _context.SignedIn = _player;
         await Assert.ThrowsAsync<AccessDeniedException>(() => NpcAsync(bridge.Id, vex.Id, isPresent: true));
+        Assert.Null((await GetAsync()).Run);
+    }
+
+    [Fact]
+    public async Task ACharacterIsAbsentFromOneSession()
+    {
+        var nils = Add(CharacterFactory.InCampaign(_campaign.Id, "Nils"));
+
+        await PresenceAsync(nils.Id, isPresent: false);
+        var absent = await PresenceAsync(nils.Id, isPresent: false);
+
+        Assert.Equal([nils.Id.Value], absent.Run!.AbsentCharacterIds);
+
+        nils.ChangeOwner(_player, WorldFactory.CreatedAt);
+        nils.LeaveCampaign(WorldFactory.CreatedAt);
+        Assert.Empty((await PresenceAsync(nils.Id, isPresent: true)).Run!.AbsentCharacterIds);
+    }
+
+    [Fact]
+    public async Task OnlyAGameMasterMarksACharacterOfTheCampaignAsAbsent()
+    {
+        var nils = Add(CharacterFactory.InCampaign(_campaign.Id, "Nils"));
+        var foreign = Add(CharacterFactory.InCampaign(CampaignId.New(), "Mira"));
+        var deleted = Add(CharacterFactory.InCampaign(_campaign.Id, "Brom"));
+        deleted.Delete(WorldFactory.CreatedAt);
+
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => PresenceAsync(foreign.Id, isPresent: false));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => PresenceAsync(deleted.Id, isPresent: false));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => PresenceAsync(CharacterId.New(), isPresent: false));
+        _context.SignedIn = _player;
+        await Assert.ThrowsAsync<AccessDeniedException>(() => PresenceAsync(nils.Id, isPresent: false));
         Assert.Null((await GetAsync()).Run);
     }
 
@@ -808,19 +908,30 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         () => AddAsync(id, []),
         () => EndAsync(id),
         () => ReopenAsync(id),
+        () => MarkAsync(id),
     ];
+
+    private Task<SessionResponse> MarkAsync(EncounterId id, params LootMarkData[] marks) =>
+        HandleAsync(
+            new MarkSessionFightLootCommandHandler(Editor, _context.Characters, _context.Policy),
+            new MarkSessionFightLootCommand(_session.Id, id, marks));
 
     private async Task<SessionResponse> HandleAsync<TCommand>(ICommandHandler<TCommand, SessionResponse> handler, TCommand command)
         where TCommand : ICommand<SessionResponse> => await handler.Handle(command, Token);
 
     private Task<SessionResponse> PathAsync(params PathStepData[] steps) =>
         HandleAsync(
-            new ChangeSessionPathCommandHandler(Editor, _sessions, _context.Articles, _context.Policy),
+            new ChangeSessionPathCommandHandler(
+                Editor, _sessions, _context.Articles, _context.Policy),
             new ChangeSessionPathCommand(_session.Id, steps));
 
     private async Task<SessionResponse> NpcAsync(ArticleId sceneId, ArticleId npcId, bool isPresent) =>
         await new SetSessionNpcCommandHandler(Editor, _context.Articles, _context.Policy)
             .Handle(new SetSessionNpcCommand(_session.Id, sceneId, npcId, isPresent), Token);
+
+    private async Task<SessionResponse> PresenceAsync(CharacterId characterId, bool isPresent) =>
+        await new SetSessionCharacterPresenceCommandHandler(Editor, _context.Characters, _context.Policy)
+            .Handle(new SetSessionCharacterPresenceCommand(_session.Id, characterId, isPresent), Token);
 
     private Task<SessionResponse> NotesAsync(string notes) =>
         HandleAsync(

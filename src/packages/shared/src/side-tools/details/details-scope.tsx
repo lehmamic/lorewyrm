@@ -98,12 +98,9 @@ export function ScopedDetails({ opened, campaignId, children }: ScopedDetailsPro
     setLastPublished(published);
   }
 
-  const scope = opened ?? lastPublished;
+  const here = useScopeHere(campaignId);
+  const scope = opened ?? lastPublished ?? here;
   const Peek = opened ? PassDetailsScope : CampaignPeek;
-
-  if (!scope) {
-    return children(campaignId);
-  }
 
   return (
     <RuleEntriesContext value={scope.ruleEntries}>

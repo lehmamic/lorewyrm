@@ -13,7 +13,7 @@ Take the campaign from "What is open in the app", otherwise from `list_campaigns
 
 - `get_campaign_overview`: rule system, party, articles, encounters, sessions, characters and stat blocks at a glance. It also shows the role of the person.
 - `get_article` for the plot, the scenes and the NPCs involved, `list_scene_transitions` for how the scenes connect.
-- What really happened: `list_sessions`, then `get_session` and `list_session_logs` for the last one or two played sessions. The table has priority over the plan.
+- What really happened: `list_sessions`, then `get_session` and `list_session_logs` for the last one or two played sessions. The table has priority over the plan. `list_articles` shows with `isPlayed` which plots and scenes were played, `set_article_played` changes it.
 - `list_campaign_characters` for the levels. `get_character` is large, read it only when a character's background or abilities matter for the idea.
 - `search_content` with `campaignId` finds names in the campaign and in the wiki of its world. Read those world articles before you set something in that place.
 

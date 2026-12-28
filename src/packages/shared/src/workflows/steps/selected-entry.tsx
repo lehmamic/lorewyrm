@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useId } from 'react';
+import { type ReactNode, type Ref, useId } from 'react';
 
 import {
   Accordion,
@@ -7,7 +7,6 @@ import {
   AccordionItem,
   AccordionTrigger,
   Alert,
-  Expandable,
   Heading,
   HeadingSize,
   Tone,
@@ -16,8 +15,6 @@ import type { PluginPack } from '@lorewyrm/plugin-api';
 
 import { EntryFacts } from '../../compendium/entry-facts';
 import { EntryName } from '../../links/entry-name';
-import { LinkKind } from '../../links/link-kind';
-import { LinkScope } from '../../links/link-scope';
 import { PluginText } from '../../links/plugin-text';
 import { MarkdownText } from '../../markdown/markdown-text';
 import { useMeasures } from '../../measures/use-measures';
@@ -29,7 +26,8 @@ import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
 import { EntryDetailsButton } from '../entry-details-button';
 import { EntryText } from '../entry-text';
-import { SelectedEntryImage, SelectedEntryRoot } from './selected-entry.styled';
+import { rulePreview, RuleText, startsWithProse } from '../rule-text';
+import { SelectedEntryHead, SelectedEntryImage, SelectedEntryRoot } from './selected-entry.styled';
 
 type EntryFeaturesProps = { entryIds: readonly string[]; label: string; pack: PluginPack };
 
@@ -75,26 +73,89 @@ function EntryFeatures({ entryIds, label, pack }: EntryFeaturesProps) {
   );
 }
 
-type SelectedEntryProps = { entryId: string; pack: PluginPack; pluginId: string };
+type EntryLookProps = { entryId: string; pluginId: string };
 
-export function SelectedEntry({ entryId, pack, pluginId }: SelectedEntryProps) {
+function useEntryLook(entryId: string, pluginId: string) {
+  const found = useRuleEntries()?.find(entryId);
+  const isOpen = found?.isOpen ?? true;
+  const src = useRuleEntryImage()(isOpen ? found?.image : undefined);
+  const described = useOptionDescriptions(pluginId, isOpen ? [entryId] : [])(entryId);
+  const facts = isOpen ? described?.facts : undefined;
+
+  return {
+    isOpen,
+    hasFacts: Boolean(facts?.length),
+    features: isOpen ? described?.features : undefined,
+    look: (
+      <>
+        {src && <SelectedEntryImage src={src} alt={found?.image?.alt ?? ''} loading="lazy" />}
+        {facts && (
+          <EntryFacts
+            facts={facts.map(({ label, text }) => ({
+              label,
+              value: <PluginText self={entryId}>{text}</PluginText>,
+            }))}
+          />
+        )}
+      </>
+    ),
+  };
+}
+
+// The image of an entry and the facts the plugin names for it.
+export function EntryLook({ entryId, pluginId }: EntryLookProps) {
+  return useEntryLook(entryId, pluginId).look;
+}
+
+type SelectedEntryProps = {
+  entryId: string;
+  pack: PluginPack;
+  pluginId: string;
+  headingRef?: Ref<HTMLHeadingElement>;
+  action?: ReactNode;
+  // Off where the features have rows of their own.
+  showsFeatures?: boolean;
+  children?: ReactNode;
+};
+
+export function SelectedEntry({
+  entryId,
+  pack,
+  pluginId,
+  headingRef,
+  action,
+  showsFeatures = true,
+  children,
+}: SelectedEntryProps) {
   const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();
   const headingId = useId();
   const entry = useFindEntry(pack)(entryId);
-  const found = useRuleEntries()?.find(entryId);
-  const isOpen = found?.isOpen ?? true;
-  const image = useRuleEntryImage()(isOpen ? found?.image : undefined);
-  const described = useOptionDescriptions(pluginId, isOpen ? [entryId] : [])(entryId);
+  const { isOpen, hasFacts, features, look } = useEntryLook(entryId, pluginId);
   const name = entry ? localize(entry.name) : entryId;
   const description = entry?.description && measures.text(localize(entry.description));
+  const summary = entry?.summary && measures.text(localize(entry.summary));
+  const start = description && rulePreview(description);
+  const preview = () => {
+    if (summary) {
+      return <PluginText self={entryId}>{summary}</PluginText>;
+    }
+    // A table or a heading before the text repeats what the facts already say.
+    if (hasFacts && description && !startsWithProse(description)) {
+      return null;
+    }
+    return start && start !== description.trim() ? <MarkdownText>{start}</MarkdownText> : undefined;
+  };
 
   return (
     <SelectedEntryRoot aria-labelledby={headingId}>
-      <Heading level={3} size={HeadingSize.Small} id={headingId}>
-        <EntryName entryId={entryId}>{name}</EntryName>
-      </Heading>
+      <SelectedEntryHead>
+        <Heading level={3} size={HeadingSize.Small} id={headingId} ref={headingRef} tabIndex={-1}>
+          <EntryName entryId={entryId}>{name}</EntryName>
+        </Heading>
+        {action}
+      </SelectedEntryHead>
       {!isOpen && (
         <Alert
           tone={Tone.Warning}
@@ -102,25 +163,13 @@ export function SelectedEntry({ entryId, pack, pluginId }: SelectedEntryProps) {
           description={t`Its book is not unlocked for this character. Choose something else to go on.`}
         />
       )}
-      {image && <SelectedEntryImage src={image} alt={found?.image?.alt ?? ''} loading="lazy" />}
-      {isOpen && described?.facts && (
-        <EntryFacts
-          facts={described.facts.map(({ label, text }) => ({
-            label,
-            value: <PluginText self={entryId}>{text}</PluginText>,
-          }))}
-        />
-      )}
-      {isOpen && described?.features && (
-        <EntryFeatures entryIds={described.features} label={t`What ${name} brings`} pack={pack} />
-      )}
+      {look}
+      {showsFeatures && features && <EntryFeatures entryIds={features} label={t`What ${name} brings`} pack={pack} />}
+      {isOpen && !description && summary && <PluginText self={entryId}>{summary}</PluginText>}
       {isOpen && description && (
-        <Expandable key={entryId} moreLabel={t`Show more`} lessLabel={t`Show less`}>
-          <LinkScope self={{ kind: LinkKind.Compendium, id: entryId }}>
-            <MarkdownText>{description}</MarkdownText>
-          </LinkScope>
-        </Expandable>
+        <RuleText key={entryId} entryId={entryId} text={description} preview={preview()} isOpen={isOpen} />
       )}
+      {children}
     </SelectedEntryRoot>
   );
 }

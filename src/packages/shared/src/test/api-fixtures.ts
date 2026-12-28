@@ -141,6 +141,8 @@ export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}
     linkTargets: [] as unknown[],
     compendiumLinkTargets: [] as unknown[],
     encounters: [] as EncounterFixture[],
+    story: [] as StorySessionFixture[],
+    storyCharacters: [] as { __typename: string; characterId: string; name: string }[],
     ...overrides,
   };
 }
@@ -175,13 +177,32 @@ export function sessionPlanFixture(overrides: Partial<Record<string, unknown>> =
 
 export type SessionNpcFixture = { __typename: 'SessionNpc'; sceneId: string; npcId: string; name: string };
 
+export type LootMarkFixture = {
+  __typename: 'LootMark';
+  fighterId: string;
+  entryId: string | null;
+  text: string | null;
+  number: number;
+  rolls: number[];
+  isHandedOut: boolean;
+  characterId: string | null;
+};
+
+type SessionFightFixture = Record<string, unknown> & {
+  encounterId: string;
+  fighters: Record<string, unknown>[];
+  removedFighters: Record<string, unknown>[];
+  lootMarks: LootMarkFixture[];
+};
+
 export function sessionRunFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'SessionRun',
     path: [] as Record<string, unknown>[],
     notes: '',
-    fights: [] as (Record<string, unknown> & { encounterId: string; fighters: Record<string, unknown>[] })[],
+    fights: [] as SessionFightFixture[],
     npcs: [] as SessionNpcFixture[],
+    absentCharacterIds: [] as string[],
     ...overrides,
   };
 }
@@ -200,6 +221,58 @@ export function sessionLogFixture(overrides: Partial<Record<string, unknown>> = 
     author: { __typename: 'SessionLogAuthor', displayName: 'Hanna', isViewer: true },
     character: null as { __typename: string; characterId: string; name: string } | null,
     ...overrides,
+  };
+}
+
+export type StorySessionFixture = ReturnType<typeof storySessionFixture>;
+
+export function storyEntryFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'StoryEntry',
+    logId: 'log-1',
+    kind: 'GAME_MASTER',
+    text: 'The bridge fell.',
+    secret: null as string | null,
+    isReleased: false,
+    isSecretReleased: null as boolean | null,
+    createdAt: '2026-12-05T08:00:00Z',
+    author: { __typename: 'SessionLogAuthor', displayName: 'Hanna', isViewer: false },
+    character: null as { __typename: string; characterId: string; name: string } | null,
+    ...overrides,
+  };
+}
+
+export function storySessionFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'StorySession',
+    sessionId: 'session-1',
+    title: 'Session 1',
+    date: '2026-12-05T19:00:00' as string | null,
+    entries: [storyEntryFixture()],
+    ...overrides,
+  };
+}
+
+// Newest first, as the server answers without `oldestFirst`.
+function storyConnectionOf(sessions: readonly StorySessionFixture[], variables: Record<string, unknown>) {
+  const { kind, characterId } = variables;
+  const matching = sessions.filter(
+    ({ entries }) =>
+      (!kind && !characterId) ||
+      entries.some(
+        (entry) => (!kind || entry.kind === kind) && (!characterId || entry.character?.characterId === characterId),
+      ),
+  );
+  const ordered = variables.oldestFirst ? matching.toReversed() : matching;
+  const start = variables.cursor ? Number(variables.cursor) + 1 : 0;
+  const end = start + ((variables.count as number | undefined) ?? 10);
+
+  return {
+    __typename: 'StoryConnection',
+    edges: ordered
+      .slice(start, end)
+      .map((node, index) => ({ __typename: 'StoryEdge', cursor: String(start + index), node })),
+    pageInfo: { __typename: 'PageInfo', endCursor: String(end - 1), hasNextPage: end < ordered.length },
   };
 }
 
@@ -286,7 +359,7 @@ export function combatantFixture(overrides: Partial<Record<string, unknown>> = {
     npcId: null as string | null,
     side: 'ENEMY',
     quantity: 1,
-    loot: [] as { __typename: string; entryId: string | null; text: string | null }[],
+    loot: [] as { __typename: string; entryId: string | null; text: string | null; carriers: number | null }[],
     ...overrides,
   };
 }
@@ -514,7 +587,7 @@ export function assignedNpcFixture(npcId: string, name: string, sourceId: string
 type AssignedNpcFixture = ReturnType<typeof assignedNpcFixture>;
 
 export function articleFixture(overrides: Partial<Record<string, unknown>> = {}) {
-  return {
+  const article = {
     __typename: 'Article',
     id: 'article-1',
     name: 'Port Lantern',
@@ -533,7 +606,15 @@ export function articleFixture(overrides: Partial<Record<string, unknown>> = {})
     transitions: [] as TransitionFixture[],
     appearsIn: null as Record<string, unknown> | null,
     assignedNpcs: [] as AssignedNpcFixture[],
+    playedAt: null as string | null,
     ...overrides,
+  };
+  // Like the API: only the game master learns whether a plot or a scene of a campaign was played.
+  const isTracked = article.isCampaignArticle && article.viewerCanEdit && ['PLOT', 'SCENE'].includes(article.category);
+
+  return {
+    ...article,
+    isPlayed: 'isPlayed' in overrides ? (overrides.isPlayed as boolean | null) : isTracked ? false : null,
   };
 }
 
@@ -565,6 +646,8 @@ function articleSummary(article: ArticleFixture) {
     status: article.status,
     summary: article.summary,
     isCampaignArticle: article.isCampaignArticle,
+    isPlayed: article.isPlayed,
+    playedAt: article.playedAt,
   };
 }
 
@@ -634,6 +717,11 @@ function operationName(query: string): { kind: string; name: string } {
   return { kind: match?.[1] ?? 'query', name: match?.[2] ?? '' };
 }
 
+// A literal argument is in the text of the query only, a server reads it like a variable.
+function withLiterals(query: string, variables: Record<string, unknown>): Record<string, unknown> {
+  return query.includes('hideUnlisted: true') ? { ...variables, hideUnlisted: true } : variables;
+}
+
 const preferencesSaved = { updateMyPreferences: { preferences: null, errors: null } };
 
 export function createFixtureApi({
@@ -698,6 +786,9 @@ export function createFixtureApi({
       );
     };
 
+    const withStory = <T extends { story?: StorySessionFixture[] }>(found: T) =>
+      found.story ? { ...found, story: storyConnectionOf(found.story, variables) } : found;
+
     return {
       data: {
         apiVersion: '1.2.3',
@@ -714,7 +805,7 @@ export function createFixtureApi({
         knownPeople: knownPeople.map((person) => ({ __typename: 'KnownPerson', ...person })),
         campaign: campaign
           ? {
-              ...campaign,
+              ...withStory(campaign),
               characters: campaign.characters.filter(
                 (candidate) => candidate.currentCampaign?.campaignId === campaign.id,
               ),
@@ -732,9 +823,15 @@ export function createFixtureApi({
         node:
           name === 'loadSceneLinksQuery' && campaign
             ? { ...campaign, sceneTransitions: sceneLinksOf(articles) }
-            : ([...articles, ...campaigns, ...campaigns.flatMap(({ sessions }) => sessions), ...worlds].find(
-                (candidate) => candidate.id === id,
-              ) ?? null),
+            : ([
+                ...articles,
+                ...campaigns.map(withStory),
+                ...campaigns.flatMap(({ sessions }) => sessions),
+                ...worlds,
+              ].find((candidate) => candidate.id === id) ?? null),
+        nodes: ((variables.ids as string[] | undefined) ?? []).map(
+          (nodeId) => articles.find((article) => article.id === nodeId) ?? null,
+        ),
         compendiumEntries: {
           __typename: 'CompendiumEntriesConnection',
           nodes: findEntries(),
@@ -760,7 +857,7 @@ export function createFixtureApi({
           edges: owners.slice(start, end).map((owner, index) => ({ cursor: String(start + index), node: owner })),
           pageInfo: { __typename: 'PageInfo', endCursor: String(end - 1), hasNextPage: end < owners.length },
         },
-        ...onQuery?.(name, variables),
+        ...onQuery?.(name, withLiterals(query, variables)),
       },
     } as GraphQLResponse;
   });

@@ -49,8 +49,8 @@ function WorldWiki({ worldId, articleId }: { worldId: string; articleId: string 
       articles={data.world.articles}
       canEdit={data.world.viewerCanEdit}
       activeArticleId={articleId}
-      articlePath={(id) => worldWikiPath(worldId, id)}
-      listPath={worldWikiPath(worldId)}
+      articlePath={(id, search) => worldWikiPath(worldId, id, search)}
+      listPath={(search) => worldWikiPath(worldId, undefined, search)}
       pathOf={pathOf}
       fetchKey={fetchKey}
       onChanged={refresh}

@@ -7,6 +7,8 @@ import {
   traceEntries,
 } from '@lorewyrm/plugin-api';
 
+import type { PickMember } from '../features/chosen-lists';
+import { type Choose, restoredFollowUps, splitChoose } from '../features/list-selection';
 import { nameStepId } from './visible-steps';
 
 export type StartValues = Record<string, number>;
@@ -19,7 +21,13 @@ export type WorkflowDraftState = {
   character: CharacterDraft;
   startValues: StartValues;
   isCleanupPending?: boolean;
+  // What fell away with a replaced entry, by its id, until it is selected again. It is never saved.
+  shelf?: Readonly<Record<string, Shelved>>;
+  // Fell away with their source, kept until a step has named them, never saved.
+  fallen?: CharacterDraft['choices'];
 };
+
+type Shelved = Pick<CharacterDraft, 'choices' | 'values'>;
 
 export type ValueChanges = Record<string, number | null>;
 
@@ -30,16 +38,13 @@ export type WorkflowDraftAction =
   | { type: 'toggleEntry'; entryId: string }
   | { type: 'toggleEquipped'; entryId: string }
   | { type: 'setValues'; values: ValueChanges }
-  | {
-      type: 'choose';
-      key: string;
-      selection: ChoiceSelection | null;
-      values?: ValueChanges;
-      drops?: readonly string[];
-      resets?: readonly string[];
-    }
+  | (Choose & { joined?: JoinedList })
   | { type: 'setDetail'; field: string; text: string }
+  | { type: 'forgetFallen'; keys: readonly string[] }
   | { type: 'cleanUp' };
+
+// former is where a pick was before, it goes back there.
+type JoinedList = { members: readonly PickMember[]; former: CharacterDraft['choices'] };
 
 export const equippedRole = 'equipped';
 
@@ -169,6 +174,10 @@ export function workflowDraftReducer(state: WorkflowDraftState, action: Workflow
     }
     case 'setDetail':
       return { ...state, character: withDetail(character, action.field, action.text) };
+    case 'forgetFallen': {
+      const fallen = Object.entries(state.fallen ?? {}).filter(([key]) => !action.keys.includes(key));
+      return { ...state, fallen: Object.fromEntries(fallen) };
+    }
     case 'cleanUp':
       return state;
   }
@@ -192,21 +201,101 @@ function withoutOrphans(state: WorkflowDraftState, find: FindEntry): WorkflowDra
   return withoutOrphans({ ...state, character: withoutChoices(state, isOrphan) }, find);
 }
 
+function fallenFrom(before: CharacterDraft, after: CharacterDraft): Shelved {
+  const choices = Object.fromEntries(Object.entries(before.choices).filter(([key]) => !(key in after.choices)));
+  const written = Object.values(choices).flatMap(writtenTargets);
+  const values = written.flatMap((key) => (key in before.values ? [[key, before.values[key]!]] : []));
+  return { choices, values: Object.fromEntries(values) };
+}
+
+// What was chosen since wins over what comes back.
+function restored(character: CharacterDraft, shelved: Shelved): CharacterDraft {
+  const added = Object.entries(shelved.choices).filter(([key]) => !(key in character.choices));
+  const taken = new Set(Object.values(character.choices).flatMap(writtenTargets));
+  const values = added
+    .flatMap(([, selection]) => writtenTargets(selection))
+    .filter((key) => !taken.has(key) && key in shelved.values)
+    .map((key) => [key, shelved.values[key]!]);
+  return {
+    ...character,
+    choices: { ...character.choices, ...Object.fromEntries(added) },
+    values: { ...character.values, ...Object.fromEntries(values) },
+  };
+}
+
+function withShelf(
+  before: WorkflowDraftState,
+  after: WorkflowDraftState,
+  { entryId, replaces }: { entryId: string; replaces: readonly string[] },
+  find: FindEntry,
+): WorkflowDraftState {
+  const { [entryId]: shelved, ...others } = before.shelf ?? {};
+  const [replaced] = replaces;
+  const shelf =
+    replaced === undefined ? others : { ...others, [replaced]: fallenFrom(before.character, after.character) };
+  const next = { ...after, shelf };
+  return shelved ? withoutOrphans({ ...next, character: restored(next.character, shelved) }, find) : next;
+}
+
+// What waited for an entry to load falls away late, it belongs to the entry that was replaced last.
+function withLateFallen(before: WorkflowDraftState, after: WorkflowDraftState): WorkflowDraftState {
+  const replaced = Object.keys(before.shelf ?? {}).at(-1);
+  if (replaced === undefined || before.character === after.character) {
+    return after;
+  }
+  const { choices, values } = before.shelf![replaced]!;
+  const late = fallenFrom(before.character, after.character);
+  const shelved = { choices: { ...late.choices, ...choices }, values: { ...late.values, ...values } };
+  return { ...after, shelf: { ...before.shelf, [replaced]: shelved } };
+}
+
+function withoutGone(state: WorkflowDraftState, next: WorkflowDraftState, find: FindEntry): WorkflowDraftState {
+  const left = new Set(characterEntryIds(next.character, find));
+  const gone = characterEntryIds(state.character, find).filter((id) => !left.has(id));
+  const cleaned = gone.length > 0 ? { ...next, character: withoutChoices(next, belongsTo(gone)) } : next;
+  return withoutOrphans(cleaned, find);
+}
+
+function reduceJoined(
+  state: WorkflowDraftState,
+  action: Choose,
+  { members, former }: JoinedList,
+  find: FindEntry,
+): WorkflowDraftState {
+  const reduced = splitChoose(action, members, state.character.choices, former).reduce(
+    (current, one) => reduceWithEntries(current, one, find),
+    state,
+  );
+  const choices = restoredFollowUps(members, state.character.choices, reduced.character.choices, former);
+  return withFallen(reduced, { ...reduced, character: { ...reduced.character, choices } });
+}
+
+// What was chosen again is no longer missed, what the player took back was never missed.
+function withFallen(before: WorkflowDraftState, after: WorkflowDraftState, takenBack?: string): WorkflowDraftState {
+  const gone = Object.entries(before.character.choices).filter(([key]) => key !== takenBack);
+  const fallen = Object.entries({ ...after.fallen, ...Object.fromEntries(gone) }).filter(
+    ([key]) => !(key in after.character.choices),
+  );
+  return fallen.length > 0 || after.fallen ? { ...after, fallen: Object.fromEntries(fallen) } : after;
+}
+
 export function reduceWithEntries(
   state: WorkflowDraftState,
   action: WorkflowDraftAction,
   find: FindEntry,
 ): WorkflowDraftState {
   if (action.type === 'cleanUp') {
-    return state.isCleanupPending ? withoutOrphans(state, find) : state;
+    return state.isCleanupPending ? withFallen(state, withLateFallen(state, withoutOrphans(state, find))) : state;
+  }
+  if (action.type === 'choose' && action.joined) {
+    return reduceJoined(state, action, action.joined, find);
   }
   const next = workflowDraftReducer(state, action);
   const { entries, choices } = state.character;
   if (next.character.entries === entries && next.character.choices === choices) {
     return next;
   }
-  const left = new Set(characterEntryIds(next.character, find));
-  const gone = characterEntryIds(state.character, find).filter((id) => !left.has(id));
-  const cleaned = gone.length > 0 ? { ...next, character: withoutChoices(next, belongsTo(gone)) } : next;
-  return withoutOrphans(cleaned, find);
+  const cleaned = withoutGone(state, next, find);
+  const reduced = action.type === 'selectEntry' ? withShelf(state, cleaned, action, find) : cleaned;
+  return withFallen(state, reduced, action.type === 'choose' ? action.key : undefined);
 }

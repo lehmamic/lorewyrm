@@ -101,7 +101,7 @@ function setUp(
   return { ...app, user: userEvent.setup(), asked, fail, lastState, hasUnsavedInput };
 }
 
-const preview = () => screen.getByRole('complementary', { name: 'Your character' });
+const preview = () => screen.getByRole('complementary', { name: 'What you already have' });
 
 describe('Creating a character with compendium entries', () => {
   it('offers the open options with their text and calculates with them', async () => {
@@ -109,7 +109,7 @@ describe('Creating a character with compendium entries', () => {
 
     expect(await screen.findByRole('radio', { name: 'Reed Guard' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Fighter' })).toBeInTheDocument();
-    expect(preview()).toHaveTextContent('The values appear here after your first choice.');
+    expect(preview()).toHaveTextContent('What your character has appears here as you choose.');
 
     await user.click(screen.getByRole('radio', { name: 'Reed Guard' }));
 
@@ -118,7 +118,7 @@ describe('Creating a character with compendium entries', () => {
     await waitFor(() => expect(preview()).toHaveTextContent(/Hit points\D*11/i));
     await expectNoAxeViolations(container);
 
-    await user.click(screen.getByRole('button', { name: 'Change selection' }));
+    await user.click(screen.getByRole('button', { name: 'Change Reed Guard' }));
     await user.click(screen.getByRole('radio', { name: 'Reed Seer' }));
     await waitFor(() => expect(preview()).toHaveTextContent(/Hit points\D*5/i));
     expect(preview()).toHaveTextContent(/Spell save DC\D*9/i);
@@ -180,6 +180,7 @@ describe('Creating a character with compendium entries', () => {
     expect(screen.queryByRole('radio', { name: 'Tide Watcher' })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
 
+    await user.click(screen.getByRole('button', { name: 'Change Tide Watcher' }));
     await user.click(await screen.findByRole('radio', { name: 'Lamp Keeper' }));
     expect(screen.queryByText(/no longer open/)).not.toBeInTheDocument();
   });
@@ -197,6 +198,7 @@ describe('Creating a character with compendium entries', () => {
     );
     expect(lastState()?.entries).toContainEqual({ id: lampKeeperId });
 
+    await user.click(screen.getByRole('button', { name: 'Change Lamp Keeper' }));
     await user.click(screen.getByRole('radio', { name: 'Soldier' }));
     await waitFor(() => expect(lastState()?.choices).toEqual({}), slow);
   });
@@ -269,7 +271,7 @@ describe('Creating a character with compendium entries', () => {
     expect(hasUnsavedInput()).toBe(true);
 
     fail.clear();
-    await user.click(screen.getByRole('button', { name: 'Change selection' }));
+    await user.click(screen.getByRole('button', { name: 'Change Reed Guard' }));
     await user.click(screen.getByRole('radio', { name: 'Reed Seer' }));
     expect(await screen.findByText('Saved', undefined, slow)).toBeInTheDocument();
     await waitFor(() => expect(hasUnsavedInput()).toBe(false));
@@ -304,8 +306,9 @@ describe('Creating a character with compendium entries', () => {
 
     const chosen = within(screen.getByRole('region', { name: 'Cleric' }));
     expect((await chosen.findByText(/^saving throws$/i)).nextElementSibling).toHaveTextContent('Wisdom, Charisma');
-    await user.click(await chosen.findByRole('button', { name: 'Spellcasting' }));
-    expect(await chosen.findByText(/You have learned to cast spells/)).toBeInTheDocument();
+    const rows = within(screen.getByRole('group', { name: 'Features and choices' }));
+    await user.click(await rows.findByRole('button', { name: 'Spellcasting' }));
+    expect(await rows.findByText(/You have learned to cast spells/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 
@@ -345,11 +348,11 @@ describe('Creating a character with compendium entries', () => {
     const scores = within(await screen.findByRole('group', { name: 'Standard array' }));
     expect(scores.getAllByRole('combobox')).toHaveLength(6);
     expect(scores.getByText('+2 Acolyte')).toBeInTheDocument();
-    expect(scores.getAllByText('No bonus')).toHaveLength(4);
+    expect(scores.getAllByText('Score –')).toHaveLength(6);
 
     await user.click(scores.getByRole('combobox', { name: 'Wisdom' }));
     await user.click(await screen.findByRole('option', { name: '15' }));
-    expect(await scores.findByText('17')).toHaveTextContent('Total 17');
+    expect(await scores.findByText('Score 17 = 15 + 2 Acolyte')).toBeInTheDocument();
     expect(scores.getByText('+3')).toHaveTextContent('Modifier +3');
     await expectNoAxeViolations(container);
   });

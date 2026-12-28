@@ -1,3 +1,4 @@
+using DmTool.Application.Compendium;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.RuleSystems;
 
@@ -13,4 +14,6 @@ public sealed record CompendiumSearch(
     IReadOnlyList<FacetFilter>? Facets = null,
     string Locale = LocalizedText.Fallback,
     IReadOnlyList<string>? Tags = null,
-    IReadOnlyList<string>? AnyTags = null);
+    IReadOnlyList<string>? AnyTags = null,
+    EntryListOrder? Order = null,
+    bool HideUnlisted = false);

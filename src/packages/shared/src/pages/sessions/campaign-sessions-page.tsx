@@ -20,6 +20,7 @@ import {
 
 import { ArticleCategory } from '../../articles/article-category';
 import { useErrorToast } from '../../feedback/use-error-toast';
+import { usePlayedFilter } from '../../played/use-played-filter';
 import { parseLocalDateTime, serializeLocalDateTime } from '../../relay/scalars';
 import { AppPath, campaignPath, campaignSessionsPath } from '../../routing/app-path';
 import { currentMinute } from '../../sessions/current-minute';
@@ -46,7 +47,8 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
   const navigate = useNavigate();
   const visitKey = useVisitKey();
   const showError = useErrorToast();
-  const creation = useCreateSession(campaignId);
+  const { search } = usePlayedFilter();
+  const creation = useCreateSession(campaignId, search);
   const [fetchKey, setFetchKey] = useState(0);
   const data = useLazyLoadQuery<campaignSessionsPageQuery>(
     graphql`
@@ -64,6 +66,7 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
             articleId
             name
             category
+            isPlayed
           }
           sessions {
             id
@@ -170,7 +173,7 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
             <Heading level={2} size={HeadingSize.Small} id="upcoming-heading">
               {t`Upcoming`}
             </Heading>
-            <SessionList label={t`Upcoming`} sessions={upcoming} activeId={sessionId} />
+            <SessionList label={t`Upcoming`} sessions={upcoming} activeId={sessionId} search={search} />
           </SessionGroup>
         )}
         {past.length > 0 && (
@@ -178,7 +181,7 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
             <Heading level={2} size={HeadingSize.Small} id="past-heading">
               {t`Past`}
             </Heading>
-            <SessionList label={t`Past`} sessions={past} activeId={sessionId} />
+            <SessionList label={t`Past`} sessions={past} activeId={sessionId} search={search} />
           </SessionGroup>
         )}
       </WorkspaceSidebar>
@@ -190,18 +193,22 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
             freeDates={freeDates}
             scenes={campaign.articles
               .filter((article) => article.category === ArticleCategory.Scene)
-              .map((article) => ({ id: article.articleId, name: article.name }))}
+              .map((article) => ({
+                id: article.articleId,
+                name: article.name,
+                isPlayed: article.isPlayed === true,
+              }))}
             worlds={data.myWorlds.filter((world) => world.id !== campaign.world.worldId)}
             homeWorldName={campaign.world.name}
             onChanged={refresh}
-            onGone={() => void navigate(campaignSessionsPath(campaign.id))}
-            onRestored={() => void navigate(campaignSessionsPath(campaign.id, active.id))}
+            onGone={() => void navigate(campaignSessionsPath(campaign.id, undefined, search))}
+            onRestored={() => void navigate(campaignSessionsPath(campaign.id, active.id, search))}
           />
         ) : sessionId ? (
           <EmptyState
             icon={<CalendarDays />}
             title={t`This session no longer exists`}
-            action={<Link to={campaignSessionsPath(campaign.id)}>{t`All sessions`}</Link>}
+            action={<Link to={campaignSessionsPath(campaign.id, undefined, search)}>{t`All sessions`}</Link>}
           />
         ) : (
           <EmptyState

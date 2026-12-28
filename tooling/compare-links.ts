@@ -95,6 +95,8 @@ export async function compareLinks(
         listForms: forms.flatMap(({ listForms }) => listForms ?? []),
       };
     }),
+    // Why: the names of entry types change no link.
+    null,
   );
   const types = {
     loot: packs.flatMap((pack) => pack.loot?.entryTypes ?? []),

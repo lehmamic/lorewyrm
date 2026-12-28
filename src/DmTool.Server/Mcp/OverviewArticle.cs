@@ -3,8 +3,8 @@ using DmTool.Domain.Articles;
 
 namespace DmTool.Server.Mcp;
 
-public sealed record OverviewArticle(Guid Id, string Name, ArticleCategory Category, Guid? ParentId, bool IsReleased)
+public sealed record OverviewArticle(Guid Id, string Name, ArticleCategory Category, Guid? ParentId, bool IsReleased, bool? IsPlayed)
 {
     internal static OverviewArticle From(ArticleSummaryResponse article) =>
-        new(article.Id, article.Name, article.Category, article.ParentId, article.IsReleased);
+        new(article.Id, article.Name, article.Category, article.ParentId, article.IsReleased, article.IsPlayed);
 }

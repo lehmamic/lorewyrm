@@ -32,6 +32,12 @@ graphql mutation { createSession(input: { campaignId: "<every>", title: "Night o
 keep every-session createSession session id
 graphql mutation { createEncounter(input: { campaignId: "<every>", title: "Brawl on the pier", sessionId: "<every-session>" }) { encounter { id } errors { ... on Error { message } } } }
 keep every-encounter createEncounter encounter id
+graphql mutation { createSession(input: { campaignId: "<every>", title: "Night of the ash", date: "2020-01-01T19:00:00" }) { session { id } errors { ... on Error { message } } } }
+keep every-played createSession session id
+graphql mutation { markSessionPlayed(input: { id: "<every-played>" }) { errors { ... on Error { message } } } }
+answer "\"errors\": null"
+graphql mutation { addSessionLog(input: { sessionId: "<every-played>", kind: GAME_MASTER, text: "The ash settled on the pier." }) { errors { ... on Error { message } } } }
+answer "\"errors\": null"
 graphql mutation { createArticle(input: { campaignId: "<every>", name: "Night porter", category: PERSON }) { article { id } errors { ... on Error { message } } } }
 keep every-npc createArticle article id
 graphql { myCharacters { id name } }
@@ -79,6 +85,9 @@ page /campaigns/<every>/sessions
 page /campaigns/<every>/sessions/<every-session>
 page /campaigns/<every>/sessions/<every-session>/run
 page /campaigns/<every>/sessions/<every-session>/run?tab=initiative
+page /campaigns/<every>/sessions/<every-session>/run?tab=npcs
+page /campaigns/<every>/sessions/<every-session>/run?tab=characters
+page /campaigns/<every>/story
 page /campaigns/<every>/encounters
 page /campaigns/<every>/encounters/<every-encounter>
 shot encounter
@@ -186,6 +195,10 @@ page /admin/books/dnd-2024%3Asample-book
 page /admin/books/dnd-2024%3Asample-book?people=everyone
 page /admin/users
 page /admin/packs
+page /admin/cleanup
+page /admin/cleanup/packs/dnd-2024-sample
+page /admin/cleanup/entries/dnd-2024%3Aspell%3Aember-dart
+page /admin/cleanup/entries/dnd-2024%3Aspell%3Aember-dart/layers/dnd-2024-sample
 page /admin/migrations
 page /admin/migrations/<run>
 shot migration
@@ -220,6 +233,11 @@ click radio "Letter"
 paper 2 Letter
 goto /campaigns/<every>/characters/<bruna>/print/spells
 see text "This character has no spells"
+goto /campaigns/<every>/story/print
+paper 1 A4
+shot story
+click radio "Letter"
+paper 1 Letter
 goto /campaigns/<every>/compendium/print?id=dnd-2024%3Aspell%3Aember-dart
 paper 1 A4
 shot card

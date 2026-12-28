@@ -29,6 +29,8 @@ export type ComboboxOption = {
   icon?: ReactNode;
   keywords?: string[];
   group?: string;
+  // Keeps groups apart which have the same heading.
+  groupId?: string;
   disabled?: boolean;
 };
 
@@ -40,6 +42,10 @@ export type ComboboxProps = {
   placeholder: ReactNode;
   searchPlaceholder: string;
   emptyText: ReactNode;
+  // Shows the descriptions on a line of their own, for more than a count.
+  isDescriptionBelow?: boolean;
+  // The search only hides options, else the best match moves to the top.
+  keepsOrder?: boolean;
   onCreate?: (query: string) => void;
   createLabel?: (query: string) => ReactNode;
   size?: ControlSize;
@@ -55,6 +61,17 @@ export type ComboboxProps = {
   ref?: Ref<HTMLButtonElement>;
 };
 
+function matchesWords(_: string, search: string, keywords: string[] = []): number {
+  const text = keywords.join(' ').toLowerCase();
+  return Number(
+    search
+      .toLowerCase()
+      .trim()
+      .split(/\s+/)
+      .every((word) => text.includes(word)),
+  );
+}
+
 export function Combobox({
   options,
   value,
@@ -63,6 +80,8 @@ export function Combobox({
   placeholder,
   searchPlaceholder,
   emptyText,
+  isDescriptionBelow,
+  keepsOrder,
   onCreate,
   createLabel,
   size = ControlSize.Medium,
@@ -90,11 +109,13 @@ export function Combobox({
   });
 
   const groups = useMemo(() => {
-    const result = new Map<string, ComboboxOption[]>();
+    const result = new Map<string, { heading: string | undefined; items: ComboboxOption[] }>();
 
     for (const option of options) {
-      const key = option.group ?? '';
-      result.set(key, [...(result.get(key) ?? []), option]);
+      const key = option.groupId ?? option.group ?? '';
+      const group = result.get(key) ?? { heading: option.group, items: [] };
+      group.items.push(option);
+      result.set(key, group);
     }
 
     return [...result.entries()];
@@ -152,7 +173,7 @@ export function Combobox({
           sideOffset={4}
           collisionPadding={8}
         >
-          <CommandRoot loop>
+          <CommandRoot loop filter={keepsOrder ? matchesWords : undefined}>
             <SearchRow>
               <Search aria-hidden />
               <SearchField
@@ -166,8 +187,8 @@ export function Combobox({
             </SearchRow>
             <List>
               {!canCreate && <Empty>{emptyText}</Empty>}
-              {groups.map(([group, items]) => (
-                <Group key={group || 'default'} heading={group || undefined}>
+              {groups.map(([group, { heading, items }]) => (
+                <Group key={group || 'default'} value={group || undefined} heading={heading}>
                   {items.map((option) => (
                     <Item
                       key={option.value}
@@ -178,7 +199,7 @@ export function Combobox({
                       onSelect={() => pick(option.value)}
                     >
                       {option.icon}
-                      <ItemLabel>
+                      <ItemLabel data-description={isDescriptionBelow ? 'below' : undefined}>
                         {option.label}
                         {option.description && <ItemDescription> {option.description}</ItemDescription>}
                       </ItemLabel>

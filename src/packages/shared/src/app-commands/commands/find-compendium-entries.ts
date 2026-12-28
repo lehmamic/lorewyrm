@@ -28,6 +28,7 @@ const entriesQuery = graphql`
         id
         name
         type
+        typeDefinition
         restricted
         removed
         sources {

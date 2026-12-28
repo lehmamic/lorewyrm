@@ -82,7 +82,7 @@ function takeTarget(tokens: string[], values = 0): Target {
     const find: Target = (page) => {
       const found =
         role === 'text'
-          ? parent(page).getByText(name!, { exact })
+          ? parent(page).getByText(name!, { exact }).filter({ visible: true })
           : level
             ? parent(page).getByRole('heading', { name, exact, level: Number(level) })
             : parent(page).getByRole(role as Role, { name, exact });

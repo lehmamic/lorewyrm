@@ -1,6 +1,7 @@
 using DmTool.Application.Encounters;
 using DmTool.Application.Sessions.Commands.AddDateProposal;
 using DmTool.Application.Sessions.Commands.AddSessionFighters;
+using DmTool.Application.Sessions.Commands.MarkSessionFightLoot;
 using DmTool.Application.Sessions.Commands.CancelDatePoll;
 using DmTool.Application.Sessions.Commands.ChangeSessionFight;
 using DmTool.Application.Sessions.Commands.ChangeSessionGuestWorld;
@@ -24,6 +25,7 @@ using DmTool.Application.Sessions.Commands.ReopenSessionFight;
 using DmTool.Application.Sessions.Commands.RestoreDateProposal;
 using DmTool.Application.Sessions.Commands.RestoreSession;
 using DmTool.Application.Sessions.Commands.ScheduleSession;
+using DmTool.Application.Sessions.Commands.SetSessionCharacterPresence;
 using DmTool.Application.Sessions.Commands.SetSessionNpc;
 using DmTool.Application.Sessions.Commands.StartSessionFight;
 using DmTool.Application.Sessions.Commands.VoteOnDate;
@@ -196,6 +198,16 @@ internal static partial class SessionMutations
         SessionModel.From(await mediator.Send(new SetSessionNpcCommand(id, sceneId, npcId, isPresent), cancellationToken));
 
     [Error<ValidationError>]
+    [GraphQLDescription("Sets whether a character is present in this session only. Every character is present by default.")]
+    public static async Task<SessionModel> SetSessionCharacterPresenceAsync(
+        [ID("Session")] SessionId id,
+        [ID("Character")] CharacterId characterId,
+        bool isPresent,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new SetSessionCharacterPresenceCommand(id, characterId, isPresent), cancellationToken));
+
+    [Error<ValidationError>]
     public static async Task<SessionModel> ChangeSessionPathAsync(
         [ID("Session")] SessionId id,
         IReadOnlyList<PathStepData> steps,
@@ -264,6 +276,16 @@ internal static partial class SessionMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         SessionModel.From(await mediator.Send(new ReopenSessionFightCommand(id, encounterId), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Keeps rolls and check marks of loot in a running or ended fight. Marks that are not sent stay.")]
+    public static async Task<SessionModel> MarkSessionFightLootAsync(
+        [ID("Session")] SessionId id,
+        [ID("Encounter")] EncounterId encounterId,
+        IReadOnlyList<LootMarkData> marks,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new MarkSessionFightLootCommand(id, encounterId, marks), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<SessionModel> RestoreSessionAsync(

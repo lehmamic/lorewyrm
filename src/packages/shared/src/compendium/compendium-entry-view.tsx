@@ -33,6 +33,7 @@ import { parseRolls } from './entry-rolls-data';
 import { EntryTypeIcon } from './entry-type-icon';
 import { EntryViewArea } from './entry-view-area';
 import { MonsterStatblock } from './monster-statblock';
+import { parseEntryTypeDefinition } from './parse-entry-type-definition';
 import { SpellCard } from './spell-card';
 import { type EntryContent, useEntryContent } from './use-entry-content';
 import { useEntryTypeLabels } from './use-entry-type-labels';
@@ -97,6 +98,7 @@ export function CompendiumEntryView({
       fragment compendiumEntryView_entry on CompendiumEntry {
         id
         type
+        typeDefinition
         description
         language
         restricted
@@ -145,6 +147,7 @@ export function CompendiumEntryView({
   }
 
   const source = sourceText(entry.sources);
+  const typeDefinition = parseEntryTypeDefinition(entry.typeDefinition);
   const picture = entry.imageId ? imageUrl(entry.imageId, entry.imageCampaignId) : entry.imageUrl;
   const hasRolls = parseRolls(entry.rolls).length > 0;
   const content = contentOf(entry);
@@ -166,7 +169,9 @@ export function CompendiumEntryView({
           <EntryViewPart $area={EntryViewArea.Badges}>
             <EntryCard>
               <EntryBadges>
-                <Badge icon={<EntryTypeIcon type={entry.type} />}>{typeLabel(entry.type)}</Badge>
+                <Badge icon={<EntryTypeIcon type={entry.type} definition={typeDefinition} />}>
+                  {typeLabel(entry.type, typeDefinition)}
+                </Badge>
                 <EntryRarityBadge rarity={entry.rarity} />
                 {entry.language !== locale && <Badge>{t`Not translated`}</Badge>}
                 {entry.removed && <Badge>{t`No longer in the compendium`}</Badge>}

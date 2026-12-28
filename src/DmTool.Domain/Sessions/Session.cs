@@ -1,6 +1,7 @@
 using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 using DmTool.Domain.Invitations;
@@ -231,6 +232,14 @@ public sealed class Session : Entity<SessionId>, IReferencesEntries
         MoveTo(SessionStatus.Scheduled, _proposals[IndexOfLive(id)].Date, now);
     }
 
+    // Like the page that leads a session: until another scene is entered, the group is in the start scene.
+    public IReadOnlySet<ArticleId> SceneIdsOfPath()
+    {
+        var entered = Run.Value.Path.Select(step => step.SceneId).OfType<ArticleId>().ToHashSet();
+
+        return entered.Count == 0 && Plan.Value.StartSceneId is { } start ? new HashSet<ArticleId> { start } : entered;
+    }
+
     public void MarkPlayed(Instant now)
     {
         EnsureNotDeleted();
@@ -288,11 +297,18 @@ public sealed class Session : Entity<SessionId>, IReferencesEntries
     public void ReopenFight(EncounterId encounterId, Instant now) =>
         ChangeRun(run => run.WithChangedFight(encounterId, fight => fight.Reopen()), now);
 
+    public void MarkLoot(EncounterId encounterId, IReadOnlyList<LootMark> marks, Instant now) =>
+        ChangeRun(run => run.WithChangedFight(encounterId, fight => fight.MarkLoot(marks)), now);
+
     public void AddNpc(ArticleId sceneId, ArticleId npcId, Instant now) =>
         ChangeRun(run => run.WithNpc(new SessionNpc(sceneId, npcId)), now);
 
     public void RemoveNpc(ArticleId sceneId, ArticleId npcId, Instant now) =>
         ChangeRun(run => run.WithoutNpc(new SessionNpc(sceneId, npcId)), now);
+
+    public void SetCharacterPresence(CharacterId characterId, bool isPresent, Instant now) =>
+        ChangeRun(
+            run => isPresent ? run.WithoutAbsentCharacter(characterId) : run.WithAbsentCharacter(characterId), now);
 
     public void Delete(Instant now)
     {

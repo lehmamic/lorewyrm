@@ -12,10 +12,12 @@ public sealed class SessionApiTests(SharedApi factory)
         proposals { proposalId date proposedBy { displayName } votes { userId vote } }
         plan { prepTasks { taskId text isDone } guestWorld { worldId name } }
         run {
-          path { stepId sceneId sceneName isSceneAvailable note at } notes npcs { sceneId npcId name }
+          path { stepId sceneId sceneName isSceneAvailable note at } notes npcs { sceneId npcId name } absentCharacterIds
           fights {
             encounterId round activeFighterId endedAt
             fighters { fighterId name number side groupKey initiative damage conditions { entryId level } isOut entryId statblockId npcId }
+            removedFighters { fighterId name }
+            lootMarks { fighterId entryId text number rolls isHandedOut characterId }
           }
         }
         """;
@@ -142,6 +144,56 @@ public sealed class SessionApiTests(SharedApi factory)
     }
 
     [Fact]
+    public async Task KeepsLootMarksOfAFightThatPlayersCannotReadOrWrite()
+    {
+        using var host = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        using var guest = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        var campaignId = await factory.CreateCampaignWithBooksAsync(host, BookClient.SampleBook);
+        await JoinAsync(host, guest, campaignId);
+        var characterId = await host.StartCharacterAsync(campaignId);
+        await host.FinishCharacterAsync(characterId);
+        var id = (await MutateAsync(host, "createSession", new { campaignId, title = "One" })).GetProperty("id").GetString()!;
+        var encounterId = (await host.GraphQLAsync(
+                "mutation($input: CreateEncounterInput!) { createEncounter(input: $input) { encounter { id } } }",
+                new { input = new { campaignId, title = "Ambush" } }))
+            .GetProperty("data").GetProperty("createEncounter").GetProperty("encounter").GetProperty("id").GetString();
+        var combatant = new
+        {
+            name = "Toad", entryId = "dnd-2024:monster:cave-toad", side = "ENEMY", quantity = 3,
+            loot = new[] { new { text = "2d6 gold", carriers = 2 } },
+        };
+        var saved = await host.GraphQLAsync(
+            "mutation($input: ChangeEncounterCombatantsInput!) { changeEncounterCombatants(input: $input) { encounter { combatants { loot { text carriers } } } } }",
+            new { input = new { id = encounterId, combatants = new[] { combatant } } });
+        Assert.Equal(
+            2,
+            saved.GetProperty("data").GetProperty("changeEncounterCombatants").GetProperty("encounter")
+                .GetProperty("combatants")[0].GetProperty("loot")[0].GetProperty("carriers").GetInt32());
+        var fighterId = Fight(await MutateAsync(host, "startSessionFight", new { id, encounterId }))
+            .GetProperty("fighters")[0].GetProperty("fighterId").GetString();
+        var mark = new { fighterId, text = "2d6 gold", number = 1, rolls = new[] { 9 }, isHandedOut = true, characterId };
+
+        var fight = Fight(await MutateAsync(host, "markSessionFightLoot", new { id, encounterId, marks = new[] { mark } }));
+
+        var kept = Assert.Single(fight.GetProperty("lootMarks").EnumerateArray());
+        Assert.Equal(
+            (fighterId, "2d6 gold", 1, 9, true, characterId),
+            (kept.GetProperty("fighterId").GetString(), kept.GetProperty("text").GetString(),
+                kept.GetProperty("number").GetInt32(), kept.GetProperty("rolls")[0].GetInt32(),
+                kept.GetProperty("isHandedOut").GetBoolean(), kept.GetProperty("characterId").GetString()));
+        Assert.Empty(fight.GetProperty("removedFighters").EnumerateArray());
+
+        var seen = await guest.GraphQLAsync(
+            "query($id: ID!) { node(id: $id) { ... on Session { run { fights { lootMarks { text } } } } } }", new { id });
+        Assert.Equal(JsonValueKind.Null, seen.GetProperty("data").GetProperty("node").GetProperty("run").ValueKind);
+        var refused = await guest.GraphQLAsync(
+            "mutation($input: MarkSessionFightLootInput!) { markSessionFightLoot(input: $input) { session { id } errors { ... on Error { message } } } }",
+            new { input = new { id, encounterId, marks = new[] { mark } } },
+            allowErrors: true);
+        Assert.Equal("FORBIDDEN", refused.GetProperty("errors")[0].GetProperty("extensions").GetProperty("code").GetString());
+    }
+
+    [Fact]
     public async Task ChoosesWhoTakesPartInAFight()
     {
         using var host = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
@@ -216,6 +268,22 @@ public sealed class SessionApiTests(SharedApi factory)
             (npc.GetProperty("sceneId").GetString(), npc.GetProperty("npcId").GetString(), npc.GetProperty("name").GetString()));
         var removed = await MutateAsync(host, "setSessionNpc", new { id, sceneId, npcId, isPresent = false });
         Assert.Empty(removed.GetProperty("run").GetProperty("npcs").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task MarksACharacterAsAbsentFromOneSession()
+    {
+        using var host = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        var campaignId = await host.CreateCampaignAsync();
+        var id = (await MutateAsync(host, "createSession", new { campaignId, title = "One" })).GetProperty("id").GetString()!;
+        var characterId = await host.StartCharacterAsync(campaignId);
+
+        var absent = await MutateAsync(host, "setSessionCharacterPresence", new { id, characterId, isPresent = false });
+
+        Assert.Equal(
+            characterId, Assert.Single(absent.GetProperty("run").GetProperty("absentCharacterIds").EnumerateArray()).GetString());
+        var present = await MutateAsync(host, "setSessionCharacterPresence", new { id, characterId, isPresent = true });
+        Assert.Empty(present.GetProperty("run").GetProperty("absentCharacterIds").EnumerateArray());
     }
 
     private static JsonElement Fight(JsonElement session) => session.GetProperty("run").GetProperty("fights")[0];

@@ -28,9 +28,7 @@ internal sealed class CharacterStepCheck
         _workflow = workflow;
         _locale = locale;
         _ruleOptions = PluginRuleOptions.Of(plugin.Pack, character, campaign);
-        _kept = _ruleOptions.Count > 0 && character.State is { } finished
-            ? CharacterState.KeptOf(finished, workflow)
-            : null;
+        _kept = character.State is { } finished ? CharacterState.KeptOf(finished, workflow) : null;
     }
 
     public async Task EnsurePassesAsync(string ruled, JsonElement state, CancellationToken cancellationToken)

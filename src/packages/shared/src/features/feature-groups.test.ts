@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { groupedEntries, originOf, otherGroupId, resourceKeysOf } from './feature-groups';
+import { groupedEntries, originsOf, otherGroupId, resourceKeysOf } from './feature-groups';
 
 const groups = [
   { id: 'post', label: { en: 'Post' } },
@@ -55,20 +55,56 @@ describe('The uses of a feature', () => {
 
 describe('The origin of a feature', () => {
   const from = (source: string, step?: { track: string; at: number }) =>
-    originOf({ id: 'x:feature:a', sources: [{ from: source, root: source, step }] });
+    originsOf({ id: 'x:feature:a', sources: [{ from: source, root: source, step }] });
 
   it('names the entry and the step', () => {
-    expect(from('x:calling:one', { track: 'level', at: 2 })).toEqual({
-      kind: 'entry',
-      entryId: 'x:calling:one',
-      step: { track: 'level', at: 2 },
-    });
-    expect(from('x:calling:one#trade')).toMatchObject({ entryId: 'x:calling:one' });
+    expect(from('x:calling:one', { track: 'level', at: 2 })).toEqual([
+      { kind: 'entry', entryId: 'x:calling:one', step: { track: 'level', at: 2 } },
+    ]);
+    expect(from('x:calling:one#trade')).toMatchObject([{ entryId: 'x:calling:one' }]);
   });
 
-  it('knows additions and has none for what the character owns itself', () => {
-    expect(from('added')).toEqual({ kind: 'added' });
-    expect(from('owned')).toBeNull();
-    expect(from('create#word')).toBeNull();
+  it('knows additions and what the character owns itself', () => {
+    expect(from('added')).toEqual([{ kind: 'added' }]);
+    expect(from('owned')).toEqual([{ kind: 'own' }]);
+    expect(from('create#word')).toEqual([{ kind: 'own' }]);
+  });
+});
+
+describe('The origins of an entry', () => {
+  const from = (id: string, role?: string) => ({ from: id, root: id, role });
+  const entry = (entryId: string) => ({ kind: 'entry', entryId, step: null });
+  const originsFrom = (sources: ReturnType<typeof from>[], field = {}) =>
+    originsOf({ id: 'x:tool:picks', sources }, field);
+
+  it('names every entry once, in the order they give it', () => {
+    expect(originsFrom([from('x:class:a'), from('x:feat:b#skills'), from('x:class:a#more')])).toEqual([
+      entry('x:class:a'),
+      entry('x:feat:b'),
+    ]);
+  });
+
+  it('counts only the sources whose role the field shows', () => {
+    const sources = [from('x:background:a'), from('x:class:b', 'proficiency'), from('x:class:c', 'prepared')];
+
+    expect(originsFrom(sources, { roles: ['proficiency'] })).toEqual([entry('x:class:b')]);
+    expect(originsFrom(sources, { exceptRoles: ['prepared'] })).toEqual([entry('x:background:a'), entry('x:class:b')]);
+  });
+
+  it('counts every source when none has a role the field shows', () => {
+    expect(originsFrom([from('x:background:a')], { roles: ['proficiency'] })).toEqual([entry('x:background:a')]);
+  });
+
+  it('says own only when nothing else gives the entry', () => {
+    expect(originsFrom([from('owned'), from('create#languages')])).toEqual([{ kind: 'own' }]);
+    expect(originsFrom([from('owned'), from('x:feat:b#pick')])).toEqual([entry('x:feat:b')]);
+    expect(originsFrom([from('owned'), from('added')])).toEqual([{ kind: 'added' }]);
+  });
+
+  it('names the feature of a choice without an entry of its own', () => {
+    const traced = { id: 'x:tongue:a', sources: [from('create#languages')] };
+
+    expect(originsOf(traced, {}, () => 'x:feature:speech')).toEqual([entry('x:feature:speech')]);
+    expect(originsOf(traced)).toEqual([{ kind: 'own' }]);
   });
 });

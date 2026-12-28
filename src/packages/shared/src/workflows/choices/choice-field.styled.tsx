@@ -1,4 +1,14 @@
-import { styled } from 'next-yak';
+import { css, styled } from 'next-yak';
+
+// Stays the name of the group for screen readers.
+const hidden = css`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+`;
 
 export const ChoiceRoot = styled.fieldset`
   display: flex;
@@ -10,11 +20,13 @@ export const ChoiceRoot = styled.fieldset`
   border: 0;
 `;
 
-export const ChoiceLegend = styled.legend`
+export const ChoiceLegend = styled.legend<{ $isHidden?: boolean }>`
   padding: 0 0 var(--space-2);
   color: var(--text);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
+
+  ${({ $isHidden }) => $isHidden && hidden};
 `;
 
 export const ChoiceError = styled.p`

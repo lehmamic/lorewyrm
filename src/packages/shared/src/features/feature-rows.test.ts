@@ -10,6 +10,7 @@ function list(featureId: string | null, key: string, isChanging = false): Chosen
     featureId,
     members: [member] as unknown as ChosenList['members'],
     changing: (isChanging ? [member] : []) as unknown as ChosenList['changing'],
+    isGap: false,
     occasions: [],
   };
 }

@@ -1,94 +1,91 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import type { CharacterDraft, PluginPack, StepIssue, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, FindEntry, StepIssue, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import { useLocale } from '../i18n/locale-provider';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
-import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useStepInputs } from './step-inputs';
+import type { OptionsByStep } from './summary/use-options-by-step';
 import { choicesOfStep } from './use-step-options';
 
-export type IssuesByStep = Record<string, StepIssue[]>;
+// A step without an answer yet, or whose validation failed, is missing.
+export type IssuesByStep = Readonly<Record<string, StepIssue[] | undefined>>;
 
 export function useStepIssues(
   pluginId: string,
   workflow: Workflow,
   steps: readonly WorkflowStep[],
   character: CharacterDraft,
+  isLeft: (step: WorkflowStep) => boolean,
 ) {
   const host = usePluginHost();
   const { locale } = useLocale();
   const entries = useRuleEntries() ?? undefined;
   const inputs = useStepInputs();
-  const [issues, setIssues] = useState<IssuesByStep>({});
+  const [checked, setChecked] = useState<{ issues: IssuesByStep; by: unknown }>({ issues: {}, by: null });
   const key = steps.map(({ id }) => id).join(' ');
+  const leftKey = steps.flatMap((step) => (isLeft(step) ? [step.id] : [])).join(' ');
 
-  const check = useCallback(
-    async (stepIds: readonly string[], isCurrent: () => boolean = () => true) => {
-      const found: IssuesByStep = {};
-      for (const step of stepIds) {
-        if (isCurrent()) {
-          found[step] = await host.validateStep(
-            pluginId,
-            { workflow: workflow.id, step, character, ...inputs },
-            { locale, entries },
-          );
-        }
-      }
-      if (isCurrent()) {
-        setIssues((known) => ({ ...known, ...found }));
-      }
-      return found;
-    },
+  const validate = useCallback(
+    (step: string, isAhead = false) =>
+      host.validateStep(
+        pluginId,
+        { workflow: workflow.id, step, character, ...inputs },
+        { locale, entries, ...(isAhead && { isAhead }) },
+      ),
     [character, entries, host, inputs, locale, pluginId, workflow.id],
   );
 
   useEffect(() => {
     let active = true;
-    if (key !== '') {
-      check(key.split(' '), () => active).catch(() => undefined);
-    }
+    const leftSteps = leftKey.split(' ');
+    const checkAll = async () => {
+      const found: Record<string, StepIssue[] | undefined> = {};
+      for (const step of key.split(' ').filter(Boolean)) {
+        if (!active) {
+          return;
+        }
+        found[step] = await validate(step, !leftSteps.includes(step)).catch(() => undefined);
+      }
+      if (active) {
+        setChecked({ issues: found, by: validate });
+      }
+    };
+    void checkAll();
     return () => {
       active = false;
     };
-  }, [check, key]);
+  }, [key, leftKey, validate]);
 
-  return { issues, check };
+  // Rejects when a step cannot be checked.
+  const check = async (stepIds: readonly string[]): Promise<StepIssue[]> => {
+    const found: Record<string, StepIssue[]> = {};
+    for (const step of stepIds) {
+      found[step] = await validate(step);
+    }
+    setChecked({ issues: found, by: validate });
+    return Object.values(found).flat();
+  };
+
+  // The issues of a former character stay until all steps are checked again.
+  return { issues: checked.issues, isCurrent: checked.by === validate, check };
 }
 
-export function useEmptySteps(
-  pluginId: string,
+export function emptyStepIds(
   workflow: Workflow,
+  options: OptionsByStep | null,
   character: CharacterDraft,
-  pack: PluginPack,
-): readonly string[] {
-  const host = usePluginHost();
-  const { locale } = useLocale();
-  const entries = useRuleEntries() ?? undefined;
-  const inputs = useStepInputs();
-  const find = useFindEntry(pack);
-  const [empty, setEmpty] = useState<readonly string[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    const isEmpty = async (step: WorkflowStep) => {
-      const options = await host.options(
-        pluginId,
-        { workflow: workflow.id, step: step.id, character, ...inputs },
-        { locale, entries },
-      );
-      return !options.gains?.length && choicesOfStep(workflow, step, options, character, find).length === 0;
-    };
-    const steps = workflow.steps.filter(({ hideEmpty }) => hideEmpty);
-    Promise.all(steps.map(async (step) => ((await isEmpty(step)) ? [step.id] : []))).then(
-      (found) => active && setEmpty(found.flat()),
-      () => active && setEmpty([]),
+  find: FindEntry,
+): string[] {
+  const isEmpty = (step: WorkflowStep) => {
+    const loaded = options?.[step.id];
+    return (
+      loaded !== undefined &&
+      !loaded.hasFailed &&
+      !loaded.options.gains?.length &&
+      choicesOfStep(workflow, step, loaded.options, character, find).length === 0
     );
-    return () => {
-      active = false;
-    };
-  }, [character, entries, find, host, inputs, locale, pluginId, workflow]);
-
-  return empty;
+  };
+  return workflow.steps.filter((step) => step.hideEmpty && isEmpty(step)).map(({ id }) => id);
 }

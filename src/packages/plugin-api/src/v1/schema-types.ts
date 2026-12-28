@@ -312,7 +312,7 @@ export type Prerequisite =
  */
 export type BindPath = string;
 /**
- * An icon of the app by its name, or a shape of the plugin's own as path data. API 1.22.
+ * An icon of the app by its name, or a shape of the plugin's own as path data, for a condition or an entry type. API 1.22.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "Icon".
@@ -650,6 +650,12 @@ export interface PluginPack {
   rarity?: Rarity;
   entryViews?: EntryViews;
   /**
+   * Names and icons of the entry types, in the order the app shows the types. A type without an item keeps the name and place the app gives it. Since API 1.41.
+   *
+   * @maxItems 100
+   */
+  entryTypes?: EntryTypeDefinition[];
+  /**
    * The data values of a type a reader can filter by, in display order. They count for every entry of the system, also for those of content packs.
    *
    * @maxItems 100
@@ -670,6 +676,10 @@ export interface Entry {
    * @minItems 1
    */
   replaces?: EntryId[];
+  /**
+   * Leaves the entry out of the compendium list while nothing narrows it, such as for generated variants of one item. Search, filters and links still show it. Since API 1.43.
+   */
+  unlisted?: boolean;
   type: Slug;
   name: LocalizedText;
   description?: LocalizedText;
@@ -1102,9 +1112,9 @@ export interface SheetSection {
    */
   tab?: string;
   /**
-   * Where a section without a tab is shown. Default main.
+   * Where a section without a tab is shown. Default main. preview (API 1.44) is not on the sheet and not printed, only beside the steps of the workflows that name the section in preview.
    */
-  area?: 'header' | 'start' | 'side' | 'main';
+  area?: 'header' | 'start' | 'side' | 'main' | 'preview';
   layout?: 'grid' | 'list' | 'columns';
   /**
    * @minItems 1
@@ -1192,7 +1202,7 @@ export interface SheetField {
    */
   table?: boolean;
   /**
-   * Widget entries with table: the word beside the origin of an entry, by the role the character has it in. Since API 1.33.
+   * Widget entries with table, since API 1.33, or in a section of the area preview, since API 1.44: the word beside the origin of an entry, by the role the character has it in.
    */
   roleLabels?: {
     [k: string]: LocalizedText;
@@ -1913,6 +1923,12 @@ export interface EntryView {
    */
   groups?: EntryViewGroup[];
   /**
+   * Paths into the data of the entry whose numbers order the entries inside a group, ascending, the first path first. Entries without a number come after the others, ties are alphabetical. Since API 1.40.
+   *
+   * @minItems 1
+   */
+  sort?: DataPath[];
+  /**
    * What the entries of this type belong to, most important first: the list shows the first one in a column of its own. Since API 1.39.
    *
    * @minItems 1
@@ -2044,6 +2060,21 @@ export interface LocalizedText3 {
  */
 export interface LocalizedText4 {
   [k: string]: string;
+}
+/**
+ * What the app calls one entry and several entries of a type, and how it marks them. Without an icon the app keeps its own. Since API 1.41.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryTypeDefinition".
+ */
+export interface EntryTypeDefinition {
+  /**
+   * The entry type, such as spell.
+   */
+  type: string;
+  name: ShortText;
+  plural: ShortText;
+  icon?: Icon;
 }
 /**
  * Makes one key of the data of an entry type filterable. Its values are strings, numbers, booleans or lists of strings.
@@ -2685,6 +2716,7 @@ export interface ChoiceState {
     [k: string]: OptionState;
   };
   limits?: OptionLimit[];
+  suggestion?: ChoiceSuggestion;
   /**
    * What the character already has from another source. It does not count for the choice.
    */
@@ -2695,6 +2727,10 @@ export interface ChoiceState {
  * via the `definition` "OptionState".
  */
 export interface OptionState {
+  /**
+   * The app marks the option as important, with the name of suggestion.from. Since API 1.42.
+   */
+  recommended?: boolean;
   description?: string;
   group?: OptionGroup;
   /**
@@ -2730,6 +2766,19 @@ export interface OptionLimit {
    * The limit is not broken by picks a finished character already had. Since API 1.21.
    */
   sparesKept?: boolean;
+}
+/**
+ * A selection the player can take over with one button and change afterwards. Since API 1.42.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ChoiceSuggestion".
+ */
+export interface ChoiceSuggestion {
+  selection: ChoiceSelection;
+  /**
+   * Id of an entry: <system id>:<entry type>:<slug>.
+   */
+  from?: string;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema

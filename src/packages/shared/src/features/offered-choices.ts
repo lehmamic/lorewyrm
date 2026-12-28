@@ -13,7 +13,7 @@ import { visibleSteps } from '../workflows/visible-steps';
 
 export type OfferedChoice = OpenChoice & { step: WorkflowStep };
 
-function choicesOfOfferedStep(
+export function choicesOfOfferedStep(
   workflow: Workflow,
   step: WorkflowStep,
   options: StepOptions,

@@ -267,8 +267,8 @@ describe('CampaignEncountersPage', () => {
         combatants: [
           {
             loot: [
-              { entryId: toadIdol.id, text: null },
-              { entryId: null, text: '2d6 gold' },
+              { entryId: toadIdol.id, text: null, carriers: 0 },
+              { entryId: null, text: '2d6 gold', carriers: 0 },
             ],
           },
         ],
@@ -281,10 +281,67 @@ describe('CampaignEncountersPage', () => {
     expect(within(loot).getByRole('button', { name: 'Roll 2d6 gold: 2d6' })).toBeInTheDocument();
   });
 
+  it('says that only some of a row have an item, and that each has it again', async () => {
+    const loot = [
+      { __typename: 'LootItem', entryId: null, text: 'Silver key', carriers: null },
+      { __typename: 'LootItem', entryId: null, text: 'Worn boots', carriers: 9 },
+    ];
+    const { user, calls } = openEncounters([
+      encounterFixture({ combatants: [combatantFixture({ quantity: 4, loot })] }),
+    ]);
+    const carriers = () =>
+      (inputsOf(calls, 'changeEncounterCombatants').at(-1) as { combatants: { loot: object[] }[] } | undefined)
+        ?.combatants[0]!.loot;
+    const listed = () => within(screen.getByRole('list', { name: 'Loot' })).getAllByRole('listitem');
+
+    await user.click(await screen.findByRole('button', { name: 'Loot (2): Harbour Guard' }));
+    const popover = within(await screen.findByRole('dialog', { name: 'Loot of Harbour Guard' }));
+    expect(popover.getByRole('spinbutton', { name: 'How many have Worn boots' })).toHaveAttribute('aria-valuenow', '4');
+    const choice = within(popover.getByRole('radiogroup', { name: 'Who has Silver key' }));
+    expect(choice.getByRole('radio', { name: 'Each' })).toBeChecked();
+
+    await user.click(choice.getByRole('radio', { name: 'Only some' }));
+    await user.click(
+      within(popover.getByRole('listitem', { name: 'Silver key' })).getByRole('button', { name: 'One more' }),
+    );
+    expect(popover.getByRole('spinbutton', { name: 'How many have Silver key' })).toHaveAttribute('aria-valuenow', '2');
+    await waitFor(() =>
+      expect(carriers()).toEqual([
+        { entryId: null, text: 'Silver key', carriers: 2 },
+        { entryId: null, text: 'Worn boots', carriers: 9 },
+      ]),
+    );
+    await expectNoAxeViolations(screen.getByRole('dialog', { name: 'Loot of Harbour Guard' }));
+
+    await user.keyboard('{Escape}');
+    expect(listed().map((item) => item.textContent)).toEqual(['Silver key2 of 4', 'Worn boots4 of 4']);
+
+    await user.click(screen.getByRole('button', { name: 'Loot (2): Harbour Guard' }));
+    await user.click(
+      within(await screen.findByRole('radiogroup', { name: 'Who has Silver key' })).getByRole('radio', {
+        name: 'Each',
+      }),
+    );
+    await waitFor(() => expect(carriers()![0]).toEqual({ entryId: null, text: 'Silver key', carriers: 0 }));
+    expect(screen.queryByRole('spinbutton', { name: 'How many have Silver key' })).not.toBeInTheDocument();
+  });
+
+  it('asks nothing about who has the loot of a single opponent', async () => {
+    const loot = [{ __typename: 'LootItem', entryId: null, text: 'Silver key', carriers: null }];
+    const { user } = openEncounters([encounterFixture({ combatants: [combatantFixture({ loot })] })]);
+
+    await user.click(await screen.findByRole('button', { name: 'Loot (1): Harbour Guard' }));
+    await screen.findByRole('dialog', { name: 'Loot of Harbour Guard' });
+
+    expect(screen.queryByRole('radiogroup', { name: 'Who has Silver key' })).not.toBeInTheDocument();
+  });
+
   it('shows the names of saved loot', async () => {
     openEncounters([
       encounterFixture({
-        combatants: [combatantFixture({ loot: [{ __typename: 'LootItem', entryId: toadIdol.id, text: null }] })],
+        combatants: [
+          combatantFixture({ loot: [{ __typename: 'LootItem', entryId: toadIdol.id, text: null, carriers: null }] }),
+        ],
       }),
     ]);
 

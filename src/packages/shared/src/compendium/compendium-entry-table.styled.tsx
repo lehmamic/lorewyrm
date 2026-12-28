@@ -1,6 +1,6 @@
 import { styled } from 'next-yak';
 
-import { TableBody, TableCell, TableHeader, TableRow } from '@lorewyrm/design-system';
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@lorewyrm/design-system';
 
 export const EntryNameCell = styled.span`
   display: inline-flex;
@@ -29,6 +29,18 @@ export const EntryNameLink = styled.span`
   & a:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
+  }
+`;
+
+export const EntryTypeName = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+
+  & svg {
+    flex-shrink: 0;
+    width: var(--icon-size-sm);
+    height: var(--icon-size-sm);
   }
 `;
 
@@ -116,4 +128,25 @@ export const EntryShortText = styled.p`
   color: var(--muted);
   font-size: var(--font-size-xs);
   overflow-wrap: anywhere;
+`;
+
+export const EntrySectionRow = styled(TableRow)`
+  @container (max-width: 480px) {
+    display: block;
+  }
+`;
+
+export const EntrySectionHead = styled(TableHead)`
+  && {
+    padding-top: var(--space-4);
+    color: var(--text);
+    font-size: var(--font-size-sm);
+  }
+
+  @container (max-width: 480px) {
+    && {
+      display: block;
+      padding-inline: 0;
+    }
+  }
 `;

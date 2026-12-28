@@ -29,6 +29,8 @@ type ChoiceRowProps = {
   openCount: number;
   chosen: string;
   origin: ShownOrigin | null;
+  // What a closed row says is still missing.
+  missing: string;
   context: StepProps;
 };
 
@@ -40,7 +42,7 @@ function useChosenText({ pack, state: { character } }: StepProps) {
     partsText(selectionParts(choice, key, { character, pack, find, localize, measures }));
 }
 
-function ChoiceRow({ row, openCount, chosen, origin, context }: ChoiceRowProps) {
+function ChoiceRow({ row, openCount, chosen, origin, missing, context }: ChoiceRowProps) {
   const { pack, pluginId, sheet, state, options, issues, dispatch, openStep } = context;
   const { t } = useLingui();
   const localize = useLocalize();
@@ -56,7 +58,7 @@ function ChoiceRow({ row, openCount, chosen, origin, context }: ChoiceRowProps) 
   const text = entry?.description && measures.text(localize(entry.description));
   const summary = entry?.summary && measures.text(localize(entry.summary));
   const short = chosen || (isOpen ? summary : undefined);
-  const note = openCount > 0 ? undefined : short;
+  const note = openCount === 0 ? short : missing ? t`Still to choose: ${missing}` : undefined;
   const preview = text && rulePreview(text);
   const isShortened = row.choices.length > 0 && text && preview !== text.trim();
   const isGain = options.gains?.some((id) => (find(id)?.id ?? id) === row.featureId);
@@ -139,11 +141,25 @@ export function ChoiceRows({ rows, ...context }: ChoiceRowsProps) {
   const listed = rows.filter(({ featureId, choices }) => choices.length > 0 || (featureId && find(featureId)));
   const isUnanswered = (row: StepRow) =>
     openCountOf(row) > 0 || askedChoices(row.choices).some((open) => chosenText(open) === '');
+  // In a step of choices one row after the other opens, elsewhere every row with something open.
+  const isChoicesStep = step.kind === 'choices';
+  const next = listed.find((row) => openCountOf(row) > 0) ?? listed.find(isUnanswered);
+  const due = isChoicesStep ? (next ? [next] : []) : listed.filter(isUnanswered);
   // A row opens by itself once, after that only the player opens and closes it.
-  const fresh = listed.filter((row) => isUnanswered(row) && !shown.opened.has(row.id)).map(({ id }) => id);
+  const fresh = due.filter((row) => !shown.opened.has(row.id)).map(({ id }) => id);
   if (fresh.length > 0) {
     setShown({ open: [...shown.open, ...fresh], opened: new Set([...shown.opened, ...fresh]) });
   }
+
+  const missingOf = ({ id, choices }: StepRow) =>
+    !isChoicesStep || shown.open.includes(id)
+      ? ''
+      : choices
+          .filter((open) =>
+            askedChoices([open]).some(({ key }) => openIssues.some(({ choice }) => choice === key)),
+          )
+          .map(({ choice }) => (choice.label ? localize(choice.label) : choice.id))
+          .join(', ');
 
   if (listed.length === 0) {
     return null;
@@ -169,6 +185,7 @@ export function ChoiceRows({ rows, ...context }: ChoiceRowsProps) {
             openCount={openCountOf(row)}
             chosen={askedChoices(row.choices).map(chosenText).filter(Boolean).join(', ')}
             origin={step.kind === 'choices' && row.featureId ? originOf(row.featureId) : null}
+            missing={missingOf(row)}
             context={context}
           />
         ))}

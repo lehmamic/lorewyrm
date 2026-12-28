@@ -4,6 +4,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
 import {
+  BookCoverSize,
   Button,
   DescriptionDetails,
   DescriptionItem,
@@ -14,16 +15,20 @@ import {
   SegmentedControl,
   SettingsSection,
   SettingsSectionBody,
+  Text,
+  TextColor,
 } from '@lorewyrm/design-system';
 
+import { BookCoverPicture } from '../../books/book-cover-picture';
+import { BookOrigin, originSearch } from '../../books/book-origin';
 import type { BookOption } from '../../books/book-owner-row';
 import { BookOwnerSearch } from '../../books/book-owner-search';
-import { systemIdOf } from '../../compendium/use-selected-system';
 import { useLocale } from '../../i18n/locale-provider';
 import { adminBooksPath, bookPath } from '../../routing/app-path';
 import { choiceParameter, type UrlSchema, useUrlState } from '../../routing/url-state';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { adminBookQuery } from './__generated__/adminBookQuery.graphql';
+import { BookFacts, BookFactsBody, BookFactsCover } from './admin-book.styled';
 
 const PeopleFilter = {
   Owners: 'owners' as PeopleFilter,
@@ -79,20 +84,19 @@ function BookDetail({ bookId }: { bookId: string }) {
   const { locale } = useLocale();
   const data = useLazyLoadQuery<adminBookQuery>(
     graphql`
-      query adminBookQuery($systemId: String!, $locale: String!) {
+      query adminBookQuery($locale: String!) {
         books(locale: $locale) {
           id
           name
           ruleSystemName
           version
           entryCount
-        }
-        readableBooks(systemId: $systemId, locale: $locale) {
-          bookId
+          coverImageId
+          hasText
         }
       }
     `,
-    { systemId: systemIdOf(bookId), locale },
+    { locale },
     { fetchPolicy: 'store-or-network' },
   );
   const book = data.books.find(({ id }) => id === bookId);
@@ -112,33 +116,45 @@ function BookDetail({ bookId }: { bookId: string }) {
     );
   }
 
-  const hasText = data.readableBooks.some((candidate) => candidate.bookId === bookId);
-
   return (
     <>
       <SettingsSection title={book.name} description={<Link to={adminBooksPath}>{t`All books`}</Link>}>
         <SettingsSectionBody>
-          <DescriptionList>
-            <DescriptionItem>
-              <DescriptionTerm>{t`Rule system`}</DescriptionTerm>
-              <DescriptionDetails>{book.ruleSystemName}</DescriptionDetails>
-            </DescriptionItem>
-            <DescriptionItem>
-              <DescriptionTerm>{t`Version`}</DescriptionTerm>
-              <DescriptionDetails>{book.version}</DescriptionDetails>
-            </DescriptionItem>
-            <DescriptionItem>
-              <DescriptionTerm>{t`Entries`}</DescriptionTerm>
-              <DescriptionDetails>{book.entryCount.toLocaleString(locale)}</DescriptionDetails>
-            </DescriptionItem>
-          </DescriptionList>
-          {hasText && (
-            <span>
-              <Button asChild iconStart={<BookOpen aria-hidden />}>
-                <Link to={bookPath(null, bookId)}>{t`Read the book`}</Link>
-              </Button>
-            </span>
-          )}
+          <BookFacts>
+            <BookFactsCover>
+              <BookCoverPicture
+                bookId={book.id}
+                name={book.name}
+                coverImageId={book.coverImageId}
+                size={BookCoverSize.Shelf}
+              />
+            </BookFactsCover>
+            <BookFactsBody>
+              <DescriptionList>
+                <DescriptionItem>
+                  <DescriptionTerm>{t`Rule system`}</DescriptionTerm>
+                  <DescriptionDetails>{book.ruleSystemName}</DescriptionDetails>
+                </DescriptionItem>
+                <DescriptionItem>
+                  <DescriptionTerm>{t`Version`}</DescriptionTerm>
+                  <DescriptionDetails>{book.version}</DescriptionDetails>
+                </DescriptionItem>
+                <DescriptionItem>
+                  <DescriptionTerm>{t`Entries`}</DescriptionTerm>
+                  <DescriptionDetails>{book.entryCount.toLocaleString(locale)}</DescriptionDetails>
+                </DescriptionItem>
+              </DescriptionList>
+              {book.hasText ? (
+                <Button asChild iconStart={<BookOpen aria-hidden />}>
+                  <Link to={bookPath(null, bookId, originSearch(BookOrigin.AdminBook))}>{t`Read the book`}</Link>
+                </Button>
+              ) : (
+                <Text color={TextColor.Muted}>
+                  {t`This book has no text to read. The active content packs bring only its entries.`}
+                </Text>
+              )}
+            </BookFactsBody>
+          </BookFacts>
         </SettingsSectionBody>
       </SettingsSection>
       <BookPeople book={book} />

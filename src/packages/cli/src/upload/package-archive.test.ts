@@ -20,7 +20,7 @@ describe('packageArchive', () => {
 
     const files = unzipSync(await packageArchive(folder));
 
-    expect(Object.keys(files).sort()).toEqual(['images/cave-toad.png', 'pack.json']);
+    expect(Object.keys(files).sort()).toEqual(['images/cave-toad.png', 'images/sample-handbook.png', 'pack.json']);
     expect(Buffer.from(files['pack.json']!)).toEqual(readFileSync(join(contentPack, 'pack.json')));
     expect(Buffer.from(files['images/cave-toad.png']!)).toEqual(
       readFileSync(join(contentPack, 'images/cave-toad.png')),

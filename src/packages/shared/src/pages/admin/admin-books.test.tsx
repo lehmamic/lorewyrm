@@ -44,6 +44,31 @@ describe('AdminBooks', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('shows the covers and opens a book with text without opening its details', async () => {
+    const user = userEvent.setup();
+    const { container, router } = renderAdmin('/admin/books', {
+      books: [
+        { ...handbook, coverImageId: 'cover-1' },
+        bookFixture({ id: 'dnd-2024:mm-2024', name: 'Monster Manual', hasText: false }),
+      ],
+    });
+
+    const withText = await screen.findByRole('row', { name: /Player's Handbook/ });
+    expect(withText.querySelector('img')).toHaveAttribute('src', '/images/cover-1');
+    const withoutText = screen.getByRole('row', { name: /Monster Manual/ });
+    expect(withoutText).toHaveTextContent('No text');
+    expect(within(withoutText).queryByRole('link', { name: /^Read/ })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.click(within(withText).getByRole('link', { name: "Read Player's Handbook" }));
+    await waitFor(() =>
+      expect(router.state.location).toMatchObject({
+        pathname: `/compendium/books/${encodeURIComponent(handbookId)}`,
+        search: '?from=admin-books',
+      }),
+    );
+  });
+
   it('says how to import a book when there is none', async () => {
     renderAdmin('/admin/books', { books: [] });
 
@@ -100,17 +125,18 @@ describe('AdminBook', () => {
     expect(await screen.findByText('No user found')).toBeInTheDocument();
   });
 
-  it('links into the reader only when the book has text', async () => {
-    const readable = { __typename: 'ReadableBook', bookId: handbookId };
-    const { unmount } = renderAdmin(handbookPath, { onQuery: () => ({ readableBooks: [readable] }) });
+  it('links into the reader when the book has text, and says so when it has none', async () => {
+    const { container, unmount } = renderAdmin(handbookPath, { books: [{ ...handbook, coverImageId: 'cover-1' }] });
     expect(await screen.findByRole('link', { name: 'Read the book' })).toHaveAttribute(
       'href',
-      `/compendium/books/${encodeURIComponent(handbookId)}`,
+      `/compendium/books/${encodeURIComponent(handbookId)}?from=admin-book`,
     );
+    expect(screen.queryByText(/^This book has no text to read/)).not.toBeInTheDocument();
+    expect(container.querySelector('img[src="/images/cover-1"]')).toBeInTheDocument();
     unmount();
 
-    renderAdmin(handbookPath);
-    await screen.findByRole('group', { name: 'Ada' });
+    renderAdmin(handbookPath, { books: [{ ...handbook, hasText: false }] });
+    expect(await screen.findByText(/^This book has no text to read/)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Read the book' })).not.toBeInTheDocument();
   });
 

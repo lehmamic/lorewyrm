@@ -19,7 +19,7 @@ internal static partial class BookContentQueries
         string locale = "en") =>
         [
             .. (await mediator.Send(new ListReadableBooksQuery(campaignId, locale, systemId), cancellationToken))
-                .Select(ReadableBookModel.From),
+                .Select(book => ReadableBookModel.From(book, campaignId)),
         ];
 
     [GraphQLDescription("One section of a book. Null when it does not exist or its book is locked for the viewer.")]

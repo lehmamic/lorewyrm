@@ -1,3 +1,4 @@
+using DmTool.Application.Books;
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Authorization;
 using DmTool.Application.Characters;
@@ -204,6 +205,7 @@ public sealed class CharacterImagesTests
                 _context.CharacterAccess,
                 _context.Compendium,
                 _context.BookContent,
+                new BookCatalog(_context.ContentPacks),
                 _context.SourceAccess,
                 _context.CurrentUser,
                 _context.Policy)

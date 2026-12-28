@@ -250,6 +250,30 @@ public sealed class MongoBookContentRepositoryTests(MongoFixture mongo) : IClass
         }
     }
 
+    [Fact]
+    public async Task ListsTheBooksThatHaveASectionThatIsNotRetired()
+    {
+        var repository = await CreateAsync();
+        await repository.SaveAsync(
+            [
+                Section("dnd-2024:legacy-book:magic:old", pack: "old-pack"),
+                Section("dnd-2024:retired-book:magic:gone", pack: "retired-pack"),
+                Section("dnd-2024:shared-book:magic:gone", pack: "retired-pack"),
+                Section("dnd-2024:shared-book:magic:kept", pack: "live-pack"),
+                Section("mausritter:sample-book:magic:kept", pack: "live-pack"),
+            ],
+            Token);
+        await _database.GetCollection<BsonDocument>(BookSectionDocument.CollectionName).UpdateOneAsync(
+            new BsonDocument("source", "legacy-book"),
+            new BsonDocument("$unset", new BsonDocument("layers", string.Empty)),
+            cancellationToken: Token);
+        await repository.SetRetiredAsync(ContentPackId.From("retired-pack"), WorldFactory.CreatedAt, Token);
+
+        Assert.Equal(
+            ["dnd-2024:legacy-book", "dnd-2024:shared-book", "mausritter:sample-book"],
+            (await repository.ListWithTextAsync(Token)).Select(book => book.Value).Order(StringComparer.Ordinal));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

@@ -12,7 +12,7 @@ const copies: string[] = [];
 
 type Section = { id: string; title: Record<string, string>; text: Record<string, string>; untranslated?: string[] };
 type Pack = {
-  manifest: { facets: Record<string, unknown>[]; sources: { id: string; published?: string }[] };
+  manifest: { facets: Record<string, unknown>[]; sources: { id: string; published?: string; cover?: string }[] };
   entries: Record<string, unknown>[];
   books: { source: string; chapters: { id: string; sections: Section[] }[] }[];
 };
@@ -82,6 +82,20 @@ describe('content packs', () => {
       'dnd-2024:monster:cave-toad: the image missing.webp is missing',
       'dnd-2024:spell:frost-veil: duplicate id',
     ]);
+  });
+
+  it.each([
+    ['missing.png', undefined, 'the source sample-book: the image missing.png is missing'],
+    ['huge.png', 2 * 1024 * 1024 + 1, 'the source sample-book: the image huge.png is larger than 2 MB'],
+  ])('rejects the cover %s', (cover, bytes, problem) => {
+    const directory = copyOf('dnd-2024-sample', (pack) => {
+      pack.manifest.sources.find(({ id }) => id === 'sample-book')!.cover = cover;
+    });
+    if (bytes) {
+      writeFileSync(join(directory, 'images', cover), new Uint8Array(bytes));
+    }
+
+    expect(contentPackProblems(directory)).toEqual([problem]);
   });
 
   it('reports what a replacement gets wrong', () => {

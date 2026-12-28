@@ -9,4 +9,6 @@ public sealed record BookResponse(
     string Version,
     int EntryCount,
     int OwnerCount,
-    IReadOnlyList<string> OwnerNames);
+    IReadOnlyList<string> OwnerNames,
+    Guid? CoverImageId,
+    bool HasText);

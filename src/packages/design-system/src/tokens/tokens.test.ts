@@ -3,6 +3,8 @@ import { join, relative } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { coverColors } from '../components/data-display/cover-color';
+
 const packageRoot = join(import.meta.dirname, '../..');
 const tokensDirectory = join(packageRoot, 'src/tokens');
 
@@ -48,6 +50,10 @@ const colorCss = readFileSync(join(tokensDirectory, 'colors.css'), 'utf8');
 
 function resolveColor(block: string, token: string): Rgb {
   const primitive = new RegExp(`${token}: var\\((--[a-z0-9-]+)\\)`).exec(block)?.[1];
+  return primitiveColor(primitive);
+}
+
+function primitiveColor(primitive: string | undefined): Rgb {
   const hex = new RegExp(`${primitive}: #([0-9a-f]{6})`).exec(primitiveCss)?.[1] ?? '';
   return [0, 2, 4].map((start) => Number.parseInt(hex.slice(start, start + 2), 16)) as Rgb;
 }
@@ -106,6 +112,25 @@ describe('design tokens', () => {
       expect(contrast(resolveColor(block, text), chosen)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(resolveColor(block, text), resolveColor(block, '--hover'))).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it.each(['dark', 'light'])('keeps the title on every book cover without a picture readable in %s mode', (theme) => {
+    const block = blockFor(colorCss, `:root[data-theme='${theme}']`);
+    const [red, green, blue, share] = (/--cover-shade: rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)/.exec(block) ?? [])
+      .slice(1)
+      .map(Number);
+    const title = resolveColor(colorCss, '--on-accent');
+    const stops = coverColors.flatMap((color) => {
+      const gradient = new RegExp(`--cover-${color}: (.*);`).exec(block)?.[1] ?? '';
+      return [...gradient.matchAll(/var\((--[a-z0-9-]+)\)/g)].map(([, primitive]) => ({ color, primitive }));
+    });
+    const unreadable = stops.filter(({ primitive }) => {
+      const background = mix([red, green, blue], primitiveColor(primitive), share);
+      return !(contrast(title, background) >= 4.5);
+    });
+
+    expect(stops).toHaveLength(coverColors.length * 2);
+    expect(unreadable).toEqual([]);
   });
 
   it('only references tokens that are defined', () => {

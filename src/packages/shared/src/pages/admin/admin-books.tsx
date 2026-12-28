@@ -1,9 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
-import { BookLock } from 'lucide-react';
+import { BookLock, BookOpen } from 'lucide-react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
 import {
+  BookCoverSize,
   EmptyState,
   SettingsSection,
   SettingsSectionBody,
@@ -14,12 +15,18 @@ import {
   TableHeader,
   TableRow,
   TableRowAction,
+  Text,
+  TextColor,
+  TextElement,
 } from '@lorewyrm/design-system';
 
+import { BookCoverPicture } from '../../books/book-cover-picture';
+import { BookOrigin, originSearch } from '../../books/book-origin';
 import { useLocale } from '../../i18n/locale-provider';
-import { adminBookPath } from '../../routing/app-path';
+import { adminBookPath, bookPath } from '../../routing/app-path';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { adminBooksQuery } from './__generated__/adminBooksQuery.graphql';
+import { BookNameCell, ReadButton } from './admin-books.styled';
 
 const uploadCommand = 'npm run packs:upload -- <folder> --target production';
 
@@ -39,6 +46,22 @@ function useOwnersText() {
   };
 }
 
+function BookText({ id, name, hasText }: { id: string; name: string; hasText: boolean }) {
+  const { t } = useLingui();
+
+  return hasText ? (
+    <ReadButton asChild iconStart={<BookOpen aria-hidden />}>
+      <Link to={bookPath(null, id, originSearch(BookOrigin.AdminBooks))} aria-label={t`Read ${name}`}>
+        {t({ message: 'Read', context: 'open a book' })}
+      </Link>
+    </ReadButton>
+  ) : (
+    <Text as={TextElement.Span} color={TextColor.Muted}>
+      {t`No text`}
+    </Text>
+  );
+}
+
 function BookTable() {
   const { t } = useLingui();
   const { locale } = useLocale();
@@ -54,6 +77,8 @@ function BookTable() {
           entryCount
           ownerCount
           ownerNames
+          coverImageId
+          hasText
         }
       }
     `,
@@ -82,6 +107,7 @@ function BookTable() {
           <TableHeader>
             <TableRow>
               <TableHead>{t`Name`}</TableHead>
+              <TableHead>{t`Text`}</TableHead>
               <TableHead>{t`Rule system`}</TableHead>
               <TableHead>{t`Version`}</TableHead>
               <TableHead numeric>{t`Entries`}</TableHead>
@@ -92,9 +118,20 @@ function BookTable() {
             {books.map((book) => (
               <TableRow key={book.id} interactive>
                 <TableCell>
-                  <TableRowAction asChild>
-                    <Link to={adminBookPath(book.id)}>{book.name}</Link>
-                  </TableRowAction>
+                  <BookNameCell>
+                    <BookCoverPicture
+                      bookId={book.id}
+                      name={book.name}
+                      coverImageId={book.coverImageId}
+                      size={BookCoverSize.Thumbnail}
+                    />
+                    <TableRowAction asChild>
+                      <Link to={adminBookPath(book.id)}>{book.name}</Link>
+                    </TableRowAction>
+                  </BookNameCell>
+                </TableCell>
+                <TableCell>
+                  <BookText id={book.id} name={book.name} hasText={book.hasText} />
                 </TableCell>
                 <TableCell>{book.ruleSystemName}</TableCell>
                 <TableCell>{book.version}</TableCell>

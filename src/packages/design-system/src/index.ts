@@ -25,6 +25,8 @@ export { TextElement } from './components/core/text-element';
 export { TextColor, TextSize, TextWeight } from './components/core/text-variant';
 export { Tone } from './components/core/tone';
 export { VisuallyHidden, type VisuallyHiddenProps } from './components/core/visually-hidden';
+export { BookCover, type BookCoverProps } from './components/data-display/book-cover';
+export { BookCoverSize } from './components/data-display/book-cover-size';
 export {
   Card,
   CardContent,

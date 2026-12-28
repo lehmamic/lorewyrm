@@ -37,6 +37,9 @@ internal sealed class InMemoryBookContentRepository(IContentPackRepository packs
         Task.FromResult<IReadOnlyList<BookSectionOutline>>(
             [.. Live.Where(section => section.Images.Any(image => image.ImageId == imageId)).Select(Outline)]);
 
+    public Task<IReadOnlySet<BookId>> ListWithTextAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlySet<BookId>>(Live.Select(section => section.Id.BookId).ToHashSet());
+
     public Task<IReadOnlyList<BookSectionVersion>> ListVersionsAsync(
         ContentPackId packId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<BookSectionVersion>>(

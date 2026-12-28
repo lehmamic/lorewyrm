@@ -405,6 +405,8 @@ public sealed class BookHandlerTests : IAsyncLifetime
         await new ListBooksQueryHandler(
                 Catalog(),
                 _context.ContentPacks,
+                _context.BookContent,
+                _context.RealSourceAccess,
                 _context.BookLicenses,
                 _context.Users,
                 _context.RuleSystems,

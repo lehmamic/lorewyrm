@@ -528,6 +528,8 @@ export function bookFixture(overrides: Partial<Record<string, unknown>> = {}) {
     entryCount: 1200,
     ownerCount: 0,
     ownerNames: [] as string[],
+    coverImageId: null as string | null,
+    hasText: true,
     ...overrides,
   };
 }

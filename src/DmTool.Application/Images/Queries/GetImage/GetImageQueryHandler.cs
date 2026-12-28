@@ -3,6 +3,7 @@ using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.Books;
 using DmTool.Application.Characters;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
@@ -20,6 +21,7 @@ public sealed class GetImageQueryHandler(
     CharacterAccess characterAccess,
     ICompendiumRepository compendium,
     IBookContentRepository books,
+    BookCatalog catalog,
     ICompendiumSourceAccess sourceAccess,
     ICurrentUser currentUser,
     IAuthorizationPolicy policy)
@@ -57,9 +59,21 @@ public sealed class GetImageQueryHandler(
             return new ImageContentResponse(image.ContentType, image.Data);
         }
 
-        var access = await sourceAccess.GetAsync(campaignId, SourceScope.Character, cancellationToken);
+        var covered = await catalog.ListSourcesWithCoverAsync(image.Id, cancellationToken);
 
-        return IsShown(access)
+        bool IsCoverShown(SourceAccess access) => covered.Any(source => access.IsUnlocked(source.BookId, source.Kind));
+
+        if (IsCoverShown(SourceAccess.OnlyOpen))
+        {
+            return new ImageContentResponse(image.ContentType, image.Data);
+        }
+
+        // A cover is for who may read the book here, which is narrower than what a character may use.
+        var isShown = IsShown(await sourceAccess.GetAsync(campaignId, SourceScope.Character, cancellationToken))
+            || (covered.Count > 0
+                && IsCoverShown(await sourceAccess.GetAsync(campaignId, SourceScope.Reader, cancellationToken)));
+
+        return isShown
             ? new ImageContentResponse(image.ContentType, image.Data, NeedsLicense: true)
             : throw new ResourceNotFoundException("image");
     }

@@ -1,4 +1,5 @@
 using DmTool.Domain.Compendium;
+using DmTool.Domain.Images;
 
 namespace DmTool.Application.Books;
 
@@ -8,7 +9,8 @@ internal sealed record CatalogBook(
     string OriginalLanguage,
     string Version,
     string License,
-    string? Attribution)
+    string? Attribution,
+    ImageId? Cover)
 {
     public BookId Id => Dated.Id;
 

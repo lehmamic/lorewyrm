@@ -8,7 +8,6 @@ import {
   UrlHistory,
   type UrlSchema,
   urlSearchOf,
-  useSearchField,
   useUrlState,
 } from '../routing/url-state';
 
@@ -52,14 +51,12 @@ export function compendiumFilterSearch({ type, search, facets }: CompendiumFilte
 
 export function useCompendiumFilters() {
   const [filters, change] = useUrlState(compendiumFilterSchema);
-  const [draft, setDraft] = useSearchField(filters.search, change);
   const deferred = useDeferredValue(filters);
 
   return {
     filters,
     deferred,
-    draft,
-    setDraft,
+    change,
     setType: (type: string | null) => change({ type, facets: [] }),
     setFacet: (key: string, value: string | null) =>
       change({
@@ -69,3 +66,5 @@ export function useCompendiumFilters() {
     reset: () => change({ search: '', facets: [] }),
   };
 }
+
+export type CompendiumFilters = ReturnType<typeof useCompendiumFilters>;

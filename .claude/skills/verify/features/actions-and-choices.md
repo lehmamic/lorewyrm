@@ -7,6 +7,7 @@ actions.
 
 ## Sub-features
 
+- `entry-order` lists the choice and the compendium under the groups of the rule system, in its order, with the facts of each entry.
 - `action-list` shows name, rolls, damage, properties and explanation of every action, grouped as the rule system declares.
 - `attack-table` shows the attacks in a table, stacked in a narrow area such as the side panel or a phone, without sideways scroll.
 - `action-roll` rolls a hit or damage on the device with every die, also with disadvantage and by keyboard, and asks the server nothing.
@@ -81,6 +82,12 @@ click radio /^Tower warden/
 click button "Next"
 see h2 "Drills"
 see text "Pulls down burning beams from a safe distance."
+see h3 ="Throwing tools"
+above checkbox /^Ember sling/ h3 ="Hand tools"
+above h3 ="Hand tools" checkbox /^Roof hatchet/
+above h3 ="Hand tools" h3 ="Other"
+above h3 ="Other" checkbox /^Smoke pot/
+description checkbox /^Fire hook/ "Heft: 5"
 click checkbox /^Fire hook/
 click checkbox /^Ember sling/
 click in group "Bell calls" checkbox /^Fire call/
@@ -101,6 +108,25 @@ see h1 "Wren Tallow"
 settle
 graphql { myCharacters { id name } }
 keep wren myCharacters "Wren Tallow" id
+```
+
+- **The compendium lists the tools as the drills do,** by the groups and numbers of the rule system, with the facts of each tool. German
+  has the same order.
+
+```steps player
+goto /campaigns/<night>/compendium?type=tool
+see rowheader ="Throwing tools"
+above rowheader ="Throwing tools" link "Ember sling"
+above link "Ember sling" rowheader ="Hand tools"
+above link "Roof hatchet" link "Ash lance"
+above link "Ash lance" link "Fire hook"
+above link "Fire hook" link "Long saw"
+above link "Long saw" rowheader ="Other"
+text row /Fire hook/ "Heft: 5"
+axe main
+shot compendium-groups
+goto /characters/<wren>
+see h1 "Wren Tallow"
 ```
 
 - **Features.** One group for each of the rule system with a filter that stays in the address. A feature shows origin, text, uses and what was

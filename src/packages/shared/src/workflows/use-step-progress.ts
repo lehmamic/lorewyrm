@@ -45,6 +45,7 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
   const openIssuesOf = (candidate: ShownStep): readonly StepIssue[] =>
     isPluginStep(candidate) ? (issues[candidate.id] ?? []) : missingName;
   const issuesOf = (candidate: ShownStep): readonly StepIssue[] => (isLeft(candidate) ? openIssuesOf(candidate) : []);
+  const isChecked = (candidate: ShownStep) => !isPluginStep(candidate) || issues[candidate.id] !== undefined;
   const openCountOf = (candidate: ShownStep): number =>
     candidate.kind === 'review'
       ? 0
@@ -58,7 +59,7 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
 
   const isComplete = async () => {
     const found = await check(pluginSteps.map(({ id }) => id));
-    const isOpen = missingName.length > 0 || Object.values(found).some((open) => open.length > 0);
+    const isOpen = missingName.length > 0 || found.length > 0;
     if (isOpen) {
       setFinishAttempt((count) => count + 1);
     }
@@ -88,5 +89,5 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
     ),
   ];
 
-  return { isLeft, issuesOf, openIssuesOf, openCountOf, reach, isComplete, openPoints, finishAttempt };
+  return { isLeft, isChecked, issuesOf, openIssuesOf, openCountOf, reach, isComplete, openPoints, finishAttempt };
 }

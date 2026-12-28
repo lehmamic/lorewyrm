@@ -148,8 +148,8 @@ export function WorkflowRunner({
     ? []
     : (workflow.preview ?? []).flatMap((id) => pack.sheet?.sections.filter((section) => section.id === id) ?? []);
 
-  const { isLeft, issuesOf, openIssuesOf, openCountOf, reach, isComplete, openPoints, finishAttempt } = useStepProgress(
-    {
+  const { isLeft, isChecked, issuesOf, openIssuesOf, openCountOf, reach, isComplete, openPoints, finishAttempt } =
+    useStepProgress({
       pluginId,
       workflow,
       steps,
@@ -157,8 +157,7 @@ export function WorkflowRunner({
       name: state.name,
       character: state.character,
       find,
-    },
-  );
+    });
   const stepIssues = issuesOf(step);
   const { problem, forget, finish, close, isFinishing, isClosing } = useLeaveWorkflow({
     flush,
@@ -233,7 +232,7 @@ export function WorkflowRunner({
     if (openCount > 0) {
       return isLeft(candidate) ? StepState.Incomplete : StepState.Upcoming;
     }
-    return isLeft(candidate) || hasChosen(candidate) ? StepState.Done : StepState.Upcoming;
+    return isChecked(candidate) && (isLeft(candidate) || hasChosen(candidate)) ? StepState.Done : StepState.Upcoming;
   };
   const stepperSteps = steps.map((candidate) => {
     const count = openCountOf(candidate);

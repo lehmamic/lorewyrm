@@ -9,7 +9,8 @@ import { useStepInputs } from './step-inputs';
 import type { OptionsByStep } from './summary/use-options-by-step';
 import { choicesOfStep } from './use-step-options';
 
-export type IssuesByStep = Record<string, StepIssue[]>;
+// A step without an answer yet, or whose validation failed, is missing.
+export type IssuesByStep = Readonly<Record<string, StepIssue[] | undefined>>;
 
 export function useStepIssues(
   pluginId: string,
@@ -24,35 +25,41 @@ export function useStepIssues(
   const [issues, setIssues] = useState<IssuesByStep>({});
   const key = steps.map(({ id }) => id).join(' ');
 
-  const check = useCallback(
-    async (stepIds: readonly string[], isCurrent: () => boolean = () => true) => {
-      const found: IssuesByStep = {};
-      for (const step of stepIds) {
-        if (isCurrent()) {
-          found[step] = await host.validateStep(
-            pluginId,
-            { workflow: workflow.id, step, character, ...inputs },
-            { locale, entries },
-          );
-        }
-      }
-      if (isCurrent()) {
-        setIssues((known) => ({ ...known, ...found }));
-      }
-      return found;
-    },
+  const validate = useCallback(
+    (step: string) =>
+      host.validateStep(pluginId, { workflow: workflow.id, step, character, ...inputs }, { locale, entries }),
     [character, entries, host, inputs, locale, pluginId, workflow.id],
   );
 
   useEffect(() => {
     let active = true;
-    if (key !== '') {
-      check(key.split(' '), () => active).catch(() => undefined);
-    }
+    const checkAll = async () => {
+      const found: Record<string, StepIssue[] | undefined> = {};
+      for (const step of key.split(' ').filter(Boolean)) {
+        if (!active) {
+          return;
+        }
+        found[step] = await validate(step).catch(() => undefined);
+      }
+      if (active) {
+        setIssues(found);
+      }
+    };
+    void checkAll();
     return () => {
       active = false;
     };
-  }, [check, key]);
+  }, [key, validate]);
+
+  // Rejects when a step cannot be checked.
+  const check = async (stepIds: readonly string[]): Promise<StepIssue[]> => {
+    const found: Record<string, StepIssue[]> = {};
+    for (const step of stepIds) {
+      found[step] = await validate(step);
+    }
+    setIssues(found);
+    return Object.values(found).flat();
+  };
 
   return { issues, check };
 }

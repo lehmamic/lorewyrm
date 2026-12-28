@@ -1,5 +1,6 @@
 export * from './character-entries.ts';
 export * from './entry-id.ts';
+export * from './entry-sections.ts';
 export * from './entry-view-groups.ts';
 export * from './helpers.ts';
 export * from './icon-path.ts';

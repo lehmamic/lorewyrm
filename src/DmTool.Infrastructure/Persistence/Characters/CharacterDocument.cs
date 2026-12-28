@@ -35,7 +35,9 @@ internal sealed record CharacterDocument(
     ImageId? AvatarImageId = null,
     ImageId? CoverImageId = null,
     IReadOnlyList<CharacterAdditionDocument>? Additions = null,
-    IReadOnlyList<RemovedCharacterAdditionDocument>? RemovedAdditions = null)
+    IReadOnlyList<RemovedCharacterAdditionDocument>? RemovedAdditions = null,
+    ArticleId? CompanionArticleId = null,
+    Instant? NpcReturnRequestedAt = null)
 {
     public const string CollectionName = "characters";
 
@@ -68,7 +70,9 @@ internal sealed record CharacterDocument(
             character.Images.AvatarImageId,
             character.Images.CoverImageId,
             CharacterAdditionDocument.FromList(character.RecordedAdditions),
-            RemovedCharacterAdditionDocument.FromList(character.RemovedAdditions));
+            RemovedCharacterAdditionDocument.FromList(character.RemovedAdditions),
+            character.CompanionArticleId,
+            character.NpcReturnRequestedAt);
 
     public Character ToCharacter() =>
         new(
@@ -95,7 +99,9 @@ internal sealed record CharacterDocument(
             RefusedMigrations?.Select(hold => hold.ToHold()),
             new CharacterImages(AvatarImageId, CoverImageId),
             Additions?.Select(addition => addition.ToAddition()),
-            RemovedAdditions?.Select(removed => removed.ToRemovedAddition()));
+            RemovedAdditions?.Select(removed => removed.ToRemovedAddition()),
+            CompanionArticleId,
+            NpcReturnRequestedAt);
 
     private IEnumerable<CampaignAssignment> AssignmentsBeforeHistory() =>
         CampaignId is { } campaign ? [new CampaignAssignment(campaign, CreatedAt, EndedAt: null)] : [];

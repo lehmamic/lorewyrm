@@ -16,6 +16,7 @@ After a session the log of the game master opens to the group, its secret part o
 - Page of the session, region `Session log`, `Write log`.
 - Command bar: `Write session log`.
 - Start page, region `New session logs`, a click on an entry.
+- `Write entry` at a session without an entry in the story so far: driven by `read-the-story`.
 - MCP: `add_session_log`, `list_session_logs`, `release_session_log`, `release_session_log_secret`.
 
 ## Driving it with verify.ts
@@ -164,3 +165,4 @@ focused article "Diary"
 - Players write diary, summary and notes, a game master only the log.
 - After a `reload`, `see` something before `gone`, otherwise it passes on the empty page.
 - The start page shows the five newest entries of others from the last 30 days, never your own.
+- Not driven: changing and deleting an entry, and the character of a diary.

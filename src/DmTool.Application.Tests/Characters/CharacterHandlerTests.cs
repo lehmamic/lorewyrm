@@ -383,7 +383,7 @@ public sealed class CharacterHandlerTests
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => GetAsync(character));
 
         await new RestoreCharacterCommandHandler(
-                _context.Characters, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.Articles, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new RestoreCharacterCommand(CharacterId.From(character.Id)), Token);
         Assert.Single(await ListAsync());
     }

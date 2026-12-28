@@ -21,6 +21,7 @@ const sources = (overrides: Partial<SceneNpcSources>): SceneNpcSources => ({
   content: '',
   combatants: [],
   index,
+  companionIds: new Set(),
   ...overrides,
 });
 const assigned = (npcId: string, name: string, sourceId = 'gate', sourceName = 'The gate') => ({
@@ -68,6 +69,18 @@ describe('sceneNpcs', () => {
       { id: 'marrow', name: 'Old Marrow', kind: 'session', plotName: null },
       { id: 'rat', name: 'Rat King', kind: 'mention', plotName: null },
     ]);
+  });
+
+  it('leaves out an NPC that accompanies the group, whatever names it', () => {
+    const npcs = sceneNpcs(
+      sources({
+        assigned: [assigned('vex', 'Captain Vex')],
+        content: 'Captain Vex waits for Old Marrow.',
+        companionIds: new Set(['vex']),
+      }),
+    );
+
+    expect(npcs.map(({ id }) => id)).toEqual(['marrow']);
   });
 
   it('leaves out who was added to another scene for this session', () => {

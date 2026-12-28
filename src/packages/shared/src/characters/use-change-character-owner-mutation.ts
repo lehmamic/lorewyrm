@@ -8,6 +8,7 @@ const mutation = graphql`
     changeCharacterOwner(input: $input) {
       character {
         id
+        viewerCanChangeOwner
         ...characterFields
       }
       errors {

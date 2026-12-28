@@ -46,7 +46,9 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         IEnumerable<MigrationHold>? refusedMigrations = null,
         CharacterImages? images = null,
         IEnumerable<CharacterAddition>? additions = null,
-        IEnumerable<RemovedCharacterAddition>? removedAdditions = null)
+        IEnumerable<RemovedCharacterAddition>? removedAdditions = null,
+        ArticleId? companionArticleId = null,
+        Instant? npcReturnRequestedAt = null)
     {
         Id = id;
         OwnerId = ownerId;
@@ -72,6 +74,8 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         Images = images ?? CharacterImages.None;
         RecordedAdditions = [.. additions ?? []];
         RemovedAdditions = [.. removedAdditions ?? []];
+        CompanionArticleId = companionArticleId;
+        NpcReturnRequestedAt = npcReturnRequestedAt;
     }
 
     public UserId? OwnerId { get; private set; }
@@ -100,7 +104,15 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
 
     public CharacterCalculation? Calculation { get; private set; }
 
-    public ArticleId? NpcArticleId { get; }
+    // Set while the character is an NPC. An older client takes every other character for one of the group.
+    public ArticleId? NpcArticleId { get; private set; }
+
+    // Set instead while the NPC accompanies the group.
+    public ArticleId? CompanionArticleId { get; private set; }
+
+    public bool IsCompanion => CompanionArticleId is not null;
+
+    public Instant? NpcReturnRequestedAt { get; private set; }
 
     public IReadOnlyList<CharacterAddition> Additions => [.. RecordedAdditions.DistinctBy(addition => addition.EntryId)];
 
@@ -118,7 +130,10 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
     public CampaignId? CreatedForCampaignId { get; private set; }
 
     public bool CanChangeOwner =>
-        NpcArticleId is null && CampaignId is { } campaign && CreatedForCampaignId == campaign;
+        NpcArticleId is null
+        && !(IsCompanion && OwnerId is not null)
+        && CampaignId is { } campaign
+        && CreatedForCampaignId == campaign;
 
     public Instant CreatedAt { get; }
 
@@ -379,6 +394,7 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
             return;
         }
 
+        EnsureNoCompanion();
         EnsureMajorIsNotNewerThan(ruleSystemMajor);
 
         if (CanReopen(campaignId, now))
@@ -406,6 +422,7 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
     {
         EnsureNotDeleted();
         EnsureHasOwner();
+        EnsureNoCompanion();
         RequireCampaign();
 
         EndAssignment(now);
@@ -419,10 +436,70 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
 
         if (!CanChangeOwner)
         {
-            throw new DomainException("Only a character that was created for this campaign can be given to somebody else.");
+            throw new DomainException(IsCompanion
+                ? "The character of an NPC changes its player only after it is an NPC again."
+                : "Only a character that was created for this campaign can be given to somebody else.");
         }
 
         OwnerId = ownerId;
+        UpdatedAt = now;
+    }
+
+    public void JoinGroup(UserId? ownerId, Instant now)
+    {
+        EnsureNotDeleted();
+        RequireFinishedState();
+
+        CompanionArticleId = NpcArticleId ?? throw new DomainException("Only the character of an NPC joins the group.");
+        NpcArticleId = null;
+        OwnerId = ownerId;
+        UpdatedAt = now;
+    }
+
+    public void ReturnToNpc(UserId gameMasterId, Instant now)
+    {
+        EnsureCanReturnToNpc();
+
+        if (OwnerId is { } owner && owner != gameMasterId)
+        {
+            NpcReturnRequestedAt ??= now;
+        }
+        else
+        {
+            BecomeNpc();
+        }
+
+        UpdatedAt = now;
+    }
+
+    public void AnswerNpcReturn(UserId playerId, bool agrees, Instant now)
+    {
+        EnsureCanReturnToNpc();
+
+        if (OwnerId != playerId)
+        {
+            throw new DomainException("Only the player of this character answers.");
+        }
+
+        if (NpcReturnRequestedAt is null)
+        {
+            throw new DomainException("The game master no longer asks for this character.");
+        }
+
+        if (agrees)
+        {
+            BecomeNpc();
+        }
+
+        NpcReturnRequestedAt = null;
+        UpdatedAt = now;
+    }
+
+    public void WithdrawNpcReturn(Instant now)
+    {
+        EnsureNotDeleted();
+
+        NpcReturnRequestedAt = null;
         UpdatedAt = now;
     }
 
@@ -608,6 +685,32 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         {
             throw new DomainException("The character of an NPC stays with its article.");
         }
+    }
+
+    private void EnsureNoCompanion()
+    {
+        if (IsCompanion)
+        {
+            throw new DomainException("The character of an NPC stays in the campaign of its article. Copy it instead.");
+        }
+    }
+
+    private void EnsureCanReturnToNpc()
+    {
+        EnsureNotDeleted();
+
+        if (!IsCompanion)
+        {
+            throw new DomainException("Only a character that was an NPC becomes one again.");
+        }
+    }
+
+    private void BecomeNpc()
+    {
+        NpcArticleId = CompanionArticleId;
+        CompanionArticleId = null;
+        NpcReturnRequestedAt = null;
+        OwnerId = null;
     }
 
     private void EnsureHasOwner()

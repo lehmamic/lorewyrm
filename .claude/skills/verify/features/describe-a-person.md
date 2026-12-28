@@ -23,7 +23,7 @@ group.
 
 - The page of a character: the tab `Background`, with a pencil at a group or a text and `+ Add` for a missing text.
 - Command bar on the page of a character: `Change <name of the group or the text>`.
-- The side panel of a character during a running session.
+- The side panel `Details` of a character: from a linked name in a text, or in a running session.
 - The creation of a character, in the step that asks about the person.
 
 ## Driving it with verify.ts
@@ -718,7 +718,7 @@ lacks "Black"
 ## Gotchas
 
 - On the server whoever may read a character may also edit it, so there is no game master who only reads on the page of a character. A
-  retired character or the preview shows what a reader sees.
+  retired character is not the view of a reader: it keeps the dashes and says why nothing can be changed. A component test proves the reader.
 - `text` with a string joins white space. Line breaks are proven with a regular expression.
 - The head of the side panel shortens a long name with an ellipsis, so only the groups in it are checked for width.
 - `salt-ledger` has no print layout, its print view shows the sections of the sheet.

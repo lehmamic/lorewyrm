@@ -17,6 +17,7 @@ public sealed class EncounterReferences(
     IArticleRepository articles,
     ISessionRepository sessions,
     IStatblockRepository statblocks,
+    ICharacterRepository characters,
     StatblockRules rules,
     UsableEntries usableEntries,
     LootReferences loot,
@@ -153,6 +154,13 @@ public sealed class EncounterReferences(
                 .Count(article => article.IsNpcOf(campaign.Id)) != npcIds.Length)
         {
             throw new ReferenceNotFoundException("The NPC does not exist in this campaign.");
+        }
+
+        if (npcIds.Length > 0
+            && (await characters.ListByCampaignAsync(campaign.Id, cancellationToken))
+                .Any(character => character.CompanionArticleId is { } companion && npcIds.Contains(companion)))
+        {
+            throw new InvalidInputException("This NPC accompanies the group and takes part as one of its characters.");
         }
     }
 }

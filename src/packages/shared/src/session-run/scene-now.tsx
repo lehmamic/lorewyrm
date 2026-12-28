@@ -11,10 +11,12 @@ import type { useNpcChoices_campaign$key } from '../npcs/__generated__/useNpcCho
 import { type NpcChoice, useNpcChoices } from '../npcs/use-npc-choices';
 import { QueryBoundary } from '../relay/query-boundary';
 import type { sceneNow_encounter$data, sceneNow_encounter$key } from './__generated__/sceneNow_encounter.graphql';
+import type { useCompanionIds_campaign$key } from './__generated__/useCompanionIds_campaign.graphql';
 import { SceneNpcBlock } from './scene-npc-block';
 import { type NpcMention, npcMentionsOf } from './scene-npcs';
 import { splitScene } from './scene-sections';
 import { EncounterFacts, EncounterLine, PlainList, ReadAloud, SceneBlock } from './scene-tab.styled';
+import { useCompanionIds } from './use-companion-ids';
 import { useSceneArticle } from './use-scene-article';
 import type { useSessionNpcs } from './use-session-npcs';
 
@@ -23,7 +25,7 @@ type SceneNowProps = {
   isDeleted: boolean;
   sceneEncounters: sceneNow_encounter$key;
   sessionEncounters: sceneNow_encounter$key;
-  campaign: useNpcChoices_campaign$key;
+  campaign: useNpcChoices_campaign$key & useCompanionIds_campaign$key;
   session: ReturnType<typeof useSessionNpcs>;
   onRunEncounter: (encounterId: string) => void;
 };
@@ -45,10 +47,11 @@ type SceneTextProps = {
   sceneId: string;
   combatants: readonly NpcMention[];
   choices: readonly NpcChoice[];
+  companionIds: ReadonlySet<string>;
   session: ReturnType<typeof useSessionNpcs>;
 };
 
-function SceneText({ sceneId, combatants, choices, session }: SceneTextProps) {
+function SceneText({ sceneId, combatants, choices, companionIds, session }: SceneTextProps) {
   const { t } = useLingui();
   const { summary, content, assigned } = useSceneArticle(sceneId);
   const { readAloud, sequence, npcs: npcText, clues } = splitScene(content);
@@ -82,6 +85,7 @@ function SceneText({ sceneId, combatants, choices, session }: SceneTextProps) {
         combatants={combatants}
         assigned={assigned}
         choices={choices}
+        companionIds={companionIds}
         session={session}
       />
       {clues && (
@@ -147,6 +151,7 @@ export function SceneNow({
 }: SceneNowProps) {
   const { t } = useLingui();
   const choices = useNpcChoices(campaign);
+  const companionIds = useCompanionIds(campaign);
   const ofScene = useFragment(encounterFragment, sceneEncounters);
   const ofSession = useFragment(encounterFragment, sessionEncounters);
 
@@ -159,7 +164,13 @@ export function SceneNow({
           fallback={<Spinner label={t`Loading`} />}
           errorFallback={<Text color={TextColor.Muted}>{t`This could not be loaded`}</Text>}
         >
-          <SceneText sceneId={sceneId} combatants={npcMentionsOf(ofScene)} choices={choices} session={session} />
+          <SceneText
+            sceneId={sceneId}
+            combatants={npcMentionsOf(ofScene)}
+            choices={choices}
+            companionIds={companionIds}
+            session={session}
+          />
         </QueryBoundary>
       )}
       <EncounterList

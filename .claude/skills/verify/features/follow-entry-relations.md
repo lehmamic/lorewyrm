@@ -18,7 +18,7 @@ up, not in a name, a filter option or a count.
 
 - An entry page in the `Compendium`, and an entry opened beside the page.
 - The list of the compendium with a chosen type: a column, and a filter.
-- The popover of a link to an entry, and `Print card` of an entry.
+- The popover of a link to an entry, and in a campaign `Print card` of a spell or a monster.
 
 ## Driving it with verify.ts
 

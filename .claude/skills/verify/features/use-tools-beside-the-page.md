@@ -6,7 +6,8 @@ A person looks something up beside the page without leaving it, and fetches the 
 
 - `tool-compendium` searches and opens entries in the panel.
 - `tool-details` shows what was chosen on the page.
-- `tool-kept` stays open on the next page and after a reload.
+- `tool-kept` stays open on the next page and after a reload, in a window from 1024 px.
+- `tool-width` changes the width by the edge of the panel, with the mouse or the keyboard, and keeps it on the device.
 - `tool-input` keeps what is typed on a sheet in the panel while another detail is shown and while the panel is closed. Driven by
   `take-notes`.
 - `tool-phone` opens as a dialog on a phone, with the navigation still usable.
@@ -17,7 +18,8 @@ A person looks something up beside the page without leaving it, and fetches the 
 
 - Navigation `Tools`: `Compendium` and `Details`. On a phone the button `Tools`.
 - Command bar: `Open tool: Compendium`, `Close the tool panel`.
-- A linked name in a text, or a hit from the compendium in the command bar.
+- A linked name in a text, a row of the compendium, or a hit from the compendium in the command bar.
+- In a running session also a card, or a hit in the command bar that belongs to the campaign.
 - Refresh: the button, ⌘R or Ctrl R, or the command.
 
 ## Driving it with verify.ts
@@ -62,11 +64,25 @@ value in complementary "Tool: Compendium" searchbox "Search the compendium" "emb
 shot refreshed
 ```
 
-- **After a reload** the panel is still open, and once closed it stays closed.
+- **Width.** The edge follows the mouse.
+
+```steps gm
+style complementary "Tool: Compendium" width "400px"
+drag separator "Width of the tool panel" by -100 0
+style complementary "Tool: Compendium" width "500px"
+```
+
+- **After a reload** the panel is still open and as wide as before, and once closed it stays closed. `Home` gives it the smallest width.
 
 ```steps gm
 reload
 see complementary "Tool: Compendium"
+style complementary "Tool: Compendium" width "500px"
+focus separator "Width of the tool panel"
+press "Home"
+style complementary "Tool: Compendium" width "320px"
+drag separator "Width of the tool panel" by -80 0
+style complementary "Tool: Compendium" width "400px"
 click in navigation "Tools" button "Compendium"
 gone complementary "Tool: Compendium"
 reload
@@ -104,4 +120,4 @@ size 1440 900
 
 - The open tool is kept on the device. Close it at the end, otherwise the next journey starts with a panel.
 - The search text does not survive a reload.
-- Changing the width is not driven: no step can move the edge.
+- The width is kept on the device too, so the journey puts it back at the end.

@@ -1,13 +1,14 @@
 # Update the Studio
 
-The Studio finds a new version, downloads it and says that it is ready. It restarts only when no agent is working.
+The Studio finds a new version, downloads it and says that it is ready. It restarts only when no agent is working, no input is
+unsaved and no save is under way.
 
 ## Sub-features
 
 - `update-check` looks for a version by hand.
 - `update-download` downloads it.
 - `update-notice` offers the restart from every page.
-- `update-refused` refuses the restart while an agent works.
+- `update-refused` refuses the restart while an agent works, input is unsaved or a change is being saved.
 
 ## How to get to it (user POV)
 
@@ -68,4 +69,5 @@ gone complementary "Agent"
 
 - Never click `Restart and update` without a running agent: the stand-in installs nothing, so it proves nothing.
 - Every other journey runs without an update. `change-settings` sees `Only the installed app for macOS updates itself.`
-- Not driven: the real update server, installing, the automatic search and the channels: `studio-updater.test.ts` and `updates.test.tsx`.
+- Not driven: the refusal because of unsaved input or a running save, the real update server, installing, the automatic search and the
+  channels: `studio-updater.test.ts` and `updates.test.tsx`.

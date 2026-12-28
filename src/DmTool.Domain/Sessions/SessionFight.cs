@@ -81,7 +81,7 @@ public sealed record SessionFight(
         new SessionFight(encounterId, 0, null, [], null, [], []).Join(contenders);
 
     internal SessionFight Join(IReadOnlyList<Contender> contenders) =>
-        contenders.Aggregate(this, (fight, contender) => fight.WithNew(
+        contenders.Aggregate(this, (fight, contender) => (contender.CompanionArticleId is null ? fight : fight.With(contender)).WithNew(
             contender, contender.Quantity - fight.Known.Count(fighter => IsSame(fighter, contender)))).WithTurn();
 
     internal SessionFight Add(IReadOnlyList<Contender> contenders)
@@ -193,13 +193,20 @@ public sealed record SessionFight(
 
     private static bool IsSame(Fighter fighter, Contender contender) =>
         (contender.CombatantId is not null && fighter.CombatantId == contender.CombatantId)
-        || (contender.IsUnique && fighter.GroupKey == contender.GroupKey);
+        || (contender.IsUnique
+            && (fighter.GroupKey == contender.GroupKey
+                || (contender.CharacterId is not null && fighter.CharacterId == contender.CharacterId)
+                || (contender.CompanionArticleId is not null && fighter.Source?.NpcId == contender.CompanionArticleId)));
+
+    // An NPC may have joined the group or left it since it came into the fight.
+    private SessionFight With(Contender contender) =>
+        this with { Fighters = [.. Fighters.Select(fighter => IsSame(fighter, contender) ? fighter.As(contender) : fighter)] };
 
     private SessionFight WithUnique(Contender contender)
     {
         if (Fighters.Any(fighter => IsSame(fighter, contender)))
         {
-            return this;
+            return With(contender);
         }
 
         if (Removed.FirstOrDefault(fighter => IsSame(fighter, contender)) is not { } returning)
@@ -211,7 +218,7 @@ public sealed record SessionFight(
 
         return this with
         {
-            Fighters = [.. Fighters, returning with { IsOut = false, Side = contender.Side }],
+            Fighters = [.. Fighters, returning.As(contender) with { IsOut = false }],
             Removed = [.. Removed.Where(fighter => fighter.Id != returning.Id)],
         };
     }

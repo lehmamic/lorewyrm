@@ -65,5 +65,5 @@ gone complementary "Tool: Compendium"
 - `settle` before `offline`: a request that is still under way fails and shows as an error of the page.
 - Do not `reload` while offline: the web app cannot load, and the Studio logs an error for each thing it cannot fetch.
 - In the Studio the window gets the offline state of the browser and the main process rejects its requests to the server.
-- Not driven: losing the connection while something is saved. The button `Refresh` being off while offline is tested in
-  `refresh-provider.test.tsx`.
+- Not driven: losing the connection while a save is under way. `rule-plugin-aborts` drives creating and finishing a character without one. The
+  button `Refresh` being off while offline is tested in `refresh-provider.test.tsx`.

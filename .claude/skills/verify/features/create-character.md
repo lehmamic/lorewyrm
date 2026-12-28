@@ -26,7 +26,7 @@ A player builds a D&D character step by step with the free rules. The rule plugi
 
 - `My characters` in the navigation `Areas`, then `Create character`.
 - `Characters` in a campaign, which can also assign a finished character.
-- An unfinished draft continues with `Continue <name>` in the list of characters.
+- An unfinished draft continues with `Continue <name>` in the list of characters, `Continue` on its page, or its name on the NPC.
 - `Create character sheet` on an NPC.
 - Command bar: `New character`.
 
@@ -274,6 +274,7 @@ answer /"Bruna Wick",\s+"draft": null/
 - On the steps `Class`, `Background` and `Species` the cards are gone once one is chosen, until `Change <name>`.
 - A row is open when it was shown with something to choose. Else its button opens it.
 
-- Not driven: continuing a draft and `Change choices` on a finished character. `create-spellcaster` drives the step `Spells`.
+- `Change choices` on a finished character is driven by `choose-values`, the step `Spells` by `create-spellcaster`.
+- Not driven: `Continue` on the page of a draft and its name on the NPC.
 - The step `Equipment` has two choices called `Package A`: the first is the class, the second the background.
 - After `Next` wait for the `h2` of the step. The old step stays visible until the plugin has answered.

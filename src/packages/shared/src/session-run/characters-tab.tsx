@@ -63,6 +63,7 @@ function PartyOverview({ campaign: campaignRef, session: sessionRef }: Character
             name
             status
             npcArticleId
+            isCompanion
             owner {
               userId
               displayName
@@ -80,8 +81,8 @@ function PartyOverview({ campaign: campaignRef, session: sessionRef }: Character
   const characters = useMemo(
     () =>
       saved?.filter(
-        ({ status, owner, npcArticleId }) =>
-          (status as CharacterStatus) === CharacterStatus.Active && owner && !npcArticleId,
+        ({ status, owner, npcArticleId, isCompanion }) =>
+          (status as CharacterStatus) === CharacterStatus.Active && (owner || isCompanion) && !npcArticleId,
       ) ?? [],
     [saved],
   );
@@ -92,8 +93,8 @@ function PartyOverview({ campaign: campaignRef, session: sessionRef }: Character
     return (
       <EmptyState
         icon={<UserRound />}
-        title={t`No characters of players yet`}
-        description={t`Active characters that belong to a player are shown here.`}
+        title={t`No characters yet`}
+        description={t`Active characters that belong to a player or accompany the group are shown here.`}
       />
     );
   }
@@ -107,7 +108,11 @@ function PartyOverview({ campaign: campaignRef, session: sessionRef }: Character
           reference={{ kind: LinkKind.Character, id: character.id }}
           path={characterPath(campaignId, character.id)}
           name={characterName(character.name)}
-          detail={character.owner?.displayName && t`Played by ${character.owner.displayName}`}
+          detail={
+            character.owner
+              ? character.owner.displayName && t`Played by ${character.owner.displayName}`
+              : t`Accompanies the group`
+          }
           avatar={<CharacterAvatar character={character} size={AvatarSize.Medium} />}
         >
           {valuesOf?.(character)}

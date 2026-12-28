@@ -62,7 +62,9 @@ export function ArticleReading({
             statblockId
             characterId
             character {
+              id
               name
+              status
             }
           }
           loot {

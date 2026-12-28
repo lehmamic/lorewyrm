@@ -16,6 +16,9 @@ public sealed class NpcReferences(
     LootReferences loot,
     EntryReplacementCatalog replacements)
 {
+    internal async Task EnsureCanStopBeingNpcAsync(Article article, CancellationToken cancellationToken) =>
+        await characters.EnsureNoCompanionAsync(article, cancellationToken);
+
     // KeepsSource: an entry id that only was renamed is still the same stat block.
     internal async Task<(NpcDetails Npc, bool KeepsSource)> ResolveAsync(
         Campaign campaign, Article article, NpcDetailsData data, CancellationToken cancellationToken)
@@ -45,6 +48,11 @@ public sealed class NpcReferences(
         Campaign campaign, Article article, NpcStatblockData? sent, CancellationToken cancellationToken)
     {
         var current = article.Npc?.Statblock?.Value;
+        if (current?.CharacterId is { } linked && sent?.CharacterId != linked)
+        {
+            await characters.EnsureNoCompanionAsync(article, cancellationToken);
+        }
+
         switch (sent)
         {
             case null:
@@ -64,7 +72,7 @@ public sealed class NpcReferences(
 
             case { EntryId: null, StatblockId: null, CharacterId: { } characterId }:
                 return await characters.FindByIdAsync(characterId, cancellationToken) is { } character
-                       && character.NpcArticleId == article.Id
+                       && (character.NpcArticleId ?? character.CompanionArticleId) == article.Id
                     ? (NpcStatblock.OfCharacter(characterId), false)
                     : throw new ReferenceNotFoundException("The character sheet does not belong to this NPC.");
 

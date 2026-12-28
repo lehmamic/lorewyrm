@@ -2,6 +2,7 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
 using DmTool.Application.RuleSystems;
+using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
@@ -13,6 +14,7 @@ namespace DmTool.Application.Characters;
 public sealed class CharacterResponses(
     ICampaignRepository campaigns,
     IUserRepository users,
+    IArticleRepository articles,
     RuleSystemDirectory ruleSystems,
     CharacterAccess access,
     IAuthorizationPolicy policy,
@@ -40,12 +42,17 @@ public sealed class CharacterResponses(
             ? []
             : (await users.FindByIdsAsync(ownerIds, cancellationToken)).ToDictionary(user => user.Id);
 
+        ArticleId[] articleIds = [.. characters.Select(character => character.CompanionArticleId).OfType<ArticleId>()];
+        var articlesById = articleIds.Length == 0
+            ? []
+            : (await articles.ListByIdsAsync(articleIds, cancellationToken)).ToDictionary(article => article.Id);
+
         var systems = await ruleSystems.LoadAsync(cancellationToken);
 
         var responses = new List<CharacterResponse>(characters.Count);
         foreach (var character in characters)
         {
-            var response = Create(character, systems, campaignsById, ownersById);
+            var response = Create(character, systems, campaignsById, ownersById, articlesById);
             responses.Add(response.Draft is { } draft
                 ? response with { Draft = draft with { Kept = await KeptAsync(character, campaignsById, cancellationToken) } }
                 : response);
@@ -78,11 +85,17 @@ public sealed class CharacterResponses(
         Character character,
         InstalledRuleSystems systems,
         Dictionary<CampaignId, Campaign> campaignsById,
-        Dictionary<UserId, User> ownersById)
+        Dictionary<UserId, User> ownersById,
+        Dictionary<ArticleId, Article> articlesById)
     {
         var isOwner = access.IsOwner(character);
         var current = character.CampaignId is { } id ? campaignsById.GetValueOrDefault(id) : null;
         var live = LiveCampaignOf(character, campaignsById);
+        var isGameMaster = live is not null && policy.Can(live.Members, CampaignPermission.EditContent);
+        var npc = character.CompanionArticleId is { } articleId
+                  && articlesById.GetValueOrDefault(articleId) is { IsDeleted: false } article
+            ? article
+            : null;
 
         return character.ToResponse(
             systems.Describe(character.RuleSystemId).ToResponse(),
@@ -101,11 +114,15 @@ public sealed class CharacterResponses(
                 : null,
             viewerCanEdit: access.CanAccess(character, current, policy),
             viewerIsOwner: isOwner,
-            viewerCanChangeOwner: character.CanChangeOwner
-                                  && current is { IsDeleted: false }
-                                  && policy.Can(current.Members, CampaignPermission.EditContent),
+            viewerCanChangeOwner: character.CanChangeOwner && isGameMaster,
             ruleOptions: CharacterRules.PlaysBy(character, live) ? RuleOptionResponse.From(live.RuleOptions) : [],
-            viewerCanChangeAdditions: access.CanChangeAdditions(character, live, policy));
+            viewerCanChangeAdditions: access.CanChangeAdditions(character, live, policy),
+            companionArticleId: npc is not null && live is not null && CanOpen(npc, live) ? npc.Id.Value : null,
+            viewerCanMakeNpc: npc is { IsNpc: true } && isGameMaster);
+
+        bool CanOpen(Article article, Campaign campaign) =>
+            policy.Can(campaign.Members, CampaignPermission.ViewSecrets)
+            || (article.IsPublished && policy.Can(campaign.Members, CampaignPermission.View));
 
         CharacterCampaignResponse? Reference(CampaignId campaignId)
         {

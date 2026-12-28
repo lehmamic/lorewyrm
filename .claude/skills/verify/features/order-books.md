@@ -19,7 +19,8 @@ Two unlocked books can define the same entry differently. The newest book applie
 
 ## Driving it with verify.ts
 
-Preconditions: `create-character` and `invite-players` have passed on this launch. Run it last: it adds two books, which changes counts in other journeys.
+Preconditions: `create-character` and `invite-players` have passed on this launch. Run it after 1 to 34 of the order in
+`README.md`, because it adds two books, which changes counts in other journeys, and before `clean-up-compendium`, which uploads one of them too.
 
 - **Upload two books.** The armory has no other book to contradict. The almanac names the armor and the toad, but not the spell, whose text alone differs.
 
@@ -241,4 +242,5 @@ answer /"hasBookOrder": false/
   `src/packages/plugin-api/fixtures/content-packs/` at its start.
 - A sheet is calculated again when it is opened, not while it is open.
 - An administrator sees every book outside a campaign. Never prove there with `admin` that a version is closed.
-- `lorewyrm upload` is not driven here, `install-rule-system` does it.
+- The conflicts that `lorewyrm upload` prints are not driven, `upload-package.test.ts` covers them. `install-rule-system` drives the command with
+  a rule plugin.

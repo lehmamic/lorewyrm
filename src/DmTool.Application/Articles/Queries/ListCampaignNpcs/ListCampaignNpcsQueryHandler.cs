@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
+using DmTool.Application.Characters;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
 using Mediator;
@@ -10,6 +11,8 @@ namespace DmTool.Application.Articles.Queries.ListCampaignNpcs;
 public sealed class ListCampaignNpcsQueryHandler(
     IArticleRepository articles,
     ICampaignRepository campaigns,
+    ICharacterRepository characters,
+    CharacterAccess access,
     ArticleScopes scopes,
     IAuthorizationPolicy policy)
     : IQueryHandler<ListCampaignNpcsQuery, IReadOnlyList<NpcSummaryResponse>>
@@ -22,8 +25,12 @@ public sealed class ListCampaignNpcsQueryHandler(
 
         var seesOnlyPublished = !policy.Can(campaign.Members, CampaignPermission.ViewSecrets);
         var scope = ArticleScope.OfCampaign(campaign.WorldId, campaign.Id);
+        var companions = (await characters.ListByCampaignAsync(campaign.Id, cancellationToken))
+            .Where(character => character.IsCompanion && access.CanAccess(character, campaign, policy))
+            .Select(character => character.CompanionArticleId)
+            .ToHashSet();
         var npcs = (await articles.ListByScopeAsync(scope, cancellationToken))
-            .Where(article => article.IsNpc && (!seesOnlyPublished || article.IsPublished))
+            .Where(article => article.IsNpc && (!seesOnlyPublished || article.IsPublished) && !companions.Contains(article.Id))
             .OrderBy(article => article.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 

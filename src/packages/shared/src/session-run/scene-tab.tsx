@@ -87,6 +87,7 @@ export function SceneTab({
           condition
         }
         ...useNpcChoices_campaign
+        ...useCompanionIds_campaign
         encounters {
           id
           scenes {

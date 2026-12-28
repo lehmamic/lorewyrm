@@ -58,6 +58,12 @@ public sealed record Fighter(
             Conditions: [],
             IsOut: false);
 
+    // An NPC that stands here without its character gets it, and with it the hit points of the sheet.
+    internal Fighter As(Contender contender) =>
+        contender.CharacterId is null || CharacterId is not null
+            ? this with { Side = contender.Side }
+            : Of(contender, GroupKey, Number, Initiative) with { Id = Id, CombatantId = CombatantId, IsOut = IsOut };
+
     internal string MapGroupKey(EntryReferenceMap map, string path) =>
         Source?.EntryId is { } entryId ? $"{Side}:{map.Entry(path, entryId)}" : GroupKey;
 

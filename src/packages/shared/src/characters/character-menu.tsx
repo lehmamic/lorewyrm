@@ -1,5 +1,16 @@
 import { useLingui } from '@lingui/react/macro';
-import { CircleDot, Copy, DoorOpen, EllipsisVertical, Image, Printer, Trash2, UserRoundCog } from 'lucide-react';
+import {
+  BookOpen,
+  CircleDot,
+  Copy,
+  DoorOpen,
+  EllipsisVertical,
+  Image,
+  Printer,
+  Trash2,
+  UserRoundCog,
+  VenetianMask,
+} from 'lucide-react';
 import { type Ref, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
@@ -18,7 +29,7 @@ import {
   IconButton,
 } from '@lorewyrm/design-system';
 
-import { characterPrintPath, characterSpellsPrintPath } from '../routing/app-path';
+import { campaignNpcsPath, characterPrintPath, characterSpellsPrintPath } from '../routing/app-path';
 import type { characterMenu_character$key } from './__generated__/characterMenu_character.graphql';
 import { CharacterDialog } from './character-dialog';
 import { CharacterDialogs } from './character-dialogs';
@@ -53,6 +64,10 @@ export function CharacterMenu({
         status
         viewerCanEdit
         npcArticleId
+        isCompanion
+        companionArticleId
+        npcReturnRequestedAt
+        viewerCanMakeNpc
         viewerIsOwner
         viewerCanChangeOwner
         owner {
@@ -123,7 +138,27 @@ export function CharacterMenu({
               {t`Copy to another campaign…`}
             </DropdownMenuItem>
           )}
-          {viewerCanEdit && campaign && ownerId && (
+          {character.viewerCanMakeNpc && (
+            <DropdownMenuItem
+              icon={<VenetianMask aria-hidden />}
+              onSelect={() =>
+                void (character.npcReturnRequestedAt
+                  ? actions.withdrawNpcReturn(id, name)
+                  : actions.returnToNpc(id, name, ownerId))
+              }
+            >
+              {character.npcReturnRequestedAt ? t`Withdraw the request` : t`Make an NPC again`}
+            </DropdownMenuItem>
+          )}
+          {character.companionArticleId && campaign && (
+            <DropdownMenuItem asChild>
+              <Link to={campaignNpcsPath(campaign.campaignId, character.companionArticleId)}>
+                <BookOpen aria-hidden />
+                {t`Open the article`}
+              </Link>
+            </DropdownMenuItem>
+          )}
+          {viewerCanEdit && campaign && ownerId && !character.isCompanion && (
             <DropdownMenuItem
               icon={<DoorOpen aria-hidden />}
               onSelect={() => void actions.leave(id, name, campaign, viewerIsOwner)}

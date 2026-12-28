@@ -70,8 +70,6 @@ public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
 
     public bool UsesActiveParty => ParticipantIds is null;
 
-    public IEnumerable<Combatant> Opponents => Combatants.Where(combatant => combatant.Side == CombatantSide.Enemy);
-
     public static Encounter Create(
         CampaignId campaignId, string title, IReadOnlyList<ArticleId> sceneIds, SessionId? sessionId, Instant now) =>
         new(
@@ -87,7 +85,19 @@ public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
             deletedAt: null);
 
     public IReadOnlyList<Character> PartyAmong(IEnumerable<Character> characters) =>
-        [.. characters.Where(character => character.PlaysIn(CampaignId))];
+        [.. characters.Where(character => character.PlaysIn(CampaignId) && character.NpcArticleId is null)];
+
+    // An NPC that accompanies the group takes part as a character of the party. Its place here waits until it returns.
+    public IReadOnlyList<Combatant> CombatantsBeside(IEnumerable<Character> characters)
+    {
+        var companions = characters.Where(character => !character.IsDeleted)
+            .Select(character => character.CompanionArticleId).OfType<ArticleId>().ToHashSet();
+
+        return [.. Combatants.Where(combatant => combatant.Source.NpcId is not { } npc || !companions.Contains(npc))];
+    }
+
+    public IEnumerable<Combatant> OpponentsBeside(IEnumerable<Character> characters) =>
+        CombatantsBeside(characters).Where(combatant => combatant.Side == CombatantSide.Enemy);
 
     public IReadOnlyList<Character> ParticipantsAmong(IEnumerable<Character> characters) =>
         [.. PartyAmong(characters).Where(character => ParticipantIds is { } chosen

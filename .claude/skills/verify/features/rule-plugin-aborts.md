@@ -15,7 +15,7 @@ their input is not the cause and that the draft is kept. They never read a techn
 
 ## How to get to it (user POV)
 
-- `My characters`, `Create character`, then `Finish`, with a rule system whose plugin aborts.
+- `My characters`, or `Characters` in a campaign, `Create character`, then `Finish`, with a rule system whose plugin aborts.
 - The page of a character, the pencil `Change <choice>`, then `Save`.
 
 ## Driving it with verify.ts
@@ -316,5 +316,5 @@ lacks /exceeded|statements|recursion|memory|time limit/
 - `The last changes are not saved yet` shows instead of the general sentence when the draft still had to be saved: a step with
   `Back` and `Next` saves at once, which a typed name alone does only after a moment.
 - The review step checks the steps before it on its own. With `Endless ringing` this stops the worker of the app each time it opens.
-- Not driven: a toast with the sentence of an abort, because no action with a toast runs a plugin that can be made to abort, and an abort that
+- Not driven: the toast with the sentence of an abort at `Roll` on a pool of dice, because `cracked-bell` has no such pool, and an abort that
   is absorbed, such as a calculation, which the tests of the server cover.

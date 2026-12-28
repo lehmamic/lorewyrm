@@ -4,22 +4,42 @@ import { usePlatform } from '../platform/platform-context';
 
 export type BookPosition = { chapterId: string; sectionId: string };
 
+type ReadableChapter = {
+  readonly chapterId: string;
+  readonly sections: readonly { readonly sectionId: string }[];
+};
+
 function positionKey(campaignId: string | null, bookId: string): string {
   return `dm-tool-book-position:${campaignId ?? 'all'}:${bookId}`;
 }
 
-export function useBookPosition(campaignId: string | null, bookId: string) {
+export function startPosition(chapters: readonly ReadableChapter[], saved: BookPosition | null): BookPosition | null {
+  const positions = chapters.flatMap(({ chapterId, sections }) =>
+    sections.map(({ sectionId }) => ({ chapterId, sectionId })),
+  );
+
+  return (
+    positions.find(({ chapterId, sectionId }) => chapterId === saved?.chapterId && sectionId === saved.sectionId) ??
+    positions[0] ??
+    null
+  );
+}
+
+export function useBookPositions(campaignId: string | null) {
   const { storage } = usePlatform();
-  const key = positionKey(campaignId, bookId);
 
   return {
-    readPosition: useCallback((): BookPosition | null => {
-      const [chapterId, sectionId] = storage.get(key)?.split('/') ?? [];
-      return chapterId && sectionId ? { chapterId, sectionId } : null;
-    }, [storage, key]),
+    readPosition: useCallback(
+      (bookId: string): BookPosition | null => {
+        const [chapterId, sectionId] = storage.get(positionKey(campaignId, bookId))?.split('/') ?? [];
+        return chapterId && sectionId ? { chapterId, sectionId } : null;
+      },
+      [storage, campaignId],
+    ),
     savePosition: useCallback(
-      ({ chapterId, sectionId }: BookPosition) => storage.set(key, `${chapterId}/${sectionId}`),
-      [storage, key],
+      (bookId: string, { chapterId, sectionId }: BookPosition) =>
+        storage.set(positionKey(campaignId, bookId), `${chapterId}/${sectionId}`),
+      [storage, campaignId],
     ),
   };
 }

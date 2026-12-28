@@ -933,6 +933,7 @@ msgstr "Alle"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
 msgid "All books"
 msgstr "Alle Bücher"
 
@@ -1346,10 +1347,13 @@ msgstr "Buch nicht verfügbar"
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 #: src/packages/shared/src/pages/admin/admin-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
+#: src/packages/shared/src/side-tools/books/books-tool.tsx
+#: src/packages/shared/src/side-tools/core-side-tools.tsx
 msgid "Books"
 msgstr "Bücher"
 
-#: src/packages/shared/src/pages/compendium/compendium-books.tsx
+#: src/packages/shared/src/books/no-books.tsx
 msgid "Books appear here once a content pack with their text is imported for this rule system."
 msgstr "Bücher erscheinen hier, sobald für dieses Regelsystem ein Inhaltspaket mit ihrem Text importiert ist."
 
@@ -1694,7 +1698,7 @@ msgstr "Prüfe, was diese Rast zurückbringt."
 #: src/packages/shared/src/links/peek-boundary.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 #: src/packages/shared/src/print/sheet/print-character-sheet.tsx
-#: src/packages/shared/src/side-tools/compendium/compendium-tool.tsx
+#: src/packages/shared/src/side-tools/tool-query-boundary.tsx
 msgid "Check your connection and reload the page."
 msgstr "Prüfe deine Verbindung und lade die Seite neu."
 
@@ -1844,6 +1848,7 @@ msgstr "Filter leeren"
 #: src/packages/shared/src/npcs/npc-list.tsx
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
 #: src/packages/shared/src/workflows/shop/shop-catalogue.tsx
 msgid "Clear the search"
@@ -1998,6 +2003,7 @@ msgid "Content packs"
 msgstr "Inhaltspakete"
 
 #: src/packages/shared/src/books/book-outline.tsx
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
 msgid "Contents"
 msgstr "Inhalt"
 
@@ -3431,6 +3437,10 @@ msgstr "Er existiert nicht, oder sein Buch ist nicht mehr importiert."
 msgid "It does not exist, or its book is not unlocked in this campaign."
 msgstr "Er existiert nicht, oder sein Buch ist in dieser Kampagne nicht freigeschaltet."
 
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
+msgid "It does not exist, or you cannot read it here."
+msgstr "Es existiert nicht, oder du kannst es hier nicht lesen."
+
 #: src/packages/shared/src/session-run/ended-fight.tsx
 msgid "It ended in round {round}. Reopen it to go on, or start again with fresh values and unmarked loot."
 msgstr "Er endete in Runde {round}. Öffne ihn wieder, um weiterzuspielen, oder starte neu mit frischen Werten und unverteilter Beute."
@@ -3658,7 +3668,7 @@ msgstr "Mehr laden"
 #: src/packages/shared/src/session-run/npc-cards.tsx
 #: src/packages/shared/src/session-run/npcs-tab.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
-#: src/packages/shared/src/side-tools/compendium/compendium-tool.tsx
+#: src/packages/shared/src/side-tools/tool-query-boundary.tsx
 msgid "Loading"
 msgstr "Wird geladen"
 
@@ -4273,7 +4283,7 @@ msgstr "Kein Buch für dieses Regelsystem"
 msgid "No book imported"
 msgstr "Kein Buch importiert"
 
-#: src/packages/shared/src/pages/compendium/compendium-books.tsx
+#: src/packages/shared/src/books/no-books.tsx
 msgid "No book with text imported"
 msgstr "Kein Buch mit Text importiert"
 
@@ -4281,7 +4291,7 @@ msgstr "Kein Buch mit Text importiert"
 msgid "No books assigned to you"
 msgstr "Dir sind keine Bücher zugewiesen"
 
-#: src/packages/shared/src/pages/compendium/compendium-books.tsx
+#: src/packages/shared/src/books/no-books.tsx
 msgid "No books to read"
 msgstr "Keine Bücher zum Lesen"
 
@@ -5022,6 +5032,7 @@ msgstr "offen"
 
 #: src/packages/shared/src/links/peek-frame.tsx
 #: src/packages/shared/src/members/membership-badges.tsx
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
 msgid "Open"
 msgstr "Offen"
 
@@ -5062,6 +5073,10 @@ msgstr "Kompendium-Eintrag öffnen"
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 msgid "Open encounter"
 msgstr "Begegnung öffnen"
+
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
+msgid "Open in the large reader"
+msgstr "Öffnen im grossen Leser"
 
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "Open invitations"
@@ -6276,7 +6291,7 @@ msgstr "Regel-Optionen"
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
-#: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
+#: src/packages/shared/src/side-tools/searched-system.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Rule system"
 msgstr "Regelsystem"
@@ -6527,6 +6542,7 @@ msgid "Search in all books"
 msgstr "In allen Büchern suchen"
 
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
 msgid "Search in this book"
 msgstr "In diesem Buch suchen"
 
@@ -6603,6 +6619,7 @@ msgstr "Suchen…"
 
 #: src/packages/shared/src/books/book-shelf.tsx
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
 msgid "Searching"
 msgstr "Suche läuft"
 
@@ -7578,11 +7595,11 @@ msgstr "Dann bekommt er die Felder eines NSC. Frühere NSC-Angaben sind dann wie
 msgid "There are changes that are not finished yet"
 msgstr "Es gibt Änderungen, die noch nicht abgeschlossen sind"
 
-#: src/packages/shared/src/pages/compendium/compendium-books.tsx
+#: src/packages/shared/src/books/no-books.tsx
 msgid "There are no free rules with text for this rule system. Other books appear here once a game master has unlocked them in the campaign settings."
 msgstr "Für dieses Regelsystem gibt es keine freien Regeln mit Text. Andere Bücher erscheinen hier, sobald eine Spielleitung sie in den Kampagneneinstellungen freigeschaltet hat."
 
-#: src/packages/shared/src/pages/compendium/compendium-books.tsx
+#: src/packages/shared/src/books/no-books.tsx
 msgid "There are no free rules with text for this rule system. You find other books in the campaigns that unlock them."
 msgstr "Für dieses Regelsystem gibt es keine freien Regeln mit Text. Andere Bücher findest du in den Kampagnen, die sie freischalten."
 
@@ -7693,6 +7710,10 @@ msgstr "Dieser Artikel wurde nicht gefunden"
 msgid "This book has no text to read. The active content packs bring only its entries."
 msgstr "Dieses Buch hat keinen Text zum Lesen. Die aktiven Inhaltspakete bringen nur seine Einträge mit."
 
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
+msgid "This book is not available"
+msgstr "Dieses Buch ist nicht verfügbar"
+
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "This book is not imported"
 msgstr "Dieses Buch ist nicht importiert"
@@ -7784,7 +7805,7 @@ msgstr "Das konnte nicht abgeschlossen werden"
 #: src/packages/shared/src/session-run/npc-cards.tsx
 #: src/packages/shared/src/session-run/npcs-tab.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
-#: src/packages/shared/src/side-tools/compendium/compendium-tool.tsx
+#: src/packages/shared/src/side-tools/tool-query-boundary.tsx
 msgid "This could not be loaded"
 msgstr "Das konnte nicht geladen werden"
 

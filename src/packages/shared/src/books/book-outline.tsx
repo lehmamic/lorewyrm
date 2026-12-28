@@ -1,6 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
 import { graphql, useFragment } from 'react-relay';
-import { NavLink } from 'react-router';
 
 import {
   Accordion,
@@ -11,17 +10,18 @@ import {
   NavList,
 } from '@lorewyrm/design-system';
 
-import { bookSectionPath } from '../routing/app-path';
 import type { bookOutline_book$key } from './__generated__/bookOutline_book.graphql';
+import { BookLink } from './book-link';
+import type { BookPosition } from './book-position';
 
 export type BookOutlineProps = {
   book: bookOutline_book$key;
   campaignId: string | null;
-  chapterId: string;
+  position: BookPosition;
   linkSearch?: string;
 };
 
-export function BookOutline({ book: bookKey, campaignId, chapterId, linkSearch }: BookOutlineProps) {
+export function BookOutline({ book: bookKey, campaignId, position, linkSearch }: BookOutlineProps) {
   const { t } = useLingui();
   const book = useFragment(
     graphql`
@@ -42,18 +42,26 @@ export function BookOutline({ book: bookKey, campaignId, chapterId, linkSearch }
 
   return (
     <NavList label={t`Contents`}>
-      <Accordion key={chapterId} type="multiple" defaultValue={[chapterId]}>
+      <Accordion key={position.chapterId} type="multiple" defaultValue={[position.chapterId]}>
         {book.chapters.map((chapter) => (
           <AccordionItem key={chapter.chapterId} value={chapter.chapterId}>
             <AccordionTrigger>{chapter.title}</AccordionTrigger>
             <AccordionContent>
               {chapter.sections.map((section) => (
                 <NavItem key={section.sectionId} asChild>
-                  <NavLink
-                    to={bookSectionPath(campaignId, book.bookId, chapter.chapterId, section.sectionId, linkSearch)}
+                  <BookLink
+                    campaignId={campaignId}
+                    bookId={book.bookId}
+                    position={{ chapterId: chapter.chapterId, sectionId: section.sectionId }}
+                    linkSearch={linkSearch}
+                    aria-current={
+                      chapter.chapterId === position.chapterId && section.sectionId === position.sectionId
+                        ? 'page'
+                        : undefined
+                    }
                   >
                     {section.title}
-                  </NavLink>
+                  </BookLink>
                 </NavItem>
               ))}
             </AccordionContent>

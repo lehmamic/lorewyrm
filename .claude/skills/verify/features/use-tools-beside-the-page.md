@@ -5,6 +5,7 @@ A person looks something up beside the page without leaving it, and fetches the 
 ## Sub-features
 
 - `tool-compendium` searches and opens entries in the panel.
+- `tool-books` shows the shelf, searches in the books and reads them in the panel. Driven by `unlock-books` for an unlocked book.
 - `tool-details` shows what was chosen on the page.
 - `tool-kept` stays open on the next page and after a reload, in a window from 1024 px.
 - `tool-width` changes the width by the edge of the panel, with the mouse or the keyboard, and keeps it on the device.
@@ -16,8 +17,8 @@ A person looks something up beside the page without leaving it, and fetches the 
 
 ## How to get to it (user POV)
 
-- Navigation `Tools`: `Compendium` and `Details`. On a phone the button `Tools`.
-- Command bar: `Open tool: Compendium`, `Close the tool panel`.
+- Navigation `Tools`: `Compendium`, `Books` and `Details`. On a phone the button `Tools`.
+- Command bar: `Open tool: Compendium`, `Open tool: Books`, `Close the tool panel`.
 - A linked name in a text, a row of the compendium, or a hit from the compendium in the command bar.
 - In a running session also a card, or a hit in the command bar that belongs to the campaign.
 - Refresh: the button, ⌘R or Ctrl R, or the command.

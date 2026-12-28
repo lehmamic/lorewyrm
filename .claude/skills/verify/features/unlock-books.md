@@ -271,6 +271,7 @@ see h2 ="Class"
 click in group "Feat" radio /^Keen Caster/
 see in main text ="Saved"
 reload
+click button ="Feat"
 checked in group "Feat" radio /^Keen Caster/
 shot admin-feat-taken
 ```

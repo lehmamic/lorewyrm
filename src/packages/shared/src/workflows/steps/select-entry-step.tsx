@@ -63,9 +63,11 @@ export function SelectEntryStep(props: StepProps) {
     if (!wantsFocus.current) {
       return;
     }
-    const target = showsCard
-      ? headingRef.current
-      : pickerRef.current?.querySelector<HTMLElement>('[aria-checked="true"], [role="radio"], input');
+    const picker = pickerRef.current;
+    const radio =
+      picker?.querySelector<HTMLElement>('[aria-checked="true"]') ??
+      picker?.querySelector<HTMLElement>('[role="radio"]');
+    const target = showsCard ? headingRef.current : radio;
     if (target) {
       wantsFocus.current = false;
       target.focus();

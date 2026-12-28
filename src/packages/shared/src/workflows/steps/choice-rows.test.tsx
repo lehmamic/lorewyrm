@@ -174,6 +174,7 @@ describe('the card of the selected entry', () => {
     await user.click(screen.getByRole('radio', { name: 'Runner' }));
     expect(screen.getByRole('heading', { name: 'Runner' })).toHaveFocus();
     await user.click(screen.getByRole('button', { name: 'Change Runner' }));
+    expect(screen.getByRole('radio', { name: 'Runner' })).toHaveFocus();
     await user.click(screen.getByRole('radio', { name: 'Keeper' }));
 
     expect(await screen.findByRole('button', { name: 'Lantern' })).toHaveAccessibleDescription('Red Flame');

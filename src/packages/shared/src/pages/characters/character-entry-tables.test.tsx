@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
-import type { CharacterDraft, CharacterPlay, Entry, PluginBundle } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, CharacterPlay, Entry, PluginBundle, SheetSection } from '@lorewyrm/plugin-api';
 import { repositoryRoot } from '@lorewyrm/plugin-api/testing/repository';
 
 import { Locale } from '../../i18n/locale';
@@ -218,6 +218,33 @@ describe('a table of entries on the character sheet', () => {
     expect(cell(/Five bells/, 'name')).toHaveTextContent('Cantor · Level 2');
     expect(cell(/Hearth song/, 'name')).toHaveTextContent('Cantor · Level 1 · always ready');
     expect(cell(/Candle song/, 'name')).toHaveTextContent('Hearth gift');
+  });
+
+  it('names the origin whose role the table shows', async () => {
+    const song = 'ember-choir:verse:hearth-song';
+    const heard = JSON.parse(
+      JSON.stringify(choir.pack).replace(`"entry":"${song}","as":"always"`, `"entry":"${song}","as":"heard"`),
+    ) as PluginBundle['pack'];
+    const pack = {
+      ...heard,
+      entries: heard.entries.map((entry) =>
+        entry.id === 'ember-choir:feature:hearth-gift'
+          ? { ...entry, grants: [...(entry.grants ?? []), { type: 'entry' as const, entry: song, as: 'always' }] }
+          : entry,
+      ),
+      sheet: {
+        ...heard.sheet!,
+        sections: heard.sheet!.sections.map((section) => ({
+          ...section,
+          fields: section.fields.map((field) => (field.table ? { ...field, exceptRoles: ['heard'] } : field)),
+        })) as SheetSection[],
+      },
+    };
+    setUp({ bundle: withPack(pack) });
+    await table('1st verse');
+
+    expect(cell(/Hearth song/, 'name')).toHaveTextContent('Hearth gift');
+    expect(cell(/Hearth song/, 'name')).not.toHaveTextContent('Cantor');
   });
 
   it('keeps the uses of a group at its heading: spent before, stored, and given back by a rest', async () => {

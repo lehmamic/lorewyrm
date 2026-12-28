@@ -56,6 +56,9 @@ click button "Accept the invitation to The Salt Watch"
 see h1 "The Salt Watch"
 goto /campaigns/<salt>/characters
 click button "Create character"
+see h2 ="Name"
+fill textbox "What is your character called?" "Ottoline Quarrelbrook-Saltmarshensdottir"
+click button "Next"
 see h2 "Kin"
 click radio /^Pitfolk/
 click button "Next"
@@ -72,7 +75,6 @@ size 375 812
 touch on
 settle
 unscrolled main
-tappable textbox "Character name"
 tappable textbox "Seal mark"
 tappable textbox "Age"
 tappable textbox "Eye colour"
@@ -107,7 +109,6 @@ axe main
 shot creation
 click button "Next"
 see h2 "Review"
-fill textbox "Character name" "Ottoline Quarrelbrook-Saltmarshensdottir"
 settle
 click button "Finish"
 see h1 "Ottoline Quarrelbrook-Saltmarshensdottir"

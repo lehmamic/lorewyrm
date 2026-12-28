@@ -90,15 +90,15 @@ next
 choose "Lantern colour" "Blue"
 locked "Lantern colour" "Violet" "guild master"
 shot lantern
-goto review
-type "Character name" "Brina Tallow"
+goto app.name
+type "What is your character called?" "Brina Tallow"
 finish
 see "Brina Tallow"
 ```
 
 | Line | What it does |
 |---|---|
-| `create` | Starts the workflow of the kind `create` with an empty character |
+| `create` | Starts the workflow of the kind `create` with an empty character, at the first step of the plugin |
 | `level-up` | Presses the button of the workflow of the kind `advance` on the sheet |
 | `start <workflow>` | Presses the button of this workflow on the sheet |
 | `goto <step>` | Opens a reached step with the stepper, else presses Next until it is there |
@@ -119,6 +119,9 @@ see "Brina Tallow"
 `choose`, `confirm`, `assign`, `dice` and `locked` take `from "<entry>"` after the name of the choice, when two choices have the same name. It
 is the entry under the heading of the choice, `From …`: `choose "Cantrips" from "Magic Initiate" "Light"`.
 `select`, `choose` and `locked` open a collapsed list and the options that are not available yet by themselves.
+
+A workflow of the kind `create` starts in the app with the name of the character, the step `app.name`. It is no step of the plugin, and
+`goto app.name` and `--step app.name` open it.
 
 A script that ends while a dialog is open fails: what it asks or refuses is not done yet.
 

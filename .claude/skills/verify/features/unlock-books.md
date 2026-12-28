@@ -187,13 +187,15 @@ mcp list_campaigns
 keep vaultuuid "The Locked Vault" id
 goto /campaigns/<vault>/characters
 click button "Create character"
-click in dialog "New character" button "Create character"
+see h2 ="Name"
+click button "Next"
 see h2 ="Class"
 click radio "Fighter"
 see in group "Feat" radio /^Alert/
 gone in group "Feat" radio /^Keen Caster/
-see in main text ="Saved"
 shot admin-feat-not-offered
+click button "Save and close"
+see text ="The draft is saved."
 graphql { campaign(id: "<vault>") { characters { id } } }
 keep doll campaign characters 0 id
 refused "not available to this character: Keen Caster" graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<doll>", stepId: "class", state: $state }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"dnd-2024\",\"level\":4,\"values\":{},\"choices\":{\"dnd-2024:class:fighter#feat-4\":{\"entries\":[\"dnd-2024:feat:keen-caster\"]}},\"entries\":[{\"id\":\"dnd-2024:class:fighter\"}]}"}

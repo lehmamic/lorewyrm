@@ -3,25 +3,17 @@ import { Pencil } from 'lucide-react';
 import type { Ref } from 'react';
 
 import { AppThemeScope, AvatarSize, ButtonVariant, ControlSize } from '@lorewyrm/design-system';
-import type { HeaderLayout } from '@lorewyrm/plugin-api';
 
 import { CharacterAvatar, type CharacterAvatarProps } from './character-avatar';
 import { HeadAvatarEdit, HeadAvatarRoot } from './character-head.styled';
 
-export const fallbackHeadLayout: HeaderLayout = {
-  rows: [
-    {
-      columns: [{ id: 'app.lead', width: 'wide', blocks: [{ part: 'avatar' }, { part: 'name' }, { part: 'status' }] }],
-    },
-  ],
-};
-
 type CharacterHeadAvatarProps = Pick<CharacterAvatarProps, 'character'> & {
   penRef?: Ref<HTMLButtonElement>;
   onEdit?: () => void;
+  editLabel?: string;
 };
 
-export function CharacterHeadAvatar({ character, penRef, onEdit }: CharacterHeadAvatarProps) {
+export function CharacterHeadAvatar({ character, penRef, onEdit, editLabel }: CharacterHeadAvatarProps) {
   const { t } = useLingui();
 
   return (
@@ -31,7 +23,7 @@ export function CharacterHeadAvatar({ character, penRef, onEdit }: CharacterHead
         <AppThemeScope>
           <HeadAvatarEdit
             ref={penRef}
-            label={t`Edit name, avatar and cover`}
+            label={editLabel ?? t`Edit name, avatar and cover`}
             icon={<Pencil aria-hidden />}
             variant={ButtonVariant.Secondary}
             size={ControlSize.Small}

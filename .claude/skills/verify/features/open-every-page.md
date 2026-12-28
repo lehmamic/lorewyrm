@@ -97,12 +97,12 @@ page /campaigns/<every>/npcs/<every-npc>
 page /campaigns/<every>/characters
 page /campaigns/<every>/characters/<bruna>
 page /campaigns/<every>/characters/<campaign-draft>/workflow
-see h2 ="Class"
+see h2 ="Name"
 page /characters
 page /characters/<bruna>
 page /characters/<bruna>?tab=inventory
 page /characters/<own-draft>/workflow
-see h2 ="Class"
+see h2 ="Name"
 shot workflow
 page /worlds
 page /worlds/new

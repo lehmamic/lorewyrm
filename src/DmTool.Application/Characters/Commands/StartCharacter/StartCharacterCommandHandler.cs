@@ -37,7 +37,7 @@ public sealed class StartCharacterCommandHandler(
             currentUser.Id,
             campaign.RuleSystemId,
             workflow.Id,
-            workflow.FirstStep.Id,
+            workflow.EntryStepId,
             CharacterState.New(campaign.RuleSystemId, campaign.StartLevel, plugin.Pack),
             plugin.Manifest.Version,
             clock.GetCurrentInstant());

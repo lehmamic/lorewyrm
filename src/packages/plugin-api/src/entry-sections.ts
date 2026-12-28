@@ -31,6 +31,66 @@ function compareNumbers(left: number[], right: number[]): number {
   return index < 0 ? 0 : left[index]! < right[index]! ? -1 : 1;
 }
 
+// Whether lists of these types have an order of their own, else they are alphabetical.
+export function hasEntryOrder(views: EntryViews | undefined, types: readonly string[] | undefined): boolean {
+  return (types ?? []).some((type) => {
+    const view = viewOf(views, type);
+    return Boolean(view?.groups?.length || view?.sort?.length);
+  });
+}
+
+// A single section of another kind than a group needs no heading.
+function withoutSoleHeading<T>(sections: EntrySection<T>[]): EntrySection<T>[] {
+  const [only, second] = sections;
+  return only && !second && only.kind !== 'group' ? [{ kind: 'all', items: only.items }] : sections;
+}
+
+export function entrySectionKey<T>(section: EntrySection<T>): string {
+  switch (section.kind) {
+    case 'group':
+      return `${section.type}/${section.group.id}`;
+    case 'type':
+      return section.type;
+    default:
+      return section.kind;
+  }
+}
+
+// The sections of entries which are already in their order, such as a page of a search. Never sorts.
+export function listedEntrySections<T>(
+  items: readonly T[],
+  {
+    entryOf,
+    views,
+  }: {
+    entryOf: (item: T) => Pick<Entry, 'type' | 'tags'>;
+    views: EntryViews | undefined;
+  },
+): EntrySection<T>[] {
+  const types = items.map((item) => entryOf(item).type);
+  if (!hasEntryOrder(views, types)) {
+    return items.length ? [{ kind: 'all', items: [...items] }] : [];
+  }
+  const sections: EntrySection<T>[] = [];
+  for (const item of items) {
+    const entry = entryOf(item);
+    const view = viewOf(views, entry.type);
+    const group = view && groupOf(view, entry);
+    const section: EntrySection<T> = group
+      ? { kind: 'group', type: entry.type, group, items: [item] }
+      : view?.groups?.length
+        ? { kind: 'other', items: [item] }
+        : { kind: 'type', type: entry.type, items: [item] };
+    const last = sections.at(-1);
+    if (last && entrySectionKey(last) === entrySectionKey(section)) {
+      last.items.push(item);
+    } else {
+      sections.push(section);
+    }
+  }
+  return withoutSoleHeading(sections);
+}
+
 export function entrySections<T>(
   items: readonly T[],
   {
@@ -47,11 +107,7 @@ export function entrySections<T>(
 ): EntrySection<T>[] {
   const compareIds = (left: string, right: string) => (left < right ? -1 : Number(left > right));
   const listed = [...new Set(types)];
-  const ordered = listed.some((type) => {
-    const view = viewOf(views, type);
-    return view?.groups?.length || view?.sort?.length;
-  });
-  if (!ordered) {
+  if (!hasEntryOrder(views, listed)) {
     const sorted = [...items].sort(
       (left, right) => compareNames(left, right) || compareIds(entryOf(left).id, entryOf(right).id),
     );
@@ -97,7 +153,5 @@ export function entrySections<T>(
     sections[section]!.items.push(item);
   }
 
-  const filled = sections.filter((section) => section.items.length > 0);
-  const [only, second] = filled;
-  return only && !second && only.kind !== 'group' ? [{ kind: 'all', items: only.items }] : filled;
+  return withoutSoleHeading(sections.filter((section) => section.items.length > 0));
 }

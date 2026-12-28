@@ -201,5 +201,5 @@ graphql mutation { deleteWorld(input: { id: "<vale>" }) { errors { ... on Error 
 - A relationship with more than 12 entries is not named, it leads to the list. Where the list would not show the same, such as beside an editor, the
   count is plain text.
 - The column is there only with a chosen type.
-- The type tabs say `Spells`: the app names the entry type. `Charms` is what a craft calls the spells that name it.
+- The type tabs say `Charms`: the rule system names its entry types. A craft calls the spells that name it `Charms` too.
 - Not driven: the `+n` of a shortened popover, no entry of the fixture names more than three. A test of the app covers it.

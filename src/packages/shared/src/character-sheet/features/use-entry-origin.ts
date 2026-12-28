@@ -9,7 +9,7 @@ import type { WidgetProps } from '../widgets/widget-props';
 
 export type ShownOrigin = { kind: Origin['kind']; from: string; detail: string | null };
 
-type OriginProps = Pick<WidgetProps, 'field' | 'pack' | 'character' | 'find' | 'localize'>;
+type OriginProps = Pick<WidgetProps, 'pack' | 'character' | 'find' | 'localize'> & Partial<Pick<WidgetProps, 'field'>>;
 
 export function featuresOfWorkflowChoices({ workflows = [] }: PluginPack): FeatureOfChoice {
   const features = new Map(

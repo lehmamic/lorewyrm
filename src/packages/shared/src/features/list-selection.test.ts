@@ -35,6 +35,23 @@ describe('A list of several choices', () => {
     expect(joinedPicks([calls, spare], former)).toEqual(['a', 'b', 'c']);
   });
 
+  it('is named after every level of its entry, and after the first entry otherwise', () => {
+    const named = (key: string, en: string, de: string): PickMember => ({
+      ...calls,
+      key,
+      choice: { ...calls.choice, label: { en, de } },
+    });
+    const first = named('x:c:one#calls', 'Calls, level 1', 'Rufe, Stufe 1');
+    const second = named('x:c:one#more', 'Calls, level 2', 'Rufe, Stufe 2');
+    const other = named('x:c:two#calls', 'Other Calls', 'Andere Rufe');
+
+    expect(joinedPick([first, second]).label).toEqual({
+      en: 'Calls, level 1, Calls, level 2',
+      de: 'Rufe, Stufe 1, Rufe, Stufe 2',
+    });
+    expect(joinedPick([first, other]).label).toEqual(first.choice.label);
+  });
+
   it('leaves a pick with its choice and puts a new one on the free place', () => {
     expect(splitPicks([calls, spare], former, former, ['b', 'c', 'd'])).toEqual([
       { key: calls.key, selection: { options: ['b', 'd'] } },
@@ -94,8 +111,13 @@ describe('Follow-ups', () => {
   });
 
   it('restores what was dropped when the former option is picked again', () => {
-    expect(restoredFollowUps([oath], { [oath.key]: { options: ['teach'] } }, taught)).toEqual(taught);
-    expect(restoredFollowUps([oath], silent, taught)).toEqual(silent);
+    expect(restoredFollowUps([oath], silent, { [oath.key]: { options: ['teach'] } }, taught)).toEqual(taught);
+    expect(restoredFollowUps([oath], taught, silent, taught)).toEqual(silent);
+  });
+
+  it('leaves an answer cleared that the player cleared', () => {
+    const cleared = { [oath.key]: { options: ['teach'] } };
+    expect(restoredFollowUps([oath], cleared, cleared, taught)).toEqual(cleared);
   });
 });
 

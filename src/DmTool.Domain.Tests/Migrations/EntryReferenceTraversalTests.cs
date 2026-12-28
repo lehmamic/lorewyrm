@@ -20,13 +20,11 @@ namespace DmTool.Domain.Tests.Migrations;
 
 public sealed class EntryReferenceTraversalTests
 {
-    private const string Old = "dnd-2024:item:old";
+    private const string Old = ReferencingAggregates.Old;
     private const string New = "dnd-2024:item:new";
-    private const string Link = $"[it](entry:{Old})";
-    private const string Json = $$"""{"has":"{{Old}}"}""";
+    private const string Link = ReferencingAggregates.Link;
 
     private static readonly Instant Now = WorldFactory.CreatedAt;
-    private static readonly CompendiumEntryId OldId = CompendiumEntryId.From(Old);
 
     private static readonly string[] NoReferences =
     [
@@ -37,13 +35,13 @@ public sealed class EntryReferenceTraversalTests
         "Party.PlannedPlayers",
     ];
 
-    public static TheoryData<string> Aggregates => new(Build().Keys);
+    public static TheoryData<string> Aggregates => new(ReferencingAggregates.Build().Keys);
 
     [Theory]
     [MemberData(nameof(Aggregates))]
     public void EveryTextAndEntryIdIsRewrittenAndGoesBack(string aggregate)
     {
-        var target = Build()[aggregate]();
+        var target = ReferencingAggregates.Build()[aggregate].Create();
         var before = Leaves(target);
         var updatedAt = UpdatedAt(target);
 
@@ -62,10 +60,32 @@ public sealed class EntryReferenceTraversalTests
         Assert.Equal(before.Select(leaf => (leaf.Property, leaf.Value)), Leaves(target).Select(leaf => (leaf.Property, leaf.Value)));
     }
 
+    [Theory]
+    [MemberData(nameof(Aggregates))]
+    public void EveryEntryReferenceHasAPlaceOnTheCleanUpPage(string aggregate)
+    {
+        var (kind, create) = ReferencingAggregates.Build()[aggregate];
+
+        create().MapEntryReferences((path, form, value, _) =>
+        {
+            CompendiumReferencePlaces.Of(kind, path, form, isLink: false);
+            return value;
+        });
+    }
+
+    [Fact]
+    public void ANewKindOfPlaceIsRefused()
+    {
+        var refused = Assert.Throws<InvalidOperationException>(() => CompendiumReferencePlaces.Of(
+            MigrationSubjectKind.World, "somethingNew", EntryReferenceForm.Id, isLink: false));
+
+        Assert.Contains(nameof(CompendiumReferencePlaces), refused.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void ARewrittenFieldThatGetsTooLongIsRefused()
     {
-        var campaign = Campaign(Link + new string('x', Domain.Campaigns.Campaign.PitchMaxLength - Link.Length));
+        var campaign = ReferencingAggregates.Campaign(Link + new string('x', Domain.Campaigns.Campaign.PitchMaxLength - Link.Length));
 
         var refused = Assert.Throws<DomainException>(() => ReferenceBackup.Rewrite(
             campaign, (_, _, value, _) => value.Replace("item:old", "item:longer-name", StringComparison.Ordinal)));
@@ -76,7 +96,7 @@ public sealed class EntryReferenceTraversalTests
     [Fact]
     public void OnlyWhatHasNotChangedSinceGoesBack()
     {
-        var log = Log();
+        var log = ReferencingAggregates.Log();
         var backup = ReferenceBackup.Rewrite(log, Rename);
         log.Change(SessionLogKind.GameMaster, "Edited.", log.Secret.Value, null, Now);
 
@@ -88,7 +108,7 @@ public sealed class EntryReferenceTraversalTests
     [Fact]
     public void TwoGroupsOfAFightAreNeverMerged()
     {
-        var session = Session(Fighter($"Enemy:{Old}", initiative: 12), Fighter($"Enemy:{New}", initiative: 3));
+        var session = ReferencingAggregates.Session(ReferencingAggregates.Fighter($"Enemy:{Old}", initiative: 12), ReferencingAggregates.Fighter($"Enemy:{New}", initiative: 3));
 
         ReferenceBackup.Rewrite(session, Rename);
 
@@ -98,8 +118,8 @@ public sealed class EntryReferenceTraversalTests
     [Fact]
     public void RemovedFightersStayInTheGroupOfThoseWhoFight()
     {
-        var removed = Fighter($"Enemy:{Old}", initiative: 12);
-        var session = Session([removed], Fighter($"Enemy:{Old}", initiative: 12));
+        var removed = ReferencingAggregates.Fighter($"Enemy:{Old}", initiative: 12);
+        var session = ReferencingAggregates.Session([removed], ReferencingAggregates.Fighter($"Enemy:{Old}", initiative: 12));
 
         ReferenceBackup.Rewrite(session, Rename);
 
@@ -111,7 +131,7 @@ public sealed class EntryReferenceTraversalTests
     [Fact]
     public void AGroupIsNotMergedWithARemovedOne()
     {
-        var session = Session([Fighter($"Enemy:{New}", initiative: 3)], Fighter($"Enemy:{Old}", initiative: 12));
+        var session = ReferencingAggregates.Session([ReferencingAggregates.Fighter($"Enemy:{New}", initiative: 3)], ReferencingAggregates.Fighter($"Enemy:{Old}", initiative: 12));
 
         ReferenceBackup.Rewrite(session, Rename);
 
@@ -121,105 +141,6 @@ public sealed class EntryReferenceTraversalTests
 
     private static string Rename(string path, EntryReferenceForm form, string value, int maxLength) =>
         value.Replace("item:old", "item:new", StringComparison.Ordinal);
-
-    private static Dictionary<string, Func<IReferencesEntries>> Build() =>
-        new()
-        {
-            ["character"] = Character,
-            ["statblock"] = () => Statblock(StatblockBase.OfEntry(OldId)),
-            ["article"] = () => Article(NpcStatblock.OfEntry(OldId), LootItem.OfEntry(OldId), LootItem.OfText(Link)),
-            ["encounter"] = Encounter,
-            ["session"] = () => Session([Fighter($"Enemy:{Old}", initiative: 12)], Fighter($"Enemy:{Old}", initiative: 12)),
-            ["sessionLog"] = Log,
-            ["world"] = World,
-            ["campaign"] = () => Campaign(Link),
-        };
-
-    private static Character Character() =>
-        new(
-            CharacterId.New(), UserId.New(), RuleSystemCatalog.DnD2024, "Mira", CharacterStatus.Active, Json,
-            new WorkflowDraft("level-up", "points", Json, Now), PluginVersion.From("1.0.0"), [], origin: null,
-            createdForCampaignId: null, Now, Now, deletedAt: null, play: Json,
-            calculation: new CharacterCalculation(
-                "1.0.0", Now, Json, new Dictionary<string, string> { ["en"] = Json },
-                ContentPacks: new Dictionary<ContentPackId, string>(),
-                UsedEntries: new Dictionary<CompendiumEntryId, ContentPackId> { [OldId] = ContentPackId.From("sample") }),
-            aliases: ["M"],
-            additions: [Addition()],
-            removedAdditions: [new RemovedCharacterAddition(Addition(), CampaignId.New(), Now)]);
-
-    private static CharacterAddition Addition() =>
-        new(CharacterAdditionId.New(), OldId, "speaker", "Learned", IsFromGameMaster: true, Now);
-
-    private static Statblock Statblock(StatblockBase @base) =>
-        new(
-            StatblockId.New(), CampaignId.New(), "Guard", Json, PluginVersion.From("1.0.0"), Link, @base, OldId, "guard",
-            Now, Now, deletedAt: null);
-
-    private static Article Article(NpcStatblock statblock, params LootItem[] loot) =>
-        new(
-            ArticleId.New(), ArticleScope.OfCampaign(WorldId.New(), CampaignId.New()), "Vex", ArticleCategory.Person, parentId: null,
-            order: null, ArticleStatus.Draft, Link, Link, [new ArticleReference("home", ArticleId.New())],
-            [new SceneTransition(ArticleId.New(), Link)], "vex", Now, Now, deletedAt: null,
-            new NpcDetails(Link, Link, Link, Link, Link, Link, statblock, loot),
-            aliases: ["V"], role: Link, assignedNpcs: [ArticleId.New()],
-            vitals: new NpcVitals(10, 1, 0, [new FighterCondition(OldId, 1)]));
-
-    private static Encounter Encounter() =>
-        new(
-            EncounterId.New(), CampaignId.New(), "Ambush",
-            [
-                new Combatant(
-                    CombatantId.New(), "Rat", CombatantSource.OfEntry(OldId), CombatantSide.Enemy, 1,
-                    [new CombatantLoot(LootItem.OfEntry(OldId), 2), new CombatantLoot(LootItem.OfText(Link))]),
-            ],
-            participantIds: null, sceneIds: [ArticleId.New()], sessionId: null, Now, Now, deletedAt: null);
-
-    private static Fighter Fighter(string groupKey, int initiative) =>
-        new(
-            FighterId.New(), CombatantId.New(), null, "Rat", 1, FighterSide.Enemy, groupKey, initiative, 0, "2d20kl1", 10, 0, 0,
-            [new FighterCondition(OldId, 1)], IsOut: false);
-
-    private static Session Session(params Fighter[] fighters) => Session([], fighters);
-
-    private static Session Session(IReadOnlyList<Fighter> removed, params Fighter[] fighters) =>
-        new(
-            SessionId.New(), CampaignId.New(), "One", SessionStatus.Draft, date: null, [],
-            new SessionPlan(null, [], [new PrepTask(PrepTaskId.New(), Link, IsDone: false)], null),
-            Now, Now, deletedAt: null,
-            run: new SessionRun(
-                [new SessionPathStep(SessionPathStepId.New(), null, Link, Now)],
-                Link,
-                [
-                    new SessionFight(
-                        EncounterId.New(), 0, null, fighters, null, removed,
-                        [
-                            new LootMark(FighterId.New(), LootItem.OfEntry(OldId), 1, [3], isHandedOut: false, null),
-                            new LootMark(FighterId.New(), LootItem.OfText(Link), 1, [], isHandedOut: true, null),
-                        ]),
-                ],
-                [new SessionNpc(ArticleId.New(), ArticleId.New())],
-                [CharacterId.New()]));
-
-    private static SessionLog Log() =>
-        new(
-            SessionLogId.New(), SessionId.New(), CampaignId.New(), UserId.New(), SessionLogKind.GameMaster, null, Link, Link,
-            isReleased: false, isSecretReleased: true, Now, Now, deletedAt: null);
-
-    private static World World()
-    {
-        var world = WorldFactory.Eberron(UserId.New());
-        world.Update("Eberron", Link, Link, Now);
-        return world;
-    }
-
-    private static Campaign Campaign(string pitch)
-    {
-        var started = CampaignFactory.Start(WorldFactory.Own(UserId.New()), UserId.New());
-        return new Campaign(
-            started.Id, started.WorldId, started.Kind, started.Name, pitch, started.RuleSystemId, started.RuleSystemMajor,
-            started.StartLevel, started.Party, started.Rhythm, Appearance.Default, started.Members, Now, Now, null);
-    }
 
     private static Instant? UpdatedAt(IReferencesEntries target) =>
         (Instant?)target.GetType().GetProperty("UpdatedAt")!.GetValue(target);

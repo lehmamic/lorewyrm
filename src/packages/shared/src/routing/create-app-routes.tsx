@@ -3,6 +3,8 @@ import { Navigate, type NonIndexRouteObject, type RouteObject } from 'react-rout
 
 import { AdminBook } from '../pages/admin/admin-book';
 import { AdminBooks } from '../pages/admin/admin-books';
+import { AdminCleanup } from '../pages/admin/admin-cleanup';
+import { AdminCleanupReferences } from '../pages/admin/admin-cleanup-references';
 import { AdminContentPacks } from '../pages/admin/admin-content-packs';
 import { AdminMigration } from '../pages/admin/admin-migration';
 import { AdminMigrations } from '../pages/admin/admin-migrations';
@@ -145,6 +147,10 @@ export function createAppRoutes({
                 { path: 'migrations', element: <AdminMigrations /> },
                 { path: 'migrations/:runId', element: <AdminMigration /> },
                 { path: 'packs', element: <AdminContentPacks /> },
+                { path: 'cleanup', element: <AdminCleanup /> },
+                { path: 'cleanup/packs/:packId', element: <AdminCleanupReferences /> },
+                { path: 'cleanup/entries/:entryId', element: <AdminCleanupReferences /> },
+                { path: 'cleanup/entries/:entryId/layers/:packId', element: <AdminCleanupReferences /> },
               ],
             },
           ],

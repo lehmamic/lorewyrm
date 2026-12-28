@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { CharacterDraft, PluginPack, StepOptions, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
-import { type SummaryContext, summaryEntryIds } from './summary-lines';
+import { partsText, type TextPart } from '../../links/text-part';
+import { alreadyOwned, choiceLines, type SummaryContext, summaryEntryIds } from './summary-lines';
 
 const step: WorkflowStep = {
   id: 'story',
@@ -52,5 +53,61 @@ describe('summaryEntryIds', () => {
   it('asks for the result of a table, but not for one that is no entry', () => {
     expect(idsOf({}, { 'create#omen': { options: ['demo:omen:storm'] } })).toEqual(['demo:omen:storm']);
     expect(idsOf({}, { 'create#omen': { options: ['plain'] } })).toEqual([]);
+  });
+});
+
+describe('alreadyOwned', () => {
+  it('leaves out what a line of the step already shows as chosen', () => {
+    const names: Record<string, string> = { 'demo:craft:rope-work': 'Rope Work' };
+    const context: SummaryContext = {
+      workflow,
+      character: {
+        systemId: 'demo',
+        values: {},
+        choices: { 'create#crafts': { entries: ['demo:craft:rope-work'] } },
+        entries: [],
+      },
+      pack,
+      find: (id) => (names[id] ? { id, type: 'craft', name: { en: names[id] } } : null),
+      localize: (text) => text.en,
+      measures: { system: 'metric', text: (text) => text, labelled: (labelled) => labelled },
+      additionOriginOf: () => undefined,
+    };
+    const owned = ['Rope Work', 'Weaving'].map((label) => ({ id: `owned:${label}`, label, origin: 'Guild' }));
+    const options = { states: { 'create#crafts': { owned } } };
+
+    expect(partsText(alreadyOwned(step, { options, hasFailed: false }, context))).toBe('Weaving (Guild)');
+  });
+});
+
+describe('choiceLines', () => {
+  it('shows one line per joined list with the picks of every choice', () => {
+    const tunes = (id: string) => ({ id, type: 'pick' as const, count: 1, list: 'tunes', label: { en: 'Tunes' } });
+    const songs: WorkflowStep = { id: 'songs', kind: 'choices', label: { en: 'Songs' } };
+    const options = {
+      choices: ['early', 'late'].map((id) => ({ key: `demo:class:keeper#${id}`, choice: tunes(id) })),
+    };
+    const context: SummaryContext = {
+      workflow,
+      character: {
+        systemId: 'demo',
+        values: {},
+        choices: {
+          'demo:class:keeper#early': { entries: ['demo:song:alder'] },
+          'demo:class:keeper#late': { entries: ['demo:song:birch'] },
+        },
+        entries: [],
+      },
+      pack,
+      find: () => null,
+      localize: (text) => text.en,
+      measures: { system: 'metric', text: (text) => text, labelled: (labelled) => labelled },
+      additionOriginOf: () => undefined,
+    };
+
+    const lines = choiceLines(songs, { options, hasFailed: false }, context);
+
+    expect(lines.map(({ label }) => label)).toEqual(['Tunes']);
+    expect(partsText(lines[0]!.text as TextPart[])).toBe('demo:song:alder, demo:song:birch');
   });
 });

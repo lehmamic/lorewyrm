@@ -165,6 +165,30 @@ describe('reduceWithEntries', () => {
     ]);
   });
 
+  it('does not miss the answer of an option that is picked again in a joined list', () => {
+    const more = { id: 'more', type: 'pick' as const, count: 1, options: [{ id: 'z' }] };
+    const options = [{ id: 'x', grants: [{ type: 'choice' as const, choice: more }] }, { id: 'y' }];
+    const members = ['one', 'two'].map((id) => ({
+      key: `create#${id}`,
+      step: { id: 'songs', kind: 'choices' as const, label: { en: 'Songs' } },
+      choice: { id, type: 'pick' as const, count: 1, options },
+    }));
+    const former = { 'create#one': { options: ['x'] }, 'create#more': { options: ['z'] } };
+    const choose = (state: WorkflowDraftState, picks: string[]) =>
+      reduceWithEntries(
+        state,
+        { type: 'choose', key: 'create#one', selection: { options: picks }, joined: { members, former } },
+        find,
+      );
+
+    const without = choose({ ...start, character: { ...start.character, choices: former } }, []);
+    const again = choose(without, ['x']);
+
+    expect(without.character.choices).toEqual({});
+    expect(again.character.choices).toEqual(former);
+    expect(again.fallen ?? {}).toEqual({});
+  });
+
   describe('choices without an owner', () => {
     const known = [
       entry('demo:background:revoked'),
@@ -289,6 +313,21 @@ describe('choices of a replaced entry', () => {
     const back = play(other, toA);
     expect(back.character.choices).toEqual(ofA.character.choices);
     expect(back.character.values).toEqual({ edge: 4 });
+  });
+
+  it('notes what fell away with the entry until it is chosen again or was told', () => {
+    const other = play(ofA, toB);
+    expect(Object.keys(other.fallen ?? {})).toEqual(Object.keys(ofA.character.choices));
+
+    expect(play(other, toA).fallen).toEqual({});
+    const told = play(other, { type: 'forgetFallen', keys: ['demo:class:a#talent'] });
+    expect(Object.keys(told.fallen ?? {})).not.toContain('demo:class:a#talent');
+  });
+
+  it('does not note what the player takes back', () => {
+    const state = play(ofA, { type: 'choose', key: 'demo:class:a#points', selection: null });
+
+    expect(state.fallen ?? {}).toEqual({});
   });
 
   it('keeps what the other entry chose for the way back to it', () => {

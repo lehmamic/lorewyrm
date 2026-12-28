@@ -1,5 +1,5 @@
 import { Trans } from '@lingui/react/macro';
-import { useId } from 'react';
+import { type ReactNode, useId } from 'react';
 
 import type {
   CharacterDraft,
@@ -17,7 +17,7 @@ import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
-import { fixedOwned } from '../fixed-owned';
+import { fixedOwned, isShownBelow } from '../fixed-owned';
 import { useMeasuredState } from '../measured-state';
 import { originOfChoice } from '../origin-of-choice';
 import { OwnedList } from '../owned-list';
@@ -31,7 +31,7 @@ import { RollChoice } from './roll-choice';
 import { SuggestionButtons } from './suggestion-buttons';
 import { TableChoice } from './table-choice';
 
-type ChoiceFieldProps = {
+export type ChoiceFieldProps = {
   open: OpenChoice;
   state?: ChoiceState;
   error: string | undefined;
@@ -43,9 +43,11 @@ type ChoiceFieldProps = {
   newPicks?: ChoiceProps<'pick'>['newPicks'];
   memberKeys?: ChoiceProps<'pick'>['memberKeys'];
   startsOpen?: boolean;
+  shownBelow?: ChoiceProps<'pick'>['shownBelow'];
   bonuses?: ChoiceProps<'pick'>['bonuses'];
   // The title above the field, what it already says is not shown twice.
   title?: string;
+  origins?: ReactNode;
   dispatch: ChoiceProps<'pick'>['dispatch'];
 };
 
@@ -74,6 +76,7 @@ export function ChoiceField({
   newPicks,
   dispatch: save,
   title,
+  origins,
   ...props
 }: ChoiceFieldProps) {
   const localize = useLocalize();
@@ -97,13 +100,14 @@ export function ChoiceField({
   return (
     <ChoiceRoot aria-describedby={describedBy || undefined}>
       <ChoiceLegend $isHidden={label === title}>{label}</ChoiceLegend>
-      {owner && origin && origin !== label && (
-        <ChoiceHint $isHidden={origin === title}>
-          <Trans>
-            From <EntryName entryId={owner.id}>{origin}</EntryName>
-          </Trans>
-        </ChoiceHint>
-      )}
+      {origins ??
+        (owner && origin && origin !== label && (
+          <ChoiceHint $isHidden={origin === title}>
+            <Trans>
+              From <EntryName entryId={owner.id}>{origin}</EntryName>
+            </Trans>
+          </ChoiceHint>
+        ))}
       {explanation && (
         <ChoiceExplanation id={explanationId}>
           <PluginText self={owner?.id}>{explanation}</PluginText>
@@ -111,7 +115,11 @@ export function ChoiceField({
       )}
       {error && <ChoiceError id={errorId}>{error}</ChoiceError>}
       {choice.type !== 'pick' && choice.type !== 'table' && (
-        <OwnedList owned={owned} pack={props.pack} sheet={props.sheet} />
+        <OwnedList
+          owned={owned.filter((one) => !isShownBelow(one, props.shownBelow))}
+          pack={props.pack}
+          sheet={props.sheet}
+        />
       )}
       <SuggestionButtons
         items={[

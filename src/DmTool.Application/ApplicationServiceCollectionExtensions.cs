@@ -43,6 +43,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<LootReferences>();
         services.AddScoped<EntryReplacementCatalog>();
         services.AddScoped<CompendiumEntryLookup>();
+        services.AddScoped<EntryReferenceScanner>();
+        services.AddScoped<ReferencingObjectDescriber>();
         services.AddScoped<NpcReferences>();
         services.AddScoped<CharacterAccess>();
         services.AddScoped<CharacterRules>();

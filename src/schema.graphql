@@ -1487,6 +1487,8 @@ type LockedOption {
 type LootItem {
   entryId: String
   text: String
+  "How many of an encounter row have it. Null is each of them."
+  carriers: Int
 }
 
 type MarkNotificationsReadPayload {
@@ -3112,6 +3114,8 @@ input LockCampaignBookInput {
 }
 
 input LootItemInput {
+  "How many of an encounter row have it, 0 for each of them. Null keeps what is saved for this item. Not for NPCs."
+  carriers: Int
   entryId: String
   text: String
 }

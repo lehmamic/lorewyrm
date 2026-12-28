@@ -68,7 +68,12 @@ public static class GraphQLServiceCollectionExtensions
                 descriptor.Name("ArticleReferenceInput");
                 descriptor.Field(reference => reference.TargetId).ID("Article");
             })
-            .AddInputObjectType<LootItemData>(descriptor => descriptor.Name("LootItemInput"))
+            .AddInputObjectType<LootItemData>(descriptor =>
+            {
+                descriptor.Name("LootItemInput");
+                descriptor.Field(item => item.Carriers).Description(
+                    "How many of an encounter row have it, 0 for each of them. Null keeps what is saved for this item. Not for NPCs.");
+            })
             .AddInputObjectType<NpcDetailsData>(descriptor => descriptor.Name("NpcDetailsInput"))
             .AddInputObjectType<NpcStatblockData>(descriptor =>
             {

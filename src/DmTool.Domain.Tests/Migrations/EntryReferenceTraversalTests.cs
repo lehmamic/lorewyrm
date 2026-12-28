@@ -170,7 +170,7 @@ public sealed class EntryReferenceTraversalTests
             [
                 new Combatant(
                     CombatantId.New(), "Rat", CombatantSource.OfEntry(OldId), CombatantSide.Enemy, 1,
-                    [LootItem.OfEntry(OldId), LootItem.OfText(Link)]),
+                    [new CombatantLoot(LootItem.OfEntry(OldId), 2), new CombatantLoot(LootItem.OfText(Link))]),
             ],
             participantIds: null, sceneIds: [ArticleId.New()], sessionId: null, Now, Now, deletedAt: null);
 

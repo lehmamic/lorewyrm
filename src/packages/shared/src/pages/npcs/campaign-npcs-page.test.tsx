@@ -10,6 +10,7 @@ import {
   articleFixture,
   campaignFixture,
   createFixtureApi,
+  noVitalsFixture,
   statblockFixture,
 } from '../../test/api-fixtures';
 import { createArticleNpcMutations } from '../../test/article-npc-api';
@@ -40,6 +41,7 @@ const emptyNpc = {
   rumours: null,
   secret: null,
   statblock: null as Record<string, unknown> | null,
+  vitals: noVitalsFixture(),
   loot: [],
 };
 
@@ -48,6 +50,7 @@ const statblockChoice = (statblockId: string) => ({
   entryId: null,
   statblockId,
   characterId: null,
+  choices: [],
   character: null,
 });
 

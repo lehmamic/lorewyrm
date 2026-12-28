@@ -85,6 +85,29 @@ describe('plugin contract on the script host', () => {
     });
   });
 
+  it('refuses choices of a stat block that a game master cannot settle', () => {
+    const { bundle, golden } = plugins.find((plugin) => plugin.bundle.manifest.id === 'mausritter')!;
+    const options = [{ id: 'oak' }, { id: 'oak' }];
+    const broken = [
+      { id: 'knack', count: 3, options },
+      { id: 'knack', count: 1, options: [{ id: 'oak' }] },
+    ];
+    const testCase = { name: 'broken', operation: 'statblockChoices', seed: 0, input: {}, expected: broken } as const;
+    const cases = [...golden.filter((one) => one.operation !== 'statblockChoices'), testCase];
+    const host = createFakeHost();
+    host.load(bundle);
+
+    const failures = verifyPluginContract(bundle, cases, (_, one) =>
+      one.name === 'broken' ? broken : host.call('mausritter', one.operation, one.input, one),
+    );
+
+    expect(failures).toEqual([
+      'mausritter / broken: two choices have the id "knack". Give every choice an id of its own.',
+      'mausritter / broken: the choice "knack" has two options "oak". Give every option an id of its own.',
+      'mausritter / broken: the choice "knack" asks for 3 of 2 options, so it stays open forever. Lower count or add options.',
+    ]);
+  });
+
   it('notices a hook without a golden case', () => {
     const plugin = plugins.find(({ bundle }) => bundle.manifest.id === 'dnd-2024')!;
     const golden = plugin.golden.filter((testCase) => testCase.operation !== 'difficulty');

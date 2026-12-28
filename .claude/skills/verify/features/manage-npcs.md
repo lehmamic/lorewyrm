@@ -6,6 +6,9 @@ A game master describes an NPC and gives it a stat block. Once it is published, 
 
 - `npc-create` creates an NPC and describes it.
 - `npc-statblock` gives it a stat block.
+- `npc-choices` makes the open choices of a compendium stat block on the NPC, shows the values with them, and asks before another stat block or
+  none drops them, with undo.
+- `npc-sheet` keeps hit points, temporary hit points and conditions of an NPC on its page, the same ones as in a fight, and resets them with undo.
 - `npc-appears` adds the NPC to a plot or a scene from its own page and removes it there, with undo.
 - `npc-link` turns names in a text into links that show a preview on hover and open beside the page.
 - `npc-ready` marks it as fully prepared, still hidden from players, and filters the list by status.
@@ -18,6 +21,8 @@ A game master describes an NPC and gives it a stat block. Once it is published, 
 - Command bar: `Go to NPCs`, `New NPC`, or the name.
 - `New article` with the category `Person`.
 - `Used by` on a stat block, or a link in a text.
+- Page of the NPC, for the game master: `Character sheet` and, below it, the choices in `Stat block`. Command bar:
+  `Reset hit points and conditions`.
 - Page of the NPC: `Add to a plot or scene` under `Appears in`. The page of a plot or a scene does the same, see `plan-scenes.md`.
 
 ## Driving it with verify.ts
@@ -164,6 +169,159 @@ lacks "Sells the stolen wicks."
 graphql { myCampaigns { npcs { name role } } }
 answer "Captain Brine"
 lacks "Tallow"
+```
+
+## Choices and the character sheet
+
+Preconditions: none. These steps run on their own, also without the steps above. They install the test plugin `mausritter`, whose creature
+`Moss Warden` leaves a knack, two tricks and a temper open.
+
+- **A campaign with that rule system,** an NPC and an own stat block for a second opponent.
+
+```steps admin
+http POST /admin/packages @src/packages/plugin-api/fixtures/plugins/mausritter
+answer /"status": "(imported|updated|unchanged)"/
+```
+
+```steps gm
+graphql mutation { createCampaign(input: { newWorld: { kind: OWN, name: "Root Hollow", appearance: { color: TEAL } }, kind: CAMPAIGN, name: "Under the roots", pitch: "Find the old seed.", ruleSystemId: "mausritter", startLevel: 1, party: { plannedPlayers: [] }, rhythm: { kind: BY_ARRANGEMENT, slots: [] }, appearance: { color: AMBER } }) { campaign { id } errors { ... on Error { message } } } }
+keep roots createCampaign campaign id
+graphql mutation { createStatblock(input: { campaignId: "<roots>", name: "Old Crow", data: "{\"hp\":4,\"armour\":1}" }) { errors { ... on Error { message } } } }
+answer "\"errors\": null"
+signin
+goto /campaigns/<roots>/npcs
+click button "New NPC"
+fill in dialog "New NPC" textbox /^Name/ "Mother Moss"
+click in dialog "New NPC" button "Create NPC"
+see h2 "Mother Moss"
+gone region ="Character sheet"
+```
+
+- **Choose.** Every open choice is named, a pick is saved at once and the values follow. `Trained` opens `Drill`.
+
+```steps gm
+click button "Choose a stat block"
+fill combobox "Search a stat block" "Moss"
+click option /^Moss Warden/
+see in region ="Stat block" text ="4 open"
+text region ="Character sheet" /5\s*\/\s*5/
+click in region ="Knack" radio /Stout heart/
+text region ="Character sheet" /7\s*\/\s*7/
+click in region ="Temper" radio /Trained/
+click in region ="Drill" radio /Shield drill/
+see in region ="Tricks" text ="2 open"
+settle
+reload
+checked in region ="Knack" radio /Stout heart/
+checked in region ="Drill" radio /Shield drill/
+text region ="Character sheet" /7\s*\/\s*7/
+axe region ="Character sheet"
+shot npc-choices
+```
+
+- **Hit points stay on the NPC,** and a reset is undone.
+
+```steps gm
+fill spinbutton "Damage or healing for Mother Moss" "3"
+click button "Damage Mother Moss"
+text region ="Character sheet" /4\s*\/\s*7/
+settle
+reload
+text region ="Character sheet" /4\s*\/\s*7/
+click button "Reset hit points and conditions"
+text region ="Character sheet" /7\s*\/\s*7/
+click button ="Undo"
+text region ="Character sheet" /4\s*\/\s*7/
+size 390 844
+unscrolled region ="Character sheet"
+unscrolled region ="Stat block"
+shot npc-sheet-phone
+size 1440 900
+```
+
+- **A fight** takes the same hit points and gives them back.
+
+```steps gm
+goto /campaigns/<roots>/encounters
+click button "New encounter"
+see h2 "Encounter 1"
+click button "Add opponents and allies"
+click option /^Mother Moss/
+click option /^Old Crow/
+settle
+goto /campaigns/<roots>/sessions
+click button "New session"
+see h2 "Session 1"
+click link "Run session"
+click tab "Encounter"
+click button ="Encounter"
+click option "Encounter 1"
+click button "Start the fight"
+text list "Fighters of Mother Moss" /4\s*\/\s*7/
+fill spinbutton "Damage or healing for Mother Moss" "1"
+click button "Damage Mother Moss"
+text list "Fighters of Mother Moss" /3\s*\/\s*7/
+settle
+goto /campaigns/<roots>/npcs
+click link /^Mother Moss/
+text region ="Character sheet" /3\s*\/\s*7/
+shot npc-after-fight
+```
+
+- **Other picks change a running fight,** and an ended fight keeps the values it ended with, whatever happens to the NPC afterwards.
+
+```steps gm
+click in region ="Knack" radio /Quick paws/
+text region ="Character sheet" /1\s*\/\s*5/
+settle
+goto /campaigns/<roots>/sessions
+click link /^Session 1/
+click link "Run session"
+click tab "Encounter"
+text list "Fighters of Mother Moss" /1\s*\/\s*5/
+goto /campaigns/<roots>/npcs
+click link /^Mother Moss/
+click in region ="Knack" radio /Stout heart/
+text region ="Character sheet" /3\s*\/\s*7/
+settle
+goto /campaigns/<roots>/sessions
+click link /^Session 1/
+click link "Run session"
+click tab "Encounter"
+text list "Fighters of Mother Moss" /3\s*\/\s*7/
+click button "End fight"
+see text "Choose who fights, then roll initiative."
+click button ="Encounter"
+click option "Encounter 1"
+see heading "This fight has ended"
+goto /campaigns/<roots>/npcs
+click link /^Mother Moss/
+click button "Reset hit points and conditions"
+text region ="Character sheet" /7\s*\/\s*7/
+settle
+graphql { node(id: "<roots>") { ... on Campaign { sessions { run { fights { endedAt fighters { name damage maximumHitPoints statblockMaximumHitPoints } } } } } } }
+answer /"name": "Mother Moss",\s*"damage": 4,\s*"maximumHitPoints": 7,\s*"statblockMaximumHitPoints": 7/
+click button ="Undo"
+text region ="Character sheet" /3\s*\/\s*7/
+settle
+```
+
+- **Another stat block drops the choices,** so it asks first. `Undo` brings them back.
+
+```steps gm
+click button "Remove Moss Warden"
+see alertdialog "Remove the stat block?"
+click in alertdialog button "Cancel"
+checked in region ="Knack" radio /Stout heart/
+click button "Remove Moss Warden"
+click in alertdialog button "Remove stat block"
+gone region ="Stat block"
+click button ="Undo"
+checked in region ="Knack" radio /Stout heart/
+settle
+reload
+checked in region ="Knack" radio /Stout heart/
+text region ="Character sheet" /3\s*\/\s*7/
 ```
 
 ## Gotchas

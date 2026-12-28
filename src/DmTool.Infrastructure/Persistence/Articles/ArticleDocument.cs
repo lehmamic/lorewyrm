@@ -29,6 +29,7 @@ internal sealed record ArticleDocument(
     string? Role = null,
     IReadOnlyList<ArticleId>? AssignedNpcs = null,
     Instant? PlayedAt = null,
+    [property: BsonIgnoreIfNull] NpcVitalsDocument? Vitals = null,
     [property: BsonIgnoreIfNull] bool? IsReady = null)
 {
     public const string CollectionName = "articles";
@@ -65,6 +66,7 @@ internal sealed record ArticleDocument(
             article.Role,
             article.AssignedNpcs.Value,
             article.Played.Value.PlayedAt,
+            article.Vitals is { } vitals ? NpcVitalsDocument.From(vitals.Value) : null,
             isReady);
     }
 
@@ -101,7 +103,8 @@ internal sealed record ArticleDocument(
             Role ?? pendingRole,
             RoleSource,
             AssignedNpcs,
-            PlayedAt);
+            PlayedAt,
+            Vitals?.ToVitals());
 
     private static IReadOnlyList<ArticleReferenceDocument> ReferencesOf(Article article)
     {

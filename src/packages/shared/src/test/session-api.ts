@@ -64,10 +64,12 @@ export function createSessionMutations(campaign: CampaignFixture, names: Record<
     initiativeBonus: 2,
     initiativeDice: null,
     maximumHitPoints: null,
+    statblockMaximumHitPoints: null,
     damage: 0,
     temporaryHitPoints: 0,
     conditions: [],
     isOut: false,
+    npc: null,
     ...overrides,
   });
 

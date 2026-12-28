@@ -34,6 +34,10 @@ public sealed class StatblockResolver(
             : entry;
     }
 
+    internal async Task<EntryReading> ReadingOfAsync(
+        Campaign campaign, CompendiumEntry entry, CancellationToken cancellationToken) =>
+        entry.Read(await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken));
+
     internal async Task<(string Name, string Data)> ReadEntryAsync(
         Campaign campaign,
         StatblockRuleSet rules,

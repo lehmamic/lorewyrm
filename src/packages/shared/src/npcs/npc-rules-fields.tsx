@@ -22,10 +22,11 @@ const noStatblocks: readonly { id: string; name: string }[] = [];
 export type NpcRulesFieldsProps = {
   campaignId: string;
   draft: NpcDraft;
+  chosenEntryId: string | null;
   onChange: (patch: Partial<NpcDraft>) => void;
 };
 
-function LoadedFields({ campaignId, draft, onChange }: NpcRulesFieldsProps) {
+function LoadedFields({ campaignId, draft, chosenEntryId, onChange }: NpcRulesFieldsProps) {
   const { t } = useLingui();
   const [savedEntryIds] = useState(() => entryIdsOf(draft));
   const names = useEntryNames(savedEntryIds, campaignId);
@@ -84,6 +85,7 @@ function LoadedFields({ campaignId, draft, onChange }: NpcRulesFieldsProps) {
                 statblocks={campaign.statblocks}
                 value={statblock}
                 name={statblockName}
+                hasChoices={chosenEntryId !== null && statblock?.id === chosenEntryId}
                 onChange={(next) => onChange({ statblock: next })}
               />
             ) : (

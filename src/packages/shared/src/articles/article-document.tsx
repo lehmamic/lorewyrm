@@ -76,7 +76,20 @@ export function ArticleDocument({
           relationships
           rumours
           secret
+          vitals {
+            maximumHitPoints
+            damage
+            temporaryHitPoints
+            conditions {
+              entryId
+              level
+            }
+          }
           statblock {
+            choices {
+              choice
+              options
+            }
             entryId
             statblockId
             characterId

@@ -35,17 +35,30 @@ public sealed class SessionEditor(
         Func<Campaign, CancellationToken, Task> verify,
         Action<Session, Instant> change,
         CancellationToken cancellationToken) =>
+        EditAsync(
+            id, policy, part, (_, campaign, token) => verify(campaign, token), change, _ => Task.CompletedTask, cancellationToken);
+
+    // Settle runs once the session is saved, before the response is read.
+    public Task<SessionResponse> EditAsync(
+        SessionId id,
+        IAuthorizationPolicy policy,
+        SessionPart part,
+        Func<Session, Campaign, CancellationToken, Task> verify,
+        Action<Session, Instant> change,
+        Func<CancellationToken, Task> settle,
+        CancellationToken cancellationToken) =>
         SaveAsync(
             id,
             async session =>
             {
                 var campaign = await access.AuthorizeEditAsync(session, policy, cancellationToken);
-                await verify(campaign, cancellationToken);
+                await verify(session, campaign, cancellationToken);
 
                 return campaign;
             },
             part,
             change,
+            settle,
             cancellationToken);
 
     public Task<SessionResponse> PlayAsync(
@@ -58,6 +71,7 @@ public sealed class SessionEditor(
             session => access.AuthorizePlayerAsync(session, policy, cancellationToken),
             SessionParts.None,
             (session, now) => change(session, currentUser.Id, now),
+            _ => Task.CompletedTask,
             cancellationToken);
 
     private async Task<SessionResponse> SaveAsync(
@@ -65,6 +79,7 @@ public sealed class SessionEditor(
         Func<Session, Task<Campaign>> authorize,
         SessionPart part,
         Action<Session, Instant> change,
+        Func<CancellationToken, Task> settle,
         CancellationToken cancellationToken)
     {
         object?[]? expected = null;
@@ -94,7 +109,8 @@ public sealed class SessionEditor(
                 continue;
             }
 
-            // The session is saved, so an aborted request must not leave its scenes behind.
+            // The session is saved, so an aborted request must not leave its scenes or NPCs behind.
+            await settle(CancellationToken.None);
             await playedScenes.SettleAsync(pathBefore, session, CancellationToken.None);
             await notifier.NotifyAsync(before, session, campaign, cancellationToken);
 

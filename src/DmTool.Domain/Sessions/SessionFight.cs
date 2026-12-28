@@ -1,3 +1,4 @@
+using DmTool.Domain.Articles;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 using NodaTime;
@@ -19,7 +20,9 @@ public sealed record SessionFight(
 
     public bool IsEnded => EndedAt is not null;
 
-    private IEnumerable<Fighter> Known => Fighters.Concat(Removed);
+    public IEnumerable<Fighter> Known => Fighters.Concat(Removed);
+
+    public IReadOnlyList<ArticleId> LiveNpcIds => [.. Known.Select(fighter => fighter.LiveNpcId).OfType<ArticleId>().Distinct()];
 
     internal SessionFight WithEntryReferences(EntryReferenceMap map)
     {
@@ -168,7 +171,23 @@ public sealed record SessionFight(
             : this with { LootMarks = result };
     }
 
-    internal SessionFight End(Instant now) => IsEnded ? this : this with { EndedAt = now };
+    // An ended fight keeps what its NPCs had, whatever happens to them later.
+    internal SessionFight End(Instant now, IReadOnlyDictionary<ArticleId, NpcVitals> npcVitals)
+    {
+        return IsEnded
+            ? this
+            : this with { EndedAt = now, Fighters = [.. Fighters.Select(Kept)], Removed = [.. Removed.Select(Kept)] };
+
+        Fighter Kept(Fighter fighter) =>
+            fighter.LiveNpcId is { } id && npcVitals.GetValueOrDefault(id) is { } vitals ? fighter.Showing(vitals) : fighter;
+    }
+
+    internal SessionFight WithNpcMaximum(ArticleId npcId, int? maximum)
+    {
+        return this with { Fighters = [.. Fighters.Select(Changed)], Removed = [.. Removed.Select(Changed)] };
+
+        Fighter Changed(Fighter fighter) => fighter.LiveNpcId == npcId ? fighter.WithStatblockMaximum(maximum) : fighter;
+    }
 
     internal SessionFight Reopen() => this with { EndedAt = null };
 

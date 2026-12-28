@@ -18,6 +18,8 @@ internal sealed class InMemoryArticleRepository : IArticleRepository
         return article;
     }
 
+    public void Replace(Article article) => _articles[_articles.FindIndex(one => one.Id == article.Id)] = article;
+
     public Task<Article?> FindByIdAsync(ArticleId id, CancellationToken cancellationToken) =>
         Task.FromResult(_articles.FirstOrDefault(article => article.Id == id));
 

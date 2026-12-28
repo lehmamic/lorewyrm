@@ -26,6 +26,7 @@
     "stepOptions": { "$ref": "#/$defs/StepOptions" },
     "stepIssues": { "$ref": "#/$defs/StepIssues" },
     "statblockReadRequest": { "$ref": "#/$defs/StatblockReadRequest" },
+    "statblockChoices": { "$ref": "#/$defs/StatblockChoices" },
     "statblockData": { "$ref": "#/$defs/StatblockData" },
     "statblockDescribeRequest": { "$ref": "#/$defs/StatblockDescribeRequest" },
     "statblockView": { "$ref": "#/$defs/StatblockView" },
@@ -2686,8 +2687,50 @@
       "properties": {
         "name": { "type": "string", "maxLength": 200 },
         "description": { "type": "string" },
-        "data": { "$ref": "#/$defs/SystemData" }
+        "data": { "$ref": "#/$defs/SystemData" },
+        "choices": {
+          "description": "What the game master picked, by choice id, the picks in options. Left out while nothing is picked. Only picks that statblockChoices offers. Since API 1.46.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/Slug" },
+          "additionalProperties": { "$ref": "#/$defs/ChoiceSelection" }
+        }
       }
+    },
+    "StatblockChoiceOption": {
+      "description": "One thing to pick for a stat block. Since API 1.46.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "description": { "$ref": "#/$defs/LocalizedText" }
+      }
+    },
+    "StatblockChoice": {
+      "description": "A decision the game master makes for the stat block of a compendium entry. Since API 1.46.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "label", "count", "options"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "type": { "const": "pick" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "description": { "$ref": "#/$defs/LocalizedText" },
+        "count": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "options": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/StatblockChoiceOption" },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      }
+    },
+    "StatblockChoices": {
+      "description": "The choices of a stat block, in the order the app shows them. Since API 1.46.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/StatblockChoice" },
+      "maxItems": 50
     },
     "StatblockDescribeRequest": {
       "type": "object",
@@ -2886,7 +2929,8 @@
         "readStatblock",
         "describeStatblock",
         "describeOptions",
-        "migrateStatblock"
+        "migrateStatblock",
+        "statblockChoices"
       ]
     },
     "GoldenCase": {

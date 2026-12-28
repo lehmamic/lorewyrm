@@ -4,8 +4,10 @@ import {
   definePlugin,
   type Entry,
   type HostApiV1,
+  type LocalizedText,
   openChoices,
   type StatblockData,
+  type StatblockReadRequest,
   type StatblockScores,
   type StepIssue,
 } from '@lorewyrm/plugin-api';
@@ -53,6 +55,40 @@ function integers(data: Record<string, unknown>, keys: readonly string[]) {
   return Object.fromEntries(
     keys.flatMap((key) => (Number.isInteger(data[key]) ? [[key, data[key] as number] as const] : [])),
   );
+}
+
+const bonusKeys = [...attributes, 'hp', 'armour'] as const;
+
+type Talent = {
+  id: string;
+  label: LocalizedText;
+  description: LocalizedText;
+  adds?: Partial<Record<(typeof bonusKeys)[number], number>>;
+  opens?: TalentChoice;
+};
+
+type TalentChoice = { id: string; label: LocalizedText; count: number; options: Talent[] };
+
+function pickedOf(choice: TalentChoice, picks: StatblockReadRequest['choices']) {
+  return choice.options.filter((option) => picks?.[choice.id]?.options?.includes(option.id));
+}
+
+function talentChoices({ data, choices }: StatblockReadRequest): TalentChoice[] {
+  const withOpened = (choice: TalentChoice): TalentChoice[] => [
+    choice,
+    ...pickedOf(choice, choices).flatMap((talent) => (talent.opens ? withOpened(talent.opens) : [])),
+  ];
+  return ((data?.talents ?? []) as TalentChoice[]).flatMap(withOpened);
+}
+
+function talentLine(choice: TalentChoice, picks: StatblockReadRequest['choices'], host: HostApiV1) {
+  const picked = pickedOf(choice, picks);
+  const names = picked.map((talent) => `${host.localize(talent.label)} (${host.localize(talent.description)})`);
+  const open = choice.count - picked.length;
+  if (open > 0) {
+    names.push(host.localize({ en: `${open} still open`, de: `noch ${open} offen` }));
+  }
+  return `**${host.localize(choice.label)}:** ${names.join(', ')}`;
 }
 
 export default definePlugin({
@@ -105,13 +141,34 @@ export default definePlugin({
     return step === 'body' ? bodyIssues(character, host) : step === 'rolls' ? rollIssues(character, host) : [];
   },
 
-  readStatblock({ description, data = {} }) {
-    const scores = Object.entries(integers(data, attributes)).map(([key, score]) => [key, { score }]);
+  statblockChoices(request) {
+    return talentChoices(request).map(({ id, label, count, options }) => ({
+      id,
+      type: 'pick' as const,
+      label,
+      count,
+      options: options.map((talent) => ({ id: talent.id, label: talent.label, description: talent.description })),
+    }));
+  },
+
+  readStatblock(request, host) {
+    const { description, data = {}, choices } = request;
+    const talents = talentChoices(request);
+    const values: Record<string, number> = integers(data, bonusKeys);
+    for (const talent of talents.flatMap((choice) => pickedOf(choice, choices))) {
+      for (const [key, bonus] of Object.entries(talent.adds ?? {})) {
+        values[key] = (values[key] ?? 0) + bonus;
+      }
+    }
+    const scores = Object.entries(integers(values, attributes)).map(([key, score]) => [key, { score }]);
+    const traits = [description, ...talents.map((choice) => talentLine(choice, choices, host))]
+      .filter(Boolean)
+      .join('\n\n');
     return {
-      ...integers(data, ['hp', 'armour']),
+      ...integers(values, ['hp', 'armour']),
       attributes: Object.fromEntries(scores) as StatblockScores,
       ...(typeof data.attacks === 'string' ? { attacks: data.attacks } : {}),
-      ...(description ? { traits: description } : {}),
+      ...(traits ? { traits } : {}),
     };
   },
 

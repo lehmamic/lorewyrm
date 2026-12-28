@@ -20,4 +20,5 @@ public sealed record FighterResponse(
     bool IsOut,
     string? EntryId,
     Guid? StatblockId,
-    Guid? NpcId);
+    Guid? NpcId,
+    int? StatblockMaximumHitPoints);

@@ -1,4 +1,5 @@
 using DmTool.Application.Articles;
+using DmTool.Application.Articles.Commands.ChangeNpcVitals;
 using DmTool.Application.Articles.Commands.CreateArticle;
 using DmTool.Application.Articles.Commands.DeleteArticle;
 using DmTool.Application.Articles.Commands.ReorderArticles;
@@ -9,6 +10,7 @@ using DmTool.Application.Articles.Commands.SetArticleStatus;
 using DmTool.Application.Articles.Commands.SetNpcStatblock;
 using DmTool.Application.Articles.Commands.SetSceneTransitions;
 using DmTool.Application.Articles.Commands.UpdateArticle;
+using DmTool.Application.Sessions.Commands.ChangeSessionFight;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Worlds;
@@ -99,6 +101,21 @@ internal static partial class ArticleMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         ArticleModel.From(await mediator.Send(new SetNpcStatblockCommand(id, statblock), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Replaces hit points and conditions of an NPC. A running fight shows the same values. Everything else stays as it is.")]
+    public static async Task<ArticleModel> ChangeNpcVitalsAsync(
+        [ID("Article")] ArticleId id,
+        [GraphQLDescription("Null while the stat block says it. Lapses when the NPC gets another stat block.")]
+        int? maximumHitPoints,
+        int damage,
+        int temporaryHitPoints,
+        IReadOnlyList<FighterConditionData> conditions,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        ArticleModel.From(
+            await mediator.Send(
+                new ChangeNpcVitalsCommand(id, maximumHitPoints, damage, temporaryHitPoints, conditions), cancellationToken));
 
     [Error<ValidationError>]
     [GraphQLDescription("Assigns an NPC to a plot or a scene, or removes it there. Everything else stays as it is.")]

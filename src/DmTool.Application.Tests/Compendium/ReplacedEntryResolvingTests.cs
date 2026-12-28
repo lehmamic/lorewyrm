@@ -137,7 +137,7 @@ public sealed class ReplacedEntryResolvingTests
     public async Task SavedReferencesAreStoredWithTheNewId()
     {
         var loot = Assert.Single(await Loot(Marsh));
-        var statblock = await _context.NpcReferences.ResolveStatblockAsync(
+        var (statblock, _) = await _context.NpcReferences.ResolveStatblockAsync(
             _campaign, KeepingNpc(), new NpcStatblockData(EntryId: Marsh), Token);
 
         Assert.Equal(Fen, loot.EntryId!.Value.Value);

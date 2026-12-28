@@ -139,6 +139,7 @@ export function createTestPluginHost(
     options: (id, request, options) => call(id, 'options', request, options),
     validateStep: (id, request, options) => call(id, 'validateStep', request, options),
     readStatblock: (id, request, options) => call(id, 'readStatblock', request, options),
+    statblockChoices: (id, request, options) => call(id, 'statblockChoices', request, options),
     describeStatblock: (id, request, options) => call(id, 'describeStatblock', request, options),
     describeOptions: (id, request, options) => call(id, 'describeOptions', request, options),
     migrate: (id, request, options) => migrateChoices(request, (choices) => call(id, 'migrate', choices, options)),

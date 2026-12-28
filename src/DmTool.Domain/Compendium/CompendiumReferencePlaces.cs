@@ -13,6 +13,7 @@ public static class CompendiumReferencePlaces
                 (MigrationSubjectKind.Character, _) => CompendiumReferencePlace.Character,
                 (MigrationSubjectKind.Statblock, _) => CompendiumReferencePlace.Statblock,
                 (MigrationSubjectKind.Article, ["npc", "statblock"]) => CompendiumReferencePlace.Statblock,
+                (MigrationSubjectKind.Article, ["vitals", ..]) => CompendiumReferencePlace.Statblock,
                 (MigrationSubjectKind.Article, ["npc", "loot", ..]) => CompendiumReferencePlace.Loot,
                 (MigrationSubjectKind.Encounter, ["combatants", _, "loot", ..]) => CompendiumReferencePlace.Loot,
                 (MigrationSubjectKind.Encounter, ["combatants", _, "source"]) => CompendiumReferencePlace.Encounter,

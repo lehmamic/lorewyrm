@@ -12,6 +12,7 @@ import {
   characterFixture,
   createFixtureApi,
   type FixtureApiOptions,
+  noVitalsFixture,
   statblockFixture,
   worldFixture,
 } from '../../test/api-fixtures';
@@ -43,6 +44,7 @@ const emptyDetails = {
   rumours: null as string | null,
   secret: null as string | null,
   statblock: null as Record<string, unknown> | null,
+  vitals: noVitalsFixture(),
   loot: [] as Record<string, unknown>[] | null,
 };
 
@@ -56,6 +58,7 @@ const fullDetails = {
     entryId: caveToad.id,
     statblockId: null,
     characterId: null,
+    choices: [],
     character: null,
   },
   loot: [
@@ -76,6 +79,7 @@ const ownStatblock = {
   entryId: null,
   statblockId: 'statblock-1',
   characterId: null,
+  choices: [],
   character: null,
 };
 
@@ -116,6 +120,7 @@ const sheetStatblock = {
   entryId: null,
   statblockId: null,
   characterId: 'character-npc',
+  choices: [],
   character: { __typename: 'Character', id: 'character-npc', name: 'Vex' },
 };
 
@@ -305,7 +310,14 @@ describe('an NPC for a game master', () => {
     ['a deleted stat block', ownStatblock, 'This stat block no longer exists'],
     [
       'a locked book',
-      { __typename: 'NpcStatblock', entryId: lockedEntry.id, statblockId: null, characterId: null, character: null },
+      {
+        __typename: 'NpcStatblock',
+        entryId: lockedEntry.id,
+        statblockId: null,
+        characterId: null,
+        choices: [],
+        character: null,
+      },
       'This entry is locked',
     ],
   ])('explains %s', async (_case, statblock, notice) => {
@@ -693,6 +705,13 @@ describe('an NPC with a character sheet', () => {
       'href',
       '/campaigns/campaign-1/characters/character-npc/workflow',
     );
+  });
+
+  it('has no character sheet of values besides its own', async () => {
+    setUp(page, [npc({ statblock: sheetStatblock })], { campaign: { characters: [npcCharacter()] } });
+
+    expect(await screen.findByRole('region', { name: 'Stat block' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Character sheet' })).not.toBeInTheDocument();
   });
 
   it('keeps the sheet when the article is saved and can take it away', async () => {

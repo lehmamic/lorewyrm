@@ -33,12 +33,18 @@ internal static partial class SessionMapper
     public static partial PrepTaskResponse ToResponse(this PrepTask task);
 
     [MapperIgnoreSource(nameof(SessionFight.IsEnded))]
+    [MapperIgnoreSource(nameof(SessionFight.Known))]
+    [MapperIgnoreSource(nameof(SessionFight.LiveNpcIds))]
     [MapperIgnoreSource(nameof(SessionFight.Fighters))]
     [MapperIgnoreSource(nameof(SessionFight.Removed))]
     public static partial SessionFightResponse ToResponse(
         this SessionFight fight, IReadOnlyList<FighterResponse> fighters, IReadOnlyList<FighterResponse> removedFighters);
 
+    [MapperIgnoreSource(nameof(Fighter.LiveNpcId))]
     [MapperIgnoreSource(nameof(Fighter.Name))]
+    [MapperIgnoreSource(nameof(Fighter.MaximumHitPoints))]
+    [MapperIgnoreSource(nameof(Fighter.OverriddenMaximumHitPoints))]
+    [MapProperty(nameof(Fighter.ShownMaximumHitPoints), nameof(FighterResponse.MaximumHitPoints))]
     [MapProperty([nameof(Fighter.Source), nameof(CombatantSource.EntryId)], [nameof(FighterResponse.EntryId)])]
     [MapProperty([nameof(Fighter.Source), nameof(CombatantSource.StatblockId)], [nameof(FighterResponse.StatblockId)])]
     [MapProperty([nameof(Fighter.Source), nameof(CombatantSource.NpcId)], [nameof(FighterResponse.NpcId)])]

@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useErrorToast } from '../feedback/use-error-toast';
-import { useMutationQueue } from './use-mutation-queue';
+import { type MutationQueue, useMutationQueue } from './use-mutation-queue';
 
 export function useQueuedValues<T>(
   saved: ReadonlyMap<string, T>,
   save: (key: string, value: T) => Promise<unknown>,
   load: (key: string) => Promise<T>,
-  { loadsBeforeChange = false }: { loadsBeforeChange?: boolean } = {},
+  { loadsBeforeChange = false, queue }: { loadsBeforeChange?: boolean; queue?: MutationQueue } = {},
 ) {
   const showError = useErrorToast();
-  const { enqueue } = useMutationQueue();
+  const own = useMutationQueue();
+  // Writers that share a queue are saved in the order of their changes
+  const { enqueue } = queue ?? own;
   const [drafts, setDrafts] = useState<ReadonlyMap<string, T>>(new Map());
   const values = useMemo(() => new Map([...saved, ...drafts]), [drafts, saved]);
   const latest = useRef(values);
@@ -86,5 +88,8 @@ export function useQueuedValues<T>(
 
   const isSaving = useCallback((key: string) => drafts.has(key) || Boolean(writing.get(key)), [drafts, writing]);
 
-  return { values, change, write, isSaving };
+  // What is changed and not saved yet, also before the next render
+  const pending = useCallback((key: string) => (tickets.current.has(key) ? latest.current.get(key) : undefined), []);
+
+  return { values, change, write, isSaving, pending };
 }

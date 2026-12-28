@@ -47,7 +47,7 @@ internal sealed class CharacterStepCheck
         var hasShop = false;
         foreach (var step in _workflow.Steps.Where(step => step.AppliesTo(state)))
         {
-            if (purchases.Count > 0
+            if (purchases.Count + _purchasesBefore.Count > 0
                 && step.Kind == PluginWorkflowStep.EquipmentKind
                 && await ShopOfAsync(step, ruled, cancellationToken) is { } shop)
             {

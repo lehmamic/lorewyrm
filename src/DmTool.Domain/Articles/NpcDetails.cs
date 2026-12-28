@@ -55,7 +55,7 @@ public sealed record NpcDetails
         var rumours = map.Markdown("npc.rumours", Rumours?.Value, TextMaxLength);
         var secret = map.Markdown("npc.secret", Secret?.Value, TextMaxLength);
         var statblock = Statblock?.Value is { EntryId: { } entryId } kept
-            ? map.Entry("npc.statblock", entryId) is var mapped && mapped != entryId ? NpcStatblock.OfEntry(mapped) : kept
+            ? map.Entry("npc.statblock", entryId) is var mapped && mapped != entryId ? NpcStatblock.OfEntry(mapped, kept.Choices) : kept
             : Statblock?.Value;
         var loot = map.Loot("npc.loot", Loot.Value);
 

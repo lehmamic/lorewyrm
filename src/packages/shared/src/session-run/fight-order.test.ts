@@ -17,6 +17,7 @@ import {
   undoTakeOut,
   undoTurn,
   withInitiatives,
+  withLiveVitals,
 } from './fight-order';
 
 function fighter(id: string, groupKey: string, initiative: number | null, overrides: Partial<Fighter> = {}): Fighter {
@@ -172,6 +173,18 @@ describe('fight order', () => {
 
     const removedLater = removeFighters(passed, ['eel']);
     expect(undoTurn(removedLater, before, passed)).toMatchObject({ round: 2, activeFighterId: 'owl-1' });
+  });
+});
+
+describe('live values of an NPC', () => {
+  it('takes the maximum of the stat block when the game master has set none', () => {
+    const warden = { ...vex, liveNpcId: 'vex', maximumHitPoints: 30, statblockMaximumHitPoints: 9 };
+    const held = { damage: 12, temporaryHitPoints: 0, conditions: [] };
+    const shown = (maximumHitPoints: number | null) =>
+      withLiveVitals(fightOf([warden]), () => ({ ...held, maximumHitPoints })).fighters[0];
+
+    expect(shown(null)).toMatchObject({ maximumHitPoints: 9, damage: 9 });
+    expect(shown(20)).toMatchObject({ maximumHitPoints: 20, damage: 12 });
   });
 });
 

@@ -396,7 +396,7 @@ public sealed class ArticleCommandTests
 
     private async Task<ArticleResponse> Update(UpdateArticleCommand command) =>
         await new UpdateArticleCommandHandler(
-                _context.Articles, _context.Scopes, _context.NpcReferences, _context.Policy, _context.Clock)
+                _context.Articles, _context.Scopes, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
             .Handle(command, Token);
 
     private async Task Delete(ArticleId id) =>

@@ -37,7 +37,8 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         string? role = null,
         ArticleId? roleSource = null,
         IReadOnlyList<ArticleId>? assignedNpcs = null,
-        Instant? playedAt = null)
+        Instant? playedAt = null,
+        NpcVitals? vitals = null)
     {
         Id = id;
         Scope = scope;
@@ -61,6 +62,7 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         RoleSource = roleSource;
         AssignedNpcs = new GameMasterSecret<IReadOnlyList<ArticleId>>(assignedNpcs ?? []);
         Played = new GameMasterSecret<PlayedMark>(new PlayedMark(playedAt));
+        Vitals = vitals is null ? null : new GameMasterSecret<NpcVitals>(vitals);
     }
 
     public ArticleScope Scope { get; }
@@ -104,6 +106,9 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
     public GameMasterSecret<IReadOnlyList<ArticleId>> AssignedNpcs { get; private set; }
 
     public GameMasterSecret<PlayedMark> Played { get; private set; }
+
+    // Null until somebody changes them. A reset keeps them, so that the migration does not copy old values again.
+    public GameMasterSecret<NpcVitals>? Vitals { get; private set; }
 
     public bool IsPublished => Status == ArticleStatus.Published;
 
@@ -168,6 +173,7 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         RoleSource = Category == ArticleCategory.Person ? RoleSource : null;
         AssignedNpcs = CanHoldNpcs ? AssignedNpcs : new([]);
         Played = CanBePlayed ? Played : new(PlayedMark.None);
+        Vitals = IsNpc ? Vitals : null;
         UpdatedAt = now;
     }
 
@@ -208,13 +214,30 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         }
     }
 
-    public void ChangeNpc(NpcDetails npc, Instant now)
+    public void ChangeNpc(NpcDetails npc, Instant now, bool keepsStatblockSource = false)
     {
         EnsureNotDeleted();
         EnsureIsNpc();
 
+        var before = Npc?.Statblock?.Value;
+        var after = npc.Statblock?.Value;
+        var isSameSource = keepsStatblockSource || (before is null ? after is null : before.IsSameSource(after));
+        if (!isSameSource && Vitals is { } vitals)
+        {
+            Vitals = new(vitals.Value.WithoutMaximum());
+        }
+
         Npc = npc;
         UpdatedAt = now;
+    }
+
+    // Not an edit: UpdatedAt stays.
+    public void ChangeVitals(NpcVitals vitals)
+    {
+        EnsureNotDeleted();
+        EnsureIsNpc();
+
+        Vitals = new(vitals);
     }
 
     public void AssignNpc(Article npc, Instant now)
@@ -428,6 +451,7 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
             }),
         ];
         Npc = Npc?.WithEntryReferences(map);
+        Vitals = Vitals is { } vitals ? new(vitals.Value.WithEntryReferences(map)) : null;
     }
 
     public void MarkSaved(long version) => Version = version;

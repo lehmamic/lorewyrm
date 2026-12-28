@@ -2,7 +2,7 @@
   "manifest": {
     "id": "mausritter-srd",
     "system": "mausritter",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "schemaVersion": 1,
     "originalLanguage": "en",
     "languages": ["en", "de"],
@@ -78,6 +78,114 @@
           "dice": "1d6"
         }
       ]
+    },
+    {
+      "id": "mausritter:creature:moss-warden",
+      "type": "creature",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Moss Warden",
+        "de": "Moosw\u00e4chter"
+      },
+      "description": {
+        "en": "A patient guard of the old roots.",
+        "de": "Ein geduldiger H\u00fcter der alten Wurzeln."
+      },
+      "sources": [{ "source": "mausritter-srd" }],
+      "data": {
+        "hp": 5,
+        "armour": 0,
+        "str": 11,
+        "dex": 10,
+        "wil": 9,
+        "attacks": "d6 claws",
+        "talents": [
+          {
+            "id": "knack",
+            "label": { "en": "Knack", "de": "Begabung" },
+            "count": 1,
+            "options": [
+              {
+                "id": "bark-hide",
+                "label": { "en": "Bark hide", "de": "Rindenfell" },
+                "description": { "en": "Armour +1", "de": "R\u00fcstung +1" },
+                "adds": { "armour": 1 }
+              },
+              {
+                "id": "quick-paws",
+                "label": { "en": "Quick paws", "de": "Flinke Pfoten" },
+                "description": { "en": "DEX +3", "de": "GES +3" },
+                "adds": { "dex": 3 }
+              },
+              {
+                "id": "stout-heart",
+                "label": { "en": "Stout heart", "de": "Starkes Herz" },
+                "description": { "en": "Hit protection +2", "de": "Trefferschutz +2" },
+                "adds": { "hp": 2 }
+              }
+            ]
+          },
+          {
+            "id": "tricks",
+            "label": { "en": "Tricks", "de": "Kniffe" },
+            "count": 2,
+            "options": [
+              {
+                "id": "whistle",
+                "label": { "en": "Whistling", "de": "Pfeifen" },
+                "description": { "en": "Calls a beetle", "de": "Ruft einen K\u00e4fer" }
+              },
+              {
+                "id": "burrow",
+                "label": { "en": "Burrowing", "de": "Graben" },
+                "description": { "en": "Digs twice as fast", "de": "Gr\u00e4bt doppelt so schnell" }
+              },
+              {
+                "id": "climb",
+                "label": { "en": "Climbing", "de": "Klettern" },
+                "description": { "en": "Walks up bare stone", "de": "Geht an blankem Stein hinauf" }
+              }
+            ]
+          },
+          {
+            "id": "temper",
+            "label": { "en": "Temper", "de": "Wesen" },
+            "count": 1,
+            "options": [
+              {
+                "id": "watchful",
+                "label": { "en": "Watchful", "de": "Wachsam" },
+                "description": { "en": "WIL +2", "de": "WIL +2" },
+                "adds": { "wil": 2 }
+              },
+              {
+                "id": "trained",
+                "label": { "en": "Trained", "de": "Ge\u00fcbt" },
+                "description": { "en": "Learned one drill", "de": "Hat einen Drill gelernt" },
+                "opens": {
+                  "id": "drill",
+                  "label": { "en": "Drill", "de": "Drill" },
+                  "count": 1,
+                  "options": [
+                    {
+                      "id": "shield-drill",
+                      "label": { "en": "Shield drill", "de": "Schilddrill" },
+                      "description": { "en": "Armour +1", "de": "R\u00fcstung +1" },
+                      "adds": { "armour": 1 }
+                    },
+                    {
+                      "id": "lifting-drill",
+                      "label": { "en": "Lifting drill", "de": "Hebedrill" },
+                      "description": { "en": "STR +2", "de": "ST\u00c4 +2" },
+                      "adds": { "str": 2 }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "books": [

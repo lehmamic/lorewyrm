@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ArticleListItem } from './article-list-item';
-import { ancestorIds, applyOrder, buildArticleTree, descendantIds, moveAmongSiblings } from './article-tree';
+import {
+  ancestorIds,
+  applyOrder,
+  buildArticleTree,
+  descendantIds,
+  filterTree,
+  moveAmongSiblings,
+} from './article-tree';
 
 function item(id: string, overrides: Partial<ArticleListItem> = {}): ArticleListItem {
   return {
@@ -69,5 +76,31 @@ describe('ancestry', () => {
   it('finds ancestors and descendants', () => {
     expect(ancestorIds(articles, 'leaf')).toEqual(['mid', 'root']);
     expect([...descendantIds(articles, 'root')]).toEqual(['mid', 'leaf']);
+  });
+});
+
+describe('a filtered tree', () => {
+  const articles = [
+    item('root', { order: 0 }),
+    item('hidden', { order: 0, parentId: 'root' }),
+    item('first', { order: 1, parentId: 'root', status: 'READY' }),
+    item('between', { order: 2, parentId: 'root' }),
+    item('second', { order: 3, parentId: 'root', status: 'READY' }),
+    item('other', { order: 1 }),
+  ];
+  const ready = filterTree(articles, (article) => article.status === 'READY');
+
+  it('keeps the matches and mutes the ancestors that do not match', () => {
+    expect(ready.articles.map((article) => article.id)).toEqual(['root', 'first', 'second']);
+    expect([...ready.mutedIds]).toEqual(['root']);
+  });
+
+  it('moves among the shown siblings and leaves the others in their place', () => {
+    const shownIds = new Set(ready.articles.map((article) => article.id));
+
+    expect(moveAmongSiblings(articles, 'second', 0, shownIds)).toEqual({
+      parentId: 'root',
+      orderedIds: ['hidden', 'second', 'between', 'first'],
+    });
   });
 });

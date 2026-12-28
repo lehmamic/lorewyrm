@@ -21,6 +21,7 @@ using DmTool.Application.Migrations;
 using DmTool.Application.Packages;
 using DmTool.Application.RulePlugins;
 using DmTool.Application.RuleSystems;
+using DmTool.Application.Sessions;
 using DmTool.Application.Statblocks;
 using DmTool.Application.Worlds;
 using DmTool.Domain.Articles;
@@ -172,14 +173,43 @@ internal sealed class HandlerContext
 
     public ArticleScopes Scopes { get; }
 
-    public NpcReferences NpcReferences =>
+    public NpcReferences NpcReferences => NpcReferencesWith(Substitute.For<IRuleEngine>());
+
+    public NpcReferences NpcReferencesWith(IRuleEngine engine) =>
         new(
             Statblocks,
-            new StatblockRules(RulePluginSelection, CharacterRuleEngine(Substitute.For<IRuleEngine>())),
-            StatblockResolver(Substitute.For<IRuleEngine>()),
+            new StatblockRules(RulePluginSelection, CharacterRuleEngine(engine)),
+            StatblockResolver(engine),
             Characters,
             LootReferences,
             EntryReplacementCatalog);
+
+    public NpcFightMaximums NpcFightMaximums => NpcFightMaximumsWith(Sessions, Substitute.For<IRuleEngine>());
+
+    public NpcFightMaximums NpcFightMaximumsWith(ISessionRepository sessions, IRuleEngine engine) =>
+        new(sessions, SessionEditor(sessions), ContenderLoader(engine), Policy, NullLogger<NpcFightMaximums>.Instance);
+
+    public SessionResponses SessionResponses => new(Users, Articles, Worlds, OpponentNames, CurrentUser, Policy);
+
+    public SessionEditor SessionEditor(ISessionRepository sessions) =>
+        new(
+            sessions,
+            new SessionAccess(Campaigns),
+            SessionResponses,
+            new SessionNotifier(
+                new InMemoryNotificationRepository(), CurrentUser, Clock, NullLogger<SessionNotifier>.Instance),
+            new PlayedScenes(Articles, sessions),
+            CurrentUser,
+            Clock);
+
+    public ContenderLoader ContenderLoader(IRuleEngine engine) =>
+        new(
+            Characters,
+            RulePluginSelection,
+            new CombatantSourceLoader(Articles, OpponentLoader(engine)),
+            new StatblockRules(RulePluginSelection, CharacterRuleEngine(engine)),
+            EntryReplacementCatalog,
+            NullLogger<ContenderLoader>.Instance);
 
     public EntryReplacementCatalog EntryReplacementCatalog => new(Compendium, RulePlugins);
 

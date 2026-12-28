@@ -291,8 +291,16 @@ public sealed class Session : Entity<SessionId>, IReferencesEntries
                 encounterId, fight => fight.With(round, activeFighterId, fighters, removedFighterIds)),
             now);
 
-    public void EndFight(EncounterId encounterId, Instant now) =>
-        ChangeRun(run => run.WithChangedFight(encounterId, fight => fight.End(now)), now);
+    public void EndFight(
+        EncounterId encounterId, Instant now, IReadOnlyDictionary<ArticleId, NpcVitals>? npcVitals = null) =>
+        ChangeRun(
+            run => run.WithChangedFight(
+                encounterId, fight => fight.End(now, npcVitals ?? new Dictionary<ArticleId, NpcVitals>())),
+            now);
+
+    // What the stat block of an NPC says now, in every running fight.
+    public void ChangeNpcMaximum(ArticleId npcId, int? maximum, Instant now) =>
+        ChangeRun(run => run.WithNpcMaximum(npcId, maximum), now);
 
     public void ReopenFight(EncounterId encounterId, Instant now) =>
         ChangeRun(run => run.WithChangedFight(encounterId, fight => fight.Reopen()), now);

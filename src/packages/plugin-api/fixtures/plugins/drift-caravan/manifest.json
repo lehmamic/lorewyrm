@@ -1,7 +1,7 @@
 {
   "id": "drift-caravan",
   "version": "0.2.0",
-  "api": "1.46",
+  "api": "1.47",
   "name": { "en": "Drift Caravan (fixture)", "de": "Treibkarawane (Fixture)" },
   "languages": ["en", "de"],
   "license": "proprietary"

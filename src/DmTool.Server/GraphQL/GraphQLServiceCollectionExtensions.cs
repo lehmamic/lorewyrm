@@ -81,7 +81,12 @@ public static class GraphQLServiceCollectionExtensions
                 descriptor.Name("NpcStatblockInput");
                 descriptor.Field(statblock => statblock.StatblockId).ID("Statblock");
                 descriptor.Field(statblock => statblock.CharacterId).ID("Character");
+                descriptor.Field(statblock => statblock.Choices).Description(
+                    "What is picked for the choices of a compendium entry. Left out, the same entry keeps its picks and another stat block has none.");
+                descriptor.Field(statblock => statblock.DropsUnofferedChoices).Description(
+                    "Saves the picks that the entry still offers instead of refusing all of them because of one.");
             })
+            .AddInputObjectType<NpcStatblockChoiceData>(descriptor => descriptor.Name("NpcStatblockChoiceInput"))
             .AddInputObjectType<CombatantData>(descriptor =>
             {
                 descriptor.Name("CombatantInput");
@@ -123,6 +128,10 @@ public static class GraphQLServiceCollectionExtensions
                 descriptor.Field(fighter => fighter.FighterId).ID("Fighter");
                 descriptor.Field(fighter => fighter.TemporaryHitPoints)
                     .Description("Left out, the fighter keeps its temporary hit points.");
+                descriptor.Field(fighter => fighter.Damage).Description(
+                    "Left out, hit points, their maximum and conditions stay as they are, as for an NPC that keeps them on its article.");
+                descriptor.Field(fighter => fighter.Conditions)
+                    .Description("Left out, the fighter keeps its conditions.");
             })
             .AddInputObjectType<FighterConditionData>(descriptor => descriptor.Name("FighterConditionInput"))
             .AddInputObjectType<LootMarkData>(descriptor =>

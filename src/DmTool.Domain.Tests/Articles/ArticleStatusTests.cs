@@ -54,6 +54,7 @@ public sealed class ArticleStatusTests
     [InlineData(ArticleStatus.Draft)]
     [InlineData(ArticleStatus.Stub)]
     [InlineData(ArticleStatus.Outdated)]
+    [InlineData(ArticleStatus.Ready)]
     public void ASaveWithAnotherStatusHidesAPublishedArticle(ArticleStatus sent)
     {
         var article = Published();
@@ -61,6 +62,21 @@ public sealed class ArticleStatusTests
         Save(article, sent);
 
         Assert.Equal(sent, article.Status);
+        Assert.False(article.IsPublished);
+    }
+
+    [Theory]
+    [InlineData(ArticleStatus.Published)]
+    [InlineData(null)]
+    public void ASaveKeepsAReadyArticleReadyAndHidden(ArticleStatus? sent)
+    {
+        var article = ArticleFactory.InWorld(World);
+        article.ChangeStatus(ArticleStatus.Ready, Later);
+
+        Save(article, sent);
+
+        Assert.Equal(ArticleStatus.Ready, article.Status);
+        Assert.False(article.IsPublished);
     }
 
     [Fact]

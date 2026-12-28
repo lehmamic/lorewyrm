@@ -95,6 +95,7 @@ export function createPluginActivity(report: (problem: PluginProblem) => void): 
       options: watched('options', host.options),
       validateStep: watched('validateStep', host.validateStep),
       readStatblock: watched('readStatblock', host.readStatblock),
+      statblockChoices: watched('statblockChoices', host.statblockChoices),
       describeStatblock: watched('describeStatblock', host.describeStatblock),
       describeOptions: watched('describeOptions', host.describeOptions),
       migrate: watched('migrate', host.migrate),

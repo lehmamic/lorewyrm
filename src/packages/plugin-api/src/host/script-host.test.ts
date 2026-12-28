@@ -52,8 +52,8 @@ describe('host scripts', () => {
     expect(() => host.load(scriptBundle('current', passThrough, '1.0'))).not.toThrow();
     expect(() => host.load(scriptBundle('previous', passThrough, '1.6'))).not.toThrow();
     expect(() => host.load(scriptBundle('before latest', passThrough, '1.45'))).not.toThrow();
-    expect(() => host.load(scriptBundle('latest', passThrough, '1.46'))).not.toThrow();
-    expect(failureOf(() => host.load(scriptBundle('newer', passThrough, '1.47')))).toMatch(/^UNSUPPORTED_API/);
+    expect(() => host.load(scriptBundle('latest', passThrough, '1.47'))).not.toThrow();
+    expect(failureOf(() => host.load(scriptBundle('newer', passThrough, '1.48')))).toMatch(/^UNSUPPORTED_API/);
     expect(failureOf(() => host.load(scriptBundle('future', passThrough, '9.0')))).toMatch(/^UNSUPPORTED_API/);
     expect(failureOf(() => host.load(scriptBundle('beta', passThrough, 'beta')))).toMatch(/^UNSUPPORTED_API/);
   });
@@ -193,6 +193,30 @@ describe('host scripts', () => {
     );
     expect(failureOf(() => host.call('keeper', 'describeStatblock', { data: {} }))).toMatch(
       /^INVALID_RESULT: describeStatblock/,
+    );
+  });
+
+  it('ask for the choices of a stat block through the optional hook of API 1.46', () => {
+    const host = createFakeHost();
+    host.load(scriptBundle('plain', passThrough, '1.46'));
+    host.load(
+      scriptBundle(
+        'chooser',
+        `definePlugin({
+          deriveStats() { return { values: {} }; },
+          resolveRoll() { return null; },
+          statblockChoices(request) { return request.data.broken ? {} : [{ id: request.choices ? 'second' : 'first' }]; },
+        });`,
+        '1.46',
+      ),
+    );
+    const request = { name: 'Toad', data: {} };
+
+    expect(host.call('plain', 'statblockChoices', request)).toEqual([]);
+    expect(host.call('chooser', 'statblockChoices', request)).toEqual([{ id: 'first' }]);
+    expect(host.call('chooser', 'statblockChoices', { ...request, choices: {} })).toEqual([{ id: 'second' }]);
+    expect(failureOf(() => host.call('chooser', 'statblockChoices', { name: 'Toad', data: { broken: 1 } }))).toBe(
+      'INVALID_RESULT: statblockChoices must return an array.',
     );
   });
 

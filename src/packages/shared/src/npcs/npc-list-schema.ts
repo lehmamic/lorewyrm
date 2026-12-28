@@ -1,3 +1,4 @@
+import { type ArticleStatusFilter, statusFilterParameter } from '../articles/article-status-filter';
 import {
   choiceParameter,
   type ListSearch,
@@ -12,10 +13,11 @@ export const NpcGrouping = {
 };
 export type NpcGrouping = 'none' | 'parent';
 
-export type NpcListState = ListSearch & { parent: string | null; grouping: NpcGrouping };
+export type NpcListState = ListSearch & { parent: string | null; grouping: NpcGrouping; status: ArticleStatusFilter };
 
 export const npcListSchema: UrlSchema<NpcListState> = {
   ...listSearchSchema,
   parent: optionalParameter('parent'),
+  status: statusFilterParameter,
   grouping: choiceParameter('group', Object.values(NpcGrouping), NpcGrouping.None),
 };

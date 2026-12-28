@@ -4,6 +4,7 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Characters;
 using DmTool.Application.Characters.Commands.ChangeCharacterChoice;
+using DmTool.Application.Characters.Commands.CompleteCharacterWorkflow;
 using DmTool.Application.Characters.Queries.GetCharacterKeptChoices;
 using DmTool.Application.Authorization;
 using DmTool.Application.Exceptions;
@@ -510,6 +511,25 @@ public sealed class ChangeCharacterChoiceTests
                 .GetString() == Heron
                 ? moneyAfter
                 : 5;
+    }
+
+    [Fact]
+    public async Task AFinishedCharacterCanGiveAllItsPurchasesBackWhereThereIsAShop()
+    {
+        _context.Has(Plugin("1.0.1", pack: Declared.Replace("select-entry", "equipment", StringComparison.Ordinal)));
+        Answer(PluginOperation.Options, request => StepOf(request) == "crew" ? ShopWith(5) : "{}");
+        var state = JsonNode.Parse(State())!;
+        state["entries"]!.AsArray().Add(JsonNode.Parse($$"""{"id":"{{Marsh}}","as":"purchased"}"""));
+        var character = Finished(state.ToJsonString());
+        character.StartWorkflow("create", "crew", State(), WorldFactory.CreatedAt);
+
+        await new CompleteCharacterWorkflowCommandHandler(
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions,
+                _context.CharacterRuleEngine(_engine), _context.CharacterCalculator(_engine), _context.CharacterResponses,
+                _context.Policy, _context.Clock)
+            .Handle(new CompleteCharacterWorkflowCommand(character.Id), Token);
+
+        Assert.Single(JsonNode.Parse(character.State!)!["entries"]!.AsArray());
     }
 
     private static string ShopWith(int money) =>

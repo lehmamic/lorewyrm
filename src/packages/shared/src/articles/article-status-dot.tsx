@@ -1,7 +1,7 @@
-import { StatusDot, Tooltip } from '@lorewyrm/design-system';
+import { Tooltip } from '@lorewyrm/design-system';
 
-import { statusTone } from './article-status';
-import { StatusTrigger } from './article-status-dot.styled';
+import { StatusRow } from './article-status-dot.styled';
+import { ArticleStatusMark } from './article-status-mark';
 import { useArticleLabels } from './use-article-labels';
 
 export function ArticleStatusDot({ status }: { status: string }) {
@@ -9,9 +9,9 @@ export function ArticleStatusDot({ status }: { status: string }) {
 
   return (
     <Tooltip content={statusDescription(status)}>
-      <StatusTrigger>
-        <StatusDot tone={statusTone(status)} label={statusLabel(status)} />
-      </StatusTrigger>
+      <StatusRow>
+        <ArticleStatusMark status={status} label={statusLabel(status)} />
+      </StatusRow>
     </Tooltip>
   );
 }

@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { BookLock } from 'lucide-react';
-import { useMemo } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 import { Badge, EmptyState, Text, TextColor, TextSize } from '@lorewyrm/design-system';
@@ -78,6 +78,8 @@ export type CompendiumEntryViewProps = {
   hasSideColumn?: boolean;
   preferredSource?: string | null;
   isShort?: boolean;
+  // Shown instead of the values of the entry and of the rolls made with them
+  body?: ReactNode;
 };
 
 export function CompendiumEntryView({
@@ -86,6 +88,7 @@ export function CompendiumEntryView({
   hasSideColumn = false,
   preferredSource,
   isShort,
+  body,
 }: CompendiumEntryViewProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
@@ -149,7 +152,7 @@ export function CompendiumEntryView({
   const source = sourceText(entry.sources);
   const typeDefinition = parseEntryTypeDefinition(entry.typeDefinition);
   const picture = entry.imageId ? imageUrl(entry.imageId, entry.imageCampaignId) : entry.imageUrl;
-  const hasRolls = parseRolls(entry.rolls).length > 0;
+  const hasRolls = !body && parseRolls(entry.rolls).length > 0;
   const content = contentOf(entry);
   const canMoveFacts = content.facts.length > 0 && content.body !== '';
   const preferredSide = picture
@@ -190,7 +193,7 @@ export function CompendiumEntryView({
             </EntryViewPart>
           )}
           <EntryViewPart $area={EntryViewArea.Body}>
-            <EntryBody content={hasFactsBeside ? { ...content, facts: [] } : content} />
+            {body ?? <EntryBody content={hasFactsBeside ? { ...content, facts: [] } : content} />}
           </EntryViewPart>
           {hasRolls && (
             <EntryViewPart $area={EntryViewArea.Rolls}>

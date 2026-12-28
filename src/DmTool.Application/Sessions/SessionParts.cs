@@ -33,7 +33,10 @@ internal static class SessionParts
                 fight.ActiveFighterId,
                 fight.EndedAt,
                 .. fight.Fighters.SelectMany(fighter => fighter.Conditions
-                    .Prepend((object)(fighter with { Conditions = [] }))),
+                    .Prepend((object)(fighter with { Conditions = [], MaximumHitPoints = OwnMaximum(fighter) }))),
             ]
             : [];
+
+    // The maximum of a stat block changes while others change the fight, and they never overwrite it.
+    private static int? OwnMaximum(Fighter fighter) => fighter.LiveNpcId is null ? fighter.MaximumHitPoints : null;
 }

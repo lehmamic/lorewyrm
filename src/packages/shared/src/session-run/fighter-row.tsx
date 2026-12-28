@@ -14,26 +14,17 @@ import {
   Tone,
 } from '@lorewyrm/design-system';
 
-import { ConditionMarks } from '../character-sheet/condition-marks';
-import type { ConditionRemoval } from '../character-sheet/condition-removal';
-import { useUndoToast } from '../feedback/use-undo-toast';
 import { useCoverUrl } from '../images/image-url-context';
 import type { EntryRef } from '../links/entry-ref';
 import { EntryRefLink } from '../links/entry-ref-link';
+import { NpcVitals } from '../npcs/npc-vitals';
 import { QueryBoundary } from '../relay/query-boundary';
-import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { CharacterVitals } from './character-vitals';
-import {
-  FighterConditions,
-  FighterDetails,
-  FighterHeader,
-  FighterName,
-  FighterRoot,
-  FighterSpacer,
-} from './fight.styled';
-import { type Fighter, isDown, limitOf, withPoints } from './fight-order';
+import { FighterHeader, FighterName, FighterRoot, FighterSpacer } from './fight.styled';
+import { type Fighter, isDown } from './fight-order';
 import type { FightRules } from './fight-rules';
-import { FighterVitals } from './fighter-vitals';
+import { HeldVitals } from './held-vitals';
+import { useNpcVitalsContext } from './npc-vitals-context';
 
 export type ChangeFighter = (id: string, change: (fighter: Fighter) => Fighter) => void;
 
@@ -50,37 +41,6 @@ type FighterRowProps = {
   onRemove: (fighters: readonly Fighter[], label: string) => void;
 };
 
-function currentConditions({ conditions }: Fighter, rules: FightRules): Fighter['conditions'] {
-  const of = rules.conditions?.of;
-  if (!of) {
-    return conditions;
-  }
-  const saved = new Set(conditions.map(({ entryId }) => entryId));
-  const shown = new Set<string>();
-  return conditions.flatMap(({ entryId, level }) => {
-    const { id } = of(entryId);
-    if (shown.has(id) || (id !== entryId && saved.has(id))) {
-      return [];
-    }
-    shown.add(id);
-    return [{ entryId: id, level }];
-  });
-}
-
-function withCondition(fighter: Fighter, entryId: string, level: number): Fighter {
-  const isKnown = fighter.conditions.some((condition) => condition.entryId === entryId);
-
-  return {
-    ...fighter,
-    conditions:
-      level <= 0
-        ? fighter.conditions.filter((condition) => condition.entryId !== entryId)
-        : isKnown
-          ? fighter.conditions.map((condition) => (condition.entryId === entryId ? { entryId, level } : condition))
-          : [...fighter.conditions, { entryId, level }],
-  };
-}
-
 export function FighterRow({
   fighter,
   label,
@@ -92,19 +52,10 @@ export function FighterRow({
   onRemove,
 }: FighterRowProps) {
   const { t } = useLingui();
-  const { id, characterId, maximumHitPoints, damage, isOut } = fighter;
+  const { id, characterId, liveNpcId, isOut } = fighter;
   const avatarUrl = useCoverUrl(fighter.avatarImageId);
-  useLoadRuleEntries(fighter.conditions.map(({ entryId }) => entryId));
-  const showUndo = useUndoToast();
-  const setCondition = (entryId: string, level: number) =>
-    onChange(id, (current) =>
-      withCondition({ ...current, conditions: currentConditions(current, rules) }, entryId, level),
-    );
-  const removeWithUndo = ({ title, entryIds }: ConditionRemoval) => {
-    const removed = currentConditions(fighter, rules).filter(({ entryId }) => entryIds.includes(entryId));
-    entryIds.forEach((entryId) => setCondition(entryId, 0));
-    showUndo({ title, onUndo: () => removed.forEach(({ entryId, level }) => setCondition(entryId, level)) });
-  };
+  const npcs = useNpcVitalsContext();
+  const vitals = liveNpcId ? npcs?.valueOf(liveNpcId) : undefined;
 
   return (
     <FighterRoot id={fighterElementId(id)} tabIndex={-1} aria-label={label}>
@@ -156,34 +107,21 @@ export function FighterRow({
           >
             <CharacterVitals characterId={characterId} name={label} round={round} rules={rules} />
           </QueryBoundary>
+        ) : liveNpcId && vitals && npcs ? (
+          <NpcVitals
+            name={label}
+            statblockMaximum={fighter.statblockMaximumHitPoints ?? null}
+            vitals={vitals}
+            rules={rules}
+            onChange={(update) => npcs.change(liveNpcId, update)}
+          />
         ) : (
-          <FighterDetails>
-            <FighterVitals
-              name={label}
-              max={maximumHitPoints}
-              damage={damage}
-              temporary={fighter.temporaryHitPoints}
-              onChange={(change) => onChange(id, (current) => withPoints(current, change))}
-              onMaximumChange={(max) =>
-                onChange(id, (current) => ({
-                  ...current,
-                  maximumHitPoints: max,
-                  damage: Math.min(limitOf(max), current.damage),
-                }))
-              }
-            />
-            {rules.conditions && (
-              <FighterConditions>
-                <ConditionMarks
-                  label={t`Conditions of ${label}`}
-                  active={currentConditions(fighter, rules)}
-                  catalog={rules.conditions}
-                  onChange={setCondition}
-                  onRemove={removeWithUndo}
-                />
-              </FighterConditions>
-            )}
-          </FighterDetails>
+          <HeldVitals
+            name={label}
+            held={fighter}
+            rules={rules}
+            onChange={(change) => onChange(id, (current) => change(current))}
+          />
         ))}
     </FighterRoot>
   );

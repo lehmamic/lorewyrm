@@ -3,13 +3,15 @@ import { type ReactNode, useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 import { Spinner, Text, TextColor, TextSize } from '@lorewyrm/design-system';
-import type { PluginPack } from '@lorewyrm/plugin-api';
+import type { PluginPack, StatblockData } from '@lorewyrm/plugin-api';
 
 import { factsBeforeHeading } from '../compendium/split-description';
 import { useEntryContent } from '../compendium/use-entry-content';
 import { CharacterCoreValueList } from '../core-values/character-core-value-list';
 import { CoreValueList } from '../core-values/core-value-list';
 import { statblockCoreValues } from '../core-values/core-values';
+import { picksOf, type SavedPick } from '../npcs/statblock-picks';
+import { useEntryRequest, useEntryStatblock } from '../npcs/use-entry-statblock';
 import { useLocalize } from '../rule-engine/use-localize';
 import { parseStatblockData } from '../statblocks/statblock-data';
 import { useStatblockView } from '../statblocks/use-statblock-view';
@@ -26,12 +28,13 @@ function Note({ children }: { children: string }) {
 }
 
 function OwnStatblockValues({ pack, pluginId, source }: { pack: PluginPack; pluginId: string; source: string }) {
+  return <DescribedValues pack={pack} pluginId={pluginId} data={useMemo(() => parseStatblockData(source), [source])} />;
+}
+
+function DescribedValues({ pack, pluginId, data }: { pack: PluginPack; pluginId: string; data: StatblockData }) {
   const { t } = useLingui();
   const localize = useLocalize();
-  const { view, failure } = useStatblockView(
-    pluginId,
-    useMemo(() => parseStatblockData(source), [source]),
-  );
+  const { view, failure } = useStatblockView(pluginId, data);
 
   if (failure) {
     return <Note>{t`The stat block could not be shown`}</Note>;
@@ -43,7 +46,30 @@ function OwnStatblockValues({ pack, pluginId, source }: { pack: PluginPack; plug
   );
 }
 
-function EntryValues({ pack, entry }: { pack: PluginPack; entry: npcValues_entry$data[number] }) {
+type Entry = npcValues_entry$data[number];
+
+function ChosenValues({ pack, pluginId, entry, picks }: ChosenValuesProps) {
+  const { t } = useLingui();
+  const request = useEntryRequest(entry);
+  const { reading, hasFailed } = useEntryStatblock(
+    pluginId,
+    request,
+    useMemo(() => picksOf(picks), [picks]),
+  );
+
+  if (hasFailed) {
+    return <Note>{t`The stat block could not be shown`}</Note>;
+  }
+  return reading?.data ? (
+    <DescribedValues pack={pack} pluginId={pluginId} data={reading.data} />
+  ) : (
+    <Spinner label={t`Loading the stat block`} />
+  );
+}
+
+type ChosenValuesProps = { pack: PluginPack; pluginId: string; entry: Entry; picks: readonly SavedPick[] };
+
+function EntryValues({ pack, entry }: { pack: PluginPack; entry: Entry }) {
   const localize = useLocalize();
   const { facts, body } = useEntryContent()(entry);
 
@@ -64,6 +90,10 @@ export function NpcValues({ article, rules: { pack, pluginId }, statblockEntries
         npc {
           statblock {
             entryId
+            choices {
+              choice
+              options
+            }
             statblockId
             characterId
             character {
@@ -87,6 +117,7 @@ export function NpcValues({ article, rules: { pack, pluginId }, statblockEntries
       fragment npcValues_entry on CompendiumEntry @relay(plural: true) {
         id
         replacedIds
+        name
         type
         language
         restricted
@@ -106,7 +137,7 @@ export function NpcValues({ article, rules: { pack, pluginId }, statblockEntries
     `,
     'entries' in statblockEntries ? statblockEntries.entries : null,
   );
-  const { entryId, statblockId, characterId, character, statblock } = npc?.statblock ?? {};
+  const { entryId, choices, statblockId, characterId, character, statblock } = npc?.statblock ?? {};
 
   if (entryId) {
     if ('pending' in statblockEntries) {
@@ -116,7 +147,14 @@ export function NpcValues({ article, rules: { pack, pluginId }, statblockEntries
     if (entry?.restricted) {
       return <Note>{t`This entry is locked`}</Note>;
     }
-    return entry ? <EntryValues pack={pack} entry={entry} /> : <Note>{t`This stat block no longer exists`}</Note>;
+    if (!entry) {
+      return <Note>{t`This stat block no longer exists`}</Note>;
+    }
+    return pluginId && choices?.length ? (
+      <ChosenValues pack={pack} pluginId={pluginId} entry={entry} picks={choices} />
+    ) : (
+      <EntryValues pack={pack} entry={entry} />
+    );
   }
   if (characterId) {
     return character ? (

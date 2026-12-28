@@ -21,6 +21,7 @@ const outputDefinition = {
   describeStatblock: 'StatblockView',
   describeOptions: 'OptionDescriptions',
   migrateStatblock: 'StatblockData',
+  statblockChoices: 'StatblockChoices',
 } as const;
 
 const inputDefinition = {
@@ -37,6 +38,7 @@ const inputDefinition = {
   describeStatblock: 'StatblockDescribeRequest',
   describeOptions: 'OptionDescriptionRequest',
   migrateStatblock: 'MigrateStatblockRequest',
+  statblockChoices: 'StatblockReadRequest',
 } as const;
 
 function readBuilt(directory: string, file: string): unknown {

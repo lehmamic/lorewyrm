@@ -8,4 +8,5 @@ public sealed record NpcDetailsResponse(
     string? Rumours,
     string? Secret,
     NpcStatblockResponse? Statblock,
-    IReadOnlyList<LootItemResponse>? Loot);
+    IReadOnlyList<LootItemResponse>? Loot,
+    NpcVitalsResponse? Vitals);

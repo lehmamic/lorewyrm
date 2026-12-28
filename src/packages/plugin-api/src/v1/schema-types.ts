@@ -524,7 +524,8 @@ export type PluginOperation =
   | 'readStatblock'
   | 'describeStatblock'
   | 'describeOptions'
-  | 'migrateStatblock';
+  | 'migrateStatblock'
+  | 'statblockChoices';
 export type GoldenCase1 = unknown;
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -548,6 +549,15 @@ export type ChoiceKey = string;
  * via the `definition` "StepIssues".
  */
 export type StepIssues = StepIssue[];
+/**
+ * The choices of a stat block, in the order the app shows them. Since API 1.46.
+ *
+ * @maxItems 50
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockChoices".
+ */
+export type StatblockChoices = StatblockChoice[];
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "StatblockMarks".
@@ -583,6 +593,7 @@ export interface SystemApiV1 {
   stepOptions?: StepOptions;
   stepIssues?: StepIssues;
   statblockReadRequest?: StatblockReadRequest;
+  statblockChoices?: StatblockChoices;
   statblockData?: StatblockData;
   statblockDescribeRequest?: StatblockDescribeRequest;
   statblockView?: StatblockView;
@@ -2155,7 +2166,7 @@ export interface CharacterEntry {
   quantity?: number;
   slot?: Slug;
   /**
-   * Only on a purchase of a shop (as is purchased): bought in bundles of this size, quantity counts the pieces. Since API 1.46.
+   * Only on a purchase of a shop (as is purchased): bought in bundles of this size, quantity counts the pieces. Since API 1.47.
    */
   bundle?: number;
   children?: CharacterEntry[];
@@ -2803,7 +2814,7 @@ export interface OwnedOption {
   repeatable?: boolean;
 }
 /**
- * What the player can buy with the money of the character. A purchase is an entry of the character with as purchased. Read only in a step of kind equipment, at most one step of a workflow has one. Since API 1.46.
+ * What the player can buy with the money of the character. A purchase is an entry of the character with as purchased. Read only in a step of kind equipment, at most one step of a workflow has one. Since API 1.47.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "Shop".
@@ -2830,7 +2841,7 @@ export interface Shop {
   budget: ShopBudget[];
 }
 /**
- * Offers of an entry that sells in bundles: a list of objects in its data. Since API 1.46.
+ * Offers of an entry that sells in bundles: a list of objects in its data. Since API 1.47.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "ShopBundles".
@@ -2854,7 +2865,7 @@ export interface ShopBundles {
   label?: string;
 }
 /**
- * A coin of a shop. Since API 1.46.
+ * A coin of a shop. Since API 1.47.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "ShopCurrency".
@@ -2871,7 +2882,7 @@ export interface ShopCurrency {
   value: number;
 }
 /**
- * Coins of one currency that the character has to spend. Since API 1.46.
+ * Coins of one currency that the character has to spend. Since API 1.47.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "ShopBudget".
@@ -2902,6 +2913,41 @@ export interface StatblockReadRequest {
   name: string;
   description?: string;
   data?: SystemData;
+  /**
+   * What the game master picked, by choice id, the picks in options. Left out while nothing is picked. Only picks that statblockChoices offers. Since API 1.46.
+   */
+  choices?: {
+    [k: string]: ChoiceSelection;
+  };
+}
+/**
+ * A decision the game master makes for the stat block of a compendium entry. Since API 1.46.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockChoice".
+ */
+export interface StatblockChoice {
+  id: Slug;
+  type: 'pick';
+  label: LocalizedText;
+  description?: LocalizedText;
+  count: number;
+  /**
+   * @minItems 1
+   * @maxItems 100
+   */
+  options: StatblockChoiceOption[];
+}
+/**
+ * One thing to pick for a stat block. Since API 1.46.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockChoiceOption".
+ */
+export interface StatblockChoiceOption {
+  id: Slug;
+  label: LocalizedText;
+  description?: LocalizedText;
 }
 /**
  * The values of a stat block by field id.

@@ -537,6 +537,20 @@ describe('CampaignPlanPage, NPCs of a plot and a scene', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'Camp' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'NPCs' })).not.toBeInTheDocument();
   });
+
+  it('shows a ready scene with its own mark among the scenes of a plot', async () => {
+    renderApp({
+      path: '/campaigns/campaign-1/plan/act-one',
+      fetchGraphQL: createFixtureApi({
+        campaigns: [campaignFixture()],
+        articles: [actOne, { ...camp, status: 'READY' }],
+      }),
+    });
+
+    const scenes = await screen.findByRole('region', { name: 'Scenes' });
+    expect(within(scenes).getByText('Ready')).toBeInTheDocument();
+    expect(scenes.querySelector('.lucide-circle-check')).toBeInTheDocument();
+  });
 });
 
 describe('played plots and scenes in the plan', () => {

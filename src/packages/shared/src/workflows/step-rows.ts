@@ -45,8 +45,14 @@ function picks(selection: ChoiceSelection | undefined, entryId: string, find: Fi
   return (selection?.entries ?? []).some((id) => (find(id)?.id ?? id) === entryId);
 }
 
-function typesOf(choice: Choice): readonly string[] {
-  return choice.type === 'pick' && !choice.options ? (choice.from?.types ?? []) : [];
+// A pick that gives a role, such as a spell, has nothing to do with an entry that comes without one, such as a weapon.
+function isLikePickOf(choice: Choice, { type, hasRole }: FixedGrant): boolean {
+  return (
+    choice.type === 'pick' &&
+    !choice.options &&
+    (choice.from?.types ?? []).includes(type) &&
+    hasRole === (choice.grantAs !== undefined)
+  );
 }
 
 export function stepRows(content: StepContent): StepRows {
@@ -58,13 +64,13 @@ export function stepRows(content: StepContent): StepRows {
   const elsewhereOf = (featureId: string) => elsewhere.filter((open) => featureOf(open, known, find) === featureId);
   const direct = new Set(character.entries.map(({ id }) => canonical(id)));
   const grantsOf = (featureId: string): StepGrant[] =>
-    fixed.flatMap(({ from, type, label }) => {
-      const isListedHere = step.kind === 'choices' && picked.has(type);
+    fixed.flatMap((grant) => {
+      const { from, label } = grant;
       const isOfFeature = from.some((id) => canonical(id) === featureId);
       const there = offered.find(
-        (open) => open.step.kind === 'choices' && open.step.id !== step.id && typesOf(open.choice).includes(type),
+        (open) => open.step.kind === 'choices' && open.step.id !== step.id && isLikePickOf(open.choice, grant),
       );
-      return isOfFeature && !isListedHere && there ? [{ step: there.step, name: label }] : [];
+      return isOfFeature && !below.includes(grant) && there ? [{ step: there.step, name: label }] : [];
     });
   const rowOf = (featureId: string, own: readonly ShownChoice[]): StepRow => ({
     id: featureId,
@@ -95,10 +101,13 @@ export function stepRows(content: StepContent): StepRows {
     }
   }
 
-  const picked = new Set(askedChoices([...ofFeature.values()].flat()).flatMap(({ choice }) => typesOf(choice)));
-  const below = step.kind === 'choices' ? fixed.filter(({ id, type }) => picked.has(type) && !ofFeature.has(id)) : [];
-  const listedBelow = new Set(below.map(({ id }) => id));
-  const listed = [...new Set(featureIds.map(canonical))].filter((id) => !listedBelow.has(id));
+  const inRows = askedChoices([...ofFeature.values()].flat());
+  // The rows of gains already show what the character gets.
+  const below =
+    step.kind === 'choices' && !hasGains
+      ? fixed.filter((grant) => !ofFeature.has(grant.id) && inRows.some(({ choice }) => isLikePickOf(choice, grant)))
+      : [];
+  const listed = [...new Set(featureIds.map(canonical))];
   const rows = [...before, ...listed.map((id) => rowOf(id, ofFeature.get(id) ?? [])), ...after];
   const pending = [...ofFeature.keys()].filter((id) => !listed.includes(id));
   const placedUnder = new Map<StepRow, StepRow>();

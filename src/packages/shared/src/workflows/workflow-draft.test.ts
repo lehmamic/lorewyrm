@@ -165,6 +165,30 @@ describe('reduceWithEntries', () => {
     ]);
   });
 
+  it('does not miss the answer of an option that is picked again in a joined list', () => {
+    const more = { id: 'more', type: 'pick' as const, count: 1, options: [{ id: 'z' }] };
+    const options = [{ id: 'x', grants: [{ type: 'choice' as const, choice: more }] }, { id: 'y' }];
+    const members = ['one', 'two'].map((id) => ({
+      key: `create#${id}`,
+      step: { id: 'songs', kind: 'choices' as const, label: { en: 'Songs' } },
+      choice: { id, type: 'pick' as const, count: 1, options },
+    }));
+    const former = { 'create#one': { options: ['x'] }, 'create#more': { options: ['z'] } };
+    const choose = (state: WorkflowDraftState, picks: string[]) =>
+      reduceWithEntries(
+        state,
+        { type: 'choose', key: 'create#one', selection: { options: picks }, joined: { members, former } },
+        find,
+      );
+
+    const without = choose({ ...start, character: { ...start.character, choices: former } }, []);
+    const again = choose(without, ['x']);
+
+    expect(without.character.choices).toEqual({});
+    expect(again.character.choices).toEqual(former);
+    expect(again.fallen ?? {}).toEqual({});
+  });
+
   describe('choices without an owner', () => {
     const known = [
       entry('demo:background:revoked'),

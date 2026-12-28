@@ -266,8 +266,8 @@ function reduceJoined(
     (current, one) => reduceWithEntries(current, one, find),
     state,
   );
-  const choices = restoredFollowUps(members, reduced.character.choices, former);
-  return { ...reduced, character: { ...reduced.character, choices } };
+  const choices = restoredFollowUps(members, state.character.choices, reduced.character.choices, former);
+  return withFallen(reduced, { ...reduced, character: { ...reduced.character, choices } });
 }
 
 // What was chosen again is no longer missed, what the player took back was never missed.

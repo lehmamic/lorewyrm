@@ -16,6 +16,9 @@ export type ShownOwnedOption = OwnedOption & { originEntryId?: string };
 // What an entry gives and not a choice, or what the game master added.
 type Fixed = { find: FindEntry; localize: Localize; additionOriginOf: (entryId: string) => string | undefined };
 
+const isFixed = ({ from }: TracedEntry['sources'][number]) =>
+  from === addedSource || (from.includes(':') && !from.includes('#'));
+
 function originOfFixed(
   { id, sources }: TracedEntry,
   isWanted: (role: string | undefined) => boolean,
@@ -54,14 +57,15 @@ export function fixedOwned(
   });
 }
 
-// from names the entries that give it.
-export type FixedGrant = ShownOwnedOption & { type: string; from: readonly string[] };
+// from names the entries that give it, hasRole says that it comes in a role such as a cantrip.
+export type FixedGrant = ShownOwnedOption & { type: string; from: readonly string[]; hasRole: boolean };
 
 export function fixedGrants(character: CharacterDraft, fixed: Fixed): FixedGrant[] {
   return traceEntries(character, fixed.find).flatMap((traced) => {
     const { id, entry, sources } = traced;
     const source = entry && originOfFixed(traced, () => true, fixed);
     const from = sources.map((one) => one.from);
-    return source ? [{ id, label: fixed.localize(entry.name), type: entry.type, from, ...source }] : [];
+    const hasRole = sources.some((one) => isFixed(one) && one.role !== undefined);
+    return source ? [{ id, label: fixed.localize(entry.name), type: entry.type, from, hasRole, ...source }] : [];
   });
 }

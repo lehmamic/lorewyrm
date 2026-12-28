@@ -619,7 +619,8 @@ without `count` and `feature`, so a choice has one of the two.
   a class stores what one of its features is about.
 - Choices with the same `list` are one list for the player, such as cantrips that two entries give. The name counts within a character, and
   the choices offer the same `options` or `from`. In a step of the kind `choices` of a workflow and in `Change choices` they are one field
-  with the name and the text of the first one, the sum of their counts and where each part comes from. Every pick stays stored under its own
+  with the name and the text of the first one, the sum of their counts and where each part comes from. Choices of the same entry with other
+  names, such as one per level, are all named. The `limits` of each choice count for the whole list. Every pick stays stored under its own
   choice, and goes when the source of that choice goes.
 - Put `changeAt` or `changes` on a choice of an entry or of a step of the workflow of the kind `create`. The hook `options` may return it too. A
   choice that only another workflow offers cannot be changed.

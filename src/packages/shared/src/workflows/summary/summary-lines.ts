@@ -5,7 +5,7 @@ import type { Measures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
 import { type ShownChoice, withJoinedLists } from '../bonus-choices';
-import { fixedOwned, type ShownOwnedOption } from '../fixed-owned';
+import { fixedGrants, fixedOwned, type ShownOwnedOption } from '../fixed-owned';
 import { grantedIds } from '../option-contents';
 import { originOfChoice } from '../origin-of-choice';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
@@ -71,7 +71,11 @@ function ownedOptions(step: WorkflowStep, options: StepOptionsState, context: Su
 export function alreadyOwned(step: WorkflowStep, options: StepOptionsState, context: SummaryContext): TextPart[] {
   const { character, find, localize, measures } = context;
   const picked = shownChoices(step, options, context).flatMap(({ key }) => character.choices[key]?.entries ?? []);
-  const pickedNames = new Set(picked.map((id) => localize(find(id)?.name ?? { en: id })));
+  const fixed = new Set(fixedGrants(character, context).map(({ label }) => label));
+  // Another origin of what is picked is still worth a word.
+  const pickedNames = new Set(
+    picked.map((id) => localize(find(id)?.name ?? { en: id })).filter((name) => !fixed.has(name)),
+  );
   const nameOf = (id: string | undefined, name: string): TextPart => {
     const text = measures.text(name);
     return id && find(id) ? { kind: 'entry', entryId: id, text } : textPart(text);

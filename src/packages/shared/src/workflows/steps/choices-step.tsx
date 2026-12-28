@@ -9,6 +9,7 @@ import { OwnedList } from '../owned-list';
 import { choicesOfStep } from '../use-step-options';
 import { useStepRows } from '../use-step-rows';
 import { ChoiceRows } from './choice-rows';
+import { LiveNotice } from './choices-step.styled';
 import type { StepProps } from './step-props';
 
 export function ChoicesStep(props: StepProps) {
@@ -20,7 +21,12 @@ export function ChoicesStep(props: StepProps) {
   const shownBelow = new Set(below.flatMap(({ id, label }) => [id, label]));
 
   const names = props.fallen?.join(', ');
-  const fallenNotice = names && <Alert tone={Tone.Info} role="status" title={t`No longer yours: ${names}`} />;
+  // The live region stands there before its text, or a screen reader stays silent.
+  const fallenNotice = (
+    <LiveNotice role="status">
+      {names && <Alert tone={Tone.Info} role="none" title={t`No longer yours: ${names}`} />}
+    </LiveNotice>
+  );
   if (choices.length === 0 && rows.length === 0) {
     return (
       <>

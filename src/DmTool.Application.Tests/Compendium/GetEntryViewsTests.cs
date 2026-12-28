@@ -35,6 +35,17 @@ public sealed class GetEntryViewsTests
     }
 
     [Fact]
+    public async Task NamesTheEntryTypesAsThePluginVersionOfTheCampaignDoes()
+    {
+        var campaign = OwnCampaign();
+        _context.Has(Plugin("1.0.0", pack: NamedSpell("Charm")));
+        _context.Has(Plugin("2.0.0", pack: NamedSpell("Incantation")));
+
+        Assert.Contains("Charm", (await Read(campaignId: campaign.Id)).TypeDefinitions["spell"]);
+        Assert.Contains("Incantation", (await Read()).TypeDefinitions["spell"]);
+    }
+
+    [Fact]
     public async Task APrereleaseIsIgnoredWithoutACampaign()
     {
         _context.Has(Plugin("1.0.0", pack: PackWith("released")));
@@ -110,6 +121,10 @@ public sealed class GetEntryViewsTests
 
     private static string ThemeWithFont(string font) =>
         """{"entries":[],"theme":{"headingFont":"FONT"}}""".Replace("FONT", font, StringComparison.Ordinal);
+
+    private static string NamedSpell(string name) =>
+        """{"entries":[],"entryTypes":[{"type":"spell","name":{"en":"NAME"},"plural":{"en":"NAMEs"}}]}"""
+            .Replace("NAME", name, StringComparison.Ordinal);
 
     private static string PackWith(string type) =>
         """{"entries":[],"entryViews":{"TYPE":{}}}""".Replace("TYPE", type, StringComparison.Ordinal);

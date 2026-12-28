@@ -1,5 +1,9 @@
 import { FileText, type LucideIcon, Package, Scale, Skull, Sparkles, Sword } from 'lucide-react';
 
+import type { EntryTypeDefinition } from '@lorewyrm/plugin-api';
+
+import { PluginIcon } from '../rule-engine/plugin-icon';
+
 const icons: Record<string, LucideIcon> = {
   spell: Sparkles,
   monster: Skull,
@@ -10,8 +14,6 @@ const icons: Record<string, LucideIcon> = {
   rule: Scale,
 };
 
-export function EntryTypeIcon({ type }: { type: string }) {
-  const Icon = icons[type] ?? FileText;
-
-  return <Icon aria-hidden />;
+export function EntryTypeIcon({ type, definition }: { type: string; definition: EntryTypeDefinition | null }) {
+  return <PluginIcon icon={definition?.icon ?? null} fallback={icons[type] ?? FileText} />;
 }

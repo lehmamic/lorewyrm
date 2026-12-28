@@ -8,9 +8,11 @@ import type { ContentPack } from '@lorewyrm/plugin-api';
 import { inspectPackage } from './inspect/inspect-package.ts';
 import { checkOptions } from './pack/check-options.ts';
 import { requireValidContentPack } from './pack/content-pack-problems.ts';
+import { entryTypeWarnings } from './pack/entry-type-warnings.ts';
 import { textWarnings } from './pack/text-warnings.ts';
 import { buildPlugin, pluginEntries } from './plugin/build-plugin.ts';
 import { devPlugin } from './plugin/dev-plugin.ts';
+import { readNamedPlugin } from './plugin/read-plugin-pack.ts';
 import { releasePlugin } from './plugin/release-plugin.ts';
 import { testPlugin } from './plugin/test-plugin.ts';
 import { previewPlugin, screenshotOptions } from './preview/preview-plugin.ts';
@@ -58,7 +60,9 @@ const commands: Record<string, Command> = {
       for (const folder of parse(args, {}, { min: 1 }).positionals) {
         const { id, version } = await buildPlugin(resolve(folder));
         console.log(`built ${id} ${version} in ${displayPath(resolve(folder, 'dist'))}`);
-        warn(textWarnings(pluginEntries(resolve(folder)), resolve(folder)));
+        const entries = pluginEntries(resolve(folder));
+        warn(textWarnings(entries, resolve(folder)));
+        warn(entryTypeWarnings(readNamedPlugin(resolve(folder)), entries));
       }
     },
   },
@@ -141,13 +145,23 @@ const commands: Record<string, Command> = {
     },
   },
   'pack validate': {
-    parameters: '<folder>',
-    summary: 'Checks a content pack against the schema and the import rules',
+    parameters: '<folder> [--plugin <folder>]',
+    summary:
+      'Checks a content pack against the schema and the import rules, with --plugin also against its rule plugin',
     run: (args) => {
-      const directory = resolve(parse(args, {}, { min: 1, max: 1 }).positionals[0]!);
+      const { positionals, values } = parse(args, { plugin: { type: 'string' } }, { min: 1, max: 1 });
+      const directory = resolve(positionals[0]!);
       requireValidContentPack(directory);
+      const { manifest, entries } = readJson<ContentPack>(join(directory, 'pack.json'));
+      const plugin = values.plugin === undefined ? undefined : readNamedPlugin(resolve(values.plugin));
+      if (plugin && plugin.manifest.id !== manifest.system) {
+        throw new Error(
+          `${displayPath(directory)}: the pack belongs to ${manifest.system}, the plugin is ${plugin.manifest.id}.`,
+        );
+      }
       console.log(`The content pack in ${displayPath(directory)} is valid.`);
-      warn(textWarnings(readJson<ContentPack>(join(directory, 'pack.json')).entries, directory));
+      warn(textWarnings(entries, directory));
+      warn(plugin ? entryTypeWarnings(plugin, entries) : []);
       return Promise.resolve();
     },
   },

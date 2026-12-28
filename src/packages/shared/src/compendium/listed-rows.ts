@@ -1,10 +1,18 @@
-import { type EntrySection, type EntryView, type EntryViews, listedEntrySections } from '@lorewyrm/plugin-api';
+import {
+  type EntrySection,
+  type EntryTypeDefinition,
+  type EntryView,
+  type EntryViews,
+  listedEntrySections,
+} from '@lorewyrm/plugin-api';
 
+import { parseEntryTypeDefinition } from './parse-entry-type-definition';
 import { isJsonObject, parseJson } from './parse-json';
 
 export type ListedRow = {
   readonly type: string;
   readonly tags: readonly string[];
+  readonly typeDefinition: string | null | undefined;
   readonly view: string | null | undefined;
 };
 
@@ -20,6 +28,11 @@ export function viewsOfRows(rows: readonly ListedRow[]): EntryViews {
     }
   }
   return Object.fromEntries(views);
+}
+
+export function entryTypesOfRows(rows: readonly ListedRow[]): EntryTypeDefinition[] {
+  const definitions = new Map(rows.map(({ type, typeDefinition }) => [type, typeDefinition]));
+  return [...definitions.values()].flatMap((json) => parseEntryTypeDefinition(json) ?? []);
 }
 
 // Keeps the order of the server.

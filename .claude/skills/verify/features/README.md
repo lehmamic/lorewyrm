@@ -82,7 +82,8 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 43 | [Take notes on a character](take-notes.md) | groups, filter, stored notes, fill, undo, draft, command, dropped group, too long, reader, widths, German | after 1 to 42, or alone |
 | 44 | [Follow the relationships of a compendium entry](follow-entry-relations.md) | names, links, all of them, column, filter, popover, print, phone, German, locked book | after 1 to 43, or alone |
 | 45 | [Read the story so far](read-the-story.md) | ways in, order, filters, secrets, private diary, links, paging, print, phone, German | 16 |
-| 46 | [See where removed content is still used](clean-up-compendium.md) | retired packs, removed layers and entries, counts per place, referencing objects, rights, phone, German | 28, 33 |
+| 46 | [Name the entry types of a rule system](name-entry-types.md) | tabs, list, entry, side bar, command bar, counts of content packs, phone, German | after 1 to 45, or alone |
+| 47 | [See where removed content is still used](clean-up-compendium.md) | retired packs, removed layers and entries, counts per place, referencing objects, rights, phone, German | 28, 33 |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.
@@ -95,9 +96,9 @@ Not mapped, and why:
 - Menus and notifications of the system: no step reaches them.
 - The other rule systems: D&D is the only one with a plugin of its own. `install-rule-system` proves that another one can be added, and
   `use-sheet-header`,
-  `actions-and-choices`, `rule-plugin-aborts`, `senses-and-proficiencies`, `describe-a-person`, `carry-items`, `use-spells`, `take-notes` and
-  `follow-entry-relations` install invented ones with a header, a list of actions, a check that aborts, grouped training, details of a person, details of items, tables
-  of spells, groups of notes or relationships between entries.
+  `actions-and-choices`, `rule-plugin-aborts`, `senses-and-proficiencies`, `describe-a-person`, `carry-items`, `use-spells`, `take-notes`,
+  `follow-entry-relations` and `name-entry-types` install invented ones with a header, a list of actions, a check that aborts,
+  grouped training, details of a person, details of items, tables of spells, groups of notes, relationships between entries or names of entry types.
 - Many MCP tools: the journeys call only some of them. After a change in one, search for its name in this folder. When no journey calls it, drive it
   with `mcp` and prove a refusal with `refused`.
 - Parts of a mapped feature that a journey leaves out are listed under `Gotchas` of its file as "not driven".

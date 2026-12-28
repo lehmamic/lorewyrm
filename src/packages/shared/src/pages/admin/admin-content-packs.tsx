@@ -21,6 +21,7 @@ import {
 } from '@lorewyrm/design-system';
 
 import { ContentPackStateBadge } from '../../content-packs/content-pack-state-badge';
+import { ContentPackTypeCounts } from '../../content-packs/content-pack-type-counts';
 import { RetireContentPackDialog } from '../../content-packs/retire-content-pack-dialog';
 import { useRestoreContentPackMutation } from '../../content-packs/use-restore-content-pack-mutation';
 import { useRetireContentPackMutation } from '../../content-packs/use-retire-content-pack-mutation';
@@ -60,7 +61,10 @@ function ContentPackRow({ pack }: { pack: ContentPack }) {
       <TableCell>{pack.ruleSystemName}</TableCell>
       <TableCell>{pack.version}</TableCell>
       <TableCell>{pack.sourceNames.join(', ')}</TableCell>
-      <TableCell numeric>{pack.entryCount.toLocaleString(locale)}</TableCell>
+      <TableCell numeric>
+        {pack.entryCount.toLocaleString(locale)}
+        <ContentPackTypeCounts types={pack.types} />
+      </TableCell>
       <TableCell>
         <ContentPackStateBadge isFromPlugin={isFromPlugin} isRetired={retiredAt != null} />
         {retiredAt != null && (
@@ -108,6 +112,11 @@ function ContentPackTable() {
           version
           sourceNames
           entryCount
+          types {
+            type
+            count
+            typeDefinition
+          }
           isFromPlugin
           retiredAt
         }

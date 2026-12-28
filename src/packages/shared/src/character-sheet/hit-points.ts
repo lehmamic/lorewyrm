@@ -2,7 +2,11 @@ import type { CharacterPlay } from '@lorewyrm/plugin-api';
 
 import type { PlayPatch } from './merge-patch';
 
-export type HitPoints = { key: string; max: number; used: number; temporary: number };
+export type Points = { max: number; used: number; temporary: number };
+
+export type HitPoints = Points & { key: string };
+
+export type PointsChange = <T extends Points>(points: T) => T;
 
 const temporaryKeyOf = (key: string) => `${key}.temp`;
 
@@ -19,16 +23,25 @@ export function hitPointsPatch({ key, used, temporary }: HitPoints): PlayPatch {
   return { used: { [key]: used || null }, values: { [temporaryKeyOf(key)]: temporary || null } };
 }
 
-export function damaged(hitPoints: HitPoints, points: number): HitPoints {
-  const absorbed = Math.min(hitPoints.temporary, points);
+export function damaged<T extends Points>(points: T, amount: number): T {
+  const absorbed = Math.min(points.temporary, amount);
 
   return {
-    ...hitPoints,
-    used: Math.min(hitPoints.max, hitPoints.used + points - absorbed),
-    temporary: hitPoints.temporary - absorbed,
+    ...points,
+    used: Math.min(points.max, points.used + amount - absorbed),
+    temporary: points.temporary - absorbed,
   };
 }
 
-export function healed(hitPoints: HitPoints, points: number): HitPoints {
-  return { ...hitPoints, used: Math.max(0, hitPoints.used - points) };
+export function healed<T extends Points>(points: T, amount: number): T {
+  return { ...points, used: Math.max(0, points.used - amount) };
+}
+
+export function withTemporary<T extends Points>(points: T, value: number): T {
+  return { ...points, temporary: value };
+}
+
+// Temporary hit points do not add up
+export function grantedTemporary<T extends Points>(points: T, value: number): T {
+  return withTemporary(points, Math.max(points.temporary, value));
 }

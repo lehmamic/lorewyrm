@@ -37,7 +37,8 @@ public sealed class ChangeSessionFightCommandHandler(
                 .. fighter.Conditions.Select(condition =>
                     new FighterCondition(CompendiumEntryIds.Parse([condition.EntryId], 1)[0], condition.Level)),
             ],
-            fighter.IsOut);
+            fighter.IsOut,
+            fighter.TemporaryHitPoints);
 
     private async Task<IReadOnlyList<FighterState>> WithCurrentConditionsAsync(
         IReadOnlyList<FighterState> states, Campaign campaign, CancellationToken cancellationToken)

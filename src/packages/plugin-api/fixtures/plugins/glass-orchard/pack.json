@@ -1,5 +1,26 @@
 {
   "entries": [],
+  "entryTypes": [
+    {
+      "type": "spell",
+      "name": { "en": "Charm", "de": "Zauberwerk" },
+      "plural": { "en": "Charms", "de": "Zauberwerke" },
+      "icon": { "name": "sparkles" }
+    },
+    { "type": "path", "name": { "en": "Path", "de": "Pfad" }, "plural": { "en": "Paths", "de": "Pfade" } },
+    {
+      "type": "frost-engine",
+      "name": { "en": "Frost engine", "de": "Frostmaschine" },
+      "plural": { "en": "Frost engines", "de": "Frostmaschinen" },
+      "icon": { "path": "M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" }
+    },
+    {
+      "type": "craft",
+      "name": { "en": "Craft", "de": "Handwerk" },
+      "plural": { "en": "Crafts", "de": "Handwerke" },
+      "icon": { "name": "feather" }
+    }
+  ],
   "facets": [
     { "type": "path", "key": "craft", "label": { "en": "Craft", "de": "Handwerk" }, "entryType": "craft" },
     { "type": "spell", "key": "crafts", "label": { "en": "Crafts", "de": "Handwerke" }, "entryType": "craft" },

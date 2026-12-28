@@ -11,9 +11,10 @@ public sealed record ContentPackResponse(
     IReadOnlyList<string> SourceNames,
     int EntryCount,
     bool IsFromPlugin,
-    Instant? RetiredAt)
+    Instant? RetiredAt,
+    IReadOnlyList<CompendiumTypeResponse> Types)
 {
-    internal static ContentPackResponse From(ContentPack pack, InstalledRuleSystems systems, string locale) =>
+    internal static ContentPackResponse From(ContentPack pack, InstalledRuleSystems systems, string locale, IReadOnlyList<CompendiumTypeResponse> types) =>
         new(
             pack.Id.Value,
             systems.NameIn(pack.SystemId, locale),
@@ -21,5 +22,6 @@ public sealed record ContentPackResponse(
             [.. pack.Sources.Select(source => source.Name.Resolve(locale, pack.OriginalLanguage).Text)],
             pack.EntryCount,
             pack.Origin == PackOrigin.Plugin,
-            pack.Retirement is { IsRetired: true } retirement ? retirement.RetiredAt : null);
+            pack.Retirement is { IsRetired: true } retirement ? retirement.RetiredAt : null,
+            types);
 }

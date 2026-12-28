@@ -237,6 +237,33 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
         ];
     }
 
+    public async Task<IReadOnlyDictionary<ContentPackId, IReadOnlyDictionary<string, int>>> CountByPackAndTypeAsync(
+        CancellationToken cancellationToken)
+    {
+        var layered = await _entries.AsQueryable()
+            .Where(entry => entry.Layers != null)
+            .SelectMany(
+                entry => entry.Layers!.Where(layer => layer.RemovedAt == null),
+                (entry, layer) => new { layer.PackId, entry.Type })
+            .GroupBy(part => part)
+            .Select(group => new { group.Key, Count = group.Count() })
+            .ToListAsync(cancellationToken);
+        // Why: an old server wrote one entry per pack without layers.
+        var unlayered = await _entries.AsQueryable()
+            .Where(entry => entry.Layers == null && entry.RemovedAt == null)
+            .GroupBy(entry => new { entry.PackId, entry.Type })
+            .Select(group => new { group.Key, Count = group.Count() })
+            .ToListAsync(cancellationToken);
+
+        return layered.Concat(unlayered)
+            .GroupBy(count => count.Key.PackId, StringComparer.Ordinal)
+            .ToDictionary(
+                pack => ContentPackId.From(pack.Key),
+                pack => (IReadOnlyDictionary<string, int>)pack
+                    .GroupBy(count => count.Key.Type, StringComparer.Ordinal)
+                    .ToDictionary(type => type.Key, type => type.Sum(count => count.Count), StringComparer.Ordinal));
+    }
+
     public async Task<IReadOnlyList<CompendiumEntry>> ListByPackAsync(ContentPackId packId, CancellationToken cancellationToken)
     {
         var pack = packId.Value;

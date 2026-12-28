@@ -59,7 +59,6 @@ public sealed class ChangeSessionPathCommandHandler(
         return response;
     }
 
-
     private static Dictionary<SessionPathStepId, SessionPathStep> StepsOf(Session session) =>
         session.Run.Value.Path.ToDictionary(step => step.Id);
 

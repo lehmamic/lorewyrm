@@ -36,13 +36,19 @@ public sealed class ListBooksQueryHandler(
                 [.. owners.SelectMany(book => book).Distinct()], cancellationToken))
             .ToDictionary(user => user.Id, user => user.DisplayName ?? user.Email);
         var systems = await ruleSystems.LoadAsync(cancellationToken);
-        var withText = await content.ListWithTextAsync(cancellationToken);
+        var withText = query.IncludeText ? await content.ListWithTextAsync(cancellationToken) : new HashSet<BookId>();
         var access = await sourceAccess.GetAsync(campaignId: null, SourceScope.Reader, cancellationToken);
 
         return
         [
             .. books.Select(book => ToResponse(
-                book, counts, [.. owners[book.Id]], names, systems, withText.Contains(book.Id) && access.IsUnlocked(book.Id, book.Kind), query.Locale)),
+                book,
+                counts,
+                [.. owners[book.Id]],
+                names,
+                systems,
+                withText.Contains(book.Id) && access.IsUnlocked(book.Id, book.Kind),
+                query.Locale)),
         ];
     }
 

@@ -150,7 +150,7 @@ function BookDetail({ bookId }: { bookId: string }) {
                 </Button>
               ) : (
                 <Text color={TextColor.Muted}>
-                  {t`This book has no text to read, because its content pack brings only entries.`}
+                  {t`This book has no text to read. The active content packs bring only its entries.`}
                 </Text>
               )}
             </BookFactsBody>

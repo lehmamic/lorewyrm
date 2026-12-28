@@ -7487,8 +7487,8 @@ msgid "This article was not found"
 msgstr "This article was not found"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
-msgid "This book has no text to read, because its content pack brings only entries."
-msgstr "This book has no text to read, because its content pack brings only entries."
+msgid "This book has no text to read. The active content packs bring only its entries."
+msgstr "This book has no text to read. The active content packs bring only its entries."
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "This book is not imported"

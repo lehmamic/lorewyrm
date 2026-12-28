@@ -51,14 +51,19 @@ public sealed class GetImageQueryHandler(
         var entries = await compendium.ListByImageAsync(image.Id, cancellationToken);
         var sections = await books.ListByImageAsync(image.Id, cancellationToken);
 
-        var covered = await catalog.ListSourcesWithCoverAsync(image.Id, cancellationToken);
-
         bool IsShown(SourceAccess access) =>
             entries.Any(entry => entry.ShowsImage(image.Id, access)) || sections.Any(section => section.IsOpen(access));
 
+        if (IsShown(SourceAccess.OnlyOpen))
+        {
+            return new ImageContentResponse(image.ContentType, image.Data);
+        }
+
+        var covered = await catalog.ListSourcesWithCoverAsync(image.Id, cancellationToken);
+
         bool IsCoverShown(SourceAccess access) => covered.Any(source => access.IsUnlocked(source.BookId, source.Kind));
 
-        if (IsShown(SourceAccess.OnlyOpen) || IsCoverShown(SourceAccess.OnlyOpen))
+        if (IsCoverShown(SourceAccess.OnlyOpen))
         {
             return new ImageContentResponse(image.ContentType, image.Data);
         }

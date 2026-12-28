@@ -115,6 +115,26 @@ public sealed class BookCoverTests
         Assert.True((await Serve(_cover)).NeedsLicense);
     }
 
+    [Theory]
+    [InlineData(SourceKind.Srd, true)]
+    [InlineData(SourceKind.Book, false)]
+    public async Task ACoverThatIsAlsoAnEntryImageIsServedWhenOneOfThemIsOpen(SourceKind entryKind, bool isServed)
+    {
+        await SaveAsync("first", day: 0, Source(cover: _cover));
+        var entry = CompendiumEntryFactory.Entry(
+            sources: [new EntrySource("sample-source", entryKind, 1)], image: new EntryImage(_cover, null, null));
+        await _context.Compendium.SaveAsync([entry], Token);
+
+        if (isServed)
+        {
+            Assert.False((await Serve(_cover)).NeedsLicense);
+        }
+        else
+        {
+            await Assert.ThrowsAsync<ResourceNotFoundException>(() => Serve(_cover));
+        }
+    }
+
     [Fact]
     public async Task EveryoneSeesTheCoverOfAnOpenSource()
     {
@@ -159,7 +179,7 @@ public sealed class BookCoverTests
                 new BookCatalog(_context.ContentPacks), _context.ContentPacks, _context.BookContent, _context.RealSourceAccess,
                 _context.BookLicenses,
                 _context.Users, _context.RuleSystems, _context.Policy)
-            .Handle(new ListBooksQuery(), Token);
+            .Handle(new ListBooksQuery(IncludeText: true), Token);
 
     private async Task<IReadOnlyList<ReadableBookResponse>> Readable(CampaignId? campaign) =>
         await new ListReadableBooksQueryHandler(

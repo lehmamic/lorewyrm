@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.Images;
 using DmTool.Testing;
 using NodaTime;
 using NSubstitute;
@@ -397,6 +398,33 @@ public sealed class ImportContentPackTests
         await _context.Images.Received(1).SaveAsync(
             Arg.Is<StoredImage>(image => image.Id == cover && image.UploadedBy == null && image.ContentType == "image/png"),
             Token);
+    }
+
+    [Fact]
+    public async Task ImportingAgainReplacesOrRemovesTheCover()
+    {
+        var sample = SampleContentPack.Load(SampleContentPack.Dnd);
+        var images = new Dictionary<string, byte[]>(sample.Images);
+        await Handler(_context).Handle(new ImportContentPackCommand(sample.Pack, images), Token);
+        var first = await CoverAsync();
+
+        images["sample-handbook.png"] = images["cave-toad.png"];
+        await Handler(_context).Handle(new ImportContentPackCommand(sample.Pack, images), Token);
+        var second = await CoverAsync();
+        Assert.NotNull(second);
+        Assert.NotEqual(first, second);
+
+        var without = JsonNode.Parse(sample.Pack)!;
+        foreach (var source in without["manifest"]!["sources"]!.AsArray())
+        {
+            source!.AsObject().Remove("cover");
+        }
+
+        await Handler(_context).Handle(new ImportContentPackCommand(without.ToJsonString(), images), Token);
+        Assert.Null(await CoverAsync());
+
+        async Task<ImageId?> CoverAsync() =>
+            Assert.Single(await _context.ContentPacks.ListAsync(Token)).Sources.Single(source => source.Id == "sample-book").Cover;
     }
 
     [Theory]

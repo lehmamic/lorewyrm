@@ -31,7 +31,6 @@ function compareNumbers(left: number[], right: number[]): number {
   return index < 0 ? 0 : left[index]! < right[index]! ? -1 : 1;
 }
 
-/** The sections of a list of entries: groups and order as the views of the listed types state them. */
 export function entrySections<T>(
   items: readonly T[],
   {

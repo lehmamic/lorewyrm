@@ -23,7 +23,7 @@ const query = graphql`
   }
 `;
 
-export function useCreateSession(campaignId: string) {
+export function useCreateSession(campaignId: string, search?: string) {
   const { t } = useLingui();
   const navigate = useNavigate();
   const environment = useRelayEnvironment();
@@ -64,9 +64,9 @@ export function useCreateSession(campaignId: string) {
           date: date && serializeLocalDateTime(date),
         },
       });
-      await navigate(campaignSessionsPath(campaignId, response.createSession.session!.id));
+      await navigate(campaignSessionsPath(campaignId, response.createSession.session!.id, search));
     },
-    [campaignId, execute, navigate, t],
+    [campaignId, execute, navigate, search, t],
   );
 
   const create = useCallback(

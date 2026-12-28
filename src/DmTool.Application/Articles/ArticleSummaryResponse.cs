@@ -1,4 +1,5 @@
 using DmTool.Domain.Articles;
+using NodaTime;
 
 namespace DmTool.Application.Articles;
 
@@ -12,4 +13,6 @@ public sealed record ArticleSummaryResponse(
     ArticleStatus Status,
     string? Summary,
     string? SourceKey,
-    bool IsReleased);
+    bool IsReleased,
+    Instant? PlayedAt,
+    bool? IsPlayed);

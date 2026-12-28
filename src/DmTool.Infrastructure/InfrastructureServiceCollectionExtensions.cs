@@ -59,6 +59,7 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionIndexes, ArticleIndexes>();
         builder.Services.AddSingleton<ICollectionMigration, ArticleFieldMigration>();
         builder.Services.AddSingleton<ICollectionMigration, ArticleStatusMigration>();
+        builder.Services.AddSingleton<ICollectionMigration, ArticlePlayedMigration>();
         builder.Services.AddScoped<ICharacterRepository, MongoCharacterRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, CharacterIndexes>();
         builder.Services.AddSingleton<ICollectionMigration, CharacterStateVersionMigration>();

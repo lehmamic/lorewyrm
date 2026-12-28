@@ -13,6 +13,7 @@ function item(id: string, category: string, parentId: string | null = null, isCa
     status: 'DRAFT',
     summary: null,
     isCampaignArticle,
+    isPlayed: null,
   };
 }
 

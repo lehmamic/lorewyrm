@@ -73,20 +73,6 @@ export const EncounterLinkMeta = styled.span`
   font-size: var(--font-size-sm);
 `;
 
-export const EncounterPlayed = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--text-2);
-  font-size: var(--font-size-sm);
-
-  & > svg {
-    flex: none;
-    width: var(--icon-size-sm);
-    height: var(--icon-size-sm);
-  }
-`;
-
 export const EncounterTargets = styled.div`
   display: flex;
   flex-wrap: wrap;

@@ -23,6 +23,7 @@ import {
   TransitionButton,
   TransitionCondition,
   TransitionHeading,
+  TransitionHistory,
   TransitionList,
 } from './scene-tab.styled';
 import type { SceneRef } from './session-path';
@@ -35,6 +36,7 @@ type WhereToProps = {
   expectedIds: readonly string[];
   transitions: readonly { scene: SceneRef; condition: string | null }[];
   visited: ReadonlySet<string>;
+  playedTextOf: (sceneId: string) => string | undefined;
   hasScene: boolean;
   canStepBack: boolean;
   onGoTo: (scene: SceneRef) => void;
@@ -47,6 +49,7 @@ export function WhereTo({
   expectedIds,
   transitions,
   visited,
+  playedTextOf,
   hasScene,
   canStepBack,
   onGoTo,
@@ -61,7 +64,10 @@ export function WhereTo({
   const optionOf = (scene: SceneRef, group: string) => ({
     value: scene.id,
     label: scene.name,
-    description: visited.has(scene.id) ? t`Already played` : undefined,
+    description:
+      [visited.has(scene.id) ? t`Already played in this session` : null, playedTextOf(scene.id)]
+        .filter(Boolean)
+        .join(' · ') || undefined,
     group,
   });
 
@@ -80,28 +86,38 @@ export function WhereTo({
       </Heading>
       {transitions.length > 0 ? (
         <TransitionList aria-labelledby="run-to-heading">
-          {transitions.map(({ scene, condition }, index) => (
-            <li key={scene.id}>
-              <Card asChild variant={CardVariant.Interactive}>
-                <TransitionButton
-                  type="button"
-                  aria-keyshortcuts={index < shortcutCount ? String(index + 1) : undefined}
-                  onClick={() => onGoTo(scene)}
-                >
-                  <TransitionHeading>
-                    {index < shortcutCount && <Kbd aria-hidden>{index + 1}</Kbd>}
-                    {scene.name}
-                  </TransitionHeading>
-                  {condition && <TransitionCondition>{condition}</TransitionCondition>}
-                  {visited.has(scene.id) && (
-                    <span>
-                      <Badge icon={<Check aria-hidden />}>{t`Already played`}</Badge>
-                    </span>
-                  )}
-                </TransitionButton>
-              </Card>
-            </li>
-          ))}
+          {transitions.map(({ scene, condition }, index) => {
+            const playedText = playedTextOf(scene.id);
+
+            return (
+              <li key={scene.id}>
+                <Card asChild variant={CardVariant.Interactive}>
+                  <TransitionButton
+                    type="button"
+                    aria-keyshortcuts={index < shortcutCount ? String(index + 1) : undefined}
+                    onClick={() => onGoTo(scene)}
+                  >
+                    <TransitionHeading>
+                      {index < shortcutCount && <Kbd aria-hidden>{index + 1}</Kbd>}
+                      {scene.name}
+                    </TransitionHeading>
+                    {condition && <TransitionCondition>{condition}</TransitionCondition>}
+                    {playedText && (
+                      <TransitionHistory>
+                        <Check aria-hidden />
+                        {playedText}
+                      </TransitionHistory>
+                    )}
+                    {visited.has(scene.id) && (
+                      <span>
+                        <Badge icon={<Check aria-hidden />}>{t`Already played in this session`}</Badge>
+                      </span>
+                    )}
+                  </TransitionButton>
+                </Card>
+              </li>
+            );
+          })}
         </TransitionList>
       ) : (
         hasScene && <ColumnHint>{t`No next scene is planned. Jump to any other scene.`}</ColumnHint>

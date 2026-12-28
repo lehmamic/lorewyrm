@@ -23,4 +23,6 @@ public sealed record ArticleResponse(
     NpcDetailsResponse? Npc,
     bool ViewerCanEdit,
     Instant CreatedAt,
-    Instant? UpdatedAt);
+    Instant? UpdatedAt,
+    Instant? PlayedAt,
+    bool? IsPlayed);

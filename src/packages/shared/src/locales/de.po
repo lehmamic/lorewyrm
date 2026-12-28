@@ -7,6 +7,14 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: de\n"
 
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "(played, {played}/{total})"
+msgstr "(gespielt, {played}/{total})"
+
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "(played)"
+msgstr "(gespielt)"
+
 #. placeholder {0}: book.chapters.length
 #: src/packages/shared/src/books/book-shelf.tsx
 msgid "{0, plural, one {# chapter} other {# chapters}}"
@@ -358,6 +366,14 @@ msgstr "{names} und {others} weitere"
 msgid "{number}/{total}"
 msgstr "{number}/{total}"
 
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "{played} of {total} played"
+msgstr "{played} von {total} gespielt"
+
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "{playedCount} of {sceneCount} played"
+msgstr "{playedCount} von {sceneCount} gespielt"
+
 #: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 msgid "{reached} of {needed} XP"
@@ -423,6 +439,10 @@ msgstr "{taken} von {places}"
 #: src/packages/shared/src/notifications/use-notification-text.ts
 msgid "{title} takes place on {date}"
 msgstr "{title} findet am {date} statt"
+
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "{total, plural, one {{played} of # scene played} other {{played} of # scenes played}}"
+msgstr "{total, plural, one {{played} von # Szene gespielt} other {{played} von # Szenen gespielt}}"
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-list.tsx
@@ -793,10 +813,22 @@ msgstr "Alles ist freiwillig."
 msgid "All scenes"
 msgstr "Alle Szenen"
 
+#: src/packages/shared/src/articles/article-played-control.tsx
+msgid "All scenes of {name} are played."
+msgstr "Alle Szenen von {name} sind gespielt."
+
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "All scenes of this plot have been played."
+msgstr "Alle Szenen dieses Plots sind gespielt."
+
 #: src/packages/shared/src/encounters/encounter-list.tsx
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "All sessions"
 msgstr "Alle Sessions"
+
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "All side plots have been played."
+msgstr "Alle Nebenplots sind gespielt."
 
 #: src/packages/shared/src/print/cards/print-entry-cards.tsx
 msgid "All these entries are locked"
@@ -820,8 +852,8 @@ msgid "Ally"
 msgstr "Verbündet"
 
 #: src/packages/shared/src/session-run/where-to.tsx
-msgid "Already played"
-msgstr "Schon gespielt"
+msgid "Already played in this session"
+msgstr "In dieser Session schon gespielt"
 
 #: src/packages/shared/src/workflows/owned-list.tsx
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
@@ -2369,6 +2401,10 @@ msgstr "Alle Inhaltspakete auf diesem Server. Lege eines still, das andere erset
 msgid "Every licensed book on this server. Open a book to assign it to people."
 msgstr "Alle lizenzierten Bücher auf diesem Server. Öffne ein Buch, um es Personen zuzuweisen."
 
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Every plot has been played."
+msgstr "Alle Plots sind gespielt."
+
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Every time needs a day and a time; monthly times need at least one week."
 msgstr "Jeder Termin braucht Tag und Uhrzeit, monatliche Termine mindestens eine Woche."
@@ -2384,6 +2420,10 @@ msgstr "Alle in dieser Kampagne sehen den Inhalt der Bücher, die du hier freisc
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "Everyone in this campaign sees the content of the books you unlock here. Only administrators assign books to people."
 msgstr "Alle in dieser Kampagne sehen den Inhalt der Bücher, die du hier freischaltest. Nur Administratoren weisen Personen Bücher zu."
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Everything here has been played."
+msgstr "Hier ist alles gespielt."
 
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "Everything on the server. Players see only the free rules and what is unlocked in their campaign."
@@ -2814,7 +2854,7 @@ msgstr "Für Spieler verborgen, bis du ihn freigibst. Andere Spielleitungen lese
 msgid "Hide article from players"
 msgstr "Artikel vor Spielern verbergen"
 
-#: src/packages/shared/src/encounters/encounter-list.tsx
+#: src/packages/shared/src/played/hide-played-switch.tsx
 msgid "Hide played"
 msgstr "Gespielte ausblenden"
 
@@ -3304,6 +3344,11 @@ msgstr "Wird in deinem Lorewyrm-Konto verwaltet."
 msgid "Mark all as read"
 msgstr "Alle als gelesen markieren"
 
+#: src/packages/shared/src/articles/use-article-played-commands.tsx
+msgid "Mark as not played"
+msgstr "Als nicht gespielt markieren"
+
+#: src/packages/shared/src/articles/use-article-played-commands.tsx
 #: src/packages/shared/src/sessions/session-detail.tsx
 msgid "Mark as played"
 msgstr "Als gespielt markieren"
@@ -3311,6 +3356,10 @@ msgstr "Als gespielt markieren"
 #: src/packages/shared/src/character-sheet/widgets/action-texts.tsx
 msgid "Mark of {name}: {label}"
 msgstr "Markierung von {name}: {label}"
+
+#: src/packages/shared/src/articles/article-played-control.tsx
+msgid "Mark plot as played"
+msgstr "Plot als gespielt markieren"
 
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Markdown supported"
@@ -4327,6 +4376,10 @@ msgstr "Nur für dich, unter dem Statblock."
 msgid "Only game masters"
 msgstr "Nur Spielleitung"
 
+#: src/packages/shared/src/articles/article-played-control.tsx
+msgid "Only game masters see this. It changes nothing for the players."
+msgstr "Das sieht nur die Spielleitung. Für Spieler ändert sich nichts."
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Only settings of the chosen rule system are listed."
 msgstr "Nur Settings des gewählten Regelsystems werden angezeigt."
@@ -4791,8 +4844,13 @@ msgstr "Planung"
 msgid "Play in one of your worlds."
 msgstr "Spiele in einer deiner Welten."
 
+#: src/packages/shared/src/articles/article-played-control.tsx
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+#: src/packages/shared/src/articles/scene-graph.tsx
 #: src/packages/shared/src/encounters/encounter-builder.tsx
-#: src/packages/shared/src/encounters/encounter-list.tsx
+#: src/packages/shared/src/played/played-mark.tsx
+#: src/packages/shared/src/session-run/scene-tab.tsx
+#: src/packages/shared/src/sessions/session-scenes.tsx
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "Played"
 msgstr "Gespielt"
@@ -4801,6 +4859,14 @@ msgstr "Gespielt"
 #: src/packages/shared/src/characters/character-facts.tsx
 msgid "Played by {0}"
 msgstr "Gespielt von {0}"
+
+#: src/packages/shared/src/session-run/played-in.tsx
+msgid "Played in"
+msgstr "Gespielt in"
+
+#: src/packages/shared/src/session-run/scene-tab.tsx
+msgid "Played in {titles}"
+msgstr "Gespielt in {titles}"
 
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
@@ -5936,6 +6002,10 @@ msgstr "Alle {count} anzeigen"
 msgid "Show all {count}: {label}"
 msgstr "Alle {count} anzeigen: {label}"
 
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Show all articles"
+msgstr "Alle Artikel anzeigen"
+
 #: src/packages/shared/src/encounters/encounter-list.tsx
 msgid "Show all encounters"
 msgstr "Alle Begegnungen anzeigen"
@@ -5943,6 +6013,18 @@ msgstr "Alle Begegnungen anzeigen"
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "Show all NPCs"
 msgstr "Alle NSCs anzeigen"
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Show all plots"
+msgstr "Alle Plots anzeigen"
+
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "Show all scenes"
+msgstr "Alle Szenen anzeigen"
+
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "Show all side plots"
+msgstr "Alle Nebenplots anzeigen"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "Show everyone"

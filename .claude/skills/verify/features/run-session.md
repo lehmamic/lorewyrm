@@ -17,6 +17,9 @@ reload, and start the session log.
 - `fight-line-up` chooses who takes part before the fight starts, without a change to the encounter.
 - `fight-late` adds combatants to a running fight, gives them an initiative and removes fighters with undo.
 - `fight-end` marks the encounter as played.
+- `scenes-played` marks the scenes of the path when the session counts as played, and `Not played yet` takes that back.
+  The start scene counts until another scene is entered.
+- `played-before` names, while a later session is led, the sessions in which a scene was played.
 
 ## How to get to it (user POV)
 
@@ -32,6 +35,7 @@ reload, and start the session log.
   `This session` or `Always in this scene`.
 - Page of the encounter: `Add a scene` under `Scenes`.
 - Page of the session, region `Session log`, `Write log`.
+- Page of the session: `Mark as played`, `Not played yet`.
 
 ## Driving it with verify.ts
 
@@ -293,6 +297,39 @@ shot log
 graphql { mySessions { title logs { text secret } } }
 answer /"text": "## Scenes\\n\\n- Fog on the pier\\n- The cellar door"/
 answer /"secret": "## Live notes\\n\\nThe miller lied about the keys."/
+```
+
+- **The scenes of a played session are marked,** and a later session says where they were played. The second session is deleted again and the
+  first one is planned again, so that the journeys after this one find what they expect.
+
+```steps gm
+click button "Mark as played"
+see button "Status: Played"
+graphql { myCampaigns { id name articles { articleId name } } }
+keep gpier myCampaigns "The Dimming Lamps" articles "Fog on the pier" articleId
+graphql { node(id: "<gpier>") { ... on Article { isPlayed } } }
+answer /"isPlayed": true/
+click button "New session"
+see h2 "Session 2"
+click link "Run session"
+see h2 "No scene yet"
+click button "Other scene"
+click option /^Fog on the pier/
+see h2 "Fog on the pier"
+see text ="Played in"
+see link ="Session 1"
+text in region "Where to" button /The cellar door/ "Played in Session 1"
+shot played-before
+click link "Back to the session"
+see h2 "Session 2"
+click button "Delete Session 2"
+gone link /Session 2/
+click first link /Session 1/
+see h2 "Session 1"
+click button "Not played yet"
+see button /^Status: Scheduled/
+graphql { node(id: "<gpier>") { ... on Article { isPlayed } } }
+answer /"isPlayed": false/
 ```
 
 - **Choose who fights.** A second encounter has a fixed choice of characters. Nils comes back into the campaign after that, so the choice leaves

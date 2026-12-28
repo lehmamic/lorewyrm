@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Sessions;
@@ -13,6 +14,7 @@ public sealed class SessionEditor(
     SessionAccess access,
     SessionResponses responses,
     SessionNotifier notifier,
+    PlayedScenes playedScenes,
     ICurrentUser currentUser,
     IClock clock)
 {
@@ -80,6 +82,7 @@ public sealed class SessionEditor(
             }
 
             var before = SessionSnapshot.Of(session);
+            var pathBefore = PlayedPath.Of(session);
             change(session, clock.GetCurrentInstant());
 
             try
@@ -91,6 +94,8 @@ public sealed class SessionEditor(
                 continue;
             }
 
+            // The session is saved, so an aborted request must not leave its scenes behind.
+            await playedScenes.SettleAsync(pathBefore, session, CancellationToken.None);
             await notifier.NotifyAsync(before, session, campaign, cancellationToken);
 
             return await responses.CreateAsync(session, campaign, cancellationToken);

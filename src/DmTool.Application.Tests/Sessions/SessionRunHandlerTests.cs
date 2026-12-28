@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
@@ -180,7 +181,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         await StartAsync(encounter.Id);
         _sessions.CompetingChange = stored => stored.EndFight(encounter.Id, WorldFactory.CreatedAt);
 
-        await Assert.ThrowsAsync<Abstractions.Persistence.ConcurrentChangeException>(() => ChangeAsync(encounter.Id));
+        await Assert.ThrowsAsync<ConcurrentChangeException>(() => ChangeAsync(encounter.Id));
     }
 
     [Fact]
@@ -482,6 +483,60 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         Assert.Equal(("Trap", true), (Stored(encounter).Title, Stored(encounter).IsPlayed));
     }
 
+    [Fact]
+    public async Task ReopeningAFightWhileItsEndIsStillBeingSavedLeavesTheEncounterUnmarked()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+
+        await EndAsync(encounter.Id, OverlappedAtUpdate(() => ReopenAsync(encounter.Id)));
+
+        Assert.Null(Fight.EndedAt);
+        Assert.False(Stored(encounter).IsPlayed);
+    }
+
+    [Fact]
+    public async Task EndingAFightAgainWhileItsReopeningIsStillBeingSavedKeepsTheEncounterMarked()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+        await EndAsync(encounter.Id);
+        var firstEnd = Fight.EndedAt;
+        _context.Clock.Advance(Duration.FromMinutes(10));
+
+        await ReopenAsync(encounter.Id, OverlappedAtUpdate(() => EndAsync(encounter.Id)));
+
+        Assert.NotEqual(firstEnd, Fight.EndedAt);
+        Assert.NotNull(Fight.EndedAt);
+        Assert.Equal(Fight.EndedAt, Stored(encounter).PlayedAt);
+    }
+
+    [Fact]
+    public async Task ReopeningAFightBeforeItsEndLoadsTheEncounterLeavesTheEncounterUnmarked()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+
+        await EndAsync(
+            encounter.Id, new OverlappedEncounterRepository(_encounters) { BeforeLoad = () => ReopenAsync(encounter.Id) });
+
+        Assert.Null(Fight.EndedAt);
+        Assert.False(Stored(encounter).IsPlayed);
+    }
+
+    [Fact]
+    public async Task ReopeningTheFightsOfTwoSessionsAtOnceLeavesTheEncounterUnmarked()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+        await EndAsync(encounter.Id);
+        var other = SessionWithEndedFight(encounter, Fight.EndedAt!.Value + Duration.FromHours(1), isDeleted: false);
+
+        await ReopenAsync(encounter.Id, OverlappedAtUpdate(() => ReopenAsync(encounter.Id, sessionId: other)));
+
+        Assert.False(Stored(encounter).IsPlayed);
+    }
+
     private void ReplaceConditions() =>
         _context.Compendium.Seed(new CompendiumEntry(
             CompendiumEntryId.From("dnd-2024:condition:b"),
@@ -496,9 +551,12 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     private IEnumerable<(string EntryId, int Level)> ConditionsOfTheFirst() =>
         Fight.Fighters[0].Conditions.Select(condition => (condition.EntryId.Value, condition.Level));
 
-    private PlayedEncounters PlayedEncounters => new(_encounters, _sessions, _context.Clock);
+    private PlayedEncounters PlayedIn(IEncounterRepository? encounters) =>
+        new(encounters ?? _encounters, _sessions, _context.Clock);
 
-    private void SessionWithEndedFight(Encounter encounter, Instant endedAt, bool isDeleted)
+    private OverlappedEncounterRepository OverlappedAtUpdate(Func<Task> command) => new(_encounters) { BeforeUpdate = command };
+
+    private SessionId SessionWithEndedFight(Encounter encounter, Instant endedAt, bool isDeleted)
     {
         var session = Session.Create(_campaign.Id, "Another session", null, WorldFactory.CreatedAt);
         session.StartFight(encounter.Id, [], WorldFactory.CreatedAt);
@@ -508,7 +566,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
             session.Delete(endedAt);
         }
 
-        _sessions.Seed(session);
+        return _sessions.Seed(session).Id;
     }
 
     private Encounter Stored(Encounter encounter) => _encounters.Stored(encounter.Id.Value);
@@ -636,11 +694,16 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
                         .Select(change ?? (fighter => fighter)),
                 ]));
 
-    private Task<SessionResponse> EndAsync(EncounterId id) =>
-        HandleAsync(new EndSessionFightCommandHandler(Editor, PlayedEncounters, _context.Policy), new EndSessionFightCommand(_session.Id, id));
+    private Task<SessionResponse> EndAsync(EncounterId id, IEncounterRepository? encounters = null) =>
+        HandleAsync(
+            new EndSessionFightCommandHandler(Editor, PlayedIn(encounters), _context.Policy),
+            new EndSessionFightCommand(_session.Id, id));
 
-    private Task<SessionResponse> ReopenAsync(EncounterId id) =>
-        HandleAsync(new ReopenSessionFightCommandHandler(Editor, PlayedEncounters, _context.Policy), new ReopenSessionFightCommand(_session.Id, id));
+    private Task<SessionResponse> ReopenAsync(
+        EncounterId id, IEncounterRepository? encounters = null, SessionId? sessionId = null) =>
+        HandleAsync(
+            new ReopenSessionFightCommandHandler(Editor, PlayedIn(encounters), _context.Policy),
+            new ReopenSessionFightCommand(sessionId ?? _session.Id, id));
 
     private ValueTask<SessionResponse> GetAsync() =>
         new GetSessionQueryHandler(_sessions, new SessionAccess(_context.Campaigns), Responses, _context.Policy)

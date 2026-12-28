@@ -12,33 +12,35 @@ import {
   type PluginPack,
 } from '@lorewyrm/plugin-api';
 
-import type { OptionView } from '../option-view';
+import { joinedConfirm } from '../option-view';
 import { suggestionAction, suggestionApplies } from '../suggestion';
 import { useEntryName } from '../use-entry-name';
 import { useOptionConfirmation } from '../use-option-confirmation';
 import type { WorkflowDraftAction } from '../workflow-draft';
 import { ChoiceActions } from './choice-field.styled';
+import type { NewPicksLimit } from './choice-props';
 
 export type Suggestable = {
   key: string;
   choice: Choice;
   state: ChoiceState | undefined;
   selection: ChoiceSelection | undefined;
+  newPicks?: NewPicksLimit;
 };
 
 type Suggested = Suggestable & { suggested: ChoiceSelection; from: string | undefined };
 
-// One dialog asks for everything a suggestion would choose.
-function confirmOf(items: readonly Suggested[]): OptionView['confirm'] {
-  const [first, ...others] = items.flatMap(({ suggested, selection, state }) => {
-    const chosen = pickedIds(selection);
-    return pickedIds(suggested).flatMap((id) => (chosen.includes(id) ? [] : (state?.options?.[id]?.confirm ?? [])));
-  });
-  if (!first || others.length === 0) {
-    return first;
-  }
-  const description = [first.description, ...others.flatMap(({ title, description }) => [title, description])];
-  return { title: first.title, description: description.filter(Boolean).join(' ') };
+function confirmOf(items: readonly Suggested[]) {
+  return joinedConfirm(
+    items.flatMap(({ suggested, selection, state }) => {
+      const chosen = pickedIds(selection);
+      return pickedIds(suggested).flatMap((id) => (chosen.includes(id) ? [] : state?.options?.[id]?.confirm));
+    }),
+  );
+}
+
+function keepsTo(limit: NewPicksLimit | undefined, suggested: ChoiceSelection): boolean {
+  return !limit || pickedIds(suggested).filter((id) => !limit.former.includes(id)).length <= limit.max;
 }
 
 type SuggestionButtonProps = {
@@ -70,7 +72,9 @@ export function SuggestionButtons({ items, character, pack, dispatch }: Suggesti
   const actions = useRef<HTMLDivElement>(null);
   const offered = items.flatMap((item): Suggested[] => {
     const suggestion = item.state?.suggestion;
-    return suggestion && suggestionApplies(item.choice, suggestion.selection, item.selection)
+    return suggestion &&
+      keepsTo(item.newPicks, suggestion.selection) &&
+      suggestionApplies(item.choice, suggestion.selection, item.selection)
       ? [{ ...item, suggested: suggestion.selection, from: suggestion.from }]
       : [];
   });

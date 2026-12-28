@@ -41,6 +41,16 @@ export function lockedReasonOf(status: OptionStatus): string | undefined {
   return status.kind === 'limited' || status.kind === 'unavailable' ? status.reason : undefined;
 }
 
+// One dialog asks for everything that is chosen at once.
+export function joinedConfirm(confirms: readonly OptionView['confirm'][]): OptionView['confirm'] {
+  const [first, ...others] = confirms.flatMap((confirm) => confirm ?? []);
+  if (!first || others.length === 0) {
+    return first;
+  }
+  const description = [first.description, ...others.flatMap(({ title, description }) => [title, description])];
+  return { title: first.title, description: description.filter(Boolean).join(' ') };
+}
+
 function statusOf(id: string, context: OptionContext, isOwned: boolean): OptionStatus {
   const { state, picked, replaces = [], kept, appLimits = [] } = context;
   const next = [...picked.filter((other) => !replaces.includes(other)), id];

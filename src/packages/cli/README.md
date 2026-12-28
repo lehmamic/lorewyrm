@@ -17,13 +17,18 @@ npx lorewyrm --help
 | `lorewyrm plugin release <folder…>` | Tests and writes the character snapshots of the version in `manifest.json`. Uploads nothing |
 | `lorewyrm plugin dev [folder] [--target local] [--inspect]` | Builds and tests again after every change. With `--target local` it also uploads each green build to the local server, with `--inspect` it writes the report of `inspect` |
 | `lorewyrm plugin preview [folder] [options]` | Shows the [character sheet and the workflows](#preview-the-character-sheet-and-the-workflows) of the plugin in the browser, plays them with a script or writes pictures |
-| `lorewyrm pack validate <folder>` | Checks `pack.json` and `images/` against the schema and the import rules |
+| `lorewyrm pack validate <folder> [--plugin <folder>]` | Checks `pack.json` and `images/` against the schema and the import rules |
 | `lorewyrm pack check-options <folder> --plugin <folder>` | Runs the npm script `check-options` of the plugin with the pack |
 | `lorewyrm inspect <folder\|zip> [options]` | Writes an HTML report of what a plugin or a pack contains and what is missing |
 | `lorewyrm upload <folder\|zip> [--target local\|production] [--dry-run]` | Checks a plugin or a pack and uploads it. `local` is the default target, a dry run writes nothing |
 
 `plugin build` and `pack validate` warn on stderr about entries without a description and about entries without a `summary`, the short text of
 popovers, lists and print. Warnings do not change the exit code.
+
+`plugin build` also warns about an entry type of the plugin's entries, `compendium/` included, that
+[`entryTypes`](https://github.com/lehmamic/lorewyrm/blob/main/src/packages/plugin-api/README.md#names-and-icons-of-entry-types)
+does not name, and about a name or plural that lacks a language of the manifest. A content pack alone cannot know these names, so
+`pack validate` checks them only with `--plugin <folder>`, the source or the built folder of the plugin of its system.
 
 A failed command prints the reason and ends with exit code 1. So does a dry run of a plugin whose [trial migration](#trial-migration) failed.
 

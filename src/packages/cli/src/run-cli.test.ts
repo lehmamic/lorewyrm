@@ -32,6 +32,13 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+const namedTypesOf = (entries: readonly Entry[]) =>
+  [...new Set(entries.map(({ type }) => type))].map((type) => ({
+    type,
+    name: { en: type, de: type },
+    plural: { en: type, de: type },
+  }));
+
 describe('runCli', () => {
   it.each([
     [1, 1],
@@ -134,6 +141,47 @@ describe('runCli', () => {
     expect(printed(log)).toMatch(/is valid\.\nbuilt mausritter /);
   });
 
+  it('warns on build about the types of the entries that the plugin does not name', async () => {
+    const plugin = copyOfMausritter();
+
+    expect(await runCli(['plugin', 'build', plugin])).toBe(0);
+    expect(printed(error)).toMatch(/entry types? (has|have) no name \(.*item/);
+
+    error.mockClear();
+    editJson<PluginPack>(join(plugin, 'pack.json'), (pack) => {
+      pack.entryTypes = namedTypesOf(pack.entries);
+    });
+
+    expect(await runCli(['plugin', 'build', plugin])).toBe(0);
+    expect(printed(error)).not.toContain('entry type');
+  });
+
+  it.each([false, true])('checks the types of a pack against its plugin, built: %s', async (isBuilt) => {
+    const plugin = copyOfMausritter();
+    editJson<PluginPack>(join(plugin, 'pack.json'), (pack) => {
+      pack.entryTypes = [{ type: 'spell', name: { en: 'Spell' }, plural: { en: 'Spells' } }];
+    });
+    if (isBuilt) {
+      expect(await runCli(['plugin', 'build', plugin])).toBe(0);
+    }
+    const folder = isBuilt ? join(plugin, 'dist') : plugin;
+    const pack = writePack([entry('mausritter:weather-sign:halo')], { manifest: { system: 'mausritter' } });
+    error.mockClear();
+
+    expect(await runCli(['pack', 'validate', pack])).toBe(0);
+    expect(printed(error)).toBe('');
+    expect(await runCli(['pack', 'validate', pack, '--plugin', folder])).toBe(0);
+    expect(printed(error)).toContain('1 entry type has no name (weather-sign)');
+    expect(printed(error)).toContain('no name or plural in a language of the plugin (spell: de)');
+  });
+
+  it('refuses the plugin of another system', async () => {
+    const pack = writePack([entry('test:spell:dim')]);
+
+    expect(await runCli(['pack', 'validate', pack, '--plugin', copyOfMausritter()])).toBe(1);
+    expect(printed(error)).toContain('the pack belongs to test, the plugin is mausritter');
+  });
+
   it('warns about entries without texts and still succeeds', async () => {
     const pack = writePack([
       entry('test:spell:dim', { description: undefined }),
@@ -161,11 +209,12 @@ describe('runCli', () => {
     expect(printed(error)).toContain(`Warning: ${ids.length} entries have no summary`);
 
     error.mockClear();
-    editJson<PluginPack>(file, ({ entries }) => {
-      for (const item of entries) {
+    editJson<PluginPack>(file, (pack) => {
+      for (const item of pack.entries) {
         item.description = { en: 'Text.', de: 'Text.' };
         item.summary = { en: 'Short.', de: 'Kurz.' };
       }
+      pack.entryTypes = namedTypesOf(pack.entries);
     });
     expect(await runCli(['plugin', 'build', plugin])).toBe(0);
     expect(error).not.toHaveBeenCalled();

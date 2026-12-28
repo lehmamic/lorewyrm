@@ -88,7 +88,7 @@ export function EntryRowsWidget({ featureOfChoice, ...props }: WidgetProps & { f
       {isRepeated ? <VisuallyHidden>{label}</VisuallyHidden> : <FieldLabel>{label}</FieldLabel>}
       {groupsOfRows().map((group) => (
         <EntryRowGroup key={group.id}>
-          {group.name && <FieldLabel>{group.name}</FieldLabel>}
+          {group.name && group.name !== label && <FieldLabel>{group.name}</FieldLabel>}
           <EntryRowList aria-label={group.name ?? label}>{group.entries.map(row)}</EntryRowList>
         </EntryRowGroup>
       ))}

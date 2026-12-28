@@ -317,6 +317,25 @@ describe('WorkflowPreview', () => {
     expect(within(screen.getByRole('list', { name: 'Other' })).getByText('Map making')).toBeInTheDocument();
   });
 
+  it('heads a group once that is named like its field', async () => {
+    const section: SheetSection = {
+      id: 'known',
+      label: { en: 'Known' },
+      area: 'preview',
+      fields: [{ id: 'crafts', widget: 'entries', bind: 'entries.craft', label: { en: 'Crafts' } }],
+    };
+    const stats = {
+      ...derived.stats,
+      groups: [{ id: 'crafts', label: { en: 'Crafts' } }],
+      entries: [{ id: craft('lockwork'), group: 'crafts' }],
+    };
+
+    renderPreview({ sections: [section], sheet: { ...derived, stats } });
+
+    expect(await screen.findByRole('list', { name: 'Crafts' })).toBeInTheDocument();
+    expect(screen.getAllByText('Crafts')).toHaveLength(1);
+  });
+
   it('says what will appear before anything is chosen', async () => {
     renderPreview({ draft: { ...character, entries: [], choices: {}, additions: [] }, sheet: null });
 

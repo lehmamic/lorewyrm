@@ -1,4 +1,6 @@
+using DmTool.Application.Encounters;
 using DmTool.Application.Sessions.Commands.AddDateProposal;
+using DmTool.Application.Sessions.Commands.AddSessionFighters;
 using DmTool.Application.Sessions.Commands.CancelDatePoll;
 using DmTool.Application.Sessions.Commands.ChangeSessionFight;
 using DmTool.Application.Sessions.Commands.ChangeSessionGuestWorld;
@@ -27,6 +29,7 @@ using DmTool.Application.Sessions.Commands.StartSessionFight;
 using DmTool.Application.Sessions.Commands.VoteOnDate;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Encounters;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Worlds;
@@ -213,9 +216,25 @@ internal static partial class SessionMutations
         [ID("Session")] SessionId id,
         [ID("Encounter")] EncounterId encounterId,
         [DefaultValue("en")] string locale,
+        [GraphQLDescription("Null starts the fight as prepared, or joins who is missing to a running fight.")]
+        FightSelectionData? selection,
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
-        SessionModel.From(await mediator.Send(new StartSessionFightCommand(id, encounterId, locale), cancellationToken));
+        SessionModel.From(await mediator.Send(
+            new StartSessionFightCommand(id, encounterId, locale, selection), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Adds fighters to a running fight. A character or an NPC that was removed comes back.")]
+    public static async Task<SessionModel> AddSessionFightersAsync(
+        [ID("Session")] SessionId id,
+        [ID("Encounter")] EncounterId encounterId,
+        [ID("Character")] IReadOnlyList<CharacterId> characterIds,
+        IReadOnlyList<CombatantData> combatants,
+        [DefaultValue("en")] string locale,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(
+            new AddSessionFightersCommand(id, encounterId, characterIds, combatants, locale), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<SessionModel> ChangeSessionFightAsync(
@@ -223,11 +242,12 @@ internal static partial class SessionMutations
         [ID("Encounter")] EncounterId encounterId,
         int round,
         [ID("Fighter")] FighterId? activeFighterId,
-        IReadOnlyList<FighterData> fighters,
+        [GraphQLDescription("A removed fighter that is listed again comes back.")] IReadOnlyList<FighterData> fighters,
+        [ID("Fighter")] IReadOnlyList<FighterId>? removedFighterIds,
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         SessionModel.From(await mediator.Send(
-            new ChangeSessionFightCommand(id, encounterId, round, activeFighterId, fighters), cancellationToken));
+            new ChangeSessionFightCommand(id, encounterId, round, activeFighterId, fighters, removedFighterIds), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<SessionModel> EndSessionFightAsync(

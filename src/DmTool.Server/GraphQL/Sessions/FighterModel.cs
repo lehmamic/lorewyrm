@@ -1,7 +1,9 @@
 using DmTool.Application.Sessions;
+using DmTool.Domain.Articles;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Encounters;
 using DmTool.Domain.Sessions;
+using DmTool.Domain.Statblocks;
 
 namespace DmTool.Server.GraphQL.Sessions;
 
@@ -22,7 +24,10 @@ public sealed record FighterModel(
     int? MaximumHitPoints,
     int Damage,
     IReadOnlyList<FighterConditionModel> Conditions,
-    bool IsOut)
+    bool IsOut,
+    [property: GraphQLDescription("The compendium entry the fighter comes from.")] string? EntryId,
+    [property: ID("Statblock")] StatblockId? StatblockId,
+    [property: ID("Article")] ArticleId? NpcId)
 {
     public static FighterModel From(FighterResponse fighter) =>
         new(
@@ -39,5 +44,8 @@ public sealed record FighterModel(
             fighter.MaximumHitPoints,
             fighter.Damage,
             [.. fighter.Conditions.Select(condition => new FighterConditionModel(condition.EntryId, condition.Level))],
-            fighter.IsOut);
+            fighter.IsOut,
+            fighter.EntryId,
+            fighter.StatblockId is { } statblockId ? Domain.Statblocks.StatblockId.From(statblockId) : null,
+            fighter.NpcId is { } npcId ? ArticleId.From(npcId) : null);
 }

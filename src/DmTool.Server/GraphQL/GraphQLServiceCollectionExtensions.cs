@@ -7,6 +7,7 @@ using DmTool.Application.Invitations;
 using DmTool.Application.Sessions.Commands.ChangeSessionFight;
 using DmTool.Application.Sessions.Commands.ChangeSessionPath;
 using DmTool.Application.Sessions.Commands.ChangeSessionPrepTasks;
+using DmTool.Application.Sessions.Commands.StartSessionFight;
 using DmTool.Application.Worlds;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
@@ -81,6 +82,22 @@ public static class GraphQLServiceCollectionExtensions
                 descriptor.Field(combatant => combatant.Id).ID("Combatant");
                 descriptor.Field(combatant => combatant.StatblockId).ID("Statblock");
                 descriptor.Field(combatant => combatant.NpcId).ID("Article");
+            })
+            .AddInputObjectType<FightSelectionData>(descriptor =>
+            {
+                descriptor.Name("FightSelectionInput");
+                descriptor.Description("Who takes part in this fight only. Who is not listed follows the encounter.");
+            })
+            .AddInputObjectType<FightCharacterChoiceData>(descriptor =>
+            {
+                descriptor.Name("FightCharacterChoiceInput");
+                descriptor.Field(choice => choice.CharacterId).ID("Character");
+            })
+            .AddInputObjectType<FightCombatantChoiceData>(descriptor =>
+            {
+                descriptor.Name("FightCombatantChoiceInput");
+                descriptor.Field(choice => choice.CombatantId).ID("Combatant");
+                descriptor.Field(choice => choice.Quantity).Description("0 leaves the combatant out.");
             })
             .AddInputObjectType<PrepTaskData>(descriptor =>
             {

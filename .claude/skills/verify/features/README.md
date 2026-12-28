@@ -94,7 +94,7 @@ Not mapped, and why:
 - Menus and notifications of the system: no step reaches them.
 - The other rule systems: D&D is the only one with a plugin of its own. `install-rule-system` proves that another one can be added, and
   `use-sheet-header`,
-  `actions-and-choices`, `rule-plugin-aborts`, `senses-and-proficiencies`, `describe-a-person`, `carry-items`, `use-spells`, `take-notes` and
+  `actions-and-choices`, `rule-plugin-aborts`, `senses-and-proficiencies`, `describe-a-person`, `carry-items`, `use-spells`, `take-notes`,
   `follow-entry-relations` and `name-entry-types` install invented ones with a header, a list of actions, a check that aborts,
   grouped training, details of a person, details of items, tables of spells, groups of notes, relationships between entries or names of entry types.
 - Many MCP tools: the journeys call only some of them. After a change in one, search for its name in this folder. When no journey calls it, drive it

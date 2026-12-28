@@ -34,7 +34,6 @@ export function useEntryTypeLabels() {
     }),
     [t],
   );
-  // Why: the definition is required, so a surface that forgets the plugin's name does not compile.
   const typeLabel = useCallback(
     (type: string, definition: EntryTypeDefinition | null) =>
       definition ? localize(definition.name) : (labels[type]?.one ?? humanize(type)),

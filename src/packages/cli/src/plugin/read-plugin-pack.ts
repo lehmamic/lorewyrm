@@ -22,7 +22,6 @@ export function readPluginPack(directory: string): PluginPack {
   return { ...pack, entries: [...pack.entries, ...generated] };
 }
 
-// Why: a source folder and a built folder both hold manifest.json and pack.json.
 export function readNamedPlugin(directory: string): { manifest: PluginManifest; pack: PluginPack } {
   return { manifest: readJson<PluginManifest>(join(directory, 'manifest.json')), pack: readPluginPack(directory) };
 }

@@ -381,3 +381,82 @@ describe('choices of a replaced entry', () => {
     expect(play({ ...state, shelf }, toA).character.choices).toEqual({});
   });
 });
+
+describe('bought things', () => {
+  const rope = 'demo:gear:rope';
+  const free = { id: rope };
+  const two = { id: rope, as: 'purchased', quantity: 2 };
+  const clay = { id: 'demo:gear:pellets', as: 'purchased', quantity: 40, bundle: 20 };
+  const iron = { id: 'demo:gear:pellets', as: 'purchased', quantity: 10, bundle: 10 };
+  const having = (...entries: WorkflowDraftState['character']['entries']): WorkflowDraftState => ({
+    ...start,
+    character: { ...start.character, entries },
+  });
+  const after = (state: WorkflowDraftState, ...actions: WorkflowDraftAction[]) =>
+    actions.reduce((current, action) => reduceWithEntries(current, action, () => null), state).character.entries;
+
+  it('keeps one element for each entry and bundle, and drops it at 0', () => {
+    const buy = (bundle: number, quantity: number) =>
+      ({ type: 'setPurchase', entryId: clay.id, bundle, quantity }) as const;
+
+    expect(after(having(), buy(20, 20), buy(10, 10), buy(20, 40))).toEqual([clay, iron]);
+    expect(after(having(clay, iron), buy(20, 0))).toEqual([iron]);
+  });
+
+  it('puts what was given back where it was', () => {
+    expect(after(having(iron), { type: 'setPurchase', entryId: clay.id, bundle: 20, quantity: 40, at: 0 })).toEqual([
+      clay,
+      iron,
+    ]);
+  });
+
+  it('adds what comes back to what was bought since', () => {
+    const back = { type: 'addPurchase', entryId: rope, quantity: 2, at: 0 } as const;
+
+    expect(after(having(iron, { ...two, quantity: 5 }), back)).toEqual([iron, { ...two, quantity: 7 }]);
+    expect(after(having(iron), back)).toEqual([two, iron]);
+  });
+
+  it('restores earlier purchases and leaves the other entries alone', () => {
+    expect(after(having(free, iron), { type: 'restorePurchases', purchases: [two, clay] })).toEqual([free, two, clay]);
+  });
+
+  it('keeps a free entry and a bought one of the same id apart', () => {
+    expect(after(having(two), { type: 'toggleEntry', entryId: rope })).toEqual([two, free]);
+    expect(after(having(two, free), { type: 'toggleEntry', entryId: rope })).toEqual([two]);
+    expect(after(having(two, free), { type: 'toggleEquipped', entryId: rope })).toEqual([
+      two,
+      { id: rope, as: 'equipped' },
+    ]);
+    expect(after(having(two, free), { type: 'setPurchase', entryId: rope, quantity: 0 })).toEqual([free]);
+  });
+
+  it('never loses a purchase when an entry is replaced', () => {
+    const selected = { type: 'selectEntry', entryId: 'demo:class:b', replaces: ['demo:class:a', rope] } as const;
+
+    expect(after(having({ id: 'demo:class:a' }, two, free), selected)).toEqual([two, { id: 'demo:class:b' }]);
+    expect(after(having(two), { type: 'selectEntry', entryId: rope, replaces: [] })).toEqual([two, free]);
+  });
+
+  it('keeps the choices of a bought thing when the free one goes', () => {
+    const chosen = having(two, free);
+    const choices = { [`${rope}#knot`]: { options: ['a'] } };
+    const state = { ...chosen, character: { ...chosen.character, choices } };
+    const untick = { type: 'toggleEntry', entryId: rope } as const;
+
+    expect(reduceWithEntries(state, untick, () => null).character.choices).toEqual(choices);
+  });
+
+  it('drops the choices of a bought thing with the last of it', () => {
+    const chosen = having(two, free);
+    const state = {
+      ...chosen,
+      character: { ...chosen.character, choices: { [`${rope}#knot`]: { options: ['a'] } } },
+    };
+    const sell = { type: 'setPurchase', entryId: rope, quantity: 0 } as const;
+
+    expect(reduceWithEntries(state, sell, () => null).character.choices).toEqual(state.character.choices);
+    const gone = { ...state, character: { ...state.character, entries: [two] } };
+    expect(reduceWithEntries(gone, sell, () => null).character.choices).toEqual({});
+  });
+});

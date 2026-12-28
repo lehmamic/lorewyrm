@@ -1,12 +1,16 @@
 import {
   type CharacterDraft,
   chosenOptions,
+  coinsFor,
   definePlugin,
   type Entry,
   type HostApiV1,
   type InventoryItem,
   type OpenChoice,
   openChoices,
+  purchasedRole,
+  type Shop,
+  shopAccount,
 } from '@lorewyrm/plugin-api';
 
 // The kit asks for no tool of its own, the craft of the role already names it.
@@ -65,19 +69,43 @@ function startingKit(character: CharacterDraft, host: HostApiV1): { coins: numbe
   return { coins, items };
 }
 
+function shopOf(coins: number): Shop {
+  return {
+    entries: { types: ['gear', 'tool'] },
+    price: 'cost',
+    bundles: { path: 'packs', count: 'count', price: 'cost', label: 'name' },
+    currencies: [
+      { key: 'mk', label: { en: 'MK', de: 'MK' }, value: 10 },
+      { key: 'kn', label: { en: 'kn', de: 'Kn' }, value: 1 },
+    ],
+    budget: [{ currency: 'mk', amount: coins }],
+  };
+}
+
+function purse(coins: number, character: CharacterDraft, host: HostApiV1): { coins: number; knots: number } {
+  const shop = shopOf(coins);
+  const { left } = shopAccount(shop, character, (id) => host.entries.get<Entry>(id));
+  const held = Object.fromEntries(coinsFor(shop, left).map(({ currency, amount }) => [currency, amount]));
+  return { coins: held.mk ?? 0, knots: held.kn ?? 0 };
+}
+
 export default definePlugin({
   deriveStats(character, host) {
     const { coins, items } = startingKit(character, host);
-    const added = character.entries.filter(({ id }) => id.startsWith('drift-caravan:gear:'));
+    for (const { id, as: role, quantity = 1 } of character.entries) {
+      if (role === purchasedRole || id.startsWith('drift-caravan:gear:')) {
+        items[id] = (items[id] ?? 0) + quantity;
+      }
+    }
     const inventory: Record<string, InventoryItem> =
       character.play?.inventory ??
       Object.fromEntries(
-        [...Object.entries(items), ...added.map(({ id }) => [id, 1] as const)].map(([entry, quantity]) => [
+        Object.entries(items).map(([entry, quantity]) => [
           entry.slice(entry.lastIndexOf(':') + 1),
           { entry, quantity },
         ]),
       );
-    return { values: { ...character.values, coins }, inventory };
+    return { values: { ...character.values, ...purse(coins, character, host) }, inventory };
   },
 
   resolveRoll(request, host) {
@@ -98,7 +126,8 @@ export default definePlugin({
   describeRolls: () => [],
 
   options({ step, character }, host) {
-    return step in stepChoices ? { choices: asked(step, character, host) } : {};
+    const choices = step in stepChoices ? { choices: asked(step, character, host) } : {};
+    return step === 'gear' ? { ...choices, shop: shopOf(startingKit(character, host).coins) } : choices;
   },
 
   validateStep({ step, character }, host) {

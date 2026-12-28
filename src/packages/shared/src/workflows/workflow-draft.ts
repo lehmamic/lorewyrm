@@ -9,6 +9,7 @@ import {
 
 import type { PickMember } from '../features/chosen-lists';
 import { type Choose, restoredFollowUps, splitChoose } from '../features/list-selection';
+import { isPurchase, ownEntries, type Purchase, purchasesOf, quantityOf, withPurchase } from './shop/purchases';
 import { nameStepId } from './visible-steps';
 
 export type StartValues = Record<string, number>;
@@ -37,6 +38,9 @@ export type WorkflowDraftAction =
   | { type: 'selectEntry'; entryId: string; replaces: readonly string[] }
   | { type: 'toggleEntry'; entryId: string }
   | { type: 'toggleEquipped'; entryId: string }
+  | ({ type: 'setPurchase' } & Purchase)
+  | ({ type: 'addPurchase' } & Purchase)
+  | { type: 'restorePurchases'; purchases: readonly CharacterEntry[] }
   | { type: 'setValues'; values: ValueChanges }
   | (Choose & { joined?: JoinedList })
   | { type: 'setDetail'; field: string; text: string }
@@ -97,8 +101,9 @@ function belongsTo(ids: readonly string[]) {
 }
 
 function withoutEntries(state: WorkflowDraftState, ids: readonly string[]): CharacterDraft {
-  const character = withoutChoices(state, belongsTo(ids));
-  return { ...character, entries: character.entries.filter((entry) => !ids.includes(entry.id)) };
+  const entries = state.character.entries.filter((entry) => isPurchase(entry) || !ids.includes(entry.id));
+  const gone = ids.filter((id) => !entries.some((entry) => entry.id === id));
+  return { ...withoutChoices(state, belongsTo(gone)), entries };
 }
 
 function withDetail(character: CharacterDraft, field: string, text: string): CharacterDraft {
@@ -113,7 +118,7 @@ function withEntry(
 ): CharacterDraft {
   return {
     ...character,
-    entries: character.entries.map((entry) => (entry.id === entryId ? change(entry) : entry)),
+    entries: character.entries.map((entry) => (entry.id === entryId && !isPurchase(entry) ? change(entry) : entry)),
   };
 }
 
@@ -144,7 +149,7 @@ export function workflowDraftReducer(state: WorkflowDraftState, action: Workflow
     case 'rename':
       return { ...state, name: action.name };
     case 'selectEntry': {
-      if (character.entries.some((entry) => entry.id === action.entryId)) {
+      if (ownEntries(character).some((entry) => entry.id === action.entryId)) {
         return state;
       }
       const cleared = withoutEntries(state, action.replaces);
@@ -153,7 +158,7 @@ export function workflowDraftReducer(state: WorkflowDraftState, action: Workflow
     case 'toggleEntry':
       return {
         ...state,
-        character: character.entries.some((entry) => entry.id === action.entryId)
+        character: ownEntries(character).some((entry) => entry.id === action.entryId)
           ? withoutEntries(state, [action.entryId])
           : { ...character, entries: [...character.entries, { id: action.entryId }] },
       };
@@ -164,6 +169,18 @@ export function workflowDraftReducer(state: WorkflowDraftState, action: Workflow
           role === equippedRole ? entry : { ...entry, as: equippedRole },
         ),
       };
+    case 'setPurchase':
+      return { ...state, character: { ...character, entries: withPurchase(character.entries, action) } };
+    case 'addPurchase': {
+      const { entryId: id, bundle } = action;
+      const quantity = action.quantity + quantityOf(purchasesOf(character), { id, bundle });
+      return {
+        ...state,
+        character: { ...character, entries: withPurchase(character.entries, { ...action, quantity }) },
+      };
+    }
+    case 'restorePurchases':
+      return { ...state, character: { ...character, entries: [...ownEntries(character), ...action.purchases] } };
     case 'setValues':
       return { ...state, character: { ...character, values: withValues(character.values, action.values) } };
     case 'choose': {

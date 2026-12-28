@@ -21,6 +21,37 @@ describe('NumberInput', () => {
     expect(onValueChange).toHaveBeenCalledWith(10);
   });
 
+  it('keeps a focusable step at its limit reachable, says why and does not step', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <>
+        <NumberInput
+          aria-label="Ropes"
+          decrementLabel="Fewer"
+          incrementLabel="More"
+          value={2}
+          max={2}
+          focusableSteps
+          incrementDescribedBy="why"
+          onValueChange={onValueChange}
+        />
+        <span id="why">No money left</span>
+      </>,
+    );
+    const more = screen.getByRole('button', { name: 'More' });
+
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+
+    expect(more).toHaveFocus();
+    expect(more).toBeEnabled();
+    expect(more).toHaveAttribute('aria-disabled', 'true');
+    expect(more).toHaveAccessibleDescription('No money left');
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it('steps with the arrow keys and clamps at min', async () => {
     renderNumberInput({ defaultValue: 1, min: 0 });
 

@@ -124,8 +124,11 @@ internal static class CharacterState
             throw new InvalidInputException("Earlier choices of a character do not change in this workflow.");
         }
 
+        // Purchases change where there is a shop, CharacterStepCheck judges them when the workflow is finished
         var entries = sent[Entries]!.AsArray();
-        if (start[Entries]!.AsArray().Any(entry => !entries.Any(kept => JsonNode.DeepEquals(entry, kept))))
+        if (start[Entries]!.AsArray()
+            .Where(entry => (string?)entry!["as"] != CharacterShop.PurchasedRole)
+            .Any(entry => !entries.Any(kept => JsonNode.DeepEquals(entry, kept))))
         {
             throw new InvalidInputException("Earlier options of a character stay in this workflow.");
         }

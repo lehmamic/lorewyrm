@@ -23,6 +23,7 @@ import type { StepOptionsState } from '../use-step-options';
 import { SummaryHeader, SummaryLines, SummarySection } from './step-summary.styled';
 import {
   alreadyOwned,
+  boughtNames,
   choiceLines,
   fieldLines,
   ownedNames,
@@ -51,12 +52,14 @@ export function StepSummary({ step, options, context, receivedIds, onChange }: S
   const label = localize(step.label);
   const gains = options.options.gains ?? [];
   const items = step.kind === 'equipment' ? ownedNames(step, context) : [];
+  const bought = step.kind === 'equipment' ? boughtNames(context, options.options.shop) : [];
   const selected = step.kind === 'select-entry' ? ownedNames(step, context) : [];
   const lines: SummaryLine[] = [
     ...choiceLines(step, options, context),
     ...(step.kind === 'values' ? valueLines(step, context) : []),
     ...(step.kind === 'text' ? fieldLines(step, context) : []),
     ...(items.length > 0 ? [{ id: 'items', label: t`More equipment`, text: items }] : []),
+    ...(bought.length > 0 ? [{ id: 'bought', label: t`Bought`, text: bought }] : []),
     ...(gains.length > 0
       ? [
           {

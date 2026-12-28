@@ -960,6 +960,11 @@
         "rating": { "type": "integer" },
         "quantity": { "type": "integer", "minimum": 1 },
         "slot": { "$ref": "#/$defs/Slug" },
+        "bundle": {
+          "description": "Only on a purchase of a shop (as is purchased): bought in bundles of this size, quantity counts the pieces. Since API 1.48.",
+          "type": "integer",
+          "minimum": 1
+        },
         "children": { "type": "array", "items": { "$ref": "#/$defs/CharacterEntry" } }
       }
     },
@@ -1570,7 +1575,88 @@
           "propertyNames": { "$ref": "#/$defs/ChoiceKey" },
           "additionalProperties": { "$ref": "#/$defs/ChoiceState" }
         },
-        "offer": { "$ref": "#/$defs/ChoiceState" }
+        "offer": { "$ref": "#/$defs/ChoiceState" },
+        "shop": { "$ref": "#/$defs/Shop" }
+      }
+    },
+    "Shop": {
+      "description": "What the player can buy with the money of the character. A purchase is an entry of the character with as purchased. Read only in a step of kind equipment, at most one step of a workflow has one. Since API 1.48.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entries", "price", "currencies", "budget"],
+      "properties": {
+        "entries": { "$ref": "#/$defs/EntryFilter" },
+        "price": {
+          "description": "Path in the data of the entry to its price, an object with a number amount and a currency.",
+          "$ref": "#/$defs/DataPath"
+        },
+        "bundles": { "$ref": "#/$defs/ShopBundles" },
+        "currencies": {
+          "description": "The coins, change is given in these. The smallest has the value 1 and every value divides the next larger one.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ShopCurrency" },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "budget": {
+          "description": "The coins the character has to spend. The plugin adds up what the character gained.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ShopBudget" },
+          "maxItems": 100
+        }
+      }
+    },
+    "ShopBundles": {
+      "description": "Offers of an entry that sells in bundles: a list of objects in its data. Since API 1.48.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "count", "price"],
+      "properties": {
+        "path": { "description": "Path in the data of the entry to the list.", "$ref": "#/$defs/DataPath" },
+        "count": {
+          "description": "Key in an object of the list: the number of pieces in the bundle.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "price": {
+          "description": "Key in an object of the list: the price of one bundle.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "label": {
+          "description": "Key in an object of the list: a LocalizedText that tells the bundles of one entry apart.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "ShopCurrency": {
+      "description": "A coin of a shop. Since API 1.48.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "value"],
+      "properties": {
+        "key": { "description": "The currency as prices name it.", "type": "string", "minLength": 1, "maxLength": 64 },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "value": {
+          "description": "Worth in the smallest unit.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        }
+      }
+    },
+    "ShopBudget": {
+      "description": "Coins of one currency that the character has to spend. Since API 1.48.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["currency", "amount"],
+      "properties": {
+        "currency": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "amount": { "type": "integer", "minimum": 0, "maximum": 1000000000 }
       }
     },
     "ChoiceState": {

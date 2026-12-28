@@ -856,6 +856,47 @@ options as cards. The app writes nothing about your rules, it reads the grants o
   `preview` that the workflow names, with the entry that gives it. An item from the `contents` of a pack that your plugin unpacks names the
   pack. For a character that was finished before, the overview lists only what is new.
 
+## Shop in an equipment step
+
+Since API `1.48` the player can spend the money of the character in a step of the kind `equipment`. The hook `options` returns a `shop` for it, at
+most one step of a workflow has one. Name `1.48` in `manifest.json`, an older server refuses the package otherwise:
+
+```json
+{
+  "entries": { "types": ["goods"] },
+  "price": "cost",
+  "bundles": { "path": "packs", "count": "count", "price": "cost", "label": "name" },
+  "currencies": [
+    { "key": "mark", "label": { "en": "M" }, "value": 10 },
+    { "key": "knot", "label": { "en": "kn" }, "value": 1 }
+  ],
+  "budget": [{ "currency": "mark", "amount": 80 }]
+}
+```
+
+- The app shows the shop when `options` returns one and it finds an entry with a price. Without prices there is no shop.
+- An entry is sold when it matches `entries` and has a price `{ amount, currency }` at `price` whose worth is a whole number of at least 0 in the
+  smallest unit, in a currency the shop lists.
+- `bundles` names a list in the data of an entry, such as `[{ "count": 20, "cost": { "amount": 4, "currency": "knot" }, "name": { "en": "Clay" } }]`.
+  Every bundle is an offer of its own beside the price of the entry, `name` tells them apart.
+- `value` is the worth of a coin in the smallest one, which has the value 1. Every value divides the next larger one.
+- `budget` is the purse: add up all coins the character gained, from packages and elsewhere. The player keeps what is left.
+- A purchase is an entry of the character `{ "id": "…", "as": "purchased", "quantity": 40, "bundle": 20 }`. `quantity` counts pieces and is a
+  multiple of `bundle`, which only a bundle has. There is one element per id and bundle. No price is stored.
+- When the workflow is finished, the server checks that every purchase is sold and that the money suffices. An older plugin without a shop behaves
+  as before.
+
+Your plugin has to do the rest:
+
+- Take the money out of the purse and put the purchases into the starting inventory in `deriveStats`. `shopAccount(shop, character, find)` gives
+  what is left in the smallest unit and `coinsFor(shop, left)` the coins: those of the budget stay as far as they fit, the rest is change.
+  `purchasedRole` is the role of a purchase. Count purchases only once, when you also read other entries of the character.
+- Do not offer the same goods for free in `entries` of the step.
+- Offer the shop in every workflow whose step can change the money. Without a shop, purchases cannot change.
+- Decide whether bought armor counts as worn.
+
+The test kit reports a shop that cannot give change, as `shopErrors` does.
+
 ## Notes in groups
 
 Since API `1.34` a player can split the notes of a character by topic. The plugin says which groups there are and what they are called: every group
@@ -1173,6 +1214,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.47.x` describes API `1.47`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.48.x` describes API `1.48`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

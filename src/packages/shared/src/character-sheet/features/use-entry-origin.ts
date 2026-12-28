@@ -49,6 +49,9 @@ export function useEntryOrigins(
     if (origin.kind === 'own') {
       return { kind, entryId: null, from: t`Own choice`, detail: null };
     }
+    if (origin.kind === 'bought') {
+      return { kind, entryId: null, from: t`Bought`, detail: null };
+    }
     if (origin.kind === 'added') {
       return { kind, entryId: null, from: findAddition(entryId)?.origin ?? t`Added`, detail: null };
     }

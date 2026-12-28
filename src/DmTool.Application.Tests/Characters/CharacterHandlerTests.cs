@@ -50,6 +50,12 @@ public sealed class CharacterHandlerTests
         }
         """;
 
+    private const string Shop =
+        """
+        {"shop":{"entries":{"types":["item"]},"price":"cost","currencies":[{"key":"mk","label":{"en":"MK"},"value":1}],
+          "budget":[{"currency":"mk","amount":5}]}}
+        """;
+
     private readonly HandlerContext _context = new();
     private readonly IRuleEngine _engine = Substitute.For<IRuleEngine>();
     private readonly UserId _gameMaster = UserId.New();
@@ -316,6 +322,47 @@ public sealed class CharacterHandlerTests
         Assert.Equal("""{"level-up@2#talent":{"entries":["dnd-2024:feat:alert"]}}""", next.GetProperty("choices").GetRawText());
     }
 
+    [Theory]
+    [InlineData(3)]
+    [InlineData(1)]
+    [InlineData(0)]
+    public async Task ALevelUpWithAShopRaisesAndGivesBackAnEarlierPurchase(int quantity)
+    {
+        Answer(PluginOperation.Options, Shop);
+        var character = await ShopperAsync();
+
+        await SaveAsync(character, "points", await LevelUpWithAsync(character, [.. Robes(quantity), Fighter()]));
+        var finished = await CompleteAsync(character);
+
+        var entries = JsonNode.Parse(finished.State!)!["entries"];
+        Assert.True(JsonNode.DeepEquals(new JsonArray([.. Robes(quantity), Fighter()]), entries), finished.State);
+    }
+
+    [Fact]
+    public async Task ALevelUpWithoutAShopRefusesAChangedPurchaseWhenItIsFinished()
+    {
+        Answer(PluginOperation.Options, Shop);
+        var character = await ShopperAsync();
+        Answer(PluginOperation.Options, "{}");
+        await SaveAsync(character, "points", await LevelUpWithAsync(character, [.. Robes(3), Fighter()]));
+
+        var refused = await Assert.ThrowsAsync<CharacterIncompleteException>(() => CompleteAsync(character));
+
+        Assert.Equal(["Purchases change only where there is a shop, keep them as they were."], refused.Messages);
+    }
+
+    [Fact]
+    public async Task OtherEarlierEntriesStayInALevelUpWithAShop()
+    {
+        Answer(PluginOperation.Options, Shop);
+        var character = await ShopperAsync();
+        var without = await LevelUpWithAsync(character, Robes(2));
+
+        var refused = await Assert.ThrowsAsync<InvalidInputException>(() => SaveAsync(character, "points", without));
+
+        Assert.Equal("Earlier options of a character stay in this workflow.", refused.Message);
+    }
+
     [Fact]
     public async Task OtherWorkflowsNeedAReadyCharacterAndAreNoCreation()
     {
@@ -365,6 +412,33 @@ public sealed class CharacterHandlerTests
         await SaveAsync(character, "review", State(12));
         return await CompleteAsync(character);
     }
+
+    // Has a fighter and two bought robes, and may shop in the creation and in the level up
+    private async Task<CharacterResponse> ShopperAsync()
+    {
+        _context.Has(Plugin("1.0.1", pack: WorkflowPack
+            .Replace("\"select-entry\"", "\"equipment\"", StringComparison.Ordinal)
+            .Replace("\"values\" }", "\"equipment\" }", StringComparison.Ordinal)
+            .Replace("\"en\": \"Robe\" }", "\"en\": \"Robe\" }, \"data\": { \"cost\": { \"amount\": 1, \"currency\": \"mk\" } }", StringComparison.Ordinal)));
+        var character = await StartAsync();
+        var state = JsonNode.Parse(State(12))!;
+        state["entries"] = new JsonArray([.. Robes(2), Fighter()]);
+        await SaveAsync(character, "review", state.ToJsonString());
+        return await CompleteAsync(character);
+    }
+
+    private async Task<string> LevelUpWithAsync(CharacterResponse character, params JsonNode[] entries)
+    {
+        var state = JsonNode.Parse((await StartWorkflowAsync(character, "level-up")).Draft!.State)!;
+        state["entries"] = new JsonArray(entries);
+        return state.ToJsonString();
+    }
+
+    private static JsonNode Fighter() => new JsonObject { ["id"] = "dnd-2024:class:fighter" };
+
+    private static JsonNode[] Robes(int quantity) => quantity == 0
+        ? []
+        : [new JsonObject { ["id"] = "dnd-2024:item:robe", ["as"] = "purchased", ["quantity"] = quantity }];
 
     private async Task LevelUpAsync(CharacterResponse character, string target)
     {

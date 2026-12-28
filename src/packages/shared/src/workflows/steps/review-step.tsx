@@ -11,11 +11,15 @@ import { useFindAddition } from '../../characters/additions-context';
 import { idsWithOrigins } from '../../features/feature-groups';
 import type { OfferedChoice } from '../../features/offered-choices';
 import { useMeasures } from '../../measures/use-measures';
+import { LoadStatus } from '../../rule-engine/rule-entries/load-status';
 import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { startingMoney } from '../equipment-blocks';
 import { characterForWorkflow } from '../local/character-state';
+import { PurchasesNotLoaded } from '../shop/purchases-not-loaded';
+import { moneyText } from '../shop/shop-text';
+import { useShopAccount } from '../shop/use-shop-account';
 import { KeyValues } from '../summary/key-values';
 import { newSince, received } from '../summary/received';
 import { ReceivedSection } from '../summary/received-section';
@@ -55,12 +59,19 @@ export function ReviewStep(props: StepProps) {
   const isNew = ({ key }: OfferedChoice) =>
     String(character.choices[key]?.options) !== String(startChoices[key]?.options);
   const money = startingMoney(offered.filter(isNew), character.choices);
+  const shop = shownSteps.map((shown) => optionsByStep?.[shown.id]?.options.shop).find(Boolean);
+  const { account, status: purchasesStatus, retry } = useShopAccount(shop, pack, character);
+  const moneyLeft =
+    shop && account && (account.budget > 0 || account.spent > 0)
+      ? { amount: moneyText(shop, Math.abs(account.left), localize), isShort: account.left < 0 }
+      : null;
   const receivedIds = new Set(groups.flatMap(({ items }) => items.flatMap(({ entryId }) => entryId ?? [])));
 
   return (
     <>
       {step.values && <KeyValues keys={step.values} character={character} pack={pack} sheet={sheet} />}
-      <ReceivedSection groups={groups} money={money} pack={pack} find={find} />
+      {shop && purchasesStatus === LoadStatus.Failed && <PurchasesNotLoaded onRetry={retry} />}
+      <ReceivedSection groups={groups} money={money} moneyLeft={moneyLeft} pack={pack} find={find} />
       {optionsByStep ? (
         shownSteps.map((shown) => (
           <StepSummary

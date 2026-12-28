@@ -5,6 +5,8 @@ import type { CharacterDraft, FindEntry, StepIssue, Workflow, WorkflowStep } fro
 import { useLocale } from '../i18n/locale-provider';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
+import { purchasesOf } from './shop/purchases';
+import { usePurchaseIssues } from './shop/use-purchase-issues';
 import { useStepInputs } from './step-inputs';
 import type { OptionsByStep } from './summary/use-options-by-step';
 import { choicesOfStep } from './use-step-options';
@@ -18,6 +20,8 @@ export function useStepIssues(
   steps: readonly WorkflowStep[],
   character: CharacterDraft,
   isLeft: (step: WorkflowStep) => boolean,
+  finished: CharacterDraft | null,
+  find: FindEntry,
 ) {
   const host = usePluginHost();
   const { locale } = useLocale();
@@ -26,27 +30,31 @@ export function useStepIssues(
   const [checked, setChecked] = useState<{ issues: IssuesByStep; by: unknown }>({ issues: {}, by: null });
   const key = steps.map(({ id }) => id).join(' ');
   const leftKey = steps.flatMap((step) => (isLeft(step) ? [step.id] : [])).join(' ');
+  const shopIssuesOf = usePurchaseIssues(pluginId, workflow, character, finished, find);
 
   const validate = useCallback(
-    (step: string, isAhead = false) =>
-      host.validateStep(
+    async (step: string, stepIds: readonly string[], isAhead = false) => {
+      const found = await host.validateStep(
         pluginId,
         { workflow: workflow.id, step, character, ...inputs },
         { locale, entries, ...(isAhead && { isAhead }) },
-      ),
-    [character, entries, host, inputs, locale, pluginId, workflow.id],
+      );
+      return [...found, ...(await shopIssuesOf(step, stepIds))];
+    },
+    [character, entries, host, inputs, locale, pluginId, shopIssuesOf, workflow.id],
   );
 
   useEffect(() => {
     let active = true;
     const leftSteps = leftKey.split(' ');
+    const stepIds = key.split(' ').filter(Boolean);
     const checkAll = async () => {
       const found: Record<string, StepIssue[] | undefined> = {};
-      for (const step of key.split(' ').filter(Boolean)) {
+      for (const step of stepIds) {
         if (!active) {
           return;
         }
-        found[step] = await validate(step, !leftSteps.includes(step)).catch(() => undefined);
+        found[step] = await validate(step, stepIds, !leftSteps.includes(step)).catch(() => undefined);
       }
       if (active) {
         setChecked({ issues: found, by: validate });
@@ -62,7 +70,7 @@ export function useStepIssues(
   const check = async (stepIds: readonly string[]): Promise<StepIssue[]> => {
     const found: Record<string, StepIssue[]> = {};
     for (const step of stepIds) {
-      found[step] = await validate(step);
+      found[step] = await validate(step, stepIds);
     }
     setChecked({ issues: found, by: validate });
     return Object.values(found).flat();
@@ -84,6 +92,8 @@ export function emptyStepIds(
       loaded !== undefined &&
       !loaded.hasFailed &&
       !loaded.options.gains?.length &&
+      !loaded.options.shop &&
+      !(step.kind === 'equipment' && purchasesOf(character).length > 0) &&
       choicesOfStep(workflow, step, loaded.options, character, find).length === 0
     );
   };

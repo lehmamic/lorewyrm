@@ -4,6 +4,7 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Characters;
 using DmTool.Application.Characters.Commands.ChangeCharacterChoice;
+using DmTool.Application.Characters.Commands.CompleteCharacterWorkflow;
 using DmTool.Application.Characters.Queries.GetCharacterKeptChoices;
 using DmTool.Application.Authorization;
 using DmTool.Application.Exceptions;
@@ -481,6 +482,61 @@ public sealed class ChangeCharacterChoiceTests
 
         AssertNothingStored(character);
     }
+
+    [Theory]
+    [InlineData(5, true)]
+    [InlineData(6, true)]
+    [InlineData(4, false)]
+    public async Task ARaisedPriceBlocksOnlyAChangeThatTakesMoneyAway(int moneyAfter, bool isAccepted)
+    {
+        _context.Has(Plugin("1.0.1", pack: Declared.Replace("select-entry", "equipment", StringComparison.Ordinal)));
+        Answer(PluginOperation.Options, request => StepOf(request) == "crew" ? ShopWith(MoneyOf(request)) : "{}");
+        var state = JsonNode.Parse(State())!;
+        state["entries"]!.AsArray().Add(JsonNode.Parse($$"""{"id":"{{Marsh}}","as":"purchased"}"""));
+        var character = Finished(state.ToJsonString());
+
+        if (isAccepted)
+        {
+            await ChangeAsync(character, Tongues, Heroned);
+            return;
+        }
+
+        var refused = await Assert.ThrowsAsync<CharacterIncompleteException>(() => ChangeAsync(character, Tongues, Heroned));
+
+        Assert.Equal(["'Marsh' is not sold like this in the shop, remove the purchase."], refused.Messages);
+        AssertNothingStored(character, state.ToJsonString());
+
+        int MoneyOf(JsonElement request) =>
+            request.GetProperty("character").GetProperty("choices").GetProperty(Tongues).GetProperty("entries")[0]
+                .GetString() == Heron
+                ? moneyAfter
+                : 5;
+    }
+
+    [Fact]
+    public async Task AFinishedCharacterCanGiveAllItsPurchasesBackWhereThereIsAShop()
+    {
+        _context.Has(Plugin("1.0.1", pack: Declared.Replace("select-entry", "equipment", StringComparison.Ordinal)));
+        Answer(PluginOperation.Options, request => StepOf(request) == "crew" ? ShopWith(5) : "{}");
+        var state = JsonNode.Parse(State())!;
+        state["entries"]!.AsArray().Add(JsonNode.Parse($$"""{"id":"{{Marsh}}","as":"purchased"}"""));
+        var character = Finished(state.ToJsonString());
+        character.StartWorkflow("create", "crew", State(), WorldFactory.CreatedAt);
+
+        await new CompleteCharacterWorkflowCommandHandler(
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions,
+                _context.CharacterRuleEngine(_engine), _context.CharacterCalculator(_engine), _context.CharacterResponses,
+                _context.Policy, _context.Clock)
+            .Handle(new CompleteCharacterWorkflowCommand(character.Id), Token);
+
+        Assert.Single(JsonNode.Parse(character.State!)!["entries"]!.AsArray());
+    }
+
+    private static string ShopWith(int money) =>
+        $$"""
+        {"shop":{"entries":{"types":["tongue"]},"price":"cost","currencies":[{"key":"mk","label":{"en":"MK"},"value":1}],
+          "budget":[{"currency":"mk","amount":{{money}} }] } }
+        """;
 
     private static string Picked(string option) => $$"""{"options":["{{option}}"]}""";
 

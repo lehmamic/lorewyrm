@@ -1,21 +1,38 @@
 import { useLingui } from '@lingui/react/macro';
-import { useEffect, useRef, useState } from 'react';
+import { List } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
   Breakpoint,
+  Button,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Heading,
+  HeadingSize,
   Spinner,
   Text,
   TextColor,
   TextSize,
 } from '@lorewyrm/design-system';
-import type { CharacterDraft, PluginPack, SheetSection as SheetSectionData } from '@lorewyrm/plugin-api';
+import {
+  type CharacterDraft,
+  type PluginPack,
+  type SheetSection as SheetSectionData,
+  traceEntries,
+} from '@lorewyrm/plugin-api';
 
+import { EntryRowsProvider } from '../character-sheet/entry-rows-context';
+import { type SheetContent, shownEntries, shownFields, usedEntries } from '../character-sheet/sheet-content';
 import { SheetSection } from '../character-sheet/sheet-section';
 import type { CharacterSheetData } from '../character-sheet/use-character-sheet';
+import { DialogDetails } from '../characters/dialog-details';
+import { LoadStatus } from '../rule-engine/rule-entries/load-status';
+import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
+import { useFindEntry } from '../rule-engine/use-find-entry';
 import { PreviewRoot, PreviewSections } from './workflow-preview.styled';
 
 type WorkflowPreviewProps = {
@@ -26,40 +43,59 @@ type WorkflowPreviewProps = {
   sheet: CharacterSheetData | null;
 };
 
+function filledSections(sections: readonly SheetSectionData[], content: SheetContent): SheetSectionData[] {
+  return sections.flatMap((section) => {
+    const fields = shownFields(section.fields, content).filter(
+      (field) => field.widget !== 'entries' || shownEntries(field, content).length > 0,
+    );
+    return fields.length > 0 ? [{ ...section, fields }] : [];
+  });
+}
+
 function PreviewValues({ sections, pack, pluginId, character, sheet: data }: WorkflowPreviewProps) {
   const { t } = useLingui();
+  const find = useFindEntry(pack);
+  const traced = traceEntries(character, find);
+  const status = useLoadRuleEntries([...new Set([...usedEntries(character, data), ...traced.map(({ id }) => id)])]);
+  const shown =
+    data && !data.hasFailed && character.entries.length > 0 ? filledSections(sections, { character, data, find }) : [];
 
-  if (character.entries.length === 0 || data?.hasFailed) {
+  if (data?.hasFailed && character.entries.length > 0) {
     return (
       <Text size={TextSize.Small} color={TextColor.Muted}>
-        {character.entries.length === 0
-          ? t`The values appear here after your first choice.`
-          : t`The values cannot be calculated yet.`}
+        {t`The values cannot be calculated yet.`}
       </Text>
     );
   }
-  if (!data) {
+  if (character.entries.length > 0 && (!data || (shown.length === 0 && status === LoadStatus.Loading))) {
     return <Spinner label={t`Calculating the values`} />;
   }
+  if (!data || shown.length === 0) {
+    return (
+      <Text size={TextSize.Small} color={TextColor.Muted}>
+        {t`What your character has appears here as you choose.`}
+      </Text>
+    );
+  }
   return (
-    <PreviewSections>
-      {sections.map((section) => (
-        <SheetSection
-          key={section.id}
-          section={section}
-          level={3}
-          isDense
-          pack={pack}
-          pluginId={pluginId}
-          character={character}
-          data={data}
-        />
-      ))}
-    </PreviewSections>
+    <EntryRowsProvider value>
+      <PreviewSections>
+        {shown.map((section) => (
+          <SheetSection
+            key={section.id}
+            section={section}
+            level={3}
+            isDense
+            pack={pack}
+            pluginId={pluginId}
+            character={character}
+            data={data}
+          />
+        ))}
+      </PreviewSections>
+    </EntryRowsProvider>
   );
 }
-
-const valuesItem = 'values';
 
 function useIsMainAreaNarrow() {
   const ref = useRef<HTMLElement>(null);
@@ -82,17 +118,37 @@ function useIsMainAreaNarrow() {
 export function WorkflowPreview(props: WorkflowPreviewProps) {
   const { t } = useLingui();
   const { ref, isNarrow } = useIsMainAreaNarrow();
+  const titleId = useId();
+  const title = t`What you already have`;
 
   return (
-    <PreviewRoot ref={ref} aria-label={t`Your character`}>
-      <Accordion key={String(isNarrow)} type="single" collapsible defaultValue={isNarrow ? '' : valuesItem}>
-        <AccordionItem value={valuesItem}>
-          <AccordionTrigger>{t`Your character`}</AccordionTrigger>
-          <AccordionContent>
-            <PreviewValues {...props} />
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
+    <PreviewRoot ref={ref} aria-label={isNarrow ? title : undefined} aria-labelledby={isNarrow ? undefined : titleId}>
+      {isNarrow ? (
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button fullWidth iconStart={<List aria-hidden />}>
+              {title}
+            </Button>
+          </DialogTrigger>
+          <DialogContent closeLabel={t`Close`} aria-describedby={undefined}>
+            <DialogHeader>
+              <DialogTitle>{title}</DialogTitle>
+            </DialogHeader>
+            <DialogDetails>
+              <DialogBody>
+                <PreviewValues {...props} />
+              </DialogBody>
+            </DialogDetails>
+          </DialogContent>
+        </Dialog>
+      ) : (
+        <>
+          <Heading level={2} size={HeadingSize.Small} id={titleId}>
+            {title}
+          </Heading>
+          <PreviewValues {...props} />
+        </>
+      )}
     </PreviewRoot>
   );
 }

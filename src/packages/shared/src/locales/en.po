@@ -736,6 +736,10 @@ msgstr "Add your own item"
 msgid "Add…"
 msgstr "Add…"
 
+#: src/packages/shared/src/character-sheet/features/use-entry-origin.ts
+msgid "Added"
+msgstr "Added"
+
 #: src/packages/shared/src/encounters/add-combatant.tsx
 msgid "Added {addedName}."
 msgstr "Added {addedName}."
@@ -1657,6 +1661,7 @@ msgstr "Click a linked name in a text to see it here."
 #: src/packages/shared/src/side-tools/side-tool-panel.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 #: src/packages/shared/src/studio-download/studio-download-banner.tsx
+#: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Close"
 msgstr "Close"
 
@@ -4726,6 +4731,7 @@ msgctxt "actions"
 msgid "Other"
 msgstr "Other"
 
+#: src/packages/shared/src/character-sheet/widgets/entry-rows-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/entry-table-widget.tsx
 msgctxt "entries"
 msgid "Other"
@@ -4777,6 +4783,10 @@ msgstr "Outdated"
 #: src/packages/shared/src/shell/world-modes.tsx
 msgid "Overview"
 msgstr "Overview"
+
+#: src/packages/shared/src/character-sheet/features/use-entry-origin.ts
+msgid "Own choice"
+msgstr "Own choice"
 
 #: src/packages/shared/src/encounters/use-combatant-kind.ts
 msgid "Own stat block"
@@ -5698,6 +5708,7 @@ msgstr "Rule options"
 msgid "Rule system"
 msgstr "Rule system"
 
+#: src/packages/shared/src/character-sheet/widgets/entry-rows-widget.tsx
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Rules"
 msgstr "Rules"
@@ -6857,10 +6868,6 @@ msgstr "The story so far"
 msgid "The upper book applies. Change the order if you want the other version."
 msgstr "The upper book applies. Change the order if you want the other version."
 
-#: src/packages/shared/src/workflows/workflow-preview.tsx
-msgid "The values appear here after your first choice."
-msgstr "The values appear here after your first choice."
-
 #: src/packages/shared/src/workflows/summary/key-values.tsx
 #: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "The values cannot be calculated yet."
@@ -7558,6 +7565,10 @@ msgstr "What the person is or does, such as harbour master."
 msgid "What was changed since stays as it is and is listed in the run. They are converted again only when another version is installed. This cannot be undone."
 msgstr "What was changed since stays as it is and is listed in the run. They are converted again only when another version is installed. This cannot be undone."
 
+#: src/packages/shared/src/workflows/workflow-preview.tsx
+msgid "What you already have"
+msgstr "What you already have"
+
 #: src/packages/shared/src/pages/characters/character-workflow-page.tsx
 msgid "What you entered is kept."
 msgstr "What you entered is kept."
@@ -7567,6 +7578,10 @@ msgstr "What you entered is kept."
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "What you gain"
 msgstr "What you gain"
+
+#: src/packages/shared/src/workflows/workflow-preview.tsx
+msgid "What your character has appears here as you choose."
+msgstr "What your character has appears here as you choose."
 
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "WhatsApp group"
@@ -7833,7 +7848,6 @@ msgid "You sign in with your Lorewyrm account."
 msgstr "You sign in with your Lorewyrm account."
 
 #: src/packages/shared/src/characters/character-facts.tsx
-#: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Your character"
 msgstr "Your character"
 

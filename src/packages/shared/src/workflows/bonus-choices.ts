@@ -30,7 +30,6 @@ export function baseTargets(choice: Choice): readonly string[] | null {
   }
 }
 
-// Which bonuses of a step are handed out on the tiles of which base choice.
 export function bonusesByBase(
   choices: readonly OpenChoice[],
   hasTiles: (targets: readonly string[]) => boolean,
@@ -69,12 +68,10 @@ export function withBonuses(
     });
 }
 
-// Every choice the player answers there, the bonuses on the tiles too.
 export function askedChoices(choices: readonly ShownChoice[]): OpenChoice[] {
   return choices.flatMap((open) => [open, ...(open.bonuses ?? [])]);
 }
 
-// Whether picking the entry would open a bonus on the targets at the level of the character.
 export function offersBonus(
   entry: Entry,
   character: CharacterDraft,

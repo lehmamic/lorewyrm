@@ -16,7 +16,6 @@ export type StepRow = {
 export type StepRows = {
   rows: StepRow[];
   loose: ShownChoice[];
-  // Whether a choice without a row is the first of the step.
   startsLoose: boolean;
   entryElsewhere: OfferedChoice[];
 };

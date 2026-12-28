@@ -23,7 +23,6 @@ export type ChoiceProps<TType extends Choice['type']> = {
   newPicks?: NewPicksLimit;
   memberKeys?: readonly string[];
   startsOpen?: boolean;
-  // Bonuses of the step that are handed out on the tiles of this choice.
   bonuses?: readonly TileBonus[];
   dispatch: Dispatch<WorkflowDraftAction>;
 };

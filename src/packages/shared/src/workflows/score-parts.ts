@@ -15,7 +15,6 @@ import type { WorkflowDraftAction } from './workflow-draft';
 const amountOn = (character: CharacterDraft, key: string, target: string) =>
   character.choices[key]?.assign?.[target] ?? 0;
 
-// The number the base choice gives a target, without any bonus.
 export function baseScore({ key, choice }: OpenChoice, character: CharacterDraft, target: string): number | undefined {
   if (choice.type === 'budget') {
     const item = choice.items.find((candidate) => candidate.target === target);
@@ -59,7 +58,6 @@ export function staysWithin(
   return max === undefined || (base ?? 0) + sum(others) + amount <= max;
 }
 
-// A bonus on the tiles that a raised base would push past the maximum is taken back.
 export function takenBack(
   action: WorkflowDraftAction,
   baseChoice: OpenChoice,

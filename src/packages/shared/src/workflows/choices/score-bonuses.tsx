@@ -28,7 +28,6 @@ import { ScoreBonusButtons, ScoreBonusOrigin, ScoreBonusRow, ScoreReason } from 
 import type { TileBonus } from './tile-bonus';
 
 export type ScoreBonusContext = {
-  // The choice whose numbers the tiles show.
   base: OpenChoice;
   bonuses: readonly TileBonus[];
   character: CharacterDraft;
@@ -41,7 +40,6 @@ export type ScoreBonusContext = {
 export type ScoreGain = { key: string; origin: string; amount: number };
 
 export type ScoreBonuses = {
-  // What stands above the tiles.
   header: ReactNode;
   baseOf: (target: string, character: CharacterDraft) => number | undefined;
   gainsOf: (target: string, character: CharacterDraft) => ScoreGain[];

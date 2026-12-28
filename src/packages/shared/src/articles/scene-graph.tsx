@@ -109,6 +109,8 @@ export function SceneGraph({
   const trigger = useRef<Element | null>(null);
 
   const { nodes, links, names } = useMemo(() => {
+    const describe = (isPlayed: boolean | null, ...parts: string[]) =>
+      [...parts, ...(isPlayed ? [t`Played`] : [])].join(' · ') || undefined;
     const ids = new Set(scenes.map((scene) => scene.id));
     const external = linkedScenes(articles, sceneLinks, ids);
     const names = new Map([...scenes, ...external].map((scene) => [scene.id, scene.name]));
@@ -117,13 +119,13 @@ export function SceneGraph({
       names,
       links: linksOfScenes(sceneLinks, ids).filter((link) => names.has(link.sourceId) && names.has(link.targetId)),
       nodes: [
-        ...scenes.map((scene) => ({ id: scene.id, label: scene.name })),
+        ...scenes.map((scene) => ({ id: scene.id, label: scene.name, description: describe(scene.isPlayed) })),
         ...external.map((scene) => {
           const plot = plotOfScene(articles, scene.id)?.name;
           return {
             id: scene.id,
             label: scene.name,
-            description: plot ? t`Other plot: ${plot}` : t`Free scene`,
+            description: describe(scene.isPlayed, plot ? t`Other plot: ${plot}` : t`Free scene`),
             tone: FlowGraphNodeTone.External,
           };
         }),

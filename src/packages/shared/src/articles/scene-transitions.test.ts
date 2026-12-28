@@ -21,6 +21,7 @@ const item = (id: string, category: string, parentId: string | null = null, orde
     status: 'DRAFT',
     summary: null,
     isCampaignArticle: true,
+    isPlayed: null,
   }) as ArticleListItem;
 
 const articles = [

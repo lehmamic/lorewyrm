@@ -5,3 +5,17 @@ export const PanelEmpty = styled.p`
   color: var(--muted);
   font-size: var(--font-size-sm);
 `;
+
+export const PanelNoMatch = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+`;
+
+export const PlotCount = styled.span`
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+`;

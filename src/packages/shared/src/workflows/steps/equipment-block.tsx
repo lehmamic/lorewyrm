@@ -57,10 +57,11 @@ function PackageChoice({ asked, title, ...props }: AskingProps & { asked: BlockC
             isPicked: character.choices[open.key]?.options?.includes(option.id) === true,
             offeredKeys,
             character,
+            pack,
             find,
             localize,
             measures,
-            asAlreadyChosen: (label) => t`${label} (as already chosen)`,
+            asChosenElsewhere: (label) => t`${label} (you choose this elsewhere)`,
           }),
         nested,
       }}

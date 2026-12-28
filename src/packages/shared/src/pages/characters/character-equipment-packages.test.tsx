@@ -34,9 +34,10 @@ const caravan = testBundleWithPackEntries('drift-caravan');
 type SetUp = {
   bundle?: PluginBundle;
   hooks?: (plugin: PluginHost) => Partial<Pick<PluginHost, 'options' | 'validateStep'>>;
+  finished?: CharacterDraft;
 };
 
-function setUp(state: CharacterDraft, stepId = 'gear', { bundle = caravan, hooks = () => ({}) }: SetUp = {}) {
+function setUp(state: CharacterDraft, stepId = 'gear', { bundle = caravan, hooks = () => ({}), finished }: SetUp = {}) {
   const rulePlugin = rulePluginFixture(bundle);
   const characters = [
     characterFixture({
@@ -46,6 +47,7 @@ function setUp(state: CharacterDraft, stepId = 'gear', { bundle = caravan, hooks
       assignments: [],
       ruleSystem: { __typename: 'RuleSystem', id: 'drift-caravan', name: 'Drift Caravan' },
       draft: workflowDraftFixture({ stepId, state: JSON.stringify(state) }),
+      state: finished ? JSON.stringify(finished) : null,
     }),
   ];
   const { onMutation, calls } = createCharacterMutations(characters, traveller, rulePlugin);
@@ -120,7 +122,7 @@ describe('Starting packages in the equipment step', () => {
     // The craft already names the tool, so it is not asked a second time.
     await waitFor(() =>
       expect(within(role).getByRole('radio', { name: 'Road package' })).toHaveAccessibleDescription(
-        /^Rope ×2, Awl ?, Tool of your craft \(as already chosen\), 15 MK$/,
+        /^Rope ×2, Awl ?, Tool of your craft \(you choose this elsewhere\), 15 MK$/,
       ),
     );
     expect(screen.queryByRole('group', { name: 'Tool of your craft' })).not.toBeInTheDocument();
@@ -154,6 +156,47 @@ describe('Starting packages in the equipment step', () => {
     );
   });
 
+  it('does not say that a choice is made while it is still open in another step', async () => {
+    const { user } = setUp(traveller);
+    const role = await screen.findByRole('region', { name: 'Drover' });
+    const road = within(role).getByRole('radio', { name: 'Road package' });
+
+    await user.click(road);
+
+    await waitFor(() => expect(road).toHaveAccessibleDescription(/Tool of your craft \(you choose this elsewhere\)/));
+    expect(screen.getByRole('button', { name: /^Role/ })).toHaveTextContent('1 open');
+  });
+
+  it('has no button that nobody sees', async () => {
+    const { user } = setUp(traveller);
+    const home = await screen.findByRole('region', { name: 'Dune camp' });
+    await user.click(bundled(home));
+    const instrument = await within(home).findByRole('group', { name: 'Instrument' });
+
+    expect(within(instrument).getAllByRole('paragraph')[0]).toHaveTextContent('From Dune camp');
+    expect(within(home).getAllByRole('button', { name: 'Dune camp' })).toHaveLength(1);
+  });
+
+  it('writes money with the name that the rule system gives its currency', async () => {
+    const price = {
+      id: 'price',
+      label: { en: 'Price' },
+      path: 'price',
+      format: 'price' as const,
+      currencies: [{ key: 'mk', label: { en: 'marks' } }],
+    };
+    const bundle = { ...caravan, pack: { ...caravan.pack, entryViews: { gear: { facts: [price] } } } };
+    const { user } = setUp(traveller, 'gear', { bundle });
+    const home = await screen.findByRole('region', { name: 'Dune camp' });
+    expect(bundled(home)).toHaveAccessibleDescription(/14 marks$/);
+
+    await user.click(bundled(home));
+
+    expect(await screen.findByText('Starting money: 14 marks')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Review/ }));
+    expect(await screen.findByRole('region', { name: 'Gear' })).toHaveTextContent(/Dune bundle: .*14 marks/);
+  });
+
   it('asks a choice inside a choice of a package', async () => {
     const dye = pick('Dye', [{ id: 'red', label: { en: 'Red' } }]);
     const kit = pick('Kit', [granting('Weaver pack', pick('Cloth', [granting('Silk', dye)]))]);
@@ -178,7 +221,7 @@ describe('Starting packages in the equipment step', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('says only that a choice is already made when the plugin has answered for the picked package', async () => {
+  it('says that a choice is made elsewhere only when the plugin has answered for the picked package', async () => {
     const answered = deferred<void>();
     const { user } = setUp(traveller, 'gear', {
       hooks: ({ options }) => ({
@@ -200,7 +243,7 @@ describe('Starting packages in the equipment step', () => {
     expect(await within(home).findByRole('group', { name: 'Instrument' })).toBeInTheDocument();
   });
 
-  it('does not say that a choice is already made when the plugin fails after the pick', async () => {
+  it('does not say that a choice is made elsewhere when the plugin fails after the pick', async () => {
     const kit = caravan.pack.entries
       .find(({ id }) => id === 'drift-caravan:home:dune')!
       .choices!.find(({ id }) => id === 'kit')!;
@@ -363,4 +406,43 @@ describe('The overview of a creation', () => {
     expect(screen.queryByText('Already yours')).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
+
+  it('lists only what a finished character did not have before', async () => {
+    const ridge = { entries: [{ id: 'drift-caravan:role:drover' }, { id: 'drift-caravan:home:ridge' }] };
+    const before = {
+      'drift-caravan:role:drover#kit': { options: ['b'] },
+      'drift-caravan:home:ridge#kit': { options: ['a'] },
+    };
+    const choices = { ...before, 'drift-caravan:role:drover#kit': { options: ['a'] } };
+    setUp({ ...traveller, ...ridge, choices }, 'review', { finished: { ...traveller, ...ridge, choices: before } });
+
+    const received = await screen.findByRole('region', { name: 'What you receive' });
+    await waitFor(() => expect(received).toHaveTextContent(/Rope ×2\s*from Drover, Ridge village/));
+    expect(received).toHaveTextContent(/Awl\s*from Drover/);
+    expect(received).toHaveTextContent(/Starting money: 15 MK(?! \()/);
+    expect(received).not.toHaveTextContent(/Mallet|Herd sense/);
+  });
+
+  it.each(['equipment', 'text'] as const)(
+    'does not call a step of the kind %s empty when its hook fails',
+    async (kind) => {
+      const workflows = caravan.pack.workflows!.map((workflow) => ({
+        ...workflow,
+        steps: workflow.steps.map((step) =>
+          step.id === 'gear' ? { id: step.id, kind, label: step.label, ...(kind === 'text' && { fields: [] }) } : step,
+        ),
+      }));
+      setUp({ ...traveller, choices: chosen }, 'review', {
+        bundle: { ...caravan, pack: { ...caravan.pack, workflows } },
+        hooks: ({ options }) => ({
+          options: (id, request, more) =>
+            request.step === 'gear' ? Promise.reject(new Error('down')) : options(id, request, more),
+        }),
+      });
+
+      const gear = await screen.findByRole('region', { name: 'Gear' });
+      expect(gear).toHaveTextContent('Not everything here can be shown right now.');
+      expect(gear).not.toHaveTextContent('Nothing chosen');
+    },
+  );
 });

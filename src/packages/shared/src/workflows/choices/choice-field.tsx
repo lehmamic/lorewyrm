@@ -1,6 +1,7 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { type ReactNode, useId } from 'react';
 
+import { VisuallyHidden } from '@lorewyrm/design-system';
 import type {
   CharacterDraft,
   Choice,
@@ -106,13 +107,21 @@ export function ChoiceField({
     <ChoiceRoot aria-describedby={describedBy || undefined}>
       <ChoiceLegend $isHidden={label === title}>{label}</ChoiceLegend>
       {origins ??
-        (owner && origin && origin !== label && (
-          <ChoiceHint $isHidden={origin === title}>
-            <Trans>
-              From <EntryName entryId={owner.id}>{origin}</EntryName>
-            </Trans>
-          </ChoiceHint>
-        ))}
+        (owner &&
+          origin &&
+          origin !== label &&
+          (origin === title ? (
+            // A paragraph, because the flows of the plugin preview read the source from it.
+            <VisuallyHidden asChild>
+              <p>{t`From ${origin}`}</p>
+            </VisuallyHidden>
+          ) : (
+            <ChoiceHint>
+              <Trans>
+                From <EntryName entryId={owner.id}>{origin}</EntryName>
+              </Trans>
+            </ChoiceHint>
+          )))}
       {choice.optional && <ChoiceHint id={optionalId}>{t`Optional`}</ChoiceHint>}
       {explanation && (
         <ChoiceExplanation id={explanationId}>

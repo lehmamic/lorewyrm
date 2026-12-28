@@ -797,10 +797,13 @@ options as cards. The app writes nothing about your rules, it reads the grants o
   The `description` stands behind "More about it", or the `summary` where there is no description.
 - An option that grants only coins shows its own `summary` or `description`.
 - A choice that an option grants is asked inside the card of that option, at any depth. When several options grant it, that is the picked one.
-  When the hook does not offer it although its option is picked, the card says "as already chosen". Leave it out this way when another choice
-  already answers it.
-- Under the packages the app adds up the `currency` grants of the picked options and names what each entry gives.
-- The overview of a workflow lists what the `entries` and `inventory` fields of your sheet show, with the entry that gives it.
+  When the hook does not offer it although its option is picked, the card says "you choose this elsewhere". Leave it out this way when another
+  choice answers it. The app does not know which one, or whether it is made.
+- Under the packages the app adds up the `currency` grants of the picked options and names what each entry gives. A currency has the label that
+  `currencies` of a fact with the format `price` gives it, without one the app shows its id in capitals.
+- The overview of a workflow lists what the `entries` and `inventory` fields of your sheet show, and those of the sections with the area
+  `preview` that the workflow names, with the entry that gives it. An item from the `contents` of a pack that your plugin unpacks names the
+  pack. For a character that was finished before, the overview lists only what is new.
 
 ## Notes in groups
 

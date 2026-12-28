@@ -1,6 +1,6 @@
 import type { Dispatch } from 'react';
 
-import type { PluginPack, StepIssue, StepOptions, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, PluginPack, StepIssue, StepOptions, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
 import type { OfferedChoice } from '../../features/offered-choices';
@@ -25,6 +25,8 @@ export type StepProps = {
   pack: PluginPack;
   pluginId: string;
   sheet: CharacterSheetData | null;
+  // The character as it was before the workflow, null while it is created.
+  finished: CharacterDraft | null;
   openStep: (stepId: string) => void;
   fallenNames?: readonly string[];
   dispatch: Dispatch<WorkflowDraftAction>;

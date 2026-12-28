@@ -35,13 +35,11 @@ export const ChoiceError = styled.p`
   font-size: var(--font-size-sm);
 `;
 
-export const ChoiceHint = styled.p<{ $isHidden?: boolean }>`
+export const ChoiceHint = styled.p`
   margin: 0;
   color: var(--muted);
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
-
-  ${({ $isHidden }) => $isHidden && hidden};
 `;
 
 export const ChoiceColumns = styled.div`

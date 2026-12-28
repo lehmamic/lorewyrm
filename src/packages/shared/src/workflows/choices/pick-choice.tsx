@@ -51,7 +51,7 @@ function useOffer({ choice, pack, pluginId, sheet, packages }: ChoiceProps<'pick
   if (choice.options) {
     const options = choice.options.map((option) => {
       const label = option.label ? measures.text(localize(option.label)) : option.id;
-      const contents = optionContents(option, find, localize);
+      const contents = optionContents(option, { pack, find, localize });
       const isNamedByContents = partsText(contents) === label;
       const [entry, ...others] = contents.filter((part) => part.kind === 'entry');
       const entryId = isNamedByContents && others.length === 0 ? entry?.entryId : undefined;

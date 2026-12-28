@@ -33,7 +33,7 @@ import {
 } from './summary-lines';
 
 const shownTextLines = 3;
-const kindsAskingThePlugin: readonly WorkflowStep['kind'][] = ['select-entry', 'choices', 'equipment'];
+const kindsAskingThePlugin: readonly WorkflowStep['kind'][] = ['select-entry', 'choices', 'equipment', 'text'];
 
 type StepSummaryProps = {
   step: WorkflowStep;

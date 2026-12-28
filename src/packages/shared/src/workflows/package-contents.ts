@@ -1,4 +1,11 @@
-import { type CharacterDraft, choiceKey, type ChoiceOption, type FindEntry, type Grant } from '@lorewyrm/plugin-api';
+import {
+  type CharacterDraft,
+  choiceKey,
+  type ChoiceOption,
+  type FindEntry,
+  type Grant,
+  type PluginPack,
+} from '@lorewyrm/plugin-api';
 
 import { entryPart, joinParts, type TextPart, textPart } from '../links/text-part';
 import type { Measures } from '../measures/use-measures';
@@ -11,10 +18,11 @@ type PackageContext = {
   // Null until the plugin has answered for this character.
   offeredKeys: ReadonlySet<string> | null;
   character: CharacterDraft;
+  pack: PluginPack;
   find: FindEntry;
   localize: Localize;
   measures: Measures;
-  asAlreadyChosen: (label: string) => string;
+  asChosenElsewhere: (label: string) => string;
 };
 
 // A choice inside a package shows its label, then what was picked for it.
@@ -36,8 +44,8 @@ function choiceParts({ choice }: Extract<Grant, { type: 'choice' }>, context: Pa
   if (picked.length > 0) {
     return joinParts(picked);
   }
-  // The plugin does not offer a choice that another one already answers.
-  return [textPart(offeredKeys && !offeredKeys.has(key) ? context.asAlreadyChosen(label) : label)];
+  // The plugin does not offer a choice that another one answers, whether that one is made is unknown here.
+  return [textPart(offeredKeys && !offeredKeys.has(key) ? context.asChosenElsewhere(label) : label)];
 }
 
 export function packageContents({ grants = [] }: ChoiceOption, context: PackageContext): TextPart[] | undefined {
@@ -45,7 +53,7 @@ export function packageContents({ grants = [] }: ChoiceOption, context: PackageC
     return undefined;
   }
   const parts = grants.map((grant) =>
-    grant.type === 'choice' ? choiceParts(grant, context) : grantParts(grant, context.find, context.localize),
+    grant.type === 'choice' ? choiceParts(grant, context) : grantParts(grant, context),
   );
   return joinParts(parts.filter((part) => part.length > 0));
 }

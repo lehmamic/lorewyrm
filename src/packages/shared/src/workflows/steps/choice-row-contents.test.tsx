@@ -171,6 +171,7 @@ function show({
             pack={pack}
             pluginId={pluginId}
             sheet={null}
+            finished={null}
             openStep={openStep}
             dispatch={() => undefined}
           />

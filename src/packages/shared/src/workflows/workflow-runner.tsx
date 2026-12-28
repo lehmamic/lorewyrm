@@ -360,6 +360,7 @@ export function WorkflowRunner({
                   pack={pack}
                   pluginId={pluginId}
                   sheet={sheet}
+                  finished={finished}
                   openStep={moveTo}
                   fallenNames={fallen.filter(({ stepId }) => stepId === step.id).map(({ text }) => text)}
                   dispatch={dispatch}

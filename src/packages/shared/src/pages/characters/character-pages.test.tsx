@@ -1092,8 +1092,9 @@ describe('The review of a workflow', () => {
     expect(await summaryOf('Class')).toHaveTextContent('Fighter');
     expect(await summaryOf('Class')).toHaveTextContent(incomplete);
     expect(await summaryOf('Skills')).toHaveTextContent(incomplete);
-    expect(await summaryOf('Details')).toHaveTextContent('Nothing chosen');
-    expect(await summaryOf('Details')).not.toHaveTextContent(incomplete);
+    // The plugin can ask choices in this step too.
+    expect(await summaryOf('Details')).toHaveTextContent(incomplete);
+    expect(await summaryOf('Details')).not.toHaveTextContent('Nothing chosen');
     expect(await summaryOf('At a glance')).toHaveTextContent('The values cannot be calculated yet.');
   });
 });

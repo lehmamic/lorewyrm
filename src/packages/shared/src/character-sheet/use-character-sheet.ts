@@ -32,7 +32,7 @@ export function needsRolls(sections: readonly SheetSection[]): boolean {
 
 export function useCharacterSheet(
   pluginId: string,
-  character: CharacterDraft,
+  character: CharacterDraft | null,
   withRolls: boolean,
   stored: CharacterSheetData | null = null,
 ): CharacterSheetData | null {
@@ -42,7 +42,7 @@ export function useCharacterSheet(
   const [data, setData] = useState<CharacterSheetData | null>(null);
 
   useEffect(() => {
-    if (stored) {
+    if (stored || !character) {
       return;
     }
     let active = true;
@@ -58,5 +58,5 @@ export function useCharacterSheet(
     };
   }, [character, entries, host, locale, pluginId, stored, withRolls]);
 
-  return stored ?? data;
+  return stored ?? (character && data);
 }

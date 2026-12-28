@@ -174,6 +174,7 @@ function setUp({
         pack={pack}
         pluginId="demo@1.0.0"
         sheet={null}
+        finished={null}
         openStep={openStep}
         dispatch={dispatch}
         fallenNames={fallen.map(({ text }) => text)}

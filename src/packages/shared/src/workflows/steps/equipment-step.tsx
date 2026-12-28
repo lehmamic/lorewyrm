@@ -112,7 +112,7 @@ export function EquipmentStep(props: StepProps) {
         />
       ))}
       <div aria-live="polite">
-        <StartingMoneyLines money={startingMoney(choices, character.choices)} find={find} />
+        <StartingMoneyLines money={startingMoney(choices, character.choices)} pack={pack} find={find} />
       </div>
       <EquipmentSection aria-labelledby={headingId}>
         <Heading level={3} size={HeadingSize.Small} id={headingId}>

@@ -1,4 +1,5 @@
 import type {
+  CharacterDraft,
   DerivedStats,
   FindEntry,
   LocalizedText,
@@ -7,7 +8,7 @@ import type {
   SheetField,
   TracedEntry,
 } from '@lorewyrm/plugin-api';
-import { addedSource, ownedSource } from '@lorewyrm/plugin-api';
+import { addedSource, ownedSource, traceEntries } from '@lorewyrm/plugin-api';
 
 import { ownerOfKey } from './chosen-lists';
 
@@ -47,7 +48,7 @@ export function resourceKeysOf(
 export type Origin =
   { kind: 'entry'; entryId: string; step: ProgressionPoint | null } | { kind: 'added' } | { kind: 'own' };
 
-type RoleFilter = Pick<SheetField, 'roles' | 'exceptRoles'>;
+export type RoleFilter = Pick<SheetField, 'roles' | 'exceptRoles'>;
 
 export type FeatureOfChoice = (key: string) => string | undefined;
 
@@ -80,4 +81,12 @@ export function originsOf(
   }
   const found: Origin[] = [...entries.values(), ...(isAdded ? [{ kind: 'added' } as const] : [])];
   return found.length === 0 && isOwn ? [{ kind: 'own' }] : found;
+}
+
+// Everything the character has, with the entries that its origins name.
+export function idsWithOrigins(character: CharacterDraft, find: FindEntry, featureOfChoice: FeatureOfChoice): string[] {
+  return traceEntries(character, find).flatMap((traced) => [
+    traced.id,
+    ...originsOf(traced, {}, featureOfChoice).flatMap((origin) => (origin.kind === 'entry' ? origin.entryId : [])),
+  ]);
 }

@@ -9,7 +9,8 @@ import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-cont
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useStepInputs } from '../step-inputs';
 import { purchaseIssues } from './purchase-issues';
-import { moneyText } from './shop-text';
+import { purchasesOf } from './purchases';
+import { moneyText, offerName } from './shop-text';
 
 export function usePurchaseIssues(
   pluginId: string,
@@ -31,11 +32,12 @@ export function usePurchaseIssues(
   }, [find]);
 
   return useCallback(
-    (stepId: string) =>
+    (stepId: string, shownStepIds: readonly string[]) =>
       purchaseIssues(
         {
           workflow,
           stepId,
+          shownStepIds,
           character,
           finished,
           shopOf: async (step, of) => {
@@ -53,12 +55,16 @@ export function usePurchaseIssues(
             const amount = moneyText(shop, missing, localize);
             return t`The purchases cost ${amount} more than the money of the character. Give something back.`;
           },
-          notSold: (of, bundle) => {
-            const known = typeof of === 'string' ? of : localize(of);
-            const name = bundle === undefined ? known : `${known}, ${bundle}`;
+          notSold: (entryId, bundle) => {
+            // Also of a locked book, whose entry the rules do not find.
+            const entry = findRef.current(entryId);
+            const name = offerName(entry ? localize(entry.name) : entryId, { bundle }, localize);
             return t`${name} is not sold in this shop. Give it back.`;
           },
-          closed: () => t`There is no shop here, so purchases cannot change. Give back what you bought since.`,
+          closed: () =>
+            purchasesOf(finished).length > 0
+              ? t`There is no shop, so purchases cannot change. Restore the earlier ones.`
+              : t`There is no shop, so nothing can be bought. Give the purchases back.`,
         },
       ),
     [character, entries, finished, host, inputs, locale, localize, pluginId, t, workflow],

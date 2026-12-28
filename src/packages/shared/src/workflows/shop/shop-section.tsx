@@ -2,32 +2,26 @@ import { useLingui } from '@lingui/react/macro';
 import { ChevronDown } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
-import { Alert, Heading, HeadingSize, Tone, VisuallyHidden } from '@lorewyrm/design-system';
-import {
-  type CharacterDraft,
-  type PluginPack,
-  type Shop,
-  shopAccount,
-  shopOffers,
-  type StepIssue,
-} from '@lorewyrm/plugin-api';
+import { Alert, Button, Heading, HeadingSize, Tone, VisuallyHidden } from '@lorewyrm/design-system';
+import { type CharacterDraft, type PluginPack, type Shop, shopOffers, type StepIssue } from '@lorewyrm/plugin-api';
 
 import { useSectionLabel } from '../../compendium/use-section-label';
 import { useUndoToast } from '../../feedback/use-undo-toast';
 import { LoadStatus } from '../../rule-engine/rule-entries/load-status';
-import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
 import { OfferStatus, useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';
+import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { OfferState } from '../offer-state';
 import type { WorkflowDraftAction } from '../workflow-draft';
-import { shopIssuePrefix } from './purchase-issues';
+import { isShopIssue } from './purchase-issues';
 import { type BoughtItem, PurchaseList } from './purchase-list';
-import { purchasesOf, quantityOf } from './purchases';
-import { ShopBody, ShopHeader, ShopMoney, ShopRoot, ShopToggle } from './shop.styled';
+import { purchasesOf, quantityOf, samePurchases } from './purchases';
+import { PurchasesNotLoaded } from './purchases-not-loaded';
+import { PurchaseActions, ShopBody, ShopHeader, ShopMoney, ShopRoot, ShopToggle } from './shop.styled';
 import { ShopCatalogue } from './shop-catalogue';
 import type { ShopItem } from './shop-table';
 import { moneyText, offerName } from './shop-text';
-import { useSoldFind } from './use-sold-find';
+import { useShopAccount } from './use-shop-account';
 
 type ShopSectionProps = {
   shop: Shop | undefined;
@@ -36,14 +30,18 @@ type ShopSectionProps = {
   finished: CharacterDraft | null;
   issues: readonly StepIssue[];
   dispatch: (action: WorkflowDraftAction) => void;
+  // Nothing is left here that could take the focus.
+  onEmptied?: () => void;
 };
 
-export function ShopSection({ shop, pack, character, finished, issues, dispatch }: ShopSectionProps) {
+export function ShopSection(props: ShopSectionProps) {
+  const { shop, pack, character, finished, issues, dispatch, onEmptied } = props;
   const { t } = useLingui();
   const localize = useLocalize();
   const sectionLabel = useSectionLabel(pack.entryTypes);
   const undoToast = useUndoToast();
-  const find = useSoldFind(pack);
+  const find = useFindEntry(pack);
+  const { account, findSold, status, retry } = useShopAccount(shop, pack, character);
   const titleId = useId();
   const moneyId = useId();
   const bodyId = useId();
@@ -53,8 +51,8 @@ export function ShopSection({ shop, pack, character, finished, issues, dispatch 
   const [isOpen, setIsOpen] = useState(false);
   const offered = useOfferedEntries(pack, shop?.entries);
   const purchases = purchasesOf(character);
-  const loaded = useLoadRuleEntries(purchases.map(({ id }) => id));
-  const account = shop && shopAccount(shop, character, find);
+  const earlier = purchasesOf(finished);
+  const canRestore = !shop && earlier.length > 0 && !samePurchases(purchases, earlier);
   const currentId = (id: string) => find(id)?.id ?? id;
   const current = purchases.map((purchase) => ({ ...purchase, id: currentId(purchase.id) }));
 
@@ -76,7 +74,8 @@ export function ShopSection({ shop, pack, character, finished, issues, dispatch 
   const bought: BoughtItem[] = purchases.map((purchase, index) => {
     const { id, bundle, quantity = 1 } = purchase;
     const entry = find(id);
-    const offer = shop && entry ? shopOffers(shop, entry).find((one) => one.bundle === bundle) : undefined;
+    const sold = findSold(id);
+    const offer = shop && sold ? shopOffers(shop, sold).find((one) => one.bundle === bundle) : undefined;
     const name = entry ? localize(entry.name) : id;
     const worth = account?.purchases[index]?.worth ?? null;
     return {
@@ -85,10 +84,8 @@ export function ShopSection({ shop, pack, character, finished, issues, dispatch 
       name: offerName(name, { bundle, label: offer?.label }, localize),
       quantity,
       price: shop && worth !== null ? moneyText(shop, worth, localize) : null,
-      isNotSold: shop !== undefined && loaded === LoadStatus.Ready && worth === null,
+      isNotSold: account !== null && worth === null,
       step: bundle ?? 1,
-      // Without a shop only what was bought since the last workflow can go.
-      keeps: shop ? 0 : quantityOf(purchasesOf(finished), purchase),
     };
   });
 
@@ -101,7 +98,7 @@ export function ShopSection({ shop, pack, character, finished, issues, dispatch 
       const { name } = item;
       undoToast({
         title: t`${name} given back`,
-        onUndo: () => dispatch({ type: 'setPurchase', entryId: id, bundle, quantity: before, at }),
+        onUndo: () => dispatch({ type: 'addPurchase', entryId: id, bundle, quantity: before, at }),
       });
     }
   };
@@ -115,16 +112,21 @@ export function ShopSection({ shop, pack, character, finished, issues, dispatch 
     focusAt.current = null;
     const buttons = [...(rootRef.current?.querySelectorAll<HTMLElement>('[data-give-back]') ?? [])];
     const next = buttons.find((button) => Number(button.dataset.giveBack) >= index) ?? buttons.at(-1);
-    (next ?? toggleRef.current)?.focus();
-  }, [character.entries]);
+    const target = next ?? toggleRef.current;
+    if (target) {
+      target.focus();
+    } else {
+      onEmptied?.();
+    }
+  }, [character.entries, onEmptied]);
 
   const isOffered = shop !== undefined && (items.length > 0 || offered.status === OfferStatus.Failed);
-  if (!isOffered && purchases.length === 0) {
+  if (!isOffered && purchases.length === 0 && !canRestore) {
     return null;
   }
   const money = () => {
     if (!shop || !account) {
-      return '';
+      return status === LoadStatus.Failed ? t`The money left is unknown` : t`Loading the money left`;
     }
     const amount = moneyText(shop, Math.abs(account.left), localize);
     if (account.left < 0) {
@@ -154,7 +156,7 @@ export function ShopSection({ shop, pack, character, finished, issues, dispatch 
             </ShopToggle>
           </Heading>
           {/* Beside the button, its name stays the text on it. */}
-          <ShopMoney id={moneyId} $isShort={account!.left < 0}>
+          <ShopMoney id={moneyId} $isShort={account !== null && account.left < 0}>
             {left}
           </ShopMoney>
           <VisuallyHidden role="status">{left}</VisuallyHidden>
@@ -164,20 +166,23 @@ export function ShopSection({ shop, pack, character, finished, issues, dispatch 
           {title}
         </Heading>
       )}
-      {issues
-        .filter(({ code }) => code.startsWith(shopIssuePrefix))
-        .map(({ code, message }) => (
-          <Alert key={code} tone={Tone.Warning} title={message} />
-        ))}
+      {issues.filter(isShopIssue).map(({ code, message }) => (
+        <Alert key={code} tone={Tone.Warning} title={message} />
+      ))}
+      {shop && status === LoadStatus.Failed && <PurchasesNotLoaded onRetry={retry} />}
       {shop && (
         <ShopBody id={bodyId} hidden={!isOpen}>
-          {isOpen && (
-            <OfferState status={offered.status} isEmpty={items.length === 0} onRetry={offered.retry}>
+          {isOpen && status !== LoadStatus.Failed && (
+            <OfferState
+              status={account ? offered.status : OfferStatus.Loading}
+              isEmpty={items.length === 0}
+              onRetry={offered.retry}
+            >
               <ShopCatalogue
                 shop={shop}
                 pack={pack}
                 items={items}
-                left={account!.left}
+                left={account?.left ?? 0}
                 onChange={({ entry, offer }, quantity) => {
                   const known = purchases.find((one) => currentId(one.id) === entry.id && one.bundle === offer.bundle);
                   dispatch({ type: 'setPurchase', entryId: known?.id ?? entry.id, bundle: offer.bundle, quantity });
@@ -187,7 +192,19 @@ export function ShopSection({ shop, pack, character, finished, issues, dispatch 
           )}
         </ShopBody>
       )}
-      <PurchaseList items={bought} onGiveBack={giveBack} />
+      <PurchaseList items={bought} canGiveBack={shop !== undefined || earlier.length === 0} onGiveBack={giveBack} />
+      {canRestore && (
+        <PurchaseActions>
+          <Button
+            onClick={() => {
+              focusAt.current = 0;
+              dispatch({ type: 'restorePurchases', purchases: earlier });
+            }}
+          >
+            {t`Restore the earlier purchases`}
+          </Button>
+        </PurchaseActions>
+      )}
     </ShopRoot>
   );
 }

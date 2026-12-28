@@ -1,53 +1,56 @@
 import {
   type CharacterDraft,
   type FindEntry,
-  type LocalizedText,
   type Shop,
   shopAccount,
   type StepIssue,
   type Workflow,
-  type WorkflowStep,
 } from '@lorewyrm/plugin-api';
 
 import { purchasesOf, samePurchases } from './purchases';
 
-export const shopIssuePrefix = 'shop-';
+const shopIssuePrefix = 'shop-';
+
+// Shown by the shop section of the step, not in the notice of the step.
+export const isShopIssue = ({ code }: StepIssue) => code.startsWith(shopIssuePrefix);
 
 export type ShopIssueTexts = {
   short: (shop: Shop, missing: number) => string;
-  notSold: (name: LocalizedText | string, bundle: number | undefined) => string;
+  notSold: (entryId: string, bundle: number | undefined) => string;
   closed: () => string;
 };
 
 type Checked = {
   workflow: Pick<Workflow, 'steps'>;
   stepId: string;
+  shownStepIds: readonly string[];
   character: CharacterDraft;
   finished: CharacterDraft | null;
   shopOf: (stepId: string, character: CharacterDraft) => Promise<Shop | undefined>;
   resolve: (ids: string[]) => Promise<FindEntry>;
 };
 
-const isEquipment = ({ kind }: WorkflowStep) => kind === 'equipment';
-
 // As the server judges purchases when the workflow is finished.
 export async function purchaseIssues(
-  { workflow, stepId, character, finished, shopOf, resolve }: Checked,
+  { workflow, stepId, shownStepIds, character, finished, shopOf, resolve }: Checked,
   texts: ShopIssueTexts,
 ): Promise<StepIssue[]> {
-  const equipmentSteps = workflow.steps.filter(isEquipment);
   const purchases = purchasesOf(character);
   const isUnchanged = samePurchases(purchases, purchasesOf(finished));
-  if (!equipmentSteps.some(({ id }) => id === stepId) || (purchases.length === 0 && isUnchanged)) {
+  if (purchases.length === 0 && isUnchanged) {
     return [];
   }
 
-  const shop = await shopOf(stepId, character);
+  const equipmentIds = workflow.steps
+    .filter(({ id, kind }) => kind === 'equipment' && shownStepIds.includes(id))
+    .map(({ id }) => id);
+  const shop = equipmentIds.includes(stepId) ? await shopOf(stepId, character) : undefined;
   if (!shop) {
-    if (isUnchanged || equipmentSteps[0]!.id !== stepId) {
+    // Without an equipment step the last step names the problem, usually the overview.
+    if (isUnchanged || stepId !== (equipmentIds[0] ?? shownStepIds.at(-1))) {
       return [];
     }
-    const others = await Promise.all(equipmentSteps.slice(1).map(({ id }) => shopOf(id, character)));
+    const others = await Promise.all(equipmentIds.slice(1).map((id) => shopOf(id, character)));
     return others.some(Boolean) ? [] : [{ code: `${shopIssuePrefix}closed`, message: texts.closed() }];
   }
 
@@ -65,7 +68,7 @@ export async function purchaseIssues(
     .filter(({ worth }) => worth === null)
     .map(({ entry: { id, bundle } }) => ({
       code: `${shopIssuePrefix}not-sold:${id}:${bundle ?? ''}`,
-      message: texts.notSold(find(id)?.name ?? id, bundle),
+      message: texts.notSold(id, bundle),
     }));
   const short =
     account.left < 0 ? [{ code: `${shopIssuePrefix}money`, message: texts.short(shop, -account.left) }] : [];

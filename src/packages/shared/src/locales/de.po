@@ -1653,6 +1653,7 @@ msgstr "Prüfe deine Verbindung und lade die Seite neu."
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
+#: src/packages/shared/src/workflows/shop/purchases-not-loaded.tsx
 msgid "Check your connection and try again."
 msgstr "Prüfe deine Verbindung und versuche es noch einmal."
 
@@ -3606,6 +3607,10 @@ msgstr "Wird geladen"
 #: src/packages/shared/src/print/sheet/print-character-sheet.tsx
 msgid "Loading the character sheet"
 msgstr "Der Charakterbogen wird geladen"
+
+#: src/packages/shared/src/workflows/shop/shop-section.tsx
+msgid "Loading the money left"
+msgstr "Das übrige Geld wird geladen"
 
 #: src/packages/shared/src/workflows/offer-state.tsx
 msgid "Loading the options"
@@ -5977,6 +5982,10 @@ msgstr "Wiederherstellen"
 msgid "Restore {packId}"
 msgstr "{packId} wiederherstellen"
 
+#: src/packages/shared/src/workflows/shop/shop-section.tsx
+msgid "Restore the earlier purchases"
+msgstr "Frühere Einkäufe wiederherstellen"
+
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
 msgid "Result"
@@ -7254,6 +7263,10 @@ msgstr "Der Link ist vielleicht veraltet oder falsch geschrieben."
 msgid "The list could not be loaded. Reload the page to try again."
 msgstr "Die Liste konnte nicht geladen werden. Lade die Seite neu, um es nochmals zu versuchen."
 
+#: src/packages/shared/src/workflows/shop/shop-section.tsx
+msgid "The money left is unknown"
+msgstr "Das übrige Geld ist nicht bekannt"
+
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "The newest book applies first again"
 msgstr "Das neueste Buch gilt wieder zuerst"
@@ -7306,6 +7319,10 @@ msgstr "Die Spieler stimmen über diese Termine ab und können eigene vorschlage
 #: src/packages/shared/src/workflows/shop/use-purchase-issues.ts
 msgid "The purchases cost {amount} more than the money of the character. Give something back."
 msgstr "Die Einkäufe kosten {amount} mehr, als der Charakter Geld hat. Gib etwas zurück."
+
+#: src/packages/shared/src/workflows/shop/purchases-not-loaded.tsx
+msgid "The purchases could not be loaded"
+msgstr "Die Einkäufe konnten nicht geladen werden"
 
 #: src/packages/shared/src/pages/admin/administrator-area.tsx
 msgid "The role \"administrator\" is given in Keycloak, not here. It applies after you sign out and in again."
@@ -7488,8 +7505,12 @@ msgid "There is no rating for this encounter."
 msgstr "Für diese Begegnung gibt es keine Bewertung."
 
 #: src/packages/shared/src/workflows/shop/use-purchase-issues.ts
-msgid "There is no shop here, so purchases cannot change. Give back what you bought since."
-msgstr "Hier gibt es keinen Laden, Einkäufe lassen sich nicht ändern. Gib zurück, was du seither gekauft hast."
+msgid "There is no shop, so nothing can be bought. Give the purchases back."
+msgstr "Es gibt keinen Laden, du kannst nichts kaufen. Gib die Einkäufe zurück."
+
+#: src/packages/shared/src/workflows/shop/use-purchase-issues.ts
+msgid "There is no shop, so purchases cannot change. Restore the earlier ones."
+msgstr "Es gibt keinen Laden, Einkäufe lassen sich nicht ändern. Stelle die früheren wieder her."
 
 #: src/packages/shared/src/workflows/offer-state.tsx
 #: src/packages/shared/src/workflows/steps/choices-step.tsx
@@ -7858,6 +7879,7 @@ msgstr "Übergang entfernt"
 #: src/packages/shared/src/rule-engine/rules-load-error.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
+#: src/packages/shared/src/workflows/shop/purchases-not-loaded.tsx
 msgid "Try again"
 msgstr "Erneut versuchen"
 

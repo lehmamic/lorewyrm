@@ -10,6 +10,7 @@ bought until it is given back. A rule system offers the shop, the invented `drif
 - `shop-limit` keeps the button for more focusable when the money does not reach, and says what is missing.
 - `shop-bought` lists what was bought below, also while the shop is closed, and gives it back with undo.
 - `shop-too-little` keeps the purchases when another package leaves too little money, says how much and blocks finishing.
+- `shop-gone` names purchases on the overview when no equipment step is left, and gives them back there.
 - `shop-sheet` puts the purchases and the money that is left on the sheet.
 - `shop-narrow` stacks the rows on a phone: name, one value, price and buttons.
 
@@ -173,4 +174,5 @@ answer /"Mira Salt",\s+"draft": null/
 
 ## Gotchas
 
-- Not driven: a purchase that is not sold any more and a level up, the unit tests of `workflows/shop` hold them.
+- Not driven: a purchase that is not sold any more, `shop-gone`, entries that fail to load and a level up. The unit tests of `workflows/shop` and
+  `CharacterHandlerTests` hold them.

@@ -14,17 +14,17 @@ export type BoughtItem = {
   quantity: number;
   price: string | null;
   isNotSold: boolean;
-  // How many pieces one step gives back, and down to how many.
+  // How many pieces one step gives back.
   step: number;
-  keeps: number;
 };
 
 type PurchaseListProps = {
   items: readonly BoughtItem[];
+  canGiveBack: boolean;
   onGiveBack: (item: BoughtItem, index: number, quantity: number) => void;
 };
 
-export function PurchaseList({ items, onGiveBack }: PurchaseListProps) {
+export function PurchaseList({ items, canGiveBack, onGiveBack }: PurchaseListProps) {
   const { t } = useLingui();
   const headingId = useId();
 
@@ -38,8 +38,8 @@ export function PurchaseList({ items, onGiveBack }: PurchaseListProps) {
       </Heading>
       <PurchaseEntries aria-labelledby={headingId}>
         {items.map((item, index) => {
-          const { key, entryId, name, quantity, price, isNotSold, step, keeps } = item;
-          const isStepped = !isNotSold && quantity - step > keeps;
+          const { key, entryId, name, quantity, price, isNotSold, step } = item;
+          const isStepped = !isNotSold && quantity > step;
           return (
             <PurchaseItem key={key}>
               <PurchaseName>
@@ -48,7 +48,7 @@ export function PurchaseList({ items, onGiveBack }: PurchaseListProps) {
                 {isNotSold && <Badge tone={Tone.Danger}>{t`Not sold`}</Badge>}
               </PurchaseName>
               <span>{price}</span>
-              {quantity > keeps && (
+              {canGiveBack && (
                 <PurchaseActions>
                   {isStepped && (
                     <Button
@@ -68,7 +68,7 @@ export function PurchaseList({ items, onGiveBack }: PurchaseListProps) {
                     iconStart={<Undo2 aria-hidden />}
                     data-give-back={index}
                     aria-label={t`Give back ${name}`}
-                    onClick={() => onGiveBack(item, index, keeps)}
+                    onClick={() => onGiveBack(item, index, 0)}
                   >
                     {t`Give back`}
                   </Button>

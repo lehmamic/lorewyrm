@@ -40,7 +40,7 @@ const workflow: Pick<Workflow, 'steps'> = {
 
 const texts = {
   short: (_: Shop, missing: number) => `short ${missing}`,
-  notSold: (name: unknown) => `not sold ${JSON.stringify(name)}`,
+  notSold: (id: string) => `not sold ${id}`,
   closed: () => 'closed',
 };
 
@@ -48,15 +48,23 @@ type Asked = {
   now: CharacterDraft;
   finished?: CharacterDraft | null;
   step?: string;
+  shown?: string[];
   // The money of the shop in the step 'trade' for this character, none where there is no shop.
   money?: (of: CharacterDraft) => number | null;
 };
 
-async function issuesOf({ now, finished = null, step = 'trade', money = () => 12 }: Asked) {
+async function issuesOf({
+  now,
+  finished = null,
+  step = 'trade',
+  shown = ['pack', 'trade', 'notes'],
+  money = () => 12,
+}: Asked) {
   const issues = await purchaseIssues(
     {
       workflow,
       stepId: step,
+      shownStepIds: shown,
       character: now,
       finished,
       shopOf: (of, owner) => {
@@ -74,7 +82,15 @@ describe('the problems of purchases', () => {
   it('has none without purchases and does not ask the plugin', async () => {
     const shopOf = vi.fn();
     const issues = await purchaseIssues(
-      { workflow, stepId: 'trade', character: character([]), finished: null, shopOf, resolve: vi.fn() },
+      {
+        workflow,
+        stepId: 'trade',
+        shownStepIds: ['trade'],
+        character: character([]),
+        finished: null,
+        shopOf,
+        resolve: vi.fn(),
+      },
       texts,
     );
 
@@ -113,6 +129,25 @@ describe('the problems of purchases', () => {
     await expect(issuesOf({ now: character([ropes(2)]), finished, money, step: 'pack' })).resolves.toEqual(['closed']);
     await expect(issuesOf({ now: character([ropes(2)]), finished, money })).resolves.toEqual([]);
     await expect(issuesOf({ now: character([ropes(2)]), finished, step: 'pack' })).resolves.toEqual([]);
+  });
+
+  it('leaves the shop of a hidden step out and names it in the first one that is shown', async () => {
+    const money = (of: CharacterDraft) => (of.level === 1 ? 12 : null);
+    const now = character([ropes(2)]);
+
+    await expect(issuesOf({ now, money, step: 'pack', shown: ['pack', 'notes'] })).resolves.toEqual(['closed']);
+    await expect(issuesOf({ now, money, step: 'notes', shown: ['pack', 'notes'] })).resolves.toEqual([]);
+  });
+
+  it('names purchases without any equipment step in the last step', async () => {
+    const now = character([ropes(2)]);
+
+    await expect(issuesOf({ now, step: 'notes', shown: ['name', 'notes'] })).resolves.toEqual(['closed']);
+    await expect(issuesOf({ now, step: 'name', shown: ['name', 'notes'] })).resolves.toEqual([]);
+    await expect(issuesOf({ now, finished: now, step: 'notes', shown: ['notes'] })).resolves.toEqual([]);
+    await expect(issuesOf({ now: character([]), finished: now, step: 'notes', shown: ['notes'] })).resolves.toEqual([
+      'closed',
+    ]);
   });
 
   it('says nothing in a step of another kind', async () => {

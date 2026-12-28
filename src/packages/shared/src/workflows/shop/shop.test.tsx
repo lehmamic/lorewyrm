@@ -2,9 +2,14 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { CharacterDraft, CharacterEntry, PluginBundle } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, CharacterEntry, PluginBundle, Shop, Workflow } from '@lorewyrm/plugin-api';
 
+import type { PluginHost } from '../../rule-engine/plugin-host';
 import { PluginHostProvider } from '../../rule-engine/plugin-host-context';
+import { createRuleEntries, type RuleEntries } from '../../rule-engine/rule-entries/create-rule-entries';
+import { RuleEntriesContext } from '../../rule-engine/rule-entries/rule-entries-context';
+import { deferred } from '../../test/deferred';
+import { findUndoButton } from '../../test/find-undo-button';
 import { Providers } from '../../test/render-app';
 import { createTestPluginHost, testBundle } from '../../test/test-plugin-host';
 import { WorkflowRunner } from '../workflow-runner';
@@ -40,6 +45,8 @@ type ShownShop = {
   workflow?: string;
   step?: string;
   from?: PluginBundle;
+  host?: Partial<PluginHost>;
+  entries?: RuleEntries | null;
 };
 
 function renderShop({
@@ -48,29 +55,38 @@ function renderShop({
   workflow = 'create',
   step = 'gear',
   from = bundle,
+  host: overrides,
+  entries = null,
 }: ShownShop = {}) {
-  const host = createTestPluginHost([from]);
+  const host = createTestPluginHost([from], overrides);
   const complete = vi.fn(() => Promise.resolve());
   const saveDraft = vi.fn((_: { state: string }) => Promise.resolve());
   render(
     <Providers>
       <PluginHostProvider createPluginHost={() => host}>
-        <WorkflowRunner
-          saving={{ saveDraft, complete, autosaveDelay: 0 }}
-          workflow={from.pack.workflows!.find((one) => one.id === workflow)!}
-          pack={from.pack}
-          pluginId={`${from.manifest.id}@${from.manifest.version}`}
-          name="Ada"
-          savedStepId={step}
-          character={character}
-          finished={finished}
-        />
+        <RuleEntriesContext value={entries}>
+          <WorkflowRunner
+            saving={{ saveDraft, complete, autosaveDelay: 0 }}
+            workflow={from.pack.workflows!.find((one) => one.id === workflow)!}
+            pack={from.pack}
+            pluginId={`${from.manifest.id}@${from.manifest.version}`}
+            name="Ada"
+            savedStepId={step}
+            character={character}
+            finished={finished}
+          />
+        </RuleEntriesContext>
       </PluginHostProvider>
     </Providers>,
   );
   const saved = () => (JSON.parse(saveDraft.mock.calls.at(-1)![0].state) as CharacterDraft).entries;
   const purchases = () => saved().filter((entry) => entry.as === 'purchased');
   return { user: userEvent.setup(), complete, saved, purchases };
+}
+
+function withSteps(change: (steps: Workflow['steps']) => Workflow['steps']): PluginBundle {
+  const workflows = bundle.pack.workflows!.map((one) => ({ ...one, steps: change(one.steps) }));
+  return { ...bundle, pack: { ...bundle.pack, workflows } };
 }
 
 const toggle = () => screen.findByRole('button', { name: 'Shopping' });
@@ -266,14 +282,68 @@ describe('shopping in an equipment step', () => {
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
   });
 
+  it('ticks nothing in the free list for what was bought', async () => {
+    const earlier = drover([bought('gear:rope', 2)]);
+    renderShop({ character: earlier, finished: earlier, workflow: 'level-up', step: 'pack' });
+
+    expect(await screen.findByRole('checkbox', { name: 'Rope' })).not.toBeChecked();
+    expect(screen.queryByRole('checkbox', { name: 'Rope: equipped' })).not.toBeInTheDocument();
+  });
+
+  it('does not list what was bought where the step does not offer it', async () => {
+    const earlier = drover([bought('gear:rope', 2), { id: id('gear:whistle') }]);
+    const options = () => Promise.resolve({ entries: [] });
+    renderShop({ character: earlier, finished: earlier, workflow: 'level-up', step: 'pack', host: { options } });
+
+    expect(await screen.findByRole('checkbox', { name: 'Whistle' })).toBeChecked();
+    expect(screen.queryByRole('checkbox', { name: 'Rope' })).not.toBeInTheDocument();
+  });
+
+  it('adds what undo brings back to what was bought since', async () => {
+    const shown = await openShop(renderShop({ character: drover([bought('gear:rope', 2)]) }));
+
+    await shown.user.click(boughtList().getByRole('button', { name: 'Give back Rope' }));
+    for (let count = 0; count < 5; count++) {
+      await shown.user.click(button('Add Rope'));
+    }
+    await shown.user.click(await findUndoButton((await screen.findByText('Rope given back')).closest('li')!));
+
+    await waitFor(() => expect(shown.purchases()).toEqual([bought('gear:rope', 7)]));
+  });
+
+  it('names a problem once in the step, and counts it in the stepper', async () => {
+    const shown = renderShop({ character: drover([bought('tool:loom', 6)]) });
+    const message = /^The purchases cost 20 MK more/;
+    await screen.findByText(message);
+
+    await shown.user.click(button('Next'));
+    expect(await screen.findAllByText(message)).toHaveLength(1);
+    await shown.user.click(button('Back'));
+
+    expect(await screen.findAllByText(message)).toHaveLength(1);
+    expect(screen.queryByText('This step is not complete yet')).not.toBeInTheDocument();
+    expect(within(screen.getByRole('list', { name: 'Steps' })).getByText(/current, 1 open/)).toBeInTheDocument();
+  });
+
+  it('names a problem once when the step is the last one and finishing fails', async () => {
+    const shown = renderShop({
+      character: drover([bought('tool:loom', 6)]),
+      from: withSteps((steps) => steps.filter(({ kind }) => kind !== 'review')),
+    });
+    await toggle();
+
+    await shown.user.click(button('Finish'));
+
+    expect(await screen.findByRole('button', { name: /^Gear 1 open/ })).toBeVisible();
+    expect(screen.getAllByText(/^The purchases cost 20 MK more/)).toHaveLength(1);
+    expect(shown.complete).not.toHaveBeenCalled();
+  });
+
   it('keeps a bought rope apart from the free one of the step', async () => {
-    const free = `Rope: equipped`;
     const shown = await openShop(renderShop({ character: drover([{ id: id('gear:whistle') }]) }));
     await shown.user.click(button('Add Rope'));
 
-    // The free list of the step offers the whistle alone, a purchase must not tick anything there.
     expect(screen.getByRole('checkbox', { name: 'Whistle' })).toBeChecked();
-    expect(screen.queryByRole('checkbox', { name: free })).not.toBeInTheDocument();
     await shown.user.click(screen.getByRole('checkbox', { name: 'Whistle' }));
     await waitFor(() => expect(shown.purchases()).toEqual([bought('gear:rope', 1)]));
   });
@@ -293,6 +363,116 @@ describe('shopping in an equipment step', () => {
     expect(await screen.findByRole('list', { name: 'Bought' })).toHaveTextContent('Rope ×2');
     expect(screen.queryByRole('button', { name: /^Give back/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Shopping' })).not.toBeInTheDocument();
+  });
+});
+
+describe('bought entries of a book', () => {
+  const saddle = {
+    id: id('gear:ivory-saddle'),
+    type: 'gear',
+    name: { en: 'Ivory saddle' },
+    data: { cost: { amount: 30, currency: 'mk' } },
+  };
+  const shop: Shop = {
+    entries: { types: ['gear'] },
+    price: 'cost',
+    currencies: [
+      { key: 'mk', label: { en: 'MK' }, value: 10 },
+      { key: 'kn', label: { en: 'kn' }, value: 1 },
+    ],
+    budget: [{ currency: 'mk', amount: 130 }],
+  };
+  // The plugin itself needs no book here, as one that looks only at its own entries.
+  const options: PluginHost['options'] = (_, { step }) => Promise.resolve(step === 'gear' ? { shop } : {});
+  const character = drover([bought('gear:ivory-saddle', 2)]);
+  const found = (isOpen: boolean) => [{ entry: saddle, isOpen, isInCompendium: true }];
+  const book = (saddles: () => Promise<ReturnType<typeof found>>) =>
+    createRuleEntries(bundle.pack, {
+      byFilter: () => Promise.resolve([]),
+      byIds: (ids) => (ids.includes(saddle.id) ? saddles() : Promise.resolve([])),
+    });
+
+  it('says what is left only when they are loaded', async () => {
+    const loading = deferred<ReturnType<typeof found>>();
+    const shown = await openShop(renderShop({ character, host: { options }, entries: book(() => loading.promise) }));
+
+    expect(await toggle()).toHaveAccessibleDescription('Loading the money left');
+    expect(screen.queryByText(/of 130 MK left/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+    loading.resolve(found(true));
+
+    await waitFor(async () => expect(await toggle()).toHaveAccessibleDescription('70 MK of 130 MK left'));
+    await shown.user.click(await screen.findByRole('button', { name: 'Add Rope' }));
+    expect(await toggle()).toHaveAccessibleDescription('68 MK of 130 MK left');
+  });
+
+  it.each(['gear', 'review'])('offers to load them again in the step %s when that failed', async (step) => {
+    let isOnline = false;
+    const entries = book(() => (isOnline ? Promise.resolve(found(true)) : Promise.reject(new Error('offline'))));
+    const { user } = renderShop({ character, step, host: { options }, entries });
+
+    expect(await screen.findByText('The purchases could not be loaded')).toBeInTheDocument();
+    expect(screen.queryByText(/130 MK/)).not.toBeInTheDocument();
+
+    isOnline = true;
+    await user.click(button('Try again'));
+
+    expect(
+      (await screen.findAllByText(step === 'gear' ? '70 MK of 130 MK left' : 'Money left: 70 MK'))[0],
+    ).toBeVisible();
+    expect(screen.queryByText('The purchases could not be loaded')).not.toBeInTheDocument();
+  });
+
+  it('are called by their name when the book is locked', async () => {
+    renderShop({ character, host: { options }, entries: book(() => Promise.resolve(found(false))) });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ivory saddle is not sold in this shop. Give it back.');
+    expect(boughtList().getByRole('listitem')).toHaveTextContent('Ivory saddle ×2');
+  });
+});
+
+describe('purchases without an equipment step', () => {
+  const message = 'There is no shop, so nothing can be bought. Give the purchases back.';
+  const from = withSteps((steps) =>
+    steps.map((step) => (step.kind === 'equipment' ? { ...step, when: { value: 'level', min: 2 } } : step)),
+  );
+
+  it('are counted and named on the overview, and given back there', async () => {
+    const shown = renderShop({
+      character: drover([bought('gear:rope', 2), bought('gear:torch', 1)]),
+      step: 'review',
+      from,
+    });
+
+    expect(await screen.findAllByText(message)).toHaveLength(1);
+    expect(screen.queryByText('Everything is chosen')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Review 1 open/ })).toBeVisible();
+    expect(within(screen.getByRole('list', { name: 'Steps' })).getByText(/current, 1 open/)).toBeInTheDocument();
+
+    await shown.user.click(boughtList().getByRole('button', { name: 'Give back Rope' }));
+    await shown.user.click(boughtList().getByRole('button', { name: 'Give back Torch' }));
+
+    expect(screen.getByRole('heading', { name: 'Review' })).toHaveFocus();
+    expect(await screen.findByText('Everything is chosen')).toBeInTheDocument();
+    await shown.user.click(button('Finish'));
+    await waitFor(() => expect(shown.complete).toHaveBeenCalled());
+    expect(shown.purchases()).toEqual([]);
+  });
+
+  it('go back to those of the finished character', async () => {
+    const earlier = [bought('gear:rope', 2), bought('gear:torch', 1)];
+    const shown = renderShop({
+      character: drover([bought('gear:rope', 1)]),
+      finished: drover(earlier),
+      step: 'review',
+      from,
+    });
+
+    await shown.user.click(await screen.findByRole('button', { name: 'Restore the earlier purchases' }));
+
+    await waitFor(() => expect(shown.purchases()).toEqual(earlier));
+    expect(await screen.findByText('Everything is chosen')).toBeInTheDocument();
   });
 });
 

@@ -21,6 +21,8 @@ import { listKeysOf, onePerList } from './joined-issues';
 import { ownedIdsOfStep } from './owned-ids-of-step';
 import { RunnerButtons } from './runner-footer';
 import { RunnerNotices } from './runner-notices';
+import { isShopIssue } from './shop/purchase-issues';
+import { ShopSection } from './shop/shop-section';
 import { ChoicesStep } from './steps/choices-step';
 import { EquipmentStep } from './steps/equipment-step';
 import { NameStep } from './steps/name-step';
@@ -320,7 +322,14 @@ export function WorkflowRunner({
               }
               openPointsRef={openPointsRef}
               isAllChosen={isReview && readiness === 'complete'}
-              stepIssues={isReview ? [] : onePerList(stepIssues, listKeys)}
+              stepIssues={
+                isReview
+                  ? []
+                  : onePerList(
+                      stepIssues.filter((issue) => !isShopIssue(issue)),
+                      listKeys,
+                    )
+              }
               refusal={status === SaveStatus.Failed ? refusal : null}
               hasNarrowingFailed={options?.hasFailed === true}
             />
@@ -340,6 +349,17 @@ export function WorkflowRunner({
                 player={player}
                 isLeaving={isClosing}
                 onLeaveAsShell={player && saveAndClose && isUntouched ? leaveAsShell : undefined}
+              />
+            )}
+            {pluginStep && pluginStep.kind !== 'equipment' && openIssuesOf(step).some(isShopIssue) && (
+              <ShopSection
+                shop={undefined}
+                pack={pack}
+                character={state.character}
+                finished={finished}
+                issues={openIssuesOf(step)}
+                dispatch={dispatch}
+                onEmptied={() => headingRef.current?.focus()}
               />
             )}
             {pluginStep &&

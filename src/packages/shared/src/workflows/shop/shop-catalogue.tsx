@@ -25,7 +25,7 @@ export function ShopCatalogue({ shop, pack, items, left, onChange }: ShopCatalog
   const [search, setSearch] = useState('');
   const [chosen, setChosen] = useState<string | null>(null);
   const listed = shop.entries.types ?? [];
-  const rank = (type: string) => (listed.indexOf(type) + 1 || listed.length + 1) - 1;
+  const rank = (type: string) => (listed.includes(type) ? listed.indexOf(type) : listed.length);
   const types = [...new Set(items.map(({ entry }) => entry.type))].sort((first, second) => rank(first) - rank(second));
   const type = chosen && types.includes(chosen) ? chosen : types[0];
   const term = search.trim().toLocaleLowerCase();
@@ -56,7 +56,6 @@ export function ShopCatalogue({ shop, pack, items, left, onChange }: ShopCatalog
         />
       )}
       {term ? (
-        // A search reaches all types at once.
         found.length > 0 ? (
           types.filter((of) => found.some(({ entry }) => entry.type === of)).map(tableOf)
         ) : (

@@ -8,6 +8,7 @@ import { missingNameCode } from './issues';
 import { onePerList } from './joined-issues';
 import type { OpenPoint } from './open-points';
 import { originOfChoice } from './origin-of-choice';
+import { isShopIssue } from './shop/purchase-issues';
 import { useStepIssues } from './use-step-checks';
 import { isPluginStep, nameStepId, type ShownStep } from './visible-steps';
 
@@ -72,8 +73,10 @@ export function useStepProgress({
   const isChecked = (candidate: ShownStep) => !isPluginStep(candidate) || issues[candidate.id] !== undefined;
   const countOf = (found: readonly StepIssue[]) =>
     new Set(found.map(({ choice, value, code }) => (choice && listKeys.get(choice)) ?? choice ?? value ?? code)).size;
-  const openCountOf = (candidate: ShownStep): number =>
-    candidate.kind === 'review' ? 0 : countOf(openIssuesOf(candidate));
+  const openCountOf = (candidate: ShownStep): number => {
+    const open = openIssuesOf(candidate);
+    return countOf(candidate.kind === 'review' ? open.filter(isShopIssue) : open);
+  };
 
   const reach = (stepId: string) => {
     setFinishAttempt(0);
@@ -116,11 +119,14 @@ export function useStepProgress({
               id: candidate.id,
               stepLabel: localize(candidate.label),
               count: countOf(found),
-              messages: found.map(({ message, choice }) =>
-                choice && found.filter((other) => other.message === message).length > 1
-                  ? withOrigin(message, choice)
-                  : message,
-              ),
+              // The shop section of the current step names its own.
+              messages: found
+                .filter((issue) => candidate.id !== step.id || !isShopIssue(issue))
+                .map(({ message, choice }) =>
+                  choice && found.filter((other) => other.message === message).length > 1
+                    ? withOrigin(message, choice)
+                    : message,
+                ),
               open: () => open(candidate.id),
             },
           ];

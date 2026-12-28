@@ -11,12 +11,20 @@ namespace DmTool.Infrastructure.Images;
 internal sealed class GridFsImageStore(IMongoDatabase database) : IImageStore
 {
     public const string BucketName = "images";
+    public const string FilesCollectionName = BucketName + ".files";
+    public const string ChunksCollectionName = BucketName + ".chunks";
+    public const string ExpiresAtKey = "expiresAt";
 
+    private const int WriteBatchSize = 1000;
     private const string ContentTypeKey = "contentType";
     private const string UploadedByKey = "uploadedBy";
     private const string UploadedAtKey = "uploadedAt";
 
     private readonly GridFSBucket<Guid> _bucket = new(database, new GridFSBucketOptions { BucketName = BucketName });
+
+    private readonly IMongoCollection<BsonDocument> _files = database.GetCollection<BsonDocument>(FilesCollectionName);
+
+    private readonly IMongoCollection<BsonDocument> _chunks = database.GetCollection<BsonDocument>(ChunksCollectionName);
 
     public async Task SaveAsync(StoredImage image, CancellationToken cancellationToken)
     {
@@ -46,7 +54,7 @@ internal sealed class GridFsImageStore(IMongoDatabase database) : IImageStore
     public async Task<bool> ExistsAsync(ImageId id, CancellationToken cancellationToken)
     {
         using var cursor = await _bucket.FindAsync(
-            Builders<GridFSFileInfo<Guid>>.Filter.Eq(file => file.Id, id.Value),
+            IsStored(id),
             new GridFSFindOptions<Guid> { Limit = 1 },
             cancellationToken);
         return await cursor.AnyAsync(cancellationToken);
@@ -54,9 +62,7 @@ internal sealed class GridFsImageStore(IMongoDatabase database) : IImageStore
 
     public async Task<StoredImage?> FindAsync(ImageId id, CancellationToken cancellationToken)
     {
-        using var cursor = await _bucket.FindAsync(
-            Builders<GridFSFileInfo<Guid>>.Filter.Eq(file => file.Id, id.Value),
-            cancellationToken: cancellationToken);
+        using var cursor = await _bucket.FindAsync(IsStored(id), cancellationToken: cancellationToken);
         var info = await cursor.FirstOrDefaultAsync(cancellationToken);
 
         if (info is null)
@@ -76,6 +82,46 @@ internal sealed class GridFsImageStore(IMongoDatabase database) : IImageStore
                 : null,
             Instant.FromDateTimeUtc(metadata[UploadedAtKey].ToUniversalTime()));
     }
+
+    public async Task<IReadOnlyList<StoredImageInfo>> ListAsync(CancellationToken cancellationToken)
+    {
+        using var cursor = await _bucket.FindAsync(IsNotDeleted(), cancellationToken: cancellationToken);
+        return
+        [
+            .. (await cursor.ToListAsync(cancellationToken)).Select(file => new StoredImageInfo(
+                ImageId.From(file.Id),
+                file.Metadata.GetValue(UploadedByKey, BsonNull.Value) is BsonBinaryData,
+                Instant.FromDateTimeUtc(file.Metadata[UploadedAtKey].ToUniversalTime()),
+                file.Length)),
+        ];
+    }
+
+    public Task DeleteAsync(IReadOnlyCollection<ImageId> ids, Instant expiresAt, CancellationToken cancellationToken) =>
+        UpdateAsync(
+            ids,
+            Builders<BsonDocument>.Update.Set(ExpiresAtKey, new BsonDateTime(expiresAt.ToDateTimeUtc())),
+            cancellationToken);
+
+    public Task RestoreAsync(IReadOnlyCollection<ImageId> ids, CancellationToken cancellationToken) =>
+        UpdateAsync(ids, Builders<BsonDocument>.Update.Unset(ExpiresAtKey), cancellationToken);
+
+    private async Task UpdateAsync(
+        IReadOnlyCollection<ImageId> ids, UpdateDefinition<BsonDocument> update, CancellationToken cancellationToken)
+    {
+        foreach (var batch in ids.Select(id => new BsonBinaryData(id.Value, GuidRepresentation.Standard)).Chunk(WriteBatchSize))
+        {
+            await _chunks.UpdateManyAsync(
+                Builders<BsonDocument>.Filter.In("files_id", batch), update, cancellationToken: cancellationToken);
+            await _files.UpdateManyAsync(
+                Builders<BsonDocument>.Filter.In("_id", batch), update, cancellationToken: cancellationToken);
+        }
+    }
+
+    private static FilterDefinition<GridFSFileInfo<Guid>> IsNotDeleted() =>
+        Builders<GridFSFileInfo<Guid>>.Filter.Exists(ExpiresAtKey, exists: false);
+
+    private static FilterDefinition<GridFSFileInfo<Guid>> IsStored(ImageId id) =>
+        Builders<GridFSFileInfo<Guid>>.Filter.Eq(file => file.Id, id.Value) & IsNotDeleted();
 
     private async Task DeleteLeftoverChunksAsync(ImageId id, CancellationToken cancellationToken)
     {

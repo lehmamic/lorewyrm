@@ -15,6 +15,9 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
     private readonly IMongoCollection<CompendiumEntryDocument> _entries =
         database.GetCollection<CompendiumEntryDocument>(CompendiumEntryDocument.CollectionName);
 
+    private readonly IMongoCollection<EntryReplacementClaimDocument> _claims =
+        database.GetCollection<EntryReplacementClaimDocument>(EntryReplacementClaimDocument.CollectionName);
+
     public async Task<CompendiumPage> SearchAsync(CompendiumSearch search, CancellationToken cancellationToken)
     {
         var system = search.SystemId.Value;
@@ -318,9 +321,20 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
             .Find(filter.Eq(entry => entry.SystemId, system) & filter.Exists("layers.replaces"))
             .ToListAsync(cancellationToken);
         CompendiumEntry[] claiming = [.. documents.Select(document => document.ToEntry())];
-        ReplacementClaim[] claims = [.. claiming.SelectMany(entry => entry.ReplacementClaims)];
+        var stored = await _claims.Find(claim => claim.SystemId == system).ToListAsync(cancellationToken);
+        ReplacementClaim[] claims =
+        [
+            .. claiming.SelectMany(entry => entry.ReplacementClaims),
+            .. stored.Select(claim => new ReplacementClaim(
+                CompendiumEntryId.From(claim.By), CompendiumEntryId.From(claim.Replaces), IsActive: false, claim.IsChosen)),
+        ];
         var replaced = await FindByIdsAsync(
-            [.. claims.Select(claim => claim.Replaces).Union(alsoReplaced)], cancellationToken);
+            [
+                .. claims.Select(claim => claim.Replaces)
+                    .Union(stored.Select(claim => CompendiumEntryId.From(claim.By)))
+                    .Union(alsoReplaced),
+            ],
+            cancellationToken);
 
         return new CompendiumReplacements(
             claims, claiming.Concat(replaced).Where(entry => !entry.IsRemoved).Select(entry => entry.Id).ToHashSet());
@@ -338,6 +352,29 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
                 }),
                 new BulkWriteOptions { IsOrdered = false },
                 cancellationToken);
+        }
+    }
+
+    public Task<bool> ExistsAsync(CompendiumEntryId id, CancellationToken cancellationToken)
+    {
+        var value = id.Value;
+        return _entries.Find(entry => entry.Id == value).AnyAsync(cancellationToken);
+    }
+
+    public Task DeleteAsync(CompendiumEntryId id, CancellationToken cancellationToken)
+    {
+        var value = id.Value;
+        return _entries.DeleteOneAsync(entry => entry.Id == value, cancellationToken);
+    }
+
+    public async Task RestoreMissingLayersAsync(
+        CompendiumEntryId id, IReadOnlyCollection<EntryLayer> layers, CancellationToken cancellationToken)
+    {
+        var stored = (await FindByIdsAsync([id], cancellationToken)).SingleOrDefault();
+        EntryLayer[] missing = [.. layers.Where(layer => stored?.LayerOf(layer.PackId) is null)];
+        if (missing.Length > 0)
+        {
+            await SaveAsync([new CompendiumEntry(id, [.. stored?.Layers ?? [], .. missing])], cancellationToken);
         }
     }
 

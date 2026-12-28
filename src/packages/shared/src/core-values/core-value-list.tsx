@@ -32,7 +32,7 @@ export function CoreValueList({ hitPoints = [], values }: CoreValueListProps) {
             current={current}
             max={max}
             valueLabel={temporary > 0 ? t`${current} of ${max}, ${temporary} temporary` : t`${current} of ${max}`}
-            temporaryLabel={temporary > 0 ? t`+${temporary} temporary` : undefined}
+            temporary={temporary > 0 ? { points: temporary, label: t`+${temporary} temporary` } : undefined}
           />
         );
       })}

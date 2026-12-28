@@ -7,10 +7,14 @@ import {
   traceEntries,
 } from '@lorewyrm/plugin-api';
 
+import { nameStepId } from './visible-steps';
+
 export type StartValues = Record<string, number>;
 
 export type WorkflowDraftState = {
   stepId: string;
+  // Where the name step was opened from, a draft that is closed there opens here again.
+  resumeStepId?: string;
   name: string;
   character: CharacterDraft;
   startValues: StartValues;
@@ -127,7 +131,11 @@ export function workflowDraftReducer(state: WorkflowDraftState, action: Workflow
   const { character } = state;
   switch (action.type) {
     case 'goTo':
-      return { ...state, stepId: action.stepId };
+      return {
+        ...state,
+        stepId: action.stepId,
+        resumeStepId: action.stepId === nameStepId ? (state.resumeStepId ?? state.stepId) : undefined,
+      };
     case 'rename':
       return { ...state, name: action.name };
     case 'selectEntry': {

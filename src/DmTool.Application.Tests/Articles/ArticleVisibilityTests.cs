@@ -165,8 +165,7 @@ public sealed class ArticleVisibilityTests
             [(ArticleReferenceFields.Faction, guild), (ArticleReferenceFields.Location, town)], WorldFactory.CreatedAt);
 
         Assert.Equal((0, null, null), await SeenAsync(_player));
-        _context.SignedIn = _gameMaster;
-        Assert.Equal(1, (await GetAsync(npc)).References.Count);
+        Assert.Equal((1, "Guild", null), await SeenAsync(_gameMaster));
 
         guild.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
         town.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);

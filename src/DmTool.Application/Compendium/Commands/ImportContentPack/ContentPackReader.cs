@@ -247,6 +247,7 @@ internal sealed class ContentPackReader
                 {
                     Summary = summary,
                     Forms = ReadForms(element),
+                    IsUnlisted = Optional(element, "unlisted")?.GetBoolean() ?? false,
                     Replaces = [.. Strings(element, "replaces").Select(CompendiumEntryId.From)],
                 };
                 result.Add(new CompendiumEntry(entryId, [layer]));

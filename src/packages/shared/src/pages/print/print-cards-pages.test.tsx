@@ -1,6 +1,6 @@
 import '@lorewyrm/design-system/tokens.css';
 
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
@@ -66,6 +66,18 @@ describe('Printing compendium cards', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Print' })).toBeEnabled());
     expect(onMutation).not.toHaveBeenCalled();
     await expectNoAxeViolations(container);
+  });
+
+  it('prints an unlisted entry only when the list is narrowed to it', async () => {
+    const plusOne = { ...emberDart, id: 'dnd-2024:spell:ember-dart-1', name: 'Ember Dart +1', unlisted: true };
+    const { router } = renderCards(`${print}?type=spell`, [emberDart, plusOne]);
+
+    expect(await screen.findByRole('article', { name: 'Ember Dart' })).toBeInTheDocument();
+    expect(screen.queryByRole('article', { name: 'Ember Dart +1' })).not.toBeInTheDocument();
+
+    await act(() => router.navigate(`${print}?type=spell&q=dart`));
+
+    expect(await screen.findByRole('article', { name: 'Ember Dart +1' })).toBeInTheDocument();
   });
 
   it('prints the cards in the light colors of the theme of the campaign', async () => {

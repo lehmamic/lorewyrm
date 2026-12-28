@@ -248,7 +248,7 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
                         name: Text($"{source} {string.Join('-', sources)}"),
                         tags: [source],
                         facets: [new EntryFacet("book", source)],
-                        firstImportedAt: WorldFactory.CreatedAt + Duration.FromMinutes(index))),
+                        firstImportedAt: WorldFactory.CreatedAt + Duration.FromMinutes(index)) with { IsUnlisted = source == "b" }),
                 ]))
             .ToArray();
         await repository.SaveAsync(entries, Token);
@@ -263,6 +263,11 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
             Assert.Equal(
                 expected.OrderBy(entry => entry.Name.Texts["en"], StringComparer.Ordinal).Select(entry => entry.Id),
                 all.Entries.Select(entry => entry.Id));
+
+            var listed = await repository.SearchAsync(new CompendiumSearch(Dnd, access, [], null, 0, 100, HideUnlisted: true), Token);
+            Assert.Equal(
+                expected.Where(entry => entry.TextSource != "b").Select(entry => entry.Id).ToHashSet(),
+                listed.Entries.Select(entry => entry.Id).ToHashSet());
 
             foreach (var source in new[] { "a", "b", "c", Srd })
             {
@@ -357,8 +362,12 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
         var counts = await repository.CountByPackAndTypeAsync(Token);
 
         Assert.Equal(
-            [("pack-a", "feat", 1), ("pack-a", "spell", 1), ("pack-b", "spell", 2), ("pack-c", "spell", 1)],
-            counts.SelectMany(pack => pack.Value.Select(type => (pack.Key.Value, type.Key, type.Value))).Order());
+            [
+                ("pack-a", "feat", new EntryCount(1, 1)), ("pack-a", "spell", new EntryCount(1, 1)),
+                ("pack-b", "spell", new EntryCount(2, 2)), ("pack-c", "spell", new EntryCount(1, 1)),
+            ],
+            counts.SelectMany(pack => pack.Value.Select(type => (pack.Key.Value, type.Key, type.Value)))
+                .OrderBy(count => (count.Item1, count.Key)));
     }
 
     [Fact]
@@ -519,10 +528,41 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
         Assert.Equal(0, await Count(new FacetFilter("level", ["1"]), new FacetFilter("school", ["illusion"])));
 
         var counts = await repository.CountAsync(Dnd, WithBook, "spell", Token);
-        Assert.Equal((2, 1), (counts.Types["spell"], counts.Types["monster"]));
+        Assert.Equal((2, 1), (counts.Types["spell"].All, counts.Types["monster"].All));
         Assert.Equal(
             (1, 1, 2),
             (counts.Facets[new("level", "0")], counts.Facets[new("level", "1")], counts.Facets[new("school", "evocation")]));
+    }
+
+    [Fact]
+    public async Task HidesAndCountsUnlistedEntriesByTheLayerThatIsShown()
+    {
+        var (repository, database) = await CreateAsync();
+        await repository.SaveAsync(
+            [
+                Layered("dnd-2024:spell:a", SrdLayer(name: Text("A"))),
+                Layered("dnd-2024:spell:b", SrdLayer(name: Text("B")) with { IsUnlisted = true, Facets = [new EntryFacet("level", "1")] }),
+                Layered("dnd-2024:spell:c", SrdLayer(name: Text("C")) with { IsUnlisted = true }, Layer(name: Text("C"))),
+                Layered("dnd-2024:spell:d", SrdLayer(name: Text("D")), Layer(name: Text("D")) with { IsUnlisted = true }),
+            ],
+            Token);
+        async Task<string> Find(SourceAccess access, bool hide = true) =>
+            string.Concat((await repository.SearchAsync(
+                    new CompendiumSearch(Dnd, access, ["spell"], null, 0, 10, HideUnlisted: hide), Token))
+                .Entries.Select(entry => entry.Id.Slug));
+
+        Assert.Equal(("ad", "ac"), (await Find(SourceAccess.OnlyOpen), await Find(WithBook)));
+        Assert.Equal("abcd", await Find(SourceAccess.OnlyOpen, hide: false));
+        var counts = await repository.CountAsync(Dnd, WithBook, "spell", Token);
+        Assert.Equal(new EntryCount(4, 2), counts.Types["spell"]);
+        Assert.Equal(1, counts.Facets[new("level", "1")]);
+
+        var byPack = (await repository.CountByPackAndTypeAsync(Token)).Values.SelectMany(types => types.Values).ToArray();
+        Assert.Equal((6, 3), (byPack.Sum(count => count.All), byPack.Sum(count => count.All - count.Listed)));
+
+        var documents = await database.GetCollection<BsonDocument>(CompendiumEntryDocument.CollectionName)
+            .Find(Builders<BsonDocument>.Filter.Eq("_id", "dnd-2024:spell:a")).SingleAsync(Token);
+        Assert.DoesNotContain("IsUnlisted", documents.ToJson(), StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

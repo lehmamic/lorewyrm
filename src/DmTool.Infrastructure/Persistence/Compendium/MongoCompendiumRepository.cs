@@ -70,6 +70,11 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
             shown = shown.Where(entry => entry.View.Tags.Any(tag => anyTags.Contains(tag)));
         }
 
+        if (search.HideUnlisted)
+        {
+            shown = shown.Where(entry => !entry.View.IsUnlisted);
+        }
+
         var language = SearchableText.Language(search.Locale);
         List<string> ids;
         int total;
@@ -121,18 +126,19 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
                 .Project(entry => new
                 {
                     entry.Type,
-                    Views = entry.SearchViews!.Select(view => new { view.Source, view.Kind, view.FacetValues }),
+                    Views = entry.SearchViews!.Select(view => new { view.Source, view.Kind, view.FacetValues, view.IsUnlisted }),
                 })
                 .ToListAsync(cancellationToken))
-            .Select(entry => (
-                entry.Type,
-                access.Choose(systemId, entry.Views, view => (view.Source, view.Kind))!.FacetValues))
+            .Select(entry => (entry.Type, View: access.Choose(systemId, entry.Views, view => (view.Source, view.Kind))!))
             .ToArray();
 
         return new CompendiumCounts(
-            entries.CountBy(entry => entry.Type).ToDictionary(StringComparer.Ordinal),
+            entries.GroupBy(entry => entry.Type).ToDictionary(
+                type => type.Key,
+                type => new EntryCount(type.Count(), type.Count(entry => !entry.View.IsUnlisted)),
+                StringComparer.Ordinal),
             entries.Where(entry => entry.Type == facetType)
-                .SelectMany(entry => entry.FacetValues)
+                .SelectMany(entry => entry.View.FacetValues)
                 .CountBy(value => value)
                 .ToDictionary(count => CompendiumEntryDocument.ToFacet(count.Key), count => count.Value));
     }
@@ -237,31 +243,34 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
         ];
     }
 
-    public async Task<IReadOnlyDictionary<ContentPackId, IReadOnlyDictionary<string, int>>> CountByPackAndTypeAsync(
+    public async Task<IReadOnlyDictionary<ContentPackId, IReadOnlyDictionary<string, EntryCount>>> CountByPackAndTypeAsync(
         CancellationToken cancellationToken)
     {
         var layered = await _entries.AsQueryable()
             .Where(entry => entry.Layers != null)
             .SelectMany(
                 entry => entry.Layers!.Where(layer => layer.RemovedAt == null),
-                (entry, layer) => new { layer.PackId, entry.Type })
-            .GroupBy(part => part)
-            .Select(group => new { group.Key, Count = group.Count() })
+                (entry, layer) => new { layer.PackId, entry.Type, layer.IsUnlisted })
+            .GroupBy(part => new { part.PackId, part.Type })
+            .Select(group => new { group.Key, Count = group.Count(), Unlisted = group.Count(part => part.IsUnlisted) })
             .ToListAsync(cancellationToken);
         // Why: an old server wrote one entry per pack without layers.
         var unlayered = await _entries.AsQueryable()
             .Where(entry => entry.Layers == null && entry.RemovedAt == null)
             .GroupBy(entry => new { entry.PackId, entry.Type })
-            .Select(group => new { group.Key, Count = group.Count() })
+            .Select(group => new { group.Key, Count = group.Count(), Unlisted = 0 })
             .ToListAsync(cancellationToken);
 
         return layered.Concat(unlayered)
             .GroupBy(count => count.Key.PackId, StringComparer.Ordinal)
             .ToDictionary(
                 pack => ContentPackId.From(pack.Key),
-                pack => (IReadOnlyDictionary<string, int>)pack
+                pack => (IReadOnlyDictionary<string, EntryCount>)pack
                     .GroupBy(count => count.Key.Type, StringComparer.Ordinal)
-                    .ToDictionary(type => type.Key, type => type.Sum(count => count.Count), StringComparer.Ordinal));
+                    .ToDictionary(
+                        type => type.Key,
+                        type => new EntryCount(type.Sum(count => count.Count), type.Sum(count => count.Count - count.Unlisted)),
+                        StringComparer.Ordinal));
     }
 
     public async Task<IReadOnlyList<CompendiumEntry>> ListByPackAsync(ContentPackId packId, CancellationToken cancellationToken)

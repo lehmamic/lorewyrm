@@ -300,6 +300,21 @@ describe('compendium tool', () => {
     expect(panel.getByRole('button', { name: /Cave Toad/ })).toBeInTheDocument();
   });
 
+  it('leaves unlisted entries out of the list and the type counts until a search', async () => {
+    const plusOne = { ...emberDart, id: 'dnd-2024:spell:ember-dart-1', name: 'Ember Dart +1', unlisted: true };
+    const { user } = open(`${campaign}?tool=compendium`, { entries: [emberDart, plusOne] });
+    const panel = within(await findCompendium());
+    expect(await panel.findByRole('button', { name: /Ember Dart/ })).toBeInTheDocument();
+    expect(panel.queryByRole('button', { name: /Ember Dart \+1/ })).not.toBeInTheDocument();
+
+    await user.click(panel.getByRole('combobox', { name: 'Entry type' }));
+    expect(await screen.findByRole('option', { name: 'Spells (1)' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await user.type(panel.getByRole('searchbox', { name: 'Search the compendium' }), 'dart');
+
+    expect(await panel.findByRole('button', { name: /Ember Dart \+1/ })).toBeInTheDocument();
+  });
+
   it('keeps the search and the loaded pages in a refresh', async () => {
     const entries = [caveToad, ...manySpells].map((entry) => ({ ...entry }));
     const { user } = open(`${campaign}?tool=compendium`, { entries });

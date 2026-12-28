@@ -430,6 +430,20 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TemporaryHitPointsStayUntilTheyAreSent()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+
+        await ChangeAsync(encounter.Id, fighter => fighter with { TemporaryHitPoints = 7 });
+        await ChangeAsync(encounter.Id);
+        Assert.All(Fight.Fighters, fighter => Assert.Equal(7, fighter.TemporaryHitPoints));
+
+        await ChangeAsync(encounter.Id, fighter => fighter with { TemporaryHitPoints = 0 });
+        Assert.All(Fight.Fighters, fighter => Assert.Equal(0, fighter.TemporaryHitPoints));
+    }
+
+    [Fact]
     public async Task ALockedBookOrABrokenPluginLeavesTheValuesOpen()
     {
         var encounter = Ambush();

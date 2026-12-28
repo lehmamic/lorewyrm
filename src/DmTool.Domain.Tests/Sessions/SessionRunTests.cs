@@ -144,12 +144,31 @@ public sealed class SessionRunTests
     }
 
     [Fact]
+    public void TemporaryHitPointsAreKeptUnlessTheyAreSent()
+    {
+        Start(Monsters(1));
+        var state = States()[0];
+
+        Assert.Throws<DomainException>(() => Change(0, null, [state with { TemporaryHitPoints = -1 }]));
+        Assert.Throws<DomainException>(() => Change(0, null, [state with { TemporaryHitPoints = Fighter.MaxHitPoints + 1 }]));
+
+        Change(0, null, [state with { TemporaryHitPoints = 8 }]);
+        Change(0, null, [state with { TemporaryHitPoints = null }]);
+        Assert.Equal(8, Fight.Fighters[0].TemporaryHitPoints);
+
+        Change(0, null, [state with { TemporaryHitPoints = 0 }]);
+        Assert.Equal(0, Fight.Fighters[0].TemporaryHitPoints);
+    }
+
+    [Fact]
     public void ACharacterKeepsItsHitPointsOnTheSheet()
     {
         Start(Contender.Of(CharacterFactory.InCampaign(_session.CampaignId, "Mira"), new FighterValues(3, 20)));
 
         Assert.Null(Fight.Fighters[0].MaximumHitPoints);
         Assert.Throws<DomainException>(() => Change(0, null, [States()[0] with { Damage = 1 }]));
+        Assert.Throws<DomainException>(() => Change(0, null, [States()[0] with { TemporaryHitPoints = 1 }]));
+        Change(0, null, [States()[0] with { TemporaryHitPoints = 0 }]);
     }
 
     [Fact]

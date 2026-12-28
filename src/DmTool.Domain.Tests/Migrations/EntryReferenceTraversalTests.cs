@@ -176,7 +176,7 @@ public sealed class EntryReferenceTraversalTests
 
     private static Fighter Fighter(string groupKey, int initiative) =>
         new(
-            FighterId.New(), CombatantId.New(), null, "Rat", 1, FighterSide.Enemy, groupKey, initiative, 0, "2d20kl1", 10, 0,
+            FighterId.New(), CombatantId.New(), null, "Rat", 1, FighterSide.Enemy, groupKey, initiative, 0, "2d20kl1", 10, 0, 0,
             [new FighterCondition(OldId, 1)], IsOut: false);
 
     private static Session Session(params Fighter[] fighters) => Session([], fighters);

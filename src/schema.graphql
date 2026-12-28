@@ -1395,6 +1395,7 @@ type Fighter {
   initiativeDice: String
   maximumHitPoints: Int
   damage: Int!
+  temporaryHitPoints: Int!
   conditions: [FighterCondition!]!
   isOut: Boolean!
   "The compendium entry the fighter comes from."
@@ -3046,6 +3047,8 @@ input FighterConditionInput {
 
 input FighterInput {
   fighterId: ID!
+  "Left out, the fighter keeps its temporary hit points."
+  temporaryHitPoints: Int
   initiative: Int
   maximumHitPoints: Int
   damage: Int!

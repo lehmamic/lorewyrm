@@ -5,6 +5,7 @@ using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
+using DmTool.Domain.Statblocks;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using DmTool.Infrastructure.Persistence.Notifications;
@@ -84,7 +85,7 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
             fighters[1].Id,
             [
                 .. fighters.Select(fighter => new FighterState(
-                    fighter.Id, 12, 18, 3, [new FighterCondition(CompendiumEntryId.From("dnd-2024:rule:prone"), 1)], false)),
+                    fighter.Id, 12, 18, 3, [new FighterCondition(CompendiumEntryId.From("dnd-2024:rule:prone"), 1)], false, 5)),
             ],
             [],
             Now);
@@ -97,6 +98,28 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
         Assert.Equal("The baron lies", loaded.Notes);
         Assert.Equivalent(session.Run.Value.Fights, loaded.Fights, strict: true);
         Assert.Equal((fighters[0].Id, 3), (Assert.Single(loaded.Fights[0].Removed).Id, loaded.Fights[0].Removed[0].Damage));
+        Assert.Equal(5, loaded.Fights[0].Fighters[0].TemporaryHitPoints);
+    }
+
+    [Fact]
+    public async Task ReadsAFighterStoredWithoutTemporaryHitPoints()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoSessionRepository(database);
+        var session = Create(CampaignId.New());
+        var goblins = new Combatant(
+            CombatantId.New(), "Goblin", CombatantSource.OfStatblock(StatblockId.New()), CombatantSide.Enemy, 1, []);
+        session.StartFight(EncounterId.New(), [Contender.Of(goblins, null, FighterValues.Unknown)], Now);
+        await repository.AddAsync(session, Token);
+        var sessions = database.GetCollection<BsonDocument>(SessionDocument.CollectionName);
+        var stored = await sessions.Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(Token);
+        Assert.True(stored["run"]["fights"][0]["fighters"][0].AsBsonDocument.Contains("temporaryHitPoints"));
+        stored["run"]["fights"][0]["fighters"][0].AsBsonDocument.Remove("temporaryHitPoints");
+        await sessions.ReplaceOneAsync(Builders<BsonDocument>.Filter.Empty, stored, cancellationToken: Token);
+
+        var fighter = (await repository.FindByIdAsync(session.Id, Token))!.Run.Value.Fights[0].Fighters[0];
+
+        Assert.Equal(0, fighter.TemporaryHitPoints);
     }
 
     [Fact]

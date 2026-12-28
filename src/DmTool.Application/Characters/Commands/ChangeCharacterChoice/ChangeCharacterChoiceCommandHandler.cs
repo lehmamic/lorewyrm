@@ -122,10 +122,12 @@ public sealed class ChangeCharacterChoiceCommandHandler(
         var madeBefore = made.Select(choice => choice.Key).ToHashSet(StringComparer.Ordinal);
         var offered = before;
         var pending = sent.ToList();
+        var gaps = FilledGaps(made, before, pending);
         var due = pending
-            .Where(change => madeBefore.Contains(change.Key)
-                             && before.TryGetValue(change.Key, out var choice)
-                             && ChoiceChanges.IsAtRest(choice, plugin.Pack))
+            .Where(change => gaps.Contains(change.Key)
+                             || (madeBefore.Contains(change.Key)
+                                 && before.TryGetValue(change.Key, out var choice)
+                                 && ChoiceChanges.IsAtRest(choice, plugin.Pack)))
             .ToList();
         while (pending.Count > 0)
         {
@@ -155,6 +157,29 @@ public sealed class ChangeCharacterChoiceCommandHandler(
         }
 
         return offered;
+    }
+
+    // A gap can be filled at any time, but only completely: afterwards nothing allows to add the rest.
+    private static HashSet<string> FilledGaps(
+        JsonObject made,
+        IReadOnlyDictionary<string, JsonElement> before,
+        IReadOnlyList<(string Key, JsonNode? Selection)> sent)
+    {
+        var filled = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (key, selection) in sent)
+        {
+            if (before.TryGetValue(key, out var choice) && ChoiceChanges.GapMinimum(choice, made[key]) is { } minimum)
+            {
+                if (ChoiceChanges.PickCount(selection) < minimum)
+                {
+                    throw new InvalidInputException($"The choice '{key}' needs at least {minimum} picks.");
+                }
+
+                filled.Add(key);
+            }
+        }
+
+        return filled;
     }
 
     private static async Task<IReadOnlyDictionary<string, JsonElement>> RemoveClosedChoicesAsync(

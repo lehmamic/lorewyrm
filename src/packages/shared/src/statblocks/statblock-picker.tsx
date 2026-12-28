@@ -14,6 +14,7 @@ import {
 } from '@lorewyrm/design-system';
 import { entrySectionKey } from '@lorewyrm/plugin-api';
 
+import { entryTypesOfRows } from '../compendium/listed-rows';
 import { useSectionLabel } from '../compendium/use-section-label';
 import { PickerFrame } from './statblock-picker.styled';
 import { type StatblockSource, StatblockSourceKind } from './statblock-source';
@@ -49,7 +50,7 @@ export function StatblockPicker({
   const { t } = useLingui();
   const [text, setText] = useState('');
   const { entries, sections, isLoading, hasFailed } = useEntrySearch(scope, text);
-  const sectionLabel = useSectionLabel();
+  const sectionLabel = useSectionLabel(entryTypesOfRows(entries));
   const compendium = t`Compendium`;
   const matches = ({ name }: NamedSource) => name.toLowerCase().includes(text.trim().toLowerCase());
   const own = statblocks.filter(matches);

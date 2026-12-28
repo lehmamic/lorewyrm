@@ -65,7 +65,7 @@ function EntryList({ pack, kind, has, value, onChange }: EntryListProps) {
   const measures = useMeasures();
   const [search, setSearch] = useState('');
   const offered = useOfferedEntries(pack, kind.from);
-  const sectionLabel = useSectionLabel();
+  const sectionLabel = useSectionLabel(pack.entryTypes);
   const factsOf = useEntryFactsLine();
   const headingId = useId();
   const term = search.trim().toLowerCase();

@@ -641,6 +641,7 @@ describe('played plots and scenes in the plan', () => {
 
     await waitFor(() => expect(screen.queryByText('All scenes of Act one are played.')).not.toBeInTheDocument());
     expect(calls).toEqual([{ id: 'act-one', isPlayed: true }]);
+    expect(screen.getByRole('switch', { name: 'Played' })).toHaveFocus();
   });
 
   it('suggests nothing while a scene is left or the plot is marked', async () => {

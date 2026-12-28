@@ -70,6 +70,11 @@ export function SceneTab({
           title
           status
           date
+          plan {
+            startScene {
+              articleId
+            }
+          }
           run {
             path {
               sceneId

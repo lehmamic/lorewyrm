@@ -248,6 +248,15 @@ describe('CampaignSessionsPage', () => {
     expect(inputsOf(calls, 'createSession')).toEqual([{ campaignId: 'campaign-1', title: 'Session 1', date: null }]);
   });
 
+  it('keeps hiding what was played when a session is created', async () => {
+    const { user, router } = openSessions({}, '?played=hide');
+
+    await user.click(await screen.findByRole('button', { name: 'New session' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/sessions\/.+/));
+    expect(router.state.location.search).toBe('?played=hide');
+  });
+
   it('renames a session in place', async () => {
     const { user, calls } = openSessions({ sessions: [sessionFixture()] });
 

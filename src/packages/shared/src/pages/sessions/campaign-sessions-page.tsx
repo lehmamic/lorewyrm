@@ -48,7 +48,7 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
   const visitKey = useVisitKey();
   const showError = useErrorToast();
   const { search } = usePlayedFilter();
-  const creation = useCreateSession(campaignId);
+  const creation = useCreateSession(campaignId, search);
   const [fetchKey, setFetchKey] = useState(0);
   const data = useLazyLoadQuery<campaignSessionsPageQuery>(
     graphql`
@@ -208,7 +208,7 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
           <EmptyState
             icon={<CalendarDays />}
             title={t`This session no longer exists`}
-            action={<Link to={campaignSessionsPath(campaign.id)}>{t`All sessions`}</Link>}
+            action={<Link to={campaignSessionsPath(campaign.id, undefined, search)}>{t`All sessions`}</Link>}
           />
         ) : (
           <EmptyState

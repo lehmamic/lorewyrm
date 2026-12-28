@@ -68,7 +68,7 @@ public sealed class SessionHandlerTests
             _context.Users, _context.Articles, _context.Worlds, _context.OpponentNames, _context.CurrentUser, _context.Policy);
         _notifier = new SessionNotifier(
             _notifications, _context.CurrentUser, _context.Clock, NullLogger<SessionNotifier>.Instance);
-        _editor = new SessionEditor(_sessions, _access, _responses, _notifier, _context.CurrentUser, _context.Clock);
+        _editor = new SessionEditor(_sessions, _access, _responses, _notifier, new PlayedScenes(_context.Articles, _sessions), _context.CurrentUser, _context.Clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -257,7 +257,7 @@ public sealed class SessionHandlerTests
         var session = _sessions.Seed(Session.Create(_campaign.Id, "Session 1", Friday, WorldFactory.CreatedAt));
         _sessions.CompetingChange = stored => stored.Rename("The heist", WorldFactory.CreatedAt);
 
-        await new MarkSessionPlayedCommandHandler(_editor, new PlayedScenes(_context.Articles, _sessions), _context.Policy)
+        await new MarkSessionPlayedCommandHandler(_editor, _context.Policy)
             .Handle(new MarkSessionPlayedCommand(session.Id), Token);
 
         var saved = _sessions.Stored(session.Id);

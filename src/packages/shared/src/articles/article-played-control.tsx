@@ -54,8 +54,11 @@ export function ArticlePlayedControl({ article, articles, change, isProcessing }
         label={t`Played`}
         aria-describedby={hintId}
         checked={article.isPlayed === true}
-        disabled={isProcessing}
-        onCheckedChange={(checked) => void change(article.id, checked)}
+        onCheckedChange={(checked) => {
+          if (!isProcessing) {
+            void change(article.id, checked);
+          }
+        }}
       />
       <Text id={hintId} color={TextColor.Muted}>
         {t`Only game masters see this. It changes nothing for the players.`}

@@ -42,6 +42,16 @@ describe('earlierSessions', () => {
     expect(titlesOf(sessions)).toBeUndefined();
   });
 
+  it('counts the start scene until another scene was entered', () => {
+    const startingAt = (articleId: string, sceneIds: (string | null)[]) => ({
+      ...session('old', '2026-01-01T19:00:00', sceneIds),
+      plan: { startScene: { articleId } },
+    });
+
+    expect(titlesOf([running, startingAt('gate', [null])])).toEqual(['old']);
+    expect(titlesOf([running, startingAt('gate', ['vault'])])).toBeUndefined();
+  });
+
   it('cannot call a session later when the running one has no date', () => {
     const sessions = [session('running', null, []), session('dated', '2026-04-01T19:00:00', ['gate'])];
 

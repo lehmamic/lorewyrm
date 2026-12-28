@@ -10,7 +10,16 @@ public sealed class PlayedScenes(IArticleRepository articles, ISessionRepository
 {
     public const int MaxRetries = 3;
 
-    public async Task SettleAsync(
+    public Task SettleAsync(PlayedPath before, Session session, CancellationToken cancellationToken)
+    {
+        var after = PlayedPath.Of(session);
+
+        return (before.PlayedAt ?? after.PlayedAt) is { } playedAt
+            ? SettleAsync(session.Id, session.CampaignId, before.ScenesChangedTo(after), playedAt, cancellationToken)
+            : Task.CompletedTask;
+    }
+
+    private async Task SettleAsync(
         SessionId sessionId,
         CampaignId campaignId,
         IReadOnlyCollection<ArticleId> sceneIds,
@@ -29,7 +38,7 @@ public sealed class PlayedScenes(IArticleRepository articles, ISessionRepository
 
             foreach (var scene in scenes.Where(scene => scene.CanBePlayed))
             {
-                Settle(scene, sessionId, formerlyPlayedAt, [.. played.Where(session => session.Run.Value.SceneIds().Contains(scene.Id))]);
+                Settle(scene, sessionId, formerlyPlayedAt, [.. played.Where(session => session.SceneIdsOfPath().Contains(scene.Id))]);
 
                 try
                 {

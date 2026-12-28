@@ -26,8 +26,6 @@ public sealed class PlayedSceneTests
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    private PlayedScenes PlayedScenes => new(_context.Articles, _context.Sessions);
-
     private SessionEditor Editor =>
         new(
             _context.Sessions,
@@ -39,6 +37,7 @@ public sealed class PlayedSceneTests
                 _context.CurrentUser,
                 _context.Clock,
                 NullLogger<SessionNotifier>.Instance),
+            new PlayedScenes(_context.Articles, _context.Sessions),
             _context.CurrentUser,
             _context.Clock);
 
@@ -116,6 +115,23 @@ public sealed class PlayedSceneTests
     }
 
     [Fact]
+    public async Task TheStartSceneCountsUntilAnotherSceneIsEntered()
+    {
+        var (gate, tavern) = (Scene("Gate"), Scene("Tavern"));
+        var session = await SessionAsync();
+        _context.Sessions.Seed(StartingIn(_context.Sessions.Stored(session), gate));
+
+        await PlayAsync(session);
+        Assert.Equal(_context.Sessions.Stored(session).PlayedAt, PlayedAt(gate));
+
+        await PathAsync(session, new PathStepData(null, tavern.Id, null));
+        Assert.Equal((null, _context.Sessions.Stored(session).PlayedAt), (PlayedAt(gate), PlayedAt(tavern)));
+
+        await ReopenAsync(session);
+        Assert.Null(PlayedAt(tavern));
+    }
+
+    [Fact]
     public async Task ThePathOfASessionThatIsNotPlayedMarksNothing()
     {
         var tavern = Scene("Tavern");
@@ -143,6 +159,12 @@ public sealed class PlayedSceneTests
     private Article Scene(string name) =>
         _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, name, ArticleCategory.Scene));
 
+    private static Session StartingIn(Session session, Article scene)
+    {
+        session.ChangeScenes(scene.Id, [], WorldFactory.CreatedAt);
+        return session;
+    }
+
     private async Task<SessionId> SessionAsync(params Article[] path)
     {
         var date = new LocalDateTime(2026, 12, 4, 19, 0);
@@ -153,14 +175,14 @@ public sealed class PlayedSceneTests
     }
 
     private async Task PathAsync(SessionId id, params PathStepData[] steps) =>
-        await new ChangeSessionPathCommandHandler(Editor, _context.Sessions, _context.Articles, PlayedScenes, _context.Policy)
+        await new ChangeSessionPathCommandHandler(Editor, _context.Sessions, _context.Articles, _context.Policy)
             .Handle(new ChangeSessionPathCommand(id, steps), Token);
 
     private async Task PlayAsync(SessionId id) =>
-        await new MarkSessionPlayedCommandHandler(Editor, PlayedScenes, _context.Policy)
+        await new MarkSessionPlayedCommandHandler(Editor, _context.Policy)
             .Handle(new MarkSessionPlayedCommand(id), Token);
 
     private async Task ReopenAsync(SessionId id) =>
-        await new ReopenPlayedSessionCommandHandler(Editor, PlayedScenes, _context.Policy)
+        await new ReopenPlayedSessionCommandHandler(Editor, _context.Policy)
             .Handle(new ReopenPlayedSessionCommand(id), Token);
 }

@@ -73,7 +73,7 @@ public sealed class PlayedArticleTests
     }
 
     [Fact]
-    public async Task ReferencesCarryTheMarkForTheGameMasterOnly()
+    public async Task TransitionsCarryTheMarkForTheGameMasterOnly()
     {
         var plot = Seed("The heist", ArticleCategory.Plot);
         var scene = Seed("Tavern", ArticleCategory.Scene);
@@ -86,6 +86,8 @@ public sealed class PlayedArticleTests
 
         Assert.True(transition.Target.IsPlayed);
         Assert.False((await ListAsync()).Single(summary => summary.Id == plot.Id.Value).IsPlayed);
+        _context.SignedIn = _player;
+        Assert.Empty((await GetAsync(scene.Id)).Transitions);
     }
 
     private static (bool?, NodaTime.Instant?) Played(ArticleResponse article) => (article.IsPlayed, article.PlayedAt);

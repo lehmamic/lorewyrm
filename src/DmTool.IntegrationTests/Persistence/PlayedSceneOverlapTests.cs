@@ -32,10 +32,10 @@ public sealed class PlayedSceneOverlapTests(MongoFixture mongo) : IClassFixture<
     {
         var (session, scene) = await PlannedAsync();
 
-        await PlayAsync(session, scene, First);
+        await PlayAsync(session, First);
         Assert.Equal((await Sessions.FindByIdAsync(session, Token))!.PlayedAt, await PlayedAtAsync(scene));
 
-        await ReopenAsync(session, scene);
+        await ReopenAsync(session);
         Assert.Null(await PlayedAtAsync(scene));
     }
 
@@ -44,7 +44,7 @@ public sealed class PlayedSceneOverlapTests(MongoFixture mongo) : IClassFixture<
     {
         var (session, scene) = await PlannedAsync();
 
-        await PlayAsync(session, scene, First, () => ReopenAsync(session, scene));
+        await PlayAsync(session, First, () => ReopenAsync(session));
 
         Assert.Null(await PlayedAtAsync(scene));
     }
@@ -53,9 +53,9 @@ public sealed class PlayedSceneOverlapTests(MongoFixture mongo) : IClassFixture<
     public async Task PlayingAgainWhileTheReopeningIsStillBeingSavedKeepsTheSceneMarked()
     {
         var (session, scene) = await PlannedAsync();
-        await PlayAsync(session, scene, First);
+        await PlayAsync(session, First);
 
-        await ReopenAsync(session, scene, () => PlayAsync(session, scene, Second));
+        await ReopenAsync(session, () => PlayAsync(session, Second));
 
         var playedAt = (await Sessions.FindByIdAsync(session, Token))!.PlayedAt;
         Assert.NotNull(playedAt);
@@ -73,26 +73,28 @@ public sealed class PlayedSceneOverlapTests(MongoFixture mongo) : IClassFixture<
         return (session.Id, scene.Id);
     }
 
-    private async Task PlayAsync(SessionId id, ArticleId scene, Instant now, Func<Task>? overlap = null)
+    private async Task PlayAsync(SessionId id, Instant now, Func<Task>? overlap = null)
     {
         var session = (await Sessions.FindByIdAsync(id, Token))!;
+        var before = PlayedPath.Of(session);
         session.MarkPlayed(now);
-        await Sessions.UpdateAsync(session, Token);
-        await SettleAsync(session, scene, session.PlayedAt!.Value, overlap);
+        await SaveAsync(before, session, overlap);
     }
 
-    private async Task ReopenAsync(SessionId id, ArticleId scene, Func<Task>? overlap = null)
+    private async Task ReopenAsync(SessionId id, Func<Task>? overlap = null)
     {
         var session = (await Sessions.FindByIdAsync(id, Token))!;
-        var playedAt = session.PlayedAt!.Value;
+        var before = PlayedPath.Of(session);
         session.ReopenPlayed(Second);
-        await Sessions.UpdateAsync(session, Token);
-        await SettleAsync(session, scene, playedAt, overlap);
+        await SaveAsync(before, session, overlap);
     }
 
-    private Task SettleAsync(Session session, ArticleId scene, Instant playedAt, Func<Task>? overlap) =>
-        new PlayedScenes(new OverlappedArticles(Articles) { BeforeUpdate = overlap }, Sessions)
-            .SettleAsync(session.Id, session.CampaignId, [scene], playedAt, Token);
+    private async Task SaveAsync(PlayedPath before, Session session, Func<Task>? overlap)
+    {
+        await Sessions.UpdateAsync(session, Token);
+        await new PlayedScenes(new OverlappedArticles(Articles) { BeforeUpdate = overlap }, Sessions)
+            .SettleAsync(before, session, Token);
+    }
 
     private async Task<Instant?> PlayedAtAsync(ArticleId id) =>
         (await Articles.FindByIdAsync(id, Token))!.Played.Value.PlayedAt;

@@ -9,7 +9,6 @@ const mutation = graphql`
       article {
         id
         isPlayed
-        playedAt
       }
       errors {
         ... on Error {

@@ -6,6 +6,7 @@ export type SessionOfCampaign = {
   readonly title: string;
   readonly status: string;
   readonly date?: string | null;
+  readonly plan?: { readonly startScene?: { readonly articleId: string } | null } | null;
   readonly run?: { readonly path: readonly { readonly sceneId?: string | null }[] } | null;
 };
 
@@ -39,8 +40,10 @@ export function earlierSessions(
       );
     })
     .sort(newestFirst)
-    .forEach(({ id, title, run }) => {
-      const sceneIds = new Set((run?.path ?? []).flatMap(({ sceneId }) => (sceneId ? [sceneId] : [])));
+    .forEach(({ id, title, plan, run }) => {
+      const entered = new Set((run?.path ?? []).flatMap(({ sceneId }) => (sceneId ? [sceneId] : [])));
+      const start = plan?.startScene?.articleId;
+      const sceneIds = entered.size === 0 && start ? [start] : [...entered];
       sceneIds.forEach((sceneId) => byScene.set(sceneId, [...(byScene.get(sceneId) ?? []), { id, title }]));
     });
 

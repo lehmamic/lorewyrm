@@ -66,6 +66,22 @@ public sealed class ArticlePlayedMigrationTests(MongoFixture mongo) : IClassFixt
         Assert.Null(await PlayedAtAsync(id));
     }
 
+    [Fact]
+    public async Task ASecondRunMarksNothingThatAnOlderServerSavedWithoutTheField()
+    {
+        var id = await AddFormerAsync();
+        await AddSessionAsync(Now, id);
+        await MigrateAsync();
+        await _database.GetCollection<BsonDocument>(ArticleDocument.CollectionName).UpdateManyAsync(
+            Builders<BsonDocument>.Filter.Empty,
+            Builders<BsonDocument>.Update.Unset("playedAt"),
+            cancellationToken: Token);
+
+        await MigrateAsync();
+
+        Assert.Null(await PlayedAtAsync(id));
+    }
+
     [Theory]
     [InlineData(1, 1)]
     [InlineData(30, 10)]
@@ -89,9 +105,10 @@ public sealed class ArticlePlayedMigrationTests(MongoFixture mongo) : IClassFixt
         var expected = Now + Duration.FromDays(expectedInDays);
         Assert.Equal((expected, expected), (migrated.PlayedAt, await PlayedAtAsync(id)));
 
+        var before = PlayedPath.Of(migrated);
         migrated.ReopenPlayed(saved);
         await Sessions.UpdateAsync(migrated, Token);
-        await new PlayedScenes(Articles, Sessions).SettleAsync(session.Id, Campaign, [id], expected, Token);
+        await new PlayedScenes(Articles, Sessions).SettleAsync(before, migrated, Token);
 
         Assert.Null(await PlayedAtAsync(id));
     }

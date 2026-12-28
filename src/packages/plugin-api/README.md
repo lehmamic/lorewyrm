@@ -432,8 +432,9 @@ the options of a choice, adding an item, the compendium and every picker. API `1
 - A list of several types keeps the order of the types as the list names them. Each type shows its groups in the order of the view, a type
   without `groups` is a section of its own.
 - Entries of no group of a type with `groups` come last, together.
-- A list whose types have neither `groups` nor `sort` stays alphabetical.
-- A group your plugin states for the options of one choice wins over the groups of the type.
+- A list whose types have neither `groups` nor `sort` stays alphabetical, and so does one whose filter names no `types`.
+- A group your plugin states for the options of one choice wins over the groups of the type. The options inside keep the order of the type.
+- `groups` or `sort` also show the facts and badges of the view in each line of these lists, unless `describeOptions` has a `subtitle`.
 - The lists of the sheet itself keep your order of `stats.entries` and the player's order of the inventory.
 - Content packs fill the groups and the order only through `tags` and `data` of their entries.
 

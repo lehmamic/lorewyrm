@@ -28,7 +28,7 @@ export type EntryViewValues = {
 
 const fractions: Record<number, string> = { 0.125: '1/8', 0.25: '1/4', 0.5: '1/2' };
 
-export function valueAt(data: JsonObject, path: string): unknown {
+function valueAt(data: JsonObject, path: string): unknown {
   return path
     .split('.')
     .reduce<unknown>((value, key) => (isJsonObject(value) && Object.hasOwn(value, key) ? value[key] : undefined), data);

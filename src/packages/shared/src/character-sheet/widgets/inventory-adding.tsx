@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { type FormEvent, useState } from 'react';
 
 import { Button, ButtonVariant, Combobox, Input } from '@lorewyrm/design-system';
-import { entrySectionKey } from '@lorewyrm/plugin-api';
+import { entrySectionKey, hasEntryOrder } from '@lorewyrm/plugin-api';
 
 import { useEntryFactsLine } from '../../compendium/use-entry-facts-line';
 import { useSectionLabel } from '../../compendium/use-section-label';
@@ -36,6 +36,7 @@ export function AddEquipment({ field, pack, localize, onAdd }: AddEquipmentProps
       aria-label={t`Add an item`}
       options={options}
       isDescriptionBelow
+      keepsOrder={hasEntryOrder(pack.entryViews, field.from?.types)}
       value={null}
       onValueChange={onAdd}
       disabled={isFrozen}

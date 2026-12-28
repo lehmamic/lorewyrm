@@ -307,7 +307,7 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
 
         return entries.ToDictionary(
             entry => entry.Id,
-            entry => entry.Layers.First(layer => layer.PackId == packs[entry.Id]).Data,
+            entry => entry.Layers.FirstOrDefault(layer => layer.PackId == packs[entry.Id])?.Data,
             StringComparer.Ordinal);
     }
 

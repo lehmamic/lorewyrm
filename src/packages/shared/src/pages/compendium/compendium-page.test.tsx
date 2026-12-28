@@ -226,7 +226,7 @@ describe('CompendiumPage', () => {
         tags: index < 30 ? ['throwing'] : index < 55 ? ['hand'] : [],
         data: JSON.stringify({ heft: index, range: 'near' }),
         facets: [
-          { __typename: 'EntryFacet', key: 'range', label: 'Reach', values: ['near'] },
+          { __typename: 'EntryFacet', key: 'range', label: 'Reach', values: ['Near the hand'] },
           { __typename: 'EntryFacet', key: 'make', label: 'Make', values: ['Iron'] },
         ],
       });
@@ -243,7 +243,7 @@ describe('CompendiumPage', () => {
     expect(await screen.findByRole('link', { name: 'Tool 3' })).toBeInTheDocument();
     expect(headings()).toEqual(['Throwing tools', 'Hand tools']);
     expect(screen.getByRole('link', { name: 'Tool 3' }).closest('tr')).toHaveTextContent(
-      'Heft: 3 \u00b7 Reach: near \u00b7 Iron',
+      'Heft: 3 \u00b7 Near the hand \u00b7 Iron',
     );
     await expectNoAxeViolations(container);
 

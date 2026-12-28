@@ -64,6 +64,28 @@ describe('Combobox', () => {
     expect(screen.getAllByRole('group', { name: 'Other' })).toHaveLength(2);
   });
 
+  it('keeps the order of the options while searching and after it', async () => {
+    const names = () => screen.getAllByRole('option').map((option) => option.textContent);
+    renderCombobox({
+      keepsOrder: true,
+      options: [
+        { value: 'p', label: 'Padded cap', group: 'Light', keywords: ['Light'] },
+        { value: 's', label: 'Studded leather', group: 'Light', keywords: ['Light'] },
+        { value: 'l', label: 'Leather', group: 'Light', keywords: ['Light'] },
+      ],
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Target' }));
+
+    await userEvent.keyboard('leather');
+    expect(names()).toEqual(['Studded leather', 'Leather']);
+
+    await userEvent.clear(screen.getByRole('combobox'));
+    expect(names()).toEqual(['Padded cap', 'Studded leather', 'Leather']);
+
+    await userEvent.keyboard('light');
+    expect(names()).toEqual(['Padded cap', 'Studded leather', 'Leather']);
+  });
+
   it('shows the empty text when nothing matches', async () => {
     renderCombobox();
 

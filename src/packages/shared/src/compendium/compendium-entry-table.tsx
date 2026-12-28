@@ -25,8 +25,7 @@ import {
 import { useCompendiumPeek } from './compendium-peek-context';
 import { EntryRarityBadge, EntryRarityName } from './entry-rarity';
 import { type ListedRow, sectionsOfRows, viewsOfRows } from './listed-rows';
-import { isJsonObject, parseJson } from './parse-json';
-import { valueAt } from './read-entry-view';
+import { parseJson } from './parse-json';
 import { shortTextOf } from './short-text';
 import { useEntryFactsLine } from './use-entry-facts-line';
 import { useEntryTypeLabels } from './use-entry-type-labels';
@@ -77,21 +76,19 @@ function EntryRow({ entry: entryKey, campaignId, showType, mainFacet, views }: R
     values.map((value) => measures.text(value, entry.language)).join(', ');
   const short = shortTextOf(entry, measures.text);
   const view = Object.hasOwn(views, entry.type) ? views[entry.type] : undefined;
-  const data = parseJson(entry.data);
-  // The main facet has a column of its own.
-  const main = (view?.facts ?? []).filter(({ id, path }) => id === mainFacet?.key || path === mainFacet?.key);
-  const listed = { type: entry.type, tags: [...entry.tags], data: (data ?? undefined) as Entry['data'] };
-  const facts = factsOf(listed, views, new Set(main.map(({ id }) => id)));
-  // A facet which a fact shows is not repeated.
-  const shownByFact = (key: string) =>
-    facts !== null &&
-    isJsonObject(data) &&
-    (view?.facts ?? []).some(({ id, path }) => (id === key || path === key) && valueAt(data, path) !== undefined);
+  const facets = entry.facets.filter(({ values }) => values.length > 0);
+  // A facet shows the label of its value, a fact of the same value only the value.
+  const shownByFacet = (view?.facts ?? []).filter(({ id, path }) =>
+    facets.some(({ key }) => key === id || key === path),
+  );
+  const listed = {
+    type: entry.type,
+    tags: [...entry.tags],
+    data: (parseJson(entry.data) ?? undefined) as Entry['data'],
+  };
   const details = [
-    facts,
-    ...entry.facets
-      .filter(({ key }) => key !== mainFacet?.key && !shownByFact(key))
-      .map((facet) => valuesOf(facet.values)),
+    factsOf(listed, views, new Set(shownByFacet.map(({ id }) => id))),
+    ...facets.filter(({ key }) => key !== mainFacet?.key).map((facet) => valuesOf(facet.values)),
   ]
     .filter(Boolean)
     .join(' \u00b7 ');

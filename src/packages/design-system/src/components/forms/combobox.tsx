@@ -44,6 +44,8 @@ export type ComboboxProps = {
   emptyText: ReactNode;
   // Shows the descriptions on a line of their own, for more than a count.
   isDescriptionBelow?: boolean;
+  // The search only hides options, else the best match moves to the top.
+  keepsOrder?: boolean;
   onCreate?: (query: string) => void;
   createLabel?: (query: string) => ReactNode;
   size?: ControlSize;
@@ -59,6 +61,17 @@ export type ComboboxProps = {
   ref?: Ref<HTMLButtonElement>;
 };
 
+function matchesWords(_: string, search: string, keywords: string[] = []): number {
+  const text = keywords.join(' ').toLowerCase();
+  return Number(
+    search
+      .toLowerCase()
+      .trim()
+      .split(/\s+/)
+      .every((word) => text.includes(word)),
+  );
+}
+
 export function Combobox({
   options,
   value,
@@ -68,6 +81,7 @@ export function Combobox({
   searchPlaceholder,
   emptyText,
   isDescriptionBelow,
+  keepsOrder,
   onCreate,
   createLabel,
   size = ControlSize.Medium,
@@ -159,7 +173,7 @@ export function Combobox({
           sideOffset={4}
           collisionPadding={8}
         >
-          <CommandRoot loop>
+          <CommandRoot loop filter={keepsOrder ? matchesWords : undefined}>
             <SearchRow>
               <Search aria-hidden />
               <SearchField

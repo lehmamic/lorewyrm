@@ -1581,6 +1581,7 @@
           "additionalProperties": { "$ref": "#/$defs/OptionState" }
         },
         "limits": { "type": "array", "items": { "$ref": "#/$defs/OptionLimit" } },
+        "suggestion": { "$ref": "#/$defs/ChoiceSuggestion" },
         "owned": {
           "description": "What the character already has from another source. It does not count for the choice.",
           "type": "array",
@@ -1588,10 +1589,27 @@
         }
       }
     },
+    "ChoiceSuggestion": {
+      "description": "A selection the player can take over with one button and change afterwards. Since API 1.42.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selection"],
+      "properties": {
+        "selection": { "$ref": "#/$defs/ChoiceSelection" },
+        "from": {
+          "description": "The entry the suggestion belongs to, such as the class. The app shows its name.",
+          "$ref": "#/$defs/EntryId"
+        }
+      }
+    },
     "OptionState": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "recommended": {
+          "description": "The app marks the option as important, with the name of suggestion.from. Since API 1.42.",
+          "type": "boolean"
+        },
         "description": { "type": "string", "minLength": 1, "maxLength": 2000 },
         "group": { "$ref": "#/$defs/OptionGroup" },
         "confirm": {

@@ -426,6 +426,10 @@ msgstr "{shown} von {total} Personen"
 msgid "{shown} removed"
 msgstr "{shown} entfernt"
 
+#: src/packages/shared/src/workflows/choices/score-bonuses.tsx
+msgid "{shownAmount} {label} from {origin}"
+msgstr "{shownAmount} {label} von {origin}"
+
 #: src/packages/shared/src/books/campaign-book-conflicts.tsx
 msgid "{shownBookName} replaces {replacedBookName} ({entryCount})"
 msgstr "{shownBookName} ersetzt {replacedBookName} ({entryCount})"
@@ -532,6 +536,10 @@ msgstr "3."
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "4th"
 msgstr "4."
+
+#: src/packages/shared/src/workflows/missing-bonus-notice.tsx
+msgid "A bonus for these values comes with your choice in the step {label}."
+msgstr "Ein Bonus auf diese Werte kommt mit deiner Wahl im Schritt {label}."
 
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
 msgid "A character plays in one campaign at a time."
@@ -834,6 +842,10 @@ msgstr "Alle Begegnungen"
 #: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 msgid "All groups together are too long. Shorten this group or another one."
 msgstr "Alle Gruppen zusammen sind zu lang. Kürze diese oder eine andere Gruppe."
+
+#: src/packages/shared/src/workflows/choices/score-bonuses.tsx
+msgid "All handed out"
+msgstr "Alles verteilt"
 
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "All migrations"
@@ -1157,6 +1169,10 @@ msgstr "Hintergrund"
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Backgrounds"
 msgstr "Hintergründe"
+
+#: src/packages/shared/src/workflows/choices/score-cards.tsx
+msgid "Base"
+msgstr "Grundwert"
 
 #: src/packages/shared/src/statblocks/statblock-list.tsx
 #: src/packages/shared/src/statblocks/statblock-origin.tsx
@@ -2231,6 +2247,7 @@ msgid "Display name"
 msgstr "Anzeigename"
 
 #: src/packages/shared/src/workflows/choices/assign-choice.tsx
+#: src/packages/shared/src/workflows/choices/score-bonuses.tsx
 msgid "Distribution"
 msgstr "Verteilung"
 
@@ -2737,6 +2754,7 @@ msgid "From {plotName}"
 msgstr "Aus {plotName}"
 
 #: src/packages/shared/src/workflows/choices/choice-field.tsx
+#: src/packages/shared/src/workflows/choices/score-bonuses.tsx
 msgid "From <0>{origin}</0>"
 msgstr "Von <0>{origin}</0>"
 
@@ -2819,6 +2837,10 @@ msgstr "Geh zurück und versuche eine andere Suche oder weniger Filter."
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "Go to"
 msgstr "Gehe zu"
+
+#: src/packages/shared/src/workflows/missing-bonus-notice.tsx
+msgid "Go to {label}"
+msgstr "Zu {label}"
 
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to administration"
@@ -3056,6 +3078,14 @@ msgstr "Ich spiele mit"
 #: src/packages/shared/src/measures/use-measurement-system-options.ts
 msgid "Imperial"
 msgstr "Imperial"
+
+#: src/packages/shared/src/workflows/recommended-mark.tsx
+msgid "Important"
+msgstr "Wichtig"
+
+#: src/packages/shared/src/workflows/recommended-mark.tsx
+msgid "Important for {name}"
+msgstr "Wichtig für {name}"
 
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Improvised…"
@@ -3945,10 +3975,6 @@ msgstr "Noch keine Artikel veröffentlicht"
 msgid "No articles yet."
 msgstr "Noch keine Artikel."
 
-#: src/packages/shared/src/workflows/choices/score-cards.tsx
-msgid "No bonus"
-msgstr "Kein Bonus"
-
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "No book for this rule system"
 msgstr "Kein Buch für dieses Regelsystem"
@@ -4309,6 +4335,10 @@ msgstr "Noch niemand"
 #: src/packages/shared/src/articles/article-reference-field.tsx
 msgid "None"
 msgstr "Keiner"
+
+#: src/packages/shared/src/workflows/choices/score-bonuses.tsx
+msgid "Not above {max}"
+msgstr "Höchstens {max}"
 
 #: src/packages/shared/src/workflows/choices/number-targets.tsx
 msgid "Not assigned"
@@ -6039,6 +6069,14 @@ msgstr "Wert"
 msgid "Score {score}"
 msgstr "Wert {score}"
 
+#: src/packages/shared/src/workflows/choices/score-cards.tsx
+msgid "Score {shownTotal}"
+msgstr "Wert {shownTotal}"
+
+#: src/packages/shared/src/workflows/choices/score-cards.tsx
+msgid "Score {shownTotal} = {sum}"
+msgstr "Wert {shownTotal} = {sum}"
+
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 #: src/packages/shared/src/workflows/option-picker.tsx
@@ -6611,6 +6649,10 @@ msgstr "Schritte"
 #: src/packages/shared/src/workflows/open-points.tsx
 msgid "Still open before you can finish"
 msgstr "Noch offen, bevor du abschließen kannst"
+
+#: src/packages/shared/src/workflows/choices/score-bonuses.tsx
+msgid "Still to hand out: {open}"
+msgstr "Noch zu verteilen: {open}"
 
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "Stored on this device until notifications are sent by the server."
@@ -7440,10 +7482,6 @@ msgstr "Werkzeuge"
 msgid "Top level"
 msgstr "Oberste Ebene"
 
-#: src/packages/shared/src/workflows/choices/score-cards.tsx
-msgid "Total"
-msgstr "Gesamt"
-
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Tradition"
 msgstr "Tradition"
@@ -7645,6 +7683,14 @@ msgstr "Eine verbrauchen"
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Use section"
 msgstr "Ausschnitt übernehmen"
+
+#: src/packages/shared/src/workflows/choices/suggestion-buttons.tsx
+msgid "Use suggestion"
+msgstr "Vorschlag übernehmen"
+
+#: src/packages/shared/src/workflows/choices/suggestion-buttons.tsx
+msgid "Use suggestion for {name}"
+msgstr "Vorschlag für {name} übernehmen"
 
 #: src/packages/shared/src/character-sheet/widgets/value-popover.tsx
 msgid "Use the calculated value"

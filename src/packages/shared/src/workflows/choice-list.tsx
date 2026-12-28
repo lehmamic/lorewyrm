@@ -1,14 +1,16 @@
 import type { Dispatch } from 'react';
 
-import type { CharacterDraft, OpenChoice, PluginPack, StepIssue, StepOptions } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, PluginPack, StepIssue, StepOptions } from '@lorewyrm/plugin-api';
 
 import type { CharacterSheetData } from '../character-sheet/use-character-sheet';
+import type { ShownChoice } from './bonus-choices';
 import { ChoiceField } from './choices/choice-field';
+import { tileBonuses } from './choices/tile-bonus';
 import { choiceError } from './issues';
 import type { WorkflowDraftAction } from './workflow-draft';
 
 type ChoiceListProps = {
-  choices: readonly OpenChoice[];
+  choices: readonly ShownChoice[];
   states: StepOptions['states'];
   issues: readonly StepIssue[];
   character: CharacterDraft;
@@ -25,6 +27,7 @@ export function ChoiceList({ choices, states, issues, ...context }: ChoiceListPr
       open={open}
       state={states?.[open.key]}
       error={choiceError(issues, open.key)}
+      bonuses={tileBonuses(open, states, issues)}
       {...context}
     />
   ));

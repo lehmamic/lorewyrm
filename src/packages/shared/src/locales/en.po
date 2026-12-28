@@ -6619,7 +6619,6 @@ msgstr "Search…"
 
 #: src/packages/shared/src/books/book-shelf.tsx
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
-#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
 msgid "Searching"
 msgstr "Searching"
 

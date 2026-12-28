@@ -1,18 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
 import { BookLock, Library, ListTree } from 'lucide-react';
-import { Suspense, useCallback, useDeferredValue, useState } from 'react';
+import { useCallback, useDeferredValue, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
-import {
-  Button,
-  ButtonVariant,
-  ControlSize,
-  EmptyState,
-  SearchInput,
-  Spinner,
-  ToolPanelBody,
-} from '@lorewyrm/design-system';
+import { Button, ButtonVariant, ControlSize, EmptyState, SearchInput, ToolPanelBody } from '@lorewyrm/design-system';
 
 import { BookAttribution } from '../../books/book-attribution';
 import { BookOpenerContext, type OpenBook } from '../../books/book-opener-context';
@@ -46,8 +38,8 @@ export function BooksToolReader({ campaignId, place, onOpen, onShowShelf }: Book
   const { bookId, position } = place;
   const placeKey = bookPlaceKey(place);
   const systemId = campaignId ? null : systemIdOf(bookId);
-  const [contentsOf, setContentsOf] = useState<string | null>(null);
-  const showsContents = contentsOf === placeKey;
+  const [shownKey, setShownKey] = useState(placeKey);
+  const [showsContents, setShowsContents] = useState(false);
   const [state, change] = useLocalSearch();
   const [draft, setDraft] = useSearchField(state.search, change);
   const { search, page } = useDeferredValue(state);
@@ -68,13 +60,18 @@ export function BooksToolReader({ campaignId, place, onOpen, onShowShelf }: Book
   const book = readableBooks.find((candidate) => candidate.bookId === bookId);
   const openBook = useCallback<OpenBook>(
     (nextBookId, nextPosition) => {
-      setContentsOf(null);
+      setShowsContents(false);
       if (nextPosition) {
         onOpen({ bookId: nextBookId, position: nextPosition });
       }
     },
     [onOpen],
   );
+
+  if (shownKey !== placeKey) {
+    setShownKey(placeKey);
+    setShowsContents(false);
+  }
 
   if (!book) {
     return (
@@ -122,7 +119,7 @@ export function BooksToolReader({ campaignId, place, onOpen, onShowShelf }: Book
           size={ControlSize.Small}
           iconStart={<ListTree aria-hidden />}
           aria-expanded={showsContents}
-          onClick={() => setContentsOf(showsContents ? null : placeKey)}
+          onClick={() => setShowsContents(!showsContents)}
         >
           {t`Contents`}
         </Button>
@@ -138,7 +135,7 @@ export function BooksToolReader({ campaignId, place, onOpen, onShowShelf }: Book
               clearLabel={t`Clear the search`}
             />
             {search.length >= minimumBookSearchLength ? (
-              <Suspense fallback={<Spinner label={t`Searching`} />}>
+              <ToolQueryBoundary>
                 <BookSearchResults
                   campaignId={campaignId}
                   systemId={systemId}
@@ -147,7 +144,7 @@ export function BooksToolReader({ campaignId, place, onOpen, onShowShelf }: Book
                   page={page}
                   onPageChange={(next) => change({ page: next })}
                 />
-              </Suspense>
+              </ToolQueryBoundary>
             ) : (
               <BookOutline book={book} campaignId={campaignId} position={position} />
             )}

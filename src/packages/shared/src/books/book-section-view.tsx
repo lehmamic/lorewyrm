@@ -23,6 +23,7 @@ import {
 } from './book-section-view.styled';
 import { BookOfTextContext, BookTextLink } from './book-text-link';
 import { transformBookUrl } from './book-url';
+import { panelHeadings } from './panel-headings';
 import { SectionContents } from './section-contents';
 import { headingElements, jumpToHeading, readHeadings, type SectionHeading } from './section-headings';
 
@@ -37,7 +38,8 @@ export type BookSectionViewProps = {
   isInPanel?: boolean;
 };
 
-const textComponents = { a: BookTextLink };
+const pageComponents = { a: BookTextLink };
+const panelComponents = { ...pageComponents, ...panelHeadings };
 
 export function BookSectionView({
   campaignId,
@@ -57,6 +59,7 @@ export function BookSectionView({
   const { savePosition } = useBookPositions(campaignId);
   const title = useRef<HTMLHeadingElement>(null);
   const text = useRef<HTMLDivElement>(null);
+  const savedPosition = useRef<string | null>(null);
   const [headings, setHeadings] = useState<readonly SectionHeading[]>([]);
   const readText = useCallback((node: HTMLDivElement | null) => {
     text.current = node;
@@ -113,7 +116,12 @@ export function BookSectionView({
       return;
     }
 
-    savePosition(bookId, { chapterId, sectionId });
+    // Why: a kept view runs this again when it is shown, and the reader may be further on by then.
+    const place = `${bookId}/${chapterId}/${sectionId}`;
+    if (savedPosition.current !== place) {
+      savedPosition.current = place;
+      savePosition(bookId, { chapterId, sectionId });
+    }
 
     if (moveFocus) {
       document.documentElement.scrollTop = 0;
@@ -156,7 +164,7 @@ export function BookSectionView({
         <SectionText key={`${section.language}-${measures.system}`} ref={readText}>
           <BookOfTextContext value={book}>
             <MarkdownText
-              components={textComponents}
+              components={isInPanel ? panelComponents : pageComponents}
               urlTransform={(url) => transformBookUrl(url, { images, imageUrl })}
             >
               {shownText}

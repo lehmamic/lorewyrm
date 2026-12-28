@@ -68,6 +68,67 @@ describe('books tool', () => {
     );
   });
 
+  it('reads and searches in the campaign only', async () => {
+    const { user, fetchGraphQL } = open(at(castingEntry));
+    const panel = await findPanel();
+    await user.click(await panel.findByRole('button', { name: 'Contents' }));
+    await user.type(panel.getByRole('searchbox', { name: 'Search in this book' }), 'glimmer');
+    await panel.findByRole('link', { name: 'Caves' });
+
+    for (const name of ['booksToolReaderQuery', 'bookSectionViewQuery', 'bookSearchResultsQuery']) {
+      expect(fetchGraphQL).toHaveBeenCalledWith(
+        expect.objectContaining({
+          query: expect.stringContaining(`query ${name}`) as unknown,
+          variables: expect.objectContaining({ campaignId: 'campaign-1' }) as unknown,
+        }),
+      );
+    }
+  });
+
+  it('puts the headings of the text below the title of the section', async () => {
+    open(at(`${book.bookId}/magic/schools`));
+    const panel = await findPanel();
+    await panel.findByText('Eight schools.');
+
+    expect(panel.getAllByRole('heading').map(({ tagName, textContent }) => `${tagName} ${textContent}`)).toEqual([
+      'H2 Sample Handbook',
+      'H3 Schools',
+      'H4 Fire',
+      'H5 Embers',
+      'H4 Mist',
+    ]);
+  });
+
+  it('shows the text and not the contents after Back and Forward', async () => {
+    const { user, router } = open(at(castingEntry));
+    const panel = await findPanel();
+    await user.click(await panel.findByRole('link', { name: 'Next: Schools' }));
+    await panel.findByText('Eight schools.');
+    await user.click(panel.getByRole('button', { name: 'Contents' }));
+
+    await act(() => router.navigate(-1));
+    await panel.findByRole('heading', { name: 'Casting spells' });
+    await act(() => router.navigate(1));
+
+    expect(await panel.findByText('Eight schools.')).toBeVisible();
+    expect(panel.getByRole('button', { name: 'Contents' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('does not take back the place that was read in the large reader since', async () => {
+    const { user } = open(at(castingEntry));
+    await user.click(await (await findPanel()).findByRole('link', { name: 'Open in the large reader' }));
+    await user.click(await screen.findByRole('link', { name: 'Next: Schools' }));
+    await screen.findByRole('heading', { level: 1, name: 'Schools' });
+
+    await user.click(screen.getByRole('button', { name: 'Books' }));
+    const panel = await findPanel();
+    await panel.findByRole('heading', { name: 'Casting spells' });
+    await user.click(panel.getByRole('button', { name: 'All books' }));
+    await user.click(await panel.findByRole('link', { name: /Sample Handbook/ }));
+
+    expect(await panel.findByRole('heading', { level: 3, name: 'Schools' })).toBeInTheDocument();
+  });
+
   it('shows nothing of a book that cannot be read here', async () => {
     const { user, entry } = open(at(castingEntry), bookQueries(false));
     const panel = await findPanel();

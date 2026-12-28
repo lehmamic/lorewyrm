@@ -78,13 +78,16 @@ function numbered(loot: readonly SavedLoot[]): NumberedItem[] {
   });
 }
 
+// An NPC with a character sheet of its own has both ids
+const isOfParty = ({ characterId, npcId }: LootFighter) => characterId !== null && npcId === null;
+
 export function lootLines({ combatants, npcLoot, fighters, removed, marks }: FightLootInput): LootLine[] {
   const saved = new Map(marks.map((mark) => [lootKeyOf(mark), mark]));
   const present = new Set(fighters.map(({ id }) => id));
   const everyone: Member[] = [
     ...fighters.map((fighter) => ({ fighter, isRemoved: false })),
     ...removed.filter(({ id }) => !present.has(id)).map((fighter) => ({ fighter, isRemoved: true })),
-  ].filter(({ fighter }) => fighter.characterId === null);
+  ].filter(({ fighter }) => !isOfParty(fighter));
   const names = groupedBy(everyone, ({ fighter }) => fighter.name);
   const lines = new Map<string, { entryId: string | null; text: string | null; units: LootUnit[] }>();
 

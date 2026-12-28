@@ -391,6 +391,25 @@ describe('SessionRunPage, loot during a fight', () => {
     expect(screen.queryByRole('region', { name: 'Loot' })).not.toBeInTheDocument();
   });
 
+  it('keeps a result from the fight and only rolls what is missing', async () => {
+    vi.spyOn(dice, 'rollDice').mockReturnValueOnce(9).mockReturnValueOnce(4);
+    const { user, marks } = await startFight({ loot: [text(gold)] });
+    await user.click(screen.getByRole('button', { name: 'Loot' }));
+    await section().findByRole('list', { name: 'Still carried' });
+    await user.type(screen.getByRole('spinbutton', { name: 'Damage or healing for Harbour Guard 1' }), '10');
+    await user.click(screen.getByRole('button', { name: 'Damage Harbour Guard 1' }));
+    await user.click(line(gold, 'From defeated opponents').getByRole('button', { name: `Roll ${gold}: 2d6` }));
+    await user.click(screen.getByRole('button', { name: 'End fight' }));
+    await screen.findByRole('list', { name: 'Loot of this fight' });
+
+    expect(line(gold).getByText('Rolled for 1 of 2')).toBeInTheDocument();
+    await user.click(line(gold).getByRole('button', { name: `Roll ${gold}: 2d6` }));
+
+    expect(line(gold).getByText('13 gold pieces')).toBeInTheDocument();
+    await waitFor(() => expect(marks()).toHaveLength(2));
+    expect(marks()[1]).toEqual([mark('combatant-1-2', { rolls: [4], isHandedOut: false })]);
+  });
+
   it('keeps what a removed opponent gave', async () => {
     const { user } = await startFight({ loot: [text('Silver key')] });
     await user.click(screen.getByRole('button', { name: 'Loot' }));

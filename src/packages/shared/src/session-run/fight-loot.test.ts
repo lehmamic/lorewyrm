@@ -110,6 +110,12 @@ describe('lootLines', () => {
     expect(of({ combatantId: 'late', side: 'ALLY' })).toBeUndefined();
   });
 
+  it('counts an NPC that has a character sheet', () => {
+    const vex = fighter('vex', { characterId: 'sheet-of-vex', npcId: 'vex', number: 1 });
+
+    expect(shown(linesOf({ combatants: row(textLoot('Knife')), fighters: [vex] }))).toEqual(['Knife: vex']);
+  });
+
   it('never counts a character of the party', () => {
     const nils = fighter('nils', { characterId: 'nils', number: 1 });
 

@@ -66,10 +66,12 @@ export function LootLine({
   const areRolled = (some: readonly LootUnit[]) => some.length > 0 && some.every((unit) => isRolled(unit, dice.length));
   const resultOf = (some: readonly LootUnit[]) => withRolls(name, rollTotals(some), locale);
   const isReady = areRolled(open);
-  const rolledCount = open.filter((unit) => isRolled(unit, dice.length)).length;
+  const unrolled = open.filter((unit) => !isRolled(unit, dice.length));
   const openCount = open.length;
+  const rolledCount = openCount - unrolled.length;
+  const toRoll = isReady ? open : unrolled;
   const each = dice.map((expression) => formatDice(expression, locale)).join(', ');
-  const expression = openCount > 1 ? `${openCount} \u00d7 ${each}` : each;
+  const expression = toRoll.length > 1 ? `${toRoll.length} \u00d7 ${each}` : each;
 
   const give = (recipient: LootRecipient, quantity: number) => {
     const what = hasDice ? resultOf(open) : name;
@@ -128,7 +130,7 @@ export function LootLine({
             label={name}
             expression={expression}
             isRolled={isReady}
-            onRoll={() => onMark(open.map((unit) => markOf(unit, { rolls: dice.map((one) => rollExpression(one)) })))}
+            onRoll={() => onMark(toRoll.map((unit) => markOf(unit, { rolls: dice.map((one) => rollExpression(one)) })))}
           />
         )}
         {recipients && openCount > 0 && (!hasDice || isReady) && (

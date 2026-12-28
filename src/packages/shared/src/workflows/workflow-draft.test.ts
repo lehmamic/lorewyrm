@@ -410,6 +410,17 @@ describe('bought things', () => {
     ]);
   });
 
+  it('adds what comes back to what was bought since', () => {
+    const back = { type: 'addPurchase', entryId: rope, quantity: 2, at: 0 } as const;
+
+    expect(after(having(iron, { ...two, quantity: 5 }), back)).toEqual([iron, { ...two, quantity: 7 }]);
+    expect(after(having(iron), back)).toEqual([two, iron]);
+  });
+
+  it('restores earlier purchases and leaves the other entries alone', () => {
+    expect(after(having(free, iron), { type: 'restorePurchases', purchases: [two, clay] })).toEqual([free, two, clay]);
+  });
+
   it('keeps a free entry and a bought one of the same id apart', () => {
     expect(after(having(two), { type: 'toggleEntry', entryId: rope })).toEqual([two, free]);
     expect(after(having(two, free), { type: 'toggleEntry', entryId: rope })).toEqual([two]);
@@ -425,6 +436,15 @@ describe('bought things', () => {
 
     expect(after(having({ id: 'demo:class:a' }, two, free), selected)).toEqual([two, { id: 'demo:class:b' }]);
     expect(after(having(two), { type: 'selectEntry', entryId: rope, replaces: [] })).toEqual([two, free]);
+  });
+
+  it('keeps the choices of a bought thing when the free one goes', () => {
+    const chosen = having(two, free);
+    const choices = { [`${rope}#knot`]: { options: ['a'] } };
+    const state = { ...chosen, character: { ...chosen.character, choices } };
+    const untick = { type: 'toggleEntry', entryId: rope } as const;
+
+    expect(reduceWithEntries(state, untick, () => null).character.choices).toEqual(choices);
   });
 
   it('drops the choices of a bought thing with the last of it', () => {

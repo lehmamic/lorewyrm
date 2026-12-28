@@ -9,7 +9,7 @@ import {
 
 import type { PickMember } from '../features/chosen-lists';
 import { type Choose, restoredFollowUps, splitChoose } from '../features/list-selection';
-import { isPurchase, ownEntries, type Purchase, withPurchase } from './shop/purchases';
+import { isPurchase, ownEntries, type Purchase, purchasesOf, quantityOf, withPurchase } from './shop/purchases';
 import { nameStepId } from './visible-steps';
 
 export type StartValues = Record<string, number>;
@@ -39,6 +39,8 @@ export type WorkflowDraftAction =
   | { type: 'toggleEntry'; entryId: string }
   | { type: 'toggleEquipped'; entryId: string }
   | ({ type: 'setPurchase' } & Purchase)
+  | ({ type: 'addPurchase' } & Purchase)
+  | { type: 'restorePurchases'; purchases: readonly CharacterEntry[] }
   | { type: 'setValues'; values: ValueChanges }
   | (Choose & { joined?: JoinedList })
   | { type: 'setDetail'; field: string; text: string }
@@ -99,8 +101,9 @@ function belongsTo(ids: readonly string[]) {
 }
 
 function withoutEntries(state: WorkflowDraftState, ids: readonly string[]): CharacterDraft {
-  const character = withoutChoices(state, belongsTo(ids));
-  return { ...character, entries: character.entries.filter((entry) => isPurchase(entry) || !ids.includes(entry.id)) };
+  const entries = state.character.entries.filter((entry) => isPurchase(entry) || !ids.includes(entry.id));
+  const gone = ids.filter((id) => !entries.some((entry) => entry.id === id));
+  return { ...withoutChoices(state, belongsTo(gone)), entries };
 }
 
 function withDetail(character: CharacterDraft, field: string, text: string): CharacterDraft {
@@ -168,6 +171,16 @@ export function workflowDraftReducer(state: WorkflowDraftState, action: Workflow
       };
     case 'setPurchase':
       return { ...state, character: { ...character, entries: withPurchase(character.entries, action) } };
+    case 'addPurchase': {
+      const { entryId: id, bundle } = action;
+      const quantity = action.quantity + quantityOf(purchasesOf(character), { id, bundle });
+      return {
+        ...state,
+        character: { ...character, entries: withPurchase(character.entries, { ...action, quantity }) },
+      };
+    }
+    case 'restorePurchases':
+      return { ...state, character: { ...character, entries: [...ownEntries(character), ...action.purchases] } };
     case 'setValues':
       return { ...state, character: { ...character, values: withValues(character.values, action.values) } };
     case 'choose': {

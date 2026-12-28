@@ -5,6 +5,7 @@ import { type CharacterDraft, type FindEntry, type StepIssue, type Workflow } fr
 
 import { useLocalize } from '../rule-engine/use-localize';
 import { missingNameCode } from './issues';
+import { onePerList } from './joined-issues';
 import type { OpenPoint } from './open-points';
 import { originOfChoice } from './origin-of-choice';
 import { useStepIssues } from './use-step-checks';
@@ -18,9 +19,10 @@ type Progress = {
   name: string;
   character: CharacterDraft;
   find: FindEntry;
+  listKeys?: ReadonlyMap<string, string>;
 };
 
-export function useStepProgress({ pluginId, workflow, steps, step, name, character, find }: Progress) {
+export function useStepProgress({ pluginId, workflow, steps, step, name, character, find, listKeys = new Map() }: Progress) {
   const { t } = useLingui();
   const localize = useLocalize();
   const positionOf = (stepId: string) =>
@@ -49,7 +51,9 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
   const openCountOf = (candidate: ShownStep): number =>
     candidate.kind === 'review'
       ? 0
-      : new Set(openIssuesOf(candidate).map(({ choice, value, code }) => choice ?? value ?? code)).size;
+      : new Set(
+          openIssuesOf(candidate).map(({ choice, value, code }) => (choice && listKeys.get(choice)) ?? choice ?? value ?? code),
+        ).size;
 
   const reach = (stepId: string) => {
     setFinishAttempt(0);
@@ -79,7 +83,7 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
       open: () => open(nameStepId),
     })),
     ...pluginSteps.filter(isLeft).flatMap((candidate) =>
-      (issues[candidate.id] ?? []).map(({ message, choice }, position, all) => ({
+      onePerList(issues[candidate.id] ?? [], listKeys).map(({ message, choice }, position, all) => ({
         id: `${candidate.id}-${position}`,
         stepLabel: localize(candidate.label),
         message:

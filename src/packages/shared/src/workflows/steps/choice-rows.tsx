@@ -138,8 +138,14 @@ export function ChoiceRows({ rows, shownBelow, ...context }: ChoiceRowsProps) {
     open: [],
     opened: new Set(),
   });
+  const isMissing = ({ key }: { key: string }) => openIssues.some(({ choice }) => choice === key);
+  // A joined list counts once, a bonus on its tiles on its own.
+  const openFieldsOf = ({ choices }: StepRow) =>
+    choices.filter((open) => askedChoices([open]).some(isMissing));
   const openCountOf = ({ choices }: StepRow) =>
-    askedChoices(choices).filter(({ key }) => openIssues.some(({ choice }) => choice === key)).length;
+    choices
+      .flatMap(({ bonuses = [], ...open }) => [askedChoices([open]), ...bonuses.map((bonus) => [bonus])])
+      .filter((field) => field.some(isMissing)).length;
   const listed = rows.filter(({ featureId, choices }) => choices.length > 0 || (featureId && find(featureId)));
   const isUnanswered = (row: StepRow) =>
     openCountOf(row) > 0 || askedChoices(row.choices).some((open) => chosenText(open) === '');
@@ -153,13 +159,10 @@ export function ChoiceRows({ rows, shownBelow, ...context }: ChoiceRowsProps) {
     setShown({ open: [...shown.open, ...fresh], opened: new Set([...shown.opened, ...fresh]) });
   }
 
-  const missingOf = ({ id, choices }: StepRow) =>
-    !isChoicesStep || shown.open.includes(id)
+  const missingOf = (row: StepRow) =>
+    !isChoicesStep || shown.open.includes(row.id)
       ? ''
-      : choices
-          .filter((open) =>
-            askedChoices([open]).some(({ key }) => openIssues.some(({ choice }) => choice === key)),
-          )
+      : openFieldsOf(row)
           .map(({ choice }) => (choice.label ? localize(choice.label) : choice.id))
           .join(', ');
 

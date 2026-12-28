@@ -32,6 +32,7 @@ import { loadedSteps, useOptionsByStep } from './summary/use-options-by-step';
 import { useLeaveWorkflow } from './use-leave-workflow';
 import { emptyStepIds as emptyStepsOf } from './use-step-checks';
 import { useStepOptions } from './use-step-options';
+import { listKeysOf, onePerList } from './joined-issues';
 import { useFallenChoices } from './use-fallen-choices';
 import { useStepProgress } from './use-step-progress';
 import { SaveStatus, useWorkflowDraft } from './use-workflow-draft';
@@ -150,6 +151,7 @@ export function WorkflowRunner({
     ? []
     : (workflow.preview ?? []).flatMap((id) => pack.sheet?.sections.filter((section) => section.id === id) ?? []);
 
+  const listKeys = listKeysOf(offered);
   const { isLeft, isChecked, issuesOf, openIssuesOf, openCountOf, reach, isComplete, openPoints, finishAttempt } =
     useStepProgress({
       pluginId,
@@ -159,6 +161,7 @@ export function WorkflowRunner({
       name: state.name,
       character: state.character,
       find,
+      listKeys,
     });
   const stepIssues = issuesOf(step);
   const { problem, forget, finish, close, isFinishing, isClosing } = useLeaveWorkflow({
@@ -300,7 +303,7 @@ export function WorkflowRunner({
                   : null
               }
               openPointsRef={openPointsRef}
-              stepIssues={isReview ? [] : stepIssues}
+              stepIssues={isReview ? [] : onePerList(stepIssues, listKeys)}
               refusal={status === SaveStatus.Failed ? refusal : null}
               hasNarrowingFailed={options?.hasFailed === true}
             />

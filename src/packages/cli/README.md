@@ -120,7 +120,9 @@ see "Brina Tallow"
 is the entry under the heading of the choice, `From …`: `choose "Cantrips" from "Magic Initiate" "Light"`.
 
 A bonus that is handed out on the tiles of the scores, such as the one of a background, is written like any other: `assign "Ability scores"
-from "Sage" "Strength"=2` presses the button on the tile, and `locked` reads it there. A suggestion is taken over with its button: `click
+from "Sage" "Strength"=2` presses the button on the tile, and `locked` reads it there. When equal numbers go out at once, one question asks
+for all their values, and a `confirm` for one of them answers it. Hand out the base numbers first: a new number that would push a value past
+its maximum takes its bonus back. A suggestion is taken over with its button: `click
 "Use suggestion for Fighter"`.
 `select`, `choose` and `locked` open a collapsed list and the options that are not available yet by themselves.
 

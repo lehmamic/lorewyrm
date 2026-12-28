@@ -149,6 +149,7 @@ next
 select "Cliff born"
 next
 choose "Method" "Fixed numbers"
+assign "Fixed numbers" "Brawn"=11
 click "Use suggestion for Rigger"
 see "Score 12 = 11 + 1 Cliff born"
 see "Not above 12"

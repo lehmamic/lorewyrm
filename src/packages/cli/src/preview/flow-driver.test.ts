@@ -360,3 +360,117 @@ describe('play on a bonus on tiles', () => {
     );
   });
 });
+
+// Tiles whose base numbers and bonus each have distributions, the bonus stands inside the group of the base.
+function tilesPage() {
+  const values = new Map([
+    ['Nerve', 'Not assigned'],
+    ['Wit', 'Not assigned'],
+  ]);
+  const pressed = new Set<string>();
+  let pattern = '+2 / +1';
+  let opened: string | null = null;
+  let isAsking = false;
+  const { flow } = fakePage([]);
+  const radios = (names: string[], checked: string) =>
+    node(
+      'radiogroup',
+      'Distribution',
+      {},
+      ...names.map((name) => node('radio', name, { isChecked: name === checked })),
+    );
+  const tree = () =>
+    node(
+      'RootWebArea',
+      '',
+      {},
+      node(
+        'main',
+        '',
+        {},
+        node(
+          'group',
+          'Scores',
+          {},
+          node('group', 'Training', {}, from('Child from Sea'), radios(['+2 / +1', '+1 / +1'], pattern)),
+          ...[...values].map(([name, value]) =>
+            node(
+              'group',
+              name,
+              {},
+              node('combobox', name, { value }),
+              ...['+2', '+1'].map((amount) => {
+                const label = `${amount} ${name} from Child from Sea`;
+                return node('button', label, pressed.has(label) ? { isPressed: true } : {});
+              }),
+            ),
+          ),
+        ),
+      ),
+      ...(opened ? ['Not assigned', '11', '10'].map((name) => node('option', name)) : []),
+      ...(isAsking ? [node('alertdialog', 'Train both?', {}, node('button', 'Cancel'), node('button', 'Choose'))] : []),
+    );
+  flow.page = {
+    ...flow.page,
+    tree: () => Promise.resolve(tree()),
+    click: ({ role, name }) => {
+      if (role === 'combobox') {
+        opened = name;
+      } else if (role === 'option') {
+        values.set(opened!, name);
+        opened = null;
+      } else if (role === 'radio') {
+        isAsking = true;
+      } else if (name === 'Choose') {
+        isAsking = false;
+        pattern = '+1 / +1';
+        [...values.keys()].forEach((value) => pressed.add(`+1 ${value} from Child from Sea`));
+      } else if (name === 'Cancel') {
+        isAsking = false;
+      } else if (!pressed.delete(name)) {
+        pressed.add(name);
+      }
+      return Promise.resolve();
+    },
+  };
+  return { flow, values, pressed };
+}
+
+describe('play on tiles with numbers and a bonus', () => {
+  const both: PlayedCommand = {
+    op: 'assign',
+    choice: 'Training',
+    values: [
+      ['Nerve', 1],
+      ['Wit', 1],
+    ],
+  };
+
+  it('hands out the base numbers beside the distributions of the bonus', async () => {
+    const { flow, values } = tilesPage();
+
+    await play(flow, { op: 'assign', choice: 'Scores', values: [['Nerve', 11]] });
+
+    expect(values.get('Nerve')).toBe('11');
+  });
+
+  it('finds the buttons of an origin with "from" in its name', async () => {
+    const { flow, pressed } = tilesPage();
+
+    await play(flow, { op: 'assign', choice: 'Training', values: [['Wit', 2]] });
+
+    expect([...pressed]).toEqual(['+2 Wit from Child from Sea']);
+  });
+
+  it('answers the one question of a distribution that is handed out at once', async () => {
+    const refused = tilesPage();
+    await expect(play(refused.flow, both)).rejects.toThrow('asks first: "Train both?"');
+    expect([...refused.pressed]).toEqual([]);
+
+    const allowed = tilesPage();
+    await play(allowed.flow, { op: 'confirm', choice: 'Training', option: 'Nerve' });
+    await play(allowed.flow, { op: 'confirm', choice: 'Training', option: 'Wit' });
+    await play(allowed.flow, both);
+    expect(allowed.pressed.size).toBe(2);
+  });
+});

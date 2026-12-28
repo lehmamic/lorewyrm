@@ -309,7 +309,8 @@ async function spend(flow: Flow, named: Named, values: readonly [string, number]
 }
 
 // Picks the distribution, such as "2 / 1", that holds the numbers.
-async function distribute(flow: Flow, named: Named, numbers: readonly number[]): Promise<AxNode> {
+async function distribute(flow: Flow, named: Named, values: readonly [string, number][]): Promise<AxNode> {
+  const numbers = values.map(([, value]) => value);
   const container = await choice(flow, named);
   const distributions = distributionsOf(container);
   const current = distributions.find(({ radio }) => radio.isChecked);
@@ -323,16 +324,18 @@ async function distribute(flow: Flow, named: Named, numbers: readonly number[]):
     );
   }
   await click(flow, fitting.radio);
+  // Equal numbers go out at once, one question then asks for all their targets.
+  const names = values.map(([name]) => name);
+  const agreed = flow.agreed.filter((one) => one.choice === named.choice && names.includes(one.option));
+  if (await answer(flow, named, agreed[0]?.option ?? names[0]!)) {
+    flow.agreed = flow.agreed.filter((one) => !agreed.includes(one));
+  }
   return choice(flow, named);
 }
 
 // A bonus on the tiles has no fields, its buttons stand on the tiles outside of its heading.
 async function handOutBonus(flow: Flow, named: Named, values: readonly [string, number][]) {
-  const container = await distribute(
-    flow,
-    named,
-    values.map(([, value]) => value),
-  );
+  const container = await distribute(flow, named, values);
   const origin = originOf(container) ?? named.choice;
   const buttons = async () => bonusButtons(await flow.page.tree(), origin);
   const isWanted = ({ value, amount }: BonusButton) =>
@@ -369,11 +372,7 @@ async function handOutBonus(flow: Flow, named: Named, values: readonly [string, 
 async function handOut(flow: Flow, named: Named, values: readonly [string, number][]) {
   let container = await choice(flow, named);
   values.forEach(([name]) => fieldOf(container, name, named.choice));
-  container = await distribute(
-    flow,
-    named,
-    values.map(([, value]) => value),
-  );
+  container = await distribute(flow, named, values);
 
   const fields = withRole(container, 'combobox');
   // Why: a value that the target had before the command was agreed to, clearing it must not ask again.

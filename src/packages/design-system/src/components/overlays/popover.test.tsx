@@ -118,6 +118,24 @@ describe('HoverCard', () => {
     },
   );
 
+  it('does not open after a click when the pointer leaves before the delay is over', async () => {
+    render(
+      <HoverCard openDelay={100} closeDelay={20}>
+        <HoverCardTrigger asChild>
+          <button type="button">Bandit</button>
+        </HoverCardTrigger>
+        <HoverCardContent>Medium humanoid, CR 1/8</HoverCardContent>
+      </HoverCard>,
+    );
+    const element = screen.getByText('Bandit');
+
+    await userEvent.click(element);
+    await userEvent.unhover(element);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 250)));
+
+    expect(screen.queryByText('Medium humanoid, CR 1/8')).not.toBeInTheDocument();
+  });
+
   it('does not open for a finger', async () => {
     render(
       <HoverCard openDelay={0}>

@@ -15,6 +15,7 @@ function MovedOverTrigger({
   onPointerEnter,
   onPointerMove,
   onPointerLeave,
+  onFocus,
   ...props
 }: HoverCardTriggerProps) {
   const hasMoved = useRef(false);
@@ -34,6 +35,13 @@ function MovedOverTrigger({
       onPointerLeave={(event) => {
         hasMoved.current = false;
         onPointerLeave?.(event);
+      }}
+      onFocus={(event) => {
+        // Why: the pointer opens the card already, and Radix never clears the first of two open timers.
+        if (hasMoved.current) {
+          event.preventDefault();
+        }
+        onFocus?.(event);
       }}
     />
   );

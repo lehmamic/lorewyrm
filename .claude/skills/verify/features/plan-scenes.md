@@ -1,6 +1,6 @@
 # Plan plots and scenes
 
-A game master builds a plot from scenes, says what leads where and sees it as a graph. Players see none of this.
+A game master builds a plot from scenes, says what leads where, sees it as a graph and marks what was played. Players see none of this.
 
 ## Sub-features
 
@@ -8,6 +8,8 @@ A game master builds a plot from scenes, says what leads where and sees it as a 
 - `scene-transition` says which scene comes next, and when.
 - `graph-edit` changes and removes an arrow in the graph, with undo.
 - `plot-npcs` assigns NPCs to a plot and to a scene. A scene shows those of the plots above it.
+- `scene-played` marks a scene or a plot as played, counts the scenes of a plot and hides what was played.
+- `plot-suggestion` offers to mark a plot once all of its scenes are played, and never does so by itself.
 - `plan-hidden` keeps the plan from players, also for a published scene.
 
 ## How to get to it (user POV)
@@ -17,6 +19,9 @@ A game master builds a plot from scenes, says what leads where and sees it as a 
 - A scene in the graph, or a link under `Comes from` and `What happens next?`.
 - Page of a plot or a scene: `Add an NPC` under `NPCs`. The page of an NPC does the same from the other side, see `manage-npcs.md`.
 - `New article` with the category `Plot` or `Scene`.
+- Page of a plot or a scene: the switch `Played`. Above the tree in `Plan` and `Articles`: `Hide played`.
+- Command bar on such a page: `Mark as played`, `Mark as not played`.
+- MCP: `set_article_played`, and `isPlayed` of `list_articles` and `get_article`.
 
 ## Driving it with verify.ts
 
@@ -126,6 +131,43 @@ answer "Tallow"
 answer "The night ferry"
 ```
 
+- **Mark what was played.** The plot is only suggested once both of its scenes are marked. Then what was played is hidden and shown again.
+
+```steps gm
+click in tree "Plan" text ="Boarding in fog"
+see h2 "Boarding in fog"
+unchecked switch ="Played"
+click switch ="Played"
+checked switch ="Played"
+gone button "Mark plot as played"
+click in tree "Plan" text ="The open sea"
+see h2 "The open sea"
+click switch ="Played"
+see text "All scenes of The night ferry are played."
+click in tree "Plan" text ="The night ferry"
+see h2 "The night ferry"
+see in region "Scenes" text "2 of 2 played"
+see in tree "Plan" text "(2/2 played)"
+unchecked switch ="Played"
+shot plot-suggestion
+click button "Mark plot as played"
+checked switch ="Played"
+gone button "Mark plot as played"
+click switch "Hide played"
+gone treeitem "The night ferry"
+see treeitem "The missing wicks"
+see in region "Scenes" text "All scenes of this plot have been played."
+reload
+checked switch "Hide played"
+see in region "Scenes" text "All scenes of this plot have been played."
+shot played-hidden
+click in region "Scenes" button "Show all scenes"
+see in region "Scenes" link "The open sea"
+see treeitem "The night ferry"
+mcp get_article {"articleId":"<scene>"}
+answer /"isPlayed": true/
+```
+
 - **Players** read the published scene, but not what comes next.
 
 ```steps player
@@ -137,6 +179,8 @@ click treeitem "Boarding in fog"
 see h2 "Boarding in fog"
 gone region "What happens next?"
 gone region "NPCs"
+gone switch ="Played"
+gone switch "Hide played"
 gone treeitem "The open sea"
 graphql { myCampaigns { id name } }
 keep gid myCampaigns "The Dimming Lamps" id
@@ -147,6 +191,8 @@ mcp list_scene_transitions {"campaignId":"<campaign>"}
 lacks "if the rope breaks"
 mcp get_article {"articleId":"<scene>"}
 lacks "if the rope breaks"
+lacks /"isPlayed": (true|false)/
+refused "Not allowed" mcp set_article_played {"articleId":"<scene>","isPlayed":false}
 mcp list_assigned_npcs {"articleId":"<scene>"}
 lacks "Ilse Marrow"
 lacks "Tallow"
@@ -156,6 +202,8 @@ graphql { node(id: "<gscene>") { ... on Article { name assignedNpcs { name } } }
 answer "Boarding in fog"
 lacks "Ilse Marrow"
 lacks "Tallow"
+graphql { node(id: "<gscene>") { ... on Article { isPlayed playedAt } } }
+answer /"isPlayed": null,\s+"playedAt": null/
 ```
 
 ## Gotchas

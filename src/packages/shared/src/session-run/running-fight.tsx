@@ -125,7 +125,8 @@ export function RunningFight({
     const input = { id: sessionId, encounterId: encounter.id };
 
     try {
-      await end.execute({ input });
+      // The fight keeps the values of its NPCs, so what they took is saved first
+      await state.write(() => end.execute({ input }));
       showUndo({
         title: t`Ended ${encounter.title}`,
         onUndo: () => void reopen.execute({ input }).catch(showError),

@@ -43,7 +43,10 @@ const toMark = (mark: useFightLootMarks_fight$data['lootMarks'][number]): LootMa
   characterId: mark.characterId ?? null,
 });
 
-function toFighter({ fighterId, npc, ...fighter }: useFightLootMarks_fight$data['fighters'][number]): LootFighter {
+function toFighter(
+  { fighterId, npc, ...fighter }: useFightLootMarks_fight$data['fighters'][number],
+  isEnded: boolean,
+): LootFighter {
   const own = {
     ...fighter,
     id: fighterId,
@@ -52,7 +55,7 @@ function toFighter({ fighterId, npc, ...fighter }: useFightLootMarks_fight$data[
     npcId: fighter.npcId ?? null,
     maximumHitPoints: fighter.maximumHitPoints ?? null,
   };
-  const vitals = own.characterId === null ? npc?.npc?.vitals : null;
+  const vitals = own.characterId === null && !isEnded ? npc?.npc?.vitals : null;
   return vitals ? withVitals(own, vitalsOf(vitals)) : own;
 }
 
@@ -72,6 +75,7 @@ export function useFightLootMarks({ sessionId, encounterId, fight: fightRef, wri
   const fight = useFragment(
     graphql`
       fragment useFightLootMarks_fight on SessionFight {
+        endedAt
         fighters {
           fighterId
           combatantId
@@ -81,6 +85,7 @@ export function useFightLootMarks({ sessionId, encounterId, fight: fightRef, wri
           number
           side
           maximumHitPoints
+          statblockMaximumHitPoints
           damage
           isOut
           npc {
@@ -106,6 +111,7 @@ export function useFightLootMarks({ sessionId, encounterId, fight: fightRef, wri
           number
           side
           maximumHitPoints
+          statblockMaximumHitPoints
           damage
           isOut
           npc {
@@ -145,8 +151,8 @@ export function useFightLootMarks({ sessionId, encounterId, fight: fightRef, wri
   );
   // Also who is still saved as a fighter while the removal is on its way
   const known = useMemo(
-    () => [...fight.fighters, ...fight.removedFighters].map(toFighter),
-    [fight.fighters, fight.removedFighters],
+    () => [...fight.fighters, ...fight.removedFighters].map((fighter) => toFighter(fighter, Boolean(fight.endedAt))),
+    [fight.endedAt, fight.fighters, fight.removedFighters],
   );
 
   const send = useCallback(

@@ -32,7 +32,8 @@ export type Fighter = {
   isOut: boolean;
   // Set for an NPC that keeps hit points and conditions on its article
   liveNpcId?: string;
-  storedMaximumHitPoints?: number | null;
+  // What its stat block says, whatever maximum the game master has set
+  statblockMaximumHitPoints?: number | null;
 };
 
 export type Fight = {
@@ -46,19 +47,16 @@ export type FightGroup = { key: string; initiative: number | null; fighters: rea
 
 export const limitOf = (max: number | null) => max ?? Number.MAX_SAFE_INTEGER;
 
-type LiveValues = Pick<Fighter, 'maximumHitPoints' | 'damage' | 'liveNpcId' | 'storedMaximumHitPoints'>;
+type LiveValues = Pick<Fighter, 'maximumHitPoints' | 'damage' | 'statblockMaximumHitPoints'>;
 
 export function withVitals<F extends LiveValues>(fighter: F, vitals: NpcVitalsValue | undefined): F {
   if (!vitals) {
     return fighter;
   }
-  const stored =
-    fighter.storedMaximumHitPoints === undefined ? fighter.maximumHitPoints : fighter.storedMaximumHitPoints;
-  const maximum = vitals.maximumHitPoints ?? stored;
+  const maximum = vitals.maximumHitPoints ?? fighter.statblockMaximumHitPoints ?? null;
 
   return {
     ...fighter,
-    storedMaximumHitPoints: stored,
     maximumHitPoints: maximum,
     damage: Math.min(vitals.damage, limitOf(maximum)),
     temporaryHitPoints: vitals.temporaryHitPoints,

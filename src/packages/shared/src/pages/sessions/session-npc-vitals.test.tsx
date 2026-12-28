@@ -43,6 +43,7 @@ const fighter = (fighterId: string, name: string, overrides: Record<string, unkn
   initiativeBonus: 2,
   initiativeDice: null,
   maximumHitPoints: 8,
+  statblockMaximumHitPoints: null,
   damage: 0,
   temporaryHitPoints: 0,
   conditions: [],
@@ -51,13 +52,28 @@ const fighter = (fighterId: string, name: string, overrides: Record<string, unkn
   ...overrides,
 });
 
-function openFight({ damage = 0, held = Promise.resolve() } = {}) {
+function openFight({ damage = 0, maximum = null as number | null, held = Promise.resolve(), endedAt = '' } = {}) {
   const vex = articleFixture({
     id: 'vex',
     name: 'Captain Vex',
     category: 'PERSON',
     isCampaignArticle: true,
-    npc: { __typename: 'NpcDetails', statblock: null, vitals: noVitalsFixture({ damage }), loot: [] },
+    npc: {
+      __typename: 'NpcDetails',
+      statblock: null,
+      vitals: noVitalsFixture({ damage, maximumHitPoints: maximum }),
+      loot: [{ __typename: 'LootItem', entryId: null, text: 'Sealed letter' }],
+    },
+  });
+  const vexFighter = fighter('vex-1', 'Captain Vex', {
+    combatantId: null,
+    statblockId: null,
+    npcId: 'vex',
+    initiative: 15,
+    maximumHitPoints: maximum ?? 9,
+    statblockMaximumHitPoints: 9,
+    damage: endedAt ? 9 : damage,
+    npc: vex,
   });
   const campaign = campaignFixture({
     ruleSystem: { __typename: 'RuleSystem', id: 'dnd-2024', name: 'Rules' },
@@ -73,20 +89,12 @@ function openFight({ damage = 0, held = Promise.resolve() } = {}) {
               encounterId: 'encounter-1',
               round: 1,
               activeFighterId: 'goblin-1',
-              endedAt: null,
-              removedFighters: [],
+              endedAt: endedAt || null,
+              removedFighters: endedAt ? [vexFighter] : [],
               lootMarks: [],
               fighters: [
                 fighter('goblin-1', 'Goblin', { initiative: 20 }),
-                fighter('vex-1', 'Captain Vex', {
-                  combatantId: null,
-                  statblockId: null,
-                  npcId: 'vex',
-                  initiative: 15,
-                  maximumHitPoints: 9,
-                  damage,
-                  npc: vex,
-                }),
+                ...(endedAt ? [] : [vexFighter]),
                 fighter('goblin-2', 'Goblin', { number: 2 }),
               ],
             },
@@ -98,7 +106,7 @@ function openFight({ damage = 0, held = Promise.resolve() } = {}) {
   const sessions = createSessionMutations(campaign);
   const vitals: Record<string, unknown>[] = [];
   const app = renderApp({
-    path: '/campaigns/campaign-1/sessions/session-1/run?tab=initiative',
+    path: '/campaigns/campaign-1/sessions/session-1/run?tab=initiative&encounter=encounter-1',
     createPluginHost: () => createTestPluginHost([]),
     fetchGraphQL: createFixtureApi({
       worlds: [worldFixture()],
@@ -178,6 +186,42 @@ describe('an NPC in a fight', () => {
     expect(lastFight(calls)).toBeUndefined();
     release();
     await waitFor(() => expect(lastFight(calls)?.activeFighterId).toBe('goblin-2'));
+  });
+
+  it('falls back to the maximum of the stat block when the one of the game master is taken back', async () => {
+    const { user, vitals } = openFight({ damage: 4, maximum: 12 });
+    const vex = await row('Captain Vex');
+    expect(await vex.findByRole('progressbar')).toHaveAttribute('aria-valuemax', '12');
+
+    await user.click(vex.getByRole('button', { name: 'Change the maximum of Captain Vex' }));
+    await user.clear(vex.getByRole('spinbutton', { name: 'Maximum hit points of Captain Vex' }));
+    await user.click(vex.getByRole('button', { name: 'Set the maximum of Captain Vex' }));
+
+    await waitFor(() => expect(vitals.at(-1)).toMatchObject({ maximumHitPoints: null, damage: 4 }));
+    await waitFor(() => expect(vex.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '9'));
+  });
+
+  it('saves what an NPC took before the fight ends', async () => {
+    let release = () => {};
+    const { user, calls } = openFight({ held: new Promise<void>((resolve) => (release = resolve)) });
+    const vex = await row('Captain Vex');
+    await user.type(vex.getByRole('spinbutton', { name: 'Damage or healing for Captain Vex' }), '9');
+    await user.click(vex.getByRole('button', { name: 'Damage Captain Vex' }));
+
+    await user.click(screen.getByRole('button', { name: 'End fight' }));
+
+    expect(calls).toEqual([]);
+    release();
+    await screen.findByRole('heading', { name: 'This fight has ended' });
+    expect(calls.map(({ name }) => name)).toEqual(['endSessionFight']);
+  });
+
+  it('keeps the loot of who was down when the fight ended, also after a reset on its page', async () => {
+    openFight({ endedAt: '2026-12-01T21:00:00Z' });
+
+    const loot = await screen.findByRole('list', { name: 'Loot of this fight' });
+
+    expect(await within(loot).findByRole('listitem', { name: 'Sealed letter' })).toBeInTheDocument();
   });
 
   it('keeps a condition given in the fight on the article', async () => {

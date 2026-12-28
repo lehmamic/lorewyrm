@@ -110,7 +110,7 @@ export function FighterRow({
         ) : liveNpcId && vitals && npcs ? (
           <NpcVitals
             name={label}
-            statblockMaximum={fighter.storedMaximumHitPoints ?? null}
+            statblockMaximum={fighter.statblockMaximumHitPoints ?? null}
             vitals={vitals}
             rules={rules}
             onChange={(update) => npcs.change(liveNpcId, update)}

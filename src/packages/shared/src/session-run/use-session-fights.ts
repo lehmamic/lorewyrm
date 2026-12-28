@@ -29,11 +29,12 @@ const query = graphql`
 type LoadedFight = { fight: Fight; vitals: ReadonlyArray<readonly [string, NpcVitalsValue]> };
 
 function toFight(fightRef: useSessionFights_fight$key): LoadedFight {
-  const { round, activeFighterId, fighters } = readInlineData(
+  const { round, activeFighterId, endedAt, fighters } = readInlineData(
     graphql`
       fragment useSessionFights_fight on SessionFight @inline {
         round
         activeFighterId
+        endedAt
         fighters {
           fighterId
           combatantId
@@ -50,6 +51,7 @@ function toFight(fightRef: useSessionFights_fight$key): LoadedFight {
           initiativeBonus
           initiativeDice
           maximumHitPoints
+          statblockMaximumHitPoints
           damage
           temporaryHitPoints
           conditions {
@@ -97,7 +99,8 @@ function toFight(fightRef: useSessionFights_fight$key): LoadedFight {
         initiativeDice: fighter.initiativeDice ?? null,
         maximumHitPoints: fighter.maximumHitPoints ?? null,
       };
-      const saved = own.characterId === null ? npc?.npc?.vitals : null;
+      // An ended fight keeps what its NPCs had then
+      const saved = own.characterId === null && !endedAt ? npc?.npc?.vitals : null;
       if (!npc || !saved) {
         return own;
       }

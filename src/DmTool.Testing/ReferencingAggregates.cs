@@ -72,7 +72,7 @@ public static class ReferencingAggregates
             [
                 new Combatant(
                     CombatantId.New(), "Rat", CombatantSource.OfEntry(OldId), CombatantSide.Enemy, 1,
-                    [LootItem.OfEntry(OldId), LootItem.OfText(Link)]),
+                    [new CombatantLoot(LootItem.OfEntry(OldId), 2), new CombatantLoot(LootItem.OfText(Link))]),
             ],
             participantIds: null, sceneIds: [ArticleId.New()], sessionId: null, Now, Now, deletedAt: null);
 
@@ -91,7 +91,14 @@ public static class ReferencingAggregates
             run: new SessionRun(
                 [new SessionPathStep(SessionPathStepId.New(), null, Link, Now)],
                 Link,
-                [new SessionFight(EncounterId.New(), 0, null, fighters, null, removed)],
+                [
+                    new SessionFight(
+                        EncounterId.New(), 0, null, fighters, null, removed,
+                        [
+                            new LootMark(FighterId.New(), LootItem.OfEntry(OldId), 1, [3], isHandedOut: false, null),
+                            new LootMark(FighterId.New(), LootItem.OfText(Link), 1, [], isHandedOut: true, null),
+                        ]),
+                ],
                 [new SessionNpc(ArticleId.New(), ArticleId.New())],
                 [CharacterId.New()]));
 

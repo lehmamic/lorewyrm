@@ -16,6 +16,7 @@ public static class CompendiumReferencePlaces
                 (MigrationSubjectKind.Article, ["npc", "loot", ..]) => CompendiumReferencePlace.Loot,
                 (MigrationSubjectKind.Encounter, ["combatants", _, "loot", ..]) => CompendiumReferencePlace.Loot,
                 (MigrationSubjectKind.Encounter, ["combatants", _, "source"]) => CompendiumReferencePlace.Encounter,
+                (MigrationSubjectKind.Session, ["fights", _, "loot", ..]) => CompendiumReferencePlace.Loot,
                 (MigrationSubjectKind.Session, ["fights", ..]) => CompendiumReferencePlace.Encounter,
                 _ => throw new InvalidOperationException(
                     $"No place for the entry reference '{path}' of a {kind}. Say in {nameof(CompendiumReferencePlaces)} "

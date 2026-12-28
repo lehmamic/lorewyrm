@@ -5,6 +5,7 @@ using DmTool.Application.Characters;
 using DmTool.Application.Encounters;
 using DmTool.Application.Invitations;
 using DmTool.Application.Sessions.Commands.ChangeSessionFight;
+using DmTool.Application.Sessions.Commands.MarkSessionFightLoot;
 using DmTool.Application.Sessions.Commands.ChangeSessionPath;
 using DmTool.Application.Sessions.Commands.ChangeSessionPrepTasks;
 using DmTool.Application.Sessions.Commands.StartSessionFight;
@@ -68,7 +69,12 @@ public static class GraphQLServiceCollectionExtensions
                 descriptor.Name("ArticleReferenceInput");
                 descriptor.Field(reference => reference.TargetId).ID("Article");
             })
-            .AddInputObjectType<LootItemData>(descriptor => descriptor.Name("LootItemInput"))
+            .AddInputObjectType<LootItemData>(descriptor =>
+            {
+                descriptor.Name("LootItemInput");
+                descriptor.Field(item => item.Carriers).Description(
+                    "How many of an encounter row have it, 0 for each of them. Null keeps what is saved for this item. Not for NPCs.");
+            })
             .AddInputObjectType<NpcDetailsData>(descriptor => descriptor.Name("NpcDetailsInput"))
             .AddInputObjectType<NpcStatblockData>(descriptor =>
             {
@@ -119,6 +125,17 @@ public static class GraphQLServiceCollectionExtensions
                     .Description("Left out, the fighter keeps its temporary hit points.");
             })
             .AddInputObjectType<FighterConditionData>(descriptor => descriptor.Name("FighterConditionInput"))
+            .AddInputObjectType<LootMarkData>(descriptor =>
+            {
+                descriptor.Name("LootMarkInput");
+                descriptor.Description("One loot item of one fighter. Without rolls and not handed out, the mark is removed.");
+                descriptor.Field(mark => mark.FighterId).ID("Fighter");
+                descriptor.Field(mark => mark.EntryId).Description("Pass this or text, as the loot of the encounter has it.");
+                descriptor.Field(mark => mark.Number).Description("Which of the equal items of this fighter, counted from 1.");
+                descriptor.Field(mark => mark.Rolls).Description("One result per dice expression of the text.");
+                descriptor.Field(mark => mark.CharacterId).ID("Character")
+                    .Description("Who got it. Only for a handed out item.");
+            })
             .AddInputObjectType<SceneTransitionData>(descriptor =>
             {
                 descriptor.Name("SceneTransitionInput");

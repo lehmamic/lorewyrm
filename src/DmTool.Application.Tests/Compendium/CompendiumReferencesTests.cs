@@ -65,10 +65,10 @@ public sealed class CompendiumReferencesTests : IAsyncLifetime
 
         Assert.Equal((Removed, "Old item"), (row.EntryId, row.Name));
         Assert.Equal(_context.Clock.Now, row.RemovedAt);
-        Assert.Equal(new ReferenceCountsResponse(1, 2, 2, 2, 7), row.References);
+        Assert.Equal(new ReferenceCountsResponse(1, 2, 3, 2, 7), row.References);
         var references = (await References(Removed))!.References;
         Assert.Equal(
-            (1, 2, 2, 2, 7),
+            (1, 2, 3, 2, 7),
             (Count(CompendiumReferencePlace.Character), Count(CompendiumReferencePlace.Statblock),
                 Count(CompendiumReferencePlace.Loot), Count(CompendiumReferencePlace.Encounter),
                 Count(CompendiumReferencePlace.MarkdownLink)));

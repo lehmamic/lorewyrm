@@ -11,6 +11,7 @@ import {
   Spinner,
   Text,
   TextColor,
+  TextSize,
   ToggleChipGroup,
   ToggleChipGroupItem,
 } from '@lorewyrm/design-system';
@@ -27,7 +28,7 @@ import type { charactersTab_session$key } from './__generated__/charactersTab_se
 import type { charactersTabQuery } from './__generated__/charactersTabQuery.graphql';
 import { CampaignRules } from './campaign-rules';
 import { RunCard } from './run-card';
-import { RunCards, RunSection } from './run-card.styled';
+import { Presence, RunCards, RunSection } from './run-card.styled';
 import { useSessionPresence } from './use-session-presence';
 
 type CharactersTabProps = { campaign: charactersTab_campaign$key; session: charactersTab_session$key };
@@ -117,23 +118,28 @@ function PartyOverview({ campaign: campaignRef, session: sessionRef }: Character
 
   return (
     <>
-      <ToggleChipGroup
-        aria-label={t`Here in this session`}
-        value={present.map(({ id }) => id)}
-        onValueChange={(next) => {
-          for (const { id } of characters) {
-            if (isPresent(id) !== next.includes(id)) {
-              setPresent(id, next.includes(id));
+      <Presence>
+        <Text id="run-presence-label" size={TextSize.Small} color={TextColor.Muted}>
+          {t`Here in this session`}
+        </Text>
+        <ToggleChipGroup
+          aria-labelledby="run-presence-label"
+          value={present.map(({ id }) => id)}
+          onValueChange={(next) => {
+            for (const { id } of characters) {
+              if (isPresent(id) !== next.includes(id)) {
+                setPresent(id, next.includes(id));
+              }
             }
-          }
-        }}
-      >
-        {characters.map(({ id, name }) => (
-          <ToggleChipGroupItem key={id} value={id}>
-            {characterName(name)}
-          </ToggleChipGroupItem>
-        ))}
-      </ToggleChipGroup>
+          }}
+        >
+          {characters.map(({ id, name }) => (
+            <ToggleChipGroupItem key={id} value={id}>
+              {characterName(name)}
+            </ToggleChipGroupItem>
+          ))}
+        </ToggleChipGroup>
+      </Presence>
       {present.length > 0 ? (
         <CampaignRules campaign={campaign} placeholder={cards()}>
           {(rules) =>

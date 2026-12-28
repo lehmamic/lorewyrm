@@ -8,6 +8,21 @@ export const RunSection = styled.section`
   min-width: 0;
 `;
 
+export const Presence = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+
+  @media (pointer: coarse) {
+    & button {
+      justify-content: center;
+      min-width: calc(var(--space-12) - var(--space-1));
+      min-height: calc(var(--space-12) - var(--space-1));
+    }
+  }
+`;
+
 export const RunCards = styled.ul`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));

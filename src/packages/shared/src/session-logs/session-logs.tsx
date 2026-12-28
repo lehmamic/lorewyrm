@@ -7,12 +7,14 @@ import { Button, ControlSize, Heading, HeadingSize, Spinner, Text, TextColor } f
 
 import { QueryBoundary } from '../relay/query-boundary';
 import { parseInstant } from '../relay/scalars';
-import { newLogParameter } from '../routing/app-path';
-import { useUrlAction } from '../routing/url-state';
+import { logParameter, newLogParameter } from '../routing/app-path';
+import { optionalParameter, useUrlAction, useUrlState } from '../routing/url-state';
 import type { sessionLogsQuery } from './__generated__/sessionLogsQuery.graphql';
 import { NewSessionLog } from './new-session-log';
 import { SessionLogEntry } from './session-log-entry';
 import { LogList, LogsHeader, LogsRoot } from './session-logs.styled';
+
+const linkedLogSchema = { logId: optionalParameter(logParameter) };
 
 type SessionLogsProps = {
   campaignId: string;
@@ -23,6 +25,7 @@ type SessionLogsProps = {
 
 function LoadedLogs({ campaignId, sessionId, sessionStatus, isWriting }: SessionLogsProps & { isWriting: boolean }) {
   const { t } = useLingui();
+  const [{ logId }] = useUrlState(linkedLogSchema);
   const { node } = useLazyLoadQuery<sessionLogsQuery>(
     graphql`
       query sessionLogsQuery($id: ID!) {
@@ -56,7 +59,13 @@ function LoadedLogs({ campaignId, sessionId, sessionStatus, isWriting }: Session
     <LogList aria-label={t`Log entries`}>
       {logs.map((log) => (
         <li key={log.id}>
-          <SessionLogEntry log={log} campaignId={campaignId} sessionId={sessionId} sessionStatus={sessionStatus} />
+          <SessionLogEntry
+            log={log}
+            campaignId={campaignId}
+            sessionId={sessionId}
+            sessionStatus={sessionStatus}
+            isSelected={log.id === logId}
+          />
         </li>
       ))}
     </LogList>

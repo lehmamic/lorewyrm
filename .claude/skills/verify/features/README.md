@@ -52,7 +52,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 13 | [Make own stat blocks](own-stat-blocks.md) | copy, edit, print, delete | 7 |
 | 14 | [Find a date for a session](schedule-session.md) | date poll, votes, bell | 5, 7 |
 | 15 | [Prepare a session](prepare-session.md) | tasks, scenes, delete | 5, 7 |
-| 16 | [Write a session log](write-session-log.md) | log, secret part, diary | 5, 7 |
+| 16 | [Write a session log](write-session-log.md) | log, secret part, diary, new logs on the start page | 5, 7 |
 | 17 | [Look something up in the compendium](browse-compendium.md) | search, filter, roll, print cards | |
 | 18 | [Assign, unlock and read a book](unlock-books.md) | licenses, reader, revoke | 7 |
 | 19 | [Change and delete a campaign](campaign-settings.md) | basics, party, rhythm, cover | |

@@ -133,6 +133,78 @@ public sealed class SessionLogTests
         Assert.False(entry.IsVisibleTo(UserId.New(), role, SessionStatus.Played));
     }
 
+    [Fact]
+    public void AReleasedEntryIsSharedSinceItsReleaseAndNeitherAnEditNorASecondReleaseMovesIt()
+    {
+        var entry = Entry();
+        Assert.Null(entry.SharedSince(_session));
+
+        entry.SetRelease(true, Later(1));
+        entry.SetRelease(true, Later(2));
+        entry.Change(SessionLogKind.Diary, "Edited", null, null, Later(3));
+        Assert.Equal(Later(1), entry.SharedSince(_session));
+
+        entry.SetRelease(false, Later(4));
+        Assert.Null(entry.SharedSince(_session));
+        entry.SetRelease(true, Later(5));
+        Assert.Equal(Later(5), entry.SharedSince(_session));
+
+        entry.Delete(Later(6));
+        Assert.Null(entry.SharedSince(_session));
+    }
+
+    [Fact]
+    public void AGameMasterLogIsSharedSinceTheSessionWasPlayedOrItsCreationIfThatWasLater()
+    {
+        _session.Schedule(new LocalDateTime(2026, 12, 4, 19, 0), Now);
+        var early = GameMasterLog("x", null);
+        Assert.Null(early.SharedSince(_session));
+
+        _session.MarkPlayed(Later(1));
+        var late = SessionLog.Create(_session, Author, SessionLogKind.GameMaster, "y", null, null, Later(2));
+        early.Change(SessionLogKind.GameMaster, "Edited", null, null, Later(3));
+        _session.Rename("Renamed", Later(3));
+        Assert.Equal((Later(1), Later(2)), (early.SharedSince(_session), late.SharedSince(_session)));
+
+        _session.ReopenPlayed(Later(4));
+        Assert.Null(early.SharedSince(_session));
+        _session.MarkPlayed(Later(5));
+        Assert.Equal(Later(5), early.SharedSince(_session));
+    }
+
+    [Fact]
+    public void AGameMasterLogWithOnlyASecretPartIsSharedOnceThatPartIsReleased()
+    {
+        _session.Schedule(new LocalDateTime(2026, 12, 4, 19, 0), Now);
+        _session.MarkPlayed(Later(1));
+        var log = GameMasterLog(null, "y");
+        Assert.Null(log.SharedSince(_session));
+
+        log.SetSecretRelease(true, Later(2));
+
+        Assert.Equal(Later(1), log.SharedSince(_session));
+    }
+
+    [Fact]
+    public void DataWithoutTheNewInstantsCountsFromItsCreation()
+    {
+        var played = new Session(
+            SessionId.New(), CampaignId.New(), "Old", SessionStatus.Played, null, [], SessionPlan.Empty,
+            Later(9), updatedAt: null, deletedAt: null);
+        var entry = new SessionLog(
+            SessionLogId.New(), played.Id, played.CampaignId, Author, SessionLogKind.Notes, null, "x", "", true, false,
+            Now, updatedAt: Later(2), deletedAt: null);
+        var log = new SessionLog(
+            SessionLogId.New(), played.Id, played.CampaignId, Author, SessionLogKind.GameMaster, null, "x", "", false, false,
+            Now, updatedAt: Later(2), deletedAt: null);
+
+        entry.SetRelease(true, Later(3));
+
+        Assert.Equal((Now, Now), (entry.SharedSince(played), log.SharedSince(played)));
+    }
+
+    private static Instant Later(int hours) => Now + Duration.FromHours(hours);
+
     private SessionLog GameMasterLog(string? text, string? secret) =>
         SessionLog.Create(_session, Author, SessionLogKind.GameMaster, text, secret, null, Now);
 

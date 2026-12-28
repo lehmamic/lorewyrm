@@ -76,7 +76,8 @@ internal sealed class InMemorySessionRepository : ISessionRepository
             session.DeletedAt,
             session.PollCancelledAt,
             session.Version,
-            session.Run.Value);
+            session.Run.Value,
+            session.PlayedAt);
 
     private Task<IReadOnlyList<Session>> Find(Func<Session, bool> predicate) =>
         Task.FromResult<IReadOnlyList<Session>>([.. _sessions.Values.Where(predicate).Select(Copy)]);

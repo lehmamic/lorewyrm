@@ -9,11 +9,13 @@ After a session the log of the game master opens to the group, its secret part o
 - `log-secret-release` opens the secret part.
 - `log-player-private` keeps a diary entry to its author.
 - `log-player-release` shows it to the group.
+- `log-start-page` leads from the start page to an entry others shared, without the secret part in the preview.
 
 ## How to get to it (user POV)
 
 - Page of the session, region `Session log`, `Write log`.
 - Command bar: `Write session log`.
+- Start page, region `New session logs`, a click on an entry.
 - MCP: `add_session_log`, `list_session_logs`, `release_session_log`, `release_session_log_secret`.
 
 ## Driving it with verify.ts
@@ -127,9 +129,38 @@ mcp list_session_logs {"sessionId":"<session>"}
 answer "My torch is wet."
 ```
 
+- **From the start page** the player finds the log of the game master. The preview has no secret part, although it is released.
+
+```steps player
+goto /
+description in region "New session logs" link /^Game master log .*Log night/ "The lamps went out."
+gone in region "New session logs" text "The keeper did it."
+graphql { newSessionLogs { text } }
+lacks "The keeper did it."
+size 320 800
+unscrolled region "New session logs"
+shot start-page-logs
+size 1440 900
+click in region "New session logs" link /^Game master log .*Log night/
+see h2 "Log night"
+focused article "Game master log"
+```
+
+- **The game master** finds the diary there, not the own log.
+
+```steps gm
+goto /
+see in region "New session logs" link /^Diary .*Log night/
+gone in region "New session logs" link /^Game master log .*Log night/
+click in region "New session logs" link /^Diary .*Log night/
+see h2 "Log night"
+focused article "Diary"
+```
+
 ## Gotchas
 
 - Only a session with a date can be marked as played, also one in the future.
 - A log with nothing but a secret part stays invisible until it is released.
 - Players write diary, summary and notes, a game master only the log.
 - After a `reload`, `see` something before `gone`, otherwise it passes on the empty page.
+- The start page shows the five newest entries of others from the last 30 days, never your own.

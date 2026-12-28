@@ -12,10 +12,11 @@ export type NpcFieldsProps = {
   draft: NpcDraft;
   // The entry of the saved NPC that has choices made
   chosenEntryId: string | null;
+  isCompanion: boolean;
   onChange: (patch: Partial<NpcDraft>) => void;
 };
 
-export function NpcFields({ campaignId, draft, chosenEntryId, onChange }: NpcFieldsProps) {
+export function NpcFields({ campaignId, draft, chosenEntryId, isCompanion, onChange }: NpcFieldsProps) {
   const labels = useNpcLabels();
   const textField = (field: NpcTextField) => (
     <Field key={field} label={labels[field]}>
@@ -28,7 +29,13 @@ export function NpcFields({ campaignId, draft, chosenEntryId, onChange }: NpcFie
       {npcTextFields.map(textField)}
       <NpcSecretsGroup level={2} isCompact>
         {npcSecretFields.map(textField)}
-        <NpcRulesFields campaignId={campaignId} draft={draft} chosenEntryId={chosenEntryId} onChange={onChange} />
+        <NpcRulesFields
+          campaignId={campaignId}
+          draft={draft}
+          chosenEntryId={chosenEntryId}
+          isCompanion={isCompanion}
+          onChange={onChange}
+        />
       </NpcSecretsGroup>
     </>
   );

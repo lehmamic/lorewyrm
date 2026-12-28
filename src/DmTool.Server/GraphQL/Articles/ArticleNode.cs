@@ -1,8 +1,10 @@
 using DmTool.Application.Articles.Queries.GetArticle;
+using DmTool.Application.Articles.Queries.GetNpcCompanion;
 using DmTool.Application.Articles.Queries.ListAssignedNpcs;
 using DmTool.Application.Articles.Queries.ListNpcAppearances;
 using DmTool.Application.Authorization;
 using DmTool.Domain.Articles;
+using DmTool.Server.GraphQL.Characters;
 using HotChocolate.Types.Relay;
 using Mediator;
 
@@ -40,6 +42,22 @@ internal static partial class ArticleNode
         catch (ResourceNotFoundException)
         {
             return [];
+        }
+    }
+
+    [GraphQLDescription("The character of an NPC while it accompanies the group, when the viewer may open it.")]
+    public static async Task<CharacterModel?> GetCompanionAsync(
+        [Parent] ArticleModel article, [Service] IMediator mediator, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await mediator.Send(new GetNpcCompanionQuery(article.Id), cancellationToken) is { } character
+                ? CharacterModel.From(character)
+                : null;
+        }
+        catch (ResourceNotFoundException)
+        {
+            return null;
         }
     }
 

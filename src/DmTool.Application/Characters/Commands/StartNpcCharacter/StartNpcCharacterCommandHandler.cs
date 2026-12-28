@@ -23,6 +23,7 @@ public sealed class StartNpcCharacterCommandHandler(
         var article = await articles.LoadLiveAsync(command.ArticleId, cancellationToken);
         var grant = await scopes.AuthorizeAsync(article.Scope, ArticleAccessLevel.Edit, policy, cancellationToken);
         article.EnsureIsNpc();
+        await characters.EnsureNoCompanionAsync(article, cancellationToken);
 
         var campaign = grant.Campaign!;
         var plugin = (await rules.ResolveAsync(campaign, cancellationToken)).RequirePlugin();

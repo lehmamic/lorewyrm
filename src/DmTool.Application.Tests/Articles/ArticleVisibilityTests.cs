@@ -175,7 +175,9 @@ public sealed class ArticleVisibilityTests
         {
             _context.SignedIn = viewer;
             var summary = Assert.Single(
-                await new ListCampaignNpcsQueryHandler(_context.Articles, _context.Campaigns, _context.Scopes, _context.Policy)
+                await new ListCampaignNpcsQueryHandler(
+                    _context.Articles, _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.Scopes,
+                    _context.Policy)
                     .Handle(new ListCampaignNpcsQuery(_campaign.Id), Token),
                 listed => listed.Id == npc.Id.Value);
             return ((await GetAsync(npc)).References.Count, summary.Faction, summary.Location);
@@ -187,7 +189,9 @@ public sealed class ArticleVisibilityTests
     {
         _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Vex", ArticleCategory.Person))
             .ChangeStatus(ArticleStatus.Ready, WorldFactory.CreatedAt);
-        var handler = new ListCampaignNpcsQueryHandler(_context.Articles, _context.Campaigns, _context.Scopes, _context.Policy);
+        var handler = new ListCampaignNpcsQueryHandler(
+                    _context.Articles, _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.Scopes,
+                    _context.Policy);
 
         _context.SignedIn = _player;
         Assert.Empty(await handler.Handle(new ListCampaignNpcsQuery(_campaign.Id), Token));

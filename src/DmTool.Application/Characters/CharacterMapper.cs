@@ -21,6 +21,7 @@ internal static partial class CharacterMapper
     [MapperIgnoreSource(nameof(Character.CampaignId))]
     [MapperIgnoreSource(nameof(Character.CreatedForCampaignId))]
     [MapperIgnoreSource(nameof(Character.CanChangeOwner))]
+    [MapperIgnoreSource(nameof(Character.CompanionArticleId))]
     [MapperIgnoreSource(nameof(Character.Assignments))]
     [MapperIgnoreSource(nameof(Character.Origin))]
     [MapperIgnoreSource(nameof(Character.RefusedMigrations))]
@@ -39,7 +40,9 @@ internal static partial class CharacterMapper
         bool viewerIsOwner,
         bool viewerCanChangeOwner,
         IReadOnlyList<RuleOptionResponse> ruleOptions,
-        bool viewerCanChangeAdditions);
+        bool viewerCanChangeAdditions,
+        Guid? companionArticleId,
+        bool viewerCanMakeNpc);
 
     [MapperIgnoreSource(nameof(CharacterCalculation.ContentPacks))]
     [MapperIgnoreSource(nameof(CharacterCalculation.UsedEntries))]

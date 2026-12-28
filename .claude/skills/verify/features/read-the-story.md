@@ -221,8 +221,10 @@ settle
 
 ```steps gm
 goto /campaigns/<lamps>/story
+see article "Old night 10"
 click combobox "Show"
 click option "Game master log"
+gone article "Old night 10"
 click link "Print the story"
 see h1 "Print view"
 see article "Lantern night"
@@ -247,5 +249,6 @@ url "show=log"
 
 - Never click `Print`: it opens the dialog of the system.
 - A player cannot tell from the story whether a session has entries that are hidden.
+- After a filter wait for the new list before `Print the story`: the link takes the filter a moment after the click.
 - After a filter `see` something before `gone`, the former list stays until the new one is there.
 - Not driven: a failed load of a further page, and the print view of a player.

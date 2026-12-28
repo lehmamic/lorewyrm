@@ -58,6 +58,11 @@ public sealed class UpdateArticleCommandHandler(
     {
         var now = clock.GetCurrentInstant();
 
+        if (command.Category != article.Category)
+        {
+            await npcReferences.EnsureCanStopBeingNpcAsync(article, cancellationToken);
+        }
+
         article.Update(command.Name, command.Category, command.Status, command.Summary, command.Content, now);
         await ChangeParentAsync(article, command.ParentId, now, cancellationToken);
         var references = ArticleReferenceFields.WithCurrentNames(

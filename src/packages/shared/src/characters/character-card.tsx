@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { TriangleAlert } from 'lucide-react';
+import { TriangleAlert, VenetianMask } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
@@ -35,6 +35,7 @@ export function CharacterCard({ character: characterRef, campaignId, actions }: 
         draft {
           workflowId
         }
+        npcReturnRequestedAt
         migrationHold {
           reason
         }
@@ -65,6 +66,11 @@ export function CharacterCard({ character: characterRef, campaignId, actions }: 
           {character.migrationHold && (
             <Badge tone={Tone.Warning} icon={<TriangleAlert aria-hidden />}>
               {t`Former rules version`}
+            </Badge>
+          )}
+          {character.npcReturnRequestedAt && (
+            <Badge tone={Tone.Info} icon={<VenetianMask aria-hidden />}>
+              {t`Asked back as an NPC`}
             </Badge>
           )}
           {character.draft &&

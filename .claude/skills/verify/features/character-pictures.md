@@ -24,9 +24,10 @@ In the Studio their own agent can also make them.
 ## How to get to it (user POV)
 
 - `Actions for <name>` on the card of a character or on its page, then `Name, avatar and cover…`.
+- In the step `Name` of an unfinished character, `Choose avatar and cover`. The dialog has no name field there. Not driven.
 - On the sheet, the pen `Edit name, avatar and cover` at the avatar.
 - `Choose avatar` or `Replace avatar`, then `Choose the section` with `Use section`, then `Save`. `Choose cover` has no section.
-- Cards in `My characters` and in `Characters` of a campaign, the page, `Members`, the tabs `Encounter` and `Characters` of a running session, the side panel that a
+- Cards in `My characters` and in `Characters` of a campaign, the page, `Members`, the tabs `Encounter`, `NPCs` and `Characters` of a running session, the side panel that a
   fighter opens, and the article of an NPC with a character.
 - Studio: `Generate` next to each upload in `Name, avatar and cover`, then `Create picture`. The web app has upload only.
 

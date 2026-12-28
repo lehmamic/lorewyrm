@@ -39,7 +39,7 @@ public sealed class StartSessionFightCommandHandler(
                     campaign,
                     ChooseCharacters(encounter, all, command.Selection?.Characters ?? []),
                     [
-                        .. ChooseCombatants(encounter, command.Selection?.Combatants ?? []),
+                        .. ChooseCombatants(encounter.CombatantsBeside(all), command.Selection?.Combatants ?? []),
                         .. await references.ResolveNewAsync(campaign, command.Selection?.Added ?? [], token),
                     ],
                     command.Locale,
@@ -67,15 +67,14 @@ public sealed class StartSessionFightCommandHandler(
         return
         [
             .. encounter.PartyAmong(characters).Where(character =>
-                character.NpcArticleId is null
-                && (choices.LastOrDefault(choice => choice.CharacterId == character.Id)?.TakesPart
-                    ?? participants.Contains(character.Id))),
+                choices.LastOrDefault(choice => choice.CharacterId == character.Id)?.TakesPart
+                ?? participants.Contains(character.Id)),
         ];
     }
 
     private static IEnumerable<Combatant> ChooseCombatants(
-        Encounter encounter, IReadOnlyList<FightCombatantChoiceData> choices) =>
-        from combatant in encounter.Combatants
+        IReadOnlyList<Combatant> combatants, IReadOnlyList<FightCombatantChoiceData> choices) =>
+        from combatant in combatants
         let quantity = choices.LastOrDefault(choice => choice.CombatantId == combatant.Id)?.Quantity ?? combatant.Quantity
         where quantity != 0
         select combatant.WithQuantity(quantity);

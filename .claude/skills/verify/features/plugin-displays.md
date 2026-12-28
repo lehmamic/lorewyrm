@@ -154,4 +154,5 @@ settle
 - `mausritter` gives its sections no label, so `Habits` is a heading inside the text. A label is only driven with D&D.
 - `style` reads what the browser computed. A custom property such as `--surface` tells which theme an element stands in.
 - A second launch is not needed: the upload of an installed version answers `unchanged`.
-- Not driven: the level up, the side panel, the stat block of an NPC and the printed sheet. The tests of `@lorewyrm/shared` hold them.
+- Not driven: the side panel, the stat block of an NPC and the printed sheet, which the tests of `@lorewyrm/shared` hold. Without a test of its
+  own: the level up, and the dialog that changes a choice on the sheet, which takes the theme too.

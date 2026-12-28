@@ -24,10 +24,11 @@ export type NpcRulesFieldsProps = {
   campaignId: string;
   draft: NpcDraft;
   chosenEntryId: string | null;
+  isCompanion: boolean;
   onChange: (patch: Partial<NpcDraft>) => void;
 };
 
-function LoadedFields({ campaignId, draft, chosenEntryId, onChange }: NpcRulesFieldsProps) {
+function LoadedFields({ campaignId, draft, chosenEntryId, isCompanion, onChange }: NpcRulesFieldsProps) {
   const { t } = useLingui();
   const [savedEntryIds] = useState(() => entryIdsOf(draft));
   const names = useEntryNames(savedEntryIds, campaignId);
@@ -73,27 +74,29 @@ function LoadedFields({ campaignId, draft, chosenEntryId, onChange }: NpcRulesFi
 
   return (
     <>
-      <NpcSection>
-        <Heading level={3} size={HeadingSize.Small}>
-          {t`Stat block`}
-        </Heading>
-        <RulesBoundary plugin={campaign.rulePlugin} needsClientUpdate={campaign.rulePluginNeedsClientUpdate}>
-          {(rules) =>
-            rules.pack.statblock ? (
-              <NpcStatblockField
-                scope={statblockScope}
-                statblocks={campaign.statblocks}
-                value={statblock}
-                name={statblockName}
-                hasChoices={chosenEntryId !== null && statblock?.id === chosenEntryId}
-                onChange={(next) => onChange({ statblock: next })}
-              />
-            ) : (
-              <Text color={TextColor.Muted}>{t`The rule system of this campaign has no stat blocks yet`}</Text>
-            )
-          }
-        </RulesBoundary>
-      </NpcSection>
+      {!isCompanion && (
+        <NpcSection>
+          <Heading level={3} size={HeadingSize.Small}>
+            {t`Stat block`}
+          </Heading>
+          <RulesBoundary plugin={campaign.rulePlugin} needsClientUpdate={campaign.rulePluginNeedsClientUpdate}>
+            {(rules) =>
+              rules.pack.statblock ? (
+                <NpcStatblockField
+                  scope={statblockScope}
+                  statblocks={campaign.statblocks}
+                  value={statblock}
+                  name={statblockName}
+                  hasChoices={chosenEntryId !== null && statblock?.id === chosenEntryId}
+                  onChange={(next) => onChange({ statblock: next })}
+                />
+              ) : (
+                <Text color={TextColor.Muted}>{t`The rule system of this campaign has no stat blocks yet`}</Text>
+              )
+            }
+          </RulesBoundary>
+        </NpcSection>
+      )}
       <NpcSection>
         <Heading level={3} size={HeadingSize.Small}>
           {t`Loot`}

@@ -19,7 +19,7 @@ limited uses of a level stand beside its heading and are marked off there. Choic
 ## How to get to it (user POV)
 
 - The page of a character: the tab that the rule system gives its spells, here `Verses`.
-- The side panel of a character during a running session.
+- The side panel `Details` of a character: from a linked name in a text, or in a running session.
 - After a rest: the offer above the sheet opens the verses together with the other choices of their feature.
 - `lorewyrm plugin preview`, which shows the same sheet.
 
@@ -412,5 +412,5 @@ shot retired
 - `Verses` is the name of the section, the field, the choice and the tab, so the journey names the role and the exact text.
 - The candle song has uses of its own, which stand at its row, in `Stores` and at its action. The uses of a group stand only at its heading.
 - The rows are stacked by the width of the sheet, not of the window: at 768 px the side bar makes the sheet narrower than 740 px.
-- Not driven: the preview of the CLI, a book that is not open, a damage roll that is impossible, ten and more uses, and the printed sheet, which have
-  tests.
+- Not driven: the preview of the CLI, a book that is not open, a damage roll that is impossible, and the printed sheet, which have tests.
+- More than ten uses are a number field instead of marks. `actions-and-choices` drives it at an action, nothing drives it at a heading.

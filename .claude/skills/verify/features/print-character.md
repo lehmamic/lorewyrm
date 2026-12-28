@@ -8,7 +8,7 @@ A player gets a printable character sheet and spell cards, in English or German,
 - `print-language` switches the language of the print only.
 - `print-paper-size` switches the paper of this print only. It starts with the setting of the person.
 - `print-spells` shows the spell cards.
-- `print-private` keeps the print view from other people.
+- `print-private` keeps the print view from everybody except the player and the game masters of the campaign the character is in.
 - Cards are printed in the order in which the rule system lists the entries.
 
 ## How to get to it (user POV)

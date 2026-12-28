@@ -12,7 +12,7 @@ A game master collects tasks and expected scenes for a session. Players see none
 
 ## How to get to it (user POV)
 
-- Page of the session, regions `Preparation` and `Scenes`.
+- Page of the session, regions `Preparation` and `Scenes`, there also the switch `Hide played`.
 - MCP: `change_session_prep_tasks`, `change_session_scenes`.
 
 ## Driving it with verify.ts
@@ -108,5 +108,5 @@ shot restored
 
 - Tasks and scenes are saved in the background: `settle` before `reload`.
 - `Undo` is there for 10 seconds. After two deletions there are two of them, a `reload` removes both.
-- No step reads whether a box is ticked. `isDone` in the API does.
+- `checked` and `unchecked` read whether a box is ticked, `isDone` in the API says what is stored.
 - The guest world of a session is not driven.

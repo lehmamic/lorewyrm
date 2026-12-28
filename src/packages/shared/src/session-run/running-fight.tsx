@@ -30,7 +30,7 @@ import {
 } from './fight-order';
 import type { FightRules } from './fight-rules';
 import { fighterElementId } from './fighter-row';
-import type { LineUpCharacter } from './line-up';
+import { isInFight, type LineUpCharacter } from './line-up';
 import { NpcVitalsProvider } from './npc-vitals-context';
 import { groupsToRoll, rollGroup, rollInitiative } from './roll-initiative';
 import { useEndSessionFightMutation } from './use-end-session-fight-mutation';
@@ -81,10 +81,9 @@ export function RunningFight({
   const activeGroup = groups.find(({ key }) => key === active);
   const activeName = activeGroup ? groupNameOf(activeGroup.fighters) : null;
   const dice = rules.initiative?.dice;
-  const isFighting = (characterId: string) => fighters.some((fighter) => fighter.characterId === characterId);
   const toRoll = groupsToRoll(fighters, withCharacters);
   const absent = party
-    .filter(({ characterId, status }) => status === CharacterStatus.Active && !isFighting(characterId))
+    .filter((character) => character.status === CharacterStatus.Active && !isInFight(fighters, character))
     .map(({ name }) => characterName(name))
     .join(', ');
   const isComplete = groups.every(({ initiative }) => initiative !== null);

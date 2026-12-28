@@ -46,6 +46,7 @@ export function FightTracker({
           id
           name
           npcArticleId
+          companionArticleId
         }
         ...useLineUpSources_campaign
       }
@@ -96,8 +97,13 @@ export function FightTracker({
   const sources = useLineUpSources(campaign, statblockTypes);
   const { id, title, usesActiveParty, combatants } = encounter;
   const party = useMemo(() => {
-    const npcIds = new Set(campaign.characters.flatMap((sheet) => (sheet.npcArticleId ? [sheet.id] : [])));
-    return encounter.party.filter(({ characterId }) => !npcIds.has(characterId));
+    const sheets = new Map(campaign.characters.map((sheet) => [sheet.id, sheet]));
+    return encounter.party
+      .filter(({ characterId }) => !sheets.get(characterId)?.npcArticleId)
+      .map((character) => ({
+        ...character,
+        companionArticleId: sheets.get(character.characterId)?.companionArticleId ?? null,
+      }));
   }, [campaign.characters, encounter.party]);
 
   const referenceOf = (fighter: Fighter): EntryRef | null => {

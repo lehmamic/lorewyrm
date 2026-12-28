@@ -53,6 +53,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<CharacterCalculator>();
         services.AddScoped<CharacterResponses>();
         services.AddScoped<CharacterLoader>();
+        services.AddScoped<NpcReturn>();
         services.AddScoped<CharacterAdditionEditor>();
         services.AddScoped<MigrationRuns>();
         services.AddScoped<MigrationRunResponses>();

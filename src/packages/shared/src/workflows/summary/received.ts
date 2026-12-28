@@ -1,4 +1,4 @@
-import { type FindEntry, type PluginPack, traceEntries } from '@lorewyrm/plugin-api';
+import { type PluginPack, traceEntries } from '@lorewyrm/plugin-api';
 
 import { boundKey } from '../../character-sheet/bind-value';
 import { type SheetContent, shownEntries, shownItems } from '../../character-sheet/sheet-content';
@@ -25,7 +25,7 @@ function sheetFields(sheet: NonNullable<PluginPack['sheet']>, content: SheetCont
 
 // What the entries and inventory fields of the sheet show, in their names, order and groups.
 export function received(pack: PluginPack, content: SheetContent, localize: Localize): ReceivedGroup[] {
-  const find: FindEntry = content.find;
+  const { find } = content;
   const origins = new Map(traceEntries(content.character, find).map((one) => [one.id as string, originIdsOf(one)]));
   const nameOf = (id: string) => {
     const entry = find(id);

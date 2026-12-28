@@ -34,7 +34,7 @@ export function EquipmentBlockView(props: EquipmentBlockViewProps) {
   return (
     <EquipmentSection aria-labelledby={owner ? headingId : undefined}>
       {owner && (
-        <Heading level={3} size={HeadingSize.Small} id={headingId}>
+        <Heading level={3} size={HeadingSize.Medium} id={headingId}>
           <EntryName entryId={owner.id}>{title}</EntryName>
         </Heading>
       )}

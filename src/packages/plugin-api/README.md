@@ -224,6 +224,8 @@ The server checks every step of `create` on every change of a finished character
 characters never made, `validateStep` must not report it for them, or they could not change anything else:
 
 ```ts
+import type { PluginV1 } from '@lorewyrm/plugin-api';
+
 export const validateStep: NonNullable<PluginV1['validateStep']> = ({ step, character, kept }) => {
   const isMissing = !character.choices['create#tide'];
   const hadNone = kept && !kept.choices['create#tide'];
@@ -740,7 +742,19 @@ them above the fields, in the creation and in its summary. Fields are always opt
 }
 ```
 
-## Notes in groups
+## Packages in an equipment step
+
+A choice that the hook `options` returns for a step of the kind `equipment` shows under the name of the entry that declares it, with its
+options as cards. The app writes nothing about your rules, it reads the grants of an option:
+
+- A card lists what its option grants: entries with their quantity, coins and the label of a choice inside, and then what was picked for it.
+  The `description` stands behind "More about it", or the `summary` where there is no description.
+- An option that grants only coins shows its own `summary` or `description`.
+- A choice that an option grants is asked inside the card of that option. When the hook does not offer it although its option is picked, the
+  card says "as already chosen". Leave it out this way when another choice already answers it.
+- Under the packages the app adds up the `currency` grants of the picked options and names what each entry gives.
+- The overview of a workflow lists what the `entries` and `inventory` fields of your sheet show, with the entry that gives it.
+
 
 Since API `1.34` a player can split the notes of a character by topic. The plugin says which groups there are and what they are called: every group
 is a field of the widget `notes` with the bind `notes.<id>`.

@@ -37,6 +37,7 @@ export function EquipmentStep({ workflow, step, state, options, issues, pack, pl
   const find = useFindEntry(pack);
   const { character } = state;
   const choices = choicesOfOfferedStep(workflow, step, options, character, find);
+  const offeredKeys = new Set(choices.map(({ key }) => key));
   const offered = useOfferedEntries(pack, step.entries ?? {});
   const offeredIds = offered.items
     .map(({ entry }) => entry.id)
@@ -99,7 +100,7 @@ export function EquipmentStep({ workflow, step, state, options, issues, pack, pl
         <EquipmentBlockView
           key={block.ownerId ?? ''}
           block={block}
-          offeredKeys={new Set(choices.map(({ key }) => key))}
+          offeredKeys={offeredKeys}
           state={state}
           options={options}
           issues={issues}

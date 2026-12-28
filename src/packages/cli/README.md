@@ -122,7 +122,7 @@ see "Brina Tallow"
 | `locale en\|de` | Changes the language of the page. The names of the following lines are the ones of that language |
 
 `choose`, `confirm`, `assign`, `dice` and `locked` take `from "<entry>"` after the name of the choice, when two choices have the same name. It
-is the entry under the heading of the choice, `From …`: `choose "Cantrips" from "Magic Initiate" "Light"`.
+is the entry under the heading of the choice, `From …`, or in an equipment step the heading it stands under: `choose "Cantrips" from "Magic Initiate" "Light"`.
 `select`, `choose` and `locked` open a collapsed list and the options that are not available yet by themselves. `choose`, `assign`,
 `dice`, `locked` and `gone` open the closed rows of a step, `see`, `type` and `click` do so only when they miss something.
 

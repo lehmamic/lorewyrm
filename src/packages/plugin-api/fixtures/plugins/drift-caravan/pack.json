@@ -488,7 +488,8 @@
           {
             "id": "knacks",
             "widget": "entries",
-            "bind": "entries:knack"
+            "bind": "entries:knack",
+            "label": { "en": "Knacks", "de": "Kniffe" }
           }
         ]
       },

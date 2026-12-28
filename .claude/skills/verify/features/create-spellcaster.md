@@ -129,6 +129,8 @@ see in list "Steps" button "Spells done"
 ```steps player
 click button "Next"
 see h2 "Review"
+see button "Save draft"
+gone button ="Finish"
 click button /Give the character a name to finish/
 see h2 ="Name"
 fill textbox "What is your character called?" "Brother Tam"

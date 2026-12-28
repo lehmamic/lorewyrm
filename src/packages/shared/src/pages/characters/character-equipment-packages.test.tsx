@@ -107,6 +107,27 @@ describe('Starting packages in the equipment step', () => {
     );
   });
 
+  it('moves through a choice inside a package with the keyboard without leaving the package', async () => {
+    const { user, lastState } = setUp(traveller);
+    const home = await screen.findByRole('region', { name: 'Dune camp' });
+    await user.click(within(home).getByRole('radio', { name: 'Dune bundle' }));
+    const instrument = await within(home).findByRole('group', { name: 'Instrument' });
+    await user.click(within(instrument).getByRole('radio', { name: 'Bone flute' }));
+
+    await user.keyboard('{ArrowDown>}{/ArrowDown}');
+
+    await waitFor(() => expect(within(instrument).getByRole('radio', { name: 'Hand drum' })).toBeChecked());
+    expect(within(home).getByRole('radio', { name: 'Dune bundle' })).toBeChecked();
+    await waitFor(
+      () =>
+        expect(lastState()?.choices).toMatchObject({
+          'drift-caravan:home:dune#kit': { options: ['a'] },
+          'drift-caravan:home:dune#kit-instrument': { entries: ['drift-caravan:tool:hand-drum'] },
+        }),
+      slow,
+    );
+  });
+
   it('keeps the other equipment to choose and equip', async () => {
     const { user, lastState } = setUp(traveller);
 

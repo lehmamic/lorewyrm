@@ -11,6 +11,9 @@ A player builds a D&D character step by step with the free rules. The rule plugi
 - `character-open-points` counts in the step bar how many choices each step still has open and names them.
 - `character-choice-rows` shows each choice in the row of what grants it, open while something is to choose.
 - `character-change-entry` shows the selected class, species or background as a card. `Change <name>` brings the cards back, and a choice made before returns with its entry.
+- `character-packages` shows the starting packages of class and background as cards with their contents, and adds up the coins.
+- `character-overview` names every step with open choices and leads there, shows what is received from where, and finishes. While something
+  is open its button is `Save draft`.
 - `character-finish` turns the draft into a sheet that is kept.
 - `character-entry-card` explains the name of an entry with a hover card, in the flow and on the sheet of a character without a campaign.
 - `character-entry-details` opens the details with a click on the name, and the flow keeps its input.
@@ -186,9 +189,19 @@ click in dialog "Details" button ="Close"
 gone dialog "Details"
 size 1440 900
 touch off
+see h3 "Fighter"
+see h3 "Soldier"
+description first radio "Package A" /Chain Mail.*4 GP/
 click first radio "Package A"
 click radio "50 GP"
+see text /^Starting money: 54 GP \(Fighter 4 GP, Soldier 50 GP\)$/
 text complementary "Your character" /Armor Class\s*17/
+axe main
+shot packages
+size 390 844
+unscrolled main
+shot packages-phone
+size 1440 900
 click button "Next"
 ```
 
@@ -198,6 +211,9 @@ click button "Next"
 see h2 "Details"
 click button "Next"
 see h2 "Review"
+see text "Everything is chosen"
+text region "What you receive" "Starting money: 54 GP"
+text region "What you receive" /Chain Mail\s*from Fighter/
 shot review
 click first button ="Soldier"
 see in complementary "Tool: Details" h2 "Soldier"

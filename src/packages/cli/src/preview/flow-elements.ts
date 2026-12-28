@@ -99,7 +99,13 @@ export function choiceNames(tree: AxNode): string[] {
 }
 
 export function optionsOf(container: AxNode): AxNode[] {
-  const options = withRole(container, 'radio', 'checkbox');
+  // Why: a choice inside the card of an option is a choice of its own, its options are not those of the outer one.
+  const inner = new Set(
+    withRole(container, 'radiogroup')
+      .flatMap((cards) => withRole(cards, 'group'))
+      .flatMap((group) => withRole(group, 'radio', 'checkbox')),
+  );
+  const options = withRole(container, 'radio', 'checkbox').filter((node) => !inner.has(node));
   // Why: the switch "<item>: equipped" belongs to an item, it is no option.
   return options.filter(
     ({ name, role }) =>

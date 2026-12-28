@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { type ChoiceOption, countRange, type OptionGroup } from '@lorewyrm/plugin-api';
+import { countRange, type OptionGroup } from '@lorewyrm/plugin-api';
 
 import { partsText, textParts } from '../../links/text-part';
 import { useMeasures } from '../../measures/use-measures';
@@ -11,12 +11,12 @@ import { useRuleEntryImage } from '../../rule-engine/rule-entries/use-rule-entry
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
-import { nestedChoiceKeys } from '../nested-choice-keys';
 import { OfferState } from '../offer-state';
 import { grantedIds, optionContents } from '../option-contents';
 import { OptionPicker } from '../option-picker';
 import { optionView } from '../option-view';
 import { OwnedList } from '../owned-list';
+import { pickAction } from '../pick-action';
 import { rollOf } from '../roll-of';
 import { useKeptPicks } from '../step-inputs';
 import type { OptionData } from '../step-option';
@@ -24,14 +24,6 @@ import { toStepOption } from '../to-step-option';
 import { useArrangedOptions, withSectionGroups } from '../use-arranged-options';
 import type { ChoiceProps } from './choice-props';
 import { fixedOptionText } from './fixed-option-text';
-
-function budgetTargets(options: readonly ChoiceOption[]): string[] {
-  return options
-    .flatMap(({ grants = [] }) => grants)
-    .flatMap((grant) =>
-      grant.type === 'choice' && grant.choice.type === 'budget' ? grant.choice.items.map(({ target }) => target) : [],
-    );
-}
 
 type Offer = {
   options: OptionData[];
@@ -130,14 +122,7 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
     groups,
   );
 
-  const select = (ids: string[]) =>
-    dispatch({
-      type: 'choose',
-      key: choiceKey,
-      selection: ids.length === 0 ? null : choice.options ? { options: ids } : { entries: ids },
-      drops: nestedChoiceKeys(choiceKey, choice.options ?? [], ids),
-      resets: budgetTargets((choice.options ?? []).filter(({ id }) => ids.includes(id) && !picked.includes(id))),
-    });
+  const select = (ids: string[]) => dispatch(pickAction(choiceKey, choice, picked, ids));
 
   return (
     <>

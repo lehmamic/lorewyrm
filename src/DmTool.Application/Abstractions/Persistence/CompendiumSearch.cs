@@ -15,4 +15,5 @@ public sealed record CompendiumSearch(
     string Locale = LocalizedText.Fallback,
     IReadOnlyList<string>? Tags = null,
     IReadOnlyList<string>? AnyTags = null,
-    EntryListOrder? Order = null);
+    EntryListOrder? Order = null,
+    bool HideUnlisted = false);

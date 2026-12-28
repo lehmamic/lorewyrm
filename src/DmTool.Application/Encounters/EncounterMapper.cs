@@ -38,7 +38,8 @@ internal static partial class EncounterMapper
     [MapProperty([nameof(Combatant.Source), nameof(CombatantSource.NpcId)], [nameof(CombatantResponse.NpcId)])]
     public static partial CombatantResponse ToResponse(this Combatant combatant, string name);
 
-    private static partial LootItemResponse ToResponse(LootItem item);
+    private static LootItemResponse ToResponse(CombatantLoot loot) =>
+        new(loot.Item.EntryId?.Value, loot.Item.Text, loot.Carriers);
 
     private static Guid MapEncounterId(EncounterId id) => id.Value;
 

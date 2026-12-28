@@ -15,7 +15,7 @@ public sealed record Combatant
         CombatantSource source,
         CombatantSide side,
         int quantity,
-        IReadOnlyList<LootItem> loot)
+        IReadOnlyList<CombatantLoot> loot)
     {
         if (!Enum.IsDefined(side))
         {
@@ -55,7 +55,7 @@ public sealed record Combatant
 
     public int Quantity { get; }
 
-    public IReadOnlyList<LootItem> Loot { get; }
+    public IReadOnlyList<CombatantLoot> Loot { get; }
 
     public Combatant WithQuantity(int quantity) => new(Id, Name, Source, Side, quantity, Loot);
 
@@ -66,8 +66,18 @@ public sealed record Combatant
                      && map.Entry($"{path}.source", entryId) is var mapped && mapped != entryId
             ? CombatantSource.OfEntry(mapped)
             : Source;
-        var loot = map.Loot($"{path}.loot", Loot);
+        var loot = MapLoot(map, $"{path}.loot");
 
         return source == Source && ReferenceEquals(loot, Loot) ? this : new Combatant(Id, Name, source, Side, Quantity, loot);
+    }
+
+    private IReadOnlyList<CombatantLoot> MapLoot(EntryReferenceMap map, string path)
+    {
+        LootItem[] items = [.. Loot.Select(loot => loot.Item)];
+        var mapped = map.Loot(path, items);
+
+        return ReferenceEquals(mapped, items)
+            ? Loot
+            : [.. Loot.Select((loot, index) => new CombatantLoot(mapped[index], loot.Carriers))];
     }
 }

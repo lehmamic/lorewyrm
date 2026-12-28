@@ -28,6 +28,7 @@ import { OptionMore } from './option-more';
 import { PickerRoot, PickerStatus } from './option-picker.styled';
 import { CardSections } from './option-row.styled';
 import { lockedReasonOf, type OptionOrigin } from './option-view';
+import { RecommendedMark } from './recommended-mark';
 import type { StepOption } from './step-option';
 import { useOptionConfirmation } from './use-option-confirmation';
 
@@ -53,8 +54,8 @@ function Source({ owned: { origin, originEntryId } }: { owned: OptionOrigin }) {
   return originEntryId ? <EntryName entryId={originEntryId}>{origin}</EntryName> : <PluginText>{origin}</PluginText>;
 }
 
-function cardOf(option: StepOption, isPicked: boolean, addedBy: ReactNode) {
-  const { label, entryId, facts, description, owned, status, roll } = option;
+function cardOf(option: StepOption, isPicked: boolean, addedBy: ReactNode, pack: PluginPack) {
+  const { label, entryId, facts, description, owned, status, roll, recommended } = option;
   const source = addedBy ?? (owned && <Source owned={owned} />);
   const isTaken = status.kind === 'taken';
   return {
@@ -65,7 +66,13 @@ function cardOf(option: StepOption, isPicked: boolean, addedBy: ReactNode) {
     ) : (
       label
     ),
-    badge: roll?.proficiency ? <OptionBonus option={option} /> : undefined,
+    badge:
+      recommended || roll?.proficiency ? (
+        <>
+          {recommended && <RecommendedMark pack={pack} from={recommended.from} />}
+          {roll?.proficiency && <OptionBonus option={option} />}
+        </>
+      ) : undefined,
     facts: facts && (
       <PluginText self={entryId} isTermList>
         {facts}
@@ -162,7 +169,7 @@ export function OptionPicker({
         {added}
       </>
     );
-    const shared = { ...cardOf(option, isPicked, addedBy(option)), footer, isWide: isOpen || isWide?.(option) };
+    const shared = { ...cardOf(option, isPicked, addedBy(option), pack), footer, isWide: isOpen || isWide?.(option) };
     if (isSingle) {
       return (
         <ChoiceCard

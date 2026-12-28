@@ -124,6 +124,32 @@ server refuses the package otherwise.
 A roll on a `table` that lands on a locked result, or on no row, is stored with its `rolls` and empty `options`. A `validateStep` that requires
 a result must check `options`, not only that the selection exists.
 
+## Suggest a choice
+
+Since API `1.42` `states` can suggest what to choose, so name `1.42` in `manifest.json`. An older server refuses the package otherwise.
+
+```ts
+import type { StepOptions } from '@lorewyrm/plugin-api';
+
+export const states: StepOptions['states'] = {
+  'demo:class:warden#scores': {
+    suggestion: { selection: { assign: { might: 15, wits: 13, heart: 12 } }, from: 'demo:class:warden' },
+    options: { might: { recommended: true } },
+  },
+};
+```
+
+- `suggestion.selection` is what the player takes over with one button, in the shape of the type of the choice: `options` or `entries` of a
+  `pick`, `assign` of an `assign`, `spend` of a `budget`, `rolls` with `assign` of a `roll`. Everything can be changed afterwards.
+- A suggestion for a `roll` counts only when its `rolls` are the ones the player rolled. It never replaces dice.
+- `suggestion.from` is the entry the suggestion belongs to, such as the class. The app shows its name as the player may read it. Without it
+  the button names nothing.
+- `options.<id>.recommended` marks an option, an entry or a value as important.
+- Without `suggestion` there is no button.
+
+An `assign` with `mode: 'add'` in the step of the choice that writes the same values, such as a bonus of a background beside the scores, is
+handed out on the tiles of those values. The tiles show the recommendation and the limits of both choices.
+
 ## Short descriptions
 
 Since API `1.35` an entry, a variant and a fixed option take a `summary` next to the `description`: plain text per language, at most 300
@@ -472,6 +498,36 @@ the options of a choice, adding an item, the compendium and every picker. API `1
 
 `entrySections(items, { entryOf, types, views, compareNames })` computes the sections as the app does.
 
+## Entries outside the default list
+
+Generated variants of one item, such as a sword with each bonus, would bury everything else in the compendium. Mark them with
+`unlisted` (API 1.43, so name it in `manifest.json`):
+
+```json
+{
+  "id": "sample:lantern:orchard-lantern-1",
+  "type": "lantern",
+  "name": { "en": "Orchard Lantern +1" },
+  "unlisted": true,
+  "data": { "base": "sample:lantern:orchard-lantern" }
+}
+```
+
+- The compendium list, the list in the side bar and the cards printed from the list leave the entry out, and so do the counts of the
+  types, as long as nothing narrows the list. Choosing a type does not narrow it.
+- A search, a filter and every link still show the entry. So do the pickers of the app (adding an item, loot, stat blocks), the
+  choices of your plugin and agents.
+- It works for entries of the compendium. In `entries` of the plugin's own `pack.json` it changes nothing, they are not in the compendium.
+- Let a collective entry lead to its variants: declare `base` as a facet with the `entryType` of the entries and as a relation with
+  `reverse`, see [relationships between entries](#relationships-between-entries).
+
+```json
+{
+  "facets": [{ "type": "lantern", "key": "base", "label": { "en": "Base" }, "entryType": "lantern" }],
+  "entryViews": { "lantern": { "relations": [{ "facet": "base", "reverse": { "label": { "en": "Variants" } } }] } }
+}
+```
+
 ## Packs and the order of the inventory
 
 An entry that names `contents` (API 1.36) holds other entries, such as a pack of gear. The player sees the button "Unpack" at it.
@@ -722,7 +778,7 @@ show values of the rules in between:
 
 A step of the kind `text` can ask choices besides its fields, declared with `choices` or returned by the hook `options`. The app shows
 them above the fields, in the creation and in its summary. Fields are always optional, so what the player must say is a choice without
-`optional`, which `validateStep` reports while it is missing. API `1.42` shows them, so name it in `manifest.json`.
+`optional`, which `validateStep` reports while it is missing. API `1.44` shows them, so name it in `manifest.json`.
 
 ```json
 {
@@ -1082,6 +1138,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.42.x` describes API `1.42`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.44.x` describes API `1.44`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

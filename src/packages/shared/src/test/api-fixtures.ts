@@ -177,12 +177,30 @@ export function sessionPlanFixture(overrides: Partial<Record<string, unknown>> =
 
 export type SessionNpcFixture = { __typename: 'SessionNpc'; sceneId: string; npcId: string; name: string };
 
+export type LootMarkFixture = {
+  __typename: 'LootMark';
+  fighterId: string;
+  entryId: string | null;
+  text: string | null;
+  number: number;
+  rolls: number[];
+  isHandedOut: boolean;
+  characterId: string | null;
+};
+
+type SessionFightFixture = Record<string, unknown> & {
+  encounterId: string;
+  fighters: Record<string, unknown>[];
+  removedFighters: Record<string, unknown>[];
+  lootMarks: LootMarkFixture[];
+};
+
 export function sessionRunFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'SessionRun',
     path: [] as Record<string, unknown>[],
     notes: '',
-    fights: [] as (Record<string, unknown> & { encounterId: string; fighters: Record<string, unknown>[] })[],
+    fights: [] as SessionFightFixture[],
     npcs: [] as SessionNpcFixture[],
     absentCharacterIds: [] as string[],
     ...overrides,
@@ -341,7 +359,7 @@ export function combatantFixture(overrides: Partial<Record<string, unknown>> = {
     npcId: null as string | null,
     side: 'ENEMY',
     quantity: 1,
-    loot: [] as { __typename: string; entryId: string | null; text: string | null }[],
+    loot: [] as { __typename: string; entryId: string | null; text: string | null; carriers: number | null }[],
     ...overrides,
   };
 }
@@ -699,6 +717,11 @@ function operationName(query: string): { kind: string; name: string } {
   return { kind: match?.[1] ?? 'query', name: match?.[2] ?? '' };
 }
 
+// A literal argument is in the text of the query only, a server reads it like a variable.
+function withLiterals(query: string, variables: Record<string, unknown>): Record<string, unknown> {
+  return query.includes('hideUnlisted: true') ? { ...variables, hideUnlisted: true } : variables;
+}
+
 const preferencesSaved = { updateMyPreferences: { preferences: null, errors: null } };
 
 export function createFixtureApi({
@@ -834,7 +857,7 @@ export function createFixtureApi({
           edges: owners.slice(start, end).map((owner, index) => ({ cursor: String(start + index), node: owner })),
           pageInfo: { __typename: 'PageInfo', endCursor: String(end - 1), hasNextPage: end < owners.length },
         },
-        ...onQuery?.(name, variables),
+        ...onQuery?.(name, withLiterals(query, variables)),
       },
     } as GraphQLResponse;
   });

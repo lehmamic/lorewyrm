@@ -20,6 +20,7 @@ const directories = {
   'salt-ledger': 'src/packages/plugin-api/fixtures/plugins/salt-ledger',
   'drift-caravan': 'src/packages/plugin-api/fixtures/plugins/drift-caravan',
   'ember-choir': 'src/packages/plugin-api/fixtures/plugins/ember-choir',
+  'kite-yard': 'src/packages/plugin-api/fixtures/plugins/kite-yard',
 };
 
 type TestPluginId = keyof typeof directories;

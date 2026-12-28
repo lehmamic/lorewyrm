@@ -25,7 +25,7 @@ export function mainOf(tree: AxNode): AxNode {
   return withRole(tree, 'main')[0] ?? tree;
 }
 
-function originOf(group: AxNode): string | undefined {
+export function originOf(group: AxNode): string | undefined {
   for (const child of group.children.filter(({ role }) => role === 'paragraph')) {
     const text = textOf(child);
     const word = from.find((candidate) => text.startsWith(`${candidate} `));
@@ -113,11 +113,28 @@ export function optionsOf(container: AxNode): AxNode[] {
   );
 }
 
+export type BonusButton = { node: AxNode; value: string; amount: number };
+
+// The buttons of a bonus on the tiles of the scores, named such as "+2 Strength from Sage".
+export function bonusButtons(tree: AxNode, origin: string): BonusButton[] {
+  const endings = from.map((word) => ` ${word.toLowerCase()} ${origin}`);
+  return withRole(mainOf(tree), 'button').flatMap((node) => {
+    const ending = endings.find((candidate) => node.name.endsWith(candidate));
+    const [, amount, value] = /^([+−]\d+) (.+)$/.exec(ending ? node.name.slice(0, -ending.length) : '') ?? [];
+    return amount && value ? [{ node, value, amount: toNumber(amount) }] : [];
+  });
+}
+
+// A nested group is a choice of its own, such as a bonus on the tiles.
+function ownNodes(container: AxNode): AxNode[] {
+  return container.children.flatMap((node) => (node.role === 'group' ? [] : [node, ...ownNodes(node)]));
+}
+
 // The radio group of the numbers to hand out, such as "2 / 1".
 export function distributionsOf(container: AxNode): { radio: AxNode; numbers: number[] }[] {
   const pattern = /^[+−-]?\d+( \/ [+−-]?\d+)*$/;
-  const group = withRole(container, 'radiogroup').find((node) => {
-    const radios = withRole(node, 'radio');
+  const group = ownNodes(container).find((node) => {
+    const radios = node.role === 'radiogroup' ? withRole(node, 'radio') : [];
     return radios.length > 0 && radios.every(({ name }) => pattern.test(name));
   });
   return (group ? withRole(group, 'radio') : []).map((radio) => ({

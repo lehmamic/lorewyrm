@@ -13,6 +13,7 @@ import type { LoadedPackage, PluginProblem, PreviewCharacter, PreviewState, Prev
 
 const directories = {
   mausritter: 'src/packages/plugin-api/fixtures/plugins/mausritter',
+  'kite-yard': 'src/packages/plugin-api/fixtures/plugins/kite-yard',
   'lantern-guild': 'src/packages/plugin-api/fixtures/plugins/lantern-guild',
   'cinder-watch': 'src/packages/plugin-api/fixtures/plugins/cinder-watch',
   'dnd-2024': 'src/systems/dnd-2024',

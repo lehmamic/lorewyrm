@@ -23,6 +23,8 @@ type InitiativeTabProps = {
   sceneId: string | null;
   encounterId: string | null;
   onPickEncounter: (encounterId: string) => void;
+  isLootShown: boolean;
+  onShowLoot: (isShown: boolean) => void;
 };
 
 function WithFightRules({ pack, children }: { pack: PluginPack; children: (rules: FightRules) => ReactNode }) {
@@ -36,6 +38,8 @@ export function InitiativeTab({
   sceneId,
   encounterId,
   onPickEncounter,
+  isLootShown,
+  onShowLoot,
 }: InitiativeTabProps) {
   const { t } = useLingui();
   const campaign = useFragment(
@@ -123,6 +127,8 @@ export function InitiativeTab({
         state={fightOf(picked.id)}
         rules={rules}
         statblockTypes={pack?.statblock?.entryTypes ?? null}
+        isLootShown={isLootShown}
+        onShowLoot={onShowLoot}
       />
     ) : (
       <EmptyState

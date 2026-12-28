@@ -13,6 +13,7 @@ import type { CharacterSheetData } from '../../character-sheet/use-character-she
 import type { TextPart } from '../../links/text-part';
 import type { ShownOwnedOption } from '../fixed-owned';
 import type { WorkflowDraftAction } from '../workflow-draft';
+import type { TileBonus } from './tile-bonus';
 
 export type NewPicksLimit = { former: readonly string[]; max: number; reason: string };
 
@@ -38,5 +39,6 @@ export type ChoiceProps<TType extends Choice['type']> = {
   memberKeys?: readonly string[];
   startsOpen?: boolean;
   packages?: PackageView;
+  bonuses?: readonly TileBonus[];
   dispatch: Dispatch<WorkflowDraftAction>;
 };

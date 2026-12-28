@@ -11,6 +11,7 @@ import { FightLineUp } from './fight-line-up';
 import type { Fighter } from './fight-order';
 import type { FightRules } from './fight-rules';
 import { preparedCombatantsOf } from './line-up';
+import { LootSection } from './loot-section';
 import { RunningFight } from './running-fight';
 import { useLineUpSources } from './use-line-up-sources';
 import type { FightState } from './use-session-fights';
@@ -23,6 +24,8 @@ type FightTrackerProps = {
   state: FightState | null;
   rules: FightRules;
   statblockTypes: readonly string[] | null;
+  isLootShown: boolean;
+  onShowLoot: (isShown: boolean) => void;
 };
 
 export function FightTracker({
@@ -33,12 +36,15 @@ export function FightTracker({
   state,
   rules,
   statblockTypes,
+  isLootShown,
+  onShowLoot,
 }: FightTrackerProps) {
   const campaign = useFragment(
     graphql`
       fragment fightTracker_campaign on Campaign {
         characters {
           id
+          name
           npcArticleId
         }
         ...useLineUpSources_campaign
@@ -60,6 +66,11 @@ export function FightTracker({
           entryId
           statblockId
           npcId
+          loot {
+            entryId
+            text
+            carriers
+          }
         }
         party {
           characterId
@@ -77,6 +88,7 @@ export function FightTracker({
       fragment fightTracker_fight on SessionFight {
         round
         endedAt
+        ...useFightLootMarks_fight
       }
     `,
     fightRef,
@@ -119,8 +131,27 @@ export function FightTracker({
   if (!fight || !state) {
     return lineUp();
   }
+  const loot = (lootId?: string) => (
+    <LootSection
+      id={lootId}
+      sessionId={sessionId}
+      campaignId={sources.scope.campaignId}
+      encounter={encounter}
+      fight={fight}
+      state={state}
+      isEnded={Boolean(fight.endedAt)}
+      rules={rules}
+      party={party}
+      characters={campaign.characters}
+    />
+  );
+
   if (fight.endedAt) {
-    return <EndedFight sessionId={sessionId} encounterId={id} round={fight.round} renderLineUp={lineUp} />;
+    return (
+      <EndedFight sessionId={sessionId} encounterId={id} round={fight.round} renderLineUp={lineUp}>
+        {loot()}
+      </EndedFight>
+    );
   }
 
   return (
@@ -132,6 +163,9 @@ export function FightTracker({
       party={party}
       sources={sources}
       referenceOf={referenceOf}
+      isLootShown={isLootShown}
+      onShowLoot={onShowLoot}
+      renderLoot={loot}
     />
   );
 }

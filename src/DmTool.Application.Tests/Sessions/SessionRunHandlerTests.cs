@@ -8,6 +8,7 @@ using DmTool.Application.Encounters;
 using DmTool.Application.Exceptions;
 using DmTool.Application.Sessions;
 using DmTool.Application.Sessions.Commands.AddSessionFighters;
+using DmTool.Application.Sessions.Commands.MarkSessionFightLoot;
 using DmTool.Application.Sessions.Commands.ChangeSessionFight;
 using DmTool.Application.Sessions.Commands.ChangeSessionNotes;
 using DmTool.Application.Sessions.Commands.ChangeSessionPath;
@@ -360,6 +361,57 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         await Assert.ThrowsAsync<DomainException>(() => StartAsync(encounter.Id, Selection()));
         await StartAsync(encounter.Id);
         Assert.Equal(2, Fight.Fighters.Count);
+    }
+
+    [Fact]
+    public async Task LootIsMarkedPerFighterAndStaysWithARemovedOne()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+        var mira = Add(CharacterFactory.InCampaign(_campaign.Id, "Mira"));
+        var (first, second) = (Fight.Fighters[0].Id, Fight.Fighters[1].Id);
+        await RemoveAsync(encounter.Id, [], second);
+        await EndAsync(encounter.Id);
+
+        var marked = await MarkAsync(
+            encounter.Id,
+            new LootMarkData(first, null, " 2d6 gold ", 1, [7], IsHandedOut: false, null),
+            new LootMarkData(second, "dnd-2024:item:anything", null, 2, null, IsHandedOut: true, mira.Id));
+
+        var fight = Assert.Single(marked.Run!.Fights);
+        Assert.Equal(
+            [
+                (first.Value, null, "2d6 gold", 1, false, (Guid?)null),
+                (second.Value, "dnd-2024:item:anything", null, 2, true, mira.Id.Value),
+            ],
+            fight.LootMarks.Select(mark =>
+                (mark.FighterId, mark.EntryId, mark.Text, mark.Number, mark.IsHandedOut, mark.CharacterId)));
+        Assert.Equal([7], fight.LootMarks[0].Rolls);
+        Assert.Equal(("Cave Toad", second.Value), (Assert.Single(fight.RemovedFighters).Name, fight.RemovedFighters[0].Id));
+    }
+
+    [Fact]
+    public async Task RefusesLootOfNothingAndACharacterWhoDoesNotPlayInTheCampaign()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+        var id = Fight.Fighters[0].Id;
+        var gold = new LootMarkData(id, null, "Gold", 1, null, IsHandedOut: true, null);
+        var foreign = Add(CharacterFactory.InCampaign(CampaignFactory.Start(_world, _host).Id, "Tom"));
+        var sheet = Add(SheetOf(Npc("Vex", null), "{}"));
+
+        await Assert.ThrowsAsync<InvalidInputException>(() => MarkAsync(encounter.Id, gold with { Text = null }));
+        await Assert.ThrowsAsync<InvalidInputException>(() =>
+            MarkAsync(encounter.Id, gold with { EntryId = "dnd-2024:item:rope" }));
+        await Assert.ThrowsAsync<InvalidInputException>(() =>
+            MarkAsync(encounter.Id, gold with { EntryId = "rope", Text = null }));
+        foreach (var character in new[] { CharacterId.New(), foreign.Id, sheet.Id })
+        {
+            await Assert.ThrowsAsync<ReferenceNotFoundException>(() =>
+                MarkAsync(encounter.Id, gold with { CharacterId = character }));
+        }
+
+        Assert.Empty(Fight.LootMarks);
     }
 
     [Fact]
@@ -856,7 +908,13 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         () => AddAsync(id, []),
         () => EndAsync(id),
         () => ReopenAsync(id),
+        () => MarkAsync(id),
     ];
+
+    private Task<SessionResponse> MarkAsync(EncounterId id, params LootMarkData[] marks) =>
+        HandleAsync(
+            new MarkSessionFightLootCommandHandler(Editor, _context.Characters, _context.Policy),
+            new MarkSessionFightLootCommand(_session.Id, id, marks));
 
     private async Task<SessionResponse> HandleAsync<TCommand>(ICommandHandler<TCommand, SessionResponse> handler, TCommand command)
         where TCommand : ICommand<SessionResponse> => await handler.Handle(command, Token);

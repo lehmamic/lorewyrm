@@ -33,10 +33,21 @@ export type OptionView = {
   status: OptionStatus;
   owned?: OptionOrigin;
   confirm?: OptionState['confirm'];
+  // Set when the plugin marks the option as important, from is the entry the suggestion belongs to.
+  recommended?: { from?: string };
 };
 
 export function lockedReasonOf(status: OptionStatus): string | undefined {
   return status.kind === 'limited' || status.kind === 'unavailable' ? status.reason : undefined;
+}
+
+export function joinedConfirm(confirms: readonly OptionView['confirm'][]): OptionView['confirm'] {
+  const [first, ...others] = confirms.flatMap((confirm) => confirm ?? []);
+  if (!first || others.length === 0) {
+    return first;
+  }
+  const description = [first.description, ...others.flatMap(({ title, description }) => [title, description])];
+  return { title: first.title, description: description.filter(Boolean).join(' ') };
 }
 
 function statusOf(id: string, context: OptionContext, isOwned: boolean): OptionStatus {
@@ -64,7 +75,7 @@ type ViewInput = { id: string; description?: TextPart[]; group?: OptionGroup };
 export function optionView<TOption extends ViewInput>(
   option: TOption,
   context: OptionContext,
-): TOption & Pick<OptionView, 'status' | 'owned' | 'confirm'> {
+): TOption & Pick<OptionView, 'status' | 'owned' | 'confirm' | 'recommended'> {
   const { id } = option;
   const own = context.state?.options?.[id];
   const isPicked = context.picked.includes(id);
@@ -87,5 +98,6 @@ export function optionView<TOption extends ViewInput>(
     status,
     owned: source && { origin: source.origin, originEntryId: source.originEntryId },
     confirm: isPicked ? undefined : own?.confirm,
+    ...(own?.recommended && { recommended: { from: context.state?.suggestion?.from } }),
   };
 }

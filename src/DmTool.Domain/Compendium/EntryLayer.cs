@@ -27,6 +27,8 @@ public sealed record EntryLayer(
 
     public EntryForms Forms { get; init; } = EntryForms.None;
 
+    public bool IsUnlisted { get; init; }
+
     public bool IsRemoved => RemovedAt is not null || RetiredAt is not null;
 
     public EntrySource PrimarySource => Sources[0];

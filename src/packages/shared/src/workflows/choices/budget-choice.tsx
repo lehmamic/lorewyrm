@@ -6,7 +6,7 @@ import { pickedIds } from '@lorewyrm/plugin-api';
 import { useLocale } from '../../i18n/locale-provider';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
-import { baseValue, type BudgetItem, highestValue, pointsFor, remainingPoints } from '../budget';
+import { baseValue, boughtValue, type BudgetItem, highestValue, pointsFor, remainingPoints } from '../budget';
 import { OptionGroups } from '../option-groups';
 import { lockedReasonOf, targetView } from '../option-view';
 import { useKeptPicks } from '../step-inputs';
@@ -14,6 +14,7 @@ import { targetNote } from '../target-note';
 import { useOptionConfirmation } from '../use-option-confirmation';
 import { ChoiceColumns, ChoiceHint } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
+import { useScoreBonuses } from './score-bonuses';
 import { hasScoreCards, ScoreCards } from './score-cards';
 
 export function BudgetChoice({
@@ -25,6 +26,7 @@ export function BudgetChoice({
   character,
   pack,
   sheet,
+  bonuses = [],
   dispatch,
 }: ChoiceProps<'budget'>) {
   const { t } = useLingui();
@@ -34,6 +36,8 @@ export function BudgetChoice({
   const remaining = remainingPoints(choice, selection?.spend);
   const { budget } = choice;
   const { ask, wrap } = useOptionConfirmation();
+  const base = { key: choiceKey, choice };
+  const tileBonuses = useScoreBonuses({ base, bonuses, character, pack, sheet, dispatch, ask });
   const picked = pickedIds(selection);
   const kept = useKeptPicks()(choiceKey);
   const views = choice.items.map(({ target }) => targetView(target, { state, picked, kept }));
@@ -42,7 +46,7 @@ export function BudgetChoice({
   const rows = choice.items.map((item) => {
     const spent = spend[item.target] ?? 0;
     const base = baseValue(item, character.values[item.target] ?? item.min, spent);
-    const value = Math.max(base, character.values[item.target] ?? item.min);
+    const value = boughtValue(item, character.values);
     const highest = highestValue(item);
     const min = value > highest ? value : base;
     let max = value;
@@ -98,6 +102,7 @@ export function BudgetChoice({
   return wrap(
     <>
       <ChoiceHint aria-live="polite">{t`${remaining} of ${budget} points left`}</ChoiceHint>
+      {hasCards && tileBonuses.header}
       <OptionGroups options={views} label={choiceLabel} picked={picked}>
         {(shown) =>
           hasCards ? (
@@ -106,8 +111,9 @@ export function BudgetChoice({
               character={character}
               pack={pack}
               sheet={sheet}
-              isAssigned={() => true}
               noteOf={(target) => targetNote(viewOf(target), costOf(target))}
+              recommendedOf={(target) => viewOf(target).recommended}
+              bonuses={tileBonuses}
             >
               {input}
             </ScoreCards>

@@ -83,8 +83,8 @@ see h2 "Class"
 ```steps player
 touch on
 size 390 844
-tappable button ="Weapon Mastery"
-click button ="Weapon Mastery"
+tappable first button ="Weapon Mastery"
+click first button ="Weapon Mastery"
 tappable button "More about it: Flail"
 click button ="Fighting Style"
 tappable button "More about it: Defense"
@@ -106,7 +106,7 @@ see region "Bard"
 click button "Change Bard"
 click radio "Fighter"
 see region "Fighter"
-click button ="Weapon Mastery"
+click first button ="Weapon Mastery"
 checked checkbox /^Flail/
 shot choices-restored
 ```

@@ -5,6 +5,7 @@ A person looks something up beside the page without leaving it, and fetches the 
 ## Sub-features
 
 - `tool-compendium` searches and opens entries in the panel.
+- `tool-books` shows the shelf, searches in the books and reads them in the panel. Driven by `unlock-books` for an unlocked book.
 - `tool-details` shows what was chosen on the page.
 - `tool-kept` stays open on the next page and after a reload, in a window from 1024 px.
 - `tool-width` changes the width by the edge of the panel, with the mouse or the keyboard, and keeps it on the device.
@@ -16,8 +17,8 @@ A person looks something up beside the page without leaving it, and fetches the 
 
 ## How to get to it (user POV)
 
-- Navigation `Tools`: `Compendium` and `Details`. On a phone the button `Tools`.
-- Command bar: `Open tool: Compendium`, `Close the tool panel`.
+- Navigation `Tools`: `Compendium`, `Books` and `Details`. On a phone the button `Tools`.
+- Command bar: `Open tool: Compendium`, `Open tool: Books`, `Close the tool panel`.
 - A linked name in a text, a row of the compendium, or a hit from the compendium in the command bar.
 - In a running session also a card, or a hit in the command bar that belongs to the campaign.
 - Refresh: the button, ⌘R or Ctrl R, or the command.
@@ -92,6 +93,35 @@ graphql { myCampaigns { articles { name } } }
 answer "The rope ladder"
 ```
 
+- **Read a book.** The page stays. The place is kept in the URL, on the next page and after a reload, and `Open` leads to the large reader.
+
+```steps gm
+click in navigation "Tools" button "Books"
+see in complementary "Tool: Books" link /Sample Reference Document/
+gone link /Sample Handbook/
+shot books-shelf
+fill in complementary "Tool: Books" searchbox "Search in all books" "lantern"
+click in complementary "Tool: Books" link "Rolling dice"
+see in complementary "Tool: Books" h3 "Rolling dice"
+see treeitem "The wax cellar"
+click in complementary "Tool: Books" button "Back"
+value in complementary "Tool: Books" searchbox "Search in all books" "lantern"
+click in complementary "Tool: Books" link "Rolling dice"
+click in complementary "Tool: Books" button "Contents"
+click in complementary "Tool: Books" link "Legal notes"
+see in complementary "Tool: Books" h3 "Legal notes"
+url /tool=books&entry=/
+shot books-reading
+click in navigation "Planning" link "NPCs"
+see h1 "NPCs"
+see in complementary "Tool: Books" h3 "Legal notes"
+reload
+see in complementary "Tool: Books" h3 "Legal notes"
+click in complementary "Tool: Books" link "Open in the large reader"
+see h1 "Legal notes"
+gone complementary "Tool: Books"
+```
+
 - **On a phone.** The tools are a dialog, and the navigation of the campaign and of the planning can still be clicked.
 
 ```steps gm on web
@@ -99,8 +129,12 @@ signin
 size 375 800
 click button ="Tools"
 see dialog "Compendium"
+click in dialog "Compendium" button "Books"
+click in dialog "Books" link /Sample Reference Document/
+see in dialog "Books" h3 "Rolling dice"
+shot phone-books
 press Escape
-gone dialog "Compendium"
+gone dialog "Books"
 click link /^The Dimming Lamps/
 see h1 "The Dimming Lamps"
 click in navigation "Campaign modes" link "Plan"

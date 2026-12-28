@@ -173,6 +173,7 @@ describe('commands for the agent', () => {
         "session.open",
         "session.run",
         "session.writeLog",
+        "sideTool.books",
         "sideTool.close",
         "sideTool.compendium",
         "sideTool.details",

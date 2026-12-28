@@ -247,6 +247,31 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
     }
 
     [Fact]
+    public async Task ListsTheHeadsOfThePlayedSessionsOfACampaign()
+    {
+        var repository = await CreateAsync();
+        var campaign = CampaignId.New();
+        var played = Play(Create(campaign));
+        var deleted = Play(Create(campaign));
+        deleted.Delete(Now);
+        foreach (var session in new[] { played, deleted, Create(campaign), Play(Create(CampaignId.New())) })
+        {
+            await repository.AddAsync(session, Token);
+        }
+
+        Assert.Equal(
+            [new PlayedSession(played.Id, "Session 1", Friday, Now)],
+            await repository.ListPlayedAsync(campaign, Token));
+    }
+
+    private static Session Play(Session session)
+    {
+        session.Schedule(Friday, Now);
+        session.MarkPlayed(Now);
+        return session;
+    }
+
+    [Fact]
     public async Task NotificationsAreReadPerRecipient()
     {
         var database = mongo.NewDatabase();

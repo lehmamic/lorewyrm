@@ -18,7 +18,7 @@ import { LinkScope } from './link-scope';
 import type { LinkTarget } from './link-target';
 
 const campaignQuery = graphql`
-  query linkIndexProviderCampaignQuery($id: ID!) {
+  query linkIndexProviderCampaignQuery($id: ID!, $asPlayers: Boolean!) {
     campaign(id: $id) {
       id
       world {
@@ -27,7 +27,7 @@ const campaignQuery = graphql`
       ruleSystem {
         id
       }
-      linkTargets {
+      linkTargets(asPlayers: $asPlayers) {
         kind
         targetId
         name
@@ -95,10 +95,11 @@ function toTarget({ kind, targetId, name, aliases, category, isCampaignArticle }
 export type LinkIndexProviderProps = {
   campaignId: string | null;
   worldId: string | null;
+  asPlayers?: boolean;
   children: ReactNode;
 };
 
-export function LinkIndexProvider({ campaignId, worldId, children }: LinkIndexProviderProps) {
+export function LinkIndexProvider({ campaignId, worldId, asPlayers = false, children }: LinkIndexProviderProps) {
   const { pathname } = useLocation();
   const { locale } = useLocale();
   const [refreshCount, setRefreshCount] = useState(0);
@@ -111,7 +112,7 @@ export function LinkIndexProvider({ campaignId, worldId, children }: LinkIndexPr
 
   const campaign = useQuietQuery<linkIndexProviderCampaignQuery>(
     campaignQuery,
-    campaignId ? { id: campaignId } : null,
+    campaignId ? { id: campaignId, asPlayers } : null,
     trigger,
   )?.campaign;
   const world = useQuietQuery<linkIndexProviderWorldQuery>(

@@ -438,6 +438,101 @@ public sealed class SessionRunTests
     }
 
     [Fact]
+    public void LootMarksAreReplacedByTheirKeyAndRemovedWhenEmpty()
+    {
+        Start(Monsters(2));
+        var (first, second) = (Fight.Fighters[0].Id, Fight.Fighters[1].Id);
+        var mira = CharacterId.New();
+
+        Mark(Loot(first, rolls: [7]), Loot(second), Loot(first, number: 2, rolls: [1]));
+        Assert.Equal([(first, 1), (first, 2)], Fight.LootMarks.Select(mark => (mark.FighterId, mark.Number)));
+
+        Mark(Loot(first, rolls: [7], isHandedOut: true, characterId: mira), Loot(second, isHandedOut: true));
+        Mark(Loot(second, isHandedOut: true));
+        Assert.Equal(
+            [(first, 1, true, (CharacterId?)mira), (first, 2, false, null), (second, 1, true, null)],
+            Fight.LootMarks.Select(mark => (mark.FighterId, mark.Number, mark.IsHandedOut, mark.CharacterId)));
+
+        Mark(Loot(first), Loot(first, number: 2));
+        Assert.Equal(second, Assert.Single(Fight.LootMarks).FighterId);
+    }
+
+    [Fact]
+    public void LootMarksBelongToTheFightAndStayUntilANewOneStarts()
+    {
+        Start(Monsters(2));
+        var (first, second) = (Fight.Fighters[0].Id, Fight.Fighters[1].Id);
+        Change(0, null, [], second);
+        Mark(Loot(first, rolls: [3]), Loot(second, rolls: [4]));
+        var marks = Fight.LootMarks;
+
+        Change(0, null, States());
+        Add(Monsters(1));
+        Start(Monsters(3));
+        _session.EndFight(_encounter, Now);
+        Assert.Equal(marks, Fight.LootMarks);
+
+        Mark(Loot(first, isHandedOut: true));
+        _session.ReopenFight(_encounter, Now);
+        Assert.Equal([true, false], Fight.LootMarks.Select(mark => mark.IsHandedOut));
+
+        _session.EndFight(_encounter, Now);
+        _session.StartNewFight(_encounter, [Monsters(1)], Now);
+        Assert.Empty(Fight.LootMarks);
+    }
+
+    [Fact]
+    public void RefusesLootOfAStrangerAndTheSameItemTwice()
+    {
+        Assert.Throws<DomainException>(() => Mark(Loot(FighterId.New(), rolls: [1])));
+        Start(Monsters(1));
+        var id = Fight.Fighters[0].Id;
+
+        Assert.Throws<DomainException>(() => Mark(Loot(FighterId.New(), rolls: [1])));
+        Assert.Throws<DomainException>(() => Mark(Loot(id, rolls: [1]), Loot(id, rolls: [2])));
+        Assert.Empty(Fight.LootMarks);
+    }
+
+    [Fact]
+    public void LimitsALootMarkAndTheMarksOfAFight()
+    {
+        Start(Monsters(50));
+        var id = Fight.Fighters[0].Id;
+
+        Assert.Throws<DomainException>(() => Loot(id, number: 0));
+        Assert.Throws<DomainException>(() => Loot(id, number: LootMark.MaxNumber + 1));
+        Assert.Throws<DomainException>(() => Loot(id, rolls: [.. Enumerable.Repeat(1, LootMark.MaxRolls + 1)]));
+        Assert.Throws<DomainException>(() => Loot(id, rolls: [LootMark.MaxRoll + 1]));
+        Assert.Throws<DomainException>(() => Loot(id, rolls: [-LootMark.MaxRoll - 1]));
+        Assert.Throws<DomainException>(() => Loot(id, characterId: CharacterId.New()));
+
+        LootMark[] many =
+        [
+            .. Fight.Fighters.SelectMany(fighter => Enumerable.Range(1, SessionFight.MaxLootMarks / 50)
+                .Select(number => Loot(fighter.Id, number, [1]))),
+        ];
+        Mark(many);
+        Assert.Throws<DomainException>(() => Mark(Loot(id, number: LootMark.MaxNumber, rolls: [1])));
+        Assert.Equal(SessionFight.MaxLootMarks, Fight.LootMarks.Count);
+    }
+
+    [Fact]
+    public void KeepsTheHandedOutMarkWhenTwoItemsGetTheSameEntry()
+    {
+        var replacement = CompendiumEntryId.From("dnd-2024:item:cord");
+        Start(Monsters(1));
+        var id = Fight.Fighters[0].Id;
+        Mark(
+            new LootMark(id, LootItem.OfEntry(CompendiumEntryId.From("dnd-2024:item:rope")), 1, [2], isHandedOut: false, null),
+            new LootMark(id, LootItem.OfEntry(replacement), 1, [5], isHandedOut: true, null));
+
+        _session.MapEntryReferences((_, _, value, _) => value.Replace("item:rope", "item:cord", StringComparison.Ordinal));
+
+        var mark = Assert.Single(Fight.LootMarks);
+        Assert.Equal((LootItem.OfEntry(replacement), true), (mark.Item, mark.IsHandedOut));
+    }
+
+    [Fact]
     public void AFighterKnowsWhereItComesFrom()
     {
         var (guard, vex) = (StatblockId.New(), ArticleId.New());
@@ -454,6 +549,16 @@ public sealed class SessionRunTests
             [null, CombatantSource.OfEntry(Goblin), CombatantSource.OfStatblock(guard), CombatantSource.OfNpc(vex)],
             Fight.Fighters.Select(fighter => fighter.Source));
     }
+
+    private static LootMark Loot(
+        FighterId fighter,
+        int number = 1,
+        int[]? rolls = null,
+        bool isHandedOut = false,
+        CharacterId? characterId = null) =>
+        new(fighter, LootItem.OfText("2d6 gold"), number, rolls ?? [], isHandedOut, characterId);
+
+    private void Mark(params LootMark[] marks) => _session.MarkLoot(_encounter, marks, Now);
 
     private static SessionPathStep Note(string text) => new(SessionPathStepId.New(), null, text, Now);
 

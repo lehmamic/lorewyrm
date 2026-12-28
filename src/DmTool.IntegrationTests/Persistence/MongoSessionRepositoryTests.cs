@@ -123,6 +123,40 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
     }
 
     [Fact]
+    public async Task StoresLootMarksAndReadsAFightStoredWithoutThem()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoSessionRepository(database);
+        var campaignId = CampaignId.New();
+        var session = Create(campaignId);
+        var encounterId = EncounterId.New();
+        session.StartFight(
+            encounterId, [Contender.Of(CharacterFactory.InCampaign(campaignId, "Mira"), FighterValues.Unknown)], Now);
+        var fighter = session.Run.Value.Fights[0].Fighters[0].Id;
+        session.MarkLoot(
+            encounterId,
+            [
+                new LootMark(fighter, LootItem.OfText("2d6 gold"), 1, [-3, 12], isHandedOut: false, null),
+                new LootMark(
+                    fighter, LootItem.OfEntry(CompendiumEntryId.From("dnd-2024:item:rope")), 2, [], isHandedOut: true,
+                    CharacterId.New()),
+            ],
+            Now);
+        await repository.AddAsync(session, Token);
+
+        var loaded = (await repository.FindByIdAsync(session.Id, Token))!.Run.Value.Fights[0];
+        Assert.Equivalent(session.Run.Value.Fights[0].LootMarks, loaded.LootMarks, strict: true);
+
+        var sessions = database.GetCollection<BsonDocument>(SessionDocument.CollectionName);
+        var stored = await sessions.Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(Token);
+        Assert.True(stored["run"]["fights"][0].AsBsonDocument.Contains("lootMarks"));
+        stored["run"]["fights"][0].AsBsonDocument.Remove("lootMarks");
+        await sessions.ReplaceOneAsync(Builders<BsonDocument>.Filter.Empty, stored, cancellationToken: Token);
+
+        Assert.Empty((await repository.FindByIdAsync(session.Id, Token))!.Run.Value.Fights[0].LootMarks);
+    }
+
+    [Fact]
     public async Task StoresAddedNpcsAndReadsARunWithoutThem()
     {
         var database = mongo.NewDatabase();

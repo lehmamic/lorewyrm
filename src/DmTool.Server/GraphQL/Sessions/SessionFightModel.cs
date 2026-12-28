@@ -11,7 +11,10 @@ public sealed record SessionFightModel(
     [property: GraphQLDescription("0 while the fight is prepared.")] int Round,
     [property: ID("Fighter")] FighterId? ActiveFighterId,
     [property: GraphQLDescription("The order decides between equal initiatives.")] IReadOnlyList<FighterModel> Fighters,
-    Instant? EndedAt)
+    Instant? EndedAt,
+    IReadOnlyList<LootMarkModel> LootMarks,
+    [property: GraphQLDescription("Who was removed from the fight. Their loot stays.")]
+    IReadOnlyList<FighterModel> RemovedFighters)
 {
     public static SessionFightModel From(SessionFightResponse fight) =>
         new(
@@ -19,5 +22,7 @@ public sealed record SessionFightModel(
             fight.Round,
             fight.ActiveFighterId is { } active ? FighterId.From(active) : null,
             [.. fight.Fighters.Select(FighterModel.From)],
-            fight.EndedAt);
+            fight.EndedAt,
+            [.. fight.LootMarks.Select(LootMarkModel.From)],
+            [.. fight.RemovedFighters.Select(FighterModel.From)]);
 }

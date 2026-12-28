@@ -189,7 +189,14 @@ public sealed class EntryReferenceTraversalTests
             run: new SessionRun(
                 [new SessionPathStep(SessionPathStepId.New(), null, Link, Now)],
                 Link,
-                [new SessionFight(EncounterId.New(), 0, null, fighters, null, removed)],
+                [
+                    new SessionFight(
+                        EncounterId.New(), 0, null, fighters, null, removed,
+                        [
+                            new LootMark(FighterId.New(), LootItem.OfEntry(OldId), 1, [3], isHandedOut: false, null),
+                            new LootMark(FighterId.New(), LootItem.OfText(Link), 1, [], isHandedOut: true, null),
+                        ]),
+                ],
                 [new SessionNpc(ArticleId.New(), ArticleId.New())],
                 [CharacterId.New()]));
 

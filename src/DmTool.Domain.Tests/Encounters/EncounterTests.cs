@@ -166,11 +166,27 @@ public sealed class EncounterTests
     public void RefusesAnUnknownSideAnEmptyNameAndTooMuchLoot()
     {
         var source = CombatantSource.OfStatblock(StatblockId.New());
-        var loot = Enumerable.Repeat(LootItem.OfText("Gold"), Combatant.MaxLoot + 1).ToArray();
+        var loot = Enumerable.Repeat(new CombatantLoot(LootItem.OfText("Gold")), Combatant.MaxLoot + 1).ToArray();
 
         Assert.Throws<DomainException>(() => new Combatant(CombatantId.New(), "Guard", source, (CombatantSide)7, 1, []));
         Assert.Throws<DomainException>(() => new Combatant(CombatantId.New(), " ", source, CombatantSide.Enemy, 1, []));
         Assert.Throws<DomainException>(() => new Combatant(CombatantId.New(), "Guard", source, CombatantSide.Enemy, 1, loot));
+    }
+
+    [Fact]
+    public void LootIsCarriedByEachOrBySomeAndKeepsThatWhenTheQuantityShrinks()
+    {
+        var gold = LootItem.OfText("Gold");
+
+        Assert.Null(new CombatantLoot(gold).Carriers);
+        Assert.Equal(Combatant.MaxQuantity, new CombatantLoot(gold, Combatant.MaxQuantity).Carriers);
+        Assert.Throws<DomainException>(() => new CombatantLoot(gold, 0));
+        Assert.Throws<DomainException>(() => new CombatantLoot(gold, Combatant.MaxQuantity + 1));
+
+        var row = new Combatant(
+            CombatantId.New(), "Guard", CombatantSource.OfStatblock(StatblockId.New()), CombatantSide.Enemy, 3,
+            [new CombatantLoot(gold, 3)]);
+        Assert.Equal(3, Assert.Single(row.WithQuantity(1).Loot).Carriers);
     }
 
     [Fact]

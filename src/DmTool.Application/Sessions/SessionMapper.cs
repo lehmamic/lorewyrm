@@ -35,13 +35,24 @@ internal static partial class SessionMapper
     [MapperIgnoreSource(nameof(SessionFight.IsEnded))]
     [MapperIgnoreSource(nameof(SessionFight.Fighters))]
     [MapperIgnoreSource(nameof(SessionFight.Removed))]
-    public static partial SessionFightResponse ToResponse(this SessionFight fight, IReadOnlyList<FighterResponse> fighters);
+    public static partial SessionFightResponse ToResponse(
+        this SessionFight fight, IReadOnlyList<FighterResponse> fighters, IReadOnlyList<FighterResponse> removedFighters);
 
     [MapperIgnoreSource(nameof(Fighter.Name))]
     [MapProperty([nameof(Fighter.Source), nameof(CombatantSource.EntryId)], [nameof(FighterResponse.EntryId)])]
     [MapProperty([nameof(Fighter.Source), nameof(CombatantSource.StatblockId)], [nameof(FighterResponse.StatblockId)])]
     [MapProperty([nameof(Fighter.Source), nameof(CombatantSource.NpcId)], [nameof(FighterResponse.NpcId)])]
     public static partial FighterResponse ToResponse(this Fighter fighter, string name);
+
+    private static LootMarkResponse ToResponse(LootMark mark) =>
+        new(
+            mark.FighterId.Value,
+            mark.Item.EntryId?.Value,
+            mark.Item.Text,
+            mark.Number,
+            mark.Rolls,
+            mark.IsHandedOut,
+            mark.CharacterId?.Value);
 
     private static Guid MapEncounterId(EncounterId id) => id.Value;
 

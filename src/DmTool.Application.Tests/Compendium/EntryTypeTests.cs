@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Queries.GetCompendiumFilters;
 using DmTool.Application.Compendium.Queries.GetEntryViews;
@@ -23,9 +24,9 @@ public sealed class EntryTypeTests
 
         var types = await TypesOfAsync(orchard);
 
-        Assert.Equal(["spell", "path", "frost-engine", "craft", "weather-sign"], types.Select(type => type.Type));
+        Assert.Equal(["spell", "path", "frost-engine", "craft", "lantern", "weather-sign"], types.Select(type => type.Type));
         Assert.Contains("Frost engines", types[2].TypeDefinition);
-        Assert.Null(types[4].TypeDefinition);
+        Assert.Null(types[5].TypeDefinition);
     }
 
     [Fact]
@@ -80,7 +81,7 @@ public sealed class EntryTypeTests
 
         var counts = await orchard.Context.Compendium.CountByPackAndTypeAsync(Token);
 
-        Assert.Equal(1, counts[ContentPackId.From("orchard-extras")]["weather-sign"]);
+        Assert.Equal(new EntryCount(1, 1), counts[ContentPackId.From("orchard-extras")]["weather-sign"]);
     }
 
     private static string PackNaming(params string[] types) => JsonSerializer.Serialize(new

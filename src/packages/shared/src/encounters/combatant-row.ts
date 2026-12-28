@@ -50,8 +50,9 @@ export function newCombatantRow({ kind, id, name }: StatblockSource): CombatantR
   };
 }
 
+// Zero says each of them, null would keep what is saved.
 export function combatantInputOf({ loot, ...row }: CombatantRow) {
-  return { ...row, loot: loot.map(({ entryId, text }) => ({ entryId, text })) };
+  return { ...row, loot: loot.map(({ entryId, text, carriers }) => ({ entryId, text, carriers: carriers ?? 0 })) };
 }
 
 export function withStableKeys<T extends CombatantRow>(rows: readonly T[]): { key: string; row: T }[] {

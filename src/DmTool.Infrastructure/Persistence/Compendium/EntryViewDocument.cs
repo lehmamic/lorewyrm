@@ -14,7 +14,8 @@ internal sealed record EntryViewDocument(
     string SearchText,
     Dictionary<string, string> SortNames,
     [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? WordForms = null,
-    [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? ListForms = null)
+    [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? ListForms = null,
+    [property: BsonIgnoreIfDefault] bool IsUnlisted = false)
 {
     public static EntryViewDocument From(EntryView view)
     {
@@ -30,6 +31,7 @@ internal sealed record EntryViewDocument(
             SearchableText.Of(view.Name.Texts.Values.Concat(layer.Tags)),
             SearchableText.SortNames(view.Name, layer.OriginalLanguage, layer.Untranslated.Concat(layer.Name.Texts.Keys)),
             EntryFormsDocuments.ToDocument(view.Forms.WordForms),
-            EntryFormsDocuments.ToDocument(view.Forms.ListForms));
+            EntryFormsDocuments.ToDocument(view.Forms.ListForms),
+            layer.IsUnlisted);
     }
 }

@@ -15,7 +15,8 @@ public sealed record SearchCompendiumQuery(
     IReadOnlyList<SearchCompendiumFacet>? Facets = null,
     IReadOnlyList<string>? Tags = null,
     IReadOnlyList<string>? AnyTags = null,
-    SourceScope Scope = SourceScope.Reader)
+    SourceScope Scope = SourceScope.Reader,
+    bool HideUnlisted = false)
     : IQuery<CompendiumPageResponse>
 {
     public const int DefaultLimit = 50;

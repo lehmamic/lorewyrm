@@ -10,7 +10,8 @@ internal sealed record SessionFightDocument(
     FighterId? ActiveFighterId,
     IReadOnlyList<FighterDocument> Fighters,
     Instant? EndedAt,
-    IReadOnlyList<FighterDocument>? Removed = null)
+    IReadOnlyList<FighterDocument>? Removed = null,
+    IReadOnlyList<LootMarkDocument>? LootMarks = null)
 {
     public static SessionFightDocument From(SessionFight fight) =>
         new(
@@ -19,7 +20,8 @@ internal sealed record SessionFightDocument(
             fight.ActiveFighterId,
             [.. fight.Fighters.Select(FighterDocument.From)],
             fight.EndedAt,
-            [.. fight.Removed.Select(FighterDocument.From)]);
+            [.. fight.Removed.Select(FighterDocument.From)],
+            [.. fight.LootMarks.Select(LootMarkDocument.From)]);
 
     public SessionFight ToFight() =>
         new(
@@ -28,5 +30,6 @@ internal sealed record SessionFightDocument(
             ActiveFighterId,
             [.. Fighters.Select(fighter => fighter.ToFighter())],
             EndedAt,
-            [.. (Removed ?? []).Select(fighter => fighter.ToFighter())]);
+            [.. (Removed ?? []).Select(fighter => fighter.ToFighter())],
+            [.. (LootMarks ?? []).Select(mark => mark.ToMark())]);
 }

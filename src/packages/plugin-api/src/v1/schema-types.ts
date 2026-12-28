@@ -524,7 +524,8 @@ export type PluginOperation =
   | 'readStatblock'
   | 'describeStatblock'
   | 'describeOptions'
-  | 'migrateStatblock';
+  | 'migrateStatblock'
+  | 'statblockChoices';
 export type GoldenCase1 = unknown;
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -548,6 +549,15 @@ export type ChoiceKey = string;
  * via the `definition` "StepIssues".
  */
 export type StepIssues = StepIssue[];
+/**
+ * The choices of a stat block, in the order the app shows them. Since API 1.43.
+ *
+ * @maxItems 50
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockChoices".
+ */
+export type StatblockChoices = StatblockChoice[];
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "StatblockMarks".
@@ -583,6 +593,7 @@ export interface SystemApiV1 {
   stepOptions?: StepOptions;
   stepIssues?: StepIssues;
   statblockReadRequest?: StatblockReadRequest;
+  statblockChoices?: StatblockChoices;
   statblockData?: StatblockData;
   statblockDescribeRequest?: StatblockDescribeRequest;
   statblockView?: StatblockView;
@@ -2815,6 +2826,41 @@ export interface StatblockReadRequest {
   name: string;
   description?: string;
   data?: SystemData;
+  /**
+   * What the game master picked, by choice id, the picks in options. Left out while nothing is picked. Only picks that statblockChoices offers. Since API 1.43.
+   */
+  choices?: {
+    [k: string]: ChoiceSelection;
+  };
+}
+/**
+ * A decision the game master makes for the stat block of a compendium entry. Since API 1.43.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockChoice".
+ */
+export interface StatblockChoice {
+  id: Slug;
+  type: 'pick';
+  label: LocalizedText;
+  description?: LocalizedText;
+  count: number;
+  /**
+   * @minItems 1
+   * @maxItems 100
+   */
+  options: StatblockChoiceOption[];
+}
+/**
+ * One thing to pick for a stat block. Since API 1.43.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "StatblockChoiceOption".
+ */
+export interface StatblockChoiceOption {
+  id: Slug;
+  label: LocalizedText;
+  description?: LocalizedText;
 }
 /**
  * The values of a stat block by field id.

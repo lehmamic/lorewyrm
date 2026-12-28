@@ -1,0 +1,70 @@
+[
+  {
+    "name": "nothing is picked",
+    "choices": [{ "id": "knack", "count": 1, "options": ["hide", "paws"] }],
+    "picks": {},
+    "expected": { "offered": ["knack"], "choices": {} }
+  },
+  {
+    "name": "offered picks stay, in the order they were made",
+    "choices": [{ "id": "tricks", "count": 2, "options": ["climb", "dig", "sing"] }],
+    "picks": { "tricks": { "options": ["sing", "climb"] } },
+    "expected": { "offered": ["tricks"], "choices": { "tricks": { "options": ["sing", "climb"] } } }
+  },
+  {
+    "name": "an unknown choice and an unknown option are dropped",
+    "choices": [{ "id": "knack", "count": 1, "options": ["hide"] }],
+    "picks": { "knack": { "options": ["wings", "hide"] }, "gone": { "options": ["hide"] } },
+    "expected": { "offered": ["knack"], "choices": { "knack": { "options": ["hide"] } } }
+  },
+  {
+    "name": "a choice without an offered pick is left out",
+    "choices": [{ "id": "knack", "count": 1, "options": ["hide"] }],
+    "picks": { "knack": { "options": ["wings"] } },
+    "expected": { "offered": ["knack"], "choices": {} }
+  },
+  {
+    "name": "a choice with an empty pick is left out",
+    "choices": [{ "id": "knack", "count": 1, "options": ["hide"] }],
+    "picks": { "knack": { "options": [] } },
+    "expected": { "offered": ["knack"], "choices": {} }
+  },
+  {
+    "name": "everything beyond the count is dropped",
+    "choices": [{ "id": "tricks", "count": 2, "options": ["climb", "dig", "sing"] }],
+    "picks": { "tricks": { "options": ["dig", "sing", "climb"] } },
+    "expected": { "offered": ["tricks"], "choices": { "tricks": { "options": ["dig", "sing"] } } }
+  },
+  {
+    "name": "an option picked twice counts once",
+    "choices": [{ "id": "tricks", "count": 2, "options": ["climb", "dig"] }],
+    "picks": { "tricks": { "options": ["dig", "dig", "climb"] } },
+    "expected": { "offered": ["tricks"], "choices": { "tricks": { "options": ["dig", "climb"] } } }
+  },
+  {
+    "name": "a pick opens a further choice",
+    "choices": [
+      { "id": "temper", "count": 1, "options": ["trained", "wild"] },
+      { "id": "drill", "count": 1, "options": ["shield"], "after": { "choice": "temper", "option": "trained" } }
+    ],
+    "picks": { "temper": { "options": ["trained"] }, "drill": { "options": ["shield"] } },
+    "expected": {
+      "offered": ["temper", "drill"],
+      "choices": { "temper": { "options": ["trained"] }, "drill": { "options": ["shield"] } }
+    }
+  },
+  {
+    "name": "the further choices lapse with the pick that opened them",
+    "choices": [
+      { "id": "temper", "count": 1, "options": ["trained", "wild"] },
+      { "id": "drill", "count": 1, "options": ["shield"], "after": { "choice": "temper", "option": "trained" } },
+      { "id": "crest", "count": 1, "options": ["oak"], "after": { "choice": "drill", "option": "shield" } }
+    ],
+    "picks": {
+      "temper": { "options": ["wild", "trained"] },
+      "drill": { "options": ["shield"] },
+      "crest": { "options": ["oak"] }
+    },
+    "expected": { "offered": ["temper"], "choices": { "temper": { "options": ["wild"] } } }
+  }
+]

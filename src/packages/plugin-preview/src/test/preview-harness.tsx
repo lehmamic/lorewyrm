@@ -70,6 +70,7 @@ export function nodePluginHost(overrides: Partial<PluginHost> = {}): PluginHost 
     options: (pluginId, request, options) => call(pluginId, 'options', request, 0, options?.locale),
     validateStep: (pluginId, request, options) => call(pluginId, 'validateStep', request, 0, options?.locale),
     readStatblock: unused,
+    statblockChoices: unused,
     describeStatblock: unused,
     dispose: () => undefined,
     ...overrides,

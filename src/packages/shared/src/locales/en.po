@@ -104,11 +104,13 @@ msgid "{count} chosen"
 msgstr "{count} chosen"
 
 #: src/packages/shared/src/character-sheet/use-hit-points.ts
+#: src/packages/shared/src/core-values/core-value-list.tsx
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "{current} of {max}"
 msgstr "{current} of {max}"
 
 #: src/packages/shared/src/character-sheet/use-hit-points.ts
+#: src/packages/shared/src/core-values/core-value-list.tsx
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "{current} of {max}, {temporary} temporary"
 msgstr "{current} of {max}, {temporary} temporary"
@@ -486,6 +488,7 @@ msgid "+{rest} more: {label}"
 msgstr "+{rest} more: {label}"
 
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+#: src/packages/shared/src/core-values/core-value-list.tsx
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "+{temporary} temporary"
 msgstr "+{temporary} temporary"
@@ -605,6 +608,10 @@ msgctxt "items"
 msgid "Active"
 msgstr "Active"
 
+#: src/packages/shared/src/session-run/characters-tab.tsx
+msgid "Active characters that belong to a player are shown here."
+msgstr "Active characters that belong to a player are shown here."
+
 #: src/packages/shared/src/campaigns/party-editor.tsx
 #: src/packages/shared/src/character-sheet/widgets/add-experience.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-adding.tsx
@@ -712,6 +719,10 @@ msgstr "Add to the fight"
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Add to the path"
 msgstr "Add to the path"
+
+#: src/packages/shared/src/session-run/npcs-tab.tsx
+msgid "Add who is there on the tab of the scene."
+msgstr "Add who is there on the tab of the scene."
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-adding.tsx
 msgid "Add your own item"
@@ -1438,6 +1449,7 @@ msgstr "Character sheet"
 
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
+#: src/packages/shared/src/session-run/session-runner.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
 msgid "Characters"
 msgstr "Characters"
@@ -1449,6 +1461,10 @@ msgstr "Characters and stat blocks are converted to every new version of their r
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
 msgid "Characters and stat blocks need a rule system with a plugin."
 msgstr "Characters and stat blocks need a rule system with a plugin."
+
+#: src/packages/shared/src/session-run/characters-tab.tsx
+msgid "Characters in this session"
+msgstr "Characters in this session"
 
 #: src/packages/shared/src/campaigns/rule-options-section.tsx
 msgid "Characters keep what they have already chosen."
@@ -2290,6 +2306,7 @@ msgstr "Empty"
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/migrations/use-migration-labels.ts
 #: src/packages/shared/src/session-run/initiative-tab.tsx
+#: src/packages/shared/src/session-run/session-runner.tsx
 msgid "Encounter"
 msgstr "Encounter"
 
@@ -2794,18 +2811,27 @@ msgstr "Go to settings"
 msgid "Go to stat blocks"
 msgstr "Go to stat blocks"
 
+#: src/packages/shared/src/session-run/use-run-tab-commands.tsx
+msgid "Go to the characters of the session"
+msgstr "Go to the characters of the session"
+
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to the compendium of all rule systems"
 msgstr "Go to the compendium of all rule systems"
+
+#: src/packages/shared/src/session-run/use-run-tab-commands.tsx
+msgid "Go to the encounter"
+msgstr "Go to the encounter"
 
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Go to the encounters"
 msgstr "Go to the encounters"
 
 #: src/packages/shared/src/session-run/use-run-tab-commands.tsx
-msgid "Go to the initiative"
-msgstr "Go to the initiative"
+msgid "Go to the NPCs of the scene"
+msgstr "Go to the NPCs of the scene"
 
+#: src/packages/shared/src/session-run/npcs-tab.tsx
 #: src/packages/shared/src/session-run/use-run-tab-commands.tsx
 msgid "Go to the scene"
 msgstr "Go to the scene"
@@ -2868,6 +2894,10 @@ msgstr "Heal"
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Heal {name}"
 msgstr "Heal {name}"
+
+#: src/packages/shared/src/session-run/characters-tab.tsx
+msgid "Here in this session"
+msgstr "Here in this session"
 
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "Hidden from players until you release it. Other game masters read it."
@@ -2982,7 +3012,6 @@ msgid "Inherited"
 msgstr "Inherited"
 
 #: src/packages/shared/src/compendium/use-entry-view.ts
-#: src/packages/shared/src/session-run/session-runner.tsx
 msgid "Initiative"
 msgstr "Initiative"
 
@@ -3058,6 +3087,10 @@ msgstr "It does not exist, or its book is not unlocked in this campaign."
 #: src/packages/shared/src/session-run/ended-fight.tsx
 msgid "It ended in round {round}. Reopen it to go on, or start again with fresh values."
 msgstr "It ended in round {round}. Reopen it to go on, or start again with fresh values."
+
+#: src/packages/shared/src/details/editable-text.tsx
+msgid "It is empty now."
+msgstr "It is empty now."
 
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "It may have been deleted, or you are not a member."
@@ -3248,7 +3281,10 @@ msgstr "Load more"
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 #: src/packages/shared/src/session-logs/session-logs.tsx
+#: src/packages/shared/src/session-run/characters-tab.tsx
 #: src/packages/shared/src/session-run/fighter-row.tsx
+#: src/packages/shared/src/session-run/npc-cards.tsx
+#: src/packages/shared/src/session-run/npcs-tab.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
 #: src/packages/shared/src/side-tools/compendium/compendium-tool.tsx
 msgid "Loading"
@@ -3268,7 +3304,7 @@ msgstr "Loading the options"
 #: src/packages/shared/src/pages/print/print-compendium-page.tsx
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
 #: src/packages/shared/src/rule-engine/rules-request-boundary.tsx
-#: src/packages/shared/src/session-run/initiative-tab.tsx
+#: src/packages/shared/src/session-run/campaign-rules.tsx
 msgid "Loading the rule system"
 msgstr "Loading the rule system"
 
@@ -3277,6 +3313,8 @@ msgid "Loading the spells"
 msgstr "Loading the spells"
 
 #: src/packages/shared/src/print/print-statblock.tsx
+#: src/packages/shared/src/session-run/npc-cards.tsx
+#: src/packages/shared/src/session-run/npc-values.tsx
 #: src/packages/shared/src/statblocks/statblock-body.tsx
 msgid "Loading the stat block"
 msgstr "Loading the stat block"
@@ -3860,6 +3898,10 @@ msgstr "No character"
 msgid "No character takes part, so there is no budget to compare with."
 msgstr "No character takes part, so there is no budget to compare with."
 
+#: src/packages/shared/src/session-run/characters-tab.tsx
+msgid "No characters of players yet"
+msgstr "No characters of players yet"
+
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 #: src/packages/shared/src/pages/characters/my-characters-page.tsx
 msgid "No characters yet"
@@ -3974,6 +4016,7 @@ msgstr "No NPC found"
 msgid "No NPC here yet."
 msgstr "No NPC here yet."
 
+#: src/packages/shared/src/session-run/npcs-tab.tsx
 #: src/packages/shared/src/session-run/scene-npc-block.tsx
 msgid "No NPC in this scene yet."
 msgstr "No NPC in this scene yet."
@@ -4037,6 +4080,7 @@ msgstr "No scene found"
 msgid "No scene leads here. A session can start with it."
 msgstr "No scene leads here. A session can start with it."
 
+#: src/packages/shared/src/session-run/npcs-tab.tsx
 #: src/packages/shared/src/session-run/scene-tab.tsx
 msgid "No scene yet"
 msgstr "No scene yet"
@@ -4074,6 +4118,10 @@ msgstr "No short version yet."
 msgid "No start scene"
 msgstr "No start scene"
 
+#: src/packages/shared/src/session-run/npc-values.tsx
+msgid "No stat block"
+msgstr "No stat block"
+
 #: src/packages/shared/src/statblocks/statblock-list.tsx
 msgid "No stat block matches."
 msgstr "No stat block matches."
@@ -4089,6 +4137,10 @@ msgstr "No user found"
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "No value found"
 msgstr "No value found"
+
+#: src/packages/shared/src/core-values/core-value-list.tsx
+msgid "No values to show"
+msgstr "No values to show"
 
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "No vote yet"
@@ -4128,6 +4180,10 @@ msgstr "Nobody else reads an entry until you show it to the group."
 #: src/packages/shared/src/session-run/fight-line-up.tsx
 msgid "Nobody here yet. Add monsters, own stat blocks or NPCs."
 msgstr "Nobody here yet. Add monsters, own stat blocks or NPCs."
+
+#: src/packages/shared/src/session-run/characters-tab.tsx
+msgid "Nobody is here in this session."
+msgstr "Nobody is here in this session."
 
 #: src/packages/shared/src/session-run/running-fight.tsx
 msgid "Nobody is in this fight any more."
@@ -4337,11 +4393,16 @@ msgstr "NPC"
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/npcs/npcs-workspace.tsx
 #: src/packages/shared/src/session-run/scene-npc-block.tsx
+#: src/packages/shared/src/session-run/session-runner.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
 #: src/packages/shared/src/shell/campaign-plan-navigation.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "NPCs"
 msgstr "NPCs"
+
+#: src/packages/shared/src/session-run/npcs-tab.tsx
+msgid "NPCs in {name}"
+msgstr "NPCs in {name}"
 
 #: src/packages/shared/src/encounters/combatant-controls.tsx
 msgid "Number of {name}"
@@ -4911,8 +4972,10 @@ msgstr "Play in one of your worlds."
 msgid "Played"
 msgstr "Played"
 
+#. placeholder {0}: character.owner.displayName
 #. placeholder {0}: personName(owner)
 #: src/packages/shared/src/characters/character-facts.tsx
+#: src/packages/shared/src/session-run/characters-tab.tsx
 msgid "Played by {0}"
 msgstr "Played by {0}"
 
@@ -5747,6 +5810,10 @@ msgstr "Saved values"
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 msgid "Saved with your account, for the web app and the Studio."
 msgstr "Saved with your account, for the web app and the Studio."
+
+#: src/packages/shared/src/details/editable-text.tsx
+msgid "Saving replaces the text below."
+msgstr "Saving replaces the text below."
 
 #: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
@@ -6633,6 +6700,10 @@ msgstr "The list could not be loaded. Reload the page to try again."
 msgid "The newest book applies first again"
 msgstr "The newest book applies first again"
 
+#: src/packages/shared/src/session-run/npcs-tab.tsx
+msgid "The NPCs of the running scene are shown here."
+msgstr "The NPCs of the running scene are shown here."
+
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
 msgid "The options could not be loaded"
@@ -6766,6 +6837,7 @@ msgid "The session plays in"
 msgstr "The session plays in"
 
 #: src/packages/shared/src/print/print-statblock.tsx
+#: src/packages/shared/src/session-run/npc-values.tsx
 #: src/packages/shared/src/statblocks/statblock-body.tsx
 msgid "The stat block could not be shown"
 msgstr "The stat block could not be shown"
@@ -6963,6 +7035,7 @@ msgstr "This character has no spells"
 msgid "This character is not converted to version {version} of the rules yet"
 msgstr "This character is not converted to version {version} of the rules yet"
 
+#: src/packages/shared/src/core-values/character-core-value-list.tsx
 #: src/packages/shared/src/npcs/npc-character-summary.tsx
 #: src/packages/shared/src/pages/characters/character-page.tsx
 #: src/packages/shared/src/pages/print/print-character-page.tsx
@@ -6974,6 +7047,7 @@ msgid "This character no longer exists"
 msgstr "This character no longer exists"
 
 #: src/packages/shared/src/npcs/npc-character-summary.tsx
+#: src/packages/shared/src/session-run/npc-values.tsx
 msgid "This character sheet no longer exists"
 msgstr "This character sheet no longer exists"
 
@@ -7003,7 +7077,10 @@ msgstr "This could not be finished"
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 #: src/packages/shared/src/print/sheet/print-character-sheet.tsx
 #: src/packages/shared/src/session-logs/session-logs.tsx
+#: src/packages/shared/src/session-run/characters-tab.tsx
 #: src/packages/shared/src/session-run/fighter-row.tsx
+#: src/packages/shared/src/session-run/npc-cards.tsx
+#: src/packages/shared/src/session-run/npcs-tab.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
 #: src/packages/shared/src/side-tools/compendium/compendium-tool.tsx
 msgid "This could not be loaded"
@@ -7029,6 +7106,7 @@ msgstr "This encounter no longer exists"
 
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
 #: src/packages/shared/src/print/cards/print-entry-cards.tsx
+#: src/packages/shared/src/session-run/npc-values.tsx
 msgid "This entry is locked"
 msgstr "This entry is locked"
 
@@ -7086,6 +7164,7 @@ msgstr "This run was not found"
 msgid "This scene has no text yet."
 msgstr "This scene has no text yet."
 
+#: src/packages/shared/src/session-run/npcs-tab.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
 msgid "This scene was deleted. The path still shows its name."
 msgstr "This scene was deleted. The path still shows its name."
@@ -7107,6 +7186,7 @@ msgid "This stat block is not converted to version {version} of the rules"
 msgstr "This stat block is not converted to version {version} of the rules"
 
 #: src/packages/shared/src/npcs/npc-statblock-section.tsx
+#: src/packages/shared/src/session-run/npc-values.tsx
 msgid "This stat block no longer exists"
 msgstr "This stat block no longer exists"
 
@@ -7117,6 +7197,10 @@ msgstr "This stat block was not found"
 #: src/packages/shared/src/workflows/runner-notices.tsx
 msgid "This step is not complete yet"
 msgstr "This step is not complete yet"
+
+#: src/packages/shared/src/details/editable-text.tsx
+msgid "This text was changed in the meantime"
+msgstr "This text was changed in the meantime"
 
 #: src/packages/shared/src/members/world-members.tsx
 msgid "Through {campaigns}"

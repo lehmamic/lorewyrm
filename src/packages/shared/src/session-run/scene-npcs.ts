@@ -30,6 +30,14 @@ export type SceneNpcSources = {
   index: LinkIndex | null;
 };
 
+type NpcCombatant = { readonly npcId: string | null | undefined; readonly name: string };
+
+export function npcMentionsOf(encounters: readonly { readonly combatants: readonly NpcCombatant[] }[]): NpcMention[] {
+  return encounters.flatMap(({ combatants }) =>
+    combatants.flatMap(({ npcId, name }) => (npcId ? [{ id: npcId, name }] : [])),
+  );
+}
+
 const linkPattern = /\]\(([^)\s]+)/g;
 
 function mentionedNpcs(content: string, combatants: readonly NpcMention[], index: LinkIndex | null): NpcMention[] {

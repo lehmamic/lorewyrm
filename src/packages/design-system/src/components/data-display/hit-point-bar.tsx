@@ -7,8 +7,8 @@ import {
   HitPointBarLabel,
   HitPointBarMaximum,
   HitPointBarRoot,
-  HitPointBarShield,
   HitPointBarTemporary,
+  HitPointBarTemporaryGroup,
   HitPointBarValues,
 } from './hit-point-bar.styled';
 import { HitPointMeter } from './hit-point-meter';
@@ -45,13 +45,13 @@ export function HitPointBar({
             {action}
           </HitPointBarMaximum>
           {temporary && (
-            <HitPointBarShield>
+            <HitPointBarTemporaryGroup>
               <HitPointBarTemporary>
                 <Shield aria-hidden />
                 {temporary.label}
               </HitPointBarTemporary>
               {temporary.action}
-            </HitPointBarShield>
+            </HitPointBarTemporaryGroup>
           )}
         </HitPointBarValues>
       </HitPointBarHeader>

@@ -190,7 +190,8 @@ public sealed class EntryReferenceTraversalTests
                 [new SessionPathStep(SessionPathStepId.New(), null, Link, Now)],
                 Link,
                 [new SessionFight(EncounterId.New(), 0, null, fighters, null, removed)],
-                [new SessionNpc(ArticleId.New(), ArticleId.New())]));
+                [new SessionNpc(ArticleId.New(), ArticleId.New())],
+                [CharacterId.New()]));
 
     private static SessionLog Log() =>
         new(

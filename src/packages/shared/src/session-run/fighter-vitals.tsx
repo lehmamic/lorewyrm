@@ -6,7 +6,7 @@ import { Button, ControlSize, HitPointBar, IconButton, NumberInput, Text, TextSi
 
 import type { PointsChange } from '../character-sheet/hit-points';
 import { TemporaryChoice } from '../character-sheet/temporary-choice';
-import { useTemporaryChoice } from '../character-sheet/use-temporary-choice';
+import { usePointsEntry } from '../character-sheet/use-points-entry';
 import { AmountField, MaximumForm, TextVitals, VitalsActions, VitalsRoot } from './fight.styled';
 
 const maximumPoints = 100_000;
@@ -68,7 +68,7 @@ export function FighterVitals({ name, max, damage, temporary, onChange, onMaximu
     heal,
     setTemporary,
     removeTemporary,
-  } = useTemporaryChoice({ temporary, apply: onChange });
+  } = usePointsEntry({ temporary, apply: onChange });
   const current = max === null ? null : max - damage;
   const status =
     current === null

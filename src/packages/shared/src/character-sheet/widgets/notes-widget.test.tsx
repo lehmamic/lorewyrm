@@ -26,22 +26,31 @@ function renderNotes(notes = 'Owes Vex') {
   const changeWithUndo = vi.fn<SheetPlay['changeWithUndo']>(() => Promise.resolve(true));
   const { probe, hasUnsavedInput } = createUnsavedInputProbe();
 
-  const character = { systemId: 'x', values: {}, choices: {}, entries: [], play: { notes } };
-  render(
-    <Providers>
-      <UnsavedInputProvider>
-        {probe}
-        <SheetPlayProvider value={{ isFrozen: false, change: vi.fn(), changeCurrent: vi.fn(), changeWithUndo }}>
-          <PluginDisplay theme={testTheme}>
-            <Editing>
-              <NotesWidget {...({ character, field, label: 'Notes' } as unknown as WidgetProps)} />
-            </Editing>
-          </PluginDisplay>
-        </SheetPlayProvider>
-      </UnsavedInputProvider>
-    </Providers>,
-  );
-  return { changeWithUndo, user: userEvent.setup(), hasUnsavedInput };
+  const ui = (notes: string) => {
+    const character = { systemId: 'x', values: {}, choices: {}, entries: [], play: { notes } };
+
+    return (
+      <Providers>
+        <UnsavedInputProvider>
+          {probe}
+          <SheetPlayProvider value={{ isFrozen: false, change: vi.fn(), changeCurrent: vi.fn(), changeWithUndo }}>
+            <PluginDisplay theme={testTheme}>
+              <Editing>
+                <NotesWidget {...({ character, field, label: 'Notes' } as unknown as WidgetProps)} />
+              </Editing>
+            </PluginDisplay>
+          </SheetPlayProvider>
+        </UnsavedInputProvider>
+      </Providers>
+    );
+  };
+  const { rerender } = render(ui(notes));
+  return {
+    changeWithUndo,
+    user: userEvent.setup(),
+    hasUnsavedInput,
+    changeElsewhere: (text: string) => rerender(ui(text)),
+  };
 }
 
 it.each(['Save', 'Cancel'])('announces changed notes until %s', async (button) => {
@@ -70,4 +79,21 @@ it.each([
   expect(isInAppTheme(await screen.findByRole('button', { name: 'Cancel' }))).toBe(true);
   expect(isInAppTheme(screen.getByRole('button', { name: 'Save' }))).toBe(true);
   expect(isInAppTheme(screen.getByRole('textbox', { name: 'Notes' }))).toBe(false);
+});
+
+it.each([
+  ['Owes Vex 30 gold', 'Saving replaces the text below.'],
+  ['', 'It is empty now.'],
+])('shows that the notes were changed to "%s" while they were edited', async (newer, hint) => {
+  const { user, changeElsewhere, changeWithUndo } = renderNotes();
+  await user.click(await screen.findByRole('button', { name: 'Change Notes' }));
+  replaceMarkdownEditorText(await screen.findByRole('textbox', { name: 'Notes' }), 'Owes Vex 20 gold');
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+  changeElsewhere(newer);
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(`${hint}${newer}`);
+  expect(screen.getByRole('textbox', { name: 'Notes' })).toHaveTextContent('Owes Vex 20 gold');
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(changeWithUndo).toHaveBeenCalledOnce());
 });

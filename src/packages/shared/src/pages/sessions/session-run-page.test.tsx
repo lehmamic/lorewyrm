@@ -193,7 +193,7 @@ const undo = async (title: string) => {
   return within(toast).getByRole('button', { name: 'Undo' });
 };
 const region = (name: string) => screen.getByRole('region', { name });
-const openInitiative = () => act(async () => void fireEvent.mouseDown(screen.getByRole('tab', { name: 'Initiative' })));
+const openInitiative = () => act(async () => void fireEvent.mouseDown(screen.getByRole('tab', { name: 'Encounter' })));
 const runInitiative = async (user: UserEvent) => {
   const button = await screen.findByRole('button', { name: 'Run initiative: Ambush at the docks' });
   // Why: the tab suspends, and React drops its retry when the click is not in an awaited act.
@@ -233,14 +233,14 @@ describe('SessionRunPage, view in the URL', () => {
     const encounters = ['encounter-1', 'encounter-2'].map((id) => encounterFixture({ id, title: `Fight ${id}` }));
     const { user, router } = openRun({ encounters }, {}, { search: '?tab=initiative&encounter=encounter-2' });
 
-    expect(await screen.findByRole('tab', { name: 'Initiative' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByRole('tab', { name: 'Encounter' })).toHaveAttribute('aria-selected', 'true');
     expect(await screen.findByRole('button', { name: 'Encounter' })).toHaveTextContent('Fight encounter-2');
 
     await user.click(screen.getByRole('tab', { name: 'Scene' }));
     expect(router.state.location.search).toBe('?encounter=encounter-2');
     await act(() => router.navigate(-1));
 
-    expect(screen.getByRole('tab', { name: 'Initiative' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Encounter' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('stays on the tab after going back when the tab left gets the focus again', async () => {
@@ -492,7 +492,7 @@ describe('SessionRunPage, scene', () => {
       const panel = await findDetails(name);
       expect(router.state.location.pathname).toBe(path);
       await user.keyboard('{Escape}');
-      await waitFor(() => expect(panel).not.toBeInTheDocument());
+      await waitFor(() => expect(panel).not.toBeVisible());
     }
     expect(note).toBeInTheDocument();
     expect(note).toHaveValue('Not saved yet');
@@ -918,6 +918,37 @@ describe('SessionRunPage, initiative', () => {
       ]),
     );
     await waitFor(() => expect(bar).toHaveAttribute('aria-valuetext', '28 of 28, 9 temporary'));
+  });
+
+  it('changes a monster on the fight that is saved, not on the one that is shown', async () => {
+    const { user, calls, campaign, failQuery } = await startFight();
+    const guard = within(await screen.findByRole('listitem', { name: 'Harbour Guard 1' }));
+    const [session] = campaign.sessions;
+    const [fight] = session!.run!.fights;
+    const fighters = fight!.fighters.map((fighter) =>
+      fighter.fighterId === 'combatant-1-1' ? { ...fighter, damage: 2, temporaryHitPoints: 4 } : fighter,
+    );
+    campaign.sessions = [{ ...session!, run: { ...session!.run!, fights: [{ ...fight!, fighters }] } }];
+    const damage = async (points: string) => {
+      await user.type(guard.getByRole('spinbutton', { name: 'Damage or healing for Harbour Guard 1' }), points);
+      await user.click(guard.getByRole('button', { name: 'Damage Harbour Guard 1' }));
+    };
+
+    await damage('5');
+    await waitFor(() => expect(fightersOf(calls)[0]).toMatchObject({ damage: 3, temporaryHitPoints: 0 }));
+    await waitFor(() => expect(guard.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '7 of 10'));
+
+    const before = calls.length;
+    failQuery('useSessionFightsQuery');
+    await damage('1');
+    expect(await screen.findByText('That did not work')).toBeInTheDocument();
+    expect(guard.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '7 of 10');
+    expect(calls).toHaveLength(before);
+
+    // Toasts outlive the test that raised them
+    for (const button of screen.getAllByRole('button', { name: 'Dismiss' })) {
+      await user.click(button);
+    }
   });
 
   it('shows temporary hit points of a fighter without a known maximum as text', async () => {

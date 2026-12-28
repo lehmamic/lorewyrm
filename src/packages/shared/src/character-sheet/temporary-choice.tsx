@@ -4,7 +4,7 @@ import { useEffect, useId, useRef } from 'react';
 import { Button, ButtonVariant, ControlSize, Text, TextSize } from '@lorewyrm/design-system';
 
 import { ChoiceButtons, ChoiceRoot } from './temporary-choice.styled';
-import type { TemporaryChoiceState } from './use-temporary-choice';
+import type { TemporaryChoiceState } from './use-points-entry';
 
 type TemporaryChoiceProps = { choice: TemporaryChoiceState; owner?: string };
 

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 
 import { damaged, grantedTemporary, healed, type PointsChange, withTemporary } from './hit-points';
 
-type UseTemporaryChoiceProps = { temporary: number; apply: (change: PointsChange) => void };
+type UsePointsEntryProps = { temporary: number; apply: (change: PointsChange) => void };
 
 export type TemporaryChoiceState = {
   offered: number;
@@ -11,7 +11,7 @@ export type TemporaryChoiceState = {
   takeOffered: () => void;
 };
 
-export function useTemporaryChoice({ temporary, apply }: UseTemporaryChoiceProps) {
+export function usePointsEntry({ temporary, apply }: UsePointsEntryProps) {
   const [amount, setValue] = useState<number | null>(null);
   const [offered, setOffered] = useState<number | null>(null);
   const amountRef = useRef<HTMLInputElement>(null);

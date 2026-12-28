@@ -8,6 +8,7 @@ using DmTool.Application.Sessions.Commands.FixSessionDate;
 using DmTool.Application.Sessions.Commands.OpenDatePoll;
 using DmTool.Application.Sessions.Commands.ProposeDate;
 using DmTool.Application.Sessions.Commands.ScheduleSession;
+using DmTool.Application.Sessions.Commands.SetSessionCharacterPresence;
 using DmTool.Application.Sessions.Commands.SetSessionNpc;
 using DmTool.Application.Sessions.Commands.VoteOnDate;
 using DmTool.Application.Sessions.Queries.GetSession;
@@ -15,6 +16,7 @@ using DmTool.Application.Sessions.Queries.ListCampaignSessions;
 using DmTool.Application.Sessions.Queries.ListFreeSessionDates;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Sessions;
 using Mediator;
 using ModelContextProtocol.Server;
@@ -130,6 +132,16 @@ public sealed class SessionTools(IMediator mediator)
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
             new SetSessionNpcCommand(SessionId.From(sessionId), ArticleId.From(sceneId), ArticleId.From(npcId), isPresent), cancellationToken));
+
+    [McpServerTool(Name = "set_session_character_presence")]
+    [Description("Marks a character as absent from one session only, or as present again (game master). Every character is present by default; the run of the session lists the absent ones.")]
+    public async Task<SessionResponse> SetSessionCharacterPresence(
+        [Description("The id of the session (a UUID).")] Guid sessionId,
+        [Description("The id of the character (a UUID).")] Guid characterId,
+        [Description("False to mark as absent, true to mark as present again.")] bool isPresent,
+        CancellationToken cancellationToken) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new SetSessionCharacterPresenceCommand(SessionId.From(sessionId), CharacterId.From(characterId), isPresent), cancellationToken));
 
     [McpServerTool(Name = "vote_on_session_date")]
     [Description("Answers one proposal of a date poll as the signed-in player. Only with the user's consent.")]

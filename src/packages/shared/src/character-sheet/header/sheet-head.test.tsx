@@ -319,6 +319,31 @@ describe('CharacterSheet with a header', () => {
     expect(document.body).toHaveFocus();
   });
 
+  it('suggests the higher temporary hit points and drops the offer when the card switches', async () => {
+    const user = userEvent.setup();
+    const { patches } = renderHeader({ play: { values: { 'vigour.temp': 5 } } });
+    const bar = () => screen.getByRole('progressbar', { name: 'Vigour' });
+    const offer = async () => {
+      await user.type(amountField(), '3');
+      await user.tab();
+      await user.click(button('Set temporary'));
+    };
+    await card();
+    expect(bar()).toHaveAttribute('aria-valuetext', '12 of 12, 5 temporary');
+
+    await offer();
+    expect(button('Use 5')).toHaveFocus();
+    await user.click(button('Show The brink'));
+    await user.click(button('Show Vigour'));
+    expect(screen.queryByRole('button', { name: 'Use 5' })).not.toBeInTheDocument();
+    expect(button('Show The brink')).toHaveFocus();
+    expect(patches).toEqual([]);
+
+    await offer();
+    await user.click(button('Use 3'));
+    expect(bar()).toHaveAttribute('aria-valuetext', '12 of 12, 3 temporary');
+  });
+
   it('has no switch without anything to show at 0', async () => {
     renderHeader({
       sheetPack: {

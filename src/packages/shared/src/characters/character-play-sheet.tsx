@@ -22,6 +22,7 @@ import { useServerChoiceSaving } from './use-server-choice-saving';
 type CharacterPlaySheetProps = LoadedRules &
   Pick<
     CharacterSheetProps,
+    | 'headingLevel'
     | 'activeTab'
     | 'onTabChange'
     | 'actionFilter'
@@ -53,6 +54,7 @@ export function CharacterPlaySheet({
   isPlayable,
   onReplace,
   isProcessing,
+  headingLevel,
   activeTab,
   onTabChange,
   actionFilter,
@@ -173,6 +175,7 @@ export function CharacterPlaySheet({
                   pluginId={pluginId}
                   character={draft}
                   stored={stored}
+                  headingLevel={headingLevel}
                   activeTab={activeTab}
                   onTabChange={onTabChange}
                   actionFilter={actionFilter}

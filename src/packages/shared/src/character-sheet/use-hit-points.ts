@@ -5,7 +5,7 @@ import type { CharacterDraft, SheetField } from '@lorewyrm/plugin-api';
 import { type BindSource, boundKey, boundNumber } from './bind-value';
 import { hitPointsOf, hitPointsPatch } from './hit-points';
 import { useSheetPlay } from './sheet-play';
-import { useTemporaryChoice } from './use-temporary-choice';
+import { usePointsEntry } from './use-points-entry';
 
 type UseHitPointsProps = { field: SheetField; source: BindSource; character: CharacterDraft };
 
@@ -15,7 +15,7 @@ export function useHitPoints({ field, source, character }: UseHitPointsProps) {
   const hitPoints = hitPointsOf(boundKey(field.bind), boundNumber(field.bind, source) ?? 0, character.play);
   const { key, max, used, temporary } = hitPoints;
   const current = max - used;
-  const entry = useTemporaryChoice({
+  const entry = usePointsEntry({
     temporary,
     apply: (change) => play?.changeCurrent((saved) => hitPointsPatch(change(hitPointsOf(key, max, saved)))),
   });

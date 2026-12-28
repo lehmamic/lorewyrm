@@ -44,7 +44,7 @@ export const HitPointBarMaximum = styled.span`
   font-size: var(--font-size-lg);
 `;
 
-export const HitPointBarShield = styled.span`
+export const HitPointBarTemporaryGroup = styled.span`
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);

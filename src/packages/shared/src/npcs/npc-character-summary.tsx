@@ -4,9 +4,9 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
 import { Alert, AvatarSize, Text, TextColor, TextSize, Tone } from '@lorewyrm/design-system';
-import type { CharacterDraft, CharacterPlay, DerivedStats, PluginPack } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, CharacterPlay, DerivedStats } from '@lorewyrm/plugin-api';
 
-import { placedSectionIds } from '../character-sheet/header/place-sections';
+import { previewedHeaderSections } from '../character-sheet/preview-sections';
 import { SheetSection } from '../character-sheet/sheet-section';
 import { CharacterAvatar } from '../characters/character-avatar';
 import { type AddedEntry, characterDraftOf } from '../characters/character-draft-of';
@@ -26,14 +26,6 @@ type KeyValuesProps = LoadedRules & {
   stats: string;
 };
 
-function keySections(pack: PluginPack) {
-  const previewed = new Set(pack.workflows?.flatMap(({ preview }) => preview ?? []));
-  const placed = new Set(placedSectionIds(pack.sheet?.header));
-  return (pack.sheet?.sections ?? []).filter(
-    ({ id, area }) => (area === 'header' || placed.has(id)) && previewed.has(id),
-  );
-}
-
 function KeyValues({ level, pack, pluginId, state, play, additions, stats }: KeyValuesProps) {
   const character = useMemo(
     () => characterDraftOf(state, play ? (JSON.parse(play) as CharacterPlay) : undefined, additions),
@@ -41,7 +33,7 @@ function KeyValues({ level, pack, pluginId, state, play, additions, stats }: Key
   );
   const data = useMemo(() => ({ stats: JSON.parse(stats) as DerivedStats, rolls: [], hasFailed: false }), [stats]);
 
-  const sections = keySections(pack);
+  const sections = previewedHeaderSections(pack);
 
   return (
     sections.length > 0 && (

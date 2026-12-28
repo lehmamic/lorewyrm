@@ -142,7 +142,7 @@ export function useSessionFights(sessionRef: useSessionFights_session$key): Sess
     },
     [environment, sessionId],
   );
-  const { values, change, write, isSaving } = useQueuedValues(saved, save, load);
+  const { values, change, write, isSaving } = useQueuedValues(saved, save, load, { loadsBeforeChange: true });
   const fightOf = useCallback(
     (encounterId: string): FightState | null => {
       const fight = values.get(encounterId);

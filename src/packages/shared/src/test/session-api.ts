@@ -305,6 +305,12 @@ export function createSessionMutations(campaign: CampaignFixture, names: Record<
           },
         };
       }
+      case 'setSessionCharacterPresence': {
+        const characterId = input.characterId as string;
+        const run = sessionRunFixture(session.run ?? {});
+        const others = run.absentCharacterIds.filter((id) => id !== characterId);
+        return { run: { ...run, absentCharacterIds: input.isPresent ? others : [...others, characterId] } };
+      }
       case 'changeSessionNotes':
         return { run: sessionRunFixture({ ...session.run, notes: input.notes }) };
       case 'startSessionFight': {

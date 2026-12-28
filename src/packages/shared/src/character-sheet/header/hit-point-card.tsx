@@ -132,7 +132,10 @@ export function HitPointCard({ points, atZero, level, ...context }: HitPointCard
             ref={switchRef}
             variant={ButtonVariant.Ghost}
             size={ControlSize.Small}
-            onClick={() => setChosen({ view: atZeroShown ? CardView.HitPoints : CardView.AtZero, isAtZero })}
+            onClick={() => {
+              setChosen({ view: atZeroShown ? CardView.HitPoints : CardView.AtZero, isAtZero });
+              setAmount(null);
+            }}
           >
             {t`Show ${hiddenLabel}`}
           </CardSwitch>

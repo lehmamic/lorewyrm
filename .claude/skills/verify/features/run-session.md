@@ -19,6 +19,11 @@ reload, and start the session log.
 - `fight-line-up` chooses who takes part before the fight starts, without a change to the encounter.
 - `fight-late` adds combatants to a running fight, gives them an initiative and removes fighters with undo.
 - `fight-end` marks the encounter as played.
+- `run-npcs` shows the NPCs of the running scene with the values that the rule plugin puts first, and opens one beside them.
+- `run-characters` shows the characters of the players with hit points and values, and opens a sheet beside them.
+- `session-presence` leaves out a character that is absent from one session (`setSessionCharacterPresence`, MCP
+  `set_session_character_presence`).
+- `run-input` keeps what is typed while another tab or a detail is shown.
 - `scenes-played` marks the scenes of the path when the session counts as played, and `Not played yet` takes that back.
   The start scene counts until another scene is entered.
 - `played-before` names, while a later session is led, the sessions in which a scene was played.
@@ -28,13 +33,14 @@ reload, and start the session log.
 - Campaign, `Sessions`, then `New session`, `Without a date` or a date under "Next free dates".
 - Campaign, `Plan`, then `Encounters` in the navigation `Planning`.
 - Dashboard: `Upcoming sessions`. Overview: `Sessions`, or `Open sessions` under "Next steps".
-- Page of the session: `New encounter` and `Add an existing encounter`. A running session: tab `Initiative`.
+- Page of the session: `New encounter` and `Add an existing encounter`. A running session: tab `Encounter`.
 - Command bar: `New session`, `Run session`, `Open session`, `Next turn`.
-- Tab `Initiative`: `Start the fight` and, after the end, `Start again` with the choice of who takes part. In a running fight `Add combatants`,
+- Tab `Encounter`: `Start the fight` and, after the end, `Start again` with the choice of who takes part. In a running fight `Add combatants`,
   `Remove … from the fight` at a fighter and `Remove all: …` at a group.
 - `Run session` on the page of the session. An encounter linked to it offers `Run initiative`.
 - A running session, tab `Scene`: `Other scene`, a scene under `Where to`, `Live notes`, and in `NPCs` the field `Add an NPC` with
   `This session` or `Always in this scene`.
+- A running session, tabs `NPCs` and `Characters`: a card opens the NPC or the sheet beside the page, `Here in this session` says who is there.
 - Page of the encounter: `Add a scene` under `Scenes`.
 - Page of the session, region `Session log`, `Write log`.
 - Page of the session: `Mark as played`, `Not played yet`.
@@ -140,6 +146,26 @@ graphql { myCampaigns { id name articles { articleId name } } }
 keep gcellar myCampaigns "The Dimming Lamps" articles "The cellar door" articleId
 graphql { node(id: "<gcellar>") { ... on Article { name assignedNpcs { name } } } }
 answer /"The cellar door",\s+"assignedNpcs": \[\s+\{\s+"name": "Tallow"/
+```
+
+- **The NPCs beside the scene.** `Tallow` has the stat block of the seed. The card shows its values, a click opens the text and the stat
+  block without leaving the page, and an improvised note that is not saved yet stays.
+
+```steps gm
+fill textbox "Improvised…" "The bell rings"
+click tab "NPCs"
+see h2 "NPCs in The cellar door"
+text listitem "Tallow" /Hit Points\s*13\s*Armor Class/
+click in listitem "Tallow" link "Tallow"
+see in complementary "Tool: Details" h2 "Tallow"
+see in complementary "Tool: Details" h4 "Stat block"
+see h2 "NPCs in The cellar door"
+shot run-npcs
+click tab "Scene"
+see in complementary "Tool: Details" h2 "Tallow"
+value textbox "Improvised…" "The bell rings"
+fill textbox "Improvised…" ""
+click in complementary "Tool: Details" button "Close"
 ```
 
 - **Start the fight.**
@@ -259,6 +285,10 @@ keep nils startCampaignCharacter character id
 graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<nils>", stepId: "details", state: $state, name: "Nils Tallow" }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"dnd-2024\",\"level\":1,\"values\":{\"str\":10,\"dex\":10,\"con\":10,\"int\":10,\"wis\":10,\"cha\":10},\"choices\":{\"dnd-2024:class:monk#skills\":{\"entries\":[\"dnd-2024:skill:acrobatics\",\"dnd-2024:skill:athletics\"]},\"dnd-2024:class:monk#tool\":{\"entries\":[\"dnd-2024:tool:alchemists-supplies\"]},\"create#languages\":{\"entries\":[\"dnd-2024:language:common-sign-language\",\"dnd-2024:language:draconic\"]},\"dnd-2024:feat:magic-initiate-cleric#cantrips\":{\"entries\":[\"dnd-2024:spell:guidance\",\"dnd-2024:spell:light\"]},\"dnd-2024:feat:magic-initiate-cleric#spellcasting-ability\":{\"options\":[\"int\"]},\"create#ability-method\":{\"options\":[\"roll\"]},\"create#rolled-scores\":{\"rolls\":[12,16,12,10,16,10],\"assign\":{\"str\":12,\"dex\":16,\"con\":12,\"int\":10,\"wis\":16,\"cha\":10}},\"dnd-2024:background:acolyte#ability-scores\":{\"assign\":{\"cha\":2,\"int\":1}},\"dnd-2024:feat:magic-initiate-cleric#level-1-spell\":{\"entries\":[\"dnd-2024:spell:guiding-bolt\"]},\"dnd-2024:class:monk#equipment\":{\"options\":[\"a\"]},\"dnd-2024:background:acolyte#equipment\":{\"options\":[\"b\"]}},\"entries\":[{\"id\":\"dnd-2024:class:monk\"},{\"id\":\"dnd-2024:background:acolyte\"},{\"id\":\"dnd-2024:species:dwarf\"}]}"}
 graphql mutation { completeCharacterWorkflow(input: { id: "<nils>" }) { errors { ... on Error { message } } } }
 answer "\"errors\": null"
+graphql { myCampaigns { name membership { members { userId displayName } } } }
+keep greta myCampaigns "The Dimming Lamps" membership members 0 userId
+graphql mutation { changeCharacterOwner(input: { id: "<nils>", ownerId: "<greta>" }) { errors { ... on Error { message } } } }
+answer "\"errors\": null"
 reload
 click button "Add combatants"
 click in dialog "Add combatants" button /^Nils Tallow/
@@ -300,13 +330,30 @@ see h1 "The Dimming Lamps"
 click in navigation "Campaign modes" link "Sessions"
 click first link /Session 1/
 click link "Run session"
-click tab "Initiative"
+click tab "Encounter"
 see in list "Conditions of Nils Tallow" button "Details of Exhaustion 1"
 gone in list "Conditions of Nils Tallow" button "Details of Prone"
 text list "Fighters of Nils Tallow" "+3 temporary"
 shot fight-temporary-character
 click button "Remove the temporary hit points of Nils Tallow"
 gone button "Remove the temporary hit points of Nils Tallow"
+click tab "Characters"
+see h2 "Characters in this session"
+see in listitem "Nils Tallow" progressbar "Hit Points"
+text listitem "Nils Tallow" /Armor Class.*Passive Perception/
+click in listitem "Nils Tallow" link "Nils Tallow"
+see in complementary "Tool: Details" h2 "Nils Tallow"
+shot run-characters
+click in complementary "Tool: Details" button "Close"
+click in toolbar "Here in this session" button "Nils Tallow"
+see text "Nobody is here in this session."
+settle
+reload
+see text "Nobody is here in this session."
+click in toolbar "Here in this session" button "Nils Tallow"
+see link ="Nils Tallow"
+settle
+click tab "Encounter"
 click button "Take Nils Tallow out of the fight"
 see button "Bring Nils Tallow back"
 settle
@@ -412,8 +459,8 @@ answer "\"errors\": null"
 click in navigation "Campaign modes" link "Sessions"
 click first link /Session 1/
 click link "Run session"
-click tab "Initiative"
-click button "Encounter"
+click tab "Encounter"
+click button ="Encounter"
 click option "Encounter 2"
 see region "Encounter 2"
 unpressed button /^Nils Tallow/
@@ -534,6 +581,7 @@ answer "\"errors\": null"
 
 ## Gotchas
 
+- Only a character with a player is on the tab `Characters`, so `gm` becomes the player of `Nils Tallow`.
 - `Tallow` stays an NPC of `The cellar door` after this journey.
 - Not driven: stepping back, an improvised note on the path and reopening a fight.
 - The editors of the notes and of the log are no input fields: check them with `text`, not `value`.

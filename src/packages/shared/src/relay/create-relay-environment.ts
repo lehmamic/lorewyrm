@@ -13,7 +13,8 @@ export type FetchGraphQL = (request: GraphQLRequest) => Promise<GraphQLResponse>
 
 const maximumAttempts = 3;
 
-const viewScopedTypes = new Set(['CompendiumEntry']);
+// An entry relation has an id that is unique only within its entry.
+const viewScopedTypes = new Set(['CompendiumEntry', 'EntryRelation']);
 
 // Why: an entry differs per campaign and locale, and a payload would overwrite the record of the entity it names.
 function getDataID(fieldValue: { readonly id?: string | null }, typeName: string) {

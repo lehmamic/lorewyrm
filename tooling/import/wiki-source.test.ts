@@ -67,6 +67,12 @@ describe('readWiki', () => {
     });
   });
 
+  it('takes ready over, which players do not see', () => {
+    write('a.md', 'title: A\ncategory: myth\nstatus: ready');
+
+    expect(readWiki(folder).articles[0]).toMatchObject({ status: 'READY' });
+  });
+
   it('never takes canon or published over and says so once', () => {
     write('a.md', 'title: A\ncategory: generic\nstatus: canon');
     write('b.md', 'title: B\ncategory: generic\nstatus: published');

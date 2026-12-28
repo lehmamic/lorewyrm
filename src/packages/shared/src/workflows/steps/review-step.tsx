@@ -13,7 +13,7 @@ import { summaryEntryIds } from '../summary/summary-lines';
 import type { StepProps } from './step-props';
 
 export function ReviewStep(props: StepProps) {
-  const { workflow, steps, step, state, pack, pluginId, sheet, openStep, optionsByStep } = props;
+  const { workflow, steps, step, state, pack, sheet, openStep, optionsByStep } = props;
   const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();

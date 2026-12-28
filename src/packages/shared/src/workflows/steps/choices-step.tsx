@@ -4,8 +4,8 @@ import { Text } from '@lorewyrm/design-system';
 
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { ChoiceList } from '../choice-list';
-import { useStepRows } from '../use-step-rows';
 import { choicesOfStep } from '../use-step-options';
+import { useStepRows } from '../use-step-rows';
 import { ChoiceRows } from './choice-rows';
 import type { StepProps } from './step-props';
 

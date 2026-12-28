@@ -38,11 +38,13 @@ click button "Create character"
 click in dialog "New character" combobox /Rule system/
 click option "Cracked Bell (fixture)"
 click in dialog "New character" button "Create character"
+see h2 ="Name"
+fill textbox "What is your character called?" "Tilda Toll"
+click button "Next"
 see h2 "Ringing"
 click radio "Long peal"
 click button "Next"
 see h2 "Review"
-fill textbox "Character name" "Tilda Toll"
 click button "Finish"
 see text "The rule plugin Cracked Bell (fixture) 1.0.0 could not finish the check. This is not because of your input. Your draft is kept."
 gone text "Unexpected Execution Error"
@@ -54,7 +56,7 @@ shot server-statements
 reload
 see h2 "Review"
 text region "Ringing" "Long peal"
-value textbox "Character name" "Tilda Toll"
+see h1 "Tilda Toll"
 graphql { myCharacters { id name } }
 keep tilda myCharacters "Tilda Toll" id
 graphql { character(id: "<tilda>") { status draft { stepId state } } }
@@ -229,11 +231,13 @@ click button "Create character"
 click in dialog "New character" combobox /Rule system/
 click option "Cracked Bell (fixture)"
 click in dialog "New character" button "Create character"
+see h2 ="Name"
+fill textbox "What is your character called?" "Bodo Buoy"
+click button "Next"
 see h2 "Ringing"
 click radio "One soft stroke"
 click button "Next"
 see h2 "Review"
-fill textbox "Character name" "Bodo Buoy"
 click button "Back"
 see h2 "Ringing"
 click button "Next"

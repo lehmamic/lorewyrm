@@ -25,9 +25,9 @@ export type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
 
 const unsaved = '';
 
-function toSavedDraft({ stepId, character, name }: WorkflowDraftState): WorkflowDraftSave {
+function toSavedDraft({ stepId, resumeStepId, character, name }: WorkflowDraftState): WorkflowDraftSave {
   const { additions: _, ...sent } = character;
-  return { stepId, state: JSON.stringify(sent), name: name.trim() || null };
+  return { stepId: resumeStepId ?? stepId, state: JSON.stringify(sent), name: name.trim() || null };
 }
 
 function isSame(left: WorkflowDraftSave, right: WorkflowDraftSave): boolean {
@@ -81,6 +81,20 @@ export function useWorkflowDraft(
     );
   }, [enqueue, saveDraft]);
 
+  // For a change of the character beside the draft, the server refuses changes that overlap.
+  const runAfterSave = useCallback(
+    async (change: () => Promise<unknown>) => {
+      const saving = flush();
+      await enqueue(async () => {
+        if (await saving) {
+          await change();
+        }
+      });
+      return saving;
+    },
+    [enqueue, flush],
+  );
+
   useEffect(() => {
     if (state.isCleanupPending) {
       dispatch({ type: 'cleanUp' });
@@ -123,5 +137,5 @@ export function useWorkflowDraft(
     };
   }, [flush]);
 
-  return { state, dispatch, goTo, flush, status, refusal };
+  return { state, dispatch, goTo, flush, runAfterSave, status, refusal };
 }

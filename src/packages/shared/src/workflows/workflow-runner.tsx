@@ -1,24 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { type ComponentType, useEffect, useRef, useState } from 'react';
 
-import {
-  Alert,
-  AppThemeScope,
-  Button,
-  ButtonVariant,
-  Heading,
-  Spinner,
-  Stepper,
-  StepState,
-  Text,
-  TextColor,
-  Tone,
-} from '@lorewyrm/design-system';
+import { AppThemeScope, Button, Heading, Spinner, Stepper, StepState, Text, TextColor } from '@lorewyrm/design-system';
 import type { CharacterDraft, PluginPack, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
-import { useErrorMessage } from '../feedback/use-error-message';
 import { PluginText } from '../links/plugin-text';
 import { QuietLinksProvider } from '../links/quiet-links-context';
 import { useMeasures } from '../measures/use-measures';
@@ -26,24 +13,27 @@ import { PluginDisplay } from '../plugin-display/plugin-display';
 import { PluginDisplaySurface } from '../plugin-display/plugin-display-surface';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
+import { CreationHead } from './creation-head';
+import type { CreationHost } from './creation-host';
 import { GainsList } from './gains-list';
-import { missingNameCode } from './issues';
-import { type OpenPoint, OpenPoints } from './open-points';
-import { originOfChoice } from './origin-of-choice';
+import { RunnerButtons } from './runner-footer';
+import { RunnerNotices } from './runner-notices';
 import { ChoicesStep } from './steps/choices-step';
 import { EquipmentStep } from './steps/equipment-step';
+import { NameStep } from './steps/name-step';
 import { ReviewStep } from './steps/review-step';
 import { SelectEntryStep } from './steps/select-entry-step';
 import type { StepProps } from './steps/step-props';
 import { TextStep } from './steps/text-step';
 import { ValuesStep } from './steps/values-step';
-import { useEmptySteps, useStepIssues } from './use-step-checks';
+import { useLeaveWorkflow } from './use-leave-workflow';
+import { useEmptySteps } from './use-step-checks';
 import { useStepOptions } from './use-step-options';
+import { useStepProgress } from './use-step-progress';
 import { SaveStatus, useWorkflowDraft } from './use-workflow-draft';
-import { currentStep, visibleSteps } from './visible-steps';
-import { WizardFooterEnd } from './wizard.styled';
+import { currentStep, isPluginStep, nameStepId, type ShownStep, wizardSteps } from './visible-steps';
 import { WorkflowPreview } from './workflow-preview';
-import { IssueList, RunnerCard, RunnerFooter, RunnerLayout, SaveText } from './workflow-runner.styled';
+import { RunnerCard, RunnerLayout } from './workflow-runner.styled';
 import type { WorkflowSaving } from './workflow-saving';
 
 const stepInputs: Partial<Record<WorkflowStep['kind'], ComponentType<StepProps>>> = {
@@ -73,6 +63,7 @@ export type WorkflowRunnerProps = {
   savedStepId: string;
   character: CharacterDraft;
   finished: CharacterDraft | null;
+  creation?: CreationHost;
 };
 
 function startValuesOf(pack: PluginPack): Record<string, number> {
@@ -93,17 +84,17 @@ export function WorkflowRunner({
   savedStepId,
   character,
   finished,
+  creation = {},
 }: WorkflowRunnerProps) {
   const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();
-  const messageOf = useErrorMessage();
   const find = useFindEntry(pack);
-  const asksForName = finished === null;
-  const { state, dispatch, goTo, flush, status, refusal } = useWorkflowDraft(
+  const isCreation = workflow.kind === 'create';
+  const { state, dispatch, goTo, flush, runAfterSave, status, refusal } = useWorkflowDraft(
     saving,
     {
-      stepId: currentStep(visibleSteps(workflow, character), savedStepId).id,
+      stepId: currentStep(wizardSteps(workflow, character), savedStepId).id,
       name: name ?? '',
       character,
       startValues: finished?.values ?? startValuesOf(pack),
@@ -111,11 +102,7 @@ export function WorkflowRunner({
     savedStepId,
     find,
   );
-  const positionOf = (stepId: string) => workflow.steps.findIndex(({ id }) => id === stepId);
-  const [furthest, setFurthest] = useState(() => positionOf(state.stepId));
-  const [finishAttempt, setFinishAttempt] = useState(0);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [isFinishing, setIsFinishing] = useState(false);
+  const [isShellUnnamed, setShellUnnamed] = useState(false);
   const problemRef = useRef<HTMLDivElement>(null);
   const openPointsRef = useRef<HTMLDivElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -124,42 +111,41 @@ export function WorkflowRunner({
   const hasMoved = useRef(false);
 
   const emptyStepIds = useEmptySteps(pluginId, workflow, state.character, pack);
-  const steps = visibleSteps(
+  const steps = wizardSteps(
     workflow,
     state.character,
     emptyStepIds.filter((id) => id !== state.stepId),
   );
+  const pluginSteps = steps.filter(isPluginStep);
   const step = currentStep(steps, state.stepId);
+  const pluginStep = isPluginStep(step) ? step : null;
   const index = steps.indexOf(step);
   const isLast = index === steps.length - 1;
   const isReview = step.kind === 'review';
-  const label = localize(step.label);
-  const options = useStepOptions(pluginId, workflow.id, step.id, state.character);
+  const labelOf = (candidate: ShownStep) => (isPluginStep(candidate) ? localize(candidate.label) : t`Name`);
+  const label = labelOf(step);
+  const options = useStepOptions(pluginId, workflow.id, pluginStep?.id ?? null, state.character);
   const sheet = useCharacterSheet(pluginId, state.character, true);
-  const StepInput = stepInputs[step.kind];
+  const StepInput = pluginStep ? stepInputs[pluginStep.kind] : undefined;
   const previewed = isReview
     ? []
     : (workflow.preview ?? []).flatMap((id) => pack.sheet?.sections.filter((section) => section.id === id) ?? []);
 
-  const isSeen = ({ id }: WorkflowStep) => positionOf(id) <= furthest;
-  const isPassed = (candidate: WorkflowStep) =>
-    candidate === step ? positionOf(candidate.id) < furthest || finishAttempt > 0 : isSeen(candidate);
-  const { issues, check } = useStepIssues(
+  const { isSeen, issuesOf, reach, isComplete, openPoints, finishAttempt } = useStepProgress({
     pluginId,
     workflow,
-    steps.filter((candidate) => isPassed(candidate)),
-    state.character,
-  );
-  const missingName =
-    !asksForName || state.name.trim()
-      ? []
-      : [{ code: missingNameCode, message: t`Give the character a name to finish.` }];
-  const nameStep = steps.find(({ kind }) => kind === 'text') ?? steps.at(-1)!;
-  const issuesOf = (candidate: WorkflowStep) =>
-    isPassed(candidate)
-      ? [...(issues[candidate.id] ?? []), ...(candidate === nameStep && !isReview ? missingName : [])]
-      : [];
-  const stepIssues = isReview && finishAttempt > 0 ? missingName : issuesOf(step);
+    steps,
+    step,
+    name: state.name,
+    character: state.character,
+    find,
+  });
+  const stepIssues = issuesOf(step);
+  const { problem, forget, finish, close, isFinishing, isClosing } = useLeaveWorkflow({
+    flush,
+    isComplete,
+    complete: saving.complete,
+  });
 
   useEffect(() => {
     if (problem) {
@@ -183,7 +169,7 @@ export function WorkflowRunner({
 
   const shownSteps = JSON.stringify({
     step: step.id,
-    steps: steps.map((candidate) => ({ id: candidate.id, label: localize(candidate.label) })),
+    steps: steps.map((candidate) => ({ id: candidate.id, label: labelOf(candidate) })),
     emptySteps: emptyStepIds,
     isLoaded: options !== null,
   } satisfies ShownSteps);
@@ -193,59 +179,27 @@ export function WorkflowRunner({
 
   const moveTo = (stepId: string) => {
     hasMoved.current = true;
-    setProblem(null);
-    setFinishAttempt(0);
-    setFurthest((known) => Math.max(known, positionOf(stepId)));
+    forget();
+    setShellUnnamed(false);
+    reach(stepId);
     goTo(stepId);
   };
 
-  const withOrigin = (message: string, choice: string) => {
-    const origin = originOfChoice(choice, find);
-    return origin ? `${message} (${localize(origin.name)})` : message;
-  };
-
-  const openPoints: OpenPoint[] = [
-    ...steps.flatMap((candidate) =>
-      (issues[candidate.id] ?? []).map(({ message, choice }, position, all) => ({
-        id: `${candidate.id}-${position}`,
-        stepLabel: localize(candidate.label),
-        message:
-          choice && all.filter((other) => other.message === message).length > 1 ? withOrigin(message, choice) : message,
-        open: () => (candidate === step ? headingRef.current?.focus() : moveTo(candidate.id)),
-      })),
-    ),
-    ...missingName.map(({ message }) => ({
-      id: missingNameCode,
-      stepLabel: localize(isReview ? step.label : nameStep.label),
-      message,
-      open: () => (isReview ? nameInputRef.current?.focus() : moveTo(nameStep.id)),
-    })),
-  ];
-
-  const finish = async () => {
-    setIsFinishing(true);
-    setProblem(null);
-    try {
-      const found = await check(steps.map(({ id }) => id));
-      if (missingName.length > 0 || Object.values(found).some((open) => open.length > 0)) {
-        setFinishAttempt((count) => count + 1);
-        return;
-      }
-      if (!(await flush())) {
-        setProblem(t`The last changes are not saved yet. Try again.`);
-        return;
-      }
-      await saving.complete();
-    } catch (error) {
-      const isKept = await flush();
-      setProblem(messageOf(error, isKept ? { kept: t`Your draft is kept.` } : {}));
-    } finally {
-      setIsFinishing(false);
+  const { close: leave } = creation;
+  const saveAndClose = leave && (() => void close(() => leave(state.name.trim())));
+  const isUntouched = state.character.entries.length === 0 && Object.keys(state.character.choices).length === 0;
+  const player = creation.renderPlayer?.(runAfterSave);
+  const leaveAsShell = () => {
+    if (state.name.trim()) {
+      saveAndClose?.();
+      return;
     }
+    setShellUnnamed(true);
+    nameInputRef.current?.focus();
   };
 
-  const stateOf = (candidate: WorkflowStep) => {
-    if (candidate === step) {
+  const stateOf = (candidate: ShownStep) => {
+    if (candidate.id === step.id) {
       return StepState.Current;
     }
     if (!isSeen(candidate)) {
@@ -260,20 +214,36 @@ export function WorkflowRunner({
     incomplete: t`open points`,
   };
 
-  const saveTexts: Record<SaveStatus, string> = {
-    idle: '',
-    saving: t`Saving…`,
-    saved: t`Saved`,
-    failed: refusal ? t`Could not save.` : t`Could not save. Your input is kept and saved with the next change.`,
-  };
-
   return (
     <QuietLinksProvider value>
+      {isCreation && (
+        <PluginDisplay theme={pack.sheet?.header ? pack.theme : null}>
+          <CreationHead
+            name={state.name}
+            workflow={workflow}
+            pack={pack}
+            pluginId={pluginId}
+            character={state.character}
+            sheet={sheet}
+            coverUrl={creation.coverUrl}
+            avatar={creation.renderAvatar?.(pluginStep ? () => moveTo(nameStepId) : undefined)}
+            actions={
+              saveAndClose && (
+                <AppThemeScope>
+                  <Button iconStart={<Save aria-hidden />} isLoading={isClosing} onClick={saveAndClose}>
+                    {t`Save and close`}
+                  </Button>
+                </AppThemeScope>
+              )
+            }
+          />
+        </PluginDisplay>
+      )}
       <Stepper
         label={t`Steps`}
         steps={steps.map((candidate) => ({
           id: candidate.id,
-          label: localize(candidate.label),
+          label: labelOf(candidate),
           state: stateOf(candidate),
           stateLabel: stateLabels[stateOf(candidate)],
         }))}
@@ -286,58 +256,50 @@ export function WorkflowRunner({
             <Heading level={2} ref={headingRef} tabIndex={-1}>
               {label}
             </Heading>
-            {step.description && (
+            {pluginStep?.description && (
               <Text color={TextColor.Secondary}>
-                <PluginText>{measures.text(localize(step.description))}</PluginText>
+                <PluginText>{measures.text(localize(pluginStep.description))}</PluginText>
               </Text>
             )}
-            {problem && (
-              <Alert
-                ref={problemRef}
-                tabIndex={-1}
-                tone={Tone.Danger}
-                title={t`This could not be finished`}
-                description={problem}
-              />
-            )}
-            {(isReview || finishAttempt > 0) && openPoints.length > 0 ? (
-              <OpenPoints points={openPoints} ref={openPointsRef} />
-            ) : (
-              !isReview &&
-              stepIssues.length > 0 && (
-                <Alert tone={Tone.Warning} role="status" title={t`This step is not complete yet`}>
-                  <IssueList>
-                    {stepIssues.map((issue, position) => (
-                      <li key={`${issue.code}-${position}`}>{issue.message}</li>
-                    ))}
-                  </IssueList>
-                </Alert>
-              )
-            )}
-            {status === SaveStatus.Failed && refusal != null && (
-              <Alert
-                tone={Tone.Danger}
-                title={t`The server did not accept your last choice`}
-                description={messageOf(refusal)}
-              />
-            )}
-            {options?.hasFailed && (
-              <Alert
-                tone={Tone.Warning}
-                title={t`The rule system could not narrow down this step`}
-                description={t`You see everything it offers in general.`}
-              />
-            )}
+            <RunnerNotices
+              problem={problem}
+              problemRef={problemRef}
+              openPoints={
+                isReview || finishAttempt > 0
+                  ? openPoints((id) => (id === step.id ? headingRef.current?.focus() : moveTo(id)))
+                  : null
+              }
+              openPointsRef={openPointsRef}
+              stepIssues={isReview ? [] : stepIssues}
+              refusal={status === SaveStatus.Failed ? refusal : null}
+              hasNarrowingFailed={options?.hasFailed === true}
+            />
             {options?.options.gains && options.options.gains.length > 0 && (
               <GainsList entryIds={options.options.gains} pack={pack} pluginId={pluginId} />
             )}
-            {StepInput &&
+            {!pluginStep && (
+              <NameStep
+                name={state.name}
+                error={
+                  stepIssues[0]?.message ??
+                  (isShellUnnamed && !state.name.trim() ? t`Give the character a name.` : undefined)
+                }
+                inputRef={nameInputRef}
+                onRename={(next) => dispatch({ type: 'rename', name: next })}
+                pictures={creation.renderPictures?.(flush)}
+                player={player}
+                isLeaving={isClosing}
+                onLeaveAsShell={player && saveAndClose && isUntouched ? leaveAsShell : undefined}
+              />
+            )}
+            {pluginStep &&
+              StepInput &&
               (options ? (
                 <StepInput
                   key={step.id}
                   workflow={workflow}
-                  steps={steps}
-                  step={step}
+                  steps={pluginSteps}
+                  step={pluginStep}
                   label={label}
                   state={state}
                   options={options.options}
@@ -345,8 +307,6 @@ export function WorkflowRunner({
                   pack={pack}
                   pluginId={pluginId}
                   sheet={sheet}
-                  asksForName={asksForName}
-                  nameInputRef={nameInputRef}
                   openStep={moveTo}
                   dispatch={dispatch}
                 />
@@ -354,38 +314,15 @@ export function WorkflowRunner({
                 <Spinner label={t`Loading the step`} />
               ))}
 
-            <RunnerFooter>
-              <div>
-                {index > 0 && (
-                  <AppThemeScope>
-                    <Button
-                      variant={ButtonVariant.Ghost}
-                      iconStart={<ArrowLeft aria-hidden />}
-                      onClick={() => moveTo(steps[index - 1]!.id)}
-                    >
-                      {t`Back`}
-                    </Button>
-                  </AppThemeScope>
-                )}
-              </div>
-              <WizardFooterEnd>
-                <SaveText $hasFailed={status === SaveStatus.Failed} role="status">
-                  {saveTexts[status]}
-                </SaveText>
-                <AppThemeScope>
-                  <Button
-                    ref={finishButtonRef}
-                    variant={ButtonVariant.Primary}
-                    iconStart={isLast ? <Check aria-hidden /> : undefined}
-                    iconEnd={isLast ? undefined : <ArrowRight aria-hidden />}
-                    isLoading={isFinishing}
-                    onClick={() => (isLast ? void finish() : moveTo(steps[index + 1]!.id))}
-                  >
-                    {isLast ? t`Finish` : t`Next`}
-                  </Button>
-                </AppThemeScope>
-              </WizardFooterEnd>
-            </RunnerFooter>
+            <RunnerButtons
+              status={status}
+              isRefused={refusal != null}
+              isFinishing={isFinishing}
+              finishButtonRef={finishButtonRef}
+              onBack={index > 0 ? () => moveTo(steps[index - 1]!.id) : undefined}
+              onNext={isLast ? undefined : () => moveTo(steps[index + 1]!.id)}
+              onFinish={() => void finish()}
+            />
           </RunnerCard>
           {previewed.length > 0 && (
             <WorkflowPreview

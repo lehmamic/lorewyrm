@@ -139,7 +139,8 @@ keep npc id
 mcp update_article {"articleId":"<npc>","name":"Old Ferrand","category":"Person","content":"## Monday\n\nHe counts the lamps.\n\n## Tuesday\n\nHe buys wicks.\n\n## Wednesday\n\nHe sleeps in the boat house.\n\n## Thursday\n\nHe argues with the watch.\n\n## Friday\n\nHe drinks.\n\n## Saturday\n\nHe mends nets.\n\n## Sunday\n\nHe says nothing."}
 click in navigation "Campaign modes" link "Characters"
 click button "Create character"
-click in dialog "New character" button "Create character"
+see h2 ="Name"
+click button "Next"
 see h2 ="Class"
 graphql { myCampaigns { id name sessions { id title } encounters { id title } characters { id status } articles { articleId name } } }
 keep gid myCampaigns "The Dimming Lamps" id

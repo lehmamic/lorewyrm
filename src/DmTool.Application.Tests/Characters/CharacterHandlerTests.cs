@@ -74,12 +74,12 @@ public sealed class CharacterHandlerTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task StartsWithTheFirstStepTheStartLevelAndTheDefaults()
+    public async Task StartsAtTheNameStepWithTheStartLevelAndTheDefaults()
     {
         var character = await StartAsync();
 
         Assert.Equal(CharacterStatus.Draft, character.Status);
-        Assert.Equal(("creation", "class"), (character.Draft!.WorkflowId, character.Draft.StepId));
+        Assert.Equal(("creation", "app.name"), (character.Draft!.WorkflowId, character.Draft.StepId));
         var state = ParseJson(character.Draft.State);
         Assert.Equal("dnd-2024", state.GetProperty("systemId").GetString());
         Assert.Equal(1, state.GetProperty("level").GetInt32());
@@ -124,7 +124,20 @@ public sealed class CharacterHandlerTests
         await Assert.ThrowsAsync<InvalidInputException>(() => SaveAsync(character, "class", "{}"));
         await Assert.ThrowsAsync<InvalidInputException>(() =>
             SaveAsync(character, "class", State(12).Replace("dnd-2024", "mausritter", StringComparison.Ordinal)));
-        Assert.Equal("class", (await GetAsync(character)).Draft!.StepId);
+        Assert.Equal("app.name", (await GetAsync(character)).Draft!.StepId);
+    }
+
+    [Fact]
+    public async Task OnlyACreationHasTheNameStep()
+    {
+        var character = await StartAsync();
+        await SaveAsync(character, "app.name", State(12));
+        await SaveAsync(character, "review", State(12));
+        await CompleteAsync(character);
+        await StartWorkflowAsync(character, "level-up");
+
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => SaveAsync(character, "app.name", State(12)));
+        Assert.Equal("points", (await GetAsync(character)).Draft!.StepId);
     }
 
     [Fact]

@@ -1,21 +1,26 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { graphql } from 'react-relay';
-import { Link, Navigate, useParams } from 'react-router';
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
 
-import { Alert, Tone } from '@lorewyrm/design-system';
+import { Alert, toast, Tone } from '@lorewyrm/design-system';
 
 import { AdditionsProvider } from '../../characters/additions-context';
 import { characterDraftOf } from '../../characters/character-draft-of';
+import { CharacterHeadAvatar } from '../../characters/character-head';
 import { CharacterRulesScope } from '../../characters/character-rules-scope';
+import { DraftPictures } from '../../characters/draft-pictures';
+import { DraftPlayerField } from '../../characters/draft-player-field';
 import { RuleSystemChanged } from '../../characters/rule-system-changed';
 import { useServerWorkflowSaving } from '../../characters/use-server-workflow-saving';
 import { useLocale } from '../../i18n/locale-provider';
+import { useCoverUrl } from '../../images/image-url-context';
 import { useFreshQuery } from '../../relay/use-fresh-query';
-import { characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
+import { campaignNpcsPath, characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
 import { type LoadedRules, RulesBoundary } from '../../rule-engine/rules-boundary';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useRulePack } from '../../rule-engine/use-rule-pack';
+import type { CreationHost } from '../../workflows/creation-host';
 import { StepInputsProvider, useStepInputsOf } from '../../workflows/step-inputs';
 import { WorkflowRunner } from '../../workflows/workflow-runner';
 import { ResourceNotFound } from '../not-found/resource-not-found';
@@ -29,10 +34,41 @@ import type {
 type CharacterData = NonNullable<characterWorkflowPageQuery$data['character']>;
 type DraftData = NonNullable<CharacterData['draft']>;
 
-type DraftProps = { character: CharacterData; draft: DraftData };
+type DraftProps = { campaignId: string | null; character: CharacterData; draft: DraftData };
 
-function DraftRunner({ character, draft, pack, pluginId }: DraftProps & LoadedRules) {
+function useCreationHost(campaignId: string | null, character: CharacterData): CreationHost {
   const { t } = useLingui();
+  const navigate = useNavigate();
+  const coverUrl = useCoverUrl(character.images.coverImageId);
+  const npcPath = campaignId && character.npcArticleId ? campaignNpcsPath(campaignId, character.npcArticleId) : null;
+  const playedIn = character.viewerCanChangeOwner && !character.npcArticleId ? character.currentCampaign : null;
+
+  return {
+    coverUrl,
+    renderAvatar: (onEdit) => (
+      <CharacterHeadAvatar character={character} editLabel={t`Change name and picture`} onEdit={onEdit} />
+    ),
+    renderPictures: (save) => <DraftPictures character={character} save={save} />,
+    renderPlayer: playedIn
+      ? (runAfterSave) => (
+          <DraftPlayerField
+            characterId={character.id}
+            campaignId={playedIn.campaignId}
+            ownerId={character.owner?.userId ?? null}
+            runAfterSave={runAfterSave}
+          />
+        )
+      : undefined,
+    close: (name) => {
+      toast({ title: name ? t`The draft of ${name} is saved.` : t`The draft is saved.`, tone: Tone.Success });
+      void navigate(npcPath ?? charactersPath(campaignId));
+    },
+  };
+}
+
+function DraftRunner({ campaignId, character, draft, pack, pluginId }: DraftProps & LoadedRules) {
+  const { t } = useLingui();
+  const creation = useCreationHost(campaignId, character);
   const { additions } = character;
   const values = useMemo(() => characterDraftOf(draft.state, undefined, additions), [additions, draft.state]);
   const finished = useMemo(
@@ -65,13 +101,14 @@ function DraftRunner({ character, draft, pack, pluginId }: DraftProps & LoadedRu
           savedStepId={draft.stepId}
           character={values}
           finished={finished}
+          creation={creation}
         />
       </AdditionsProvider>
     </StepInputsProvider>
   );
 }
 
-type CharacterWorkflowProps = DraftProps & { campaignId: string | null; isSameSystem: boolean };
+type CharacterWorkflowProps = DraftProps & { isSameSystem: boolean };
 
 function CharacterWorkflow({ campaignId, isSameSystem, character, draft }: CharacterWorkflowProps) {
   const { t } = useLingui();
@@ -79,11 +116,15 @@ function CharacterWorkflow({ campaignId, isSameSystem, character, draft }: Chara
   const pack = useRulePack(character.rulePlugin);
   const workflow = isSameSystem ? pack?.workflows?.find((candidate) => candidate.id === draft.workflowId) : undefined;
 
+  const isTitledByHead = workflow?.kind === 'create' && !character.rulePluginNeedsClientUpdate;
+  const name = character.name ?? t`Unnamed character`;
+  const link = <Link to={characterPath(campaignId, character.id)}>{isTitledByHead ? t`Character page` : name}</Link>;
+  const head = isTitledByHead
+    ? { description: link }
+    : { title: workflow ? localize(workflow.label) : name, description: link };
+
   return (
-    <Page
-      title={workflow ? localize(workflow.label) : (character.name ?? t`Unnamed character`)}
-      description={<Link to={characterPath(campaignId, character.id)}>{character.name ?? t`Unnamed character`}</Link>}
-    >
+    <Page {...head}>
       {isSameSystem ? (
         <RulesBoundary plugin={character.rulePlugin} needsClientUpdate={character.rulePluginNeedsClientUpdate}>
           {(rules) => (
@@ -95,7 +136,7 @@ function CharacterWorkflow({ campaignId, isSameSystem, character, draft }: Chara
               pluginId={rules.pluginId}
               replacedEntries={rules.replacedEntries}
             >
-              <DraftRunner character={character} draft={draft} {...rules} />
+              <DraftRunner campaignId={campaignId} character={character} draft={draft} {...rules} />
             </CharacterRulesScope>
           )}
         </RulesBoundary>
@@ -134,6 +175,16 @@ function CharacterWorkflowContent({ campaignId, characterId }: { campaignId: str
           }
           name
           viewerCanEdit
+          viewerCanChangeOwner
+          npcArticleId
+          owner {
+            userId
+          }
+          images {
+            coverImageId
+          }
+          ...characterAvatar_character
+          ...characterImagesDialog_character
           state
           stateVersion
           migrationHold {

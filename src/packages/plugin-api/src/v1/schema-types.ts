@@ -2691,6 +2691,7 @@ export interface ChoiceState {
     [k: string]: OptionState;
   };
   limits?: OptionLimit[];
+  suggestion?: ChoiceSuggestion;
   /**
    * What the character already has from another source. It does not count for the choice.
    */
@@ -2701,6 +2702,10 @@ export interface ChoiceState {
  * via the `definition` "OptionState".
  */
 export interface OptionState {
+  /**
+   * The app marks the option as important, with the name of suggestion.from. Since API 1.41.
+   */
+  recommended?: boolean;
   description?: string;
   group?: OptionGroup;
   /**
@@ -2736,6 +2741,19 @@ export interface OptionLimit {
    * The limit is not broken by picks a finished character already had. Since API 1.21.
    */
   sparesKept?: boolean;
+}
+/**
+ * A selection the player can take over with one button and change afterwards. Since API 1.41.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ChoiceSuggestion".
+ */
+export interface ChoiceSuggestion {
+  selection: ChoiceSelection;
+  /**
+   * Id of an entry: <system id>:<entry type>:<slug>.
+   */
+  from?: string;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema

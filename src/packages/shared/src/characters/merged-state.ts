@@ -23,6 +23,8 @@ export function mergedState(
     description: found.find(({ description }) => description !== undefined)?.description,
     options: Object.assign({}, ...found.map(({ options }) => options)) as ChoiceState['options'],
     limits: found.flatMap(({ limits }) => limits ?? []),
+    // A suggestion for one list of several says nothing about the others.
+    ...(members.length === 1 && { suggestion: found[0]!.suggestion }),
     ...(found.some((state) => state.owned) && {
       owned: owned.filter(({ id }, index) => owned.findIndex((other) => other.id === id) === index),
     }),

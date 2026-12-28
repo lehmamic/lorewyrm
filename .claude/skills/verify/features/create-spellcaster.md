@@ -46,7 +46,7 @@ click button "Next"
 see h2 "Origin: Species"
 click radio "Dwarf"
 see region "Dwarf"
-see in list "Steps" button "Class open points"
+see in list "Steps" button /^Class \d+ open$/
 click in list "Steps" button /Class/
 see h2 "Class"
 see in group "Divine Order" text "Divine Order: make your choice."
@@ -212,7 +212,7 @@ see h1 "Level up"
 click radio /^Average/
 click button ="Next"
 see h2 ="Features"
-see region "Channel Divinity"
+see button /^Channel Divinity/
 click button ="Next"
 see h2 "Spells"
 click radio "Sanctuary"

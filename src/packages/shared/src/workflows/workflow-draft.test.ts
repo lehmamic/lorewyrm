@@ -260,3 +260,85 @@ describe('reduceWithEntries', () => {
     });
   });
 });
+
+describe('choices of a replaced entry', () => {
+  const pickFeat = { id: 'talent', type: 'pick', count: 1, from: { types: ['feat'] as string[] } } as const;
+  const known: Entry[] = [
+    { id: 'demo:class:a', type: 'class', name: { en: 'A' }, choices: [pickFeat] },
+    { id: 'demo:class:b', type: 'class', name: { en: 'B' }, choices: [pickFeat] },
+    { id: 'demo:feat:nested', type: 'feat', name: { en: 'Nested' } },
+  ];
+  const find = (id: string) => known.find((candidate) => candidate.id === id) ?? null;
+  const play = (from: WorkflowDraftState, ...actions: WorkflowDraftAction[]) =>
+    actions.reduce((state, action) => reduceWithEntries(state, action, find), from);
+  const toB = { type: 'selectEntry', entryId: 'demo:class:b', replaces: ['demo:class:a'] } as const;
+  const toA = { type: 'selectEntry', entryId: 'demo:class:a', replaces: ['demo:class:b'] } as const;
+  const ofA = play(
+    start,
+    { type: 'selectEntry', entryId: 'demo:class:a', replaces: [] },
+    { type: 'choose', key: 'demo:class:a#talent', selection: { entries: ['demo:feat:nested'] } },
+    { type: 'choose', key: 'demo:feat:nested#more', selection: { options: ['coin'] } },
+    { type: 'choose', key: 'demo:class:a#points', selection: { spend: { edge: 3 } }, values: { edge: 4 } },
+  );
+
+  it('are gone with another entry and come back with their values', () => {
+    const other = play(ofA, toB);
+    expect(other.character.choices).toEqual({});
+    expect(other.character.values).toEqual({ edge: 1 });
+
+    const back = play(other, toA);
+    expect(back.character.choices).toEqual(ofA.character.choices);
+    expect(back.character.values).toEqual({ edge: 4 });
+  });
+
+  it('keeps what the other entry chose for the way back to it', () => {
+    const changed = play(ofA, toB, {
+      type: 'choose',
+      key: 'demo:class:b#talent',
+      selection: { entries: ['demo:feat:nested'] },
+    });
+
+    const back = play(changed, toA);
+    expect(back.character.choices).toEqual(ofA.character.choices);
+    expect(play(back, toB).character.choices).toEqual(changed.character.choices);
+  });
+
+  it('never overwrites a choice made in between', () => {
+    const state = play(
+      { ...ofA, character: { ...ofA.character, choices: { 'create#x': { spend: { edge: 1 } } } } },
+      toB,
+      { type: 'choose', key: 'create#x', selection: { spend: { edge: 2 } }, values: { edge: 3 } },
+    );
+    const shelf = { 'demo:class:a': { choices: { 'create#x': { spend: { edge: 5 } } }, values: { edge: 6 } } };
+
+    const back = play({ ...state, shelf }, toA);
+    expect(back.character.choices['create#x']).toEqual({ spend: { edge: 2 } });
+    expect(back.character.values).toEqual({ edge: 3 });
+  });
+
+  it('come back also when they fell away only after an entry had loaded', () => {
+    const chosen = {
+      ...ofA,
+      character: {
+        ...ofA.character,
+        choices: { ...ofA.character.choices, 'demo:feat:nested#more': { spend: { edge: 2 } } },
+        values: { edge: 3 },
+      },
+    };
+    const early = reduceWithEntries(chosen, toB, () => null);
+    expect(early.isCleanupPending).toBe(true);
+
+    const cleaned = play(early, { type: 'cleanUp' });
+    expect(cleaned.character.choices).toEqual({});
+    const back = play(cleaned, toA);
+    expect(back.character.choices).toEqual(chosen.character.choices);
+    expect(back.character.values).toEqual({ edge: 3 });
+  });
+
+  it('drops what comes back for an entry the character no longer has', () => {
+    const state = play(ofA, toB);
+    const shelf = { 'demo:class:a': { choices: { 'demo:feat:nested#more': { options: ['coin'] } }, values: {} } };
+
+    expect(play({ ...state, shelf }, toA).character.choices).toEqual({});
+  });
+});

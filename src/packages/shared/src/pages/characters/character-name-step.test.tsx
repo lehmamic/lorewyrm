@@ -137,7 +137,7 @@ describe('The first step of a creation', () => {
     setUp({ draft: draftAt('background', fighter) });
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Origin: Background' })).toBeInTheDocument();
-    expect(steps().getByRole('button', { name: /Name.*open points/ })).toBeInTheDocument();
+    expect(steps().getByRole('button', { name: /Name.*1 open/ })).toBeInTheDocument();
   });
 
   it('is translated', async () => {

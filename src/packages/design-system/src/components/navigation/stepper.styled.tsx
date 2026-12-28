@@ -32,6 +32,10 @@ const stepBase = css`
   font-weight: var(--font-weight-semibold);
   text-align: left;
   transition: var(--transition-colors);
+
+  @media (pointer: coarse) {
+    min-height: calc(var(--space-12) - var(--space-1));
+  }
 `;
 
 type StepProps = {

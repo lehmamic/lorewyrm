@@ -101,10 +101,10 @@ see "Brina Tallow"
 | `create` | Starts the workflow of the kind `create` with an empty character, at the first step of the plugin |
 | `level-up` | Presses the button of the workflow of the kind `advance` on the sheet |
 | `start <workflow>` | Presses the button of this workflow on the sheet |
-| `goto <step>` | Opens a reached step with the stepper, else presses Next until it is there |
+| `goto <step>` | Opens the step with the stepper |
 | `next`, `back` | The buttons of a step |
 | `finish` | Goes to the last step, presses Finish and waits for the sheet. Open points are a failure that lists them |
-| `select "<entry>"` | Takes a card of the step, such as a class |
+| `select "<entry>"` | Takes a card of the step, such as a class. A selected card is changed first |
 | `choose "<choice>" "<option>"…` | Ends with exactly these options or entries picked. `"More equipment"` is a choice too. Without an option every box is cleared |
 | `confirm "<choice>" "<option>"` | Says yes to the question of this option, for the next line of the choice. A question without it is a failure |
 | `assign "<choice>" "<value>"=<n>…` | Hands out numbers, or sets the values of point buy |
@@ -118,7 +118,8 @@ see "Brina Tallow"
 
 `choose`, `confirm`, `assign`, `dice` and `locked` take `from "<entry>"` after the name of the choice, when two choices have the same name. It
 is the entry under the heading of the choice, `From …`: `choose "Cantrips" from "Magic Initiate" "Light"`.
-`select`, `choose` and `locked` open a collapsed list and the options that are not available yet by themselves.
+`select`, `choose` and `locked` open a collapsed list and the options that are not available yet by themselves. `choose`, `assign`,
+`dice`, `locked` and `gone` open the closed rows of a step, `see`, `type` and `click` do so only when they miss something.
 
 A workflow of the kind `create` starts in the app with the name of the character, the step `app.name`. It is no step of the plugin, and
 `goto app.name` and `--step app.name` open it.

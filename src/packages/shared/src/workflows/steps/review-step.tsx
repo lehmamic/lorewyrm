@@ -10,10 +10,10 @@ import { useLocalize } from '../../rule-engine/use-localize';
 import { KeyValues } from '../summary/key-values';
 import { StepSummary } from '../summary/step-summary';
 import { summaryEntryIds } from '../summary/summary-lines';
-import { useOptionsByStep } from '../summary/use-options-by-step';
 import type { StepProps } from './step-props';
 
-export function ReviewStep({ workflow, steps, step, state, pack, pluginId, sheet, openStep }: StepProps) {
+export function ReviewStep(props: StepProps) {
+  const { workflow, steps, step, state, pack, sheet, openStep, optionsByStep } = props;
   const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();
@@ -23,12 +23,6 @@ export function ReviewStep({ workflow, steps, step, state, pack, pluginId, sheet
   const additionOriginOf = (id: string) => findAddition(id)?.origin;
   const context = { workflow, character, pack, find, localize, measures, additionOriginOf };
   const shownSteps = steps.filter(({ kind }) => kind !== 'review');
-  const optionsByStep = useOptionsByStep(
-    pluginId,
-    workflow.id,
-    shownSteps.map(({ id }) => id),
-    character,
-  );
   useLoadRuleEntries(optionsByStep ? summaryEntryIds(shownSteps, optionsByStep, context) : []);
 
   return (

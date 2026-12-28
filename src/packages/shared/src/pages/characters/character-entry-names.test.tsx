@@ -119,8 +119,8 @@ describe.each(places)('Entry names in the flows of a character %s', (...place) =
 
     await user.click(screen.getByText('Warden', { selector: 'label span' }));
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Choose' }));
-    expect(radio).toBeChecked();
     const chosen = await screen.findByRole('region', { name: 'Warden' });
+    expect(radio).not.toBeInTheDocument();
     expect(name('Warden', chosen)).toBeInTheDocument();
     expect(await within(chosen).findByRole(word, { name: 'Lockwork' })).toBeInTheDocument();
     expect(cardQueries().length).toBeGreaterThan(0);
@@ -228,7 +228,7 @@ describe.each(places)('Entry names in the flows of a character %s', (...place) =
 
     await user.click(screen.getByText('Lampwright'));
 
-    expect(radio).toBeChecked();
+    expect(radio).not.toBeInTheDocument();
     const chosen = await screen.findByRole('region', { name: 'Lampwright' });
     expect(name('Lampwright', chosen)).toBeInTheDocument();
     expect(within(chosen).getByRole(word, { name: 'Warden' })).toHaveAttribute('data-quiet', 'true');

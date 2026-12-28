@@ -4,6 +4,7 @@ import { useId } from 'react';
 import { Checkbox, Heading, HeadingSize } from '@lorewyrm/design-system';
 
 import { ruleShortTextOf } from '../../compendium/short-text';
+import { choicesOfOfferedStep } from '../../features/offered-choices';
 import { PluginText } from '../../links/plugin-text';
 import { textParts } from '../../links/text-part';
 import { useMeasures } from '../../measures/use-measures';
@@ -26,14 +27,14 @@ import { equippedRole } from '../workflow-draft';
 import { EquipmentSection } from './equipment-step.styled';
 import type { StepProps } from './step-props';
 
-export function EquipmentStep({ step, state, options, issues, pack, pluginId, sheet, dispatch }: StepProps) {
+export function EquipmentStep({ workflow, step, state, options, issues, pack, pluginId, sheet, dispatch }: StepProps) {
   const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();
   const headingId = useId();
   const find = useFindEntry(pack);
   const { character } = state;
-  const choices = options.choices ?? [];
+  const choices = choicesOfOfferedStep(workflow, step, options, character, find);
   const offered = useOfferedEntries(pack, step.entries ?? {});
   const offeredIds = offered.items
     .map(({ entry }) => entry.id)

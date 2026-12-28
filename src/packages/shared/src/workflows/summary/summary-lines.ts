@@ -1,5 +1,6 @@
 import type { CharacterDraft, FindEntry, PluginPack, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
+import { choicesOfOfferedStep } from '../../features/offered-choices';
 import { entryPart, joinParts, type TextPart, textPart } from '../../links/text-part';
 import type { Measures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
@@ -8,7 +9,7 @@ import { fixedOwned, type ShownOwnedOption } from '../fixed-owned';
 import { grantedIds } from '../option-contents';
 import { originOfChoice } from '../origin-of-choice';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
-import { choicesOfStep, type StepOptionsState } from '../use-step-options';
+import type { StepOptionsState } from '../use-step-options';
 import { selectionParts } from './selection-text';
 import type { OptionsByStep } from './use-options-by-step';
 
@@ -31,10 +32,7 @@ export type SummaryContext = {
 
 export function shownChoices(step: WorkflowStep, { options, hasFailed }: StepOptionsState, context: SummaryContext) {
   const { workflow, character, find } = context;
-  if (step.kind !== 'choices') {
-    return options.choices ?? [];
-  }
-  return hasFailed && !step.choices ? [] : choicesOfStep(workflow, step, options, character, find);
+  return hasFailed && !step.choices ? [] : choicesOfOfferedStep(workflow, step, options, character, find);
 }
 
 export function choiceLines(step: WorkflowStep, options: StepOptionsState, context: SummaryContext): SummaryLine[] {

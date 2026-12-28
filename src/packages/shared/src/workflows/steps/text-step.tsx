@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 
 import { Field, Heading, HeadingSize } from '@lorewyrm/design-system';
@@ -6,11 +7,16 @@ import type { WorkflowField } from '@lorewyrm/plugin-api';
 import { detailsOf } from '../../details/changed-details';
 import { detailGroups } from '../../details/detail-groups';
 import { DetailInput } from '../../details/detail-input';
+import { choicesOfOfferedStep } from '../../features/offered-choices';
+import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
+import { ChoiceList } from '../choice-list';
 import type { StepProps } from './step-props';
 import { DetailFields, TextFields } from './text-step.styled';
 
-export function TextStep({ step, state, pack, dispatch }: StepProps) {
+export function TextStep({ workflow, step, state, options, issues, pack, pluginId, sheet, dispatch }: StepProps) {
+  const { t } = useLingui();
+  const find = useFindEntry(pack);
   const headingId = useId();
   const localize = useLocalize();
   const details = detailsOf(state.character);
@@ -30,7 +36,7 @@ export function TextStep({ step, state, pack, dispatch }: StepProps) {
   const groupedIds = new Set(sections.flatMap(({ grouped }) => grouped.map(({ id }) => id)));
 
   const inputOf = (field: WorkflowField) => (
-    <Field key={field.id} label={localize(field.label)}>
+    <Field key={field.id} label={localize(field.label)} description={t`Optional`}>
       <DetailInput
         field={{ isLong: field.multiline === true, options: field.options, maxLength: field.maxLength }}
         text={details[field.id] ?? ''}
@@ -41,16 +47,28 @@ export function TextStep({ step, state, pack, dispatch }: StepProps) {
   );
 
   return (
-    <TextFields>
-      {fields.filter(({ id }) => !groupedIds.has(id)).map(inputOf)}
-      {sections.map(({ section, grouped }) => (
-        <DetailFields key={section.id} role="group" aria-labelledby={`${headingId}-${section.id}`}>
-          <Heading level={3} size={HeadingSize.Small} id={`${headingId}-${section.id}`}>
-            {localize(section.label)}
-          </Heading>
-          {grouped.map(inputOf)}
-        </DetailFields>
-      ))}
-    </TextFields>
+    <>
+      <ChoiceList
+        choices={choicesOfOfferedStep(workflow, step, options, state.character, find)}
+        states={options.states}
+        issues={issues}
+        character={state.character}
+        pack={pack}
+        pluginId={pluginId}
+        sheet={sheet}
+        dispatch={dispatch}
+      />
+      <TextFields>
+        {fields.filter(({ id }) => !groupedIds.has(id)).map(inputOf)}
+        {sections.map(({ section, grouped }) => (
+          <DetailFields key={section.id} role="group" aria-labelledby={`${headingId}-${section.id}`}>
+            <Heading level={3} size={HeadingSize.Small} id={`${headingId}-${section.id}`}>
+              {localize(section.label)}
+            </Heading>
+            {grouped.map(inputOf)}
+          </DetailFields>
+        ))}
+      </TextFields>
+    </>
   );
 }

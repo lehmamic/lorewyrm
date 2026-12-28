@@ -1,4 +1,4 @@
-import { Trans } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 
 import type {
@@ -71,6 +71,8 @@ export function ChoiceField({
   ...props
 }: ChoiceFieldProps) {
   const localize = useLocalize();
+  const { t } = useLingui();
+  const optionalId = useId();
   const measures = useMeasures();
   const find = useFindEntry(props.pack);
   const findAddition = useFindAddition();
@@ -82,7 +84,9 @@ export function ChoiceField({
   const label = choice.label ? localize(choice.label) : choice.id;
   const explanation = state?.description ?? (choice.description && measures.text(localize(choice.description)));
   const owned = state?.owned ?? fixedOwned(choice, character, find, localize, (id) => findAddition(id)?.origin);
-  const describedBy = [explanation && explanationId, error && errorId].filter(Boolean).join(' ');
+  const describedBy = [choice.optional && optionalId, explanation && explanationId, error && errorId]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <ChoiceRoot aria-describedby={describedBy || undefined}>
@@ -94,6 +98,7 @@ export function ChoiceField({
           </Trans>
         </ChoiceHint>
       )}
+      {choice.optional && <ChoiceHint id={optionalId}>{t`Optional`}</ChoiceHint>}
       {explanation && (
         <ChoiceExplanation id={explanationId}>
           <PluginText self={owner?.id}>{explanation}</PluginText>

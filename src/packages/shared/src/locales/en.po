@@ -4645,6 +4645,11 @@ msgstr "Open world article"
 msgid "Opponents and allies"
 msgstr "Opponents and allies"
 
+#: src/packages/shared/src/workflows/choices/choice-field.tsx
+#: src/packages/shared/src/workflows/steps/text-step.tsx
+msgid "Optional"
+msgstr "Optional"
+
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Optional, e.g. the name your group gave itself."
 msgstr "Optional, e.g. the name your group gave itself."

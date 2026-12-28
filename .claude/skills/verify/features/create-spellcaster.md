@@ -74,7 +74,7 @@ click in group "Standard array" combobox "Wisdom"
 click option ="15"
 click in group "Standard array" combobox "Charisma"
 click option ="12"
-text group "Standard array" "+2 Acolyte"
+text group "Standard array" "+ 2 Acolyte"
 click button "Next"
 see h2 "Skills"
 text first list "Already yours" /Insight.*Origin: Acolyte/

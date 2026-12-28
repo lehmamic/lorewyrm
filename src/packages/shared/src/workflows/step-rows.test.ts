@@ -102,6 +102,19 @@ describe('stepRows', () => {
     ]);
   });
 
+  it('does not lead to another step for a bonus that is handed out here', () => {
+    const bonus = {
+      key: 'demo:class:mage#bonus',
+      choice: { id: 'bonus', type: 'assign' as const, targets: ['might'], patterns: [[1]] },
+    };
+    const base = { ...languages, bonuses: [bonus] };
+
+    const rows = stepRows({ ...content, choices: [base], offered: [{ ...bonus, step: spells }, tool] });
+
+    expect(rows.entryElsewhere).toEqual([tool]);
+    expect(rows.rows.map(({ choices }) => choices)).toContainEqual([base]);
+  });
+
   it('gives a feature that nothing lists a row at the end', () => {
     const rows = stepRows({ ...content, featureIds: [], choices: [nested] });
 

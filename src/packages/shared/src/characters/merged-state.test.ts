@@ -20,4 +20,11 @@ describe('mergedState', () => {
 
     expect(state?.owned).toEqual([owned('axe', 'Kit'), owned('rope', 'Guild')]);
   });
+
+  it('keeps a suggestion only for a single list', () => {
+    const states = { 'a#one': { suggestion: { selection: { entries: ['axe'] } } } };
+
+    expect(mergedState(members.slice(0, 1), states, choices)?.suggestion).toEqual(states['a#one'].suggestion);
+    expect(mergedState(members, states, choices)?.suggestion).toBeUndefined();
+  });
 });

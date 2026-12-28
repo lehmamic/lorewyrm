@@ -20,7 +20,7 @@ export const ChoiceRoot = styled.fieldset`
   border: 0;
 `;
 
-export const ChoiceLegend = styled.legend<{ $isHidden: boolean }>`
+export const ChoiceLegend = styled.legend<{ $isHidden?: boolean }>`
   padding: 0 0 var(--space-2);
   color: var(--text);
   font-size: var(--font-size-md);

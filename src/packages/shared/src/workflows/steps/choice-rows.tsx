@@ -11,7 +11,9 @@ import { useMeasures } from '../../measures/use-measures';
 import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
+import { askedChoices } from '../bonus-choices';
 import { ChoiceField } from '../choices/choice-field';
+import { tileBonuses } from '../choices/tile-bonus';
 import { EntryDetailsButton } from '../entry-details-button';
 import { choiceError } from '../issues';
 import { rulePreview, RuleText } from '../rule-text';
@@ -94,6 +96,7 @@ function ChoiceRow({ row, openCount, chosen, context }: ChoiceRowProps) {
               open={open}
               state={options.states?.[open.key]}
               error={choiceError(issues, open.key)}
+              bonuses={tileBonuses(open, options.states, issues)}
               character={state.character}
               pack={pack}
               pluginId={pluginId}
@@ -121,9 +124,10 @@ export function ChoiceRows({ rows, ...context }: ChoiceRowsProps) {
     opened: new Set(),
   });
   const openCountOf = ({ choices }: StepRow) =>
-    choices.filter(({ key }) => openIssues.some(({ choice }) => choice === key)).length;
+    askedChoices(choices).filter(({ key }) => openIssues.some(({ choice }) => choice === key)).length;
   const listed = rows.filter(({ featureId, choices }) => choices.length > 0 || (featureId && find(featureId)));
-  const isUnanswered = (row: StepRow) => openCountOf(row) > 0 || row.choices.some((open) => chosenText(open) === '');
+  const isUnanswered = (row: StepRow) =>
+    openCountOf(row) > 0 || askedChoices(row.choices).some((open) => chosenText(open) === '');
   // A row opens by itself once, after that only the player opens and closes it.
   const fresh = listed.filter((row) => isUnanswered(row) && !shown.opened.has(row.id)).map(({ id }) => id);
   if (fresh.length > 0) {
@@ -152,7 +156,7 @@ export function ChoiceRows({ rows, ...context }: ChoiceRowsProps) {
             key={row.id}
             row={row}
             openCount={openCountOf(row)}
-            chosen={row.choices.map(chosenText).filter(Boolean).join(', ')}
+            chosen={askedChoices(row.choices).map(chosenText).filter(Boolean).join(', ')}
             context={context}
           />
         ))}

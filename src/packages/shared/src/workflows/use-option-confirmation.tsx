@@ -22,12 +22,14 @@ export function useOptionConfirmation() {
   const [pending, setPending] = useState<Pending | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const origin = useRef<HTMLElement | null>(null);
+  const surroundings = useRef<HTMLElement | null>(null);
   const hasJustAsked = useRef(false);
 
   const remember = ({ target, currentTarget }: SyntheticEvent) => {
     const control = target instanceof Element ? target.closest<HTMLElement>('button, input') : null;
     if (control && currentTarget.contains(control)) {
       origin.current = control;
+      surroundings.current = control.parentElement?.closest<HTMLElement>('[tabindex]') ?? null;
     }
   };
 
@@ -61,9 +63,11 @@ export function useOptionConfirmation() {
             onCloseAutoFocus={(event) => {
               event.preventDefault();
               const control = origin.current;
-              const target = control?.matches(':disabled')
+              const nearest = control?.matches(':disabled')
                 ? control.parentElement?.querySelector<HTMLElement>('[role="spinbutton"]')
                 : control;
+              // A choice may take its control away, such as the button of a suggestion.
+              const target = nearest?.isConnected ? nearest : surroundings.current;
               target?.focus();
             }}
           >

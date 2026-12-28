@@ -13,7 +13,7 @@ export const PanelNoMatch = styled.div`
   gap: var(--space-2);
 `;
 
-export const PlotCount = styled.span`
+export const PlayedText = styled.span`
   color: var(--muted);
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;

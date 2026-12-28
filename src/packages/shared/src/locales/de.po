@@ -8,8 +8,12 @@ msgstr ""
 "Language: de\n"
 
 #: src/packages/shared/src/articles/article-tree-panel.tsx
-msgid "({played}/{total} played)"
-msgstr "({played}/{total} gespielt)"
+msgid "(played, {played}/{total})"
+msgstr "(gespielt, {played}/{total})"
+
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "(played)"
+msgstr "(gespielt)"
 
 #. placeholder {0}: book.chapters.length
 #: src/packages/shared/src/books/book-shelf.tsx
@@ -4770,6 +4774,7 @@ msgid "Play in one of your worlds."
 msgstr "Spiele in einer deiner Welten."
 
 #: src/packages/shared/src/articles/article-played-control.tsx
+#: src/packages/shared/src/articles/article-tree-panel.tsx
 #: src/packages/shared/src/articles/scene-graph.tsx
 #: src/packages/shared/src/encounters/encounter-builder.tsx
 #: src/packages/shared/src/played/played-mark.tsx

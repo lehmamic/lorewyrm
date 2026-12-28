@@ -3,16 +3,23 @@ import { useLingui } from '@lingui/react/macro';
 import { Plus } from 'lucide-react';
 import { useMemo } from 'react';
 
-import { Button, ButtonVariant, ControlSize, Tree, type TreeNode, VisuallyHidden } from '@lorewyrm/design-system';
+import {
+  Button,
+  ButtonVariant,
+  ControlSize,
+  Tooltip,
+  Tree,
+  type TreeNode,
+  VisuallyHidden,
+} from '@lorewyrm/design-system';
 
 import { HidePlayedSwitch } from '../played/hide-played-switch';
-import { PlayedMark } from '../played/played-mark';
 import { ArticleCategory } from './article-category';
 import { ArticleCategoryIcon } from './article-category-icon';
 import type { ArticleListItem } from './article-list-item';
 import { ArticleStatusDot } from './article-status-dot';
 import { type ArticleTreeEntry, buildArticleTree } from './article-tree';
-import { PanelEmpty, PanelNoMatch, PlotCount } from './article-tree-panel.styled';
+import { PanelEmpty, PanelNoMatch, PlayedText } from './article-tree-panel.styled';
 import { type PlayedCount, playedScenesOf } from './played-scenes';
 
 export type PlayedFilterControl = {
@@ -36,34 +43,37 @@ export type ArticleTreePanelProps = {
   onNew: () => void;
 };
 
-function PlotProgress({ isPlayed, count }: { isPlayed: boolean; count: PlayedCount }) {
+// In parentheses, as extra information stays out of the name of the item.
+function PlayedNote({ isPlayed, count }: { isPlayed: boolean; count: PlayedCount | null }) {
   const { t } = useLingui();
+
+  if (!count?.total) {
+    return isPlayed && <PlayedText>{t`(played)`}</PlayedText>;
+  }
   const { played, total } = count;
+  const scenes = plural(total, { one: `${played} of # scene played`, other: `${played} of # scenes played` });
 
   return (
-    <>
-      {isPlayed && <PlayedMark isCompact />}
-      {total > 0 && (
-        <>
-          {/* In parentheses, as extra information stays out of the name of the item. */}
-          <PlotCount aria-hidden>{isPlayed ? `(${played}/${total})` : t`(${played}/${total} played)`}</PlotCount>
-          <VisuallyHidden>
-            {plural(total, { one: `${played} of # scene played`, other: `${played} of # scenes played` })}
-          </VisuallyHidden>
-        </>
-      )}
-    </>
+    <Tooltip content={scenes}>
+      <span>
+        <PlayedText aria-hidden>{isPlayed ? t`(played, ${played}/${total})` : `(${played}/${total})`}</PlayedText>
+        <VisuallyHidden>
+          {isPlayed && `${t`Played`}, `}
+          {scenes}
+        </VisuallyHidden>
+      </span>
+    </Tooltip>
   );
 }
 
 function trailingOf(entry: ArticleTreeEntry, allArticles: readonly ArticleListItem[]) {
   const isPlot = entry.category === ArticleCategory.Plot;
-  const count = isPlot && entry.isPlayed !== null ? playedScenesOf(allArticles, entry.id) : null;
 
   return (
     <>
-      {count && <PlotProgress isPlayed={entry.isPlayed === true} count={count} />}
-      {!isPlot && entry.isPlayed && <PlayedMark isCompact />}
+      {entry.isPlayed !== null && (
+        <PlayedNote isPlayed={entry.isPlayed} count={isPlot ? playedScenesOf(allArticles, entry.id) : null} />
+      )}
       <ArticleStatusDot status={entry.status} />
     </>
   );

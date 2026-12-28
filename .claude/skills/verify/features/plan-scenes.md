@@ -147,7 +147,7 @@ see text "All scenes of The night ferry are played."
 click in tree "Plan" text ="The night ferry"
 see h2 "The night ferry"
 see in region "Scenes" text "2 of 2 played"
-see in tree "Plan" text "(2/2 played)"
+see in tree "Plan" text "(2/2)"
 unchecked switch ="Played"
 shot plot-suggestion
 click button "Mark plot as played"
@@ -192,7 +192,7 @@ lacks "if the rope breaks"
 mcp get_article {"articleId":"<scene>"}
 lacks "if the rope breaks"
 lacks /"isPlayed": (true|false)/
-refused "Not allowed" mcp set_article_played {"articleId":"<scene>","isPlayed":false}
+refused "Not found" mcp set_article_played {"articleId":"<scene>","isPlayed":false}
 mcp list_assigned_npcs {"articleId":"<scene>"}
 lacks "Ilse Marrow"
 lacks "Tallow"

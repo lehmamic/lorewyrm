@@ -566,13 +566,13 @@ describe('played plots and scenes in the plan', () => {
 
     await user.click(played);
 
-    await waitFor(() => expect(item('Road')).toHaveAccessibleDescription(/^Played/));
+    await waitFor(() => expect(item('Road')).toHaveAccessibleDescription(/^\(played\)/));
     expect(item('Act one')).toHaveAccessibleDescription(/1 of 2 scenes played/);
-    expect(within(item('Act one')).getByText('(1/2 played)')).toBeInTheDocument();
+    expect(within(item('Act one')).getByText('(1/2)')).toBeInTheDocument();
 
     await user.click(screen.getByRole('switch', { name: 'Played' }));
 
-    await waitFor(() => expect(item('Road')).not.toHaveAccessibleDescription(/^Played/));
+    await waitFor(() => expect(item('Road')).not.toHaveAccessibleDescription(/^\(played\)/));
     expect(calls).toEqual([
       { id: 'road', isPlayed: true },
       { id: 'road', isPlayed: false },
@@ -648,6 +648,6 @@ describe('played plots and scenes in the plan', () => {
 
     expect(await screen.findByRole('switch', { name: 'Played' })).toBeChecked();
     expect(screen.queryByRole('button', { name: 'Mark plot as played' })).not.toBeInTheDocument();
-    expect(item('Act one')).toHaveAccessibleDescription(/^Played .*2 of 2 scenes played/);
+    expect(item('Act one')).toHaveAccessibleDescription(/^Played, 2 of 2 scenes played/);
   });
 });

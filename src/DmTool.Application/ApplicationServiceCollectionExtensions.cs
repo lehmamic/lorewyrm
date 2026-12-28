@@ -81,6 +81,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<OpponentNames>();
         services.AddScoped<EncounterEditor>();
         services.AddScoped<PlayedEncounters>();
+        services.AddScoped<PlayedScenes>();
         services.AddScoped<KnownPeople>();
         services.AddScoped<Invitees>();
         services.AddScoped<InvitationAccess>();

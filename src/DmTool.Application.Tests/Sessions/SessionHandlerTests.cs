@@ -1,3 +1,4 @@
+using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns.Queries.ListGuestCampaignsOfWorld;
 using DmTool.Application.Exceptions;
@@ -67,7 +68,7 @@ public sealed class SessionHandlerTests
             _context.Users, _context.Articles, _context.Worlds, _context.OpponentNames, _context.CurrentUser, _context.Policy);
         _notifier = new SessionNotifier(
             _notifications, _context.CurrentUser, _context.Clock, NullLogger<SessionNotifier>.Instance);
-        _editor = new SessionEditor(_sessions, _access, _responses, _notifier, _context.CurrentUser, _context.Clock);
+        _editor = new SessionEditor(_sessions, _access, _responses, _notifier, new PlayedScenes(_context.Articles, _sessions), _context.CurrentUser, _context.Clock);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

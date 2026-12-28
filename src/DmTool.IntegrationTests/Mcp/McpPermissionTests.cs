@@ -151,6 +151,30 @@ public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task OnlyTheGameMasterSeesWhatHasBeenPlayed()
+    {
+        var marked = await _gameMaster.CallToolAsync("set_article_played", new { articleId = _releasedScene });
+        Assert.True(marked.GetProperty("isPlayed").GetBoolean());
+        var overview = await _gameMaster.CallToolAsync("get_campaign_overview", new { campaignId = _campaignId });
+        Assert.True(Scene(overview.GetProperty("articles")).GetProperty("isPlayed").GetBoolean());
+
+        JsonElement[] answers =
+        [
+            await _player.CallToolAsync("get_article", new { articleId = _releasedScene }),
+            Scene((await _player.CallToolAsync("get_campaign_overview", new { campaignId = _campaignId })).GetProperty("articles")),
+            Scene(await _player.CallToolAsync("list_articles", new { campaignId = _campaignId })),
+        ];
+
+        Assert.All(answers, answer => Assert.False(
+            answer.TryGetProperty("isPlayed", out var isPlayed) && isPlayed.ValueKind != JsonValueKind.Null, answer.ToString()));
+        Assert.All(answers, answer => Assert.False(
+            answer.TryGetProperty("playedAt", out var playedAt) && playedAt.ValueKind != JsonValueKind.Null, answer.ToString()));
+
+        JsonElement Scene(JsonElement articles) =>
+            articles.EnumerateArray().Single(article => article.GetProperty("id").GetGuid() == _releasedScene);
+    }
+
+    [Fact]
     public async Task OnlyAnExplicitStatusPublishesAndOlderClientsStillWork()
     {
         var id = await CreateAsync("create_article", new { campaignId = _campaignId, name = "The heist", category = "Plot" });
@@ -197,6 +221,7 @@ public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
             ("get_article", new { articleId = _hiddenNpc }),
             ("get_article", new { articleId = _hiddenWorldArticle }),
             ("set_article_status", new { articleId = _hiddenNpc, status = "Published" }),
+            ("set_article_played", new { articleId = _releasedScene, isPlayed = true }),
             ("get_statblock", new { statblockId = _statblock }),
             ("get_character", new { characterId = _otherCharacter }),
             .. EncounterCalls(),

@@ -27,7 +27,8 @@ internal sealed record ArticleDocument(
     [property: BsonIgnoreIfNull] long? Version = null,
     IReadOnlyList<string>? Aliases = null,
     string? Role = null,
-    IReadOnlyList<ArticleId>? AssignedNpcs = null)
+    IReadOnlyList<ArticleId>? AssignedNpcs = null,
+    Instant? PlayedAt = null)
 {
     public const string CollectionName = "articles";
 
@@ -58,7 +59,8 @@ internal sealed record ArticleDocument(
             article.Version,
             article.Aliases,
             article.Role,
-            article.AssignedNpcs.Value);
+            article.AssignedNpcs.Value,
+            article.Played.Value.PlayedAt);
 
     public static IReadOnlyList<ArticleReferenceDocument> WithFormerNames(IReadOnlyList<ArticleReferenceDocument> references) =>
         ArticleReferenceFields.WithFormerNames(references, reference => reference.Field, Rename);
@@ -92,7 +94,8 @@ internal sealed record ArticleDocument(
             Aliases,
             Role ?? pendingRole,
             RoleSource,
-            AssignedNpcs);
+            AssignedNpcs,
+            PlayedAt);
 
     private static IReadOnlyList<ArticleReferenceDocument> ReferencesOf(Article article)
     {

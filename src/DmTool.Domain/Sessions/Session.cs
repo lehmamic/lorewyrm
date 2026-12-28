@@ -232,6 +232,14 @@ public sealed class Session : Entity<SessionId>, IReferencesEntries
         MoveTo(SessionStatus.Scheduled, _proposals[IndexOfLive(id)].Date, now);
     }
 
+    // Like the page that leads a session: until another scene is entered, the group is in the start scene.
+    public IReadOnlySet<ArticleId> SceneIdsOfPath()
+    {
+        var entered = Run.Value.Path.Select(step => step.SceneId).OfType<ArticleId>().ToHashSet();
+
+        return entered.Count == 0 && Plan.Value.StartSceneId is { } start ? new HashSet<ArticleId> { start } : entered;
+    }
+
     public void MarkPlayed(Instant now)
     {
         EnsureNotDeleted();

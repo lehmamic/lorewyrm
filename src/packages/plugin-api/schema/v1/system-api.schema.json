@@ -276,17 +276,17 @@
         "listForms": { "$ref": "#/$defs/ListForms" }
       }
     },
+    "ImageFile": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*\\.(webp|png|jpg|jpeg)$",
+      "maxLength": 200
+    },
     "EntryImage": {
       "type": "object",
       "additionalProperties": false,
       "required": ["file"],
       "properties": {
-        "file": {
-          "description": "File name in the images folder of the content pack.",
-          "type": "string",
-          "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*\\.(webp|png|jpg|jpeg)$",
-          "maxLength": 200
-        },
+        "file": { "$ref": "#/$defs/ImageFile", "description": "File name in the images folder of the content pack." },
         "alt": { "$ref": "#/$defs/LocalizedText" },
         "credit": { "type": "string", "minLength": 1, "maxLength": 200 }
       }
@@ -346,6 +346,10 @@
           "description": "When the book was published, as YYYY-MM or YYYY-MM-DD. When two books define an entry differently, the newest wins. Without a date a book counts as the oldest.",
           "type": "string",
           "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?$"
+        },
+        "cover": {
+          "$ref": "#/$defs/ImageFile",
+          "description": "The cover picture of the source, a file in the images folder, best portrait 3:4. Only who may read the source sees it. Since API 1.41."
         }
       }
     },

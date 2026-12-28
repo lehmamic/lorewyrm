@@ -440,6 +440,16 @@ the options of a choice, adding an item, the compendium and every picker. API `1
 
 `entrySections(items, { entryOf, types, views, compareNames })` computes the sections as the app does.
 
+## Covers of sources
+
+Since API `1.41` a source in the manifest of a content pack takes a `cover`, the name of a picture in `images/`:
+
+```json
+{ "id": "almanac", "kind": "book", "name": { "en": "Almanac", "de": "Almanach" }, "license": "proprietary", "cover": "almanac.png" }
+```
+
+The app shows it in the compendium, only to who may read the source. Portrait 3:4 is recommended, at most 2 MB.
+
 ## Packs and the order of the inventory
 
 An entry that names `contents` (API 1.36) holds other entries, such as a pack of gear. The player sees the button "Unpack" at it.
@@ -958,6 +968,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.40.x` describes API `1.40`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.41.x` describes API `1.41`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

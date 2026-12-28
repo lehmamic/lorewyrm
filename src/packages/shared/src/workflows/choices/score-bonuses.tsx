@@ -130,7 +130,7 @@ export function useScoreBonuses(context: ScoreBonusContext): ScoreBonuses {
   const maxOf = (target: string) => pack.values?.[target]?.max;
 
   const fitsOn = (key: string, target: string, amount: number) =>
-    staysWithin({ character, pack, bonuses, find }, target, baseScore(base, character, target), { key, amount });
+    staysWithin({ character, pack, bonuses }, target, baseScore(base, character, target), { key, amount });
 
   const originOf = (key: string) => {
     const owner = originOfChoice(key, find);

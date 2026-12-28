@@ -45,19 +45,18 @@ type ScoreContext = {
   character: CharacterDraft;
   pack: PluginPack;
   bonuses: readonly BonusChoice[];
-  find: FindEntry;
 };
 
-// Whether the target stays within its maximum with the amount in the place of what the bonus gives it now.
+// Whether the bonuses on the tiles keep a target within its maximum. A later choice may lift it further, only the plugin knows.
 export function staysWithin(
-  { character, pack, bonuses, find }: ScoreContext,
+  { character, pack, bonuses }: ScoreContext,
   target: string,
   base: number | undefined,
   { key, amount }: { key: string; amount: number },
 ): boolean {
   const max = pack.values?.[target]?.max;
-  const others = gainsOn(target, character, bonuses, find).filter((gain) => gain.key !== key);
-  return max === undefined || (base ?? 0) + sum(others.map((gain) => gain.amount)) + amount <= max;
+  const others = bonuses.filter((bonus) => bonus.key !== key).map((bonus) => amountOn(character, bonus.key, target));
+  return max === undefined || (base ?? 0) + sum(others) + amount <= max;
 }
 
 // A bonus on the tiles that a raised base would push past the maximum is taken back.

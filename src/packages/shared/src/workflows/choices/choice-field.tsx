@@ -86,7 +86,7 @@ export function ChoiceField({
   const explanation = state?.description ?? (choice.description && measures.text(localize(choice.description)));
   const owned = state?.owned ?? fixedOwned(choice, character, find, localize, (id) => findAddition(id)?.origin);
   const dispatch: typeof save = (action) => {
-    const context = { character, pack: props.pack, bonuses, find };
+    const context = { character, pack: props.pack, bonuses };
     [action, ...takenBack(action, { key, choice }, context)].forEach(save);
   };
   const describedBy = [explanation && explanationId, error && errorId].filter(Boolean).join(' ');

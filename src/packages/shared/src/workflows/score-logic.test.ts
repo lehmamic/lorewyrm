@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CharacterDraft, Choice, Entry, FindEntry, OpenChoice, PluginPack } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, Choice, Entry, OpenChoice, PluginPack } from '@lorewyrm/plugin-api';
 
 import { handOutNumber, onlyAssign } from './assign-numbers';
 import { bonusesByBase, offersBonus } from './bonus-choices';
@@ -152,7 +152,6 @@ describe('the maximum of a value with a bonus', () => {
   });
   const [sage, guard] = [gift('sage'), gift('guard')];
   const pack: PluginPack = { entries: [], values: { might: { label: { en: 'Might' }, max: 12 } } };
-  const find: FindEntry = (id) => ({ id, type: 'origin', name: { en: id }, choices: [sage.choice] });
   const character: CharacterDraft = {
     systemId: 'demo',
     level: 1,
@@ -164,7 +163,7 @@ describe('the maximum of a value with a bonus', () => {
     const assign = { might, wits: 12 };
     return { type: 'choose', key: dice.key, selection: { rolls: [might, 12], assign }, values: assign };
   };
-  const context = { character, pack, bonuses: [sage, guard], find };
+  const context = { character, pack, bonuses: [sage, guard] };
 
   it('takes back only what dice in their order push past it', () => {
     expect(takenBack(rolled(9), dice, context)).toEqual([]);
@@ -180,10 +179,10 @@ describe('the maximum of a value with a bonus', () => {
     expect(takenBack(rolled(11), dice, { ...context, character: { ...character, choices } })).toEqual([]);
   });
 
-  it('counts a bonus that is not on the tiles', () => {
+  it('leaves a choice that is not on the tiles to the plugin, it may lift the value further', () => {
     const onTiles = { ...context, bonuses: [sage] };
 
-    expect(staysWithin(onTiles, 'might', 9, { key: sage.key, amount: 2 })).toBe(true);
-    expect(staysWithin(onTiles, 'might', 10, { key: sage.key, amount: 2 })).toBe(false);
+    expect(staysWithin(onTiles, 'might', 10, { key: sage.key, amount: 2 })).toBe(true);
+    expect(staysWithin(onTiles, 'might', 11, { key: sage.key, amount: 2 })).toBe(false);
   });
 });

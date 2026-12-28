@@ -3,7 +3,7 @@ import { styled } from 'next-yak';
 export const RelationNames = styled.ul`
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;

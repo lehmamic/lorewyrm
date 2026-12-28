@@ -67,13 +67,13 @@ see in main text "14 entries"
 see columnheader "Crafts"
 text row /Honey Light/ "Grafter, Beekeeper"
 shot list-column
-click combobox "Crafts"
+click button "Crafts"
 click option /^Beekeeper/
 see in main text "2 entries"
 see link "Honey Light"
 reload
 see in main text "2 entries"
-click combobox "Crafts"
+click button "Crafts"
 click option /^Grafter/
 see in main text "14 entries"
 see link "Honey Light"
@@ -100,7 +100,7 @@ see in list "Crafts" link "Beekeeper"
 shot popover
 ```
 
-- **A phone and German.**
+- **A phone, dark and German.**
 
 ```steps gm
 size 390 844
@@ -114,6 +114,13 @@ unscrolled main
 shot list-phone
 size 1440 900
 goto /settings/appearance
+click radio "Dark"
+settle
+goto /campaigns/<orchard>/compendium/entries/glass-orchard%3Aspell%3Ahoney-light
+see in main in list "Crafts" link "Grafter"
+shot charm-dark
+goto /settings/appearance
+click radio "Light"
 click combobox "Language"
 click option "Deutsch"
 see h1 "Einstellungen"
@@ -166,7 +173,7 @@ shot craft-unlocked
 ```steps player
 signin
 goto /compendium/entries/glass-orchard%3Acraft%3Agrafter?system=glass-orchard
-see in main in list "Paths" link "Espalier"
+see in main in list "Paths" button "Espalier"
 gone text "Moon Graft"
 click in main link "Show all 14: Charms"
 url "system=glass-orchard"

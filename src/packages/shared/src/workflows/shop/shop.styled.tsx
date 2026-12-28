@@ -66,6 +66,7 @@ export const ShopToggle = styled.button`
 
 export const ShopMoney = styled.span<{ $isShort: boolean }>`
   margin-left: auto;
+  padding-block: var(--space-1);
   color: ${({ $isShort }) => ($isShort ? 'var(--danger)' : 'var(--text-2)')};
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;

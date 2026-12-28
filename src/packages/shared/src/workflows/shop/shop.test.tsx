@@ -220,7 +220,7 @@ describe('shopping in an equipment step', () => {
     const shown = renderShop({ character: drover([bought('gear:rope', 2), bought('gear:torch', 1)]) });
     await toggle();
 
-    await shown.user.click(boughtList().getByRole('button', { name: 'Give back one of Rope' }));
+    await shown.user.click(boughtList().getByRole('button', { name: 'Give back 1 of Rope' }));
     expect(await toggle()).toHaveAccessibleDescription('127 MK 8 kn of 130 MK left');
     expect(boughtList().getByRole('button', { name: 'Give back Rope' })).toHaveFocus();
 
@@ -248,7 +248,7 @@ describe('shopping in an equipment step', () => {
     expect(shown.complete).not.toHaveBeenCalled();
 
     await shown.user.click(button('Back'));
-    await shown.user.click(boughtList().getByRole('button', { name: 'Give back one of Hand loom' }));
+    await shown.user.click(boughtList().getByRole('button', { name: 'Give back 1 of Hand loom' }));
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
     await shown.user.click(button('Next'));
     await shown.user.click(button('Finish'));

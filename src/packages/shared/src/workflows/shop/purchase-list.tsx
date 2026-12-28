@@ -56,7 +56,7 @@ export function PurchaseList({ items, onGiveBack }: PurchaseListProps) {
                       size={ControlSize.Small}
                       iconStart={<Minus aria-hidden />}
                       data-give-back={index}
-                      aria-label={step > 1 ? t`Give back ${step} of ${name}` : t`Give back one of ${name}`}
+                      aria-label={t`Give back ${step} of ${name}`}
                       onClick={() => onGiveBack(item, index, quantity - step)}
                     >
                       {step}

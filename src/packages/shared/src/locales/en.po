@@ -2944,10 +2944,6 @@ msgstr "Give back {name}"
 msgid "Give back {step} of {name}"
 msgstr "Give back {step} of {name}"
 
-#: src/packages/shared/src/workflows/shop/purchase-list.tsx
-msgid "Give back one of {name}"
-msgstr "Give back one of {name}"
-
 #: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "Give one back"
 msgstr "Give one back"

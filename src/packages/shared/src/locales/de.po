@@ -2944,10 +2944,6 @@ msgstr "{name} zurückgeben"
 msgid "Give back {step} of {name}"
 msgstr "{step} von {name} zurückgeben"
 
-#: src/packages/shared/src/workflows/shop/purchase-list.tsx
-msgid "Give back one of {name}"
-msgstr "Einmal {name} zurückgeben"
-
 #: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "Give one back"
 msgstr "Eine zurückgeben"

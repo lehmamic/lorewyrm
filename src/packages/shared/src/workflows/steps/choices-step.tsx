@@ -11,7 +11,7 @@ import { ChoiceRows } from './choice-rows';
 import type { StepProps } from './step-props';
 
 export function ChoicesStep(props: StepProps) {
-  const { workflow, steps, step, state, options, issues, pack, pluginId, sheet, openStep, dispatch } = props;
+  const { workflow, steps, step, state, options, issues, offered, pack, pluginId, sheet, openStep, dispatch } = props;
   const { t } = useLingui();
   const find = useFindEntry(pack);
   const choices = choicesOfStep(workflow, step, options, state.character, find);
@@ -23,6 +23,7 @@ export function ChoicesStep(props: StepProps) {
   const looseList = (
     <ChoiceList
       choices={loose}
+      offered={offered}
       states={options.states}
       issues={issues}
       character={state.character}

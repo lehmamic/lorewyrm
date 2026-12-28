@@ -2,12 +2,14 @@ import type { CharacterDraft, ChoiceSelection, FindEntry, WorkflowStep } from '@
 
 import { featureOf } from '../features/chosen-lists';
 import type { OfferedChoice } from '../features/offered-choices';
-import { askedChoices, type ShownChoice } from './bonus-choices';
+import { askedChoices, type ShownChoice, withJoinedLists } from './bonus-choices';
 
 export type StepRow = {
   // The entry of the feature, or the key of a choice without a feature.
   id: string;
   featureId: string | null;
+  // Of an entry the character has itself, whose rule stands where it was chosen.
+  isSource?: boolean;
   choices: readonly ShownChoice[];
   // Choices of the feature that another step asks.
   elsewhere: readonly OfferedChoice[];
@@ -25,6 +27,7 @@ type StepContent = {
   choices: readonly ShownChoice[];
   entryId: string | null;
   featureIds: readonly string[];
+  hasGains?: boolean;
   offered: readonly OfferedChoice[];
   character: CharacterDraft;
   find: FindEntry;
@@ -34,16 +37,18 @@ function picks(selection: ChoiceSelection | undefined, entryId: string, find: Fi
   return (selection?.entries ?? []).some((id) => (find(id)?.id ?? id) === entryId);
 }
 
-export function stepRows({ step, choices, entryId, featureIds, offered, character, find }: StepContent): StepRows {
+export function stepRows(content: StepContent): StepRows {
+  const { step, choices, entryId, featureIds, hasGains, offered, character, find } = content;
   const canonical = (id: string) => find(id)?.id ?? id;
   const asked = new Set(askedChoices(choices).map(({ key }) => key));
-  const known = [...offered, ...choices.map((open) => ({ ...open, step }))];
+  const known = [...offered, ...askedChoices(choices).map((open) => ({ ...open, step }))];
   const elsewhere = offered.filter((open) => open.step.id !== step.id && !asked.has(open.key));
   const elsewhereOf = (featureId: string) => elsewhere.filter((open) => featureOf(open, known, find) === featureId);
   const direct = new Set(character.entries.map(({ id }) => canonical(id)));
   const rowOf = (featureId: string, own: readonly ShownChoice[]): StepRow => ({
     id: featureId,
     featureId,
+    ...(step.kind === 'choices' && direct.has(featureId) && { isSource: true }),
     choices: own,
     elsewhere: elsewhereOf(featureId),
   });
@@ -52,9 +57,13 @@ export function stepRows({ step, choices, entryId, featureIds, offered, characte
   const before: StepRow[] = [];
   const after: StepRow[] = [];
   const loose: ShownChoice[] = [];
-  for (const open of choices) {
+  const shown = step.kind === 'choices' ? withJoinedLists(choices, step) : choices;
+  const sources = askedChoices(choices).flatMap((open) => featureOf({ ...open, step }, known, find) ?? []);
+  // With several sources each gets a block, also one that names no feature.
+  const hasSourceRows = step.kind === 'choices' && !hasGains && new Set(sources).size > 1;
+  for (const open of shown) {
     const featureId = featureOf({ ...open, step }, known, find);
-    if (featureId !== null && !direct.has(featureId)) {
+    if (featureId !== null && (!direct.has(featureId) || hasSourceRows)) {
       ofFeature.set(featureId, [...(ofFeature.get(featureId) ?? []), open]);
     } else if (step.kind !== 'select-entry') {
       loose.push(open);
@@ -86,7 +95,7 @@ export function stepRows({ step, choices, entryId, featureIds, offered, characte
   return {
     rows,
     loose,
-    startsLoose: loose.length > 0 && loose[0] === choices[0],
+    startsLoose: loose.length > 0 && loose[0]!.key === choices[0]?.key,
     entryElsewhere: entryId === null ? [] : elsewhereOf(canonical(entryId)),
   };
 }

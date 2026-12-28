@@ -34,5 +34,6 @@ export function useStepRows(props: StepProps, choices: readonly OpenChoice[], en
   useLoadRuleEntries(featureIds);
 
   const shown = withBonuses(choices, (targets) => hasScoreCards(pack, targets));
-  return stepRows({ step, choices: shown, entryId, featureIds, offered, character, find });
+  const hasGains = (options.gains?.length ?? 0) > 0;
+  return stepRows({ step, choices: shown, entryId, featureIds, hasGains, offered, character, find });
 }

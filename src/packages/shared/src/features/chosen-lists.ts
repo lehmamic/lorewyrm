@@ -6,6 +6,7 @@ import {
   chosenOptions,
   type FindEntry,
   type LocalizedText,
+  type OpenChoice,
   type SheetRest,
 } from '@lorewyrm/plugin-api';
 
@@ -94,7 +95,7 @@ function offerOf({ options, from }: PickDefinition): string {
   ]);
 }
 
-function listIds(offered: readonly OfferedChoice[]): string[] {
+function listIds(offered: readonly OpenChoice[]): string[] {
   const idOfOffer = new Map<string, string>();
   const used = new Set<string>();
   return offered.map(({ key, choice }) => {
@@ -108,6 +109,17 @@ function listIds(offered: readonly OfferedChoice[]): string[] {
     idOfOffer.set(offer, id);
     return id;
   });
+}
+
+// The choices that offer one list, in the order they are asked.
+export function joinedByList<T extends OpenChoice>(choices: readonly T[]): T[][] {
+  const grouped = new Map<string, T[]>();
+  const ids = listIds(choices);
+  for (const [index, open] of choices.entries()) {
+    const id = ids[index]!;
+    grouped.set(id, [...(grouped.get(id) ?? []), open]);
+  }
+  return [...grouped.values()];
 }
 
 export function chosenLists(

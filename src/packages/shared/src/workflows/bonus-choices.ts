@@ -5,7 +5,11 @@ import {
   type FindEntry,
   type OpenChoice,
   openChoices,
+  type WorkflowStep,
 } from '@lorewyrm/plugin-api';
+
+import { joinedByList, type PickMember } from '../features/chosen-lists';
+import { joinedPick } from '../features/list-selection';
 
 type AssignChoice = Extract<Choice, { type: 'assign' }>;
 
@@ -52,7 +56,19 @@ export function bonusesByBase(
 }
 
 // A choice as a step shows it, with the bonuses that stand on its tiles.
-export type ShownChoice = OpenChoice & { bonuses?: readonly BonusChoice[] };
+export type ShownChoice = OpenChoice & {
+  bonuses?: readonly BonusChoice[];
+  // Of a joined list, the field has the key of the first one.
+  members?: readonly PickMember[];
+};
+
+export function withJoinedLists(choices: readonly ShownChoice[], step: WorkflowStep): ShownChoice[] {
+  return joinedByList(choices).map((group) => {
+    const [first] = group;
+    const members = group.flatMap(({ key, choice }) => (choice.type === 'pick' ? [{ key, choice, step }] : []));
+    return members.length > 1 ? { key: first!.key, choice: joinedPick(members), members } : first!;
+  });
+}
 
 export function withBonuses(
   choices: readonly OpenChoice[],
@@ -69,7 +85,7 @@ export function withBonuses(
 }
 
 export function askedChoices(choices: readonly ShownChoice[]): OpenChoice[] {
-  return choices.flatMap((open) => [open, ...(open.bonuses ?? [])]);
+  return choices.flatMap((open) => [...(open.members ?? [open]), ...(open.bonuses ?? [])]);
 }
 
 export function offersBonus(

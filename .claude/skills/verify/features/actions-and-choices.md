@@ -36,7 +36,7 @@ actions.
 - The page of a character: the section of the actions, and the tab `Features` with a pencil on every choice that can change.
 - After a rest, the notice below the rests: `Change` or `Keep`.
 - Command bar on the page of a character: `Change <name of the choice>`.
-- The side panel of a character during a running session, without anything to change.
+- The side panel of a character during a running session.
 - `Actions for <name>`, then `Print character sheet`.
 
 ## Driving it with verify.ts
@@ -841,7 +841,7 @@ gone button /^Change (Drilled tools|Bell calls|Oath|Watchword)$/
 refused "not found" graphql mutation { changeCharacterChoice(input: { id: "<wren>", key: "create#watchword", selection: "{\"options\":[\"steady\"]}" }) { errors { ... on Error { message } } } }
 ```
 
-- **In the side panel** of a running session the actions and filters are there, without anything to change.
+- **In the side panel** of a running session the actions, filters and uses work like on the page.
 
 ```steps gm
 mcp create_session {"campaignId":"<watch>","title":"Smoke over the moat"}
@@ -875,11 +875,13 @@ see in complementary "Tool: Details" rowheader "Riposte"
 gone in complementary "Tool: Details" rowheader "Fire hook"
 click in complementary "Tool: Details" radio "Limited use"
 see in complementary "Tool: Details" first group "Breath: 2 of 3 left · Breather"
-gone in complementary "Tool: Details" checkbox /^Breath: use/
-gone in complementary "Tool: Details" button "Use one"
+click in complementary "Tool: Details" first checkbox "Breath: use 1"
+see in complementary "Tool: Details" first group "Breath: 3 of 3 left · Breather"
+click in complementary "Tool: Details" first checkbox "Breath: use 1"
+see in complementary "Tool: Details" first group "Breath: 2 of 3 left · Breather"
+settle
 click in complementary "Tool: Details" tab "Features"
 see in complementary "Tool: Details" listitem "Practised hands"
-gone button /^Change (Drilled tools|Bell calls|Oath|Watchword)$/
 shot side-panel
 click in complementary "Tool: Details" button ="Close"
 ```

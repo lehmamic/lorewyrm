@@ -20,7 +20,7 @@ names the groups. Notes that were stored before stand in the first one.
 
 - The page of a character: the tab with the notes, with a pencil at a filled group and `+ Add` at an empty one.
 - Command bar on the page of a character: `Change <name of the group>`.
-- The side panel of a character during a running session, without anything to change.
+- The side panel of a character during a running session.
 - D&D 5.5e has a single notes field in the tab `Notes`, with the pencil at its heading (`character-pictures`).
 
 ## Driving it with verify.ts
@@ -356,7 +356,7 @@ see h1 "Settings"
 click radio "Dark"
 ```
 
-- **A reader.** In the side panel of a running session only the filled groups stand, without pencil or "Add".
+- **The side panel** of a running session changes the notes too. A text that is not saved yet is still there after the panel was closed.
 
 ```steps gm
 mcp create_session {"campaignId":"<watch>","title":"Night at the reeds"}
@@ -373,10 +373,26 @@ click in list "Fighters of Wilhelmina" link /^Wilhelmina/
 click in complementary "Tool: Details" tab "Jottings"
 text in complementary "Tool: Details" region "Debtors" "The miller paid half."
 see in complementary "Tool: Details" region "Omens"
-gone in complementary "Tool: Details" region "Salt routes"
-gone in complementary "Tool: Details" button /^(Change|Add) /
 unscrolled in complementary "Tool: Details" region "Omens"
-shot reader-side-panel
+click in complementary "Tool: Details" button "Add Salt routes"
+fill in complementary "Tool: Details" textbox "Salt routes" "Low water at dusk"
+click in complementary "Tool: Details" button ="Close"
+gone complementary "Tool: Details"
+click in list "Fighters of Wilhelmina" link /^Wilhelmina/
+text in complementary "Tool: Details" textbox "Salt routes" "Low water at dusk"
+shot side-panel-kept
+click in complementary "Tool: Details" button ="Save"
+text in complementary "Tool: Details" region "Salt routes" "Low water at dusk"
+settle
+reload
+click in complementary "Tool: Details" tab "Jottings"
+text in complementary "Tool: Details" region "Salt routes" "Low water at dusk"
+shot side-panel
+click in complementary "Tool: Details" button "Change Salt routes"
+fill in complementary "Tool: Details" textbox "Salt routes" ""
+click in complementary "Tool: Details" button ="Save"
+see in complementary "Tool: Details" button "Add Salt routes"
+settle
 click in complementary "Tool: Details" button ="Close"
 ```
 
@@ -401,7 +417,7 @@ shot retired
 
 - The editor is a Markdown field without a value: read it with `text`, not `value`.
 - The limit of all notes together counts the stored characters, six for each outside plain ASCII, so the journey fills `é`.
-- On the server whoever may read a character may also edit it, so a reader is shown the side panel of a running session.
+- On the server whoever may read a character may also edit it, so only a retired character shows the sheet of a reader.
 - `salt-ledger` has no print layout. Its print view shows the plain notes once and no group.
 - Not driven: a character that is retired while a group is open and a failed save (component tests), a plugin that drops a group by a new
   version and its migration (server tests).

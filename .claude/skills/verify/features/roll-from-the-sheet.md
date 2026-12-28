@@ -17,7 +17,7 @@ says the rule system. A value without one stays text.
 ## How to get to it (user POV)
 
 - `My characters`, then the name of a character whose rule system names rolls for its values. In a campaign: `Characters`, then the name.
-- The side panel of a fighter and the side tools show the same sheet without anything to change.
+- The side panel of a fighter and the side tools show the same sheet.
 
 ## Driving it with verify.ts
 

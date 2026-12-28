@@ -1,12 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
 import { MousePointerClick } from 'lucide-react';
+import { useState } from 'react';
 
 import { EmptyState, ToolPanelBody } from '@lorewyrm/design-system';
 
 import { ArticlePeek } from '../../articles/article-peek';
 import { CharacterPeek } from '../../characters/character-peek';
 import { CompendiumPeek } from '../../compendium/compendium-peek';
-import { parseEntryRefKey } from '../../links/entry-ref';
+import { KeptView } from '../../kept-view/kept-view';
+import { type EntryRef, parseEntryRefKey } from '../../links/entry-ref';
 import { LinkKind } from '../../links/link-kind';
 import { PeekBoundary } from '../../links/peek-boundary';
 import { StatblockPeek } from '../../statblocks/statblock-peek';
@@ -42,28 +44,54 @@ function NothingChosen() {
   );
 }
 
+function EntryDetails({
+  entry,
+  reference,
+  campaignId,
+}: {
+  entry: string;
+  reference: EntryRef;
+  campaignId: string | null;
+}) {
+  const { state } = useSideTools();
+  const Body = bodies[reference.kind];
+
+  return (
+    <ScopedDetails opened={state.detailsScopes[entry]} campaignId={campaignId}>
+      {(scopeId) => (
+        <PeekBoundary>
+          <Body id={reference.id} campaignId={scopeId} />
+        </PeekBoundary>
+      )}
+    </ScopedDetails>
+  );
+}
+
 export function DetailsTool({ entry, campaignId }: SideToolContentProps) {
   const { state, open, leave } = useSideTools();
   const history = state.histories[SideToolId.Details];
   const reference = entry ? parseEntryRefKey(entry) : null;
-  const Body = reference && bodies[reference.kind];
+  const isSheet = reference?.kind === LinkKind.Character;
+  const [sheets, setSheets] = useState<readonly { entry: string; reference: EntryRef }[]>([]);
   const stepTo = (target: string | null) =>
     target === null ? null : () => open({ toolId: SideToolId.Details, entry: target });
+
+  if (entry && isSheet && !sheets.some((sheet) => sheet.entry === entry)) {
+    setSheets([...sheets, { entry, reference }]);
+  }
 
   return (
     <SideToolFrameContext
       value={{ goBack: stepTo(previousEntry(history)), goForward: stepTo(nextEntry(history)), onLeave: leave }}
     >
-      {entry && Body ? (
-        <ScopedDetails key={entry} opened={state.detailsScopes[entry]} campaignId={campaignId}>
-          {(scopeId) => (
-            <PeekBoundary>
-              <Body id={reference.id} campaignId={scopeId} />
-            </PeekBoundary>
-          )}
-        </ScopedDetails>
-      ) : (
-        <NothingChosen />
+      {sheets.map((sheet) => (
+        <KeptView key={sheet.entry} isShown={sheet.entry === entry}>
+          <EntryDetails {...sheet} campaignId={campaignId} />
+        </KeptView>
+      ))}
+      {!reference && <NothingChosen />}
+      {entry && reference && !isSheet && (
+        <EntryDetails key={entry} entry={entry} reference={reference} campaignId={campaignId} />
       )}
     </SideToolFrameContext>
   );

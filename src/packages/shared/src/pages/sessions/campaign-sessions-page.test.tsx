@@ -94,7 +94,7 @@ describe('CampaignSessionsPage', () => {
     await user.click(screen.getByRole('button', { name: 'Details' }));
     await screen.findByText('Nothing chosen yet');
     await user.click(screen.getByRole('button', { name: 'Close' }));
-    await waitFor(() => expect(screen.queryByText('Nothing chosen yet')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Nothing chosen yet')).not.toBeVisible());
 
     expect(pageLoads(fetchGraphQL)).toBe(before);
     expect(before).toBeGreaterThan(0);

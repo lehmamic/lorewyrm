@@ -156,8 +156,8 @@ aria main                                           shot overview
 For whole pages and the network: `page <path>` opens a page and checks heading, errors and every width, `paper` checks a print view,
 `offline` and `online` cut the connection of the window and give it back.
 
-An element is `[in <role> <name>]… [first|last] <role> [<name>]`. A role is an ARIA role, `h1` to `h6`, or `text`. A name is
-`"part of the name"`, `="the exact name"` or `/a regular expression/`. Find them with `aria`.
+An element is `[in <role> <name>]… [first|last] <role> [<name>]`. A role is an ARIA role, `h1` to `h6`, or `text`, which finds only
+what can be seen. A name is `"part of the name"`, `="the exact name"` or `/a regular expression/`. Find them with `aria`.
 
 To debug: `info` says where you are, `network` and `console` print what happened since you last asked (call `network` before and after a
 click), `eval` reads a value, `trace start` and `trace stop <name>` record everything with timing. `logs server` shows the server, and `traces` what it

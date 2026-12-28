@@ -484,7 +484,7 @@ describe('SessionRunPage, scene', () => {
       const panel = await findDetails(name);
       expect(router.state.location.pathname).toBe(path);
       await user.keyboard('{Escape}');
-      await waitFor(() => expect(panel).not.toBeInTheDocument());
+      await waitFor(() => expect(panel).not.toBeVisible());
     }
     expect(note).toBeInTheDocument();
     expect(note).toHaveValue('Not saved yet');

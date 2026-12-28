@@ -5,6 +5,7 @@ using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Encounters;
 using DmTool.Application.Exceptions;
 using DmTool.Application.Sessions;
+using DmTool.Application.Sessions.Commands.AddSessionFighters;
 using DmTool.Application.Sessions.Commands.ChangeSessionFight;
 using DmTool.Application.Sessions.Commands.ChangeSessionNotes;
 using DmTool.Application.Sessions.Commands.ChangeSessionPath;
@@ -286,6 +287,143 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         var shown = await new EncounterResponses(_context.Characters, _context.Articles, _sessions, _context.OpponentNames)
             .CreateAsync(chosen, _campaign, Token);
         Assert.Equal([("Mira", true), ("Tom", false)], shown.Party.Select(character => (character.Name, character.TakesPart)));
+    }
+
+    [Fact]
+    public async Task TheSelectionDecidesOverTheChosenPartyForThisFightOnly()
+    {
+        var mira = Add(CharacterFactory.InCampaign(_campaign.Id, "Mira"));
+        var encounter = Ambush();
+        encounter.ChangeParticipants([mira.Id], WorldFactory.CreatedAt);
+        await _encounters.UpdateAsync(encounter, Token);
+        var tom = Add(CharacterFactory.InCampaign(_campaign.Id, "Tom"));
+        Add(CharacterFactory.InCampaign(_campaign.Id, "Ida"));
+
+        await StartAsync(encounter.Id, Selection(characters: [new(tom.Id, true)]));
+        Assert.Equal(["Mira", "Tom"], PartyNames(encounter.Id).Order());
+
+        await EndAsync(encounter.Id);
+        var version = Stored(encounter).Version;
+        await StartAsync(encounter.Id, Selection(characters: [new(tom.Id, true), new(mira.Id, false)]));
+        Assert.Equal(["Tom"], PartyNames(encounter.Id));
+        Assert.Equal((version, mira.Id), (Stored(encounter).Version, Assert.Single(Stored(encounter).ParticipantIds!)));
+    }
+
+    [Fact]
+    public async Task TheSelectionChangesQuantitiesLeavesOutAndAdds()
+    {
+        var toads = CombatantSource.OfEntry(CompendiumEntryId.From(CaveToad));
+        var vex = Npc("Vex", null);
+        var ulm = Npc("Ulm", null);
+        var encounter = Ambush(
+            Row("Cave Toad", toads, 2), Row("Vex", CombatantSource.OfNpc(vex.Id)), Row("Ulm", CombatantSource.OfNpc(ulm.Id)));
+
+        var started = await StartAsync(encounter.Id, Selection(
+            combatants: [new(encounter.Combatants[0].Id, 1), new(encounter.Combatants[1].Id, 0)],
+            added: [Toads(2) with { Id = encounter.Combatants[0].Id }, Person(ulm)]));
+
+        Assert.Equal(
+            [("Cave Toad", 1, CaveToad, null), ("Ulm", 1, null, ulm.Id.Value), ("Cave Toad", 2, CaveToad, null), ("Cave Toad", 3, CaveToad, null)],
+            Assert.Single(started.Run!.Fights).Fighters.Select(fighter =>
+                (fighter.Name, fighter.Number, fighter.EntryId, fighter.NpcId)));
+        Assert.Equal([2, 1, 1], Stored(encounter).Combatants.Select(combatant => combatant.Quantity));
+    }
+
+    [Fact]
+    public async Task AChoiceForSomebodyWhoIsGoneIsIgnored()
+    {
+        var mira = Add(CharacterFactory.InCampaign(_campaign.Id, "Mira"));
+        mira.Delete(WorldFactory.CreatedAt);
+        var encounter = Ambush();
+
+        await StartAsync(encounter.Id, Selection(
+            characters: [new(mira.Id, true), new(CharacterId.New(), true)], combatants: [new(CombatantId.New(), 7)]));
+
+        Assert.Equal(["Cave Toad", "Cave Toad"], Fight.Fighters.Select(fighter => fighter.Name));
+    }
+
+    [Fact]
+    public async Task ASelectionIsRefusedWhileTheFightRunsOrWhenItIsNotUsable()
+    {
+        var encounter = Ambush();
+        await Assert.ThrowsAsync<DomainException>(() =>
+            StartAsync(encounter.Id, Selection(combatants: [new(encounter.Combatants[0].Id, Combatant.MaxQuantity + 1)])));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() =>
+            StartAsync(encounter.Id, Selection(added: [Person(_context.Articles.Seed(ArticleFactory.InCampaign(_campaign)))])));
+
+        await StartAsync(encounter.Id, Selection());
+
+        await Assert.ThrowsAsync<DomainException>(() => StartAsync(encounter.Id, Selection()));
+        await StartAsync(encounter.Id);
+        Assert.Equal(2, Fight.Fighters.Count);
+    }
+
+    [Fact]
+    public async Task CharactersAndCombatantsJoinARunningFight()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+        var mira = Add(Calculated("Mira", """{"values":{"initiative":3}}"""));
+
+        var added = await AddAsync(encounter.Id, [mira.Id, mira.Id], Toads(1), Person(Npc("Vex", null)));
+
+        Assert.Equal(
+            [("Cave Toad", 1, 2), ("Cave Toad", 2, 2), ("Mira", 1, 3), ("Cave Toad", 3, 2), ("Vex", 1, null)],
+            Assert.Single(added.Run!.Fights).Fighters.Select(fighter => (fighter.Name, fighter.Number, fighter.InitiativeBonus)));
+        Assert.Equal(2, Assert.Single(Stored(encounter).Combatants).Quantity);
+    }
+
+    [Fact]
+    public async Task OnlyFinishedCharactersOfTheCampaignAreAdded()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+        var deleted = Add(CharacterFactory.InCampaign(_campaign.Id, "Ida"));
+        deleted.Delete(WorldFactory.CreatedAt);
+
+        CharacterId[] refused =
+        [
+            CharacterId.New(),
+            deleted.Id,
+            Add(CharacterFactory.InCampaign(CampaignFactory.Start(_world, _host).Id, "Tom")).Id,
+            Add(CharacterFactory.InCampaign(_campaign.Id, "Nim", status: CharacterStatus.Draft)).Id,
+            Add(SheetOf(Npc("Vex", null), "{}")).Id,
+        ];
+
+        foreach (var id in refused)
+        {
+            await Assert.ThrowsAsync<ReferenceNotFoundException>(() => AddAsync(encounter.Id, [id]));
+        }
+
+        Assert.Equal(2, Fight.Fighters.Count);
+    }
+
+    [Fact]
+    public async Task CombatantsOfALockedBookAreNotAdded()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+        _context.SourceAccess.UnlockedBooks.Clear();
+
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => AddAsync(encounter.Id, [], Toads(1)));
+
+        Assert.Equal(2, Fight.Fighters.Count);
+    }
+
+    [Fact]
+    public async Task ARemovedFighterStaysAwayUntilItIsSentAgain()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+        var fighters = Fight.Fighters;
+
+        await RemoveAsync(encounter.Id, [], fighters[0].Id);
+        await StartAsync(encounter.Id);
+        Assert.Equal([fighters[1].Id], Fight.Fighters.Select(fighter => fighter.Id));
+
+        await RemoveAsync(encounter.Id, [new FighterData(fighters[0].Id, null, 18, 4, [], IsOut: false)]);
+        Assert.Equal(fighters.Select(fighter => fighter.Id), Fight.Fighters.Select(fighter => fighter.Id));
+        Assert.Equal(4, Fight.Fighters[0].Damage);
     }
 
     [Fact]
@@ -608,6 +746,8 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         () => HandleAsync(
             new ChangeSessionFightCommandHandler(
                 Editor, _context.EntryReplacementCatalog, _context.RulePluginSelection, _context.Policy), new ChangeSessionFightCommand(_session.Id, id, 0, null, [])),
+        () => StartAsync(id, Selection()),
+        () => AddAsync(id, []),
         () => EndAsync(id),
         () => ReopenAsync(id),
     ];
@@ -628,20 +768,52 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         HandleAsync(
             new ChangeSessionNotesCommandHandler(Editor, _context.Policy), new ChangeSessionNotesCommand(_session.Id, notes));
 
-    private Task<SessionResponse> StartAsync(EncounterId id) =>
+    private ContenderLoader ContenderLoader =>
+        new(
+            _context.Characters,
+            _context.RulePluginSelection,
+            new CombatantSourceLoader(_context.Articles, _context.OpponentLoader(_engine)),
+            new StatblockRules(_context.RulePluginSelection, _context.CharacterRuleEngine(_engine)),
+            _context.EntryReplacementCatalog,
+            NullLogger<ContenderLoader>.Instance);
+
+    private EncounterReferences References =>
+        new(
+            _context.Articles,
+            _sessions,
+            _context.Statblocks,
+            new StatblockRules(_context.RulePluginSelection, _context.CharacterRuleEngine(_engine)),
+            _context.UsableEntries,
+            _context.LootReferences,
+            _context.EntryReplacementCatalog);
+
+    private static FightSelectionData Selection(
+        FightCharacterChoiceData[]? characters = null,
+        FightCombatantChoiceData[]? combatants = null,
+        CombatantData[]? added = null) => new(characters ?? [], combatants ?? [], added ?? []);
+
+    private static CombatantData Toads(int quantity) =>
+        new(null, "Cave Toad", CaveToad, null, null, CombatantSide.Enemy, quantity, null);
+
+    private static CombatantData Person(Article npc) =>
+        new(null, npc.Name, null, null, npc.Id, CombatantSide.Enemy, 1, null);
+
+    private Task<SessionResponse> AddAsync(EncounterId id, CharacterId[] characters, params CombatantData[] combatants) =>
+        HandleAsync(
+            new AddSessionFightersCommandHandler(Editor, _context.Characters, References, ContenderLoader, _context.Policy),
+            new AddSessionFightersCommand(_session.Id, id, characters, combatants));
+
+    private Task<SessionResponse> RemoveAsync(EncounterId id, FighterData[] sent, params FighterId[] removed) =>
+        HandleAsync(
+            new ChangeSessionFightCommandHandler(
+                Editor, _context.EntryReplacementCatalog, _context.RulePluginSelection, _context.Policy),
+            new ChangeSessionFightCommand(_session.Id, id, 0, null, sent, removed));
+
+    private Task<SessionResponse> StartAsync(EncounterId id, FightSelectionData? selection = null) =>
         HandleAsync(
             new StartSessionFightCommandHandler(
-                Editor,
-                _encounters,
-                new ContenderLoader(
-                    _context.Characters,
-                    _context.RulePluginSelection,
-                    new CombatantSourceLoader(_context.Articles, _context.OpponentLoader(_engine)),
-                    new StatblockRules(_context.RulePluginSelection, _context.CharacterRuleEngine(_engine)),
-                    _context.EntryReplacementCatalog,
-                    NullLogger<ContenderLoader>.Instance),
-                _context.Policy),
-            new StartSessionFightCommand(_session.Id, id));
+                Editor, _encounters, _context.Characters, References, ContenderLoader, _context.Policy),
+            new StartSessionFightCommand(_session.Id, id, Selection: selection));
 
     private Task<SessionResponse> ChangeAsync(EncounterId id, Func<FighterData, FighterData>? change = null) =>
         HandleAsync(

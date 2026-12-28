@@ -189,9 +189,15 @@ async function endFight(options: Options = {}) {
   return app;
 }
 
+async function openGiving(user: ReturnType<typeof userEvent.setup>, item: string) {
+  // The names of the entries come after the list.
+  const given = await waitFor(() => line(item));
+  await user.click(given.getByRole('button', { name: `Give ${item}` }));
+  return within(await screen.findByRole('dialog', { name: `Give ${item} to a character` }));
+}
+
 async function giveTo(user: ReturnType<typeof userEvent.setup>, item: string, character: string) {
-  await user.click(line(item).getByRole('button', { name: `Give ${item}` }));
-  const popover = within(await screen.findByRole('dialog', { name: `Give ${item} to a character` }));
+  const popover = await openGiving(user, item);
   await user.click(popover.getByRole('button', { name: character }));
 }
 
@@ -262,8 +268,7 @@ describe('SessionRunPage, loot after a fight', () => {
   it('gives an entry to a character, and undo takes it out of the inventory again', async () => {
     const { user, marks, inventoryOf } = await endFight();
 
-    await user.click(line('Tide Amulet').getByRole('button', { name: 'Give Tide Amulet' }));
-    const popover = within(await screen.findByRole('dialog', { name: 'Give Tide Amulet to a character' }));
+    const popover = await openGiving(user, 'Tide Amulet');
     // Who fought is offered first
     expect(popover.getAllByRole('button').map((button) => button.textContent)).toEqual(['Bram', 'Aria']);
     await user.click(popover.getByRole('button', { name: 'Aria' }));

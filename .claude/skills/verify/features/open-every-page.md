@@ -195,6 +195,10 @@ page /admin/books/dnd-2024%3Asample-book
 page /admin/books/dnd-2024%3Asample-book?people=everyone
 page /admin/users
 page /admin/packs
+page /admin/cleanup
+page /admin/cleanup/packs/dnd-2024-sample
+page /admin/cleanup/entries/dnd-2024%3Aspell%3Aember-dart
+page /admin/cleanup/entries/dnd-2024%3Aspell%3Aember-dart/layers/dnd-2024-sample
 page /admin/migrations
 page /admin/migrations/<run>
 shot migration

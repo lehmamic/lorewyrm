@@ -7,6 +7,8 @@ import {
   traceEntries,
 } from '@lorewyrm/plugin-api';
 
+import type { PickMember } from '../features/chosen-lists';
+import { type Choose, restoredFollowUps, splitChoose } from '../features/list-selection';
 import { nameStepId } from './visible-steps';
 
 export type StartValues = Record<string, number>;
@@ -21,6 +23,8 @@ export type WorkflowDraftState = {
   isCleanupPending?: boolean;
   // What fell away with a replaced entry, by its id, until it is selected again. It is never saved.
   shelf?: Readonly<Record<string, Shelved>>;
+  // Fell away with their source, kept until a step has named them, never saved.
+  fallen?: CharacterDraft['choices'];
 };
 
 type Shelved = Pick<CharacterDraft, 'choices' | 'values'>;
@@ -34,16 +38,13 @@ export type WorkflowDraftAction =
   | { type: 'toggleEntry'; entryId: string }
   | { type: 'toggleEquipped'; entryId: string }
   | { type: 'setValues'; values: ValueChanges }
-  | {
-      type: 'choose';
-      key: string;
-      selection: ChoiceSelection | null;
-      values?: ValueChanges;
-      drops?: readonly string[];
-      resets?: readonly string[];
-    }
+  | (Choose & { joined?: JoinedList })
   | { type: 'setDetail'; field: string; text: string }
+  | { type: 'forgetFallen'; keys: readonly string[] }
   | { type: 'cleanUp' };
+
+// former is where a pick was before, it goes back there.
+type JoinedList = { members: readonly PickMember[]; former: CharacterDraft['choices'] };
 
 export const equippedRole = 'equipped';
 
@@ -173,6 +174,10 @@ export function workflowDraftReducer(state: WorkflowDraftState, action: Workflow
     }
     case 'setDetail':
       return { ...state, character: withDetail(character, action.field, action.text) };
+    case 'forgetFallen': {
+      const fallen = Object.entries(state.fallen ?? {}).filter(([key]) => !action.keys.includes(key));
+      return { ...state, fallen: Object.fromEntries(fallen) };
+    }
     case 'cleanUp':
       return state;
   }
@@ -251,13 +256,39 @@ function withoutGone(state: WorkflowDraftState, next: WorkflowDraftState, find: 
   return withoutOrphans(cleaned, find);
 }
 
+function reduceJoined(
+  state: WorkflowDraftState,
+  action: Choose,
+  { members, former }: JoinedList,
+  find: FindEntry,
+): WorkflowDraftState {
+  const reduced = splitChoose(action, members, state.character.choices, former).reduce(
+    (current, one) => reduceWithEntries(current, one, find),
+    state,
+  );
+  const choices = restoredFollowUps(members, state.character.choices, reduced.character.choices, former);
+  return withFallen(reduced, { ...reduced, character: { ...reduced.character, choices } });
+}
+
+// What was chosen again is no longer missed, what the player took back was never missed.
+function withFallen(before: WorkflowDraftState, after: WorkflowDraftState, takenBack?: string): WorkflowDraftState {
+  const gone = Object.entries(before.character.choices).filter(([key]) => key !== takenBack);
+  const fallen = Object.entries({ ...after.fallen, ...Object.fromEntries(gone) }).filter(
+    ([key]) => !(key in after.character.choices),
+  );
+  return fallen.length > 0 || after.fallen ? { ...after, fallen: Object.fromEntries(fallen) } : after;
+}
+
 export function reduceWithEntries(
   state: WorkflowDraftState,
   action: WorkflowDraftAction,
   find: FindEntry,
 ): WorkflowDraftState {
   if (action.type === 'cleanUp') {
-    return state.isCleanupPending ? withLateFallen(state, withoutOrphans(state, find)) : state;
+    return state.isCleanupPending ? withFallen(state, withLateFallen(state, withoutOrphans(state, find))) : state;
+  }
+  if (action.type === 'choose' && action.joined) {
+    return reduceJoined(state, action, action.joined, find);
   }
   const next = workflowDraftReducer(state, action);
   const { entries, choices } = state.character;
@@ -265,5 +296,6 @@ export function reduceWithEntries(
     return next;
   }
   const cleaned = withoutGone(state, next, find);
-  return action.type === 'selectEntry' ? withShelf(state, cleaned, action, find) : cleaned;
+  const reduced = action.type === 'selectEntry' ? withShelf(state, cleaned, action, find) : cleaned;
+  return withFallen(state, reduced, action.type === 'choose' ? action.key : undefined);
 }

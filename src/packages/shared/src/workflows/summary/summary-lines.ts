@@ -4,7 +4,8 @@ import { entryPart, joinParts, type TextPart, textPart } from '../../links/text-
 import type { Measures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
-import { fixedOwned, type ShownOwnedOption } from '../fixed-owned';
+import { type ShownChoice, withJoinedLists } from '../bonus-choices';
+import { fixedGrants, fixedOwned, type ShownOwnedOption } from '../fixed-owned';
 import { grantedIds } from '../option-contents';
 import { originOfChoice } from '../origin-of-choice';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
@@ -39,8 +40,14 @@ export function shownChoices(step: WorkflowStep, { options, hasFailed }: StepOpt
 
 export function choiceLines(step: WorkflowStep, options: StepOptionsState, context: SummaryContext): SummaryLine[] {
   const { find, localize } = context;
-  const lines: SummaryLine[] = shownChoices(step, options, context).flatMap(({ key, choice }) => {
-    const text = selectionParts(choice, key, context);
+  const asked = shownChoices(step, options, context);
+  const fields: readonly ShownChoice[] = step.kind === 'choices' ? withJoinedLists(asked, step) : asked;
+  const lines: SummaryLine[] = fields.flatMap(({ key, choice, members }) => {
+    const text = joinParts(
+      (members ?? [{ key, choice }])
+        .map((member) => selectionParts(member.choice, member.key, context))
+        .filter((parts) => parts.length > 0),
+    );
     return text.length > 0 ? [{ id: key, label: choice.label ? localize(choice.label) : choice.id, text }] : [];
   });
   return lines.map((line) => {
@@ -62,13 +69,21 @@ function ownedOptions(step: WorkflowStep, options: StepOptionsState, context: Su
 }
 
 export function alreadyOwned(step: WorkflowStep, options: StepOptionsState, context: SummaryContext): TextPart[] {
-  const { find, measures } = context;
+  const { character, find, localize, measures } = context;
+  const picked = shownChoices(step, options, context).flatMap(({ key }) => character.choices[key]?.entries ?? []);
+  const fixed = new Set(fixedGrants(character, context).map(({ label }) => label));
+  // Another origin of what is picked is still worth a word.
+  const pickedNames = new Set(
+    picked.map((id) => localize(find(id)?.name ?? { en: id })).filter((name) => !fixed.has(name)),
+  );
   const nameOf = (id: string | undefined, name: string): TextPart => {
     const text = measures.text(name);
     return id && find(id) ? { kind: 'entry', entryId: id, text } : textPart(text);
   };
   const distinct = new Map(
-    ownedOptions(step, options, context).map((option) => [`${option.label} (${option.origin})`, option]),
+    ownedOptions(step, options, context)
+      .filter(({ label }) => !pickedNames.has(label))
+      .map((option) => [`${option.label} (${option.origin})`, option]),
   );
   return joinParts(
     [...distinct.values()].map(({ id, label, origin, originEntryId }) => [

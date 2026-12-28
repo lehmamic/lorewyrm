@@ -22,7 +22,6 @@ import {
   joinedPick,
   joinedPicks,
   type SelectionChange,
-  selectionOfPicks,
   type ShownList,
   shownLists,
   withChanges,
@@ -38,6 +37,7 @@ import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import { ChoiceField } from '../workflows/choices/choice-field';
 import { ChoiceHint } from '../workflows/choices/choice-field.styled';
+import { JoinedChoiceField } from '../workflows/choices/joined-choice-field';
 import { type RuleOptionSettings, StepInputsProvider, useStepInputs, useStepInputsOf } from '../workflows/step-inputs';
 import type { WorkflowDraftState } from '../workflows/workflow-draft';
 import { ChangeChoiceContent, ChangeChoiceList, ChangeFollowUp } from './change-choice-dialog.styled';
@@ -45,7 +45,6 @@ import { ChoiceForm } from './choice-dialog.styled';
 import { ChoiceDialogFrame } from './choice-dialog-frame';
 import type { ChoiceSaving } from './choice-saving';
 import { DialogDetails } from './dialog-details';
-import { mergedState } from './merged-state';
 import { type Offered, useOfferedChoices } from './use-changeable-choices';
 import { useListsName } from './use-lists-name';
 
@@ -64,7 +63,7 @@ type ChangeChoiceDialogProps = Pick<LoadedRules, 'pack' | 'pluginId'> & {
 
 type ListFieldProps = ChangeChoiceDialogProps & {
   shown: ShownList;
-  states: Offered['states'];
+  offered: Offered;
   opened: CharacterDraft;
   draft: CharacterDraft;
   issues: readonly StepIssue[];
@@ -72,15 +71,12 @@ type ListFieldProps = ChangeChoiceDialogProps & {
   dispatch: (action: ChangeDraftAction) => void;
 };
 
-function ListField({ shown, states, opened, draft, issues, sheet, dispatch, ...props }: ListFieldProps) {
+function ListField({ shown, offered, opened, draft, issues, sheet, dispatch, ...props }: ListFieldProps) {
   const { list, members, followUps } = shown;
   const localize = useLocalize();
   const { t } = useLingui();
   const find = useFindEntry(props.pack);
-  const picked = joinedPicks(members, draft.choices);
   const former = joinedPicks(members, opened.choices);
-  const choice = joinedPick(members);
-  const { key } = members[0]!;
   const max = amountOf(list, props.rest);
   const reason =
     max === null
@@ -91,18 +87,18 @@ function ListField({ shown, states, opened, draft, issues, sheet, dispatch, ...p
         })}`;
   const errorOf = (keys: readonly string[]) =>
     issues.find((issue) => issue.choice !== undefined && keys.includes(issue.choice))?.message;
+  const { states } = offered;
   const field = { character: draft, pack: props.pack, pluginId: props.pluginId, sheet };
 
   return (
     <ChangeChoiceList>
-      {reason && countRange(choice.count).max > 1 && <ChoiceHint>{reason}</ChoiceHint>}
-      <ChoiceField
+      {reason && countRange(joinedPick(members).count).max > 1 && <ChoiceHint>{reason}</ChoiceHint>}
+      <JoinedChoiceField
         {...field}
-        open={{ key, choice }}
-        selection={picked.length > 0 ? selectionOfPicks(choice, picked) : undefined}
-        state={mergedState(members, states, draft.choices)}
+        members={members}
+        states={states}
+        offered={offered.choices}
         startsOpen
-        memberKeys={members.map((member) => member.key)}
         dispatch={(action) => dispatch({ action, members })}
         newPicks={max === null ? undefined : { former, max, reason: reason! }}
         error={errorOf(members.map((member) => member.key))}
@@ -219,7 +215,7 @@ function ChangeChoiceForm(props: ChangeChoiceDialogProps) {
                     {...props}
                     key={one.list.id}
                     shown={one}
-                    states={offered.states}
+                    offered={offered}
                     opened={opened}
                     draft={state.character}
                     issues={issues}

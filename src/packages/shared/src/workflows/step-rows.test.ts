@@ -53,6 +53,37 @@ const content = {
 const shape = ({ rows }: ReturnType<typeof stepRows>) =>
   rows.map(({ id, choices }) => [id, choices.map(({ key }) => key)]);
 
+describe('what stands below the rows of a step of choices', () => {
+  const grant = (id: string, hasRole: boolean) => ({
+    id,
+    label: id,
+    origin: 'Mage',
+    type: 'feat',
+    sources: ['demo:class:mage'],
+    hasRole,
+  });
+  const fixed = [grant('demo:feat:tough', true), grant('demo:feature:extra', false)];
+  const learned = {
+    ...cantrips,
+    choice: { ...pick('cantrips', 'demo:feature:casting'), grantAs: 'cantrip', list: 'cantrips' },
+  };
+  const asked = { ...content, step: spells, entryId: null, featureIds: [], offered: [], choices: [learned], fixed };
+  const below = (more: object = {}) => stepRows({ ...asked, ...more }).below.map(({ id }) => id);
+
+  it('is what comes in a role, for a list at a feature that gives one', () => {
+    expect(below()).toEqual(['demo:feat:tough']);
+    expect(below({ choices: [cantrips] })).toEqual([]);
+    expect(below({ choices: [{ ...learned, choice: { ...pick('skills'), grantAs: 'cantrip' } }, gift] })).toEqual([]);
+  });
+
+  it('is nothing in a step with gains, each gain keeps its row', () => {
+    const gains = { featureIds: ['demo:feature:extra'], hasGains: true };
+
+    expect(below(gains)).toEqual([]);
+    expect(shape(stepRows({ ...asked, ...gains })).map(([id]) => id)).toContain('demo:feature:extra');
+  });
+});
+
 describe('stepRows', () => {
   it('puts each choice at its feature, those of the entry before and others after them', () => {
     const rows = stepRows({ ...content, choices: [languages, gift, skills] });

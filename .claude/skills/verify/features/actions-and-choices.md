@@ -93,9 +93,9 @@ above h3 ="Other" checkbox /^Smoke pot/
 description checkbox /^Fire hook/ "Heft: 5"
 click checkbox /^Fire hook/
 click checkbox /^Ember sling/
-click in group "Bell calls" checkbox /^Fire call/
-click in group "Bell calls" checkbox /^Water call/
-click in group "Spare call" radio /^Roof call/
+click in group "Bell calls, Spare call" checkbox /^Fire call/
+click in group "Bell calls, Spare call" checkbox /^Water call/
+click in group "Bell calls, Spare call" checkbox /^Roof call/
 click in group "Oath" radio /^Teaching/
 click in group "Lesson" radio /^Knots/
 click button "Next"

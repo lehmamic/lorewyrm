@@ -8,7 +8,10 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  ControlSize,
   IconButton,
+  NumberInput,
+  SegmentedControl,
   Text,
   TextColor,
   TextElement,
@@ -21,8 +24,8 @@ import { useSectionLabel } from '../compendium/use-section-label';
 import { useLocale } from '../i18n/locale-provider';
 import { type EntrySearchScope, useEntrySearch } from '../statblocks/use-entry-search';
 import { type DiceExpression, findDice, formatAverage, formatDice } from './dice-expression';
-import { LootEditorFrame, LootItems, LootName, LootRow } from './loot.styled';
-import type { LootItem } from './loot-item';
+import { LootCarriers, LootEditorFrame, LootItems, LootName, LootRow } from './loot.styled';
+import { type LootItem, shownCarriers } from './loot-item';
 
 const maxItems = 100;
 const maxTextLength = 200;
@@ -31,7 +34,57 @@ export type LootEditorProps = {
   scope: EntrySearchScope;
   items: readonly LootItem[];
   onChange: (items: LootItem[]) => void;
+  quantity?: number;
 };
+
+const Carried = { Each: 'each', Some: 'some' } as const;
+
+type LootCarriersFieldProps = {
+  name: string;
+  item: LootItem;
+  quantity: number;
+  onChange: (carriers: number | null) => void;
+};
+
+function LootCarriersField({ name, item, quantity, onChange }: LootCarriersFieldProps) {
+  const { t } = useLingui();
+  const { locale } = useLocale();
+  const carriers = shownCarriers(item, quantity);
+  const current = carriers === null ? Carried.Each : Carried.Some;
+
+  return (
+    <LootCarriers>
+      <SegmentedControl
+        aria-label={t`Who has ${name}`}
+        size={ControlSize.Small}
+        options={[
+          { value: Carried.Each, label: t`Each` },
+          { value: Carried.Some, label: t`Only some` },
+        ]}
+        value={current}
+        onValueChange={(next) => next !== current && onChange(next === Carried.Each ? null : 1)}
+      />
+      {carriers !== null && (
+        <>
+          <NumberInput
+            aria-label={t`How many have ${name}`}
+            decrementLabel={t`One less`}
+            incrementLabel={t`One more`}
+            min={1}
+            max={quantity}
+            size={ControlSize.Small}
+            locale={locale}
+            value={carriers}
+            onValueChange={(next) => next !== null && next !== carriers && onChange(Math.round(next))}
+          />
+          <Text as={TextElement.Span} size={TextSize.Small} color={TextColor.Secondary}>
+            {t`of ${quantity}`}
+          </Text>
+        </>
+      )}
+    </LootCarriers>
+  );
+}
 
 function useDiceDescription() {
   const { t } = useLingui();
@@ -86,7 +139,7 @@ function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
                   value="text"
                   icon={<PenLine aria-hidden />}
                   description={describeDice(findDice(entered))}
-                  onSelect={() => add({ entryId: null, text: entered, name: null, rarity: null })}
+                  onSelect={() => add({ entryId: null, text: entered, name: null, rarity: null, carriers: null })}
                 >
                   {t`Add «${entered}» as free text`}
                 </CommandItem>
@@ -112,7 +165,7 @@ function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
                             source
                           )
                         }
-                        onSelect={() => add({ entryId: id, text: null, name, rarity })}
+                        onSelect={() => add({ entryId: id, text: null, name, rarity, carriers: null })}
                       >
                         <EntryRarityName rarity={rarity}>{name}</EntryRarityName>
                       </CommandItem>
@@ -137,7 +190,7 @@ function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
   );
 }
 
-export function LootEditor({ scope, items, onChange }: LootEditorProps) {
+export function LootEditor({ scope, items, onChange, quantity = 1 }: LootEditorProps) {
   const { t } = useLingui();
   const describeDice = useDiceDescription();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -151,7 +204,7 @@ export function LootEditor({ scope, items, onChange }: LootEditorProps) {
             const dice = item.text ? describeDice(findDice(item.text)) : null;
 
             return (
-              <LootRow key={item.key}>
+              <LootRow key={item.key} aria-label={name}>
                 <LootName>
                   <EntryRarityName rarity={item.rarity}>{name}</EntryRarityName>
                 </LootName>
@@ -169,6 +222,16 @@ export function LootEditor({ scope, items, onChange }: LootEditorProps) {
                     inputRef.current?.focus();
                   }}
                 />
+                {quantity > 1 && (
+                  <LootCarriersField
+                    name={name}
+                    item={item}
+                    quantity={quantity}
+                    onChange={(carriers) =>
+                      onChange(items.map((other) => (other.key === item.key ? { ...other, carriers } : other)))
+                    }
+                  />
+                )}
               </LootRow>
             );
           })}

@@ -59,6 +59,10 @@ msgstr "{actor} hat eine Terminumfrage für {title} gestartet"
 msgid "{amount} XP"
 msgstr "{amount} EP"
 
+#: src/packages/shared/src/loot/loot-list.tsx
+msgid "{carriers} of {quantity}"
+msgstr "{carriers} von {quantity}"
+
 #: src/packages/shared/src/migrations/use-migration-labels.ts
 msgid "{changedSince} changed since"
 msgstr "{changedSince} seither geändert"
@@ -2236,6 +2240,11 @@ msgstr "z. B. Aerthos"
 msgid "e.g. The Sunken Crown"
 msgstr "z. B. Die versunkene Krone"
 
+#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/loot/loot-list.tsx
+msgid "Each"
+msgstr "Jeder"
+
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 msgid "Earlier group: {id}"
 msgstr "Frühere Gruppe: {id}"
@@ -2951,6 +2960,10 @@ msgstr "Stunden"
 #: src/packages/shared/src/session-run/scene-npc-block.tsx
 msgid "How long the NPC stays"
 msgstr "Wie lange der NSC bleibt"
+
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "How many have {name}"
+msgstr "Wie viele {name} haben"
 
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "How you play this setting: changes, house rules, focus."
@@ -4408,6 +4421,10 @@ msgstr "Anzahl {name}"
 msgid "Number of dates"
 msgstr "Anzahl Termine"
 
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "of {quantity}"
+msgstr "von {quantity}"
+
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 #: src/packages/shared/src/worlds/world-card.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
@@ -4445,6 +4462,7 @@ msgid "One {copy} more"
 msgstr "{copy}: eins mehr"
 
 #: src/packages/shared/src/encounters/combatant-controls.tsx
+#: src/packages/shared/src/loot/loot-editor.tsx
 msgid "One less"
 msgstr "Eins weniger"
 
@@ -4453,6 +4471,7 @@ msgid "One line, shown in lists and links."
 msgstr "Eine Zeile, erscheint in Listen und Links."
 
 #: src/packages/shared/src/encounters/combatant-controls.tsx
+#: src/packages/shared/src/loot/loot-editor.tsx
 msgid "One more"
 msgstr "Eins mehr"
 
@@ -4488,6 +4507,10 @@ msgstr "Das sieht nur die Spielleitung. Für Spieler ändert sich nichts."
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Only settings of the chosen rule system are listed."
 msgstr "Nur Settings des gewählten Regelsystems werden angezeigt."
+
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "Only some"
+msgstr "Nur einige"
 
 #: src/packages/shared/src/encounters/encounter-party.tsx
 msgid "Only the chosen characters take part."
@@ -7578,6 +7601,10 @@ msgstr "Woher"
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Where to"
 msgstr "Wohin"
+
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "Who has {name}"
+msgstr "Wer {name} hat"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "Who may unlock this book in their campaigns. Revoking it locks its content at once."

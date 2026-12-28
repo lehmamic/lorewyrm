@@ -59,6 +59,10 @@ msgstr "{actor} started a date poll for {title}"
 msgid "{amount} XP"
 msgstr "{amount} XP"
 
+#: src/packages/shared/src/loot/loot-list.tsx
+msgid "{carriers} of {quantity}"
+msgstr "{carriers} of {quantity}"
+
 #: src/packages/shared/src/migrations/use-migration-labels.ts
 msgid "{changedSince} changed since"
 msgstr "{changedSince} changed since"
@@ -2236,6 +2240,11 @@ msgstr "e.g. Aerthos"
 msgid "e.g. The Sunken Crown"
 msgstr "e.g. The Sunken Crown"
 
+#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/loot/loot-list.tsx
+msgid "Each"
+msgstr "Each"
+
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 msgid "Earlier group: {id}"
 msgstr "Earlier group: {id}"
@@ -2951,6 +2960,10 @@ msgstr "Hours"
 #: src/packages/shared/src/session-run/scene-npc-block.tsx
 msgid "How long the NPC stays"
 msgstr "How long the NPC stays"
+
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "How many have {name}"
+msgstr "How many have {name}"
 
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "How you play this setting: changes, house rules, focus."
@@ -4408,6 +4421,10 @@ msgstr "Number of {name}"
 msgid "Number of dates"
 msgstr "Number of dates"
 
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "of {quantity}"
+msgstr "of {quantity}"
+
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 #: src/packages/shared/src/worlds/world-card.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
@@ -4445,6 +4462,7 @@ msgid "One {copy} more"
 msgstr "One {copy} more"
 
 #: src/packages/shared/src/encounters/combatant-controls.tsx
+#: src/packages/shared/src/loot/loot-editor.tsx
 msgid "One less"
 msgstr "One less"
 
@@ -4453,6 +4471,7 @@ msgid "One line, shown in lists and links."
 msgstr "One line, shown in lists and links."
 
 #: src/packages/shared/src/encounters/combatant-controls.tsx
+#: src/packages/shared/src/loot/loot-editor.tsx
 msgid "One more"
 msgstr "One more"
 
@@ -4488,6 +4507,10 @@ msgstr "Only game masters see this. It changes nothing for the players."
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Only settings of the chosen rule system are listed."
 msgstr "Only settings of the chosen rule system are listed."
+
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "Only some"
+msgstr "Only some"
 
 #: src/packages/shared/src/encounters/encounter-party.tsx
 msgid "Only the chosen characters take part."
@@ -7578,6 +7601,10 @@ msgstr "Where from"
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Where to"
 msgstr "Where to"
+
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "Who has {name}"
+msgstr "Who has {name}"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "Who may unlock this book in their campaigns. Revoking it locks its content at once."

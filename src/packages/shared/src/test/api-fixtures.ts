@@ -341,7 +341,7 @@ export function combatantFixture(overrides: Partial<Record<string, unknown>> = {
     npcId: null as string | null,
     side: 'ENEMY',
     quantity: 1,
-    loot: [] as { __typename: string; entryId: string | null; text: string | null }[],
+    loot: [] as { __typename: string; entryId: string | null; text: string | null; carriers: number | null }[],
     ...overrides,
   };
 }

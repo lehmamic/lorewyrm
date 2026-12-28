@@ -41,7 +41,7 @@ keep frost createCampaign campaign world worldId
 
 ```steps gm
 signin
-goto /campaigns/<named>/compendium?type=frost-engine
+goto /campaigns/<named>/compendium?q=Bellows
 see tab /^Charms/
 see tab /^Paths/
 see tab /^Frost engines/
@@ -103,7 +103,7 @@ click combobox "Language"
 click option "Deutsch"
 see h1 "Einstellungen"
 settle
-goto /campaigns/<named>/compendium?type=frost-engine
+goto /campaigns/<named>/compendium?q=Reifbalg
 see tab /^Zauberwerke/
 see tab /^Frostmaschinen/
 text row /Reifbalg/ "Frostmaschine"
@@ -124,6 +124,7 @@ graphql mutation { deleteWorld(input: { id: "<frost>" }) { errors { ... on Error
 
 ## Gotchas
 
+- With a chosen type the list has no type column, so the steps search instead.
 - A rule system without names, such as D&D here, shows the names the app knows.
 - The book of the almanac is assigned to nobody, so its entries show only in the counts of the administration.
 - Not driven: the icons, the popover of a link and the title of a printed list. Tests of the app cover them.

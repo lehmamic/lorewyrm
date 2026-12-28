@@ -1,5 +1,8 @@
 import { render } from '@testing-library/react';
+import { Skull } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
+
+import type { IconName } from '@lorewyrm/plugin-api';
 
 import { PluginIcon } from './plugin-icon';
 
@@ -23,5 +26,12 @@ describe('PluginIcon', () => {
       expect(icon).toHaveAttribute('stroke', 'currentColor');
       expect(icon).toHaveAttribute('fill', 'none');
     }
+  });
+
+  it('draws the fallback for an icon of a newer plugin API', () => {
+    const icon = { name: 'icon-of-tomorrow' as IconName };
+
+    expect(drawn(<PluginIcon icon={icon} />)).toHaveClass('lucide-circle-dashed');
+    expect(drawn(<PluginIcon icon={icon} fallback={Skull} />)).toHaveClass('lucide-skull');
   });
 });

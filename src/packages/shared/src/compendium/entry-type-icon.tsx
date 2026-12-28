@@ -15,10 +15,5 @@ const icons: Record<string, LucideIcon> = {
 };
 
 export function EntryTypeIcon({ type, definition }: { type: string; definition: EntryTypeDefinition | null }) {
-  if (definition?.icon) {
-    return <PluginIcon icon={definition.icon} />;
-  }
-  const Icon = icons[type] ?? FileText;
-
-  return <Icon aria-hidden />;
+  return <PluginIcon icon={definition?.icon ?? null} fallback={icons[type] ?? FileText} />;
 }

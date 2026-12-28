@@ -30,7 +30,7 @@ export function entryTypeWarnings({ manifest, pack }: Named, entries: readonly E
     ...(unnamed.length === 0
       ? []
       : [
-          `Warning: ${counted(unnamed)} no name (${listed(unnamed)}). The app shows the id. Name it in entryTypes of the pack.json of the plugin.`,
+          `Warning: ${counted(unnamed)} no name (${listed(unnamed)}). The app shows its own name for the type or the id. Name it in entryTypes of the pack.json of the plugin.`,
         ]),
     ...(untranslated.length === 0
       ? []

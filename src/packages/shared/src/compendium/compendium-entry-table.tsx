@@ -18,9 +18,12 @@ import {
   EntryTableCell,
   EntryTableHead,
   EntryTableRow,
+  EntryTypeName,
 } from './compendium-entry-table.styled';
 import { useCompendiumPeek } from './compendium-peek-context';
 import { EntryRarityBadge, EntryRarityName } from './entry-rarity';
+import { EntryTypeIcon } from './entry-type-icon';
+import { parseEntryTypeDefinition } from './parse-entry-type-definition';
 import { shortTextOf } from './short-text';
 import { useEntryTypeLabels } from './use-entry-type-labels';
 
@@ -43,6 +46,7 @@ function EntryRow({ entry: entryKey, campaignId, showType, mainFacet }: RowProps
       fragment compendiumEntryTable_entry on CompendiumEntry {
         id
         type
+        typeDefinition
         name
         language
         description
@@ -64,6 +68,7 @@ function EntryRow({ entry: entryKey, campaignId, showType, mainFacet }: RowProps
   const valuesOf = (values: readonly string[]) =>
     values.map((value) => measures.text(value, entry.language)).join(', ');
   const short = shortTextOf(entry, measures.text);
+  const typeDefinition = parseEntryTypeDefinition(entry.typeDefinition);
 
   const openPeek = (event: MouseEvent<HTMLTableRowElement>) => {
     if (!(event.target as HTMLElement).closest('a, button')) {
@@ -84,7 +89,14 @@ function EntryRow({ entry: entryKey, campaignId, showType, mainFacet }: RowProps
         </EntryNameCell>
         {short && <EntryShortText>{short}</EntryShortText>}
       </EntryTableCell>
-      {showType && <EntryTableCell data-column="type">{typeLabel(entry.type)}</EntryTableCell>}
+      {showType && (
+        <EntryTableCell data-column="type">
+          <EntryTypeName>
+            <EntryTypeIcon type={entry.type} definition={typeDefinition} />
+            {typeLabel(entry.type, typeDefinition)}
+          </EntryTypeName>
+        </EntryTableCell>
+      )}
       {mainFacet && (
         <EntryTableCell data-column="main">
           {valuesOf(entry.facets.find(({ key }) => key === mainFacet.key)?.values ?? [])}

@@ -48,6 +48,7 @@ export function entryFixture(overrides: Partial<Record<string, unknown>> = {}) {
     data: JSON.stringify({ level: 0, school: 'evocation', range: '60 ft' }) as string | null,
     view: null as string | null,
     theme: null as string | null,
+    typeDefinition: null as string | null,
     rolls: null as string | null,
     tags: [] as string[],
     choices: null as string | null,
@@ -191,6 +192,7 @@ export function compendiumQueries(entries: readonly EntryFixture[]) {
           __typename: 'CompendiumType',
           type,
           count: open.filter((entry) => entry.type === type).length,
+          typeDefinition: open.find((entry) => entry.type === type)!.typeDefinition,
         })),
         facets: [...new Set(ofType.flatMap((entry) => entry.facets.map((facet) => facet.key)))].map((key) => ({
           __typename: 'CompendiumFacet',

@@ -32,6 +32,18 @@ export const EntryNameLink = styled.span`
   }
 `;
 
+export const EntryTypeName = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+
+  & svg {
+    flex-shrink: 0;
+    width: var(--icon-size-sm);
+    height: var(--icon-size-sm);
+  }
+`;
+
 // Why: in a narrow area the rows stack, else the short text wraps after every word.
 export const EntryTableArea = styled.div`
   min-width: 0;

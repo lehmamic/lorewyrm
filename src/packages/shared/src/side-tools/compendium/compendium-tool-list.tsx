@@ -8,6 +8,7 @@ import { Button, EmptyState, Text, TextColor } from '@lorewyrm/design-system';
 import { useCompendiumPeek } from '../../compendium/compendium-peek-context';
 import { EntryRarityName } from '../../compendium/entry-rarity';
 import { EntryTypeIcon } from '../../compendium/entry-type-icon';
+import { parseEntryTypeDefinition } from '../../compendium/parse-entry-type-definition';
 import { shortTextOf } from '../../compendium/short-text';
 import { useEntryTypeLabels } from '../../compendium/use-entry-type-labels';
 import { useLocale } from '../../i18n/locale-provider';
@@ -53,6 +54,7 @@ const entryListFragment = graphql`
         node {
           id
           type
+          typeDefinition
           name
           language
           description
@@ -101,11 +103,12 @@ function EntryList({ query, showType }: { query: compendiumToolList_query$key; s
           {entries.map((entry) => {
             const { id, type, name, rarity } = entry;
             const short = shortTextOf(entry, measures.text);
+            const definition = parseEntryTypeDefinition(entry.typeDefinition);
             const describedBy = short ? `${textId}-${id}` : undefined;
             return (
               <li key={id}>
                 <ToolEntryButton type="button" aria-describedby={describedBy} onClick={() => peek?.open(id)}>
-                  <EntryTypeIcon type={type} />
+                  <EntryTypeIcon type={type} definition={definition} />
                   <ToolEntryName>
                     <EntryRarityName rarity={rarity}>{name}</EntryRarityName>
                     {short && (
@@ -115,7 +118,7 @@ function EntryList({ query, showType }: { query: compendiumToolList_query$key; s
                       </ToolEntryText>
                     )}
                   </ToolEntryName>
-                  {showType && <ToolEntryType>{typeLabel(type)}</ToolEntryType>}
+                  {showType && <ToolEntryType>{typeLabel(type, definition)}</ToolEntryType>}
                 </ToolEntryButton>
               </li>
             );

@@ -11,23 +11,9 @@ import { KeyValues } from '../summary/key-values';
 import { StepSummary } from '../summary/step-summary';
 import { summaryEntryIds } from '../summary/summary-lines';
 import { useOptionsByStep } from '../summary/use-options-by-step';
-import { NameField } from './name-field';
 import type { StepProps } from './step-props';
 
-export function ReviewStep({
-  workflow,
-  steps,
-  step,
-  state,
-  issues,
-  asksForName,
-  pack,
-  pluginId,
-  sheet,
-  nameInputRef,
-  openStep,
-  dispatch,
-}: StepProps) {
+export function ReviewStep({ workflow, steps, step, state, pack, pluginId, sheet, openStep }: StepProps) {
   const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();
@@ -47,7 +33,6 @@ export function ReviewStep({
 
   return (
     <>
-      {asksForName && <NameField state={state} issues={issues} nameInputRef={nameInputRef} dispatch={dispatch} />}
       {step.values && <KeyValues keys={step.values} character={character} pack={pack} sheet={sheet} />}
       {optionsByStep ? (
         shownSteps.map((shown) => (

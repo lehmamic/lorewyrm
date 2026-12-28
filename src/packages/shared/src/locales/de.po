@@ -962,6 +962,10 @@ msgstr "Attribute"
 msgid "Avatar"
 msgstr "Avatar"
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Avatar and cover"
+msgstr "Avatar und Cover"
+
 #: src/packages/shared/src/loot/loot-roll.tsx
 msgid "Average {average}"
 msgstr "Im Schnitt {average}"
@@ -971,7 +975,7 @@ msgstr "Im Schnitt {average}"
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/print/print-layout.tsx
 #: src/packages/shared/src/side-tools/side-tool-header.tsx
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Back"
 msgstr "Zurück"
 
@@ -1290,6 +1294,10 @@ msgstr "{name} ändern"
 msgid "Change conditions"
 msgstr "Zustände ändern"
 
+#: src/packages/shared/src/pages/characters/character-workflow-page.tsx
+msgid "Change name and picture"
+msgstr "Name und Bild ändern"
+
 #: src/packages/shared/src/characters/character-menu.tsx
 msgid "Change player…"
 msgstr "Spieler ändern …"
@@ -1313,6 +1321,10 @@ msgstr "Maximum von {name} ändern"
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Change the name and the pictures of {name}."
 msgstr "Name und Bilder von {name} ändern."
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Change the pictures of {name}."
+msgstr "Ändere die Bilder von {name}."
 
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 msgid "Change the player of {name}"
@@ -1361,13 +1373,16 @@ msgid "Character"
 msgstr "Charakter"
 
 #: src/packages/shared/src/characters/character-images-dialog.tsx
-#: src/packages/shared/src/workflows/steps/name-field.tsx
 msgid "Character name"
 msgstr "Name des Charakters"
 
 #: src/packages/shared/src/migrations/use-migration-labels.ts
 msgid "Character or stat block opened"
 msgstr "Charakter oder Statblock geöffnet"
+
+#: src/packages/shared/src/pages/characters/character-workflow-page.tsx
+msgid "Character page"
+msgstr "Zur Charakterseite"
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 #: src/packages/shared/src/npcs/use-npc-statblock-name.ts
@@ -1491,6 +1506,10 @@ msgstr "Wähle einen anderen, wenn du den Artikel bearbeitest."
 msgid "Choose avatar"
 msgstr "Avatar wählen"
 
+#: src/packages/shared/src/characters/draft-pictures.tsx
+msgid "Choose avatar and cover"
+msgstr "Avatar und Cover wählen"
+
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Choose cover"
 msgstr "Cover wählen"
@@ -1515,9 +1534,9 @@ msgstr "Ausschnitt wählen"
 msgid "Choose who fights, then roll initiative."
 msgstr "Wähle, wer kämpft, dann würfle die Initiative."
 
-#: src/packages/shared/src/characters/new-campaign-character-dialog.tsx
-msgid "Choose who plays the character. You can change this later."
-msgstr "Wähle, wer den Charakter spielt. Du kannst das später ändern."
+#: src/packages/shared/src/workflows/creation-head.tsx
+msgid "Chosen so far"
+msgstr "Bisher gewählt"
 
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Class"
@@ -1756,11 +1775,11 @@ msgstr "Kopiere den Link der Einladung und verschicke ihn."
 msgid "Copy to another campaign…"
 msgstr "In andere Kampagne kopieren …"
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Could not save."
 msgstr "Konnte nicht speichern."
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Could not save. Your input is kept and saved with the next change."
 msgstr "Speichern fehlgeschlagen. Deine Eingaben bleiben und werden mit der nächsten Änderung gespeichert."
 
@@ -1793,7 +1812,6 @@ msgstr "Artikel anlegen"
 msgid "Create campaign"
 msgstr "Kampagne erstellen"
 
-#: src/packages/shared/src/characters/new-campaign-character-dialog.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 #: src/packages/shared/src/pages/characters/my-characters-page.tsx
@@ -2476,7 +2494,7 @@ msgstr "Abschnitte filtern"
 msgid "Filter stat blocks"
 msgstr "Statblöcke filtern"
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Finish"
 msgstr "Abschliessen"
 
@@ -2614,11 +2632,12 @@ msgstr "Eine zurückgeben"
 msgid "Give the campaign a name and a start level between 1 and 20."
 msgstr "Gib der Kampagne einen Namen und eine Startstufe zwischen 1 und 20."
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/use-step-progress.ts
 msgid "Give the character a name to finish."
 msgstr "Gib dem Charakter einen Namen, um abzuschliessen."
 
 #: src/packages/shared/src/characters/character-images-dialog.tsx
+#: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Give the character a name."
 msgstr "Gib dem Charakter einen Namen."
 
@@ -3146,6 +3165,7 @@ msgstr "Mehr laden"
 #: src/packages/shared/src/character-sheet/condition-overview.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
+#: src/packages/shared/src/characters/draft-player-field.tsx
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 #: src/packages/shared/src/links/entry-hover-card.tsx
@@ -3506,6 +3526,8 @@ msgstr "Mythos"
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/workflows/use-step-progress.ts
+#: src/packages/shared/src/workflows/workflow-runner.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Name"
 msgstr "Name"
@@ -3578,7 +3600,6 @@ msgid "New campaign in this world"
 msgstr "Neue Kampagne in dieser Welt"
 
 #: src/packages/shared/src/app-commands/commands/use-create-commands.tsx
-#: src/packages/shared/src/characters/new-campaign-character-dialog.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 msgid "New character"
 msgstr "Neuer Charakter"
@@ -3662,7 +3683,7 @@ msgid "Newest first"
 msgstr "Neueste zuerst"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Next"
 msgstr "Weiter"
 
@@ -4149,6 +4170,7 @@ msgid "Nothing chosen"
 msgstr "Nichts gewählt"
 
 #: src/packages/shared/src/side-tools/details/details-tool.tsx
+#: src/packages/shared/src/workflows/creation-head.tsx
 msgid "Nothing chosen yet"
 msgstr "Noch nichts ausgewählt"
 
@@ -4335,7 +4357,7 @@ msgid "Only the game masters see the stat blocks"
 msgstr "Nur die Spielleitung sieht die Statblöcke"
 
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
-#: src/packages/shared/src/characters/new-campaign-character-dialog.tsx
+#: src/packages/shared/src/characters/draft-player-field.tsx
 msgid "Only the game masters see this character until you give it to a player."
 msgstr "Nur die Spielleitung sieht diesen Charakter, bis du ihn jemandem gibst."
 
@@ -4480,6 +4502,10 @@ msgstr "Optional. Wird rund neben dem Namen angezeigt."
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Optional. What is this world about?"
 msgstr "Optional. Worum geht es in dieser Welt?"
+
+#: src/packages/shared/src/workflows/steps/name-step.tsx
+msgid "Optional. You can add it later."
+msgstr "Freiwillig. Du kannst es später ergänzen."
 
 #: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
 msgctxt "damage"
@@ -4725,6 +4751,10 @@ msgstr "Wähle eine andere Welt, wenn die Gruppe reist. Nur die Spielleitung sie
 msgid "Pick as many as you need."
 msgstr "Wähle so viele, wie du brauchst."
 
+#: src/packages/shared/src/workflows/steps/name-step.tsx
+msgid "Picture"
+msgstr "Bild"
+
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Pictures of {name}."
 msgstr "Bilder von {name}."
@@ -4783,7 +4813,6 @@ msgstr "Gespielt von {0}"
 
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
-#: src/packages/shared/src/characters/new-campaign-character-dialog.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "Player"
 msgstr "Spieler"
@@ -5515,10 +5544,18 @@ msgstr "Speichern"
 msgid "Save {saveText}"
 msgstr "RW {saveText}"
 
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "Save and close"
+msgstr "Speichern und schliessen"
+
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Save appearance"
 msgstr "Aussehen speichern"
+
+#: src/packages/shared/src/workflows/steps/name-step.tsx
+msgid "Save as empty shell"
+msgstr "Als leere Hülle speichern"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Save basics"
@@ -5541,7 +5578,7 @@ msgid "Save the article as a person first"
 msgstr "Speichere den Artikel zuerst als Person"
 
 #: src/packages/shared/src/session-run/live-notes.tsx
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Saved"
 msgstr "Gespeichert"
 
@@ -5584,7 +5621,7 @@ msgid "Saving throw"
 msgstr "Rettungswurf"
 
 #: src/packages/shared/src/session-run/live-notes.tsx
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Saving…"
 msgstr "Wird gespeichert…"
 
@@ -6324,7 +6361,7 @@ msgstr "Der Wechsel auf Version {version} der Regeln wurde zurückgenommen"
 msgid "The character belongs to you. You can assign it to a campaign at any time."
 msgstr "Der Charakter gehört dir. Du kannst ihn jederzeit einer Kampagne zuweisen."
 
-#: src/packages/shared/src/workflows/steps/name-field.tsx
+#: src/packages/shared/src/workflows/steps/name-step.tsx
 msgid "The character needs a name before you can finish."
 msgstr "Der Charakter braucht einen Namen, bevor du abschliessen kannst."
 
@@ -6363,6 +6400,14 @@ msgstr "Der Termin steht fest."
 msgid "The draft could not be loaded"
 msgstr "Der Entwurf konnte nicht geladen werden"
 
+#: src/packages/shared/src/pages/characters/character-workflow-page.tsx
+msgid "The draft is saved."
+msgstr "Der Entwurf ist gespeichert."
+
+#: src/packages/shared/src/pages/characters/character-workflow-page.tsx
+msgid "The draft of {name} is saved."
+msgstr "Der Entwurf von {name} ist gespeichert."
+
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 msgid "The entry was not added"
 msgstr "Der Eintrag wurde nicht hinzugefügt"
@@ -6387,7 +6432,9 @@ msgstr "Die Gruppe liest deine Änderungen, sobald du speicherst."
 msgid "The image could not be uploaded"
 msgstr "Das Bild konnte nicht hochgeladen werden"
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/characters/draft-pictures.tsx
+#: src/packages/shared/src/characters/draft-player-field.tsx
+#: src/packages/shared/src/workflows/use-leave-workflow.ts
 msgid "The last changes are not saved yet. Try again."
 msgstr "Die letzten Änderungen sind noch nicht gespeichert. Versuche es nochmals."
 
@@ -6444,6 +6491,10 @@ msgstr "Der Spieler sieht den Charakter in seiner eigenen Liste und kann ihn in 
 msgid "The players are voting on the date."
 msgstr "Die Spieler stimmen über den Termin ab."
 
+#: src/packages/shared/src/characters/draft-player-field.tsx
+msgid "The players could not be loaded"
+msgstr "Die Spieler konnten nicht geladen werden"
+
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "The players vote on these dates and can propose their own. You fix the date."
 msgstr "Die Spieler stimmen über diese Termine ab und können eigene vorschlagen. Du fixierst den Termin."
@@ -6467,7 +6518,7 @@ msgstr "Das Regelsystem konnte nicht geladen werden"
 msgid "The rule system could not calculate this character"
 msgstr "Das Regelsystem konnte diesen Charakter nicht berechnen"
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-notices.tsx
 msgid "The rule system could not narrow down this step"
 msgstr "Das Regelsystem konnte diesen Schritt nicht eingrenzen"
 
@@ -6519,7 +6570,7 @@ msgstr "Das Regelsystem dieser Kampagne hat noch keine Statblöcke"
 msgid "The run writes the new id wherever a reference still names the old one."
 msgstr "Der Lauf schreibt die neue ID überall dort, wo ein Verweis noch die alte nennt."
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-notices.tsx
 msgid "The server did not accept your last choice"
 msgstr "Der Server hat deine letzte Auswahl nicht angenommen"
 
@@ -6698,7 +6749,6 @@ msgid "This book is not imported"
 msgstr "Dieses Buch ist nicht importiert"
 
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
-#: src/packages/shared/src/characters/new-campaign-character-dialog.tsx
 msgid "This campaign has no members."
 msgstr "Diese Kampagne hat keine Mitglieder."
 
@@ -6760,7 +6810,7 @@ msgstr "Diese Wahl ändert sich normalerweise nach: {restNames}. Du kannst sie a
 msgid "This content pack cannot be retired."
 msgstr "Dieses Inhaltspaket lässt sich nicht stilllegen."
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/use-leave-workflow.ts
 msgid "This could not be finished"
 msgstr "Das konnte nicht abgeschlossen werden"
 
@@ -6782,6 +6832,7 @@ msgstr "Das konnte nicht geladen werden"
 
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/details-dialog.tsx
+#: src/packages/shared/src/workflows/use-leave-workflow.ts
 msgid "This could not be saved"
 msgstr "Das konnte nicht gespeichert werden"
 
@@ -6884,7 +6935,7 @@ msgstr "Diesen Statblock gibt es nicht mehr"
 msgid "This stat block was not found"
 msgstr "Dieser Statblock wurde nicht gefunden"
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-notices.tsx
 msgid "This step is not complete yet"
 msgstr "Dieser Schritt ist noch nicht vollständig"
 
@@ -7069,6 +7120,7 @@ msgstr "Von einer anderen Spielleitung freigeschaltet."
 #: src/packages/shared/src/characters/use-character-labels.ts
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/characters/character-workflow-page.tsx
+#: src/packages/shared/src/workflows/creation-head.tsx
 msgid "Unnamed character"
 msgstr "Unbenannter Charakter"
 
@@ -7227,6 +7279,10 @@ msgstr "Was in dieser Szene passiert"
 msgid "What happens next?"
 msgstr "Wie geht es weiter?"
 
+#: src/packages/shared/src/workflows/steps/name-step.tsx
+msgid "What is your character called?"
+msgstr "Wie heisst dein Charakter?"
+
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "What kept its former state in this run, and what was changed after it."
 msgstr "Was in diesem Lauf den bisherigen Stand behalten hat und was danach geändert wurde."
@@ -7288,6 +7344,10 @@ msgstr "Wohin"
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "Who may unlock this book in their campaigns. Revoking it locks its content at once."
 msgstr "Wer dieses Buch in eigenen Kampagnen freischalten darf. Beim Entziehen wird sein Inhalt sofort gesperrt."
+
+#: src/packages/shared/src/characters/draft-player-field.tsx
+msgid "Who plays this character?"
+msgstr "Wer spielt diesen Charakter?"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Who will play? Invitations follow once members can be invited. Up to {maxPlannedPlayers}."
@@ -7496,7 +7556,7 @@ msgstr "Du hast noch keine Welt."
 msgid "You have released this part. Players read your changes too."
 msgstr "Du hast diesen Teil freigegeben. Spieler lesen auch deine Änderungen."
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-notices.tsx
 msgid "You see everything it offers in general."
 msgstr "Du siehst alles, was es grundsätzlich anbietet."
 
@@ -7517,7 +7577,7 @@ msgstr "Dein Charakter"
 msgid "Your characters could not be loaded. You can still save the entry."
 msgstr "Deine Charaktere konnten nicht geladen werden. Du kannst den Eintrag trotzdem speichern."
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/use-leave-workflow.ts
 msgid "Your draft is kept."
 msgstr "Dein Entwurf bleibt erhalten."
 

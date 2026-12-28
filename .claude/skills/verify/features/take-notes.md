@@ -52,13 +52,15 @@ click button "Accept the invitation to The Note Watch"
 see h1 "The Note Watch"
 goto /campaigns/<notes>/characters
 click button "Create character"
+see h2 ="Name"
+fill textbox "What is your character called?" "Wilhelmina Featherstonehaugh-Reedcutter"
+click button "Next"
 see h2 "Kin"
 click radio /^Pitfolk/
 click button "Next"
 see h2 "About you"
 click button "Next"
 see h2 "Review"
-fill textbox "Character name" "Wilhelmina Featherstonehaugh-Reedcutter"
 settle
 click button "Finish"
 see h1 "Wilhelmina Featherstonehaugh-Reedcutter"

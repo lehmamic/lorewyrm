@@ -53,6 +53,7 @@ export const BuildOutput = styled.pre`
 export const SheetPlace = styled.div`
   display: flex;
   flex-direction: column;
+  gap: var(--space-6);
   min-width: 0;
 `;
 

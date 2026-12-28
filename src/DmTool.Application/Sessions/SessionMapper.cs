@@ -1,7 +1,9 @@
+using DmTool.Domain.Articles;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 using DmTool.Domain.Sessions;
+using DmTool.Domain.Statblocks;
 using Riok.Mapperly.Abstractions;
 
 namespace DmTool.Application.Sessions;
@@ -32,10 +34,13 @@ internal static partial class SessionMapper
 
     [MapperIgnoreSource(nameof(SessionFight.IsEnded))]
     [MapperIgnoreSource(nameof(SessionFight.Fighters))]
+    [MapperIgnoreSource(nameof(SessionFight.Removed))]
     public static partial SessionFightResponse ToResponse(this SessionFight fight, IReadOnlyList<FighterResponse> fighters);
 
     [MapperIgnoreSource(nameof(Fighter.Name))]
-    [MapperIgnoreSource(nameof(Fighter.EntryId))]
+    [MapProperty([nameof(Fighter.Source), nameof(CombatantSource.EntryId)], [nameof(FighterResponse.EntryId)])]
+    [MapProperty([nameof(Fighter.Source), nameof(CombatantSource.StatblockId)], [nameof(FighterResponse.StatblockId)])]
+    [MapProperty([nameof(Fighter.Source), nameof(CombatantSource.NpcId)], [nameof(FighterResponse.NpcId)])]
     public static partial FighterResponse ToResponse(this Fighter fighter, string name);
 
     private static Guid MapEncounterId(EncounterId id) => id.Value;
@@ -47,6 +52,10 @@ internal static partial class SessionMapper
     private static Guid MapCharacterId(CharacterId id) => id.Value;
 
     private static string MapEntryId(CompendiumEntryId id) => id.Value;
+
+    private static Guid MapStatblockId(StatblockId id) => id.Value;
+
+    private static Guid MapArticleId(ArticleId id) => id.Value;
 
     private static Guid MapSessionId(SessionId id) => id.Value;
 

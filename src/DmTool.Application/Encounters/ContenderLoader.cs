@@ -21,17 +21,21 @@ public sealed partial class ContenderLoader(
     ILogger<ContenderLoader> logger)
 {
     internal async Task<IReadOnlyList<Contender>> LoadAsync(
-        Campaign campaign, Encounter encounter, string locale, CancellationToken cancellationToken)
+        Campaign campaign,
+        IReadOnlyList<Character> party,
+        IReadOnlyList<Combatant> combatants,
+        string locale,
+        CancellationToken cancellationToken)
     {
         var (plugin, _) = await plugins.ResolveForAsync(campaign, cancellationToken);
         var initiative = plugin is null ? null : InitiativeDefinition.Find(plugin.Pack);
         var rules = initiative is null ? null : await statblockRules.FindAsync(campaign, cancellationToken);
-        var sources = await LoadSourcesAsync(campaign, encounter, locale, cancellationToken);
+        var sources = await LoadSourcesAsync(campaign, combatants, locale, cancellationToken);
         var renamed = await replacements.LoadAsync(campaign.RuleSystemId, plugin: null, cancellationToken);
         var known = new Dictionary<CombatantSource, FighterValues>();
-        var combatants = new List<Contender>();
+        var contenders = party.Select(character => Contender.Of(character, ValuesOf(character, initiative))).ToList();
 
-        foreach (var combatant in encounter.Combatants)
+        foreach (var combatant in combatants)
         {
             if (!known.TryGetValue(combatant.Source, out var values))
             {
@@ -41,14 +45,10 @@ public sealed partial class ContenderLoader(
                 known[combatant.Source] = values;
             }
 
-            combatants.Add(Contender.Of(combatant, sources.FindCharacterId(combatant), values, renamed));
+            contenders.Add(Contender.Of(combatant, sources.FindCharacterId(combatant), values, renamed));
         }
 
-        var party = encounter.ParticipantsAmong(await characters.ListByCampaignAsync(campaign.Id, cancellationToken))
-            .Where(character => character.NpcArticleId is null)
-            .Select(character => Contender.Of(character, ValuesOf(character, initiative)));
-
-        return [.. party, .. combatants];
+        return contenders;
     }
 
     private static FighterValues ValuesOf(Character? character, InitiativeDefinition? initiative) =>
@@ -57,16 +57,16 @@ public sealed partial class ContenderLoader(
             : FighterValues.Unknown;
 
     private async Task<CombatantSources> LoadSourcesAsync(
-        Campaign campaign, Encounter encounter, string locale, CancellationToken cancellationToken)
+        Campaign campaign, IReadOnlyList<Combatant> combatants, string locale, CancellationToken cancellationToken)
     {
         try
         {
-            return await sourceLoader.LoadAsync(campaign, encounter.Combatants, locale, cancellationToken);
+            return await sourceLoader.LoadAsync(campaign, combatants, locale, cancellationToken);
         }
         catch (Exception exception) when (exception is RuleEngineException or InvalidInputException)
         {
-            LogNotDescribed(logger, exception, encounter.Title);
-            return await sourceLoader.LoadWithoutStatblocksAsync(campaign, encounter.Combatants, cancellationToken);
+            LogNotDescribed(logger, exception, campaign.Name);
+            return await sourceLoader.LoadWithoutStatblocksAsync(campaign, combatants, cancellationToken);
         }
     }
 

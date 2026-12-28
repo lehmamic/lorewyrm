@@ -1,54 +1,61 @@
-import { useLingui } from '@lingui/react/macro';
-import { Flag, Swords } from 'lucide-react';
+import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
-import { Button, ButtonVariant, EmptyState } from '@lorewyrm/design-system';
-
-import { useErrorToast } from '../feedback/use-error-toast';
-import { useLocale } from '../i18n/locale-provider';
 import type { EntryRef } from '../links/entry-ref';
 import { LinkKind } from '../links/link-kind';
+import type { fightTracker_campaign$key } from './__generated__/fightTracker_campaign.graphql';
 import type { fightTracker_encounter$key } from './__generated__/fightTracker_encounter.graphql';
 import type { fightTracker_fight$key } from './__generated__/fightTracker_fight.graphql';
-import { FightActions } from './fight.styled';
+import { EndedFight } from './ended-fight';
+import { FightLineUp } from './fight-line-up';
 import type { Fighter } from './fight-order';
 import type { FightRules } from './fight-rules';
-import { hasNewCombatants } from './new-combatants';
+import { preparedCombatantsOf } from './line-up';
 import { RunningFight } from './running-fight';
-import { useReopenSessionFightMutation } from './use-reopen-session-fight-mutation';
+import { useLineUpSources } from './use-line-up-sources';
 import type { FightState } from './use-session-fights';
-import { useStartSessionFightMutation } from './use-start-session-fight-mutation';
 
 type FightTrackerProps = {
   sessionId: string;
+  campaign: fightTracker_campaign$key;
   encounter: fightTracker_encounter$key;
   fight: fightTracker_fight$key | null;
   state: FightState | null;
-  npcCharacterIds: ReadonlySet<string>;
   rules: FightRules;
+  statblockTypes: readonly string[] | null;
 };
 
 export function FightTracker({
   sessionId,
+  campaign: campaignRef,
   encounter: encounterRef,
   fight: fightRef,
   state,
-  npcCharacterIds,
   rules,
+  statblockTypes,
 }: FightTrackerProps) {
-  const { t } = useLingui();
-  const { locale } = useLocale();
-  const showError = useErrorToast();
-  const start = useStartSessionFightMutation();
-  const reopen = useReopenSessionFightMutation();
+  const campaign = useFragment(
+    graphql`
+      fragment fightTracker_campaign on Campaign {
+        characters {
+          id
+          npcArticleId
+        }
+        ...useLineUpSources_campaign
+      }
+    `,
+    campaignRef,
+  );
   const encounter = useFragment(
     graphql`
       fragment fightTracker_encounter on Encounter {
         id
         title
+        usesActiveParty
         combatants {
           id
           name
+          side
           quantity
           entryId
           statblockId
@@ -57,6 +64,8 @@ export function FightTracker({
         party {
           characterId
           name
+          level
+          status
           takesPart
         }
       }
@@ -72,72 +81,46 @@ export function FightTracker({
     `,
     fightRef,
   );
-  const { id, title, combatants, party } = encounter;
-  const input = { id: sessionId, encounterId: id };
-  const startFight = () => void start.execute({ input: { ...input, locale } }).catch(showError);
+  const sources = useLineUpSources(campaign, statblockTypes);
+  const { id, title, usesActiveParty, combatants } = encounter;
+  const party = useMemo(() => {
+    const npcIds = new Set(campaign.characters.flatMap((sheet) => (sheet.npcArticleId ? [sheet.id] : [])));
+    return encounter.party.filter(({ characterId }) => !npcIds.has(characterId));
+  }, [campaign.characters, encounter.party]);
 
-  const referenceOf = ({ combatantId, characterId }: Fighter): EntryRef | null => {
-    const source = combatants.find((combatant) => combatant.id === combatantId);
+  const referenceOf = (fighter: Fighter): EntryRef | null => {
+    const source = combatants.find((combatant) => combatant.id === fighter.combatantId) ?? fighter;
 
-    if (source?.npcId) {
+    if (source.npcId) {
       return { kind: LinkKind.Article, id: source.npcId };
     }
-    if (source?.statblockId) {
+    if (source.statblockId) {
       return { kind: LinkKind.Statblock, id: source.statblockId };
     }
-    if (source?.entryId) {
+    if (source.entryId) {
       return { kind: LinkKind.Compendium, id: source.entryId };
     }
-    return characterId ? { kind: LinkKind.Character, id: characterId } : null;
+    return fighter.characterId ? { kind: LinkKind.Character, id: fighter.characterId } : null;
   };
 
+  const lineUp = (onCancel?: () => void) => (
+    <FightLineUp
+      sessionId={sessionId}
+      encounterId={id}
+      title={title}
+      party={party}
+      hasFixedParty={!usesActiveParty}
+      combatants={preparedCombatantsOf(combatants)}
+      sources={sources}
+      onCancel={onCancel}
+    />
+  );
+
   if (!fight || !state) {
-    const names = [
-      ...combatants.map(({ name, quantity }) => (quantity > 1 ? `${quantity} × ${name}` : name)),
-      ...party.flatMap(({ characterId, name, takesPart }) =>
-        takesPart && !npcCharacterIds.has(characterId) && name ? [name] : [],
-      ),
-    ];
-
-    return (
-      <EmptyState
-        icon={<Swords />}
-        title={title}
-        description={names.length > 0 ? names.join(', ') : t`Nobody takes part in this encounter yet.`}
-        action={
-          <Button
-            variant={ButtonVariant.Primary}
-            disabled={start.isProcessing || names.length === 0}
-            onClick={startFight}
-          >
-            {t`Start the fight`}
-          </Button>
-        }
-      />
-    );
+    return lineUp();
   }
-
   if (fight.endedAt) {
-    return (
-      <EmptyState
-        icon={<Flag />}
-        title={t`This fight has ended`}
-        description={t`It ended in round ${fight.round}. Reopen it to go on, or start again with fresh values.`}
-        action={
-          <FightActions>
-            <Button
-              disabled={reopen.isProcessing || start.isProcessing}
-              onClick={() => void reopen.execute({ input }).catch(showError)}
-            >
-              {t`Reopen`}
-            </Button>
-            <Button disabled={reopen.isProcessing || start.isProcessing} onClick={startFight}>
-              {t`Start again`}
-            </Button>
-          </FightActions>
-        }
-      />
-    );
+    return <EndedFight sessionId={sessionId} encounterId={id} round={fight.round} renderLineUp={lineUp} />;
   }
 
   return (
@@ -146,9 +129,8 @@ export function FightTracker({
       encounter={encounter}
       state={state}
       rules={rules}
-      hasNewCombatants={(fighters) => hasNewCombatants(encounter, fighters, npcCharacterIds)}
-      isStarting={start.isProcessing}
-      onAddCombatants={startFight}
+      party={party}
+      sources={sources}
       referenceOf={referenceOf}
     />
   );

@@ -9,4 +9,5 @@ public sealed record ChangeSessionFightCommand(
     EncounterId EncounterId,
     int Round,
     FighterId? ActiveFighterId,
-    IReadOnlyList<FighterData> Fighters) : ICommand<SessionResponse>;
+    IReadOnlyList<FighterData> Fighters,
+    IReadOnlyList<FighterId>? RemovedFighterIds = null) : ICommand<SessionResponse>;

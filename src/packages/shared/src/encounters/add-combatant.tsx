@@ -40,7 +40,7 @@ export function AddCombatant({ scope, statblocks, npcs, toggleRef, onAdd }: AddC
       {isPicking && (
         <StatblockPicker
           {...scope}
-          label={t`Search monsters, stat blocks and NPCs`}
+          label={scope.types ? t`Search monsters, stat blocks and NPCs` : t`Search own stat blocks and NPCs`}
           statblocks={statblocks}
           npcs={npcs}
           value={null}

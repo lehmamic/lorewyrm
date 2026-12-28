@@ -15,7 +15,7 @@ public sealed class SessionApiTests(SharedApi factory)
           path { stepId sceneId sceneName isSceneAvailable note at } notes npcs { sceneId npcId name }
           fights {
             encounterId round activeFighterId endedAt
-            fighters { fighterId name number side groupKey initiative damage conditions { entryId level } isOut }
+            fighters { fighterId name number side groupKey initiative damage conditions { entryId level } isOut entryId statblockId npcId }
           }
         }
         """;
@@ -139,6 +139,59 @@ public sealed class SessionApiTests(SharedApi factory)
 
         var seen = await guest.GraphQLAsync("query($id: ID!) { node(id: $id) { ... on Session { title run { notes } } } }", new { id });
         Assert.Equal(JsonValueKind.Null, seen.GetProperty("data").GetProperty("node").GetProperty("run").ValueKind);
+    }
+
+    [Fact]
+    public async Task ChoosesWhoTakesPartInAFight()
+    {
+        using var host = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        var campaignId = await factory.CreateCampaignWithBooksAsync(host, BookClient.SampleBook);
+        var id = (await MutateAsync(host, "createSession", new { campaignId, title = "One" })).GetProperty("id").GetString()!;
+        var npcId = (await host.GraphQLAsync(
+                "mutation($input: CreateArticleInput!) { createArticle(input: $input) { article { id } } }",
+                new { input = new { campaignId, name = "Vex", category = "PERSON" } }))
+            .GetProperty("data").GetProperty("createArticle").GetProperty("article").GetProperty("id").GetString();
+        var encounterId = (await host.GraphQLAsync(
+                "mutation($input: CreateEncounterInput!) { createEncounter(input: $input) { encounter { id } } }",
+                new { input = new { campaignId, title = "Ambush" } }))
+            .GetProperty("data").GetProperty("createEncounter").GetProperty("encounter").GetProperty("id").GetString();
+        var toads = new { name = "Toad", entryId = "dnd-2024:monster:cave-toad", side = "ENEMY", quantity = 2 };
+        var combatantId = (await host.GraphQLAsync(
+                "mutation($input: ChangeEncounterCombatantsInput!) { changeEncounterCombatants(input: $input) { encounter { combatants { id } } } }",
+                new { input = new { id = encounterId, combatants = new[] { toads } } }))
+            .GetProperty("data").GetProperty("changeEncounterCombatants").GetProperty("encounter")
+            .GetProperty("combatants")[0].GetProperty("id").GetString();
+
+        var started = Fight(await MutateAsync(host, "startSessionFight", new
+        {
+            id,
+            encounterId,
+            selection = new
+            {
+                characters = Array.Empty<object>(),
+                combatants = new[] { new { combatantId, quantity = 0 } },
+                added = new object[] { new { name = "Vex", npcId, side = "ALLY", quantity = 1 } },
+            },
+        }));
+        var vex = Assert.Single(started.GetProperty("fighters").EnumerateArray());
+        Assert.Equal(("Vex", npcId), (vex.GetProperty("name").GetString(), vex.GetProperty("npcId").GetString()));
+
+        var added = Fight(await MutateAsync(
+            host, "addSessionFighters", new { id, encounterId, characterIds = Array.Empty<string>(), combatants = new[] { toads } }));
+        var fighters = added.GetProperty("fighters").EnumerateArray().ToArray();
+        Assert.Equal([null, toads.entryId, toads.entryId], fighters.Select(fighter => fighter.GetProperty("entryId").GetString()));
+
+        object[] states = [.. fighters.Select(fighter => new { fighterId = Id(fighter), damage = 0, conditions = Array.Empty<object>(), isOut = false })];
+        var removed = Fight(await MutateAsync(host, "changeSessionFight", new
+        {
+            id, encounterId, round = 0, fighters = states[..2], removedFighterIds = new[] { Id(fighters[2]) },
+        }));
+        Assert.Equal(fighters[..2].Select(Id), removed.GetProperty("fighters").EnumerateArray().Select(Id));
+
+        var undone = Fight(await MutateAsync(host, "changeSessionFight", new { id, encounterId, round = 0, fighters = states }));
+        Assert.Equal(fighters.Select(Id), undone.GetProperty("fighters").EnumerateArray().Select(Id));
+
+        static string? Id(JsonElement fighter) => fighter.GetProperty("fighterId").GetString();
     }
 
     [Fact]

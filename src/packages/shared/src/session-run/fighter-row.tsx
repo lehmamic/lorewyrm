@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { LogOut, Undo2 } from 'lucide-react';
+import { LogOut, Undo2, X } from 'lucide-react';
 
 import {
   Avatar,
@@ -37,6 +37,8 @@ import { FighterVitals } from './fighter-vitals';
 
 export type ChangeFighter = (id: string, change: (fighter: Fighter) => Fighter) => void;
 
+export const fighterElementId = (id: string) => `fighter-${id}`;
+
 type FighterRowProps = {
   fighter: Fighter;
   label: string;
@@ -45,6 +47,7 @@ type FighterRowProps = {
   rules: FightRules;
   onChange: ChangeFighter;
   onTakeOut: (fighter: Fighter, label: string) => void;
+  onRemove: (fighters: readonly Fighter[], label: string) => void;
 };
 
 function currentConditions({ conditions }: Fighter, rules: FightRules): Fighter['conditions'] {
@@ -78,7 +81,16 @@ function withCondition(fighter: Fighter, entryId: string, level: number): Fighte
   };
 }
 
-export function FighterRow({ fighter, label, reference, round, rules, onChange, onTakeOut }: FighterRowProps) {
+export function FighterRow({
+  fighter,
+  label,
+  reference,
+  round,
+  rules,
+  onChange,
+  onTakeOut,
+  onRemove,
+}: FighterRowProps) {
   const { t } = useLingui();
   const { id, characterId, maximumHitPoints, damage, isOut } = fighter;
   const avatarUrl = useCoverUrl(fighter.avatarImageId);
@@ -96,7 +108,7 @@ export function FighterRow({ fighter, label, reference, round, rules, onChange, 
   };
 
   return (
-    <FighterRoot aria-label={label}>
+    <FighterRoot id={fighterElementId(id)} tabIndex={-1} aria-label={label}>
       <FighterHeader>
         {characterId && <Avatar name={fighter.name} alt="" size={AvatarSize.Small} src={avatarUrl ?? undefined} />}
         <FighterName $isMuted={isOut}>
@@ -126,6 +138,12 @@ export function FighterRow({ fighter, label, reference, round, rules, onChange, 
             onClick={() => onTakeOut(fighter, label)}
           />
         )}
+        <IconButton
+          size={ControlSize.Small}
+          label={t`Remove ${label} from the fight`}
+          icon={<X aria-hidden />}
+          onClick={() => onRemove([fighter], label)}
+        />
       </FighterHeader>
       {!isOut &&
         (characterId ? (

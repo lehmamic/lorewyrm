@@ -632,6 +632,10 @@ msgstr "NSC hinzufügen"
 msgid "Add another time"
 msgstr "Weiteren Termin hinzufügen"
 
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+msgid "Add combatants"
+msgstr "Kämpfer hinzufügen"
+
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Add date"
 msgstr "Termin hinzufügen"
@@ -652,10 +656,6 @@ msgstr "Erfahrung hinzufügen"
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "Add loot"
 msgstr "Beute hinzufügen"
-
-#: src/packages/shared/src/session-run/running-fight.tsx
-msgid "Add new combatants"
-msgstr "Neue Kämpfer hinzufügen"
 
 #: src/packages/shared/src/articles/scene-transitions-field.tsx
 msgid "Add next scene"
@@ -680,6 +680,10 @@ msgstr "Zu {label} hinzufügen"
 #: src/packages/shared/src/npcs/npc-appearances.tsx
 msgid "Add to a plot or scene"
 msgstr "Zu einem Plot oder einer Szene hinzufügen"
+
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+msgid "Add to the fight"
+msgstr "Zum Kampf hinzufügen"
 
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Add to the path"
@@ -810,8 +814,8 @@ msgstr "Alle deine Charaktere, über Kampagnen und Regelsysteme hinweg."
 msgid "Allow access to the clipboard and try again."
 msgstr "Erlaube den Zugriff auf die Zwischenablage und versuche es nochmals."
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
-#: src/packages/shared/src/session-run/fight-group.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
+#: src/packages/shared/src/session-run/side-badge.tsx
 msgid "Ally"
 msgstr "Verbündet"
 
@@ -1228,6 +1232,8 @@ msgstr "Kampagnen"
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+#: src/packages/shared/src/session-run/fight-line-up.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
@@ -1363,6 +1369,10 @@ msgstr "Spieler von {name} geändert"
 msgid "Changed, base: {baseText}"
 msgstr "Geändert, Basis: {baseText}"
 
+#: src/packages/shared/src/session-run/fight-line-up.tsx
+msgid "Changes here stay in this fight. The encounter keeps its choice."
+msgstr "Änderungen hier gelten nur für diesen Kampf. Die Begegnung behält ihre Auswahl."
+
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
@@ -1412,7 +1422,9 @@ msgstr "Charaktere behalten, was sie bereits gewählt haben."
 msgid "Characters of {name}"
 msgstr "Charaktere von {name}"
 
+#: src/packages/shared/src/encounters/character-chips.tsx
 #: src/packages/shared/src/encounters/encounter-party.tsx
+#: src/packages/shared/src/session-run/line-up-characters.tsx
 msgid "Characters taking part"
 msgstr "Teilnehmende Charaktere"
 
@@ -1502,6 +1514,10 @@ msgstr "Wähle links einen NSC, um mehr zu lesen."
 msgid "Choose another one when you edit the article."
 msgstr "Wähle einen anderen, wenn du den Artikel bearbeitest."
 
+#: src/packages/shared/src/session-run/fight-line-up.tsx
+msgid "Choose at least one who takes part."
+msgstr "Wähle mindestens jemanden aus, der teilnimmt."
+
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Choose avatar"
 msgstr "Avatar wählen"
@@ -1576,6 +1592,7 @@ msgstr "Klicke in einem Text auf einen verlinkten Namen, um ihn hier zu sehen."
 #: src/packages/shared/src/characters/choice-dialog-frame.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/side-tools/side-tool-header.tsx
@@ -1625,7 +1642,7 @@ msgstr "Befehle"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/use-combatant-kind.ts
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
@@ -2265,8 +2282,8 @@ msgstr "{0} beendet"
 msgid "Ends your session on this device."
 msgstr "Beendet deine Sitzung auf diesem Gerät."
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
-#: src/packages/shared/src/session-run/fight-group.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
+#: src/packages/shared/src/session-run/side-badge.tsx
 msgid "Enemy"
 msgstr "Gegner"
 
@@ -2302,6 +2319,10 @@ msgstr "Art des Eintrags"
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Entry types"
 msgstr "Arten von Einträgen"
+
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+msgid "Equal monsters join the group that is there already."
+msgstr "Gleiche Monster kommen in die Gruppe, die schon da ist."
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "Equip {copy}"
@@ -2345,6 +2366,10 @@ msgstr "jeden {weeks} {day} im Monat um {time}"
 #: src/packages/shared/src/encounters/encounter-party.tsx
 msgid "Every active character takes part, also the ones that join later."
 msgstr "Alle aktiven Charaktere nehmen teil, auch solche, die später dazukommen."
+
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+msgid "Every character is in the fight already."
+msgstr "Alle Charaktere sind schon im Kampf."
 
 #: src/packages/shared/src/pages/admin/admin-content-packs.tsx
 msgid "Every content pack on this server. Retire one that others replace: nothing is deleted, and you can restore it."
@@ -2986,10 +3011,9 @@ msgstr "Er existiert nicht, oder sein Buch ist nicht mehr importiert."
 msgid "It does not exist, or its book is not unlocked in this campaign."
 msgstr "Er existiert nicht, oder sein Buch ist in dieser Kampagne nicht freigeschaltet."
 
-#. placeholder {0}: fight.round
-#: src/packages/shared/src/session-run/fight-tracker.tsx
-msgid "It ended in round {0}. Reopen it to go on, or start again with fresh values."
-msgstr "Er endete in Runde {0}. Öffne ihn wieder, um weiterzuspielen, oder starte neu mit frischen Werten."
+#: src/packages/shared/src/session-run/ended-fight.tsx
+msgid "It ended in round {round}. Reopen it to go on, or start again with fresh values."
+msgstr "Er endete in Runde {round}. Öffne ihn wieder, um weiterzuspielen, oder starte neu mit frischen Werten."
 
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "It may have been deleted, or you are not a member."
@@ -3130,7 +3154,7 @@ msgstr "Grad"
 #: src/packages/shared/src/character-sheet/features/use-entry-origin.ts
 #: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
-#: src/packages/shared/src/encounters/encounter-party.tsx
+#: src/packages/shared/src/encounters/character-chips.tsx
 #: src/packages/shared/src/npcs/npc-character-summary.tsx
 msgid "Level {level}"
 msgstr "Stufe {level}"
@@ -3839,6 +3863,8 @@ msgid "No entry yet."
 msgstr "Noch kein Eintrag."
 
 #: src/packages/shared/src/encounters/encounter-party.tsx
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+#: src/packages/shared/src/session-run/fight-line-up.tsx
 msgid "No finished character belongs to this campaign yet."
 msgstr "Zu dieser Kampagne gehört noch kein fertiger Charakter."
 
@@ -3846,6 +3872,10 @@ msgstr "Zu dieser Kampagne gehört noch kein fertiger Charakter."
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "No groups"
 msgstr "Ohne Gruppen"
+
+#: src/packages/shared/src/session-run/fight-group.tsx
+msgid "No initiative yet"
+msgstr "Keine Initiative"
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-adding.tsx
 msgid "No item found"
@@ -3914,6 +3944,10 @@ msgstr "Noch keine NSCs."
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "No open invitations"
 msgstr "Keine offenen Einladungen"
+
+#: src/packages/shared/src/statblocks/statblock-picker.tsx
+msgid "No own stat block and no NPC is left to pick."
+msgstr "Es ist kein eigener Statblock und kein NSC mehr zur Auswahl da."
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "No party name yet"
@@ -4038,12 +4072,13 @@ msgid "Nobody else reads an entry until you show it to the group."
 msgstr "Niemand sonst liest einen Eintrag, bis du ihn der Gruppe zeigst."
 
 #: src/packages/shared/src/encounters/encounter-combatants.tsx
+#: src/packages/shared/src/session-run/fight-line-up.tsx
 msgid "Nobody here yet. Add monsters, own stat blocks or NPCs."
 msgstr "Noch niemand da. Füge Monster, eigene Statblöcke oder NSCs hinzu."
 
-#: src/packages/shared/src/session-run/fight-tracker.tsx
-msgid "Nobody takes part in this encounter yet."
-msgstr "An dieser Begegnung nimmt noch niemand teil."
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Nobody is in this fight any more."
+msgstr "In diesem Kampf ist niemand mehr."
 
 #: src/packages/shared/src/characters/use-player-options.ts
 msgid "Nobody yet"
@@ -4088,6 +4123,10 @@ msgstr "Hier kann gerade nicht alles angezeigt werden."
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "Not found"
 msgstr "Nicht gefunden"
+
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Not in this fight: {absent}"
+msgstr "Nicht in diesem Kampf: {absent}"
 
 #: src/packages/shared/src/sessions/session-detail.tsx
 msgid "Not played yet"
@@ -4188,6 +4227,7 @@ msgid "Nothing found. Only books that are unlocked in this campaign are searched
 msgstr "Nichts gefunden. Durchsucht werden nur Bücher, die in dieser Kampagne freigeschaltet sind."
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
+#: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "Nothing found. Try another name."
 msgstr "Nichts gefunden. Versuche einen anderen Namen."
 
@@ -4234,7 +4274,7 @@ msgstr "Benachrichtigungen, {unread, plural, one {# ungelesen} other {# ungelese
 msgid "Now"
 msgstr "Jetzt"
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/use-combatant-kind.ts
 #: src/packages/shared/src/links/use-target-kind-label.ts
 msgid "NPC"
 msgstr "NSC"
@@ -4250,7 +4290,7 @@ msgstr "NSC"
 msgid "NPCs"
 msgstr "NSCs"
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
 msgid "Number of {name}"
 msgstr "Anzahl {name}"
 
@@ -4294,7 +4334,7 @@ msgstr "{copy}: eins weniger"
 msgid "One {copy} more"
 msgstr "{copy}: eins mehr"
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
 msgid "One less"
 msgstr "Eins weniger"
 
@@ -4302,7 +4342,7 @@ msgstr "Eins weniger"
 msgid "One line, shown in lists and links."
 msgstr "Eine Zeile, erscheint in Listen und Links."
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
 msgid "One more"
 msgstr "Eins mehr"
 
@@ -4472,6 +4512,7 @@ msgid "Open world article"
 msgstr "Welt-Artikel öffnen"
 
 #: src/packages/shared/src/encounters/encounter-combatants.tsx
+#: src/packages/shared/src/session-run/line-up-combatants.tsx
 msgid "Opponents and allies"
 msgstr "Gegner und Verbündete"
 
@@ -4606,7 +4647,7 @@ msgstr "Veraltet"
 msgid "Overview"
 msgstr "Übersicht"
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/use-combatant-kind.ts
 msgid "Own stat block"
 msgstr "Eigener Statblock"
 
@@ -4662,7 +4703,7 @@ msgstr "Papierformat: {label}"
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
-#: src/packages/shared/src/session-run/fight-group.tsx
+#: src/packages/shared/src/session-run/side-badge.tsx
 msgid "Party"
 msgstr "Gruppe"
 
@@ -5113,6 +5154,10 @@ msgstr "{alias} entfernen"
 msgid "Remove {copy}"
 msgstr "{copy} entfernen"
 
+#: src/packages/shared/src/session-run/fighter-row.tsx
+msgid "Remove {label} from the fight"
+msgstr "{label} aus dem Kampf entfernen"
+
 #: src/packages/shared/src/campaigns/party-editor.tsx
 #: src/packages/shared/src/characters/character-additions.tsx
 #: src/packages/shared/src/encounters/combatant-item.tsx
@@ -5144,6 +5189,10 @@ msgstr "{shown} entfernen"
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Remove {text}"
 msgstr "{text} entfernen"
+
+#: src/packages/shared/src/session-run/fight-group.tsx
+msgid "Remove all: {groupName}"
+msgstr "Alle entfernen: {groupName}"
 
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Remove avatar"
@@ -5206,6 +5255,10 @@ msgstr "{0} entfernt"
 msgid "Removed {copy}"
 msgstr "{copy} entfernt"
 
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Removed {label} from the fight"
+msgstr "{label} aus dem Kampf entfernt"
+
 #: src/packages/shared/src/characters/character-additions.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
 #: src/packages/shared/src/members/world-members.tsx
@@ -5261,7 +5314,7 @@ msgstr "Entfernt die Welt. Du kannst es direkt danach rückgängig machen."
 msgid "Rename {title}"
 msgstr "{title} umbenennen"
 
-#: src/packages/shared/src/session-run/fight-tracker.tsx
+#: src/packages/shared/src/session-run/ended-fight.tsx
 msgid "Reopen"
 msgstr "Wieder öffnen"
 
@@ -5381,6 +5434,7 @@ msgid "Role of {name}"
 msgstr "Rolle von {name}"
 
 #: src/packages/shared/src/character-sheet/widgets/pool-widget.tsx
+#: src/packages/shared/src/session-run/fight-group.tsx
 msgid "Roll"
 msgstr "Würfeln"
 
@@ -5415,6 +5469,10 @@ msgstr "Neu würfeln"
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 msgid "Roll and rest"
 msgstr "Würfeln und rasten"
+
+#: src/packages/shared/src/session-run/fight-group.tsx
+msgid "Roll for {groupName}"
+msgstr "Würfeln für {groupName}"
 
 #: src/packages/shared/src/session-run/running-fight.tsx
 msgid "Roll for characters too"
@@ -5740,6 +5798,10 @@ msgstr "NSCs suchen"
 msgid "Search or type a command…"
 msgstr "Suchen oder Befehl eingeben…"
 
+#: src/packages/shared/src/encounters/add-combatant.tsx
+msgid "Search own stat blocks and NPCs"
+msgstr "Eigene Statblöcke und NSCs suchen"
+
 #: src/packages/shared/src/books/book-owner-search.tsx
 msgid "Search people"
 msgstr "Personen suchen"
@@ -5979,7 +6041,7 @@ msgstr "Ganzen Graph anzeigen"
 msgid "Show to the group"
 msgstr "Der Gruppe zeigen"
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
 msgid "Side of {name}"
 msgstr "Seite von {name}"
 
@@ -6080,7 +6142,7 @@ msgstr "Zauber"
 msgid "Start a campaign or a one-shot in one of your worlds."
 msgstr "Starte eine Kampagne oder einen One-Shot in einer deiner Welten."
 
-#: src/packages/shared/src/session-run/fight-tracker.tsx
+#: src/packages/shared/src/session-run/ended-fight.tsx
 msgid "Start again"
 msgstr "Neu starten"
 
@@ -6097,7 +6159,7 @@ msgstr "Runde 1 starten"
 msgid "Start scene"
 msgstr "Startszene"
 
-#: src/packages/shared/src/session-run/fight-tracker.tsx
+#: src/packages/shared/src/session-run/fight-line-up.tsx
 msgid "Start the fight"
 msgstr "Kampf starten"
 
@@ -6372,6 +6434,10 @@ msgstr "Der Charakter nutzt jetzt Version {version}"
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 msgid "The character receives it in addition to what was chosen."
 msgstr "Der Charakter erhält ihn zusätzlich zu dem, was gewählt wurde."
+
+#: src/packages/shared/src/session-run/fight-line-up.tsx
+msgid "The characters of this encounter are a fixed choice without {leftOut}. Select them here to bring them in."
+msgstr "Die Charaktere dieser Begegnung sind fest gewählt, ohne {leftOut}. Wähle sie hier aus, um sie dazuzuholen."
 
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
@@ -6720,6 +6786,10 @@ msgstr "Sie haben die Wache bestochen"
 msgid "They come from books that are not unlocked for you here."
 msgstr "Sie stammen aus Büchern, die hier nicht für dich freigeschaltet sind."
 
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+msgid "They join this fight only. The encounter stays as it is."
+msgstr "Sie kommen nur in diesen Kampf. Die Begegnung bleibt, wie sie ist."
+
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 msgid "They may be missing here. Check your connection and reload the page."
 msgstr "Sie fehlen hier möglicherweise. Prüfe deine Verbindung und lade die Seite neu."
@@ -6858,7 +6928,7 @@ msgstr "Dieser Eintrag ist gesperrt"
 msgid "This entry is not available."
 msgstr "Dieser Eintrag ist nicht verfügbar."
 
-#: src/packages/shared/src/session-run/fight-tracker.tsx
+#: src/packages/shared/src/session-run/ended-fight.tsx
 msgid "This fight has ended"
 msgstr "Dieser Kampf ist beendet"
 

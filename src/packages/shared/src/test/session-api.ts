@@ -14,6 +14,21 @@ type PrepTaskInput = { id: string | null; text: string; isDone: boolean };
 
 type PathStepInput = { id: string | null; sceneId?: string | null; note: string | null };
 type FighterInput = { fighterId: string } & Record<string, unknown>;
+type CombatantInput = {
+  name: string;
+  side: string;
+  quantity: number;
+  entryId: string | null;
+  statblockId: string | null;
+  npcId: string | null;
+};
+type SelectionInput = {
+  characters: { characterId: string; takesPart: boolean }[];
+  combatants: { combatantId: string; quantity: number }[];
+  added: CombatantInput[];
+};
+type FightFixture = NonNullable<SessionFixture['run']>['fights'][number];
+type FighterFixture = FightFixture['fighters'][number];
 
 type SessionLog = ReturnType<typeof sessionLogFixture>;
 
@@ -31,44 +46,96 @@ export function createSessionMutations(campaign: CampaignFixture, names: Record<
   let stepCount = 0;
   let taskCount = 0;
 
-  const fightersOf = (encounterId: string) => {
-    const { combatants, party } = campaign.encounters.find(({ id }) => id === encounterId)!;
-    const fighter = (id: string, overrides: Record<string, unknown>) => ({
-      __typename: 'Fighter',
-      fighterId: id,
-      combatantId: null,
-      characterId: null,
-      avatarImageId: null,
-      number: 1,
-      initiative: null,
-      initiativeBonus: 2,
-      initiativeDice: null,
-      maximumHitPoints: null,
-      damage: 0,
-      conditions: [],
-      isOut: false,
-      ...overrides,
-    });
+  let addedCount = 0;
+  const removed = new Map<string, FighterFixture>();
 
+  const fighterFixture = (id: string, overrides: Record<string, unknown>): FighterFixture => ({
+    __typename: 'Fighter',
+    fighterId: id,
+    combatantId: null,
+    characterId: null,
+    entryId: null,
+    statblockId: null,
+    npcId: null,
+    avatarImageId: null,
+    number: 1,
+    initiative: null,
+    initiativeBonus: 2,
+    initiativeDice: null,
+    maximumHitPoints: null,
+    damage: 0,
+    conditions: [],
+    isOut: false,
+    ...overrides,
+  });
+
+  const withCombatant = (fighters: FighterFixture[], id: string, combatant: CombatantInput) => {
+    const { name, side, quantity, entryId, statblockId, npcId } = combatant;
+    const groupKey = npcId ?? `${entryId ?? statblockId}-${side}`;
+    const known = [...fighters, ...removed.values()].filter((fighter) => fighter.groupKey === groupKey);
+    const mate = fighters.find((fighter) => fighter.groupKey === groupKey);
+    const last = Math.max(0, ...known.map(({ number }) => number as number));
+
+    if (npcId && known.length > 0) {
+      return mate ? fighters : [...fighters, { ...known[0]!, isOut: false }];
+    }
     return [
-      ...combatants.flatMap(({ id, name, side, quantity, entryId, statblockId, npcId }) =>
-        Array.from({ length: quantity }, (_, index) =>
-          fighter(`${id}-${index + 1}`, {
-            combatantId: id,
-            name,
-            side,
-            number: index + 1,
-            groupKey: npcId ?? `${entryId ?? statblockId}-${side}`,
-            maximumHitPoints: 10,
-          }),
-        ),
+      ...fighters,
+      ...Array.from({ length: quantity }, (_, index) =>
+        fighterFixture(`${id}-${last + index + 1}`, {
+          combatantId: id,
+          name,
+          side,
+          entryId,
+          statblockId,
+          npcId,
+          number: last + index + 1,
+          groupKey,
+          maximumHitPoints: 10,
+          initiative: mate?.initiative ?? null,
+        }),
       ),
-      ...party
-        .filter(({ takesPart }) => takesPart)
-        .map(({ characterId, name }) =>
-          fighter(characterId, { characterId, name, side: 'PARTY', groupKey: characterId }),
-        ),
     ];
+  };
+
+  const withCharacter = (fighters: FighterFixture[], encounterId: string, id: string) => {
+    if (fighters.some(({ characterId }) => characterId === id)) {
+      return fighters;
+    }
+    const { party } = campaign.encounters.find((encounter) => encounter.id === encounterId)!;
+    const { name } = party.find(({ characterId }) => characterId === id)!;
+    const returning = removed.get(id);
+    return [
+      ...fighters,
+      returning
+        ? { ...returning, isOut: false }
+        : fighterFixture(id, { characterId: id, name, side: 'PARTY', groupKey: id }),
+    ];
+  };
+
+  const forget = (fighters: FighterFixture[]) => {
+    fighters.forEach(({ fighterId }) => removed.delete(fighterId as string));
+    return fighters;
+  };
+
+  const withAdded = (fighters: FighterFixture[], added: CombatantInput[]) =>
+    added.reduce((current, combatant) => withCombatant(current, `added-${++addedCount}`, combatant), fighters);
+
+  const fightersOf = (encounterId: string, selection: SelectionInput | null) => {
+    const { combatants, party } = campaign.encounters.find(({ id }) => id === encounterId)!;
+    const prepared = combatants.reduce<FighterFixture[]>((fighters, combatant) => {
+      const choice = selection?.combatants.find(({ combatantId }) => combatantId === combatant.id);
+      return withCombatant(fighters, combatant.id, { ...combatant, quantity: choice?.quantity ?? combatant.quantity });
+    }, []);
+    return party
+      .filter(
+        ({ characterId, takesPart }) =>
+          selection?.characters.find((choice) => choice.characterId === characterId)?.takesPart ?? takesPart,
+      )
+      .reduce(
+        (fighters, { characterId }) => withCharacter(fighters, encounterId, characterId),
+        withAdded(prepared, selection?.added ?? []),
+      );
   };
 
   const withFight = (session: SessionFixture, encounterId: unknown, change: Record<string, unknown>) => ({
@@ -241,6 +308,7 @@ export function createSessionMutations(campaign: CampaignFixture, names: Record<
         return { run: sessionRunFixture({ ...session.run, notes: input.notes }) };
       case 'startSessionFight': {
         const encounterId = input.encounterId as string;
+        removed.clear();
         return {
           run: sessionRunFixture({
             ...session.run,
@@ -252,27 +320,46 @@ export function createSessionMutations(campaign: CampaignFixture, names: Record<
                 round: 0,
                 activeFighterId: null,
                 endedAt: null,
-                fighters: fightersOf(encounterId),
+                fighters: fightersOf(encounterId, (input.selection as SelectionInput | null | undefined) ?? null),
               },
             ],
           }),
         };
       }
+      case 'addSessionFighters': {
+        const encounterId = input.encounterId as string;
+        const { fighters } = session.run!.fights.find((fight) => fight.encounterId === encounterId)!;
+        return withFight(session, encounterId, {
+          fighters: forget(
+            withAdded(
+              (input.characterIds as string[]).reduce((all, id) => withCharacter(all, encounterId, id), fighters),
+              input.combatants as CombatantInput[],
+            ),
+          ),
+        });
+      }
       case 'changeSessionFight': {
         const { encounterId, round, activeFighterId } = input;
         const { fighters } = session.run!.fights.find((fight) => fight.encounterId === encounterId)!;
-        return withFight(session, encounterId, {
-          round,
-          activeFighterId,
-          fighters: (input.fighters as FighterInput[]).map((state) => ({
-            ...fighters.find(({ fighterId }) => fighterId === state.fighterId),
-            ...state,
-            conditions: (state.conditions as object[]).map((condition) => ({
-              __typename: 'FighterCondition',
-              ...condition,
-            })),
+        const states = input.fighters as FighterInput[];
+        const removedIds = (input.removedFighterIds as string[] | undefined) ?? [];
+        const known = [...fighters, ...removed.values()];
+        const listed = states.map((state) => ({
+          ...known.find(({ fighterId }) => fighterId === state.fighterId)!,
+          ...state,
+          conditions: (state.conditions as object[]).map((condition) => ({
+            __typename: 'FighterCondition',
+            ...condition,
           })),
-        });
+        }));
+        const isListed = (id: unknown) => states.some(({ fighterId }) => fighterId === id);
+        fighters
+          .filter(({ fighterId }) => removedIds.includes(fighterId as string))
+          .forEach((fighter) => removed.set(fighter.fighterId as string, fighter));
+        const others = fighters.filter(
+          ({ fighterId }) => !isListed(fighterId) && !removedIds.includes(fighterId as string),
+        );
+        return withFight(session, encounterId, { round, activeFighterId, fighters: [...forget(listed), ...others] });
       }
       case 'endSessionFight':
         return withFight(session, input.encounterId, { endedAt: '2026-12-01T21:00:00Z' });

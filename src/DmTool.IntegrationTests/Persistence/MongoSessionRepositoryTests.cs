@@ -86,7 +86,9 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
                 .. fighters.Select(fighter => new FighterState(
                     fighter.Id, 12, 18, 3, [new FighterCondition(CompendiumEntryId.From("dnd-2024:rule:prone"), 1)], false)),
             ],
+            [],
             Now);
+        session.ChangeFight(encounterId, 1, fighters[1].Id, [], [fighters[0].Id], Now);
         await repository.AddAsync(session, Token);
 
         var loaded = (await repository.FindByIdAsync(session.Id, Token))!.Run.Value;
@@ -94,6 +96,29 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
         Assert.Equal(session.Run.Value.Path, loaded.Path);
         Assert.Equal("The baron lies", loaded.Notes);
         Assert.Equivalent(session.Run.Value.Fights, loaded.Fights, strict: true);
+        Assert.Equal((fighters[0].Id, 3), (Assert.Single(loaded.Fights[0].Removed).Id, loaded.Fights[0].Removed[0].Damage));
+    }
+
+    [Fact]
+    public async Task ReadsAFightStoredWithoutRemovedFighters()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoSessionRepository(database);
+        var campaignId = CampaignId.New();
+        var session = Create(campaignId);
+        session.StartFight(
+            EncounterId.New(), [Contender.Of(CharacterFactory.InCampaign(campaignId, "Mira"), FighterValues.Unknown)], Now);
+        await repository.AddAsync(session, Token);
+        var sessions = database.GetCollection<BsonDocument>(SessionDocument.CollectionName);
+        var stored = await sessions.Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(Token);
+        Assert.True(stored["run"]["fights"][0].AsBsonDocument.Contains("removed"));
+        stored["run"]["fights"][0].AsBsonDocument.Remove("removed");
+        await sessions.ReplaceOneAsync(Builders<BsonDocument>.Filter.Empty, stored, cancellationToken: Token);
+
+        var fight = (await repository.FindByIdAsync(session.Id, Token))!.Run.Value.Fights[0];
+
+        Assert.Equal("Mira", Assert.Single(fight.Fighters).Name);
+        Assert.Empty(fight.Removed);
     }
 
     [Fact]

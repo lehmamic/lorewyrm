@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Swords } from 'lucide-react';
-import { type ReactNode, useMemo } from 'react';
+import type { ReactNode } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
@@ -74,10 +74,7 @@ export function InitiativeTab({
           ...useRules_plugin
         }
         rulePluginNeedsClientUpdate
-        characters {
-          id
-          npcArticleId
-        }
+        ...fightTracker_campaign
         encounters {
           id
           title
@@ -109,12 +106,8 @@ export function InitiativeTab({
     `,
     sessionRef,
   );
-  const { encounters, characters } = campaign;
+  const { encounters } = campaign;
   const fights = run?.fights ?? [];
-  const npcCharacterIds = useMemo(
-    () => new Set(characters.flatMap(({ id, npcArticleId }) => (npcArticleId ? [id] : []))),
-    [characters],
-  );
 
   if (encounters.length === 0) {
     return (
@@ -150,16 +143,17 @@ export function InitiativeTab({
     group,
   });
 
-  const tracker = (rules: FightRules) =>
+  const tracker = (rules: FightRules, pack: PluginPack | null) =>
     picked ? (
       <FightTracker
         key={picked.id}
         sessionId={sessionId}
+        campaign={campaign}
         encounter={picked}
         fight={fight}
         state={fightOf(picked.id)}
-        npcCharacterIds={npcCharacterIds}
         rules={rules}
+        statblockTypes={pack?.statblock?.entryTypes ?? null}
       />
     ) : (
       <EmptyState
@@ -200,11 +194,11 @@ export function InitiativeTab({
                 replacedEntries={replacedEntries}
               >
                 <PublishDetailsScope campaignId={campaign.id}>
-                  <WithFightRules pack={pack}>{tracker}</WithFightRules>
+                  <WithFightRules pack={pack}>{(rules) => tracker(rules, pack)}</WithFightRules>
                 </PublishDetailsScope>
               </RuleEntriesProvider>
             ) : (
-              tracker(noFightRules)
+              tracker(noFightRules, null)
             )
           }
         </WithRulePack>

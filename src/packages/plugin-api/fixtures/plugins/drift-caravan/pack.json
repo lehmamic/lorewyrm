@@ -351,10 +351,7 @@
           "currency": "mk"
         },
         "weight": 1,
-        "use": {
-          "en": "Stone and wood",
-          "de": "Stein und Holz"
-        }
+        "use": "Stone and wood"
       }
     },
     {
@@ -371,10 +368,7 @@
           "currency": "mk"
         },
         "weight": 6,
-        "use": {
-          "en": "Cloth and straps",
-          "de": "Tuch und Gurte"
-        }
+        "use": "Cloth and straps"
       }
     },
     {
@@ -391,10 +385,7 @@
           "currency": "mk"
         },
         "weight": 0.5,
-        "use": {
-          "en": "Quiet tunes",
-          "de": "Leise Weisen"
-        }
+        "use": "Quiet tunes"
       }
     },
     {
@@ -411,10 +402,7 @@
           "currency": "mk"
         },
         "weight": 2,
-        "use": {
-          "en": "Marching beat",
-          "de": "Marschtakt"
-        }
+        "use": "Marching beat"
       }
     },
     {
@@ -430,14 +418,8 @@
           "currency": "mk"
         },
         "weight": 4,
-        "load": {
-          "en": "Holds a loaded mule",
-          "de": "Hält ein beladenes Maultier"
-        },
-        "lasts": {
-          "en": "Many seasons",
-          "de": "Viele Jahre"
-        }
+        "load": "Holds a loaded mule",
+        "lasts": "Many seasons"
       },
       "tags": ["travel"]
     },
@@ -454,10 +436,7 @@
           "currency": "kn"
         },
         "weight": 0.2,
-        "lasts": {
-          "en": "Many seasons",
-          "de": "Viele Jahre"
-        }
+        "lasts": "Many seasons"
       },
       "tags": ["travel"]
     },
@@ -474,14 +453,8 @@
           "currency": "mk"
         },
         "weight": 9,
-        "load": {
-          "en": "Sleeps two",
-          "de": "Platz für zwei"
-        },
-        "lasts": {
-          "en": "Three seasons",
-          "de": "Drei Jahre"
-        }
+        "load": "Sleeps two",
+        "lasts": "Three seasons"
       },
       "tags": ["travel"]
     },
@@ -498,14 +471,8 @@
           "currency": "mk"
         },
         "weight": 1,
-        "load": {
-          "en": "Lights a camp",
-          "de": "Leuchtet ein Lager aus"
-        },
-        "lasts": {
-          "en": "One night per filling",
-          "de": "Eine Nacht je Füllung"
-        }
+        "load": "Lights a camp",
+        "lasts": "One night per filling"
       },
       "tags": ["light"]
     },
@@ -522,10 +489,7 @@
           "currency": "mk"
         },
         "weight": 2,
-        "load": {
-          "en": "Water for a day",
-          "de": "Wasser für einen Tag"
-        }
+        "load": "Water for a day"
       },
       "tags": ["travel"]
     },
@@ -575,10 +539,7 @@
           "currency": "mk"
         },
         "weight": 2,
-        "lasts": {
-          "en": "Many seasons",
-          "de": "Viele Jahre"
-        }
+        "lasts": "Many seasons"
       }
     },
     {
@@ -595,14 +556,8 @@
           "currency": "kn"
         },
         "weight": 0.5,
-        "load": {
-          "en": "Lights a few steps",
-          "de": "Leuchtet ein paar Schritte"
-        },
-        "lasts": {
-          "en": "One hour",
-          "de": "Eine Stunde"
-        }
+        "load": "Lights a few steps",
+        "lasts": "One hour"
       }
     },
     {

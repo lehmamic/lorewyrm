@@ -31,6 +31,7 @@ import {
 import type { FightRules } from './fight-rules';
 import { fighterElementId } from './fighter-row';
 import type { LineUpCharacter } from './line-up';
+import { NpcVitalsProvider } from './npc-vitals-context';
 import { groupsToRoll, rollGroup, rollInitiative } from './roll-initiative';
 import { useEndSessionFightMutation } from './use-end-session-fight-mutation';
 import type { LineUpSources } from './use-line-up-sources';
@@ -195,35 +196,37 @@ export function RunningFight({
       {isLootShown && renderLoot(lootId)}
       {round === 0 && absent && <Text color={TextColor.Muted}>{t`Not in this fight: ${absent}`}</Text>}
       {groups.length === 0 && <Text color={TextColor.Muted}>{t`Nobody is in this fight any more.`}</Text>}
-      <GroupList aria-label={t`Order of initiative`}>
-        {groups.map((group) => (
-          <FightGroup
-            key={group.key}
-            group={group}
-            round={round}
-            isActive={group.key === active}
-            canMoveUp={group.initiative !== null && canMoveGroup(groups, group.key, -1)}
-            canMoveDown={group.initiative !== null && canMoveGroup(groups, group.key, 1)}
-            rules={rules}
-            referenceOf={referenceOf}
-            onInitiative={(initiative) =>
-              change((current) => withInitiatives(current, new Map([[group.key, initiative]])))
-            }
-            onMove={(offset) => change((current) => moveGroup(current, group.key, offset))}
-            onChangeFighter={(id, update) => change((current) => changeFighter(current, id, update))}
-            onTakeOut={takeOutWithUndo}
-            onRemove={removeWithUndo}
-            onRoll={
-              dice
-                ? () => {
-                    const initiative = rollGroup(group, dice);
-                    change((current) => withInitiatives(current, new Map([[group.key, initiative]])));
-                  }
-                : null
-            }
-          />
-        ))}
-      </GroupList>
+      <NpcVitalsProvider value={state.npcs}>
+        <GroupList aria-label={t`Order of initiative`}>
+          {groups.map((group) => (
+            <FightGroup
+              key={group.key}
+              group={group}
+              round={round}
+              isActive={group.key === active}
+              canMoveUp={group.initiative !== null && canMoveGroup(groups, group.key, -1)}
+              canMoveDown={group.initiative !== null && canMoveGroup(groups, group.key, 1)}
+              rules={rules}
+              referenceOf={referenceOf}
+              onInitiative={(initiative) =>
+                change((current) => withInitiatives(current, new Map([[group.key, initiative]])))
+              }
+              onMove={(offset) => change((current) => moveGroup(current, group.key, offset))}
+              onChangeFighter={(id, update) => change((current) => changeFighter(current, id, update))}
+              onTakeOut={takeOutWithUndo}
+              onRemove={removeWithUndo}
+              onRoll={
+                dice
+                  ? () => {
+                      const initiative = rollGroup(group, dice);
+                      change((current) => withInitiatives(current, new Map([[group.key, initiative]])));
+                    }
+                  : null
+              }
+            />
+          ))}
+        </GroupList>
+      </NpcVitalsProvider>
     </>
   );
 }

@@ -1,12 +1,9 @@
-import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Alert, Text, Tone } from '@lorewyrm/design-system';
+import { Text } from '@lorewyrm/design-system';
 
-import { CompendiumEntryLink } from '../compendium/compendium-entry-link';
-import { CompendiumEntryView } from '../compendium/compendium-entry-view';
 import { useLocale } from '../i18n/locale-provider';
 import { campaignStatblocksPath } from '../routing/app-path';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
@@ -16,50 +13,12 @@ import { StatblockBody } from '../statblocks/statblock-body';
 import { parseStatblockData } from '../statblocks/statblock-data';
 import { StatblockSourceKind } from '../statblocks/statblock-source';
 import { useStatblockView } from '../statblocks/use-statblock-view';
-import type { npcStatblockSectionEntryQuery } from './__generated__/npcStatblockSectionEntryQuery.graphql';
 import type { npcStatblockSectionOwnQuery } from './__generated__/npcStatblockSectionOwnQuery.graphql';
 import { NpcCharacterSummary } from './npc-character-summary';
 import type { NpcStatblockChoice } from './npc-draft';
-
-function MissingStatblock() {
-  const { t } = useLingui();
-
-  return (
-    <Alert
-      tone={Tone.Info}
-      title={t`This stat block no longer exists`}
-      description={t`Choose another one when you edit the article.`}
-    />
-  );
-}
-
-function EntryStatblock({ campaignId, entryId }: { campaignId: string; entryId: string }) {
-  const { locale } = useLocale();
-  const { compendiumEntriesByIds } = useLazyLoadQuery<npcStatblockSectionEntryQuery>(
-    graphql`
-      query npcStatblockSectionEntryQuery($ids: [String!]!, $campaignId: ID, $locale: String!) {
-        compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, locale: $locale) {
-          name
-          ...compendiumEntryView_entry
-        }
-      }
-    `,
-    { ids: [entryId], campaignId, locale },
-    { fetchPolicy: 'store-and-network' },
-  );
-  const entry = compendiumEntriesByIds[0];
-
-  return entry ? (
-    <>
-      <Text>
-        <CompendiumEntryLink entryId={entryId}>{entry.name}</CompendiumEntryLink>
-      </Text>
-      <CompendiumEntryView entry={entry} campaignId={campaignId} />
-    </>
-  ) : (
-    <MissingStatblock />
-  );
-}
+import { NpcEntryStatblock } from './npc-entry-statblock';
+import { MissingStatblock } from './npc-missing-statblock';
+import type { SavedPick } from './statblock-picks';
 
 function OwnStatblockBody({ pluginId, source }: { pluginId: string; source: string }) {
   const data = useMemo(() => parseStatblockData(source), [source]);
@@ -121,12 +80,18 @@ function OwnStatblock({ campaignId, statblockId }: { campaignId: string; statblo
   );
 }
 
-export type NpcStatblockSectionProps = { campaignId: string; choice: NpcStatblockChoice; sectionLevel: 4 | 5 };
+export type NpcStatblockSectionProps = {
+  campaignId: string;
+  articleId: string;
+  choice: NpcStatblockChoice;
+  picks: readonly SavedPick[];
+  sectionLevel: 4 | 5;
+};
 
-export function NpcStatblockSection({ campaignId, choice, sectionLevel }: NpcStatblockSectionProps) {
+export function NpcStatblockSection({ campaignId, articleId, choice, picks, sectionLevel }: NpcStatblockSectionProps) {
   switch (choice.kind) {
     case StatblockSourceKind.Entry:
-      return <EntryStatblock campaignId={campaignId} entryId={choice.id} />;
+      return <NpcEntryStatblock campaignId={campaignId} articleId={articleId} entryId={choice.id} picks={picks} />;
     case StatblockSourceKind.Character:
       return <NpcCharacterSummary campaignId={campaignId} characterId={choice.id} sectionLevel={sectionLevel} />;
     default:

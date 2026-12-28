@@ -42,7 +42,7 @@ function withMeasures(view: StatblockView, text: Measures['text']): StatblockVie
   };
 }
 
-export function useStatblockView(pluginId: string, data: StatblockData): StatblockViewState {
+export function useStatblockView(pluginId: string, data: StatblockData | null): StatblockViewState {
   const host = usePluginHost();
   const { locale } = useLocale();
   const { text } = useMeasures();
@@ -55,6 +55,9 @@ export function useStatblockView(pluginId: string, data: StatblockData): Statblo
   }, []);
 
   useEffect(() => {
+    if (!data) {
+      return undefined;
+    }
     let active = true;
     host.describeStatblock(pluginId, { data }, { locale, entries }).then(
       (view) => active && setState({ view, failure: null }),

@@ -266,7 +266,14 @@ export function ArticleEditor({
                 onCreate={(name, assign) => void createFrom(name, ArticleCategory.Scene, assign, draft.parentId)}
               />
             )}
-            {isNpc && draft.npc && <NpcFields campaignId={scope.id} draft={draft.npc} onChange={setNpc} />}
+            {isNpc && draft.npc && (
+              <NpcFields
+                campaignId={scope.id}
+                draft={draft.npc}
+                chosenEntryId={article.npc?.statblock?.choices.length ? (article.npc.statblock.entryId ?? null) : null}
+                onChange={setNpc}
+              />
+            )}
           </MetaFields>
           <EditorActions data-pinned={isNpc || undefined}>
             <Button type="submit" variant={ButtonVariant.Primary} disabled={update.isProcessing}>

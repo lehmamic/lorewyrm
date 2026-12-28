@@ -102,3 +102,33 @@ export const CharacterIdentity = styled.div`
   min-width: 0;
   overflow-wrap: anywhere;
 `;
+
+export const NpcChoiceList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+`;
+
+export const NpcChoiceHeader = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+`;
+
+export const NpcIdentity = styled.div`
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+`;
+
+export const NpcSheetActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+`;

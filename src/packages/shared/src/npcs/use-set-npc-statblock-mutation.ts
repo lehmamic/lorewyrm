@@ -13,10 +13,17 @@ const mutation = graphql`
             entryId
             statblockId
             characterId
+            choices {
+              choice
+              options
+            }
             character {
               id
               name
             }
+          }
+          vitals {
+            maximumHitPoints
           }
         }
       }

@@ -10,10 +10,12 @@ import { useNpcLabels } from './use-npc-labels';
 export type NpcFieldsProps = {
   campaignId: string;
   draft: NpcDraft;
+  // The entry of the saved NPC that has choices made
+  chosenEntryId: string | null;
   onChange: (patch: Partial<NpcDraft>) => void;
 };
 
-export function NpcFields({ campaignId, draft, onChange }: NpcFieldsProps) {
+export function NpcFields({ campaignId, draft, chosenEntryId, onChange }: NpcFieldsProps) {
   const labels = useNpcLabels();
   const textField = (field: NpcTextField) => (
     <Field key={field} label={labels[field]}>
@@ -26,7 +28,7 @@ export function NpcFields({ campaignId, draft, onChange }: NpcFieldsProps) {
       {npcTextFields.map(textField)}
       <NpcSecretsGroup level={2} isCompact>
         {npcSecretFields.map(textField)}
-        <NpcRulesFields campaignId={campaignId} draft={draft} onChange={onChange} />
+        <NpcRulesFields campaignId={campaignId} draft={draft} chosenEntryId={chosenEntryId} onChange={onChange} />
       </NpcSecretsGroup>
     </>
   );

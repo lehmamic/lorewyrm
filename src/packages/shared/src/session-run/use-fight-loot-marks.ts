@@ -2,12 +2,14 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { fetchQuery, graphql, useFragment, useRelayEnvironment } from 'react-relay';
 
 import { useErrorToast } from '../feedback/use-error-toast';
+import { vitalsOf } from '../npcs/npc-vitals-values';
 import type {
   useFightLootMarks_fight$data,
   useFightLootMarks_fight$key,
 } from './__generated__/useFightLootMarks_fight.graphql';
 import type { useFightLootMarksQuery } from './__generated__/useFightLootMarksQuery.graphql';
 import { type LootFighter, lootKeyOf, type LootMark, withMarks } from './fight-loot';
+import { withVitals } from './fight-order';
 import { useMarkSessionFightLootMutation } from './use-mark-session-fight-loot-mutation';
 import type { FightState } from './use-session-fights';
 
@@ -41,14 +43,18 @@ const toMark = (mark: useFightLootMarks_fight$data['lootMarks'][number]): LootMa
   characterId: mark.characterId ?? null,
 });
 
-const toFighter = ({ fighterId, ...fighter }: useFightLootMarks_fight$data['fighters'][number]): LootFighter => ({
-  ...fighter,
-  id: fighterId,
-  combatantId: fighter.combatantId ?? null,
-  characterId: fighter.characterId ?? null,
-  npcId: fighter.npcId ?? null,
-  maximumHitPoints: fighter.maximumHitPoints ?? null,
-});
+function toFighter({ fighterId, npc, ...fighter }: useFightLootMarks_fight$data['fighters'][number]): LootFighter {
+  const own = {
+    ...fighter,
+    id: fighterId,
+    combatantId: fighter.combatantId ?? null,
+    characterId: fighter.characterId ?? null,
+    npcId: fighter.npcId ?? null,
+    maximumHitPoints: fighter.maximumHitPoints ?? null,
+  };
+  const vitals = own.characterId === null ? npc?.npc?.vitals : null;
+  return vitals ? withVitals(own, vitalsOf(vitals)) : own;
+}
 
 type FightLootMarksOptions = {
   sessionId: string;
@@ -77,6 +83,19 @@ export function useFightLootMarks({ sessionId, encounterId, fight: fightRef, wri
           maximumHitPoints
           damage
           isOut
+          npc {
+            npc {
+              vitals {
+                maximumHitPoints
+                damage
+                temporaryHitPoints
+                conditions {
+                  entryId
+                  level
+                }
+              }
+            }
+          }
         }
         removedFighters {
           fighterId
@@ -89,6 +108,19 @@ export function useFightLootMarks({ sessionId, encounterId, fight: fightRef, wri
           maximumHitPoints
           damage
           isOut
+          npc {
+            npc {
+              vitals {
+                maximumHitPoints
+                damage
+                temporaryHitPoints
+                conditions {
+                  entryId
+                  level
+                }
+              }
+            }
+          }
         }
         lootMarks {
           fighterId

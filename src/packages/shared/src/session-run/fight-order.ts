@@ -1,4 +1,5 @@
 import type { PointsChange } from '../character-sheet/hit-points';
+import type { NpcVitalsValue } from '../npcs/npc-vitals-values';
 
 export const FighterSide = {
   Party: 'PARTY' as FighterSide,
@@ -29,6 +30,9 @@ export type Fighter = {
   temporaryHitPoints: number;
   conditions: readonly FighterCondition[];
   isOut: boolean;
+  // Set for an NPC that keeps hit points and conditions on its article
+  liveNpcId?: string;
+  storedMaximumHitPoints?: number | null;
 };
 
 export type Fight = {
@@ -42,7 +46,39 @@ export type FightGroup = { key: string; initiative: number | null; fighters: rea
 
 export const limitOf = (max: number | null) => max ?? Number.MAX_SAFE_INTEGER;
 
-export function withPoints(fighter: Fighter, change: PointsChange): Fighter {
+type LiveValues = Pick<Fighter, 'maximumHitPoints' | 'damage' | 'liveNpcId' | 'storedMaximumHitPoints'>;
+
+export function withVitals<F extends LiveValues>(fighter: F, vitals: NpcVitalsValue | undefined): F {
+  if (!vitals) {
+    return fighter;
+  }
+  const stored =
+    fighter.storedMaximumHitPoints === undefined ? fighter.maximumHitPoints : fighter.storedMaximumHitPoints;
+  const maximum = vitals.maximumHitPoints ?? stored;
+
+  return {
+    ...fighter,
+    storedMaximumHitPoints: stored,
+    maximumHitPoints: maximum,
+    damage: Math.min(vitals.damage, limitOf(maximum)),
+    temporaryHitPoints: vitals.temporaryHitPoints,
+    conditions: vitals.conditions,
+  };
+}
+
+export function withLiveVitals(fight: Fight, vitalsOf: (npcId: string) => NpcVitalsValue | undefined): Fight {
+  if (!fight.fighters.some(({ liveNpcId }) => liveNpcId)) {
+    return fight;
+  }
+  const fighters = fight.fighters.map((fighter) =>
+    fighter.liveNpcId ? withVitals(fighter, vitalsOf(fighter.liveNpcId)) : fighter,
+  );
+  return { ...fight, fighters };
+}
+
+type Points = Pick<Fighter, 'maximumHitPoints' | 'damage' | 'temporaryHitPoints'>;
+
+export function withPoints<F extends Points>(fighter: F, change: PointsChange): F {
   const { used, temporary } = change({
     max: limitOf(fighter.maximumHitPoints),
     used: fighter.damage,

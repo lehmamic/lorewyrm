@@ -107,6 +107,7 @@ msgstr "{count, plural, one {# neue Wahl} other {# neue Wahlen}}"
 msgid "{count} chosen"
 msgstr "{count} gewählt"
 
+#: src/packages/shared/src/npcs/npc-statblock-choices.tsx
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "{count} open"
 msgstr "{count} offen"
@@ -1333,6 +1334,7 @@ msgstr "Kampagnen"
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 #: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
+#: src/packages/shared/src/npcs/npc-statblock-field.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 #: src/packages/shared/src/session-run/add-combatants-dialog.tsx
@@ -1421,6 +1423,10 @@ msgstr "Rhythmus ändern"
 msgid "Change selection"
 msgstr "Auswahl ändern"
 
+#: src/packages/shared/src/npcs/npc-statblock-field.tsx
+msgid "Change stat block"
+msgstr "Statblock ändern"
+
 #: src/packages/shared/src/articles/article-status-control.tsx
 msgid "Change status: {label}"
 msgstr "Status ändern: {label}"
@@ -1444,6 +1450,10 @@ msgstr "Spieler von {name} ändern"
 #: src/packages/shared/src/npcs/npc-statblock-field.tsx
 msgid "Change the stat block"
 msgstr "Statblock ändern"
+
+#: src/packages/shared/src/npcs/npc-statblock-field.tsx
+msgid "Change the stat block?"
+msgstr "Statblock ändern?"
 
 #: src/packages/shared/src/campaigns/rule-system-upgrade-section.tsx
 msgid "Change to version {to}"
@@ -1500,6 +1510,7 @@ msgid "Character page"
 msgstr "Zur Charakterseite"
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
+#: src/packages/shared/src/npcs/npc-sheet.tsx
 #: src/packages/shared/src/npcs/use-npc-statblock-name.ts
 #: src/packages/shared/src/print/sheet/print-sheet-fallback.tsx
 msgid "Character sheet"
@@ -1621,7 +1632,7 @@ msgstr "Wähle links eine Begegnung, um zu sehen, wer dabei ist und wie schwieri
 msgid "Choose an NPC in the list to read about them."
 msgstr "Wähle links einen NSC, um mehr zu lesen."
 
-#: src/packages/shared/src/npcs/npc-statblock-section.tsx
+#: src/packages/shared/src/npcs/npc-missing-statblock.tsx
 msgid "Choose another one when you edit the article."
 msgstr "Wähle einen anderen, wenn du den Artikel bearbeitest."
 
@@ -1801,11 +1812,8 @@ msgstr "Zustand"
 msgid "Condition for next scene {position}"
 msgstr "Bedingung für Folgeszene {position}"
 
-#: src/packages/shared/src/session-run/fighter-row.tsx
-msgid "Conditions of {label}"
-msgstr "Zustände von {label}"
-
 #: src/packages/shared/src/session-run/character-vitals.tsx
+#: src/packages/shared/src/session-run/held-vitals.tsx
 msgid "Conditions of {name}"
 msgstr "Zustände von {name}"
 
@@ -3432,6 +3440,7 @@ msgstr "Das Regelsystem wird geladen"
 msgid "Loading the spells"
 msgstr "Zauber werden geladen"
 
+#: src/packages/shared/src/npcs/npc-entry-statblock.tsx
 #: src/packages/shared/src/print/print-statblock.tsx
 #: src/packages/shared/src/session-run/npc-cards.tsx
 #: src/packages/shared/src/session-run/npc-values.tsx
@@ -5522,6 +5531,10 @@ msgstr "Folgeszene {position} entfernen"
 msgid "Remove slot"
 msgstr "Termin entfernen"
 
+#: src/packages/shared/src/npcs/npc-statblock-field.tsx
+msgid "Remove stat block"
+msgstr "Statblock entfernen"
+
 #. placeholder {0}: note ?? ''
 #: src/packages/shared/src/session-run/where-from.tsx
 msgid "Remove the note “{0}”"
@@ -5530,6 +5543,10 @@ msgstr "Notiz «{0}» entfernen"
 #: src/packages/shared/src/encounters/encounter-scenes-field.tsx
 msgid "Remove the scene {name}"
 msgstr "Szene {name} entfernen"
+
+#: src/packages/shared/src/npcs/npc-statblock-field.tsx
+msgid "Remove the stat block?"
+msgstr "Statblock entfernen?"
 
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Remove the temporary hit points of {name}"
@@ -5644,6 +5661,14 @@ msgstr "Zurücksetzen"
 #: src/packages/shared/src/statblocks/statblock-field.tsx
 msgid "Reset {label} to the base"
 msgstr "{label} auf die Basis zurücksetzen"
+
+#: src/packages/shared/src/npcs/npc-sheet.tsx
+msgid "Reset hit points and conditions"
+msgstr "Trefferpunkte und Zustände zurücksetzen"
+
+#: src/packages/shared/src/npcs/npc-sheet.tsx
+msgid "Reset hit points and conditions of {name}"
+msgstr "Trefferpunkte und Zustände von {name} zurückgesetzt"
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Reset the search"
@@ -6804,6 +6829,10 @@ msgstr "Der Charakter erhält ihn zusätzlich zu dem, was gewählt wurde."
 msgid "The characters of this encounter are a fixed choice without {leftOut}. Select them here to bring them in."
 msgstr "Die Charaktere dieser Begegnung sind fest gewählt, ohne {leftOut}. Wähle sie hier aus, um sie dazuzuholen."
 
+#: src/packages/shared/src/npcs/npc-statblock-field.tsx
+msgid "The choices made for {name} are lost."
+msgstr "Die für {name} getroffene Auswahl geht verloren."
+
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "The compendium could not be searched."
@@ -7392,7 +7421,7 @@ msgstr "Diese Session gibt es nicht mehr"
 msgid "This stat block is not converted to version {version} of the rules"
 msgstr "Dieser Statblock ist nicht auf Version {version} der Regeln umgestellt"
 
-#: src/packages/shared/src/npcs/npc-statblock-section.tsx
+#: src/packages/shared/src/npcs/npc-missing-statblock.tsx
 #: src/packages/shared/src/session-run/npc-values.tsx
 msgid "This stat block no longer exists"
 msgstr "Diesen Statblock gibt es nicht mehr"

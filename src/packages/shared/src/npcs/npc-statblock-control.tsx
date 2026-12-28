@@ -16,16 +16,22 @@ import type { npcStatblockControlQuery } from './__generated__/npcStatblockContr
 import { NpcCharacterStart } from './npc-character-start';
 import { type NpcStatblockChoice, statblockInputOf } from './npc-draft';
 import { NpcStatblockField } from './npc-statblock-field';
+import type { NpcVitalsValue } from './npc-vitals-values';
+import { picksOf, type SavedPick, savedPicksOf } from './statblock-picks';
 import { useNpcStatblockName } from './use-npc-statblock-name';
+import { useNpcVitalsStore } from './use-npc-vitals';
 import { useSetNpcStatblockMutation } from './use-set-npc-statblock-mutation';
 
 export type NpcStatblockControlProps = {
   campaignId: string;
   articleId: string;
   value: NpcStatblockChoice | null;
+  picks: readonly SavedPick[];
+  maximumHitPoints: number | null;
 };
 
 const noStatblocks: readonly { id: string; name: string }[] = [];
+const noSavedVitals: ReadonlyMap<string, NpcVitalsValue> = new Map();
 
 function StatblockLink({ campaignId, choice, name }: { campaignId: string; choice: NpcStatblockChoice; name: string }) {
   switch (choice.kind) {
@@ -38,11 +44,18 @@ function StatblockLink({ campaignId, choice, name }: { campaignId: string; choic
   }
 }
 
-export function NpcStatblockControl({ campaignId, articleId, value }: NpcStatblockControlProps) {
+export function NpcStatblockControl({
+  campaignId,
+  articleId,
+  value,
+  picks,
+  maximumHitPoints,
+}: NpcStatblockControlProps) {
   const { t } = useLingui();
   const showError = useErrorToast();
   const showUndo = useUndoToast();
   const { execute, isProcessing } = useSetNpcStatblockMutation();
+  const vitals = useNpcVitalsStore(noSavedVitals);
   const entryIds = useMemo(() => (value?.kind === StatblockSourceKind.Entry ? [value.id] : []), [value]);
   const names = useEntryNames(entryIds, campaignId);
   const { campaign } = useLazyLoadQuery<npcStatblockControlQuery>(
@@ -73,8 +86,13 @@ export function NpcStatblockControl({ campaignId, articleId, value }: NpcStatblo
     return null;
   }
 
-  const save = (statblock: NpcStatblockChoice | null) =>
-    execute({ id: articleId, statblock: statblockInputOf(statblock) });
+  const save = (statblock: NpcStatblockChoice | null, choices?: readonly SavedPick[]) => {
+    const input = statblockInputOf(statblock);
+    return execute({
+      id: articleId,
+      statblock: input && (choices ? { ...input, choices: savedPicksOf(picksOf(choices)) } : input),
+    });
+  };
 
   const change = async (next: NpcStatblockChoice | null) => {
     if (next?.kind === value?.kind && next?.id === value?.id) {
@@ -85,7 +103,15 @@ export function NpcStatblockControl({ campaignId, articleId, value }: NpcStatblo
       await save(next);
       showUndo({
         title: next ? t`Stat block changed` : t`Stat block removed`,
-        onUndo: () => void save(value).catch(showError),
+        onUndo: () =>
+          void save(value, picks)
+            .then(() => {
+              // Another stat block let the maximum lapse
+              if (maximumHitPoints !== null) {
+                vitals.change(articleId, (current) => ({ ...current, maximumHitPoints }));
+              }
+            })
+            .catch(showError),
       });
     } catch (error) {
       showError(error);
@@ -104,6 +130,7 @@ export function NpcStatblockControl({ campaignId, articleId, value }: NpcStatblo
               name={name}
               link={value && <StatblockLink campaignId={campaignId} choice={value} name={name} />}
               isDisabled={isProcessing}
+              hasChoices={picks.length > 0}
               onChange={(next) => void change(next)}
             />
           ) : (

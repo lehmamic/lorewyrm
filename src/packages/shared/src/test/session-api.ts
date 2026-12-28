@@ -68,6 +68,7 @@ export function createSessionMutations(campaign: CampaignFixture, names: Record<
     temporaryHitPoints: 0,
     conditions: [],
     isOut: false,
+    npc: null,
     ...overrides,
   });
 

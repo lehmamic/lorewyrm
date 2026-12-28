@@ -6,6 +6,12 @@ export const EntryRowsField = styled.div`
   gap: var(--space-1);
   min-width: 0;
 
+  @media (pointer: coarse) {
+    &:has(button) {
+      gap: 0;
+    }
+  }
+
   &:not(:first-child) {
     margin-top: var(--space-3);
 
@@ -20,6 +26,12 @@ export const EntryRowGroup = styled.div`
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
+
+  @media (pointer: coarse) {
+    &:has(button) {
+      gap: 0;
+    }
+  }
 
   & + & {
     margin-top: var(--space-3);
@@ -37,6 +49,12 @@ export const EntryRowList = styled.ul`
   margin: 0;
   padding: 0;
   list-style: none;
+
+  @media (pointer: coarse) {
+    &:has(button) {
+      gap: 0;
+    }
+  }
 `;
 
 export const EntryRowRoot = styled.li`

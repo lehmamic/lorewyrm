@@ -1,7 +1,6 @@
 using DmTool.Application.Authorization;
 using DmTool.Application.Encounters;
 using Mediator;
-using NodaTime;
 
 namespace DmTool.Application.Sessions.Commands.EndSessionFight;
 
@@ -11,22 +10,14 @@ public sealed class EndSessionFightCommandHandler(
 {
     public async ValueTask<SessionResponse> Handle(EndSessionFightCommand command, CancellationToken cancellationToken)
     {
-        Instant? endedAt = null;
         var response = await editor.EditAsync(
             command.SessionId,
             policy,
             SessionParts.Fight(command.EncounterId),
-            (session, now) =>
-            {
-                session.EndFight(command.EncounterId, now);
-                endedAt = session.Run.Value.FindFight(command.EncounterId)?.EndedAt;
-            },
+            (session, now) => session.EndFight(command.EncounterId, now),
             cancellationToken);
 
-        if (endedAt is { } ended)
-        {
-            await playedEncounters.MarkAsync(command.EncounterId, ended, cancellationToken);
-        }
+        await playedEncounters.MarkAsync(command.EncounterId, command.SessionId, cancellationToken);
 
         return response;
     }

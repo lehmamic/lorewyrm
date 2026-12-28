@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Encounters;
+using DmTool.Domain.Sessions;
 using NodaTime;
 
 namespace DmTool.Application.Encounters;
@@ -9,13 +10,17 @@ public sealed class PlayedEncounters(
 {
     public const int MaxRetries = 3;
 
-    public Task MarkAsync(EncounterId id, Instant endedAt, CancellationToken cancellationToken) =>
+    public Task MarkAsync(EncounterId id, SessionId sessionId, CancellationToken cancellationToken) =>
         ChangeAsync(
             id,
-            (encounter, now) =>
+            async (encounter, now) =>
             {
-                encounter.MarkPlayed(endedAt, now);
-                return Task.CompletedTask;
+                var session = await sessions.FindByIdAsync(sessionId, cancellationToken);
+
+                if (session?.Run.Value.FindFight(id)?.EndedAt is { } endedAt)
+                {
+                    encounter.MarkPlayed(endedAt, now);
+                }
             },
             cancellationToken);
 
@@ -45,16 +50,11 @@ public sealed class PlayedEncounters(
                 return;
             }
 
-            var before = encounter.PlayedAt;
             await change(encounter, clock.GetCurrentInstant());
-
-            if (encounter.PlayedAt == before)
-            {
-                return;
-            }
 
             try
             {
+                // Saved even when nothing changed, so that an overlapping command gets a conflict and reads the fights again.
                 await encounters.UpdateAsync(encounter, cancellationToken);
                 return;
             }

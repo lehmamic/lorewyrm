@@ -14,6 +14,7 @@ import { targetNote } from '../target-note';
 import { useOptionConfirmation } from '../use-option-confirmation';
 import { ChoiceColumns, ChoiceHint } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
+import { useScoreBonuses } from './score-bonuses';
 import { hasScoreCards, ScoreCards } from './score-cards';
 
 export function BudgetChoice({
@@ -25,6 +26,7 @@ export function BudgetChoice({
   character,
   pack,
   sheet,
+  bonuses = [],
   dispatch,
 }: ChoiceProps<'budget'>) {
   const { t } = useLingui();
@@ -34,6 +36,7 @@ export function BudgetChoice({
   const remaining = remainingPoints(choice, selection?.spend);
   const { budget } = choice;
   const { ask, wrap } = useOptionConfirmation();
+  const tileBonuses = useScoreBonuses({ bonuses, character, pack, sheet, dispatch, ask });
   const picked = pickedIds(selection);
   const kept = useKeptPicks()(choiceKey);
   const views = choice.items.map(({ target }) => targetView(target, { state, picked, kept }));
@@ -98,6 +101,7 @@ export function BudgetChoice({
   return wrap(
     <>
       <ChoiceHint aria-live="polite">{t`${remaining} of ${budget} points left`}</ChoiceHint>
+      {hasCards && tileBonuses.header}
       <OptionGroups options={views} label={choiceLabel} picked={picked}>
         {(shown) =>
           hasCards ? (
@@ -106,8 +110,10 @@ export function BudgetChoice({
               character={character}
               pack={pack}
               sheet={sheet}
-              isAssigned={() => true}
+              baseOf={(target) => rows.find(({ item }) => item.target === target)!.value}
               noteOf={(target) => targetNote(viewOf(target), costOf(target))}
+              recommendedOf={(target) => viewOf(target).recommended}
+              bonuses={tileBonuses}
             >
               {input}
             </ScoreCards>

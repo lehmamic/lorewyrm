@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import type { Dispatch } from 'react';
 
 import { Field, Select } from '@lorewyrm/design-system';
 import type { ChoiceState } from '@lorewyrm/plugin-api';
@@ -11,8 +12,11 @@ import { lockedReasonOf, targetView } from '../option-view';
 import { useKeptPicks } from '../step-inputs';
 import { targetNote } from '../target-note';
 import { useOptionConfirmation } from '../use-option-confirmation';
+import type { WorkflowDraftAction } from '../workflow-draft';
 import { ChoiceColumns } from './choice-field.styled';
+import { useScoreBonuses } from './score-bonuses';
 import { hasScoreCards, ScoreCards, type ScoreTargets } from './score-cards';
+import type { TileBonus } from './tile-bonus';
 
 const none = 'none';
 
@@ -24,6 +28,8 @@ type NumberTargetsProps = ScoreTargets & {
   assign: Record<string, number>;
   isScore: boolean;
   format?: (value: number) => string;
+  bonuses?: readonly TileBonus[];
+  dispatch: Dispatch<WorkflowDraftAction>;
   onChange: (assign: Record<string, number>) => void;
 };
 
@@ -35,6 +41,8 @@ export function NumberTargets({
   assign,
   isScore,
   format = String,
+  bonuses = [],
+  dispatch,
   onChange,
   ...context
 }: NumberTargetsProps) {
@@ -42,6 +50,7 @@ export function NumberTargets({
   const localize = useLocalize();
   const { ask, wrap } = useOptionConfirmation();
   const { targets, pack } = context;
+  const tileBonuses = useScoreBonuses({ ...context, bonuses, dispatch, ask });
   const picked = Object.keys(assign);
   const kept = useKeptPicks()(choiceKey);
   const views = targets.map((id) => targetView(id, { state, picked, kept }));
@@ -71,27 +80,32 @@ export function NumberTargets({
   const hasCards = isScore && hasScoreCards(pack, targets);
 
   return wrap(
-    <OptionGroups options={views} label={label} picked={picked}>
-      {(shown) =>
-        hasCards ? (
-          <ScoreCards
-            {...context}
-            targets={shown.map(({ id }) => id)}
-            isAssigned={(target) => assign[target] !== undefined}
-            noteOf={(target) => targetNote(viewOf(target))}
-          >
-            {select}
-          </ScoreCards>
-        ) : (
-          <ChoiceColumns>
-            {shown.map((view) => (
-              <Field key={view.id} label={valueLabel(pack, view.id, localize)} description={targetNote(view)}>
-                {select(view.id)}
-              </Field>
-            ))}
-          </ChoiceColumns>
-        )
-      }
-    </OptionGroups>,
+    <>
+      {hasCards && tileBonuses.header}
+      <OptionGroups options={views} label={label} picked={picked}>
+        {(shown) =>
+          hasCards ? (
+            <ScoreCards
+              {...context}
+              targets={shown.map(({ id }) => id)}
+              baseOf={(target) => assign[target]}
+              noteOf={(target) => targetNote(viewOf(target))}
+              recommendedOf={(target) => viewOf(target).recommended}
+              bonuses={tileBonuses}
+            >
+              {select}
+            </ScoreCards>
+          ) : (
+            <ChoiceColumns>
+              {shown.map((view) => (
+                <Field key={view.id} label={valueLabel(pack, view.id, localize)} description={targetNote(view)}>
+                  {select(view.id)}
+                </Field>
+              ))}
+            </ChoiceColumns>
+          )
+        }
+      </OptionGroups>
+    </>,
   );
 }

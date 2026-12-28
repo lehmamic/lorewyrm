@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { SegmentedControl } from '@lorewyrm/design-system';
 
 import { signed } from '../../character-sheet/signed';
-import { patternOf } from '../assign-numbers';
+import { shownPattern } from '../assign-numbers';
 import type { ChoiceProps } from './choice-props';
 import { NumberTargets } from './number-targets';
 
@@ -17,11 +17,13 @@ export function AssignChoice({
   character,
   pack,
   sheet,
+  bonuses,
   dispatch,
 }: ChoiceProps<'assign'>) {
   const { t } = useLingui();
   const assign = selection?.assign ?? {};
-  const [pattern, setPattern] = useState(() => patternOf(choice.patterns, assign));
+  const [chosen, setChosen] = useState<number>();
+  const pattern = shownPattern(choice.patterns, chosen, assign);
   const format = choice.mode === 'set' ? String : signed;
 
   const change = (next: Record<string, number>) =>
@@ -42,7 +44,7 @@ export function AssignChoice({
             label: numbers.map(format).join(' / '),
           }))}
           onValueChange={(value) => {
-            setPattern(Number(value));
+            setChosen(Number(value));
             change({});
           }}
         />
@@ -59,6 +61,8 @@ export function AssignChoice({
         sheet={sheet}
         isScore={choice.mode === 'set'}
         format={format}
+        bonuses={bonuses}
+        dispatch={dispatch}
         onChange={change}
       />
     </>

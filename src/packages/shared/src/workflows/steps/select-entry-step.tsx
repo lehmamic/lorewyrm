@@ -8,6 +8,7 @@ import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions
 import { ChoiceList } from '../choice-list';
 import { ChoiceExplanation } from '../choices/choice-field.styled';
 import { useMeasuredState } from '../measured-state';
+import { MissingBonusNotice } from '../missing-bonus-notice';
 import { OfferState } from '../offer-state';
 import { OptionPicker } from '../option-picker';
 import { optionView } from '../option-view';
@@ -19,7 +20,7 @@ import { useArrangedOptions, withSectionGroups } from '../use-arranged-options';
 import { SelectedEntry } from './selected-entry';
 import type { StepProps } from './step-props';
 
-export function SelectEntryStep({ step, label, state, options, issues, ...context }: StepProps) {
+export function SelectEntryStep({ steps, step, label, state, options, issues, openStep, ...context }: StepProps) {
   const { pack, pluginId, sheet, dispatch } = context;
   const localize = useLocalize();
   const measures = useMeasures();
@@ -71,6 +72,14 @@ export function SelectEntryStep({ step, label, state, options, issues, ...contex
         />
       </OfferState>
       {selected && <SelectedEntry entryId={selected} pack={pack} pluginId={pluginId} />}
+      <MissingBonusNotice
+        steps={steps}
+        current={step}
+        choices={options.choices ?? []}
+        character={character}
+        pack={pack}
+        openStep={openStep}
+      />
       <ChoiceList
         choices={options.choices ?? []}
         states={options.states}

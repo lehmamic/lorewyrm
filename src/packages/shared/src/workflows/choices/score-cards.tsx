@@ -9,7 +9,11 @@ import type { CharacterSheetData } from '../../character-sheet/use-character-she
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
-import { ScoreBonus, ScoreCard, ScoreGrid, ScoreModifier, ScoreTotal, ScoreTotals } from './score-cards.styled';
+import type { OptionView } from '../option-view';
+import { RecommendedMark } from '../recommended-mark';
+import { scoreEquation } from '../score-equation';
+import type { ScoreBonuses } from './score-bonuses';
+import { ScoreBase, ScoreCard, ScoreGrid, ScoreLine, ScoreModifier, ScoreName, ScoreTotal } from './score-cards.styled';
 
 export type ScoreTargets = {
   targets: readonly string[];
@@ -26,18 +30,22 @@ export function hasScoreCards(pack: PluginPack, targets: readonly string[]): boo
 }
 
 type ScoreCardsProps = ScoreTargets & {
-  isAssigned: (target: string) => boolean;
+  baseOf: (target: string) => number | undefined;
   noteOf?: (target: string) => ReactNode;
-  children: (target: string) => ReactNode;
+  recommendedOf: (target: string) => OptionView['recommended'];
+  bonuses: ScoreBonuses;
+  // Without a control the tile only shows the base.
+  children?: (target: string) => ReactNode;
 };
 
-export function ScoreCards({ targets, character, pack, sheet, isAssigned, noteOf, children }: ScoreCardsProps) {
+export function ScoreCards(props: ScoreCardsProps) {
+  const { targets, character, pack, sheet, baseOf, noteOf, recommendedOf, bonuses, children } = props;
   const { t } = useLingui();
   const localize = useLocalize();
-  const bonuses = traceEntries(character, useFindEntry(pack)).flatMap(({ entry, choices }) =>
+  const others = traceEntries(character, useFindEntry(pack)).flatMap(({ entry, choices }) =>
     choices.flatMap(({ key, choice }) =>
       entry && choice.type === 'assign' && choice.mode !== 'set'
-        ? [{ key, name: localize(entry.name), assign: character.choices[key]?.assign ?? {} }]
+        ? [{ key, origin: localize(entry.name), assign: character.choices[key]?.assign ?? {} }]
         : [],
     ),
   );
@@ -45,29 +53,48 @@ export function ScoreCards({ targets, character, pack, sheet, isAssigned, noteOf
   return (
     <ScoreGrid>
       {targets.map((target) => {
-        const total = isAssigned(target) ? sheet?.stats.values[target] : undefined;
-        const modifier = isAssigned(target) ? sheet?.stats.values[`${target}Modifier`] : undefined;
-        const gained = bonuses.flatMap(({ key, name, assign }) =>
-          assign[target] ? [{ key, text: `${signed(assign[target])} ${name}` }] : [],
-        );
+        const label = valueLabel(pack, target, localize);
+        const base = baseOf(target);
+        const onTile = bonuses.gains(target);
+        const gains = [
+          ...others.flatMap(({ key, origin, assign }) =>
+            assign[target] && !onTile.some((gain) => gain.key === key) ? [{ key, origin, amount: assign[target] }] : [],
+          ),
+          ...onTile,
+        ];
+        const total = base === undefined ? undefined : sheet?.stats.values[target];
+        const modifier = base === undefined ? undefined : sheet?.stats.values[`${target}Modifier`];
+        const equation = scoreEquation(base, gains, total);
+        const parts = gains.map(({ origin, amount }) => `${Math.abs(amount)} ${origin}`);
+        const sum = [base, ...gains.map(({ amount }, index) => `${amount < 0 ? '−' : '+'} ${parts[index]}`)].join(' ');
+        const shownTotal = total ?? '–';
+        const loose = gains.map(({ origin, amount }) => `${signed(amount)} ${origin}`).join(', ');
+        const recommended = recommendedOf(target) ?? bonuses.recommended(target);
         return (
-          <ScoreCard key={target}>
-            <Field label={valueLabel(pack, target, localize)} description={noteOf?.(target)}>
-              {children(target)}
-            </Field>
-            <ScoreTotals>
-              <ScoreTotal>
-                <VisuallyHidden>{t`Total`} </VisuallyHidden>
-                {total ?? '–'}
-              </ScoreTotal>
-              {modifier !== undefined && (
-                <ScoreModifier>
-                  <VisuallyHidden>{t`Modifier`} </VisuallyHidden>
-                  {signed(modifier)}
-                </ScoreModifier>
-              )}
-            </ScoreTotals>
-            <ScoreBonus>{gained.length > 0 ? gained.map(({ text }) => text).join(', ') : t`No bonus`}</ScoreBonus>
+          <ScoreCard key={target} role="group" aria-label={label}>
+            {!children && <ScoreName>{label}</ScoreName>}
+            {recommended && <RecommendedMark pack={pack} from={recommended.from} />}
+            {children ? (
+              <Field label={label} description={noteOf?.(target)}>
+                {children(target)}
+              </Field>
+            ) : (
+              <ScoreBase>
+                <VisuallyHidden>{t`Base`} </VisuallyHidden>
+                {base ?? '–'}
+              </ScoreBase>
+            )}
+            {modifier !== undefined && (
+              <ScoreModifier>
+                <VisuallyHidden>{t`Modifier`} </VisuallyHidden>
+                {signed(modifier)}
+              </ScoreModifier>
+            )}
+            <ScoreTotal $isLarge={modifier === undefined}>
+              {equation.addsUp && gains.length > 0 ? t`Score ${shownTotal} = ${sum}` : t`Score ${shownTotal}`}
+            </ScoreTotal>
+            {!equation.addsUp && gains.length > 0 && <ScoreLine>{loose}</ScoreLine>}
+            {bonuses.buttons(target, base)}
           </ScoreCard>
         );
       })}

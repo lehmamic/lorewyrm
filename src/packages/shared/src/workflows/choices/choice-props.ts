@@ -5,6 +5,7 @@ import type { CharacterDraft, Choice, ChoiceSelection, ChoiceState, PluginPack }
 import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
 import type { ShownOwnedOption } from '../fixed-owned';
 import type { WorkflowDraftAction } from '../workflow-draft';
+import type { TileBonus } from './tile-bonus';
 
 export type NewPicksLimit = { former: readonly string[]; max: number; reason: string };
 
@@ -22,5 +23,7 @@ export type ChoiceProps<TType extends Choice['type']> = {
   newPicks?: NewPicksLimit;
   memberKeys?: readonly string[];
   startsOpen?: boolean;
+  // Bonuses of the step that are handed out on the tiles of this choice.
+  bonuses?: readonly TileBonus[];
   dispatch: Dispatch<WorkflowDraftAction>;
 };

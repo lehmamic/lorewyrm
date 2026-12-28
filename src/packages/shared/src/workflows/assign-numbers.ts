@@ -9,12 +9,26 @@ function without(numbers: readonly number[], used: readonly number[]): number[] 
   return left;
 }
 
-export function patternOf(patterns: readonly number[][], assign: Record<string, number>): number {
+function fits(pattern: readonly number[], assign: Record<string, number>): boolean {
   const used = Object.values(assign);
+  return without(pattern, used).length === pattern.length - used.length;
+}
+
+export function patternOf(patterns: readonly number[][], assign: Record<string, number>): number {
   return Math.max(
     0,
-    patterns.findIndex((pattern) => without(pattern, used).length === pattern.length - used.length),
+    patterns.findIndex((pattern) => fits(pattern, assign)),
   );
+}
+
+// The pattern the player chose, while what is handed out still fits it. A suggestion may bring another one.
+export function shownPattern(
+  patterns: readonly number[][],
+  chosen: number | undefined,
+  assign: Record<string, number>,
+): number {
+  const kept = chosen === undefined ? undefined : patterns[chosen];
+  return kept && fits(kept, assign) ? chosen! : patternOf(patterns, assign);
 }
 
 export function numbersFor(numbers: readonly number[], assign: Record<string, number>, target: string): number[] {

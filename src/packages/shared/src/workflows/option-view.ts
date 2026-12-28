@@ -33,6 +33,8 @@ export type OptionView = {
   status: OptionStatus;
   owned?: OptionOrigin;
   confirm?: OptionState['confirm'];
+  // Set when the plugin marks the option as important, from is the entry the suggestion belongs to.
+  recommended?: { from?: string };
 };
 
 export function lockedReasonOf(status: OptionStatus): string | undefined {
@@ -64,7 +66,7 @@ type ViewInput = { id: string; description?: TextPart[]; group?: OptionGroup };
 export function optionView<TOption extends ViewInput>(
   option: TOption,
   context: OptionContext,
-): TOption & Pick<OptionView, 'status' | 'owned' | 'confirm'> {
+): TOption & Pick<OptionView, 'status' | 'owned' | 'confirm' | 'recommended'> {
   const { id } = option;
   const own = context.state?.options?.[id];
   const isPicked = context.picked.includes(id);
@@ -87,5 +89,6 @@ export function optionView<TOption extends ViewInput>(
     status,
     owned: source && { origin: source.origin, originEntryId: source.originEntryId },
     confirm: isPicked ? undefined : own?.confirm,
+    ...(own?.recommended && { recommended: { from: context.state?.suggestion?.from } }),
   };
 }

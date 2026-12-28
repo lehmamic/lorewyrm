@@ -27,6 +27,7 @@ import { ChoiceError, ChoiceExplanation, ChoiceHint, ChoiceLegend, ChoiceRoot } 
 import type { ChoiceProps } from './choice-props';
 import { PickChoice } from './pick-choice';
 import { RollChoice } from './roll-choice';
+import { SuggestionButtons } from './suggestion-buttons';
 import { TableChoice } from './table-choice';
 
 type ChoiceFieldProps = {
@@ -41,6 +42,7 @@ type ChoiceFieldProps = {
   newPicks?: ChoiceProps<'pick'>['newPicks'];
   memberKeys?: ChoiceProps<'pick'>['memberKeys'];
   startsOpen?: boolean;
+  bonuses?: ChoiceProps<'pick'>['bonuses'];
   dispatch: ChoiceProps<'pick'>['dispatch'];
 };
 
@@ -65,6 +67,7 @@ export function ChoiceField({
   error,
   character,
   selection = character.choices[key],
+  bonuses,
   ...props
 }: ChoiceFieldProps) {
   const localize = useLocalize();
@@ -100,7 +103,17 @@ export function ChoiceField({
       {choice.type !== 'pick' && choice.type !== 'table' && (
         <OwnedList owned={owned} pack={props.pack} sheet={props.sheet} />
       )}
+      <SuggestionButtons
+        items={[
+          { key, choice, state, selection },
+          ...(bonuses ?? []).map((bonus) => ({ ...bonus, selection: character.choices[bonus.key] })),
+        ]}
+        character={character}
+        pack={props.pack}
+        dispatch={props.dispatch}
+      />
       <ChoiceInput
+        bonuses={bonuses}
         choiceKey={key}
         choice={choice}
         label={label}

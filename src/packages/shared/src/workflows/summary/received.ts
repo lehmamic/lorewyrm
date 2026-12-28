@@ -1,7 +1,7 @@
 import { type PluginPack, traceEntries } from '@lorewyrm/plugin-api';
 
 import { boundKey } from '../../character-sheet/bind-value';
-import { type SheetContent, shownEntries, shownItems } from '../../character-sheet/sheet-content';
+import { itemName, type SheetContent, shownEntries, shownItems } from '../../character-sheet/sheet-content';
 import { arrangeSections, sheetLayout } from '../../character-sheet/sheet-layout';
 import { groupedEntries, originIdsOf } from '../../features/feature-groups';
 import type { Localize } from '../../rule-engine/use-localize';
@@ -51,8 +51,7 @@ export function received(pack: PluginPack, content: SheetContent, localize: Loca
     if (field.widget === 'inventory') {
       const items = shownItems(content).map((item) => {
         const entryId = 'entry' in item.item ? (item.item.entry ?? null) : null;
-        const name = 'name' in item.item ? item.item.name : nameOf(entryId ?? item.id);
-        return itemOf(item.id, entryId, name, item.quantity);
+        return itemOf(item.id, entryId, itemName(item, localize), item.quantity);
       });
       return group('items', null, items);
     }

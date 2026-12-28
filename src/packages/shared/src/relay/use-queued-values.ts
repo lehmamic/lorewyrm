@@ -13,7 +13,12 @@ export function useQueuedValues<T>(
   const [drafts, setDrafts] = useState<ReadonlyMap<string, T>>(new Map());
   const values = useMemo(() => new Map([...saved, ...drafts]), [drafts, saved]);
   const latest = useRef(values);
+  const [writing, setWriting] = useState<ReadonlyMap<string, number>>(new Map());
+  const writes = useRef(writing);
+  const lastTicket = useRef(0);
   const tickets = useRef(new Map<string, number>());
+  // Keys whose drafts do not know yet what another writer has saved
+  const outdated = useRef(new Set<string>());
   const isMounted = useRef(false);
 
   useEffect(() => {
@@ -28,6 +33,17 @@ export function useQueuedValues<T>(
     };
   }, []);
 
+  const settle = useCallback((key: string) => {
+    if (!tickets.current.has(key) && !writes.current.get(key)) {
+      outdated.current.delete(key);
+    }
+  }, []);
+
+  const countWrite = useCallback((key: string, difference: 1 | -1) => {
+    writes.current = new Map(writes.current).set(key, (writes.current.get(key) ?? 0) + difference);
+    setWriting(writes.current);
+  }, []);
+
   const change = useCallback(
     (key: string, update: (current: T) => T) => {
       if (!isMounted.current || !latest.current.has(key)) {
@@ -37,22 +53,37 @@ export function useQueuedValues<T>(
       }
 
       const next = update(latest.current.get(key)!);
-      const ticket = (tickets.current.get(key) ?? 0) + 1;
+      const isOutdated = outdated.current.has(key);
+      const ticket = (lastTicket.current += 1);
       tickets.current.set(key, ticket);
       latest.current = new Map([...latest.current, [key, next]]);
       setDrafts((current) => new Map([...current, [key, next]]));
-      enqueue(() => save(key, next))
+      enqueue(async () => save(key, isOutdated ? update(await load(key)) : next))
         .catch(showError)
         .finally(() => {
           if (tickets.current.get(key) === ticket) {
+            tickets.current.delete(key);
+            settle(key);
             setDrafts((current) => new Map([...current].filter(([candidate]) => candidate !== key)));
           }
         });
     },
-    [enqueue, load, save, showError],
+    [enqueue, load, save, settle, showError],
   );
 
-  const isSaving = useCallback((key: string) => drafts.has(key), [drafts]);
+  const write = useCallback(
+    (key: string, task: () => Promise<unknown>) => {
+      outdated.current.add(key);
+      countWrite(key, 1);
+      return enqueue(task).finally(() => {
+        countWrite(key, -1);
+        settle(key);
+      });
+    },
+    [countWrite, enqueue, settle],
+  );
 
-  return { values, change, isSaving };
+  const isSaving = useCallback((key: string) => drafts.has(key) || Boolean(writing.get(key)), [drafts, writing]);
+
+  return { values, change, write, isSaving };
 }

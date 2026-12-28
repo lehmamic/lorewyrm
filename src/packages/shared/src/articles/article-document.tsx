@@ -16,6 +16,8 @@ import type { ArticleListItem } from './article-list-item';
 import type { ArticleScope } from './article-scope';
 import { ArticleView } from './article-view';
 import { useArticleEditCommand } from './use-article-edit-command';
+import { useArticlePlayedChange } from './use-article-played-change';
+import { useArticlePlayedCommands } from './use-article-played-commands';
 import { useArticleStatusChange } from './use-article-status-change';
 import { useArticleStatusCommands } from './use-article-status-commands';
 import { useDeleteArticleMutation } from './use-delete-article-mutation';
@@ -66,6 +68,7 @@ export function ArticleDocument({
         role
         viewerCanEdit
         isCampaignArticle
+        isPlayed
         npc {
           appearance
           background
@@ -119,6 +122,13 @@ export function ArticleDocument({
     status: article.status,
     isAvailable: article.viewerCanEdit && editing === null,
     change: statusChange.change,
+  });
+  const playedChange = useArticlePlayedChange(onChanged);
+  useArticlePlayedCommands({
+    id: article.id,
+    isPlayed: article.isPlayed ?? null,
+    isAvailable: article.viewerCanEdit && editing === null,
+    change: playedChange.change,
   });
 
   const remove = async () => {
@@ -179,6 +189,7 @@ export function ArticleDocument({
       onEdit={() => setEditing({})}
       onDelete={() => void remove()}
       statusChange={statusChange}
+      playedChange={playedChange}
       onCreateChild={(category) => onCreateChild(article.id, category)}
       isDeleting={deleteArticle.isProcessing}
     />

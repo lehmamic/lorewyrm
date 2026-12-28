@@ -2,6 +2,7 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
+using DmTool.Domain.Campaigns;
 
 namespace DmTool.Application.Articles;
 
@@ -16,7 +17,9 @@ internal static class ArticleResponses
         CancellationToken cancellationToken)
     {
         var (references, transitions, role) = await article.VisibleLinksAsync(grant, articles, scopes, policy, cancellationToken);
-        var response = article.ToResponse(references, transitions, article.RevealNpc(grant, policy), grant.CanEdit);
+        var (playedAt, isPlayed) = article.RevealPlayed(policy, grant.SeesOnlyPublished ? null : grant.Campaign);
+        var response = article.ToResponse(
+            references, transitions, article.RevealNpc(grant, policy), grant.CanEdit, playedAt, isPlayed);
 
         return grant.SeesOnlyPublished
             ? response with
@@ -28,17 +31,22 @@ internal static class ArticleResponses
             : response;
     }
 
-    public static IReadOnlyList<ArticleSummaryResponse> ToSummaries(this IEnumerable<Article> articles) =>
-        [.. articles.OrderBy(article => article.Name, StringComparer.CurrentCultureIgnoreCase).Select(article => article.ToSummary())];
+    public static IReadOnlyList<ArticleSummaryResponse> ToSummaries(
+        this IEnumerable<Article> articles, IAuthorizationPolicy policy, Campaign? campaign) =>
+    [
+        .. articles.OrderBy(article => article.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(article => article.ToSummary(policy, campaign)),
+    ];
 
-    public static IReadOnlyList<ArticleSummaryResponse> ToPublishedSummaries(this IEnumerable<Article> articles)
+    public static IReadOnlyList<ArticleSummaryResponse> ToPublishedSummaries(
+        this IEnumerable<Article> articles, IAuthorizationPolicy policy)
     {
         var published = articles.Where(article => article.IsPublished).ToList();
         var ids = published.Select(article => article.Id.Value).ToHashSet();
 
         return
         [
-            .. published.ToSummaries().Select(summary => summary with
+            .. published.ToSummaries(policy, campaign: null).Select(summary => summary with
             {
                 SourceKey = null,
                 ParentId = summary.ParentId is { } parentId && ids.Contains(parentId) ? parentId : null,
@@ -88,19 +96,22 @@ internal static class ArticleResponses
         var targets = await articles.VisibleTargetsAsync(
             ids, article.Scope, scopes, policy, cancellationToken);
 
+        var campaign = grant.SeesOnlyPublished ? null : grant.Campaign;
+
         var references = article.References
             .Where(reference => targets.ContainsKey(reference.Target))
             .Select(reference => new ArticleReferenceResponse(
                 reference.Field,
                 grant.SeesOnlyPublished
-                    ? targets[reference.Target].ToSummary() with { SourceKey = null, ParentId = null }
-                    : targets[reference.Target].ToSummary()))
+                    ? targets[reference.Target].ToSummary(policy, campaign) with { SourceKey = null, ParentId = null }
+                    : targets[reference.Target].ToSummary(policy, campaign)))
             .ToList();
 
         var transitions = article.Transitions
             .Where(_ => !grant.SeesOnlyPublished)
             .Where(transition => targets.TryGetValue(transition.Target, out var target) && article.CanLeadTo(target))
-            .Select(transition => new SceneTransitionResponse(targets[transition.Target].ToSummary(), transition.Condition))
+            .Select(transition => new SceneTransitionResponse(
+                targets[transition.Target].ToSummary(policy, campaign), transition.Condition))
             .ToList();
 
         return (references, transitions, article.VisibleRole(targets, grant.SeesOnlyPublished));

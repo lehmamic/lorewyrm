@@ -5,6 +5,7 @@ using DmTool.Application.Articles.Commands.DeleteArticle;
 using DmTool.Application.Articles.Commands.ReorderArticles;
 using DmTool.Application.Articles.Commands.RestoreArticle;
 using DmTool.Application.Articles.Commands.SetArticleNpc;
+using DmTool.Application.Articles.Commands.SetArticlePlayed;
 using DmTool.Application.Articles.Commands.SetArticleStatus;
 using DmTool.Application.Articles.Commands.SetSceneTransitions;
 using DmTool.Application.Articles.Commands.UpdateArticle;
@@ -29,7 +30,7 @@ public sealed class ArticleTools(IMediator mediator)
     private const string ScopeHint = "Pass exactly one of worldId (the world wiki) or campaignId (the campaign's own articles).";
 
     [McpServerTool(Name = "list_articles", ReadOnly = true)]
-    [Description("Lists the articles of a world wiki or of a campaign, without their content. Players of a campaign and readers of a world get only the published ones. " + ScopeHint)]
+    [Description("Lists the articles of a world wiki or of a campaign, without their content. Players of a campaign and readers of a world get only the published ones. For plots and scenes, game masters also get isPlayed and playedAt. " + ScopeHint)]
     public async Task<IReadOnlyList<ArticleSummaryResponse>> ListArticles(
         [Description("The id of the world (a UUID).")] Guid? worldId = null,
         [Description("The id of the campaign (a UUID).")] Guid? campaignId = null,
@@ -42,7 +43,7 @@ public sealed class ArticleTools(IMediator mediator)
         });
 
     [McpServerTool(Name = "get_article", ReadOnly = true)]
-    [Description("Returns one article with its Markdown content, references and, for a scene, the transitions to the next scenes. Players and readers can read published articles only.")]
+    [Description("Returns one article with its Markdown content, references and, for a scene, the transitions to the next scenes. For a plot or a scene, game masters also get isPlayed and playedAt. Players and readers can read published articles only.")]
     public async Task<ArticleResponse> GetArticle(
         [Description("The id of the article (a UUID).")] Guid articleId, CancellationToken cancellationToken) =>
         await McpErrors.TranslateAsync(() => mediator.Send(new GetArticleQuery(ArticleId.From(articleId)), cancellationToken));
@@ -107,6 +108,15 @@ public sealed class ArticleTools(IMediator mediator)
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
             new SetArticleStatusCommand(ArticleId.From(articleId), status), cancellationToken));
+
+    [McpServerTool(Name = "set_article_played")]
+    [Description("Marks a plot or a scene of a campaign as played, or as not played again. Marking a session as played marks the scenes of its path by itself. Publishes nothing. Game masters only.")]
+    public async Task<ArticleResponse> SetArticlePlayed(
+        [Description("The id of the plot or scene (a UUID).")] Guid articleId,
+        [Description("True if it has been played.")] bool isPlayed = true,
+        CancellationToken cancellationToken = default) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new SetArticlePlayedCommand(ArticleId.From(articleId), isPlayed), cancellationToken));
 
     [McpServerTool(Name = "release_article")]
     [Description("Deprecated, use set_article_status. Publishes an article, or turns a published one into a draft again.")]

@@ -81,6 +81,10 @@ public sealed class EncounterReferences(
         return combatants;
     }
 
+    internal Task<IReadOnlyList<Combatant>> ResolveNewAsync(
+        Campaign campaign, IReadOnlyList<CombatantData> sent, CancellationToken cancellationToken) =>
+        ResolveAsync(campaign, [], [.. sent.Select(data => data with { Id = null })], cancellationToken);
+
     private static CombatantSource Source(CombatantData data) =>
         data switch
         {

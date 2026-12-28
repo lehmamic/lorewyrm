@@ -7,6 +7,14 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "(played, {played}/{total})"
+msgstr "(played, {played}/{total})"
+
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "(played)"
+msgstr "(played)"
+
 #. placeholder {0}: book.chapters.length
 #: src/packages/shared/src/books/book-shelf.tsx
 msgid "{0, plural, one {# chapter} other {# chapters}}"
@@ -366,6 +374,14 @@ msgstr "{number}/{total}"
 msgid "{openCount} open"
 msgstr "{openCount} open"
 
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "{played} of {total} played"
+msgstr "{played} of {total} played"
+
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "{playedCount} of {sceneCount} played"
+msgstr "{playedCount} of {sceneCount} played"
+
 #: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 msgid "{reached} of {needed} XP"
@@ -431,6 +447,10 @@ msgstr "{taken} of {places}"
 #: src/packages/shared/src/notifications/use-notification-text.ts
 msgid "{title} takes place on {date}"
 msgstr "{title} takes place on {date}"
+
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "{total, plural, one {{played} of # scene played} other {{played} of # scenes played}}"
+msgstr "{total, plural, one {{played} of # scene played} other {{played} of # scenes played}}"
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-list.tsx
@@ -640,6 +660,10 @@ msgstr "Add an NPC"
 msgid "Add another time"
 msgstr "Add another time"
 
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+msgid "Add combatants"
+msgstr "Add combatants"
+
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Add date"
 msgstr "Add date"
@@ -660,10 +684,6 @@ msgstr "Add experience"
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "Add loot"
 msgstr "Add loot"
-
-#: src/packages/shared/src/session-run/running-fight.tsx
-msgid "Add new combatants"
-msgstr "Add new combatants"
 
 #: src/packages/shared/src/articles/scene-transitions-field.tsx
 msgid "Add next scene"
@@ -688,6 +708,10 @@ msgstr "Add to {label}"
 #: src/packages/shared/src/npcs/npc-appearances.tsx
 msgid "Add to a plot or scene"
 msgstr "Add to a plot or scene"
+
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+msgid "Add to the fight"
+msgstr "Add to the fight"
 
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Add to the path"
@@ -797,10 +821,22 @@ msgstr "All of this is optional."
 msgid "All scenes"
 msgstr "All scenes"
 
+#: src/packages/shared/src/articles/article-played-control.tsx
+msgid "All scenes of {name} are played."
+msgstr "All scenes of {name} are played."
+
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "All scenes of this plot have been played."
+msgstr "All scenes of this plot have been played."
+
 #: src/packages/shared/src/encounters/encounter-list.tsx
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "All sessions"
 msgstr "All sessions"
+
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "All side plots have been played."
+msgstr "All side plots have been played."
 
 #: src/packages/shared/src/print/cards/print-entry-cards.tsx
 msgid "All these entries are locked"
@@ -818,14 +854,14 @@ msgstr "All your characters, across campaigns and rule systems."
 msgid "Allow access to the clipboard and try again."
 msgstr "Allow access to the clipboard and try again."
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
-#: src/packages/shared/src/session-run/fight-group.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
+#: src/packages/shared/src/session-run/side-badge.tsx
 msgid "Ally"
 msgstr "Ally"
 
 #: src/packages/shared/src/session-run/where-to.tsx
-msgid "Already played"
-msgstr "Already played"
+msgid "Already played in this session"
+msgstr "Already played in this session"
 
 #: src/packages/shared/src/workflows/owned-list.tsx
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
@@ -1230,6 +1266,8 @@ msgstr "Campaigns"
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+#: src/packages/shared/src/session-run/fight-line-up.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
@@ -1367,6 +1405,10 @@ msgstr "Changed the player of {name}"
 msgid "Changed, base: {baseText}"
 msgstr "Changed, base: {baseText}"
 
+#: src/packages/shared/src/session-run/fight-line-up.tsx
+msgid "Changes here stay in this fight. The encounter keeps its choice."
+msgstr "Changes here stay in this fight. The encounter keeps its choice."
+
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
@@ -1416,7 +1458,9 @@ msgstr "Characters keep what they have already chosen."
 msgid "Characters of {name}"
 msgstr "Characters of {name}"
 
+#: src/packages/shared/src/encounters/character-chips.tsx
 #: src/packages/shared/src/encounters/encounter-party.tsx
+#: src/packages/shared/src/session-run/line-up-characters.tsx
 msgid "Characters taking part"
 msgstr "Characters taking part"
 
@@ -1506,6 +1550,10 @@ msgstr "Choose an NPC in the list to read about them."
 msgid "Choose another one when you edit the article."
 msgstr "Choose another one when you edit the article."
 
+#: src/packages/shared/src/session-run/fight-line-up.tsx
+msgid "Choose at least one who takes part."
+msgstr "Choose at least one who takes part."
+
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Choose avatar"
 msgstr "Choose avatar"
@@ -1580,6 +1628,7 @@ msgstr "Click a linked name in a text to see it here."
 #: src/packages/shared/src/characters/choice-dialog-frame.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/side-tools/side-tool-header.tsx
@@ -1629,7 +1678,7 @@ msgstr "Commands"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/use-combatant-kind.ts
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
@@ -2265,8 +2314,8 @@ msgstr "Ended {0}"
 msgid "Ends your session on this device."
 msgstr "Ends your session on this device."
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
-#: src/packages/shared/src/session-run/fight-group.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
+#: src/packages/shared/src/session-run/side-badge.tsx
 msgid "Enemy"
 msgstr "Enemy"
 
@@ -2302,6 +2351,10 @@ msgstr "Entry type"
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Entry types"
 msgstr "Entry types"
+
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+msgid "Equal monsters join the group that is there already."
+msgstr "Equal monsters join the group that is there already."
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "Equip {copy}"
@@ -2346,6 +2399,10 @@ msgstr "every {weeks} {day} of the month at {time}"
 msgid "Every active character takes part, also the ones that join later."
 msgstr "Every active character takes part, also the ones that join later."
 
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+msgid "Every character is in the fight already."
+msgstr "Every character is in the fight already."
+
 #: src/packages/shared/src/pages/admin/admin-content-packs.tsx
 msgid "Every content pack on this server. Retire one that others replace: nothing is deleted, and you can restore it."
 msgstr "Every content pack on this server. Retire one that others replace: nothing is deleted, and you can restore it."
@@ -2353,6 +2410,10 @@ msgstr "Every content pack on this server. Retire one that others replace: nothi
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 msgid "Every licensed book on this server. Open a book to assign it to people."
 msgstr "Every licensed book on this server. Open a book to assign it to people."
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Every plot has been played."
+msgstr "Every plot has been played."
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Every time needs a day and a time; monthly times need at least one week."
@@ -2369,6 +2430,10 @@ msgstr "Everyone in this campaign sees the content of the books you unlock here.
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "Everyone in this campaign sees the content of the books you unlock here. Only administrators assign books to people."
 msgstr "Everyone in this campaign sees the content of the books you unlock here. Only administrators assign books to people."
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Everything here has been played."
+msgstr "Everything here has been played."
 
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "Everything on the server. Players see only the free rules and what is unlocked in their campaign."
@@ -2803,7 +2868,7 @@ msgstr "Hidden from players until you release it. Other game masters read it."
 msgid "Hide article from players"
 msgstr "Hide article from players"
 
-#: src/packages/shared/src/encounters/encounter-list.tsx
+#: src/packages/shared/src/played/hide-played-switch.tsx
 msgid "Hide played"
 msgstr "Hide played"
 
@@ -2981,10 +3046,9 @@ msgstr "It does not exist, or its book is no longer imported."
 msgid "It does not exist, or its book is not unlocked in this campaign."
 msgstr "It does not exist, or its book is not unlocked in this campaign."
 
-#. placeholder {0}: fight.round
-#: src/packages/shared/src/session-run/fight-tracker.tsx
-msgid "It ended in round {0}. Reopen it to go on, or start again with fresh values."
-msgstr "It ended in round {0}. Reopen it to go on, or start again with fresh values."
+#: src/packages/shared/src/session-run/ended-fight.tsx
+msgid "It ended in round {round}. Reopen it to go on, or start again with fresh values."
+msgstr "It ended in round {round}. Reopen it to go on, or start again with fresh values."
 
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "It may have been deleted, or you are not a member."
@@ -3126,7 +3190,7 @@ msgstr "Level"
 #: src/packages/shared/src/character-sheet/features/use-entry-origin.ts
 #: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
-#: src/packages/shared/src/encounters/encounter-party.tsx
+#: src/packages/shared/src/encounters/character-chips.tsx
 #: src/packages/shared/src/npcs/npc-character-summary.tsx
 msgid "Level {level}"
 msgstr "Level {level}"
@@ -3295,6 +3359,11 @@ msgstr "Managed in your Lorewyrm account."
 msgid "Mark all as read"
 msgstr "Mark all as read"
 
+#: src/packages/shared/src/articles/use-article-played-commands.tsx
+msgid "Mark as not played"
+msgstr "Mark as not played"
+
+#: src/packages/shared/src/articles/use-article-played-commands.tsx
 #: src/packages/shared/src/sessions/session-detail.tsx
 msgid "Mark as played"
 msgstr "Mark as played"
@@ -3302,6 +3371,10 @@ msgstr "Mark as played"
 #: src/packages/shared/src/character-sheet/widgets/action-texts.tsx
 msgid "Mark of {name}: {label}"
 msgstr "Mark of {name}: {label}"
+
+#: src/packages/shared/src/articles/article-played-control.tsx
+msgid "Mark plot as played"
+msgstr "Mark plot as played"
 
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Markdown supported"
@@ -3819,6 +3892,8 @@ msgid "No entries found"
 msgstr "No entries found"
 
 #: src/packages/shared/src/encounters/encounter-party.tsx
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+#: src/packages/shared/src/session-run/fight-line-up.tsx
 msgid "No finished character belongs to this campaign yet."
 msgstr "No finished character belongs to this campaign yet."
 
@@ -3826,6 +3901,10 @@ msgstr "No finished character belongs to this campaign yet."
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "No groups"
 msgstr "No groups"
+
+#: src/packages/shared/src/session-run/fight-group.tsx
+msgid "No initiative yet"
+msgstr "No initiative yet"
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-adding.tsx
 msgid "No item found"
@@ -3894,6 +3973,10 @@ msgstr "No NPCs yet."
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "No open invitations"
 msgstr "No open invitations"
+
+#: src/packages/shared/src/statblocks/statblock-picker.tsx
+msgid "No own stat block and no NPC is left to pick."
+msgstr "No own stat block and no NPC is left to pick."
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "No party name yet"
@@ -4013,12 +4096,13 @@ msgid "Nobody else reads an entry until you show it to the group."
 msgstr "Nobody else reads an entry until you show it to the group."
 
 #: src/packages/shared/src/encounters/encounter-combatants.tsx
+#: src/packages/shared/src/session-run/fight-line-up.tsx
 msgid "Nobody here yet. Add monsters, own stat blocks or NPCs."
 msgstr "Nobody here yet. Add monsters, own stat blocks or NPCs."
 
-#: src/packages/shared/src/session-run/fight-tracker.tsx
-msgid "Nobody takes part in this encounter yet."
-msgstr "Nobody takes part in this encounter yet."
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Nobody is in this fight any more."
+msgstr "Nobody is in this fight any more."
 
 #: src/packages/shared/src/characters/use-player-options.ts
 msgid "Nobody yet"
@@ -4063,6 +4147,10 @@ msgstr "Not everything here can be shown right now."
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "Not found"
 msgstr "Not found"
+
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Not in this fight: {absent}"
+msgstr "Not in this fight: {absent}"
 
 #: src/packages/shared/src/sessions/session-detail.tsx
 msgid "Not played yet"
@@ -4163,6 +4251,7 @@ msgid "Nothing found. Only books that are unlocked in this campaign are searched
 msgstr "Nothing found. Only books that are unlocked in this campaign are searched."
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
+#: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "Nothing found. Try another name."
 msgstr "Nothing found. Try another name."
 
@@ -4209,7 +4298,7 @@ msgstr "Notifications, {unread, plural, one {# unread} other {# unread}}"
 msgid "Now"
 msgstr "Now"
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/use-combatant-kind.ts
 #: src/packages/shared/src/links/use-target-kind-label.ts
 msgid "NPC"
 msgstr "NPC"
@@ -4225,7 +4314,7 @@ msgstr "NPC"
 msgid "NPCs"
 msgstr "NPCs"
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
 msgid "Number of {name}"
 msgstr "Number of {name}"
 
@@ -4265,7 +4354,7 @@ msgstr "One {copy} less"
 msgid "One {copy} more"
 msgstr "One {copy} more"
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
 msgid "One less"
 msgstr "One less"
 
@@ -4273,7 +4362,7 @@ msgstr "One less"
 msgid "One line, shown in lists and links."
 msgstr "One line, shown in lists and links."
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
 msgid "One more"
 msgstr "One more"
 
@@ -4301,6 +4390,10 @@ msgstr "Only for you, below the stat block."
 #: src/packages/shared/src/session-logs/use-session-log-labels.ts
 msgid "Only game masters"
 msgstr "Only game masters"
+
+#: src/packages/shared/src/articles/article-played-control.tsx
+msgid "Only game masters see this. It changes nothing for the players."
+msgstr "Only game masters see this. It changes nothing for the players."
 
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Only settings of the chosen rule system are listed."
@@ -4441,6 +4534,7 @@ msgid "Open world article"
 msgstr "Open world article"
 
 #: src/packages/shared/src/encounters/encounter-combatants.tsx
+#: src/packages/shared/src/session-run/line-up-combatants.tsx
 msgid "Opponents and allies"
 msgstr "Opponents and allies"
 
@@ -4571,7 +4665,7 @@ msgstr "Outdated"
 msgid "Overview"
 msgstr "Overview"
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/use-combatant-kind.ts
 msgid "Own stat block"
 msgstr "Own stat block"
 
@@ -4627,7 +4721,7 @@ msgstr "Paper size: {label}"
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
-#: src/packages/shared/src/session-run/fight-group.tsx
+#: src/packages/shared/src/session-run/side-badge.tsx
 msgid "Party"
 msgstr "Party"
 
@@ -4765,8 +4859,13 @@ msgstr "Planning"
 msgid "Play in one of your worlds."
 msgstr "Play in one of your worlds."
 
+#: src/packages/shared/src/articles/article-played-control.tsx
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+#: src/packages/shared/src/articles/scene-graph.tsx
 #: src/packages/shared/src/encounters/encounter-builder.tsx
-#: src/packages/shared/src/encounters/encounter-list.tsx
+#: src/packages/shared/src/played/played-mark.tsx
+#: src/packages/shared/src/session-run/scene-tab.tsx
+#: src/packages/shared/src/sessions/session-scenes.tsx
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "Played"
 msgstr "Played"
@@ -4775,6 +4874,14 @@ msgstr "Played"
 #: src/packages/shared/src/characters/character-facts.tsx
 msgid "Played by {0}"
 msgstr "Played by {0}"
+
+#: src/packages/shared/src/session-run/played-in.tsx
+msgid "Played in"
+msgstr "Played in"
+
+#: src/packages/shared/src/session-run/scene-tab.tsx
+msgid "Played in {titles}"
+msgstr "Played in {titles}"
 
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
@@ -5074,6 +5181,10 @@ msgstr "Remove {alias}"
 msgid "Remove {copy}"
 msgstr "Remove {copy}"
 
+#: src/packages/shared/src/session-run/fighter-row.tsx
+msgid "Remove {label} from the fight"
+msgstr "Remove {label} from the fight"
+
 #: src/packages/shared/src/campaigns/party-editor.tsx
 #: src/packages/shared/src/characters/character-additions.tsx
 #: src/packages/shared/src/encounters/combatant-item.tsx
@@ -5105,6 +5216,10 @@ msgstr "Remove {shown}"
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Remove {text}"
 msgstr "Remove {text}"
+
+#: src/packages/shared/src/session-run/fight-group.tsx
+msgid "Remove all: {groupName}"
+msgstr "Remove all: {groupName}"
 
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Remove avatar"
@@ -5167,6 +5282,10 @@ msgstr "Removed {0}"
 msgid "Removed {copy}"
 msgstr "Removed {copy}"
 
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Removed {label} from the fight"
+msgstr "Removed {label} from the fight"
+
 #: src/packages/shared/src/characters/character-additions.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
 #: src/packages/shared/src/members/world-members.tsx
@@ -5222,7 +5341,7 @@ msgstr "Removes the world. You can undo it right after."
 msgid "Rename {title}"
 msgstr "Rename {title}"
 
-#: src/packages/shared/src/session-run/fight-tracker.tsx
+#: src/packages/shared/src/session-run/ended-fight.tsx
 msgid "Reopen"
 msgstr "Reopen"
 
@@ -5342,6 +5461,7 @@ msgid "Role of {name}"
 msgstr "Role of {name}"
 
 #: src/packages/shared/src/character-sheet/widgets/pool-widget.tsx
+#: src/packages/shared/src/session-run/fight-group.tsx
 msgid "Roll"
 msgstr "Roll"
 
@@ -5376,6 +5496,10 @@ msgstr "Roll again"
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 msgid "Roll and rest"
 msgstr "Roll and rest"
+
+#: src/packages/shared/src/session-run/fight-group.tsx
+msgid "Roll for {groupName}"
+msgstr "Roll for {groupName}"
 
 #: src/packages/shared/src/session-run/running-fight.tsx
 msgid "Roll for characters too"
@@ -5701,6 +5825,10 @@ msgstr "Search NPCs"
 msgid "Search or type a command…"
 msgstr "Search or type a command…"
 
+#: src/packages/shared/src/encounters/add-combatant.tsx
+msgid "Search own stat blocks and NPCs"
+msgstr "Search own stat blocks and NPCs"
+
 #: src/packages/shared/src/books/book-owner-search.tsx
 msgid "Search people"
 msgstr "Search people"
@@ -5897,6 +6025,10 @@ msgstr "Show all {count}"
 msgid "Show all {count}: {label}"
 msgstr "Show all {count}: {label}"
 
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Show all articles"
+msgstr "Show all articles"
+
 #: src/packages/shared/src/encounters/encounter-list.tsx
 msgid "Show all encounters"
 msgstr "Show all encounters"
@@ -5904,6 +6036,18 @@ msgstr "Show all encounters"
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "Show all NPCs"
 msgstr "Show all NPCs"
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Show all plots"
+msgstr "Show all plots"
+
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "Show all scenes"
+msgstr "Show all scenes"
+
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "Show all side plots"
+msgstr "Show all side plots"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "Show everyone"
@@ -5937,7 +6081,7 @@ msgstr "Show the whole graph"
 msgid "Show to the group"
 msgstr "Show to the group"
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
 msgid "Side of {name}"
 msgstr "Side of {name}"
 
@@ -6038,7 +6182,7 @@ msgstr "Spells"
 msgid "Start a campaign or a one-shot in one of your worlds."
 msgstr "Start a campaign or a one-shot in one of your worlds."
 
-#: src/packages/shared/src/session-run/fight-tracker.tsx
+#: src/packages/shared/src/session-run/ended-fight.tsx
 msgid "Start again"
 msgstr "Start again"
 
@@ -6055,7 +6199,7 @@ msgstr "Start round 1"
 msgid "Start scene"
 msgstr "Start scene"
 
-#: src/packages/shared/src/session-run/fight-tracker.tsx
+#: src/packages/shared/src/session-run/fight-line-up.tsx
 msgid "Start the fight"
 msgstr "Start the fight"
 
@@ -6330,6 +6474,10 @@ msgstr "The character now uses version {version}"
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 msgid "The character receives it in addition to what was chosen."
 msgstr "The character receives it in addition to what was chosen."
+
+#: src/packages/shared/src/session-run/fight-line-up.tsx
+msgid "The characters of this encounter are a fixed choice without {leftOut}. Select them here to bring them in."
+msgstr "The characters of this encounter are a fixed choice without {leftOut}. Select them here to bring them in."
 
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
@@ -6667,6 +6815,10 @@ msgstr "They bribed the guard"
 msgid "They come from books that are not unlocked for you here."
 msgstr "They come from books that are not unlocked for you here."
 
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+msgid "They join this fight only. The encounter stays as it is."
+msgstr "They join this fight only. The encounter stays as it is."
+
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 msgid "They may be missing here. Check your connection and reload the page."
 msgstr "They may be missing here. Check your connection and reload the page."
@@ -6805,7 +6957,7 @@ msgstr "This entry is locked"
 msgid "This entry is not available."
 msgstr "This entry is not available."
 
-#: src/packages/shared/src/session-run/fight-tracker.tsx
+#: src/packages/shared/src/session-run/ended-fight.tsx
 msgid "This fight has ended"
 msgstr "This fight has ended"
 

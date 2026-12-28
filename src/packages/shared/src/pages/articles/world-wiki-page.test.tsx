@@ -36,6 +36,18 @@ describe('WorldWikiPage', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('offers no played filter, also for plots of a world', async () => {
+    const plot = articleFixture({ id: 'plot', name: 'An old war', category: 'PLOT' });
+    renderApp({
+      path: '/worlds/world-1/wiki/plot?played=hide',
+      fetchGraphQL: createFixtureApi({ worlds: [worldFixture()], articles: [plot] }),
+    });
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'An old war' })).toBeInTheDocument();
+    expect(screen.getByRole('treeitem', { name: 'An old war' })).toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+  });
+
   it('moves an article among its siblings with Alt+ArrowDown', async () => {
     const onMutation = vi.fn((name: string) =>
       name === 'useReorderArticlesMutation' ? { reorderArticles: { articles: [], errors: null } } : undefined,

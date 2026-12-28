@@ -23,11 +23,13 @@ import { type ArticleScope, scopeVariables } from '../../articles/article-scope'
 import { applyOrder, moveAmongSiblings } from '../../articles/article-tree';
 import { ArticleTreePanel } from '../../articles/article-tree-panel';
 import { NewArticleDialog } from '../../articles/new-article-dialog';
+import { withoutPlayed } from '../../articles/played-scenes';
 import { useArticleItems } from '../../articles/use-article-items';
 import { useReorderArticlesMutation } from '../../articles/use-reorder-articles-mutation';
 import { useSceneLinks } from '../../articles/use-scene-links';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { useRefreshLinks } from '../../links/link-index-context';
+import { usePlayedFilter } from '../../played/use-played-filter';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { articlesWorkspace_sceneLinks$key } from './__generated__/articlesWorkspace_sceneLinks.graphql';
 import { ArticleDetail } from './article-detail';
@@ -51,8 +53,8 @@ export type ArticlesWorkspaceProps = {
   isStoryline?: boolean;
   canEdit: boolean;
   activeArticleId: string | null;
-  articlePath: (id: string) => string;
-  listPath: string;
+  articlePath: (id: string, search: string) => string;
+  listPath: (search: string) => string;
   pathOf: ArticlePathOf;
   fetchKey: number;
   onChanged: () => void;
@@ -74,8 +76,8 @@ export function ArticlesWorkspace({
   isStoryline = false,
   canEdit,
   activeArticleId,
-  articlePath,
-  listPath,
+  articlePath: articlePathWith,
+  listPath: listPathWith,
   pathOf,
   fetchKey,
   onChanged: onArticlesChanged,
@@ -102,6 +104,15 @@ export function ArticlesWorkspace({
   const scenes = useSceneLinks(scope.id, baseLinks);
   const treeArticles = useMemo(() => (treeOf ? treeOf(articles) : articles), [articles, treeOf]);
   const treeIds = useMemo(() => new Set(treeArticles.map((article) => article.id)), [treeArticles]);
+  const { hidesPlayed, setHidesPlayed, search } = usePlayedFilter();
+  const hasPlayable = canEdit && treeArticles.some((article) => article.isPlayed !== null);
+  const shownArticles = useMemo(
+    () => (hasPlayable && hidesPlayed ? withoutPlayed(treeArticles) : treeArticles),
+    [hasPlayable, hidesPlayed, treeArticles],
+  );
+  const shownIds = useMemo(() => new Set(shownArticles.map((article) => article.id)), [shownArticles]);
+  const articlePath = useCallback((id: string) => articlePathWith(id, search), [articlePathWith, search]);
+  const listPath = listPathWith(search);
   const treePathOf = useCallback<ArticlePathOf>(
     (target) => (treeIds.has(target.id) && !isCampaignNpc(target) ? articlePath(target.id) : pathOf(target)),
     [articlePath, pathOf, treeIds],
@@ -110,7 +121,7 @@ export function ArticlesWorkspace({
 
   const move = useCallback(
     (id: string, toIndex: number) => {
-      const change = moveAmongSiblings(articles, id, toIndex, treeIds);
+      const change = moveAmongSiblings(articles, id, toIndex, shownIds);
 
       if (!change) {
         return;
@@ -125,7 +136,7 @@ export function ArticlesWorkspace({
           showError(error);
         });
     },
-    [articles, base, onChanged, reorder, scope, showError, treeIds],
+    [articles, base, onChanged, reorder, scope, showError, shownIds],
   );
 
   return (
@@ -139,7 +150,18 @@ export function ArticlesWorkspace({
         </WorkspaceHeader>
         <ArticleTreePanel
           label={title}
-          articles={treeArticles}
+          articles={shownArticles}
+          allArticles={articles}
+          playedFilter={
+            hasPlayable
+              ? {
+                  hidesPlayed,
+                  onChange: setHidesPlayed,
+                  noMatchText: isStoryline ? t`Every plot has been played.` : t`Everything here has been played.`,
+                  showAllLabel: isStoryline ? t`Show all plots` : t`Show all articles`,
+                }
+              : null
+          }
           activeId={activeArticleId}
           canEdit={canEdit}
           onSelect={(id) => {

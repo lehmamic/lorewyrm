@@ -9,37 +9,34 @@ public sealed record SessionFight(
     int Round,
     FighterId? ActiveFighterId,
     IReadOnlyList<Fighter> Fighters,
-    Instant? EndedAt)
+    Instant? EndedAt,
+    IReadOnlyList<Fighter> Removed)
 {
     public const int MaxFighters = 200;
     public const int MaxRounds = 1_000;
 
     public bool IsEnded => EndedAt is not null;
 
+    private IEnumerable<Fighter> Known => Fighters.Concat(Removed);
+
     internal SessionFight WithEntryReferences(EntryReferenceMap map)
     {
         var path = $"fights.{EncounterId.Value:N}";
         var groupKeys = MapGroupKeys(map, path);
 
-        return this with
-        {
-            Fighters =
-            [
-                .. Fighters.Select(fighter => fighter.WithEntryReferences(map, $"{path}.{fighter.Id.Value:N}") with
-                {
-                    GroupKey = groupKeys[fighter.Id],
-                }),
-            ],
-        };
+        return this with { Fighters = [.. Fighters.Select(Mapped)], Removed = [.. Removed.Select(Mapped)] };
+
+        Fighter Mapped(Fighter fighter) =>
+            fighter.WithEntryReferences(map, $"{path}.{fighter.Id.Value:N}") with { GroupKey = groupKeys[fighter.Id] };
     }
 
     private Dictionary<FighterId, string> MapGroupKeys(EntryReferenceMap map, string path)
     {
-        var taken = Fighters.Select(fighter => fighter.GroupKey).ToHashSet(StringComparer.Ordinal);
+        var taken = Known.Select(fighter => fighter.GroupKey).ToHashSet(StringComparer.Ordinal);
         var claimed = new Dictionary<string, string>(StringComparer.Ordinal);
         var keys = new Dictionary<FighterId, string>();
 
-        foreach (var fighter in Fighters)
+        foreach (var fighter in Known)
         {
             var mapped = fighter.MapGroupKey(map, $"{path}.{fighter.Id.Value:N}.group");
             var isFree = claimed.TryGetValue(mapped, out var by) ? by == fighter.GroupKey : !taken.Contains(mapped);
@@ -58,43 +55,31 @@ public sealed record SessionFight(
     }
 
     internal static SessionFight Prepare(EncounterId encounterId, IReadOnlyList<Contender> contenders) =>
-        new SessionFight(encounterId, 0, null, [], null).Join(contenders);
+        new SessionFight(encounterId, 0, null, [], null, []).Join(contenders);
 
-    internal SessionFight Join(IReadOnlyList<Contender> contenders)
+    internal SessionFight Join(IReadOnlyList<Contender> contenders) =>
+        contenders.Aggregate(this, (fight, contender) => fight.WithNew(
+            contender, contender.Quantity - fight.Known.Count(fighter => IsSame(fighter, contender)))).WithTurn();
+
+    internal SessionFight Add(IReadOnlyList<Contender> contenders)
     {
-        var fighters = Fighters.ToList();
+        EnsureRunning();
 
-        foreach (var contender in contenders)
-        {
-            var known = fighters.Count(fighter => IsSame(fighter, contender));
-            var groupKey = contender.FindGroupKeyAmong(fighters.Select(fighter => fighter.GroupKey).ToHashSet());
-            var group = fighters.Where(fighter => fighter.GroupKey == groupKey).ToList();
-            var number = group.Select(fighter => fighter.Number).DefaultIfEmpty(0).Max();
-            var initiative = group.Select(fighter => fighter.Initiative).FirstOrDefault();
-
-            for (var missing = contender.Quantity - known; missing > 0; missing--)
-            {
-                EnsureRoom(fighters.Count + 1);
-                fighters.Add(Fighter.Of(contender, groupKey, ++number, initiative));
-            }
-        }
-
-        return this with { Fighters = fighters };
+        return contenders.Aggregate(this, (fight, contender) =>
+            contender.IsUnique ? fight.WithUnique(contender) : fight.WithNew(contender, contender.Quantity)).WithTurn();
     }
 
-    internal SessionFight With(int round, FighterId? activeFighterId, IReadOnlyList<FighterState> states)
+    internal SessionFight With(
+        int round, FighterId? activeFighterId, IReadOnlyList<FighterState> states, IReadOnlyCollection<FighterId> removedIds)
     {
-        if (IsEnded)
-        {
-            throw new DomainException("This fight has ended.");
-        }
+        EnsureRunning();
 
         if (round is < 0 or > MaxRounds)
         {
             throw new DomainException($"The round is 0 to {MaxRounds}.");
         }
 
-        var known = Fighters.ToDictionary(fighter => fighter.Id);
+        var known = Known.ToDictionary(fighter => fighter.Id);
         if (states.DistinctBy(state => state.FighterId).Count() != states.Count
             || states.Any(state => !known.ContainsKey(state.FighterId)))
         {
@@ -102,11 +87,17 @@ public sealed record SessionFight(
         }
 
         var listed = states.Select(state => state.FighterId).ToHashSet();
+        if (removedIds.Any(id => listed.Contains(id) || !known.ContainsKey(id)))
+        {
+            throw new DomainException("A removed fighter belongs to this fight and is not listed as well.");
+        }
+
         Fighter[] fighters =
         [
             .. states.Select(state => known[state.FighterId].With(state)),
-            .. Fighters.Where(fighter => !listed.Contains(fighter.Id)),
+            .. Fighters.Where(fighter => !listed.Contains(fighter.Id) && !removedIds.Contains(fighter.Id)),
         ];
+        EnsureRoom(fighters.Length);
 
         if (fighters.GroupBy(fighter => fighter.GroupKey).Any(group => group.DistinctBy(fighter => fighter.Initiative).Count() > 1))
         {
@@ -115,7 +106,18 @@ public sealed record SessionFight(
 
         EnsureTurn(round, activeFighterId, fighters);
 
-        return this with { Round = round, ActiveFighterId = activeFighterId, Fighters = fighters };
+        return this with
+        {
+            Round = round,
+            ActiveFighterId = activeFighterId,
+            Fighters = fighters,
+            Removed =
+            [
+                .. Removed.Where(fighter => !listed.Contains(fighter.Id))
+                    .Concat(Fighters.Where(fighter => removedIds.Contains(fighter.Id)))
+                    .TakeLast(MaxFighters),
+            ],
+        };
     }
 
     internal SessionFight End(Instant now) => IsEnded ? this : this with { EndedAt = now };
@@ -124,7 +126,65 @@ public sealed record SessionFight(
 
     private static bool IsSame(Fighter fighter, Contender contender) =>
         (contender.CombatantId is not null && fighter.CombatantId == contender.CombatantId)
-        || (contender.CharacterId is not null && fighter.CharacterId == contender.CharacterId);
+        || (contender.IsUnique && fighter.GroupKey == contender.GroupKey);
+
+    private SessionFight WithUnique(Contender contender)
+    {
+        if (Fighters.Any(fighter => IsSame(fighter, contender)))
+        {
+            return this;
+        }
+
+        if (Removed.FirstOrDefault(fighter => IsSame(fighter, contender)) is not { } returning)
+        {
+            return WithNew(contender, 1);
+        }
+
+        EnsureRoom(Fighters.Count + 1);
+
+        return this with
+        {
+            Fighters = [.. Fighters, returning with { IsOut = false, Side = contender.Side }],
+            Removed = [.. Removed.Where(fighter => fighter.Id != returning.Id)],
+        };
+    }
+
+    private SessionFight WithNew(Contender contender, int count)
+    {
+        if (count <= 0)
+        {
+            return this;
+        }
+
+        EnsureRoom(Fighters.Count + count);
+
+        var groupKey = contender.FindGroupKeyAmong(Known.Select(fighter => fighter.GroupKey).ToHashSet());
+        var number = Known.Where(fighter => fighter.GroupKey == groupKey)
+            .Select(fighter => fighter.Number).DefaultIfEmpty(0).Max();
+        var initiative = Fighters.FirstOrDefault(fighter => fighter.GroupKey == groupKey)?.Initiative;
+
+        return this with
+        {
+            Fighters =
+            [
+                .. Fighters,
+                .. Enumerable.Range(number + 1, count).Select(next => Fighter.Of(contender, groupKey, next, initiative)),
+            ],
+        };
+    }
+
+    private SessionFight WithTurn() =>
+        Round > 0 && ActiveFighterId is null
+            ? this with { ActiveFighterId = Fighters.FirstOrDefault(fighter => !fighter.IsOut)?.Id }
+            : this;
+
+    private void EnsureRunning()
+    {
+        if (IsEnded)
+        {
+            throw new DomainException("This fight has ended.");
+        }
+    }
 
     private static void EnsureTurn(int round, FighterId? activeFighterId, Fighter[] fighters)
     {

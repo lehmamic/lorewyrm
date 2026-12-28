@@ -188,6 +188,9 @@ type Mutation {
   "Changes only the status of an article. PUBLISHED shows it to the players of the campaign or the readers of the world, every other status hides it."
   setArticleStatus(input: SetArticleStatusInput!): SetArticleStatusPayload!
     @cost(weight: "10")
+  "Marks a plot or a scene of a campaign as played, or as not played again. Publishes nothing. Marking a session as played marks the scenes of its path by itself."
+  setArticlePlayed(input: SetArticlePlayedInput!): SetArticlePlayedPayload!
+    @cost(weight: "10")
   "Publishes an article, or turns a published one into a draft again."
   setArticleRelease(input: SetArticleReleaseInput!): SetArticleReleasePayload!
     @cost(weight: "10")
@@ -404,6 +407,9 @@ type Mutation {
     @cost(weight: "10")
   startSessionFight(input: StartSessionFightInput!): StartSessionFightPayload!
     @cost(weight: "10")
+  "Adds fighters to a running fight. A character or an NPC that was removed comes back."
+  addSessionFighters(input: AddSessionFightersInput!): AddSessionFightersPayload!
+    @cost(weight: "10")
   changeSessionFight(input: ChangeSessionFightInput!): ChangeSessionFightPayload!
     @cost(weight: "10")
   endSessionFight(input: EndSessionFightInput!): EndSessionFightPayload!
@@ -465,6 +471,11 @@ type AddDateProposalPayload {
   errors: [AddDateProposalError!]
 }
 
+type AddSessionFightersPayload {
+  session: Session
+  errors: [AddSessionFightersError!]
+}
+
 type AddSessionLogPayload {
   sessionLog: SessionLog
   errors: [AddSessionLogError!]
@@ -504,6 +515,10 @@ type Article implements Node {
   viewerCanEdit: Boolean!
   createdAt: DateTime!
   updatedAt: DateTime
+  "When it was marked as played, null while it is not played. Game master only: null for players and for everything but a plot or a scene of a campaign."
+  playedAt: DateTime
+  "Whether it has been played. Game master only: null for players and for everything but a plot or a scene of a campaign."
+  isPlayed: Boolean
 }
 
 type ArticleReference {
@@ -523,6 +538,10 @@ type ArticleSummary {
   sourceKey: String
   isReleased: Boolean!
     @deprecated(reason: "Use status, PUBLISHED means the players can read it.")
+  "When it was marked as played, null while it is not played. Game master only: null for players and for everything but a plot or a scene of a campaign."
+  playedAt: DateTime
+  "Whether it has been played. Game master only: null for players and for everything but a plot or a scene of a campaign."
+  isPlayed: Boolean
 }
 
 type AssignBookPayload {
@@ -1349,6 +1368,10 @@ type Fighter {
   damage: Int!
   conditions: [FighterCondition!]!
   isOut: Boolean!
+  "The compendium entry the fighter comes from."
+  entryId: String
+  statblockId: ID
+  npcId: ID
   "The avatar of the character. Null without a character or without access to it."
   avatarImageId: String @cost(weight: "10")
 }
@@ -2049,6 +2072,11 @@ type SetArticleNpcPayload {
   errors: [SetArticleNpcError!]
 }
 
+type SetArticlePlayedPayload {
+  article: Article
+  errors: [SetArticlePlayedError!]
+}
+
 type SetArticleReleasePayload {
   article: Article
   errors: [SetArticleReleaseError!]
@@ -2329,6 +2357,8 @@ union AddCharacterAdditionError = ValidationError
 
 union AddDateProposalError = ValidationError
 
+union AddSessionFightersError = ValidationError
+
 union AddSessionLogError = ValidationError
 
 union AssignBookError = ValidationError
@@ -2517,6 +2547,8 @@ union ScheduleSessionError = ValidationError
 
 union SetArticleNpcError = ValidationError
 
+union SetArticlePlayedError = ValidationError
+
 union SetArticleReleaseError = ValidationError
 
 union SetArticleStatusError = ValidationError
@@ -2587,6 +2619,14 @@ input AddCharacterAdditionInput {
 input AddDateProposalInput {
   id: ID!
   date: LocalDateTime!
+}
+
+input AddSessionFightersInput {
+  id: ID!
+  encounterId: ID!
+  characterIds: [ID!]!
+  combatants: [CombatantInput!]!
+  locale: String! = "en"
 }
 
 input AddSessionLogInput {
@@ -2713,7 +2753,9 @@ input ChangeSessionFightInput {
   encounterId: ID!
   round: Int!
   activeFighterId: ID
+  "A removed fighter that is listed again comes back."
   fighters: [FighterInput!]!
+  removedFighterIds: [ID!]
 }
 
 input ChangeSessionGuestWorldInput {
@@ -2914,6 +2956,17 @@ input EndSessionFightInput {
   encounterId: ID!
 }
 
+input FightCharacterChoiceInput {
+  characterId: ID!
+  takesPart: Boolean!
+}
+
+input FightCombatantChoiceInput {
+  combatantId: ID!
+  "0 leaves the combatant out."
+  quantity: Int!
+}
+
 input FighterConditionInput {
   entryId: String!
   level: Int!
@@ -2926,6 +2979,13 @@ input FighterInput {
   damage: Int!
   conditions: [FighterConditionInput!]!
   isOut: Boolean!
+}
+
+"Who takes part in this fight only. Who is not listed follows the encounter."
+input FightSelectionInput {
+  characters: [FightCharacterChoiceInput!]!
+  combatants: [FightCombatantChoiceInput!]!
+  added: [CombatantInput!]!
 }
 
 input FixSessionDateInput {
@@ -3208,6 +3268,11 @@ input SetArticleNpcInput {
   isAssigned: Boolean!
 }
 
+input SetArticlePlayedInput {
+  id: ID!
+  isPlayed: Boolean!
+}
+
 input SetArticleReleaseInput {
   id: ID!
   isReleased: Boolean!
@@ -3283,6 +3348,8 @@ input StartSessionFightInput {
   id: ID!
   encounterId: ID!
   locale: String! = "en"
+  "Null starts the fight as prepared, or joins who is missing to a running fight."
+  selection: FightSelectionInput
 }
 
 input TransferCharacterInput {

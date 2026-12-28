@@ -95,7 +95,11 @@ export function StatblockPicker({
         {hasFailed
           ? t`The compendium could not be searched.`
           : isEmpty
-            ? t`Nothing found. Only books that are unlocked in this campaign are searched.`
+            ? scope.types
+              ? t`Nothing found. Only books that are unlocked in this campaign are searched.`
+              : text.trim() === ''
+                ? t`No own stat block and no NPC is left to pick.`
+                : t`Nothing found. Try another name.`
             : (status ?? (value ? t`Selected: ${selectedName}` : t`Nothing selected yet.`))}
       </Text>
     </PickerFrame>

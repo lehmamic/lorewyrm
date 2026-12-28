@@ -2,24 +2,16 @@ import { useLingui } from '@lingui/react/macro';
 import { useCallback, useMemo } from 'react';
 import { fetchQuery, graphql, useFragment, useRelayEnvironment } from 'react-relay';
 
-import {
-  Button,
-  ControlSize,
-  Heading,
-  HeadingSize,
-  ToggleChipGroup,
-  ToggleChipGroupItem,
-} from '@lorewyrm/design-system';
+import { Button, ControlSize, Heading, HeadingSize } from '@lorewyrm/design-system';
 
-import { useCharacterLabels } from '../characters/use-character-labels';
+import { CharacterStatus } from '../characters/character-status';
 import { useLocale } from '../i18n/locale-provider';
 import { useQueuedValue } from '../relay/use-queued-value';
 import type { encounterParty_encounter$key } from './__generated__/encounterParty_encounter.graphql';
 import type { encounterPartyQuery } from './__generated__/encounterPartyQuery.graphql';
+import { CharacterChips } from './character-chips';
 import { EncounterHint, EncounterSection, EncounterSectionHeader } from './encounter-builder.styled';
 import { useChangeEncounterParticipantsMutation } from './use-change-encounter-participants-mutation';
-
-const activeStatus = 'ACTIVE';
 
 type Participants = readonly string[] | null;
 
@@ -49,7 +41,6 @@ function participantsOf(encounter: SavedParty | null | undefined): Participants 
 export function EncounterParty({ encounter: encounterRef }: { encounter: encounterParty_encounter$key }) {
   const { t } = useLingui();
   const { locale } = useLocale();
-  const { characterName, statusLabel } = useCharacterLabels();
   const environment = useRelayEnvironment();
   const { execute } = useChangeEncounterParticipantsMutation();
   const encounter = useFragment(
@@ -80,7 +71,7 @@ export function EncounterParty({ encounter: encounterRef }: { encounter: encount
     [environment, id],
   );
   const { value: chosen, change } = useQueuedValue(saved, save, load);
-  const active = party.filter(({ status }) => status === activeStatus).map(({ characterId }) => characterId);
+  const active = party.filter(({ status }) => status === CharacterStatus.Active).map(({ characterId }) => characterId);
 
   return (
     <EncounterSection aria-labelledby="party-heading">
@@ -95,19 +86,7 @@ export function EncounterParty({ encounter: encounterRef }: { encounter: encount
         )}
       </EncounterSectionHeader>
       {party.length > 0 && (
-        <ToggleChipGroup
-          aria-label={t`Characters taking part`}
-          value={[...(chosen ?? active)]}
-          onValueChange={(next) => change(() => next)}
-        >
-          {party.map(({ characterId, name, level, status }) => (
-            <ToggleChipGroupItem key={characterId} value={characterId}>
-              {[characterName(name), t`Level ${level}`, status === activeStatus ? null : statusLabel(status)]
-                .filter(Boolean)
-                .join(' · ')}
-            </ToggleChipGroupItem>
-          ))}
-        </ToggleChipGroup>
+        <CharacterChips characters={party} chosenIds={chosen ?? active} onChange={(next) => change(() => next)} />
       )}
       <EncounterHint>
         {party.length === 0

@@ -92,6 +92,7 @@ export const EntryTableCell = styled(TableCell)`
     }
 
     &[data-column='type'],
+    &[data-column='main'],
     &[data-column='details'] {
       order: 3;
 

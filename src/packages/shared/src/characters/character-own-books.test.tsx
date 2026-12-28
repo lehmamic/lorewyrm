@@ -11,7 +11,7 @@ import {
   createFixtureApi,
   statblockFixture,
 } from '../test/api-fixtures';
-import { emberDart, entryFixture } from '../test/compendium-fixtures';
+import { emberDart, entryFixture, relationFixture } from '../test/compendium-fixtures';
 import { findDetails } from '../test/find-details';
 import { renderApp } from '../test/render-app';
 import { createTestPluginHost, rulePluginFixture, testBundle } from '../test/test-plugin-host';
@@ -42,6 +42,13 @@ const otterCharm = entryFixture({
   type: 'keepsake',
   name: 'Otter charm',
   description: `Hums near [Ember Dart](entry:${emberDart.id}).`,
+  relations: [
+    relationFixture('song.charms', 'Songs', [], {
+      facet: null,
+      totalCount: 14,
+      list: { type: 'song', facet: 'charms', value: charm },
+    }),
+  ],
 });
 const plain = testBundle('reed-ferry');
 const sheet = plain.pack.sheet!;
@@ -145,6 +152,17 @@ describe.each([
     await findDetails('Otter charm');
 
     expect(askedForBooks('compendiumPeekQuery')).toEqual([booksOf(viewerIsOwner)]);
+  });
+
+  it(`${viewerIsOwner ? 'only counts' : 'links'} a long relationship, as the list has the books of the campaign`, async () => {
+    const { user } = setUp(viewerIsOwner);
+
+    const button = await screen.findByRole('button', { name: 'Otter charm' });
+    await act(() => user.click(button));
+    const details = within(await findDetails('Otter charm'));
+
+    expect(details.queryAllByText('14 entries')).toHaveLength(viewerIsOwner ? 1 : 0);
+    expect(details.queryAllByRole('link', { name: 'Show all 14: Songs' })).toHaveLength(viewerIsOwner ? 0 : 1);
   });
 
   it.each([

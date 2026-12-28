@@ -60,7 +60,7 @@ internal static partial class CompendiumQueries
             cancellationToken);
 
         return OffsetCursor.ToConnection(
-            page.Entries.Select(entry => CompendiumEntryModel.From(entry, campaignId, scope)),
+            page.Entries.Select(entry => CompendiumEntryModel.From(entry, locale, campaignId, scope)),
             page.Offset,
             page.HasNextPage,
             page.TotalCount);
@@ -101,7 +101,7 @@ internal static partial class CompendiumQueries
         var scope = onlyUnlocked ? SourceScope.Campaign : ScopeOf(includeOwnBooks, onlyAssigned);
         var entries = await mediator.Send(new GetCompendiumEntriesQuery(ids, locale, campaignId, scope, preferredSource), cancellationToken);
 
-        return [.. entries.Select(entry => CompendiumEntryModel.From(entry, campaignId, scope, preferredSource))];
+        return [.. entries.Select(entry => CompendiumEntryModel.From(entry, locale, campaignId, scope, preferredSource))];
     }
 
     [GraphQLDescription("The compendium entries of one rule system that texts can link to. Entries of closed books are left out.")]

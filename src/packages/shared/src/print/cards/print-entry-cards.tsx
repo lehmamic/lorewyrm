@@ -9,6 +9,7 @@ import { EntryContentKind } from '../../compendium/entry-content-kind';
 import { useEntryContent } from '../../compendium/use-entry-content';
 import { useSourceText } from '../../compendium/use-source-text';
 import { useLocale } from '../../i18n/locale-provider';
+import { useMeasures } from '../../measures/use-measures';
 import { PluginDisplay } from '../../plugin-display/plugin-display';
 import { PluginDisplaySurface } from '../../plugin-display/plugin-display-surface';
 import { useLocalize } from '../../rule-engine/use-localize';
@@ -46,6 +47,7 @@ export function PrintEntryCards({
   const { locale } = useLocale();
   const localize = useLocalize();
   const contentOf = useEntryContent();
+  const measures = useMeasures();
   const sourceText = useSourceText();
   const areFontsReady = useFontsReady(theme?.headingFont);
   const entries = useFragment(
@@ -64,8 +66,18 @@ export function PrintEntryCards({
         data
         view
         facets {
+          key
           label
           values
+        }
+        relations {
+          facet
+          label
+          totalCount
+          values {
+            label
+            entryId
+          }
         }
       }
     `,
@@ -82,10 +94,26 @@ export function PrintEntryCards({
       data: data ? JSON.stringify(data) : null,
       view: packViews?.[type] ? JSON.stringify(packViews[type]) : null,
       facets: [],
+      relations: [],
       sources: [],
     }));
   const open = [...entries.filter(({ restricted }) => !restricted), ...fromPack]
-    .map((entry) => ({ entry, content: contentOf(entry), source: sourceText(entry.sources) }))
+    .map((entry) => {
+      const content = contentOf(entry);
+      const language = 'language' in entry ? entry.language : undefined;
+      const related = entry.relations.map(({ label, totalCount, values }) => ({
+        label,
+        value:
+          values.length === 0
+            ? String(totalCount)
+            : values.map((value) => (value.entryId ? value.label : measures.text(value.label, language))).join(', '),
+      }));
+      return {
+        entry,
+        content: { ...content, facts: [...related, ...content.facts] },
+        source: sourceText(entry.sources),
+      };
+    })
     .sort((left, right) => left.entry.name.localeCompare(right.entry.name, locale));
   const lockedNames = entries
     .filter(({ restricted }) => restricted)

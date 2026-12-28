@@ -389,6 +389,10 @@
           "maxLength": 64
         },
         "label": { "$ref": "#/$defs/LocalizedText" },
+        "entryType": {
+          "$ref": "#/$defs/Slug",
+          "description": "The values name entries of this type: a whole id, or only its last part (the slug), then of the same system. The app shows and filters them by the name of the entry. Never together with values. Since API 1.39."
+        },
         "values": {
           "description": "Labels of the values, in display order. A value without label is shown as it is. When all values are numbers or fractions, they are sorted as numbers.",
           "type": "object",
@@ -2385,6 +2389,39 @@
           "description": "Kinds of the entries, such as light armor, in the order of display. An entry belongs to the first group it matches. Since API 1.31.",
           "type": "array",
           "items": { "$ref": "#/$defs/EntryViewGroup" }
+        },
+        "relations": {
+          "description": "What the entries of this type belong to, most important first: the list shows the first one in a column of its own. Since API 1.39.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryViewRelation" },
+          "minItems": 1
+        }
+      }
+    },
+    "EntryViewRelation": {
+      "description": "A facet of the type that the app shows as a relationship of the entry. Since API 1.39.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["facet"],
+      "properties": {
+        "facet": {
+          "description": "The key of a facet of this type, declared in facets of the same pack.json.",
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*$",
+          "maxLength": 64
+        },
+        "label": { "$ref": "#/$defs/LocalizedText", "description": "The label of the facet without one." },
+        "reverse": {
+          "description": "Shows the other direction on the entry that is named. Its facet needs entryType. Without reverse the other entry shows nothing.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label"],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/LocalizedText",
+              "description": "How the other entry calls this direction, such as Subclasses on a class."
+            }
+          }
         }
       }
     },

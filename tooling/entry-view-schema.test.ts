@@ -32,6 +32,7 @@ describe('the entry views of a pack', () => {
         ],
       },
     ],
+    ['relations of API 1.39', { relations: [{ facet: 'maker', label, reverse: { label } }, { facet: 'season' }] }],
   ])('accept %s', (_, view) => {
     expect(schemaErrors('PluginPack', packWith(view))).toEqual([]);
   });
@@ -46,7 +47,22 @@ describe('the entry views of a pack', () => {
     ['a group with an empty list of tags', { groups: [{ id: 'light', label, tags: [] }] }],
     ['a group without a label', { groups: [{ id: 'light', tags: ['light'] }] }],
     ['a price with an empty list of currencies', { facts: [{ ...fact, format: 'price', currencies: [] }] }],
+    ['an empty list of relations', { relations: [] }],
+    ['a relation without a facet', { relations: [{ label }] }],
+    ['a relation whose reverse has no label', { relations: [{ facet: 'maker', reverse: {} }] }],
   ])('reject %s', (_, view) => {
     expect(schemaErrors('PluginPack', packWith(view))).not.toEqual([]);
+  });
+});
+
+describe('a facet that names entries', () => {
+  const facet = { type: 'gadget', key: 'maker', label };
+
+  it('takes the type of the entries', () => {
+    expect(schemaErrors('PluginPack', { entries: [], facets: [{ ...facet, entryType: 'guild' }] })).toEqual([]);
+  });
+
+  it('refuses a type that is no slug', () => {
+    expect(schemaErrors('PluginPack', { entries: [], facets: [{ ...facet, entryType: 'Guild' }] })).not.toEqual([]);
   });
 });

@@ -11,8 +11,8 @@ const systemSchema: UrlSchema<CompendiumFilterState & { system: string | null }>
   facets: compendiumFilterSchema.facets,
 };
 
-export function systemSearch(systemId: string): string {
-  return urlSearchOf(systemSchema, { system: systemId });
+export function systemSearch(systemId: string, filters?: CompendiumFilterState): string {
+  return urlSearchOf(systemSchema, { system: systemId, ...filters });
 }
 
 export function systemIdOf(contentId: string): string {

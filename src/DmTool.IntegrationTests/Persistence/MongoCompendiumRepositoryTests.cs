@@ -48,6 +48,29 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     }
 
     [Fact]
+    public async Task ARelatedEntryCountsOnlyWithWhatItsShownViewNames()
+    {
+        var repository = new MongoCompendiumRepository(mongo.NewDatabase());
+        var named = new EntryFacet("crafts", "dnd-2024:craft:grafter");
+        await repository.SaveAsync(
+            [
+                Layered("dnd-2024:spell:only-in-the-book", SrdLayer(facets: []), Layer(facets: [named])),
+                Layered("dnd-2024:spell:only-in-the-open", SrdLayer(facets: [named]), Layer(facets: [])),
+                Entry("dnd-2024:path:of-another-type", facets: [named]),
+            ],
+            Token);
+
+        async Task<IReadOnlyList<(string, EntryFacet)>> Related(SourceAccess access) =>
+        [
+            .. (await repository.ListRelatedAsync(Dnd, access, "spell", [named], Token))
+                .Select(entry => (entry.Id.Value, Assert.Single(entry.Facets))),
+        ];
+
+        Assert.Equal([("dnd-2024:spell:only-in-the-open", named)], await Related(SourceAccess.OnlyOpen));
+        Assert.Equal([("dnd-2024:spell:only-in-the-book", named)], await Related(WithBook));
+    }
+
+    [Fact]
     public async Task ListsTheReplacementsOfASystemWithTheActiveIds()
     {
         var database = mongo.NewDatabase();

@@ -100,8 +100,9 @@ public sealed class LayeredEntryTests
                 [new FacetDefinition("monster", "cr", Text("Challenge"), [])]),
             Token);
 
-        var filters = await new GetCompendiumFiltersQueryHandler(_context.Compendium, _context.SourceAccess, _context.FacetCatalog)
-            .Handle(new GetCompendiumFiltersQuery("dnd-2024", "monster", "en", _context.SourceAccess.CampaignWithBooks), Token);
+        _context.SourceAccess.ReadsEverything = true;
+        var filters = await _context.FiltersHandler
+            .Handle(new GetCompendiumFiltersQuery("dnd-2024", "monster"), Token);
 
         var facet = Assert.Single(Assert.Single(filters.Facets).Values);
         Assert.Equal((value, 1), (facet.Value, facet.Count));

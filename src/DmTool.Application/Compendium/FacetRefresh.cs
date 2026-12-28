@@ -33,7 +33,7 @@ public sealed partial class FacetRefresh(
     private static CompendiumEntry? Refresh(CompendiumEntry entry, Func<EntryLayer, IReadOnlyList<FacetDefinition>> definitionsOf)
     {
         var layers = entry.Layers
-            .Select(layer => layer with { Facets = FacetReader.ReadValues(entry.Type, layer.Rules.Data, definitionsOf(layer)).Facets })
+            .Select(layer => layer with { Facets = FacetReader.ReadValues(entry.Id, layer.Rules.Data, definitionsOf(layer)).Facets })
             .ToArray();
 
         return layers.Zip(entry.Layers).All(pair => pair.First.Facets.SequenceEqual(pair.Second.Facets))

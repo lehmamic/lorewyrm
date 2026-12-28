@@ -12,6 +12,7 @@ using DmTool.Application.Campaigns;
 using DmTool.Application.Characters;
 using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
+using DmTool.Application.Compendium.Queries.GetCompendiumFilters;
 using DmTool.Application.Encounters;
 using DmTool.Application.Images;
 using DmTool.Application.Invitations;
@@ -140,6 +141,9 @@ internal sealed class HandlerContext
     public FacetCatalog FacetCatalog => new(ContentPacks, RulePluginSelection);
 
     public RarityCatalog RarityCatalog => new(RulePluginSelection, Campaigns);
+
+    public GetCompendiumFiltersQueryHandler FiltersHandler =>
+        new(Compendium, SourceAccess, FacetCatalog, CompendiumEntryLookup, Campaigns, RulePluginSelection);
 
     public FixedSourceAccess SourceAccess { get; } = new();
 

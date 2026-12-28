@@ -1912,6 +1912,12 @@ export interface EntryView {
    * Kinds of the entries, such as light armor, in the order of display. An entry belongs to the first group it matches. Since API 1.31.
    */
   groups?: EntryViewGroup[];
+  /**
+   * What the entries of this type belong to, most important first: the list shows the first one in a column of its own. Since API 1.39.
+   *
+   * @minItems 1
+   */
+  relations?: EntryViewRelation[];
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -2009,6 +2015,37 @@ export interface EntryViewGroup {
   anyTags?: Slug[];
 }
 /**
+ * A facet of the type that the app shows as a relationship of the entry. Since API 1.39.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryViewRelation".
+ */
+export interface EntryViewRelation {
+  /**
+   * The key of a facet of this type, declared in facets of the same pack.json.
+   */
+  facet: string;
+  label?: LocalizedText3;
+  /**
+   * Shows the other direction on the entry that is named. Its facet needs entryType. Without reverse the other entry shows nothing.
+   */
+  reverse?: {
+    label: LocalizedText4;
+  };
+}
+/**
+ * Text per locale. English is required, it is the fallback.
+ */
+export interface LocalizedText3 {
+  [k: string]: string;
+}
+/**
+ * Text per locale. English is required, it is the fallback.
+ */
+export interface LocalizedText4 {
+  [k: string]: string;
+}
+/**
  * Makes one key of the data of an entry type filterable. Its values are strings, numbers, booleans or lists of strings.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -2024,6 +2061,10 @@ export interface FacetDefinition {
    */
   key: string;
   label: LocalizedText;
+  /**
+   * The values name entries of this type: a whole id, or only its last part (the slug), then of the same system. The app shows and filters them by the name of the entry. Never together with values. Since API 1.39.
+   */
+  entryType?: string;
   /**
    * Labels of the values, in display order. A value without label is shown as it is. When all values are numbers or fractions, they are sorted as numbers.
    */

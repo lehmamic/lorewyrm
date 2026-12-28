@@ -24,13 +24,16 @@ import { EntryRarityBadge, EntryRarityName } from './entry-rarity';
 import { shortTextOf } from './short-text';
 import { useEntryTypeLabels } from './use-entry-type-labels';
 
+export type MainFacet = { readonly key: string; readonly label: string };
+
 type RowProps = {
   entry: compendiumEntryTable_entry$key;
   campaignId: string | null;
   showType: boolean;
+  mainFacet: MainFacet | null;
 };
 
-function EntryRow({ entry: entryKey, campaignId, showType }: RowProps) {
+function EntryRow({ entry: entryKey, campaignId, showType, mainFacet }: RowProps) {
   const { t } = useLingui();
   const peek = useCompendiumPeek();
   const measures = useMeasures();
@@ -58,6 +61,8 @@ function EntryRow({ entry: entryKey, campaignId, showType }: RowProps) {
     entryKey,
   );
   const name = entry.name;
+  const valuesOf = (values: readonly string[]) =>
+    values.map((value) => measures.text(value, entry.language)).join(', ');
   const short = shortTextOf(entry, measures.text);
 
   const openPeek = (event: MouseEvent<HTMLTableRowElement>) => {
@@ -80,9 +85,15 @@ function EntryRow({ entry: entryKey, campaignId, showType }: RowProps) {
         {short && <EntryShortText>{short}</EntryShortText>}
       </EntryTableCell>
       {showType && <EntryTableCell data-column="type">{typeLabel(entry.type)}</EntryTableCell>}
+      {mainFacet && (
+        <EntryTableCell data-column="main">
+          {valuesOf(entry.facets.find(({ key }) => key === mainFacet.key)?.values ?? [])}
+        </EntryTableCell>
+      )}
       <EntryTableCell data-column="details">
         {entry.facets
-          .map((facet) => facet.values.map((value) => measures.text(value, entry.language)).join(', '))
+          .filter(({ key }) => key !== mainFacet?.key)
+          .map((facet) => valuesOf(facet.values))
           .join(' \u00b7 ')}
       </EntryTableCell>
       <EntryTableCell data-column="peek" numeric>
@@ -102,9 +113,10 @@ export type CompendiumEntryTableProps = {
   entries: ReadonlyArray<compendiumEntryTable_entry$key & { readonly id: string }>;
   campaignId: string | null;
   showType: boolean;
+  mainFacet: MainFacet | null;
 };
 
-export function CompendiumEntryTable({ entries, campaignId, showType }: CompendiumEntryTableProps) {
+export function CompendiumEntryTable({ entries, campaignId, showType, mainFacet }: CompendiumEntryTableProps) {
   const { t } = useLingui();
 
   return (
@@ -114,6 +126,7 @@ export function CompendiumEntryTable({ entries, campaignId, showType }: Compendi
           <TableRow>
             <TableHead>{t`Name`}</TableHead>
             {showType && <TableHead>{t`Type`}</TableHead>}
+            {mainFacet && <TableHead>{mainFacet.label}</TableHead>}
             <TableHead>{t`Details`}</TableHead>
             <TableHead>
               <VisuallyHidden>{t`Peek`}</VisuallyHidden>
@@ -122,7 +135,7 @@ export function CompendiumEntryTable({ entries, campaignId, showType }: Compendi
         </EntryTableHead>
         <EntryTableBody>
           {entries.map((entry) => (
-            <EntryRow key={entry.id} entry={entry} campaignId={campaignId} showType={showType} />
+            <EntryRow key={entry.id} entry={entry} campaignId={campaignId} showType={showType} mainFacet={mainFacet} />
           ))}
         </EntryTableBody>
       </Table>

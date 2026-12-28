@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Domain.Compendium;
 using Mediator;
 
 namespace DmTool.Application.Compendium.Queries.SearchCompendium;
@@ -23,6 +24,15 @@ public sealed class SearchCompendiumQueryHandler(
         var text = string.IsNullOrWhiteSpace(query.Text) ? null : query.Text.Trim();
 
         var access = await sourceAccess.GetAsync(query.CampaignId, query.Scope, cancellationToken);
+        var renamed = await replacements.LoadAsync(systemId, plugin: null, cancellationToken);
+        var labels = await facetCatalog.LoadAsync([systemId], query.Locale, cancellationToken);
+        SearchCompendiumFacet[] filters = [.. (query.Facets ?? []).Where(facet => facet.Values.Count > 0)];
+        var named = await EntryTargets.LoadAsync(
+            lookup,
+            filters.Where(facet => labels.NamesEntries(systemId, facet.Key)).SelectMany(facet => facet.Values),
+            access,
+            query.Locale,
+            cancellationToken);
         var page = await compendium.SearchAsync(
             new CompendiumSearch(
                 systemId,
@@ -32,24 +42,32 @@ public sealed class SearchCompendiumQueryHandler(
                 offset,
                 limit,
                 [
-                    .. (query.Facets ?? [])
-                        .Where(facet => facet.Values.Count > 0)
-                        .Select(facet => new FacetFilter(facet.Key, facet.Values)),
+                    .. filters.Select(facet => new FacetFilter(
+                        facet.Key,
+                        labels.NamesEntries(systemId, facet.Key) ? IdsOfOpen(facet.Values, named, renamed) : facet.Values)),
                 ],
                 query.Locale,
                 query.Tags,
                 query.AnyTags),
             cancellationToken);
-        var labels = await facetCatalog.LoadAsync([systemId], query.Locale, cancellationToken);
         var rarities = await rarityCatalog.LoadAsync(page.Entries, query.CampaignId, query.Locale, cancellationToken);
 
-        var renamed = await replacements.LoadAsync(systemId, plugin: null, cancellationToken);
         var entries = await lookup.RewriteAsync(page.Entries, cancellationToken);
+        var targets = await EntryTargets.LoadAsync(
+            lookup, labels.EntryValues(entries.Select(entry => entry.Read(access))), access, query.Locale, cancellationToken);
 
         return new CompendiumPageResponse(
-            [.. entries.Select(entry => entry.ToResponse(access, query.Locale, labels, rarities, renamed.ReplacedBy(entry.Id)))],
+            [.. entries.Select(entry => entry.ToResponse(access, query.Locale, labels, targets, rarities, renamed.ReplacedBy(entry.Id)))],
             page.TotalCount,
             offset,
             offset + page.Entries.Count < page.TotalCount);
     }
+
+    private static IReadOnlyList<string> IdsOfOpen(IReadOnlyList<string> values, EntryTargets targets, EntryReplacements renamed) =>
+    [
+        .. values.Select(targets.Find)
+            .OfType<EntryTarget>()
+            .SelectMany(target => renamed.ReplacedBy(CompendiumEntryId.From(target.Id)).Prepend(target.Id))
+            .Distinct(StringComparer.Ordinal),
+    ];
 }

@@ -4,6 +4,7 @@ import { isIconPath } from './icon-path.ts';
 import type {
   Choice,
   Entry,
+  FacetDefinition,
   Grant,
   HeaderLayout,
   PluginPack,
@@ -89,6 +90,28 @@ function noteGroupErrors(sections: readonly SheetSection[]): string[] {
       return [];
     }),
   );
+}
+
+export function entryFacetErrors(facets: readonly FacetDefinition[]): string[] {
+  return facets
+    .filter(({ values, entryType }) => values !== undefined && entryType !== undefined)
+    .map(({ type, key }) => `facet '${type}.${key}' has values and entryType, use only one`);
+}
+
+function relationErrors({ entryViews = {}, facets = [] }: PluginPack): string[] {
+  return Object.entries(entryViews).flatMap(([type, { relations = [] }]) => [
+    ...duplicates(relations.map(({ facet }) => facet)).map(
+      (facet) => `relation '${facet}' of the view of '${type}' is declared twice`,
+    ),
+    ...relations.flatMap(({ facet, reverse }) => {
+      const what = `relation '${facet}' of the view of '${type}'`;
+      const declared = facets.find((candidate) => candidate.type === type && candidate.key === facet);
+      if (!declared) {
+        return [`${what} needs the facet '${type}.${facet}'`];
+      }
+      return reverse && declared.entryType === undefined ? [`${what} has reverse, so its facet needs entryType`] : [];
+    }),
+  ]);
 }
 
 export function contentsErrors(entries: readonly Entry[]): string[] {
@@ -552,6 +575,7 @@ export function packReferenceErrors(pack: PluginPack): string[] {
 
   const facets = (pack.facets ?? []).map(({ type, key }) => `${type}.${key}`);
   errors.push(...duplicates(facets).map((facet) => `facet '${facet}' is declared twice`));
+  errors.push(...entryFacetErrors(pack.facets ?? []), ...relationErrors(pack));
 
   const fields = pack.statblock?.fields ?? [];
   requireUnique(

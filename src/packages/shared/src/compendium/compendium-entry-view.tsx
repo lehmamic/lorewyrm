@@ -27,6 +27,7 @@ import { EntryBadges, EntryCard } from './entry-card.styled';
 import { EntryContentKind } from './entry-content-kind';
 import { EntryFacts } from './entry-facts';
 import { EntryRarityBadge } from './entry-rarity';
+import { EntryRelations } from './entry-relations';
 import { EntryRolls } from './entry-rolls';
 import { parseRolls } from './entry-rolls-data';
 import { EntryTypeIcon } from './entry-type-icon';
@@ -75,6 +76,7 @@ export type CompendiumEntryViewProps = {
   campaignId: string | null;
   hasSideColumn?: boolean;
   preferredSource?: string | null;
+  isShort?: boolean;
 };
 
 export function CompendiumEntryView({
@@ -82,6 +84,7 @@ export function CompendiumEntryView({
   campaignId,
   hasSideColumn = false,
   preferredSource,
+  isShort,
 }: CompendiumEntryViewProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
@@ -120,6 +123,11 @@ export function CompendiumEntryView({
           label
           values
         }
+        relations {
+          facet
+          label
+        }
+        ...entryRelations_entry
       }
     `,
     entryKey,
@@ -156,12 +164,15 @@ export function CompendiumEntryView({
       <LinkScope self={{ kind: LinkKind.Compendium, id: entry.id }}>
         <EntryViewGrid data-side={side}>
           <EntryViewPart $area={EntryViewArea.Badges}>
-            <EntryBadges>
-              <Badge icon={<EntryTypeIcon type={entry.type} />}>{typeLabel(entry.type)}</Badge>
-              <EntryRarityBadge rarity={entry.rarity} />
-              {entry.language !== locale && <Badge>{t`Not translated`}</Badge>}
-              {entry.removed && <Badge>{t`No longer in the compendium`}</Badge>}
-            </EntryBadges>
+            <EntryCard>
+              <EntryBadges>
+                <Badge icon={<EntryTypeIcon type={entry.type} />}>{typeLabel(entry.type)}</Badge>
+                <EntryRarityBadge rarity={entry.rarity} />
+                {entry.language !== locale && <Badge>{t`Not translated`}</Badge>}
+                {entry.removed && <Badge>{t`No longer in the compendium`}</Badge>}
+              </EntryBadges>
+              <EntryRelations entry={entry} language={entry.language} campaignId={campaignId} isShort={isShort} />
+            </EntryCard>
           </EntryViewPart>
           {picture && (
             <EntryViewPart $area={EntryViewArea.Picture}>

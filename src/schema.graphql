@@ -1033,6 +1033,8 @@ type CompendiumEntry {
   rarity: EntryRarity
   "The former ids of this entry that still lead to it."
   replacedIds: [String!]!
+  "What the entry belongs to, and then what belongs to it, as the entry views of the rule plugin declare it. Entries of closed books are left out. Empty for a locked entry."
+  relations: [EntryRelation!]! @cost(weight: "0")
   "The rolls of the entry as resolved expressions, such as 1d20+7 or DC 15 DEX. With a campaign (by default the one the entry was read in) its rule plugin resolves them, else the latest plugin of the system; a character draft (JSON) is the owner or caster."
   resolvedRolls(
     campaignId: ID
@@ -1056,6 +1058,8 @@ type CompendiumFacet {
   key: String!
   label: String!
   values: [CompendiumFacetValue!]!
+  "The facet of the first relation of the entry view of the type, which a list shows in a column."
+  isMain: Boolean!
 }
 
 type CompendiumFacetValue {
@@ -1296,6 +1300,30 @@ type EntryRarity {
   "From 1, the most common, to 6, the rarest."
   level: Int!
   name: String!
+}
+
+type EntryRelation @cost(weight: "0") {
+  "Unique among the relations of the entry."
+  key: String!
+  "The key of the facet of the entry that this shows. Null when other entries name this one."
+  facet: String
+  label: String!
+  values: [EntryRelationValue!]!
+  totalCount: Int!
+  "How to list the entries when there are too many to name them in values. Else null."
+  list: EntryRelationList
+}
+
+"The type, facet and facet value to filter compendiumEntries by."
+type EntryRelationList @cost(weight: "0") {
+  type: String!
+  facet: String!
+  value: String!
+}
+
+type EntryRelationValue @cost(weight: "0") {
+  label: String!
+  entryId: String
 }
 
 type EntryReplacement {

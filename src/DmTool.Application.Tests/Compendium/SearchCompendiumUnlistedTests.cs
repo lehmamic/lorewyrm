@@ -55,6 +55,26 @@ public sealed class SearchCompendiumUnlistedTests
             [("item", 2, 1), ("spell", 1, 0)],
             filters.Types.Select(type => (type.Type, type.Count, type.ListedCount)));    }
 
+    [Fact]
+    public async Task AnImportedPackMarksItsUnlistedEntriesAndTheirCollectiveEntryLinksThem()
+    {
+        var orchard = await GlassOrchard.LoadAsync();
+
+        var filters = await orchard.Context.FiltersHandler.Handle(
+            new GetCompendiumFiltersQuery(GlassOrchard.System.Value, "lantern"), Token);
+        var variants = Assert.Single(
+            await orchard.RelationsAsync(GlassOrchard.OrchardLantern), relation => relation.Key == "lantern.base");
+
+        var lanterns = Assert.Single(filters.Types, type => type.Type == "lantern");
+        Assert.Equal((5, 2), (lanterns.Count, lanterns.ListedCount));
+        Assert.Equal(
+            [("amber", 1), ("moss", 2), ("frost", 1)],
+            filters.Facets.Single(facet => facet.Key == "glow").Values.Select(value => (value.Value, value.Count)));
+        Assert.Equal(
+            ("Variants", "Orchard Lantern +1, Orchard Lantern +2, Orchard Lantern +3"),
+            (variants.Label, string.Join(", ", variants.Values.Select(value => value.Label))));
+    }
+
     private void Seed(string id, bool isUnlisted, string name) =>
         _context.Compendium.Seed(CompendiumEntryFactory.Layered(
             id,

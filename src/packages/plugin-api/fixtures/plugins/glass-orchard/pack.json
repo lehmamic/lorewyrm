@@ -12,7 +12,18 @@
         "autumn": { "en": "Autumn", "de": "Herbst" }
       }
     },
-    { "type": "spell", "key": "ring", "label": { "en": "Ring", "de": "Ring" } }
+    { "type": "spell", "key": "ring", "label": { "en": "Ring", "de": "Ring" } },
+    { "type": "lantern", "key": "base", "label": { "en": "Base", "de": "Grundform" }, "entryType": "lantern" },
+    {
+      "type": "lantern",
+      "key": "glow",
+      "label": { "en": "Glow", "de": "Schein" },
+      "values": {
+        "amber": { "en": "Amber", "de": "Bernstein" },
+        "moss": { "en": "Moss", "de": "Moos" },
+        "frost": { "en": "Frost", "de": "Frost" }
+      }
+    }
   ],
   "entryViews": {
     "spell": {
@@ -24,6 +35,16 @@
     },
     "path": {
       "relations": [{ "facet": "craft", "reverse": { "label": { "en": "Paths", "de": "Pfade" } } }]
+    },
+    "lantern": {
+      "relations": [
+        {
+          "facet": "base",
+          "label": { "en": "Base", "de": "Grundform" },
+          "reverse": { "label": { "en": "Variants", "de": "Varianten" } }
+        },
+        { "facet": "glow" }
+      ]
     }
   }
 }

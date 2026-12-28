@@ -1102,9 +1102,9 @@ export interface SheetSection {
    */
   tab?: string;
   /**
-   * Where a section without a tab is shown. Default main.
+   * Where a section without a tab is shown. Default main. preview (API 1.41) is not on the sheet and not printed, only beside the steps of the workflows that name the section in preview.
    */
-  area?: 'header' | 'start' | 'side' | 'main';
+  area?: 'header' | 'start' | 'side' | 'main' | 'preview';
   layout?: 'grid' | 'list' | 'columns';
   /**
    * @minItems 1

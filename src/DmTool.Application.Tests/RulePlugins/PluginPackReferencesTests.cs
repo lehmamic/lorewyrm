@@ -486,6 +486,45 @@ public sealed class PluginPackReferencesTests
                 Section("body", EyesField).Replace("\"id\":\"body\"", "\"id\":\"body\",\"area\":\"header\""),
                 Step("details", Eyes)));
 
+    private static IReadOnlyList<string> BesideErrors(string sheet, string preview, string field = "")
+    {
+        var pack = $$"""
+            {"entries":[],"sheet":{{sheet}},"workflows":[{"id":"create","kind":"create","label":{"en":"Create"},"preview":[{{preview}}],"steps":[{"id":"details","kind":"text","label":{"en":"Details"},"fields":[{{field}}]}]}]}
+            """;
+        using var document = JsonDocument.Parse(pack);
+        return PluginPackReferences.Errors(document.RootElement);
+    }
+
+    private const string Beside = """{"id":"body","area":"preview","fields":[{"id":"eyes","widget":"text","bind":"data.details.eyes"}]}""";
+
+    [Fact]
+    public void AcceptsASectionOfTheAreaPreviewThatAWorkflowPreviews() =>
+        Assert.Empty(BesideErrors($$"""{"sections":[{{Beside}}]}""", "\"body\""));
+
+    [Fact]
+    public void NamesASectionOfTheAreaPreviewThatNoWorkflowPreviews() =>
+        Assert.Equal(
+            ["sheet section 'body' has the area preview, so name it in the preview of a workflow"],
+            BesideErrors($$"""{"sections":[{{Beside}}]}""", ""));
+
+    [Fact]
+    public void NamesASectionOfTheAreaPreviewOnATabAndInTheHeader()
+    {
+        var onTab = Beside.Replace("\"area\":\"preview\"", "\"area\":\"preview\",\"tab\":\"extra\"");
+
+        var errors = BesideErrors(
+            $$"""{"tabs":[{"id":"extra","label":{"en":"Extra"}}],"header":{"core":["body"]},"sections":[{{onTab}}]}""", "\"body\"");
+
+        Assert.Contains("sheet section 'body' has the area preview and cannot be on a tab", errors);
+        Assert.Contains("sheet section 'body' has the area preview and cannot be in the sheet header", errors);
+    }
+
+    [Fact]
+    public void NamesAFieldInASectionOfTheAreaPreview() =>
+        Assert.Equal(
+            [$"{What} is in the section 'body', which is not on the sheet: name a section of the sheet"],
+            BesideErrors($$"""{"sections":[{{Beside}}]}""", "\"body\"", Eyes));
+
     [Fact]
     public void NamesAFieldWithASectionThatTheCreateWorkflowHasTwice() =>
         Assert.Equal(

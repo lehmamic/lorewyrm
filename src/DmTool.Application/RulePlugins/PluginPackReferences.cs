@@ -73,6 +73,7 @@ internal static partial class PluginPackReferences
         CheckFeatures(pack, declared, errors);
         CheckLists(declared, errors);
         CheckDetails(pack, errors);
+        CheckPreviewSections(pack, errors);
         CheckAliases(pack, errors);
         CheckItemStates(pack, values, errors);
         CheckNoteGroups(pack, errors);
@@ -99,6 +100,38 @@ internal static partial class PluginPackReferences
             .Concat(header.TryGetProperty("layout", out var layout) ? LayoutSections(layout) : [])
             .Concat(inArea)
             .ToHashSet(StringComparer.Ordinal);
+    }
+
+    private static void CheckPreviewSections(JsonElement pack, List<string> errors)
+    {
+        if (!pack.TryGetProperty("sheet", out var sheet))
+        {
+            return;
+        }
+
+        var previewed = Items(pack, "workflows")
+            .SelectMany(workflow => Items(workflow, "preview").Select(preview => preview.GetString()!))
+            .ToHashSet(StringComparer.Ordinal);
+        var inHeader = HeaderSections(sheet);
+        foreach (var section in Items(sheet, "sections").Where(section => Text(section, "area") == "preview"))
+        {
+            var id = Id(section);
+            var what = $"sheet section '{id}' has the area preview";
+            if (Text(section, "tab") is not null)
+            {
+                errors.Add($"{what} and cannot be on a tab");
+            }
+
+            if (inHeader.Contains(id))
+            {
+                errors.Add($"{what} and cannot be in the sheet header");
+            }
+
+            if (!previewed.Contains(id))
+            {
+                errors.Add($"{what}, so name it in the preview of a workflow");
+            }
+        }
     }
 
     private static void CheckDetails(JsonElement pack, List<string> errors)
@@ -141,6 +174,12 @@ internal static partial class PluginPackReferences
         if (!hasSheet || SectionOf(Items(sheet, "sections"), section) is not { } named)
         {
             errors.Add($"{what} names the unknown section '{section}', name a section of the sheet");
+            return;
+        }
+
+        if (Text(named, "area") == "preview")
+        {
+            errors.Add($"{what} is in the section '{section}', which is not on the sheet: name a section of the sheet");
             return;
         }
 

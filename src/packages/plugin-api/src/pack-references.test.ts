@@ -717,6 +717,47 @@ describe('packReferenceErrors of the details of a character', () => {
     ]);
   });
 
+  const beside = { ...body, area: 'preview' as const, fields: [eyesField] };
+  const previewing = (...preview: string[]) =>
+    packReferenceErrors({
+      entries: [],
+      sheet: { sections: [beside] },
+      workflows: [{ ...create(), preview }],
+    });
+
+  it('accepts a section of the area preview that a workflow previews', () => {
+    expect(previewing('body')).toEqual([]);
+  });
+
+  it('names a section of the area preview that no workflow previews', () => {
+    expect(previewing()).toEqual([
+      "sheet section 'body' has the area preview, so name it in the preview of a workflow",
+    ]);
+  });
+
+  it('names a section of the area preview on a tab and in the header', () => {
+    const errors = packReferenceErrors({
+      entries: [],
+      sheet: { tabs: [{ id: 'extra', label }], sections: [{ ...beside, tab: 'extra' }], header: { core: ['body'] } },
+      workflows: [{ ...create(), preview: ['body'] }],
+    });
+
+    expect(errors).toContain("sheet section 'body' has the area preview and cannot be on a tab");
+    expect(errors).toContain("sheet section 'body' has the area preview and cannot be in the sheet header");
+  });
+
+  it('names a field in a section of the area preview', () => {
+    const errors = packReferenceErrors({
+      entries: [],
+      sheet: { sections: [beside] },
+      workflows: [{ ...create(step('details', [eyes])), preview: ['body'] }],
+    });
+
+    expect(errors).toEqual([
+      `${what} is in the section 'body', which is not on the sheet: name a section of the sheet`,
+    ]);
+  });
+
   it('names a field with a section that the create workflow has twice', () => {
     expect(errors({ steps: [step('details', [eyes]), step('more', [{ id: 'eyes', label }])] })).toEqual([
       "field 'eyes' of workflow 'create' has a section and is declared twice, give it an id that no other field of the workflow has",

@@ -99,3 +99,16 @@ it('prints the plain notes once and no note group', async () => {
   expect(within(sheet).getAllByText('Owes Vex')).toHaveLength(1);
   expect(within(sheet).queryByText('Mira')).not.toBeInTheDocument();
 });
+
+it('leaves out a section of the area preview', async () => {
+  const section: SheetSection = {
+    id: 'known',
+    label: { en: 'Known' },
+    area: 'preview',
+    fields: [{ id: 'ready', widget: 'number', bind: 'values.ready', label: { en: 'Readiness' } }],
+  };
+
+  const sheet = await printSections([section], { ready: 3 }, []);
+
+  expect(sheet).not.toHaveTextContent('Known');
+});

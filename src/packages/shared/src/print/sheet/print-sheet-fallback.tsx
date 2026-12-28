@@ -186,6 +186,7 @@ export function PrintSheetFallback({
   const { t } = useLingui();
   const { localize, name } = content;
   const shown = sections
+    .filter(({ area }) => area !== 'preview')
     .map((section) => ({
       ...section,
       fields: shownFields(section.fields, content).filter(

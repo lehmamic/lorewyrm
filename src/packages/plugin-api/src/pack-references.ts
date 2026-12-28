@@ -375,6 +375,22 @@ function headerSectionIds({ sheet }: PluginPack): string[] {
   return [...named, ...(layout ? layoutSectionIds(layout) : []), ...inArea];
 }
 
+function previewSectionErrors(pack: PluginPack): string[] {
+  const previewed = new Set(pack.workflows?.flatMap(({ preview }) => preview ?? []));
+  const inHeader = headerSectionIds(pack);
+  return (pack.sheet?.sections ?? []).flatMap(({ id, area, tab }) => {
+    if (area !== 'preview') {
+      return [];
+    }
+    const what = `sheet section '${id}' has the area preview`;
+    return [
+      ...(tab === undefined ? [] : [`${what} and cannot be on a tab`]),
+      ...(inHeader.includes(id) ? [`${what} and cannot be in the sheet header`] : []),
+      ...(previewed.has(id) ? [] : [`${what}, so name it in the preview of a workflow`]),
+    ];
+  });
+}
+
 function detailSectionErrors(what: string, { id, section }: WorkflowField, pack: PluginPack): string[] {
   if (section === undefined) {
     return [];
@@ -384,6 +400,9 @@ function detailSectionErrors(what: string, { id, section }: WorkflowField, pack:
     return [`${what} names the unknown section '${section}', name a section of the sheet`];
   }
   const errors: string[] = [];
+  if (named.area === 'preview') {
+    return [`${what} is in the section '${section}', which is not on the sheet: name a section of the sheet`];
+  }
   const bind = `data.details.${id}`;
   if (!named.fields.some((field) => field.bind === bind)) {
     errors.push(
@@ -602,6 +621,7 @@ export function packReferenceErrors(pack: PluginPack): string[] {
     ...featureErrors(pack),
     ...listErrors(pack),
     ...detailErrors(pack),
+    ...previewSectionErrors(pack),
     ...aliasesErrors(pack),
     ...tableErrors(pack),
     ...contentsErrors(pack.entries),

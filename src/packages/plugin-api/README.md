@@ -150,6 +150,47 @@ export const states: StepOptions['states'] = {
 An `assign` with `mode: 'add'` in the step of the choice that writes the same values, such as a bonus of a background beside the scores, is
 handed out on the tiles of those values. The tiles show the recommendation and the limits of both choices.
 
+## Choices in stat blocks
+
+Since API `1.43` a compendium entry can leave decisions to the game master, such as one of several talents. Name `1.43` in
+`manifest.json`. An older server refuses the package otherwise. The hook `statblockChoices` says what there is to choose, and
+`readStatblock` gets the picks in `request.choices` and returns the values with them applied.
+
+```ts
+import { definePlugin, type StatblockChoice } from '@lorewyrm/plugin-api';
+
+const talent: StatblockChoice = {
+  id: 'talent',
+  type: 'pick',
+  label: { en: 'Talent' },
+  count: 1,
+  options: [{ id: 'thick-hide', label: { en: 'Thick hide' }, description: { en: 'Armour +1' } }],
+};
+
+export default definePlugin({
+  deriveStats: (character) => ({ values: character.values }),
+  resolveRoll: ({ roll }, host) => ({ type: roll.type, ...host.dice.roll('1d20'), outcome: null }),
+  statblockChoices: () => [talent],
+  readStatblock: ({ choices }) => {
+    const isThick = choices?.['talent']?.options?.includes('thick-hide') ?? false;
+    return {
+      armour: isThick ? 2 : 1,
+      traits: isThick ? 'Thick hide' : 'One talent still to choose.',
+    };
+  },
+});
+```
+
+- `choices` holds the picks by choice id, each as `{ options: [...] }`. It is left out while nothing is picked, so show in the text what
+  is still open.
+- A pick can open another choice: return it from `statblockChoices` once `request.choices` holds the pick.
+- The app and the server settle the picks before they call `readStatblock`: they ask `statblockChoices`, drop unknown choices and options
+  and everything beyond `count`, and ask again until nothing changes. `readStatblock` only gets picks that are offered, each once.
+  `settleStatblockChoices` does the same in your tests.
+- Only compendium entries are asked. Stat blocks that a game master writes have no choices.
+- Give every choice and every option an id of its own and do not ask for more picks than there are options. The contract check refuses it
+  in your golden cases of `statblockChoices`.
+
 ## Short descriptions
 
 Since API `1.35` an entry, a variant and a fixed option take a `summary` next to the `description`: plain text per language, at most 300
@@ -1010,6 +1051,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.42.x` describes API `1.42`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.43.x` describes API `1.43`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

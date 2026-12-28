@@ -12,7 +12,14 @@ import {
   Spinner,
   Tone,
 } from '@lorewyrm/design-system';
-import { type CharacterDraft, countRange, type SheetRest, type StepIssue, traceEntries } from '@lorewyrm/plugin-api';
+import {
+  changesOf,
+  type CharacterDraft,
+  countRange,
+  type SheetRest,
+  type StepIssue,
+  traceEntries,
+} from '@lorewyrm/plugin-api';
 
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
 import { type ChangeDraftAction, reduceChange } from '../features/change-draft';
@@ -272,9 +279,18 @@ function useDescription({ pack, lists, rest }: ChangeChoiceDialogProps): string 
   const { t, i18n } = useLingui();
   const localize = useLocalize();
   const find = useFindEntry(pack);
+  const restIds = (pack.sheet?.rests ?? []).map(({ id }) => id);
   const occasions = lists.flatMap((list) => list.occasions);
   const rests = [...new Map(occasions.map((occasion) => [occasion.rest.id, occasion])).values()];
 
+  // The server refuses a second change of a filled gap, unless a rest allows it.
+  const isFinal = lists.every(
+    ({ isGap, changing }) =>
+      isGap && changing.every(({ choice }) => !changesOf(choice).some(({ at }) => restIds.includes(at))),
+  );
+  if (isFinal) {
+    return t`Your choice applies as soon as you save it. You cannot change it on the sheet afterwards.`;
+  }
   if (rest || rests.length === 0) {
     return t`Your new choice applies as soon as you save it.`;
   }

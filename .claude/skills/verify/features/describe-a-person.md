@@ -724,5 +724,5 @@ lacks "Black"
 - `salt-ledger` has no print layout, its print view shows the sections of the sheet.
 - A group with one text of the same name has one heading, so its name is not repeated above the text.
 - The size is a value of the rules and every kin has one. An empty value of the rules is proven by the component test, not here.
-- Not driven: filling in a required choice that a finished character never made, on the sheet (component and server tests).
+- A required choice that a finished character never made is in `fill-a-gap`.
 - Not driven: a dead character and a character whose migration is on hold (server and component tests), the command bar (component test).

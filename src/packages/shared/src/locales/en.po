@@ -197,8 +197,8 @@ msgid "{label} ({count})"
 msgstr "{label} ({count})"
 
 #: src/packages/shared/src/workflows/steps/equipment-block.tsx
-msgid "{label} (as already chosen)"
-msgstr "{label} (as already chosen)"
+msgid "{label} (you choose this elsewhere)"
+msgstr "{label} (you choose this elsewhere)"
 
 #: src/packages/shared/src/compendium/entry-rolls.tsx
 msgid "{label} could not be rolled. Try again."
@@ -2820,8 +2820,12 @@ msgid "Friday"
 msgstr "Friday"
 
 #: src/packages/shared/src/workflows/summary/received-section.tsx
-msgid "from {origins}"
-msgstr "from {origins}"
+msgid "from {names}"
+msgstr "from {names}"
+
+#: src/packages/shared/src/workflows/choices/choice-field.tsx
+msgid "From {origin}"
+msgstr "From {origin}"
 
 #: src/packages/shared/src/npcs/article-npcs.tsx
 #: src/packages/shared/src/session-run/scene-npc-block.tsx
@@ -8308,6 +8312,10 @@ msgstr "Your character"
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "Your characters could not be loaded. You can still save the entry."
 msgstr "Your characters could not be loaded. You can still save the entry."
+
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "Your choice applies as soon as you save it. You cannot change it on the sheet afterwards."
+msgstr "Your choice applies as soon as you save it. You cannot change it on the sheet afterwards."
 
 #: src/packages/shared/src/workflows/use-leave-workflow.ts
 msgid "Your draft is kept."

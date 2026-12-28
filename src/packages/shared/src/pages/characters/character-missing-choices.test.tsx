@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
-import type { CharacterDraft } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, PluginBundle, PluginPack } from '@lorewyrm/plugin-api';
 
 import { characterFixture, createFixtureApi } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
@@ -21,9 +21,28 @@ const ledger: CharacterDraft = {
 const notice = () => screen.findByRole('status', { name: 'Something is still to choose' });
 const choose = async () => within(await notice()).findByRole('button', { name: 'Choose Birth tide' });
 
-function setUp({ choices = ledger.choices, viewerCanEdit = true } = {}) {
+const bundle = testBundleWithPackEntries('salt-ledger');
+
+// The same ledger, where a long rest allows another tide.
+function bundleWithRest(): PluginBundle {
+  const { pack } = bundle;
+  const workflows = pack.workflows!.map((workflow) => ({
+    ...workflow,
+    steps: workflow.steps.map((step) => ({
+      ...step,
+      choices: step.choices?.map((choice) => (choice.id === 'tide' ? { ...choice, changeAt: ['long'] } : choice)),
+    })),
+  })) as typeof pack.workflows;
+  const sheet: PluginPack['sheet'] = {
+    ...pack.sheet!,
+    rests: [{ id: 'long', label: { en: 'Long rest' }, recharge: [] }],
+  };
+  return { ...bundle, pack: { ...pack, workflows, sheet } };
+}
+
+function setUp({ choices = ledger.choices, viewerCanEdit = true, plugin = bundle } = {}) {
   const state = JSON.stringify({ ...ledger, choices });
-  const rulePlugin = rulePluginFixture(testBundleWithPackEntries('salt-ledger'));
+  const rulePlugin = rulePluginFixture(plugin);
   const characters = [
     characterFixture({
       name: 'Aria',
@@ -67,6 +86,20 @@ describe('A required choice that a finished character never made', () => {
     );
     expect(await screen.findByText('Birth tide chosen')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
+  });
+
+  it('is announced as final, unless a rest allows a change', async () => {
+    const final = /You cannot change it on the sheet afterwards\.$/;
+    const { user, unmount } = setUp();
+    await user.click(await choose());
+    expect(await screen.findByRole('dialog')).toHaveAccessibleDescription(final);
+    unmount();
+
+    setUp({ plugin: bundleWithRest() });
+    await user.click(await choose());
+    expect(await screen.findByRole('dialog')).toHaveAccessibleDescription(
+      'Your new choice applies as soon as you save it.',
+    );
   });
 
   it('saves nothing while nothing is picked', async () => {

@@ -95,12 +95,22 @@ export function Tree({
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(
     () => new Set(defaultExpandedIds ?? collectParents(nodes)),
   );
+  const [parents, setParents] = useState(() => collectParents(nodes));
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const items = useRef(new Map<string, HTMLLIElement>());
   const pendingFocus = useRef<string | null>(null);
+
+  const currentParents = useMemo(() => collectParents(nodes), [nodes]);
+  if (currentParents.join() !== parents.join()) {
+    setParents(currentParents);
+    if (!defaultExpandedIds) {
+      const added = currentParents.filter((id) => !parents.includes(id));
+      setExpanded((current) => new Set([...current, ...added]));
+    }
+  }
 
   const placements = useMemo(() => place(nodes), [nodes]);
   const visible = useMemo(() => visibleIds(nodes, expanded), [nodes, expanded]);

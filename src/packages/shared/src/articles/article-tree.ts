@@ -139,9 +139,19 @@ export function filterTree(
   articles: readonly ArticleListItem[],
   matches: (article: ArticleListItem) => boolean,
 ): { articles: ArticleListItem[]; mutedIds: Set<string> } {
+  const ids = new Set(articles.map((article) => article.id));
+  const parents = new Map(articles.map((article) => [article.id, effectiveParentId(article, ids)]));
   const matched = new Set(articles.filter(matches).map((article) => article.id));
-  const ancestors = [...matched].flatMap((id) => ancestorIds(articles, id));
-  const mutedIds = new Set(ancestors.filter((id) => !matched.has(id)));
+  const mutedIds = new Set<string>();
+
+  for (const id of matched) {
+    let parentId = parents.get(id);
+
+    while (parentId && !matched.has(parentId) && !mutedIds.has(parentId)) {
+      mutedIds.add(parentId);
+      parentId = parents.get(parentId);
+    }
+  }
 
   return { articles: articles.filter((article) => matched.has(article.id) || mutedIds.has(article.id)), mutedIds };
 }

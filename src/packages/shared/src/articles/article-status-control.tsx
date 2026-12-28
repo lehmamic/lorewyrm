@@ -17,7 +17,7 @@ import {
 
 import { ArticleStatus, articleStatuses } from './article-status';
 import { StatusActions, StatusControl, StatusLabel } from './article-status-control.styled';
-import { StatusOption } from './article-status-dot.styled';
+import { StatusRow } from './article-status-dot.styled';
 import { ArticleStatusMark } from './article-status-mark';
 import { useArticleLabels } from './use-article-labels';
 import type { ArticleStatusChange } from './use-article-status-change';
@@ -91,10 +91,10 @@ export function ArticleStatusControl({ status, isNpc, change, isProcessing }: Ar
             <DropdownMenuRadioGroup value={status} onValueChange={(next) => void change(next as ArticleStatus)}>
               {articleStatuses.map((option) => (
                 <DropdownMenuRadioItem key={option} value={option} disabled={isProcessing}>
-                  <StatusOption>
+                  <StatusRow>
                     <ArticleStatusMark status={option} />
                     {statusLabel(option)}
-                  </StatusOption>
+                  </StatusRow>
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>

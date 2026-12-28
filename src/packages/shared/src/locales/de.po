@@ -2577,7 +2577,7 @@ msgstr "Fertig vorbereitet, für Spieler nicht sichtbar."
 
 #: src/packages/shared/src/articles/article-status-control.tsx
 msgid "Fully prepared, not visible to players. Once published, they see all of it."
-msgstr "Fertig vorbereitet, für Spieler nicht sichtbar. Nach dem Veröffentlichen sehen sie ihn ganz."
+msgstr "Fertig vorbereitet, für Spieler nicht sichtbar. Nach dem Veröffentlichen sehen sie den ganzen Artikel."
 
 #: src/packages/shared/src/articles/article-status-control.tsx
 msgid "Fully prepared, not visible to players. Once published, they see everything except what is behind the screen: motivation, relationships, rumours, secret, stat block and loot."

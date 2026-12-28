@@ -72,7 +72,7 @@ click menuitemradio "Ready"
 see button "Change status: Ready"
 text in list "NPCs" link /^Captain Brine/ "Ready"
 click combobox "Filter by status"
-click option "Ready"
+click option ="Ready"
 url "status=ready"
 reload
 see in list "NPCs" link /^Captain Brine/

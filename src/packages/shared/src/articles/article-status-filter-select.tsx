@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 
 import { ControlSize, Select } from '@lorewyrm/design-system';
 
-import { StatusOption } from './article-status-dot.styled';
+import { StatusRow } from './article-status-dot.styled';
 import { ArticleStatusFilter, singleStatusFilters } from './article-status-filter';
 import { ArticleStatusMark } from './article-status-mark';
 import { useArticleLabels } from './use-article-labels';
@@ -28,10 +28,10 @@ export function ArticleStatusFilterSelect({ value, onValueChange }: ArticleStatu
         ...singleStatusFilters.map(({ filter, status }) => ({
           value: filter,
           label: (
-            <StatusOption>
+            <StatusRow>
               <ArticleStatusMark status={status} />
               {statusLabel(status)}
-            </StatusOption>
+            </StatusRow>
           ),
         })),
       ]}

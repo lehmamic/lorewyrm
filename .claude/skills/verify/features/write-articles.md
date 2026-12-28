@@ -87,7 +87,7 @@ lacks "The wax cellar"
 
 ```steps gm
 click combobox "Filter by status"
-click option "Ready"
+click option ="Ready"
 url "status=ready"
 reload
 see treeitem "The wax cellar"
@@ -150,6 +150,8 @@ lacks "The old sluice"
 - **Withdraw it.** It is ready again. Publish it once more for the journeys that follow.
 
 ```steps gm
+click treeitem "The wax cellar"
+see button "Change status: Published"
 press "ControlOrMeta+Shift+p"
 type "hide article"
 click option "Hide article from players"

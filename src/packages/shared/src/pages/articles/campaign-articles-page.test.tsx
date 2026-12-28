@@ -315,6 +315,31 @@ describe('the status filter of the article tree', () => {
     expect(router.state.location).toMatchObject({ pathname: `${base}/vault`, search: '?status=not-ready' });
   });
 
+  it('shows an article that starts to match below its parent', async () => {
+    const act = inCampaign({ id: 'late', name: 'Act two', order: 3 });
+    const crypt = inCampaign({ id: 'crypt', name: 'The crypt', parentId: 'late' });
+    const stored = [...articles, act, crypt];
+    renderApp({
+      path: `${base}/crypt?status=ready`,
+      fetchGraphQL: createFixtureApi({
+        campaigns: [campaignFixture()],
+        articles: stored,
+        onMutation: (_, variables) => {
+          const changed = { ...crypt, status: variables.status as string };
+          stored[stored.indexOf(crypt)] = changed;
+          return { setArticleStatus: { article: changed, errors: null } };
+        },
+      }),
+    });
+    const user = userEvent.setup();
+    const status = await screen.findByRole('button', { name: 'Change status: Draft' });
+    expect(names()).toEqual(['Act one', 'The heist']);
+    await user.click(status);
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Ready' }));
+
+    await waitFor(() => expect(names()).toEqual(['Act one', 'The heist', 'Act two', 'The crypt']));
+  });
+
   it('can be reset when nothing matches', async () => {
     const { user, router } = open('?status=outdated');
 

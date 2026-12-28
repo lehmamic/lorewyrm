@@ -1,11 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
-import { Eye, EyeOff } from 'lucide-react';
+import { CircleCheck, Eye, EyeOff } from 'lucide-react';
 import { useMemo } from 'react';
 
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';
 import { ArticleStatus } from './article-status';
-import { articleStatusIcons } from './article-status-mark';
 import type { ArticleStatusChange } from './use-article-status-change';
 
 type ArticleStatusCommandsOptions = {
@@ -18,7 +17,6 @@ export function useArticleStatusCommands({ status, isAvailable, change }: Articl
   const { t } = useLingui();
   const isPublished = status === ArticleStatus.Published;
   const isReady = status === ArticleStatus.Ready;
-  const ReadyIcon = articleStatusIcons.READY;
 
   const commands = useMemo(
     (): AppCommand[] => [
@@ -37,7 +35,7 @@ export function useArticleStatusCommands({ status, isAvailable, change }: Articl
         title: t`Mark article as ready`,
         section: AppCommandSection.Page,
         effect: AppCommandEffect.Change,
-        icon: <ReadyIcon aria-hidden />,
+        icon: <CircleCheck aria-hidden />,
         parameters: noParameters,
         isAvailable: isAvailable && !isReady && !isPublished,
         run: () => change(ArticleStatus.Ready),
@@ -53,7 +51,7 @@ export function useArticleStatusCommands({ status, isAvailable, change }: Articl
         run: () => change(ArticleStatus.Ready),
       },
     ],
-    [ReadyIcon, change, isAvailable, isPublished, isReady, t],
+    [change, isAvailable, isPublished, isReady, t],
   );
   useRegisterAppCommands(commands);
 }

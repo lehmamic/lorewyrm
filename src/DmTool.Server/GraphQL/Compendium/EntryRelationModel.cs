@@ -6,7 +6,7 @@ namespace DmTool.Server.GraphQL.Compendium;
 [GraphQLName("EntryRelation")]
 [Cost(0)]
 public sealed record EntryRelationModel(
-    [property: GraphQLDescription("Unique among the relations of the entry.")] string Id,
+    [property: GraphQLDescription("Unique among the relations of the entry.")] string Key,
     [property: GraphQLDescription("The key of the facet of the entry that this shows. Null when other entries name this one.")] string? Facet,
     string Label,
     IReadOnlyList<EntryRelationValueModel> Values,
@@ -15,7 +15,7 @@ public sealed record EntryRelationModel(
 {
     public static EntryRelationModel From(EntryRelationResponse relation) =>
         new(
-            relation.Id,
+            relation.Key,
             relation.Facet,
             relation.Label,
             [.. relation.Values.Select(value => new EntryRelationValueModel(value.Label, value.EntryId))],

@@ -43,7 +43,7 @@ public sealed class EntryRelationApiTests : IDisposable
             """
             fragment Relations on CompendiumEntry {
               id
-              relations { id facet label totalCount values { label entryId } list { type facet value } }
+              relations { key facet label totalCount values { label entryId } list { type facet value } }
             }
             query($ids: [String!]!) {
               compendiumEntriesByIds(ids: $ids, locale: "de") { ...Relations }
@@ -86,5 +86,5 @@ public sealed class EntryRelationApiTests : IDisposable
     }
 
     private static (string?, string?, int) Summary(JsonElement relation) =>
-        (relation.GetProperty("id").GetString(), relation.GetProperty("label").GetString(), relation.GetProperty("totalCount").GetInt32());
+        (relation.GetProperty("key").GetString(), relation.GetProperty("label").GetString(), relation.GetProperty("totalCount").GetInt32());
 }

@@ -33,7 +33,7 @@ public sealed class EntryRelationTests : IAsyncLifetime
 
         Assert.Equal(
             [("spell.crafts", "Charms", 2), ("path.craft", "Paths", 1)],
-            relations.Select(relation => (relation.Id, relation.Label, relation.TotalCount)));
+            relations.Select(relation => (relation.Key, relation.Label, relation.TotalCount)));
         Assert.All(relations, relation => Assert.Null(relation.Facet));
         Assert.All(relations, relation => Assert.Null(relation.List));
         Assert.Equal(["Honey Light", "Smoke Lull"], relations[0].Values.Select(value => value.Label));

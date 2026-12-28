@@ -1,7 +1,7 @@
 namespace DmTool.Application.Compendium.Queries.GetEntryRelations;
 
 public sealed record EntryRelationResponse(
-    string Id,
+    string Key,
     string? Facet,
     string Label,
     IReadOnlyList<EntryRelationValueResponse> Values,

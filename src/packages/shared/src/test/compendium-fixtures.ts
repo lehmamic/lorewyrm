@@ -3,7 +3,7 @@ export type EntryFixture = ReturnType<typeof entryFixture>;
 type RelationFixture = ReturnType<typeof relationFixture>;
 
 export function relationFixture(
-  id: string,
+  key: string,
   label: string,
   values: readonly (string | { label: string; entryId: string })[],
   overrides: { facet?: string | null; totalCount?: number; list?: { type: string; facet: string; value: string } } = {},
@@ -12,8 +12,8 @@ export function relationFixture(
 
   return {
     __typename: 'EntryRelation',
-    id,
-    facet: overrides.facet === undefined ? id : overrides.facet,
+    key,
+    facet: overrides.facet === undefined ? key : overrides.facet,
     label,
     values: values.map((value) => ({
       __typename: 'EntryRelationValue',

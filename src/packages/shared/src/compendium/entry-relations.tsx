@@ -111,7 +111,7 @@ export function EntryRelations({ entry: entryKey, language, campaignId, isShort 
         id
         systemId
         relations {
-          id
+          key
           label
           totalCount
           values {
@@ -137,7 +137,7 @@ export function EntryRelations({ entry: entryKey, language, campaignId, isShort 
   return (
     <DescriptionList layout={DescriptionListLayout.Inline}>
       {relations.map((relation) => (
-        <DescriptionItem key={relation.id}>
+        <DescriptionItem key={relation.key}>
           <DescriptionTerm>{relation.label}</DescriptionTerm>
           <DescriptionDetails>
             <RelationValues

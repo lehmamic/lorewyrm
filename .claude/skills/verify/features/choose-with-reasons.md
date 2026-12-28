@@ -398,6 +398,7 @@ click button "Nicht verfügbar (1)"
 description radio "Flammenhut" "Übe die Lampe auf 2, bevor du die Flamme hütest."
 click radio "Lampenbau"
 see region "Lampenbau"
+text in complementary "Das hast du schon" list "Handwerke" /Dochtschneiden\s*Wache, Lampenbau/
 click button "Lampenbau ändern"
 focused radio "Lampenbau"
 click button "Nicht verfügbar (1)"

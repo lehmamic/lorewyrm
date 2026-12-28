@@ -9,6 +9,7 @@ export const overlayStyles = css`
   inset: 0;
   z-index: var(--z-overlay);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: start center;
   padding: 10vh var(--space-4) var(--space-8);
   overflow-y: auto;

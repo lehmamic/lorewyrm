@@ -407,6 +407,9 @@ type Mutation {
     @cost(weight: "10")
   startSessionFight(input: StartSessionFightInput!): StartSessionFightPayload!
     @cost(weight: "10")
+  "Adds fighters to a running fight. A character or an NPC that was removed comes back."
+  addSessionFighters(input: AddSessionFightersInput!): AddSessionFightersPayload!
+    @cost(weight: "10")
   changeSessionFight(input: ChangeSessionFightInput!): ChangeSessionFightPayload!
     @cost(weight: "10")
   endSessionFight(input: EndSessionFightInput!): EndSessionFightPayload!
@@ -466,6 +469,11 @@ type AddCharacterAdditionPayload {
 type AddDateProposalPayload {
   session: Session
   errors: [AddDateProposalError!]
+}
+
+type AddSessionFightersPayload {
+  session: Session
+  errors: [AddSessionFightersError!]
 }
 
 type AddSessionLogPayload {
@@ -1360,6 +1368,10 @@ type Fighter {
   damage: Int!
   conditions: [FighterCondition!]!
   isOut: Boolean!
+  "The compendium entry the fighter comes from."
+  entryId: String
+  statblockId: ID
+  npcId: ID
   "The avatar of the character. Null without a character or without access to it."
   avatarImageId: String @cost(weight: "10")
 }
@@ -2345,6 +2357,8 @@ union AddCharacterAdditionError = ValidationError
 
 union AddDateProposalError = ValidationError
 
+union AddSessionFightersError = ValidationError
+
 union AddSessionLogError = ValidationError
 
 union AssignBookError = ValidationError
@@ -2607,6 +2621,14 @@ input AddDateProposalInput {
   date: LocalDateTime!
 }
 
+input AddSessionFightersInput {
+  id: ID!
+  encounterId: ID!
+  characterIds: [ID!]!
+  combatants: [CombatantInput!]!
+  locale: String! = "en"
+}
+
 input AddSessionLogInput {
   sessionId: ID!
   kind: SessionLogKind!
@@ -2731,7 +2753,9 @@ input ChangeSessionFightInput {
   encounterId: ID!
   round: Int!
   activeFighterId: ID
+  "A removed fighter that is listed again comes back."
   fighters: [FighterInput!]!
+  removedFighterIds: [ID!]
 }
 
 input ChangeSessionGuestWorldInput {
@@ -2932,6 +2956,17 @@ input EndSessionFightInput {
   encounterId: ID!
 }
 
+input FightCharacterChoiceInput {
+  characterId: ID!
+  takesPart: Boolean!
+}
+
+input FightCombatantChoiceInput {
+  combatantId: ID!
+  "0 leaves the combatant out."
+  quantity: Int!
+}
+
 input FighterConditionInput {
   entryId: String!
   level: Int!
@@ -2944,6 +2979,13 @@ input FighterInput {
   damage: Int!
   conditions: [FighterConditionInput!]!
   isOut: Boolean!
+}
+
+"Who takes part in this fight only. Who is not listed follows the encounter."
+input FightSelectionInput {
+  characters: [FightCharacterChoiceInput!]!
+  combatants: [FightCombatantChoiceInput!]!
+  added: [CombatantInput!]!
 }
 
 input FixSessionDateInput {
@@ -3306,6 +3348,8 @@ input StartSessionFightInput {
   id: ID!
   encounterId: ID!
   locale: String! = "en"
+  "Null starts the fight as prepared, or joins who is missing to a running fight."
+  selection: FightSelectionInput
 }
 
 input TransferCharacterInput {

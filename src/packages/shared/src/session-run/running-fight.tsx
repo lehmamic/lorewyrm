@@ -1,12 +1,15 @@
 import { useLingui } from '@lingui/react/macro';
-import { Dices, Flag, Play, SkipForward, UserPlus } from 'lucide-react';
-import { useState } from 'react';
+import { Dices, Flag, Play, SkipForward } from 'lucide-react';
+import { useRef, useState } from 'react';
 
-import { Button, ButtonVariant, Switch } from '@lorewyrm/design-system';
+import { Button, ButtonVariant, Switch, Text, TextColor } from '@lorewyrm/design-system';
 
+import { CharacterStatus } from '../characters/character-status';
+import { useCharacterLabels } from '../characters/use-character-labels';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import type { EntryRef } from '../links/entry-ref';
+import { AddCombatantsDialog } from './add-combatants-dialog';
 import { FightActions, FightBar, FightStatus, GroupList } from './fight.styled';
 import { FightGroup } from './fight-group';
 import {
@@ -17,15 +20,20 @@ import {
   groupNameOf,
   moveGroup,
   nextTurn,
+  removeFighters,
   startRounds,
   takeOut,
   turnOrder,
+  undoRemove,
   undoTakeOut,
   withInitiatives,
 } from './fight-order';
 import type { FightRules } from './fight-rules';
-import { groupsToRoll, rollInitiative } from './roll-initiative';
+import { fighterElementId } from './fighter-row';
+import type { LineUpCharacter } from './line-up';
+import { groupsToRoll, rollGroup, rollInitiative } from './roll-initiative';
 import { useEndSessionFightMutation } from './use-end-session-fight-mutation';
+import type { LineUpSources } from './use-line-up-sources';
 import { useNextTurnCommand } from './use-next-turn-command';
 import { useReopenSessionFightMutation } from './use-reopen-session-fight-mutation';
 import type { FightState } from './use-session-fights';
@@ -35,23 +43,16 @@ type RunningFightProps = {
   encounter: { readonly id: string; readonly title: string };
   state: FightState;
   rules: FightRules;
-  hasNewCombatants: (fighters: readonly Fighter[]) => boolean;
-  isStarting: boolean;
-  onAddCombatants: () => void;
+  party: readonly LineUpCharacter[];
+  sources: LineUpSources;
   referenceOf: (fighter: Fighter) => EntryRef | null;
 };
 
-export function RunningFight({
-  sessionId,
-  encounter,
-  state: { fight, change, isSaving },
-  rules,
-  hasNewCombatants,
-  isStarting,
-  onAddCombatants,
-  referenceOf,
-}: RunningFightProps) {
+export function RunningFight({ sessionId, encounter, state, rules, party, sources, referenceOf }: RunningFightProps) {
   const { t } = useLingui();
+  const { fight, change, isSaving } = state;
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  const { characterName } = useCharacterLabels();
   const showError = useErrorToast();
   const showUndo = useUndoToast();
   const [withCharacters, setWithCharacters] = useState(false);
@@ -64,7 +65,12 @@ export function RunningFight({
   const activeGroup = groups.find(({ key }) => key === active);
   const activeName = activeGroup ? groupNameOf(activeGroup.fighters) : null;
   const dice = rules.initiative?.dice;
+  const isFighting = (characterId: string) => fighters.some((fighter) => fighter.characterId === characterId);
   const toRoll = groupsToRoll(fighters, withCharacters);
+  const absent = party
+    .filter(({ characterId, status }) => status === CharacterStatus.Active && !isFighting(characterId))
+    .map(({ name }) => characterName(name))
+    .join(', ');
   const isComplete = groups.every(({ initiative }) => initiative !== null);
 
   const roll = (expression: string) => {
@@ -78,6 +84,24 @@ export function RunningFight({
     showUndo({
       title: t`${label} is out of the fight`,
       onUndo: () => change((current) => undoTakeOut(current, id, fight, after)),
+    });
+  };
+
+  const removeWithUndo = (removed: readonly Fighter[], label: string) => {
+    const ids = removed.map(({ id }) => id);
+    const order = groups.flatMap((group) => group.fighters.map(({ id }) => id));
+    const isStaying = (id: string) => !ids.includes(id);
+    const last = order.findLastIndex((id) => ids.includes(id));
+    const neighbour = order.slice(last).find(isStaying) ?? order.findLast(isStaying);
+    const next = neighbour ? document.getElementById(fighterElementId(neighbour)) : null;
+    // The button under the focus goes away with the row
+    (next ?? statusRef.current)?.focus();
+
+    const after = removeFighters(fight, ids);
+    change((current) => removeFighters(current, ids));
+    showUndo({
+      title: t`Removed ${label} from the fight`,
+      onUndo: () => change((current) => undoRemove(current, ids, fight, after)),
     });
   };
 
@@ -98,7 +122,7 @@ export function RunningFight({
   return (
     <>
       <FightBar>
-        <FightStatus role="status">
+        <FightStatus ref={statusRef} role="status" tabIndex={-1}>
           {round === 0 ? t`Preparation` : activeName ? t`Round ${round} · ${activeName}` : t`Round ${round}`}
         </FightStatus>
         <FightActions>
@@ -110,11 +134,13 @@ export function RunningFight({
               </Button>
             </>
           )}
-          {hasNewCombatants(fighters) && (
-            <Button iconStart={<UserPlus aria-hidden />} disabled={isSaving || isStarting} onClick={onAddCombatants}>
-              {t`Add new combatants`}
-            </Button>
-          )}
+          <AddCombatantsDialog
+            sessionId={sessionId}
+            encounterId={encounter.id}
+            party={party}
+            sources={sources}
+            state={state}
+          />
           <Button
             iconStart={<Flag aria-hidden />}
             disabled={isSaving || end.isProcessing}
@@ -135,6 +161,7 @@ export function RunningFight({
             <Button
               variant={ButtonVariant.Primary}
               iconStart={<SkipForward aria-hidden />}
+              disabled={fighters.length === 0}
               onClick={() => change(nextTurn)}
             >
               {t`Next turn`}
@@ -142,6 +169,8 @@ export function RunningFight({
           )}
         </FightActions>
       </FightBar>
+      {round === 0 && absent && <Text color={TextColor.Muted}>{t`Not in this fight: ${absent}`}</Text>}
+      {groups.length === 0 && <Text color={TextColor.Muted}>{t`Nobody is in this fight any more.`}</Text>}
       <GroupList aria-label={t`Order of initiative`}>
         {groups.map((group) => (
           <FightGroup
@@ -159,6 +188,15 @@ export function RunningFight({
             onMove={(offset) => change((current) => moveGroup(current, group.key, offset))}
             onChangeFighter={(id, update) => change((current) => changeFighter(current, id, update))}
             onTakeOut={takeOutWithUndo}
+            onRemove={removeWithUndo}
+            onRoll={
+              dice
+                ? () => {
+                    const initiative = rollGroup(group, dice);
+                    change((current) => withInitiatives(current, new Map([[group.key, initiative]])));
+                  }
+                : null
+            }
           />
         ))}
       </GroupList>

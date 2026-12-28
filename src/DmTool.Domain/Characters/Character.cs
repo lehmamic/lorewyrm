@@ -130,6 +130,9 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
 
     public bool IsDeleted => DeletedAt is not null;
 
+    public bool PlaysIn(CampaignId campaignId) =>
+        !IsDeleted && State is not null && Status != CharacterStatus.Draft && CampaignId == campaignId;
+
     public static Character Start(
         CampaignId? campaignId,
         UserId ownerId,

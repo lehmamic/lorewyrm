@@ -54,7 +54,7 @@ export function combatantInputOf({ loot, ...row }: CombatantRow) {
   return { ...row, loot: loot.map(({ entryId, text }) => ({ entryId, text })) };
 }
 
-export function withStableKeys(rows: readonly CombatantRow[]): { key: string; row: CombatantRow }[] {
+export function withStableKeys<T extends CombatantRow>(rows: readonly T[]): { key: string; row: T }[] {
   const seen = new Map<string, number>();
 
   return rows.map((row) => {

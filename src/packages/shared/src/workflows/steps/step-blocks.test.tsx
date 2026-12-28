@@ -346,7 +346,7 @@ describe('the blocks of a step', () => {
   });
 
   it('leads from a gain to the step that lists what it gives', async () => {
-    const asked = { key: `${keeper}#tunes`, step: later, choice: tunes('tunes', 2, joined) };
+    const asked = { key: `${keeper}#tunes`, step: later, choice: tunes('tunes', 2, { ...joined, feature: voice }) };
     const { user, openStep, row } = setUp({
       entries: [keeper],
       gains: [whisper],

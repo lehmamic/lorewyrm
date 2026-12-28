@@ -18,6 +18,7 @@ import { OptionPicker } from '../option-picker';
 import { optionView } from '../option-view';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
 import { OwnedList } from '../owned-list';
+import { ownEntries } from '../shop/purchases';
 import { useKeptPicks } from '../step-inputs';
 import { StepLinks } from '../step-links';
 import { toStepOption } from '../to-step-option';
@@ -45,7 +46,7 @@ export function SelectEntryStep(props: StepProps) {
     open.map(({ entry }) => entry.id),
   );
   const offer = useMeasuredState(options.offer);
-  const picked = character.entries.map(({ id }) => id);
+  const picked = ownEntries(character).map(({ id }) => id);
   const kept = useKeptPicks()(null);
   const arrange = useArrangedOptions(pack);
   const arranged = arrange(

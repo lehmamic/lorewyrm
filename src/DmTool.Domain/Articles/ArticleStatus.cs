@@ -6,4 +6,5 @@ public enum ArticleStatus
     Stub,
     Published,
     Outdated,
+    Ready,
 }

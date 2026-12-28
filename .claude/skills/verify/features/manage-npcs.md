@@ -8,6 +8,7 @@ A game master describes an NPC and gives it a stat block. Once it is published, 
 - `npc-statblock` gives it a stat block.
 - `npc-appears` adds the NPC to a plot or a scene from its own page and removes it there, with undo.
 - `npc-link` turns names in a text into links that show a preview on hover and open beside the page.
+- `npc-ready` marks it as fully prepared, still hidden from players, and filters the list by status.
 - `npc-publish` shows it to the players.
 - `npc-secrets-hidden` keeps secret and stat block from them.
 
@@ -61,6 +62,42 @@ click link ="Tallow"
 see in complementary "Tool: Details" h2 "Tallow"
 click in complementary "Tool: Details" button ="Close"
 gone complementary "Tool: Details"
+```
+
+- **Mark it ready** and filter the list. The filter is in the URL.
+
+```steps gm
+click button "Change status: Draft"
+click menuitemradio "Ready"
+see button "Change status: Ready"
+text in list "NPCs" link /^Captain Brine/ "Ready"
+click combobox "Filter by status"
+click option ="Ready"
+url "status=ready"
+reload
+see in list "NPCs" link /^Captain Brine/
+gone in list "NPCs" link /^Tallow/
+shot npc-ready
+click combobox "Filter by status"
+click option "All statuses"
+see in list "NPCs" link /^Tallow/
+```
+
+- **Ready stays hidden.**
+
+```steps player
+signin
+click link /^The Dimming Lamps/
+click in navigation "Campaign modes" link "NPCs"
+see h1 "NPCs"
+gone link /^Captain Brine/
+graphql { myCampaigns { npcs { name } } }
+lacks "Captain Brine"
+```
+
+- **Publish it.**
+
+```steps gm
 click button ="Publish"
 see button "Change status: Published"
 text in list "NPCs" link /^Captain Brine/ "Published"

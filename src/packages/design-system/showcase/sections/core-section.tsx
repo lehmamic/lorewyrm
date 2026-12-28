@@ -1,4 +1,4 @@
-import { ArrowRight, Bookmark, Plus, RefreshCw, Settings, Sparkles, Sword, Trash2 } from 'lucide-react';
+import { ArrowRight, Bookmark, CircleCheck, Plus, RefreshCw, Settings, Sparkles, Sword, Trash2 } from 'lucide-react';
 
 import { Avatar, AvatarGroup } from '../../src/components/core/avatar';
 import { AvatarSize } from '../../src/components/core/avatar-size';
@@ -166,6 +166,7 @@ export function CoreSection() {
           <StatusDot tone={Tone.Warning} label="Draft" />
           <StatusDot tone={Tone.Danger} label="Outdated" />
           <StatusDot label="Stub" />
+          <StatusDot tone={Tone.Info} icon={<CircleCheck />} label="Ready" />
         </Row>
       </Example>
 

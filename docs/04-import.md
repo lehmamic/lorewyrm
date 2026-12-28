@@ -39,7 +39,7 @@ them first.
 - Worlds and campaigns are found by name and never changed. After you rename one in the app, the next run creates a new one. For a world,
   pass the new name with `--world`.
 - A run that stopped halfway is completed by the next one.
-- The status is set only when an article is created. The import never publishes: `canon` and `published` become a draft.
+- The status is set only when an article is created. The import never publishes: `canon` and `published` become a draft, `ready` stays ready and hidden.
 
 ## What is mapped
 

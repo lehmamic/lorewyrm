@@ -28,7 +28,8 @@ internal sealed record ArticleDocument(
     IReadOnlyList<string>? Aliases = null,
     string? Role = null,
     IReadOnlyList<ArticleId>? AssignedNpcs = null,
-    Instant? PlayedAt = null)
+    Instant? PlayedAt = null,
+    [property: BsonIgnoreIfNull] bool? IsReady = null)
 {
     public const string CollectionName = "articles";
 
@@ -37,8 +38,11 @@ internal sealed record ArticleDocument(
 
     public ArticleId? PendingRole => Role is null ? RoleSource : null;
 
-    public static ArticleDocument From(Article article) =>
-        new(
+    public static ArticleDocument From(Article article)
+    {
+        var (status, isReady) = ArticleStatusDocuments.From(article.Status);
+
+        return new(
             article.Id,
             article.Scope.WorldId,
             article.Scope.CampaignId,
@@ -46,7 +50,7 @@ internal sealed record ArticleDocument(
             article.Category,
             article.ParentId,
             article.Order,
-            ArticleStatusDocuments.From(article.Status),
+            status,
             article.Summary,
             article.Content,
             WithFormerNames(ReferencesOf(article)),
@@ -60,7 +64,9 @@ internal sealed record ArticleDocument(
             article.Aliases,
             article.Role,
             article.AssignedNpcs.Value,
-            article.Played.Value.PlayedAt);
+            article.Played.Value.PlayedAt,
+            isReady);
+    }
 
     public static IReadOnlyList<ArticleReferenceDocument> WithFormerNames(IReadOnlyList<ArticleReferenceDocument> references) =>
         ArticleReferenceFields.WithFormerNames(references, reference => reference.Field, Rename);
@@ -76,7 +82,7 @@ internal sealed record ArticleDocument(
             Category,
             ParentId,
             Order,
-            Status.ToArticleStatus(),
+            Status.ToArticleStatus(IsReady),
             Summary,
             Content,
             [

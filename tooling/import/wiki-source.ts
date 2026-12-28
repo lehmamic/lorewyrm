@@ -18,6 +18,7 @@ const mappedFields = new Set(['title', 'aliases', 'description', 'category', 'st
 const statuses: ReadonlyMap<string, ImportedArticleStatus> = new Map([
   ['draft', 'DRAFT'],
   ['stub', 'STUB'],
+  ['ready', 'READY'],
   ['outdated', 'OUTDATED'],
   ['canon', 'DRAFT'],
   ['published', 'DRAFT'],

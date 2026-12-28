@@ -79,6 +79,10 @@ msgstr "{count, plural, one {# Würfel} other {# Würfel}}"
 msgid "{count, plural, one {# entry has different rules in two books} other {# entries have different rules in two books}}"
 msgstr "{count, plural, one {# Eintrag hat in zwei Büchern verschiedene Regeln} other {# Einträge haben in zwei Büchern verschiedene Regeln}}"
 
+#: src/packages/shared/src/compendium/entry-relations.tsx
+msgid "{count, plural, one {# entry} other {# entries}}"
+msgstr "{count, plural, one {# Eintrag} other {# Einträge}}"
+
 #: src/packages/shared/src/print/sheet/print-note.tsx
 msgid "{count, plural, one {# more in the digital sheet} other {# more in the digital sheet}}"
 msgstr "{count, plural, one {# weiterer im digitalen Bogen} other {# weitere im digitalen Bogen}}"
@@ -453,6 +457,10 @@ msgstr "## Hinweise"
 #: src/packages/shared/src/articles/article-editor.tsx
 msgid "## NPCs"
 msgstr "## NSCs"
+
+#: src/packages/shared/src/compendium/entry-relations.tsx
+msgid "+{rest} more: {label}"
+msgstr "+{rest} weitere: {label}"
 
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
@@ -5721,6 +5729,14 @@ msgstr "Anzeigen"
 #: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
 msgid "Show {hiddenLabel}"
 msgstr "{hiddenLabel} anzeigen"
+
+#: src/packages/shared/src/compendium/entry-relations.tsx
+msgid "Show all {count}"
+msgstr "Alle {count} anzeigen"
+
+#: src/packages/shared/src/compendium/entry-relations.tsx
+msgid "Show all {count}: {label}"
+msgstr "Alle {count} anzeigen: {label}"
 
 #: src/packages/shared/src/encounters/encounter-list.tsx
 msgid "Show all encounters"

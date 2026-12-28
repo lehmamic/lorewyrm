@@ -15,7 +15,8 @@ export type EntryContentSource = {
   readonly description: string | null | undefined;
   readonly data: string | null | undefined;
   readonly view: string | null | undefined;
-  readonly facets: readonly { readonly label: string; readonly values: readonly string[] }[];
+  readonly facets: readonly { readonly key?: string; readonly label: string; readonly values: readonly string[] }[];
+  readonly relations?: readonly { readonly facet: string | null | undefined; readonly label: string }[];
 };
 
 type EntryText = { subtitle: string | null; facts: EntryFact[]; body: string };
@@ -24,8 +25,22 @@ export type CardContent = EntryText & { kind: 'card'; badges: EntryBadge[] };
 export type StatblockContent = EntryText & { kind: 'statblock'; badges: EntryBadge[]; abilities: EntryScore[] };
 export type EntryContent = CardContent | StatblockContent | (EntryText & { kind: 'other' });
 
-function facetFacts({ facets }: EntryContentSource): EntryFact[] {
-  return facets.map(({ label, values }) => ({ label, value: values.join(', ') }));
+export function facetsBesideRelations<Facet extends { readonly key?: string }>(
+  facets: readonly Facet[],
+  relations: EntryContentSource['relations'] = [],
+): Facet[] {
+  return facets.filter(({ key }) => key === undefined || !relations.some(({ facet }) => facet === key));
+}
+
+export function factsBesideRelations<Fact extends { readonly label: string }>(
+  facts: readonly Fact[],
+  relations: EntryContentSource['relations'] = [],
+): Fact[] {
+  return facts.filter((fact) => !relations.some(({ label }) => label === fact.label));
+}
+
+function facetFacts({ facets, relations }: EntryContentSource): EntryFact[] {
+  return facetsBesideRelations(facets, relations).map(({ label, values }) => ({ label, value: values.join(', ') }));
 }
 
 function parseView(json: string | null | undefined): EntryView | null {
@@ -75,7 +90,7 @@ export function useEntryContent() {
     return {
       ...content,
       subtitle: content.subtitle && text(content.subtitle),
-      facts: content.facts.map(({ label, value, isVerbatim, isTermList }) => ({
+      facts: factsBesideRelations(content.facts, entry.relations).map(({ label, value, isVerbatim, isTermList }) => ({
         label,
         value: isVerbatim ? value : text(value),
         isTermList,

@@ -291,6 +291,21 @@ describe('choices of a replaced entry', () => {
     expect(back.character.values).toEqual({ edge: 4 });
   });
 
+  it('notes what fell away with the entry until it is chosen again or was told', () => {
+    const other = play(ofA, toB);
+    expect(Object.keys(other.fallen ?? {})).toEqual(Object.keys(ofA.character.choices));
+
+    expect(play(other, toA).fallen).toEqual({});
+    const told = play(other, { type: 'forgetFallen', keys: ['demo:class:a#talent'] });
+    expect(Object.keys(told.fallen ?? {})).not.toContain('demo:class:a#talent');
+  });
+
+  it('does not note what the player takes back', () => {
+    const state = play(ofA, { type: 'choose', key: 'demo:class:a#points', selection: null });
+
+    expect(state.fallen ?? {}).toEqual({});
+  });
+
   it('keeps what the other entry chose for the way back to it', () => {
     const changed = play(ofA, toB, {
       type: 'choose',

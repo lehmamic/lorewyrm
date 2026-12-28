@@ -344,7 +344,18 @@
         "en": "Chisel",
         "de": "Meißel"
       },
-      "tags": ["craft"]
+      "tags": ["craft"],
+      "data": {
+        "cost": {
+          "amount": 12,
+          "currency": "mk"
+        },
+        "weight": 1,
+        "use": {
+          "en": "Stone and wood",
+          "de": "Stein und Holz"
+        }
+      }
     },
     {
       "id": "drift-caravan:tool:loom",
@@ -353,7 +364,18 @@
         "en": "Hand loom",
         "de": "Handwebstuhl"
       },
-      "tags": ["craft"]
+      "tags": ["craft"],
+      "data": {
+        "cost": {
+          "amount": 25,
+          "currency": "mk"
+        },
+        "weight": 6,
+        "use": {
+          "en": "Cloth and straps",
+          "de": "Tuch und Gurte"
+        }
+      }
     },
     {
       "id": "drift-caravan:tool:bone-flute",
@@ -362,7 +384,18 @@
         "en": "Bone flute",
         "de": "Knochenflöte"
       },
-      "tags": ["instrument"]
+      "tags": ["instrument"],
+      "data": {
+        "cost": {
+          "amount": 8,
+          "currency": "mk"
+        },
+        "weight": 0.5,
+        "use": {
+          "en": "Quiet tunes",
+          "de": "Leise Weisen"
+        }
+      }
     },
     {
       "id": "drift-caravan:tool:hand-drum",
@@ -371,7 +404,18 @@
         "en": "Hand drum",
         "de": "Handtrommel"
       },
-      "tags": ["instrument"]
+      "tags": ["instrument"],
+      "data": {
+        "cost": {
+          "amount": 10,
+          "currency": "mk"
+        },
+        "weight": 2,
+        "use": {
+          "en": "Marching beat",
+          "de": "Marschtakt"
+        }
+      }
     },
     {
       "id": "drift-caravan:gear:rope",
@@ -379,7 +423,23 @@
       "name": {
         "en": "Rope",
         "de": "Seil"
-      }
+      },
+      "data": {
+        "cost": {
+          "amount": 2,
+          "currency": "mk"
+        },
+        "weight": 4,
+        "load": {
+          "en": "Holds a loaded mule",
+          "de": "Hält ein beladenes Maultier"
+        },
+        "lasts": {
+          "en": "Many seasons",
+          "de": "Viele Jahre"
+        }
+      },
+      "tags": ["travel"]
     },
     {
       "id": "drift-caravan:gear:awl",
@@ -387,7 +447,19 @@
       "name": {
         "en": "Awl",
         "de": "Ahle"
-      }
+      },
+      "data": {
+        "cost": {
+          "amount": 15,
+          "currency": "kn"
+        },
+        "weight": 0.2,
+        "lasts": {
+          "en": "Many seasons",
+          "de": "Viele Jahre"
+        }
+      },
+      "tags": ["travel"]
     },
     {
       "id": "drift-caravan:gear:tent",
@@ -395,7 +467,23 @@
       "name": {
         "en": "Tent",
         "de": "Zelt"
-      }
+      },
+      "data": {
+        "cost": {
+          "amount": 30,
+          "currency": "mk"
+        },
+        "weight": 9,
+        "load": {
+          "en": "Sleeps two",
+          "de": "Platz für zwei"
+        },
+        "lasts": {
+          "en": "Three seasons",
+          "de": "Drei Jahre"
+        }
+      },
+      "tags": ["travel"]
     },
     {
       "id": "drift-caravan:gear:lamp",
@@ -403,7 +491,23 @@
       "name": {
         "en": "Lamp",
         "de": "Lampe"
-      }
+      },
+      "data": {
+        "cost": {
+          "amount": 7,
+          "currency": "mk"
+        },
+        "weight": 1,
+        "load": {
+          "en": "Lights a camp",
+          "de": "Leuchtet ein Lager aus"
+        },
+        "lasts": {
+          "en": "One night per filling",
+          "de": "Eine Nacht je Füllung"
+        }
+      },
+      "tags": ["light"]
     },
     {
       "id": "drift-caravan:gear:waterskin",
@@ -411,7 +515,19 @@
       "name": {
         "en": "Waterskin",
         "de": "Wasserschlauch"
-      }
+      },
+      "data": {
+        "cost": {
+          "amount": 1.5,
+          "currency": "mk"
+        },
+        "weight": 2,
+        "load": {
+          "en": "Water for a day",
+          "de": "Wasser für einen Tag"
+        }
+      },
+      "tags": ["travel"]
     },
     {
       "id": "drift-caravan:gear:bedroll",
@@ -419,7 +535,15 @@
       "name": {
         "en": "Bedroll",
         "de": "Schlafrolle"
-      }
+      },
+      "data": {
+        "cost": {
+          "amount": 4,
+          "currency": "mk"
+        },
+        "weight": 3
+      },
+      "tags": ["travel"]
     },
     {
       "id": "drift-caravan:gear:mallet",
@@ -427,6 +551,110 @@
       "name": {
         "en": "Mallet",
         "de": "Holzhammer"
+      },
+      "data": {
+        "cost": {
+          "amount": 3,
+          "currency": "mk"
+        },
+        "weight": 2
+      },
+      "tags": ["travel"]
+    },
+    {
+      "id": "drift-caravan:gear:blanket",
+      "type": "gear",
+      "name": {
+        "en": "Blanket",
+        "de": "Decke"
+      },
+      "tags": ["travel"],
+      "data": {
+        "cost": {
+          "amount": 2.5,
+          "currency": "mk"
+        },
+        "weight": 2,
+        "lasts": {
+          "en": "Many seasons",
+          "de": "Viele Jahre"
+        }
+      }
+    },
+    {
+      "id": "drift-caravan:gear:torch",
+      "type": "gear",
+      "name": {
+        "en": "Torch",
+        "de": "Fackel"
+      },
+      "tags": ["light"],
+      "data": {
+        "cost": {
+          "amount": 2,
+          "currency": "kn"
+        },
+        "weight": 0.5,
+        "load": {
+          "en": "Lights a few steps",
+          "de": "Leuchtet ein paar Schritte"
+        },
+        "lasts": {
+          "en": "One hour",
+          "de": "Eine Stunde"
+        }
+      }
+    },
+    {
+      "id": "drift-caravan:gear:flint",
+      "type": "gear",
+      "name": {
+        "en": "Flint and steel",
+        "de": "Feuerzeug"
+      },
+      "tags": ["light"],
+      "data": {
+        "cost": {
+          "amount": 5,
+          "currency": "kn"
+        },
+        "weight": 0.1
+      }
+    },
+    {
+      "id": "drift-caravan:gear:sling-pellets",
+      "type": "gear",
+      "name": {
+        "en": "Sling pellets",
+        "de": "Schleuderkugeln"
+      },
+      "tags": ["ammunition"],
+      "data": {
+        "weight": 0.1,
+        "packs": [
+          {
+            "count": 20,
+            "cost": {
+              "amount": 4,
+              "currency": "kn"
+            },
+            "name": {
+              "en": "Clay",
+              "de": "Ton"
+            }
+          },
+          {
+            "count": 10,
+            "cost": {
+              "amount": 3,
+              "currency": "mk"
+            },
+            "name": {
+              "en": "Iron",
+              "de": "Eisen"
+            }
+          }
+        ]
       }
     },
     {
@@ -449,8 +677,15 @@
     },
     "coins": {
       "label": {
-        "en": "Coins",
-        "de": "Münzen"
+        "en": "Marks",
+        "de": "Mark"
+      },
+      "min": 0
+    },
+    "knots": {
+      "label": {
+        "en": "Knots",
+        "de": "Knoten"
       },
       "min": 0
     }
@@ -474,6 +709,11 @@
             "id": "coins",
             "widget": "stat",
             "bind": "values.coins"
+          },
+          {
+            "id": "knots",
+            "widget": "stat",
+            "bind": "values.knots"
           }
         ]
       },
@@ -489,7 +729,10 @@
             "id": "knacks",
             "widget": "entries",
             "bind": "entries:knack",
-            "label": { "en": "Knacks", "de": "Kniffe" }
+            "label": {
+              "en": "Knacks",
+              "de": "Kniffe"
+            }
           }
         ]
       },
@@ -586,6 +829,179 @@
           "values": ["stamina"]
         }
       ]
+    },
+    {
+      "id": "level-up",
+      "kind": "advance",
+      "label": {
+        "en": "Move on",
+        "de": "Weiterziehen"
+      },
+      "steps": [
+        {
+          "id": "pack",
+          "kind": "equipment",
+          "label": {
+            "en": "Pack up",
+            "de": "Packen"
+          }
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          },
+          "values": ["stamina"]
+        }
+      ]
     }
-  ]
+  ],
+  "entryViews": {
+    "gear": {
+      "groups": [
+        {
+          "id": "travel",
+          "label": {
+            "en": "Travel goods",
+            "de": "Reisegut"
+          },
+          "tags": ["travel"]
+        },
+        {
+          "id": "light",
+          "label": {
+            "en": "Light and fire",
+            "de": "Licht und Feuer"
+          },
+          "tags": ["light"]
+        },
+        {
+          "id": "ammunition",
+          "label": {
+            "en": "Ammunition",
+            "de": "Munition"
+          },
+          "tags": ["ammunition"]
+        }
+      ],
+      "facts": [
+        {
+          "id": "price",
+          "label": {
+            "en": "Price",
+            "de": "Preis"
+          },
+          "path": "cost",
+          "format": "price",
+          "currencies": [
+            {
+              "key": "mk",
+              "label": {
+                "en": "MK",
+                "de": "MK"
+              }
+            },
+            {
+              "key": "kn",
+              "label": {
+                "en": "kn",
+                "de": "Kn"
+              }
+            }
+          ]
+        },
+        {
+          "id": "weight",
+          "label": {
+            "en": "Weight (lb.)",
+            "de": "Gewicht (lb.)"
+          },
+          "path": "weight"
+        },
+        {
+          "id": "load",
+          "label": {
+            "en": "Carries",
+            "de": "Leistet"
+          },
+          "path": "load"
+        },
+        {
+          "id": "lasts",
+          "label": {
+            "en": "Lasts",
+            "de": "Hält"
+          },
+          "path": "lasts"
+        }
+      ],
+      "sort": ["cost.amount"]
+    },
+    "tool": {
+      "groups": [
+        {
+          "id": "craft",
+          "label": {
+            "en": "Craft tools",
+            "de": "Handwerkszeug"
+          },
+          "tags": ["craft"]
+        },
+        {
+          "id": "instrument",
+          "label": {
+            "en": "Instruments",
+            "de": "Instrumente"
+          },
+          "tags": ["instrument"]
+        }
+      ],
+      "facts": [
+        {
+          "id": "price",
+          "label": {
+            "en": "Price",
+            "de": "Preis"
+          },
+          "path": "cost",
+          "format": "price",
+          "currencies": [
+            {
+              "key": "mk",
+              "label": {
+                "en": "MK",
+                "de": "MK"
+              }
+            },
+            {
+              "key": "kn",
+              "label": {
+                "en": "kn",
+                "de": "Kn"
+              }
+            }
+          ]
+        },
+        {
+          "id": "weight",
+          "label": {
+            "en": "Weight (lb.)",
+            "de": "Gewicht (lb.)"
+          },
+          "path": "weight"
+        },
+        {
+          "id": "use",
+          "label": {
+            "en": "Used for",
+            "de": "Wofür"
+          },
+          "path": "use"
+        }
+      ],
+      "sort": ["weight"]
+    }
+  }
 }

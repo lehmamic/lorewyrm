@@ -32,7 +32,8 @@
     "expected": {
       "values": {
         "stamina": 3,
-        "coins": 65
+        "coins": 65,
+        "knots": 0
       },
       "inventory": {
         "rope": {
@@ -45,6 +46,80 @@
         },
         "chisel": {
           "entry": "drift-caravan:tool:chisel",
+          "quantity": 1
+        }
+      }
+    }
+  },
+  {
+    "name": "purchases are paid from the purse and packed",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "drift-caravan",
+      "level": 1,
+      "values": {
+        "stamina": 3
+      },
+      "choices": {
+        "drift-caravan:role:drover#craft": {
+          "entries": ["drift-caravan:tool:chisel"]
+        },
+        "drift-caravan:role:drover#kit": {
+          "options": ["coins"]
+        },
+        "drift-caravan:home:dune#kit": {
+          "options": ["coins"]
+        }
+      },
+      "entries": [
+        {
+          "id": "drift-caravan:role:drover"
+        },
+        {
+          "id": "drift-caravan:home:dune"
+        },
+        {
+          "id": "drift-caravan:gear:rope",
+          "as": "purchased",
+          "quantity": 2
+        },
+        {
+          "id": "drift-caravan:gear:sling-pellets",
+          "as": "purchased",
+          "quantity": 40,
+          "bundle": 20
+        },
+        {
+          "id": "drift-caravan:gear:sling-pellets",
+          "as": "purchased",
+          "quantity": 10,
+          "bundle": 10
+        },
+        {
+          "id": "drift-caravan:tool:hand-drum",
+          "as": "purchased",
+          "quantity": 1
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "stamina": 3,
+        "coins": 112,
+        "knots": 2
+      },
+      "inventory": {
+        "rope": {
+          "entry": "drift-caravan:gear:rope",
+          "quantity": 2
+        },
+        "sling-pellets": {
+          "entry": "drift-caravan:gear:sling-pellets",
+          "quantity": 50
+        },
+        "hand-drum": {
+          "entry": "drift-caravan:tool:hand-drum",
           "quantity": 1
         }
       }
@@ -223,7 +298,43 @@
             ]
           }
         }
-      ]
+      ],
+      "shop": {
+        "entries": {
+          "types": ["gear", "tool"]
+        },
+        "price": "cost",
+        "bundles": {
+          "path": "packs",
+          "count": "count",
+          "price": "cost",
+          "label": "name"
+        },
+        "currencies": [
+          {
+            "key": "mk",
+            "label": {
+              "en": "MK",
+              "de": "MK"
+            },
+            "value": 10
+          },
+          {
+            "key": "kn",
+            "label": {
+              "en": "kn",
+              "de": "Kn"
+            },
+            "value": 1
+          }
+        ],
+        "budget": [
+          {
+            "currency": "mk",
+            "amount": 15
+          }
+        ]
+      }
     }
   },
   {

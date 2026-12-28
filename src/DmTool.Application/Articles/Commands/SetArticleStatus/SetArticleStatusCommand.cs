@@ -9,5 +9,5 @@ public sealed record SetArticleStatusCommand(
     public static SetArticleStatusCommand ForRelease(ArticleId articleId, bool isReleased) =>
         isReleased
             ? new(articleId, ArticleStatus.Published)
-            : new(articleId, ArticleStatus.Draft, OnlyIfPublished: true);
+            : new(articleId, ArticleStatus.Ready, OnlyIfPublished: true);
 }

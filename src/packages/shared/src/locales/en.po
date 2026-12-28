@@ -935,6 +935,10 @@ msgstr "All sessions"
 msgid "All side plots have been played."
 msgstr "All side plots have been played."
 
+#: src/packages/shared/src/articles/article-status-filter-select.tsx
+msgid "All statuses"
+msgstr "All statuses"
+
 #: src/packages/shared/src/print/cards/print-entry-cards.tsx
 msgid "All these entries are locked"
 msgstr "All these entries are locked"
@@ -2741,6 +2745,10 @@ msgstr "Filter by scene"
 msgid "Filter by session"
 msgstr "Filter by session"
 
+#: src/packages/shared/src/articles/article-status-filter-select.tsx
+msgid "Filter by status"
+msgstr "Filter by status"
+
 #: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
 msgid "Filter features"
 msgstr "Filter features"
@@ -2852,6 +2860,18 @@ msgstr "From defeated opponents"
 #: src/packages/shared/src/characters/additions-context.ts
 msgid "From the game master"
 msgstr "From the game master"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Fully prepared, not visible to players."
+msgstr "Fully prepared, not visible to players."
+
+#: src/packages/shared/src/articles/article-status-control.tsx
+msgid "Fully prepared, not visible to players. Once published, they see all of it."
+msgstr "Fully prepared, not visible to players. Once published, they see all of it."
+
+#: src/packages/shared/src/articles/article-status-control.tsx
+msgid "Fully prepared, not visible to players. Once published, they see everything except what is behind the screen: motivation, relationships, rumours, secret, stat block and loot."
+msgstr "Fully prepared, not visible to players. Once published, they see everything except what is behind the screen: motivation, relationships, rumours, secret, stat block and loot."
 
 #: src/packages/shared/src/character-sheet/detail-section.tsx
 #: src/packages/shared/src/characters/details-dialog.tsx
@@ -3662,6 +3682,10 @@ msgstr "Managed in your Lorewyrm account."
 msgid "Mark all as read"
 msgstr "Mark all as read"
 
+#: src/packages/shared/src/articles/use-article-status-commands.tsx
+msgid "Mark article as ready"
+msgstr "Mark article as ready"
+
 #: src/packages/shared/src/articles/use-article-played-commands.tsx
 msgid "Mark as not played"
 msgstr "Mark as not played"
@@ -4102,6 +4126,10 @@ msgid "No article found"
 msgstr "No article found"
 
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "No article matches."
+msgstr "No article matches."
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "No articles have been published yet"
 msgstr "No articles have been published yet"
 
@@ -4538,6 +4566,10 @@ msgstr "Not provided"
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "Not rated"
 msgstr "Not rated"
+
+#: src/packages/shared/src/articles/article-status-filter-select.tsx
+msgid "Not ready yet"
+msgstr "Not ready yet"
 
 #: src/packages/shared/src/session-run/live-notes.tsx
 msgid "Not saved"
@@ -5548,6 +5580,10 @@ msgstr "Read the whole rule"
 #: src/packages/shared/src/worlds/use-world-role-label.ts
 msgid "Reader"
 msgstr "Reader"
+
+#: src/packages/shared/src/articles/use-article-labels.ts
+msgid "Ready"
+msgstr "Ready"
 
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx

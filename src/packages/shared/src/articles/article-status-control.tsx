@@ -11,13 +11,14 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-  StatusDot,
   Text,
   TextColor,
 } from '@lorewyrm/design-system';
 
-import { ArticleStatus, articleStatuses, statusTone } from './article-status';
+import { ArticleStatus, articleStatuses } from './article-status';
 import { StatusActions, StatusControl, StatusLabel } from './article-status-control.styled';
+import { StatusRow } from './article-status-dot.styled';
+import { ArticleStatusMark } from './article-status-mark';
 import { useArticleLabels } from './use-article-labels';
 import type { ArticleStatusChange } from './use-article-status-change';
 
@@ -40,6 +41,12 @@ export function ArticleStatusControl({ status, isNpc, change, isProcessing }: Ar
       return isNpc
         ? t`Players see everything except what is behind the screen: motivation, relationships, rumours, secret, stat block and loot.`
         : t`Players see the whole article.`;
+    }
+
+    if (status === ArticleStatus.Ready) {
+      return isNpc
+        ? t`Fully prepared, not visible to players. Once published, they see everything except what is behind the screen: motivation, relationships, rumours, secret, stat block and loot.`
+        : t`Fully prepared, not visible to players. Once published, they see all of it.`;
     }
 
     return isNpc
@@ -73,7 +80,7 @@ export function ArticleStatusControl({ status, isNpc, change, isProcessing }: Ar
             <Button
               ref={menuRef}
               size={ControlSize.Small}
-              iconStart={<StatusDot tone={statusTone(status)} />}
+              iconStart={<ArticleStatusMark status={status} />}
               iconEnd={<ChevronDown aria-hidden />}
               aria-label={t`Change status: ${label}`}
             >
@@ -84,7 +91,10 @@ export function ArticleStatusControl({ status, isNpc, change, isProcessing }: Ar
             <DropdownMenuRadioGroup value={status} onValueChange={(next) => void change(next as ArticleStatus)}>
               {articleStatuses.map((option) => (
                 <DropdownMenuRadioItem key={option} value={option} disabled={isProcessing}>
-                  {statusLabel(option)}
+                  <StatusRow>
+                    <ArticleStatusMark status={option} />
+                    {statusLabel(option)}
+                  </StatusRow>
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>

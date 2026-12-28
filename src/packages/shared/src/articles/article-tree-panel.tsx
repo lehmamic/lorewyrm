@@ -18,6 +18,8 @@ import { ArticleCategory } from './article-category';
 import { ArticleCategoryIcon } from './article-category-icon';
 import type { ArticleListItem } from './article-list-item';
 import { ArticleStatusDot } from './article-status-dot';
+import type { ArticleStatusFilter } from './article-status-filter';
+import { ArticleStatusFilterSelect } from './article-status-filter-select';
 import { type ArticleTreeEntry, buildArticleTree } from './article-tree';
 import { PanelEmpty, PanelNoMatch, PlayedText } from './article-tree-panel.styled';
 import { type PlayedCount, playedScenesOf } from './played-scenes';
@@ -25,19 +27,27 @@ import { type PlayedCount, playedScenesOf } from './played-scenes';
 export type PlayedFilterControl = {
   hidesPlayed: boolean;
   onChange: (hidesPlayed: boolean) => void;
-  noMatchText: string;
+};
+
+export type NoMatch = {
+  text: string;
   showAllLabel: string;
+  onShowAll: () => void;
 };
 
 export type ArticleTreePanelProps = {
   label: string;
   articles: readonly ArticleListItem[];
   allArticles: readonly ArticleListItem[];
+  mutedIds: ReadonlySet<string>;
+  statusFilter: ArticleStatusFilter | null;
+  onStatusFilterChange: (filter: ArticleStatusFilter) => void;
   activeId: string | null;
   canEdit: boolean;
   newLabel: string;
   emptyText: string;
   playedFilter: PlayedFilterControl | null;
+  noMatch: NoMatch | null;
   onSelect: (id: string) => void;
   onMove: (id: string, toIndex: number) => void;
   onNew: () => void;
@@ -83,13 +93,15 @@ function toNodes(
   entries: ArticleTreeEntry[],
   allArticles: readonly ArticleListItem[],
   showStatus: boolean,
+  mutedIds: ReadonlySet<string>,
 ): TreeNode[] {
   return entries.map((entry) => ({
     id: entry.id,
     label: entry.name,
+    isMuted: mutedIds.has(entry.id),
     icon: <ArticleCategoryIcon category={entry.category} />,
     trailing: showStatus && trailingOf(entry, allArticles),
-    children: entry.children.length > 0 ? toNodes(entry.children, allArticles, showStatus) : undefined,
+    children: entry.children.length > 0 ? toNodes(entry.children, allArticles, showStatus, mutedIds) : undefined,
   }));
 }
 
@@ -97,19 +109,23 @@ export function ArticleTreePanel({
   label,
   articles,
   allArticles,
+  mutedIds,
+  statusFilter,
+  onStatusFilterChange,
   activeId,
   canEdit,
   newLabel,
   emptyText,
   playedFilter,
+  noMatch,
   onSelect,
   onMove,
   onNew,
 }: ArticleTreePanelProps) {
   const { t } = useLingui();
   const nodes = useMemo(
-    () => toNodes(buildArticleTree(articles), allArticles, canEdit),
-    [allArticles, articles, canEdit],
+    () => toNodes(buildArticleTree(articles), allArticles, canEdit, mutedIds),
+    [allArticles, articles, canEdit, mutedIds],
   );
 
   return (
@@ -124,16 +140,18 @@ export function ArticleTreePanel({
           {newLabel}
         </Button>
       )}
+      {statusFilter && <ArticleStatusFilterSelect value={statusFilter} onValueChange={onStatusFilterChange} />}
       {playedFilter && <HidePlayedSwitch hidesPlayed={playedFilter.hidesPlayed} onChange={playedFilter.onChange} />}
-      {nodes.length === 0 && playedFilter?.hidesPlayed ? (
+      {nodes.length === 0 && noMatch ? (
         <PanelNoMatch>
-          <PanelEmpty>{playedFilter.noMatchText}</PanelEmpty>
-          <Button size={ControlSize.Small} onClick={() => playedFilter.onChange(false)}>
-            {playedFilter.showAllLabel}
+          <PanelEmpty>{noMatch.text}</PanelEmpty>
+          <Button size={ControlSize.Small} onClick={noMatch.onShowAll}>
+            {noMatch.showAllLabel}
           </Button>
         </PanelNoMatch>
       ) : nodes.length > 0 ? (
         <Tree
+          key={statusFilter}
           nodes={nodes}
           label={label}
           activeId={activeId}

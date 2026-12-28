@@ -203,7 +203,7 @@ type Mutation {
   "Marks a plot or a scene of a campaign as played, or as not played again. Publishes nothing. Marking a session as played marks the scenes of its path by itself."
   setArticlePlayed(input: SetArticlePlayedInput!): SetArticlePlayedPayload!
     @cost(weight: "10")
-  "Publishes an article, or turns a published one into a draft again."
+  "Publishes an article, or sets a published one back to READY, which hides it from players."
   setArticleRelease(input: SetArticleReleaseInput!): SetArticleReleasePayload!
     @cost(weight: "10")
     @deprecated(reason: "Use setArticleStatus.")
@@ -3797,6 +3797,8 @@ enum ArticleStatus {
   OUTDATED
   "Visible to players and readers."
   PUBLISHED
+  "Fully prepared, not visible to players."
+  READY
 }
 
 enum CampaignKind {

@@ -87,6 +87,9 @@ public sealed class LinkTargetTests
     {
         Assert.Empty(await CampaignTargetsAsync(asPlayers: true));
 
+        _npc.ChangeStatus(ArticleStatus.Ready, WorldFactory.CreatedAt);
+        Assert.Empty(await CampaignTargetsAsync(asPlayers: true));
+
         _npc.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
         Assert.Equal(["Captain Vex"], (await CampaignTargetsAsync(asPlayers: true)).Select(target => target.Name));
 

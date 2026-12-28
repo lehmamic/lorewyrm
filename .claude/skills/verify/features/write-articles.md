@@ -1,12 +1,15 @@
 # Write and publish articles
 
-A game master writes articles in a tree. A draft is visible to game masters only, and publishing shows it to the players.
+A game master writes articles in a tree. A draft or a ready article is visible to game masters only, and publishing shows it to the players.
 
 ## Sub-features
 
 - `article-edit` changes the Markdown text of an article and keeps it.
 - `article-draft-hidden` hides drafts from players.
+- `article-ready` marks an article as fully prepared, still hidden from players.
+- `article-status-filter` filters the tree by status and keeps the filter in the URL.
 - `article-publish` shows the article to players, read-only.
+- `article-withdraw` hides a published article again, as `Ready`.
 - `article-create` adds an article to the tree.
 
 ## How to get to it (user POV)
@@ -15,7 +18,9 @@ A game master writes articles in a tree. A draft is visible to game masters only
 - Players: campaign, `Articles` in `Campaign modes`.
 - The world wiki has the same editor: world, `Wiki`.
 - `New sub-article` on an article.
-- Command bar (⌘P) with the name of the article, or `New article`, `Edit article`, `Publish article`, `Hide article from players`.
+- Command bar (⌘P) with the name of the article, or `New article`, `Edit article`, `Publish article`, `Mark article as ready`, `Hide article from players`.
+- `Status` on an article: `Change status`, then `Ready`.
+- `Filter by status` above the tree.
 
 ## Driving it with verify.ts
 
@@ -52,6 +57,46 @@ see h2 "The wax cellar"
 see text "leads to the sea."
 reload
 see text "leads to the sea."
+```
+
+- **Mark it ready** from the menu. The tree shows it.
+
+```steps gm
+click button "Change status: Draft"
+click menuitemradio "Ready"
+see button "Change status: Ready"
+text treeitem "The wax cellar" "Ready"
+shot ready
+```
+
+- **Ready stays hidden** from the player in the app, over GraphQL and over MCP.
+
+```steps player
+reload
+see text "No articles yet"
+gone treeitem "The wax cellar"
+graphql { myCampaigns { articles { name status } } }
+lacks "The wax cellar"
+mcp list_campaigns
+keep campaign "The Dimming Lamps" id
+mcp list_articles {"campaignId":"<campaign>"}
+lacks "The wax cellar"
+```
+
+- **Filter the tree.** The filter is in the URL and survives a reload. Nothing is published yet.
+
+```steps gm
+click combobox "Filter by status"
+click option ="Ready"
+url "status=ready"
+reload
+see treeitem "The wax cellar"
+shot filtered
+click combobox "Filter by status"
+click option "Published"
+see text "No article matches."
+click button "Show all articles"
+see treeitem "The wax cellar"
 ```
 
 - **Publish it.** The tree shows the new status.
@@ -102,10 +147,26 @@ answer "The wax cellar"
 lacks "The old sluice"
 ```
 
+- **Withdraw it.** It is ready again. Publish it once more for the journeys that follow.
+
+```steps gm
+click treeitem "The wax cellar"
+see button "Change status: Published"
+press "ControlOrMeta+Shift+p"
+type "hide article"
+click option "Hide article from players"
+see button "Change status: Ready"
+text treeitem "The wax cellar" "Ready"
+click button ="Publish"
+see button "Change status: Published"
+settle
+```
+
 ## Gotchas
 
 - An article about a person keeps its secret part after publishing, and players find it under `NPCs`: see `manage-npcs.md`.
-- Not driven: taking an article back, `Delete` with `Undo`, aliases and the order in the tree.
+- Not driven: `Mark article as ready` in the command bar, `Delete` with `Undo`, aliases and the order in the tree.
 - `fill` replaces the whole text of the editor.
 - A treeitem contains its children in its accessible text. Use an article without children for `text treeitem`.
 - The import never publishes. After the launch every article is a draft.
+- Without a search the command bar lists only its first results, so type the name of a status command.

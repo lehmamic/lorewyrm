@@ -118,23 +118,30 @@ public sealed class ArticleVisibilityTests
     {
         var shown = Publish(ArticleFactory.InCampaign(_campaign, "Shown", category));
         var hidden = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Hidden", category));
+        var ready = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Ready", category));
+        ready.ChangeStatus(ArticleStatus.Ready, WorldFactory.CreatedAt);
         _context.SignedIn = _player;
 
         Assert.Equal("Shown", (await GetAsync(shown)).Name);
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => GetAsync(hidden));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => GetAsync(ready));
         Assert.Equal("Shown", Assert.Single(await ListCampaignAsync()).Name);
     }
 
     [Theory]
     [InlineData("player", new[] { "Campaign shown", "World shown" })]
-    [InlineData("playingContributor", new[] { "Campaign shown", "World hidden", "World shown" })]
-    [InlineData("gameMaster", new[] { "Campaign hidden", "Campaign shown", "World shown" })]
+    [InlineData("playingContributor", new[] { "Campaign shown", "World hidden", "World ready", "World shown" })]
+    [InlineData("gameMaster", new[] { "Campaign hidden", "Campaign ready", "Campaign shown", "World shown" })]
     public async Task LinkTargetsOfACampaignFollowBothRoles(string viewer, string[] expected)
     {
         Publish(ArticleFactory.InCampaign(_campaign, "Campaign shown"));
         Publish(ArticleFactory.InWorld(_world, "World shown"));
         _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Campaign hidden"));
         _context.Articles.Seed(ArticleFactory.InWorld(_world, "World hidden"));
+        _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Campaign ready"))
+            .ChangeStatus(ArticleStatus.Ready, WorldFactory.CreatedAt);
+        _context.Articles.Seed(ArticleFactory.InWorld(_world, "World ready"))
+            .ChangeStatus(ArticleStatus.Ready, WorldFactory.CreatedAt);
         SignIn(viewer);
 
         var targets = await new ListCampaignLinkTargetsQueryHandler(
@@ -149,6 +156,10 @@ public sealed class ArticleVisibilityTests
     {
         var guild = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Guild", ArticleCategory.Organisation));
         var town = _context.Articles.Seed(ArticleFactory.InWorld(_world, "Port Lantern"));
+        guild.ChangeStatus(ArticleStatus.Ready, WorldFactory.CreatedAt);
+        town.ChangeStatus(ArticleStatus.Ready, WorldFactory.CreatedAt);
+        _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Hidden spy", ArticleCategory.Person))
+            .ChangeStatus(ArticleStatus.Ready, WorldFactory.CreatedAt);
         var npc = Publish(ArticleFactory.InCampaign(_campaign, "Vex", ArticleCategory.Person));
         npc.ReplaceReferences(
             [(ArticleReferenceFields.Faction, guild), (ArticleReferenceFields.Location, town)], WorldFactory.CreatedAt);
@@ -165,9 +176,24 @@ public sealed class ArticleVisibilityTests
             _context.SignedIn = viewer;
             var summary = Assert.Single(
                 await new ListCampaignNpcsQueryHandler(_context.Articles, _context.Campaigns, _context.Scopes, _context.Policy)
-                    .Handle(new ListCampaignNpcsQuery(_campaign.Id), Token));
+                    .Handle(new ListCampaignNpcsQuery(_campaign.Id), Token),
+                listed => listed.Id == npc.Id.Value);
             return ((await GetAsync(npc)).References.Count, summary.Faction, summary.Location);
         }
+    }
+
+    [Fact]
+    public async Task APlayerNeverListsAReadyNpc()
+    {
+        _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Vex", ArticleCategory.Person))
+            .ChangeStatus(ArticleStatus.Ready, WorldFactory.CreatedAt);
+        var handler = new ListCampaignNpcsQueryHandler(_context.Articles, _context.Campaigns, _context.Scopes, _context.Policy);
+
+        _context.SignedIn = _player;
+        Assert.Empty(await handler.Handle(new ListCampaignNpcsQuery(_campaign.Id), Token));
+
+        _context.SignedIn = _gameMaster;
+        Assert.Single(await handler.Handle(new ListCampaignNpcsQuery(_campaign.Id), Token));
     }
 
     [Fact]
@@ -218,7 +244,8 @@ public sealed class ArticleVisibilityTests
 
         Assert.Equal(ArticleStatus.Stub, (await ReleaseAsync(false)).Status);
         Assert.Equal(ArticleStatus.Published, (await ReleaseAsync(true)).Status);
-        Assert.Equal(ArticleStatus.Draft, (await ReleaseAsync(false)).Status);
+        Assert.Equal(ArticleStatus.Ready, (await ReleaseAsync(false)).Status);
+        Assert.False(plot.IsPublished);
 
         async Task<ArticleResponse> ReleaseAsync(bool isReleased) =>
             await SendAsync(SetArticleStatusCommand.ForRelease(plot.Id, isReleased));
@@ -284,7 +311,7 @@ public sealed class ArticleVisibilityTests
 
     private List<Article> SeedUnpublished(Func<string, Article> create) =>
     [
-        .. new[] { ArticleStatus.Draft, ArticleStatus.Stub, ArticleStatus.Outdated }.Select(status =>
+        .. new[] { ArticleStatus.Draft, ArticleStatus.Stub, ArticleStatus.Outdated, ArticleStatus.Ready }.Select(status =>
         {
             var article = _context.Articles.Seed(create($"Hidden {status}"));
             article.ChangeStatus(status, WorldFactory.CreatedAt);

@@ -53,6 +53,7 @@ export function useArticleLabels() {
     const statuses: Record<ArticleStatus, { label: string; description: string }> = {
       DRAFT: { label: t`Draft`, description: t`Work in progress, may still change.` },
       STUB: { label: t`Stub`, description: t`Only a placeholder, the content is still missing.` },
+      READY: { label: t`Ready`, description: t`Fully prepared, not visible to players.` },
       PUBLISHED: { label: t`Published`, description: t`Visible to players.` },
       OUTDATED: { label: t`Outdated`, description: t`No longer true, kept for reference.` },
     };

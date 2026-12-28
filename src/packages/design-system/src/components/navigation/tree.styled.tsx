@@ -68,6 +68,15 @@ export const TreeRow = styled.div<{ $level: number }>`
     color: var(--text);
   }
 
+  & [data-muted] {
+    color: var(--muted);
+  }
+
+  &:hover [data-muted],
+  &[data-active='true'] [data-muted] {
+    color: inherit;
+  }
+
   &[data-dragging='true'] {
     opacity: 0.5;
   }

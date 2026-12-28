@@ -231,6 +231,39 @@ describe('the NPC list', () => {
     await waitFor(() => user.click(screen.getByRole('button', { name: 'Dismiss' })));
   });
 
+  const prepared = () => [person('ready', 'Ada', { status: 'READY' }), person('draft', 'Bram')];
+
+  it('shows a ready NPC with its mark and filters by status in the URL', async () => {
+    const { user, router } = setUp('/npcs', prepared());
+
+    const [ada] = await npcItems();
+    expect(ada).toHaveTextContent('Ready');
+    expect(ada!.querySelector('.lucide-circle-check')).toBeInTheDocument();
+    await user.click(screen.getByRole('combobox', { name: 'Filter by status' }));
+    await user.click(await screen.findByRole('option', { name: 'Not ready yet' }));
+
+    expect(router.state.location.search).toBe('?status=not-ready');
+    expect(await npcItems()).toHaveLength(1);
+    await user.click(screen.getByRole('link', { name: /Bram/ }));
+    expect(router.state.location).toMatchObject({ pathname: `${campaign}/npcs/draft`, search: '?status=not-ready' });
+  });
+
+  it('resets the status filter', async () => {
+    const { user, router } = setUp('/npcs?status=stub', prepared());
+
+    await user.click(await screen.findByRole('button', { name: 'Show all NPCs' }));
+
+    expect(await npcItems()).toHaveLength(2);
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('ignores the status filter of a player', async () => {
+    setUp('/npcs?status=stub', prepared(), { overrides: player });
+
+    expect(await npcItems()).toHaveLength(2);
+    expect(screen.queryByRole('combobox', { name: 'Filter by status' })).not.toBeInTheDocument();
+  });
+
   it('groups by what an NPC belongs to, the others last', async () => {
     const { container, user, router } = setUp('/npcs', heistCrew());
 

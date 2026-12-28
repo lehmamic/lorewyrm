@@ -9,7 +9,8 @@ internal sealed record SessionFightDocument(
     int Round,
     FighterId? ActiveFighterId,
     IReadOnlyList<FighterDocument> Fighters,
-    Instant? EndedAt)
+    Instant? EndedAt,
+    IReadOnlyList<FighterDocument>? Removed = null)
 {
     public static SessionFightDocument From(SessionFight fight) =>
         new(
@@ -17,8 +18,15 @@ internal sealed record SessionFightDocument(
             fight.Round,
             fight.ActiveFighterId,
             [.. fight.Fighters.Select(FighterDocument.From)],
-            fight.EndedAt);
+            fight.EndedAt,
+            [.. fight.Removed.Select(FighterDocument.From)]);
 
     public SessionFight ToFight() =>
-        new(EncounterId, Round, ActiveFighterId, [.. Fighters.Select(fighter => fighter.ToFighter())], EndedAt);
+        new(
+            EncounterId,
+            Round,
+            ActiveFighterId,
+            [.. Fighters.Select(fighter => fighter.ToFighter())],
+            EndedAt,
+            [.. (Removed ?? []).Select(fighter => fighter.ToFighter())]);
 }

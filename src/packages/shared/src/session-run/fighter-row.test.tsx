@@ -29,6 +29,9 @@ const goblin: Fighter = {
   id: 'combatant-1-1',
   combatantId: 'combatant-1',
   characterId: null,
+  entryId: null,
+  statblockId: null,
+  npcId: null,
   avatarImageId: null,
   name: 'Goblin',
   number: 1,
@@ -69,6 +72,7 @@ function Row({ onChange, fighter = goblin }: { onChange: (fighter: Fighter) => v
       }}
       onChange={(_, change) => onChange(change(fighter))}
       onTakeOut={() => undefined}
+      onRemove={() => undefined}
     />
   );
 }

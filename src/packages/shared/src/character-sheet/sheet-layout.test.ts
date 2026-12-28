@@ -156,14 +156,3 @@ describe('arrangeSections', () => {
     expect(panelIds(arrangeSections({ others: [abilities], tabs: [] }, true))).toEqual([]);
   });
 });
-
-describe('a section of the area preview', () => {
-  it('is not on the sheet and opens no tab', () => {
-    const beside: Sheet = {
-      tabs: [{ id: 'combat', label: { en: 'Combat' } }],
-      sections: [section('head'), section('known', { area: 'preview' })],
-    };
-
-    expect(sheetLayout(beside, contentWith({})).others.map(({ id }) => id)).toEqual(['head']);
-  });
-});

@@ -12,9 +12,7 @@ export type SheetLayout = {
 };
 
 export function sheetLayout(sheet: Sheet, content: SheetContent): SheetLayout {
-  const sections = sheet.sections.filter(
-    (section) => section.area !== 'preview' && shownFields(section.fields, content).length > 0,
-  );
+  const sections = sheet.sections.filter((section) => shownFields(section.fields, content).length > 0);
   const { header, others } = placeSections(sheet, sections, content);
   const tabs = (sheet.tabs ?? []).filter((tab) => others.some((section) => section.tab === tab.id));
 

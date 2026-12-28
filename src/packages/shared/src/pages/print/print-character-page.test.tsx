@@ -5,7 +5,14 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
-import type { CharacterDraft, CharacterPlay, DerivedStats, PluginBundle, RollDescription } from '@lorewyrm/plugin-api';
+import type {
+  CharacterDraft,
+  CharacterPlay,
+  DerivedStats,
+  PluginBundle,
+  RollDescription,
+  SheetSection,
+} from '@lorewyrm/plugin-api';
 
 import { Locale } from '../../i18n/locale';
 import type { PluginHost } from '../../rule-engine/plugin-host';
@@ -1024,6 +1031,18 @@ describe('Printing the actions of a character', () => {
     expect(items.length - 1 + moreThan(note)).toBe(marked.length);
     expect(items.length).toBeLessThanOrEqual(6);
     expect(screen.getByRole('region', { name: 'Page 1' })).toContainElement(items[0]!);
+  });
+
+  it('leaves out a section of the area preview without a print layout', async () => {
+    const sheet = { ...watch.pack.sheet!, print: undefined };
+    const beside: SheetSection = { ...sheet.sections[0]!, id: 'beside', label: { en: 'Beside' }, area: 'preview' };
+    setUpWatch({
+      bundle: { ...watch, pack: { ...watch.pack, sheet: { ...sheet, sections: [beside, ...sheet.sections] } } },
+    });
+    await findPrintable();
+
+    expect(screen.getByText(sheet.sections[0]!.label.en!)).toBeInTheDocument();
+    expect(screen.queryByText('Beside')).not.toBeInTheDocument();
   });
 
   it('prints them in the sections of the sheet without a print layout', async () => {

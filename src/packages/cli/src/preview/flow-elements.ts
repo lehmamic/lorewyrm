@@ -5,6 +5,8 @@ import { printable } from './printable.ts';
 
 const listed = 12;
 // Why: the only words of the app that are read here, the language of a flow is one of the two.
+const rowLists = ['Features and choices', 'Merkmale und Wahlen'];
+const wholeRule = ['Read the whole rule', 'Ganze Regel lesen'];
 const from = ['From', 'Von'];
 const reopen = /^(Change selection|Auswahl ändern)$/;
 const closedSection = /^(Not available|Nicht verfügbar) \(\d+\)$/;
@@ -34,6 +36,41 @@ function originOf(group: AxNode): string | undefined {
   return undefined;
 }
 
+const rowsOf = (tree: AxNode) => withRole(mainOf(tree), 'group').filter(({ name }) => rowLists.includes(name));
+
+// The next row of a step that is closed, its choices are not in the page.
+export function closedRow(tree: AxNode): AxNode | undefined {
+  return rowsOf(tree)
+    .flatMap((rows) => withRole(rows, 'heading'))
+    .flatMap((heading) => withRole(heading, 'button'))
+    .find(({ name, isExpanded }) => isExpanded === false && !closedSection.test(name));
+}
+
+export function shortenedRule(tree: AxNode): AxNode | undefined {
+  return rowsOf(tree)
+    .concat(withRole(mainOf(tree), 'region'))
+    .flatMap((part) => withRole(part, 'button'))
+    .find(({ name, isExpanded }) => isExpanded === false && wholeRule.includes(name));
+}
+
+const buttonOf = (node: AxNode, names: readonly string[]) =>
+  withRole(node, 'button').find(({ name }) => names.includes(name));
+
+// The card that stands for the picker once the entry of a step is selected, with the button that reopens it.
+export function entryCard(tree: AxNode): { entry: string; change: AxNode } | null {
+  for (const region of withRole(mainOf(tree), 'region')) {
+    const change = buttonOf(region, [`Change ${region.name}`, `${region.name} ändern`]);
+    if (change) {
+      return { entry: region.name, change };
+    }
+  }
+  return null;
+}
+
+export function keepButton(tree: AxNode, entry: string): AxNode | undefined {
+  return buttonOf(mainOf(tree), [`Keep ${entry}`, `${entry} behalten`]);
+}
+
 // The part of the page that holds a choice: its fieldset, else the radio group or region of that name.
 export function choiceOf(tree: AxNode, { choice, from: origin }: Named): AxNode | null {
   const main = mainOf(tree);
@@ -58,7 +95,7 @@ export function choiceOf(tree: AxNode, { choice, from: origin }: Named): AxNode 
 export function choiceNames(tree: AxNode): string[] {
   return withRole(mainOf(tree), 'group', 'radiogroup')
     .map(({ name }) => name)
-    .filter(Boolean);
+    .filter((name) => name && !rowLists.includes(name));
 }
 
 export function optionsOf(container: AxNode): AxNode[] {

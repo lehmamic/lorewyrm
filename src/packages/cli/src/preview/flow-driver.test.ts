@@ -289,3 +289,91 @@ describe('play on a choice of numbers', () => {
     await expect(requireNoDialog(flow)).rejects.toThrow('The script ends while the dialog "Train it?" is open.');
   });
 });
+
+describe('play on a step with rows and a card', () => {
+  function steppedPage() {
+    const open = { picker: false, row: false };
+    let entry = 'Warden';
+    let colour = '';
+    const clicked: string[] = [];
+    const radio = (name: string, isChecked: boolean) => node('radio', name, { isChecked });
+    const tree = () =>
+      node(
+        'main',
+        '',
+        {},
+        ...(open.picker
+          ? [
+              node('radiogroup', 'Lantern', {}, radio('Warden', entry === 'Warden'), radio('Seer', entry === 'Seer')),
+              node('button', `Keep ${entry}`),
+            ]
+          : [
+              node('region', entry, {}, node('button', `Change ${entry}`)),
+              node(
+                'group',
+                'Features and choices',
+                {},
+                node('heading', 'Flame', {}, node('button', 'Flame', { isExpanded: open.row })),
+                ...(open.row
+                  ? [node('group', 'Colour', {}, radio('Red', colour === 'Red'), radio('Blue', colour === 'Blue'))]
+                  : []),
+              ),
+            ]),
+      );
+    const { flow } = fakePage([]);
+    flow.workflows = [
+      {
+        id: 'create',
+        kind: 'create',
+        label: { en: 'Create' },
+        steps: [{ id: 'lantern', kind: 'select-entry', label: { en: 'Lantern' } }],
+      },
+    ];
+    flow.page = {
+      ...flow.page,
+      tree: () => Promise.resolve(tree()),
+      click: ({ role, name }) => {
+        clicked.push(name);
+        if (name === `Change ${entry}`) {
+          open.picker = true;
+        } else if (name === `Keep ${entry}`) {
+          open.picker = false;
+        } else if (name === 'Flame') {
+          open.row = !open.row;
+        } else if (role === 'radio' && open.picker) {
+          entry = name;
+          open.picker = false;
+        } else if (role === 'radio') {
+          colour = name;
+        }
+        return Promise.resolve();
+      },
+    };
+    return { flow, clicked };
+  }
+
+  it('takes a selected entry as it is, and changes the card for another one', async () => {
+    const { flow, clicked } = steppedPage();
+
+    await play(flow, { op: 'select', entry: 'Warden' });
+    expect(clicked).toEqual([]);
+
+    await play(flow, { op: 'select', entry: 'Seer' });
+    expect(clicked).toEqual(['Change Warden', 'Seer']);
+  });
+
+  it('opens a closed row for its choice', async () => {
+    const { flow, clicked } = steppedPage();
+
+    await play(flow, { op: 'choose', choice: 'Colour', options: ['Blue'] });
+
+    expect(clicked).toEqual(['Flame', 'Blue']);
+  });
+
+  it('reads the picker behind the card and closes it again', async () => {
+    const { flow, clicked } = steppedPage();
+
+    await expect(play(flow, { op: 'locked', choice: 'Lantern', option: 'Seer' })).rejects.toThrow('is not locked');
+    expect(clicked).toEqual(['Flame', 'Change Warden']);
+  });
+});

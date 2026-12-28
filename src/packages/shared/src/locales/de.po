@@ -95,6 +95,10 @@ msgstr "{count, plural, one {# neue Wahl} other {# neue Wahlen}}"
 msgid "{count} chosen"
 msgstr "{count} gewählt"
 
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "{count} open"
+msgstr "{count} offen"
+
 #: src/packages/shared/src/character-sheet/use-hit-points.ts
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "{current} of {max}"
@@ -357,6 +361,10 @@ msgstr "{names} und {others} weitere"
 #: src/packages/shared/src/print/cards/print-spell-card.tsx
 msgid "{number}/{total}"
 msgstr "{number}/{total}"
+
+#: src/packages/shared/src/workflows/steps/choice-rows.tsx
+msgid "{openCount} open"
+msgstr "{openCount} offen"
 
 #: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
@@ -1266,6 +1274,7 @@ msgid "Challenge rating"
 msgstr "Herausforderungsgrad"
 
 #: src/packages/shared/src/character-sheet/rest-actions.tsx
+#: src/packages/shared/src/workflows/steps/select-entry-step.tsx
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "Change"
 msgstr "Ändern"
@@ -1281,6 +1290,7 @@ msgstr "{label} ändern"
 #: src/packages/shared/src/characters/choice-changes.tsx
 #: src/packages/shared/src/characters/detail-changes.tsx
 #: src/packages/shared/src/features/change-pencil.tsx
+#: src/packages/shared/src/workflows/steps/select-entry-step.tsx
 msgid "Change {name}"
 msgstr "{name} ändern"
 
@@ -2428,6 +2438,10 @@ msgstr "Merkmal"
 msgid "Features"
 msgstr "Merkmale"
 
+#: src/packages/shared/src/workflows/steps/choice-rows.tsx
+msgid "Features and choices"
+msgstr "Merkmale und Wahlen"
+
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "Fewer dates"
 msgstr "Weniger Termine"
@@ -3026,6 +3040,7 @@ msgid "Keep"
 msgstr "Behalten"
 
 #: src/packages/shared/src/character-sheet/rest-actions.tsx
+#: src/packages/shared/src/workflows/steps/select-entry-step.tsx
 msgid "Keep {name}"
 msgstr "{name} behalten"
 
@@ -4987,6 +5002,10 @@ msgstr "Vorlesen"
 msgid "Read the book"
 msgstr "Buch lesen"
 
+#: src/packages/shared/src/workflows/rule-text.tsx
+msgid "Read the whole rule"
+msgstr "Ganze Regel lesen"
+
 #: src/packages/shared/src/worlds/use-world-role-label.ts
 msgid "Reader"
 msgstr "Leser"
@@ -5858,6 +5877,10 @@ msgstr "Siedlung"
 msgid "Short description"
 msgstr "Kurzbeschreibung"
 
+#: src/packages/shared/src/workflows/rule-text.tsx
+msgid "Shorten the rule"
+msgstr "Regel kürzen"
+
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "Show"
 msgstr "Anzeigen"
@@ -5891,7 +5914,6 @@ msgid "Show everyone to assign this book to a person."
 msgstr "Zeige alle an, um dieses Buch einer Person zuzuweisen."
 
 #: src/packages/shared/src/features/summarized-text.tsx
-#: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "Show less"
 msgstr "Weniger anzeigen"
 
@@ -5900,7 +5922,6 @@ msgid "Show message"
 msgstr "Meldung zeigen"
 
 #: src/packages/shared/src/features/summarized-text.tsx
-#: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "Show more"
 msgstr "Mehr anzeigen"
 
@@ -6125,6 +6146,10 @@ msgstr "Status von {name}: {label}"
 #: src/packages/shared/src/sessions/session-status-badge.tsx
 msgid "Status: {label}"
 msgstr "Status: {label}"
+
+#: src/packages/shared/src/workflows/step-links.tsx
+msgid "Step “{step}”: {names}"
+msgstr "Schritt «{step}»: {names}"
 
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Step back"
@@ -7221,6 +7246,7 @@ msgid "What you entered is kept."
 msgstr "Deine Eingaben bleiben erhalten."
 
 #: src/packages/shared/src/workflows/gains-list.tsx
+#: src/packages/shared/src/workflows/steps/choice-rows.tsx
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "What you gain"
 msgstr "Was du erhältst"

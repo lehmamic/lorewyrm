@@ -99,12 +99,14 @@ describe('shopping in an equipment step', () => {
 
     const table = screen.getByRole('table', { name: 'Gear' });
     expect(within(table).getByRole('columnheader', { name: 'Travel goods' })).toBeInTheDocument();
-    for (const column of ['Name', 'Carries', 'Lasts', 'Price', 'Quantity']) {
+    for (const column of ['Name', 'Weight', 'Carries', 'Lasts', 'Price', 'Quantity']) {
       expect(within(table).getByRole('columnheader', { name: column })).toBeInTheDocument();
     }
     expect(within(table).getAllByRole('columnheader', { name: /Price/ })).toHaveLength(1);
     expect(rowOf('Rope')).toHaveTextContent('Holds a loaded mule');
     expect(rowOf('Rope')).toHaveTextContent('2 MK');
+    // The unit stands at each value, the column has none of its own.
+    expect(rowOf('Rope')).toHaveTextContent('4 lb.');
     expect(rowOf('Sling pellets, 20 Clay')).toHaveTextContent('4 kn');
     expect(rowOf('Sling pellets, 10 Iron')).toHaveTextContent('3 MK');
     expect(screen.queryByRole('rowheader', { name: 'Whistle' })).not.toBeInTheDocument();
@@ -113,6 +115,20 @@ describe('shopping in an equipment step', () => {
 
     expect(rowOf('Hand loom')).toHaveTextContent('25 MK');
     expect(screen.queryByRole('rowheader', { name: 'Rope' })).not.toBeInTheDocument();
+  });
+
+  it('shows the badges of an entry beside its name', async () => {
+    const views = bundle.pack.entryViews!;
+    const gear = { ...views.gear!, badges: [{ id: 'sturdy', label: { en: 'Sturdy' }, path: 'sturdy' }] };
+    const entries = bundle.pack.entries.map((entry) =>
+      entry.id === id('gear:rope') ? { ...entry, data: { ...(entry.data as object), sturdy: true } } : entry,
+    );
+    await openShop(
+      renderShop({ from: { ...bundle, pack: { ...bundle.pack, entryViews: { ...views, gear }, entries } } }),
+    );
+
+    expect(screen.getByRole('rowheader', { name: /^Rope/ })).toHaveTextContent('Sturdy');
+    expect(screen.getByRole('rowheader', { name: 'Tent' })).not.toHaveTextContent('Sturdy');
   });
 
   it('buys by the piece and by the bundle, each bundle on its own', async () => {
@@ -230,6 +246,13 @@ describe('shopping in an equipment step', () => {
     expect(await screen.findByText(message)).toBeInTheDocument();
     await shown.user.click(button('Finish'));
     expect(shown.complete).not.toHaveBeenCalled();
+
+    await shown.user.click(button('Back'));
+    await shown.user.click(boughtList().getByRole('button', { name: 'Give back one of Hand loom' }));
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+    await shown.user.click(button('Next'));
+    await shown.user.click(button('Finish'));
+    await waitFor(() => expect(shown.complete).toHaveBeenCalled());
   });
 
   it('names what is not sold in this shop and lets it go', async () => {

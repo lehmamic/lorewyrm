@@ -201,6 +201,15 @@ export const ShopCell = styled(TableCell)`
   }
 `;
 
+// Stands for the column header where the rows are stacked.
+export const ShopCellLabel = styled.span`
+  display: none;
+
+  @container ${stacked} {
+    display: inline;
+  }
+`;
+
 export const ShopBadges = styled.span`
   display: flex;
   flex-wrap: wrap;
@@ -232,6 +241,7 @@ export const QuantityReason = styled.span`
   color: var(--muted);
   font-size: var(--font-size-xs);
   text-align: right;
+  white-space: nowrap;
 `;
 
 export const PurchaseRoot = styled.div`

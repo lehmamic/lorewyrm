@@ -7,11 +7,12 @@ import type { PluginPack, Shop, ShopOffer } from '@lorewyrm/plugin-api';
 import { useEntryView } from '../../compendium/use-entry-view';
 import { EntryName } from '../../links/entry-name';
 import { PluginText } from '../../links/plugin-text';
+import { unitAtValue } from '../../measures/convert-labelled';
 import { useMeasures } from '../../measures/use-measures';
 import type { RuleEntry } from '../../rule-engine/rule-entries/rule-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { QuantityControl } from './quantity-control';
-import { ShopBadges, ShopCell, ShopGroup, ShopRow, ShopTableRoot } from './shop.styled';
+import { ShopBadges, ShopCell, ShopCellLabel, ShopGroup, ShopRow, ShopTableRoot } from './shop.styled';
 import { maxQuantity, moneyText } from './shop-text';
 
 export type ShopItem = {
@@ -50,9 +51,12 @@ export function ShopTable({ label, shop, views, items, left, onChange }: ShopTab
     const facts = (values?.facts ?? [])
       .filter(({ id }) => !priced.includes(id))
       .map((fact) => {
-        const shown = fact.isVerbatim ? fact : measures.labelled({ label: fact.label, value: fact.value });
-        const value = fact.isVerbatim ? shown.value : measures.text(shown.value);
-        return { ...fact, label: shown.label, value };
+        if (fact.isVerbatim) {
+          return fact;
+        }
+        // The unit stands at each value, a converted one differs from row to row.
+        const shown = unitAtValue(measures.labelled({ label: fact.label, value: fact.value }));
+        return { ...fact, label: shown.label, value: measures.text(shown.value) };
       });
     return { item, facts, badges: values?.badges ?? [] };
   });
@@ -61,8 +65,6 @@ export function ShopTable({ label, shop, views, items, left, onChange }: ShopTab
   const columns = [...found]
     .map(([id, title]) => ({ id, title }))
     .sort((first, second) => order.indexOf(first.id) - order.indexOf(second.id));
-  // In a narrow area only one value stays: the first that is no weight, else the weight.
-  const primary = columns.find(({ id }) => id !== weightId)?.id ?? columns[0]?.id;
   const span = columns.length + 3;
 
   return (
@@ -84,6 +86,8 @@ export function ShopTable({ label, shop, views, items, left, onChange }: ShopTab
           const { key, name, entry, offer, group, quantity } = item;
           const bundle = offer.bundle ?? 1;
           const isShort = offer.worth > Math.max(0, left);
+          // In a narrow area only one value stays: the first that is no weight, else the weight.
+          const primary = (facts.find(({ id }) => id !== weightId) ?? facts[0])?.id;
           return (
             <Fragment key={key}>
               {group && group !== rows[index - 1]?.item.group && (
@@ -109,9 +113,12 @@ export function ShopTable({ label, shop, views, items, left, onChange }: ShopTab
                   return (
                     <ShopCell key={column.id} role="cell" data-column={column.id === primary ? 'primary' : 'fact'}>
                       {fact && (
-                        <PluginText self={entry.id} isTermList={fact.isTermList}>
-                          {fact.value}
-                        </PluginText>
+                        <>
+                          <ShopCellLabel aria-hidden>{`${measures.text(fact.label)}: `}</ShopCellLabel>
+                          <PluginText self={entry.id} isTermList={fact.isTermList}>
+                            {fact.value}
+                          </PluginText>
+                        </>
                       )}
                     </ShopCell>
                   );
@@ -125,7 +132,7 @@ export function ShopTable({ label, shop, views, items, left, onChange }: ShopTab
                     quantity={quantity}
                     bundle={bundle}
                     max={maxQuantity(offer.worth, bundle, quantity, left)}
-                    missing={isShort ? moneyText(shop, offer.worth - Math.max(0, left), localize) : null}
+                    missing={isShort ? moneyText(shop, offer.worth - left, localize) : null}
                     onChange={(next) => onChange(item, next)}
                   />
                 </ShopCell>

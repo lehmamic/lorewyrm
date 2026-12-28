@@ -28,7 +28,7 @@ scrolling. Nothing of it stands a second time above the sheet.
 ## How to get to it (user POV)
 
 - `My characters`, then the name of a character whose rule system has a header. In a campaign: `Characters`, then the name.
-- The side panel of a fighter and the side tools show the same header.
+- The side panel `Details` shows the same card, rests and values. Name, avatar and status stand above them, without `Level up` and the menu.
 - Command bar: `Open character`, and on the sheet the rests of the rule system.
 
 ## Driving it with verify.ts

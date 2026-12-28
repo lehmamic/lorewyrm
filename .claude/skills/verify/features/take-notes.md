@@ -14,13 +14,13 @@ names the groups. Notes that were stored before stand in the first one.
 - `notes-command` opens a group from the command bar.
 - `notes-dropped` keeps the text of a group that the rule system no longer names, under its id, until it is emptied.
 - `notes-long` says that one group or all together are too long, before saving.
-- `notes-read-only` shows a reader and a retired character the filled groups only, without a way to change them.
+- `notes-read-only` shows a reader and a dead or retired character the filled groups only, without a way to change them.
 
 ## How to get to it (user POV)
 
 - The page of a character: the tab with the notes, with a pencil at a filled group and `+ Add` at an empty one.
 - Command bar on the page of a character: `Change <name of the group>`.
-- The side panel of a character during a running session.
+- The side panel `Details` of a character: from a linked name in a text, or in a running session.
 - D&D 5.5e has a single notes field in the tab `Notes`, with the pencil at its heading (`character-pictures`).
 
 ## Driving it with verify.ts
@@ -420,7 +420,7 @@ shot retired
 
 - The editor is a Markdown field without a value: read it with `text`, not `value`.
 - The limit of all notes together counts the stored characters, six for each outside plain ASCII, so the journey fills `é`.
-- On the server whoever may read a character may also edit it, so only a retired character shows the sheet of a reader.
+- On the server whoever may read a character may also edit it, so only a dead or retired character shows the notes of a reader.
 - `salt-ledger` has no print layout. Its print view shows the plain notes once and no group.
 - Not driven: a character that is retired while a group is open and a failed save (component tests), a plugin that drops a group by a new
   version and its migration (server tests).

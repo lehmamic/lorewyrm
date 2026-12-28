@@ -105,8 +105,10 @@ lacks "\"isRead\": false"
 
 ## Gotchas
 
-- `New session` takes the next free date and tells the players at once. Use `Without a date` for a poll.
-- There are no mails about sessions, only the bell. It looks for news on load, when it is opened and every 60 seconds.
+- `New session` takes the next free date and tells the players at once. Use `Without a date` for a poll. When
+  there is no free date, `New session` makes a draft and `Without a date` is not there.
+- There are no mails about sessions, only the bell. It looks for news on load, when it is opened, when the tab becomes visible and,
+  while it is visible, every 60 seconds.
 - A game master cannot vote, and who acts gets no notification.
 - A proposal counts as a vote for it. Two dates share `Most votes` here, hence `first`.
 - Dates depend on today. Never check for a date.

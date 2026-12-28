@@ -123,5 +123,5 @@ refused "Not found" mcp get_world {"worldId":"<corrin>"}
 
 - `Role` alone also matches `Role of …`. The field of the invitation is `="Role"`.
 - A changed role offers `Undo` as well. `reload` before you rely on the one of a removal.
-- Nobody can change themselves.
-- A member of a campaign can read its world, and loses that with the membership.
+- The page offers nobody controls for themselves.
+- A member of a campaign can read its world. That ends with the membership, except for a direct member of the world or of another campaign in it.

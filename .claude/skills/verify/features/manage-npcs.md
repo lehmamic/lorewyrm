@@ -12,6 +12,7 @@ A game master describes an NPC and gives it a stat block. Once it is published, 
 - `npc-appears` adds the NPC to a plot or a scene from its own page and removes it there, with undo.
 - `npc-link` turns names in a text into links that show a preview on hover and open beside the page.
 - `npc-ready` marks it as fully prepared, still hidden from players, and filters the list by status.
+- `npc-list` searches the list, filters it by `Belongs to` and groups it, kept in the address.
 - `npc-publish` shows it to the players.
 - `npc-secrets-hidden` keeps secret and stat block from them.
 
@@ -20,7 +21,8 @@ A game master describes an NPC and gives it a stat block. Once it is published, 
 - Game master: `Plan`, then `NPCs` in `Planning`. Players: `NPCs` in `Campaign modes`. Both: the overview.
 - Command bar: `Go to NPCs`, `New NPC`, or the name.
 - `New article` with the category `Person`.
-- `Used by` on a stat block, or a link in a text.
+- `Used by` on a stat block, a link in a text, or the name of the NPC in an encounter, a plot, a scene or a running session.
+- `Create character sheet` on an NPC without a stat block: driven by `character-pictures`.
 - Page of the NPC, for the game master: `Character sheet` and, below it, the choices in `Stat block`. Command bar:
   `Reset hit points and conditions`.
 - Page of the NPC: `Add to a plot or scene` under `Appears in`. The page of a plot or a scene does the same, see `plan-scenes.md`.

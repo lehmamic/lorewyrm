@@ -21,13 +21,12 @@ An administrator uploads a rule plugin or a content pack to the running server. 
 - `lorewyrm plugin dev --target local` uploads after every change.
 - `lorewyrm upload <folder> --dry-run` before a release: it prints the trial migration and ends with exit code 1 on a failure.
 - The folder in `Compendium:PackPath`, which the server reads at its start. This is how the sample packs get in.
-- There is no page for it. A rename shows under `Administration` in `Areas`, then `Migrations`.
+- There is no page for it. `Administration` in `Areas` lists the installed packs under `Content packs` and a rename under `Migrations`.
 
 ## Driving it with verify.ts
 
-Preconditions: none. `@<folder>` builds and zips the package with the code of `lorewyrm upload` and sends it as `admin`. Run this journey after the others, only
-`choose-with-reasons`, `use-sheet-header`, `rule-options-and-additions`, `plugin-displays`, `retire-content-pack`, `open-every-page` and `order-books` come after it: it adds a rule
-system to the wizard.
+Preconditions: none. `@<folder>` builds and zips the package with the code of `lorewyrm upload` and sends it as `admin`. Run this journey after 1 to 27 of
+the order in `README.md`: it adds a rule system to the wizard.
 
 - **Only for administrators.**
 
@@ -201,7 +200,8 @@ see h1 "Reed Flute"
 shot old-id
 ```
 
-- **The opponent** carries the new name in the encounter and in the fight. A name that somebody chose stays.
+- **The opponent** carries the new name in the encounter and in the fight. A name that somebody chose stays, in the
+  fight with the number it has among the opponents of the same entry.
 
 ```steps admin
 goto /campaigns/<hunt>/encounters/<kennel>
@@ -214,7 +214,7 @@ goto /campaigns/<hunt>/sessions/<night>/run
 click button "Run initiative: Kennel"
 see listitem "Cinder Hound 1"
 see listitem "Cinder Hound 2"
-see listitem ="Old Grey"
+see listitem /^Old Grey/
 gone text "Ash Hound"
 shot renamed-fighters
 mcp list_campaigns

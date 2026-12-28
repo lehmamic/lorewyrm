@@ -1,19 +1,19 @@
 # Find and do things with the command bar
 
-From any page a person finds an entry or runs an action with the keyboard, and copies a link to the page they are on.
+From any page except a print view a person finds an entry or runs an action with the keyboard, and copies a link to the page they are on.
 
 ## Sub-features
 
 - `bar-find-article` opens an article by its name.
 - `bar-find-compendium` shows an entry beside the page.
 - `bar-run-action` runs an action, also one that asks for a text.
-- `bar-recent` offers what was used last.
+- `bar-recent` offers the next session and what was used last.
 - `copy-link` copies the address of the page.
 
 ## How to get to it (user POV)
 
 - ⌘P or Ctrl P, or the button `Search and commands`.
-- ⌘⇧P opens it with `>`. `#` is the compendium, `@` worlds and campaigns, `!` sessions.
+- ⌘⇧P opens it with `>`. `#` is the compendium, `@` worlds, characters and the content of the campaign, `!` sessions.
 - Copy link: the command, and in the Studio also a button in the header.
 
 ## Driving it with verify.ts
@@ -94,7 +94,7 @@ console
 
 ## Gotchas
 
-- The bar is a list of what this page allows: `New article…` is there only inside a campaign or world.
-- The compendium is searched from two letters on.
+- The bar is a list of what this page allows: `New article…` is there only inside a campaign or world that the person may edit.
+- The entries of the compendium are searched from two letters on. Its books are listed from `#` on.
 - What was used last is kept on the device, per person. Actions that ask for a text are not.
 - `="Link copied"` needs the `=`, because the message is also announced to screen readers.

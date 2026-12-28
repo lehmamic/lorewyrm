@@ -23,7 +23,7 @@ public sealed class ListCampaignArticlesQueryHandler(
             ArticleScope.OfCampaign(campaign.WorldId, campaign.Id), cancellationToken);
 
         return policy.Can(campaign.Members, CampaignPermission.ViewSecrets)
-            ? live.ToSummaries()
-            : live.ToPublishedSummaries();
+            ? live.ToSummaries(policy, campaign)
+            : live.ToPublishedSummaries(policy);
     }
 }

@@ -27,6 +27,6 @@ public sealed class ReorderArticlesCommandHandler(
         var ordered = ArticleOrder.Arrange(siblings, command.OrderedIds, now);
         await articles.UpdateOrdersAsync(ordered, now, cancellationToken);
 
-        return [.. ordered.Select(article => article.ToSummary())];
+        return [.. ordered.Select(article => article.ToSummary(policy, grant.Campaign))];
     }
 }

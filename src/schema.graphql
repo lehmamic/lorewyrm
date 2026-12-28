@@ -198,6 +198,9 @@ type Mutation {
   "Gives an NPC a stat block, or takes it away without a value. Everything else stays as it is."
   setNpcStatblock(input: SetNpcStatblockInput!): SetNpcStatblockPayload!
     @cost(weight: "10")
+  "Replaces hit points and conditions of an NPC. A running fight shows the same values. Everything else stays as it is."
+  changeNpcVitals(input: ChangeNpcVitalsInput!): ChangeNpcVitalsPayload!
+    @cost(weight: "10")
   "Assigns an NPC to a plot or a scene, or removes it there. Everything else stays as it is."
   setArticleNpc(input: SetArticleNpcInput!): SetArticleNpcPayload!
     @cost(weight: "10")
@@ -870,6 +873,11 @@ type ChangeEncounterParticipantsPayload {
   errors: [ChangeEncounterParticipantsError!]
 }
 
+type ChangeNpcVitalsPayload {
+  article: Article
+  errors: [ChangeNpcVitalsError!]
+}
+
 type ChangeSessionFightPayload {
   session: Session
   errors: [ChangeSessionFightError!]
@@ -1413,6 +1421,8 @@ type Fighter {
   npcId: ID
   "The avatar of the character. Null without a character or without access to it."
   avatarImageId: String @cost(weight: "10")
+  "The NPC the fighter is. Without a character sheet, its vitals are those of the fighter. Null for every other fighter, a deleted NPC and without access to it."
+  npc: Article @cost(weight: "10")
 }
 
 type FighterCondition {
@@ -1611,6 +1621,8 @@ type NpcDetails {
   statblock: NpcStatblock
   "Null for everyone but game masters."
   loot: [LootItem!]
+  "Null for everyone but game masters."
+  vitals: NpcVitals
 }
 
 type NpcEncounter {
@@ -1628,10 +1640,20 @@ type NpcStatblock {
   entryId: String
   statblockId: ID
   characterId: ID
+  "What was picked for the choices of the compendium entry. Empty without picks and for every other stat block."
+  choices: [NpcStatblockChoice!]!
   "The own stat block, or null when it was deleted."
   statblock: Statblock @cost(weight: "10")
   "The character sheet of the NPC, or null when it was deleted."
   character: Character @cost(weight: "10")
+}
+
+"What was picked for one choice of a compendium stat block."
+type NpcStatblockChoice {
+  "The id of the choice, as the rule plugin offers it."
+  choice: String!
+  "The ids of the picked options."
+  options: [String!]!
 }
 
 "An NPC in a list, with the names of the articles it refers to, as far as the viewer may open them."
@@ -1649,6 +1671,15 @@ type NpcSummary {
   parent: NpcParent
   affiliation: String @deprecated(reason: "Use faction.")
   residence: String @deprecated(reason: "Use location.")
+}
+
+"Hit points and conditions of an NPC without a character sheet. A fight shows the same values."
+type NpcVitals {
+  "Set by the game master. Null while the stat block says it."
+  maximumHitPoints: Int
+  damage: Int!
+  temporaryHitPoints: Int!
+  conditions: [FighterCondition!]!
 }
 
 type OpenDatePollPayload {
@@ -2488,6 +2519,8 @@ union ChangeEncounterCombatantsError = ValidationError
 
 union ChangeEncounterParticipantsError = ValidationError
 
+union ChangeNpcVitalsError = ValidationError
+
 union ChangeSessionFightError = ValidationError
 
 union ChangeSessionGuestWorldError = ValidationError
@@ -2839,6 +2872,15 @@ input ChangeEncounterParticipantsInput {
   participantIds: [ID!]
 }
 
+input ChangeNpcVitalsInput {
+  id: ID!
+  "Null while the stat block says it. Lapses when the NPC gets another stat block."
+  maximumHitPoints: Int
+  damage: Int!
+  temporaryHitPoints: Int!
+  conditions: [FighterConditionInput!]!
+}
+
 input ChangeSessionFightInput {
   id: ID!
   encounterId: ID!
@@ -3067,10 +3109,12 @@ input FighterInput {
   fighterId: ID!
   "Left out, the fighter keeps its temporary hit points."
   temporaryHitPoints: Int
+  "Left out, hit points, their maximum and conditions stay as they are, as for an NPC that keeps them on its article."
+  damage: Int
+  "Left out, the fighter keeps its conditions."
+  conditions: [FighterConditionInput!]
   initiative: Int
   maximumHitPoints: Int
-  damage: Int!
-  conditions: [FighterConditionInput!]!
   isOut: Boolean!
 }
 
@@ -3144,9 +3188,16 @@ input NpcDetailsInput {
   loot: [LootItemInput!]
 }
 
+input NpcStatblockChoiceInput {
+  choice: String!
+  options: [String!]!
+}
+
 input NpcStatblockInput {
   statblockId: ID
   characterId: ID
+  "What is picked for the choices of a compendium entry. Left out, the same entry keeps its picks and another stat block has none."
+  choices: [NpcStatblockChoiceInput!]
   entryId: String
 }
 

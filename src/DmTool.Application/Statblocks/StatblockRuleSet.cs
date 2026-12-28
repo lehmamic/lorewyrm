@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins;
+using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
@@ -42,7 +43,40 @@ internal sealed class StatblockRuleSet(
         }
     }
 
-    public async Task<string> ReadAsync(EntryReading entry, string locale, CancellationToken cancellationToken)
+    public Task<string> ReadAsync(EntryReading entry, string locale, CancellationToken cancellationToken) =>
+        ReadAsync(entry, [], locale, cancellationToken);
+
+    // A plugin only gets picks it offers, so they are settled first.
+    public async Task<string> ReadAsync(
+        EntryReading entry, IReadOnlyList<NpcStatblockPick> picks, string locale, CancellationToken cancellationToken)
+    {
+        if (picks.Count > 0)
+        {
+            picks = (await SettleChoicesAsync(entry, picks, locale, cancellationToken)).Choices;
+        }
+
+        var result = await InvokeAsync(
+            PluginOperation.ReadStatblock,
+            (RulePluginSchemas.StatblockReadRequest, ReadRequest(entry, picks, locale)),
+            RulePluginSchemas.StatblockData,
+            locale,
+            cancellationToken);
+        definition.EnsureValid(result);
+        return result.GetRawText();
+    }
+
+    public Task<SettledStatblockChoices> SettleChoicesAsync(
+        EntryReading entry, IReadOnlyList<NpcStatblockPick> picks, string locale, CancellationToken cancellationToken) =>
+        StatblockPicks.SettleAsync(
+            async made => Offered(await InvokeAsync(
+                PluginOperation.StatblockChoices,
+                (RulePluginSchemas.StatblockReadRequest, ReadRequest(entry, made, locale)),
+                RulePluginSchemas.StatblockChoices,
+                locale,
+                cancellationToken)),
+            picks);
+
+    private static JsonObject ReadRequest(EntryReading entry, IReadOnlyList<NpcStatblockPick> picks, string locale)
     {
         var request = new JsonObject { ["name"] = entry.NameIn(locale) };
         if (entry.Description?.Resolve(locale, entry.OriginalLanguage).Text is { } description)
@@ -55,15 +89,26 @@ internal sealed class StatblockRuleSet(
             request["data"] = JsonNode.Parse(data);
         }
 
-        var result = await InvokeAsync(
-            PluginOperation.ReadStatblock,
-            (RulePluginSchemas.StatblockReadRequest, request),
-            RulePluginSchemas.StatblockData,
-            locale,
-            cancellationToken);
-        definition.EnsureValid(result);
-        return result.GetRawText();
+        if (picks.Count > 0)
+        {
+            request["choices"] = new JsonObject(picks.Select(pick => KeyValuePair.Create<string, JsonNode?>(
+                pick.Choice,
+                new JsonObject
+                {
+                    ["options"] = new JsonArray([.. pick.Options.Select(option => (JsonNode)JsonValue.Create(option))]),
+                })));
+        }
+
+        return request;
     }
+
+    private static IReadOnlyList<OfferedStatblockChoice> Offered(JsonElement choices) =>
+    [
+        .. choices.EnumerateArray().Select(choice => new OfferedStatblockChoice(
+            choice.GetProperty("id").GetString()!,
+            choice.GetProperty("count").GetInt32(),
+            [.. choice.GetProperty("options").EnumerateArray().Select(option => option.GetProperty("id").GetString()!)])),
+    ];
 
     public async Task<string> SummarizeAsync(string data, string locale, CancellationToken cancellationToken) =>
         (await DescribeAsync(data, locale, cancellationToken)).GetProperty("summary").GetString()!;

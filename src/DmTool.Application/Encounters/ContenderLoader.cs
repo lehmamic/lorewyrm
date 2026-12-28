@@ -88,7 +88,7 @@ public sealed partial class ContenderLoader(
             var (entry, statblock) = sources.Find(combatant);
             var data = entry is null
                 ? statblock
-                : await rules.ReadAsync(entry, locale, cancellationToken);
+                : await rules.ReadAsync(entry, sources.FindChoices(combatant), locale, cancellationToken);
 
             return data is null
                 ? FighterValues.Unknown

@@ -134,7 +134,8 @@ internal static class ArticleResponses
             RevealText(npc.Rumours),
             RevealText(npc.Secret),
             npc.Statblock is { } statblock ? policy.Reveal(statblock, campaign.Members)?.ToResponse() : null,
-            policy.Reveal(npc.Loot, campaign.Members)?.Select(item => item.ToResponse()).ToList());
+            policy.Reveal(npc.Loot, campaign.Members)?.Select(item => item.ToResponse()).ToList(),
+            policy.Reveal(article.Vitals ?? new(NpcVitals.None), campaign.Members)?.ToResponse());
 
         string? RevealText(GameMasterSecret<string>? text) =>
             text is { } secret ? policy.Reveal(secret, campaign.Members) : null;

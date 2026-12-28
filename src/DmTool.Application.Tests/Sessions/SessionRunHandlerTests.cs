@@ -99,6 +99,10 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     private SessionResponses Responses =>
         new(_context.Users, _context.Articles, _context.Worlds, _context.OpponentNames, _context.CurrentUser, _context.Policy);
 
+    private CurrentConditions Conditions => new(_context.EntryReplacementCatalog, _context.RulePluginSelection);
+
+    private NpcFightVitals FightVitals => new(_context.Articles);
+
     private SessionFight Fight => Assert.Single(_sessions.Stored(_session.Id).Run.Value.Fights);
 
     private IEnumerable<string> PartyNames(EncounterId id) =>
@@ -780,6 +784,92 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
 
     private Encounter Stored(Encounter encounter) => _encounters.Stored(encounter.Id.Value);
 
+    [Fact]
+    public async Task AnNpcFightsWithTheHitPointsAndConditionsOfItsArticle()
+    {
+        var vex = Npc("Vex", NpcStatblock.OfEntry(CompendiumEntryId.From(CaveToad)));
+        var prone = new FighterCondition(CompendiumEntryId.From("dnd-2024:condition:prone"), 1);
+        vex.ChangeVitals(new NpcVitals(null, 40, 2, [prone]));
+        var encounter = Ambush(Toad(2), Row("Vex", CombatantSource.OfNpc(vex.Id)));
+
+        var fight = Assert.Single((await StartAsync(encounter.Id)).Run!.Fights);
+
+        Assert.Equal(
+            [("Cave Toad", 18, 0, 0, 0), ("Cave Toad", 18, 0, 0, 0), ("Vex", 18, 18, 2, 1)],
+            fight.Fighters.Select(fighter => (
+                fighter.Name, fighter.MaximumHitPoints ?? 0, fighter.Damage, fighter.TemporaryHitPoints, fighter.Conditions.Count)));
+
+        vex.ChangeVitals(new NpcVitals(50, 40, 0, []));
+        var live = (await GetAsync()).Run!.Fights[0].Fighters[2];
+        Assert.Equal((50, 40, 0, 0), (live.MaximumHitPoints, live.Damage, live.TemporaryHitPoints, live.Conditions.Count));
+    }
+
+    [Fact]
+    public async Task AFightWithoutDamageLeavesHitPointsAndConditionsAsTheyAre()
+    {
+        var vex = Npc("Vex", NpcStatblock.OfEntry(CompendiumEntryId.From(CaveToad)));
+        vex.ChangeVitals(new NpcVitals(null, 4, 0, []));
+        var encounter = Ambush(Toad(1), Row("Vex", CombatantSource.OfNpc(vex.Id)));
+        await StartAsync(encounter.Id);
+        var written = false;
+        _context.Articles.CompetingChange = _ => written = true;
+
+        var response = await ChangeAsync(
+            encounter.Id, fighter => fighter with { MaximumHitPoints = null, Damage = null, Conditions = null });
+
+        Assert.False(written);
+        Assert.Equal([0, 4], response.Run!.Fights[0].Fighters.Select(fighter => fighter.Damage));
+        Assert.Equal([18, 18], Fight.Fighters.Select(fighter => fighter.MaximumHitPoints));
+    }
+
+    [Fact]
+    public async Task AnOlderClientThatSavesValuesOfAnNpcWritesThemToTheArticle()
+    {
+        var vex = Npc("Vex", NpcStatblock.OfEntry(CompendiumEntryId.From(CaveToad)));
+        var encounter = Ambush(Row("Vex", CombatantSource.OfNpc(vex.Id)), Toad(1));
+        await StartAsync(encounter.Id);
+        var vexId = Fight.Fighters.Single(fighter => fighter.LiveNpcId == vex.Id).Id;
+
+        Func<FighterData, FighterData> Sends(int damage) =>
+            fighter => fighter with { Damage = fighter.FighterId == vexId ? damage : 3 };
+
+        _context.Articles.CompetingChange = npc => npc.ChangeStatus(ArticleStatus.Stub, WorldFactory.CreatedAt);
+        var response = await ChangeAsync(encounter.Id, Sends(6));
+
+        Assert.Equal(new NpcVitals(null, 6, 0, []), vex.Vitals?.Value);
+        Assert.Equal([6, 3], response.Run!.Fights[0].Fighters.Select(fighter => fighter.Damage));
+
+        var written = false;
+        _context.Articles.CompetingChange = _ => written = true;
+        await ChangeAsync(encounter.Id, Sends(6));
+        Assert.False(written);
+
+        _context.Articles.CompetingChange = null;
+        await ChangeAsync(encounter.Id, fighter => Sends(6)(fighter) with { MaximumHitPoints = 25 });
+        Assert.Equal(new NpcVitals(25, 6, 0, []), vex.Vitals?.Value);
+    }
+
+    [Fact]
+    public async Task TheValuesOfAnNpcComeFromItsStatblockWithTheChoicesItStillOffers()
+    {
+        var vex = Npc(
+            "Vex",
+            NpcStatblock.OfEntry(CompendiumEntryId.From(CaveToad), [new("knack", ["hide"]), new("gone", ["paws"])]));
+        Answer(
+            PluginOperation.StatblockChoices,
+            """[{"id":"knack","type":"pick","label":{"en":"Knack"},"count":1,"options":[{"id":"hide","label":{"en":"Hide"}}]}]""");
+
+        await StartAsync(Ambush(Row("Vex", CombatantSource.OfNpc(vex.Id))).Id);
+
+        await _engine.Received().InvokeAsync(
+            Arg.Any<RulePluginScript>(), Arg.Any<IRuleEntrySource>(), PluginOperation.ReadStatblock,
+            Arg.Is<JsonElement>(input => input.GetProperty("choices").GetRawText() == """{"knack":{"options":["hide"]}}"""),
+            Arg.Any<int>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+    }
+
+    private static Combatant Toad(int quantity) =>
+        Row("Cave Toad", CombatantSource.OfEntry(CompendiumEntryId.From(CaveToad)), quantity);
+
     private static PathStepData New(ArticleId sceneId) => new(null, sceneId, null);
 
     private static PathStepData Known(SessionPathStepResponse step) => new(SessionPathStepId.From(step.Id), null, null);
@@ -851,7 +941,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         () => StartAsync(id),
         () => HandleAsync(
             new ChangeSessionFightCommandHandler(
-                Editor, _context.EntryReplacementCatalog, _context.RulePluginSelection, _context.Policy), new ChangeSessionFightCommand(_session.Id, id, 0, null, [])),
+                Editor, Conditions, FightVitals, _context.Policy), new ChangeSessionFightCommand(_session.Id, id, 0, null, [])),
         () => StartAsync(id, Selection()),
         () => AddAsync(id, []),
         () => EndAsync(id),
@@ -917,7 +1007,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     private Task<SessionResponse> RemoveAsync(EncounterId id, FighterData[] sent, params FighterId[] removed) =>
         HandleAsync(
             new ChangeSessionFightCommandHandler(
-                Editor, _context.EntryReplacementCatalog, _context.RulePluginSelection, _context.Policy),
+                Editor, Conditions, FightVitals, _context.Policy),
             new ChangeSessionFightCommand(_session.Id, id, 0, null, sent, removed));
 
     private Task<SessionResponse> StartAsync(EncounterId id, FightSelectionData? selection = null) =>
@@ -929,7 +1019,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     private Task<SessionResponse> ChangeAsync(EncounterId id, Func<FighterData, FighterData>? change = null) =>
         HandleAsync(
             new ChangeSessionFightCommandHandler(
-                Editor, _context.EntryReplacementCatalog, _context.RulePluginSelection, _context.Policy),
+                Editor, Conditions, FightVitals, _context.Policy),
             new ChangeSessionFightCommand(
                 _session.Id,
                 id,

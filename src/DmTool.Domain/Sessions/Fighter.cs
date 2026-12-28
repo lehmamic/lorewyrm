@@ -1,4 +1,3 @@
-using System.Text.Json;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
@@ -30,6 +29,9 @@ public sealed record Fighter(
     public const int MaxConditionLevel = 20;
 
     public CombatantSource? Source => ReadSource(GroupKey);
+
+    // An NPC without a character sheet keeps hit points and conditions on its article.
+    public ArticleId? LiveNpcId => CharacterId is null ? Source?.NpcId : null;
 
     internal static Fighter Of(Contender contender, string groupKey, int number, int? initiative) =>
         new(
@@ -65,32 +67,29 @@ public sealed record Fighter(
 
     internal Fighter WithEntryReferences(EntryReferenceMap map, string path)
     {
-        if (Conditions.Count == 0)
+        var conditions = VitalsRules.Map(Conditions, map, $"{path}.conditions");
+
+        return ReferenceEquals(conditions, Conditions) ? this : this with { Conditions = conditions };
+    }
+
+    public Fighter Showing(NpcVitals vitals)
+    {
+        var maximum = vitals.MaximumHitPoints ?? MaximumHitPoints;
+
+        return this with
         {
-            return this;
-        }
-
-        var levels = JsonSerializer.Serialize(Conditions.ToDictionary(
-            condition => condition.EntryId.Value, condition => condition.Level, StringComparer.Ordinal));
-        var mapped = map($"{path}.conditions", EntryReferenceForm.Json, levels);
-
-        return mapped == levels
-            ? this
-            : this with
-            {
-                Conditions =
-                [
-                    .. JsonSerializer.Deserialize<Dictionary<string, int>>(mapped)!
-                        .Select(condition => new FighterCondition(CompendiumEntryId.From(condition.Key), condition.Value)),
-                ],
-            };
+            MaximumHitPoints = maximum,
+            Damage = Math.Min(vitals.Damage, maximum ?? MaxHitPoints),
+            TemporaryHitPoints = vitals.TemporaryHitPoints,
+            Conditions = vitals.Conditions,
+        };
     }
 
     internal Fighter With(FighterState state)
     {
         if (CharacterId is not null
-            && (state.MaximumHitPoints is not null || state.Damage != 0 || state.TemporaryHitPoints is > 0 or < 0
-                || state.Conditions.Count > 0))
+            && (state.MaximumHitPoints is not null || state.Damage is > 0 or < 0 || state.TemporaryHitPoints is > 0 or < 0
+                || state.Conditions is { Count: > 0 }))
         {
             throw new DomainException("Hit points and conditions of a character are kept on its sheet.");
         }
@@ -100,39 +99,21 @@ public sealed record Fighter(
             throw new DomainException($"The initiative is -{MaxInitiative} to {MaxInitiative}.");
         }
 
-        if (state.MaximumHitPoints is < 0 or > MaxHitPoints)
+        if (state.Damage is not { } damage)
         {
-            throw new DomainException($"The maximum of the hit points is 0 to {MaxHitPoints}.");
+            return this with { Initiative = state.Initiative, IsOut = state.IsOut };
         }
 
-        if (state.Damage < 0 || state.Damage > (state.MaximumHitPoints ?? MaxHitPoints))
-        {
-            throw new DomainException("The damage is 0 to the maximum of the hit points.");
-        }
-
-        if (state.TemporaryHitPoints is < 0 or > MaxHitPoints)
-        {
-            throw new DomainException($"The temporary hit points are 0 to {MaxHitPoints}.");
-        }
-
-        if (state.Conditions.Count > MaxConditions
-            || state.Conditions.DistinctBy(condition => condition.EntryId).Count() != state.Conditions.Count)
-        {
-            throw new DomainException($"A fighter has at most {MaxConditions} conditions, each of them once.");
-        }
-
-        if (state.Conditions.Any(condition => condition.Level is < 1 or > MaxConditionLevel))
-        {
-            throw new DomainException($"The level of a condition is 1 to {MaxConditionLevel}.");
-        }
+        var conditions = state.Conditions ?? Conditions;
+        VitalsRules.Ensure(state.MaximumHitPoints, damage, state.TemporaryHitPoints, conditions);
 
         return this with
         {
             Initiative = state.Initiative,
             MaximumHitPoints = state.MaximumHitPoints,
-            Damage = state.Damage,
+            Damage = damage,
             TemporaryHitPoints = state.TemporaryHitPoints ?? TemporaryHitPoints,
-            Conditions = [.. state.Conditions],
+            Conditions = [.. conditions],
             IsOut = state.IsOut,
         };
     }

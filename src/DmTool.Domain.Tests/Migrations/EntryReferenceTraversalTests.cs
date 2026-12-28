@@ -162,7 +162,8 @@ public sealed class EntryReferenceTraversalTests
             order: null, ArticleStatus.Draft, Link, Link, [new ArticleReference("home", ArticleId.New())],
             [new SceneTransition(ArticleId.New(), Link)], "vex", Now, Now, deletedAt: null,
             new NpcDetails(Link, Link, Link, Link, Link, Link, statblock, loot),
-            aliases: ["V"], role: Link, assignedNpcs: [ArticleId.New()]);
+            aliases: ["V"], role: Link, assignedNpcs: [ArticleId.New()],
+            vitals: new NpcVitals(10, 1, 0, [new FighterCondition(OldId, 1)]));
 
     private static Encounter Encounter() =>
         new(

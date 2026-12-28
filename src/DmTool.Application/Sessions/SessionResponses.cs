@@ -49,6 +49,8 @@ public sealed class SessionResponses(
             .. plans.OfType<SessionPlan>().SelectMany(SceneIds)
                 .Concat(runs.OfType<SessionRun>().SelectMany(run => run.Path).Select(step => step.SceneId).OfType<ArticleId>())
                 .Concat(runs.OfType<SessionRun>().SelectMany(run => run.Npcs).Select(npc => npc.NpcId))
+                .Concat(runs.OfType<SessionRun>().SelectMany(run => run.Fights).SelectMany(fight => fight.Fighters)
+                    .Select(fighter => fighter.LiveNpcId).OfType<ArticleId>())
                 .Distinct(),
         ];
         WorldId[] worldIds = [.. plans.Select(plan => plan?.GuestWorldId).OfType<WorldId>().Distinct()];
@@ -137,7 +139,14 @@ public sealed class SessionResponses(
 
         SessionFightResponse Fight(SessionFight fight) =>
             fight.ToResponse([.. fight.Fighters.Select(fighter =>
-                fighter.ToResponse(names.Of(campaign.Id, fighter.Source?.EntryId, fighter.Name)))]);
+                Live(fighter).ToResponse(names.Of(campaign.Id, fighter.Source?.EntryId, fighter.Name)))]);
+
+        Fighter Live(Fighter fighter) =>
+            fighter.LiveNpcId is { } id
+            && articlesById.GetValueOrDefault(id) is { Vitals: { } vitals } npc
+            && npc.IsNpcOf(campaign.Id)
+                ? fighter.Showing(vitals.Value)
+                : fighter;
 
         SessionPathStepResponse Step(SessionPathStep step)
         {

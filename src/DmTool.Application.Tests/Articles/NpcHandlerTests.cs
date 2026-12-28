@@ -1,11 +1,18 @@
+using System.Text.Json;
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Articles;
+using DmTool.Application.Articles.Commands.ChangeNpcVitals;
+using DmTool.Application.Articles.Commands.SetNpcStatblock;
 using DmTool.Application.Articles.Commands.SetArticleStatus;
 using DmTool.Application.Articles.Commands.UpdateArticle;
 using DmTool.Application.Articles.Queries.GetArticle;
+using DmTool.Application.Articles.Queries.ListArticlesByIds;
 using DmTool.Application.Articles.Queries.ListCampaignArticles;
 using DmTool.Application.Authorization;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Exceptions;
+using DmTool.Application.Sessions;
 using DmTool.Domain;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
@@ -14,6 +21,8 @@ using DmTool.Domain.Statblocks;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using DmTool.Testing;
+using NodaTime;
+using NSubstitute;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
 namespace DmTool.Application.Tests.Articles;
@@ -263,6 +272,146 @@ public sealed class NpcHandlerTests : IAsyncLifetime
         await Assert.ThrowsAsync<DomainException>(() => SaveAsync(new NpcDetailsData(), article: plot));
         Assert.Null((await SaveAsync(null, article: plot)).Npc);
     }
+
+    [Fact]
+    public async Task ChoicesAreSavedWhenTheEntryOffersThem()
+    {
+        var saved = await ChooseAsync(Choosing(("knack", ["hide"])));
+
+        var choice = Assert.Single(saved.Npc!.Statblock!.Choices);
+        Assert.Equal(("knack", "hide"), (choice.Choice, Assert.Single(choice.Options)));
+        foreach (var refused in new[]
+                 {
+                     Choosing(("knack", ["wings"])), Choosing(("knack", ["hide", "paws"])), Choosing(("gone", ["hide"])),
+                     Choosing(("knack", [])),
+                 })
+        {
+            var exception = await Assert.ThrowsAsync<InvalidInputException>(() => ChooseAsync(refused));
+            Assert.Contains("knack (pick up to 1 of hide, paws)", exception.Message, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task ChoicesAreKeptForTheSameEntryWithoutItsBookAndLapseWithAnotherStatblock()
+    {
+        await ChooseAsync(Choosing(("knack", ["hide"])));
+        _context.SourceAccess.UnlockedBooks.Clear();
+
+        foreach (var kept in new[] { new NpcStatblockData(CaveToad), Choosing(("knack", ["hide"])) })
+        {
+            Assert.Single((await ChooseAsync(kept)).Npc!.Statblock!.Choices);
+            Assert.Single((await SaveAsync(new NpcDetailsData(Statblock: kept))).Npc!.Statblock!.Choices);
+        }
+
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => ChooseAsync(Choosing(("knack", ["paws"]))));
+        Assert.Empty((await ChooseAsync(new NpcStatblockData(CaveToad, Choices: []))).Npc!.Statblock!.Choices);
+
+        _context.SourceAccess.UnlockedBooks.Add("sample-book");
+        await ChooseAsync(Choosing(("knack", ["hide"])));
+        var own = await AddStatblockAsync(_campaign.Id);
+        Assert.Empty((await ChooseAsync(new NpcStatblockData(StatblockId: own.Id))).Npc!.Statblock!.Choices);
+        Assert.Empty((await ChooseAsync(new NpcStatblockData(CaveToad))).Npc!.Statblock!.Choices);
+        await Assert.ThrowsAsync<InvalidInputException>(() =>
+            ChooseAsync(new NpcStatblockData(StatblockId: own.Id, Choices: [new("knack", ["hide"])])));
+    }
+
+    [Fact]
+    public async Task VitalsSurviveAnArticleSaveAndArePartOfTheNpcForGameMastersOnly()
+    {
+        await SaveAsync(FullDetails());
+        var changed = await VitalsAsync(30, 4);
+
+        var saved = await SaveAsync(FullDetails() with { Appearance = "Bald" });
+
+        Assert.Equal((30, 4), (saved.Npc!.Vitals!.MaximumHitPoints, saved.Npc.Vitals.Damage));
+        Assert.Equal(saved.UpdatedAt, changed.UpdatedAt);
+        await ReleaseAsync(true);
+        _context.SignedIn = _player;
+        Assert.Null((await GetAsync()).Npc!.Vitals);
+        await Assert.ThrowsAnyAsync<Exception>(() => VitalsAsync(30, 4));
+    }
+
+    [Fact]
+    public async Task AGameMasterAlwaysGetsVitalsAndAnotherStatblockDropsTheirMaximum()
+    {
+        Assert.Equal((null, 0), ((await GetAsync()).Npc!.Vitals!.MaximumHitPoints, (await GetAsync()).Npc!.Vitals!.Damage));
+        await SaveAsync(FullDetails());
+        await VitalsAsync(30, 4);
+
+        var saved = await ChooseAsync(null);
+
+        Assert.Equal((null, 4), (saved.Npc!.Vitals!.MaximumHitPoints, saved.Npc.Vitals.Damage));
+    }
+
+    [Fact]
+    public async Task ChangesOfVitalsAndStatblockRunAgainAfterAConcurrentChange()
+    {
+        _context.Articles.CompetingChange = article => article.ChangeStatus(ArticleStatus.Stub, WorldFactory.CreatedAt);
+        Assert.Equal(4, (await VitalsAsync(null, 4)).Npc!.Vitals!.Damage);
+
+        _context.Articles.CompetingChange = article => article.ChangeVitals(new NpcVitals(null, 6, 0, []));
+        Assert.Equal(CaveToad, (await ChooseAsync(new NpcStatblockData(CaveToad))).Npc!.Statblock!.EntryId);
+    }
+
+    [Fact]
+    public async Task AnArticleSaveRunsAgainAfterAChangeOfVitalsButNeverOverwritesAnEdit()
+    {
+        var editedAt = _npc.UpdatedAt;
+        _context.Articles.CompetingChange = _ => _context.Articles.Replace(Stored(editedAt, new NpcVitals(null, 3, 0, [])));
+        var saved = await SaveAsync(new NpcDetailsData(Appearance: "Bald"));
+        Assert.Equal(("Bald", 3), (saved.Npc!.Appearance, saved.Npc.Vitals!.Damage));
+
+        _context.Articles.CompetingChange = _ => _context.Articles.Replace(
+            Stored(WorldFactory.CreatedAt + Duration.FromDays(1), vitals: null));
+        await Assert.ThrowsAsync<ConcurrentChangeException>(() => SaveAsync(new NpcDetailsData()));
+    }
+
+    [Fact]
+    public async Task ArticlesByIdLeaveOutDeletedAndHiddenOnes()
+    {
+        var gone = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Abel", ArticleCategory.Person));
+        gone.Delete(WorldFactory.CreatedAt);
+        var handler = new ListArticlesByIdsQueryHandler(_context.Articles, _context.Scopes, _context.Policy);
+        var query = new ListArticlesByIdsQuery([_npc.Id, gone.Id]);
+
+        Assert.Equal(_npc.Id.Value, Assert.Single(await handler.Handle(query, Token)).Id);
+        _context.SignedIn = _player;
+        Assert.Empty(await handler.Handle(query, Token));
+    }
+
+    // What another instance of the server would read.
+    private Article Stored(Instant? updatedAt, NpcVitals? vitals) =>
+        new(
+            _npc.Id, _npc.Scope, _npc.Name, _npc.Category, null, null, _npc.Status, null, null, [], [], _npc.SourceKey,
+            _npc.CreatedAt, updatedAt, null, vitals: vitals);
+
+    private static NpcStatblockData Choosing(params (string Choice, string[] Options)[] picks) =>
+        new(CaveToad, Choices: [.. picks.Select(pick => new NpcStatblockChoiceData(pick.Choice, pick.Options))]);
+
+    private async Task<ArticleResponse> ChooseAsync(NpcStatblockData? statblock)
+    {
+        var engine = Substitute.For<IRuleEngine>();
+        engine.InvokeAsync(
+                Arg.Any<RulePluginScript>(), Arg.Any<IRuleEntrySource>(), PluginOperation.StatblockChoices,
+                Arg.Any<JsonElement>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(ParseJson(
+                """
+                [{"id":"knack","type":"pick","label":{"en":"Knack"},"count":1,
+                  "options":[{"id":"hide","label":{"en":"Hide"}},{"id":"paws","label":{"en":"Paws"}}]}]
+                """));
+
+        return await new SetNpcStatblockCommandHandler(
+                _context.Articles, _context.Scopes, _context.NpcReferencesWith(engine), _context.Policy, _context.Clock)
+            .Handle(new SetNpcStatblockCommand(_npc.Id, statblock), Token);
+    }
+
+    private async Task<ArticleResponse> VitalsAsync(int? maximum, int damage) =>
+        await new ChangeNpcVitalsCommandHandler(
+                _context.Articles,
+                _context.Scopes,
+                new CurrentConditions(_context.EntryReplacementCatalog, _context.RulePluginSelection),
+                _context.Policy)
+            .Handle(new ChangeNpcVitalsCommand(_npc.Id, maximum, damage, 0, []), Token);
 
     private static NpcDetailsData FullDetails() =>
         new(

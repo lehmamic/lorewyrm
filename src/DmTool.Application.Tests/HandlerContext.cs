@@ -172,11 +172,13 @@ internal sealed class HandlerContext
 
     public ArticleScopes Scopes { get; }
 
-    public NpcReferences NpcReferences =>
+    public NpcReferences NpcReferences => NpcReferencesWith(Substitute.For<IRuleEngine>());
+
+    public NpcReferences NpcReferencesWith(IRuleEngine engine) =>
         new(
             Statblocks,
-            new StatblockRules(RulePluginSelection, CharacterRuleEngine(Substitute.For<IRuleEngine>())),
-            StatblockResolver(Substitute.For<IRuleEngine>()),
+            new StatblockRules(RulePluginSelection, CharacterRuleEngine(engine)),
+            StatblockResolver(engine),
             Characters,
             LootReferences,
             EntryReplacementCatalog);

@@ -64,6 +64,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<SessionNotifier>();
         services.AddScoped<SessionResponses>();
         services.AddScoped<SessionEditor>();
+        services.AddScoped<CurrentConditions>();
+        services.AddScoped<NpcFightVitals>();
         services.AddScoped<SessionLogAccess>();
         services.AddScoped<SessionLogResponses>();
         services.AddScoped<SessionLogEditor>();

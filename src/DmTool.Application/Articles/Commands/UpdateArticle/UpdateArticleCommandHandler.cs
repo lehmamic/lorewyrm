@@ -15,10 +15,42 @@ public sealed class UpdateArticleCommandHandler(
     IClock clock)
     : ICommandHandler<UpdateArticleCommand, ArticleResponse>
 {
+    public const int MaxRetries = 3;
+
     public async ValueTask<ArticleResponse> Handle(UpdateArticleCommand command, CancellationToken cancellationToken)
     {
         var article = await articles.LoadLiveAsync(command.ArticleId, cancellationToken);
-        var grant = await scopes.AuthorizeAsync(article.Scope, ArticleAccessLevel.Edit, policy, cancellationToken);
+        var editedAt = article.UpdatedAt;
+
+        for (var attempt = 0; ; attempt++)
+        {
+            var grant = await scopes.AuthorizeAsync(article.Scope, ArticleAccessLevel.Edit, policy, cancellationToken);
+            await ApplyAsync(article, grant, command, cancellationToken);
+
+            try
+            {
+                await articles.UpdateAsync(article, cancellationToken);
+            }
+            catch (ConcurrentChangeException) when (attempt < MaxRetries)
+            {
+                article = await articles.LoadLiveAsync(command.ArticleId, cancellationToken);
+
+                // Vitals and played marks leave UpdatedAt as it is. Somebody else's edit is never overwritten.
+                if (article.UpdatedAt != editedAt)
+                {
+                    throw;
+                }
+
+                continue;
+            }
+
+            return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
+        }
+    }
+
+    private async Task ApplyAsync(
+        Article article, ArticleScopeGrant grant, UpdateArticleCommand command, CancellationToken cancellationToken)
+    {
         var now = clock.GetCurrentInstant();
 
         article.Update(command.Name, command.Category, command.Status, command.Summary, command.Content, now);
@@ -42,10 +74,6 @@ public sealed class UpdateArticleCommandHandler(
         {
             await articles.ReplaceTransitionsAsync(article, transitions, now, cancellationToken);
         }
-
-        await articles.UpdateAsync(article, cancellationToken);
-
-        return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
     }
 
     private static void ChangeRole(Article article, string? role, Article? formerRole, Instant now)
@@ -70,7 +98,8 @@ public sealed class UpdateArticleCommandHandler(
         }
 
         article.EnsureIsNpc();
-        article.ChangeNpc(await npcReferences.ResolveAsync(grant.Campaign!, article, npc, cancellationToken), now);
+        var (details, keepsSource) = await npcReferences.ResolveAsync(grant.Campaign!, article, npc, cancellationToken);
+        article.ChangeNpc(details, now, keepsSource);
     }
 
     private async Task ChangeParentAsync(

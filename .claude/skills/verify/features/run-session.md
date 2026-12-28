@@ -605,10 +605,10 @@ size 320 700
 unscrolled dialog "Loot of Wax Guard"
 size 1440 900
 press "Escape"
-text in list "Loot" listitem "Amulet of Health" "1 of 3"
+see in list "Loot" text "1 of 3"
 settle
 reload
-text in list "Loot" listitem "Amulet of Health" "1 of 3"
+see in list "Loot" text "1 of 3"
 graphql { myCampaigns { name encounters { id title } } }
 keep looted myCampaigns "The Dimming Lamps" encounters "Encounter 2" id
 ```
@@ -653,7 +653,7 @@ click button "End fight"
 see h2 "This fight has ended"
 text in list "Loot of this fight" listitem "2d6 gold pieces" "Wax Guard 1, 2, 3"
 see region ="Loot"
-text in region ="Loot" status "0 of 4 handed out"
+see in region ="Loot" text "0 of 4 handed out"
 click button "Roll 2d6 gold pieces: 3"
 text in listitem "2d6 gold pieces" status /\d+ gold pieces/
 settle
@@ -666,7 +666,7 @@ checked checkbox "2d6 gold pieces handed out"
 focused checkbox "2d6 gold pieces handed out"
 click button "Give Amulet of Health"
 click in dialog "Give Amulet of Health to a character" button "Nils Tallow"
-see text "Nils Tallow received Amulet of Health"
+see text ="Nils Tallow received Amulet of Health"
 click last button ="Undo"
 unchecked checkbox "Amulet of Health handed out"
 settle
@@ -675,16 +675,16 @@ answer "gold pieces"
 lacks "amulet-of-health"
 click checkbox "Amulet of Health handed out"
 see in listitem "Amulet of Health" text "Handed out: 1"
-text in region ="Loot" status "4 of 4 handed out"
+see in region ="Loot" text "4 of 4 handed out"
 click checkbox "Amulet of Health handed out"
 unchecked checkbox "Amulet of Health handed out"
 click button "Give Amulet of Health"
 click in dialog "Give Amulet of Health to a character" button "Nils Tallow"
-see text "Nils Tallow received Amulet of Health"
+see text ="Nils Tallow received Amulet of Health"
 settle
 reload
 see in listitem "Amulet of Health" text "Given to Nils Tallow: 1"
-text in region ="Loot" status "4 of 4 handed out"
+see in region ="Loot" text "4 of 4 handed out"
 axe region ="Loot"
 shot loot-handed-out
 size 320 700

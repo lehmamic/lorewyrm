@@ -4,6 +4,7 @@ import { entryPart, joinParts, type TextPart, textPart } from '../../links/text-
 import type { Measures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
+import { type ShownChoice, withJoinedLists } from '../bonus-choices';
 import { fixedOwned, type ShownOwnedOption } from '../fixed-owned';
 import { grantedIds } from '../option-contents';
 import { originOfChoice } from '../origin-of-choice';
@@ -39,8 +40,14 @@ export function shownChoices(step: WorkflowStep, { options, hasFailed }: StepOpt
 
 export function choiceLines(step: WorkflowStep, options: StepOptionsState, context: SummaryContext): SummaryLine[] {
   const { find, localize } = context;
-  const lines: SummaryLine[] = shownChoices(step, options, context).flatMap(({ key, choice }) => {
-    const text = selectionParts(choice, key, context);
+  const asked = shownChoices(step, options, context);
+  const fields: readonly ShownChoice[] = step.kind === 'choices' ? withJoinedLists(asked, step) : asked;
+  const lines: SummaryLine[] = fields.flatMap(({ key, choice, members }) => {
+    const text = joinParts(
+      (members ?? [{ key, choice }])
+        .map((member) => selectionParts(member.choice, member.key, context))
+        .filter((parts) => parts.length > 0),
+    );
     return text.length > 0 ? [{ id: key, label: choice.label ? localize(choice.label) : choice.id, text }] : [];
   });
   return lines.map((line) => {

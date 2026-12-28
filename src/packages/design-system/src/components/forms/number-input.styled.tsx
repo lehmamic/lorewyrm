@@ -74,12 +74,13 @@ export const StepButton = styled.button`
     border-left: var(--border-width) solid var(--border);
   }
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled, [aria-disabled='true']) {
     background: var(--hover);
     color: var(--text);
   }
 
-  &:disabled {
+  &:disabled,
+  &[aria-disabled='true'] {
     opacity: 0.4;
     cursor: not-allowed;
   }

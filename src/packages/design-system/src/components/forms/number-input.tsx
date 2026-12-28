@@ -65,6 +65,9 @@ export type NumberInputProps = {
   disabled?: boolean;
   name?: string;
   id?: string;
+  // The steps can be tabbed to and stay focusable at their limit.
+  focusableSteps?: boolean;
+  incrementDescribedBy?: string;
   className?: string;
   placeholder?: string;
   'aria-label'?: string;
@@ -87,6 +90,8 @@ export function NumberInput({
   disabled,
   className,
   ref,
+  focusableSteps = false,
+  incrementDescribedBy,
   ...props
 }: NumberInputProps) {
   const [inner, setInner] = useState<number | null>(defaultValue);
@@ -147,15 +152,20 @@ export function NumberInput({
   };
 
   const isDisabled = Boolean(control.disabled);
+  const isAtMin = current !== null && current <= min;
+  const isAtMax = current !== null && current >= max;
+  const stepState = (isAtLimit: boolean) =>
+    focusableSteps
+      ? { disabled: isDisabled, 'aria-disabled': isAtLimit || undefined }
+      : { tabIndex: -1, disabled: isDisabled || isAtLimit };
 
   return (
     <NumberGroup data-size={size} className={className}>
       <StepButton
         type="button"
-        tabIndex={-1}
+        {...stepState(isAtMin)}
         aria-label={decrementLabel}
-        disabled={isDisabled || (current !== null && current <= min)}
-        onClick={() => stepBy(-1)}
+        onClick={() => !isAtMin && stepBy(-1)}
       >
         <Minus aria-hidden />
       </StepButton>
@@ -178,10 +188,10 @@ export function NumberInput({
       />
       <StepButton
         type="button"
-        tabIndex={-1}
+        {...stepState(isAtMax)}
         aria-label={incrementLabel}
-        disabled={isDisabled || (current !== null && current >= max)}
-        onClick={() => stepBy(1)}
+        aria-describedby={incrementDescribedBy}
+        onClick={() => !isAtMax && stepBy(1)}
       >
         <Plus aria-hidden />
       </StepButton>

@@ -13,7 +13,7 @@ type Asked = OfferedChoice & { source: ReturnType<typeof sourceOf> };
 
 export type FallenChoice = { key: string; stepId: string; text: string };
 
-// Remembers what the steps ask, a choice that fell away is not offered anymore and still has to be named.
+// A choice that fell away is no longer offered, its name comes from what was asked before.
 export function useFallenChoices(
   offered: readonly OfferedChoice[],
   isLoaded: boolean,

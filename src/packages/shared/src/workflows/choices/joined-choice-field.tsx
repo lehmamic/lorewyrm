@@ -19,7 +19,6 @@ type JoinedChoiceFieldProps = Omit<
 > & {
   members: readonly PickMember[];
   states: StepOptions['states'];
-  // What the steps ask, to name what opened a choice of the list.
   offered: readonly OfferedChoice[];
 };
 
@@ -62,7 +61,6 @@ function SumOfSources({ sources }: { sources: readonly ShownSource[] }) {
   );
 }
 
-// Several choices of one list as one field.
 export function JoinedChoiceField({ members, states, offered, ...props }: JoinedChoiceFieldProps) {
   const choice = joinedPick(members);
   const picked = joinedPicks(members, props.character.choices);

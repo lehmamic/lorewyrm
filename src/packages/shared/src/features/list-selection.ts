@@ -31,7 +31,7 @@ export function selectionOfPicks(choice: PickDefinition, picks: readonly string[
 
 const ownerOf = (key: string) => key.slice(0, key.lastIndexOf('#'));
 
-// The choices of one entry differ in their level, a name of another entry stands in the sum.
+// Labels of other entries are left out, the sum of sources names those entries.
 function joinedLabel(members: readonly PickMember[]): PickDefinition['label'] {
   const [first] = members;
   const labels = members.flatMap(({ key, choice }) =>
@@ -97,7 +97,6 @@ export type Choose = {
   resets?: readonly string[];
 };
 
-// One choice of a joined list as one choice per member, each pick stays with its own.
 export function splitChoose(
   action: Choose,
   members: readonly PickMember[],

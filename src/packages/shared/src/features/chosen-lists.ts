@@ -39,7 +39,6 @@ function openingOptions(choice: Choice, id: string): ChoiceOption[] {
     : [];
 }
 
-// The choice of the same entry whose option opened this one.
 function openerOf(open: OfferedChoice, offered: readonly OfferedChoice[]): OfferedChoice | undefined {
   const owner = ownerOfKey(open.key);
   return offered.find(
@@ -60,7 +59,6 @@ export function featureOf(open: OfferedChoice, offered: readonly OfferedChoice[]
 
 export type ChoiceSource = { entryId: string; option: LocalizedText | null };
 
-// Where a choice comes from: its entry and the label of the option that opened it.
 export function sourceOf(open: OfferedChoice, offered: readonly OfferedChoice[]): ChoiceSource | null {
   const entryId = ownerOfKey(open.key);
   const opener = openerOf(open, offered);
@@ -111,7 +109,6 @@ function listIds(offered: readonly OpenChoice[]): string[] {
   });
 }
 
-// The choices that offer one list, in the order they are asked.
 export function joinedByList<T extends OpenChoice>(choices: readonly T[]): T[][] {
   const grouped = new Map<string, T[]>();
   const ids = listIds(choices);

@@ -47,7 +47,6 @@ export type ChoiceFieldProps = {
   bonuses?: ChoiceProps<'pick'>['bonuses'];
   // The title above the field, what it already says is not shown twice.
   title?: string;
-  // Says where the choice comes from, in place of the one entry of its key.
   origins?: ReactNode;
   dispatch: ChoiceProps<'pick'>['dispatch'];
 };

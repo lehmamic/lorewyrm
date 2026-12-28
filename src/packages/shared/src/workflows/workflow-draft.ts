@@ -23,7 +23,7 @@ export type WorkflowDraftState = {
   isCleanupPending?: boolean;
   // What fell away with a replaced entry, by its id, until it is selected again. It is never saved.
   shelf?: Readonly<Record<string, Shelved>>;
-  // Picks that fell away with their source, until a step said so. They are never saved.
+  // Fell away with their source, kept until a step has named them, never saved.
   fallen?: CharacterDraft['choices'];
 };
 
@@ -38,12 +38,12 @@ export type WorkflowDraftAction =
   | { type: 'toggleEntry'; entryId: string }
   | { type: 'toggleEquipped'; entryId: string }
   | { type: 'setValues'; values: ValueChanges }
-  // joined: the choice of a list that several choices share, former says where a pick was before.
   | (Choose & { joined?: JoinedList })
   | { type: 'setDetail'; field: string; text: string }
   | { type: 'forgetFallen'; keys: readonly string[] }
   | { type: 'cleanUp' };
 
+// former is where a pick was before, it goes back there.
 type JoinedList = { members: readonly PickMember[]; former: CharacterDraft['choices'] };
 
 export const equippedRole = 'equipped';

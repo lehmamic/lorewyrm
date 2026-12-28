@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { joinedByList } from '../features/chosen-lists';
 import type { OfferedChoice } from '../features/offered-choices';
 import { useLocalize } from '../rule-engine/use-localize';
+import { withJoinedLists } from './bonus-choices';
 import { StepLink, StepLinkList } from './step-links.styled';
 import type { StepGrant } from './step-rows';
 
@@ -12,7 +12,6 @@ type StepLinksProps = {
   openStep: (stepId: string) => void;
 };
 
-// Leads to the steps that ask or list what belongs here.
 export function StepLinks({ choices, grants = [], openStep }: StepLinksProps) {
   const { t } = useLingui();
   const localize = useLocalize();
@@ -25,10 +24,10 @@ export function StepLinks({ choices, grants = [], openStep }: StepLinksProps) {
     <StepLinkList>
       {[...steps.values()].map((there) => {
         const step = localize(there.label);
-        // A joined list is named once, like its field.
-        const asked = joinedByList(choices.filter((open) => open.step.id === there.id)).map(([first]) =>
-          first!.choice.label ? localize(first!.choice.label) : first!.choice.id,
-        );
+        const asked = withJoinedLists(
+          choices.filter((open) => open.step.id === there.id),
+          there,
+        ).map(({ choice }) => (choice.label ? localize(choice.label) : choice.id));
         const given = grants.filter((grant) => grant.step.id === there.id).map(({ name }) => name);
         const names = [...asked, ...given].join(', ');
         return (

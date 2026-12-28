@@ -8,7 +8,6 @@ const listed = 12;
 const rowLists = ['Features and choices', 'Merkmale und Wahlen'];
 const wholeRule = ['Read the whole rule', 'Ganze Regel lesen'];
 const from = ['From', 'Von'];
-// The hint of a joined list, which names each source with its amount.
 const sumOfSources = /^(?:Choose|Wähle) \d+: (.*)$/;
 const nextSource = /, (?=\d+ (?:from|von) )/;
 const amount = /^\d+ (?:from|von) /;

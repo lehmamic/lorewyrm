@@ -58,7 +58,6 @@ export function bonusesByBase(
 // A choice as a step shows it, with the bonuses that stand on its tiles.
 export type ShownChoice = OpenChoice & {
   bonuses?: readonly BonusChoice[];
-  // Of a joined list, the field has the key of the first one.
   members?: readonly PickMember[];
 };
 

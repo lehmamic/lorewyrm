@@ -174,7 +174,7 @@ function setUp({
         sheet={null}
         openStep={openStep}
         dispatch={dispatch}
-        fallen={fallen.map(({ text }) => text)}
+        fallenNames={fallen.map(({ text }) => text)}
       />
     );
   }
@@ -191,7 +191,6 @@ function setUp({
   );
   const user = userEvent.setup();
   const row = (name: RegExp) => screen.findByRole('button', { name });
-  // Of the first block that is open.
   const field = () => within(screen.getAllByRole('group', { name: 'Tunes' })[0]!);
   return { user, container, openStep, row, field, picks: () => saved.character!.choices };
 }

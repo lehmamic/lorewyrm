@@ -9,12 +9,10 @@ export type StepRow = {
   // The entry of the feature, or the key of a choice without a feature.
   id: string;
   featureId: string | null;
-  // Of an entry the character has itself, whose rule stands where it was chosen.
-  isSource?: boolean;
+  hidesRule?: boolean;
   choices: readonly ShownChoice[];
   // Choices of the feature that another step asks.
   elsewhere: readonly OfferedChoice[];
-  // Fixed entries of the feature that another step lists.
   grants?: readonly StepGrant[];
 };
 
@@ -25,7 +23,6 @@ export type StepRows = {
   loose: ShownChoice[];
   startsLoose: boolean;
   entryElsewhere: OfferedChoice[];
-  // Fixed entries that stand below the rows of a step of choices.
   below: FixedGrant[];
 };
 
@@ -45,7 +42,7 @@ function picks(selection: ChoiceSelection | undefined, entryId: string, find: Fi
   return (selection?.entries ?? []).some((id) => (find(id)?.id ?? id) === entryId);
 }
 
-// A pick that gives a role, such as a spell, has nothing to do with an entry that comes without one, such as a weapon.
+// An entry of the same type is no match when only one of the two comes in a role.
 function isLikePickOf(choice: Choice, { type, hasRole }: FixedGrant): boolean {
   return (
     choice.type === 'pick' &&
@@ -65,8 +62,8 @@ export function stepRows(content: StepContent): StepRows {
   const direct = new Set(character.entries.map(({ id }) => canonical(id)));
   const grantsOf = (featureId: string): StepGrant[] =>
     fixed.flatMap((grant) => {
-      const { from, label } = grant;
-      const isOfFeature = from.some((id) => canonical(id) === featureId);
+      const { sources, label } = grant;
+      const isOfFeature = sources.some((id) => canonical(id) === featureId);
       const there = offered.find(
         (open) => open.step.kind === 'choices' && open.step.id !== step.id && isLikePickOf(open.choice, grant),
       );
@@ -75,7 +72,7 @@ export function stepRows(content: StepContent): StepRows {
   const rowOf = (featureId: string, own: readonly ShownChoice[]): StepRow => ({
     id: featureId,
     featureId,
-    ...(step.kind === 'choices' && direct.has(featureId) && { isSource: true }),
+    ...(step.kind === 'choices' && direct.has(featureId) && { hidesRule: true }),
     choices: own,
     elsewhere: elsewhereOf(featureId),
     grants: grantsOf(featureId),
@@ -87,7 +84,6 @@ export function stepRows(content: StepContent): StepRows {
   const loose: ShownChoice[] = [];
   const shown = step.kind === 'choices' ? withJoinedLists(choices, step) : choices;
   const sources = askedChoices(choices).flatMap((open) => featureOf({ ...open, step }, known, find) ?? []);
-  // With several sources each gets a block, also one that names no feature.
   const hasSourceRows = step.kind === 'choices' && !hasGains && new Set(sources).size > 1;
   for (const open of shown) {
     const featureId = featureOf({ ...open, step }, known, find);

@@ -28,7 +28,6 @@ type ChoiceListProps = {
 
 export function ChoiceList({ choices, offered = [], states, issues, dispatch, ...context }: ChoiceListProps) {
   const kept = useStepInputs().kept?.choices;
-  // Where a pick was before, a swapped one goes back there.
   const former = kept && Object.keys(kept).length > 0 ? kept : context.character.choices;
 
   return choices.map((open) => {

@@ -20,7 +20,7 @@ export function ChoicesStep(props: StepProps) {
   const { rows, loose, below, startsLoose: isLooseFirst } = useStepRows(props, choices, null);
   const shownBelow = new Set(below.flatMap(({ id, label }) => [id, label]));
 
-  const names = props.fallen?.join(', ');
+  const names = props.fallenNames?.join(', ');
   // The live region stands there before its text, or a screen reader stays silent.
   const fallenNotice = (
     <LiveNotice role="status">

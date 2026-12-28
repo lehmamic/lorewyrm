@@ -16,7 +16,7 @@ export type ChoiceProps<TType extends Choice['type']> = {
   selection: ChoiceSelection | undefined;
   state: ChoiceState | undefined;
   owned: readonly ShownOwnedOption[];
-  // Ids and names of the entries the step lists below its blocks, "Already yours" does not repeat them.
+  // Ids and names listed below the blocks, not repeated under "Already yours".
   shownBelow?: ReadonlySet<string>;
   character: CharacterDraft;
   pack: PluginPack;

@@ -29,7 +29,6 @@ type ChoiceRowProps = {
   openCount: number;
   chosen: string;
   origin: ShownOrigin | null;
-  // What a closed row says is still missing.
   missing: string;
   shownBelow?: ReadonlySet<string>;
   context: StepProps;
@@ -93,7 +92,7 @@ function ChoiceRow({ row, openCount, chosen, origin, missing, shownBelow, contex
       {/* Unnamed on purpose, a name would be shared with a landmark or with the fieldset inside. */}
       <AccordionContent role="group" aria-labelledby="">
         <RowBody>
-          {row.featureId && !row.isSource && (
+          {row.featureId && !row.hidesRule && (
             <>
               {isGain && <EntryLook entryId={row.featureId} pluginId={pluginId} />}
               <RuleText
@@ -139,8 +138,8 @@ export function ChoiceRows({ rows, shownBelow, ...context }: ChoiceRowsProps) {
     opened: new Set(),
   });
   const isMissing = ({ key }: { key: string }) => openIssues.some(({ choice }) => choice === key);
-  // A joined list counts once, a bonus on its tiles on its own.
   const openFieldsOf = ({ choices }: StepRow) => choices.filter((open) => askedChoices([open]).some(isMissing));
+  // A joined list counts once, a bonus on its tiles on its own.
   const openCountOf = ({ choices }: StepRow) =>
     choices
       .flatMap(({ bonuses = [], ...open }) => [askedChoices([open]), ...bonuses.map((bonus) => [bonus])])
@@ -148,7 +147,6 @@ export function ChoiceRows({ rows, shownBelow, ...context }: ChoiceRowsProps) {
   const listed = rows.filter(({ featureId, choices }) => choices.length > 0 || (featureId && find(featureId)));
   const isUnanswered = (row: StepRow) =>
     openCountOf(row) > 0 || askedChoices(row.choices).some((open) => chosenText(open) === '');
-  // In a step of choices one row after the other opens, elsewhere every row with something open.
   const isChoicesStep = step.kind === 'choices';
   const next = listed.find((row) => openCountOf(row) > 0) ?? listed.find(isUnanswered);
   const due = isChoicesStep ? (next ? [next] : []) : listed.filter(isUnanswered);

@@ -344,7 +344,7 @@ export function WorkflowRunner({
                   pluginId={pluginId}
                   sheet={sheet}
                   openStep={moveTo}
-                  fallen={fallen.filter(({ stepId }) => stepId === step.id).map(({ text }) => text)}
+                  fallenNames={fallen.filter(({ stepId }) => stepId === step.id).map(({ text }) => text)}
                   dispatch={dispatch}
                 />
               ) : (

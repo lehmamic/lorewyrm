@@ -59,7 +59,7 @@ describe('what stands below the rows of a step of choices', () => {
     label: id,
     origin: 'Mage',
     type: 'feat',
-    from: ['demo:class:mage'],
+    sources: ['demo:class:mage'],
     hasRole,
   });
   const fixed = [grant('demo:feat:tough', true), grant('demo:feature:extra', false)];

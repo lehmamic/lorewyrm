@@ -13,9 +13,9 @@ import type { Localize } from '../rule-engine/use-localize';
 
 export type ShownOwnedOption = OwnedOption & { originEntryId?: string };
 
-// What an entry gives and not a choice, or what the game master added.
 type Fixed = { find: FindEntry; localize: Localize; additionOriginOf: (entryId: string) => string | undefined };
 
+// Given by an entry or added by the game master, a key with # is a choice.
 const isFixed = ({ from }: TracedEntry['sources'][number]) =>
   from === addedSource || (from.includes(':') && !from.includes('#'));
 
@@ -31,7 +31,7 @@ function originOfFixed(
   return origin ? { origin, originEntryId: root ? granted.root : undefined } : null;
 }
 
-// A plugin may give what it only informs about an id of its own, then the name says that it is the same.
+// A plugin may list the same entry under an id of its own, so the name counts too.
 export function isShownBelow({ id, label }: OwnedOption, shownBelow: ReadonlySet<string> | undefined): boolean {
   return shownBelow !== undefined && (shownBelow.has(id) || shownBelow.has(label));
 }
@@ -57,15 +57,14 @@ export function fixedOwned(
   });
 }
 
-// from names the entries that give it, hasRole says that it comes in a role such as a cantrip.
-export type FixedGrant = ShownOwnedOption & { type: string; from: readonly string[]; hasRole: boolean };
+export type FixedGrant = ShownOwnedOption & { type: string; sources: readonly string[]; hasRole: boolean };
 
 export function fixedGrants(character: CharacterDraft, fixed: Fixed): FixedGrant[] {
   return traceEntries(character, fixed.find).flatMap((traced) => {
-    const { id, entry, sources } = traced;
+    const { id, entry } = traced;
     const source = entry && originOfFixed(traced, () => true, fixed);
-    const from = sources.map((one) => one.from);
-    const hasRole = sources.some((one) => isFixed(one) && one.role !== undefined);
-    return source ? [{ id, label: fixed.localize(entry.name), type: entry.type, from, hasRole, ...source }] : [];
+    const sources = traced.sources.map(({ from }) => from);
+    const hasRole = traced.sources.some((one) => isFixed(one) && one.role !== undefined);
+    return source ? [{ id, label: fixed.localize(entry.name), type: entry.type, sources, hasRole, ...source }] : [];
   });
 }

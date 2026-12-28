@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CharacterDraft, Choice, Entry, OpenChoice } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, Choice, Entry, FindEntry, OpenChoice, PluginPack } from '@lorewyrm/plugin-api';
 
 import { handOutNumber, onlyAssign } from './assign-numbers';
 import { bonusesByBase, offersBonus } from './bonus-choices';
 import { valuesForSpend } from './budget';
-import { scoreEquation } from './score-equation';
+import { staysWithin, takenBack } from './score-parts';
 import { suggestionAction, suggestionApplies } from './suggestion';
+import type { WorkflowDraftAction } from './workflow-draft';
 
 describe('handOutNumber', () => {
   it.each([
@@ -97,21 +98,6 @@ describe('suggestionAction', () => {
   });
 });
 
-describe('scoreEquation', () => {
-  const gains = [{ key: 'a#bonus', origin: 'Sage', amount: 2 }];
-
-  it('adds up when base and bonuses are the total', () => {
-    expect(scoreEquation(15, gains, 17).addsUp).toBe(true);
-  });
-
-  it.each([
-    ['the plugin counts more', 15, 18],
-    ['there is no base', undefined, 2],
-  ])('does not add up when %s', (_, base, total) => {
-    expect(scoreEquation(base, gains, total).addsUp).toBe(false);
-  });
-});
-
 const bonus: OpenChoice = {
   key: 'demo:origin:sage#bonus',
   choice: { id: 'bonus', type: 'assign', targets: ['might', 'wits'], patterns: [[2, 1]] },
@@ -152,5 +138,52 @@ describe('offersBonus', () => {
     expect(offersBonus(entry(1), character, ['might', 'wits'], () => null)).toBe(true);
     expect(offersBonus(entry(2), character, ['might', 'wits'], () => null)).toBe(false);
     expect(offersBonus(entry(1), character, ['might'], () => null)).toBe(false);
+  });
+});
+
+describe('the maximum of a value with a bonus', () => {
+  const dice: OpenChoice = {
+    key: 'create#dice',
+    choice: { id: 'dice', type: 'roll', dice: '2d6', targets: ['might', 'wits'], arrange: 'in-order' },
+  };
+  const gift = (origin: string) => ({
+    key: `demo:origin:${origin}#bonus`,
+    choice: { id: 'bonus', type: 'assign' as const, targets: ['might', 'wits'], patterns: [[2, 1]] },
+  });
+  const [sage, guard] = [gift('sage'), gift('guard')];
+  const pack: PluginPack = { entries: [], values: { might: { label: { en: 'Might' }, max: 12 } } };
+  const find: FindEntry = (id) => ({ id, type: 'origin', name: { en: id }, choices: [sage.choice] });
+  const character: CharacterDraft = {
+    systemId: 'demo',
+    level: 1,
+    values: {},
+    choices: { [sage.key]: { assign: { might: 2, wits: 1 } }, [guard.key]: { assign: { might: 1 } } },
+    entries: [{ id: 'demo:origin:sage' }, { id: 'demo:origin:guard' }],
+  };
+  const rolled = (might: number): WorkflowDraftAction => {
+    const assign = { might, wits: 12 };
+    return { type: 'choose', key: dice.key, selection: { rolls: [might, 12], assign }, values: assign };
+  };
+  const context = { character, pack, bonuses: [sage, guard], find };
+
+  it('takes back only what dice in their order push past it', () => {
+    expect(takenBack(rolled(9), dice, context)).toEqual([]);
+    expect(takenBack(rolled(11), dice, context)).toEqual([
+      { type: 'choose', key: sage.key, selection: { assign: { wits: 1 } } },
+    ]);
+    expect(takenBack(rolled(12), dice, context)).toHaveLength(2);
+  });
+
+  it('leaves the bonus alone when the number goes down', () => {
+    const choices = { ...character.choices, [dice.key]: { rolls: [12, 12], assign: { might: 12, wits: 12 } } };
+
+    expect(takenBack(rolled(11), dice, { ...context, character: { ...character, choices } })).toEqual([]);
+  });
+
+  it('counts a bonus that is not on the tiles', () => {
+    const onTiles = { ...context, bonuses: [sage] };
+
+    expect(staysWithin(onTiles, 'might', 9, { key: sage.key, amount: 2 })).toBe(true);
+    expect(staysWithin(onTiles, 'might', 10, { key: sage.key, amount: 2 })).toBe(false);
   });
 });

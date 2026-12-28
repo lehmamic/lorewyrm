@@ -10,6 +10,8 @@ export type CharacterSheetData = {
   stats: DerivedStats;
   rolls: RollDescription[];
   hasFailed: boolean;
+  // What it was derived from, a changed draft shows the former sheet until its own is there.
+  character?: CharacterDraft;
 };
 
 const emptyStats: DerivedStats = { values: {} };
@@ -48,8 +50,8 @@ export function useCharacterSheet(
       host.deriveStats(pluginId, character, { locale, entries }),
       withRolls ? host.describeRolls(pluginId, { character }, { locale, entries }) : [],
     ]).then(
-      ([stats, rolls]) => active && setData({ stats, rolls, hasFailed: false }),
-      () => active && setData({ stats: emptyStats, rolls: [], hasFailed: true }),
+      ([stats, rolls]) => active && setData({ stats, rolls, hasFailed: false, character }),
+      () => active && setData({ stats: emptyStats, rolls: [], hasFailed: true, character }),
     );
     return () => {
       active = false;

@@ -36,7 +36,8 @@ export function RollChoice({
   const assign = selection?.assign ?? {};
   const shownRolls = rolls.join(', ');
   const { ask, wrap } = useOptionConfirmation();
-  const tileBonuses = useScoreBonuses({ bonuses, character, pack, sheet, dispatch, ask });
+  const base = { key: choiceKey, choice };
+  const tileBonuses = useScoreBonuses({ base, bonuses, character, pack, sheet, dispatch, ask });
   const hasCards = hasScoreCards(pack, targets);
   const picked = Object.keys(assign);
   const kept = useKeptPicks()(choiceKey);
@@ -77,7 +78,6 @@ export function RollChoice({
             character={character}
             pack={pack}
             sheet={sheet}
-            baseOf={(target) => assign[target]}
             recommendedOf={(target) => viewOf(target).recommended}
             bonuses={tileBonuses}
           />
@@ -86,6 +86,7 @@ export function RollChoice({
       {isArranged && (
         <NumberTargets
           choiceKey={choiceKey}
+          choice={choice}
           label={label}
           state={state}
           targets={targets}

@@ -7,7 +7,8 @@ suggestion for their calling.
 
 - `values-tiles` shows each value as a tile with its base, the modifier and the sum, such as `Score 12 = 10 + 2 Cliff born`.
 - `values-bonus` hands out the bonus with the buttons of the tiles. A number moves from its former tile, a press takes it back.
-- `values-cap` disables a number that would pass the maximum, and says so.
+- `values-cap` disables a bonus that would pass the maximum, and says so. A new base stays free to choose, a bonus that no longer fits goes
+  back to what is still to hand out.
 - `values-suggestion` takes over the suggestion of the calling with one button. Everything can be changed afterwards.
 - `values-recommended` marks what matters for the calling, on tiles and on the cards of a choice.
 - `values-missing-origin` links to the step of the origin while none is chosen.
@@ -56,7 +57,8 @@ click button "Next"
 see h2 "Values"
 ```
 
-- **Base and bonus on one tile.** The number that would pass 12 is disabled with its reason. Equal numbers go out at once.
+- **Base and bonus on one tile.** The bonus that would pass 12 is disabled with its reason, and a new
+  number that would push a value past 12 takes its bonus back. Equal numbers go out at once.
 
 ```steps player
 click in group "Grit" combobox "Grit"
@@ -68,6 +70,14 @@ pressed button "+2 Grit from Cliff born"
 text group "Grit" "Score 12 = 10 + 2 Cliff born"
 disabled button "+2 Brawn from Cliff born"
 description button "+2 Brawn from Cliff born" "Not above 12"
+click in group "Brawn" combobox "Brawn"
+click option "Not assigned"
+click button "+2 Brawn from Cliff born"
+pressed button "+2 Brawn from Cliff born"
+click in group "Brawn" combobox "Brawn"
+click option ="11"
+unpressed button "+2 Brawn from Cliff born"
+see text "Still to hand out: +2, +1"
 click radio "+1 / +1 / +1"
 pressed button "+1 Grit from Cliff born"
 see text "All handed out"

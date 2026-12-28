@@ -21,6 +21,7 @@ import { fixedOwned } from '../fixed-owned';
 import { useMeasuredState } from '../measured-state';
 import { originOfChoice } from '../origin-of-choice';
 import { OwnedList } from '../owned-list';
+import { takenBack } from '../score-parts';
 import { AssignChoice } from './assign-choice';
 import { BudgetChoice } from './budget-choice';
 import { ChoiceError, ChoiceExplanation, ChoiceHint, ChoiceLegend, ChoiceRoot } from './choice-field.styled';
@@ -67,7 +68,9 @@ export function ChoiceField({
   error,
   character,
   selection = character.choices[key],
-  bonuses,
+  bonuses = [],
+  newPicks,
+  dispatch: save,
   ...props
 }: ChoiceFieldProps) {
   const localize = useLocalize();
@@ -82,6 +85,10 @@ export function ChoiceField({
   const label = choice.label ? localize(choice.label) : choice.id;
   const explanation = state?.description ?? (choice.description && measures.text(localize(choice.description)));
   const owned = state?.owned ?? fixedOwned(choice, character, find, localize, (id) => findAddition(id)?.origin);
+  const dispatch: typeof save = (action) => {
+    const context = { character, pack: props.pack, bonuses, find };
+    [action, ...takenBack(action, { key, choice }, context)].forEach(save);
+  };
   const describedBy = [explanation && explanationId, error && errorId].filter(Boolean).join(' ');
 
   return (
@@ -105,12 +112,12 @@ export function ChoiceField({
       )}
       <SuggestionButtons
         items={[
-          { key, choice, state, selection },
-          ...(bonuses ?? []).map((bonus) => ({ ...bonus, selection: character.choices[bonus.key] })),
+          { key, choice, state, selection, newPicks },
+          ...bonuses.map((bonus) => ({ ...bonus, selection: character.choices[bonus.key] })),
         ]}
         character={character}
         pack={props.pack}
-        dispatch={props.dispatch}
+        dispatch={dispatch}
       />
       <ChoiceInput
         bonuses={bonuses}
@@ -121,7 +128,9 @@ export function ChoiceField({
         state={state}
         owned={owned}
         character={character}
+        newPicks={newPicks}
         {...props}
+        dispatch={dispatch}
       />
     </ChoiceRoot>
   );

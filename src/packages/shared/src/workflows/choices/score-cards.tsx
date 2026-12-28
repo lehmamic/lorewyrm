@@ -2,16 +2,14 @@ import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 
 import { Field, VisuallyHidden } from '@lorewyrm/design-system';
-import { type CharacterDraft, type PluginPack, traceEntries } from '@lorewyrm/plugin-api';
+import { type CharacterDraft, type PluginPack } from '@lorewyrm/plugin-api';
 
 import { signed } from '../../character-sheet/signed';
 import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
-import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
 import type { OptionView } from '../option-view';
 import { RecommendedMark } from '../recommended-mark';
-import { scoreEquation } from '../score-equation';
 import type { ScoreBonuses } from './score-bonuses';
 import {
   ScoreBase,
@@ -39,7 +37,6 @@ export function hasScoreCards(pack: PluginPack, targets: readonly string[]): boo
 }
 
 type ScoreCardsProps = ScoreTargets & {
-  baseOf: (target: string) => number | undefined;
   noteOf?: (target: string) => ReactNode;
   recommendedOf: (target: string) => OptionView['recommended'];
   bonuses: ScoreBonuses;
@@ -48,32 +45,22 @@ type ScoreCardsProps = ScoreTargets & {
 };
 
 export function ScoreCards(props: ScoreCardsProps) {
-  const { targets, character, pack, sheet, baseOf, noteOf, recommendedOf, bonuses, children } = props;
+  const { targets, character, pack, sheet, noteOf, recommendedOf, bonuses, children } = props;
   const { t } = useLingui();
   const localize = useLocalize();
-  const others = traceEntries(character, useFindEntry(pack)).flatMap(({ entry, choices }) =>
-    choices.flatMap(({ key, choice }) =>
-      entry && choice.type === 'assign' && choice.mode !== 'set'
-        ? [{ key, origin: localize(entry.name), assign: character.choices[key]?.assign ?? {} }]
-        : [],
-    ),
-  );
+  // The sum waits for its sheet, so its parts and its total always belong together.
+  const summed = sheet?.character ?? character;
 
   return (
     <ScoreGrid>
       {targets.map((target) => {
         const label = valueLabel(pack, target, localize);
-        const base = baseOf(target);
-        const onTile = bonuses.gains(target);
-        const gains = [
-          ...others.flatMap(({ key, origin, assign }) =>
-            assign[target] && !onTile.some((gain) => gain.key === key) ? [{ key, origin, amount: assign[target] }] : [],
-          ),
-          ...onTile,
-        ];
+        const base = bonuses.baseOf(target, summed);
+        const gains = bonuses.gainsOf(target, summed);
         const total = base === undefined ? undefined : sheet?.stats.values[target];
         const modifier = base === undefined ? undefined : sheet?.stats.values[`${target}Modifier`];
-        const equation = scoreEquation(base, gains, total);
+        // False when the plugin counts something else into the total, then the parts are shown without a sum.
+        const addsUp = base !== undefined && total === gains.reduce((found, { amount }) => found + amount, base);
         const parts = gains.map(({ origin, amount }) => `${Math.abs(amount)} ${origin}`);
         const sum = [base, ...gains.map(({ amount }, index) => `${amount < 0 ? '−' : '+'} ${parts[index]}`)].join(' ');
         const shownTotal = total ?? '–';
@@ -89,7 +76,7 @@ export function ScoreCards(props: ScoreCardsProps) {
             ) : (
               <ScoreBase>
                 <VisuallyHidden>{t`Base`} </VisuallyHidden>
-                {base ?? '–'}
+                {bonuses.baseOf(target, character) ?? '–'}
               </ScoreBase>
             )}
             {modifier !== undefined && (
@@ -99,10 +86,10 @@ export function ScoreCards(props: ScoreCardsProps) {
               </ScoreModifier>
             )}
             <ScoreTotal $isLarge={modifier === undefined}>
-              {equation.addsUp && gains.length > 0 ? t`Score ${shownTotal} = ${sum}` : t`Score ${shownTotal}`}
+              {addsUp && gains.length > 0 ? t`Score ${shownTotal} = ${sum}` : t`Score ${shownTotal}`}
             </ScoreTotal>
-            {!equation.addsUp && gains.length > 0 && <ScoreLine>{loose}</ScoreLine>}
-            {bonuses.buttons(target, base)}
+            {!addsUp && gains.length > 0 && <ScoreLine>{loose}</ScoreLine>}
+            {bonuses.buttons(target)}
             {recommended && (
               <ScoreMark>
                 <RecommendedMark pack={pack} from={recommended.from} />

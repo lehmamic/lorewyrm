@@ -1,8 +1,8 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { type Dispatch, type ReactNode, useId, useState } from 'react';
+import { type Dispatch, type ReactNode, useId } from 'react';
 
 import { Button, ControlSize, SegmentedControl } from '@lorewyrm/design-system';
-import type { CharacterDraft, PluginPack } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, OpenChoice, PluginPack } from '@lorewyrm/plugin-api';
 
 import { signed } from '../../character-sheet/signed';
 import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
@@ -12,21 +12,24 @@ import { useMeasures } from '../../measures/use-measures';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
-import { handOutNumber, onlyAssign, shownPattern } from '../assign-numbers';
+import { assignAction, handOutNumber, onlyAssign } from '../assign-numbers';
 import { measuredState } from '../measured-state';
-import { lockedReasonOf, type OptionView, targetView } from '../option-view';
+import { joinedConfirm, lockedReasonOf, type OptionView, targetView } from '../option-view';
 import { originOfChoice } from '../origin-of-choice';
 import { OwnedList } from '../owned-list';
-import type { ScoreGain } from '../score-equation';
+import { baseScore, gainsOn, staysWithin } from '../score-parts';
 import { useKeptPicks } from '../step-inputs';
 import { targetNote } from '../target-note';
 import type { useOptionConfirmation } from '../use-option-confirmation';
+import { useShownPatterns } from '../use-shown-patterns';
 import type { WorkflowDraftAction } from '../workflow-draft';
 import { ChoiceError, ChoiceExplanation, ChoiceHint, ChoiceLegend, ChoiceRoot } from './choice-field.styled';
 import { ScoreBonusButtons, ScoreBonusOrigin, ScoreBonusRow, ScoreReason } from './score-cards.styled';
 import type { TileBonus } from './tile-bonus';
 
 export type ScoreBonusContext = {
+  // The choice whose numbers the tiles show.
+  base: OpenChoice;
   bonuses: readonly TileBonus[];
   character: CharacterDraft;
   pack: PluginPack;
@@ -35,12 +38,15 @@ export type ScoreBonusContext = {
   ask: ReturnType<typeof useOptionConfirmation>['ask'];
 };
 
+export type ScoreGain = { key: string; origin: string; amount: number };
+
 export type ScoreBonuses = {
   // What stands above the tiles.
   header: ReactNode;
-  gains: (target: string) => ScoreGain[];
+  baseOf: (target: string, character: CharacterDraft) => number | undefined;
+  gainsOf: (target: string, character: CharacterDraft) => ScoreGain[];
   recommended: (target: string) => OptionView['recommended'];
-  buttons: (target: string, base: number | undefined) => ReactNode;
+  buttons: (target: string) => ReactNode;
 };
 
 type ReasonedButtonsProps = {
@@ -88,22 +94,25 @@ function BonusButtons({ amounts, given, nameOf, blockedOf, note, onPress }: Reas
 }
 
 export function useScoreBonuses(context: ScoreBonusContext): ScoreBonuses {
-  const { bonuses, character, pack, sheet, dispatch, ask } = context;
+  const { base, bonuses, character, pack, sheet, dispatch, ask } = context;
   const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();
   const find = useFindEntry(pack);
   const keptOf = useKeptPicks();
-  const [chosen, setChosen] = useState<Record<string, number>>({});
+  const assignOf = (key: string) => character.choices[key]?.assign ?? {};
+  const { patternOf, showPattern } = useShownPatterns(
+    bonuses.map(({ key, choice }) => ({ key, patterns: choice.patterns, assign: assignOf(key) })),
+  );
 
   const shown = bonuses.map((bonus) => {
     const { key, choice } = bonus;
-    const assign = character.choices[key]?.assign ?? {};
+    const assign = assignOf(key);
     const state = bonus.state && measuredState(bonus.state, measures.text);
     const owner = originOfChoice(key, find);
     const label = choice.label ? localize(choice.label) : choice.id;
     const picked = Object.keys(assign);
-    const pattern = shownPattern(choice.patterns, chosen[key], assign);
+    const pattern = patternOf(key);
     return {
       ...bonus,
       state,
@@ -117,19 +126,15 @@ export function useScoreBonuses(context: ScoreBonusContext): ScoreBonuses {
     };
   });
 
-  const save = (key: string, assign: Record<string, number>) =>
-    dispatch({ type: 'choose', key, selection: Object.keys(assign).length > 0 ? { assign } : null });
-
-  const totalOf = (target: string) => sheet?.stats.values[target];
+  const save = (key: string, assign: Record<string, number>) => dispatch(assignAction(key, assign));
   const maxOf = (target: string) => pack.values?.[target]?.max;
 
-  // Whether the target stays within its cap with the amount in the place of what the bonus gives it now.
-  const fitsOn = (bonus: (typeof shown)[number], target: string, amount: number, base: number | undefined) => {
-    const max = maxOf(target);
-    const others = shown.reduce((sum, other) => sum + (other === bonus ? 0 : (other.assign[target] ?? 0)), base ?? 0);
-    const total = totalOf(target);
-    const without = total === undefined ? others : total - (bonus.assign[target] ?? 0);
-    return max === undefined || without + amount <= max;
+  const fitsOn = (key: string, target: string, amount: number) =>
+    staysWithin({ character, pack, bonuses, find }, target, baseScore(base, character, target), { key, amount });
+
+  const originOf = (key: string) => {
+    const owner = originOfChoice(key, find);
+    return shown.find((bonus) => bonus.key === key)?.origin ?? (owner ? localize(owner.name) : key);
   };
 
   const header = shown.map((bonus) => {
@@ -147,14 +152,13 @@ export function useScoreBonuses(context: ScoreBonusContext): ScoreBonuses {
       const targets = choice.targets.filter((target) => {
         const view = bonus.views.get(target)!;
         return (
-          !lockedReasonOf(view.status) &&
-          (choice.patterns[index] ?? []).every((amount) => fitsOn(bonus, target, amount, undefined))
+          !lockedReasonOf(view.status) && (choice.patterns[index] ?? []).every((amount) => fitsOn(key, target, amount))
         );
       });
       const only = onlyAssign(targets, choice.patterns[index] ?? []);
-      const confirm = only && targets.map((target) => bonus.views.get(target)!.confirm).find(Boolean);
-      ask(confirm ?? undefined, () => {
-        setChosen((current) => ({ ...current, [key]: index }));
+      const confirm = only ? joinedConfirm(targets.map((target) => bonus.views.get(target)!.confirm)) : undefined;
+      ask(confirm, () => {
+        showPattern(key, index);
         save(key, only ?? {});
       });
     };
@@ -194,7 +198,7 @@ export function useScoreBonuses(context: ScoreBonusContext): ScoreBonuses {
     );
   });
 
-  const buttons = (target: string, base: number | undefined) =>
+  const buttons = (target: string) =>
     shown
       .filter(({ views }) => views.has(target))
       .map((bonus) => {
@@ -218,16 +222,14 @@ export function useScoreBonuses(context: ScoreBonusContext): ScoreBonuses {
                 if (given === amount) {
                   return undefined;
                 }
-                return locked ?? (fitsOn(bonus, target, amount, base) ? undefined : t`Not above ${max}`);
+                return locked ?? (fitsOn(key, target, amount) ? undefined : t`Not above ${max}`);
               }}
               note={targetNote({ ...view, status: { kind: 'open' } })}
               onPress={(amount) =>
                 ask(given === amount ? undefined : view.confirm, () =>
                   save(
                     key,
-                    handOutNumber(assign, numbers, target, amount, (former, value) =>
-                      fitsOn(bonus, former, value, undefined),
-                    ),
+                    handOutNumber(assign, numbers, target, amount, (former, value) => fitsOn(key, former, value)),
                   ),
                 )
               }
@@ -239,8 +241,9 @@ export function useScoreBonuses(context: ScoreBonusContext): ScoreBonuses {
   return {
     header,
     buttons,
-    gains: (target) =>
-      shown.flatMap(({ key, origin, assign }) => (assign[target] ? [{ key, origin, amount: assign[target] }] : [])),
+    baseOf: (target, from) => baseScore(base, from, target),
+    gainsOf: (target, from) =>
+      gainsOn(target, from, bonuses, find).map((gain) => ({ ...gain, origin: originOf(gain.key) })),
     recommended: (target) => shown.map(({ views }) => views.get(target)?.recommended).find(Boolean),
   };
 }

@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import type { Dispatch } from 'react';
 
 import { Field, Select } from '@lorewyrm/design-system';
-import type { ChoiceState } from '@lorewyrm/plugin-api';
+import type { Choice, ChoiceState } from '@lorewyrm/plugin-api';
 
 import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
@@ -22,6 +22,7 @@ const none = 'none';
 
 type NumberTargetsProps = ScoreTargets & {
   choiceKey: string;
+  choice: Choice;
   label: string;
   state: ChoiceState | undefined;
   numbers: readonly number[];
@@ -35,6 +36,7 @@ type NumberTargetsProps = ScoreTargets & {
 
 export function NumberTargets({
   choiceKey,
+  choice,
   label,
   state,
   numbers,
@@ -50,7 +52,7 @@ export function NumberTargets({
   const localize = useLocalize();
   const { ask, wrap } = useOptionConfirmation();
   const { targets, pack } = context;
-  const tileBonuses = useScoreBonuses({ ...context, bonuses, dispatch, ask });
+  const tileBonuses = useScoreBonuses({ ...context, base: { key: choiceKey, choice }, bonuses, dispatch, ask });
   const picked = Object.keys(assign);
   const kept = useKeptPicks()(choiceKey);
   const views = targets.map((id) => targetView(id, { state, picked, kept }));
@@ -88,7 +90,6 @@ export function NumberTargets({
             <ScoreCards
               {...context}
               targets={shown.map(({ id }) => id)}
-              baseOf={(target) => assign[target]}
               noteOf={(target) => targetNote(viewOf(target))}
               recommendedOf={(target) => viewOf(target).recommended}
               bonuses={tileBonuses}

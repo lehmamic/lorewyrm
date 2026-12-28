@@ -3,8 +3,16 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import type { CharacterDraft } from '@lorewyrm/plugin-api';
+import type { PluginHost } from '@lorewyrm/shared/rule-engine';
 
-import { buildOf, character, fixturePackage, previewReport, renderPreview } from './test/preview-harness';
+import {
+  buildOf,
+  character,
+  fixturePackage,
+  nodePluginHost,
+  previewReport,
+  renderPreview,
+} from './test/preview-harness';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -15,11 +23,12 @@ function draft(...entries: string[]): CharacterDraft {
   return { systemId: 'kite-yard', level: 1, values: {}, choices: {}, entries: entries.map((id) => ({ id })) };
 }
 
-async function openValues(start: CharacterDraft, method: string) {
+async function openValues(start: CharacterDraft, method: string, host: Partial<PluginHost> = {}) {
   const user = userEvent.setup();
   await renderPreview({
     state: buildOf(fixturePackage('kite-yard', { characters: [character('first', start)] })),
     search: '?language=en&character=first&workflow=change&step=values',
+    host,
   });
   await waitFor(() => expect(previewReport()).toMatchObject({ kind: 'ready', workflow: { step: 'values' } }));
   await user.click(await screen.findByRole('radio', { name: method }));
@@ -88,7 +97,7 @@ describe('the values of the kite yard', () => {
     expect(screen.queryByRole('button', { name: /^Use suggestion/ })).not.toBeInTheDocument();
 
     await user.click(bonusButton('+2 Grit from Cliff born'));
-    expect(tile('Grit').getByText('Score 10')).toBeInTheDocument();
+    expect(await tile('Grit').findByText('Score 10')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Use suggestion for Rigger' })).toBeInTheDocument();
   });
 
@@ -149,5 +158,87 @@ describe('the values of the kite yard', () => {
     await user.click(screen.getByRole('button', { name: 'Go to Origin' }));
 
     await waitFor(() => expect(previewReport()).toMatchObject({ workflow: { step: 'origin' } }));
+  });
+
+  it('keeps the shown distribution when a number of the suggestion is taken back', async () => {
+    const user = await openValues(draft(rigger, cliff), 'Fixed numbers');
+
+    await user.click(screen.getByRole('radio', { name: '+1 / +1 / +1' }));
+    await user.click(await screen.findByRole('button', { name: 'Use suggestion for Rigger' }));
+    await user.click(bonusButton('+2 Grit from Cliff born'));
+
+    expect(screen.getByRole('radio', { name: '+2 / +1' })).toBeChecked();
+    expect(bonusButton('+2 Grit from Cliff born')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('keeps the form of the tile and its buttons while the sheet is computed', async () => {
+    const host = nodePluginHost();
+    let sheet: Promise<unknown> = Promise.resolve();
+    const user = await openValues(draft(rigger, cliff), 'Fixed numbers', {
+      deriveStats: async (...input) => {
+        await sheet;
+        return host.deriveStats(...input);
+      },
+    });
+    await handOut(user, 'Grit', '10');
+    await user.click(bonusButton('+2 Grit from Cliff born'));
+    await tile('Grit').findByText('Score 12 = 10 + 2 Cliff born');
+
+    let release = () => {};
+    sheet = new Promise<void>((resolve) => (release = resolve));
+    await user.click(bonusButton('+2 Grit from Cliff born'));
+    expect(tile('Grit').getByText('Score 12 = 10 + 2 Cliff born')).toBeInTheDocument();
+    expect(tile('Grit').queryByText('Not above 12')).not.toBeInTheDocument();
+    await user.click(bonusButton('+2 Grit from Cliff born'));
+    expect(bonusButton('+2 Grit from Cliff born')).toHaveAttribute('aria-pressed', 'true');
+    await user.click(bonusButton('+2 Grit from Cliff born'));
+
+    release();
+    expect(await tile('Grit').findByText('Score 10')).toBeInTheDocument();
+  });
+
+  it('takes a bonus back that a new number would push past the maximum', async () => {
+    const user = await openValues(draft(rigger, cliff), 'Fixed numbers');
+
+    await user.click(bonusButton('+2 Brawn from Cliff born'));
+    await user.click(bonusButton('+1 Grit from Cliff born'));
+    await handOut(user, 'Brawn', '11');
+
+    expect(bonusButton('+2 Brawn from Cliff born')).toHaveAttribute('aria-pressed', 'false');
+    expect(bonusButton('+1 Grit from Cliff born')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Still to hand out: +2')).toBeInTheDocument();
+    expect(await tile('Brawn').findByText('Score 11')).toBeInTheDocument();
+  });
+
+  it('takes a bonus back when points push its value past the maximum', async () => {
+    const user = await openValues(draft(rigger, cliff), 'Points');
+
+    await user.click(bonusButton('+2 Brawn from Cliff born'));
+    const raise = tile('Brawn').getByRole('button', { name: 'Increase Brawn' });
+    for (let value = 6; value < 10; value += 1) {
+      await user.click(raise);
+    }
+    expect(bonusButton('+2 Brawn from Cliff born')).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(raise);
+    expect(bonusButton('+2 Brawn from Cliff born')).toHaveAttribute('aria-pressed', 'false');
+    expect(await tile('Brawn').findByText('Score 11')).toBeInTheDocument();
+  });
+
+  it('asks once for everything a distribution hands out at once', async () => {
+    const host = nodePluginHost();
+    const user = await openValues(draft(rigger, cliff), 'Fixed numbers', {
+      options: async (...input) => {
+        const offered = await host.options(...input);
+        const confirms = { brawn: { confirm: { title: 'Lift?' } }, grit: { confirm: { title: 'Endure?' } } };
+        return { ...offered, states: { ...offered.states, [`${cliff}#gift`]: { options: confirms } } };
+      },
+    });
+
+    await user.click(screen.getByRole('radio', { name: '+1 / +1 / +1' }));
+    expect(await screen.findByRole('alertdialog', { name: 'Lift?' })).toHaveAccessibleDescription('Endure?');
+    await user.click(screen.getByRole('button', { name: 'Choose' }));
+
+    expect(screen.getByText('All handed out')).toBeInTheDocument();
   });
 });

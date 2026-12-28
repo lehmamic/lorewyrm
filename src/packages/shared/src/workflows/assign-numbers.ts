@@ -1,3 +1,5 @@
+import type { WorkflowDraftAction } from './workflow-draft';
+
 function without(numbers: readonly number[], used: readonly number[]): number[] {
   const left = [...numbers];
   for (const number of used) {
@@ -21,14 +23,14 @@ export function patternOf(patterns: readonly number[][], assign: Record<string, 
   );
 }
 
-// The pattern the player chose, while what is handed out still fits it. A suggestion may bring another one.
+// The pattern shown last stays while what is handed out still fits it. A suggestion may bring another one.
 export function shownPattern(
   patterns: readonly number[][],
-  chosen: number | undefined,
+  shown: number | undefined,
   assign: Record<string, number>,
 ): number {
-  const kept = chosen === undefined ? undefined : patterns[chosen];
-  return kept && fits(kept, assign) ? chosen! : patternOf(patterns, assign);
+  const kept = shown === undefined ? undefined : patterns[shown];
+  return kept && fits(kept, assign) ? shown! : patternOf(patterns, assign);
 }
 
 export function numbersFor(numbers: readonly number[], assign: Record<string, number>, target: string): number[] {
@@ -73,4 +75,8 @@ export function onlyAssign(targets: readonly string[], pattern: readonly number[
   return pattern.length === targets.length && new Set(pattern).size === 1
     ? Object.fromEntries(targets.map((target) => [target, pattern[0]!]))
     : null;
+}
+
+export function assignAction(key: string, assign: Record<string, number>): WorkflowDraftAction {
+  return { type: 'choose', key, selection: Object.keys(assign).length > 0 ? { assign } : null };
 }

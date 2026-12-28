@@ -11,7 +11,7 @@ type AssignChoice = Extract<Choice, { type: 'assign' }>;
 
 export type BonusChoice = { key: string; choice: AssignChoice };
 
-function isBonus(choice: Choice): choice is AssignChoice {
+export function isBonus(choice: Choice): choice is AssignChoice {
   return choice.type === 'assign' && choice.mode !== 'set';
 }
 

@@ -18,6 +18,10 @@ export function baseValue(item: BudgetItem, current: number, spent: number): num
   return index < 0 ? item.min : item.min + index;
 }
 
+export function boughtValue(item: BudgetItem, values: Record<string, number>): number {
+  return Math.max(item.min, values[item.target] ?? item.min);
+}
+
 export function pointsFor(item: BudgetItem, base: number, value: number): number {
   return costOf(item, value) - costOf(item, base);
 }

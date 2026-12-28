@@ -1,3 +1,4 @@
+using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns.Queries.ListGuestCampaignsOfWorld;
 using DmTool.Application.Exceptions;
@@ -256,7 +257,7 @@ public sealed class SessionHandlerTests
         var session = _sessions.Seed(Session.Create(_campaign.Id, "Session 1", Friday, WorldFactory.CreatedAt));
         _sessions.CompetingChange = stored => stored.Rename("The heist", WorldFactory.CreatedAt);
 
-        await new MarkSessionPlayedCommandHandler(_editor, _context.Policy)
+        await new MarkSessionPlayedCommandHandler(_editor, new PlayedScenes(_context.Articles, _sessions), _context.Policy)
             .Handle(new MarkSessionPlayedCommand(session.Id), Token);
 
         var saved = _sessions.Stored(session.Id);

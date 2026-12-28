@@ -1,5 +1,6 @@
 using System.Text.Json;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Encounters;
@@ -593,7 +594,8 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
 
     private Task<SessionResponse> PathAsync(params PathStepData[] steps) =>
         HandleAsync(
-            new ChangeSessionPathCommandHandler(Editor, _sessions, _context.Articles, _context.Policy),
+            new ChangeSessionPathCommandHandler(
+                Editor, _sessions, _context.Articles, new PlayedScenes(_context.Articles, _sessions), _context.Policy),
             new ChangeSessionPathCommand(_session.Id, steps));
 
     private async Task<SessionResponse> NpcAsync(ArticleId sceneId, ArticleId npcId, bool isPresent) =>

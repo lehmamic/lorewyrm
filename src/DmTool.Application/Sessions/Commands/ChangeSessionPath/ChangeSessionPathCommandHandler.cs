@@ -1,6 +1,8 @@
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
 using DmTool.Domain.Articles;
+using DmTool.Domain.Campaigns;
 using DmTool.Domain.Sessions;
 using Mediator;
 using NodaTime;
@@ -8,11 +10,19 @@ using NodaTime;
 namespace DmTool.Application.Sessions.Commands.ChangeSessionPath;
 
 public sealed class ChangeSessionPathCommandHandler(
-    SessionEditor editor, ISessionRepository sessions, IArticleRepository articles, IAuthorizationPolicy policy)
+    SessionEditor editor,
+    ISessionRepository sessions,
+    IArticleRepository articles,
+    PlayedScenes playedScenes,
+    IAuthorizationPolicy policy)
     : ICommandHandler<ChangeSessionPathCommand, SessionResponse>
 {
-    public async ValueTask<SessionResponse> Handle(ChangeSessionPathCommand command, CancellationToken cancellationToken) =>
-        await editor.EditAsync(
+    public async ValueTask<SessionResponse> Handle(ChangeSessionPathCommand command, CancellationToken cancellationToken)
+    {
+        (Instant At, CampaignId CampaignId)? played = null;
+        ArticleId[] before = [];
+        ArticleId[] after = [];
+        var response = await editor.EditAsync(
             command.SessionId,
             policy,
             SessionParts.Path,
@@ -25,8 +35,30 @@ public sealed class ChangeSessionPathCommandHandler(
                 ];
                 await articles.EnsureScenesAsync(wanted, campaign.Id, "A scene of the path is not available in this campaign.", token);
             },
-            (session, now) => session.ChangePath(Resolve(command.Steps, StepsOf(session), now), now),
+            (session, now) =>
+            {
+                played = session.Status == SessionStatus.Played && session.PlayedAt is { } playedAt
+                    ? (playedAt, session.CampaignId)
+                    : null;
+                before = [.. session.Run.Value.SceneIds()];
+                session.ChangePath(Resolve(command.Steps, StepsOf(session), now), now);
+                after = [.. session.Run.Value.SceneIds()];
+            },
             cancellationToken);
+
+        if (played is var (at, campaignId))
+        {
+            await playedScenes.MarkAsync([.. after.Except(before)], at, cancellationToken);
+
+            if (before.Except(after).Any())
+            {
+                await playedScenes.TakeBackAsync(campaignId, at, after.ToHashSet(), cancellationToken);
+            }
+        }
+
+        return response;
+    }
+
 
     private static Dictionary<SessionPathStepId, SessionPathStep> StepsOf(Session session) =>
         session.Run.Value.Path.ToDictionary(step => step.Id);

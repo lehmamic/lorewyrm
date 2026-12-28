@@ -5,7 +5,7 @@ import focus from '@lorewyrm/design-system/tokens/focus.css?raw';
 import primitives from '@lorewyrm/design-system/tokens/primitives.css?raw';
 import spacing from '@lorewyrm/design-system/tokens/spacing.css?raw';
 import typography from '@lorewyrm/design-system/tokens/typography.css?raw';
-import type { Entry } from '@lorewyrm/plugin-api';
+import type { ContentSource, Entry } from '@lorewyrm/plugin-api';
 
 import type { ChangedItem, ListedItem, PackageComparison } from '../compare-packages.ts';
 import type { ReferenceComparison, ReferenceList } from '../compare-reference.ts';
@@ -167,6 +167,10 @@ export function renderReport(report: Report): string {
     </html> `.markup;
 }
 
+function sourceFact({ name, kind, cover }: ContentSource): string {
+  return `${textIn(name)} (${kind}${cover ? `, cover ${cover}` : ''})`;
+}
+
 function header(report: Report): Html {
   const { inspected, context, isPluginKnown, gaps, reference } = report;
   const missing = reference?.lists.flatMap((list) => list.missing).length ?? 0;
@@ -183,9 +187,7 @@ function header(report: Report): Html {
     ['Version', inspected.version],
     ['Rule system', inspected.system],
     ['Languages', [...languages].join(', ')],
-    ...(sources.length > 0
-      ? [['Sources', sources.map((source) => `${textIn(source.name)} (${source.kind})`).join(', ')] as [string, string]]
-      : []),
+    ...(sources.length > 0 ? [['Sources', sources.map(sourceFact).join(', ')] as [string, string]] : []),
     ...(inspected.parts.length > 1
       ? [
           [

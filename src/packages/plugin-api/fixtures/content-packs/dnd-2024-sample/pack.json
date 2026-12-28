@@ -28,7 +28,8 @@
           "en": "Sample Handbook",
           "de": "Beispiel-Handbuch"
         },
-        "license": "proprietary"
+        "license": "proprietary",
+        "cover": "sample-handbook.png"
       }
     ],
     "facets": [

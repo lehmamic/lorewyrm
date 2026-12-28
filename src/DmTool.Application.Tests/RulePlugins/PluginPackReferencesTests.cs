@@ -488,10 +488,10 @@ public sealed class PluginPackReferencesTests
 
     private static IReadOnlyList<string> BesideErrors(string sheet, string preview, string field = "")
     {
-        var pack = $$"""
-            {"entries":[],"sheet":{{sheet}},"workflows":[{"id":"create","kind":"create","label":{"en":"Create"},"preview":[{{preview}}],"steps":[{"id":"details","kind":"text","label":{"en":"Details"},"fields":[{{field}}]}]}]}
+        var workflow = $$"""
+            {"id":"create","kind":"create","label":{"en":"Create"},"preview":[{{preview}}],"steps":[{"id":"details","kind":"text","label":{"en":"Details"},"fields":[{{field}}]}]}
             """;
-        using var document = JsonDocument.Parse(pack);
+        using var document = JsonDocument.Parse($$"""{"entries":[],"sheet":{{sheet}},"workflows":[{{workflow}}]}""");
         return PluginPackReferences.Errors(document.RootElement);
     }
 
@@ -513,7 +513,7 @@ public sealed class PluginPackReferencesTests
         var onTab = Beside.Replace("\"area\":\"preview\"", "\"area\":\"preview\",\"tab\":\"extra\"");
 
         var errors = BesideErrors(
-            $$"""{"tabs":[{"id":"extra","label":{"en":"Extra"}}],"header":{"core":["body"]},"sections":[{{onTab}}]}""", "\"body\"");
+            $$"""{"tabs":[{"id":"extra","label":{"en":"Extra"} }],"header":{"core":["body"]},"sections":[{{onTab}}]}""", "\"body\"");
 
         Assert.Contains("sheet section 'body' has the area preview and cannot be on a tab", errors);
         Assert.Contains("sheet section 'body' has the area preview and cannot be in the sheet header", errors);

@@ -831,8 +831,8 @@ status, `progress` and rests. The other one holds the hit points. The second row
 
 ## Sections beside the steps of a workflow
 
-A section with the area `preview` (API 1.41) is not on the sheet and not printed. It shows only beside the steps of the workflows that
-name it in `preview`, so name `1.41` in `manifest.json`. Use it for what the sheet shows somewhere else, such as skills that stand at
+A section with the area `preview` (API 1.42) is not on the sheet and not printed. It shows only beside the steps of the workflows that
+name it in `preview`, so name `1.42` in `manifest.json`. Use it for what the sheet shows somewhere else, such as skills that stand at
 the abilities: the player sees there what the character already has, each entry with its origin.
 
 ```json
@@ -997,6 +997,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.41.x` describes API `1.41`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.42.x` describes API `1.42`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

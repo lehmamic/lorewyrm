@@ -1863,7 +1863,7 @@
         "description": { "$ref": "#/$defs/LocalizedText" },
         "tab": { "$ref": "#/$defs/Slug", "description": "Id of the tab the section belongs to." },
         "area": {
-          "description": "Where a section without a tab is shown. Default main. preview (API 1.41) is not on the sheet and not printed, only beside the steps of the workflows that name the section in preview.",
+          "description": "Where a section without a tab is shown. Default main. preview (API 1.42) is not on the sheet and not printed, only beside the steps of the workflows that name the section in preview.",
           "enum": ["header", "start", "side", "main", "preview"]
         },
         "layout": { "enum": ["grid", "list", "columns"] },

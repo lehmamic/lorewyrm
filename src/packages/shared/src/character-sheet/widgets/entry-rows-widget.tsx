@@ -35,23 +35,16 @@ export function EntryRowsWidget(props: WidgetProps) {
     });
     // The badge of an addition already names where it comes from.
     const isMarked = findAddition(id) !== undefined;
-    const lines = origins
+    const traced = origins
       .get(id)!
       .filter(({ kind }) => kind !== 'added' || !isMarked)
       .map(({ from, detail }) => ({ from, detail }));
-    if (words.length > 0) {
-      const [first, ...more] = lines;
-      lines.splice(
-        0,
-        lines.length,
-        first
-          ? { ...first, detail: [first.detail, ...words].filter(Boolean).join(' · ') }
-          : { from: words.join(' · '), detail: null },
-        ...more,
-      );
-    } else if (lines.length === 0 && !isMarked) {
-      lines.push({ from: t`Rules`, detail: null });
-    }
+    const [first, ...more] = traced;
+    const worded = first
+      ? [{ ...first, detail: [first.detail, ...words].filter(Boolean).join(' · ') }, ...more]
+      : [{ from: words.join(' · '), detail: null }];
+    const unexplained = isMarked ? [] : [{ from: t`Rules`, detail: null }];
+    const lines = words.length > 0 ? worded : traced.length > 0 ? traced : unexplained;
     return (
       <li key={id}>
         <FeatureHead>
@@ -59,7 +52,7 @@ export function EntryRowsWidget(props: WidgetProps) {
           {marksOf(id)}
           <OptionBonus option={{ roll: rollOf(data, id) }} />
           {lines.map(({ from, detail }) => (
-            <EntryOriginText key={from} from={from} detail={detail} />
+            <EntryOriginText key={`${from} ${detail}`} from={from} detail={detail} />
           ))}
         </FeatureHead>
       </li>

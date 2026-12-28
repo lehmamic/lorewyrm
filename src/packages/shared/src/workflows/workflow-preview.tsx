@@ -122,7 +122,13 @@ export function WorkflowPreview(props: WorkflowPreviewProps) {
   const title = t`What you already have`;
 
   return (
-    <PreviewRoot ref={ref} aria-label={isNarrow ? title : undefined} aria-labelledby={isNarrow ? undefined : titleId}>
+    <PreviewRoot
+      ref={ref}
+      aria-label={isNarrow ? title : undefined}
+      aria-labelledby={isNarrow ? undefined : titleId}
+      // The card scrolls on its own, so the keyboard has to reach it.
+      tabIndex={isNarrow ? undefined : 0}
+    >
       {isNarrow ? (
         <Dialog>
           <DialogTrigger asChild>

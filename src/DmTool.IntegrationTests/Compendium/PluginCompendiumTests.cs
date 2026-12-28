@@ -74,9 +74,10 @@ public sealed class PluginCompendiumTests : IDisposable
             """,
             new { ids = new[] { OnlyInCompendium } })).GetProperty("data");
 
-        Assert.Equal(3, data.GetProperty("compendiumEntries").GetProperty("totalCount").GetInt32());
-        var type = Assert.Single(data.GetProperty("compendiumFilters").GetProperty("types").EnumerateArray());
-        Assert.Equal(("item", 3), (type.GetProperty("type").GetString(), type.GetProperty("count").GetInt32()));
+        Assert.Equal(4, data.GetProperty("compendiumEntries").GetProperty("totalCount").GetInt32());
+        var types = data.GetProperty("compendiumFilters").GetProperty("types").EnumerateArray()
+            .Select(type => (type.GetProperty("type").GetString(), type.GetProperty("count").GetInt32()));
+        Assert.Equal([("creature", 1), ("item", 3)], types.OrderBy(type => type.Item1, StringComparer.Ordinal));
         var entry = Assert.Single(data.GetProperty("compendiumEntriesByIds").EnumerateArray());
         Assert.Equal("Eichelhelm", entry.GetProperty("name").GetString());
 

@@ -9,6 +9,8 @@ import { ControlSize } from '../../src/components/core/control-size';
 import { IconButton } from '../../src/components/core/icon-button';
 import { IconTile } from '../../src/components/core/icon-tile';
 import { Tone } from '../../src/components/core/tone';
+import { BookCover } from '../../src/components/data-display/book-cover';
+import { BookCoverSize } from '../../src/components/data-display/book-cover-size';
 import {
   Card,
   CardContent,
@@ -497,6 +499,20 @@ export function DataDisplaySection() {
         <Row>
           {coverColors.map((color) => (
             <Cover key={color} color={color} size={CoverSize.Dot} />
+          ))}
+        </Row>
+      </Example>
+
+      <Example>
+        <ExampleTitle>Book covers</ExampleTitle>
+        <Grid>
+          {coverColors.map((color) => (
+            <BookCover key={color} color={color} title="The Collected Tides of Port Ember" />
+          ))}
+        </Grid>
+        <Row>
+          {coverColors.map((color) => (
+            <BookCover key={color} color={color} title="The Tide Atlas" size={BookCoverSize.Thumbnail} />
           ))}
         </Row>
       </Example>

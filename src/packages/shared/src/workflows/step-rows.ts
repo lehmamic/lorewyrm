@@ -39,7 +39,8 @@ export function stepRows({ step, choices, entryId, featureIds, offered, characte
   const asked = new Set(askedChoices(choices).map(({ key }) => key));
   const known = [...offered, ...choices.map((open) => ({ ...open, step }))];
   const elsewhere = offered.filter((open) => open.step.id !== step.id && !asked.has(open.key));
-  const elsewhereOf = (featureId: string) => elsewhere.filter((open) => featureOf(open, known, find) === featureId);
+  const elsewhereOf = (featureId: string) =>
+    elsewhere.filter((open) => featureOf(open, known, character.choices, find) === featureId);
   const direct = new Set(character.entries.map(({ id }) => canonical(id)));
   const rowOf = (featureId: string, own: readonly ShownChoice[]): StepRow => ({
     id: featureId,
@@ -53,7 +54,7 @@ export function stepRows({ step, choices, entryId, featureIds, offered, characte
   const after: StepRow[] = [];
   const loose: ShownChoice[] = [];
   for (const open of choices) {
-    const featureId = featureOf({ ...open, step }, known, find);
+    const featureId = featureOf({ ...open, step }, known, character.choices, find);
     if (featureId !== null && !direct.has(featureId)) {
       ofFeature.set(featureId, [...(ofFeature.get(featureId) ?? []), open]);
     } else if (step.kind !== 'select-entry') {

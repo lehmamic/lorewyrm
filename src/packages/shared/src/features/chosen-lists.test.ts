@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CharacterDraft, SheetRest } from '@lorewyrm/plugin-api';
 
-import { amountOf, chosenLists, chosenPicks, listsOfFeature } from './chosen-lists';
+import { amountOf, chosenLists, chosenPicks, listAtRest, listsOfFeature } from './chosen-lists';
 import type { OfferedChoice } from './offered-choices';
 
 const step = { id: 'drills', kind: 'choices' as const, label: { en: 'Drills' } };
@@ -60,11 +60,54 @@ const lists = chosenLists(offered, character, [short, long], nothingReplaced);
 const list = (id: string) => lists.find((candidate) => candidate.id === id)!;
 
 describe('The chosen lists of a character', () => {
-  it('joins choices of one list and changes the ones already made and the required ones left empty', () => {
-    expect(list('list:calls').members.map(({ choice }) => choice.id)).toEqual(['calls', 'spare']);
-    expect(list('list:calls').changing.map(({ choice }) => choice.id)).toEqual(['calls', 'spare']);
-    expect(list('list:calls').missing.map(({ choice }) => choice.id)).toEqual(['spare']);
-    expect(list('list:calls').featureId).toBe('x:feature:bells');
+  it('joins the made choices of one list', () => {
+    const choices = { ...character.choices, 'x:calling:one#spare': { options: ['c'] } };
+    const [joined] = chosenLists(offered, { ...character, choices }, [short, long], nothingReplaced);
+
+    expect(joined).toMatchObject({ id: 'list:calls', isGap: false, featureId: 'x:feature:bells' });
+    expect(joined!.members.map(({ choice }) => choice.id)).toEqual(['calls', 'spare']);
+    expect(joined!.changing.map(({ choice }) => choice.id)).toEqual(['calls', 'spare']);
+  });
+
+  it('keeps a required choice left empty apart from the ones of its list that change at a rest', () => {
+    const [made, gap] = lists;
+
+    expect(made).toMatchObject({ isGap: false, featureId: 'x:feature:bells' });
+    expect(made!.members.map(({ choice }) => choice.id)).toEqual(['calls']);
+    expect(listAtRest(made!, short).changing.map(({ choice }) => choice.id)).toEqual(['calls']);
+    expect(gap).toMatchObject({ isGap: true, featureId: 'x:feature:bells', occasions: [] });
+    expect(gap!.changing.map(({ choice }) => choice.id)).toEqual(['spare']);
+    expect(gap!.id).not.toBe(made!.id);
+    expect(listsOfFeature(lists, made!)).toEqual([made]);
+    expect(listsOfFeature(lists, gap!)).toEqual([gap]);
+  });
+
+  it('puts a follow-up under the feature of the picked opener', () => {
+    const opener = (id: string): OfferedChoice => ({
+      key: `x:calling:one#${id}`,
+      step,
+      choice: {
+        id,
+        type: 'pick',
+        count: 1,
+        feature: `x:feature:${id}`,
+        options: [{ id: 'yes', grants: [{ type: 'choice', choice: { id: 'lesson', type: 'pick', count: 1 } }] }],
+      },
+    });
+    const lesson: OfferedChoice = {
+      key: 'x:calling:one#lesson',
+      step,
+      choice: { id: 'lesson', type: 'pick', count: 1 },
+    };
+    const choices = { 'x:calling:one#second': { options: ['yes'] } };
+    const found = chosenLists(
+      [opener('first'), opener('second'), lesson],
+      { ...character, choices },
+      [],
+      nothingReplaced,
+    );
+
+    expect(found.find(({ id }) => id === lesson.key)?.featureId).toBe('x:feature:second');
   });
 
   it('puts a follow-up under the feature of its opener', () => {

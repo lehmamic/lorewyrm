@@ -29,7 +29,8 @@ import { EquipmentBlockView } from './equipment-block';
 import { EquipmentSection } from './equipment-step.styled';
 import type { StepProps } from './step-props';
 
-export function EquipmentStep({ workflow, step, state, options, issues, pack, pluginId, sheet, dispatch }: StepProps) {
+export function EquipmentStep(props: StepProps) {
+  const { workflow, step, state, options, areOptionsCurrent, issues, pack, pluginId, sheet, dispatch } = props;
   const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();
@@ -37,7 +38,7 @@ export function EquipmentStep({ workflow, step, state, options, issues, pack, pl
   const find = useFindEntry(pack);
   const { character } = state;
   const choices = choicesOfOfferedStep(workflow, step, options, character, find);
-  const offeredKeys = new Set(choices.map(({ key }) => key));
+  const offeredKeys = areOptionsCurrent ? new Set(choices.map(({ key }) => key)) : null;
   const offered = useOfferedEntries(pack, step.entries ?? {});
   const offeredIds = offered.items
     .map(({ entry }) => entry.id)
@@ -96,7 +97,7 @@ export function EquipmentStep({ workflow, step, state, options, issues, pack, pl
 
   return (
     <>
-      {equipmentBlocks(choices).map((block) => (
+      {equipmentBlocks(choices, character.choices).map((block) => (
         <EquipmentBlockView
           key={block.ownerId ?? ''}
           block={block}

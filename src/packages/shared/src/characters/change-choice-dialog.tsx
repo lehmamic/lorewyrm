@@ -82,7 +82,7 @@ function ListField({ shown, states, opened, draft, issues, sheet, dispatch, ...p
   const former = joinedPicks(members, opened.choices);
   const choice = joinedPick(members);
   const { key } = members[0]!;
-  const max = list.missing.length > 0 ? null : amountOf(list, props.rest);
+  const max = amountOf(list, props.rest);
   const reason =
     max === null
       ? null
@@ -164,7 +164,9 @@ function ChangeChoiceForm(props: ChangeChoiceDialogProps) {
     try {
       const current = await load(state.character);
       const offeredKeys = new Set(current.choices.map(({ key }) => key));
-      const gaps = new Map(lists.flatMap(({ missing }) => missing.map((member) => [member.key, member.choice])));
+      const gaps = new Map(
+        lists.filter(({ isGap }) => isGap).flatMap(({ changing }) => changing.map(({ key, choice }) => [key, choice])),
+      );
       // An untouched gap is no change. A gap is filled completely, because nothing can be added to it later.
       const changes = changesBetween(opened.choices, state.character.choices, memberKeys, offeredKeys).filter(
         ({ key, selection }) => !gaps.has(key) || picksOf(selection ?? undefined).length > 0,
@@ -300,7 +302,7 @@ export function ChangeChoiceDialog(props: ChangeChoiceDialogProps) {
   const nameOf = useListsName(props.pack);
   const description = useDescription(props);
   const name = nameOf(props.lists);
-  const isFilling = props.lists.every(({ missing }) => missing.length > 0);
+  const isFilling = props.lists.every(({ isGap }) => isGap);
 
   return (
     <ChoiceDialogFrame

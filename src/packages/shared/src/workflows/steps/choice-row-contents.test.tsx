@@ -163,6 +163,7 @@ function show({
             label="Class"
             state={{ stepId: step.id, name: '', character, startValues: {} }}
             options={{ choices: openChoices(character, find), ...options }}
+            areOptionsCurrent
             issues={issues}
             openIssues={openIssues}
             optionsByStep={null}

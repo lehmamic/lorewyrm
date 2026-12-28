@@ -2,7 +2,7 @@ import { type CharacterDraft, chosenOptions, type OpenChoice } from '@lorewyrm/p
 
 import { openerOf, ownerOfKey } from '../features/chosen-lists';
 
-export type BlockChoice = { open: OpenChoice; nestedByOption: ReadonlyMap<string, OpenChoice[]> };
+export type BlockChoice = { open: OpenChoice; nestedByOption: ReadonlyMap<string, BlockChoice[]> };
 
 export type EquipmentBlock = { ownerId: string | null; choices: BlockChoice[] };
 
@@ -13,25 +13,31 @@ export type StartingMoney = {
 };
 
 // A choice that an option grants stands at that option, the others are grouped by the entry that asks them.
-export function equipmentBlocks(choices: readonly OpenChoice[]): EquipmentBlock[] {
-  const nested = new Map<string, Map<string, OpenChoice[]>>();
-  const tops: OpenChoice[] = [];
-  for (const open of choices) {
-    const opened = openerOf(open, choices);
-    if (!opened) {
-      tops.push(open);
-      continue;
+export function equipmentBlocks(
+  choices: readonly OpenChoice[],
+  selections: CharacterDraft['choices'],
+): EquipmentBlock[] {
+  const asked = choices.map((open) => ({ open, opened: openerOf(open, choices, selections) }));
+  const placed = new Set<string>();
+  const place = (open: OpenChoice): BlockChoice => {
+    placed.add(open.key);
+    const nestedByOption = new Map<string, BlockChoice[]>();
+    for (const { open: inner, opened } of asked) {
+      if (opened?.opener.key === open.key && !placed.has(inner.key)) {
+        nestedByOption.set(opened.optionId, [...(nestedByOption.get(opened.optionId) ?? []), place(inner)]);
+      }
     }
-    const byOption = nested.get(opened.opener.key) ?? new Map<string, OpenChoice[]>();
-    byOption.set(opened.optionId, [...(byOption.get(opened.optionId) ?? []), open]);
-    nested.set(opened.opener.key, byOption);
-  }
+    return { open, nestedByOption };
+  };
   const blocks = new Map<string | null, BlockChoice[]>();
-  for (const open of tops) {
-    const ownerId = ownerOfKey(open.key);
-    blocks.set(ownerId, [...(blocks.get(ownerId) ?? []), { open, nestedByOption: nested.get(open.key) ?? new Map() }]);
+  // Choices that grant each other have no outer one, the first of them stands for itself.
+  for (const { open } of [...asked.filter(({ opened }) => !opened), ...asked]) {
+    if (!placed.has(open.key)) {
+      const ownerId = ownerOfKey(open.key);
+      blocks.set(ownerId, [...(blocks.get(ownerId) ?? []), place(open)]);
+    }
   }
-  return [...blocks].map(([ownerId, asked]) => ({ ownerId, choices: asked }));
+  return [...blocks].map(([ownerId, placedChoices]) => ({ ownerId, choices: placedChoices }));
 }
 
 export function startingMoney(choices: readonly OpenChoice[], selections: CharacterDraft['choices']): StartingMoney[] {

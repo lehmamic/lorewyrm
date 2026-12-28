@@ -14,6 +14,8 @@ export type StepProps = {
   label: string;
   state: WorkflowDraftState;
   options: StepOptions;
+  // False while the options are those of a former character, or could not be loaded.
+  areOptionsCurrent: boolean;
   issues: readonly StepIssue[];
   // Also of a step that was not left yet, for what still has to be chosen.
   openIssues: readonly StepIssue[];

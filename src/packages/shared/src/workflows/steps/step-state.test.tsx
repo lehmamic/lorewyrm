@@ -57,6 +57,7 @@ function renderStep(Step: ComponentType<StepProps>, step: WorkflowStep, options:
         label={step.label.en}
         state={state}
         options={options}
+        areOptionsCurrent
         issues={[]}
         openIssues={[]}
         optionsByStep={{ [gear.id]: { options, hasFailed: false } }}

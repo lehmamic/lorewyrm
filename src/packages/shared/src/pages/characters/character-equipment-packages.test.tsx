@@ -3,10 +3,19 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
-import type { CharacterDraft } from '@lorewyrm/plugin-api';
+import {
+  type CharacterDraft,
+  type Choice,
+  type ChoiceOption,
+  type Grant,
+  openChoices,
+  type PluginBundle,
+} from '@lorewyrm/plugin-api';
 
+import type { PluginHost } from '../../rule-engine/plugin-host';
 import { characterFixture, createFixtureApi, workflowDraftFixture } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
+import { deferred } from '../../test/deferred';
 import { renderApp } from '../../test/render-app';
 import { createTestPluginHost, rulePluginFixture, testBundleWithPackEntries } from '../../test/test-plugin-host';
 import { autosaveDelay } from '../../workflows/use-workflow-draft';
@@ -20,8 +29,15 @@ const traveller: CharacterDraft = {
 };
 const slow = { timeout: autosaveDelay * 4 };
 
-function setUp(state: CharacterDraft, stepId = 'gear') {
-  const rulePlugin = rulePluginFixture(testBundleWithPackEntries('drift-caravan'));
+const caravan = testBundleWithPackEntries('drift-caravan');
+
+type SetUp = {
+  bundle?: PluginBundle;
+  hooks?: (plugin: PluginHost) => Partial<Pick<PluginHost, 'options' | 'validateStep'>>;
+};
+
+function setUp(state: CharacterDraft, stepId = 'gear', { bundle = caravan, hooks = () => ({}) }: SetUp = {}) {
+  const rulePlugin = rulePluginFixture(bundle);
   const characters = [
     characterFixture({
       rulePlugin,
@@ -35,7 +51,10 @@ function setUp(state: CharacterDraft, stepId = 'gear') {
   const { onMutation, calls } = createCharacterMutations(characters, traveller, rulePlugin);
   const app = renderApp({
     path: '/characters/character-1/workflow',
-    createPluginHost: () => createTestPluginHost([]),
+    createPluginHost: () => {
+      const plugin = createTestPluginHost([bundle]);
+      return { ...plugin, ...hooks(plugin) };
+    },
     fetchGraphQL: createFixtureApi({ campaigns: [], characters, onMutation }),
   });
   const lastState = () => {
@@ -43,7 +62,35 @@ function setUp(state: CharacterDraft, stepId = 'gear') {
     return saved ? (JSON.parse(saved.input.state!) as CharacterDraft) : null;
   };
 
-  return { ...app, user: userEvent.setup(), lastState };
+  return { ...app, user: userEvent.setup(), calls, lastState };
+}
+
+const bundled = (home: HTMLElement) => within(home).getByRole('radio', { name: 'Dune bundle' });
+
+function pick(id: string, options: ChoiceOption[]): Choice {
+  return { id, type: 'pick', count: 1, label: { en: id }, options };
+}
+
+const granting = (id: string, choice: Choice): ChoiceOption => ({
+  id,
+  label: { en: id },
+  grants: [{ type: 'choice', choice } satisfies Grant],
+});
+
+// The camp asks this kit instead of its own, and the plugin offers every open choice of the camp.
+function campWith(kit: Choice): SetUp {
+  const entries = caravan.pack.entries.map((entry) =>
+    entry.id === 'drift-caravan:home:dune' ? { ...entry, choices: [kit] } : entry,
+  );
+  const find = (id: string) => entries.find((entry) => entry.id === id) ?? null;
+  return {
+    bundle: { ...caravan, pack: { ...caravan.pack, entries } },
+    hooks: () => ({
+      options: async (_, { character }) => ({
+        choices: openChoices(character, find).filter(({ key }) => key.startsWith('drift-caravan:home:dune#')),
+      }),
+    }),
+  };
 }
 
 describe('Starting packages in the equipment step', () => {
@@ -107,6 +154,76 @@ describe('Starting packages in the equipment step', () => {
     );
   });
 
+  it('asks a choice inside a choice of a package', async () => {
+    const dye = pick('Dye', [{ id: 'red', label: { en: 'Red' } }]);
+    const kit = pick('Kit', [granting('Weaver pack', pick('Cloth', [granting('Silk', dye)]))]);
+    const { container, user, lastState } = setUp(traveller, 'gear', campWith(kit));
+    const home = await screen.findByRole('region', { name: 'Dune camp' });
+
+    await user.click(await within(home).findByRole('radio', { name: 'Weaver pack' }));
+    const cloth = await within(home).findByRole('group', { name: 'Cloth' });
+    await user.click(within(cloth).getByRole('radio', { name: 'Silk' }));
+    const inner = await within(cloth).findByRole('group', { name: 'Dye' });
+    await user.click(within(inner).getByRole('radio', { name: 'Red' }));
+
+    await waitFor(
+      () =>
+        expect(lastState()?.choices).toEqual({
+          'drift-caravan:home:dune#Kit': { options: ['Weaver pack'] },
+          'drift-caravan:home:dune#Cloth': { options: ['Silk'] },
+          'drift-caravan:home:dune#Dye': { options: ['red'] },
+        }),
+      slow,
+    );
+    await expectNoAxeViolations(container);
+  });
+
+  it('says only that a choice is already made when the plugin has answered for the picked package', async () => {
+    const answered = deferred<void>();
+    const { user } = setUp(traveller, 'gear', {
+      hooks: ({ options }) => ({
+        options: async (...call) => {
+          if ('drift-caravan:home:dune#kit' in call[1].character.choices) {
+            await answered.promise;
+          }
+          return options(...call);
+        },
+      }),
+    });
+    const home = await screen.findByRole('region', { name: 'Dune camp' });
+
+    await user.click(bundled(home));
+    expect(bundled(home)).toBeChecked();
+    expect(bundled(home)).toHaveAccessibleDescription(/Bedroll ?, Instrument, 14 MK$/);
+
+    answered.resolve();
+    expect(await within(home).findByRole('group', { name: 'Instrument' })).toBeInTheDocument();
+  });
+
+  it('does not say that a choice is already made when the plugin fails after the pick', async () => {
+    const kit = caravan.pack.entries
+      .find(({ id }) => id === 'drift-caravan:home:dune')!
+      .choices!.find(({ id }) => id === 'kit')!;
+    const workflows = caravan.pack.workflows!.map((workflow) => ({
+      ...workflow,
+      steps: workflow.steps.map((step) => (step.id === 'gear' ? { ...step, choices: [kit] } : step)),
+    }));
+    const { user } = setUp(traveller, 'gear', {
+      bundle: { ...caravan, pack: { ...caravan.pack, workflows } },
+      hooks: () => ({
+        options: (_, { character }) =>
+          'create#kit' in character.choices ? Promise.reject(new Error('down')) : Promise.resolve({}),
+      }),
+    });
+
+    await user.click(await screen.findByRole('radio', { name: 'Dune bundle' }));
+
+    expect(await screen.findByText('The rule system could not narrow down this step')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Dune bundle' })).toHaveAccessibleDescription(
+      /Bedroll ?, Instrument, 14 MK$/,
+    );
+  });
+
   it('moves through a choice inside a package with the keyboard without leaving the package', async () => {
     const { user, lastState } = setUp(traveller);
     const home = await screen.findByRole('region', { name: 'Dune camp' });
@@ -167,6 +284,69 @@ describe('The overview of a creation', () => {
     await user.click(await screen.findByRole('button', { name: 'Save draft' }));
 
     await waitFor(() => expect(router.state.location.pathname).not.toContain('workflow'));
+  });
+
+  // Picks the last package and opens the overview before the plugin has checked the steps again.
+  async function openOverviewUnchecked(lastPackage: string) {
+    let running = Promise.resolve();
+    const { 'drift-caravan:home:dune#kit': _kit, ...choices } = chosen;
+    const app = setUp({ ...traveller, choices }, 'gear', {
+      hooks: ({ validateStep }) => ({
+        validateStep: async (...call) => {
+          await running;
+          return validateStep(...call);
+        },
+      }),
+    });
+    const home = await screen.findByRole('region', { name: 'Dune camp' });
+    await screen.findByText(/current, 1 open/);
+    const checks = deferred<void>();
+    running = checks.promise;
+    await app.user.click(within(home).getByRole('radio', { name: lastPackage }));
+    await app.user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('heading', { level: 2, name: 'Review' })).toBeInTheDocument();
+    return { ...app, checks };
+  }
+
+  it('finishes a character that the last pick completed, although the checks still run', async () => {
+    const { user, calls, checks } = await openOverviewUnchecked('50 MK');
+
+    expect(screen.queryByRole('button', { name: 'Save draft' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Finish' }));
+    checks.resolve();
+
+    await waitFor(() => expect(calls.map(({ name }) => name)).toContain('completeCharacterWorkflow'));
+  });
+
+  it('offers to save the draft once the checks say that something is open, and keeps the focus', async () => {
+    const { calls, checks } = await openOverviewUnchecked('Dune bundle');
+    const button = screen.getByRole('button', { name: 'Finish' });
+    button.focus();
+
+    checks.resolve();
+
+    expect(await screen.findByRole('button', { name: 'Save draft' })).toBe(button);
+    expect(button).toHaveFocus();
+    expect(screen.getByText(/Instrument: choose one/)).toBeInTheDocument();
+    expect(calls.map(({ name }) => name)).not.toContain('completeCharacterWorkflow');
+  });
+
+  it('keeps the button to finish on a last step that is edited, and names what is open', async () => {
+    const workflows = caravan.pack.workflows!.map((workflow) => ({
+      ...workflow,
+      steps: workflow.steps.filter(({ kind }) => kind !== 'review'),
+    }));
+    const { user, calls } = setUp({ ...traveller, choices: {} }, 'gear', {
+      bundle: { ...caravan, pack: { ...caravan.pack, workflows } },
+    });
+    await screen.findByText(/current, 2 open/);
+
+    await user.click(screen.getByRole('button', { name: 'Finish' }));
+
+    expect(await screen.findByText('Still open before you can finish')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Finish' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save and close' })).toBeInTheDocument();
+    expect(calls.map(({ name }) => name)).not.toContain('completeCharacterWorkflow');
   });
 
   it('shows the values and what was received from where, and finishes', async () => {

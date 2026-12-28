@@ -8,7 +8,8 @@ import { grantParts } from './option-contents';
 type PackageContext = {
   ownerKey: string;
   isPicked: boolean;
-  offeredKeys: ReadonlySet<string>;
+  // Null until the plugin has answered for this character.
+  offeredKeys: ReadonlySet<string> | null;
   character: CharacterDraft;
   find: FindEntry;
   localize: Localize;
@@ -36,7 +37,7 @@ function choiceParts({ choice }: Extract<Grant, { type: 'choice' }>, context: Pa
     return joinParts(picked);
   }
   // The plugin does not offer a choice that another one already answers.
-  return [textPart(offeredKeys.has(key) ? label : context.asAlreadyChosen(label))];
+  return [textPart(offeredKeys && !offeredKeys.has(key) ? context.asAlreadyChosen(label) : label)];
 }
 
 export function packageContents({ grants = [] }: ChoiceOption, context: PackageContext): TextPart[] | undefined {

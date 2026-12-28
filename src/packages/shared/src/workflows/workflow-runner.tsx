@@ -216,7 +216,9 @@ export function WorkflowRunner({
   const { close: leave } = creation;
   const saveAndClose = leave && (() => void close(() => leave(state.name.trim())));
   const draftSaving =
-    isLast && readiness === 'open' && saveAndClose ? { isSaving: isClosing, save: saveAndClose } : undefined;
+    isLast && isReview && readiness === 'open' && saveAndClose
+      ? { isSaving: isClosing, save: saveAndClose }
+      : undefined;
   const isUntouched = state.character.entries.length === 0 && Object.keys(state.character.choices).length === 0;
   const player = creation.renderPlayer?.(runAfterSave);
   const leaveAsShell = () => {
@@ -341,6 +343,7 @@ export function WorkflowRunner({
                   label={label}
                   state={state}
                   options={options.options}
+                  areOptionsCurrent={options.isCurrent}
                   issues={stepIssues}
                   openIssues={openIssuesOf(step)}
                   optionsByStep={optionsByStep}

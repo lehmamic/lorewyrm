@@ -43,7 +43,7 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
   const pluginSteps = steps.filter(isPluginStep);
 
   const isLeft = ({ id }: ShownStep) => left.has(id) || finishAttempt > 0;
-  const { issues, check } = useStepIssues(pluginId, workflow, pluginSteps, character, isLeft);
+  const { issues, isCurrent, check } = useStepIssues(pluginId, workflow, pluginSteps, character, isLeft);
   const missingName: StepIssue[] =
     workflow.kind !== 'create' || name.trim()
       ? []
@@ -108,8 +108,9 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
   ];
 
   const hasOpenPoints = missingName.length > 0 || pluginSteps.some(({ id }) => (issues[id]?.length ?? 0) > 0);
-  // Unknown while a step is not checked yet or cannot be checked.
-  const readiness: Readiness = !pluginSteps.every(isChecked) ? 'unknown' : hasOpenPoints ? 'open' : 'complete';
+  // Unknown while a step is not checked yet for this character or cannot be checked.
+  const isKnown = isCurrent && pluginSteps.every(isChecked);
+  const readiness: Readiness = !isKnown ? 'unknown' : hasOpenPoints ? 'open' : 'complete';
 
   return {
     isLeft,

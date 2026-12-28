@@ -16,7 +16,7 @@ export function MissingChoices({ pack }: { pack: PluginPack }) {
   const isLocked = useIsLocked();
   const { changeable, change } = useChoiceChanges();
   const rootRef = useRef<HTMLDivElement>(null);
-  const missing = changeable.filter((list) => readableMembers({ ...list, members: list.missing }, isLocked).length > 0);
+  const missing = changeable.filter((list) => list.isGap && readableMembers(list, isLocked).length > 0);
 
   // Stays without content, it takes the focus when the last button is gone.
   const title = t`Something is still to choose`;

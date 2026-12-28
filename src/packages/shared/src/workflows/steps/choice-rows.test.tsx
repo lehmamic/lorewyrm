@@ -86,6 +86,7 @@ function setUp() {
         label="Class"
         state={state}
         options={options}
+        areOptionsCurrent
         issues={[]}
         openIssues={openIssues}
         optionsByStep={null}

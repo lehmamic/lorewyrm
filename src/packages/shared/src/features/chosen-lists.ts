@@ -24,8 +24,8 @@ export type ChosenList = {
   featureId: string | null;
   members: readonly OfferedChoice[];
   changing: readonly PickMember[];
-  // The required picks without an answer. They are part of changing, at any time.
-  missing: readonly PickMember[];
+  // All members are required picks without an answer. Such a list has no occasion and no limit.
+  isGap: boolean;
   occasions: readonly Occasion[];
 };
 
@@ -34,36 +34,42 @@ export function ownerOfKey(key: string): string | null {
   return owner.includes(':') ? owner : null;
 }
 
-function openingOption(choice: Choice, id: string): ChoiceOption | undefined {
+function openingOptions(choice: Choice, id: string): ChoiceOption[] {
   return choice.type === 'pick'
-    ? (choice.options ?? []).find((option) =>
+    ? (choice.options ?? []).filter((option) =>
         (option.grants ?? []).some((grant) => grant.type === 'choice' && grant.choice.id === id),
       )
-    : undefined;
+    : [];
 }
 
-// The choice and its option that grant this one.
+// The choice and its option that grant this one. Of several the picked one.
 export function openerOf<TOpen extends OpenChoice>(
   open: OpenChoice,
   offered: readonly TOpen[],
+  selections: CharacterDraft['choices'],
 ): { opener: TOpen; optionId: string } | null {
   const owner = ownerOfKey(open.key);
-  for (const opener of offered) {
-    const option =
-      opener.key !== open.key && ownerOfKey(opener.key) === owner && openingOption(opener.choice, open.choice.id);
-    if (option) {
-      return { opener, optionId: option.id };
-    }
-  }
-  return null;
+  const openers = offered
+    .filter(({ key }) => key !== open.key && ownerOfKey(key) === owner)
+    .flatMap((opener) =>
+      openingOptions(opener.choice, open.choice.id).map((option) => ({ opener, optionId: option.id })),
+    );
+  const isPicked = ({ opener, optionId }: (typeof openers)[number]) =>
+    selections[opener.key]?.options?.includes(optionId) === true;
+  return openers.find(isPicked) ?? openers[0] ?? null;
 }
 
-export function featureOf(open: OfferedChoice, offered: readonly OfferedChoice[], find: FindEntry): string | null {
+export function featureOf(
+  open: OfferedChoice,
+  offered: readonly OfferedChoice[],
+  selections: CharacterDraft['choices'],
+  find: FindEntry,
+): string | null {
   if (open.choice.feature) {
     return find(open.choice.feature)?.id ?? open.choice.feature;
   }
-  const opened = openerOf(open, offered);
-  return opened ? featureOf(opened.opener, offered, find) : ownerOfKey(open.key);
+  const opened = openerOf(open, offered, selections);
+  return opened ? featureOf(opened.opener, offered, selections, find) : ownerOfKey(open.key);
 }
 
 function isMissing(open: OfferedChoice, character: CharacterDraft): open is PickMember {
@@ -132,20 +138,28 @@ export function chosenLists(
     const id = ids[index]!;
     grouped.set(id, [...(grouped.get(id) ?? []), open]);
   }
-  return [...grouped].map(([id, members]) => {
-    const missing = members.filter((open) => isMissing(open, character));
-    const atRest = members.filter((open) => isAtRest(open, character, rests));
-    const changing = members.filter(
-      (open): open is PickMember => missing.includes(open as PickMember) || atRest.includes(open as PickMember),
-    );
-    return {
+  return [...grouped].flatMap(([id, members]) => {
+    const featureId = featureOf(members[0]!, offered, character.choices, find);
+    const gaps = members.filter((open) => isMissing(open, character));
+    const made = members.filter((open) => !isMissing(open, character));
+    const atRest = made.filter((open) => isAtRest(open, character, rests));
+    const list: ChosenList = {
       id,
-      featureId: featureOf(members[0]!, offered, find),
-      members,
-      changing,
-      missing,
+      featureId,
+      members: made,
+      changing: atRest,
+      isGap: false,
       occasions: occasionsOf(atRest, rests),
     };
+    const gap: ChosenList = {
+      id: made.length > 0 ? `${id}:gap` : id,
+      featureId,
+      members: gaps,
+      changing: gaps,
+      isGap: true,
+      occasions: [],
+    };
+    return [list, gap].filter((one) => one.members.length > 0);
   });
 }
 
@@ -155,7 +169,10 @@ export function listLabel({ members }: ChosenList): LocalizedText {
 }
 
 export function listsOfFeature(lists: readonly ChosenList[], list: ChosenList): ChosenList[] {
-  return list.featureId ? lists.filter(({ featureId }) => featureId === list.featureId) : [list];
+  // A gap is filled for good, so it never shares a dialog with a change that can be undone.
+  return list.featureId
+    ? lists.filter(({ featureId, isGap }) => featureId === list.featureId && isGap === list.isGap)
+    : [list];
 }
 
 export function changesAt({ occasions }: ChosenList, restId: string): boolean {
@@ -164,7 +181,7 @@ export function changesAt({ occasions }: ChosenList, restId: string): boolean {
 
 export function listAtRest(list: ChosenList, rest: SheetRest): ChosenList {
   const changing = list.changing.filter(({ choice }) => changesOf(choice).some(({ at }) => at === rest.id));
-  return { ...list, changing, missing: [], occasions: occasionsOf(changing, [rest]) };
+  return { ...list, changing, occasions: occasionsOf(changing, [rest]) };
 }
 
 export function amountOf({ occasions }: ChosenList, rest: SheetRest | null): number | null {

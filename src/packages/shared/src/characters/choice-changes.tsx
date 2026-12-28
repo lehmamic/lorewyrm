@@ -102,7 +102,7 @@ export function ChoiceChanges({
         const name = nameOf([list]);
         return {
           id: `character.choice.${list.changing[0]!.key}`,
-          title: list.missing.length > 0 ? t`Choose ${name}` : t`Change ${name}`,
+          title: list.isGap ? t`Choose ${name}` : t`Change ${name}`,
           section: AppCommandSection.Character,
           effect: AppCommandEffect.Change,
           icon: <Repeat aria-hidden />,
@@ -142,7 +142,7 @@ export function ChoiceChanges({
     onSaved?.();
     const name = nameOf(edited);
     // Why: the server allows no change after a gap is filled, so there is nothing to undo.
-    const gaps = edited.flatMap(({ missing }) => missing.map(({ key }) => key));
+    const gaps = edited.filter(({ isGap }) => isGap).flatMap(({ changing }) => changing.map(({ key }) => key));
     if (selections.some(({ key }) => gaps.includes(key))) {
       toast({ title: t`${name} chosen`, tone: Tone.Success });
       return;

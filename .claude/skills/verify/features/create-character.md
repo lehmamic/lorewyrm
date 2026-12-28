@@ -13,7 +13,7 @@ A player builds a D&D character step by step with the free rules. The rule plugi
 - `character-change-entry` shows the selected class, species or background as a card. `Change <name>` brings the cards back, and a choice made before returns with its entry.
 - `character-packages` shows the starting packages of class and background as cards with their contents, and adds up the coins.
 - `character-overview` names every step with open choices and leads there, shows what is received from where, and finishes. While something
-  is open its button is `Save draft`.
+  is open its button is `Save draft`. Until the checks of the last change are through it is `Finish`, which checks again.
 - `character-finish` turns the draft into a sheet that is kept.
 - `character-entry-card` explains the name of an entry with a hover card, in the flow and on the sheet of a character without a campaign.
 - `character-entry-details` opens the details with a click on the name, and the flow keeps its input.

@@ -24,7 +24,6 @@ import { CharacterPage } from '../pages/characters/character-page';
 import { CharacterWorkflowPage } from '../pages/characters/character-workflow-page';
 import { MyCharactersPage } from '../pages/characters/my-characters-page';
 import { BookReaderPage } from '../pages/compendium/book-reader-page';
-import { BooksPage } from '../pages/compendium/books-page';
 import { CompendiumEntryPage } from '../pages/compendium/compendium-entry-page';
 import { CompendiumPage } from '../pages/compendium/compendium-page';
 import { DashboardPage } from '../pages/dashboard/dashboard-page';
@@ -101,7 +100,7 @@ export function createAppRoutes({
                 { path: 'articles/:articleId', element: <CampaignArticlesPage /> },
                 { path: 'compendium', element: <CompendiumPage /> },
                 { path: 'compendium/entries/:entryId', element: <CompendiumEntryPage /> },
-                { path: 'compendium/books', element: <BooksPage /> },
+                { path: 'compendium/books', element: <CompendiumPage showsBooks /> },
                 { path: 'compendium/books/:bookId/:chapterId?/:sectionId?', element: <BookReaderPage /> },
                 { path: 'statblocks', element: <CampaignStatblocksPage /> },
                 { path: 'statblocks/:statblockId', element: <CampaignStatblocksPage /> },
@@ -131,7 +130,7 @@ export function createAppRoutes({
         { path: 'invitations/:token', element: <InvitationPage /> },
         { path: 'compendium', element: <CompendiumPage /> },
         { path: 'compendium/entries/:entryId', element: <CompendiumEntryPage /> },
-        { path: 'compendium/books', element: <BooksPage /> },
+        { path: 'compendium/books', element: <CompendiumPage showsBooks /> },
         { path: 'compendium/books/:bookId/:chapterId?/:sectionId?', element: <BookReaderPage /> },
         {
           element: <AdministratorArea />,

@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -10,6 +10,7 @@ import { findDetails, queryDetails } from '../../test/find-details';
 import { renderApp } from '../../test/render-app';
 
 const imageId = '0f0e0d0c-0000-4000-8000-000000000001';
+const coverCampaignId = '0f0e0d0c-0000-4000-8000-000000000002';
 
 const sections = [
   {
@@ -36,6 +37,8 @@ const book = {
   isLicensed: true,
   license: 'proprietary',
   attribution: null as string | null,
+  coverImageId: null as string | null,
+  coverCampaignId: null as string | null,
   chapters: ['magic', 'deep'].map((chapterId) => ({
     __typename: 'ReadableChapter',
     chapterId,
@@ -130,7 +133,7 @@ function renderBooks(path: string, isOpen = true, cavesText?: string) {
   });
 }
 
-describe('BooksPage', () => {
+describe('the books of the compendium', () => {
   it('shows the readable books and searches in them', async () => {
     const user = userEvent.setup();
     const { container, router } = renderBooks(shelf);
@@ -144,6 +147,31 @@ describe('BooksPage', () => {
     expect(results.getByRole('link', { name: 'Caves' })).toHaveAttribute('href', `${reader}/deep/caves`);
     expect(results.getByText('glimmer', { selector: 'mark' })).toBeInTheDocument();
     expect(router.state.location.search).toBe('?q=glimmer');
+  });
+
+  it('shows the cover of a book, and its title when the picture is missing', async () => {
+    const { container } = renderApp({
+      path: shelf,
+      fetchGraphQL: createFixtureApi({
+        campaigns: [campaignFixture()],
+        onQuery: bookQueries(true, 'campaign-1', undefined, {
+          ...book,
+          coverImageId: imageId,
+          coverCampaignId,
+        }),
+      }),
+    });
+
+    const link = await screen.findByRole('link', { name: 'Sample Handbook 2 chapters' });
+    const picture = link.querySelector('img')!;
+    expect(picture).toHaveAttribute('src', `/images/${imageId}?campaignId=${coverCampaignId}`);
+    await expectNoAxeViolations(container);
+
+    fireEvent.error(picture);
+
+    expect(link.querySelector('img')).not.toBeInTheDocument();
+    expect(within(link).getAllByText('Sample Handbook')).toHaveLength(2);
+    expect(link).toHaveAccessibleName('Sample Handbook 2 chapters');
   });
 
   it('restores the search from the URL', async () => {
@@ -377,7 +405,7 @@ describe('without a campaign', () => {
     const { container, fetchGraphQL } = renderFull(fullShelf);
 
     expect(await screen.findByRole('link', { name: /Sample Handbook/ })).toHaveAttribute('href', fullReader);
-    expect(screen.getByRole('link', { name: 'Compendium' })).toHaveAttribute('href', '/compendium');
+    expect(screen.getByRole('heading', { level: 1, name: 'Compendium' })).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
     await user.type(screen.getByRole('searchbox', { name: 'Search in all books' }), 'glimmer');
@@ -396,6 +424,67 @@ describe('without a campaign', () => {
     expect(await screen.findByRole('img', { name: 'A toad' })).toHaveAttribute('src', `/images/${imageId}`);
     expect(screen.getByRole('link', { name: 'All books' })).toHaveAttribute('href', `${fullShelf}?system=dnd-2024`);
     expect(screen.getByRole('link', { name: 'Next: Schools' })).toHaveAttribute('href', `${fullReader}/magic/schools`);
+  });
+
+  describe('from the administration', () => {
+    const adminBook = `/admin/books/${encodeURIComponent(book.bookId)}`;
+
+    it.each([
+      ['admin-books', '/admin/books'],
+      ['admin-book', adminBook],
+    ])('leads back with from=%s after sections, links and a search', async (from, target) => {
+      const user = userEvent.setup();
+      const { router } = renderFull(`${fullReader}?from=${from}`);
+      const back = () => screen.findByRole('link', { name: 'Back to the administration' });
+
+      expect(await back()).toHaveAttribute('href', target);
+      expect(router.state.location).toMatchObject({
+        pathname: `${fullReader}/magic/casting`,
+        search: `?from=${from}`,
+      });
+
+      await user.click(await screen.findByRole('link', { name: 'the schools' }));
+      await user.click(await screen.findByRole('link', { name: 'Next: Caves' }));
+      expect(await screen.findByRole('heading', { level: 1, name: 'Caves' })).toBeInTheDocument();
+      expect(await back()).toHaveAttribute('href', target);
+
+      await user.type(screen.getByRole('searchbox', { name: 'Search in this book' }), 'eight');
+      const results = within(await screen.findByRole('list', { name: 'Search results' }));
+      await user.click(results.getByRole('link', { name: 'Schools' }));
+      expect(await screen.findByRole('heading', { level: 1, name: 'Schools' })).toBeInTheDocument();
+      expect(Object.fromEntries(new URLSearchParams(router.state.location.search))).toEqual({ from, q: 'eight' });
+      expect(await back()).toHaveAttribute('href', target);
+      expect(screen.queryByRole('link', { name: 'All books' })).not.toBeInTheDocument();
+    });
+
+    it('leads back from a section that does not exist', async () => {
+      renderFull(`${fullReader}/magic/nothing?from=admin-book`);
+
+      await screen.findByText('This section is not available');
+      await waitFor(() => expect(screen.getAllByRole('link', { name: 'Back to the administration' })).toHaveLength(2));
+    });
+
+    it('leads back from a book that does not exist', async () => {
+      renderFull(`${fullReader}?from=admin-books`, false);
+
+      expect(await screen.findByRole('link', { name: 'Back to the administration' })).toHaveAttribute(
+        'href',
+        '/admin/books',
+      );
+    });
+
+    it('leads anyone else to the shelf', async () => {
+      renderApp({
+        path: `${fullReader}/magic/casting?from=admin-books`,
+        fetchGraphQL: createFixtureApi({ onQuery: bookQueries(true, null) }),
+      });
+
+      expect(await screen.findByRole('link', { name: 'All books' })).toHaveAttribute(
+        'href',
+        `${fullShelf}?system=dnd-2024`,
+      );
+      expect(screen.queryByRole('link', { name: 'Back to the administration' })).not.toBeInTheDocument();
+    });
   });
 
   it.each([

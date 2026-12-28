@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 
 import {
   Badge,
-  Card,
+  BookCoverSize,
   CardDescription,
   CardVariant,
   Heading,
@@ -14,12 +14,13 @@ import {
   Spinner,
 } from '@lorewyrm/design-system';
 
-import { CardGrid } from '../pages/page';
 import { bookPath } from '../routing/app-path';
 import { pagedSearchSchema, UrlHistory, useSearchField, useUrlState } from '../routing/url-state';
 import type { bookShelf_books$key } from './__generated__/bookShelf_books.graphql';
 import { BookAttribution } from './book-attribution';
+import { BookCoverPicture } from './book-cover-picture';
 import { BookSearchResults, minimumBookSearchLength } from './book-search-results';
+import { ShelfCard, ShelfGrid } from './book-shelf.styled';
 
 export type BookShelfProps = {
   books: bookShelf_books$key;
@@ -38,6 +39,8 @@ export function BookShelf({ books: booksKey, campaignId, systemId }: BookShelfPr
         bookId
         name
         isLicensed
+        coverImageId
+        coverCampaignId
         chapters {
           chapterId
         }
@@ -68,10 +71,17 @@ export function BookShelf({ books: booksKey, campaignId, systemId }: BookShelfPr
           />
         </Suspense>
       ) : (
-        <CardGrid>
+        <ShelfGrid>
           {books.map((book) => (
-            <Card key={book.bookId} asChild variant={CardVariant.Interactive}>
+            <ShelfCard key={book.bookId} asChild variant={CardVariant.Interactive}>
               <Link to={bookPath(campaignId, book.bookId)}>
+                <BookCoverPicture
+                  bookId={book.bookId}
+                  name={book.name}
+                  coverImageId={book.coverImageId}
+                  coverCampaignId={book.coverCampaignId}
+                  size={BookCoverSize.Shelf}
+                />
                 <Heading level={2} size={HeadingSize.Medium}>
                   {book.name}
                 </Heading>
@@ -84,9 +94,9 @@ export function BookShelf({ books: booksKey, campaignId, systemId }: BookShelfPr
                   </span>
                 )}
               </Link>
-            </Card>
+            </ShelfCard>
           ))}
-        </CardGrid>
+        </ShelfGrid>
       )}
       {books.map((book) => (
         <BookAttribution key={book.bookId} book={book} />

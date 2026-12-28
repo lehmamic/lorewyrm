@@ -1127,9 +1127,12 @@ msgstr "Average {average}"
 msgid "Back"
 msgstr "Back"
 
-#: src/packages/shared/src/books/book-section-view.tsx
+#: src/packages/shared/src/books/book-origin.ts
+msgid "Back to the administration"
+msgstr "Back to the administration"
+
+#: src/packages/shared/src/books/book-origin.ts
 #: src/packages/shared/src/pages/admin/admin-book.tsx
-#: src/packages/shared/src/pages/compendium/book-reader-page.tsx
 msgid "Back to the books"
 msgstr "Back to the books"
 
@@ -1144,7 +1147,6 @@ msgstr "Back to the campaign"
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
-#: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
 #: src/packages/shared/src/pages/npcs/campaign-npcs-page.tsx
@@ -1270,12 +1272,11 @@ msgstr "Book not available"
 #: src/packages/shared/src/books/campaign-books-section.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 #: src/packages/shared/src/pages/admin/admin-page.tsx
-#: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Books"
 msgstr "Books"
 
-#: src/packages/shared/src/pages/compendium/books-page.tsx
+#: src/packages/shared/src/pages/compendium/compendium-books.tsx
 msgid "Books appear here once a content pack with their text is imported for this rule system."
 msgstr "Books appear here once a content pack with their text is imported for this rule system."
 
@@ -1827,7 +1828,6 @@ msgstr "Commands"
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/pages/admin/admin-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
-#: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-entry-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
@@ -2624,10 +2624,6 @@ msgstr "Everything here has been played."
 #: src/packages/shared/src/workflows/runner-notices.tsx
 msgid "Everything is chosen"
 msgstr "Everything is chosen"
-
-#: src/packages/shared/src/pages/compendium/books-page.tsx
-msgid "Everything on the server. Players see only the free rules and what is unlocked in their campaign."
-msgstr "Everything on the server. Players see only the free rules and what is unlocked in their campaign."
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Everything on the server. Players see only what is unlocked in their campaign."
@@ -4109,7 +4105,7 @@ msgstr "No book for this rule system"
 msgid "No book imported"
 msgstr "No book imported"
 
-#: src/packages/shared/src/pages/compendium/books-page.tsx
+#: src/packages/shared/src/pages/compendium/compendium-books.tsx
 msgid "No book with text imported"
 msgstr "No book with text imported"
 
@@ -4117,7 +4113,7 @@ msgstr "No book with text imported"
 msgid "No books assigned to you"
 msgstr "No books assigned to you"
 
-#: src/packages/shared/src/pages/compendium/books-page.tsx
+#: src/packages/shared/src/pages/compendium/compendium-books.tsx
 msgid "No books to read"
 msgstr "No books to read"
 
@@ -4397,6 +4393,10 @@ msgstr "No stat block matches."
 #: src/packages/shared/src/statblocks/statblock-list.tsx
 msgid "No stat blocks yet."
 msgstr "No stat blocks yet."
+
+#: src/packages/shared/src/pages/admin/admin-books.tsx
+msgid "No text"
+msgstr "No text"
 
 #: src/packages/shared/src/books/book-owner-list.tsx
 msgid "No user found"
@@ -5524,6 +5524,15 @@ msgctxt "actions"
 msgid "Range"
 msgstr "Range"
 
+#: src/packages/shared/src/pages/admin/admin-books.tsx
+msgctxt "open a book"
+msgid "Read"
+msgstr "Read"
+
+#: src/packages/shared/src/pages/admin/admin-books.tsx
+msgid "Read {name}"
+msgstr "Read {name}"
+
 #: src/packages/shared/src/session-run/scene-now.tsx
 msgid "Read aloud"
 msgstr "Read aloud"
@@ -6048,7 +6057,6 @@ msgstr "Rule options"
 #: src/packages/shared/src/pages/admin/admin-content-packs.tsx
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
-#: src/packages/shared/src/pages/compendium/books-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
@@ -6972,6 +6980,7 @@ msgstr "Temporary hit points do not add up. The higher value is suggested."
 msgid "Temporary hit points of {owner}"
 msgstr "Temporary hit points of {owner}"
 
+#: src/packages/shared/src/pages/admin/admin-books.tsx
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "Text"
 msgstr "Text"
@@ -7066,10 +7075,6 @@ msgstr "The draft of {name} is saved."
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 msgid "The entry was not added"
 msgstr "The entry was not added"
-
-#: src/packages/shared/src/pages/compendium/books-page.tsx
-msgid "The free rules of every rule system. You find other books in the campaigns that unlock them."
-msgstr "The free rules of every rule system. You find other books in the campaigns that unlock them."
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "The free rules of every rule system. You find the content of books in the campaigns that unlock them."
@@ -7313,11 +7318,11 @@ msgstr "Then it gets the fields of an NPC. Earlier NPC details come back."
 msgid "There are changes that are not finished yet"
 msgstr "There are changes that are not finished yet"
 
-#: src/packages/shared/src/pages/compendium/books-page.tsx
+#: src/packages/shared/src/pages/compendium/compendium-books.tsx
 msgid "There are no free rules with text for this rule system. Other books appear here once a game master has unlocked them in the campaign settings."
 msgstr "There are no free rules with text for this rule system. Other books appear here once a game master has unlocked them in the campaign settings."
 
-#: src/packages/shared/src/pages/compendium/books-page.tsx
+#: src/packages/shared/src/pages/compendium/compendium-books.tsx
 msgid "There are no free rules with text for this rule system. You find other books in the campaigns that unlock them."
 msgstr "There are no free rules with text for this rule system. You find other books in the campaigns that unlock them."
 
@@ -7415,6 +7420,10 @@ msgstr "This article has no content yet."
 #: src/packages/shared/src/pages/articles/article-detail.tsx
 msgid "This article was not found"
 msgstr "This article was not found"
+
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+msgid "This book has no text to read, because its content pack brings only entries."
+msgstr "This book has no text to read, because its content pack brings only entries."
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "This book is not imported"

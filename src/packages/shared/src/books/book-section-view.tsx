@@ -7,14 +7,14 @@ import { Link } from 'react-router';
 import { Badge, Button, EmptyState, Heading } from '@lorewyrm/design-system';
 
 import { useIsAdministrator } from '../account/use-is-administrator';
-import { systemIdOf, systemSearch } from '../compendium/use-selected-system';
 import { useLocale } from '../i18n/locale-provider';
 import { useImageUrl } from '../images/image-url-context';
 import { MarkdownText } from '../markdown/markdown-text';
 import { useMeasures } from '../measures/use-measures';
-import { bookSectionPath, booksPath } from '../routing/app-path';
+import { bookSectionPath } from '../routing/app-path';
 import type { bookSectionViewQuery } from './__generated__/bookSectionViewQuery.graphql';
 import { transformBookUrl } from './book-link';
+import { useBookReturn } from './book-origin';
 import { useBookPosition } from './book-position';
 import {
   SectionArticle,
@@ -49,6 +49,7 @@ export function BookSectionView({
   const measures = useMeasures();
   const imageUrl = useImageUrl();
   const isAdministrator = useIsAdministrator();
+  const back = useBookReturn(campaignId, bookId);
   const { savePosition } = useBookPosition(campaignId, bookId);
   const title = useRef<HTMLHeadingElement>(null);
   const text = useRef<HTMLDivElement>(null);
@@ -129,9 +130,7 @@ export function BookSectionView({
         }
         action={
           <Button asChild>
-            <Link
-              to={booksPath(campaignId, campaignId ? undefined : systemSearch(systemIdOf(bookId)))}
-            >{t`Back to the books`}</Link>
+            <Link to={back.path}>{back.label}</Link>
           </Button>
         }
       />

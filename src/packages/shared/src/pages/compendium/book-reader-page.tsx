@@ -16,14 +16,15 @@ import {
 } from '@lorewyrm/design-system';
 
 import { BookAttribution } from '../../books/book-attribution';
+import { readerSchema, useBookReturn } from '../../books/book-origin';
 import { BookOutline } from '../../books/book-outline';
 import { type BookPosition, useBookPosition } from '../../books/book-position';
 import { BookSearchResults, minimumBookSearchLength } from '../../books/book-search-results';
 import { BookSectionView } from '../../books/book-section-view';
-import { systemIdOf, systemSearch } from '../../compendium/use-selected-system';
+import { systemIdOf } from '../../compendium/use-selected-system';
 import { useLocale } from '../../i18n/locale-provider';
-import { bookSectionPath, booksPath } from '../../routing/app-path';
-import { pagedSearchSchema, UrlHistory, urlSearchOf, useSearchField, useUrlState } from '../../routing/url-state';
+import { bookSectionPath } from '../../routing/app-path';
+import { UrlHistory, urlSearchOf, useSearchField, useUrlState } from '../../routing/url-state';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { bookReaderPageQuery } from './__generated__/bookReaderPageQuery.graphql';
@@ -35,14 +36,14 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const systemId = campaignId ? null : systemIdOf(bookId);
-  const shelfPath = booksPath(campaignId, systemId ? systemSearch(systemId) : undefined);
+  const back = useBookReturn(campaignId, bookId);
   const { readPosition } = useBookPosition(campaignId, bookId);
   const [firstSection] = useState(`${chapterId}/${sectionId}`);
   const [hasMoved, setHasMoved] = useState(false);
-  const [state, change] = useUrlState(pagedSearchSchema);
+  const [state, change] = useUrlState(readerSchema);
   const [draft, setDraft] = useSearchField(state.search, change);
   const { search, page } = useDeferredValue(state);
-  const linkSearch = urlSearchOf(pagedSearchSchema, state);
+  const linkSearch = urlSearchOf(readerSchema, state);
   const data = useLazyLoadQuery<bookReaderPageQuery>(
     graphql`
       query bookReaderPageQuery($campaignId: ID, $systemId: String, $locale: String!) {
@@ -70,7 +71,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
   }
 
   if (!book) {
-    return <ResourceNotFound backTo={shelfPath} backLabel={t`Back to the books`} />;
+    return <ResourceNotFound backTo={back.path} backLabel={back.label} />;
   }
 
   if (!chapterId || !sectionId) {
@@ -85,7 +86,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
     return start ? (
       <Navigate to={bookSectionPath(campaignId, bookId, start.chapterId, start.sectionId, linkSearch)} replace />
     ) : (
-      <ResourceNotFound backTo={shelfPath} backLabel={t`Back to the books`} />
+      <ResourceNotFound backTo={back.path} backLabel={back.label} />
     );
   }
 
@@ -97,7 +98,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
             {book.name}
           </Heading>
           <WorkspaceSubtitle>
-            <Link to={shelfPath}>{t`All books`}</Link>
+            <Link to={back.path}>{back.isShelf ? t`All books` : back.label}</Link>
           </WorkspaceSubtitle>
         </WorkspaceHeader>
         <SearchInput

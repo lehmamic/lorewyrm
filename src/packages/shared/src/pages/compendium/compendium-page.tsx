@@ -1,7 +1,7 @@
 import { Plural, useLingui } from '@lingui/react/macro';
-import { LibraryBig, SearchX } from 'lucide-react';
+import { BookOpen, LibraryBig, SearchX } from 'lucide-react';
 import { graphql, useLazyLoadQuery, usePaginationFragment } from 'react-relay';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 
 import {
   Button,
@@ -23,20 +23,21 @@ import { CompendiumEntryTable, type MainFacet } from '../../compendium/compendiu
 import { EntryTypeIcon } from '../../compendium/entry-type-icon';
 import { parseEntryTypeDefinition } from '../../compendium/parse-entry-type-definition';
 import {
+  type CompendiumFilters,
   compendiumFilterSearch,
   type CompendiumUrlState,
   knownCompendiumFilters,
   useCompendiumFilters,
 } from '../../compendium/use-compendium-filters';
 import { useEntryTypeLabels } from '../../compendium/use-entry-type-labels';
-import { useSelectedSystem } from '../../compendium/use-selected-system';
+import { systemSearch, useSelectedSystem } from '../../compendium/use-selected-system';
 import { useLocale } from '../../i18n/locale-provider';
 import { useMeasures } from '../../measures/use-measures';
 import { isPrintableType } from '../../print/cards/printable-types';
 import { PrintLink } from '../../print/print-link';
 import { useRefreshLoadedPages } from '../../relay/use-refresh-loaded-pages';
-import { AppPath, booksPath, campaignPath, compendiumPrintPath } from '../../routing/app-path';
-import { useLoadedPages } from '../../routing/url-state';
+import { AppPath, booksPath, campaignPath, compendiumPath, compendiumPrintPath } from '../../routing/app-path';
+import { useLoadedPages, useSearchField } from '../../routing/url-state';
 import { RuleSystemSelect } from '../../rule-systems/rule-system-select';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { Page } from '../page';
@@ -47,12 +48,15 @@ import type { compendiumPageFiltersQuery } from './__generated__/compendiumPageF
 import type { compendiumPageListQuery } from './__generated__/compendiumPageListQuery.graphql';
 import type { compendiumPagePaginationQuery } from './__generated__/compendiumPagePaginationQuery.graphql';
 import type { compendiumPageSystemsQuery } from './__generated__/compendiumPageSystemsQuery.graphql';
+import { CompendiumBooks } from './compendium-books';
 import { FacetField, FilterBar, ListFooter, ListHeader, ResultArea, SearchField } from './compendium-page.styled';
 
 const pageSize = 50;
 const maximumRequest = 200;
 const anyValue = '';
 const allTypes = 'all';
+// Why: a rule plugin can name an entry type "books", but never one with a slash.
+const booksTab = '/books';
 
 type Scope = { campaignId: string | null; systemId: string };
 
@@ -258,12 +262,96 @@ function EntryResults({
   );
 }
 
-function CompendiumBrowser({ scope }: { scope: Scope }) {
+type CompendiumFilterValues = compendiumPageFiltersQuery['response']['compendiumFilters'];
+
+function CompendiumEntries({
+  scope,
+  available,
+  urlFilters,
+}: {
+  scope: Scope;
+  available: CompendiumFilterValues;
+  urlFilters: CompendiumFilters;
+}) {
   const { t } = useLingui();
   const measures = useMeasures();
+  const { filters, deferred, change, setFacet, setPage, reset } = urlFilters;
+  const [draft, setDraft] = useSearchField(filters.search, change);
+  const shown = knownCompendiumFilters(deferred, available);
+  const hasType = available.types.some(({ type }) => type === filters.type);
+  const mainFacet = shown.type ? (available.facets.find(({ isMain }) => isMain) ?? null) : null;
+  const hasUnlisted = available.types.some(
+    ({ type, count, listedCount }) => (!shown.type || type === shown.type) && count > listedCount,
+  );
+
+  return (
+    <ResultArea aria-busy={deferred !== filters}>
+      <FilterBar>
+        <SearchField>
+          <SearchInput
+            value={draft}
+            onValueChange={setDraft}
+            placeholder={t`Search by name`}
+            aria-label={t`Search the compendium`}
+            clearLabel={t`Clear the search`}
+          />
+        </SearchField>
+        {hasType &&
+          available.facets.map((facet) => {
+            const label = facet.label;
+            const value = filters.facets.find(({ key }) => key === facet.key)?.values[0];
+
+            return (
+              <FacetField key={facet.key}>
+                <Combobox
+                  aria-label={label}
+                  placeholder={label}
+                  searchPlaceholder={t`Search ${label}`}
+                  emptyText={t`No value found`}
+                  value={facet.values.some((option) => option.value === value) ? (value ?? null) : null}
+                  onValueChange={(next) => setFacet(facet.key, next === anyValue ? null : next)}
+                  options={[
+                    { value: anyValue, label: t`Any ${label}` },
+                    ...facet.values.map((option) => ({
+                      value: option.value,
+                      label: measures.text(option.label),
+                      description: String(option.count),
+                    })),
+                  ]}
+                />
+              </FacetField>
+            );
+          })}
+      </FilterBar>
+      <PageQueryBoundary>
+        <EntryResults
+          scope={scope}
+          mainFacet={mainFacet}
+          hasUnlisted={hasUnlisted}
+          filters={shown}
+          onPageChange={setPage}
+          onReset={reset}
+        />
+      </PageQueryBoundary>
+    </ResultArea>
+  );
+}
+
+function CompendiumBrowser({
+  scope,
+  linkSystemId,
+  showsBooks,
+}: {
+  scope: Scope;
+  linkSystemId: string | null;
+  showsBooks: boolean;
+}) {
+  const { t } = useLingui();
+  const navigate = useNavigate();
   const { locale } = useLocale();
   const { typePluralLabel } = useEntryTypeLabels();
-  const { filters, deferred, draft, setDraft, setType, setFacet, setPage, reset } = useCompendiumFilters();
+  const urlFilters = useCompendiumFilters();
+  const { filters, deferred, setType } = urlFilters;
   const { compendiumFilters } = useLazyLoadQuery<compendiumPageFiltersQuery>(
     graphql`
       query compendiumPageFiltersQuery($systemId: String!, $campaignId: ID, $type: String, $locale: String!) {
@@ -290,25 +378,30 @@ function CompendiumBrowser({ scope }: { scope: Scope }) {
     { ...scope, type: deferred.type, locale },
     { fetchPolicy: 'store-or-network' },
   );
-  const shown = knownCompendiumFilters(deferred, compendiumFilters);
   const type = compendiumFilters.types.find((candidate) => candidate.type === filters.type)?.type ?? null;
-  const selected = type ?? allTypes;
-  const mainFacet = shown.type ? (compendiumFilters.facets.find(({ isMain }) => isMain) ?? null) : null;
+  const selected = showsBooks ? booksTab : (type ?? allTypes);
   const total = compendiumFilters.types.reduce((sum, { listedCount }) => sum + listedCount, 0);
-  const hasUnlisted = compendiumFilters.types.some(
-    ({ type, count, listedCount }) => (!shown.type || type === shown.type) && count > listedCount,
-  );
+  const selectTab = (next: string) => {
+    if (next === booksTab) {
+      void navigate(booksPath(scope.campaignId, systemSearch(linkSystemId)));
+      return;
+    }
+    const nextType = next === allTypes ? null : next;
+    if (showsBooks) {
+      void navigate(compendiumPath(scope.campaignId, systemSearch(linkSystemId, { type: nextType })));
+    } else {
+      setType(nextType);
+    }
+  };
 
   return (
-    <Tabs
-      variant={TabsVariant.Underline}
-      activationMode="manual"
-      value={selected}
-      onValueChange={(next) => setType(next === allTypes ? null : next)}
-    >
+    <Tabs variant={TabsVariant.Underline} activationMode="manual" value={selected} onValueChange={selectTab}>
       <TabsList isWrapping aria-label={t`Entry types`}>
         <TabsTrigger value={allTypes} count={total}>
           {t`All`}
+        </TabsTrigger>
+        <TabsTrigger value={booksTab} icon={<BookOpen aria-hidden />}>
+          {t`Books`}
         </TabsTrigger>
         {compendiumFilters.types.map(({ type, listedCount, typeDefinition }) => {
           const definition = parseEntryTypeDefinition(typeDefinition);
@@ -322,61 +415,21 @@ function CompendiumBrowser({ scope }: { scope: Scope }) {
         })}
       </TabsList>
       <TabsContent value={selected}>
-        <ResultArea aria-busy={deferred !== filters}>
-          <FilterBar>
-            <SearchField>
-              <SearchInput
-                value={draft}
-                onValueChange={setDraft}
-                placeholder={t`Search by name`}
-                aria-label={t`Search the compendium`}
-                clearLabel={t`Clear the search`}
-              />
-            </SearchField>
-            {type &&
-              compendiumFilters.facets.map((facet) => {
-                const label = facet.label;
-                const value = filters.facets.find(({ key }) => key === facet.key)?.values[0];
-
-                return (
-                  <FacetField key={facet.key}>
-                    <Combobox
-                      aria-label={label}
-                      placeholder={label}
-                      searchPlaceholder={t`Search ${label}`}
-                      emptyText={t`No value found`}
-                      value={facet.values.some((option) => option.value === value) ? (value ?? null) : null}
-                      onValueChange={(next) => setFacet(facet.key, next === anyValue ? null : next)}
-                      options={[
-                        { value: anyValue, label: t`Any ${label}` },
-                        ...facet.values.map((option) => ({
-                          value: option.value,
-                          label: measures.text(option.label),
-                          description: String(option.count),
-                        })),
-                      ]}
-                    />
-                  </FacetField>
-                );
-              })}
-          </FilterBar>
-          <PageQueryBoundary>
-            <EntryResults
-              scope={scope}
-              mainFacet={mainFacet}
-              hasUnlisted={hasUnlisted}
-              filters={shown}
-              onPageChange={setPage}
-              onReset={reset}
-            />
-          </PageQueryBoundary>
-        </ResultArea>
+        {showsBooks ? (
+          <ResultArea>
+            <PageQueryBoundary>
+              <CompendiumBooks campaignId={scope.campaignId} systemId={scope.systemId} />
+            </PageQueryBoundary>
+          </ResultArea>
+        ) : (
+          <CompendiumEntries scope={scope} available={compendiumFilters} urlFilters={urlFilters} />
+        )}
       </TabsContent>
     </Tabs>
   );
 }
 
-function CampaignCompendium({ campaignId }: { campaignId: string }) {
+function CampaignCompendium({ campaignId, showsBooks }: { campaignId: string; showsBooks: boolean }) {
   const { t } = useLingui();
   const data = useLazyLoadQuery<compendiumPageCampaignQuery>(
     graphql`
@@ -400,21 +453,17 @@ function CampaignCompendium({ campaignId }: { campaignId: string }) {
   }
 
   return (
-    <Page
-      title={t`Compendium`}
-      description={<Link to={campaignPath(campaignId)}>{campaign.name}</Link>}
-      actions={
-        <Button asChild iconStart={<LibraryBig aria-hidden />}>
-          <Link to={booksPath(campaignId)}>{t`Books`}</Link>
-        </Button>
-      }
-    >
-      <CompendiumBrowser scope={{ campaignId, systemId: campaign.ruleSystem.id }} />
+    <Page title={t`Compendium`} description={<Link to={campaignPath(campaignId)}>{campaign.name}</Link>}>
+      <CompendiumBrowser
+        scope={{ campaignId, systemId: campaign.ruleSystem.id }}
+        linkSystemId={null}
+        showsBooks={showsBooks}
+      />
     </Page>
   );
 }
 
-function FullCompendium() {
+function FullCompendium({ showsBooks }: { showsBooks: boolean }) {
   const { t } = useLingui();
   const isAdministrator = useIsAdministrator();
   const { ruleSystems } = useLazyLoadQuery<compendiumPageSystemsQuery>(
@@ -431,7 +480,7 @@ function FullCompendium() {
     {},
     { fetchPolicy: 'store-or-network' },
   );
-  const { systemId, selectSystem, linkSearch } = useSelectedSystem(ruleSystems);
+  const { systemId, selectSystem, linkSystemId } = useSelectedSystem(ruleSystems);
 
   return (
     <Page
@@ -442,30 +491,34 @@ function FullCompendium() {
           : t`The free rules of every rule system. You find the content of books in the campaigns that unlock them.`
       }
       actions={
-        <>
-          <RuleSystemSelect
-            aria-label={t`Rule system`}
-            systems={ruleSystems}
-            value={systemId}
-            onValueChange={selectSystem}
-          />
-          <Button asChild iconStart={<LibraryBig aria-hidden />}>
-            <Link to={booksPath(null, linkSearch)}>{t`Books`}</Link>
-          </Button>
-        </>
+        <RuleSystemSelect
+          aria-label={t`Rule system`}
+          systems={ruleSystems}
+          value={systemId}
+          onValueChange={selectSystem}
+        />
       }
     >
-      <CompendiumBrowser key={systemId} scope={{ campaignId: null, systemId }} />
+      <CompendiumBrowser
+        key={systemId}
+        scope={{ campaignId: null, systemId }}
+        linkSystemId={linkSystemId}
+        showsBooks={showsBooks}
+      />
     </Page>
   );
 }
 
-export function CompendiumPage() {
+export function CompendiumPage({ showsBooks = false }: { showsBooks?: boolean }) {
   const { campaignId = null } = useParams();
 
   return (
     <PageQueryBoundary key={campaignId}>
-      {campaignId ? <CampaignCompendium campaignId={campaignId} /> : <FullCompendium />}
+      {campaignId ? (
+        <CampaignCompendium campaignId={campaignId} showsBooks={showsBooks} />
+      ) : (
+        <FullCompendium showsBooks={showsBooks} />
+      )}
     </PageQueryBoundary>
   );
 }

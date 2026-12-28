@@ -11,7 +11,7 @@ const systemSchema: UrlSchema<CompendiumFilterState & { system: string | null }>
   facets: compendiumFilterSchema.facets,
 };
 
-export function systemSearch(systemId: string, filters?: CompendiumFilterState): string {
+export function systemSearch(systemId: string | null, filters?: Partial<CompendiumFilterState>): string {
   return urlSearchOf(systemSchema, { system: systemId, ...filters });
 }
 
@@ -28,5 +28,5 @@ export function useSelectedSystem(systems: readonly RuleSystemOption[]) {
     [change, defaultId],
   );
 
-  return { systemId, selectSystem, linkSearch: systemId === defaultId ? undefined : systemSearch(systemId) };
+  return { systemId, selectSystem, linkSystemId: systemId === defaultId ? null : systemId };
 }

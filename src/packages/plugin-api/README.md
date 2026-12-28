@@ -526,6 +526,16 @@ the options of a choice, adding an item, the compendium and every picker. API `1
 
 `entrySections(items, { entryOf, types, views, compareNames })` computes the sections as the app does.
 
+## Covers of sources
+
+Since API `1.47` a source in the manifest of a content pack takes a `cover`, the name of a picture in `images/`:
+
+```json
+{ "id": "almanac", "kind": "book", "name": { "en": "Almanac", "de": "Almanach" }, "license": "proprietary", "cover": "almanac.png" }
+```
+
+The app shows it in the compendium, only to who may read the source. Portrait 3:4 is recommended, at most 2 MB.
+
 ## Entries outside the default list
 
 Generated variants of one item, such as a sword with each bonus, would bury everything else in the compendium. Mark them with
@@ -848,8 +858,8 @@ options as cards. The app writes nothing about your rules, it reads the grants o
 
 ## Shop in an equipment step
 
-Since API `1.47` the player can spend the money of the character in a step of the kind `equipment`. The hook `options` returns a `shop` for it, at
-most one step of a workflow has one. Name `1.47` in `manifest.json`, an older server refuses the package otherwise:
+Since API `1.48` the player can spend the money of the character in a step of the kind `equipment`. The hook `options` returns a `shop` for it, at
+most one step of a workflow has one. Name `1.48` in `manifest.json`, an older server refuses the package otherwise:
 
 ```json
 {
@@ -1204,6 +1214,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.47.x` describes API `1.47`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.48.x` describes API `1.48`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

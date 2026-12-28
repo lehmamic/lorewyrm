@@ -13,7 +13,9 @@ public sealed record BookModel(
     int EntryCount,
     int OwnerCount,
     [property: GraphQLDescription("The first names of those who have the book, in alphabetical order.")]
-    IReadOnlyList<string> OwnerNames)
+    IReadOnlyList<string> OwnerNames,
+    [property: GraphQLDescription("The cover picture of the book. Null when no content pack brings one.")] string? CoverImageId,
+    [property: GraphQLDescription("True when the book has text to read.")] bool HasText)
 {
     public static BookModel From(BookResponse book) =>
         new(
@@ -25,5 +27,7 @@ public sealed record BookModel(
             book.Version,
             book.EntryCount,
             book.OwnerCount,
-            book.OwnerNames);
+            book.OwnerNames,
+            book.CoverImageId?.ToString(),
+            book.HasText);
 }

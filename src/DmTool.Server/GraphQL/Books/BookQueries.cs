@@ -11,10 +11,15 @@ internal static partial class BookQueries
     [GraphQLDescription("The books of all imported content packs. Only for administrators.")]
     public static async Task<IReadOnlyList<BookModel>> GetBooksAsync(
         [Service] IMediator mediator,
+        [IsSelected("hasText")] bool includeText,
         CancellationToken cancellationToken,
         string locale = "en",
         [GraphQLDescription("Also lists the open rules, such as the SRD.")] bool includeOpen = false) =>
-        [.. (await mediator.Send(new ListBooksQuery(locale, includeOpen), cancellationToken)).Select(BookModel.From)];
+        
+        [
+            .. (await mediator.Send(new ListBooksQuery(locale, includeOpen, includeText), cancellationToken))
+                .Select(BookModel.From),
+        ];
 
     [UsePaging(
         IncludeTotalCount = true,

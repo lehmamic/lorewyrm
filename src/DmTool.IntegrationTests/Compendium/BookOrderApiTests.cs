@@ -117,21 +117,21 @@ public sealed class BookOrderApiTests(BookOrderApiTests.TwoPacks fixture) : ICla
             await Api.InitializeAsync();
             var sample = SampleContentPack.Load(SampleContentPack.Dnd);
             await UploadAsync(sample);
-            Conflicts = (await UploadAsync(Reprint(sample.Pack))).GetProperty("ruleConflicts");
+            Conflicts = (await UploadAsync(Reprint(sample))).GetProperty("ruleConflicts");
         }
 
         public ValueTask DisposeAsync() => Api.DisposeAsync();
 
-        private static SampleContentPack Reprint(string sample)
+        private static SampleContentPack Reprint(SampleContentPack sample)
         {
-            var pack = JsonNode.Parse(sample.Replace("sample-book", "almanac", StringComparison.Ordinal))!;
+            var pack = JsonNode.Parse(sample.Pack.Replace("sample-book", "almanac", StringComparison.Ordinal))!;
             pack["manifest"]!["id"] = "almanac-pack";
             pack["manifest"]!["sources"]!.AsArray().Single(source => (string?)source!["id"] == "almanac")!["published"] = "2025-01";
             pack.AsObject().Remove("books");
             var toad = pack["entries"]!.AsArray().Single(entry => (string?)entry!["id"] == Toad)!;
             toad.AsObject().Remove("image");
             toad["data"]!["bonus"] = 7;
-            return new SampleContentPack(pack.ToJsonString(), new Dictionary<string, byte[]>());
+            return new SampleContentPack(pack.ToJsonString(), sample.Images);
         }
 
         private async Task<JsonElement> UploadAsync(SampleContentPack pack)

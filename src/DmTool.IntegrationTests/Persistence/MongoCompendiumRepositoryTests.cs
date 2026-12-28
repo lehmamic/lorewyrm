@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Compendium;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.Images;
 using DmTool.Domain.RuleSystems;
 using DmTool.Infrastructure.Persistence.Compendium;
 using DmTool.Testing;
@@ -789,13 +790,17 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     {
         var database = mongo.NewDatabase();
         var repository = new MongoContentPackRepository(database);
+        var cover = ImageId.New();
         var pack = new ContentPack(
             ContentPackId.From("dnd-2024-sample"),
             Dnd,
             "1.0.0",
             "en",
             ["en", "de"],
-            [new ContentSource(Book, SourceKind.Book, Text("Sample Handbook", "Beispiel-Handbuch"), "proprietary", null)],
+            [
+                new ContentSource(Book, SourceKind.Book, Text("Sample Handbook", "Beispiel-Handbuch"), "proprietary", null, Cover: cover),
+                new ContentSource(Srd, SourceKind.Srd, Text("Rules"), "CC-BY-4.0", null),
+            ],
             "hash",
             5,
             WorldFactory.CreatedAt,
@@ -811,7 +816,8 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
         Assert.NotNull(loaded);
         Assert.Equal((pack.Version, pack.ContentHash, pack.EntryCount), (loaded.Version, loaded.ContentHash, loaded.EntryCount));
         Assert.Equal((pack.Origin, pack.FirstImportedAt), (loaded.Origin, loaded.FirstImportedAt));
-        Assert.Equal(SourceKind.Book, Assert.Single(loaded.Sources).Kind);
+        Assert.Equal(new ImageId?[] { cover, null }, loaded.Sources.Select(source => source.Cover));
+        Assert.Equal(SourceKind.Book, loaded.Sources[0].Kind);
         var facet = Assert.Single(loaded.Facets);
         Assert.Equal(("spell", "level", "Zaubertrick"), (facet.Type, facet.Key, Assert.Single(facet.Values).Label.Texts["de"]));
         Assert.Equal(1, await database.GetCollection<ContentPackDocument>(ContentPackDocument.CollectionName)

@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.Images;
 using DmTool.Testing;
 using NodaTime;
 using NSubstitute;
@@ -387,10 +388,88 @@ public sealed class ImportContentPackTests
     }
 
     [Fact]
+    public async Task KeepsTheCoverOfASourceAndStoresItsPicture()
+    {
+        await Import(Sample());
+
+        var sources = Assert.Single(await _context.ContentPacks.ListAsync(Token)).Sources.ToDictionary(source => source.Id);
+        Assert.Null(sources["sample-srd"].Cover);
+        var cover = Assert.NotNull(sources["sample-book"].Cover);
+        await _context.Images.Received(1).SaveAsync(
+            Arg.Is<StoredImage>(image => image.Id == cover && image.UploadedBy == null && image.ContentType == "image/png"),
+            Token);
+    }
+
+    [Fact]
+    public async Task ImportingAgainReplacesOrRemovesTheCover()
+    {
+        var sample = SampleContentPack.Load(SampleContentPack.Dnd);
+        var images = new Dictionary<string, byte[]>(sample.Images);
+        await Handler(_context).Handle(new ImportContentPackCommand(sample.Pack, images), Token);
+        var first = await CoverAsync();
+
+        images["sample-handbook.png"] = images["cave-toad.png"];
+        await Handler(_context).Handle(new ImportContentPackCommand(sample.Pack, images), Token);
+        var second = await CoverAsync();
+        Assert.NotNull(second);
+        Assert.NotEqual(first, second);
+
+        var without = JsonNode.Parse(sample.Pack)!;
+        foreach (var source in without["manifest"]!["sources"]!.AsArray())
+        {
+            source!.AsObject().Remove("cover");
+        }
+
+        await Handler(_context).Handle(new ImportContentPackCommand(without.ToJsonString(), images), Token);
+        Assert.Null(await CoverAsync());
+
+        async Task<ImageId?> CoverAsync() =>
+            Assert.Single(await _context.ContentPacks.ListAsync(Token)).Sources.Single(source => source.Id == "sample-book").Cover;
+    }
+
+    [Theory]
+    [InlineData(null, "the source sample-book: the image sample-handbook.png is missing")]
+    [InlineData(new byte[] { 1, 2, 3 }, "the source sample-book: the image sample-handbook.png is invalid")]
+    public async Task RejectsACoverThatIsMissingOrNoImage(byte[]? data, string problem)
+    {
+        var sample = SampleContentPack.Load(SampleContentPack.Dnd);
+        var images = new Dictionary<string, byte[]>(sample.Images);
+        if (data is null)
+        {
+            images.Remove("sample-handbook.png");
+        }
+        else
+        {
+            images["sample-handbook.png"] = data;
+        }
+
+        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(
+            async () => await Handler(_context).Handle(new ImportContentPackCommand(sample.Pack, images), Token));
+
+        Assert.Contains(problem, Assert.Single(exception.Problems), StringComparison.Ordinal);
+        Assert.Empty(_context.Compendium.All);
+    }
+
+    [Fact]
+    public async Task APackWithoutACoverKeepsItsHashAndIsUnchanged()
+    {
+        const string pack =
+            """{"manifest":{"id":"plain","system":"dnd-2024","version":"1.0.0","schemaVersion":1,"originalLanguage":"en","languages":["en","de"],"sources":[{"id":"plain-book","kind":"book","name":{"en":"Plain"},"license":"proprietary"}]},"entries":[]}""";
+        var command = new ImportContentPackCommand(pack, new Dictionary<string, byte[]>());
+
+        await Handler(_context).Handle(command, Token);
+        var again = await Handler(_context).Handle(command, Token);
+
+        Assert.Equal(ImportStatus.Unchanged, again.Status);
+        Assert.Equal("702f7e4be646a5b6eb306875281e30b43904e0a9e4e5b3f46eaeca703393a72e", Assert.Single(await _context.ContentPacks.ListAsync(Token)).ContentHash);
+    }
+
+    [Fact]
     public async Task RejectsAnImageThatIsNoImage()
     {
         var sample = SampleContentPack.Load(SampleContentPack.Dnd);
-        var command = new ImportContentPackCommand(sample.Pack, new Dictionary<string, byte[]> { ["cave-toad.png"] = [1, 2, 3] });
+        var images = new Dictionary<string, byte[]>(sample.Images) { ["cave-toad.png"] = [1, 2, 3] };
+        var command = new ImportContentPackCommand(sample.Pack, images);
 
         var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Handler(_context).Handle(command, Token));
 

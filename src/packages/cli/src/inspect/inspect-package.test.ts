@@ -31,6 +31,7 @@ describe('inspectPackage', () => {
     expect(report).toContain('dnd-2024:spell:ember-dart');
     expect(report).toContain('Glutpfeil');
     expect(report).toContain('sample-book p. 12');
+    expect(report).toContain('Sample Reference Document (srd), Sample Handbook (book, cover sample-handbook.png)');
     expect(report).not.toContain('You hurl a mote of fire');
     expect(report).toContain('This report holds content of a book.');
     expect(summary).toContain('Warning: the report holds content of a book.');

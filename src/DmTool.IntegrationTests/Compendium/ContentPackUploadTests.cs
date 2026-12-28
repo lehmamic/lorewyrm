@@ -108,7 +108,7 @@ public sealed class ContentPackUploadTests(SamplePacksFixture fixture) : IClassF
         var (status, body) = await Upload(client, ContentPackArchive.Of(new SampleContentPack(pack.ToJsonString(), NoImages)));
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, status);
-        Assert.Equal(3, body.GetProperty("problems").GetArrayLength());
+        Assert.Equal(4, body.GetProperty("problems").GetArrayLength());
         Assert.Equal(
             before.Select(entry => (entry.Id, entry.ContentHash)),
             (await Entries(Api)).Select(entry => (entry.Id, entry.ContentHash)));

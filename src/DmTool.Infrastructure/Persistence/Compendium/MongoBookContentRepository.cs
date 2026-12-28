@@ -142,6 +142,16 @@ internal sealed class MongoBookContentRepository(IMongoDatabase database) : IBoo
         ];
     }
 
+    public async Task<IReadOnlySet<BookId>> ListWithTextAsync(CancellationToken cancellationToken)
+    {
+        var books = await _sections.Aggregate()
+            .Match(Builders<BookSectionDocument>.Filter.Where(section =>
+                section.Layers == null || section.Layers!.Any(layer => layer.RetiredAt == null)))
+            .Group(section => new { section.SystemId, section.Source }, group => new { group.Key })
+            .ToListAsync(cancellationToken);
+        return books.Select(book => BookId.Of(RuleSystemId.From(book.Key.SystemId), book.Key.Source)).ToHashSet();
+    }
+
     public async Task<IReadOnlyList<BookSectionVersion>> ListVersionsAsync(ContentPackId packId, CancellationToken cancellationToken)
     {
         var pack = packId.Value;

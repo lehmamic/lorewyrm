@@ -78,7 +78,10 @@ export function contentPackProblems(directory: string): string[] {
     }
   }
 
-  for (const { id, published } of manifest.sources) {
+  for (const { id, published, cover } of manifest.sources) {
+    if (cover) {
+      problems.push(...imageProblems(directory, `the source ${id}`, cover));
+    }
     if (published && !isPublicationDate(published)) {
       problems.push(`the source ${id}: published '${published}' is no date`);
     }

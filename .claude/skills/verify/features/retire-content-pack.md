@@ -170,7 +170,7 @@ lacks "schools"
 graphql { searchBooks(systemId: "dnd-2024", campaignId: "<campaign>", search: "moonlit") { totalCount } }
 answer "\"totalCount\": 1"
 click in navigation "Campaign modes" link "Compendium"
-click in main link "Books"
+click in tablist "Entry types" tab "Books"
 click link /Sample Handbook/
 see h1 "Casting in the second pack"
 shot other-book
@@ -212,8 +212,8 @@ lacks "dnd-2024:sample-book"
 graphql { readableBooks(campaignId: "<campaign>") { name } }
 lacks "Sample Handbook"
 click in navigation "Campaign modes" link "Compendium"
-click in main link "Books"
-see h1 "Books"
+click in tablist "Entry types" tab "Books"
+see tabpanel "Books"
 reload
 see text "No books to read"
 gone link /Sample Handbook/

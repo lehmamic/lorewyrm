@@ -568,6 +568,11 @@ export type StatblockMarks = StatblockOptionId[];
  * via the `definition` "StatblockRows".
  */
 export type StatblockRows = StatblockRow[];
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ImageFile".
+ */
+export type ImageFile = string;
 
 /**
  * Contract of the rule system plugin API v1. Every type is a definition in $defs.
@@ -2166,7 +2171,7 @@ export interface CharacterEntry {
   quantity?: number;
   slot?: Slug;
   /**
-   * Only on a purchase of a shop (as is purchased): bought in bundles of this size, quantity counts the pieces. Since API 1.47.
+   * Only on a purchase of a shop (as is purchased): bought in bundles of this size, quantity counts the pieces. Since API 1.48.
    */
   bundle?: number;
   children?: CharacterEntry[];
@@ -2490,6 +2495,10 @@ export interface ContentSource {
    * When the book was published, as YYYY-MM or YYYY-MM-DD. When two books define an entry differently, the newest wins. Without a date a book counts as the oldest.
    */
   published?: string;
+  /**
+   * The cover picture of the source, a file in the images folder, best portrait 3:4. Only who may read the source sees it. Since API 1.47.
+   */
+  cover?: string;
 }
 /**
  * The readable text of one source, in reading order.
@@ -2814,7 +2823,7 @@ export interface OwnedOption {
   repeatable?: boolean;
 }
 /**
- * What the player can buy with the money of the character. A purchase is an entry of the character with as purchased. Read only in a step of kind equipment, at most one step of a workflow has one. Since API 1.47.
+ * What the player can buy with the money of the character. A purchase is an entry of the character with as purchased. Read only in a step of kind equipment, at most one step of a workflow has one. Since API 1.48.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "Shop".
@@ -2841,7 +2850,7 @@ export interface Shop {
   budget: ShopBudget[];
 }
 /**
- * Offers of an entry that sells in bundles: a list of objects in its data. Since API 1.47.
+ * Offers of an entry that sells in bundles: a list of objects in its data. Since API 1.48.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "ShopBundles".
@@ -2865,7 +2874,7 @@ export interface ShopBundles {
   label?: string;
 }
 /**
- * A coin of a shop. Since API 1.47.
+ * A coin of a shop. Since API 1.48.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "ShopCurrency".
@@ -2882,7 +2891,7 @@ export interface ShopCurrency {
   value: number;
 }
 /**
- * Coins of one currency that the character has to spend. Since API 1.47.
+ * Coins of one currency that the character has to spend. Since API 1.48.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "ShopBudget".

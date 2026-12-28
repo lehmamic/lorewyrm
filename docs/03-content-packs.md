@@ -27,6 +27,8 @@ These parts of `pack.json` are optional:
 
 - `manifest.sources[].published`: when a book was published, `YYYY-MM` or `YYYY-MM-DD`. When two open books define an entry differently, the
   newest wins. A book without a date counts as the oldest.
+- `manifest.sources[].cover`: a picture in `images/` for the compendium, best portrait 3:4. Only who may read the source sees it. Without one the
+  app draws a cover with the name of the book. This needs plugin API 1.47.
 - `manifest.facets`: labels for filter values that the plugin does not name. A key that the plugin does not declare as a filter works only for the
   entries of this pack.
 - `books`: the text of a source, as chapters with sections in GitHub Markdown without HTML.

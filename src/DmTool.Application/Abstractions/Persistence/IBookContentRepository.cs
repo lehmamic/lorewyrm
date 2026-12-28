@@ -16,6 +16,8 @@ public interface IBookContentRepository
 
     Task<IReadOnlyList<BookSectionOutline>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken);
 
+    Task<IReadOnlySet<BookId>> ListWithTextAsync(CancellationToken cancellationToken);
+
     Task<IReadOnlyList<BookSectionVersion>> ListVersionsAsync(ContentPackId packId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<BookSectionId>> ListDependingOnAsync(ContentPackId packId, CancellationToken cancellationToken);

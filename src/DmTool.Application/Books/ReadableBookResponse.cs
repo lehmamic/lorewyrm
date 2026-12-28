@@ -6,4 +6,5 @@ public sealed record ReadableBookResponse(
     bool IsLicensed,
     string? License,
     string? Attribution,
-    IReadOnlyList<ReadableChapterResponse> Chapters);
+    IReadOnlyList<ReadableChapterResponse> Chapters,
+    Guid? CoverImageId);

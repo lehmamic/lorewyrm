@@ -90,8 +90,8 @@ export function booksPath(campaignId: string | null, search?: string): string {
   return withSearch(`${compendiumPath(campaignId)}/books`, search);
 }
 
-export function bookPath(campaignId: string | null, bookId: string): string {
-  return `${booksPath(campaignId)}/${encodeURIComponent(bookId)}`;
+export function bookPath(campaignId: string | null, bookId: string, search?: string): string {
+  return withSearch(`${booksPath(campaignId)}/${encodeURIComponent(bookId)}`, search);
 }
 
 export function bookSectionPath(

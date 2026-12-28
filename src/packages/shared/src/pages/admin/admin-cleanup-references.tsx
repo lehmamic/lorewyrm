@@ -42,6 +42,7 @@ import type {
   adminCleanupReferencesQuery,
   adminCleanupReferencesQuery$data,
 } from './__generated__/adminCleanupReferencesQuery.graphql';
+import { CleanupLink } from './admin-cleanup-references.styled';
 
 type Removed = NonNullable<adminCleanupReferencesQuery$data['compendiumReferences']>;
 type Reference = Removed['references'][number];
@@ -70,7 +71,10 @@ function RemovedFacts({ removed }: { removed: Removed }) {
   ];
 
   return (
-    <SettingsSection title={removed.name} description={<Link to={adminCleanupPath}>{t`All removed content`}</Link>}>
+    <SettingsSection
+      title={removed.name}
+      description={<CleanupLink to={adminCleanupPath}>{t`All removed content`}</CleanupLink>}
+    >
       <SettingsSectionBody>
         <DescriptionList>
           {facts.map(({ term, details }) => (
@@ -125,7 +129,7 @@ function ReferenceTable({
           return (
             <TableRow key={`${reference.kind}:${reference.targetId}`}>
               <TableCell>
-                {path ? <Link to={path}>{nameOf(reference)}</Link> : nameOf(reference)}{' '}
+                {path ? <CleanupLink to={path}>{nameOf(reference)}</CleanupLink> : nameOf(reference)}{' '}
                 {reference.isDeleted && <Badge>{t`Deleted`}</Badge>}
               </TableCell>
               <TableCell>

@@ -51,6 +51,19 @@ describe('Combobox', () => {
     expect(onValueChange).toHaveBeenCalledWith('bandit');
   });
 
+  it('keeps groups apart which have the same heading', async () => {
+    renderCombobox({
+      options: [
+        { value: 'a', label: 'Rope', group: 'Other', groupId: 'gear' },
+        { value: 'b', label: 'Cap', group: 'Other', groupId: 'wear' },
+      ],
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Target' }));
+
+    expect(screen.getAllByRole('group', { name: 'Other' })).toHaveLength(2);
+  });
+
   it('shows the empty text when nothing matches', async () => {
     renderCombobox();
 

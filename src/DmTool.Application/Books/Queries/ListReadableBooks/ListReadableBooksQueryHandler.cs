@@ -2,6 +2,7 @@ using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.Images;
 using Mediator;
 
 namespace DmTool.Application.Books.Queries.ListReadableBooks;
@@ -23,18 +24,22 @@ public sealed class ListReadableBooksQueryHandler(
         var access = await sourceAccess.GetForReaderAsync(campaign, cancellationToken);
         var sections = await books.ListOutlineAsync(systemId, access, cancellationToken);
         var catalogBooks = await catalog.ListByPackAsync(cancellationToken);
+        var covers = await catalog.ListCoversAsync(access, cancellationToken);
 
         return
         [
             .. sections.GroupBy(section => section.Id.BookId)
                 .Select(book => ToResponse(
-                    [.. book], catalogBooks.GetValueOrDefault((book.Key, book.First().PackId)), query.Locale))
+                    [.. book],
+                    catalogBooks.GetValueOrDefault((book.Key, book.First().PackId)),
+                    covers.TryGetValue(book.Key, out var cover) ? cover : null,
+                    query.Locale))
                 .OrderBy(book => book.Name, StringComparer.OrdinalIgnoreCase),
         ];
     }
 
     private static ReadableBookResponse ToResponse(
-        IReadOnlyList<BookSectionOutline> sections, CatalogBook? catalogBook, string locale)
+        IReadOnlyList<BookSectionOutline> sections, CatalogBook? catalogBook, ImageId? cover, string locale)
     {
         var id = sections[0].Id.BookId;
         return new ReadableBookResponse(
@@ -43,7 +48,8 @@ public sealed class ListReadableBooksQueryHandler(
             sections.Any(section => section.Kind == SourceKind.Book),
             catalogBook?.License,
             catalogBook?.Attribution,
-            Chapters(sections, locale));
+            Chapters(sections, locale),
+            cover?.Value);
     }
 
     private static IReadOnlyList<ReadableChapterResponse> Chapters(IEnumerable<BookSectionOutline> sections, string locale) =>

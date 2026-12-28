@@ -580,6 +580,10 @@ type Book {
   ownerCount: Int!
   "The first names of those who have the book, in alphabetical order."
   ownerNames: [String!]!
+  "The cover picture of the book. Null when no content pack brings one."
+  coverImageId: String
+  "True when the book has text to read."
+  hasText: Boolean!
 }
 
 type BookConflict {
@@ -1698,6 +1702,8 @@ type ReadableBook {
   "The attribution the license asks for, as Markdown. Null when the content pack has none."
   attribution: String
   chapters: [ReadableChapter!]!
+  "The cover picture of the book. Null when no content pack brings one."
+  coverImageId: String
 }
 
 type ReadableChapter {

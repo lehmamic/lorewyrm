@@ -11,7 +11,8 @@ public sealed record ReadableBookModel(
     string? License,
     [property: GraphQLDescription("The attribution the license asks for, as Markdown. Null when the content pack has none.")]
     string? Attribution,
-    IReadOnlyList<ReadableChapterModel> Chapters)
+    IReadOnlyList<ReadableChapterModel> Chapters,
+    [property: GraphQLDescription("The cover picture of the book. Null when no content pack brings one.")] string? CoverImageId)
 {
     public static ReadableBookModel From(ReadableBookResponse book) =>
         new(
@@ -20,5 +21,6 @@ public sealed record ReadableBookModel(
             book.IsLicensed,
             book.License,
             book.Attribution,
-            [.. book.Chapters.Select(ReadableChapterModel.From)]);
+            [.. book.Chapters.Select(ReadableChapterModel.From)],
+            book.CoverImageId?.ToString());
 }

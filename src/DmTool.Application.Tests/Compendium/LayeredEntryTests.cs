@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DmTool.Application.Books;
 using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.RuleEngine;
@@ -240,7 +241,7 @@ public sealed class LayeredEntryTests
         _context.Images.FindAsync(id, Token).Returns(new StoredImage(id, "image/png", [1], null, WorldFactory.CreatedAt));
         var handler = new GetImageQueryHandler(
             _context.Images, _context.Worlds, _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.Compendium,
-            _context.BookContent, _context.SourceAccess,
+            _context.BookContent, new BookCatalog(_context.ContentPacks), _context.SourceAccess,
             _context.CurrentUser, _context.Policy);
 
         try

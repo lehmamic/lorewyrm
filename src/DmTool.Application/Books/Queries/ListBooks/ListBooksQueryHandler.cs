@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.RuleSystems;
@@ -11,6 +12,8 @@ namespace DmTool.Application.Books.Queries.ListBooks;
 public sealed class ListBooksQueryHandler(
     BookCatalog catalog,
     IContentPackRepository packs,
+    IBookContentRepository content,
+    ICompendiumSourceAccess sourceAccess,
     IBookLicenseRepository licenses,
     IUserRepository users,
     RuleSystemDirectory ruleSystems,
@@ -33,8 +36,14 @@ public sealed class ListBooksQueryHandler(
                 [.. owners.SelectMany(book => book).Distinct()], cancellationToken))
             .ToDictionary(user => user.Id, user => user.DisplayName ?? user.Email);
         var systems = await ruleSystems.LoadAsync(cancellationToken);
+        var withText = await content.ListWithTextAsync(cancellationToken);
+        var access = await sourceAccess.GetAsync(campaignId: null, SourceScope.Reader, cancellationToken);
 
-        return [.. books.Select(book => ToResponse(book, counts, [.. owners[book.Id]], names, systems, query.Locale))];
+        return
+        [
+            .. books.Select(book => ToResponse(
+                book, counts, [.. owners[book.Id]], names, systems, withText.Contains(book.Id) && access.IsUnlocked(book.Id, book.Kind), query.Locale)),
+        ];
     }
 
     private static BookResponse ToResponse(
@@ -43,6 +52,7 @@ public sealed class ListBooksQueryHandler(
         IReadOnlyCollection<UserId> owners,
         IReadOnlyDictionary<UserId, string?> names,
         InstalledRuleSystems systems,
+        bool hasText,
         string locale) =>
         new(
             book.Id.Value,
@@ -58,5 +68,7 @@ public sealed class ListBooksQueryHandler(
                     .OfType<string>()
                     .Order(StringComparer.CurrentCultureIgnoreCase)
                     .Take(ShownOwners),
-            ]);
+            ],
+            book.Cover?.Value,
+            hasText);
 }

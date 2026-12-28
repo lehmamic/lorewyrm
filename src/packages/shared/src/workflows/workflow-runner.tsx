@@ -172,6 +172,7 @@ export function WorkflowRunner({
     character: state.character,
     find,
     listKeys,
+    finished,
   });
   const stepIssues = issuesOf(step);
   const { problem, forget, finish, close, isFinishing, isClosing } = useLeaveWorkflow({

@@ -20,6 +20,8 @@ type Progress = {
   character: CharacterDraft;
   find: FindEntry;
   listKeys?: ReadonlyMap<string, string>;
+  // The finished character the workflow changes, none while it is created.
+  finished?: CharacterDraft | null;
 };
 
 export type Readiness = 'complete' | 'open' | 'unknown';
@@ -33,6 +35,7 @@ export function useStepProgress({
   character,
   find,
   listKeys = new Map(),
+  finished = null,
 }: Progress) {
   const { t } = useLingui();
   const localize = useLocalize();
@@ -50,7 +53,15 @@ export function useStepProgress({
   const pluginSteps = steps.filter(isPluginStep);
 
   const isLeft = ({ id }: ShownStep) => left.has(id) || finishAttempt > 0;
-  const { issues, isCurrent, check } = useStepIssues(pluginId, workflow, pluginSteps, character, isLeft);
+  const { issues, isCurrent, check } = useStepIssues(
+    pluginId,
+    workflow,
+    pluginSteps,
+    character,
+    isLeft,
+    finished,
+    find,
+  );
   const missingName: StepIssue[] =
     workflow.kind !== 'create' || name.trim()
       ? []

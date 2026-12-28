@@ -139,7 +139,7 @@ checked switch "Allow rare tongues"
 
 ```steps player
 goto /campaigns/<delta>/characters
-click link /^Continue Unnamed character/
+click link /^Continue Isa Reed/
 see h2 "Tongues"
 click checkbox /^Marsh cant/
 click checkbox /^Heron call/

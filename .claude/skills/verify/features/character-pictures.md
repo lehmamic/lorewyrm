@@ -646,7 +646,7 @@ see h2 "Origin: Species"
 click radio "Elf"
 see region "Elf"
 settle
-click in main link ="Old Sallow"
+click in main link "Character page"
 see h1 "Old Sallow"
 click button "Actions for Old Sallow"
 click menuitem "Name, avatar and cover…"

@@ -53,7 +53,8 @@ public sealed class SearchCompendiumUnlistedTests
 
         Assert.Equal(
             [("item", 2, 1), ("spell", 1, 0)],
-            filters.Types.Select(type => (type.Type, type.Count, type.ListedCount)));    }
+            filters.Types.Select(type => (type.Type, type.Count, type.ListedCount)));
+    }
 
     [Fact]
     public async Task AnImportedPackMarksItsUnlistedEntriesAndTheirCollectiveEntryLinksThem()

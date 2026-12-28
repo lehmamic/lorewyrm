@@ -248,7 +248,7 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
                         name: Text($"{source} {string.Join('-', sources)}"),
                         tags: [source],
                         facets: [new EntryFacet("book", source)],
-                        firstImportedAt: WorldFactory.CreatedAt + Duration.FromMinutes(index))),
+                        firstImportedAt: WorldFactory.CreatedAt + Duration.FromMinutes(index)) with { IsUnlisted = source == "b" }),
                 ]))
             .ToArray();
         await repository.SaveAsync(entries, Token);
@@ -263,6 +263,11 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
             Assert.Equal(
                 expected.OrderBy(entry => entry.Name.Texts["en"], StringComparer.Ordinal).Select(entry => entry.Id),
                 all.Entries.Select(entry => entry.Id));
+
+            var listed = await repository.SearchAsync(new CompendiumSearch(Dnd, access, [], null, 0, 100, HideUnlisted: true), Token);
+            Assert.Equal(
+                expected.Where(entry => entry.TextSource != "b").Select(entry => entry.Id).ToHashSet(),
+                listed.Entries.Select(entry => entry.Id).ToHashSet());
 
             foreach (var source in new[] { "a", "b", "c", Srd })
             {

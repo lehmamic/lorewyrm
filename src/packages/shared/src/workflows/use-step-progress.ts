@@ -22,7 +22,16 @@ type Progress = {
   listKeys?: ReadonlyMap<string, string>;
 };
 
-export function useStepProgress({ pluginId, workflow, steps, step, name, character, find, listKeys = new Map() }: Progress) {
+export function useStepProgress({
+  pluginId,
+  workflow,
+  steps,
+  step,
+  name,
+  character,
+  find,
+  listKeys = new Map(),
+}: Progress) {
   const { t } = useLingui();
   const localize = useLocalize();
   const positionOf = (stepId: string) =>
@@ -52,7 +61,9 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
     candidate.kind === 'review'
       ? 0
       : new Set(
-          openIssuesOf(candidate).map(({ choice, value, code }) => (choice && listKeys.get(choice)) ?? choice ?? value ?? code),
+          openIssuesOf(candidate).map(
+            ({ choice, value, code }) => (choice && listKeys.get(choice)) ?? choice ?? value ?? code,
+          ),
         ).size;
 
   const reach = (stepId: string) => {

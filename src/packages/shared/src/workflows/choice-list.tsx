@@ -53,9 +53,7 @@ export function ChoiceList({ choices, offered = [], states, issues, dispatch, ..
         states={states}
         offered={offered}
         error={members.map((member) => choiceError(issues, member.key)).find(Boolean)}
-        dispatch={(action) =>
-          dispatch(action.type === 'choose' ? { ...action, joined: { members, former } } : action)
-        }
+        dispatch={(action) => dispatch(action.type === 'choose' ? { ...action, joined: { members, former } } : action)}
         {...context}
       />
     );

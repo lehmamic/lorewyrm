@@ -8,6 +8,10 @@ const listed = 12;
 const rowLists = ['Features and choices', 'Merkmale und Wahlen'];
 const wholeRule = ['Read the whole rule', 'Ganze Regel lesen'];
 const from = ['From', 'Von'];
+// The hint of a joined list, which names each source with its amount.
+const sumOfSources = /^(?:Choose|Wähle) \d+: (.*)$/;
+const nextSource = /, (?=\d+ (?:from|von) )/;
+const amount = /^\d+ (?:from|von) /;
 const reopen = /^(Change selection|Auswahl ändern)$/;
 const closedSection = /^(Not available|Nicht verfügbar) \(\d+\)$/;
 // A collapsed list is opened first, its closed section shows only then.
@@ -25,16 +29,22 @@ export function mainOf(tree: AxNode): AxNode {
   return withRole(tree, 'main')[0] ?? tree;
 }
 
-export function originOf(group: AxNode): string | undefined {
+export function originsOf(group: AxNode): string[] {
   for (const child of group.children.filter(({ role }) => role === 'paragraph')) {
     const text = textOf(child);
     const word = from.find((candidate) => text.startsWith(`${candidate} `));
     if (word) {
-      return text.slice(word.length + 1);
+      return [text.slice(word.length + 1)];
+    }
+    const sources = sumOfSources.exec(text)?.[1];
+    if (sources) {
+      return sources.split(nextSource).map((source) => source.replace(amount, ''));
     }
   }
-  return undefined;
+  return [];
 }
+
+export const originOf = (group: AxNode): string | undefined => originsOf(group)[0];
 
 const rowsOf = (tree: AxNode) => withRole(mainOf(tree), 'group').filter(({ name }) => rowLists.includes(name));
 
@@ -82,9 +92,11 @@ export function choiceOf(tree: AxNode, { choice, from: origin }: Named): AxNode 
           (node, _, found) =>
             node.name === choice && !found.some((other) => other !== node && allOf(other).includes(node)),
         );
-  const fitting = origin === undefined ? named : named.filter((node) => originOf(node) === origin);
+  // A source may carry the option that opened it, such as "Calling: Scholar".
+  const isFrom = (source: string) => source === origin || source.startsWith(`${origin}: `);
+  const fitting = origin === undefined ? named : named.filter((node) => originsOf(node).some(isFrom));
   if (fitting.length > 1) {
-    const origins = fitting.map((node) => originOf(node)).filter((found) => found !== undefined);
+    const origins = fitting.flatMap(originsOf);
     throw new FlowFailure(
       `There are ${fitting.length} choices ${quoted(choice)}, name one with from: ${someOf(origins)}.`,
     );

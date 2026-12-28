@@ -140,8 +140,7 @@ export function ChoiceRows({ rows, shownBelow, ...context }: ChoiceRowsProps) {
   });
   const isMissing = ({ key }: { key: string }) => openIssues.some(({ choice }) => choice === key);
   // A joined list counts once, a bonus on its tiles on its own.
-  const openFieldsOf = ({ choices }: StepRow) =>
-    choices.filter((open) => askedChoices([open]).some(isMissing));
+  const openFieldsOf = ({ choices }: StepRow) => choices.filter((open) => askedChoices([open]).some(isMissing));
   const openCountOf = ({ choices }: StepRow) =>
     choices
       .flatMap(({ bonuses = [], ...open }) => [askedChoices([open]), ...bonuses.map((bonus) => [bonus])])

@@ -7,7 +7,6 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import { useFindAddition } from '../characters/additions-context';
-
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../rule-engine/use-find-entry';

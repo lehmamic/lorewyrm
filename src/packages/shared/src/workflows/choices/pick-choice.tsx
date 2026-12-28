@@ -89,7 +89,8 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
 }
 
 export function PickChoice(props: ChoiceProps<'pick'>) {
-  const { choice, choiceKey, label, selection, state, owned, shownBelow, pack, sheet, newPicks, startsOpen, dispatch } = props;
+  const { choice, choiceKey, label, selection, state, owned, shownBelow, pack, sheet, newPicks, startsOpen, dispatch } =
+    props;
   const { memberKeys = [choiceKey] } = props;
   const picked = (choice.options ? selection?.options : selection?.entries) ?? [];
   const { options, groups, status, retry } = useOffer(props, picked);

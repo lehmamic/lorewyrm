@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { fixedOptions, type FindEntry } from '@lorewyrm/plugin-api';
+import { type FindEntry, fixedOptions } from '@lorewyrm/plugin-api';
 
 import { sourceOf } from '../features/chosen-lists';
 import type { OfferedChoice } from '../features/offered-choices';

@@ -101,13 +101,14 @@ export function ChoiceField({
   return (
     <ChoiceRoot aria-describedby={describedBy || undefined}>
       <ChoiceLegend $isHidden={label === title}>{label}</ChoiceLegend>
-      {origins ?? (owner && origin && origin !== label && (
-        <ChoiceHint $isHidden={origin === title}>
-          <Trans>
-            From <EntryName entryId={owner.id}>{origin}</EntryName>
-          </Trans>
-        </ChoiceHint>
-      ))}
+      {origins ??
+        (owner && origin && origin !== label && (
+          <ChoiceHint $isHidden={origin === title}>
+            <Trans>
+              From <EntryName entryId={owner.id}>{origin}</EntryName>
+            </Trans>
+          </ChoiceHint>
+        ))}
       {explanation && (
         <ChoiceExplanation id={explanationId}>
           <PluginText self={owner?.id}>{explanation}</PluginText>
@@ -115,11 +116,7 @@ export function ChoiceField({
       )}
       {error && <ChoiceError id={errorId}>{error}</ChoiceError>}
       {choice.type !== 'pick' && choice.type !== 'table' && (
-        <OwnedList
-          owned={owned.filter(({ id }) => !props.shownBelow?.has(id))}
-          pack={props.pack}
-          sheet={props.sheet}
-        />
+        <OwnedList owned={owned.filter(({ id }) => !props.shownBelow?.has(id))} pack={props.pack} sheet={props.sheet} />
       )}
       <SuggestionButtons
         items={[

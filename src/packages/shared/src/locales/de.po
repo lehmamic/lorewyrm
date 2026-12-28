@@ -103,6 +103,10 @@ msgstr "{count, plural, one {# neue Wahl} other {# neue Wahlen}}"
 msgid "{count} chosen"
 msgstr "{count} gewählt"
 
+#: src/packages/shared/src/workflows/choices/joined-choice-field.tsx
+msgid "{count} from <0>{name}</0>"
+msgstr "{count} von <0>{name}</0>"
+
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "{count} open"
 msgstr "{count} offen"
@@ -1538,6 +1542,10 @@ msgstr "Wählen"
 #: src/packages/shared/src/workflows/option-picker.tsx
 msgid "Choose {max}"
 msgstr "Wähle {max}"
+
+#: src/packages/shared/src/workflows/choices/joined-choice-field.tsx
+msgid "Choose {total}:"
+msgstr "Wähle {total}:"
 
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 msgid "Choose a campaign"
@@ -4037,6 +4045,10 @@ msgstr "Hier nicht mehr freigeschaltet"
 msgid "No longer true, kept for reference."
 msgstr "Gilt nicht mehr, bleibt zum Nachschlagen."
 
+#: src/packages/shared/src/workflows/steps/choices-step.tsx
+msgid "No longer yours: {names}"
+msgstr "Nicht mehr deins: {names}"
+
 #: src/packages/shared/src/books/book-search-results.tsx
 msgid "No more results"
 msgstr "Keine weiteren Ergebnisse"
@@ -6491,6 +6503,10 @@ msgstr "Schritte"
 msgid "Still open before you can finish"
 msgstr "Noch offen, bevor du abschließen kannst"
 
+#: src/packages/shared/src/workflows/steps/choice-rows.tsx
+msgid "Still to choose: {missing}"
+msgstr "Noch zu wählen: {missing}"
+
 #: src/packages/shared/src/workflows/choices/score-bonuses.tsx
 msgid "Still to hand out: {open}"
 msgstr "Noch zu verteilen: {open}"
@@ -7858,6 +7874,10 @@ msgstr "Hast du schon durch {origin}"
 #: src/packages/shared/src/workflows/option-picker.tsx
 msgid "You already have this from {source}"
 msgstr "Hast du schon durch {source}"
+
+#: src/packages/shared/src/workflows/steps/choices-step.tsx
+msgid "You also get"
+msgstr "Bekommst du fest dazu"
 
 #: src/packages/shared/src/workflows/option-picker.tsx
 msgid "You also get this from {source}"

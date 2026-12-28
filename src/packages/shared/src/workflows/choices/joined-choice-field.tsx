@@ -13,7 +13,10 @@ import { useLocalize } from '../../rule-engine/use-localize';
 import { ChoiceField, type ChoiceFieldProps } from './choice-field';
 import { ChoiceHint } from './choice-field.styled';
 
-type JoinedChoiceFieldProps = Omit<ChoiceFieldProps, 'open' | 'state' | 'selection' | 'memberKeys' | 'bonuses' | 'origins'> & {
+type JoinedChoiceFieldProps = Omit<
+  ChoiceFieldProps,
+  'open' | 'state' | 'selection' | 'memberKeys' | 'bonuses' | 'origins'
+> & {
   members: readonly PickMember[];
   states: StepOptions['states'];
   // What the steps ask, to name what opened a choice of the list.

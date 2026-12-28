@@ -13,6 +13,8 @@ and what the character already has. The rule plugin says all of it, and the serv
 - `option-confirm` asks before an option is chosen; `Cancel` changes nothing and goes back to the option.
 - `already-yours` shows what the character has from elsewhere with its origin: an offered option stays on its card, locked unless the plugin
   says it can be taken again, the rest is listed apart. The review step lists all of it.
+- `source-blocks` shows the choices of a step in one block per source and picks that fell away with their source (`No longer yours: …`).
+  `lantern-guild` asks every step from one source and shows no blocks, `create-spellcaster` drives them.
 - `option-groups` shows the options that are offered under headings, what is closed lies below them without headings.
 - `server-refuses` does not finish a draft with a locked option, in the language of the request.
 - `choice-language` follows the language of the person.

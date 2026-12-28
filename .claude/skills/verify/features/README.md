@@ -41,7 +41,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 2 | [Play a character and level up](play-character.md) | damage, conditions, items, rest, level 2, status | 1 |
 | 3 | [Print a character](print-character.md) | sheet and spell cards, two languages, A4 and Letter | 1 |
 | 4 | [Create a spellcaster](create-spellcaster.md) | cleric without a book, spells, prints, level 2 | |
-| 5 | [Run a session with a fight](run-session.md) | session, scenes, encounter, NPCs of a scene, initiative, damage, conditions, end, log | |
+| 5 | [Run a session with a fight](run-session.md) | session, scenes, encounter, NPCs and characters beside the page, who is there, initiative, damage, conditions, end, log | |
 | 6 | [Create a world and a campaign](create-campaign.md) | wizard, dashboard | |
 | 7 | [Invite players](invite-players.md) | mail, acceptance, reduced rights, withdrawal | |
 | 8 | [Bring a character into a campaign](share-character.md) | assign, hand over, delete, leave | 1, 7 |

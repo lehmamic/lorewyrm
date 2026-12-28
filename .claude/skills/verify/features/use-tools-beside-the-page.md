@@ -7,6 +7,8 @@ A person looks something up beside the page without leaving it, and fetches the 
 - `tool-compendium` searches and opens entries in the panel.
 - `tool-details` shows what was chosen on the page.
 - `tool-kept` stays open on the next page and after a reload.
+- `tool-input` keeps what is typed on a sheet in the panel while another detail is shown and while the panel is closed. Driven by
+  `take-notes`.
 - `tool-phone` opens as a dialog on a phone, with the navigation still usable.
 - `view-refresh` fetches new data and keeps input.
 

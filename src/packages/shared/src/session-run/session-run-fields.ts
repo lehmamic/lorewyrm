@@ -5,6 +5,7 @@ void graphql`
     ...useSessionPath_session
     ...useSessionNotes_session
     ...useSessionNpcs_session
+    ...useSessionPresence_session
     ...useSessionFights_session
     ...initiativeTab_session
   }

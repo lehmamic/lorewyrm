@@ -159,8 +159,10 @@ export function sessionLogPath(campaignId: string, sessionId: string, logId: str
 export const RunTab = {
   Scene: 'scene' as RunTab,
   Initiative: 'initiative' as RunTab,
+  Npcs: 'npcs' as RunTab,
+  Characters: 'characters' as RunTab,
 };
-export type RunTab = 'scene' | 'initiative';
+export type RunTab = 'scene' | 'initiative' | 'npcs' | 'characters';
 
 export const sessionPattern = `${AppPath.Campaigns}/:campaignId/sessions/:sessionId/*`;
 export const sessionRunPattern = `${AppPath.Campaigns}/:campaignId/sessions/:sessionId/run`;

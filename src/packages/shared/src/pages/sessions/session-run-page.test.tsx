@@ -185,7 +185,7 @@ const undo = async (title: string) => {
   return within(toast).getByRole('button', { name: 'Undo' });
 };
 const region = (name: string) => screen.getByRole('region', { name });
-const openInitiative = () => act(async () => void fireEvent.mouseDown(screen.getByRole('tab', { name: 'Initiative' })));
+const openInitiative = () => act(async () => void fireEvent.mouseDown(screen.getByRole('tab', { name: 'Encounter' })));
 const runInitiative = async (user: UserEvent) => {
   const button = await screen.findByRole('button', { name: 'Run initiative: Ambush at the docks' });
   // Why: the tab suspends, and React drops its retry when the click is not in an awaited act.
@@ -225,14 +225,14 @@ describe('SessionRunPage, view in the URL', () => {
     const encounters = ['encounter-1', 'encounter-2'].map((id) => encounterFixture({ id, title: `Fight ${id}` }));
     const { user, router } = openRun({ encounters }, {}, { search: '?tab=initiative&encounter=encounter-2' });
 
-    expect(await screen.findByRole('tab', { name: 'Initiative' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByRole('tab', { name: 'Encounter' })).toHaveAttribute('aria-selected', 'true');
     expect(await screen.findByRole('button', { name: 'Encounter' })).toHaveTextContent('Fight encounter-2');
 
     await user.click(screen.getByRole('tab', { name: 'Scene' }));
     expect(router.state.location.search).toBe('?encounter=encounter-2');
     await act(() => router.navigate(-1));
 
-    expect(screen.getByRole('tab', { name: 'Initiative' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Encounter' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('stays on the tab after going back when the tab left gets the focus again', async () => {

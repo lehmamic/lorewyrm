@@ -182,6 +182,7 @@ export function sessionRunFixture(overrides: Partial<Record<string, unknown>> = 
     notes: '',
     fights: [] as (Record<string, unknown> & { encounterId: string; fighters: Record<string, unknown>[] })[],
     npcs: [] as SessionNpcFixture[],
+    absentCharacterIds: [] as string[],
     ...overrides,
   };
 }
@@ -735,6 +736,9 @@ export function createFixtureApi({
             : ([...articles, ...campaigns, ...campaigns.flatMap(({ sessions }) => sessions), ...worlds].find(
                 (candidate) => candidate.id === id,
               ) ?? null),
+        nodes: ((variables.ids as string[] | undefined) ?? []).map(
+          (nodeId) => articles.find((article) => article.id === nodeId) ?? null,
+        ),
         compendiumEntries: {
           __typename: 'CompendiumEntriesConnection',
           nodes: findEntries(),

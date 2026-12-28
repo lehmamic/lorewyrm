@@ -99,6 +99,15 @@ describe('The sheets of characters in the details panel', () => {
     expect(within(panel).queryByRole('button', { name: /^(Add|Change) / })).not.toBeInTheDocument();
   });
 
+  it('shows the sheet beside the page of the same character', async () => {
+    setUp(`${campaign}/characters/character-1?${aria}`);
+
+    const panel = await findDetails('Aria');
+
+    expect(await within(panel).findByRole('tab', { name: 'Jottings' })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Aria' })).toBeVisible();
+  });
+
   it('keeps an open note while another detail is shown and while the panel is closed', async () => {
     const { user, go, hasUnsavedInput } = setUp(`${campaign}?${aria}`);
     const panel = await findDetails('Aria');

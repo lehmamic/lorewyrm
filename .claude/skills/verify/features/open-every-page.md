@@ -79,6 +79,8 @@ page /campaigns/<every>/sessions
 page /campaigns/<every>/sessions/<every-session>
 page /campaigns/<every>/sessions/<every-session>/run
 page /campaigns/<every>/sessions/<every-session>/run?tab=initiative
+page /campaigns/<every>/sessions/<every-session>/run?tab=npcs
+page /campaigns/<every>/sessions/<every-session>/run?tab=characters
 page /campaigns/<every>/encounters
 page /campaigns/<every>/encounters/<every-encounter>
 shot encounter

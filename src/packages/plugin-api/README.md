@@ -409,13 +409,36 @@ follows, so name it in `manifest.json`.
 ```
 
 - `groups` names the kind of an entry by its tags: all of `tags` and one of `anyTags`, with at least one of the two lists. The first group
-  that matches wins, so put the narrow ones first. `groupOf(view, entry)` reads it.
+  that matches wins, so put the narrow ones first. `groupOf(view, entry)` reads it. The groups also order the lists of the app, see
+  [groups and order of entries](#groups-and-order-of-entries).
 - The format `price` reads `{ "amount": 75, "currency": "crown" }` at the path and shows "75 cr". `currencies` names the labels and comes
   only with this format. An unknown currency or another shape shows nothing.
 - The fact ids `weight` and `price` are reserved: they fill the columns of these names in the inventory. `weight` is a number with its unit
   in the label.
 - The capacity of the inventory is the `max` of its field, such as `values.capacity`.
 - An item has one `equipped` for its whole `quantity`. With a quantity above 1, one of them is equipped.
+
+## Groups and order of entries
+
+`groups` and `sort` of `entryViews.<type>` state once how entries of a type are listed. It applies to every list of the type in the app:
+the options of a choice, adding an item, the compendium and every picker. API `1.40` adds `sort`, so name it in `manifest.json`.
+
+```json
+{ "entryViews": { "armor": { "groups": [{ "id": "light-armor", "label": { "en": "Light armor" }, "tags": ["light"] }], "sort": ["cover"] } } }
+```
+
+- `sort` is a list of paths into `data`, such as `price.amount`. The numbers there order the entries inside a group, ascending, the first
+  path first. An entry without a number at a path comes after the others. Ties and types without `sort` are alphabetical in the shown language.
+- A list of several types keeps the order of the types as the list names them. Each type shows its groups in the order of the view, a type
+  without `groups` is a section of its own.
+- Entries of no group of a type with `groups` come last, together.
+- A list whose types have neither `groups` nor `sort` stays alphabetical, and so does one whose filter names no `types`.
+- A group your plugin states for the options of one choice wins over the groups of the type. The options inside keep the order of the type.
+- `groups` or `sort` also show the facts and badges of the view in each line of these lists, unless `describeOptions` has a `subtitle`.
+- The lists of the sheet itself keep your order of `stats.entries` and the player's order of the inventory.
+- Content packs fill the groups and the order only through `tags` and `data` of their entries.
+
+`entrySections(items, { entryOf, types, views, compareNames })` computes the sections as the app does.
 
 ## Packs and the order of the inventory
 
@@ -935,6 +958,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.39.x` describes API `1.39`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.40.x` describes API `1.40`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

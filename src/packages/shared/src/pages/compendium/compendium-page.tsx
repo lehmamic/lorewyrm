@@ -81,6 +81,9 @@ const entryListFragment = graphql`
       edges {
         node {
           id
+          type
+          tags
+          view
           ...compendiumEntryTable_entry
         }
       }

@@ -15,6 +15,7 @@ import { ownedIdsOfStep } from '../owned-ids-of-step';
 import { OwnedList } from '../owned-list';
 import { useKeptPicks } from '../step-inputs';
 import { toStepOption } from '../to-step-option';
+import { useArrangedOptions, withSectionGroups } from '../use-arranged-options';
 import { SelectedEntry } from './selected-entry';
 import type { StepProps } from './step-props';
 
@@ -36,9 +37,19 @@ export function SelectEntryStep({ step, label, state, options, issues, ...contex
   const offer = useMeasuredState(options.offer);
   const picked = character.entries.map(({ id }) => id);
   const kept = useKeptPicks()(null);
-  const items = open
-    .map((found) => toStepOption(found, describe(found.entry.id), imageOf(found.image), localize, measures.text))
-    .map((option) => optionView({ ...option, group: undefined }, { state: offer, picked, replaces: owned, kept }));
+  const arrange = useArrangedOptions(pack);
+  const arranged = arrange(
+    open.map((found) => toStepOption(found, describe(found.entry.id), imageOf(found.image), localize, measures.text)),
+    step.entries?.types,
+    find,
+  );
+  // Without sections of its own this step shows no groups of descriptions.
+  const items = withSectionGroups(
+    arranged.options
+      .map((option) => ({ ...option, group: arranged.groups.size > 0 ? option.group : undefined }))
+      .map((option) => optionView(option, { state: offer, picked, replaces: owned, kept })),
+    arranged.groups,
+  );
   const unlisted = offer?.owned?.filter(({ id }) => !items.some((item) => item.id === id)) ?? [];
 
   return (

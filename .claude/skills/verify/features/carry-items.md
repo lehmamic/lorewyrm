@@ -10,6 +10,7 @@ is switched in a group of its own.
 - `item-copies` gives every equippable copy a row with its own switch and remove button, and no row changes its place.
 - `item-slot` takes the former item of a slot off, also a copy of the same entry. Items without a slot can be equipped as often as one likes.
 - `item-shared` shows the copies that are not equipped in one row with a quantity, from five copies on.
+- `item-add-groups` offers the items under the groups of the rule system with their weight, price and notes, and finds them by group name.
 - `item-adding` raises the quantity of what cannot be equipped and gives another row, not equipped, for what can.
 - `item-search` searches name and kind and filters the two groups, both in the address.
 - `item-undo` removes one row, or the shared row with its quantity, and brings exactly that back.
@@ -138,6 +139,27 @@ click tab "Deeds"
 see listitem "Hand bell"
 shot one-action-of-two-bells
 click tab "Kit"
+```
+
+- **Offered in groups.** The list of items has the headings and the order of the rule system, and the search knows the name of a group.
+
+```steps player
+click button "Add an item"
+see group "Coat"
+see option /^Oilskin coat.*8 cr/
+above option /^Oilskin coat/ option /^Soot coat/
+above group "Coat" group "Cap"
+type "Ironwork"
+see option /^Iron wedge/
+gone option /^Tar rope/
+shot add-item-groups
+fill combobox "Search items" "coat"
+above option /^Oilskin coat/ option /^Soot coat/
+fill combobox "Search items" ""
+above option /^Oilskin coat/ option /^Soot coat/
+above group "Coat" group "Cap"
+press "Escape"
+focused button "Add an item"
 ```
 
 - **Adding again.** What cannot be equipped raises its quantity, what can gets another row that is not equipped.

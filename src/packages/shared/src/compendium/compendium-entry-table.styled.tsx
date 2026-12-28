@@ -1,6 +1,6 @@
 import { styled } from 'next-yak';
 
-import { TableBody, TableCell, TableHeader, TableRow } from '@lorewyrm/design-system';
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@lorewyrm/design-system';
 
 export const EntryNameCell = styled.span`
   display: inline-flex;
@@ -116,4 +116,25 @@ export const EntryShortText = styled.p`
   color: var(--muted);
   font-size: var(--font-size-xs);
   overflow-wrap: anywhere;
+`;
+
+export const EntrySectionRow = styled(TableRow)`
+  @container (max-width: 480px) {
+    display: block;
+  }
+`;
+
+export const EntrySectionHead = styled(TableHead)`
+  && {
+    padding-top: var(--space-4);
+    color: var(--text);
+    font-size: var(--font-size-sm);
+  }
+
+  @container (max-width: 480px) {
+    && {
+      display: block;
+      padding-inline: 0;
+    }
+  }
 `;

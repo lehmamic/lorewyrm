@@ -18,7 +18,7 @@ export type EntryDetails = {
 const noDetails: EntryDetails = { kind: null, weight: null, price: null, hints: [] };
 
 export function readEntryDetails(
-  entry: Entry | null,
+  entry: Pick<Entry, 'type' | 'tags' | 'data'> | null,
   views: PluginPack['entryViews'],
   localize: Localize,
 ): EntryDetails {

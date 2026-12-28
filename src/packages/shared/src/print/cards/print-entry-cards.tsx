@@ -3,9 +3,10 @@ import { BookLock } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 
 import { PrintCardGrid, PrintCardSize, PrintPaper, Spinner } from '@lorewyrm/design-system';
-import type { Entry, EntryViews, LocalizedText, Theme } from '@lorewyrm/plugin-api';
+import { type Entry, entrySections, type EntryViews, type LocalizedText, type Theme } from '@lorewyrm/plugin-api';
 
 import { EntryContentKind } from '../../compendium/entry-content-kind';
+import { parseJson } from '../../compendium/parse-json';
 import { useEntryContent } from '../../compendium/use-entry-content';
 import { useSourceText } from '../../compendium/use-source-text';
 import { useLocale } from '../../i18n/locale-provider';
@@ -59,6 +60,7 @@ export function PrintEntryCards({
         description
         language
         restricted
+        tags
         sources {
           source
           page
@@ -86,9 +88,10 @@ export function PrintEntryCards({
   const known = new Set(entries.map(({ id }) => id));
   const fromPack = packEntries
     .filter(({ id }) => !known.has(id))
-    .map(({ id, type, name, description, data }) => ({
+    .map(({ id, type, tags, name, description, data }) => ({
       id,
       type,
+      tags: tags ?? [],
       name: localize(name),
       description: description ? localize(description) : null,
       data: data ? JSON.stringify(data) : null,
@@ -97,24 +100,34 @@ export function PrintEntryCards({
       relations: [],
       sources: [],
     }));
-  const open = [...entries.filter(({ restricted }) => !restricted), ...fromPack]
-    .map((entry) => {
-      const content = contentOf(entry);
-      const language = 'language' in entry ? entry.language : undefined;
-      const related = entry.relations.map(({ label, totalCount, values }) => ({
-        label,
-        value:
-          values.length === 0
-            ? String(totalCount)
-            : values.map((value) => (value.entryId ? value.label : measures.text(value.label, language))).join(', '),
-      }));
-      return {
-        entry,
-        content: { ...content, facts: [...related, ...content.facts] },
-        source: sourceText(entry.sources),
-      };
-    })
-    .sort((left, right) => left.entry.name.localeCompare(right.entry.name, locale));
+  const cards = [...entries.filter(({ restricted }) => !restricted), ...fromPack].map((entry) => {
+    const content = contentOf(entry);
+    const language = 'language' in entry ? entry.language : undefined;
+    const related = entry.relations.map(({ label, totalCount, values }) => ({
+      label,
+      value:
+        values.length === 0
+          ? String(totalCount)
+          : values.map((value) => (value.entryId ? value.label : measures.text(value.label, language))).join(', '),
+    }));
+    return {
+      entry,
+      content: { ...content, facts: [...related, ...content.facts] },
+      source: sourceText(entry.sources),
+    };
+  });
+  // The order of the list the cards are printed from.
+  const open = entrySections(cards, {
+    entryOf: ({ entry }) => ({
+      id: entry.id,
+      type: entry.type,
+      tags: [...entry.tags],
+      data: (parseJson(entry.data) ?? undefined) as Entry['data'],
+    }),
+    types: cards.map(({ entry }) => entry.type),
+    views: packViews,
+    compareNames: (left, right) => left.entry.name.localeCompare(right.entry.name, locale),
+  }).flatMap((section) => section.items);
   const lockedNames = entries
     .filter(({ restricted }) => restricted)
     .map(({ name }) => name)

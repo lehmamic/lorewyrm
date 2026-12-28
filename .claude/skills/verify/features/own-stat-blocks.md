@@ -9,6 +9,7 @@ A game master copies a monster, changes it, prints it as a card and can undo a d
 - `statblock-print` prints it, in English or German, on A4 or Letter.
 - `statblock-delete-undo` deletes and restores it.
 - `statblock-hidden` keeps all of them from players.
+- The search of a monster heads its results by the groups of the rule system, where it declares some.
 
 ## How to get to it (user POV)
 

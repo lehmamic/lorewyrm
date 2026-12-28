@@ -205,6 +205,54 @@ describe('CompendiumPage', () => {
     expect(router.state.location.search).toBe('?page=2');
   });
 
+  it('heads the groups of a type once across loaded pages, with the facts of each entry', async () => {
+    const user = userEvent.setup();
+    const view = JSON.stringify({
+      groups: [
+        { id: 'throwing', label: { en: 'Throwing tools' }, tags: ['throwing'] },
+        { id: 'hand', label: { en: 'Hand tools' }, tags: ['hand'] },
+      ],
+      facts: [
+        { id: 'heft', label: { en: 'Heft' }, path: 'heft' },
+        { id: 'reach', label: { en: 'Reach' }, path: 'range' },
+      ],
+    });
+    const tool = (index: number) =>
+      entryFixture({
+        id: `demo:tool:${index}`,
+        type: 'tool',
+        name: `Tool ${index}`,
+        view,
+        tags: index < 30 ? ['throwing'] : index < 55 ? ['hand'] : [],
+        data: JSON.stringify({ heft: index, range: 'near' }),
+        facets: [
+          { __typename: 'EntryFacet', key: 'range', label: 'Reach', values: ['Near the hand'] },
+          { __typename: 'EntryFacet', key: 'make', label: 'Make', values: ['Iron'] },
+        ],
+      });
+    const { container } = renderCompendium(
+      '?type=tool',
+      Array.from({ length: 60 }, (_, index) => tool(index)),
+    );
+    const headings = () =>
+      screen
+        .getAllByRole('rowheader')
+        .filter((header) => header.getAttribute('scope') === 'rowgroup')
+        .map((header) => header.textContent);
+
+    expect(await screen.findByRole('link', { name: 'Tool 3' })).toBeInTheDocument();
+    expect(headings()).toEqual(['Throwing tools', 'Hand tools']);
+    expect(screen.getByRole('link', { name: 'Tool 3' }).closest('tr')).toHaveTextContent(
+      'Heft: 3 \u00b7 Near the hand \u00b7 Iron',
+    );
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: 'Load more' }));
+
+    expect(await screen.findByRole('link', { name: 'Tool 59' })).toBeInTheDocument();
+    expect(headings()).toEqual(['Throwing tools', 'Hand tools', 'Other']);
+  });
+
   it('says when a rule system has no content', async () => {
     renderCompendium('', []);
 

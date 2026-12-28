@@ -849,7 +849,7 @@ options as cards. The app writes nothing about your rules, it reads the grants o
 ## Shop in an equipment step
 
 Since API `1.47` the player can spend the money of the character in a step of the kind `equipment`. The hook `options` returns a `shop` for it, at
-most one step of a workflow has one:
+most one step of a workflow has one. Name `1.47` in `manifest.json`, an older server refuses the package otherwise:
 
 ```json
 {

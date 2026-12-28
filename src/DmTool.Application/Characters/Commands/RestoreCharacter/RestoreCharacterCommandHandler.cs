@@ -1,4 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
 using DmTool.Application.Exceptions;
 using DmTool.Domain.Characters;
@@ -31,8 +32,19 @@ public sealed class RestoreCharacterCommandHandler(
     // An NPC may have got another character since this one was deleted.
     private async Task EnsureIsStillTheNpcAsync(Character character, CancellationToken cancellationToken)
     {
-        if (character.CompanionArticleId is { } articleId
-            && (await articles.FindByIdAsync(articleId, cancellationToken))?.Npc?.Statblock?.Value.CharacterId is { } linked
+        if ((character.CompanionArticleId ?? character.NpcArticleId) is not { } articleId
+            || await articles.FindByIdAsync(articleId, cancellationToken) is not { } article)
+        {
+            return;
+        }
+
+        if (character.IsDeleted)
+        {
+            await characters.EnsureNoCompanionAsync(article, cancellationToken);
+        }
+
+        if (character.IsCompanion
+            && article.Npc?.Statblock?.Value.CharacterId is { } linked
             && linked != character.Id
             && await characters.FindByIdAsync(linked, cancellationToken) is { IsDeleted: false })
         {

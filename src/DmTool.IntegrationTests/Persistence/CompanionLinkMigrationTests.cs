@@ -35,11 +35,18 @@ public sealed class CompanionLinkMigrationTests(MongoFixture mongo) : IClassFixt
             cancellationToken: Token);
         Assert.False((await LoadAsync(dropped)).IsCompanion);
 
+        var moved = await AddAsync(joins: true);
+        await _database.GetCollection<BsonDocument>(CharacterDocument.CollectionName).UpdateManyAsync(
+            Builders<BsonDocument>.Filter.Eq("_id", moved.Id.Value),
+            Builders<BsonDocument>.Update.Unset("companionArticleId").Set("campaignId", CampaignId.New().Value),
+            cancellationToken: Token);
+
         await new CompanionLinkMigration().MigrateAsync(_database, Token);
         await new CompanionLinkMigration().MigrateAsync(_database, Token);
 
         var restored = await LoadAsync(dropped);
         Assert.Equal((dropped.CompanionArticleId, 1L), (restored.CompanionArticleId, restored.Version));
+        Assert.False((await LoadAsync(moved)).IsCompanion);
         Assert.Equal((npc.NpcArticleId, null), ((await LoadAsync(npc)).NpcArticleId, (await LoadAsync(npc)).CompanionArticleId));
         Assert.Equal((companion.CompanionArticleId, null), ((await LoadAsync(companion)).CompanionArticleId, (await LoadAsync(companion)).Version));
     }

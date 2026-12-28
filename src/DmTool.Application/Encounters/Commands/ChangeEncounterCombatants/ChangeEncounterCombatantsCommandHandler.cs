@@ -34,7 +34,8 @@ public sealed class ChangeEncounterCombatantsCommandHandler(
         {
             if (sent.All(combatant => combatant.Source.NpcId != waiting.Source.NpcId))
             {
-                combatants.Insert(Math.Min(index, combatants.Count), waiting);
+                var before = encounter.Combatants.Take(index).Select(combatant => combatant.Id).ToHashSet();
+                combatants.Insert(combatants.FindLastIndex(combatant => before.Contains(combatant.Id)) + 1, waiting);
             }
         }
 

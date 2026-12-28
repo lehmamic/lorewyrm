@@ -204,11 +204,12 @@ public sealed class NpcCompanionTests
         var second = Sheet();
         _article.ChangeNpc(NpcDetails.Empty.WithStatblock(NpcStatblock.OfCharacter(second.Id)), WorldFactory.CreatedAt);
 
-        await Assert.ThrowsAsync<InvalidInputException>(RestoreAsync);
+        await Assert.ThrowsAsync<InvalidInputException>(() => RestoreAsync());
 
         second.Delete(WorldFactory.CreatedAt);
         Assert.True((await RestoreAsync()).IsCompanion);
 
+        await Assert.ThrowsAsync<InvalidInputException>(() => RestoreAsync(second));
         second.Restore(WorldFactory.CreatedAt);
         await Assert.ThrowsAsync<InvalidInputException>(() => AddAsync());
     }
@@ -275,10 +276,10 @@ public sealed class NpcCompanionTests
                 _context.Policy)
             .Handle(new GetNpcCompanionQuery(_article.Id), Token);
 
-    private async Task<CharacterResponse> RestoreAsync() =>
+    private async Task<CharacterResponse> RestoreAsync(Character? character = null) =>
         await new RestoreCharacterCommandHandler(
                 _context.Characters, _context.Articles, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
-            .Handle(new RestoreCharacterCommand(_vex.Id), Token);
+            .Handle(new RestoreCharacterCommand((character ?? _vex).Id), Token);
 
     private async Task<ArticleResponse> LinkAsync(CharacterId? characterId, ArticleCategory category = ArticleCategory.Person) =>
         await new UpdateArticleCommandHandler(

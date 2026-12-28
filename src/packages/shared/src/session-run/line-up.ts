@@ -11,18 +11,19 @@ export type LineUpCharacter = PartyCharacter & {
 
 type FighterRef = { readonly characterId: string | null; readonly npcId: string | null; readonly side: string };
 
-// An NPC that joined the group during the fight may still stand there as an enemy. Adding it changes the side.
-export function isInFight(
-  fighters: readonly FighterRef[],
-  { characterId, companionArticleId }: Pick<LineUpCharacter, 'characterId' | 'companionArticleId'>,
-): boolean {
-  return companionArticleId
-    ? fighters.some(
-        (fighter) =>
-          (fighter.characterId === characterId || fighter.npcId === companionArticleId) &&
-          fighter.side !== CombatantSide.Enemy,
-      )
-    : fighters.some((fighter) => fighter.characterId === characterId);
+type Identity = Pick<LineUpCharacter, 'characterId' | 'companionArticleId'>;
+
+export function isInFight(fighters: readonly FighterRef[], { characterId, companionArticleId }: Identity): boolean {
+  return fighters.some(
+    (fighter) => fighter.characterId === characterId || (!!companionArticleId && fighter.npcId === companionArticleId),
+  );
+}
+
+// An NPC that joined the group during the fight still stands there as before. Adding it brings its side and its sheet.
+export function canJoinFight(fighters: readonly FighterRef[], { characterId, companionArticleId }: Identity): boolean {
+  return !fighters.some(
+    (fighter) => fighter.characterId === characterId && !(companionArticleId && fighter.side === CombatantSide.Enemy),
+  );
 }
 
 export type PreparedCombatant = Omit<CombatantRow, 'id' | 'loot'> & { id: string };

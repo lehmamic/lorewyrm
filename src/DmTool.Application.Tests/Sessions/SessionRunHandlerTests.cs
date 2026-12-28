@@ -1106,7 +1106,13 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
 
         var fight = (await AddAsync(ambush.Id, [vex.Id])).Run!.Fights.Single(fight => fight.EncounterId == ambush.Id.Value);
 
-        Assert.Equal(FighterSide.Ally, Assert.Single(fight.Fighters, fighter => fighter.Name == "Vex").Side);
+        var fighter = Assert.Single(fight.Fighters, fighter => fighter.Name == "Vex");
+        Assert.Equal((FighterSide.Ally, vex.Id.Value), (fighter.Side, fighter.CharacterId));
+
+        vex.ReturnToNpc(_context.CurrentUser.Id, WorldFactory.CreatedAt);
+        var again = (await AddAsync(ambush.Id, [], new CombatantData(null, "Vex", null, null, npc.Id, CombatantSide.Enemy, 1, null)))
+            .Run!.Fights.Single(fight => fight.EncounterId == ambush.Id.Value);
+        Assert.Equal(FighterSide.Enemy, Assert.Single(again.Fighters, fighter => fighter.Name == "Vex").Side);
     }
 
     private Character Calculated(string name, string stats)

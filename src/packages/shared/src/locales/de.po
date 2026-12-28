@@ -7,6 +7,14 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: de\n"
 
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "(played, {played}/{total})"
+msgstr "(gespielt, {played}/{total})"
+
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "(played)"
+msgstr "(gespielt)"
+
 #. placeholder {0}: book.chapters.length
 #: src/packages/shared/src/books/book-shelf.tsx
 msgid "{0, plural, one {# chapter} other {# chapters}}"
@@ -358,6 +366,14 @@ msgstr "{names} und {others} weitere"
 msgid "{number}/{total}"
 msgstr "{number}/{total}"
 
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "{played} of {total} played"
+msgstr "{played} von {total} gespielt"
+
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "{playedCount} of {sceneCount} played"
+msgstr "{playedCount} von {sceneCount} gespielt"
+
 #: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 msgid "{reached} of {needed} XP"
@@ -423,6 +439,10 @@ msgstr "{taken} von {places}"
 #: src/packages/shared/src/notifications/use-notification-text.ts
 msgid "{title} takes place on {date}"
 msgstr "{title} findet am {date} statt"
+
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "{total, plural, one {{played} of # scene played} other {{played} of # scenes played}}"
+msgstr "{total, plural, one {{played} von # Szene gespielt} other {{played} von # Szenen gespielt}}"
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-list.tsx
@@ -632,6 +652,10 @@ msgstr "NSC hinzufügen"
 msgid "Add another time"
 msgstr "Weiteren Termin hinzufügen"
 
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+msgid "Add combatants"
+msgstr "Kämpfer hinzufügen"
+
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Add date"
 msgstr "Termin hinzufügen"
@@ -652,10 +676,6 @@ msgstr "Erfahrung hinzufügen"
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "Add loot"
 msgstr "Beute hinzufügen"
-
-#: src/packages/shared/src/session-run/running-fight.tsx
-msgid "Add new combatants"
-msgstr "Neue Kämpfer hinzufügen"
 
 #: src/packages/shared/src/articles/scene-transitions-field.tsx
 msgid "Add next scene"
@@ -680,6 +700,10 @@ msgstr "Zu {label} hinzufügen"
 #: src/packages/shared/src/npcs/npc-appearances.tsx
 msgid "Add to a plot or scene"
 msgstr "Zu einem Plot oder einer Szene hinzufügen"
+
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+msgid "Add to the fight"
+msgstr "Zum Kampf hinzufügen"
 
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Add to the path"
@@ -789,10 +813,22 @@ msgstr "Alles ist freiwillig."
 msgid "All scenes"
 msgstr "Alle Szenen"
 
+#: src/packages/shared/src/articles/article-played-control.tsx
+msgid "All scenes of {name} are played."
+msgstr "Alle Szenen von {name} sind gespielt."
+
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "All scenes of this plot have been played."
+msgstr "Alle Szenen dieses Plots sind gespielt."
+
 #: src/packages/shared/src/encounters/encounter-list.tsx
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "All sessions"
 msgstr "Alle Sessions"
+
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "All side plots have been played."
+msgstr "Alle Nebenplots sind gespielt."
 
 #: src/packages/shared/src/print/cards/print-entry-cards.tsx
 msgid "All these entries are locked"
@@ -810,14 +846,14 @@ msgstr "Alle deine Charaktere, über Kampagnen und Regelsysteme hinweg."
 msgid "Allow access to the clipboard and try again."
 msgstr "Erlaube den Zugriff auf die Zwischenablage und versuche es nochmals."
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
-#: src/packages/shared/src/session-run/fight-group.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
+#: src/packages/shared/src/session-run/side-badge.tsx
 msgid "Ally"
 msgstr "Verbündet"
 
 #: src/packages/shared/src/session-run/where-to.tsx
-msgid "Already played"
-msgstr "Schon gespielt"
+msgid "Already played in this session"
+msgstr "In dieser Session schon gespielt"
 
 #: src/packages/shared/src/workflows/owned-list.tsx
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
@@ -958,6 +994,10 @@ msgstr "Attribute"
 msgid "Avatar"
 msgstr "Avatar"
 
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Avatar and cover"
+msgstr "Avatar und Cover"
+
 #: src/packages/shared/src/loot/loot-roll.tsx
 msgid "Average {average}"
 msgstr "Im Schnitt {average}"
@@ -967,7 +1007,7 @@ msgstr "Im Schnitt {average}"
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/print/print-layout.tsx
 #: src/packages/shared/src/side-tools/side-tool-header.tsx
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Back"
 msgstr "Zurück"
 
@@ -1218,6 +1258,8 @@ msgstr "Kampagnen"
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+#: src/packages/shared/src/session-run/fight-line-up.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
@@ -1284,6 +1326,10 @@ msgstr "{name} ändern"
 msgid "Change conditions"
 msgstr "Zustände ändern"
 
+#: src/packages/shared/src/pages/characters/character-workflow-page.tsx
+msgid "Change name and picture"
+msgstr "Name und Bild ändern"
+
 #: src/packages/shared/src/characters/character-menu.tsx
 msgid "Change player…"
 msgstr "Spieler ändern …"
@@ -1307,6 +1353,10 @@ msgstr "Maximum von {name} ändern"
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Change the name and the pictures of {name}."
 msgstr "Name und Bilder von {name} ändern."
+
+#: src/packages/shared/src/characters/character-images-dialog.tsx
+msgid "Change the pictures of {name}."
+msgstr "Ändere die Bilder von {name}."
 
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 msgid "Change the player of {name}"
@@ -1345,6 +1395,10 @@ msgstr "Spieler von {name} geändert"
 msgid "Changed, base: {baseText}"
 msgstr "Geändert, Basis: {baseText}"
 
+#: src/packages/shared/src/session-run/fight-line-up.tsx
+msgid "Changes here stay in this fight. The encounter keeps its choice."
+msgstr "Änderungen hier gelten nur für diesen Kampf. Die Begegnung behält ihre Auswahl."
+
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
@@ -1355,13 +1409,16 @@ msgid "Character"
 msgstr "Charakter"
 
 #: src/packages/shared/src/characters/character-images-dialog.tsx
-#: src/packages/shared/src/workflows/steps/name-field.tsx
 msgid "Character name"
 msgstr "Name des Charakters"
 
 #: src/packages/shared/src/migrations/use-migration-labels.ts
 msgid "Character or stat block opened"
 msgstr "Charakter oder Statblock geöffnet"
+
+#: src/packages/shared/src/pages/characters/character-workflow-page.tsx
+msgid "Character page"
+msgstr "Zur Charakterseite"
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 #: src/packages/shared/src/npcs/use-npc-statblock-name.ts
@@ -1391,7 +1448,9 @@ msgstr "Charaktere behalten, was sie bereits gewählt haben."
 msgid "Characters of {name}"
 msgstr "Charaktere von {name}"
 
+#: src/packages/shared/src/encounters/character-chips.tsx
 #: src/packages/shared/src/encounters/encounter-party.tsx
+#: src/packages/shared/src/session-run/line-up-characters.tsx
 msgid "Characters taking part"
 msgstr "Teilnehmende Charaktere"
 
@@ -1481,9 +1540,17 @@ msgstr "Wähle links einen NSC, um mehr zu lesen."
 msgid "Choose another one when you edit the article."
 msgstr "Wähle einen anderen, wenn du den Artikel bearbeitest."
 
+#: src/packages/shared/src/session-run/fight-line-up.tsx
+msgid "Choose at least one who takes part."
+msgstr "Wähle mindestens jemanden aus, der teilnimmt."
+
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Choose avatar"
 msgstr "Avatar wählen"
+
+#: src/packages/shared/src/characters/draft-pictures.tsx
+msgid "Choose avatar and cover"
+msgstr "Avatar und Cover wählen"
 
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Choose cover"
@@ -1509,9 +1576,9 @@ msgstr "Ausschnitt wählen"
 msgid "Choose who fights, then roll initiative."
 msgstr "Wähle, wer kämpft, dann würfle die Initiative."
 
-#: src/packages/shared/src/characters/new-campaign-character-dialog.tsx
-msgid "Choose who plays the character. You can change this later."
-msgstr "Wähle, wer den Charakter spielt. Du kannst das später ändern."
+#: src/packages/shared/src/workflows/creation-head.tsx
+msgid "Chosen so far"
+msgstr "Bisher gewählt"
 
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Class"
@@ -1551,6 +1618,7 @@ msgstr "Klicke in einem Text auf einen verlinkten Namen, um ihn hier zu sehen."
 #: src/packages/shared/src/characters/choice-dialog-frame.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/side-tools/side-tool-header.tsx
@@ -1600,7 +1668,7 @@ msgstr "Befehle"
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/use-combatant-kind.ts
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/compendium/books-page.tsx
@@ -1750,11 +1818,11 @@ msgstr "Kopiere den Link der Einladung und verschicke ihn."
 msgid "Copy to another campaign…"
 msgstr "In andere Kampagne kopieren …"
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Could not save."
 msgstr "Konnte nicht speichern."
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Could not save. Your input is kept and saved with the next change."
 msgstr "Speichern fehlgeschlagen. Deine Eingaben bleiben und werden mit der nächsten Änderung gespeichert."
 
@@ -1787,7 +1855,6 @@ msgstr "Artikel anlegen"
 msgid "Create campaign"
 msgstr "Kampagne erstellen"
 
-#: src/packages/shared/src/characters/new-campaign-character-dialog.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 #: src/packages/shared/src/pages/characters/my-characters-page.tsx
@@ -2237,8 +2304,8 @@ msgstr "{0} beendet"
 msgid "Ends your session on this device."
 msgstr "Beendet deine Sitzung auf diesem Gerät."
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
-#: src/packages/shared/src/session-run/fight-group.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
+#: src/packages/shared/src/session-run/side-badge.tsx
 msgid "Enemy"
 msgstr "Gegner"
 
@@ -2274,6 +2341,10 @@ msgstr "Art des Eintrags"
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Entry types"
 msgstr "Arten von Einträgen"
+
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+msgid "Equal monsters join the group that is there already."
+msgstr "Gleiche Monster kommen in die Gruppe, die schon da ist."
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "Equip {copy}"
@@ -2318,6 +2389,10 @@ msgstr "jeden {weeks} {day} im Monat um {time}"
 msgid "Every active character takes part, also the ones that join later."
 msgstr "Alle aktiven Charaktere nehmen teil, auch solche, die später dazukommen."
 
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+msgid "Every character is in the fight already."
+msgstr "Alle Charaktere sind schon im Kampf."
+
 #: src/packages/shared/src/pages/admin/admin-content-packs.tsx
 msgid "Every content pack on this server. Retire one that others replace: nothing is deleted, and you can restore it."
 msgstr "Alle Inhaltspakete auf diesem Server. Lege eines still, das andere ersetzen: Nichts wird gelöscht, und du kannst es wiederherstellen."
@@ -2325,6 +2400,10 @@ msgstr "Alle Inhaltspakete auf diesem Server. Lege eines still, das andere erset
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 msgid "Every licensed book on this server. Open a book to assign it to people."
 msgstr "Alle lizenzierten Bücher auf diesem Server. Öffne ein Buch, um es Personen zuzuweisen."
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Every plot has been played."
+msgstr "Alle Plots sind gespielt."
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Every time needs a day and a time; monthly times need at least one week."
@@ -2341,6 +2420,10 @@ msgstr "Alle in dieser Kampagne sehen den Inhalt der Bücher, die du hier freisc
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "Everyone in this campaign sees the content of the books you unlock here. Only administrators assign books to people."
 msgstr "Alle in dieser Kampagne sehen den Inhalt der Bücher, die du hier freischaltest. Nur Administratoren weisen Personen Bücher zu."
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Everything here has been played."
+msgstr "Hier ist alles gespielt."
 
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "Everything on the server. Players see only the free rules and what is unlocked in their campaign."
@@ -2462,7 +2545,7 @@ msgstr "Abschnitte filtern"
 msgid "Filter stat blocks"
 msgstr "Statblöcke filtern"
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Finish"
 msgstr "Abschliessen"
 
@@ -2599,11 +2682,12 @@ msgstr "Eine zurückgeben"
 msgid "Give the campaign a name and a start level between 1 and 20."
 msgstr "Gib der Kampagne einen Namen und eine Startstufe zwischen 1 und 20."
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/use-step-progress.ts
 msgid "Give the character a name to finish."
 msgstr "Gib dem Charakter einen Namen, um abzuschliessen."
 
 #: src/packages/shared/src/characters/character-images-dialog.tsx
+#: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Give the character a name."
 msgstr "Gib dem Charakter einen Namen."
 
@@ -2770,7 +2854,7 @@ msgstr "Für Spieler verborgen, bis du ihn freigibst. Andere Spielleitungen lese
 msgid "Hide article from players"
 msgstr "Artikel vor Spielern verbergen"
 
-#: src/packages/shared/src/encounters/encounter-list.tsx
+#: src/packages/shared/src/played/hide-played-switch.tsx
 msgid "Hide played"
 msgstr "Gespielte ausblenden"
 
@@ -2948,10 +3032,9 @@ msgstr "Er existiert nicht, oder sein Buch ist nicht mehr importiert."
 msgid "It does not exist, or its book is not unlocked in this campaign."
 msgstr "Er existiert nicht, oder sein Buch ist in dieser Kampagne nicht freigeschaltet."
 
-#. placeholder {0}: fight.round
-#: src/packages/shared/src/session-run/fight-tracker.tsx
-msgid "It ended in round {0}. Reopen it to go on, or start again with fresh values."
-msgstr "Er endete in Runde {0}. Öffne ihn wieder, um weiterzuspielen, oder starte neu mit frischen Werten."
+#: src/packages/shared/src/session-run/ended-fight.tsx
+msgid "It ended in round {round}. Reopen it to go on, or start again with fresh values."
+msgstr "Er endete in Runde {round}. Öffne ihn wieder, um weiterzuspielen, oder starte neu mit frischen Werten."
 
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "It may have been deleted, or you are not a member."
@@ -3092,7 +3175,7 @@ msgstr "Grad"
 #: src/packages/shared/src/character-sheet/features/use-entry-origin.ts
 #: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
-#: src/packages/shared/src/encounters/encounter-party.tsx
+#: src/packages/shared/src/encounters/character-chips.tsx
 #: src/packages/shared/src/npcs/npc-character-summary.tsx
 msgid "Level {level}"
 msgstr "Stufe {level}"
@@ -3126,6 +3209,7 @@ msgstr "Mehr laden"
 #: src/packages/shared/src/character-sheet/condition-overview.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
+#: src/packages/shared/src/characters/draft-player-field.tsx
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 #: src/packages/shared/src/links/entry-hover-card.tsx
@@ -3260,6 +3344,11 @@ msgstr "Wird in deinem Lorewyrm-Konto verwaltet."
 msgid "Mark all as read"
 msgstr "Alle als gelesen markieren"
 
+#: src/packages/shared/src/articles/use-article-played-commands.tsx
+msgid "Mark as not played"
+msgstr "Als nicht gespielt markieren"
+
+#: src/packages/shared/src/articles/use-article-played-commands.tsx
 #: src/packages/shared/src/sessions/session-detail.tsx
 msgid "Mark as played"
 msgstr "Als gespielt markieren"
@@ -3267,6 +3356,10 @@ msgstr "Als gespielt markieren"
 #: src/packages/shared/src/character-sheet/widgets/action-texts.tsx
 msgid "Mark of {name}: {label}"
 msgstr "Markierung von {name}: {label}"
+
+#: src/packages/shared/src/articles/article-played-control.tsx
+msgid "Mark plot as played"
+msgstr "Plot als gespielt markieren"
 
 #: src/packages/shared/src/markdown/markdown-input.tsx
 msgid "Markdown supported"
@@ -3485,6 +3578,8 @@ msgstr "Mythos"
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/workflows/use-step-progress.ts
+#: src/packages/shared/src/workflows/workflow-runner.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Name"
 msgstr "Name"
@@ -3557,7 +3652,6 @@ msgid "New campaign in this world"
 msgstr "Neue Kampagne in dieser Welt"
 
 #: src/packages/shared/src/app-commands/commands/use-create-commands.tsx
-#: src/packages/shared/src/characters/new-campaign-character-dialog.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 msgid "New character"
 msgstr "Neuer Charakter"
@@ -3637,7 +3731,7 @@ msgid "New world"
 msgstr "Neue Welt"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Next"
 msgstr "Weiter"
 
@@ -3783,6 +3877,8 @@ msgid "No entries found"
 msgstr "Keine Einträge gefunden"
 
 #: src/packages/shared/src/encounters/encounter-party.tsx
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+#: src/packages/shared/src/session-run/fight-line-up.tsx
 msgid "No finished character belongs to this campaign yet."
 msgstr "Zu dieser Kampagne gehört noch kein fertiger Charakter."
 
@@ -3790,6 +3886,10 @@ msgstr "Zu dieser Kampagne gehört noch kein fertiger Charakter."
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "No groups"
 msgstr "Ohne Gruppen"
+
+#: src/packages/shared/src/session-run/fight-group.tsx
+msgid "No initiative yet"
+msgstr "Keine Initiative"
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-adding.tsx
 msgid "No item found"
@@ -3858,6 +3958,10 @@ msgstr "Noch keine NSCs."
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "No open invitations"
 msgstr "Keine offenen Einladungen"
+
+#: src/packages/shared/src/statblocks/statblock-picker.tsx
+msgid "No own stat block and no NPC is left to pick."
+msgstr "Es ist kein eigener Statblock und kein NSC mehr zur Auswahl da."
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "No party name yet"
@@ -3977,12 +4081,13 @@ msgid "Nobody else reads an entry until you show it to the group."
 msgstr "Niemand sonst liest einen Eintrag, bis du ihn der Gruppe zeigst."
 
 #: src/packages/shared/src/encounters/encounter-combatants.tsx
+#: src/packages/shared/src/session-run/fight-line-up.tsx
 msgid "Nobody here yet. Add monsters, own stat blocks or NPCs."
 msgstr "Noch niemand da. Füge Monster, eigene Statblöcke oder NSCs hinzu."
 
-#: src/packages/shared/src/session-run/fight-tracker.tsx
-msgid "Nobody takes part in this encounter yet."
-msgstr "An dieser Begegnung nimmt noch niemand teil."
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Nobody is in this fight any more."
+msgstr "In diesem Kampf ist niemand mehr."
 
 #: src/packages/shared/src/characters/use-player-options.ts
 msgid "Nobody yet"
@@ -4027,6 +4132,10 @@ msgstr "Hier kann gerade nicht alles angezeigt werden."
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "Not found"
 msgstr "Nicht gefunden"
+
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Not in this fight: {absent}"
+msgstr "Nicht in diesem Kampf: {absent}"
 
 #: src/packages/shared/src/sessions/session-detail.tsx
 msgid "Not played yet"
@@ -4109,6 +4218,7 @@ msgid "Nothing chosen"
 msgstr "Nichts gewählt"
 
 #: src/packages/shared/src/side-tools/details/details-tool.tsx
+#: src/packages/shared/src/workflows/creation-head.tsx
 msgid "Nothing chosen yet"
 msgstr "Noch nichts ausgewählt"
 
@@ -4126,6 +4236,7 @@ msgid "Nothing found. Only books that are unlocked in this campaign are searched
 msgstr "Nichts gefunden. Durchsucht werden nur Bücher, die in dieser Kampagne freigeschaltet sind."
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
+#: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "Nothing found. Try another name."
 msgstr "Nichts gefunden. Versuche einen anderen Namen."
 
@@ -4172,7 +4283,7 @@ msgstr "Benachrichtigungen, {unread, plural, one {# ungelesen} other {# ungelese
 msgid "Now"
 msgstr "Jetzt"
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/use-combatant-kind.ts
 #: src/packages/shared/src/links/use-target-kind-label.ts
 msgid "NPC"
 msgstr "NSC"
@@ -4188,7 +4299,7 @@ msgstr "NSC"
 msgid "NPCs"
 msgstr "NSCs"
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
 msgid "Number of {name}"
 msgstr "Anzahl {name}"
 
@@ -4228,7 +4339,7 @@ msgstr "{copy}: eins weniger"
 msgid "One {copy} more"
 msgstr "{copy}: eins mehr"
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
 msgid "One less"
 msgstr "Eins weniger"
 
@@ -4236,7 +4347,7 @@ msgstr "Eins weniger"
 msgid "One line, shown in lists and links."
 msgstr "Eine Zeile, erscheint in Listen und Links."
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
 msgid "One more"
 msgstr "Eins mehr"
 
@@ -4265,6 +4376,10 @@ msgstr "Nur für dich, unter dem Statblock."
 msgid "Only game masters"
 msgstr "Nur Spielleitung"
 
+#: src/packages/shared/src/articles/article-played-control.tsx
+msgid "Only game masters see this. It changes nothing for the players."
+msgstr "Das sieht nur die Spielleitung. Für Spieler ändert sich nichts."
+
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Only settings of the chosen rule system are listed."
 msgstr "Nur Settings des gewählten Regelsystems werden angezeigt."
@@ -4291,7 +4406,7 @@ msgid "Only the game masters see the stat blocks"
 msgstr "Nur die Spielleitung sieht die Statblöcke"
 
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
-#: src/packages/shared/src/characters/new-campaign-character-dialog.tsx
+#: src/packages/shared/src/characters/draft-player-field.tsx
 msgid "Only the game masters see this character until you give it to a player."
 msgstr "Nur die Spielleitung sieht diesen Charakter, bis du ihn jemandem gibst."
 
@@ -4404,6 +4519,7 @@ msgid "Open world article"
 msgstr "Welt-Artikel öffnen"
 
 #: src/packages/shared/src/encounters/encounter-combatants.tsx
+#: src/packages/shared/src/session-run/line-up-combatants.tsx
 msgid "Opponents and allies"
 msgstr "Gegner und Verbündete"
 
@@ -4434,6 +4550,10 @@ msgstr "Optional. Wird rund neben dem Namen angezeigt."
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Optional. What is this world about?"
 msgstr "Optional. Worum geht es in dieser Welt?"
+
+#: src/packages/shared/src/workflows/steps/name-step.tsx
+msgid "Optional. You can add it later."
+msgstr "Freiwillig. Du kannst es später ergänzen."
 
 #: src/packages/shared/src/character-sheet/widgets/action-rolls.tsx
 msgctxt "damage"
@@ -4530,7 +4650,7 @@ msgstr "Veraltet"
 msgid "Overview"
 msgstr "Übersicht"
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/use-combatant-kind.ts
 msgid "Own stat block"
 msgstr "Eigener Statblock"
 
@@ -4586,7 +4706,7 @@ msgstr "Papierformat: {label}"
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
-#: src/packages/shared/src/session-run/fight-group.tsx
+#: src/packages/shared/src/session-run/side-badge.tsx
 msgid "Party"
 msgstr "Gruppe"
 
@@ -4675,6 +4795,10 @@ msgstr "Wähle eine andere Welt, wenn die Gruppe reist. Nur die Spielleitung sie
 msgid "Pick as many as you need."
 msgstr "Wähle so viele, wie du brauchst."
 
+#: src/packages/shared/src/workflows/steps/name-step.tsx
+msgid "Picture"
+msgstr "Bild"
+
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Pictures of {name}."
 msgstr "Bilder von {name}."
@@ -4720,8 +4844,13 @@ msgstr "Planung"
 msgid "Play in one of your worlds."
 msgstr "Spiele in einer deiner Welten."
 
+#: src/packages/shared/src/articles/article-played-control.tsx
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+#: src/packages/shared/src/articles/scene-graph.tsx
 #: src/packages/shared/src/encounters/encounter-builder.tsx
-#: src/packages/shared/src/encounters/encounter-list.tsx
+#: src/packages/shared/src/played/played-mark.tsx
+#: src/packages/shared/src/session-run/scene-tab.tsx
+#: src/packages/shared/src/sessions/session-scenes.tsx
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "Played"
 msgstr "Gespielt"
@@ -4731,9 +4860,16 @@ msgstr "Gespielt"
 msgid "Played by {0}"
 msgstr "Gespielt von {0}"
 
+#: src/packages/shared/src/session-run/played-in.tsx
+msgid "Played in"
+msgstr "Gespielt in"
+
+#: src/packages/shared/src/session-run/scene-tab.tsx
+msgid "Played in {titles}"
+msgstr "Gespielt in {titles}"
+
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
-#: src/packages/shared/src/characters/new-campaign-character-dialog.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
 msgid "Player"
 msgstr "Spieler"
@@ -5026,6 +5162,10 @@ msgstr "{alias} entfernen"
 msgid "Remove {copy}"
 msgstr "{copy} entfernen"
 
+#: src/packages/shared/src/session-run/fighter-row.tsx
+msgid "Remove {label} from the fight"
+msgstr "{label} aus dem Kampf entfernen"
+
 #: src/packages/shared/src/campaigns/party-editor.tsx
 #: src/packages/shared/src/characters/character-additions.tsx
 #: src/packages/shared/src/encounters/combatant-item.tsx
@@ -5057,6 +5197,10 @@ msgstr "{shown} entfernen"
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Remove {text}"
 msgstr "{text} entfernen"
+
+#: src/packages/shared/src/session-run/fight-group.tsx
+msgid "Remove all: {groupName}"
+msgstr "Alle entfernen: {groupName}"
 
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Remove avatar"
@@ -5119,6 +5263,10 @@ msgstr "{0} entfernt"
 msgid "Removed {copy}"
 msgstr "{copy} entfernt"
 
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Removed {label} from the fight"
+msgstr "{label} aus dem Kampf entfernt"
+
 #: src/packages/shared/src/characters/character-additions.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
 #: src/packages/shared/src/members/world-members.tsx
@@ -5174,7 +5322,7 @@ msgstr "Entfernt die Welt. Du kannst es direkt danach rückgängig machen."
 msgid "Rename {title}"
 msgstr "{title} umbenennen"
 
-#: src/packages/shared/src/session-run/fight-tracker.tsx
+#: src/packages/shared/src/session-run/ended-fight.tsx
 msgid "Reopen"
 msgstr "Wieder öffnen"
 
@@ -5294,6 +5442,7 @@ msgid "Role of {name}"
 msgstr "Rolle von {name}"
 
 #: src/packages/shared/src/character-sheet/widgets/pool-widget.tsx
+#: src/packages/shared/src/session-run/fight-group.tsx
 msgid "Roll"
 msgstr "Würfeln"
 
@@ -5328,6 +5477,10 @@ msgstr "Neu würfeln"
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 msgid "Roll and rest"
 msgstr "Würfeln und rasten"
+
+#: src/packages/shared/src/session-run/fight-group.tsx
+msgid "Roll for {groupName}"
+msgstr "Würfeln für {groupName}"
 
 #: src/packages/shared/src/session-run/running-fight.tsx
 msgid "Roll for characters too"
@@ -5457,10 +5610,18 @@ msgstr "Speichern"
 msgid "Save {saveText}"
 msgstr "RW {saveText}"
 
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "Save and close"
+msgstr "Speichern und schliessen"
+
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Save appearance"
 msgstr "Aussehen speichern"
+
+#: src/packages/shared/src/workflows/steps/name-step.tsx
+msgid "Save as empty shell"
+msgstr "Als leere Hülle speichern"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Save basics"
@@ -5483,7 +5644,7 @@ msgid "Save the article as a person first"
 msgstr "Speichere den Artikel zuerst als Person"
 
 #: src/packages/shared/src/session-run/live-notes.tsx
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Saved"
 msgstr "Gespeichert"
 
@@ -5526,7 +5687,7 @@ msgid "Saving throw"
 msgstr "Rettungswurf"
 
 #: src/packages/shared/src/session-run/live-notes.tsx
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Saving…"
 msgstr "Wird gespeichert…"
 
@@ -5644,6 +5805,10 @@ msgstr "NSCs suchen"
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Search or type a command…"
 msgstr "Suchen oder Befehl eingeben…"
+
+#: src/packages/shared/src/encounters/add-combatant.tsx
+msgid "Search own stat blocks and NPCs"
+msgstr "Eigene Statblöcke und NSCs suchen"
 
 #: src/packages/shared/src/books/book-owner-search.tsx
 msgid "Search people"
@@ -5837,6 +6002,10 @@ msgstr "Alle {count} anzeigen"
 msgid "Show all {count}: {label}"
 msgstr "Alle {count} anzeigen: {label}"
 
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Show all articles"
+msgstr "Alle Artikel anzeigen"
+
 #: src/packages/shared/src/encounters/encounter-list.tsx
 msgid "Show all encounters"
 msgstr "Alle Begegnungen anzeigen"
@@ -5844,6 +6013,18 @@ msgstr "Alle Begegnungen anzeigen"
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "Show all NPCs"
 msgstr "Alle NSCs anzeigen"
+
+#: src/packages/shared/src/pages/articles/articles-workspace.tsx
+msgid "Show all plots"
+msgstr "Alle Plots anzeigen"
+
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "Show all scenes"
+msgstr "Alle Szenen anzeigen"
+
+#: src/packages/shared/src/articles/plot-scenes.tsx
+msgid "Show all side plots"
+msgstr "Alle Nebenplots anzeigen"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "Show everyone"
@@ -5879,7 +6060,7 @@ msgstr "Ganzen Graph anzeigen"
 msgid "Show to the group"
 msgstr "Der Gruppe zeigen"
 
-#: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/encounters/combatant-controls.tsx
 msgid "Side of {name}"
 msgstr "Seite von {name}"
 
@@ -5980,7 +6161,7 @@ msgstr "Zauber"
 msgid "Start a campaign or a one-shot in one of your worlds."
 msgstr "Starte eine Kampagne oder einen One-Shot in einer deiner Welten."
 
-#: src/packages/shared/src/session-run/fight-tracker.tsx
+#: src/packages/shared/src/session-run/ended-fight.tsx
 msgid "Start again"
 msgstr "Neu starten"
 
@@ -5997,7 +6178,7 @@ msgstr "Runde 1 starten"
 msgid "Start scene"
 msgstr "Startszene"
 
-#: src/packages/shared/src/session-run/fight-tracker.tsx
+#: src/packages/shared/src/session-run/fight-line-up.tsx
 msgid "Start the fight"
 msgstr "Kampf starten"
 
@@ -6257,7 +6438,7 @@ msgstr "Der Wechsel auf Version {version} der Regeln wurde zurückgenommen"
 msgid "The character belongs to you. You can assign it to a campaign at any time."
 msgstr "Der Charakter gehört dir. Du kannst ihn jederzeit einer Kampagne zuweisen."
 
-#: src/packages/shared/src/workflows/steps/name-field.tsx
+#: src/packages/shared/src/workflows/steps/name-step.tsx
 msgid "The character needs a name before you can finish."
 msgstr "Der Charakter braucht einen Namen, bevor du abschliessen kannst."
 
@@ -6268,6 +6449,10 @@ msgstr "Der Charakter nutzt jetzt Version {version}"
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 msgid "The character receives it in addition to what was chosen."
 msgstr "Der Charakter erhält ihn zusätzlich zu dem, was gewählt wurde."
+
+#: src/packages/shared/src/session-run/fight-line-up.tsx
+msgid "The characters of this encounter are a fixed choice without {leftOut}. Select them here to bring them in."
+msgstr "Die Charaktere dieser Begegnung sind fest gewählt, ohne {leftOut}. Wähle sie hier aus, um sie dazuzuholen."
 
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
@@ -6296,6 +6481,14 @@ msgstr "Der Termin steht fest."
 msgid "The draft could not be loaded"
 msgstr "Der Entwurf konnte nicht geladen werden"
 
+#: src/packages/shared/src/pages/characters/character-workflow-page.tsx
+msgid "The draft is saved."
+msgstr "Der Entwurf ist gespeichert."
+
+#: src/packages/shared/src/pages/characters/character-workflow-page.tsx
+msgid "The draft of {name} is saved."
+msgstr "Der Entwurf von {name} ist gespeichert."
+
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 msgid "The entry was not added"
 msgstr "Der Eintrag wurde nicht hinzugefügt"
@@ -6320,7 +6513,9 @@ msgstr "Die Gruppe liest deine Änderungen, sobald du speicherst."
 msgid "The image could not be uploaded"
 msgstr "Das Bild konnte nicht hochgeladen werden"
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/characters/draft-pictures.tsx
+#: src/packages/shared/src/characters/draft-player-field.tsx
+#: src/packages/shared/src/workflows/use-leave-workflow.ts
 msgid "The last changes are not saved yet. Try again."
 msgstr "Die letzten Änderungen sind noch nicht gespeichert. Versuche es nochmals."
 
@@ -6377,6 +6572,10 @@ msgstr "Der Spieler sieht den Charakter in seiner eigenen Liste und kann ihn in 
 msgid "The players are voting on the date."
 msgstr "Die Spieler stimmen über den Termin ab."
 
+#: src/packages/shared/src/characters/draft-player-field.tsx
+msgid "The players could not be loaded"
+msgstr "Die Spieler konnten nicht geladen werden"
+
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "The players vote on these dates and can propose their own. You fix the date."
 msgstr "Die Spieler stimmen über diese Termine ab und können eigene vorschlagen. Du fixierst den Termin."
@@ -6400,7 +6599,7 @@ msgstr "Das Regelsystem konnte nicht geladen werden"
 msgid "The rule system could not calculate this character"
 msgstr "Das Regelsystem konnte diesen Charakter nicht berechnen"
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-notices.tsx
 msgid "The rule system could not narrow down this step"
 msgstr "Das Regelsystem konnte diesen Schritt nicht eingrenzen"
 
@@ -6452,7 +6651,7 @@ msgstr "Das Regelsystem dieser Kampagne hat noch keine Statblöcke"
 msgid "The run writes the new id wherever a reference still names the old one."
 msgstr "Der Lauf schreibt die neue ID überall dort, wo ein Verweis noch die alte nennt."
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-notices.tsx
 msgid "The server did not accept your last choice"
 msgstr "Der Server hat deine letzte Auswahl nicht angenommen"
 
@@ -6591,6 +6790,10 @@ msgstr "Sie haben die Wache bestochen"
 msgid "They come from books that are not unlocked for you here."
 msgstr "Sie stammen aus Büchern, die hier nicht für dich freigeschaltet sind."
 
+#: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+msgid "They join this fight only. The encounter stays as it is."
+msgstr "Sie kommen nur in diesen Kampf. Die Begegnung bleibt, wie sie ist."
+
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 msgid "They may be missing here. Check your connection and reload the page."
 msgstr "Sie fehlen hier möglicherweise. Prüfe deine Verbindung und lade die Seite neu."
@@ -6620,7 +6823,6 @@ msgid "This book is not imported"
 msgstr "Dieses Buch ist nicht importiert"
 
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
-#: src/packages/shared/src/characters/new-campaign-character-dialog.tsx
 msgid "This campaign has no members."
 msgstr "Diese Kampagne hat keine Mitglieder."
 
@@ -6682,7 +6884,7 @@ msgstr "Diese Wahl ändert sich normalerweise nach: {restNames}. Du kannst sie a
 msgid "This content pack cannot be retired."
 msgstr "Dieses Inhaltspaket lässt sich nicht stilllegen."
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/use-leave-workflow.ts
 msgid "This could not be finished"
 msgstr "Das konnte nicht abgeschlossen werden"
 
@@ -6704,6 +6906,7 @@ msgstr "Das konnte nicht geladen werden"
 
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/details-dialog.tsx
+#: src/packages/shared/src/workflows/use-leave-workflow.ts
 msgid "This could not be saved"
 msgstr "Das konnte nicht gespeichert werden"
 
@@ -6729,7 +6932,7 @@ msgstr "Dieser Eintrag ist gesperrt"
 msgid "This entry is not available."
 msgstr "Dieser Eintrag ist nicht verfügbar."
 
-#: src/packages/shared/src/session-run/fight-tracker.tsx
+#: src/packages/shared/src/session-run/ended-fight.tsx
 msgid "This fight has ended"
 msgstr "Dieser Kampf ist beendet"
 
@@ -6806,7 +7009,7 @@ msgstr "Diesen Statblock gibt es nicht mehr"
 msgid "This stat block was not found"
 msgstr "Dieser Statblock wurde nicht gefunden"
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-notices.tsx
 msgid "This step is not complete yet"
 msgstr "Dieser Schritt ist noch nicht vollständig"
 
@@ -6990,6 +7193,7 @@ msgstr "Von einer anderen Spielleitung freigeschaltet."
 #: src/packages/shared/src/characters/use-character-labels.ts
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/characters/character-workflow-page.tsx
+#: src/packages/shared/src/workflows/creation-head.tsx
 msgid "Unnamed character"
 msgstr "Unbenannter Charakter"
 
@@ -7148,6 +7352,10 @@ msgstr "Was in dieser Szene passiert"
 msgid "What happens next?"
 msgstr "Wie geht es weiter?"
 
+#: src/packages/shared/src/workflows/steps/name-step.tsx
+msgid "What is your character called?"
+msgstr "Wie heisst dein Charakter?"
+
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "What kept its former state in this run, and what was changed after it."
 msgstr "Was in diesem Lauf den bisherigen Stand behalten hat und was danach geändert wurde."
@@ -7209,6 +7417,10 @@ msgstr "Wohin"
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "Who may unlock this book in their campaigns. Revoking it locks its content at once."
 msgstr "Wer dieses Buch in eigenen Kampagnen freischalten darf. Beim Entziehen wird sein Inhalt sofort gesperrt."
+
+#: src/packages/shared/src/characters/draft-player-field.tsx
+msgid "Who plays this character?"
+msgstr "Wer spielt diesen Charakter?"
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Who will play? Invitations follow once members can be invited. Up to {maxPlannedPlayers}."
@@ -7411,7 +7623,7 @@ msgstr "Du hast noch keine Welt."
 msgid "You have released this part. Players read your changes too."
 msgstr "Du hast diesen Teil freigegeben. Spieler lesen auch deine Änderungen."
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/runner-notices.tsx
 msgid "You see everything it offers in general."
 msgstr "Du siehst alles, was es grundsätzlich anbietet."
 
@@ -7432,7 +7644,7 @@ msgstr "Dein Charakter"
 msgid "Your characters could not be loaded. You can still save the entry."
 msgstr "Deine Charaktere konnten nicht geladen werden. Du kannst den Eintrag trotzdem speichern."
 
-#: src/packages/shared/src/workflows/workflow-runner.tsx
+#: src/packages/shared/src/workflows/use-leave-workflow.ts
 msgid "Your draft is kept."
 msgstr "Dein Entwurf bleibt erhalten."
 

@@ -87,9 +87,7 @@ public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
             deletedAt: null);
 
     public IReadOnlyList<Character> PartyAmong(IEnumerable<Character> characters) =>
-        [.. characters.Where(character =>
-            character is { IsDeleted: false, State: not null, Status: not CharacterStatus.Draft }
-            && character.CampaignId == CampaignId)];
+        [.. characters.Where(character => character.PlaysIn(CampaignId))];
 
     public IReadOnlyList<Character> ParticipantsAmong(IEnumerable<Character> characters) =>
         [.. PartyAmong(characters).Where(character => ParticipantIds is { } chosen

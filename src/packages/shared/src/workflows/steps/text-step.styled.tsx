@@ -15,3 +15,11 @@ export const DetailFields = styled.div`
   min-width: 0;
   overflow-wrap: anywhere;
 `;
+
+export const StepAction = styled.div`
+  @media (pointer: coarse) {
+    & > button {
+      min-height: calc(var(--space-12) - var(--space-1));
+    }
+  }
+`;

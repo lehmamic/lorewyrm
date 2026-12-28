@@ -2,12 +2,20 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Encounters;
 using DmTool.Application.Exceptions;
+using DmTool.Domain.Characters;
+using DmTool.Domain.Encounters;
 using DmTool.Domain.Sessions;
 using Mediator;
 
 namespace DmTool.Application.Sessions.Commands.StartSessionFight;
 
-public sealed class StartSessionFightCommandHandler(SessionEditor editor, IEncounterRepository encounters, ContenderLoader contenderLoader, IAuthorizationPolicy policy)
+public sealed class StartSessionFightCommandHandler(
+    SessionEditor editor,
+    IEncounterRepository encounters,
+    ICharacterRepository characters,
+    EncounterReferences references,
+    ContenderLoader contenderLoader,
+    IAuthorizationPolicy policy)
     : ICommandHandler<StartSessionFightCommand, SessionResponse>
 {
     public async ValueTask<SessionResponse> Handle(StartSessionFightCommand command, CancellationToken cancellationToken)
@@ -21,11 +29,54 @@ public sealed class StartSessionFightCommandHandler(SessionEditor editor, IEncou
             async (campaign, token) =>
             {
                 var encounter = await encounters.LoadLiveAsync(command.EncounterId, token);
-                contenders = encounter.CampaignId == campaign.Id
-                    ? await contenderLoader.LoadAsync(campaign, encounter, command.Locale, token)
-                    : throw new ReferenceNotFoundException("The encounter is not available in this campaign.");
+                if (encounter.CampaignId != campaign.Id)
+                {
+                    throw new ReferenceNotFoundException("The encounter is not available in this campaign.");
+                }
+
+                var all = await characters.ListByCampaignAsync(campaign.Id, token);
+                contenders = await contenderLoader.LoadAsync(
+                    campaign,
+                    ChooseCharacters(encounter, all, command.Selection?.Characters ?? []),
+                    [
+                        .. ChooseCombatants(encounter, command.Selection?.Combatants ?? []),
+                        .. await references.ResolveNewAsync(campaign, command.Selection?.Added ?? [], token),
+                    ],
+                    command.Locale,
+                    token);
             },
-            (session, now) => session.StartFight(command.EncounterId, contenders, now),
+            (session, now) =>
+            {
+                if (command.Selection is null)
+                {
+                    session.StartFight(command.EncounterId, contenders, now);
+                }
+                else
+                {
+                    session.StartNewFight(command.EncounterId, contenders, now);
+                }
+            },
             cancellationToken);
     }
+
+    private static IReadOnlyList<Character> ChooseCharacters(
+        Encounter encounter, IReadOnlyList<Character> characters, IReadOnlyList<FightCharacterChoiceData> choices)
+    {
+        var participants = encounter.ParticipantsAmong(characters).Select(character => character.Id).ToHashSet();
+
+        return
+        [
+            .. encounter.PartyAmong(characters).Where(character =>
+                character.NpcArticleId is null
+                && (choices.LastOrDefault(choice => choice.CharacterId == character.Id)?.TakesPart
+                    ?? participants.Contains(character.Id))),
+        ];
+    }
+
+    private static IEnumerable<Combatant> ChooseCombatants(
+        Encounter encounter, IReadOnlyList<FightCombatantChoiceData> choices) =>
+        from combatant in encounter.Combatants
+        let quantity = choices.LastOrDefault(choice => choice.CombatantId == combatant.Id)?.Quantity ?? combatant.Quantity
+        where quantity != 0
+        select combatant.WithQuantity(quantity);
 }

@@ -35,6 +35,8 @@ internal sealed class InMemoryArticleRepository : IArticleRepository
 
     public Task UpdateAsync(Article article, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         if (CompetingChange is { } compete)
         {
             CompetingChange = null;

@@ -16,4 +16,7 @@ public sealed record FighterResponse(
     int? MaximumHitPoints,
     int Damage,
     IReadOnlyList<FighterConditionResponse> Conditions,
-    bool IsOut);
+    bool IsOut,
+    string? EntryId,
+    Guid? StatblockId,
+    Guid? NpcId);

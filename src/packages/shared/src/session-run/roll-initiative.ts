@@ -11,7 +11,7 @@ export function groupsToRoll(fighters: readonly Fighter[], withCharacters: boole
   return open.length > 0 ? open : groups;
 }
 
-function initiativeOf({ fighters }: FightGroup, dice: string, roll?: RollDie): number {
+export function rollGroup({ fighters }: FightGroup, dice: string, roll?: RollDie): number {
   const own = fighters.find(({ initiativeDice }) => initiativeDice !== null)?.initiativeDice;
   if (own && isDiceExpression(own)) {
     return rollDice(own, roll);
@@ -26,5 +26,5 @@ export function rollInitiative(
   { dice, withCharacters }: { dice: string; withCharacters: boolean },
   roll?: RollDie,
 ): ReadonlyMap<string, number> {
-  return new Map(groupsToRoll(fighters, withCharacters).map((group) => [group.key, initiativeOf(group, dice, roll)]));
+  return new Map(groupsToRoll(fighters, withCharacters).map((group) => [group.key, rollGroup(group, dice, roll)]));
 }

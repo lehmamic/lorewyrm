@@ -25,7 +25,9 @@ public sealed record ArticleModel(
     bool IsCampaignArticle,
     bool ViewerCanEdit,
     Instant CreatedAt,
-    Instant? UpdatedAt)
+    Instant? UpdatedAt,
+    [property: GraphQLDescription(PlayedDescriptions.PlayedAt)] Instant? PlayedAt,
+    [property: GraphQLDescription(PlayedDescriptions.IsPlayed)] bool? IsPlayed)
 {
     public static ArticleModel From(ArticleResponse article) =>
         new(
@@ -50,5 +52,7 @@ public sealed record ArticleModel(
             article.CampaignId is not null,
             article.ViewerCanEdit,
             article.CreatedAt,
-            article.UpdatedAt);
+            article.UpdatedAt,
+            article.PlayedAt,
+            article.IsPlayed);
 }

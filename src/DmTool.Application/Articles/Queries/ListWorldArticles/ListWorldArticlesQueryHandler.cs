@@ -17,6 +17,6 @@ public sealed class ListWorldArticlesQueryHandler(
 
         var live = await articles.ListByScopeAsync(grant.Scope, cancellationToken);
 
-        return grant.SeesOnlyPublished ? live.ToPublishedSummaries() : live.ToSummaries();
+        return grant.SeesOnlyPublished ? live.ToPublishedSummaries(policy) : live.ToSummaries(policy, campaign: null);
     }
 }

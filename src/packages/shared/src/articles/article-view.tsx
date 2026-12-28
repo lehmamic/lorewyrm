@@ -11,6 +11,7 @@ import type { ArticleData } from './article-data';
 import { ArticleFacts } from './article-facts';
 import type { ArticlePathOf } from './article-links';
 import type { ArticleListItem } from './article-list-item';
+import { ArticlePlayedControl } from './article-played-control';
 import { ArticleReading } from './article-reading';
 import { type ArticleScope, ArticleScopeKind } from './article-scope';
 import { ArticleStatusControl } from './article-status-control';
@@ -18,6 +19,7 @@ import { ArticleToolbar } from './article-toolbar';
 import { ArticleAsideSection } from './article-view.styled';
 import { PlotScenes } from './plot-scenes';
 import { SceneLinks } from './scene-links';
+import type { ArticlePlayedChange } from './use-article-played-change';
 import type { ArticleStatusChange } from './use-article-status-change';
 import type { SceneEditing } from './use-scene-links';
 
@@ -30,6 +32,7 @@ export type ArticleViewProps = {
   onEdit: () => void;
   onDelete: () => void;
   statusChange: ArticleStatusChange;
+  playedChange: ArticlePlayedChange;
   onCreateChild: (category?: ArticleCategory) => void;
   isDeleting: boolean;
 };
@@ -43,6 +46,7 @@ export function ArticleView({
   onEdit,
   onDelete,
   statusChange,
+  playedChange,
   onCreateChild,
   isDeleting,
 }: ArticleViewProps) {
@@ -58,6 +62,7 @@ export function ArticleView({
         onCreateChild={() => onCreateChild()}
       />
       <ArticleStatusControl status={article.status} isNpc={npc != null} {...statusChange} />
+      {article.isPlayed != null && <ArticlePlayedControl article={article} articles={articles} {...playedChange} />}
     </>
   );
 

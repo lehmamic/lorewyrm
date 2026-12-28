@@ -36,7 +36,8 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         IReadOnlyList<string>? aliases = null,
         string? role = null,
         ArticleId? roleSource = null,
-        IReadOnlyList<ArticleId>? assignedNpcs = null)
+        IReadOnlyList<ArticleId>? assignedNpcs = null,
+        Instant? playedAt = null)
     {
         Id = id;
         Scope = scope;
@@ -59,6 +60,7 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         Role = role;
         RoleSource = roleSource;
         AssignedNpcs = new GameMasterSecret<IReadOnlyList<ArticleId>>(assignedNpcs ?? []);
+        Played = new GameMasterSecret<PlayedMark>(new PlayedMark(playedAt));
     }
 
     public ArticleScope Scope { get; }
@@ -101,13 +103,19 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
 
     public GameMasterSecret<IReadOnlyList<ArticleId>> AssignedNpcs { get; private set; }
 
+    public GameMasterSecret<PlayedMark> Played { get; private set; }
+
     public bool IsPublished => Status == ArticleStatus.Published;
 
     public bool IsNpc => Scope.IsCampaign && Category == ArticleCategory.Person;
 
     public bool IsDeleted => DeletedAt is not null;
 
-    public bool CanHoldNpcs => Scope.IsCampaign && Category is ArticleCategory.Plot or ArticleCategory.Scene;
+    public bool CanHoldNpcs => IsCampaignStory;
+
+    public bool CanBePlayed => IsCampaignStory;
+
+    private bool IsCampaignStory => Scope.IsCampaign && Category is ArticleCategory.Plot or ArticleCategory.Scene;
 
     public static Article Create(
         ArticleScope scope,
@@ -159,6 +167,7 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         Role = Category == ArticleCategory.Person ? Role : null;
         RoleSource = Category == ArticleCategory.Person ? RoleSource : null;
         AssignedNpcs = CanHoldNpcs ? AssignedNpcs : new([]);
+        Played = CanBePlayed ? Played : new(PlayedMark.None);
         UpdatedAt = now;
     }
 
@@ -244,6 +253,30 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         {
             AssignedNpcs = new([.. AssignedNpcs.Value.Where(id => id != npcId)]);
             UpdatedAt = now;
+        }
+    }
+
+    // Playing is not editing: UpdatedAt stays, and marks of sessions reach deleted scenes too.
+    public void MarkPlayed(Instant playedAt)
+    {
+        if (!CanBePlayed)
+        {
+            throw new DomainException("Only a plot or a scene of a campaign can be played.");
+        }
+
+        if (!Played.Value.IsPlayed)
+        {
+            Played = new(new PlayedMark(playedAt));
+        }
+    }
+
+    public void MarkUnplayed() => Played = new(PlayedMark.None);
+
+    public void TakeBackPlayed(Instant playedAt, Instant? otherPlayedAt)
+    {
+        if (Played.Value.PlayedAt == playedAt)
+        {
+            Played = new(new PlayedMark(otherPlayedAt));
         }
     }
 

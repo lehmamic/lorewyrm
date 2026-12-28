@@ -1,4 +1,4 @@
-import type { Dispatch, Ref } from 'react';
+import type { Dispatch } from 'react';
 
 import type { PluginPack, StepIssue, StepOptions, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
@@ -16,8 +16,6 @@ export type StepProps = {
   pack: PluginPack;
   pluginId: string;
   sheet: CharacterSheetData | null;
-  asksForName: boolean;
-  nameInputRef?: Ref<HTMLInputElement>;
   openStep: (stepId: string) => void;
   dispatch: Dispatch<WorkflowDraftAction>;
 };

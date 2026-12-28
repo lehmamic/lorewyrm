@@ -258,3 +258,41 @@ export const NoteForm = styled.form`
     width: 100%;
   }
 `;
+
+export const PlayedHistory = styled.p`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+
+  & > svg {
+    flex: none;
+    width: var(--icon-size-sm);
+    height: var(--icon-size-sm);
+  }
+
+  & > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--space-6);
+    color: var(--accent-text);
+  }
+`;
+
+export const TransitionHistory = styled.span`
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  color: var(--text-2);
+  font-size: var(--font-size-sm);
+
+  & > svg {
+    flex: none;
+    width: var(--icon-size-sm);
+    height: var(--icon-size-sm);
+  }
+`;

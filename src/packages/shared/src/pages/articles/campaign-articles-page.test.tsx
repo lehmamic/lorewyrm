@@ -11,6 +11,7 @@ import {
   createFixtureApi,
   transitionFixture,
 } from '../../test/api-fixtures';
+import { createArticlePlayedMutations } from '../../test/article-played-api';
 import { renderApp } from '../../test/render-app';
 
 const town = articleFixture({ id: 'town', name: 'Port Lantern' });
@@ -236,5 +237,46 @@ describe('the status of an article', () => {
         expect.objectContaining({ name: 'The road!', transitions: null }),
       ),
     );
+  });
+});
+
+describe('the played mark on an article', () => {
+  const scene = articleFixture({ id: 'road', name: 'Road', category: 'SCENE', isCampaignArticle: true });
+
+  it('is set and taken back with the command bar', async () => {
+    const articles = [scene];
+    const api = createArticlePlayedMutations(articles);
+    renderApp({
+      path: '/campaigns/campaign-1/articles/road',
+      fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture()], articles, onMutation: api.onMutation }),
+    });
+    const user = userEvent.setup();
+    await screen.findByRole('switch', { name: 'Played' });
+    const runCommand = async (name: RegExp) => {
+      await user.keyboard('{Control>}{Shift>}P{/Shift}{/Control}');
+      const bar = await screen.findByRole('dialog', { name: 'Command bar' });
+      await user.type(within(bar).getByRole('combobox'), 'played');
+      await user.click(await within(bar).findByRole('option', { name }));
+    };
+
+    await runCommand(/Mark as played/);
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Played' })).toBeChecked());
+    await runCommand(/Mark as not played/);
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Played' })).not.toBeChecked());
+
+    expect(api.calls.map(({ isPlayed }) => isPlayed)).toEqual([true, false]);
+  });
+
+  it('is not there for players, also with the filter in the address', async () => {
+    const released = published({ id: 'road', name: 'Road', category: 'SCENE' });
+    renderApp({
+      path: '/campaigns/campaign-1/articles/road?played=hide',
+      fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture(player)], articles: [released] }),
+    });
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Road' })).toBeInTheDocument();
+    expect(screen.getByRole('treeitem', { name: 'Road' })).toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(screen.queryByText('Played')).not.toBeInTheDocument();
   });
 });

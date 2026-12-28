@@ -15,6 +15,20 @@ export const PlotSectionHeader = styled.header`
   gap: var(--space-2);
 `;
 
+export const PlotSectionTitle = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+`;
+
+export const HiddenRows = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+`;
+
 export const ArticleRows = styled.ol`
   display: flex;
   flex-direction: column;

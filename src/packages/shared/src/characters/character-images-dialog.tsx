@@ -43,9 +43,14 @@ type PickedFile = { file: File; url: string; prompt: string | null };
 type CharacterImagesDialogProps = {
   character: characterImagesDialog_character$key;
   onClose: () => void;
+  hidesName?: boolean;
 };
 
-export function CharacterImagesDialog({ character: characterRef, onClose }: CharacterImagesDialogProps) {
+export function CharacterImagesDialog({
+  character: characterRef,
+  onClose,
+  hidesName = false,
+}: CharacterImagesDialogProps) {
   const { t } = useLingui();
   const { characterName } = useCharacterLabels();
   const showError = useErrorToast();
@@ -93,6 +98,8 @@ export function CharacterImagesDialog({ character: characterRef, onClose }: Char
   const returnTo = useRef<Shape | null>(null);
   const name = characterName(character.name);
   const hint = t`PNG, JPEG or WebP. Large images are scaled down.`;
+  const title = hidesName ? t`Avatar and cover` : t`Name, avatar and cover`;
+  const description = hidesName ? t`Change the pictures of ${name}.` : t`Change the name and the pictures of ${name}.`;
 
   const pickAvatar = async (file: File) => {
     if (!acceptedImageTypes.includes(file.type)) {
@@ -177,7 +184,7 @@ export function CharacterImagesDialog({ character: characterRef, onClose }: Char
   const save = async (event: FormEvent) => {
     event.preventDefault();
     const nextName = typedName.trim();
-    const isRenamed = nextName !== savedName.trim();
+    const isRenamed = !hidesName && nextName !== savedName.trim();
     if (isRenamed && !nextName) {
       setNameMissing(true);
       nameInput.current?.focus();
@@ -229,11 +236,9 @@ export function CharacterImagesDialog({ character: characterRef, onClose }: Char
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>{picked ? t`Choose the section` : t`Name, avatar and cover`}</DialogTitle>
+              <DialogTitle>{picked ? t`Choose the section` : title}</DialogTitle>
               <DialogDescription>
-                {picked
-                  ? t`Drag the picture or use the sliders. The circle shows the avatar.`
-                  : t`Change the name and the pictures of ${name}.`}
+                {picked ? t`Drag the picture or use the sliders. The circle shows the avatar.` : description}
               </DialogDescription>
             </DialogHeader>
             {picked ? (
@@ -260,18 +265,20 @@ export function CharacterImagesDialog({ character: characterRef, onClose }: Char
             ) : (
               <CharacterForm noValidate onSubmit={(event) => void save(event)}>
                 <DialogBody>
-                  <Field label={t`Character name`} error={isNameMissing && t`Give the character a name.`}>
-                    <Input
-                      ref={nameInput}
-                      value={typedName}
-                      maxLength={characterNameMaxLength}
-                      autoComplete="off"
-                      onChange={(event) => {
-                        setTypedName(event.target.value);
-                        setNameMissing(false);
-                      }}
-                    />
-                  </Field>
+                  {!hidesName && (
+                    <Field label={t`Character name`} error={isNameMissing && t`Give the character a name.`}>
+                      <Input
+                        ref={nameInput}
+                        value={typedName}
+                        maxLength={characterNameMaxLength}
+                        autoComplete="off"
+                        onChange={(event) => {
+                          setTypedName(event.target.value);
+                          setNameMissing(false);
+                        }}
+                      />
+                    </Field>
+                  )}
                   <Field label={t`Avatar`} description={t`Optional. Shown round next to the name.`}>
                     <ImagePicker
                       isRound

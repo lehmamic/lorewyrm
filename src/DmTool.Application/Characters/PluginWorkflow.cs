@@ -9,7 +9,10 @@ internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<Plu
     public const string Create = "create";
     public const string Advance = "advance";
 
-    public PluginWorkflowStep FirstStep => Steps[0];
+    // The app's own step; step ids of plugins are slugs, so the dot cannot collide.
+    public const string NameStepId = "app.name";
+
+    public string EntryStepId => Kind == Create ? NameStepId : Steps[0].Id;
 
     public static PluginWorkflow Find(string pack, string workflowId) =>
         FindOrDefault(pack, workflowId)
@@ -47,7 +50,7 @@ internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<Plu
 
     public void EnsureHasStep(string stepId)
     {
-        if (Steps.All(step => step.Id != stepId))
+        if (!(Kind == Create && stepId == NameStepId) && Steps.All(step => step.Id != stepId))
         {
             throw new ReferenceNotFoundException($"The workflow '{Id}' has no step '{stepId}'.");
         }

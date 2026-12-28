@@ -14,6 +14,7 @@ import {
   transitionFixture,
 } from '../../test/api-fixtures';
 import { createArticleNpcMutations } from '../../test/article-npc-api';
+import { createArticlePlayedMutations } from '../../test/article-played-api';
 import { renderApp } from '../../test/render-app';
 
 const inCampaign = (overrides: Parameters<typeof articleFixture>[0]) =>
@@ -535,5 +536,119 @@ describe('CampaignPlanPage, NPCs of a plot and a scene', () => {
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Camp' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'NPCs' })).not.toBeInTheDocument();
+  });
+});
+
+describe('played plots and scenes in the plan', () => {
+  beforeAll(async () => {
+    await import('../../articles/scene-graph');
+  }, 60_000);
+
+  function renderPlayed(path: string, played: readonly string[] = [], campaign = campaignFixture()) {
+    const stored = articles.map((article) => ({ ...article, isPlayed: played.includes(article.id) }));
+    const api = createArticlePlayedMutations(stored);
+    const app = renderApp({
+      path: `/campaigns/campaign-1/plan${path}`,
+      fetchGraphQL: createFixtureApi({ campaigns: [campaign], articles: stored, onMutation: api.onMutation }),
+    });
+    return { ...app, calls: api.calls, user: userEvent.setup() };
+  }
+
+  const item = (name: string) => screen.getByRole('treeitem', { name });
+
+  it('marks a scene as played and takes the mark back, with the counts following', async () => {
+    const { user, calls } = renderPlayed('/road');
+
+    const played = await screen.findByRole('switch', { name: 'Played' });
+    expect(played).not.toBeChecked();
+    expect(played).toHaveAccessibleDescription('Only game masters see this. It changes nothing for the players.');
+    expect(item('Act one')).toHaveAccessibleDescription(/0 of 2 scenes played/);
+
+    await user.click(played);
+
+    await waitFor(() => expect(item('Road')).toHaveAccessibleDescription(/^\(played\)/));
+    expect(item('Act one')).toHaveAccessibleDescription(/1 of 2 scenes played/);
+    expect(within(item('Act one')).getByText('(1/2)')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('switch', { name: 'Played' }));
+
+    await waitFor(() => expect(item('Road')).not.toHaveAccessibleDescription(/^\(played\)/));
+    expect(calls).toEqual([
+      { id: 'road', isPlayed: true },
+      { id: 'road', isPlayed: false },
+    ]);
+  });
+
+  it('counts the scenes of a plot on its page and marks the played rows', async () => {
+    const { container } = renderPlayed('/act-one', ['road']);
+
+    const scenes = await screen.findByRole('region', { name: 'Scenes' });
+    expect(within(scenes).getByText('1 of 2 played')).toBeInTheDocument();
+    expect(within(within(scenes).getAllByRole('listitem')[0]!).getByText('Played')).toBeInTheDocument();
+    expect(within(within(scenes).getAllByRole('listitem')[1]!).queryByText('Played')).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Road, Played' })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('hides what was played, keeps that in the address and keeps it on the way to another article', async () => {
+    const { user, router } = renderPlayed('/act-one', ['road', 'act-two', 'harbour']);
+
+    await user.click(await screen.findByRole('switch', { name: 'Hide played' }));
+
+    await waitFor(() => expect(router.state.location.search).toBe('?played=hide'));
+    expect(screen.queryByRole('treeitem', { name: 'Road' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('treeitem', { name: 'Act two' })).not.toBeInTheDocument();
+    const scenes = screen.getByRole('region', { name: 'Scenes' });
+    expect(within(scenes).queryByRole('link', { name: 'Road' })).not.toBeInTheDocument();
+    expect(within(scenes).getByRole('link', { name: 'Camp' })).toHaveAttribute(
+      'href',
+      '/campaigns/campaign-1/plan/camp?played=hide',
+    );
+
+    await user.click(within(item('Camp')).getByText('Camp'));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/plan/camp'));
+    expect(router.state.location.search).toBe('?played=hide');
+  });
+
+  it('says so when everything is hidden and shows it again', async () => {
+    const all = ['act-one', 'side', 'road', 'camp', 'act-two', 'harbour', 'dream'];
+    const { user, router } = renderPlayed('?played=hide', all);
+
+    expect(await screen.findByText('Every plot has been played.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Show all plots' }));
+
+    expect(await screen.findByRole('treeitem', { name: 'Act one' })).toBeInTheDocument();
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('says so when all scenes of the open plot are hidden', async () => {
+    const { user } = renderPlayed('/act-one?played=hide', ['road', 'camp']);
+
+    expect(await screen.findByText('All scenes of this plot have been played.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Show all scenes' }));
+
+    expect(within(screen.getByRole('region', { name: 'Scenes' })).getByRole('link', { name: 'Road' })).toBeVisible();
+  });
+
+  it.each(['/act-one', '/road'])('suggests to mark the plot at %s and does so only on a click', async (path) => {
+    const { user, calls } = renderPlayed(path, ['road', 'camp']);
+
+    expect(await screen.findByText('All scenes of Act one are played.')).toBeInTheDocument();
+    expect(calls).toEqual([]);
+
+    await user.click(screen.getByRole('button', { name: 'Mark plot as played' }));
+
+    await waitFor(() => expect(screen.queryByText('All scenes of Act one are played.')).not.toBeInTheDocument());
+    expect(calls).toEqual([{ id: 'act-one', isPlayed: true }]);
+    expect(screen.getByRole('switch', { name: 'Played' })).toHaveFocus();
+  });
+
+  it('suggests nothing while a scene is left or the plot is marked', async () => {
+    renderPlayed('/act-one', ['act-one', 'road', 'camp']);
+
+    expect(await screen.findByRole('switch', { name: 'Played' })).toBeChecked();
+    expect(screen.queryByRole('button', { name: 'Mark plot as played' })).not.toBeInTheDocument();
+    expect(item('Act one')).toHaveAccessibleDescription(/^Played, 2 of 2 scenes played/);
   });
 });

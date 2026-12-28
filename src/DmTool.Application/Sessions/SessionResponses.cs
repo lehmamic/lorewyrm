@@ -49,7 +49,7 @@ public sealed class SessionResponses(
             .. plans.OfType<SessionPlan>().SelectMany(SceneIds)
                 .Concat(runs.OfType<SessionRun>().SelectMany(run => run.Path).Select(step => step.SceneId).OfType<ArticleId>())
                 .Concat(runs.OfType<SessionRun>().SelectMany(run => run.Npcs).Select(npc => npc.NpcId))
-                .Concat(runs.OfType<SessionRun>().SelectMany(run => run.Fights).SelectMany(fight => fight.Fighters.Concat(fight.Removed))
+                .Concat(runs.OfType<SessionRun>().SelectMany(run => run.Fights).SelectMany(fight => fight.Known)
                     .Select(fighter => fighter.LiveNpcId).OfType<ArticleId>())
                 .Distinct(),
         ];
@@ -139,10 +139,13 @@ public sealed class SessionResponses(
                 : null;
 
         SessionFightResponse Fight(SessionFight fight) =>
-            fight.ToResponse(Fighters(fight.Fighters), Fighters(fight.Removed));
+            fight.ToResponse(Fighters(fight, fight.Fighters), Fighters(fight, fight.Removed));
 
-        IReadOnlyList<FighterResponse> Fighters(IReadOnlyList<Fighter> fighters) =>
-            [.. fighters.Select(fighter => Live(fighter).ToResponse(names.Of(campaign.Id, fighter.Source?.EntryId, fighter.Name)))];
+        IReadOnlyList<FighterResponse> Fighters(SessionFight fight, IReadOnlyList<Fighter> fighters) =>
+        [
+            .. fighters.Select(fighter => (fight.IsEnded ? fighter : Live(fighter))
+                .ToResponse(names.Of(campaign.Id, fighter.Source?.EntryId, fighter.Name))),
+        ];
 
         Fighter Live(Fighter fighter) =>
             fighter.LiveNpcId is { } id

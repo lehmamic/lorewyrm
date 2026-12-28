@@ -83,6 +83,8 @@ public static class GraphQLServiceCollectionExtensions
                 descriptor.Field(statblock => statblock.CharacterId).ID("Character");
                 descriptor.Field(statblock => statblock.Choices).Description(
                     "What is picked for the choices of a compendium entry. Left out, the same entry keeps its picks and another stat block has none.");
+                descriptor.Field(statblock => statblock.DropsUnofferedChoices).Description(
+                    "Saves the picks that the entry still offers instead of refusing all of them because of one.");
             })
             .AddInputObjectType<NpcStatblockChoiceData>(descriptor => descriptor.Name("NpcStatblockChoiceInput"))
             .AddInputObjectType<CombatantData>(descriptor =>

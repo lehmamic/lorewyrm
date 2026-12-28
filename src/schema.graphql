@@ -1465,6 +1465,8 @@ type Fighter {
   entryId: String
   statblockId: ID
   npcId: ID
+  "What the stat block of an NPC without a character sheet says, whatever maximum the game master has set. Null for every other fighter."
+  statblockMaximumHitPoints: Int
   "The avatar of the character. Null without a character or without access to it."
   avatarImageId: String @cost(weight: "10")
   "The NPC the fighter is. Without a character sheet, its vitals are those of the fighter. Null for every other fighter, a deleted NPC and without access to it."
@@ -3325,6 +3327,8 @@ input NpcStatblockInput {
   characterId: ID
   "What is picked for the choices of a compendium entry. Left out, the same entry keeps its picks and another stat block has none."
   choices: [NpcStatblockChoiceInput!]
+  "Saves the picks that the entry still offers instead of refusing all of them because of one."
+  dropsUnofferedChoices: Boolean! = false
   entryId: String
 }
 

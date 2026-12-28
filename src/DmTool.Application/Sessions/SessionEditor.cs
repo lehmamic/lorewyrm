@@ -35,14 +35,15 @@ public sealed class SessionEditor(
         Func<Campaign, CancellationToken, Task> verify,
         Action<Session, Instant> change,
         CancellationToken cancellationToken) =>
-        EditAsync(id, policy, part, verify, change, _ => Task.CompletedTask, cancellationToken);
+        EditAsync(
+            id, policy, part, (_, campaign, token) => verify(campaign, token), change, _ => Task.CompletedTask, cancellationToken);
 
     // Settle runs once the session is saved, before the response is read.
     public Task<SessionResponse> EditAsync(
         SessionId id,
         IAuthorizationPolicy policy,
         SessionPart part,
-        Func<Campaign, CancellationToken, Task> verify,
+        Func<Session, Campaign, CancellationToken, Task> verify,
         Action<Session, Instant> change,
         Func<CancellationToken, Task> settle,
         CancellationToken cancellationToken) =>
@@ -51,7 +52,7 @@ public sealed class SessionEditor(
             async session =>
             {
                 var campaign = await access.AuthorizeEditAsync(session, policy, cancellationToken);
-                await verify(campaign, cancellationToken);
+                await verify(session, campaign, cancellationToken);
 
                 return campaign;
             },

@@ -68,6 +68,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<SessionEditor>();
         services.AddScoped<CurrentConditions>();
         services.AddScoped<NpcFightVitals>();
+        services.AddScoped<NpcFightMaximums>();
         services.AddScoped<SessionLogAccess>();
         services.AddScoped<SessionLogResponses>();
         services.AddScoped<SessionLogEditor>();

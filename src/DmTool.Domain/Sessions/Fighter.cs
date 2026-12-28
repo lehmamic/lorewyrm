@@ -33,6 +33,13 @@ public sealed record Fighter(
     // An NPC without a character sheet keeps hit points and conditions on its article.
     public ArticleId? LiveNpcId => CharacterId is null ? Source?.NpcId : null;
 
+    // What the game master set for the NPC, null while the stat block says it.
+    public int? OverriddenMaximumHitPoints { get; init; }
+
+    public int? ShownMaximumHitPoints => OverriddenMaximumHitPoints ?? MaximumHitPoints;
+
+    public int? StatblockMaximumHitPoints => LiveNpcId is null ? null : MaximumHitPoints;
+
     internal static Fighter Of(Contender contender, string groupKey, int number, int? initiative) =>
         new(
             FighterId.New(),
@@ -74,15 +81,27 @@ public sealed record Fighter(
 
     public Fighter Showing(NpcVitals vitals)
     {
-        var maximum = vitals.MaximumHitPoints ?? MaximumHitPoints;
+        var shown = this with { OverriddenMaximumHitPoints = vitals.MaximumHitPoints };
 
-        return this with
+        return shown with
         {
-            MaximumHitPoints = maximum,
-            Damage = Math.Min(vitals.Damage, maximum ?? MaxHitPoints),
+            Damage = Math.Min(vitals.Damage, shown.ShownMaximumHitPoints ?? MaxHitPoints),
             TemporaryHitPoints = vitals.TemporaryHitPoints,
             Conditions = vitals.Conditions,
         };
+    }
+
+    // What the fight itself holds of an NPC, null while nothing has happened to it.
+    public NpcVitals? ToVitals() =>
+        Damage > 0 || TemporaryHitPoints > 0 || Conditions.Count > 0
+            ? new NpcVitals(ShownMaximumHitPoints, Damage, TemporaryHitPoints, Conditions)
+            : null;
+
+    internal Fighter WithStatblockMaximum(int? maximum)
+    {
+        var changed = this with { MaximumHitPoints = maximum };
+
+        return changed with { Damage = Math.Min(Damage, changed.ShownMaximumHitPoints ?? MaxHitPoints) };
     }
 
     internal Fighter With(FighterState state)
@@ -110,7 +129,9 @@ public sealed record Fighter(
         return this with
         {
             Initiative = state.Initiative,
-            MaximumHitPoints = state.MaximumHitPoints,
+            MaximumHitPoints = LiveNpcId is null ? state.MaximumHitPoints : MaximumHitPoints,
+            OverriddenMaximumHitPoints =
+                LiveNpcId is null || state.MaximumHitPoints == MaximumHitPoints ? null : state.MaximumHitPoints,
             Damage = damage,
             TemporaryHitPoints = state.TemporaryHitPoints ?? TemporaryHitPoints,
             Conditions = [.. conditions],

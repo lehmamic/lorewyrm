@@ -40,7 +40,7 @@ public sealed record NpcVitals
 
         var temporary = saved.TemporaryHitPoints ?? shown.TemporaryHitPoints;
         var conditions = saved.Conditions ?? shown.Conditions;
-        var maximumChanged = saved.MaximumHitPoints != shown.MaximumHitPoints;
+        var maximumChanged = saved.MaximumHitPoints != shown.ShownMaximumHitPoints;
         var damageChanged = maximumChanged || damage != shown.Damage;
         var temporaryChanged = temporary != shown.TemporaryHitPoints;
         var conditionsChanged = !conditions.ToHashSet().SetEquals(shown.Conditions);

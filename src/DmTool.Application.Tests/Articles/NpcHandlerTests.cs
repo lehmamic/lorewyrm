@@ -302,6 +302,14 @@ public sealed class NpcHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task PicksThatAreNoLongerOfferedAreDroppedOnRequest()
+    {
+        var sent = Choosing(("gone", ["wings"]), ("knack", ["hide"])) with { DropsUnofferedChoices = true };
+
+        Assert.Equal("knack", Assert.Single((await ChooseAsync(sent)).Npc!.Statblock!.Choices).Choice);
+    }
+
+    [Fact]
     public async Task ChoicesAreKeptForTheSameEntryWithoutItsBookAndLapseWithAnotherStatblock()
     {
         await ChooseAsync(Choosing(("knack", ["hide"])));
@@ -411,7 +419,8 @@ public sealed class NpcHandlerTests : IAsyncLifetime
                 """));
 
         return await new SetNpcStatblockCommandHandler(
-                _context.Articles, _context.Scopes, _context.NpcReferencesWith(engine), _context.Policy, _context.Clock)
+                _context.Articles, _context.Scopes, _context.NpcReferencesWith(engine),
+                _context.NpcFightMaximums, _context.Policy, _context.Clock)
             .Handle(new SetNpcStatblockCommand(_npc.Id, statblock), Token);
     }
 
@@ -451,7 +460,7 @@ public sealed class NpcHandlerTests : IAsyncLifetime
     {
         var target = article ?? _npc;
         return await new UpdateArticleCommandHandler(
-                _context.Articles, _context.Scopes, _context.NpcReferences, _context.Policy, _context.Clock)
+                _context.Articles, _context.Scopes, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
             .Handle(
                 new UpdateArticleCommand(
                     target.Id, target.Name, target.Category, target.Status, null, null, parentId, references ?? [], null, npc),

@@ -300,7 +300,7 @@ public sealed class LinkTargetTests
 
     private async Task<ArticleResponse> UpdateNpcAsync(IReadOnlyList<string>? aliases) =>
         await new UpdateArticleCommandHandler(
-                _context.Articles, _context.Scopes, _context.NpcReferences, _context.Policy, _context.Clock)
+                _context.Articles, _context.Scopes, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
             .Handle(
                 new UpdateArticleCommand(
                     _npc.Id, _npc.Name, _npc.Category, _npc.Status, null, null, null, [], Aliases: aliases),

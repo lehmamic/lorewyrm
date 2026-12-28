@@ -1,5 +1,4 @@
 using DmTool.Domain.Articles;
-using DmTool.Domain.Sessions;
 using DmTool.Infrastructure.Persistence.Sessions;
 using MongoDB.Driver;
 
@@ -21,7 +20,7 @@ internal sealed class NpcVitalsMigration : ICollectionMigration
                 .Where(fight => fight.EndedAt == null)
                 .SelectMany(fight => fight.Fighters)
                 .Select(document => (session.CampaignId, Fighter: document.ToFighter())))
-            .Where(found => found.Fighter.LiveNpcId is not null && HasValues(found.Fighter))
+            .Where(found => found.Fighter.LiveNpcId is not null && found.Fighter.ToVitals() is not null)
             .DistinctBy(found => found.Fighter.LiveNpcId)
             .Select(found => (WriteModel<ArticleDocument>)new UpdateOneModel<ArticleDocument>(
                 filter.And(
@@ -30,7 +29,7 @@ internal sealed class NpcVitalsMigration : ICollectionMigration
                                             && article.CampaignId == found.CampaignId
                                             && article.Category == ArticleCategory.Person)),
                 Builders<ArticleDocument>.Update
-                    .Set(article => article.Vitals, VitalsOf(found.Fighter))
+                    .Set(article => article.Vitals, NpcVitalsDocument.From(found.Fighter.ToVitals()!))
                     .Inc(article => article.Version, 1)))
             .ToList();
 
@@ -40,11 +39,4 @@ internal sealed class NpcVitalsMigration : ICollectionMigration
                 .BulkWriteAsync(writes, cancellationToken: cancellationToken);
         }
     }
-
-    private static bool HasValues(Fighter fighter) =>
-        fighter.Damage > 0 || fighter.TemporaryHitPoints > 0 || fighter.Conditions.Count > 0;
-
-    private static NpcVitalsDocument VitalsOf(Fighter fighter) =>
-        NpcVitalsDocument.From(new NpcVitals(
-            fighter.MaximumHitPoints, fighter.Damage, fighter.TemporaryHitPoints, fighter.Conditions));
 }

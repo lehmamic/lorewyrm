@@ -20,7 +20,7 @@ public sealed class ChangeSessionFightCommandHandler(
             command.SessionId,
             policy,
             SessionParts.Fight(command.EncounterId),
-            async (campaign, token) =>
+            async (_, campaign, token) =>
             {
                 campaignId = campaign.Id;
                 var resolve = await conditions.LoadAsync(
@@ -36,7 +36,7 @@ public sealed class ChangeSessionFightCommandHandler(
             (session, now) =>
             {
                 var fight = session.Run.Value.FindFight(command.EncounterId);
-                before = fight is null ? [] : [.. fight.Fighters, .. fight.Removed];
+                before = fight is null ? [] : [.. fight.Known];
                 session.ChangeFight(
                     command.EncounterId, command.Round, command.ActiveFighterId, states, command.RemovedFighterIds ?? [], now);
             },

@@ -11,9 +11,11 @@ public sealed class NpcVitalsApiTests : IDisposable
         "id npc { statblock { entryId choices { choice options } } "
         + "vitals { maximumHitPoints damage temporaryHitPoints conditions { entryId level } } }";
 
-    private const string FightFields =
-        "session { run { fights { fighters { fighterId name maximumHitPoints initiativeBonus damage temporaryHitPoints "
-        + "conditions { entryId level } npc { id npc { vitals { damage } } } } } } }";
+    private const string FightFields = $"session {{ {RunFields} }}";
+
+    private const string RunFields =
+        "run { fights { fighters { fighterId name maximumHitPoints statblockMaximumHitPoints initiativeBonus damage temporaryHitPoints "
+        + "conditions { entryId level } npc { id npc { vitals { damage } } } } } }";
 
     private readonly DirectoryInfo _bundles = Directory.CreateTempSubdirectory("rule-plugins-");
 
@@ -114,6 +116,26 @@ public sealed class NpcVitalsApiTests : IDisposable
             [3, 3, 3, 5],
             next.Select(fighter => fighter.GetProperty("damage").GetInt32()).Order());
 
+        // Another pick changes the running fight, and its end keeps the values it had.
+        await ChangeVitalsAsync(gameMaster, vex, damage: 5, maximumHitPoints: 9);
+        await MutateAsync(gameMaster, "setNpcStatblock", "article { id }", new
+        {
+            id = vex,
+            statblock = new
+            {
+                entryId = MossWarden,
+                choices = new[] { new { choice = "gone", options = new[] { "stout-heart" } } },
+                dropsUnofferedChoices = true,
+            },
+        });
+        await MutateAsync(gameMaster, "endSessionFight", FightFields, new { id = sessionId, encounterId });
+        await ChangeVitalsAsync(gameMaster, vex, damage: 0);
+        var ended = await gameMaster.GraphQLAsync(
+            $"query($id: ID!) {{ session: node(id: $id) {{ ... on Session {{ {RunFields} }} }} }}", new { id = sessionId });
+        var kept = Fighters(ended.GetProperty("data")).Single(fighter => fighter.GetProperty("name").GetString() == "Vex");
+        Assert.Equal((9, 5), Vitals(kept));
+        Assert.Equal(5, kept.GetProperty("statblockMaximumHitPoints").GetInt32());
+
         await MutateAsync(gameMaster, "setArticleRelease", "article { isReleased }", new { id = vex, isReleased = true });
         var seen = (await ReadAsync(player, vex)).GetProperty("npc");
         Assert.Equal(JsonValueKind.Null, seen.GetProperty("statblock").ValueKind);
@@ -166,10 +188,11 @@ public sealed class NpcVitalsApiTests : IDisposable
         await MutateAsync(player, "acceptInvitation", "invitation { campaignId }", new { token });
     }
 
-    private static Task<JsonElement> ChangeVitalsAsync(HttpClient client, string id, int damage) =>
+    private static Task<JsonElement> ChangeVitalsAsync(HttpClient client, string id, int damage, int? maximumHitPoints = null) =>
         MutateAsync(client, "changeNpcVitals", "article { id }", new
         {
             id,
+            maximumHitPoints,
             damage,
             temporaryHitPoints = 0,
             conditions = Array.Empty<object>(),

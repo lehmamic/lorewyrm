@@ -7,4 +7,5 @@ public sealed record NpcStatblockData(
     string? EntryId = null,
     StatblockId? StatblockId = null,
     CharacterId? CharacterId = null,
-    IReadOnlyList<NpcStatblockChoiceData>? Choices = null);
+    IReadOnlyList<NpcStatblockChoiceData>? Choices = null,
+    bool DropsUnofferedChoices = false);

@@ -6,11 +6,11 @@ using DmTool.Domain.Sessions;
 
 namespace DmTool.Application.Sessions;
 
-// Older clients save hit points and conditions of an NPC with the fight. They belong to its article.
 public sealed class NpcFightVitals(IArticleRepository articles)
 {
     public const int MaxRetries = 3;
 
+    // Older clients save hit points and conditions of an NPC with the fight. They belong to its article.
     internal async Task WriteAsync(
         CampaignId campaignId,
         IReadOnlyList<Fighter> before,
@@ -27,12 +27,47 @@ public sealed class NpcFightVitals(IArticleRepository articles)
         }
     }
 
-    private async Task WriteAsync(
+    internal async Task<IReadOnlyDictionary<ArticleId, NpcVitals>> LoadAsync(
+        CampaignId campaignId, SessionFight? fight, CancellationToken cancellationToken) =>
+        fight?.LiveNpcIds is { Count: > 0 } ids
+            ? (await articles.ListByIdsAsync(ids, cancellationToken))
+                .Where(npc => npc.IsNpcOf(campaignId) && npc.Vitals is not null)
+                .ToDictionary(npc => npc.Id, npc => npc.Vitals!.Value.Value)
+            : new Dictionary<ArticleId, NpcVitals>();
+
+    // A fight that ended before articles had vitals holds the only values of its NPCs.
+    internal async Task TakeOverAsync(CampaignId campaignId, SessionFight reopened, CancellationToken cancellationToken)
+    {
+        foreach (var fighter in reopened.Known)
+        {
+            if (fighter.LiveNpcId is { } npcId && fighter.ToVitals() is { } own)
+            {
+                await ChangeAsync(campaignId, npcId, current => current is null ? own : null, cancellationToken);
+            }
+        }
+    }
+
+    private Task WriteAsync(
         CampaignId campaignId,
         ArticleId npcId,
         Fighter fighter,
         FighterState saved,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken) =>
+        ChangeAsync(
+            campaignId,
+            npcId,
+            current =>
+            {
+                var shown = current is null ? fighter : fighter.Showing(current);
+                var vitals = current ?? new NpcVitals(
+                    fighter.OverriddenMaximumHitPoints, shown.Damage, shown.TemporaryHitPoints, shown.Conditions);
+
+                return vitals.After(shown, saved);
+            },
+            cancellationToken);
+
+    private async Task ChangeAsync(
+        CampaignId campaignId, ArticleId npcId, Func<NpcVitals?, NpcVitals?> change, CancellationToken cancellationToken)
     {
         for (var attempt = 0; ; attempt++)
         {
@@ -41,10 +76,7 @@ public sealed class NpcFightVitals(IArticleRepository articles)
                 return;
             }
 
-            var current = npc.Vitals?.Value;
-            var shown = current is null ? fighter : fighter.Showing(current);
-            var vitals = current ?? new NpcVitals(null, shown.Damage, shown.TemporaryHitPoints, shown.Conditions);
-            if (vitals.After(shown, saved) is not { } changed)
+            if (change(npc.Vitals?.Value) is not { } changed)
             {
                 return;
             }

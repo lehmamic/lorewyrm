@@ -248,7 +248,7 @@ public sealed class ArticleVisibilityTests
 
         async Task<ArticleResponse> SaveAsync(IReadOnlyList<ArticleReferenceData> references) =>
             await new UpdateArticleCommandHandler(
-                    _context.Articles, _context.Scopes, _context.NpcReferences, _context.Policy, _context.Clock)
+                    _context.Articles, _context.Scopes, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
                 .Handle(
                     new UpdateArticleCommand(npc.Id, npc.Name, npc.Category, null, null, null, null, references), Token);
     }

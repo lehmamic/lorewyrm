@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Exceptions;
+using DmTool.Application.Sessions;
 using DmTool.Domain.Articles;
 using Mediator;
 using NodaTime;
@@ -11,6 +12,7 @@ public sealed class UpdateArticleCommandHandler(
     IArticleRepository articles,
     ArticleScopes scopes,
     NpcReferences npcReferences,
+    NpcFightMaximums fightMaximums,
     IAuthorizationPolicy policy,
     IClock clock)
     : ICommandHandler<UpdateArticleCommand, ArticleResponse>
@@ -25,6 +27,7 @@ public sealed class UpdateArticleCommandHandler(
         for (var attempt = 0; ; attempt++)
         {
             var grant = await scopes.AuthorizeAsync(article.Scope, ArticleAccessLevel.Edit, policy, cancellationToken);
+            var before = article.Npc?.Statblock?.Value;
             await ApplyAsync(article, grant, command, cancellationToken);
 
             try
@@ -43,6 +46,8 @@ public sealed class UpdateArticleCommandHandler(
 
                 continue;
             }
+
+            await fightMaximums.RefreshAsync(article, before);
 
             return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
         }

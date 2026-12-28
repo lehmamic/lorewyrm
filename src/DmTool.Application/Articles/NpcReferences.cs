@@ -54,7 +54,7 @@ public sealed class NpcReferences(
                 throw new InvalidInputException("Only the compendium entry of a stat block has choices.");
 
             case { EntryId: { } entryId, StatblockId: null, CharacterId: null }:
-                return await ResolveEntryAsync(campaign, current, entryId, sent.Choices, cancellationToken);
+                return await ResolveEntryAsync(campaign, current, entryId, sent, cancellationToken);
 
             case { EntryId: null, StatblockId: { } statblockId, CharacterId: null }:
                 return current?.StatblockId == statblockId
@@ -79,12 +79,12 @@ public sealed class NpcReferences(
         Campaign campaign,
         NpcStatblock? current,
         string entryId,
-        IReadOnlyList<NpcStatblockChoiceData>? choices,
+        NpcStatblockData data,
         CancellationToken cancellationToken)
     {
-        NpcStatblockPick[]? sent = choices is null
+        NpcStatblockPick[]? sent = data.Choices is null
             ? null
-            : [.. choices.Select(choice => new NpcStatblockPick(choice.Choice, choice.Options))];
+            : [.. data.Choices.Select(choice => new NpcStatblockPick(choice.Choice, choice.Options))];
 
         if (current?.EntryId is { } kept)
         {
@@ -96,15 +96,15 @@ public sealed class NpcReferences(
                     return (NpcStatblock.OfEntry(renamed.Resolve(kept), sent ?? current.Choices), true);
                 }
 
-                return (await ChooseAsync(campaign, entryId, sent, cancellationToken), true);
+                return (await ChooseAsync(campaign, entryId, sent, data.DropsUnofferedChoices, cancellationToken), true);
             }
         }
 
-        return (await ChooseAsync(campaign, entryId, sent ?? [], cancellationToken), false);
+        return (await ChooseAsync(campaign, entryId, sent ?? [], data.DropsUnofferedChoices, cancellationToken), false);
     }
 
     private async Task<NpcStatblock> ChooseAsync(
-        Campaign campaign, string entryId, NpcStatblockPick[] sent, CancellationToken cancellationToken)
+        Campaign campaign, string entryId, NpcStatblockPick[] sent, bool dropsUnoffered, CancellationToken cancellationToken)
     {
         var ruleSet = await rules.RequireAsync(campaign, cancellationToken);
         var entry = await resolver.LoadEntryAsync(campaign, ruleSet, entryId, cancellationToken);
@@ -117,8 +117,8 @@ public sealed class NpcReferences(
         var reading = await resolver.ReadingOfAsync(campaign, entry, cancellationToken);
         var settled = await ruleSet.SettleChoicesAsync(reading, sent, "en", cancellationToken);
 
-        return settled.Choices.SequenceEqual(sent)
-            ? statblock
+        return dropsUnoffered || settled.Choices.SequenceEqual(sent)
+            ? NpcStatblock.OfEntry(entry.Id, settled.Choices)
             : throw new InvalidInputException($"The choices do not fit {entry.Id}. {Describe(settled.Offered)}");
     }
 

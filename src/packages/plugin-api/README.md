@@ -682,6 +682,22 @@ show values of the rules in between:
   something else, is in the header or exists twice.
 - The print does not change: it shows no further names.
 
+## Choices of a text step
+
+A step of the kind `text` can ask choices besides its fields, declared with `choices` or returned by the hook `options`. The app shows
+them above the fields, in the creation and in its summary. Fields are always optional, so what the player must say is a choice without
+`optional`, which `validateStep` reports while it is missing. API `1.41` shows them, so name it in `manifest.json`.
+
+```json
+{
+  "id": "person",
+  "kind": "text",
+  "label": { "en": "About you" },
+  "choices": [{ "id": "tide", "type": "pick", "count": 1, "label": { "en": "Birth tide" }, "options": [{ "id": "ebb" }, { "id": "flood" }] }],
+  "fields": [{ "id": "eyes", "label": { "en": "Eye colour" } }]
+}
+```
+
 ## Notes in groups
 
 Since API `1.34` a player can split the notes of a character by topic. The plugin says which groups there are and what they are called: every group
@@ -958,6 +974,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.40.x` describes API `1.40`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.41.x` describes API `1.41`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

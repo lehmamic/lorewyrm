@@ -514,7 +514,7 @@ export function assignedNpcFixture(npcId: string, name: string, sourceId: string
 type AssignedNpcFixture = ReturnType<typeof assignedNpcFixture>;
 
 export function articleFixture(overrides: Partial<Record<string, unknown>> = {}) {
-  return {
+  const article = {
     __typename: 'Article',
     id: 'article-1',
     name: 'Port Lantern',
@@ -533,7 +533,15 @@ export function articleFixture(overrides: Partial<Record<string, unknown>> = {})
     transitions: [] as TransitionFixture[],
     appearsIn: null as Record<string, unknown> | null,
     assignedNpcs: [] as AssignedNpcFixture[],
+    playedAt: null as string | null,
     ...overrides,
+  };
+  // Like the API: only the game master learns whether a plot or a scene of a campaign was played.
+  const isTracked = article.isCampaignArticle && article.viewerCanEdit && ['PLOT', 'SCENE'].includes(article.category);
+
+  return {
+    ...article,
+    isPlayed: 'isPlayed' in overrides ? (overrides.isPlayed as boolean | null) : isTracked ? false : null,
   };
 }
 
@@ -565,6 +573,8 @@ function articleSummary(article: ArticleFixture) {
     status: article.status,
     summary: article.summary,
     isCampaignArticle: article.isCampaignArticle,
+    isPlayed: article.isPlayed,
+    playedAt: article.playedAt,
   };
 }
 

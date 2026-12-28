@@ -12,6 +12,8 @@ reload, and start the session log.
 - `scene-npcs` shows the NPCs of the running scene and adds one, for this session only or for good.
 - `log-draft` fills a new log with the scenes and the live notes.
 - `fight-run` rolls initiative, starts rounds and records damage.
+- `fight-temporary` gives, changes and removes temporary hit points of a monster and of a character. A lower value is
+  taken only on request, and the character keeps its value on the sheet.
 - `fight-conditions` switches conditions of a monster and of a character, with levels and descriptions.
 - `fight-persist` restores the running fight after a reload.
 - `fight-line-up` chooses who takes part before the fight starts, without a change to the encounter.
@@ -202,6 +204,50 @@ text listitem "Wax Guard 1" /9\s*\/\s*13/
 shot fight
 ```
 
+- **Temporary hit points of a monster.** A lower value asks first. Damage uses the temporary points up before it counts,
+  healing gives none back. The first guard ends at 9 again.
+
+```steps gm
+fill spinbutton "Damage or healing for Wax Guard 1" "5"
+click button "Set temporary hit points of Wax Guard 1"
+text listitem "Wax Guard 1" "+5 temporary"
+fill spinbutton "Damage or healing for Wax Guard 1" "3"
+click button "Set temporary hit points of Wax Guard 1"
+see group "Temporary hit points of Wax Guard 1"
+focused button "Use 5 for Wax Guard 1"
+shot fight-temporary-choice
+click button "Use 3 for Wax Guard 1"
+gone group "Temporary hit points of Wax Guard 1"
+focused spinbutton "Damage or healing for Wax Guard 1"
+text listitem "Wax Guard 1" "+3 temporary"
+settle
+reload
+text listitem "Wax Guard 1" "+3 temporary"
+axe listitem "Wax Guard 1"
+shot fight-temporary
+size 390 844
+unscrolled list "Order of initiative"
+shot fight-temporary-phone
+size 1440 900
+fill spinbutton "Damage or healing for Wax Guard 1" "4"
+click button "Damage Wax Guard 1"
+text listitem "Wax Guard 1" /8\s*\/\s*13/
+gone button "Remove the temporary hit points of Wax Guard 1"
+fill spinbutton "Damage or healing for Wax Guard 1" "2"
+click button "Set temporary hit points of Wax Guard 1"
+fill spinbutton "Damage or healing for Wax Guard 1" "1"
+click button "Heal Wax Guard 1"
+text listitem "Wax Guard 1" /9\s*\/\s*13/
+text listitem "Wax Guard 1" "+2 temporary"
+click button "Remove the temporary hit points of Wax Guard 1"
+gone button "Remove the temporary hit points of Wax Guard 1"
+focused spinbutton "Damage or healing for Wax Guard 1"
+settle
+reload
+text listitem "Wax Guard 1" /9\s*\/\s*13/
+gone button "Remove the temporary hit points of Wax Guard 1"
+```
+
 - **A character in the fight.** A character created after the fight started joins it. What changes in the tracker is on its sheet. It is deleted
   again, so that the campaign has no characters for the journeys after this one.
 
@@ -230,9 +276,17 @@ press "Escape"
 see in list "Conditions of Nils Tallow" button "Details of Prone"
 see in list "Conditions of Nils Tallow" button "Details of Exhaustion 1"
 see in listitem "Wax Guard 2" button "Add a condition"
+fill spinbutton "Damage or healing for Nils Tallow" "5"
+click button "Set temporary hit points of Nils Tallow"
+text list "Fighters of Nils Tallow" "+5 temporary"
 settle
 goto /characters/<nils>
 see h1 "Nils Tallow"
+text region "Hit Points" "+5 temporary"
+fill spinbutton "Amount" "3"
+click button "Set temporary"
+click button ="Use 3"
+text region "Hit Points" "+3 temporary"
 see button "Details of Prone"
 see button "Details of Exhaustion 1"
 click button "Change conditions"
@@ -249,6 +303,10 @@ click link "Run session"
 click tab "Initiative"
 see in list "Conditions of Nils Tallow" button "Details of Exhaustion 1"
 gone in list "Conditions of Nils Tallow" button "Details of Prone"
+text list "Fighters of Nils Tallow" "+3 temporary"
+shot fight-temporary-character
+click button "Remove the temporary hit points of Nils Tallow"
+gone button "Remove the temporary hit points of Nils Tallow"
 click button "Take Nils Tallow out of the fight"
 see button "Bring Nils Tallow back"
 settle
@@ -477,7 +535,7 @@ answer "\"errors\": null"
 ## Gotchas
 
 - `Tallow` stays an NPC of `The cellar door` after this journey.
-- Not driven: stepping back, an improvised note on the path, healing and reopening a fight.
+- Not driven: stepping back, an improvised note on the path and reopening a fight.
 - The editors of the notes and of the log are no input fields: check them with `text`, not `value`.
 - The difficulty says `Not rated` because no finished character belongs to the campaign. That is no error.
 - All fighters of one group share an initiative, so with one group every `Next turn` starts a new round.

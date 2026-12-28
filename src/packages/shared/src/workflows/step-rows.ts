@@ -14,7 +14,11 @@ export type StepRow = {
   choices: readonly ShownChoice[];
   // Choices of the feature that another step asks.
   elsewhere: readonly OfferedChoice[];
+  // Fixed entries of the feature that another step lists.
+  grants?: readonly StepGrant[];
 };
+
+export type StepGrant = { step: WorkflowStep; name: string };
 
 export type StepRows = {
   rows: StepRow[];
@@ -53,12 +57,22 @@ export function stepRows(content: StepContent): StepRows {
   const elsewhere = offered.filter((open) => open.step.id !== step.id && !asked.has(open.key));
   const elsewhereOf = (featureId: string) => elsewhere.filter((open) => featureOf(open, known, find) === featureId);
   const direct = new Set(character.entries.map(({ id }) => canonical(id)));
+  const grantsOf = (featureId: string): StepGrant[] =>
+    fixed.flatMap(({ from, type, label }) => {
+      const isListedHere = step.kind === 'choices' && picked.has(type);
+      const isOfFeature = from.some((id) => canonical(id) === featureId);
+      const there = offered.find(
+        (open) => open.step.kind === 'choices' && open.step.id !== step.id && typesOf(open.choice).includes(type),
+      );
+      return isOfFeature && !isListedHere && there ? [{ step: there.step, name: label }] : [];
+    });
   const rowOf = (featureId: string, own: readonly ShownChoice[]): StepRow => ({
     id: featureId,
     featureId,
     ...(step.kind === 'choices' && direct.has(featureId) && { isSource: true }),
     choices: own,
     elsewhere: elsewhereOf(featureId),
+    grants: grantsOf(featureId),
   });
 
   const ofFeature = new Map<string, ShownChoice[]>();

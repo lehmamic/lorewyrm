@@ -118,7 +118,7 @@ function ChoiceRow({ row, openCount, chosen, origin, missing, shownBelow, contex
             title={name}
             shownBelow={shownBelow}
           />
-          <StepLinks choices={row.elsewhere} openStep={openStep} />
+          <StepLinks choices={row.elsewhere} grants={row.grants} openStep={openStep} />
         </RowBody>
       </AccordionContent>
     </RowCard>

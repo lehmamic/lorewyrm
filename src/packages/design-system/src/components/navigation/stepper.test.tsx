@@ -46,6 +46,26 @@ describe('Stepper', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('lets every other step be clicked when the reader may jump', async () => {
+    const onStepClick = vi.fn();
+    render(<Stepper label="Create campaign" steps={steps} onStepClick={onStepClick} canJump />);
+
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+    await userEvent.click(screen.getByRole('button', { name: /Party/ }));
+
+    expect(onStepClick).toHaveBeenCalledWith('party');
+  });
+
+  it('shows the number of open points and names it by the state', async () => {
+    const counted = { id: 'party', label: 'Party', state: StepState.Upcoming, count: 3, stateLabel: '3 open' };
+    const { container } = render(
+      <Stepper label="Create campaign" steps={[...steps.slice(0, 2), counted]} onStepClick={() => {}} canJump />,
+    );
+
+    expect(screen.getByRole('button', { name: /^3?\s*Party\s*3 open$/ })).toHaveTextContent('3');
+    await expectNoAxeViolations(container);
+  });
+
   it('has no buttons without onStepClick', () => {
     render(<Stepper label="Create campaign" steps={steps} />);
 

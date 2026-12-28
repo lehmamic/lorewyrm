@@ -39,6 +39,13 @@
       "name": { "en": "Night Pollen", "de": "Nachtpollen" },
       "sources": [{ "source": "orchard-almanac" }],
       "data": { "crafts": ["grafter"], "season": "autumn", "ring": 3 }
+    },
+    {
+      "id": "glass-orchard:weather-sign:ringed-moon",
+      "type": "weather-sign",
+      "schemaVersion": 1,
+      "name": { "en": "Ringed Moon", "de": "Hofmond" },
+      "sources": [{ "source": "orchard-almanac" }]
     }
   ]
 }

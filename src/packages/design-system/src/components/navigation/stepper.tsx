@@ -2,6 +2,8 @@ import { Check, TriangleAlert } from 'lucide-react';
 import { VisuallyHidden } from 'radix-ui';
 import type { ReactNode } from 'react';
 
+import { Badge } from '../core/badge';
+import { Tone } from '../core/tone';
 import { StepState } from './step-state';
 import { StepBox, StepButton, StepLabel, StepNumber, StepperItem, StepperList } from './stepper.styled';
 
@@ -10,6 +12,8 @@ export type StepperStep = {
   label: ReactNode;
   state: StepState;
   stateLabel?: string;
+  // Shown as a pill, the state label says what it counts.
+  count?: number;
 };
 
 const reachedStates: readonly StepState[] = [StepState.Done, StepState.Incomplete];
@@ -18,9 +22,10 @@ type StepperProps = {
   steps: StepperStep[];
   label: string;
   onStepClick?: (id: string) => void;
+  canJump?: boolean;
 };
 
-export function Stepper({ steps, label, onStepClick }: StepperProps) {
+export function Stepper({ steps, label, onStepClick, canJump = false }: StepperProps) {
   return (
     <StepperList aria-label={label}>
       {steps.map((step, index) => {
@@ -36,11 +41,17 @@ export function Stepper({ steps, label, onStepClick }: StepperProps) {
               )}
             </StepNumber>
             <StepLabel $state={step.state}>{step.label}</StepLabel>
+            {step.count !== undefined && step.count > 0 && (
+              <Badge tone={step.state === StepState.Incomplete ? Tone.Warning : Tone.Neutral} aria-hidden>
+                {step.count}
+              </Badge>
+            )}
             {step.stateLabel && <VisuallyHidden.Root>{step.stateLabel}</VisuallyHidden.Root>}
           </>
         );
 
-        const isClickable = reachedStates.includes(step.state) && onStepClick;
+        const isReachable = canJump ? step.state !== StepState.Current : reachedStates.includes(step.state);
+        const isClickable = isReachable && onStepClick;
 
         return (
           <StepperItem key={step.id} aria-current={step.state === StepState.Current ? 'step' : undefined}>

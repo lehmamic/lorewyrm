@@ -19,7 +19,7 @@ export function useTargetKindLabel(): (target: LinkTarget) => string {
         case LinkKind.Statblock:
           return t`Stat block`;
         case LinkKind.Compendium:
-          return typeLabel(target.category ?? '');
+          return typeLabel(target.category ?? '', target.typeDefinition ?? null);
         default:
           return isNpc(target) ? t`NPC` : categoryLabel(target.category ?? '');
       }

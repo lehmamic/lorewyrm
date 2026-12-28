@@ -829,7 +829,8 @@ describe('Level-up', () => {
     expect(screen.getByText(/^Rolled: \d+$/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Next' }));
 
-    const gains = await screen.findByRole('region', { name: 'What you gain' });
+    expect(await screen.findByRole('heading', { name: 'What you gain' })).toBeInTheDocument();
+    const gains = screen.getByRole('group', { name: 'Features and choices' });
     expect(gains).toHaveTextContent('Fighter');
     await expectNoAxeViolations(container);
     await waitFor(

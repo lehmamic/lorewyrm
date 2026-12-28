@@ -1,10 +1,13 @@
+using System.Collections.ObjectModel;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Exceptions;
 using DmTool.Application.Migrations;
+using DmTool.Application.RulePlugins;
 using DmTool.Application.RuleSystems;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Migrations;
+using DmTool.Domain.RuleSystems;
 using NodaTime;
 
 namespace DmTool.Application.Compendium;
@@ -14,11 +17,33 @@ public sealed class ContentPackRetirements(
     IBookContentRepository books,
     IContentPackRepository packs,
     RuleSystemDirectory ruleSystems,
+    RulePluginSelection plugins,
     ContentPackWriteLock writeLock,
     ContentPackImporter importer,
     MigrationRuns migrationRuns,
     IClock clock)
 {
+    internal async Task<IReadOnlyList<ContentPackResponse>> DescribeAsync(
+        IReadOnlyList<ContentPack> described, string locale, CancellationToken cancellationToken)
+    {
+        var systems = await ruleSystems.LoadAsync(cancellationToken);
+        var counts = await compendium.CountByPackAndTypeAsync(cancellationToken);
+        var definitions = new Dictionary<RuleSystemId, EntryTypeDefinitions>();
+        foreach (var systemId in described.Select(pack => pack.SystemId).Distinct())
+        {
+            definitions[systemId] = EntryTypeDefinitions.Of(await plugins.ResolveAsync(systemId, null, cancellationToken));
+        }
+
+        return
+        [
+            .. described.Select(pack => ContentPackResponse.From(
+                pack,
+                systems,
+                locale,
+                definitions[pack.SystemId].Describe(counts.GetValueOrDefault(pack.Id) ?? ReadOnlyDictionary<string, int>.Empty))),
+        ];
+    }
+
     internal async Task<ContentPackRetirementResponse?> PreviewAsync(string id, CancellationToken cancellationToken)
     {
         if (await FindAsync(id, cancellationToken) is not { Origin: not PackOrigin.Plugin } pack)
@@ -99,7 +124,7 @@ public sealed class ContentPackRetirements(
     private async Task<ContentPackResponse> SaveAsync(ContentPack pack, string locale, CancellationToken cancellationToken)
     {
         await packs.SaveAsync(pack, cancellationToken);
-        return ContentPackResponse.From(pack, await ruleSystems.LoadAsync(cancellationToken), locale);
+        return (await DescribeAsync([pack], locale, cancellationToken))[0];
     }
 
     private async Task<ContentPack> LoadAsync(string id, CancellationToken cancellationToken) =>

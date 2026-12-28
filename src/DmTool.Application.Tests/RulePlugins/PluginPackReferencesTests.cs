@@ -547,6 +547,16 @@ public sealed class PluginPackReferencesTests
                 $"{Section("body", NotesField("a", "notes.debtors"))},{Section("more", NotesField("b", "notes.debtors"))}",
                 ""));
 
+    [Fact]
+    public void NamesAnEntryTypeThatIsDeclaredTwiceAndOneWhoseIconIsNoPathData() =>
+        Assert.Equal(
+            ["entry type 'spell' is declared twice", "entry type 'path' has an icon that is no valid SVG path data"],
+            ErrorsOf(
+                """
+                {"entryTypes":[{"type":"spell"},{"type":"spell","icon":{"name":"flame"}},
+                {"type":"path","icon":{"path":"not a path"}},{"type":"craft","icon":{"path":"M4 4l16 16"}}]}
+                """));
+
     private static string NotesField(string id, string bind) =>
         $$"""{"label":{"en":"Notes"},"id":"{{id}}","widget":"notes","bind":"{{bind}}"}""";
 

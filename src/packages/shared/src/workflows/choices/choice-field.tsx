@@ -17,7 +17,7 @@ import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
-import { fixedOwned } from '../fixed-owned';
+import { fixedOwned, isShownBelow } from '../fixed-owned';
 import { useMeasuredState } from '../measured-state';
 import { originOfChoice } from '../origin-of-choice';
 import { OwnedList } from '../owned-list';
@@ -116,7 +116,11 @@ export function ChoiceField({
       )}
       {error && <ChoiceError id={errorId}>{error}</ChoiceError>}
       {choice.type !== 'pick' && choice.type !== 'table' && (
-        <OwnedList owned={owned.filter(({ id }) => !props.shownBelow?.has(id))} pack={props.pack} sheet={props.sheet} />
+        <OwnedList
+          owned={owned.filter((one) => !isShownBelow(one, props.shownBelow))}
+          pack={props.pack}
+          sheet={props.sheet}
+        />
       )}
       <SuggestionButtons
         items={[

@@ -28,6 +28,11 @@ function originOfFixed(
   return origin ? { origin, originEntryId: root ? granted.root : undefined } : null;
 }
 
+// A plugin may give what it only informs about an id of its own, then the name says that it is the same.
+export function isShownBelow({ id, label }: OwnedOption, shownBelow: ReadonlySet<string> | undefined): boolean {
+  return shownBelow !== undefined && (shownBelow.has(id) || shownBelow.has(label));
+}
+
 export function fixedOwned(
   choice: Choice,
   character: CharacterDraft,

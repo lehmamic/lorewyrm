@@ -11,6 +11,7 @@ import { useRuleEntryImage } from '../../rule-engine/rule-entries/use-rule-entry
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
+import { isShownBelow } from '../fixed-owned';
 import { OfferState } from '../offer-state';
 import { grantedIds, optionContents } from '../option-contents';
 import { OptionPicker } from '../option-picker';
@@ -123,7 +124,7 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
     <>
       {status !== OfferStatus.Loading && (
         <OwnedList
-          owned={owned.filter(({ id }) => !shownBelow?.has(id) && !listed.some((o) => o.id === id))}
+          owned={owned.filter((one) => !isShownBelow(one, shownBelow) && !listed.some(({ id }) => id === one.id))}
           pack={pack}
           sheet={sheet}
         />

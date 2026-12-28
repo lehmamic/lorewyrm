@@ -329,6 +329,15 @@ describe('the blocks of a step', () => {
     expect(screen.queryByRole('list', { name: 'Already yours' })).not.toBeInTheDocument();
   });
 
+  it('does not repeat below what the plugin lists under an id of its own', async () => {
+    const owned = [{ id: 'owned:hum', label: 'Hum', origin: 'Class Keeper' }];
+    const { row } = setUp({ states: () => ({ [`${keeper}#tunes`]: { owned } }) });
+    await row(/^Voice/);
+
+    expect(screen.getByRole('list', { name: 'You also get' })).toHaveTextContent('Hum');
+    expect(screen.queryByRole('list', { name: 'Already yours' })).not.toBeInTheDocument();
+  });
+
   it('shows no rule of a feature from a locked book', async () => {
     const { row } = setUp({ locked: voice });
 

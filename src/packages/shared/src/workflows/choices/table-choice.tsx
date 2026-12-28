@@ -12,6 +12,7 @@ import { useLocalize } from '../../rule-engine/use-localize';
 import { useDice } from '../dice-context';
 import { OptionPicker } from '../option-picker';
 import { lockedReasonOf, optionView } from '../option-view';
+import { isShownBelow } from '../fixed-owned';
 import { OwnedList } from '../owned-list';
 import { useKeptPicks } from '../step-inputs';
 import { findRow, type TableRow } from '../table-row';
@@ -101,7 +102,7 @@ export function TableChoice(props: ChoiceProps<'table'>) {
         <ChoiceHint role="status">{statusText()}</ChoiceHint>
       </ChoiceActions>
       <OwnedList
-        owned={owned.filter(({ id }) => !shownBelow?.has(id) && !listed.some((o) => o.id === id))}
+        owned={owned.filter((one) => !isShownBelow(one, shownBelow) && !listed.some(({ id }) => id === one.id))}
         pack={pack}
         sheet={sheet}
       />

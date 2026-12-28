@@ -17,7 +17,7 @@ export function ChoicesStep(props: StepProps) {
   const find = useFindEntry(pack);
   const choices = choicesOfStep(workflow, step, options, state.character, find);
   const { rows, loose, below, startsLoose: isLooseFirst } = useStepRows(props, choices, null);
-  const shownBelow = new Set(below.map(({ id }) => id));
+  const shownBelow = new Set(below.flatMap(({ id, label }) => [id, label]));
 
   const names = props.fallen?.join(', ');
   const fallenNotice = names && <Alert tone={Tone.Info} role="status" title={t`No longer yours: ${names}`} />;

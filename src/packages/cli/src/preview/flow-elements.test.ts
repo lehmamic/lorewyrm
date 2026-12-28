@@ -13,7 +13,8 @@ function node(role: string, name: string, ...children: AxNode[]): AxNode {
 const field = (hint: string) => node('group', 'Songs', node('paragraph', '', node('StaticText', hint)));
 
 describe('a choice named with from', () => {
-  const joined = field('Choose 3: 2 from Warden, 1 from Calling: Seer');
+  const texts = ['Choose 3:', '2 from', 'Warden', ',', '1 from', 'Calling', ': Seer'];
+  const joined = node('group', 'Songs', node('paragraph', '', ...texts.map((text) => node('StaticText', text))));
   const german = field('Wähle 2: 1 von Wache, 1 von Gabe');
   const other = field('From Tinker');
   const page = node('main', '', joined, german, other);

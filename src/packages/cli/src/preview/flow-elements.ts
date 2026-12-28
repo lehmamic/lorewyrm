@@ -31,7 +31,8 @@ export function mainOf(tree: AxNode): AxNode {
 
 export function originsOf(group: AxNode): string[] {
   for (const child of group.children.filter(({ role }) => role === 'paragraph')) {
-    const text = textOf(child);
+    // The names are links, so the parts of the sentence are nodes of their own.
+    const text = textOf(child).replaceAll(/ (?=[:,])/g, '');
     const word = from.find((candidate) => text.startsWith(`${candidate} `));
     if (word) {
       return [text.slice(word.length + 1)];

@@ -100,6 +100,9 @@ refused "Your role in this campaign does not allow" graphql mutation { changeCam
 ```steps player
 goto /campaigns/<delta>/characters
 click button "Create character"
+see h2 ="Name"
+fill textbox "What is your character called?" "Isa Reed"
+click button "Next"
 see h2 "Crew"
 click radio "Pole crew"
 click button "Next"
@@ -136,14 +139,13 @@ checked switch "Allow rare tongues"
 
 ```steps player
 goto /campaigns/<delta>/characters
-click link /^Continue Unnamed character/
+click link /^Continue Isa Reed/
 see h2 "Tongues"
 click checkbox /^Marsh cant/
 click checkbox /^Heron call/
 checked checkbox /^Heron call/
 click button "Next"
 see h2 "Review"
-fill textbox "Character name" "Isa Reed"
 click button "Finish"
 see h1 "Isa Reed"
 text region "Tongues" "Heron call"

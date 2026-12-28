@@ -238,8 +238,10 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
     character &&
     saveFile(`${character.id}.json`, `${JSON.stringify(outputOf(played, playedValues.current), null, 2)}\n`);
 
-  const label = loaded?.bundle.pack.workflows?.find(({ id }) => id === openWorkflow)?.label;
-  const workflowName = label && (label[locale] ?? label.en);
+  const shownWorkflow = loaded?.bundle.pack.workflows?.find(({ id }) => id === openWorkflow);
+  const workflowName = shownWorkflow && (shownWorkflow.label[locale] ?? shownWorkflow.label.en);
+  // A creation is titled by the name of the character, in the head of the runner.
+  const isCreation = shownWorkflow?.kind === 'create' && Boolean(played);
 
   const content = () => {
     if (!loaded) {
@@ -320,7 +322,7 @@ export function PreviewScreen({ createPluginHost }: { createPluginHost: CreatePl
       >
         <AppShellMain>
           <ContentArea>
-            {workflowName ? (
+            {isCreation ? null : workflowName ? (
               <Heading level={1}>{workflowName}</Heading>
             ) : (
               <VisuallyHidden>

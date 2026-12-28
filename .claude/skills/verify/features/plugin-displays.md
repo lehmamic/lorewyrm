@@ -59,6 +59,7 @@ style last h2 --surface "#241d14"
 style last h2 --accent "#3f7d3a"
 shot sheet-dark
 goto /characters/<sprout>/workflow
+click button "Next"
 style button "Next" --accent "#3b82f6"
 style first radio --accent "#3f7d3a"
 shot workflow-dark

@@ -7,11 +7,10 @@ import { detailsOf } from '../../details/changed-details';
 import { detailGroups } from '../../details/detail-groups';
 import { DetailInput } from '../../details/detail-input';
 import { useLocalize } from '../../rule-engine/use-localize';
-import { NameField } from './name-field';
 import type { StepProps } from './step-props';
 import { DetailFields, TextFields } from './text-step.styled';
 
-export function TextStep({ step, state, issues, asksForName, pack, dispatch }: StepProps) {
+export function TextStep({ step, state, pack, dispatch }: StepProps) {
   const headingId = useId();
   const localize = useLocalize();
   const details = detailsOf(state.character);
@@ -43,7 +42,6 @@ export function TextStep({ step, state, issues, asksForName, pack, dispatch }: S
 
   return (
     <TextFields>
-      {asksForName && <NameField state={state} issues={issues} dispatch={dispatch} />}
       {fields.filter(({ id }) => !groupedIds.has(id)).map(inputOf)}
       {sections.map(({ section, grouped }) => (
         <DetailFields key={section.id} role="group" aria-labelledby={`${headingId}-${section.id}`}>

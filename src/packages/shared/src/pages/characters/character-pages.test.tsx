@@ -142,6 +142,16 @@ async function choose(user: User, label: string, option: string | RegExp) {
   await user.click(await screen.findByRole('option', { name: option }));
 }
 
+const englishNames = { pen: 'Change name and picture', field: 'What is your character called?', review: /Review/ };
+const germanNames = { pen: 'Name und Bild ändern', field: 'Wie heisst dein Charakter?', review: /Übersicht/ };
+
+// Names the character in the first step and comes back to the review.
+async function nameAndReview(user: User, labels = englishNames) {
+  await user.click(await screen.findByRole('button', { name: labels.pen }));
+  await user.type(await screen.findByRole('textbox', { name: labels.field }), 'Aria');
+  await user.click(screen.getByRole('button', { name: labels.review }));
+}
+
 const members = membershipFixture('Campaign', {
   members: [memberFixture(), memberFixture({ userId: 'user-2', displayName: 'Ada', role: 'PLAYER', isViewer: false })],
 });
@@ -212,27 +222,14 @@ describe('CampaignCharactersPage', () => {
 });
 
 describe('CampaignCharactersPage for a game master', () => {
-  it('creates a character for nobody yet', async () => {
-    const { container, user, calls, router } = setUp(list, [], { campaign: { membership: members } });
+  it('creates a character for nobody yet, without asking for the player first', async () => {
+    const { user, calls, router } = setUp(list, [], { campaign: { membership: members } });
 
     await user.click(await screen.findByRole('button', { name: 'Create character' }));
-    const dialog = await screen.findByRole('dialog', { name: 'New character' });
-    expect(await within(dialog).findByRole('combobox', { name: 'Player' })).toHaveTextContent('Nobody yet');
-    await expectNoAxeViolations(container);
-    await user.click(within(dialog).getByRole('button', { name: 'Create character' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe(workflow));
     expect(calls[0]).toEqual({ name: 'startCampaignCharacter', input: { campaignId: 'campaign-1', ownerId: null } });
-  });
-
-  it('creates a character for a player', async () => {
-    const { user, calls } = setUp(list, [], { campaign: { membership: members } });
-
-    await user.click(await screen.findByRole('button', { name: 'Create character' }));
-    await choose(user, 'Player', 'Ada');
-    await user.click(screen.getByRole('button', { name: 'Create character' }));
-
-    await waitFor(() => expect(calls[0]?.input.ownerId).toBe('user-2'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('gives a character to a player and takes it back on undo', async () => {
@@ -714,12 +711,15 @@ describe('CharacterWorkflowPage', () => {
       host: { validateStep: () => Promise.resolve([]) },
     });
 
-    await user.type(await screen.findByRole('textbox', { name: 'Character name' }), 'Aria');
+    await nameAndReview(user);
     await user.click(screen.getByRole('button', { name: 'Finish' }));
 
+    await waitFor(() => expect(router.state.location.pathname).toBe(page));
     expect(await screen.findByRole('heading', { level: 1, name: 'Aria' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe(page);
-    expect(calls.map(({ name }) => name)).toEqual(['saveCharacterDraft', 'completeCharacterWorkflow']);
+    expect(calls.map(({ name }) => name).filter((name, at, all) => name !== all[at - 1])).toEqual([
+      'saveCharacterDraft',
+      'completeCharacterWorkflow',
+    ]);
   });
 
   it('asks for a name instead of finishing without one', async () => {
@@ -727,18 +727,19 @@ describe('CharacterWorkflowPage', () => {
       host: { validateStep: () => Promise.resolve([]) },
     });
 
-    const name = await screen.findByRole('textbox', { name: 'Character name' });
-    expect(name).toHaveAccessibleDescription('The character needs a name before you can finish.');
-    expect(name).toHaveAttribute('maxlength', '120');
-    await user.type(name, ' ');
-    await user.click(screen.getByRole('button', { name: 'Finish' }));
+    await user.click(await screen.findByRole('button', { name: 'Finish' }));
 
-    const point = screen.getByRole('button', { name: /Give the character a name to finish\./ });
+    const point = screen.getByRole('button', { name: /Name Give the character a name to finish\./ });
     await waitFor(() => expect(point.closest('[tabindex="-1"]')).toHaveFocus());
-    expect(name).toBeInvalid();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(calls.map((call) => call.name)).not.toContain('completeCharacterWorkflow');
     await user.click(point);
-    expect(name).toHaveFocus();
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Name' })).toHaveFocus();
+    const name = screen.getByRole('textbox', { name: 'What is your character called?' });
+    expect(name).toHaveAccessibleDescription(/The character needs a name before you can finish\./);
+    expect(name).toHaveAttribute('maxlength', '120');
+    expect(name).toBeInvalid();
     await expectNoAxeViolations(container);
   });
 
@@ -751,17 +752,14 @@ describe('CharacterWorkflowPage', () => {
       host: { validateStep: () => checked },
     });
 
-    const name = await screen.findByRole('textbox', { name: 'Character name' });
-    const finish = screen.getByRole('button', { name: 'Finish' });
-    await user.click(finish);
-    await waitFor(() => expect(finish).toBeDisabled());
+    await user.click(await screen.findByRole('button', { name: 'Finish' }));
     await user.click(screen.getByRole('button', { name: /Give the character a name to finish\./ }));
-    expect(name).toHaveFocus();
+    const name = await screen.findByRole('textbox', { name: 'What is your character called?' });
+    await user.click(name);
 
     finishCheck([]);
-    await waitFor(() => expect(finish).toBeEnabled());
-    expect(name).toHaveFocus();
     await user.keyboard('Aria');
+    expect(name).toHaveFocus();
     expect(name).toHaveValue('Aria');
   });
 
@@ -811,7 +809,7 @@ describe('CharacterWorkflowPage', () => {
     const { user, fail } = setUp(workflow, [characterFixture({ draft: draftAt('review', fighter) })]);
     fail.set('completeCharacterWorkflow', 'Choose a background.');
 
-    await user.type(await screen.findByRole('textbox', { name: 'Character name' }), 'Aria');
+    await nameAndReview(user);
     await user.click(screen.getByRole('button', { name: 'Finish' }));
 
     expect(await screen.findByText('Choose a background.')).toBeInTheDocument();
@@ -822,8 +820,8 @@ describe('CharacterWorkflowPage', () => {
   const noIssues = () => Promise.resolve([]);
   const technical = /No data returned|Unexpected Execution Error|source|Failed to fetch|exceeded/;
 
-  async function finishAs(user: User, name: string, finish: string) {
-    await user.type(await screen.findByRole('textbox', { name }), 'Aria');
+  async function finishAs(user: User, finish: string, labels?: Parameters<typeof nameAndReview>[1]) {
+    await nameAndReview(user, labels);
     await user.click(screen.getByRole('button', { name: finish }));
     return screen.findByRole('alert');
   }
@@ -837,7 +835,7 @@ describe('CharacterWorkflowPage', () => {
       answers: { [finishing]: answer },
     });
 
-    const alert = await finishAs(user, 'Character name', 'Finish');
+    const alert = await finishAs(user, 'Finish');
 
     expect(alert).toHaveTextContent('Something went wrong. Check your connection and try again.');
     expect(alert).not.toHaveTextContent(technical);
@@ -846,14 +844,14 @@ describe('CharacterWorkflowPage', () => {
   it.each([
     {
       locale: Locale.English,
-      field: 'Character name',
+      names: englishNames,
       finish: 'Finish',
       sentence:
         'The rule plugin Reed Rules 1.2.0 could not finish the check. This is not because of your input. Your draft is kept.',
     },
     {
       locale: Locale.German,
-      field: 'Name des Charakters',
+      names: germanNames,
       finish: 'Abschliessen',
       sentence:
         'Das Regel-Plugin Schilfregeln 1.2.0 konnte die Prüfung nicht abschliessen. Es liegt nicht an deinen Eingaben. Dein Entwurf bleibt erhalten.',
@@ -866,10 +864,10 @@ describe('CharacterWorkflowPage', () => {
       answers: { [finishing]: abortedPluginAnswer },
     });
 
-    const alert = await finishAs(user, expected.field, expected.finish);
+    const alert = await finishAs(user, expected.finish, expected.names);
 
     expect(alert).toHaveTextContent(expected.sentence);
-    expect(screen.getByRole('textbox', { name: expected.field })).toHaveValue('Aria');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Aria');
     expect(characters[0]!.draft).not.toBeNull();
   });
 
@@ -877,7 +875,7 @@ describe('CharacterWorkflowPage', () => {
     const abort = new PluginError(PluginErrorKind.Timeout, 'dnd-2024', 'validateStep', 'exceeded', [], failedPlugin);
     const { user, calls } = setUp(workflow, ready(), { host: { validateStep: () => Promise.reject(abort) } });
 
-    const alert = await finishAs(user, 'Character name', 'Finish');
+    const alert = await finishAs(user, 'Finish');
 
     expect(alert).toHaveTextContent('The rule plugin Reed Rules 1.2.0 could not finish the check.');
     expect(alert).toHaveTextContent('Your draft is kept.');
@@ -892,7 +890,7 @@ describe('CharacterWorkflowPage', () => {
       answers: { useSaveCharacterDraftMutation: unexpectedAnswer },
     });
 
-    const alert = await finishAs(user, 'Character name', 'Finish');
+    const alert = await finishAs(user, 'Finish');
 
     expect(alert).toHaveTextContent('The rule plugin Reed Rules 1.2.0 could not finish the check.');
     expect(alert).not.toHaveTextContent('Your draft is kept.');
@@ -928,8 +926,7 @@ describe('CharacterWorkflowPage', () => {
   it('starts at the first step when the plugin no longer has the saved one', async () => {
     setUp(workflow, [characterFixture({ draft: draftAt('gone', fighter) })]);
 
-    expect(await screen.findByRole('heading', { level: 2, name: 'Class' })).toBeInTheDocument();
-    expect(await screen.findByRole('radio', { name: /Fighter/ })).toBeChecked();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Name' })).toBeInTheDocument();
   });
 
   it('explains a changed rule system and a flow that is gone', async () => {
@@ -969,13 +966,11 @@ describe('The review of a workflow', () => {
     data: { details: { alignment: 'neutral-good', appearance: 'Tall, with a lantern' } },
   };
   const summaryOf = (name: string) => screen.findByRole('region', { name });
-  const expectNoSheet = ({ asksForName = true } = {}) => {
+  const expectNoSheet = () => {
     for (const role of ['progressbar', 'switch', 'tab', 'spinbutton']) {
       expect(screen.queryByRole(role)).not.toBeInTheDocument();
     }
-    expect(screen.queryAllByRole('textbox')).toEqual(
-      asksForName ? [screen.getByRole('textbox', { name: 'Character name' })] : [],
-    );
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(
       screen.queryByText(/Experience Points|Conditions|Death Saving Throws|Heroic Inspiration/i),
     ).not.toBeInTheDocument();
@@ -1035,7 +1030,7 @@ describe('The review of a workflow', () => {
     expect(await summaryOf('Hit Points')).toHaveTextContent('Average (6)');
     expect(await summaryOf('Features')).toHaveTextContent('What you gain');
     expect(screen.queryByRole('region', { name: 'Class' })).not.toBeInTheDocument();
-    expectNoSheet({ asksForName: false });
+    expectNoSheet();
   });
 
   it('sums up changed choices', async () => {
@@ -1043,7 +1038,7 @@ describe('The review of a workflow', () => {
 
     expect(await summaryOf('Class')).toHaveTextContent('Fighter');
     expect(await summaryOf('At a glance')).toBeInTheDocument();
-    expectNoSheet({ asksForName: false });
+    expectNoSheet();
   });
 
   it('shows only the choices when the plugin names no values', async () => {

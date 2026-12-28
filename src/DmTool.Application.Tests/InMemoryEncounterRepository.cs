@@ -30,15 +30,25 @@ internal sealed class InMemoryEncounterRepository : IEncounterRepository
 
     public Task UpdateAsync(Encounter encounter, CancellationToken cancellationToken)
     {
+        var stored = _encounters[encounter.Id];
+
         if (CompetingChange is { } compete)
         {
             CompetingChange = null;
-            compete(_encounters[encounter.Id]);
+            compete(stored);
+            stored.MarkSaved(NextVersion(stored));
+        }
+
+        if (stored.Version != encounter.Version)
+        {
             throw new ConcurrentChangeException();
         }
 
+        encounter.MarkSaved(NextVersion(encounter));
         return AddAsync(encounter, cancellationToken);
     }
+
+    private static long NextVersion(Encounter encounter) => (encounter.Version ?? 0) + 1;
 
     private static Encounter Copy(Encounter encounter) =>
         new(

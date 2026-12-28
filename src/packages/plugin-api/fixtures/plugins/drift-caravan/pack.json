@@ -1,0 +1,590 @@
+{
+  "entries": [
+    {
+      "id": "drift-caravan:role:drover",
+      "type": "role",
+      "name": {
+        "en": "Drover",
+        "de": "Viehtrieb"
+      },
+      "grants": [
+        {
+          "type": "entry",
+          "entry": "drift-caravan:knack:herd-sense"
+        }
+      ],
+      "choices": [
+        {
+          "id": "craft",
+          "type": "pick",
+          "count": 1,
+          "label": {
+            "en": "Craft tool",
+            "de": "Handwerkszeug"
+          },
+          "from": {
+            "types": ["tool"],
+            "tags": ["craft"]
+          }
+        },
+        {
+          "id": "kit",
+          "type": "pick",
+          "count": 1,
+          "label": {
+            "en": "Travel kit",
+            "de": "Reisegepäck"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "en": "Road package",
+                "de": "Wegpaket"
+              },
+              "grants": [
+                {
+                  "type": "entry",
+                  "entry": "drift-caravan:gear:rope",
+                  "quantity": 2
+                },
+                {
+                  "type": "entry",
+                  "entry": "drift-caravan:gear:awl"
+                },
+                {
+                  "type": "choice",
+                  "choice": {
+                    "id": "kit-tool",
+                    "type": "pick",
+                    "count": 1,
+                    "label": {
+                      "en": "Tool of your craft",
+                      "de": "Werkzeug deines Handwerks"
+                    },
+                    "from": {
+                      "types": ["tool"],
+                      "tags": ["craft"]
+                    }
+                  }
+                },
+                {
+                  "type": "currency",
+                  "currency": "mk",
+                  "amount": 15
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "label": {
+                "en": "Camp package",
+                "de": "Lagerpaket"
+              },
+              "grants": [
+                {
+                  "type": "entry",
+                  "entry": "drift-caravan:gear:tent"
+                },
+                {
+                  "type": "entry",
+                  "entry": "drift-caravan:gear:lamp"
+                },
+                {
+                  "type": "currency",
+                  "currency": "mk",
+                  "amount": 6
+                }
+              ]
+            },
+            {
+              "id": "coins",
+              "label": {
+                "en": "80 MK",
+                "de": "80 MK"
+              },
+              "summary": {
+                "en": "No goods, buy your own on the road.",
+                "de": "Keine Waren, kauf unterwegs selbst ein."
+              },
+              "grants": [
+                {
+                  "type": "currency",
+                  "currency": "mk",
+                  "amount": 80
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drift-caravan:role:scout",
+      "type": "role",
+      "name": {
+        "en": "Scout",
+        "de": "Kundschaft"
+      },
+      "choices": [
+        {
+          "id": "kit",
+          "type": "pick",
+          "count": 1,
+          "label": {
+            "en": "Travel kit",
+            "de": "Reisegepäck"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "en": "Lookout package",
+                "de": "Ausguckpaket"
+              },
+              "grants": [
+                {
+                  "type": "entry",
+                  "entry": "drift-caravan:gear:lamp"
+                },
+                {
+                  "type": "currency",
+                  "currency": "mk",
+                  "amount": 12
+                }
+              ]
+            },
+            {
+              "id": "coins",
+              "label": {
+                "en": "60 MK",
+                "de": "60 MK"
+              },
+              "summary": {
+                "en": "No goods, buy your own on the road.",
+                "de": "Keine Waren, kauf unterwegs selbst ein."
+              },
+              "grants": [
+                {
+                  "type": "currency",
+                  "currency": "mk",
+                  "amount": 60
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drift-caravan:home:dune",
+      "type": "home",
+      "name": {
+        "en": "Dune camp",
+        "de": "Dünenlager"
+      },
+      "grants": [
+        {
+          "type": "entry",
+          "entry": "drift-caravan:knack:water-finding"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kit",
+          "type": "pick",
+          "count": 1,
+          "label": {
+            "en": "Travel kit",
+            "de": "Reisegepäck"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "en": "Dune bundle",
+                "de": "Dünenbündel"
+              },
+              "grants": [
+                {
+                  "type": "entry",
+                  "entry": "drift-caravan:gear:waterskin",
+                  "quantity": 2
+                },
+                {
+                  "type": "entry",
+                  "entry": "drift-caravan:gear:bedroll"
+                },
+                {
+                  "type": "choice",
+                  "choice": {
+                    "id": "kit-instrument",
+                    "type": "pick",
+                    "count": 1,
+                    "label": {
+                      "en": "Instrument",
+                      "de": "Instrument"
+                    },
+                    "from": {
+                      "types": ["tool"],
+                      "tags": ["instrument"]
+                    }
+                  }
+                },
+                {
+                  "type": "currency",
+                  "currency": "mk",
+                  "amount": 14
+                }
+              ]
+            },
+            {
+              "id": "coins",
+              "label": {
+                "en": "50 MK",
+                "de": "50 MK"
+              },
+              "summary": {
+                "en": "No goods, buy your own on the road.",
+                "de": "Keine Waren, kauf unterwegs selbst ein."
+              },
+              "grants": [
+                {
+                  "type": "currency",
+                  "currency": "mk",
+                  "amount": 50
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drift-caravan:home:ridge",
+      "type": "home",
+      "name": {
+        "en": "Ridge village",
+        "de": "Gratdorf"
+      },
+      "choices": [
+        {
+          "id": "kit",
+          "type": "pick",
+          "count": 1,
+          "label": {
+            "en": "Travel kit",
+            "de": "Reisegepäck"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "en": "Ridge bundle",
+                "de": "Gratbündel"
+              },
+              "grants": [
+                {
+                  "type": "entry",
+                  "entry": "drift-caravan:gear:rope"
+                },
+                {
+                  "type": "entry",
+                  "entry": "drift-caravan:gear:mallet"
+                },
+                {
+                  "type": "currency",
+                  "currency": "mk",
+                  "amount": 8
+                }
+              ]
+            },
+            {
+              "id": "coins",
+              "label": {
+                "en": "40 MK",
+                "de": "40 MK"
+              },
+              "summary": {
+                "en": "No goods, buy your own on the road.",
+                "de": "Keine Waren, kauf unterwegs selbst ein."
+              },
+              "grants": [
+                {
+                  "type": "currency",
+                  "currency": "mk",
+                  "amount": 40
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drift-caravan:knack:herd-sense",
+      "type": "knack",
+      "name": {
+        "en": "Herd sense",
+        "de": "Herdengespür"
+      }
+    },
+    {
+      "id": "drift-caravan:knack:water-finding",
+      "type": "knack",
+      "name": {
+        "en": "Water finding",
+        "de": "Wassersuche"
+      }
+    },
+    {
+      "id": "drift-caravan:tool:chisel",
+      "type": "tool",
+      "name": {
+        "en": "Chisel",
+        "de": "Meißel"
+      },
+      "tags": ["craft"]
+    },
+    {
+      "id": "drift-caravan:tool:loom",
+      "type": "tool",
+      "name": {
+        "en": "Hand loom",
+        "de": "Handwebstuhl"
+      },
+      "tags": ["craft"]
+    },
+    {
+      "id": "drift-caravan:tool:bone-flute",
+      "type": "tool",
+      "name": {
+        "en": "Bone flute",
+        "de": "Knochenflöte"
+      },
+      "tags": ["instrument"]
+    },
+    {
+      "id": "drift-caravan:tool:hand-drum",
+      "type": "tool",
+      "name": {
+        "en": "Hand drum",
+        "de": "Handtrommel"
+      },
+      "tags": ["instrument"]
+    },
+    {
+      "id": "drift-caravan:gear:rope",
+      "type": "gear",
+      "name": {
+        "en": "Rope",
+        "de": "Seil"
+      }
+    },
+    {
+      "id": "drift-caravan:gear:awl",
+      "type": "gear",
+      "name": {
+        "en": "Awl",
+        "de": "Ahle"
+      }
+    },
+    {
+      "id": "drift-caravan:gear:tent",
+      "type": "gear",
+      "name": {
+        "en": "Tent",
+        "de": "Zelt"
+      }
+    },
+    {
+      "id": "drift-caravan:gear:lamp",
+      "type": "gear",
+      "name": {
+        "en": "Lamp",
+        "de": "Lampe"
+      }
+    },
+    {
+      "id": "drift-caravan:gear:waterskin",
+      "type": "gear",
+      "name": {
+        "en": "Waterskin",
+        "de": "Wasserschlauch"
+      }
+    },
+    {
+      "id": "drift-caravan:gear:bedroll",
+      "type": "gear",
+      "name": {
+        "en": "Bedroll",
+        "de": "Schlafrolle"
+      }
+    },
+    {
+      "id": "drift-caravan:gear:mallet",
+      "type": "gear",
+      "name": {
+        "en": "Mallet",
+        "de": "Holzhammer"
+      }
+    },
+    {
+      "id": "drift-caravan:gear:whistle",
+      "type": "gear",
+      "name": {
+        "en": "Whistle",
+        "de": "Pfeife"
+      }
+    }
+  ],
+  "values": {
+    "stamina": {
+      "label": {
+        "en": "Stamina",
+        "de": "Ausdauer"
+      },
+      "min": 0,
+      "default": 3
+    },
+    "coins": {
+      "label": {
+        "en": "Coins",
+        "de": "Münzen"
+      },
+      "min": 0
+    }
+  },
+  "sheet": {
+    "sections": [
+      {
+        "id": "condition",
+        "label": {
+          "en": "Condition",
+          "de": "Zustand"
+        },
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "stamina",
+            "widget": "stat",
+            "bind": "values.stamina"
+          },
+          {
+            "id": "coins",
+            "widget": "stat",
+            "bind": "values.coins"
+          }
+        ]
+      },
+      {
+        "id": "knacks",
+        "label": {
+          "en": "Knacks",
+          "de": "Kniffe"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "knacks",
+            "widget": "entries",
+            "bind": "entries:knack"
+          }
+        ]
+      },
+      {
+        "id": "tools",
+        "label": {
+          "en": "Tools",
+          "de": "Werkzeug"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "tools",
+            "widget": "entries",
+            "bind": "entries:tool",
+            "label": {
+              "en": "Tools",
+              "de": "Werkzeug"
+            }
+          }
+        ]
+      },
+      {
+        "id": "packs",
+        "label": {
+          "en": "Packs",
+          "de": "Gepäck"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "packs",
+            "widget": "inventory",
+            "bind": "inventory",
+            "label": {
+              "en": "Carried",
+              "de": "Getragen"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": {
+        "en": "Join the caravan",
+        "de": "Der Karawane beitreten"
+      },
+      "steps": [
+        {
+          "id": "role",
+          "kind": "select-entry",
+          "label": {
+            "en": "Role",
+            "de": "Aufgabe"
+          },
+          "entries": {
+            "types": ["role"]
+          }
+        },
+        {
+          "id": "home",
+          "kind": "select-entry",
+          "label": {
+            "en": "Home",
+            "de": "Heimat"
+          },
+          "entries": {
+            "types": ["home"]
+          }
+        },
+        {
+          "id": "gear",
+          "kind": "equipment",
+          "label": {
+            "en": "Gear",
+            "de": "Ausrüstung"
+          },
+          "entries": {
+            "types": ["gear"],
+            "ids": ["drift-caravan:gear:whistle"]
+          }
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          },
+          "values": ["stamina"]
+        }
+      ]
+    }
+  ]
+}

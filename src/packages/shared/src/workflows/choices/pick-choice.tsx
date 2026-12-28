@@ -40,7 +40,7 @@ type Offer = {
   retry: () => void;
 };
 
-function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked: readonly string[]): Offer {
+function useOffer({ choice, pack, pluginId, sheet, packages }: ChoiceProps<'pick'>, picked: readonly string[]): Offer {
   const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();
@@ -64,6 +64,12 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
       const entryId = isNamedByContents && others.length === 0 ? entry?.entryId : undefined;
       const own = fixedOptionText(option, entryId ? find(entryId) : undefined, localize, measures.text);
       const isExplained = isNamedByContents ? others.length > 0 : contents.length > 0;
+      const goods = packages?.contents(option);
+      if (goods) {
+        // The contents stand on the card, the own text of the plugin moves behind "more".
+        const more = own.more ?? (own.short ? { text: own.short } : undefined);
+        return { id: option.id, label, description: partsText(goods) === label ? undefined : goods, more, entryId };
+      }
       return {
         id: option.id,
         label,
@@ -98,7 +104,7 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
 
 export function PickChoice(props: ChoiceProps<'pick'>) {
   const { choice, choiceKey, label, selection, state, owned, pack, sheet, newPicks, startsOpen, dispatch } = props;
-  const { memberKeys = [choiceKey] } = props;
+  const { memberKeys = [choiceKey], packages } = props;
   const picked = (choice.options ? selection?.options : selection?.entries) ?? [];
   const { options, groups, status, retry } = useOffer(props, picked);
   const keptOf = useKeptPicks();
@@ -147,6 +153,8 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
           pack={pack}
           optional={choice.optional}
           startsOpen={startsOpen}
+          extra={packages && (({ id }) => packages.nested(id))}
+          isWide={packages && (({ id }) => Boolean(packages.nested(id)))}
           onChange={select}
         />
       </OfferState>

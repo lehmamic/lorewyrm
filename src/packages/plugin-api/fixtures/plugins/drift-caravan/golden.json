@@ -1,0 +1,261 @@
+[
+  {
+    "name": "the picked packages fill the inventory and the purse",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "drift-caravan",
+      "level": 1,
+      "values": {
+        "stamina": 3
+      },
+      "choices": {
+        "drift-caravan:role:drover#craft": {
+          "entries": ["drift-caravan:tool:chisel"]
+        },
+        "drift-caravan:role:drover#kit": {
+          "options": ["a"]
+        },
+        "drift-caravan:home:dune#kit": {
+          "options": ["coins"]
+        }
+      },
+      "entries": [
+        {
+          "id": "drift-caravan:role:drover"
+        },
+        {
+          "id": "drift-caravan:home:dune"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "stamina": 3,
+        "coins": 65
+      },
+      "inventory": {
+        "rope": {
+          "entry": "drift-caravan:gear:rope",
+          "quantity": 2
+        },
+        "awl": {
+          "entry": "drift-caravan:gear:awl",
+          "quantity": 1
+        },
+        "chisel": {
+          "entry": "drift-caravan:tool:chisel",
+          "quantity": 1
+        }
+      }
+    }
+  },
+  {
+    "name": "a check adds the stamina",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": {
+      "roll": {
+        "id": "trek",
+        "type": "check",
+        "stat": "stamina",
+        "difficulty": 9
+      },
+      "character": {
+        "systemId": "drift-caravan",
+        "level": 1,
+        "values": {
+          "stamina": 3
+        },
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": {
+      "type": "check",
+      "total": 9,
+      "dice": [
+        {
+          "sides": 6,
+          "value": 2,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 4,
+          "kept": true
+        }
+      ],
+      "outcome": "success"
+    }
+  },
+  {
+    "name": "describes no rolls",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "drift-caravan",
+        "level": 1,
+        "values": {},
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "the gear step offers the kits and not the linked tool",
+    "operation": "options",
+    "seed": 0,
+    "locale": "en",
+    "input": {
+      "workflow": "create",
+      "step": "gear",
+      "character": {
+        "systemId": "drift-caravan",
+        "level": 1,
+        "values": {},
+        "choices": {
+          "drift-caravan:role:drover#kit": {
+            "options": ["a"]
+          }
+        },
+        "entries": [
+          {
+            "id": "drift-caravan:role:drover"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "drift-caravan:role:drover#kit",
+          "choice": {
+            "id": "kit",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "Travel kit",
+              "de": "Reisegepäck"
+            },
+            "options": [
+              {
+                "id": "a",
+                "label": {
+                  "en": "Road package",
+                  "de": "Wegpaket"
+                },
+                "grants": [
+                  {
+                    "type": "entry",
+                    "entry": "drift-caravan:gear:rope",
+                    "quantity": 2
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "drift-caravan:gear:awl"
+                  },
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "kit-tool",
+                      "type": "pick",
+                      "count": 1,
+                      "label": {
+                        "en": "Tool of your craft",
+                        "de": "Werkzeug deines Handwerks"
+                      },
+                      "from": {
+                        "types": ["tool"],
+                        "tags": ["craft"]
+                      }
+                    }
+                  },
+                  {
+                    "type": "currency",
+                    "currency": "mk",
+                    "amount": 15
+                  }
+                ]
+              },
+              {
+                "id": "b",
+                "label": {
+                  "en": "Camp package",
+                  "de": "Lagerpaket"
+                },
+                "grants": [
+                  {
+                    "type": "entry",
+                    "entry": "drift-caravan:gear:tent"
+                  },
+                  {
+                    "type": "entry",
+                    "entry": "drift-caravan:gear:lamp"
+                  },
+                  {
+                    "type": "currency",
+                    "currency": "mk",
+                    "amount": 6
+                  }
+                ]
+              },
+              {
+                "id": "coins",
+                "label": {
+                  "en": "80 MK",
+                  "de": "80 MK"
+                },
+                "summary": {
+                  "en": "No goods, buy your own on the road.",
+                  "de": "Keine Waren, kauf unterwegs selbst ein."
+                },
+                "grants": [
+                  {
+                    "type": "currency",
+                    "currency": "mk",
+                    "amount": 80
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a craft tool is required",
+    "operation": "validateStep",
+    "seed": 0,
+    "locale": "en",
+    "input": {
+      "workflow": "create",
+      "step": "role",
+      "character": {
+        "systemId": "drift-caravan",
+        "level": 1,
+        "values": {},
+        "choices": {
+          "drift-caravan:role:drover#kit": {
+            "options": ["a"]
+          }
+        },
+        "entries": [
+          {
+            "id": "drift-caravan:role:drover"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "code": "missing-choice",
+        "choice": "drift-caravan:role:drover#craft",
+        "message": "Craft tool: choose one."
+      }
+    ]
+  }
+]

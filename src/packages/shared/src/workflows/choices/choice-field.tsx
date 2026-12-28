@@ -41,6 +41,7 @@ type ChoiceFieldProps = {
   newPicks?: ChoiceProps<'pick'>['newPicks'];
   memberKeys?: ChoiceProps<'pick'>['memberKeys'];
   startsOpen?: boolean;
+  packages?: ChoiceProps<'pick'>['packages'];
   // The title above the field, what it already says is not shown twice.
   title?: string;
   dispatch: ChoiceProps<'pick'>['dispatch'];

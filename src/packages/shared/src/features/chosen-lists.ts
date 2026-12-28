@@ -7,6 +7,7 @@ import {
   countRange,
   type FindEntry,
   type LocalizedText,
+  type OpenChoice,
   type SheetRest,
 } from '@lorewyrm/plugin-api';
 
@@ -33,24 +34,36 @@ export function ownerOfKey(key: string): string | null {
   return owner.includes(':') ? owner : null;
 }
 
-function opens(choice: Choice, id: string): boolean {
-  return (
-    choice.type === 'pick' &&
-    (choice.options ?? []).some((option) =>
-      (option.grants ?? []).some((grant) => grant.type === 'choice' && grant.choice.id === id),
-    )
-  );
+function openingOption(choice: Choice, id: string): ChoiceOption | undefined {
+  return choice.type === 'pick'
+    ? (choice.options ?? []).find((option) =>
+        (option.grants ?? []).some((grant) => grant.type === 'choice' && grant.choice.id === id),
+      )
+    : undefined;
+}
+
+// The choice and its option that grant this one.
+export function openerOf<TOpen extends OpenChoice>(
+  open: OpenChoice,
+  offered: readonly TOpen[],
+): { opener: TOpen; optionId: string } | null {
+  const owner = ownerOfKey(open.key);
+  for (const opener of offered) {
+    const option =
+      opener.key !== open.key && ownerOfKey(opener.key) === owner && openingOption(opener.choice, open.choice.id);
+    if (option) {
+      return { opener, optionId: option.id };
+    }
+  }
+  return null;
 }
 
 export function featureOf(open: OfferedChoice, offered: readonly OfferedChoice[], find: FindEntry): string | null {
   if (open.choice.feature) {
     return find(open.choice.feature)?.id ?? open.choice.feature;
   }
-  const owner = ownerOfKey(open.key);
-  const opener = offered.find(
-    (other) => other.key !== open.key && ownerOfKey(other.key) === owner && opens(other.choice, open.choice.id),
-  );
-  return opener ? featureOf(opener, offered, find) : owner;
+  const opened = openerOf(open, offered);
+  return opened ? featureOf(opened.opener, offered, find) : ownerOfKey(open.key);
 }
 
 function isMissing(open: OfferedChoice, character: CharacterDraft): open is PickMember {

@@ -45,6 +45,7 @@ type OptionPickerProps = {
   // The list closes with a pick: the arrow keys must not pick, and it never collapses to the picked one.
   closesOnPick?: boolean;
   extra?: (option: StepOption) => ReactNode;
+  isWide?: (option: StepOption) => boolean;
   onChange: (ids: string[]) => void;
 };
 
@@ -94,6 +95,7 @@ export function OptionPicker({
   startsOpen = false,
   closesOnPick = false,
   extra,
+  isWide,
   onChange,
 }: OptionPickerProps) {
   const { t } = useLingui();
@@ -160,7 +162,7 @@ export function OptionPicker({
         {added}
       </>
     );
-    const shared = { ...cardOf(option, isPicked, addedBy(option)), footer, isWide: isOpen };
+    const shared = { ...cardOf(option, isPicked, addedBy(option)), footer, isWide: isOpen || isWide?.(option) };
     if (isSingle) {
       return (
         <ChoiceCard

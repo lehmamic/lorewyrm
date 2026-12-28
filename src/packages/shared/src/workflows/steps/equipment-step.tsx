@@ -12,18 +12,20 @@ import { useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-en
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
-import { ChoiceList } from '../choice-list';
 import { ChoiceExplanation } from '../choices/choice-field.styled';
+import { equipmentBlocks, startingMoney } from '../equipment-blocks';
 import { useMeasuredState } from '../measured-state';
 import { OfferState } from '../offer-state';
 import { OptionPicker } from '../option-picker';
 import { optionView } from '../option-view';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
 import { OwnedList } from '../owned-list';
+import { StartingMoneyLines } from '../starting-money';
 import { useKeptPicks } from '../step-inputs';
 import type { StepOption } from '../step-option';
 import { useArrangedOptions, withSectionGroups } from '../use-arranged-options';
 import { equippedRole } from '../workflow-draft';
+import { EquipmentBlockView } from './equipment-block';
 import { EquipmentSection } from './equipment-step.styled';
 import type { StepProps } from './step-props';
 
@@ -93,16 +95,23 @@ export function EquipmentStep({ workflow, step, state, options, issues, pack, pl
 
   return (
     <>
-      <ChoiceList
-        choices={choices}
-        states={options.states}
-        issues={issues}
-        character={character}
-        pack={pack}
-        pluginId={pluginId}
-        sheet={sheet}
-        dispatch={dispatch}
-      />
+      {equipmentBlocks(choices).map((block) => (
+        <EquipmentBlockView
+          key={block.ownerId ?? ''}
+          block={block}
+          offeredKeys={new Set(choices.map(({ key }) => key))}
+          state={state}
+          options={options}
+          issues={issues}
+          pack={pack}
+          pluginId={pluginId}
+          sheet={sheet}
+          dispatch={dispatch}
+        />
+      ))}
+      <div aria-live="polite">
+        <StartingMoneyLines money={startingMoney(choices, character.choices)} find={find} />
+      </div>
       <EquipmentSection aria-labelledby={headingId}>
         <Heading level={3} size={HeadingSize.Small} id={headingId}>
           {listLabel}

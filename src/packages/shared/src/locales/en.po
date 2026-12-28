@@ -179,6 +179,10 @@ msgstr "{inviter} invites you to play in this campaign."
 msgid "{inviter} invites you to write this world with them."
 msgstr "{inviter} invites you to write this world with them."
 
+#: src/packages/shared/src/workflows/steps/equipment-block.tsx
+msgid "{label} (as already chosen)"
+msgstr "{label} (as already chosen)"
+
 #: src/packages/shared/src/compendium/entry-rolls.tsx
 msgid "{label} could not be rolled. Try again."
 msgstr "{label} could not be rolled. Try again."
@@ -6404,6 +6408,10 @@ msgstr "Start your first campaign"
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
 msgid "Started"
 msgstr "Started"
+
+#: src/packages/shared/src/workflows/starting-money.tsx
+msgid "Starting money: {sum}"
+msgstr "Starting money: {sum}"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/links/use-target-kind-label.ts

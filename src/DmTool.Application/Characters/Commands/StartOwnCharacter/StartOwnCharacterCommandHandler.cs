@@ -33,7 +33,7 @@ public sealed class StartOwnCharacterCommandHandler(
             currentUser.Id,
             system.Id,
             workflow.Id,
-            workflow.FirstStep.Id,
+            workflow.EntryStepId,
             CharacterState.New(system.Id, DefaultLevel, plugin.Pack),
             plugin.Manifest.Version,
             clock.GetCurrentInstant());

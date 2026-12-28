@@ -5,6 +5,7 @@ using DmTool.Application.Characters.Commands.AssignCharacter;
 using DmTool.Application.Characters.Commands.ChangeCharacterOwner;
 using DmTool.Application.Characters.Commands.ChangeCharacterStatus;
 using DmTool.Application.Characters.Commands.RemoveCharacterFromCampaign;
+using DmTool.Application.Characters.Commands.SaveCharacterDraft;
 using DmTool.Application.Characters.Commands.StartCampaignCharacter;
 using DmTool.Application.Characters.Commands.StartOwnCharacter;
 using DmTool.Application.Characters.Commands.TransferCharacter;
@@ -75,7 +76,7 @@ public sealed class CharacterOwnershipTests
     {
         var character = await StartOwnAsync("dnd-2024");
 
-        Assert.Equal(("creation", "class"), (character.Draft!.WorkflowId, character.Draft.StepId));
+        Assert.Equal(("creation", "app.name"), (character.Draft!.WorkflowId, character.Draft.StepId));
         Assert.Equal(1, ParseJson(character.Draft.State).GetProperty("level").GetInt32());
         Assert.Null(character.CurrentCampaign);
         Assert.True(character.ViewerIsOwner);
@@ -135,6 +136,24 @@ public sealed class CharacterOwnershipTests
         await Assert.ThrowsAsync<AccessDeniedException>(() => StartForAsync(_player));
         _context.SignedIn = _stranger;
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => StartForAsync(null));
+    }
+
+    [Fact]
+    public async Task AGameMasterHandsAnEmptyDraftToAPlayerWhoFinishesIt()
+    {
+        _context.SignedIn = _gameMaster;
+        var shell = await StartForAsync(null);
+        var id = CharacterId.From(shell.Id);
+        await SaveDraftAsync(id, "app.name", shell.Draft!.State, "Mira");
+        await ChangeOwnerAsync(id, _player);
+
+        _context.SignedIn = _player;
+        var mine = Assert.Single(await ListMineAsync());
+        Assert.Equal(("Mira", "app.name"), (mine.Name, mine.Draft!.StepId));
+        Assert.Equal("class", (await SaveDraftAsync(id, "class", shell.Draft.State, "Mira")).Draft!.StepId);
+
+        _context.SignedIn = _otherPlayer;
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => SaveDraftAsync(id, "class", shell.Draft.State, "Vex"));
     }
 
     [Fact]
@@ -440,9 +459,28 @@ public sealed class CharacterOwnershipTests
             .Handle(new RemoveCharacterFromCampaignCommand(character.Id), Token);
 
     private async Task<CharacterResponse> ChangeOwnerAsync(Character character, UserId? owner) =>
+        await ChangeOwnerAsync(character.Id, owner);
+
+    private async Task<CharacterResponse> ChangeOwnerAsync(CharacterId id, UserId? owner) =>
         await new ChangeCharacterOwnerCommandHandler(
                 _context.Characters, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
-            .Handle(new ChangeCharacterOwnerCommand(character.Id, owner), Token);
+            .Handle(new ChangeCharacterOwnerCommand(id, owner), Token);
+
+    private async Task<CharacterResponse> SaveDraftAsync(CharacterId id, string step, string state, string name)
+    {
+        var engine = Substitute.For<IRuleEngine>();
+
+        return await new SaveCharacterDraftCommandHandler(
+                _context.Characters,
+                _context.CharacterLoader(engine),
+                _context.CharacterRules,
+                _context.CharacterOptions,
+                _context.EntryReplacementCatalog,
+                _context.CharacterResponses,
+                _context.Policy,
+                _context.Clock)
+            .Handle(new SaveCharacterDraftCommand(id, step, state, name), Token);
+    }
 
     private async Task<CharacterResponse> TransferAsync(Character character, Campaign campaign) =>
         await new TransferCharacterCommandHandler(

@@ -117,7 +117,7 @@ public sealed class CharacterApiTests(SharedApi factory)
             new { input = new { campaignId, workflowId = "create" } });
 
         var character = result.GetProperty("data").GetProperty("startCharacter").GetProperty("character");
-        Assert.Equal("class", character.GetProperty("draft").GetProperty("stepId").GetString());
+        Assert.Equal("app.name", character.GetProperty("draft").GetProperty("stepId").GetString());
         return (campaignId, character.GetProperty("id").GetString()!);
     }
 

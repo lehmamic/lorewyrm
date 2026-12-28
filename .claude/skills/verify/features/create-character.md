@@ -4,7 +4,9 @@ A player builds a D&D character step by step with the free rules. The rule plugi
 
 ## Sub-features
 
-- `character-start` opens the flow at the step `Class`.
+- `character-start` opens the flow at the step `Name`, which asks for the name and offers a picture that may wait.
+- `character-head` shows the name and what is chosen in every step, `Change name and picture` leads back.
+- `character-save-close` saves the draft in any step and closes, `Continue <name>` opens it where it stopped.
 - `character-values` calculates hit points and armor class from the choices.
 - `character-open-points` names a step that misses a choice.
 - `character-finish` turns the draft into a sheet that is kept.
@@ -25,13 +27,40 @@ A player builds a D&D character step by step with the free rules. The rule plugi
 
 Preconditions: a fresh launch. The person has no character. No book is needed, the rules come with the plugin.
 
-- **Class.** A fighter with a fighting style and three mastered weapons.
+- **Name first.** The head says what the draft is, and `Save and close` leaves it in the list.
 
 ```steps player
 signin
 click in navigation "Areas" link "My characters"
 click button "Create character"
 click in dialog "New character" button "Create character"
+see h2 ="Name"
+see h1 "Unnamed character"
+see text "Optional. You can add it later."
+fill textbox "What is your character called?" "Bruna Wick"
+see h1 "Bruna Wick"
+text region "Chosen so far" "Nothing chosen yet"
+axe main
+shot name-step
+touch on
+size 390 844
+unscrolled main
+tappable button "Save and close"
+tappable button "Choose avatar and cover"
+shot name-step-phone
+size 1440 900
+touch off
+click button "Save and close"
+see text ="The draft of Bruna Wick is saved."
+click link /^Continue Bruna Wick/
+see h2 ="Name"
+value textbox "What is your character called?" "Bruna Wick"
+click button "Next"
+```
+
+- **Class.** A fighter with a fighting style and three mastered weapons.
+
+```steps player
 see h2 "Class"
 hover text ="Fighter"
 see first text /^Primary Ability/
@@ -42,6 +71,11 @@ click checkbox /^Flail/
 click checkbox /^Greatsword/
 click checkbox /^Longbow/
 click radio "Defense"
+text region "Chosen so far" "Fighter"
+click button "Change name and picture"
+see h2 ="Name"
+click button "Next"
+see h2 "Class"
 ```
 
 - **Options with a finger.** On a phone `More about it` of an option has a target of 44 x 44 px.
@@ -138,7 +172,6 @@ click button "Next"
 
 ```steps player
 see h2 "Details"
-fill textbox "Character name" "Bruna Wick"
 click button "Next"
 see h2 "Review"
 shot review

@@ -1,5 +1,5 @@
 import { type CharacterDraft, meetsPrerequisite, type PluginPack, type Workflow } from '@lorewyrm/plugin-api';
-import { characterForWorkflow, currentStep, visibleSteps } from '@lorewyrm/shared/workflows';
+import { characterForWorkflow, currentStep, visibleSteps, wizardSteps } from '@lorewyrm/shared/workflows';
 
 import { newCharacterId } from './preview-address';
 import type { PreviewCharacter, PreviewDraftFile } from './protocol';
@@ -62,7 +62,7 @@ export function beginningOf(pack: PluginPack, source: PreviewCharacter, { workfl
   }
   const open = played.open!;
   if (step !== null) {
-    if (!visibleSteps(found, open.character).some(({ id }) => id === step)) {
+    if (!wizardSteps(found, open.character).some(({ id }) => id === step)) {
       return { failure: `The workflow ${requested} has no step ${step} for this character.` };
     }
     played = { ...played, open: { ...open, step } };

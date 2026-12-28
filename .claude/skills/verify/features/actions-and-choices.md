@@ -77,6 +77,9 @@ click button "Accept the invitation to The Night Watch"
 see h1 "The Night Watch"
 goto /campaigns/<night>/characters
 click button "Create character"
+see h2 ="Name"
+fill textbox "What is your character called?" "Wren Tallow"
+click button "Next"
 see h2 "Calling"
 click radio /^Tower warden/
 click button "Next"
@@ -101,7 +104,6 @@ click radio /^Steady/
 click radio /^Bell tower/
 click button "Next"
 see h2 "Review"
-fill textbox "Character name" "Wren Tallow"
 settle
 click button "Finish"
 see h1 "Wren Tallow"
@@ -1021,6 +1023,9 @@ settle
 ```steps player
 goto /campaigns/<night>/characters
 click button "Create character"
+see h2 ="Name"
+fill textbox "What is your character called?" "Orla Peal"
+click button "Next"
 see h2 "Calling"
 click radio /^Tower warden/
 click button "Next"
@@ -1033,7 +1038,6 @@ click radio /^Steady/
 click radio /^Bell tower/
 click button "Next"
 see h2 "Review"
-fill textbox "Character name" "Orla Peal"
 settle
 click button "Finish"
 see h1 "Orla Peal"

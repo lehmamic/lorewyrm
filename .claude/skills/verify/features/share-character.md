@@ -141,6 +141,12 @@ see h2 ="Class"
 click radio "Fighter"
 click button "Save and close"
 see text ="The draft of Jory Flint is saved."
+graphql { myCharacters { name viewerIsOwner draft { stepId state } } }
+answer "dnd-2024:class:fighter"
+click button "Actions for Jory Flint"
+click menuitem "Delete"
+gone link ="Jory Flint"
+settle
 ```
 
 - **Leave the campaign.** Until then the game master may read the character over MCP.

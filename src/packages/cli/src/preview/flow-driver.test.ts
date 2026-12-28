@@ -289,3 +289,74 @@ describe('play on a choice of numbers', () => {
     await expect(requireNoDialog(flow)).rejects.toThrow('The script ends while the dialog "Train it?" is open.');
   });
 });
+
+// Tiles of two values with a bonus of +2 and +1 on them, one of them capped.
+function bonusPage() {
+  const pressed = new Set<string>(['+2 Wit from Sage']);
+  const { flow } = fakePage([]);
+  const button = (name: string, more: Partial<AxNode> = {}) =>
+    node('button', name, { ...more, ...(pressed.has(name) && { isPressed: true }) });
+  const tree = () =>
+    node(
+      'RootWebArea',
+      '',
+      {},
+      node(
+        'main',
+        '',
+        {},
+        node('group', 'Training', {}, from('Sage')),
+        button('+2 Nerve from Sage', { isDisabled: true, description: 'Not above 20' }),
+        button('+1 Nerve from Sage', { isDisabled: true, description: 'Not above 20' }),
+        button('+2 Wit from Sage'),
+        button('+1 Wit from Sage'),
+        button('+2 Heart from Sage'),
+        button('+1 Heart from Sage'),
+      ),
+    );
+  flow.page = {
+    ...flow.page,
+    tree: () => Promise.resolve(tree()),
+    click: ({ name }) => {
+      if (!pressed.delete(name)) {
+        pressed.add(name);
+      }
+      return Promise.resolve();
+    },
+  };
+  return { flow, pressed };
+}
+
+describe('play on a bonus on tiles', () => {
+  it('ends with exactly the named buttons pressed', async () => {
+    const { flow, pressed } = bonusPage();
+
+    await play(flow, {
+      op: 'assign',
+      choice: 'Training',
+      from: 'Sage',
+      values: [
+        ['Heart', 2],
+        ['Wit', 1],
+      ],
+    });
+
+    expect([...pressed].sort()).toEqual(['+1 Wit from Sage', '+2 Heart from Sage']);
+  });
+
+  it('reads a lock with its reason', async () => {
+    const { flow } = bonusPage();
+    const locked = { op: 'locked', choice: 'Training', option: 'Nerve' } as const;
+
+    await expect(play(flow, { ...locked, why: 'above 20' })).resolves.toBeUndefined();
+    await expect(play(flow, { ...locked, option: 'Heart' })).rejects.toThrow('"Heart" is not locked.');
+  });
+
+  it('refuses a locked target', async () => {
+    const { flow } = bonusPage();
+
+    await expect(play(flow, { op: 'assign', choice: 'Training', values: [['Nerve', 2]] })).rejects.toThrow(
+      '"Nerve" cannot take 2: Not above 20',
+    );
+  });
+});

@@ -23,7 +23,7 @@ export function mainOf(tree: AxNode): AxNode {
   return withRole(tree, 'main')[0] ?? tree;
 }
 
-function originOf(group: AxNode): string | undefined {
+export function originOf(group: AxNode): string | undefined {
   for (const child of group.children.filter(({ role }) => role === 'paragraph')) {
     const text = textOf(child);
     const word = from.find((candidate) => text.startsWith(`${candidate} `));
@@ -68,6 +68,17 @@ export function optionsOf(container: AxNode): AxNode[] {
     ({ name, role }) =>
       role === 'radio' || !options.some((other) => name.startsWith(`${other.name}: `) && other.name !== name),
   );
+}
+
+export type BonusButton = { node: AxNode; value: string; amount: number };
+
+// The buttons of a bonus on the tiles of the scores, named such as "+2 Strength from Sage".
+export function bonusButtons(tree: AxNode, origin: string): BonusButton[] {
+  const pattern = new RegExp(`^([+−]\\d+) (.+) (?:${from.join('|').toLowerCase()}) (.+)$`);
+  return withRole(mainOf(tree), 'button').flatMap((node) => {
+    const [, amount, value, owner] = pattern.exec(node.name) ?? [];
+    return amount && value && owner === origin ? [{ node, value, amount: toNumber(amount) }] : [];
+  });
 }
 
 // The radio group of the numbers to hand out, such as "2 / 1".

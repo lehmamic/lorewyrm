@@ -4,6 +4,8 @@ import type { Workflow } from '@lorewyrm/plugin-api';
 
 import { allOf, type AxNode, collapsed, textOf, withRole } from './accessibility-tree.ts';
 import {
+  type BonusButton,
+  bonusButtons,
   choiceNames,
   choiceOf,
   distributionsOf,
@@ -12,6 +14,7 @@ import {
   mainOf,
   openPointsOf,
   optionsOf,
+  originOf,
   quoted,
   someOf,
   toNumber,
@@ -305,24 +308,72 @@ async function spend(flow: Flow, named: Named, values: readonly [string, number]
   }
 }
 
-// "Not assigned" is the first entry of the list of a value.
-async function handOut(flow: Flow, named: Named, values: readonly [string, number][]) {
-  const numbers = values.map(([, value]) => value);
-  let container = await choice(flow, named);
-  values.forEach(([name]) => fieldOf(container, name, named.choice));
-
+// Picks the distribution, such as "2 / 1", that holds the numbers.
+async function distribute(flow: Flow, named: Named, numbers: readonly number[]): Promise<AxNode> {
+  const container = await choice(flow, named);
   const distributions = distributionsOf(container);
   const current = distributions.find(({ radio }) => radio.isChecked);
-  if (distributions.length > 0 && !(current && holds(current.numbers, numbers))) {
-    const fitting = distributions.find((one) => holds(one.numbers, numbers));
-    if (!fitting) {
+  if (distributions.length === 0 || (current && holds(current.numbers, numbers))) {
+    return container;
+  }
+  const fitting = distributions.find((one) => holds(one.numbers, numbers));
+  if (!fitting) {
+    throw new FlowFailure(
+      `No distribution of ${quoted(named.choice)} fits ${numbers.join(', ')}, there are: ${someOf(distributions.map(({ radio }) => radio.name))}.`,
+    );
+  }
+  await click(flow, fitting.radio);
+  return choice(flow, named);
+}
+
+// A bonus on the tiles has no fields, its buttons stand on the tiles outside of its heading.
+async function handOutBonus(flow: Flow, named: Named, values: readonly [string, number][]) {
+  const container = await distribute(
+    flow,
+    named,
+    values.map(([, value]) => value),
+  );
+  const origin = originOf(container) ?? named.choice;
+  const buttons = async () => bonusButtons(await flow.page.tree(), origin);
+  const isWanted = ({ value, amount }: BonusButton) =>
+    values.some(([name, wanted]) => name === value && wanted === amount);
+  for (const { node } of (await buttons()).filter((button) => button.node.isPressed && !isWanted(button))) {
+    const extra = (await buttons()).find((button) => button.node.name === node.name && button.node.isPressed);
+    if (extra) {
+      await click(flow, extra.node);
+    }
+  }
+  for (const [name, amount] of values) {
+    const find = async () => (await buttons()).find((button) => button.value === name && button.amount === amount);
+    const button = await find();
+    if (!button) {
       throw new FlowFailure(
-        `No distribution of ${quoted(named.choice)} fits ${numbers.join(', ')}, there are: ${someOf(distributions.map(({ radio }) => radio.name))}.`,
+        `${quoted(named.choice)} has no button for ${amount} on ${quoted(name)}, there are: ${someOf((await buttons()).map(({ node }) => node.name))}.`,
       );
     }
-    await click(flow, fitting.radio);
-    container = await choice(flow, named);
+    if (button.node.isPressed) {
+      continue;
+    }
+    if (button.node.isDisabled) {
+      throw new FlowFailure(`${quoted(name)} cannot take ${amount}: ${button.node.description || 'it is disabled'}`);
+    }
+    await click(flow, button.node);
+    await answer(flow, named, name);
+    if (!(await find())?.node.isPressed) {
+      throw new FlowFailure(`${quoted(name)} did not take ${amount}.`);
+    }
   }
+}
+
+// "Not assigned" is the first entry of the list of a value.
+async function handOut(flow: Flow, named: Named, values: readonly [string, number][]) {
+  let container = await choice(flow, named);
+  values.forEach(([name]) => fieldOf(container, name, named.choice));
+  container = await distribute(
+    flow,
+    named,
+    values.map(([, value]) => value),
+  );
 
   const fields = withRole(container, 'combobox');
   // Why: a value that the target had before the command was agreed to, clearing it must not ask again.
@@ -356,8 +407,10 @@ async function handOut(flow: Flow, named: Named, values: readonly [string, numbe
 
 async function assign(flow: Flow, { choice: name, from, values }: Extract<FlowCommand, { op: 'assign' }>) {
   const named = { choice: name, from };
-  const isBudget = withRole(await choice(flow, named), 'spinbutton').length > 0;
-  await (isBudget ? spend : handOut)(flow, named, values);
+  const container = await choice(flow, named);
+  const isBudget = withRole(container, 'spinbutton').length > 0;
+  const hasFields = isBudget || withRole(container, 'combobox').length > 0;
+  await (isBudget ? spend : hasFields ? handOut : handOutBonus)(flow, named, values);
   requireAsked(
     flow,
     named,
@@ -385,10 +438,30 @@ async function dice(flow: Flow, { choice: name, from, totals }: Extract<FlowComm
   }
 }
 
+function requireLockedBonus(option: string, buttons: readonly BonusButton[], why: string | undefined): void {
+  if (!buttons.every(({ node }) => node.isDisabled)) {
+    throw new FlowFailure(`${quoted(option)} is not locked.`);
+  }
+  if (why !== undefined && !buttons.some(({ node }) => node.description.includes(collapsed(why)))) {
+    throw new FlowFailure(
+      `${quoted(option)} is locked for another reason: ${buttons[0]!.node.description || 'none is shown'}`,
+    );
+  }
+}
+
 async function locked(flow: Flow, command: Extract<FlowCommand, { op: 'locked' }>) {
   const { choice: name, from, option, why } = command;
   let container = await choice(flow, { choice: name, from });
   const field = withRole(container, 'combobox', 'spinbutton').find((node) => node.name === option);
+  if (!field && withRole(container, 'combobox', 'spinbutton').length === 0) {
+    const bonus = bonusButtons(await flow.page.tree(), originOf(container) ?? name).filter(
+      ({ value }) => value === option,
+    );
+    if (bonus.length > 0) {
+      requireLockedBonus(option, bonus, why);
+      return;
+    }
+  }
   if (!field) {
     container = await reveal(flow, () => choice(flow, { choice: name, from }), [option]);
   }

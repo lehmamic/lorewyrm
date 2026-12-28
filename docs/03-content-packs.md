@@ -119,7 +119,7 @@ the tags and numbers that the plugin reads, or they are listed after the others.
 
 An entry with `"unlisted": true`, such as a generated variant of one item, is left out of the compendium list until a search or a filter
 narrows it. Links and pickers show it as any other entry. See the
-[plugin API](../src/packages/plugin-api/README.md#entries-outside-the-default-list). This needs plugin API 1.42.
+[plugin API](../src/packages/plugin-api/README.md#entries-outside-the-default-list). This needs plugin API 1.43.
 
 ### Rename an entry
 

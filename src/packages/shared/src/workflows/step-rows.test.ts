@@ -67,13 +67,13 @@ describe('what stands below the rows of a step of choices', () => {
   const asked = { ...content, step: spells, entryId: null, featureIds: [], offered: [], choices: [learned], fixed };
   const below = (more: object = {}) => stepRows({ ...asked, ...more }).below.map(({ id }) => id);
 
-  it('is what comes in a role when the pick gives one, and what comes without one otherwise', () => {
+  it('is what comes in a role, for a pick that gives one', () => {
     expect(below()).toEqual(['demo:feat:tough']);
-    expect(below({ choices: [cantrips] })).toEqual(['demo:feature:extra']);
+    expect(below({ choices: [cantrips] })).toEqual([]);
   });
 
   it('is nothing in a step with gains, each gain keeps its row', () => {
-    const gains = { featureIds: ['demo:feature:extra'], hasGains: true, choices: [cantrips] };
+    const gains = { featureIds: ['demo:feature:extra'], hasGains: true };
 
     expect(below(gains)).toEqual([]);
     expect(shape(stepRows({ ...asked, ...gains })).map(([id]) => id)).toContain('demo:feature:extra');

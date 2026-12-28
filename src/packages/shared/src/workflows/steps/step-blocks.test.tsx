@@ -38,6 +38,7 @@ const tunes = (id: string, count: number, more: object = {}) => ({
   count,
   label: { en: 'Tunes' },
   from: { types: ['song'] },
+  grantAs: 'known',
   ...more,
 });
 const joined = { list: 'keeper-tunes' };
@@ -54,7 +55,7 @@ const pack: PluginPack = {
       grants: [
         { type: 'entry', entry: calling },
         { type: 'entry', entry: whisper },
-        { type: 'entry', entry: 'demo:song:hum' },
+        { type: 'entry', entry: 'demo:song:hum', as: 'known' },
       ],
       choices: [tunes('tunes', 2, { ...joined, feature: voice })],
       progression: {
@@ -84,7 +85,7 @@ const pack: PluginPack = {
       ],
     }),
     entry(voice, 'Voice', { description: { en: 'You sing for the guild.' } }),
-    entry(whisper, 'Whisper', { grants: [{ type: 'entry', entry: 'demo:song:hum' }] }),
+    entry(whisper, 'Whisper', { grants: [{ type: 'entry', entry: 'demo:song:hum', as: 'known' }] }),
     entry(gift, 'Gift', { choices: [tunes('gift', 1)] }),
     entry('demo:origin:plain', 'Plain', { choices: [tunes('origin', 1)] }),
     ...['Alder', 'Birch', 'Cedar', 'Hum'].map((name) => entry(`demo:song:${name.toLowerCase()}`, name)),

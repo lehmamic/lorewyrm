@@ -214,6 +214,14 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
 
         Assert.Equal((character.Play, article), (loaded.Play, loaded.NpcArticleId!.Value));
         Assert.Equivalent(character.Calculation, loaded.Calculation, strict: true);
+
+        loaded.JoinGroup(UserId.New(), Now);
+        loaded.ReturnToNpc(UserId.New(), Now);
+        await repository.UpdateAsync(loaded, Token);
+
+        var companion = (await repository.FindByIdAsync(character.Id, Token))!;
+        Assert.Equal(
+            (null, article, Now), (companion.NpcArticleId, companion.CompanionArticleId, companion.NpcReturnRequestedAt));
     }
 
     [Fact]

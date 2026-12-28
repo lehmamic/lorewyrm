@@ -34,4 +34,8 @@ public sealed record CharacterResponse(
     CharacterImagesResponse Images,
     IReadOnlyList<RuleOptionResponse> RuleOptions,
     IReadOnlyList<CharacterAdditionResponse> Additions,
-    bool ViewerCanChangeAdditions);
+    bool ViewerCanChangeAdditions,
+    bool IsCompanion,
+    Guid? CompanionArticleId,
+    Instant? NpcReturnRequestedAt,
+    bool ViewerCanMakeNpc);

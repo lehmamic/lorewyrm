@@ -1077,6 +1077,24 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         return npc;
     }
 
+    [Fact]
+    public async Task ACompanionFightsOnceAsAnAllyOfTheGroupAlsoWhenItJoinsDuringTheFight()
+    {
+        var npc = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Vex", ArticleCategory.Person));
+        var vex = Add(SheetOf(npc, """{"values":{"initiative":3}}"""));
+        npc.ChangeNpc(NpcDetails.Empty.WithStatblock(NpcStatblock.OfCharacter(vex.Id)), WorldFactory.CreatedAt);
+        var before = Ambush(Row("Vex", CombatantSource.OfNpc(npc.Id), 1));
+        await StartAsync(before.Id);
+
+        vex.JoinGroup(null, WorldFactory.CreatedAt);
+        var joined = (await AddAsync(before.Id, [vex.Id])).Run!.Fights.Single(fight => fight.EncounterId == before.Id.Value);
+        Assert.Single(joined.Fighters, fighter => fighter.CharacterId == vex.Id.Value);
+
+        var next = Ambush(Row("Vex", CombatantSource.OfNpc(npc.Id), 1));
+        var fight = (await StartAsync(next.Id)).Run!.Fights.Single(fight => fight.EncounterId == next.Id.Value);
+        Assert.Equal(FighterSide.Ally, Assert.Single(fight.Fighters, fighter => fighter.Name == "Vex").Side);
+    }
+
     private Character Calculated(string name, string stats)
     {
         var character = CharacterFactory.InCampaign(_campaign.Id, name);
@@ -1166,6 +1184,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
             _context.Articles,
             _sessions,
             _context.Statblocks,
+            _context.Characters,
             new StatblockRules(_context.RulePluginSelection, _context.CharacterRuleEngine(_engine)),
             _context.UsableEntries,
             _context.LootReferences,

@@ -70,7 +70,8 @@ public sealed record Contender
 
     public static Contender Of(Character character, FighterValues values) =>
         new(
-            null, character.Id, character.Name ?? string.Empty, FighterSide.Party, $"character:{character.Id}", 1,
+            null, character.Id, character.Name ?? string.Empty,
+            character.IsCompanion ? FighterSide.Ally : FighterSide.Party, $"character:{character.Id}", 1,
             isUnique: true, values, []);
 
     internal string FindGroupKeyAmong(IReadOnlySet<string> groupKeys) =>

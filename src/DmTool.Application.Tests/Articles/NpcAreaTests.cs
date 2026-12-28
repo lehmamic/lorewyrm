@@ -381,7 +381,9 @@ public sealed class NpcAreaTests : IAsyncLifetime
     }
 
     private async Task<IReadOnlyList<NpcSummaryResponse>> ListAsync() =>
-        await new ListCampaignNpcsQueryHandler(_context.Articles, _context.Campaigns, _context.Scopes, _context.Policy)
+        await new ListCampaignNpcsQueryHandler(
+                    _context.Articles, _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.Scopes,
+                    _context.Policy)
             .Handle(new ListCampaignNpcsQuery(_campaign.Id), Token);
 
     private async Task<(string? Listed, string? Read)> RolesAsync(UserId viewer)

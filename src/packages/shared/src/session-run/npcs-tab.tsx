@@ -33,11 +33,10 @@ function SceneCast({ sceneId, campaign, added, choices, onShowScene }: SceneCast
     campaign.encounters.filter(({ scenes }) => scenes.some(({ articleId }) => articleId === sceneId)),
   );
   const roles = new Map(choices.map(({ id, role }) => [id, role]));
-  const npcs = sceneNpcs({ sceneId, assigned, added, content, combatants, index }).map(({ id, name }) => ({
-    id,
-    name,
-    role: roles.get(id) ?? null,
-  }));
+  const companions = new Set(campaign.characters.map(({ companionArticleId }) => companionArticleId));
+  const npcs = sceneNpcs({ sceneId, assigned, added, content, combatants, index })
+    .filter(({ id }) => !companions.has(id))
+    .map(({ id, name }) => ({ id, name, role: roles.get(id) ?? null }));
 
   if (npcs.length === 0) {
     return (
@@ -72,6 +71,9 @@ export function NpcsTab({ campaign: campaignRef, session: sessionRef, scene, onS
         id
         ...useNpcChoices_campaign
         ...campaignRules_campaign
+        characters {
+          companionArticleId
+        }
         encounters {
           scenes {
             articleId

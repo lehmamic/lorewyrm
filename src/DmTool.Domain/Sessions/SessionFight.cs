@@ -193,7 +193,9 @@ public sealed record SessionFight(
 
     private static bool IsSame(Fighter fighter, Contender contender) =>
         (contender.CombatantId is not null && fighter.CombatantId == contender.CombatantId)
-        || (contender.IsUnique && fighter.GroupKey == contender.GroupKey);
+        || (contender.IsUnique
+            && (fighter.GroupKey == contender.GroupKey
+                || (contender.CharacterId is not null && fighter.CharacterId == contender.CharacterId)));
 
     private SessionFight WithUnique(Contender contender)
     {

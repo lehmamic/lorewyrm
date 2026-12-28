@@ -516,6 +516,87 @@ public sealed class CharacterTests
     }
 
     [Fact]
+    public void AnNpcJoinsTheGroupAndReturnsAsTheSameCharacter()
+    {
+        var gameMaster = UserId.New();
+        var npc = FinishedNpc();
+        var (id, article, campaign) = (npc.Id, npc.NpcArticleId, npc.CampaignId);
+        npc.ChangePlay("""{"used":{"hitPoints":4}}""", Now);
+
+        npc.JoinGroup(ownerId: null, Later);
+
+        Assert.Equal((null, article, null), (npc.NpcArticleId, npc.CompanionArticleId, npc.OwnerId));
+        Assert.True(npc.CanChangeOwner);
+        Assert.Throws<DomainException>(() => npc.JoinGroup(null, Later));
+
+        npc.ReturnToNpc(gameMaster, Later);
+
+        Assert.Equal((id, article, null, campaign), (npc.Id, npc.NpcArticleId, npc.CompanionArticleId, npc.CampaignId));
+        Assert.Equal("""{"used":{"hitPoints":4}}""", npc.Play);
+        Assert.Throws<DomainException>(() => npc.ReturnToNpc(gameMaster, Later));
+    }
+
+    [Fact]
+    public void OnlyThePlayerDecidesThatTheirCharacterBecomesAnNpcAgain()
+    {
+        var (gameMaster, player) = (UserId.New(), UserId.New());
+        var npc = FinishedNpc();
+        npc.JoinGroup(player, Later);
+
+        Assert.False(npc.CanChangeOwner);
+        Assert.Throws<DomainException>(() => npc.ChangeOwner(null, Later));
+        Assert.Throws<DomainException>(() => npc.AnswerNpcReturn(player, agrees: true, Later));
+
+        npc.ReturnToNpc(gameMaster, Later);
+
+        Assert.Equal((player, Later), (npc.OwnerId, npc.NpcReturnRequestedAt));
+        Assert.Throws<DomainException>(() => npc.AnswerNpcReturn(gameMaster, agrees: true, Later));
+
+        npc.AnswerNpcReturn(player, agrees: false, Later);
+
+        Assert.Equal((player, null), (npc.OwnerId, npc.NpcReturnRequestedAt));
+
+        npc.ReturnToNpc(gameMaster, Later);
+        npc.WithdrawNpcReturn(Later);
+
+        Assert.Throws<DomainException>(() => npc.AnswerNpcReturn(player, agrees: true, Later));
+
+        npc.ReturnToNpc(gameMaster, Later);
+        npc.AnswerNpcReturn(player, agrees: true, Later);
+
+        Assert.Equal((null, null, false), (npc.OwnerId, npc.NpcReturnRequestedAt, npc.IsCompanion));
+        Assert.NotNull(npc.NpcArticleId);
+    }
+
+    [Fact]
+    public void ACompanionStaysInTheCampaignOfItsArticleAndACopyIsNoCompanion()
+    {
+        var npc = FinishedNpc();
+        npc.JoinGroup(UserId.New(), Later);
+
+        Assert.Throws<DomainException>(() => npc.LeaveCampaign(Later));
+        Assert.Throws<DomainException>(() => npc.AssignTo(CampaignId.New(), npc.RuleSystemId, 1, Later));
+        Assert.False(npc.TransferTo(CampaignId.New(), npc.RuleSystemId, 1, Later).IsCompanion);
+    }
+
+    [Fact]
+    public void ADraftOfAnNpcDoesNotJoinTheGroup()
+    {
+        var draft = Character.StartForNpc(
+            ArticleId.New(), CampaignId.New(), RuleSystemCatalog.DnD2024, "Old Marta", "create", "class", "{}", StateVersions.Current, Now);
+
+        Assert.Throws<DomainException>(() => draft.JoinGroup(null, Later));
+    }
+
+    private static Character FinishedNpc()
+    {
+        var npc = Character.StartForNpc(
+            ArticleId.New(), CampaignId.New(), RuleSystemCatalog.DnD2024, "Old Marta", "create", "class", "{}", StateVersions.Current, Now);
+        npc.CompleteWorkflow(Now);
+        return npc;
+    }
+
+    [Fact]
     public void RefusesATransferThatMakesNoSense()
     {
         var left = Ready();

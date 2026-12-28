@@ -336,6 +336,10 @@ msgstr "{name} verteilt"
 msgid "{name} in {bookName}"
 msgstr "{name} in {bookName}"
 
+#: src/packages/shared/src/characters/use-npc-group-actions.ts
+msgid "{name} is an NPC again"
+msgstr "{name} ist wieder ein NSC"
+
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "{name} is no longer open here"
 msgstr "{name} ist hier nicht mehr freigeschaltet"
@@ -369,6 +373,10 @@ msgstr "{name} übrig"
 msgid "{name} moved to position {position} of {count}"
 msgstr "{name} an Position {position} von {count} verschoben"
 
+#: src/packages/shared/src/characters/use-npc-group-actions.ts
+msgid "{name} now accompanies the group"
+msgstr "{name} begleitet jetzt die Gruppe"
+
 #: src/packages/shared/src/members/world-members.tsx
 msgid "{name} now owns the world"
 msgstr "Die Welt gehört jetzt {name}"
@@ -389,6 +397,10 @@ msgstr "{name} hat {what} erhalten"
 #: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
 msgid "{name} saving throw"
 msgstr "Rettungswurf {name}"
+
+#: src/packages/shared/src/characters/use-npc-group-actions.ts
+msgid "{name} stays your character"
+msgstr "{name} bleibt dein Charakter"
 
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 msgid "{name} then manages the members and can delete the world. You stay a contributor and cannot undo this yourself."
@@ -672,6 +684,16 @@ msgstr "Einladung zu {targetName} annehmen"
 msgid "Accepted"
 msgstr "Angenommen"
 
+#: src/packages/shared/src/characters/character-facts.tsx
+#: src/packages/shared/src/npcs/npc-group.tsx
+#: src/packages/shared/src/session-run/characters-tab.tsx
+msgid "Accompanies the group"
+msgstr "Begleitet die Gruppe"
+
+#: src/packages/shared/src/npcs/npc-group.tsx
+msgid "Accompanies the group, played by {player}"
+msgstr "Begleitet die Gruppe, gespielt von {player}"
+
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 #: src/packages/shared/src/pages/settings/settings-page.tsx
 msgid "Account"
@@ -716,6 +738,11 @@ msgstr "Hinzufügen"
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "Add «{entered}» as free text"
 msgstr "«{entered}» als Freitext hinzufügen"
+
+#. placeholder {0}: article.name
+#: src/packages/shared/src/npcs/npc-group-dialog.tsx
+msgid "Add {0} to the group"
+msgstr "{0} in die Gruppe aufnehmen"
 
 #: src/packages/shared/src/details/editable-text.tsx
 #: src/packages/shared/src/workflows/shop/quantity-control.tsx
@@ -815,6 +842,14 @@ msgstr "Zu einem Plot oder einer Szene hinzufügen"
 msgid "Add to the fight"
 msgstr "Zum Kampf hinzufügen"
 
+#: src/packages/shared/src/npcs/npc-group-dialog.tsx
+msgid "Add to the group"
+msgstr "In die Gruppe aufnehmen"
+
+#: src/packages/shared/src/npcs/npc-group.tsx
+msgid "Add to the group…"
+msgstr "In die Gruppe aufnehmen…"
+
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Add to the path"
 msgstr "Zum Pfad hinzufügen"
@@ -873,6 +908,10 @@ msgstr "Bereiche der Verwaltung"
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "Agent"
 msgstr "Agent"
+
+#: src/packages/shared/src/characters/npc-return-alert.tsx
+msgid "Agree"
+msgstr "Zustimmen"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/characters/character-aliases.tsx
@@ -1094,6 +1133,14 @@ msgstr "In Artikeln stehen Orte, Personen, Plots und alles andere, was du festh�
 #: src/packages/shared/src/story/story-toolbar.tsx
 msgid "As the players see it"
 msgstr "Wie die Spieler es sehen"
+
+#: src/packages/shared/src/characters/character-card.tsx
+msgid "Asked back as an NPC"
+msgstr "Als NSC zurückgewünscht"
+
+#: src/packages/shared/src/characters/use-npc-group-actions.ts
+msgid "Asked the player of {name}"
+msgstr "Anfrage zu {name} gesendet"
 
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
 msgid "Assign character"
@@ -1955,6 +2002,7 @@ msgid "Contents"
 msgstr "Inhalt"
 
 #: src/packages/shared/src/characters/character-card.tsx
+#: src/packages/shared/src/npcs/npc-group-dialog.tsx
 #: src/packages/shared/src/pages/characters/character-page.tsx
 msgid "Continue"
 msgstr "Fortsetzen"
@@ -2794,6 +2842,10 @@ msgstr "Statblöcke filtern"
 msgid "Finish"
 msgstr "Abschliessen"
 
+#: src/packages/shared/src/npcs/npc-group-dialog.tsx
+msgid "Finish it first, then it can join the group."
+msgstr "Stelle ihn zuerst fertig, dann kann er in die Gruppe."
+
 #: src/packages/shared/src/pages/print/print-character-page.tsx
 msgid "Finish it first, then you can print it."
 msgstr "Stelle ihn zuerst fertig, dann kannst du ihn drucken."
@@ -3127,6 +3179,10 @@ msgstr "Gehe zum Welt-Wiki"
 msgid "Go to worlds"
 msgstr "Gehe zu Welten"
 
+#: src/packages/shared/src/npcs/npc-group.tsx
+msgid "Group"
+msgstr "Gruppe"
+
 #: src/packages/shared/src/encounters/encounter-list.tsx
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "Group by"
@@ -3250,6 +3306,10 @@ msgstr "Ich leite"
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "I play in"
 msgstr "Ich spiele mit"
+
+#: src/packages/shared/src/characters/npc-return-alert.tsx
+msgid "If you agree, the character leaves your list and only the game master sees it. Everything on the sheet stays as it is."
+msgstr "Wenn du zustimmst, verschwindet der Charakter aus deiner Liste und nur die Spielleitung sieht ihn. Auf dem Bogen bleibt alles, wie es ist."
 
 #: src/packages/shared/src/measures/use-measurement-system-options.ts
 msgid "Imperial"
@@ -3448,6 +3508,10 @@ msgstr "{name} behalten"
 #: src/packages/shared/src/members/world-members.tsx
 msgid "Keep {name} as a direct member"
 msgstr "{name} als direktes Mitglied behalten"
+
+#: src/packages/shared/src/characters/npc-return-alert.tsx
+msgid "Keep the character"
+msgstr "Charakter behalten"
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
@@ -3710,6 +3774,11 @@ msgstr "Magischer Gegenstand"
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Magic items"
 msgstr "Magische Gegenstände"
+
+#: src/packages/shared/src/characters/character-menu.tsx
+#: src/packages/shared/src/npcs/npc-group.tsx
+msgid "Make an NPC again"
+msgstr "Wieder zum NSC machen"
 
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 msgid "Make owner"
@@ -4872,6 +4941,14 @@ msgstr "Eins mehr"
 msgid "One-shot"
 msgstr "One-Shot"
 
+#: src/packages/shared/src/npcs/npc-group-dialog.tsx
+msgid "Only a character has a level, equipment and a player. Create one first, it takes the place of the stat block."
+msgstr "Nur ein Charakter hat eine Stufe, Ausrüstung und einen Spieler. Erstelle zuerst einen, er ersetzt den Statblock."
+
+#: src/packages/shared/src/npcs/npc-group-dialog.tsx
+msgid "Only a character has a level, equipment and a player. Create one first."
+msgstr "Nur ein Charakter hat eine Stufe, Ausrüstung und einen Spieler. Erstelle zuerst einen."
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Only a placeholder, the content is still missing."
 msgstr "Nur ein Platzhalter, der Inhalt fehlt noch."
@@ -4928,6 +5005,7 @@ msgstr "Nur die Spielleitung sieht die Statblöcke"
 
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 #: src/packages/shared/src/characters/draft-player-field.tsx
+#: src/packages/shared/src/npcs/npc-group-dialog.tsx
 msgid "Only the game masters see this character until you give it to a player."
 msgstr "Nur die Spielleitung sieht diesen Charakter, bis du ihn jemandem gibst."
 
@@ -5015,6 +5093,10 @@ msgstr "Einstellungen öffnen"
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 msgid "Open stat block"
 msgstr "Statblock öffnen"
+
+#: src/packages/shared/src/characters/character-menu.tsx
+msgid "Open the article"
+msgstr "Artikel öffnen"
 
 #: src/packages/shared/src/characters/use-character-actions.tsx
 msgid "Open the copy"
@@ -5412,6 +5494,7 @@ msgstr "Gespielt in {titles}"
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
+#: src/packages/shared/src/npcs/npc-group-dialog.tsx
 msgid "Player"
 msgstr "Spieler"
 
@@ -7163,6 +7246,11 @@ msgstr "Die Änderung gilt vorerst nur auf diesem Gerät."
 msgid "The change to version {version} of the rules was taken back"
 msgstr "Der Wechsel auf Version {version} der Regeln wurde zurückgenommen"
 
+#: src/packages/shared/src/characters/npc-return-alert.tsx
+#: src/packages/shared/src/characters/use-npc-group-actions.ts
+msgid "The character becomes an NPC again when the player agrees."
+msgstr "Der Charakter wird wieder ein NSC, sobald der Spieler zustimmt."
+
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 msgid "The character belongs to you. You can assign it to a campaign at any time."
 msgstr "Der Charakter gehört dir. Du kannst ihn jederzeit einer Kampagne zuweisen."
@@ -7178,6 +7266,10 @@ msgstr "Der Charakter nutzt jetzt Version {version}"
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 msgid "The character receives it in addition to what was chosen."
 msgstr "Der Charakter erhält ihn zusätzlich zu dem, was gewählt wurde."
+
+#: src/packages/shared/src/npcs/npc-group-dialog.tsx
+msgid "The character stays the same and moves to the characters. This article and its secrets stay with you."
+msgstr "Der Charakter bleibt derselbe und wechselt zu den Charakteren. Dieser Artikel und seine Geheimnisse bleiben bei dir."
 
 #: src/packages/shared/src/session-run/fight-line-up.tsx
 msgid "The characters of this encounter are a fixed choice without {leftOut}. Select them here to bring them in."
@@ -7233,6 +7325,10 @@ msgstr "Die freien Regeln aller Regelsysteme. Inhalte aus Büchern findest du in
 #: src/packages/shared/src/workflows/option-picker.tsx
 msgid "the game master"
 msgstr "die Spielleitung"
+
+#: src/packages/shared/src/characters/npc-return-alert.tsx
+msgid "The game master wants to play {name} as an NPC again"
+msgstr "Die Spielleitung möchte {name} wieder als NSC spielen"
 
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "The group reads your changes as soon as you save."
@@ -7308,6 +7404,11 @@ msgstr "Der Spieler kann den Charakter wieder zuweisen."
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 msgid "The player sees the character in their own list and can take it to other campaigns."
 msgstr "Der Spieler sieht den Charakter in seiner eigenen Liste und kann ihn in andere Kampagnen mitnehmen."
+
+#: src/packages/shared/src/characters/change-owner-dialog.tsx
+#: src/packages/shared/src/npcs/npc-group-dialog.tsx
+msgid "The player sees the whole character sheet with its notes. It becomes an NPC again only when the player agrees."
+msgstr "Der Spieler sieht den ganzen Charakterbogen mit seinen Notizen. Der Charakter wird nur wieder ein NSC, wenn der Spieler zustimmt."
 
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "The players are voting on the date."
@@ -7600,6 +7701,7 @@ msgid "This book is not imported"
 msgstr "Dieses Buch ist nicht importiert"
 
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
+#: src/packages/shared/src/npcs/npc-group-dialog.tsx
 msgid "This campaign has no members."
 msgstr "Diese Kampagne hat keine Mitglieder."
 
@@ -7637,6 +7739,7 @@ msgstr "Dieser Charakter ist noch nicht auf Version {version} der Regeln umgeste
 
 #: src/packages/shared/src/core-values/character-core-value-list.tsx
 #: src/packages/shared/src/npcs/npc-character-summary.tsx
+#: src/packages/shared/src/npcs/npc-group-dialog.tsx
 #: src/packages/shared/src/pages/characters/character-page.tsx
 #: src/packages/shared/src/pages/print/print-character-page.tsx
 msgid "This character is not finished yet"
@@ -7740,6 +7843,10 @@ msgstr "Das ist die Fassung aus {version}. Sie gilt hier."
 #: src/packages/shared/src/session-run/use-give-loot.ts
 msgid "This loot was handed out in the meantime."
 msgstr "Diese Beute wurde inzwischen verteilt."
+
+#: src/packages/shared/src/npcs/npc-group-dialog.tsx
+msgid "This NPC has no character yet"
+msgstr "Dieser NSC hat noch keinen Charakter"
 
 #: src/packages/shared/src/routing/route-error.tsx
 msgid "This page could not be shown"
@@ -8124,6 +8231,14 @@ msgstr "Für Spieler sichtbar."
 msgid "Visible to the group"
 msgstr "Für die Gruppe sichtbar"
 
+#: src/packages/shared/src/characters/npc-return-alert.tsx
+msgid "Waiting for {player}"
+msgstr "Warten auf {player}"
+
+#: src/packages/shared/src/npcs/npc-group.tsx
+msgid "Waiting for {player} to agree"
+msgstr "Warten auf die Zustimmung von {player}"
+
 #: src/packages/shared/src/migrations/use-migration-labels.ts
 msgid "Waiting for a locked book"
 msgstr "Wartet auf ein gesperrtes Buch"
@@ -8291,10 +8406,20 @@ msgstr "Wei"
 msgid "Withdraw the invitation for {name}"
 msgstr "Einladung für {name} zurückziehen"
 
+#: src/packages/shared/src/characters/character-menu.tsx
+#: src/packages/shared/src/characters/npc-return-alert.tsx
+#: src/packages/shared/src/npcs/npc-group.tsx
+msgid "Withdraw the request"
+msgstr "Anfrage zurückziehen"
+
 #: src/packages/shared/src/members/campaign-members.tsx
 #: src/packages/shared/src/members/world-members.tsx
 msgid "Withdrew the invitation for {name}"
 msgstr "Einladung für {name} zurückgezogen"
+
+#: src/packages/shared/src/characters/use-npc-group-actions.ts
+msgid "Withdrew the request for {name}"
+msgstr "Anfrage zu {name} zurückgezogen"
 
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "Without a date"
@@ -8486,6 +8611,7 @@ msgid "You sign in with your Lorewyrm account."
 msgstr "Du meldest dich mit deinem Lorewyrm-Konto an."
 
 #: src/packages/shared/src/characters/character-facts.tsx
+#: src/packages/shared/src/npcs/npc-group.tsx
 msgid "Your character"
 msgstr "Dein Charakter"
 

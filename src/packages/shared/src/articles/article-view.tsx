@@ -35,6 +35,7 @@ export type ArticleViewProps = {
   playedChange: ArticlePlayedChange;
   onCreateChild: (category?: ArticleCategory) => void;
   isDeleting: boolean;
+  onChanged: () => void;
 };
 
 export function ArticleView({
@@ -49,6 +50,7 @@ export function ArticleView({
   playedChange,
   onCreateChild,
   isDeleting,
+  onChanged,
 }: ArticleViewProps) {
   const { t } = useLingui();
   const { npc } = article;
@@ -68,7 +70,15 @@ export function ArticleView({
 
   if (npc) {
     return (
-      <NpcView campaignId={scope.id} article={article} npc={npc} articles={articles} toolbar={toolbar} facts={facts} />
+      <NpcView
+        campaignId={scope.id}
+        article={article}
+        npc={npc}
+        articles={articles}
+        toolbar={toolbar}
+        facts={facts}
+        onChanged={onChanged}
+      />
     );
   }
 

@@ -14,7 +14,6 @@ namespace DmTool.Application.Encounters;
 internal static partial class EncounterMapper
 {
     [MapperIgnoreSource(nameof(Encounter.Combatants))]
-    [MapperIgnoreSource(nameof(Encounter.Opponents))]
     [MapperIgnoreSource(nameof(Encounter.ParticipantIds))]
     [MapperIgnoreSource(nameof(Encounter.SceneIds))]
     [MapperIgnoreSource(nameof(Encounter.SessionId))]

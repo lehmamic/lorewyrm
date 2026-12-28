@@ -23,6 +23,7 @@ export function CharacterDialogs({ character: characterRef, dialog, actions, onC
         id
         name
         viewerIsOwner
+        isCompanion
         ruleSystem {
           id
         }
@@ -64,6 +65,7 @@ export function CharacterDialogs({ character: characterRef, dialog, actions, onC
           name={name}
           campaignId={campaign.campaignId}
           ownerId={ownerId}
+          isCompanion={character.isCompanion}
           isProcessing={actions.isChangingOwner}
           onChange={(next) => {
             if (next === ownerId) {

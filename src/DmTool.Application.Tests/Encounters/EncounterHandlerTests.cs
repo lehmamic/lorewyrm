@@ -86,6 +86,7 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
             _context.Articles,
             _sessions,
             _context.Statblocks,
+            _context.Characters,
             new StatblockRules(_context.RulePluginSelection, _context.CharacterRuleEngine(_engine)),
             _context.UsableEntries,
             _context.LootReferences,
@@ -550,6 +551,35 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
             row.Quantity,
             [.. row.Loot.Select(item => new LootItemData(item.EntryId, item.Text))]);
 
+    [Fact]
+    public async Task AnNpcThatAccompaniesTheGroupLeavesItsPlaceUntilItReturns()
+    {
+        var npc = Npc(null);
+        var vex = Character.StartForNpc(
+            npc.Id, _campaign.Id, _campaign.RuleSystemId, "Vex", "create", "class", "{}", StateVersions.Current, WorldFactory.CreatedAt);
+        vex.CompleteWorkflow(WorldFactory.CreatedAt);
+        Add(vex);
+        var id = EncounterId.From((await CreateAsync()).Id);
+        CombatantData asOpponent = new(null, "Vex", null, null, npc.Id, CombatantSide.Enemy, 1, null);
+        CombatantData toads = new(null, "Cave Toad", CaveToad, null, null, CombatantSide.Enemy, 2, null);
+        await FillAsync(id, asOpponent, toads);
+
+        vex.JoinGroup(null, WorldFactory.CreatedAt);
+
+        var without = await GetAsync(id);
+        Assert.Equal(["Cave Toad"], without.Combatants.Select(combatant => combatant.Name));
+        Assert.Contains(vex.Id.Value, without.Party.Select(member => member.CharacterId));
+        Assert.Equal(["Cave Toad"], (await FillAsync(id, toads)).Combatants.Select(combatant => combatant.Name));
+        await Assert.ThrowsAsync<InvalidInputException>(async () =>
+            await FillAsync(EncounterId.From((await CreateAsync()).Id), asOpponent));
+
+        vex.ReturnToNpc(_gameMaster, WorldFactory.CreatedAt);
+
+        var back = await GetAsync(id);
+        Assert.Equal(["Cave Toad", "Vex"], back.Combatants.Select(combatant => combatant.Name).Order());
+        Assert.DoesNotContain(vex.Id.Value, back.Party.Select(member => member.CharacterId));
+    }
+
     private Character Add(Character character)
     {
         _context.Characters.AddAsync(character, CancellationToken.None);
@@ -590,7 +620,7 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
             .Handle(new CreateEncounterCommand(_campaign.Id, "Ambush", sceneId is { } scene ? [scene] : [], sessionId), Token);
 
     private async Task<EncounterResponse> FillAsync(EncounterId id, params CombatantData[] combatants) =>
-        await new ChangeEncounterCombatantsCommandHandler(Editor, References, _context.Policy)
+        await new ChangeEncounterCombatantsCommandHandler(Editor, References, _context.Characters, _context.Policy)
             .Handle(new ChangeEncounterCombatantsCommand(id, combatants), Token);
 
     private async Task<EncounterResponse> ChooseAsync(EncounterId id, IReadOnlyList<CharacterId>? participants) =>

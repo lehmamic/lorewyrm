@@ -1,18 +1,20 @@
 import { useLingui } from '@lingui/react/macro';
-import { NotebookPen } from 'lucide-react';
+import { NotebookPen, ScrollText } from 'lucide-react';
 import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
+import { Link } from 'react-router';
 
 import { Button, ControlSize, Heading, HeadingSize, Spinner, Text, TextColor } from '@lorewyrm/design-system';
 
 import { QueryBoundary } from '../relay/query-boundary';
 import { parseInstant } from '../relay/scalars';
-import { logParameter, newLogParameter } from '../routing/app-path';
+import { campaignStoryPath, logParameter, newLogParameter } from '../routing/app-path';
 import { optionalParameter, useUrlAction, useUrlState } from '../routing/url-state';
+import { SessionStatus } from '../sessions/session-status';
 import type { sessionLogsQuery } from './__generated__/sessionLogsQuery.graphql';
 import { NewSessionLog } from './new-session-log';
 import { SessionLogEntry } from './session-log-entry';
-import { LogList, LogsHeader, LogsRoot } from './session-logs.styled';
+import { LogList, LogsActions, LogsHeader, LogsRoot } from './session-logs.styled';
 
 const linkedLogSchema = { logId: optionalParameter(logParameter) };
 
@@ -82,11 +84,18 @@ export function SessionLogs(props: SessionLogsProps) {
         <Heading level={3} size={HeadingSize.Small} id="session-logs-heading">
           {t`Session log`}
         </Heading>
-        {!isWriting && (
-          <Button size={ControlSize.Small} iconStart={<NotebookPen aria-hidden />} onClick={() => setIsWriting(true)}>
-            {t`Write log`}
-          </Button>
-        )}
+        <LogsActions>
+          {props.sessionStatus === SessionStatus.Played && (
+            <Button asChild size={ControlSize.Small} iconStart={<ScrollText aria-hidden />}>
+              <Link to={campaignStoryPath(props.campaignId)}>{t`The story so far`}</Link>
+            </Button>
+          )}
+          {!isWriting && (
+            <Button size={ControlSize.Small} iconStart={<NotebookPen aria-hidden />} onClick={() => setIsWriting(true)}>
+              {t`Write log`}
+            </Button>
+          )}
+        </LogsActions>
       </LogsHeader>
       <QueryBoundary
         fallback={<Spinner label={t`Loading`} />}

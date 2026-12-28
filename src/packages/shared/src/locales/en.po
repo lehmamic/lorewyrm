@@ -917,6 +917,10 @@ msgstr "Articles"
 msgid "Articles hold places, people, plots and everything else you write down."
 msgstr "Articles hold places, people, plots and everything else you write down."
 
+#: src/packages/shared/src/story/story-toolbar.tsx
+msgid "As the players see it"
+msgstr "As the players see it"
+
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
 msgid "Assign character"
 msgstr "Assign character"
@@ -994,8 +998,10 @@ msgstr "Back to the campaign"
 #: src/packages/shared/src/pages/npcs/campaign-npcs-page.tsx
 #: src/packages/shared/src/pages/print/print-compendium-page.tsx
 #: src/packages/shared/src/pages/print/print-statblock-page.tsx
+#: src/packages/shared/src/pages/print/print-story-page.tsx
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
+#: src/packages/shared/src/pages/story/campaign-story-page.tsx
 msgid "Back to the campaigns"
 msgstr "Back to the campaigns"
 
@@ -2037,6 +2043,10 @@ msgstr "Dex"
 msgid "Diary"
 msgstr "Diary"
 
+#: src/packages/shared/src/story/story-toolbar.tsx
+msgid "Diary of {name}"
+msgstr "Diary of {name}"
+
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Dice pool"
 msgstr "Dice pool"
@@ -2342,6 +2352,10 @@ msgstr "Everyone in this campaign sees the content of the books you unlock here.
 msgid "Everyone in this campaign sees the content of the books you unlock here. Only administrators assign books to people."
 msgstr "Everyone in this campaign sees the content of the books you unlock here. Only administrators assign books to people."
 
+#: src/packages/shared/src/story/story-toolbar.tsx
+msgid "Everything"
+msgstr "Everything"
+
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "Everything on the server. Players see only the free rules and what is unlocked in their campaign."
 msgstr "Everything on the server. Players see only the free rules and what is unlocked in their campaign."
@@ -2555,6 +2569,7 @@ msgid "Game master"
 msgstr "Game master"
 
 #: src/packages/shared/src/session-logs/use-session-log-labels.ts
+#: src/packages/shared/src/story/story-toolbar.tsx
 msgid "Game master log"
 msgstr "Game master log"
 
@@ -2706,6 +2721,10 @@ msgstr "Go to the initiative"
 #: src/packages/shared/src/session-run/use-run-tab-commands.tsx
 msgid "Go to the scene"
 msgstr "Go to the scene"
+
+#: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
+msgid "Go to the story so far"
+msgstr "Go to the story so far"
 
 #: src/packages/shared/src/app-commands/commands/use-navigation-commands.tsx
 msgid "Go to world members"
@@ -3119,6 +3138,7 @@ msgstr "Live notes"
 #: src/packages/shared/src/books/book-search-results.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-list.tsx
+#: src/packages/shared/src/story/story-list.tsx
 msgid "Load more"
 msgstr "Load more"
 
@@ -3134,6 +3154,7 @@ msgstr "Load more"
 #: src/packages/shared/src/npcs/article-npcs.tsx
 #: src/packages/shared/src/npcs/npc-boundary.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
+#: src/packages/shared/src/pages/print/print-story-page.tsx
 #: src/packages/shared/src/print/cards/print-entry-cards.tsx
 #: src/packages/shared/src/print/print-layout.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
@@ -3636,6 +3657,10 @@ msgstr "New version of the rules"
 msgid "New world"
 msgstr "New world"
 
+#: src/packages/shared/src/story/story-toolbar.tsx
+msgid "Newest first"
+msgstr "Newest first"
+
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Next"
@@ -3782,6 +3807,16 @@ msgstr "No encounters yet"
 msgid "No entries found"
 msgstr "No entries found"
 
+#: src/packages/shared/src/pages/print/print-story-page.tsx
+#: src/packages/shared/src/story/story-list.tsx
+msgid "No entry matches this filter"
+msgstr "No entry matches this filter"
+
+#: src/packages/shared/src/story/print-story-session.tsx
+#: src/packages/shared/src/story/story-session.tsx
+msgid "No entry yet."
+msgstr "No entry yet."
+
 #: src/packages/shared/src/encounters/encounter-party.tsx
 msgid "No finished character belongs to this campaign yet."
 msgstr "No finished character belongs to this campaign yet."
@@ -3905,6 +3940,11 @@ msgstr "No session"
 #: src/packages/shared/src/encounters/encounter-session-field.tsx
 msgid "No session found"
 msgstr "No session found"
+
+#: src/packages/shared/src/pages/print/print-story-page.tsx
+#: src/packages/shared/src/story/story-list.tsx
+msgid "No session played yet"
+msgstr "No session played yet"
 
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "No sessions planned yet"
@@ -4210,6 +4250,10 @@ msgstr "Offline – data may be outdated"
 msgid "Old id"
 msgstr "Old id"
 
+#: src/packages/shared/src/story/story-toolbar.tsx
+msgid "Oldest first"
+msgstr "Oldest first"
+
 #: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
 #: src/packages/shared/src/books/section-contents.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
@@ -4260,7 +4304,7 @@ msgstr "Only administrators can open this area"
 msgid "Only for you, below the stat block."
 msgstr "Only for you, below the stat block."
 
-#: src/packages/shared/src/session-logs/session-log-entry.tsx
+#: src/packages/shared/src/session-logs/log-secret-part.tsx
 #: src/packages/shared/src/session-logs/use-session-log-labels.ts
 msgid "Only game masters"
 msgstr "Only game masters"
@@ -4300,6 +4344,8 @@ msgid "Only this session"
 msgstr "Only this session"
 
 #: src/packages/shared/src/session-logs/use-session-log-labels.ts
+#: src/packages/shared/src/story/print-story-session.tsx
+#: src/packages/shared/src/story/story-session.tsx
 msgid "Only you"
 msgstr "Only you"
 
@@ -4443,6 +4489,10 @@ msgstr "or"
 #: src/packages/shared/src/workflows/choices/table-choice.tsx
 msgid "Or pick a result"
 msgstr "Or pick a result"
+
+#: src/packages/shared/src/story/story-toolbar.tsx
+msgid "Order"
+msgstr "Order"
 
 #: src/packages/shared/src/compendium/entry-details-table.tsx
 msgctxt "items"
@@ -4848,6 +4898,14 @@ msgstr "Print spell cards"
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Print the maps"
 msgstr "Print the maps"
+
+#: src/packages/shared/src/pages/print/print-story-page.tsx
+msgid "Print the secret parts"
+msgstr "Print the secret parts"
+
+#: src/packages/shared/src/pages/story/campaign-story-page.tsx
+msgid "Print the story"
+msgstr "Print the story"
 
 #: src/packages/shared/src/print/print-layout.tsx
 msgid "Print view"
@@ -5711,8 +5769,8 @@ msgstr "second"
 msgid "Secret"
 msgstr "Secret"
 
+#: src/packages/shared/src/session-logs/log-secret-part.tsx
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
-#: src/packages/shared/src/session-logs/session-log-entry.tsx
 msgid "Secret part"
 msgstr "Secret part"
 
@@ -5822,6 +5880,7 @@ msgid "Short description"
 msgstr "Short description"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
+#: src/packages/shared/src/story/story-toolbar.tsx
 msgid "Show"
 msgstr "Show"
 
@@ -5852,6 +5911,10 @@ msgstr "Show everyone"
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "Show everyone to assign this book to a person."
 msgstr "Show everyone to assign this book to a person."
+
+#: src/packages/shared/src/story/story-list.tsx
+msgid "Show everything"
+msgstr "Show everything"
 
 #: src/packages/shared/src/features/summarized-text.tsx
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
@@ -6129,6 +6192,10 @@ msgstr "Subclasses"
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Success"
 msgstr "Success"
+
+#: src/packages/shared/src/story/story-toolbar.tsx
+msgid "Summaries"
+msgstr "Summaries"
 
 #: src/packages/shared/src/session-logs/use-session-log-labels.ts
 msgid "Summary"
@@ -6476,6 +6543,17 @@ msgstr "The session plays in"
 #: src/packages/shared/src/statblocks/statblock-body.tsx
 msgid "The stat block could not be shown"
 msgstr "The stat block could not be shown"
+
+#: src/packages/shared/src/pages/print/print-story-page.tsx
+msgid "The story could not be loaded completely"
+msgstr "The story could not be loaded completely"
+
+#: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
+#: src/packages/shared/src/pages/print/print-story-page.tsx
+#: src/packages/shared/src/pages/story/campaign-story-page.tsx
+#: src/packages/shared/src/session-logs/session-logs.tsx
+msgid "The story so far"
+msgstr "The story so far"
 
 #: src/packages/shared/src/books/campaign-book-conflicts.tsx
 msgid "The upper book applies. Change the order if you want the other version."
@@ -6882,6 +6960,7 @@ msgstr "Transition removed"
 
 #: src/packages/shared/src/character-sheet/condition-overview.tsx
 #: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+#: src/packages/shared/src/pages/print/print-story-page.tsx
 #: src/packages/shared/src/rule-engine/rules-load-error.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
@@ -7321,6 +7400,10 @@ msgstr "Write"
 msgid "Write a pitch"
 msgstr "Write a pitch"
 
+#: src/packages/shared/src/story/story-session.tsx
+msgid "Write entry"
+msgstr "Write entry"
+
 #: src/packages/shared/src/session-logs/session-logs.tsx
 msgid "Write log"
 msgstr "Write log"
@@ -7356,6 +7439,8 @@ msgstr "Yes"
 #: src/packages/shared/src/members/membership-badges.tsx
 #: src/packages/shared/src/session-logs/session-log-entry.tsx
 #: src/packages/shared/src/sessions/date-poll.tsx
+#: src/packages/shared/src/story/print-story-session.tsx
+#: src/packages/shared/src/story/story-session.tsx
 msgid "You"
 msgstr "You"
 

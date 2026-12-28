@@ -178,27 +178,15 @@ public sealed class SessionLog : Entity<SessionLogId>, IReferencesEntries
 
     public bool IsVisibleTo(UserId viewer, CampaignRole? role, SessionStatus status)
     {
-        if (role is null)
-        {
-            return false;
-        }
-
-        if (viewer == AuthorId)
-        {
-            return true;
-        }
-
-        if (IsDeleted)
-        {
-            return false;
-        }
-
-        return (IsByGameMaster && role == CampaignRole.GameMaster) || IsOpenToGroup(status);
+        return IsVisible(viewer, AuthorId, role, IsDeleted, IsByGameMaster, IsOpenToGroup(status));
     }
+
+    // Without the private rights of an author or game master.
+    public bool IsReadByGroup(SessionStatus status) => !IsDeleted && IsOpenToGroup(status);
 
     public Instant? SharedSince(Session session)
     {
-        if (IsDeleted || !IsOpenToGroup(session.Status))
+        if (!IsReadByGroup(session.Status))
         {
             return null;
         }
@@ -207,6 +195,12 @@ public sealed class SessionLog : Entity<SessionLogId>, IReferencesEntries
             ? Instant.Max(session.PlayedAt ?? CreatedAt, CreatedAt)
             : ReleasedAt ?? CreatedAt;
     }
+
+    internal static bool IsVisible(
+        UserId viewer, UserId author, CampaignRole? role, bool isDeleted, bool isByGameMaster, bool isOpenToGroup) =>
+        role is not null
+        && (viewer == author
+            || (!isDeleted && ((isByGameMaster && role == CampaignRole.GameMaster) || isOpenToGroup)));
 
     // An empty entry would tell players that there is a secret part.
     private bool IsOpenToGroup(SessionStatus status) =>

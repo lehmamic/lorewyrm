@@ -33,12 +33,14 @@ import { CampaignNpcsPage } from '../pages/npcs/campaign-npcs-page';
 import { PrintCharacterPage, PrintCharacterSpellsPage } from '../pages/print/print-character-page';
 import { PrintCompendiumPage } from '../pages/print/print-compendium-page';
 import { PrintStatblockPage } from '../pages/print/print-statblock-page';
+import { PrintStoryPage } from '../pages/print/print-story-page';
 import { CampaignSessionsPage } from '../pages/sessions/campaign-sessions-page';
 import { SessionRunPage } from '../pages/sessions/session-run-page';
 import type { SettingsExtension } from '../pages/settings/settings-extension';
 import { SettingsPage } from '../pages/settings/settings-page';
 import { SettingsSectionId } from '../pages/settings/settings-section-id';
 import { CampaignStatblocksPage } from '../pages/statblocks/campaign-statblocks-page';
+import { CampaignStoryPage } from '../pages/story/campaign-story-page';
 import { NewWorldPage } from '../pages/worlds/new-world-page';
 import { WorldMembersPage } from '../pages/worlds/world-members-page';
 import { WorldOverviewPage } from '../pages/worlds/world-overview-page';
@@ -87,6 +89,7 @@ export function createAppRoutes({
                 { index: true, element: <CampaignOverviewPage /> },
                 { path: 'sessions/:sessionId?', element: <CampaignSessionsPage /> },
                 { path: 'sessions/:sessionId/run', element: <SessionRunPage /> },
+                { path: 'story', element: <CampaignStoryPage /> },
                 { path: 'settings', element: <CampaignSettingsPage /> },
                 { path: 'members', element: <CampaignMembersPage /> },
                 { path: 'encounters/:encounterId?', element: <CampaignEncountersPage /> },
@@ -156,6 +159,7 @@ export function createAppRoutes({
     { path: 'campaigns/:campaignId/characters/:characterId/print/spells', element: <PrintCharacterSpellsPage /> },
     { path: 'characters/:characterId/print', element: <PrintCharacterPage /> },
     { path: 'characters/:characterId/print/spells', element: <PrintCharacterSpellsPage /> },
+    { path: 'campaigns/:campaignId/story/print', element: <PrintStoryPage /> },
     { path: 'campaigns/:campaignId/compendium/print', element: <PrintCompendiumPage /> },
     { path: 'campaigns/:campaignId/statblocks/:statblockId/print', element: <PrintStatblockPage /> },
   ];

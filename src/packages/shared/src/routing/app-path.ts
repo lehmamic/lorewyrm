@@ -156,6 +156,14 @@ export function sessionLogPath(campaignId: string, sessionId: string, logId: str
   return `${campaignSessionsPath(campaignId, sessionId)}?${new URLSearchParams({ [logParameter]: logId }).toString()}`;
 }
 
+export function campaignStoryPath(campaignId: string, search?: string): string {
+  return withSearch(`${campaignPath(campaignId)}/story`, search);
+}
+
+export function campaignStoryPrintPath(campaignId: string, search?: string): string {
+  return withSearch(`${campaignPath(campaignId)}/story/print`, search);
+}
+
 export const RunTab = {
   Scene: 'scene' as RunTab,
   Initiative: 'initiative' as RunTab,

@@ -21,7 +21,7 @@ public sealed class SessionLogResponses(
         (await CreateAsync([log], campaign, cancellationToken))[0];
 
     public async Task<IReadOnlyList<SessionLogResponse>> CreateAsync(
-        IReadOnlyList<SessionLog> logs, Campaign campaign, CancellationToken cancellationToken)
+        IReadOnlyList<SessionLog> logs, Campaign campaign, CancellationToken cancellationToken, bool asPlayers = false)
     {
         if (logs.Count == 0)
         {
@@ -36,7 +36,7 @@ public sealed class SessionLogResponses(
 
         SessionLogResponse Create(SessionLog log)
         {
-            var secret = policy.Reveal(log.Secret, campaign.Members) ?? log.ReleasedSecret;
+            var secret = (asPlayers ? null : policy.Reveal(log.Secret, campaign.Members)) ?? log.ReleasedSecret;
             var visibleSecret = string.IsNullOrEmpty(secret) ? null : secret;
 
             return log.ToResponse(

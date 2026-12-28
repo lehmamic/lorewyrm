@@ -15,6 +15,12 @@ export const LogsHeader = styled.div`
   gap: var(--space-2);
 `;
 
+export const LogsActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+`;
+
 export const LogList = styled.ul`
   display: flex;
   flex-direction: column;

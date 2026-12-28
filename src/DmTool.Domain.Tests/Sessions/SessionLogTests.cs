@@ -9,6 +9,32 @@ namespace DmTool.Domain.Tests.Sessions;
 
 public sealed class SessionLogTests
 {
+    [Theory]
+    [InlineData(SessionStatus.Played, "open", "", true)]
+    [InlineData(SessionStatus.Scheduled, "open", "", false)]
+    [InlineData(SessionStatus.Played, "", "hidden", false)]
+    public void TheGroupReadsALogOfTheGameMasterOnlyWithATextOfAPlayedSession(
+        SessionStatus status, string text, string secret, bool isRead)
+    {
+        var session = Session.Create(CampaignId.New(), "s", null, Now);
+        var log = SessionLog.Create(
+            session, UserId.New(), SessionLogKind.GameMaster, text, secret, null, Now);
+
+        Assert.Equal(isRead, log.IsReadByGroup(status));
+    }
+
+    [Fact]
+    public void ADiaryHeadIsSeenByItsAuthorAndOnceReleasedByEveryMember()
+    {
+        var author = UserId.New();
+        var diary = new DiaryHead(SessionId.New(), author, CharacterId.New(), IsReleased: false);
+
+        Assert.True(diary.IsVisibleTo(author, CampaignRole.Player));
+        Assert.False(diary.IsVisibleTo(UserId.New(), CampaignRole.GameMaster));
+        Assert.True((diary with { IsReleased = true }).IsVisibleTo(UserId.New(), CampaignRole.Player));
+        Assert.False((diary with { IsReleased = true }).IsVisibleTo(UserId.New(), role: null));
+    }
+
     private static readonly Instant Now = Instant.FromUtc(2026, 12, 4, 23, 0);
     private static readonly UserId Author = UserId.New();
 

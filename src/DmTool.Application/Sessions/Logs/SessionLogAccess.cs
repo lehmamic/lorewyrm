@@ -20,8 +20,11 @@ public sealed class SessionLogAccess(
         return (session, await access.AuthorizeViewAsync(session, policy, cancellationToken));
     }
 
-    public bool CanView(SessionLog log, Session session, Campaign campaign, IAuthorizationPolicy policy) =>
-        log.IsVisibleTo(currentUser.Id, policy.RoleIn(campaign.Members), session.Status);
+    public bool CanView(SessionLog log, SessionStatus status, Campaign campaign, IAuthorizationPolicy policy) =>
+        log.IsVisibleTo(currentUser.Id, policy.RoleIn(campaign.Members), status);
+
+    public bool CanView(DiaryHead diary, Campaign campaign, IAuthorizationPolicy policy) =>
+        diary.IsVisibleTo(currentUser.Id, policy.RoleIn(campaign.Members));
 
     public bool CanChange(SessionLog log, Campaign campaign, IAuthorizationPolicy policy) =>
         log.AuthorId == currentUser.Id && policy.Can(campaign.Members, PermissionFor(log.Kind));
@@ -31,7 +34,7 @@ public sealed class SessionLogAccess(
     {
         var (session, campaign) = await AuthorizeViewAsync(log.SessionId, policy, cancellationToken);
 
-        if (!CanView(log, session, campaign, policy))
+        if (!CanView(log, session.Status, campaign, policy))
         {
             throw new ResourceNotFoundException(SessionLogLoading.Resource);
         }

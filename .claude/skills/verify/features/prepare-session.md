@@ -78,6 +78,8 @@ shot player-view
 graphql { mySessions { title plan { prepTasks { text } } } }
 answer /"Prep night",\s+"plan": null/
 lacks "Print the maps"
+graphql { mySessions { title run { fights { lootMarks { text rolls } } } } }
+answer /"Session 1",\s+"run": null/
 mcp list_campaigns
 keep campaign "The Dimming Lamps" id
 mcp list_sessions {"campaignId":"<campaign>"}

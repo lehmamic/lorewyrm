@@ -25,7 +25,7 @@ internal sealed record CombatantDocument(
             combatant.Source.NpcId,
             combatant.Side,
             combatant.Quantity,
-            [.. combatant.Loot.Select(LootItemDocument.From)]);
+            [.. combatant.Loot.Select(loot => LootItemDocument.From(loot.Item) with { Carriers = loot.Carriers })]);
 
     public Combatant ToCombatant() =>
         new(
@@ -36,5 +36,5 @@ internal sealed record CombatantDocument(
             : CombatantSource.OfNpc(NpcId!.Value),
             Side,
             Quantity,
-            [.. (Loot ?? []).Select(item => item.ToLootItem())]);
+            [.. (Loot ?? []).Select(item => new CombatantLoot(item.ToLootItem(), item.Carriers))]);
 }

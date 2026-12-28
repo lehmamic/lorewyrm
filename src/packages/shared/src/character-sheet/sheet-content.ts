@@ -35,6 +35,11 @@ export type SheetContent = {
   groupedKeys?: ReadonlySet<string>;
 };
 
+export type ItemsContent = Pick<SheetContent, 'find'> & {
+  character: Pick<CharacterDraft, 'play'>;
+  data: Pick<CharacterSheetData, 'stats'>;
+};
+
 type ResourceContent = Pick<SheetContent, 'character' | 'groupedKeys'> & { data: Pick<CharacterSheetData, 'stats'> };
 
 export type ShownEntry = { id: string; entry: Entry | null; roles?: readonly string[]; level?: number };
@@ -149,7 +154,7 @@ export function shownAttacks({ data }: SheetContent): RollDescription[] {
   });
 }
 
-export function inventoryOf(character: CharacterDraft, stats: DerivedStats): Record<string, InventoryItem> {
+export function inventoryOf(character: ItemsContent['character'], stats: DerivedStats): Record<string, InventoryItem> {
   return character.play?.inventory ?? stats.inventory ?? {};
 }
 
@@ -180,7 +185,7 @@ export function usedEntries(
   ];
 }
 
-export function shownItems({ character, data, find }: SheetContent): ShownItem[] {
+export function shownItems({ character, data, find }: ItemsContent): ShownItem[] {
   const items = Object.entries(inventoryOf(character, data.stats));
   const statsByEntry = new Map(
     items.flatMap(([id, item]) => {

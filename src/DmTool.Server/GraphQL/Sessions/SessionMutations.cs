@@ -1,6 +1,7 @@
 using DmTool.Application.Encounters;
 using DmTool.Application.Sessions.Commands.AddDateProposal;
 using DmTool.Application.Sessions.Commands.AddSessionFighters;
+using DmTool.Application.Sessions.Commands.MarkSessionFightLoot;
 using DmTool.Application.Sessions.Commands.CancelDatePoll;
 using DmTool.Application.Sessions.Commands.ChangeSessionFight;
 using DmTool.Application.Sessions.Commands.ChangeSessionGuestWorld;
@@ -275,6 +276,16 @@ internal static partial class SessionMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         SessionModel.From(await mediator.Send(new ReopenSessionFightCommand(id, encounterId), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Keeps rolls and check marks of loot in a running or ended fight. Marks that are not sent stay.")]
+    public static async Task<SessionModel> MarkSessionFightLootAsync(
+        [ID("Session")] SessionId id,
+        [ID("Encounter")] EncounterId encounterId,
+        IReadOnlyList<LootMarkData> marks,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new MarkSessionFightLootCommand(id, encounterId, marks), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<SessionModel> RestoreSessionAsync(

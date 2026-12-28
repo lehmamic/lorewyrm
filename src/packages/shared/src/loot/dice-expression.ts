@@ -21,6 +21,11 @@ const expressionPattern = new RegExp(
 
 const maxCount = 100;
 const maxSides = 1000;
+// The API keeps no more of a loot item
+const maxResult = 1_000_000_000;
+const maxExpressions = 10;
+
+export type FoundDice = { dice: DiceExpression; start: number; end: number };
 
 function toNumber(value: string): number {
   return Number(value.replaceAll(/\D/g, ''));
@@ -30,8 +35,26 @@ function toBonus(sign: string | undefined, value: string | undefined): number {
   return value ? toNumber(value) * (sign === '+' ? 1 : -1) : 0;
 }
 
-export function findDice(text: string): DiceExpression | null {
-  for (const { groups } of text.matchAll(expressionPattern)) {
+function isRollable({ count, sides, factor, bonus }: DiceExpression): boolean {
+  return (
+    count >= 1 &&
+    count <= maxCount &&
+    sides >= 2 &&
+    sides <= maxSides &&
+    factor >= 1 &&
+    count * sides * factor + bonus <= maxResult &&
+    count * factor + bonus >= -maxResult
+  );
+}
+
+// The match starts behind the bracket that an outer factor closes.
+function startOf(text: string, index: number, isBracketed: boolean): number {
+  const opening = isBracketed ? /\(\s*$/.exec(text.slice(0, index)) : null;
+  return opening ? opening.index : index;
+}
+
+export function findAllDice(text: string): FoundDice[] {
+  const found = [...text.matchAll(expressionPattern)].map(({ 0: match, index, groups }) => {
     const { count, sides, factor, sign, bonus, outerFactor, outerSign, outerBonus } = groups!;
     const times = outerFactor ? toNumber(outerFactor) : 1;
     const dice = {
@@ -40,11 +63,23 @@ export function findDice(text: string): DiceExpression | null {
       factor: (factor ? toNumber(factor) : 1) * times,
       bonus: toBonus(sign, bonus) * times + toBonus(outerSign, outerBonus),
     };
-    if (dice.count >= 1 && dice.count <= maxCount && dice.sides >= 2 && dice.sides <= maxSides && dice.factor >= 1) {
-      return dice;
-    }
-  }
-  return null;
+    const first = index + match.length - match.trimStart().length;
+    return { dice, start: startOf(text, first, outerFactor !== undefined), end: index + match.length };
+  });
+  return found.filter(({ dice }) => isRollable(dice)).slice(0, maxExpressions);
+}
+
+export function findDice(text: string): DiceExpression | null {
+  return findAllDice(text)[0]?.dice ?? null;
+}
+
+export function withRolls(text: string, totals: readonly number[], locale: Locale): string {
+  const numbers = new Intl.NumberFormat(locale);
+  return findAllDice(text).reduceRight(
+    (current, { start, end }, index) =>
+      index < totals.length ? current.slice(0, start) + numbers.format(totals[index]!) + current.slice(end) : current,
+    text,
+  );
 }
 
 export function averageOf({ count, sides, factor, bonus }: DiceExpression): number {

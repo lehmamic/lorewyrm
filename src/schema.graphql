@@ -419,6 +419,9 @@ type Mutation {
     @cost(weight: "10")
   reopenSessionFight(input: ReopenSessionFightInput!): ReopenSessionFightPayload!
     @cost(weight: "10")
+  "Keeps rolls and check marks of loot in a running or ended fight. Marks that are not sent stay."
+  markSessionFightLoot(input: MarkSessionFightLootInput!): MarkSessionFightLootPayload!
+    @cost(weight: "10")
   restoreSession(input: RestoreSessionInput!): RestoreSessionPayload!
     @cost(weight: "10")
   deleteSession(input: DeleteSessionInput!): DeleteSessionPayload!
@@ -1494,11 +1497,32 @@ type LockedOption {
 type LootItem {
   entryId: String
   text: String
+  "How many of an encounter row have it. Null is each of them."
+  carriers: Int
+}
+
+"What happened to one loot item of one fighter in this fight."
+type LootMark {
+  fighterId: ID!
+  entryId: String
+  text: String
+  "Which of the equal items of this fighter, counted from 1."
+  number: Int!
+  "One result per dice expression of the text."
+  rolls: [Int!]!
+  isHandedOut: Boolean!
+  "Who got it, if it went to a character."
+  characterId: ID
 }
 
 type MarkNotificationsReadPayload {
   notifications: [Notification!]
   errors: [MarkNotificationsReadError!]
+}
+
+type MarkSessionFightLootPayload {
+  session: Session
+  errors: [MarkSessionFightLootError!]
 }
 
 type MarkSessionPlayedPayload {
@@ -2018,6 +2042,9 @@ type SessionFight {
   "The order decides between equal initiatives."
   fighters: [Fighter!]!
   endedAt: DateTime
+  lootMarks: [LootMark!]!
+  "Who was removed from the fight. Their marks of loot stay."
+  removedFighters: [Fighter!]!
 }
 
 type SessionGuestWorld {
@@ -2561,6 +2588,8 @@ union LinkEncounterToSessionError = ValidationError
 union LockCampaignBookError = ValidationError
 
 union MarkNotificationsReadError = ValidationError
+
+union MarkSessionFightLootError = ValidationError
 
 union MarkSessionPlayedError = ValidationError
 
@@ -3121,12 +3150,35 @@ input LockCampaignBookInput {
 }
 
 input LootItemInput {
+  "How many of an encounter row have it, 0 for each of them. Null keeps what is saved for this item. Not for NPCs."
+  carriers: Int
   entryId: String
   text: String
 }
 
+"One loot item of one fighter. Without rolls and not handed out, the mark is removed."
+input LootMarkInput {
+  fighterId: ID!
+  "Pass this or text, as the loot of the encounter has it."
+  entryId: String
+  "Which of the equal items of this fighter, counted from 1."
+  number: Int!
+  "One result per dice expression of the text."
+  rolls: [Int!]
+  "Who got it. Only for a handed out item."
+  characterId: ID
+  text: String
+  isHandedOut: Boolean!
+}
+
 input MarkNotificationsReadInput {
   ids: [ID!]
+}
+
+input MarkSessionFightLootInput {
+  id: ID!
+  encounterId: ID!
+  marks: [LootMarkInput!]!
 }
 
 input MarkSessionPlayedInput {

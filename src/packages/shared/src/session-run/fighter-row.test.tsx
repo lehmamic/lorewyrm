@@ -59,6 +59,7 @@ function Row({ onChange, fighter = goblin }: { onChange: (fighter: Fighter) => v
       reference={null}
       round={1}
       rules={{
+        hasInventory: false,
         initiative: null,
         conditions: {
           status: OfferStatus.Ready,

@@ -153,6 +153,11 @@ type "Ironwork"
 see option /^Iron wedge/
 gone option /^Tar rope/
 shot add-item-groups
+fill combobox "Search items" "coat"
+above option /^Oilskin coat/ option /^Soot coat/
+fill combobox "Search items" ""
+above option /^Oilskin coat/ option /^Soot coat/
+above group "Coat" group "Cap"
 press "Escape"
 focused button "Add an item"
 ```

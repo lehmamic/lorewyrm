@@ -555,7 +555,7 @@ describe('CharacterWorkflowPage', () => {
     const { user } = setUp(workflow, characters);
     expect(await screen.findByRole('heading', { level: 2, name: 'Origin: Background' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Class/ }));
-    expect(await screen.findByRole('radio', { name: /Wizard/ })).toBeChecked();
+    expect(await screen.findByRole('region', { name: 'Wizard' })).toBeInTheDocument();
   });
 
   it('saves the last input when the page is left', async () => {
@@ -593,7 +593,7 @@ describe('CharacterWorkflowPage', () => {
 
     await user.click(await screen.findByRole('radio', { name: /Wizard/ }));
     expect(await screen.findByText(/^Could not save/, undefined, { timeout: autosaveDelay * 4 })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /Wizard/ })).toBeChecked();
+    expect(screen.getByRole('region', { name: 'Wizard' })).toBeInTheDocument();
 
     fail.clear();
     await user.click(screen.getByRole('button', { name: 'Next' }));
@@ -663,6 +663,7 @@ describe('CharacterWorkflowPage', () => {
 
     const steps = within(await screen.findByRole('list', { name: 'Steps' }));
     await waitFor(() => expect(steps.queryByText('Spells')).not.toBeInTheDocument());
+    await user.click(await screen.findByRole('button', { name: 'Change Fighter' }));
     await user.click(await screen.findByRole('radio', { name: 'Wizard' }));
     expect(await steps.findByText('Spells')).toBeInTheDocument();
   });
@@ -701,7 +702,8 @@ describe('CharacterWorkflowPage', () => {
     };
     const { user, saves } = setUp(workflow, [characterFixture({ draft: draftAt('class', chosen) })]);
 
-    await user.click(await screen.findByRole('radio', { name: /Wizard/ }));
+    await user.click(await screen.findByRole('button', { name: 'Change Fighter' }));
+    await user.click(screen.getByRole('radio', { name: /Wizard/ }));
     await user.click(screen.getByRole('button', { name: 'Next' }));
 
     await waitFor(() => expect(saves().length).toBeGreaterThan(0));

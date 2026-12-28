@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useId } from 'react';
+import { type ReactNode, type Ref, useId } from 'react';
 
 import {
   Accordion,
@@ -7,7 +7,6 @@ import {
   AccordionItem,
   AccordionTrigger,
   Alert,
-  Expandable,
   Heading,
   HeadingSize,
   Tone,
@@ -16,8 +15,6 @@ import type { PluginPack } from '@lorewyrm/plugin-api';
 
 import { EntryFacts } from '../../compendium/entry-facts';
 import { EntryName } from '../../links/entry-name';
-import { LinkKind } from '../../links/link-kind';
-import { LinkScope } from '../../links/link-scope';
 import { PluginText } from '../../links/plugin-text';
 import { MarkdownText } from '../../markdown/markdown-text';
 import { useMeasures } from '../../measures/use-measures';
@@ -29,7 +26,8 @@ import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
 import { EntryDetailsButton } from '../entry-details-button';
 import { EntryText } from '../entry-text';
-import { SelectedEntryImage, SelectedEntryRoot } from './selected-entry.styled';
+import { firstParagraph, RuleText } from '../rule-text';
+import { SelectedEntryHead, SelectedEntryImage, SelectedEntryRoot } from './selected-entry.styled';
 
 type EntryFeaturesProps = { entryIds: readonly string[]; label: string; pack: PluginPack };
 
@@ -75,9 +73,26 @@ function EntryFeatures({ entryIds, label, pack }: EntryFeaturesProps) {
   );
 }
 
-type SelectedEntryProps = { entryId: string; pack: PluginPack; pluginId: string };
+type SelectedEntryProps = {
+  entryId: string;
+  pack: PluginPack;
+  pluginId: string;
+  headingRef?: Ref<HTMLHeadingElement>;
+  action?: ReactNode;
+  // Off where the features have rows of their own.
+  showsFeatures?: boolean;
+  children?: ReactNode;
+};
 
-export function SelectedEntry({ entryId, pack, pluginId }: SelectedEntryProps) {
+export function SelectedEntry({
+  entryId,
+  pack,
+  pluginId,
+  headingRef,
+  action,
+  showsFeatures = true,
+  children,
+}: SelectedEntryProps) {
   const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();
@@ -89,12 +104,17 @@ export function SelectedEntry({ entryId, pack, pluginId }: SelectedEntryProps) {
   const described = useOptionDescriptions(pluginId, isOpen ? [entryId] : [])(entryId);
   const name = entry ? localize(entry.name) : entryId;
   const description = entry?.description && measures.text(localize(entry.description));
+  const summary = entry?.summary && measures.text(localize(entry.summary));
+  const paragraph = description && firstParagraph(description);
 
   return (
     <SelectedEntryRoot aria-labelledby={headingId}>
-      <Heading level={3} size={HeadingSize.Small} id={headingId}>
-        <EntryName entryId={entryId}>{name}</EntryName>
-      </Heading>
+      <SelectedEntryHead>
+        <Heading level={3} size={HeadingSize.Small} id={headingId} ref={headingRef} tabIndex={-1}>
+          <EntryName entryId={entryId}>{name}</EntryName>
+        </Heading>
+        {action}
+      </SelectedEntryHead>
       {!isOpen && (
         <Alert
           tone={Tone.Warning}
@@ -111,16 +131,26 @@ export function SelectedEntry({ entryId, pack, pluginId }: SelectedEntryProps) {
           }))}
         />
       )}
-      {isOpen && described?.features && (
+      {isOpen && showsFeatures && described?.features && (
         <EntryFeatures entryIds={described.features} label={t`What ${name} brings`} pack={pack} />
       )}
+      {isOpen && !description && summary && <PluginText self={entryId}>{summary}</PluginText>}
       {isOpen && description && (
-        <Expandable key={entryId} moreLabel={t`Show more`} lessLabel={t`Show less`}>
-          <LinkScope self={{ kind: LinkKind.Compendium, id: entryId }}>
-            <MarkdownText>{description}</MarkdownText>
-          </LinkScope>
-        </Expandable>
+        <RuleText
+          key={entryId}
+          entryId={entryId}
+          text={description}
+          preview={
+            summary ? (
+              <PluginText self={entryId}>{summary}</PluginText>
+            ) : (
+              paragraph !== description.trim() && <MarkdownText>{paragraph!}</MarkdownText>
+            )
+          }
+          isOpen={isOpen}
+        />
       )}
+      {children}
     </SelectedEntryRoot>
   );
 }

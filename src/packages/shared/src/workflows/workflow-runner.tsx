@@ -39,6 +39,9 @@ import { WorkflowPreview } from './workflow-preview';
 import { RunnerCard, RunnerLayout } from './workflow-runner.styled';
 import type { WorkflowSaving } from './workflow-saving';
 
+// These show what a step gains in the rows of its choices.
+const rowKinds: readonly WorkflowStep['kind'][] = ['select-entry', 'choices'];
+
 const stepInputs: Partial<Record<WorkflowStep['kind'], ComponentType<StepProps>>> = {
   'select-entry': SelectEntryStep,
   choices: ChoicesStep,
@@ -296,9 +299,9 @@ export function WorkflowRunner({
               refusal={status === SaveStatus.Failed ? refusal : null}
               hasNarrowingFailed={options?.hasFailed === true}
             />
-            {options?.options.gains && options.options.gains.length > 0 && (
+            {!(pluginStep && rowKinds.includes(pluginStep.kind)) && options?.options.gains?.length ? (
               <GainsList entryIds={options.options.gains} pack={pack} pluginId={pluginId} />
-            )}
+            ) : null}
             {!pluginStep && (
               <NameStep
                 name={state.name}

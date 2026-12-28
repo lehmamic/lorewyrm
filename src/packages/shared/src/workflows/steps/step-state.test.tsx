@@ -115,10 +115,12 @@ describe('steps with an offer state', () => {
     const { user, entries } = renderStep(SelectEntryStep, pick);
 
     await user.click(await screen.findByRole('radio', { name: 'Lamp' }));
+    await user.click(screen.getByRole('button', { name: 'Change Lamp' }));
     await user.click(screen.getByRole('radio', { name: 'Rope' }));
     await user.click(screen.getByRole('button', { name: 'Choose' }));
 
     expect(entries()).toEqual(['demo:item:rope']);
+    await user.click(screen.getByRole('button', { name: 'Change Rope' }));
     expect(screen.getByRole('radio', { name: 'Tent' })).toHaveAccessibleDescription('You already have this from Scout');
   });
 

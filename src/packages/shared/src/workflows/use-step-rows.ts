@@ -1,0 +1,35 @@
+import { type CharacterDraft, type FindEntry, type OpenChoice, traceEntries } from '@lorewyrm/plugin-api';
+
+import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
+import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
+import { useFindEntry } from '../rule-engine/use-find-entry';
+import { useOptionDescriptions } from '../rule-engine/use-option-descriptions';
+import { type StepRows, stepRows } from './step-rows';
+import type { StepProps } from './steps/step-props';
+
+// The entries that the sheet shows in a group of its own and that the selected entry brings.
+function groupedFrom(
+  entryId: string,
+  { sheet }: StepProps,
+  character: CharacterDraft,
+  find: FindEntry,
+): readonly string[] {
+  const grouped = new Set((sheet?.stats.entries ?? []).flatMap(({ id, group }) => (group ? [id] : [])));
+  return traceEntries(character, find)
+    .filter(({ id, sources }) => grouped.has(id) && sources.some(({ from }) => from === entryId))
+    .map(({ id }) => id);
+}
+
+export function useStepRows(props: StepProps, choices: readonly OpenChoice[], entryId: string | null): StepRows {
+  const { step, state, options, pack, pluginId, offered } = props;
+  const { character } = state;
+  const find = useFindEntry(pack);
+  const isOpen = useRuleEntries()?.find(entryId ?? '')?.isOpen ?? true;
+  const described = useOptionDescriptions(pluginId, entryId && isOpen ? [entryId] : []);
+  const brought =
+    entryId === null || !isOpen ? [] : (described(entryId)?.features ?? groupedFrom(entryId, props, character, find));
+  const featureIds = options.gains?.length ? options.gains : brought;
+  useLoadRuleEntries(featureIds);
+
+  return stepRows({ step, choices, entryId, featureIds, offered, character, find });
+}

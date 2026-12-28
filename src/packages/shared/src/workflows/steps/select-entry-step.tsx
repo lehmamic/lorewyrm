@@ -1,3 +1,8 @@
+import { useLingui } from '@lingui/react/macro';
+import { useEffect, useRef, useState } from 'react';
+
+import { Button, ButtonVariant, ControlSize } from '@lorewyrm/design-system';
+
 import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
 import { useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';
@@ -5,7 +10,6 @@ import { useRuleEntryImage } from '../../rule-engine/rule-entries/use-rule-entry
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
-import { ChoiceList } from '../choice-list';
 import { ChoiceExplanation } from '../choices/choice-field.styled';
 import { useMeasuredState } from '../measured-state';
 import { OfferState } from '../offer-state';
@@ -14,12 +18,17 @@ import { optionView } from '../option-view';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
 import { OwnedList } from '../owned-list';
 import { useKeptPicks } from '../step-inputs';
+import { StepLinks } from '../step-links';
 import { toStepOption } from '../to-step-option';
+import { useStepRows } from '../use-step-rows';
+import { ChoiceRows } from './choice-rows';
+import { PickerFrame } from './select-entry-step.styled';
 import { SelectedEntry } from './selected-entry';
 import type { StepProps } from './step-props';
 
-export function SelectEntryStep({ step, label, state, options, issues, ...context }: StepProps) {
-  const { pack, pluginId, sheet, dispatch } = context;
+export function SelectEntryStep(props: StepProps) {
+  const { step, label, state, options, pack, pluginId, sheet, dispatch, openStep } = props;
+  const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();
   const find = useFindEntry(pack);
@@ -41,35 +50,81 @@ export function SelectEntryStep({ step, label, state, options, issues, ...contex
     .map((option) => optionView({ ...option, group: undefined }, { state: offer, picked, replaces: owned, kept }));
   const unlisted = offer?.owned?.filter(({ id }) => !items.some((item) => item.id === id)) ?? [];
 
+  const { rows, entryElsewhere } = useStepRows(props, options.choices ?? [], selected ?? null);
+  const [isChanging, setIsChanging] = useState(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const wantsFocus = useRef(false);
+  const showsCard = selected !== undefined && !isChanging;
+  const entry = selected ? find(selected) : null;
+  const name = entry ? localize(entry.name) : selected;
+
+  useEffect(() => {
+    if (!wantsFocus.current) {
+      return;
+    }
+    const target = showsCard
+      ? headingRef.current
+      : pickerRef.current?.querySelector<HTMLElement>('[aria-checked="true"], [role="radio"], input');
+    if (target) {
+      wantsFocus.current = false;
+      target.focus();
+    }
+  });
+
+  const show = (changing: boolean) => {
+    wantsFocus.current = true;
+    setIsChanging(changing);
+  };
+  const select = (entryId: string) => {
+    dispatch({ type: 'selectEntry', entryId, replaces: owned });
+    show(false);
+  };
+
   return (
     <>
-      {offer?.description && (
-        <ChoiceExplanation>
-          <PluginText>{offer.description}</PluginText>
-        </ChoiceExplanation>
-      )}
-      <OwnedList owned={unlisted} pack={pack} sheet={sheet} />
-      <OfferState status={offered.status} isEmpty={items.length === 0} onRetry={offered.retry}>
-        <OptionPicker
-          label={label}
-          options={items}
-          picked={selected ? [selected] : []}
-          count={{ min: 1, max: 1 }}
+      {showsCard ? (
+        <SelectedEntry
+          entryId={selected}
           pack={pack}
-          onChange={([entryId]) => entryId && dispatch({ type: 'selectEntry', entryId, replaces: owned })}
-        />
-      </OfferState>
-      {selected && <SelectedEntry entryId={selected} pack={pack} pluginId={pluginId} />}
-      <ChoiceList
-        choices={options.choices ?? []}
-        states={options.states}
-        issues={issues}
-        character={character}
-        pack={pack}
-        pluginId={pluginId}
-        sheet={sheet}
-        dispatch={dispatch}
-      />
+          pluginId={pluginId}
+          headingRef={headingRef}
+          showsFeatures={false}
+          action={
+            <Button type="button" size={ControlSize.Small} aria-label={t`Change ${name}`} onClick={() => show(true)}>
+              {t`Change`}
+            </Button>
+          }
+        >
+          <StepLinks choices={entryElsewhere} openStep={openStep} />
+        </SelectedEntry>
+      ) : (
+        <PickerFrame ref={pickerRef}>
+          {offer?.description && (
+            <ChoiceExplanation>
+              <PluginText>{offer.description}</PluginText>
+            </ChoiceExplanation>
+          )}
+          <OwnedList owned={unlisted} pack={pack} sheet={sheet} />
+          <OfferState status={offered.status} isEmpty={items.length === 0} onRetry={offered.retry}>
+            <OptionPicker
+              label={label}
+              options={items}
+              picked={selected ? [selected] : []}
+              count={{ min: 1, max: 1 }}
+              pack={pack}
+              closesOnPick
+              onChange={([entryId]) => entryId && select(entryId)}
+            />
+          </OfferState>
+          {selected && (
+            <Button type="button" variant={ButtonVariant.Ghost} size={ControlSize.Small} onClick={() => show(false)}>
+              {t`Keep ${name}`}
+            </Button>
+          )}
+        </PickerFrame>
+      )}
+      {!isChanging && <ChoiceRows {...props} rows={rows} />}
     </>
   );
 }

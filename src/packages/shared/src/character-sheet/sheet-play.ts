@@ -14,6 +14,7 @@ export type UndoableChange = {
 export type SheetPlay = {
   isFrozen: boolean;
   change: (patch: PlayPatch) => void;
+  changeCurrent: (patchOf: PatchOf) => void;
   changeWithUndo: (change: UndoableChange) => Promise<boolean>;
 };
 

@@ -20,6 +20,7 @@ import {
 import { entrySectionKey } from '@lorewyrm/plugin-api';
 
 import { EntryRarityBadge, EntryRarityName } from '../compendium/entry-rarity';
+import { entryTypesOfRows } from '../compendium/listed-rows';
 import { useSectionLabel } from '../compendium/use-section-label';
 import { useLocale } from '../i18n/locale-provider';
 import { type EntrySearchScope, useEntrySearch } from '../statblocks/use-entry-search';
@@ -111,7 +112,7 @@ function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
   const describeDice = useDiceDescription();
   const [text, setText] = useState('');
   const { entries, sections, isLoading, hasFailed } = useEntrySearch(scope, text);
-  const sectionLabel = useSectionLabel();
+  const sectionLabel = useSectionLabel(entryTypesOfRows(entries));
   const compendium = t`Compendium`;
   const entered = text.trim();
   const add = (item: Omit<LootItem, 'key'>) => {

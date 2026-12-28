@@ -24,6 +24,7 @@ const searchQuery = graphql`
       nodes {
         id
         type
+        typeDefinition
         tags
         view
         name
@@ -83,9 +84,10 @@ export function useEntrySearch({ campaignId, systemId, types }: EntrySearchScope
             const nodes = response?.compendiumEntries?.nodes ?? [];
             const entries = nodes
               .filter((entry) => !entry.restricted && !entry.removed)
-              .map(({ id, type, tags, view, name, rarity, sources }) => ({
+              .map(({ id, type, typeDefinition, tags, view, name, rarity, sources }) => ({
                 id,
                 type,
+                typeDefinition,
                 tags,
                 view,
                 name,

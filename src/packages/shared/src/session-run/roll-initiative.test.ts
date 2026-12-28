@@ -21,6 +21,7 @@ function fighter(id: string, groupKey: string, overrides: Partial<Fighter> = {})
     initiativeDice: null,
     maximumHitPoints: null,
     damage: 0,
+    temporaryHitPoints: 0,
     conditions: [],
     isOut: false,
     ...overrides,

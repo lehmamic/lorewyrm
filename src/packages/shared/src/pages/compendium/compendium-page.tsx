@@ -20,6 +20,8 @@ import {
 
 import { useIsAdministrator } from '../../account/use-is-administrator';
 import { CompendiumEntryTable, type MainFacet } from '../../compendium/compendium-entry-table';
+import { EntryTypeIcon } from '../../compendium/entry-type-icon';
+import { parseEntryTypeDefinition } from '../../compendium/parse-entry-type-definition';
 import {
   compendiumFilterSearch,
   type CompendiumUrlState,
@@ -82,6 +84,7 @@ const entryListFragment = graphql`
         node {
           id
           type
+          typeDefinition
           tags
           view
           ...compendiumEntryTable_entry
@@ -256,6 +259,7 @@ function CompendiumBrowser({ scope }: { scope: Scope }) {
           types {
             type
             count
+            typeDefinition
           }
           facets {
             key
@@ -290,11 +294,16 @@ function CompendiumBrowser({ scope }: { scope: Scope }) {
         <TabsTrigger value={allTypes} count={total}>
           {t`All`}
         </TabsTrigger>
-        {compendiumFilters.types.map(({ type, count }) => (
-          <TabsTrigger key={type} value={type} count={count}>
-            {typePluralLabel(type)}
-          </TabsTrigger>
-        ))}
+        {compendiumFilters.types.map(({ type, count, typeDefinition }) => {
+          const definition = parseEntryTypeDefinition(typeDefinition);
+
+          return (
+            <TabsTrigger key={type} value={type} count={count}>
+              <EntryTypeIcon type={type} definition={definition} />
+              {typePluralLabel(type, definition)}
+            </TabsTrigger>
+          );
+        })}
       </TabsList>
       <TabsContent value={selected}>
         <ResultArea aria-busy={deferred !== filters}>

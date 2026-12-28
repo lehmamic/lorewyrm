@@ -1,4 +1,4 @@
-import { PluginError, PluginErrorKind, type PluginHost } from '@lorewyrm/shared/rule-engine';
+import { type PluginCallOptions, PluginError, PluginErrorKind, type PluginHost } from '@lorewyrm/shared/rule-engine';
 
 import type { PluginProblem } from './protocol';
 
@@ -17,6 +17,10 @@ const refusableForDraft: readonly string[] = ['deriveStats', 'describeRolls'];
 
 function isSame(a: PluginProblem, b: PluginProblem): boolean {
   return a.revision === b.revision && a.operation === b.operation && a.detail === b.detail;
+}
+
+function isAhead(args: unknown[]): boolean {
+  return (args.at(-1) as PluginCallOptions | undefined)?.isAhead === true;
 }
 
 export function createPluginActivity(report: (problem: PluginProblem) => void): PluginActivity {
@@ -64,6 +68,9 @@ export function createPluginActivity(report: (problem: PluginProblem) => void): 
         try {
           return await run(...args);
         } catch (error) {
+          if (isAhead(args)) {
+            throw error;
+          }
           if (canRefuse && error instanceof PluginError && error.kind === PluginErrorKind.ScriptError) {
             throw error;
           }

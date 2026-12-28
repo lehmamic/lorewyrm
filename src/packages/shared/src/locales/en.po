@@ -107,6 +107,10 @@ msgstr "{count, plural, one {# new pick} other {# new picks}}"
 msgid "{count} chosen"
 msgstr "{count} chosen"
 
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "{count} open"
+msgstr "{count} open"
+
 #: src/packages/shared/src/character-sheet/use-hit-points.ts
 #: src/packages/shared/src/core-values/core-value-list.tsx
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
@@ -122,6 +126,10 @@ msgstr "{current} of {max}, {temporary} temporary"
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "{damage} damage taken"
 msgstr "{damage} damage taken"
+
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "{damage} damage taken, {temporary} temporary"
+msgstr "{damage} damage taken, {temporary} temporary"
 
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{days} d"
@@ -383,6 +391,10 @@ msgstr "{names} and {others} more"
 #: src/packages/shared/src/print/cards/print-spell-card.tsx
 msgid "{number}/{total}"
 msgstr "{number}/{total}"
+
+#: src/packages/shared/src/workflows/steps/choice-rows.tsx
+msgid "{openCount} open"
+msgstr "{openCount} open"
 
 #: src/packages/shared/src/articles/plot-scenes.tsx
 msgid "{played} of {total} played"
@@ -1349,6 +1361,7 @@ msgid "Challenge rating"
 msgstr "Challenge rating"
 
 #: src/packages/shared/src/character-sheet/rest-actions.tsx
+#: src/packages/shared/src/workflows/steps/select-entry-step.tsx
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "Change"
 msgstr "Change"
@@ -1364,6 +1377,7 @@ msgstr "Change {label}"
 #: src/packages/shared/src/characters/choice-changes.tsx
 #: src/packages/shared/src/characters/detail-changes.tsx
 #: src/packages/shared/src/features/change-pencil.tsx
+#: src/packages/shared/src/workflows/steps/select-entry-step.tsx
 msgid "Change {name}"
 msgstr "Change {name}"
 
@@ -2558,6 +2572,10 @@ msgstr "Feature"
 msgid "Features"
 msgstr "Features"
 
+#: src/packages/shared/src/workflows/steps/choice-rows.tsx
+msgid "Features and choices"
+msgstr "Features and choices"
+
 #: src/packages/shared/src/sessions/poll-setup.tsx
 msgid "Fewer dates"
 msgstr "Fewer dates"
@@ -3212,6 +3230,7 @@ msgid "Keep"
 msgstr "Keep"
 
 #: src/packages/shared/src/character-sheet/rest-actions.tsx
+#: src/packages/shared/src/workflows/steps/select-entry-step.tsx
 msgid "Keep {name}"
 msgstr "Keep {name}"
 
@@ -5313,6 +5332,10 @@ msgstr "Read aloud"
 msgid "Read the book"
 msgstr "Read the book"
 
+#: src/packages/shared/src/workflows/rule-text.tsx
+msgid "Read the whole rule"
+msgstr "Read the whole rule"
+
 #: src/packages/shared/src/worlds/use-world-role-label.ts
 msgid "Reader"
 msgstr "Reader"
@@ -5466,6 +5489,10 @@ msgstr "Remove the note “{0}”"
 #: src/packages/shared/src/encounters/encounter-scenes-field.tsx
 msgid "Remove the scene {name}"
 msgstr "Remove the scene {name}"
+
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "Remove the temporary hit points of {name}"
+msgstr "Remove the temporary hit points of {name}"
 
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Remove transition"
@@ -6175,8 +6202,13 @@ msgstr "Set date"
 
 #: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Set temporary"
 msgstr "Set temporary"
+
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "Set temporary hit points of {name}"
+msgstr "Set temporary hit points of {name}"
 
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Set the maximum of {name}"
@@ -6217,6 +6249,10 @@ msgstr "Settlement"
 #: src/packages/shared/src/articles/use-article-edit-command.tsx
 msgid "Short description"
 msgstr "Short description"
+
+#: src/packages/shared/src/workflows/rule-text.tsx
+msgid "Shorten the rule"
+msgstr "Shorten the rule"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/story/story-toolbar.tsx
@@ -6272,7 +6308,6 @@ msgid "Show everything"
 msgstr "Show everything"
 
 #: src/packages/shared/src/features/summarized-text.tsx
-#: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "Show less"
 msgstr "Show less"
 
@@ -6281,7 +6316,6 @@ msgid "Show message"
 msgstr "Show message"
 
 #: src/packages/shared/src/features/summarized-text.tsx
-#: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "Show more"
 msgstr "Show more"
 
@@ -6507,6 +6541,10 @@ msgstr "Status of {name}: {label}"
 msgid "Status: {label}"
 msgstr "Status: {label}"
 
+#: src/packages/shared/src/workflows/step-links.tsx
+msgid "Step “{step}”: {names}"
+msgstr "Step “{step}”: {names}"
+
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Step back"
 msgstr "Step back"
@@ -6642,6 +6680,18 @@ msgstr "Technology"
 #: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
 msgid "Temporary"
 msgstr "Temporary"
+
+#: src/packages/shared/src/character-sheet/temporary-choice.tsx
+msgid "Temporary hit points"
+msgstr "Temporary hit points"
+
+#: src/packages/shared/src/character-sheet/temporary-choice.tsx
+msgid "Temporary hit points do not add up. The higher value is suggested."
+msgstr "Temporary hit points do not add up. The higher value is suggested."
+
+#: src/packages/shared/src/character-sheet/temporary-choice.tsx
+msgid "Temporary hit points of {owner}"
+msgstr "Temporary hit points of {owner}"
 
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "Text"
@@ -7526,6 +7576,18 @@ msgstr "Upcoming sessions"
 msgid "Update the Studio to use this rule system"
 msgstr "Update the Studio to use this rule system"
 
+#: src/packages/shared/src/character-sheet/temporary-choice.tsx
+msgid "Use {higher}"
+msgstr "Use {higher}"
+
+#: src/packages/shared/src/character-sheet/temporary-choice.tsx
+msgid "Use {offered}"
+msgstr "Use {offered}"
+
+#: src/packages/shared/src/character-sheet/temporary-choice.tsx
+msgid "Use {value} for {owner}"
+msgstr "Use {value} for {owner}"
+
 #: src/packages/shared/src/images/use-image-upload.ts
 msgid "Use a PNG, JPEG or WebP image."
 msgstr "Use a PNG, JPEG or WebP image."
@@ -7657,6 +7719,7 @@ msgid "What you entered is kept."
 msgstr "What you entered is kept."
 
 #: src/packages/shared/src/workflows/gains-list.tsx
+#: src/packages/shared/src/workflows/steps/choice-rows.tsx
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "What you gain"
 msgstr "What you gain"

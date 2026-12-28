@@ -42,6 +42,7 @@ const goblin: Fighter = {
   initiativeDice: null,
   maximumHitPoints: 7,
   damage: 0,
+  temporaryHitPoints: 0,
   conditions: [{ entryId: 'demo:condition:dizzy', level: 1 }],
   isOut: false,
 };

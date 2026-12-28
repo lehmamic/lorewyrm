@@ -1,0 +1,110 @@
+import { describe, expect, it } from 'vitest';
+
+import type { CharacterDraft, Choice, Entry, WorkflowStep } from '@lorewyrm/plugin-api';
+
+import type { OfferedChoice } from '../features/offered-choices';
+import { stepRows } from './step-rows';
+
+const step: WorkflowStep = { id: 'class', kind: 'select-entry', label: { en: 'Class' } };
+const spells: WorkflowStep = { id: 'spells', kind: 'choices', label: { en: 'Spells' } };
+const entry = (id: string): Entry => ({ id, type: id.split(':')[1]!, name: { en: id } });
+const entries = [
+  'demo:class:mage',
+  'demo:feature:casting',
+  'demo:feature:study',
+  'demo:feature:extra',
+  'demo:feat:tough',
+].map(entry);
+const find = (id: string) => entries.find((candidate) => candidate.id === id) ?? null;
+const pick = (id: string, feature?: string): Choice => ({
+  id,
+  type: 'pick',
+  count: 1,
+  from: { types: ['feat'] },
+  ...(feature && { feature }),
+});
+const skills = { key: 'demo:class:mage#skills', choice: pick('skills') };
+const languages = { key: 'create#languages', choice: pick('languages') };
+const gift = { key: 'demo:class:mage#gift', choice: pick('gift', 'demo:feature:study') };
+const nested = { key: 'demo:feat:tough#more', choice: pick('more') };
+const cantrips: OfferedChoice = {
+  key: 'demo:class:mage#cantrips',
+  choice: pick('cantrips', 'demo:feature:casting'),
+  step: spells,
+};
+const tool: OfferedChoice = { key: 'demo:class:mage#tool', choice: pick('tool'), step: spells };
+
+const character = (choices: CharacterDraft['choices'] = {}): CharacterDraft => ({
+  systemId: 'demo',
+  values: {},
+  choices,
+  entries: [{ id: 'demo:class:mage' }],
+});
+
+const content = {
+  step,
+  entryId: 'demo:class:mage',
+  featureIds: ['demo:feature:casting', 'demo:feature:study', 'demo:feature:extra'],
+  offered: [cantrips, tool],
+  character: character(),
+  find,
+};
+
+const shape = ({ rows }: ReturnType<typeof stepRows>) =>
+  rows.map(({ id, choices }) => [id, choices.map(({ key }) => key)]);
+
+describe('stepRows', () => {
+  it('puts each choice at its feature, those of the entry before and others after them', () => {
+    const rows = stepRows({ ...content, choices: [languages, gift, skills] });
+
+    expect(shape(rows)).toEqual([
+      [skills.key, [skills.key]],
+      ['demo:feature:casting', []],
+      ['demo:feature:study', [gift.key]],
+      ['demo:feature:extra', []],
+      [languages.key, [languages.key]],
+    ]);
+    expect(rows.rows[1]!.elsewhere).toEqual([cantrips]);
+    expect(rows.entryElsewhere).toEqual([tool]);
+    expect(rows.loose).toEqual([]);
+  });
+
+  it('keeps the choices of an entry before the features when a book replaces its stored id', () => {
+    const rows = stepRows({
+      ...content,
+      choices: [skills],
+      entryId: 'srd:class:mage',
+      character: { ...character(), entries: [{ id: 'srd:class:mage' }] },
+      find: (id) => find(id === 'srd:class:mage' ? 'demo:class:mage' : id),
+    });
+
+    expect(rows.rows[0]!.id).toBe(skills.key);
+  });
+
+  it('keeps choices without a feature loose in a step of choices', () => {
+    const rows = stepRows({ ...content, step: { ...step, kind: 'choices' }, choices: [skills, languages] });
+
+    expect(rows.loose).toEqual([skills, languages]);
+  });
+
+  it('puts a picked entry with choices of its own below the row that picked it', () => {
+    const rows = stepRows({
+      ...content,
+      choices: [gift, nested],
+      character: character({ [gift.key]: { entries: ['demo:feat:tough'] } }),
+    });
+
+    expect(rows.rows.map(({ id }) => id)).toEqual([
+      'demo:feature:casting',
+      'demo:feature:study',
+      'demo:feat:tough',
+      'demo:feature:extra',
+    ]);
+  });
+
+  it('gives a feature that nothing lists a row at the end', () => {
+    const rows = stepRows({ ...content, featureIds: [], choices: [nested] });
+
+    expect(shape(rows)).toEqual([['demo:feat:tough', [nested.key]]]);
+  });
+});

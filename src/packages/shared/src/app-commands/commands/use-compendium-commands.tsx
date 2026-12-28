@@ -6,6 +6,7 @@ import { useRelayEnvironment } from 'react-relay';
 import { useIsAdministrator } from '../../account/use-is-administrator';
 import { useCompendiumPeek } from '../../compendium/compendium-peek-context';
 import { EntryTypeIcon } from '../../compendium/entry-type-icon';
+import { parseEntryTypeDefinition } from '../../compendium/parse-entry-type-definition';
 import { useEntryTypeLabels } from '../../compendium/use-entry-type-labels';
 import { useLocale } from '../../i18n/locale-provider';
 import { useActiveContext } from '../../routing/use-active-context';
@@ -49,13 +50,17 @@ export function useCompendiumCommands(): AppCommand[] {
           find: async (text) => {
             const entries = await findCompendiumEntries(environment, { text, locale, campaignId, isAdministrator });
 
-            return entries.map((entry) => ({
-              key: entry.id,
-              title: entry.name,
-              description: [typeLabel(entry.type), entry.sources[0]?.source].filter(Boolean).join(' · '),
-              icon: <EntryTypeIcon type={entry.type} />,
-              parameters: { entryId: entry.id },
-            }));
+            return entries.map((entry) => {
+              const definition = parseEntryTypeDefinition(entry.typeDefinition);
+
+              return {
+                key: entry.id,
+                title: entry.name,
+                description: [typeLabel(entry.type, definition), entry.sources[0]?.source].filter(Boolean).join(' · '),
+                icon: <EntryTypeIcon type={entry.type} definition={definition} />,
+                parameters: { entryId: entry.id },
+              };
+            });
           },
         },
       },

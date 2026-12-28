@@ -1,4 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Compendium;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
 using DmTool.Domain.RuleSystems;
@@ -70,14 +71,43 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
         }
 
         var language = SearchableText.Language(search.Locale);
-        var total = await shown.CountAsync(cancellationToken);
-        var ids = await shown
-            .OrderBy(entry => entry.View.SortNames[language])
-            .ThenBy(entry => entry.Id)
-            .Skip(search.Skip)
-            .Take(search.Take)
-            .Select(entry => entry.Id)
-            .ToListAsync(cancellationToken);
+        List<string> ids;
+        int total;
+        if (search.Order is { } order)
+        {
+            var matches = await shown
+                .Select(entry => new { entry.Id, entry.View.PackId, entry.View.Tags, entry.View.SortNames })
+                .ToListAsync(cancellationToken);
+            var data = order.ReadsData(search.Types)
+                ? await LoadDataAsync([.. matches.Select(match => (match.Id, match.PackId))], cancellationToken)
+                : [];
+            total = matches.Count;
+            ids =
+            [
+                .. order.Sort(
+                        search.Types,
+                        matches.Select(match => new ListedEntry(
+                            match.Id,
+                            CompendiumEntryId.From(match.Id).Type,
+                            match.Tags,
+                            data.GetValueOrDefault(match.Id),
+                            match.SortNames.GetValueOrDefault(language, string.Empty))))
+                    .Skip(search.Skip)
+                    .Take(search.Take),
+            ];
+        }
+        else
+        {
+            total = await shown.CountAsync(cancellationToken);
+            ids = await shown
+                .OrderBy(entry => entry.View.SortNames[language])
+                .ThenBy(entry => entry.Id)
+                .Skip(search.Skip)
+                .Take(search.Take)
+                .Select(entry => entry.Id)
+                .ToListAsync(cancellationToken);
+        }
+
         var found = (await FindByIdsAsync([.. ids.Select(CompendiumEntryId.From)], cancellationToken))
             .ToDictionary(entry => entry.Id.Value, StringComparer.Ordinal);
 
@@ -264,6 +294,21 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
                 new BulkWriteOptions { IsOrdered = false },
                 cancellationToken);
         }
+    }
+
+    private async Task<Dictionary<string, string?>> LoadDataAsync(
+        IReadOnlyList<(string Id, string PackId)> shown, CancellationToken cancellationToken)
+    {
+        var ids = shown.Select(entry => entry.Id).ToArray();
+        var packs = shown.ToDictionary(entry => entry.Id, entry => entry.PackId, StringComparer.Ordinal);
+        var entries = await _entries.Find(entry => ids.Contains(entry.Id))
+            .Project(entry => new { entry.Id, Layers = entry.Layers!.Select(layer => new { layer.PackId, layer.Data }) })
+            .ToListAsync(cancellationToken);
+
+        return entries.ToDictionary(
+            entry => entry.Id,
+            entry => entry.Layers.First(layer => layer.PackId == packs[entry.Id]).Data,
+            StringComparer.Ordinal);
     }
 
     private static FilterDefinition<CompendiumEntryDocument> OpenIn(RuleSystemId systemId, SourceAccess access)

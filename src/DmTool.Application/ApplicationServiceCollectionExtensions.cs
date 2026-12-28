@@ -89,6 +89,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<FacetCatalog>();
         services.AddScoped<FacetRefresh>();
         services.AddScoped<RarityCatalog>();
+        services.AddScoped<EntryListOrderCatalog>();
         services.AddScoped<ContentPackImporter>();
         services.AddScoped<ContentPackRetirements>();
         services.AddScoped<PluginCompendium>();

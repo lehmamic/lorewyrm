@@ -550,7 +550,7 @@ export type ChoiceKey = string;
  */
 export type StepIssues = StepIssue[];
 /**
- * The choices of a stat block, in the order the app shows them. Since API 1.45.
+ * The choices of a stat block, in the order the app shows them. Since API 1.46.
  *
  * @maxItems 50
  *
@@ -2831,14 +2831,14 @@ export interface StatblockReadRequest {
   description?: string;
   data?: SystemData;
   /**
-   * What the game master picked, by choice id, the picks in options. Left out while nothing is picked. Only picks that statblockChoices offers. Since API 1.45.
+   * What the game master picked, by choice id, the picks in options. Left out while nothing is picked. Only picks that statblockChoices offers. Since API 1.46.
    */
   choices?: {
     [k: string]: ChoiceSelection;
   };
 }
 /**
- * A decision the game master makes for the stat block of a compendium entry. Since API 1.45.
+ * A decision the game master makes for the stat block of a compendium entry. Since API 1.46.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "StatblockChoice".
@@ -2856,7 +2856,7 @@ export interface StatblockChoice {
   options: StatblockChoiceOption[];
 }
 /**
- * One thing to pick for a stat block. Since API 1.45.
+ * One thing to pick for a stat block. Since API 1.46.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "StatblockChoiceOption".

@@ -86,6 +86,14 @@ describe('verifyPluginMigrations', () => {
     });
   });
 
+  it('checks a snapshot with what it has, so that the plugin can spare its gap', () => {
+    const sparing = plugin(`
+      validateStep: ({ kept }) => kept && !kept.choices['create#body'] ? [] : [{ code: 'missing', message: 'Choose.' }],
+    `);
+
+    expect(verifyPluginMigrations(sparing, [snapshot('1.0.0', 'pip', { choices: {} })]).failures).toEqual([]);
+  });
+
   it('migrates from the version of the folder, but not from the current one', () => {
     const bundle = plugin(`migrate: (character, from) => ({ ...character, data: { from } }),`);
 

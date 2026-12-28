@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Save } from 'lucide-react';
 import type { Ref } from 'react';
 
 import { AppThemeScope, Button, ButtonVariant } from '@lorewyrm/design-system';
@@ -12,6 +12,8 @@ type RunnerFooterProps = {
   status: SaveStatus;
   isRefused: boolean;
   isFinishing: boolean;
+  // Set while something is still open, it takes the place of finishing.
+  draftSaving: { isSaving: boolean; save: () => void } | undefined;
   finishButtonRef: Ref<HTMLButtonElement>;
   onBack: (() => void) | undefined;
   onNext: (() => void) | undefined;
@@ -19,7 +21,7 @@ type RunnerFooterProps = {
 };
 
 export function RunnerButtons(props: RunnerFooterProps) {
-  const { status, isRefused, isFinishing, finishButtonRef, onBack, onNext, onFinish } = props;
+  const { status, isRefused, isFinishing, draftSaving, finishButtonRef, onBack, onNext, onFinish } = props;
   const { t } = useLingui();
   const saveTexts: Record<SaveStatus, string> = {
     idle: '',
@@ -47,12 +49,12 @@ export function RunnerButtons(props: RunnerFooterProps) {
           <Button
             ref={finishButtonRef}
             variant={ButtonVariant.Primary}
-            iconStart={onNext ? undefined : <Check aria-hidden />}
+            iconStart={onNext ? undefined : draftSaving ? <Save aria-hidden /> : <Check aria-hidden />}
             iconEnd={onNext ? <ArrowRight aria-hidden /> : undefined}
-            isLoading={isFinishing}
-            onClick={onNext ?? onFinish}
+            isLoading={draftSaving ? draftSaving.isSaving : isFinishing}
+            onClick={onNext ?? draftSaving?.save ?? onFinish}
           >
-            {onNext ? t`Next` : t`Finish`}
+            {onNext ? t`Next` : draftSaving ? t`Save draft` : t`Finish`}
           </Button>
         </AppThemeScope>
       </WizardFooterEnd>

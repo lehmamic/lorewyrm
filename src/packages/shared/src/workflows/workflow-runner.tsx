@@ -129,7 +129,7 @@ export function WorkflowRunner({
     find,
     new Map(Object.entries(knownOptions ?? {}).map(([id, loaded]) => [id, loaded.options])),
   );
-  const fallen = useFallenChoices(offered, optionsByStep !== null, state.fallen, find);
+  const fallen = useFallenChoices(offered, state.character.choices, optionsByStep !== null, state.fallen, find);
   const emptyStepIds = emptyStepsOf(workflow, knownOptions, state.character, find);
   const steps = wizardSteps(
     workflow,
@@ -152,17 +152,27 @@ export function WorkflowRunner({
     : (workflow.preview ?? []).flatMap((id) => pack.sheet?.sections.filter((section) => section.id === id) ?? []);
 
   const listKeys = listKeysOf(offered);
-  const { isLeft, isChecked, issuesOf, openIssuesOf, openCountOf, reach, isComplete, openPoints, finishAttempt } =
-    useStepProgress({
-      pluginId,
-      workflow,
-      steps,
-      step,
-      name: state.name,
-      character: state.character,
-      find,
-      listKeys,
-    });
+  const {
+    isLeft,
+    isChecked,
+    issuesOf,
+    openIssuesOf,
+    openCountOf,
+    reach,
+    isComplete,
+    openPoints,
+    readiness,
+    finishAttempt,
+  } = useStepProgress({
+    pluginId,
+    workflow,
+    steps,
+    step,
+    name: state.name,
+    character: state.character,
+    find,
+    listKeys,
+  });
   const stepIssues = issuesOf(step);
   const { problem, forget, finish, close, isFinishing, isClosing } = useLeaveWorkflow({
     flush,
@@ -214,6 +224,10 @@ export function WorkflowRunner({
 
   const { close: leave } = creation;
   const saveAndClose = leave && (() => void close(() => leave(state.name.trim())));
+  const draftSaving =
+    isLast && isReview && readiness === 'open' && saveAndClose
+      ? { isSaving: isClosing, save: saveAndClose }
+      : undefined;
   const isUntouched = state.character.entries.length === 0 && Object.keys(state.character.choices).length === 0;
   const player = creation.renderPlayer?.(runAfterSave);
   const leaveAsShell = () => {
@@ -270,7 +284,8 @@ export function WorkflowRunner({
             coverUrl={creation.coverUrl}
             avatar={creation.renderAvatar?.(pluginStep ? () => moveTo(nameStepId) : undefined)}
             actions={
-              saveAndClose && (
+              saveAndClose &&
+              !draftSaving && (
                 <AppThemeScope>
                   <Button iconStart={<Save aria-hidden />} isLoading={isClosing} onClick={saveAndClose}>
                     {t`Save and close`}
@@ -303,6 +318,7 @@ export function WorkflowRunner({
                   : null
               }
               openPointsRef={openPointsRef}
+              isAllChosen={isReview && readiness === 'complete'}
               stepIssues={isReview ? [] : onePerList(stepIssues, listKeys)}
               refusal={status === SaveStatus.Failed ? refusal : null}
               hasNarrowingFailed={options?.hasFailed === true}
@@ -336,6 +352,7 @@ export function WorkflowRunner({
                   label={label}
                   state={state}
                   options={options.options}
+                  areOptionsCurrent={options.isCurrent}
                   issues={stepIssues}
                   openIssues={openIssuesOf(step)}
                   optionsByStep={optionsByStep}
@@ -343,6 +360,7 @@ export function WorkflowRunner({
                   pack={pack}
                   pluginId={pluginId}
                   sheet={sheet}
+                  finished={finished}
                   openStep={moveTo}
                   fallenNames={fallen.filter(({ stepId }) => stepId === step.id).map(({ text }) => text)}
                   dispatch={dispatch}
@@ -355,6 +373,7 @@ export function WorkflowRunner({
               status={status}
               isRefused={refusal != null}
               isFinishing={isFinishing}
+              draftSaving={draftSaving}
               finishButtonRef={finishButtonRef}
               onBack={index > 0 ? () => moveTo(steps[index - 1]!.id) : undefined}
               onNext={isLast ? undefined : () => moveTo(steps[index + 1]!.id)}

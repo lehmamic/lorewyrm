@@ -25,12 +25,12 @@ export function useStepOptions(
   workflowId: string,
   stepId: string | null,
   character: CharacterDraft,
-): StepOptionsState | null {
+): (StepOptionsState & { isCurrent: boolean }) | null {
   const host = usePluginHost();
   const { locale } = useLocale();
   const entries = useRuleEntries() ?? undefined;
   const inputs = useStepInputs();
-  const [result, setResult] = useState<(StepOptionsState & { stepId: string }) | null>(null);
+  const [result, setResult] = useState<(StepOptionsState & { stepId: string; character: CharacterDraft }) | null>(null);
 
   useEffect(() => {
     if (stepId === null) {
@@ -38,8 +38,8 @@ export function useStepOptions(
     }
     let active = true;
     host.options(pluginId, { workflow: workflowId, step: stepId, character, ...inputs }, { locale, entries }).then(
-      (options) => active && setResult({ stepId, options, hasFailed: false }),
-      () => active && setResult({ stepId, options: {}, hasFailed: true }),
+      (options) => active && setResult({ stepId, character, options, hasFailed: false }),
+      () => active && setResult({ stepId, character, options: {}, hasFailed: true }),
     );
     return () => {
       active = false;
@@ -47,9 +47,12 @@ export function useStepOptions(
   }, [character, entries, host, inputs, locale, pluginId, stepId, workflowId]);
 
   if (stepId === null) {
-    return nothingToAsk;
+    return { ...nothingToAsk, isCurrent: true };
   }
-  return result?.stepId === stepId ? result : null;
+  if (result?.stepId !== stepId) {
+    return null;
+  }
+  return { ...result, isCurrent: result.character === character && !result.hasFailed };
 }
 
 export function choicesOfStep(

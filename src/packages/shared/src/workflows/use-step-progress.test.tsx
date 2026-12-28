@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { CharacterDraft, StepIssue, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import { PluginHostProvider } from '../rule-engine/plugin-host-context';
+import { deferred } from '../test/deferred';
 import { Providers } from '../test/render-app';
 import { createTestPluginHost } from '../test/test-plugin-host';
 import { useStepProgress } from './use-step-progress';
@@ -95,6 +96,39 @@ describe('useStepProgress', () => {
 
     act(() => progress.current.reach('review'));
     expect(steps.every(progress.current.isLeft)).toBe(true);
+  });
+
+  it('does not know whether another character is complete until every step is checked again', async () => {
+    let answer = Promise.resolve([missing()]);
+    const host = createTestPluginHost({ validateStep: () => answer });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <Providers>
+        <PluginHostProvider createPluginHost={() => host}>{children}</PluginHostProvider>
+      </Providers>
+    );
+    const { result, rerender } = renderHook(
+      (made: CharacterDraft) =>
+        useStepProgress({
+          pluginId: 'demo@1.0.0',
+          workflow,
+          steps,
+          step: at('review'),
+          name: 'Ada',
+          character: made,
+          find: () => null,
+        }),
+      { wrapper, initialProps: character },
+    );
+    await waitFor(() => expect(result.current.readiness).toBe('open'));
+
+    const checked = deferred<StepIssue[]>();
+    answer = checked.promise;
+    rerender({ ...character, choices: { 'create#a': { options: ['a'] } } });
+    expect(result.current.readiness).toBe('unknown');
+    expect(result.current.openCountOf(at('class'))).toBe(1);
+
+    checked.resolve([]);
+    await waitFor(() => expect(result.current.readiness).toBe('complete'));
   });
 
   it('has left what stands before the step where a draft opens again', async () => {

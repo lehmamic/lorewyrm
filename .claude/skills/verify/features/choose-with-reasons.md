@@ -362,12 +362,16 @@ shot gear
 click button "Next"
 ```
 
-- **Review and finish.** The review lists what was there already.
+- **Review and finish.** The review lists what the character receives, also from the sections that only stand beside the steps, and what was
+  there already.
 
 ```steps player
 see h2 "Review"
 text region "Path" "Apprentice's badge (Everyone who joins)"
-text region "Lantern" "Lamp care (Warden), Wick trimming (Warden), Street cant (Everyone in the guild)"
+text region "What you receive" /Wick trimming\s*from Warden/
+text region "What you receive" /Night oath\s*from Warden/
+text region "What you receive" /Boathook\s*from Warden/
+text region "Lantern" "Lamp care (Warden), Street cant (Everyone in the guild)"
 text region "Training" "First spark (Your oath)"
 text region "Gear" "Tinderbox (Warden), Guild coat (Everyone who joins)"
 shot review
@@ -378,7 +382,8 @@ reload
 see h1 "Lio Lantern"
 ```
 
-- **Level up in German.** The same in a workflow that advances: the calling and the talents of a veteran.
+- **Level up in German.** The same in a workflow that advances: the calling and the talents of a veteran. The review repeats nothing the
+  character had before.
 
 ```steps player
 goto /settings/appearance
@@ -452,6 +457,7 @@ shot promotion-german-phone
 size 1440 900
 click button "Weiter"
 see h2 "Übersicht"
+gone region "Das bekommst du"
 text region "Berufung" "Wache (Beim Beitritt gewählt)"
 text region "Beförderung" "Pfeifen (Beim Beitritt gewählt), Nachtwandeln (Beim Beitritt gewählt)"
 text region "Beförderung" "Leuchtfeuer"

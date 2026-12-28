@@ -1,7 +1,7 @@
 import { Trans } from '@lingui/react/macro';
 import { Fragment } from 'react';
 
-import { countRange, type PluginPack, type StepOptions, sum } from '@lorewyrm/plugin-api';
+import { type CharacterDraft, countRange, type PluginPack, type StepOptions, sum } from '@lorewyrm/plugin-api';
 
 import { type PickMember, sourceOf } from '../../features/chosen-lists';
 import { joinedPick, joinedPicks, selectionOfPicks } from '../../features/list-selection';
@@ -24,12 +24,17 @@ type JoinedChoiceFieldProps = Omit<
 
 type ShownSource = { entryId: string; name: string; option: string | null; count: number };
 
-function useSources(members: readonly PickMember[], offered: readonly OfferedChoice[], pack: PluginPack) {
+function useSources(
+  members: readonly PickMember[],
+  offered: readonly OfferedChoice[],
+  selections: CharacterDraft['choices'],
+  pack: PluginPack,
+) {
   const localize = useLocalize();
   const find = useFindEntry(pack);
   const sources = new Map<string, ShownSource>();
   for (const member of members) {
-    const source = sourceOf(member, offered);
+    const source = sourceOf(member, offered, selections);
     const entry = source && find(source.entryId);
     if (!entry) {
       return [];
@@ -64,7 +69,7 @@ function SumOfSources({ sources }: { sources: readonly ShownSource[] }) {
 export function JoinedChoiceField({ members, states, offered, ...props }: JoinedChoiceFieldProps) {
   const choice = joinedPick(members);
   const picked = joinedPicks(members, props.character.choices);
-  const sources = useSources(members, offered, props.pack);
+  const sources = useSources(members, offered, props.character.choices, props.pack);
 
   return (
     <ChoiceField

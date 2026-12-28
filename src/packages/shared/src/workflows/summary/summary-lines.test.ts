@@ -76,7 +76,7 @@ describe('alreadyOwned', () => {
     const owned = ['Rope Work', 'Weaving'].map((label) => ({ id: `owned:${label}`, label, origin: 'Guild' }));
     const options = { states: { 'create#crafts': { owned } } };
 
-    expect(partsText(alreadyOwned(step, { options, hasFailed: false }, context))).toBe('Weaving (Guild)');
+    expect(partsText(alreadyOwned(step, { options, hasFailed: false }, context, new Set()))).toBe('Weaving (Guild)');
   });
 });
 

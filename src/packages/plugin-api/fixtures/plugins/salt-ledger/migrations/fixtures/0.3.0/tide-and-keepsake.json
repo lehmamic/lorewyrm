@@ -1,0 +1,20 @@
+{
+  "systemId": "salt-ledger",
+  "level": 1,
+  "values": {
+    "grit": 2
+  },
+  "choices": {
+    "create#tide": {
+      "options": ["ebb"]
+    },
+    "create#keepsake": {
+      "options": ["knot"]
+    }
+  },
+  "entries": [
+    {
+      "id": "salt-ledger:kin:flatfolk"
+    }
+  ]
+}

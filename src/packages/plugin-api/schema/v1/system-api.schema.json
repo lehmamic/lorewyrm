@@ -2689,7 +2689,7 @@
         "description": { "type": "string" },
         "data": { "$ref": "#/$defs/SystemData" },
         "choices": {
-          "description": "What the game master picked, by choice id, the picks in options. Left out while nothing is picked. Only picks that statblockChoices offers. Since API 1.45.",
+          "description": "What the game master picked, by choice id, the picks in options. Left out while nothing is picked. Only picks that statblockChoices offers. Since API 1.46.",
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/Slug" },
           "additionalProperties": { "$ref": "#/$defs/ChoiceSelection" }
@@ -2697,7 +2697,7 @@
       }
     },
     "StatblockChoiceOption": {
-      "description": "One thing to pick for a stat block. Since API 1.45.",
+      "description": "One thing to pick for a stat block. Since API 1.46.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "label"],
@@ -2708,7 +2708,7 @@
       }
     },
     "StatblockChoice": {
-      "description": "A decision the game master makes for the stat block of a compendium entry. Since API 1.45.",
+      "description": "A decision the game master makes for the stat block of a compendium entry. Since API 1.46.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "type", "label", "count", "options"],
@@ -2727,7 +2727,7 @@
       }
     },
     "StatblockChoices": {
-      "description": "The choices of a stat block, in the order the app shows them. Since API 1.45.",
+      "description": "The choices of a stat block, in the order the app shows them. Since API 1.46.",
       "type": "array",
       "items": { "$ref": "#/$defs/StatblockChoice" },
       "maxItems": 50

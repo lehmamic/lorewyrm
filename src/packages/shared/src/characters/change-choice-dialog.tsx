@@ -12,7 +12,14 @@ import {
   Spinner,
   Tone,
 } from '@lorewyrm/design-system';
-import { type CharacterDraft, countRange, type SheetRest, type StepIssue, traceEntries } from '@lorewyrm/plugin-api';
+import {
+  changesOf,
+  type CharacterDraft,
+  countRange,
+  type SheetRest,
+  type StepIssue,
+  traceEntries,
+} from '@lorewyrm/plugin-api';
 
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
 import { type ChangeDraftAction, reduceChange } from '../features/change-draft';
@@ -21,6 +28,7 @@ import {
   changesBetween,
   joinedPick,
   joinedPicks,
+  picksOf,
   type SelectionChange,
   type ShownList,
   shownLists,
@@ -159,13 +167,31 @@ function ChangeChoiceForm(props: ChangeChoiceDialogProps) {
     try {
       const current = await load(state.character);
       const offeredKeys = new Set(current.choices.map(({ key }) => key));
-      const changes = changesBetween(opened.choices, state.character.choices, memberKeys, offeredKeys);
+      const gaps = new Map(
+        lists.filter(({ isGap }) => isGap).flatMap(({ changing }) => changing.map(({ key, choice }) => [key, choice])),
+      );
+      // An untouched gap is no change. A gap is filled completely, because nothing can be added to it later.
+      const changes = changesBetween(opened.choices, state.character.choices, memberKeys, offeredKeys).filter(
+        ({ key, selection }) => !gaps.has(key) || picksOf(selection ?? undefined).length > 0,
+      );
       if (changes.length === 0) {
         onUnchanged();
         return;
       }
       const changed = { ...state.character, choices: withChanges(character.choices, changes) };
-      const found: StepIssue[] = [];
+      const found: StepIssue[] = changes.flatMap(({ key, selection }) => {
+        const gap = gaps.get(key);
+        const min = gap ? countRange(gap.count).min : 0;
+        return picksOf(selection ?? undefined).length < min
+          ? [
+              {
+                code: 'missing-choice',
+                choice: key,
+                message: t`${plural(min, { one: 'Choose # option.', other: 'Choose at least # options.' })}`,
+              },
+            ]
+          : [];
+      });
       for (const step of new Set(openIn(shownIn(current)).map((open) => open.step.id))) {
         const request = { workflow: workflow.id, step, character: changed, ...inputs };
         found.push(...(await host.validateStep(pluginId, request, { locale, entries })));
@@ -253,9 +279,18 @@ function useDescription({ pack, lists, rest }: ChangeChoiceDialogProps): string 
   const { t, i18n } = useLingui();
   const localize = useLocalize();
   const find = useFindEntry(pack);
+  const restIds = (pack.sheet?.rests ?? []).map(({ id }) => id);
   const occasions = lists.flatMap((list) => list.occasions);
   const rests = [...new Map(occasions.map((occasion) => [occasion.rest.id, occasion])).values()];
 
+  // The server refuses a second change of a filled gap, unless a rest allows it.
+  const isFinal = lists.every(
+    ({ isGap, changing }) =>
+      isGap && changing.every(({ choice }) => !changesOf(choice).some(({ at }) => restIds.includes(at))),
+  );
+  if (isFinal) {
+    return t`Your choice applies as soon as you save it. You cannot change it on the sheet afterwards.`;
+  }
   if (rest || rests.length === 0) {
     return t`Your new choice applies as soon as you save it.`;
   }
@@ -279,10 +314,11 @@ export function ChangeChoiceDialog(props: ChangeChoiceDialogProps) {
   const nameOf = useListsName(props.pack);
   const description = useDescription(props);
   const name = nameOf(props.lists);
+  const isFilling = props.lists.every(({ isGap }) => isGap);
 
   return (
     <ChoiceDialogFrame
-      title={t`Change ${name}`}
+      title={isFilling ? t`Choose ${name}` : t`Change ${name}`}
       description={description}
       size={DialogSize.Large}
       onClose={props.onClose}

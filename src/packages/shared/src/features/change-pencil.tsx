@@ -5,12 +5,18 @@ import { IconButton } from '@lorewyrm/design-system';
 
 import { PencilSlot } from './feature-row.styled';
 
-export function ChangePencil({ name, onClick }: { name: string; onClick: () => void }) {
+type ChangePencilProps = { name: string; isMissing?: boolean; onClick: () => void };
+
+export function ChangePencil({ name, isMissing = false, onClick }: ChangePencilProps) {
   const { t } = useLingui();
 
   return (
     <PencilSlot>
-      <IconButton label={t`Change ${name}`} icon={<Pencil aria-hidden />} onClick={onClick} />
+      <IconButton
+        label={isMissing ? t`Choose ${name}` : t`Change ${name}`}
+        icon={<Pencil aria-hidden />}
+        onClick={onClick}
+      />
     </PencilSlot>
   );
 }

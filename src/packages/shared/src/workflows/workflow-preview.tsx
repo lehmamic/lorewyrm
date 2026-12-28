@@ -18,21 +18,15 @@ import {
   TextColor,
   TextSize,
 } from '@lorewyrm/design-system';
-import {
-  type CharacterDraft,
-  type PluginPack,
-  type SheetSection as SheetSectionData,
-  traceEntries,
-} from '@lorewyrm/plugin-api';
+import type { CharacterDraft, PluginPack, SheetSection as SheetSectionData } from '@lorewyrm/plugin-api';
 
 import { EntryRowsProvider } from '../character-sheet/entry-rows-context';
-import { featuresOfWorkflowChoices } from '../character-sheet/features/use-entry-origin';
+import { featuresOfOfferedChoices } from '../character-sheet/features/use-entry-origin';
 import { type SheetContent, shownEntries, shownFields, usedEntries } from '../character-sheet/sheet-content';
 import { SheetSection } from '../character-sheet/sheet-section';
 import type { CharacterSheetData } from '../character-sheet/use-character-sheet';
 import { DialogDetails } from '../characters/dialog-details';
-import { featureOf } from '../features/chosen-lists';
-import { originsOf } from '../features/feature-groups';
+import { idsWithOrigins } from '../features/feature-groups';
 import type { OfferedChoice } from '../features/offered-choices';
 import { LoadStatus } from '../rule-engine/rule-entries/load-status';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
@@ -71,16 +65,10 @@ function useLoaded(character: CharacterDraft, data: CharacterSheetData | null, i
 function PreviewValues({ sections, pack, pluginId, character, sheet, offered }: WorkflowPreviewProps) {
   const { t } = useLingui();
   const find = useFindEntry(pack);
-  const featureInPack = featuresOfWorkflowChoices(pack);
-  const featureOfChoice = (key: string) => {
-    const open = offered.find((one) => one.key === key);
-    return (open && featureOf(open, offered, find)) ?? featureInPack(key);
-  };
-  const origins = traceEntries(character, find).flatMap((traced) => [
-    traced.id,
-    ...originsOf(traced, {}, featureOfChoice).flatMap((origin) => (origin.kind === 'entry' ? origin.entryId : [])),
+  const featureOfChoice = featuresOfOfferedChoices(pack, offered, character.choices, find);
+  const status = useLoadRuleEntries([
+    ...new Set([...usedEntries(character, sheet), ...idsWithOrigins(character, find, featureOfChoice)]),
   ]);
-  const status = useLoadRuleEntries([...new Set([...usedEntries(character, sheet), ...origins])]);
   const loaded = useLoaded(character, sheet, status === LoadStatus.Loading);
   const quiet = (text: string) => (
     <Text size={TextSize.Small} color={TextColor.Muted}>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { type FindEntry, fixedOptions } from '@lorewyrm/plugin-api';
+import { type CharacterDraft, type FindEntry, fixedOptions } from '@lorewyrm/plugin-api';
 
 import { sourceOf } from '../features/chosen-lists';
 import type { OfferedChoice } from '../features/offered-choices';
@@ -16,6 +16,7 @@ export type FallenChoice = { key: string; stepId: string; text: string };
 // A choice that fell away is no longer offered, its name comes from what was asked before.
 export function useFallenChoices(
   offered: readonly OfferedChoice[],
+  selections: CharacterDraft['choices'],
   isLoaded: boolean,
   fallen: WorkflowDraftState['fallen'],
   find: FindEntry,
@@ -27,11 +28,16 @@ export function useFallenChoices(
   // Nothing on the character names these entries anymore, so nothing else loads them.
   useLoadRuleEntries(Object.values(fallen ?? {}).flatMap(({ entries = [] }) => entries));
 
-  const unknown = isLoaded ? offered.filter(({ key, step }) => asked.get(key)?.step.id !== step.id) : [];
+  // The options of a choice that is not answered can be those of a former pick, so its source waits for the answer.
+  const isUnknown = ({ key, step, source }: Asked) => {
+    const known = asked.get(key);
+    return known?.step.id !== step.id || (key in selections && JSON.stringify(known.source) !== JSON.stringify(source));
+  };
+  const unknown = isLoaded
+    ? offered.map((open) => ({ ...open, source: sourceOf(open, offered, selections) })).filter(isUnknown)
+    : [];
   if (unknown.length > 0) {
-    setAsked(
-      new Map([...asked, ...unknown.map((open) => [open.key, { ...open, source: sourceOf(open, offered) }] as const)]),
-    );
+    setAsked(new Map([...asked, ...unknown.map((open) => [open.key, open] as const)]));
   }
 
   return Object.entries(fallen ?? {}).flatMap(([key, selection]) => {

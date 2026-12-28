@@ -151,7 +151,7 @@ function setUp({
     saved.character = state.character;
     const asked = askedOf(state.character).filter(({ key }) => only(key));
     const offered = [...asked.map((open) => ({ ...open, step: songs })), ...elsewhere];
-    const fallen = useFallenChoices(offered, true, state.fallen, find);
+    const fallen = useFallenChoices(offered, state.character.choices, true, state.fallen, find);
     const openIssues = asked.flatMap(({ key, choice }) => {
       const { entries: picked = [], options = [] } = state.character.choices[key] ?? {};
       return choice.type === 'pick' && picked.length + options.length < (choice.count as number)
@@ -166,6 +166,7 @@ function setUp({
         label="Songs"
         state={state}
         options={{ choices: asked, states: states?.(state.character), gains }}
+        areOptionsCurrent
         issues={[]}
         openIssues={openIssues}
         optionsByStep={null}
@@ -173,6 +174,7 @@ function setUp({
         pack={pack}
         pluginId="demo@1.0.0"
         sheet={null}
+        finished={null}
         openStep={openStep}
         dispatch={dispatch}
         fallenNames={fallen.map(({ text }) => text)}

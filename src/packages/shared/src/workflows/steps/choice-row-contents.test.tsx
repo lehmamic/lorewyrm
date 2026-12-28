@@ -163,6 +163,7 @@ function show({
             label="Class"
             state={{ stepId: step.id, name: '', character, startValues: {} }}
             options={{ choices: openChoices(character, find), ...options }}
+            areOptionsCurrent
             issues={issues}
             openIssues={openIssues}
             optionsByStep={null}
@@ -170,6 +171,7 @@ function show({
             pack={pack}
             pluginId={pluginId}
             sheet={null}
+            finished={null}
             openStep={openStep}
             dispatch={() => undefined}
           />

@@ -141,6 +141,40 @@
           "id": "person",
           "kind": "text",
           "label": { "en": "About you", "de": "Über dich" },
+          "choices": [
+            {
+              "id": "tide",
+              "type": "pick",
+              "count": 1,
+              "label": { "en": "Birth tide", "de": "Geburtstide" },
+              "options": [
+                {
+                  "id": "ebb",
+                  "label": { "en": "Ebb", "de": "Ebbe" },
+                  "description": {
+                    "en": "Born while the pans lay bare.",
+                    "de": "Geboren, als die Pfannen blank lagen."
+                  }
+                },
+                {
+                  "id": "flood",
+                  "label": { "en": "Flood", "de": "Flut" },
+                  "description": { "en": "Born while the water came in.", "de": "Geboren, als das Wasser kam." }
+                }
+              ]
+            },
+            {
+              "id": "keepsake",
+              "type": "pick",
+              "count": 1,
+              "optional": true,
+              "label": { "en": "Keepsake", "de": "Andenken" },
+              "options": [
+                { "id": "shell", "label": { "en": "Shell", "de": "Muschel" } },
+                { "id": "knot", "label": { "en": "Knot", "de": "Knoten" } }
+              ]
+            }
+          ],
           "fields": [
             { "id": "seal", "label": { "en": "Seal mark", "de": "Siegelzeichen" }, "maxLength": 40 },
             { "id": "age", "label": { "en": "Age", "de": "Alter" }, "section": "person", "maxLength": 40 },

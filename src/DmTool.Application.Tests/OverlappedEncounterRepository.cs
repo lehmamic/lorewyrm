@@ -4,12 +4,22 @@ using DmTool.Domain.Encounters;
 
 namespace DmTool.Application.Tests;
 
-internal sealed class OverlappedEncounterRepository(IEncounterRepository encounters, Func<Task> overlap) : IEncounterRepository
+internal sealed class OverlappedEncounterRepository(IEncounterRepository encounters) : IEncounterRepository
 {
-    private Func<Task>? _overlap = overlap;
+    public Func<Task>? BeforeLoad { get; set; }
 
-    public Task<Encounter?> FindByIdAsync(EncounterId id, CancellationToken cancellationToken) =>
-        encounters.FindByIdAsync(id, cancellationToken);
+    public Func<Task>? BeforeUpdate { get; set; }
+
+    public async Task<Encounter?> FindByIdAsync(EncounterId id, CancellationToken cancellationToken)
+    {
+        if (BeforeLoad is { } overlap)
+        {
+            BeforeLoad = null;
+            await overlap();
+        }
+
+        return await encounters.FindByIdAsync(id, cancellationToken);
+    }
 
     public Task<IReadOnlyList<Encounter>> FindByIdsAsync(
         IReadOnlyCollection<EncounterId> ids, CancellationToken cancellationToken) =>
@@ -23,10 +33,10 @@ internal sealed class OverlappedEncounterRepository(IEncounterRepository encount
 
     public async Task UpdateAsync(Encounter encounter, CancellationToken cancellationToken)
     {
-        if (_overlap is { } run)
+        if (BeforeUpdate is { } overlap)
         {
-            _overlap = null;
-            await run();
+            BeforeUpdate = null;
+            await overlap();
         }
 
         await encounters.UpdateAsync(encounter, cancellationToken);

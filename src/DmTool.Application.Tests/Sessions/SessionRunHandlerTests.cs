@@ -488,7 +488,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         var encounter = Ambush();
         await StartAsync(encounter.Id);
 
-        await EndAsync(encounter.Id, Overlapped(() => ReopenAsync(encounter.Id)));
+        await EndAsync(encounter.Id, OverlappedAtUpdate(() => ReopenAsync(encounter.Id)));
 
         Assert.Null(Fight.EndedAt);
         Assert.False(Stored(encounter).IsPlayed);
@@ -503,11 +503,37 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         var firstEnd = Fight.EndedAt;
         _context.Clock.Advance(Duration.FromMinutes(10));
 
-        await ReopenAsync(encounter.Id, Overlapped(() => EndAsync(encounter.Id)));
+        await ReopenAsync(encounter.Id, OverlappedAtUpdate(() => EndAsync(encounter.Id)));
 
         Assert.NotEqual(firstEnd, Fight.EndedAt);
         Assert.NotNull(Fight.EndedAt);
         Assert.Equal(Fight.EndedAt, Stored(encounter).PlayedAt);
+    }
+
+    [Fact]
+    public async Task ReopeningAFightBeforeItsEndLoadsTheEncounterLeavesTheEncounterUnmarked()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+
+        await EndAsync(
+            encounter.Id, new OverlappedEncounterRepository(_encounters) { BeforeLoad = () => ReopenAsync(encounter.Id) });
+
+        Assert.Null(Fight.EndedAt);
+        Assert.False(Stored(encounter).IsPlayed);
+    }
+
+    [Fact]
+    public async Task ReopeningTheFightsOfTwoSessionsAtOnceLeavesTheEncounterUnmarked()
+    {
+        var encounter = Ambush();
+        await StartAsync(encounter.Id);
+        await EndAsync(encounter.Id);
+        var other = SessionWithEndedFight(encounter, Fight.EndedAt!.Value + Duration.FromHours(1), isDeleted: false);
+
+        await ReopenAsync(encounter.Id, OverlappedAtUpdate(() => ReopenAsync(encounter.Id, sessionId: other)));
+
+        Assert.False(Stored(encounter).IsPlayed);
     }
 
     private void ReplaceConditions() =>
@@ -527,9 +553,9 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     private PlayedEncounters PlayedIn(IEncounterRepository? encounters) =>
         new(encounters ?? _encounters, _sessions, _context.Clock);
 
-    private OverlappedEncounterRepository Overlapped(Func<Task> command) => new(_encounters, command);
+    private OverlappedEncounterRepository OverlappedAtUpdate(Func<Task> command) => new(_encounters) { BeforeUpdate = command };
 
-    private void SessionWithEndedFight(Encounter encounter, Instant endedAt, bool isDeleted)
+    private SessionId SessionWithEndedFight(Encounter encounter, Instant endedAt, bool isDeleted)
     {
         var session = Session.Create(_campaign.Id, "Another session", null, WorldFactory.CreatedAt);
         session.StartFight(encounter.Id, [], WorldFactory.CreatedAt);
@@ -539,7 +565,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
             session.Delete(endedAt);
         }
 
-        _sessions.Seed(session);
+        return _sessions.Seed(session).Id;
     }
 
     private Encounter Stored(Encounter encounter) => _encounters.Stored(encounter.Id.Value);
@@ -671,10 +697,11 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
             new EndSessionFightCommandHandler(Editor, PlayedIn(encounters), _context.Policy),
             new EndSessionFightCommand(_session.Id, id));
 
-    private Task<SessionResponse> ReopenAsync(EncounterId id, IEncounterRepository? encounters = null) =>
+    private Task<SessionResponse> ReopenAsync(
+        EncounterId id, IEncounterRepository? encounters = null, SessionId? sessionId = null) =>
         HandleAsync(
             new ReopenSessionFightCommandHandler(Editor, PlayedIn(encounters), _context.Policy),
-            new ReopenSessionFightCommand(_session.Id, id));
+            new ReopenSessionFightCommand(sessionId ?? _session.Id, id));
 
     private ValueTask<SessionResponse> GetAsync() =>
         new GetSessionQueryHandler(_sessions, new SessionAccess(_context.Campaigns), Responses, _context.Policy)

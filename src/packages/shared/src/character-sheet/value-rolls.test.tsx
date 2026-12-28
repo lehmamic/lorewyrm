@@ -92,7 +92,12 @@ function Sheet({ section, canPlay, isInHead }: Required<Omit<Options, 'locale'>>
     <SheetPlayProvider
       value={
         canPlay
-          ? { isFrozen: false, change, changeWithUndo: ({ patch }) => Promise.resolve(change(patch)).then(() => true) }
+          ? {
+              isFrozen: false,
+              change,
+              changeCurrent: vi.fn(),
+              changeWithUndo: ({ patch }) => Promise.resolve(change(patch)).then(() => true),
+            }
           : null
       }
     >

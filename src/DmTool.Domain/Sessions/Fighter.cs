@@ -20,6 +20,7 @@ public sealed record Fighter(
     string? InitiativeDice,
     int? MaximumHitPoints,
     int Damage,
+    int TemporaryHitPoints,
     IReadOnlyList<FighterCondition> Conditions,
     bool IsOut)
 {
@@ -44,6 +45,7 @@ public sealed record Fighter(
             contender.CharacterId is null ? null : contender.Values.InitiativeDice,
             contender.CharacterId is null ? contender.Values.MaximumHitPoints : null,
             Damage: 0,
+            TemporaryHitPoints: 0,
             Conditions: [],
             IsOut: false);
 
@@ -87,7 +89,8 @@ public sealed record Fighter(
     internal Fighter With(FighterState state)
     {
         if (CharacterId is not null
-            && (state.MaximumHitPoints is not null || state.Damage != 0 || state.Conditions.Count > 0))
+            && (state.MaximumHitPoints is not null || state.Damage != 0 || state.TemporaryHitPoints is > 0 or < 0
+                || state.Conditions.Count > 0))
         {
             throw new DomainException("Hit points and conditions of a character are kept on its sheet.");
         }
@@ -107,6 +110,11 @@ public sealed record Fighter(
             throw new DomainException("The damage is 0 to the maximum of the hit points.");
         }
 
+        if (state.TemporaryHitPoints is < 0 or > MaxHitPoints)
+        {
+            throw new DomainException($"The temporary hit points are 0 to {MaxHitPoints}.");
+        }
+
         if (state.Conditions.Count > MaxConditions
             || state.Conditions.DistinctBy(condition => condition.EntryId).Count() != state.Conditions.Count)
         {
@@ -123,6 +131,7 @@ public sealed record Fighter(
             Initiative = state.Initiative,
             MaximumHitPoints = state.MaximumHitPoints,
             Damage = state.Damage,
+            TemporaryHitPoints = state.TemporaryHitPoints ?? TemporaryHitPoints,
             Conditions = [.. state.Conditions],
             IsOut = state.IsOut,
         };

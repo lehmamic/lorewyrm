@@ -8,7 +8,7 @@ import { type SheetPlay, SheetPlayProvider } from '../sheet-play';
 import { StatWidget } from './stat-widget';
 import type { WidgetProps } from './widget-props';
 
-const frozen: SheetPlay = { isFrozen: true, change: vi.fn(), changeWithUndo: vi.fn() };
+const frozen: SheetPlay = { isFrozen: true, change: vi.fn(), changeCurrent: vi.fn(), changeWithUndo: vi.fn() };
 const editable: SheetPlay = { ...frozen, isFrozen: false };
 
 async function renderCard(edit: SheetField['edit'], play: SheetPlay | null): Promise<string> {

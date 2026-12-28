@@ -157,7 +157,7 @@ describe('package @lorewyrm/cli', () => {
     expect(lorewyrm('plugin', 'build', 'my-plugin')).toMatchObject({
       status: 0,
       output: expect.stringMatching(
-        /^built mausritter \S+ in my-plugin[\\/]dist\nWarning: \d+ entries have no description [^\n]+\nWarning: \d+ entries have no summary [^\n]+$/,
+        /^built mausritter \S+ in my-plugin[\\/]dist\nWarning: \d+ entries have no description [^\n]+\nWarning: \d+ entries have no summary [^\n]+\nWarning: 3 entry types have no name \(body, item, spell\)\. [^\n]+$/,
       ),
     });
     expect(lorewyrm('plugin', 'test', 'my-plugin')).toMatchObject({

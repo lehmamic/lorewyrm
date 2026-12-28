@@ -24,6 +24,13 @@ const beasts = [beast('Wren', 'small'), beast('Aurochs', 'large'), beast('Bear',
 // Why: the search of a picker reads plain nodes, not the edges of the compendium lists.
 const search = () => ({ compendiumEntries: { nodes: beasts } });
 
+const gem = entryFixture({
+  id: 'demo:gem:amber',
+  type: 'gem',
+  name: 'Red Amber',
+  typeDefinition: JSON.stringify({ type: 'gem', name: { en: 'Stone' }, plural: { en: 'Stones' } }),
+});
+
 const scope = { campaignId: 'campaign-1', systemId: 'demo', types: ['monster'] };
 
 const options = (group: string) =>
@@ -31,10 +38,10 @@ const options = (group: string) =>
     .getAllByRole('option')
     .map((option) => option.textContent);
 
-function renderSearch(children: ReactNode) {
+function renderSearch(children: ReactNode, onQuery: () => Record<string, unknown> = search) {
   render(
     <Providers>
-      <RelayEnvironmentProvider environment={createRelayEnvironment(createFixtureApi({ onQuery: search }))}>
+      <RelayEnvironmentProvider environment={createRelayEnvironment(createFixtureApi({ onQuery }))}>
         {children}
       </RelayEnvironmentProvider>
     </Providers>,
@@ -61,5 +68,14 @@ describe('compendium results of a search', () => {
 
     expect(await screen.findByRole('group', { name: 'Compendium · Large beasts' })).toBeInTheDocument();
     expect(options('Compendium · Small beasts')).toEqual([expect.stringContaining('Wren')]);
+  });
+  it('heads a type without groups with the name the plugin gives it', async () => {
+    renderSearch(<StatblockPicker label="Stat block" value={null} onChange={() => {}} {...scope} />, () => ({
+      compendiumEntries: { nodes: [...beasts, gem] },
+    }));
+
+    await screen.findByRole('option', { name: /Red Amber/ });
+
+    expect(options('Compendium · Stones')).toEqual([expect.stringContaining('Red Amber')]);
   });
 });

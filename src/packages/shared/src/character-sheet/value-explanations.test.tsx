@@ -27,7 +27,9 @@ function renderSheet(bundle: PluginBundle, path = 'warden', locale = Locale.Engl
       <PluginHostProvider createPluginHost={() => createTestPluginHost([bundle])}>
         <CompendiumPeekContext value={{ open: vi.fn(), campaignId: null }}>
           <AppCommandsProvider>
-            <SheetPlayProvider value={{ isFrozen: false, change: vi.fn(), changeWithUndo: vi.fn() }}>
+            <SheetPlayProvider
+              value={{ isFrozen: false, change: vi.fn(), changeWithUndo: vi.fn(), changeCurrent: vi.fn() }}
+            >
               <CharacterSheet pack={bundle.pack} pluginId={pluginKey(bundle.manifest)} character={character(path)} />
             </SheetPlayProvider>
           </AppCommandsProvider>

@@ -165,6 +165,12 @@ export const VitalsRoot = styled.div`
   min-width: 0;
 `;
 
+export const TextVitals = styled.div`
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+`;
+
 export const VitalsActions = styled.div`
   display: flex;
   flex-wrap: wrap;

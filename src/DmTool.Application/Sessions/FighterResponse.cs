@@ -15,6 +15,7 @@ public sealed record FighterResponse(
     string? InitiativeDice,
     int? MaximumHitPoints,
     int Damage,
+    int TemporaryHitPoints,
     IReadOnlyList<FighterConditionResponse> Conditions,
     bool IsOut,
     string? EntryId,

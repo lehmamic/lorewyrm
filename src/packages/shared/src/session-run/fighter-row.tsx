@@ -31,7 +31,7 @@ import {
   FighterRoot,
   FighterSpacer,
 } from './fight.styled';
-import { type Fighter, isDown } from './fight-order';
+import { type Fighter, isDown, limitOf, withPoints } from './fight-order';
 import type { FightRules } from './fight-rules';
 import { FighterVitals } from './fighter-vitals';
 
@@ -94,7 +94,6 @@ export function FighterRow({
   const { t } = useLingui();
   const { id, characterId, maximumHitPoints, damage, isOut } = fighter;
   const avatarUrl = useCoverUrl(fighter.avatarImageId);
-  const limitOf = (max: number | null) => max ?? Number.MAX_SAFE_INTEGER;
   useLoadRuleEntries(fighter.conditions.map(({ entryId }) => entryId));
   const showUndo = useUndoToast();
   const setCondition = (entryId: string, level: number) =>
@@ -163,15 +162,8 @@ export function FighterRow({
               name={label}
               max={maximumHitPoints}
               damage={damage}
-              onDamage={(points) =>
-                onChange(id, (current) => ({
-                  ...current,
-                  damage: Math.min(limitOf(current.maximumHitPoints), current.damage + points),
-                }))
-              }
-              onHeal={(points) =>
-                onChange(id, (current) => ({ ...current, damage: Math.max(0, current.damage - points) }))
-              }
+              temporary={fighter.temporaryHitPoints}
+              onChange={(change) => onChange(id, (current) => withPoints(current, change))}
               onMaximumChange={(max) =>
                 onChange(id, (current) => ({
                   ...current,

@@ -12,7 +12,9 @@ public sealed record ContentPackModel(
     IReadOnlyList<string> SourceNames,
     int EntryCount,
     [property: GraphQLDescription("A pack that came with a plugin cannot be retired.")] bool IsFromPlugin,
-    [property: GraphQLDescription("Null while the pack is active.")] Instant? RetiredAt)
+    [property: GraphQLDescription("Null while the pack is active.")] Instant? RetiredAt,
+    [property: GraphQLDescription("The entries of the pack per type, in the order the latest plugin of the system gives.")]
+    IReadOnlyList<CompendiumTypeModel> Types)
 {
     public static ContentPackModel From(ContentPackResponse pack) =>
         new(
@@ -23,5 +25,6 @@ public sealed record ContentPackModel(
             pack.SourceNames,
             pack.EntryCount,
             pack.IsFromPlugin,
-            pack.RetiredAt);
+            pack.RetiredAt,
+            [.. pack.Types.Select(CompendiumTypeModel.From)]);
 }

@@ -239,6 +239,10 @@ msgstr "{migrated, plural, one {# document gets its old ids back.} other {# docu
 msgid "{migrated} converted"
 msgstr "{migrated} converted"
 
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "{min, plural, one {Choose # option.} other {Choose at least # options.}}"
+msgstr "{min, plural, one {Choose # option.} other {Choose at least # options.}}"
+
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{minutes} min"
 msgstr "{minutes} min"
@@ -272,6 +276,10 @@ msgstr "{name} changed"
 #: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
 msgid "{name} check"
 msgstr "{name} check"
+
+#: src/packages/shared/src/characters/choice-changes.tsx
+msgid "{name} chosen"
+msgstr "{name} chosen"
 
 #: src/packages/shared/src/articles/article-document.tsx
 #: src/packages/shared/src/statblocks/statblock-document.tsx
@@ -1518,6 +1526,13 @@ msgstr "Choose"
 #: src/packages/shared/src/workflows/option-picker.tsx
 msgid "Choose {max}"
 msgstr "Choose {max}"
+
+#: src/packages/shared/src/character-sheet/missing-choices.tsx
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+#: src/packages/shared/src/characters/choice-changes.tsx
+#: src/packages/shared/src/features/change-pencil.tsx
+msgid "Choose {name}"
+msgstr "Choose {name}"
 
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 msgid "Choose a campaign"
@@ -6284,6 +6299,10 @@ msgstr "Somebody"
 #: src/packages/shared/src/members/invitation-card.tsx
 msgid "Someone"
 msgstr "Someone"
+
+#: src/packages/shared/src/character-sheet/missing-choices.tsx
+msgid "Something is still to choose"
+msgstr "Something is still to choose"
 
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Something that is in no scene. It becomes a note on the path."

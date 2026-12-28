@@ -147,7 +147,7 @@ describe('Follow-ups of entries that a pick grants', () => {
 });
 
 describe('The lists of the dialog', () => {
-  const oathList = { id: oath.key, featureId: null, members: [oath], changing: [oath], occasions: [] };
+  const oathList = { id: oath.key, featureId: null, members: [oath], changing: [oath], missing: [], occasions: [] };
   const lessons: PickMember = { ...lesson, choice: { id: 'lesson', type: 'pick', count: 1, options } };
   const lessonList = { ...oathList, id: lesson.key, members: [lessons], changing: [lessons] };
   const shown = (offered: OfferedChoice[], choices: CharacterDraft['choices'], before: CharacterDraft['choices']) =>

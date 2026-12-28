@@ -52,6 +52,7 @@ import { SheetFeaturesProvider } from './features/sheet-features-context';
 import { useSheetLists } from './features/use-sheet-lists';
 import { CharacterSheetHead } from './header/character-sheet-head';
 import { InventoryViewProvider } from './inventory-view-context';
+import { MissingChoices } from './missing-choices';
 import { type NoteCommand, NoteCommands } from './note-commands';
 import { NotesEditingProvider } from './notes-context';
 import { RestActions } from './rest-actions';
@@ -360,6 +361,7 @@ export function CharacterSheet({
                           data={data}
                         />
                       )}
+                      {!isPrinting && <MissingChoices pack={pack} />}
                       {data.hasFailed && (
                         <Alert
                           tone={Tone.Warning}

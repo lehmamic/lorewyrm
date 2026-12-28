@@ -595,7 +595,9 @@ without `count` and `feature`, so a choice has one of the two.
   the choices offer the same `options` or `from`.
 - Put `changeAt` or `changes` on a choice of an entry or of a step of the workflow of the kind `create`. The hook `options` may return it too. A
   choice that only another workflow offers cannot be changed.
-- A marked choice that the player left empty at creation is not offered later and cannot be changed.
+- An optional choice that the player left empty at creation is not offered later and cannot be changed.
+- A required `pick` without an answer can be filled in on the sheet of a finished character at any time, marked or not. That happens when a new
+  version adds a choice and `validateStep` spares the gap, see [spare a gap](#spare-a-gap).
 - The options of such a choice can open further choices of the type `pick` or `assign`, but not `roll`, `table` or `budget`, which write values
   of the character. `plugin test` and the upload refuse fixed options that do. An entry picked with `from` that has such a choice of its own is
   not checked: the change is then refused when a player makes it. So do not mark such a choice.

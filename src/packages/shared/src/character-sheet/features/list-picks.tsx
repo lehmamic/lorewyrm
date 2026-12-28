@@ -36,12 +36,21 @@ export function useChangePencil(pack: PluginPack): (list: ChosenList) => ReactNo
   const { changeable, change } = useChoiceChanges();
   const nameOf = useListsName(pack);
   const { tableLists } = useSheetFeatures();
+  // A gap is filled for good, so it never shares a dialog with a change that can be undone.
   const samePlace = (list: ChosenList) =>
-    changeable.filter((other) => tableLists.includes(other) === tableLists.includes(list));
+    changeable.filter(
+      (other) =>
+        tableLists.includes(other) === tableLists.includes(list) &&
+        other.missing.length > 0 === list.missing.length > 0,
+    );
 
   return (list) =>
     changeable.includes(list) && (
-      <ChangePencil name={nameOf([list])} onClick={() => change(listsOfFeature(samePlace(list), list))} />
+      <ChangePencil
+        name={nameOf([list])}
+        isMissing={list.missing.length > 0}
+        onClick={() => change(listsOfFeature(samePlace(list), list))}
+      />
     );
 }
 

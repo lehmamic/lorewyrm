@@ -60,9 +60,10 @@ const lists = chosenLists(offered, character, [short, long], nothingReplaced);
 const list = (id: string) => lists.find((candidate) => candidate.id === id)!;
 
 describe('The chosen lists of a character', () => {
-  it('joins choices of one list and changes only the ones already made', () => {
+  it('joins choices of one list and changes the ones already made and the required ones left empty', () => {
     expect(list('list:calls').members.map(({ choice }) => choice.id)).toEqual(['calls', 'spare']);
-    expect(list('list:calls').changing.map(({ choice }) => choice.id)).toEqual(['calls']);
+    expect(list('list:calls').changing.map(({ choice }) => choice.id)).toEqual(['calls', 'spare']);
+    expect(list('list:calls').missing.map(({ choice }) => choice.id)).toEqual(['spare']);
     expect(list('list:calls').featureId).toBe('x:feature:bells');
   });
 

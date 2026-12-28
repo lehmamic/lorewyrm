@@ -4,6 +4,7 @@ import {
   type Choice,
   type ChoiceOption,
   chosenOptions,
+  countRange,
   type FindEntry,
   type LocalizedText,
   type SheetRest,
@@ -22,6 +23,8 @@ export type ChosenList = {
   featureId: string | null;
   members: readonly OfferedChoice[];
   changing: readonly PickMember[];
+  // The required picks without an answer. They are part of changing, at any time.
+  missing: readonly PickMember[];
   occasions: readonly Occasion[];
 };
 
@@ -50,7 +53,18 @@ export function featureOf(open: OfferedChoice, offered: readonly OfferedChoice[]
   return opener ? featureOf(opener, offered, find) : owner;
 }
 
-function isChanging(open: OfferedChoice, character: CharacterDraft, rests: readonly SheetRest[]): open is PickMember {
+function isMissing(open: OfferedChoice, character: CharacterDraft): open is PickMember {
+  const selection = character.choices[open.key];
+  return (
+    open.choice.type === 'pick' &&
+    !open.choice.optional &&
+    countRange(open.choice.count).min > 0 &&
+    !selection?.options?.length &&
+    !selection?.entries?.length
+  );
+}
+
+function isAtRest(open: OfferedChoice, character: CharacterDraft, rests: readonly SheetRest[]): open is PickMember {
   return (
     open.choice.type === 'pick' &&
     character.choices[open.key] !== undefined &&
@@ -106,13 +120,18 @@ export function chosenLists(
     grouped.set(id, [...(grouped.get(id) ?? []), open]);
   }
   return [...grouped].map(([id, members]) => {
-    const changing = members.filter((open) => isChanging(open, character, rests));
+    const missing = members.filter((open) => isMissing(open, character));
+    const atRest = members.filter((open) => isAtRest(open, character, rests));
+    const changing = members.filter(
+      (open): open is PickMember => missing.includes(open as PickMember) || atRest.includes(open as PickMember),
+    );
     return {
       id,
       featureId: featureOf(members[0]!, offered, find),
       members,
       changing,
-      occasions: occasionsOf(changing, rests),
+      missing,
+      occasions: occasionsOf(atRest, rests),
     };
   });
 }
@@ -132,7 +151,7 @@ export function changesAt({ occasions }: ChosenList, restId: string): boolean {
 
 export function listAtRest(list: ChosenList, rest: SheetRest): ChosenList {
   const changing = list.changing.filter(({ choice }) => changesOf(choice).some(({ at }) => at === rest.id));
-  return { ...list, changing, occasions: occasionsOf(changing, [rest]) };
+  return { ...list, changing, missing: [], occasions: occasionsOf(changing, [rest]) };
 }
 
 export function amountOf({ occasions }: ChosenList, rest: SheetRest | null): number | null {

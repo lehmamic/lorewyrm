@@ -21,6 +21,7 @@ import {
   changesBetween,
   joinedPick,
   joinedPicks,
+  picksOf,
   type SelectionChange,
   selectionOfPicks,
   type ShownList,
@@ -81,7 +82,7 @@ function ListField({ shown, states, opened, draft, issues, sheet, dispatch, ...p
   const former = joinedPicks(members, opened.choices);
   const choice = joinedPick(members);
   const { key } = members[0]!;
-  const max = amountOf(list, props.rest);
+  const max = list.missing.length > 0 ? null : amountOf(list, props.rest);
   const reason =
     max === null
       ? null
@@ -163,13 +164,29 @@ function ChangeChoiceForm(props: ChangeChoiceDialogProps) {
     try {
       const current = await load(state.character);
       const offeredKeys = new Set(current.choices.map(({ key }) => key));
-      const changes = changesBetween(opened.choices, state.character.choices, memberKeys, offeredKeys);
+      const gaps = new Map(lists.flatMap(({ missing }) => missing.map((member) => [member.key, member.choice])));
+      // An untouched gap is no change. A gap is filled completely, because nothing can be added to it later.
+      const changes = changesBetween(opened.choices, state.character.choices, memberKeys, offeredKeys).filter(
+        ({ key, selection }) => !gaps.has(key) || picksOf(selection ?? undefined).length > 0,
+      );
       if (changes.length === 0) {
         onUnchanged();
         return;
       }
       const changed = { ...state.character, choices: withChanges(character.choices, changes) };
-      const found: StepIssue[] = [];
+      const found: StepIssue[] = changes.flatMap(({ key, selection }) => {
+        const gap = gaps.get(key);
+        const min = gap ? countRange(gap.count).min : 0;
+        return picksOf(selection ?? undefined).length < min
+          ? [
+              {
+                code: 'missing-choice',
+                choice: key,
+                message: t`${plural(min, { one: 'Choose # option.', other: 'Choose at least # options.' })}`,
+              },
+            ]
+          : [];
+      });
       for (const step of new Set(openIn(shownIn(current)).map((open) => open.step.id))) {
         const request = { workflow: workflow.id, step, character: changed, ...inputs };
         found.push(...(await host.validateStep(pluginId, request, { locale, entries })));
@@ -283,10 +300,11 @@ export function ChangeChoiceDialog(props: ChangeChoiceDialogProps) {
   const nameOf = useListsName(props.pack);
   const description = useDescription(props);
   const name = nameOf(props.lists);
+  const isFilling = props.lists.every(({ missing }) => missing.length > 0);
 
   return (
     <ChoiceDialogFrame
-      title={t`Change ${name}`}
+      title={isFilling ? t`Choose ${name}` : t`Change ${name}`}
       description={description}
       size={DialogSize.Large}
       onClose={props.onClose}

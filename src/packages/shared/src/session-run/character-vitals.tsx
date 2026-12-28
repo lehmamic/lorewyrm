@@ -7,7 +7,7 @@ import type { DerivedStats } from '@lorewyrm/plugin-api';
 
 import { ConditionMarks } from '../character-sheet/condition-marks';
 import { removeConditions } from '../character-sheet/condition-removal';
-import { damaged, healed, type HitPoints, hitPointsOf, hitPointsPatch } from '../character-sheet/hit-points';
+import { hitPointsOf, hitPointsPatch, type PointsChange } from '../character-sheet/hit-points';
 import { useCharacterPlay } from '../characters/use-character-play';
 import type { characterVitalsQuery } from './__generated__/characterVitalsQuery.graphql';
 import { useCharacterQueue } from './character-queue';
@@ -50,7 +50,7 @@ export function CharacterVitals({ characterId, name, round, rules }: CharacterVi
   }
 
   const hitPoints = key && max !== undefined ? hitPointsOf(key, max, values) : null;
-  const change = (update: (current: HitPoints) => HitPoints) =>
+  const change = (update: PointsChange) =>
     key && max !== undefined && changeCurrent((current) => hitPointsPatch(update(hitPointsOf(key, max, current))));
   const { conditions } = rules;
 
@@ -62,8 +62,7 @@ export function CharacterVitals({ characterId, name, round, rules }: CharacterVi
           max={hitPoints.max}
           damage={hitPoints.used}
           temporary={hitPoints.temporary}
-          onDamage={(points) => change((current) => damaged(current, points))}
-          onHeal={(points) => change((current) => healed(current, points))}
+          onChange={change}
         />
       ) : (
         <Text size={TextSize.Small} color={TextColor.Muted}>{t`Hit points are on the character sheet`}</Text>

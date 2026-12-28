@@ -43,6 +43,9 @@ export const CardBody = styled.div<{ $minHeight?: string }>`
 
 export const PointsLayout = styled.div`
   container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 `;
 
 export const Points = styled.div<{ $hasActions: boolean }>`

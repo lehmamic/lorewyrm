@@ -7,6 +7,7 @@ export function useQueuedValues<T>(
   saved: ReadonlyMap<string, T>,
   save: (key: string, value: T) => Promise<unknown>,
   load: (key: string) => Promise<T>,
+  { loadsBeforeChange = false }: { loadsBeforeChange?: boolean } = {},
 ) {
   const showError = useErrorToast();
   const { enqueue } = useMutationQueue();
@@ -53,7 +54,7 @@ export function useQueuedValues<T>(
       }
 
       const next = update(latest.current.get(key)!);
-      const isOutdated = outdated.current.has(key);
+      const isOutdated = loadsBeforeChange || outdated.current.has(key);
       const ticket = (lastTicket.current += 1);
       tickets.current.set(key, ticket);
       latest.current = new Map([...latest.current, [key, next]]);
@@ -68,7 +69,7 @@ export function useQueuedValues<T>(
           }
         });
     },
-    [enqueue, load, save, settle, showError],
+    [enqueue, load, loadsBeforeChange, save, settle, showError],
   );
 
   const write = useCallback(

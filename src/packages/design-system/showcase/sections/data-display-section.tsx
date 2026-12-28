@@ -37,6 +37,7 @@ import { FlowGraph } from '../../src/components/data-display/flow-graph';
 import { FlowGraphNodeTone } from '../../src/components/data-display/flow-graph-node-tone';
 import { HintMark } from '../../src/components/data-display/hint-mark';
 import { HitPointBar } from '../../src/components/data-display/hit-point-bar';
+import { HitPointMeter } from '../../src/components/data-display/hit-point-meter';
 import { MarkdownView } from '../../src/components/data-display/markdown-view';
 import { MemberList, MemberRow } from '../../src/components/data-display/member-row';
 import { Pips } from '../../src/components/data-display/pips';
@@ -266,8 +267,15 @@ export function DataDisplaySection() {
       <Example>
         <ExampleTitle>Hit Points and Pips</ExampleTitle>
         <Grid>
-          <HitPointBar label="Hit Points" current={24} max={31} valueLabel="24 of 31" temporaryLabel="+5 temporary" />
+          <HitPointBar
+            label="Hit Points"
+            current={24}
+            max={31}
+            valueLabel="24 of 31, 5 temporary"
+            temporary={{ points: 5, label: '+5 temporary' }}
+          />
           <HitPointBar label="Hit Points" current={6} max={31} valueLabel="6 of 31" />
+          <HitPointMeter label="Hit Points" current={24} max={31} temporary={12} valueLabel="24 of 31, 12 temporary" />
           <Pips
             label="Level 1"
             used={usedSlots}

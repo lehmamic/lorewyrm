@@ -620,5 +620,46 @@
       ],
       "states": {}
     }
+  },
+  {
+    "name": "describes no rolls",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "kite-yard",
+        "values": {},
+        "choices": {
+          "create#method": {
+            "options": ["set"]
+          },
+          "create#set": {
+            "assign": {
+              "brawn": 11,
+              "grit": 10,
+              "deft": 9,
+              "heart": 8,
+              "wits": 7,
+              "flair": 6
+            }
+          },
+          "kite-yard:origin:cliff#gift": {
+            "assign": {
+              "brawn": 2,
+              "grit": 1
+            }
+          }
+        },
+        "entries": [
+          {
+            "id": "kite-yard:calling:rigger"
+          },
+          {
+            "id": "kite-yard:origin:cliff"
+          }
+        ]
+      }
+    },
+    "expected": []
   }
 ]

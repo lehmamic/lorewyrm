@@ -38,6 +38,13 @@ export const ScoreCard = styled.div`
   }
 `;
 
+// Below the controls, so that they stay on one line across tiles.
+export const ScoreMark = styled.div`
+  align-self: flex-start;
+  max-width: 100%;
+  margin-top: auto;
+`;
+
 export const ScoreName = styled.span`
   color: var(--text);
   font-size: var(--font-size-sm);

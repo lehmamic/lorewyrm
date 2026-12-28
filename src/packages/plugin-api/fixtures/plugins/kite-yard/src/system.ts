@@ -229,6 +229,8 @@ export default definePlugin({
     };
   },
 
+  describeRolls: () => [],
+
   options(request, host): StepOptions {
     const { character, step } = request;
     if (step === 'trade') {

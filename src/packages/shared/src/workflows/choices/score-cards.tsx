@@ -13,7 +13,16 @@ import type { OptionView } from '../option-view';
 import { RecommendedMark } from '../recommended-mark';
 import { scoreEquation } from '../score-equation';
 import type { ScoreBonuses } from './score-bonuses';
-import { ScoreBase, ScoreCard, ScoreGrid, ScoreLine, ScoreModifier, ScoreName, ScoreTotal } from './score-cards.styled';
+import {
+  ScoreBase,
+  ScoreCard,
+  ScoreGrid,
+  ScoreLine,
+  ScoreMark,
+  ScoreModifier,
+  ScoreName,
+  ScoreTotal,
+} from './score-cards.styled';
 
 export type ScoreTargets = {
   targets: readonly string[];
@@ -73,7 +82,6 @@ export function ScoreCards(props: ScoreCardsProps) {
         return (
           <ScoreCard key={target} role="group" aria-label={label}>
             {!children && <ScoreName>{label}</ScoreName>}
-            {recommended && <RecommendedMark pack={pack} from={recommended.from} />}
             {children ? (
               <Field label={label} description={noteOf?.(target)}>
                 {children(target)}
@@ -95,6 +103,11 @@ export function ScoreCards(props: ScoreCardsProps) {
             </ScoreTotal>
             {!equation.addsUp && gains.length > 0 && <ScoreLine>{loose}</ScoreLine>}
             {bonuses.buttons(target, base)}
+            {recommended && (
+              <ScoreMark>
+                <RecommendedMark pack={pack} from={recommended.from} />
+              </ScoreMark>
+            )}
           </ScoreCard>
         );
       })}

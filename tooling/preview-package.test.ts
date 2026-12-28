@@ -142,6 +142,27 @@ choose "Talents" "Climbing" "Nightwalking"
 finish
 `;
 
+// A bonus on the tiles of the scores and the suggestions of a calling.
+const kite = `create
+select "Rigger"
+next
+select "Cliff born"
+next
+choose "Method" "Fixed numbers"
+click "Use suggestion for Rigger"
+see "Score 12 = 11 + 1 Cliff born"
+see "Not above 12"
+assign "Upbringing" from "Cliff born" "Deftness"=2 "Grit"=1
+see "Score 11 = 9 + 2 Cliff born"
+shot tiles
+next
+click "Use suggestion for Rigger"
+goto app.name
+type "What is your character called?" "Kim Kite"
+finish
+see "Abilities"
+`;
+
 describe('lorewyrm plugin preview of the built package', () => {
   it('equips, adds, removes and undoes, and keeps what was played over a new build but not over a reload', async () => {
     const directory = copyOfPlugin('cinder-watch');
@@ -325,6 +346,24 @@ export default {
 
     expect(promoted).toMatchObject({ status: 0 });
     expect(JSON.parse(readFileSync(file('promoted.json'), 'utf8'))).toMatchObject({ level: 2 });
+  }, 90_000);
+
+  it('hands out a bonus on the tiles and takes over suggestions with a script', () => {
+    const directory = copyOfPlugin('kite-yard', 'kite-played');
+    writeFileSync(join(consumer.folder, 'kite.flow'), kite);
+
+    const played = screenshot(
+      directory,
+      ...['--flow', 'kite.flow', '--output', 'kim.json', '--screenshot', 'tiles'],
+      ...['--width', 'narrow', '--width', 'medium', '--width', 'wide', '--locale', 'en', '--locale', 'de'],
+    );
+
+    expect(played, played.output).toMatchObject({ status: 0 });
+    expect(readdirSync(join(consumer.folder, 'tiles'))).toHaveLength(6);
+    const character = JSON.parse(readFileSync(join(consumer.folder, 'kim.json'), 'utf8')) as CharacterDraft;
+    expect(Object.values(character.choices)).toEqual(
+      expect.arrayContaining([{ assign: { grit: 1, deft: 2 } }, { options: ['knots'] }]),
+    );
   }, 90_000);
 
   it('fails a script that leaves a question open, and writes no character', () => {

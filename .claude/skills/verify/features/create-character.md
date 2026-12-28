@@ -134,6 +134,8 @@ click in group "Standard array" combobox "Wisdom"
 click option ="12"
 click in group "Standard array" combobox "Charisma"
 click option ="10"
+text group "Strength" "Score 17 = 15 + 2 Soldier"
+text group "Constitution" "Score 15 = 14 + 1 Soldier"
 click button "Next"
 ```
 

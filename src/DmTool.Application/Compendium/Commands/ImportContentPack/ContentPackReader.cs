@@ -119,13 +119,15 @@ internal sealed class ContentPackReader
         var sources = new Dictionary<string, ContentSource>(StringComparer.Ordinal);
         foreach (var element in manifest.GetProperty("sources").EnumerateArray())
         {
+            var id = element.GetProperty("id").GetString()!;
             var source = new ContentSource(
-                element.GetProperty("id").GetString()!,
+                id,
                 element.GetProperty("kind").GetString() == "book" ? SourceKind.Book : SourceKind.Srd,
                 Text(element.GetProperty("name")),
                 element.GetProperty("license").GetString()!,
                 Optional(element, "attribution")?.GetString(),
-                ReadPublished(element));
+                ReadPublished(element),
+                Optional(element, "cover") is { } cover ? _images.Read($"the source {id}", cover.GetString()!)?.Id : null);
 
             if (!sources.TryAdd(source.Id, source))
             {

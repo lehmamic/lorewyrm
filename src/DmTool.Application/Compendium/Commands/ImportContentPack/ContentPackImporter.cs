@@ -207,6 +207,7 @@ public sealed class ContentPackImporter(
     {
         var needed = import.Written.Values.Select(layer => layer.Image?.ImageId).OfType<Domain.Images.ImageId>()
             .Concat(import.WrittenSections.SelectMany(section => section.Images).Select(image => image.ImageId))
+            .Concat(import.Parsed.Pack.Sources.Select(source => source.Cover).OfType<Domain.Images.ImageId>())
             .Distinct();
 
         foreach (var id in needed)

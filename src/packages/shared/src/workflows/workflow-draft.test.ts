@@ -316,6 +316,25 @@ describe('choices of a replaced entry', () => {
     expect(back.character.values).toEqual({ edge: 3 });
   });
 
+  it('come back also when they fell away only after an entry had loaded', () => {
+    const chosen = {
+      ...ofA,
+      character: {
+        ...ofA.character,
+        choices: { ...ofA.character.choices, 'demo:feat:nested#more': { spend: { edge: 2 } } },
+        values: { edge: 3 },
+      },
+    };
+    const early = reduceWithEntries(chosen, toB, () => null);
+    expect(early.isCleanupPending).toBe(true);
+
+    const cleaned = play(early, { type: 'cleanUp' });
+    expect(cleaned.character.choices).toEqual({});
+    const back = play(cleaned, toA);
+    expect(back.character.choices).toEqual(chosen.character.choices);
+    expect(back.character.values).toEqual({ edge: 3 });
+  });
+
   it('drops what comes back for an entry the character no longer has', () => {
     const state = play(ofA, toB);
     const shelf = { 'demo:class:a': { choices: { 'demo:feat:nested#more': { options: ['coin'] } }, values: {} } };

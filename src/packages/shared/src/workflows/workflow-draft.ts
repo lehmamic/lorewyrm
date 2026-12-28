@@ -232,6 +232,18 @@ function withShelf(
   return shelved ? withoutOrphans({ ...next, character: restored(next.character, shelved) }, find) : next;
 }
 
+// What waited for an entry to load falls away late, it belongs to the entry that was replaced last.
+function withLateFallen(before: WorkflowDraftState, after: WorkflowDraftState): WorkflowDraftState {
+  const replaced = Object.keys(before.shelf ?? {}).at(-1);
+  if (replaced === undefined || before.character === after.character) {
+    return after;
+  }
+  const { choices, values } = before.shelf![replaced]!;
+  const late = fallenFrom(before.character, after.character);
+  const shelved = { choices: { ...late.choices, ...choices }, values: { ...late.values, ...values } };
+  return { ...after, shelf: { ...before.shelf, [replaced]: shelved } };
+}
+
 function withoutGone(state: WorkflowDraftState, next: WorkflowDraftState, find: FindEntry): WorkflowDraftState {
   const left = new Set(characterEntryIds(next.character, find));
   const gone = characterEntryIds(state.character, find).filter((id) => !left.has(id));
@@ -245,7 +257,7 @@ export function reduceWithEntries(
   find: FindEntry,
 ): WorkflowDraftState {
   if (action.type === 'cleanUp') {
-    return state.isCleanupPending ? withoutOrphans(state, find) : state;
+    return state.isCleanupPending ? withLateFallen(state, withoutOrphans(state, find)) : state;
   }
   const next = workflowDraftReducer(state, action);
   const { entries, choices } = state.character;

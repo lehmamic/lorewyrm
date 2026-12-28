@@ -9,9 +9,11 @@ import {
   isDown,
   moveGroup,
   nextTurn,
+  removeFighters,
   startRounds,
   takeOut,
   turnOrder,
+  undoRemove,
   undoTakeOut,
   undoTurn,
   withInitiatives,
@@ -22,6 +24,9 @@ function fighter(id: string, groupKey: string, initiative: number | null, overri
     id,
     combatantId: `combatant-${groupKey}`,
     characterId: null,
+    entryId: null,
+    statblockId: null,
+    npcId: null,
     avatarImageId: null,
     name: groupKey,
     number: 1,
@@ -50,6 +55,7 @@ const fightOf = (fighters: Fighter[], round = 0, activeFighterId: string | null 
   round,
   activeFighterId,
   fighters,
+  removedFighterIds: [],
 });
 const keys = ({ fighters }: Fight) => turnOrder(fighters).map(({ key }) => key);
 
@@ -151,5 +157,66 @@ describe('fight order', () => {
     expect(undoTurn(after, before, after)).toMatchObject({ round: 1, activeFighterId: 'mira' });
     const later = nextTurn(after);
     expect(undoTurn(later, before, after)).toBe(later);
+  });
+});
+
+describe('removing fighters', () => {
+  const ids = ({ fighters }: Fight) => fighters.map(({ id }) => id);
+
+  it('takes them off, says so and brings them back at the old place', () => {
+    const before = fightOf([mira, ...owls, vex]);
+    const after = removeFighters(before, ['owl-1', 'owl-2']);
+
+    expect(ids(after)).toEqual(['mira', 'vex']);
+    expect(after.removedFighterIds).toEqual(['owl-1', 'owl-2']);
+    expect(undoRemove(after, ['owl-1', 'owl-2'], before, after)).toEqual(before);
+  });
+
+  it.each([
+    ['a mate', 'owl-1', { round: 1, activeFighterId: 'owl-2' }],
+    ['the next group after the last of its group', 'vex', { round: 1, activeFighterId: 'mira' }],
+    ['the next round after the last of the round', 'rat', { round: 2, activeFighterId: 'owl-1' }],
+  ])('passes the turn to %s and gives it back with undo', (_, id, turn) => {
+    const rat = fighter('rat', 'rat', 1);
+    const before = fightOf([...owls, vex, mira, rat], 1, id);
+    const after = removeFighters(before, [id]);
+
+    expect(after).toMatchObject(turn);
+    expect(undoRemove(after, [id], before, after)).toEqual(before);
+  });
+
+  it('keeps the turn of somebody who stays, and a later turn when it is undone', () => {
+    const before = fightOf([...owls, mira, vex], 1, 'vex');
+    expect(removeFighters(before, ['mira'])).toMatchObject({ round: 1, activeFighterId: 'vex' });
+
+    const after = removeFighters(before, ['vex']);
+    expect(undoRemove(nextTurn(after), ['vex'], before, after)).toMatchObject({ round: 2, activeFighterId: 'mira' });
+  });
+
+  it('leaves nobody on turn when the last fighter goes, and gives the turn back', () => {
+    const before = fightOf([vex], 3, 'vex');
+    const after = removeFighters(before, ['vex']);
+
+    expect(after).toMatchObject({ round: 3, activeFighterId: null, fighters: [] });
+    expect(undoRemove(after, ['vex'], before, after)).toEqual(before);
+  });
+
+  it('comes back with the initiative its group has by then, next to its mates', () => {
+    const before = fightOf([...owls, mira, vex]);
+    const after = removeFighters(before, ['owl-1']);
+    const changed = withInitiatives({ ...after, fighters: after.fighters.toReversed() }, new Map([['owl', 3]]));
+    const undone = undoRemove(changed, ['owl-1'], before, after);
+
+    expect(ids(undone)).toEqual(['vex', 'mira', 'owl-1', 'owl-2']);
+    expect(undone.fighters.map(({ initiative }) => initiative)).toEqual([12, 12, 3, 3]);
+  });
+
+  it('comes back into a fight that was loaded again, and never twice', () => {
+    const before = fightOf([...owls, vex]);
+    const after = removeFighters(before, ['owl-2']);
+    const loaded = fightOf([owls[0]!, vex]);
+
+    expect(undoRemove(loaded, ['owl-2'], before, after)).toEqual(before);
+    expect(undoRemove(before, ['owl-2'], before, after)).toBe(before);
   });
 });

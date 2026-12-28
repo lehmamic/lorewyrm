@@ -1000,8 +1000,8 @@ describe('SessionRunPage, initiative', () => {
     );
   });
 
-  it('takes a fighter out with undo and offers new combatants', async () => {
-    const { user, calls, campaign } = await startFight();
+  it('takes a fighter out with undo', async () => {
+    const { user, calls } = await startFight();
 
     await user.click(screen.getByRole('button', { name: 'Take Captain Vex out of the fight' }));
     expect(screen.getByText('Out of the fight')).toBeInTheDocument();
@@ -1009,7 +1009,384 @@ describe('SessionRunPage, initiative', () => {
     await user.click(await undo('Captain Vex is out of the fight'));
     expect(screen.queryByText('Out of the fight')).not.toBeInTheDocument();
     await waitFor(() => expect(fightersOf(calls).filter(({ isOut }) => isOut)).toHaveLength(0));
-    expect(screen.queryByRole('button', { name: 'Add new combatants' })).not.toBeInTheDocument();
-    expect(campaign.encounters).toHaveLength(1);
+  });
+});
+
+describe('SessionRunPage, who takes part', () => {
+  const combatants = [
+    combatantFixture({ quantity: 2 }),
+    combatantFixture({ id: 'combatant-2', name: 'Captain Vex', statblockId: null, npcId: 'vex', side: 'ALLY' }),
+  ];
+  const aria = encounterCharacterFixture({ name: 'Aria' });
+  const nils = encounterCharacterFixture({ characterId: 'character-2', name: 'Nils', takesPart: false });
+  const oda = articleFixture({ id: 'oda', name: 'Oda', category: 'PERSON', isCampaignArticle: true });
+
+  function openLineUp(
+    encounter: Parameters<typeof encounterFixture>[0] = {},
+    campaign: Partial<CampaignFixture> = {},
+    search = '?tab=initiative&encounter=encounter-1',
+  ) {
+    const app = openRun(
+      {
+        encounters: [encounterFixture({ usesActiveParty: false, combatants, party: [aria, nils], ...encounter })],
+        ...campaign,
+      },
+      {},
+      { search, people: [oda] },
+    );
+    app.characters.push({ ...app.characters[0]!, id: 'character-2', name: 'Nils' });
+    return app;
+  }
+
+  const startButton = () => screen.findByRole('button', { name: 'Start the fight' });
+  const start = async (user: UserEvent) => {
+    await user.click(await startButton());
+    await screen.findByRole('list', { name: 'Order of initiative' });
+  };
+  const character = (name: RegExp) => screen.findByRole('button', { name });
+  const names = () => screen.getAllByRole('listitem', { name: /./ }).map((item) => item.getAttribute('aria-label'));
+  const fighters = () =>
+    screen
+      .getAllByRole('list', { name: /^Fighters of/ })
+      .flatMap((list) => within(list).getAllByRole('listitem', { name: /./ }))
+      .filter((item) => item.id.startsWith('fighter-'))
+      .map((item) => item.getAttribute('aria-label'));
+  const pick = async (user: UserEvent, name: RegExp) => {
+    if (!screen.queryByRole('combobox', { name: /^Search (monsters|own)/ })) {
+      await user.click(screen.getByRole('button', { name: 'Add opponents and allies' }));
+    }
+    await user.click(await screen.findByRole('option', { name }));
+  };
+  const openDialog = async (user: UserEvent) => {
+    const button = screen.getByRole('button', { name: 'Add combatants' });
+    await waitFor(() => expect(button).toBeEnabled());
+    await user.click(button);
+    return screen.findByRole('dialog', { name: 'Add combatants' });
+  };
+  const addToFight = async (user: UserEvent) => {
+    await user.click(screen.getByRole('button', { name: 'Add to the fight' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  };
+  const setInitiative = (user: UserEvent, name: string, value: number) =>
+    user.type(screen.getByRole('spinbutton', { name: `Initiative of ${name}` }), `${value}{Enter}`);
+  const status = () => screen.getByText(/^(Preparation|Round \d)/, { selector: '[role="status"]' });
+  const saved = () => waitFor(() => expect(screen.getByRole('button', { name: 'End fight' })).toBeEnabled());
+
+  it('shows a character that a fixed choice leaves out and brings it in', async () => {
+    const { user, calls, campaign, container } = openLineUp();
+    const before = structuredClone(campaign.encounters);
+
+    expect(await character(/^Nils/)).toHaveAttribute('aria-pressed', 'false');
+    expect(await character(/^Aria/)).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/fixed choice without Nils/)).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.click(await character(/^Nils/));
+    expect(screen.queryByText(/fixed choice without/)).not.toBeInTheDocument();
+    await start(user);
+
+    expect(fighters()).toEqual(['Harbour Guard 1', 'Harbour Guard 2', 'Captain Vex', 'Aria', 'Nils']);
+    expect(calls).toEqual([
+      {
+        name: 'startSessionFight',
+        input: {
+          id: 'session-1',
+          encounterId: 'encounter-1',
+          locale: 'en',
+          selection: { characters: [{ characterId: 'character-2', takesPart: true }], combatants: [], added: [] },
+        },
+      },
+    ]);
+    expect(campaign.encounters).toEqual(before);
+  });
+
+  it('shows a character created after the page was opened', async () => {
+    const { campaign } = openLineUp({ party: [aria] }, {}, '?encounter=encounter-1');
+    await current('The gate');
+    campaign.encounters = [{ ...campaign.encounters[0]!, party: [aria, nils] }];
+    await openInitiative();
+
+    expect(await character(/^Nils/)).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('does not offer NPC sheets, and says nothing about characters that are not active', async () => {
+    const { campaign, characters } = openLineUp();
+    characters[1] = { ...characters[1]!, npcArticleId: 'oda' };
+    campaign.encounters[0]!.party = [
+      aria,
+      nils,
+      encounterCharacterFixture({ characterId: 'character-3', name: 'Bram', takesPart: false, status: 'DEAD' }),
+    ];
+
+    expect(await character(/^Bram · Level 3 · Dead/)).toHaveAttribute('aria-pressed', 'false');
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^Nils/ })).not.toBeInTheDocument());
+    expect(screen.queryByText(/fixed choice without/)).not.toBeInTheDocument();
+  });
+
+  it('starts as prepared when nothing was chosen, also after a choice was taken back', async () => {
+    const { user, calls, hasUnsavedInput } = openLineUp();
+    await user.click(await character(/^Nils/));
+    await user.click(screen.getByRole('checkbox', { name: 'Harbour Guard' }));
+    expect(hasUnsavedInput()).toBe(true);
+    await user.click(await character(/^Nils/));
+    await user.click(screen.getByRole('checkbox', { name: 'Harbour Guard' }));
+    expect(hasUnsavedInput()).toBe(false);
+
+    await start(user);
+
+    expect(lastInput(calls, 'startSessionFight')!.selection).toBeNull();
+    expect(fighters()).toEqual(['Harbour Guard 1', 'Harbour Guard 2', 'Captain Vex', 'Aria']);
+  });
+
+  it('sends only what was chosen: a character and a monster less, and another number', async () => {
+    const rat = combatantFixture({ id: 'combatant-3', name: 'Harbour Rat', statblockId: 'statblock-2', quantity: 3 });
+    const { user, calls } = openLineUp({ combatants: [...combatants, rat] });
+
+    await user.click(await character(/^Aria/));
+    const guard = screen.getByRole('checkbox', { name: 'Harbour Guard' });
+    await user.click(guard);
+    expect(guard).not.toBeChecked();
+    expect(screen.getByRole('spinbutton', { name: 'Number of Harbour Guard' })).toBeDisabled();
+    const count = screen.getByRole('spinbutton', { name: 'Number of Harbour Rat' });
+    await user.clear(count);
+    await user.type(count, '1{Enter}');
+    expect(screen.queryByRole('spinbutton', { name: 'Number of Captain Vex' })).not.toBeInTheDocument();
+    await start(user);
+
+    expect(fighters()).toEqual(['Captain Vex', 'Harbour Rat']);
+    expect(lastInput(calls, 'startSessionFight')!.selection).toEqual({
+      characters: [{ characterId: 'character-1', takesPart: false }],
+      combatants: [
+        { combatantId: 'combatant-1', quantity: 0 },
+        { combatantId: 'combatant-3', quantity: 1 },
+      ],
+      added: [],
+    });
+  });
+
+  it('cannot start a fight without anybody', async () => {
+    const { user } = openLineUp({ combatants: combatants.slice(0, 1) });
+    await user.click(await character(/^Aria/));
+    await user.click(screen.getByRole('checkbox', { name: 'Harbour Guard' }));
+
+    expect(await startButton()).toBeDisabled();
+    expect(screen.getByText('Choose at least one who takes part.')).toBeInTheDocument();
+  });
+
+  it('adds monsters and NPCs for this fight only and keeps a deselected one in the list', async () => {
+    const { user, calls } = openLineUp();
+    await startButton();
+
+    await pick(user, /^Harbour Guard/);
+    expect(screen.queryByRole('option', { name: /^Captain Vex/ })).not.toBeInTheDocument();
+    await pick(user, /^Oda/);
+    await waitFor(() => expect(screen.queryByRole('option', { name: /^Oda/ })).not.toBeInTheDocument());
+    const [, guard] = screen.getAllByRole('listitem', { name: 'Harbour Guard' });
+    await user.click(within(guard!).getByRole('button', { name: 'One more' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Oda' }));
+    expect(names()).toEqual(['Harbour Guard', 'Captain Vex', 'Harbour Guard', 'Oda']);
+    await start(user);
+
+    expect(fighters()).toEqual([
+      'Harbour Guard 1',
+      'Harbour Guard 2',
+      'Harbour Guard 3',
+      'Harbour Guard 4',
+      'Captain Vex',
+      'Aria',
+    ]);
+    expect(lastInput(calls, 'startSessionFight')!.selection).toEqual({
+      characters: [],
+      combatants: [],
+      added: [
+        {
+          id: null,
+          name: 'Harbour Guard',
+          entryId: null,
+          statblockId: 'statblock-1',
+          npcId: null,
+          side: 'ENEMY',
+          quantity: 2,
+          loot: [],
+        },
+      ],
+    });
+  });
+
+  it('offers own stat blocks and NPCs without a rule system, and searches no compendium', async () => {
+    const { user, fetchGraphQL } = openLineUp({}, { rulePlugin: null });
+    await startButton();
+
+    await user.click(screen.getByRole('button', { name: 'Add opponents and allies' }));
+    expect(await screen.findByRole('option', { name: /^Harbour Guard/ })).toBeInTheDocument();
+    await user.type(screen.getByRole('combobox', { name: 'Search own stat blocks and NPCs' }), 'xyz');
+
+    expect(await screen.findByText('Nothing found. Try another name.')).toBeInTheDocument();
+    const queries = vi.mocked(fetchGraphQL).mock.calls.map(([{ query }]) => query);
+    expect(queries.filter((query) => query.includes('query useEntrySearchQuery'))).toEqual([]);
+  });
+
+  it('shows the choice again before a fight starts again, and can go back', async () => {
+    const { user } = openLineUp();
+    await start(user);
+    await user.click(screen.getByRole('button', { name: 'End fight' }));
+    const again = () => screen.findByRole('button', { name: 'Start again' });
+
+    await user.click(await again());
+    expect(screen.getByRole('region', { name: 'Ambush at the docks' })).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(await again()).toHaveFocus();
+
+    await user.click(await again());
+    await user.click(await character(/^Nils/));
+    await start(user);
+    expect(fighters()).toContain('Nils');
+    await user.click(screen.getByRole('button', { name: 'End fight' }));
+    expect(await again()).toBeInTheDocument();
+  });
+
+  it('adds a late character and more monsters to a running fight, which join their group', async () => {
+    const { user, calls, campaign } = openLineUp();
+    const before = structuredClone(campaign.encounters);
+    await start(user);
+    await setInitiative(user, 'Harbour Guard', 12);
+    await setInitiative(user, 'Captain Vex', 9);
+    await setInitiative(user, 'Aria', 7);
+    await user.click(screen.getByRole('button', { name: 'Start round 1' }));
+
+    const dialog = await openDialog(user);
+    expect(within(dialog).queryByRole('button', { name: /^Aria/ })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Add to the fight' })).toBeDisabled();
+    await user.click(within(dialog).getByRole('button', { name: /^Nils/ }));
+    await pick(user, /^Harbour Guard/);
+    expect(screen.queryByRole('option', { name: /^Captain Vex/ })).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'One more' }));
+    await expectNoAxeViolations(document.body);
+    await addToFight(user);
+
+    expect(screen.getByRole('button', { name: 'Add combatants' })).toHaveFocus();
+    expect(fighters()).toEqual([
+      'Harbour Guard 1',
+      'Harbour Guard 2',
+      'Harbour Guard 3',
+      'Harbour Guard 4',
+      'Captain Vex',
+      'Aria',
+      'Nils',
+    ]);
+    expect(screen.getByRole('spinbutton', { name: 'Initiative of Harbour Guard' })).toHaveValue('12');
+    expect(status()).toHaveTextContent('Round 1 · Harbour Guard');
+    expect(lastInput(calls, 'addSessionFighters')).toMatchObject({
+      id: 'session-1',
+      encounterId: 'encounter-1',
+      characterIds: ['character-2'],
+      combatants: [{ statblockId: 'statblock-1', side: 'ENEMY', quantity: 2 }],
+    });
+    expect(campaign.encounters).toEqual(before);
+  });
+
+  it('keeps the choice in the dialog when adding fails', async () => {
+    const { user, failures } = openLineUp();
+    await start(user);
+    failures.set('addSessionFighters', 'A fight has at most 200 fighters.');
+
+    const dialog = await openDialog(user);
+    await user.click(within(dialog).getByRole('button', { name: /^Nils/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Add to the fight' }));
+
+    expect(await screen.findByText('A fight has at most 200 fighters.')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: /^Nils/ })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it.each(['rolling', 'typing'])('gives a late character an initiative by %s', async (way) => {
+    vi.spyOn(dice, 'rollDice').mockReturnValue(13);
+    const { user, calls } = openLineUp({ combatants: combatants.slice(0, 1) });
+    await start(user);
+    await setInitiative(user, 'Harbour Guard', 20);
+    await setInitiative(user, 'Aria', 10);
+    await user.click(screen.getByRole('button', { name: 'Start round 1' }));
+    await user.click(within(await openDialog(user)).getByRole('button', { name: /^Nils/ }));
+    await addToFight(user);
+
+    const group = screen.getAllByRole('listitem', { name: 'Nils' })[0]!;
+    expect(within(group).getByText('No initiative yet')).toBeInTheDocument();
+    await (way === 'rolling'
+      ? user.click(within(group).getByRole('button', { name: 'Roll for Nils' }))
+      : setInitiative(user, 'Nils', 15));
+
+    expect(screen.queryByText('No initiative yet')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Roll for/ })).not.toBeInTheDocument();
+    expect(document.body).not.toHaveFocus();
+    expect(fighters()).toEqual(['Harbour Guard 1', 'Harbour Guard 2', 'Nils', 'Aria']);
+    await waitFor(() =>
+      expect(lastInput(calls, 'changeSessionFight')!.fighters).toContainEqual(
+        expect.objectContaining({ fighterId: 'character-2', initiative: 15 }),
+      ),
+    );
+  });
+
+  it('removes one fighter and a whole group, each with undo and the focus on a neighbour', async () => {
+    const { user, calls, router } = openLineUp();
+    const all = ['Harbour Guard 1', 'Harbour Guard 2', 'Captain Vex', 'Aria'];
+    await start(user);
+    await setInitiative(user, 'Harbour Guard', 12);
+    await user.click(screen.getByRole('button', { name: 'Start round 1' }));
+
+    await user.click(screen.getByRole('button', { name: 'Remove Harbour Guard 1 from the fight' }));
+    expect(fighters()).toEqual(['Harbour Guard 2', 'Captain Vex', 'Aria']);
+    expect(document.activeElement).toHaveAccessibleName('Harbour Guard 2');
+    await waitFor(() =>
+      expect(lastInput(calls, 'changeSessionFight')).toMatchObject({ removedFighterIds: ['combatant-1-1'] }),
+    );
+    await saved();
+    await user.click(await undo('Removed Harbour Guard 1 from the fight'));
+    expect(fighters()).toEqual(all);
+    await saved();
+    expect(fighters()).toEqual(all);
+
+    await user.click(screen.getByRole('button', { name: 'Remove all: Harbour Guard' }));
+    expect(fighters()).toEqual(['Captain Vex', 'Aria']);
+    expect(document.activeElement).toHaveAccessibleName('Captain Vex');
+    expect(status()).toHaveTextContent('Round 1 · Captain Vex');
+    await saved();
+    await act(() => router.navigate('/'));
+    const count = calls.length;
+    await user.click(await undo('Removed Harbour Guard from the fight'));
+    await waitFor(() => expect(calls).toHaveLength(count + 1));
+    await act(() => router.navigate(`${path}?tab=initiative&encounter=encounter-1`));
+
+    await screen.findByRole('list', { name: 'Order of initiative' });
+    await waitFor(() => expect(fighters()).toEqual(all));
+    expect(status()).toHaveTextContent('Round 1 · Harbour Guard');
+  });
+
+  it('says that nobody is left, with the focus still in the fight, and takes a removed character back', async () => {
+    const { user } = openLineUp({ combatants: [], party: [aria] });
+    await start(user);
+
+    await user.click(screen.getByRole('button', { name: 'Remove Aria from the fight' }));
+    expect(screen.getByText('Nobody is in this fight any more.')).toBeInTheDocument();
+    expect(status()).toHaveFocus();
+
+    await user.click(within(await openDialog(user)).getByRole('button', { name: /^Aria/ }));
+    await addToFight(user);
+    expect(fighters()).toEqual(['Aria']);
+  });
+
+  it('loses nobody when an undo runs while others are being added', async () => {
+    const { user, hold, started } = openLineUp();
+    await start(user);
+    await user.click(screen.getByRole('button', { name: 'Remove Captain Vex from the fight' }));
+    await user.click(within(await openDialog(user)).getByRole('button', { name: /^Nils/ }));
+    const release = hold('useAddSessionFightersMutation');
+    await user.click(screen.getByRole('button', { name: 'Add to the fight' }));
+    await waitFor(() => expect(started).toContain('useAddSessionFightersMutation'));
+    const toast = screen.getByText('Removed Captain Vex from the fight').closest<HTMLElement>('li')!;
+    fireEvent.click(within(toast).getByRole('button', { name: 'Undo', hidden: true }));
+    release();
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await saved();
+    expect(fighters().toSorted()).toEqual(['Aria', 'Captain Vex', 'Harbour Guard 1', 'Harbour Guard 2', 'Nils']);
   });
 });

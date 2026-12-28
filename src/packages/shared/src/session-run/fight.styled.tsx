@@ -63,6 +63,11 @@ export const GroupRoot = styled.li<{ $isActive: boolean }>`
   background: var(--surface);
   scroll-margin: calc(var(--shell-height) + var(--space-12) * 2) 0 var(--space-5);
 
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
   ${({ $isActive }) =>
     $isActive &&
     css`
@@ -102,6 +107,13 @@ export const FighterRoot = styled.li`
   flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
+  scroll-margin: calc(var(--shell-height) + var(--space-12) * 2) 0 var(--space-5);
+
+  &:focus-visible {
+    border-radius: var(--radius-xs);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
 
   & + & {
     padding-top: var(--space-4);

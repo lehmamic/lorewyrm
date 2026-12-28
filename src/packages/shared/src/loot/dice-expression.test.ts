@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
 import { Locale } from '../i18n/locale';
-import { averageOf, type DiceExpression, findDice, formatAverage, formatDice, rollExpression } from './dice-expression';
+import {
+  averageOf,
+  type DiceExpression,
+  findAllDice,
+  findDice,
+  formatAverage,
+  formatDice,
+  rollExpression,
+  withRolls,
+} from './dice-expression';
 
 const dice = (count: number, sides: number, rest: Partial<DiceExpression> = {}): DiceExpression => ({
   count,
@@ -52,6 +61,40 @@ describe('findDice', () => {
     '',
   ])('finds no dice in %j', (text) => {
     expect(findDice(text)).toBeNull();
+  });
+});
+
+describe('findAllDice', () => {
+  it('finds every expression in the order of the text', () => {
+    expect(findAllDice('2d6 gold and 3d4 × 10 silver').map((found) => found.dice)).toEqual([
+      dice(2, 6),
+      dice(3, 4, { factor: 10 }),
+    ]);
+  });
+
+  it('leaves out what no roll can store', () => {
+    expect(findAllDice('100d1000 x 10.000 gold, then 2d4').map((found) => found.dice)).toEqual([
+      dice(100, 1000, { factor: 10_000 }),
+      dice(2, 4),
+    ]);
+    expect(findAllDice('100d1000 x 10.001 gold, then 2d4').map((found) => found.dice)).toEqual([dice(2, 4)]);
+    expect(findDice('1d6 x 1.000.000.000')).toBeNull();
+    expect(findAllDice('1d6 '.repeat(12))).toHaveLength(10);
+  });
+});
+
+describe('withRolls', () => {
+  it.each([
+    ['2d6 gold pieces', [16], '16 gold pieces'],
+    ['Beutel mit 2w6 GM und W4 Ringen', [7, 3], 'Beutel mit 7 GM und 3 Ringen'],
+    ['a purse, d6 rings', [4], 'a purse, 4 rings'],
+    ['(2d6+3) × 10 gp', [100], '100 gp'],
+    ['100d1000 x 10.001 gold, then 2d4', [5], '100d1000 x 10.001 gold, then 5'],
+    ['2d6 gold, 1d4 gems', [9], '9 gold, 1d4 gems'],
+    ['1d4 × 1,000 gp', [3000], '3,000 gp'],
+    ['A letter', [], 'A letter'],
+  ])('writes the results into %s', (text, totals, expected) => {
+    expect(withRolls(text, totals, Locale.English)).toBe(expected);
   });
 });
 

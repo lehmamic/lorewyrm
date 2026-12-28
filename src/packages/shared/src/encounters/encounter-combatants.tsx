@@ -37,6 +37,7 @@ const query = graphql`
         loot {
           entryId
           text
+          carriers
         }
       }
     }
@@ -75,6 +76,7 @@ export function EncounterCombatants({
           loot {
             entryId
             text
+            carriers
           }
         }
       }

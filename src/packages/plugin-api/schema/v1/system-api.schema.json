@@ -217,6 +217,10 @@
           "minItems": 1,
           "uniqueItems": true
         },
+        "unlisted": {
+          "description": "Leaves the entry out of the compendium list while nothing narrows it, such as for generated variants of one item. Search, filters and links still show it. Since API 1.43.",
+          "type": "boolean"
+        },
         "type": { "$ref": "#/$defs/Slug" },
         "name": { "$ref": "#/$defs/LocalizedText" },
         "description": { "$ref": "#/$defs/LocalizedText" },
@@ -1881,7 +1885,7 @@
         "description": { "$ref": "#/$defs/LocalizedText" },
         "tab": { "$ref": "#/$defs/Slug", "description": "Id of the tab the section belongs to." },
         "area": {
-          "description": "Where a section without a tab is shown. Default main. preview (API 1.43) is not on the sheet and not printed, only beside the steps of the workflows that name the section in preview.",
+          "description": "Where a section without a tab is shown. Default main. preview (API 1.44) is not on the sheet and not printed, only beside the steps of the workflows that name the section in preview.",
           "enum": ["header", "start", "side", "main", "preview"]
         },
         "layout": { "enum": ["grid", "list", "columns"] },
@@ -2037,7 +2041,7 @@
           "type": "boolean"
         },
         "roleLabels": {
-          "description": "Widget entries with table, since API 1.33, or in a section of the area preview, since API 1.43: the word beside the origin of an entry, by the role the character has it in.",
+          "description": "Widget entries with table, since API 1.33, or in a section of the area preview, since API 1.44: the word beside the origin of an entry, by the role the character has it in.",
           "type": "object",
           "propertyNames": { "type": "string", "maxLength": 80 },
           "additionalProperties": { "$ref": "#/$defs/LocalizedText" },

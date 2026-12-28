@@ -676,6 +676,10 @@ export interface Entry {
    * @minItems 1
    */
   replaces?: EntryId[];
+  /**
+   * Leaves the entry out of the compendium list while nothing narrows it, such as for generated variants of one item. Search, filters and links still show it. Since API 1.43.
+   */
+  unlisted?: boolean;
   type: Slug;
   name: LocalizedText;
   description?: LocalizedText;
@@ -1108,7 +1112,7 @@ export interface SheetSection {
    */
   tab?: string;
   /**
-   * Where a section without a tab is shown. Default main. preview (API 1.43) is not on the sheet and not printed, only beside the steps of the workflows that name the section in preview.
+   * Where a section without a tab is shown. Default main. preview (API 1.44) is not on the sheet and not printed, only beside the steps of the workflows that name the section in preview.
    */
   area?: 'header' | 'start' | 'side' | 'main' | 'preview';
   layout?: 'grid' | 'list' | 'columns';
@@ -1198,7 +1202,7 @@ export interface SheetField {
    */
   table?: boolean;
   /**
-   * Widget entries with table, since API 1.33, or in a section of the area preview, since API 1.43: the word beside the origin of an entry, by the role the character has it in.
+   * Widget entries with table, since API 1.33, or in a section of the area preview, since API 1.44: the word beside the origin of an entry, by the role the character has it in.
    */
   roleLabels?: {
     [k: string]: LocalizedText;

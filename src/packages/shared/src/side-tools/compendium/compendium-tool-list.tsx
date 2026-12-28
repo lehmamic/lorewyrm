@@ -53,6 +53,7 @@ const entryListFragment = graphql`
       locale: $locale
       first: $count
       after: $cursor
+      hideUnlisted: true
     ) @connection(key: "compendiumToolList_compendiumEntries") {
       totalCount
       edges {

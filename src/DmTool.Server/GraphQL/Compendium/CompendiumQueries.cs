@@ -41,7 +41,11 @@ internal static partial class CompendiumQueries
         [GraphQLDescription(
             "For the character of someone else: in a campaign only the unlocked books, without one also the books assigned to the viewer. "
             + "Without it administrators get every book outside a campaign. onlyUnlocked wins over it.")]
-        bool onlyAssigned = false)
+        bool onlyAssigned = false,
+        [GraphQLDescription(
+            "Leaves out the entries that their rule plugin or content pack marks as unlisted. "
+            + "A search, facet or tag filter shows them nevertheless.")]
+        bool hideUnlisted = false)
     {
         var scope = onlyUnlocked ? SourceScope.Campaign : ScopeOf(includeOwnBooks, onlyAssigned);
         var page = await mediator.Send(
@@ -56,7 +60,8 @@ internal static partial class CompendiumQueries
                 [.. (facets ?? []).Select(facet => new SearchCompendiumFacet(facet.Key, facet.Values))],
                 tags,
                 anyTags,
-                scope),
+                scope,
+                hideUnlisted),
             cancellationToken);
 
         return OffsetCursor.ToConnection(

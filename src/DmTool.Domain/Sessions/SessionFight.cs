@@ -10,10 +10,12 @@ public sealed record SessionFight(
     FighterId? ActiveFighterId,
     IReadOnlyList<Fighter> Fighters,
     Instant? EndedAt,
-    IReadOnlyList<Fighter> Removed)
+    IReadOnlyList<Fighter> Removed,
+    IReadOnlyList<LootMark> LootMarks)
 {
     public const int MaxFighters = 200;
     public const int MaxRounds = 1_000;
+    public const int MaxLootMarks = 5_000;
 
     public bool IsEnded => EndedAt is not null;
 
@@ -24,10 +26,28 @@ public sealed record SessionFight(
         var path = $"fights.{EncounterId.Value:N}";
         var groupKeys = MapGroupKeys(map, path);
 
-        return this with { Fighters = [.. Fighters.Select(Mapped)], Removed = [.. Removed.Select(Mapped)] };
+        return this with
+        {
+            Fighters = [.. Fighters.Select(Mapped)],
+            Removed = [.. Removed.Select(Mapped)],
+            LootMarks = MapLootMarks(map, $"{path}.loot"),
+        };
 
         Fighter Mapped(Fighter fighter) =>
             fighter.WithEntryReferences(map, $"{path}.{fighter.Id.Value:N}") with { GroupKey = groupKeys[fighter.Id] };
+    }
+
+    // Two marks can name the same item once their entry ids are mapped, the handed out one is kept.
+    private IReadOnlyList<LootMark> MapLootMarks(EntryReferenceMap map, string path)
+    {
+        var items = map.Loot(path, [.. LootMarks.Select(mark => mark.Item)]);
+
+        return
+        [
+            .. LootMarks.Select((mark, index) => mark.WithItem(items[index]))
+                .GroupBy(mark => mark.Key)
+                .Select(same => same.FirstOrDefault(mark => mark.IsHandedOut) ?? same.First()),
+        ];
     }
 
     private Dictionary<FighterId, string> MapGroupKeys(EntryReferenceMap map, string path)
@@ -55,7 +75,7 @@ public sealed record SessionFight(
     }
 
     internal static SessionFight Prepare(EncounterId encounterId, IReadOnlyList<Contender> contenders) =>
-        new SessionFight(encounterId, 0, null, [], null, []).Join(contenders);
+        new SessionFight(encounterId, 0, null, [], null, [], []).Join(contenders);
 
     internal SessionFight Join(IReadOnlyList<Contender> contenders) =>
         contenders.Aggregate(this, (fight, contender) => fight.WithNew(
@@ -118,6 +138,34 @@ public sealed record SessionFight(
                     .TakeLast(MaxFighters),
             ],
         };
+    }
+
+    // Works on an ended fight too, because loot is shared out after it.
+    internal SessionFight MarkLoot(IReadOnlyList<LootMark> marks)
+    {
+        var known = Known.Select(fighter => fighter.Id).ToHashSet();
+        if (marks.Any(mark => !known.Contains(mark.FighterId)))
+        {
+            throw new DomainException("Loot belongs to a fighter of this fight.");
+        }
+
+        var changed = marks.DistinctBy(mark => mark.Key).ToDictionary(mark => mark.Key);
+        if (changed.Count != marks.Count)
+        {
+            throw new DomainException("Every loot item of a fighter is listed once.");
+        }
+
+        var kept = LootMarks.Select(mark => mark.Key).ToHashSet();
+        LootMark[] result =
+        [
+            .. LootMarks.Select(mark => changed.GetValueOrDefault(mark.Key, mark))
+                .Concat(marks.Where(mark => !kept.Contains(mark.Key)))
+                .Where(mark => !mark.IsEmpty),
+        ];
+
+        return result.Length > MaxLootMarks
+            ? throw new DomainException($"A fight keeps at most {MaxLootMarks} marks of loot.")
+            : this with { LootMarks = result };
     }
 
     internal SessionFight End(Instant now) => IsEnded ? this : this with { EndedAt = now };

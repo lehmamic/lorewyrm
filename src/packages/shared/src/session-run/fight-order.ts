@@ -52,7 +52,11 @@ export function withPoints(fighter: Fighter, change: PointsChange): Fighter {
   return { ...fighter, damage: used, temporaryHitPoints: temporary };
 }
 
-export function isDown({ characterId, maximumHitPoints, damage }: Fighter): boolean {
+export function isDown({
+  characterId,
+  maximumHitPoints,
+  damage,
+}: Pick<Fighter, 'characterId' | 'maximumHitPoints' | 'damage'>): boolean {
   return characterId === null && maximumHitPoints !== null && damage >= maximumHitPoints;
 }
 

@@ -8,14 +8,17 @@ Until then nobody in the campaign can, whatever books they have.
 - `book-assign` assigns a book to a person.
 - `book-unlock` opens it in one campaign.
 - `book-entries` shows its entries to the members.
+- `book-shelf` shows the readable books with their covers as a tab of the compendium.
 - `book-read` reads it by chapter and searches in it.
+- `book-administration` shows the covers to an administrator, opens a book with text from the list and leads back.
 - `book-revoke` locks it again at once.
 
 ## How to get to it (user POV)
 
-- Administrator: `Administration` in `Areas`, then `Books` and a book, or `People`.
+- Administrator: `Administration` in `Areas`, then `Books` and a book, or `People`. `Read` in a row, or `Read the book` on the page of a book,
+  opens the text. `Back to the administration` leads back.
 - Game master: overview, `Campaign settings`, section `Books`.
-- Reading: `Compendium`, then `Books`, or the command `Open book`. Without a campaign the same way shows the free rules, administrators see
+- Reading: `Compendium`, then the tab `Books`, or the command `Open book`. Without a campaign the same way shows the free rules, administrators see
   every book there. In a campaign everyone, also an administrator, sees only the free rules and the unlocked books.
 
 ## Driving it with verify.ts
@@ -41,8 +44,9 @@ click link "Frost Veil"
 see h1 "Frost Veil"
 see text "Open wording."
 click in navigation "Campaign modes" link "Compendium"
-click in main link "Books"
-see h1 "Books"
+click in tablist "Entry types" tab "Books"
+see tabpanel "Books"
+see h1 "Compendium"
 see link /Sample Reference Document/
 see link "CC BY 4.0"
 see text "Invented test content."
@@ -62,7 +66,8 @@ see h1 "Settings of The Dimming Lamps"
 see in region "Books" text "No books assigned to you"
 ```
 
-- **Assign it.** The open rules are not in the list, nobody assigns them.
+- **Assign it.** The open rules are not in the list, nobody assigns them. The administrator reads the book from the list and from its page, and
+  gets back to where they came from.
 
 ```steps admin
 signin
@@ -70,7 +75,18 @@ click in navigation "Areas" link "Administration"
 see h1 "Administration"
 text row /Sample Handbook/ "Nobody"
 gone link "Sample Reference Document"
-click link "Sample Handbook"
+picture row /Sample Handbook/ "300x400"
+click link ="Read Sample Handbook"
+see h1 "Casting spells"
+click link "Next: Schools of magic"
+see h1 "Schools of magic"
+click link "Back to the administration"
+url /\/admin\/books$/
+click link ="Sample Handbook"
+see h2 "Sample Handbook"
+click link "Read the book"
+see h1 "Schools of magic"
+click link "Back to the administration"
 see text "Not assigned to anyone yet"
 click button "Show everyone"
 click in group "Greta Gamemaster" switch "Sample Handbook"
@@ -119,7 +135,10 @@ see link "Frost Veil"
 click link "Frost Veil"
 see text "Book wording."
 click in navigation "Campaign modes" link "Compendium"
-click in main link "Books"
+click in tablist "Entry types" tab "Books"
+see link /Sample Handbook/
+picture link /Sample Handbook/ "300x400"
+shot shelf
 click link /Sample Handbook/
 see h1 "Casting spells"
 click link "Next: Schools of magic"
@@ -316,3 +335,5 @@ text row /Sample Handbook/ "Nobody"
 - Who has the link to a locked entry still sees its name.
 - Revoking keeps the unlock. When the book is assigned again, it is open in the campaign again.
 - A book opens where the person read last.
+- A book without a cover shows a color and its title. The sample rules have none.
+- `order-books` proves that a book without text says so, because its packs bring only entries.

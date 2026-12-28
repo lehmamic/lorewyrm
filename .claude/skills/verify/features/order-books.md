@@ -39,12 +39,12 @@ answer "Cave Toad"
 lacks "Frost Veil"
 ```
 
-- **Assign the three books.**
+- **Assign the three books.** The armory has no text, so there is nothing to read and the administration says so.
 
 ```steps admin
 signin
 click in navigation "Areas" link "Administration"
-click link "Sample Handbook"
+click link ="Sample Handbook"
 click button "Show everyone"
 click in group "Greta Gamemaster" switch "Sample Handbook"
 settle
@@ -54,7 +54,11 @@ click button "Show everyone"
 click in group "Greta Gamemaster" switch "Sample Almanac"
 settle
 click link "All books"
+text row /Sample Armory/ "No text"
+gone link "Read Sample Armory"
 click link "Sample Armory"
+see text /^This book has no text to read/
+gone link "Read the book"
 click button "Show everyone"
 click in group "Greta Gamemaster" switch "Sample Armory"
 settle

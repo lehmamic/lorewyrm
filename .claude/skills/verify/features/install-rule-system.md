@@ -127,8 +127,9 @@ answer "Acorn Helmet"
 
 ```steps player
 goto /compendium?system=mausritter
-click in main link "Books"
-see h1 "Books"
+click in tablist "Entry types" tab "Books"
+see tabpanel "Books"
+url "/compendium/books?system=mausritter"
 see text /^The free rules of every rule system/
 see link "CC BY 4.0"
 see text /^Invented rules of the test plugin/

@@ -2,7 +2,7 @@
   "manifest": {
     "id": "glass-orchard-srd",
     "system": "glass-orchard",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "schemaVersion": 1,
     "originalLanguage": "en",
     "languages": ["en", "de"],
@@ -160,6 +160,43 @@
       "name": { "en": "Honey Light", "de": "Honiglicht" },
       "sources": [{ "source": "glass-orchard-srd" }],
       "data": { "crafts": ["grafter", "beekeeper", "lamplighter"], "season": "spring", "ring": 2 }
+    },
+    {
+      "id": "glass-orchard:lantern:orchard-lantern",
+      "type": "lantern",
+      "name": { "en": "Orchard Lantern", "de": "Obstgartenlaterne" },
+      "sources": [{ "source": "glass-orchard-srd" }]
+    },
+    {
+      "id": "glass-orchard:lantern:orchard-lantern-1",
+      "type": "lantern",
+      "name": { "en": "Orchard Lantern +1", "de": "Obstgartenlaterne +1" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "unlisted": true,
+      "data": { "base": "glass-orchard:lantern:orchard-lantern", "glow": "amber" }
+    },
+    {
+      "id": "glass-orchard:lantern:orchard-lantern-2",
+      "type": "lantern",
+      "name": { "en": "Orchard Lantern +2", "de": "Obstgartenlaterne +2" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "unlisted": true,
+      "data": { "base": "glass-orchard:lantern:orchard-lantern", "glow": "moss" }
+    },
+    {
+      "id": "glass-orchard:lantern:orchard-lantern-3",
+      "type": "lantern",
+      "name": { "en": "Orchard Lantern +3", "de": "Obstgartenlaterne +3" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "unlisted": true,
+      "data": { "base": "glass-orchard:lantern:orchard-lantern", "glow": "frost" }
+    },
+    {
+      "id": "glass-orchard:lantern:cellar-lantern",
+      "type": "lantern",
+      "name": { "en": "Cellar Lantern", "de": "Kellerlaterne" },
+      "sources": [{ "source": "glass-orchard-srd" }],
+      "data": { "glow": "moss" }
     },
     {
       "id": "glass-orchard:frost-engine:rime-bellows",

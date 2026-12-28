@@ -45,6 +45,7 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
             .OrderBy(entry => entry.NameIn(search.Locale), StringComparer.OrdinalIgnoreCase)
             .ThenBy(entry => entry.Id.Value, StringComparer.Ordinal)
             .Select(entry => _entries[entry.Id])
+            .Where(entry => !search.HideUnlisted || !IsUnlisted(entry, search.Access))
             .ToArray();
 
         if (search.Order is { } order)
@@ -62,7 +63,9 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
     {
         var open = Open(systemId, access).ToArray();
         return Task.FromResult(new CompendiumCounts(
-            open.CountBy(entry => entry.Type).ToDictionary(),
+            open.GroupBy(entry => entry.Type).ToDictionary(
+                type => type.Key,
+                type => new EntryCount(type.Count(), type.Count(entry => !IsUnlisted(_entries[entry.Id], access)))),
             open.Where(entry => entry.Type == facetType).SelectMany(entry => entry.Facets).CountBy(facet => facet).ToDictionary()));
     }
 
@@ -101,15 +104,17 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
         Task.FromResult<IReadOnlyList<CompendiumEntryId>>(
             [.. _entries.Values.Where(entry => entry.SystemId == systemId && !entry.IsRemoved).Select(entry => entry.Id)]);
 
-    public Task<IReadOnlyDictionary<ContentPackId, IReadOnlyDictionary<string, int>>> CountByPackAndTypeAsync(
+    public Task<IReadOnlyDictionary<ContentPackId, IReadOnlyDictionary<string, EntryCount>>> CountByPackAndTypeAsync(
         CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyDictionary<ContentPackId, IReadOnlyDictionary<string, int>>>(
+        Task.FromResult<IReadOnlyDictionary<ContentPackId, IReadOnlyDictionary<string, EntryCount>>>(
             _entries.Values
-                .SelectMany(entry => entry.Layers.Where(layer => layer.RemovedAt is null).Select(layer => (layer.PackId, entry.Type)))
+                .SelectMany(entry => entry.Layers.Where(layer => layer.RemovedAt is null).Select(layer => (layer.PackId, entry.Type, layer.IsUnlisted)))
                 .GroupBy(part => part.PackId)
                 .ToDictionary(
                     pack => pack.Key,
-                    pack => (IReadOnlyDictionary<string, int>)pack.CountBy(part => part.Type).ToDictionary()));
+                    pack => (IReadOnlyDictionary<string, EntryCount>)pack
+                        .GroupBy(part => part.Type)
+                        .ToDictionary(type => type.Key, type => new EntryCount(type.Count(), type.Count(part => !part.IsUnlisted)))));
 
     public Task<IReadOnlyList<CompendiumEntry>> ListByPackAsync(ContentPackId packId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CompendiumEntry>>([.. _entries.Values.Where(entry => entry.LayerOf(packId) is not null)]);
@@ -145,6 +150,9 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
 
         return Task.CompletedTask;
     }
+
+    private static bool IsUnlisted(CompendiumEntry entry, SourceAccess access) =>
+        access.Choose(entry.SystemId, entry.Views, view => (view.Source, view.Kind))!.Layer.IsUnlisted;
 
     private IEnumerable<EntryReading> Open(RuleSystemId systemId, SourceAccess access) =>
         _entries.Values

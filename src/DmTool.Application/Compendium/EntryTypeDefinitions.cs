@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
+using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.RulePlugins;
 
 namespace DmTool.Application.Compendium;
@@ -20,13 +21,13 @@ internal sealed class EntryTypeDefinitions
     public IReadOnlyDictionary<string, string> ByType =>
         _types.ToDictionary(type => type.Key, type => type.Value.Json, StringComparer.Ordinal);
 
-    public IReadOnlyList<CompendiumTypeResponse> Describe(IEnumerable<KeyValuePair<string, int>> counts) =>
+    public IReadOnlyList<CompendiumTypeResponse> Describe(IEnumerable<KeyValuePair<string, EntryCount>> counts) =>
     [
         .. counts
             .OrderBy(count => _types.TryGetValue(count.Key, out var type) ? type.Position : int.MaxValue)
             .ThenBy(count => count.Key, StringComparer.Ordinal)
             .Select(count => new CompendiumTypeResponse(
-                count.Key, count.Value, _types.TryGetValue(count.Key, out var type) ? type.Json : null)),
+                count.Key, count.Value.All, count.Value.Listed, _types.TryGetValue(count.Key, out var type) ? type.Json : null)),
     ];
 
     private static EntryTypeDefinitions Parse(string pack)

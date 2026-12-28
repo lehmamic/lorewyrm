@@ -7139,6 +7139,14 @@ msgstr "These details cannot be changed while there are changes that are not fin
 msgid "These do not count towards what you choose here."
 msgstr "These do not count towards what you choose here."
 
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "These entries are not listed"
+msgstr "These entries are not listed"
+
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "They appear when you search by name or choose a filter."
+msgstr "They appear when you search by name or choose a filter."
+
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "They bribed the guard"
 msgstr "They bribed the guard"

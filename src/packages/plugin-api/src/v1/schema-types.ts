@@ -676,6 +676,10 @@ export interface Entry {
    * @minItems 1
    */
   replaces?: EntryId[];
+  /**
+   * Leaves the entry out of the compendium list while nothing narrows it, such as for generated variants of one item. Search, filters and links still show it. Since API 1.43.
+   */
+  unlisted?: boolean;
   type: Slug;
   name: LocalizedText;
   description?: LocalizedText;

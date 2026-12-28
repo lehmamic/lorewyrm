@@ -440,6 +440,35 @@ the options of a choice, adding an item, the compendium and every picker. API `1
 
 `entrySections(items, { entryOf, types, views, compareNames })` computes the sections as the app does.
 
+## Entries outside the default list
+
+Generated variants of one item, such as a sword with each bonus, would bury everything else in the compendium. Mark them with
+`unlisted` (API 1.41, so name it in `manifest.json`):
+
+```json
+{
+  "id": "sample:lantern:orchard-lantern-1",
+  "type": "lantern",
+  "name": { "en": "Orchard Lantern +1" },
+  "unlisted": true,
+  "data": { "base": "sample:lantern:orchard-lantern" }
+}
+```
+
+- The compendium list, the list in the side bar and the cards printed from the list leave the entry out, and so do the counts of the
+  types, as long as nothing narrows the list. Choosing a type does not narrow it.
+- A search, a filter and every link still show the entry. So do the pickers of the app (adding an item, loot, stat blocks), the
+  choices of your plugin and agents.
+- Let a collective entry lead to its variants: declare `base` as a facet with the `entryType` of the entries and as a relation with
+  `reverse`, see [relationships between entries](#relationships-between-entries).
+
+```json
+{
+  "facets": [{ "type": "lantern", "key": "base", "label": { "en": "Base" }, "entryType": "lantern" }],
+  "entryViews": { "lantern": { "relations": [{ "facet": "base", "reverse": { "label": { "en": "Variants" } } }] } }
+}
+```
+
 ## Packs and the order of the inventory
 
 An entry that names `contents` (API 1.36) holds other entries, such as a pack of gear. The player sees the button "Unpack" at it.

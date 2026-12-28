@@ -106,6 +106,12 @@ A rule plugin can group and order the entries of a type: groups by `tags`, the o
 the tags and numbers that the plugin reads, or they are listed after the others. See the
 [plugin API](../src/packages/plugin-api/README.md#groups-and-order-of-entries).
 
+### Entries outside the default list
+
+An entry with `"unlisted": true`, such as a generated variant of one item, is left out of the compendium list until a search or a filter
+narrows it. Links and pickers show it as any other entry. See the
+[plugin API](../src/packages/plugin-api/README.md#entries-outside-the-default-list).
+
 ### Rename an entry
 
 An entry whose id changes names its former ids, so that characters, loot, encounters and links keep working:

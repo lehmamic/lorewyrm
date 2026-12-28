@@ -32,6 +32,21 @@ describe('packReferenceErrors', () => {
     },
   );
 
+  it('names an entry type that is declared twice and one whose icon is no path data', () => {
+    const type = { name: label, plural: label };
+    const entryTypes = [
+      { ...type, type: 'spell' },
+      { ...type, type: 'spell', icon: { name: 'flame' as const } },
+      { ...type, type: 'path', icon: { path: 'not a path' } },
+      { ...type, type: 'craft', icon: { path: 'M4 4l16 16' } },
+    ];
+
+    expect(packReferenceErrors({ entries: [], entryTypes })).toEqual([
+      "entry type 'spell' is declared twice",
+      "entry type 'path' has an icon that is no valid SVG path data",
+    ]);
+  });
+
   it('names the field and the condition of an icon whose path is no path data', () => {
     const conditions: SheetField = {
       id: 'conditions',

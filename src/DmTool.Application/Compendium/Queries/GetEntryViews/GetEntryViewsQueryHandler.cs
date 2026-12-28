@@ -18,11 +18,14 @@ public sealed class GetEntryViewsQueryHandler(
         var plugin = await plugins.ResolveAsync(
             systemId, await LoadCampaignAsync(query.CampaignId, cancellationToken), cancellationToken);
 
+        var types = EntryTypeDefinitions.Of(plugin).ByType;
+
         return plugin is null
-            ? new EntryViewsResponse([], null)
+            ? new EntryViewsResponse([], null, types)
             : new EntryViewsResponse(
                 [.. EntryViewDefinitions.Of(plugin).Select(view => new EntryViewResponse(view.Key, view.Value))],
-                PluginPackEntrySource.Of(plugin).Theme);
+                PluginPackEntrySource.Of(plugin).Theme,
+                types);
     }
 
     private async Task<Campaign?> LoadCampaignAsync(CampaignId? campaignId, CancellationToken cancellationToken)

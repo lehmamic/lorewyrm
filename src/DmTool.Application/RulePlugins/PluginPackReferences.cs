@@ -65,6 +65,7 @@ internal static partial class PluginPackReferences
             .Select(group => $"facet '{group.Key}' is declared twice"));
         CheckEntryFacets(pack, errors);
         CheckRelations(pack, errors);
+        CheckEntryTypes(pack, errors);
 
         CheckEntryViews(pack, errors);
         CheckDeclarations(pack, errors);
@@ -406,6 +407,17 @@ internal static partial class PluginPackReferences
         errors.AddRange(Items(declaring, "facets")
             .Where(facet => facet.TryGetProperty("values", out _) && facet.TryGetProperty("entryType", out _))
             .Select(facet => $"facet '{Text(facet, "type")}.{Text(facet, "key")}' has values and entryType, use only one"));
+
+    private static void CheckEntryTypes(JsonElement pack, List<string> errors)
+    {
+        var types = Items(pack, "entryTypes");
+        errors.AddRange(Duplicates(types.Select(type => Text(type, "type")!))
+            .Select(type => $"entry type '{type}' is declared twice"));
+        errors.AddRange(types
+            .Where(type => type.TryGetProperty("icon", out var icon)
+                           && Text(icon, "path") is { } path && !IconPath.IsValid(path))
+            .Select(type => $"entry type '{Text(type, "type")}' has an icon that is no valid SVG path data"));
+    }
 
     private static void CheckRelations(JsonElement pack, List<string> errors)
     {

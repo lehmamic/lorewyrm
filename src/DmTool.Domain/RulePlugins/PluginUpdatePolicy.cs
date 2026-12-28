@@ -17,6 +17,11 @@ public sealed record PluginUpdatePolicy(bool PreferPrereleases)
             .Where(plugin => plugin.Manifest.Version.MajorLine > pinnedMajor)
             .MaxBy(plugin => plugin.Manifest.Version);
 
+    public int PlayableMajor(IReadOnlyCollection<RulePlugin> installed, int pinnedMajor) =>
+        Resolve(installed, pinnedMajor) is null && PendingUpgrade(installed, pinnedMajor) is { } upgrade
+            ? upgrade.Manifest.Version.MajorLine
+            : pinnedMajor;
+
     public int LatestMajor(IEnumerable<RulePlugin> installed) =>
         Candidates(installed).Select(plugin => plugin.Manifest.Version.MajorLine).DefaultIfEmpty(DefaultMajor).Max();
 

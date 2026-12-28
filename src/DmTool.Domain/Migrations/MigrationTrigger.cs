@@ -7,4 +7,5 @@ public enum MigrationTrigger
     CharacterUpgrade,
     Opened,
     ReplacedEntries,
+    ChosenReplacement,
 }

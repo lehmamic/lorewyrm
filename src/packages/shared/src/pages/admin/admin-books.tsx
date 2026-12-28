@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { BookLock, BookOpen } from 'lucide-react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link } from 'react-router';
 
 import {
@@ -23,6 +23,7 @@ import {
 import { BookCoverPicture } from '../../books/book-cover-picture';
 import { BookOrigin, originSearch } from '../../books/book-origin';
 import { useLocale } from '../../i18n/locale-provider';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { adminBookPath, bookPath } from '../../routing/app-path';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { adminBooksQuery } from './__generated__/adminBooksQuery.graphql';
@@ -66,7 +67,7 @@ function BookTable() {
   const { t } = useLingui();
   const { locale } = useLocale();
   const ownersText = useOwnersText();
-  const { books } = useLazyLoadQuery<adminBooksQuery>(
+  const { books } = useRevisitedQuery<adminBooksQuery>(
     graphql`
       query adminBooksQuery($locale: String!) {
         books(locale: $locale) {
@@ -83,7 +84,6 @@ function BookTable() {
       }
     `,
     { locale },
-    { fetchPolicy: 'store-and-network' },
   );
 
   return (

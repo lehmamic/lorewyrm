@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { CircleCheck, FileQuestion } from 'lucide-react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
 import {
@@ -34,6 +34,7 @@ import { useDateFormat } from '../../i18n/format-date';
 import { useLocale } from '../../i18n/locale-provider';
 import { useMigrationLabels } from '../../migrations/use-migration-labels';
 import { parseInstant } from '../../relay/scalars';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { adminCleanupPath } from '../../routing/app-path';
 import { shownParameter } from '../../routing/url-state/url-parameter';
 import { UrlHistory, useUrlState } from '../../routing/url-state/use-url-state';
@@ -150,7 +151,7 @@ function References({ entryId, packId }: { entryId: string | null; packId: strin
   const { locale } = useLocale();
   const placeLabels = useReferencePlaceLabels();
   const [shown, change] = useUrlState(shownSchema);
-  const { compendiumReferences: removed } = useLazyLoadQuery<adminCleanupReferencesQuery>(
+  const { compendiumReferences: removed } = useRevisitedQuery<adminCleanupReferencesQuery>(
     graphql`
       query adminCleanupReferencesQuery($entryId: String, $packId: String, $locale: String!) {
         compendiumReferences(entryId: $entryId, packId: $packId, locale: $locale) {
@@ -180,7 +181,6 @@ function References({ entryId, packId }: { entryId: string | null; packId: strin
       }
     `,
     { entryId, packId, locale },
-    { fetchPolicy: 'store-and-network' },
   );
 
   if (!removed) {

@@ -58,17 +58,21 @@ shot entry
 
 ```steps gm
 goto /campaigns/<named>?tool=compendium
+see in complementary "Tool: Compendium" button "Rime Bellows Frost engine"
 click in complementary "Tool: Compendium" combobox "Entry type"
 see option /^Frost engines/
 click option /^Charms/
-see in complementary "Tool: Compendium" button /Honey Light.*Charm/
+gone in complementary "Tool: Compendium" button /^Rime Bellows/
+see in complementary "Tool: Compendium" button /^Honey Light/
 shot side-bar
+click in complementary "Tool: Compendium" button ="Close"
 ```
 
 - **The command bar.**
 
 ```steps gm
 goto /campaigns/<named>
+see h1 "Named glass"
 press "ControlOrMeta+p"
 see dialog "Command bar"
 type "#bellows"
@@ -92,8 +96,8 @@ shot packs
 size 390 844
 goto /admin/packs
 text row /glass-orchard-srd/ "Frost engines 2"
-unscrolled main
 shot packs-phone
+page /admin/packs
 size 1440 900
 ```
 

@@ -82,6 +82,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 43 | [Take notes on a character](take-notes.md) | groups, filter, stored notes, fill, undo, draft, command, dropped group, too long, reader, widths, German | after 1 to 42, or alone |
 | 44 | [Follow the relationships of a compendium entry](follow-entry-relations.md) | names, links, all of them, column, filter, popover, print, phone, German, locked book | after 1 to 43, or alone |
 | 45 | [Read the story so far](read-the-story.md) | ways in, order, filters, secrets, private diary, links, paging, print, phone, German | 16 |
+| 46 | [See where removed content is still used](clean-up-compendium.md) | retired packs, removed layers and entries, counts per place, referencing objects, rights, phone, German | 28, 33 |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.

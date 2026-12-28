@@ -16,6 +16,8 @@ reload, and start the session log.
 - `fight-temporary` gives, changes and removes temporary hit points of a monster and of a character. A lower value is
   taken only on request, and the character keeps its value on the sheet.
 - `fight-conditions` switches conditions of a monster and of a character, with levels and descriptions.
+- `fight-npc` keeps hit points and conditions of an NPC on its article, so that they are the same before, in and after a fight. Monsters keep
+  theirs in the fight. Driven in [Describe people of the game master](manage-npcs.md).
 - `fight-persist` restores the running fight after a reload.
 - `fight-line-up` chooses who takes part before the fight starts, without a change to the encounter.
 - `fight-late` adds combatants to a running fight, gives them an initiative and removes fighters with undo.

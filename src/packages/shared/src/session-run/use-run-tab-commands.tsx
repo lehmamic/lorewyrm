@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { MapPinned, Swords } from 'lucide-react';
+import { MapPinned, Swords, UserRound, Users } from 'lucide-react';
 import { useMemo } from 'react';
 
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
@@ -23,13 +23,33 @@ export function useRunTabCommands(show: (tab: RunTab) => void) {
       },
       {
         id: 'session.initiative',
-        title: t`Go to the initiative`,
+        title: t`Go to the encounter`,
         section: AppCommandSection.Page,
         effect: AppCommandEffect.Show,
         icon: <Swords aria-hidden />,
         parameters: noParameters,
         isAvailable: true,
         run: () => show(RunTab.Initiative),
+      },
+      {
+        id: 'session.npcs',
+        title: t`Go to the NPCs of the scene`,
+        section: AppCommandSection.Page,
+        effect: AppCommandEffect.Show,
+        icon: <Users aria-hidden />,
+        parameters: noParameters,
+        isAvailable: true,
+        run: () => show(RunTab.Npcs),
+      },
+      {
+        id: 'session.characters',
+        title: t`Go to the characters of the session`,
+        section: AppCommandSection.Page,
+        effect: AppCommandEffect.Show,
+        icon: <UserRound aria-hidden />,
+        parameters: noParameters,
+        isAvailable: true,
+        run: () => show(RunTab.Characters),
       },
     ],
     [show, t],

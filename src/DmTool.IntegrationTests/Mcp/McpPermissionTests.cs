@@ -226,7 +226,7 @@ public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
             ("get_character", new { characterId = _otherCharacter }),
             .. EncounterCalls(),
         ]);
-        foreach (var (tool, arguments) in NpcCalls())
+        foreach (var (tool, arguments) in RunCalls())
         {
             var (isError, text) = await _player.TryCallToolAsync(tool, arguments);
 
@@ -302,10 +302,11 @@ public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
             .. EncounterCalls(),
         ]);
 
-    private (string Tool, object Arguments)[] NpcCalls() =>
+    private (string Tool, object Arguments)[] RunCalls() =>
     [
         ("set_article_npc", new { articleId = _releasedScene, npcId = _releasedNpc, isAssigned = false }),
         ("set_session_npc", new { sessionId = _session, sceneId = _releasedScene, npcId = _releasedNpc }),
+        ("set_session_character_presence", new { sessionId = _session, characterId = _ownCharacter, isPresent = false }),
     ];
 
     private (string Tool, object Arguments)[] EncounterCalls() =>

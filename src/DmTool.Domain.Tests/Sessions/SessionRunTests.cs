@@ -88,6 +88,45 @@ public sealed class SessionRunTests
     }
 
     [Fact]
+    public void AnAbsentCharacterIsListedOnceAndSurvivesEveryOtherChange()
+    {
+        var (nils, mira, vex) = (CharacterId.New(), CharacterId.New(), ArticleId.New());
+
+        _session.SetCharacterPresence(nils, isPresent: false, Now);
+        var run = _session.Run.Value;
+        _session.SetCharacterPresence(nils, isPresent: false, Now);
+        _session.SetCharacterPresence(mira, isPresent: true, Now);
+        Assert.Same(run, _session.Run.Value);
+        _session.SetCharacterPresence(mira, isPresent: false, Now);
+        _session.ChangePath([Note("one")], Now);
+        _session.ChangeNotes("x", Now);
+        _session.AddNpc(vex, vex, Now);
+        _session.RemoveNpc(vex, vex, Now);
+        Start(Monsters(1));
+        Start(Monsters(1));
+        _session.EndFight(_encounter, Now);
+        _session.ReopenFight(_encounter, Now);
+        _session.MapEntryReferences((_, _, value, _) => value);
+
+        Assert.Equal([nils, mira], _session.Run.Value.AbsentCharacterIds);
+
+        _session.SetCharacterPresence(nils, isPresent: true, Now);
+
+        Assert.Equal([mira], _session.Run.Value.AbsentCharacterIds);
+    }
+
+    [Fact]
+    public void LimitsTheAbsentCharacters()
+    {
+        for (var index = 0; index < SessionRun.MaxAbsentCharacters; index++)
+        {
+            _session.SetCharacterPresence(CharacterId.New(), isPresent: false, Now);
+        }
+
+        Assert.Throws<DomainException>(() => _session.SetCharacterPresence(CharacterId.New(), isPresent: false, Now));
+    }
+
+    [Fact]
     public void ADeletedSessionIsNotRun()
     {
         _session.Delete(Now);

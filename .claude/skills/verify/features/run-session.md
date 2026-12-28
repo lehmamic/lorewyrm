@@ -344,6 +344,11 @@ click button "Start the fight"
 see listitem "Wax Guard 3"
 see list "Fighters of Nils Tallow"
 gone list ="Fighters of Tallow"
+click button "Remove Nils Tallow from the fight"
+see text "Not in this fight: Nils Tallow"
+shot not-in-fight
+click last button ="Undo"
+gone text "Not in this fight: Nils Tallow"
 settle
 reload
 see listitem "Wax Guard 3"

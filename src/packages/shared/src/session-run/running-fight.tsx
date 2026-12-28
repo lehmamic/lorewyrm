@@ -4,6 +4,8 @@ import { useRef, useState } from 'react';
 
 import { Button, ButtonVariant, Switch, Text, TextColor } from '@lorewyrm/design-system';
 
+import { CharacterStatus } from '../characters/character-status';
+import { useCharacterLabels } from '../characters/use-character-labels';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import type { EntryRef } from '../links/entry-ref';
@@ -50,6 +52,7 @@ export function RunningFight({ sessionId, encounter, state, rules, party, source
   const { t } = useLingui();
   const { fight, change, isSaving } = state;
   const statusRef = useRef<HTMLParagraphElement>(null);
+  const { characterName } = useCharacterLabels();
   const showError = useErrorToast();
   const showUndo = useUndoToast();
   const [withCharacters, setWithCharacters] = useState(false);
@@ -62,7 +65,12 @@ export function RunningFight({ sessionId, encounter, state, rules, party, source
   const activeGroup = groups.find(({ key }) => key === active);
   const activeName = activeGroup ? groupNameOf(activeGroup.fighters) : null;
   const dice = rules.initiative?.dice;
+  const isFighting = (characterId: string) => fighters.some((fighter) => fighter.characterId === characterId);
   const toRoll = groupsToRoll(fighters, withCharacters);
+  const absent = party
+    .filter(({ characterId, status }) => status === CharacterStatus.Active && !isFighting(characterId))
+    .map(({ name }) => characterName(name))
+    .join(', ');
   const isComplete = groups.every(({ initiative }) => initiative !== null);
 
   const roll = (expression: string) => {
@@ -161,6 +169,7 @@ export function RunningFight({ sessionId, encounter, state, rules, party, source
           )}
         </FightActions>
       </FightBar>
+      {round === 0 && absent && <Text color={TextColor.Muted}>{t`Not in this fight: ${absent}`}</Text>}
       {groups.length === 0 && <Text color={TextColor.Muted}>{t`Nobody is in this fight any more.`}</Text>}
       <GroupList aria-label={t`Order of initiative`}>
         {groups.map((group) => (

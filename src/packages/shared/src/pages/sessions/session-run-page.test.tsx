@@ -1133,6 +1133,7 @@ describe('SessionRunPage, who takes part', () => {
     expect(hasUnsavedInput()).toBe(false);
 
     await start(user);
+    expect(screen.getByText('Not in this fight: Nils')).toBeInTheDocument();
 
     expect(lastInput(calls, 'startSessionFight')!.selection).toBeNull();
     expect(fighters()).toEqual(['Harbour Guard 1', 'Harbour Guard 2', 'Captain Vex', 'Aria']);

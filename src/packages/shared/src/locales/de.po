@@ -4084,6 +4084,10 @@ msgstr "Hier kann gerade nicht alles angezeigt werden."
 msgid "Not found"
 msgstr "Nicht gefunden"
 
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Not in this fight: {absent}"
+msgstr "Nicht in diesem Kampf: {absent}"
+
 #: src/packages/shared/src/sessions/session-detail.tsx
 msgid "Not played yet"
 msgstr "Noch nicht gespielt"

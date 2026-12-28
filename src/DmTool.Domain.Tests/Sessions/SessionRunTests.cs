@@ -329,6 +329,18 @@ public sealed class SessionRunTests
     }
 
     [Fact]
+    public void ARemovedNpcComesBackOnTheChosenSide()
+    {
+        var vex = ArticleId.New();
+        Start(Npc("Vex", vex));
+        Change(0, null, [], Fight.Fighters[0].Id);
+
+        Add(Npc("Vex", vex, CombatantSide.Ally));
+
+        Assert.Equal(FighterSide.Ally, Assert.Single(Fight.Fighters).Side);
+    }
+
+    [Fact]
     public void StartingAgainDoesNotBringBackWhoWasRemoved()
     {
         var (mira, goblins, vex) = (Character("Mira"), Monsters(2), ArticleId.New());
@@ -412,9 +424,9 @@ public sealed class SessionRunTests
     private static Contender Monsters(int quantity, CombatantSide side = CombatantSide.Enemy) =>
         Contender.Of(Goblins(quantity, side), null, GoblinValues);
 
-    private static Contender Npc(string name, ArticleId? id = null) =>
+    private static Contender Npc(string name, ArticleId? id = null, CombatantSide side = CombatantSide.Enemy) =>
         Contender.Of(
-            new Combatant(CombatantId.New(), name, CombatantSource.OfNpc(id ?? ArticleId.New()), CombatantSide.Enemy, 1, []),
+            new Combatant(CombatantId.New(), name, CombatantSource.OfNpc(id ?? ArticleId.New()), side, 1, []),
             null,
             FighterValues.Unknown);
 

@@ -158,6 +158,20 @@ describe('fight order', () => {
     const later = nextTurn(after);
     expect(undoTurn(later, before, after)).toBe(later);
   });
+
+  it('keeps the turn when an older undo comes after the removal of who had it', () => {
+    const last = fighter('eel', 'eel', 5);
+    const before = fightOf([...owls, mira, last], 1, 'eel');
+    const out = takeOut(before, 'eel');
+    const passed = nextTurn(before);
+    expect(out).toMatchObject({ round: 2, activeFighterId: 'owl-1' });
+
+    const removed = removeFighters(out, ['eel']);
+    expect(undoTakeOut(removed, 'eel', before, out)).toBe(removed);
+
+    const removedLater = removeFighters(passed, ['eel']);
+    expect(undoTurn(removedLater, before, passed)).toMatchObject({ round: 2, activeFighterId: 'owl-1' });
+  });
 });
 
 describe('removing fighters', () => {

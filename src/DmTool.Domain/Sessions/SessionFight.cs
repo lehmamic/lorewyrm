@@ -144,7 +144,7 @@ public sealed record SessionFight(
 
         return this with
         {
-            Fighters = [.. Fighters, returning with { IsOut = false }],
+            Fighters = [.. Fighters, returning with { IsOut = false, Side = contender.Side }],
             Removed = [.. Removed.Where(fighter => fighter.Id != returning.Id)],
         };
     }

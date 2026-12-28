@@ -76,10 +76,7 @@ export function nextTurn(fight: Fight): Fight {
 }
 
 export function undoTurn(fight: Fight, before: Fight, after: Fight): Fight {
-  const isSameTurn = fight.round === after.round && fight.activeFighterId === after.activeFighterId;
-  return isSameTurn
-    ? withValidTurn({ ...fight, round: before.round, activeFighterId: before.activeFighterId }, fight)
-    : fight;
+  return withValidTurn(withTurnBefore(fight, before, after), fight);
 }
 
 function withValidTurn(fight: Fight, before: Fight): Fight {
@@ -116,12 +113,15 @@ export function takeOut(fight: Fight, id: string): Fight {
 
 function withTurnBefore(fight: Fight, before: Fight, after: Fight): Fight {
   const isSameTurn = fight.round === after.round && fight.activeFighterId === after.activeFighterId;
-  const { round, activeFighterId } = isSameTurn ? before : fight;
-  return { ...fight, round, activeFighterId };
+  const { round, activeFighterId } = before;
+  const isStillHere = activeFighterId === null || fight.fighters.some(({ id }) => id === activeFighterId);
+  return isSameTurn && isStillHere ? { ...fight, round, activeFighterId } : fight;
 }
 
 export function undoTakeOut(fight: Fight, id: string, before: Fight, after: Fight): Fight {
-  return changeFighter(withTurnBefore(fight, before, after), id, (fighter) => ({ ...fighter, isOut: false }));
+  return fight.fighters.some((fighter) => fighter.id === id)
+    ? changeFighter(withTurnBefore(fight, before, after), id, (fighter) => ({ ...fighter, isOut: false }))
+    : fight;
 }
 
 export function removeFighters(fight: Fight, ids: readonly string[]): Fight {
@@ -166,7 +166,7 @@ export function undoRemove(fight: Fight, ids: readonly string[], before: Fight, 
     fight.fighters,
   );
   const removedFighterIds = fight.removedFighterIds.filter((id) => !ids.includes(id));
-  return withValidTurn({ ...withTurnBefore(fight, before, after), fighters, removedFighterIds }, fight);
+  return withValidTurn(withTurnBefore({ ...fight, fighters, removedFighterIds }, before, after), fight);
 }
 
 export function withInitiatives(fight: Fight, initiatives: ReadonlyMap<string, number | null>): Fight {

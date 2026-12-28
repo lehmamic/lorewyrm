@@ -371,8 +371,10 @@ click option "Wax Guard"
 click option "Tallow"
 axe dialog "Add combatants"
 shot add-combatants
-size 390 844
+see option "Aboleth"
+size 320 700
 fits dialog "Add combatants"
+size 390 844
 click button "Add opponents and allies"
 unscrolled dialog "Add combatants"
 shot add-combatants-phone

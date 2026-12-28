@@ -142,6 +142,8 @@ internal sealed class HandlerContext
 
     public RarityCatalog RarityCatalog => new(RulePluginSelection, Campaigns);
 
+    public EntryListOrderCatalog EntryListOrderCatalog => new(RulePluginSelection, Campaigns);
+
     public GetCompendiumFiltersQueryHandler FiltersHandler =>
         new(Compendium, SourceAccess, FacetCatalog, CompendiumEntryLookup, Campaigns, RulePluginSelection);
 

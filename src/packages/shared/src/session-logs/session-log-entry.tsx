@@ -25,10 +25,11 @@ import { MarkdownText } from '../markdown/markdown-text';
 import { parseInstant } from '../relay/scalars';
 import { useSessionLabels } from '../sessions/use-session-labels';
 import type { sessionLogEntry_log$key } from './__generated__/sessionLogEntry_log.graphql';
+import { LogSecretPart } from './log-secret-part';
 import { SessionLogEditor } from './session-log-editor';
 import { SessionLogKind } from './session-log-kind';
 import { SessionLogVisibility, visibilityOf } from './session-log-visibility';
-import { LogEntryActions, LogEntryFacts, LogEntryHeader, LogSecret, LogSecretHeader } from './session-logs.styled';
+import { LogEntryActions, LogEntryFacts, LogEntryHeader } from './session-logs.styled';
 import { useDeleteSessionLogMutation } from './use-delete-session-log-mutation';
 import { useRestoreSessionLogMutation } from './use-restore-session-log-mutation';
 import { useSessionLogLabels } from './use-session-log-labels';
@@ -198,13 +199,7 @@ export function SessionLogEntry({
       </LogEntryHeader>
       {text && <MarkdownText components={textHeadings}>{text}</MarkdownText>}
       {secret && (
-        <LogSecret aria-labelledby={`${headingId}-secret`}>
-          <LogSecretHeader>
-            <Heading level={5} size={HeadingSize.Small} id={`${headingId}-secret`}>
-              {t`Secret part`}
-            </Heading>
-            {!isSecretReleased && <Badge icon={<EyeOff aria-hidden />}>{t`Only game masters`}</Badge>}
-          </LogSecretHeader>
+        <LogSecretPart level={5} isReleased={isSecretReleased}>
           <MarkdownText components={secretHeadings}>{secret}</MarkdownText>
           {viewerCanEdit && (
             <Switch
@@ -216,7 +211,7 @@ export function SessionLogEntry({
               }
             />
           )}
-        </LogSecret>
+        </LogSecretPart>
       )}
       {viewerCanEdit && !isGameMasterLog && (
         <Switch

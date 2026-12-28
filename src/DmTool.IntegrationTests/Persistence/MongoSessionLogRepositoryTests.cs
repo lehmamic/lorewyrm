@@ -58,6 +58,54 @@ public sealed class MongoSessionLogRepositoryTests(MongoFixture mongo) : IClassF
     }
 
     [Fact]
+    public async Task ListsTheLiveLogsOfSeveralSessionsByKindAndCharacter()
+    {
+        var repository = await CreateAsync();
+        var character = CharacterId.New();
+        var second = Session.Create(_session.CampaignId, "Session 2", null, Now);
+        var notes = Create(_session);
+        var diary = SessionLog.Create(second, UserId.New(), SessionLogKind.Diary, "x", null, character, Now);
+        var other = SessionLog.Create(second, UserId.New(), SessionLogKind.Diary, "x", null, CharacterId.New(), Now);
+        var deleted = Create(second);
+        deleted.Delete(Now);
+        var elsewhere = Create(Session.Create(_session.CampaignId, "Session 3", null, Now));
+        foreach (var log in new[] { notes, diary, other, deleted, elsewhere })
+        {
+            await repository.AddAsync(log, Token);
+        }
+
+        SessionId[] ids = [_session.Id, second.Id];
+        async Task<IEnumerable<Guid>> FindAsync(SessionLogKind? kind, CharacterId? by) =>
+            (await repository.ListBySessionsAsync(ids, kind, by, Token)).Select(log => log.Id.Value).Order();
+
+        Assert.Equal(new[] { notes.Id.Value, diary.Id.Value, other.Id.Value }.Order(), await FindAsync(null, null));
+        Assert.Equal([notes.Id.Value], await FindAsync(SessionLogKind.Notes, null));
+        Assert.Equal([diary.Id.Value], await FindAsync(null, character));
+        Assert.Empty(await FindAsync(SessionLogKind.Notes, character));
+    }
+
+    [Fact]
+    public async Task ListsTheHeadsOfTheLiveDiariesOfCharacters()
+    {
+        var repository = await CreateAsync();
+        var author = UserId.New();
+        var character = CharacterId.New();
+        var diary = SessionLog.Create(_session, author, SessionLogKind.Diary, "x", null, character, Now);
+        diary.SetRelease(true, Now);
+        var deleted = SessionLog.Create(_session, author, SessionLogKind.Diary, "x", null, character, Now);
+        deleted.Delete(Now);
+        var unnamed = SessionLog.Create(_session, author, SessionLogKind.Diary, "x", null, null, Now);
+        foreach (var log in new[] { diary, deleted, unnamed, Create(_session) })
+        {
+            await repository.AddAsync(log, Token);
+        }
+
+        Assert.Equal(
+            [new DiaryHead(_session.Id, author, character, IsReleased: true)],
+            await repository.ListDiaryHeadsAsync([_session.Id], Token));
+    }
+
+    [Fact]
     public async Task RefusesAStaleSave()
     {
         var repository = await CreateAsync();

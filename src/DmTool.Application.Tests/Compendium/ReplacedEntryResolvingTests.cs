@@ -87,7 +87,7 @@ public sealed class ReplacedEntryResolvingTests
         var entry = Assert.Single(await ByIds(Surveyor));
         var found = await new SearchCompendiumQueryHandler(
                 _context.Compendium, _context.CompendiumEntryLookup, _context.EntryReplacementCatalog, _context.SourceAccess,
-                _context.FacetCatalog, _context.RarityCatalog)
+                _context.FacetCatalog, _context.RarityCatalog, _context.EntryListOrderCatalog)
             .Handle(new SearchCompendiumQuery("dnd-2024", CampaignId: _context.SourceAccess.CampaignWithBooks), Token);
 
         var expected = $$"""{"grants":["{{Fen}}"],"note":"[sense](entry:{{Fen}})"}""";

@@ -100,6 +100,12 @@ declares it. A pack takes part by putting the named entries into the `data` of i
 Which keys take part, and the rules, are in the [plugin API](../src/packages/plugin-api/README.md#relationships-between-entries). This
 needs plugin API 1.39.
 
+### Groups and order in lists
+
+A rule plugin can group and order the entries of a type: groups by `tags`, the order inside a group by numbers in `data`. Give your entries
+the tags and numbers that the plugin reads, or they are listed after the others. See the
+[plugin API](../src/packages/plugin-api/README.md#groups-and-order-of-entries).
+
 ### Rename an entry
 
 An entry whose id changes names its former ids, so that characters, loot, encounters and links keep working:

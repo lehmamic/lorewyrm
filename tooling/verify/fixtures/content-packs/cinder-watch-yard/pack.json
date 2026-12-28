@@ -1,0 +1,145 @@
+{
+  "manifest": {
+    "id": "cinder-watch-yard",
+    "system": "cinder-watch",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "name": {
+      "en": "Watch yard (fixture)",
+      "de": "Wachhof (Fixture)"
+    },
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "watch-yard",
+        "kind": "srd",
+        "name": {
+          "en": "The Watch Yard",
+          "de": "Der Wachhof"
+        },
+        "license": "CC-BY-4.0"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "cinder-watch:tool:adze",
+      "type": "tool",
+      "name": {
+        "en": "Adze",
+        "de": "Dechsel"
+      },
+      "tags": ["hand"],
+      "data": {
+        "kind": "strike",
+        "die": "1d4",
+        "damageType": "bruise"
+      },
+      "sources": [
+        {
+          "source": "watch-yard"
+        }
+      ]
+    },
+    {
+      "id": "cinder-watch:tool:brace-beam",
+      "type": "tool",
+      "name": {
+        "en": "Brace beam",
+        "de": "Balkenstrebe"
+      },
+      "tags": ["hand"],
+      "data": {
+        "heft": 7,
+        "kind": "strike",
+        "die": "1d4",
+        "damageType": "bruise"
+      },
+      "sources": [
+        {
+          "source": "watch-yard"
+        }
+      ]
+    },
+    {
+      "id": "cinder-watch:tool:chalk-line",
+      "type": "tool",
+      "name": {
+        "en": "Chalk line",
+        "de": "Schlagschnur"
+      },
+      "data": {
+        "heft": 1,
+        "kind": "strike",
+        "die": "1d4",
+        "damageType": "bruise"
+      },
+      "sources": [
+        {
+          "source": "watch-yard"
+        }
+      ]
+    },
+    {
+      "id": "cinder-watch:tool:net-weight",
+      "type": "tool",
+      "name": {
+        "en": "Net weight",
+        "de": "Netzgewicht"
+      },
+      "tags": ["throwing"],
+      "data": {
+        "heft": 2,
+        "kind": "strike",
+        "die": "1d4",
+        "damageType": "bruise"
+      },
+      "sources": [
+        {
+          "source": "watch-yard"
+        }
+      ]
+    },
+    {
+      "id": "cinder-watch:tool:reed-dart",
+      "type": "tool",
+      "name": {
+        "en": "Reed dart",
+        "de": "Rohrpfeil"
+      },
+      "tags": ["throwing"],
+      "data": {
+        "heft": 1,
+        "kind": "strike",
+        "die": "1d4",
+        "damageType": "bruise"
+      },
+      "sources": [
+        {
+          "source": "watch-yard"
+        }
+      ]
+    },
+    {
+      "id": "cinder-watch:tool:yard-rake",
+      "type": "tool",
+      "name": {
+        "en": "Yard rake",
+        "de": "Hofrechen"
+      },
+      "tags": ["hand"],
+      "data": {
+        "heft": 3,
+        "kind": "strike",
+        "die": "1d4",
+        "damageType": "bruise"
+      },
+      "sources": [
+        {
+          "source": "watch-yard"
+        }
+      ]
+    }
+  ]
+}

@@ -97,6 +97,7 @@ function Cards({ campaignId, ids, title }: CardsProps) {
       entries={compendiumEntriesByIds}
       title={title ?? first.name}
       requestedCount={ids.length}
+      packViews={pack?.entryViews}
       attribution={pack?.attribution}
       theme={pack?.theme}
     />

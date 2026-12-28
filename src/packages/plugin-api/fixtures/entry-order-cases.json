@@ -1,0 +1,842 @@
+[
+  {
+    "name": "groups in the order of the view, not of the alphabet",
+    "types": ["rope"],
+    "views": {
+      "rope": {
+        "groups": [
+          {
+            "id": "short",
+            "label": {
+              "en": "Short"
+            },
+            "tags": ["short"]
+          },
+          {
+            "id": "long",
+            "label": {
+              "en": "Long"
+            },
+            "anyTags": ["long", "coiled"]
+          }
+        ]
+      }
+    },
+    "entries": [
+      {
+        "id": "x:rope:a",
+        "type": "rope",
+        "name": "anchor",
+        "tags": ["long"]
+      },
+      {
+        "id": "x:rope:b",
+        "type": "rope",
+        "name": "bowline",
+        "tags": ["short"]
+      }
+    ],
+    "sections": [
+      {
+        "kind": "group",
+        "type": "rope",
+        "group": "short",
+        "ids": ["x:rope:b"]
+      },
+      {
+        "kind": "group",
+        "type": "rope",
+        "group": "long",
+        "ids": ["x:rope:a"]
+      }
+    ]
+  },
+  {
+    "name": "the first matching group wins",
+    "types": ["rope"],
+    "views": {
+      "rope": {
+        "groups": [
+          {
+            "id": "short",
+            "label": {
+              "en": "Short"
+            },
+            "tags": ["short"]
+          },
+          {
+            "id": "long",
+            "label": {
+              "en": "Long"
+            },
+            "anyTags": ["long", "coiled"]
+          }
+        ]
+      }
+    },
+    "entries": [
+      {
+        "id": "x:rope:a",
+        "type": "rope",
+        "name": "anchor",
+        "tags": ["coiled", "short"]
+      },
+      {
+        "id": "x:rope:b",
+        "type": "rope",
+        "name": "bowline",
+        "tags": ["coiled"]
+      }
+    ],
+    "sections": [
+      {
+        "kind": "group",
+        "type": "rope",
+        "group": "short",
+        "ids": ["x:rope:a"]
+      },
+      {
+        "kind": "group",
+        "type": "rope",
+        "group": "long",
+        "ids": ["x:rope:b"]
+      }
+    ]
+  },
+  {
+    "name": "several types in the order of the list",
+    "types": ["sail", "rope"],
+    "views": {
+      "rope": {
+        "groups": [
+          {
+            "id": "short",
+            "label": {
+              "en": "Short"
+            },
+            "tags": ["short"]
+          },
+          {
+            "id": "long",
+            "label": {
+              "en": "Long"
+            },
+            "anyTags": ["long", "coiled"]
+          }
+        ]
+      },
+      "sail": {
+        "groups": [
+          {
+            "id": "square",
+            "label": {
+              "en": "Square"
+            },
+            "tags": ["square"]
+          }
+        ]
+      }
+    },
+    "entries": [
+      {
+        "id": "x:rope:a",
+        "type": "rope",
+        "name": "anchor",
+        "tags": ["short"]
+      },
+      {
+        "id": "x:sail:c",
+        "type": "sail",
+        "name": "canvas",
+        "tags": ["square"]
+      }
+    ],
+    "sections": [
+      {
+        "kind": "group",
+        "type": "sail",
+        "group": "square",
+        "ids": ["x:sail:c"]
+      },
+      {
+        "kind": "group",
+        "type": "rope",
+        "group": "short",
+        "ids": ["x:rope:a"]
+      }
+    ]
+  },
+  {
+    "name": "a type without groups is a section of its own",
+    "types": ["rope", "oar"],
+    "views": {
+      "rope": {
+        "groups": [
+          {
+            "id": "short",
+            "label": {
+              "en": "Short"
+            },
+            "tags": ["short"]
+          },
+          {
+            "id": "long",
+            "label": {
+              "en": "Long"
+            },
+            "anyTags": ["long", "coiled"]
+          }
+        ]
+      }
+    },
+    "entries": [
+      {
+        "id": "x:oar:o",
+        "type": "oar",
+        "name": "oar"
+      },
+      {
+        "id": "x:oar:p",
+        "type": "oar",
+        "name": "paddle"
+      },
+      {
+        "id": "x:rope:a",
+        "type": "rope",
+        "name": "anchor",
+        "tags": ["short"]
+      }
+    ],
+    "sections": [
+      {
+        "kind": "group",
+        "type": "rope",
+        "group": "short",
+        "ids": ["x:rope:a"]
+      },
+      {
+        "kind": "type",
+        "type": "oar",
+        "ids": ["x:oar:o", "x:oar:p"]
+      }
+    ]
+  },
+  {
+    "name": "entries of no group come last, there by type",
+    "types": ["rope", "oar", "sail"],
+    "views": {
+      "rope": {
+        "groups": [
+          {
+            "id": "short",
+            "label": {
+              "en": "Short"
+            },
+            "tags": ["short"]
+          },
+          {
+            "id": "long",
+            "label": {
+              "en": "Long"
+            },
+            "anyTags": ["long", "coiled"]
+          }
+        ]
+      },
+      "sail": {
+        "groups": [
+          {
+            "id": "square",
+            "label": {
+              "en": "Square"
+            },
+            "tags": ["square"]
+          }
+        ]
+      }
+    },
+    "entries": [
+      {
+        "id": "x:sail:z",
+        "type": "sail",
+        "name": "awning"
+      },
+      {
+        "id": "x:rope:y",
+        "type": "rope",
+        "name": "yarn",
+        "tags": ["odd"]
+      },
+      {
+        "id": "x:rope:x",
+        "type": "rope",
+        "name": "twine"
+      },
+      {
+        "id": "x:oar:o",
+        "type": "oar",
+        "name": "oar"
+      },
+      {
+        "id": "x:rope:a",
+        "type": "rope",
+        "name": "anchor",
+        "tags": ["short"]
+      }
+    ],
+    "sections": [
+      {
+        "kind": "group",
+        "type": "rope",
+        "group": "short",
+        "ids": ["x:rope:a"]
+      },
+      {
+        "kind": "type",
+        "type": "oar",
+        "ids": ["x:oar:o"]
+      },
+      {
+        "kind": "other",
+        "ids": ["x:rope:x", "x:rope:y", "x:sail:z"]
+      }
+    ]
+  },
+  {
+    "name": "one sort path orders inside a group",
+    "types": ["rope"],
+    "views": {
+      "rope": {
+        "groups": [
+          {
+            "id": "short",
+            "label": {
+              "en": "Short"
+            },
+            "tags": ["short"]
+          },
+          {
+            "id": "long",
+            "label": {
+              "en": "Long"
+            },
+            "anyTags": ["long", "coiled"]
+          }
+        ],
+        "sort": ["length"]
+      }
+    },
+    "entries": [
+      {
+        "id": "x:rope:a",
+        "type": "rope",
+        "name": "anchor",
+        "tags": ["short"],
+        "data": {
+          "length": 9
+        }
+      },
+      {
+        "id": "x:rope:b",
+        "type": "rope",
+        "name": "bowline",
+        "tags": ["short"],
+        "data": {
+          "length": 2
+        }
+      },
+      {
+        "id": "x:rope:c",
+        "type": "rope",
+        "name": "cable",
+        "tags": ["long"],
+        "data": {
+          "length": 1
+        }
+      }
+    ],
+    "sections": [
+      {
+        "kind": "group",
+        "type": "rope",
+        "group": "short",
+        "ids": ["x:rope:b", "x:rope:a"]
+      },
+      {
+        "kind": "group",
+        "type": "rope",
+        "group": "long",
+        "ids": ["x:rope:c"]
+      }
+    ]
+  },
+  {
+    "name": "the second sort path decides a tie of the first",
+    "types": ["rope"],
+    "views": {
+      "rope": {
+        "sort": ["weight", "length"]
+      }
+    },
+    "entries": [
+      {
+        "id": "x:rope:a",
+        "type": "rope",
+        "name": "anchor",
+        "data": {
+          "weight": 1,
+          "length": 5
+        }
+      },
+      {
+        "id": "x:rope:b",
+        "type": "rope",
+        "name": "bowline",
+        "data": {
+          "weight": 1,
+          "length": 3
+        }
+      },
+      {
+        "id": "x:rope:c",
+        "type": "rope",
+        "name": "cable",
+        "data": {
+          "weight": 0.5,
+          "length": 8
+        }
+      }
+    ],
+    "sections": [
+      {
+        "kind": "all",
+        "ids": ["x:rope:c", "x:rope:b", "x:rope:a"]
+      }
+    ]
+  },
+  {
+    "name": "missing values and values that are no number come last",
+    "types": ["rope"],
+    "views": {
+      "rope": {
+        "sort": ["length"]
+      }
+    },
+    "entries": [
+      {
+        "id": "x:rope:a",
+        "type": "rope",
+        "name": "anchor"
+      },
+      {
+        "id": "x:rope:b",
+        "type": "rope",
+        "name": "bowline",
+        "data": {
+          "length": "1"
+        }
+      },
+      {
+        "id": "x:rope:c",
+        "type": "rope",
+        "name": "cable",
+        "data": {
+          "length": null
+        }
+      },
+      {
+        "id": "x:rope:d",
+        "type": "rope",
+        "name": "drogue",
+        "data": {}
+      },
+      {
+        "id": "x:rope:e",
+        "type": "rope",
+        "name": "eye",
+        "data": {
+          "length": 7
+        }
+      },
+      {
+        "id": "x:rope:f",
+        "type": "rope",
+        "name": "fender",
+        "data": {
+          "length": -1
+        }
+      }
+    ],
+    "sections": [
+      {
+        "kind": "all",
+        "ids": ["x:rope:f", "x:rope:e", "x:rope:a", "x:rope:b", "x:rope:c", "x:rope:d"]
+      }
+    ]
+  },
+  {
+    "name": "a nested sort path",
+    "types": ["rope"],
+    "views": {
+      "rope": {
+        "sort": ["price.amount"]
+      }
+    },
+    "entries": [
+      {
+        "id": "x:rope:a",
+        "type": "rope",
+        "name": "anchor",
+        "data": {
+          "price": {
+            "amount": 8
+          }
+        }
+      },
+      {
+        "id": "x:rope:b",
+        "type": "rope",
+        "name": "bowline",
+        "data": {
+          "price": 3
+        }
+      },
+      {
+        "id": "x:rope:c",
+        "type": "rope",
+        "name": "cable",
+        "data": {
+          "price": {
+            "amount": 2
+          }
+        }
+      }
+    ],
+    "sections": [
+      {
+        "kind": "all",
+        "ids": ["x:rope:c", "x:rope:a", "x:rope:b"]
+      }
+    ]
+  },
+  {
+    "name": "a tie of the numbers goes by name",
+    "types": ["rope"],
+    "views": {
+      "rope": {
+        "sort": ["length"]
+      }
+    },
+    "entries": [
+      {
+        "id": "x:rope:a",
+        "type": "rope",
+        "name": "cable",
+        "data": {
+          "length": 2
+        }
+      },
+      {
+        "id": "x:rope:b",
+        "type": "rope",
+        "name": "anchor",
+        "data": {
+          "length": 2
+        }
+      },
+      {
+        "id": "x:rope:c",
+        "type": "rope",
+        "name": "bowline",
+        "data": {
+          "length": 2
+        }
+      }
+    ],
+    "sections": [
+      {
+        "kind": "all",
+        "ids": ["x:rope:b", "x:rope:c", "x:rope:a"]
+      }
+    ]
+  },
+  {
+    "name": "the same name and numbers go by id",
+    "types": ["rope"],
+    "views": {
+      "rope": {
+        "groups": [
+          {
+            "id": "short",
+            "label": {
+              "en": "Short"
+            },
+            "tags": ["short"]
+          },
+          {
+            "id": "long",
+            "label": {
+              "en": "Long"
+            },
+            "anyTags": ["long", "coiled"]
+          }
+        ]
+      }
+    },
+    "entries": [
+      {
+        "id": "x:rope:b",
+        "type": "rope",
+        "name": "anchor",
+        "tags": ["short"]
+      },
+      {
+        "id": "x:rope:a",
+        "type": "rope",
+        "name": "anchor",
+        "tags": ["short"]
+      }
+    ],
+    "sections": [
+      {
+        "kind": "group",
+        "type": "rope",
+        "group": "short",
+        "ids": ["x:rope:a", "x:rope:b"]
+      }
+    ]
+  },
+  {
+    "name": "no types are alphabetical",
+    "views": {
+      "rope": {
+        "groups": [
+          {
+            "id": "short",
+            "label": {
+              "en": "Short"
+            },
+            "tags": ["short"]
+          },
+          {
+            "id": "long",
+            "label": {
+              "en": "Long"
+            },
+            "anyTags": ["long", "coiled"]
+          }
+        ],
+        "sort": ["length"]
+      }
+    },
+    "entries": [
+      {
+        "id": "x:rope:a",
+        "type": "rope",
+        "name": "cable",
+        "tags": ["short"],
+        "data": {
+          "length": 1
+        }
+      },
+      {
+        "id": "x:rope:b",
+        "type": "rope",
+        "name": "anchor",
+        "tags": ["long"],
+        "data": {
+          "length": 2
+        }
+      }
+    ],
+    "sections": [
+      {
+        "kind": "all",
+        "ids": ["x:rope:b", "x:rope:a"]
+      }
+    ]
+  },
+  {
+    "name": "types without groups and sort are alphabetical across types",
+    "types": ["rope", "oar"],
+    "views": {
+      "rope": {}
+    },
+    "entries": [
+      {
+        "id": "x:oar:o",
+        "type": "oar",
+        "name": "oar"
+      },
+      {
+        "id": "x:rope:a",
+        "type": "rope",
+        "name": "anchor"
+      },
+      {
+        "id": "x:rope:y",
+        "type": "rope",
+        "name": "yarn"
+      }
+    ],
+    "sections": [
+      {
+        "kind": "all",
+        "ids": ["x:rope:a", "x:oar:o", "x:rope:y"]
+      }
+    ]
+  },
+  {
+    "name": "sort without groups keeps the types apart",
+    "types": ["rope", "oar"],
+    "views": {
+      "rope": {
+        "sort": ["length"]
+      }
+    },
+    "entries": [
+      {
+        "id": "x:oar:o",
+        "type": "oar",
+        "name": "awning"
+      },
+      {
+        "id": "x:rope:a",
+        "type": "rope",
+        "name": "anchor",
+        "data": {
+          "length": 4
+        }
+      },
+      {
+        "id": "x:rope:b",
+        "type": "rope",
+        "name": "bowline",
+        "data": {
+          "length": 1
+        }
+      }
+    ],
+    "sections": [
+      {
+        "kind": "type",
+        "type": "rope",
+        "ids": ["x:rope:b", "x:rope:a"]
+      },
+      {
+        "kind": "type",
+        "type": "oar",
+        "ids": ["x:oar:o"]
+      }
+    ]
+  },
+  {
+    "name": "only entries of no group have no heading",
+    "types": ["rope"],
+    "views": {
+      "rope": {
+        "groups": [
+          {
+            "id": "short",
+            "label": {
+              "en": "Short"
+            },
+            "tags": ["short"]
+          },
+          {
+            "id": "long",
+            "label": {
+              "en": "Long"
+            },
+            "anyTags": ["long", "coiled"]
+          }
+        ]
+      }
+    },
+    "entries": [
+      {
+        "id": "x:rope:b",
+        "type": "rope",
+        "name": "bowline"
+      },
+      {
+        "id": "x:rope:a",
+        "type": "rope",
+        "name": "anchor",
+        "tags": ["odd"]
+      }
+    ],
+    "sections": [
+      {
+        "kind": "all",
+        "ids": ["x:rope:a", "x:rope:b"]
+      }
+    ]
+  },
+  {
+    "name": "a single group keeps its heading",
+    "types": ["rope"],
+    "views": {
+      "rope": {
+        "groups": [
+          {
+            "id": "short",
+            "label": {
+              "en": "Short"
+            },
+            "tags": ["short"]
+          },
+          {
+            "id": "long",
+            "label": {
+              "en": "Long"
+            },
+            "anyTags": ["long", "coiled"]
+          }
+        ]
+      }
+    },
+    "entries": [
+      {
+        "id": "x:rope:a",
+        "type": "rope",
+        "name": "anchor",
+        "tags": ["short"]
+      }
+    ],
+    "sections": [
+      {
+        "kind": "group",
+        "type": "rope",
+        "group": "short",
+        "ids": ["x:rope:a"]
+      }
+    ]
+  },
+  {
+    "name": "no entries have no sections",
+    "types": ["rope"],
+    "views": {
+      "rope": {
+        "groups": [
+          {
+            "id": "short",
+            "label": {
+              "en": "Short"
+            },
+            "tags": ["short"]
+          },
+          {
+            "id": "long",
+            "label": {
+              "en": "Long"
+            },
+            "anyTags": ["long", "coiled"]
+          }
+        ]
+      }
+    },
+    "entries": [],
+    "sections": []
+  }
+]

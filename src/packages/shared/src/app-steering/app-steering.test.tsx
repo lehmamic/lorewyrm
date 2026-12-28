@@ -152,6 +152,7 @@ describe('commands for the agent', () => {
         "campaign.sessions",
         "campaign.settings",
         "campaign.statblocks",
+        "campaign.story",
         "campaign.switch",
         "campaignArticle.open",
         "character.create",

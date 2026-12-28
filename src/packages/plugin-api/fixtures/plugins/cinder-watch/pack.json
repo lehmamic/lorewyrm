@@ -349,6 +349,7 @@
     {
       "id": "cinder-watch:tool:fire-hook",
       "type": "tool",
+      "tags": ["hand"],
       "name": {
         "en": "Fire hook",
         "de": "Feuerhaken"
@@ -362,6 +363,7 @@
         "de": "Reisst brennende Balken aus sicherem Abstand herunter."
       },
       "data": {
+        "heft": 5,
         "kind": "strike",
         "die": "1d8",
         "damageType": "pierce",
@@ -382,6 +384,7 @@
     {
       "id": "cinder-watch:tool:sling",
       "type": "tool",
+      "tags": ["throwing"],
       "name": {
         "en": "Ember sling",
         "de": "Glutschleuder"
@@ -395,6 +398,7 @@
         "de": "Schleudert glühende Steine weit."
       },
       "data": {
+        "heft": 1,
         "kind": "throw",
         "die": "1d4",
         "damageType": "bruise",
@@ -409,6 +413,7 @@
     {
       "id": "cinder-watch:tool:hatchet",
       "type": "tool",
+      "tags": ["hand"],
       "name": {
         "en": "Roof hatchet",
         "de": "Dachbeil"
@@ -418,6 +423,7 @@
         "de": "Kurz und schwer, gemacht um ein Schindeldach zu öffnen."
       },
       "data": {
+        "heft": 2,
         "kind": "strike",
         "die": "1d6",
         "damageType": "cut",
@@ -449,6 +455,7 @@
         "de": "Zerplatzt zu beissendem Rauch. Alle in der Nähe husten."
       },
       "data": {
+        "heft": 3,
         "kind": "pot",
         "die": "2d4",
         "damageType": "burn",
@@ -473,8 +480,9 @@
         "en": "Cuts a beam before the fire can follow it.",
         "de": "Trennt einen Balken, bevor ihm das Feuer folgen kann."
       },
-      "tags": ["common"],
+      "tags": ["hand", "common"],
       "data": {
+        "heft": 6,
         "kind": "strike",
         "die": "1d10",
         "damageType": "cut",
@@ -499,8 +507,9 @@
         "en": "A relic of the first watch, still black from the great fire.",
         "de": "Ein Erbstück der ersten Wacht, noch schwarz vom grossen Brand."
       },
-      "tags": ["heirloom"],
+      "tags": ["hand", "heirloom"],
       "data": {
+        "heft": 4,
         "kind": "strike",
         "die": "1d12",
         "damageType": "burn",
@@ -527,6 +536,7 @@
       },
       "tags": ["heirloom"],
       "data": {
+        "heft": 2,
         "kind": "pot",
         "die": "1d6",
         "damageType": "burn",
@@ -952,7 +962,16 @@
     }
   ],
   "entryViews": {
+    "tool": {
+      "groups": [
+        { "id": "throwing", "label": { "en": "Throwing tools", "de": "Wurfgerät" }, "tags": ["throwing"] },
+        { "id": "hand", "label": { "en": "Hand tools", "de": "Handgerät" }, "tags": ["hand"] }
+      ],
+      "facts": [{ "id": "heft", "label": { "en": "Heft", "de": "Wucht" }, "path": "heft" }],
+      "sort": ["heft"]
+    },
     "wear": {
+      "sort": ["cover"],
       "groups": [
         {
           "id": "coat",
@@ -1035,6 +1054,7 @@
       ]
     },
     "gear": {
+      "sort": ["weight"],
       "groups": [
         {
           "id": "signal",

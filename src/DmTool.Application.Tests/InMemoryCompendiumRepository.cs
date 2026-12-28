@@ -1,4 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Compendium;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
 using DmTool.Domain.RuleSystems;
@@ -45,6 +46,13 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
             .ThenBy(entry => entry.Id.Value, StringComparer.Ordinal)
             .Select(entry => _entries[entry.Id])
             .ToArray();
+
+        if (search.Order is { } order)
+        {
+            var listed = matches.Select(entry => entry.Read(search.Access)).Select(entry => new ListedEntry(
+                entry.Id.Value, entry.Id.Type, entry.Tags, entry.Rules.Data, entry.Name.Resolve(search.Locale, entry.OriginalLanguage).Text.ToLowerInvariant()));
+            matches = [.. order.Sort(search.Types, listed).Select(id => _entries[CompendiumEntryId.From(id)])];
+        }
 
         return Task.FromResult(new CompendiumPage([.. matches.Skip(search.Skip).Take(search.Take)], matches.Length));
     }

@@ -112,7 +112,8 @@ export function OptionPicker({
     !closesOnPick && isLong && isComplete && picked.every((id) => options.some((option) => option.id === id));
   const isCollapsed = isCollapsible && !isReopened;
   const term = isCollapsed || !isLong ? '' : search.trim().toLowerCase();
-  const matches = (option: StepOption) => `${option.label} ${option.facts ?? ''}`.toLowerCase().includes(term);
+  const matches = (option: StepOption) =>
+    `${option.label} ${option.facts ?? ''} ${option.group?.label ?? ''}`.toLowerCase().includes(term);
   const isShown = (option: StepOption) => (isCollapsed ? picked.includes(option.id) : matches(option));
   const offered = options.filter(({ status }) => status.kind !== 'unavailable');
   const closed = options.filter(({ status }) => status.kind === 'unavailable');

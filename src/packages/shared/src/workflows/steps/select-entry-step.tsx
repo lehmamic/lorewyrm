@@ -20,6 +20,7 @@ import { OwnedList } from '../owned-list';
 import { useKeptPicks } from '../step-inputs';
 import { StepLinks } from '../step-links';
 import { toStepOption } from '../to-step-option';
+import { useArrangedOptions, withSectionGroups } from '../use-arranged-options';
 import { useStepRows } from '../use-step-rows';
 import { ChoiceRows } from './choice-rows';
 import { PickerFrame } from './select-entry-step.styled';
@@ -45,9 +46,19 @@ export function SelectEntryStep(props: StepProps) {
   const offer = useMeasuredState(options.offer);
   const picked = character.entries.map(({ id }) => id);
   const kept = useKeptPicks()(null);
-  const items = open
-    .map((found) => toStepOption(found, describe(found.entry.id), imageOf(found.image), localize, measures.text))
-    .map((option) => optionView({ ...option, group: undefined }, { state: offer, picked, replaces: owned, kept }));
+  const arrange = useArrangedOptions(pack);
+  const arranged = arrange(
+    open.map((found) => toStepOption(found, describe(found.entry.id), imageOf(found.image), localize, measures.text)),
+    step.entries?.types,
+    find,
+  );
+  // Without sections of its own this step shows no groups of descriptions.
+  const items = withSectionGroups(
+    arranged.options
+      .map((option) => ({ ...option, group: arranged.groups.size > 0 ? option.group : undefined }))
+      .map((option) => optionView(option, { state: offer, picked, replaces: owned, kept })),
+    arranged.groups,
+  );
   const unlisted = offer?.owned?.filter(({ id }) => !items.some((item) => item.id === id)) ?? [];
 
   const { rows, entryElsewhere } = useStepRows(props, options.choices ?? [], selected ?? null);

@@ -14,6 +14,8 @@ A player builds a D&D character step by step with the free rules. The rule plugi
 - `character-finish` turns the draft into a sheet that is kept.
 - `character-entry-card` explains the name of an entry with a hover card, in the flow and on the sheet of a character without a campaign.
 - `character-entry-details` opens the details with a click on the name, and the flow keeps its input.
+- A choice of entries stands under the groups of the rule system, in its order, with the facts of each entry. The journey is
+  `actions-and-choices`.
 
 ## How to get to it (user POV)
 

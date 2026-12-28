@@ -13,7 +13,8 @@ public sealed class SearchCompendiumQueryHandler(
     EntryReplacementCatalog replacements,
     ICompendiumSourceAccess sourceAccess,
     FacetCatalog facetCatalog,
-    RarityCatalog rarityCatalog)
+    RarityCatalog rarityCatalog,
+    EntryListOrderCatalog listOrders)
     : IQueryHandler<SearchCompendiumQuery, CompendiumPageResponse>
 {
     public async ValueTask<CompendiumPageResponse> Handle(SearchCompendiumQuery query, CancellationToken cancellationToken)
@@ -33,11 +34,13 @@ public sealed class SearchCompendiumQueryHandler(
             access,
             query.Locale,
             cancellationToken);
+        IReadOnlyList<string> types = query.Types ?? [];
+        var order = await listOrders.LoadAsync(systemId, types, query.CampaignId, cancellationToken);
         var page = await compendium.SearchAsync(
             new CompendiumSearch(
                 systemId,
                 access,
-                query.Types ?? [],
+                types,
                 text,
                 offset,
                 limit,
@@ -48,7 +51,8 @@ public sealed class SearchCompendiumQueryHandler(
                 ],
                 query.Locale,
                 query.Tags,
-                query.AnyTags),
+                query.AnyTags,
+                order),
             cancellationToken);
         var rarities = await rarityCatalog.LoadAsync(page.Entries, query.CampaignId, query.Locale, cancellationToken);
 

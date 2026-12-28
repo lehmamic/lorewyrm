@@ -1,6 +1,8 @@
+using DmTool.Application.Authorization;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Worlds;
+using NodaTime;
 using Riok.Mapperly.Abstractions;
 
 namespace DmTool.Application.Articles;
@@ -18,6 +20,8 @@ internal static partial class ArticleMapper
     [MapperIgnoreSource(nameof(Article.Npc))]
     [MapperIgnoreSource(nameof(Article.AssignedNpcs))]
     [MapperIgnoreSource(nameof(Article.CanHoldNpcs))]
+    [MapperIgnoreSource(nameof(Article.Played))]
+    [MapperIgnoreSource(nameof(Article.CanBePlayed))]
     [MapProperty([nameof(Article.Scope), nameof(ArticleScope.WorldId)], nameof(ArticleResponse.WorldId))]
     [MapProperty([nameof(Article.Scope), nameof(ArticleScope.CampaignId)], nameof(ArticleResponse.CampaignId))]
     [MapProperty(nameof(Article.IsPublished), nameof(ArticleResponse.IsReleased))]
@@ -26,7 +30,9 @@ internal static partial class ArticleMapper
         IReadOnlyList<ArticleReferenceResponse> references,
         IReadOnlyList<SceneTransitionResponse> transitions,
         NpcDetailsResponse? npc,
-        bool viewerCanEdit);
+        bool viewerCanEdit,
+        Instant? playedAt,
+        bool? isPlayed);
 
     [MapperIgnoreSource(nameof(Article.Version))]
     [MapperIgnoreSource(nameof(Article.References))]
@@ -43,9 +49,27 @@ internal static partial class ArticleMapper
     [MapperIgnoreSource(nameof(Article.Npc))]
     [MapperIgnoreSource(nameof(Article.AssignedNpcs))]
     [MapperIgnoreSource(nameof(Article.CanHoldNpcs))]
+    [MapperIgnoreSource(nameof(Article.Played))]
+    [MapperIgnoreSource(nameof(Article.CanBePlayed))]
     [MapProperty([nameof(Article.Scope), nameof(ArticleScope.CampaignId)], nameof(ArticleSummaryResponse.CampaignId))]
     [MapProperty(nameof(Article.IsPublished), nameof(ArticleSummaryResponse.IsReleased))]
-    public static partial ArticleSummaryResponse ToSummary(this Article article);
+    private static partial ArticleSummaryResponse ToSummary(Article article, Instant? playedAt, bool? isPlayed);
+
+    // The campaign of the article, or null on the paths for players and readers.
+    public static ArticleSummaryResponse ToSummary(this Article article, IAuthorizationPolicy policy, Campaign? campaign)
+    {
+        var (playedAt, isPlayed) = article.RevealPlayed(policy, campaign);
+        return ToSummary(article, playedAt, isPlayed);
+    }
+
+    public static (Instant? PlayedAt, bool? IsPlayed) RevealPlayed(
+        this Article article, IAuthorizationPolicy policy, Campaign? campaign) =>
+        article.CanBePlayed
+        && campaign is not null
+        && campaign.Id == article.Scope.CampaignId
+        && policy.Reveal(article.Played, campaign.Members) is { } mark
+            ? (mark.PlayedAt, mark.IsPlayed)
+            : (null, null);
 
     public static NpcStatblockResponse ToResponse(this NpcStatblock statblock) =>
         new(statblock.EntryId?.Value, statblock.StatblockId?.Value, statblock.CharacterId?.Value);

@@ -157,7 +157,12 @@ export function SessionDetail({
       {viewerCanEdit ? (
         <DetailColumns>
           <DetailPreparation>
-            <SessionScenes session={session} scenes={scenes} />
+            {/* The start scene of a played session can carry its mark. */}
+            <SessionScenes
+              session={session}
+              scenes={scenes}
+              onSaved={status === SessionStatus.Played ? onChanged : undefined}
+            />
             <LinkedEncounters
               campaignId={session.campaign.campaignId}
               target={{ kind: EncounterLinkKind.Session, id }}

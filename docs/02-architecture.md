@@ -187,7 +187,8 @@ tolerate both.
 
 1. *Expand:* add the new shape. The code reads both shapes and writes the new one.
 2. *Migrate:* an idempotent `ICollectionMigration` rewrites existing documents. All of them run at every start of the server, because an
-   old pod can still write the old shape during a rollout.
+   old pod can still write the old shape during a rollout. One that must not repeat, because it would overwrite what a person changed since,
+   records in `finishedMigrations` that it ran.
 3. *Contract:* remove the old shape in a later release, when no pod and no document needs it.
 
 **API (GraphQL and MCP): additive only**

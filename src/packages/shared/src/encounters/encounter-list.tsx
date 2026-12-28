@@ -1,15 +1,18 @@
 import { useLingui } from '@lingui/react/macro';
-import { CalendarDays, Check, Clapperboard } from 'lucide-react';
+import { CalendarDays, Clapperboard } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Button, ControlSize, Select, StatusDot, Switch, Text, TextColor, Tooltip } from '@lorewyrm/design-system';
+import { Button, ControlSize, Select, StatusDot, Text, TextColor, Tooltip } from '@lorewyrm/design-system';
 
 import { useLocale } from '../i18n/locale-provider';
 import { ListControls, ListGroups, ListNoMatch } from '../lists/list-controls.styled';
 import { ListGroup } from '../lists/list-group';
 import { groupByTarget, knownFilter, matchesFilter, targetsOf } from '../lists/list-target';
 import { ListTargetFilter } from '../lists/list-target-filter';
+import { HidePlayedSwitch } from '../played/hide-played-switch';
+import { PlayedFilter } from '../played/played-filter';
+import { PlayedMark } from '../played/played-mark';
 import { campaignArticlesPath, campaignEncountersPath, campaignSessionsPath } from '../routing/app-path';
 import { urlSearchOf, useUrlState } from '../routing/url-state';
 import type {
@@ -23,10 +26,9 @@ import {
   EncounterLinkMeta,
   EncounterLinkText,
   EncounterLinkTitle,
-  EncounterPlayed,
   EncounterTargets,
 } from './encounter-list.styled';
-import { EncounterGrouping, encounterListSchema, PlayedFilter } from './encounter-list-schema';
+import { EncounterGrouping, encounterListSchema } from './encounter-list-schema';
 import { byTitle } from './encounter-order';
 import { ratingTone } from './encounter-rating';
 import { useEncounterRatingLabels } from './use-encounter-rating-labels';
@@ -109,12 +111,7 @@ export function EncounterList({ campaignId, encounters: encountersRef, activeId 
                 <EncounterLinkText>
                   <EncounterLinkTitle>{title}</EncounterLinkTitle>
                   <EncounterLinkMeta>{summary(rating)}</EncounterLinkMeta>
-                  {isPlayed && (
-                    <EncounterPlayed>
-                      <Check aria-hidden />
-                      {t`Played`}
-                    </EncounterPlayed>
-                  )}
+                  {isPlayed && <PlayedMark />}
                 </EncounterLinkText>
               </EncounterLink>
             </Tooltip>
@@ -175,11 +172,9 @@ export function EncounterList({ campaignId, encounters: encountersRef, activeId 
           value={state.grouping}
           onValueChange={(next) => change({ grouping: next as EncounterGrouping })}
         />
-        <Switch
-          size={ControlSize.Small}
-          label={t`Hide played`}
-          checked={hidesPlayed}
-          onCheckedChange={(checked) => change({ played: checked ? PlayedFilter.Hide : PlayedFilter.Show })}
+        <HidePlayedSwitch
+          hidesPlayed={hidesPlayed}
+          onChange={(hides) => change({ played: hides ? PlayedFilter.Hide : PlayedFilter.Show })}
         />
       </ListControls>
       {visible.length === 0 && (

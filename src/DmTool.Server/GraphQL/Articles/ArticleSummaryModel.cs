@@ -1,5 +1,6 @@
 using DmTool.Application.Articles;
 using DmTool.Domain.Articles;
+using NodaTime;
 
 namespace DmTool.Server.GraphQL.Articles;
 
@@ -14,7 +15,9 @@ public sealed record ArticleSummaryModel(
     ArticleStatusModel Status,
     string? Summary,
     string? SourceKey,
-    [property: GraphQLDeprecated("Use status, PUBLISHED means the players can read it.")] bool IsReleased)
+    [property: GraphQLDeprecated("Use status, PUBLISHED means the players can read it.")] bool IsReleased,
+    [property: GraphQLDescription(PlayedDescriptions.PlayedAt)] Instant? PlayedAt,
+    [property: GraphQLDescription(PlayedDescriptions.IsPlayed)] bool? IsPlayed)
 {
     public static ArticleSummaryModel From(ArticleSummaryResponse article) =>
         new(
@@ -27,5 +30,7 @@ public sealed record ArticleSummaryModel(
             ArticleStatusModels.From(article.Status),
             article.Summary,
             article.SourceKey,
-            article.IsReleased);
+            article.IsReleased,
+            article.PlayedAt,
+            article.IsPlayed);
 }

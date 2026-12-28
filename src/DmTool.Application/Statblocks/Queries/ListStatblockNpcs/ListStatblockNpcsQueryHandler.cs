@@ -24,6 +24,6 @@ public sealed class ListStatblockNpcsQueryHandler(
         return (await articles.ListByScopeAsync(
                 ArticleScope.OfCampaign(campaign.WorldId, campaign.Id), cancellationToken))
             .Where(article => article.IsNpc && article.Npc?.Statblock?.Value.StatblockId == statblock.Id)
-            .ToSummaries();
+            .ToSummaries(policy, campaign);
     }
 }

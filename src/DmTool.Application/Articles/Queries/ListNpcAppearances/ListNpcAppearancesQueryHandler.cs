@@ -39,7 +39,7 @@ public sealed class ListNpcAppearancesQueryHandler(
                               || holders.Contains(article.Id)
                               || scenes.Contains(article.Id)
                               || mentions.IsIn(article))
-            .ToSummaries();
+            .ToSummaries(policy, grant.Campaign);
 
         return new NpcAppearancesResponse(
             found,

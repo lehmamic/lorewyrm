@@ -1,5 +1,14 @@
 import { ChevronRight, GripVertical } from 'lucide-react';
-import { type DragEvent, type KeyboardEvent, type MouseEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  type DragEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { VisuallyHidden } from '../core/visually-hidden';
 import {
@@ -100,6 +109,7 @@ export function Tree({
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const items = useRef(new Map<string, HTMLLIElement>());
+  const descriptionPrefix = useId();
   const pendingFocus = useRef<string | null>(null);
 
   const placements = useMemo(() => place(nodes), [nodes]);
@@ -279,6 +289,7 @@ export function Tree({
       const hasChildren = Boolean(node.children?.length);
       const isExpanded = hasChildren && expanded.has(node.id);
       const active = node.id === activeId;
+      const trailingId = node.trailing ? `${descriptionPrefix}-${node.id}` : undefined;
 
       return (
         <TreeItemRoot
@@ -295,6 +306,7 @@ export function Tree({
           aria-expanded={hasChildren ? isExpanded : undefined}
           aria-selected={active}
           aria-label={node.label}
+          aria-describedby={trailingId}
           tabIndex={node.id === tabStop ? 0 : -1}
           onFocus={(event) => {
             if (event.target === event.currentTarget) {
@@ -338,7 +350,7 @@ export function Tree({
             </TreeToggle>
             {node.icon && <TreeIcon aria-hidden>{node.icon}</TreeIcon>}
             <TreeLabel>{node.label}</TreeLabel>
-            {node.trailing !== undefined && <TreeTrailing>{node.trailing}</TreeTrailing>}
+            {node.trailing !== undefined && <TreeTrailing id={trailingId}>{node.trailing}</TreeTrailing>}
             {sortable && (
               <TreeHandle aria-hidden data-tree-handle>
                 <GripVertical />

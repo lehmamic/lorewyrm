@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 
 import { Spinner } from '@lorewyrm/design-system';
-import type { CharacterDraft } from '@lorewyrm/plugin-api';
+import { type CharacterDraft, shopAccount } from '@lorewyrm/plugin-api';
 
 import { featuresOfOfferedChoices, useEntryOrigins } from '../../character-sheet/features/use-entry-origin';
 import { usedEntries } from '../../character-sheet/sheet-content';
@@ -16,6 +16,8 @@ import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { startingMoney } from '../equipment-blocks';
 import { characterForWorkflow } from '../local/character-state';
+import { moneyText } from '../shop/shop-text';
+import { useSoldFind } from '../shop/use-sold-find';
 import { KeyValues } from '../summary/key-values';
 import { newSince, received } from '../summary/received';
 import { ReceivedSection } from '../summary/received-section';
@@ -29,6 +31,7 @@ export function ReviewStep(props: StepProps) {
   const localize = useLocalize();
   const measures = useMeasures();
   const find = useFindEntry(pack);
+  const findSold = useSoldFind(pack);
   const findAddition = useFindAddition();
   const { character } = state;
   const additionOriginOf = (id: string) => findAddition(id)?.origin;
@@ -55,12 +58,18 @@ export function ReviewStep(props: StepProps) {
   const isNew = ({ key }: OfferedChoice) =>
     String(character.choices[key]?.options) !== String(startChoices[key]?.options);
   const money = startingMoney(offered.filter(isNew), character.choices);
+  const shop = shownSteps.map((shown) => optionsByStep?.[shown.id]?.options.shop).find(Boolean);
+  const account = shop && shopAccount(shop, character, findSold);
+  const moneyLeft =
+    shop && account && (account.budget > 0 || account.spent > 0)
+      ? { amount: moneyText(shop, Math.abs(account.left), localize), isShort: account.left < 0 }
+      : null;
   const receivedIds = new Set(groups.flatMap(({ items }) => items.flatMap(({ entryId }) => entryId ?? [])));
 
   return (
     <>
       {step.values && <KeyValues keys={step.values} character={character} pack={pack} sheet={sheet} />}
-      <ReceivedSection groups={groups} money={money} pack={pack} find={find} />
+      <ReceivedSection groups={groups} money={money} moneyLeft={moneyLeft} pack={pack} find={find} />
       {optionsByStep ? (
         shownSteps.map((shown) => (
           <StepSummary

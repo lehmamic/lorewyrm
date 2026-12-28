@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { ownedSource, purchasedRole } from '@lorewyrm/plugin-api';
+
 import { groupedEntries, originsOf, otherGroupId, resourceKeysOf } from './feature-groups';
 
 const groups = [
@@ -82,6 +84,13 @@ describe('The origins of an entry', () => {
       entry('x:class:a'),
       entry('x:feat:b'),
     ]);
+  });
+
+  it('names what was bought as bought, beside whoever else gave it', () => {
+    const purchase = { from: ownedSource, root: 'x:tool:picks', role: purchasedRole, step: undefined };
+
+    expect(originsFrom([purchase])).toEqual([{ kind: 'bought' }]);
+    expect(originsFrom([from('x:class:b'), purchase])).toEqual([entry('x:class:b'), { kind: 'bought' }]);
   });
 
   it('counts only the sources whose role the field shows', () => {

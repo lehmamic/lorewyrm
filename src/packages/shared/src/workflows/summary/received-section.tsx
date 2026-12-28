@@ -1,7 +1,14 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Fragment, useId } from 'react';
 
-import { DescriptionDetails, DescriptionItem, DescriptionTerm, Heading, HeadingSize } from '@lorewyrm/design-system';
+import {
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionTerm,
+  Heading,
+  HeadingSize,
+  Text,
+} from '@lorewyrm/design-system';
 import type { FindEntry, PluginPack } from '@lorewyrm/plugin-api';
 
 import { EntryName } from '../../links/entry-name';
@@ -14,6 +21,8 @@ import { SummaryLines, SummarySection } from './step-summary.styled';
 type ReceivedSectionProps = {
   groups: readonly ReceivedGroup[];
   money: readonly StartingMoney[];
+  // What the shop leaves of the money, none where there is no shop.
+  moneyLeft: { amount: string; isShort: boolean } | null;
   pack: PluginPack;
   find: FindEntry;
 };
@@ -45,11 +54,16 @@ function Item({ item: { entryId, name, quantity, origins } }: { item: ReceivedIt
   );
 }
 
-export function ReceivedSection({ groups, money, pack, find }: ReceivedSectionProps) {
+function MoneyLeft({ amount, isShort }: { amount: string; isShort: boolean }) {
+  const { t } = useLingui();
+  return <Text>{isShort ? t`Money missing: ${amount}` : t`Money left: ${amount}`}</Text>;
+}
+
+export function ReceivedSection({ groups, money, moneyLeft, pack, find }: ReceivedSectionProps) {
   const { t } = useLingui();
   const headingId = useId();
 
-  if (groups.length === 0 && money.length === 0) {
+  if (groups.length === 0 && money.length === 0 && !moneyLeft) {
     return null;
   }
   return (
@@ -58,6 +72,7 @@ export function ReceivedSection({ groups, money, pack, find }: ReceivedSectionPr
         {t`What you receive`}
       </Heading>
       <StartingMoneyLines money={money} pack={pack} find={find} />
+      {moneyLeft && <MoneyLeft {...moneyLeft} />}
       {groups.length > 0 && (
         <SummaryLines>
           {groups.map(({ id, label, fieldLabel, items }) => (

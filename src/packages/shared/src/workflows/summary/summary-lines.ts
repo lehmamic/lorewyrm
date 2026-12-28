@@ -1,4 +1,12 @@
-import type { CharacterDraft, FindEntry, PluginPack, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
+import {
+  type CharacterDraft,
+  type FindEntry,
+  type PluginPack,
+  type Shop,
+  shopOffers,
+  type Workflow,
+  type WorkflowStep,
+} from '@lorewyrm/plugin-api';
 
 import { choicesOfOfferedStep } from '../../features/offered-choices';
 import { entryPart, joinParts, type TextPart, textPart } from '../../links/text-part';
@@ -10,6 +18,8 @@ import { fixedGrants, fixedOwned, type ShownOwnedOption } from '../fixed-owned';
 import { grantedIds } from '../option-contents';
 import { originOfChoice } from '../origin-of-choice';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
+import { purchasesOf } from '../shop/purchases';
+import { offerName } from '../shop/shop-text';
 import type { StepOptionsState } from '../use-step-options';
 import { selectionParts } from './selection-text';
 import type { OptionsByStep } from './use-options-by-step';
@@ -129,6 +139,18 @@ export function fieldLines(step: WorkflowStep, { character, localize, measures }
 
 export function ownedNames(step: WorkflowStep, { character, find, localize }: SummaryContext): TextPart[] {
   return joinParts(ownedIdsOfStep(step.entries, character, find).map((id) => [entryPart(id, find, localize)]));
+}
+
+export function boughtNames({ character, find, localize }: SummaryContext, shop: Shop | undefined): TextPart[] {
+  return joinParts(
+    purchasesOf(character).map(({ id, bundle, quantity = 1 }) => {
+      const entry = find(id);
+      const offer = entry && shop ? shopOffers(shop, entry).find((one) => one.bundle === bundle) : undefined;
+      const [name, amount] = [entryPart(id, find, localize), ` ×${quantity}`];
+      const suffix = offerName('', { bundle, label: offer?.label }, localize);
+      return [name, textPart(`${suffix}${amount}`)];
+    }),
+  );
 }
 
 export function summaryEntryIds(

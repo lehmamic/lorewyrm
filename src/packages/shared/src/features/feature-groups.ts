@@ -8,7 +8,7 @@ import type {
   SheetField,
   TracedEntry,
 } from '@lorewyrm/plugin-api';
-import { addedSource, ownedSource, traceEntries } from '@lorewyrm/plugin-api';
+import { addedSource, ownedSource, purchasedRole, traceEntries } from '@lorewyrm/plugin-api';
 
 import { ownerOfKey } from './chosen-lists';
 
@@ -46,7 +46,10 @@ export function resourceKeysOf(
 }
 
 export type Origin =
-  { kind: 'entry'; entryId: string; step: ProgressionPoint | null } | { kind: 'added' } | { kind: 'own' };
+  | { kind: 'entry'; entryId: string; step: ProgressionPoint | null }
+  | { kind: 'added' }
+  | { kind: 'bought' }
+  | { kind: 'own' };
 
 export type RoleFilter = Pick<SheetField, 'roles' | 'exceptRoles'>;
 
@@ -65,8 +68,13 @@ export function originsOf(
   const fitting = sources.filter(({ role }) => fitsRoles(role, filter));
   const entries = new Map<string, Origin>();
   let isAdded = false;
+  let isBought = false;
   let isOwn = false;
-  for (const { from, step } of fitting.length > 0 ? fitting : sources) {
+  for (const { from, role, step } of fitting.length > 0 ? fitting : sources) {
+    if (from === ownedSource && role === purchasedRole) {
+      isBought = true;
+      continue;
+    }
     if (from === addedSource) {
       isAdded = true;
       continue;
@@ -79,7 +87,11 @@ export function originsOf(
       entries.set(entryId, { kind: 'entry', entryId, step: step ?? null });
     }
   }
-  const found: Origin[] = [...entries.values(), ...(isAdded ? [{ kind: 'added' } as const] : [])];
+  const found: Origin[] = [
+    ...entries.values(),
+    ...(isAdded ? [{ kind: 'added' } as const] : []),
+    ...(isBought ? [{ kind: 'bought' } as const] : []),
+  ];
   return found.length === 0 && isOwn ? [{ kind: 'own' }] : found;
 }
 

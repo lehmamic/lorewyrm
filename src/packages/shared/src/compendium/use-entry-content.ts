@@ -36,7 +36,7 @@ export function factsBesideRelations<Fact extends { readonly label: string }>(
   facts: readonly Fact[],
   relations: EntryContentSource['relations'] = [],
 ): Fact[] {
-  return facts.filter((fact) => !relations.some(({ label }) => label === fact.label));
+  return facts.filter((fact) => !relations.some(({ facet, label }) => facet && label === fact.label));
 }
 
 function facetFacts({ facets, relations }: EntryContentSource): EntryFact[] {

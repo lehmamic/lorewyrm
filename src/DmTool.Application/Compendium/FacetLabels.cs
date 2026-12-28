@@ -17,6 +17,9 @@ internal sealed class FacetLabels(IReadOnlyList<CatalogFacet> facets, string loc
         return values.Where(value => keys.Contains(value.Key)).Select(value => value.Value);
     }
 
+    public bool NamesEntries(RuleSystemId systemId, string key) =>
+        facets.Any(facet => facet.SystemId == systemId && facet.Key == key && facet.EntryType is not null);
+
     public CatalogFacet? Find(RuleSystemId systemId, string type, string key) =>
         Of(systemId, type).FirstOrDefault(facet => facet.Key == key);
 

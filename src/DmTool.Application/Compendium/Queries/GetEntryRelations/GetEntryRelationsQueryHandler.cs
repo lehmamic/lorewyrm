@@ -26,13 +26,14 @@ public sealed class GetEntryRelationsQueryHandler(
     public async ValueTask<IReadOnlyList<EntryRelationsResponse>> Handle(
         GetEntryRelationsQuery query, CancellationToken cancellationToken)
     {
-        var access = (await sourceAccess.GetAsync(query.CampaignId, query.Scope, cancellationToken)).Preferring(query.PreferredSource);
+        var access = await sourceAccess.GetAsync(query.CampaignId, query.Scope, cancellationToken);
+        var preferring = access.Preferring(query.PreferredSource);
         var ids = CompendiumEntryIds.Parse(query.Ids, GetEntryRelationsQuery.MaxIds);
         var found = await lookup.FindAsync(ids, cancellationToken);
         Subject[] subjects =
         [
             .. ids.Where(found.ContainsKey)
-                .Select(id => new Subject(id, found[id].Read(access)))
+                .Select(id => new Subject(id, found[id].Read(preferring), found[id].IsRemoved))
                 .Where(subject => !subject.Entry.Restricted),
         ];
         if (subjects.Length == 0)
@@ -107,7 +108,7 @@ public sealed class GetEntryRelationsQueryHandler(
             }
 
             var named = subjects
-                .Where(subject => subject.Entry.Type == entryType)
+                .Where(subject => !subject.IsRemoved && subject.Entry.Type == entryType)
                 .Select(subject => (
                     Subject: subject,
                     Values: renamed.ReplacedBy(subject.Entry.Id)
@@ -151,5 +152,5 @@ public sealed class GetEntryRelationsQueryHandler(
         }
     }
 
-    private sealed record Subject(CompendiumEntryId RequestedId, EntryReading Entry);
+    private sealed record Subject(CompendiumEntryId RequestedId, EntryReading Entry, bool IsRemoved);
 }

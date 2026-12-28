@@ -149,9 +149,11 @@ describe('useEntryContent', () => {
   });
 
   it('leaves out a fact with the label of a relationship, also one from the view', async () => {
-    const relations = [{ facet: null, label: 'Reach' }];
+    const factsWith = async (facet: string | null) =>
+      (await contentOf({ view: cardView, data: cardData, relations: [{ facet, label: 'Reach' }] })).facts;
 
-    expect((await contentOf({ view: cardView, data: cardData, relations })).facts).toEqual([]);
+    expect(await factsWith('reach')).toEqual([]);
+    expect(await factsWith(null)).toMatchObject([{ label: 'Reach' }]);
   });
 
   it('leaves out the facet that a relationship shows, whatever the relationship is called', async () => {

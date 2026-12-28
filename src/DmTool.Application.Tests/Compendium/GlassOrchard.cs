@@ -53,6 +53,13 @@ internal sealed class GlassOrchard
     public Task ImportExtrasAsync(params JsonObject[] entries) => ImportAsync(Pack("orchard-extras", "1.0.0", entries));
 
     public static string Pack(string id, string version, IEnumerable<JsonObject> entries, params JsonObject[] facets) =>
+        Pack(id, version, entries, new { id, kind = "srd", name = new { en = "Extras", de = "Extras" }, license = "CC-BY-4.0" }, facets);
+
+    public static string BookPack(string id, params JsonObject[] entries) =>
+        Pack(id, "1.0.0", entries, new { id, kind = "book", name = new { en = id, de = id }, license = "proprietary" }, []);
+
+    private static string Pack(
+        string id, string version, IEnumerable<JsonObject> entries, object source, JsonObject[] facets) =>
         JsonSerializer.Serialize(new
         {
             manifest = new
@@ -64,7 +71,7 @@ internal sealed class GlassOrchard
                 name = new { en = "Extras", de = "Extras" },
                 originalLanguage = "en",
                 languages = new[] { "en", "de" },
-                sources = new[] { new { id, kind = "srd", name = new { en = "Extras", de = "Extras" }, license = "CC-BY-4.0" } },
+                sources = new[] { source },
                 facets,
             },
             entries = entries.Select(entry =>
@@ -95,7 +102,8 @@ internal sealed class GlassOrchard
         return entry;
     }
 
-    public async Task<IReadOnlyList<EntryRelationResponse>> RelationsAsync(string id, string locale = "en")
+    public async Task<IReadOnlyList<EntryRelationResponse>> RelationsAsync(
+        string id, string locale = "en", string? preferredSource = null)
     {
         var handler = new GetEntryRelationsQueryHandler(
             Context.Compendium,
@@ -105,7 +113,7 @@ internal sealed class GlassOrchard
             Context.FacetCatalog,
             Context.Campaigns,
             Context.RulePluginSelection);
-        var responses = await handler.Handle(new GetEntryRelationsQuery([id], locale), Token);
+        var responses = await handler.Handle(new GetEntryRelationsQuery([id], locale, PreferredSource: preferredSource), Token);
 
         return responses.SingleOrDefault()?.Relations ?? [];
     }

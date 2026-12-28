@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Compendium.Queries.GetEntryRelations;
 using DmTool.Domain.Compendium;
@@ -171,16 +172,8 @@ public sealed class EntryRelationTests : IAsyncLifetime
     [Fact]
     public async Task AContentPackWithItsOwnFacetOfEntriesIsRefusedForAValueThatNamesNone()
     {
-        var facet = new System.Text.Json.Nodes.JsonObject
-        {
-            ["type"] = "spell",
-            ["key"] = "patron",
-            ["label"] = new System.Text.Json.Nodes.JsonObject { ["en"] = "Patron", ["de"] = "Gönner" },
-            ["entryType"] = "craft",
-        };
-
         var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(
-            () => _orchard.ImportAsync(Pack("orchard-extras", "1.0.0", [Entry("spell", "pane", new { patron = Espalier })], facet)));
+            () => _orchard.ImportAsync(Pack("orchard-extras", "1.0.0", [Entry("spell", "pane", new { patron = Espalier })], Patron("craft"))));
 
         Assert.Equal(
             ["glass-orchard:spell:pane: data.patron is a facet of entries and must name a craft by its id or slug, or a list of them"],
@@ -206,6 +199,69 @@ public sealed class EntryRelationTests : IAsyncLifetime
         Assert.Equal(1, option.Count);
         Assert.Equal(1, (await _orchard.SearchAsync("spell", "crafts", Current)).TotalCount);
         Assert.Equal(1, (await _orchard.SearchAsync("spell", "crafts", Former)).TotalCount);
+    }
+
+    [Fact]
+    public async Task AFilterByAnEntryOfAClosedBookFindsNothing()
+    {
+        var closed = await _orchard.SearchAsync("spell", "crafts", Lamplighter);
+        _orchard.UnlockTheAlmanac();
+        var open = await _orchard.SearchAsync("spell", "crafts", Lamplighter);
+
+        Assert.Equal((0, 1), (closed.TotalCount, open.TotalCount));
+    }
+
+    [Fact]
+    public async Task ThePreferredBookOfAnEntryDoesNotChangeWhatNamesIt()
+    {
+        await _orchard.ImportAsync(BookPack("early-almanac", Entry("spell", "pane", new { crafts = new[] { "glazier" } })));
+        await _orchard.ImportAsync(BookPack("late-almanac", Entry("spell", "pane", new { crafts = new[] { "beekeeper" } })));
+        _orchard.Context.SourceAccess.Order = ["late-almanac", "early-almanac"];
+
+        var relations = await _orchard.RelationsAsync(Glazier, preferredSource: "early-almanac");
+        var own = await _orchard.RelationsAsync("glass-orchard:spell:pane", preferredSource: "early-almanac");
+
+        Assert.Empty(relations);
+        Assert.Equal(0, (await _orchard.SearchAsync("spell", "crafts", Glazier)).TotalCount);
+        Assert.Equal("Glazier", Assert.Single(own[0].Values).Label);
+    }
+
+    [Fact]
+    public async Task ARemovedEntryDoesNotSayWhatNamesIt()
+    {
+        await _orchard.ImportAsync(Pack("orchard-guild", "1.0.0", [Entry("craft", "cooper"), Entry("craft", "chandler")]));
+        await _orchard.ImportExtrasAsync(Entry("spell", "wick", new { crafts = new[] { "chandler" } }));
+        Assert.Single(await _orchard.RelationsAsync("glass-orchard:craft:chandler"));
+
+        await _orchard.ImportAsync(Pack("orchard-guild", "1.1.0", [Entry("craft", "cooper")]));
+
+        Assert.Empty(await _orchard.RelationsAsync("glass-orchard:craft:chandler"));
+    }
+
+    [Fact]
+    public async Task AFacetNamesEntriesWhenOnePackSaysSo()
+    {
+        await _orchard.ImportAsync(Pack("a-orchard", "1.0.0", [Entry("spell", "wick", new { patron = "cooper" })], Patron(null)));
+        await _orchard.ImportAsync(
+            Pack("b-orchard", "1.0.0", [Entry("spell", "pane", new { patron = "lamplighter" })], Patron("craft")));
+
+        Assert.DoesNotContain(await _orchard.FiltersAsync("spell"), facet => facet.Key == "patron");
+    }
+
+    private static JsonObject Patron(string? entryType)
+    {
+        var facet = new JsonObject
+        {
+            ["type"] = "spell",
+            ["key"] = "patron",
+            ["label"] = new JsonObject { ["en"] = "Patron", ["de"] = "Gönner" },
+        };
+        if (entryType is not null)
+        {
+            facet["entryType"] = entryType;
+        }
+
+        return facet;
     }
 
     private IReadOnlyList<string> CraftsOf(string id) =>

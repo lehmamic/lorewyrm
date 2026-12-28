@@ -25,6 +25,14 @@ public sealed class SearchCompendiumQueryHandler(
 
         var access = await sourceAccess.GetAsync(query.CampaignId, query.Scope, cancellationToken);
         var renamed = await replacements.LoadAsync(systemId, plugin: null, cancellationToken);
+        var labels = await facetCatalog.LoadAsync([systemId], query.Locale, cancellationToken);
+        SearchCompendiumFacet[] filters = [.. (query.Facets ?? []).Where(facet => facet.Values.Count > 0)];
+        var named = await EntryTargets.LoadAsync(
+            lookup,
+            filters.Where(facet => labels.NamesEntries(systemId, facet.Key)).SelectMany(facet => facet.Values),
+            access,
+            query.Locale,
+            cancellationToken);
         var page = await compendium.SearchAsync(
             new CompendiumSearch(
                 systemId,
@@ -34,15 +42,14 @@ public sealed class SearchCompendiumQueryHandler(
                 offset,
                 limit,
                 [
-                    .. (query.Facets ?? [])
-                        .Where(facet => facet.Values.Count > 0)
-                        .Select(facet => new FacetFilter(facet.Key, WithFormerIds(facet.Values, renamed))),
+                    .. filters.Select(facet => new FacetFilter(
+                        facet.Key,
+                        labels.NamesEntries(systemId, facet.Key) ? IdsOfOpen(facet.Values, named, renamed) : facet.Values)),
                 ],
                 query.Locale,
                 query.Tags,
                 query.AnyTags),
             cancellationToken);
-        var labels = await facetCatalog.LoadAsync([systemId], query.Locale, cancellationToken);
         var rarities = await rarityCatalog.LoadAsync(page.Entries, query.CampaignId, query.Locale, cancellationToken);
 
         var entries = await lookup.RewriteAsync(page.Entries, cancellationToken);
@@ -56,17 +63,11 @@ public sealed class SearchCompendiumQueryHandler(
             offset + page.Entries.Count < page.TotalCount);
     }
 
-    private static IReadOnlyList<string> WithFormerIds(IReadOnlyList<string> values, EntryReplacements renamed) =>
-        [.. values.SelectMany(value => IdsOf(value, renamed)).Distinct(StringComparer.Ordinal)];
-
-    private static IEnumerable<string> IdsOf(string value, EntryReplacements renamed)
-    {
-        if (!CompendiumEntryId.IsValid(value))
-        {
-            return [value];
-        }
-
-        var current = renamed.Resolve(CompendiumEntryId.From(value));
-        return [value, current.Value, .. renamed.ReplacedBy(current)];
-    }
+    private static IReadOnlyList<string> IdsOfOpen(IReadOnlyList<string> values, EntryTargets targets, EntryReplacements renamed) =>
+    [
+        .. values.Select(targets.Find)
+            .OfType<EntryTarget>()
+            .SelectMany(target => renamed.ReplacedBy(CompendiumEntryId.From(target.Id)).Prepend(target.Id))
+            .Distinct(StringComparer.Ordinal),
+    ];
 }

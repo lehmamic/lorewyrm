@@ -9,6 +9,8 @@ public interface IReferencingDocuments
 
     Task<IReadOnlyList<Guid>> ListIdsAsync(CancellationToken cancellationToken);
 
+    IAsyncEnumerable<ReferencingDocument> ReadAllAsync(CancellationToken cancellationToken);
+
     Task<IReferencesEntries?> FindAsync(Guid id, CancellationToken cancellationToken);
 
     Task UpdateAsync(IReferencesEntries document, CancellationToken cancellationToken);

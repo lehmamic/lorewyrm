@@ -638,6 +638,27 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     }
 
     [Fact]
+    public async Task ListsTheEntriesWithARemovedOrRetiredLayerAlsoFromAnOldServer()
+    {
+        var (repository, database) = await CreateAsync();
+        await repository.SaveAsync([Entry("dnd-2024:spell:old", removedAt: WorldFactory.CreatedAt)], Token);
+        await RemoveLayersAsync(database);
+        await repository.SaveAsync(
+            [
+                Layered("dnd-2024:spell:removed-layer", SrdLayer(), Layer(removedAt: WorldFactory.CreatedAt)),
+                Layered("dnd-2024:spell:retired", Layer() with { RetiredAt = WorldFactory.CreatedAt }),
+                Layered("dnd-2024:spell:live", SrdLayer(), Layer()),
+            ],
+            Token);
+
+        var entries = await repository.ListWithRemovedLayersAsync(Token);
+
+        Assert.Equal(
+            ["dnd-2024:spell:old", "dnd-2024:spell:removed-layer", "dnd-2024:spell:retired"],
+            entries.Select(entry => entry.Id.Value).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
     public async Task ListsEveryEntryOfASystemAlsoRemovedOnes()
     {
         var (repository, _) = await CreateAsync();

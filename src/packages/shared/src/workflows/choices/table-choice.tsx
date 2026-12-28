@@ -10,9 +10,9 @@ import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useDice } from '../dice-context';
+import { isShownBelow } from '../fixed-owned';
 import { OptionPicker } from '../option-picker';
 import { lockedReasonOf, optionView } from '../option-view';
-import { isShownBelow } from '../fixed-owned';
 import { OwnedList } from '../owned-list';
 import { useKeptPicks } from '../step-inputs';
 import { findRow, type TableRow } from '../table-row';

@@ -5,6 +5,7 @@ import { type FindEntry, fixedOptions } from '@lorewyrm/plugin-api';
 import { sourceOf } from '../features/chosen-lists';
 import type { OfferedChoice } from '../features/offered-choices';
 import { useMeasures } from '../measures/use-measures';
+import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { useLocalize } from '../rule-engine/use-localize';
 import type { WorkflowDraftState } from './workflow-draft';
 
@@ -23,6 +24,9 @@ export function useFallenChoices(
   const measures = useMeasures();
   const [asked, setAsked] = useState<ReadonlyMap<string, Asked>>(new Map());
 
+  // Nothing on the character names these entries anymore, so nothing else loads them.
+  useLoadRuleEntries(Object.values(fallen ?? {}).flatMap(({ entries = [] }) => entries));
+
   const unknown = isLoaded ? offered.filter(({ key, step }) => asked.get(key)?.step.id !== step.id) : [];
   if (unknown.length > 0) {
     setAsked(
@@ -38,9 +42,9 @@ export function useFallenChoices(
     const picked = fixedOptions(known.choice)
       .filter(({ id }) => selection.options?.includes(id))
       .map(({ id, label }) => (label ? measures.text(localize(label)) : id));
-    const entries = (selection.entries ?? []).map((id) => {
+    const entries = (selection.entries ?? []).flatMap((id) => {
       const entry = find(id);
-      return entry ? localize(entry.name) : id;
+      return entry ? [localize(entry.name)] : [];
     });
     const names = [...picked, ...entries].join(', ');
     const entry = known.source && find(known.source.entryId);

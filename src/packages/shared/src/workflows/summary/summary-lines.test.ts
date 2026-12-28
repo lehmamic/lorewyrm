@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { CharacterDraft, PluginPack, StepOptions, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import { partsText, type TextPart } from '../../links/text-part';
-import { choiceLines, type SummaryContext, summaryEntryIds } from './summary-lines';
+import { alreadyOwned, choiceLines, type SummaryContext, summaryEntryIds } from './summary-lines';
 
 const step: WorkflowStep = {
   id: 'story',
@@ -53,6 +53,30 @@ describe('summaryEntryIds', () => {
   it('asks for the result of a table, but not for one that is no entry', () => {
     expect(idsOf({}, { 'create#omen': { options: ['demo:omen:storm'] } })).toEqual(['demo:omen:storm']);
     expect(idsOf({}, { 'create#omen': { options: ['plain'] } })).toEqual([]);
+  });
+});
+
+describe('alreadyOwned', () => {
+  it('leaves out what a line of the step already shows as chosen', () => {
+    const names: Record<string, string> = { 'demo:craft:rope-work': 'Rope Work' };
+    const context: SummaryContext = {
+      workflow,
+      character: {
+        systemId: 'demo',
+        values: {},
+        choices: { 'create#crafts': { entries: ['demo:craft:rope-work'] } },
+        entries: [],
+      },
+      pack,
+      find: (id) => (names[id] ? { id, type: 'craft', name: { en: names[id] } } : null),
+      localize: (text) => text.en,
+      measures: { system: 'metric', text: (text) => text, labelled: (labelled) => labelled },
+      additionOriginOf: () => undefined,
+    };
+    const owned = ['Rope Work', 'Weaving'].map((label) => ({ id: `owned:${label}`, label, origin: 'Guild' }));
+    const options = { states: { 'create#crafts': { owned } } };
+
+    expect(partsText(alreadyOwned(step, { options, hasFailed: false }, context))).toBe('Weaving (Guild)');
   });
 });
 

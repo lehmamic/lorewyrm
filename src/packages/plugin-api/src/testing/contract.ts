@@ -1,5 +1,6 @@
+import { shopErrors } from '../shop.ts';
 import type { PluginBundle } from '../v1/contract.ts';
-import type { Entry, GoldenCase } from '../v1/schema-types.ts';
+import type { Entry, GoldenCase, StepOptions } from '../v1/schema-types.ts';
 import { createFakeHost } from './fake-host.ts';
 import { goldenEqual, runGoldenCases } from './golden.ts';
 
@@ -44,6 +45,10 @@ export function verifyPluginContract(
       }
       continue;
     }
+    const shop = testCase.operation === 'options' ? (actual as StepOptions).shop : undefined;
+    failures.push(
+      ...(shop ? shopErrors(shop) : []).map((error) => `${bundle.manifest.id} / ${testCase.name}: ${error}`),
+    );
     if (testCase.error !== undefined) {
       failures.push(`${bundle.manifest.id} / ${testCase.name}: expected the error ${testCase.error}.`);
     } else if (!goldenEqual(actual, testCase.expected)) {

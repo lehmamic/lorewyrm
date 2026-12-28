@@ -1,0 +1,342 @@
+{
+  "shop": {
+    "entries": { "types": ["goods"] },
+    "price": "trade.cost",
+    "bundles": { "path": "trade.packs", "count": "count", "price": "cost", "label": "name" },
+    "currencies": [
+      { "key": "gp", "label": { "en": "GP" }, "value": 100 },
+      { "key": "sp", "label": { "en": "SP" }, "value": 10 },
+      { "key": "cp", "label": { "en": "CP" }, "value": 1 }
+    ]
+  },
+  "entries": [
+    {
+      "id": "test-system:goods:lantern",
+      "type": "goods",
+      "name": { "en": "lantern" },
+      "data": { "trade": { "cost": { "amount": 5, "currency": "gp" } } }
+    },
+    {
+      "id": "test-system:goods:chalk",
+      "type": "goods",
+      "name": { "en": "chalk" },
+      "data": { "trade": { "cost": { "amount": 1, "currency": "cp" } } }
+    },
+    {
+      "id": "test-system:goods:twine",
+      "type": "goods",
+      "name": { "en": "twine" },
+      "data": { "trade": { "cost": { "amount": 5, "currency": "sp" } } }
+    },
+    {
+      "id": "test-system:goods:gift",
+      "type": "goods",
+      "name": { "en": "gift" },
+      "data": { "trade": { "cost": { "amount": 0, "currency": "gp" } } }
+    },
+    {
+      "id": "test-system:goods:pellets",
+      "type": "goods",
+      "name": { "en": "pellets" },
+      "data": {
+        "trade": {
+          "packs": [
+            { "count": 10, "cost": { "amount": 3, "currency": "gp" }, "name": { "en": "Iron" } },
+            { "count": 20, "cost": { "amount": 4, "currency": "cp" }, "name": { "en": "Clay" } }
+          ]
+        }
+      }
+    },
+    {
+      "id": "test-system:goods:candle",
+      "type": "goods",
+      "name": { "en": "candle" },
+      "data": {
+        "trade": {
+          "cost": { "amount": 1, "currency": "sp" },
+          "packs": [{ "count": 12, "cost": { "amount": 1, "currency": "gp" }, "name": { "en": "Box" } }]
+        }
+      }
+    },
+    { "id": "test-system:goods:heirloom", "type": "goods", "name": { "en": "heirloom" }, "data": { "trade": {} } },
+    {
+      "id": "test-system:goods:relic",
+      "type": "goods",
+      "name": { "en": "relic" },
+      "data": { "trade": { "cost": { "amount": 2, "currency": "shells" } } }
+    },
+    {
+      "id": "test-system:goods:needle",
+      "type": "goods",
+      "name": { "en": "needle" },
+      "data": { "trade": { "cost": { "amount": 0.5, "currency": "sp" } } }
+    },
+    {
+      "id": "test-system:goods:splinter",
+      "type": "goods",
+      "name": { "en": "splinter" },
+      "data": { "trade": { "cost": { "amount": 0.05, "currency": "sp" } } }
+    },
+    {
+      "id": "test-system:goods:button",
+      "type": "goods",
+      "name": { "en": "button" },
+      "data": { "trade": { "cost": { "amount": 0.29, "currency": "gp" } } }
+    },
+    {
+      "id": "test-system:goods:debt",
+      "type": "goods",
+      "name": { "en": "debt" },
+      "data": { "trade": { "cost": { "amount": -1, "currency": "gp" } } }
+    },
+    {
+      "id": "test-system:mount:saddle",
+      "type": "mount",
+      "name": { "en": "saddle" },
+      "data": { "trade": { "cost": { "amount": 1, "currency": "gp" } } }
+    }
+  ],
+  "cases": [
+    {
+      "name": "exactly the money of the character",
+      "budget": [{ "currency": "gp", "amount": 10 }],
+      "purchases": [{ "id": "test-system:goods:lantern", "as": "purchased", "quantity": 2 }],
+      "expected": { "budget": 1000, "spent": 1000, "left": 0, "worths": [1000], "coins": [] }
+    },
+    {
+      "name": "one smallest unit too much",
+      "budget": [{ "currency": "gp", "amount": 10 }],
+      "purchases": [
+        { "id": "test-system:goods:lantern", "as": "purchased", "quantity": 2 },
+        { "id": "test-system:goods:chalk", "as": "purchased", "quantity": 1 }
+      ],
+      "expected": { "budget": 1000, "spent": 1001, "left": -1, "worths": [1000, 1], "coins": [] }
+    },
+    {
+      "name": "change for a price in a smaller coin",
+      "budget": [{ "currency": "gp", "amount": 100 }],
+      "purchases": [{ "id": "test-system:goods:twine", "as": "purchased" }],
+      "expected": {
+        "budget": 10000,
+        "spent": 50,
+        "left": 9950,
+        "worths": [50],
+        "coins": [
+          { "currency": "gp", "amount": 99 },
+          { "currency": "sp", "amount": 5 }
+        ]
+      }
+    },
+    {
+      "name": "coins of several currencies",
+      "budget": [
+        { "currency": "gp", "amount": 2 },
+        { "currency": "sp", "amount": 15 },
+        { "currency": "cp", "amount": 7 },
+        { "currency": "gp", "amount": 1 }
+      ],
+      "purchases": [
+        { "id": "test-system:goods:twine", "as": "purchased", "quantity": 3 },
+        { "id": "test-system:goods:chalk", "as": "purchased", "quantity": 4 }
+      ],
+      "expected": {
+        "budget": 457,
+        "spent": 154,
+        "left": 303,
+        "worths": [150, 4],
+        "coins": [
+          { "currency": "gp", "amount": 3 },
+          { "currency": "cp", "amount": 3 }
+        ]
+      }
+    },
+    {
+      "name": "the own price and a bundle of one entry",
+      "budget": [{ "currency": "gp", "amount": 2 }],
+      "purchases": [
+        { "id": "test-system:goods:candle", "as": "purchased", "quantity": 3 },
+        { "id": "test-system:goods:candle", "as": "purchased", "quantity": 24, "bundle": 12 }
+      ],
+      "expected": { "budget": 200, "spent": 230, "left": -30, "worths": [30, 200], "coins": [] }
+    },
+    {
+      "name": "two bundles of one entry with different prices",
+      "budget": [{ "currency": "gp", "amount": 10 }],
+      "purchases": [
+        { "id": "test-system:goods:pellets", "as": "purchased", "quantity": 20, "bundle": 10 },
+        { "id": "test-system:goods:pellets", "as": "purchased", "quantity": 20, "bundle": 20 }
+      ],
+      "expected": {
+        "budget": 1000,
+        "spent": 604,
+        "left": 396,
+        "worths": [600, 4],
+        "coins": [
+          { "currency": "gp", "amount": 3 },
+          { "currency": "sp", "amount": 9 },
+          { "currency": "cp", "amount": 6 }
+        ]
+      }
+    },
+    {
+      "name": "a quantity that is no multiple of the bundle",
+      "budget": [{ "currency": "gp", "amount": 10 }],
+      "purchases": [{ "id": "test-system:goods:pellets", "as": "purchased", "quantity": 15, "bundle": 10 }],
+      "expected": {
+        "budget": 1000,
+        "spent": 0,
+        "left": 1000,
+        "worths": [null],
+        "coins": [{ "currency": "gp", "amount": 10 }]
+      }
+    },
+    {
+      "name": "a bundle the entry does not offer",
+      "budget": [{ "currency": "gp", "amount": 10 }],
+      "purchases": [
+        { "id": "test-system:goods:pellets", "as": "purchased", "quantity": 30, "bundle": 30 },
+        { "id": "test-system:goods:lantern", "as": "purchased", "quantity": 1, "bundle": 1 },
+        { "id": "test-system:goods:pellets", "as": "purchased", "quantity": 10 }
+      ],
+      "expected": {
+        "budget": 1000,
+        "spent": 0,
+        "left": 1000,
+        "worths": [null, null, null],
+        "coins": [{ "currency": "gp", "amount": 10 }]
+      }
+    },
+    {
+      "name": "an entry outside the filter",
+      "budget": [{ "currency": "gp", "amount": 10 }],
+      "purchases": [{ "id": "test-system:mount:saddle", "as": "purchased", "quantity": 1 }],
+      "expected": {
+        "budget": 1000,
+        "spent": 0,
+        "left": 1000,
+        "worths": [null],
+        "coins": [{ "currency": "gp", "amount": 10 }]
+      }
+    },
+    {
+      "name": "an entry without a price",
+      "budget": [{ "currency": "gp", "amount": 10 }],
+      "purchases": [{ "id": "test-system:goods:heirloom", "as": "purchased" }],
+      "expected": {
+        "budget": 1000,
+        "spent": 0,
+        "left": 1000,
+        "worths": [null],
+        "coins": [{ "currency": "gp", "amount": 10 }]
+      }
+    },
+    {
+      "name": "a price in a currency the shop does not list",
+      "budget": [{ "currency": "gp", "amount": 10 }],
+      "purchases": [{ "id": "test-system:goods:relic", "as": "purchased" }],
+      "expected": {
+        "budget": 1000,
+        "spent": 0,
+        "left": 1000,
+        "worths": [null],
+        "coins": [{ "currency": "gp", "amount": 10 }]
+      }
+    },
+    {
+      "name": "a fraction that is whole in the smallest unit",
+      "budget": [{ "currency": "sp", "amount": 1 }],
+      "purchases": [{ "id": "test-system:goods:needle", "as": "purchased", "quantity": 2 }],
+      "expected": { "budget": 10, "spent": 10, "left": 0, "worths": [10], "coins": [] }
+    },
+    {
+      "name": "a fraction that is not whole in the smallest unit",
+      "budget": [{ "currency": "sp", "amount": 1 }],
+      "purchases": [{ "id": "test-system:goods:splinter", "as": "purchased" }],
+      "expected": {
+        "budget": 10,
+        "spent": 0,
+        "left": 10,
+        "worths": [null],
+        "coins": [{ "currency": "sp", "amount": 1 }]
+      }
+    },
+    {
+      "name": "a decimal price without rounding errors",
+      "budget": [{ "currency": "gp", "amount": 1 }],
+      "purchases": [{ "id": "test-system:goods:button", "as": "purchased" }],
+      "expected": {
+        "budget": 100,
+        "spent": 29,
+        "left": 71,
+        "worths": [29],
+        "coins": [
+          { "currency": "sp", "amount": 7 },
+          { "currency": "cp", "amount": 1 }
+        ]
+      }
+    },
+    {
+      "name": "a negative price",
+      "budget": [{ "currency": "gp", "amount": 1 }],
+      "purchases": [{ "id": "test-system:goods:debt", "as": "purchased" }],
+      "expected": {
+        "budget": 100,
+        "spent": 0,
+        "left": 100,
+        "worths": [null],
+        "coins": [{ "currency": "gp", "amount": 1 }]
+      }
+    },
+    {
+      "name": "an entry that does not exist",
+      "budget": [{ "currency": "gp", "amount": 10 }],
+      "purchases": [{ "id": "test-system:goods:unicorn", "as": "purchased" }],
+      "expected": {
+        "budget": 1000,
+        "spent": 0,
+        "left": 1000,
+        "worths": [null],
+        "coins": [{ "currency": "gp", "amount": 10 }]
+      }
+    },
+    {
+      "name": "no purchase beside other entries",
+      "budget": [{ "currency": "gp", "amount": 10 }],
+      "purchases": [
+        { "id": "test-system:goods:lantern", "quantity": 9 },
+        { "id": "test-system:goods:lantern", "as": "carried", "quantity": 9 }
+      ],
+      "expected": {
+        "budget": 1000,
+        "spent": 0,
+        "left": 1000,
+        "worths": [],
+        "coins": [{ "currency": "gp", "amount": 10 }]
+      }
+    },
+    {
+      "name": "a price of nothing",
+      "budget": [],
+      "purchases": [{ "id": "test-system:goods:gift", "as": "purchased", "quantity": 3 }],
+      "expected": { "budget": 0, "spent": 0, "left": 0, "worths": [0], "coins": [] }
+    },
+    {
+      "name": "a quantity far beyond any purse",
+      "budget": [{ "currency": "gp", "amount": 10 }],
+      "purchases": [{ "id": "test-system:goods:lantern", "as": "purchased", "quantity": 1000000000000 }],
+      "expected": {
+        "budget": 1000,
+        "spent": 500000000000000,
+        "left": -499999999999000,
+        "worths": [500000000000000],
+        "coins": []
+      }
+    },
+    {
+      "name": "a budget in an unlisted currency",
+      "budget": [{ "currency": "shells", "amount": 5 }],
+      "purchases": [],
+      "expected": { "budget": 0, "spent": 0, "left": 0, "worths": [], "coins": [] }
+    }
+  ]
+}

@@ -2154,6 +2154,10 @@ export interface CharacterEntry {
   rating?: number;
   quantity?: number;
   slot?: Slug;
+  /**
+   * Only on a purchase of a shop (as is purchased): bought in bundles of this size, quantity counts the pieces. Since API 1.46.
+   */
+  bundle?: number;
   children?: CharacterEntry[];
 }
 /**
@@ -2689,6 +2693,7 @@ export interface StepOptions {
     [k: string]: ChoiceState;
   };
   offer?: ChoiceState;
+  shop?: Shop;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -2796,6 +2801,84 @@ export interface OwnedOption {
    * The option with this id can be chosen again. Without it an offered option with this id is locked. Since API 1.38.
    */
   repeatable?: boolean;
+}
+/**
+ * What the player can buy with the money of the character. A purchase is an entry of the character with as purchased. Read only in a step of kind equipment, at most one step of a workflow has one. Since API 1.46.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Shop".
+ */
+export interface Shop {
+  entries: EntryFilter;
+  /**
+   * Path into the data of the entry, such as components.material.
+   */
+  price: string;
+  bundles?: ShopBundles;
+  /**
+   * The coins, change is given in these. The smallest has the value 1 and every value divides the next larger one.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  currencies: ShopCurrency[];
+  /**
+   * The coins the character has to spend. The plugin adds up what the character gained.
+   *
+   * @maxItems 100
+   */
+  budget: ShopBudget[];
+}
+/**
+ * Offers of an entry that sells in bundles: a list of objects in its data. Since API 1.46.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ShopBundles".
+ */
+export interface ShopBundles {
+  /**
+   * Path into the data of the entry, such as components.material.
+   */
+  path: string;
+  /**
+   * Key in an object of the list: the number of pieces in the bundle.
+   */
+  count: string;
+  /**
+   * Key in an object of the list: the price of one bundle.
+   */
+  price: string;
+  /**
+   * Key in an object of the list: a LocalizedText that tells the bundles of one entry apart.
+   */
+  label?: string;
+}
+/**
+ * A coin of a shop. Since API 1.46.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ShopCurrency".
+ */
+export interface ShopCurrency {
+  /**
+   * The currency as prices name it.
+   */
+  key: string;
+  label: LocalizedText;
+  /**
+   * Worth in the smallest unit.
+   */
+  value: number;
+}
+/**
+ * Coins of one currency that the character has to spend. Since API 1.46.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ShopBudget".
+ */
+export interface ShopBudget {
+  currency: string;
+  amount: number;
 }
 /**
  * Why a step is not complete. The plugin localizes the message.

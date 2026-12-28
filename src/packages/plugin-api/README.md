@@ -129,7 +129,9 @@ a result must check `options`, not only that the selection exists.
 Since API `1.41` `states` can suggest what to choose, so name `1.41` in `manifest.json`. An older server refuses the package otherwise.
 
 ```ts
-const states: StepOptions['states'] = {
+import type { StepOptions } from '@lorewyrm/plugin-api';
+
+export const states: StepOptions['states'] = {
   'demo:class:warden#scores': {
     suggestion: { selection: { assign: { might: 15, wits: 13, heart: 12 } }, from: 'demo:class:warden' },
     options: { might: { recommended: true } },

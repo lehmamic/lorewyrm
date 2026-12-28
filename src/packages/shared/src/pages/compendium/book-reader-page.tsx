@@ -4,6 +4,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, Navigate, useParams } from 'react-router';
 
 import {
+  Button,
   Heading,
   HeadingSize,
   SearchInput,
@@ -18,7 +19,7 @@ import {
 import { BookAttribution } from '../../books/book-attribution';
 import { readerSchema, useBookReturn } from '../../books/book-origin';
 import { BookOutline } from '../../books/book-outline';
-import { type BookPosition, useBookPosition } from '../../books/book-position';
+import { startPosition, useBookPositions } from '../../books/book-position';
 import { BookSearchResults, minimumBookSearchLength } from '../../books/book-search-results';
 import { BookSectionView } from '../../books/book-section-view';
 import { systemIdOf } from '../../compendium/use-selected-system';
@@ -37,7 +38,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
   const { locale } = useLocale();
   const systemId = campaignId ? null : systemIdOf(bookId);
   const back = useBookReturn(campaignId, bookId);
-  const { readPosition } = useBookPosition(campaignId, bookId);
+  const { readPosition } = useBookPositions(campaignId);
   const [firstSection] = useState(`${chapterId}/${sectionId}`);
   const [hasMoved, setHasMoved] = useState(false);
   const [state, change] = useUrlState(readerSchema);
@@ -75,13 +76,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
   }
 
   if (!chapterId || !sectionId) {
-    const sections: BookPosition[] = book.chapters.flatMap((chapter) =>
-      chapter.sections.map((section) => ({ chapterId: chapter.chapterId, sectionId: section.sectionId })),
-    );
-    const saved = readPosition();
-    const start =
-      sections.find((section) => section.chapterId === saved?.chapterId && section.sectionId === saved.sectionId) ??
-      sections[0];
+    const start = startPosition(book.chapters, readPosition(bookId));
 
     return start ? (
       <Navigate to={bookSectionPath(campaignId, bookId, start.chapterId, start.sectionId, linkSearch)} replace />
@@ -122,7 +117,12 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
               />
             </Suspense>
           ) : (
-            <BookOutline book={book} campaignId={campaignId} chapterId={chapterId} linkSearch={linkSearch} />
+            <BookOutline
+              book={book}
+              campaignId={campaignId}
+              position={{ chapterId, sectionId }}
+              linkSearch={linkSearch}
+            />
           )}
         </ReaderPanel>
       </WorkspaceSidebar>
@@ -133,6 +133,11 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
             bookId={bookId}
             chapterId={chapterId}
             sectionId={sectionId}
+            back={
+              <Button asChild>
+                <Link to={back.path}>{back.label}</Link>
+              </Button>
+            }
             moveFocus={hasMoved}
             linkSearch={linkSearch}
           />

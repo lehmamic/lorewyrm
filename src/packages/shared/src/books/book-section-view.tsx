@@ -1,8 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { ArrowLeft, ArrowRight, BookLock } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
-import { Link } from 'react-router';
 
 import { Badge, Button, EmptyState, Heading } from '@lorewyrm/design-system';
 
@@ -11,11 +10,9 @@ import { useLocale } from '../i18n/locale-provider';
 import { useImageUrl } from '../images/image-url-context';
 import { MarkdownText } from '../markdown/markdown-text';
 import { useMeasures } from '../measures/use-measures';
-import { bookSectionPath } from '../routing/app-path';
 import type { bookSectionViewQuery } from './__generated__/bookSectionViewQuery.graphql';
-import { transformBookUrl } from './book-link';
-import { useBookReturn } from './book-origin';
-import { useBookPosition } from './book-position';
+import { BookLink } from './book-link';
+import { useBookPositions } from './book-position';
 import {
   SectionArticle,
   SectionHeader,
@@ -24,6 +21,9 @@ import {
   SectionNavigation,
   SectionText,
 } from './book-section-view.styled';
+import { BookOfTextContext, BookTextLink } from './book-text-link';
+import { transformBookUrl } from './book-url';
+import { panelHeadings } from './panel-headings';
 import { SectionContents } from './section-contents';
 import { headingElements, jumpToHeading, readHeadings, type SectionHeading } from './section-headings';
 
@@ -32,27 +32,34 @@ export type BookSectionViewProps = {
   bookId: string;
   chapterId: string;
   sectionId: string;
-  moveFocus: boolean;
+  back: ReactNode;
+  moveFocus?: boolean;
   linkSearch?: string;
+  isInPanel?: boolean;
 };
+
+const pageComponents = { a: BookTextLink };
+const panelComponents = { ...pageComponents, ...panelHeadings };
 
 export function BookSectionView({
   campaignId,
   bookId,
   chapterId,
   sectionId,
-  moveFocus,
+  back,
+  moveFocus = false,
   linkSearch,
+  isInPanel = false,
 }: BookSectionViewProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const measures = useMeasures();
   const imageUrl = useImageUrl();
   const isAdministrator = useIsAdministrator();
-  const back = useBookReturn(campaignId, bookId);
-  const { savePosition } = useBookPosition(campaignId, bookId);
+  const { savePosition } = useBookPositions(campaignId);
   const title = useRef<HTMLHeadingElement>(null);
   const text = useRef<HTMLDivElement>(null);
+  const savedPosition = useRef<string | null>(null);
   const [headings, setHeadings] = useState<readonly SectionHeading[]>([]);
   const readText = useCallback((node: HTMLDivElement | null) => {
     text.current = node;
@@ -100,6 +107,7 @@ export function BookSectionView({
     { campaignId, bookId, chapterId, sectionId, locale },
     { fetchPolicy: 'store-or-network' },
   );
+  const book = useMemo(() => ({ campaignId, bookId, linkSearch }), [campaignId, bookId, linkSearch]);
   const exists = section != null;
   const shownText = useMemo(() => (section ? measures.text(section.text, section.language) : ''), [measures, section]);
 
@@ -108,13 +116,18 @@ export function BookSectionView({
       return;
     }
 
-    savePosition({ chapterId, sectionId });
+    // Why: a kept view runs this again when it is shown, and the reader may be further on by then.
+    const place = `${bookId}/${chapterId}/${sectionId}`;
+    if (savedPosition.current !== place) {
+      savedPosition.current = place;
+      savePosition(bookId, { chapterId, sectionId });
+    }
 
     if (moveFocus) {
       document.documentElement.scrollTop = 0;
       title.current?.focus({ preventScroll: true });
     }
-  }, [exists, chapterId, sectionId, savePosition, moveFocus]);
+  }, [exists, bookId, chapterId, sectionId, savePosition, moveFocus]);
 
   if (!section) {
     return (
@@ -128,23 +141,12 @@ export function BookSectionView({
               ? t`It does not exist, or its book can only be read in a campaign that unlocks it.`
               : t`It does not exist, or its book is not unlocked in this campaign.`
         }
-        action={
-          <Button asChild>
-            <Link to={back.path}>{back.label}</Link>
-          </Button>
-        }
+        action={back}
       />
     );
   }
 
-  const context = {
-    campaignId,
-    bookId,
-    linkSearch,
-    images: section.images,
-    imageUrl,
-  };
-  const { previous, next, page } = section;
+  const { images, previous, next, page } = section;
 
   return (
     <SectionLayout>
@@ -155,45 +157,48 @@ export function BookSectionView({
             {page && ` \u00b7 ${t`page ${page}`}`}
             {section.language !== locale && <Badge>{t`Not translated`}</Badge>}
           </SectionMeta>
-          <Heading level={1} ref={title} tabIndex={-1}>
+          <Heading level={isInPanel ? 3 : 1} ref={title} tabIndex={-1}>
             {section.title}
           </Heading>
         </SectionHeader>
         <SectionText key={`${section.language}-${measures.system}`} ref={readText}>
-          <MarkdownText urlTransform={(url) => transformBookUrl(url, context)}>{shownText}</MarkdownText>
+          <BookOfTextContext value={book}>
+            <MarkdownText
+              components={isInPanel ? panelComponents : pageComponents}
+              urlTransform={(url) => transformBookUrl(url, { images, imageUrl })}
+            >
+              {shownText}
+            </MarkdownText>
+          </BookOfTextContext>
         </SectionText>
         <SectionNavigation aria-label={t`Sections`}>
           {previous && (
             <Button asChild iconStart={<ArrowLeft aria-hidden />}>
-              <Link
-                to={bookSectionPath(campaignId, bookId, previous.chapterId, previous.sectionId, linkSearch)}
-                aria-label={t`Previous: ${previous.title}`}
-              >
+              <BookLink {...book} position={previous} aria-label={t`Previous: ${previous.title}`}>
                 {previous.title}
-              </Link>
+              </BookLink>
             </Button>
           )}
           {next && (
             <Button asChild iconEnd={<ArrowRight aria-hidden />}>
-              <Link
-                to={bookSectionPath(campaignId, bookId, next.chapterId, next.sectionId, linkSearch)}
-                aria-label={t`Next: ${next.title}`}
-              >
+              <BookLink {...book} position={next} aria-label={t`Next: ${next.title}`}>
                 {next.title}
-              </Link>
+              </BookLink>
             </Button>
           )}
         </SectionNavigation>
       </SectionArticle>
-      <SectionContents
-        headings={headings}
-        onSelect={({ index }) => {
-          const heading = text.current && headingElements(text.current)[index];
-          if (heading) {
-            jumpToHeading(heading);
-          }
-        }}
-      />
+      {!isInPanel && (
+        <SectionContents
+          headings={headings}
+          onSelect={({ index }) => {
+            const heading = text.current && headingElements(text.current)[index];
+            if (heading) {
+              jumpToHeading(heading);
+            }
+          }}
+        />
+      )}
     </SectionLayout>
   );
 }

@@ -9,7 +9,3 @@ export function choiceError(issues: readonly StepIssue[], key: string): string |
 export function valueError(issues: readonly StepIssue[], key: string): string | undefined {
   return issues.find((issue) => issue.value === key)?.message;
 }
-
-export function nameError(issues: readonly StepIssue[]): string | undefined {
-  return issues.find((issue) => issue.code === missingNameCode)?.message;
-}

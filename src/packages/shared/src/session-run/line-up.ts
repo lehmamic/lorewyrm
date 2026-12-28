@@ -1,6 +1,6 @@
 import type { PartyCharacter } from '../encounters/character-chips';
-import { CombatantSide } from '../encounters/combatant-side';
 import { combatantInputOf, type CombatantRow, combatantRowsOf } from '../encounters/combatant-row';
+import { CombatantSide } from '../encounters/combatant-side';
 
 export type AddedRow = CombatantRow & { isIn: boolean };
 

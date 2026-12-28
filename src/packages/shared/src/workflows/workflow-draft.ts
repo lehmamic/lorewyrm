@@ -224,11 +224,10 @@ function withShelf(
   { entryId, replaces }: { entryId: string; replaces: readonly string[] },
   find: FindEntry,
 ): WorkflowDraftState {
-  const { [entryId]: shelved, ...shelf } = before.shelf ?? {};
+  const { [entryId]: shelved, ...others } = before.shelf ?? {};
   const [replaced] = replaces;
-  if (replaced !== undefined) {
-    shelf[replaced] = fallenFrom(before.character, after.character);
-  }
+  const shelf =
+    replaced === undefined ? others : { ...others, [replaced]: fallenFrom(before.character, after.character) };
   const next = { ...after, shelf };
   return shelved ? withoutOrphans({ ...next, character: restored(next.character, shelved) }, find) : next;
 }

@@ -262,7 +262,7 @@ describe('reduceWithEntries', () => {
 });
 
 describe('choices of a replaced entry', () => {
-  const pickFeat = { id: 'talent', type: 'pick', count: 1, from: { types: ['feat'] } } as const;
+  const pickFeat = { id: 'talent', type: 'pick', count: 1, from: { types: ['feat'] as string[] } } as const;
   const known: Entry[] = [
     { id: 'demo:class:a', type: 'class', name: { en: 'A' }, choices: [pickFeat] },
     { id: 'demo:class:b', type: 'class', name: { en: 'B' }, choices: [pickFeat] },

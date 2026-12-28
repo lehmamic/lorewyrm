@@ -6,6 +6,7 @@ import { AppThemeScope, Button, Heading, Spinner, Stepper, StepState, Text, Text
 import type { CharacterDraft, PluginPack, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
+import { offeredChoices } from '../features/offered-choices';
 import { PluginText } from '../links/plugin-text';
 import { QuietLinksProvider } from '../links/quiet-links-context';
 import { useMeasures } from '../measures/use-measures';
@@ -20,6 +21,7 @@ import { RunnerButtons } from './runner-footer';
 import { RunnerNotices } from './runner-notices';
 import { ChoicesStep } from './steps/choices-step';
 import { EquipmentStep } from './steps/equipment-step';
+import { ownedIdsOfStep } from './owned-ids-of-step';
 import { NameStep } from './steps/name-step';
 import { ReviewStep } from './steps/review-step';
 import { SelectEntryStep } from './steps/select-entry-step';
@@ -27,11 +29,12 @@ import type { StepProps } from './steps/step-props';
 import { TextStep } from './steps/text-step';
 import { ValuesStep } from './steps/values-step';
 import { useLeaveWorkflow } from './use-leave-workflow';
-import { useEmptySteps } from './use-step-checks';
+import { loadedSteps, useOptionsByStep } from './summary/use-options-by-step';
+import { emptyStepIds as emptyStepsOf } from './use-step-checks';
 import { useStepOptions } from './use-step-options';
 import { useStepProgress } from './use-step-progress';
 import { SaveStatus, useWorkflowDraft } from './use-workflow-draft';
-import { currentStep, isPluginStep, nameStepId, type ShownStep, wizardSteps } from './visible-steps';
+import { currentStep, isPluginStep, nameStepId, type ShownStep, visibleSteps, wizardSteps } from './visible-steps';
 import { WorkflowPreview } from './workflow-preview';
 import { RunnerCard, RunnerLayout } from './workflow-runner.styled';
 import type { WorkflowSaving } from './workflow-saving';
@@ -110,7 +113,18 @@ export function WorkflowRunner({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const hasMoved = useRef(false);
 
-  const emptyStepIds = useEmptySteps(pluginId, workflow, state.character, pack);
+  const askedStepIds = visibleSteps(workflow, state.character).flatMap(({ id, kind }) =>
+    kind === 'review' ? [] : [id],
+  );
+  const knownOptions = useOptionsByStep(pluginId, workflow.id, askedStepIds, state.character);
+  const optionsByStep = loadedSteps(knownOptions, askedStepIds);
+  const offered = offeredChoices(
+    workflow,
+    state.character,
+    find,
+    new Map(Object.entries(knownOptions ?? {}).map(([id, loaded]) => [id, loaded.options])),
+  );
+  const emptyStepIds = emptyStepsOf(workflow, knownOptions, state.character, find);
   const steps = wizardSteps(
     workflow,
     state.character,
@@ -131,15 +145,17 @@ export function WorkflowRunner({
     ? []
     : (workflow.preview ?? []).flatMap((id) => pack.sheet?.sections.filter((section) => section.id === id) ?? []);
 
-  const { isSeen, issuesOf, reach, isComplete, openPoints, finishAttempt } = useStepProgress({
-    pluginId,
-    workflow,
-    steps,
-    step,
-    name: state.name,
-    character: state.character,
-    find,
-  });
+  const { isLeft, issuesOf, openIssuesOf, openCountOf, reach, isComplete, openPoints, finishAttempt } = useStepProgress(
+    {
+      pluginId,
+      workflow,
+      steps,
+      step,
+      name: state.name,
+      character: state.character,
+      find,
+    },
+  );
   const stepIssues = issuesOf(step);
   const { problem, forget, finish, close, isFinishing, isClosing } = useLeaveWorkflow({
     flush,
@@ -198,21 +214,36 @@ export function WorkflowRunner({
     nameInputRef.current?.focus();
   };
 
-  const stateOf = (candidate: ShownStep) => {
+  const hasChosen = (candidate: ShownStep) => {
+    if (!isPluginStep(candidate)) {
+      return state.name.trim() !== '';
+    }
+    return (
+      offered.some(({ step: asking, key }) => asking.id === candidate.id && key in state.character.choices) ||
+      (candidate.entries !== undefined && ownedIdsOfStep(candidate.entries, state.character, find).length > 0)
+    );
+  };
+  const stateOf = (candidate: ShownStep, openCount: number) => {
     if (candidate.id === step.id) {
       return StepState.Current;
     }
-    if (!isSeen(candidate)) {
-      return StepState.Upcoming;
+    if (openCount > 0) {
+      return isLeft(candidate) ? StepState.Incomplete : StepState.Upcoming;
     }
-    return issuesOf(candidate).length > 0 ? StepState.Incomplete : StepState.Done;
+    return isLeft(candidate) || hasChosen(candidate) ? StepState.Done : StepState.Upcoming;
   };
-  const stateLabels: Record<StepState, string> = {
-    upcoming: t`upcoming`,
-    current: t`current`,
-    done: t`done`,
-    incomplete: t`open points`,
-  };
+  const stepperSteps = steps.map((candidate) => {
+    const count = openCountOf(candidate);
+    const shown = stateOf(candidate, count);
+    const openLabel = count > 0 ? t`${count} open` : null;
+    const stateLabels: Record<StepState, string> = {
+      upcoming: openLabel ?? t`upcoming`,
+      current: openLabel ? `${t`current`}, ${openLabel}` : t`current`,
+      done: t`done`,
+      incomplete: openLabel ?? t`open points`,
+    };
+    return { id: candidate.id, label: labelOf(candidate), state: shown, stateLabel: stateLabels[shown], count };
+  });
 
   return (
     <QuietLinksProvider value>
@@ -239,16 +270,7 @@ export function WorkflowRunner({
           />
         </PluginDisplay>
       )}
-      <Stepper
-        label={t`Steps`}
-        steps={steps.map((candidate) => ({
-          id: candidate.id,
-          label: labelOf(candidate),
-          state: stateOf(candidate),
-          stateLabel: stateLabels[stateOf(candidate)],
-        }))}
-        onStepClick={moveTo}
-      />
+      <Stepper label={t`Steps`} steps={stepperSteps} onStepClick={moveTo} canJump />
 
       <PluginDisplay theme={pack.theme} surface={PluginDisplaySurface.Bare}>
         <RunnerLayout>
@@ -304,6 +326,9 @@ export function WorkflowRunner({
                   state={state}
                   options={options.options}
                   issues={stepIssues}
+                  openIssues={openIssuesOf(step)}
+                  optionsByStep={optionsByStep}
+                  offered={offered}
                   pack={pack}
                   pluginId={pluginId}
                   sheet={sheet}

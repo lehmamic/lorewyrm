@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import type { CharacterDraft, PluginPack, StepIssue, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, FindEntry, StepIssue, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import { useLocale } from '../i18n/locale-provider';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
-import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useStepInputs } from './step-inputs';
+import type { OptionsByStep } from './summary/use-options-by-step';
 import { choicesOfStep } from './use-step-options';
 
 export type IssuesByStep = Record<string, StepIssue[]>;
@@ -57,38 +57,20 @@ export function useStepIssues(
   return { issues, check };
 }
 
-export function useEmptySteps(
-  pluginId: string,
+export function emptyStepIds(
   workflow: Workflow,
+  options: OptionsByStep | null,
   character: CharacterDraft,
-  pack: PluginPack,
-): readonly string[] {
-  const host = usePluginHost();
-  const { locale } = useLocale();
-  const entries = useRuleEntries() ?? undefined;
-  const inputs = useStepInputs();
-  const find = useFindEntry(pack);
-  const [empty, setEmpty] = useState<readonly string[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    const isEmpty = async (step: WorkflowStep) => {
-      const options = await host.options(
-        pluginId,
-        { workflow: workflow.id, step: step.id, character, ...inputs },
-        { locale, entries },
-      );
-      return !options.gains?.length && choicesOfStep(workflow, step, options, character, find).length === 0;
-    };
-    const steps = workflow.steps.filter(({ hideEmpty }) => hideEmpty);
-    Promise.all(steps.map(async (step) => ((await isEmpty(step)) ? [step.id] : []))).then(
-      (found) => active && setEmpty(found.flat()),
-      () => active && setEmpty([]),
+  find: FindEntry,
+): string[] {
+  const isEmpty = (step: WorkflowStep) => {
+    const loaded = options?.[step.id];
+    return (
+      loaded !== undefined &&
+      !loaded.hasFailed &&
+      !loaded.options.gains?.length &&
+      choicesOfStep(workflow, step, loaded.options, character, find).length === 0
     );
-    return () => {
-      active = false;
-    };
-  }, [character, entries, find, host, inputs, locale, pluginId, workflow]);
-
-  return empty;
+  };
+  return workflow.steps.filter((step) => step.hideEmpty && isEmpty(step)).map(({ id }) => id);
 }

@@ -606,17 +606,19 @@ describe('CharacterWorkflowPage', () => {
 
     expect(await screen.findByRole('radio', { name: 'Wizard' })).toBeInTheDocument();
     expect(screen.queryByText('This step is not complete yet')).not.toBeInTheDocument();
+    // A step further on says how much it asks for, and can be jumped to.
+    expect(await screen.findByRole('button', { name: /Background.*1 open/ })).toBeEnabled();
     await user.click(screen.getByRole('button', { name: 'Next' }));
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Origin: Background' })).toHaveFocus();
-    const passed = await screen.findByRole('button', { name: /Class.*open points/ });
+    const passed = await screen.findByRole('button', { name: /Class.*1 open/ });
     await expectNoAxeViolations(container);
 
     await user.click(passed);
     expect(await screen.findByText('Choose a class.')).toBeInTheDocument();
     await user.click(await screen.findByRole('radio', { name: 'Wizard' }));
     await waitFor(() => expect(screen.queryByText('Choose a class.')).not.toBeInTheDocument());
-    expect(screen.getByRole('button', { name: /Background.*open points/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Background.*1 open/ })).toBeInTheDocument();
   });
 
   it('lists every open point as a link to its step and finishes only without them', async () => {

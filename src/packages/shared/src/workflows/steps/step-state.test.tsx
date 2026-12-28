@@ -57,6 +57,9 @@ function renderStep(Step: ComponentType<StepProps>, step: WorkflowStep, options:
         state={state}
         options={options}
         issues={[]}
+        openIssues={[]}
+        optionsByStep={{ [gear.id]: { options, hasFailed: false } }}
+        offered={[]}
         pack={pack}
         pluginId="demo@1.0.0"
         sheet={null}

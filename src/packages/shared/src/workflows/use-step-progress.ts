@@ -25,33 +25,35 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
   const localize = useLocalize();
   const positionOf = (stepId: string) =>
     stepId === nameStepId ? -1 : workflow.steps.findIndex(({ id }) => id === stepId);
-  const [furthest, setFurthest] = useState(() => positionOf(step.id));
+  const everyStepId = [nameStepId, ...workflow.steps.map(({ id }) => id)];
+  // A draft that opens again has left what stands before its step.
+  const [left, setLeft] = useState<ReadonlySet<string>>(
+    () =>
+      new Set(
+        step.id === steps.at(-1)?.id ? everyStepId : everyStepId.filter((id) => positionOf(id) < positionOf(step.id)),
+      ),
+  );
   const [finishAttempt, setFinishAttempt] = useState(0);
   const pluginSteps = steps.filter(isPluginStep);
 
-  const isSeen = ({ id }: ShownStep) => positionOf(id) <= furthest;
-  const isPassed = (candidate: ShownStep) =>
-    candidate.id === step.id ? positionOf(candidate.id) < furthest || finishAttempt > 0 : isSeen(candidate);
-  const { issues, check } = useStepIssues(
-    pluginId,
-    workflow,
-    pluginSteps.filter((candidate) => isPassed(candidate)),
-    character,
-  );
+  const isLeft = ({ id }: ShownStep) => left.has(id) || finishAttempt > 0;
+  const { issues, check } = useStepIssues(pluginId, workflow, pluginSteps, character);
   const missingName: StepIssue[] =
     workflow.kind !== 'create' || name.trim()
       ? []
       : [{ code: missingNameCode, message: t`Give the character a name to finish.` }];
-  const issuesOf = (candidate: ShownStep): readonly StepIssue[] => {
-    if (!isPassed(candidate)) {
-      return [];
-    }
-    return isPluginStep(candidate) ? (issues[candidate.id] ?? []) : missingName;
-  };
+  const openIssuesOf = (candidate: ShownStep): readonly StepIssue[] =>
+    isPluginStep(candidate) ? (issues[candidate.id] ?? []) : missingName;
+  const issuesOf = (candidate: ShownStep): readonly StepIssue[] => (isLeft(candidate) ? openIssuesOf(candidate) : []);
+  const openCountOf = (candidate: ShownStep): number =>
+    candidate.kind === 'review'
+      ? 0
+      : new Set(openIssuesOf(candidate).map(({ choice, value, code }) => choice ?? value ?? code)).size;
 
   const reach = (stepId: string) => {
     setFinishAttempt(0);
-    setFurthest((known) => Math.max(known, positionOf(stepId)));
+    const passed = stepId === steps.at(-1)?.id ? everyStepId : [step.id];
+    setLeft((known) => new Set([...known, ...passed]));
   };
 
   const isComplete = async () => {
@@ -75,7 +77,7 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
       message,
       open: () => open(nameStepId),
     })),
-    ...pluginSteps.flatMap((candidate) =>
+    ...pluginSteps.filter(isLeft).flatMap((candidate) =>
       (issues[candidate.id] ?? []).map(({ message, choice }, position, all) => ({
         id: `${candidate.id}-${position}`,
         stepLabel: localize(candidate.label),
@@ -86,5 +88,5 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
     ),
   ];
 
-  return { isSeen, issuesOf, reach, isComplete, openPoints, finishAttempt };
+  return { isLeft, issuesOf, openIssuesOf, openCountOf, reach, isComplete, openPoints, finishAttempt };
 }

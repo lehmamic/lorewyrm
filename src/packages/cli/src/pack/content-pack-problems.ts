@@ -9,6 +9,7 @@ import {
   type ContentPack,
   contentsErrors,
   type Entry,
+  entryFacetErrors,
   isEntryId,
   type LocalizedText,
 } from '@lorewyrm/plugin-api';
@@ -90,6 +91,7 @@ export function contentPackProblems(directory: string): string[] {
   for (const facet of duplicates(facets)) {
     problems.push(`the facet ${facet} is declared twice`);
   }
+  problems.push(...entryFacetErrors(manifest.facets ?? []));
 
   for (const source of duplicates((books ?? []).map((book) => book.source))) {
     problems.push(`${source}: the book is in the pack twice`);

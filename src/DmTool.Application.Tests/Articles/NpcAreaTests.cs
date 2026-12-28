@@ -1,6 +1,8 @@
 using DmTool.Application.Articles;
+using DmTool.Application.Articles.Commands.SetArticleNpc;
 using DmTool.Application.Articles.Commands.SetNpcStatblock;
 using DmTool.Application.Articles.Queries.GetArticle;
+using DmTool.Application.Articles.Queries.ListAssignedNpcs;
 using DmTool.Application.Articles.Queries.ListCampaignNpcs;
 using DmTool.Application.Articles.Queries.ListNpcAppearances;
 using DmTool.Application.Authorization;
@@ -225,19 +227,134 @@ public sealed class NpcAreaTests : IAsyncLifetime
         var plot = Seed("The heist", ArticleCategory.Plot);
         var scene = Seed("The ambush", ArticleCategory.Scene);
         _npc.ChangeParent(plot, [], WorldFactory.CreatedAt);
-        var fight = Encounter.Create(_campaign.Id, "Deck fight", scene.Id, null, WorldFactory.CreatedAt);
+        var fight = Encounter.Create(_campaign.Id, "Deck fight", [scene.Id], null, WorldFactory.CreatedAt);
         fight.ChangeCombatants(
             [new Combatant(CombatantId.New(), "Vex", CombatantSource.OfNpc(_npc.Id), CombatantSide.Enemy, 1, [])],
             WorldFactory.CreatedAt);
         await _encounters.AddAsync(fight, Token);
         await _encounters.AddAsync(
-            Encounter.Create(_campaign.Id, "Rats", null, null, WorldFactory.CreatedAt), Token);
+            Encounter.Create(_campaign.Id, "Rats", [], null, WorldFactory.CreatedAt), Token);
 
         var appearances = await AppearancesAsync();
 
         Assert.Equal(["The ambush", "The heist"], appearances.Articles.Select(article => article.Name));
         Assert.Equal("Deck fight", Assert.Single(appearances.Encounters).Name);
     }
+
+    [Fact]
+    public async Task APlotOrSceneListsItsNpcsAndThoseOfThePlotsAbove()
+    {
+        var saga = Seed("The saga", ArticleCategory.Plot);
+        var chapter = Seed("A chapter", ArticleCategory.Plot);
+        chapter.ChangeParent(saga, [], WorldFactory.CreatedAt);
+        var folder = Seed("Notes", ArticleCategory.General);
+        folder.ChangeParent(chapter, [saga.Id], WorldFactory.CreatedAt);
+        var scene = Seed("The pier", ArticleCategory.Scene);
+        scene.ChangeParent(folder, [chapter.Id, saga.Id], WorldFactory.CreatedAt);
+        var (abel, bo, cleo) = (Person("Abel"), Person("Bo"), Person("Cleo"));
+        _npc.ChangeRole("Captain", WorldFactory.CreatedAt);
+
+        await AssignAsync(saga, _npc);
+        await AssignAsync(saga, abel);
+        await AssignAsync(chapter, abel);
+        await AssignAsync(chapter, bo);
+        await AssignAsync(scene, bo);
+        await AssignAsync(scene, cleo);
+
+        Assert.Equal(
+            [("Abel", "A chapter"), ("Bo", "The pier"), ("Captain Vex", "The saga"), ("Cleo", "The pier")],
+            (await AssignedAsync(scene)).Select(npc => (npc.Name, npc.SourceName)));
+        Assert.Equal(
+            [("Abel", "A chapter"), ("Bo", "A chapter"), ("Captain Vex", "The saga")],
+            (await AssignedAsync(chapter)).Select(npc => (npc.Name, npc.SourceName)));
+        Assert.Equal("Captain", (await AssignedAsync(scene))[2].Role);
+
+        cleo.Delete(WorldFactory.CreatedAt);
+        bo.Update("Bo", ArticleCategory.Organisation, null, null, null, WorldFactory.CreatedAt);
+
+        Assert.Equal(["Abel", "Captain Vex"], (await AssignedAsync(scene)).Select(npc => npc.Name));
+    }
+
+    [Fact]
+    public async Task ACycleOfParentsEndsTheWalk()
+    {
+        var saga = Seed("The saga", ArticleCategory.Plot);
+        var chapter = Seed("A chapter", ArticleCategory.Plot);
+        chapter.ChangeParent(saga, [], WorldFactory.CreatedAt);
+        saga.ChangeParent(chapter, [], WorldFactory.CreatedAt);
+        await AssignAsync(saga, _npc);
+
+        Assert.Equal("The saga", Assert.Single(await AssignedAsync(chapter)).SourceName);
+    }
+
+    [Fact]
+    public async Task PlayersSeeNoNpcsOfAPublishedScene()
+    {
+        var scene = Seed("The pier", ArticleCategory.Scene);
+        await AssignAsync(scene, _npc);
+        _npc.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
+        scene.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
+        _context.SignedIn = _player;
+
+        Assert.Empty(await AssignedAsync(scene));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => AssignAsync(scene, _npc, isAssigned: false));
+    }
+
+    [Fact]
+    public async Task AssignsOnlyNpcsOfTheCampaignButRemovesADeletedOne()
+    {
+        var scene = Seed("The pier", ArticleCategory.Scene);
+        var guild = Seed("Guild", ArticleCategory.Organisation);
+        await AssignAsync(scene, _npc);
+
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => AssignAsync(scene, guild));
+        await Assert.ThrowsAsync<DomainException>(() => AssignAsync(guild, _npc));
+        _npc.Delete(WorldFactory.CreatedAt);
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => AssignAsync(scene, _npc));
+        await AssignAsync(scene, _npc, isAssigned: false);
+
+        Assert.Empty(scene.AssignedNpcs.Value);
+    }
+
+    [Fact]
+    public async Task AnAssignmentIsRepeatedOnTopOfAConcurrentChange()
+    {
+        var scene = Seed("The pier", ArticleCategory.Scene);
+        var abel = Person("Abel");
+        _context.Articles.CompetingChange = stored => stored.AssignNpc(abel, WorldFactory.CreatedAt);
+
+        await AssignAsync(scene, _npc);
+
+        Assert.Equal(["Abel", "Captain Vex"], (await AssignedAsync(scene)).Select(npc => npc.Name));
+    }
+
+    [Fact]
+    public async Task AnNpcAppearsWhereItIsAssignedAndInEverySceneOfAFight()
+    {
+        var plot = Seed("The heist", ArticleCategory.Plot);
+        var (bridge, cellar) = (Seed("The bridge", ArticleCategory.Scene), Seed("The cellar", ArticleCategory.Scene));
+        await AssignAsync(plot, _npc);
+        var fight = Encounter.Create(_campaign.Id, "Deck fight", [bridge.Id, cellar.Id], null, WorldFactory.CreatedAt);
+        fight.ChangeCombatants(
+            [new Combatant(CombatantId.New(), "Vex", CombatantSource.OfNpc(_npc.Id), CombatantSide.Enemy, 1, [])],
+            WorldFactory.CreatedAt);
+        await _encounters.AddAsync(fight, Token);
+
+        var appearances = await AppearancesAsync();
+
+        Assert.Equal(["The bridge", "The cellar", "The heist"], appearances.Articles.Select(article => article.Name));
+        Assert.Equal([plot.Id.Value], appearances.AssignedArticleIds);
+    }
+
+    private Article Person(string name) => Seed(name, ArticleCategory.Person);
+
+    private async Task<ArticleResponse> AssignAsync(Article holder, Article npc, bool isAssigned = true) =>
+        await new SetArticleNpcCommandHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Clock)
+            .Handle(new SetArticleNpcCommand(holder.Id, npc.Id, isAssigned), Token);
+
+    private async Task<IReadOnlyList<AssignedNpcResponse>> AssignedAsync(Article holder) =>
+        await new ListAssignedNpcsQueryHandler(_context.Articles, _context.Scopes, _context.Policy)
+            .Handle(new ListAssignedNpcsQuery(holder.Id), Token);
 
     private Article Seed(string name, ArticleCategory category) =>
         _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, name, category));

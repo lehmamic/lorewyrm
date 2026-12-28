@@ -4,6 +4,7 @@ import { DocumentAside, DocumentFooter, DocumentLayout, DocumentMain } from '@lo
 
 import { EncounterLinkKind } from '../encounters/encounter-link';
 import { LinkedEncounters } from '../encounters/linked-encounters';
+import { ArticleNpcs } from '../npcs/article-npcs';
 import { NpcView } from '../npcs/npc-view';
 import { ArticleCategory } from './article-category';
 import type { ArticleData } from './article-data';
@@ -14,7 +15,7 @@ import { ArticleReading } from './article-reading';
 import { type ArticleScope, ArticleScopeKind } from './article-scope';
 import { ArticleStatusControl } from './article-status-control';
 import { ArticleToolbar } from './article-toolbar';
-import { ArticleEncounters } from './article-view.styled';
+import { ArticleAsideSection } from './article-view.styled';
 import { PlotScenes } from './plot-scenes';
 import { SceneLinks } from './scene-links';
 import type { ArticleStatusChange } from './use-article-status-change';
@@ -61,8 +62,12 @@ export function ArticleView({
   );
 
   if (npc) {
-    return <NpcView campaignId={scope.id} article={article} npc={npc} toolbar={toolbar} facts={facts} />;
+    return (
+      <NpcView campaignId={scope.id} article={article} npc={npc} articles={articles} toolbar={toolbar} facts={facts} />
+    );
   }
+
+  const holdsNpcs = article.category === ArticleCategory.Plot || article.category === ArticleCategory.Scene;
 
   return (
     <DocumentLayout isReading>
@@ -75,10 +80,15 @@ export function ArticleView({
         {scenes && article.category === ArticleCategory.Scene && (
           <SceneLinks article={article} articles={articles} sceneLinks={scenes.links} pathOf={pathOf} />
         )}
+        {holdsNpcs && article.isCampaignArticle && article.viewerCanEdit && (
+          <ArticleAsideSection>
+            <ArticleNpcs campaignId={scope.id} articleId={article.id} />
+          </ArticleAsideSection>
+        )}
         {article.category === ArticleCategory.Scene && article.isCampaignArticle && article.viewerCanEdit && (
-          <ArticleEncounters>
+          <ArticleAsideSection>
             <LinkedEncounters campaignId={scope.id} target={{ kind: EncounterLinkKind.Scene, id: article.id }} />
-          </ArticleEncounters>
+          </ArticleAsideSection>
         )}
       </DocumentAside>
       {scenes && article.category === ArticleCategory.Plot && article.isCampaignArticle && (

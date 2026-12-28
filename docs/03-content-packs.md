@@ -83,6 +83,23 @@ Texts on a character sheet link the name of an entry. An entry and a variant giv
 
 The rules are in the [plugin API](../src/packages/plugin-api/README.md#word-forms). This needs plugin API 1.37.
 
+### Relationships between entries
+
+The app shows what an entry belongs to and what belongs to it, such as the subclasses on a class, when the rule plugin of the system
+declares it. A pack takes part by putting the named entries into the `data` of its entries, under the key of the facet:
+
+```json
+{ "id": "demo:song:low-tide", "type": "song", "data": { "choirs": ["ferry", "demo:choir:lantern"] } }
+```
+
+- Name an entry by its whole id, or by its slug. It can come from this pack, another pack or the compendium of the plugin.
+- A reader sees only the entries of the books that are open to them. A name without an entry is left out.
+- A facet of your own takes part in names and filters with `entryType` in the `facets` of the manifest, without `values`. It is no
+  relationship on the page of an entry, which only a rule plugin declares.
+
+Which keys take part, and the rules, are in the [plugin API](../src/packages/plugin-api/README.md#relationships-between-entries). This
+needs plugin API 1.39.
+
 ### Rename an entry
 
 An entry whose id changes names its former ids, so that characters, loot, encounters and links keep working:

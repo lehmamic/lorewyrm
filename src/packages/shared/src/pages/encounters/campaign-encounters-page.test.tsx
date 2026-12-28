@@ -13,6 +13,7 @@ import {
   encounterCharacterFixture,
   encounterFixture,
   encounterRatingFixture,
+  encounterSceneFixture,
   sessionFixture,
   statblockFixture,
 } from '../../test/api-fixtures';
@@ -40,7 +41,7 @@ function openEncounters(
     encounters,
     ...overrides,
   });
-  const api = createEncounterMutations(campaign, { 'scene-1': 'The gate' });
+  const api = createEncounterMutations(campaign, { 'scene-1': 'The gate', 'scene-2': 'The vault' });
   const failures = { left: packFailures };
   const app = renderApp({
     path,
@@ -51,6 +52,7 @@ function openEncounters(
       compendium: [caveToad, toadIdol],
       articles: [
         articleFixture({ id: 'scene-1', name: 'The gate', category: 'SCENE', isCampaignArticle: true }),
+        articleFixture({ id: 'scene-2', name: 'The vault', category: 'SCENE', isCampaignArticle: true }),
         articleFixture({ id: 'person-1', name: 'Captain Vex', category: 'PERSON', isCampaignArticle: true }),
       ],
       onMutation: api.onMutation,
@@ -325,26 +327,76 @@ describe('CampaignEncountersPage', () => {
     expect(screen.getByRole('link', { name: /Ambush at the docks/ })).toHaveTextContent('Not rated');
   });
 
-  it('attaches the encounter to a scene and a session', async () => {
-    const { user, calls } = openEncounters([encounterFixture()]);
+  const sceneList = () => screen.findByRole('list', { name: 'Scenes' });
+  const scenesOfList = async () =>
+    within(await sceneList())
+      .getAllByRole('link')
+      .map(({ textContent }) => textContent);
 
-    await user.click(await screen.findByRole('button', { name: 'Scene' }));
+  it('attaches the encounter to several scenes and a session', async () => {
+    const { user, calls, container } = openEncounters([encounterFixture()]);
+
+    await user.click(await screen.findByRole('button', { name: 'Add a scene' }));
     await user.click(await screen.findByRole('option', { name: 'The gate' }));
-    expect(await screen.findByRole('link', { name: 'Open The gate' })).toHaveAttribute(
+    expect(within(await sceneList()).getByRole('link', { name: 'The gate' })).toHaveAttribute(
       'href',
       '/campaigns/campaign-1/articles/scene-1',
     );
+    await user.click(screen.getByRole('button', { name: 'Add a scene' }));
+    expect(screen.queryByRole('option', { name: 'The gate' })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('option', { name: 'The vault' }));
+    await waitFor(async () => expect(await scenesOfList()).toEqual(['The gate', 'The vault']));
     await user.click(screen.getByRole('button', { name: 'Session' }));
     await user.click(await screen.findByRole('option', { name: 'Session 1' }));
     expect(await screen.findByRole('link', { name: 'Open Session 1' })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
 
-    await user.click(screen.getByRole('button', { name: 'Scene' }));
-    await user.click(await screen.findByRole('option', { name: 'No scene' }));
-    await waitFor(() => expect(screen.queryByRole('link', { name: 'Open The gate' })).not.toBeInTheDocument());
-    expect(inputsOf(calls, 'linkEncounterToScene')).toEqual([
-      { id: 'encounter-1', sceneId: 'scene-1' },
-      { id: 'encounter-1', sceneId: null },
+    expect(inputsOf(calls, 'setEncounterScene')).toEqual([
+      { id: 'encounter-1', sceneId: 'scene-1', isAssigned: true },
+      { id: 'encounter-1', sceneId: 'scene-2', isAssigned: true },
     ]);
+  });
+
+  it('removes a scene at once, keeps the focus on the next one and brings it back with undo', async () => {
+    const scenes = [encounterSceneFixture('scene-1', 'The gate'), encounterSceneFixture('scene-2', 'The vault')];
+    const { user, calls } = openEncounters([encounterFixture({ scenes })]);
+
+    await user.click(await screen.findByRole('button', { name: 'Remove the scene The gate' }));
+
+    expect(await screen.findByText('Removed the scene The gate')).toBeInTheDocument();
+    await waitFor(async () => expect(await scenesOfList()).toEqual(['The vault']));
+    await waitFor(async () => expect(within(await sceneList()).getByRole('listitem')).toHaveFocus());
+    await user.click(screen.getByRole('button', { name: /Undo/ }));
+    await waitFor(async () => expect(await scenesOfList()).toEqual(['The vault', 'The gate']));
+    expect(inputsOf(calls, 'setEncounterScene')).toEqual([
+      { id: 'encounter-1', sceneId: 'scene-1', isAssigned: false },
+      { id: 'encounter-1', sceneId: 'scene-1', isAssigned: true },
+    ]);
+  });
+
+  it('says when a scene could not be added', async () => {
+    const { user, failures } = openEncounters([encounterFixture()]);
+    failures.set('setEncounterScene', 'This scene does not exist any more.');
+
+    await user.click(await screen.findByRole('button', { name: 'Add a scene' }));
+    await user.click(await screen.findByRole('option', { name: 'The gate' }));
+
+    expect(await screen.findByText('This scene does not exist any more.')).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Scenes' })).not.toBeInTheDocument();
+  });
+
+  it('lists an encounter of two scenes under each and finds it by either', async () => {
+    const scenes = [encounterSceneFixture('scene-1', 'The gate'), encounterSceneFixture('scene-2', 'The vault')];
+    const { user } = openEncounters([encounterFixture({ scenes })], { path: `${list}?group=scene` });
+
+    for (const name of ['The gate', 'The vault']) {
+      const group = await screen.findByRole('list', { name });
+      expect(within(group).getByRole('link', { name: /^Ambush at the docks/ })).toBeInTheDocument();
+      expect(within(group).getByRole('link', { name: `Scene: ${name}` })).toBeInTheDocument();
+    }
+    await user.click(screen.getByRole('button', { name: 'Filter by scene: All scenes' }));
+    await user.click(await screen.findByRole('option', { name: 'The vault' }));
+    expect(screen.getAllByRole('link', { name: /^Ambush at the docks/ })).not.toHaveLength(0);
   });
 
   it('deletes at once and restores on undo', async () => {
@@ -370,11 +422,11 @@ describe('CampaignEncountersPage', () => {
     expect(screen.getByRole('radio', { name: 'Enemy' })).toBeChecked();
   });
 
-  const gate = { __typename: 'EncounterScene', articleId: 'scene-1', name: 'The gate' };
+  const gate = encounterSceneFixture('scene-1', 'The gate');
   const evening = { __typename: 'EncounterSession', sessionId: 'session-1', title: 'Session 1' };
   const prepared = () => [
-    encounterFixture({ scene: gate, session: evening }),
-    encounterFixture({ id: 'encounter-2', title: 'Rats', scene: gate, isPlayed: true }),
+    encounterFixture({ scenes: [gate], session: evening }),
+    encounterFixture({ id: 'encounter-2', title: 'Rats', scenes: [gate], isPlayed: true }),
     encounterFixture({ id: 'encounter-3', title: 'Toad pond' }),
   ];
   const titles = () =>

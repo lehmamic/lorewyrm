@@ -97,6 +97,24 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
     }
 
     [Fact]
+    public async Task StoresAddedNpcsAndReadsARunWithoutThem()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoSessionRepository(database);
+        var session = Create(CampaignId.New());
+        var (scene, npc) = (ArticleId.New(), ArticleId.New());
+        session.AddNpc(scene, npc, Now);
+        await repository.AddAsync(session, Token);
+
+        Assert.Equal([new SessionNpc(scene, npc)], (await repository.FindByIdAsync(session.Id, Token))!.Run.Value.Npcs);
+
+        await database.GetCollection<BsonDocument>(SessionDocument.CollectionName)
+            .UpdateManyAsync(new BsonDocument(), new BsonDocument("$unset", new BsonDocument("run.npcs", 1)), cancellationToken: Token);
+
+        Assert.Empty((await repository.FindByIdAsync(session.Id, Token))!.Run.Value.Npcs);
+    }
+
+    [Fact]
     public async Task ReadsADocumentWithoutARun()
     {
         var database = mongo.NewDatabase();

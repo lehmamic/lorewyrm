@@ -8,6 +8,7 @@ using DmTool.Application.Sessions.Commands.FixSessionDate;
 using DmTool.Application.Sessions.Commands.OpenDatePoll;
 using DmTool.Application.Sessions.Commands.ProposeDate;
 using DmTool.Application.Sessions.Commands.ScheduleSession;
+using DmTool.Application.Sessions.Commands.SetSessionNpc;
 using DmTool.Application.Sessions.Commands.VoteOnDate;
 using DmTool.Application.Sessions.Queries.GetSession;
 using DmTool.Application.Sessions.Queries.ListCampaignSessions;
@@ -118,6 +119,17 @@ public sealed class SessionTools(IMediator mediator)
                 SessionId.From(sessionId),
                 startSceneId is { } start ? ArticleId.From(start) : null,
                 [.. expectedSceneIds.Select(ArticleId.From)]), cancellationToken));
+
+    [McpServerTool(Name = "set_session_npc")]
+    [Description("Adds an NPC to a scene for one session only, or removes it again (game master). set_article_npc assigns it to the scene for good.")]
+    public async Task<SessionResponse> SetSessionNpc(
+        [Description("The id of the session (a UUID).")] Guid sessionId,
+        [Description("The id of the scene (a UUID).")] Guid sceneId,
+        [Description("The id of the NPC (a UUID).")] Guid npcId,
+        [Description("True to add, false to remove.")] bool isPresent = true,
+        CancellationToken cancellationToken = default) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new SetSessionNpcCommand(SessionId.From(sessionId), ArticleId.From(sceneId), ArticleId.From(npcId), isPresent), cancellationToken));
 
     [McpServerTool(Name = "vote_on_session_date")]
     [Description("Answers one proposal of a date poll as the signed-in player. Only with the user's consent.")]

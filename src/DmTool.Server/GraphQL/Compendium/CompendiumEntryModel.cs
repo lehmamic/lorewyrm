@@ -42,10 +42,12 @@ public sealed record CompendiumEntryModel(
     [property: GraphQLDescription("The former ids of this entry that still lead to it.")] IReadOnlyList<string> ReplacedIds,
     [property: GraphQLIgnore] CampaignId? CampaignId,
     [property: GraphQLIgnore] SourceScope Scope,
-    [property: GraphQLIgnore] string? PreferredSource)
+    [property: GraphQLIgnore] string? PreferredSource,
+    [property: GraphQLIgnore] string Locale)
 {
     public static CompendiumEntryModel From(
         CompendiumEntryResponse entry,
+        string locale,
         CampaignId? campaignId,
         SourceScope scope = SourceScope.Reader,
         string? preferredSource = null) =>
@@ -85,5 +87,6 @@ public sealed record CompendiumEntryModel(
             entry.ReplacedIds,
             campaignId,
             scope,
-            preferredSource);
+            preferredSource,
+            locale);
 }

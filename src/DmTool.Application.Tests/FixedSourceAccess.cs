@@ -12,6 +12,8 @@ internal sealed class FixedSourceAccess : ICompendiumSourceAccess
 
     public HashSet<string> UnlockedBooks { get; } = new(StringComparer.Ordinal);
 
+    public RuleSystemId System { get; set; } = RuleSystemCatalog.DnD2024;
+
     public bool OwnsBooks { get; set; }
 
     public List<SourceScope> CampaignScopes { get; } = [];
@@ -23,8 +25,8 @@ internal sealed class FixedSourceAccess : ICompendiumSourceAccess
     public IReadOnlyList<string> OwnBooks { get; set; } = [];
 
     private SourceAccess Open => Order.Count > 0
-        ? new([.. Order.Select(IReadOnlySet<BookId> (source) => new HashSet<BookId> { BookId.Of(RuleSystemCatalog.DnD2024, source) })])
-        : new(UnlockedBooks.Select(source => BookId.Of(RuleSystemCatalog.DnD2024, source)).ToHashSet());
+        ? new([.. Order.Select(IReadOnlySet<BookId> (source) => new HashSet<BookId> { BookId.Of(System, source) })])
+        : new(UnlockedBooks.Select(source => BookId.Of(System, source)).ToHashSet());
 
     public Task<SourceAccess> GetAsync(CampaignId? campaignId, SourceScope scope, CancellationToken cancellationToken) =>
         Task.FromResult(campaignId == CampaignWithBooks || OpensBooksOfCaller(scope, isInCampaign: campaignId is not null)
@@ -48,6 +50,6 @@ internal sealed class FixedSourceAccess : ICompendiumSourceAccess
         return Task.FromResult(scope is not SourceScope.Character || OwnBooks.Count == 0
             ? Open
             : new SourceAccess(
-                [.. Open.Tiers, OwnBooks.Select(source => BookId.Of(RuleSystemCatalog.DnD2024, source)).ToHashSet()]));
+                [.. Open.Tiers, OwnBooks.Select(source => BookId.Of(System, source)).ToHashSet()]));
     }
 }

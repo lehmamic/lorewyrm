@@ -41,18 +41,18 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 2 | [Play a character and level up](play-character.md) | damage, conditions, items, rest, level 2, status | 1 |
 | 3 | [Print a character](print-character.md) | sheet and spell cards, two languages, A4 and Letter | 1 |
 | 4 | [Create a spellcaster](create-spellcaster.md) | cleric without a book, spells, prints, level 2 | |
-| 5 | [Run a session with a fight](run-session.md) | session, scenes, encounter, initiative, damage, conditions, end, log | |
+| 5 | [Run a session with a fight](run-session.md) | session, scenes, encounter, NPCs of a scene, initiative, damage, conditions, end, log | |
 | 6 | [Create a world and a campaign](create-campaign.md) | wizard, dashboard | |
 | 7 | [Invite players](invite-players.md) | mail, acceptance, reduced rights, withdrawal | |
 | 8 | [Bring a character into a campaign](share-character.md) | assign, hand over, delete, leave | 1, 7 |
 | 9 | [Give a character a name, an avatar and a cover](character-pictures.md) | rename, upload, crop, lists, members, fight, copy, remove, rights | 1, 7 |
 | 10 | [Write and publish articles](write-articles.md) | edit, drafts, publish | 7 |
-| 11 | [Describe people of the game master](manage-npcs.md) | NPC, stat block, links, secrets | 7, 10 |
-| 12 | [Plan plots and scenes](plan-scenes.md) | plot, scene graph, transitions | 7, 10 |
+| 11 | [Describe people of the game master](manage-npcs.md) | NPC, stat block, links, plots and scenes, secrets | 7, 10 |
+| 12 | [Plan plots and scenes](plan-scenes.md) | plot, scene graph, transitions, NPCs | 7, 10 |
 | 13 | [Make own stat blocks](own-stat-blocks.md) | copy, edit, print, delete | 7 |
 | 14 | [Find a date for a session](schedule-session.md) | date poll, votes, bell | 5, 7 |
 | 15 | [Prepare a session](prepare-session.md) | tasks, scenes, delete | 5, 7 |
-| 16 | [Write a session log](write-session-log.md) | log, secret part, diary | 5, 7 |
+| 16 | [Write a session log](write-session-log.md) | log, secret part, diary, new logs on the start page | 5, 7 |
 | 17 | [Look something up in the compendium](browse-compendium.md) | search, filter, roll, print cards | |
 | 18 | [Assign, unlock and read a book](unlock-books.md) | licenses, reader, revoke | 7 |
 | 19 | [Change and delete a campaign](campaign-settings.md) | basics, party, rhythm, cover | |
@@ -80,6 +80,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 41 | [Carry items on the character sheet](carry-items.md) | table, copies, slot, shared row, adding, search and filter, undo, item states, widths, German, print | after 1 to 40, or alone |
 | 42 | [Use the spells of a character](use-spells.md) | values, tables per level, rolls, marks, uses at the heading, rests, filter, pencil, phone, German, reader, retired | after 1 to 41, or alone |
 | 43 | [Take notes on a character](take-notes.md) | groups, filter, stored notes, fill, undo, draft, command, dropped group, too long, reader, widths, German | after 1 to 42, or alone |
+| 44 | [Follow the relationships of a compendium entry](follow-entry-relations.md) | names, links, all of them, column, filter, popover, print, phone, German, locked book | after 1 to 43, or alone |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.
@@ -92,9 +93,9 @@ Not mapped, and why:
 - Menus and notifications of the system: no step reaches them.
 - The other rule systems: D&D is the only one with a plugin of its own. `install-rule-system` proves that another one can be added, and
   `use-sheet-header`,
-  `actions-and-choices`, `rule-plugin-aborts`, `senses-and-proficiencies`, `describe-a-person`, `carry-items`, `use-spells` and `take-notes`
-  install invented ones with a header, a list of actions, a check that aborts, grouped training, details of a person, details of items, tables
-  of spells or groups of notes.
+  `actions-and-choices`, `rule-plugin-aborts`, `senses-and-proficiencies`, `describe-a-person`, `carry-items`, `use-spells`, `take-notes` and
+  `follow-entry-relations` install invented ones with a header, a list of actions, a check that aborts, grouped training, details of a person, details of items, tables
+  of spells, groups of notes or relationships between entries.
 - Many MCP tools: the journeys call only some of them. After a change in one, search for its name in this folder. When no journey calls it, drive it
   with `mcp` and prove a refusal with `refused`.
 - Parts of a mapped feature that a journey leaves out are listed under `Gotchas` of its file as "not driven".

@@ -45,7 +45,7 @@ function HoveredEntry({ entryId, campaignId }: { entryId: string; campaignId: st
   const entry = data.compendiumEntriesByIds[0];
 
   return entry ? (
-    <CompendiumEntryView entry={entry} campaignId={campaignId} />
+    <CompendiumEntryView entry={entry} campaignId={campaignId} isShort />
   ) : (
     <Text>{t`The compendium has no such entry.`}</Text>
   );

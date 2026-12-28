@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Eye, EyeOff, Pencil, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 import {
@@ -9,6 +9,7 @@ import {
   ControlSize,
   Heading,
   HeadingSize,
+  highlightElement,
   IconButton,
   Switch,
   Text,
@@ -43,13 +44,20 @@ type SessionLogEntryProps = {
   campaignId: string;
   sessionId: string;
   sessionStatus: string;
+  isSelected: boolean;
 };
 
-export function SessionLogEntry({ log: logRef, campaignId, sessionId, sessionStatus }: SessionLogEntryProps) {
+export function SessionLogEntry({
+  log: logRef,
+  campaignId,
+  sessionId,
+  sessionStatus,
+  isSelected,
+}: SessionLogEntryProps) {
   const { t } = useLingui();
   const { formatInstant } = useDateFormat();
   const { personName } = useSessionLabels();
-  const { kindLabel, visibilityLabel } = useSessionLogLabels();
+  const { kindLabel, logTitle, visibilityLabel } = useSessionLogLabels();
   const showError = useErrorToast();
   const showUndo = useUndoToast();
   const [isEditing, setIsEditing] = useState(false);
@@ -89,6 +97,18 @@ export function SessionLogEntry({ log: logRef, campaignId, sessionId, sessionSta
   const author = log.author.isViewer ? t`You` : personName(log.author.displayName);
   const label = kindLabel(kind);
   const headingId = `session-log-${id}`;
+
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const card = cardRef.current;
+    if (isSelected && card) {
+      card.focus({ preventScroll: true });
+      highlightElement(card);
+      // Last, so that it wins over the smooth scroll of highlightElement.
+      card.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }, [isSelected]);
 
   const remove = async () => {
     try {
@@ -136,11 +156,17 @@ export function SessionLogEntry({ log: logRef, campaignId, sessionId, sessionSta
   }
 
   return (
-    <Card role="article" aria-labelledby={headingId}>
+    <Card
+      ref={cardRef}
+      role="article"
+      aria-labelledby={headingId}
+      aria-current={isSelected || undefined}
+      tabIndex={isSelected ? -1 : undefined}
+    >
       <LogEntryHeader>
         <LogEntryFacts>
           <Heading level={4} size={HeadingSize.Small} id={headingId}>
-            {character ? t`${label} of ${character.name}` : label}
+            {logTitle(kind, character?.name)}
           </Heading>
           <Text size={TextSize.Small} color={TextColor.Muted}>
             {author} · {formatInstant(parseInstant(log.createdAt))}

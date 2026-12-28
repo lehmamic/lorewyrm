@@ -8,8 +8,10 @@ import { CharacterFacts } from '../characters/character-facts';
 import { CharacterStatusBadge } from '../characters/character-status-badge';
 import { useBookArguments } from '../compendium/book-scope';
 import { EntryFacts } from '../compendium/entry-facts';
+import { EntryRelations } from '../compendium/entry-relations';
 import { ruleShortTextOf, shortTextOf } from '../compendium/short-text';
 import { splitDescription } from '../compendium/split-description';
+import { facetsBesideRelations, factsBesideRelations } from '../compendium/use-entry-content';
 import { useLocale } from '../i18n/locale-provider';
 import { useMeasures } from '../measures/use-measures';
 import { parseTheme } from '../plugin-display/parse-theme';
@@ -148,9 +150,15 @@ function CompendiumSummary({ id, campaignId, head }: SummaryProps & { head: Reac
           summaryLanguage
           theme
           facets {
+            key
             label
             values
           }
+          relations {
+            facet
+            label
+          }
+          ...entryRelations_entry
         }
       }
     `,
@@ -175,11 +183,15 @@ function CompendiumSummary({ id, campaignId, head }: SummaryProps & { head: Reac
   const text = (value: string) => measures.text(value, entry.language);
   const { subtitle, facts } = splitDescription(entry.description ?? '', { dropTables: true });
   const short = shortTextOf(entry, measures.text);
-  const facets = entry.facets.map(({ label, values }) => ({ label, value: values.join(', ') }));
-  const shown = (facts.length > 0 ? facts : facets).slice(0, maximumFacts).map(({ label, value }) => ({
+  const facets = facetsBesideRelations(entry.facets, entry.relations).map(({ label, values }) => ({
     label,
-    value: text(value),
+    value: values.join(', '),
   }));
+  const found = facts.length > 0 ? facts : facets;
+  const shown = factsBesideRelations(found, entry.relations)
+    .slice(0, maximumFacts)
+    .map(({ label, value }) => ({ label, value: text(value) }));
+  const hasNothing = entry.relations.length === 0 && shown.length === 0;
 
   return (
     <EdgeToEdgeDisplayContext value={true}>
@@ -191,9 +203,10 @@ function CompendiumSummary({ id, campaignId, head }: SummaryProps & { head: Reac
               {text(subtitle)}
             </Text>
           )}
+          <EntryRelations entry={entry} language={entry.language} campaignId={campaignId} isShort />
           <EntryFacts facts={shown} />
           {short && <SummaryText>{short}</SummaryText>}
-          {!short && shown.length === 0 && <OpenEntryWithoutText id={id} maximumFacts={maximumFacts} />}
+          {!short && hasNothing && <OpenEntryWithoutText id={id} maximumFacts={maximumFacts} />}
         </SummaryRoot>
       </PluginDisplay>
     </EdgeToEdgeDisplayContext>

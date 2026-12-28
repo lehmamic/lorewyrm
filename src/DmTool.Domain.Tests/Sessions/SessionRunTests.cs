@@ -52,6 +52,41 @@ public sealed class SessionRunTests
     }
 
     [Fact]
+    public void AnNpcIsAddedToASceneOnceAndSurvivesEveryOtherChange()
+    {
+        var (bridge, cellar, vex) = (ArticleId.New(), ArticleId.New(), ArticleId.New());
+
+        _session.AddNpc(bridge, vex, Now);
+        _session.AddNpc(bridge, vex, Now);
+        _session.AddNpc(cellar, vex, Now);
+        _session.ChangePath([Note("one")], Now);
+        _session.ChangeNotes("x", Now);
+        Start(Monsters(1));
+        Start(Monsters(1));
+        _session.EndFight(_encounter, Now);
+        _session.ReopenFight(_encounter, Now);
+        _session.MapEntryReferences((_, _, value, _) => value);
+
+        Assert.Equal([new SessionNpc(bridge, vex), new SessionNpc(cellar, vex)], _session.Run.Value.Npcs);
+
+        _session.RemoveNpc(bridge, vex, Now);
+        _session.RemoveNpc(bridge, vex, Now);
+
+        Assert.Equal([new SessionNpc(cellar, vex)], _session.Run.Value.Npcs);
+    }
+
+    [Fact]
+    public void LimitsTheAddedNpcs()
+    {
+        for (var index = 0; index < SessionRun.MaxNpcs; index++)
+        {
+            _session.AddNpc(ArticleId.New(), ArticleId.New(), Now);
+        }
+
+        Assert.Throws<DomainException>(() => _session.AddNpc(ArticleId.New(), ArticleId.New(), Now));
+    }
+
+    [Fact]
     public void ADeletedSessionIsNotRun()
     {
         _session.Delete(Now);

@@ -22,7 +22,8 @@ internal sealed record SessionDocument(
     Instant? DeletedAt,
     Instant? PollCancelledAt = null,
     long? Version = null,
-    SessionRunDocument? Run = null)
+    SessionRunDocument? Run = null,
+    Instant? PlayedAt = null)
 {
     public const string CollectionName = "sessions";
 
@@ -46,7 +47,8 @@ internal sealed record SessionDocument(
             session.DeletedAt,
             session.PollCancelledAt,
             session.Version,
-            SessionRunDocument.From(session.Run.Value));
+            SessionRunDocument.From(session.Run.Value),
+            session.PlayedAt);
     }
 
     public Session ToSession() =>
@@ -67,5 +69,6 @@ internal sealed record SessionDocument(
             DeletedAt,
             PollCancelledAt,
             Version,
-            Run?.ToRun());
+            Run?.ToRun(),
+            PlayedAt);
 }

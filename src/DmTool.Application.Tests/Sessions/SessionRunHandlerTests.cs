@@ -10,6 +10,7 @@ using DmTool.Application.Sessions.Commands.ChangeSessionNotes;
 using DmTool.Application.Sessions.Commands.ChangeSessionPath;
 using DmTool.Application.Sessions.Commands.EndSessionFight;
 using DmTool.Application.Sessions.Commands.ReopenSessionFight;
+using DmTool.Application.Sessions.Commands.SetSessionNpc;
 using DmTool.Application.Sessions.Commands.StartSessionFight;
 using DmTool.Application.Sessions.Queries.GetSession;
 using DmTool.Application.Statblocks;
@@ -284,10 +285,43 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AnNpcIsAddedToASceneForOneSession()
+    {
+        var bridge = Scene("The bridge");
+        var vex = Npc("Vex", null);
+
+        await NpcAsync(bridge.Id, vex.Id, isPresent: true);
+        var added = await NpcAsync(bridge.Id, vex.Id, isPresent: true);
+
+        Assert.Equal(new SessionNpcResponse(bridge.Id.Value, vex.Id.Value, "Vex"), Assert.Single(added.Run!.Npcs));
+        Assert.Empty(bridge.AssignedNpcs.Value);
+
+        vex.Delete(WorldFactory.CreatedAt);
+        Assert.Empty((await GetAsync()).Run!.Npcs);
+        Assert.Empty((await NpcAsync(bridge.Id, vex.Id, isPresent: false)).Run!.Npcs);
+        vex.Restore(WorldFactory.CreatedAt);
+        Assert.Empty((await GetAsync()).Run!.Npcs);
+    }
+
+    [Fact]
+    public async Task OnlyAGameMasterAddsAnNpcOfTheCampaignToOneOfItsScenes()
+    {
+        var bridge = Scene("The bridge");
+        var vex = Npc("Vex", null);
+        var plot = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign));
+
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => NpcAsync(plot.Id, vex.Id, isPresent: true));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => NpcAsync(bridge.Id, plot.Id, isPresent: true));
+        _context.SignedIn = _player;
+        await Assert.ThrowsAsync<AccessDeniedException>(() => NpcAsync(bridge.Id, vex.Id, isPresent: true));
+        Assert.Null((await GetAsync()).Run);
+    }
+
+    [Fact]
     public async Task AFightOfAnotherCampaignIsRefused()
     {
         var foreign = Encounter.Create(
-            CampaignFactory.Start(_world, _host).Id, "Elsewhere", null, null, WorldFactory.CreatedAt);
+            CampaignFactory.Start(_world, _host).Id, "Elsewhere", [], null, WorldFactory.CreatedAt);
         await _encounters.AddAsync(foreign, Token);
 
         await Assert.ThrowsAsync<ReferenceNotFoundException>(() => StartAsync(foreign.Id));
@@ -532,7 +566,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
 
     private Encounter Ambush(params Combatant[] combatants)
     {
-        var encounter = Encounter.Create(_campaign.Id, "Ambush", null, null, WorldFactory.CreatedAt);
+        var encounter = Encounter.Create(_campaign.Id, "Ambush", [], null, WorldFactory.CreatedAt);
         encounter.ChangeCombatants(
             combatants.Length > 0
                 ? combatants
@@ -561,6 +595,10 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         HandleAsync(
             new ChangeSessionPathCommandHandler(Editor, _sessions, _context.Articles, _context.Policy),
             new ChangeSessionPathCommand(_session.Id, steps));
+
+    private async Task<SessionResponse> NpcAsync(ArticleId sceneId, ArticleId npcId, bool isPresent) =>
+        await new SetSessionNpcCommandHandler(Editor, _context.Articles, _context.Policy)
+            .Handle(new SetSessionNpcCommand(_session.Id, sceneId, npcId, isPresent), Token);
 
     private Task<SessionResponse> NotesAsync(string notes) =>
         HandleAsync(

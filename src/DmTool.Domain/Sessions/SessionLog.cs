@@ -26,7 +26,8 @@ public sealed class SessionLog : Entity<SessionLogId>, IReferencesEntries
         Instant createdAt,
         Instant? updatedAt,
         Instant? deletedAt,
-        long? version = null)
+        long? version = null,
+        Instant? releasedAt = null)
     {
         Id = id;
         SessionId = sessionId;
@@ -42,6 +43,7 @@ public sealed class SessionLog : Entity<SessionLogId>, IReferencesEntries
         UpdatedAt = updatedAt;
         DeletedAt = deletedAt;
         Version = version;
+        ReleasedAt = releasedAt;
     }
 
     public SessionId SessionId { get; }
@@ -69,6 +71,8 @@ public sealed class SessionLog : Entity<SessionLogId>, IReferencesEntries
     public Instant? DeletedAt { get; private set; }
 
     public long? Version { get; private set; }
+
+    public Instant? ReleasedAt { get; private set; }
 
     public bool IsDeleted => DeletedAt is not null;
 
@@ -126,6 +130,7 @@ public sealed class SessionLog : Entity<SessionLogId>, IReferencesEntries
             throw new DomainException("Players read the log of the game master once the session has been played.");
         }
 
+        ReleasedAt = !isReleased ? null : IsReleased ? ReleasedAt : now;
         IsReleased = isReleased;
         UpdatedAt = now;
     }
@@ -188,12 +193,24 @@ public sealed class SessionLog : Entity<SessionLogId>, IReferencesEntries
             return false;
         }
 
-        // An empty entry would tell players that there is a secret part.
-        return IsByGameMaster
-            ? role == CampaignRole.GameMaster
-              || (status == SessionStatus.Played && (Text.Length > 0 || IsSecretReleased))
-            : IsReleased;
+        return (IsByGameMaster && role == CampaignRole.GameMaster) || IsOpenToGroup(status);
     }
+
+    public Instant? SharedSince(Session session)
+    {
+        if (IsDeleted || !IsOpenToGroup(session.Status))
+        {
+            return null;
+        }
+
+        return IsByGameMaster
+            ? Instant.Max(session.PlayedAt ?? CreatedAt, CreatedAt)
+            : ReleasedAt ?? CreatedAt;
+    }
+
+    // An empty entry would tell players that there is a secret part.
+    private bool IsOpenToGroup(SessionStatus status) =>
+        IsByGameMaster ? status == SessionStatus.Played && (Text.Length > 0 || IsSecretReleased) : IsReleased;
 
     private void Write(SessionLogKind kind, string? text, string? secret, CharacterId? characterId)
     {

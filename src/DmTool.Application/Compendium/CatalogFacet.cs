@@ -13,6 +13,7 @@ internal sealed class CatalogFacet
     {
         FacetDeclaration[] ordered = [.. declarations];
         _first = ordered[0];
+        EntryType = ordered.Select(declaration => declaration.Definition.EntryType).FirstOrDefault(type => type is not null);
         foreach (var declaration in ordered)
         {
             foreach (var value in declaration.Definition.Values)
@@ -30,6 +31,8 @@ internal sealed class CatalogFacet
     public string Type => _first.Definition.Type;
 
     public string Key => _first.Definition.Key;
+
+    public string? EntryType { get; }
 
     public IReadOnlyList<string> LabelledValues => _labelled;
 

@@ -1,0 +1,44 @@
+{
+  "manifest": {
+    "id": "glass-orchard-almanac",
+    "system": "glass-orchard",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "name": { "en": "Orchard almanac", "de": "Gartenalmanach" },
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "orchard-almanac",
+        "kind": "book",
+        "name": { "en": "The Orchard Almanac", "de": "Der Gartenalmanach" },
+        "license": "proprietary"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "glass-orchard:craft:lamplighter",
+      "type": "craft",
+      "schemaVersion": 1,
+      "name": { "en": "Lamplighter", "de": "Laternenwärterin" },
+      "sources": [{ "source": "orchard-almanac" }]
+    },
+    {
+      "id": "glass-orchard:path:moon-graft",
+      "type": "path",
+      "schemaVersion": 1,
+      "name": { "en": "Moon Graft", "de": "Mondveredlung" },
+      "sources": [{ "source": "orchard-almanac" }],
+      "data": { "craft": "glass-orchard:craft:grafter" }
+    },
+    {
+      "id": "glass-orchard:spell:night-pollen",
+      "type": "spell",
+      "schemaVersion": 1,
+      "name": { "en": "Night Pollen", "de": "Nachtpollen" },
+      "sources": [{ "source": "orchard-almanac" }],
+      "data": { "crafts": ["grafter"], "season": "autumn", "ring": 3 }
+    }
+  ]
+}

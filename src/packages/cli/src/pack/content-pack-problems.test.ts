@@ -146,6 +146,14 @@ describe('content packs', () => {
     expect(contentPackProblems(directory)).toEqual(['the facet spell.level is declared twice']);
   });
 
+  it('rejects a facet with values and entryType', () => {
+    const directory = copyOf('dnd-2024-sample', (pack) => {
+      pack.manifest.facets[0]!['entryType'] = 'spell';
+    });
+
+    expect(contentPackProblems(directory)).toEqual(["facet 'spell.level' has values and entryType, use only one"]);
+  });
+
   it.each([
     ['2025-03', []],
     ['2024-02-29', []],

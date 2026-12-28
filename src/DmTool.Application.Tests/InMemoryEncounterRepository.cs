@@ -47,7 +47,7 @@ internal sealed class InMemoryEncounterRepository : IEncounterRepository
             encounter.Title,
             encounter.Combatants,
             encounter.ParticipantIds,
-            encounter.SceneId,
+            encounter.SceneIds,
             encounter.SessionId,
             encounter.CreatedAt,
             encounter.UpdatedAt,

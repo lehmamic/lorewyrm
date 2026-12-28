@@ -12,6 +12,7 @@ public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
     public const int TitleMaxLength = 120;
     public const int MaxCombatants = 100;
     public const int MaxParticipants = 50;
+    public const int MaxScenes = 100;
 
     public Encounter(
         EncounterId id,
@@ -19,7 +20,7 @@ public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
         string title,
         IReadOnlyList<Combatant> combatants,
         IReadOnlyList<CharacterId>? participantIds,
-        ArticleId? sceneId,
+        IReadOnlyList<ArticleId> sceneIds,
         SessionId? sessionId,
         Instant createdAt,
         Instant? updatedAt,
@@ -32,7 +33,7 @@ public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
         Title = title;
         Combatants = combatants;
         ParticipantIds = participantIds;
-        SceneId = sceneId;
+        SceneIds = sceneIds;
         SessionId = sessionId;
         CreatedAt = createdAt;
         UpdatedAt = updatedAt;
@@ -49,7 +50,7 @@ public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
 
     public IReadOnlyList<CharacterId>? ParticipantIds { get; private set; }
 
-    public ArticleId? SceneId { get; private set; }
+    public IReadOnlyList<ArticleId> SceneIds { get; private set; }
 
     public SessionId? SessionId { get; private set; }
 
@@ -72,14 +73,14 @@ public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
     public IEnumerable<Combatant> Opponents => Combatants.Where(combatant => combatant.Side == CombatantSide.Enemy);
 
     public static Encounter Create(
-        CampaignId campaignId, string title, ArticleId? sceneId, SessionId? sessionId, Instant now) =>
+        CampaignId campaignId, string title, IReadOnlyList<ArticleId> sceneIds, SessionId? sessionId, Instant now) =>
         new(
             EncounterId.New(),
             campaignId,
             RequireTitle(title),
             [],
             participantIds: null,
-            sceneId,
+            RequireScenes(sceneIds),
             sessionId,
             now,
             updatedAt: null,
@@ -143,12 +144,57 @@ public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
         UpdatedAt = now;
     }
 
-    public void LinkScene(ArticleId? sceneId, Instant now)
+    public void AssignScene(ArticleId sceneId, Instant now)
     {
         EnsureNotDeleted();
 
-        SceneId = sceneId;
+        if (!SceneIds.Contains(sceneId))
+        {
+            ChangeScenes([.. SceneIds, sceneId], now);
+        }
+    }
+
+    public void UnassignScene(ArticleId sceneId, Instant now)
+    {
+        EnsureNotDeleted();
+
+        if (SceneIds.Contains(sceneId))
+        {
+            ChangeScenes([.. SceneIds.Where(id => id != sceneId)], now);
+        }
+    }
+
+    public void ChangeScenes(IReadOnlyList<ArticleId> sceneIds, Instant now)
+    {
+        EnsureNotDeleted();
+
+        SceneIds = RequireScenes(sceneIds);
         UpdatedAt = now;
+    }
+
+    // An older client sees only the scene `shown`, so every other scene stays.
+    public void ReplaceScene(ArticleId? shown, ArticleId? next, Instant now)
+    {
+        EnsureNotDeleted();
+
+        if (shown == next)
+        {
+            return;
+        }
+
+        if (next is not { } replacement)
+        {
+            UnassignScene(shown!.Value, now);
+        }
+        else if (shown is { } former && SceneIds.Contains(former))
+        {
+            ChangeScenes(
+                [.. SceneIds.Where(id => id != replacement).Select(id => id == former ? replacement : id)], now);
+        }
+        else
+        {
+            AssignScene(replacement, now);
+        }
     }
 
     public void LinkSession(SessionId? sessionId, Instant now)
@@ -220,6 +266,15 @@ public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
     }
 
     private static string RequireTitle(string title) => Text.Required(title, TitleMaxLength, "title of an encounter");
+
+    private static IReadOnlyList<ArticleId> RequireScenes(IReadOnlyList<ArticleId> sceneIds)
+    {
+        ArticleId[] distinct = [.. sceneIds.Distinct()];
+
+        return distinct.Length <= MaxScenes
+            ? distinct
+            : throw new DomainException($"An encounter belongs to at most {MaxScenes} scenes.");
+    }
 
     private void EnsureNotDeleted()
     {

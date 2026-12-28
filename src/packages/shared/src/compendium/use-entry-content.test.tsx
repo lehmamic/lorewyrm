@@ -147,4 +147,19 @@ describe('useEntryContent', () => {
       badges: [{ id: 'concentration', label: 'Concentration' }],
     });
   });
+
+  it('leaves out a fact with the label of a relationship, also one from the view', async () => {
+    const factsWith = async (facet: string | null) =>
+      (await contentOf({ view: cardView, data: cardData, relations: [{ facet, label: 'Reach' }] })).facts;
+
+    expect(await factsWith('reach')).toEqual([]);
+    expect(await factsWith(null)).toMatchObject([{ label: 'Reach' }]);
+  });
+
+  it('leaves out the facet that a relationship shows, whatever the relationship is called', async () => {
+    const source = { facets: [{ key: 'kind', label: 'Kind', values: ['Tool'] }] };
+
+    expect((await contentOf({ ...source, relations: [{ facet: 'kind', label: 'Made as' }] })).facts).toEqual([]);
+    expect((await contentOf({ ...source, relations: [] })).facts).toEqual([{ label: 'Kind', value: 'Tool' }]);
+  });
 });

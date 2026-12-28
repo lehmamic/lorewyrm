@@ -27,6 +27,22 @@ public sealed class SessionTests
     };
 
     [Fact]
+    public void KeepsWhenItWasMarkedAsPlayedOnlyWhileItIsPlayed()
+    {
+        var session = Create(Friday);
+        Assert.Null(session.PlayedAt);
+
+        session.MarkPlayed(Now);
+        session.Rename("Later", Now + Duration.FromHours(1));
+        Assert.Equal(Now, session.PlayedAt);
+
+        session.ReopenPlayed(Now);
+        Assert.Null(session.PlayedAt);
+        session.MarkPlayed(Now + Duration.FromHours(2));
+        Assert.Equal(Now + Duration.FromHours(2), session.PlayedAt);
+    }
+
+    [Fact]
     public void StartsAsADraftOrScheduled()
     {
         Assert.Equal(SessionStatus.Draft, Create().Status);

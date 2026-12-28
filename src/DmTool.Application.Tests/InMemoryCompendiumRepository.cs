@@ -65,6 +65,21 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
             .. Open(systemId, access).Select(entry => new CompendiumEntryName(entry.Id, entry.Name, entry.OriginalLanguage) { Forms = entry.Forms }),
         ]);
 
+    public Task<IReadOnlyList<RelatedEntry>> ListRelatedAsync(
+        RuleSystemId systemId,
+        SourceAccess access,
+        string type,
+        IReadOnlyCollection<EntryFacet> facets,
+        CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<RelatedEntry>>(
+        [
+            .. Open(systemId, access)
+                .Where(entry => entry.Type == type)
+                .Select(entry => new RelatedEntry(
+                    entry.Id, entry.Name, entry.OriginalLanguage, [.. entry.Facets.Where(facets.Contains)]))
+                .Where(entry => entry.Facets.Count > 0),
+        ]);
+
     public Task<IReadOnlyList<CompendiumEntry>> FindByIdsAsync(
         IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken)
     {

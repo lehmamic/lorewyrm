@@ -6,6 +6,7 @@ A game master describes an NPC and gives it a stat block. Once it is published, 
 
 - `npc-create` creates an NPC and describes it.
 - `npc-statblock` gives it a stat block.
+- `npc-appears` adds the NPC to a plot or a scene from its own page and removes it there, with undo.
 - `npc-link` turns names in a text into links that show a preview on hover and open beside the page.
 - `npc-publish` shows it to the players.
 - `npc-secrets-hidden` keeps secret and stat block from them.
@@ -16,6 +17,7 @@ A game master describes an NPC and gives it a stat block. Once it is published, 
 - Command bar: `Go to NPCs`, `New NPC`, or the name.
 - `New article` with the category `Person`.
 - `Used by` on a stat block, or a link in a text.
+- Page of the NPC: `Add to a plot or scene` under `Appears in`. The page of a plot or a scene does the same, see `plan-scenes.md`.
 
 ## Driving it with verify.ts
 
@@ -69,6 +71,23 @@ see in region ="Stat block" text /13 \(2d8/
 shot npc-gm
 ```
 
+- **Where the NPC appears.** It joins a scene from its own page, leaves it and comes back with `Undo`.
+
+```steps gm
+click button "Add to a plot or scene"
+click option /^The cellar door/
+see in list "Appears in" link "The cellar door"
+click button "Remove from The cellar door"
+gone button "Remove from The cellar door"
+click button ="Undo"
+see button "Remove from The cellar door"
+settle
+reload
+see in list "Appears in" link "The cellar door"
+see button "Remove from The cellar door"
+shot npc-appears
+```
+
 - **Players** see how it looks, but no secret, no stat block and no link to an NPC they do not know.
 
 ```steps player
@@ -83,6 +102,8 @@ see text "A coat that smells of tar."
 gone text "Sells the stolen wicks."
 gone region "Behind the screen"
 gone region ="Stat block"
+gone list "Appears in"
+gone button "Add to a plot or scene"
 gone link ="Tallow"
 gone button ="Edit"
 shot npc-player

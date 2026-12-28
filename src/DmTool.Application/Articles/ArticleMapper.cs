@@ -16,6 +16,8 @@ internal static partial class ArticleMapper
     [MapperIgnoreSource(nameof(Article.IsDeleted))]
     [MapperIgnoreSource(nameof(Article.IsNpc))]
     [MapperIgnoreSource(nameof(Article.Npc))]
+    [MapperIgnoreSource(nameof(Article.AssignedNpcs))]
+    [MapperIgnoreSource(nameof(Article.CanHoldNpcs))]
     [MapProperty([nameof(Article.Scope), nameof(ArticleScope.WorldId)], nameof(ArticleResponse.WorldId))]
     [MapProperty([nameof(Article.Scope), nameof(ArticleScope.CampaignId)], nameof(ArticleResponse.CampaignId))]
     [MapProperty(nameof(Article.IsPublished), nameof(ArticleResponse.IsReleased))]
@@ -39,6 +41,8 @@ internal static partial class ArticleMapper
     [MapperIgnoreSource(nameof(Article.IsDeleted))]
     [MapperIgnoreSource(nameof(Article.IsNpc))]
     [MapperIgnoreSource(nameof(Article.Npc))]
+    [MapperIgnoreSource(nameof(Article.AssignedNpcs))]
+    [MapperIgnoreSource(nameof(Article.CanHoldNpcs))]
     [MapProperty([nameof(Article.Scope), nameof(ArticleScope.CampaignId)], nameof(ArticleSummaryResponse.CampaignId))]
     [MapProperty(nameof(Article.IsPublished), nameof(ArticleSummaryResponse.IsReleased))]
     public static partial ArticleSummaryResponse ToSummary(this Article article);

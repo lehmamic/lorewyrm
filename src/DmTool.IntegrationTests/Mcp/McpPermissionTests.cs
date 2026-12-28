@@ -21,6 +21,7 @@ public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
     private Guid _hiddenWorldArticle;
     private Guid _statblock;
     private Guid _encounter;
+    private Guid _releasedScene;
     private Guid _session;
     private Guid _proposal;
     private Guid _ownCharacter;
@@ -60,6 +61,10 @@ public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
         });
         await _gameMaster.CallToolAsync("release_article", new { articleId = _releasedNpc });
 
+        _releasedScene = await CreateAsync("create_article", new { campaignId = _campaignId, name = "The pier", category = "Scene" });
+        await _gameMaster.CallToolAsync("set_article_npc", new { articleId = _releasedScene, npcId = _releasedNpc });
+        await _gameMaster.CallToolAsync("release_article", new { articleId = _releasedScene });
+
         _encounter = await CreateAsync("create_encounter", new { campaignId = _campaignId, title = "Hidden ambush" });
         _session = await CreateAsync("create_session", new { campaignId = _campaignId, title = "Session 1" });
         await _gameMaster.CallToolAsync(
@@ -85,13 +90,14 @@ public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
         var overview = await _player.CallToolAsync("get_campaign_overview", new { campaignId = _campaignId });
 
         Assert.Equal("Player", overview.GetProperty("campaign").GetProperty("viewerRole").GetString());
-        Assert.Equal([_releasedNpc], Ids(overview.GetProperty("articles")));
+        Assert.Equal(new[] { _releasedNpc, _releasedScene }.Order(), Ids(overview.GetProperty("articles")).Order());
         Assert.Equal([_session], Ids(overview.GetProperty("sessions")));
         Assert.Equal([_ownCharacter], Ids(overview.GetProperty("characters")));
         Assert.Empty(Ids(overview.GetProperty("encounters")));
         Assert.Empty(Ids(overview.GetProperty("statblocks")));
         Assert.Empty(Ids(await _player.CallToolAsync("list_encounters", new { campaignId = _campaignId })));
         Assert.Empty(Ids(await _player.CallToolAsync("list_statblocks", new { campaignId = _campaignId })));
+        Assert.Empty((await _player.CallToolAsync("list_assigned_npcs", new { articleId = _releasedScene })).EnumerateArray());
         Assert.Equal([_ownCharacter], Ids(await _player.CallToolAsync("list_campaign_characters", new { campaignId = _campaignId })));
         Assert.Equal([_ownCharacter], Ids(await _player.CallToolAsync("list_my_characters", new { })));
         Assert.Equal(
@@ -124,7 +130,7 @@ public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
     {
         var overview = await _gameMaster.CallToolAsync("get_campaign_overview", new { campaignId = _campaignId });
 
-        Assert.Equal(new[] { _releasedNpc, _hiddenNpc }.Order(), Ids(overview.GetProperty("articles")).Order());
+        Assert.Equal(new[] { _releasedNpc, _hiddenNpc, _releasedScene }.Order(), Ids(overview.GetProperty("articles")).Order());
         Assert.Equal([_encounter], Ids(overview.GetProperty("encounters")));
         Assert.Equal([_statblock], Ids(overview.GetProperty("statblocks")));
         Assert.Equal(new[] { _ownCharacter, _otherCharacter }.Order(), Ids(overview.GetProperty("characters")).Order());
@@ -195,6 +201,12 @@ public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
             ("get_character", new { characterId = _otherCharacter }),
             .. EncounterCalls(),
         ]);
+        foreach (var (tool, arguments) in NpcCalls())
+        {
+            var (isError, text) = await _player.TryCallToolAsync(tool, arguments);
+
+            Assert.True(isError && (text.Contains("Not found:", StringComparison.Ordinal) || text.Contains("Not allowed:", StringComparison.Ordinal)), $"{tool}: {text}");
+        }
     }
 
     [Fact]
@@ -264,6 +276,12 @@ public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
             ("invite_to_world", new { worldId = _worldId, name = "Friend" }),
             .. EncounterCalls(),
         ]);
+
+    private (string Tool, object Arguments)[] NpcCalls() =>
+    [
+        ("set_article_npc", new { articleId = _releasedScene, npcId = _releasedNpc, isAssigned = false }),
+        ("set_session_npc", new { sessionId = _session, sceneId = _releasedScene, npcId = _releasedNpc }),
+    ];
 
     private (string Tool, object Arguments)[] EncounterCalls() =>
     [

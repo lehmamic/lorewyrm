@@ -842,3 +842,53 @@ describe('packReferenceErrors of the contents of an entry', () => {
     expect(packReferenceErrors({ entries })).toEqual(errors);
   });
 });
+
+describe('packReferenceErrors of the relations of entries', () => {
+  const facet = { type: 'song', key: 'choirs', label, entryType: 'choir' };
+  const viewWith = (
+    ...relations: { facet: string; reverse?: { label: typeof label } }[]
+  ): PluginPack['entryViews'] => ({
+    song: { relations },
+  });
+
+  it('accepts a relation with reverse on a facet that names entries', () => {
+    const entryViews = viewWith({ facet: 'choirs', reverse: { label } });
+
+    expect(packReferenceErrors({ entries: [], facets: [facet], entryViews })).toEqual([]);
+  });
+
+  it('accepts a relation without reverse on any facet', () => {
+    const facets = [{ type: 'song', key: 'tide', label }];
+
+    expect(packReferenceErrors({ entries: [], facets, entryViews: viewWith({ facet: 'tide' }) })).toEqual([]);
+  });
+
+  it.each([
+    [
+      'a relation that is declared twice',
+      [facet],
+      viewWith({ facet: 'choirs' }, { facet: 'choirs' }),
+      "relation 'choirs' of the view of 'song' is declared twice",
+    ],
+    [
+      'a relation whose facet belongs to another type',
+      [{ ...facet, type: 'dance' }],
+      viewWith({ facet: 'choirs' }),
+      "relation 'choirs' of the view of 'song' needs the facet 'song.choirs'",
+    ],
+    [
+      'reverse on a facet that names no entries',
+      [{ type: 'song', key: 'choirs', label }],
+      viewWith({ facet: 'choirs', reverse: { label } }),
+      "relation 'choirs' of the view of 'song' has reverse, so its facet needs entryType",
+    ],
+    [
+      'a facet with values and entryType',
+      [{ ...facet, values: { ferry: label } }],
+      undefined,
+      "facet 'song.choirs' has values and entryType, use only one",
+    ],
+  ])('refuses %s', (_, facets, entryViews, error) => {
+    expect(packReferenceErrors({ entries: [], facets, entryViews })).toEqual([error]);
+  });
+});

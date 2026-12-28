@@ -11,6 +11,7 @@ internal static partial class CompendiumMapper
         SourceAccess access,
         string locale,
         FacetLabels labels,
+        EntryTargets targets,
         RarityLabels rarities,
         IReadOnlyList<string> replacedIds)
     {
@@ -48,7 +49,7 @@ internal static partial class CompendiumMapper
             reading.Rules.Capacity,
             reading.Rules.Contents,
             reading.SchemaVersion,
-            labels.Of(reading),
+            labels.Of(reading, targets),
             rarities.Of(reading),
             replacedIds);
     }

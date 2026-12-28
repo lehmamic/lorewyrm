@@ -173,12 +173,15 @@ export function sessionPlanFixture(overrides: Partial<Record<string, unknown>> =
   };
 }
 
+export type SessionNpcFixture = { __typename: 'SessionNpc'; sceneId: string; npcId: string; name: string };
+
 export function sessionRunFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'SessionRun',
     path: [] as Record<string, unknown>[],
     notes: '',
     fights: [] as (Record<string, unknown> & { encounterId: string; fighters: Record<string, unknown>[] })[],
+    npcs: [] as SessionNpcFixture[],
     ...overrides,
   };
 }
@@ -196,6 +199,22 @@ export function sessionLogFixture(overrides: Partial<Record<string, unknown>> = 
     createdAt: '2026-12-05T08:00:00Z',
     author: { __typename: 'SessionLogAuthor', displayName: 'Hanna', isViewer: true },
     character: null as { __typename: string; characterId: string; name: string } | null,
+    ...overrides,
+  };
+}
+
+export function newSessionLogFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'NewSessionLog',
+    logId: 'log-1',
+    kind: 'DIARY',
+    text: 'The **bridge** fell.',
+    sharedSince: '2026-12-05T08:00:00Z',
+    author: { __typename: 'SessionLogAuthor', displayName: 'Mira Stone' },
+    character: null as { __typename: string; name: string } | null,
+    sessionId: 'session-1',
+    sessionTitle: 'Session 1',
+    campaign: { __typename: 'SessionCampaign', campaignId: 'campaign-1', name: 'The Sunken Crown' },
     ...overrides,
   };
 }
@@ -284,6 +303,10 @@ export function encounterCharacterFixture(overrides: Partial<Record<string, unkn
   };
 }
 
+export function encounterSceneFixture(articleId: string, name: string) {
+  return { __typename: 'EncounterScene', articleId, name };
+}
+
 export function encounterFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'Encounter',
@@ -294,7 +317,7 @@ export function encounterFixture(overrides: Partial<Record<string, unknown>> = {
     party: [] as ReturnType<typeof encounterCharacterFixture>[],
     usesActiveParty: true,
     isPlayed: false,
-    scene: null as { __typename: string; articleId: string; name: string } | null,
+    scenes: [] as ReturnType<typeof encounterSceneFixture>[],
     session: null as { __typename: string; sessionId: string; title: string } | null,
     rating: encounterRatingFixture() as ReturnType<typeof encounterRatingFixture> | null,
     ...overrides,
@@ -476,6 +499,20 @@ export function migrationRunFixture(overrides: Partial<Record<string, unknown>> 
 
 export type ArticleFixture = ReturnType<typeof articleFixture>;
 
+export function assignedNpcFixture(npcId: string, name: string, sourceId: string, sourceName: string) {
+  return {
+    __typename: 'AssignedNpc',
+    npcId,
+    name,
+    role: null as string | null,
+    summary: null as string | null,
+    sourceId,
+    sourceName,
+  };
+}
+
+type AssignedNpcFixture = ReturnType<typeof assignedNpcFixture>;
+
 export function articleFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'Article',
@@ -495,6 +532,7 @@ export function articleFixture(overrides: Partial<Record<string, unknown>> = {})
     references: [] as unknown[],
     transitions: [] as TransitionFixture[],
     appearsIn: null as Record<string, unknown> | null,
+    assignedNpcs: [] as AssignedNpcFixture[],
     ...overrides,
   };
 }
@@ -572,6 +610,7 @@ export type FixtureApiOptions = {
   articles?: ArticleFixture[];
   compendium?: EntryFixture[];
   invitations?: ReturnType<typeof invitationFixture>[];
+  newSessionLogs?: ReturnType<typeof newSessionLogFixture>[];
   notifications?: NotificationFixture[];
   guestCampaigns?: CampaignFixture[];
   knownPeople?: { userId: string; displayName: string }[];
@@ -604,6 +643,7 @@ export function createFixtureApi({
   articles = [],
   compendium = [],
   invitations = [],
+  newSessionLogs = [],
   notifications = [],
   guestCampaigns = [],
   knownPeople = [],
@@ -668,6 +708,7 @@ export function createFixtureApi({
         myNotifications: notifications,
         ruleSystems: ruleSystemsFixture,
         myPreferences: { __typename: 'UserPreferences', ...preferences },
+        newSessionLogs,
         myInvitations: invitations.filter((invitation) => !invitation.viewerIsMember),
         invitation: invitations.find((invitation) => invitation.token === variables.token) ?? null,
         knownPeople: knownPeople.map((person) => ({ __typename: 'KnownPerson', ...person })),

@@ -213,6 +213,73 @@ public sealed class NpcApiTests(SharedApi factory)
     }
 
     [Fact]
+    public async Task NpcsOfAPublishedSceneStayHiddenFromPlayers()
+    {
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        using var player = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        var campaignId = await gameMaster.CreateCampaignAsync();
+        await JoinAsync(gameMaster, player, campaignId);
+        var plot = await CreateArticleAsync(gameMaster, new { campaignId, name = "The saga", category = "PLOT" });
+        var scene = await CreateArticleAsync(
+            gameMaster, new { campaignId, name = "The pier", category = "SCENE", parentId = plot });
+        var vex = await CreateArticleAsync(gameMaster, new { campaignId, name = "Vex", category = "PERSON" });
+        var abel = await CreateArticleAsync(gameMaster, new { campaignId, name = "Abel", category = "PERSON" });
+        const string assign = "article { assignedNpcs { name sourceName } }";
+
+        await MutateAsync(gameMaster, "setArticleNpc", assign, new { id = plot, npcId = abel, isAssigned = true });
+        await MutateAsync(gameMaster, "setArticleNpc", assign, new { id = scene, npcId = vex, isAssigned = true });
+        await MutateAsync(gameMaster, "setArticleRelease", "article { isReleased }", new { id = scene, isReleased = true });
+        await MutateAsync(gameMaster, "setArticleRelease", "article { isReleased }", new { id = vex, isReleased = true });
+
+        const string query =
+            "query($scene: ID!, $npc: ID!) { scene: node(id: $scene) { ... on Article { assignedNpcs { npcId name sourceId sourceName } } } "
+            + "npc: node(id: $npc) { ... on Article { appearsIn { assignedArticleIds } } } }";
+        var variables = new { scene, npc = vex };
+        var seen = (await gameMaster.GraphQLAsync(query, variables)).GetProperty("data");
+        Assert.Equal(
+            [(abel, "Abel", plot, "The saga"), (vex, "Vex", scene, "The pier")],
+            seen.GetProperty("scene").GetProperty("assignedNpcs").EnumerateArray().Select(npc => (
+                npc.GetProperty("npcId").GetString()!,
+                npc.GetProperty("name").GetString()!,
+                npc.GetProperty("sourceId").GetString()!,
+                npc.GetProperty("sourceName").GetString()!)));
+        Assert.Equal(
+            scene,
+            Assert.Single(seen.GetProperty("npc").GetProperty("appearsIn").GetProperty("assignedArticleIds").EnumerateArray())
+                .GetString());
+
+        var hidden = (await player.GraphQLAsync(query, variables)).GetProperty("data");
+        Assert.Empty(hidden.GetProperty("scene").GetProperty("assignedNpcs").EnumerateArray());
+        Assert.Equal(JsonValueKind.Null, hidden.GetProperty("npc").GetProperty("appearsIn").ValueKind);
+        var refused = await player.GraphQLAsync(
+            "mutation($input: SetArticleNpcInput!) { setArticleNpc(input: $input) { article { id } } }",
+            new { input = new { id = scene, npcId = vex, isAssigned = false } },
+            allowErrors: true);
+        Assert.True(refused.TryGetProperty("errors", out _), refused.ToString());
+    }
+
+    [Fact]
+    public async Task NpcsAssignedAtTheSameTimeAreAllKept()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        var campaignId = await client.CreateCampaignAsync();
+        var scene = await CreateArticleAsync(client, new { campaignId, name = "The pier", category = "SCENE" });
+        var npcs = new List<string>();
+
+        foreach (var name in new[] { "Abel", "Bo", "Cleo", "Dara" })
+        {
+            npcs.Add(await CreateArticleAsync(client, new { campaignId, name, category = "PERSON" }));
+        }
+
+        await Task.WhenAll(npcs.Select(npcId => MutateAsync(
+            client, "setArticleNpc", "article { id }", new { id = scene, npcId, isAssigned = true })));
+
+        var read = await client.GraphQLAsync(
+            "query($id: ID!) { node(id: $id) { ... on Article { assignedNpcs { name } } } }", new { id = scene });
+        Assert.Equal(4, read.GetProperty("data").GetProperty("node").GetProperty("assignedNpcs").GetArrayLength());
+    }
+
+    [Fact]
     public async Task AClientThatKnowsOnlyTheFormerFieldNamesLosesNothing()
     {
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");

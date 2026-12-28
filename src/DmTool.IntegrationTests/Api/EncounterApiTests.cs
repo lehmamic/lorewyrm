@@ -10,7 +10,7 @@ public sealed class EncounterApiTests(SharedApi factory)
 
     private const string Fields =
         """
-        id title isPlayed playedAt usesActiveParty party { name level takesPart } scene { articleId name } session { sessionId title }
+        id title isPlayed playedAt usesActiveParty party { name level takesPart } scene { articleId name } scenes { articleId } session { sessionId title }
         combatants { id name entryId statblockId npcId side quantity loot { entryId text } }
         rating(locale: "de") { issue opponents difficulty { rating value thresholds { rating value } } }
         """;
@@ -65,6 +65,26 @@ public sealed class EncounterApiTests(SharedApi factory)
     }
 
     [Fact]
+    public async Task TheOlderMutationKeepsTheOtherScenes()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaignId = await client.CreateCampaignAsync();
+        var bridge = (await CreateArticleAsync(client, campaignId, "SCENE"))!;
+        var cellar = (await CreateArticleAsync(client, campaignId, "SCENE"))!;
+        var attic = (await CreateArticleAsync(client, campaignId, "SCENE"))!;
+        var id = (await MutateAsync(client, "createEncounter", new { campaignId, title = "Ambush", sceneId = bridge }))
+            .GetProperty("id").GetString();
+
+        var assigned = await MutateAsync(client, "setEncounterScene", new { id, sceneId = cellar, isAssigned = true });
+        Assert.Equal([bridge, cellar], Scenes(assigned));
+        Assert.Equal(bridge, assigned.GetProperty("scene").GetProperty("articleId").GetString());
+
+        Assert.Equal([attic, cellar], Scenes(await MutateAsync(client, "linkEncounterToScene", new { id, sceneId = attic })));
+        Assert.Equal([cellar], Scenes(await MutateAsync(client, "linkEncounterToScene", new { id, sceneId = (string?)null })));
+        Assert.Empty(Scenes(await MutateAsync(client, "setEncounterScene", new { id, sceneId = cellar, isAssigned = false })));
+    }
+
+    [Fact]
     public async Task ReportsAnUnknownOpponent()
     {
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
@@ -94,6 +114,9 @@ public sealed class EncounterApiTests(SharedApi factory)
         Assert.Equal(JsonValueKind.Null, read.GetProperty("data").GetProperty("encounter").ValueKind);
         Assert.Equal(JsonValueKind.Null, read.GetProperty("data").GetProperty("node").ValueKind);
     }
+
+    private static string[] Scenes(JsonElement encounter) =>
+        [.. encounter.GetProperty("scenes").EnumerateArray().Select(scene => scene.GetProperty("articleId").GetString()!)];
 
     private static async Task<string?> CreateArticleAsync(HttpClient client, string campaignId, string category)
     {

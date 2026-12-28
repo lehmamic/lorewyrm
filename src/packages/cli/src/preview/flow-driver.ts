@@ -87,7 +87,12 @@ async function clickButton(flow: Flow, name: string): Promise<ReadyReport> {
 // Opens the rows of a step, their choices are in the page only then. Also their shortened rules, to read them.
 async function openRows(flow: Flow, withRules = false): Promise<void> {
   const next = (tree: AxNode) => closedRow(tree) ?? (withRules ? shortenedRule(tree) : undefined);
+  const pressed = new Set<number | undefined>();
   for (let button = next(await flow.page.tree()); button; button = next(await flow.page.tree())) {
+    if (pressed.has(button.id)) {
+      throw new FlowFailure(`${quoted(button.name)} does not open.`);
+    }
+    pressed.add(button.id);
     await click(flow, button);
   }
 }
@@ -507,9 +512,7 @@ async function see(flow: Flow, texts: readonly string[], isWanted: boolean) {
     const shown = [mainOf(tree), ...withRole(tree, 'dialog', 'alertdialog')].map(textOf).join(' ');
     return texts.filter((text) => shown.includes(collapsed(text)) !== isWanted);
   };
-  if (isWanted) {
-    await openRowsUnless(flow, (tree) => holding(tree).length === 0);
-  }
+  await openRowsUnless(flow, (tree) => isWanted && holding(tree).length === 0);
   await find(
     flow,
     (tree) => (holding(tree).length === 0 ? true : null),

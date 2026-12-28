@@ -291,7 +291,7 @@ describe('play on a choice of numbers', () => {
 });
 
 describe('play on a step with rows and a card', () => {
-  function steppedPage() {
+  function steppedPage({ isStuck = false } = {}) {
     const open = { picker: false, row: false };
     let entry = 'Warden';
     let colour = '';
@@ -313,7 +313,7 @@ describe('play on a step with rows and a card', () => {
                 'group',
                 'Features and choices',
                 {},
-                node('heading', 'Flame', {}, node('button', 'Flame', { isExpanded: open.row })),
+                node('heading', 'Flame', {}, node('button', 'Flame', { id: -1, isExpanded: open.row })),
                 ...(open.row
                   ? [node('group', 'Colour', {}, radio('Red', colour === 'Red'), radio('Blue', colour === 'Blue'))]
                   : []),
@@ -339,7 +339,7 @@ describe('play on a step with rows and a card', () => {
         } else if (name === `Keep ${entry}`) {
           open.picker = false;
         } else if (name === 'Flame') {
-          open.row = !open.row;
+          open.row = !open.row && !isStuck;
         } else if (role === 'radio' && open.picker) {
           entry = name;
           open.picker = false;
@@ -368,6 +368,20 @@ describe('play on a step with rows and a card', () => {
     await play(flow, { op: 'choose', choice: 'Colour', options: ['Blue'] });
 
     expect(clicked).toEqual(['Flame', 'Blue']);
+  });
+
+  it('finds a text of a closed row that has to be gone', async () => {
+    const { flow } = steppedPage();
+    flow.findTimeoutMs = 100;
+
+    await expect(play(flow, { op: 'gone', texts: ['Blue'] })).rejects.toThrow('The page shows "Blue".');
+    await play(flow, { op: 'gone', texts: ['Green'] });
+  });
+
+  it('gives up on a row that does not open', async () => {
+    const { flow } = steppedPage({ isStuck: true });
+
+    await expect(play(flow, { op: 'gone', texts: ['Blue'] })).rejects.toThrow('"Flame" does not open.');
   });
 
   it('reads the picker behind the card and closes it again', async () => {

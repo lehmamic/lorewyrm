@@ -10,17 +10,17 @@ npx lorewyrm --help
 
 ## Commands
 
-| Command                                                                  | What it does                                                                                                                                                                                      |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lorewyrm plugin build <folder…>`                                        | Checks manifest, pack and golden cases and writes the package to `dist/`                                                                                                                          |
-| `lorewyrm plugin test <folder…>`                                         | Builds, runs the cases in `golden.json` and migrates the characters in `migrations/fixtures/`. It knows the entries of `compendium/` and fails when the plugin asks for an id that is no entry id |
-| `lorewyrm plugin release <folder…>`                                      | Tests and writes the character snapshots of the version in `manifest.json`. Uploads nothing                                                                                                       |
-| `lorewyrm plugin dev [folder] [--target local] [--inspect]`              | Builds and tests again after every change. With `--target local` it also uploads each green build to the local server, with `--inspect` it writes the report of `inspect`                         |
-| `lorewyrm plugin preview [folder] [options]`                             | Shows the [character sheet and the workflows](#preview-the-character-sheet-and-the-workflows) of the plugin in the browser, plays them with a script or writes pictures                           |
-| `lorewyrm pack validate <folder>`                                        | Checks `pack.json` and `images/` against the schema and the import rules                                                                                                                          |
-| `lorewyrm pack check-options <folder> --plugin <folder>`                 | Runs the npm script `check-options` of the plugin with the pack                                                                                                                                   |
-| `lorewyrm inspect <folder\|zip> [options]`                               | Writes an HTML report of what a plugin or a pack contains and what is missing                                                                                                                     |
-| `lorewyrm upload <folder\|zip> [--target local\|production] [--dry-run]` | Checks a plugin or a pack and uploads it. `local` is the default target, a dry run writes nothing                                                                                                 |
+| Command | What it does |
+|---|---|
+| `lorewyrm plugin build <folder…>` | Checks manifest, pack and golden cases and writes the package to `dist/` |
+| `lorewyrm plugin test <folder…>` | Builds, runs the cases in `golden.json` and migrates the characters in `migrations/fixtures/`. It knows the entries of `compendium/` and fails when the plugin asks for an id that is no entry id |
+| `lorewyrm plugin release <folder…>` | Tests and writes the character snapshots of the version in `manifest.json`. Uploads nothing |
+| `lorewyrm plugin dev [folder] [--target local] [--inspect]` | Builds and tests again after every change. With `--target local` it also uploads each green build to the local server, with `--inspect` it writes the report of `inspect` |
+| `lorewyrm plugin preview [folder] [options]` | Shows the [character sheet and the workflows](#preview-the-character-sheet-and-the-workflows) of the plugin in the browser, plays them with a script or writes pictures |
+| `lorewyrm pack validate <folder>` | Checks `pack.json` and `images/` against the schema and the import rules |
+| `lorewyrm pack check-options <folder> --plugin <folder>` | Runs the npm script `check-options` of the plugin with the pack |
+| `lorewyrm inspect <folder\|zip> [options]` | Writes an HTML report of what a plugin or a pack contains and what is missing |
+| `lorewyrm upload <folder\|zip> [--target local\|production] [--dry-run]` | Checks a plugin or a pack and uploads it. `local` is the default target, a dry run writes nothing |
 
 `plugin build` and `pack validate` warn on stderr about entries without a description and about entries without a `summary`, the short text of
 popovers, lists and print. Warnings do not change the exit code.
@@ -44,19 +44,19 @@ npx lorewyrm plugin preview . --flow create.flow --output hero.json
 npx lorewyrm plugin preview . --character hero.json --flow level-up.flow --screenshot pictures
 ```
 
-| Option                         | Meaning                                                                                                                                                                                                                                                                                       |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--character <file>`           | The character to show: a JSON file of the schema `CharacterDraft`, or a [character in an open workflow](#the-written-character). Without it the page offers the examples: the `deriveStats` cases in `golden.json` without an expected error, and the newest folder of `migrations/fixtures/` |
-| `--with <folder\|zip>`         | A content pack whose entries are added. May be repeated                                                                                                                                                                                                                                       |
-| `--no-open`                    | Only prints the address                                                                                                                                                                                                                                                                       |
-| `--workflow <id>`              | Opens this workflow. One of the kind `create` starts with an empty character, or takes the character of `--character` as its draft                                                                                                                                                            |
-| `--step <id>`                  | With `--workflow`: opens this step. May be repeated with `--screenshot`                                                                                                                                                                                                                       |
-| `--flow <file>`                | [Plays a script](#play-a-script) without a window, then ends                                                                                                                                                                                                                                  |
-| `--output <file>`              | With `--flow`: writes the character after the last line. Nothing is written when the script fails                                                                                                                                                                                             |
-| `--screenshot <folder>`        | Writes PNG pictures, then ends. With `--flow` it is the folder of the `shot` lines                                                                                                                                                                                                            |
-| `--tab <id>`                   | Only this tab of the sheet, in the widths that have it. May be repeated, the default is every tab                                                                                                                                                                                             |
-| `--width narrow\|medium\|wide` | 390, 820 or 1440 pixels. May be repeated, the default is all three                                                                                                                                                                                                                            |
-| `--locale de\|en`              | May be repeated, the default is both                                                                                                                                                                                                                                                          |
+| Option | Meaning |
+|---|---|
+| `--character <file>` | The character to show: a JSON file of the schema `CharacterDraft`, or a [character in an open workflow](#the-written-character). Without it the page offers the examples: the `deriveStats` cases in `golden.json` without an expected error, and the newest folder of `migrations/fixtures/` |
+| `--with <folder\|zip>` | A content pack whose entries are added. May be repeated |
+| `--no-open` | Only prints the address |
+| `--workflow <id>` | Opens this workflow. One of the kind `create` starts with an empty character, or takes the character of `--character` as its draft |
+| `--step <id>` | With `--workflow`: opens this step. May be repeated with `--screenshot` |
+| `--flow <file>` | [Plays a script](#play-a-script) without a window, then ends |
+| `--output <file>` | With `--flow`: writes the character after the last line. Nothing is written when the script fails |
+| `--screenshot <folder>` | Writes PNG pictures, then ends. With `--flow` it is the folder of the `shot` lines |
+| `--tab <id>` | Only this tab of the sheet, in the widths that have it. May be repeated, the default is every tab |
+| `--width narrow\|medium\|wide` | 390, 820 or 1440 pixels. May be repeated, the default is all three |
+| `--locale de\|en` | May be repeated, the default is both |
 
 `--tab`, `--width` and `--locale` need `--screenshot`. `--tab`, `--step` and `--workflow` do not go with `--flow`.
 
@@ -96,30 +96,30 @@ finish
 see "Brina Tallow"
 ```
 
-| Line                                     | What it does                                                                                                                  |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `create`                                 | Starts the workflow of the kind `create` with an empty character, at the first step of the plugin                             |
-| `level-up`                               | Presses the button of the workflow of the kind `advance` on the sheet                                                         |
-| `start <workflow>`                       | Presses the button of this workflow on the sheet                                                                              |
-| `goto <step>`                            | Opens the step with the stepper                                                                                               |
-| `next`, `back`                           | The buttons of a step                                                                                                         |
-| `finish`                                 | Goes to the last step, presses Finish and waits for the sheet. Open points are a failure that lists them                      |
-| `select "<entry>"`                       | Takes a card of the step, such as a class. A selected card is changed first                                                   |
-| `choose "<choice>" "<option>"…`          | Ends with exactly these options or entries picked. `"More equipment"` is a choice too. Without an option every box is cleared |
-| `confirm "<choice>" "<option>"`          | Says yes to the question of this option, for the next line of the choice. A question without it is a failure                  |
-| `assign "<choice>" "<value>"=<n>…`       | Hands out numbers, or sets the values of point buy                                                                            |
-| `dice "<choice>" <n>…`                   | Rolls the dice of the choice with these results, one for every roll                                                           |
-| `type "<field>" "<text>"`                | Fills a field                                                                                                                 |
-| `click "<name>"`                         | Clicks anything else, such as a tab of the sheet or `"Clear the selection"`                                                   |
-| `locked "<choice>" "<option>" ["<why>"]` | Fails unless the option is locked, with this text in its description. A value of `assign` needs `<why>`                       |
-| `see "<text>"…`, `gone "<text>"…`        | Fails unless the page shows these texts, or none of them                                                                      |
-| `shot <name>`                            | Pictures of what is open, `<name>-<width>-<locale>.png`, in every `--width` and `--locale`. Left out without `--screenshot`   |
-| `locale en\|de`                          | Changes the language of the page. The names of the following lines are the ones of that language                              |
+| Line | What it does |
+|---|---|
+| `create` | Starts the workflow of the kind `create` with an empty character, at the first step of the plugin |
+| `level-up` | Presses the button of the workflow of the kind `advance` on the sheet |
+| `start <workflow>` | Presses the button of this workflow on the sheet |
+| `goto <step>` | Opens the step with the stepper |
+| `next`, `back` | The buttons of a step |
+| `finish` | Goes to the last step, presses Finish and waits for the sheet. Open points are a failure that lists them |
+| `select "<entry>"` | Takes a card of the step, such as a class. A selected card is changed first |
+| `choose "<choice>" "<option>"…` | Ends with exactly these options or entries picked. `"More equipment"` is a choice too. Without an option every box is cleared |
+| `confirm "<choice>" "<option>"` | Says yes to the question of this option, for the next line of the choice. A question without it is a failure |
+| `assign "<choice>" "<value>"=<n>…` | Hands out numbers, or sets the values of point buy |
+| `dice "<choice>" <n>…` | Rolls the dice of the choice with these results, one for every roll |
+| `type "<field>" "<text>"` | Fills a field |
+| `click "<name>"` | Clicks anything else, such as a tab of the sheet or `"Clear the selection"` |
+| `locked "<choice>" "<option>" ["<why>"]` | Fails unless the option is locked, with this text in its description. A value of `assign` needs `<why>` |
+| `see "<text>"…`, `gone "<text>"…` | Fails unless the page shows these texts, or none of them |
+| `shot <name>` | Pictures of what is open, `<name>-<width>-<locale>.png`, in every `--width` and `--locale`. Left out without `--screenshot` |
+| `locale en\|de` | Changes the language of the page. The names of the following lines are the ones of that language |
 
 `choose`, `confirm`, `assign`, `dice` and `locked` take `from "<entry>"` after the name of the choice, when two choices have the same name. It
 is the entry under the heading of the choice, `From …`: `choose "Cantrips" from "Magic Initiate" "Light"`.
 `select`, `choose` and `locked` open a collapsed list and the options that are not available yet by themselves. `choose`, `assign`,
-`dice` and `locked` open the closed rows of a step, `see`, `type` and `click` do so only when they miss something.
+`dice`, `locked` and `gone` open the closed rows of a step, `see`, `type` and `click` do so only when they miss something.
 
 A workflow of the kind `create` starts in the app with the name of the character, the step `app.name`. It is no step of the plugin, and
 `goto app.name` and `--step app.name` open it.
@@ -169,14 +169,14 @@ With `--with` the page, the pictures and the output of a failed script may hold 
 
 ## A rule plugin
 
-| File                             | Content                                                                                                         |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `manifest.json`                  | Id, version and API version of the plugin                                                                       |
-| `src/system.ts`                  | The code, see [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api)                      |
-| `pack.json`                      | Optional: entries, sheet, workflows, theme                                                                      |
-| `golden.json`                    | Cases for `plugin test`, which needs at least one for `deriveStats` and `resolveRoll`. The server runs them too |
-| `migrations/fixtures/<version>/` | Optional: finished characters of every release, for `plugin test`                                               |
-| `compendium/<pack-id>/`          | Optional: content packs that belong to the plugin, only with sources of the kind `srd`                          |
+| File | Content |
+|---|---|
+| `manifest.json` | Id, version and API version of the plugin |
+| `src/system.ts` | The code, see [`@lorewyrm/plugin-api`](https://www.npmjs.com/package/@lorewyrm/plugin-api) |
+| `pack.json` | Optional: entries, sheet, workflows, theme |
+| `golden.json` | Cases for `plugin test`, which needs at least one for `deriveStats` and `resolveRoll`. The server runs them too |
+| `migrations/fixtures/<version>/` | Optional: finished characters of every release, for `plugin test` |
+| `compendium/<pack-id>/` | Optional: content packs that belong to the plugin, only with sources of the kind `srd` |
 
 When there is a `package.json` with a version, it must be the version of the manifest. The plugin is checked with the
 version of `@lorewyrm/plugin-api` that is installed next to the CLI.
@@ -217,10 +217,10 @@ not deleted and were written by a lower version, also those of a new major that 
 of characters that are ok, failed and waiting for a book, the number of stat blocks that are ok and failed, and every failed id with its
 state version and message.
 
-| Exit code | Meaning                                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------- |
-| 0         | Nothing failed. A character that waits for a locked book is no failure                                              |
-| 1         | At least one character or stat block failed, the package was refused, or the server is too old to try a new version |
+| Exit code | Meaning |
+|---|---|
+| 0 | Nothing failed. A character that waits for a locked book is no failure |
+| 1 | At least one character or stat block failed, the package was refused, or the server is too old to try a new version |
 
 A version that a higher one has replaced has nothing to try and ends with 0. A version that is already installed is tried again.
 A server that is too old for a trial ends with 1 for a new version. For a version it already has it answers `unchanged`, and the command
@@ -253,13 +253,13 @@ npx lorewyrm inspect my-pack --compare my-pack-1.0.0.zip
 npx lorewyrm inspect . --compare production@1.2.0
 ```
 
-| Option                                  | Meaning                                                                                                       |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `--with <folder\|zip>`                  | Another package whose entries are known, such as the plugin of a pack. May be repeated                        |
-| `--reference <file>`                    | YAML or JSON with lists of names to compare with                                                              |
-| `--compare <folder\|zip>`               | Another version: what is new, removed and changed                                                             |
+| Option | Meaning |
+|---|---|
+| `--with <folder\|zip>` | Another package whose entries are known, such as the plugin of a pack. May be repeated |
+| `--reference <file>` | YAML or JSON with lists of names to compare with |
+| `--compare <folder\|zip>` | Another version: what is new, removed and changed |
 | `--compare local\|production[@version]` | What is installed on the server. Without a version the highest stable one. A folder of that name is `./local` |
-| `--output <file>`                       | Where to write the report. The default is a new folder for temporary files                                    |
+| `--output <file>` | Where to write the report. The default is a new folder for temporary files |
 
 The report shows the entries per type with source and languages, what an entry grants per level and what belongs to it, for a plugin also
 its golden cases, workflows, sheet and values. **Gaps** are errors: an invalid entry, an unknown id, a choice without entries, a missing
@@ -298,10 +298,10 @@ In CI set the secret of the client `lorewyrm-publisher` instead:
     LOREWYRM_PUBLISHER_SECRET: ${{ secrets.LOREWYRM_PUBLISHER_SECRET }}
 ```
 
-| Variable                              | Meaning                                                            |
-| ------------------------------------- | ------------------------------------------------------------------ |
-| `LOREWYRM_PUBLISHER_SECRET`           | Client secret, signs in without a browser. Each target has its own |
-| `LOREWYRM_API_URL`, `LOREWYRM_ISSUER` | Override the server and the Keycloak realm of the target           |
+| Variable | Meaning |
+|---|---|
+| `LOREWYRM_PUBLISHER_SECRET` | Client secret, signs in without a browser. Each target has its own |
+| `LOREWYRM_API_URL`, `LOREWYRM_ISSUER` | Override the server and the Keycloak realm of the target |
 
 Every change needs a new version: the server refuses other content under a version it has. Only `-dev` versions, such as
 `1.1.0-dev.1`, may be overwritten.

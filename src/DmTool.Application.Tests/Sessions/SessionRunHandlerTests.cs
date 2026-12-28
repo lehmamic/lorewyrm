@@ -96,6 +96,10 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
 
     private SessionFight Fight => Assert.Single(_sessions.Stored(_session.Id).Run.Value.Fights);
 
+    private IEnumerable<string> PartyNames(EncounterId id) =>
+        _sessions.Stored(_session.Id).Run.Value.FindFight(id)!.Fighters
+            .Where(fighter => fighter.CharacterId is not null).Select(fighter => fighter.Name);
+
     public async ValueTask InitializeAsync()
     {
         var sample = SampleContentPack.Load(SampleContentPack.Dnd);
@@ -262,6 +266,26 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
 
         Assert.Equal([("Marsh Toad", 1), ("Marsh Toad", 2)], fighters.Select(fighter => (fighter.Name, fighter.Number)));
         Assert.Single(fighters.DistinctBy(fighter => fighter.GroupKey));
+    }
+
+    [Fact]
+    public async Task ACharacterCreatedAfterTheEncounterJoinsUnlessThePartyWasChosen()
+    {
+        var mira = Add(CharacterFactory.InCampaign(_campaign.Id, "Mira"));
+        var following = Ambush();
+        var chosen = Ambush();
+        chosen.ChangeParticipants([mira.Id], WorldFactory.CreatedAt);
+        await _encounters.UpdateAsync(chosen, Token);
+        Add(CharacterFactory.InCampaign(_campaign.Id, "Tom"));
+
+        await StartAsync(following.Id);
+        await StartAsync(chosen.Id);
+
+        Assert.Equal(["Mira", "Tom"], PartyNames(following.Id).Order());
+        Assert.Equal(["Mira"], PartyNames(chosen.Id));
+        var shown = await new EncounterResponses(_context.Characters, _context.Articles, _sessions, _context.OpponentNames)
+            .CreateAsync(chosen, _campaign, Token);
+        Assert.Equal([("Mira", true), ("Tom", false)], shown.Party.Select(character => (character.Name, character.TakesPart)));
     }
 
     [Fact]

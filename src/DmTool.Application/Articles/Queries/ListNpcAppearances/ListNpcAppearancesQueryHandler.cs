@@ -24,15 +24,26 @@ public sealed class ListNpcAppearancesQueryHandler(
             .Where(encounter => encounter.Combatants.Any(combatant => combatant.Source.NpcId == npc.Id))
             .OrderBy(encounter => encounter.Title, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
-        var scenes = fights.Select(encounter => encounter.SceneId).OfType<ArticleId>().ToHashSet();
+        var scenes = fights.SelectMany(encounter => encounter.SceneIds).ToHashSet();
         var mentions = new NpcMentions(npc, query.LinkId);
 
-        var found = (await articles.ListByScopeAsync(npc.Scope, cancellationToken))
+        var candidates = (await articles.ListByScopeAsync(npc.Scope, cancellationToken))
             .Where(article => article.Category is ArticleCategory.Plot or ArticleCategory.Scene)
-            .Where(article => article.Id == npc.ParentId || scenes.Contains(article.Id) || mentions.IsIn(article));
+            .ToList();
+        var holders = candidates
+            .Where(article => policy.Reveal(article.AssignedNpcs, grant.Campaign.Members)?.Contains(npc.Id) == true)
+            .Select(article => article.Id)
+            .ToHashSet();
+        var found = candidates
+            .Where(article => article.Id == npc.ParentId
+                              || holders.Contains(article.Id)
+                              || scenes.Contains(article.Id)
+                              || mentions.IsIn(article))
+            .ToSummaries();
 
         return new NpcAppearancesResponse(
-            found.ToSummaries(),
-            [.. fights.Select(encounter => new EncounterLinkResponse(encounter.Id.Value, encounter.Title))]);
+            found,
+            [.. fights.Select(encounter => new EncounterLinkResponse(encounter.Id.Value, encounter.Title))],
+            [.. found.Where(article => holders.Contains(ArticleId.From(article.Id))).Select(article => article.Id)]);
     }
 }

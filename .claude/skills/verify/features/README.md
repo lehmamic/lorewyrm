@@ -41,14 +41,14 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 2 | [Play a character and level up](play-character.md) | damage, conditions, items, rest, level 2, status | 1 |
 | 3 | [Print a character](print-character.md) | sheet and spell cards, two languages, A4 and Letter | 1 |
 | 4 | [Create a spellcaster](create-spellcaster.md) | cleric without a book, spells, prints, level 2 | |
-| 5 | [Run a session with a fight](run-session.md) | session, scenes, encounter, initiative, damage, conditions, end, log | |
+| 5 | [Run a session with a fight](run-session.md) | session, scenes, encounter, NPCs of a scene, initiative, damage, conditions, end, log | |
 | 6 | [Create a world and a campaign](create-campaign.md) | wizard, dashboard | |
 | 7 | [Invite players](invite-players.md) | mail, acceptance, reduced rights, withdrawal | |
 | 8 | [Bring a character into a campaign](share-character.md) | assign, hand over, delete, leave | 1, 7 |
 | 9 | [Give a character a name, an avatar and a cover](character-pictures.md) | rename, upload, crop, lists, members, fight, copy, remove, rights | 1, 7 |
 | 10 | [Write and publish articles](write-articles.md) | edit, drafts, publish | 7 |
-| 11 | [Describe people of the game master](manage-npcs.md) | NPC, stat block, links, secrets | 7, 10 |
-| 12 | [Plan plots and scenes](plan-scenes.md) | plot, scene graph, transitions | 7, 10 |
+| 11 | [Describe people of the game master](manage-npcs.md) | NPC, stat block, links, plots and scenes, secrets | 7, 10 |
+| 12 | [Plan plots and scenes](plan-scenes.md) | plot, scene graph, transitions, NPCs | 7, 10 |
 | 13 | [Make own stat blocks](own-stat-blocks.md) | copy, edit, print, delete | 7 |
 | 14 | [Find a date for a session](schedule-session.md) | date poll, votes, bell | 5, 7 |
 | 15 | [Prepare a session](prepare-session.md) | tasks, scenes, delete | 5, 7 |

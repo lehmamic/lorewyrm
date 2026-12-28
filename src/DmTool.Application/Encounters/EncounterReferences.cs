@@ -22,13 +22,20 @@ public sealed class EncounterReferences(
     LootReferences loot,
     EntryReplacementCatalog replacements)
 {
-    internal async Task EnsureSceneAsync(Campaign campaign, ArticleId? sceneId, CancellationToken cancellationToken)
+    internal Task EnsureScenesAsync(
+        Campaign campaign, IEnumerable<ArticleId> sceneIds, CancellationToken cancellationToken) =>
+        articles.EnsureScenesAsync(
+            [.. sceneIds.Distinct()], campaign.Id, "The scene is not available in this campaign.", cancellationToken);
+
+    internal async Task<IReadOnlyList<ArticleId>> AvailableScenesAsync(
+        Campaign campaign, IReadOnlyList<ArticleId> sceneIds, CancellationToken cancellationToken)
     {
-        if (sceneId is { } id
-            && !(await articles.ListByIdsAsync([id], cancellationToken)).Any(article => article.IsSceneOf(campaign.Id)))
-        {
-            throw new ReferenceNotFoundException("The scene is not available in this campaign.");
-        }
+        var available = (await articles.ListByIdsAsync(sceneIds, cancellationToken))
+            .Where(article => article.IsSceneOf(campaign.Id))
+            .Select(article => article.Id)
+            .ToHashSet();
+
+        return [.. sceneIds.Where(available.Contains)];
     }
 
     internal async Task EnsureSessionAsync(Campaign campaign, SessionId? sessionId, CancellationToken cancellationToken)

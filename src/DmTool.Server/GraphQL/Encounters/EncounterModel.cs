@@ -15,7 +15,8 @@ public sealed record EncounterModel(
     IReadOnlyList<EncounterCharacterModel> Party,
     [property: GraphQLDescription("True until the game master chooses the characters: every active one takes part.")]
     bool UsesActiveParty,
-    [property: GraphQLDescription("The scene, or null when there is none or it was deleted.")]
+    [property: GraphQLDescription("The first of the scenes, or null when there is none.")]
+    [property: GraphQLDeprecated("Use scenes, an encounter can belong to several.")]
     EncounterSceneModel? Scene,
     [property: GraphQLDescription("The session, or null when there is none or it was deleted.")]
     EncounterSessionModel? Session,
@@ -23,7 +24,9 @@ public sealed record EncounterModel(
     Instant? PlayedAt,
     bool IsPlayed,
     Instant CreatedAt,
-    Instant? UpdatedAt)
+    Instant? UpdatedAt,
+    [property: GraphQLDescription("The scenes it belongs to, without deleted ones.")]
+    IReadOnlyList<EncounterSceneModel> Scenes)
 {
     public static EncounterModel From(EncounterResponse encounter) =>
         new(
@@ -38,5 +41,6 @@ public sealed record EncounterModel(
             encounter.PlayedAt,
             encounter.IsPlayed,
             encounter.CreatedAt,
-            encounter.UpdatedAt);
+            encounter.UpdatedAt,
+            [.. encounter.Scenes.Select(EncounterSceneModel.From)]);
 }

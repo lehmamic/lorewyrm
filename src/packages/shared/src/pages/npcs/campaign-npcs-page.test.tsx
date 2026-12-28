@@ -12,6 +12,7 @@ import {
   createFixtureApi,
   statblockFixture,
 } from '../../test/api-fixtures';
+import { createArticleNpcMutations } from '../../test/article-npc-api';
 import { renderApp } from '../../test/render-app';
 import { createTestPluginHost, rulePluginFixture, testBundle } from '../../test/test-plugin-host';
 
@@ -350,6 +351,7 @@ describe('the sidebar of an NPC', () => {
             { __typename: 'ArticleSummary', articleId: 'arrival', name: 'Arrival by night', category: 'SCENE' },
           ],
           encounters: [{ __typename: 'NpcEncounter', encounterId: 'ambush', title: 'Ambush at the docks' }],
+          assignedArticleIds: [],
         },
       },
     ]);
@@ -363,6 +365,77 @@ describe('the sidebar of an NPC', () => {
       'href',
       `${campaign}/encounters/ambush`,
     );
+  });
+
+  const inPlay = () => [
+    {
+      ...vex(),
+      appearsIn: {
+        __typename: 'NpcAppearances',
+        articles: [{ __typename: 'ArticleSummary', articleId: 'arrival', name: 'Arrival by night', category: 'SCENE' }],
+        encounters: [],
+        assignedArticleIds: ['arrival'],
+      },
+    },
+    article('arrival', 'Arrival by night', 'SCENE'),
+    article('heist', 'The heist', 'PLOT'),
+  ];
+  function openAppearances() {
+    const articles = inPlay();
+    const api = createArticleNpcMutations(articles);
+    const app = renderApp({
+      path: `${campaign}/npcs/vex`,
+      fetchGraphQL: createFixtureApi({
+        campaigns: [campaignFixture()],
+        articles,
+        onMutation: api.onMutation,
+      }),
+    });
+    return { ...app, ...api, user: userEvent.setup() };
+  }
+  const appearances = async () =>
+    within(await screen.findByRole('list', { name: 'Appears in' }))
+      .getAllByRole('link')
+      .map(({ textContent }) => textContent);
+
+  it('adds the NPC to a plot and shows it under its appearances at once', async () => {
+    const { user, calls, container } = openAppearances();
+    await waitFor(async () => expect(await appearances()).toEqual(['Arrival by night']));
+
+    await user.click(screen.getByRole('button', { name: 'Add to a plot or scene' }));
+    expect(screen.queryByRole('option', { name: /Arrival by night/ })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('option', { name: /The heist.*Plot/ }));
+
+    await waitFor(async () => expect(await appearances()).toEqual(['Arrival by night', 'The heist']));
+    expect(screen.getByRole('button', { name: 'Remove from The heist' })).toBeInTheDocument();
+    expect(calls).toEqual([{ id: 'heist', npcId: 'vex', isAssigned: true }]);
+    await expectNoAxeViolations(container);
+  });
+
+  it('takes the NPC out of a scene at once, keeps the focus there and brings it back with undo', async () => {
+    const { user, calls } = openAppearances();
+
+    await user.click(await screen.findByRole('button', { name: 'Remove from Arrival by night' }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Remove from Arrival by night' })).not.toBeInTheDocument(),
+    );
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Arrival by night' }).closest('li')).toHaveFocus());
+    await user.click(screen.getByRole('button', { name: /Undo/ }));
+    expect(await screen.findByRole('button', { name: 'Remove from Arrival by night' })).toBeInTheDocument();
+    expect(calls.map(({ isAssigned }) => isAssigned)).toEqual([false, true]);
+  });
+
+  it('says when the NPC could not be added to a scene', async () => {
+    const { user, failures } = openAppearances();
+    failures.push('This plot does not exist any more.');
+
+    await user.click(await screen.findByRole('button', { name: 'Add to a plot or scene' }));
+    await user.click(await screen.findByRole('option', { name: /The heist/ }));
+
+    expect(await screen.findByText('This plot does not exist any more.')).toBeInTheDocument();
+    expect(await appearances()).toEqual(['Arrival by night']);
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }));
   });
 
   it('assigns a stat block, opens it and takes the change back', async () => {

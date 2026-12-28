@@ -16,7 +16,7 @@ internal static partial class EncounterMapper
     [MapperIgnoreSource(nameof(Encounter.Combatants))]
     [MapperIgnoreSource(nameof(Encounter.Opponents))]
     [MapperIgnoreSource(nameof(Encounter.ParticipantIds))]
-    [MapperIgnoreSource(nameof(Encounter.SceneId))]
+    [MapperIgnoreSource(nameof(Encounter.SceneIds))]
     [MapperIgnoreSource(nameof(Encounter.SessionId))]
     [MapperIgnoreSource(nameof(Encounter.DeletedAt))]
     [MapperIgnoreSource(nameof(Encounter.IsDeleted))]
@@ -26,7 +26,8 @@ internal static partial class EncounterMapper
         IReadOnlyList<CombatantResponse> combatants,
         IReadOnlyList<EncounterCharacterResponse> party,
         EncounterLinkResponse? scene,
-        EncounterLinkResponse? session);
+        EncounterLinkResponse? session,
+        IReadOnlyList<EncounterLinkResponse> scenes);
 
     public static EncounterCharacterResponse ToEncounterResponse(this Character character, bool takesPart) =>
         new(character.Id.Value, character.Name, CharacterState.LevelOf(character.State), character.Status, takesPart);

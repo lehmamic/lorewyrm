@@ -5,4 +5,5 @@ using Mediator;
 
 namespace DmTool.Application.Encounters.Commands.CreateEncounter;
 
-public sealed record CreateEncounterCommand(CampaignId CampaignId, string Title, ArticleId? SceneId = null, SessionId? SessionId = null) : ICommand<EncounterResponse>;
+public sealed record CreateEncounterCommand(
+    CampaignId CampaignId, string Title, IReadOnlyList<ArticleId>? SceneIds = null, SessionId? SessionId = null) : ICommand<EncounterResponse>;

@@ -39,8 +39,8 @@ export type EncounterListProps = {
 
 type Encounter = encounterList_encounter$data[number];
 
-const sceneOf = ({ scene }: Encounter) => scene && { id: scene.articleId, name: scene.name };
-const sessionOf = ({ session }: Encounter) => session && { id: session.sessionId, name: session.title };
+const scenesOf = ({ scenes }: Encounter) => scenes.map(({ articleId, name }) => ({ id: articleId, name }));
+const sessionsOf = ({ session }: Encounter) => (session ? [{ id: session.sessionId, name: session.title }] : []);
 
 export function EncounterList({ campaignId, encounters: encountersRef, activeId }: EncounterListProps) {
   const { t } = useLingui();
@@ -54,7 +54,7 @@ export function EncounterList({ campaignId, encounters: encountersRef, activeId 
         id
         title
         isPlayed
-        scene {
+        scenes {
           articleId
           name
         }
@@ -74,29 +74,29 @@ export function EncounterList({ campaignId, encounters: encountersRef, activeId 
     `,
     encountersRef,
   );
-  const scenes = targetsOf(encounters, sceneOf, locale);
-  const sessions = targetsOf(encounters, sessionOf, locale);
+  const scenes = targetsOf(encounters, scenesOf, locale);
+  const sessions = targetsOf(encounters, sessionsOf, locale);
   const scene = knownFilter(state.scene, scenes);
   const session = knownFilter(state.session, sessions);
   const hidesPlayed = state.played === PlayedFilter.Hide;
   const visible = byTitle(encounters, locale).filter(
     (encounter) =>
-      matchesFilter(sceneOf(encounter), scene) &&
-      matchesFilter(sessionOf(encounter), session) &&
+      matchesFilter(scenesOf(encounter), scene) &&
+      matchesFilter(sessionsOf(encounter), session) &&
       !(hidesPlayed && encounter.isPlayed),
   );
   const isGrouped = state.grouping !== EncounterGrouping.None;
-  const [groupTargetOf, noGroupLabel] =
+  const [groupTargetsOf, noGroupLabel] =
     state.grouping === EncounterGrouping.Session
-      ? ([sessionOf, t`Without session`] as const)
-      : ([sceneOf, t`Without scene`] as const);
+      ? ([sessionsOf, t`Without session`] as const)
+      : ([scenesOf, t`Without scene`] as const);
 
   const items = (listed: readonly Encounter[], label: { 'aria-label': string } | { 'aria-labelledby': string }) => (
     <EncounterItems {...label}>
       {listed.map((encounter) => {
         const { id, title, rating, isPlayed } = encounter;
-        const itemScene = sceneOf(encounter);
-        const itemSession = sessionOf(encounter);
+        const itemScenes = scenesOf(encounter);
+        const itemSession = sessionsOf(encounter)[0];
 
         return (
           <EncounterItem key={id}>
@@ -118,14 +118,14 @@ export function EncounterList({ campaignId, encounters: encountersRef, activeId 
                 </EncounterLinkText>
               </EncounterLink>
             </Tooltip>
-            {(itemScene || itemSession) && (
+            {(itemScenes.length > 0 || itemSession) && (
               <EncounterTargets>
-                {itemScene && (
-                  <Link to={campaignArticlesPath(campaignId, itemScene.id)} aria-label={t`Scene: ${itemScene.name}`}>
+                {itemScenes.map(({ id: sceneId, name }) => (
+                  <Link key={sceneId} to={campaignArticlesPath(campaignId, sceneId)} aria-label={t`Scene: ${name}`}>
                     <Clapperboard aria-hidden />
-                    <span>{itemScene.name}</span>
+                    <span>{name}</span>
                   </Link>
-                )}
+                ))}
                 {itemSession && (
                   <Link
                     to={campaignSessionsPath(campaignId, itemSession.id)}
@@ -196,7 +196,7 @@ export function EncounterList({ campaignId, encounters: encountersRef, activeId 
       {visible.length > 0 && !isGrouped && items(visible, { 'aria-label': t`Encounters` })}
       {visible.length > 0 && isGrouped && (
         <ListGroups>
-          {groupByTarget(visible, groupTargetOf, locale).map(({ target, items: grouped }) => (
+          {groupByTarget(visible, groupTargetsOf, locale).map(({ target, items: grouped }) => (
             <ListGroup key={target?.id ?? ''} name={target?.name ?? noGroupLabel} count={grouped.length}>
               {(headingId) => items(grouped, { 'aria-labelledby': headingId })}
             </ListGroup>

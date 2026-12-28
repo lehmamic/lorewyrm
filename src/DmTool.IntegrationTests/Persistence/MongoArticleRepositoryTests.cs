@@ -5,6 +5,7 @@ using DmTool.Domain.Statblocks;
 using DmTool.Domain.Users;
 using DmTool.Infrastructure.Persistence.Articles;
 using DmTool.Testing;
+using MongoDB.Bson;
 using MongoDB.Driver;
 using NodaTime;
 
@@ -62,6 +63,26 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
             cancellationToken: Token);
 
         Assert.Empty((await repository.FindByIdAsync(article.Id, Token))!.Aliases);
+    }
+
+    [Fact]
+    public async Task StoresAssignedNpcsAndLoadsDocumentsWithoutThem()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoArticleRepository(database);
+        var gameMaster = UserId.New();
+        var campaign = CampaignFactory.Start(WorldFactory.Own(gameMaster), gameMaster);
+        var scene = ArticleFactory.InCampaign(campaign, "The pier", ArticleCategory.Scene);
+        var vex = ArticleFactory.InCampaign(campaign, "Vex", ArticleCategory.Person);
+        scene.AssignNpc(vex, Later);
+        await repository.AddAsync(scene, Token);
+
+        Assert.Equal([vex.Id], (await repository.FindByIdAsync(scene.Id, Token))!.AssignedNpcs.Value);
+
+        await database.GetCollection<BsonDocument>(ArticleDocument.CollectionName)
+            .UpdateManyAsync(new BsonDocument(), new BsonDocument("$unset", new BsonDocument("assignedNpcs", 1)), cancellationToken: Token);
+
+        Assert.Empty((await repository.FindByIdAsync(scene.Id, Token))!.AssignedNpcs.Value);
     }
 
     [Fact]

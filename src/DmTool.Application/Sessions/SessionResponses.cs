@@ -44,10 +44,11 @@ public sealed class SessionResponses(
             .. sessions.Select(session => session.CampaignId).Distinct()
                 .SelectMany(id => campaignsById[id].Members.Players).Distinct(),
         ];
-        ArticleId[] sceneIds =
+        ArticleId[] articleIds =
         [
             .. plans.OfType<SessionPlan>().SelectMany(SceneIds)
                 .Concat(runs.OfType<SessionRun>().SelectMany(run => run.Path).Select(step => step.SceneId).OfType<ArticleId>())
+                .Concat(runs.OfType<SessionRun>().SelectMany(run => run.Npcs).Select(npc => npc.NpcId))
                 .Distinct(),
         ];
         WorldId[] worldIds = [.. plans.Select(plan => plan?.GuestWorldId).OfType<WorldId>().Distinct()];
@@ -55,9 +56,9 @@ public sealed class SessionResponses(
         var playersById = playerIds.Length == 0
             ? []
             : (await users.FindByIdsAsync(playerIds, cancellationToken)).ToDictionary(user => user.Id);
-        var scenesById = sceneIds.Length == 0
+        var articlesById = articleIds.Length == 0
             ? []
-            : (await articles.ListByIdsAsync(sceneIds, cancellationToken)).ToDictionary(article => article.Id);
+            : (await articles.ListByIdsAsync(articleIds, cancellationToken)).ToDictionary(article => article.Id);
         var worldsById = worldIds.Length == 0
             ? []
             : (await worlds.FindByIdsAsync(worldIds, cancellationToken))
@@ -72,7 +73,7 @@ public sealed class SessionResponses(
         return
         [
             .. sessions.Select((session, index) => Create(
-                session, campaignsById[session.CampaignId], plans[index], runs[index], playersById, scenesById, worldsById, names)),
+                session, campaignsById[session.CampaignId], plans[index], runs[index], playersById, articlesById, worldsById, names)),
         ];
     }
 
@@ -85,7 +86,7 @@ public sealed class SessionResponses(
         SessionPlan? plan,
         SessionRun? run,
         Dictionary<UserId, User> playersById,
-        Dictionary<ArticleId, Article> scenesById,
+        Dictionary<ArticleId, Article> articlesById,
         Dictionary<WorldId, World> worldsById,
         ShownOpponentNames names)
     {
@@ -115,15 +116,23 @@ public sealed class SessionResponses(
             voters,
             viewerCanEdit: policy.Can(campaign.Members, CampaignPermission.EditContent),
             viewerCanVote: policy.RoleIn(campaign.Members) == CampaignRole.Player,
-            plan is null ? null : ToResponse(plan, campaign, scenesById, worldsById),
-            run is null ? null : ToResponse(run, campaign, scenesById, names));
+            plan is null ? null : ToResponse(plan, campaign, articlesById, worldsById),
+            run is null ? null : ToResponse(run, campaign, articlesById, names));
     }
 
     private static SessionRunResponse ToResponse(
-        SessionRun run, Campaign campaign, Dictionary<ArticleId, Article> scenesById, ShownOpponentNames names)
+        SessionRun run, Campaign campaign, Dictionary<ArticleId, Article> articlesById, ShownOpponentNames names)
     {
         return new SessionRunResponse(
-            [.. run.Path.Select(Step)], run.Notes, [.. run.Fights.Select(Fight)]);
+            [.. run.Path.Select(Step)],
+            run.Notes,
+            [.. run.Fights.Select(Fight)],
+            [.. run.Npcs.Select(Npc).OfType<SessionNpcResponse>()]);
+
+        SessionNpcResponse? Npc(SessionNpc added) =>
+            articlesById.GetValueOrDefault(added.NpcId) is { } npc && npc.IsNpcOf(campaign.Id)
+                ? new SessionNpcResponse(added.SceneId.Value, npc.Id.Value, npc.Name)
+                : null;
 
         SessionFightResponse Fight(SessionFight fight) =>
             fight.ToResponse([.. fight.Fighters.Select(fighter =>
@@ -131,7 +140,7 @@ public sealed class SessionResponses(
 
         SessionPathStepResponse Step(SessionPathStep step)
         {
-            var scene = step.SceneId is { } id ? scenesById.GetValueOrDefault(id) : null;
+            var scene = step.SceneId is { } id ? articlesById.GetValueOrDefault(id) : null;
 
             return new SessionPathStepResponse(
                 step.Id.Value,

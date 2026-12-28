@@ -61,7 +61,7 @@ public sealed class EncounterPlayedMigrationTests(MongoFixture mongo) : IClassFi
     public async Task TheEndOfAFightIsStoredEquallyInTheSessionAndTheEncounter()
     {
         var endedAt = Now + Duration.FromNanoseconds(1_234_567);
-        var encounter = Encounter.Create(_campaign, "Ambush", null, null, Now);
+        var encounter = Encounter.Create(_campaign, "Ambush", [], null, Now);
         encounter.MarkPlayed(endedAt, endedAt);
         await Encounters.AddAsync(encounter, Token);
         var sessionId = await AddSessionAsync(session => Fight(session, encounter.Id, endedAt));
@@ -99,7 +99,7 @@ public sealed class EncounterPlayedMigrationTests(MongoFixture mongo) : IClassFi
 
     private async Task<EncounterId> AddFormerAsync()
     {
-        var encounter = Encounter.Create(_campaign, "Ambush", null, null, Now);
+        var encounter = Encounter.Create(_campaign, "Ambush", [], null, Now);
         var document = EncounterDocument.From(encounter).ToBsonDocument();
         document.Remove("playedAt");
         await _database.GetCollection<BsonDocument>(EncounterDocument.CollectionName)

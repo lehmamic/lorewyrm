@@ -3,6 +3,7 @@ using DmTool.Application.Articles.Commands.CreateArticle;
 using DmTool.Application.Articles.Commands.DeleteArticle;
 using DmTool.Application.Articles.Commands.ReorderArticles;
 using DmTool.Application.Articles.Commands.RestoreArticle;
+using DmTool.Application.Articles.Commands.SetArticleNpc;
 using DmTool.Application.Articles.Commands.SetArticleStatus;
 using DmTool.Application.Articles.Commands.SetNpcStatblock;
 using DmTool.Application.Articles.Commands.SetSceneTransitions;
@@ -88,6 +89,16 @@ internal static partial class ArticleMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         ArticleModel.From(await mediator.Send(new SetNpcStatblockCommand(id, statblock), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Assigns an NPC to a plot or a scene, or removes it there. Everything else stays as it is.")]
+    public static async Task<ArticleModel> SetArticleNpcAsync(
+        [ID("Article")] ArticleId id,
+        [ID("Article")] ArticleId npcId,
+        bool isAssigned,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        ArticleModel.From(await mediator.Send(new SetArticleNpcCommand(id, npcId, isAssigned), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<ArticleModel> SetSceneTransitionsAsync(

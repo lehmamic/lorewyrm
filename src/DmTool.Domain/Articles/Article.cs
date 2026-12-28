@@ -1,3 +1,4 @@
+using DmTool.Domain.Authorization;
 using DmTool.Domain.Compendium;
 using NodaTime;
 
@@ -12,6 +13,7 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
     public const int SourceKeyMaxLength = 300;
     public const int TransitionConditionMaxLength = 300;
     public const int MaxTransitions = 50;
+    public const int MaxAssignedNpcs = 200;
 
     public Article(
         ArticleId id,
@@ -33,7 +35,8 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         long? version = null,
         IReadOnlyList<string>? aliases = null,
         string? role = null,
-        ArticleId? roleSource = null)
+        ArticleId? roleSource = null,
+        IReadOnlyList<ArticleId>? assignedNpcs = null)
     {
         Id = id;
         Scope = scope;
@@ -55,6 +58,7 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         Aliases = aliases ?? [];
         Role = role;
         RoleSource = roleSource;
+        AssignedNpcs = new GameMasterSecret<IReadOnlyList<ArticleId>>(assignedNpcs ?? []);
     }
 
     public ArticleScope Scope { get; }
@@ -95,11 +99,15 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
 
     public long? Version { get; private set; }
 
+    public GameMasterSecret<IReadOnlyList<ArticleId>> AssignedNpcs { get; private set; }
+
     public bool IsPublished => Status == ArticleStatus.Published;
 
     public bool IsNpc => Scope.IsCampaign && Category == ArticleCategory.Person;
 
     public bool IsDeleted => DeletedAt is not null;
+
+    public bool CanHoldNpcs => Scope.IsCampaign && Category is ArticleCategory.Plot or ArticleCategory.Scene;
 
     public static Article Create(
         ArticleScope scope,
@@ -150,6 +158,7 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         Transitions = Category == ArticleCategory.Scene ? Transitions : [];
         Role = Category == ArticleCategory.Person ? Role : null;
         RoleSource = Category == ArticleCategory.Person ? RoleSource : null;
+        AssignedNpcs = CanHoldNpcs ? AssignedNpcs : new([]);
         UpdatedAt = now;
     }
 
@@ -197,6 +206,45 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
 
         Npc = npc;
         UpdatedAt = now;
+    }
+
+    public void AssignNpc(Article npc, Instant now)
+    {
+        EnsureNotDeleted();
+
+        if (!CanHoldNpcs)
+        {
+            throw new DomainException("Only a plot or a scene of a campaign has NPCs.");
+        }
+
+        if (!npc.IsNpc || npc.IsDeleted || npc.Scope != Scope)
+        {
+            throw new DomainException("The NPC is not available here.");
+        }
+
+        if (AssignedNpcs.Value.Contains(npc.Id))
+        {
+            return;
+        }
+
+        if (AssignedNpcs.Value.Count >= MaxAssignedNpcs)
+        {
+            throw new DomainException($"A plot or a scene has at most {MaxAssignedNpcs} NPCs.");
+        }
+
+        AssignedNpcs = new([.. AssignedNpcs.Value, npc.Id]);
+        UpdatedAt = now;
+    }
+
+    public void UnassignNpc(ArticleId npcId, Instant now)
+    {
+        EnsureNotDeleted();
+
+        if (AssignedNpcs.Value.Contains(npcId))
+        {
+            AssignedNpcs = new([.. AssignedNpcs.Value.Where(id => id != npcId)]);
+            UpdatedAt = now;
+        }
     }
 
     public void ChangeStatus(ArticleStatus status, Instant now)

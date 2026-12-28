@@ -23,7 +23,7 @@ public sealed class MongoEncounterRepositoryTests(MongoFixture mongo) : IClassFi
     {
         var repository = await CreateAsync();
         var (scene, session, character) = (ArticleId.New(), SessionId.New(), CharacterId.New());
-        var encounter = Encounter.Create(CampaignId.New(), "Ambush", scene, session, Now);
+        var encounter = Encounter.Create(CampaignId.New(), "Ambush", [scene], session, Now);
         encounter.ChangeCombatants(
             [
                 Row(CombatantSource.OfEntry(CompendiumEntryId.From("dnd-2024:monster:cave-toad")), 3, LootItem.OfText("2d6 gold")),
@@ -37,7 +37,8 @@ public sealed class MongoEncounterRepositoryTests(MongoFixture mongo) : IClassFi
 
         var loaded = (await repository.FindByIdAsync(encounter.Id, Token))!;
 
-        Assert.Equal(("Ambush", scene, session), (loaded.Title, loaded.SceneId, loaded.SessionId));
+        Assert.Equal(("Ambush", session), (loaded.Title, loaded.SessionId));
+        Assert.Equal([scene], loaded.SceneIds);
         Assert.Equal(Now, loaded.PlayedAt);
         Assert.Equal([character], loaded.ParticipantIds!);
         Assert.Equal(
@@ -50,8 +51,8 @@ public sealed class MongoEncounterRepositoryTests(MongoFixture mongo) : IClassFi
     public async Task KeepsNobodyApartFromTheActiveParty()
     {
         var repository = await CreateAsync();
-        var byDefault = Encounter.Create(CampaignId.New(), "Ambush", null, null, Now);
-        var nobody = Encounter.Create(byDefault.CampaignId, "Trap", null, null, Now);
+        var byDefault = Encounter.Create(CampaignId.New(), "Ambush", [], null, Now);
+        var nobody = Encounter.Create(byDefault.CampaignId, "Trap", [], null, Now);
         nobody.ChangeParticipants([], Now);
         await repository.AddAsync(byDefault, Token);
         await repository.AddAsync(nobody, Token);
@@ -64,12 +65,12 @@ public sealed class MongoEncounterRepositoryTests(MongoFixture mongo) : IClassFi
     public async Task ListsOnlyLiveEncountersOfTheCampaign()
     {
         var repository = await CreateAsync();
-        var live = Encounter.Create(CampaignId.New(), "Ambush", null, null, Now);
-        var deleted = Encounter.Create(live.CampaignId, "Trap", null, null, Now);
+        var live = Encounter.Create(CampaignId.New(), "Ambush", [], null, Now);
+        var deleted = Encounter.Create(live.CampaignId, "Trap", [], null, Now);
         deleted.Delete(Now);
         await repository.AddAsync(live, Token);
         await repository.AddAsync(deleted, Token);
-        await repository.AddAsync(Encounter.Create(CampaignId.New(), "Elsewhere", null, null, Now), Token);
+        await repository.AddAsync(Encounter.Create(CampaignId.New(), "Elsewhere", [], null, Now), Token);
 
         Assert.Equal([live.Id], (await repository.ListByCampaignAsync(live.CampaignId, Token)).Select(found => found.Id));
         Assert.Equal(2, (await repository.FindByIdsAsync([live.Id, deleted.Id], Token)).Count);
@@ -79,7 +80,7 @@ public sealed class MongoEncounterRepositoryTests(MongoFixture mongo) : IClassFi
     public async Task RefusesAnUpdateOfAnOldVersion()
     {
         var repository = await CreateAsync();
-        var encounter = Encounter.Create(CampaignId.New(), "Ambush", null, null, Now);
+        var encounter = Encounter.Create(CampaignId.New(), "Ambush", [], null, Now);
         await repository.AddAsync(encounter, Token);
         var first = (await repository.FindByIdAsync(encounter.Id, Token))!;
         var second = (await repository.FindByIdAsync(encounter.Id, Token))!;

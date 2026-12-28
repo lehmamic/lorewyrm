@@ -17,6 +17,7 @@ internal sealed class CharacterStepCheck
     private readonly IReadOnlyDictionary<string, bool> _ruleOptions;
     private readonly string? _kept;
     private readonly string _locale;
+    private readonly string? _finished;
     private readonly IReadOnlyList<JsonElement> _purchasesBefore;
 
     public CharacterStepCheck(
@@ -32,6 +33,7 @@ internal sealed class CharacterStepCheck
         _locale = locale;
         _ruleOptions = PluginRuleOptions.Of(plugin.Pack, character, campaign);
         _kept = character.State is { } finished ? CharacterState.KeptOf(finished, workflow) : null;
+        _finished = character.State is { } earlier ? CharacterAdditions.AddTo(earlier, character.Additions) : null;
         _purchasesBefore = character.State is { } former
             ? CharacterShop.PurchasesOf(CharacterState.Read(former, character.RuleSystemId))
             : [];
@@ -41,17 +43,19 @@ internal sealed class CharacterStepCheck
     {
         var messages = new List<string>();
         var purchases = CharacterShop.PurchasesOf(state);
+        var isUnchanged = IsSame(purchases, _purchasesBefore);
         var hasShop = false;
         foreach (var step in _workflow.Steps.Where(step => step.AppliesTo(state)))
         {
-            if (purchases.Count > 0 && step.Kind == PluginWorkflowStep.EquipmentKind)
+            if (purchases.Count > 0
+                && step.Kind == PluginWorkflowStep.EquipmentKind
+                && await ShopOfAsync(step, ruled, cancellationToken) is { } shop)
             {
-                var options = await InvokeAsync(
-                    PluginOperation.Options, step, ruled, RulePluginSchemas.StepOptions, cancellationToken);
-                if (options.TryGetProperty("shop", out var shop))
+                hasShop = true;
+                // A price that rose later must not block another change of a finished character
+                if (!isUnchanged || await IsPoorerAsync(shop, step, cancellationToken))
                 {
-                    hasShop = true;
-                    messages.AddRange(await ProblemsOfAsync(new CharacterShop(shop), purchases, cancellationToken));
+                    messages.AddRange(await ProblemsOfAsync(shop, purchases, cancellationToken));
                 }
             }
 
@@ -61,8 +65,7 @@ internal sealed class CharacterStepCheck
         }
 
         // A finished character keeps its purchases through a workflow without a shop
-        if (!hasShop && !(purchases.Count == _purchasesBefore.Count
-                          && purchases.Zip(_purchasesBefore).All(pair => JsonElement.DeepEquals(pair.First, pair.Second))))
+        if (!hasShop && !isUnchanged)
         {
             messages.Add("Purchases change only where there is a shop, keep them as they were.");
         }
@@ -71,6 +74,24 @@ internal sealed class CharacterStepCheck
         {
             throw new CharacterIncompleteException([.. messages.Distinct(StringComparer.Ordinal)]);
         }
+    }
+
+    private static bool IsSame(IReadOnlyList<JsonElement> purchases, IReadOnlyList<JsonElement> before) =>
+        purchases.Count == before.Count
+        && purchases.Zip(before).All(pair => JsonElement.DeepEquals(pair.First, pair.Second));
+
+    private async Task<bool> IsPoorerAsync(
+        CharacterShop shop, PluginWorkflowStep step, CancellationToken cancellationToken) =>
+        _finished is null
+        || await ShopOfAsync(step, _finished, cancellationToken) is not { } before
+        || shop.Budget < before.Budget;
+
+    private async Task<CharacterShop?> ShopOfAsync(
+        PluginWorkflowStep step, string character, CancellationToken cancellationToken)
+    {
+        var options = await InvokeAsync(
+            PluginOperation.Options, step, character, RulePluginSchemas.StepOptions, cancellationToken);
+        return options.TryGetProperty("shop", out var shop) ? new CharacterShop(shop) : null;
     }
 
     private async Task<IReadOnlyList<string>> ProblemsOfAsync(

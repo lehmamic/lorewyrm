@@ -482,6 +482,42 @@ public sealed class ChangeCharacterChoiceTests
         AssertNothingStored(character);
     }
 
+    [Theory]
+    [InlineData(5, true)]
+    [InlineData(6, true)]
+    [InlineData(4, false)]
+    public async Task ARaisedPriceBlocksOnlyAChangeThatTakesMoneyAway(int moneyAfter, bool isAccepted)
+    {
+        _context.Has(Plugin("1.0.1", pack: Declared.Replace("select-entry", "equipment", StringComparison.Ordinal)));
+        Answer(PluginOperation.Options, request => StepOf(request) == "crew" ? ShopWith(MoneyOf(request)) : "{}");
+        var state = JsonNode.Parse(State())!;
+        state["entries"]!.AsArray().Add(JsonNode.Parse($$"""{"id":"{{Marsh}}","as":"purchased"}"""));
+        var character = Finished(state.ToJsonString());
+
+        if (isAccepted)
+        {
+            await ChangeAsync(character, Tongues, Heroned);
+            return;
+        }
+
+        var refused = await Assert.ThrowsAsync<CharacterIncompleteException>(() => ChangeAsync(character, Tongues, Heroned));
+
+        Assert.Equal(["'Marsh' is not sold like this in the shop, remove the purchase."], refused.Messages);
+        AssertNothingStored(character, state.ToJsonString());
+
+        int MoneyOf(JsonElement request) =>
+            request.GetProperty("character").GetProperty("choices").GetProperty(Tongues).GetProperty("entries")[0]
+                .GetString() == Heron
+                ? moneyAfter
+                : 5;
+    }
+
+    private static string ShopWith(int money) =>
+        $$"""
+        {"shop":{"entries":{"types":["tongue"]},"price":"cost","currencies":[{"key":"mk","label":{"en":"MK"},"value":1}],
+          "budget":[{"currency":"mk","amount":{{money}} }] } }
+        """;
+
     private static string Picked(string option) => $$"""{"options":["{{option}}"]}""";
 
     private static string Sworn(string oath, string? lesson = null, string? riddle = null, string? trade = null)

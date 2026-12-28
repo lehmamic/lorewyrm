@@ -1,6 +1,7 @@
 using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
 using DmTool.Domain.Articles;
+using DmTool.Domain.Campaigns;
 using Mediator;
 using NodaTime;
 
@@ -12,8 +13,7 @@ public sealed class MarkSessionPlayedCommandHandler(
 {
     public async ValueTask<SessionResponse> Handle(MarkSessionPlayedCommand command, CancellationToken cancellationToken)
     {
-        Instant? playedAt = null;
-        ArticleId[] scenes = [];
+        (CampaignId CampaignId, Instant At, ArticleId[] Scenes)? played = null;
         var response = await editor.EditAsync(
             command.SessionId,
             policy,
@@ -21,14 +21,15 @@ public sealed class MarkSessionPlayedCommandHandler(
             (session, now) =>
             {
                 session.MarkPlayed(now);
-                playedAt = session.PlayedAt;
-                scenes = [.. session.Run.Value.SceneIds()];
+                played = session.PlayedAt is { } playedAt
+                    ? (session.CampaignId, playedAt, [.. session.Run.Value.SceneIds()])
+                    : null;
             },
             cancellationToken);
 
-        if (playedAt is { } played)
+        if (played is var (campaignId, at, scenes))
         {
-            await playedScenes.MarkAsync(scenes, played, cancellationToken);
+            await playedScenes.SettleAsync(command.SessionId, campaignId, scenes, at, cancellationToken);
         }
 
         return response;

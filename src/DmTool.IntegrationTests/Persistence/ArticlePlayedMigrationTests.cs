@@ -91,7 +91,7 @@ public sealed class ArticlePlayedMigrationTests(MongoFixture mongo) : IClassFixt
 
         migrated.ReopenPlayed(saved);
         await Sessions.UpdateAsync(migrated, Token);
-        await new PlayedScenes(Articles, Sessions).TakeBackAsync(Campaign, expected, new HashSet<ArticleId>(), Token);
+        await new PlayedScenes(Articles, Sessions).SettleAsync(session.Id, Campaign, [id], expected, Token);
 
         Assert.Null(await PlayedAtAsync(id));
     }
@@ -108,7 +108,6 @@ public sealed class ArticlePlayedMigrationTests(MongoFixture mongo) : IClassFixt
         var stored = (await Sessions.FindByIdAsync(session.Id, Token))!.PlayedAt!.Value;
 
         Assert.Equal(stored, await PlayedAtAsync(scene.Id));
-        Assert.Equal([scene.Id], (await Articles.ListPlayedAtAsync(Campaign, stored, Token)).Select(article => article.Id));
     }
 
     private static SessionPathStep Step(ArticleId scene) => new(SessionPathStepId.New(), scene, null, Now);

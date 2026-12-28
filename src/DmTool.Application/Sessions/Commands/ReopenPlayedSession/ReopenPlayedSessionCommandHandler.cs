@@ -13,21 +13,23 @@ public sealed class ReopenPlayedSessionCommandHandler(
 {
     public async ValueTask<SessionResponse> Handle(ReopenPlayedSessionCommand command, CancellationToken cancellationToken)
     {
-        (Instant At, CampaignId CampaignId)? played = null;
+        (CampaignId CampaignId, Instant At, ArticleId[] Scenes)? played = null;
         var response = await editor.EditAsync(
             command.SessionId,
             policy,
             SessionParts.Schedule,
             (session, now) =>
             {
-                played = session.PlayedAt is { } playedAt ? (playedAt, session.CampaignId) : null;
+                played = session.PlayedAt is { } playedAt
+                    ? (session.CampaignId, playedAt, [.. session.Run.Value.SceneIds()])
+                    : null;
                 session.ReopenPlayed(now);
             },
             cancellationToken);
 
-        if (played is var (at, campaignId))
+        if (played is var (campaignId, at, scenes))
         {
-            await playedScenes.TakeBackAsync(campaignId, at, new HashSet<ArticleId>(), cancellationToken);
+            await playedScenes.SettleAsync(command.SessionId, campaignId, scenes, at, cancellationToken);
         }
 
         return response;

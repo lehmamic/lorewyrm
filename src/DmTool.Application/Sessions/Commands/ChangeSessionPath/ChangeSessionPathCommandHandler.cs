@@ -19,9 +19,7 @@ public sealed class ChangeSessionPathCommandHandler(
 {
     public async ValueTask<SessionResponse> Handle(ChangeSessionPathCommand command, CancellationToken cancellationToken)
     {
-        (Instant At, CampaignId CampaignId)? played = null;
-        ArticleId[] before = [];
-        ArticleId[] after = [];
+        (CampaignId CampaignId, Instant At, ArticleId[] Scenes)? changed = null;
         var response = await editor.EditAsync(
             command.SessionId,
             policy,
@@ -37,23 +35,18 @@ public sealed class ChangeSessionPathCommandHandler(
             },
             (session, now) =>
             {
-                played = session.Status == SessionStatus.Played && session.PlayedAt is { } playedAt
-                    ? (playedAt, session.CampaignId)
-                    : null;
-                before = [.. session.Run.Value.SceneIds()];
+                var differing = session.Run.Value.SceneIds().ToHashSet();
                 session.ChangePath(Resolve(command.Steps, StepsOf(session), now), now);
-                after = [.. session.Run.Value.SceneIds()];
+                differing.SymmetricExceptWith(session.Run.Value.SceneIds());
+                changed = session.Status == SessionStatus.Played && session.PlayedAt is { } playedAt
+                    ? (session.CampaignId, playedAt, [.. differing])
+                    : null;
             },
             cancellationToken);
 
-        if (played is var (at, campaignId))
+        if (changed is var (campaignId, at, scenes))
         {
-            await playedScenes.MarkAsync([.. after.Except(before)], at, cancellationToken);
-
-            if (before.Except(after).Any())
-            {
-                await playedScenes.TakeBackAsync(campaignId, at, after.ToHashSet(), cancellationToken);
-            }
+            await playedScenes.SettleAsync(command.SessionId, campaignId, scenes, at, cancellationToken);
         }
 
         return response;

@@ -1,6 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Articles;
-using DmTool.Domain.Campaigns;
 using NodaTime;
 
 namespace DmTool.Application.Tests;
@@ -27,12 +26,6 @@ internal sealed class InMemoryArticleRepository : IArticleRepository
 
     public Task<IReadOnlyList<Article>> ListByIdsAsync(IReadOnlyCollection<ArticleId> ids, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Article>>([.. _articles.Where(article => ids.Contains(article.Id))]);
-
-    public Task<IReadOnlyList<Article>> ListPlayedAtAsync(CampaignId campaignId, Instant playedAt, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<Article>>(
-        [
-            .. _articles.Where(article => article.Scope.CampaignId == campaignId && article.Played.Value.PlayedAt == playedAt),
-        ]);
 
     public Task AddAsync(Article article, CancellationToken cancellationToken)
     {

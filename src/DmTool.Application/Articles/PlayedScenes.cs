@@ -10,76 +10,55 @@ public sealed class PlayedScenes(IArticleRepository articles, ISessionRepository
 {
     public const int MaxRetries = 3;
 
-    public async Task MarkAsync(
-        IReadOnlyCollection<ArticleId> sceneIds, Instant playedAt, CancellationToken cancellationToken)
+    public async Task SettleAsync(
+        SessionId sessionId,
+        CampaignId campaignId,
+        IReadOnlyCollection<ArticleId> sceneIds,
+        Instant formerlyPlayedAt,
+        CancellationToken cancellationToken)
     {
-        foreach (var id in sceneIds)
+        var open = sceneIds;
+
+        for (var attempt = 0; open.Count > 0; attempt++)
         {
-            await ChangeAsync(
-                id,
-                article =>
+            var scenes = await articles.ListByIdsAsync(open, cancellationToken);
+            var played = (await sessions.ListByCampaignsAsync([campaignId], cancellationToken))
+                .Where(session => session.Status == SessionStatus.Played)
+                .ToList();
+            var conflicts = new List<ArticleId>();
+
+            foreach (var scene in scenes.Where(scene => scene.CanBePlayed))
+            {
+                Settle(scene, sessionId, formerlyPlayedAt, [.. played.Where(session => session.Run.Value.SceneIds().Contains(scene.Id))]);
+
+                try
                 {
-                    if (article.CanBePlayed)
-                    {
-                        article.MarkPlayed(playedAt);
-                    }
-                },
-                cancellationToken);
+                    // Saved even when nothing changed, so that an overlapping command gets a conflict and reads the sessions again.
+                    await articles.UpdateAsync(scene, cancellationToken);
+                }
+                catch (ConcurrentChangeException) when (attempt < MaxRetries)
+                {
+                    conflicts.Add(scene.Id);
+                }
+            }
+
+            open = conflicts;
         }
     }
 
-    public async Task TakeBackAsync(
-        CampaignId campaignId, Instant playedAt, IReadOnlySet<ArticleId> stillPlayed, CancellationToken cancellationToken)
+    private static void Settle(
+        Article scene, SessionId sessionId, Instant formerlyPlayedAt, IReadOnlyList<Session> playedIn)
     {
-        var marked = (await articles.ListPlayedAtAsync(campaignId, playedAt, cancellationToken))
-            .Where(article => !stillPlayed.Contains(article.Id))
-            .ToList();
+        var playedAt = playedIn.FirstOrDefault(session => session.Id == sessionId)?.PlayedAt;
 
-        if (marked.Count == 0)
+        if (playedAt != formerlyPlayedAt)
         {
-            return;
+            scene.TakeBackPlayed(formerlyPlayedAt, playedIn.Max(session => session.PlayedAt));
         }
 
-        var played = (await sessions.ListByCampaignsAsync([campaignId], cancellationToken))
-            .Where(session => session.Status == SessionStatus.Played)
-            .ToList();
-
-        foreach (var id in marked.Select(article => article.Id))
+        if (playedAt is { } at)
         {
-            var other = played
-                .Where(session => session.Run.Value.SceneIds().Contains(id))
-                .Max(session => session.PlayedAt);
-
-            await ChangeAsync(id, article => article.TakeBackPlayed(playedAt, other), cancellationToken);
-        }
-    }
-
-    private async Task ChangeAsync(ArticleId id, Action<Article> change, CancellationToken cancellationToken)
-    {
-        for (var attempt = 0; ; attempt++)
-        {
-            if (await articles.FindByIdAsync(id, cancellationToken) is not { } article)
-            {
-                return;
-            }
-
-            var before = article.Played;
-            change(article);
-
-            if (article.Played == before)
-            {
-                return;
-            }
-
-            try
-            {
-                await articles.UpdateAsync(article, cancellationToken);
-                return;
-            }
-            catch (ConcurrentChangeException) when (attempt < MaxRetries)
-            {
-                continue;
-            }
+            scene.MarkPlayed(at);
         }
     }
 }

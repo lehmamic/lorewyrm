@@ -1,6 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Articles;
-using DmTool.Domain.Campaigns;
 using MongoDB.Driver;
 using NodaTime;
 
@@ -38,16 +37,6 @@ internal sealed class MongoArticleRepository(IMongoDatabase database) : IArticle
 
         var wanted = ids.ToArray();
         var documents = await _articles.Find(article => wanted.Contains(article.Id)).ToListAsync(cancellationToken);
-
-        return await ToArticlesAsync(documents, cancellationToken);
-    }
-
-    public async Task<IReadOnlyList<Article>> ListPlayedAtAsync(
-        CampaignId campaignId, Instant playedAt, CancellationToken cancellationToken)
-    {
-        var documents = await _articles
-            .Find(article => article.CampaignId == campaignId && article.PlayedAt == playedAt)
-            .ToListAsync(cancellationToken);
 
         return await ToArticlesAsync(documents, cancellationToken);
     }

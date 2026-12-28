@@ -161,13 +161,18 @@ describe('the values of the kite yard', () => {
     expect(screen.queryByRole('button', { name: /^Use suggestion/ })).not.toBeInTheDocument();
   });
 
-  it('links to the step of the origin while none is chosen', async () => {
+  it('links to the step of the origin while none is chosen, and its card leads back', async () => {
     const user = await openValues(draft(rigger), 'Fixed numbers');
 
     expect(screen.getByText('A bonus for these values comes with your choice in the step Origin.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Go to Origin' }));
 
     await waitFor(() => expect(previewReport()).toMatchObject({ workflow: { step: 'origin' } }));
+    await user.click(await screen.findByRole('radio', { name: 'Cliff born' }));
+    await user.click(await screen.findByRole('button', { name: /^Step “Values”/ }));
+
+    expect(await screen.findByRole('button', { name: '+2 Grit from Cliff born' })).toBeInTheDocument();
+    expect(screen.queryByText(/^A bonus for these values/)).not.toBeInTheDocument();
   });
 
   it('keeps the shown distribution when a number of the suggestion is taken back', async () => {

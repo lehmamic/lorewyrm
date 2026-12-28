@@ -39,7 +39,8 @@ reload, and start the session log.
 - Campaign, `Plan`, then `Encounters` in the navigation `Planning`.
 - Dashboard: `Upcoming sessions`. Overview: `Sessions`, or `Open sessions` under "Next steps".
 - Page of the session: `New encounter` and `Add an existing encounter`. A running session: tab `Encounter`.
-- Command bar: `New session`, `Run session`, `Open session`, `Next turn`.
+- Command bar: `New session`, `Run session`, `Open session`, `New encounter`, `Next turn`, `Write session log`.
+- Tab `Scene`: the keys `1` to `9` open a scene under `Where to`, `Backspace` steps back.
 - Tab `Encounter`: `Start the fight` and, after the end, `Start again` with the choice of who takes part. In a running fight `Add combatants`,
   `Remove … from the fight` at a fighter and `Remove all: …` at a group.
 - Encounter, `Loot` at a row: `Each` or `Only some`, from two opponents in the row.

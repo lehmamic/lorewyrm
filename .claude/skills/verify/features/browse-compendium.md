@@ -20,7 +20,8 @@ A member of a campaign finds spells, monsters and rules, opens an entry, rolls f
 - Command bar: `#` and a name, or `Go to compendium`.
 - `Peek at <name>` in a row of the list.
 - Without a campaign: `/compendium` or `Go to the compendium of all rule systems` in the command bar. Everyone finds the free rules there,
-  administrators everything. The tab `Books` on that page shows the free rules that have chapters: see `install-rule-system.md`.
+  administrators everything, also with `Open the full compendium` in the `Administration`.
+- The tab `Books`, in a campaign too, shows the readable books that have chapters: see `unlock-books.md`.
 
 ## Driving it with verify.ts
 

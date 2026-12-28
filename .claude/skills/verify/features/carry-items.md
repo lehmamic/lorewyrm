@@ -12,7 +12,7 @@ is switched in a group of its own.
 - `item-shared` shows the copies that are not equipped in one row with a quantity, from five copies on.
 - `item-add-groups` offers the items under the groups of the rule system with their weight, price and notes, and finds them by group name.
 - `item-adding` raises the quantity of what cannot be equipped and gives another row, not equipped, for what can.
-- `item-search` searches name and kind and filters the two groups, both in the address.
+- `item-search` searches name and kind and filters the groups, also by the state of an item, both in the address.
 - `item-undo` removes one row, or the shared row with its quantity, and brings exactly that back.
 - `item-print` names every item with the right number.
 - `item-order` gives every item of a group a handle that moves it by dragging, with the arrow keys or through a menu, announces the new place and

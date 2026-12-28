@@ -24,8 +24,8 @@ and what the character already has. The rule plugin says all of it, and the serv
 
 ## How to get to it (user POV)
 
-- `My characters`, then `Create character` with a rule system whose plugin says these things.
-- The character page: `Level up` and `Change choices`.
+- `My characters`, or `Characters` in a campaign, then `Create character` with a rule system whose plugin says these things.
+- The character page: `Level up` and `Change choices`. A single choice with its pencil, see `actions-and-choices`.
 - `lorewyrm plugin preview <folder>`: the same buttons on the sheet, `Create a new character` in its bar.
 
 ## The workflows in the plugin preview
@@ -583,4 +583,5 @@ answer /"Violet Vex",\s+"status": "DRAFT"/
 - A locked option says it is disabled, so `click` waits for it. `force-click` proves that it does nothing.
 - A change is saved 600 ms after the last click, or at once with `Back` and `Next`. A page that is opened again before that misses it.
 - A roll on the table that lands on a locked result chooses nothing: the status beside the button names the result and the reason.
-- Not driven: a roll on the table, because its result is random, and a plugin of an older version, see `create-spellcaster`.
+- Not driven: the notice `No longer yours: …`, a roll on the table, because its result is random, and a plugin of an
+  older version, see `create-spellcaster`.

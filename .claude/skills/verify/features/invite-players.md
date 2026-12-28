@@ -4,10 +4,11 @@ A game master invites a person by email. The person gets a mail with a link, acc
 
 ## Sub-features
 
-- `invite-send` creates an open invitation and sends a mail.
+- `invite-send` creates an open invitation, as `Player` or `Game master`, and sends a mail to an email address. An invitation by name sends none,
+  its link is passed on with `Copy link for <name>`.
 - `invite-accept` shows who invites to what and makes the person a member.
 - `invite-permissions` gives a player the reduced navigation without `Plan`.
-- `invite-withdraw` ends an open invitation.
+- `invite-withdraw` ends an open invitation and offers `Undo`.
 
 ## How to get to it (user POV)
 
@@ -86,4 +87,5 @@ lacks "gm@verify.example"
 
 - `mail` opens the newest mail to the signed-in person whose subject contains the text. Mail goes through an outbox, so it arrives a moment later.
 - The journey makes `player` a member. It cannot run twice on one launch.
-- Deleting asks for no confirmation anywhere in the app. It happens at once and offers `Undo` in a toast.
+- Withdrawing asks for no confirmation. It happens at once and offers `Undo` in a toast.
+- Not driven: an invitation by name or as `Game master`, and the `Undo` of a withdrawal.

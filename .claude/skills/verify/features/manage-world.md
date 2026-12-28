@@ -4,7 +4,7 @@ An owner shapes a world, writes its wiki with contributors, lets readers see onl
 
 ## Sub-features
 
-- `world-settings` changes name, description and color.
+- `world-settings` changes name, description, color and cover image.
 - `world-wiki` writes and publishes articles.
 - `world-contributor` may write and see drafts.
 - `world-reader` sees only what is published.
@@ -156,5 +156,6 @@ refused "Not found" mcp get_world {"worldId":"<ostwyn>"}
 ## Gotchas
 
 - An invitation to a world always makes a contributor.
-- `Delete world` is off while the world has campaigns.
+- `Delete world` is off while you see campaigns in the world. When it has only campaigns that you cannot see, the button is on and the server
+  refuses. That case is not driven.
 - Handing over asks first, and there is no undo.

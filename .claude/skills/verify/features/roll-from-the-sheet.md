@@ -387,4 +387,5 @@ axe main
 - A die is random. A total is checked against every face of the die, which also proves a negative bonus.
 - The card keeps the change by hand, only `Lamp` is put back, so the two-digit bonus stays for the narrow widths.
 - `page` looks for the English navigation, so it runs only before the switch to German, and at 320 px only in the web app.
-- Not driven: the side panel of a fighter and the side tools, a roll the app cannot roll, such as `roll-under`, and a reference to a roll that does not exist, which have tests.
+- Not driven: a roll in the side panel `Details`, which has no test either. Not driven, but tested: a roll the app cannot roll, such as
+  `roll-under`, and a reference to a roll that does not exist.

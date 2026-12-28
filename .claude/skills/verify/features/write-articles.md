@@ -17,7 +17,7 @@ A game master writes articles in a tree. A draft or a ready article is visible t
 - Campaign, `Plan`, then `Articles` in the navigation `Planning`. The overview also links `Articles`.
 - Players: campaign, `Articles` in `Campaign modes`.
 - The world wiki has the same editor: world, `Wiki`.
-- `New sub-article` on an article.
+- `New article` above the tree, `New sub-article` on an article.
 - Command bar (⌘P) with the name of the article, or `New article`, `Edit article`, `Publish article`, `Mark article as ready`, `Hide article from players`.
 - `Status` on an article: `Change status`, then `Ready`.
 - `Filter by status` above the tree.
@@ -168,5 +168,6 @@ settle
 - Not driven: `Mark article as ready` in the command bar, `Delete` with `Undo`, aliases and the order in the tree.
 - `fill` replaces the whole text of the editor.
 - A treeitem contains its children in its accessible text. Use an article without children for `text treeitem`.
-- The import never publishes. After the launch every article is a draft.
+- The import never publishes. After the launch every article of the campaign is a draft. In the wiki of the world `Glossary` is `Outdated` and
+  `Lantern Order` a `Stub`.
 - Without a search the command bar lists only its first results, so type the name of a status command.

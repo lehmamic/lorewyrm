@@ -17,6 +17,7 @@ the side bar, the search and the administration use these names. A rule system t
 - The tabs, the list and the entry pages of the `Compendium`, and the compendium beside a page.
 - The command bar in a campaign.
 - `Content packs` in the `Administration`.
+- The tabs of the shop while a character is created, the headings in pickers of entries, and the suggestions for a link in a text.
 
 ## Driving it with verify.ts
 
@@ -131,4 +132,5 @@ graphql mutation { deleteWorld(input: { id: "<frost>" }) { errors { ... on Error
 - With a chosen type the list has no type column, so the steps search instead.
 - A rule system without names, such as D&D here, shows the names the app knows.
 - The book of the almanac is assigned to nobody, so its entries show only in the counts of the administration.
-- Not driven: the icons, the popover of a link and the title of a printed list. Tests of the app cover them.
+- Not driven: the icons, the popover of a link and the title of a printed list. Tests of the app cover them. Also not driven: the names in
+  the shop, in pickers and in the suggestions for a link.

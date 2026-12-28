@@ -1,7 +1,8 @@
 # Assign, unlock and read a book
 
 An administrator assigns a licensed book to a person, who unlocks it in a campaign. Everyone in the campaign can then use its entries and read it.
-Until then nobody in the campaign can, whatever books they have.
+Until then nobody in the campaign can, whatever books they have. Only for a character of their own a person can use the entries of the books
+assigned to them.
 
 ## Sub-features
 
@@ -18,8 +19,9 @@ Until then nobody in the campaign can, whatever books they have.
 - Administrator: `Administration` in `Areas`, then `Books` and a book, or `People`. `Read` in a row, or `Read the book` on the page of a book,
   opens the text. `Back to the administration` leads back.
 - Game master: overview, `Campaign settings`, section `Books`.
-- Reading: `Compendium`, then the tab `Books`, or the command `Open book`. Without a campaign the same way shows the free rules, administrators see
-  every book there. In a campaign everyone, also an administrator, sees only the free rules and the unlocked books.
+- Reading: `Compendium`, then the tab `Books`, or the commands `Go to books` and `Open book`. Without a campaign the same way
+  shows the free rules, administrators see every book there. In a campaign everyone, also an administrator, sees only the free rules and the
+  unlocked books.
 
 ## Driving it with verify.ts
 

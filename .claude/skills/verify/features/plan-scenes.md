@@ -20,9 +20,11 @@ A game master builds a plot from scenes, says what leads where, sees it as a gra
 - A scene in the graph, or a link under `Comes from` and `What happens next?`.
 - Page of a plot or a scene: `Add an NPC` under `NPCs`. The page of an NPC does the same from the other side, see `manage-npcs.md`.
 - `New article` with the category `Plot` or `Scene`.
-- Page of a plot or a scene: the switch `Played`. Above the tree in `Plan` and `Articles`: `Hide played`.
+- Page of a plot or a scene: the switch `Played`. Above the tree in `Plan` and `Articles`: `Hide played` and
+  `Filter by status`.
 - Command bar on such a page: `Mark as played`, `Mark as not played`.
-- MCP: `set_article_played`, and `isPlayed` of `list_articles` and `get_article`.
+- MCP: `set_article_played`, `set_scene_transitions`, `set_article_npc`, `list_scene_transitions`, `list_assigned_npcs`, and
+  `isPlayed` of `list_articles` and `get_article`.
 
 ## Driving it with verify.ts
 

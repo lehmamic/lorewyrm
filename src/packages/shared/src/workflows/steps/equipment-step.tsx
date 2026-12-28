@@ -20,6 +20,8 @@ import { OptionPicker } from '../option-picker';
 import { optionView } from '../option-view';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
 import { OwnedList } from '../owned-list';
+import { ownEntries } from '../shop/purchases';
+import { ShopSection } from '../shop/shop-section';
 import { StartingMoneyLines } from '../starting-money';
 import { useKeptPicks } from '../step-inputs';
 import type { StepOption } from '../step-option';
@@ -31,6 +33,7 @@ import type { StepProps } from './step-props';
 
 export function EquipmentStep(props: StepProps) {
   const { workflow, step, state, options, areOptionsCurrent, issues, pack, pluginId, sheet, dispatch } = props;
+  const { openIssues, finished } = props;
   const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();
@@ -46,7 +49,7 @@ export function EquipmentStep(props: StepProps) {
   const itemIds = [...new Set([...offeredIds, ...ownedIdsOfStep(step.entries, character, find)])];
   const describe = useOptionDescriptions(pluginId, itemIds);
   const offer = useMeasuredState(options.offer);
-  const picked = character.entries.map(({ id }) => id);
+  const picked = ownEntries(character).map(({ id }) => id);
   const kept = useKeptPicks()(null);
   const arrange = useArrangedOptions(pack);
   const arranged = arrange(
@@ -82,7 +85,7 @@ export function EquipmentStep(props: StepProps) {
     }
   };
   const equippedOf = ({ id, label: name }: StepOption) => {
-    const entry = character.entries.find((candidate) => candidate.id === id);
+    const entry = ownEntries(character).find((candidate) => candidate.id === id);
     return (
       entry && (
         <Checkbox
@@ -114,6 +117,14 @@ export function EquipmentStep(props: StepProps) {
       <div aria-live="polite">
         <StartingMoneyLines money={startingMoney(choices, character.choices)} pack={pack} find={find} />
       </div>
+      <ShopSection
+        shop={options.shop}
+        pack={pack}
+        character={character}
+        finished={finished}
+        issues={openIssues}
+        dispatch={dispatch}
+      />
       <EquipmentSection aria-labelledby={headingId}>
         <Heading level={3} size={HeadingSize.Small} id={headingId}>
           {listLabel}

@@ -55,6 +55,14 @@ msgstr "{actor} schlägt {date} für {title} vor"
 msgid "{actor} started a date poll for {title}"
 msgstr "{actor} hat eine Terminumfrage für {title} gestartet"
 
+#: src/packages/shared/src/workflows/shop/shop-section.tsx
+msgid "{amount} of {budget} left"
+msgstr "Noch {amount} von {budget}"
+
+#: src/packages/shared/src/workflows/shop/shop-section.tsx
+msgid "{amount} short"
+msgstr "{amount} zu wenig"
+
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "{amount} XP"
 msgstr "{amount} EP"
@@ -315,6 +323,10 @@ msgstr "{name} gelöscht"
 msgid "{name} from {list}"
 msgstr "{name} aus {list}"
 
+#: src/packages/shared/src/workflows/shop/shop-section.tsx
+msgid "{name} given back"
+msgstr "{name} zurückgegeben"
+
 #: src/packages/shared/src/session-run/loot-line.tsx
 msgid "{name} handed out"
 msgstr "{name} verteilt"
@@ -326,6 +338,10 @@ msgstr "{name} in {bookName}"
 #: src/packages/shared/src/workflows/steps/selected-entry.tsx
 msgid "{name} is no longer open here"
 msgstr "{name} ist hier nicht mehr freigeschaltet"
+
+#: src/packages/shared/src/workflows/shop/use-purchase-issues.ts
+msgid "{name} is not sold in this shop. Give it back."
+msgstr "{name} wird in diesem Laden nicht verkauft. Gib es zurück."
 
 #: src/packages/shared/src/members/world-members.tsx
 msgid "{name} is now a contributor"
@@ -396,6 +412,10 @@ msgstr "{name}: {position} markieren"
 #: src/packages/shared/src/character-sheet/condition-overview.tsx
 msgid "{name}: off"
 msgstr "{name}: aus"
+
+#: src/packages/shared/src/workflows/shop/quantity-control.tsx
+msgid "{name}: quantity"
+msgstr "{name}: Anzahl"
 
 #: src/packages/shared/src/print/print-character-spells.tsx
 msgid "{name}: spells"
@@ -697,6 +717,7 @@ msgid "Add «{entered}» as free text"
 msgstr "«{entered}» als Freitext hinzufügen"
 
 #: src/packages/shared/src/details/editable-text.tsx
+#: src/packages/shared/src/workflows/shop/quantity-control.tsx
 msgid "Add {name}"
 msgstr "{name} hinzufügen"
 
@@ -1287,6 +1308,12 @@ msgstr "Bücher kommen aus Inhaltspaketen. Importiere zuerst eines und weise es 
 msgid "Books come from content packs. Upload one from a clone of the repository:"
 msgstr "Bücher kommen aus Inhaltspaketen. Lade eines aus einem Klon des Repositorys hoch:"
 
+#: src/packages/shared/src/character-sheet/features/use-entry-origin.ts
+#: src/packages/shared/src/workflows/shop/purchase-list.tsx
+#: src/packages/shared/src/workflows/summary/step-summary.tsx
+msgid "Bought"
+msgstr "Gekauft"
+
 #: src/packages/shared/src/session-run/fighter-row.tsx
 msgid "Bring {label} back"
 msgstr "{label} zurückholen"
@@ -1754,6 +1781,7 @@ msgstr "Filter leeren"
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
+#: src/packages/shared/src/workflows/shop/shop-catalogue.tsx
 msgid "Clear the search"
 msgstr "Suche leeren"
 
@@ -2904,6 +2932,22 @@ msgstr "{name} geben"
 msgid "Give {name} to a character"
 msgstr "{name} einem Charakter geben"
 
+#: src/packages/shared/src/workflows/shop/purchase-list.tsx
+msgid "Give back"
+msgstr "Zurückgeben"
+
+#: src/packages/shared/src/workflows/shop/purchase-list.tsx
+msgid "Give back {name}"
+msgstr "{name} zurückgeben"
+
+#: src/packages/shared/src/workflows/shop/purchase-list.tsx
+msgid "Give back {step} of {name}"
+msgstr "{step} von {name} zurückgeben"
+
+#: src/packages/shared/src/workflows/shop/purchase-list.tsx
+msgid "Give back one of {name}"
+msgstr "Einmal {name} zurückgeben"
+
 #: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "Give one back"
 msgstr "Eine zurückgeben"
@@ -3394,6 +3438,10 @@ msgstr "Art"
 msgid "Kind of world"
 msgstr "Art der Welt"
 
+#: src/packages/shared/src/workflows/shop/shop-catalogue.tsx
+msgid "Kinds of goods"
+msgstr "Warenarten"
+
 #: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
@@ -3767,6 +3815,14 @@ msgstr "Modifikator"
 msgid "Monday"
 msgstr "Montag"
 
+#: src/packages/shared/src/workflows/summary/received-section.tsx
+msgid "Money left: {amount}"
+msgstr "Verbleibendes Geld: {amount}"
+
+#: src/packages/shared/src/workflows/summary/received-section.tsx
+msgid "Money missing: {amount}"
+msgstr "Fehlendes Geld: {amount}"
+
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Monster"
 msgstr "Monster"
@@ -3889,6 +3945,7 @@ msgstr "Mythos"
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/workflows/shop/shop-table.tsx
 #: src/packages/shared/src/workflows/use-step-progress.ts
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
@@ -3939,6 +3996,10 @@ msgstr "Naturgesetz"
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Navigate"
 msgstr "Auswählen"
+
+#: src/packages/shared/src/workflows/shop/quantity-control.tsx
+msgid "Needs {missing} more"
+msgstr "{missing} zu wenig"
 
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "New"
@@ -4543,6 +4604,10 @@ msgstr "Nicht im Konto gespeichert"
 msgid "Not set"
 msgstr "Nicht gesetzt"
 
+#: src/packages/shared/src/workflows/shop/purchase-list.tsx
+msgid "Not sold"
+msgstr "Nicht verkauft"
+
 #: src/packages/shared/src/session-run/where-from.tsx
 msgid "Not taken"
 msgstr "Nicht genommen"
@@ -4624,6 +4689,10 @@ msgstr "Noch nichts vorhanden"
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "Nothing here yet."
 msgstr "Noch nichts hier."
+
+#: src/packages/shared/src/workflows/shop/shop-catalogue.tsx
+msgid "Nothing in the shop matches this."
+msgstr "Im Laden passt nichts dazu."
 
 #: src/packages/shared/src/characters/migration-hold-alert.tsx
 msgid "Nothing is lost. You can go on playing with the stored values. Level-up and other changes are locked until another version of the rules is installed, then the character is converted again."
@@ -5384,6 +5453,7 @@ msgid "Previous: {0}"
 msgstr "Zurück: {0}"
 
 #: src/packages/shared/src/compendium/entry-details-table.tsx
+#: src/packages/shared/src/workflows/shop/shop-table.tsx
 msgctxt "items"
 msgid "Price"
 msgstr "Preis"
@@ -5494,6 +5564,7 @@ msgid "Put monsters, stat blocks and NPCs together first."
 msgstr "Stelle zuerst Monster, Statblöcke und NSCs zusammen."
 
 #: src/packages/shared/src/compendium/entry-details-table.tsx
+#: src/packages/shared/src/workflows/shop/shop-table.tsx
 msgctxt "items"
 msgid "Quantity"
 msgstr "Menge"
@@ -5617,6 +5688,7 @@ msgstr "{label} aus dem Kampf entfernen"
 #: src/packages/shared/src/npcs/npc-statblock-field.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
+#: src/packages/shared/src/workflows/shop/quantity-control.tsx
 msgid "Remove {name}"
 msgstr "{name} entfernen"
 
@@ -6363,6 +6435,10 @@ msgstr "Basis suchen"
 msgid "Search the compendium"
 msgstr "Kompendium durchsuchen"
 
+#: src/packages/shared/src/workflows/shop/shop-catalogue.tsx
+msgid "Search the shop"
+msgstr "Laden durchsuchen"
+
 #: src/packages/shared/src/sessions/guest-world-field.tsx
 msgid "Search worlds"
 msgstr "Welten suchen"
@@ -6505,6 +6581,10 @@ msgstr "Einstellungsbereiche"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Settlement"
 msgstr "Siedlung"
+
+#: src/packages/shared/src/workflows/shop/shop-section.tsx
+msgid "Shopping"
+msgstr "Einkaufen"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/use-article-edit-command.tsx
@@ -7162,6 +7242,10 @@ msgstr "Die Spieler konnten nicht geladen werden"
 msgid "The players vote on these dates and can propose their own. You fix the date."
 msgstr "Die Spieler stimmen über diese Termine ab und können eigene vorschlagen. Du fixierst den Termin."
 
+#: src/packages/shared/src/workflows/shop/use-purchase-issues.ts
+msgid "The purchases cost {amount} more than the money of the character. Give something back."
+msgstr "Die Einkäufe kosten {amount} mehr, als der Charakter Geld hat. Gib etwas zurück."
+
 #: src/packages/shared/src/pages/admin/administrator-area.tsx
 msgid "The role \"administrator\" is given in Keycloak, not here. It applies after you sign out and in again."
 msgstr "Die Rolle «administrator» wird in Keycloak vergeben, nicht hier. Sie gilt, nachdem du dich ab- und wieder angemeldet hast."
@@ -7341,6 +7425,10 @@ msgstr "Es gibt keine andere Kampagne mit diesem Regelsystem."
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "There is no rating for this encounter."
 msgstr "Für diese Begegnung gibt es keine Bewertung."
+
+#: src/packages/shared/src/workflows/shop/use-purchase-issues.ts
+msgid "There is no shop here, so purchases cannot change. Give back what you bought since."
+msgstr "Hier gibt es keinen Laden, Einkäufe lassen sich nicht ändern. Gib zurück, was du seither gekauft hast."
 
 #: src/packages/shared/src/workflows/offer-state.tsx
 #: src/packages/shared/src/workflows/steps/choices-step.tsx

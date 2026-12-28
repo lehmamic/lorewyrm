@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
+import { createContext, type ReactNode, useContext, useInsertionEffect, useState } from 'react';
 
 export type UnsavedInput = {
   announce: () => () => void;
@@ -33,7 +33,8 @@ export function useUnsavedInput(): UnsavedInput | null {
 export function useAnnounceUnsavedInput(isDirty: boolean) {
   const unsavedInput = useUnsavedInput();
 
-  useEffect(() => (isDirty ? unsavedInput?.announce() : undefined), [isDirty, unsavedInput]);
+  // Other effects stop in a hidden Activity, but its input is still unsaved and its save can still end
+  useInsertionEffect(() => (isDirty ? unsavedInput?.announce() : undefined), [isDirty, unsavedInput]);
 }
 
 export function useAnnounceUnsavedDraft(draft: unknown): () => void {

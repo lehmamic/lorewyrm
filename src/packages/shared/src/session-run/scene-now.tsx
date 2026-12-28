@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Swords } from 'lucide-react';
-import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
+import { graphql, useFragment } from 'react-relay';
 
 import { Button, Heading, HeadingSize, Spinner, Text, TextColor } from '@lorewyrm/design-system';
 
@@ -8,15 +8,14 @@ import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import { MarkdownText } from '../markdown/markdown-text';
 import type { useNpcChoices_campaign$key } from '../npcs/__generated__/useNpcChoices_campaign.graphql';
-import { useAssignedNpcs } from '../npcs/use-assigned-npcs';
 import { type NpcChoice, useNpcChoices } from '../npcs/use-npc-choices';
 import { QueryBoundary } from '../relay/query-boundary';
 import type { sceneNow_encounter$data, sceneNow_encounter$key } from './__generated__/sceneNow_encounter.graphql';
-import type { sceneNowQuery } from './__generated__/sceneNowQuery.graphql';
 import { SceneNpcBlock } from './scene-npc-block';
-import type { NpcMention } from './scene-npcs';
+import { type NpcMention, npcMentionsOf } from './scene-npcs';
 import { splitScene } from './scene-sections';
 import { EncounterFacts, EncounterLine, PlainList, ReadAloud, SceneBlock } from './scene-tab.styled';
+import { useSceneArticle } from './use-scene-article';
 import type { useSessionNpcs } from './use-session-npcs';
 
 type SceneNowProps = {
@@ -51,28 +50,12 @@ type SceneTextProps = {
 
 function SceneText({ sceneId, combatants, choices, session }: SceneTextProps) {
   const { t } = useLingui();
-  const { node } = useLazyLoadQuery<sceneNowQuery>(
-    graphql`
-      query sceneNowQuery($id: ID!) {
-        node(id: $id) {
-          ... on Article {
-            summary
-            content
-            ...useAssignedNpcs_article @alias(as: "cast")
-          }
-        }
-      }
-    `,
-    { id: sceneId },
-    { fetchPolicy: 'store-and-network' },
-  );
-  const assigned = useAssignedNpcs(node?.cast);
-  const content = node?.content ?? '';
+  const { summary, content, assigned } = useSceneArticle(sceneId);
   const { readAloud, sequence, npcs: npcText, clues } = splitScene(content);
 
   return (
     <LinkScope self={{ kind: LinkKind.Article, id: sceneId }}>
-      {node?.summary && <Text color={TextColor.Muted}>{node.summary}</Text>}
+      {summary && <Text color={TextColor.Muted}>{summary}</Text>}
       {!content && <Text color={TextColor.Muted}>{t`This scene has no text yet.`}</Text>}
       {readAloud && (
         <SceneBlock aria-labelledby="run-read-aloud-heading">
@@ -166,9 +149,6 @@ export function SceneNow({
   const choices = useNpcChoices(campaign);
   const ofScene = useFragment(encounterFragment, sceneEncounters);
   const ofSession = useFragment(encounterFragment, sessionEncounters);
-  const npcCombatants = ofScene.flatMap(({ combatants }) =>
-    combatants.flatMap(({ npcId, name }) => (npcId ? [{ id: npcId, name }] : [])),
-  );
 
   return (
     <>
@@ -179,7 +159,7 @@ export function SceneNow({
           fallback={<Spinner label={t`Loading`} />}
           errorFallback={<Text color={TextColor.Muted}>{t`This could not be loaded`}</Text>}
         >
-          <SceneText sceneId={sceneId} combatants={npcCombatants} choices={choices} session={session} />
+          <SceneText sceneId={sceneId} combatants={npcMentionsOf(ofScene)} choices={choices} session={session} />
         </QueryBoundary>
       )}
       <EncounterList

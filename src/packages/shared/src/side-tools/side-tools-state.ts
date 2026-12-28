@@ -22,14 +22,12 @@ type Place = Pick<SideToolsState, 'location' | 'contextKey'>;
 type Surroundings = { toolIds: readonly string[]; isDocked: boolean };
 
 export function showView(state: SideToolsState, view: SideToolView): SideToolsState {
-  const mounted = state.isOpen ? state.mountedIds : [];
-
   return {
     ...state,
     isOpen: true,
     view,
     histories: { ...state.histories, [view.toolId]: visitEntry(state.histories[view.toolId], view.entry) },
-    mountedIds: mounted.includes(view.toolId) ? mounted : [...mounted, view.toolId],
+    mountedIds: state.mountedIds.includes(view.toolId) ? state.mountedIds : [...state.mountedIds, view.toolId],
   };
 }
 

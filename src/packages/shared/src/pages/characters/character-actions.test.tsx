@@ -295,26 +295,33 @@ describe('The actions of a character', () => {
     expect(screen.queryByRole('button', { name: `Change ${drills}` })).not.toBeInTheDocument();
   });
 
-  it('shows the used uses in the side panel, without anything to change', async () => {
-    setUp({
-      play: { used: { breath: 1 } },
-      routes: [
-        {
-          path: '*',
-          element: (
-            <TooltipProvider>
-              <SideToolsProvider tools={[]}>
-                <CharacterPeek id="character-1" campaignId="campaign-1" />
-              </SideToolsProvider>
-            </TooltipProvider>
-          ),
-        },
-      ],
-    });
+  const besideThePage = [
+    {
+      path: '*',
+      element: (
+        <TooltipProvider>
+          <SideToolsProvider tools={[]}>
+            <CharacterPeek id="character-1" campaignId="campaign-1" />
+          </SideToolsProvider>
+        </TooltipProvider>
+      ),
+    },
+  ];
+
+  it('shows the used uses in the side panel, without anything to change for someone who may not edit', async () => {
+    setUp({ character: { viewerCanEdit: false }, play: { used: { breath: 1 } }, routes: besideThePage });
 
     const rally = await action('Rally');
     expect(within(rally).getByText('2 of 3 left · Breather')).toBeInTheDocument();
     expect(within(rally).queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+
+  it('ticks off a use in the side panel', async () => {
+    const { user, patches } = setUp({ routes: besideThePage });
+
+    await user.click(within(await action('Rally')).getByRole('checkbox', { name: 'Breath: use 1' }));
+
+    await waitFor(() => expect(patches()).toEqual([{ used: { breath: 1 } }]));
   });
 });
 

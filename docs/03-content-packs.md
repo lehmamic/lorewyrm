@@ -100,6 +100,15 @@ declares it. A pack takes part by putting the named entries into the `data` of i
 Which keys take part, and the rules, are in the [plugin API](../src/packages/plugin-api/README.md#relationships-between-entries). This
 needs plugin API 1.39.
 
+### Names of entry types
+
+The compendium, the search and the administration call the entry types what the rule plugin of the system names them in
+`entryTypes`, with its icons and in its order. A pack declares nothing for it: it only uses the same `type`. A type that the
+plugin does not name is shown by its id, such as "Weather sign" for `weather-sign`, after the named ones. Check a pack against
+its plugin with `lorewyrm pack validate <folder> --plugin <folder>`.
+
+The rules are in the [plugin API](../src/packages/plugin-api/README.md#names-and-icons-of-entry-types). This needs plugin API 1.40.
+
 ### Rename an entry
 
 An entry whose id changes names its former ids, so that characters, loot, encounters and links keep working:

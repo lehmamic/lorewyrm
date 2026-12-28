@@ -177,12 +177,30 @@
         "initiative": { "$ref": "#/$defs/Initiative" },
         "rarity": { "$ref": "#/$defs/Rarity" },
         "entryViews": { "$ref": "#/$defs/EntryViews" },
+        "entryTypes": {
+          "description": "Names and icons of the entry types, in the order the app shows the types. A type without an item keeps the name and place the app gives it. Since API 1.40.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryTypeDefinition" },
+          "maxItems": 100
+        },
         "facets": {
           "description": "The data values of a type a reader can filter by, in display order. They count for every entry of the system, also for those of content packs.",
           "type": "array",
           "items": { "$ref": "#/$defs/FacetDefinition" },
           "maxItems": 100
         }
+      }
+    },
+    "EntryTypeDefinition": {
+      "description": "What the app calls one entry and several entries of a type, and how it marks them. Without an icon the app keeps its own. Since API 1.40.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "name", "plural"],
+      "properties": {
+        "type": { "$ref": "#/$defs/Slug", "description": "The entry type, such as spell." },
+        "name": { "$ref": "#/$defs/ShortText" },
+        "plural": { "$ref": "#/$defs/ShortText" },
+        "icon": { "$ref": "#/$defs/Icon" }
       }
     },
     "Entry": {
@@ -1853,7 +1871,7 @@
       }
     },
     "Icon": {
-      "description": "An icon of the app by its name, or a shape of the plugin's own as path data. API 1.22.",
+      "description": "An icon of the app by its name, or a shape of the plugin's own as path data, for a condition or an entry type. API 1.22.",
       "oneOf": [
         {
           "type": "object",

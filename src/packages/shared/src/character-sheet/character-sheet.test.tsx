@@ -3,7 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
-import { type CharacterDraft, type Entry, type PluginBundle, pluginKey, type SheetField } from '@lorewyrm/plugin-api';
+import {
+  type CharacterDraft,
+  type Entry,
+  type PluginBundle,
+  pluginKey,
+  type SheetField,
+  type SheetSection,
+} from '@lorewyrm/plugin-api';
 
 import { type CompendiumPeek, CompendiumPeekContext } from '../compendium/compendium-peek-context';
 import { Locale } from '../i18n/locale';
@@ -32,6 +39,13 @@ const mouse: CharacterDraft = {
     { id: 'mausritter:item:heavy-weapon', slot: 'paws' },
     { id: 'mausritter:item:torch', slot: 'paws' },
   ],
+};
+const warden: CharacterDraft = {
+  systemId: 'lantern-guild',
+  level: 1,
+  values: { nerve: 1, wit: 1, voice: 1 },
+  choices: {},
+  entries: [{ id: 'lantern-guild:path:warden' }],
 };
 const runner: CharacterDraft = {
   systemId: 'shadowrun-6',
@@ -338,6 +352,25 @@ describe('CharacterSheet', () => {
     });
 
     expect(await screen.findByText('Reichweite 9 Meter')).toBeInTheDocument();
+  });
+
+  it('leaves out a section of the area preview and keeps the notes only that section names', async () => {
+    const bundle = testBundle('lantern-guild');
+    const beside: SheetSection = {
+      id: 'beside',
+      label: { en: 'Beside the steps' },
+      area: 'preview',
+      fields: [
+        { id: 'journal', widget: 'notes', bind: 'notes' },
+        { id: 'nerve', widget: 'stat', bind: 'values.nerve' },
+      ],
+    };
+    const pack = { ...bundle.pack, sheet: { sections: [beside, ...bundle.pack.sheet!.sections.slice(0, 2)] } };
+    renderSheet({ ...bundle, pack }, { ...warden, play: { notes: 'Owes Vex' } });
+
+    expect(await screen.findByText('Owes Vex')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Earlier notes' })).toBeInTheDocument();
+    expect(screen.queryByText('Beside the steps')).not.toBeInTheDocument();
   });
 
   it('keeps the measures a player wrote', async () => {

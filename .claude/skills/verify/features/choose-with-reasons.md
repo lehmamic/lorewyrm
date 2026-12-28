@@ -13,6 +13,8 @@ and what the character already has. The rule plugin says all of it, and the serv
 - `option-confirm` asks before an option is chosen; `Cancel` changes nothing and goes back to the option.
 - `already-yours` shows what the character has from elsewhere with its origin: an offered option stays on its card, locked unless the plugin
   says it can be taken again, the rest is listed apart. The review step lists all of it.
+- `already-have` shows beside every step but the review what the character already has, in the groups of the rule system, each entry with
+  every origin. It follows each choice. On a narrow screen a button opens the same list as a dialog.
 - `option-groups` shows the options that are offered under headings, what is closed lies below them without headings.
 - `server-refuses` does not finish a draft with a locked option, in the language of the request.
 - `choice-language` follows the language of the person.
@@ -205,6 +207,29 @@ shot lantern
 click button "Next"
 ```
 
+- **What the character already has,** beside the steps and, on a phone, behind a button.
+
+```steps player
+see h2 "Training"
+text in complementary "What you already have" list "Crafts" /Lockwork\s*Warden/
+text in complementary "What you already have" list "Crafts" /Wick trimming\s*Warden/
+text in complementary "What you already have" list "Arms" /Boathook\s*Warden/
+shot already-have
+axe main
+size 390 844
+touch on
+gone in complementary "What you already have" text "Wick trimming"
+tappable button "What you already have"
+click button "What you already have"
+see in dialog "What you already have" text "Wick trimming"
+shot already-have-phone
+press "Escape"
+gone dialog "What you already have"
+focused button "What you already have"
+touch off
+size 1440 900
+```
+
 - **Numbers on targets, a select each.** The voice is locked and offers no number. A target that asks goes back to its field on `Cancel`, with
   the mouse and with the keyboard.
 
@@ -364,6 +389,7 @@ click link ="Lio Lantern"
 click button "Stufenaufstieg"
 see h2 "Berufung"
 see text "Von deiner Beförderung auf Stufe 2. Wähle deine Berufung."
+text in complementary "Das hast du schon" list "Handwerke" /Dochtschneiden\s*Wache/
 text list "Hast du schon" /Wache\s*Herkunft: Beim Beitritt gewählt/
 see h3 "Handwerk"
 see h3 "Befehl"
@@ -372,6 +398,7 @@ click button "Nicht verfügbar (1)"
 description radio "Flammenhut" "Übe die Lampe auf 2, bevor du die Flamme hütest."
 click radio "Lampenbau"
 see region "Lampenbau"
+text in complementary "Das hast du schon" list "Handwerke" /Dochtschneiden\s*Wache, Lampenbau/
 click button "Lampenbau ändern"
 focused radio "Lampenbau"
 click button "Nicht verfügbar (1)"

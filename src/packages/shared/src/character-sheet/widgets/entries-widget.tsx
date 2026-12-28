@@ -13,6 +13,7 @@ import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
 import { useChoiceChanges } from '../choice-changes-context';
+import { useEntryRows } from '../entry-rows-context';
 import { isEntryTable } from '../entry-table';
 import { useEntryMarks } from '../features/entry-marks';
 import { FeatureGroupsView } from '../features/feature-groups-view';
@@ -21,6 +22,7 @@ import { canGroup } from '../features/loose-choices';
 import { useSheetFeatures } from '../features/sheet-features-context';
 import { shownEntries, type ShownEntry } from '../sheet-content';
 import { EntryGroup, EntryList, EntryName as NameCell, EntryRow, FieldLabel } from '../sheet-field.styled';
+import { EntryRowsWidget } from './entry-rows-widget';
 import { EntryTableWidget } from './entry-table-widget';
 import { Labelled } from './labelled';
 import { SheetTable } from './sheet-table';
@@ -51,6 +53,10 @@ export function EntriesWidget(props: WidgetProps) {
   const { isPrinting, lists, tableLists, looseInFields } = useSheetFeatures();
   const { changeable } = useChoiceChanges();
   const isLocked = useIsLocked();
+  const featureOfChoice = useEntryRows();
+  if (featureOfChoice) {
+    return <EntryRowsWidget {...props} featureOfChoice={featureOfChoice} />;
+  }
   if (!isDense && isEntryTable(field, data.stats)) {
     return <EntryTableWidget {...props} />;
   }

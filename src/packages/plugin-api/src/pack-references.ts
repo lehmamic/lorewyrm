@@ -384,6 +384,28 @@ function headerSectionIds({ sheet }: PluginPack): string[] {
   return [...named, ...(layout ? layoutSectionIds(layout) : []), ...inArea];
 }
 
+function previewSectionErrors(pack: PluginPack): string[] {
+  const previewed = new Set(pack.workflows?.flatMap(({ preview }) => preview ?? []));
+  const inHeader = headerSectionIds(pack);
+  return (pack.sheet?.sections ?? []).flatMap(({ id, area, tab, fields }) => {
+    if (area !== 'preview') {
+      return [];
+    }
+    const what = `sheet section '${id}' has the area preview`;
+    return [
+      ...(tab === undefined ? [] : [`${what} and cannot be on a tab`]),
+      ...(inHeader.includes(id) ? [`${what} and cannot be in the sheet header`] : []),
+      ...(previewed.has(id) ? [] : [`${what}, so name it in the preview of a workflow`]),
+      ...fields.flatMap(({ id: field, widget, table }) => [
+        ...(widget === 'notes' || widget === 'aliases'
+          ? [`${what} and cannot have field '${field}' of the widget ${widget}`]
+          : []),
+        ...(table ? [`${what} and cannot have field '${field}' with table`] : []),
+      ]),
+    ];
+  });
+}
+
 function detailSectionErrors(what: string, { id, section }: WorkflowField, pack: PluginPack): string[] {
   if (section === undefined) {
     return [];
@@ -393,6 +415,9 @@ function detailSectionErrors(what: string, { id, section }: WorkflowField, pack:
     return [`${what} names the unknown section '${section}', name a section of the sheet`];
   }
   const errors: string[] = [];
+  if (named.area === 'preview') {
+    return [`${what} is in the section '${section}', which is not on the sheet: name a section of the sheet`];
+  }
   const bind = `data.details.${id}`;
   if (!named.fields.some((field) => field.bind === bind)) {
     errors.push(
@@ -455,10 +480,11 @@ function tableErrors({ sheet }: PluginPack): string[] {
   for (const section of sheet?.sections ?? []) {
     for (const { id, widget, table, facts, groupLabels, roleLabels } of section.fields) {
       const what = `field '${id}' of sheet section '${section.id}'`;
-      if (roleLabels !== undefined && !table) {
-        errors.push(`${what} has roleLabels, which needs table`);
+      const isPreview = section.area === 'preview';
+      if (roleLabels !== undefined && !table && !isPreview) {
+        errors.push(`${what} has roleLabels, which needs table or a section of the area preview`);
       }
-      if (!table) {
+      if (!table || isPreview) {
         continue;
       }
       if (widget !== 'entries') {
@@ -611,6 +637,7 @@ export function packReferenceErrors(pack: PluginPack): string[] {
     ...featureErrors(pack),
     ...listErrors(pack),
     ...detailErrors(pack),
+    ...previewSectionErrors(pack),
     ...aliasesErrors(pack),
     ...tableErrors(pack),
     ...contentsErrors(pack.entries),

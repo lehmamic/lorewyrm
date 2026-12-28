@@ -101,7 +101,7 @@ function setUp(
   return { ...app, user: userEvent.setup(), asked, fail, lastState, hasUnsavedInput };
 }
 
-const preview = () => screen.getByRole('complementary', { name: 'Your character' });
+const preview = () => screen.getByRole('complementary', { name: 'What you already have' });
 
 describe('Creating a character with compendium entries', () => {
   it('offers the open options with their text and calculates with them', async () => {
@@ -109,7 +109,7 @@ describe('Creating a character with compendium entries', () => {
 
     expect(await screen.findByRole('radio', { name: 'Reed Guard' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Fighter' })).toBeInTheDocument();
-    expect(preview()).toHaveTextContent('The values appear here after your first choice.');
+    expect(preview()).toHaveTextContent('What your character has appears here as you choose.');
 
     await user.click(screen.getByRole('radio', { name: 'Reed Guard' }));
 

@@ -368,6 +368,7 @@ export function WorkflowRunner({
               pluginId={pluginId}
               character={state.character}
               sheet={sheet}
+              offered={offered}
             />
           )}
         </RunnerLayout>

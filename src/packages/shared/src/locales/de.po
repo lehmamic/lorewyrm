@@ -780,6 +780,10 @@ msgstr "Eigenen Gegenstand hinzufügen"
 msgid "Add…"
 msgstr "Hinzufügen…"
 
+#: src/packages/shared/src/character-sheet/features/use-entry-origin.ts
+msgid "Added"
+msgstr "Hinzugefügt"
+
 #: src/packages/shared/src/encounters/add-combatant.tsx
 msgid "Added {addedName}."
 msgstr "{addedName} hinzugefügt."
@@ -1714,6 +1718,7 @@ msgstr "Klicke in einem Text auf einen verlinkten Namen, um ihn hier zu sehen."
 #: src/packages/shared/src/side-tools/side-tool-panel.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 #: src/packages/shared/src/studio-download/studio-download-banner.tsx
+#: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Close"
 msgstr "Schliessen"
 
@@ -4482,6 +4487,7 @@ msgid "Nothing found. Try another name."
 msgstr "Nichts gefunden. Versuche einen anderen Namen."
 
 #: src/packages/shared/src/character-sheet/widgets/entry-table-widget.tsx
+#: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Nothing here yet"
 msgstr "Noch nichts vorhanden"
 
@@ -4868,6 +4874,7 @@ msgctxt "actions"
 msgid "Other"
 msgstr "Andere"
 
+#: src/packages/shared/src/character-sheet/widgets/entry-rows-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/entry-table-widget.tsx
 msgctxt "entries"
 msgid "Other"
@@ -4919,6 +4926,10 @@ msgstr "Veraltet"
 #: src/packages/shared/src/shell/world-modes.tsx
 msgid "Overview"
 msgstr "Übersicht"
+
+#: src/packages/shared/src/character-sheet/features/use-entry-origin.ts
+msgid "Own choice"
+msgstr "Eigene Wahl"
 
 #: src/packages/shared/src/encounters/use-combatant-kind.ts
 msgid "Own stat block"
@@ -5853,6 +5864,7 @@ msgstr "Regel-Optionen"
 msgid "Rule system"
 msgstr "Regelsystem"
 
+#: src/packages/shared/src/character-sheet/widgets/entry-rows-widget.tsx
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Rules"
 msgstr "Regeln"
@@ -6429,6 +6441,7 @@ msgid "Slot {0}"
 msgstr "Termin {0}"
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
+#: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Some entries could not be loaded"
 msgstr "Einige Einträge konnten nicht geladen werden"
 
@@ -7052,10 +7065,6 @@ msgstr "Was bisher geschah"
 #: src/packages/shared/src/books/campaign-book-conflicts.tsx
 msgid "The upper book applies. Change the order if you want the other version."
 msgstr "Es gilt das obere Buch. Ändere die Reihenfolge, wenn du die andere Fassung willst."
-
-#: src/packages/shared/src/workflows/workflow-preview.tsx
-msgid "The values appear here after your first choice."
-msgstr "Die Werte erscheinen hier nach deiner ersten Auswahl."
 
 #: src/packages/shared/src/workflows/summary/key-values.tsx
 #: src/packages/shared/src/workflows/workflow-preview.tsx
@@ -7788,6 +7797,10 @@ msgstr "Was die Person ist oder tut, zum Beispiel Hafenmeisterin."
 msgid "What was changed since stays as it is and is listed in the run. They are converted again only when another version is installed. This cannot be undone."
 msgstr "Was seither geändert wurde, bleibt unverändert und wird im Lauf aufgelistet. Umgestellt wird erst wieder, wenn eine andere Version installiert ist. Das lässt sich nicht rückgängig machen."
 
+#: src/packages/shared/src/workflows/workflow-preview.tsx
+msgid "What you already have"
+msgstr "Das hast du schon"
+
 #: src/packages/shared/src/pages/characters/character-workflow-page.tsx
 msgid "What you entered is kept."
 msgstr "Deine Eingaben bleiben erhalten."
@@ -7797,6 +7810,10 @@ msgstr "Deine Eingaben bleiben erhalten."
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "What you gain"
 msgstr "Was du erhältst"
+
+#: src/packages/shared/src/workflows/workflow-preview.tsx
+msgid "What your character has appears here as you choose."
+msgstr "Was dein Charakter hat, erscheint hier, während du wählst."
 
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "WhatsApp group"
@@ -8071,7 +8088,6 @@ msgid "You sign in with your Lorewyrm account."
 msgstr "Du meldest dich mit deinem Lorewyrm-Konto an."
 
 #: src/packages/shared/src/characters/character-facts.tsx
-#: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Your character"
 msgstr "Dein Charakter"
 

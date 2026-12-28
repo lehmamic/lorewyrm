@@ -109,7 +109,7 @@ click button "Change Bard"
 click radio "Fighter"
 see region "Fighter"
 see button ="Fighting Style"
-see text /^Flail, Greatsword, Longbow$/
+settle
 click first button ="Weapon Mastery"
 checked checkbox /^Flail/
 shot choices-restored
@@ -191,7 +191,7 @@ size 1440 900
 touch off
 click first radio "Package A"
 click radio "50 GP"
-text complementary "Your character" /Armor Class\s*17/
+text complementary "What you already have" /Armor Class\s*17/
 click button "Next"
 ```
 

@@ -1,10 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
 
 import { SegmentedControl } from '@lorewyrm/design-system';
 
 import { signed } from '../../character-sheet/signed';
-import { patternOf } from '../assign-numbers';
+import { assignAction } from '../assign-numbers';
+import { useShownPatterns } from '../use-shown-patterns';
 import type { ChoiceProps } from './choice-props';
 import { NumberTargets } from './number-targets';
 
@@ -17,19 +17,16 @@ export function AssignChoice({
   character,
   pack,
   sheet,
+  bonuses,
   dispatch,
 }: ChoiceProps<'assign'>) {
   const { t } = useLingui();
   const assign = selection?.assign ?? {};
-  const [pattern, setPattern] = useState(() => patternOf(choice.patterns, assign));
+  const { patternOf, showPattern } = useShownPatterns([{ key: choiceKey, patterns: choice.patterns, assign }]);
+  const pattern = patternOf(choiceKey);
   const format = choice.mode === 'set' ? String : signed;
 
-  const change = (next: Record<string, number>) =>
-    dispatch({
-      type: 'choose',
-      key: choiceKey,
-      selection: Object.keys(next).length > 0 ? { assign: next } : null,
-    });
+  const change = (next: Record<string, number>) => dispatch(assignAction(choiceKey, next));
 
   return (
     <>
@@ -42,13 +39,14 @@ export function AssignChoice({
             label: numbers.map(format).join(' / '),
           }))}
           onValueChange={(value) => {
-            setPattern(Number(value));
+            showPattern(choiceKey, Number(value));
             change({});
           }}
         />
       )}
       <NumberTargets
         choiceKey={choiceKey}
+        choice={choice}
         label={label}
         state={state}
         targets={choice.targets}
@@ -59,6 +57,8 @@ export function AssignChoice({
         sheet={sheet}
         isScore={choice.mode === 'set'}
         format={format}
+        bonuses={bonuses}
+        dispatch={dispatch}
         onChange={change}
       />
     </>

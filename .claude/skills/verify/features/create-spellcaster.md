@@ -119,6 +119,8 @@ click first text ="Cure Wounds"
 checked checkbox /^Cure Wounds/
 click checkbox /^Guiding Bolt/
 click checkbox /^Healing Word/
+see radio "Shield of Faith"
+settle
 click last checkbox /^Guidance/
 click last checkbox /^Spare the Dying/
 click radio "Shield of Faith"

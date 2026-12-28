@@ -68,5 +68,40 @@
       }
     },
     "expected": [{ "code": "missing-entry", "message": "Choose a kin." }]
+  },
+  {
+    "name": "a new ledger needs a birth tide",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "person",
+      "character": {
+        "systemId": "salt-ledger",
+        "level": 1,
+        "values": { "grit": 2 },
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": [{ "code": "missing-choice", "choice": "create#tide", "message": "Choose a birth tide." }]
+  },
+  {
+    "name": "a ledger that never had a tide stays valid",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "person",
+      "character": {
+        "systemId": "salt-ledger",
+        "level": 1,
+        "values": { "grit": 2 },
+        "choices": {},
+        "entries": []
+      },
+      "kept": { "choices": {}, "entries": [] }
+    },
+    "expected": []
   }
 ]

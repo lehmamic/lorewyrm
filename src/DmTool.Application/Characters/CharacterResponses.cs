@@ -66,7 +66,6 @@ public sealed class CharacterResponses(
         var plugin = (await rules.ResolveAsync(character, campaign, cancellationToken)).Plugin;
 
         return plugin is not null
-               && PluginRuleOptions.DefaultsOf(plugin.Pack).Count > 0
                && PluginWorkflow.FindOrDefault(plugin.Pack, draft.WorkflowId) is { } workflow
             ? CharacterState.KeptOf(finished, workflow)
             : null;

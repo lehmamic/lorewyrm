@@ -62,14 +62,14 @@ that loses it is not saved. Throw when a state cannot be migrated: the old one s
 
 ## What is inside
 
-| Import | Content |
-|---|---|
-| `@lorewyrm/plugin-api` | Types, `definePlugin`, helpers |
-| `@lorewyrm/plugin-api/testing` | Fake host, golden cases, contract check, migration of earlier characters. Needs Node |
-| `@lorewyrm/plugin-api/theme` | Resolves a theme to colors and checks its contrast |
-| `@lorewyrm/plugin-api/host` | Runs plugins the way the app does |
-| `@lorewyrm/plugin-api/schema/v1.json` | JSON Schema of manifest, pack and golden cases |
-| `@lorewyrm/plugin-api/theme/theme-reference.json` | Neutral colors and contrast rules of the app |
+| Import                                                         | Content                                                                              |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `@lorewyrm/plugin-api`                                         | Types, `definePlugin`, helpers                                                       |
+| `@lorewyrm/plugin-api/testing`                                 | Fake host, golden cases, contract check, migration of earlier characters. Needs Node |
+| `@lorewyrm/plugin-api/theme`                                   | Resolves a theme to colors and checks its contrast                                   |
+| `@lorewyrm/plugin-api/host`                                    | Runs plugins the way the app does                                                    |
+| `@lorewyrm/plugin-api/schema/v1.json`                          | JSON Schema of manifest, pack and golden cases                                       |
+| `@lorewyrm/plugin-api/theme/theme-reference.json`              | Neutral colors and contrast rules of the app                                         |
 | `@lorewyrm/plugin-api/host/shim-v1.js`, `…/host/primitives.js` | Classic scripts for another JavaScript engine. Read them as text, do not import them |
 
 ## Explain and lock options
@@ -105,10 +105,10 @@ Compute `max` in `options` when it depends on the character. `reason` is a whole
 
 What counts as picked, only for the ids the limit names:
 
-| Limit of | Picked |
-|---|---|
+| Limit of        | Picked                                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `states[<key>]` | `options` and `entries` of the selection of that key (also a table result, rolled or picked), the targets in `assign`, and the targets in `spend` with more than 0 |
-| `offer` | The top-level entries of the character |
+| `offer`         | The top-level entries of the character                                                                                                                             |
 
 `pickedIds(selection)` returns the ids of a selection. A limit makes no sense for a roll `in-order`, where the player picks no target.
 
@@ -188,7 +188,7 @@ A rule option is a switch that a game master sets per campaign. When the pack de
 `validateStep` has `ruleOptions`: every declared id with the value of the campaign, or its default. A character without a campaign gets the
 defaults. `deriveStats` never sees the options, so switching one never changes the sheet of a finished character.
 
-The request of a character that was finished before also has `kept`: the `choices` it had when the open workflow began, and `entries`, the ids
+The request of a character that was finished before also has `kept`, with or without `ruleOptions`: the `choices` it had when the open workflow began, and `entries`, the ids
 of the top-level entries it has when the workflow starts, including its earlier picks of the workflow's own choices. In a workflow of the kind
 `advance`, `kept.choices` leaves out the choices of that workflow's own steps, because they belong to the former level.
 
@@ -217,6 +217,23 @@ may keep it, but may not swap it for another one or add a second.
 - Compute `max` from `ruleOptions` when a permission raises a number instead of lifting a limit.
 
 Your own `validateStep` can read `request.kept` for the same purpose.
+
+### Spare a gap
+
+The server checks every step of `create` on every change of a finished character. When a new version of your plugin asks a choice that older
+characters never made, `validateStep` must not report it for them, or they could not change anything else:
+
+```ts
+export const validateStep: NonNullable<PluginV1['validateStep']> = ({ step, character, kept }) => {
+  const isMissing = !character.choices['create#tide'];
+  const hadNone = kept && !kept.choices['create#tide'];
+  return step === 'person' && isMissing && !hadNone
+    ? [{ code: 'missing-choice', choice: 'create#tide', message: 'Choose a birth tide.' }]
+    : [];
+};
+```
+
+`plugin test` checks the characters of `migrations/fixtures/` with `kept` in the same way.
 
 ### Additions
 
@@ -329,7 +346,13 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
 {
   "values": {},
   "resources": {
-    "calls": { "max": 3, "recharges": [{ "rest": "breather", "amount": 1 }, { "rest": "night", "amount": "all" }] }
+    "calls": {
+      "max": 3,
+      "recharges": [
+        { "rest": "breather", "amount": 1 },
+        { "rest": "night", "amount": "all" }
+      ]
+    }
   }
 }
 ```
@@ -345,11 +368,11 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
 
 A value of the sheet has a button that rolls it when its field names one of the character's own rolls of `describeRolls`:
 
-| Widget | Field | The button |
-|---|---|---|
-| `number`, `stat` | `roll` | Rolls the card |
-| `ability` | `roll` | Rolls the ability itself |
-| `ability` | `rolls` | Rolls each saving throw and skill in the block |
+| Widget           | Field   | The button                                     |
+| ---------------- | ------- | ---------------------------------------------- |
+| `number`, `stat` | `roll`  | Rolls the card                                 |
+| `ability`        | `roll`  | Rolls the ability itself                       |
+| `ability`        | `rolls` | Rolls each saving throw and skill in the block |
 
 ```json
 { "id": "nerve", "widget": "ability", "bind": "values.nerve", "roll": "check-nerve", "rolls": ["save-nerve"] }
@@ -424,7 +447,14 @@ follows, so name it in `manifest.json`.
 the options of a choice, adding an item, the compendium and every picker. API `1.40` adds `sort`, so name it in `manifest.json`.
 
 ```json
-{ "entryViews": { "armor": { "groups": [{ "id": "light-armor", "label": { "en": "Light armor" }, "tags": ["light"] }], "sort": ["cover"] } } }
+{
+  "entryViews": {
+    "armor": {
+      "groups": [{ "id": "light-armor", "label": { "en": "Light armor" }, "tags": ["light"] }],
+      "sort": ["cover"]
+    }
+  }
+}
 ```
 
 - `sort` is a list of paths into `data`, such as `price.amount`. The numbers there order the entries inside a group, ascending, the first
@@ -631,7 +661,9 @@ With `table` (API `1.33`) a field of the widget `entries` shows each group as a 
   "entryViews": {
     "call": {
       "facts": [{ "id": "castingTime", "label": { "en": "Time" }, "path": "time" }],
-      "badges": [{ "id": "held", "label": { "en": "Held" }, "path": "held", "description": { "en": "Ends when you let go." } }]
+      "badges": [
+        { "id": "held", "label": { "en": "Held" }, "path": "held", "description": { "en": "Ends when you let go." } }
+      ]
     }
   }
 }
@@ -693,7 +725,15 @@ them above the fields, in the creation and in its summary. Fields are always opt
   "id": "person",
   "kind": "text",
   "label": { "en": "About you" },
-  "choices": [{ "id": "tide", "type": "pick", "count": 1, "label": { "en": "Birth tide" }, "options": [{ "id": "ebb" }, { "id": "flood" }] }],
+  "choices": [
+    {
+      "id": "tide",
+      "type": "pick",
+      "count": 1,
+      "label": { "en": "Birth tide" },
+      "options": [{ "id": "ebb" }, { "id": "flood" }]
+    }
+  ],
   "fields": [{ "id": "eyes", "label": { "en": "Eye colour" } }]
 }
 ```
@@ -733,14 +773,14 @@ Everything around them stays in the Lorewyrm design. Every color has a `dark` an
 }
 ```
 
-| Token | Colors | Not set |
-|---|---|---|
-| `accent`, `accent-hover`, `accent-soft`, `accent-text`, `accent-contrast`, `brand`, `brand-soft` | Actions, links and highlights | Derived from `accent`, else Lorewyrm |
-| `surface` (API 1.18) | Background of a display. Raised areas, hover, muted text and status colors on it are derived from it | Lorewyrm |
-| `border` (API 1.18) | Frames | Lorewyrm |
-| `divider` (API 1.18) | Lines between rows and sections | `border` |
-| `header` (API 1.18) | Bar of a header line of a section, a table or a stat block title | No bar |
-| `header-text` (API 1.18) | Text on that bar, needs `header` | Text color |
+| Token                                                                                            | Colors                                                                                               | Not set                              |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `accent`, `accent-hover`, `accent-soft`, `accent-text`, `accent-contrast`, `brand`, `brand-soft` | Actions, links and highlights                                                                        | Derived from `accent`, else Lorewyrm |
+| `surface` (API 1.18)                                                                             | Background of a display. Raised areas, hover, muted text and status colors on it are derived from it | Lorewyrm                             |
+| `border` (API 1.18)                                                                              | Frames                                                                                               | Lorewyrm                             |
+| `divider` (API 1.18)                                                                             | Lines between rows and sections                                                                      | `border`                             |
+| `header` (API 1.18)                                                                              | Bar of a header line of a section, a table or a stat block title                                     | No bar                               |
+| `header-text` (API 1.18)                                                                         | Text on that bar, needs `header`                                                                     | Text color                           |
 
 `headingFont` is `sans`, `serif` or `mono`. `surface-tint` is accepted and ignored.
 
@@ -753,13 +793,13 @@ WCAG AA contrast and name each pair.
 level, the hit points and the most important values. It holds no fields of its own. Each place names the `id` of a section in
 `sheet.sections`, and a section without a place stays where it is. A plugin without `header` keeps its sheet as it is.
 
-| Place | Sections | What it shows |
-|---|---|---|
-| `identity` | 1 | One line about who the character is. Only fields of the widgets `text`, `entries` and `number` |
-| `progress` | 1 | The way to the next level. The first `experience` field gets the bar |
-| `hitPoints` | 1 | The card of the hit points, from exactly one `hit-points` field. Its other fields, such as dice, stand in the same card |
-| `atZero` | 1 | Replaces that card while the hit points are 0. Needs `hitPoints` |
-| `core` | 1 to 4 | The most important values, conditions and toggles |
+| Place       | Sections | What it shows                                                                                                           |
+| ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `identity`  | 1        | One line about who the character is. Only fields of the widgets `text`, `entries` and `number`                          |
+| `progress`  | 1        | The way to the next level. The first `experience` field gets the bar                                                    |
+| `hitPoints` | 1        | The card of the hit points, from exactly one `hit-points` field. Its other fields, such as dice, stand in the same card |
+| `atZero`    | 1        | Replaces that card while the hit points are 0. Needs `hitPoints`                                                        |
+| `core`      | 1 to 4   | The most important values, conditions and toggles                                                                       |
 
 ```json
 {
@@ -792,12 +832,12 @@ A layout has 1 to 6 `rows` from top to bottom. A row has 1 to 4 `columns` from l
 
 A block is either `{ "section": "<id>" }` or `{ "part": "<name>" }`:
 
-| Part | What the app draws |
-|---|---|
-| `avatar` | Picture of the character |
-| `name` | Name, "Level up" and the menu |
-| `status` | Status and player |
-| `rests` | Buttons of the rests |
+| Part        | What the app draws                              |
+| ----------- | ----------------------------------------------- |
+| `avatar`    | Picture of the character                        |
+| `name`      | Name, "Level up" and the menu                   |
+| `status`    | Status and player                               |
+| `rests`     | Buttons of the rests                            |
 | `hitPoints` | The card of the places `hitPoints` and `atZero` |
 
 The places keep their meaning, and the layout says where they stand. The section at `identity` is drawn as one line, the one at `progress`
@@ -882,7 +922,14 @@ to the value: "Dusk sight (ft.)" with 60 reads "Dusk sight 60 ft.".
 
 ```json
 {
-  "entries": [{ "id": "demo:rule:dusk-sight", "type": "rule", "name": { "en": "Dusk sight" }, "description": { "en": "See in dim light." } }],
+  "entries": [
+    {
+      "id": "demo:rule:dusk-sight",
+      "type": "rule",
+      "name": { "en": "Dusk sight" },
+      "description": { "en": "See in dim light." }
+    }
+  ],
   "values": { "senses.dusk": { "label": { "en": "Dusk sight (ft.)" }, "entry": "demo:rule:dusk-sight" } },
   "sheet": {
     "sections": [
@@ -900,8 +947,22 @@ to the value: "Dusk sight (ft.)" with 60 reads "Dusk sight 60 ft.".
         "id": "training",
         "label": { "en": "Training" },
         "fields": [
-          { "id": "arms", "widget": "entries", "bind": "entries.training", "label": { "en": "Arms" }, "from": { "tags": ["arms"] }, "hideEmpty": true },
-          { "id": "tools", "widget": "entries", "bind": "entries.tool", "label": { "en": "Tools" }, "from": { "types": ["tool"] }, "hideEmpty": true }
+          {
+            "id": "arms",
+            "widget": "entries",
+            "bind": "entries.training",
+            "label": { "en": "Arms" },
+            "from": { "tags": ["arms"] },
+            "hideEmpty": true
+          },
+          {
+            "id": "tools",
+            "widget": "entries",
+            "bind": "entries.tool",
+            "label": { "en": "Tools" },
+            "from": { "types": ["tool"] },
+            "hideEmpty": true
+          }
         ]
       }
     ]
@@ -928,7 +989,12 @@ Declare two things in `pack.json`: `entryType` on the facet, and `relations` on 
 An entry of the compendium then names the others in its data, by whole id or by slug:
 
 ```json
-{ "id": "demo:song:low-tide", "type": "song", "name": { "en": "Low Tide" }, "data": { "choirs": ["ferry", "demo:choir:lantern"] } }
+{
+  "id": "demo:song:low-tide",
+  "type": "song",
+  "name": { "en": "Low Tide" },
+  "data": { "choirs": ["ferry", "demo:choir:lantern"] }
+}
 ```
 
 The app then shows:

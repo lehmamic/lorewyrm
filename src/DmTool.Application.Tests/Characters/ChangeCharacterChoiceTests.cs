@@ -342,7 +342,7 @@ public sealed class ChangeCharacterChoiceTests
     }
 
     [Fact]
-    public async Task KeptChoicesAreThoseOfTheFinishedCharacterForAPluginWithRuleOptions()
+    public async Task KeptChoicesAreThoseOfTheFinishedCharacterWithOrWithoutRuleOptions()
     {
         var character = Finished();
 
@@ -351,7 +351,7 @@ public sealed class ChangeCharacterChoiceTests
         Assert.Equal(Marsh, kept["choices"]![Tongues]!["entries"]![0]!.GetValue<string>());
         Assert.Equal("dnd-2024:crew:pole", kept["entries"]![0]!.GetValue<string>());
         _context.Has(Plugin("1.1.0", pack: $$"""{ {{Entries}}, {{Workflows}} }"""));
-        Assert.Null(await KeptAsync(character));
+        Assert.NotNull(await KeptAsync(character));
     }
 
     [Fact]

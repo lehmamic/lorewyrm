@@ -13,7 +13,6 @@ public sealed class GetCharacterKeptChoicesQueryHandler(
 
         return character.State is { } finished
                && (await rules.ResolveAsync(character, campaign, cancellationToken)).Plugin is { } plugin
-               && PluginRuleOptions.Of(plugin.Pack, character, campaign).Count > 0
             ? CharacterState.KeptOf(finished, PluginWorkflow.FindCreate(plugin.Pack))
             : null;
     }

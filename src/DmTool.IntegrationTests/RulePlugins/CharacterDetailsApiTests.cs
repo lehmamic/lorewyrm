@@ -173,6 +173,10 @@ public sealed class CharacterDetailsApiTests : IAsyncLifetime
         var id = character.GetProperty("id").GetString()!;
         var state = JsonNode.Parse(character.GetProperty("draft").GetProperty("state").GetString()!)!;
         state["entries"] = new JsonArray(new JsonObject { ["id"] = "salt-ledger:kin:pitfolk" });
+        state["choices"] = new JsonObject
+        {
+            ["create#tide"] = new JsonObject { ["options"] = new JsonArray("ebb") },
+        };
         state["data"] = new JsonObject
         {
             ["details"] = new JsonObject { ["seal"] = "Three knots", ["age"] = "31" },

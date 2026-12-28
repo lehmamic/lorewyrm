@@ -5,5 +5,6 @@ export type TreeNode = {
   label: string;
   icon?: ReactNode;
   trailing?: ReactNode;
+  isMuted?: boolean;
   children?: TreeNode[];
 };

@@ -66,6 +66,17 @@ function dragAt(type: 'dragOver' | 'drop', element: HTMLElement, transfer: objec
 }
 
 describe('Tree', () => {
+  it('marks the label of a muted node and keeps it usable', async () => {
+    const onSelect = vi.fn();
+    const { container } = renderTree({ nodes: [{ ...nodes[0]!, isMuted: true }, nodes[1]!], onSelect });
+
+    expect(screen.getByText('Sword Coast')).toHaveAttribute('data-muted', 'true');
+    expect(screen.getByText('Vesperhold')).not.toHaveAttribute('data-muted');
+    await userEvent.click(screen.getByText('Sword Coast'));
+    expect(onSelect).toHaveBeenCalledWith('coast');
+    await expectNoAxeViolations(container);
+  });
+
   it('renders the nodes with their levels', () => {
     renderTree();
 

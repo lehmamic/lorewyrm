@@ -70,6 +70,16 @@ function contrast(first: Rgb, second: Rgb): number {
 }
 
 describe('design tokens', () => {
+  it.each(['dark', 'light'])('keeps muted text readable on every surface in %s mode', (theme) => {
+    const block = blockFor(colorCss, `:root[data-theme='${theme}']`);
+    const text = resolveColor(block, '--muted');
+    const unreadable = ['--bg', '--surface', '--surface-2'].filter(
+      (surface) => !(contrast(text, resolveColor(block, surface)) >= 4.5),
+    );
+
+    expect(unreadable).toEqual([]);
+  });
+
   it.each(['dark', 'light'])('keeps every rarity readable as text and on its badge in %s mode', (theme) => {
     const block = blockFor(colorCss, `:root[data-theme='${theme}']`);
     const unreadable = [1, 2, 3, 4, 5, 6].flatMap((level) =>

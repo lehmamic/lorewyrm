@@ -337,7 +337,7 @@ export function Tree({
               {hasChildren && <ChevronRight data-testid={`tree-toggle-${node.id}`} />}
             </TreeToggle>
             {node.icon && <TreeIcon aria-hidden>{node.icon}</TreeIcon>}
-            <TreeLabel>{node.label}</TreeLabel>
+            <TreeLabel data-muted={node.isMuted || undefined}>{node.label}</TreeLabel>
             {node.trailing !== undefined && <TreeTrailing>{node.trailing}</TreeTrailing>}
             {sortable && (
               <TreeHandle aria-hidden data-tree-handle>

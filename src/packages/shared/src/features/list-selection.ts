@@ -70,6 +70,41 @@ export function splitPicks(
   }));
 }
 
+export type Choose = {
+  type: 'choose';
+  key: string;
+  selection: ChoiceSelection | null;
+  values?: Record<string, number | null>;
+  drops?: readonly string[];
+  resets?: readonly string[];
+};
+
+// One choice of a joined list as one choice per member, each pick stays with its own.
+export function splitChoose(
+  action: Choose,
+  members: readonly PickMember[],
+  current: Choices,
+  former: Choices,
+): Choose[] {
+  const split = splitPicks(members, current, former, picksOf(action.selection ?? undefined));
+  const nestedKeys = (isOpen: (optionId: string, index: number) => boolean) =>
+    members.flatMap(({ key, choice }, index) =>
+      nestedChoiceKeys(
+        key,
+        (choice.options ?? []).filter(({ id }) => isOpen(id, index)),
+        [],
+      ),
+    );
+  const kept = nestedKeys((id, index) => picksOf(split[index]!.selection ?? undefined).includes(id));
+  const drops = nestedKeys(() => true).filter((key) => !kept.includes(key));
+  return split.map(({ key, selection }, index) => ({
+    type: 'choose',
+    key,
+    selection,
+    ...(index === 0 && { drops, resets: action.resets }),
+  }));
+}
+
 function ownedKeys(entryId: string, keys: readonly string[]): string[] {
   return keys.filter((key) => key.startsWith(`${entryId}#`));
 }

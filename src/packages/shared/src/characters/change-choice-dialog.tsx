@@ -22,7 +22,6 @@ import {
   joinedPick,
   joinedPicks,
   type SelectionChange,
-  selectionOfPicks,
   type ShownList,
   shownLists,
   withChanges,
@@ -38,6 +37,7 @@ import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import { ChoiceField } from '../workflows/choices/choice-field';
 import { ChoiceHint } from '../workflows/choices/choice-field.styled';
+import { JoinedChoiceField } from '../workflows/choices/joined-choice-field';
 import { type RuleOptionSettings, StepInputsProvider, useStepInputs, useStepInputsOf } from '../workflows/step-inputs';
 import type { WorkflowDraftState } from '../workflows/workflow-draft';
 import { ChangeChoiceContent, ChangeChoiceList, ChangeFollowUp } from './change-choice-dialog.styled';
@@ -45,7 +45,6 @@ import { ChoiceForm } from './choice-dialog.styled';
 import { ChoiceDialogFrame } from './choice-dialog-frame';
 import type { ChoiceSaving } from './choice-saving';
 import { DialogDetails } from './dialog-details';
-import { mergedState } from './merged-state';
 import { type Offered, useOfferedChoices } from './use-changeable-choices';
 import { useListsName } from './use-lists-name';
 
@@ -77,10 +76,7 @@ function ListField({ shown, states, opened, draft, issues, sheet, dispatch, ...p
   const localize = useLocalize();
   const { t } = useLingui();
   const find = useFindEntry(props.pack);
-  const picked = joinedPicks(members, draft.choices);
   const former = joinedPicks(members, opened.choices);
-  const choice = joinedPick(members);
-  const { key } = members[0]!;
   const max = amountOf(list, props.rest);
   const reason =
     max === null
@@ -95,14 +91,12 @@ function ListField({ shown, states, opened, draft, issues, sheet, dispatch, ...p
 
   return (
     <ChangeChoiceList>
-      {reason && countRange(choice.count).max > 1 && <ChoiceHint>{reason}</ChoiceHint>}
-      <ChoiceField
+      {reason && countRange(joinedPick(members).count).max > 1 && <ChoiceHint>{reason}</ChoiceHint>}
+      <JoinedChoiceField
         {...field}
-        open={{ key, choice }}
-        selection={picked.length > 0 ? selectionOfPicks(choice, picked) : undefined}
-        state={mergedState(members, states, draft.choices)}
+        members={members}
+        states={states}
         startsOpen
-        memberKeys={members.map((member) => member.key)}
         dispatch={(action) => dispatch({ action, members })}
         newPicks={max === null ? undefined : { former, max, reason: reason! }}
         error={errorOf(members.map((member) => member.key))}

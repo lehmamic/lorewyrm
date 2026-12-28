@@ -31,7 +31,7 @@ import { RollChoice } from './roll-choice';
 import { SuggestionButtons } from './suggestion-buttons';
 import { TableChoice } from './table-choice';
 
-type ChoiceFieldProps = {
+export type ChoiceFieldProps = {
   open: OpenChoice;
   state?: ChoiceState;
   error: string | undefined;

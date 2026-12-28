@@ -7,6 +7,8 @@ import {
   traceEntries,
 } from '@lorewyrm/plugin-api';
 
+import type { PickMember } from '../features/chosen-lists';
+import { type Choose, restoredFollowUps, splitChoose } from '../features/list-selection';
 import { nameStepId } from './visible-steps';
 
 export type StartValues = Record<string, number>;
@@ -34,16 +36,12 @@ export type WorkflowDraftAction =
   | { type: 'toggleEntry'; entryId: string }
   | { type: 'toggleEquipped'; entryId: string }
   | { type: 'setValues'; values: ValueChanges }
-  | {
-      type: 'choose';
-      key: string;
-      selection: ChoiceSelection | null;
-      values?: ValueChanges;
-      drops?: readonly string[];
-      resets?: readonly string[];
-    }
+  // joined: the choice of a list that several choices share, former says where a pick was before.
+  | (Choose & { joined?: JoinedList })
   | { type: 'setDetail'; field: string; text: string }
   | { type: 'cleanUp' };
+
+type JoinedList = { members: readonly PickMember[]; former: CharacterDraft['choices'] };
 
 export const equippedRole = 'equipped';
 
@@ -251,6 +249,20 @@ function withoutGone(state: WorkflowDraftState, next: WorkflowDraftState, find: 
   return withoutOrphans(cleaned, find);
 }
 
+function reduceJoined(
+  state: WorkflowDraftState,
+  action: Choose,
+  { members, former }: JoinedList,
+  find: FindEntry,
+): WorkflowDraftState {
+  const reduced = splitChoose(action, members, state.character.choices, former).reduce(
+    (current, one) => reduceWithEntries(current, one, find),
+    state,
+  );
+  const choices = restoredFollowUps(members, reduced.character.choices, former);
+  return { ...reduced, character: { ...reduced.character, choices } };
+}
+
 export function reduceWithEntries(
   state: WorkflowDraftState,
   action: WorkflowDraftAction,
@@ -258,6 +270,9 @@ export function reduceWithEntries(
 ): WorkflowDraftState {
   if (action.type === 'cleanUp') {
     return state.isCleanupPending ? withLateFallen(state, withoutOrphans(state, find)) : state;
+  }
+  if (action.type === 'choose' && action.joined) {
+    return reduceJoined(state, action, action.joined, find);
   }
   const next = workflowDraftReducer(state, action);
   const { entries, choices } = state.character;

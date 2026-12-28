@@ -290,6 +290,15 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
         return [.. documents.Select(document => document.ToEntry())];
     }
 
+    public async Task<IReadOnlyList<CompendiumEntry>> ListWithRemovedLayersAsync(CancellationToken cancellationToken)
+    {
+        var documents = await _entries.Find(entry =>
+                entry.Layers!.Any(layer => layer.RemovedAt != null || layer.RetiredAt != null)
+                || (entry.Layers == null && entry.RemovedAt != null))
+            .ToListAsync(cancellationToken);
+        return [.. documents.Select(document => document.ToEntry())];
+    }
+
     public async Task<IReadOnlyList<CompendiumEntry>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken)
     {
         var image = imageId.Value;

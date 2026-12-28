@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { CharacterDraft } from '@lorewyrm/plugin-api';
 import type { PluginHost } from '@lorewyrm/shared/rule-engine';
@@ -43,6 +43,15 @@ async function handOut(user: User, target: string, number: string) {
   await user.click(tile(target).getByRole('combobox', { name: target }));
   await user.click(await screen.findByRole('option', { name: number }));
 }
+
+function rollOnEveryDie(face: number) {
+  vi.spyOn(crypto, 'getRandomValues').mockImplementation((buffer) => {
+    (buffer as Uint32Array).fill(face - 1);
+    return buffer;
+  });
+}
+
+afterEach(() => vi.restoreAllMocks());
 
 describe('the values of the kite yard', () => {
   it('shows base, bonus of the origin and total on one tile, and hands the bonus out there', async () => {
@@ -122,6 +131,8 @@ describe('the values of the kite yard', () => {
   });
 
   it('shows the tiles before the dice are rolled and never replaces them by a suggestion', async () => {
+    // Low enough for both bonuses, a number close to the maximum would take one back.
+    rollOnEveryDie(3);
     const user = await openValues(draft(rigger, cliff), 'Dice');
 
     // No suggestion for the dice before the roll, so the mark has no calling to name.

@@ -148,6 +148,16 @@ type Query {
   contentPacks(locale: String! = "en"): [ContentPack!]! @cost(weight: "10")
   "What retiring a content pack takes away. Null for a pack that cannot be retired. Only for administrators."
   contentPackRetirement(id: ID!): ContentPackRetirement @cost(weight: "10")
+  "The removed entries, removed layers and retired packs with the number of objects that use them. Only for administrators."
+  removedCompendium(locale: String! = "en"): RemovedCompendium!
+    @cost(weight: "10")
+  "The objects that use a removed entry (entryId), a removed layer (entryId and packId) or a retired pack (packId). Null when it is not removed. Only for administrators."
+  compendiumReferences(
+    entryId: String
+    "The id in the manifest of the pack."
+    packId: String
+    locale: String! = "en"
+  ): CompendiumReferences @cost(weight: "10")
   encounter(id: ID!): Encounter @cost(weight: "10")
   myInvitations: [Invitation!]! @cost(weight: "10")
   invitation(token: String!): Invitation @cost(weight: "10")
@@ -1143,6 +1153,35 @@ type CompendiumLinkTarget {
   listForms: [String!]!
 }
 
+type CompendiumReference {
+  "The global id of the object."
+  targetId: ID!
+  place: CompendiumReferencePlace!
+  kind: MigrationSubjectKind!
+  name: String
+  campaignId: ID
+  campaignName: String
+  worldId: ID
+  worldName: String
+  category: ArticleCategory
+  "The session of a session log."
+  sessionId: ID
+  "Whether the object or its campaign or world is deleted. It can still be restored."
+  isDeleted: Boolean!
+  "Whether the viewer may open the object."
+  canOpen: Boolean!
+  "Which of the entries asked for the object uses."
+  entries: [ReferencedEntry!]!
+}
+
+type CompendiumReferences {
+  name: String!
+  entryId: String
+  packId: String
+  removedAt: DateTime!
+  references: [CompendiumReference!]!
+}
+
 type CompendiumType {
   type: String!
   count: Int!
@@ -1747,6 +1786,20 @@ type ReadableSection {
   page: Int
 }
 
+"The number of objects that use something, per place. An object counts once per place."
+type ReferenceCounts {
+  characters: Int!
+  statblocks: Int!
+  loot: Int!
+  encounters: Int!
+  markdownLinks: Int!
+}
+
+type ReferencedEntry {
+  entryId: String!
+  name: String!
+}
+
 type RefreshCharacterCalculationPayload {
   character: Character
   errors: [RefreshCharacterCalculationError!]
@@ -1770,6 +1823,24 @@ type RemoveCharacterFromCampaignPayload {
 type RemoveDateProposalPayload {
   session: Session
   errors: [RemoveDateProposalError!]
+}
+
+type RemovedCompendium {
+  entries: [RemovedContent!]!
+  "Removed layers of entries that another pack still brings."
+  layers: [RemovedContent!]!
+  packs: [RemovedContent!]!
+}
+
+type RemovedContent {
+  "Null for a retired pack."
+  entryId: String
+  "The pack of a removed layer or the retired pack."
+  packId: String
+  packIds: [String!]!
+  name: String!
+  removedAt: DateTime!
+  references: ReferenceCounts!
 }
 
 type RemoveWorldContributorPayload {
@@ -3694,6 +3765,14 @@ enum CharacterStatus {
 enum CombatantSide {
   ENEMY
   ALLY
+}
+
+enum CompendiumReferencePlace {
+  CHARACTER
+  STATBLOCK
+  LOOT
+  ENCOUNTER
+  MARKDOWN_LINK
 }
 
 enum DateVote {

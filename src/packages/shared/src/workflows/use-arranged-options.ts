@@ -10,7 +10,7 @@ export type ArrangedOptions<T> = { options: T[]; groups: ReadonlyMap<string, Opt
 
 export function useArrangedOptions(pack: PluginPack) {
   const sortEntries = useSortEntries(pack.entryViews);
-  const labelOf = useSectionLabel();
+  const labelOf = useSectionLabel(pack.entryTypes);
   const factsOf = useEntryFactsLine();
 
   return <T extends Arrangeable>(

@@ -144,7 +144,7 @@ export function LinkIndexProvider({ campaignId, worldId, asPlayers = false, chil
       worldId: campaign?.world.worldId ?? routeWorldId,
       targets: [
         ...loaded.linkTargets.flatMap(toTarget),
-        ...compendiumTargetsOf(compendium?.compendiumLinkTargets ?? []),
+        ...compendiumTargetsOf(compendium?.compendiumLinkTargets ?? [], pack),
       ],
       types: { loot: pack?.loot?.entryTypes ?? [], statblock: pack?.statblock?.entryTypes ?? [] },
     });

@@ -104,6 +104,18 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
         Task.FromResult<IReadOnlyList<CompendiumEntryId>>(
             [.. _entries.Values.Where(entry => entry.SystemId == systemId && !entry.IsRemoved).Select(entry => entry.Id)]);
 
+    public Task<IReadOnlyDictionary<ContentPackId, IReadOnlyDictionary<string, EntryCount>>> CountByPackAndTypeAsync(
+        CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyDictionary<ContentPackId, IReadOnlyDictionary<string, EntryCount>>>(
+            _entries.Values
+                .SelectMany(entry => entry.Layers.Where(layer => layer.RemovedAt is null).Select(layer => (layer.PackId, entry.Type, layer.IsUnlisted)))
+                .GroupBy(part => part.PackId)
+                .ToDictionary(
+                    pack => pack.Key,
+                    pack => (IReadOnlyDictionary<string, EntryCount>)pack
+                        .GroupBy(part => part.Type)
+                        .ToDictionary(type => type.Key, type => new EntryCount(type.Count(), type.Count(part => !part.IsUnlisted)))));
+
     public Task<IReadOnlyList<CompendiumEntry>> ListByPackAsync(ContentPackId packId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CompendiumEntry>>([.. _entries.Values.Where(entry => entry.LayerOf(packId) is not null)]);
 

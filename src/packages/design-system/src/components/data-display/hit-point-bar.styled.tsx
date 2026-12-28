@@ -44,11 +44,26 @@ export const HitPointBarMaximum = styled.span`
   font-size: var(--font-size-lg);
 `;
 
+export const HitPointBarTemporaryGroup = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+`;
+
 export const HitPointBarTemporary = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   padding: var(--space-0-5) var(--space-2);
   border-radius: var(--radius-full);
   background: var(--info-soft);
   color: var(--text);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
+
+  & > svg {
+    width: var(--space-3);
+    height: var(--space-3);
+    color: var(--info);
+  }
 `;

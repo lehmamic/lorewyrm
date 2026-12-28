@@ -84,7 +84,7 @@ see link "Honey Light"
 
 ```steps gm
 goto /campaigns/<orchard>/compendium
-click tab "Lantern 2"
+click tab "Lanterns 2"
 url "type=lantern"
 see in main text ="2 entries"
 see link ="Orchard Lantern"
@@ -112,7 +112,7 @@ shot lantern-variant
 goto /campaigns/<orchard>
 click in navigation "Tools" button "Compendium"
 click in complementary "Tool: Compendium" combobox "Entry type"
-click option "Lantern (2)"
+click option "Lanterns (2)"
 see in complementary "Tool: Compendium" button /^Cellar Lantern/
 gone in complementary "Tool: Compendium" button /^Orchard Lantern \+/
 shot lanterns-beside
@@ -151,7 +151,7 @@ unscrolled main
 shot charm-phone
 goto /campaigns/<orchard>/compendium?type=spell
 see link "Honey Light"
-unscrolled main
+unscrolled in main table
 shot list-phone
 size 1440 900
 goto /settings/appearance
@@ -242,5 +242,5 @@ graphql mutation { deleteWorld(input: { id: "<vale>" }) { errors { ... on Error 
 - A relationship with more than 12 entries is not named, it leads to the list. Where the list would not show the same, such as beside an editor, the
   count is plain text.
 - The column is there only with a chosen type.
-- The type tabs say `Spells`: the app names the entry type. `Charms` is what a craft calls the spells that name it.
+- The type tabs say `Charms`: the rule system names its entry types. A craft calls the spells that name it `Charms` too.
 - Not driven: the `+n` of a shortened popover, no entry of the fixture names more than three. A test of the app covers it.

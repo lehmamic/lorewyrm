@@ -1,3 +1,3 @@
 namespace DmTool.Application.Compendium;
 
-public sealed record CompendiumTypeResponse(string Type, int Count, int ListedCount);
+public sealed record CompendiumTypeResponse(string Type, int Count, int ListedCount, string? TypeDefinition);

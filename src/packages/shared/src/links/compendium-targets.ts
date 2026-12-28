@@ -14,7 +14,9 @@ type LoadedCompendiumTarget = {
 
 type EntryForms = Pick<LoadedCompendiumTarget, 'wordForms' | 'listForms'>;
 
-export function compendiumTargetsOf(loaded: readonly LoadedCompendiumTarget[]): LinkTarget[] {
+export function compendiumTargetsOf(loaded: readonly LoadedCompendiumTarget[], pack: PluginPack | null): LinkTarget[] {
+  const definitions = new Map(pack?.entryTypes?.map((definition) => [definition.type, definition]));
+
   return loaded.map(({ entryId, replacedIds, type, name, wordForms, listForms }) => ({
     kind: LinkKind.Compendium,
     id: entryId,
@@ -24,6 +26,7 @@ export function compendiumTargetsOf(loaded: readonly LoadedCompendiumTarget[]): 
     wordForms,
     listForms,
     category: type,
+    typeDefinition: definitions.get(type) ?? null,
     isCampaignArticle: false,
   }));
 }

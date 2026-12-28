@@ -9,7 +9,8 @@ import { type Entry, type EntrySection, entrySectionKey } from '@lorewyrm/plugin
 import { useCompendiumPeek } from '../../compendium/compendium-peek-context';
 import { EntryRarityName } from '../../compendium/entry-rarity';
 import { EntryTypeIcon } from '../../compendium/entry-type-icon';
-import { sectionsOfRows, viewsOfRows } from '../../compendium/listed-rows';
+import { entryTypesOfRows, sectionsOfRows, viewsOfRows } from '../../compendium/listed-rows';
+import { parseEntryTypeDefinition } from '../../compendium/parse-entry-type-definition';
 import { parseJson } from '../../compendium/parse-json';
 import { shortTextOf } from '../../compendium/short-text';
 import { useEntryFactsLine } from '../../compendium/use-entry-facts-line';
@@ -59,6 +60,7 @@ const entryListFragment = graphql`
         node {
           id
           type
+          typeDefinition
           name
           language
           description
@@ -90,7 +92,6 @@ function EntryList({ query, showType }: { query: compendiumToolList_query$key; s
   const peek = useCompendiumPeek();
   const measures = useMeasures();
   const textId = useId();
-  const sectionLabel = useSectionLabel();
   const factsOf = useEntryFactsLine();
   const { data, loadNext, hasNext, isLoadingNext } = usePaginationFragment<
     compendiumToolListPaginationQuery,
@@ -99,6 +100,7 @@ function EntryList({ query, showType }: { query: compendiumToolList_query$key; s
   const entries = data.compendiumEntries?.edges?.map(({ node }) => node) ?? [];
   const total = data.compendiumEntries?.totalCount ?? entries.length;
   useRefreshLoadedPages({ fragment: entryListFragment, query, loaded: entries.length, pageSize, maximumRequest });
+  const sectionLabel = useSectionLabel(entryTypesOfRows(entries));
   const views = viewsOfRows(entries);
   // The list of all types is flat.
   const sections: EntrySection<(typeof entries)[number]>[] = showType
@@ -107,13 +109,14 @@ function EntryList({ query, showType }: { query: compendiumToolList_query$key; s
 
   const row = (entry: (typeof entries)[number]) => {
     const { id, type, tags, data, name, rarity } = entry;
+    const definition = parseEntryTypeDefinition(entry.typeDefinition);
     const short = shortTextOf(entry, measures.text);
     const facts = factsOf({ type, tags: [...tags], data: (parseJson(data) ?? undefined) as Entry['data'] }, views);
     const describedBy = short || facts ? `${textId}-${id}` : undefined;
     return (
       <li key={id}>
         <ToolEntryButton type="button" aria-describedby={describedBy} onClick={() => peek?.open(id)}>
-          <EntryTypeIcon type={type} />
+          <EntryTypeIcon type={type} definition={definition} />
           <ToolEntryName>
             <EntryRarityName rarity={rarity}>{name}</EntryRarityName>
             {describedBy && (
@@ -123,7 +126,7 @@ function EntryList({ query, showType }: { query: compendiumToolList_query$key; s
               </ToolEntryText>
             )}
           </ToolEntryName>
-          {showType && <ToolEntryType>{typeLabel(type)}</ToolEntryType>}
+          {showType && <ToolEntryType>{typeLabel(type, definition)}</ToolEntryType>}
         </ToolEntryButton>
       </li>
     );

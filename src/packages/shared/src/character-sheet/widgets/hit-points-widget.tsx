@@ -5,6 +5,7 @@ import { Button, Field, HitPointBar, NumberInput, VisuallyHidden } from '@lorewy
 
 import { useIsSectionLabel } from '../section-label';
 import { useSheetPlay } from '../sheet-play';
+import { TemporaryChoice } from '../temporary-choice';
 import { useHitPoints } from '../use-hit-points';
 import { HitPointActions, HitPointButtons, HitPointPanel } from './hit-points-widget.styled';
 import { ValueEditor } from './value-editor';
@@ -14,11 +15,13 @@ export function HitPointsWidget({ field, label, source, character }: WidgetProps
   const { t } = useLingui();
   const play = useSheetPlay();
   const isRepeated = useIsSectionLabel(label);
-  const { hitPoints, current, status, amount, setAmount, amountRef, damage, heal, setTemporary } = useHitPoints({
-    field,
-    source,
-    character,
-  });
+  const { hitPoints, current, status, amount, setAmount, amountRef, choice, damage, heal, setTemporary } = useHitPoints(
+    {
+      field,
+      source,
+      character,
+    },
+  );
   const { key, max, used, temporary } = hitPoints;
 
   return (
@@ -29,7 +32,7 @@ export function HitPointsWidget({ field, label, source, character }: WidgetProps
         current={current}
         max={max}
         valueLabel={status}
-        temporaryLabel={temporary > 0 ? t`+${temporary} temporary` : undefined}
+        temporary={temporary > 0 ? { points: temporary, label: t`+${temporary} temporary` } : undefined}
         action={
           <ValueEditor
             edit={field.edit}
@@ -69,6 +72,7 @@ export function HitPointsWidget({ field, label, source, character }: WidgetProps
               {t`Set temporary`}
             </Button>
           </HitPointButtons>
+          {choice && <TemporaryChoice choice={choice} />}
         </HitPointActions>
       )}
     </HitPointPanel>

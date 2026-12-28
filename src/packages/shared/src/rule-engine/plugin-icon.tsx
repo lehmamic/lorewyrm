@@ -93,11 +93,14 @@ const builtIn = {
   zap: Zap,
 } satisfies Record<IconName, LucideIcon>;
 
-export function PluginIcon({ icon }: { icon: Icon | null }) {
+// Why: the server can serve a plugin of a newer API, with an icon this app does not have.
+const known: Partial<Record<string, LucideIcon>> = builtIn;
+
+export function PluginIcon({ icon, fallback = CircleDashed }: { icon: Icon | null; fallback?: LucideIcon }) {
   if (icon && 'path' in icon) {
     return <ShapeIcon aria-hidden iconNode={[['path', { d: icon.path, key: 'shape' }]]} />;
   }
-  const BuiltIn = icon ? builtIn[icon.name] : CircleDashed;
+  const BuiltIn = (icon && known[icon.name]) ?? fallback;
 
   return <BuiltIn aria-hidden />;
 }

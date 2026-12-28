@@ -335,6 +335,37 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     }
 
     [Fact]
+    public async Task CountsTheEntriesOfAPackPerTypeAcrossLayersAndOldDocuments()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoCompendiumRepository(database);
+        var gone = WorldFactory.CreatedAt;
+        await repository.SaveAsync(
+            [
+                Layered("dnd-2024:spell:a", Layer("pack-a", [Source("a")]), Layer("pack-b", [Source("b")])),
+                Layered("dnd-2024:spell:b", Layer("pack-a", [Source("a")], removedAt: gone), Layer("pack-b", [Source("b")])),
+                Layered("dnd-2024:feat:c", Layer("pack-a", [Source("a")])).WithRetired(ContentPackId.From("pack-a"), gone),
+                Layered("dnd-2024:spell:old", Layer("pack-c", [Source("c")])),
+                Layered("dnd-2024:spell:old-and-gone", Layer("pack-c", [Source("c")], removedAt: gone)),
+            ],
+            Token);
+        await database.GetCollection<BsonDocument>(CompendiumEntryDocument.CollectionName).UpdateManyAsync(
+            Builders<BsonDocument>.Filter.Regex("_id", new BsonRegularExpression(":old")),
+            new BsonDocument("$unset", new BsonDocument("layers", string.Empty)),
+            cancellationToken: Token);
+
+        var counts = await repository.CountByPackAndTypeAsync(Token);
+
+        Assert.Equal(
+            [
+                ("pack-a", "feat", new EntryCount(1, 1)), ("pack-a", "spell", new EntryCount(1, 1)),
+                ("pack-b", "spell", new EntryCount(2, 2)), ("pack-c", "spell", new EntryCount(1, 1)),
+            ],
+            counts.SelectMany(pack => pack.Value.Select(type => (pack.Key.Value, type.Key, type.Value)))
+                .OrderBy(count => (count.Item1, count.Key)));
+    }
+
+    [Fact]
     public async Task ListsTheNamesOfOpenEntriesWithTheNameOfTheirVariant()
     {
         var (repository, _) = await CreateAsync();
@@ -520,6 +551,9 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
         var counts = await repository.CountAsync(Dnd, WithBook, "spell", Token);
         Assert.Equal(new EntryCount(4, 2), counts.Types["spell"]);
         Assert.Equal(1, counts.Facets[new("level", "1")]);
+
+        var byPack = (await repository.CountByPackAndTypeAsync(Token)).Values.SelectMany(types => types.Values).ToArray();
+        Assert.Equal((6, 3), (byPack.Sum(count => count.All), byPack.Sum(count => count.All - count.Listed)));
 
         var documents = await database.GetCollection<BsonDocument>(CompendiumEntryDocument.CollectionName)
             .Find(Builders<BsonDocument>.Filter.Eq("_id", "dnd-2024:spell:a")).SingleAsync(Token);

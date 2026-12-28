@@ -21,10 +21,13 @@ import {
   EntryTableCell,
   EntryTableHead,
   EntryTableRow,
+  EntryTypeName,
 } from './compendium-entry-table.styled';
 import { useCompendiumPeek } from './compendium-peek-context';
 import { EntryRarityBadge, EntryRarityName } from './entry-rarity';
-import { type ListedRow, sectionsOfRows, viewsOfRows } from './listed-rows';
+import { EntryTypeIcon } from './entry-type-icon';
+import { entryTypesOfRows, type ListedRow, sectionsOfRows, viewsOfRows } from './listed-rows';
+import { parseEntryTypeDefinition } from './parse-entry-type-definition';
 import { parseJson } from './parse-json';
 import { shortTextOf } from './short-text';
 import { useEntryFactsLine } from './use-entry-facts-line';
@@ -52,6 +55,7 @@ function EntryRow({ entry: entryKey, campaignId, showType, mainFacet, views }: R
       fragment compendiumEntryTable_entry on CompendiumEntry {
         id
         type
+        typeDefinition
         name
         language
         description
@@ -75,6 +79,7 @@ function EntryRow({ entry: entryKey, campaignId, showType, mainFacet, views }: R
   const valuesOf = (values: readonly string[]) =>
     values.map((value) => measures.text(value, entry.language)).join(', ');
   const short = shortTextOf(entry, measures.text);
+  const typeDefinition = parseEntryTypeDefinition(entry.typeDefinition);
   const view = Object.hasOwn(views, entry.type) ? views[entry.type] : undefined;
   const facets = entry.facets.filter(({ values }) => values.length > 0);
   // A facet shows the label of its value, a fact of the same value only the value.
@@ -112,7 +117,14 @@ function EntryRow({ entry: entryKey, campaignId, showType, mainFacet, views }: R
         </EntryNameCell>
         {short && <EntryShortText>{short}</EntryShortText>}
       </EntryTableCell>
-      {showType && <EntryTableCell data-column="type">{typeLabel(entry.type)}</EntryTableCell>}
+      {showType && (
+        <EntryTableCell data-column="type">
+          <EntryTypeName>
+            <EntryTypeIcon type={entry.type} definition={typeDefinition} />
+            {typeLabel(entry.type, typeDefinition)}
+          </EntryTypeName>
+        </EntryTableCell>
+      )}
       {mainFacet && (
         <EntryTableCell data-column="main">
           {valuesOf(entry.facets.find(({ key }) => key === mainFacet.key)?.values ?? [])}
@@ -143,7 +155,7 @@ export type CompendiumEntryTableProps = {
 
 export function CompendiumEntryTable({ entries, campaignId, showType, mainFacet }: CompendiumEntryTableProps) {
   const { t } = useLingui();
-  const sectionLabel = useSectionLabel();
+  const sectionLabel = useSectionLabel(entryTypesOfRows(entries));
   const views = useMemo(() => viewsOfRows(entries), [entries]);
   // The list of all types is flat.
   const sections: EntrySection<TableEntry>[] = showType

@@ -18,7 +18,8 @@ internal sealed record FighterDocument(
     int Damage,
     IReadOnlyList<FighterConditionDocument> Conditions,
     bool IsOut,
-    string? InitiativeDice = null)
+    string? InitiativeDice = null,
+    int TemporaryHitPoints = 0)
 {
     public static FighterDocument From(Fighter fighter) =>
         new(
@@ -35,7 +36,8 @@ internal sealed record FighterDocument(
             fighter.Damage,
             [.. fighter.Conditions.Select(FighterConditionDocument.From)],
             fighter.IsOut,
-            fighter.InitiativeDice);
+            fighter.InitiativeDice,
+            fighter.TemporaryHitPoints);
 
     public Fighter ToFighter() =>
         new(
@@ -51,6 +53,7 @@ internal sealed record FighterDocument(
             InitiativeDice,
             MaximumHitPoints,
             Damage,
+            TemporaryHitPoints,
             [.. Conditions.Select(condition => condition.ToCondition())],
             IsOut);
 }

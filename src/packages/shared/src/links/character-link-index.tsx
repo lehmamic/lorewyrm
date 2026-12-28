@@ -97,7 +97,7 @@ export function CharacterLinkIndex({ systemId, campaignId, pack, children }: Cha
         worldId: outer?.worldId ?? null,
         targets: [
           ...(outer?.targets.filter((target) => target.kind !== LinkKind.Compendium) ?? []),
-          ...compendiumTargetsOf([...(listed ?? []), ...packTargets]),
+          ...compendiumTargetsOf([...(listed ?? []), ...packTargets], pack),
         ],
         types: { loot: pack.loot?.entryTypes ?? [], statblock: pack.statblock?.entryTypes ?? [] },
       }),

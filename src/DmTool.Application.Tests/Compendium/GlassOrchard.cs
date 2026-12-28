@@ -141,7 +141,7 @@ internal sealed class GlassOrchard
             PluginManifest.Create(
                 System,
                 PluginVersion.From("0.2.0"),
-                ApiVersion.From("1.41"),
+                ApiVersion.From("1.42"),
                 new Dictionary<string, string> { ["en"] = "Glass Orchard", ["de"] = "Glasgarten" },
                 ["en", "de"],
                 "CC-BY-4.0"),

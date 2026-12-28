@@ -197,6 +197,18 @@
       "name": { "en": "Cellar Lantern", "de": "Kellerlaterne" },
       "sources": [{ "source": "glass-orchard-srd" }],
       "data": { "glow": "moss" }
+    },
+    {
+      "id": "glass-orchard:frost-engine:rime-bellows",
+      "type": "frost-engine",
+      "name": { "en": "Rime Bellows", "de": "Reifbalg" },
+      "sources": [{ "source": "glass-orchard-srd" }]
+    },
+    {
+      "id": "glass-orchard:frost-engine:icicle-press",
+      "type": "frost-engine",
+      "name": { "en": "Icicle Press", "de": "Eiszapfenpresse" },
+      "sources": [{ "source": "glass-orchard-srd" }]
     }
   ]
 }

@@ -7,11 +7,22 @@ import { HitPointBar } from './hit-point-bar';
 describe('HitPointBar', () => {
   it('shows current, maximum and temporary hit points', async () => {
     const { container } = render(
-      <HitPointBar label="Hit Points" current={7} max={31} valueLabel="7 of 31" temporaryLabel="+5 temporary" />,
+      <HitPointBar
+        label="Hit Points"
+        current={7}
+        max={31}
+        valueLabel="7 of 31, 5 temporary"
+        temporary={{ points: 5, label: '+5 temporary', action: <button type="button">Remove</button> }}
+      />,
     );
 
-    expect(screen.getByRole('progressbar', { name: 'Hit Points' })).toHaveAttribute('aria-valuetext', '7 of 31');
-    expect(container).toHaveTextContent('7/ 31+5 temporary');
+    expect(screen.getByRole('progressbar', { name: 'Hit Points' })).toHaveAttribute(
+      'aria-valuetext',
+      '7 of 31, 5 temporary',
+    );
+    expect(screen.getAllByRole('progressbar')).toHaveLength(1);
+    expect(container.querySelector('[data-temporary]')).toHaveAttribute('aria-hidden', 'true');
+    expect(container).toHaveTextContent('7/ 31+5 temporaryRemove');
     await expectNoAxeViolations(container);
   });
 
@@ -19,5 +30,6 @@ describe('HitPointBar', () => {
     const { container } = render(<HitPointBar label="Hit Points" current={0} max={0} valueLabel="0 of 0" />);
 
     expect(container).not.toHaveTextContent('temporary');
+    expect(container.querySelector('[data-temporary]')).toBeNull();
   });
 });

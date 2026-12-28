@@ -72,7 +72,7 @@ internal static partial class ArticleMutations
             await mediator.Send(new SetArticleStatusCommand(id, status.ToArticleStatus()), cancellationToken));
 
     [Error<ValidationError>]
-    [GraphQLDescription("Publishes an article, or turns a published one into a draft again.")]
+    [GraphQLDescription("Publishes an article, or sets a published one back to READY, which hides it from players.")]
     [GraphQLDeprecated("Use setArticleStatus.")]
     public static async Task<ArticleModel> SetArticleReleaseAsync(
         [ID("Article")] ArticleId id,

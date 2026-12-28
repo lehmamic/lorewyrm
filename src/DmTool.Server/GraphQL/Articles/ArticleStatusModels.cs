@@ -11,6 +11,7 @@ internal static class ArticleStatusModels
             ArticleStatus.Stub => ArticleStatusModel.Stub,
             ArticleStatus.Published => ArticleStatusModel.Published,
             ArticleStatus.Outdated => ArticleStatusModel.Outdated,
+            ArticleStatus.Ready => ArticleStatusModel.Ready,
             _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
         };
 
@@ -21,6 +22,7 @@ internal static class ArticleStatusModels
             ArticleStatusModel.Stub => ArticleStatus.Stub,
             ArticleStatusModel.Published => ArticleStatus.Published,
             ArticleStatusModel.Outdated => ArticleStatus.Outdated,
+            ArticleStatusModel.Ready => ArticleStatus.Ready,
             _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
         };
 }

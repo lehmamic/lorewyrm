@@ -19,6 +19,8 @@ public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
     private Guid _hiddenNpc;
     private Guid _worldArticle;
     private Guid _hiddenWorldArticle;
+    private Guid _readyArticle;
+    private Guid _readyWorldArticle;
     private Guid _statblock;
     private Guid _encounter;
     private Guid _releasedScene;
@@ -42,6 +44,10 @@ public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
         _worldArticle = await CreateAsync("create_article", new { worldId = _worldId, name = "Vex, the old myth", category = "Myth" });
         _hiddenWorldArticle = await CreateAsync("create_article", new { worldId = _worldId, name = "Vex, the hidden truth", category = "Myth" });
         await _gameMaster.CallToolAsync("set_article_status", new { articleId = _worldArticle, status = "Published" });
+        _readyArticle = await CreateAsync("create_article", new { campaignId = _campaignId, name = "Vex, hidden but ready", category = "Plot" });
+        _readyWorldArticle = await CreateAsync("create_article", new { worldId = _worldId, name = "Vex, hidden ready myth", category = "Myth" });
+        await _gameMaster.CallToolAsync("set_article_status", new { articleId = _readyArticle, status = "Ready" });
+        await _gameMaster.CallToolAsync("set_article_status", new { articleId = _readyWorldArticle, status = "Ready" });
         await _gameMaster.CallToolAsync("update_article", new
         {
             articleId = _releasedNpc,
@@ -130,7 +136,7 @@ public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
     {
         var overview = await _gameMaster.CallToolAsync("get_campaign_overview", new { campaignId = _campaignId });
 
-        Assert.Equal(new[] { _releasedNpc, _hiddenNpc, _releasedScene }.Order(), Ids(overview.GetProperty("articles")).Order());
+        Assert.Equal(new[] { _releasedNpc, _hiddenNpc, _releasedScene, _readyArticle }.Order(), Ids(overview.GetProperty("articles")).Order());
         Assert.Equal([_encounter], Ids(overview.GetProperty("encounters")));
         Assert.Equal([_statblock], Ids(overview.GetProperty("statblocks")));
         Assert.Equal(new[] { _ownCharacter, _otherCharacter }.Order(), Ids(overview.GetProperty("characters")).Order());
@@ -138,7 +144,10 @@ public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
 
         var found = await _gameMaster.CallToolAsync("search_content", new { campaignId = _campaignId, query = "VÉX" });
         Assert.Equal(
-            ["Vex", "Vex, the hidden truth", "Vex, the old myth", "Vexing hidden spy"], found.EnumerateArray().Select(target => target.GetProperty("name").GetString()));
+            [
+                "Vex", "Vex, hidden but ready", "Vex, hidden ready myth", "Vex, the hidden truth", "Vex, the old myth",
+                "Vexing hidden spy",
+            ], found.EnumerateArray().Select(target => target.GetProperty("name").GetString()));
         Assert.Contains(
             "Hidden guest",
             (await _gameMaster.CallToolAsync("list_campaign_members", new { campaignId = _campaignId })).GetProperty("invitations").ToString(),
@@ -164,6 +173,12 @@ public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
             "Draft", await StatusAsync("update_article", new { articleId = id, name = "The heist", category = "Plot", status = "Canon" }));
         Assert.Equal("Stub", await StatusAsync("set_article_status", new { articleId = id, status = "Stub" }));
         Assert.Equal("Stub", await StatusAsync("release_article", new { articleId = id, isReleased = false }));
+
+        Assert.Equal("Ready", await StatusAsync("set_article_status", new { articleId = id, status = "Ready" }));
+        Assert.Equal("Ready", await StatusAsync("update_article", new { articleId = id, name = "The heist", category = "Plot" }));
+        Assert.Equal("Ready", await StatusAsync("release_article", new { articleId = id, isReleased = false }));
+        Assert.Equal("Published", await StatusAsync("release_article", new { articleId = id }));
+        Assert.Equal("Ready", await StatusAsync("release_article", new { articleId = id, isReleased = false }));
 
         async Task<string?> StatusAsync(string tool, object arguments) =>
             (await _gameMaster.CallToolAsync(tool, arguments)).GetProperty("status").GetString();
@@ -196,6 +211,8 @@ public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
         await AssertRefusedAsync(_player, "Not found:", [
             ("get_article", new { articleId = _hiddenNpc }),
             ("get_article", new { articleId = _hiddenWorldArticle }),
+            ("get_article", new { articleId = _readyArticle }),
+            ("get_article", new { articleId = _readyWorldArticle }),
             ("set_article_status", new { articleId = _hiddenNpc, status = "Published" }),
             ("get_statblock", new { statblockId = _statblock }),
             ("get_character", new { characterId = _otherCharacter }),

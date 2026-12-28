@@ -102,6 +102,21 @@ public sealed class ArticlesTests(SharedApi factory)
         Assert.DoesNotContain("The pier", before.ToString(), StringComparison.Ordinal);
         Assert.DoesNotContain("Port Lantern", before.ToString(), StringComparison.Ordinal);
 
+        var npc = await CreateArticleAsync(gameMaster, new { campaignId, name = "Hidden spy", category = "PERSON" });
+        foreach (var id in new[] { plot, scene, coast, town, npc })
+        {
+            Assert.Equal("READY", await SetStatusAsync(gameMaster, id, "READY"));
+        }
+
+        var ready = await ReadEverythingAsync(player, campaignId, worldId, [plot, scene, coast, town, npc]);
+        Assert.All(ready.GetProperty("nodes").EnumerateArray(), node => Assert.Equal(JsonValueKind.Null, node.ValueKind));
+        Assert.Empty(Names(ready.GetProperty("campaign").GetProperty("articles")));
+        Assert.Empty(Names(ready.GetProperty("campaign").GetProperty("worldArticles")));
+        Assert.Empty(Names(ready.GetProperty("campaign").GetProperty("npcs")));
+        Assert.Empty(Names(ready.GetProperty("campaign").GetProperty("linkTargets")));
+        Assert.Empty(Names(ready.GetProperty("world").GetProperty("articles")));
+        Assert.Empty(Names(ready.GetProperty("world").GetProperty("linkTargets")));
+
         Assert.Equal("PUBLISHED", await SetStatusAsync(gameMaster, scene, "PUBLISHED"));
         Assert.Equal("PUBLISHED", await SetStatusAsync(gameMaster, town, "PUBLISHED"));
 

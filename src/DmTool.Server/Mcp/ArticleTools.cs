@@ -73,7 +73,7 @@ public sealed class ArticleTools(IMediator mediator)
         [Description("The id of the article (a UUID).")] Guid articleId,
         [Description("The name of the article.")] string name,
         [Description("The category.")] ArticleCategory category,
-        [Description("Draft, Stub or Outdated; leave it out to keep the status. A save never publishes, use set_article_status for that. Canon is accepted for older clients and means Draft.")] ArticleStatusModel? status = null,
+        [Description("Draft, Stub, Ready (fully prepared, stays hidden from players) or Outdated; leave it out to keep the status. A save never publishes, use set_article_status for that. Canon is accepted for older clients and means Draft.")] ArticleStatusModel? status = null,
         [Description("A one-line short description.")] string? summary = null,
         [Description("The content in Markdown.")] string? content = null,
         [Description("The id of the article it belongs to, or null for the top level.")] Guid? parentId = null,
@@ -100,16 +100,16 @@ public sealed class ArticleTools(IMediator mediator)
             cancellationToken));
 
     [McpServerTool(Name = "set_article_status")]
-    [Description("Changes only the status of an article. Published shows the whole text to the players of the campaign or the readers of the world, for an NPC without its motivation, relationships, rumours, secret, stat block and loot. Every other status hides it.")]
+    [Description("Changes only the status of an article. Published shows the whole text to the players of the campaign or the readers of the world, for an NPC without its motivation, relationships, rumours, secret, stat block and loot. Every other status hides it, Ready marks it as fully prepared and still hidden.")]
     public async Task<ArticleResponse> SetArticleStatus(
         [Description("The id of the article (a UUID).")] Guid articleId,
-        [Description("Draft, Stub, Published or Outdated.")] ArticleStatus status,
+        [Description("Draft, Stub, Ready (fully prepared, stays hidden), Published or Outdated.")] ArticleStatus status,
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
             new SetArticleStatusCommand(ArticleId.From(articleId), status), cancellationToken));
 
     [McpServerTool(Name = "release_article")]
-    [Description("Deprecated, use set_article_status. Publishes an article, or turns a published one into a draft again.")]
+    [Description("Deprecated, use set_article_status. Publishes an article, or sets a published one back to Ready, which hides it.")]
     public async Task<ArticleResponse> ReleaseArticle(
         [Description("The id of the article (a UUID).")] Guid articleId,
         [Description("True to show it to the players, false to hide it.")] bool isReleased = true,

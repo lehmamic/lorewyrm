@@ -63,7 +63,7 @@ type ChangeChoiceDialogProps = Pick<LoadedRules, 'pack' | 'pluginId'> & {
 
 type ListFieldProps = ChangeChoiceDialogProps & {
   shown: ShownList;
-  states: Offered['states'];
+  offered: Offered;
   opened: CharacterDraft;
   draft: CharacterDraft;
   issues: readonly StepIssue[];
@@ -71,7 +71,7 @@ type ListFieldProps = ChangeChoiceDialogProps & {
   dispatch: (action: ChangeDraftAction) => void;
 };
 
-function ListField({ shown, states, opened, draft, issues, sheet, dispatch, ...props }: ListFieldProps) {
+function ListField({ shown, offered, opened, draft, issues, sheet, dispatch, ...props }: ListFieldProps) {
   const { list, members, followUps } = shown;
   const localize = useLocalize();
   const { t } = useLingui();
@@ -87,6 +87,7 @@ function ListField({ shown, states, opened, draft, issues, sheet, dispatch, ...p
         })}`;
   const errorOf = (keys: readonly string[]) =>
     issues.find((issue) => issue.choice !== undefined && keys.includes(issue.choice))?.message;
+  const { states } = offered;
   const field = { character: draft, pack: props.pack, pluginId: props.pluginId, sheet };
 
   return (
@@ -96,6 +97,7 @@ function ListField({ shown, states, opened, draft, issues, sheet, dispatch, ...p
         {...field}
         members={members}
         states={states}
+        offered={offered.choices}
         startsOpen
         dispatch={(action) => dispatch({ action, members })}
         newPicks={max === null ? undefined : { former, max, reason: reason! }}
@@ -213,7 +215,7 @@ function ChangeChoiceForm(props: ChangeChoiceDialogProps) {
                     {...props}
                     key={one.list.id}
                     shown={one}
-                    states={offered.states}
+                    offered={offered}
                     opened={opened}
                     draft={state.character}
                     issues={issues}

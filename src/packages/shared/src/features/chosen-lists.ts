@@ -30,12 +30,22 @@ export function ownerOfKey(key: string): string | null {
   return owner.includes(':') ? owner : null;
 }
 
-function opens(choice: Choice, id: string): boolean {
-  return (
-    choice.type === 'pick' &&
-    (choice.options ?? []).some((option) =>
-      (option.grants ?? []).some((grant) => grant.type === 'choice' && grant.choice.id === id),
-    )
+function openingOptions(choice: Choice, id: string): ChoiceOption[] {
+  return choice.type === 'pick'
+    ? (choice.options ?? []).filter((option) =>
+        (option.grants ?? []).some((grant) => grant.type === 'choice' && grant.choice.id === id),
+      )
+    : [];
+}
+
+// The choice of the same entry whose option opened this one.
+function openerOf(open: OfferedChoice, offered: readonly OfferedChoice[]): OfferedChoice | undefined {
+  const owner = ownerOfKey(open.key);
+  return offered.find(
+    (other) =>
+      other.key !== open.key &&
+      ownerOfKey(other.key) === owner &&
+      openingOptions(other.choice, open.choice.id).length > 0,
   );
 }
 
@@ -43,11 +53,18 @@ export function featureOf(open: OfferedChoice, offered: readonly OfferedChoice[]
   if (open.choice.feature) {
     return find(open.choice.feature)?.id ?? open.choice.feature;
   }
-  const owner = ownerOfKey(open.key);
-  const opener = offered.find(
-    (other) => other.key !== open.key && ownerOfKey(other.key) === owner && opens(other.choice, open.choice.id),
-  );
-  return opener ? featureOf(opener, offered, find) : owner;
+  const opener = openerOf(open, offered);
+  return opener ? featureOf(opener, offered, find) : ownerOfKey(open.key);
+}
+
+export type ChoiceSource = { entryId: string; option: LocalizedText | null };
+
+// Where a choice comes from: its entry and the label of the option that opened it.
+export function sourceOf(open: OfferedChoice, offered: readonly OfferedChoice[]): ChoiceSource | null {
+  const entryId = ownerOfKey(open.key);
+  const opener = openerOf(open, offered);
+  const option = opener && openingOptions(opener.choice, open.choice.id)[0];
+  return entryId === null ? null : { entryId, option: option?.label ?? null };
 }
 
 function isChanging(open: OfferedChoice, character: CharacterDraft, rests: readonly SheetRest[]): open is PickMember {

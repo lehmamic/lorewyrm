@@ -274,5 +274,6 @@ lacks "Every page"
 
 - `page` checks the heading, the navigation "Areas", "Not found", "Only administrators can open this area", errors and the width, not what
   the page is for. The other journeys prove that. It knows only the English names, and a print view has no navigation: use `goto` and `paper`.
-- Redirects and the page for an unknown address have no line: `create-app-routes.test.tsx` covers them.
+- Redirects and the page for an unknown address have no line: `create-app-routes.test.tsx` covers them, for the administration
+  `admin-books.test.tsx` and `admin-users.test.tsx`.
 - The campaign `Every page` and its world `Every shore` of `player` stay.

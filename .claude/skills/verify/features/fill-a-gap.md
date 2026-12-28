@@ -7,7 +7,7 @@ and lets the player choose it there.
 
 - `gap-notice` names every missing choice with a button of its own, also for a finger, and is gone once nothing is missing.
 - `gap-final` says in the dialog that the choice cannot be changed on the sheet afterwards, unless a rest allows it.
-- `gap-stored` stores the choice without undo, and the server refuses a second change.
+- `gap-stored` stores the choice without undo, and the server refuses a second change unless a rest allows it.
 
 ## How to get to it (user POV)
 
@@ -99,4 +99,4 @@ refused "cannot be changed after the character was created" graphql mutation { c
 ## Gotchas
 
 - `salt-ledger` asks such a choice too, but its former version is not in the repository.
-- Not driven: a reader and a retired character, who see no notice (component test).
+- Not driven: a reader (component test) and a dead or retired character (no test), who see no notice.

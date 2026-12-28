@@ -36,8 +36,8 @@ actions.
 
 - The page of a character: the section of the actions, and the tab `Features` with a pencil on every choice that can change.
 - After a rest, the notice below the rests: `Change` or `Keep`.
-- Command bar on the page of a character: `Change <name of the choice>`.
-- The side panel of a character during a running session.
+- Command bar on the page of a character: `Change <name of the choice>`, and every rest by its name.
+- The side panel `Details` of a character: from a linked name in a text, or in a running session.
 - `Actions for <name>`, then `Print character sheet`.
 
 ## Driving it with verify.ts

@@ -89,6 +89,7 @@ lacks "The Sunken Crown"
 ## Gotchas
 
 - Not driven: a new world inside the wizard, an official setting, a one-shot.
-- Only `D&D 5.5e (2024)` can be chosen. The other rule systems are planned and have no plugin.
+- On a fresh launch only `D&D 5.5e (2024)` can be chosen. The others end in `(planned)` until an administrator installs their plugin, see
+  `install-rule-system.md`.
 - The journey creates new data each time. Run it once per launch, otherwise `Aerthos` matches twice.
 - The entry points in `Areas` and the command bar are not driven by the journey. Drive them when a change touches them.

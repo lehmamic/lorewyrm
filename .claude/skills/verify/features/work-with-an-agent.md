@@ -17,7 +17,7 @@ runs in the panel `Agent`, reaches the same tools through the Studio, and can al
 - Any agent that speaks MCP: the address `/mcp` of the server, see `docs/06-connect-agents.md`.
 - Studio: `Open agent` in the header or in the command bar, then `Start session`. Or the command bar (⌘P) with `Ask agent…`.
 - Studio: `Settings`, `Agent` chooses the program, its model and its access.
-- In the panel: `End`, `Resume` and `Remove session` under the terminal, `F6` leaves the terminal.
+- In the panel: `Insert into the terminal` hands over the page that is open. `End`, `Resume` and `Remove session` under the terminal, `F6` leaves the terminal.
 
 ## Driving it with verify.ts
 
@@ -250,11 +250,12 @@ gone complementary "Agent"
 
 ## Gotchas
 
-- Not driven: the small jobs such as `Summarise`.
+- Not driven: `Insert into the terminal` and the small jobs such as `Summarise`.
 - At 800 px the panel lies over the detail of a page. The navigation and the tool panel stay above it.
 - The blocks beside the agent add `Watch night`, `Ambush on the pier`, `Old Ferrand` and an unfinished character to the campaign.
 - `update_article` replaces the article, so it needs `name` and `category` again. Without them the server gives an agent no reason.
 - MCP uses plain ids, GraphQL and the addresses of the app use encoded ones. For `goto` keep the id from `graphql`, for `mcp` and `agent` from `mcp`.
-- A click of the person takes the app back: the agent may not open a view again until the person has written into its terminal.
-- The panel shows a session that has ended only in the campaign it was started in.
+- A click of the person takes the app back: the agent may not open a view again until the person has written into its
+  terminal or used `Ask agent…`.
+- The panel shows a session that has ended only in the campaign it was started in, outside a campaign only in the same world.
 - `agent` needs a running session.

@@ -208,11 +208,10 @@ answer "\"errors\": null"
 
 ## Gotchas
 
-- Retiring a pack applies the replacements again. `Whistle Reef`, and `Rename Shore` when it is there, then link the reed flute, so its number of texts varies.
-- Retiring `daggerheart-curios` can replace `brass-bell` with `silver-chime` again, so the description of `Bell Harbour` may change. Nothing
-  here depends on it.
+- Retiring or restoring a pack applies only replacements that no earlier run had, also when that run was taken back. So `Whistle Reef` and
+  `Rename Shore` keep the link to the tin whistle.
 - The campaign `Toads below`, the encounter `Flute cache` and the worlds `Whistle Reef` and `Flute Landing` of the administrator stay.
 - `open-every-page` opens the detail pages for content that is not removed, they say so.
 - On a phone the tables scroll sideways in their own box, like every table of the administration. The page itself does not, which
   `open-every-page` checks.
-- Not driven: `Show more`, which needs more than 50 removed rows. A test of the page covers it.
+- Not driven: `Show more`, which needs more than 50 removed rows or 50 objects in one place. Tests of the pages cover it.

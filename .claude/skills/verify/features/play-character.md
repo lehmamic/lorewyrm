@@ -21,6 +21,7 @@ A player plays from the sheet: hit points, resources, conditions and items are k
 
 - `My characters`, then the name. In a campaign: `Characters`, then the name.
 - Command bar: `Open character`, and on the sheet `Level up`, `Short rest` and `Long rest`.
+- The side panel `Details` shows the same sheet, without `Level up`: from a linked name in a text, or in a running session.
 - The tracker of a running fight changes the same hit points and conditions.
 - Status: `Actions for <name>`, then `Status`.
 
@@ -338,7 +339,8 @@ lacks "No training with"
 
 ## Gotchas
 
-- GraphQL has no level of a character, only MCP. `play` is JSON inside a string, so its quotes are escaped in the answer.
+- GraphQL has no field for the level of a character, it is in the JSON of `state`. MCP has `level`. `state` and `play` are JSON inside a
+  string, so their quotes are escaped in the answer.
 - The menu `Status` closes when the pointer jumps to it. The journey chooses with the keyboard. While a menu is open, the page behind it has no roles, so `gone` proves nothing.
 - `Damage` with an empty `Amount` only moves the focus.
 - The sheet changes before it is saved: `settle` before `reload`.

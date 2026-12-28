@@ -8,6 +8,7 @@ bought until it is given back. A rule system offers the shop, the invented `drif
 - `shop-closed` is closed at first and says what is left, also then.
 - `shop-buy` offers the goods by kind in tables with their facts, and sells each bundle on its own.
 - `shop-limit` keeps the button for more focusable when the money does not reach, and says what is missing.
+- `shop-search` finds goods of every kind by name, from 13 goods on.
 - `shop-bought` lists what was bought below, also while the shop is closed, and gives it back with undo.
 - `shop-too-little` keeps the purchases when another package leaves too little money, says how much and blocks finishing.
 - `shop-gone` names purchases on the overview when no equipment step is left, and gives them back there.

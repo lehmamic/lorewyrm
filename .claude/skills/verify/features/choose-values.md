@@ -17,7 +17,8 @@ suggestion for their calling.
 ## How to get to it (user POV)
 
 - `My characters`, then `Create character` with a rule system whose plugin says these things. The step `Values` follows `Origin`.
-- The sheet of a finished character, button `Change choices`.
+- The other ways to start a character, such as `Characters` in a campaign, see `create-character`.
+- The sheet of a finished character, button `Change choices`, or the same command in the command bar.
 
 ## Driving it with verify.ts
 

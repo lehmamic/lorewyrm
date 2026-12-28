@@ -9,7 +9,11 @@ public sealed record CompendiumReferencesModel(
     string? EntryId,
     string? PackId,
     Instant RemovedAt,
-    IReadOnlyList<CompendiumReferenceModel> References)
+    IReadOnlyList<CompendiumReferenceModel> References,
+    [property: GraphQLDescription("The entries, book sections and rule plugins that link to it.")]
+    IReadOnlyList<ReferencingContentModel> Content,
+    [property: GraphQLDescription("Only what nothing uses can be deleted.")] bool IsUsed,
+    [property: GraphQLDescription("The entry that an administrator chose to replace it.")] ReferencedEntryModel? Replacement)
 {
     public static CompendiumReferencesModel From(CompendiumReferencesResponse response) =>
         new(
@@ -17,5 +21,8 @@ public sealed record CompendiumReferencesModel(
             response.EntryId,
             response.PackId,
             response.RemovedAt,
-            [.. response.References.Select(CompendiumReferenceModel.From)]);
+            [.. response.References.Select(CompendiumReferenceModel.From)],
+            [.. response.Content.Select(ReferencingContentModel.From)],
+            response.IsUsed,
+            ReferencedEntryModel.From(response.Replacement));
 }

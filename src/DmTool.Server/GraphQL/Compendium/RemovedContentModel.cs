@@ -10,7 +10,9 @@ public sealed record RemovedContentModel(
     IReadOnlyList<string> PackIds,
     string Name,
     Instant RemovedAt,
-    ReferenceCountsModel References)
+    ReferenceCountsModel References,
+    [property: GraphQLDescription("Only what nothing uses can be deleted.")] bool IsUsed,
+    [property: GraphQLDescription("The entry that an administrator chose to replace it.")] ReferencedEntryModel? Replacement)
 {
     public static RemovedContentModel From(RemovedContentResponse content) =>
         new(
@@ -19,5 +21,7 @@ public sealed record RemovedContentModel(
             content.PackIds,
             content.Name,
             content.RemovedAt,
-            ReferenceCountsModel.From(content.References));
+            ReferenceCountsModel.From(content.References),
+            content.IsUsed,
+            ReferencedEntryModel.From(content.Replacement));
 }

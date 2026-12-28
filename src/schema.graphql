@@ -188,6 +188,9 @@ type Mutation {
   "Changes only the status of an article. PUBLISHED shows it to the players of the campaign or the readers of the world, every other status hides it."
   setArticleStatus(input: SetArticleStatusInput!): SetArticleStatusPayload!
     @cost(weight: "10")
+  "Marks a plot or a scene of a campaign as played, or as not played again. Publishes nothing. Marking a session as played marks the scenes of its path by itself."
+  setArticlePlayed(input: SetArticlePlayedInput!): SetArticlePlayedPayload!
+    @cost(weight: "10")
   "Publishes an article, or turns a published one into a draft again."
   setArticleRelease(input: SetArticleReleaseInput!): SetArticleReleasePayload!
     @cost(weight: "10")
@@ -504,6 +507,10 @@ type Article implements Node {
   viewerCanEdit: Boolean!
   createdAt: DateTime!
   updatedAt: DateTime
+  "When it was marked as played, null while it is not played. Game master only: null for players and for everything but a plot or a scene of a campaign."
+  playedAt: DateTime
+  "Whether it has been played. Game master only: null for players and for everything but a plot or a scene of a campaign."
+  isPlayed: Boolean
 }
 
 type ArticleReference {
@@ -523,6 +530,10 @@ type ArticleSummary {
   sourceKey: String
   isReleased: Boolean!
     @deprecated(reason: "Use status, PUBLISHED means the players can read it.")
+  "When it was marked as played, null while it is not played. Game master only: null for players and for everything but a plot or a scene of a campaign."
+  playedAt: DateTime
+  "Whether it has been played. Game master only: null for players and for everything but a plot or a scene of a campaign."
+  isPlayed: Boolean
 }
 
 type AssignBookPayload {
@@ -2049,6 +2060,11 @@ type SetArticleNpcPayload {
   errors: [SetArticleNpcError!]
 }
 
+type SetArticlePlayedPayload {
+  article: Article
+  errors: [SetArticlePlayedError!]
+}
+
 type SetArticleReleasePayload {
   article: Article
   errors: [SetArticleReleaseError!]
@@ -2516,6 +2532,8 @@ union SaveCharacterDraftError = ValidationError
 union ScheduleSessionError = ValidationError
 
 union SetArticleNpcError = ValidationError
+
+union SetArticlePlayedError = ValidationError
 
 union SetArticleReleaseError = ValidationError
 
@@ -3206,6 +3224,11 @@ input SetArticleNpcInput {
   id: ID!
   npcId: ID!
   isAssigned: Boolean!
+}
+
+input SetArticlePlayedInput {
+  id: ID!
+  isPlayed: Boolean!
 }
 
 input SetArticleReleaseInput {

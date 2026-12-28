@@ -48,6 +48,7 @@ export function entryFixture(overrides: Partial<Record<string, unknown>> = {}) {
     data: JSON.stringify({ level: 0, school: 'evocation', range: '60 ft' }) as string | null,
     view: null as string | null,
     theme: null as string | null,
+    typeDefinition: null as string | null,
     rolls: null as string | null,
     tags: [] as string[],
     choices: null as string | null,
@@ -62,6 +63,7 @@ export function entryFixture(overrides: Partial<Record<string, unknown>> = {}) {
     ],
     rarity: null as { __typename: string; level: number; name: string } | null,
     relations: [] as RelationFixture[],
+    unlisted: false,
     resolvedRolls: [] as unknown[],
     ...overrides,
   };
@@ -165,7 +167,10 @@ export function compendiumQueries(entries: readonly EntryFixture[]) {
     const types = variables.types as string[] | null | undefined;
     const facets = (variables.facets as FacetInput[] | null) ?? [];
     const ids = (variables.ids as string[] | undefined) ?? [];
+    // The server leaves unlisted entries out only while nothing narrows the list.
+    const hidesUnlisted = variables.hideUnlisted === true && !search && facets.length === 0;
     const hits = open
+      .filter((entry) => !hidesUnlisted || !entry.unlisted)
       .filter((entry) => entry.name.toLowerCase().includes(search))
       .filter((entry) => !types?.length || types.includes(entry.type))
       .filter((entry) =>
@@ -191,6 +196,8 @@ export function compendiumQueries(entries: readonly EntryFixture[]) {
           __typename: 'CompendiumType',
           type,
           count: open.filter((entry) => entry.type === type).length,
+          listedCount: open.filter((entry) => entry.type === type && !entry.unlisted).length,
+          typeDefinition: open.find((entry) => entry.type === type)!.typeDefinition,
         })),
         facets: [...new Set(ofType.flatMap((entry) => entry.facets.map((facet) => facet.key)))].map((key) => ({
           __typename: 'CompendiumFacet',

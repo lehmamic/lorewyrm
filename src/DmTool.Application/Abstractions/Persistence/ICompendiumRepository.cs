@@ -24,9 +24,14 @@ public interface ICompendiumRepository : ICompendiumEntryReader
     Task<IReadOnlyList<CompendiumEntryId>> ListIdsInSeveralBooksAsync(
         RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken);
 
+    Task<IReadOnlyDictionary<ContentPackId, IReadOnlyDictionary<string, EntryCount>>> CountByPackAndTypeAsync(
+        CancellationToken cancellationToken);
+
     Task<IReadOnlyList<CompendiumEntry>> ListByPackAsync(ContentPackId packId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<CompendiumEntry>> ListBySystemAsync(RuleSystemId systemId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<CompendiumEntry>> ListWithRemovedLayersAsync(CancellationToken cancellationToken);
 
     Task<IReadOnlyList<CompendiumEntry>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken);
 

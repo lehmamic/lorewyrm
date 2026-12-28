@@ -1,0 +1,290 @@
+{
+  "values": {
+    "brawn": {
+      "label": {
+        "en": "Brawn",
+        "de": "Muskeln"
+      },
+      "min": 1,
+      "max": 12
+    },
+    "deft": {
+      "label": {
+        "en": "Deftness",
+        "de": "Geschick"
+      },
+      "min": 1,
+      "max": 12
+    },
+    "grit": {
+      "label": {
+        "en": "Grit",
+        "de": "Zähigkeit"
+      },
+      "min": 1,
+      "max": 12
+    },
+    "wits": {
+      "label": {
+        "en": "Wits",
+        "de": "Verstand"
+      },
+      "min": 1,
+      "max": 12
+    },
+    "heart": {
+      "label": {
+        "en": "Heart",
+        "de": "Herz"
+      },
+      "min": 1,
+      "max": 12
+    },
+    "flair": {
+      "label": {
+        "en": "Flair",
+        "de": "Auftreten"
+      },
+      "min": 1,
+      "max": 12
+    }
+  },
+  "entries": [
+    {
+      "id": "kite-yard:calling:rigger",
+      "type": "calling",
+      "name": {
+        "en": "Rigger",
+        "de": "Takelei"
+      }
+    },
+    {
+      "id": "kite-yard:calling:mapper",
+      "type": "calling",
+      "name": {
+        "en": "Mapper",
+        "de": "Kartografie"
+      }
+    },
+    {
+      "id": "kite-yard:calling:drifter",
+      "type": "calling",
+      "name": {
+        "en": "Drifter",
+        "de": "Wanderschaft"
+      }
+    },
+    {
+      "id": "kite-yard:origin:cliff",
+      "type": "origin",
+      "name": {
+        "en": "Cliff born",
+        "de": "Klippenkind"
+      },
+      "choices": [
+        {
+          "id": "gift",
+          "type": "assign",
+          "label": {
+            "en": "Upbringing",
+            "de": "Erziehung"
+          },
+          "description": {
+            "en": "What your home taught you.",
+            "de": "Was dich dein Zuhause gelehrt hat."
+          },
+          "targets": ["brawn", "deft", "grit"],
+          "patterns": [
+            [2, 1],
+            [1, 1, 1]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kite-yard:origin:river",
+      "type": "origin",
+      "name": {
+        "en": "River born",
+        "de": "Flusskind"
+      },
+      "choices": [
+        {
+          "id": "gift",
+          "type": "assign",
+          "label": {
+            "en": "Upbringing",
+            "de": "Erziehung"
+          },
+          "description": {
+            "en": "What your home taught you.",
+            "de": "Was dich dein Zuhause gelehrt hat."
+          },
+          "targets": ["wits", "heart", "flair"],
+          "patterns": [
+            [2, 1],
+            [1, 1, 1]
+          ]
+        }
+      ]
+    }
+  ],
+  "sheet": {
+    "sections": [
+      {
+        "id": "abilities",
+        "label": {
+          "en": "Abilities",
+          "de": "Fähigkeiten"
+        },
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "brawn",
+            "widget": "ability",
+            "bind": "values.brawn"
+          },
+          {
+            "id": "deft",
+            "widget": "ability",
+            "bind": "values.deft"
+          },
+          {
+            "id": "grit",
+            "widget": "ability",
+            "bind": "values.grit"
+          },
+          {
+            "id": "wits",
+            "widget": "ability",
+            "bind": "values.wits"
+          },
+          {
+            "id": "heart",
+            "widget": "ability",
+            "bind": "values.heart"
+          },
+          {
+            "id": "flair",
+            "widget": "ability",
+            "bind": "values.flair"
+          }
+        ]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": {
+        "en": "Join the yard",
+        "de": "In den Hof eintreten"
+      },
+      "steps": [
+        {
+          "id": "calling",
+          "kind": "select-entry",
+          "label": {
+            "en": "Calling",
+            "de": "Berufung"
+          },
+          "entries": {
+            "types": ["calling"]
+          }
+        },
+        {
+          "id": "origin",
+          "kind": "select-entry",
+          "label": {
+            "en": "Origin",
+            "de": "Herkunft"
+          },
+          "entries": {
+            "types": ["origin"]
+          }
+        },
+        {
+          "id": "values",
+          "kind": "choices",
+          "label": {
+            "en": "Values",
+            "de": "Werte"
+          }
+        },
+        {
+          "id": "trade",
+          "kind": "choices",
+          "label": {
+            "en": "Trade",
+            "de": "Handwerk"
+          }
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          }
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "kind": "custom",
+      "label": {
+        "en": "Change choices",
+        "de": "Wahlen ändern"
+      },
+      "steps": [
+        {
+          "id": "calling",
+          "kind": "select-entry",
+          "label": {
+            "en": "Calling",
+            "de": "Berufung"
+          },
+          "entries": {
+            "types": ["calling"]
+          }
+        },
+        {
+          "id": "origin",
+          "kind": "select-entry",
+          "label": {
+            "en": "Origin",
+            "de": "Herkunft"
+          },
+          "entries": {
+            "types": ["origin"]
+          }
+        },
+        {
+          "id": "values",
+          "kind": "choices",
+          "label": {
+            "en": "Values",
+            "de": "Werte"
+          }
+        },
+        {
+          "id": "trade",
+          "kind": "choices",
+          "label": {
+            "en": "Trade",
+            "de": "Handwerk"
+          }
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          }
+        }
+      ]
+    }
+  ]
+}

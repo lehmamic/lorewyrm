@@ -20,6 +20,8 @@ import {
 
 import { useIsAdministrator } from '../../account/use-is-administrator';
 import { CompendiumEntryTable, type MainFacet } from '../../compendium/compendium-entry-table';
+import { EntryTypeIcon } from '../../compendium/entry-type-icon';
+import { parseEntryTypeDefinition } from '../../compendium/parse-entry-type-definition';
 import {
   compendiumFilterSearch,
   type CompendiumUrlState,
@@ -76,12 +78,14 @@ const entryListFragment = graphql`
       locale: $locale
       first: $count
       after: $cursor
+      hideUnlisted: true
     ) @connection(key: "compendiumPage_compendiumEntries") {
       totalCount
       edges {
         node {
           id
           type
+          typeDefinition
           tags
           view
           ...compendiumEntryTable_entry
@@ -95,6 +99,7 @@ function EntryList({
   query,
   campaignId,
   mainFacet,
+  hasUnlisted,
   filters,
   onPageChange,
   onReset,
@@ -102,6 +107,7 @@ function EntryList({
   query: compendiumPage_query$key;
   campaignId: string | null;
   mainFacet: MainFacet | null;
+  hasUnlisted: boolean;
   filters: CompendiumUrlState;
   onPageChange: (page: number) => void;
   onReset: () => void;
@@ -159,6 +165,12 @@ function EntryList({
             }
             action={<Button onClick={onReset}>{t`Reset the search`}</Button>}
           />
+        ) : hasUnlisted ? (
+          <EmptyState
+            icon={<LibraryBig />}
+            title={t`These entries are not listed`}
+            description={t`They appear when you search by name or choose a filter.`}
+          />
         ) : (
           <EmptyState
             icon={<LibraryBig />}
@@ -189,12 +201,14 @@ function EntryList({
 function EntryResults({
   scope,
   mainFacet,
+  hasUnlisted,
   filters,
   onPageChange,
   onReset,
 }: {
   scope: Scope;
   mainFacet: MainFacet | null;
+  hasUnlisted: boolean;
   filters: CompendiumUrlState;
   onPageChange: (page: number) => void;
   onReset: () => void;
@@ -236,6 +250,7 @@ function EntryResults({
       query={data}
       campaignId={scope.campaignId}
       mainFacet={mainFacet}
+      hasUnlisted={hasUnlisted}
       filters={filters}
       onPageChange={onPageChange}
       onReset={onReset}
@@ -256,6 +271,8 @@ function CompendiumBrowser({ scope }: { scope: Scope }) {
           types {
             type
             count
+            listedCount
+            typeDefinition
           }
           facets {
             key
@@ -277,7 +294,10 @@ function CompendiumBrowser({ scope }: { scope: Scope }) {
   const type = compendiumFilters.types.find((candidate) => candidate.type === filters.type)?.type ?? null;
   const selected = type ?? allTypes;
   const mainFacet = shown.type ? (compendiumFilters.facets.find(({ isMain }) => isMain) ?? null) : null;
-  const total = compendiumFilters.types.reduce((sum, { count }) => sum + count, 0);
+  const total = compendiumFilters.types.reduce((sum, { listedCount }) => sum + listedCount, 0);
+  const hasUnlisted = compendiumFilters.types.some(
+    ({ type, count, listedCount }) => (!shown.type || type === shown.type) && count > listedCount,
+  );
 
   return (
     <Tabs
@@ -290,11 +310,16 @@ function CompendiumBrowser({ scope }: { scope: Scope }) {
         <TabsTrigger value={allTypes} count={total}>
           {t`All`}
         </TabsTrigger>
-        {compendiumFilters.types.map(({ type, count }) => (
-          <TabsTrigger key={type} value={type} count={count}>
-            {typePluralLabel(type)}
-          </TabsTrigger>
-        ))}
+        {compendiumFilters.types.map(({ type, listedCount, typeDefinition }) => {
+          const definition = parseEntryTypeDefinition(typeDefinition);
+
+          return (
+            <TabsTrigger key={type} value={type} count={listedCount}>
+              <EntryTypeIcon type={type} definition={definition} />
+              {typePluralLabel(type, definition)}
+            </TabsTrigger>
+          );
+        })}
       </TabsList>
       <TabsContent value={selected}>
         <ResultArea aria-busy={deferred !== filters}>
@@ -336,7 +361,14 @@ function CompendiumBrowser({ scope }: { scope: Scope }) {
               })}
           </FilterBar>
           <PageQueryBoundary>
-            <EntryResults scope={scope} mainFacet={mainFacet} filters={shown} onPageChange={setPage} onReset={reset} />
+            <EntryResults
+              scope={scope}
+              mainFacet={mainFacet}
+              hasUnlisted={hasUnlisted}
+              filters={shown}
+              onPageChange={setPage}
+              onReset={reset}
+            />
           </PageQueryBoundary>
         </ResultArea>
       </TabsContent>

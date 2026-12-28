@@ -28,7 +28,7 @@ These parts of `pack.json` are optional:
 - `manifest.sources[].published`: when a book was published, `YYYY-MM` or `YYYY-MM-DD`. When two open books define an entry differently, the
   newest wins. A book without a date counts as the oldest.
 - `manifest.sources[].cover`: a picture in `images/` for the compendium, best portrait 3:4. Only who may read the source sees it. Without one the
-  app draws a cover with the name of the book. This needs plugin API 1.41.
+  app draws a cover with the name of the book. This needs plugin API 1.46.
 - `manifest.facets`: labels for filter values that the plugin does not name. A key that the plugin does not declare as a filter works only for the
   entries of this pack.
 - `books`: the text of a source, as chapters with sections in GitHub Markdown without HTML.
@@ -102,11 +102,26 @@ declares it. A pack takes part by putting the named entries into the `data` of i
 Which keys take part, and the rules, are in the [plugin API](../src/packages/plugin-api/README.md#relationships-between-entries). This
 needs plugin API 1.39.
 
+### Names of entry types
+
+The compendium, the search and the administration call the entry types what the rule plugin of the system names them in
+`entryTypes`, with its icons and in its order. A pack declares nothing for it: it only uses the same `type`. A type that the
+plugin does not name is shown by its id, such as "Weather sign" for `weather-sign`, after the named ones. Check a pack against
+its plugin with `lorewyrm pack validate <folder> --plugin <folder>`.
+
+The rules are in the [plugin API](../src/packages/plugin-api/README.md#names-and-icons-of-entry-types). This needs plugin API 1.41.
+
 ### Groups and order in lists
 
 A rule plugin can group and order the entries of a type: groups by `tags`, the order inside a group by numbers in `data`. Give your entries
 the tags and numbers that the plugin reads, or they are listed after the others. See the
 [plugin API](../src/packages/plugin-api/README.md#groups-and-order-of-entries).
+
+### Entries outside the default list
+
+An entry with `"unlisted": true`, such as a generated variant of one item, is left out of the compendium list until a search or a filter
+narrows it. Links and pickers show it as any other entry. See the
+[plugin API](../src/packages/plugin-api/README.md#entries-outside-the-default-list). This needs plugin API 1.43.
 
 ### Rename an entry
 

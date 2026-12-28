@@ -5,6 +5,7 @@ import { type CharacterDraft, type FindEntry, type StepIssue, type Workflow } fr
 
 import { useLocalize } from '../rule-engine/use-localize';
 import { missingNameCode } from './issues';
+import { onePerList } from './joined-issues';
 import type { OpenPoint } from './open-points';
 import { originOfChoice } from './origin-of-choice';
 import { useStepIssues } from './use-step-checks';
@@ -18,9 +19,21 @@ type Progress = {
   name: string;
   character: CharacterDraft;
   find: FindEntry;
+  listKeys?: ReadonlyMap<string, string>;
 };
 
-export function useStepProgress({ pluginId, workflow, steps, step, name, character, find }: Progress) {
+export type Readiness = 'complete' | 'open' | 'unknown';
+
+export function useStepProgress({
+  pluginId,
+  workflow,
+  steps,
+  step,
+  name,
+  character,
+  find,
+  listKeys = new Map(),
+}: Progress) {
   const { t } = useLingui();
   const localize = useLocalize();
   const positionOf = (stepId: string) =>
@@ -37,7 +50,7 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
   const pluginSteps = steps.filter(isPluginStep);
 
   const isLeft = ({ id }: ShownStep) => left.has(id) || finishAttempt > 0;
-  const { issues, check } = useStepIssues(pluginId, workflow, pluginSteps, character, isLeft);
+  const { issues, isCurrent, check } = useStepIssues(pluginId, workflow, pluginSteps, character, isLeft);
   const missingName: StepIssue[] =
     workflow.kind !== 'create' || name.trim()
       ? []
@@ -46,10 +59,10 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
     isPluginStep(candidate) ? (issues[candidate.id] ?? []) : missingName;
   const issuesOf = (candidate: ShownStep): readonly StepIssue[] => (isLeft(candidate) ? openIssuesOf(candidate) : []);
   const isChecked = (candidate: ShownStep) => !isPluginStep(candidate) || issues[candidate.id] !== undefined;
+  const countOf = (found: readonly StepIssue[]) =>
+    new Set(found.map(({ choice, value, code }) => (choice && listKeys.get(choice)) ?? choice ?? value ?? code)).size;
   const openCountOf = (candidate: ShownStep): number =>
-    candidate.kind === 'review'
-      ? 0
-      : new Set(openIssuesOf(candidate).map(({ choice, value, code }) => choice ?? value ?? code)).size;
+    candidate.kind === 'review' ? 0 : countOf(openIssuesOf(candidate));
 
   const reach = (stepId: string) => {
     setFinishAttempt(0);
@@ -72,22 +85,52 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
   };
 
   const openPoints = (open: (stepId: string) => void): OpenPoint[] => [
-    ...missingName.map(({ message }) => ({
-      id: missingNameCode,
-      stepLabel: t`Name`,
-      message,
-      open: () => open(nameStepId),
-    })),
-    ...pluginSteps.filter(isLeft).flatMap((candidate) =>
-      (issues[candidate.id] ?? []).map(({ message, choice }, position, all) => ({
-        id: `${candidate.id}-${position}`,
-        stepLabel: localize(candidate.label),
-        message:
-          choice && all.filter((other) => other.message === message).length > 1 ? withOrigin(message, choice) : message,
-        open: () => open(candidate.id),
-      })),
-    ),
+    ...(missingName.length > 0
+      ? [
+          {
+            id: nameStepId,
+            stepLabel: t`Name`,
+            count: countOf(missingName),
+            messages: missingName.map(({ message }) => message),
+            open: () => open(nameStepId),
+          },
+        ]
+      : []),
+    ...pluginSteps.filter(isLeft).flatMap((candidate) => {
+      const found = onePerList(issues[candidate.id] ?? [], listKeys);
+      return found.length === 0
+        ? []
+        : [
+            {
+              id: candidate.id,
+              stepLabel: localize(candidate.label),
+              count: countOf(found),
+              messages: found.map(({ message, choice }) =>
+                choice && found.filter((other) => other.message === message).length > 1
+                  ? withOrigin(message, choice)
+                  : message,
+              ),
+              open: () => open(candidate.id),
+            },
+          ];
+    }),
   ];
 
-  return { isLeft, isChecked, issuesOf, openIssuesOf, openCountOf, reach, isComplete, openPoints, finishAttempt };
+  const hasOpenPoints = missingName.length > 0 || pluginSteps.some(({ id }) => (issues[id]?.length ?? 0) > 0);
+  // Unknown while a step is not checked yet for this character or cannot be checked.
+  const isKnown = isCurrent && pluginSteps.every(isChecked);
+  const readiness: Readiness = !isKnown ? 'unknown' : hasOpenPoints ? 'open' : 'complete';
+
+  return {
+    isLeft,
+    isChecked,
+    issuesOf,
+    openIssuesOf,
+    openCountOf,
+    reach,
+    isComplete,
+    openPoints,
+    readiness,
+    finishAttempt,
+  };
 }

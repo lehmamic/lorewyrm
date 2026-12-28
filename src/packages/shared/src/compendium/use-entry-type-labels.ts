@@ -1,6 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
 import { useCallback, useMemo } from 'react';
 
+import type { EntryTypeDefinition } from '@lorewyrm/plugin-api';
+
+import { useLocalize } from '../rule-engine/use-localize';
+
 type TypeLabels = { one: string; many: string };
 
 function humanize(type: string): string {
@@ -10,6 +14,7 @@ function humanize(type: string): string {
 
 export function useEntryTypeLabels() {
   const { t } = useLingui();
+  const localize = useLocalize();
   const labels = useMemo<Record<string, TypeLabels>>(
     () => ({
       spell: { one: t`Spell`, many: t`Spells` },
@@ -29,8 +34,16 @@ export function useEntryTypeLabels() {
     }),
     [t],
   );
-  const typeLabel = useCallback((type: string) => labels[type]?.one ?? humanize(type), [labels]);
-  const typePluralLabel = useCallback((type: string) => labels[type]?.many ?? humanize(type), [labels]);
+  const typeLabel = useCallback(
+    (type: string, definition: EntryTypeDefinition | null) =>
+      definition ? localize(definition.name) : (labels[type]?.one ?? humanize(type)),
+    [labels, localize],
+  );
+  const typePluralLabel = useCallback(
+    (type: string, definition: EntryTypeDefinition | null) =>
+      definition ? localize(definition.plural) : (labels[type]?.many ?? humanize(type)),
+    [labels, localize],
+  );
 
   return { typeLabel, typePluralLabel };
 }

@@ -1,12 +1,14 @@
 import type {
+  CharacterDraft,
   DerivedStats,
   FindEntry,
   LocalizedText,
   ProgressionPoint,
   SheetAction,
+  SheetField,
   TracedEntry,
 } from '@lorewyrm/plugin-api';
-import { addedSource, ownedSource } from '@lorewyrm/plugin-api';
+import { addedSource, ownedSource, traceEntries } from '@lorewyrm/plugin-api';
 
 import { ownerOfKey } from './chosen-lists';
 
@@ -43,18 +45,48 @@ export function resourceKeysOf(
   ];
 }
 
-export type FeatureOrigin =
-  { kind: 'entry'; entryId: string; step: ProgressionPoint | null } | { kind: 'added' } | null;
+export type Origin =
+  { kind: 'entry'; entryId: string; step: ProgressionPoint | null } | { kind: 'added' } | { kind: 'own' };
 
-export function originOf({ id, sources }: Pick<TracedEntry, 'id' | 'sources'>): FeatureOrigin {
-  for (const { from, step } of sources) {
-    if (from === ownedSource || from === addedSource) {
+export type RoleFilter = Pick<SheetField, 'roles' | 'exceptRoles'>;
+
+export type FeatureOfChoice = (key: string) => string | undefined;
+
+function fitsRoles(role: string | undefined, { roles, exceptRoles }: RoleFilter): boolean {
+  return (!roles || roles.includes(role!)) && (role === undefined || !exceptRoles?.includes(role));
+}
+
+// Real entries come first, `own` only stands when nothing else does.
+export function originsOf(
+  { id, sources }: Pick<TracedEntry, 'id' | 'sources'>,
+  filter: RoleFilter = {},
+  featureOfChoice: FeatureOfChoice = () => undefined,
+): Origin[] {
+  const fitting = sources.filter(({ role }) => fitsRoles(role, filter));
+  const entries = new Map<string, Origin>();
+  let isAdded = false;
+  let isOwn = false;
+  for (const { from, step } of fitting.length > 0 ? fitting : sources) {
+    if (from === addedSource) {
+      isAdded = true;
       continue;
     }
-    const entryId = from.includes('#') ? ownerOfKey(from) : from;
-    if (entryId?.includes(':') && entryId !== id) {
-      return { kind: 'entry', entryId, step: step ?? null };
+    const isChoice = from.includes('#');
+    const entryId = isChoice ? (ownerOfKey(from) ?? featureOfChoice(from)) : from;
+    if (from === ownedSource || (isChoice && !entryId)) {
+      isOwn = true;
+    } else if (entryId?.includes(':') && entryId !== id && !entries.has(entryId)) {
+      entries.set(entryId, { kind: 'entry', entryId, step: step ?? null });
     }
   }
-  return sources.some(({ from }) => from === addedSource) ? { kind: 'added' } : null;
+  const found: Origin[] = [...entries.values(), ...(isAdded ? [{ kind: 'added' } as const] : [])];
+  return found.length === 0 && isOwn ? [{ kind: 'own' }] : found;
+}
+
+// Everything the character has, with the entries that its origins name.
+export function idsWithOrigins(character: CharacterDraft, find: FindEntry, featureOfChoice: FeatureOfChoice): string[] {
+  return traceEntries(character, find).flatMap((traced) => [
+    traced.id,
+    ...originsOf(traced, {}, featureOfChoice).flatMap((origin) => (origin.kind === 'entry' ? origin.entryId : [])),
+  ]);
 }

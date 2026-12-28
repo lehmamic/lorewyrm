@@ -12,7 +12,14 @@ import {
   Spinner,
   Tone,
 } from '@lorewyrm/design-system';
-import { type CharacterDraft, countRange, type SheetRest, type StepIssue, traceEntries } from '@lorewyrm/plugin-api';
+import {
+  changesOf,
+  type CharacterDraft,
+  countRange,
+  type SheetRest,
+  type StepIssue,
+  traceEntries,
+} from '@lorewyrm/plugin-api';
 
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
 import { type ChangeDraftAction, reduceChange } from '../features/change-draft';
@@ -21,8 +28,8 @@ import {
   changesBetween,
   joinedPick,
   joinedPicks,
+  picksOf,
   type SelectionChange,
-  selectionOfPicks,
   type ShownList,
   shownLists,
   withChanges,
@@ -38,6 +45,7 @@ import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import { ChoiceField } from '../workflows/choices/choice-field';
 import { ChoiceHint } from '../workflows/choices/choice-field.styled';
+import { JoinedChoiceField } from '../workflows/choices/joined-choice-field';
 import { type RuleOptionSettings, StepInputsProvider, useStepInputs, useStepInputsOf } from '../workflows/step-inputs';
 import type { WorkflowDraftState } from '../workflows/workflow-draft';
 import { ChangeChoiceContent, ChangeChoiceList, ChangeFollowUp } from './change-choice-dialog.styled';
@@ -45,7 +53,6 @@ import { ChoiceForm } from './choice-dialog.styled';
 import { ChoiceDialogFrame } from './choice-dialog-frame';
 import type { ChoiceSaving } from './choice-saving';
 import { DialogDetails } from './dialog-details';
-import { mergedState } from './merged-state';
 import { type Offered, useOfferedChoices } from './use-changeable-choices';
 import { useListsName } from './use-lists-name';
 
@@ -64,7 +71,7 @@ type ChangeChoiceDialogProps = Pick<LoadedRules, 'pack' | 'pluginId'> & {
 
 type ListFieldProps = ChangeChoiceDialogProps & {
   shown: ShownList;
-  states: Offered['states'];
+  offered: Offered;
   opened: CharacterDraft;
   draft: CharacterDraft;
   issues: readonly StepIssue[];
@@ -72,15 +79,12 @@ type ListFieldProps = ChangeChoiceDialogProps & {
   dispatch: (action: ChangeDraftAction) => void;
 };
 
-function ListField({ shown, states, opened, draft, issues, sheet, dispatch, ...props }: ListFieldProps) {
+function ListField({ shown, offered, opened, draft, issues, sheet, dispatch, ...props }: ListFieldProps) {
   const { list, members, followUps } = shown;
   const localize = useLocalize();
   const { t } = useLingui();
   const find = useFindEntry(props.pack);
-  const picked = joinedPicks(members, draft.choices);
   const former = joinedPicks(members, opened.choices);
-  const choice = joinedPick(members);
-  const { key } = members[0]!;
   const max = amountOf(list, props.rest);
   const reason =
     max === null
@@ -91,18 +95,18 @@ function ListField({ shown, states, opened, draft, issues, sheet, dispatch, ...p
         })}`;
   const errorOf = (keys: readonly string[]) =>
     issues.find((issue) => issue.choice !== undefined && keys.includes(issue.choice))?.message;
+  const { states } = offered;
   const field = { character: draft, pack: props.pack, pluginId: props.pluginId, sheet };
 
   return (
     <ChangeChoiceList>
-      {reason && countRange(choice.count).max > 1 && <ChoiceHint>{reason}</ChoiceHint>}
-      <ChoiceField
+      {reason && countRange(joinedPick(members).count).max > 1 && <ChoiceHint>{reason}</ChoiceHint>}
+      <JoinedChoiceField
         {...field}
-        open={{ key, choice }}
-        selection={picked.length > 0 ? selectionOfPicks(choice, picked) : undefined}
-        state={mergedState(members, states, draft.choices)}
+        members={members}
+        states={states}
+        offered={offered.choices}
         startsOpen
-        memberKeys={members.map((member) => member.key)}
         dispatch={(action) => dispatch({ action, members })}
         newPicks={max === null ? undefined : { former, max, reason: reason! }}
         error={errorOf(members.map((member) => member.key))}
@@ -163,13 +167,31 @@ function ChangeChoiceForm(props: ChangeChoiceDialogProps) {
     try {
       const current = await load(state.character);
       const offeredKeys = new Set(current.choices.map(({ key }) => key));
-      const changes = changesBetween(opened.choices, state.character.choices, memberKeys, offeredKeys);
+      const gaps = new Map(
+        lists.filter(({ isGap }) => isGap).flatMap(({ changing }) => changing.map(({ key, choice }) => [key, choice])),
+      );
+      // An untouched gap is no change. A gap is filled completely, because nothing can be added to it later.
+      const changes = changesBetween(opened.choices, state.character.choices, memberKeys, offeredKeys).filter(
+        ({ key, selection }) => !gaps.has(key) || picksOf(selection ?? undefined).length > 0,
+      );
       if (changes.length === 0) {
         onUnchanged();
         return;
       }
       const changed = { ...state.character, choices: withChanges(character.choices, changes) };
-      const found: StepIssue[] = [];
+      const found: StepIssue[] = changes.flatMap(({ key, selection }) => {
+        const gap = gaps.get(key);
+        const min = gap ? countRange(gap.count).min : 0;
+        return picksOf(selection ?? undefined).length < min
+          ? [
+              {
+                code: 'missing-choice',
+                choice: key,
+                message: t`${plural(min, { one: 'Choose # option.', other: 'Choose at least # options.' })}`,
+              },
+            ]
+          : [];
+      });
       for (const step of new Set(openIn(shownIn(current)).map((open) => open.step.id))) {
         const request = { workflow: workflow.id, step, character: changed, ...inputs };
         found.push(...(await host.validateStep(pluginId, request, { locale, entries })));
@@ -219,7 +241,7 @@ function ChangeChoiceForm(props: ChangeChoiceDialogProps) {
                     {...props}
                     key={one.list.id}
                     shown={one}
-                    states={offered.states}
+                    offered={offered}
                     opened={opened}
                     draft={state.character}
                     issues={issues}
@@ -257,9 +279,18 @@ function useDescription({ pack, lists, rest }: ChangeChoiceDialogProps): string 
   const { t, i18n } = useLingui();
   const localize = useLocalize();
   const find = useFindEntry(pack);
+  const restIds = (pack.sheet?.rests ?? []).map(({ id }) => id);
   const occasions = lists.flatMap((list) => list.occasions);
   const rests = [...new Map(occasions.map((occasion) => [occasion.rest.id, occasion])).values()];
 
+  // The server refuses a second change of a filled gap, unless a rest allows it.
+  const isFinal = lists.every(
+    ({ isGap, changing }) =>
+      isGap && changing.every(({ choice }) => !changesOf(choice).some(({ at }) => restIds.includes(at))),
+  );
+  if (isFinal) {
+    return t`Your choice applies as soon as you save it. You cannot change it on the sheet afterwards.`;
+  }
   if (rest || rests.length === 0) {
     return t`Your new choice applies as soon as you save it.`;
   }
@@ -283,10 +314,11 @@ export function ChangeChoiceDialog(props: ChangeChoiceDialogProps) {
   const nameOf = useListsName(props.pack);
   const description = useDescription(props);
   const name = nameOf(props.lists);
+  const isFilling = props.lists.every(({ isGap }) => isGap);
 
   return (
     <ChoiceDialogFrame
-      title={t`Change ${name}`}
+      title={isFilling ? t`Choose ${name}` : t`Change ${name}`}
       description={description}
       size={DialogSize.Large}
       onClose={props.onClose}

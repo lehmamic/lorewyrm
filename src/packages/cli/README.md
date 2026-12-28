@@ -17,13 +17,18 @@ npx lorewyrm --help
 | `lorewyrm plugin release <folder…>` | Tests and writes the character snapshots of the version in `manifest.json`. Uploads nothing |
 | `lorewyrm plugin dev [folder] [--target local] [--inspect]` | Builds and tests again after every change. With `--target local` it also uploads each green build to the local server, with `--inspect` it writes the report of `inspect` |
 | `lorewyrm plugin preview [folder] [options]` | Shows the [character sheet and the workflows](#preview-the-character-sheet-and-the-workflows) of the plugin in the browser, plays them with a script or writes pictures |
-| `lorewyrm pack validate <folder>` | Checks `pack.json` and `images/` against the schema and the import rules |
+| `lorewyrm pack validate <folder> [--plugin <folder>]` | Checks `pack.json` and `images/` against the schema and the import rules |
 | `lorewyrm pack check-options <folder> --plugin <folder>` | Runs the npm script `check-options` of the plugin with the pack |
 | `lorewyrm inspect <folder\|zip> [options]` | Writes an HTML report of what a plugin or a pack contains and what is missing |
 | `lorewyrm upload <folder\|zip> [--target local\|production] [--dry-run]` | Checks a plugin or a pack and uploads it. `local` is the default target, a dry run writes nothing |
 
 `plugin build` and `pack validate` warn on stderr about entries without a description and about entries without a `summary`, the short text of
 popovers, lists and print. Warnings do not change the exit code.
+
+`plugin build` also warns about an entry type of the plugin's entries, `compendium/` included, that
+[`entryTypes`](https://github.com/lehmamic/lorewyrm/blob/main/src/packages/plugin-api/README.md#names-and-icons-of-entry-types)
+does not name, and about a name or plural that lacks a language of the manifest. A content pack alone cannot know these names, so
+`pack validate` checks them only with `--plugin <folder>`, the source or the built folder of the plugin of its system.
 
 A failed command prints the reason and ends with exit code 1. So does a dry run of a plugin whose [trial migration](#trial-migration) failed.
 
@@ -107,7 +112,7 @@ see "Brina Tallow"
 | `select "<entry>"` | Takes a card of the step, such as a class. A selected card is changed first |
 | `choose "<choice>" "<option>"…` | Ends with exactly these options or entries picked. `"More equipment"` is a choice too. Without an option every box is cleared |
 | `confirm "<choice>" "<option>"` | Says yes to the question of this option, for the next line of the choice. A question without it is a failure |
-| `assign "<choice>" "<value>"=<n>…` | Hands out numbers, or sets the values of point buy |
+| `assign "<choice>" "<value>"=<n>…` | Hands out numbers, or sets the values of point buy. Picks the distribution that fits |
 | `dice "<choice>" <n>…` | Rolls the dice of the choice with these results, one for every roll |
 | `type "<field>" "<text>"` | Fills a field |
 | `click "<name>"` | Clicks anything else, such as a tab of the sheet or `"Clear the selection"` |
@@ -117,9 +122,16 @@ see "Brina Tallow"
 | `locale en\|de` | Changes the language of the page. The names of the following lines are the ones of that language |
 
 `choose`, `confirm`, `assign`, `dice` and `locked` take `from "<entry>"` after the name of the choice, when two choices have the same name. It
-is the entry under the heading of the choice, `From …`: `choose "Cantrips" from "Magic Initiate" "Light"`.
+is the entry under the heading of the choice, `From …`, or in an equipment step the heading it stands under: `choose "Cantrips" from "Magic Initiate" "Light"`.
 `select`, `choose` and `locked` open a collapsed list and the options that are not available yet by themselves. `choose`, `assign`,
 `dice`, `locked` and `gone` open the closed rows of a step, `see`, `type` and `click` do so only when they miss something.
+Choices with the same `list` are one field: it has the name of the first one, and `from` takes any entry that the field counts
+(`Choose 3: 2 from …`), also with the option that opened the choice, such as `from "Calling: Seer"` or `from "Calling"`.
+
+A bonus that is handed out on the tiles of the scores, such as the one of a background, is written like any other: `assign "Ability scores"
+from "Sage" "Strength"=2` presses the button on the tile, and `locked` reads it there. When equal numbers go out at once, one question asks
+for all their values, and a `confirm` for one of them answers it. Hand out the base numbers first: a new number that would push a value past
+its maximum takes its bonus back. A suggestion is taken over with its button: `click "Use suggestion for Fighter"`.
 
 A workflow of the kind `create` starts in the app with the name of the character, the step `app.name`. It is no step of the plugin, and
 `goto app.name` and `--step app.name` open it.

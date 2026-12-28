@@ -283,7 +283,7 @@ public sealed class ContentPackRetirementTests : IAsyncLifetime
             .Handle(new ImportContentPackCommand(pack.ToJsonString(), SampleContentPack.Load(Sample).Images), Token);
 
     private async Task<IReadOnlyList<ContentPackResponse>> List() =>
-        await new ListContentPacksQueryHandler(_context.ContentPacks, _context.RuleSystems, _context.Policy)
+        await new ListContentPacksQueryHandler(_context.ContentPacks, _context.ContentPackRetirements, _context.Policy)
             .Handle(new ListContentPacksQuery("en"), Token);
 
     private async Task<ContentPackRetirementResponse?> Preview(string id = Sample) =>

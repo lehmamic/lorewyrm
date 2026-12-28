@@ -23,6 +23,15 @@ export const LootName = styled.span`
   overflow-wrap: anywhere;
 `;
 
+export const LootCarriers = styled.div`
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+`;
+
 export const LootRollResult = styled.strong`
   min-width: var(--space-8);
   font-size: var(--font-size-lg);

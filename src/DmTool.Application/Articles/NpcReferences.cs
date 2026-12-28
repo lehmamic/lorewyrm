@@ -17,8 +17,14 @@ public sealed class NpcReferences(
     EntryReplacementCatalog replacements)
 {
     internal async Task<NpcDetails> ResolveAsync(
-        Campaign campaign, Article article, NpcDetailsData data, CancellationToken cancellationToken) =>
-        new(
+        Campaign campaign, Article article, NpcDetailsData data, CancellationToken cancellationToken)
+    {
+        if (data.Loot?.Any(item => item.Carriers is not (null or 0)) is true)
+        {
+            throw new InvalidInputException("The loot of an NPC has no carriers. Leave carriers out.");
+        }
+
+        return new(
             data.Appearance,
             data.Background,
             data.Motivation,
@@ -28,6 +34,7 @@ public sealed class NpcReferences(
             await ResolveStatblockAsync(campaign, article, data.Statblock, cancellationToken),
             await loot.ResolveAsync(
                 campaign, article.Npc?.Loot.Value ?? [], data.Loot ?? [], (NpcDetails.LootMaxCount, "An NPC"), cancellationToken));
+    }
 
     internal async Task<NpcStatblock?> ResolveStatblockAsync(
         Campaign campaign, Article article, NpcStatblockData? sent, CancellationToken cancellationToken)

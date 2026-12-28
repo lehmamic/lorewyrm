@@ -12,6 +12,7 @@ import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
 import { ChoiceExplanation } from '../choices/choice-field.styled';
 import { useMeasuredState } from '../measured-state';
+import { MissingBonusNotice } from '../missing-bonus-notice';
 import { OfferState } from '../offer-state';
 import { OptionPicker } from '../option-picker';
 import { optionView } from '../option-view';
@@ -28,7 +29,7 @@ import { SelectedEntry } from './selected-entry';
 import type { StepProps } from './step-props';
 
 export function SelectEntryStep(props: StepProps) {
-  const { step, label, state, options, pack, pluginId, sheet, dispatch, openStep } = props;
+  const { steps, step, label, state, options, pack, pluginId, sheet, dispatch, openStep } = props;
   const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();
@@ -61,7 +62,8 @@ export function SelectEntryStep(props: StepProps) {
   );
   const unlisted = offer?.owned?.filter(({ id }) => !items.some((item) => item.id === id)) ?? [];
 
-  const { rows, entryElsewhere } = useStepRows(props, options.choices ?? [], selected ?? null);
+  const choices = options.choices ?? [];
+  const { rows, entryElsewhere } = useStepRows(props, choices, selected ?? null);
   const [isChanging, setIsChanging] = useState(false);
   const pickerRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -138,7 +140,19 @@ export function SelectEntryStep(props: StepProps) {
           )}
         </PickerFrame>
       )}
-      {!isChanging && <ChoiceRows {...props} rows={rows} />}
+      {!isChanging && (
+        <>
+          <MissingBonusNotice
+            steps={steps}
+            current={step}
+            choices={choices}
+            character={character}
+            pack={pack}
+            openStep={openStep}
+          />
+          <ChoiceRows {...props} rows={rows} />
+        </>
+      )}
     </>
   );
 }

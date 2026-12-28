@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using DmTool.Application.Characters;
 
 namespace DmTool.Application.RulePlugins;
@@ -35,6 +36,25 @@ internal static class ChoiceChanges
 
         return Of(choice).Any(change => !advances.Contains(change.At));
     }
+
+    // A gap is a required pick without any answer. Answers the picks it needs at least, null for every other choice.
+    public static int? GapMinimum(JsonElement choice, JsonNode? made)
+    {
+        if (choice.GetProperty("type").GetString() != "pick"
+            || (choice.TryGetProperty("optional", out var optional) && optional.GetBoolean())
+            || PickCount(made) > 0)
+        {
+            return null;
+        }
+
+        var count = choice.GetProperty("count");
+        var minimum = count.ValueKind == JsonValueKind.Number ? count.GetInt32() : count.GetProperty("min").GetInt32();
+
+        return minimum > 0 ? minimum : null;
+    }
+
+    public static int PickCount(JsonNode? selection) =>
+        ((selection?["options"] ?? selection?["entries"]) as JsonArray)?.Count ?? 0;
 
     public static IEnumerable<string> Conflicts(JsonElement data)
     {

@@ -53,6 +53,7 @@ export { DicePool, type DicePoolDieData, type DicePoolProps } from './components
 export { EmptyState, type EmptyStateProps } from './components/data-display/empty-state';
 export { HintMark, type HintMarkProps } from './components/data-display/hint-mark';
 export { HitPointBar, type HitPointBarProps } from './components/data-display/hit-point-bar';
+export { HitPointMeter, type HitPointMeterProps } from './components/data-display/hit-point-meter';
 export {
   defaultMarkdownUrlTransform,
   isExternalHref,

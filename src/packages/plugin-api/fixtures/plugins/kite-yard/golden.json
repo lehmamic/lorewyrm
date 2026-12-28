@@ -1,0 +1,665 @@
+[
+  {
+    "name": "the upbringing adds to the values",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "kite-yard",
+      "values": {},
+      "choices": {
+        "create#method": {
+          "options": ["set"]
+        },
+        "create#set": {
+          "assign": {
+            "brawn": 11,
+            "grit": 10,
+            "deft": 9,
+            "heart": 8,
+            "wits": 7,
+            "flair": 6
+          }
+        },
+        "kite-yard:origin:cliff#gift": {
+          "assign": {
+            "brawn": 2,
+            "grit": 1
+          }
+        }
+      },
+      "entries": [
+        {
+          "id": "kite-yard:calling:rigger"
+        },
+        {
+          "id": "kite-yard:origin:cliff"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "brawn": 13,
+        "deft": 9,
+        "grit": 11,
+        "wits": 7,
+        "heart": 8,
+        "flair": 6,
+        "brawnModifier": 2,
+        "deftModifier": 0,
+        "gritModifier": 1,
+        "witsModifier": -1,
+        "heartModifier": 0,
+        "flairModifier": -1
+      }
+    }
+  },
+  {
+    "name": "a check adds the modifier",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": {
+      "roll": {
+        "id": "lift",
+        "type": "check",
+        "stat": "brawn",
+        "difficulty": 9
+      },
+      "character": {
+        "systemId": "kite-yard",
+        "values": {
+          "brawnModifier": 2
+        },
+        "choices": {
+          "create#method": {
+            "options": ["set"]
+          },
+          "create#set": {
+            "assign": {
+              "brawn": 11,
+              "grit": 10,
+              "deft": 9,
+              "heart": 8,
+              "wits": 7,
+              "flair": 6
+            }
+          },
+          "kite-yard:origin:cliff#gift": {
+            "assign": {
+              "brawn": 2,
+              "grit": 1
+            }
+          }
+        },
+        "entries": [
+          {
+            "id": "kite-yard:calling:rigger"
+          },
+          {
+            "id": "kite-yard:origin:cliff"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "type": "check",
+      "total": 8,
+      "dice": [
+        {
+          "sides": 6,
+          "value": 2,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 4,
+          "kept": true
+        }
+      ],
+      "outcome": "failure"
+    }
+  },
+  {
+    "name": "suggests the numbers and the upbringing of the calling",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "values",
+      "character": {
+        "systemId": "kite-yard",
+        "values": {},
+        "choices": {
+          "create#method": {
+            "options": ["set"]
+          },
+          "create#set": {
+            "assign": {
+              "brawn": 11,
+              "grit": 10,
+              "deft": 9,
+              "heart": 8,
+              "wits": 7,
+              "flair": 6
+            }
+          },
+          "kite-yard:origin:cliff#gift": {
+            "assign": {
+              "brawn": 2,
+              "grit": 1
+            }
+          }
+        },
+        "entries": [
+          {
+            "id": "kite-yard:calling:rigger"
+          },
+          {
+            "id": "kite-yard:origin:cliff"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "create#method",
+          "choice": {
+            "id": "method",
+            "type": "pick",
+            "label": {
+              "en": "Method",
+              "de": "Methode"
+            },
+            "count": 1,
+            "options": [
+              {
+                "id": "set",
+                "label": {
+                  "en": "Fixed numbers",
+                  "de": "Feste Zahlen"
+                },
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "set",
+                      "type": "assign",
+                      "mode": "set",
+                      "label": {
+                        "en": "Fixed numbers",
+                        "de": "Feste Zahlen"
+                      },
+                      "targets": ["brawn", "deft", "grit", "wits", "heart", "flair"],
+                      "patterns": [[11, 10, 9, 8, 7, 6]]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "points",
+                "label": {
+                  "en": "Points",
+                  "de": "Punkte"
+                },
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "points",
+                      "type": "budget",
+                      "label": {
+                        "en": "Points",
+                        "de": "Punkte"
+                      },
+                      "budget": 18,
+                      "items": [
+                        {
+                          "target": "brawn",
+                          "min": 6,
+                          "costs": [0, 1, 2, 3, 4, 6, 8]
+                        },
+                        {
+                          "target": "deft",
+                          "min": 6,
+                          "costs": [0, 1, 2, 3, 4, 6, 8]
+                        },
+                        {
+                          "target": "grit",
+                          "min": 6,
+                          "costs": [0, 1, 2, 3, 4, 6, 8]
+                        },
+                        {
+                          "target": "wits",
+                          "min": 6,
+                          "costs": [0, 1, 2, 3, 4, 6, 8]
+                        },
+                        {
+                          "target": "heart",
+                          "min": 6,
+                          "costs": [0, 1, 2, 3, 4, 6, 8]
+                        },
+                        {
+                          "target": "flair",
+                          "min": 6,
+                          "costs": [0, 1, 2, 3, 4, 6, 8]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "dice",
+                "label": {
+                  "en": "Dice",
+                  "de": "Würfel"
+                },
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "dice",
+                      "type": "roll",
+                      "label": {
+                        "en": "Dice",
+                        "de": "Würfel"
+                      },
+                      "dice": "2d6",
+                      "targets": ["brawn", "deft", "grit", "wits", "heart", "flair"],
+                      "arrange": "free"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "create#set",
+          "choice": {
+            "id": "set",
+            "type": "assign",
+            "mode": "set",
+            "label": {
+              "en": "Fixed numbers",
+              "de": "Feste Zahlen"
+            },
+            "targets": ["brawn", "deft", "grit", "wits", "heart", "flair"],
+            "patterns": [[11, 10, 9, 8, 7, 6]]
+          }
+        },
+        {
+          "key": "kite-yard:origin:cliff#gift",
+          "choice": {
+            "id": "gift",
+            "type": "assign",
+            "label": {
+              "en": "Upbringing",
+              "de": "Erziehung"
+            },
+            "description": {
+              "en": "What your home taught you.",
+              "de": "Was dich dein Zuhause gelehrt hat."
+            },
+            "targets": ["brawn", "deft", "grit"],
+            "patterns": [
+              [2, 1],
+              [1, 1, 1]
+            ]
+          }
+        }
+      ],
+      "states": {
+        "create#set": {
+          "suggestion": {
+            "selection": {
+              "assign": {
+                "brawn": 11,
+                "grit": 10,
+                "deft": 9,
+                "heart": 8,
+                "wits": 7,
+                "flair": 6
+              }
+            },
+            "from": "kite-yard:calling:rigger"
+          },
+          "options": {
+            "brawn": {
+              "recommended": true
+            },
+            "grit": {
+              "recommended": true
+            }
+          }
+        },
+        "create#points": {
+          "suggestion": {
+            "selection": {
+              "spend": {
+                "brawn": 6,
+                "grit": 4,
+                "deft": 4,
+                "heart": 4
+              }
+            },
+            "from": "kite-yard:calling:rigger"
+          },
+          "options": {
+            "brawn": {
+              "recommended": true
+            },
+            "grit": {
+              "recommended": true
+            }
+          }
+        },
+        "create#dice": {
+          "options": {
+            "brawn": {
+              "recommended": true
+            },
+            "grit": {
+              "recommended": true
+            }
+          }
+        },
+        "kite-yard:origin:cliff#gift": {
+          "suggestion": {
+            "selection": {
+              "assign": {
+                "grit": 2,
+                "brawn": 1
+              }
+            },
+            "from": "kite-yard:calling:rigger"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "refuses a value above the maximum",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "values",
+      "character": {
+        "systemId": "kite-yard",
+        "values": {},
+        "choices": {
+          "create#method": {
+            "options": ["set"]
+          },
+          "create#set": {
+            "assign": {
+              "brawn": 11,
+              "grit": 10,
+              "deft": 9,
+              "heart": 8,
+              "wits": 7,
+              "flair": 6
+            }
+          },
+          "kite-yard:origin:cliff#gift": {
+            "assign": {
+              "brawn": 2,
+              "grit": 1
+            }
+          }
+        },
+        "entries": [
+          {
+            "id": "kite-yard:calling:rigger"
+          },
+          {
+            "id": "kite-yard:origin:cliff"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "code": "above-maximum",
+        "choice": "create#set",
+        "message": "No value goes above 12."
+      }
+    ]
+  },
+  {
+    "name": "suggests nothing to a drifter",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "values",
+      "character": {
+        "systemId": "kite-yard",
+        "values": {},
+        "choices": {
+          "create#method": {
+            "options": ["set"]
+          },
+          "create#set": {
+            "assign": {
+              "brawn": 11,
+              "grit": 10,
+              "deft": 9,
+              "heart": 8,
+              "wits": 7,
+              "flair": 6
+            }
+          },
+          "kite-yard:origin:cliff#gift": {
+            "assign": {
+              "brawn": 2,
+              "grit": 1
+            }
+          }
+        },
+        "entries": [
+          {
+            "id": "kite-yard:calling:drifter"
+          },
+          {
+            "id": "kite-yard:origin:cliff"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "create#method",
+          "choice": {
+            "id": "method",
+            "type": "pick",
+            "label": {
+              "en": "Method",
+              "de": "Methode"
+            },
+            "count": 1,
+            "options": [
+              {
+                "id": "set",
+                "label": {
+                  "en": "Fixed numbers",
+                  "de": "Feste Zahlen"
+                },
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "set",
+                      "type": "assign",
+                      "mode": "set",
+                      "label": {
+                        "en": "Fixed numbers",
+                        "de": "Feste Zahlen"
+                      },
+                      "targets": ["brawn", "deft", "grit", "wits", "heart", "flair"],
+                      "patterns": [[11, 10, 9, 8, 7, 6]]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "points",
+                "label": {
+                  "en": "Points",
+                  "de": "Punkte"
+                },
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "points",
+                      "type": "budget",
+                      "label": {
+                        "en": "Points",
+                        "de": "Punkte"
+                      },
+                      "budget": 18,
+                      "items": [
+                        {
+                          "target": "brawn",
+                          "min": 6,
+                          "costs": [0, 1, 2, 3, 4, 6, 8]
+                        },
+                        {
+                          "target": "deft",
+                          "min": 6,
+                          "costs": [0, 1, 2, 3, 4, 6, 8]
+                        },
+                        {
+                          "target": "grit",
+                          "min": 6,
+                          "costs": [0, 1, 2, 3, 4, 6, 8]
+                        },
+                        {
+                          "target": "wits",
+                          "min": 6,
+                          "costs": [0, 1, 2, 3, 4, 6, 8]
+                        },
+                        {
+                          "target": "heart",
+                          "min": 6,
+                          "costs": [0, 1, 2, 3, 4, 6, 8]
+                        },
+                        {
+                          "target": "flair",
+                          "min": 6,
+                          "costs": [0, 1, 2, 3, 4, 6, 8]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "dice",
+                "label": {
+                  "en": "Dice",
+                  "de": "Würfel"
+                },
+                "grants": [
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "dice",
+                      "type": "roll",
+                      "label": {
+                        "en": "Dice",
+                        "de": "Würfel"
+                      },
+                      "dice": "2d6",
+                      "targets": ["brawn", "deft", "grit", "wits", "heart", "flair"],
+                      "arrange": "free"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "create#set",
+          "choice": {
+            "id": "set",
+            "type": "assign",
+            "mode": "set",
+            "label": {
+              "en": "Fixed numbers",
+              "de": "Feste Zahlen"
+            },
+            "targets": ["brawn", "deft", "grit", "wits", "heart", "flair"],
+            "patterns": [[11, 10, 9, 8, 7, 6]]
+          }
+        },
+        {
+          "key": "kite-yard:origin:cliff#gift",
+          "choice": {
+            "id": "gift",
+            "type": "assign",
+            "label": {
+              "en": "Upbringing",
+              "de": "Erziehung"
+            },
+            "description": {
+              "en": "What your home taught you.",
+              "de": "Was dich dein Zuhause gelehrt hat."
+            },
+            "targets": ["brawn", "deft", "grit"],
+            "patterns": [
+              [2, 1],
+              [1, 1, 1]
+            ]
+          }
+        }
+      ],
+      "states": {}
+    }
+  },
+  {
+    "name": "describes no rolls",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "kite-yard",
+        "values": {},
+        "choices": {
+          "create#method": {
+            "options": ["set"]
+          },
+          "create#set": {
+            "assign": {
+              "brawn": 11,
+              "grit": 10,
+              "deft": 9,
+              "heart": 8,
+              "wits": 7,
+              "flair": 6
+            }
+          },
+          "kite-yard:origin:cliff#gift": {
+            "assign": {
+              "brawn": 2,
+              "grit": 1
+            }
+          }
+        },
+        "entries": [
+          {
+            "id": "kite-yard:calling:rigger"
+          },
+          {
+            "id": "kite-yard:origin:cliff"
+          }
+        ]
+      }
+    },
+    "expected": []
+  }
+]

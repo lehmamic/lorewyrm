@@ -863,6 +863,39 @@ describe('Changing the choices of a feature', () => {
     expect(shown.getByRole('checkbox', { name: /Fire call/ })).not.toHaveAttribute('aria-disabled', 'true');
   });
 
+  it('keeps a gap of a list apart from the change after a rest', async () => {
+    const choices = { ...learned.choices };
+    delete choices[spareKey];
+    const { user, changes } = setUp({
+      character: { state: JSON.stringify({ ...learned, choices }) },
+      validateStep: () => Promise.resolve([]),
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Breather' }));
+    await user.click(await screen.findByRole('button', { name: 'Change Bell calls' }));
+    const change = await dialog('Bell calls');
+    expect(await change.findByText('2 of 2 chosen')).toBeInTheDocument();
+    await user.click(change.getByRole('checkbox', { name: /Fire call/ }));
+    await user.click(change.getByRole('checkbox', { name: /Rest call/ }));
+    await user.click(change.getByRole('button', { name: save }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    const toast = (await screen.findAllByText('Bell calls changed')).at(-1)!.closest('li')!;
+    await user.click(await findUndoButton(toast));
+
+    const notice = await screen.findByRole('status', { name: 'Something is still to choose' });
+    await user.click(within(notice).getByRole('button', { name: 'Choose Spare call' }));
+    const fill = within(await screen.findByRole('dialog', { name: 'Choose Spare call' }));
+    await user.click(await fill.findByRole('radio', { name: /Child call/ }));
+    await user.click(fill.getByRole('button', { name: save }));
+
+    expect(await screen.findByText('Spare call chosen')).toBeInTheDocument();
+    expect(changes()).toEqual([
+      { key: 'cinder-watch:calling:warden#calls', selection: { options: ['water', 'rest'] } },
+      { key: 'cinder-watch:calling:warden#calls', selection: { options: ['fire', 'water'] } },
+      { key: spareKey, selection: { options: ['child'] } },
+    ]);
+  });
+
   it('opens the follow-up of a newly picked option and removes the one of the former', async () => {
     const { user, shown, changes } = await open('Oath');
 

@@ -42,6 +42,7 @@ const goblin: Fighter = {
   initiativeDice: null,
   maximumHitPoints: 7,
   damage: 0,
+  temporaryHitPoints: 0,
   conditions: [{ entryId: 'demo:condition:dizzy', level: 1 }],
   isOut: false,
 };
@@ -58,6 +59,7 @@ function Row({ onChange, fighter = goblin }: { onChange: (fighter: Fighter) => v
       reference={null}
       round={1}
       rules={{
+        hasInventory: false,
         initiative: null,
         conditions: {
           status: OfferStatus.Ready,

@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { type ChoiceOption, countRange, type OptionGroup } from '@lorewyrm/plugin-api';
+import { countRange, type OptionGroup } from '@lorewyrm/plugin-api';
 
 import { partsText, textParts } from '../../links/text-part';
 import { useMeasures } from '../../measures/use-measures';
@@ -11,12 +11,13 @@ import { useRuleEntryImage } from '../../rule-engine/rule-entries/use-rule-entry
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
-import { nestedChoiceKeys } from '../nested-choice-keys';
+import { isShownBelow } from '../fixed-owned';
 import { OfferState } from '../offer-state';
 import { grantedIds, optionContents } from '../option-contents';
 import { OptionPicker } from '../option-picker';
 import { optionView } from '../option-view';
 import { OwnedList } from '../owned-list';
+import { pickAction } from '../pick-action';
 import { rollOf } from '../roll-of';
 import { useKeptPicks } from '../step-inputs';
 import type { OptionData } from '../step-option';
@@ -25,14 +26,6 @@ import { useArrangedOptions, withSectionGroups } from '../use-arranged-options';
 import type { ChoiceProps } from './choice-props';
 import { fixedOptionText } from './fixed-option-text';
 
-function budgetTargets(options: readonly ChoiceOption[]): string[] {
-  return options
-    .flatMap(({ grants = [] }) => grants)
-    .flatMap((grant) =>
-      grant.type === 'choice' && grant.choice.type === 'budget' ? grant.choice.items.map(({ target }) => target) : [],
-    );
-}
-
 type Offer = {
   options: OptionData[];
   groups: ReadonlyMap<string, OptionGroup>;
@@ -40,7 +33,7 @@ type Offer = {
   retry: () => void;
 };
 
-function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked: readonly string[]): Offer {
+function useOffer({ choice, pack, pluginId, sheet, packages }: ChoiceProps<'pick'>, picked: readonly string[]): Offer {
   const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();
@@ -58,12 +51,18 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
   if (choice.options) {
     const options = choice.options.map((option) => {
       const label = option.label ? measures.text(localize(option.label)) : option.id;
-      const contents = optionContents(option, find, localize);
+      const contents = optionContents(option, { pack, find, localize });
       const isNamedByContents = partsText(contents) === label;
       const [entry, ...others] = contents.filter((part) => part.kind === 'entry');
       const entryId = isNamedByContents && others.length === 0 ? entry?.entryId : undefined;
       const own = fixedOptionText(option, entryId ? find(entryId) : undefined, localize, measures.text);
       const isExplained = isNamedByContents ? others.length > 0 : contents.length > 0;
+      const goods = packages?.contents(option);
+      if (goods) {
+        // The contents stand on the card, the own text of the plugin moves behind "more".
+        const more = own.more ?? (own.short ? { text: own.short } : undefined);
+        return { id: option.id, label, description: partsText(goods) === label ? undefined : goods, more, entryId };
+      }
       return {
         id: option.id,
         label,
@@ -97,8 +96,9 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
 }
 
 export function PickChoice(props: ChoiceProps<'pick'>) {
-  const { choice, choiceKey, label, selection, state, owned, pack, sheet, newPicks, startsOpen, dispatch } = props;
-  const { memberKeys = [choiceKey] } = props;
+  const { choice, choiceKey, label, selection, state, owned, shownBelow, pack, sheet, newPicks, startsOpen, dispatch } =
+    props;
+  const { memberKeys = [choiceKey], packages } = props;
   const picked = (choice.options ? selection?.options : selection?.entries) ?? [];
   const { options, groups, status, retry } = useOffer(props, picked);
   const keptOf = useKeptPicks();
@@ -124,19 +124,16 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
     groups,
   );
 
-  const select = (ids: string[]) =>
-    dispatch({
-      type: 'choose',
-      key: choiceKey,
-      selection: ids.length === 0 ? null : choice.options ? { options: ids } : { entries: ids },
-      drops: nestedChoiceKeys(choiceKey, choice.options ?? [], ids),
-      resets: budgetTargets((choice.options ?? []).filter(({ id }) => ids.includes(id) && !picked.includes(id))),
-    });
+  const select = (ids: string[]) => dispatch(pickAction(choiceKey, choice, picked, ids));
 
   return (
     <>
       {status !== OfferStatus.Loading && (
-        <OwnedList owned={owned.filter(({ id }) => !listed.some((o) => o.id === id))} pack={pack} sheet={sheet} />
+        <OwnedList
+          owned={owned.filter((one) => !isShownBelow(one, shownBelow) && !listed.some(({ id }) => id === one.id))}
+          pack={pack}
+          sheet={sheet}
+        />
       )}
       <OfferState status={status} isEmpty={listed.length === 0} onRetry={retry}>
         <OptionPicker
@@ -147,6 +144,8 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
           pack={pack}
           optional={choice.optional}
           startsOpen={startsOpen}
+          extra={packages && (({ id }) => packages.nested(id))}
+          isWide={packages && (({ id }) => Boolean(packages.nested(id)))}
           onChange={select}
         />
       </OfferState>

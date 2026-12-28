@@ -232,7 +232,12 @@
       ]
     },
     { "id": "lantern-guild:path:seer", "type": "path", "name": { "en": "Seer", "de": "Seherschaft" } },
-    { "id": "lantern-guild:calling:lampwright", "type": "calling", "name": { "en": "Lampwright", "de": "Lampenbau" } },
+    {
+      "id": "lantern-guild:calling:lampwright",
+      "type": "calling",
+      "name": { "en": "Lampwright", "de": "Lampenbau" },
+      "grants": [{ "type": "entry", "entry": "lantern-guild:craft:wick-trimming" }]
+    },
     {
       "id": "lantern-guild:calling:night-captain",
       "type": "calling",
@@ -368,6 +373,29 @@
     "header": { "core": ["round"] },
     "sections": [
       {
+        "id": "known",
+        "label": { "en": "Guild lore", "de": "Gildenwissen" },
+        "area": "preview",
+        "layout": "list",
+        "fields": [
+          {
+            "id": "crafts",
+            "widget": "entries",
+            "bind": "entries.craft",
+            "label": { "en": "Crafts", "de": "Handwerke" },
+            "hideEmpty": true
+          },
+          {
+            "id": "oaths",
+            "widget": "entries",
+            "bind": "entries.training",
+            "label": { "en": "Oaths", "de": "Eide" },
+            "from": { "tags": ["oath"] },
+            "hideEmpty": true
+          }
+        ]
+      },
+      {
         "id": "round",
         "label": { "en": "Night round", "de": "Nachtrunde" },
         "layout": "grid",
@@ -484,6 +512,7 @@
     {
       "id": "create",
       "kind": "create",
+      "preview": ["known", "training"],
       "label": { "en": "Join the guild", "de": "Der Gilde beitreten" },
       "steps": [
         {
@@ -511,6 +540,7 @@
     {
       "id": "level-up",
       "kind": "advance",
+      "preview": ["known", "training"],
       "label": { "en": "Level up", "de": "Stufenaufstieg" },
       "when": { "not": { "value": "level", "min": 2 } },
       "steps": [
@@ -527,6 +557,7 @@
     {
       "id": "change",
       "kind": "custom",
+      "preview": ["known", "training"],
       "label": { "en": "Change choices", "de": "Wahlen ändern" },
       "steps": [
         {

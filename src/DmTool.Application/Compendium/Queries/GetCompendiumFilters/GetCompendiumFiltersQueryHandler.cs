@@ -25,26 +25,21 @@ public sealed class GetCompendiumFiltersQueryHandler(
         var counts = await compendium.CountAsync(systemId, access, query.Type, cancellationToken);
         var labels = await facetCatalog.LoadAsync([systemId], query.Locale, cancellationToken);
 
-        CompendiumFiltersResponse Response(IReadOnlyList<CompendiumFacetResponse> facets) => new(
-            [
-                .. counts.Types.OrderBy(type => type.Key, StringComparer.Ordinal)
-                    .Select(type => new CompendiumTypeResponse(type.Key, type.Value)),
-            ],
-            facets);
-
-        if (query.Type is not { } type)
-        {
-            return Response([]);
-        }
-
-        var targets = await EntryTargets.LoadAsync(
-            lookup, labels.EntryValues(systemId, type, counts.Facets.Keys), access, query.Locale, cancellationToken);
         var campaign = query.CampaignId is { } campaignId
             ? await campaigns.LoadLiveAsync(campaignId, cancellationToken)
             : null;
         var plugin = await plugins.ResolveAsync(systemId, campaign, cancellationToken);
+        var types = EntryTypeDefinitions.Of(plugin).Describe(counts.Types);
 
-        return Response(labels.Filters(
+        if (query.Type is not { } type)
+        {
+            return new CompendiumFiltersResponse(types, []);
+        }
+
+        var targets = await EntryTargets.LoadAsync(
+            lookup, labels.EntryValues(systemId, type, counts.Facets.Keys), access, query.Locale, cancellationToken);
+
+        return new CompendiumFiltersResponse(types, labels.Filters(
             systemId, type, counts.Facets, targets, EntryViewRelations.Of(plugin).For(type).FirstOrDefault()?.Facet));
     }
 }

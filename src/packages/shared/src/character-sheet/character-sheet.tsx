@@ -52,8 +52,10 @@ import { SheetFeaturesProvider } from './features/sheet-features-context';
 import { useSheetLists } from './features/use-sheet-lists';
 import { CharacterSheetHead } from './header/character-sheet-head';
 import { InventoryViewProvider } from './inventory-view-context';
+import { MissingChoices } from './missing-choices';
 import { type NoteCommand, NoteCommands } from './note-commands';
 import { NotesEditingProvider } from './notes-context';
+import { packOfSheet } from './preview-sections';
 import { RestActions } from './rest-actions';
 import { sheetColumnsWidth } from './sheet-columns-width';
 import { type ShownDetails, shownFields, usedEntries } from './sheet-content';
@@ -101,7 +103,7 @@ function entriesOfValues(pack: PluginPack, data: CharacterSheetData | null): str
 }
 
 export function CharacterSheet({
-  pack,
+  pack: wholePack,
   pluginId,
   character,
   stored,
@@ -124,6 +126,7 @@ export function CharacterSheet({
   onShowSection,
 }: CharacterSheetProps) {
   const { t } = useLingui();
+  const pack = useMemo(() => packOfSheet(wholePack), [wholePack]);
   const [ownTab, setOwnTab] = useState<string | null>(null);
   const [ownFilter, setOwnFilter] = useState<string | null>(null);
   const filterState = useMemo(
@@ -360,6 +363,7 @@ export function CharacterSheet({
                           data={data}
                         />
                       )}
+                      {!isPrinting && <MissingChoices pack={pack} />}
                       {data.hasFailed && (
                         <Alert
                           tone={Tone.Warning}

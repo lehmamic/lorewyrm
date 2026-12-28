@@ -99,6 +99,8 @@ type Query {
     onlyUnlocked: Boolean! = false
     "For the character of someone else: in a campaign only the unlocked books, without one also the books assigned to the viewer. Without it administrators get every book outside a campaign. onlyUnlocked wins over it."
     onlyAssigned: Boolean! = false
+    "Leaves out the entries that their rule plugin or content pack marks as unlisted. A search, facet or tag filter shows them nevertheless."
+    hideUnlisted: Boolean! = false
   ): CompendiumEntriesConnection
     @listSize(
       assumedSize: 200
@@ -146,6 +148,16 @@ type Query {
   contentPacks(locale: String! = "en"): [ContentPack!]! @cost(weight: "10")
   "What retiring a content pack takes away. Null for a pack that cannot be retired. Only for administrators."
   contentPackRetirement(id: ID!): ContentPackRetirement @cost(weight: "10")
+  "The removed entries, removed layers and retired packs with the number of objects that use them. Only for administrators."
+  removedCompendium(locale: String! = "en"): RemovedCompendium!
+    @cost(weight: "10")
+  "The objects that use a removed entry (entryId), a removed layer (entryId and packId) or a retired pack (packId). Null when it is not removed. Only for administrators."
+  compendiumReferences(
+    entryId: String
+    "The id in the manifest of the pack."
+    packId: String
+    locale: String! = "en"
+  ): CompendiumReferences @cost(weight: "10")
   encounter(id: ID!): Encounter @cost(weight: "10")
   myInvitations: [Invitation!]! @cost(weight: "10")
   invitation(token: String!): Invitation @cost(weight: "10")
@@ -281,7 +293,7 @@ type Mutation {
   "Changes play values with a JSON merge patch (RFC 7386)."
   changeCharacterPlay(input: ChangeCharacterPlayInput!): ChangeCharacterPlayPayload!
     @cost(weight: "10")
-  "Changes one choice of a finished character that its rule plugin marks as changeable at a rest, checked as at its creation."
+  "Changes one choice of a finished character that is changeable at a rest, or fills in a required pick without an answer."
   changeCharacterChoice(input: ChangeCharacterChoiceInput!): ChangeCharacterChoicePayload!
     @cost(weight: "10")
   "Changes several choices of a finished character at once, checked as at its creation. All are stored or none."
@@ -418,6 +430,9 @@ type Mutation {
   endSessionFight(input: EndSessionFightInput!): EndSessionFightPayload!
     @cost(weight: "10")
   reopenSessionFight(input: ReopenSessionFightInput!): ReopenSessionFightPayload!
+    @cost(weight: "10")
+  "Keeps rolls and check marks of loot in a running or ended fight. Marks that are not sent stay."
+  markSessionFightLoot(input: MarkSessionFightLootInput!): MarkSessionFightLootPayload!
     @cost(weight: "10")
   restoreSession(input: RestoreSessionInput!): RestoreSessionPayload!
     @cost(weight: "10")
@@ -1099,6 +1114,8 @@ type CompendiumEntry {
   ): [ResolvedRoll!]! @cost(weight: "10")
   "How to show the data of the entry (JSON, EntryView of the plugin API), from the rule plugin of the campaign the entry was read in, else from the latest plugin of the system. Null for a locked entry and for a type without a view."
   view: String
+  "What the rule plugin calls the type of the entry (JSON, EntryTypeDefinition of the plugin API), from the rule plugin of the campaign the entry was read in, else from the latest plugin of the system. Also for a locked entry. Null when the plugin does not name the type."
+  typeDefinition: String
   "The theme for showing the entry (JSON, Theme of the plugin API), from the rule plugin of the campaign the entry was read in, else from the latest plugin of the system. Null for a locked entry and for a plugin without a theme."
   theme: String
 }
@@ -1140,9 +1157,42 @@ type CompendiumLinkTarget {
   listForms: [String!]!
 }
 
+type CompendiumReference {
+  "The global id of the object."
+  targetId: ID!
+  place: CompendiumReferencePlace!
+  kind: MigrationSubjectKind!
+  name: String
+  campaignId: ID
+  campaignName: String
+  worldId: ID
+  worldName: String
+  category: ArticleCategory
+  "The session of a session log."
+  sessionId: ID
+  "Whether the object or its campaign or world is deleted. It can still be restored."
+  isDeleted: Boolean!
+  "Whether the viewer may open the object."
+  canOpen: Boolean!
+  "Which of the entries asked for the object uses."
+  entries: [ReferencedEntry!]!
+}
+
+type CompendiumReferences {
+  name: String!
+  entryId: String
+  packId: String
+  removedAt: DateTime!
+  references: [CompendiumReference!]!
+}
+
 type CompendiumType {
   type: String!
   count: Int!
+  "The count without the entries that compendiumEntries leaves out with hideUnlisted."
+  listedCount: Int!
+  "What the rule plugin calls the type (JSON, EntryTypeDefinition of the plugin API). Null when the plugin does not name it."
+  typeDefinition: String
 }
 
 type CompleteCharacterWorkflowPayload {
@@ -1177,6 +1227,8 @@ type ContentPack {
   isFromPlugin: Boolean!
   "Null while the pack is active."
   retiredAt: DateTime
+  "The entries of the pack per type, in the order the latest plugin of the system gives."
+  types: [CompendiumType!]!
 }
 
 type ContentPackRetirement {
@@ -1402,6 +1454,7 @@ type Fighter {
   initiativeDice: String
   maximumHitPoints: Int
   damage: Int!
+  temporaryHitPoints: Int!
   conditions: [FighterCondition!]!
   isOut: Boolean!
   "The compendium entry the fighter comes from."
@@ -1491,11 +1544,32 @@ type LockedOption {
 type LootItem {
   entryId: String
   text: String
+  "How many of an encounter row have it. Null is each of them."
+  carriers: Int
+}
+
+"What happened to one loot item of one fighter in this fight."
+type LootMark {
+  fighterId: ID!
+  entryId: String
+  text: String
+  "Which of the equal items of this fighter, counted from 1."
+  number: Int!
+  "One result per dice expression of the text."
+  rolls: [Int!]!
+  isHandedOut: Boolean!
+  "Who got it, if it went to a character."
+  characterId: ID
 }
 
 type MarkNotificationsReadPayload {
   notifications: [Notification!]
   errors: [MarkNotificationsReadError!]
+}
+
+type MarkSessionFightLootPayload {
+  session: Session
+  errors: [MarkSessionFightLootError!]
 }
 
 type MarkSessionPlayedPayload {
@@ -1718,6 +1792,20 @@ type ReadableSection {
   page: Int
 }
 
+"The number of objects that use something, per place. An object counts once per place."
+type ReferenceCounts {
+  characters: Int!
+  statblocks: Int!
+  loot: Int!
+  encounters: Int!
+  markdownLinks: Int!
+}
+
+type ReferencedEntry {
+  entryId: String!
+  name: String!
+}
+
 type RefreshCharacterCalculationPayload {
   character: Character
   errors: [RefreshCharacterCalculationError!]
@@ -1741,6 +1829,24 @@ type RemoveCharacterFromCampaignPayload {
 type RemoveDateProposalPayload {
   session: Session
   errors: [RemoveDateProposalError!]
+}
+
+type RemovedCompendium {
+  entries: [RemovedContent!]!
+  "Removed layers of entries that another pack still brings."
+  layers: [RemovedContent!]!
+  packs: [RemovedContent!]!
+}
+
+type RemovedContent {
+  "Null for a retired pack."
+  entryId: String
+  "The pack of a removed layer or the retired pack."
+  packId: String
+  packIds: [String!]!
+  name: String!
+  removedAt: DateTime!
+  references: ReferenceCounts!
 }
 
 type RemoveWorldContributorPayload {
@@ -2017,6 +2123,9 @@ type SessionFight {
   "The order decides between equal initiatives."
   fighters: [Fighter!]!
   endedAt: DateTime
+  lootMarks: [LootMark!]!
+  "Who was removed from the fight. Their marks of loot stay."
+  removedFighters: [Fighter!]!
 }
 
 type SessionGuestWorld {
@@ -2561,6 +2670,8 @@ union LockCampaignBookError = ValidationError
 
 union MarkNotificationsReadError = ValidationError
 
+union MarkSessionFightLootError = ValidationError
+
 union MarkSessionPlayedError = ValidationError
 
 union OpenDatePollError = ValidationError
@@ -3064,6 +3175,8 @@ input FighterConditionInput {
 
 input FighterInput {
   fighterId: ID!
+  "Left out, the fighter keeps its temporary hit points."
+  temporaryHitPoints: Int
   initiative: Int
   maximumHitPoints: Int
   damage: Int!
@@ -3118,12 +3231,35 @@ input LockCampaignBookInput {
 }
 
 input LootItemInput {
+  "How many of an encounter row have it, 0 for each of them. Null keeps what is saved for this item. Not for NPCs."
+  carriers: Int
   entryId: String
   text: String
 }
 
+"One loot item of one fighter. Without rolls and not handed out, the mark is removed."
+input LootMarkInput {
+  fighterId: ID!
+  "Pass this or text, as the loot of the encounter has it."
+  entryId: String
+  "Which of the equal items of this fighter, counted from 1."
+  number: Int!
+  "One result per dice expression of the text."
+  rolls: [Int!]
+  "Who got it. Only for a handed out item."
+  characterId: ID
+  text: String
+  isHandedOut: Boolean!
+}
+
 input MarkNotificationsReadInput {
   ids: [ID!]
+}
+
+input MarkSessionFightLootInput {
+  id: ID!
+  encounterId: ID!
+  marks: [LootMarkInput!]!
 }
 
 input MarkSessionPlayedInput {
@@ -3635,6 +3771,14 @@ enum CharacterStatus {
 enum CombatantSide {
   ENEMY
   ALLY
+}
+
+enum CompendiumReferencePlace {
+  CHARACTER
+  STATBLOCK
+  LOOT
+  ENCOUNTER
+  MARKDOWN_LINK
 }
 
 enum DateVote {

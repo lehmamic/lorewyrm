@@ -1,3 +1,5 @@
+import type { EntryTypeDefinition } from '@lorewyrm/plugin-api';
+
 import { isCampaignNpc } from '../articles/article-category';
 import type { EntryRef } from './entry-ref';
 import { LinkKind } from './link-kind';
@@ -8,6 +10,7 @@ export type LinkTarget = EntryRef & {
   wordForms?: readonly string[];
   listForms?: readonly string[];
   category: string | null;
+  typeDefinition?: EntryTypeDefinition | null;
   isCampaignArticle: boolean;
   replacedIds?: readonly string[];
 };

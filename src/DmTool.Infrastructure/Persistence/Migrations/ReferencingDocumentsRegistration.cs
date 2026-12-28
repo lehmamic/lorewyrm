@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
@@ -30,6 +31,7 @@ internal static class ReferencingDocumentsRegistration
             CharacterDocument.CollectionName,
             document => document.Id,
             id => id.Value,
+            document => document.ToCharacter(),
             (repository, id, cancellationToken) => repository.FindByIdAsync(CharacterId.From(id), cancellationToken),
             (repository, document, cancellationToken) => repository.UpdateAsync(document, cancellationToken));
 
@@ -38,6 +40,7 @@ internal static class ReferencingDocumentsRegistration
             StatblockDocument.CollectionName,
             document => document.Id,
             id => id.Value,
+            document => document.ToStatblock(),
             (repository, id, cancellationToken) => repository.FindByIdAsync(StatblockId.From(id), cancellationToken),
             (repository, document, cancellationToken) => repository.UpdateAsync(document, cancellationToken));
 
@@ -46,6 +49,7 @@ internal static class ReferencingDocumentsRegistration
             ArticleDocument.CollectionName,
             document => document.Id,
             id => id.Value,
+            document => document.ToArticle(),
             (repository, id, cancellationToken) => repository.FindByIdAsync(ArticleId.From(id), cancellationToken),
             (repository, document, cancellationToken) => repository.UpdateAsync(document, cancellationToken));
 
@@ -54,6 +58,7 @@ internal static class ReferencingDocumentsRegistration
             EncounterDocument.CollectionName,
             document => document.Id,
             id => id.Value,
+            document => document.ToEncounter(),
             (repository, id, cancellationToken) => repository.FindByIdAsync(EncounterId.From(id), cancellationToken),
             (repository, document, cancellationToken) => repository.UpdateAsync(document, cancellationToken));
 
@@ -62,6 +67,7 @@ internal static class ReferencingDocumentsRegistration
             SessionDocument.CollectionName,
             document => document.Id,
             id => id.Value,
+            document => document.ToSession(),
             (repository, id, cancellationToken) => repository.FindByIdAsync(SessionId.From(id), cancellationToken),
             (repository, document, cancellationToken) => repository.UpdateAsync(document, cancellationToken));
 
@@ -70,6 +76,7 @@ internal static class ReferencingDocumentsRegistration
             SessionLogDocument.CollectionName,
             document => document.Id,
             id => id.Value,
+            document => document.ToSessionLog(),
             (repository, id, cancellationToken) => repository.FindByIdAsync(SessionLogId.From(id), cancellationToken),
             (repository, document, cancellationToken) => repository.UpdateAsync(document, cancellationToken));
 
@@ -78,6 +85,7 @@ internal static class ReferencingDocumentsRegistration
             WorldDocument.CollectionName,
             document => document.Id,
             id => id.Value,
+            document => document.ToWorld([]),
             (repository, id, cancellationToken) => repository.FindByIdAsync(WorldId.From(id), cancellationToken),
             (repository, document, cancellationToken) => repository.UpdateAsync(document, cancellationToken));
 
@@ -86,6 +94,7 @@ internal static class ReferencingDocumentsRegistration
             CampaignDocument.CollectionName,
             document => document.Id,
             id => id.Value,
+            document => document.ToCampaign(),
             (repository, id, cancellationToken) => repository.FindByIdAsync(CampaignId.From(id), cancellationToken),
             (repository, document, cancellationToken) => repository.UpdateAsync(document, cancellationToken));
     }
@@ -96,6 +105,7 @@ internal static class ReferencingDocumentsRegistration
         string collectionName,
         Expression<Func<TDocument, TId>> idOfDocument,
         Func<TId, Guid> valueOf,
+        Func<TDocument, TAggregate> toAggregate,
         Func<TRepository, Guid, CancellationToken, Task<TAggregate?>> find,
         Func<TRepository, TAggregate, CancellationToken, Task> update)
         where TAggregate : class, IReferencesEntries
@@ -104,6 +114,7 @@ internal static class ReferencingDocumentsRegistration
         {
             var repository = provider.GetRequiredService<TRepository>();
             var documents = provider.GetRequiredService<IMongoDatabase>().GetCollection<TDocument>(collectionName);
+            var readId = idOfDocument.Compile();
 
             return new MongoReferencingDocuments<TAggregate>(
                 kind,
@@ -114,7 +125,24 @@ internal static class ReferencingDocumentsRegistration
                             .ToListAsync(cancellationToken))
                         .Select(valueOf),
                 ],
+                cancellationToken => ReadAllAsync(documents, document => new ReferencingDocument(
+                    valueOf(readId(document)), toAggregate(document)), cancellationToken),
                 (id, cancellationToken) => find(repository, id, cancellationToken),
                 (document, cancellationToken) => update(repository, document, cancellationToken));
         });
+
+    private static async IAsyncEnumerable<ReferencingDocument> ReadAllAsync<TDocument>(
+        IMongoCollection<TDocument> documents,
+        Func<TDocument, ReferencingDocument> read,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        using var cursor = await documents.Find(FilterDefinition<TDocument>.Empty).ToCursorAsync(cancellationToken);
+        while (await cursor.MoveNextAsync(cancellationToken))
+        {
+            foreach (var document in cursor.Current)
+            {
+                yield return read(document);
+            }
+        }
+    }
 }

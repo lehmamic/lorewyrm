@@ -125,9 +125,11 @@ export function verifyPluginMigrations(
           .filter(({ when }) => !when || meetsPrerequisite(when, character))
           .map((step) => ({ workflow: workflow.id, step: step.id })),
       );
+    // Why: the server checks a finished character with what it has, so that a plugin can spare a gap.
+    const kept = { choices: character.choices, entries: character.entries.map(({ id }) => id) };
     return steps.flatMap(({ workflow, step }) =>
       problemsOf(() => {
-        const issues = call('validateStep', { workflow, step, character }) as StepIssue[];
+        const issues = call('validateStep', { workflow, step, character, kept }) as StepIssue[];
         requireSchema('StepIssues', issues, 'the result');
         return issues.map(({ code, choice, message }) => `${code}${choice ? ` at ${choice}` : ''} (${message})`);
       }).map((problem) => `validateStep ${workflow}/${step}: ${problem}`),

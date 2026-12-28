@@ -214,6 +214,24 @@ describe('describeFunctions', () => {
     expect(sections.map(({ headerPlace }) => headerPlace).filter(Boolean)).toEqual(['layout', 'identity']);
   });
 
+  it('says which section shows only beside the steps of a workflow', async () => {
+    const plugin = copyOfMausritter();
+    let beside = '';
+    editJson<{ sheet: { sections: { id: string; area?: string; tab?: string; label: { en: string } }[] } }>(
+      join(plugin, 'pack.json'),
+      ({ sheet }) => {
+        const section = sheet.sections.find(({ tab }) => tab === undefined)!;
+        section.area = 'preview';
+        beside = section.label.en;
+      },
+    );
+
+    const { tabs } = describeFunctions((await readPackage(plugin, { withCode: true })).plugin!);
+    const placesOf = tabs.filter(({ sections }) => sections.some(({ label }) => label === beside));
+
+    expect(placesOf.map(({ label }) => label)).toEqual(['Only beside the steps of a workflow']);
+  });
+
   it('says where a failed case differs', async () => {
     const plugin = copyOfMausritter();
     editJson<{ expected?: unknown }[]>(join(plugin, 'golden.json'), (cases) => {

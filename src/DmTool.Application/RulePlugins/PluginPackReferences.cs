@@ -65,6 +65,7 @@ internal static partial class PluginPackReferences
             .Select(group => $"facet '{group.Key}' is declared twice"));
         CheckEntryFacets(pack, errors);
         CheckRelations(pack, errors);
+        CheckEntryTypes(pack, errors);
 
         CheckEntryViews(pack, errors);
         CheckDeclarations(pack, errors);
@@ -73,6 +74,7 @@ internal static partial class PluginPackReferences
         CheckFeatures(pack, declared, errors);
         CheckLists(declared, errors);
         CheckDetails(pack, errors);
+        CheckPreviewSections(pack, errors);
         CheckAliases(pack, errors);
         CheckItemStates(pack, values, errors);
         CheckNoteGroups(pack, errors);
@@ -99,6 +101,51 @@ internal static partial class PluginPackReferences
             .Concat(header.TryGetProperty("layout", out var layout) ? LayoutSections(layout) : [])
             .Concat(inArea)
             .ToHashSet(StringComparer.Ordinal);
+    }
+
+    private static void CheckPreviewSections(JsonElement pack, List<string> errors)
+    {
+        if (!pack.TryGetProperty("sheet", out var sheet))
+        {
+            return;
+        }
+
+        var previewed = Items(pack, "workflows")
+            .SelectMany(workflow => Items(workflow, "preview").Select(preview => preview.GetString()!))
+            .ToHashSet(StringComparer.Ordinal);
+        var inHeader = HeaderSections(sheet);
+        foreach (var section in Items(sheet, "sections").Where(section => Text(section, "area") == "preview"))
+        {
+            var id = Id(section);
+            var what = $"sheet section '{id}' has the area preview";
+            if (Text(section, "tab") is not null)
+            {
+                errors.Add($"{what} and cannot be on a tab");
+            }
+
+            if (inHeader.Contains(id))
+            {
+                errors.Add($"{what} and cannot be in the sheet header");
+            }
+
+            if (!previewed.Contains(id))
+            {
+                errors.Add($"{what}, so name it in the preview of a workflow");
+            }
+
+            foreach (var field in Items(section, "fields"))
+            {
+                if (Text(field, "widget") is "notes" or "aliases")
+                {
+                    errors.Add($"{what} and cannot have field '{Id(field)}' of the widget {Text(field, "widget")}");
+                }
+
+                if (IsTable(field))
+                {
+                    errors.Add($"{what} and cannot have field '{Id(field)}' with table");
+                }
+            }
+        }
     }
 
     private static void CheckDetails(JsonElement pack, List<string> errors)
@@ -141,6 +188,12 @@ internal static partial class PluginPackReferences
         if (!hasSheet || SectionOf(Items(sheet, "sections"), section) is not { } named)
         {
             errors.Add($"{what} names the unknown section '{section}', name a section of the sheet");
+            return;
+        }
+
+        if (Text(named, "area") == "preview")
+        {
+            errors.Add($"{what} is in the section '{section}', which is not on the sheet: name a section of the sheet");
             return;
         }
 
@@ -190,6 +243,9 @@ internal static partial class PluginPackReferences
         }
     }
 
+    private static bool IsTable(JsonElement field) =>
+        field.TryGetProperty("table", out var table) && table.ValueKind == JsonValueKind.True;
+
     private static void CheckTables(JsonElement pack, List<string> errors)
     {
         if (!pack.TryGetProperty("sheet", out var sheet))
@@ -203,13 +259,13 @@ internal static partial class PluginPackReferences
             foreach (var field in Items(section, "fields"))
             {
                 var what = $"field '{Id(field)}' of sheet section '{Id(section)}'";
-                var isTable = field.TryGetProperty("table", out var table) && table.ValueKind == JsonValueKind.True;
-                if (field.TryGetProperty("roleLabels", out _) && !isTable)
+                var isPreview = Text(section, "area") == "preview";
+                if (field.TryGetProperty("roleLabels", out _) && !IsTable(field) && !isPreview)
                 {
-                    errors.Add($"{what} has roleLabels, which needs table");
+                    errors.Add($"{what} has roleLabels, which needs table or a section of the area preview");
                 }
 
-                if (!isTable)
+                if (!IsTable(field) || isPreview)
                 {
                     continue;
                 }
@@ -367,6 +423,17 @@ internal static partial class PluginPackReferences
         errors.AddRange(Items(declaring, "facets")
             .Where(facet => facet.TryGetProperty("values", out _) && facet.TryGetProperty("entryType", out _))
             .Select(facet => $"facet '{Text(facet, "type")}.{Text(facet, "key")}' has values and entryType, use only one"));
+
+    private static void CheckEntryTypes(JsonElement pack, List<string> errors)
+    {
+        var types = Items(pack, "entryTypes");
+        errors.AddRange(Duplicates(types.Select(type => Text(type, "type")!))
+            .Select(type => $"entry type '{type}' is declared twice"));
+        errors.AddRange(types
+            .Where(type => type.TryGetProperty("icon", out var icon)
+                           && Text(icon, "path") is { } path && !IconPath.IsValid(path))
+            .Select(type => $"entry type '{Text(type, "type")}' has an icon that is no valid SVG path data"));
+    }
 
     private static void CheckRelations(JsonElement pack, List<string> errors)
     {

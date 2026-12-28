@@ -53,6 +53,17 @@ export function pageParameter(): UrlParameter<number> {
   };
 }
 
+export function shownParameter(name: string, step: number): UrlParameter<number> {
+  return {
+    read: (params) => {
+      const text = params.get(name) ?? '';
+      const shown = /^\d{1,6}$/.test(text) ? Number(text) : step;
+      return Math.max(shown, step);
+    },
+    write: (params, shown) => setOrDelete(params, name, shown > step ? String(shown) : null),
+  };
+}
+
 export function facetsParameter(prefix: string): UrlParameter<Facets> {
   const namesIn = (params: URLSearchParams) => [...new Set(params.keys())].filter((name) => name.startsWith(prefix));
 

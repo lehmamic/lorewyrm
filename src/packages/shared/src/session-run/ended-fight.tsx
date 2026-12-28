@@ -1,11 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
-import { Flag } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
-import { Button, EmptyState } from '@lorewyrm/design-system';
+import { Button, Heading, HeadingSize, Text, TextColor } from '@lorewyrm/design-system';
 
 import { useErrorToast } from '../feedback/use-error-toast';
-import { FightActions } from './fight.styled';
+import { FightActions, FightBar } from './fight.styled';
+import { EndedStatus } from './fight-loot.styled';
 import { useReopenSessionFightMutation } from './use-reopen-session-fight-mutation';
 
 type EndedFightProps = {
@@ -13,9 +13,10 @@ type EndedFightProps = {
   encounterId: string;
   round: number;
   renderLineUp: (onCancel: () => void) => ReactNode;
+  children: ReactNode;
 };
 
-export function EndedFight({ sessionId, encounterId, round, renderLineUp }: EndedFightProps) {
+export function EndedFight({ sessionId, encounterId, round, renderLineUp, children }: EndedFightProps) {
   const { t } = useLingui();
   const showError = useErrorToast();
   const { execute, isProcessing } = useReopenSessionFightMutation();
@@ -37,11 +38,16 @@ export function EndedFight({ sessionId, encounterId, round, renderLineUp }: Ende
   }
 
   return (
-    <EmptyState
-      icon={<Flag />}
-      title={t`This fight has ended`}
-      description={t`It ended in round ${round}. Reopen it to go on, or start again with fresh values.`}
-      action={
+    <>
+      <FightBar>
+        <EndedStatus>
+          <Heading level={2} size={HeadingSize.Medium}>
+            {t`This fight has ended`}
+          </Heading>
+          <Text color={TextColor.Secondary}>
+            {t`It ended in round ${round}. Reopen it to go on, or start again with fresh values and unmarked loot.`}
+          </Text>
+        </EndedStatus>
         <FightActions>
           <Button
             disabled={isProcessing}
@@ -60,7 +66,8 @@ export function EndedFight({ sessionId, encounterId, round, renderLineUp }: Ende
             {t`Start again`}
           </Button>
         </FightActions>
-      }
-    />
+      </FightBar>
+      {children}
+    </>
   );
 }

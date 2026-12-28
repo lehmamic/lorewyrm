@@ -29,6 +29,23 @@ export function selectionOfPicks(choice: PickDefinition, picks: readonly string[
   return choice.options ? { options: [...picks] } : { entries: [...picks] };
 }
 
+const ownerOf = (key: string) => key.slice(0, key.lastIndexOf('#'));
+
+// Labels of other entries are left out, the sum of sources names those entries.
+function joinedLabel(members: readonly PickMember[]): PickDefinition['label'] {
+  const [first] = members;
+  const labels = members.flatMap(({ key, choice }) =>
+    choice.label && ownerOf(key) === ownerOf(first!.key) ? [choice.label] : [],
+  );
+  const distinct = labels.filter(({ en }, index) => labels.findIndex((label) => label.en === en) === index);
+  return distinct.length < 2
+    ? first!.choice.label
+    : {
+        en: distinct.map(({ en }) => en).join(', '),
+        de: distinct.map(({ en, de }) => de ?? en).join(', '),
+      };
+}
+
 export function joinedPick(members: readonly PickMember[]): PickDefinition {
   const [first, ...others] = members.map(({ choice }) => choice);
   if (others.length === 0) {
@@ -37,6 +54,7 @@ export function joinedPick(members: readonly PickMember[]): PickDefinition {
   const ranges = members.map(({ choice }) => countRange(choice.count));
   return {
     ...first!,
+    label: joinedLabel(members),
     optional: members.every(({ choice }) => choice.optional),
     count: { min: sum(ranges.map(({ min }) => min)), max: sum(ranges.map(({ max }) => max)) },
   };
@@ -67,6 +85,40 @@ export function splitPicks(
   return places.map(({ key, choice, picks }) => ({
     key,
     selection: picks.length === 0 ? null : selectionOfPicks(choice, picks),
+  }));
+}
+
+export type Choose = {
+  type: 'choose';
+  key: string;
+  selection: ChoiceSelection | null;
+  values?: Record<string, number | null>;
+  drops?: readonly string[];
+  resets?: readonly string[];
+};
+
+export function splitChoose(
+  action: Choose,
+  members: readonly PickMember[],
+  current: Choices,
+  former: Choices,
+): Choose[] {
+  const split = splitPicks(members, current, former, picksOf(action.selection ?? undefined));
+  const nestedKeys = (isOpen: (optionId: string, index: number) => boolean) =>
+    members.flatMap(({ key, choice }, index) =>
+      nestedChoiceKeys(
+        key,
+        (choice.options ?? []).filter(({ id }) => isOpen(id, index)),
+        [],
+      ),
+    );
+  const kept = nestedKeys((id, index) => picksOf(split[index]!.selection ?? undefined).includes(id));
+  const drops = nestedKeys(() => true).filter((key) => !kept.includes(key));
+  return split.map(({ key, selection }, index) => ({
+    type: 'choose',
+    key,
+    selection,
+    ...(index === 0 && { drops, resets: action.resets }),
   }));
 }
 
@@ -116,7 +168,7 @@ export function followUpsOf(
   const formerEntries = new Set(former.traced.map(currentId));
   const found: FollowUp[] = [];
   const openedKeys = ({ key, choice }: OfferedChoice, pick: string) => {
-    const owner = key.slice(0, key.lastIndexOf('#'));
+    const owner = ownerOf(key);
     const nested = (optionOf(choice, pick)?.grants ?? []).flatMap((grant) =>
       grant.type === 'choice' ? [choiceKey(owner, grant.choice.id)] : [],
     );
@@ -160,11 +212,18 @@ export function shownLists(
   return shown.map((one) => ({ ...one, followUps: followUpsOf(one.members, offered, draft, former, seen) }));
 }
 
-export function restoredFollowUps(members: readonly PickMember[], choices: Choices, former: Choices): Choices {
+// Only for what is picked again, an answer that the player cleared stays away.
+export function restoredFollowUps(
+  members: readonly PickMember[],
+  before: Choices,
+  choices: Choices,
+  former: Choices,
+): Choices {
+  const picksBefore = joinedPicks(members, before);
   const formerPicks = joinedPicks(members, former);
   const next = { ...choices };
   for (const { key, choice } of members) {
-    const again = picksOf(choices[key]).filter((id) => formerPicks.includes(id));
+    const again = picksOf(choices[key]).filter((id) => formerPicks.includes(id) && !picksBefore.includes(id));
     const options = again.flatMap((id) => optionOf(choice, id) ?? []);
     for (const nested of nestedChoiceKeys(key, options, [])) {
       const answer = next[nested] ?? former[nested];

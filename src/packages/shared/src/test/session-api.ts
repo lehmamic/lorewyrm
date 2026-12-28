@@ -1,6 +1,7 @@
 import {
   type CampaignFixture,
   type FixtureApiOptions,
+  type LootMarkFixture,
   proposalFixture,
   type SessionFixture,
   sessionFixture,
@@ -64,6 +65,7 @@ export function createSessionMutations(campaign: CampaignFixture, names: Record<
     initiativeDice: null,
     maximumHitPoints: null,
     damage: 0,
+    temporaryHitPoints: 0,
     conditions: [],
     isOut: false,
     ...overrides,
@@ -327,6 +329,8 @@ export function createSessionMutations(campaign: CampaignFixture, names: Record<
                 activeFighterId: null,
                 endedAt: null,
                 fighters: fightersOf(encounterId, (input.selection as SelectionInput | null | undefined) ?? null),
+                removedFighters: [],
+                lootMarks: [],
               },
             ],
           }),
@@ -342,6 +346,7 @@ export function createSessionMutations(campaign: CampaignFixture, names: Record<
               input.combatants as CombatantInput[],
             ),
           ),
+          removedFighters: [...removed.values()],
         });
       }
       case 'changeSessionFight': {
@@ -365,7 +370,22 @@ export function createSessionMutations(campaign: CampaignFixture, names: Record<
         const others = fighters.filter(
           ({ fighterId }) => !isListed(fighterId) && !removedIds.includes(fighterId as string),
         );
-        return withFight(session, encounterId, { round, activeFighterId, fighters: [...forget(listed), ...others] });
+        return withFight(session, encounterId, {
+          round,
+          activeFighterId,
+          fighters: [...forget(listed), ...others],
+          removedFighters: [...removed.values()],
+        });
+      }
+      case 'markSessionFightLoot': {
+        const { lootMarks } = session.run!.fights.find((fight) => fight.encounterId === input.encounterId)!;
+        const sent = (input.marks as LootMarkFixture[]).map((mark) => ({ ...mark, __typename: 'LootMark' as const }));
+        const keyOf = ({ fighterId, entryId, text, number }: LootMarkFixture) =>
+          JSON.stringify([fighterId, entryId, text, number]);
+        const kept = new Map([...lootMarks, ...sent].map((mark) => [keyOf(mark), mark]));
+        return withFight(session, input.encounterId, {
+          lootMarks: [...kept.values()].filter(({ rolls, isHandedOut }) => rolls.length > 0 || isHandedOut),
+        });
       }
       case 'endSessionFight':
         return withFight(session, input.encounterId, { endedAt: '2026-12-01T21:00:00Z' });

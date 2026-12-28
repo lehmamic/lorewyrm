@@ -1,6 +1,7 @@
-import { Trans } from '@lingui/react/macro';
-import { useId } from 'react';
+import { Trans, useLingui } from '@lingui/react/macro';
+import { type ReactNode, useId } from 'react';
 
+import { VisuallyHidden } from '@lorewyrm/design-system';
 import type {
   CharacterDraft,
   Choice,
@@ -17,19 +18,21 @@ import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
-import { fixedOwned } from '../fixed-owned';
+import { fixedOwned, isShownBelow } from '../fixed-owned';
 import { useMeasuredState } from '../measured-state';
 import { originOfChoice } from '../origin-of-choice';
 import { OwnedList } from '../owned-list';
+import { takenBack } from '../score-parts';
 import { AssignChoice } from './assign-choice';
 import { BudgetChoice } from './budget-choice';
 import { ChoiceError, ChoiceExplanation, ChoiceHint, ChoiceLegend, ChoiceRoot } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
 import { PickChoice } from './pick-choice';
 import { RollChoice } from './roll-choice';
+import { SuggestionButtons } from './suggestion-buttons';
 import { TableChoice } from './table-choice';
 
-type ChoiceFieldProps = {
+export type ChoiceFieldProps = {
   open: OpenChoice;
   state?: ChoiceState;
   error: string | undefined;
@@ -41,8 +44,12 @@ type ChoiceFieldProps = {
   newPicks?: ChoiceProps<'pick'>['newPicks'];
   memberKeys?: ChoiceProps<'pick'>['memberKeys'];
   startsOpen?: boolean;
+  packages?: ChoiceProps<'pick'>['packages'];
+  shownBelow?: ChoiceProps<'pick'>['shownBelow'];
+  bonuses?: ChoiceProps<'pick'>['bonuses'];
   // The title above the field, what it already says is not shown twice.
   title?: string;
+  origins?: ReactNode;
   dispatch: ChoiceProps<'pick'>['dispatch'];
 };
 
@@ -67,10 +74,16 @@ export function ChoiceField({
   error,
   character,
   selection = character.choices[key],
+  bonuses = [],
+  newPicks,
+  dispatch: save,
   title,
+  origins,
   ...props
 }: ChoiceFieldProps) {
   const localize = useLocalize();
+  const { t } = useLingui();
+  const optionalId = useId();
   const measures = useMeasures();
   const find = useFindEntry(props.pack);
   const findAddition = useFindAddition();
@@ -82,18 +95,34 @@ export function ChoiceField({
   const label = choice.label ? localize(choice.label) : choice.id;
   const explanation = state?.description ?? (choice.description && measures.text(localize(choice.description)));
   const owned = state?.owned ?? fixedOwned(choice, character, find, localize, (id) => findAddition(id)?.origin);
-  const describedBy = [explanation && explanationId, error && errorId].filter(Boolean).join(' ');
+  const dispatch: typeof save = (action) => {
+    const context = { character, pack: props.pack, bonuses };
+    [action, ...takenBack(action, { key, choice }, context)].forEach(save);
+  };
+  const describedBy = [choice.optional && optionalId, explanation && explanationId, error && errorId]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <ChoiceRoot aria-describedby={describedBy || undefined}>
       <ChoiceLegend $isHidden={label === title}>{label}</ChoiceLegend>
-      {owner && origin && origin !== label && (
-        <ChoiceHint $isHidden={origin === title}>
-          <Trans>
-            From <EntryName entryId={owner.id}>{origin}</EntryName>
-          </Trans>
-        </ChoiceHint>
-      )}
+      {origins ??
+        (owner &&
+          origin &&
+          origin !== label &&
+          (origin === title ? (
+            // A paragraph, because the flows of the plugin preview read the source from it.
+            <VisuallyHidden asChild>
+              <p>{t`From ${origin}`}</p>
+            </VisuallyHidden>
+          ) : (
+            <ChoiceHint>
+              <Trans>
+                From <EntryName entryId={owner.id}>{origin}</EntryName>
+              </Trans>
+            </ChoiceHint>
+          )))}
+      {choice.optional && <ChoiceHint id={optionalId}>{t`Optional`}</ChoiceHint>}
       {explanation && (
         <ChoiceExplanation id={explanationId}>
           <PluginText self={owner?.id}>{explanation}</PluginText>
@@ -101,9 +130,23 @@ export function ChoiceField({
       )}
       {error && <ChoiceError id={errorId}>{error}</ChoiceError>}
       {choice.type !== 'pick' && choice.type !== 'table' && (
-        <OwnedList owned={owned} pack={props.pack} sheet={props.sheet} />
+        <OwnedList
+          owned={owned.filter((one) => !isShownBelow(one, props.shownBelow))}
+          pack={props.pack}
+          sheet={props.sheet}
+        />
       )}
+      <SuggestionButtons
+        items={[
+          { key, choice, state, selection, newPicks },
+          ...bonuses.map((bonus) => ({ ...bonus, selection: character.choices[bonus.key] })),
+        ]}
+        character={character}
+        pack={props.pack}
+        dispatch={dispatch}
+      />
       <ChoiceInput
+        bonuses={bonuses}
         choiceKey={key}
         choice={choice}
         label={label}
@@ -111,7 +154,9 @@ export function ChoiceField({
         state={state}
         owned={owned}
         character={character}
+        newPicks={newPicks}
         {...props}
+        dispatch={dispatch}
       />
     </ChoiceRoot>
   );

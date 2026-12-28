@@ -59,6 +59,7 @@ see h2 "Kin"
 click radio /^Pitfolk/
 click button "Next"
 see h2 "About you"
+click radio "Ebb"
 click button "Next"
 see h2 "Review"
 settle

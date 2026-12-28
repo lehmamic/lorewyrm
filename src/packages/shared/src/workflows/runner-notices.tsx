@@ -14,6 +14,7 @@ type RunnerNoticesProps = {
   problemRef: Ref<HTMLDivElement>;
   openPoints: readonly OpenPoint[] | null;
   openPointsRef: Ref<HTMLDivElement>;
+  isAllChosen: boolean;
   stepIssues: readonly StepIssue[];
   refusal: unknown;
   hasNarrowingFailed: boolean;
@@ -21,6 +22,7 @@ type RunnerNoticesProps = {
 
 export function RunnerNotices(props: RunnerNoticesProps) {
   const { problem, problemRef, openPoints, openPointsRef, stepIssues, refusal, hasNarrowingFailed } = props;
+  const { isAllChosen } = props;
   const { t } = useLingui();
   const messageOf = useErrorMessage();
 
@@ -48,6 +50,7 @@ export function RunnerNotices(props: RunnerNoticesProps) {
           </Alert>
         )
       )}
+      {isAllChosen && <Alert tone={Tone.Success} role="status" title={t`Everything is chosen`} />}
       {refusal != null && (
         <Alert
           tone={Tone.Danger}

@@ -39,7 +39,7 @@ function opens(choice: Choice, id: string): boolean {
   );
 }
 
-function featureOf(open: OfferedChoice, offered: readonly OfferedChoice[], find: FindEntry): string | null {
+export function featureOf(open: OfferedChoice, offered: readonly OfferedChoice[], find: FindEntry): string | null {
   if (open.choice.feature) {
     return find(open.choice.feature)?.id ?? open.choice.feature;
   }

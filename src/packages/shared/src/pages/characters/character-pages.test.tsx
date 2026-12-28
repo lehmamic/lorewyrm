@@ -555,7 +555,7 @@ describe('CharacterWorkflowPage', () => {
     const { user } = setUp(workflow, characters);
     expect(await screen.findByRole('heading', { level: 2, name: 'Origin: Background' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Class/ }));
-    expect(await screen.findByRole('radio', { name: /Wizard/ })).toBeChecked();
+    expect(await screen.findByRole('region', { name: 'Wizard' })).toBeInTheDocument();
   });
 
   it('saves the last input when the page is left', async () => {
@@ -593,7 +593,7 @@ describe('CharacterWorkflowPage', () => {
 
     await user.click(await screen.findByRole('radio', { name: /Wizard/ }));
     expect(await screen.findByText(/^Could not save/, undefined, { timeout: autosaveDelay * 4 })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /Wizard/ })).toBeChecked();
+    expect(screen.getByRole('region', { name: 'Wizard' })).toBeInTheDocument();
 
     fail.clear();
     await user.click(screen.getByRole('button', { name: 'Next' }));
@@ -606,17 +606,19 @@ describe('CharacterWorkflowPage', () => {
 
     expect(await screen.findByRole('radio', { name: 'Wizard' })).toBeInTheDocument();
     expect(screen.queryByText('This step is not complete yet')).not.toBeInTheDocument();
+    // A step further on says how much it asks for, and can be jumped to.
+    expect(await screen.findByRole('button', { name: /Background.*1 open/ })).toBeEnabled();
     await user.click(screen.getByRole('button', { name: 'Next' }));
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Origin: Background' })).toHaveFocus();
-    const passed = await screen.findByRole('button', { name: /Class.*open points/ });
+    const passed = await screen.findByRole('button', { name: /Class.*1 open/ });
     await expectNoAxeViolations(container);
 
     await user.click(passed);
     expect(await screen.findByText('Choose a class.')).toBeInTheDocument();
     await user.click(await screen.findByRole('radio', { name: 'Wizard' }));
     await waitFor(() => expect(screen.queryByText('Choose a class.')).not.toBeInTheDocument());
-    expect(screen.getByRole('button', { name: /Background.*open points/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Background.*1 open/ })).toBeInTheDocument();
   });
 
   it('lists every open point as a link to its step and finishes only without them', async () => {
@@ -661,6 +663,7 @@ describe('CharacterWorkflowPage', () => {
 
     const steps = within(await screen.findByRole('list', { name: 'Steps' }));
     await waitFor(() => expect(steps.queryByText('Spells')).not.toBeInTheDocument());
+    await user.click(await screen.findByRole('button', { name: 'Change Fighter' }));
     await user.click(await screen.findByRole('radio', { name: 'Wizard' }));
     expect(await steps.findByText('Spells')).toBeInTheDocument();
   });
@@ -699,7 +702,8 @@ describe('CharacterWorkflowPage', () => {
     };
     const { user, saves } = setUp(workflow, [characterFixture({ draft: draftAt('class', chosen) })]);
 
-    await user.click(await screen.findByRole('radio', { name: /Wizard/ }));
+    await user.click(await screen.findByRole('button', { name: 'Change Fighter' }));
+    await user.click(screen.getByRole('radio', { name: /Wizard/ }));
     await user.click(screen.getByRole('button', { name: 'Next' }));
 
     await waitFor(() => expect(saves().length).toBeGreaterThan(0));

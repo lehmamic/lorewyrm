@@ -92,6 +92,15 @@ function noteGroupErrors(sections: readonly SheetSection[]): string[] {
   );
 }
 
+function entryTypeErrors({ entryTypes = [] }: PluginPack): string[] {
+  return [
+    ...duplicates(entryTypes.map(({ type }) => type)).map((type) => `entry type '${type}' is declared twice`),
+    ...entryTypes
+      .filter(({ icon }) => icon && 'path' in icon && !isIconPath(icon.path))
+      .map(({ type }) => `entry type '${type}' has an icon that is no valid SVG path data`),
+  ];
+}
+
 export function entryFacetErrors(facets: readonly FacetDefinition[]): string[] {
   return facets
     .filter(({ values, entryType }) => values !== undefined && entryType !== undefined)
@@ -575,7 +584,7 @@ export function packReferenceErrors(pack: PluginPack): string[] {
 
   const facets = (pack.facets ?? []).map(({ type, key }) => `${type}.${key}`);
   errors.push(...duplicates(facets).map((facet) => `facet '${facet}' is declared twice`));
-  errors.push(...entryFacetErrors(pack.facets ?? []), ...relationErrors(pack));
+  errors.push(...entryFacetErrors(pack.facets ?? []), ...relationErrors(pack), ...entryTypeErrors(pack));
 
   const fields = pack.statblock?.fields ?? [];
   requireUnique(

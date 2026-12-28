@@ -69,7 +69,7 @@ export function readTree(nodes: readonly ProtocolNode[]): AxNode {
         value: textOfValue(node.value?.value),
         isChecked: property('checked') === 'true' || property('checked') === true,
         isDisabled: property('disabled') === true,
-        ...(property('expanded') === true && { isExpanded: true }),
+        ...(typeof property('expanded') === 'boolean' && { isExpanded: property('expanded') === true }),
         // A toggle button states it as a tristate.
         ...(String(property('pressed')) === 'true' && { isPressed: true }),
         ...(typeof min === 'number' && { min }),

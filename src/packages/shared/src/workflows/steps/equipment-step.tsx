@@ -11,8 +11,10 @@ import { useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-en
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
+import { withBonuses } from '../bonus-choices';
 import { ChoiceList } from '../choice-list';
 import { ChoiceExplanation } from '../choices/choice-field.styled';
+import { hasScoreCards } from '../choices/score-cards';
 import { useMeasuredState } from '../measured-state';
 import { OfferState } from '../offer-state';
 import { OptionPicker } from '../option-picker';
@@ -33,7 +35,7 @@ export function EquipmentStep({ step, state, options, issues, pack, pluginId, sh
   const headingId = useId();
   const find = useFindEntry(pack);
   const { character } = state;
-  const choices = options.choices ?? [];
+  const choices = withBonuses(options.choices ?? [], (targets) => hasScoreCards(pack, targets));
   const offered = useOfferedEntries(pack, step.entries ?? {});
   const offeredIds = offered.items
     .map(({ entry }) => entry.id)

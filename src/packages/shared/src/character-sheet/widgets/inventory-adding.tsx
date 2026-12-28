@@ -17,7 +17,7 @@ export function AddEquipment({ field, pack, localize, onAdd }: AddEquipmentProps
   const { t } = useLingui();
   const isFrozen = Boolean(useSheetPlay()?.isFrozen);
   const { sections } = useOfferedEntries(pack, isFrozen ? undefined : field.from);
-  const sectionLabel = useSectionLabel();
+  const sectionLabel = useSectionLabel(pack.entryTypes);
   const factsOf = useEntryFactsLine();
   const options = sections.flatMap((section) => {
     const group = sectionLabel(section) ?? undefined;

@@ -312,7 +312,7 @@ export type Prerequisite =
  */
 export type BindPath = string;
 /**
- * An icon of the app by its name, or a shape of the plugin's own as path data. API 1.22.
+ * An icon of the app by its name, or a shape of the plugin's own as path data, for a condition or an entry type. API 1.22.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "Icon".
@@ -649,6 +649,12 @@ export interface PluginPack {
   initiative?: Initiative;
   rarity?: Rarity;
   entryViews?: EntryViews;
+  /**
+   * Names and icons of the entry types, in the order the app shows the types. A type without an item keeps the name and place the app gives it. Since API 1.41.
+   *
+   * @maxItems 100
+   */
+  entryTypes?: EntryTypeDefinition[];
   /**
    * The data values of a type a reader can filter by, in display order. They count for every entry of the system, also for those of content packs.
    *
@@ -2052,6 +2058,21 @@ export interface LocalizedText4 {
   [k: string]: string;
 }
 /**
+ * What the app calls one entry and several entries of a type, and how it marks them. Without an icon the app keeps its own. Since API 1.41.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryTypeDefinition".
+ */
+export interface EntryTypeDefinition {
+  /**
+   * The entry type, such as spell.
+   */
+  type: string;
+  name: ShortText;
+  plural: ShortText;
+  icon?: Icon;
+}
+/**
  * Makes one key of the data of an entry type filterable. Its values are strings, numbers, booleans or lists of strings.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -2703,7 +2724,7 @@ export interface ChoiceState {
  */
 export interface OptionState {
   /**
-   * The app marks the option as important, with the name of suggestion.from. Since API 1.41.
+   * The app marks the option as important, with the name of suggestion.from. Since API 1.42.
    */
   recommended?: boolean;
   description?: string;
@@ -2743,7 +2764,7 @@ export interface OptionLimit {
   sparesKept?: boolean;
 }
 /**
- * A selection the player can take over with one button and change afterwards. Since API 1.41.
+ * A selection the player can take over with one button and change afterwards. Since API 1.42.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "ChoiceSuggestion".

@@ -43,6 +43,8 @@ type OptionPickerProps = {
   pack: PluginPack;
   optional?: boolean;
   startsOpen?: boolean;
+  // The list closes with a pick: the arrow keys must not pick, and it never collapses to the picked one.
+  closesOnPick?: boolean;
   extra?: (option: StepOption) => ReactNode;
   onChange: (ids: string[]) => void;
 };
@@ -97,6 +99,7 @@ export function OptionPicker({
   pack,
   optional = false,
   startsOpen = false,
+  closesOnPick = false,
   extra,
   onChange,
 }: OptionPickerProps) {
@@ -112,7 +115,8 @@ export function OptionPicker({
   const isLong = options.length >= longFrom;
   const chosen = picked.length;
   const isComplete = count !== null && chosen >= Math.max(count.max, 1);
-  const isCollapsible = isLong && isComplete && picked.every((id) => options.some((option) => option.id === id));
+  const isCollapsible =
+    !closesOnPick && isLong && isComplete && picked.every((id) => options.some((option) => option.id === id));
   const isCollapsed = isCollapsible && !isReopened;
   const term = isCollapsed || !isLong ? '' : search.trim().toLowerCase();
   const matches = (option: StepOption) =>
@@ -165,7 +169,14 @@ export function OptionPicker({
     );
     const shared = { ...cardOf(option, isPicked, addedBy(option), pack), footer, isWide: isOpen };
     if (isSingle) {
-      return <ChoiceCard key={option.id} value={option.id} choosesOnFocus={!option.confirm && !isLong} {...shared} />;
+      return (
+        <ChoiceCard
+          key={option.id}
+          value={option.id}
+          choosesOnFocus={!closesOnPick && !option.confirm && !isLong}
+          {...shared}
+        />
+      );
     }
     const isFull = count !== null && chosen >= count.max;
     return (

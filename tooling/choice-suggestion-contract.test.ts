@@ -10,7 +10,7 @@ function optionsWith(state: unknown) {
   return { states: { [key]: state } };
 }
 
-describe('a suggested choice of API 1.41', () => {
+describe('a suggested choice of API 1.42', () => {
   it.each([
     ['numbers with the entry they belong to', { selection: { assign: { might: 15 } }, from: 'demo:class:warden' }],
     ['picks without an entry', { selection: { options: ['climbing'] } }],
@@ -37,7 +37,7 @@ describe('a suggested choice of API 1.41', () => {
         'demo',
         `definePlugin({ deriveStats(character) { return { values: character.values }; }, resolveRoll() { return null; },
           options() { return { states: { '${key}': { options: { might: { description: 'Strong.' } } } } }; } });`,
-        '1.40',
+        '1.41',
       ),
     );
     const character = { systemId: 'demo', values: {}, choices: {}, entries: [] };

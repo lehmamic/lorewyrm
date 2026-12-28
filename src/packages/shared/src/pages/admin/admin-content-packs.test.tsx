@@ -15,6 +15,7 @@ const pack = (overrides: Record<string, unknown> = {}) => ({
   version: '1.0.0',
   sourceNames: ['Sample Handbook'],
   entryCount: 5,
+  types: [] as { __typename: 'CompendiumType'; type: string; count: number; typeDefinition: string | null }[],
   isFromPlugin: false,
   retiredAt: null as string | null,
   ...overrides,
@@ -73,6 +74,28 @@ const openDialog = async (user: ReturnType<typeof userEvent.setup>, name = 'Reti
 const confirmIn = (dialog: HTMLElement) => within(dialog).getByRole('button', { name: 'Retire pack' });
 
 describe('AdminContentPacks', () => {
+  it('counts the entries of a pack per type with the names of the plugin, in the order of the server', async () => {
+    const charm = { type: 'spell', name: { en: 'Charm' }, plural: { en: 'Charms' }, icon: { path: 'M4 4l16 16' } };
+    renderPacks([
+      pack({
+        entryCount: 1202,
+        types: [
+          { __typename: 'CompendiumType', type: 'spell', count: 1200, typeDefinition: JSON.stringify(charm) },
+          { __typename: 'CompendiumType', type: 'weather-sign', count: 2, typeDefinition: null },
+        ],
+      }),
+      pack({ id: 'pack-empty', packId: 'dnd-2024-empty', entryCount: 0 }),
+    ]);
+
+    const row = (await screen.findByText('dnd-2024-core')).closest('tr')!;
+    const counts = within(row).getAllByRole('listitem');
+
+    expect(counts.map((item) => item.textContent)).toEqual(['Charms 1,200', 'Weather sign 2']);
+    expect(counts[0]!.querySelector('svg path[d="M4 4l16 16"]')).not.toBeNull();
+    expect(counts[1]!.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(screen.getByText('dnd-2024-empty').closest('tr')!).queryByRole('list')).not.toBeInTheDocument();
+  });
+
   it('lists the packs with their state and offers nothing for a pack of a plugin', async () => {
     const { container } = renderPacks([
       pack(),

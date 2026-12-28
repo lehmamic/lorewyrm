@@ -76,6 +76,16 @@ describe('the values of the kite yard', () => {
     expect(screen.getByText('Still to hand out: +2')).toBeInTheDocument();
   });
 
+  it('counts the open bonus on the tiles for its step', async () => {
+    const user = await openValues(draft(rigger, cliff), 'Fixed numbers');
+
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(await screen.findByRole('button', { name: /Values.*2 open/ }));
+    await user.click(await screen.findByRole('radio', { name: '+1 / +1 / +1' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByRole('button', { name: /Values.*1 open/ })).toBeInTheDocument();
+  });
+
   it('hands out equal numbers on as many targets at once', async () => {
     const user = await openValues(draft(rigger, cliff), 'Fixed numbers');
 

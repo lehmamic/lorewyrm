@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { CharacterDraft, Choice, Entry, OpenChoice, PluginPack } from '@lorewyrm/plugin-api';
 
 import { handOutNumber, onlyAssign } from './assign-numbers';
-import { bonusesByBase, offersBonus } from './bonus-choices';
+import { askedChoices, bonusesByBase, offersBonus, withBonuses } from './bonus-choices';
 import { valuesForSpend } from './budget';
 import { staysWithin, takenBack } from './score-parts';
 import { suggestionAction, suggestionApplies } from './suggestion';
@@ -122,6 +122,22 @@ describe('bonusesByBase', () => {
     };
 
     expect(bonusesByBase([base, other], () => true).get('create#points')).toEqual([]);
+  });
+});
+
+describe('withBonuses', () => {
+  const base: OpenChoice = { key: 'create#points', choice: budget };
+
+  it('takes a bonus out of the choices and gives it to its base, wherever it stands', () => {
+    const shown = withBonuses([bonus, base], () => true);
+
+    expect(shown).toEqual([{ ...base, bonuses: [bonus] }]);
+    expect(askedChoices(shown).map(({ key }) => key)).toEqual([base.key, bonus.key]);
+  });
+
+  it('keeps a bonus without a base as a choice of its own', () => {
+    expect(withBonuses([bonus], () => true)).toEqual([bonus]);
+    expect(withBonuses([base, bonus], () => false)).toEqual([base, bonus]);
   });
 });
 

@@ -31,6 +31,7 @@ answer /"status": "(imported|unchanged)"/
 ```
 
 - **Calling, then the values without an origin.** The tiles say which step brings the bonus and lead there.
+  Once an origin is chosen, its card leads back to the step that hands its bonus out.
 
 ```steps player
 signin
@@ -44,6 +45,7 @@ fill textbox "What is your character called?" "Kim Kite"
 click button "Next"
 see h2 "Calling"
 click radio "Rigger"
+see region "Rigger"
 click button "Next"
 see h2 "Origin"
 click button "Next"
@@ -53,7 +55,8 @@ see text "A bonus for these values comes with your choice in the step Origin."
 click button "Go to Origin"
 see h2 "Origin"
 click radio "Cliff born"
-click button "Next"
+see region "Cliff born"
+click button /^Step “Values”/
 see h2 "Values"
 ```
 
@@ -61,20 +64,20 @@ see h2 "Values"
   number that would push a value past 12 takes its bonus back. Equal numbers go out at once.
 
 ```steps player
-click in group "Grit" combobox "Grit"
+click in group "Fixed numbers" combobox "Grit"
 click option ="10"
-click in group "Brawn" combobox "Brawn"
+click in group "Fixed numbers" combobox "Brawn"
 click option ="11"
 click button "+2 Grit from Cliff born"
 pressed button "+2 Grit from Cliff born"
-text group "Grit" "Score 12 = 10 + 2 Cliff born"
+text in group "Fixed numbers" group "Grit" "Score 12 = 10 + 2 Cliff born"
 disabled button "+2 Brawn from Cliff born"
 description button "+2 Brawn from Cliff born" "Not above 12"
-click in group "Brawn" combobox "Brawn"
+click in group "Fixed numbers" combobox "Brawn"
 click option "Not assigned"
 click button "+2 Brawn from Cliff born"
 pressed button "+2 Brawn from Cliff born"
-click in group "Brawn" combobox "Brawn"
+click in group "Fixed numbers" combobox "Brawn"
 click option ="11"
 unpressed button "+2 Brawn from Cliff born"
 see text "Still to hand out: +2, +1"
@@ -89,10 +92,10 @@ see text "Still to hand out: +2, +1"
 
 ```steps player
 click button "Use suggestion for Rigger"
-text group "Brawn" "Score 12 = 11 + 1 Cliff born"
-text group "Grit" "Score 12 = 10 + 2 Cliff born"
+text in group "Fixed numbers" group "Brawn" "Score 12 = 11 + 1 Cliff born"
+text in group "Fixed numbers" group "Grit" "Score 12 = 10 + 2 Cliff born"
 gone button "Use suggestion for Rigger"
-text group "Grit" "Important for Rigger"
+text in group "Fixed numbers" group "Grit" "Important for Rigger"
 click button "+2 Grit from Cliff born"
 unpressed button "+2 Grit from Cliff born"
 click button "+2 Grit from Cliff born"
@@ -126,14 +129,11 @@ see h1 "Kim Kite"
 ```steps player
 click button "Change choices"
 see h2 "Calling"
-click button "Next"
-see h2 "Origin"
-click button "Next"
+see region "Rigger"
+click in list "Steps" button /Values/
 see h2 "Values"
-text group "Grit" "Score 12 = 10 + 2 Cliff born"
-click button "Next"
-see h2 "Trade"
-click button "Next"
+text in group "Fixed numbers" group "Grit" "Score 12 = 10 + 2 Cliff born"
+click in list "Steps" button /Review/
 see h2 "Review"
 click button "Finish"
 see h1 "Kim Kite"
@@ -141,5 +141,7 @@ see h1 "Kim Kite"
 
 ## Gotchas
 
+- A chosen calling or origin is a card. Another one needs `click button "Change <name>"` before `click radio`.
+- The sheet beside the flow has groups with the names of the values too, so look for a tile inside the group of its method.
 - Before the dice are rolled the mark says only `Important`: the dice have no suggestion yet, so no calling is named.
 - Not driven: point buy and dice, which the component tests of the preview cover, and German.

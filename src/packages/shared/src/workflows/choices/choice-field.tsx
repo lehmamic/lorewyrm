@@ -44,6 +44,8 @@ type ChoiceFieldProps = {
   memberKeys?: ChoiceProps<'pick'>['memberKeys'];
   startsOpen?: boolean;
   bonuses?: ChoiceProps<'pick'>['bonuses'];
+  // The title above the field, what it already says is not shown twice.
+  title?: string;
   dispatch: ChoiceProps<'pick'>['dispatch'];
 };
 
@@ -71,6 +73,7 @@ export function ChoiceField({
   bonuses = [],
   newPicks,
   dispatch: save,
+  title,
   ...props
 }: ChoiceFieldProps) {
   const localize = useLocalize();
@@ -93,9 +96,9 @@ export function ChoiceField({
 
   return (
     <ChoiceRoot aria-describedby={describedBy || undefined}>
-      <ChoiceLegend>{label}</ChoiceLegend>
+      <ChoiceLegend $isHidden={label === title}>{label}</ChoiceLegend>
       {owner && origin && origin !== label && (
-        <ChoiceHint>
+        <ChoiceHint $isHidden={origin === title}>
           <Trans>
             From <EntryName entryId={owner.id}>{origin}</EntryName>
           </Trans>

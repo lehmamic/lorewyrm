@@ -335,6 +335,33 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     }
 
     [Fact]
+    public async Task CountsTheEntriesOfAPackPerTypeAcrossLayersAndOldDocuments()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoCompendiumRepository(database);
+        var gone = WorldFactory.CreatedAt;
+        await repository.SaveAsync(
+            [
+                Layered("dnd-2024:spell:a", Layer("pack-a", [Source("a")]), Layer("pack-b", [Source("b")])),
+                Layered("dnd-2024:spell:b", Layer("pack-a", [Source("a")], removedAt: gone), Layer("pack-b", [Source("b")])),
+                Layered("dnd-2024:feat:c", Layer("pack-a", [Source("a")])).WithRetired(ContentPackId.From("pack-a"), gone),
+                Layered("dnd-2024:spell:old", Layer("pack-c", [Source("c")])),
+                Layered("dnd-2024:spell:old-and-gone", Layer("pack-c", [Source("c")], removedAt: gone)),
+            ],
+            Token);
+        await database.GetCollection<BsonDocument>(CompendiumEntryDocument.CollectionName).UpdateManyAsync(
+            Builders<BsonDocument>.Filter.Regex("_id", new BsonRegularExpression(":old")),
+            new BsonDocument("$unset", new BsonDocument("layers", string.Empty)),
+            cancellationToken: Token);
+
+        var counts = await repository.CountByPackAndTypeAsync(Token);
+
+        Assert.Equal(
+            [("pack-a", "feat", 1), ("pack-a", "spell", 1), ("pack-b", "spell", 2), ("pack-c", "spell", 1)],
+            counts.SelectMany(pack => pack.Value.Select(type => (pack.Key.Value, type.Key, type.Value))).Order());
+    }
+
+    [Fact]
     public async Task ListsTheNamesOfOpenEntriesWithTheNameOfTheirVariant()
     {
         var (repository, _) = await CreateAsync();

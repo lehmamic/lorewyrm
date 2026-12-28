@@ -126,7 +126,7 @@ a result must check `options`, not only that the selection exists.
 
 ## Suggest a choice
 
-Since API `1.41` `states` can suggest what to choose, so name `1.41` in `manifest.json`. An older server refuses the package otherwise.
+Since API `1.42` `states` can suggest what to choose, so name `1.42` in `manifest.json`. An older server refuses the package otherwise.
 
 ```ts
 import type { StepOptions } from '@lorewyrm/plugin-api';
@@ -965,6 +965,32 @@ A plugin is refused when:
 
 Name `1.39` in `manifest.json` when you use `entryType` or `relations`, an older app refuses both.
 
+## Names and icons of entry types
+
+`entryTypes` in `pack.json` (API 1.41) says what the app calls the entries of a type, how it marks them and in which order it
+shows the types:
+
+```json
+{
+  "entryTypes": [
+    { "type": "song", "name": { "en": "Song" }, "plural": { "en": "Songs" }, "icon": { "name": "wind" } },
+    { "type": "choir", "name": { "en": "Choir" }, "plural": { "en": "Choirs" } }
+  ]
+}
+```
+
+- `name` is one entry and `plural` several of them. Give both in every language of the `manifest.json`.
+- `icon` is written like an [icon of a condition](#icons-of-conditions): the `name` of a built-in icon or a `path` of your own.
+  Without it the app keeps its own icon of the type, or a neutral one.
+- The order of the list is the order of the types. A type that is not in it follows, sorted by its id.
+- They count for every entry of the system, also for those of content packs. A campaign shows those of its plugin version.
+
+A type without an item keeps the name the app knows for it, or its id written out, such as "Weather sign" for `weather-sign`.
+`plugin build` warns about it, and `pack validate --plugin <folder>` does so for a content pack.
+
+A plugin is refused when it declares a type twice or an icon path is no path data. Name `1.41` in `manifest.json` when you use
+`entryTypes`, an older app refuses it.
+
 ## Rename an entry
 
 An entry whose id changes names its former ids in `replaces` (API 1.17). The app then leads every old id to the new entry and rewrites the
@@ -984,6 +1010,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.41.x` describes API `1.41`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.42.x` describes API `1.42`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

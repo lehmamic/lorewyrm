@@ -52,6 +52,28 @@ export function bonusesByBase(
   );
 }
 
+// A choice as a step shows it, with the bonuses that stand on its tiles.
+export type ShownChoice = OpenChoice & { bonuses?: readonly BonusChoice[] };
+
+export function withBonuses(
+  choices: readonly OpenChoice[],
+  hasTiles: (targets: readonly string[]) => boolean,
+): ShownChoice[] {
+  const byBase = bonusesByBase(choices, hasTiles);
+  const onTiles = new Set([...byBase.values()].flat().map(({ key }) => key));
+  return choices
+    .filter(({ key }) => !onTiles.has(key))
+    .map((open) => {
+      const bonuses = byBase.get(open.key);
+      return bonuses?.length ? { ...open, bonuses } : open;
+    });
+}
+
+// Every choice the player answers there, the bonuses on the tiles too.
+export function askedChoices(choices: readonly ShownChoice[]): OpenChoice[] {
+  return choices.flatMap((open) => [open, ...(open.bonuses ?? [])]);
+}
+
 // Whether picking the entry would open a bonus on the targets at the level of the character.
 export function offersBonus(
   entry: Entry,

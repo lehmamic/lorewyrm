@@ -127,7 +127,7 @@ internal sealed class HandlerContext
     public ContentPackWriteLock WriteLock { get; } = new();
 
     public ContentPackRetirements ContentPackRetirements =>
-        new(Compendium, BookContent, ContentPacks, RuleSystems, WriteLock, ContentPackImporter, MigrationRuns, Clock);
+        new(Compendium, BookContent, ContentPacks, RuleSystems, RulePluginSelection, WriteLock, ContentPackImporter, MigrationRuns, Clock);
 
     public PluginCompendium PluginCompendium => new(ContentPackImporter);
 

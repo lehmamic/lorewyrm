@@ -15,7 +15,9 @@ internal static class EntryViewDataLoaders
         {
             var response = await mediator.Send(new GetEntryViewsQuery(key.SystemId, key.CampaignId), cancellationToken);
             views[key] = new EntryViewsModel(
-                response.Views.ToDictionary(view => view.EntryType, view => view.View, StringComparer.Ordinal), response.Theme);
+                response.Views.ToDictionary(view => view.EntryType, view => view.View, StringComparer.Ordinal),
+                response.Theme,
+                response.TypeDefinitions);
         }
 
         return views;

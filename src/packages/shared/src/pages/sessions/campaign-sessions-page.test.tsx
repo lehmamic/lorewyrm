@@ -502,3 +502,72 @@ describe('CampaignSessionsPage', () => {
     expect(await screen.findByText('This session no longer exists')).toBeInTheDocument();
   });
 });
+
+describe('played scenes in the preparation of a session', () => {
+  const planned = (articleId: string, name: string) => ({ __typename: 'SessionScene', articleId, name });
+  const scene = (id: string, name: string, isPlayed: boolean) =>
+    articleFixture({ id, name, category: 'SCENE', isCampaignArticle: true, isPlayed });
+
+  function openPreparation(path = '/session-1') {
+    const campaign = campaignFixture({
+      sessions: [
+        sessionFixture({
+          plan: sessionPlanFixture({
+            startScene: planned('gate', 'The gate'),
+            expectedScenes: [planned('vault', 'The vault'), planned('tower', 'The tower')],
+          }),
+        }),
+        sessionFixture({ id: 'session-2', title: 'Session 2' }),
+      ],
+    });
+    const articles = [
+      scene('gate', 'The gate', true),
+      scene('vault', 'The vault', true),
+      scene('tower', 'The tower', false),
+      scene('cellar', 'The cellar', true),
+      scene('attic', 'The attic', false),
+    ];
+    const app = renderApp({
+      path: `/campaigns/campaign-1/sessions${path}`,
+      fetchGraphQL: createFixtureApi({ worlds: [worldFixture()], campaigns: [campaign], articles }),
+    });
+    return { ...app, user: userEvent.setup() };
+  }
+
+  const optionsNow = () => screen.getAllByRole('option').map((option) => option.textContent);
+
+  it('marks the played scenes in the plan and in the pickers', async () => {
+    const { user, container } = openPreparation();
+
+    const region = await screen.findByRole('region', { name: 'Scenes' });
+    const rows = within(within(region).getByRole('list', { name: 'Expected scenes' })).getAllByRole('listitem');
+    expect(within(rows[0]!).getByText('Played')).toBeInTheDocument();
+    expect(within(rows[1]!).queryByText('Played')).not.toBeInTheDocument();
+    expect(within(region).getAllByText('Played')).toHaveLength(2);
+    await expectNoAxeViolations(container);
+
+    await user.click(within(region).getByRole('button', { name: 'Add an expected scene' }));
+    expect(optionsNow()).toEqual(['The gate Played', 'The cellar Played', 'The attic']);
+  });
+
+  it('takes played scenes out of the pickers, never the chosen ones, and keeps that for other sessions', async () => {
+    const { user, router } = openPreparation();
+    const region = await screen.findByRole('region', { name: 'Scenes' });
+
+    await user.click(within(region).getByRole('switch', { name: 'Hide played' }));
+
+    await waitFor(() => expect(router.state.location.search).toBe('?played=hide'));
+    expect(within(region).getByRole('link', { name: 'The vault' })).toBeInTheDocument();
+    await user.click(within(region).getByRole('button', { name: 'Add an expected scene' }));
+    expect(optionsNow()).toEqual(['The attic']);
+    await user.keyboard('{Escape}');
+    await user.click(within(region).getByRole('button', { name: 'Start scene' }));
+    expect(optionsNow()).toEqual(['No start scene', 'The tower', 'The attic', 'The gate Played']);
+    await user.keyboard('{Escape}');
+
+    await user.click(screen.getByRole('link', { name: /Session 2/ }));
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Session 2' })).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?played=hide');
+  });
+});

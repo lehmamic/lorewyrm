@@ -99,6 +99,8 @@ type Query {
     onlyUnlocked: Boolean! = false
     "For the character of someone else: in a campaign only the unlocked books, without one also the books assigned to the viewer. Without it administrators get every book outside a campaign. onlyUnlocked wins over it."
     onlyAssigned: Boolean! = false
+    "Leaves out the entries that their rule plugin or content pack marks as unlisted. A search, facet or tag filter shows them nevertheless."
+    hideUnlisted: Boolean! = false
   ): CompendiumEntriesConnection
     @listSize(
       assumedSize: 200
@@ -1139,6 +1141,8 @@ type CompendiumLinkTarget {
 type CompendiumType {
   type: String!
   count: Int!
+  "The count without the entries that compendiumEntries leaves out with hideUnlisted."
+  listedCount: Int!
 }
 
 type CompleteCharacterWorkflowPayload {

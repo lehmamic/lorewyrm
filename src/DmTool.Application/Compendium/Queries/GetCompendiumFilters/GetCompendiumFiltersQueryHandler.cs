@@ -28,7 +28,7 @@ public sealed class GetCompendiumFiltersQueryHandler(
         CompendiumFiltersResponse Response(IReadOnlyList<CompendiumFacetResponse> facets) => new(
             [
                 .. counts.Types.OrderBy(type => type.Key, StringComparer.Ordinal)
-                    .Select(type => new CompendiumTypeResponse(type.Key, type.Value)),
+                    .Select(type => new CompendiumTypeResponse(type.Key, type.Value.All, type.Value.Listed)),
             ],
             facets);
 

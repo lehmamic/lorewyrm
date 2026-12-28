@@ -70,6 +70,11 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
             shown = shown.Where(entry => entry.View.Tags.Any(tag => anyTags.Contains(tag)));
         }
 
+        if (search.HideUnlisted)
+        {
+            shown = shown.Where(entry => !entry.View.IsUnlisted);
+        }
+
         var language = SearchableText.Language(search.Locale);
         List<string> ids;
         int total;
@@ -121,18 +126,19 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
                 .Project(entry => new
                 {
                     entry.Type,
-                    Views = entry.SearchViews!.Select(view => new { view.Source, view.Kind, view.FacetValues }),
+                    Views = entry.SearchViews!.Select(view => new { view.Source, view.Kind, view.FacetValues, view.IsUnlisted }),
                 })
                 .ToListAsync(cancellationToken))
-            .Select(entry => (
-                entry.Type,
-                access.Choose(systemId, entry.Views, view => (view.Source, view.Kind))!.FacetValues))
+            .Select(entry => (entry.Type, View: access.Choose(systemId, entry.Views, view => (view.Source, view.Kind))!))
             .ToArray();
 
         return new CompendiumCounts(
-            entries.CountBy(entry => entry.Type).ToDictionary(StringComparer.Ordinal),
+            entries.GroupBy(entry => entry.Type).ToDictionary(
+                type => type.Key,
+                type => new EntryCount(type.Count(), type.Count(entry => !entry.View.IsUnlisted)),
+                StringComparer.Ordinal),
             entries.Where(entry => entry.Type == facetType)
-                .SelectMany(entry => entry.FacetValues)
+                .SelectMany(entry => entry.View.FacetValues)
                 .CountBy(value => value)
                 .ToDictionary(count => CompendiumEntryDocument.ToFacet(count.Key), count => count.Value));
     }

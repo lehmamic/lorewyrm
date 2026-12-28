@@ -45,6 +45,7 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
             .OrderBy(entry => entry.NameIn(search.Locale), StringComparer.OrdinalIgnoreCase)
             .ThenBy(entry => entry.Id.Value, StringComparer.Ordinal)
             .Select(entry => _entries[entry.Id])
+            .Where(entry => !search.HideUnlisted || !IsUnlisted(entry, search.Access))
             .ToArray();
 
         if (search.Order is { } order)
@@ -62,7 +63,9 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
     {
         var open = Open(systemId, access).ToArray();
         return Task.FromResult(new CompendiumCounts(
-            open.CountBy(entry => entry.Type).ToDictionary(),
+            open.GroupBy(entry => entry.Type).ToDictionary(
+                type => type.Key,
+                type => new EntryCount(type.Count(), type.Count(entry => !IsUnlisted(_entries[entry.Id], access)))),
             open.Where(entry => entry.Type == facetType).SelectMany(entry => entry.Facets).CountBy(facet => facet).ToDictionary()));
     }
 
@@ -135,6 +138,9 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
 
         return Task.CompletedTask;
     }
+
+    private static bool IsUnlisted(CompendiumEntry entry, SourceAccess access) =>
+        access.Choose(entry.SystemId, entry.Views, view => (view.Source, view.Kind))!.Layer.IsUnlisted;
 
     private IEnumerable<EntryReading> Open(RuleSystemId systemId, SourceAccess access) =>
         _entries.Values

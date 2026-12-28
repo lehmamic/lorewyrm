@@ -14,6 +14,8 @@ reload, and start the session log.
 - `fight-run` rolls initiative, starts rounds and records damage.
 - `fight-conditions` switches conditions of a monster and of a character, with levels and descriptions.
 - `fight-persist` restores the running fight after a reload.
+- `fight-line-up` chooses who takes part before the fight starts, without a change to the encounter.
+- `fight-late` adds combatants to a running fight, gives them an initiative and removes fighters with undo.
 - `fight-end` marks the encounter as played.
 
 ## How to get to it (user POV)
@@ -23,6 +25,8 @@ reload, and start the session log.
 - Dashboard: `Upcoming sessions`. Overview: `Sessions`, or `Open sessions` under "Next steps".
 - Page of the session: `New encounter` and `Add an existing encounter`. A running session: tab `Initiative`.
 - Command bar: `New session`, `Run session`, `Open session`, `Next turn`.
+- Tab `Initiative`: `Start the fight` and, after the end, `Start again` with the choice of who takes part. In a running fight `Add combatants`,
+  `Remove … from the fight` at a fighter and `Remove all: …` at a group.
 - `Run session` on the page of the session. An encounter linked to it offers `Run initiative`.
 - A running session, tab `Scene`: `Other scene`, a scene under `Where to`, `Live notes`, and in `NPCs` the field `Add an NPC` with
   `This session` or `Always in this scene`.
@@ -194,7 +198,7 @@ text listitem "Wax Guard 1" /9\s*\/\s*13/
 shot fight
 ```
 
-- **A character in the fight.** A character of the campaign joins the running fight. What changes in the tracker is on its sheet. It is deleted
+- **A character in the fight.** A character created after the fight started joins it. What changes in the tracker is on its sheet. It is deleted
   again, so that the campaign has no characters for the journeys after this one.
 
 ```steps gm
@@ -206,7 +210,10 @@ graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<nils>", st
 graphql mutation { completeCharacterWorkflow(input: { id: "<nils>" }) { errors { ... on Error { message } } } }
 answer "\"errors\": null"
 reload
-click button "Add new combatants"
+click button "Add combatants"
+click in dialog "Add combatants" button /^Nils Tallow/
+click button "Add to the fight"
+gone dialog "Add combatants"
 see list "Fighters of Nils Tallow"
 click in list "Fighters of Nils Tallow" button "Add a condition"
 see dialog "Conditions of Nils Tallow"
@@ -286,6 +293,141 @@ shot log
 graphql { mySessions { title logs { text secret } } }
 answer /"text": "## Scenes\\n\\n- Fog on the pier\\n- The cellar door"/
 answer /"secret": "## Live notes\\n\\nThe miller lied about the keys."/
+```
+
+- **Choose who fights.** A second encounter has a fixed choice of characters. Nils comes back into the campaign after that, so the choice leaves
+  him out, and the start screen says so. He, a second guard and one more guard take part, `Tallow` was added and left out again. The encounter
+  stays as it was.
+
+```steps gm
+click in navigation "Campaign modes" link "Plan"
+click in navigation "Planning" link "Encounters"
+click button "New encounter"
+see h2 "Encounter 2"
+click button "Add opponents and allies"
+click option "Wax Guard"
+see spinbutton "Number of Wax Guard"
+settle
+graphql { myCampaigns { name encounters { id title } } }
+keep second myCampaigns "The Dimming Lamps" encounters "Encounter 2" id
+graphql mutation { changeEncounterParticipants(input: { id: "<second>", participantIds: [] }) { errors { ... on Error { message } } } }
+answer "\"errors\": null"
+graphql mutation { restoreCharacter(input: { id: "<nils>" }) { errors { ... on Error { message } } } }
+answer "\"errors\": null"
+click in navigation "Campaign modes" link "Sessions"
+click first link /Session 1/
+click link "Run session"
+click tab "Initiative"
+click button "Encounter"
+click option "Encounter 2"
+see region "Encounter 2"
+unpressed button /^Nils Tallow/
+see text /fixed choice without Nils Tallow/
+shot line-up-left-out
+click button /^Nils Tallow/
+pressed button /^Nils Tallow/
+gone text /fixed choice without/
+fill spinbutton "Number of Wax Guard" "2"
+click button "Add opponents and allies"
+click option "Wax Guard"
+click option "Tallow"
+click button "Add opponents and allies"
+click checkbox "Tallow"
+unchecked checkbox "Tallow"
+axe region "Encounter 2"
+shot line-up
+size 390 844
+unscrolled region "Encounter 2"
+shot line-up-phone
+size 1440 900
+click button "Start the fight"
+see listitem "Wax Guard 3"
+see list "Fighters of Nils Tallow"
+gone list ="Fighters of Tallow"
+settle
+reload
+see listitem "Wax Guard 3"
+see list "Fighters of Nils Tallow"
+gone list ="Fighters of Tallow"
+graphql { encounter(id: "<second>") { usesActiveParty combatants { name quantity } party { name takesPart } } }
+answer /"usesActiveParty": false/
+answer /"combatants": \[\s+\{\s+"name": "Wax Guard",\s+"quantity": 1\s+\}\s+\]/
+answer /"name": "Nils Tallow",\s+"takesPart": false/
+```
+
+- **Join late, leave early.** The fight is in round 1 when `Tallow` and a fourth guard join. The guard takes the initiative of its group, `Tallow`
+  rolls one. A whole group leaves and comes back with `Undo`, then one guard leaves for good.
+
+```steps gm
+click switch "Roll for characters too"
+click button "Roll initiative"
+click button "Start round 1"
+see text /^Round 1/
+click button "Add combatants"
+see dialog "Add combatants"
+gone in dialog "Add combatants" button /^Nils Tallow/
+click button "Add opponents and allies"
+click option "Wax Guard"
+click option "Tallow"
+axe dialog "Add combatants"
+shot add-combatants
+size 390 844
+fits dialog "Add combatants"
+click button "Add opponents and allies"
+unscrolled dialog "Add combatants"
+shot add-combatants-phone
+size 1440 900
+click button "Add to the fight"
+gone dialog "Add combatants"
+focused button "Add combatants"
+see listitem "Wax Guard 4"
+see text "No initiative yet"
+scroll button ="Roll for Tallow"
+shot late
+click button ="Roll for Tallow"
+gone text "No initiative yet"
+value spinbutton ="Initiative of Tallow" /^-?\d+$/
+settle
+reload
+see listitem "Wax Guard 4"
+value spinbutton ="Initiative of Tallow" /^-?\d+$/
+click button "Remove all: Wax Guard"
+gone listitem /^Wax Guard/
+click button ="Undo"
+see listitem "Wax Guard 1"
+see listitem "Wax Guard 4"
+settle
+reload
+see listitem "Wax Guard 1"
+click button "Remove Wax Guard 4 from the fight"
+gone listitem "Wax Guard 4"
+size 390 844
+unscrolled list "Order of initiative"
+shot fight-phone
+size 1440 900
+settle
+reload
+see listitem "Wax Guard 3"
+gone listitem "Wax Guard 4"
+```
+
+- **Clean up.** The second encounter and Nils are deleted again, for the journeys after this one.
+
+```steps gm
+click button "End fight"
+see text "This fight has ended"
+click button "Start again"
+see region "Encounter 2"
+click button "Cancel"
+focused button "Start again"
+click in navigation "Campaign modes" link "Plan"
+click in navigation "Planning" link "Encounters"
+click in list "Encounters" link /Encounter 2/
+click button "Delete Encounter 2"
+gone in list "Encounters" link /Encounter 2/
+settle
+graphql mutation { deleteCharacter(input: { id: "<nils>" }) { errors { ... on Error { message } } } }
+answer "\"errors\": null"
 ```
 
 ## Gotchas

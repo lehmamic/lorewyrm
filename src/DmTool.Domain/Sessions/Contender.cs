@@ -13,6 +13,7 @@ public sealed record Contender
         FighterSide side,
         string groupKey,
         int quantity,
+        bool isUnique,
         FighterValues values,
         IReadOnlyList<string> formerGroupKeys)
     {
@@ -22,6 +23,7 @@ public sealed record Contender
         Side = side;
         GroupKey = groupKey;
         Quantity = quantity;
+        IsUnique = isUnique;
         Values = values;
         FormerGroupKeys = formerGroupKeys;
     }
@@ -37,6 +39,8 @@ public sealed record Contender
     public string GroupKey { get; }
 
     public int Quantity { get; }
+
+    public bool IsUnique { get; }
 
     public FighterValues Values { get; }
 
@@ -57,6 +61,7 @@ public sealed record Contender
             side,
             GroupKeyOf(source, side),
             combatant.Quantity,
+            isUnique: source.NpcId is not null,
             values,
             source.EntryId is { } current && replacements is not null
                 ? [.. replacements.ReplacedBy(current).Select(former => $"{side}:{former}")]
@@ -64,7 +69,9 @@ public sealed record Contender
     }
 
     public static Contender Of(Character character, FighterValues values) =>
-        new(null, character.Id, character.Name ?? string.Empty, FighterSide.Party, $"character:{character.Id}", 1, values, []);
+        new(
+            null, character.Id, character.Name ?? string.Empty, FighterSide.Party, $"character:{character.Id}", 1,
+            isUnique: true, values, []);
 
     internal string FindGroupKeyAmong(IReadOnlySet<string> groupKeys) =>
         groupKeys.Contains(GroupKey) ? GroupKey : FormerGroupKeys.FirstOrDefault(groupKeys.Contains) ?? GroupKey;

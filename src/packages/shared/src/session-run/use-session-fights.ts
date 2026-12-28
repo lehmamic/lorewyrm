@@ -33,6 +33,9 @@ function toFight(fightRef: useSessionFights_fight$key): Fight {
           fighterId
           combatantId
           characterId
+          entryId
+          statblockId
+          npcId
           avatarImageId
           name
           number
@@ -62,20 +65,29 @@ function toFight(fightRef: useSessionFights_fight$key): Fight {
       id: fighterId,
       combatantId: fighter.combatantId ?? null,
       characterId: fighter.characterId ?? null,
+      entryId: fighter.entryId ?? null,
+      statblockId: fighter.statblockId ?? null,
+      npcId: fighter.npcId ?? null,
       avatarImageId: fighter.avatarImageId ?? null,
       initiative: fighter.initiative ?? null,
       initiativeBonus: fighter.initiativeBonus ?? null,
       initiativeDice: fighter.initiativeDice ?? null,
       maximumHitPoints: fighter.maximumHitPoints ?? null,
     })),
+    removedFighterIds: [],
   };
 }
 
-const emptyFight: Fight = { round: 0, activeFighterId: null, fighters: [] };
+const emptyFight: Fight = { round: 0, activeFighterId: null, fighters: [], removedFighterIds: [] };
 
 export type ChangeFight = (update: (current: Fight) => Fight) => void;
 
-export type FightState = { fight: Fight; change: ChangeFight; isSaving: boolean };
+export type FightState = {
+  fight: Fight;
+  change: ChangeFight;
+  write: (task: () => Promise<unknown>) => Promise<void>;
+  isSaving: boolean;
+};
 
 export type SessionFights = { fightOf: (encounterId: string) => FightState | null };
 
@@ -98,7 +110,7 @@ export function useSessionFights(sessionRef: useSessionFights_session$key): Sess
   );
   const saved = useMemo(() => new Map(run?.fights.map((fight) => [fight.encounterId, toFight(fight)] as const)), [run]);
   const save = useCallback(
-    (encounterId: string, { round, activeFighterId, fighters }: Fight) =>
+    (encounterId: string, { round, activeFighterId, fighters, removedFighterIds }: Fight) =>
       execute({
         input: {
           id: sessionId,
@@ -113,6 +125,7 @@ export function useSessionFights(sessionRef: useSessionFights_session$key): Sess
             conditions: conditions.map(({ entryId, level }) => ({ entryId, level })),
             isOut,
           })),
+          removedFighterIds,
         },
       }),
     [execute, sessionId],
@@ -125,13 +138,20 @@ export function useSessionFights(sessionRef: useSessionFights_session$key): Sess
     },
     [environment, sessionId],
   );
-  const { values, change, isSaving } = useQueuedValues(saved, save, load);
+  const { values, change, write, isSaving } = useQueuedValues(saved, save, load);
   const fightOf = useCallback(
     (encounterId: string): FightState | null => {
       const fight = values.get(encounterId);
-      return fight ? { fight, change: (update) => change(encounterId, update), isSaving: isSaving(encounterId) } : null;
+      return fight
+        ? {
+            fight,
+            change: (update) => change(encounterId, update),
+            write: (task) => write(encounterId, task),
+            isSaving: isSaving(encounterId),
+          }
+        : null;
     },
-    [change, isSaving, values],
+    [change, isSaving, values, write],
   );
 
   return { fightOf };

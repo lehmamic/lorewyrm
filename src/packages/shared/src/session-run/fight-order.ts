@@ -11,6 +11,9 @@ export type Fighter = {
   id: string;
   combatantId: string | null;
   characterId: string | null;
+  entryId: string | null;
+  statblockId: string | null;
+  npcId: string | null;
   avatarImageId: string | null;
   name: string;
   number: number;
@@ -25,7 +28,12 @@ export type Fighter = {
   isOut: boolean;
 };
 
-export type Fight = { round: number; activeFighterId: string | null; fighters: readonly Fighter[] };
+export type Fight = {
+  round: number;
+  activeFighterId: string | null;
+  fighters: readonly Fighter[];
+  removedFighterIds: readonly string[];
+};
 
 export type FightGroup = { key: string; initiative: number | null; fighters: readonly Fighter[] };
 
@@ -68,10 +76,7 @@ export function nextTurn(fight: Fight): Fight {
 }
 
 export function undoTurn(fight: Fight, before: Fight, after: Fight): Fight {
-  const isSameTurn = fight.round === after.round && fight.activeFighterId === after.activeFighterId;
-  return isSameTurn
-    ? withValidTurn({ ...fight, round: before.round, activeFighterId: before.activeFighterId }, fight)
-    : fight;
+  return withValidTurn(withTurnBefore(fight, before, after), fight);
 }
 
 function withValidTurn(fight: Fight, before: Fight): Fight {
@@ -106,10 +111,62 @@ export function takeOut(fight: Fight, id: string): Fight {
   return changeFighter(fight, id, (fighter) => ({ ...fighter, isOut: true }));
 }
 
-export function undoTakeOut(fight: Fight, id: string, before: Fight, after: Fight): Fight {
+function withTurnBefore(fight: Fight, before: Fight, after: Fight): Fight {
   const isSameTurn = fight.round === after.round && fight.activeFighterId === after.activeFighterId;
-  const { round, activeFighterId } = isSameTurn ? before : fight;
-  return changeFighter({ ...fight, round, activeFighterId }, id, (fighter) => ({ ...fighter, isOut: false }));
+  const { round, activeFighterId } = before;
+  const isStillHere = activeFighterId === null || fight.fighters.some(({ id }) => id === activeFighterId);
+  return isSameTurn && isStillHere ? { ...fight, round, activeFighterId } : fight;
+}
+
+export function undoTakeOut(fight: Fight, id: string, before: Fight, after: Fight): Fight {
+  return fight.fighters.some((fighter) => fighter.id === id)
+    ? changeFighter(withTurnBefore(fight, before, after), id, (fighter) => ({ ...fighter, isOut: false }))
+    : fight;
+}
+
+export function removeFighters(fight: Fight, ids: readonly string[]): Fight {
+  const isRemoved = ({ id }: Fighter) => ids.includes(id);
+  const leaving = fight.fighters.map((fighter) => (isRemoved(fighter) ? { ...fighter, isOut: true } : fighter));
+  // The turn is passed on while they are still in the order
+  const passed = withValidTurn({ ...fight, fighters: leaving }, fight);
+
+  return {
+    ...passed,
+    fighters: passed.fighters.filter((fighter) => !isRemoved(fighter)),
+    removedFighterIds: [...new Set([...fight.removedFighterIds, ...ids])],
+  };
+}
+
+function withFighterBack(fighters: readonly Fighter[], fighter: Fighter, before: readonly Fighter[]): Fighter[] {
+  const place = before.findIndex(({ id }) => id === fighter.id);
+  const isMate = ({ groupKey }: Fighter) => groupKey === fighter.groupKey;
+  const indexOf = (neighbour: Fighter | undefined) => fighters.findIndex(({ id }) => id === neighbour?.id);
+  const isHere = (other: Fighter) => indexOf(other) >= 0;
+  const earlier = before.slice(0, place).filter(isHere);
+  const later = before.slice(place + 1).filter(isHere);
+  const previousMate = earlier.findLast(isMate);
+  const nextMate = later.find(isMate);
+  const index = !previousMate && nextMate ? indexOf(nextMate) : indexOf(previousMate ?? earlier.at(-1)) + 1;
+  const { initiative } = fighters.find(isMate) ?? fighter;
+
+  return fighters.toSpliced(index, 0, { ...fighter, initiative });
+}
+
+export function undoRemove(fight: Fight, ids: readonly string[], before: Fight, after: Fight): Fight {
+  const missing = before.fighters.filter(
+    ({ id }) => ids.includes(id) && !fight.fighters.some((fighter) => fighter.id === id),
+  );
+
+  if (missing.length === 0) {
+    return fight;
+  }
+
+  const fighters = missing.reduce<readonly Fighter[]>(
+    (current, fighter) => withFighterBack(current, fighter, before.fighters),
+    fight.fighters,
+  );
+  const removedFighterIds = fight.removedFighterIds.filter((id) => !ids.includes(id));
+  return withValidTurn(withTurnBefore({ ...fight, fighters, removedFighterIds }, before, after), fight);
 }
 
 export function withInitiatives(fight: Fight, initiatives: ReadonlyMap<string, number | null>): Fight {

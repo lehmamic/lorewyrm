@@ -23,7 +23,7 @@ public sealed class ChangeSessionFightCommandHandler(
             SessionParts.Fight(command.EncounterId),
             async (campaign, token) => states = await WithCurrentConditionsAsync(sent, campaign, token),
             (session, now) => session.ChangeFight(
-                command.EncounterId, command.Round, command.ActiveFighterId, states, now),
+                command.EncounterId, command.Round, command.ActiveFighterId, states, command.RemovedFighterIds ?? [], now),
             cancellationToken);
     }
 

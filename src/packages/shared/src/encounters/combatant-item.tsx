@@ -3,14 +3,14 @@ import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { ControlSize, IconButton, NumberInput, SegmentedControl } from '@lorewyrm/design-system';
+import { ControlSize, IconButton } from '@lorewyrm/design-system';
 
 import { CompendiumEntryHover } from '../compendium/compendium-entry-hover';
-import { useLocale } from '../i18n/locale-provider';
 import type { LootItem } from '../loot/loot-item';
 import { LootList } from '../loot/loot-list';
 import { campaignNpcsPath, campaignStatblocksPath } from '../routing/app-path';
 import type { EntrySearchScope } from '../statblocks/use-entry-search';
+import { CombatantQuantity, CombatantSideChoice } from './combatant-controls';
 import {
   CombatantControls,
   CombatantFacts,
@@ -22,10 +22,8 @@ import {
   CombatantRoot,
 } from './combatant-item.styled';
 import type { CombatantRow } from './combatant-row';
-import { CombatantSide } from './combatant-side';
 import { LootPopover } from './loot-popover';
-
-const maxQuantity = 50;
+import { useCombatantKind } from './use-combatant-kind';
 
 export type CombatantItemProps = {
   campaignId: string;
@@ -37,7 +35,7 @@ export type CombatantItemProps = {
 
 export function CombatantItem({ campaignId, row, lootScope, onChange, onRemove }: CombatantItemProps) {
   const { t } = useLingui();
-  const { locale } = useLocale();
+  const kindOf = useCombatantKind();
   const { name, entryId, statblockId, npcId, side, quantity, loot } = row;
 
   const link = (): ReactNode => {
@@ -56,32 +54,13 @@ export function CombatantItem({ campaignId, row, lootScope, onChange, onRemove }
         <CombatantFacts>
           <CombatantHeading>
             <CombatantName>{link()}</CombatantName>
-            <CombatantKind>{entryId ? t`Compendium` : statblockId ? t`Own stat block` : t`NPC`}</CombatantKind>
+            <CombatantKind>{kindOf(row)}</CombatantKind>
           </CombatantHeading>
           <CombatantControls>
             {!npcId && (
-              <NumberInput
-                aria-label={t`Number of ${name}`}
-                decrementLabel={t`One less`}
-                incrementLabel={t`One more`}
-                min={1}
-                max={maxQuantity}
-                size={ControlSize.Small}
-                locale={locale}
-                value={quantity}
-                onValueChange={(next) => next !== null && next !== quantity && onChange({ quantity: Math.round(next) })}
-              />
+              <CombatantQuantity name={name} quantity={quantity} onChange={(next) => onChange({ quantity: next })} />
             )}
-            <SegmentedControl
-              aria-label={t`Side of ${name}`}
-              size={ControlSize.Small}
-              options={[
-                { value: CombatantSide.Enemy, label: t`Enemy` },
-                { value: CombatantSide.Ally, label: t`Ally` },
-              ]}
-              value={side}
-              onValueChange={(next) => next !== side && onChange({ side: next as CombatantSide })}
-            />
+            <CombatantSideChoice name={name} side={side} onChange={(next) => onChange({ side: next })} />
             <LootPopover
               owner={name}
               scope={lootScope}

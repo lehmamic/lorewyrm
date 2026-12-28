@@ -4,4 +4,6 @@ using Mediator;
 
 namespace DmTool.Application.Sessions.Commands.StartSessionFight;
 
-public sealed record StartSessionFightCommand(SessionId SessionId, EncounterId EncounterId, string Locale = "en") : ICommand<SessionResponse>;
+public sealed record StartSessionFightCommand(
+    SessionId SessionId, EncounterId EncounterId, string Locale = "en", FightSelectionData? Selection = null)
+    : ICommand<SessionResponse>;

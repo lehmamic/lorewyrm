@@ -52,7 +52,10 @@ export type EntrySearch = { entries: readonly FoundEntry[]; isLoading: boolean; 
 
 export type SectionedEntrySearch = EntrySearch & { sections: EntrySection<FoundEntry>[] };
 
-export type EntrySearchScope = { campaignId: string; systemId: string; types: readonly string[] };
+// An empty list of types searches every type, null searches nothing
+export type EntrySearchScope = { campaignId: string; systemId: string; types: readonly string[] | null };
+
+const noSearch: SectionedEntrySearch = { entries: [], sections: [], isLoading: false, hasFailed: false };
 
 export function useEntrySearch({ campaignId, systemId, types }: EntrySearchScope, text: string): SectionedEntrySearch {
   const environment = useRelayEnvironment();
@@ -60,6 +63,10 @@ export function useEntrySearch({ campaignId, systemId, types }: EntrySearchScope
   const [search, setSearch] = useState<EntrySearch>({ entries: [], isLoading: true, hasFailed: false });
 
   useEffect(() => {
+    if (types === null) {
+      return;
+    }
+
     let active = true;
     setSearch((current) => ({ ...current, isLoading: true }));
     const timer = setTimeout(() => {
@@ -101,5 +108,5 @@ export function useEntrySearch({ campaignId, systemId, types }: EntrySearchScope
 
   const sections = useMemo(() => sectionsOfRows(search.entries, viewsOfRows(search.entries)), [search.entries]);
 
-  return { ...search, sections };
+  return types === null ? noSearch : { ...search, sections };
 }

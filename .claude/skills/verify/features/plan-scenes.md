@@ -8,6 +8,7 @@ A game master builds a plot from scenes, says what leads where and sees it as a 
 - `scene-transition` says which scene comes next, and when.
 - `graph-edit` changes and removes an arrow in the graph, with undo.
 - `plot-npcs` assigns NPCs to a plot and to a scene. A scene shows those of the plots above it.
+- `scene-ready` marks a scene as fully prepared. `Scenes` of its plot show it.
 - `plan-hidden` keeps the plan from players, also for a published scene.
 
 ## How to get to it (user POV)
@@ -82,6 +83,19 @@ see button "Boarding in fog leads to The open sea: if the rope breaks"
 settle
 ```
 
+- **Mark a scene ready.** The scenes of its plot show it.
+
+```steps gm
+click in tree "Plan" text ="The open sea"
+see h2 "The open sea"
+click button "Change status: Draft"
+click menuitemradio "Ready"
+see button "Change status: Ready"
+click in tree "Plan" text ="The night ferry"
+see in region "Scenes" text "Ready"
+shot scene-ready
+```
+
 - **NPCs of a plot and a scene.** `Tallow` joins the plot and shows in its scene, without a button to remove it there. A new NPC joins the scene
   only, is removed and brought back.
 
@@ -145,6 +159,8 @@ see text "Only the game masters plan the campaign"
 shot plan-player
 mcp list_scene_transitions {"campaignId":"<campaign>"}
 lacks "if the rope breaks"
+mcp list_articles {"campaignId":"<campaign>"}
+lacks "The open sea"
 mcp get_article {"articleId":"<scene>"}
 lacks "if the rope breaks"
 mcp list_assigned_npcs {"articleId":"<scene>"}

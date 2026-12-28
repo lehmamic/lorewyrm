@@ -62,7 +62,12 @@ const linkTarget = (kind: string, targetId: string, name: string, category: stri
 function openRun(
   overrides: Partial<CampaignFixture> = {},
   run: Parameters<typeof sessionRunFixture>[0] = {},
-  { search = '', play = {}, people = [] }: { search?: string; play?: CharacterPlay; people?: ArticleFixture[] } = {},
+  {
+    search = '',
+    play = {},
+    people = [],
+    played = [],
+  }: { search?: string; play?: CharacterPlay; people?: ArticleFixture[]; played?: string[] } = {},
 ) {
   const rulePlugin = rulePluginFixture(dnd);
   const aria = characterFixture({
@@ -108,7 +113,10 @@ function openRun(
     ],
     ...overrides,
   });
-  const articles = [gate, vault, tower, cellar, vex, ...people].map((article) => ({ ...article }));
+  const articles = [gate, vault, tower, cellar, vex, ...people].map((article) => ({
+    ...article,
+    isPlayed: played.includes(article.id) || article.isPlayed,
+  }));
   const sessions = createSessionMutations(campaign, Object.fromEntries(articles.map(({ id, name }) => [id, name])));
   const sceneNpcs = createArticleNpcMutations(articles);
   const held = new Map<string, Promise<void>>();
@@ -1011,5 +1019,75 @@ describe('SessionRunPage, initiative', () => {
     await waitFor(() => expect(fightersOf(calls).filter(({ isOut }) => isOut)).toHaveLength(0));
     expect(screen.queryByRole('button', { name: 'Add new combatants' })).not.toBeInTheDocument();
     expect(campaign.encounters).toHaveLength(1);
+  });
+});
+
+describe('SessionRunPage, scenes of earlier sessions', () => {
+  const pathOfScenes = (...sceneIds: string[]) =>
+    sceneIds.map((sceneId) => ({
+      __typename: 'SessionPathStep',
+      stepId: sceneId,
+      sceneId,
+      sceneName: sceneId,
+      isSceneAvailable: true,
+      note: null,
+    }));
+  const playedSession = (id: string, title: string, date: string, ...sceneIds: string[]) =>
+    sessionFixture({
+      id,
+      title,
+      date,
+      status: 'PLAYED',
+      run: sessionRunFixture({ path: pathOfScenes(...sceneIds) }),
+    });
+  const running = sessionFixture({
+    plan: sessionPlanFixture({ startScene: sceneRef(gate), expectedScenes: [sceneRef(tower)] }),
+  });
+  const history = [
+    running,
+    playedSession('session-a', 'The arrival', '2026-01-02T19:00:00', 'gate', 'vault'),
+    playedSession('session-b', 'The return', '2026-02-06T19:00:00', 'gate'),
+  ];
+
+  it('names the earlier sessions of the current scene and links to them', async () => {
+    const { container } = openRun({ sessions: history });
+    await current('The gate');
+
+    const links = [screen.getByRole('link', { name: 'The return' }), screen.getByRole('link', { name: 'The arrival' })];
+    expect(screen.getByText('Played in')).toBeInTheDocument();
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/campaigns/campaign-1/sessions/session-b',
+      '/campaigns/campaign-1/sessions/session-a',
+    ]);
+    await expectNoAxeViolations(container);
+  });
+
+  it('says so on the transitions and in the picker, apart from what was visited now', async () => {
+    const { user } = openRun({ sessions: history });
+    await current('The gate');
+
+    const transition = within(region('Where to')).getByRole('button', { name: /The vault/ });
+    expect(transition).toHaveTextContent('Played in The arrival');
+    expect(within(transition).queryByRole('link')).not.toBeInTheDocument();
+
+    await user.click(transition);
+    await current('The vault');
+    await user.click(screen.getByRole('button', { name: 'Other scene' }));
+
+    expect(screen.getByRole('option', { name: /The gate/ })).toHaveTextContent(
+      'The gate Already played in this session · Played in The return, The arrival',
+    );
+    expect(screen.getByRole('option', { name: 'The tower' })).toBeInTheDocument();
+  });
+
+  it('shows the played mark of a scene that no earlier session passed', async () => {
+    openRun({}, {}, { played: ['gate', 'vault'] });
+    await current('The gate');
+
+    // Once under the heading of the current scene and once on the way to the vault.
+    expect(screen.getAllByText('Played')).toHaveLength(2);
+    expect(within(region('Where to')).getByRole('button', { name: /The vault/ })).toHaveTextContent('Played');
+    expect(within(region('Where to')).getByRole('button', { name: /The cellar/ })).not.toHaveTextContent('Played');
+    expect(screen.queryByText('Played in')).not.toBeInTheDocument();
   });
 });

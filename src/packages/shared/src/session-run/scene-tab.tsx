@@ -10,9 +10,12 @@ import { transitionsOf } from '../articles/scene-transitions';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import { EntryRefLink } from '../links/entry-ref-link';
 import { LinkKind } from '../links/link-kind';
+import { PlayedMark } from '../played/played-mark';
 import type { sceneTab_campaign$key } from './__generated__/sceneTab_campaign.graphql';
 import type { sceneTab_session$key } from './__generated__/sceneTab_session.graphql';
+import { earlierSessions } from './earlier-sessions';
 import { LiveNotes } from './live-notes';
+import { PlayedIn } from './played-in';
 import { SceneNow } from './scene-now';
 import { ColumnHint, SceneColumn, SceneColumns, SceneTitle } from './scene-tab.styled';
 import {
@@ -55,10 +58,23 @@ export function SceneTab({
   const campaign = useFragment(
     graphql`
       fragment sceneTab_campaign on Campaign {
+        id
         articles {
           articleId
           name
           category
+          isPlayed
+        }
+        sessions {
+          id
+          title
+          status
+          date
+          run {
+            path {
+              sceneId
+            }
+          }
         }
         sceneTransitions {
           sourceId
@@ -95,7 +111,12 @@ export function SceneTab({
     `,
     sessionRef,
   );
-  const { articles, sceneTransitions, encounters } = campaign;
+  const { articles, sceneTransitions, encounters, sessions } = campaign;
+  const history = useMemo(() => earlierSessions(sessions, session.id), [sessions, session.id]);
+  const played = useMemo(
+    () => new Set(articles.filter(({ isPlayed }) => isPlayed).map(({ articleId }) => articleId)),
+    [articles],
+  );
   const sessionNpcs = useSessionNpcs(session);
   const scenes = useMemo(
     () =>
@@ -110,6 +131,15 @@ export function SceneTab({
   );
   const scene = currentScene(path, start);
   const sceneId = scene?.id ?? null;
+  const sceneHistory = sceneId === null ? undefined : history.get(sceneId);
+  const playedTextOf = (id: string) => {
+    const titles = history
+      .get(id)
+      ?.map(({ title }) => title)
+      .join(', ');
+
+    return titles ? t`Played in ${titles}` : played.has(id) ? t`Played` : undefined;
+  };
   const visited = visitedSceneIds(path, start);
   const transitions = useMemo(
     () =>
@@ -191,6 +221,11 @@ export function SceneTab({
               t`No scene yet`
             )}
           </Heading>
+          {sceneHistory ? (
+            <PlayedIn campaignId={campaign.id} sessions={sceneHistory} />
+          ) : (
+            sceneId !== null && played.has(sceneId) && <PlayedMark />
+          )}
         </SceneTitle>
         {!scene && (
           <EmptyState
@@ -222,6 +257,7 @@ export function SceneTab({
         expectedIds={session.plan?.expectedScenes.map(({ articleId }) => articleId) ?? []}
         transitions={transitions}
         visited={visited}
+        playedTextOf={playedTextOf}
         hasScene={scene !== null}
         canStepBack={isStepBackPossible}
         onGoTo={goTo}

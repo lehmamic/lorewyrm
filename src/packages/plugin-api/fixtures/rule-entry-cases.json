@@ -5,6 +5,7 @@
       "id": "dnd-2024:item:echo-lantern",
       "replaces": ["dnd-2024:item:echo-lamp"],
       "type": "item",
+      "unlisted": true,
       "name": { "en": "Echo Lantern", "de": "Echolaterne", "fr": " " },
       "description": {
         "en": "A lantern that repeats whispers.",

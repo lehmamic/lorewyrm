@@ -1,31 +1,37 @@
 import { useLingui } from '@lingui/react/macro';
 
+import { VisuallyHidden } from '@lorewyrm/design-system';
+
 import { useFindAddition } from '../../characters/additions-context';
-import { EntryOriginText } from '../../features/entry-origin-text';
-import { groupedEntries } from '../../features/feature-groups';
-import { FeatureHead, FeatureList, FeatureName } from '../../features/feature-row.styled';
+import { type FeatureOfChoice, groupedEntries } from '../../features/feature-groups';
 import { EntryName } from '../../links/entry-name';
-import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
 import { OptionBonus } from '../../workflows/option-bonus';
 import { rollOf } from '../../workflows/roll-of';
 import { useEntryMarks } from '../features/entry-marks';
 import { useEntryOrigins } from '../features/use-entry-origin';
+import { useIsSectionLabel } from '../section-label';
 import { shownEntries, type ShownEntry } from '../sheet-content';
-import { EntryGroup, FieldLabel } from '../sheet-field.styled';
-import { Labelled } from './labelled';
+import { FieldLabel } from '../sheet-field.styled';
+import {
+  EntryRowGroup,
+  EntryRowList,
+  EntryRowName,
+  EntryRowRoot,
+  EntryRowsField,
+  EntryRowText,
+} from './entry-rows-widget.styled';
 import type { WidgetProps } from './widget-props';
 
 type RowGroup = { id: string; name: string | null; entries: readonly ShownEntry[] };
 
-export function EntryRowsWidget(props: WidgetProps) {
+export function EntryRowsWidget({ featureOfChoice, ...props }: WidgetProps & { featureOfChoice: FeatureOfChoice }) {
   const { field, label, data, localize } = props;
   const { t } = useLingui();
+  const isRepeated = useIsSectionLabel(label);
   const marksOf = useEntryMarks(props);
-  const originsOf = useEntryOrigins(props);
+  const originsOf = useEntryOrigins(props, featureOfChoice);
   const findAddition = useFindAddition();
   const entries = shownEntries(field, props);
-  const origins = new Map(entries.map(({ id }) => [id, originsOf(id, field)]));
-  useLoadRuleEntries([...origins.values()].flat().flatMap(({ entryId }) => entryId ?? []));
 
   const row = ({ id, entry, roles = [] }: ShownEntry) => {
     const name = entry ? localize(entry.name) : id;
@@ -35,27 +41,21 @@ export function EntryRowsWidget(props: WidgetProps) {
     });
     // The badge of an addition already names where it comes from.
     const isMarked = findAddition(id) !== undefined;
-    const traced = origins
-      .get(id)!
-      .filter(({ kind }) => kind !== 'added' || !isMarked)
-      .map(({ from, detail }) => ({ from, detail }));
-    const [first, ...more] = traced;
-    const worded = first
-      ? [{ ...first, detail: [first.detail, ...words].filter(Boolean).join(' · ') }, ...more]
-      : [{ from: words.join(' · '), detail: null }];
-    const unexplained = isMarked ? [] : [{ from: t`Rules`, detail: null }];
-    const lines = words.length > 0 ? worded : traced.length > 0 ? traced : unexplained;
+    const origins = originsOf(id).filter(({ kind }) => kind !== 'added' || !isMarked);
+    const isUnexplained = origins.length === 0 && words.length === 0 && !isMarked;
     return (
-      <li key={id}>
-        <FeatureHead>
-          <FeatureName>{entry ? <EntryName entryId={id}>{name}</EntryName> : name}</FeatureName>
-          {marksOf(id)}
-          <OptionBonus option={{ roll: rollOf(data, id) }} />
-          {lines.map(({ from, detail }) => (
-            <EntryOriginText key={`${from} ${detail}`} from={from} detail={detail} />
-          ))}
-        </FeatureHead>
-      </li>
+      <EntryRowRoot key={id}>
+        <EntryRowName>{entry ? <EntryName entryId={id}>{name}</EntryName> : name}</EntryRowName>
+        {marksOf(id)}
+        <OptionBonus option={{ roll: rollOf(data, id) }} />
+        {origins.length > 0 && (
+          <EntryRowText>
+            {origins.map(({ from, detail }) => [from, detail].filter(Boolean).join(' · ')).join(', ')}
+          </EntryRowText>
+        )}
+        {words.length > 0 && <EntryRowText>{words.join(', ')}</EntryRowText>}
+        {isUnexplained && <EntryRowText>{t`Rules`}</EntryRowText>}
+      </EntryRowRoot>
     );
   };
 
@@ -84,13 +84,14 @@ export function EntryRowsWidget(props: WidgetProps) {
   };
 
   return (
-    <Labelled label={label}>
+    <EntryRowsField>
+      {isRepeated ? <VisuallyHidden>{label}</VisuallyHidden> : <FieldLabel>{label}</FieldLabel>}
       {groupsOfRows().map((group) => (
-        <EntryGroup key={group.id}>
+        <EntryRowGroup key={group.id}>
           {group.name && <FieldLabel>{group.name}</FieldLabel>}
-          <FeatureList aria-label={group.name ?? label}>{group.entries.map(row)}</FeatureList>
-        </EntryGroup>
+          <EntryRowList aria-label={group.name ?? label}>{group.entries.map(row)}</EntryRowList>
+        </EntryRowGroup>
       ))}
-    </Labelled>
+    </EntryRowsField>
   );
 }

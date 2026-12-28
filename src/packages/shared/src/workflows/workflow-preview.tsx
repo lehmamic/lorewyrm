@@ -26,10 +26,14 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import { EntryRowsProvider } from '../character-sheet/entry-rows-context';
+import { featuresOfWorkflowChoices } from '../character-sheet/features/use-entry-origin';
 import { type SheetContent, shownEntries, shownFields, usedEntries } from '../character-sheet/sheet-content';
 import { SheetSection } from '../character-sheet/sheet-section';
 import type { CharacterSheetData } from '../character-sheet/use-character-sheet';
 import { DialogDetails } from '../characters/dialog-details';
+import { featureOf } from '../features/chosen-lists';
+import { originsOf } from '../features/feature-groups';
+import type { OfferedChoice } from '../features/offered-choices';
 import { LoadStatus } from '../rule-engine/rule-entries/load-status';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../rule-engine/use-find-entry';
@@ -41,6 +45,7 @@ type WorkflowPreviewProps = {
   pluginId: string;
   character: CharacterDraft;
   sheet: CharacterSheetData | null;
+  offered: readonly OfferedChoice[];
 };
 
 function filledSections(sections: readonly SheetSectionData[], content: SheetContent): SheetSectionData[] {
@@ -52,34 +57,55 @@ function filledSections(sections: readonly SheetSectionData[], content: SheetCon
   });
 }
 
-function PreviewValues({ sections, pack, pluginId, character, sheet: data }: WorkflowPreviewProps) {
+type Calculated = { character: CharacterDraft; data: CharacterSheetData };
+
+// Keeps the last finished rows while the names of the next ones load.
+function useLoaded(character: CharacterDraft, data: CharacterSheetData | null, isLoading: boolean): Calculated | null {
+  const [loaded, setLoaded] = useState<Calculated | null>(null);
+  if (data && !data.hasFailed && !isLoading && (loaded?.character !== character || loaded.data !== data)) {
+    setLoaded({ character, data });
+  }
+  return loaded;
+}
+
+function PreviewValues({ sections, pack, pluginId, character, sheet, offered }: WorkflowPreviewProps) {
   const { t } = useLingui();
   const find = useFindEntry(pack);
-  const traced = traceEntries(character, find);
-  const status = useLoadRuleEntries([...new Set([...usedEntries(character, data), ...traced.map(({ id }) => id)])]);
-  const shown =
-    data && !data.hasFailed && character.entries.length > 0 ? filledSections(sections, { character, data, find }) : [];
+  const featureInPack = featuresOfWorkflowChoices(pack);
+  const featureOfChoice = (key: string) => {
+    const open = offered.find((one) => one.key === key);
+    return (open && featureOf(open, offered, find)) ?? featureInPack(key);
+  };
+  const origins = traceEntries(character, find).flatMap((traced) => [
+    traced.id,
+    ...originsOf(traced, {}, featureOfChoice).flatMap((origin) => (origin.kind === 'entry' ? origin.entryId : [])),
+  ]);
+  const status = useLoadRuleEntries([...new Set([...usedEntries(character, sheet), ...origins])]);
+  const loaded = useLoaded(character, sheet, status === LoadStatus.Loading);
+  const quiet = (text: string) => (
+    <Text size={TextSize.Small} color={TextColor.Muted}>
+      {text}
+    </Text>
+  );
 
-  if (data?.hasFailed && character.entries.length > 0) {
-    return (
-      <Text size={TextSize.Small} color={TextColor.Muted}>
-        {t`The values cannot be calculated yet.`}
-      </Text>
-    );
+  if (character.entries.length === 0 && Object.keys(character.choices).length === 0 && !character.additions?.length) {
+    return quiet(t`What your character has appears here as you choose.`);
   }
-  if (character.entries.length > 0 && (!data || (shown.length === 0 && status === LoadStatus.Loading))) {
+  if (sheet?.hasFailed) {
+    return quiet(t`The values cannot be calculated yet.`);
+  }
+  if (!loaded) {
     return <Spinner label={t`Calculating the values`} />;
   }
-  if (!data || shown.length === 0) {
-    return (
-      <Text size={TextSize.Small} color={TextColor.Muted}>
-        {t`What your character has appears here as you choose.`}
-      </Text>
-    );
+  const { data } = loaded;
+  const shown = filledSections(sections, { ...loaded, find });
+  if (shown.length === 0) {
+    return quiet(t`Nothing here yet`);
   }
   return (
-    <EntryRowsProvider value>
+    <EntryRowsProvider value={featureOfChoice}>
       <PreviewSections>
+        {status === LoadStatus.Failed && quiet(t`Some entries could not be loaded`)}
         {shown.map((section) => (
           <SheetSection
             key={section.id}
@@ -88,7 +114,7 @@ function PreviewValues({ sections, pack, pluginId, character, sheet: data }: Wor
             isDense
             pack={pack}
             pluginId={pluginId}
-            character={character}
+            character={loaded.character}
             data={data}
           />
         ))}
@@ -149,7 +175,7 @@ export function WorkflowPreview(props: WorkflowPreviewProps) {
         </Dialog>
       ) : (
         <>
-          <Heading level={2} size={HeadingSize.Small} id={titleId}>
+          <Heading level={2} size={HeadingSize.Medium} id={titleId}>
             {title}
           </Heading>
           <PreviewValues {...props} />

@@ -13,7 +13,7 @@ import { PluginText } from '../../links/plugin-text';
 import { useMeasures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
 import { useChoiceChanges } from '../choice-changes-context';
-import { useShowsEntryRows } from '../entry-rows-context';
+import { useEntryRows } from '../entry-rows-context';
 import { isEntryTable } from '../entry-table';
 import { useEntryMarks } from '../features/entry-marks';
 import { FeatureGroupsView } from '../features/feature-groups-view';
@@ -53,9 +53,9 @@ export function EntriesWidget(props: WidgetProps) {
   const { isPrinting, lists, tableLists, looseInFields } = useSheetFeatures();
   const { changeable } = useChoiceChanges();
   const isLocked = useIsLocked();
-  const showsRows = useShowsEntryRows();
-  if (showsRows) {
-    return <EntryRowsWidget {...props} />;
+  const featureOfChoice = useEntryRows();
+  if (featureOfChoice) {
+    return <EntryRowsWidget {...props} featureOfChoice={featureOfChoice} />;
   }
   if (!isDense && isEntryTable(field, data.stats)) {
     return <EntryTableWidget {...props} />;

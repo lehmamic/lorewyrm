@@ -47,8 +47,6 @@ export function resourceKeysOf(
 export type Origin =
   { kind: 'entry'; entryId: string; step: ProgressionPoint | null } | { kind: 'added' } | { kind: 'own' };
 
-export type FeatureOrigin = Exclude<Origin, { kind: 'own' }> | null;
-
 type RoleFilter = Pick<SheetField, 'roles' | 'exceptRoles'>;
 
 export type FeatureOfChoice = (key: string) => string | undefined;
@@ -82,12 +80,4 @@ export function originsOf(
   }
   const found: Origin[] = [...entries.values(), ...(isAdded ? [{ kind: 'added' } as const] : [])];
   return found.length === 0 && isOwn ? [{ kind: 'own' }] : found;
-}
-
-export function originOf(
-  traced: Pick<TracedEntry, 'id' | 'sources'>,
-  featureOfChoice?: FeatureOfChoice,
-): FeatureOrigin {
-  const [first] = originsOf(traced, {}, featureOfChoice);
-  return first && first.kind !== 'own' ? first : null;
 }

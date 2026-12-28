@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { groupedEntries, originOf, originsOf, otherGroupId, resourceKeysOf } from './feature-groups';
+import { groupedEntries, originsOf, otherGroupId, resourceKeysOf } from './feature-groups';
 
 const groups = [
   { id: 'post', label: { en: 'Post' } },
@@ -55,21 +55,19 @@ describe('The uses of a feature', () => {
 
 describe('The origin of a feature', () => {
   const from = (source: string, step?: { track: string; at: number }) =>
-    originOf({ id: 'x:feature:a', sources: [{ from: source, root: source, step }] });
+    originsOf({ id: 'x:feature:a', sources: [{ from: source, root: source, step }] });
 
   it('names the entry and the step', () => {
-    expect(from('x:calling:one', { track: 'level', at: 2 })).toEqual({
-      kind: 'entry',
-      entryId: 'x:calling:one',
-      step: { track: 'level', at: 2 },
-    });
-    expect(from('x:calling:one#trade')).toMatchObject({ entryId: 'x:calling:one' });
+    expect(from('x:calling:one', { track: 'level', at: 2 })).toEqual([
+      { kind: 'entry', entryId: 'x:calling:one', step: { track: 'level', at: 2 } },
+    ]);
+    expect(from('x:calling:one#trade')).toMatchObject([{ entryId: 'x:calling:one' }]);
   });
 
-  it('knows additions and has none for what the character owns itself', () => {
-    expect(from('added')).toEqual({ kind: 'added' });
-    expect(from('owned')).toBeNull();
-    expect(from('create#word')).toBeNull();
+  it('knows additions and what the character owns itself', () => {
+    expect(from('added')).toEqual([{ kind: 'added' }]);
+    expect(from('owned')).toEqual([{ kind: 'own' }]);
+    expect(from('create#word')).toEqual([{ kind: 'own' }]);
   });
 });
 
@@ -107,6 +105,6 @@ describe('The origins of an entry', () => {
     const traced = { id: 'x:tongue:a', sources: [from('create#languages')] };
 
     expect(originsOf(traced, {}, () => 'x:feature:speech')).toEqual([entry('x:feature:speech')]);
-    expect(originOf(traced)).toBeNull();
+    expect(originsOf(traced)).toEqual([{ kind: 'own' }]);
   });
 });

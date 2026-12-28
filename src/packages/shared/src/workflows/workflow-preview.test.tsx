@@ -8,6 +8,9 @@ import type { CharacterDraft, PluginPack, SheetSection } from '@lorewyrm/plugin-
 import type { CharacterSheetData } from '../character-sheet/use-character-sheet';
 import { AdditionsProvider, type ShownAddition } from '../characters/additions-context';
 import { Locale } from '../i18n/locale';
+import { createRuleEntries, type RuleEntryLoader } from '../rule-engine/rule-entries/create-rule-entries';
+import { RuleEntriesContext } from '../rule-engine/rule-entries/rule-entries-context';
+import type { RuleEntry } from '../rule-engine/rule-entries/rule-entry';
 import { Providers } from '../test/render-app';
 import { testBundleWithPackEntries } from '../test/test-plugin-host';
 import { WorkflowPreview } from './workflow-preview';
@@ -57,26 +60,46 @@ type Options = {
   sheet?: CharacterSheetData | null;
   additions?: readonly ShownAddition[];
   locale?: Locale;
+  loadByIds?: RuleEntryLoader['byIds'];
 };
 
-function renderPreview({
+function previewOf({
   pack = lantern,
   sections = pack.sheet!.sections.filter(({ area }) => area === 'preview'),
   draft = character,
   sheet = derived,
   additions = [{ entryId: craft('lockwork'), note: null, isFromGameMaster: true }],
   locale,
-}: Options = {}) {
-  return render(
+}: Options) {
+  return (
     <Providers locale={locale}>
       <AdditionsProvider value={additions}>
         <main>
-          <WorkflowPreview sections={sections} pack={pack} pluginId="lantern-guild" character={draft} sheet={sheet} />
+          <WorkflowPreview
+            sections={sections}
+            pack={pack}
+            pluginId="lantern-guild"
+            character={draft}
+            sheet={sheet}
+            offered={[]}
+          />
         </main>
       </AdditionsProvider>
-    </Providers>,
+    </Providers>
   );
 }
+
+function renderPreview({ loadByIds, ...options }: Options = {}) {
+  const entries = loadByIds
+    ? createRuleEntries({ ...lantern, entries: [] }, { byFilter: () => Promise.resolve([]), byIds: loadByIds })
+    : null;
+  const within_ = (shown: Options) => <RuleEntriesContext value={entries}>{previewOf(shown)}</RuleEntriesContext>;
+  const { rerender, ...view } = render(within_(options));
+  return { ...view, change: (next: Options) => rerender(within_({ ...options, ...next })) };
+}
+
+const ruleEntriesOf = (ids: readonly string[]): RuleEntry[] =>
+  lantern.entries.flatMap((entry) => (ids.includes(entry.id) ? [{ entry, isOpen: true, isInCompendium: false }] : []));
 
 const rowOf = (name: string) => screen.getByText(name).closest('li')!;
 
@@ -89,7 +112,7 @@ describe('WorkflowPreview', () => {
 
     const card = await screen.findByRole('complementary', { name: 'What you already have' });
     expect(within(card).getAllByRole('listitem')).toHaveLength(4);
-    expect(rowOf('Wick trimming')).toHaveTextContent(/^Wick trimmingWardenLampwright$/);
+    expect(rowOf('Wick trimming')).toHaveTextContent(/^Wick trimmingWarden, Lampwright$/);
     expect(rowOf('Map making')).toHaveTextContent(/^Map makingOwn choice$/);
     expect(rowOf('Lockwork')).toHaveTextContent(/^LockworkFrom the game master$/);
     expect(rowOf('Herb lore')).toHaveTextContent(/^Herb loreRules$/);
@@ -149,7 +172,6 @@ describe('WorkflowPreview', () => {
           bind: 'entries.tool',
           roles: ['proficiency'],
           roleLabels: { proficiency: { en: 'Trained' } },
-          table: true,
         },
       ],
     };
@@ -168,9 +190,114 @@ describe('WorkflowPreview', () => {
     });
 
     await screen.findByText('Pick set');
-    expect(rowOf('Pick set')).toHaveTextContent('Flamekeeper · Trained');
+    expect(rowOf('Pick set')).toHaveTextContent('FlamekeeperTrained');
     expect(rowOf('Pick set')).toHaveTextContent('+4');
     expect(rowOf('Pick set')).not.toHaveTextContent('Tinker');
+  });
+
+  it('lets the words of two roles stand beside both origins, not at one of them', async () => {
+    const tool = 'lantern-guild:tool:pick-set';
+    const calling = 'lantern-guild:calling:flamekeeper';
+    const pack: PluginPack = {
+      ...lantern,
+      entries: lantern.entries.map((entry) =>
+        entry.id === calling ? { ...entry, grants: [{ type: 'entry', entry: tool, as: 'ready' }] } : entry,
+      ),
+    };
+    const section: SheetSection = {
+      id: 'known',
+      label: { en: 'Tools' },
+      area: 'preview',
+      fields: [
+        {
+          id: 'tools',
+          widget: 'entries',
+          bind: 'entries.tool',
+          roleLabels: { ready: { en: 'always ready' }, 'from-path': { en: 'Path' } },
+        },
+      ],
+    };
+
+    renderPreview({
+      pack,
+      sections: [section],
+      draft: { ...character, entries: [{ id: 'lantern-guild:path:tinker' }, { id: calling }] },
+      sheet: { ...derived, stats: { values: {}, entries: [{ id: tool, roles: ['from-path', 'ready'] }] } },
+    });
+
+    expect(await screen.findByText('Tinker, Flamekeeper')).toBeInTheDocument();
+    expect(screen.getByText('Path, always ready')).toBeInTheDocument();
+  });
+
+  it('names two origins of the same name', async () => {
+    const complaints = vi.spyOn(console, 'error');
+    const pack: PluginPack = {
+      ...lantern,
+      entries: lantern.entries.map((entry) =>
+        entry.id === 'lantern-guild:calling:lampwright' ? { ...entry, name: { en: 'Warden' } } : entry,
+      ),
+    };
+
+    renderPreview({ pack });
+
+    expect(await screen.findByText('Warden, Warden')).toBeInTheDocument();
+    expect(complaints).not.toHaveBeenCalled();
+    complaints.mockRestore();
+  });
+
+  it('shows what choices and additions give before the first entry', async () => {
+    const { change } = renderPreview({ draft: { ...character, entries: [], additions: [] } });
+    expect(await screen.findByText('Map making')).toBeInTheDocument();
+
+    change({ draft: { ...character, entries: [], choices: {} } });
+    expect(screen.getByText('Lockwork')).toBeInTheDocument();
+    expect(screen.queryByText('What your character has appears here as you choose.')).not.toBeInTheDocument();
+  });
+
+  it('says that nothing is here when the choices so far give nothing', async () => {
+    renderPreview({ sheet: { ...derived, stats: { values: {}, entries: [] } } });
+
+    expect(await screen.findByText('Nothing here yet')).toBeInTheDocument();
+  });
+
+  it('shows no ids while the names load and keeps the last rows for the next ones', async () => {
+    const waiting: (() => void)[] = [];
+    const loadByIds = (ids: readonly string[]) =>
+      new Promise<RuleEntry[]>((resolve) => waiting.push(() => resolve(ruleEntriesOf(ids))));
+    const answer = () => act(async () => waiting.splice(0).forEach((go) => go()));
+    const wardenOnly = { ...character, entries: [{ id: 'lantern-guild:path:warden' }], choices: {}, additions: [] };
+    const sheetOf = (...ids: string[]): CharacterSheetData => ({
+      ...derived,
+      stats: { values: {}, entries: ids.map((id) => ({ id: craft(id) })) },
+    });
+    const { container, change } = renderPreview({
+      loadByIds,
+      draft: wardenOnly,
+      sheet: sheetOf('wick-trimming'),
+      additions: [],
+    });
+
+    expect(await screen.findByRole('status', { name: 'Calculating the values' })).toBeInTheDocument();
+    expect(container).not.toHaveTextContent('lantern-guild:');
+    await answer();
+    await answer();
+    expect(rowOf('Wick trimming')).toHaveTextContent(/^Wick trimmingWarden$/);
+
+    change({
+      draft: { ...wardenOnly, choices: character.choices },
+      sheet: sheetOf('wick-trimming', 'maps'),
+    });
+    expect(screen.getByText('Wick trimming')).toBeInTheDocument();
+    expect(container).not.toHaveTextContent('lantern-guild:');
+    await answer();
+    expect(await screen.findByText('Map making')).toBeInTheDocument();
+  });
+
+  it('shows the rows without names and says so when loading fails', async () => {
+    renderPreview({ loadByIds: () => Promise.reject(new Error('offline')) });
+
+    expect(await screen.findByText('Some entries could not be loaded')).toBeInTheDocument();
+    expect(screen.getByText(craft('maps'))).toBeInTheDocument();
   });
 
   it('heads the groups the rule system states, as the sheet does', async () => {
@@ -241,6 +368,7 @@ describe('the preview of a plugin with a table of entries', () => {
             sections={sections}
             pack={pack}
             pluginId="ember-choir"
+            offered={[]}
             character={{ entries: [{ id: 'ember-choir:calling:cantor' }], choices: {} } as unknown as CharacterDraft}
             sheet={{
               stats: {

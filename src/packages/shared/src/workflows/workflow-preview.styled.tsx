@@ -39,5 +39,5 @@ export const PreviewRoot = styled.aside`
 export const PreviewSections = styled.div`
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
 `;

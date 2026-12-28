@@ -4361,6 +4361,7 @@ msgid "Nothing found. Try another name."
 msgstr "Nichts gefunden. Versuche einen anderen Namen."
 
 #: src/packages/shared/src/character-sheet/widgets/entry-table-widget.tsx
+#: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Nothing here yet"
 msgstr "Noch nichts vorhanden"
 
@@ -6285,6 +6286,7 @@ msgid "Slot {0}"
 msgstr "Termin {0}"
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
+#: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Some entries could not be loaded"
 msgstr "Einige Einträge konnten nicht geladen werden"
 

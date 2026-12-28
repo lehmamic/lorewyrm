@@ -3,8 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
-import type { CharacterDraft } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, OpenChoice } from '@lorewyrm/plugin-api';
 
+import type { PluginHost } from '../../rule-engine/plugin-host';
 import { characterFixture, createFixtureApi, workflowDraftFixture } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
 import { renderApp } from '../../test/render-app';
@@ -21,7 +22,7 @@ const draft: CharacterDraft = {
 };
 const slow = { timeout: autosaveDelay * 4 };
 
-function setUp(stepId: string, state: CharacterDraft, workflowId = 'create') {
+function setUp(stepId: string, state: CharacterDraft, workflowId = 'create', host: Partial<PluginHost> = {}) {
   const rulePlugin = rulePluginFixture(testBundle('lantern-guild'));
   const characters = [
     characterFixture({
@@ -35,7 +36,7 @@ function setUp(stepId: string, state: CharacterDraft, workflowId = 'create') {
   const app = renderApp({
     path: '/characters/character-1/workflow',
     fetchGraphQL: createFixtureApi({ characters, onMutation }),
-    createPluginHost: () => createTestPluginHost([]),
+    createPluginHost: () => createTestPluginHost([], host),
   });
   return { ...app, user: userEvent.setup() };
 }
@@ -74,7 +75,29 @@ describe('What the character already has beside the steps of a workflow', () => 
     );
     const list = within(await card());
 
-    expect((await list.findByText('Wick trimming')).closest('li')).toHaveTextContent(/^Wick trimmingWardenLampwright$/);
+    expect((await list.findByText('Wick trimming')).closest('li')).toHaveTextContent(
+      /^Wick trimmingWarden, Lampwright$/,
+    );
+  });
+
+  it('names the feature of a choice that only the plugin offers while it runs', async () => {
+    const languages: OpenChoice = {
+      key: 'create#languages',
+      choice: {
+        id: 'languages',
+        type: 'pick',
+        label: { en: 'Languages' },
+        count: 1,
+        from: { types: ['craft'] },
+        feature: 'lantern-guild:path:tinker',
+      },
+    };
+    setUp('lantern', { ...draft, choices: { [languages.key]: { entries: ['lantern-guild:craft:maps'] } } }, 'create', {
+      options: () => Promise.resolve({ choices: [languages] }),
+    });
+    const list = within(await card());
+
+    await waitFor(() => expect(list.getByText('Map making').closest('li')).toHaveTextContent(/^Map makingTinker$/));
   });
 
   it('is beside the steps that change choices', async () => {

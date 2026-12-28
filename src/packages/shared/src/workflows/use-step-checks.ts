@@ -23,7 +23,7 @@ export function useStepIssues(
   const { locale } = useLocale();
   const entries = useRuleEntries() ?? undefined;
   const inputs = useStepInputs();
-  const [issues, setIssues] = useState<IssuesByStep>({});
+  const [checked, setChecked] = useState<{ issues: IssuesByStep; by: unknown }>({ issues: {}, by: null });
   const key = steps.map(({ id }) => id).join(' ');
   const leftKey = steps.flatMap((step) => (isLeft(step) ? [step.id] : [])).join(' ');
 
@@ -49,7 +49,7 @@ export function useStepIssues(
         found[step] = await validate(step, !leftSteps.includes(step)).catch(() => undefined);
       }
       if (active) {
-        setIssues(found);
+        setChecked({ issues: found, by: validate });
       }
     };
     void checkAll();
@@ -64,11 +64,12 @@ export function useStepIssues(
     for (const step of stepIds) {
       found[step] = await validate(step);
     }
-    setIssues(found);
+    setChecked({ issues: found, by: validate });
     return Object.values(found).flat();
   };
 
-  return { issues, check };
+  // The issues of a former character stay until all steps are checked again.
+  return { issues: checked.issues, isCurrent: checked.by === validate, check };
 }
 
 export function emptyStepIds(

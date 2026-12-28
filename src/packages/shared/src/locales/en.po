@@ -111,6 +111,7 @@ msgstr "{count} chosen"
 msgid "{count} from <0>{name}</0>"
 msgstr "{count} from <0>{name}</0>"
 
+#: src/packages/shared/src/workflows/open-points.tsx
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "{count} open"
 msgstr "{count} open"
@@ -195,6 +196,10 @@ msgstr "{inviter} invites you to write this world with them."
 msgid "{label} ({count})"
 msgstr "{label} ({count})"
 
+#: src/packages/shared/src/workflows/steps/equipment-block.tsx
+msgid "{label} (you choose this elsewhere)"
+msgstr "{label} (you choose this elsewhere)"
+
 #: src/packages/shared/src/compendium/entry-rolls.tsx
 msgid "{label} could not be rolled. Try again."
 msgstr "{label} could not be rolled. Try again."
@@ -259,6 +264,10 @@ msgstr "{migrated, plural, one {# document gets its old ids back.} other {# docu
 msgid "{migrated} converted"
 msgstr "{migrated} converted"
 
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "{min, plural, one {Choose # option.} other {Choose at least # options.}}"
+msgstr "{min, plural, one {Choose # option.} other {Choose at least # options.}}"
+
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{minutes} min"
 msgstr "{minutes} min"
@@ -292,6 +301,10 @@ msgstr "{name} changed"
 #: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
 msgid "{name} check"
 msgstr "{name} check"
+
+#: src/packages/shared/src/characters/choice-changes.tsx
+msgid "{name} chosen"
+msgstr "{name} chosen"
 
 #: src/packages/shared/src/articles/article-document.tsx
 #: src/packages/shared/src/statblocks/statblock-document.tsx
@@ -1613,6 +1626,13 @@ msgstr "Choose"
 msgid "Choose {max}"
 msgstr "Choose {max}"
 
+#: src/packages/shared/src/character-sheet/missing-choices.tsx
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+#: src/packages/shared/src/characters/choice-changes.tsx
+#: src/packages/shared/src/features/change-pencil.tsx
+msgid "Choose {name}"
+msgstr "Choose {name}"
+
 #: src/packages/shared/src/workflows/choices/joined-choice-field.tsx
 msgid "Choose {total}:"
 msgstr "Choose {total}:"
@@ -2601,6 +2621,10 @@ msgstr "Everything"
 msgid "Everything here has been played."
 msgstr "Everything here has been played."
 
+#: src/packages/shared/src/workflows/runner-notices.tsx
+msgid "Everything is chosen"
+msgstr "Everything is chosen"
+
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "Everything on the server. Players see only the free rules and what is unlocked in their campaign."
 msgstr "Everything on the server. Players see only the free rules and what is unlocked in their campaign."
@@ -2794,6 +2818,14 @@ msgstr "Free scene"
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "Friday"
 msgstr "Friday"
+
+#: src/packages/shared/src/workflows/summary/received-section.tsx
+msgid "from {names}"
+msgstr "from {names}"
+
+#: src/packages/shared/src/workflows/choices/choice-field.tsx
+msgid "From {origin}"
+msgstr "From {origin}"
 
 #: src/packages/shared/src/npcs/article-npcs.tsx
 #: src/packages/shared/src/session-run/scene-npc-block.tsx
@@ -4903,6 +4935,11 @@ msgstr "Open world article"
 msgid "Opponents and allies"
 msgstr "Opponents and allies"
 
+#: src/packages/shared/src/workflows/choices/choice-field.tsx
+#: src/packages/shared/src/workflows/steps/text-step.tsx
+msgid "Optional"
+msgstr "Optional"
+
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Optional, e.g. the name your group gave itself."
 msgstr "Optional, e.g. the name your group gave itself."
@@ -6090,6 +6127,10 @@ msgstr "Save as empty shell"
 msgid "Save basics"
 msgstr "Save basics"
 
+#: src/packages/shared/src/workflows/runner-footer.tsx
+msgid "Save draft"
+msgstr "Save draft"
+
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Save party"
 msgstr "Save party"
@@ -6620,6 +6661,10 @@ msgstr "Somebody"
 msgid "Someone"
 msgstr "Someone"
 
+#: src/packages/shared/src/character-sheet/missing-choices.tsx
+msgid "Something is still to choose"
+msgstr "Something is still to choose"
+
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Something that is in no scene. It becomes a note on the path."
 msgstr "Something that is in no scene. It becomes a note on the path."
@@ -6707,6 +6752,10 @@ msgstr "Start your first campaign"
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
 msgid "Started"
 msgstr "Started"
+
+#: src/packages/shared/src/workflows/starting-money.tsx
+msgid "Starting money: {sum}"
+msgstr "Starting money: {sum}"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/links/use-target-kind-label.ts
@@ -7976,6 +8025,10 @@ msgstr "What you entered is kept."
 msgid "What you gain"
 msgstr "What you gain"
 
+#: src/packages/shared/src/workflows/summary/received-section.tsx
+msgid "What you receive"
+msgstr "What you receive"
+
 #: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "What your character has appears here as you choose."
 msgstr "What your character has appears here as you choose."
@@ -8259,6 +8312,10 @@ msgstr "Your character"
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "Your characters could not be loaded. You can still save the entry."
 msgstr "Your characters could not be loaded. You can still save the entry."
+
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "Your choice applies as soon as you save it. You cannot change it on the sheet afterwards."
+msgstr "Your choice applies as soon as you save it. You cannot change it on the sheet afterwards."
 
 #: src/packages/shared/src/workflows/use-leave-workflow.ts
 msgid "Your draft is kept."

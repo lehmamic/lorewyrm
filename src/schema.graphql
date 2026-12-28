@@ -293,7 +293,7 @@ type Mutation {
   "Changes play values with a JSON merge patch (RFC 7386)."
   changeCharacterPlay(input: ChangeCharacterPlayInput!): ChangeCharacterPlayPayload!
     @cost(weight: "10")
-  "Changes one choice of a finished character that its rule plugin marks as changeable at a rest, checked as at its creation."
+  "Changes one choice of a finished character that is changeable at a rest, or fills in a required pick without an answer."
   changeCharacterChoice(input: ChangeCharacterChoiceInput!): ChangeCharacterChoicePayload!
     @cost(weight: "10")
   "Changes several choices of a finished character at once, checked as at its creation. All are stored or none."

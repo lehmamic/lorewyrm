@@ -33,8 +33,8 @@ export function PlayedWorkflow(props: PlayedWorkflowProps) {
   const workflow = pack.workflows?.find(({ id }) => id === open.workflow);
   const workflowId = open.workflow;
   const kept = useMemo(
-    () => (pack.ruleOptions && finished && workflow ? JSON.stringify(keptChoicesOf(finished, workflow)) : null),
-    [finished, pack, workflow],
+    () => (finished && workflow ? JSON.stringify(keptChoicesOf(finished, workflow)) : null),
+    [finished, workflow],
   );
   const inputs = useStepInputsOf(pack, noRuleOptions, kept);
   const before = useMemo(() => {

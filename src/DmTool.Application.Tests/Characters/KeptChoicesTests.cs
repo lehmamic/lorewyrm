@@ -55,7 +55,7 @@ public sealed class KeptChoicesTests
     }
 
     [Fact]
-    public async Task TheResponseHasThemOnlyForAFinishedCharacterOfAPluginWithRuleOptions()
+    public async Task TheResponseHasThemOnlyForAFinishedCharacter()
     {
         var (context, campaign) = Arrange(Declared);
         var character = Character.Start(
@@ -73,7 +73,7 @@ public sealed class KeptChoicesTests
             StringComparison.Ordinal);
 
         context.Has(Plugin("1.1.0", pack: $$"""{ "entries": [], {{Workflows}} }"""));
-        Assert.Null((await context.CharacterResponses.CreateAsync(character, Token)).Draft!.Kept);
+        Assert.NotNull((await context.CharacterResponses.CreateAsync(character, Token)).Draft!.Kept);
     }
 
     private static JsonNode Kept(string finished, string workflow) =>

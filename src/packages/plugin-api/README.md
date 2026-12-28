@@ -214,7 +214,7 @@ A rule option is a switch that a game master sets per campaign. When the pack de
 `validateStep` has `ruleOptions`: every declared id with the value of the campaign, or its default. A character without a campaign gets the
 defaults. `deriveStats` never sees the options, so switching one never changes the sheet of a finished character.
 
-The request of a character that was finished before also has `kept`: the `choices` it had when the open workflow began, and `entries`, the ids
+The request of a character that was finished before also has `kept`, with or without `ruleOptions`: the `choices` it had when the open workflow began, and `entries`, the ids
 of the top-level entries it has when the workflow starts, including its earlier picks of the workflow's own choices. In a workflow of the kind
 `advance`, `kept.choices` leaves out the choices of that workflow's own steps, because they belong to the former level.
 
@@ -243,6 +243,25 @@ may keep it, but may not swap it for another one or add a second.
 - Compute `max` from `ruleOptions` when a permission raises a number instead of lifting a limit.
 
 Your own `validateStep` can read `request.kept` for the same purpose.
+
+### Spare a gap
+
+The server checks every step of `create` on every change of a finished character. When a new version of your plugin asks a choice that older
+characters never made, `validateStep` must not report it for them, or they could not change anything else:
+
+```ts
+import type { PluginV1 } from '@lorewyrm/plugin-api';
+
+export const validateStep: NonNullable<PluginV1['validateStep']> = ({ step, character, kept }) => {
+  const isMissing = !character.choices['create#tide'];
+  const hadNone = kept && !kept.choices['create#tide'];
+  return step === 'person' && isMissing && !hadNone
+    ? [{ code: 'missing-choice', choice: 'create#tide', message: 'Choose a birth tide.' }]
+    : [];
+};
+```
+
+`plugin test` checks the characters of `migrations/fixtures/` with `kept` in the same way.
 
 ### Additions
 
@@ -625,7 +644,10 @@ without `count` and `feature`, so a choice has one of the two.
   stays stored under its own choice, and goes when the source of that choice goes.
 - Put `changeAt` or `changes` on a choice of an entry or of a step of the workflow of the kind `create`. The hook `options` may return it too. A
   choice that only another workflow offers cannot be changed.
-- A marked choice that the player left empty at creation is not offered later and cannot be changed.
+- An optional choice that the player left empty at creation is not offered later and cannot be changed.
+- A required `pick` without an answer can be filled in on the sheet of a finished character at any time, marked or not. That happens when a new
+  version adds a choice and `validateStep` spares the gap, see [spare a gap](#spare-a-gap). It stands apart from the other choices of its
+  `list` until it is filled.
 - The options of such a choice can open further choices of the type `pick` or `assign`, but not `roll`, `table` or `budget`, which write values
   of the character. `plugin test` and the upload refuse fixed options that do. An entry picked with `from` that has such a choice of its own is
   not checked: the change is then refused when a player makes it. So do not mark such a choice.
@@ -741,6 +763,47 @@ show values of the rules in between:
   header of the sheet, a field with `section` whose id the create workflow has twice, and a widget `aliases` that is bound to
   something else, is in the header or exists twice.
 - The print does not change: it shows no further names.
+
+## Choices of a text step
+
+A step of the kind `text` can ask choices besides its fields, declared with `choices` or returned by the hook `options`. The app shows
+them above the fields, in the creation and in its summary. Fields are always optional, so what the player must say is a choice without
+`optional`, which `validateStep` reports while it is missing. API `1.45` shows them, so name it in `manifest.json`.
+
+```json
+{
+  "id": "person",
+  "kind": "text",
+  "label": { "en": "About you" },
+  "choices": [
+    {
+      "id": "tide",
+      "type": "pick",
+      "count": 1,
+      "label": { "en": "Birth tide" },
+      "options": [{ "id": "ebb" }, { "id": "flood" }]
+    }
+  ],
+  "fields": [{ "id": "eyes", "label": { "en": "Eye colour" } }]
+}
+```
+
+## Packages in an equipment step
+
+A choice that the hook `options` returns for a step of the kind `equipment` shows under the name of the entry that declares it, with its
+options as cards. The app writes nothing about your rules, it reads the grants of an option:
+
+- A card lists what its option grants: entries with their quantity, coins and the label of a choice inside, and then what was picked for it.
+  The `description` stands behind "More about it", or the `summary` where there is no description.
+- An option that grants only coins shows its own `summary` or `description`.
+- A choice that an option grants is asked inside the card of that option, at any depth. When several options grant it, that is the picked one.
+  When the hook does not offer it although its option is picked, the card says "you choose this elsewhere". Leave it out this way when another
+  choice answers it. The app does not know which one, or whether it is made.
+- Under the packages the app adds up the `currency` grants of the picked options and names what each entry gives. A currency has the label that
+  `currencies` of a fact with the format `price` gives it, without one the app shows its id in capitals.
+- The overview of a workflow lists what the `entries` and `inventory` fields of your sheet show, and those of the sections with the area
+  `preview` that the workflow names, with the entry that gives it. An item from the `contents` of a pack that your plugin unpacks names the
+  pack. For a character that was finished before, the overview lists only what is new.
 
 ## Notes in groups
 
@@ -1059,6 +1122,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.44.x` describes API `1.44`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.45.x` describes API `1.45`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

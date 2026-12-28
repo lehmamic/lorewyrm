@@ -1,5 +1,6 @@
 import type { CharacterDraft, FindEntry, PluginPack, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
+import { choicesOfOfferedStep } from '../../features/offered-choices';
 import { entryPart, joinParts, type TextPart, textPart } from '../../links/text-part';
 import type { Measures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
@@ -9,7 +10,7 @@ import { fixedGrants, fixedOwned, type ShownOwnedOption } from '../fixed-owned';
 import { grantedIds } from '../option-contents';
 import { originOfChoice } from '../origin-of-choice';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
-import { choicesOfStep, type StepOptionsState } from '../use-step-options';
+import type { StepOptionsState } from '../use-step-options';
 import { selectionParts } from './selection-text';
 import type { OptionsByStep } from './use-options-by-step';
 
@@ -32,10 +33,7 @@ export type SummaryContext = {
 
 export function shownChoices(step: WorkflowStep, { options, hasFailed }: StepOptionsState, context: SummaryContext) {
   const { workflow, character, find } = context;
-  if (step.kind !== 'choices') {
-    return options.choices ?? [];
-  }
-  return hasFailed && !step.choices ? [] : choicesOfStep(workflow, step, options, character, find);
+  return hasFailed && !step.choices ? [] : choicesOfOfferedStep(workflow, step, options, character, find);
 }
 
 export function choiceLines(step: WorkflowStep, options: StepOptionsState, context: SummaryContext): SummaryLine[] {
@@ -68,7 +66,12 @@ function ownedOptions(step: WorkflowStep, options: StepOptionsState, context: Su
   ];
 }
 
-export function alreadyOwned(step: WorkflowStep, options: StepOptionsState, context: SummaryContext): TextPart[] {
+export function alreadyOwned(
+  step: WorkflowStep,
+  options: StepOptionsState,
+  context: SummaryContext,
+  shownIds: ReadonlySet<string>,
+): TextPart[] {
   const { character, find, localize, measures } = context;
   const picked = shownChoices(step, options, context).flatMap(({ key }) => character.choices[key]?.entries ?? []);
   const fixed = new Set(fixedGrants(character, context).map(({ label }) => label));
@@ -82,7 +85,7 @@ export function alreadyOwned(step: WorkflowStep, options: StepOptionsState, cont
   };
   const distinct = new Map(
     ownedOptions(step, options, context)
-      .filter(({ label }) => !pickedNames.has(label))
+      .filter(({ id, label }) => !shownIds.has(id) && !pickedNames.has(label))
       .map((option) => [`${option.label} (${option.origin})`, option]),
   );
   return joinParts(

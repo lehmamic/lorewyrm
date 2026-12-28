@@ -342,7 +342,7 @@ public sealed class CharacterAdditionRulesTests
     }
 
     [Fact]
-    public async Task APluginWithoutRuleOptionsGetsTheRequestItAlwaysGot()
+    public async Task APluginWithoutRuleOptionsGetsTheKeptChoicesButNoOptions()
     {
         Install();
         var character = Finished();
@@ -352,7 +352,7 @@ public sealed class CharacterAdditionRulesTests
         await ChangeAsync(character);
 
         Assert.All(RequestsOfValidation(), request => Assert.Equal(
-            ["character", "step", "workflow"], request.EnumerateObject().Select(property => property.Name).Order()));
+            ["character", "kept", "step", "workflow"], request.EnumerateObject().Select(property => property.Name).Order()));
     }
 
     [Theory]

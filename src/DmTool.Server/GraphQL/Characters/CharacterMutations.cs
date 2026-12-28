@@ -174,7 +174,7 @@ internal static partial class CharacterMutations
 
     [Error<ValidationError>]
     [GraphQLDescription(
-        "Changes one choice of a finished character that its rule plugin marks as changeable at a rest, checked as at its creation.")]
+        "Changes one choice of a finished character that is changeable at a rest, or fills in a required pick without an answer.")]
     public static async Task<CharacterModel> ChangeCharacterChoiceAsync(
         [ID("Character")] CharacterId id,
         [GraphQLDescription("Key of the choice in the choices of the character, such as create#watchword.")] string key,

@@ -4,6 +4,7 @@ import { useId } from 'react';
 import { Checkbox, Heading, HeadingSize } from '@lorewyrm/design-system';
 
 import { ruleShortTextOf } from '../../compendium/short-text';
+import { choicesOfOfferedStep } from '../../features/offered-choices';
 import { PluginText } from '../../links/plugin-text';
 import { textParts } from '../../links/text-part';
 import { useMeasures } from '../../measures/use-measures';
@@ -11,31 +12,33 @@ import { useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-en
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
-import { withBonuses } from '../bonus-choices';
-import { ChoiceList } from '../choice-list';
 import { ChoiceExplanation } from '../choices/choice-field.styled';
-import { hasScoreCards } from '../choices/score-cards';
+import { equipmentBlocks, startingMoney } from '../equipment-blocks';
 import { useMeasuredState } from '../measured-state';
 import { OfferState } from '../offer-state';
 import { OptionPicker } from '../option-picker';
 import { optionView } from '../option-view';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
 import { OwnedList } from '../owned-list';
+import { StartingMoneyLines } from '../starting-money';
 import { useKeptPicks } from '../step-inputs';
 import type { StepOption } from '../step-option';
 import { useArrangedOptions, withSectionGroups } from '../use-arranged-options';
 import { equippedRole } from '../workflow-draft';
+import { EquipmentBlockView } from './equipment-block';
 import { EquipmentSection } from './equipment-step.styled';
 import type { StepProps } from './step-props';
 
-export function EquipmentStep({ step, state, options, issues, pack, pluginId, sheet, dispatch }: StepProps) {
+export function EquipmentStep(props: StepProps) {
+  const { workflow, step, state, options, areOptionsCurrent, issues, pack, pluginId, sheet, dispatch } = props;
   const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();
   const headingId = useId();
   const find = useFindEntry(pack);
   const { character } = state;
-  const choices = withBonuses(options.choices ?? [], (targets) => hasScoreCards(pack, targets));
+  const choices = choicesOfOfferedStep(workflow, step, options, character, find);
+  const offeredKeys = areOptionsCurrent ? new Set(choices.map(({ key }) => key)) : null;
   const offered = useOfferedEntries(pack, step.entries ?? {});
   const offeredIds = offered.items
     .map(({ entry }) => entry.id)
@@ -94,16 +97,23 @@ export function EquipmentStep({ step, state, options, issues, pack, pluginId, sh
 
   return (
     <>
-      <ChoiceList
-        choices={choices}
-        states={options.states}
-        issues={issues}
-        character={character}
-        pack={pack}
-        pluginId={pluginId}
-        sheet={sheet}
-        dispatch={dispatch}
-      />
+      {equipmentBlocks(choices, character.choices).map((block) => (
+        <EquipmentBlockView
+          key={block.ownerId ?? ''}
+          block={block}
+          offeredKeys={offeredKeys}
+          state={state}
+          options={options}
+          issues={issues}
+          pack={pack}
+          pluginId={pluginId}
+          sheet={sheet}
+          dispatch={dispatch}
+        />
+      ))}
+      <div aria-live="polite">
+        <StartingMoneyLines money={startingMoney(choices, character.choices)} pack={pack} find={find} />
+      </div>
       <EquipmentSection aria-labelledby={headingId}>
         <Heading level={3} size={HeadingSize.Small} id={headingId}>
           {listLabel}

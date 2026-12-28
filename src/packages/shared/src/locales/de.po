@@ -111,6 +111,7 @@ msgstr "{count} gewählt"
 msgid "{count} from <0>{name}</0>"
 msgstr "{count} von <0>{name}</0>"
 
+#: src/packages/shared/src/workflows/open-points.tsx
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "{count} open"
 msgstr "{count} offen"
@@ -195,6 +196,10 @@ msgstr "{inviter} lädt dich ein, an dieser Welt mitzuschreiben."
 msgid "{label} ({count})"
 msgstr "{label} ({count})"
 
+#: src/packages/shared/src/workflows/steps/equipment-block.tsx
+msgid "{label} (you choose this elsewhere)"
+msgstr "{label} (wählst du an anderer Stelle)"
+
 #: src/packages/shared/src/compendium/entry-rolls.tsx
 msgid "{label} could not be rolled. Try again."
 msgstr "{label} konnte nicht gewürfelt werden. Versuche es noch einmal."
@@ -259,6 +264,10 @@ msgstr "{migrated, plural, one {# Dokument erhält seine alten IDs zurück.} oth
 msgid "{migrated} converted"
 msgstr "{migrated} umgestellt"
 
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "{min, plural, one {Choose # option.} other {Choose at least # options.}}"
+msgstr "{min, plural, one {Wähle # Option.} other {Wähle mindestens # Optionen.}}"
+
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{minutes} min"
 msgstr "{minutes} Min."
@@ -292,6 +301,10 @@ msgstr "{name} geändert"
 #: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
 msgid "{name} check"
 msgstr "Probe {name}"
+
+#: src/packages/shared/src/characters/choice-changes.tsx
+msgid "{name} chosen"
+msgstr "{name} gewählt"
 
 #: src/packages/shared/src/articles/article-document.tsx
 #: src/packages/shared/src/statblocks/statblock-document.tsx
@@ -1613,6 +1626,13 @@ msgstr "Wählen"
 msgid "Choose {max}"
 msgstr "Wähle {max}"
 
+#: src/packages/shared/src/character-sheet/missing-choices.tsx
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+#: src/packages/shared/src/characters/choice-changes.tsx
+#: src/packages/shared/src/features/change-pencil.tsx
+msgid "Choose {name}"
+msgstr "{name} wählen"
+
 #: src/packages/shared/src/workflows/choices/joined-choice-field.tsx
 msgid "Choose {total}:"
 msgstr "Wähle {total}:"
@@ -2601,6 +2621,10 @@ msgstr "Alles"
 msgid "Everything here has been played."
 msgstr "Hier ist alles gespielt."
 
+#: src/packages/shared/src/workflows/runner-notices.tsx
+msgid "Everything is chosen"
+msgstr "Alles ist gewählt"
+
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "Everything on the server. Players see only the free rules and what is unlocked in their campaign."
 msgstr "Alles auf dem Server. Spieler sehen nur die freien Regeln und was in ihrer Kampagne freigeschaltet ist."
@@ -2794,6 +2818,14 @@ msgstr "Freie Szene"
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "Friday"
 msgstr "Freitag"
+
+#: src/packages/shared/src/workflows/summary/received-section.tsx
+msgid "from {names}"
+msgstr "von {names}"
+
+#: src/packages/shared/src/workflows/choices/choice-field.tsx
+msgid "From {origin}"
+msgstr "Von {origin}"
 
 #: src/packages/shared/src/npcs/article-npcs.tsx
 #: src/packages/shared/src/session-run/scene-npc-block.tsx
@@ -4903,6 +4935,11 @@ msgstr "Welt-Artikel öffnen"
 msgid "Opponents and allies"
 msgstr "Gegner und Verbündete"
 
+#: src/packages/shared/src/workflows/choices/choice-field.tsx
+#: src/packages/shared/src/workflows/steps/text-step.tsx
+msgid "Optional"
+msgstr "Optional"
+
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Optional, e.g. the name your group gave itself."
 msgstr "Optional, z. B. der Name, den sich eure Gruppe gegeben hat."
@@ -6090,6 +6127,10 @@ msgstr "Als leere Hülle speichern"
 msgid "Save basics"
 msgstr "Grunddaten speichern"
 
+#: src/packages/shared/src/workflows/runner-footer.tsx
+msgid "Save draft"
+msgstr "Entwurf speichern"
+
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Save party"
 msgstr "Gruppe speichern"
@@ -6620,6 +6661,10 @@ msgstr "Jemand"
 msgid "Someone"
 msgstr "Jemand"
 
+#: src/packages/shared/src/character-sheet/missing-choices.tsx
+msgid "Something is still to choose"
+msgstr "Es ist noch etwas zu wählen"
+
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Something that is in no scene. It becomes a note on the path."
 msgstr "Etwas, das in keiner Szene steht. Es wird eine Notiz auf dem Pfad."
@@ -6707,6 +6752,10 @@ msgstr "Starte deine erste Kampagne"
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
 msgid "Started"
 msgstr "Gestartet"
+
+#: src/packages/shared/src/workflows/starting-money.tsx
+msgid "Starting money: {sum}"
+msgstr "Startgeld: {sum}"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/links/use-target-kind-label.ts
@@ -7976,6 +8025,10 @@ msgstr "Deine Eingaben bleiben erhalten."
 msgid "What you gain"
 msgstr "Was du erhältst"
 
+#: src/packages/shared/src/workflows/summary/received-section.tsx
+msgid "What you receive"
+msgstr "Das bekommst du"
+
 #: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "What your character has appears here as you choose."
 msgstr "Was dein Charakter hat, erscheint hier, während du wählst."
@@ -8259,6 +8312,10 @@ msgstr "Dein Charakter"
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "Your characters could not be loaded. You can still save the entry."
 msgstr "Deine Charaktere konnten nicht geladen werden. Du kannst den Eintrag trotzdem speichern."
+
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "Your choice applies as soon as you save it. You cannot change it on the sheet afterwards."
+msgstr "Deine Wahl gilt, sobald du sie speicherst. Auf dem Bogen kannst du sie danach nicht mehr ändern."
 
 #: src/packages/shared/src/workflows/use-leave-workflow.ts
 msgid "Your draft is kept."

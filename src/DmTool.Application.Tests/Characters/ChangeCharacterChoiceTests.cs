@@ -60,7 +60,10 @@ public sealed class ChangeCharacterChoiceTests
             { "id": "habits", "label": { "en": "Habits" }, "kind": "choices", "choices": [
               { "id": "watch", "changeAt": ["breather"], {{Pick}} },
               { "id": "home", {{Pick}} },
-              { "id": "motto", "changeAt": ["night"], {{Pick}} }
+              { "id": "motto", "changeAt": ["night"], {{Pick}} },
+              { "id": "spare", "optional": true, {{Pick}} },
+              { "id": "pair", "type": "pick", "count": 2, "label": { "en": "Pair" }, "options": [
+                { "id": "a", "label": { "en": "A" } }, { "id": "b", "label": { "en": "B" } } ] }
             ] }
           ] },
           { "id": "learn", "kind": "advance", "label": { "en": "Learn" }, "steps": [] }
@@ -166,13 +169,41 @@ public sealed class ChangeCharacterChoiceTests
     [InlineData("create#home", "The choice 'create#home' cannot be changed after the character was created.")]
     [InlineData("dnd-2024:crew:pole#oar", "The choice 'dnd-2024:crew:pole#oar' cannot be changed after the character was created.")]
     [InlineData("dnd-2024:crew:gone#tongues", "The choice 'dnd-2024:crew:gone#tongues' cannot be changed after the character was created.")]
-    [InlineData("create#motto", "The character has not made the choice 'create#motto'.")]
+    [InlineData("create#spare", "The character has not made the choice 'create#spare'.")]
     [InlineData("nonsense", "The character has not made the choice 'nonsense'.")]
     public async Task RefusesAChoiceThatIsNotMarkedOrNotMade(string key, string message)
     {
         var character = Finished();
 
         var refused = await Assert.ThrowsAsync<InvalidInputException>(() => ChangeAsync(character, key, Heroned));
+
+        Assert.Equal(message, refused.Message);
+        AssertNothingStored(character);
+    }
+
+    [Theory]
+    [InlineData("create#motto", """{"options":["a"]}""")]
+    [InlineData("create#pair", """{"options":["a","b"]}""")]
+    public async Task FillsARequiredChoiceThatWasNeverMade(string key, string selection)
+    {
+        var character = Finished();
+
+        await ChangeAsync(character, key, selection);
+
+        Assert.True(JsonNode.DeepEquals(
+            JsonNode.Parse(selection), JsonNode.Parse(character.State!)!["choices"]![key]), character.State);
+    }
+
+    [Theory]
+    [InlineData("create#motto", null, "The choice 'create#motto' needs at least 1 picks.")]
+    [InlineData("create#motto", """{"options":[]}""", "The choice 'create#motto' needs at least 1 picks.")]
+    [InlineData("create#pair", """{"options":["a"]}""", "The choice 'create#pair' needs at least 2 picks.")]
+    public async Task RefusesToFillAGapOnlyPartly(string key, string? selection, string message)
+    {
+        var character = Finished();
+
+        var refused = await Assert.ThrowsAsync<InvalidInputException>(
+            () => ChangeAllAsync(character, new ChoiceSelectionChange(key, selection)));
 
         Assert.Equal(message, refused.Message);
         AssertNothingStored(character);
@@ -342,7 +373,7 @@ public sealed class ChangeCharacterChoiceTests
     }
 
     [Fact]
-    public async Task KeptChoicesAreThoseOfTheFinishedCharacterForAPluginWithRuleOptions()
+    public async Task KeptChoicesAreThoseOfTheFinishedCharacterWithOrWithoutRuleOptions()
     {
         var character = Finished();
 
@@ -351,7 +382,7 @@ public sealed class ChangeCharacterChoiceTests
         Assert.Equal(Marsh, kept["choices"]![Tongues]!["entries"]![0]!.GetValue<string>());
         Assert.Equal("dnd-2024:crew:pole", kept["entries"]![0]!.GetValue<string>());
         _context.Has(Plugin("1.1.0", pack: $$"""{ {{Entries}}, {{Workflows}} }"""));
-        Assert.Null(await KeptAsync(character));
+        Assert.NotNull(await KeptAsync(character));
     }
 
     [Fact]

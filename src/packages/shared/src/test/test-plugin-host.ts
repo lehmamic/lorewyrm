@@ -18,6 +18,7 @@ const directories = {
   tidewardens: 'src/packages/plugin-api/fixtures/plugins/tidewardens',
   'shadowrun-6': 'src/packages/plugin-api/fixtures/plugins/shadowrun-6',
   'salt-ledger': 'src/packages/plugin-api/fixtures/plugins/salt-ledger',
+  'drift-caravan': 'src/packages/plugin-api/fixtures/plugins/drift-caravan',
   'ember-choir': 'src/packages/plugin-api/fixtures/plugins/ember-choir',
   'kite-yard': 'src/packages/plugin-api/fixtures/plugins/kite-yard',
 };

@@ -23,15 +23,16 @@ export function useStepInputsOf(
   kept: string | null | undefined,
 ): StepInputs {
   return useMemo(() => {
+    const keptInput = kept ? { kept: JSON.parse(kept) as KeptChoices } : noInputs;
     if (!pack.ruleOptions) {
-      return noInputs;
+      return keptInput;
     }
     const set = new Map(settings.map(({ optionId, isEnabled }) => [optionId, isEnabled]));
     return {
       ruleOptions: Object.fromEntries(
         pack.ruleOptions.map((option) => [option.id, set.get(option.id) ?? option.default]),
       ),
-      ...(kept && { kept: JSON.parse(kept) as KeptChoices }),
+      ...keptInput,
     };
   }, [kept, pack, settings]);
 }

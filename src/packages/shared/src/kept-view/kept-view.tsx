@@ -1,7 +1,5 @@
 import { Activity, type ReactNode, useState } from 'react';
 
-import { KeepUnsavedInput } from '../app-steering/unsaved-input-context';
-
 type KeptViewProps = { isShown: boolean; children: ReactNode };
 
 export function KeptView({ isShown, children }: KeptViewProps) {
@@ -11,11 +9,5 @@ export function KeptView({ isShown, children }: KeptViewProps) {
     setWasShown(true);
   }
 
-  return (
-    (isShown || wasShown) && (
-      <KeepUnsavedInput isShown={isShown}>
-        <Activity mode={isShown ? 'visible' : 'hidden'}>{children}</Activity>
-      </KeepUnsavedInput>
-    )
-  );
+  return (isShown || wasShown) && <Activity mode={isShown ? 'visible' : 'hidden'}>{children}</Activity>;
 }

@@ -3001,6 +3001,10 @@ msgstr "It does not exist, or its book is not unlocked in this campaign."
 msgid "It ended in round {0}. Reopen it to go on, or start again with fresh values."
 msgstr "It ended in round {0}. Reopen it to go on, or start again with fresh values."
 
+#: src/packages/shared/src/details/editable-text.tsx
+msgid "It is empty now."
+msgstr "It is empty now."
+
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "It may have been deleted, or you are not a member."
 msgstr "It may have been deleted, or you are not a member."
@@ -5615,6 +5619,10 @@ msgstr "Saved values"
 msgid "Saved with your account, for the web app and the Studio."
 msgstr "Saved with your account, for the web app and the Studio."
 
+#: src/packages/shared/src/details/editable-text.tsx
+msgid "Saving replaces the text below."
+msgstr "Saving replaces the text below."
+
 #: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 #: src/packages/shared/src/print/sheet/print-ability.tsx
@@ -6932,6 +6940,10 @@ msgstr "This stat block was not found"
 #: src/packages/shared/src/workflows/runner-notices.tsx
 msgid "This step is not complete yet"
 msgstr "This step is not complete yet"
+
+#: src/packages/shared/src/details/editable-text.tsx
+msgid "This text was changed in the meantime"
+msgstr "This text was changed in the meantime"
 
 #: src/packages/shared/src/members/world-members.tsx
 msgid "Through {campaigns}"

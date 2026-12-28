@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useEffect, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -90,6 +90,34 @@ describe('KeptView', () => {
     remove();
 
     expect(hasUnsavedInput()).toBe(false);
+  });
+
+  it('announces nothing any more when the input is saved while it is hidden', async () => {
+    const { probe, hasUnsavedInput } = createUnsavedInputProbe();
+    let finishSave = () => {};
+    function Saving() {
+      const [isDirty, setIsDirty] = useState(true);
+      useAnnounceUnsavedInput(isDirty);
+      useEffect(() => {
+        finishSave = () => setIsDirty(false);
+      }, []);
+      return null;
+    }
+    const ui = (isShown: boolean) => (
+      <UnsavedInputProvider>
+        {probe}
+        <KeptView isShown={isShown}>
+          <Saving />
+        </KeptView>
+      </UnsavedInputProvider>
+    );
+    const { rerender } = render(ui(true));
+    rerender(ui(false));
+    expect(hasUnsavedInput()).toBe(true);
+
+    act(() => finishSave());
+
+    await waitFor(() => expect(hasUnsavedInput()).toBe(false));
   });
 
   it('announces the input of a hidden view in a view that is hidden and shown again', async () => {

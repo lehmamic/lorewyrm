@@ -1,13 +1,4 @@
-import {
-  createContext,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { createContext, type ReactNode, useContext, useInsertionEffect, useState } from 'react';
 
 export type UnsavedInput = {
   announce: () => () => void;
@@ -35,40 +26,6 @@ export function UnsavedInputProvider({ children }: { children: ReactNode }) {
   return <UnsavedInputContext value={unsavedInput}>{children}</UnsavedInputContext>;
 }
 
-export function KeepUnsavedInput({ isShown, children }: { isShown: boolean; children: ReactNode }) {
-  const outer = useContext(UnsavedInputContext);
-  const isHidden = useRef(!isShown);
-  const hasHiddenInput = useRef(false);
-  const kept = useMemo(
-    (): UnsavedInput | null =>
-      outer && {
-        announce: () => {
-          const release = outer.announce();
-          return () => {
-            hasHiddenInput.current ||= isHidden.current;
-            release();
-          };
-        },
-        exists: outer.exists,
-      },
-    [outer],
-  );
-
-  useLayoutEffect(() => {
-    isHidden.current = !isShown;
-  }, [isShown]);
-
-  useEffect(() => {
-    if (isShown) {
-      hasHiddenInput.current = false;
-      return undefined;
-    }
-    return hasHiddenInput.current ? outer?.announce() : undefined;
-  }, [isShown, outer]);
-
-  return <UnsavedInputContext value={kept}>{children}</UnsavedInputContext>;
-}
-
 export function useUnsavedInput(): UnsavedInput | null {
   return useContext(UnsavedInputContext);
 }
@@ -76,7 +33,8 @@ export function useUnsavedInput(): UnsavedInput | null {
 export function useAnnounceUnsavedInput(isDirty: boolean) {
   const unsavedInput = useUnsavedInput();
 
-  useEffect(() => (isDirty ? unsavedInput?.announce() : undefined), [isDirty, unsavedInput]);
+  // Other effects stop in a hidden Activity, but its input is still unsaved and its save can still end
+  useInsertionEffect(() => (isDirty ? unsavedInput?.announce() : undefined), [isDirty, unsavedInput]);
 }
 
 export function useAnnounceUnsavedDraft(draft: unknown): () => void {

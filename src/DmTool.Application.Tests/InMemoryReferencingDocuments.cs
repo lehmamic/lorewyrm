@@ -17,6 +17,9 @@ internal sealed class InMemoryReferencingDocuments<TAggregate>(
     public Task<IReadOnlyList<Guid>> ListIdsAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Guid>>([.. all().Select(idOf)]);
 
+    public IAsyncEnumerable<ReferencingDocument> ReadAllAsync(CancellationToken cancellationToken) =>
+        all().Select(document => new ReferencingDocument(idOf(document), document)).ToAsyncEnumerable();
+
     public Task<IReferencesEntries?> FindAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult<IReferencesEntries?>(all().FirstOrDefault(document => idOf(document) == id));
 

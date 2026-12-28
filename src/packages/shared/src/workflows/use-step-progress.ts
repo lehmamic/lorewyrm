@@ -5,6 +5,7 @@ import { type CharacterDraft, type FindEntry, type StepIssue, type Workflow } fr
 
 import { useLocalize } from '../rule-engine/use-localize';
 import { missingNameCode } from './issues';
+import { onePerList } from './joined-issues';
 import type { OpenPoint } from './open-points';
 import { originOfChoice } from './origin-of-choice';
 import { useStepIssues } from './use-step-checks';
@@ -18,15 +19,21 @@ type Progress = {
   name: string;
   character: CharacterDraft;
   find: FindEntry;
+  listKeys?: ReadonlyMap<string, string>;
 };
 
 export type Readiness = 'complete' | 'open' | 'unknown';
 
-function countOf(issues: readonly StepIssue[]): number {
-  return new Set(issues.map(({ choice, value, code }) => choice ?? value ?? code)).size;
-}
-
-export function useStepProgress({ pluginId, workflow, steps, step, name, character, find }: Progress) {
+export function useStepProgress({
+  pluginId,
+  workflow,
+  steps,
+  step,
+  name,
+  character,
+  find,
+  listKeys = new Map(),
+}: Progress) {
   const { t } = useLingui();
   const localize = useLocalize();
   const positionOf = (stepId: string) =>
@@ -52,6 +59,8 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
     isPluginStep(candidate) ? (issues[candidate.id] ?? []) : missingName;
   const issuesOf = (candidate: ShownStep): readonly StepIssue[] => (isLeft(candidate) ? openIssuesOf(candidate) : []);
   const isChecked = (candidate: ShownStep) => !isPluginStep(candidate) || issues[candidate.id] !== undefined;
+  const countOf = (found: readonly StepIssue[]) =>
+    new Set(found.map(({ choice, value, code }) => (choice && listKeys.get(choice)) ?? choice ?? value ?? code)).size;
   const openCountOf = (candidate: ShownStep): number =>
     candidate.kind === 'review' ? 0 : countOf(openIssuesOf(candidate));
 
@@ -88,7 +97,7 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
         ]
       : []),
     ...pluginSteps.filter(isLeft).flatMap((candidate) => {
-      const found = issues[candidate.id] ?? [];
+      const found = onePerList(issues[candidate.id] ?? [], listKeys);
       return found.length === 0
         ? []
         : [

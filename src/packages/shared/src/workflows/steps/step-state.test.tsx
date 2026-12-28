@@ -153,13 +153,13 @@ describe('ChoicesStep', () => {
   const training: WorkflowStep = { ...gear, id: 'training', kind: 'choices' };
 
   it.each([
-    { first: 'a choice without a row', choices: [knots, light], order: ['Knots', 'Light'] },
-    { first: 'a choice of a row', choices: [light, knots], order: ['Light', 'Knots'] },
-  ])('starts with $first when the plugin lists it first', async ({ choices, order }) => {
+    { first: 'the entry of the character', choices: [knots, light], order: ['Rope', 'Lamp'] },
+    { first: 'a feature', choices: [light, knots], order: ['Lamp', 'Rope'] },
+  ])('starts with the block of $first when the plugin lists it first', async ({ choices, order }) => {
     renderStep(ChoicesStep, training, { choices });
 
-    await screen.findByRole('button', { name: 'Lamp' });
-    const names = screen.getAllByRole('group').map((group) => group.querySelector(':scope > legend')?.textContent);
-    expect(names.filter((name) => order.includes(name ?? ''))).toEqual(order);
+    await screen.findByRole('button', { name: /^Lamp/ });
+    const rows = within(screen.getByRole('group', { name: 'Features and choices' })).getAllByRole('heading');
+    expect(rows.map((row) => order.find((name) => row.textContent.startsWith(name)))).toEqual(order);
   });
 });

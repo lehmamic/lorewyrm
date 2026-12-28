@@ -112,6 +112,7 @@ click button "Change Bard"
 click radio "Fighter"
 see region "Fighter"
 see button ="Fighting Style"
+settle
 click first button ="Weapon Mastery"
 checked checkbox /^Flail/
 shot choices-restored
@@ -197,7 +198,7 @@ description first radio "Package A" /Chain Mail.*4 GP/
 click first radio "Package A"
 click radio "50 GP"
 see text /^Starting money: 54 GP \(Fighter 4 GP, Soldier 50 GP\)$/
-text complementary "Your character" /Armor Class\s*17/
+text complementary "What you already have" /Armor Class\s*17/
 axe main
 shot packages
 size 390 844

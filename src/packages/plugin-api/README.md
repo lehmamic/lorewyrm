@@ -637,7 +637,11 @@ without `count` and `feature`, so a choice has one of the two.
 - `feature` on the choice says at which entry of the pack the sheet shows it. Without it, that is the entry that offers the choice. Name it when
   a class stores what one of its features is about.
 - Choices with the same `list` are one list for the player, such as cantrips that two entries give. The name counts within a character, and
-  the choices offer the same `options` or `from`.
+  the choices offer the same `options` or `from`. In a step of the kind `choices` of a workflow and in `Change choices` they are one field
+  with the name and the text of the first one, the sum of their counts and where each part comes from. Choices of the same entry with other
+  names, such as one per level, are all named. When the choice also names a `feature`, entries of its type that the character gets in a role
+  without a choice stand below the choices of the step, not at each of them. The `limits` of each choice count for the whole list. Every pick
+  stays stored under its own choice, and goes when the source of that choice goes.
 - Put `changeAt` or `changes` on a choice of an entry or of a step of the workflow of the kind `create`. The hook `options` may return it too. A
   choice that only another workflow offers cannot be changed.
 - An optional choice that the player left empty at creation is not offered later and cannot be changed.
@@ -725,7 +729,7 @@ With `table` (API `1.33`) a field of the widget `entries` shows each group as a 
   list can be filtered by it. A badge without one is only a word in the notes.
 
 `plugin test`, `plugin release` and the upload refuse `table` on another widget or together with `facts` or `groupLabels`, a second field
-with `table`, `roleLabels` without `table`, and a badge with both `entry` and `description`.
+with `table`, `roleLabels` without `table` outside of a [section of the area `preview`](#sections-beside-the-steps-of-a-workflow), and a badge with both `entry` and `description`.
 
 ## Details of a character
 
@@ -764,7 +768,7 @@ show values of the rules in between:
 
 A step of the kind `text` can ask choices besides its fields, declared with `choices` or returned by the hook `options`. The app shows
 them above the fields, in the creation and in its summary. Fields are always optional, so what the player must say is a choice without
-`optional`, which `validateStep` reports while it is missing. API `1.44` shows them, so name it in `manifest.json`.
+`optional`, which `validateStep` reports while it is missing. API `1.45` shows them, so name it in `manifest.json`.
 
 ```json
 {
@@ -945,6 +949,21 @@ The check refuses a layout that:
 Without a layout, the app arranges the header from the places. The first row has two columns. The wider one holds avatar, name, `identity`,
 status, `progress` and rests. The other one holds the hit points. The second row has one column for each `core` section.
 
+## Sections beside the steps of a workflow
+
+A section with the area `preview` (API 1.44) is not on the sheet and not printed. It shows only beside the steps of the workflows that
+name it in `preview`, so name `1.44` in `manifest.json`. Use it for what the sheet shows somewhere else, such as skills that stand at
+the abilities: the player sees there what the character already has, each entry with its origin.
+
+```json
+{ "id": "known", "label": { "en": "Skills" }, "area": "preview", "fields": [{ "id": "skills", "widget": "entries", "bind": "entries.skill" }] }
+```
+
+`roleLabels` of an `entries` field names a role of `stats.entries` in its rows, here without `table`.
+
+Such a section has no `tab`, takes no place in the header, is named by the `preview` of a workflow, and no field of a step names it as
+its `section`. It has no field with `table` or of the widgets `notes` and `aliases`. `plugin test`, `plugin release` and the upload refuse a plugin that breaks these rules.
+
 ## Icons of conditions
 
 `icons` of a `conditions` field (API 1.22) gives a condition an icon, by the id of the condition, next to `levels`. An icon is
@@ -1100,6 +1119,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.44.x` describes API `1.44`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.45.x` describes API `1.45`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

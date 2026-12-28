@@ -17,6 +17,7 @@ import { useLocalize } from '../rule-engine/use-localize';
 import { CreationHead } from './creation-head';
 import type { CreationHost } from './creation-host';
 import { GainsList } from './gains-list';
+import { listKeysOf, onePerList } from './joined-issues';
 import { ownedIdsOfStep } from './owned-ids-of-step';
 import { RunnerButtons } from './runner-footer';
 import { RunnerNotices } from './runner-notices';
@@ -29,6 +30,7 @@ import type { StepProps } from './steps/step-props';
 import { TextStep } from './steps/text-step';
 import { ValuesStep } from './steps/values-step';
 import { loadedSteps, useOptionsByStep } from './summary/use-options-by-step';
+import { useFallenChoices } from './use-fallen-choices';
 import { useLeaveWorkflow } from './use-leave-workflow';
 import { emptyStepIds as emptyStepsOf } from './use-step-checks';
 import { useStepOptions } from './use-step-options';
@@ -127,6 +129,7 @@ export function WorkflowRunner({
     find,
     new Map(Object.entries(knownOptions ?? {}).map(([id, loaded]) => [id, loaded.options])),
   );
+  const fallen = useFallenChoices(offered, state.character.choices, optionsByStep !== null, state.fallen, find);
   const emptyStepIds = emptyStepsOf(workflow, knownOptions, state.character, find);
   const steps = wizardSteps(
     workflow,
@@ -148,6 +151,7 @@ export function WorkflowRunner({
     ? []
     : (workflow.preview ?? []).flatMap((id) => pack.sheet?.sections.filter((section) => section.id === id) ?? []);
 
+  const listKeys = listKeysOf(offered);
   const {
     isLeft,
     isChecked,
@@ -167,6 +171,7 @@ export function WorkflowRunner({
     name: state.name,
     character: state.character,
     find,
+    listKeys,
   });
   const stepIssues = issuesOf(step);
   const { problem, forget, finish, close, isFinishing, isClosing } = useLeaveWorkflow({
@@ -207,6 +212,10 @@ export function WorkflowRunner({
 
   const moveTo = (stepId: string) => {
     hasMoved.current = true;
+    const told = fallen.filter(({ stepId: asking }) => asking === step.id).map(({ key }) => key);
+    if (told.length > 0 && stepId !== step.id) {
+      dispatch({ type: 'forgetFallen', keys: told });
+    }
     forget();
     setShellUnnamed(false);
     reach(stepId);
@@ -310,7 +319,7 @@ export function WorkflowRunner({
               }
               openPointsRef={openPointsRef}
               isAllChosen={isReview && readiness === 'complete'}
-              stepIssues={isReview ? [] : stepIssues}
+              stepIssues={isReview ? [] : onePerList(stepIssues, listKeys)}
               refusal={status === SaveStatus.Failed ? refusal : null}
               hasNarrowingFailed={options?.hasFailed === true}
             />
@@ -352,6 +361,7 @@ export function WorkflowRunner({
                   pluginId={pluginId}
                   sheet={sheet}
                   openStep={moveTo}
+                  fallenNames={fallen.filter(({ stepId }) => stepId === step.id).map(({ text }) => text)}
                   dispatch={dispatch}
                 />
               ) : (
@@ -376,6 +386,7 @@ export function WorkflowRunner({
               pluginId={pluginId}
               character={state.character}
               sheet={sheet}
+              offered={offered}
             />
           )}
         </RunnerLayout>

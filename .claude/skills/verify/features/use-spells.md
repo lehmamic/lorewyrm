@@ -61,7 +61,7 @@ goto /campaigns/<winter>/characters/<vesna>
 see h1 "Vesna Emberlode"
 click button "Level up"
 see h2 "New verses"
-click in last group "Verses" radio /^Five bells/
+click in group "Verses" checkbox /^Five bells/
 click button "Next"
 see h2 "Review"
 click button "Finish"

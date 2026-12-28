@@ -72,6 +72,20 @@ export function featureOf(
   return opened ? featureOf(opened.opener, offered, selections, find) : ownerOfKey(open.key);
 }
 
+export type ChoiceSource = { entryId: string; option: LocalizedText | null };
+
+export function sourceOf(
+  open: OfferedChoice,
+  offered: readonly OfferedChoice[],
+  selections: CharacterDraft['choices'],
+): ChoiceSource | null {
+  const entryId = ownerOfKey(open.key);
+  const opened = openerOf(open, offered, selections);
+  const option =
+    opened && openingOptions(opened.opener.choice, open.choice.id).find(({ id }) => id === opened.optionId);
+  return entryId === null ? null : { entryId, option: option?.label ?? null };
+}
+
 function isMissing(open: OfferedChoice, character: CharacterDraft): open is PickMember {
   const selection = character.choices[open.key];
   return (
@@ -110,7 +124,7 @@ function offerOf({ options, from }: PickDefinition): string {
   ]);
 }
 
-function listIds(offered: readonly OfferedChoice[]): string[] {
+function listIds(offered: readonly OpenChoice[]): string[] {
   const idOfOffer = new Map<string, string>();
   const used = new Set<string>();
   return offered.map(({ key, choice }) => {
@@ -124,6 +138,16 @@ function listIds(offered: readonly OfferedChoice[]): string[] {
     idOfOffer.set(offer, id);
     return id;
   });
+}
+
+export function joinedByList<T extends OpenChoice>(choices: readonly T[]): T[][] {
+  const grouped = new Map<string, T[]>();
+  const ids = listIds(choices);
+  for (const [index, open] of choices.entries()) {
+    const id = ids[index]!;
+    grouped.set(id, [...(grouped.get(id) ?? []), open]);
+  }
+  return [...grouped.values()];
 }
 
 export function chosenLists(

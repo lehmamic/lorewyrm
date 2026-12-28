@@ -6,6 +6,9 @@ A player builds a cleric with the free rules only, chooses cantrips and spells, 
 
 - `spells-open-points` names a choice that is left open at the class.
 - `spells-choose` chooses cantrips and spells of the class and of a feat.
+- `spells-blocks` shows one block per source with its origin. Only the first block with an open choice opens, the next one once it is answered,
+  and a closed block says what is missing. Choices of one `list` are one field that explains its sum (`Choose 3: 2 from …`), and fixed spells
+  stand below the blocks under `You also get`, when the rule system names `list` and `feature`.
 - `spells-details` shows a spell beside the page while it is chosen.
 - `spells-linked-word` opens the details from a linked word inside an option without choosing it, while a click on the name chooses.
 - `spells-values` calculates scores, saving throws and skills.
@@ -91,7 +94,8 @@ click radio "50 GP"
 click button "Next"
 ```
 
-- **Spells.** One is read beside the page first. The class and the feat `Magic Initiate` both offer cantrips.
+- **Spells.** One is read beside the page first. The class and the feat `Magic Initiate` both offer cantrips, each in a block of its own. The
+  block of the feat opens when the one of the class is answered.
 
 ```steps player
 see h2 "Spells"
@@ -115,9 +119,12 @@ click first text ="Cure Wounds"
 checked checkbox /^Cure Wounds/
 click checkbox /^Guiding Bolt/
 click checkbox /^Healing Word/
+see radio "Shield of Faith"
+settle
 click last checkbox /^Guidance/
 click last checkbox /^Spare the Dying/
 click radio "Shield of Faith"
+shot spell-blocks
 click in group "Spellcasting Ability" radio "Wisdom"
 click button "Next"
 see h2 "Details"

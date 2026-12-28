@@ -11,6 +11,7 @@ import { useRuleEntryImage } from '../../rule-engine/rule-entries/use-rule-entry
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
+import { isShownBelow } from '../fixed-owned';
 import { OfferState } from '../offer-state';
 import { grantedIds, optionContents } from '../option-contents';
 import { OptionPicker } from '../option-picker';
@@ -95,7 +96,8 @@ function useOffer({ choice, pack, pluginId, sheet, packages }: ChoiceProps<'pick
 }
 
 export function PickChoice(props: ChoiceProps<'pick'>) {
-  const { choice, choiceKey, label, selection, state, owned, pack, sheet, newPicks, startsOpen, dispatch } = props;
+  const { choice, choiceKey, label, selection, state, owned, shownBelow, pack, sheet, newPicks, startsOpen, dispatch } =
+    props;
   const { memberKeys = [choiceKey], packages } = props;
   const picked = (choice.options ? selection?.options : selection?.entries) ?? [];
   const { options, groups, status, retry } = useOffer(props, picked);
@@ -127,7 +129,11 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
   return (
     <>
       {status !== OfferStatus.Loading && (
-        <OwnedList owned={owned.filter(({ id }) => !listed.some((o) => o.id === id))} pack={pack} sheet={sheet} />
+        <OwnedList
+          owned={owned.filter((one) => !isShownBelow(one, shownBelow) && !listed.some(({ id }) => id === one.id))}
+          pack={pack}
+          sheet={sheet}
+        />
       )}
       <OfferState status={status} isEmpty={listed.length === 0} onRetry={retry}>
         <OptionPicker

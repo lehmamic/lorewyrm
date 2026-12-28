@@ -21,9 +21,14 @@ import {
 } from './owned-list.styled';
 import { rollOf } from './roll-of';
 
-type OwnedListProps = { owned: readonly ShownOwnedOption[]; pack: PluginPack; sheet: CharacterSheetData | null };
+type OwnedListProps = {
+  owned: readonly ShownOwnedOption[];
+  pack: PluginPack;
+  sheet: CharacterSheetData | null;
+  title?: string;
+};
 
-export function OwnedList({ owned, pack, sheet }: OwnedListProps) {
+export function OwnedList({ owned, pack, sheet, title }: OwnedListProps) {
   const { t } = useLingui();
   const titleId = useId();
   const noteId = useId();
@@ -35,7 +40,7 @@ export function OwnedList({ owned, pack, sheet }: OwnedListProps) {
   }
   return (
     <OwnedRoot>
-      <OwnedTitle id={titleId}>{t`Already yours`}</OwnedTitle>
+      <OwnedTitle id={titleId}>{title ?? t`Already yours`}</OwnedTitle>
       <OwnedNote id={noteId}>{t`These do not count towards what you choose here.`}</OwnedNote>
       <OwnedItems aria-labelledby={titleId} aria-describedby={noteId}>
         {owned.map(({ id, label, origin, originEntryId, description }) => {

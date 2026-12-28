@@ -75,17 +75,23 @@ function headerPlace(header: SheetHeader | undefined, sectionId: string): string
 
 function sheetTabs({ sheet }: PluginPack): PluginFunctions['tabs'] {
   const sections = sheet?.sections ?? [];
-  const groups = [{ id: undefined, label: 'Always visible' }, ...(sheet?.tabs ?? [])];
+  const onSheet = sections.filter(({ area }) => area !== 'preview');
+  const groups = [
+    { label: 'Always visible', shown: onSheet.filter(({ tab }) => tab === undefined) },
+    ...(sheet?.tabs ?? []).map(({ id, label }) => ({
+      label: textIn(label),
+      shown: onSheet.filter(({ tab }) => tab === id),
+    })),
+    { label: 'Only beside the steps of a workflow', shown: sections.filter(({ area }) => area === 'preview') },
+  ];
   return groups
-    .map((tab) => ({
-      label: typeof tab.label === 'string' ? tab.label : textIn(tab.label),
-      sections: sections
-        .filter((section) => section.tab === tab.id)
-        .map((section) => ({
-          label: textIn(section.label),
-          headerPlace: headerPlace(sheet?.header, section.id),
-          fields: section.fields.map((field) => `${textIn(field.label) || field.id} (${field.widget})`),
-        })),
+    .map(({ label, shown }) => ({
+      label,
+      sections: shown.map((section) => ({
+        label: textIn(section.label),
+        headerPlace: headerPlace(sheet?.header, section.id),
+        fields: section.fields.map((field) => `${textIn(field.label) || field.id} (${field.widget})`),
+      })),
     }))
     .filter((tab) => tab.sections.length > 0);
 }

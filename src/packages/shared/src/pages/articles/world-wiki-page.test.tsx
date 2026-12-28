@@ -83,4 +83,23 @@ describe('WorldWikiPage', () => {
     expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'New article' })).not.toBeInTheDocument();
   });
+
+  it('filters the tree by status and keeps the filter after a link to another article', async () => {
+    const { router } = renderApp({
+      path: '/worlds/world-1/wiki/town?status=published',
+      fetchGraphQL: createFixtureApi({ worlds: [worldFixture()], articles: [coast, town, hills] }),
+    });
+
+    await screen.findByRole('treeitem', { name: 'Port Lantern' });
+    expect(screen.queryByRole('treeitem', { name: 'Hills' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Coast' })).toHaveAttribute(
+      'href',
+      '/worlds/world-1/wiki/coast?status=published',
+    );
+    await userEvent.click(screen.getByRole('link', { name: 'Coast' }));
+    expect(router.state.location).toMatchObject({
+      pathname: '/worlds/world-1/wiki/coast',
+      search: '?status=published',
+    });
+  });
 });

@@ -146,7 +146,7 @@ describe('the status of an article', () => {
 
     await user.click(screen.getByRole('button', { name: 'Change status: Draft' }));
     const options = await screen.findAllByRole('menuitemradio');
-    expect(options.map(({ textContent }) => textContent)).toEqual(['Draft', 'Stub', 'Published', 'Outdated']);
+    expect(options.map(({ textContent }) => textContent)).toEqual(['Draft', 'Stub', 'Ready', 'Published', 'Outdated']);
     await user.click(screen.getByRole('menuitemradio', { name: 'Outdated' }));
 
     expect(await screen.findByRole('button', { name: 'Change status: Outdated' })).toBeInTheDocument();
@@ -166,8 +166,39 @@ describe('the status of an article', () => {
     expect(await screen.findByRole('button', { name: 'Change status: Published' })).toBeInTheDocument();
     await runCommand(/Hide article from players/);
 
-    expect(await screen.findByRole('button', { name: 'Publish' })).toBeInTheDocument();
-    expect(calls.map(({ variables }) => variables.status)).toEqual(['PUBLISHED', 'DRAFT']);
+    expect(await screen.findByRole('button', { name: 'Change status: Ready' })).toBeInTheDocument();
+    expect(calls.map(({ variables }) => variables.status)).toEqual(['PUBLISHED', 'READY']);
+  });
+
+  it('is set to ready in the menu and shown in the tree with an icon of its own', async () => {
+    const { user, calls } = setUp(path, heist);
+    await screen.findByRole('treeitem', { name: 'The heist' });
+    expect(screen.getByRole('tree').querySelector('.lucide-pencil-line')).toBeInTheDocument();
+
+    await user.click(await screen.findByRole('button', { name: 'Change status: Draft' }));
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Ready' }));
+
+    const tree = screen.getByRole('tree', { name: 'Articles' });
+    await waitFor(() => expect(within(tree).getByText('Ready')).toBeInTheDocument());
+    expect(tree.querySelector('.lucide-circle-check')).toBeInTheDocument();
+    expect(tree.querySelector('.lucide-pencil-line')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Publish' })).toHaveAccessibleDescription(
+      'Fully prepared, not visible to players. Once published, they see all of it.',
+    );
+    expect(calls.map(({ variables }) => variables.status)).toEqual(['READY']);
+  });
+
+  it('is set to ready with the command bar', async () => {
+    const { user, calls } = setUp(path, heist);
+    await screen.findByRole('button', { name: 'Publish' });
+
+    await user.keyboard('{Control>}{Shift>}P{/Shift}{/Control}');
+    const bar = await screen.findByRole('dialog', { name: 'Command bar' });
+    await user.keyboard('ready');
+    await user.click(await within(bar).findByRole('option', { name: /Mark article as ready/ }));
+
+    expect(await screen.findByRole('button', { name: 'Change status: Ready' })).toBeInTheDocument();
+    expect(calls.map(({ variables }) => variables.status)).toEqual(['READY']);
   });
 
   it('is not part of a save', async () => {
@@ -236,5 +267,69 @@ describe('the status of an article', () => {
         expect.objectContaining({ name: 'The road!', transitions: null }),
       ),
     );
+  });
+});
+
+describe('the status filter of the article tree', () => {
+  const inCampaign = (overrides: Partial<ArticleFixture>) =>
+    articleFixture({ isCampaignArticle: true, category: 'PLOT', ...overrides });
+  const articles = [
+    inCampaign({ id: 'act', name: 'Act one', order: 0 }),
+    inCampaign({ id: 'heist', name: 'The heist', parentId: 'act', status: 'READY' }),
+    inCampaign({ id: 'vault', name: 'The vault', order: 1, status: 'STUB' }),
+    inCampaign({ id: 'finale', name: 'Finale', order: 2, status: 'PUBLISHED' }),
+  ];
+  const base = '/campaigns/campaign-1/articles';
+
+  function open(path: string, campaign = campaignFixture()) {
+    const app = renderApp({
+      path: `${base}${path}`,
+      fetchGraphQL: createFixtureApi({ campaigns: [campaign], articles }),
+    });
+    return { ...app, user: userEvent.setup() };
+  }
+
+  const names = () => screen.queryAllByRole('treeitem').map((item) => item.getAttribute('aria-label'));
+
+  it('is written to the URL and keeps the muted ancestors of the matches', async () => {
+    const { container, user, router } = open('');
+
+    await user.click(await screen.findByRole('combobox', { name: 'Filter by status' }));
+    await user.click(await screen.findByRole('option', { name: 'Ready' }));
+
+    expect(router.state.location.search).toBe('?status=ready');
+    expect(names()).toEqual(['Act one', 'The heist']);
+    const tree = screen.getByRole('tree', { name: 'Articles' });
+    expect(within(tree).getByText('Act one')).toHaveAttribute('data-muted', 'true');
+    expect(within(tree).getByText('The heist')).not.toHaveAttribute('data-muted');
+    await expectNoAxeViolations(container);
+  });
+
+  it('is read from the URL and kept when an article is opened', async () => {
+    const { user, router } = open('?status=not-ready');
+
+    await screen.findByRole('treeitem', { name: 'The vault' });
+    expect(names()).toEqual(['Act one', 'The vault']);
+    await user.click(screen.getByText('The vault'));
+
+    expect(router.state.location).toMatchObject({ pathname: `${base}/vault`, search: '?status=not-ready' });
+  });
+
+  it('can be reset when nothing matches', async () => {
+    const { user, router } = open('?status=outdated');
+
+    expect(await screen.findByText('No article matches.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Show all articles' }));
+
+    expect(router.state.location.search).toBe('');
+    expect(names()).toContain('Finale');
+  });
+
+  it('is ignored for players', async () => {
+    open('?status=ready', campaignFixture(player));
+
+    await screen.findByRole('treeitem', { name: 'The vault' });
+    expect(names()).toContain('Finale');
+    expect(screen.queryByRole('combobox', { name: 'Filter by status' })).not.toBeInTheDocument();
   });
 });

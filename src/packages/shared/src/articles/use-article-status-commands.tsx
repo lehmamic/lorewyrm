@@ -5,6 +5,7 @@ import { useMemo } from 'react';
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';
 import { ArticleStatus } from './article-status';
+import { articleStatusIcons } from './article-status-mark';
 import type { ArticleStatusChange } from './use-article-status-change';
 
 type ArticleStatusCommandsOptions = {
@@ -16,6 +17,8 @@ type ArticleStatusCommandsOptions = {
 export function useArticleStatusCommands({ status, isAvailable, change }: ArticleStatusCommandsOptions) {
   const { t } = useLingui();
   const isPublished = status === ArticleStatus.Published;
+  const isReady = status === ArticleStatus.Ready;
+  const ReadyIcon = articleStatusIcons.READY;
 
   const commands = useMemo(
     (): AppCommand[] => [
@@ -30,6 +33,16 @@ export function useArticleStatusCommands({ status, isAvailable, change }: Articl
         run: () => change(ArticleStatus.Published),
       },
       {
+        id: 'article.markReady',
+        title: t`Mark article as ready`,
+        section: AppCommandSection.Page,
+        effect: AppCommandEffect.Change,
+        icon: <ReadyIcon aria-hidden />,
+        parameters: noParameters,
+        isAvailable: isAvailable && !isReady && !isPublished,
+        run: () => change(ArticleStatus.Ready),
+      },
+      {
         id: 'article.unpublish',
         title: t`Hide article from players`,
         section: AppCommandSection.Page,
@@ -37,10 +50,10 @@ export function useArticleStatusCommands({ status, isAvailable, change }: Articl
         icon: <EyeOff aria-hidden />,
         parameters: noParameters,
         isAvailable: isAvailable && isPublished,
-        run: () => change(ArticleStatus.Draft),
+        run: () => change(ArticleStatus.Ready),
       },
     ],
-    [change, isAvailable, isPublished, t],
+    [ReadyIcon, change, isAvailable, isPublished, isReady, t],
   );
   useRegisterAppCommands(commands);
 }

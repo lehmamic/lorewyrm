@@ -51,7 +51,7 @@ export function campaignSettingsPath(id: string): string {
   return `${campaignPath(id)}/settings`;
 }
 
-function withSearch(path: string, search?: string): string {
+export function withSearch(path: string, search?: string): string {
   return search ? `${path}?${search}` : path;
 }
 

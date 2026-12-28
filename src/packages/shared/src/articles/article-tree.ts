@@ -134,3 +134,14 @@ export function descendantIds(articles: readonly ArticleListItem[], id: string):
 
   return result;
 }
+
+export function filterTree(
+  articles: readonly ArticleListItem[],
+  matches: (article: ArticleListItem) => boolean,
+): { articles: ArticleListItem[]; mutedIds: Set<string> } {
+  const matched = new Set(articles.filter(matches).map((article) => article.id));
+  const ancestors = [...matched].flatMap((id) => ancestorIds(articles, id));
+  const mutedIds = new Set(ancestors.filter((id) => !matched.has(id)));
+
+  return { articles: articles.filter((article) => matched.has(article.id) || mutedIds.has(article.id)), mutedIds };
+}

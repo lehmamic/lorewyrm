@@ -18,7 +18,7 @@ import {
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useLocale } from '../i18n/locale-provider';
-import { addedInputOf, type AddedRow, type LineUpCharacter } from './line-up';
+import { addedInputOf, type AddedRow, isInFight, type LineUpCharacter } from './line-up';
 import { LineUpSections } from './line-up.styled';
 import { LineUpCharacters } from './line-up-characters';
 import { LineUpCombatants } from './line-up-combatants';
@@ -49,9 +49,7 @@ function AddCombatantsForm({
   const [chosenIds, setChosenIds] = useState<readonly string[]>([]);
   const [added, setAdded] = useState<readonly AddedRow[]>([]);
   useRefreshLineUp(sources.scope.campaignId, encounterId);
-  const missing = party.filter(
-    ({ characterId }) => !fight.fighters.some((fighter) => fighter.characterId === characterId),
-  );
+  const missing = party.filter((character) => !isInFight(fight.fighters, character));
   const characterIds = missing.map(({ characterId }) => characterId).filter((id) => chosenIds.includes(id));
   const combatants = addedInputOf(added);
 

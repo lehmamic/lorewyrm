@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { UserRoundPlus, VenetianMask } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import { Button, ControlSize, Text, TextColor, TextSize } from '@lorewyrm/design-system';
@@ -24,6 +24,7 @@ export function NpcGroup({ campaignId, article, onChanged }: NpcGroupProps) {
   const { characterName } = useCharacterLabels();
   const actions = useCharacterActions({ onChanged });
   const [isAdding, setIsAdding] = useState(false);
+  const hasJoined = useRef(false);
   const open = useCallback(() => setIsAdding(true), []);
   const { companion, viewerCanEdit } = article;
 
@@ -59,9 +60,12 @@ export function NpcGroup({ campaignId, article, onChanged }: NpcGroupProps) {
               article={article}
               isProcessing={actions.isAddingToGroup}
               onAdd={(ownerId) =>
-                void actions
-                  .addToGroup(article.id, article.name, ownerId)
-                  .then((isAdded) => isAdded && setIsAdding(false))
+                void actions.addToGroup(article.id, article.name, ownerId).then((isAdded) => {
+                  if (isAdded) {
+                    hasJoined.current = true;
+                    setIsAdding(false);
+                  }
+                })
               }
               onClose={() => setIsAdding(false)}
             />
@@ -71,6 +75,13 @@ export function NpcGroup({ campaignId, article, onChanged }: NpcGroupProps) {
     );
   }
 
+  // The button under the focus goes away once the character is in the group
+  const takeFocus = (link: HTMLAnchorElement | null) => {
+    if (link && hasJoined.current) {
+      hasJoined.current = false;
+      link.focus();
+    }
+  };
   const { id, owner, viewerIsOwner, viewerCanMakeNpc, npcReturnRequestedAt } = companion;
   const name = characterName(companion.name);
   const player = owner ? personName(owner) : '';
@@ -78,7 +89,9 @@ export function NpcGroup({ campaignId, article, onChanged }: NpcGroupProps) {
   return (
     <NpcSectionBlock title={t`Group`} level={3} isCompact>
       <Text>
-        <Link to={characterPath(campaignId, id)}>{name}</Link>
+        <Link ref={takeFocus} to={characterPath(campaignId, id)}>
+          {name}
+        </Link>
       </Text>
       <Text size={TextSize.Small} color={TextColor.Muted}>
         {viewerIsOwner

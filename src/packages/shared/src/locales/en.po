@@ -725,8 +725,8 @@ msgid "Active"
 msgstr "Active"
 
 #: src/packages/shared/src/session-run/characters-tab.tsx
-msgid "Active characters that belong to a player are shown here."
-msgstr "Active characters that belong to a player are shown here."
+msgid "Active characters that belong to a player or accompany the group are shown here."
+msgstr "Active characters that belong to a player or accompany the group are shown here."
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
 #: src/packages/shared/src/character-sheet/widgets/add-experience.tsx
@@ -4314,12 +4314,9 @@ msgstr "No character takes part, so there is no budget to compare with."
 msgid "No character, NPC stat block, loot, encounter or text refers to it. Other entries and books of the compendium are not checked."
 msgstr "No character, NPC stat block, loot, encounter or text refers to it. Other entries and books of the compendium are not checked."
 
-#: src/packages/shared/src/session-run/characters-tab.tsx
-msgid "No characters of players yet"
-msgstr "No characters of players yet"
-
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 #: src/packages/shared/src/pages/characters/my-characters-page.tsx
+#: src/packages/shared/src/session-run/characters-tab.tsx
 msgid "No characters yet"
 msgstr "No characters yet"
 

@@ -14,6 +14,7 @@ import { NamedNpcCards, NpcCards } from './npc-cards';
 import { RunSection } from './run-card.styled';
 import { npcMentionsOf, sceneNpcs } from './scene-npcs';
 import type { ScenePathStep } from './session-path';
+import { useCompanionIds } from './use-companion-ids';
 import { useSceneArticle } from './use-scene-article';
 import { useSessionNpcs } from './use-session-npcs';
 
@@ -33,10 +34,10 @@ function SceneCast({ sceneId, campaign, added, choices, onShowScene }: SceneCast
     campaign.encounters.filter(({ scenes }) => scenes.some(({ articleId }) => articleId === sceneId)),
   );
   const roles = new Map(choices.map(({ id, role }) => [id, role]));
-  const companions = new Set(campaign.characters.map(({ companionArticleId }) => companionArticleId));
-  const npcs = sceneNpcs({ sceneId, assigned, added, content, combatants, index })
-    .filter(({ id }) => !companions.has(id))
-    .map(({ id, name }) => ({ id, name, role: roles.get(id) ?? null }));
+  const companionIds = useCompanionIds(campaign);
+  const npcs = sceneNpcs({ sceneId, assigned, added, content, combatants, index, companionIds }).map(
+    ({ id, name }) => ({ id, name, role: roles.get(id) ?? null }),
+  );
 
   if (npcs.length === 0) {
     return (
@@ -71,9 +72,7 @@ export function NpcsTab({ campaign: campaignRef, session: sessionRef, scene, onS
         id
         ...useNpcChoices_campaign
         ...campaignRules_campaign
-        characters {
-          companionArticleId
-        }
+        ...useCompanionIds_campaign
         encounters {
           scenes {
             articleId

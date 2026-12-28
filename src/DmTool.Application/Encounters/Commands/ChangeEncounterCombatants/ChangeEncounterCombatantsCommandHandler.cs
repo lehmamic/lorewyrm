@@ -16,19 +16,28 @@ public sealed class ChangeEncounterCombatantsCommandHandler(
             policy,
             EncounterParts.Combatants,
             async (encounter, campaign, now) => encounter.ChangeCombatants(
-                [
-                    .. await references.ResolveAsync(campaign, encounter.Combatants, command.Combatants, cancellationToken),
-                    .. await FindWaitingAsync(encounter, campaign, command.Combatants, cancellationToken),
-                ],
+                await WithWaitingAsync(
+                    encounter,
+                    campaign,
+                    await references.ResolveAsync(campaign, encounter.Combatants, command.Combatants, cancellationToken),
+                    cancellationToken),
                 now),
             cancellationToken);
 
     // The client does not see the place of an NPC that accompanies the group, so it cannot send it back.
-    private async Task<IEnumerable<Combatant>> FindWaitingAsync(
-        Encounter encounter, Campaign campaign, IReadOnlyList<CombatantData> sent, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<Combatant>> WithWaitingAsync(
+        Encounter encounter, Campaign campaign, IReadOnlyList<Combatant> sent, CancellationToken cancellationToken)
     {
         var shown = encounter.CombatantsBeside(await characters.ListByCampaignAsync(campaign.Id, cancellationToken));
+        List<Combatant> combatants = [.. sent];
+        foreach (var (index, waiting) in encounter.Combatants.Index().Where(place => !shown.Contains(place.Item)))
+        {
+            if (sent.All(combatant => combatant.Source.NpcId != waiting.Source.NpcId))
+            {
+                combatants.Insert(Math.Min(index, combatants.Count), waiting);
+            }
+        }
 
-        return encounter.Combatants.Except(shown).Where(waiting => sent.All(data => data.NpcId != waiting.Source.NpcId));
+        return combatants;
     }
 }

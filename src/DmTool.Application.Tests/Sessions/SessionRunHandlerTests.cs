@@ -1088,10 +1088,24 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
 
         vex.JoinGroup(null, WorldFactory.CreatedAt);
         var joined = (await AddAsync(before.Id, [vex.Id])).Run!.Fights.Single(fight => fight.EncounterId == before.Id.Value);
-        Assert.Single(joined.Fighters, fighter => fighter.CharacterId == vex.Id.Value);
+        Assert.Equal(FighterSide.Ally, Assert.Single(joined.Fighters, fighter => fighter.CharacterId == vex.Id.Value).Side);
 
         var next = Ambush(Row("Vex", CombatantSource.OfNpc(npc.Id), 1));
         var fight = (await StartAsync(next.Id)).Run!.Fights.Single(fight => fight.EncounterId == next.Id.Value);
+        Assert.Equal(FighterSide.Ally, Assert.Single(fight.Fighters, fighter => fighter.Name == "Vex").Side);
+    }
+
+    [Fact]
+    public async Task AnNpcThatFoughtWithoutACharacterStaysOneFighterWhenItJoinsTheGroup()
+    {
+        var npc = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Vex", ArticleCategory.Person));
+        var ambush = Ambush(Row("Vex", CombatantSource.OfNpc(npc.Id), 1));
+        await StartAsync(ambush.Id);
+        var vex = Add(SheetOf(npc, """{"values":{"initiative":3}}"""));
+        vex.JoinGroup(null, WorldFactory.CreatedAt);
+
+        var fight = (await AddAsync(ambush.Id, [vex.Id])).Run!.Fights.Single(fight => fight.EncounterId == ambush.Id.Value);
+
         Assert.Equal(FighterSide.Ally, Assert.Single(fight.Fighters, fighter => fighter.Name == "Vex").Side);
     }
 

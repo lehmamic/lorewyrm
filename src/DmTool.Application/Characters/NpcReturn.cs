@@ -17,7 +17,6 @@ public sealed class NpcReturn(ICharacterRepository characters, IArticleRepositor
         }
 
         change();
-        await characters.UpdateAsync(character, cancellationToken);
 
         if (character.NpcArticleId is not null && article!.Npc?.Statblock?.Value.CharacterId != character.Id)
         {
@@ -25,5 +24,8 @@ public sealed class NpcReturn(ICharacterRepository characters, IArticleRepositor
                 (article.Npc ?? NpcDetails.Empty).WithStatblock(NpcStatblock.OfCharacter(character.Id)), now);
             await articles.UpdateAsync(article, cancellationToken);
         }
+
+        // Last, so that a failure before it can be tried again.
+        await characters.UpdateAsync(character, cancellationToken);
     }
 }

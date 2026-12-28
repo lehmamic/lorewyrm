@@ -576,7 +576,7 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
         vex.ReturnToNpc(_gameMaster, WorldFactory.CreatedAt);
 
         var back = await GetAsync(id);
-        Assert.Equal(["Cave Toad", "Vex"], back.Combatants.Select(combatant => combatant.Name).Order());
+        Assert.Equal(["Vex", "Cave Toad"], back.Combatants.Select(combatant => combatant.Name));
         Assert.DoesNotContain(vex.Id.Value, back.Party.Select(member => member.CharacterId));
     }
 

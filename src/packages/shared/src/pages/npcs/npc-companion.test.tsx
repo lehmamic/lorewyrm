@@ -160,6 +160,7 @@ describe('an NPC that joins the group', () => {
 
     expect(await within(await group()).findByRole('link', { name: 'Vex' })).toHaveAttribute('href', characterPage);
     expect(within(await group()).getByText('Accompanies the group')).toBeInTheDocument();
+    await waitFor(() => expect(document.activeElement).toHaveTextContent('Vex'));
     expect(screen.queryByRole('button', { name: 'Change the stat block' })).not.toBeInTheDocument();
     expect(screen.getByText('A scar across the cheek.')).toBeInTheDocument();
     await expectNoAxeViolations(container);

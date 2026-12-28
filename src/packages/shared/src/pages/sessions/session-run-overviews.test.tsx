@@ -270,6 +270,20 @@ describe('The characters of a running session', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('shows an NPC that accompanies the group here and no longer among the NPCs', async () => {
+    const companion = { owner: null, viewerIsOwner: false, isCompanion: true, companionArticleId: 'vex' };
+    const { user } = openRun('?tab=characters', {
+      characters: [character('sheet-of-vex', 'Vex', companion)],
+      people: [person('vex', 'Captain Vex'), person('bram', 'Bram')],
+    });
+
+    expect(await card('Vex')).toHaveTextContent('Accompanies the group');
+
+    await user.click(screen.getByRole('tab', { name: 'NPCs' }));
+    expect(await card('Bram')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Captain Vex' })).not.toBeInTheDocument();
+  });
+
   it('leaves out who is not here, saves it and brings them back', async () => {
     const { user, sessions } = openRun('?tab=characters', { characters: characters(), run: null });
     const chip = within(await group()).getByRole('button', { name: 'Bram' });
@@ -328,7 +342,7 @@ describe('The characters of a running session', () => {
   it('says when no player has a character', async () => {
     openRun('?tab=characters', { characters: [character('dorn', 'Dorn', { owner: null })] });
 
-    expect(await screen.findByText('No characters of players yet')).toBeInTheDocument();
+    expect(await screen.findByText('No characters yet')).toBeInTheDocument();
   });
 });
 

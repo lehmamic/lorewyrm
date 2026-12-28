@@ -93,8 +93,8 @@ function PartyOverview({ campaign: campaignRef, session: sessionRef }: Character
     return (
       <EmptyState
         icon={<UserRound />}
-        title={t`No characters of players yet`}
-        description={t`Active characters that belong to a player are shown here.`}
+        title={t`No characters yet`}
+        description={t`Active characters that belong to a player or accompany the group are shown here.`}
       />
     );
   }

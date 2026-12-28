@@ -29,6 +29,7 @@ public sealed class AddNpcToGroupCommandHandler(
                         ?? throw new InvalidInputException(
                             "Only an NPC with a character joins the group. Create a character for this NPC first.");
 
+        await characters.EnsureNoCompanionAsync(article, cancellationToken);
         character.JoinGroup(command.OwnerId, clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);
 

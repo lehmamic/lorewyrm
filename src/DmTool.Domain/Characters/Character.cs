@@ -437,7 +437,7 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         if (!CanChangeOwner)
         {
             throw new DomainException(IsCompanion
-                ? "The player of this character has to agree before it becomes an NPC again. Ask for it instead."
+                ? "The character of an NPC changes its player only after it is an NPC again."
                 : "Only a character that was created for this campaign can be given to somebody else.");
         }
 

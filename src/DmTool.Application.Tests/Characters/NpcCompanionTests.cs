@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Articles;
 using DmTool.Application.Articles.Commands.UpdateArticle;
@@ -7,6 +8,7 @@ using DmTool.Application.Authorization;
 using DmTool.Application.Characters;
 using DmTool.Application.Characters.Commands.AddNpcToGroup;
 using DmTool.Application.Characters.Commands.AnswerNpcReturn;
+using DmTool.Application.Characters.Commands.RestoreCharacter;
 using DmTool.Application.Characters.Commands.ReturnCharacterToNpc;
 using DmTool.Application.Characters.Commands.WithdrawNpcReturn;
 using DmTool.Application.Characters.Queries.GetCharacter;
@@ -21,6 +23,7 @@ using DmTool.Domain.Compendium;
 using DmTool.Domain.Users;
 using DmTool.Testing;
 using NSubstitute;
+using NSubstitute.ExceptionExtensions;
 
 namespace DmTool.Application.Tests.Characters;
 
@@ -177,6 +180,48 @@ public sealed class NpcCompanionTests
         Assert.Equal(_vex.Id, _article.Npc!.Statblock!.Value.Value.CharacterId);
     }
 
+    [Fact]
+    public async Task ReturningCanBeTriedAgainWhenTheArticleCannotBeSaved()
+    {
+        await AddAsync();
+        _article.ChangeNpc(NpcDetails.Empty, WorldFactory.CreatedAt);
+        var articles = Substitute.For<IArticleRepository>();
+        articles.FindByIdAsync(_article.Id, Token).Returns(_article);
+        articles.UpdateAsync(_article, Token).ThrowsAsync(new ConcurrentChangeException());
+        var characters = Substitute.For<ICharacterRepository>();
+
+        await Assert.ThrowsAsync<ConcurrentChangeException>(() => new NpcReturn(characters, articles)
+            .SaveAsync(_vex, () => _vex.ReturnToNpc(_gameMaster, WorldFactory.CreatedAt), WorldFactory.CreatedAt, Token));
+
+        await characters.DidNotReceive().UpdateAsync(Arg.Any<Character>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task AnNpcHasOnlyOneCharacterInTheGroup()
+    {
+        await AddAsync();
+        _vex.Delete(WorldFactory.CreatedAt);
+        var second = Sheet();
+        _article.ChangeNpc(NpcDetails.Empty.WithStatblock(NpcStatblock.OfCharacter(second.Id)), WorldFactory.CreatedAt);
+
+        await Assert.ThrowsAsync<InvalidInputException>(RestoreAsync);
+
+        second.Delete(WorldFactory.CreatedAt);
+        Assert.True((await RestoreAsync()).IsCompanion);
+
+        second.Restore(WorldFactory.CreatedAt);
+        await Assert.ThrowsAsync<InvalidInputException>(() => AddAsync());
+    }
+
+    [Fact]
+    public async Task TheArticleStaysAPersonWhileItsCharacterAccompaniesTheGroup()
+    {
+        await AddAsync();
+
+        await Assert.ThrowsAsync<InvalidInputException>(() => LinkAsync(_vex.Id, ArticleCategory.Building));
+        Assert.Equal(ArticleCategory.Person, _article.Category);
+    }
+
     private Character Sheet()
     {
         var sheet = Character.StartForNpc(
@@ -230,12 +275,17 @@ public sealed class NpcCompanionTests
                 _context.Policy)
             .Handle(new GetNpcCompanionQuery(_article.Id), Token);
 
-    private async Task<ArticleResponse> LinkAsync(CharacterId? characterId) =>
+    private async Task<CharacterResponse> RestoreAsync() =>
+        await new RestoreCharacterCommandHandler(
+                _context.Characters, _context.Articles, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+            .Handle(new RestoreCharacterCommand(_vex.Id), Token);
+
+    private async Task<ArticleResponse> LinkAsync(CharacterId? characterId, ArticleCategory category = ArticleCategory.Person) =>
         await new UpdateArticleCommandHandler(
                 _context.Articles, _context.Scopes, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
             .Handle(
                 new UpdateArticleCommand(
-                    _article.Id, _article.Name, _article.Category, _article.Status, _article.Summary, _article.Content,
+                    _article.Id, _article.Name, category, _article.Status, _article.Summary, _article.Content,
                     _article.ParentId, [],
                     Npc: new NpcDetailsData(Statblock: characterId is { } id ? new NpcStatblockData(CharacterId: id) : null)),
                 Token);

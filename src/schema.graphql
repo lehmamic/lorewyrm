@@ -1778,6 +1778,8 @@ type ReadableBook {
   chapters: [ReadableChapter!]!
   "The cover picture of the book. Null when no content pack brings one."
   coverImageId: String
+  "The campaign to pass to /images/{id} for the cover. Null when the books were read without one."
+  coverCampaignId: UUID
 }
 
 type ReadableChapter {

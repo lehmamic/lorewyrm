@@ -5,12 +5,9 @@ import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 import { Link } from 'react-router';
 
 import {
-  Button,
-  ControlSize,
   EmptyState,
   SettingsSection,
   SettingsSectionBody,
-  SettingsSectionFooter,
   Table,
   TableBody,
   TableCell,
@@ -24,6 +21,7 @@ import {
   TextSize,
 } from '@lorewyrm/design-system';
 
+import { rowsPerStep, ShowMoreFooter } from '../../compendium-cleanup/show-more-footer';
 import {
   ReferencePlace,
   referencePlaces,
@@ -40,8 +38,6 @@ import type { adminCleanupQuery } from './__generated__/adminCleanupQuery.graphq
 import type { adminCleanupRows$data, adminCleanupRows$key } from './__generated__/adminCleanupRows.graphql';
 
 type RemovedRow = adminCleanupRows$data[number];
-
-const rowsPerStep = 50;
 
 const shownSchema = {
   packs: shownParameter('packs', rowsPerStep),
@@ -87,8 +83,6 @@ function RemovedList({ list, title, description, rows: rowsKey, pathOf, detailsO
   const placeLabels = useReferencePlaceLabels();
   const [shown, change] = useUrlState(shownSchema);
   const visible = rows.slice(0, shown[list]);
-  const visibleCount = visible.length.toLocaleString(locale);
-  const totalCount = rows.length.toLocaleString(locale);
 
   return (
     <SettingsSection title={title} description={description}>
@@ -135,16 +129,11 @@ function RemovedList({ list, title, description, rows: rowsKey, pathOf, detailsO
           </TableBody>
         </Table>
       )}
-      {visible.length < rows.length && (
-        <SettingsSectionFooter hint={t`${visibleCount} of ${totalCount} shown`}>
-          <Button
-            size={ControlSize.Small}
-            onClick={() => change({ [list]: shown[list] + rowsPerStep }, { history: UrlHistory.Replace })}
-          >
-            {t`Show more`}
-          </Button>
-        </SettingsSectionFooter>
-      )}
+      <ShowMoreFooter
+        visible={visible.length}
+        total={rows.length}
+        onShow={(count) => change({ [list]: count }, { history: UrlHistory.Replace })}
+      />
     </SettingsSection>
   );
 }
@@ -177,7 +166,7 @@ function RemovedLists() {
       <RemovedList
         list="packs"
         title={t`Retired packs`}
-        description={t`Objects that use an entry of a retired pack.`}
+        description={t`Objects that use an entry of a retired pack, also where another pack still brings that entry.`}
         rows={removedCompendium.packs}
         pathOf={(row) => adminCleanupPackPath(row.packId!)}
         detailsOf={(row, date) => [...row.packIds, t`Retired ${date}`]}
@@ -203,7 +192,7 @@ function RemovedLists() {
       <RemovedList
         list="entries"
         title={t`Removed entries`}
-        description={t`Entries that no pack brings anymore.`}
+        description={t`Entries that no pack brings any more.`}
         rows={removedCompendium.entries}
         pathOf={(row) => adminCleanupEntryPath(row.entryId!)}
         detailsOf={(row, date) => [row.entryId!, ...row.packIds, t`Removed ${date}`]}
@@ -223,7 +212,7 @@ export function AdminCleanup() {
   return (
     <>
       <Text color={TextColor.Muted}>
-        {t`Removed content that characters, NPC stat blocks, loot, encounters and texts may still use. Each number counts objects: an object counts once per place, however often it names an entry. Nothing is changed or deleted here.`}
+        {t`Removed content that characters, NPC stat blocks, loot, encounters and texts may still use. Each number counts objects: an object counts once per place, however often it names an entry. Other entries and books of the compendium are not checked. Nothing is changed or deleted here.`}
       </Text>
       <PageQueryBoundary>
         <RemovedLists />

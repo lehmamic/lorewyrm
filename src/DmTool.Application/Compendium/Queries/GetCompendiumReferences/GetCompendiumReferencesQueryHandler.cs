@@ -37,7 +37,8 @@ public sealed class GetCompendiumReferencesQueryHandler(
             return null;
         }
 
-        var hits = await scanner.ScanAsync(found.EntryNames.Keys.ToHashSet(StringComparer.Ordinal), cancellationToken);
+        var hits = await scanner.ScanAsync(found.EntryNames.Keys.ToHashSet(StringComparer.Ordinal), cancellationToken)
+            .ToArrayAsync(cancellationToken);
         return new CompendiumReferencesResponse(
             found.Name,
             found.EntryId,

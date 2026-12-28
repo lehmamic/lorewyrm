@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Compendium;
 
@@ -5,19 +6,19 @@ namespace DmTool.Application.Compendium;
 
 public sealed class EntryReferenceScanner(IEnumerable<IReferencingDocuments> documents)
 {
-    internal async Task<IReadOnlyCollection<EntryReferenceHit>> ScanAsync(
-        IReadOnlySet<string> wanted, CancellationToken cancellationToken)
+    internal async IAsyncEnumerable<EntryReferenceHit> ScanAsync(
+        IReadOnlySet<string> wanted, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        var hits = new HashSet<EntryReferenceHit>();
         if (wanted.Count == 0)
         {
-            return hits;
+            yield break;
         }
 
         foreach (var source in documents)
         {
             await foreach (var (id, document) in source.ReadAllAsync(cancellationToken))
             {
+                var hits = new HashSet<EntryReferenceHit>();
                 document.MapEntryReferences((path, form, value, _) =>
                 {
                     foreach (var found in EntryReferenceReading.Find(form, value, wanted))
@@ -28,9 +29,12 @@ public sealed class EntryReferenceScanner(IEnumerable<IReferencingDocuments> doc
 
                     return value;
                 });
+
+                foreach (var hit in hits)
+                {
+                    yield return hit;
+                }
             }
         }
-
-        return hits;
     }
 }

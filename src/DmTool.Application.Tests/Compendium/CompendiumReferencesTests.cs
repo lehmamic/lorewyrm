@@ -162,15 +162,75 @@ public sealed class CompendiumReferencesTests : IAsyncLifetime
         var campaign = LiveCampaign(_context.SignedIn);
         var session = Session.Create(campaign.Id, "The gate", date: null, _context.Clock.Now);
         await _context.Sessions.AddAsync(session, Token);
-        _documents.Add((MigrationSubjectKind.SessionLog, new SessionLog(
-            SessionLogId.New(), session.Id, campaign.Id, _context.SignedIn, SessionLogKind.GameMaster, null,
-            $"[it](entry:{Removed})", "Hidden words", isReleased: false, isSecretReleased: false, _context.Clock.Now,
-            _context.Clock.Now, deletedAt: null)));
+        _documents.Add((MigrationSubjectKind.SessionLog, Log(session, _context.SignedIn, SessionLogKind.GameMaster)));
 
         var reference = Assert.Single((await References(Removed))!.References);
 
         Assert.Equal(("The gate", session.Id, true), (reference.Name, reference.SessionId, reference.CanOpen));
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AnUnreleasedDiaryOpensOnlyForItsAuthor(bool isAuthor)
+    {
+        await RemoveTheOldItem();
+        var campaign = LiveCampaign(_context.SignedIn);
+        var session = Session.Create(campaign.Id, "The gate", date: null, _context.Clock.Now);
+        await _context.Sessions.AddAsync(session, Token);
+        var author = isAuthor ? _context.SignedIn : UserId.New();
+        _documents.Add((MigrationSubjectKind.SessionLog, Log(session, author, SessionLogKind.Diary)));
+
+        var reference = Assert.Single((await References(Removed))!.References);
+
+        Assert.Equal((false, isAuthor), (reference.IsDeleted, reference.CanOpen));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task WorldsAndTheirArticlesOpenForWhoMayEditThem(bool isOwner)
+    {
+        await RemoveTheOldItem();
+        var world = _context.Has(WorldFactory.Own(isOwner ? _context.SignedIn : UserId.New()));
+        world.Update(world.Name, $"[it](entry:{Removed})", settingNotes: null, _context.Clock.Now);
+        _documents.Add((MigrationSubjectKind.World, world));
+        _documents.Add((MigrationSubjectKind.Article, Article(ArticleScope.OfWorld(world.Id))));
+
+        var references = (await References(Removed))!.References;
+
+        Assert.Equal(2, references.Count);
+        Assert.All(references, reference => Assert.Equal((world.Name, isOwner), (reference.WorldName, reference.CanOpen)));
+    }
+
+    [Fact]
+    public async Task ContentOfADeletedCampaignIsDeletedButACharacterStaysWithItsOwner()
+    {
+        await RemoveTheOldItem();
+        var campaign = LiveCampaign(_context.SignedIn);
+        campaign.Delete(_context.Clock.Now);
+        _documents.Add((MigrationSubjectKind.Statblock, Statblock(campaign.Id, Removed)));
+        _documents.Add((MigrationSubjectKind.Character, Character(campaign.Id, _context.SignedIn)));
+
+        var references = (await References(Removed))!.References;
+
+        var character = Assert.Single(references, reference => reference.Kind == MigrationSubjectKind.Character);
+        Assert.Equal((null, false, true), (character.CampaignId, character.IsDeleted, character.CanOpen));
+        var statblock = Assert.Single(references, reference => reference.Kind == MigrationSubjectKind.Statblock);
+        Assert.Equal((true, false), (statblock.IsDeleted, statblock.CanOpen));
+    }
+
+    private SessionLog Log(Session session, UserId author, SessionLogKind kind) =>
+        new(
+            SessionLogId.New(), session.Id, session.CampaignId, author, kind,
+            kind == SessionLogKind.GameMaster ? null : CharacterId.New(),
+            $"[it](entry:{Removed})", "Hidden words", isReleased: false, isSecretReleased: false, _context.Clock.Now,
+            _context.Clock.Now, deletedAt: null);
+
+    private Article Article(ArticleScope scope) =>
+        new(
+            ArticleId.New(), scope, "Old gate", ArticleCategory.Geography, parentId: null, order: null, ArticleStatus.Draft,
+            summary: null, $"[it](entry:{Removed})", [], [], "gate", _context.Clock.Now, _context.Clock.Now, deletedAt: null);
 
     private async Task RemoveTheOldItem()
     {
@@ -250,7 +310,8 @@ public sealed class CompendiumReferencesTests : IAsyncLifetime
                 _context.SourceAccess,
                 Scanner(),
                 new ReferencingObjectDescriber(
-                    _context.Campaigns, _context.Worlds, _context.Sessions, _context.CharacterAccess),
+                    _context.Campaigns, _context.Worlds, _context.Sessions, _context.CharacterAccess,
+                    _context.CurrentUser),
                 _context.Policy)
             .Handle(new GetCompendiumReferencesQuery(entryId, packId, "en"), Token);
 }

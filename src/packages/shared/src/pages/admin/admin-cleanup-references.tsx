@@ -24,12 +24,19 @@ import {
 import { ArticleCategory } from '../../articles/article-category';
 import { useArticleLabels } from '../../articles/use-article-labels';
 import { referencePath } from '../../compendium-cleanup/reference-path';
-import { referencePlaces, useReferencePlaceLabels } from '../../compendium-cleanup/use-reference-labels';
+import { rowsPerStep, ShowMoreFooter } from '../../compendium-cleanup/show-more-footer';
+import {
+  ReferencePlace,
+  referencePlaces,
+  useReferencePlaceLabels,
+} from '../../compendium-cleanup/use-reference-labels';
 import { useDateFormat } from '../../i18n/format-date';
 import { useLocale } from '../../i18n/locale-provider';
 import { useMigrationLabels } from '../../migrations/use-migration-labels';
 import { parseInstant } from '../../relay/scalars';
 import { adminCleanupPath } from '../../routing/app-path';
+import { shownParameter } from '../../routing/url-state/url-parameter';
+import { UrlHistory, useUrlState } from '../../routing/url-state/use-url-state';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type {
   adminCleanupReferencesQuery,
@@ -38,6 +45,16 @@ import type {
 
 type Removed = NonNullable<adminCleanupReferencesQuery$data['compendiumReferences']>;
 type Reference = Removed['references'][number];
+
+const namesPerRow = 5;
+
+const shownSchema = {
+  [ReferencePlace.Character]: shownParameter('characters', rowsPerStep),
+  [ReferencePlace.Statblock]: shownParameter('statblocks', rowsPerStep),
+  [ReferencePlace.Loot]: shownParameter('loot', rowsPerStep),
+  [ReferencePlace.Encounter]: shownParameter('encounters', rowsPerStep),
+  [ReferencePlace.MarkdownLink]: shownParameter('links', rowsPerStep),
+};
 
 function RemovedFacts({ removed }: { removed: Removed }) {
   const { t } = useLingui();
@@ -81,6 +98,14 @@ function ReferenceTable({
   const { kindLabel } = useMigrationLabels();
   const { categoryLabel } = useArticleLabels();
 
+  const entryNames = ({ entries }: Reference) => {
+    const names = entries
+      .slice(0, namesPerRow)
+      .map(({ name }) => name)
+      .join(', ');
+    const rest = entries.length - namesPerRow;
+    return rest > 0 ? t`${names} and ${rest} more` : names;
+  };
   const nameOf = ({ name, kind }: Reference) => name ?? (kind === 'CHARACTER' ? t`Unnamed character` : kindLabel(kind));
 
   return (
@@ -107,7 +132,7 @@ function ReferenceTable({
                 {reference.category ? categoryLabel(reference.category as ArticleCategory) : kindLabel(reference.kind)}
               </TableCell>
               <TableCell>{reference.campaignName ?? reference.worldName ?? '–'}</TableCell>
-              {showsEntries && <TableCell>{reference.entries.map(({ name }) => name).join(', ')}</TableCell>}
+              {showsEntries && <TableCell>{entryNames(reference)}</TableCell>}
             </TableRow>
           );
         })}
@@ -120,6 +145,7 @@ function References({ entryId, packId }: { entryId: string | null; packId: strin
   const { t } = useLingui();
   const { locale } = useLocale();
   const placeLabels = useReferencePlaceLabels();
+  const [shown, change] = useUrlState(shownSchema);
   const { compendiumReferences: removed } = useLazyLoadQuery<adminCleanupReferencesQuery>(
     graphql`
       query adminCleanupReferencesQuery($entryId: String, $packId: String, $locale: String!) {
@@ -175,7 +201,7 @@ function References({ entryId, packId }: { entryId: string | null; packId: strin
         <EmptyState
           icon={<CircleCheck />}
           title={t`Nothing uses it any more`}
-          description={t`No character, NPC stat block, loot, encounter or text refers to it.`}
+          description={t`No character, NPC stat block, loot, encounter or text refers to it. Other entries and books of the compendium are not checked.`}
         />
       )}
       {referencePlaces.map((place) => {
@@ -183,11 +209,17 @@ function References({ entryId, packId }: { entryId: string | null; packId: strin
         const label = placeLabels[place];
         const count = references.length.toLocaleString(locale);
         const title = t`${label} (${count})`;
+        const visible = references.slice(0, shown[place]);
 
         return (
           references.length > 0 && (
             <SettingsSection key={place} title={title}>
-              <ReferenceTable title={title} references={references} showsEntries={!removed.entryId} />
+              <ReferenceTable title={title} references={visible} showsEntries={!removed.entryId} />
+              <ShowMoreFooter
+                visible={visible.length}
+                total={references.length}
+                onShow={(shownCount) => change({ [place]: shownCount }, { history: UrlHistory.Replace })}
+              />
             </SettingsSection>
           )
         );

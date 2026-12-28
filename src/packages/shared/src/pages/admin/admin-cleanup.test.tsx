@@ -201,6 +201,26 @@ describe('AdminCleanupReferences', () => {
     expect(table.getByRole('row', { name: /Mira/ })).toHaveTextContent('Tin Whistle');
   });
 
+  it('shows 50 objects of a place and five entries of an object at first', async () => {
+    const entries = Array.from({ length: 7 }, (_, index) => ({
+      entryId: `dnd-2024:item:${index}`,
+      name: `Item ${index}`,
+    }));
+    const { user, router } = renderCleanup('/admin/cleanup/packs/dnd-2024-curios', {
+      references: detail(
+        Array.from({ length: 60 }, (_, index) => reference({ targetId: `character-${index}`, entries })),
+        { entryId: null, packId: 'dnd-2024-curios' },
+      ),
+    });
+
+    const table = await screen.findByRole('table', { name: 'Characters (60)' });
+    expect(within(table).getAllByRole('link')).toHaveLength(50);
+    expect(within(table).getAllByText('Item 0, Item 1, Item 2, Item 3, Item 4 and 2 more')).toHaveLength(50);
+    await user.click(screen.getByRole('button', { name: 'Show more' }));
+    expect(within(table).getAllByRole('link')).toHaveLength(60);
+    expect(router.state.location.search).toBe('?characters=100');
+  });
+
   it('says when nothing uses it any more', async () => {
     renderCleanup('/admin/cleanup/entries/dnd-2024%3Aitem%3Atin-whistle', { references: detail([]) });
 

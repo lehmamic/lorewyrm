@@ -2,6 +2,7 @@ using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.Migrations;
 using Mediator;
 
 namespace DmTool.Application.Compendium.Queries.ListRemovedCompendium;
@@ -28,7 +29,10 @@ public sealed class ListRemovedCompendiumQueryHandler(
         var wanted = removed.Entries.Concat(removed.Layers).Concat(removed.Packs)
             .SelectMany(subject => subject.EntryNames.Keys)
             .ToHashSet(StringComparer.Ordinal);
-        var hits = (await scanner.ScanAsync(wanted, cancellationToken)).ToLookup(hit => hit.EntryId, StringComparer.Ordinal);
+        var hits = (await scanner.ScanAsync(wanted, cancellationToken)
+                .Select(hit => (hit.EntryId, Object: (hit.Place, hit.Kind, hit.Id)))
+                .ToArrayAsync(cancellationToken))
+            .ToLookup(hit => hit.EntryId, hit => hit.Object, StringComparer.Ordinal);
 
         return new RemovedCompendiumResponse(Rows(removed.Entries), Rows(removed.Layers), Rows(removed.Packs));
 
@@ -49,10 +53,10 @@ public sealed class ListRemovedCompendiumQueryHandler(
         ];
     }
 
-    private static ReferenceCountsResponse Count(IEnumerable<EntryReferenceHit> hits)
+    private static ReferenceCountsResponse Count(
+        IEnumerable<(CompendiumReferencePlace Place, MigrationSubjectKind Kind, Guid Id)> found)
     {
-        var objects = hits.Select(hit => (hit.Place, hit.Kind, hit.Id)).Distinct().CountBy(found => found.Place)
-            .ToDictionary();
+        var objects = found.Distinct().CountBy(reference => reference.Place).ToDictionary();
         return new ReferenceCountsResponse(
             objects.GetValueOrDefault(CompendiumReferencePlace.Character),
             objects.GetValueOrDefault(CompendiumReferencePlace.Statblock),

@@ -376,6 +376,10 @@ msgstr "{name}: Anwendung {position}"
 msgid "{names} and {others} more"
 msgstr "{names} und {others} weitere"
 
+#: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+msgid "{names} and {rest} more"
+msgstr "{names} und {rest} weitere"
+
 #: src/packages/shared/src/print/cards/print-spell-card.tsx
 msgid "{number}/{total}"
 msgstr "{number}/{total}"
@@ -483,7 +487,7 @@ msgstr "{value} von {max}"
 msgid "{value}, does not count"
 msgstr "{value}, zählt nicht"
 
-#: src/packages/shared/src/pages/admin/admin-cleanup.tsx
+#: src/packages/shared/src/compendium-cleanup/show-more-footer.tsx
 msgid "{visibleCount} of {totalCount} shown"
 msgstr "{visibleCount} von {totalCount} angezeigt"
 
@@ -2410,7 +2414,7 @@ msgid "Entries"
 msgstr "Einträge"
 
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
-msgid "Entries that no pack brings anymore."
+msgid "Entries that no pack brings any more."
 msgstr "Einträge, die kein Paket mehr mitbringt."
 
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
@@ -3992,8 +3996,8 @@ msgid "No character takes part, so there is no budget to compare with."
 msgstr "Es nimmt kein Charakter teil, darum fehlt das Budget zum Vergleich."
 
 #: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
-msgid "No character, NPC stat block, loot, encounter or text refers to it."
-msgstr "Kein Charakter, NSC-Statblock, keine Beute, Begegnung und kein Text verweist darauf."
+msgid "No character, NPC stat block, loot, encounter or text refers to it. Other entries and books of the compendium are not checked."
+msgstr "Weder Charaktere, NSC-Statblöcke, Beute und Begegnungen noch Texte verweisen darauf. Andere Einträge und Bücher des Kompendiums werden nicht geprüft."
 
 #: src/packages/shared/src/session-run/characters-tab.tsx
 msgid "No characters of players yet"
@@ -4530,8 +4534,8 @@ msgid "Number of dates"
 msgstr "Anzahl Termine"
 
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
-msgid "Objects that use an entry of a retired pack."
-msgstr "Objekte, die einen Eintrag eines stillgelegten Pakets verwenden."
+msgid "Objects that use an entry of a retired pack, also where another pack still brings that entry."
+msgstr "Objekte, die einen Eintrag eines stillgelegten Pakets verwenden, auch wenn ein anderes Paket diesen Eintrag noch mitbringt."
 
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 #: src/packages/shared/src/worlds/world-card.tsx
@@ -5555,8 +5559,8 @@ msgid "Removed {title} from here"
 msgstr "{title} von hier entfernt"
 
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
-msgid "Removed content that characters, NPC stat blocks, loot, encounters and texts may still use. Each number counts objects: an object counts once per place, however often it names an entry. Nothing is changed or deleted here."
-msgstr "Entfernte Inhalte, die Charaktere, NSC-Statblöcke, Beute, Begegnungen und Texte noch verwenden können. Jede Zahl zählt Objekte: Ein Objekt zählt je Stelle einmal, egal wie oft es einen Eintrag nennt. Hier wird nichts geändert oder gelöscht."
+msgid "Removed content that characters, NPC stat blocks, loot, encounters and texts may still use. Each number counts objects: an object counts once per place, however often it names an entry. Other entries and books of the compendium are not checked. Nothing is changed or deleted here."
+msgstr "Entfernte Inhalte, die Charaktere, NSC-Statblöcke, Beute, Begegnungen und Texte noch verwenden können. Jede Zahl zählt Objekte: Ein Objekt zählt je Stelle einmal, egal wie oft es einen Eintrag nennt. Andere Einträge und Bücher des Kompendiums werden nicht geprüft. Hier wird nichts geändert oder gelöscht."
 
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
 msgid "Removed entries"
@@ -6364,8 +6368,8 @@ msgstr "Weniger anzeigen"
 msgid "Show message"
 msgstr "Meldung zeigen"
 
+#: src/packages/shared/src/compendium-cleanup/show-more-footer.tsx
 #: src/packages/shared/src/features/summarized-text.tsx
-#: src/packages/shared/src/pages/admin/admin-cleanup.tsx
 msgid "Show more"
 msgstr "Mehr anzeigen"
 
@@ -6757,7 +6761,7 @@ msgstr "Die Basis dieses Statblocks ist nicht verfügbar"
 
 #: src/packages/shared/src/pages/admin/admin-page.tsx
 msgid "The books and content packs on this server, who may use the books, the conversions to new versions of the rules, and removed content that is still used."
-msgstr "Die Bücher und Inhaltspakete auf diesem Server, wer die Bücher verwenden darf, die Umwandlungen auf neue Versionen der Regeln und entfernte Inhalte, die noch verwendet werden."
+msgstr "Die Bücher und Inhaltspakete auf diesem Server, wer die Bücher nutzen darf, die Umstellungen auf neue Versionen der Regeln und entfernte Inhalte, die noch verwendet werden."
 
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "The books could not be loaded. Reload the page to try again."

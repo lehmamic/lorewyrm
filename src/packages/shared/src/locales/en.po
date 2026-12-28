@@ -376,6 +376,10 @@ msgstr "{name}: use {position}"
 msgid "{names} and {others} more"
 msgstr "{names} and {others} more"
 
+#: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+msgid "{names} and {rest} more"
+msgstr "{names} and {rest} more"
+
 #: src/packages/shared/src/print/cards/print-spell-card.tsx
 msgid "{number}/{total}"
 msgstr "{number}/{total}"
@@ -483,7 +487,7 @@ msgstr "{value} of {max}"
 msgid "{value}, does not count"
 msgstr "{value}, does not count"
 
-#: src/packages/shared/src/pages/admin/admin-cleanup.tsx
+#: src/packages/shared/src/compendium-cleanup/show-more-footer.tsx
 msgid "{visibleCount} of {totalCount} shown"
 msgstr "{visibleCount} of {totalCount} shown"
 
@@ -2410,8 +2414,8 @@ msgid "Entries"
 msgstr "Entries"
 
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
-msgid "Entries that no pack brings anymore."
-msgstr "Entries that no pack brings anymore."
+msgid "Entries that no pack brings any more."
+msgstr "Entries that no pack brings any more."
 
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
 msgid "Entries that one pack no longer brings while another still does. Their references are those of the entry."
@@ -3992,8 +3996,8 @@ msgid "No character takes part, so there is no budget to compare with."
 msgstr "No character takes part, so there is no budget to compare with."
 
 #: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
-msgid "No character, NPC stat block, loot, encounter or text refers to it."
-msgstr "No character, NPC stat block, loot, encounter or text refers to it."
+msgid "No character, NPC stat block, loot, encounter or text refers to it. Other entries and books of the compendium are not checked."
+msgstr "No character, NPC stat block, loot, encounter or text refers to it. Other entries and books of the compendium are not checked."
 
 #: src/packages/shared/src/session-run/characters-tab.tsx
 msgid "No characters of players yet"
@@ -4530,8 +4534,8 @@ msgid "Number of dates"
 msgstr "Number of dates"
 
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
-msgid "Objects that use an entry of a retired pack."
-msgstr "Objects that use an entry of a retired pack."
+msgid "Objects that use an entry of a retired pack, also where another pack still brings that entry."
+msgstr "Objects that use an entry of a retired pack, also where another pack still brings that entry."
 
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 #: src/packages/shared/src/worlds/world-card.tsx
@@ -5555,8 +5559,8 @@ msgid "Removed {title} from here"
 msgstr "Removed {title} from here"
 
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
-msgid "Removed content that characters, NPC stat blocks, loot, encounters and texts may still use. Each number counts objects: an object counts once per place, however often it names an entry. Nothing is changed or deleted here."
-msgstr "Removed content that characters, NPC stat blocks, loot, encounters and texts may still use. Each number counts objects: an object counts once per place, however often it names an entry. Nothing is changed or deleted here."
+msgid "Removed content that characters, NPC stat blocks, loot, encounters and texts may still use. Each number counts objects: an object counts once per place, however often it names an entry. Other entries and books of the compendium are not checked. Nothing is changed or deleted here."
+msgstr "Removed content that characters, NPC stat blocks, loot, encounters and texts may still use. Each number counts objects: an object counts once per place, however often it names an entry. Other entries and books of the compendium are not checked. Nothing is changed or deleted here."
 
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
 msgid "Removed entries"
@@ -6364,8 +6368,8 @@ msgstr "Show less"
 msgid "Show message"
 msgstr "Show message"
 
+#: src/packages/shared/src/compendium-cleanup/show-more-footer.tsx
 #: src/packages/shared/src/features/summarized-text.tsx
-#: src/packages/shared/src/pages/admin/admin-cleanup.tsx
 msgid "Show more"
 msgstr "Show more"
 

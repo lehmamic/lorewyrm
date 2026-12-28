@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Characters;
@@ -17,7 +18,8 @@ public sealed class ReferencingObjectDescriber(
     ICampaignRepository campaigns,
     IWorldRepository worlds,
     ISessionRepository sessions,
-    CharacterAccess characterAccess)
+    CharacterAccess characterAccess,
+    ICurrentUser currentUser)
 {
     internal async Task<IReadOnlyList<CompendiumReferenceResponse>> DescribeAsync(
         IReadOnlyCollection<EntryReferenceHit> hits,
@@ -59,9 +61,14 @@ public sealed class ReferencingObjectDescriber(
         CompendiumReferenceResponse Describe(EntryReferenceHit hit, IReadOnlyList<ReferencedEntryResponse> entries)
         {
             var campaign = CampaignOf(hit.Document) is { } campaignId ? campaignsById.GetValueOrDefault(campaignId) : null;
+            if (hit.Document is Character && campaign is { IsDeleted: true })
+            {
+                campaign = null;
+            }
+
             var worldId = WorldOf(hit.Document) ?? campaign?.WorldId;
             var world = worldId is { } id ? worldsById.GetValueOrDefault(id) : null;
-            var isParentLive = campaign?.IsDeleted != true && world?.IsDeleted != true;
+            var isParentDeleted = hit.Document is not Character && (campaign?.IsDeleted == true || world?.IsDeleted == true);
             var editsCampaign = campaign is not null && policy.Can(campaign.Members, CampaignPermission.EditContent);
             var editsWorld = world is not null && policy.Can(world.Members, WorldPermission.EditContent);
 
@@ -78,7 +85,9 @@ public sealed class ReferencingObjectDescriber(
                 Session session => (session.Title, null, null, session.IsDeleted, editsCampaign),
                 SessionLog log => (
                     logged.GetValueOrDefault(log.SessionId)?.Title, null, log.SessionId, log.IsDeleted,
-                    editsCampaign && logged.GetValueOrDefault(log.SessionId) is { IsDeleted: false }),
+                    campaign is not null
+                    && logged.GetValueOrDefault(log.SessionId) is { IsDeleted: false } session
+                    && log.IsVisibleTo(currentUser.Id, policy.RoleIn(campaign.Members), session.Status)),
                 World referenced => (referenced.Name, null, null, referenced.IsDeleted, editsWorld),
                 Campaign referenced => (referenced.Name, null, null, referenced.IsDeleted, editsCampaign),
                 _ => throw new InvalidOperationException($"A {hit.Kind} cannot be described."),
@@ -95,8 +104,8 @@ public sealed class ReferencingObjectDescriber(
                 world?.Name,
                 category,
                 sessionId,
-                isDeleted,
-                !isDeleted && isParentLive && mayOpen,
+                isDeleted || isParentDeleted,
+                !isDeleted && !isParentDeleted && mayOpen,
                 entries);
         }
     }

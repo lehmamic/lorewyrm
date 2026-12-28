@@ -24,9 +24,9 @@ public sealed record CompendiumReferenceModel(
     string? WorldName,
     ArticleCategory? Category,
     [property: ID("Session")] [property: GraphQLDescription("The session of a session log.")] SessionId? SessionId,
-    bool IsDeleted,
+    [property: GraphQLDescription("Whether the object or its campaign or world is deleted. It can still be restored.")] bool IsDeleted,
     [property: GraphQLDescription("Whether the viewer may open the object.")] bool CanOpen,
-    [property: GraphQLDescription("Which of the removed entries the object uses.")]
+    [property: GraphQLDescription("Which of the entries asked for the object uses.")]
     IReadOnlyList<ReferencedEntryModel> Entries)
 {
     [GraphQLType<NonNullType<IdType>>]

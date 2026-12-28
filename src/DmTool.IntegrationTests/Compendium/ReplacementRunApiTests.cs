@@ -120,7 +120,7 @@ public sealed class ReplacementRunApiTests(ApiFactory factory) : IClassFixture<A
         var article = Article.Create(ArticleScope.OfWorld(world.Id), "Swamp", ArticleCategory.Person, null, Link, Now);
         await services.GetRequiredService<IArticleRepository>().AddAsync(article, Token);
 
-        var encounter = Encounter.Create(campaign.Id, "Ambush", null, null, Now);
+        var encounter = Encounter.Create(campaign.Id, "Ambush", [], null, Now);
         encounter.ChangeCombatants(
             [new Combatant(CombatantId.New(), "Toad", CombatantSource.OfEntry(entry), CombatantSide.Enemy, 1, [])], Now);
         await services.GetRequiredService<IEncounterRepository>().AddAsync(encounter, Token);

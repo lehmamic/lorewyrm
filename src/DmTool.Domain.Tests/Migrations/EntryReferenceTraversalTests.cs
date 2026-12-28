@@ -138,7 +138,7 @@ public sealed class EntryReferenceTraversalTests
             order: null, ArticleStatus.Draft, Link, Link, [new ArticleReference("home", ArticleId.New())],
             [new SceneTransition(ArticleId.New(), Link)], "vex", Now, Now, deletedAt: null,
             new NpcDetails(Link, Link, Link, Link, Link, Link, statblock, loot),
-            aliases: ["V"], role: Link);
+            aliases: ["V"], role: Link, assignedNpcs: [ArticleId.New()]);
 
     private static Encounter Encounter() =>
         new(
@@ -148,7 +148,7 @@ public sealed class EntryReferenceTraversalTests
                     CombatantId.New(), "Rat", CombatantSource.OfEntry(OldId), CombatantSide.Enemy, 1,
                     [LootItem.OfEntry(OldId), LootItem.OfText(Link)]),
             ],
-            participantIds: null, sceneId: null, sessionId: null, Now, Now, deletedAt: null);
+            participantIds: null, sceneIds: [ArticleId.New()], sessionId: null, Now, Now, deletedAt: null);
 
     private static Fighter Fighter(string groupKey, int initiative) =>
         new(
@@ -163,7 +163,8 @@ public sealed class EntryReferenceTraversalTests
             run: new SessionRun(
                 [new SessionPathStep(SessionPathStepId.New(), null, Link, Now)],
                 Link,
-                [new SessionFight(EncounterId.New(), 0, null, fighters, null)]));
+                [new SessionFight(EncounterId.New(), 0, null, fighters, null)],
+                [new SessionNpc(ArticleId.New(), ArticleId.New())]));
 
     private static SessionLog Log() =>
         new(

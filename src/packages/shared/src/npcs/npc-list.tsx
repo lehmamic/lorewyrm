@@ -26,7 +26,7 @@ export type NpcListProps = {
 
 type Npc = npcList_npcs$data[number];
 
-const parentOf = ({ parent }: Npc) => parent && { id: parent.articleId, name: parent.name };
+const parentsOf = ({ parent }: Npc) => (parent ? [{ id: parent.articleId, name: parent.name }] : []);
 const detailsOf = ({ role, faction, location }: Npc) => [role, faction, location].filter((detail) => detail != null);
 
 export function NpcList({ campaignId, npcs: npcsKey, canEdit, onNew }: NpcListProps) {
@@ -53,13 +53,13 @@ export function NpcList({ campaignId, npcs: npcsKey, canEdit, onNew }: NpcListPr
     `,
     npcsKey,
   );
-  const parents = targetsOf(npcs, parentOf, locale);
+  const parents = targetsOf(npcs, parentsOf, locale);
   const parent = knownFilter(state.parent, parents);
   const isGrouped = state.grouping === NpcGrouping.Parent;
   const text = search.trim().toLowerCase();
   const visible = npcs.filter(
     (npc) =>
-      matchesFilter(parentOf(npc), parent) &&
+      matchesFilter(parentsOf(npc), parent) &&
       [npc.name, ...detailsOf(npc), npc.parent?.name, npc.summary].some((value) => value?.toLowerCase().includes(text)),
   );
 
@@ -148,7 +148,7 @@ export function NpcList({ campaignId, npcs: npcsKey, canEdit, onNew }: NpcListPr
       {visible.length > 0 && !isGrouped && items(visible, { 'aria-label': t`NPCs` })}
       {visible.length > 0 && isGrouped && (
         <ListGroups>
-          {groupByTarget(visible, parentOf, locale).map(({ target, items: grouped }) => (
+          {groupByTarget(visible, parentsOf, locale).map(({ target, items: grouped }) => (
             <ListGroup key={target?.id ?? ''} name={target?.name ?? t`Belongs to nothing`} count={grouped.length}>
               {(headingId) => items(grouped, { 'aria-labelledby': headingId })}
             </ListGroup>

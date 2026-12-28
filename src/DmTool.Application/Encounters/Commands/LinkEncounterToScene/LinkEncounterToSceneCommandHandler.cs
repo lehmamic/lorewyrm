@@ -10,15 +10,13 @@ public sealed class LinkEncounterToSceneCommandHandler(EncounterEditor editor, E
         await editor.EditAsync(
             command.EncounterId,
             policy,
-            EncounterParts.Scene,
+            EncounterParts.Scenes,
             async (encounter, campaign, now) =>
             {
-                if (command.SceneId != encounter.SceneId)
-                {
-                    await references.EnsureSceneAsync(campaign, command.SceneId, cancellationToken);
-                }
-
-                encounter.LinkScene(command.SceneId, now);
+                var available = await references.AvailableScenesAsync(campaign, encounter.SceneIds, cancellationToken);
+                await references.EnsureScenesAsync(
+                    campaign, command.SceneId is { } next ? [next] : [], cancellationToken);
+                encounter.ReplaceScene(available is [var shown, ..] ? shown : null, command.SceneId, now);
             },
             cancellationToken);
 }

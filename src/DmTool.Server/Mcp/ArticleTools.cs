@@ -4,10 +4,12 @@ using DmTool.Application.Articles.Commands.CreateArticle;
 using DmTool.Application.Articles.Commands.DeleteArticle;
 using DmTool.Application.Articles.Commands.ReorderArticles;
 using DmTool.Application.Articles.Commands.RestoreArticle;
+using DmTool.Application.Articles.Commands.SetArticleNpc;
 using DmTool.Application.Articles.Commands.SetArticleStatus;
 using DmTool.Application.Articles.Commands.SetSceneTransitions;
 using DmTool.Application.Articles.Commands.UpdateArticle;
 using DmTool.Application.Articles.Queries.GetArticle;
+using DmTool.Application.Articles.Queries.ListAssignedNpcs;
 using DmTool.Application.Articles.Queries.ListCampaignArticles;
 using DmTool.Application.Articles.Queries.ListSceneTransitions;
 using DmTool.Application.Articles.Queries.ListWorldArticles;
@@ -146,6 +148,22 @@ public sealed class ArticleTools(IMediator mediator)
                 parentId is { } parent ? ArticleId.From(parent) : null,
                 [.. orderedIds.Select(ArticleId.From)]),
             cancellationToken));
+
+    [McpServerTool(Name = "list_assigned_npcs", ReadOnly = true)]
+    [Description("Lists the NPCs of a plot or a scene, with those of the plots above it and where each comes from (game master; empty for players).")]
+    public async Task<IReadOnlyList<AssignedNpcResponse>> ListAssignedNpcs(
+        [Description("The id of the plot or scene (a UUID).")] Guid articleId, CancellationToken cancellationToken) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(new ListAssignedNpcsQuery(ArticleId.From(articleId)), cancellationToken));
+
+    [McpServerTool(Name = "set_article_npc")]
+    [Description("Assigns an NPC (a Person of the campaign) to a plot or a scene, or removes it there. Changes nothing else.")]
+    public async Task<ArticleResponse> SetArticleNpc(
+        [Description("The id of the plot or scene (a UUID).")] Guid articleId,
+        [Description("The id of the NPC (a UUID).")] Guid npcId,
+        [Description("True to assign, false to remove.")] bool isAssigned = true,
+        CancellationToken cancellationToken = default) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new SetArticleNpcCommand(ArticleId.From(articleId), ArticleId.From(npcId), isAssigned), cancellationToken));
 
     [McpServerTool(Name = "delete_article", Destructive = true)]
     [Description("Deletes an article; it can be restored with restore_article for 30 days.")]

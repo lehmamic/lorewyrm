@@ -17,6 +17,68 @@ public sealed class NpcTests
     private static readonly World World = WorldFactory.Own(GameMaster);
     private static readonly Campaign Campaign = CampaignFactory.Start(World, GameMaster);
 
+    [Theory]
+    [InlineData(ArticleCategory.Plot)]
+    [InlineData(ArticleCategory.Scene)]
+    public void APlotOrSceneHoldsAnNpcOnce(ArticleCategory category)
+    {
+        var (holder, vex, abel) = (Seed(category), Seed(ArticleCategory.Person), Seed(ArticleCategory.Person));
+
+        holder.AssignNpc(vex, Later);
+        holder.AssignNpc(abel, Later);
+        holder.AssignNpc(vex, Later);
+
+        Assert.Equal([vex.Id, abel.Id], holder.AssignedNpcs.Value);
+        Assert.Null(holder.AssignedNpcs.RevealTo(CampaignRole.Player));
+
+        holder.UnassignNpc(vex.Id, Later);
+        holder.UnassignNpc(vex.Id, Later);
+
+        Assert.Equal([abel.Id], holder.AssignedNpcs.Value);
+    }
+
+    [Fact]
+    public void OnlyPlotsAndScenesOfACampaignHoldLiveNpcsOfThatCampaign()
+    {
+        var (scene, vex) = (Seed(ArticleCategory.Scene), Seed(ArticleCategory.Person));
+        var deleted = Seed(ArticleCategory.Person);
+        deleted.Delete(Later);
+        var foreign = ArticleFactory.InCampaign(CampaignFactory.Start(World, GameMaster), "Abel", ArticleCategory.Person);
+
+        Assert.Throws<DomainException>(() => Seed(ArticleCategory.Organisation).AssignNpc(vex, Later));
+        Assert.Throws<DomainException>(() => ArticleFactory.InWorld(World, "Myth", ArticleCategory.Plot).AssignNpc(vex, Later));
+        Assert.Throws<DomainException>(() => scene.AssignNpc(Seed(ArticleCategory.Organisation), Later));
+        Assert.Throws<DomainException>(() => scene.AssignNpc(deleted, Later));
+        Assert.Throws<DomainException>(() => scene.AssignNpc(foreign, Later));
+        Assert.Empty(scene.AssignedNpcs.Value);
+    }
+
+    [Fact]
+    public void HoldsALimitedNumberOfNpcs()
+    {
+        var scene = Seed(ArticleCategory.Scene);
+
+        for (var index = 0; index < Article.MaxAssignedNpcs; index++)
+        {
+            scene.AssignNpc(Seed(ArticleCategory.Person), Later);
+        }
+
+        Assert.Throws<DomainException>(() => scene.AssignNpc(Seed(ArticleCategory.Person), Later));
+    }
+
+    [Theory]
+    [InlineData(ArticleCategory.Plot, 1)]
+    [InlineData(ArticleCategory.General, 0)]
+    public void ASaveWithACategoryThatHoldsNoNpcsDropsThem(ArticleCategory category, int kept)
+    {
+        var scene = Seed(ArticleCategory.Scene);
+        scene.AssignNpc(Seed(ArticleCategory.Person), Later);
+
+        scene.Update(scene.Name, category, null, null, null, Later);
+
+        Assert.Equal(kept, scene.AssignedNpcs.Value.Count);
+    }
+
     [Fact]
     public void KeepsTrimmedTextsAndLeavesOutEmptyOnes()
     {
@@ -209,6 +271,8 @@ public sealed class NpcTests
 
     private static void Change(Article article, ArticleCategory category) =>
         article.Update(article.Name, category, article.Status, article.Summary, article.Content, Later);
+
+    private static Article Seed(ArticleCategory category) => ArticleFactory.InCampaign(Campaign, "Vex", category);
 
     private static NpcDetails Details(string? appearance = null, string? secret = null, IReadOnlyList<LootItem>? loot = null) =>
         new(appearance, null, null, null, null, secret, null, loot ?? []);

@@ -4,14 +4,15 @@ using DmTool.Application.Encounters.Commands.ChangeEncounterCombatants;
 using DmTool.Application.Encounters.Commands.ChangeEncounterParticipants;
 using DmTool.Application.Encounters.Commands.CreateEncounter;
 using DmTool.Application.Encounters.Commands.DeleteEncounter;
-using DmTool.Application.Encounters.Commands.LinkEncounterToScene;
 using DmTool.Application.Encounters.Commands.LinkEncounterToSession;
 using DmTool.Application.Encounters.Commands.RenameEncounter;
 using DmTool.Application.Encounters.Commands.RestoreEncounter;
 using DmTool.Application.Encounters.Commands.SetEncounterPlayed;
+using DmTool.Application.Encounters.Commands.SetEncounterScenes;
 using DmTool.Application.Encounters.Queries.GetEncounter;
 using DmTool.Application.Encounters.Queries.ListCampaignEncounters;
 using DmTool.Application.Encounters.Queries.RateEncounters;
+using DmTool.Application.Exceptions;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
@@ -55,14 +56,15 @@ public sealed class EncounterTools(IMediator mediator)
     public async Task<EncounterResponse> CreateEncounter(
         [Description("The id of the campaign (a UUID).")] Guid campaignId,
         [Description("The title of the encounter.")] string title,
-        [Description("The id of the scene it belongs to (a UUID).")] Guid? sceneId = null,
+        [Description("The id of the scene it belongs to (a UUID). Pass this or sceneIds.")] Guid? sceneId = null,
         [Description("The id of the session it belongs to (a UUID).")] Guid? sessionId = null,
+        [Description("The ids of all scenes it belongs to (UUIDs). Pass this or sceneId.")] IReadOnlyList<Guid>? sceneIds = null,
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
             new CreateEncounterCommand(
                 CampaignId.From(campaignId),
                 title,
-                sceneId is { } scene ? ArticleId.From(scene) : null,
+                Scenes(sceneId, sceneIds),
                 sessionId is { } session ? SessionId.From(session) : null), cancellationToken));
 
     [McpServerTool(Name = "change_encounter_combatants")]
@@ -88,14 +90,14 @@ public sealed class EncounterTools(IMediator mediator)
                 EncounterId.From(encounterId), characterIds is null ? null : [.. characterIds.Select(CharacterId.From)]), cancellationToken));
 
     [McpServerTool(Name = "link_encounter_to_scene")]
-    [Description("Links an encounter to a scene of the campaign or removes the link.")]
+    [Description("Replaces all scenes of an encounter: with sceneIds those scenes, with sceneId exactly this one, with neither none. Read the encounter first and pass every scene that should stay.")]
     public async Task<EncounterResponse> LinkEncounterToScene(
         [Description("The id of the encounter (a UUID).")] Guid encounterId,
-        [Description("The id of the scene (a UUID), or null to remove the link.")] Guid? sceneId,
-        CancellationToken cancellationToken) =>
+        [Description("The id of the only scene (a UUID). Pass this or sceneIds.")] Guid? sceneId = null,
+        [Description("The ids of all scenes (UUIDs). Pass this or sceneId.")] IReadOnlyList<Guid>? sceneIds = null,
+        CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
-            new LinkEncounterToSceneCommand(
-                EncounterId.From(encounterId), sceneId is { } scene ? ArticleId.From(scene) : null), cancellationToken));
+            new SetEncounterScenesCommand(EncounterId.From(encounterId), Scenes(sceneId, sceneIds)), cancellationToken));
 
     [McpServerTool(Name = "link_encounter_to_session")]
     [Description("Links an encounter to a session of the campaign or removes the link.")]
@@ -140,4 +142,13 @@ public sealed class EncounterTools(IMediator mediator)
         CancellationToken cancellationToken) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
             new RestoreEncounterCommand(EncounterId.From(encounterId)), cancellationToken));
+
+    private static IReadOnlyList<ArticleId> Scenes(Guid? sceneId, IReadOnlyList<Guid>? sceneIds) =>
+        (sceneId, sceneIds) switch
+        {
+            (null, null) => [],
+            (null, { } ids) => [.. ids.Select(ArticleId.From)],
+            ({ } id, null) => [ArticleId.From(id)],
+            _ => throw new InvalidInputException("Pass sceneIds or sceneId, not both."),
+        };
 }

@@ -9,12 +9,11 @@ import {
   campaignFixture,
   createFixtureApi,
   encounterFixture,
+  encounterSceneFixture,
   sessionFixture,
 } from '../test/api-fixtures';
 import { createEncounterMutations } from '../test/encounter-api';
 import { renderApp } from '../test/render-app';
-
-const sceneOf = (articleId: string, name: string) => ({ __typename: 'EncounterScene', articleId, name });
 
 function open(path: string, encounters: ReturnType<typeof encounterFixture>[], viewerRole = 'GAME_MASTER') {
   const viewerCanEdit = viewerRole === 'GAME_MASTER';
@@ -32,13 +31,13 @@ function open(path: string, encounters: ReturnType<typeof encounterFixture>[], v
     }),
   });
 
-  return { ...app, ...api, user: userEvent.setup() };
+  return { ...app, ...api, campaign, user: userEvent.setup() };
 }
 
 describe('LinkedEncounters', () => {
   it('shows the encounters of a scene with their difficulty', async () => {
     const { container } = open('articles/scene-1', [
-      encounterFixture({ scene: sceneOf('scene-1', 'The gate') }),
+      encounterFixture({ scenes: [encounterSceneFixture('scene-1', 'The gate')] }),
       encounterFixture({ id: 'encounter-2', title: 'Elsewhere' }),
     ]);
 
@@ -53,17 +52,67 @@ describe('LinkedEncounters', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('moves an encounter here and back on undo', async () => {
-    const { user, calls } = open('articles/scene-1', [encounterFixture({ scene: sceneOf('scene-2', 'The vault') })]);
+  const linked = async () =>
+    within(await screen.findByRole('list', { name: 'Encounters' })).getByRole('link', { name: 'Ambush at the docks' });
+
+  it('adds an encounter of another scene to this one and takes it out again on undo', async () => {
+    const { user, calls, campaign } = open('articles/scene-1', [
+      encounterFixture({ scenes: [encounterSceneFixture('scene-2', 'The vault')] }),
+    ]);
 
     expect(await screen.findByText('No encounter here yet.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Add an existing encounter' }));
     await user.click(await screen.findByRole('option', { name: /Ambush at the docks.*The vault/ }));
-    expect(await screen.findByRole('link', { name: 'Ambush at the docks' })).toBeInTheDocument();
+    expect(await linked()).toBeInTheDocument();
+    expect(screen.getByText('Added Ambush at the docks here')).toBeInTheDocument();
 
-    await user.click(await screen.findByRole('button', { name: /Undo/ }));
+    await user.click(screen.getByRole('button', { name: /Undo/ }));
     expect(await screen.findByText('No encounter here yet.')).toBeInTheDocument();
-    expect(calls.map(({ input }) => input.sceneId)).toEqual(['scene-1', 'scene-2']);
+    expect(calls.map(({ input }) => [input.sceneId, input.isAssigned])).toEqual([
+      ['scene-1', true],
+      ['scene-1', false],
+    ]);
+    expect(campaign.encounters[0]!.scenes.map(({ articleId }) => articleId)).toEqual(['scene-2']);
+  });
+
+  it('takes an encounter out of this scene only and brings it back with undo', async () => {
+    const scenes = [encounterSceneFixture('scene-1', 'The gate'), encounterSceneFixture('scene-2', 'The vault')];
+    const { user, campaign } = open('articles/scene-1', [encounterFixture({ scenes })]);
+    const sceneIds = () => campaign.encounters[0]!.scenes.map(({ articleId }) => articleId);
+
+    await user.click(await screen.findByRole('button', { name: 'Remove Ambush at the docks from here' }));
+
+    expect(await screen.findByText('No encounter here yet.')).toBeInTheDocument();
+    expect(sceneIds()).toEqual(['scene-2']);
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Encounters' })).toHaveFocus());
+    await user.click(screen.getByRole('button', { name: /Undo/ }));
+    expect(await linked()).toBeInTheDocument();
+    expect(sceneIds()).toEqual(['scene-2', 'scene-1']);
+  });
+
+  it('moves an encounter from another session and back on undo', async () => {
+    const elsewhere = { __typename: 'EncounterSession', sessionId: 'session-2', title: 'Session 2' };
+    const { user, calls } = open('sessions/session-1', [encounterFixture({ session: elsewhere })]);
+
+    await user.click(await screen.findByRole('button', { name: 'Add an existing encounter' }));
+    await user.click(await screen.findByRole('option', { name: /Ambush at the docks.*Session 2/ }));
+    expect(await screen.findByText('Moved Ambush at the docks here')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Undo/ }));
+
+    expect(await screen.findByText('No encounter here yet.')).toBeInTheDocument();
+    expect(calls.map(({ input }) => input.sessionId)).toEqual(['session-1', 'session-2']);
+  });
+
+  it('says when an encounter could not be added', async () => {
+    const { user, failures } = open('articles/scene-1', [encounterFixture()]);
+    failures.set('setEncounterScene', 'This encounter does not exist any more.');
+
+    await user.click(await screen.findByRole('button', { name: 'Add an existing encounter' }));
+    await user.click(await screen.findByRole('option', { name: /Ambush at the docks/ }));
+
+    expect(await screen.findByText('This encounter does not exist any more.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Undo/ })).not.toBeInTheDocument();
+    expect(screen.getByText('No encounter here yet.')).toBeInTheDocument();
   });
 
   it('attaches and removes an encounter in a session', async () => {
@@ -95,7 +144,7 @@ describe('LinkedEncounters', () => {
   });
 
   it('does not appear for players', async () => {
-    open('articles/scene-1', [encounterFixture({ scene: sceneOf('scene-1', 'The gate') })], 'PLAYER');
+    open('articles/scene-1', [encounterFixture({ scenes: [encounterSceneFixture('scene-1', 'The gate')] })], 'PLAYER');
 
     expect(await screen.findByRole('heading', { level: 2, name: 'The gate' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Encounters' })).not.toBeInTheDocument();

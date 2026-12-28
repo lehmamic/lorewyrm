@@ -22,6 +22,7 @@ using DmTool.Application.Sessions.Commands.ReopenSessionFight;
 using DmTool.Application.Sessions.Commands.RestoreDateProposal;
 using DmTool.Application.Sessions.Commands.RestoreSession;
 using DmTool.Application.Sessions.Commands.ScheduleSession;
+using DmTool.Application.Sessions.Commands.SetSessionNpc;
 using DmTool.Application.Sessions.Commands.StartSessionFight;
 using DmTool.Application.Sessions.Commands.VoteOnDate;
 using DmTool.Domain.Articles;
@@ -179,6 +180,17 @@ internal static partial class SessionMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         SessionModel.From(await mediator.Send(new ChangeSessionGuestWorldCommand(id, worldId), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Adds an NPC to a scene for this session only, or removes it again.")]
+    public static async Task<SessionModel> SetSessionNpcAsync(
+        [ID("Session")] SessionId id,
+        [ID("Article")] ArticleId sceneId,
+        [ID("Article")] ArticleId npcId,
+        bool isPresent,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        SessionModel.From(await mediator.Send(new SetSessionNpcCommand(id, sceneId, npcId, isPresent), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<SessionModel> ChangeSessionPathAsync(

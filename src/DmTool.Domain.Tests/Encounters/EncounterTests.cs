@@ -177,16 +177,71 @@ public sealed class EncounterTests
     public void LinksAndUnlinks()
     {
         var (scene, session) = (ArticleId.New(), SessionId.New());
-        var encounter = Encounter.Create(Campaign, " Ambush ", scene, null, Now);
+        var encounter = Encounter.Create(Campaign, " Ambush ", [scene], null, Now);
         encounter.LinkSession(session, Now);
 
-        Assert.Equal(("Ambush", scene, session), (encounter.Title, encounter.SceneId, encounter.SessionId));
+        Assert.Equal(("Ambush", session), (encounter.Title, encounter.SessionId));
+        Assert.Equal([scene], encounter.SceneIds);
 
-        encounter.LinkScene(null, Now);
+        encounter.UnassignScene(scene, Now);
         encounter.LinkSession(null, Now);
 
-        Assert.Null(encounter.SceneId);
+        Assert.Empty(encounter.SceneIds);
         Assert.Null(encounter.SessionId);
+    }
+
+    [Fact]
+    public void BelongsToEverySceneOnce()
+    {
+        var (first, second) = (ArticleId.New(), ArticleId.New());
+        var encounter = Create();
+
+        encounter.AssignScene(first, Now);
+        encounter.AssignScene(second, Now);
+        encounter.AssignScene(first, Now);
+
+        Assert.Equal([first, second], encounter.SceneIds);
+
+        encounter.UnassignScene(first, Now);
+        encounter.UnassignScene(first, Now);
+
+        Assert.Equal([second], encounter.SceneIds);
+
+        encounter.ChangeScenes([first, first, second], Now);
+
+        Assert.Equal([first, second], encounter.SceneIds);
+    }
+
+    [Fact]
+    public void BelongsToALimitedNumberOfScenes()
+    {
+        ArticleId[] scenes = [.. Enumerable.Range(0, Encounter.MaxScenes).Select(_ => ArticleId.New())];
+        var encounter = Encounter.Create(Campaign, "Ambush", scenes, null, Now);
+
+        Assert.Throws<DomainException>(() => encounter.AssignScene(ArticleId.New(), Now));
+        Assert.Throws<DomainException>(
+            () => Encounter.Create(Campaign, "Ambush", [.. scenes, ArticleId.New()], null, Now));
+        Assert.Equal(scenes, encounter.SceneIds);
+    }
+
+    [Theory]
+    [InlineData("A", "D", "D B C")]
+    [InlineData("B", "D", "A D C")]
+    [InlineData("A", null, "B C")]
+    [InlineData("A", "C", "C B")]
+    [InlineData("C", "C", "A B C")]
+    [InlineData("A", "A", "A B C")]
+    [InlineData(null, "D", "A B C D")]
+    [InlineData(null, null, "A B C")]
+    public void AReplacedSceneLeavesTheOthers(string? shown, string? next, string expected)
+    {
+        var scenes = new[] { "A", "B", "C", "D" }.ToDictionary(name => name, _ => ArticleId.New());
+        var encounter = Encounter.Create(Campaign, "Ambush", [scenes["A"], scenes["B"], scenes["C"]], null, Now);
+
+        encounter.ReplaceScene(
+            shown is null ? null : scenes[shown], next is null ? null : scenes[next], Now);
+
+        Assert.Equal(expected.Split(' ').Select(name => scenes[name]), encounter.SceneIds);
     }
 
     [Fact]
@@ -198,7 +253,10 @@ public sealed class EncounterTests
         Assert.Throws<DomainException>(() => encounter.Rename("Trap", Now));
         Assert.Throws<DomainException>(() => encounter.ChangeCombatants([], Now));
         Assert.Throws<DomainException>(() => encounter.ChangeParticipants(null, Now));
-        Assert.Throws<DomainException>(() => encounter.LinkScene(null, Now));
+        Assert.Throws<DomainException>(() => encounter.AssignScene(ArticleId.New(), Now));
+        Assert.Throws<DomainException>(() => encounter.UnassignScene(ArticleId.New(), Now));
+        Assert.Throws<DomainException>(() => encounter.ChangeScenes([], Now));
+        Assert.Throws<DomainException>(() => encounter.ReplaceScene(null, null, Now));
         Assert.Throws<DomainException>(() => encounter.LinkSession(null, Now));
         Assert.Throws<DomainException>(() => encounter.Delete(Now));
 
@@ -211,11 +269,11 @@ public sealed class EncounterTests
     [Fact]
     public void NeedsATitle()
     {
-        Assert.Throws<DomainException>(() => Encounter.Create(Campaign, " ", null, null, Now));
+        Assert.Throws<DomainException>(() => Encounter.Create(Campaign, " ", [], null, Now));
         Assert.Throws<DomainException>(() => Create().Rename(new string('a', Encounter.TitleMaxLength + 1), Now));
     }
 
-    private static Encounter Create() => Encounter.Create(Campaign, "Ambush", null, null, Now);
+    private static Encounter Create() => Encounter.Create(Campaign, "Ambush", [], null, Now);
 
     private static Combatant Npc(ArticleId id, CombatantSide side) =>
         new(CombatantId.New(), "Vex", CombatantSource.OfNpc(id), side, 1, []);

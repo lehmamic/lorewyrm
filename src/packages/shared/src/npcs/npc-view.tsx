@@ -4,6 +4,7 @@ import { type ReactNode, useId, useMemo } from 'react';
 import { DocumentAside, DocumentLayout, DocumentMain, Heading, HeadingSize } from '@lorewyrm/design-system';
 
 import type { ArticleData } from '../articles/article-data';
+import type { ArticleListItem } from '../articles/article-list-item';
 import { ArticleReading } from '../articles/article-reading';
 import { LinkScopeKind } from '../links/can-link';
 import { LinkKind } from '../links/link-kind';
@@ -25,11 +26,12 @@ export type NpcViewProps = {
   campaignId: string;
   article: ArticleData;
   npc: NpcData;
+  articles: readonly ArticleListItem[];
   toolbar: ReactNode;
   facts: ReactNode;
 };
 
-export function NpcView({ campaignId, article, npc, toolbar, facts }: NpcViewProps) {
+export function NpcView({ campaignId, article, npc, articles, toolbar, facts }: NpcViewProps) {
   const { t } = useLingui();
   const statblockHeadingId = useId();
   const statblock = useMemo(() => statblockChoiceOf(npc), [npc]);
@@ -69,7 +71,7 @@ export function NpcView({ campaignId, article, npc, toolbar, facts }: NpcViewPro
               <NpcLootSection campaignId={campaignId} npc={npc} />
               <NpcSectionBlock title={t`Appears in`} level={4}>
                 <NpcBoundary>
-                  <NpcAppearances campaignId={campaignId} articleId={article.id} />
+                  <NpcAppearances campaignId={campaignId} articleId={article.id} articles={articles} />
                 </NpcBoundary>
               </NpcSectionBlock>
             </NpcSecretsGroup>

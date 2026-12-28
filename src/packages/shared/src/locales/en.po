@@ -600,6 +600,10 @@ msgstr "Add a cover image"
 msgid "Add a date"
 msgstr "Add a date"
 
+#: src/packages/shared/src/encounters/encounter-scenes-field.tsx
+msgid "Add a scene"
+msgstr "Add a scene"
+
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 msgid "Add an existing encounter"
 msgstr "Add an existing encounter"
@@ -611,6 +615,10 @@ msgstr "Add an expected scene"
 #: src/packages/shared/src/character-sheet/widgets/inventory-adding.tsx
 msgid "Add an item"
 msgstr "Add an item"
+
+#: src/packages/shared/src/npcs/npc-picker.tsx
+msgid "Add an NPC"
+msgstr "Add an NPC"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Add another time"
@@ -661,6 +669,10 @@ msgstr "Add task"
 msgid "Add to {label}"
 msgstr "Add to {label}"
 
+#: src/packages/shared/src/npcs/npc-appearances.tsx
+msgid "Add to a plot or scene"
+msgstr "Add to a plot or scene"
+
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Add to the path"
 msgstr "Add to the path"
@@ -676,6 +688,10 @@ msgstr "Add…"
 #: src/packages/shared/src/encounters/add-combatant.tsx
 msgid "Added {addedName}."
 msgstr "Added {addedName}."
+
+#: src/packages/shared/src/encounters/linked-encounters.tsx
+msgid "Added {title} here"
+msgstr "Added {title} here"
 
 #: src/packages/shared/src/characters/additions-context.ts
 msgid "Added by the owner"
@@ -811,6 +827,10 @@ msgstr "Alternative effect"
 #: src/packages/shared/src/character-sheet/widgets/general-actions.tsx
 msgid "Always available:"
 msgstr "Always available:"
+
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
+msgid "Always in this scene"
+msgstr "Always in this scene"
 
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Amber"
@@ -2504,6 +2524,11 @@ msgstr "Free scene"
 msgid "Friday"
 msgstr "Friday"
 
+#: src/packages/shared/src/npcs/article-npcs.tsx
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
+msgid "From {plotName}"
+msgstr "From {plotName}"
+
 #: src/packages/shared/src/workflows/choices/choice-field.tsx
 msgid "From <0>{origin}</0>"
 msgstr "From <0>{origin}</0>"
@@ -2781,6 +2806,10 @@ msgstr "Horizontal position"
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Hours"
 msgstr "Hours"
+
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
+msgid "How long the NPC stays"
+msgstr "How long the NPC stays"
 
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "How you play this setting: changes, house rules, focus."
@@ -3094,6 +3123,7 @@ msgstr "Load more"
 #: src/packages/shared/src/links/entry-hover-card.tsx
 #: src/packages/shared/src/links/open-entry-without-text.tsx
 #: src/packages/shared/src/links/peek-boundary.tsx
+#: src/packages/shared/src/npcs/article-npcs.tsx
 #: src/packages/shared/src/npcs/npc-boundary.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 #: src/packages/shared/src/print/cards/print-entry-cards.tsx
@@ -3789,6 +3819,18 @@ msgstr "No next scene is planned. Jump to any other scene."
 msgid "No next scene yet."
 msgstr "No next scene yet."
 
+#: src/packages/shared/src/npcs/npc-picker.tsx
+msgid "No NPC found"
+msgstr "No NPC found"
+
+#: src/packages/shared/src/npcs/article-npcs.tsx
+msgid "No NPC here yet."
+msgstr "No NPC here yet."
+
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
+msgid "No NPC in this scene yet."
+msgstr "No NPC in this scene yet."
+
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "No NPC matches."
 msgstr "No NPC matches."
@@ -3818,6 +3860,10 @@ msgid "No player yet"
 msgstr "No player yet"
 
 #: src/packages/shared/src/npcs/npc-appearances.tsx
+msgid "No plot or scene found"
+msgstr "No plot or scene found"
+
+#: src/packages/shared/src/npcs/npc-appearances.tsx
 msgid "No plot, scene or encounter names this NPC yet."
 msgstr "No plot, scene or encounter names this NPC yet."
 
@@ -3829,11 +3875,7 @@ msgstr "No plots yet."
 msgid "No runs yet"
 msgstr "No runs yet"
 
-#: src/packages/shared/src/encounters/encounter-builder.tsx
-msgid "No scene"
-msgstr "No scene"
-
-#: src/packages/shared/src/encounters/encounter-builder.tsx
+#: src/packages/shared/src/encounters/encounter-scenes-field.tsx
 #: src/packages/shared/src/session-run/where-to.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "No scene found"
@@ -3848,11 +3890,11 @@ msgstr "No scene leads here. A session can start with it."
 msgid "No scene yet"
 msgstr "No scene yet"
 
-#: src/packages/shared/src/encounters/encounter-builder.tsx
+#: src/packages/shared/src/encounters/encounter-session-field.tsx
 msgid "No session"
 msgstr "No session"
 
-#: src/packages/shared/src/encounters/encounter-builder.tsx
+#: src/packages/shared/src/encounters/encounter-session-field.tsx
 msgid "No session found"
 msgstr "No session found"
 
@@ -4127,10 +4169,11 @@ msgstr "Now"
 msgid "NPC"
 msgstr "NPC"
 
+#: src/packages/shared/src/npcs/article-npcs.tsx
 #: src/packages/shared/src/npcs/npc-list.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/npcs/npcs-workspace.tsx
-#: src/packages/shared/src/session-run/scene-now.tsx
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
 #: src/packages/shared/src/shell/campaign-plan-navigation.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
@@ -4244,6 +4287,10 @@ msgstr "Only the game masters see the stat blocks"
 msgid "Only the game masters see this character until you give it to a player."
 msgstr "Only the game masters see this character until you give it to a player."
 
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
+msgid "Only this session"
+msgstr "Only this session"
+
 #: src/packages/shared/src/session-logs/use-session-log-labels.ts
 msgid "Only you"
 msgstr "Only you"
@@ -4264,8 +4311,8 @@ msgstr "Open"
 
 #. placeholder {0}: guest.name
 #. placeholder {0}: names.get(value.startId) ?? ''
-#. placeholder {0}: scene.name
-#: src/packages/shared/src/encounters/encounter-builder.tsx
+#. placeholder {0}: session.title
+#: src/packages/shared/src/encounters/encounter-session-field.tsx
 #: src/packages/shared/src/sessions/guest-world-field.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Open {0}"
@@ -4573,6 +4620,10 @@ msgstr "Person"
 msgid "Pick a date"
 msgstr "Pick a date"
 
+#: src/packages/shared/src/npcs/npc-appearances.tsx
+msgid "Pick a plot or scene"
+msgstr "Pick a plot or scene"
+
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Pick a scene"
 msgstr "Pick a scene"
@@ -4603,6 +4654,7 @@ msgstr "Pick an article"
 msgid "Pick an encounter"
 msgstr "Pick an encounter"
 
+#: src/packages/shared/src/npcs/npc-picker.tsx
 #: src/packages/shared/src/pages/npcs/npcs-workspace.tsx
 msgid "Pick an NPC"
 msgstr "Pick an NPC"
@@ -4978,6 +5030,18 @@ msgstr "Remove {copy}"
 msgid "Remove {name}"
 msgstr "Remove {name}"
 
+#: src/packages/shared/src/npcs/article-npcs.tsx
+msgid "Remove {name} from here"
+msgstr "Remove {name} from here"
+
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
+msgid "Remove {name} from this scene"
+msgstr "Remove {name} from this scene"
+
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
+msgid "Remove {name} from this session"
+msgstr "Remove {name} from this session"
+
 #: src/packages/shared/src/character-sheet/condition-marks.tsx
 msgid "Remove {shown}"
 msgstr "Remove {shown}"
@@ -5003,6 +5067,10 @@ msgstr "Remove date"
 msgid "Remove date {0}"
 msgstr "Remove date {0}"
 
+#: src/packages/shared/src/npcs/npc-appearances.tsx
+msgid "Remove from {name}"
+msgstr "Remove from {name}"
+
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Remove image"
 msgstr "Remove image"
@@ -5023,6 +5091,10 @@ msgstr "Remove slot"
 #: src/packages/shared/src/session-run/where-from.tsx
 msgid "Remove the note “{0}”"
 msgstr "Remove the note “{0}”"
+
+#: src/packages/shared/src/encounters/encounter-scenes-field.tsx
+msgid "Remove the scene {name}"
+msgstr "Remove the scene {name}"
 
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Remove transition"
@@ -5046,6 +5118,18 @@ msgstr "Removed {copy}"
 msgid "Removed {name}"
 msgstr "Removed {name}"
 
+#: src/packages/shared/src/npcs/article-npcs.tsx
+msgid "Removed {name} from here"
+msgstr "Removed {name} from here"
+
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
+msgid "Removed {name} from this scene"
+msgstr "Removed {name} from this scene"
+
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
+msgid "Removed {name} from this session"
+msgstr "Removed {name} from this session"
+
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Removed {text}"
 msgstr "Removed {text}"
@@ -5054,6 +5138,10 @@ msgstr "Removed {text}"
 msgid "Removed {title} from here"
 msgstr "Removed {title} from here"
 
+#: src/packages/shared/src/npcs/npc-appearances.tsx
+msgid "Removed from {name}"
+msgstr "Removed from {name}"
+
 #: src/packages/shared/src/sessions/use-session-actions.ts
 msgid "Removed the date of {title}"
 msgstr "Removed the date of {title}"
@@ -5061,6 +5149,10 @@ msgstr "Removed the date of {title}"
 #: src/packages/shared/src/session-run/scene-tab.tsx
 msgid "Removed the note"
 msgstr "Removed the note"
+
+#: src/packages/shared/src/encounters/encounter-scenes-field.tsx
+msgid "Removed the scene {name}"
+msgstr "Removed the scene {name}"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Removes the campaign. You can undo it right after."
@@ -5431,7 +5523,6 @@ msgid "Saving…"
 msgstr "Saving…"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
-#: src/packages/shared/src/encounters/encounter-builder.tsx
 #: src/packages/shared/src/session-run/session-runner.tsx
 msgid "Scene"
 msgstr "Scene"
@@ -5444,12 +5535,12 @@ msgstr "Scene graph"
 msgid "Scene graph of {plotName}"
 msgstr "Scene graph of {plotName}"
 
-#. placeholder {0}: itemScene.name
 #: src/packages/shared/src/encounters/encounter-list.tsx
-msgid "Scene: {0}"
-msgstr "Scene: {0}"
+msgid "Scene: {name}"
+msgstr "Scene: {name}"
 
 #: src/packages/shared/src/articles/plot-scenes.tsx
+#: src/packages/shared/src/encounters/encounter-scenes-field.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Scenes"
@@ -5538,6 +5629,7 @@ msgid "Search monsters, stat blocks and NPCs"
 msgstr "Search monsters, stat blocks and NPCs"
 
 #: src/packages/shared/src/npcs/npc-list.tsx
+#: src/packages/shared/src/npcs/npc-picker.tsx
 msgid "Search NPCs"
 msgstr "Search NPCs"
 
@@ -5549,19 +5641,23 @@ msgstr "Search or type a command…"
 msgid "Search people"
 msgstr "Search people"
 
+#: src/packages/shared/src/npcs/npc-appearances.tsx
+msgid "Search plots and scenes"
+msgstr "Search plots and scenes"
+
 #: src/packages/shared/src/books/book-search-results.tsx
 msgid "Search results"
 msgstr "Search results"
 
-#: src/packages/shared/src/encounters/encounter-builder.tsx
 #: src/packages/shared/src/encounters/encounter-list.tsx
+#: src/packages/shared/src/encounters/encounter-scenes-field.tsx
 #: src/packages/shared/src/session-run/where-to.tsx
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Search scenes"
 msgstr "Search scenes"
 
-#: src/packages/shared/src/encounters/encounter-builder.tsx
 #: src/packages/shared/src/encounters/encounter-list.tsx
+#: src/packages/shared/src/encounters/encounter-session-field.tsx
 msgid "Search sessions"
 msgstr "Search sessions"
 
@@ -5629,7 +5725,7 @@ msgid "Sequence"
 msgstr "Sequence"
 
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
-#: src/packages/shared/src/encounters/encounter-builder.tsx
+#: src/packages/shared/src/encounters/encounter-session-field.tsx
 #: src/packages/shared/src/migrations/use-migration-labels.ts
 msgid "Session"
 msgstr "Session"
@@ -6579,6 +6675,7 @@ msgstr "This could not be finished"
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 #: src/packages/shared/src/links/entry-hover-card.tsx
 #: src/packages/shared/src/links/peek-boundary.tsx
+#: src/packages/shared/src/npcs/article-npcs.tsx
 #: src/packages/shared/src/npcs/npc-boundary.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 #: src/packages/shared/src/print/sheet/print-character-sheet.tsx
@@ -6672,6 +6769,10 @@ msgstr "This scene was deleted. The path still shows its name."
 #: src/packages/shared/src/books/book-section-view.tsx
 msgid "This section is not available"
 msgstr "This section is not available"
+
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
+msgid "This session"
+msgstr "This session"
 
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 msgid "This session no longer exists"

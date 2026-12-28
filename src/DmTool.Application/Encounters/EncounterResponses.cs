@@ -23,7 +23,7 @@ public sealed class EncounterResponses(
             return [];
         }
 
-        ArticleId[] sceneIds = [.. encounters.Select(encounter => encounter.SceneId).OfType<ArticleId>().Distinct()];
+        ArticleId[] sceneIds = [.. encounters.SelectMany(encounter => encounter.SceneIds).Distinct()];
         SessionId[] sessionIds = [.. encounters.Select(encounter => encounter.SessionId).OfType<SessionId>().Distinct()];
 
         var party = await characters.ListByCampaignAsync(campaign.Id, cancellationToken);
@@ -54,6 +54,11 @@ public sealed class EncounterResponses(
         ShownOpponentNames names)
     {
         var participants = encounter.ParticipantsAmong(characters).Select(character => character.Id).ToHashSet();
+        EncounterLinkResponse[] scenes =
+        [
+            .. encounter.SceneIds.Select(scenesById.GetValueOrDefault).OfType<Article>()
+                .Select(scene => new EncounterLinkResponse(scene.Id.Value, scene.Name)),
+        ];
 
         return encounter.ToResponse(
             [
@@ -66,11 +71,10 @@ public sealed class EncounterResponses(
                     .ThenBy(character => character.Id.Value)
                     .Select(character => character.ToEncounterResponse(participants.Contains(character.Id))),
             ],
-            encounter.SceneId is { } sceneId && scenesById.GetValueOrDefault(sceneId) is { } scene
-                ? new EncounterLinkResponse(scene.Id.Value, scene.Name)
-                : null,
+            scenes.FirstOrDefault(),
             encounter.SessionId is { } sessionId && sessionsById.GetValueOrDefault(sessionId) is { } session
                 ? new EncounterLinkResponse(session.Id.Value, session.Title)
-                : null);
+                : null,
+            scenes);
     }
 }

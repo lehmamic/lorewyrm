@@ -19,9 +19,12 @@ internal sealed record EncounterDocument(
     Instant? UpdatedAt,
     Instant? DeletedAt,
     long? Version = null,
-    Instant? PlayedAt = null)
+    Instant? PlayedAt = null,
+    IReadOnlyList<ArticleId>? SceneIds = null)
 {
     public const string CollectionName = "encounters";
+
+    public IReadOnlyList<ArticleId> CurrentSceneIds => SceneIds ?? (SceneId is { } single ? [single] : []);
 
     public static EncounterDocument From(Encounter encounter) =>
         new(
@@ -30,13 +33,14 @@ internal sealed record EncounterDocument(
             encounter.Title,
             [.. encounter.Combatants.Select(CombatantDocument.From)],
             encounter.ParticipantIds,
-            encounter.SceneId,
+            encounter.SceneIds is [var first, ..] ? first : null,
             encounter.SessionId,
             encounter.CreatedAt,
             encounter.UpdatedAt,
             encounter.DeletedAt,
             encounter.Version,
-            encounter.PlayedAt);
+            encounter.PlayedAt,
+            encounter.SceneIds);
 
     public Encounter ToEncounter() =>
         new(
@@ -45,7 +49,7 @@ internal sealed record EncounterDocument(
             Title,
             [.. Combatants.Select(combatant => combatant.ToCombatant())],
             ParticipantIds,
-            SceneId,
+            CurrentSceneIds,
             SessionId,
             CreatedAt,
             UpdatedAt,

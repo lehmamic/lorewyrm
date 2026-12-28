@@ -4,6 +4,8 @@ namespace DmTool.Application.Encounters;
 
 internal static class EncounterParts
 {
+    public static IEnumerable<object?> None(Encounter encounter) => [];
+
     public static IEnumerable<object?> Title(Encounter encounter) => [encounter.Title];
 
     public static IEnumerable<object?> Combatants(Encounter encounter) =>
@@ -15,7 +17,7 @@ internal static class EncounterParts
     public static IEnumerable<object?> Participants(Encounter encounter) =>
         [encounter.UsesActiveParty, .. (encounter.ParticipantIds ?? []).Select(id => (object?)id)];
 
-    public static IEnumerable<object?> Scene(Encounter encounter) => [encounter.SceneId];
+    public static IEnumerable<object?> Scenes(Encounter encounter) => encounter.SceneIds.Select(id => (object?)id);
 
     public static IEnumerable<object?> Session(Encounter encounter) => [encounter.SessionId];
 

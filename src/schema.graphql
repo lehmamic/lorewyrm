@@ -195,6 +195,9 @@ type Mutation {
   "Gives an NPC a stat block, or takes it away without a value. Everything else stays as it is."
   setNpcStatblock(input: SetNpcStatblockInput!): SetNpcStatblockPayload!
     @cost(weight: "10")
+  "Assigns an NPC to a plot or a scene, or removes it there. Everything else stays as it is."
+  setArticleNpc(input: SetArticleNpcInput!): SetArticleNpcPayload!
+    @cost(weight: "10")
   setSceneTransitions(input: SetSceneTransitionsInput!): SetSceneTransitionsPayload!
     @cost(weight: "10")
   reorderArticles(input: ReorderArticlesInput!): ReorderArticlesPayload!
@@ -317,8 +320,13 @@ type Mutation {
     @cost(weight: "10")
   setEncounterPlayed(input: SetEncounterPlayedInput!): SetEncounterPlayedPayload!
     @cost(weight: "10")
+  "Adds an encounter to a scene, or removes it from there. Its other scenes stay."
+  setEncounterScene(input: SetEncounterSceneInput!): SetEncounterScenePayload!
+    @cost(weight: "10")
+  "Replaces the scene that `scene` shows, or removes it without a value. Every other scene stays."
   linkEncounterToScene(input: LinkEncounterToSceneInput!): LinkEncounterToScenePayload!
     @cost(weight: "10")
+    @deprecated(reason: "Use setEncounterScene.")
   linkEncounterToSession(input: LinkEncounterToSessionInput!): LinkEncounterToSessionPayload!
     @cost(weight: "10")
   restoreEncounter(input: RestoreEncounterInput!): RestoreEncounterPayload!
@@ -386,6 +394,9 @@ type Mutation {
   changeSessionPrepTasks(input: ChangeSessionPrepTasksInput!): ChangeSessionPrepTasksPayload!
     @cost(weight: "10")
   changeSessionGuestWorld(input: ChangeSessionGuestWorldInput!): ChangeSessionGuestWorldPayload!
+    @cost(weight: "10")
+  "Adds an NPC to a scene for this session only, or removes it again."
+  setSessionNpc(input: SetSessionNpcInput!): SetSessionNpcPayload!
     @cost(weight: "10")
   changeSessionPath(input: ChangeSessionPathInput!): ChangeSessionPathPayload!
     @cost(weight: "10")
@@ -466,6 +477,8 @@ type Appearance {
 
 type Article implements Node {
   id: ID!
+  "The NPCs of a plot or a scene, with those of the plots above it. Empty for players and for every other article."
+  assignedNpcs: [AssignedNpc!]! @cost(weight: "10")
   "Where an NPC appears. Null for everyone but game masters and for everything but an NPC."
   appearsIn: NpcAppearances @cost(weight: "10")
   name: String!
@@ -520,6 +533,16 @@ type AssignBookPayload {
 type AssignCharacterPayload {
   character: Character
   errors: [AssignCharacterError!]
+}
+
+type AssignedNpc {
+  npcId: ID!
+  name: String!
+  role: String
+  summary: String
+  "The article that holds the NPC: this one or a plot above it."
+  sourceId: ID!
+  sourceName: String!
 }
 
 type Book {
@@ -1212,8 +1235,9 @@ type Encounter implements Node {
   party: [EncounterCharacter!]!
   "True until the game master chooses the characters: every active one takes part."
   usesActiveParty: Boolean!
-  "The scene, or null when there is none or it was deleted."
+  "The first of the scenes, or null when there is none."
   scene: EncounterScene
+    @deprecated(reason: "Use scenes, an encounter can belong to several.")
   "The session, or null when there is none or it was deleted."
   session: EncounterSession
   "When it was played: the end of its fight, or the moment the game master marked it by hand."
@@ -1221,6 +1245,8 @@ type Encounter implements Node {
   isPlayed: Boolean!
   createdAt: DateTime!
   updatedAt: DateTime
+  "The scenes it belongs to, without deleted ones."
+  scenes: [EncounterScene!]!
 }
 
 type EncounterCharacter {
@@ -1476,6 +1502,8 @@ type NpcAppearances {
   "The plots and scenes that name the NPC, link to it, hold it or fight with it."
   articles: [ArticleSummary!]!
   encounters: [NpcEncounter!]!
+  "The plots and scenes among them that the NPC is assigned to."
+  assignedArticleIds: [ID!]!
 }
 
 type NpcDetails {
@@ -1937,6 +1965,13 @@ type SessionLogCharacter {
   name: String!
 }
 
+"An NPC that is in a scene for one session only."
+type SessionNpc {
+  sceneId: ID!
+  npcId: ID!
+  name: String!
+}
+
 "Either a scene or a note."
 type SessionPathStep {
   stepId: ID!
@@ -1961,6 +1996,8 @@ type SessionRun {
   path: [SessionPathStep!]!
   notes: String!
   fights: [SessionFight!]!
+  "The NPCs added to scenes for this session, without deleted ones."
+  npcs: [SessionNpc!]!
 }
 
 type SessionScene {
@@ -1979,6 +2016,11 @@ type SessionVoter {
   isViewer: Boolean!
 }
 
+type SetArticleNpcPayload {
+  article: Article
+  errors: [SetArticleNpcError!]
+}
+
 type SetArticleReleasePayload {
   article: Article
   errors: [SetArticleReleaseError!]
@@ -1992,6 +2034,11 @@ type SetArticleStatusPayload {
 type SetEncounterPlayedPayload {
   encounter: Encounter
   errors: [SetEncounterPlayedError!]
+}
+
+type SetEncounterScenePayload {
+  encounter: Encounter
+  errors: [SetEncounterSceneError!]
 }
 
 type SetNpcStatblockPayload {
@@ -2012,6 +2059,11 @@ type SetSessionLogReleasePayload {
 type SetSessionLogSecretReleasePayload {
   sessionLog: SessionLog
   errors: [SetSessionLogSecretReleaseError!]
+}
+
+type SetSessionNpcPayload {
+  session: Session
+  errors: [SetSessionNpcError!]
 }
 
 type StartCampaignCharacterPayload {
@@ -2435,11 +2487,15 @@ union SaveCharacterDraftError = ValidationError
 
 union ScheduleSessionError = ValidationError
 
+union SetArticleNpcError = ValidationError
+
 union SetArticleReleaseError = ValidationError
 
 union SetArticleStatusError = ValidationError
 
 union SetEncounterPlayedError = ValidationError
+
+union SetEncounterSceneError = ValidationError
 
 union SetNpcStatblockError = ValidationError
 
@@ -2448,6 +2504,8 @@ union SetSceneTransitionsError = ValidationError
 union SetSessionLogReleaseError = ValidationError
 
 union SetSessionLogSecretReleaseError = ValidationError
+
+union SetSessionNpcError = ValidationError
 
 union StartCampaignCharacterError = ValidationError
 
@@ -3116,6 +3174,12 @@ input ScheduleSessionInput {
   date: LocalDateTime!
 }
 
+input SetArticleNpcInput {
+  id: ID!
+  npcId: ID!
+  isAssigned: Boolean!
+}
+
 input SetArticleReleaseInput {
   id: ID!
   isReleased: Boolean!
@@ -3129,6 +3193,12 @@ input SetArticleStatusInput {
 input SetEncounterPlayedInput {
   id: ID!
   isPlayed: Boolean!
+}
+
+input SetEncounterSceneInput {
+  id: ID!
+  sceneId: ID!
+  isAssigned: Boolean!
 }
 
 input SetNpcStatblockInput {
@@ -3149,6 +3219,13 @@ input SetSessionLogReleaseInput {
 input SetSessionLogSecretReleaseInput {
   id: ID!
   isReleased: Boolean!
+}
+
+input SetSessionNpcInput {
+  id: ID!
+  sceneId: ID!
+  npcId: ID!
+  isPresent: Boolean!
 }
 
 input StartCampaignCharacterInput {

@@ -7,7 +7,9 @@ reload, and start the session log.
 
 - `session-create` plans a session on the next date of the rhythm.
 - `encounter-build` adds opponents and links the encounter to the session.
+- `encounter-scenes` links one encounter to several scenes.
 - `scene-run` starts with a scene, goes on to the next one and keeps the path and the live notes.
+- `scene-npcs` shows the NPCs of the running scene and adds one, for this session only or for good.
 - `log-draft` fills a new log with the scenes and the live notes.
 - `fight-run` rolls initiative, starts rounds and records damage.
 - `fight-conditions` switches conditions of a monster and of a character, with levels and descriptions.
@@ -22,13 +24,15 @@ reload, and start the session log.
 - Page of the session: `New encounter` and `Add an existing encounter`. A running session: tab `Initiative`.
 - Command bar: `New session`, `Run session`, `Open session`, `Next turn`.
 - `Run session` on the page of the session. An encounter linked to it offers `Run initiative`.
-- A running session, tab `Scene`: `Other scene`, a scene under `Where to`, `Live notes`.
+- A running session, tab `Scene`: `Other scene`, a scene under `Where to`, `Live notes`, and in `NPCs` the field `Add an NPC` with
+  `This session` or `Always in this scene`.
+- Page of the encounter: `Add a scene` under `Scenes`.
 - Page of the session, region `Session log`, `Write log`.
 
 ## Driving it with verify.ts
 
 Preconditions: a fresh launch. The campaign has no session and no encounter. The seed contains the own stat block `Wax Guard` with 13 hit
-points and the scene `Fog on the pier`, which leads to `The cellar door`.
+points, the NPC `Tallow` and the scene `Fog on the pier`, which leads to `The cellar door`.
 
 - **Plan the session.**
 
@@ -42,7 +46,7 @@ see h2 "Session 1"
 see button /^Status: Scheduled/
 ```
 
-- **Build the encounter.** Two guards, linked to the session.
+- **Build the encounter.** Two guards, linked to the session and to two scenes.
 
 ```steps gm
 click in navigation "Campaign modes" link "Plan"
@@ -56,6 +60,16 @@ value spinbutton "Number of Wax Guard" "2"
 click button ="Session"
 click option "Session 1"
 see link "Open Session 1"
+click button "Add a scene"
+click option "Fog on the pier"
+see in list "Scenes" link "Fog on the pier"
+click button "Add a scene"
+click option "The cellar door"
+see in list "Scenes" link "The cellar door"
+settle
+reload
+see in list "Scenes" link "Fog on the pier"
+see in list "Scenes" link "The cellar door"
 shot encounter
 ```
 
@@ -69,6 +83,7 @@ see h2 "No scene yet"
 click button "Other scene"
 click option "Fog on the pier"
 see h2 "Fog on the pier"
+see button "Run initiative: Encounter 1"
 click in region "Where to" button /The cellar door.*if they follow the wax/
 see h2 "The cellar door"
 text list "Scenes that lead here" "Came from here"
@@ -80,6 +95,41 @@ see h2 "The cellar door"
 text list "Path so far" /Fog on the pier.*The cellar door/
 text in region "Live notes" textbox "Notes of this session" "The miller lied about the keys."
 shot scenes
+```
+
+- **NPCs while leading.** The scene has no NPC yet. One joins for this session only and is still there after a reload. Then the same one is
+  added for good. Taking it out of the scene again leaves the one of this session, and `Undo` brings it back.
+
+```steps gm
+see in region "NPCs" text "No NPC in this scene yet."
+checked in region "NPCs" radio "This session"
+click in region "NPCs" button "Add an NPC"
+click option /^Tallow/
+see in region "NPCs" text "Only this session"
+settle
+reload
+see h2 "The cellar door"
+see in region "NPCs" link "Tallow"
+see in region "NPCs" text "Only this session"
+see in region "NPCs" button "Remove Tallow from this session"
+text in region "Live notes" textbox "Notes of this session" "The miller lied about the keys."
+click in region "NPCs" radio "Always in this scene"
+click in region "NPCs" button "Add an NPC"
+click option /^Tallow/
+see in region "NPCs" button "Remove Tallow from this scene"
+gone in region "NPCs" text "Only this session"
+click in region "NPCs" button "Remove Tallow from this scene"
+see in region "NPCs" text "Only this session"
+click button ="Undo"
+see in region "NPCs" button "Remove Tallow from this scene"
+settle
+reload
+see in region "NPCs" button "Remove Tallow from this scene"
+shot scene-npcs
+graphql { myCampaigns { id name articles { articleId name } } }
+keep gcellar myCampaigns "The Dimming Lamps" articles "The cellar door" articleId
+graphql { node(id: "<gcellar>") { ... on Article { name assignedNpcs { name } } } }
+answer /"The cellar door",\s+"assignedNpcs": \[\s+\{\s+"name": "Tallow"/
 ```
 
 - **Start the fight.**
@@ -205,14 +255,18 @@ click in navigation "Campaign modes" link "Plan"
 click in navigation "Planning" link "Encounters"
 see h1 "Encounters"
 text in list "Encounters" link /Encounter 1/ "Played"
+see in list "Encounters" link "Scene: Fog on the pier"
+see in list "Encounters" link "Scene: The cellar door"
 shot played
 ```
 
 - **Stored.** The encounter has the time it was played.
 
 ```steps gm
-graphql { myCampaigns { encounters { title playedAt } } }
+graphql { myCampaigns { encounters { title playedAt scenes { name } } } }
 answer /"Encounter 1",\s+"playedAt": "\d{4}-/
+answer "Fog on the pier"
+answer "The cellar door"
 ```
 
 - **Write the log.** It starts with the scenes in the text and the live notes in the secret part.
@@ -236,6 +290,7 @@ answer /"secret": "## Live notes\\n\\nThe miller lied about the keys."/
 
 ## Gotchas
 
+- `Tallow` stays an NPC of `The cellar door` after this journey.
 - Not driven: stepping back, an improvised note on the path, healing and reopening a fight.
 - The editors of the notes and of the log are no input fields: check them with `text`, not `value`.
 - The difficulty says `Not rated` because no finished character belongs to the campaign. That is no error.

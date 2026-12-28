@@ -70,10 +70,17 @@ export const PlainList = styled.ul`
   list-style: none;
 `;
 
-export const NpcItems = styled(PlainList)`
-  & a {
-    color: var(--accent-text);
-  }
+export const NpcAddRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+`;
+
+export const NpcAddTarget = styled.div`
+  flex: 1 1 calc(var(--space-12) * 4);
+  min-width: 0;
 `;
 
 export const PathList = styled.ol`

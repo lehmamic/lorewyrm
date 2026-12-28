@@ -12,7 +12,7 @@ public sealed class SessionApiTests(SharedApi factory)
         proposals { proposalId date proposedBy { displayName } votes { userId vote } }
         plan { prepTasks { taskId text isDone } guestWorld { worldId name } }
         run {
-          path { stepId sceneId sceneName isSceneAvailable note at } notes
+          path { stepId sceneId sceneName isSceneAvailable note at } notes npcs { sceneId npcId name }
           fights {
             encounterId round activeFighterId endedAt
             fighters { fighterId name number side groupKey initiative damage conditions { entryId level } isOut }
@@ -139,6 +139,30 @@ public sealed class SessionApiTests(SharedApi factory)
 
         var seen = await guest.GraphQLAsync("query($id: ID!) { node(id: $id) { ... on Session { title run { notes } } } }", new { id });
         Assert.Equal(JsonValueKind.Null, seen.GetProperty("data").GetProperty("node").GetProperty("run").ValueKind);
+    }
+
+    [Fact]
+    public async Task AddsAnNpcToASceneForOneSession()
+    {
+        using var host = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        var campaignId = await host.CreateCampaignAsync();
+        var id = (await MutateAsync(host, "createSession", new { campaignId, title = "One" })).GetProperty("id").GetString()!;
+        async Task<string> CreateAsync(string name, string category) =>
+            (await host.GraphQLAsync(
+                    "mutation($input: CreateArticleInput!) { createArticle(input: $input) { article { id } } }",
+                    new { input = new { campaignId, name, category } }))
+                .GetProperty("data").GetProperty("createArticle").GetProperty("article").GetProperty("id").GetString()!;
+        var sceneId = await CreateAsync("The bridge", "SCENE");
+        var npcId = await CreateAsync("Vex", "PERSON");
+
+        var added = await MutateAsync(host, "setSessionNpc", new { id, sceneId, npcId, isPresent = true });
+
+        var npc = Assert.Single(added.GetProperty("run").GetProperty("npcs").EnumerateArray());
+        Assert.Equal(
+            (sceneId, npcId, "Vex"),
+            (npc.GetProperty("sceneId").GetString(), npc.GetProperty("npcId").GetString(), npc.GetProperty("name").GetString()));
+        var removed = await MutateAsync(host, "setSessionNpc", new { id, sceneId, npcId, isPresent = false });
+        Assert.Empty(removed.GetProperty("run").GetProperty("npcs").EnumerateArray());
     }
 
     private static JsonElement Fight(JsonElement session) => session.GetProperty("run").GetProperty("fights")[0];

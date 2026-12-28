@@ -57,6 +57,12 @@ export const EncounterLinkField = styled.div`
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
+
+  &:focus-visible {
+    border-radius: var(--radius-xs);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
 `;
 
 export const EncounterSection = styled.section`

@@ -51,6 +51,12 @@ export const NpcControl = styled.div`
   gap: var(--space-2);
   min-width: 0;
 
+  &:focus-visible {
+    border-radius: var(--radius-xs);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
   & > * {
     max-width: 100%;
   }

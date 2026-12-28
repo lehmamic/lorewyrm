@@ -7,17 +7,20 @@ export const noTarget = 'none';
 
 export function groupByTarget<T>(
   items: readonly T[],
-  targetOf: (item: T) => ListTarget | null | undefined,
+  targetsOfItem: (item: T) => readonly ListTarget[],
   locale: Locale,
 ): ListTargetGroup<T>[] {
   const groups = new Map<string | null, ListTargetGroup<T>>();
 
   for (const item of items) {
-    const target = targetOf(item) ?? null;
-    const key = target?.id ?? null;
-    const group = groups.get(key) ?? { target, items: [] };
-    group.items.push(item);
-    groups.set(key, group);
+    const targets = targetsOfItem(item);
+
+    for (const target of targets.length > 0 ? targets : [null]) {
+      const key = target?.id ?? null;
+      const group = groups.get(key) ?? { target, items: [] };
+      group.items.push(item);
+      groups.set(key, group);
+    }
   }
 
   const collator = new Intl.Collator(locale, { numeric: true });
@@ -31,16 +34,19 @@ export function groupByTarget<T>(
 
 export function targetsOf<T>(
   items: readonly T[],
-  targetOf: (item: T) => ListTarget | null | undefined,
+  targetsOfItem: (item: T) => readonly ListTarget[],
   locale: Locale,
 ): ListTarget[] {
-  return groupByTarget(items, targetOf, locale).flatMap(({ target }) => target ?? []);
+  return groupByTarget(items, targetsOfItem, locale).flatMap(({ target }) => target ?? []);
 }
 
 export function knownFilter(filter: string | null, targets: readonly ListTarget[]): string | null {
   return filter === noTarget || targets.some(({ id }) => id === filter) ? filter : null;
 }
 
-export function matchesFilter(target: ListTarget | null | undefined, filter: string | null): boolean {
-  return filter === null || (target?.id ?? noTarget) === filter;
+export function matchesFilter(targets: readonly ListTarget[], filter: string | null): boolean {
+  if (filter === null) {
+    return true;
+  }
+  return filter === noTarget ? targets.length === 0 : targets.some(({ id }) => id === filter);
 }

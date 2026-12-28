@@ -29,6 +29,7 @@ import {
 } from './session-path';
 import { useSceneKeys } from './use-scene-keys';
 import type { SessionNotes } from './use-session-notes';
+import { useSessionNpcs } from './use-session-npcs';
 import type { SessionPath } from './use-session-path';
 import { WhereFrom } from './where-from';
 import { WhereTo } from './where-to';
@@ -64,10 +65,12 @@ export function SceneTab({
           targetId
           condition
         }
+        ...useNpcChoices_campaign
         encounters {
           id
-          scene {
+          scenes {
             articleId
+            name
           }
           session {
             sessionId
@@ -82,6 +85,7 @@ export function SceneTab({
     graphql`
       fragment sceneTab_session on Session {
         id
+        ...useSessionNpcs_session
         plan {
           expectedScenes {
             articleId
@@ -92,6 +96,7 @@ export function SceneTab({
     sessionRef,
   );
   const { articles, sceneTransitions, encounters } = campaign;
+  const sessionNpcs = useSessionNpcs(session);
   const scenes = useMemo(
     () =>
       articles
@@ -160,7 +165,8 @@ export function SceneTab({
       onUndo: () => change((current) => insertStep(current, index, step)),
     });
   };
-  const isOf = (encounter: (typeof encounters)[number]) => encounter.scene?.articleId === sceneId && sceneId !== null;
+  const isOf = ({ scenes: places }: (typeof encounters)[number]) =>
+    places.some(({ articleId }) => articleId === sceneId);
 
   return (
     <SceneColumns $hasNotes={notes !== null}>
@@ -205,6 +211,8 @@ export function SceneTab({
             sessionEncounters={encounters.filter(
               (encounter) => !isOf(encounter) && encounter.session?.sessionId === session.id,
             )}
+            campaign={campaign}
+            session={sessionNpcs}
             onRunEncounter={onRunEncounter}
           />
         )}

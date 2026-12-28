@@ -8,14 +8,20 @@ public sealed class SessionRun
     public const int MaxSteps = 500;
     public const int NotesMaxLength = 50_000;
     public const int MaxFights = 50;
+    public const int MaxNpcs = 200;
 
-    public static readonly SessionRun Empty = new([], string.Empty, []);
+    public static readonly SessionRun Empty = new([], string.Empty, [], []);
 
-    public SessionRun(IReadOnlyList<SessionPathStep> path, string notes, IReadOnlyList<SessionFight> fights)
+    public SessionRun(
+        IReadOnlyList<SessionPathStep> path,
+        string notes,
+        IReadOnlyList<SessionFight> fights,
+        IReadOnlyList<SessionNpc> npcs)
     {
         Path = path;
         Notes = notes;
         Fights = fights;
+        Npcs = npcs;
     }
 
     public IReadOnlyList<SessionPathStep> Path { get; }
@@ -24,6 +30,8 @@ public sealed class SessionRun
 
     public IReadOnlyList<SessionFight> Fights { get; }
 
+    public IReadOnlyList<SessionNpc> Npcs { get; }
+
     public SessionFight? FindFight(EncounterId encounterId) =>
         Fights.FirstOrDefault(fight => fight.EncounterId == encounterId);
 
@@ -31,7 +39,8 @@ public sealed class SessionRun
         new(
             [.. Path.Select(step => step.WithEntryReferences(map))],
             map("run.notes", EntryReferenceForm.Markdown, Notes, NotesMaxLength),
-            [.. Fights.Select(fight => fight.WithEntryReferences(map))]);
+            [.. Fights.Select(fight => fight.WithEntryReferences(map))],
+            Npcs);
 
     internal SessionRun WithPath(IReadOnlyList<SessionPathStep> path)
     {
@@ -41,14 +50,14 @@ public sealed class SessionRun
         }
 
         return path.DistinctBy(step => step.Id).Count() == path.Count
-            ? new SessionRun([.. path], Notes, Fights)
+            ? new SessionRun([.. path], Notes, Fights, Npcs)
             : throw new DomainException("Every step of the path is listed once.");
     }
 
     internal SessionRun WithNotes(string notes) =>
         notes.Length > NotesMaxLength
             ? throw new DomainException($"The notes of a session must not exceed {NotesMaxLength} characters.")
-            : new SessionRun(Path, notes, Fights);
+            : new SessionRun(Path, notes, Fights, Npcs);
 
     internal SessionRun WithStartedFight(EncounterId encounterId, IReadOnlyList<Contender> contenders)
     {
@@ -61,7 +70,7 @@ public sealed class SessionRun
 
         return others.Count >= MaxFights
             ? throw new DomainException($"A session has at most {MaxFights} fights.")
-            : new SessionRun(Path, Notes, [.. others, SessionFight.Prepare(encounterId, contenders)]);
+            : new SessionRun(Path, Notes, [.. others, SessionFight.Prepare(encounterId, contenders)], Npcs);
     }
 
     internal SessionRun WithChangedFight(EncounterId encounterId, Func<SessionFight, SessionFight> change) =>
@@ -69,6 +78,21 @@ public sealed class SessionRun
             ? WithFight(change(fight))
             : throw new DomainException("This fight has not been started.");
 
+    internal SessionRun WithNpc(SessionNpc npc)
+    {
+        if (Npcs.Contains(npc))
+        {
+            return this;
+        }
+
+        return Npcs.Count >= MaxNpcs
+            ? throw new DomainException($"A session has at most {MaxNpcs} added NPCs.")
+            : new SessionRun(Path, Notes, Fights, [.. Npcs, npc]);
+    }
+
+    internal SessionRun WithoutNpc(SessionNpc npc) =>
+        Npcs.Contains(npc) ? new SessionRun(Path, Notes, Fights, [.. Npcs.Where(known => known != npc)]) : this;
+
     private SessionRun WithFight(SessionFight changed) =>
-        new(Path, Notes, [.. Fights.Select(fight => fight.EncounterId == changed.EncounterId ? changed : fight)]);
+        new(Path, Notes, [.. Fights.Select(fight => fight.EncounterId == changed.EncounterId ? changed : fight)], Npcs);
 }

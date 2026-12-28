@@ -6,7 +6,9 @@ import { expectNoAxeViolations, typeInMarkdownEditor } from '@lorewyrm/design-sy
 import type { CharacterPlay, DerivedStats } from '@lorewyrm/plugin-api';
 
 import {
+  type ArticleFixture,
   articleFixture,
+  assignedNpcFixture,
   type CampaignFixture,
   campaignFixture,
   characterFixture,
@@ -14,6 +16,7 @@ import {
   createFixtureApi,
   encounterCharacterFixture,
   encounterFixture,
+  encounterSceneFixture,
   sessionFixture,
   sessionPlanFixture,
   sessionRunFixture,
@@ -21,6 +24,7 @@ import {
   transitionFixture,
   worldFixture,
 } from '../../test/api-fixtures';
+import { createArticleNpcMutations } from '../../test/article-npc-api';
 import { createCharacterMutations } from '../../test/character-api';
 import { clickOutsideAct } from '../../test/click-outside-act';
 import { findDetails } from '../../test/find-details';
@@ -58,7 +62,7 @@ const linkTarget = (kind: string, targetId: string, name: string, category: stri
 function openRun(
   overrides: Partial<CampaignFixture> = {},
   run: Parameters<typeof sessionRunFixture>[0] = {},
-  { search = '', play = {} }: { search?: string; play?: CharacterPlay } = {},
+  { search = '', play = {}, people = [] }: { search?: string; play?: CharacterPlay; people?: ArticleFixture[] } = {},
 ) {
   const rulePlugin = rulePluginFixture(dnd);
   const aria = characterFixture({
@@ -84,6 +88,7 @@ function openRun(
       linkTarget('ARTICLE', 'gate', 'The gate', 'SCENE'),
       linkTarget('CHARACTER', 'character-1', 'Aria'),
       linkTarget('STATBLOCK', 'statblock-1', 'Harbour Guard'),
+      ...people.map(({ id, name }) => linkTarget('ARTICLE', id, name, 'PERSON')),
     ],
     encounters: [
       encounterFixture({
@@ -92,7 +97,7 @@ function openRun(
           combatantFixture({ id: 'combatant-2', name: 'Captain Vex', statblockId: null, npcId: 'vex' }),
         ],
         party: [encounterCharacterFixture({ name: 'Aria' })],
-        scene: { __typename: 'EncounterScene', articleId: 'gate', name: 'The gate' },
+        scenes: [encounterSceneFixture('gate', 'The gate')],
       }),
     ],
     sessions: [
@@ -103,8 +108,9 @@ function openRun(
     ],
     ...overrides,
   });
-  const articles = [gate, vault, tower, cellar, vex];
+  const articles = [gate, vault, tower, cellar, vex, ...people].map((article) => ({ ...article }));
   const sessions = createSessionMutations(campaign, Object.fromEntries(articles.map(({ id, name }) => [id, name])));
+  const sceneNpcs = createArticleNpcMutations(articles);
   const held = new Map<string, Promise<void>>();
   const started: string[] = [];
   const hold = (name: string) => {
@@ -139,6 +145,9 @@ function openRun(
       onMutation: async (name, variables) => {
         started.push(name);
         await held.get(name);
+        if (name === 'useSetArticleNpcMutation') {
+          return sceneNpcs.onMutation!(name, variables);
+        }
         return name.startsWith('useChangeCharacter')
           ? play$.onMutation!(name, variables)
           : sessions.onMutation!(name, variables);
@@ -157,6 +166,9 @@ function openRun(
     started,
     failQuery,
     campaign,
+    articles,
+    sceneNpcCalls: sceneNpcs.calls,
+    sceneNpcFailures: sceneNpcs.failures,
     user: userEvent.setup(),
   };
 }
@@ -482,6 +494,182 @@ describe('SessionRunPage, scene', () => {
     openRun({ viewerCanEdit: false });
 
     expect(await screen.findByText('This does not exist or you have no access')).toBeInTheDocument();
+  });
+});
+
+describe('SessionRunPage, NPCs of the scene', () => {
+  const person = (id: string, name: string, role: string) =>
+    articleFixture({ id, name, role, category: 'PERSON', isCampaignArticle: true });
+  const people = [person('bram', 'Bram', 'Cook'), person('mira', 'Mira', 'Fence'), person('oda', 'Oda', 'Scribe')];
+  const bramHere = assignedNpcFixture('bram', 'Bram', 'gate', 'The gate');
+  const miraFromPlot = assignedNpcFixture('mira', 'Mira', 'heist', 'The heist');
+  const cast = () => [{ ...gate, assignedNpcs: [bramHere, miraFromPlot] }];
+  const odaTonight = { __typename: 'SessionNpc', sceneId: 'gate', npcId: 'oda', name: 'Oda' } as const;
+
+  function openGate({ assigned = false, run = {} }: { assigned?: boolean; run?: Record<string, unknown> } = {}) {
+    const app = openRun({}, run, { people });
+    if (assigned) {
+      app.articles[0]!.assignedNpcs = cast()[0]!.assignedNpcs;
+    }
+    return app;
+  }
+
+  const npcs = () => screen.findByRole('region', { name: 'NPCs' });
+  const rows = async () =>
+    within(await npcs())
+      .queryAllByRole('listitem')
+      .map(({ textContent }) => textContent);
+  const pick = async (user: UserEvent, name: RegExp) => {
+    await user.click(within(await npcs()).getByRole('button', { name: 'Add an NPC' }));
+    await user.click(await screen.findByRole('option', { name }));
+  };
+  const options = async (user: UserEvent) => {
+    await user.click(within(await npcs()).getByRole('button', { name: 'Add an NPC' }));
+    await screen.findByPlaceholderText('Search NPCs');
+    const names = screen.queryAllByRole('option').map(({ textContent }) => textContent);
+    await user.keyboard('{Escape}');
+    return names;
+  };
+
+  it('shows one row for each NPC with its role and where it comes from', async () => {
+    const { container } = openGate({ assigned: true, run: { npcs: [odaTonight] } });
+
+    await waitFor(async () =>
+      expect(await rows()).toEqual([
+        'BramCook',
+        'MiraFenceFrom The heist',
+        'OdaScribeOnly this session',
+        'Captain Vex',
+      ]),
+    );
+    const block = await npcs();
+    expect(within(block).getByRole('link', { name: 'Bram' })).toBeInTheDocument();
+    expect(within(block).getByRole('button', { name: 'Remove Bram from this scene' })).toBeInTheDocument();
+    expect(within(block).getByRole('button', { name: 'Remove Oda from this session' })).toBeInTheDocument();
+    expect(within(block).queryByRole('button', { name: /Remove (Mira|Captain Vex)/ })).not.toBeInTheDocument();
+    expect(within(block).getByRole('radio', { name: 'This session' })).toBeChecked();
+    await expectNoAxeViolations(container);
+  });
+
+  it('adds an NPC for this session to a scene without text, before the session has anything saved', async () => {
+    const { user, calls, sceneNpcCalls } = openRun(
+      { sessions: [sessionFixture({ plan: sessionPlanFixture({ startScene: sceneRef(vault) }), run: null })] },
+      {},
+      { people },
+    );
+
+    expect(await within(await npcs()).findByText('No NPC in this scene yet.')).toBeInTheDocument();
+    expect(screen.getByText('This scene has no text yet.')).toBeInTheDocument();
+    await pick(user, /Bram.*Cook/);
+
+    await waitFor(async () => expect(await rows()).toEqual(['BramCookOnly this session']));
+    expect(lastInput(calls, 'setSessionNpc')).toEqual({
+      id: 'session-1',
+      sceneId: 'vault',
+      npcId: 'bram',
+      isPresent: true,
+    });
+    expect(sceneNpcCalls).toEqual([]);
+    expect(screen.getByRole('textbox', { name: 'Notes of this session' })).toBeInTheDocument();
+  });
+
+  it('adds an NPC for good, also one that was there for this session only', async () => {
+    const { user, sceneNpcCalls, calls } = openGate({ assigned: true, run: { npcs: [odaTonight] } });
+    await waitFor(async () => expect(await rows()).toHaveLength(4));
+    expect(await options(user)).toEqual([]);
+
+    await user.click(within(await npcs()).getByRole('radio', { name: 'Always in this scene' }));
+    expect(await options(user)).toEqual(['Captain Vex', 'Oda Scribe']);
+    await pick(user, /Oda/);
+
+    await waitFor(async () =>
+      expect(await rows()).toEqual(['BramCook', 'MiraFenceFrom The heist', 'OdaScribe', 'Captain Vex']),
+    );
+    expect(sceneNpcCalls).toEqual([{ id: 'gate', npcId: 'oda', isAssigned: true }]);
+    expect(calls.filter(({ name }) => name === 'setSessionNpc')).toEqual([]);
+  });
+
+  it('removes an NPC of the session and one of the scene at once, each with undo', async () => {
+    const { user, calls, sceneNpcCalls } = openGate({ assigned: true, run: { npcs: [odaTonight] } });
+    await waitFor(async () => expect(await rows()).toHaveLength(4));
+
+    await user.click(within(await npcs()).getByRole('button', { name: 'Remove Oda from this session' }));
+    await waitFor(async () => expect(await rows()).toHaveLength(3));
+    await waitFor(async () =>
+      expect(
+        within(await npcs())
+          .getByText('Captain Vex')
+          .closest('li'),
+      ).toHaveFocus(),
+    );
+    await user.click(await undo('Removed Oda from this session'));
+    await waitFor(async () => expect(await rows()).toContain('OdaScribeOnly this session'));
+
+    await user.click(within(await npcs()).getByRole('button', { name: 'Remove Bram from this scene' }));
+    await waitFor(async () => expect(await rows()).not.toContain('BramCook'));
+    await user.click(await undo('Removed Bram from this scene'));
+    await waitFor(async () => expect(await rows()).toContain('BramCook'));
+
+    expect(calls.filter(({ name }) => name === 'setSessionNpc').map(({ input }) => input.isPresent)).toEqual([
+      false,
+      true,
+    ]);
+    expect(sceneNpcCalls.map(({ isAssigned }) => isAssigned)).toEqual([false, true]);
+  });
+
+  it('keeps an NPC of the text in the list when it is taken out of the scene, with the focus on it', async () => {
+    const { user, articles } = openRun();
+    articles[0]!.assignedNpcs = [assignedNpcFixture('vex', 'Captain Vex', 'gate', 'The gate')];
+
+    await user.click(await screen.findByRole('button', { name: 'Remove Captain Vex from this scene' }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Remove Captain Vex from this scene' })).not.toBeInTheDocument(),
+    );
+    expect(await rows()).toEqual(['Captain Vex']);
+    await waitFor(async () => expect(within(await npcs()).getByRole('listitem')).toHaveFocus());
+  });
+
+  it('never replaces the notes or the path when an NPC is added', async () => {
+    const { user, campaign } = openGate({ run: { notes: 'Ask about the keys.' } });
+    await npcs();
+    campaign.sessions[0]!.run = sessionRunFixture({ notes: 'Changed somewhere else.' });
+
+    await pick(user, /Bram/);
+    await waitFor(async () => expect(await rows()).toContain('BramCookOnly this session'));
+
+    expect(screen.getByRole('textbox', { name: 'Notes of this session' })).toHaveTextContent('Ask about the keys.');
+  });
+
+  it('says when an NPC could not be added', async () => {
+    const { user, failures, sceneNpcFailures } = openGate();
+    failures.set('setSessionNpc', 'This NPC does not exist any more.');
+    sceneNpcFailures.push('This scene holds as many NPCs as it can.');
+
+    await pick(user, /Bram/);
+    expect(await screen.findByText('This NPC does not exist any more.')).toBeInTheDocument();
+    await user.click(within(await npcs()).getByRole('radio', { name: 'Always in this scene' }));
+    await pick(user, /Bram/);
+    expect(await screen.findByText('This scene holds as many NPCs as it can.')).toBeInTheDocument();
+    expect(await rows()).toEqual(['Captain Vex']);
+    // Toasts outlive the test that raised them
+    for (const button of screen.getAllByRole('button', { name: 'Dismiss' })) {
+      await user.click(button);
+    }
+  });
+
+  it('shows an encounter in each of its scenes', async () => {
+    const scenes = [encounterSceneFixture('vault', 'The vault'), encounterSceneFixture('gate', 'The gate')];
+    const { user } = openRun({ encounters: [encounterFixture({ scenes })] });
+
+    await current('The gate');
+    expect(within(await screen.findByRole('region', { name: 'Encounters' })).getByText(/Ambush/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /The vault\s*if they pay/ }));
+    await current('The vault');
+    expect(within(await screen.findByRole('region', { name: 'Encounters' })).getByText(/Ambush/)).toBeInTheDocument();
+    await openInitiative();
+    await user.click(await screen.findByRole('button', { name: 'Encounter' }));
+    expect(await screen.findByRole('group', { name: 'In this scene' })).toHaveTextContent('Ambush at the docks');
   });
 });
 

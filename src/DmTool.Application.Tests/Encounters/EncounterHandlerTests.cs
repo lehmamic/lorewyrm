@@ -13,6 +13,8 @@ using DmTool.Application.Encounters.Commands.LinkEncounterToSession;
 using DmTool.Application.Encounters.Commands.RenameEncounter;
 using DmTool.Application.Encounters.Commands.RestoreEncounter;
 using DmTool.Application.Encounters.Commands.SetEncounterPlayed;
+using DmTool.Application.Encounters.Commands.SetEncounterScene;
+using DmTool.Application.Encounters.Commands.SetEncounterScenes;
 using DmTool.Application.Encounters.Queries.GetEncounter;
 using DmTool.Application.Encounters.Queries.ListCampaignEncounters;
 using DmTool.Application.Encounters.Queries.RateEncounters;
@@ -273,6 +275,84 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AnEncounterBelongsToSeveralScenes()
+    {
+        var (bridge, cellar) = (Scene("The bridge"), Scene("The cellar"));
+        var id = EncounterId.From((await CreateAsync(bridge.Id)).Id);
+
+        await AssignAsync(id, cellar.Id, isAssigned: true);
+        var assigned = await AssignAsync(id, cellar.Id, isAssigned: true);
+
+        Assert.Equal(["The bridge", "The cellar"], assigned.Scenes.Select(scene => scene.Name));
+        Assert.Equal("The bridge", assigned.Scene?.Name);
+
+        bridge.Delete(WorldFactory.CreatedAt);
+        var hidden = await GetAsync(id);
+
+        Assert.Equal(["The cellar"], hidden.Scenes.Select(scene => scene.Name));
+        Assert.Equal("The cellar", hidden.Scene?.Name);
+        Assert.Empty((await AssignAsync(id, cellar.Id, isAssigned: false)).Scenes);
+    }
+
+    [Fact]
+    public async Task ASceneIsAddedOnTopOfAConcurrentChange()
+    {
+        var (bridge, cellar) = (Scene("The bridge"), Scene("The cellar"));
+        var id = EncounterId.From((await CreateAsync()).Id);
+        _encounters.CompetingChange = stored => stored.AssignScene(bridge.Id, WorldFactory.CreatedAt);
+
+        var assigned = await AssignAsync(id, cellar.Id, isAssigned: true);
+
+        Assert.Equal(["The bridge", "The cellar"], assigned.Scenes.Select(scene => scene.Name));
+    }
+
+    [Fact]
+    public async Task ReplacingTheScenesKeepsADeletedOne()
+    {
+        var (bridge, cellar, attic) = (Scene("The bridge"), Scene("The cellar"), Scene("The attic"));
+        var id = EncounterId.From((await CreateAsync(bridge.Id)).Id);
+        await AssignAsync(id, cellar.Id, isAssigned: true);
+        bridge.Delete(WorldFactory.CreatedAt);
+
+        var replaced = await ReplaceScenesAsync(id, attic.Id);
+        bridge.Restore(WorldFactory.CreatedAt);
+
+        Assert.Equal(["The attic"], replaced.Scenes.Select(scene => scene.Name));
+        Assert.Equal(["The attic", "The bridge"], (await GetAsync(id)).Scenes.Select(scene => scene.Name));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => ReplaceScenesAsync(id, ArticleId.New()));
+    }
+
+    [Fact]
+    public async Task LinkingASceneSwapsOnlyTheSceneThatAnOlderClientShows()
+    {
+        var (bridge, cellar, attic) = (Scene("The bridge"), Scene("The cellar"), Scene("The attic"));
+        var id = EncounterId.From((await CreateAsync(bridge.Id)).Id);
+        await AssignAsync(id, cellar.Id, isAssigned: true);
+        bridge.Delete(WorldFactory.CreatedAt);
+
+        var swapped = await LinkAsync(id, attic.Id);
+
+        Assert.Equal(["The attic"], swapped.Scenes.Select(scene => scene.Name));
+        Assert.Empty((await LinkAsync(id, sceneId: null)).Scenes);
+        bridge.Restore(WorldFactory.CreatedAt);
+        Assert.Equal(["The bridge"], (await GetAsync(id)).Scenes.Select(scene => scene.Name));
+    }
+
+    [Fact]
+    public async Task OnlyAGameMasterChangesScenesAndOnlyToScenesOfTheCampaign()
+    {
+        var scene = Scene("The bridge");
+        var foreign = _context.Articles.Seed(ArticleFactory.InCampaign(_other, "Elsewhere", ArticleCategory.Scene));
+        var id = EncounterId.From((await CreateAsync()).Id);
+
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => AssignAsync(id, foreign.Id, isAssigned: true));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => ReplaceScenesAsync(id, foreign.Id));
+        _context.SignedIn = _player;
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => AssignAsync(id, scene.Id, isAssigned: true));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => ReplaceScenesAsync(id, scene.Id));
+    }
+
+    [Fact]
     public async Task ReappliesAfterAChangeElsewhereButNeverOverwritesTheSamePart()
     {
         var id = EncounterId.From((await CreateAsync()).Id);
@@ -468,9 +548,20 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
         await new SetEncounterPlayedCommandHandler(Editor, _context.Policy)
             .Handle(new SetEncounterPlayedCommand(id, isPlayed), Token);
 
+    private Article Scene(string name) =>
+        _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, name, ArticleCategory.Scene));
+
+    private async Task<EncounterResponse> AssignAsync(EncounterId id, ArticleId sceneId, bool isAssigned) =>
+        await new SetEncounterSceneCommandHandler(Editor, References, _context.Policy)
+            .Handle(new SetEncounterSceneCommand(id, sceneId, isAssigned), Token);
+
+    private async Task<EncounterResponse> ReplaceScenesAsync(EncounterId id, params ArticleId[] sceneIds) =>
+        await new SetEncounterScenesCommandHandler(Editor, References, _context.Policy)
+            .Handle(new SetEncounterScenesCommand(id, sceneIds), Token);
+
     private async Task<EncounterResponse> CreateAsync(ArticleId? sceneId = null, SessionId? sessionId = null) =>
         await new CreateEncounterCommandHandler(_encounters, Access, References, Responses, _context.Policy, _context.Clock)
-            .Handle(new CreateEncounterCommand(_campaign.Id, "Ambush", sceneId, sessionId), Token);
+            .Handle(new CreateEncounterCommand(_campaign.Id, "Ambush", sceneId is { } scene ? [scene] : [], sessionId), Token);
 
     private async Task<EncounterResponse> FillAsync(EncounterId id, params CombatantData[] combatants) =>
         await new ChangeEncounterCombatantsCommandHandler(Editor, References, _context.Policy)

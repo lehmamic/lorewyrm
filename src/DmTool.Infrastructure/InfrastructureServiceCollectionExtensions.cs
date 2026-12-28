@@ -74,6 +74,7 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddScoped<IEncounterRepository, MongoEncounterRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, EncounterIndexes>();
         builder.Services.AddSingleton<ICollectionMigration, EncounterPlayedMigration>();
+        builder.Services.AddSingleton<ICollectionMigration, EncounterSceneMigration>();
         builder.Services.AddScoped<IMigrationRunRepository, MongoMigrationRunRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, MigrationIndexes>();
         builder.Services.AddReferencingDocuments();

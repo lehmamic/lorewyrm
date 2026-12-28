@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Text } from '@lorewyrm/design-system';
+import { Alert, Text, Tone } from '@lorewyrm/design-system';
 
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { ChoiceList } from '../choice-list';
@@ -19,8 +19,15 @@ export function ChoicesStep(props: StepProps) {
   const { rows, loose, below, startsLoose: isLooseFirst } = useStepRows(props, choices, null);
   const shownBelow = new Set(below.map(({ id }) => id));
 
+  const names = props.fallen?.join(', ');
+  const fallenNotice = names && <Alert tone={Tone.Info} role="status" title={t`No longer yours: ${names}`} />;
   if (choices.length === 0 && rows.length === 0) {
-    return <Text>{t`There is nothing to choose here.`}</Text>;
+    return (
+      <>
+        {fallenNotice}
+        <Text>{t`There is nothing to choose here.`}</Text>
+      </>
+    );
   }
   const looseList = (
     <ChoiceList
@@ -40,6 +47,7 @@ export function ChoicesStep(props: StepProps) {
   const startsLoose = !options.gains?.length && isLooseFirst;
   return (
     <>
+      {fallenNotice}
       <MissingBonusNotice
         steps={steps}
         current={step}

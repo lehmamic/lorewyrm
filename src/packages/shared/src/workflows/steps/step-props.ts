@@ -24,5 +24,7 @@ export type StepProps = {
   pluginId: string;
   sheet: CharacterSheetData | null;
   openStep: (stepId: string) => void;
+  // What fell away here with its source.
+  fallen?: readonly string[];
   dispatch: Dispatch<WorkflowDraftAction>;
 };

@@ -25,4 +25,6 @@ export const RunnerControls = styled.div`
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
+  min-width: 0;
+  max-width: 100%;
 `;

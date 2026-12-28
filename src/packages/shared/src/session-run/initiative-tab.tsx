@@ -4,20 +4,13 @@ import type { ReactNode } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Button, Combobox, EmptyState, Field, Spinner } from '@lorewyrm/design-system';
+import { Button, Combobox, EmptyState, Field } from '@lorewyrm/design-system';
 import type { PluginPack } from '@lorewyrm/plugin-api';
 
 import { campaignEncountersPath } from '../routing/app-path';
-import type { useRules_plugin$key } from '../rule-engine/__generated__/useRules_plugin.graphql';
-import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
-import type { ReplacedEntry } from '../rule-engine/rule-entries/rule-entry';
-import { RulesNeedUpdate } from '../rule-engine/rules-need-update';
-import { RulesRequestBoundary } from '../rule-engine/rules-request-boundary';
-import { RulePluginStatus } from '../rule-engine/use-rule-plugin-bundle';
-import { useRules } from '../rule-engine/use-rules';
-import { PublishDetailsScope } from '../side-tools/details/details-scope';
 import type { initiativeTab_campaign$key } from './__generated__/initiativeTab_campaign.graphql';
 import type { initiativeTab_session$key } from './__generated__/initiativeTab_session.graphql';
+import { CampaignRules } from './campaign-rules';
 import { FightPicker, FightRoot } from './fight.styled';
 import { type FightRules, noFightRules, useFightRules } from './fight-rules';
 import { FightTracker } from './fight-tracker';
@@ -36,22 +29,6 @@ function WithFightRules({ pack, children }: { pack: PluginPack; children: (rules
   return children(useFightRules(pack));
 }
 
-type WithRulePackProps = {
-  plugin: useRules_plugin$key | null | undefined;
-  children: (pack: PluginPack | null, replacedEntries: readonly ReplacedEntry[]) => ReactNode;
-};
-
-function WithRulePack({ plugin, children }: WithRulePackProps) {
-  const { t } = useLingui();
-  const { status, pack, replacedEntries } = useRules(plugin);
-
-  return status === RulePluginStatus.Loading ? (
-    <Spinner label={t`Loading the rule system`} />
-  ) : (
-    children(pack, replacedEntries)
-  );
-}
-
 export function InitiativeTab({
   campaign: campaignRef,
   session: sessionRef,
@@ -65,15 +42,7 @@ export function InitiativeTab({
     graphql`
       fragment initiativeTab_campaign on Campaign {
         id
-        ruleSystem {
-          id
-        }
-        rulePlugin {
-          systemId
-          version
-          ...useRules_plugin
-        }
-        rulePluginNeedsClientUpdate
+        ...campaignRules_campaign
         ...fightTracker_campaign
         encounters {
           id
@@ -181,28 +150,15 @@ export function InitiativeTab({
           />
         </Field>
       </FightPicker>
-      {campaign.rulePluginNeedsClientUpdate && <RulesNeedUpdate />}
-      <RulesRequestBoundary plugin={campaign.rulePlugin}>
-        <WithRulePack plugin={campaign.rulePlugin}>
-          {(pack, replacedEntries) =>
-            pack ? (
-              <RuleEntriesProvider
-                systemId={campaign.ruleSystem.id}
-                campaignId={campaign.id}
-                onlyUnlocked
-                pack={pack}
-                replacedEntries={replacedEntries}
-              >
-                <PublishDetailsScope campaignId={campaign.id}>
-                  <WithFightRules pack={pack}>{(rules) => tracker(rules, pack)}</WithFightRules>
-                </PublishDetailsScope>
-              </RuleEntriesProvider>
-            ) : (
-              tracker(noFightRules, null)
-            )
-          }
-        </WithRulePack>
-      </RulesRequestBoundary>
+      <CampaignRules campaign={campaign}>
+        {(rules) =>
+          rules ? (
+            <WithFightRules pack={rules.pack}>{(fightRules) => tracker(fightRules, rules.pack)}</WithFightRules>
+          ) : (
+            tracker(noFightRules, null)
+          )
+        }
+      </CampaignRules>
     </FightRoot>
   );
 }

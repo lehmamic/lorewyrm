@@ -13,6 +13,7 @@ using DmTool.Application.Sessions.Commands.ChangeSessionNotes;
 using DmTool.Application.Sessions.Commands.ChangeSessionPath;
 using DmTool.Application.Sessions.Commands.EndSessionFight;
 using DmTool.Application.Sessions.Commands.ReopenSessionFight;
+using DmTool.Application.Sessions.Commands.SetSessionCharacterPresence;
 using DmTool.Application.Sessions.Commands.SetSessionNpc;
 using DmTool.Application.Sessions.Commands.StartSessionFight;
 using DmTool.Application.Sessions.Queries.GetSession;
@@ -483,6 +484,37 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ACharacterIsAbsentFromOneSession()
+    {
+        var nils = Add(CharacterFactory.InCampaign(_campaign.Id, "Nils"));
+
+        await PresenceAsync(nils.Id, isPresent: false);
+        var absent = await PresenceAsync(nils.Id, isPresent: false);
+
+        Assert.Equal([nils.Id.Value], absent.Run!.AbsentCharacterIds);
+
+        nils.ChangeOwner(_player, WorldFactory.CreatedAt);
+        nils.LeaveCampaign(WorldFactory.CreatedAt);
+        Assert.Empty((await PresenceAsync(nils.Id, isPresent: true)).Run!.AbsentCharacterIds);
+    }
+
+    [Fact]
+    public async Task OnlyAGameMasterMarksACharacterOfTheCampaignAsAbsent()
+    {
+        var nils = Add(CharacterFactory.InCampaign(_campaign.Id, "Nils"));
+        var foreign = Add(CharacterFactory.InCampaign(CampaignId.New(), "Mira"));
+        var deleted = Add(CharacterFactory.InCampaign(_campaign.Id, "Brom"));
+        deleted.Delete(WorldFactory.CreatedAt);
+
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => PresenceAsync(foreign.Id, isPresent: false));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => PresenceAsync(deleted.Id, isPresent: false));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => PresenceAsync(CharacterId.New(), isPresent: false));
+        _context.SignedIn = _player;
+        await Assert.ThrowsAsync<AccessDeniedException>(() => PresenceAsync(nils.Id, isPresent: false));
+        Assert.Null((await GetAsync()).Run);
+    }
+
+    [Fact]
     public async Task AFightOfAnotherCampaignIsRefused()
     {
         var foreign = Encounter.Create(
@@ -824,6 +856,10 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     private async Task<SessionResponse> NpcAsync(ArticleId sceneId, ArticleId npcId, bool isPresent) =>
         await new SetSessionNpcCommandHandler(Editor, _context.Articles, _context.Policy)
             .Handle(new SetSessionNpcCommand(_session.Id, sceneId, npcId, isPresent), Token);
+
+    private async Task<SessionResponse> PresenceAsync(CharacterId characterId, bool isPresent) =>
+        await new SetSessionCharacterPresenceCommandHandler(Editor, _context.Characters, _context.Policy)
+            .Handle(new SetSessionCharacterPresenceCommand(_session.Id, characterId, isPresent), Token);
 
     private Task<SessionResponse> NotesAsync(string notes) =>
         HandleAsync(

@@ -31,6 +31,7 @@ const html = `<!doctype html><title>Test page</title><h1>Camp</h1>
   <ol>${['One', 'Two', 'Three'].map((name) => `<li ondragover="event.preventDefault()" ondrop="const box = this.getBoundingClientRect(); result.textContent = event.dataTransfer.getData('text') + (event.clientY > box.top + box.height / 2 ? ' after ' : ' before ') + '${name}'"><span draggable="true" ondragstart="event.dataTransfer.setData('text', '${name}')">::</span> <button>${name}</button></li>`).join('')}</ol>
   <img alt="" width="40" height="40" style="background: gray; touch-action: none" draggable="false" onpointerdown="this.setPointerCapture(event.pointerId); this.from = [event.clientX, event.clientY]" onpointerup="result.textContent = 'moved ' + (event.clientX - this.from[0]) + ' ' + (event.clientY - this.from[1])">
   <section aria-label="Gallery"><img alt="" src="/dot.svg"><img alt="" src="/missing.png"></section>
+  <p>In the open</p><p hidden>In the open, and in a closed panel</p><p hidden>Out of sight</p>
   <p id="result" role="status"></p>`;
 
 const printView = (
@@ -200,6 +201,11 @@ describe('steps in a browser', () => {
   it('finds an element inside another one and by role alone', async () => {
     const { isOk, output } = await run('goto /', 'click in region "Right" button "Open"', 'text status ="right"');
     expect(output).not.toContain('FAIL');
+    expect(isOk).toBe(true);
+  });
+
+  it('finds a text only where it can be seen', async () => {
+    const { isOk } = await run('goto /', 'see text "In the open"', 'gone text "Out of sight"');
     expect(isOk).toBe(true);
   });
 

@@ -19,12 +19,12 @@ export function NotesWidget({ character, field, label }: WidgetProps) {
   const bind = noteBind(group);
   const value = noteText(character.play, group);
   const name = heading?.name ?? label;
-  const draft = editing?.drafts.get(bind)?.text ?? null;
+  const draft = editing?.drafts.get(bind) ?? null;
   const canEdit = play !== null && editing !== null;
   // Saving or cancelling an emptied earlier text removes this field
   const root = useFocusWhenRemoved(draft !== null);
   const isTooLongInAll =
-    draft !== null && !lengthError(draft, noteLimit(group)) && areNotesTooLong(character.play, group, draft);
+    draft !== null && !lengthError(draft.text, noteLimit(group)) && areNotesTooLong(character.play, group, draft.text);
 
   const save = () =>
     void editing?.save(bind, async (text) => {

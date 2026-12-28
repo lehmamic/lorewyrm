@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { type FormEvent, type ReactNode, type RefObject, useEffect, useRef } from 'react';
 
 import {
+  Alert,
   AppThemeScope,
   Button,
   ButtonVariant,
@@ -10,6 +11,7 @@ import {
   Text,
   Textarea,
   TextColor,
+  Tone,
   VisuallyHidden,
 } from '@lorewyrm/design-system';
 
@@ -18,13 +20,14 @@ import { MarkdownInput } from '../markdown/markdown-input';
 import { MarkdownText } from '../markdown/markdown-text';
 import { AddSlot, PlainText, TextActions, TextForm, TextHead, TextRoot, TextShown } from './editable-text.styled';
 import { useLengthError } from './use-length-error';
+import type { TextDraft } from './use-text-drafts';
 
 const textRows = 4;
 
 export type EditableTextProps = {
   name: string;
   value: string;
-  draft: string | null;
+  draft: TextDraft | null;
   isMarkdown: boolean;
   maxLength?: number;
   canEdit: boolean;
@@ -70,7 +73,8 @@ export function EditableText(props: EditableTextProps) {
   }, [isEditing, onFocusTaken, takesFocus]);
 
   if (draft !== null) {
-    const error = lengthError(draft, props.maxLength) ?? props.error;
+    const error = lengthError(draft.text, props.maxLength) ?? props.error;
+    const isOutdated = !props.isSaving && value.trim() !== draft.base.trim() && value.trim() !== draft.text.trim();
     const isBlocked = error !== undefined || !props.canSave;
     const submit = (event: FormEvent) => {
       event.preventDefault();
@@ -82,12 +86,12 @@ export function EditableText(props: EditableTextProps) {
     const field = (
       <Field label={hidesName ? <VisuallyHidden>{name}</VisuallyHidden> : name} error={error}>
         {isMarkdown ? (
-          <MarkdownInput value={draft} onChange={props.onChange} />
+          <MarkdownInput value={draft.text} onChange={props.onChange} />
         ) : (
           <Textarea
             autoResize
             minRows={textRows}
-            value={draft}
+            value={draft.text}
             onChange={(event) => props.onChange(event.target.value)}
           />
         )}
@@ -110,6 +114,17 @@ export function EditableText(props: EditableTextProps) {
       <TextRoot>
         <TextForm ref={form} onSubmit={submit} noValidate>
           {keepsSheetLook ? field : <AppThemeScope>{field}</AppThemeScope>}
+          {isOutdated && (
+            <AppThemeScope>
+              <Alert
+                tone={Tone.Warning}
+                title={t`This text was changed in the meantime`}
+                description={value.trim() ? t`Saving replaces the text below.` : t`It is empty now.`}
+              >
+                {value.trim() && (isMarkdown ? <MarkdownText>{value}</MarkdownText> : <PlainText>{value}</PlainText>)}
+              </Alert>
+            </AppThemeScope>
+          )}
           {buttons}
         </TextForm>
       </TextRoot>

@@ -550,7 +550,7 @@ export type ChoiceKey = string;
  */
 export type StepIssues = StepIssue[];
 /**
- * The choices of a stat block, in the order the app shows them. Since API 1.43.
+ * The choices of a stat block, in the order the app shows them. Since API 1.45.
  *
  * @maxItems 50
  *
@@ -687,6 +687,10 @@ export interface Entry {
    * @minItems 1
    */
   replaces?: EntryId[];
+  /**
+   * Leaves the entry out of the compendium list while nothing narrows it, such as for generated variants of one item. Search, filters and links still show it. Since API 1.43.
+   */
+  unlisted?: boolean;
   type: Slug;
   name: LocalizedText;
   description?: LocalizedText;
@@ -1119,9 +1123,9 @@ export interface SheetSection {
    */
   tab?: string;
   /**
-   * Where a section without a tab is shown. Default main.
+   * Where a section without a tab is shown. Default main. preview (API 1.44) is not on the sheet and not printed, only beside the steps of the workflows that name the section in preview.
    */
-  area?: 'header' | 'start' | 'side' | 'main';
+  area?: 'header' | 'start' | 'side' | 'main' | 'preview';
   layout?: 'grid' | 'list' | 'columns';
   /**
    * @minItems 1
@@ -1209,7 +1213,7 @@ export interface SheetField {
    */
   table?: boolean;
   /**
-   * Widget entries with table: the word beside the origin of an entry, by the role the character has it in. Since API 1.33.
+   * Widget entries with table, since API 1.33, or in a section of the area preview, since API 1.44: the word beside the origin of an entry, by the role the character has it in.
    */
   roleLabels?: {
     [k: string]: LocalizedText;
@@ -2827,14 +2831,14 @@ export interface StatblockReadRequest {
   description?: string;
   data?: SystemData;
   /**
-   * What the game master picked, by choice id, the picks in options. Left out while nothing is picked. Only picks that statblockChoices offers. Since API 1.43.
+   * What the game master picked, by choice id, the picks in options. Left out while nothing is picked. Only picks that statblockChoices offers. Since API 1.45.
    */
   choices?: {
     [k: string]: ChoiceSelection;
   };
 }
 /**
- * A decision the game master makes for the stat block of a compendium entry. Since API 1.43.
+ * A decision the game master makes for the stat block of a compendium entry. Since API 1.45.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "StatblockChoice".
@@ -2852,7 +2856,7 @@ export interface StatblockChoice {
   options: StatblockChoiceOption[];
 }
 /**
- * One thing to pick for a stat block. Since API 1.43.
+ * One thing to pick for a stat block. Since API 1.45.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "StatblockChoiceOption".

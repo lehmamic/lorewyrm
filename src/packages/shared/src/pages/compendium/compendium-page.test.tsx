@@ -44,6 +44,31 @@ describe('CompendiumPage', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('leaves unlisted entries out of the list and its counts until something narrows it', async () => {
+    const user = userEvent.setup();
+    const plusOne = entryFixture({ id: 'dnd-2024:spell:ember-dart-1', name: 'Ember Dart +1', unlisted: true });
+    renderCompendium('', [emberDart, plusOne, caveToad]);
+
+    expect(await screen.findByRole('link', { name: 'Ember Dart' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ember Dart +1' })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'All 2' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Spells 1' })).toBeInTheDocument();
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search the compendium' }), 'dart');
+
+    expect(await screen.findByRole('link', { name: 'Ember Dart +1' })).toBeInTheDocument();
+  });
+
+  it('does not call the compendium empty when a type holds only unlisted entries', async () => {
+    const hidden = entryFixture({ id: 'dnd-2024:magic-item:tide-ring-1', type: 'magic-item', unlisted: true });
+    renderCompendium('?type=magic-item', [emberDart, hidden]);
+
+    expect(await screen.findByText('These entries are not listed')).toBeInTheDocument();
+    expect(screen.getByText('They appear when you search by name or choose a filter.')).toBeInTheDocument();
+    expect(screen.queryByText('The compendium is empty')).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Magic items 0' })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('shows the short text under a name without growing the name of the row controls', async () => {
     const bare = { ...frostVeil, description: null };
     renderCompendium('', [{ ...emberDart, summary: 'A spark.' }, caveToad, bare]);

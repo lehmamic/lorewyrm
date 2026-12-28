@@ -65,6 +65,7 @@ export function CombatantItem({ campaignId, row, lootScope, onChange, onRemove }
               owner={name}
               scope={lootScope}
               items={loot}
+              quantity={quantity}
               onChange={(items: LootItem[]) => onChange({ loot: items })}
             />
           </CombatantControls>
@@ -73,7 +74,7 @@ export function CombatantItem({ campaignId, row, lootScope, onChange, onRemove }
       </CombatantLine>
       {loot.length > 0 && (
         <CombatantLoot>
-          <LootList items={loot} />
+          <LootList items={loot} quantity={quantity} />
         </CombatantLoot>
       )}
     </CombatantRoot>

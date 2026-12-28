@@ -1,0 +1,13 @@
+{
+  "systemId": "glass-orchard",
+  "values": {},
+  "choices": {},
+  "entries": [
+    {
+      "id": "glass-orchard:craft:grafter"
+    },
+    {
+      "id": "glass-orchard:lantern:orchard-lantern-1"
+    }
+  ]
+}

@@ -40,7 +40,7 @@ public sealed class ContentPackRetirements(
                 pack,
                 systems,
                 locale,
-                definitions[pack.SystemId].Describe(counts.GetValueOrDefault(pack.Id) ?? ReadOnlyDictionary<string, int>.Empty))),
+                definitions[pack.SystemId].Describe(counts.GetValueOrDefault(pack.Id) ?? ReadOnlyDictionary<string, EntryCount>.Empty))),
         ];
     }
 

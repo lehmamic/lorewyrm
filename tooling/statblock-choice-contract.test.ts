@@ -7,7 +7,7 @@ import { scriptBundle } from '../src/packages/plugin-api/src/testing/repository.
 const label = { en: 'Knack' };
 const choice = { id: 'knack', type: 'pick', label, count: 1, options: [{ id: 'hide', label, description: label }] };
 
-describe('the choices of a stat block of API 1.43', () => {
+describe('the choices of a stat block of API 1.45', () => {
   it.each([
     ['StatblockChoices', [choice]],
     ['StatblockReadRequest', { name: 'Toad', choices: { knack: { options: ['hide'] } } }],

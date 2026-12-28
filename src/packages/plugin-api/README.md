@@ -152,7 +152,7 @@ handed out on the tiles of those values. The tiles show the recommendation and t
 
 ## Choices in stat blocks
 
-Since API `1.43` a compendium entry can leave decisions to the game master, such as one of several talents. Name `1.43` in
+Since API `1.45` a compendium entry can leave decisions to the game master, such as one of several talents. Name `1.45` in
 `manifest.json`. An older server refuses the package otherwise. The hook `statblockChoices` says what there is to choose, and
 `readStatblock` gets the picks in `request.choices` and returns the values with them applied.
 
@@ -507,6 +507,36 @@ the options of a choice, adding an item, the compendium and every picker. API `1
 
 `entrySections(items, { entryOf, types, views, compareNames })` computes the sections as the app does.
 
+## Entries outside the default list
+
+Generated variants of one item, such as a sword with each bonus, would bury everything else in the compendium. Mark them with
+`unlisted` (API 1.43, so name it in `manifest.json`):
+
+```json
+{
+  "id": "sample:lantern:orchard-lantern-1",
+  "type": "lantern",
+  "name": { "en": "Orchard Lantern +1" },
+  "unlisted": true,
+  "data": { "base": "sample:lantern:orchard-lantern" }
+}
+```
+
+- The compendium list, the list in the side bar and the cards printed from the list leave the entry out, and so do the counts of the
+  types, as long as nothing narrows the list. Choosing a type does not narrow it.
+- A search, a filter and every link still show the entry. So do the pickers of the app (adding an item, loot, stat blocks), the
+  choices of your plugin and agents.
+- It works for entries of the compendium. In `entries` of the plugin's own `pack.json` it changes nothing, they are not in the compendium.
+- Let a collective entry lead to its variants: declare `base` as a facet with the `entryType` of the entries and as a relation with
+  `reverse`, see [relationships between entries](#relationships-between-entries).
+
+```json
+{
+  "facets": [{ "type": "lantern", "key": "base", "label": { "en": "Base" }, "entryType": "lantern" }],
+  "entryViews": { "lantern": { "relations": [{ "facet": "base", "reverse": { "label": { "en": "Variants" } } }] } }
+}
+```
+
 ## Packs and the order of the inventory
 
 An entry that names `contents` (API 1.36) holds other entries, such as a pack of gear. The player sees the button "Unpack" at it.
@@ -714,7 +744,7 @@ With `table` (API `1.33`) a field of the widget `entries` shows each group as a 
   list can be filtered by it. A badge without one is only a word in the notes.
 
 `plugin test`, `plugin release` and the upload refuse `table` on another widget or together with `facts` or `groupLabels`, a second field
-with `table`, `roleLabels` without `table`, and a badge with both `entry` and `description`.
+with `table`, `roleLabels` without `table` outside of a [section of the area `preview`](#sections-beside-the-steps-of-a-workflow), and a badge with both `entry` and `description`.
 
 ## Details of a character
 
@@ -896,6 +926,21 @@ The check refuses a layout that:
 Without a layout, the app arranges the header from the places. The first row has two columns. The wider one holds avatar, name, `identity`,
 status, `progress` and rests. The other one holds the hit points. The second row has one column for each `core` section.
 
+## Sections beside the steps of a workflow
+
+A section with the area `preview` (API 1.44) is not on the sheet and not printed. It shows only beside the steps of the workflows that
+name it in `preview`, so name `1.44` in `manifest.json`. Use it for what the sheet shows somewhere else, such as skills that stand at
+the abilities: the player sees there what the character already has, each entry with its origin.
+
+```json
+{ "id": "known", "label": { "en": "Skills" }, "area": "preview", "fields": [{ "id": "skills", "widget": "entries", "bind": "entries.skill" }] }
+```
+
+`roleLabels` of an `entries` field names a role of `stats.entries` in its rows, here without `table`.
+
+Such a section has no `tab`, takes no place in the header, is named by the `preview` of a workflow, and no field of a step names it as
+its `section`. It has no field with `table` or of the widgets `notes` and `aliases`. `plugin test`, `plugin release` and the upload refuse a plugin that breaks these rules.
+
 ## Icons of conditions
 
 `icons` of a `conditions` field (API 1.22) gives a condition an icon, by the id of the condition, next to `levels`. An icon is
@@ -1051,6 +1096,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.43.x` describes API `1.43`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.45.x` describes API `1.45`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

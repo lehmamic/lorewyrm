@@ -20,6 +20,11 @@ public sealed class NpcReferences(
     internal async Task<(NpcDetails Npc, bool KeepsSource)> ResolveAsync(
         Campaign campaign, Article article, NpcDetailsData data, CancellationToken cancellationToken)
     {
+        if (data.Loot?.Any(item => item.Carriers is not (null or 0)) is true)
+        {
+            throw new InvalidInputException("The loot of an NPC has no carriers. Leave carriers out.");
+        }
+
         var (statblock, keepsSource) = await ResolveStatblockAsync(campaign, article, data.Statblock, cancellationToken);
 
         return (

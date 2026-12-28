@@ -49,7 +49,7 @@ public sealed class SessionResponses(
             .. plans.OfType<SessionPlan>().SelectMany(SceneIds)
                 .Concat(runs.OfType<SessionRun>().SelectMany(run => run.Path).Select(step => step.SceneId).OfType<ArticleId>())
                 .Concat(runs.OfType<SessionRun>().SelectMany(run => run.Npcs).Select(npc => npc.NpcId))
-                .Concat(runs.OfType<SessionRun>().SelectMany(run => run.Fights).SelectMany(fight => fight.Fighters)
+                .Concat(runs.OfType<SessionRun>().SelectMany(run => run.Fights).SelectMany(fight => fight.Fighters.Concat(fight.Removed))
                     .Select(fighter => fighter.LiveNpcId).OfType<ArticleId>())
                 .Distinct(),
         ];
@@ -68,7 +68,8 @@ public sealed class SessionResponses(
                 .ToDictionary(world => world.Id);
 
         var names = await opponentNames.LoadAsync(
-            sessions.Zip(runs).SelectMany(pair => (pair.Second?.Fights ?? []).SelectMany(fight => fight.Fighters)
+            sessions.Zip(runs).SelectMany(pair => (pair.Second?.Fights ?? [])
+                .SelectMany(fight => fight.Fighters.Concat(fight.Removed))
                 .Select(fighter => new StoredOpponent(campaignsById[pair.First.CampaignId], fighter.Source?.EntryId))),
             cancellationToken);
 
@@ -138,8 +139,10 @@ public sealed class SessionResponses(
                 : null;
 
         SessionFightResponse Fight(SessionFight fight) =>
-            fight.ToResponse([.. fight.Fighters.Select(fighter =>
-                Live(fighter).ToResponse(names.Of(campaign.Id, fighter.Source?.EntryId, fighter.Name)))]);
+            fight.ToResponse(Fighters(fight.Fighters), Fighters(fight.Removed));
+
+        IReadOnlyList<FighterResponse> Fighters(IReadOnlyList<Fighter> fighters) =>
+            [.. fighters.Select(fighter => Live(fighter).ToResponse(names.Of(campaign.Id, fighter.Source?.EntryId, fighter.Name)))];
 
         Fighter Live(Fighter fighter) =>
             fighter.LiveNpcId is { } id

@@ -732,6 +732,87 @@ describe('packReferenceErrors of the details of a character', () => {
     ]);
   });
 
+  const beside = { ...body, area: 'preview' as const, fields: [eyesField] };
+  const previewing = (...preview: string[]) =>
+    packReferenceErrors({
+      entries: [],
+      sheet: { sections: [beside] },
+      workflows: [{ ...create(), preview }],
+    });
+
+  it('accepts a section of the area preview that a workflow previews', () => {
+    expect(previewing('body')).toEqual([]);
+  });
+
+  it('names a section of the area preview that no workflow previews', () => {
+    expect(previewing()).toEqual([
+      "sheet section 'body' has the area preview, so name it in the preview of a workflow",
+    ]);
+  });
+
+  it('names a section of the area preview on a tab and in the header', () => {
+    const errors = packReferenceErrors({
+      entries: [],
+      sheet: { tabs: [{ id: 'extra', label }], sections: [{ ...beside, tab: 'extra' }], header: { core: ['body'] } },
+      workflows: [{ ...create(), preview: ['body'] }],
+    });
+
+    expect(errors).toContain("sheet section 'body' has the area preview and cannot be on a tab");
+    expect(errors).toContain("sheet section 'body' has the area preview and cannot be in the sheet header");
+  });
+
+  it('names what a section of the area preview cannot show', () => {
+    const fields: [SheetField, ...SheetField[]] = [
+      { id: 'journal', widget: 'notes', bind: 'notes' },
+      names,
+      { id: 'calls', widget: 'entries', bind: 'entries.call', table: true },
+    ];
+    const errors = packReferenceErrors({
+      entries: [],
+      sheet: { sections: [{ ...beside, fields }] },
+      workflows: [{ ...create(), preview: ['body'] }],
+    });
+
+    expect(errors).toEqual([
+      "sheet section 'body' has the area preview and cannot have field 'journal' of the widget notes",
+      "sheet section 'body' has the area preview and cannot have field 'names' of the widget aliases",
+      "sheet section 'body' has the area preview and cannot have field 'calls' with table",
+    ]);
+  });
+
+  it('accepts role labels in a section of the area preview beside a table on the sheet', () => {
+    const calls: SheetField = {
+      id: 'calls',
+      widget: 'entries',
+      bind: 'entries.call',
+      roleLabels: { always: label },
+    };
+    const errors = packReferenceErrors({
+      entries: [],
+      sheet: {
+        sections: [
+          { ...beside, fields: [calls] },
+          { id: 'main', label, fields: [{ ...calls, table: true }] },
+        ],
+      },
+      workflows: [{ ...create(), preview: ['body'] }],
+    });
+
+    expect(errors).toEqual([]);
+  });
+
+  it('names a field in a section of the area preview', () => {
+    const errors = packReferenceErrors({
+      entries: [],
+      sheet: { sections: [beside] },
+      workflows: [{ ...create(step('details', [eyes])), preview: ['body'] }],
+    });
+
+    expect(errors).toEqual([
+      `${what} is in the section 'body', which is not on the sheet: name a section of the sheet`,
+    ]);
+  });
+
   it('names a field with a section that the create workflow has twice', () => {
     expect(errors({ steps: [step('details', [eyes]), step('more', [{ id: 'eyes', label }])] })).toEqual([
       "field 'eyes' of workflow 'create' has a section and is declared twice, give it an id that no other field of the workflow has",
@@ -831,7 +912,9 @@ describe('packReferenceErrors of a table of entries', () => {
   });
 
   it('names role labels without table', () => {
-    expect(errors({ ...table, table: false })).toEqual([`${what} has roleLabels, which needs table`]);
+    expect(errors({ ...table, table: false })).toEqual([
+      `${what} has roleLabels, which needs table or a section of the area preview`,
+    ]);
   });
 
   it('accepts a badge explained by a missing entry and names one with both explanations', () => {

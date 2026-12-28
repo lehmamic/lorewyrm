@@ -265,6 +265,16 @@ public sealed class NpcHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TheLootOfAnNpcHasNoCarriers()
+    {
+        await Assert.ThrowsAsync<InvalidInputException>(() =>
+            SaveAsync(new NpcDetailsData(Loot: [new LootItemData(Text: "Gold", Carriers: 1)])));
+
+        var saved = await SaveAsync(new NpcDetailsData(Loot: [new LootItemData(Text: "Gold", Carriers: 0)]));
+        Assert.Null(Assert.Single(saved.Npc!.Loot!).Carriers);
+    }
+
+    [Fact]
     public async Task OnlyAPersonTakesDetails()
     {
         var plot = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign));

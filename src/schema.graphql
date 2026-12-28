@@ -401,6 +401,9 @@ type Mutation {
   "Adds an NPC to a scene for this session only, or removes it again."
   setSessionNpc(input: SetSessionNpcInput!): SetSessionNpcPayload!
     @cost(weight: "10")
+  "Sets whether a character is present in this session only. Every character is present by default."
+  setSessionCharacterPresence(input: SetSessionCharacterPresenceInput!): SetSessionCharacterPresencePayload!
+    @cost(weight: "10")
   changeSessionPath(input: ChangeSessionPathInput!): ChangeSessionPathPayload!
     @cost(weight: "10")
   changeSessionNotes(input: ChangeSessionNotesInput!): ChangeSessionNotesPayload!
@@ -2084,6 +2087,8 @@ type SessionRun {
   fights: [SessionFight!]!
   "The NPCs added to scenes for this session, without deleted ones."
   npcs: [SessionNpc!]!
+  "The characters that are not present in this session. All others are."
+  absentCharacterIds: [ID!]!
 }
 
 type SessionScene {
@@ -2140,6 +2145,11 @@ type SetNpcStatblockPayload {
 type SetSceneTransitionsPayload {
   article: Article
   errors: [SetSceneTransitionsError!]
+}
+
+type SetSessionCharacterPresencePayload {
+  session: Session
+  errors: [SetSessionCharacterPresenceError!]
 }
 
 type SetSessionLogReleasePayload {
@@ -2638,6 +2648,8 @@ union SetEncounterSceneError = ValidationError
 union SetNpcStatblockError = ValidationError
 
 union SetSceneTransitionsError = ValidationError
+
+union SetSessionCharacterPresenceError = ValidationError
 
 union SetSessionLogReleaseError = ValidationError
 
@@ -3380,6 +3392,12 @@ input SetNpcStatblockInput {
 input SetSceneTransitionsInput {
   id: ID!
   transitions: [SceneTransitionInput!]!
+}
+
+input SetSessionCharacterPresenceInput {
+  id: ID!
+  characterId: ID!
+  isPresent: Boolean!
 }
 
 input SetSessionLogReleaseInput {

@@ -21,7 +21,7 @@ group.
 
 - The page of a character: the tab `Background`, with a pencil at a group or a text and `+ Add` for a missing text.
 - Command bar on the page of a character: `Change <name of the group or the text>`.
-- The side panel of a character during a running session, without anything to change.
+- The side panel of a character during a running session.
 - The creation of a character, in the step that asks about the person.
 
 ## Driving it with verify.ts
@@ -642,7 +642,7 @@ click radio "Dark"
 page /campaigns/<salt>/characters/<ott>
 ```
 
-- **A reader.** In the side panel of a running session the details stand without pencil, "Add" or dash, and empty groups are missing.
+- **The side panel** of a running session shows the details with their pencils, and an empty group with "Add".
 
 ```steps player
 graphql mutation { changeCharacterDetails(input: { id: "<ott>", changes: [{ fieldId: "oath", text: null }, { fieldId: "temper", text: null }] }) { errors { ... on Error { message } } } }
@@ -659,15 +659,13 @@ click button "Run initiative: Thieves at the sluice"
 click button "Start the fight"
 click in list "Fighters of Ottoline" link /^Ottoline/
 see in complementary "Tool: Details" region "Person"
-text in complementary "Tool: Details" region "Person" /^Person\s*Age\s*33\s*Size\s*Short and broad\s*Eye colour\s*Hazel\s*Further names\s*Lantern Wife$/
+text in complementary "Tool: Details" region "Person" /^Person\s*Age\s*33\s*Size\s*Short and broad\s*Eye colour\s*Hazel\s*Temper\s*—\s*Further names\s*Lantern Wife$/
 see in complementary "Tool: Details" region "Tales"
-gone in complementary "Tool: Details" region "Oath"
-gone in complementary "Tool: Details" button /^(Change|Add) (Person|Looks|Manner|Past|Oath)$/
-gone in complementary "Tool: Details" button /^Add /
-gone in complementary "Tool: Details" text ="—"
+see in complementary "Tool: Details" button "Change Person"
+see in complementary "Tool: Details" button "Add Oath"
 unscrolled in complementary "Tool: Details" region "Person"
 unscrolled in complementary "Tool: Details" region "Tales"
-shot reader-side-panel
+shot side-panel
 click in complementary "Tool: Details" button ="Close"
 ```
 
@@ -707,7 +705,7 @@ lacks "Black"
 ## Gotchas
 
 - On the server whoever may read a character may also edit it, so there is no game master who only reads on the page of a character. A
-  reader is shown the side panel of a running session or the preview.
+  retired character or the preview shows what a reader sees.
 - `text` with a string joins white space. Line breaks are proven with a regular expression.
 - The head of the side panel shortens a long name with an ellipsis, so only the groups in it are checked for width.
 - `salt-ledger` has no print layout, its print view shows the sections of the sheet.

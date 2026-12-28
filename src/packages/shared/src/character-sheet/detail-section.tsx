@@ -153,7 +153,7 @@ export function DetailGroupBody({ section, pack, character, data, children }: De
         key={field.id}
         name={name}
         value={value}
-        draft={draft?.text ?? null}
+        draft={draft ?? null}
         isMarkdown={field.isMarkdown}
         maxLength={field.maxLength}
         canEdit={editing.kind === 'open'}

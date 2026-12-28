@@ -7,6 +7,7 @@ export type SplitDescription = {
 };
 
 const factPattern = /\*\*([^*\n]{1,40}?):?\*\*[ \t]*([^*\s][^*\n]*)/g;
+const emphasisPattern = /(?<!\*)\*([^*\n]+)\*(?!\*)/g;
 const maximumSubtitleLength = 160;
 
 function factsOf(block: string): EntryFact[] | null {
@@ -58,4 +59,9 @@ export function splitDescription(description: string, { dropTables }: { dropTabl
     facts,
     body: blocks.slice(index).join('\n\n'),
   };
+}
+
+export function factsBeforeHeading(body: string): EntryFact[] {
+  const head = body.split(/^#/m, 1)[0]!.replace(emphasisPattern, '$1');
+  return head.split(/\n[ \t]*\n/).flatMap((block) => factsOf(block.trim()) ?? []);
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { parseMonsterData } from './parse-monster-data';
 import { parseSpellData } from './parse-spell-data';
-import { splitDescription } from './split-description';
+import { factsBeforeHeading, splitDescription } from './split-description';
 
 describe('parseMonsterData', () => {
   it('reads the numbers and abilities', () => {
@@ -121,5 +121,17 @@ describe('splitDescription', () => {
 
   it.each(['', 'Just a text.', 'First line.\n\nSecond line.', '***Trait.*** A text.'])('leaves "%s" alone', (text) => {
     expect(splitDescription(text, { dropTables: true })).toEqual({ subtitle: null, facts: [], body: text });
+  });
+});
+
+describe('factsBeforeHeading', () => {
+  it('reads facts with emphasis in them, but none after a heading', () => {
+    const text =
+      '**Immunities** Psychic (with *Blank Mind*)\n\n**Senses** Darkvision\n\nIt waits.\n\n### Actions\n\n**Bite** Hard';
+
+    expect(factsBeforeHeading(text)).toEqual([
+      { label: 'Immunities', value: 'Psychic (with Blank Mind)' },
+      { label: 'Senses', value: 'Darkvision' },
+    ]);
   });
 });

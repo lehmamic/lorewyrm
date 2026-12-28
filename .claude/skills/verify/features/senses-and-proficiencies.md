@@ -18,7 +18,7 @@ has one, and finds the training grouped by kind.
 ## How to get to it (user POV)
 
 - `My characters`, then the name of a character whose rule system has such sections. In a campaign: `Characters`, then the name.
-- The side panel of a fighter and the side tools show the same sheet without anything to change.
+- The side panel of a fighter and the side tools show the same sheet.
 
 ## Driving it with verify.ts
 

@@ -110,7 +110,7 @@ unscrolled main
 shot charm-phone
 goto /campaigns/<orchard>/compendium?type=spell
 see link "Honey Light"
-unscrolled main
+unscrolled in main table
 shot list-phone
 size 1440 900
 goto /settings/appearance

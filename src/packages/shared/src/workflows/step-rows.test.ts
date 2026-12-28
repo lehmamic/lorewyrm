@@ -63,13 +63,17 @@ describe('what stands below the rows of a step of choices', () => {
     hasRole,
   });
   const fixed = [grant('demo:feat:tough', true), grant('demo:feature:extra', false)];
-  const learned = { ...cantrips, choice: { ...pick('cantrips', 'demo:feature:casting'), grantAs: 'cantrip' } };
+  const learned = {
+    ...cantrips,
+    choice: { ...pick('cantrips', 'demo:feature:casting'), grantAs: 'cantrip', list: 'cantrips' },
+  };
   const asked = { ...content, step: spells, entryId: null, featureIds: [], offered: [], choices: [learned], fixed };
   const below = (more: object = {}) => stepRows({ ...asked, ...more }).below.map(({ id }) => id);
 
-  it('is what comes in a role, for a pick that gives one', () => {
+  it('is what comes in a role, for a list at a feature that gives one', () => {
     expect(below()).toEqual(['demo:feat:tough']);
     expect(below({ choices: [cantrips] })).toEqual([]);
+    expect(below({ choices: [{ ...learned, choice: { ...pick('skills'), grantAs: 'cantrip' } }, gift] })).toEqual([]);
   });
 
   it('is nothing in a step with gains, each gain keeps its row', () => {

@@ -42,12 +42,14 @@ function picks(selection: ChoiceSelection | undefined, entryId: string, find: Fi
   return (selection?.entries ?? []).some((id) => (find(id)?.id ?? id) === entryId);
 }
 
-// Without a role, such as a skill, what is owned stands at the choice itself.
+// Only for a list that the plugin puts at a feature, otherwise what is owned stands at the choice itself.
 function isLikePickOf(choice: Choice, { type, hasRole }: FixedGrant): boolean {
   return (
     choice.type === 'pick' &&
     !choice.options &&
     (choice.from?.types ?? []).includes(type) &&
+    choice.list !== undefined &&
+    choice.feature !== undefined &&
     choice.grantAs !== undefined &&
     hasRole
   );

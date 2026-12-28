@@ -8,7 +8,7 @@ A player builds a cleric with the free rules only, chooses cantrips and spells, 
 - `spells-choose` chooses cantrips and spells of the class and of a feat.
 - `spells-blocks` shows one block per source with its origin. Only the first block with an open choice opens, the next one once it is answered,
   and a closed block says what is missing. Choices of one `list` are one field that explains its sum (`Choose 3: 2 from …`), and fixed spells
-  stand below the blocks under `You also get`.
+  stand below the blocks under `You also get`, when the rule system names `list` and `feature`.
 - `spells-details` shows a spell beside the page while it is chosen.
 - `spells-linked-word` opens the details from a linked word inside an option without choosing it, while a click on the name chooses.
 - `spells-values` calculates scores, saving throws and skills.

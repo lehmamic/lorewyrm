@@ -48,7 +48,7 @@ public sealed class ListNewSessionLogsQueryHandler(
             .Where(log => log.AuthorId != currentUser.Id)
             .Select(log => (Log: log, Session: sessionsById.GetValueOrDefault(log.SessionId)))
             .Where(found => found.Session is not null
-                            && access.CanView(found.Log, found.Session, mine[found.Session.CampaignId], policy))
+                            && access.CanView(found.Log, found.Session.Status, mine[found.Session.CampaignId], policy))
             .Select(found => (found.Log, Session: found.Session!, SharedSince: found.Log.SharedSince(found.Session!)))
             .Where(found => found.SharedSince >= since)
             .OrderByDescending(found => found.SharedSince)

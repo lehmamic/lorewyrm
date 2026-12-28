@@ -33,6 +33,7 @@ describe('the entry views of a pack', () => {
       },
     ],
     ['relations of API 1.39', { relations: [{ facet: 'maker', label, reverse: { label } }, { facet: 'season' }] }],
+    ['a sort of API 1.40', { sort: ['weight', 'price.amount'] }],
   ])('accept %s', (_, view) => {
     expect(schemaErrors('PluginPack', packWith(view))).toEqual([]);
   });
@@ -50,6 +51,8 @@ describe('the entry views of a pack', () => {
     ['an empty list of relations', { relations: [] }],
     ['a relation without a facet', { relations: [{ label }] }],
     ['a relation whose reverse has no label', { relations: [{ facet: 'maker', reverse: {} }] }],
+    ['an empty sort', { sort: [] }],
+    ['a sort path that is no data path', { sort: ['.weight'] }],
   ])('reject %s', (_, view) => {
     expect(schemaErrors('PluginPack', packWith(view))).not.toEqual([]);
   });

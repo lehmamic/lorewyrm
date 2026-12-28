@@ -14,8 +14,11 @@ import {
   TextElement,
   TextSize,
 } from '@lorewyrm/design-system';
+import { entrySectionKey } from '@lorewyrm/plugin-api';
 
 import { EntryRarityBadge, EntryRarityName } from '../compendium/entry-rarity';
+import { entryTypesOfRows } from '../compendium/listed-rows';
+import { useSectionLabel } from '../compendium/use-section-label';
 import { useLocale } from '../i18n/locale-provider';
 import { type EntrySearchScope, useEntrySearch } from '../statblocks/use-entry-search';
 import { type DiceExpression, findDice, formatAverage, formatDice } from './dice-expression';
@@ -55,7 +58,9 @@ function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
   const { t } = useLingui();
   const describeDice = useDiceDescription();
   const [text, setText] = useState('');
-  const { entries, isLoading, hasFailed } = useEntrySearch(scope, text);
+  const { entries, sections, isLoading, hasFailed } = useEntrySearch(scope, text);
+  const sectionLabel = useSectionLabel(entryTypesOfRows(entries));
+  const compendium = t`Compendium`;
   const entered = text.trim();
   const add = (item: Omit<LootItem, 'key'>) => {
     onAdd({ key: crypto.randomUUID(), ...item });
@@ -87,29 +92,35 @@ function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
                   {t`Add «${entered}» as free text`}
                 </CommandItem>
               </CommandGroup>
-              {entries.length > 0 && (
-                <CommandGroup heading={t`Compendium`}>
-                  {entries.map(({ id, name, source, rarity }) => (
-                    <CommandItem
-                      key={id}
-                      value={id}
-                      icon={<BookMarked aria-hidden />}
-                      description={
-                        rarity ? (
-                          <>
-                            <EntryRarityBadge rarity={rarity} /> {source}
-                          </>
-                        ) : (
-                          source
-                        )
-                      }
-                      onSelect={() => add({ entryId: id, text: null, name, rarity })}
-                    >
-                      <EntryRarityName rarity={rarity}>{name}</EntryRarityName>
-                    </CommandItem>
-                  ))}
-                </CommandGroup>
-              )}
+              {sections.map((section) => {
+                const label = sectionLabel(section);
+                return (
+                  <CommandGroup
+                    key={entrySectionKey(section)}
+                    heading={label === null ? compendium : `${compendium} \u00b7 ${label}`}
+                  >
+                    {section.items.map(({ id, name, source, rarity }) => (
+                      <CommandItem
+                        key={id}
+                        value={id}
+                        icon={<BookMarked aria-hidden />}
+                        description={
+                          rarity ? (
+                            <>
+                              <EntryRarityBadge rarity={rarity} /> {source}
+                            </>
+                          ) : (
+                            source
+                          )
+                        }
+                        onSelect={() => add({ entryId: id, text: null, name, rarity })}
+                      >
+                        <EntryRarityName rarity={rarity}>{name}</EntryRarityName>
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                );
+              })}
             </>
           )}
         </CommandList>

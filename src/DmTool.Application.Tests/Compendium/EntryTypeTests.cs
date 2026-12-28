@@ -35,8 +35,8 @@ public sealed class EntryTypeTests
         var campaign = context.Has(CampaignFactory.Start(WorldFactory.Own(context.SignedIn), context.SignedIn));
         context.Has(Plugin("1.0.0", pack: PackNaming("spell", "monster")));
         context.Has(Plugin("2.0.0", pack: PackNaming("monster")));
-        context.Compendium.Seed(CompendiumEntryFactory.Entry("dnd-2024:monster:moth"));
-        context.Compendium.Seed(CompendiumEntryFactory.Entry("dnd-2024:spell:spark"));
+        context.Compendium.Seed(CompendiumEntryFactory.Layered("dnd-2024:monster:moth", CompendiumEntryFactory.SrdLayer()));
+        context.Compendium.Seed(CompendiumEntryFactory.Layered("dnd-2024:spell:spark", CompendiumEntryFactory.SrdLayer()));
 
         async Task<IReadOnlyList<CompendiumTypeResponse>> Types(CampaignId? campaignId) =>
             (await context.FiltersHandler.Handle(new GetCompendiumFiltersQuery("dnd-2024", CampaignId: campaignId), Token)).Types;

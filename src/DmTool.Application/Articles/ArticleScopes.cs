@@ -50,6 +50,16 @@ public sealed class ArticleScopes(IWorldRepository worlds, ICampaignRepository c
             await VisibilityInCampaignAsync(scope.CampaignId, policy, cancellationToken),
             await VisibilityInWorldAsync(scope.WorldId, policy, cancellationToken));
 
+    // What every player of the campaign may open.
+    public async Task<ArticleVisibility> GroupVisibilityAsync(Campaign campaign, CancellationToken cancellationToken) =>
+        new(
+            ArticleScope.OfCampaign(campaign.WorldId, campaign.Id),
+            ArticleVisibilityLevel.Published,
+            await worlds.FindByIdAsync(campaign.WorldId, cancellationToken) is { IsDeleted: false } world
+            && campaign.Members.Players.All(player => world.Members.Allows(player, WorldPermission.View))
+                ? ArticleVisibilityLevel.Published
+                : ArticleVisibilityLevel.None);
+
     private async Task<ArticleVisibilityLevel> VisibilityInCampaignAsync(
         CampaignId? campaignId, IAuthorizationPolicy policy, CancellationToken cancellationToken) =>
         campaignId is not { } id

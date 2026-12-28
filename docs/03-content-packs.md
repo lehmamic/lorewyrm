@@ -107,7 +107,13 @@ The compendium, the search and the administration call the entry types what the 
 plugin does not name is shown by its id, such as "Weather sign" for `weather-sign`, after the named ones. Check a pack against
 its plugin with `lorewyrm pack validate <folder> --plugin <folder>`.
 
-The rules are in the [plugin API](../src/packages/plugin-api/README.md#names-and-icons-of-entry-types). This needs plugin API 1.40.
+The rules are in the [plugin API](../src/packages/plugin-api/README.md#names-and-icons-of-entry-types). This needs plugin API 1.41.
+
+### Groups and order in lists
+
+A rule plugin can group and order the entries of a type: groups by `tags`, the order inside a group by numbers in `data`. Give your entries
+the tags and numbers that the plugin reads, or they are listed after the others. See the
+[plugin API](../src/packages/plugin-api/README.md#groups-and-order-of-entries).
 
 ### Rename an entry
 

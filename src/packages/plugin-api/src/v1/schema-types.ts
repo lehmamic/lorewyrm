@@ -650,7 +650,7 @@ export interface PluginPack {
   rarity?: Rarity;
   entryViews?: EntryViews;
   /**
-   * Names and icons of the entry types, in the order the app shows the types. A type without an item keeps the name and place the app gives it. Since API 1.40.
+   * Names and icons of the entry types, in the order the app shows the types. A type without an item keeps the name and place the app gives it. Since API 1.41.
    *
    * @maxItems 100
    */
@@ -1919,6 +1919,12 @@ export interface EntryView {
    */
   groups?: EntryViewGroup[];
   /**
+   * Paths into the data of the entry whose numbers order the entries inside a group, ascending, the first path first. Entries without a number come after the others, ties are alphabetical. Since API 1.40.
+   *
+   * @minItems 1
+   */
+  sort?: DataPath[];
+  /**
    * What the entries of this type belong to, most important first: the list shows the first one in a column of its own. Since API 1.39.
    *
    * @minItems 1
@@ -2052,7 +2058,7 @@ export interface LocalizedText4 {
   [k: string]: string;
 }
 /**
- * What the app calls one entry and several entries of a type, and how it marks them. Without an icon the app keeps its own. Since API 1.40.
+ * What the app calls one entry and several entries of a type, and how it marks them. Without an icon the app keeps its own. Since API 1.41.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "EntryTypeDefinition".

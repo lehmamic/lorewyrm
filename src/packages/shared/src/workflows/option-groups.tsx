@@ -28,32 +28,32 @@ export function OptionGroups<TOption extends { id: string; group?: OptionGroup }
 }: OptionGroupsProps<TOption>) {
   const { t } = useLingui();
   const groups = [...new Map(known.flatMap(({ group }) => (group ? [[group.order, group] as const] : []))).values()];
-  const ungrouped = options.filter(({ group }) => !group);
+  const hasRest = known.some(({ group }) => !group);
 
-  if (groups.length === 0 || (groups.length === 1 && known.every(({ group }) => group))) {
+  if (groups.length === 0 || (groups.length === 1 && !hasRest)) {
     return children(options.filter(isShown));
   }
+  const sections: { order: number | undefined; label: string }[] = groups.sort(
+    (left, right) => left.order - right.order,
+  );
   return (
     <>
-      {groups
-        .sort((left, right) => left.order - right.order)
-        .map(({ order, label: name }) => {
-          const members = options.filter(({ group }) => group?.order === order);
-          const shown = members.filter(isShown);
-          const count = members.filter(({ id }) => picked.includes(id)).length;
-          return shown.length === 0 ? null : (
-            <OptionGroupRoot key={order} aria-label={`${label}: ${name}`}>
-              <OptionGroupHeader>
-                <Heading level={3} size={HeadingSize.Small}>
-                  {name}
-                </Heading>
-                <ChoiceHint>{t`${count} chosen`}</ChoiceHint>
-              </OptionGroupHeader>
-              {children(shown)}
-            </OptionGroupRoot>
-          );
-        })}
-      {ungrouped.some(isShown) && children(ungrouped.filter(isShown))}
+      {[...sections, ...(hasRest ? [{ order: undefined, label: t`Other` }] : [])].map(({ order, label: name }) => {
+        const members = options.filter(({ group }) => group?.order === order);
+        const shown = members.filter(isShown);
+        const count = members.filter(({ id }) => picked.includes(id)).length;
+        return shown.length === 0 ? null : (
+          <OptionGroupRoot key={order ?? 'other'} aria-label={`${label}: ${name}`}>
+            <OptionGroupHeader>
+              <Heading level={3} size={HeadingSize.Small}>
+                {name}
+              </Heading>
+              <ChoiceHint>{t`${count} chosen`}</ChoiceHint>
+            </OptionGroupHeader>
+            {children(shown)}
+          </OptionGroupRoot>
+        );
+      })}
     </>
   );
 }

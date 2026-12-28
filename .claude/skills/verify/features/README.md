@@ -81,7 +81,8 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 42 | [Use the spells of a character](use-spells.md) | values, tables per level, rolls, marks, uses at the heading, rests, filter, pencil, phone, German, reader, retired | after 1 to 41, or alone |
 | 43 | [Take notes on a character](take-notes.md) | groups, filter, stored notes, fill, undo, draft, command, dropped group, too long, reader, widths, German | after 1 to 42, or alone |
 | 44 | [Follow the relationships of a compendium entry](follow-entry-relations.md) | names, links, all of them, column, filter, popover, print, phone, German, locked book | after 1 to 43, or alone |
-| 45 | [Name the entry types of a rule system](name-entry-types.md) | tabs, list, entry, side bar, command bar, counts of content packs, phone, German | after 1 to 44, or alone |
+| 45 | [Read the story so far](read-the-story.md) | ways in, order, filters, secrets, private diary, links, paging, print, phone, German | 16 |
+| 46 | [Name the entry types of a rule system](name-entry-types.md) | tabs, list, entry, side bar, command bar, counts of content packs, phone, German | after 1 to 45, or alone |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.

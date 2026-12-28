@@ -3,14 +3,19 @@ import { SearchX } from 'lucide-react';
 import { useId } from 'react';
 import { graphql, useLazyLoadQuery, usePaginationFragment } from 'react-relay';
 
-import { Button, EmptyState, Text, TextColor } from '@lorewyrm/design-system';
+import { Button, EmptyState, Heading, HeadingSize, Text, TextColor } from '@lorewyrm/design-system';
+import { type Entry, type EntrySection, entrySectionKey } from '@lorewyrm/plugin-api';
 
 import { useCompendiumPeek } from '../../compendium/compendium-peek-context';
 import { EntryRarityName } from '../../compendium/entry-rarity';
 import { EntryTypeIcon } from '../../compendium/entry-type-icon';
+import { entryTypesOfRows, sectionsOfRows, viewsOfRows } from '../../compendium/listed-rows';
 import { parseEntryTypeDefinition } from '../../compendium/parse-entry-type-definition';
+import { parseJson } from '../../compendium/parse-json';
 import { shortTextOf } from '../../compendium/short-text';
+import { useEntryFactsLine } from '../../compendium/use-entry-facts-line';
 import { useEntryTypeLabels } from '../../compendium/use-entry-type-labels';
+import { useSectionLabel } from '../../compendium/use-section-label';
 import { useLocale } from '../../i18n/locale-provider';
 import { useMeasures } from '../../measures/use-measures';
 import { useRefreshLoadedPages } from '../../relay/use-refresh-loaded-pages';
@@ -58,6 +63,9 @@ const entryListFragment = graphql`
           name
           language
           description
+          tags
+          data
+          view
           summary
           summaryLanguage
           rarity {
@@ -83,6 +91,7 @@ function EntryList({ query, showType }: { query: compendiumToolList_query$key; s
   const peek = useCompendiumPeek();
   const measures = useMeasures();
   const textId = useId();
+  const factsOf = useEntryFactsLine();
   const { data, loadNext, hasNext, isLoadingNext } = usePaginationFragment<
     compendiumToolListPaginationQuery,
     compendiumToolList_query$key
@@ -90,6 +99,37 @@ function EntryList({ query, showType }: { query: compendiumToolList_query$key; s
   const entries = data.compendiumEntries?.edges?.map(({ node }) => node) ?? [];
   const total = data.compendiumEntries?.totalCount ?? entries.length;
   useRefreshLoadedPages({ fragment: entryListFragment, query, loaded: entries.length, pageSize, maximumRequest });
+  const sectionLabel = useSectionLabel(entryTypesOfRows(entries));
+  const views = viewsOfRows(entries);
+  // The list of all types is flat.
+  const sections: EntrySection<(typeof entries)[number]>[] = showType
+    ? [{ kind: 'all', items: [...entries] }]
+    : sectionsOfRows(entries, views);
+
+  const row = (entry: (typeof entries)[number]) => {
+    const { id, type, tags, data, name, rarity } = entry;
+    const definition = parseEntryTypeDefinition(entry.typeDefinition);
+    const short = shortTextOf(entry, measures.text);
+    const facts = factsOf({ type, tags: [...tags], data: (parseJson(data) ?? undefined) as Entry['data'] }, views);
+    const describedBy = short || facts ? `${textId}-${id}` : undefined;
+    return (
+      <li key={id}>
+        <ToolEntryButton type="button" aria-describedby={describedBy} onClick={() => peek?.open(id)}>
+          <EntryTypeIcon type={type} definition={definition} />
+          <ToolEntryName>
+            <EntryRarityName rarity={rarity}>{name}</EntryRarityName>
+            {describedBy && (
+              // Why: hidden from the name of the button and read as its description.
+              <ToolEntryText id={describedBy} aria-hidden>
+                {[facts, short].filter(Boolean).join(' \u00b7 ')}
+              </ToolEntryText>
+            )}
+          </ToolEntryName>
+          {showType && <ToolEntryType>{typeLabel(type, definition)}</ToolEntryType>}
+        </ToolEntryButton>
+      </li>
+    );
+  };
 
   return (
     <>
@@ -100,26 +140,17 @@ function EntryList({ query, showType }: { query: compendiumToolList_query$key; s
         <EmptyState icon={<SearchX />} title={t`No entries found`} description={t`Try another search or type.`} />
       ) : (
         <ToolEntryList aria-label={t`Compendium entries`}>
-          {entries.map((entry) => {
-            const { id, type, name, rarity } = entry;
-            const short = shortTextOf(entry, measures.text);
-            const definition = parseEntryTypeDefinition(entry.typeDefinition);
-            const describedBy = short ? `${textId}-${id}` : undefined;
-            return (
-              <li key={id}>
-                <ToolEntryButton type="button" aria-describedby={describedBy} onClick={() => peek?.open(id)}>
-                  <EntryTypeIcon type={type} definition={definition} />
-                  <ToolEntryName>
-                    <EntryRarityName rarity={rarity}>{name}</EntryRarityName>
-                    {short && (
-                      // Why: hidden from the name of the button and read as its description.
-                      <ToolEntryText id={describedBy} aria-hidden>
-                        {short}
-                      </ToolEntryText>
-                    )}
-                  </ToolEntryName>
-                  {showType && <ToolEntryType>{typeLabel(type, definition)}</ToolEntryType>}
-                </ToolEntryButton>
+          {sections.map((section, index) => {
+            const heading = sectionLabel(section);
+            const headingId = `${textId}-section-${index}`;
+            return heading === null ? (
+              section.items.map(row)
+            ) : (
+              <li key={`${index}:${entrySectionKey(section)}`}>
+                <Heading level={3} size={HeadingSize.Small} id={headingId}>
+                  {heading}
+                </Heading>
+                <ToolEntryList aria-labelledby={headingId}>{section.items.map(row)}</ToolEntryList>
               </li>
             );
           })}

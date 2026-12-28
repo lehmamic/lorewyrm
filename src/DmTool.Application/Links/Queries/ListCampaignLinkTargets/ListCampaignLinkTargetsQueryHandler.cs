@@ -29,13 +29,19 @@ public sealed class ListCampaignLinkTargetsQueryHandler(
 
         var scope = ArticleScope.OfCampaign(campaign.WorldId, campaign.Id);
         var visibility = await scopes.VisibilityAsync(scope, policy, cancellationToken);
+        var found = (await articles.ListByScopeAsync(scope, cancellationToken))
+            .Concat(await articles.ListByScopeAsync(ArticleScope.OfWorld(campaign.WorldId), cancellationToken))
+            .Where(visibility.CanSee);
+
+        if (query.AsPlayers)
+        {
+            var group = await scopes.GroupVisibilityAsync(campaign, cancellationToken);
+            return [.. found.Where(group.CanSee).Select(article => article.ToLinkTarget())];
+        }
 
         return
         [
-            .. (await articles.ListByScopeAsync(scope, cancellationToken))
-                .Concat(await articles.ListByScopeAsync(ArticleScope.OfWorld(campaign.WorldId), cancellationToken))
-                .Where(visibility.CanSee)
-                .Select(article => article.ToLinkTarget()),
+            .. found.Select(article => article.ToLinkTarget()),
             .. (await characters.ListByCampaignAsync(campaign.Id, cancellationToken))
                 .Where(character => character.Name is not null && characterAccess.CanAccess(character, campaign, policy))
                 .Select(character => character.ToLinkTarget()),

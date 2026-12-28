@@ -128,7 +128,8 @@ internal sealed class GlassOrchard
                 Context.EntryReplacementCatalog,
                 Context.SourceAccess,
                 Context.FacetCatalog,
-                Context.RarityCatalog)
+                Context.RarityCatalog,
+                Context.EntryListOrderCatalog)
             .Handle(
                 new SearchCompendiumQuery(System.Value, [type], Facets: [new SearchCompendiumFacet(facet, [value])]), Token);
 
@@ -139,7 +140,7 @@ internal sealed class GlassOrchard
             PluginManifest.Create(
                 System,
                 PluginVersion.From("0.1.0"),
-                ApiVersion.From("1.40"),
+                ApiVersion.From("1.41"),
                 new Dictionary<string, string> { ["en"] = "Glass Orchard", ["de"] = "Glasgarten" },
                 ["en", "de"],
                 "CC-BY-4.0"),

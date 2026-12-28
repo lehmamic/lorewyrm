@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Sessions;
 using MongoDB.Driver;
 using NodaTime;
@@ -25,6 +26,48 @@ internal sealed class MongoSessionLogRepository(IMongoDatabase database) : ISess
             .ToListAsync(cancellationToken);
 
         return [.. documents.Select(document => document.ToSessionLog())];
+    }
+
+    public async Task<IReadOnlyList<SessionLog>> ListBySessionsAsync(
+        IReadOnlyCollection<SessionId> sessionIds,
+        SessionLogKind? kind,
+        CharacterId? characterId,
+        CancellationToken cancellationToken)
+    {
+        var filters = Builders<SessionLogDocument>.Filter;
+        var filter = filters.Where(log => log.DeletedAt == null && sessionIds.Contains(log.SessionId));
+
+        if (kind is { } wanted)
+        {
+            filter &= filters.Eq(log => log.Kind, wanted);
+        }
+
+        if (characterId is not null)
+        {
+            filter &= filters.Eq(log => log.CharacterId, characterId);
+        }
+
+        var documents = await _logs.Find(filter).ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToSessionLog())];
+    }
+
+    public async Task<IReadOnlyList<DiaryHead>> ListDiaryHeadsAsync(
+        IReadOnlyCollection<SessionId> sessionIds, CancellationToken cancellationToken)
+    {
+        var diaries = await _logs
+            .Find(log => log.DeletedAt == null
+                         && sessionIds.Contains(log.SessionId)
+                         && log.Kind == SessionLogKind.Diary
+                         && log.CharacterId != null)
+            .Project(log => new { log.SessionId, log.AuthorId, log.CharacterId, log.IsReleased })
+            .ToListAsync(cancellationToken);
+
+        return
+        [
+            .. diaries.Select(diary =>
+                new DiaryHead(diary.SessionId, diary.AuthorId, diary.CharacterId!.Value, diary.IsReleased)),
+        ];
     }
 
     public async Task<IReadOnlyList<SessionLog>> ListSharedCandidatesAsync(

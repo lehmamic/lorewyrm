@@ -696,7 +696,10 @@ type Campaign implements Node {
   "The encounters of the campaign. Empty for players."
   encounters: [Encounter!]! @cost(weight: "10")
   "The articles, characters and own stat blocks that texts of the campaign can link to."
-  linkTargets: [LinkTarget!]! @cost(weight: "10")
+  linkTargets(
+    "Only the articles every player of the campaign may open."
+    asPlayers: Boolean! = false
+  ): [LinkTarget!]! @cost(weight: "10")
   "The compendium entries that texts of the campaign can link to. Entries of locked books are left out."
   compendiumLinkTargets(locale: String! = "en"): [CompendiumLinkTarget!]!
     @cost(weight: "10")
@@ -709,6 +712,32 @@ type Campaign implements Node {
   "The next dates of the rhythm on days without a session. Empty when the group plays by arrangement."
   freeSessionDates(after: LocalDateTime!, first: Int! = 10): [LocalDateTime!]!
     @cost(weight: "10")
+  "The played sessions with the log entries the viewer may read, newest first."
+  story(
+    kind: SessionLogKind
+    "Only the diaries of this character."
+    characterId: ID
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    oldestFirst: Boolean! = false
+    "Only what the whole group reads."
+    asPlayers: Boolean! = false
+  ): StoryConnection
+    @listSize(
+      assumedSize: 50
+      slicingArguments: ["first"]
+      slicingArgumentDefaultValue: 10
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
+  "The characters with a diary of a played session that the viewer may read, by name."
+  storyCharacters(
+    "Only what the whole group reads."
+    asPlayers: Boolean! = false
+  ): [SessionLogCharacter!]! @cost(weight: "10")
   "The campaign's own stat blocks by name. Empty for everyone but game masters."
   statblocks: [Statblock!]! @cost(weight: "10")
 }
@@ -2188,6 +2217,49 @@ type StatblockView {
   isBaseAvailable: Boolean!
   "One line for lists by the rule plugin, such as CR 1/2 · 100 XP."
   summary: String
+}
+
+"A connection to a list of items."
+type StoryConnection {
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "A list of edges."
+  edges: [StoryEdge!]
+  "A flattened list of the nodes."
+  nodes: [StorySession!]
+}
+
+"An edge in a connection."
+type StoryEdge {
+  "A cursor for use in pagination."
+  cursor: String!
+  "The item at the end of the edge."
+  node: StorySession!
+}
+
+type StoryEntry {
+  logId: ID!
+  kind: SessionLogKind!
+  author: SessionLogAuthor!
+  "The character that keeps the diary."
+  character: SessionLogCharacter
+  text: String!
+  "The secret part of the game master log. Null when there is none or it may not be read."
+  secret: String
+  "Whether the author released the entry of a player to the group."
+  isReleased: Boolean!
+  "Whether players read the secret part. Null without a visible secret part."
+  isSecretReleased: Boolean
+  createdAt: DateTime!
+}
+
+type StorySession {
+  sessionId: ID!
+  title: String!
+  "The fixed date in the local time of the group."
+  date: LocalDateTime
+  "The log of the game masters first, then the entries of the players, each oldest first."
+  entries: [StoryEntry!]!
 }
 
 type TransferCharacterPayload {

@@ -178,7 +178,7 @@
         "rarity": { "$ref": "#/$defs/Rarity" },
         "entryViews": { "$ref": "#/$defs/EntryViews" },
         "entryTypes": {
-          "description": "Names and icons of the entry types, in the order the app shows the types. A type without an item keeps the name and place the app gives it. Since API 1.40.",
+          "description": "Names and icons of the entry types, in the order the app shows the types. A type without an item keeps the name and place the app gives it. Since API 1.41.",
           "type": "array",
           "items": { "$ref": "#/$defs/EntryTypeDefinition" },
           "maxItems": 100
@@ -192,7 +192,7 @@
       }
     },
     "EntryTypeDefinition": {
-      "description": "What the app calls one entry and several entries of a type, and how it marks them. Without an icon the app keeps its own. Since API 1.40.",
+      "description": "What the app calls one entry and several entries of a type, and how it marks them. Without an icon the app keeps its own. Since API 1.41.",
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "name", "plural"],
@@ -2407,6 +2407,12 @@
           "description": "Kinds of the entries, such as light armor, in the order of display. An entry belongs to the first group it matches. Since API 1.31.",
           "type": "array",
           "items": { "$ref": "#/$defs/EntryViewGroup" }
+        },
+        "sort": {
+          "description": "Paths into the data of the entry whose numbers order the entries inside a group, ascending, the first path first. Entries without a number come after the others, ties are alphabetical. Since API 1.40.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/DataPath" },
+          "minItems": 1
         },
         "relations": {
           "description": "What the entries of this type belong to, most important first: the list shows the first one in a column of its own. Since API 1.39.",

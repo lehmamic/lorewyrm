@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { type ChoiceOption, countRange } from '@lorewyrm/plugin-api';
+import { type ChoiceOption, countRange, type OptionGroup } from '@lorewyrm/plugin-api';
 
 import { partsText, textParts } from '../../links/text-part';
 import { useMeasures } from '../../measures/use-measures';
@@ -21,6 +21,7 @@ import { rollOf } from '../roll-of';
 import { useKeptPicks } from '../step-inputs';
 import type { OptionData } from '../step-option';
 import { toStepOption } from '../to-step-option';
+import { useArrangedOptions, withSectionGroups } from '../use-arranged-options';
 import type { ChoiceProps } from './choice-props';
 import { fixedOptionText } from './fixed-option-text';
 
@@ -32,7 +33,12 @@ function budgetTargets(options: readonly ChoiceOption[]): string[] {
     );
 }
 
-type Offer = { options: OptionData[]; status: OfferStatus; retry: () => void };
+type Offer = {
+  options: OptionData[];
+  groups: ReadonlyMap<string, OptionGroup>;
+  status: OfferStatus;
+  retry: () => void;
+};
 
 function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked: readonly string[]): Offer {
   const { t } = useLingui();
@@ -47,6 +53,7 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
     offered.items.map(({ entry }) => entry.id),
   );
   useLoadRuleEntries(grantedIds(choice.options ?? []));
+  const arrange = useArrangedOptions(pack);
 
   if (choice.options) {
     const options = choice.options.map((option) => {
@@ -65,7 +72,7 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
         entryId,
       };
     });
-    return { options, status: OfferStatus.Ready, retry: offered.retry };
+    return { options, groups: new Map(), status: OfferStatus.Ready, retry: offered.retry };
   }
   const open = offered.items.map((found) => ({
     ...toStepOption(found, describe(found.entry.id), imageOf(found.image), localize, measures.text),
@@ -84,14 +91,16 @@ function useOffer({ choice, pack, pluginId, sheet }: ChoiceProps<'pick'>, picked
         entryId: entry ? id : undefined,
       };
     });
-  return { options: [...open, ...gone], status: offered.status, retry: offered.retry };
+  const found = new Map(offered.items.map(({ entry }) => [entry.id, entry]));
+  const arranged = arrange<OptionData>([...open, ...gone], choice.from?.types, (id) => found.get(id) ?? find(id));
+  return { ...arranged, status: offered.status, retry: offered.retry };
 }
 
 export function PickChoice(props: ChoiceProps<'pick'>) {
   const { choice, choiceKey, label, selection, state, owned, pack, sheet, newPicks, startsOpen, dispatch } = props;
   const { memberKeys = [choiceKey] } = props;
   const picked = (choice.options ? selection?.options : selection?.entries) ?? [];
-  const { options, status, retry } = useOffer(props, picked);
+  const { options, groups, status, retry } = useOffer(props, picked);
   const keptOf = useKeptPicks();
   const count = countRange(choice.count);
   const isSingle = count.max === 1;
@@ -110,7 +119,10 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
       },
     ],
   };
-  const listed = options.map((option) => optionView(option, context));
+  const listed = withSectionGroups(
+    options.map((option) => optionView(option, context)),
+    groups,
+  );
 
   const select = (ids: string[]) =>
     dispatch({

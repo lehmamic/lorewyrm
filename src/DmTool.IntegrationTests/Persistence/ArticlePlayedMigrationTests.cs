@@ -51,6 +51,20 @@ public sealed class ArticlePlayedMigrationTests(MongoFixture mongo) : IClassFixt
     }
 
     [Fact]
+    public async Task MarksTheStartSceneWhenNoOtherWasEntered()
+    {
+        var id = await AddFormerAsync();
+        var session = Session.Create(Campaign, "Session", new LocalDateTime(2026, 12, 4, 19, 0), Now);
+        session.ChangeScenes(id, [], Now);
+        session.MarkPlayed(Now);
+        await Sessions.AddAsync(session, Token);
+
+        await MigrateAsync();
+
+        Assert.Equal(Now, await PlayedAtAsync(id));
+    }
+
+    [Fact]
     public async Task ASecondRunKeepsAMarkRemovedByHand()
     {
         var id = await AddFormerAsync();

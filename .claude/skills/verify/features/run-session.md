@@ -16,6 +16,7 @@ reload, and start the session log.
 - `fight-persist` restores the running fight after a reload.
 - `fight-end` marks the encounter as played.
 - `scenes-played` marks the scenes of the path when the session counts as played, and `Not played yet` takes that back.
+  The start scene counts until another scene is entered.
 - `played-before` names, while a later session is led, the sessions in which a scene was played.
 
 ## How to get to it (user POV)

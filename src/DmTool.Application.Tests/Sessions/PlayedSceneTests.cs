@@ -142,6 +142,22 @@ public sealed class PlayedSceneTests
     }
 
     [Fact]
+    public async Task ARequestAbortedOnceTheSessionIsSavedStillTakesTheMarksBack()
+    {
+        var tavern = Scene("Tavern");
+        var session = await SessionAsync(tavern);
+        await PlayAsync(session);
+        using var request = new CancellationTokenSource();
+        _context.Sessions.AfterUpdate = request.Cancel;
+
+        await new ReopenPlayedSessionCommandHandler(Editor, _context.Policy)
+            .Handle(new ReopenPlayedSessionCommand(session), request.Token);
+
+        Assert.True(request.IsCancellationRequested);
+        Assert.Null(PlayedAt(tavern));
+    }
+
+    [Fact]
     public async Task ACompetingChangeOfTheSceneIsRetried()
     {
         var tavern = Scene("Tavern");

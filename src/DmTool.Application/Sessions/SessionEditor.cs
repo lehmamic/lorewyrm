@@ -94,7 +94,8 @@ public sealed class SessionEditor(
                 continue;
             }
 
-            await playedScenes.SettleAsync(pathBefore, session, cancellationToken);
+            // The session is saved, so an aborted request must not leave its scenes behind.
+            await playedScenes.SettleAsync(pathBefore, session, CancellationToken.None);
             await notifier.NotifyAsync(before, session, campaign, cancellationToken);
 
             return await responses.CreateAsync(session, campaign, cancellationToken);

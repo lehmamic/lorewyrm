@@ -257,6 +257,19 @@ describe('CampaignSessionsPage', () => {
     expect(router.state.location.search).toBe('?played=hide');
   });
 
+  it('loads the marks again when the start scene of a played session changes', async () => {
+    const { user, fetchGraphQL } = openSessions({
+      sessions: [sessionFixture({ status: 'PLAYED', date: '2026-01-02T19:00:00' })],
+    });
+    const region = await screen.findByRole('region', { name: 'Scenes' });
+    const before = pageLoads(fetchGraphQL);
+
+    await user.click(within(region).getByRole('button', { name: 'Start scene' }));
+    await user.click(screen.getByRole('option', { name: 'The gate' }));
+
+    await waitFor(() => expect(pageLoads(fetchGraphQL)).toBeGreaterThan(before));
+  });
+
   it('renames a session in place', async () => {
     const { user, calls } = openSessions({ sessions: [sessionFixture()] });
 

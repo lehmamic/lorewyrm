@@ -53,9 +53,10 @@ const scenesOf = (plan: SavedPlan | null | undefined): Scenes => ({
 type SessionScenesProps = {
   session: sessionScenes_session$key;
   scenes: readonly SceneOption[];
+  onSaved?: () => void;
 };
 
-export function SessionScenes({ session: sessionRef, scenes }: SessionScenesProps) {
+export function SessionScenes({ session: sessionRef, scenes, onSaved }: SessionScenesProps) {
   const { t } = useLingui();
   const showUndo = useUndoToast();
   const environment = useRelayEnvironment();
@@ -83,9 +84,11 @@ export function SessionScenes({ session: sessionRef, scenes }: SessionScenesProp
   );
   const saved = useMemo(() => scenesOf(plan), [plan]);
   const save = useCallback(
-    ({ startId, expectedIds }: Scenes) =>
-      execute({ input: { id, startSceneId: startId, expectedSceneIds: expectedIds } }),
-    [execute, id],
+    async ({ startId, expectedIds }: Scenes) => {
+      await execute({ input: { id, startSceneId: startId, expectedSceneIds: expectedIds } });
+      onSaved?.();
+    },
+    [execute, id, onSaved],
   );
   const load = useCallback(
     async () => scenesOf((await fetchQuery<sessionScenesQuery>(environment, query, { id }).toPromise())?.node?.plan),

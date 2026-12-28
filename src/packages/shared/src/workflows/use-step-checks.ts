@@ -17,6 +17,7 @@ export function useStepIssues(
   workflow: Workflow,
   steps: readonly WorkflowStep[],
   character: CharacterDraft,
+  isLeft: (step: WorkflowStep) => boolean,
 ) {
   const host = usePluginHost();
   const { locale } = useLocale();
@@ -24,22 +25,28 @@ export function useStepIssues(
   const inputs = useStepInputs();
   const [issues, setIssues] = useState<IssuesByStep>({});
   const key = steps.map(({ id }) => id).join(' ');
+  const leftKey = steps.flatMap((step) => (isLeft(step) ? [step.id] : [])).join(' ');
 
   const validate = useCallback(
-    (step: string) =>
-      host.validateStep(pluginId, { workflow: workflow.id, step, character, ...inputs }, { locale, entries }),
+    (step: string, isAhead = false) =>
+      host.validateStep(
+        pluginId,
+        { workflow: workflow.id, step, character, ...inputs },
+        { locale, entries, ...(isAhead && { isAhead }) },
+      ),
     [character, entries, host, inputs, locale, pluginId, workflow.id],
   );
 
   useEffect(() => {
     let active = true;
+    const leftSteps = leftKey.split(' ');
     const checkAll = async () => {
       const found: Record<string, StepIssue[] | undefined> = {};
       for (const step of key.split(' ').filter(Boolean)) {
         if (!active) {
           return;
         }
-        found[step] = await validate(step).catch(() => undefined);
+        found[step] = await validate(step, !leftSteps.includes(step)).catch(() => undefined);
       }
       if (active) {
         setIssues(found);
@@ -49,7 +56,7 @@ export function useStepIssues(
     return () => {
       active = false;
     };
-  }, [key, validate]);
+  }, [key, leftKey, validate]);
 
   // Rejects when a step cannot be checked.
   const check = async (stepIds: readonly string[]): Promise<StepIssue[]> => {

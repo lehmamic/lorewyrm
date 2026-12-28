@@ -50,7 +50,12 @@ export type RuleEntrySource = {
   resolve: (ids: readonly string[]) => Promise<Record<string, Entry | null>>;
 };
 
-export type PluginCallOptions = { locale?: string; entries?: RuleEntrySource };
+export type PluginCallOptions = {
+  locale?: string;
+  entries?: RuleEntrySource;
+  // Asks about a step that is not open yet: the plugin may refuse it, nobody has to see that.
+  isAhead?: boolean;
+};
 
 export type PluginHost = {
   load: (bundle: PluginBundle) => Promise<void>;

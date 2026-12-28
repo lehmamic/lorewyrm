@@ -9,5 +9,9 @@ export const PickerFrame = styled.div`
 
   & > button {
     align-self: flex-start;
+
+    @media (pointer: coarse) {
+      min-height: calc(var(--space-12) - var(--space-1));
+    }
   }
 `;

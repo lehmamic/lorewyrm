@@ -35,7 +35,7 @@ export function useOptionsByStep(
         const options = await host.options(
           pluginId,
           { workflow: workflowId, step, character, ...inputs },
-          { locale, entries },
+          { locale, entries, isAhead: true },
         );
         return [step, { options, hasFailed: false }];
       } catch {

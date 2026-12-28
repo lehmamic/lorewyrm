@@ -37,7 +37,7 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
   const pluginSteps = steps.filter(isPluginStep);
 
   const isLeft = ({ id }: ShownStep) => left.has(id) || finishAttempt > 0;
-  const { issues, check } = useStepIssues(pluginId, workflow, pluginSteps, character);
+  const { issues, check } = useStepIssues(pluginId, workflow, pluginSteps, character, isLeft);
   const missingName: StepIssue[] =
     workflow.kind !== 'create' || name.trim()
       ? []

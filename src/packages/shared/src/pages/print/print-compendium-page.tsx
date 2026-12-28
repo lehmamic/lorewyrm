@@ -147,6 +147,7 @@ function FilteredCards({ campaignId, systemId, filters, listLocale }: FilteredCa
           facets: $facets
           first: $count
           locale: $locale
+          hideUnlisted: true
         ) {
           totalCount
           edges {

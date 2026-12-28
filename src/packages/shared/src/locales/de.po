@@ -6959,6 +6959,14 @@ msgstr "Diese Angaben lassen sich nicht ändern, solange es nicht abgeschlossene
 msgid "These do not count towards what you choose here."
 msgstr "Diese zählen nicht zu dem, was du hier wählst."
 
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "These entries are not listed"
+msgstr "Diese Einträge werden nicht aufgelistet"
+
+#: src/packages/shared/src/pages/compendium/compendium-page.tsx
+msgid "They appear when you search by name or choose a filter."
+msgstr "Sie erscheinen, wenn du nach dem Namen suchst oder einen Filter wählst."
+
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "They bribed the guard"
 msgstr "Sie haben die Wache bestochen"

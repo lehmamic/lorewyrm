@@ -48,7 +48,7 @@ function ScopeSearch({ scope }: { scope: Scope }) {
         compendiumFilters(systemId: $systemId, campaignId: $campaignId, locale: $locale) {
           types {
             type
-            count
+            listedCount
           }
         }
       }
@@ -77,9 +77,9 @@ function ScopeSearch({ scope }: { scope: Scope }) {
           onValueChange={setType}
           options={[
             { value: allTypes, label: t`All types` },
-            ...compendiumFilters.types.map(({ type, count }) => ({
+            ...compendiumFilters.types.map(({ type, listedCount }) => ({
               value: type,
-              label: `${typePluralLabel(type)} (${count})`,
+              label: `${typePluralLabel(type)} (${listedCount})`,
             })),
           ]}
         />

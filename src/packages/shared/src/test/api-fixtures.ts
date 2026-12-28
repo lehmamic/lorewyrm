@@ -699,6 +699,11 @@ function operationName(query: string): { kind: string; name: string } {
   return { kind: match?.[1] ?? 'query', name: match?.[2] ?? '' };
 }
 
+// A literal argument is in the text of the query only, a server reads it like a variable.
+function withLiterals(query: string, variables: Record<string, unknown>): Record<string, unknown> {
+  return query.includes('hideUnlisted: true') ? { ...variables, hideUnlisted: true } : variables;
+}
+
 const preferencesSaved = { updateMyPreferences: { preferences: null, errors: null } };
 
 export function createFixtureApi({
@@ -834,7 +839,7 @@ export function createFixtureApi({
           edges: owners.slice(start, end).map((owner, index) => ({ cursor: String(start + index), node: owner })),
           pageInfo: { __typename: 'PageInfo', endCursor: String(end - 1), hasNextPage: end < owners.length },
         },
-        ...onQuery?.(name, variables),
+        ...onQuery?.(name, withLiterals(query, variables)),
       },
     } as GraphQLResponse;
   });

@@ -1,7 +1,7 @@
 import { css, styled } from 'next-yak';
 
 import { rarityColor, raritySoft } from '../../styles/rarity';
-import { toneColor, toneSoft } from '../../styles/tone';
+import { toneColor, toneSoft, toneText } from '../../styles/tone';
 import type { RarityLevel } from '../data-display/rarity-level';
 import { BadgeVariant } from './badge-variant';
 import { Tone } from './tone';
@@ -36,7 +36,7 @@ export const StyledBadge = styled.span<{ $tone: Tone; $variant: BadgeVariant }>`
     $variant === BadgeVariant.Soft &&
     css<{ $tone: Tone }>`
       background: ${({ $tone }) => toneSoft($tone)};
-      color: ${({ $tone }) => toneColor($tone)};
+      color: ${({ $tone }) => toneText($tone)};
     `}
 
   ${({ $variant }) =>

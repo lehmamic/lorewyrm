@@ -23,6 +23,7 @@ export type RuleEntries = RuleEntrySource & {
   pluginId: string | null;
   find: (id: string) => RuleEntry | null;
   load: (ids: readonly string[]) => Promise<void>;
+  isLoaded: (id: string) => boolean;
   search: (filter: EntryFilter) => Promise<RuleEntry[]>;
   subscribe: (listener: () => void) => () => void;
   findEntry: () => FindEntry;
@@ -128,6 +129,7 @@ export function createRuleEntries(
     pluginId,
     find,
     load,
+    isLoaded: (id) => known.has(currentId(id)),
     search,
     resolve: async (ids) => {
       await load(ids);

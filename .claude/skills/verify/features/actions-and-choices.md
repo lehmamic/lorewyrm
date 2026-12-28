@@ -7,6 +7,7 @@ actions.
 
 ## Sub-features
 
+- `entry-order` lists the choice and the compendium under the groups of the rule system, in its order, with the facts of each entry.
 - `action-list` shows name, rolls, damage, properties and explanation of every action, grouped as the rule system declares.
 - `attack-table` shows the attacks in a table, stacked in a narrow area such as the side panel or a phone, without sideways scroll.
 - `action-roll` rolls a hit or damage on the device with every die, also with disadvantage and by keyboard, and asks the server nothing.
@@ -84,6 +85,12 @@ click radio /^Tower warden/
 click button "Next"
 see h2 "Drills"
 see text "Pulls down burning beams from a safe distance."
+see h3 ="Throwing tools"
+above checkbox /^Ember sling/ h3 ="Hand tools"
+above h3 ="Hand tools" checkbox /^Roof hatchet/
+above h3 ="Hand tools" h3 ="Other"
+above h3 ="Other" checkbox /^Smoke pot/
+description checkbox /^Fire hook/ "Heft: 5"
 click checkbox /^Fire hook/
 click checkbox /^Ember sling/
 click in group "Bell calls" checkbox /^Fire call/
@@ -1132,6 +1139,62 @@ shot rest-return-german-320
 click in dialog "Verschnaufpause" button "Abbrechen"
 unscrolled main
 size 1440 900
+goto /settings/appearance
+click combobox "Sprache"
+click option "English"
+see h1 "Settings"
+```
+
+- **The compendium lists the tools of a content pack** under the groups of the rule system and by its numbers, with the facts of each tool. A tool
+  without the number is the last of its group, one of no group stands at the end. German has the same order.
+
+```steps admin
+http POST /admin/packages @tooling/verify/fixtures/content-packs/cinder-watch-yard
+answer /"status": "(imported|updated|unchanged)"/
+```
+
+```steps player
+goto /campaigns/<night>/compendium?type=tool
+see rowheader ="Throwing tools"
+above rowheader ="Throwing tools" link "Reed dart"
+above link "Reed dart" link "Net weight"
+above link "Net weight" rowheader ="Hand tools"
+above rowheader ="Hand tools" link "Yard rake"
+above link "Yard rake" link "Brace beam"
+above link "Brace beam" link "Adze"
+above link "Adze" rowheader ="Other"
+above rowheader ="Other" link "Chalk line"
+text row /Yard rake/ "Heft: 3"
+axe main
+shot compendium-groups-wide
+size 820 1100
+settle
+unscrolled main
+shot compendium-groups-medium
+size 390 844
+settle
+unscrolled main
+shot compendium-groups-phone
+fill searchbox "Search the compendium" "beam"
+gone link "Reed dart"
+see rowheader ="Hand tools"
+gone rowheader ="Throwing tools"
+goto /settings/appearance
+click combobox "Language"
+click option "Deutsch"
+see h1 "Einstellungen"
+settle
+goto /campaigns/<night>/compendium?type=tool
+see rowheader ="Wurfgerät"
+above link "Rohrpfeil" link "Netzgewicht"
+above link "Hofrechen" link "Balkenstrebe"
+above link "Balkenstrebe" link "Dechsel"
+above rowheader ="Sonstiges" link "Schlagschnur"
+text row /Hofrechen/ "Wucht: 3"
+unscrolled main
+shot compendium-groups-german-phone
+size 1440 900
+shot compendium-groups-german-wide
 goto /settings/appearance
 click combobox "Sprache"
 click option "English"

@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useId, useState } from 'react';
 
 import {
   Alert,
@@ -13,6 +13,8 @@ import {
   DialogHeader,
   DialogTitle,
   Field,
+  Heading,
+  HeadingSize,
   Input,
   RadioGroup,
   RadioGroupItem,
@@ -23,12 +25,15 @@ import {
   TextSize,
   Tone,
 } from '@lorewyrm/design-system';
-import type { AdditionKind, PluginPack } from '@lorewyrm/plugin-api';
+import { type AdditionKind, entrySectionKey, type PluginPack } from '@lorewyrm/plugin-api';
 
+import { useEntryFactsLine } from '../compendium/use-entry-facts-line';
+import { useSectionLabel } from '../compendium/use-section-label';
 import { useMeasures } from '../measures/use-measures';
 import { useOfferedEntries } from '../rule-engine/rule-entries/use-offered-entries';
 import { useLocalize } from '../rule-engine/use-localize';
 import { OfferState } from '../workflows/offer-state';
+import { EntrySectionGroup } from './add-entry-dialog.styled';
 import { ChoiceForm } from './choice-dialog.styled';
 
 export const noteMaximumLength = 200;
@@ -60,14 +65,32 @@ function EntryList({ pack, kind, has, value, onChange }: EntryListProps) {
   const measures = useMeasures();
   const [search, setSearch] = useState('');
   const offered = useOfferedEntries(pack, kind.from);
-  const open = offered.items
-    .filter(({ entry }) => !has.has(entry.id))
-    .map(({ entry }) => ({ id: entry.id, name: measures.text(localize(entry.name)) }));
+  const sectionLabel = useSectionLabel();
+  const factsOf = useEntryFactsLine();
+  const headingId = useId();
   const term = search.trim().toLowerCase();
-  const found = open.filter(({ name }) => name.toLowerCase().includes(term));
+  const open = offered.sections.map((section) => ({
+    key: entrySectionKey(section),
+    label: sectionLabel(section),
+    entries: section.items
+      .filter(({ entry }) => !has.has(entry.id))
+      .map(({ entry }) => ({
+        id: entry.id,
+        name: measures.text(localize(entry.name)),
+        facts: factsOf(entry, pack.entryViews) ?? undefined,
+      })),
+  }));
+  const found = open
+    .map((section) => ({
+      ...section,
+      entries: section.entries.filter(({ name }) => `${name} ${section.label ?? ''}`.toLowerCase().includes(term)),
+    }))
+    .filter(({ entries }) => entries.length > 0);
+  const items = (entries: (typeof found)[number]['entries']) =>
+    entries.map(({ id, name, facts }) => <RadioGroupItem key={id} value={id} label={name} description={facts} />);
 
   return (
-    <OfferState status={offered.status} isEmpty={open.length === 0} onRetry={offered.retry}>
+    <OfferState status={offered.status} isEmpty={open.every(({ entries }) => !entries.length)} onRetry={offered.retry}>
       <SearchInput
         aria-label={t`Search entries`}
         placeholder={t`Search`}
@@ -77,9 +100,18 @@ function EntryList({ pack, kind, has, value, onChange }: EntryListProps) {
       />
       {found.length > 0 ? (
         <RadioGroup aria-label={t`Entry`} value={value} onValueChange={onChange}>
-          {found.map(({ id, name }) => (
-            <RadioGroupItem key={id} value={id} label={name} />
-          ))}
+          {found.map(({ key, label, entries }, index) =>
+            label === null ? (
+              items(entries)
+            ) : (
+              <EntrySectionGroup key={key} role="group" aria-labelledby={`${headingId}-${index}`}>
+                <Heading level={3} size={HeadingSize.Small} id={`${headingId}-${index}`}>
+                  {label}
+                </Heading>
+                {items(entries)}
+              </EntrySectionGroup>
+            ),
+          )}
         </RadioGroup>
       ) : (
         <Text size={TextSize.Small} color={TextColor.Muted} role="status">

@@ -115,6 +115,14 @@ export const ItemLabel = styled.span`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  &[data-description='below'] {
+    white-space: normal;
+
+    & > span {
+      display: block;
+    }
+  }
 `;
 
 export const ItemDescription = styled.span`

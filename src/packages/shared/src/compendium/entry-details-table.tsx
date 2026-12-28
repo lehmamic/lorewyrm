@@ -3,9 +3,8 @@ import type { ReactNode } from 'react';
 
 import { Badge, TableBody, TableHead, TableRow, Tone, VisuallyHidden } from '@lorewyrm/design-system';
 
-import { unitAtValue } from '../measures/convert-labelled';
 import { useMeasures } from '../measures/use-measures';
-import type { EntryDetails, EntryHint } from './entry-details';
+import type { EntryDetails } from './entry-details';
 import {
   DetailsArea,
   DetailsCell,
@@ -17,6 +16,7 @@ import {
   DetailsRow,
   DetailsTableRoot,
 } from './entry-details-table.styled';
+import { useHintText } from './use-hint-text';
 import { useWeightText } from './use-weight-text';
 
 export type DetailColumns = {
@@ -64,6 +64,7 @@ export function EntryDetailsTable({ label, beforeTitle, columns, rows }: EntryDe
   const { t } = useLingui();
   const measures = useMeasures();
   const weightText = useWeightText();
+  const hintText = useHintText();
   const titles: Record<ColumnId, string> = {
     sort: t({ message: 'Order', context: 'items' }),
     before: beforeTitle,
@@ -76,14 +77,6 @@ export function EntryDetailsTable({ label, beforeTitle, columns, rows }: EntryDe
   };
   const isShown: Record<ColumnId, boolean> = { sort: false, name: true, quantity: true, ...columns };
   const shown = (Object.keys(titles) as ColumnId[]).filter((column) => isShown[column]);
-  const hintText = ({ label: name, value, isVerbatim }: EntryHint) => {
-    if (name === null || isVerbatim) {
-      return name === null ? value : `${name}: ${value}`;
-    }
-    const measure = unitAtValue(measures.labelled({ label: name, value }));
-    return `${measure.label}: ${measure.value}`;
-  };
-
   const cellsOf = ({ details, count, sort, before, name, quantity, actions, marks = [] }: EntryDetailsRow) => {
     const { kind, weight, price, hints } = details;
     const cells: Record<ColumnId, ReactNode> = {

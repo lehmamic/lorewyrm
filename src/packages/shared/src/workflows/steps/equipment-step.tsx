@@ -21,6 +21,7 @@ import { ownedIdsOfStep } from '../owned-ids-of-step';
 import { OwnedList } from '../owned-list';
 import { useKeptPicks } from '../step-inputs';
 import type { StepOption } from '../step-option';
+import { useArrangedOptions, withSectionGroups } from '../use-arranged-options';
 import { equippedRole } from '../workflow-draft';
 import { EquipmentSection } from './equipment-step.styled';
 import type { StepProps } from './step-props';
@@ -42,19 +43,31 @@ export function EquipmentStep({ step, state, options, issues, pack, pluginId, sh
   const offer = useMeasuredState(options.offer);
   const picked = character.entries.map(({ id }) => id);
   const kept = useKeptPicks()(null);
-  const items = itemIds
-    .map((id) => {
+  const arrange = useArrangedOptions(pack);
+  const arranged = arrange(
+    itemIds.map((id) => {
       const entry = find(id);
+      const description = describe(id);
       return {
         id,
         label: entry ? localize(entry.name) : id,
-        facts: describe(id)?.subtitle,
+        facts: description?.subtitle,
+        group: description?.group,
         description: textParts((entry && ruleShortTextOf(entry, localize, measures.text)) ?? undefined),
         more: entry ? { entryId: id } : undefined,
         entryId: entry ? id : undefined,
       };
-    })
-    .map((item) => optionView(item, { state: offer, picked, kept }));
+    }),
+    step.entries?.types,
+    find,
+  );
+  // Without sections of its own this step shows no groups of descriptions.
+  const items = withSectionGroups(
+    arranged.options
+      .map((option) => ({ ...option, group: arranged.groups.size > 0 ? option.group : undefined }))
+      .map((option) => optionView(option, { state: offer, picked, kept })),
+    arranged.groups,
+  );
   const unlisted = offer?.owned?.filter(({ id }) => !itemIds.includes(id)) ?? [];
   const listLabel = t`More equipment`;
   const toggle = (ids: string[]) => {

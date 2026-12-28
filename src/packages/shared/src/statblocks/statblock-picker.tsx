@@ -12,7 +12,9 @@ import {
   TextColor,
   TextSize,
 } from '@lorewyrm/design-system';
+import { entrySectionKey } from '@lorewyrm/plugin-api';
 
+import { useSectionLabel } from '../compendium/use-section-label';
 import { PickerFrame } from './statblock-picker.styled';
 import { type StatblockSource, StatblockSourceKind } from './statblock-source';
 import { type EntrySearchScope, useEntrySearch } from './use-entry-search';
@@ -46,7 +48,9 @@ export function StatblockPicker({
 }: StatblockPickerProps) {
   const { t } = useLingui();
   const [text, setText] = useState('');
-  const { entries, isLoading, hasFailed } = useEntrySearch(scope, text);
+  const { entries, sections, isLoading, hasFailed } = useEntrySearch(scope, text);
+  const sectionLabel = useSectionLabel();
+  const compendium = t`Compendium`;
   const matches = ({ name }: NamedSource) => name.toLowerCase().includes(text.trim().toLowerCase());
   const own = statblocks.filter(matches);
   const people = npcs.filter(matches);
@@ -84,11 +88,19 @@ export function StatblockPicker({
               {people.map(({ id, name }) => item({ kind: StatblockSourceKind.Npc, id, name }, null))}
             </CommandGroup>
           )}
-          {entries.length > 0 && (
-            <CommandGroup heading={t`Compendium`}>
-              {entries.map(({ id, name, source }) => item({ kind: StatblockSourceKind.Entry, id, name }, source))}
-            </CommandGroup>
-          )}
+          {sections.map((section) => {
+            const heading = sectionLabel(section);
+            return (
+              <CommandGroup
+                key={entrySectionKey(section)}
+                heading={heading === null ? compendium : `${compendium} \u00b7 ${heading}`}
+              >
+                {section.items.map(({ id, name, source }) =>
+                  item({ kind: StatblockSourceKind.Entry, id, name }, source),
+                )}
+              </CommandGroup>
+            );
+          })}
         </CommandList>
       </Command>
       <Text size={TextSize.Small} color={TextColor.Secondary} role="status">

@@ -1913,6 +1913,12 @@ export interface EntryView {
    */
   groups?: EntryViewGroup[];
   /**
+   * Paths into the data of the entry whose numbers order the entries inside a group, ascending, the first path first. Entries without a number come after the others, ties are alphabetical. Since API 1.40.
+   *
+   * @minItems 1
+   */
+  sort?: DataPath[];
+  /**
    * What the entries of this type belong to, most important first: the list shows the first one in a column of its own. Since API 1.39.
    *
    * @minItems 1

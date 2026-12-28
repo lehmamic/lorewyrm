@@ -11,6 +11,7 @@ A person looks something up beside the page without leaving it, and fetches the 
   `take-notes`.
 - `tool-phone` opens as a dialog on a phone, with the navigation still usable.
 - `view-refresh` fetches new data and keeps input.
+- The compendium beside the page heads one type by the groups of the rule system, as the compendium page does.
 
 ## How to get to it (user POV)
 

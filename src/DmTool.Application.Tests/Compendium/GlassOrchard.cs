@@ -128,7 +128,8 @@ internal sealed class GlassOrchard
                 Context.EntryReplacementCatalog,
                 Context.SourceAccess,
                 Context.FacetCatalog,
-                Context.RarityCatalog)
+                Context.RarityCatalog,
+                Context.EntryListOrderCatalog)
             .Handle(
                 new SearchCompendiumQuery(System.Value, [type], Facets: [new SearchCompendiumFacet(facet, [value])]), Token);
 

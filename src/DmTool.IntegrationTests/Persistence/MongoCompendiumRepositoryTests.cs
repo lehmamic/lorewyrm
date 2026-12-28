@@ -1,4 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Compendium;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.RuleSystems;
 using DmTool.Infrastructure.Persistence.Compendium;
@@ -554,6 +555,47 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
         Assert.Equal(
             ["Middle", "Zeta"],
             (await repository.ListNamesAsync(Dnd, WithBook, Token)).Select(entry => entry.Name.Texts["en"]).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task SearchPagesInTheOrderOfThePluginByTheShownLayer()
+    {
+        var (repository, _) = await CreateAsync();
+        await repository.SaveAsync(
+            [
+                Layered(
+                    "dnd-2024:spell:a",
+                    SrdLayer(name: Text("Alpha"), tags: ["low"], data: """{"cost":{"amount":9}}"""),
+                    Layer(name: Text("Alpha"), tags: ["high"], data: """{"cost":{"amount":1}}""")),
+                Layered("dnd-2024:spell:b", SrdLayer(name: Text("Bravo"), tags: ["low"], data: """{"cost":{"amount":5}}""")),
+                Layered("dnd-2024:spell:c", SrdLayer(name: Text("Charlie"), tags: ["high"], data: """{"cost":{"amount":2}}""")),
+                Layered("dnd-2024:spell:d", SrdLayer(name: Text("Delta"), data: "{}")),
+                Layered("dnd-2024:spell:e", SrdLayer(name: Text("Echo"), tags: ["low"], data: "{}")),
+            ],
+            Token);
+        var order = EntryListOrder.Parse(
+            """
+            {"entryViews":{"spell":{"groups":[
+              {"id":"low","label":{"en":"Low"},"tags":["low"]},{"id":"high","label":{"en":"High"},"tags":["high"]}],
+              "sort":["cost.amount"]}}}
+            """);
+
+        async Task<string> Pages(SourceAccess access)
+        {
+            var slugs = new List<string>();
+            for (var skip = 0; skip < 5; skip += 2)
+            {
+                var page = await repository.SearchAsync(
+                    new CompendiumSearch(Dnd, access, ["spell"], null, skip, 2, Order: order), Token);
+                Assert.Equal(5, page.TotalCount);
+                slugs.Add(string.Concat(page.Entries.Select(entry => entry.Id.Slug)));
+            }
+
+            return string.Join(' ', slugs);
+        }
+
+        Assert.Equal("ba ec d", await Pages(SourceAccess.OnlyOpen));
+        Assert.Equal("be ac d", await Pages(WithBook));
     }
 
     [Fact]

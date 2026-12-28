@@ -4701,6 +4701,8 @@ msgid "Origin: {source}"
 msgstr "Origin: {source}"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
+#: src/packages/shared/src/compendium/use-section-label.ts
+#: src/packages/shared/src/workflows/option-groups.tsx
 msgid "Other"
 msgstr "Other"
 

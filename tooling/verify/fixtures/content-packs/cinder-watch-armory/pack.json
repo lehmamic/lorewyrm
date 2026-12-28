@@ -2,7 +2,7 @@
   "manifest": {
     "id": "cinder-watch-armory",
     "system": "cinder-watch",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "schemaVersion": 1,
     "name": { "en": "Watch armory (fixture)", "de": "Wachkammer (Fixture)" },
     "originalLanguage": "en",
@@ -21,6 +21,7 @@
     {
       "id": "cinder-watch:tool:bell-mace",
       "type": "tool",
+      "tags": ["hand"],
       "schemaVersion": 1,
       "name": { "en": "Bell mace", "de": "Glockenkolben" },
       "description": {
@@ -29,6 +30,7 @@
       },
       "sources": [{ "source": "watch-armory", "page": 4 }],
       "data": {
+        "heft": 3,
         "kind": "strike",
         "die": "1d8",
         "damageType": "bruise",
@@ -46,6 +48,24 @@
         "de": "Das Ziel hört die Glocke zu Beginn seines nächsten Zuges erneut."
       },
       "sources": [{ "source": "watch-armory", "page": 5 }]
+    },
+    {
+      "id": "cinder-watch:tool:bucket-yoke",
+      "type": "tool",
+      "schemaVersion": 1,
+      "name": { "en": "Bucket yoke", "de": "Eimerjoch" },
+      "description": {
+        "en": "A wooden yoke that swings two full buckets.",
+        "de": "Ein Holzjoch, das zwei volle Eimer schwingt."
+      },
+      "sources": [{ "source": "watch-armory", "page": 6 }],
+      "data": {
+        "heft": 1,
+        "kind": "strike",
+        "die": "1d4",
+        "damageType": "bruise",
+        "trick": { "en": "Trick: the water puts out a flame.", "de": "Kniff: Das Wasser löscht eine Flamme." }
+      }
     }
   ]
 }

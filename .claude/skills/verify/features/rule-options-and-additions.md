@@ -12,6 +12,7 @@ choices. The sheet says where they come from, and the server holds everybody to 
 - `addition-remove` takes it away at once. Undo brings it back with its note and origin.
 - `addition-kept` keeps additions through a level up, a change of choices and a discarded workflow.
 - `addition-owner` lets the owner of a character without a campaign do the same.
+- `Add entry` lists the entries under the groups of the rule system, where it declares some, and finds them by group name.
 
 ## How to get to it (user POV)
 

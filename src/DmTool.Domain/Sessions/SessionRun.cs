@@ -1,3 +1,4 @@
+using DmTool.Domain.Articles;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 
@@ -31,6 +32,8 @@ public sealed class SessionRun
     public IReadOnlyList<SessionFight> Fights { get; }
 
     public IReadOnlyList<SessionNpc> Npcs { get; }
+
+    public IEnumerable<ArticleId> SceneIds() => Path.Select(step => step.SceneId).OfType<ArticleId>().Distinct();
 
     public SessionFight? FindFight(EncounterId encounterId) =>
         Fights.FirstOrDefault(fight => fight.EncounterId == encounterId);

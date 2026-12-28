@@ -31,7 +31,7 @@ function renderNotes(notes = 'Owes Vex') {
     <Providers>
       <UnsavedInputProvider>
         {probe}
-        <SheetPlayProvider value={{ isFrozen: false, change: vi.fn(), changeWithUndo }}>
+        <SheetPlayProvider value={{ isFrozen: false, change: vi.fn(), changeCurrent: vi.fn(), changeWithUndo }}>
           <PluginDisplay theme={testTheme}>
             <Editing>
               <NotesWidget {...({ character, field, label: 'Notes' } as unknown as WidgetProps)} />

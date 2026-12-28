@@ -214,6 +214,43 @@ describe('Playing a character', () => {
     );
   });
 
+  it('computes a change on what was saved since the sheet was opened', async () => {
+    const { user, patches, characters } = setUp();
+    await screen.findByRole('progressbar', { name: 'Hit Points' });
+    characters[0] = { ...characters[0]!, play: JSON.stringify({ values: { 'hitPoints.temp': 9 } }) };
+
+    await enter(user, '4', 'Damage');
+
+    await waitFor(() => expect(patches()).toEqual([{ used: { hitPoints: null }, values: { 'hitPoints.temp': 5 } }]));
+  });
+
+  it('suggests the higher temporary hit points and takes the lower ones only on request', async () => {
+    const { user } = setUp({}, { values: { 'hitPoints.temp': 5 } });
+    const bar = await screen.findByRole('progressbar', { name: 'Hit Points' });
+    const amount = () => screen.getByRole('spinbutton', { name: 'Amount' });
+    const choice = () => screen.queryByRole('group', { name: 'Temporary hit points' });
+
+    await enter(user, '3', 'Set temporary');
+    expect(screen.getByRole('button', { name: 'Use 5' })).toHaveFocus();
+    expect(bar).toHaveAttribute('aria-valuetext', '28 of 28, 5 temporary');
+    await user.click(screen.getByRole('button', { name: 'Use 5' }));
+    expect(choice()).not.toBeInTheDocument();
+    expect(amount()).toHaveFocus();
+    expect(bar).toHaveAttribute('aria-valuetext', '28 of 28, 5 temporary');
+
+    await enter(user, '3', 'Set temporary');
+    await user.click(screen.getByRole('button', { name: 'Use 3' }));
+    expect(bar).toHaveAttribute('aria-valuetext', '28 of 28, 3 temporary');
+
+    await enter(user, '2', 'Set temporary');
+    await user.click(screen.getByRole('button', { name: 'Damage' }));
+    expect(choice()).not.toBeInTheDocument();
+    expect(bar).toHaveAttribute('aria-valuetext', '28 of 28, 1 temporary');
+
+    await enter(user, '0', 'Set temporary');
+    expect(bar).toHaveAttribute('aria-valuetext', '28 of 28');
+  });
+
   it('asks for the amount when there is none', async () => {
     const { user, calls } = setUp();
 

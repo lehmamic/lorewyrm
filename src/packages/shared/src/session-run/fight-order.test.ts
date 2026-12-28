@@ -37,6 +37,7 @@ function fighter(id: string, groupKey: string, initiative: number | null, overri
     initiativeDice: null,
     maximumHitPoints: 10,
     damage: 0,
+    temporaryHitPoints: 0,
     conditions: [],
     isOut: false,
     ...overrides,

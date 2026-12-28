@@ -46,6 +46,7 @@ function toFight(fightRef: useSessionFights_fight$key): Fight {
           initiativeDice
           maximumHitPoints
           damage
+          temporaryHitPoints
           conditions {
             entryId
             level
@@ -117,14 +118,17 @@ export function useSessionFights(sessionRef: useSessionFights_session$key): Sess
           encounterId,
           round,
           activeFighterId,
-          fighters: fighters.map(({ id, initiative, maximumHitPoints, damage, conditions, isOut }) => ({
-            fighterId: id,
-            initiative,
-            maximumHitPoints,
-            damage,
-            conditions: conditions.map(({ entryId, level }) => ({ entryId, level })),
-            isOut,
-          })),
+          fighters: fighters.map(
+            ({ id, initiative, maximumHitPoints, damage, temporaryHitPoints, conditions, isOut }) => ({
+              fighterId: id,
+              initiative,
+              maximumHitPoints,
+              damage,
+              temporaryHitPoints,
+              conditions: conditions.map(({ entryId, level }) => ({ entryId, level })),
+              isOut,
+            }),
+          ),
           removedFighterIds,
         },
       }),

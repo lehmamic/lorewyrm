@@ -1,10 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
-import { HeartPlus, Pencil, Swords } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { HeartPlus, Pencil, ShieldPlus, Swords, X } from 'lucide-react';
+import { useState } from 'react';
 
 import { Button, ControlSize, HitPointBar, IconButton, NumberInput, Text, TextSize } from '@lorewyrm/design-system';
 
-import { AmountField, MaximumForm, VitalsActions, VitalsRoot } from './fight.styled';
+import type { PointsChange } from '../character-sheet/hit-points';
+import { TemporaryChoice } from '../character-sheet/temporary-choice';
+import { useTemporaryChoice } from '../character-sheet/use-temporary-choice';
+import { AmountField, MaximumForm, TextVitals, VitalsActions, VitalsRoot } from './fight.styled';
 
 const maximumPoints = 100_000;
 
@@ -48,41 +51,41 @@ type FighterVitalsProps = {
   name: string;
   max: number | null;
   damage: number;
-  temporary?: number;
-  onDamage: (points: number) => void;
-  onHeal: (points: number) => void;
+  temporary: number;
+  onChange: (change: PointsChange) => void;
   onMaximumChange?: (max: number | null) => void;
 };
 
-export function FighterVitals({
-  name,
-  max,
-  damage,
-  temporary = 0,
-  onDamage,
-  onHeal,
-  onMaximumChange,
-}: FighterVitalsProps) {
+export function FighterVitals({ name, max, damage, temporary, onChange, onMaximumChange }: FighterVitalsProps) {
   const { t } = useLingui();
-  const [amount, setAmount] = useState<number | null>(null);
   const [isEditingMaximum, setIsEditingMaximum] = useState(false);
-  const amountRef = useRef<HTMLInputElement>(null);
+  const {
+    amount,
+    setAmount,
+    amountRef,
+    choice,
+    damage: dealDamage,
+    heal,
+    setTemporary,
+    removeTemporary,
+  } = useTemporaryChoice({ temporary, apply: onChange });
   const current = max === null ? null : max - damage;
   const status =
     current === null
-      ? t`${damage} damage taken`
+      ? temporary > 0
+        ? t`${damage} damage taken, ${temporary} temporary`
+        : t`${damage} damage taken`
       : temporary > 0
         ? t`${current} of ${max}, ${temporary} temporary`
         : t`${current} of ${max}`;
-
-  const withAmount = (apply: (points: number) => void) => () => {
-    if (amount === null) {
-      amountRef.current?.focus();
-      return;
-    }
-    apply(Math.round(amount));
-    setAmount(null);
-  };
+  const remove = temporary > 0 && (
+    <IconButton
+      size={ControlSize.ExtraSmall}
+      label={t`Remove the temporary hit points of ${name}`}
+      icon={<X aria-hidden />}
+      onClick={removeTemporary}
+    />
+  );
 
   return (
     <VitalsRoot>
@@ -93,7 +96,9 @@ export function FighterVitals({
           current={current}
           max={max}
           valueLabel={status}
-          temporaryLabel={temporary > 0 ? t`+${temporary} temporary` : undefined}
+          temporary={
+            temporary > 0 ? { points: temporary, label: t`+${temporary} temporary`, action: remove } : undefined
+          }
           action={
             onMaximumChange && (
               <IconButton
@@ -107,7 +112,10 @@ export function FighterVitals({
           }
         />
       ) : (
-        <Text size={TextSize.Small}>{status}</Text>
+        <TextVitals>
+          <Text size={TextSize.Small}>{status}</Text>
+          {remove}
+        </TextVitals>
       )}
       {onMaximumChange && (max === null || isEditingMaximum) && (
         <MaximumEditor
@@ -133,18 +141,26 @@ export function FighterVitals({
             incrementLabel={t`More`}
           />
         </AmountField>
-        <Button iconStart={<Swords aria-hidden />} aria-label={t`Damage ${name}`} onClick={withAmount(onDamage)}>
+        <Button iconStart={<Swords aria-hidden />} aria-label={t`Damage ${name}`} onClick={dealDamage}>
           {t`Damage`}
         </Button>
         <Button
           iconStart={<HeartPlus aria-hidden />}
           aria-label={t`Heal ${name}`}
           disabled={damage === 0}
-          onClick={withAmount(onHeal)}
+          onClick={heal}
         >
           {t`Heal`}
         </Button>
+        <Button
+          iconStart={<ShieldPlus aria-hidden />}
+          aria-label={t`Set temporary hit points of ${name}`}
+          onClick={setTemporary}
+        >
+          {t`Set temporary`}
+        </Button>
       </VitalsActions>
+      {choice && <TemporaryChoice choice={choice} owner={name} />}
     </VitalsRoot>
   );
 }

@@ -855,6 +855,95 @@ describe('SessionRunPage, initiative', () => {
   });
 
   it.each([
+    ['a monster', 'Harbour Guard 1', 10],
+    ['an NPC', 'Captain Vex', 10],
+    ['a character', 'Aria', 28],
+  ])('gives, changes and removes temporary hit points of %s', async (_, name, max) => {
+    const { user } = await startFight();
+    const rows = await screen.findAllByRole('listitem', { name });
+    const fighter = within(rows.find((row) => row.id.startsWith('fighter-'))!);
+    const bar = await fighter.findByRole('progressbar');
+    const amount = () => fighter.getByRole('spinbutton', { name: `Damage or healing for ${name}` });
+    const enter = async (points: string, action: string) => {
+      await user.clear(amount());
+      await user.type(amount(), points);
+      await user.click(fighter.getByRole('button', { name: `${action} ${name}` }));
+    };
+    const remove = () => fighter.queryByRole('button', { name: `Remove the temporary hit points of ${name}` });
+
+    await enter('5', 'Set temporary hit points of');
+    expect(bar).toHaveAttribute('aria-valuetext', `${max} of ${max}, 5 temporary`);
+
+    await enter('3', 'Set temporary hit points of');
+    const choice = within(fighter.getByRole('group', { name: `Temporary hit points of ${name}` }));
+    expect(choice.getByRole('button', { name: `Use 5 for ${name}` })).toHaveFocus();
+    await user.click(choice.getByRole('button', { name: `Use 3 for ${name}` }));
+    expect(bar).toHaveAttribute('aria-valuetext', `${max} of ${max}, 3 temporary`);
+    expect(amount()).toHaveFocus();
+
+    await enter('4', 'Damage');
+    expect(bar).toHaveAttribute('aria-valuetext', `${max - 1} of ${max}`);
+    expect(remove()).not.toBeInTheDocument();
+    await enter('6', 'Set temporary hit points of');
+    await enter('1', 'Heal');
+    expect(bar).toHaveAttribute('aria-valuetext', `${max} of ${max}, 6 temporary`);
+
+    await user.click(remove()!);
+    expect(bar).toHaveAttribute('aria-valuetext', `${max} of ${max}`);
+    expect(amount()).toHaveFocus();
+  });
+
+  it('saves the temporary hit points of a monster in the fight', async () => {
+    const { user, calls } = await startFight();
+
+    await user.type(screen.getByRole('spinbutton', { name: 'Damage or healing for Harbour Guard 1' }), '5');
+    await user.click(screen.getByRole('button', { name: 'Set temporary hit points of Harbour Guard 1' }));
+
+    await waitFor(() => expect(fightersOf(calls)[0]).toMatchObject({ damage: 0, temporaryHitPoints: 5 }));
+    expect(fightersOf(calls)[1]).toMatchObject({ temporaryHitPoints: 0 });
+  });
+
+  it('keeps higher temporary hit points that a player got on the sheet meanwhile', async () => {
+    const { user, characterCalls, characters } = await startFight();
+    const aria = within(await screen.findByRole('list', { name: 'Fighters of Aria' }));
+    const bar = await aria.findByRole('progressbar');
+    characters[0] = { ...characters[0]!, play: JSON.stringify({ values: { 'hitPoints.temp': 9 } }) };
+
+    await user.type(aria.getByRole('spinbutton', { name: 'Damage or healing for Aria' }), '4');
+    await user.click(aria.getByRole('button', { name: 'Set temporary hit points of Aria' }));
+
+    await waitFor(() =>
+      expect(characterCalls.map(({ input }) => JSON.parse(input.patch!) as CharacterPlay)).toEqual([
+        { used: { hitPoints: null }, values: { 'hitPoints.temp': 9 } },
+      ]),
+    );
+    await waitFor(() => expect(bar).toHaveAttribute('aria-valuetext', '28 of 28, 9 temporary'));
+  });
+
+  it('shows temporary hit points of a fighter without a known maximum as text', async () => {
+    const { user, calls } = await startFight();
+    const guard = within(await screen.findByRole('listitem', { name: 'Harbour Guard 1' }));
+    const amount = () => guard.getByRole('spinbutton', { name: 'Damage or healing for Harbour Guard 1' });
+    await user.click(guard.getByRole('button', { name: 'Change the maximum of Harbour Guard 1' }));
+    await user.clear(guard.getByRole('spinbutton', { name: 'Maximum hit points of Harbour Guard 1' }));
+    await user.click(guard.getByRole('button', { name: 'Set the maximum of Harbour Guard 1' }));
+
+    await user.type(amount(), '5');
+    await user.click(guard.getByRole('button', { name: 'Set temporary hit points of Harbour Guard 1' }));
+    expect(guard.getByText('0 damage taken, 5 temporary')).toBeInTheDocument();
+    await user.type(amount(), '7');
+    await user.click(guard.getByRole('button', { name: 'Damage Harbour Guard 1' }));
+    expect(guard.getByText('2 damage taken')).toBeInTheDocument();
+    await user.type(amount(), '8');
+    await user.click(guard.getByRole('button', { name: 'Set temporary hit points of Harbour Guard 1' }));
+    await user.click(guard.getByRole('button', { name: 'Remove the temporary hit points of Harbour Guard 1' }));
+
+    expect(guard.getByText('2 damage taken')).toBeInTheDocument();
+    expect(amount()).toHaveFocus();
+    await waitFor(() => expect(fightersOf(calls)[0]).toMatchObject({ damage: 2, temporaryHitPoints: 0 }));
+  });
+
+  it.each([
     ['tab', { encounter: 'encounter-1' }],
     ['encounter', { encounter: 'encounter-2' }],
   ])('keeps a change that is still saving when the %s changes', async (kind, { encounter }) => {

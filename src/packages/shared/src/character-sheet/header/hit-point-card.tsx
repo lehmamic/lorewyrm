@@ -7,6 +7,7 @@ import {
   ButtonVariant,
   ControlSize,
   HeadingSize,
+  HitPointMeter,
   NumberInput,
   Text,
   TextColor,
@@ -23,6 +24,7 @@ import { useSheetFeatures } from '../features/sheet-features-context';
 import { shownFields } from '../sheet-content';
 import { useSheetPlay } from '../sheet-play';
 import { type SheetContext, SheetSectionFields, type SheetSectionLevel } from '../sheet-section';
+import { TemporaryChoice } from '../temporary-choice';
 import { useHitPoints } from '../use-hit-points';
 import { ValueEditor } from '../widgets/value-editor';
 import { missingValue } from '../widgets/widget-props';
@@ -80,11 +82,13 @@ export function HitPointCard({ points, atZero, level, ...context }: HitPointCard
   const play = useSheetPlay();
   const headingId = useId();
   const source = { character, stats: data.stats };
-  const { hitPoints, current, status, amount, setAmount, amountRef, damage, heal, setTemporary } = useHitPoints({
-    field,
-    source,
-    character,
-  });
+  const { hitPoints, current, status, amount, setAmount, amountRef, choice, damage, heal, setTemporary } = useHitPoints(
+    {
+      field,
+      source,
+      character,
+    },
+  );
   const { key, max, used, temporary } = hitPoints;
   const label = field.label ? localize(field.label) : valueLabel(pack, key, localize);
 
@@ -143,6 +147,7 @@ export function HitPointCard({ points, atZero, level, ...context }: HitPointCard
         )}
         {!atZeroShown && (
           <PointsLayout>
+            <HitPointMeter label={label} current={current} max={max} valueLabel={status} temporary={temporary} />
             <Points $hasActions={play !== null}>
               <PointTotals>
                 <PointTotal>
@@ -215,6 +220,7 @@ export function HitPointCard({ points, atZero, level, ...context }: HitPointCard
                 </>
               )}
             </Points>
+            {choice && <TemporaryChoice choice={choice} />}
           </PointsLayout>
         )}
         {fields.length > 0 && <SheetSectionFields section={shown} fields={fields} {...context} />}

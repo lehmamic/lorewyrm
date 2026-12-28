@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, type Ref, useImperativeHandle, useMemo, useState } from 'react';
+import { createRef, type Ref, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
@@ -14,7 +14,7 @@ import { PluginHostProvider } from '../../rule-engine/plugin-host-context';
 import { Providers } from '../../test/render-app';
 import { createTestPluginHost } from '../../test/test-plugin-host';
 import { CharacterSheet } from '../character-sheet';
-import { mergePatch, type PlayPatch } from '../merge-patch';
+import { mergePatch, type PatchOf, type PlayPatch } from '../merge-patch';
 import { SheetPlayProvider } from '../sheet-play';
 import { type Head, HeadContext } from './head-context';
 
@@ -166,17 +166,20 @@ function Harness({
   commands,
 }: Options & { patches: PlayPatch[]; ref: Ref<Control>; commands: { current: AppCommands | null } }) {
   const [play, setPlay] = useState(initial);
+  const saved = useRef(initial);
   const character = useMemo(() => ({ ...hero, play }), [play]);
   const sheetPlay = useMemo(() => {
     const change = (patch: PlayPatch) => {
       patches.push(patch);
-      setPlay((current) => mergePatch(current, patch));
+      saved.current = mergePatch(saved.current, patch);
+      setPlay(saved.current);
     };
     const changeWithUndo = ({ patch }: { patch: PlayPatch }) => {
       change(patch);
       return Promise.resolve(true);
     };
-    return { isFrozen: false, change, changeWithUndo };
+    const changeCurrent = (patchOf: PatchOf) => change(patchOf(saved.current));
+    return { isFrozen: false, change, changeCurrent, changeWithUndo };
   }, [patches]);
   useImperativeHandle(ref, () => ({ change: sheetPlay.change }), [sheetPlay]);
   const appCommands = useAppCommands();

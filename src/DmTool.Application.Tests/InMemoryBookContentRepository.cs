@@ -10,7 +10,7 @@ internal sealed class InMemoryBookContentRepository(IContentPackRepository packs
 {
     private readonly Dictionary<(BookSectionId Id, ContentPackId PackId), BookSection> _sections = [];
 
-    private readonly HashSet<(BookSectionId Id, ContentPackId PackId)> _retired = [];
+    private readonly Dictionary<(BookSectionId Id, ContentPackId PackId), Instant> _retired = [];
 
     public int SavedCount { get; private set; }
 
@@ -46,7 +46,7 @@ internal sealed class InMemoryBookContentRepository(IContentPackRepository packs
             [
                 .. _sections.Values.Where(section => section.PackId == packId)
                     .Select(section => new BookSectionVersion(
-                        section.Id, section.ContentHash, _retired.Contains((section.Id, section.PackId)))),
+                        section.Id, section.ContentHash, _retired.ContainsKey((section.Id, section.PackId)))),
             ]);
 
     public Task<IReadOnlyList<BookSectionId>> ListDependingOnAsync(
@@ -68,7 +68,7 @@ internal sealed class InMemoryBookContentRepository(IContentPackRepository packs
             }
             else
             {
-                _retired.Add(key);
+                _retired[key] = retiredAt.Value;
             }
         }
 
@@ -99,8 +99,30 @@ internal sealed class InMemoryBookContentRepository(IContentPackRepository packs
         return Task.CompletedTask;
     }
 
+    public IAsyncEnumerable<BookSection> ReadLiveAsync(RuleSystemId systemId, CancellationToken cancellationToken) =>
+        Live.Where(section => section.Id.BookId.SystemId == systemId).ToArray().ToAsyncEnumerable();
+
+    public Task<IReadOnlyList<RetiredBookSection>> ListRetiredAsync(
+        ContentPackId packId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<RetiredBookSection>>(
+            [.. _retired.Where(key => key.Key.PackId == packId).Select(key => new RetiredBookSection(_sections[key.Key], key.Value))]);
+
+    public Task RestoreMissingAsync(
+        IReadOnlyCollection<RetiredBookSection> sections, CancellationToken cancellationToken)
+    {
+        foreach (var (section, retiredAt) in sections)
+        {
+            if (_sections.TryAdd((section.Id, section.PackId), section))
+            {
+                _retired[(section.Id, section.PackId)] = retiredAt;
+            }
+        }
+
+        return Task.CompletedTask;
+    }
+
     private IEnumerable<BookSection> Live =>
-        _sections.Where(section => !_retired.Contains(section.Key)).Select(section => section.Value);
+        _sections.Where(section => !_retired.ContainsKey(section.Key)).Select(section => section.Value);
 
     private async Task<IReadOnlyList<BookSection>> OpenAsync(
         RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken)

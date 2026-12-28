@@ -14,21 +14,17 @@ public sealed class CharacterRules(RulePluginSelection plugins)
         Character character, Campaign? campaign, CancellationToken cancellationToken) =>
         PlaysBy(character, campaign)
             ? await ResolveAsync(campaign, cancellationToken)
-            : new CharacterRuleSet(
-                character.RuleSystemId,
-                character.StateVersion.MajorLine,
-                await plugins.ResolveMajorAsync(
-                    character.RuleSystemId, character.StateVersion.MajorLine, cancellationToken));
+            : await ResolveOwnAsync(character, cancellationToken);
 
     public async Task<ClientRulePlugin> ResolveForClientAsync(
         Character character, Campaign? campaign, PluginCompatibility? client, CancellationToken cancellationToken) =>
         PlaysBy(character, campaign)
             ? (await plugins.ResolveForClientAsync(campaign, client, cancellationToken)).Current
             : await plugins.ResolveMajorForClientAsync(
-                character.RuleSystemId, character.StateVersion.MajorLine, client, cancellationToken);
+                character.RuleSystemId, await PlayableMajorAsync(character, cancellationToken), client, cancellationToken);
 
     public async Task<RulePlugin?> FindUpgradeAsync(Character character, CancellationToken cancellationToken) =>
-        await plugins.FindUpgradeAsync(character.RuleSystemId, character.StateVersion.MajorLine, cancellationToken)
+        await plugins.FindUpgradeAsync(character.RuleSystemId, await PlayableMajorAsync(character, cancellationToken), cancellationToken)
             is { } upgrade
         && !character.RefusedMigrations.Refuses(upgrade.Manifest.Version)
             ? upgrade
@@ -45,6 +41,16 @@ public sealed class CharacterRules(RulePluginSelection plugins)
         var (plugin, major) = await plugins.ResolveLatestForSystemAsync(systemId, cancellationToken);
         return new CharacterRuleSet(systemId, major, plugin);
     }
+
+    private async Task<CharacterRuleSet> ResolveOwnAsync(Character character, CancellationToken cancellationToken)
+    {
+        var major = await PlayableMajorAsync(character, cancellationToken);
+        return new CharacterRuleSet(
+            character.RuleSystemId, major, await plugins.ResolveMajorAsync(character.RuleSystemId, major, cancellationToken));
+    }
+
+    private Task<int> PlayableMajorAsync(Character character, CancellationToken cancellationToken) =>
+        plugins.PlayableMajorAsync(character.RuleSystemId, character.StateVersion.MajorLine, cancellationToken);
 
     internal static bool PlaysBy(Character character, [NotNullWhen(true)] Campaign? campaign) =>
         campaign is not null && campaign.RuleSystemId == character.RuleSystemId;

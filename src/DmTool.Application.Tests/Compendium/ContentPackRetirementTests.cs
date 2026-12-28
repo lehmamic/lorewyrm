@@ -239,6 +239,34 @@ public sealed class ContentPackRetirementTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task OnlyAnUploadBringsBackARetiredPackWhoseEntriesWereDeleted()
+    {
+        await Retire();
+        var entry = _context.Compendium.All.First(candidate => candidate.IsRemoved);
+        await _context.Compendium.DeleteAsync(entry.Id, Token);
+        var pack = (await _context.ContentPacks.FindByIdAsync(SamplePack, Token))!;
+        await _context.ContentPacks.SaveAsync(pack.CleanUp(_context.Clock.Now), Token);
+
+        await Assert.ThrowsAsync<DomainException>(async () => await Restore());
+        await Import(SamplePackJson());
+        Assert.Equal(4, _context.Compendium.All.Count);
+        Assert.NotNull(Assert.Single(await List()).CleanedUpAt);
+
+        var prepared = await _context.ContentPackImporter.PrepareAsync(
+            new ImportContentPackCommand(SamplePackJson().ToJsonString(), SampleContentPack.Load(Sample).Images),
+            rules: null,
+            Token,
+            replacesCleanedUpPack: true);
+        Assert.False(prepared.IsOfRetiredPack);
+        await _context.ContentPackImporter.ApplyAsync(prepared, Token);
+
+        Assert.Equal(5, _context.Compendium.All.Count);
+        Assert.All(_context.Compendium.All, stored => Assert.False(stored.IsRemoved));
+        var active = Assert.Single(await List());
+        Assert.Equal((null, null), (active.RetiredAt, active.CleanedUpAt));
+    }
+
+    [Fact]
     public async Task TheImportAtStartRejectsAWrongReplacement()
     {
         var pack = SamplePackJson("1.1.0");

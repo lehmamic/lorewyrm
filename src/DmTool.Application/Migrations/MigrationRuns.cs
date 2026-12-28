@@ -55,6 +55,24 @@ public sealed class MigrationRuns(
         }
     }
 
+    internal async Task<MigrationRun> EnsureForChoiceAsync(
+        RuleSystemId systemId,
+        IReadOnlyList<EntryReplacement> pairs,
+        ReplacementCause cause,
+        CancellationToken cancellationToken)
+    {
+        var unfinished = (await repository.ListReplacementRunsAsync(systemId, cancellationToken))
+            .FirstOrDefault(run => run is { IsChosenReplacement: true, IsMigrating: true } && pairs.ToHashSet().SetEquals(run.Replacements));
+        if (unfinished is not null)
+        {
+            return unfinished;
+        }
+
+        var run = MigrationRun.ForChosenReplacement(systemId, pairs, cause, clock.GetCurrentInstant());
+        await repository.AddIfMissingAsync(run, cancellationToken);
+        return run;
+    }
+
     internal Task EnsureForCampaignAsync(Campaign campaign, RulePlugin plugin, CancellationToken cancellationToken) =>
         repository.AddIfMissingAsync(
             MigrationRun.ForCampaign(

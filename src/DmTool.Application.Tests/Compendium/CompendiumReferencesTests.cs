@@ -287,8 +287,8 @@ public sealed class CompendiumReferencesTests : IAsyncLifetime
         await new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock, _context.MigrationRuns)
             .Handle(new ImportContentPackCommand(pack.ToJsonString(), SampleContentPack.Load(Sample).Images), Token);
 
-    private EntryReferenceScanner Scanner() =>
-        new(_documents.GroupBy(found => found.Kind).Select(group =>
+    private CompendiumUsage Usage() =>
+        _context.CompendiumUsageOf(_documents.GroupBy(found => found.Kind).Select(group =>
         {
             var documents = group.Select(found => (Id: Guid.NewGuid(), found.Document)).ToArray();
             return (IReferencingDocuments)new InMemoryReferencingDocuments<IReferencesEntries>(
@@ -299,16 +299,12 @@ public sealed class CompendiumReferencesTests : IAsyncLifetime
         }));
 
     private async Task<RemovedCompendiumResponse> List() =>
-        await new ListRemovedCompendiumQueryHandler(
-                _context.Compendium, _context.ContentPacks, _context.SourceAccess, Scanner(), _context.Policy)
+        await new ListRemovedCompendiumQueryHandler(Usage(), _context.Policy)
             .Handle(new ListRemovedCompendiumQuery("en"), Token);
 
     private async Task<CompendiumReferencesResponse?> References(string? entryId = null, string? packId = null) =>
         await new GetCompendiumReferencesQueryHandler(
-                _context.Compendium,
-                _context.ContentPacks,
-                _context.SourceAccess,
-                Scanner(),
+                Usage(),
                 new ReferencingObjectDescriber(
                     _context.Campaigns, _context.Worlds, _context.Sessions, _context.CharacterAccess,
                     _context.CurrentUser),

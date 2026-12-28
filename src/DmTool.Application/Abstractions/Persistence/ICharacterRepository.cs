@@ -23,6 +23,8 @@ public interface ICharacterRepository
     Task<IReadOnlyList<CharacterMigrationCandidate>> ListMigrationCandidatesAsync(
         RuleSystemId systemId, CampaignId? campaignId, PluginVersion target, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<CharacterRuleSystem>> ListRuleSystemsWithDeletedAsync(CancellationToken cancellationToken);
+
     Task AddAsync(Character character, CancellationToken cancellationToken);
 
     Task UpdateAsync(Character character, CancellationToken cancellationToken);

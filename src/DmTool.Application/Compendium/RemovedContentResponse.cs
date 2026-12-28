@@ -8,4 +8,6 @@ public sealed record RemovedContentResponse(
     IReadOnlyList<string> PackIds,
     string Name,
     Instant RemovedAt,
-    ReferenceCountsResponse References);
+    ReferenceCountsResponse References,
+    bool IsUsed,
+    ReferencedEntryResponse? Replacement);

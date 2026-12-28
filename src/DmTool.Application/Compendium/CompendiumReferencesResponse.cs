@@ -7,4 +7,7 @@ public sealed record CompendiumReferencesResponse(
     string? EntryId,
     string? PackId,
     Instant RemovedAt,
-    IReadOnlyList<CompendiumReferenceResponse> References);
+    IReadOnlyList<CompendiumReferenceResponse> References,
+    IReadOnlyList<ReferencingContentResponse> Content,
+    bool IsUsed,
+    ReferencedEntryResponse? Replacement);

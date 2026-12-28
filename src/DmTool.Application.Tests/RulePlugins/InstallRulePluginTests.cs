@@ -387,7 +387,7 @@ public sealed class InstallRulePluginTests
 
         Assert.Equal(["2.0.0", "1.1.0"], await InstalledVersions());
         var removed = Assert.Single(_context.RulePlugins.Removed);
-        Assert.Equal(("dnd-2024@1.0.0", "dnd-2024@1.1.0"), (removed.Id.Value, removed.ReplacedBy.Value));
+        Assert.Equal(("dnd-2024@1.0.0", "dnd-2024@1.1.0"), (removed.Id.Value, removed.ReplacedBy!.Value.Value));
         Assert.Equal(_context.Clock.GetCurrentInstant(), removed.RemovedAt);
         Assert.Equal(
             (LogLevel.Information, "Rule plugin dnd-2024@1.0.0 was deleted, dnd-2024@1.1.0 replaces it."),

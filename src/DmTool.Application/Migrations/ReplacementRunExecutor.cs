@@ -86,7 +86,9 @@ public sealed partial class ReplacementRunExecutor(
         string? name,
         CancellationToken cancellationToken)
     {
-        var effective = (await ContextOfAsync(run, document, cancellationToken)).Only(run.Replacements);
+        var effective = run.IsChosenReplacement
+            ? EntryReplacements.OfPairs(run.Replacements)
+            : (await ContextOfAsync(run, document, cancellationToken)).Only(run.Replacements);
         if (effective.IsEmpty)
         {
             return true;

@@ -76,6 +76,7 @@ public sealed class ContentPackRetirements(
     {
         using var held = await writeLock.AcquireAsync(cancellationToken);
         var pack = await LoadAsync(id, cancellationToken);
+        pack.EnsureCanBeRestored();
         await EnsureReplacementsFitAsync(pack, cancellationToken);
 
         await MarkAsync(pack.Id, retiredAt: null, cancellationToken);

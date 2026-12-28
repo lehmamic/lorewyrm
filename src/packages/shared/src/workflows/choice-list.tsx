@@ -22,6 +22,7 @@ type ChoiceListProps = {
   pluginId: string;
   sheet: CharacterSheetData | null;
   title?: string;
+  shownBelow?: ReadonlySet<string>;
   dispatch: Dispatch<WorkflowDraftAction>;
 };
 

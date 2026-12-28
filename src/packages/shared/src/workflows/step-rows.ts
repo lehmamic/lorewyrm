@@ -1,8 +1,9 @@
-import type { CharacterDraft, ChoiceSelection, FindEntry, WorkflowStep } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, Choice, ChoiceSelection, FindEntry, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import { featureOf } from '../features/chosen-lists';
 import type { OfferedChoice } from '../features/offered-choices';
 import { askedChoices, type ShownChoice, withJoinedLists } from './bonus-choices';
+import type { FixedGrant } from './fixed-owned';
 
 export type StepRow = {
   // The entry of the feature, or the key of a choice without a feature.
@@ -20,6 +21,8 @@ export type StepRows = {
   loose: ShownChoice[];
   startsLoose: boolean;
   entryElsewhere: OfferedChoice[];
+  // Fixed entries that stand below the rows of a step of choices.
+  below: FixedGrant[];
 };
 
 type StepContent = {
@@ -29,6 +32,7 @@ type StepContent = {
   featureIds: readonly string[];
   hasGains?: boolean;
   offered: readonly OfferedChoice[];
+  fixed?: readonly FixedGrant[];
   character: CharacterDraft;
   find: FindEntry;
 };
@@ -37,8 +41,12 @@ function picks(selection: ChoiceSelection | undefined, entryId: string, find: Fi
   return (selection?.entries ?? []).some((id) => (find(id)?.id ?? id) === entryId);
 }
 
+function typesOf(choice: Choice): readonly string[] {
+  return choice.type === 'pick' && !choice.options ? (choice.from?.types ?? []) : [];
+}
+
 export function stepRows(content: StepContent): StepRows {
-  const { step, choices, entryId, featureIds, hasGains, offered, character, find } = content;
+  const { step, choices, entryId, featureIds, hasGains, offered, fixed = [], character, find } = content;
   const canonical = (id: string) => find(id)?.id ?? id;
   const asked = new Set(askedChoices(choices).map(({ key }) => key));
   const known = [...offered, ...askedChoices(choices).map((open) => ({ ...open, step }))];
@@ -73,10 +81,13 @@ export function stepRows(content: StepContent): StepRows {
     }
   }
 
-  const listed = [...new Set(featureIds.map(canonical))];
+  const picked = new Set(askedChoices([...ofFeature.values()].flat()).flatMap(({ choice }) => typesOf(choice)));
+  const below = step.kind === 'choices' ? fixed.filter(({ id, type }) => picked.has(type) && !ofFeature.has(id)) : [];
+  const listedBelow = new Set(below.map(({ id }) => id));
+  const listed = [...new Set(featureIds.map(canonical))].filter((id) => !listedBelow.has(id));
   const rows = [...before, ...listed.map((id) => rowOf(id, ofFeature.get(id) ?? [])), ...after];
   const pending = [...ofFeature.keys()].filter((id) => !listed.includes(id));
-  const below = new Map<StepRow, StepRow>();
+  const placedUnder = new Map<StepRow, StepRow>();
   const pickerOf = (featureId: string) =>
     rows.find((row) =>
       [...row.choices, ...row.elsewhere].some(({ key }) => picks(character.choices[key], featureId, find)),
@@ -86,8 +97,8 @@ export function stepRows(content: StepContent): StepRows {
     const [featureId] = pending.splice(next, 1);
     const picker = pickerOf(featureId!)!;
     const row = rowOf(featureId!, ofFeature.get(featureId!)!);
-    rows.splice(rows.indexOf(below.get(picker) ?? picker) + 1, 0, row);
-    below.set(picker, row);
+    rows.splice(rows.indexOf(placedUnder.get(picker) ?? picker) + 1, 0, row);
+    placedUnder.set(picker, row);
     next = pending.findIndex(pickerOf);
   }
   rows.push(...pending.map((id) => rowOf(id, ofFeature.get(id)!)));
@@ -97,5 +108,6 @@ export function stepRows(content: StepContent): StepRows {
     loose,
     startsLoose: loose.length > 0 && loose[0]!.key === choices[0]?.key,
     entryElsewhere: entryId === null ? [] : elsewhereOf(canonical(entryId)),
+    below,
   };
 }

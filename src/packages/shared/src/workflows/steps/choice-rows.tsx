@@ -31,6 +31,7 @@ type ChoiceRowProps = {
   origin: ShownOrigin | null;
   // What a closed row says is still missing.
   missing: string;
+  shownBelow?: ReadonlySet<string>;
   context: StepProps;
 };
 
@@ -42,7 +43,7 @@ function useChosenText({ pack, state: { character } }: StepProps) {
     partsText(selectionParts(choice, key, { character, pack, find, localize, measures }));
 }
 
-function ChoiceRow({ row, openCount, chosen, origin, missing, context }: ChoiceRowProps) {
+function ChoiceRow({ row, openCount, chosen, origin, missing, shownBelow, context }: ChoiceRowProps) {
   const { pack, pluginId, sheet, state, options, issues, dispatch, openStep } = context;
   const { t } = useLingui();
   const localize = useLocalize();
@@ -115,6 +116,7 @@ function ChoiceRow({ row, openCount, chosen, origin, missing, context }: ChoiceR
             sheet={sheet}
             dispatch={dispatch}
             title={name}
+            shownBelow={shownBelow}
           />
           <StepLinks choices={row.elsewhere} openStep={openStep} />
         </RowBody>
@@ -123,9 +125,9 @@ function ChoiceRow({ row, openCount, chosen, origin, missing, context }: ChoiceR
   );
 }
 
-type ChoiceRowsProps = StepProps & { rows: readonly StepRow[] };
+type ChoiceRowsProps = StepProps & { rows: readonly StepRow[]; shownBelow?: ReadonlySet<string> };
 
-export function ChoiceRows({ rows, ...context }: ChoiceRowsProps) {
+export function ChoiceRows({ rows, shownBelow, ...context }: ChoiceRowsProps) {
   const { pack, openIssues, options, step, state } = context;
   const { t } = useLingui();
   const find = useFindEntry(pack);
@@ -166,7 +168,7 @@ export function ChoiceRows({ rows, ...context }: ChoiceRowsProps) {
   }
   return (
     <>
-      {options.gains?.length ? (
+      {listed.some(({ featureId }) => options.gains?.some((id) => (find(id)?.id ?? id) === featureId)) ? (
         <Heading level={3} size={HeadingSize.Small}>
           {t`What you gain`}
         </Heading>
@@ -186,6 +188,7 @@ export function ChoiceRows({ rows, ...context }: ChoiceRowsProps) {
             chosen={askedChoices(row.choices).map(chosenText).filter(Boolean).join(', ')}
             origin={step.kind === 'choices' && row.featureId ? originOf(row.featureId) : null}
             missing={missingOf(row)}
+            shownBelow={shownBelow}
             context={context}
           />
         ))}

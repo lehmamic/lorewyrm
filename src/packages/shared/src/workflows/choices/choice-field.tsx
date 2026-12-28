@@ -43,6 +43,7 @@ export type ChoiceFieldProps = {
   newPicks?: ChoiceProps<'pick'>['newPicks'];
   memberKeys?: ChoiceProps<'pick'>['memberKeys'];
   startsOpen?: boolean;
+  shownBelow?: ChoiceProps<'pick'>['shownBelow'];
   bonuses?: ChoiceProps<'pick'>['bonuses'];
   // The title above the field, what it already says is not shown twice.
   title?: string;
@@ -114,7 +115,11 @@ export function ChoiceField({
       )}
       {error && <ChoiceError id={errorId}>{error}</ChoiceError>}
       {choice.type !== 'pick' && choice.type !== 'table' && (
-        <OwnedList owned={owned} pack={props.pack} sheet={props.sheet} />
+        <OwnedList
+          owned={owned.filter(({ id }) => !props.shownBelow?.has(id))}
+          pack={props.pack}
+          sheet={props.sheet}
+        />
       )}
       <SuggestionButtons
         items={[

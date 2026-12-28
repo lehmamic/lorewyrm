@@ -20,7 +20,7 @@ import type { ChoiceProps } from './choice-props';
 import { fixedOptionText } from './fixed-option-text';
 
 export function TableChoice(props: ChoiceProps<'table'>) {
-  const { choice, choiceKey, selection, state, owned, pack, sheet, startsOpen, dispatch } = props;
+  const { choice, choiceKey, selection, state, owned, shownBelow, pack, sheet, startsOpen, dispatch } = props;
   const { t } = useLingui();
   const localize = useLocalize();
   const find = useFindEntry(pack);
@@ -100,7 +100,11 @@ export function TableChoice(props: ChoiceProps<'table'>) {
         </Button>
         <ChoiceHint role="status">{statusText()}</ChoiceHint>
       </ChoiceActions>
-      <OwnedList owned={owned.filter(({ id }) => !listed.some((o) => o.id === id))} pack={pack} sheet={sheet} />
+      <OwnedList
+        owned={owned.filter(({ id }) => !shownBelow?.has(id) && !listed.some((o) => o.id === id))}
+        pack={pack}
+        sheet={sheet}
+      />
       {choice.allowPick && (
         <>
           <ChoiceHint>{t`Or pick a result`}</ChoiceHint>

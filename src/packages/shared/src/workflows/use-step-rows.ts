@@ -1,11 +1,21 @@
-import { type CharacterDraft, type FindEntry, type OpenChoice, traceEntries } from '@lorewyrm/plugin-api';
+import {
+  type CharacterDraft,
+  characterEntryIds,
+  type FindEntry,
+  type OpenChoice,
+  traceEntries,
+} from '@lorewyrm/plugin-api';
+
+import { useFindAddition } from '../characters/additions-context';
 
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../rule-engine/use-find-entry';
+import { useLocalize } from '../rule-engine/use-localize';
 import { useOptionDescriptions } from '../rule-engine/use-option-descriptions';
 import { withBonuses } from './bonus-choices';
 import { hasScoreCards } from './choices/score-cards';
+import { fixedGrants } from './fixed-owned';
 import { type StepRows, stepRows } from './step-rows';
 import type { StepProps } from './steps/step-props';
 
@@ -31,9 +41,12 @@ export function useStepRows(props: StepProps, choices: readonly OpenChoice[], en
   const brought =
     entryId === null || !isOpen ? [] : (described(entryId)?.features ?? groupedFrom(entryId, props, character, find));
   const featureIds = [...(options.gains ?? []), ...brought];
-  useLoadRuleEntries(featureIds);
+  const localize = useLocalize();
+  const findAddition = useFindAddition();
+  useLoadRuleEntries([...featureIds, ...characterEntryIds(character, find).filter((id) => id.includes(':'))]);
+  const fixed = fixedGrants(character, { find, localize, additionOriginOf: (id) => findAddition(id)?.origin });
 
   const shown = withBonuses(choices, (targets) => hasScoreCards(pack, targets));
   const hasGains = (options.gains?.length ?? 0) > 0;
-  return stepRows({ step, choices: shown, entryId, featureIds, hasGains, offered, character, find });
+  return stepRows({ step, choices: shown, entryId, featureIds, hasGains, offered, fixed, character, find });
 }

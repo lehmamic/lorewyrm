@@ -5,6 +5,7 @@ import { Text } from '@lorewyrm/design-system';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { ChoiceList } from '../choice-list';
 import { MissingBonusNotice } from '../missing-bonus-notice';
+import { OwnedList } from '../owned-list';
 import { choicesOfStep } from '../use-step-options';
 import { useStepRows } from '../use-step-rows';
 import { ChoiceRows } from './choice-rows';
@@ -15,7 +16,8 @@ export function ChoicesStep(props: StepProps) {
   const { t } = useLingui();
   const find = useFindEntry(pack);
   const choices = choicesOfStep(workflow, step, options, state.character, find);
-  const { rows, loose, startsLoose: isLooseFirst } = useStepRows(props, choices, null);
+  const { rows, loose, below, startsLoose: isLooseFirst } = useStepRows(props, choices, null);
+  const shownBelow = new Set(below.map(({ id }) => id));
 
   if (choices.length === 0 && rows.length === 0) {
     return <Text>{t`There is nothing to choose here.`}</Text>;
@@ -30,6 +32,7 @@ export function ChoicesStep(props: StepProps) {
       pack={pack}
       pluginId={pluginId}
       sheet={sheet}
+      shownBelow={shownBelow}
       dispatch={dispatch}
     />
   );
@@ -46,8 +49,9 @@ export function ChoicesStep(props: StepProps) {
         openStep={openStep}
       />
       {startsLoose && looseList}
-      <ChoiceRows {...props} rows={rows} />
+      <ChoiceRows {...props} rows={rows} shownBelow={shownBelow} />
       {!startsLoose && looseList}
+      <OwnedList owned={below} pack={pack} sheet={sheet} title={t`You also get`} />
     </>
   );
 }

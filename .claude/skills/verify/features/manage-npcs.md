@@ -231,6 +231,44 @@ text region ="Character sheet" /3\s*\/\s*7/
 shot npc-after-fight
 ```
 
+- **Other picks change a running fight,** and an ended fight keeps the values it ended with, whatever happens to the NPC afterwards.
+
+```steps gm
+click in region ="Knack" radio /Quick paws/
+text region ="Character sheet" /1\s*\/\s*5/
+settle
+goto /campaigns/<roots>/sessions
+click link /^Session 1/
+click link "Run session"
+click tab "Encounter"
+text list "Fighters of Mother Moss" /1\s*\/\s*5/
+goto /campaigns/<roots>/npcs
+click link /^Mother Moss/
+click in region ="Knack" radio /Stout heart/
+text region ="Character sheet" /3\s*\/\s*7/
+settle
+goto /campaigns/<roots>/sessions
+click link /^Session 1/
+click link "Run session"
+click tab "Encounter"
+text list "Fighters of Mother Moss" /3\s*\/\s*7/
+click button "End fight"
+see text "Choose who fights, then roll initiative."
+click button ="Encounter"
+click option "Encounter 1"
+see heading "This fight has ended"
+goto /campaigns/<roots>/npcs
+click link /^Mother Moss/
+click button "Reset hit points and conditions"
+text region ="Character sheet" /7\s*\/\s*7/
+settle
+graphql { node(id: "<roots>") { ... on Campaign { sessions { run { fights { endedAt fighters { name damage maximumHitPoints statblockMaximumHitPoints } } } } } } }
+answer /"name": "Mother Moss",\s*"damage": 4,\s*"maximumHitPoints": 7,\s*"statblockMaximumHitPoints": 7/
+click button ="Undo"
+text region ="Character sheet" /3\s*\/\s*7/
+settle
+```
+
 - **Another stat block drops the choices,** so it asks first. `Undo` brings them back.
 
 ```steps gm

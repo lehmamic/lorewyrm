@@ -20,6 +20,7 @@ using DmTool.Application.Encounters.Queries.ListCampaignEncounters;
 using DmTool.Application.Encounters.Queries.RateEncounters;
 using DmTool.Application.Exceptions;
 using DmTool.Application.Statblocks;
+using DmTool.Domain;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
@@ -184,6 +185,31 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
 
         var reordered = await FillAsync(id, [.. filled.Combatants.Reverse().Select(Again)]);
         Assert.Equal(filled.Combatants.Reverse().Select(row => row.Id), reordered.Combatants.Select(row => row.Id));
+    }
+
+    [Fact]
+    public async Task SaysHowManyCarryALootItemAndKeepsItWhenNothingIsSent()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        LootItemData Gold(int? carriers) => new(Text: "Gold", Carriers: carriers);
+
+        var filled = await FillAsync(id, Entry(quantity: 4) with { Loot = [Gold(2), Gold(null), Gold(3)] });
+        Assert.Equal([2, null, 3], filled.Combatants[0].Loot.Select(item => item.Carriers));
+
+        // What an older Studio or an agent sends: no carriers, another order of the other items.
+        var kept = await FillAsync(id, Again(filled.Combatants[0]) with
+        {
+            Loot = [new LootItemData(EntryId: CaveToad), Gold(null), Gold(null), Gold(null), Gold(null)],
+        });
+        Assert.Equal([null, 2, null, 3, null], kept.Combatants[0].Loot.Select(item => item.Carriers));
+
+        var each = await FillAsync(id, Again(kept.Combatants[0]) with { Loot = [Gold(0), Gold(5)] });
+        Assert.Equal([null, 5], each.Combatants[0].Loot.Select(item => item.Carriers));
+
+        var copy = await FillAsync(id, Again(each.Combatants[0]) with { Id = null, Loot = [Gold(null), Gold(null)] });
+        Assert.All(copy.Combatants[0].Loot, item => Assert.Null(item.Carriers));
+        await Assert.ThrowsAsync<DomainException>(() => FillAsync(id, Entry() with { Loot = [Gold(51)] }));
+        await Assert.ThrowsAsync<DomainException>(() => FillAsync(id, Entry() with { Loot = [Gold(-1)] }));
     }
 
     [Fact]

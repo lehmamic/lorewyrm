@@ -8,6 +8,8 @@ using DmTool.Domain.Sessions;
 using DmTool.Domain.Statblocks;
 using DmTool.Infrastructure.Persistence.Encounters;
 using DmTool.Testing;
+using MongoDB.Bson;
+using MongoDB.Driver;
 using NodaTime;
 
 namespace DmTool.IntegrationTests.Persistence;
@@ -45,6 +47,39 @@ public sealed class MongoEncounterRepositoryTests(MongoFixture mongo) : IClassFi
             encounter.Combatants.Select(row => (row.Id, row.Name, row.Source, row.Side, row.Quantity)),
             loaded.Combatants.Select(row => (row.Id, row.Name, row.Source, row.Side, row.Quantity)));
         Assert.Equal(encounter.Combatants.SelectMany(row => row.Loot), loaded.Combatants.SelectMany(row => row.Loot));
+    }
+
+    [Fact]
+    public async Task StoresCarriersOfLootAndReadsLootStoredWithoutThem()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoEncounterRepository(database);
+        var encounter = Encounter.Create(CampaignId.New(), "Ambush", [], null, Now);
+        encounter.ChangeCombatants(
+            [
+                new Combatant(
+                    CombatantId.New(), "Guard", CombatantSource.OfStatblock(StatblockId.New()), CombatantSide.Enemy, 3,
+                    [new CombatantLoot(LootItem.OfText("Gold"), 2), new CombatantLoot(LootItem.OfText("Rope"))]),
+            ],
+            Now);
+        await repository.AddAsync(encounter, Token);
+
+        var loaded = (await repository.FindByIdAsync(encounter.Id, Token))!;
+        Assert.Equal(encounter.Combatants[0].Loot, loaded.Combatants[0].Loot);
+
+        var encounters = database.GetCollection<BsonDocument>(EncounterDocument.CollectionName);
+        var stored = await encounters.Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(Token);
+        var loot = stored["combatants"][0]["loot"].AsBsonArray;
+        Assert.True(loot[0].AsBsonDocument.Contains("carriers"));
+        foreach (var item in loot)
+        {
+            item.AsBsonDocument.Remove("carriers");
+        }
+
+        await encounters.ReplaceOneAsync(Builders<BsonDocument>.Filter.Empty, stored, cancellationToken: Token);
+
+        var old = (await repository.FindByIdAsync(encounter.Id, Token))!.Combatants[0].Loot;
+        Assert.Equal([("Gold", (int?)null), ("Rope", null)], old.Select(item => (item.Item.Text!, item.Carriers)));
     }
 
     [Fact]
@@ -94,7 +129,7 @@ public sealed class MongoEncounterRepositoryTests(MongoFixture mongo) : IClassFi
     }
 
     private static Combatant Row(CombatantSource source, int quantity, params LootItem[] loot) =>
-        new(CombatantId.New(), "Guard", source, CombatantSide.Enemy, quantity, loot);
+        new(CombatantId.New(), "Guard", source, CombatantSide.Enemy, quantity, [.. loot.Select(item => new CombatantLoot(item))]);
 
     private async Task<MongoEncounterRepository> CreateAsync()
     {

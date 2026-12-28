@@ -3,7 +3,7 @@ import type { CharacterPlay, DerivedStats, Inventory, InventoryItem, ItemState }
 import { groupKeyOf, inOrder, keptOrder, movedOrder, refOf, withFormerPlaces } from './inventory-order';
 import { stateObstacle, statePlaces, statesOn } from './item-states';
 import { inversePatch, mergePatch, type PatchOf, type PlayPatch } from './merge-patch';
-import { inventoryOf, type SheetContent, type ShownItem } from './sheet-content';
+import { inventoryOf, type ItemsContent, type ShownItem } from './sheet-content';
 
 const sharedFromCopies = 5;
 export const maxQuantity = 1_000_000;
@@ -372,15 +372,15 @@ export function setQuantity(
   return changesOf({ group, wanted, taken: idsOf(items), keepsMarks: isLocked });
 }
 
-export function addEntry(items: readonly ShownItem[], entryId: string): InventoryChanges {
+export function addEntry(items: readonly ShownItem[], entryId: string, quantity = 1): InventoryChanges {
   const owned = items.findLast(({ item }) => 'entry' in item && item.entry === entryId && !item.note);
-  return owned && owned.quantity < maxQuantity
-    ? { [owned.id]: { quantity: owned.quantity + 1 } }
-    : { [freeId(idPrefix(entryId), idsOf(items))]: { entry: entryId, quantity: 1 } };
+  return owned && owned.quantity + quantity <= maxQuantity
+    ? { [owned.id]: { quantity: owned.quantity + quantity } }
+    : { [freeId(idPrefix(entryId), idsOf(items))]: { entry: entryId, quantity } };
 }
 
-export function addOwnItem(items: readonly ShownItem[], name: string): InventoryChanges {
-  return { [freeId('own', idsOf(items))]: { name: name.trim(), quantity: 1 } };
+export function addOwnItem(items: readonly ShownItem[], name: string, quantity = 1): InventoryChanges {
+  return { [freeId('own', idsOf(items))]: { name: name.trim(), quantity } };
 }
 
 export function changesEquipment(changes: InventoryChanges): boolean {
@@ -395,7 +395,7 @@ function withoutDerived(item: InventoryItem): InventoryItem {
   return kept as InventoryItem;
 }
 
-export type InventoryContent = { character: SheetContent['character']; data: Pick<SheetContent['data'], 'stats'> };
+export type InventoryContent = Pick<ItemsContent, 'character' | 'data'>;
 
 type RemovedCopies = { template: InventoryItem; quantity: number; isEquipped: boolean; states: readonly string[] };
 

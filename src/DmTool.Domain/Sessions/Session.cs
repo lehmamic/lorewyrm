@@ -297,6 +297,9 @@ public sealed class Session : Entity<SessionId>, IReferencesEntries
     public void ReopenFight(EncounterId encounterId, Instant now) =>
         ChangeRun(run => run.WithChangedFight(encounterId, fight => fight.Reopen()), now);
 
+    public void MarkLoot(EncounterId encounterId, IReadOnlyList<LootMark> marks, Instant now) =>
+        ChangeRun(run => run.WithChangedFight(encounterId, fight => fight.MarkLoot(marks)), now);
+
     public void AddNpc(ArticleId sceneId, ArticleId npcId, Instant now) =>
         ChangeRun(run => run.WithNpc(new SessionNpc(sceneId, npcId)), now);
 

@@ -1,13 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
 import { VenetianMask } from 'lucide-react';
 import { useId } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link } from 'react-router';
 
 import { Heading, HeadingSize, Text, TextColor } from '@lorewyrm/design-system';
 
 import { NpcLinkItem, NpcLinkList } from '../npcs/npc.styled';
 import { NpcBoundary } from '../npcs/npc-boundary';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { campaignNpcsPath } from '../routing/app-path';
 import type { statblockUsageQuery } from './__generated__/statblockUsageQuery.graphql';
 import { StatblockNotes } from './statblock-card.styled';
@@ -16,7 +17,7 @@ export type StatblockUsageProps = { campaignId: string; statblockId: string };
 
 function UsedBy({ campaignId, statblockId }: StatblockUsageProps) {
   const { t } = useLingui();
-  const { statblock } = useLazyLoadQuery<statblockUsageQuery>(
+  const { statblock } = useRevisitedQuery<statblockUsageQuery>(
     graphql`
       query statblockUsageQuery($id: ID!) {
         statblock(id: $id) {
@@ -28,7 +29,6 @@ function UsedBy({ campaignId, statblockId }: StatblockUsageProps) {
       }
     `,
     { id: statblockId },
-    { fetchPolicy: 'store-and-network' },
   );
   const npcs = statblock?.npcs ?? [];
 

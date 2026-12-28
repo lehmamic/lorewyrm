@@ -1,8 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { useParams } from 'react-router';
 
 import { WorldMembers } from '../../members/world-members';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { AppPath } from '../../routing/app-path';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { Page } from '../page';
@@ -11,7 +12,7 @@ import type { worldMembersPageQuery } from './__generated__/worldMembersPageQuer
 
 function WorldMembersContent({ worldId }: { worldId: string }) {
   const { t } = useLingui();
-  const data = useLazyLoadQuery<worldMembersPageQuery>(
+  const data = useRevisitedQuery<worldMembersPageQuery>(
     graphql`
       query worldMembersPageQuery($id: ID!) {
         world(id: $id) {
@@ -23,7 +24,6 @@ function WorldMembersContent({ worldId }: { worldId: string }) {
       }
     `,
     { id: worldId },
-    { fetchPolicy: 'store-and-network' },
   );
 
   if (!data.world) {

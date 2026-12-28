@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Plus, UserRound } from 'lucide-react';
 import { useState } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 import { Button, ButtonVariant, EmptyState, Heading } from '@lorewyrm/design-system';
 
@@ -9,6 +9,7 @@ import { CharacterCard } from '../../characters/character-card';
 import { isFormerCharacter } from '../../characters/character-status';
 import { NewCharacterDialog } from '../../characters/new-character-dialog';
 import { useCharacterActions } from '../../characters/use-character-actions';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { newCharacterParameter } from '../../routing/app-path';
 import { useUrlAction } from '../../routing/url-state';
 import { CardGrid, Page, PageSection } from '../page';
@@ -20,7 +21,7 @@ function MyCharacters() {
   const [fetchKey, setFetchKey] = useState(0);
   const [isCreating, setIsCreating] = useUrlAction(newCharacterParameter);
   const actions = useCharacterActions({ onChanged: () => setFetchKey((key) => key + 1) });
-  const data = useLazyLoadQuery<myCharactersPageQuery>(
+  const data = useRevisitedQuery<myCharactersPageQuery>(
     graphql`
       query myCharactersPageQuery {
         myCharacters {
@@ -31,7 +32,7 @@ function MyCharacters() {
       }
     `,
     {},
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchKey },
   );
   const characters = data.myCharacters.filter((character) => !actions.deletedIds.includes(character.id));
   const sections = [

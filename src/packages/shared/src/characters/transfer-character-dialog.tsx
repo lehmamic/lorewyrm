@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import type { transferCharacterDialogQuery } from './__generated__/transferCharacterDialogQuery.graphql';
 import { ChoiceDialog, ChoiceFields } from './choice-dialog';
 
@@ -21,7 +22,7 @@ type TransferCharacterDialogProps = {
 
 function CampaignChoice({ character, isProcessing, onTransfer, onClose }: TransferCharacterDialogProps) {
   const { t } = useLingui();
-  const data = useLazyLoadQuery<transferCharacterDialogQuery>(
+  const data = useRevisitedQuery<transferCharacterDialogQuery>(
     graphql`
       query transferCharacterDialogQuery {
         myCampaigns {
@@ -40,7 +41,6 @@ function CampaignChoice({ character, isProcessing, onTransfer, onClose }: Transf
       }
     `,
     {},
-    { fetchPolicy: 'store-and-network' },
   );
   const { ownerId, viewerIsOwner } = character;
   const campaigns = data.myCampaigns.filter(

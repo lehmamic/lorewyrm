@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
-import { fetchQuery, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
+import { fetchQuery, useRelayEnvironment } from 'react-relay';
 import type { GraphQLTaggedNode, OperationType, VariablesOf } from 'relay-runtime';
+
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 
 export const pollingInterval = 3000;
 
@@ -10,7 +12,7 @@ export function usePollingQuery<TQuery extends OperationType>(
   isActive: (data: TQuery['response']) => boolean,
 ): TQuery['response'] {
   const environment = useRelayEnvironment();
-  const data = useLazyLoadQuery<TQuery>(query, variables, { fetchPolicy: 'store-and-network' });
+  const data = useRevisitedQuery<TQuery>(query, variables);
   const isPolling = isActive(data);
   const request = JSON.stringify(variables);
 

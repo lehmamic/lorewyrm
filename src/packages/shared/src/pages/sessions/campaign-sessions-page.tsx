@@ -2,7 +2,7 @@ import { LocalDateTime } from '@js-joda/core';
 import { useLingui } from '@lingui/react/macro';
 import { CalendarDays, Plus } from 'lucide-react';
 import { startTransition, useCallback, useEffect, useMemo, useState } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import {
@@ -22,6 +22,7 @@ import { ArticleCategory } from '../../articles/article-category';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { usePlayedFilter } from '../../played/use-played-filter';
 import { parseLocalDateTime, serializeLocalDateTime } from '../../relay/scalars';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { AppPath, campaignPath, campaignSessionsPath } from '../../routing/app-path';
 import { currentMinute } from '../../sessions/current-minute';
 import { groupSessions } from '../../sessions/group-sessions';
@@ -50,7 +51,7 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
   const { search } = usePlayedFilter();
   const creation = useCreateSession(campaignId, search);
   const [fetchKey, setFetchKey] = useState(0);
-  const data = useLazyLoadQuery<campaignSessionsPageQuery>(
+  const data = useRevisitedQuery<campaignSessionsPageQuery>(
     graphql`
       query campaignSessionsPageQuery($id: ID!, $after: LocalDateTime!) {
         campaign(id: $id) {
@@ -85,7 +86,7 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
       }
     `,
     { id: campaignId, after: serializeLocalDateTime(now) },
-    { fetchPolicy: 'store-and-network', fetchKey: `${fetchKey}:${visitKey}` },
+    { fetchKey: `${fetchKey}:${visitKey}` },
   );
   const { campaign } = data;
   const freeDates = useMemo(() => campaign?.freeSessionDates.map(parseLocalDateTime) ?? [], [campaign]);

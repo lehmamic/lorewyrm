@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 import { AvatarSize } from '@lorewyrm/design-system';
 
@@ -12,6 +12,7 @@ import { CharacterLinkIndex } from '../links/character-link-index';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import { PeekFrame, PeekNotFound } from '../links/peek-frame';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { characterPath } from '../routing/app-path';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
@@ -34,7 +35,7 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
   const { locale } = useLocale();
   const { characterName } = useCharacterLabels();
   const [tab, setTab] = useState<string | null>(null);
-  const { campaign, character } = useLazyLoadQuery<characterPeekQuery>(
+  const { campaign, character } = useRevisitedQuery<characterPeekQuery>(
     graphql`
       query characterPeekQuery($campaignId: ID!, $characterId: ID!, $inCampaign: Boolean!, $locale: String!) {
         campaign(id: $campaignId) @include(if: $inCampaign) {
@@ -79,7 +80,6 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
       }
     `,
     { campaignId: campaignId ?? '', characterId: id, inCampaign: campaignId !== null, locale },
-    { fetchPolicy: 'store-and-network' },
   );
   const characterCampaignId = character?.currentCampaign?.viewerCanOpen ? character.currentCampaign.campaignId : null;
   const state = character?.state ?? character?.draft?.state;

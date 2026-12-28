@@ -8,7 +8,7 @@ import type { useRevisitedQueryTestQuery } from './__generated__/useRevisitedQue
 import { createRelayEnvironment, type FetchGraphQL } from './create-relay-environment';
 import { useRevisitedQuery } from './use-revisited-query';
 
-function Name() {
+function Name({ fetchKey }: { fetchKey?: string }) {
   const { ruleSystems } = useRevisitedQuery<useRevisitedQueryTestQuery>(
     graphql`
       query useRevisitedQueryTestQuery {
@@ -19,6 +19,7 @@ function Name() {
       }
     `,
     {},
+    { fetchKey },
   );
   return <p>{ruleSystems.map(({ name }) => name).join()}</p>;
 }
@@ -48,9 +49,9 @@ function setUp(reactStrictMode: boolean) {
       }),
   );
   const environment = createRelayEnvironment(fetchGraphQL);
-  const view = (isOpen: boolean) => (
+  const view = (isOpen: boolean, fetchKey?: string) => (
     <RelayEnvironmentProvider environment={environment}>
-      <Suspense fallback="Loading">{isOpen && <Name />}</Suspense>
+      <Suspense fallback="Loading">{isOpen && <Name fetchKey={fetchKey} />}</Suspense>
     </RelayEnvironmentProvider>
   );
   const { rerender } = render(view(true), { reactStrictMode });
@@ -59,7 +60,7 @@ function setUp(reactStrictMode: boolean) {
     environment,
     fetchGraphQL,
     answer: () => act(async () => answers.forEach((resolve) => resolve())),
-    show: (isOpen: boolean) => act(async () => rerender(view(isOpen))),
+    show: (isOpen: boolean, fetchKey?: string) => act(async () => rerender(view(isOpen, fetchKey))),
   };
 }
 
@@ -107,5 +108,28 @@ describe.each([
     await answer();
 
     expect(screen.getByText(/^v\d$/)).toBeVisible();
+  });
+
+  it('asks again for another fetch key, also when it changes back before the answer', async () => {
+    const { fetchGraphQL, show, answer } = setUp(isStrict);
+    await answer();
+    // Why: strict mode mounts twice, and the second mount asks again.
+    await answer();
+
+    for (const fetchKey of ['a', 'b', 'a', 'b']) {
+      const before = fetchGraphQL.mock.calls.length;
+      await show(true, fetchKey);
+      expect(screen.getByText(`v${before}`)).toBeVisible();
+      expect(fetchGraphQL).toHaveBeenCalledTimes(before + 1);
+      await answer();
+      expect(screen.getByText(`v${before + 1}`)).toBeVisible();
+    }
+
+    await show(true, 'c');
+    await show(true, 'd');
+    await answer();
+    const before = fetchGraphQL.mock.calls.length;
+    await show(true, 'c');
+    expect(fetchGraphQL).toHaveBeenCalledTimes(before + 1);
   });
 });

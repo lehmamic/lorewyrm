@@ -1,10 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import { useCallback, useMemo, useState } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
 import type { ArticlePathOf } from '../../articles/article-links';
 import { ArticleScopeKind } from '../../articles/article-scope';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { AppPath, worldPath, worldWikiPath } from '../../routing/app-path';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { PageQueryBoundary } from '../page-query-boundary';
@@ -14,7 +15,7 @@ import { ArticlesWorkspace } from './articles-workspace';
 function WorldWiki({ worldId, articleId }: { worldId: string; articleId: string | null }) {
   const { t } = useLingui();
   const [fetchKey, setFetchKey] = useState(0);
-  const data = useLazyLoadQuery<worldWikiPageQuery>(
+  const data = useRevisitedQuery<worldWikiPageQuery>(
     graphql`
       query worldWikiPageQuery($id: ID!) {
         world(id: $id) {
@@ -28,7 +29,7 @@ function WorldWiki({ worldId, articleId }: { worldId: string; articleId: string 
       }
     `,
     { id: worldId },
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchKey },
   );
   const refresh = useCallback(() => setFetchKey((key) => key + 1), []);
   const scope = useMemo(() => ({ kind: ArticleScopeKind.World, id: worldId }), [worldId]);

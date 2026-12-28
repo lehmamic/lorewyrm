@@ -1,7 +1,8 @@
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 import { useLocale } from '../i18n/locale-provider';
 import { PeekFrame, PeekNotFound } from '../links/peek-frame';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { campaignStatblocksPath } from '../routing/app-path';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
@@ -12,7 +13,7 @@ import { StatblockReading } from './statblock-reading';
 
 export function StatblockPeek({ id, campaignId }: { id: string; campaignId: string | null }) {
   const { locale } = useLocale();
-  const { campaign, statblock } = useLazyLoadQuery<statblockPeekQuery>(
+  const { campaign, statblock } = useRevisitedQuery<statblockPeekQuery>(
     graphql`
       query statblockPeekQuery($campaignId: ID!, $id: ID!, $locale: String!) {
         campaign(id: $campaignId) {
@@ -37,7 +38,6 @@ export function StatblockPeek({ id, campaignId }: { id: string; campaignId: stri
       }
     `,
     { campaignId: campaignId ?? '', id, locale },
-    { fetchPolicy: 'store-and-network' },
   );
 
   if (!statblock) {

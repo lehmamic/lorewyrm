@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Trash2 } from 'lucide-react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { useNavigate, useParams } from 'react-router';
 
 import {
@@ -22,6 +22,7 @@ import { AppearanceFields } from '../../appearance/appearance-fields';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { useUndoToast } from '../../feedback/use-undo-toast';
 import { MarkdownInput } from '../../markdown/markdown-input';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { AppPath, worldPath } from '../../routing/app-path';
 import { useChangeWorldAppearanceMutation } from '../../worlds/use-change-world-appearance-mutation';
 import { useDeleteWorldMutation } from '../../worlds/use-delete-world-mutation';
@@ -178,7 +179,7 @@ function DangerSection({ world }: { world: WorldData }) {
 
 function WorldSettings({ worldId }: { worldId: string }) {
   const { t } = useLingui();
-  const data = useLazyLoadQuery<worldSettingsPageQuery>(
+  const data = useRevisitedQuery<worldSettingsPageQuery>(
     graphql`
       query worldSettingsPageQuery($id: ID!) {
         world(id: $id) {
@@ -200,7 +201,6 @@ function WorldSettings({ worldId }: { worldId: string }) {
       }
     `,
     { id: worldId },
-    { fetchPolicy: 'store-and-network' },
   );
 
   if (!data.world || !data.world.viewerCanEdit) {

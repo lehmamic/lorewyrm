@@ -1,12 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
 import { Lock, Skull } from 'lucide-react';
 import { useCallback, useState } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
 import { ContentArea, EmptyState } from '@lorewyrm/design-system';
 
 import { useLocale } from '../../i18n/locale-provider';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { AppPath, campaignPath } from '../../routing/app-path';
 import { RuleEntriesProvider } from '../../rule-engine/rule-entries/rule-entries-provider';
 import { RulesBoundary } from '../../rule-engine/rules-boundary';
@@ -19,7 +20,7 @@ function CampaignStatblocks({ campaignId, statblockId }: { campaignId: string; s
   const { t } = useLingui();
   const { locale } = useLocale();
   const [fetchKey, setFetchKey] = useState(0);
-  const { campaign } = useLazyLoadQuery<campaignStatblocksPageQuery>(
+  const { campaign } = useRevisitedQuery<campaignStatblocksPageQuery>(
     graphql`
       query campaignStatblocksPageQuery($id: ID!, $locale: String!) {
         campaign(id: $id) {
@@ -34,7 +35,7 @@ function CampaignStatblocks({ campaignId, statblockId }: { campaignId: string; s
       }
     `,
     { id: campaignId, locale },
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchKey },
   );
   const refresh = useCallback(() => setFetchKey((key) => key + 1), []);
 

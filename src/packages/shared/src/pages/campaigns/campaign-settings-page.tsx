@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Trash2 } from 'lucide-react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { useNavigate, useParams } from 'react-router';
 
 import {
@@ -36,6 +36,7 @@ import { useUpdateCampaignBasicsMutation } from '../../campaigns/use-update-camp
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { useUndoToast } from '../../feedback/use-undo-toast';
 import { useRefreshLinks } from '../../links/link-index-context';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { AppPath, campaignPath } from '../../routing/app-path';
 import { WorldDraftKind } from '../../worlds/world-draft';
 import { ResourceNotFound } from '../not-found/resource-not-found';
@@ -242,7 +243,7 @@ function DangerSection({ campaign }: { campaign: CampaignData }) {
 
 function CampaignSettings({ campaignId }: { campaignId: string }) {
   const { t } = useLingui();
-  const data = useLazyLoadQuery<campaignSettingsPageQuery>(
+  const data = useRevisitedQuery<campaignSettingsPageQuery>(
     graphql`
       query campaignSettingsPageQuery($id: ID!) {
         campaign(id: $id) {
@@ -294,7 +295,6 @@ function CampaignSettings({ campaignId }: { campaignId: string }) {
       }
     `,
     { id: campaignId },
-    { fetchPolicy: 'store-and-network' },
   );
 
   if (!data.campaign || !data.campaign.viewerCanEdit) {

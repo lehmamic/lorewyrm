@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode, useCallback, useMemo } from 'react';
-import { fetchQuery, graphql, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
+import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 
 import { Spinner, Text } from '@lorewyrm/design-system';
 import { offeredPicks, type PluginPack, type StatblockData, type StatblockPicks } from '@lorewyrm/plugin-api';
@@ -10,6 +10,7 @@ import { CompendiumEntryView } from '../compendium/compendium-entry-view';
 import { EntryCard } from '../compendium/entry-card.styled';
 import { useLocale } from '../i18n/locale-provider';
 import { useQueuedValue } from '../relay/use-queued-value';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import { RulesLoadError } from '../rule-engine/rules-load-error';
@@ -136,7 +137,7 @@ type NpcEntryStatblockProps = {
 
 export function NpcEntryStatblock({ campaignId, articleId, entryId, picks }: NpcEntryStatblockProps) {
   const { locale } = useLocale();
-  const { compendiumEntriesByIds, campaign } = useLazyLoadQuery<npcEntryStatblockQuery>(
+  const { compendiumEntriesByIds, campaign } = useRevisitedQuery<npcEntryStatblockQuery>(
     graphql`
       query npcEntryStatblockQuery($ids: [String!]!, $campaignId: ID!, $locale: String!) {
         compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, locale: $locale) {
@@ -152,7 +153,6 @@ export function NpcEntryStatblock({ campaignId, articleId, entryId, picks }: Npc
       }
     `,
     { ids: [entryId], campaignId, locale },
-    { fetchPolicy: 'store-and-network' },
   );
   const entry = compendiumEntriesByIds[0];
 

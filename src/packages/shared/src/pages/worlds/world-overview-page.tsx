@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { BookOpen, Plus, Settings, Swords } from 'lucide-react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
 import {
@@ -20,6 +20,7 @@ import { toCoverColor } from '../../appearance/appearance-color';
 import { CampaignCard } from '../../campaigns/campaign-card';
 import { useCoverUrl } from '../../images/image-url-context';
 import { MarkdownText } from '../../markdown/markdown-text';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { AppPath, newCampaignPath, worldSettingsPath, worldWikiPath } from '../../routing/app-path';
 import { WorldDraftKind } from '../../worlds/world-draft';
 import { ResourceNotFound } from '../not-found/resource-not-found';
@@ -30,7 +31,7 @@ import { BannerMeta, BannerTitle, OverviewActions } from './world-overview-page.
 
 function WorldOverview({ worldId }: { worldId: string }) {
   const { t } = useLingui();
-  const data = useLazyLoadQuery<worldOverviewPageQuery>(
+  const data = useRevisitedQuery<worldOverviewPageQuery>(
     graphql`
       query worldOverviewPageQuery($id: ID!) {
         world(id: $id) {
@@ -60,7 +61,6 @@ function WorldOverview({ worldId }: { worldId: string }) {
       }
     `,
     { id: worldId },
-    { fetchPolicy: 'store-and-network' },
   );
   const coverUrl = useCoverUrl(data.world?.appearance.coverImageId);
 

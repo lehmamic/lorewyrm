@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Suspense, useCallback, useMemo, useState } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 
 import { Alert, AppThemeScope, Button, ButtonVariant, Heading, Spinner, Tone } from '@lorewyrm/design-system';
@@ -43,6 +43,7 @@ import { LinkKind } from '../../links/link-kind';
 import { LinkScope } from '../../links/link-scope';
 import { PluginDisplay } from '../../plugin-display/plugin-display';
 import { usePrintCommand } from '../../print/use-print-command';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { characterPrintPath, characterSpellsPrintPath } from '../../routing/app-path';
 import { campaignNpcsPath, characterPath, charactersPath, characterWorkflowPath } from '../../routing/app-path';
 import {
@@ -362,7 +363,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
   const { t } = useLingui();
   const { locale } = useLocale();
   const [sheet] = useUrlState(sheetSchema);
-  const data = useLazyLoadQuery<characterPageQuery>(
+  const data = useRevisitedQuery<characterPageQuery>(
     graphql`
       query characterPageQuery($campaignId: ID!, $characterId: ID!, $inCampaign: Boolean!, $locale: String!) {
         campaign(id: $campaignId) @include(if: $inCampaign) {
@@ -422,7 +423,6 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
       }
     `,
     { campaignId: campaignId ?? '', characterId, inCampaign: campaignId !== null, locale },
-    { fetchPolicy: 'store-and-network' },
   );
   const { campaign, character } = data;
 

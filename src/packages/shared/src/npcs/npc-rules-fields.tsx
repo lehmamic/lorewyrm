@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMemo, useState } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 import { Alert, Heading, HeadingSize, Spinner, Text, TextColor, Tone } from '@lorewyrm/design-system';
 
@@ -8,6 +8,7 @@ import { useEntryNames } from '../compendium/use-entry-names';
 import { LootEditor } from '../loot/loot-editor';
 import { labelledLoot } from '../loot/loot-item';
 import { QueryBoundary } from '../relay/query-boundary';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
 import { useRules } from '../rule-engine/use-rules';
 import type { npcRulesFieldsQuery } from './__generated__/npcRulesFieldsQuery.graphql';
@@ -30,7 +31,7 @@ function LoadedFields({ campaignId, draft, chosenEntryId, onChange }: NpcRulesFi
   const { t } = useLingui();
   const [savedEntryIds] = useState(() => entryIdsOf(draft));
   const names = useEntryNames(savedEntryIds, campaignId);
-  const { campaign } = useLazyLoadQuery<npcRulesFieldsQuery>(
+  const { campaign } = useRevisitedQuery<npcRulesFieldsQuery>(
     graphql`
       query npcRulesFieldsQuery($id: ID!) {
         campaign(id: $id) {
@@ -51,7 +52,6 @@ function LoadedFields({ campaignId, draft, chosenEntryId, onChange }: NpcRulesFi
       }
     `,
     { id: campaignId },
-    { fetchPolicy: 'store-and-network' },
   );
   const { pack } = useRules(campaign?.rulePlugin);
   const statblockName = useNpcStatblockName(draft.statblock, campaign?.statblocks ?? noStatblocks, names);

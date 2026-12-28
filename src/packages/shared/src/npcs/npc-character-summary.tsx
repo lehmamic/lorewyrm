@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link } from 'react-router';
 
 import { Alert, AvatarSize, Text, TextColor, TextSize, Tone } from '@lorewyrm/design-system';
@@ -13,6 +13,7 @@ import { type AddedEntry, characterDraftOf } from '../characters/character-draft
 import { CharacterStatus } from '../characters/character-status';
 import { useCharacterLabels } from '../characters/use-character-labels';
 import { PluginDisplay } from '../plugin-display/plugin-display';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { characterPath, characterWorkflowPath } from '../routing/app-path';
 import { type LoadedRules, RulesBoundary } from '../rule-engine/rules-boundary';
 import type { npcCharacterSummaryQuery } from './__generated__/npcCharacterSummaryQuery.graphql';
@@ -62,7 +63,7 @@ export type NpcCharacterSummaryProps = { campaignId: string; characterId: string
 export function NpcCharacterSummary({ campaignId, characterId, sectionLevel }: NpcCharacterSummaryProps) {
   const { t } = useLingui();
   const { characterName } = useCharacterLabels();
-  const { character } = useLazyLoadQuery<npcCharacterSummaryQuery>(
+  const { character } = useRevisitedQuery<npcCharacterSummaryQuery>(
     graphql`
       query npcCharacterSummaryQuery($characterId: ID!) {
         character(id: $characterId) {
@@ -87,7 +88,6 @@ export function NpcCharacterSummary({ campaignId, characterId, sectionLevel }: N
       }
     `,
     { characterId },
-    { fetchPolicy: 'store-and-network' },
   );
 
   if (!character) {

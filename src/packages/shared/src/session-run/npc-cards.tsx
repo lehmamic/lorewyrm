@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 import { Avatar, AvatarSize, Spinner, Text, TextColor, TextSize } from '@lorewyrm/design-system';
 
@@ -8,6 +8,7 @@ import { CharacterAvatar } from '../characters/character-avatar';
 import { useLocale } from '../i18n/locale-provider';
 import { LinkKind } from '../links/link-kind';
 import { QueryBoundary } from '../relay/query-boundary';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { campaignNpcsPath } from '../routing/app-path';
 import type { npcCardsEntriesQuery } from './__generated__/npcCardsEntriesQuery.graphql';
 import type { npcCardsQuery } from './__generated__/npcCardsQuery.graphql';
@@ -48,7 +49,7 @@ function StatblockEntries({
   children: (entries: NpcEntries) => ReactNode;
 }) {
   const { locale } = useLocale();
-  const { compendiumEntriesByIds } = useLazyLoadQuery<npcCardsEntriesQuery>(
+  const { compendiumEntriesByIds } = useRevisitedQuery<npcCardsEntriesQuery>(
     graphql`
       query npcCardsEntriesQuery($ids: [String!]!, $campaignId: ID, $locale: String!) {
         compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, locale: $locale) {
@@ -57,7 +58,6 @@ function StatblockEntries({
       }
     `,
     { ids, campaignId, locale },
-    { fetchPolicy: 'store-and-network' },
   );
 
   return children({ entries: compendiumEntriesByIds });
@@ -66,7 +66,7 @@ function StatblockEntries({
 function LoadedNpcCards({ campaignId, npcs, rules }: NpcCardsProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
-  const { nodes } = useLazyLoadQuery<npcCardsQuery>(
+  const { nodes } = useRevisitedQuery<npcCardsQuery>(
     graphql`
       query npcCardsQuery($ids: [ID!]!, $locale: String!) {
         nodes(ids: $ids) {
@@ -87,7 +87,6 @@ function LoadedNpcCards({ campaignId, npcs, rules }: NpcCardsProps) {
       }
     `,
     { ids: npcs.map(({ id }) => id), locale },
-    { fetchPolicy: 'store-and-network' },
   );
   const articles = new Map(nodes.flatMap((node) => (node?.id ? [[node.id, node]] : [])));
   const entryIds = [...new Set(nodes.flatMap((node) => node?.npc?.statblock?.entryId ?? []))].sort();

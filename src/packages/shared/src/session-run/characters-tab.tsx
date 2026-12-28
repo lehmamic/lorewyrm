@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { UserRound } from 'lucide-react';
 import { type ReactNode, useMemo } from 'react';
-import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
+import { graphql, useFragment } from 'react-relay';
 
 import {
   AvatarSize,
@@ -22,6 +22,7 @@ import { useCharacterLabels } from '../characters/use-character-labels';
 import { CharacterCoreValueList } from '../core-values/character-core-value-list';
 import { LinkKind } from '../links/link-kind';
 import { QueryBoundary } from '../relay/query-boundary';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { characterPath } from '../routing/app-path';
 import type { charactersTab_campaign$key } from './__generated__/charactersTab_campaign.graphql';
 import type { charactersTab_session$key } from './__generated__/charactersTab_session.graphql';
@@ -54,7 +55,7 @@ function PartyOverview({ campaign: campaignRef, session: sessionRef }: Character
     sessionRef,
   );
   const campaignId = campaign.id;
-  const loaded = useLazyLoadQuery<charactersTabQuery>(
+  const loaded = useRevisitedQuery<charactersTabQuery>(
     graphql`
       query charactersTabQuery($campaignId: ID!) {
         campaign(id: $campaignId) {
@@ -74,7 +75,6 @@ function PartyOverview({ campaign: campaignRef, session: sessionRef }: Character
       }
     `,
     { campaignId },
-    { fetchPolicy: 'store-and-network' },
   );
   const saved = loaded.campaign?.characters;
   const characters = useMemo(

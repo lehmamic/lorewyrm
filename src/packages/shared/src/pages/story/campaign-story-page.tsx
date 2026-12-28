@@ -1,9 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
 import { useDeferredValue } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
 import { PrintLink } from '../../print/print-link';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { AppPath, campaignPath, campaignStoryPrintPath } from '../../routing/app-path';
 import { readUrlState, UrlHistory, useUrlState } from '../../routing/url-state';
 import { useRouterLocation } from '../../routing/use-router-location';
@@ -65,7 +66,7 @@ function StoryBrowser({ campaignId, canPreview }: { campaignId: string; canPrevi
 function CampaignStory({ campaignId }: { campaignId: string }) {
   const { t } = useLingui();
   const [filters] = useUrlState(storyPageSchema);
-  const { campaign } = useLazyLoadQuery<campaignStoryPageQuery>(
+  const { campaign } = useRevisitedQuery<campaignStoryPageQuery>(
     graphql`
       query campaignStoryPageQuery($id: ID!) {
         campaign(id: $id) {
@@ -76,7 +77,6 @@ function CampaignStory({ campaignId }: { campaignId: string }) {
       }
     `,
     { id: campaignId },
-    { fetchPolicy: 'store-and-network' },
   );
 
   if (!campaign) {

@@ -1,8 +1,9 @@
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 import { useLinkIndex } from '../links/link-index-context';
 import { LinkKind } from '../links/link-kind';
 import { PeekFrame, PeekNotFound } from '../links/peek-frame';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { entryTargetPath } from '../routing/app-path';
 import type { articlePeekQuery } from './__generated__/articlePeekQuery.graphql';
 import { ArticleReading } from './article-reading';
@@ -10,7 +11,7 @@ import { PeekArticle } from './article-view.styled';
 
 export function ArticlePeek({ id, campaignId }: { id: string; campaignId: string | null }) {
   const worldId = useLinkIndex()?.worldId ?? null;
-  const { node } = useLazyLoadQuery<articlePeekQuery>(
+  const { node } = useRevisitedQuery<articlePeekQuery>(
     graphql`
       query articlePeekQuery($id: ID!) {
         node(id: $id) {
@@ -26,7 +27,6 @@ export function ArticlePeek({ id, campaignId }: { id: string; campaignId: string
       }
     `,
     { id },
-    { fetchPolicy: 'store-and-network' },
   );
 
   if (node?.__typename !== 'Article' || !node.reading) {

@@ -2,7 +2,7 @@ import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { Bell } from 'lucide-react';
 import { type ComponentProps, useCallback, useEffect, useState } from 'react';
-import { fetchQuery, graphql, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
+import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 import { useNavigate } from 'react-router';
 
 import {
@@ -25,6 +25,7 @@ import { useErrorToast } from '../feedback/use-error-toast';
 import { useDateFormat } from '../i18n/format-date';
 import { QueryBoundary } from '../relay/query-boundary';
 import { parseInstant } from '../relay/scalars';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { campaignSessionsPath } from '../routing/app-path';
 import type { notificationBellQuery } from './__generated__/notificationBellQuery.graphql';
 import {
@@ -98,11 +99,7 @@ function useRefreshedNotifications() {
     };
   }, [refresh]);
 
-  const { myNotifications } = useLazyLoadQuery<notificationBellQuery>(
-    notificationsQuery,
-    {},
-    { fetchPolicy: 'store-and-network' },
-  );
+  const { myNotifications } = useRevisitedQuery<notificationBellQuery>(notificationsQuery, {});
 
   return { notifications: myNotifications, refresh };
 }

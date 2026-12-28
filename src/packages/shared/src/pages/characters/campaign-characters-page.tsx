@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Plus, UserRound, UserRoundPlus } from 'lucide-react';
 import { useState } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { useNavigate, useParams } from 'react-router';
 
 import { Button, ButtonVariant, EmptyState } from '@lorewyrm/design-system';
@@ -12,6 +12,7 @@ import { useCharacterActions } from '../../characters/use-character-actions';
 import { useStartCampaignCharacterMutation } from '../../characters/use-start-campaign-character-mutation';
 import { useStartCharacterMutation } from '../../characters/use-start-character-mutation';
 import { useErrorToast } from '../../feedback/use-error-toast';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { AppPath, characterWorkflowPath } from '../../routing/app-path';
 import { RulesLoadError } from '../../rule-engine/rules-load-error';
 import { RulesNeedUpdate } from '../../rule-engine/rules-need-update';
@@ -119,7 +120,7 @@ function CharacterList({ campaign, onChanged }: { campaign: CampaignData; onChan
 function CampaignCharacters({ campaignId }: { campaignId: string }) {
   const { t } = useLingui();
   const [fetchKey, setFetchKey] = useState(0);
-  const data = useLazyLoadQuery<campaignCharactersPageQuery>(
+  const data = useRevisitedQuery<campaignCharactersPageQuery>(
     graphql`
       query campaignCharactersPageQuery($id: ID!) {
         campaign(id: $id) {
@@ -141,7 +142,7 @@ function CampaignCharacters({ campaignId }: { campaignId: string }) {
       }
     `,
     { id: campaignId },
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchKey },
   );
 
   if (!data.campaign) {

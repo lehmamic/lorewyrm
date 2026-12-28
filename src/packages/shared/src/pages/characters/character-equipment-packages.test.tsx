@@ -20,15 +20,16 @@ const traveller: CharacterDraft = {
 };
 const slow = { timeout: autosaveDelay * 4 };
 
-function setUp(state: CharacterDraft) {
+function setUp(state: CharacterDraft, stepId = 'gear') {
   const rulePlugin = rulePluginFixture(testBundleWithPackEntries('drift-caravan'));
   const characters = [
     characterFixture({
       rulePlugin,
+      name: 'Ada',
       currentCampaign: null,
       assignments: [],
       ruleSystem: { __typename: 'RuleSystem', id: 'drift-caravan', name: 'Drift Caravan' },
-      draft: workflowDraftFixture({ stepId: 'gear', state: JSON.stringify(state) }),
+      draft: workflowDraftFixture({ stepId, state: JSON.stringify(state) }),
     }),
   ];
   const { onMutation, calls } = createCharacterMutations(characters, traveller, rulePlugin);
@@ -113,5 +114,52 @@ describe('Starting packages in the equipment step', () => {
 
     await waitFor(() => expect(lastState()?.entries).toContainEqual({ id: 'drift-caravan:gear:whistle' }), slow);
     expect(screen.getByRole('checkbox', { name: 'Whistle: equipped' })).toBeInTheDocument();
+  });
+});
+
+describe('The overview of a creation', () => {
+  const chosen: CharacterDraft['choices'] = {
+    'drift-caravan:role:drover#craft': { entries: ['drift-caravan:tool:chisel'] },
+    'drift-caravan:role:drover#kit': { options: ['a'] },
+    'drift-caravan:home:dune#kit': { options: ['coins'] },
+  };
+
+  it('names each step with open choices, leads there and saves the draft', async () => {
+    const { container, user } = setUp({ ...traveller, choices: {} }, 'review');
+
+    const notice = (await screen.findByText('Still open before you can finish')).closest<HTMLElement>('[role=status]')!;
+    const open = await within(notice).findByRole('button', { name: /^Gear 2 open/ });
+    expect(within(notice).getByRole('button', { name: /^Role 1 open Craft tool: choose one/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Finish' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save draft' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save and close' })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.click(open);
+    expect(screen.getByRole('heading', { level: 2, name: 'Gear' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Save and close' })).toBeInTheDocument();
+  });
+
+  it('leaves the creation with the saved draft', async () => {
+    const { user, router } = setUp(traveller, 'review');
+
+    await user.click(await screen.findByRole('button', { name: 'Save draft' }));
+
+    await waitFor(() => expect(router.state.location.pathname).not.toContain('workflow'));
+  });
+
+  it('shows the values and what was received from where, and finishes', async () => {
+    const { container } = setUp({ ...traveller, choices: chosen }, 'review');
+
+    expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument();
+    expect(await screen.findByText('Everything is chosen')).toBeInTheDocument();
+    const received = await screen.findByRole('region', { name: 'What you receive' });
+    expect(received).toHaveTextContent('Starting money: 65 MK (Drover 15 MK, Dune camp 50 MK)');
+    await waitFor(() => expect(received).toHaveTextContent(/Rope ×2\s*from Drover/));
+    expect(received).toHaveTextContent(/Herd sense\s*from Drover/);
+    expect(received).toHaveTextContent(/Water finding\s*from Dune camp/);
+    expect(received).toHaveTextContent(/Chisel\s*from Drover/);
+    expect(screen.queryByText('Already yours')).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
   });
 });

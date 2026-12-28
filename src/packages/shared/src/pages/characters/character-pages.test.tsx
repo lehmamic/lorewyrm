@@ -4,7 +4,7 @@ import type { GraphQLResponse } from 'relay-runtime';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
-import type { CharacterDraft, Choice, PluginBundle } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, Choice, PluginBundle, StepIssue } from '@lorewyrm/plugin-api';
 
 import { Locale } from '../../i18n/locale';
 import { PluginError } from '../../rule-engine/plugin-error';
@@ -621,27 +621,44 @@ describe('CharacterWorkflowPage', () => {
     expect(screen.getByRole('button', { name: /Background.*1 open/ })).toBeInTheDocument();
   });
 
-  it('lists every open point as a link to its step and finishes only without them', async () => {
+  it('lists every open step once, leads there and offers the draft instead of finishing', async () => {
     const { container, user, calls } = setUp(workflow, [
       characterFixture({ name: 'Aria', draft: draftAt('review', fighter) }),
     ]);
 
-    const point = await screen.findByRole('button', { name: /Origin: Species Choose a species\./ });
+    const species = /Origin: Species 1 open Choose a species\./;
+    await screen.findByRole('button', { name: species });
     expect(
-      screen.getAllByRole('button', { name: /^Skills .*(make your choice|number of picks)/ }).length,
-    ).toBeGreaterThan(0);
+      screen.getAllByRole('button', { name: /^Skills \d+ open .*(make your choice|number of picks)/ }),
+    ).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Save draft' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Finish' })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
-    await user.click(screen.getByRole('button', { name: 'Finish' }));
 
-    await waitFor(() => expect(point.closest('[tabindex="-1"]')).toHaveFocus());
-    expect(calls.map(({ name }) => name)).not.toContain('completeCharacterWorkflow');
-
-    await user.click(screen.getByRole('button', { name: /Origin: Species Choose a species\./ }));
+    await user.click(screen.getByRole('button', { name: species }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Origin: Species' })).toHaveFocus();
+    expect(calls.map(({ name }) => name)).not.toContain('completeCharacterWorkflow');
   });
 
-  it('does not finish a level-up with open points', async () => {
-    const { user, calls } = setUp(workflow, [
+  it('shows what is open and takes the focus there when finishing overtakes the check', async () => {
+    let finishCheck: (issues: StepIssue[]) => void = () => undefined;
+    const checked = new Promise<StepIssue[]>((resolve) => {
+      finishCheck = resolve;
+    });
+    const { user, calls } = setUp(workflow, [characterFixture({ name: 'Aria', draft: draftAt('review', fighter) })], {
+      host: { validateStep: () => checked },
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Finish' }));
+    finishCheck([{ code: 'missing-choice', message: 'Something is missing.' }]);
+
+    const [point] = await screen.findAllByRole('button', { name: /1 open Something is missing\./ });
+    await waitFor(() => expect(point!.closest('[tabindex="-1"]')).toHaveFocus());
+    expect(calls.map(({ name }) => name)).not.toContain('completeCharacterWorkflow');
+  });
+
+  it('offers the draft instead of finishing a level-up with open points', async () => {
+    const { user, calls, router } = setUp(workflow, [
       characterFixture({
         ...active,
         draft: workflowDraftFixture({
@@ -652,9 +669,11 @@ describe('CharacterWorkflowPage', () => {
       }),
     ]);
 
-    const point = await screen.findByRole('button', { name: /^Hit Points .*: / });
-    await user.click(screen.getByRole('button', { name: 'Finish' }));
-    await waitFor(() => expect(point.closest('[tabindex="-1"]')).toHaveFocus());
+    await screen.findByRole('button', { name: /^Hit Points \d+ open / });
+    expect(screen.queryByRole('button', { name: 'Finish' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Save draft' }));
+
+    await waitFor(() => expect(router.state.location.pathname).not.toContain('workflow'));
     expect(calls.map(({ name }) => name)).not.toContain('completeCharacterWorkflow');
   });
 
@@ -731,10 +750,9 @@ describe('CharacterWorkflowPage', () => {
       host: { validateStep: () => Promise.resolve([]) },
     });
 
-    await user.click(await screen.findByRole('button', { name: 'Finish' }));
-
-    const point = screen.getByRole('button', { name: /Name Give the character a name to finish\./ });
-    await waitFor(() => expect(point.closest('[tabindex="-1"]')).toHaveFocus());
+    const point = await screen.findByRole('button', { name: /Name 1 open Give the character a name to finish\./ });
+    await screen.findByRole('button', { name: 'Save draft' });
+    expect(screen.queryByRole('button', { name: 'Finish' })).not.toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(calls.map((call) => call.name)).not.toContain('completeCharacterWorkflow');
     await user.click(point);
@@ -810,7 +828,9 @@ describe('CharacterWorkflowPage', () => {
   });
 
   it('shows why the server does not finish the character', async () => {
-    const { user, fail } = setUp(workflow, [characterFixture({ draft: draftAt('review', fighter) })]);
+    const { user, fail } = setUp(workflow, [characterFixture({ draft: draftAt('review', fighter) })], {
+      host: { validateStep: () => Promise.resolve([]) },
+    });
     fail.set('completeCharacterWorkflow', 'Choose a background.');
 
     await nameAndReview(user);

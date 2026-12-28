@@ -148,16 +148,26 @@ export function WorkflowRunner({
     ? []
     : (workflow.preview ?? []).flatMap((id) => pack.sheet?.sections.filter((section) => section.id === id) ?? []);
 
-  const { isLeft, isChecked, issuesOf, openIssuesOf, openCountOf, reach, isComplete, openPoints, finishAttempt } =
-    useStepProgress({
-      pluginId,
-      workflow,
-      steps,
-      step,
-      name: state.name,
-      character: state.character,
-      find,
-    });
+  const {
+    isLeft,
+    isChecked,
+    issuesOf,
+    openIssuesOf,
+    openCountOf,
+    reach,
+    isComplete,
+    openPoints,
+    readiness,
+    finishAttempt,
+  } = useStepProgress({
+    pluginId,
+    workflow,
+    steps,
+    step,
+    name: state.name,
+    character: state.character,
+    find,
+  });
   const stepIssues = issuesOf(step);
   const { problem, forget, finish, close, isFinishing, isClosing } = useLeaveWorkflow({
     flush,
@@ -205,6 +215,8 @@ export function WorkflowRunner({
 
   const { close: leave } = creation;
   const saveAndClose = leave && (() => void close(() => leave(state.name.trim())));
+  const draftSaving =
+    isLast && readiness === 'open' && saveAndClose ? { isSaving: isClosing, save: saveAndClose } : undefined;
   const isUntouched = state.character.entries.length === 0 && Object.keys(state.character.choices).length === 0;
   const player = creation.renderPlayer?.(runAfterSave);
   const leaveAsShell = () => {
@@ -261,7 +273,8 @@ export function WorkflowRunner({
             coverUrl={creation.coverUrl}
             avatar={creation.renderAvatar?.(pluginStep ? () => moveTo(nameStepId) : undefined)}
             actions={
-              saveAndClose && (
+              saveAndClose &&
+              !draftSaving && (
                 <AppThemeScope>
                   <Button iconStart={<Save aria-hidden />} isLoading={isClosing} onClick={saveAndClose}>
                     {t`Save and close`}
@@ -294,6 +307,7 @@ export function WorkflowRunner({
                   : null
               }
               openPointsRef={openPointsRef}
+              isAllChosen={isReview && readiness === 'complete'}
               stepIssues={isReview ? [] : stepIssues}
               refusal={status === SaveStatus.Failed ? refusal : null}
               hasNarrowingFailed={options?.hasFailed === true}
@@ -345,6 +359,7 @@ export function WorkflowRunner({
               status={status}
               isRefused={refusal != null}
               isFinishing={isFinishing}
+              draftSaving={draftSaving}
               finishButtonRef={finishButtonRef}
               onBack={index > 0 ? () => moveTo(steps[index - 1]!.id) : undefined}
               onNext={isLast ? undefined : () => moveTo(steps[index + 1]!.id)}

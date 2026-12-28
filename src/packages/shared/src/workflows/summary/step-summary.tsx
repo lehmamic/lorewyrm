@@ -39,10 +39,12 @@ type StepSummaryProps = {
   step: WorkflowStep;
   options: StepOptionsState;
   context: SummaryContext;
+  // Already listed with their origin above the steps.
+  receivedIds: ReadonlySet<string>;
   onChange: () => void;
 };
 
-export function StepSummary({ step, options, context, onChange }: StepSummaryProps) {
+export function StepSummary({ step, options, context, receivedIds, onChange }: StepSummaryProps) {
   const { t } = useLingui();
   const headingId = useId();
   const { find, localize } = context;
@@ -68,7 +70,7 @@ export function StepSummary({ step, options, context, onChange }: StepSummaryPro
 
   const isIncomplete = options.hasFailed && kindsAskingThePlugin.includes(step.kind);
   const isEmpty = selected.length === 0 && lines.length === 0;
-  const owned = alreadyOwned(step, options, context);
+  const owned = alreadyOwned(step, options, context, receivedIds);
   const shownLines: SummaryLine[] =
     owned.length > 0 ? [...lines, { id: 'owned', label: t`Already yours`, text: owned }] : lines;
   const emptyText = () =>

@@ -59,14 +59,21 @@ function ownedOptions(step: WorkflowStep, options: StepOptionsState, context: Su
   ];
 }
 
-export function alreadyOwned(step: WorkflowStep, options: StepOptionsState, context: SummaryContext): TextPart[] {
+export function alreadyOwned(
+  step: WorkflowStep,
+  options: StepOptionsState,
+  context: SummaryContext,
+  shownIds: ReadonlySet<string>,
+): TextPart[] {
   const { find, measures } = context;
   const nameOf = (id: string | undefined, name: string): TextPart => {
     const text = measures.text(name);
     return id && find(id) ? { kind: 'entry', entryId: id, text } : textPart(text);
   };
   const distinct = new Map(
-    ownedOptions(step, options, context).map((option) => [`${option.label} (${option.origin})`, option]),
+    ownedOptions(step, options, context)
+      .filter(({ id }) => !shownIds.has(id))
+      .map((option) => [`${option.label} (${option.origin})`, option]),
   );
   return joinParts(
     [...distinct.values()].map(({ id, label, origin, originEntryId }) => [

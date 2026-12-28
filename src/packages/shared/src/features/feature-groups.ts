@@ -46,6 +46,15 @@ export function resourceKeysOf(
 export type FeatureOrigin =
   { kind: 'entry'; entryId: string; step: ProgressionPoint | null } | { kind: 'added' } | null;
 
+// Every entry that gives this one, directly or through one of its choices.
+export function originIdsOf({ id, sources }: Pick<TracedEntry, 'id' | 'sources'>): string[] {
+  const ids = sources.flatMap(({ from }) => {
+    const entryId = from.includes('#') ? ownerOfKey(from) : from;
+    return entryId?.includes(':') && entryId !== id ? [entryId] : [];
+  });
+  return [...new Set(ids)];
+}
+
 export function originOf({ id, sources }: Pick<TracedEntry, 'id' | 'sources'>): FeatureOrigin {
   for (const { from, step } of sources) {
     if (from === ownedSource || from === addedSource) {

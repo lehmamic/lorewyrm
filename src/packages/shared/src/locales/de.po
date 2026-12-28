@@ -103,6 +103,7 @@ msgstr "{count, plural, one {# neue Wahl} other {# neue Wahlen}}"
 msgid "{count} chosen"
 msgstr "{count} gewählt"
 
+#: src/packages/shared/src/workflows/open-points.tsx
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "{count} open"
 msgstr "{count} offen"
@@ -2489,6 +2490,10 @@ msgstr "Alles"
 msgid "Everything here has been played."
 msgstr "Hier ist alles gespielt."
 
+#: src/packages/shared/src/workflows/runner-notices.tsx
+msgid "Everything is chosen"
+msgstr "Alles ist gewählt"
+
 #: src/packages/shared/src/pages/compendium/books-page.tsx
 msgid "Everything on the server. Players see only the free rules and what is unlocked in their campaign."
 msgstr "Alles auf dem Server. Spieler sehen nur die freien Regeln und was in ihrer Kampagne freigeschaltet ist."
@@ -2682,6 +2687,10 @@ msgstr "Freie Szene"
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "Friday"
 msgstr "Freitag"
+
+#: src/packages/shared/src/workflows/summary/received-section.tsx
+msgid "from {origins}"
+msgstr "von {origins}"
 
 #: src/packages/shared/src/npcs/article-npcs.tsx
 #: src/packages/shared/src/session-run/scene-npc-block.tsx
@@ -5801,6 +5810,10 @@ msgstr "Als leere Hülle speichern"
 msgid "Save basics"
 msgstr "Grunddaten speichern"
 
+#: src/packages/shared/src/workflows/runner-footer.tsx
+msgid "Save draft"
+msgstr "Entwurf speichern"
+
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Save party"
 msgstr "Gruppe speichern"
@@ -7636,6 +7649,10 @@ msgstr "Deine Eingaben bleiben erhalten."
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "What you gain"
 msgstr "Was du erhältst"
+
+#: src/packages/shared/src/workflows/summary/received-section.tsx
+msgid "What you receive"
+msgstr "Das bekommst du"
 
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "WhatsApp group"

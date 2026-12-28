@@ -20,6 +20,12 @@ type Progress = {
   find: FindEntry;
 };
 
+export type Readiness = 'complete' | 'open' | 'unknown';
+
+function countOf(issues: readonly StepIssue[]): number {
+  return new Set(issues.map(({ choice, value, code }) => choice ?? value ?? code)).size;
+}
+
 export function useStepProgress({ pluginId, workflow, steps, step, name, character, find }: Progress) {
   const { t } = useLingui();
   const localize = useLocalize();
@@ -47,9 +53,7 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
   const issuesOf = (candidate: ShownStep): readonly StepIssue[] => (isLeft(candidate) ? openIssuesOf(candidate) : []);
   const isChecked = (candidate: ShownStep) => !isPluginStep(candidate) || issues[candidate.id] !== undefined;
   const openCountOf = (candidate: ShownStep): number =>
-    candidate.kind === 'review'
-      ? 0
-      : new Set(openIssuesOf(candidate).map(({ choice, value, code }) => choice ?? value ?? code)).size;
+    candidate.kind === 'review' ? 0 : countOf(openIssuesOf(candidate));
 
   const reach = (stepId: string) => {
     setFinishAttempt(0);
@@ -72,22 +76,51 @@ export function useStepProgress({ pluginId, workflow, steps, step, name, charact
   };
 
   const openPoints = (open: (stepId: string) => void): OpenPoint[] => [
-    ...missingName.map(({ message }) => ({
-      id: missingNameCode,
-      stepLabel: t`Name`,
-      message,
-      open: () => open(nameStepId),
-    })),
-    ...pluginSteps.filter(isLeft).flatMap((candidate) =>
-      (issues[candidate.id] ?? []).map(({ message, choice }, position, all) => ({
-        id: `${candidate.id}-${position}`,
-        stepLabel: localize(candidate.label),
-        message:
-          choice && all.filter((other) => other.message === message).length > 1 ? withOrigin(message, choice) : message,
-        open: () => open(candidate.id),
-      })),
-    ),
+    ...(missingName.length > 0
+      ? [
+          {
+            id: nameStepId,
+            stepLabel: t`Name`,
+            count: countOf(missingName),
+            messages: missingName.map(({ message }) => message),
+            open: () => open(nameStepId),
+          },
+        ]
+      : []),
+    ...pluginSteps.filter(isLeft).flatMap((candidate) => {
+      const found = issues[candidate.id] ?? [];
+      return found.length === 0
+        ? []
+        : [
+            {
+              id: candidate.id,
+              stepLabel: localize(candidate.label),
+              count: countOf(found),
+              messages: found.map(({ message, choice }) =>
+                choice && found.filter((other) => other.message === message).length > 1
+                  ? withOrigin(message, choice)
+                  : message,
+              ),
+              open: () => open(candidate.id),
+            },
+          ];
+    }),
   ];
 
-  return { isLeft, isChecked, issuesOf, openIssuesOf, openCountOf, reach, isComplete, openPoints, finishAttempt };
+  const hasOpenPoints = missingName.length > 0 || pluginSteps.some(({ id }) => (issues[id]?.length ?? 0) > 0);
+  // Unknown while a step is not checked yet or cannot be checked.
+  const readiness: Readiness = !pluginSteps.every(isChecked) ? 'unknown' : hasOpenPoints ? 'open' : 'complete';
+
+  return {
+    isLeft,
+    isChecked,
+    issuesOf,
+    openIssuesOf,
+    openCountOf,
+    reach,
+    isComplete,
+    openPoints,
+    readiness,
+    finishAttempt,
+  };
 }

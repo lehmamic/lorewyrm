@@ -42,7 +42,7 @@ export type LootGift = {
   units: readonly LootMark[];
 };
 
-export function useGiveLoot({ save, whilePending, changeCurrent }: FightLootMarks) {
+export function useGiveLoot({ loadMarks, save, whilePending, changeCurrent }: FightLootMarks) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const environment = useRelayEnvironment();
@@ -88,16 +88,24 @@ export function useGiveLoot({ save, whilePending, changeCurrent }: FightLootMark
       const given = units.map((unit) => markOf(unit, { isHandedOut: true, characterId: id }));
       const keys = new Set(given.map(lootKeyOf));
 
-      const undo = async (undoPatch: PatchOf) => {
-        await enqueue(() => takeBack(recipient, undoPatch));
-        await changeCurrent((current) =>
+      const reopen = () =>
+        changeCurrent((current) =>
           current
             .filter((mark) => mark.characterId === id && keys.has(lootKeyOf(mark)))
             .map((mark) => markOf(mark, { isHandedOut: false, characterId: null })),
         );
+
+      const undo = async (undoPatch: PatchOf) => {
+        await enqueue(() => takeBack(recipient, undoPatch));
+        await reopen();
       };
 
       const give = async () => {
+        const current = await loadMarks();
+        if (current.some((mark) => mark.isHandedOut && keys.has(lootKeyOf(mark)))) {
+          const message = t`This loot was handed out in the meantime.`;
+          throw new MutationError({ kind: FailureKind.Refused, message }, message);
+        }
         const content = await load(recipient);
         const items = shownItems({ ...content, find: () => null });
         const { quantity } = item;
@@ -109,6 +117,8 @@ export function useGiveLoot({ save, whilePending, changeCurrent }: FightLootMark
           await save(given);
         } catch (error) {
           await takeBack(recipient, undoPatch).catch(showError);
+          // The mark may be saved although its answer was lost
+          await reopen().catch(showError);
           throw error;
         }
         showUndo({ title: t`${name} received ${what}`, onUndo: () => void undo(undoPatch).catch(showError) });
@@ -116,6 +126,6 @@ export function useGiveLoot({ save, whilePending, changeCurrent }: FightLootMark
 
       void whilePending(given, () => enqueue(give)).catch(showError);
     },
-    [changeCurrent, enqueue, execute, load, locale, save, showError, showUndo, t, takeBack, whilePending],
+    [changeCurrent, enqueue, execute, load, loadMarks, locale, save, showError, showUndo, t, takeBack, whilePending],
   );
 }

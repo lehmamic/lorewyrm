@@ -7,7 +7,7 @@ import type {
   useFightLootMarks_fight$key,
 } from './__generated__/useFightLootMarks_fight.graphql';
 import type { useFightLootMarksQuery } from './__generated__/useFightLootMarksQuery.graphql';
-import { type LootFighter, type LootMark, withMarks } from './fight-loot';
+import { type LootFighter, lootKeyOf, type LootMark, withMarks } from './fight-loot';
 import { useMarkSessionFightLootMutation } from './use-mark-session-fight-loot-mutation';
 import type { FightState } from './use-session-fights';
 
@@ -141,21 +141,37 @@ export function useFightLootMarks({ sessionId, encounterId, fight: fightRef, wri
     [save, showError, whilePending],
   );
 
+  const loadMarks = useCallback(async () => {
+    const data = await fetchQuery<useFightLootMarksQuery>(environment, query, { id: sessionId }).toPromise();
+    const found = data?.node?.run?.fights.find((candidate) => candidate.encounterId === encounterId);
+    return found?.lootMarks.map(toMark) ?? [];
+  }, [encounterId, environment, sessionId]);
+
   // An undo toast outlives the component, whose marks may be outdated by then.
   const changeCurrent = useCallback(
     (update: (current: readonly LootMark[]) => readonly LootMark[]) =>
       write(async () => {
-        const data = await fetchQuery<useFightLootMarksQuery>(environment, query, { id: sessionId }).toPromise();
-        const found = data?.node?.run?.fights.find((candidate) => candidate.encounterId === encounterId);
-        const changed = update(found?.lootMarks.map(toMark) ?? []);
+        const changed = update(await loadMarks());
         if (changed.length > 0) {
           await send(changed);
         }
       }),
-    [encounterId, environment, send, sessionId, write],
+    [loadMarks, send, write],
   );
 
-  return { marks, known, mark, save, whilePending, changeCurrent };
+  // Another window may have handed some of it out since
+  const markOpen = useCallback(
+    (changed: readonly LootMark[]) =>
+      void whilePending(changed, () =>
+        changeCurrent((current) => {
+          const handedOut = new Set(current.filter(({ isHandedOut }) => isHandedOut).map(lootKeyOf));
+          return changed.filter((mark) => !handedOut.has(lootKeyOf(mark)));
+        }),
+      ).catch(showError),
+    [changeCurrent, showError, whilePending],
+  );
+
+  return { marks, known, mark, markOpen, loadMarks, save, whilePending, changeCurrent };
 }
 
 export type FightLootMarks = ReturnType<typeof useFightLootMarks>;

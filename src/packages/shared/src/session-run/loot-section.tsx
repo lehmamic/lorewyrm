@@ -157,7 +157,7 @@ export function LootSection({
           label={label}
           recipients={recipients}
           nameOf={nameOf}
-          onMark={loot.mark}
+          onMark={loot.markOpen}
           onTakeBack={takeBack}
           onGive={give}
         />

@@ -128,10 +128,27 @@ function openFight({
   });
   const marks = () =>
     sessions.calls.filter(({ name }) => name === 'markSessionFightLoot').map(({ input }) => input.marks as object[]);
+  const handOutElsewhere = (...lootMarks: object[]) => {
+    const [session] = campaign.sessions as unknown as { run: { fights: object[] } }[];
+    session!.run.fights = session!.run.fights.map((fight) => ({
+      ...fight,
+      lootMarks: lootMarks.map((given) => ({ __typename: 'LootMark', ...given })),
+    }));
+  };
   const inventoryOf = (id: string) =>
     (JSON.parse(characters.find((character) => character.id === id)!.play!) as CharacterPlay).inventory;
 
-  return { ...app, ...sessions, sheets, marks, inventoryOf, failing, campaign, user: userEvent.setup() };
+  return {
+    ...app,
+    ...sessions,
+    sheets,
+    marks,
+    handOutElsewhere,
+    inventoryOf,
+    failing,
+    campaign,
+    user: userEvent.setup(),
+  };
 }
 
 const mark = (fighterId: string, overrides: object = {}) => ({
@@ -195,8 +212,6 @@ describe('SessionRunPage, loot after a fight', () => {
   it('rolls the dice of each opponent and shows the sum', async () => {
     vi.spyOn(dice, 'rollDice').mockReturnValueOnce(9).mockReturnValueOnce(7).mockReturnValue(3);
     const { user, marks } = await endFight();
-    expect(line(gold).queryByRole('button', { name: `Give ${gold}` })).not.toBeInTheDocument();
-
     await user.click(line(gold).getByRole('button', { name: `Roll ${gold}: 2 × 2d6` }));
 
     expect(line(gold).getByText('16 gold pieces')).toBeInTheDocument();
@@ -307,6 +322,41 @@ describe('SessionRunPage, loot after a fight', () => {
     expect(inventoryOf('character-2')).toEqual({ 'own-1': { name: 'Silver key', quantity: 1 } });
     await user.click(await undo('Silver key is open again'));
     expect(await line('Silver key').findByText('Given to Bram: 1')).toBeInTheDocument();
+  });
+
+  it('gives a text that only mentions dice as it is, without a roll', async () => {
+    const dagger = 'Dagger (1d4 piercing)';
+    const { user, inventoryOf, marks } = await endFight({ loot: [text(dagger)] });
+
+    await giveTo(user, dagger, 'Aria');
+
+    expect(await screen.findByText(`Aria received 2 \u00d7 ${dagger}`)).toBeInTheDocument();
+    expect(JSON.stringify(inventoryOf('character-1'))).toContain(dagger);
+    expect(marks()[0]).toEqual([
+      mark('combatant-1-1', { text: dagger, characterId: 'character-1' }),
+      mark('combatant-1-2', { text: dagger, characterId: 'character-1' }),
+    ]);
+  });
+
+  it('never gives or reopens what another window has handed out', async () => {
+    const { user, handOutElsewhere, sheets, marks } = await endFight({ loot: [text(gold, 1)] });
+    handOutElsewhere(mark('combatant-1-1', { characterId: 'character-2' }));
+
+    await giveTo(user, gold, 'Aria');
+    expect(await screen.findByText('This loot was handed out in the meantime.')).toBeInTheDocument();
+    expect(await section().findByText('Given to Bram: 1')).toBeInTheDocument();
+    expect(sheets.calls).toEqual([]);
+    expect(marks()).toEqual([]);
+  });
+
+  it('keeps the recipient of another window when a line is rolled', async () => {
+    const { user, handOutElsewhere, marks } = await endFight({ loot: [text(gold, 1)] });
+    handOutElsewhere(mark('combatant-1-1', { characterId: 'character-2' }));
+
+    await user.click(line(gold).getByRole('button', { name: `Roll ${gold}: 2d6` }));
+
+    expect(await section().findByText('Given to Bram: 1')).toBeInTheDocument();
+    expect(marks()).toEqual([]);
   });
 
   it('takes the item out of the inventory again when the mark could not be saved', async () => {

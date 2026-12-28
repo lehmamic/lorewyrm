@@ -73,14 +73,18 @@ export function LootLine({
   const each = dice.map((expression) => formatDice(expression, locale)).join(', ');
   const expression = toRoll.length > 1 ? `${toRoll.length} \u00d7 ${each}` : each;
 
+  // A dagger that says 1d4 is still a dagger, so nothing has to be rolled
+  const isOneSum = hasDice && isReady;
+  const canGive = openCount > 0 && (!hasDice || isReady || rolledCount === 0);
+
   const give = (recipient: LootRecipient, quantity: number) => {
-    const what = hasDice ? resultOf(open) : name;
+    const what = isOneSum ? resultOf(open) : name;
     const item = entryId ? { entry: entryId, quantity } : { name: what.slice(0, maxItemName), quantity };
     onGive({
       recipient,
       what: quantity > 1 ? `${quantity} \u00d7 ${what}` : what,
-      item: hasDice ? { ...item, quantity: 1 } : item,
-      units: hasDice ? open : open.slice(0, quantity),
+      item: isOneSum ? { ...item, quantity: 1 } : item,
+      units: isOneSum ? open : open.slice(0, quantity),
     });
   };
 
@@ -133,10 +137,10 @@ export function LootLine({
             onRoll={() => onMark(toRoll.map((unit) => markOf(unit, { rolls: dice.map((one) => rollExpression(one)) })))}
           />
         )}
-        {recipients && openCount > 0 && (!hasDice || isReady) && (
+        {recipients && canGive && (
           <GiveLootPopover
             name={name}
-            count={hasDice ? 1 : openCount}
+            count={isOneSum ? 1 : openCount}
             recipients={recipients}
             onGive={give}
             onGiven={() => checkRef.current?.querySelector('button')?.focus()}

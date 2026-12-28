@@ -3165,8 +3165,8 @@ msgid "It does not exist, or its book is not unlocked in this campaign."
 msgstr "Er existiert nicht, oder sein Buch ist in dieser Kampagne nicht freigeschaltet."
 
 #: src/packages/shared/src/session-run/ended-fight.tsx
-msgid "It ended in round {round}. Reopen it to go on, or start again with fresh values."
-msgstr "Er endete in Runde {round}. Öffne ihn wieder, um weiterzuspielen, oder starte neu mit frischen Werten."
+msgid "It ended in round {round}. Reopen it to go on, or start again with fresh values and unmarked loot."
+msgstr "Er endete in Runde {round}. Öffne ihn wieder, um weiterzuspielen, oder starte neu mit frischen Werten und unverteilter Beute."
 
 #: src/packages/shared/src/details/editable-text.tsx
 msgid "It is empty now."
@@ -7270,6 +7270,10 @@ msgstr "Das ist die Fassung aus {version}"
 #: src/packages/shared/src/compendium/entry-version-notice.tsx
 msgid "This is the version from {version}. It applies here."
 msgstr "Das ist die Fassung aus {version}. Sie gilt hier."
+
+#: src/packages/shared/src/session-run/use-give-loot.ts
+msgid "This loot was handed out in the meantime."
+msgstr "Diese Beute wurde inzwischen verteilt."
 
 #: src/packages/shared/src/routing/route-error.tsx
 msgid "This page could not be shown"

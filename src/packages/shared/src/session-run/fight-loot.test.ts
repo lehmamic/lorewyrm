@@ -59,7 +59,25 @@ describe('lootLines', () => {
     expect(shown(linesOf({ combatants, marks: [mark('g3', 'Map')] }))).toEqual(['Map: g1 g3']);
   });
 
-  it('keeps what a removed opponent gave, and nothing else of it', () => {
+  it('keeps the loot of a removed opponent that was defeated', () => {
+    const fallen = { ...goblins[0]!, damage: 7 };
+    const lines = linesOf({ combatants: row(textLoot('Knife')), fighters: goblins.slice(1), removed: [fallen] });
+
+    expect(shown(lines)).toEqual(['Knife: g1 g2 g3']);
+    expect(lines[0]!.units[0]).toMatchObject({ isHandedOut: false, isDefeated: true });
+  });
+
+  it('keeps what was handed out when the encounter has changed since', () => {
+    const marks = [
+      mark('g1', 'Knife', { characterId: 'nils' }),
+      mark('g2', 'Knife', { isHandedOut: false, rolls: [3] }),
+    ];
+
+    expect(shown(linesOf({ combatants: row(textLoot('Map', 1)), marks }))).toEqual(['Map: g1', 'Knife: g1']);
+    expect(shown(linesOf({ marks }))).toEqual(['Knife: g1']);
+  });
+
+  it('keeps what a removed opponent gave, and nothing else of it while it was standing', () => {
     const combatants = row(textLoot('Knife'), textLoot('Map', 1));
     const input = { combatants, fighters: goblins.slice(1), removed: [goblins[0]!, goblins[1]!] };
 

@@ -45,7 +45,7 @@ export function EndedFight({ sessionId, encounterId, round, renderLineUp, childr
             {t`This fight has ended`}
           </Heading>
           <Text color={TextColor.Secondary}>
-            {t`It ended in round ${round}. Reopen it to go on, or start again with fresh values.`}
+            {t`It ended in round ${round}. Reopen it to go on, or start again with fresh values and unmarked loot.`}
           </Text>
         </EndedStatus>
         <FightActions>

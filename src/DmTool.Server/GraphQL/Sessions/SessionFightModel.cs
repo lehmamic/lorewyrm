@@ -13,7 +13,7 @@ public sealed record SessionFightModel(
     [property: GraphQLDescription("The order decides between equal initiatives.")] IReadOnlyList<FighterModel> Fighters,
     Instant? EndedAt,
     IReadOnlyList<LootMarkModel> LootMarks,
-    [property: GraphQLDescription("Who was removed from the fight. Their loot stays.")]
+    [property: GraphQLDescription("Who was removed from the fight. Their marks of loot stay.")]
     IReadOnlyList<FighterModel> RemovedFighters)
 {
     public static SessionFightModel From(SessionFightResponse fight) =>

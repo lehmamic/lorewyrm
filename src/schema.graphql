@@ -2043,7 +2043,7 @@ type SessionFight {
   fighters: [Fighter!]!
   endedAt: DateTime
   lootMarks: [LootMark!]!
-  "Who was removed from the fight. Their loot stays."
+  "Who was removed from the fight. Their marks of loot stay."
   removedFighters: [Fighter!]!
 }
 

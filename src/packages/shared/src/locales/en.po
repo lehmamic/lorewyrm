@@ -131,6 +131,10 @@ msgstr "{days} d"
 msgid "{diceLabel} to spend"
 msgstr "{diceLabel} to spend"
 
+#: src/packages/shared/src/session-run/loot-section.tsx
+msgid "{done} of {total} handed out"
+msgstr "{done} of {total} handed out"
+
 #: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
 msgid "{entryCount, plural, =0 {No entry disappears from the compendium.} one {# entry disappears from the compendium, because no other pack has it.} other {# entries disappear from the compendium, because no other pack has them.}}"
 msgstr "{entryCount, plural, =0 {No entry disappears from the compendium.} one {# entry disappears from the compendium, because no other pack has it.} other {# entries disappear from the compendium, because no other pack has them.}}"
@@ -282,6 +286,10 @@ msgstr "{name} deleted"
 msgid "{name} from {list}"
 msgstr "{name} from {list}"
 
+#: src/packages/shared/src/session-run/loot-line.tsx
+msgid "{name} handed out"
+msgstr "{name} handed out"
+
 #: src/packages/shared/src/books/campaign-book-conflicts.tsx
 msgid "{name} in {bookName}"
 msgstr "{name} in {bookName}"
@@ -327,6 +335,10 @@ msgstr "{name} now plays in {0}"
 #: src/packages/shared/src/articles/use-article-status-change.ts
 msgid "{name} published"
 msgstr "{name} published"
+
+#: src/packages/shared/src/session-run/use-give-loot.ts
+msgid "{name} received {what}"
+msgstr "{name} received {what}"
 
 #: src/packages/shared/src/character-sheet/widgets/ability-widget.tsx
 msgid "{name} saving throw"
@@ -475,6 +487,10 @@ msgstr "{value}, does not count"
 msgid "{waiting} waiting"
 msgstr "{waiting} waiting"
 
+#: src/packages/shared/src/session-run/loot-section.tsx
+msgid "{what} is open again"
+msgstr "{what} is open again"
+
 #: src/packages/shared/src/articles/article-editor.tsx
 msgid "## Clues"
 msgstr "## Clues"
@@ -520,6 +536,10 @@ msgstr "A character plays in one campaign at a time."
 #: src/packages/shared/src/pages/admin/admin-content-packs.tsx
 msgid "A content pack appears here when it is uploaded to the server."
 msgstr "A content pack appears here when it is uploaded to the server."
+
+#: src/packages/shared/src/session-run/loot-section.tsx
+msgid "a former character"
+msgstr "a former character"
 
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "A homebrew world you build yourself."
@@ -683,6 +703,10 @@ msgstr "Add entry"
 #: src/packages/shared/src/character-sheet/widgets/add-experience.tsx
 msgid "Add experience"
 msgstr "Add experience"
+
+#: src/packages/shared/src/session-run/loot-section.tsx
+msgid "Add it to the encounter."
+msgstr "Add it to the encounter."
 
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "Add loot"
@@ -1449,6 +1473,7 @@ msgstr "Character sheet"
 
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
+#: src/packages/shared/src/session-run/give-loot-popover.tsx
 #: src/packages/shared/src/session-run/session-runner.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
 msgid "Characters"
@@ -2664,6 +2689,10 @@ msgstr "From {plotName}"
 msgid "From <0>{origin}</0>"
 msgstr "From <0>{origin}</0>"
 
+#: src/packages/shared/src/session-run/loot-section.tsx
+msgid "From defeated opponents"
+msgstr "From defeated opponents"
+
 #: src/packages/shared/src/characters/additions-context.ts
 msgid "From the game master"
 msgstr "From the game master"
@@ -2715,6 +2744,18 @@ msgstr "Generated from your initials."
 msgid "Geography"
 msgstr "Geography"
 
+#: src/packages/shared/src/session-run/give-loot-popover.tsx
+msgid "Give"
+msgstr "Give"
+
+#: src/packages/shared/src/session-run/give-loot-popover.tsx
+msgid "Give {name}"
+msgstr "Give {name}"
+
+#: src/packages/shared/src/session-run/give-loot-popover.tsx
+msgid "Give {name} to a character"
+msgstr "Give {name} to a character"
+
 #: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "Give one back"
 msgstr "Give one back"
@@ -2731,6 +2772,10 @@ msgstr "Give the character a name to finish."
 #: src/packages/shared/src/workflows/workflow-runner.tsx
 msgid "Give the character a name."
 msgstr "Give the character a name."
+
+#: src/packages/shared/src/session-run/loot-line.tsx
+msgid "Given to {recipient}: {amount}"
+msgstr "Given to {recipient}: {amount}"
 
 #: src/packages/shared/src/campaigns/use-campaign-labels.ts
 msgid "GM"
@@ -2886,6 +2931,10 @@ msgstr "Guest world"
 msgid "half proficiency"
 msgstr "half proficiency"
 
+#: src/packages/shared/src/session-run/loot-line.tsx
+msgid "Handed out: {amount}"
+msgstr "Handed out: {amount}"
+
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "Has this book"
 msgstr "Has this book"
@@ -2960,6 +3009,10 @@ msgstr "Hours"
 #: src/packages/shared/src/session-run/scene-npc-block.tsx
 msgid "How long the NPC stays"
 msgstr "How long the NPC stays"
+
+#: src/packages/shared/src/session-run/give-loot-popover.tsx
+msgid "How many"
+msgstr "How many"
 
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "How many have {name}"
@@ -3108,6 +3161,10 @@ msgstr "It may have been deleted, or you are not a member."
 #: src/packages/shared/src/statblocks/statblock-hold-alert.tsx
 msgid "It shows the stored values. Check them, then edit and save the stat block to take over the new version."
 msgstr "It shows the stored values. Check them, then edit and save the stat block to take over the new version."
+
+#: src/packages/shared/src/session-run/loot-section.tsx
+msgid "It stays in the inventory of {owners}."
+msgstr "It stays in the inventory of {owners}."
 
 #: src/packages/shared/src/characters/migration-hold-alert.tsx
 msgid "It uses content from a book that is locked here. You can go on playing with the stored values. Level-up and other changes are locked until the book is open again, then the character is converted when you open it."
@@ -3357,6 +3414,8 @@ msgstr "Log entries"
 #: src/packages/shared/src/loot/loot-list.tsx
 #: src/packages/shared/src/npcs/npc-loot-section.tsx
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
+#: src/packages/shared/src/session-run/loot-section.tsx
+#: src/packages/shared/src/session-run/running-fight.tsx
 msgid "Loot"
 msgstr "Loot"
 
@@ -3367,6 +3426,10 @@ msgstr "Loot ({count})"
 #: src/packages/shared/src/encounters/loot-popover.tsx
 msgid "Loot of {owner}"
 msgstr "Loot of {owner}"
+
+#: src/packages/shared/src/session-run/loot-section.tsx
+msgid "Loot of this fight"
+msgstr "Loot of this fight"
 
 #: src/packages/shared/src/shell/app-shell-layout.tsx
 msgid "Lorewyrm home"
@@ -3845,6 +3908,10 @@ msgstr "Next: {0}"
 msgid "No"
 msgstr "No"
 
+#: src/packages/shared/src/session-run/give-loot-popover.tsx
+msgid "No active character is in this campaign yet."
+msgstr "No active character is in this campaign yet."
+
 #: src/packages/shared/src/articles/article-reference-field.tsx
 msgid "No article found"
 msgstr "No article found"
@@ -4206,6 +4273,10 @@ msgstr "Nobody yet"
 msgid "None"
 msgstr "None"
 
+#: src/packages/shared/src/session-run/loot-section.tsx
+msgid "None of these opponents carries loot."
+msgstr "None of these opponents carries loot."
+
 #: src/packages/shared/src/workflows/choices/number-targets.tsx
 msgid "Not assigned"
 msgstr "Not assigned"
@@ -4463,6 +4534,7 @@ msgstr "One {copy} more"
 
 #: src/packages/shared/src/encounters/combatant-controls.tsx
 #: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/session-run/give-loot-popover.tsx
 msgid "One less"
 msgstr "One less"
 
@@ -4472,6 +4544,7 @@ msgstr "One line, shown in lists and links."
 
 #: src/packages/shared/src/encounters/combatant-controls.tsx
 #: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/session-run/give-loot-popover.tsx
 msgid "One more"
 msgstr "One more"
 
@@ -5616,9 +5689,14 @@ msgstr "Roll {label}: {expression}"
 msgid "Roll {label}: {text}"
 msgstr "Roll {label}: {text}"
 
+#: src/packages/shared/src/loot/loot-roll.tsx
 #: src/packages/shared/src/session-run/running-fight.tsx
 msgid "Roll again"
 msgstr "Roll again"
+
+#: src/packages/shared/src/loot/loot-roll.tsx
+msgid "Roll again: {label}"
+msgstr "Roll again: {label}"
 
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 msgid "Roll and rest"
@@ -5655,6 +5733,10 @@ msgstr "Rolled {rolls}: {result} is not chosen."
 #: src/packages/shared/src/workflows/choices/table-choice.tsx
 msgid "Rolled {rolls}: no result"
 msgstr "Rolled {rolls}: no result"
+
+#: src/packages/shared/src/session-run/loot-line.tsx
+msgid "Rolled for {rolledCount} of {openCount}"
+msgstr "Rolled for {rolledCount} of {openCount}"
 
 #: src/packages/shared/src/workflows/choices/roll-choice.tsx
 msgid "Rolled: {shownRolls}"
@@ -6434,6 +6516,10 @@ msgstr "Step back"
 msgid "Steps"
 msgstr "Steps"
 
+#: src/packages/shared/src/session-run/loot-section.tsx
+msgid "Still carried"
+msgstr "Still carried"
+
 #: src/packages/shared/src/workflows/open-points.tsx
 msgid "Still open before you can finish"
 msgstr "Still open before you can finish"
@@ -6671,6 +6757,10 @@ msgstr "The group reads your changes as soon as you save."
 #: src/packages/shared/src/images/use-image-upload.ts
 msgid "The image could not be uploaded"
 msgstr "The image could not be uploaded"
+
+#: src/packages/shared/src/session-run/use-give-loot.ts
+msgid "The inventory of {name} is not ready yet. Open the character sheet, then try again."
+msgstr "The inventory of {name} is not ready yet. Open the character sheet, then try again."
 
 #: src/packages/shared/src/characters/draft-pictures.tsx
 #: src/packages/shared/src/characters/draft-player-field.tsx
@@ -7041,6 +7131,7 @@ msgid "This character is not finished yet"
 msgstr "This character is not finished yet"
 
 #: src/packages/shared/src/session-run/character-vitals.tsx
+#: src/packages/shared/src/session-run/use-give-loot.ts
 msgid "This character no longer exists"
 msgstr "This character no longer exists"
 
@@ -7077,6 +7168,7 @@ msgstr "This could not be finished"
 #: src/packages/shared/src/session-logs/session-logs.tsx
 #: src/packages/shared/src/session-run/characters-tab.tsx
 #: src/packages/shared/src/session-run/fighter-row.tsx
+#: src/packages/shared/src/session-run/loot-section.tsx
 #: src/packages/shared/src/session-run/npc-cards.tsx
 #: src/packages/shared/src/session-run/npcs-tab.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
@@ -7145,6 +7237,10 @@ msgstr "This plot has no scenes of its own yet."
 #: src/packages/shared/src/print/sheet/print-character-sheet.tsx
 msgid "This rule system has no character sheet yet"
 msgstr "This rule system has no character sheet yet"
+
+#: src/packages/shared/src/session-run/loot-section.tsx
+msgid "This rule system has no inventory, so loot can only be checked off here."
+msgstr "This rule system has no inventory, so loot can only be checked off here."
 
 #: src/packages/shared/src/rule-engine/rules-boundary.tsx
 msgid "This rule system has no plugin"

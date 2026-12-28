@@ -177,12 +177,30 @@ export function sessionPlanFixture(overrides: Partial<Record<string, unknown>> =
 
 export type SessionNpcFixture = { __typename: 'SessionNpc'; sceneId: string; npcId: string; name: string };
 
+export type LootMarkFixture = {
+  __typename: 'LootMark';
+  fighterId: string;
+  entryId: string | null;
+  text: string | null;
+  number: number;
+  rolls: number[];
+  isHandedOut: boolean;
+  characterId: string | null;
+};
+
+type SessionFightFixture = Record<string, unknown> & {
+  encounterId: string;
+  fighters: Record<string, unknown>[];
+  removedFighters: Record<string, unknown>[];
+  lootMarks: LootMarkFixture[];
+};
+
 export function sessionRunFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'SessionRun',
     path: [] as Record<string, unknown>[],
     notes: '',
-    fights: [] as (Record<string, unknown> & { encounterId: string; fighters: Record<string, unknown>[] })[],
+    fights: [] as SessionFightFixture[],
     npcs: [] as SessionNpcFixture[],
     absentCharacterIds: [] as string[],
     ...overrides,

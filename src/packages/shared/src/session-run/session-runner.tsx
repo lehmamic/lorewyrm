@@ -18,7 +18,7 @@ import {
 import { KeptView } from '../kept-view/kept-view';
 import { useMutationQueue } from '../relay/use-mutation-queue';
 import { campaignSessionsPath, RunTab } from '../routing/app-path';
-import { choiceParameter, optionalParameter, type UrlSchema, useUrlState } from '../routing/url-state';
+import { choiceParameter, optionalParameter, UrlHistory, type UrlSchema, useUrlState } from '../routing/url-state';
 import type { sessionRunner_campaign$key } from './__generated__/sessionRunner_campaign.graphql';
 import type { sessionRunner_session$key } from './__generated__/sessionRunner_session.graphql';
 import { CharacterQueueProvider } from './character-queue';
@@ -34,9 +34,13 @@ import { useSessionFights } from './use-session-fights';
 import { useSessionNotes } from './use-session-notes';
 import { useSessionPath } from './use-session-path';
 
-const runSchema: UrlSchema<{ tab: RunTab; encounter: string | null }> = {
+const LootView = { Hidden: 'hidden' as LootView, Shown: 'shown' as LootView };
+type LootView = 'hidden' | 'shown';
+
+const runSchema: UrlSchema<{ tab: RunTab; encounter: string | null; loot: LootView }> = {
   tab: choiceParameter('tab', Object.values(RunTab), RunTab.Scene),
   encounter: optionalParameter('encounter'),
+  loot: choiceParameter('loot', Object.values(LootView), LootView.Hidden),
 };
 
 function RunTabContent({ tab, shown, children }: { tab: RunTab; shown: RunTab; children: ReactNode }) {
@@ -56,7 +60,7 @@ type SessionRunnerProps = {
 
 export function SessionRunner({ campaign: campaignRef, session: sessionRef }: SessionRunnerProps) {
   const { t } = useLingui();
-  const [{ tab, encounter }, change] = useUrlState(runSchema);
+  const [{ tab, encounter, loot }, change] = useUrlState(runSchema);
   const [areNotesVisible, setAreNotesVisible] = useNotesVisibility();
   const campaign = useFragment(
     graphql`
@@ -151,6 +155,10 @@ export function SessionRunner({ campaign: campaignRef, session: sessionRef }: Se
               sceneId={scene?.id ?? null}
               encounterId={encounter}
               onPickEncounter={(encounterId) => show(RunTab.Initiative, encounterId)}
+              isLootShown={loot === LootView.Shown}
+              onShowLoot={(isShown) =>
+                change({ loot: isShown ? LootView.Shown : LootView.Hidden }, { history: UrlHistory.Replace })
+              }
             />
           </CharacterQueueProvider>
         </RunTabContent>

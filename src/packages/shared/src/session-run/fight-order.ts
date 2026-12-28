@@ -37,7 +37,11 @@ export type Fight = {
 
 export type FightGroup = { key: string; initiative: number | null; fighters: readonly Fighter[] };
 
-export function isDown({ characterId, maximumHitPoints, damage }: Fighter): boolean {
+export function isDown({
+  characterId,
+  maximumHitPoints,
+  damage,
+}: Pick<Fighter, 'characterId' | 'maximumHitPoints' | 'damage'>): boolean {
   return characterId === null && maximumHitPoints !== null && damage >= maximumHitPoints;
 }
 

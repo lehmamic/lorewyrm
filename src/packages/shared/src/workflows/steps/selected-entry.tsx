@@ -26,7 +26,7 @@ import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
 import { EntryDetailsButton } from '../entry-details-button';
 import { EntryText } from '../entry-text';
-import { firstParagraph, RuleText } from '../rule-text';
+import { rulePreview, RuleText } from '../rule-text';
 import { SelectedEntryHead, SelectedEntryImage, SelectedEntryRoot } from './selected-entry.styled';
 
 type EntryFeaturesProps = { entryIds: readonly string[]; label: string; pack: PluginPack };
@@ -73,6 +73,39 @@ function EntryFeatures({ entryIds, label, pack }: EntryFeaturesProps) {
   );
 }
 
+type EntryLookProps = { entryId: string; pluginId: string };
+
+function useEntryLook(entryId: string, pluginId: string) {
+  const found = useRuleEntries()?.find(entryId);
+  const isOpen = found?.isOpen ?? true;
+  const src = useRuleEntryImage()(isOpen ? found?.image : undefined);
+  const described = useOptionDescriptions(pluginId, isOpen ? [entryId] : [])(entryId);
+  const facts = isOpen ? described?.facts : undefined;
+
+  return {
+    isOpen,
+    features: isOpen ? described?.features : undefined,
+    look: (
+      <>
+        {src && <SelectedEntryImage src={src} alt={found?.image?.alt ?? ''} loading="lazy" />}
+        {facts && (
+          <EntryFacts
+            facts={facts.map(({ label, text }) => ({
+              label,
+              value: <PluginText self={entryId}>{text}</PluginText>,
+            }))}
+          />
+        )}
+      </>
+    ),
+  };
+}
+
+// The image of an entry and the facts the plugin names for it.
+export function EntryLook({ entryId, pluginId }: EntryLookProps) {
+  return useEntryLook(entryId, pluginId).look;
+}
+
 type SelectedEntryProps = {
   entryId: string;
   pack: PluginPack;
@@ -98,14 +131,11 @@ export function SelectedEntry({
   const measures = useMeasures();
   const headingId = useId();
   const entry = useFindEntry(pack)(entryId);
-  const found = useRuleEntries()?.find(entryId);
-  const isOpen = found?.isOpen ?? true;
-  const image = useRuleEntryImage()(isOpen ? found?.image : undefined);
-  const described = useOptionDescriptions(pluginId, isOpen ? [entryId] : [])(entryId);
+  const { isOpen, features, look } = useEntryLook(entryId, pluginId);
   const name = entry ? localize(entry.name) : entryId;
   const description = entry?.description && measures.text(localize(entry.description));
   const summary = entry?.summary && measures.text(localize(entry.summary));
-  const paragraph = description && firstParagraph(description);
+  const preview = description && rulePreview(description);
 
   return (
     <SelectedEntryRoot aria-labelledby={headingId}>
@@ -122,18 +152,8 @@ export function SelectedEntry({
           description={t`Its book is not unlocked for this character. Choose something else to go on.`}
         />
       )}
-      {image && <SelectedEntryImage src={image} alt={found?.image?.alt ?? ''} loading="lazy" />}
-      {isOpen && described?.facts && (
-        <EntryFacts
-          facts={described.facts.map(({ label, text }) => ({
-            label,
-            value: <PluginText self={entryId}>{text}</PluginText>,
-          }))}
-        />
-      )}
-      {isOpen && showsFeatures && described?.features && (
-        <EntryFeatures entryIds={described.features} label={t`What ${name} brings`} pack={pack} />
-      )}
+      {look}
+      {showsFeatures && features && <EntryFeatures entryIds={features} label={t`What ${name} brings`} pack={pack} />}
       {isOpen && !description && summary && <PluginText self={entryId}>{summary}</PluginText>}
       {isOpen && description && (
         <RuleText
@@ -144,7 +164,7 @@ export function SelectedEntry({
             summary ? (
               <PluginText self={entryId}>{summary}</PluginText>
             ) : (
-              paragraph !== description.trim() && <MarkdownText>{paragraph!}</MarkdownText>
+              preview !== description.trim() && <MarkdownText>{preview!}</MarkdownText>
             )
           }
           isOpen={isOpen}

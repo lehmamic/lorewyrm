@@ -28,7 +28,7 @@ export function useStepRows(props: StepProps, choices: readonly OpenChoice[], en
   const described = useOptionDescriptions(pluginId, entryId && isOpen ? [entryId] : []);
   const brought =
     entryId === null || !isOpen ? [] : (described(entryId)?.features ?? groupedFrom(entryId, props, character, find));
-  const featureIds = options.gains?.length ? options.gains : brought;
+  const featureIds = [...(options.gains ?? []), ...brought];
   useLoadRuleEntries(featureIds);
 
   return stepRows({ step, choices, entryId, featureIds, offered, character, find });

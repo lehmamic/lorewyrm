@@ -57,7 +57,7 @@ export function stepRows({ step, choices, entryId, featureIds, offered, characte
     } else if (step.kind !== 'select-entry') {
       loose.push(open);
     } else {
-      const group = featureId !== null && featureId === entryId ? before : after;
+      const group = entryId !== null && featureId === canonical(entryId) ? before : after;
       group.push({ id: open.key, featureId: null, choices: [open], elsewhere: [] });
     }
   }

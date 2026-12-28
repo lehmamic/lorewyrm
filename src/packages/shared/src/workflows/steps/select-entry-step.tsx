@@ -54,13 +54,16 @@ export function SelectEntryStep(props: StepProps) {
   const [isChanging, setIsChanging] = useState(false);
   const pickerRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const wantsFocus = useRef(false);
+  // Later, when what gets the focus still loads.
+  const focusWish = useRef<'now' | 'later' | null>(null);
   const showsCard = selected !== undefined && !isChanging;
   const entry = selected ? find(selected) : null;
   const name = entry ? localize(entry.name) : selected;
 
   useEffect(() => {
-    if (!wantsFocus.current) {
+    const hasMovedOn = focusWish.current === 'later' && document.activeElement !== document.body;
+    if (focusWish.current === null || hasMovedOn) {
+      focusWish.current = null;
       return;
     }
     const picker = pickerRef.current;
@@ -68,14 +71,12 @@ export function SelectEntryStep(props: StepProps) {
       picker?.querySelector<HTMLElement>('[aria-checked="true"]') ??
       picker?.querySelector<HTMLElement>('[role="radio"]');
     const target = showsCard ? headingRef.current : radio;
-    if (target) {
-      wantsFocus.current = false;
-      target.focus();
-    }
+    focusWish.current = target ? null : 'later';
+    target?.focus();
   });
 
   const show = (changing: boolean) => {
-    wantsFocus.current = true;
+    focusWish.current = 'now';
     setIsChanging(changing);
   };
   const select = (entryId: string) => {

@@ -69,6 +69,18 @@ describe('stepRows', () => {
     expect(rows.loose).toEqual([]);
   });
 
+  it('keeps the choices of an entry before the features when a book replaces its stored id', () => {
+    const rows = stepRows({
+      ...content,
+      choices: [skills],
+      entryId: 'srd:class:mage',
+      character: { ...character(), entries: [{ id: 'srd:class:mage' }] },
+      find: (id) => find(id === 'srd:class:mage' ? 'demo:class:mage' : id),
+    });
+
+    expect(rows.rows[0]!.id).toBe(skills.key);
+  });
+
   it('keeps choices without a feature loose in a step of choices', () => {
     const rows = stepRows({ ...content, step: { ...step, kind: 'choices' }, choices: [skills, languages] });
 

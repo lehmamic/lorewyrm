@@ -270,6 +270,7 @@ export function ArticleEditor({
               <NpcFields
                 campaignId={scope.id}
                 draft={draft.npc}
+                isCompanion={article.companion != null}
                 chosenEntryId={article.npc?.statblock?.choices.length ? (article.npc.statblock.entryId ?? null) : null}
                 onChange={setNpc}
               />

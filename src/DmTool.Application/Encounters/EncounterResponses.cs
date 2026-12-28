@@ -62,7 +62,7 @@ public sealed class EncounterResponses(
 
         return encounter.ToResponse(
             [
-                .. encounter.Combatants.Select(combatant => combatant.ToResponse(
+                .. encounter.CombatantsBeside(characters).Select(combatant => combatant.ToResponse(
                     names.Of(encounter.CampaignId, combatant.Source.EntryId, combatant.Name))),
             ],
             [

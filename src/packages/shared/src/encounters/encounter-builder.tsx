@@ -9,6 +9,7 @@ import { ArticleCategory } from '../articles/article-category';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import { useLocale } from '../i18n/locale-provider';
+import { useNpcChoices } from '../npcs/use-npc-choices';
 import { campaignEncountersPath } from '../routing/app-path';
 import { urlSearchOf, useUrlState } from '../routing/url-state';
 import { EditableTitle } from '../titles/editable-title';
@@ -81,16 +82,17 @@ export function EncounterBuilder({ encounter: encounterRef, campaign: campaignRe
           title
         }
         ...encounterCombatants_campaign
+        ...useNpcChoices_campaign
       }
     `,
     campaignRef,
   );
+  const npcs = useNpcChoices(campaign);
   const { id, title, isPlayed, session } = encounter;
   const deletion = useDeleteEncounterMutation(campaign.id, id);
-  const articlesOf = (category: ArticleCategory) =>
-    campaign.articles
-      .filter((article) => article.category === category)
-      .map((article) => ({ id: article.articleId, name: article.name }));
+  const scenes = campaign.articles
+    .filter((article) => article.category === ArticleCategory.Scene)
+    .map((article) => ({ id: article.articleId, name: article.name }));
 
   const restore = () =>
     restoring
@@ -135,11 +137,7 @@ export function EncounterBuilder({ encounter: encounterRef, campaign: campaignRe
         </EncounterHeaderActions>
       </EncounterHeader>
       <EncounterLinks>
-        <EncounterScenesField
-          campaignId={campaign.id}
-          encounter={encounter}
-          scenes={articlesOf(ArticleCategory.Scene)}
-        />
+        <EncounterScenesField campaignId={campaign.id} encounter={encounter} scenes={scenes} />
         <EncounterSessionField
           campaignId={campaign.id}
           encounterId={id}
@@ -152,7 +150,7 @@ export function EncounterBuilder({ encounter: encounterRef, campaign: campaignRe
           <EncounterDifficulty encounter={encounter} />
           <EncounterParty encounter={encounter} />
         </EncounterColumn>
-        <EncounterCombatants encounter={encounter} campaign={campaign} npcs={articlesOf(ArticleCategory.Person)} />
+        <EncounterCombatants encounter={encounter} campaign={campaign} npcs={npcs} />
       </EncounterColumns>
     </EncounterRoot>
   );

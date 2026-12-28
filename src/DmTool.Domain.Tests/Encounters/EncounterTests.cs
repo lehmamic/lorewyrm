@@ -117,7 +117,7 @@ public sealed class EncounterTests
 
         encounter.ChangeCombatants([enemy, Row(CombatantSide.Ally)], Now);
 
-        Assert.Equal([enemy], encounter.Opponents);
+        Assert.Equal([enemy], encounter.OpponentsBeside([]));
     }
 
     [Fact]

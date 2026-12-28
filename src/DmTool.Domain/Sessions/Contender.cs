@@ -1,3 +1,4 @@
+using DmTool.Domain.Articles;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
@@ -44,6 +45,9 @@ public sealed record Contender
 
     public FighterValues Values { get; }
 
+    // The NPC that a character of the group was, it may stand in the fight already.
+    public ArticleId? CompanionArticleId { get; private init; }
+
     private IReadOnlyList<string> FormerGroupKeys { get; }
 
     public static Contender Of(
@@ -70,8 +74,12 @@ public sealed record Contender
 
     public static Contender Of(Character character, FighterValues values) =>
         new(
-            null, character.Id, character.Name ?? string.Empty, FighterSide.Party, $"character:{character.Id}", 1,
-            isUnique: true, values, []);
+            null, character.Id, character.Name ?? string.Empty,
+            character.IsCompanion ? FighterSide.Ally : FighterSide.Party, $"character:{character.Id}", 1,
+            isUnique: true, values, [])
+        {
+            CompanionArticleId = character.CompanionArticleId,
+        };
 
     internal string FindGroupKeyAmong(IReadOnlySet<string> groupKeys) =>
         groupKeys.Contains(GroupKey) ? GroupKey : FormerGroupKeys.FirstOrDefault(groupKeys.Contains) ?? GroupKey;

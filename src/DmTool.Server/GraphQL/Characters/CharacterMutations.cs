@@ -1,5 +1,7 @@
 using DmTool.Application.Characters;
 using DmTool.Application.Characters.Commands.AddCharacterAddition;
+using DmTool.Application.Characters.Commands.AddNpcToGroup;
+using DmTool.Application.Characters.Commands.AnswerNpcReturn;
 using DmTool.Application.Characters.Commands.AssignCharacter;
 using DmTool.Application.Characters.Commands.ChangeCharacterAliases;
 using DmTool.Application.Characters.Commands.ChangeCharacterChoice;
@@ -18,6 +20,7 @@ using DmTool.Application.Characters.Commands.RemoveCharacterAddition;
 using DmTool.Application.Characters.Commands.RemoveCharacterFromCampaign;
 using DmTool.Application.Characters.Commands.RestoreCharacter;
 using DmTool.Application.Characters.Commands.RestoreCharacterAddition;
+using DmTool.Application.Characters.Commands.ReturnCharacterToNpc;
 using DmTool.Application.Characters.Commands.SaveCharacterDraft;
 using DmTool.Application.Characters.Commands.StartCampaignCharacter;
 using DmTool.Application.Characters.Commands.StartCharacter;
@@ -25,6 +28,7 @@ using DmTool.Application.Characters.Commands.StartCharacterWorkflow;
 using DmTool.Application.Characters.Commands.StartNpcCharacter;
 using DmTool.Application.Characters.Commands.StartOwnCharacter;
 using DmTool.Application.Characters.Commands.TransferCharacter;
+using DmTool.Application.Characters.Commands.WithdrawNpcReturn;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
@@ -267,4 +271,40 @@ internal static partial class CharacterMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         CharacterModel.From(await mediator.Send(new StartNpcCharacterCommand(articleId), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Lets an NPC with a character accompany the group. The character stays the same.")]
+    public static async Task<CharacterModel> AddNpcToGroupAsync(
+        [ID("Article")] ArticleId articleId,
+        [ID("User")] UserId? ownerId,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CharacterModel.From(await mediator.Send(new AddNpcToGroupCommand(articleId, ownerId), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription(
+        "Makes a character that was an NPC one again. With a player it only asks for it, see npcReturnRequestedAt.")]
+    public static async Task<CharacterModel> ReturnCharacterToNpcAsync(
+        [ID("Character")] CharacterId id,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CharacterModel.From(await mediator.Send(new ReturnCharacterToNpcCommand(id), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("The player answers the game master. Null when the character is an NPC the viewer cannot open.")]
+    public static async Task<CharacterModel?> AnswerNpcReturnAsync(
+        [ID("Character")] CharacterId id,
+        bool agrees,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        await mediator.Send(new AnswerNpcReturnCommand(id, agrees), cancellationToken) is { } character
+            ? CharacterModel.From(character)
+            : null;
+
+    [Error<ValidationError>]
+    public static async Task<CharacterModel> WithdrawNpcReturnAsync(
+        [ID("Character")] CharacterId id,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        CharacterModel.From(await mediator.Send(new WithdrawNpcReturnCommand(id), cancellationToken));
 }

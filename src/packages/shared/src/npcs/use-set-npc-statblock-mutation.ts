@@ -20,6 +20,7 @@ const mutation = graphql`
             character {
               id
               name
+              status
             }
           }
           vitals {

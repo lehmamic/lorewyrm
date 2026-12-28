@@ -12,6 +12,7 @@ import { DetailsEditingProvider } from '../../character-sheet/details-editing-co
 import { fallbackHeadLayout } from '../../character-sheet/header/fallback-head-layout';
 import { type Head, HeadContext, type HeadParts } from '../../character-sheet/header/head-context';
 import { SheetHead } from '../../character-sheet/header/sheet-head';
+import { AlertButtons } from '../../characters/alert-buttons.styled';
 import { CharacterAdditions } from '../../characters/character-additions';
 import { CharacterAliases } from '../../characters/character-aliases';
 import { CharacterDialog } from '../../characters/character-dialog';
@@ -29,6 +30,7 @@ import { CharacterStatus, isFormerCharacter } from '../../characters/character-s
 import { CharacterStatusBadge } from '../../characters/character-status-badge';
 import { CharacterUpgradeAlert } from '../../characters/character-upgrade-alert';
 import { MigrationHoldAlert } from '../../characters/migration-hold-alert';
+import { NpcReturnAlert } from '../../characters/npc-return-alert';
 import { RuleSystemChanged } from '../../characters/rule-system-changed';
 import { StoredCharacterValues } from '../../characters/stored-character-values';
 import { useCharacterActions } from '../../characters/use-character-actions';
@@ -59,7 +61,7 @@ import { ResourceNotFound } from '../not-found/resource-not-found';
 import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { characterPageQuery, characterPageQuery$data } from './__generated__/characterPageQuery.graphql';
-import { AlertButtons, CharacterSummary } from './character-page.styled';
+import { CharacterSummary } from './character-page.styled';
 
 type SheetAddress = {
   tab: string | null;
@@ -130,8 +132,9 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
   const discard = useDiscardWorkflow();
   const npcPath = campaignId && character.npcArticleId ? campaignNpcsPath(campaignId, character.npcArticleId) : null;
   const listPath = npcPath ?? charactersPath(campaignId);
+  const onGone = () => void navigate(listPath);
   const actions = useCharacterActions({
-    onGone: () => void navigate(listPath),
+    onGone,
     onRestored: (id) => void navigate(characterPath(campaignId, id)),
   });
   const pack = useRulePack(character.rulePlugin);
@@ -239,6 +242,7 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
         <>
           <MigrationHoldAlert hold={character.migrationHold} />
           <CharacterUpgradeAlert character={character} />
+          <NpcReturnAlert character={character} actions={actions} onGone={onGone} />
           {character.draft && !isFormer && (
             <Alert
               tone={Tone.Info}
@@ -411,6 +415,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
           ...characterAvatar_character
           ...characterAliases_character
           ...characterUpgradeAlert_character
+          ...npcReturnAlert_character
           ...characterFacts_character
           ...characterFlows_character
           ...characterPlaySheet_character

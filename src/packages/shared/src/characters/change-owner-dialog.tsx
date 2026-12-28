@@ -7,12 +7,19 @@ type ChangeOwnerDialogProps = {
   name: string;
   campaignId: string;
   ownerId: string | null;
+  isCompanion: boolean;
   isProcessing: boolean;
   onChange: (ownerId: string | null) => void;
   onClose: () => void;
 };
 
-function OwnerChoice({ campaignId, ownerId, isProcessing, onChange, onClose }: Omit<ChangeOwnerDialogProps, 'name'>) {
+function OwnerChoice({
+  campaignId,
+  ownerId,
+  isProcessing,
+  onChange,
+  onClose,
+}: Omit<ChangeOwnerDialogProps, 'name' | 'isCompanion'>) {
   const { t } = useLingui();
 
   return (
@@ -32,13 +39,17 @@ function OwnerChoice({ campaignId, ownerId, isProcessing, onChange, onClose }: O
   );
 }
 
-export function ChangeOwnerDialog({ name, ...props }: ChangeOwnerDialogProps) {
+export function ChangeOwnerDialog({ name, isCompanion, ...props }: ChangeOwnerDialogProps) {
   const { t } = useLingui();
 
   return (
     <ChoiceDialog
       title={t`Change the player of ${name}`}
-      description={t`The player sees the character in their own list and can take it to other campaigns.`}
+      description={
+        isCompanion
+          ? t`The player sees the whole character sheet with its notes. It becomes an NPC again only when the player agrees.`
+          : t`The player sees the character in their own list and can take it to other campaigns.`
+      }
       onClose={props.onClose}
     >
       <OwnerChoice {...props} />

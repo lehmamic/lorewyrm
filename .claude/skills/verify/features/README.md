@@ -87,6 +87,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 48 | [See where removed content is still used](clean-up-compendium.md) | retired packs, removed layers and entries, counts per place, referencing objects, rights, phone, German | 28, 33 |
 | 49 | [Fill in a choice that a finished character never made](fill-a-gap.md) | notice on the sheet, final or not, phone, refused second change | after 1 to 48, or alone |
 | 50 | [Shop with the starting money](shop-with-starting-money.md) | buy, keyboard, phone, too little money after another package, give back, finish, sheet | after 1 to 49, or alone |
+| 51 | [Turn an NPC into a character of the group and back](convert-npc.md) | join, player, secrets, consent, withdraw, fight, no character, phone | after 1 to 50, or alone |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.

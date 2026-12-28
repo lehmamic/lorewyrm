@@ -1,9 +1,30 @@
 import type { PartyCharacter } from '../encounters/character-chips';
 import { combatantInputOf, type CombatantRow, combatantRowsOf } from '../encounters/combatant-row';
+import { CombatantSide } from '../encounters/combatant-side';
 
 export type AddedRow = CombatantRow & { isIn: boolean };
 
-export type LineUpCharacter = PartyCharacter & { readonly takesPart: boolean };
+export type LineUpCharacter = PartyCharacter & {
+  readonly takesPart: boolean;
+  readonly companionArticleId?: string | null;
+};
+
+type FighterRef = { readonly characterId: string | null; readonly npcId: string | null; readonly side: string };
+
+type Identity = Pick<LineUpCharacter, 'characterId' | 'companionArticleId'>;
+
+export function isInFight(fighters: readonly FighterRef[], { characterId, companionArticleId }: Identity): boolean {
+  return fighters.some(
+    (fighter) => fighter.characterId === characterId || (!!companionArticleId && fighter.npcId === companionArticleId),
+  );
+}
+
+// An NPC that joined the group during the fight still stands there as before. Adding it brings its side and its sheet.
+export function canJoinFight(fighters: readonly FighterRef[], { characterId, companionArticleId }: Identity): boolean {
+  return !fighters.some(
+    (fighter) => fighter.characterId === characterId && !(companionArticleId && fighter.side === CombatantSide.Enemy),
+  );
+}
 
 export type PreparedCombatant = Omit<CombatantRow, 'id' | 'loot'> & { id: string };
 

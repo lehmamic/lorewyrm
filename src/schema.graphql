@@ -322,6 +322,17 @@ type Mutation {
     @cost(weight: "10")
   startNpcCharacter(input: StartNpcCharacterInput!): StartNpcCharacterPayload!
     @cost(weight: "10")
+  "Lets an NPC with a character accompany the group. The character stays the same."
+  addNpcToGroup(input: AddNpcToGroupInput!): AddNpcToGroupPayload!
+    @cost(weight: "10")
+  "Makes a character that was an NPC one again. With a player it only asks for it, see npcReturnRequestedAt."
+  returnCharacterToNpc(input: ReturnCharacterToNpcInput!): ReturnCharacterToNpcPayload!
+    @cost(weight: "10")
+  "The player answers the game master. Null when the character is an NPC the viewer cannot open."
+  answerNpcReturn(input: AnswerNpcReturnInput!): AnswerNpcReturnPayload!
+    @cost(weight: "10")
+  withdrawNpcReturn(input: WithdrawNpcReturnInput!): WithdrawNpcReturnPayload!
+    @cost(weight: "10")
   "Marks all entries and book sections of a content pack as removed. Nothing is deleted. Only for administrators."
   retireContentPack(input: RetireContentPackInput!): RetireContentPackPayload!
     @cost(weight: "10")
@@ -492,6 +503,11 @@ type AddDateProposalPayload {
   errors: [AddDateProposalError!]
 }
 
+type AddNpcToGroupPayload {
+  character: Character
+  errors: [AddNpcToGroupError!]
+}
+
 type AddSessionFightersPayload {
   session: Session
   errors: [AddSessionFightersError!]
@@ -500,6 +516,11 @@ type AddSessionFightersPayload {
 type AddSessionLogPayload {
   sessionLog: SessionLog
   errors: [AddSessionLogError!]
+}
+
+type AnswerNpcReturnPayload {
+  character: Character
+  errors: [AnswerNpcReturnError!]
 }
 
 type Appearance {
@@ -511,6 +532,8 @@ type Article implements Node {
   id: ID!
   "The NPCs of a plot or a scene, with those of the plots above it. Empty for players and for every other article."
   assignedNpcs: [AssignedNpc!]! @cost(weight: "10")
+  "The character of an NPC while it accompanies the group, when the viewer may open it."
+  companion: Character @cost(weight: "10")
   "Where an NPC appears. Null for everyone but game masters and for everything but an NPC."
   appearsIn: NpcAppearances @cost(weight: "10")
   name: String!
@@ -989,6 +1012,13 @@ type Character implements Node {
   ruleOptions: [RuleOptionSetting!]!
   additions: [CharacterAddition!]!
   viewerCanChangeAdditions: Boolean!
+  "An NPC that accompanies the group. It keeps its article."
+  isCompanion: Boolean!
+  "The article of the NPC that accompanies the group, when the viewer may open it."
+  companionArticleId: ID
+  "When the game master asked the player to give the character back as an NPC. Null without an open request."
+  npcReturnRequestedAt: DateTime
+  viewerCanMakeNpc: Boolean!
 }
 
 "An entry given to a finished character outside its choices."
@@ -2015,6 +2045,11 @@ type RetireContentPackPayload {
   errors: [RetireContentPackError!]
 }
 
+type ReturnCharacterToNpcPayload {
+  character: Character
+  errors: [ReturnCharacterToNpcError!]
+}
+
 type RevertMigrationRunPayload {
   migrationRun: MigrationRun
   errors: [RevertMigrationRunError!]
@@ -2500,6 +2535,11 @@ type WithdrawCampaignInvitationPayload {
   errors: [WithdrawCampaignInvitationError!]
 }
 
+type WithdrawNpcReturnPayload {
+  character: Character
+  errors: [WithdrawNpcReturnError!]
+}
+
 type WithdrawWorldInvitationPayload {
   world: World
   errors: [WithdrawWorldInvitationError!]
@@ -2589,9 +2629,13 @@ union AddCharacterAdditionError = ValidationError
 
 union AddDateProposalError = ValidationError
 
+union AddNpcToGroupError = ValidationError
+
 union AddSessionFightersError = ValidationError
 
 union AddSessionLogError = ValidationError
+
+union AnswerNpcReturnError = ValidationError
 
 union AssignBookError = ValidationError
 
@@ -2773,6 +2817,8 @@ union RestoreWorldInvitationError = ValidationError
 
 union RetireContentPackError = ValidationError
 
+union ReturnCharacterToNpcError = ValidationError
+
 union RevertMigrationRunError = ValidationError
 
 union RevokeBookError = ValidationError
@@ -2841,6 +2887,8 @@ union VoteOnDateError = ValidationError
 
 union WithdrawCampaignInvitationError = ValidationError
 
+union WithdrawNpcReturnError = ValidationError
+
 union WithdrawWorldInvitationError = ValidationError
 
 input AcceptInvitationInput {
@@ -2859,6 +2907,11 @@ input AddDateProposalInput {
   date: LocalDateTime!
 }
 
+input AddNpcToGroupInput {
+  articleId: ID!
+  ownerId: ID
+}
+
 input AddSessionFightersInput {
   id: ID!
   encounterId: ID!
@@ -2873,6 +2926,11 @@ input AddSessionLogInput {
   text: String
   secret: String
   characterId: ID
+}
+
+input AnswerNpcReturnInput {
+  id: ID!
+  agrees: Boolean!
 }
 
 input AppearanceInput {
@@ -3501,6 +3559,10 @@ input RetireContentPackInput {
   id: ID!
 }
 
+input ReturnCharacterToNpcInput {
+  id: ID!
+}
+
 input RevertMigrationRunInput {
   id: ID!
 }
@@ -3733,6 +3795,10 @@ input VoteOnDateInput {
 input WithdrawCampaignInvitationInput {
   id: ID!
   invitationId: ID!
+}
+
+input WithdrawNpcReturnInput {
+  id: ID!
 }
 
 input WithdrawWorldInvitationInput {

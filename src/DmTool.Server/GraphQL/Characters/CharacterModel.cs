@@ -46,7 +46,15 @@ public sealed record CharacterModel(
     [property: GraphQLDescription("The rule options its campaign has set; every other option has the default of the plugin.")]
     IReadOnlyList<RuleOptionSettingModel> RuleOptions,
     IReadOnlyList<CharacterAdditionModel> Additions,
-    bool ViewerCanChangeAdditions)
+    bool ViewerCanChangeAdditions,
+    [property: GraphQLDescription("An NPC that accompanies the group. It keeps its article.")]
+    bool IsCompanion,
+    [property: ID("Article")]
+    [property: GraphQLDescription("The article of the NPC that accompanies the group, when the viewer may open it.")]
+    ArticleId? CompanionArticleId,
+    [property: GraphQLDescription("When the game master asked the player to give the character back as an NPC. Null without an open request.")]
+    Instant? NpcReturnRequestedAt,
+    bool ViewerCanMakeNpc)
 {
     public static CharacterModel From(CharacterResponse character) =>
         new(
@@ -75,7 +83,11 @@ public sealed record CharacterModel(
             CharacterImagesModel.From(character.Images),
             [.. character.RuleOptions.Select(RuleOptionSettingModel.From)],
             [.. character.Additions.Select(CharacterAdditionModel.From)],
-            character.ViewerCanChangeAdditions);
+            character.ViewerCanChangeAdditions,
+            character.IsCompanion,
+            character.CompanionArticleId is { } companion ? ArticleId.From(companion) : null,
+            character.NpcReturnRequestedAt,
+            character.ViewerCanMakeNpc);
 
     [ID("Campaign")]
     [GraphQLDeprecated("Use currentCampaign. Fails for a character without a campaign.")]

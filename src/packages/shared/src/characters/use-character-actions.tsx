@@ -14,6 +14,7 @@ import { useChangeCharacterOwnerMutation } from './use-change-character-owner-mu
 import { useChangeCharacterStatusMutation } from './use-change-character-status-mutation';
 import { useCharacterLabels } from './use-character-labels';
 import { useDeleteCharacterMutation } from './use-delete-character-mutation';
+import { useNpcGroupActions } from './use-npc-group-actions';
 import { useRemoveCharacterFromCampaignMutation } from './use-remove-character-from-campaign-mutation';
 import { useRestoreCharacterMutation } from './use-restore-character-mutation';
 import { useTransferCharacterMutation } from './use-transfer-character-mutation';
@@ -57,6 +58,7 @@ export function useCharacterActions({ onChanged, onGone, onRestored }: Character
       return false;
     }
   };
+  const npcGroup = useNpcGroupActions(attempt);
   const undo = (action: () => Promise<unknown>) => () => void attempt(action);
 
   const show = (id: string) => setDeletedIds((ids) => ids.filter((candidate) => candidate !== id));
@@ -122,10 +124,17 @@ export function useCharacterActions({ onChanged, onGone, onRestored }: Character
   };
 
   const changeOwner = async (id: string, name: string, previous: string | null, next: string | null) => {
-    const isChanged = await attempt(() => owner.execute({ input: { id, ownerId: next } }));
-    if (isChanged) {
+    let canChangeBack = false;
+    const isChanged = await attempt(async () => {
+      const response = await owner.execute({ input: { id, ownerId: next } });
+      canChangeBack = response.changeCharacterOwner.character?.viewerCanChangeOwner ?? false;
+    });
+    const title = t`Changed the player of ${name}`;
+    if (isChanged && !canChangeBack) {
+      toast({ title });
+    } else if (isChanged) {
       showUndo({
-        title: t`Changed the player of ${name}`,
+        title,
         onUndo: undo(() => owner.execute({ input: { id, ownerId: previous } })),
       });
     }
@@ -158,6 +167,7 @@ export function useCharacterActions({ onChanged, onGone, onRestored }: Character
   };
 
   return {
+    ...npcGroup,
     deletedIds,
     remove,
     changeStatus,

@@ -28,6 +28,7 @@ export type SceneNpcSources = {
   content: string;
   combatants: readonly NpcMention[];
   index: LinkIndex | null;
+  companionIds: ReadonlySet<string>;
 };
 
 type NpcCombatant = { readonly npcId: string | null | undefined; readonly name: string };
@@ -55,7 +56,15 @@ function mentionedNpcs(content: string, combatants: readonly NpcMention[], index
 }
 
 // One entry per NPC, from the strongest source: the scene, a plot above it, this session, the text or an encounter
-export function sceneNpcs({ sceneId, assigned, added, content, combatants, index }: SceneNpcSources): SceneNpc[] {
+export function sceneNpcs({
+  sceneId,
+  assigned,
+  added,
+  content,
+  combatants,
+  index,
+  companionIds,
+}: SceneNpcSources): SceneNpc[] {
   const npcOf = (id: string, name: string, kind: NpcSourceKind, plotName: string | null = null) => ({
     id,
     name,
@@ -77,7 +86,7 @@ export function sceneNpcs({ sceneId, assigned, added, content, combatants, index
   const byId = new Map<string, SceneNpc>();
 
   for (const npc of ranked) {
-    if (!byId.has(npc.id)) {
+    if (!byId.has(npc.id) && !companionIds.has(npc.id)) {
       byId.set(npc.id, npc);
     }
   }

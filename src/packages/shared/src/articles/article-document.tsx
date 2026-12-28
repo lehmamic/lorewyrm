@@ -94,12 +94,25 @@ export function ArticleDocument({
             statblockId
             characterId
             character {
+              id
               name
+              status
             }
           }
           loot {
             entryId
             text
+          }
+        }
+        companion {
+          id
+          name
+          viewerIsOwner
+          viewerCanMakeNpc
+          npcReturnRequestedAt
+          owner {
+            userId
+            displayName
           }
         }
         references {
@@ -205,6 +218,7 @@ export function ArticleDocument({
       playedChange={playedChange}
       onCreateChild={(category) => onCreateChild(article.id, category)}
       isDeleting={deleteArticle.isProcessing}
+      onChanged={onChanged}
     />
   );
 }

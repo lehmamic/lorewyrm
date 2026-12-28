@@ -32,6 +32,7 @@ export type SceneNpcBlockProps = {
   combatants: readonly NpcMention[];
   assigned: SceneNpcSources['assigned'];
   choices: readonly NpcChoice[];
+  companionIds: ReadonlySet<string>;
   session: ReturnType<typeof useSessionNpcs>;
 };
 
@@ -42,6 +43,7 @@ export function SceneNpcBlock({
   combatants,
   assigned,
   choices,
+  companionIds,
   session: { sessionId, hasRun, npcs: added },
 }: SceneNpcBlockProps) {
   const { t } = useLingui();
@@ -51,7 +53,7 @@ export function SceneNpcBlock({
   const { execute: setSessionNpc } = useSetSessionNpcMutation();
   const { execute: setSceneNpc } = useSetArticleNpcMutation();
   const [mode, setMode] = useState<AddMode>(AddMode.Session);
-  const npcs = sceneNpcs({ sceneId, assigned, added, content, combatants, index });
+  const npcs = sceneNpcs({ sceneId, assigned, added, content, combatants, index, companionIds });
   const roles = new Map(choices.map(({ id, role }) => [id, role]));
 
   const setForSession = (npcId: string, isPresent: boolean, isFirstOfRun = false) =>

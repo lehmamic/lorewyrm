@@ -15,6 +15,7 @@ import { NpcAppearances } from './npc-appearances';
 import { NpcBoundary } from './npc-boundary';
 import { type NpcData, statblockChoiceOf } from './npc-draft';
 import { NpcGameMasterBadge } from './npc-game-master-badge';
+import { NpcGroup } from './npc-group';
 import { NpcLootSection } from './npc-loot-section';
 import { NpcSecretTexts } from './npc-secret-texts';
 import { NpcSecretsGroup } from './npc-secrets-group';
@@ -32,9 +33,10 @@ export type NpcViewProps = {
   articles: readonly ArticleListItem[];
   toolbar: ReactNode;
   facts: ReactNode;
+  onChanged: () => void;
 };
 
-export function NpcView({ campaignId, article, npc, articles, toolbar, facts }: NpcViewProps) {
+export function NpcView({ campaignId, article, npc, articles, toolbar, facts, onChanged }: NpcViewProps) {
   const { t } = useLingui();
   const statblockHeadingId = useId();
   const statblock = useMemo(() => statblockChoiceOf(npc), [npc]);
@@ -84,21 +86,24 @@ export function NpcView({ campaignId, article, npc, articles, toolbar, facts }: 
         <DocumentAside label={t`Details`} isSticky={false}>
           {toolbar}
           {facts}
+          <NpcGroup campaignId={campaignId} article={article} onChanged={onChanged} />
           <NpcTexts npc={npc} isCompact />
           {canEdit && (
             <NpcSecretsGroup level={3} isCompact>
               <NpcSecretTexts npc={npc} />
-              <NpcSectionBlock title={t`Stat block`} level={4}>
-                <NpcBoundary>
-                  <NpcStatblockControl
-                    campaignId={campaignId}
-                    articleId={article.id}
-                    value={statblock}
-                    picks={picks}
-                    maximumHitPoints={vitals?.maximumHitPoints ?? null}
-                  />
-                </NpcBoundary>
-              </NpcSectionBlock>
+              {!article.companion && (
+                <NpcSectionBlock title={t`Stat block`} level={4}>
+                  <NpcBoundary>
+                    <NpcStatblockControl
+                      campaignId={campaignId}
+                      articleId={article.id}
+                      value={statblock}
+                      picks={picks}
+                      maximumHitPoints={vitals?.maximumHitPoints ?? null}
+                    />
+                  </NpcBoundary>
+                </NpcSectionBlock>
+              )}
               <NpcLootSection campaignId={campaignId} npc={npc} />
               <NpcSectionBlock title={t`Appears in`} level={4}>
                 <NpcBoundary>

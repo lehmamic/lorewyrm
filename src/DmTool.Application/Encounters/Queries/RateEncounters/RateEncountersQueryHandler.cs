@@ -38,9 +38,9 @@ public sealed partial class RateEncountersQueryHandler(
             var (plugin, _) = await plugins.ResolveForAsync(campaign, cancellationToken);
             var session = plugin is null ? null : await engine.OpenForCampaignAsync(campaign, plugin, cancellationToken);
             var sources = await sourceLoader.LoadAsync(
-                campaign, group.SelectMany(encounter => encounter.Opponents), query.Locale, cancellationToken);
+                campaign, group.SelectMany(encounter => encounter.OpponentsBeside(party)), query.Locale, cancellationToken);
             var names = await opponentNames.LoadAsync(
-                group.SelectMany(encounter => encounter.Opponents)
+                group.SelectMany(encounter => encounter.OpponentsBeside(party))
                     .Select(opponent => new StoredOpponent(campaign, opponent.Source.EntryId)),
                 cancellationToken);
 
@@ -51,7 +51,7 @@ public sealed partial class RateEncountersQueryHandler(
                     .. encounter.ParticipantsAmong(party).Select(character => CharacterState.LevelOf(character.State)),
                 ];
                 ratings.Add(await RateAsync(
-                    encounter, session, levels, sources, names, query.Locale, cancellationToken));
+                    encounter, [.. encounter.OpponentsBeside(party)], session, levels, sources, names, query.Locale, cancellationToken));
             }
         }
 
@@ -76,6 +76,7 @@ public sealed partial class RateEncountersQueryHandler(
 
     private async Task<EncounterRatingResponse> RateAsync(
         Encounter encounter,
+        Combatant[] opponents,
         CharacterRuleSession? session,
         int[] levels,
         CombatantSources sources,
@@ -93,7 +94,6 @@ public sealed partial class RateEncountersQueryHandler(
             return NotRated(encounter, EncounterRatingIssue.NoParticipants);
         }
 
-        var opponents = encounter.Opponents.ToArray();
         Combatant[] withoutStatblock = [.. opponents.Where(sources.IsNpcWithoutStatblock)];
         if (withoutStatblock.Length > 0)
         {

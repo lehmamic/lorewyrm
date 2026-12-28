@@ -19,7 +19,7 @@ import {
 } from '@lorewyrm/design-system';
 
 import { useIsAdministrator } from '../../account/use-is-administrator';
-import { CompendiumEntryTable } from '../../compendium/compendium-entry-table';
+import { CompendiumEntryTable, type MainFacet } from '../../compendium/compendium-entry-table';
 import {
   compendiumFilterSearch,
   type CompendiumUrlState,
@@ -91,12 +91,14 @@ const entryListFragment = graphql`
 function EntryList({
   query,
   campaignId,
+  mainFacet,
   filters,
   onPageChange,
   onReset,
 }: {
   query: compendiumPage_query$key;
   campaignId: string | null;
+  mainFacet: MainFacet | null;
   filters: CompendiumUrlState;
   onPageChange: (page: number) => void;
   onReset: () => void;
@@ -162,7 +164,12 @@ function EntryList({
           />
         )
       ) : (
-        <CompendiumEntryTable entries={entries} campaignId={campaignId} showType={!filters.type} />
+        <CompendiumEntryTable
+          entries={entries}
+          campaignId={campaignId}
+          showType={!filters.type}
+          mainFacet={mainFacet}
+        />
       )}
       {hasNext && (
         <ListFooter>
@@ -178,11 +185,13 @@ function EntryList({
 
 function EntryResults({
   scope,
+  mainFacet,
   filters,
   onPageChange,
   onReset,
 }: {
   scope: Scope;
+  mainFacet: MainFacet | null;
   filters: CompendiumUrlState;
   onPageChange: (page: number) => void;
   onReset: () => void;
@@ -223,6 +232,7 @@ function EntryResults({
     <EntryList
       query={data}
       campaignId={scope.campaignId}
+      mainFacet={mainFacet}
       filters={filters}
       onPageChange={onPageChange}
       onReset={onReset}
@@ -247,6 +257,7 @@ function CompendiumBrowser({ scope }: { scope: Scope }) {
           facets {
             key
             label
+            isMain
             values {
               value
               label
@@ -262,6 +273,7 @@ function CompendiumBrowser({ scope }: { scope: Scope }) {
   const shown = knownCompendiumFilters(deferred, compendiumFilters);
   const type = compendiumFilters.types.find((candidate) => candidate.type === filters.type)?.type ?? null;
   const selected = type ?? allTypes;
+  const mainFacet = shown.type ? (compendiumFilters.facets.find(({ isMain }) => isMain) ?? null) : null;
   const total = compendiumFilters.types.reduce((sum, { count }) => sum + count, 0);
 
   return (
@@ -321,7 +333,7 @@ function CompendiumBrowser({ scope }: { scope: Scope }) {
               })}
           </FilterBar>
           <PageQueryBoundary>
-            <EntryResults scope={scope} filters={shown} onPageChange={setPage} onReset={reset} />
+            <EntryResults scope={scope} mainFacet={mainFacet} filters={shown} onPageChange={setPage} onReset={reset} />
           </PageQueryBoundary>
         </ResultArea>
       </TabsContent>

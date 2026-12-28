@@ -35,7 +35,7 @@ export const articleCategories = [
 ] as const;
 export type ArticleCategory = (typeof articleCategories)[number];
 
-export const articleStatuses = ['DRAFT', 'STUB', 'PUBLISHED', 'OUTDATED'] as const;
+export const articleStatuses = ['DRAFT', 'STUB', 'READY', 'PUBLISHED', 'OUTDATED'] as const;
 export type ArticleStatus = (typeof articleStatuses)[number];
 export type ImportedArticleStatus = Exclude<ArticleStatus, 'PUBLISHED'>;
 

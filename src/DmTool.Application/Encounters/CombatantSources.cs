@@ -16,6 +16,8 @@ internal sealed record CombatantSources(
 
     public CharacterId? FindCharacterId(Combatant combatant) => FindNpc(combatant)?.CharacterId;
 
+    public IReadOnlyList<NpcStatblockPick> FindChoices(Combatant combatant) => FindNpc(combatant)?.Choices ?? [];
+
     public (EntryReading? Entry, string? Statblock) Find(Combatant combatant)
     {
         var npc = FindNpc(combatant);

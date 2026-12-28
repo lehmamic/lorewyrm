@@ -131,9 +131,9 @@ export function invitationPath(token: string): string {
   return `/invitations/${encodeURIComponent(token)}`;
 }
 
-export function worldWikiPath(worldId: string, articleId?: string): string {
+export function worldWikiPath(worldId: string, articleId?: string, search?: string): string {
   const wiki = `${worldPath(worldId)}/wiki`;
-  return articleId ? `${wiki}/${encodeURIComponent(articleId)}` : wiki;
+  return withSearch(articleId ? `${wiki}/${encodeURIComponent(articleId)}` : wiki, search);
 }
 
 export function campaignArticlesPath(campaignId: string, articleId?: string, search?: string): string {

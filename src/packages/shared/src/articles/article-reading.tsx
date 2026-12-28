@@ -44,7 +44,20 @@ export function ArticleReading({
           relationships
           rumours
           secret
+          vitals {
+            maximumHitPoints
+            damage
+            temporaryHitPoints
+            conditions {
+              entryId
+              level
+            }
+          }
           statblock {
+            choices {
+              choice
+              options
+            }
             entryId
             statblockId
             characterId
@@ -83,7 +96,7 @@ export function ArticleReading({
       {!content && !(npc && hasNpcContent(npc)) && (
         <Text color={TextColor.Muted}>{t`This article has no content yet.`}</Text>
       )}
-      {npc && campaignId && showNpcDetails && <NpcSections campaignId={campaignId} npc={npc} />}
+      {npc && campaignId && showNpcDetails && <NpcSections campaignId={campaignId} articleId={id} npc={npc} />}
     </LinkScope>
   );
 }

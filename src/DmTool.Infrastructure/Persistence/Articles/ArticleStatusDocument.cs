@@ -7,4 +7,5 @@ internal enum ArticleStatusDocument
     Canon,
     Published,
     Outdated,
+    Ready,
 }

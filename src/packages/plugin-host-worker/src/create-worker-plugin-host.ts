@@ -15,6 +15,7 @@ import {
   type RollDescription,
   type RollResult,
   type RuleEntrySource,
+  type StatblockChoice,
   type StatblockData,
   type StatblockView,
   type StepIssue,
@@ -283,6 +284,8 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
       (await call(pluginId, 'validateStep', request, 0, callOptions)) as StepIssue[],
     readStatblock: async (pluginId, request, callOptions) =>
       (await call(pluginId, 'readStatblock', request, 0, callOptions)) as StatblockData,
+    statblockChoices: async (pluginId, request, callOptions) =>
+      (await call(pluginId, 'statblockChoices', request, 0, callOptions)) as StatblockChoice[],
     describeStatblock: async (pluginId, request, callOptions) =>
       (await call(pluginId, 'describeStatblock', request, 0, callOptions)) as StatblockView,
     describeOptions: async (pluginId, request, callOptions) =>

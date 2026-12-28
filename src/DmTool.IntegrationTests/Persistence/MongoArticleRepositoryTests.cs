@@ -47,6 +47,39 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
     }
 
     [Fact]
+    public async Task StoresAReadyArticleAsADraftThatAnOlderServerCanRead()
+    {
+        var database = mongo.NewDatabase();
+        var repository = await CreateAsync(database);
+        var article = ArticleFactory.InWorld(WorldFactory.Own(UserId.New()));
+        article.ChangeStatus(ArticleStatus.Ready, Later);
+        await repository.AddAsync(article, Token);
+        var documents = database.GetCollection<BsonDocument>(ArticleDocument.CollectionName);
+
+        var stored = await documents.Find(FilterDefinition<BsonDocument>.Empty).SingleAsync(Token);
+        Assert.Equal("Draft", stored["status"].AsString);
+        Assert.True(stored["isReady"].AsBoolean);
+        Assert.Equal(ArticleStatus.Ready, (await repository.FindByIdAsync(article.Id, Token))!.Status);
+
+        await documents.UpdateOneAsync(
+            FilterDefinition<BsonDocument>.Empty,
+            Builders<BsonDocument>.Update.Set("status", "Ready").Unset("isReady"),
+            cancellationToken: Token);
+        Assert.Equal(ArticleStatus.Ready, (await repository.FindByIdAsync(article.Id, Token))!.Status);
+
+        await documents.UpdateOneAsync(
+            FilterDefinition<BsonDocument>.Empty,
+            Builders<BsonDocument>.Update.Set("status", "Stub").Set("isReady", true),
+            cancellationToken: Token);
+        var loaded = (await repository.FindByIdAsync(article.Id, Token))!;
+        Assert.Equal(ArticleStatus.Stub, loaded.Status);
+
+        loaded.ChangeStatus(ArticleStatus.Published, Later);
+        await repository.UpdateAsync(loaded, Token);
+        Assert.False((await documents.Find(FilterDefinition<BsonDocument>.Empty).SingleAsync(Token)).Contains("isReady"));
+    }
+
+    [Fact]
     public async Task StoresAliasesAndLoadsDocumentsWithoutThem()
     {
         var database = mongo.NewDatabase();

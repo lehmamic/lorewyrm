@@ -47,7 +47,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 8 | [Bring a character into a campaign](share-character.md) | assign, hand over, delete, leave | 1, 7 |
 | 9 | [Give a character a name, an avatar and a cover](character-pictures.md) | rename, upload, crop, lists, members, fight, copy, remove, rights | 1, 7 |
 | 10 | [Write and publish articles](write-articles.md) | edit, drafts, publish | 7 |
-| 11 | [Describe people of the game master](manage-npcs.md) | NPC, stat block, links, plots and scenes, secrets | 7, 10 |
+| 11 | [Describe people of the game master](manage-npcs.md) | NPC, stat block and its choices, character sheet, links, plots and scenes, secrets | 7, 10 |
 | 12 | [Plan plots and scenes](plan-scenes.md) | plot, scene graph, transitions, NPCs | 7, 10 |
 | 13 | [Make own stat blocks](own-stat-blocks.md) | copy, edit, print, delete | 7 |
 | 14 | [Find a date for a session](schedule-session.md) | date poll, votes, bell | 5, 7 |

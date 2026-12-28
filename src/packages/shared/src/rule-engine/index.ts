@@ -20,6 +20,7 @@ export type {
   RollRequest,
   RollResult,
   RuleEntrySource,
+  StatblockChoice,
   StatblockData,
   StatblockView,
   StepIssue,

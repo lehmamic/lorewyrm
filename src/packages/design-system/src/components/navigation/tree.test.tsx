@@ -66,6 +66,28 @@ function dragAt(type: 'dragOver' | 'drop', element: HTMLElement, transfer: objec
 }
 
 describe('Tree', () => {
+  it('marks the label of a muted node and keeps it usable', async () => {
+    const onSelect = vi.fn();
+    const { container } = renderTree({ nodes: [{ ...nodes[0]!, isMuted: true }, nodes[1]!], onSelect });
+
+    expect(screen.getByText('Sword Coast')).toHaveAttribute('data-muted', 'true');
+    expect(screen.getByText('Vesperhold')).not.toHaveAttribute('data-muted');
+    await userEvent.click(screen.getByText('Sword Coast'));
+    expect(onSelect).toHaveBeenCalledWith('coast');
+    await expectNoAxeViolations(container);
+  });
+
+  it('opens a node that gets its first children later and leaves closed ones closed', async () => {
+    const leaf: TreeNode = { id: 'late', label: 'Late' };
+    const { rerender } = render(<Tree label="Wiki" nodes={[...nodes, leaf]} />);
+    await userEvent.click(screen.getByTestId('tree-toggle-coast'));
+
+    rerender(<Tree label="Wiki" nodes={[...nodes, { ...leaf, children: [{ id: 'child', label: 'Child' }] }]} />);
+
+    expect(screen.getByRole('treeitem', { name: 'Child' })).toBeInTheDocument();
+    expect(screen.getByRole('treeitem', { name: 'Sword Coast' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('renders the nodes with their levels', () => {
     renderTree();
 

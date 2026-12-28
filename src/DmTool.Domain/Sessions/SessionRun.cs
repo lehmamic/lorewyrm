@@ -1,3 +1,4 @@
+using DmTool.Domain.Articles;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
@@ -89,6 +90,14 @@ public sealed class SessionRun
         FindFight(encounterId) is { } fight
             ? WithFight(change(fight))
             : throw new DomainException("This fight has not been started.");
+
+    internal SessionRun WithNpcMaximum(ArticleId npcId, int? maximum) =>
+        new(
+            Path,
+            Notes,
+            [.. Fights.Select(fight => fight.IsEnded ? fight : fight.WithNpcMaximum(npcId, maximum))],
+            Npcs,
+            AbsentCharacterIds);
 
     internal SessionRun WithNpc(SessionNpc npc)
     {

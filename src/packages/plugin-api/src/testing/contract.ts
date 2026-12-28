@@ -1,5 +1,5 @@
 import type { PluginBundle } from '../v1/contract.ts';
-import type { Entry, GoldenCase } from '../v1/schema-types.ts';
+import type { Entry, GoldenCase, StatblockChoice } from '../v1/schema-types.ts';
 import { createFakeHost } from './fake-host.ts';
 import { goldenEqual, runGoldenCases } from './golden.ts';
 
@@ -52,9 +52,32 @@ export function verifyPluginContract(
       );
     } else if (!goldenEqual(actual, again)) {
       failures.push(`${bundle.manifest.id} / ${testCase.name}: the same seed gave different results.`);
+    } else if (testCase.operation === 'statblockChoices') {
+      const problems = statblockChoiceProblems(actual as StatblockChoice[]);
+      failures.push(...problems.map((problem) => `${bundle.manifest.id} / ${testCase.name}: ${problem}`));
     }
   }
   return failures;
+}
+
+function repeated(items: readonly { id: string }[]): string[] {
+  return [...new Set(items.map(({ id }) => id).filter((id, index, ids) => ids.indexOf(id) !== index))];
+}
+
+function statblockChoiceProblems(choices: readonly StatblockChoice[]): string[] {
+  return [
+    ...repeated(choices).map((id) => `two choices have the id "${id}". Give every choice an id of its own.`),
+    ...choices.flatMap(({ id, count, options }) => [
+      ...repeated(options).map(
+        (option) => `the choice "${id}" has two options "${option}". Give every option an id of its own.`,
+      ),
+      ...(count > options.length
+        ? [
+            `the choice "${id}" asks for ${count} of ${options.length} options, so it stays open forever. Lower count or add options.`,
+          ]
+        : []),
+    ]),
+  ];
 }
 
 export { runGoldenCases };

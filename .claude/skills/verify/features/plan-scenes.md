@@ -8,6 +8,7 @@ A game master builds a plot from scenes, says what leads where, sees it as a gra
 - `scene-transition` says which scene comes next, and when.
 - `graph-edit` changes and removes an arrow in the graph, with undo.
 - `plot-npcs` assigns NPCs to a plot and to a scene. A scene shows those of the plots above it.
+- `scene-ready` marks a scene as fully prepared. `Scenes` of its plot show it.
 - `scene-played` marks a scene or a plot as played, counts the scenes of a plot and hides what was played.
 - `plot-suggestion` offers to mark a plot once all of its scenes are played, and never does so by itself.
 - `plan-hidden` keeps the plan from players, also for a published scene.
@@ -85,6 +86,19 @@ gone button "Boarding in fog leads to The open sea"
 click button "Undo"
 see button "Boarding in fog leads to The open sea: if the rope breaks"
 settle
+```
+
+- **Mark a scene ready.** The scenes of its plot show it.
+
+```steps gm
+click in tree "Plan" text ="The open sea"
+see h2 "The open sea"
+click button "Change status: Draft"
+click menuitemradio "Ready"
+see button "Change status: Ready"
+click in tree "Plan" text ="The night ferry"
+see in region "Scenes" text "Ready"
+shot scene-ready
 ```
 
 - **NPCs of a plot and a scene.** `Tallow` joins the plot and shows in its scene, without a button to remove it there. A new NPC joins the scene
@@ -189,6 +203,8 @@ see text "Only the game masters plan the campaign"
 shot plan-player
 mcp list_scene_transitions {"campaignId":"<campaign>"}
 lacks "if the rope breaks"
+mcp list_articles {"campaignId":"<campaign>"}
+lacks "The open sea"
 mcp get_article {"articleId":"<scene>"}
 lacks "if the rope breaks"
 lacks /"isPlayed": (true|false)/

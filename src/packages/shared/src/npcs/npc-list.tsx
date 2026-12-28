@@ -6,6 +6,8 @@ import { NavLink } from 'react-router';
 import { Button, ButtonVariant, ControlSize, SearchInput, Select, Text, TextColor } from '@lorewyrm/design-system';
 
 import { ArticleStatusDot } from '../articles/article-status-dot';
+import { ArticleStatusFilter, matchesStatusFilter } from '../articles/article-status-filter';
+import { ArticleStatusFilterSelect } from '../articles/article-status-filter-select';
 import { useLocale } from '../i18n/locale-provider';
 import { ListGroups, ListNoMatch, StackedListControls } from '../lists/list-controls.styled';
 import { ListGroup } from '../lists/list-group';
@@ -56,16 +58,18 @@ export function NpcList({ campaignId, npcs: npcsKey, canEdit, onNew }: NpcListPr
   const parents = targetsOf(npcs, parentsOf, locale);
   const parent = knownFilter(state.parent, parents);
   const isGrouped = state.grouping === NpcGrouping.Parent;
+  const status = canEdit ? state.status : ArticleStatusFilter.All;
   const text = search.trim().toLowerCase();
   const visible = npcs.filter(
     (npc) =>
       matchesFilter(parentsOf(npc), parent) &&
+      matchesStatusFilter(npc.status, status) &&
       [npc.name, ...detailsOf(npc), npc.parent?.name, npc.summary].some((value) => value?.toLowerCase().includes(text)),
   );
 
   const showAll = () => {
     setSearch('');
-    change({ search: '', parent: null });
+    change({ search: '', parent: null, status: ArticleStatusFilter.All });
   };
 
   const items = (listed: readonly Npc[], label: { 'aria-label': string } | { 'aria-labelledby': string }) => (
@@ -123,6 +127,7 @@ export function NpcList({ campaignId, npcs: npcsKey, canEdit, onNew }: NpcListPr
               value={parent}
               onValueChange={(next) => change({ parent: next })}
             />
+            {canEdit && <ArticleStatusFilterSelect value={status} onValueChange={(next) => change({ status: next })} />}
             <Select
               size={ControlSize.Small}
               aria-label={t`Group by`}

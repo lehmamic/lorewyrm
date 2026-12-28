@@ -87,6 +87,9 @@ public sealed class LinkTargetTests
     {
         Assert.Empty(await CampaignTargetsAsync(asPlayers: true));
 
+        _npc.ChangeStatus(ArticleStatus.Ready, WorldFactory.CreatedAt);
+        Assert.Empty(await CampaignTargetsAsync(asPlayers: true));
+
         _npc.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
         Assert.Equal(["Captain Vex"], (await CampaignTargetsAsync(asPlayers: true)).Select(target => target.Name));
 
@@ -300,7 +303,7 @@ public sealed class LinkTargetTests
 
     private async Task<ArticleResponse> UpdateNpcAsync(IReadOnlyList<string>? aliases) =>
         await new UpdateArticleCommandHandler(
-                _context.Articles, _context.Scopes, _context.NpcReferences, _context.Policy, _context.Clock)
+                _context.Articles, _context.Scopes, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
             .Handle(
                 new UpdateArticleCommand(
                     _npc.Id, _npc.Name, _npc.Category, _npc.Status, null, null, null, [], Aliases: aliases),

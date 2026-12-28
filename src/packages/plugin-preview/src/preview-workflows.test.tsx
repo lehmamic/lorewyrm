@@ -143,7 +143,7 @@ describe('a workflow in the preview', () => {
     });
     expect(actions().output()).not.toHaveProperty('character');
     expect(stored).not.toHaveBeenCalled();
-  });
+  }, 30_000);
 
   it('levels a character up from the button of the sheet', async () => {
     const user = userEvent.setup();

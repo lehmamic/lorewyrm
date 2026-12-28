@@ -12,4 +12,7 @@ public enum ArticleStatusModel
 
     [GraphQLDescription("Visible to players and readers.")]
     Published,
+
+    [GraphQLDescription("Fully prepared, not visible to players.")]
+    Ready,
 }

@@ -1,4 +1,5 @@
 using DmTool.Application.Authorization;
+using DmTool.Application.Sessions;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Worlds;
@@ -21,6 +22,7 @@ internal static partial class ArticleMapper
     [MapperIgnoreSource(nameof(Article.AssignedNpcs))]
     [MapperIgnoreSource(nameof(Article.CanHoldNpcs))]
     [MapperIgnoreSource(nameof(Article.Played))]
+    [MapperIgnoreSource(nameof(Article.Vitals))]
     [MapperIgnoreSource(nameof(Article.CanBePlayed))]
     [MapProperty([nameof(Article.Scope), nameof(ArticleScope.WorldId)], nameof(ArticleResponse.WorldId))]
     [MapProperty([nameof(Article.Scope), nameof(ArticleScope.CampaignId)], nameof(ArticleResponse.CampaignId))]
@@ -50,6 +52,7 @@ internal static partial class ArticleMapper
     [MapperIgnoreSource(nameof(Article.AssignedNpcs))]
     [MapperIgnoreSource(nameof(Article.CanHoldNpcs))]
     [MapperIgnoreSource(nameof(Article.Played))]
+    [MapperIgnoreSource(nameof(Article.Vitals))]
     [MapperIgnoreSource(nameof(Article.CanBePlayed))]
     [MapProperty([nameof(Article.Scope), nameof(ArticleScope.CampaignId)], nameof(ArticleSummaryResponse.CampaignId))]
     [MapProperty(nameof(Article.IsPublished), nameof(ArticleSummaryResponse.IsReleased))]
@@ -72,7 +75,18 @@ internal static partial class ArticleMapper
             : (null, null);
 
     public static NpcStatblockResponse ToResponse(this NpcStatblock statblock) =>
-        new(statblock.EntryId?.Value, statblock.StatblockId?.Value, statblock.CharacterId?.Value);
+        new(
+            statblock.EntryId?.Value,
+            statblock.StatblockId?.Value,
+            statblock.CharacterId?.Value,
+            [.. statblock.Choices.Select(pick => new NpcStatblockChoiceResponse(pick.Choice, pick.Options))]);
+
+    public static NpcVitalsResponse ToResponse(this NpcVitals vitals) =>
+        new(
+            vitals.MaximumHitPoints,
+            vitals.Damage,
+            vitals.TemporaryHitPoints,
+            [.. vitals.Conditions.Select(condition => new FighterConditionResponse(condition.EntryId.Value, condition.Level))]);
 
     public static LootItemResponse ToResponse(this LootItem item) => new(item.EntryId?.Value, item.Text);
 

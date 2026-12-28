@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.Sessions;
 using DmTool.Domain.Articles;
 using Mediator;
 using NodaTime;
@@ -10,21 +11,40 @@ public sealed class SetNpcStatblockCommandHandler(
     IArticleRepository articles,
     ArticleScopes scopes,
     NpcReferences npcReferences,
+    NpcFightMaximums fightMaximums,
     IAuthorizationPolicy policy,
     IClock clock)
     : ICommandHandler<SetNpcStatblockCommand, ArticleResponse>
 {
+    public const int MaxRetries = 3;
+
     public async ValueTask<ArticleResponse> Handle(SetNpcStatblockCommand command, CancellationToken cancellationToken)
     {
-        var article = await articles.LoadLiveAsync(command.ArticleId, cancellationToken);
-        var grant = await scopes.AuthorizeAsync(article.Scope, ArticleAccessLevel.Edit, policy, cancellationToken);
-        article.EnsureIsNpc();
+        // Changes of the vitals save the article too. Only the stat block is applied again, so nothing else is lost.
+        for (var attempt = 0; ; attempt++)
+        {
+            var article = await articles.LoadLiveAsync(command.ArticleId, cancellationToken);
+            var grant = await scopes.AuthorizeAsync(article.Scope, ArticleAccessLevel.Edit, policy, cancellationToken);
+            article.EnsureIsNpc();
 
-        var statblock = await npcReferences.ResolveStatblockAsync(
-            grant.Campaign!, article, command.Statblock, cancellationToken);
-        article.ChangeNpc((article.Npc ?? NpcDetails.Empty).WithStatblock(statblock), clock.GetCurrentInstant());
-        await articles.UpdateAsync(article, cancellationToken);
+            var (statblock, keepsSource) = await npcReferences.ResolveStatblockAsync(
+                grant.Campaign!, article, command.Statblock, cancellationToken);
+            var before = article.Npc?.Statblock?.Value;
+            article.ChangeNpc(
+                (article.Npc ?? NpcDetails.Empty).WithStatblock(statblock), clock.GetCurrentInstant(), keepsSource);
 
-        return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
+            try
+            {
+                await articles.UpdateAsync(article, cancellationToken);
+            }
+            catch (ConcurrentChangeException) when (attempt < MaxRetries)
+            {
+                continue;
+            }
+
+            await fightMaximums.RefreshAsync(article, before);
+
+            return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
+        }
     }
 }

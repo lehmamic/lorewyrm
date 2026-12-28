@@ -13,6 +13,14 @@ describe('StatusDot', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('shows an icon in place of the dot and still announces its label', async () => {
+    const { container } = render(<StatusDot tone={Tone.Info} icon={<svg data-testid="ready-icon" />} label="Ready" />);
+
+    expect(screen.getByTestId('ready-icon').parentElement).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Ready')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
   it('is decorative without a label', () => {
     const { container } = render(<StatusDot tone={Tone.Warning} />);
 

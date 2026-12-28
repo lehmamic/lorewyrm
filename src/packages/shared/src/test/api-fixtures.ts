@@ -397,6 +397,17 @@ export function encounterFixture(overrides: Partial<Record<string, unknown>> = {
   };
 }
 
+export function noVitalsFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'NpcVitals',
+    maximumHitPoints: null as number | null,
+    damage: 0,
+    temporaryHitPoints: 0,
+    conditions: [] as Record<string, unknown>[],
+    ...overrides,
+  };
+}
+
 export type StatblockFixture = ReturnType<typeof statblockFixture>;
 
 export function statblockFixture(overrides: Partial<Record<string, unknown>> = {}) {

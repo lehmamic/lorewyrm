@@ -13,6 +13,7 @@ import type {
   RollDescriptionRequest,
   RollRequest,
   RollResult,
+  StatblockChoice,
   StatblockData,
   StatblockDescribeRequest,
   StatblockReadRequest,
@@ -37,6 +38,7 @@ export type {
   RollDescriptionRequest,
   RollRequest,
   RollResult,
+  StatblockChoice,
   StatblockData,
   StatblockDescribeRequest,
   StatblockReadRequest,
@@ -80,6 +82,11 @@ export type PluginHost = {
     request: StatblockReadRequest,
     options?: PluginCallOptions,
   ) => Promise<StatblockData>;
+  statblockChoices: (
+    pluginId: string,
+    request: StatblockReadRequest,
+    options?: PluginCallOptions,
+  ) => Promise<StatblockChoice[]>;
   describeStatblock: (
     pluginId: string,
     request: StatblockDescribeRequest,

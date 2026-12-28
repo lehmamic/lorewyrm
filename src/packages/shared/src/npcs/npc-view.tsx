@@ -9,6 +9,7 @@ import { ArticleReading } from '../articles/article-reading';
 import { LinkScopeKind } from '../links/can-link';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
+import { StatblockSourceKind } from '../statblocks/statblock-source';
 import { NpcSecrets, NpcSecretsHeader } from './npc.styled';
 import { NpcAppearances } from './npc-appearances';
 import { NpcBoundary } from './npc-boundary';
@@ -18,9 +19,11 @@ import { NpcLootSection } from './npc-loot-section';
 import { NpcSecretTexts } from './npc-secret-texts';
 import { NpcSecretsGroup } from './npc-secrets-group';
 import { NpcSectionBlock } from './npc-section-block';
+import { NpcSheet } from './npc-sheet';
 import { NpcStatblockControl } from './npc-statblock-control';
 import { NpcStatblockSection } from './npc-statblock-section';
 import { NpcTexts } from './npc-texts';
+import { hasVitals, vitalsOf } from './npc-vitals-values';
 
 export type NpcViewProps = {
   campaignId: string;
@@ -36,12 +39,28 @@ export function NpcView({ campaignId, article, npc, articles, toolbar, facts }: 
   const statblockHeadingId = useId();
   const statblock = useMemo(() => statblockChoiceOf(npc), [npc]);
   const canEdit = article.viewerCanEdit;
+  const vitals = useMemo(() => (npc.vitals ? vitalsOf(npc.vitals) : null), [npc.vitals]);
+  const hasSheet =
+    canEdit && vitals && statblock?.kind !== StatblockSourceKind.Character && (statblock || hasVitals(vitals));
+  const picks = npc.statblock?.choices ?? [];
 
   return (
     <LinkScope scope={LinkScopeKind.Campaign} self={{ kind: LinkKind.Article, id: article.id }}>
       <DocumentLayout isReading>
         <DocumentMain>
           <ArticleReading article={article} campaignId={campaignId} showNpcDetails={false} />
+          {hasSheet && (
+            <NpcSheet
+              key={article.id}
+              campaignId={campaignId}
+              articleId={article.id}
+              name={article.name}
+              role={article.role ?? null}
+              vitals={vitals}
+              choice={statblock}
+              picks={picks}
+            />
+          )}
           {statblock && (
             <NpcSecrets aria-labelledby={statblockHeadingId}>
               <NpcSecretsHeader>
@@ -51,7 +70,13 @@ export function NpcView({ campaignId, article, npc, articles, toolbar, facts }: 
                 <NpcGameMasterBadge />
               </NpcSecretsHeader>
               <NpcBoundary key={statblock.id}>
-                <NpcStatblockSection campaignId={campaignId} choice={statblock} sectionLevel={4} />
+                <NpcStatblockSection
+                  campaignId={campaignId}
+                  articleId={article.id}
+                  choice={statblock}
+                  picks={picks}
+                  sectionLevel={4}
+                />
               </NpcBoundary>
             </NpcSecrets>
           )}
@@ -65,7 +90,13 @@ export function NpcView({ campaignId, article, npc, articles, toolbar, facts }: 
               <NpcSecretTexts npc={npc} />
               <NpcSectionBlock title={t`Stat block`} level={4}>
                 <NpcBoundary>
-                  <NpcStatblockControl campaignId={campaignId} articleId={article.id} value={statblock} />
+                  <NpcStatblockControl
+                    campaignId={campaignId}
+                    articleId={article.id}
+                    value={statblock}
+                    picks={picks}
+                    maximumHitPoints={vitals?.maximumHitPoints ?? null}
+                  />
                 </NpcBoundary>
               </NpcSectionBlock>
               <NpcLootSection campaignId={campaignId} npc={npc} />

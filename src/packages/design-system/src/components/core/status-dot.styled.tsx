@@ -50,3 +50,14 @@ export const Dot = styled.span<{ $tone: Tone; $pulse?: boolean }>`
       }
     `}
 `;
+
+export const DotIcon = styled.span<{ $tone: Tone }>`
+  display: inline-flex;
+  flex: none;
+  color: ${({ $tone }) => ($tone === Tone.Neutral ? 'var(--muted)' : toneColor($tone))};
+
+  & > svg {
+    width: var(--icon-size-sm);
+    height: var(--icon-size-sm);
+  }
+`;

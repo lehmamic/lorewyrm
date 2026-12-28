@@ -372,5 +372,204 @@
         "hitProtection": 6
       }
     }
+  },
+  {
+    "name": "shows the talents of a creature as open",
+    "operation": "readStatblock",
+    "seed": 1,
+    "input": {
+      "name": "Moss Warden",
+      "data": {
+        "hp": 5,
+        "armour": 0,
+        "dex": 10,
+        "talents": [
+          {
+            "id": "knack",
+            "label": { "en": "Knack" },
+            "count": 1,
+            "options": [
+              {
+                "id": "bark-hide",
+                "label": { "en": "Bark hide" },
+                "description": { "en": "Armour +1" },
+                "adds": { "armour": 1 }
+              }
+            ]
+          },
+          {
+            "id": "tricks",
+            "label": { "en": "Tricks" },
+            "count": 2,
+            "options": [
+              { "id": "whistle", "label": { "en": "Whistling" }, "description": { "en": "Calls a beetle" } },
+              { "id": "burrow", "label": { "en": "Burrowing" }, "description": { "en": "Digs twice as fast" } }
+            ]
+          }
+        ]
+      }
+    },
+    "expected": {
+      "hp": 5,
+      "armour": 0,
+      "attributes": { "dex": { "score": 10 } },
+      "traits": "**Knack:** 1 still open\n\n**Tricks:** 2 still open"
+    }
+  },
+  {
+    "name": "adds the bonuses of the picked talents, also of an opened choice",
+    "operation": "readStatblock",
+    "seed": 1,
+    "locale": "de",
+    "input": {
+      "name": "Mooswächter",
+      "description": "Ein geduldiger Hüter.",
+      "data": {
+        "hp": 5,
+        "armour": 0,
+        "dex": 10,
+        "talents": [
+          {
+            "id": "knack",
+            "label": { "en": "Knack", "de": "Begabung" },
+            "count": 1,
+            "options": [
+              {
+                "id": "quick-paws",
+                "label": { "en": "Quick paws", "de": "Flinke Pfoten" },
+                "description": { "en": "DEX +3", "de": "GES +3" },
+                "adds": { "dex": 3 }
+              }
+            ]
+          },
+          {
+            "id": "temper",
+            "label": { "en": "Temper", "de": "Wesen" },
+            "count": 1,
+            "options": [
+              {
+                "id": "trained",
+                "label": { "en": "Trained", "de": "Geübt" },
+                "description": { "en": "Learned one drill", "de": "Hat einen Drill gelernt" },
+                "opens": {
+                  "id": "drill",
+                  "label": { "en": "Drill", "de": "Drill" },
+                  "count": 1,
+                  "options": [
+                    {
+                      "id": "shield-drill",
+                      "label": { "en": "Shield drill", "de": "Schilddrill" },
+                      "description": { "en": "Armour +1", "de": "Rüstung +1" },
+                      "adds": { "armour": 1 }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "choices": {
+        "knack": { "options": ["quick-paws"] },
+        "temper": { "options": ["trained"] },
+        "drill": { "options": ["shield-drill"] }
+      }
+    },
+    "expected": {
+      "hp": 5,
+      "armour": 1,
+      "attributes": { "dex": { "score": 13 } },
+      "traits": "Ein geduldiger Hüter.\n\n**Begabung:** Flinke Pfoten (GES +3)\n\n**Wesen:** Geübt (Hat einen Drill gelernt)\n\n**Drill:** Schilddrill (Rüstung +1)"
+    }
+  },
+  {
+    "name": "offers the talents of a creature",
+    "operation": "statblockChoices",
+    "seed": 1,
+    "input": {
+      "name": "Moss Warden",
+      "data": {
+        "talents": [
+          {
+            "id": "temper",
+            "label": { "en": "Temper" },
+            "count": 1,
+            "options": [
+              {
+                "id": "trained",
+                "label": { "en": "Trained" },
+                "description": { "en": "Learned one drill" },
+                "opens": {
+                  "id": "drill",
+                  "label": { "en": "Drill" },
+                  "count": 1,
+                  "options": [
+                    { "id": "shield-drill", "label": { "en": "Shield drill" }, "description": { "en": "Armour +1" } }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "id": "temper",
+        "type": "pick",
+        "label": { "en": "Temper" },
+        "count": 1,
+        "options": [{ "id": "trained", "label": { "en": "Trained" }, "description": { "en": "Learned one drill" } }]
+      }
+    ]
+  },
+  {
+    "name": "offers the choice that a talent opens",
+    "operation": "statblockChoices",
+    "seed": 1,
+    "input": {
+      "name": "Moss Warden",
+      "data": {
+        "talents": [
+          {
+            "id": "temper",
+            "label": { "en": "Temper" },
+            "count": 1,
+            "options": [
+              {
+                "id": "trained",
+                "label": { "en": "Trained" },
+                "description": { "en": "Learned one drill" },
+                "opens": {
+                  "id": "drill",
+                  "label": { "en": "Drill" },
+                  "count": 1,
+                  "options": [
+                    { "id": "shield-drill", "label": { "en": "Shield drill" }, "description": { "en": "Armour +1" } }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "choices": { "temper": { "options": ["trained"] } }
+    },
+    "expected": [
+      {
+        "id": "temper",
+        "type": "pick",
+        "label": { "en": "Temper" },
+        "count": 1,
+        "options": [{ "id": "trained", "label": { "en": "Trained" }, "description": { "en": "Learned one drill" } }]
+      },
+      {
+        "id": "drill",
+        "type": "pick",
+        "label": { "en": "Drill" },
+        "count": 1,
+        "options": [{ "id": "shield-drill", "label": { "en": "Shield drill" }, "description": { "en": "Armour +1" } }]
+      }
+    ]
   }
 ]

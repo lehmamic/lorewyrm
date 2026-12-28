@@ -43,7 +43,7 @@ public sealed class ArticleTools(IMediator mediator)
         });
 
     [McpServerTool(Name = "get_article", ReadOnly = true)]
-    [Description("Returns one article with its Markdown content, references and, for a scene, the transitions to the next scenes. For a plot or a scene, game masters also get isPlayed and playedAt. Players and readers can read published articles only.")]
+    [Description("Returns one article with its Markdown content, references and, for a scene, the transitions to the next scenes. For a plot or a scene, game masters also get isPlayed and playedAt, for an NPC the choices of its stat block and its vitals (hit points and conditions). Players and readers can read published articles only.")]
     public async Task<ArticleResponse> GetArticle(
         [Description("The id of the article (a UUID).")] Guid articleId, CancellationToken cancellationToken) =>
         await McpErrors.TranslateAsync(() => mediator.Send(new GetArticleQuery(ArticleId.From(articleId)), cancellationToken));
@@ -74,13 +74,13 @@ public sealed class ArticleTools(IMediator mediator)
         [Description("The id of the article (a UUID).")] Guid articleId,
         [Description("The name of the article.")] string name,
         [Description("The category.")] ArticleCategory category,
-        [Description("Draft, Stub or Outdated; leave it out to keep the status. A save never publishes, use set_article_status for that. Canon is accepted for older clients and means Draft.")] ArticleStatusModel? status = null,
+        [Description("Draft, Stub, Ready (fully prepared, stays hidden from players) or Outdated; leave it out to keep the status. A save never publishes, use set_article_status for that. Canon is accepted for older clients and means Draft.")] ArticleStatusModel? status = null,
         [Description("A one-line short description.")] string? summary = null,
         [Description("The content in Markdown.")] string? content = null,
         [Description("The id of the article it belongs to, or null for the top level.")] Guid? parentId = null,
         [Description("References as field name and target article id, e.g. faction (an organisation, military, formation or religion) and location (a settlement, building, geography or country) of a Person.")] IReadOnlyList<ArticleReferenceData>? references = null,
         [Description("The next scenes of a Scene; leave it out to keep them unchanged.")] IReadOnlyList<SceneTransitionData>? transitions = null,
-        [Description("The details of an NPC (a Person of a campaign): Markdown texts, stat block and loot. Replaces all of them; leave it out to keep them.")] NpcDetailsData? npc = null,
+        [Description("The details of an NPC (a Person of a campaign): Markdown texts, stat block and loot. Replaces all of them; leave it out to keep them. The stat block of a compendium entry may carry choices, what is picked for it: leave choices out to keep the picks of the same entry, send an empty list to take them back; picks the entry does not offer are refused with what it offers. Another stat block drops the picks and the maximum hit points set on the NPC.")] NpcDetailsData? npc = null,
         [Description("Other names of the article; mentions of them are linked. Replaces all of them; leave it out to keep them.")] IReadOnlyList<string>? aliases = null,
         [Description("What a Person is or does, as free text of at most 200 characters, e.g. harbour master. Leave it out to keep it; an empty text removes it.")] string? role = null,
         CancellationToken cancellationToken = default) =>
@@ -101,10 +101,10 @@ public sealed class ArticleTools(IMediator mediator)
             cancellationToken));
 
     [McpServerTool(Name = "set_article_status")]
-    [Description("Changes only the status of an article. Published shows the whole text to the players of the campaign or the readers of the world, for an NPC without its motivation, relationships, rumours, secret, stat block and loot. Every other status hides it.")]
+    [Description("Changes only the status of an article. Published shows the whole text to the players of the campaign or the readers of the world, for an NPC without its motivation, relationships, rumours, secret, stat block and loot. Every other status hides it, Ready marks it as fully prepared and still hidden.")]
     public async Task<ArticleResponse> SetArticleStatus(
         [Description("The id of the article (a UUID).")] Guid articleId,
-        [Description("Draft, Stub, Published or Outdated.")] ArticleStatus status,
+        [Description("Draft, Stub, Ready (fully prepared, stays hidden), Published or Outdated.")] ArticleStatus status,
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
             new SetArticleStatusCommand(ArticleId.From(articleId), status), cancellationToken));
@@ -119,7 +119,7 @@ public sealed class ArticleTools(IMediator mediator)
             new SetArticlePlayedCommand(ArticleId.From(articleId), isPlayed), cancellationToken));
 
     [McpServerTool(Name = "release_article")]
-    [Description("Deprecated, use set_article_status. Publishes an article, or turns a published one into a draft again.")]
+    [Description("Deprecated, use set_article_status. Publishes an article, or sets a published one back to Ready, which hides it.")]
     public async Task<ArticleResponse> ReleaseArticle(
         [Description("The id of the article (a UUID).")] Guid articleId,
         [Description("True to show it to the players, false to hide it.")] bool isReleased = true,

@@ -395,7 +395,7 @@ public sealed class NpcAreaTests : IAsyncLifetime
 
     private async Task<ArticleResponse> SetAsync(NpcStatblockData? statblock, Article? article = null) =>
         await new SetNpcStatblockCommandHandler(
-                _context.Articles, _context.Scopes, _context.NpcReferences, _context.Policy, _context.Clock)
+                _context.Articles, _context.Scopes, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
             .Handle(new SetNpcStatblockCommand((article ?? _npc).Id, statblock), Token);
 
     private async Task<IReadOnlyList<ArticleSummaryResponse>> UsersOfAsync(Statblock statblock) =>

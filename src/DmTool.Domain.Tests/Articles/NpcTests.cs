@@ -2,6 +2,7 @@ using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.Sessions;
 using DmTool.Domain.Statblocks;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
@@ -265,6 +266,65 @@ public sealed class NpcTests
 
         Assert.Null(entry.StatblockId);
         Assert.Null(own.EntryId);
+    }
+
+    [Fact]
+    public void ChoicesAreLimitedAndDoNotMakeAnotherSource()
+    {
+        var toad = CompendiumEntryId.From("dnd-2024:monster:cave-toad");
+        var chosen = NpcStatblock.OfEntry(toad, [new("knack", ["hide"])]);
+
+        Assert.True(chosen.IsSameSource(NpcStatblock.OfEntry(toad)));
+        Assert.NotEqual(NpcStatblock.OfEntry(toad), chosen);
+        Assert.Equal(NpcStatblock.OfEntry(toad, [new("knack", ["hide"])]), chosen);
+        foreach (var picks in new IReadOnlyList<NpcStatblockPick>[]
+                 {
+                     [.. Enumerable.Range(0, NpcStatblock.MaxChoices + 1).Select(n => new NpcStatblockPick($"c{n}", ["a"]))],
+                     [new("knack", ["hide"]), new("knack", ["paws"])],
+                     [new("knack", ["hide", "hide"])],
+                     [new("knack", [.. Enumerable.Range(0, NpcStatblock.MaxOptions + 1).Select(n => $"o{n}")])],
+                     [new(new string('a', NpcStatblock.ChoiceIdMaxLength + 1), ["hide"])],
+                     [new("knack", [""])],
+                 })
+        {
+            Assert.Throws<DomainException>(() => NpcStatblock.OfEntry(toad, picks));
+        }
+    }
+
+    [Fact]
+    public void TheMaximumOfTheHitPointsLapsesWithTheStatblockTheOtherVitalsStay()
+    {
+        var toad = NpcStatblock.OfEntry(CompendiumEntryId.From("dnd-2024:monster:cave-toad"));
+        var npc = Npc();
+        npc.ChangeNpc(NpcDetails.Empty.WithStatblock(toad), Later);
+        var vitals = new NpcVitals(30, 5, 2, [new(CompendiumEntryId.From("dnd-2024:condition:prone"), 1)]);
+        npc.ChangeVitals(vitals);
+        var updatedAt = npc.UpdatedAt;
+
+        npc.ChangeNpc(NpcDetails.Empty.WithStatblock(NpcStatblock.OfEntry(toad.EntryId!.Value, [new("knack", ["hide"])])), Later);
+        Assert.Equal(vitals, npc.Vitals?.Value);
+        npc.ChangeNpc(NpcDetails.Empty.WithStatblock(NpcStatblock.OfStatblock(StatblockId.New())), Later);
+
+        Assert.Equal(new NpcVitals(null, 5, 2, vitals.Conditions), npc.Vitals?.Value);
+        Assert.Equal(updatedAt, npc.UpdatedAt);
+        Assert.Null(npc.Vitals?.RevealTo(CampaignRole.Player));
+    }
+
+    [Fact]
+    public void VitalsBelongToAnNpcAndHaveTheLimitsOfAFighter()
+    {
+        var npc = Npc();
+        npc.ChangeVitals(NpcVitals.None);
+
+        Change(npc, ArticleCategory.Organisation);
+
+        Assert.Null(npc.Vitals);
+        Assert.Throws<DomainException>(() => npc.ChangeVitals(NpcVitals.None));
+        Assert.Throws<DomainException>(() => new NpcVitals(10, 11, 0, []));
+        Assert.Throws<DomainException>(() => new NpcVitals(null, -1, 0, []));
+        Assert.Throws<DomainException>(() => new NpcVitals(null, 0, -1, []));
+        var prone = new FighterCondition(CompendiumEntryId.From("dnd-2024:condition:prone"), 1);
+        Assert.Throws<DomainException>(() => new NpcVitals(null, 0, 0, [prone, prone]));
     }
 
     private static Article Npc() => ArticleFactory.InCampaign(Campaign, "Captain Vex", ArticleCategory.Person);

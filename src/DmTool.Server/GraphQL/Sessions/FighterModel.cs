@@ -28,7 +28,9 @@ public sealed record FighterModel(
     bool IsOut,
     [property: GraphQLDescription("The compendium entry the fighter comes from.")] string? EntryId,
     [property: ID("Statblock")] StatblockId? StatblockId,
-    [property: ID("Article")] ArticleId? NpcId)
+    [property: ID("Article")] ArticleId? NpcId,
+    [property: GraphQLDescription("What the stat block of an NPC without a character sheet says, whatever maximum the game master has set. Null for every other fighter.")]
+    int? StatblockMaximumHitPoints)
 {
     public static FighterModel From(FighterResponse fighter) =>
         new(
@@ -49,5 +51,6 @@ public sealed record FighterModel(
             fighter.IsOut,
             fighter.EntryId,
             fighter.StatblockId is { } statblockId ? Domain.Statblocks.StatblockId.From(statblockId) : null,
-            fighter.NpcId is { } npcId ? ArticleId.From(npcId) : null);
+            fighter.NpcId is { } npcId ? ArticleId.From(npcId) : null,
+            fighter.StatblockMaximumHitPoints);
 }

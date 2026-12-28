@@ -30,3 +30,33 @@ export function assignNumber(
   const { [target]: _, ...others } = assign;
   return value === null ? others : { ...others, [target]: value };
 }
+
+// Gives a number of the pattern to a target. The holder of a used up number takes the former one of the target.
+export function handOutNumber(
+  assign: Record<string, number>,
+  pattern: readonly number[],
+  target: string,
+  value: number,
+  canHold: (target: string, value: number) => boolean = () => true,
+): Record<string, number> {
+  const { [target]: previous, ...others } = assign;
+  if (previous === value) {
+    return others;
+  }
+  const holders = Object.keys(others).filter((key) => others[key] === value);
+  const former = holders.length >= pattern.filter((number) => number === value).length ? holders.at(-1) : undefined;
+  if (former !== undefined) {
+    delete others[former];
+    if (previous !== undefined && canHold(former, previous)) {
+      others[former] = previous;
+    }
+  }
+  return { ...others, [target]: value };
+}
+
+// The only distribution of a pattern of equal numbers on as many open targets, else null.
+export function onlyAssign(targets: readonly string[], pattern: readonly number[]): Record<string, number> | null {
+  return pattern.length === targets.length && new Set(pattern).size === 1
+    ? Object.fromEntries(targets.map((target) => [target, pattern[0]!]))
+    : null;
+}

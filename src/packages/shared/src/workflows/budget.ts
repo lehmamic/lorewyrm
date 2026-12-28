@@ -25,3 +25,24 @@ export function pointsFor(item: BudgetItem, base: number, value: number): number
 export function remainingPoints(choice: BudgetChoice, spend: Record<string, number> | undefined): number {
   return choice.budget - sum(Object.values(spend ?? {}));
 }
+
+// The values that suggested points reach, as the values of a budget are written when the player spends them.
+export function valuesForSpend(
+  choice: BudgetChoice,
+  suggested: Record<string, number>,
+  current: Record<string, number>,
+  spent: Record<string, number> = {},
+): { spend: Record<string, number>; values: Record<string, number> } {
+  const reached = choice.items.map((item) => {
+    const base = baseValue(item, current[item.target] ?? item.min, spent[item.target] ?? 0);
+    let value = base;
+    while (value < highestValue(item) && pointsFor(item, base, value + 1) <= (suggested[item.target] ?? 0)) {
+      value += 1;
+    }
+    return { target: item.target, value, points: pointsFor(item, base, value) };
+  });
+  return {
+    spend: Object.fromEntries(reached.flatMap(({ target, points }) => (points === 0 ? [] : [[target, points]]))),
+    values: Object.fromEntries(reached.map(({ target, value }) => [target, value])),
+  };
+}

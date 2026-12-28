@@ -319,7 +319,7 @@ public sealed class PluginPackReferencesTests
     [Fact]
     public void NamesRoleLabelsWithoutTable() =>
         Assert.Equal(
-            [$"{WhatCalls} has roleLabels, which needs table"],
+            [$"{WhatCalls} has roleLabels, which needs table or a section of the area preview"],
             TableErrors("""{"id":"calls","widget":"entries","table":false,"roleLabels":{"always":{"en":"always"}}}"""));
 
     [Fact]
@@ -517,6 +517,31 @@ public sealed class PluginPackReferencesTests
 
         Assert.Contains("sheet section 'body' has the area preview and cannot be on a tab", errors);
         Assert.Contains("sheet section 'body' has the area preview and cannot be in the sheet header", errors);
+    }
+
+    [Fact]
+    public void NamesWhatASectionOfTheAreaPreviewCannotShow()
+    {
+        const string fields = """
+            {"id":"journal","widget":"notes","bind":"notes"},{"id":"names","widget":"aliases","bind":"aliases"},{"id":"calls","widget":"entries","bind":"entries.call","table":true}
+            """;
+
+        Assert.Equal(
+            [
+                "sheet section 'body' has the area preview and cannot have field 'journal' of the widget notes",
+                "sheet section 'body' has the area preview and cannot have field 'names' of the widget aliases",
+                "sheet section 'body' has the area preview and cannot have field 'calls' with table",
+            ],
+            BesideErrors($$"""{"sections":[{"id":"body","area":"preview","fields":[{{fields}}]}]}""", "\"body\""));
+    }
+
+    [Fact]
+    public void AcceptsRoleLabelsInASectionOfTheAreaPreviewBesideATableOnTheSheet()
+    {
+        var words = Table.Replace("\"table\":true,", "");
+
+        Assert.Empty(BesideErrors(
+            $$"""{"sections":[{"id":"body","area":"preview","fields":[{{words}}]},{"id":"main","fields":[{{Table}}]}]}""", "\"body\""));
     }
 
     [Fact]

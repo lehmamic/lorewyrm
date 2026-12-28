@@ -1198,7 +1198,7 @@ export interface SheetField {
    */
   table?: boolean;
   /**
-   * Widget entries with table: the word beside the origin of an entry, by the role the character has it in. Since API 1.33.
+   * Widget entries with table, since API 1.33, or in a section of the area preview, since API 1.42: the word beside the origin of an entry, by the role the character has it in.
    */
   roleLabels?: {
     [k: string]: LocalizedText;

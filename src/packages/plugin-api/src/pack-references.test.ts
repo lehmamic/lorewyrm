@@ -761,6 +761,46 @@ describe('packReferenceErrors of the details of a character', () => {
     expect(errors).toContain("sheet section 'body' has the area preview and cannot be in the sheet header");
   });
 
+  it('names what a section of the area preview cannot show', () => {
+    const fields: [SheetField, ...SheetField[]] = [
+      { id: 'journal', widget: 'notes', bind: 'notes' },
+      names,
+      { id: 'calls', widget: 'entries', bind: 'entries.call', table: true },
+    ];
+    const errors = packReferenceErrors({
+      entries: [],
+      sheet: { sections: [{ ...beside, fields }] },
+      workflows: [{ ...create(), preview: ['body'] }],
+    });
+
+    expect(errors).toEqual([
+      "sheet section 'body' has the area preview and cannot have field 'journal' of the widget notes",
+      "sheet section 'body' has the area preview and cannot have field 'names' of the widget aliases",
+      "sheet section 'body' has the area preview and cannot have field 'calls' with table",
+    ]);
+  });
+
+  it('accepts role labels in a section of the area preview beside a table on the sheet', () => {
+    const calls: SheetField = {
+      id: 'calls',
+      widget: 'entries',
+      bind: 'entries.call',
+      roleLabels: { always: label },
+    };
+    const errors = packReferenceErrors({
+      entries: [],
+      sheet: {
+        sections: [
+          { ...beside, fields: [calls] },
+          { id: 'main', label, fields: [{ ...calls, table: true }] },
+        ],
+      },
+      workflows: [{ ...create(), preview: ['body'] }],
+    });
+
+    expect(errors).toEqual([]);
+  });
+
   it('names a field in a section of the area preview', () => {
     const errors = packReferenceErrors({
       entries: [],
@@ -872,7 +912,9 @@ describe('packReferenceErrors of a table of entries', () => {
   });
 
   it('names role labels without table', () => {
-    expect(errors({ ...table, table: false })).toEqual([`${what} has roleLabels, which needs table`]);
+    expect(errors({ ...table, table: false })).toEqual([
+      `${what} has roleLabels, which needs table or a section of the area preview`,
+    ]);
   });
 
   it('accepts a badge explained by a missing entry and names one with both explanations', () => {

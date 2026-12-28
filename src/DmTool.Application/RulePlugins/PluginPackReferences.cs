@@ -132,6 +132,19 @@ internal static partial class PluginPackReferences
             {
                 errors.Add($"{what}, so name it in the preview of a workflow");
             }
+
+            foreach (var field in Items(section, "fields"))
+            {
+                if (Text(field, "widget") is "notes" or "aliases")
+                {
+                    errors.Add($"{what} and cannot have field '{Id(field)}' of the widget {Text(field, "widget")}");
+                }
+
+                if (IsTable(field))
+                {
+                    errors.Add($"{what} and cannot have field '{Id(field)}' with table");
+                }
+            }
         }
     }
 
@@ -230,6 +243,9 @@ internal static partial class PluginPackReferences
         }
     }
 
+    private static bool IsTable(JsonElement field) =>
+        field.TryGetProperty("table", out var table) && table.ValueKind == JsonValueKind.True;
+
     private static void CheckTables(JsonElement pack, List<string> errors)
     {
         if (!pack.TryGetProperty("sheet", out var sheet))
@@ -243,13 +259,13 @@ internal static partial class PluginPackReferences
             foreach (var field in Items(section, "fields"))
             {
                 var what = $"field '{Id(field)}' of sheet section '{Id(section)}'";
-                var isTable = field.TryGetProperty("table", out var table) && table.ValueKind == JsonValueKind.True;
-                if (field.TryGetProperty("roleLabels", out _) && !isTable)
+                var isPreview = Text(section, "area") == "preview";
+                if (field.TryGetProperty("roleLabels", out _) && !IsTable(field) && !isPreview)
                 {
-                    errors.Add($"{what} has roleLabels, which needs table");
+                    errors.Add($"{what} has roleLabels, which needs table or a section of the area preview");
                 }
 
-                if (!isTable)
+                if (!IsTable(field) || isPreview)
                 {
                     continue;
                 }

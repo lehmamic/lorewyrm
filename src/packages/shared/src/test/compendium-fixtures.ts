@@ -1,5 +1,29 @@
 export type EntryFixture = ReturnType<typeof entryFixture>;
 
+type RelationFixture = ReturnType<typeof relationFixture>;
+
+export function relationFixture(
+  id: string,
+  label: string,
+  values: readonly (string | { label: string; entryId: string })[],
+  overrides: { facet?: string | null; totalCount?: number; list?: { type: string; facet: string; value: string } } = {},
+) {
+  const list = overrides.list ? { __typename: 'EntryRelationList', ...overrides.list } : null;
+
+  return {
+    __typename: 'EntryRelation',
+    id,
+    facet: overrides.facet === undefined ? id : overrides.facet,
+    label,
+    values: values.map((value) => ({
+      __typename: 'EntryRelationValue',
+      ...(typeof value === 'string' ? { label: value, entryId: null } : value),
+    })),
+    totalCount: overrides.totalCount ?? values.length,
+    list,
+  };
+}
+
 export function entryFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'CompendiumEntry',
@@ -37,6 +61,7 @@ export function entryFixture(overrides: Partial<Record<string, unknown>> = {}) {
       { __typename: 'EntryFacet', key: 'school', label: 'School', values: ['Evocation'] },
     ],
     rarity: null as { __typename: string; level: number; name: string } | null,
+    relations: [] as RelationFixture[],
     resolvedRolls: [] as unknown[],
     ...overrides,
   };
@@ -171,6 +196,7 @@ export function compendiumQueries(entries: readonly EntryFixture[]) {
           __typename: 'CompendiumFacet',
           key,
           label: ofType.flatMap((entry) => entry.facets).find((facet) => facet.key === key)!.label,
+          isMain: ofType.some((entry) => entry.relations.find((relation) => relation.facet)?.facet === key),
           values: [...new Set(ofType.flatMap((entry) => facetValues(entry, key)))].map((value) => ({
             __typename: 'CompendiumFacetValue',
             value,

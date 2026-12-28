@@ -90,7 +90,8 @@ export function NpcStatblockControl({
     const input = statblockInputOf(statblock);
     return execute({
       id: articleId,
-      statblock: input && (choices ? { ...input, choices: savedPicksOf(picksOf(choices)) } : input),
+      statblock:
+        input && (choices ? { ...input, choices: savedPicksOf(picksOf(choices)), dropsUnofferedChoices: true } : input),
     });
   };
 
@@ -108,7 +109,11 @@ export function NpcStatblockControl({
             .then(() => {
               // Another stat block let the maximum lapse
               if (maximumHitPoints !== null) {
-                vitals.change(articleId, (current) => ({ ...current, maximumHitPoints }));
+                vitals.change(articleId, (current) => ({
+                  ...current,
+                  maximumHitPoints,
+                  damage: Math.min(current.damage, maximumHitPoints),
+                }));
               }
             })
             .catch(showError),

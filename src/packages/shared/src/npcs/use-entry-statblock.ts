@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
-  offeredPicks,
   settleStatblockChoices,
   type StatblockChoice,
   type StatblockData,
@@ -24,8 +23,6 @@ export type StatblockEntryTexts = {
 
 export type EntryReading = {
   offered: readonly StatblockChoice[];
-  // Only what is offered, so it can be saved and read
-  picks: StatblockPicks;
   data: StatblockData | null;
 };
 
@@ -87,7 +84,7 @@ export function useEntryStatblock(
           }
           throw error;
         });
-      return { offered, picks: offeredPicks(offered, choices), data };
+      return { offered, data };
     };
     read().then(
       (reading) => active && setState({ reading, hasFailed: false }),

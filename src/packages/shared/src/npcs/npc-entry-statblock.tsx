@@ -1,12 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
-import { useCallback, useMemo } from 'react';
+import { type ReactNode, useCallback, useMemo } from 'react';
 import { fetchQuery, graphql, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
 
 import { Spinner, Text } from '@lorewyrm/design-system';
-import type { PluginPack, StatblockData, StatblockPicks } from '@lorewyrm/plugin-api';
+import { offeredPicks, type PluginPack, type StatblockData, type StatblockPicks } from '@lorewyrm/plugin-api';
 
 import { CompendiumEntryLink } from '../compendium/compendium-entry-link';
 import { CompendiumEntryView } from '../compendium/compendium-entry-view';
+import { EntryCard } from '../compendium/entry-card.styled';
 import { useLocale } from '../i18n/locale-provider';
 import { useQueuedValue } from '../relay/use-queued-value';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
@@ -48,14 +49,17 @@ type ChoosableProps = {
   entry: StatblockEntryTexts;
   pack: PluginPack;
   pluginId: string;
-  plain: React.ReactNode;
+  // The entry as the compendium shows it, with this body instead of its own
+  show: (body?: ReactNode) => ReactNode;
 };
+
+type Picked = { entryId: string | null; picks: StatblockPicks };
 
 function ReadStatblock({ pluginId, data }: { pluginId: string; data: StatblockData }) {
   return <StatblockBody {...useStatblockView(pluginId, data)} />;
 }
 
-function ChoosableStatblock({ articleId, entryId, saved, entry, pack, pluginId, plain }: ChoosableProps) {
+function ChoosableStatblock({ articleId, entryId, saved, entry, pack, pluginId, show }: ChoosableProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const host = usePluginHost();
@@ -63,11 +67,15 @@ function ChoosableStatblock({ articleId, entryId, saved, entry, pack, pluginId, 
   const environment = useRelayEnvironment();
   const request = useEntryRequest(entry);
   const { execute } = useSetNpcStatblockMutation();
-  const savedPicks = useMemo(() => picksOf(saved), [saved]);
+  const savedValue = useMemo<Picked>(() => ({ entryId, picks: picksOf(saved) }), [entryId, saved]);
 
   const save = useCallback(
-    async (next: StatblockPicks) => {
-      const { choices } = await settledPicks(host, pluginId, request, next, { locale, entries });
+    async (next: Picked) => {
+      // Meanwhile the NPC has got another stat block, which these picks must not replace
+      if (next.entryId !== entryId) {
+        return;
+      }
+      const { choices } = await settledPicks(host, pluginId, request, next.picks, { locale, entries });
       await execute({
         id: articleId,
         statblock: { entryId, statblockId: null, characterId: null, choices: savedPicksOf(choices) },
@@ -75,18 +83,20 @@ function ChoosableStatblock({ articleId, entryId, saved, entry, pack, pluginId, 
     },
     [articleId, entries, entryId, execute, host, locale, pluginId, request],
   );
-  const load = useCallback(async () => {
+  const load = useCallback(async (): Promise<Picked> => {
     const data = await fetchQuery<npcEntryStatblockPicksQuery>(environment, picksQuery, { id: articleId }).toPromise();
-    return picksOf(data?.node?.npc?.statblock?.choices);
+    const statblock = data?.node?.npc?.statblock;
+    return { entryId: statblock?.entryId ?? null, picks: picksOf(statblock?.choices) };
   }, [articleId, environment]);
-  const { value: picks, change } = useQueuedValue(savedPicks, save, load);
-  const { reading, hasFailed, retry } = useEntryStatblock(pluginId, request, picks);
+  // Another window picks for the same NPC, so every change starts from what is saved
+  const { value, change } = useQueuedValue(savedValue, save, load, { loadsBeforeChange: true });
+  const { reading, hasFailed, retry } = useEntryStatblock(pluginId, request, value.picks);
 
   if (hasFailed) {
     return (
       <>
         <RulesLoadError onRetry={retry} />
-        {plain}
+        {show()}
       </>
     );
   }
@@ -94,11 +104,13 @@ function ChoosableStatblock({ articleId, entryId, saved, entry, pack, pluginId, 
     return <Spinner label={t`Loading the stat block`} />;
   }
   if (reading.offered.length === 0 || !reading.data) {
-    return plain;
+    return show();
   }
 
-  return (
-    <>
+  const picks = offeredPicks(reading.offered, value.picks);
+
+  return show(
+    <EntryCard>
       <div>
         <OpenChoicesBadge count={allOpenPicks(reading.offered, picks)} />
       </div>
@@ -106,10 +118,12 @@ function ChoosableStatblock({ articleId, entryId, saved, entry, pack, pluginId, 
         pack={pack}
         offered={reading.offered}
         picks={picks}
-        onPick={(choiceId, options) => change((current) => ({ ...current, [choiceId]: { options } }))}
+        onPick={(choiceId, options) =>
+          change((current) => ({ ...current, picks: { ...current.picks, [choiceId]: { options } } }))
+        }
       />
       <ReadStatblock pluginId={pluginId} data={reading.data} />
-    </>
+    </EntryCard>,
   );
 }
 
@@ -146,7 +160,8 @@ export function NpcEntryStatblock({ campaignId, articleId, entryId, picks }: Npc
     return <MissingStatblock />;
   }
 
-  const plain = <CompendiumEntryView entry={entry} campaignId={campaignId} />;
+  const show = (body?: ReactNode) => <CompendiumEntryView entry={entry} campaignId={campaignId} body={body} />;
+  const plain = show();
 
   return (
     <>
@@ -166,7 +181,7 @@ export function NpcEntryStatblock({ campaignId, articleId, entryId, picks }: Npc
                 entry={entry}
                 pack={rules.pack}
                 pluginId={rules.pluginId}
-                plain={plain}
+                show={show}
               />
             ) : (
               plain

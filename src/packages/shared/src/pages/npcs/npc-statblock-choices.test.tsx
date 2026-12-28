@@ -29,10 +29,18 @@ type Options = {
   canEdit?: boolean;
   statblock?: boolean;
   entryId?: string;
+  entry?: Record<string, unknown>;
 };
 
-function setUp({ choices = {}, vitals = {}, canEdit = true, statblock = true, entryId = wardenId }: Options = {}) {
-  const warden = wardenEntryFixture();
+function setUp({
+  choices = {},
+  vitals = {},
+  canEdit = true,
+  statblock = true,
+  entryId = wardenId,
+  entry,
+}: Options = {}) {
+  const warden = wardenEntryFixture(entry);
   const hawk = wardenEntryFixture({ id: hawkId, name: 'Plain Hawk', data: '{"hp":3,"attacks":"d8 beak"}' });
   const articles = [
     articleFixture({
@@ -76,7 +84,11 @@ function setUp({ choices = {}, vitals = {}, canEdit = true, statblock = true, en
     }),
   });
 
-  return { ...app, ...api, user: userEvent.setup() };
+  const saveElsewhere = (id: string, picks: Record<string, string[]>) => {
+    articles[0]!.npc = { ...(articles[0]!.npc as object), statblock: statblockFixtureOfEntry(id, picks) };
+  };
+
+  return { ...app, ...api, saveElsewhere, user: userEvent.setup() };
 }
 
 const sheet = () => screen.findByRole('region', { name: 'Character sheet' });
@@ -145,6 +157,84 @@ describe('the choices of a stat block', () => {
     await waitFor(async () => expect(await hitPoints()).toHaveAttribute('aria-valuemax', '3'));
   });
 
+  it('counts a saved pick that is no longer offered as open', async () => {
+    const { user, calls } = setUp({ choices: { knack: ['gone'], tricks: ['whistle', 'gone'] } });
+
+    expect((await choice('Knack')).getByText('1 open')).toBeInTheDocument();
+    expect((await choice('Tricks')).getByText('1 open')).toBeInTheDocument();
+    expect(within(await block()).getByText('3 open')).toBeInTheDocument();
+    await user.click((await choice('Tricks')).getByRole('checkbox', { name: /Climbing/ }));
+
+    await waitFor(() =>
+      expect(sentChoices(calls)).toEqual([
+        expect.objectContaining({ choices: [{ choice: 'tricks', options: ['whistle', 'climb'] }] }),
+      ]),
+    );
+  });
+
+  it('keeps what another window has picked meanwhile', async () => {
+    const { user, calls, saveElsewhere } = setUp();
+    const knack = await choice('Knack');
+    saveElsewhere(wardenId, { temper: ['watchful'] });
+
+    await user.click(knack.getByRole('radio', { name: /Stout heart/ }));
+
+    await waitFor(() =>
+      expect(sentChoices(calls)).toEqual([
+        expect.objectContaining({
+          choices: [
+            { choice: 'temper', options: ['watchful'] },
+            { choice: 'knack', options: ['stout-heart'] },
+          ],
+        }),
+      ]),
+    );
+  });
+
+  it('does not bring back a stat block that was replaced meanwhile', async () => {
+    const { user, calls, saveElsewhere } = setUp();
+    const knack = await choice('Knack');
+    saveElsewhere(hawkId, {});
+
+    await user.click(knack.getByRole('radio', { name: /Stout heart/ }));
+
+    expect(await within(await block()).findByRole('link', { name: 'Plain Hawk' })).toBeInTheDocument();
+    expect(calls).toEqual([]);
+  });
+
+  it('shows picture, source and badges of the entry, but not the rolls of its values without the picks', async () => {
+    setUp({
+      entry: {
+        imageUrl: 'https://images.example/warden.png',
+        imageAlt: 'A mossy guard',
+        imageCredit: 'Drawn by Ada',
+        sources: [{ __typename: 'CompendiumEntrySource', source: 'root-book', kind: 'srd', page: 12 }],
+        rolls: JSON.stringify([{ type: 'attack', label: { en: 'Thorn' }, dice: '1d20+1' }]),
+      },
+    });
+
+    await choice('Knack');
+    const shown = within(await block());
+    expect(shown.getByRole('img', { name: 'A mossy guard' })).toBeInTheDocument();
+    expect(shown.getByText('Drawn by Ada')).toBeInTheDocument();
+    expect(shown.getByText(/12/)).toBeInTheDocument();
+    expect(shown.getByText('Creature')).toBeInTheDocument();
+    expect(shown.queryByRole('heading', { name: 'Rolls' })).not.toBeInTheDocument();
+  });
+
+  it('limits the damage to the maximum that comes back with the stat block', async () => {
+    const { user, calls } = setUp({ vitals: { maximumHitPoints: 12, damage: 2 } });
+    await user.click(await screen.findByRole('button', { name: 'Remove Moss Warden' }));
+    const own = within(await sheet());
+    await own.findByText('2 damage taken');
+    await user.type(own.getByRole('spinbutton', { name: 'Damage or healing for Captain Vex' }), '20');
+    await user.click(own.getByRole('button', { name: 'Damage Captain Vex' }));
+
+    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+
+    await waitFor(() => expect(calls.at(-1)!.input).toMatchObject({ maximumHitPoints: 12, damage: 12 }));
+  });
+
   it('asks before the stat block with picks goes, and undo brings all of it back', async () => {
     const { user, calls } = setUp({ choices: { knack: ['stout-heart'] }, vitals: { maximumHitPoints: 12 } });
     const remove = await screen.findByRole('button', { name: 'Remove Moss Warden' });
@@ -163,6 +253,7 @@ describe('the choices of a stat block', () => {
     expect(sentChoices(calls).at(-1)).toMatchObject({
       entryId: wardenId,
       choices: [{ choice: 'knack', options: ['stout-heart'] }],
+      dropsUnofferedChoices: true,
     });
     expect(calls.at(-1)!.input).toMatchObject({ id: 'vex', maximumHitPoints: 12 });
   });

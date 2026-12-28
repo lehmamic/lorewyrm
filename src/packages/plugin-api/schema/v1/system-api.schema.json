@@ -1581,6 +1581,7 @@
           "additionalProperties": { "$ref": "#/$defs/OptionState" }
         },
         "limits": { "type": "array", "items": { "$ref": "#/$defs/OptionLimit" } },
+        "suggestion": { "$ref": "#/$defs/ChoiceSuggestion" },
         "owned": {
           "description": "What the character already has from another source. It does not count for the choice.",
           "type": "array",
@@ -1588,10 +1589,27 @@
         }
       }
     },
+    "ChoiceSuggestion": {
+      "description": "A selection the player can take over with one button and change afterwards. Since API 1.42.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selection"],
+      "properties": {
+        "selection": { "$ref": "#/$defs/ChoiceSelection" },
+        "from": {
+          "description": "The entry the suggestion belongs to, such as the class. The app shows its name.",
+          "$ref": "#/$defs/EntryId"
+        }
+      }
+    },
     "OptionState": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "recommended": {
+          "description": "The app marks the option as important, with the name of suggestion.from. Since API 1.42.",
+          "type": "boolean"
+        },
         "description": { "type": "string", "minLength": 1, "maxLength": 2000 },
         "group": { "$ref": "#/$defs/OptionGroup" },
         "confirm": {
@@ -1863,7 +1881,7 @@
         "description": { "$ref": "#/$defs/LocalizedText" },
         "tab": { "$ref": "#/$defs/Slug", "description": "Id of the tab the section belongs to." },
         "area": {
-          "description": "Where a section without a tab is shown. Default main. preview (API 1.42) is not on the sheet and not printed, only beside the steps of the workflows that name the section in preview.",
+          "description": "Where a section without a tab is shown. Default main. preview (API 1.43) is not on the sheet and not printed, only beside the steps of the workflows that name the section in preview.",
           "enum": ["header", "start", "side", "main", "preview"]
         },
         "layout": { "enum": ["grid", "list", "columns"] },
@@ -2019,7 +2037,7 @@
           "type": "boolean"
         },
         "roleLabels": {
-          "description": "Widget entries with table, since API 1.33, or in a section of the area preview, since API 1.42: the word beside the origin of an entry, by the role the character has it in.",
+          "description": "Widget entries with table, since API 1.33, or in a section of the area preview, since API 1.43: the word beside the origin of an entry, by the role the character has it in.",
           "type": "object",
           "propertyNames": { "type": "string", "maxLength": 80 },
           "additionalProperties": { "$ref": "#/$defs/LocalizedText" },

@@ -1,26 +1,28 @@
-import type { CharacterDraft, ChoiceSelection, FindEntry, OpenChoice, WorkflowStep } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, ChoiceSelection, FindEntry, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import { featureOf } from '../features/chosen-lists';
 import type { OfferedChoice } from '../features/offered-choices';
+import { askedChoices, type ShownChoice } from './bonus-choices';
 
 export type StepRow = {
   // The entry of the feature, or the key of a choice without a feature.
   id: string;
   featureId: string | null;
-  choices: readonly OpenChoice[];
+  choices: readonly ShownChoice[];
   // Choices of the feature that another step asks.
   elsewhere: readonly OfferedChoice[];
 };
 
 export type StepRows = {
   rows: StepRow[];
-  loose: OpenChoice[];
+  loose: ShownChoice[];
+  startsLoose: boolean;
   entryElsewhere: OfferedChoice[];
 };
 
 type StepContent = {
   step: WorkflowStep;
-  choices: readonly OpenChoice[];
+  choices: readonly ShownChoice[];
   entryId: string | null;
   featureIds: readonly string[];
   offered: readonly OfferedChoice[];
@@ -34,22 +36,22 @@ function picks(selection: ChoiceSelection | undefined, entryId: string, find: Fi
 
 export function stepRows({ step, choices, entryId, featureIds, offered, character, find }: StepContent): StepRows {
   const canonical = (id: string) => find(id)?.id ?? id;
-  const asked = new Set(choices.map(({ key }) => key));
+  const asked = new Set(askedChoices(choices).map(({ key }) => key));
   const known = [...offered, ...choices.map((open) => ({ ...open, step }))];
   const elsewhere = offered.filter((open) => open.step.id !== step.id && !asked.has(open.key));
   const elsewhereOf = (featureId: string) => elsewhere.filter((open) => featureOf(open, known, find) === featureId);
   const direct = new Set(character.entries.map(({ id }) => canonical(id)));
-  const rowOf = (featureId: string, own: readonly OpenChoice[]): StepRow => ({
+  const rowOf = (featureId: string, own: readonly ShownChoice[]): StepRow => ({
     id: featureId,
     featureId,
     choices: own,
     elsewhere: elsewhereOf(featureId),
   });
 
-  const ofFeature = new Map<string, OpenChoice[]>();
+  const ofFeature = new Map<string, ShownChoice[]>();
   const before: StepRow[] = [];
   const after: StepRow[] = [];
-  const loose: OpenChoice[] = [];
+  const loose: ShownChoice[] = [];
   for (const open of choices) {
     const featureId = featureOf({ ...open, step }, known, find);
     if (featureId !== null && !direct.has(featureId)) {
@@ -81,5 +83,10 @@ export function stepRows({ step, choices, entryId, featureIds, offered, characte
   }
   rows.push(...pending.map((id) => rowOf(id, ofFeature.get(id)!)));
 
-  return { rows, loose, entryElsewhere: entryId === null ? [] : elsewhereOf(canonical(entryId)) };
+  return {
+    rows,
+    loose,
+    startsLoose: loose.length > 0 && loose[0] === choices[0],
+    entryElsewhere: entryId === null ? [] : elsewhereOf(canonical(entryId)),
+  };
 }

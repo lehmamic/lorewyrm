@@ -19,6 +19,7 @@ const directories = {
   'shadowrun-6': 'src/packages/plugin-api/fixtures/plugins/shadowrun-6',
   'salt-ledger': 'src/packages/plugin-api/fixtures/plugins/salt-ledger',
   'ember-choir': 'src/packages/plugin-api/fixtures/plugins/ember-choir',
+  'kite-yard': 'src/packages/plugin-api/fixtures/plugins/kite-yard',
 };
 
 type TestPluginId = keyof typeof directories;

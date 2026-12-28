@@ -124,6 +124,32 @@ server refuses the package otherwise.
 A roll on a `table` that lands on a locked result, or on no row, is stored with its `rolls` and empty `options`. A `validateStep` that requires
 a result must check `options`, not only that the selection exists.
 
+## Suggest a choice
+
+Since API `1.42` `states` can suggest what to choose, so name `1.42` in `manifest.json`. An older server refuses the package otherwise.
+
+```ts
+import type { StepOptions } from '@lorewyrm/plugin-api';
+
+export const states: StepOptions['states'] = {
+  'demo:class:warden#scores': {
+    suggestion: { selection: { assign: { might: 15, wits: 13, heart: 12 } }, from: 'demo:class:warden' },
+    options: { might: { recommended: true } },
+  },
+};
+```
+
+- `suggestion.selection` is what the player takes over with one button, in the shape of the type of the choice: `options` or `entries` of a
+  `pick`, `assign` of an `assign`, `spend` of a `budget`, `rolls` with `assign` of a `roll`. Everything can be changed afterwards.
+- A suggestion for a `roll` counts only when its `rolls` are the ones the player rolled. It never replaces dice.
+- `suggestion.from` is the entry the suggestion belongs to, such as the class. The app shows its name as the player may read it. Without it
+  the button names nothing.
+- `options.<id>.recommended` marks an option, an entry or a value as important.
+- Without `suggestion` there is no button.
+
+An `assign` with `mode: 'add'` in the step of the choice that writes the same values, such as a bonus of a background beside the scores, is
+handed out on the tiles of those values. The tiles show the recommendation and the limits of both choices.
+
 ## Short descriptions
 
 Since API `1.35` an entry, a variant and a fixed option take a `summary` next to the `description`: plain text per language, at most 300
@@ -831,8 +857,8 @@ status, `progress` and rests. The other one holds the hit points. The second row
 
 ## Sections beside the steps of a workflow
 
-A section with the area `preview` (API 1.42) is not on the sheet and not printed. It shows only beside the steps of the workflows that
-name it in `preview`, so name `1.42` in `manifest.json`. Use it for what the sheet shows somewhere else, such as skills that stand at
+A section with the area `preview` (API 1.43) is not on the sheet and not printed. It shows only beside the steps of the workflows that
+name it in `preview`, so name `1.43` in `manifest.json`. Use it for what the sheet shows somewhere else, such as skills that stand at
 the abilities: the player sees there what the character already has, each entry with its origin.
 
 ```json
@@ -999,6 +1025,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.42.x` describes API `1.42`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.43.x` describes API `1.43`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

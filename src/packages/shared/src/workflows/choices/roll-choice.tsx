@@ -6,9 +6,14 @@ import { Button, DescriptionDetails, DescriptionItem, DescriptionList, Descripti
 import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
 import { useDice } from '../dice-context';
+import { targetView } from '../option-view';
+import { useKeptPicks } from '../step-inputs';
+import { useOptionConfirmation } from '../use-option-confirmation';
 import { ChoiceActions, ChoiceHint } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
 import { NumberTargets } from './number-targets';
+import { useScoreBonuses } from './score-bonuses';
+import { hasScoreCards, ScoreCards } from './score-cards';
 
 export function RollChoice({
   choice,
@@ -19,6 +24,7 @@ export function RollChoice({
   character,
   pack,
   sheet,
+  bonuses = [],
   dispatch,
 }: ChoiceProps<'roll'>) {
   const { t } = useLingui();
@@ -29,6 +35,13 @@ export function RollChoice({
   const rolls = selection?.rolls ?? [];
   const assign = selection?.assign ?? {};
   const shownRolls = rolls.join(', ');
+  const { ask, wrap } = useOptionConfirmation();
+  const base = { key: choiceKey, choice };
+  const tileBonuses = useScoreBonuses({ base, bonuses, character, pack, sheet, dispatch, ask });
+  const hasCards = hasScoreCards(pack, targets);
+  const picked = Object.keys(assign);
+  const kept = useKeptPicks()(choiceKey);
+  const viewOf = (target: string) => targetView(target, { state, picked, kept });
 
   const save = (nextRolls: number[], nextAssign: Record<string, number>) =>
     dispatch({
@@ -46,7 +59,10 @@ export function RollChoice({
     save(results, isFree ? {} : Object.fromEntries(targets.map((target, index) => [target, results[index]!])));
   };
 
-  return (
+  const isArranged = isFree && rolls.length > 0;
+  const staticTiles = hasCards && !isArranged;
+
+  return wrap(
     <>
       <ChoiceActions>
         <Button iconStart={<Dices aria-hidden />} onClick={roll}>
@@ -54,31 +70,47 @@ export function RollChoice({
         </Button>
         <ChoiceHint role="status">{rolls.length > 0 && t`Rolled: ${shownRolls}`}</ChoiceHint>
       </ChoiceActions>
-      {rolls.length > 0 &&
-        (isFree ? (
-          <NumberTargets
-            choiceKey={choiceKey}
-            label={label}
-            state={state}
+      {staticTiles && (
+        <>
+          {tileBonuses.header}
+          <ScoreCards
             targets={targets}
-            numbers={rolls}
-            assign={assign}
             character={character}
             pack={pack}
             sheet={sheet}
-            isScore
-            onChange={(next) => save(rolls, next)}
+            recommendedOf={(target) => viewOf(target).recommended}
+            bonuses={tileBonuses}
           />
-        ) : (
-          <DescriptionList>
-            {targets.map((target) => (
-              <DescriptionItem key={target}>
-                <DescriptionTerm>{valueLabel(pack, target, localize)}</DescriptionTerm>
-                <DescriptionDetails>{assign[target]}</DescriptionDetails>
-              </DescriptionItem>
-            ))}
-          </DescriptionList>
-        ))}
-    </>
+        </>
+      )}
+      {isArranged && (
+        <NumberTargets
+          choiceKey={choiceKey}
+          choice={choice}
+          label={label}
+          state={state}
+          targets={targets}
+          numbers={rolls}
+          assign={assign}
+          character={character}
+          pack={pack}
+          sheet={sheet}
+          isScore
+          bonuses={bonuses}
+          dispatch={dispatch}
+          onChange={(next) => save(rolls, next)}
+        />
+      )}
+      {!hasCards && !isFree && rolls.length > 0 && (
+        <DescriptionList>
+          {targets.map((target) => (
+            <DescriptionItem key={target}>
+              <DescriptionTerm>{valueLabel(pack, target, localize)}</DescriptionTerm>
+              <DescriptionDetails>{assign[target]}</DescriptionDetails>
+            </DescriptionItem>
+          ))}
+        </DescriptionList>
+      )}
+    </>,
   );
 }

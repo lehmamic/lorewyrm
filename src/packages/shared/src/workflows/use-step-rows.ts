@@ -4,6 +4,8 @@ import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useOptionDescriptions } from '../rule-engine/use-option-descriptions';
+import { withBonuses } from './bonus-choices';
+import { hasScoreCards } from './choices/score-cards';
 import { type StepRows, stepRows } from './step-rows';
 import type { StepProps } from './steps/step-props';
 
@@ -31,5 +33,6 @@ export function useStepRows(props: StepProps, choices: readonly OpenChoice[], en
   const featureIds = [...(options.gains ?? []), ...brought];
   useLoadRuleEntries(featureIds);
 
-  return stepRows({ step, choices, entryId, featureIds, offered, character, find });
+  const shown = withBonuses(choices, (targets) => hasScoreCards(pack, targets));
+  return stepRows({ step, choices: shown, entryId, featureIds, offered, character, find });
 }

@@ -15,6 +15,7 @@ import { Providers } from '../../test/render-app';
 import { createTestPluginHost } from '../../test/test-plugin-host';
 import { workflowDraftReducer } from '../workflow-draft';
 import { ChoiceField } from './choice-field';
+import type { NewPicksLimit } from './choice-props';
 
 const pack: PluginPack = {
   entries: ['Arcana', 'History', 'Insight'].map((name) => ({
@@ -34,6 +35,7 @@ function Harness({
   error,
   state: choiceState,
   nested,
+  newPicks,
   extraEntries = [],
   onState,
 }: {
@@ -42,6 +44,7 @@ function Harness({
   error?: string;
   state?: ChoiceState;
   nested?: Choice;
+  newPicks?: NewPicksLimit;
   extraEntries?: Entry[];
   onState: (character: CharacterDraft) => void;
 }) {
@@ -62,7 +65,13 @@ function Harness({
   };
   return (
     <>
-      <ChoiceField open={{ key: 'create#test', choice }} state={choiceState} error={error} {...shared} />
+      <ChoiceField
+        open={{ key: 'create#test', choice }}
+        state={choiceState}
+        error={error}
+        newPicks={newPicks}
+        {...shared}
+      />
       {nested && state.character.choices['create#test'] && (
         <ChoiceField open={{ key: `create#${nested.id}`, choice: nested }} error={undefined} {...shared} />
       )}
@@ -81,6 +90,7 @@ async function renderChoice(
     error?: string;
     state?: ChoiceState;
     nested?: Choice;
+    newPicks?: NewPicksLimit;
     extraEntries?: Entry[];
     descriptions?: OptionDescriptions;
     peek?: CompendiumPeek | null;
@@ -294,6 +304,27 @@ describe('ChoiceField', () => {
     expect(selection()).toBeUndefined();
   });
 
+  it('keeps the shown distribution while numbers are cleared that also fit another one', async () => {
+    const { user, selection } = await renderChoice(
+      {
+        id: 'scores',
+        type: 'assign',
+        targets: ['str', 'dex'],
+        patterns: [
+          [2, 1],
+          [1, 1],
+        ],
+      },
+      { initial: { choices: { 'create#test': { assign: { str: 1, dex: 1 } } } } },
+    );
+
+    await user.click(screen.getByRole('combobox', { name: 'Strength' }));
+    await user.click(screen.getByRole('option', { name: 'Not assigned' }));
+
+    expect(selection()).toEqual({ assign: { dex: 1 } });
+    expect(screen.getByRole('radio', { name: '+1 / +1' })).toBeChecked();
+  });
+
   it('rolls in order and writes the values', async () => {
     const { user, selection, values } = await renderChoice({
       id: 'scores',
@@ -487,6 +518,8 @@ const omens: Extract<Choice, { type: 'table' }> = {
     { when: [2], result: { id: 'herder', label: { en: 'Herder' } } },
   ],
 };
+
+const focused = () => document.activeElement as HTMLElement;
 
 const cursed = { confirm: { title: 'Take the curse?', description: 'It stays.' } };
 
@@ -814,5 +847,30 @@ describe('ChoiceField with a state', () => {
     await user.keyboard('{Escape}');
     expect(selection()).toBeUndefined();
     await waitFor(() => expect(option).toHaveFocus());
+  });
+
+  it.each([
+    ['offers no suggestion with more new picks than the occasion allows', ['demo:skill:arcana'], 0],
+    ['offers a suggestion that keeps to the new picks', ['demo:skill:arcana', 'demo:skill:history'], 1],
+  ])('%s', async (_, former, offered) => {
+    await renderChoice(skills, {
+      state: { suggestion: { selection: { entries: ['demo:skill:history', 'demo:skill:insight'] } } },
+      newPicks: { former, max: 1, reason: 'Only 1 new pick.' },
+    });
+
+    expect(screen.queryAllByRole('button', { name: 'Use suggestion' })).toHaveLength(offered);
+  });
+
+  it('keeps the focus at the choice after a suggestion that asked first', async () => {
+    const { user, selection } = await renderChoice(weapons, {
+      state: { suggestion: { selection: { options: ['axe'] } }, options: { axe: cursed } },
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Use suggestion' }));
+    await user.click(await screen.findByRole('button', { name: 'Choose' }));
+
+    expect(selection()).toEqual({ options: ['axe'] });
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('group', { name: 'Weapon' })).toContainElement(focused()));
   });
 });

@@ -21,4 +21,5 @@ export type StepOption = OptionData & {
   status: OptionStatus;
   owned?: OptionOrigin;
   confirm?: { title: string; description?: string };
+  recommended?: { from?: string };
 };

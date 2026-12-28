@@ -21,12 +21,14 @@ import { fixedOwned } from '../fixed-owned';
 import { useMeasuredState } from '../measured-state';
 import { originOfChoice } from '../origin-of-choice';
 import { OwnedList } from '../owned-list';
+import { takenBack } from '../score-parts';
 import { AssignChoice } from './assign-choice';
 import { BudgetChoice } from './budget-choice';
 import { ChoiceError, ChoiceExplanation, ChoiceHint, ChoiceLegend, ChoiceRoot } from './choice-field.styled';
 import type { ChoiceProps } from './choice-props';
 import { PickChoice } from './pick-choice';
 import { RollChoice } from './roll-choice';
+import { SuggestionButtons } from './suggestion-buttons';
 import { TableChoice } from './table-choice';
 
 type ChoiceFieldProps = {
@@ -41,6 +43,7 @@ type ChoiceFieldProps = {
   newPicks?: ChoiceProps<'pick'>['newPicks'];
   memberKeys?: ChoiceProps<'pick'>['memberKeys'];
   startsOpen?: boolean;
+  bonuses?: ChoiceProps<'pick'>['bonuses'];
   // The title above the field, what it already says is not shown twice.
   title?: string;
   dispatch: ChoiceProps<'pick'>['dispatch'];
@@ -67,6 +70,9 @@ export function ChoiceField({
   error,
   character,
   selection = character.choices[key],
+  bonuses = [],
+  newPicks,
+  dispatch: save,
   title,
   ...props
 }: ChoiceFieldProps) {
@@ -82,6 +88,10 @@ export function ChoiceField({
   const label = choice.label ? localize(choice.label) : choice.id;
   const explanation = state?.description ?? (choice.description && measures.text(localize(choice.description)));
   const owned = state?.owned ?? fixedOwned(choice, character, find, localize, (id) => findAddition(id)?.origin);
+  const dispatch: typeof save = (action) => {
+    const context = { character, pack: props.pack, bonuses };
+    [action, ...takenBack(action, { key, choice }, context)].forEach(save);
+  };
   const describedBy = [explanation && explanationId, error && errorId].filter(Boolean).join(' ');
 
   return (
@@ -103,7 +113,17 @@ export function ChoiceField({
       {choice.type !== 'pick' && choice.type !== 'table' && (
         <OwnedList owned={owned} pack={props.pack} sheet={props.sheet} />
       )}
+      <SuggestionButtons
+        items={[
+          { key, choice, state, selection, newPicks },
+          ...bonuses.map((bonus) => ({ ...bonus, selection: character.choices[bonus.key] })),
+        ]}
+        character={character}
+        pack={props.pack}
+        dispatch={dispatch}
+      />
       <ChoiceInput
+        bonuses={bonuses}
         choiceKey={key}
         choice={choice}
         label={label}
@@ -111,7 +131,9 @@ export function ChoiceField({
         state={state}
         owned={owned}
         character={character}
+        newPicks={newPicks}
         {...props}
+        dispatch={dispatch}
       />
     </ChoiceRoot>
   );

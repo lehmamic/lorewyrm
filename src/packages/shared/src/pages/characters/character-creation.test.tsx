@@ -348,11 +348,11 @@ describe('Creating a character with compendium entries', () => {
     const scores = within(await screen.findByRole('group', { name: 'Standard array' }));
     expect(scores.getAllByRole('combobox')).toHaveLength(6);
     expect(scores.getByText('+2 Acolyte')).toBeInTheDocument();
-    expect(scores.getAllByText('No bonus')).toHaveLength(4);
+    expect(scores.getAllByText('Score –')).toHaveLength(6);
 
     await user.click(scores.getByRole('combobox', { name: 'Wisdom' }));
     await user.click(await screen.findByRole('option', { name: '15' }));
-    expect(await scores.findByText('17')).toHaveTextContent('Total 17');
+    expect(await scores.findByText('Score 17 = 15 + 2 Acolyte')).toBeInTheDocument();
     expect(scores.getByText('+3')).toHaveTextContent('Modifier +3');
     await expectNoAxeViolations(container);
   });

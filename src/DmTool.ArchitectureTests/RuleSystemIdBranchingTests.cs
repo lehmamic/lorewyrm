@@ -9,7 +9,7 @@ public sealed partial class RuleSystemIdBranchingTests
     private const string CatalogFile = "RuleSystemCatalog.cs";
 
     private static readonly string[] SystemIds =
-        [.. RuleSystemCatalog.All.Select(system => system.Id.Value), "cinder-watch", "reed-ferry", "salt-ledger", "shadowrun-6", "tidewardens", "v2-demo"];
+        [.. RuleSystemCatalog.All.Select(system => system.Id.Value), "cinder-watch", "kite-yard", "reed-ferry", "salt-ledger", "shadowrun-6", "tidewardens", "v2-demo"];
 
     private static readonly string[] CatalogConstants =
     [

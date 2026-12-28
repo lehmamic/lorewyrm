@@ -1,12 +1,13 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentType } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   type CharacterDraft,
   type Choice,
   type Entry,
+  type OpenChoice,
   openChoices,
   type OptionDescriptions,
   type PluginPack,
@@ -69,6 +70,25 @@ const colour: Choice = {
   options: [{ id: 'red', label: { en: 'Red' }, grants: [] }],
 };
 
+// Handed out on the tiles of a base choice on the same values.
+const gift: OpenChoice = {
+  key: 'demo:origin:cliff#gift',
+  choice: { id: 'gift', type: 'assign', label: { en: 'Gift' }, targets: ['str', 'dex'], patterns: [[2, 1]] },
+};
+const scores: OpenChoice = {
+  key: 'create#scores',
+  choice: {
+    id: 'scores',
+    type: 'assign',
+    mode: 'set',
+    label: { en: 'Scores' },
+    targets: ['str', 'dex'],
+    patterns: [[9, 8]],
+  },
+};
+const inRow = (open: OpenChoice): OpenChoice => ({ ...open, choice: { ...open.choice, feature: might } });
+const missing = ({ key }: OpenChoice): StepIssue => ({ code: 'missing', choice: key, message: 'Hand them out.' });
+
 type Shown = {
   Step?: ComponentType<StepProps>;
   choice?: Choice;
@@ -77,6 +97,9 @@ type Shown = {
   options?: StepOptions;
   openIssues?: StepIssue[];
   offers?: Promise<[]>;
+  issues?: StepIssue[];
+  before?: WorkflowStep[];
+  openStep?: (stepId: string) => void;
 };
 
 function show({
@@ -87,10 +110,23 @@ function show({
   options = {},
   openIssues = [],
   offers = Promise.resolve([]),
+  issues = [],
+  before = [],
+  openStep = () => undefined,
 }: Shown) {
   const pack: PluginPack = {
     values: { str: { label: { en: 'Strength' } }, dex: { label: { en: 'Dexterity' } } } as PluginPack['values'],
+    sheet: {
+      sections: [
+        {
+          id: 'values',
+          label: { en: 'Values' },
+          fields: ['str', 'dex'].map((id) => ({ id, widget: 'ability', bind: `values.${id}` })),
+        },
+      ],
+    } as unknown as PluginPack['sheet'],
     entries: [
+      entry('demo:origin:cliff', 'Cliff born', { choices: [gift.choice] }),
       entry(keeper, 'Keeper', { choices: choice ? [choice] : [] }),
       entry(might, 'Might', { summary: { en: 'You are strong.' } }),
       entry('demo:feature:extra', 'Extra'),
@@ -104,7 +140,7 @@ function show({
     label: { en: 'Class' },
     entries: { types: ['class'] },
   };
-  const workflow: Workflow = { id: 'create', kind: 'create', label: { en: 'Create' }, steps: [step] };
+  const workflow: Workflow = { id: 'create', kind: 'create', label: { en: 'Create' }, steps: [...before, step] };
   const character: CharacterDraft = { systemId: 'demo', values, choices, entries: [{ id: keeper }] };
   const entries = createRuleEntries(
     pack,
@@ -116,32 +152,32 @@ function show({
     pluginId,
   );
   const host = createTestPluginHost({ describeOptions: () => Promise.resolve(answers) });
-  render(
+  const { unmount } = render(
     <Providers>
       <PluginHostProvider createPluginHost={() => host}>
         <RuleEntriesContext value={entries}>
           <Step
             workflow={workflow}
-            steps={[step]}
+            steps={[...before, step]}
             step={step}
             label="Class"
             state={{ stepId: step.id, name: '', character, startValues: {} }}
             options={{ choices: openChoices(character, find), ...options }}
-            issues={[]}
+            issues={issues}
             openIssues={openIssues}
             optionsByStep={null}
             offered={[]}
             pack={pack}
             pluginId={pluginId}
             sheet={null}
-            openStep={() => undefined}
+            openStep={openStep}
             dispatch={() => undefined}
           />
         </RuleEntriesContext>
       </PluginHostProvider>
     </Providers>,
   );
-  return { user: userEvent.setup() };
+  return { user: userEvent.setup(), unmount };
 }
 
 const key = `${keeper}#made`;
@@ -200,6 +236,81 @@ describe('the content of a row', () => {
     await user.click(await screen.findByRole('button', { name: 'Hidden oath' }));
 
     expect(await screen.findByText('This entry is not available.')).toBeInTheDocument();
+  });
+});
+
+describe('a bonus on the tiles of a step with rows', () => {
+  const plus = () => screen.getAllByRole('button', { name: /^\+2 .* from / });
+
+  it.each([
+    ['of the background', gift],
+    ['of a feature', inRow(gift)],
+  ])('stands at the loose base when it is %s', async (_, bonus) => {
+    show({ Step: ChoicesStep, options: { choices: [bonus, scores] } });
+
+    const base = await screen.findByRole('group', { name: 'Scores' });
+    expect(within(base).getByRole('group', { name: 'Gift' })).toBeInTheDocument();
+    expect(within(base).getAllByRole('button', { name: /^\+2 .* from / })).toEqual(plus());
+    expect(plus()).toHaveLength(2);
+    expect(screen.getAllByRole('group', { name: 'Gift' })).toHaveLength(1);
+    expect(screen.queryByRole('group', { name: 'Features and choices' })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['a step of choices', ChoicesStep],
+    ['the step of an entry', SelectEntryStep],
+  ])('stands in the row of its base in %s, and counts there', async (_, Step) => {
+    const base = inRow(scores);
+    const issues = [missing(base), missing(gift)];
+    show({ Step, options: { choices: [gift, base] }, issues, openIssues: issues });
+
+    expect(await screen.findByRole('button', { name: /^Might ?2 open$/ })).toHaveAttribute('aria-expanded', 'true');
+    const group = screen.getByRole('group', { name: 'Scores' });
+    expect(within(group).getByRole('group', { name: 'Gift' })).toHaveTextContent('Hand them out.');
+    expect(screen.getAllByRole('group', { name: 'Gift' })).toHaveLength(1);
+    expect(plus()).toHaveLength(2);
+  });
+
+  it('opens the row while only the bonus is open, and names both when nothing is', async () => {
+    const base = inRow(scores);
+    const chosen = { [base.key]: { assign: { str: 9, dex: 8 } } };
+    const options = { choices: [base, gift] };
+    const { unmount } = show({ choices: chosen, options });
+    expect(await screen.findByRole('button', { name: 'Might' })).toHaveAttribute('aria-expanded', 'true');
+    unmount();
+
+    show({ choices: { ...chosen, [gift.key]: { assign: { str: 2, dex: 1 } } }, options });
+    const row = await screen.findByRole('button', { name: 'Might' });
+    expect(row).toHaveAttribute('aria-expanded', 'false');
+    expect(row).toHaveAccessibleDescription('Strength 9, Dexterity 8, Strength +2, Dexterity +1');
+  });
+
+  it('stays in its own row without a base in its step', async () => {
+    show({ options: { choices: [inRow(gift)] } });
+
+    await waitFor(async () =>
+      expect(await screen.findByRole('button', { name: 'Might' })).toHaveAttribute('aria-expanded', 'true'),
+    );
+    expect(screen.getByRole('group', { name: 'Gift' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^\+2 / })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['a step of choices', ChoicesStep],
+    ['the step of an entry', SelectEntryStep],
+  ])('leads from %s to the step that would bring it', async (_, Step) => {
+    const openStep = vi.fn();
+    const origin: WorkflowStep = {
+      id: 'origin',
+      kind: 'select-entry',
+      label: { en: 'Origin' },
+      entries: { types: ['origin'] },
+    };
+    const { user } = show({ Step, options: { choices: [scores] }, before: [origin], openStep });
+
+    await user.click(await screen.findByRole('button', { name: 'Go to Origin' }));
+
+    expect(openStep).toHaveBeenCalledWith('origin');
   });
 });
 

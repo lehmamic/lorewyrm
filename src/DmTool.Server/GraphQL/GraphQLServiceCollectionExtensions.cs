@@ -115,6 +115,8 @@ public static class GraphQLServiceCollectionExtensions
             {
                 descriptor.Name("FighterInput");
                 descriptor.Field(fighter => fighter.FighterId).ID("Fighter");
+                descriptor.Field(fighter => fighter.TemporaryHitPoints)
+                    .Description("Left out, the fighter keeps its temporary hit points.");
             })
             .AddInputObjectType<FighterConditionData>(descriptor => descriptor.Name("FighterConditionInput"))
             .AddInputObjectType<SceneTransitionData>(descriptor =>

@@ -1,6 +1,6 @@
+import { Shield } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { Tone } from '../core/tone';
 import {
   HitPointBarCurrent,
   HitPointBarHeader,
@@ -8,9 +8,10 @@ import {
   HitPointBarMaximum,
   HitPointBarRoot,
   HitPointBarTemporary,
+  HitPointBarTemporaryGroup,
   HitPointBarValues,
 } from './hit-point-bar.styled';
-import { Progress } from './progress';
+import { HitPointMeter } from './hit-point-meter';
 
 export type HitPointBarProps = {
   label: string;
@@ -18,17 +19,10 @@ export type HitPointBarProps = {
   max: number;
   valueLabel: string;
   isLabelHidden?: boolean;
-  temporaryLabel?: string;
+  temporary?: { points: number; label: string; action?: ReactNode };
   action?: ReactNode;
   className?: string;
 };
-
-function toneOf(current: number, max: number): Tone {
-  if (current * 4 <= max) {
-    return Tone.Danger;
-  }
-  return current * 2 <= max ? Tone.Warning : Tone.Success;
-}
 
 export function HitPointBar({
   label,
@@ -36,7 +30,7 @@ export function HitPointBar({
   max,
   valueLabel,
   isLabelHidden = false,
-  temporaryLabel,
+  temporary,
   action,
   className,
 }: HitPointBarProps) {
@@ -50,10 +44,18 @@ export function HitPointBar({
             / {max}
             {action}
           </HitPointBarMaximum>
-          {temporaryLabel && <HitPointBarTemporary>{temporaryLabel}</HitPointBarTemporary>}
+          {temporary && (
+            <HitPointBarTemporaryGroup>
+              <HitPointBarTemporary>
+                <Shield aria-hidden />
+                {temporary.label}
+              </HitPointBarTemporary>
+              {temporary.action}
+            </HitPointBarTemporaryGroup>
+          )}
         </HitPointBarValues>
       </HitPointBarHeader>
-      <Progress value={current} max={max} label={label} valueLabel={valueLabel} tone={toneOf(current, max)} />
+      <HitPointMeter label={label} current={current} max={max} valueLabel={valueLabel} temporary={temporary?.points} />
     </HitPointBarRoot>
   );
 }

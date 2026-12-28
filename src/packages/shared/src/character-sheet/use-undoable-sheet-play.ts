@@ -20,6 +20,7 @@ export function useUndoableSheetPlay({ values, isFrozen, save, changeCurrent }: 
     (): SheetPlay => ({
       isFrozen,
       change: (patch) => void save(patch),
+      changeCurrent,
       changeWithUndo: ({
         title,
         description,

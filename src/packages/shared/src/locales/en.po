@@ -123,6 +123,10 @@ msgstr "{current} of {max}, {temporary} temporary"
 msgid "{damage} damage taken"
 msgstr "{damage} damage taken"
 
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "{damage} damage taken, {temporary} temporary"
+msgstr "{damage} damage taken, {temporary} temporary"
+
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{days} d"
 msgstr "{days} d"
@@ -5400,6 +5404,10 @@ msgstr "Remove the note “{0}”"
 msgid "Remove the scene {name}"
 msgstr "Remove the scene {name}"
 
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "Remove the temporary hit points of {name}"
+msgstr "Remove the temporary hit points of {name}"
+
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Remove transition"
 msgstr "Remove transition"
@@ -6100,8 +6108,13 @@ msgstr "Set date"
 
 #: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Set temporary"
 msgstr "Set temporary"
+
+#: src/packages/shared/src/session-run/fighter-vitals.tsx
+msgid "Set temporary hit points of {name}"
+msgstr "Set temporary hit points of {name}"
 
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Set the maximum of {name}"
@@ -6569,6 +6582,18 @@ msgstr "Technology"
 #: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
 msgid "Temporary"
 msgstr "Temporary"
+
+#: src/packages/shared/src/character-sheet/temporary-choice.tsx
+msgid "Temporary hit points"
+msgstr "Temporary hit points"
+
+#: src/packages/shared/src/character-sheet/temporary-choice.tsx
+msgid "Temporary hit points do not add up. The higher value is suggested."
+msgstr "Temporary hit points do not add up. The higher value is suggested."
+
+#: src/packages/shared/src/character-sheet/temporary-choice.tsx
+msgid "Temporary hit points of {owner}"
+msgstr "Temporary hit points of {owner}"
 
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "Text"
@@ -7438,6 +7463,18 @@ msgstr "Upcoming sessions"
 #: src/packages/shared/src/rule-engine/rules-need-update.tsx
 msgid "Update the Studio to use this rule system"
 msgstr "Update the Studio to use this rule system"
+
+#: src/packages/shared/src/character-sheet/temporary-choice.tsx
+msgid "Use {higher}"
+msgstr "Use {higher}"
+
+#: src/packages/shared/src/character-sheet/temporary-choice.tsx
+msgid "Use {offered}"
+msgstr "Use {offered}"
+
+#: src/packages/shared/src/character-sheet/temporary-choice.tsx
+msgid "Use {value} for {owner}"
+msgstr "Use {value} for {owner}"
 
 #: src/packages/shared/src/images/use-image-upload.ts
 msgid "Use a PNG, JPEG or WebP image."

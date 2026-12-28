@@ -1,6 +1,7 @@
 using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 using DmTool.Domain.Invitations;
@@ -284,6 +285,10 @@ public sealed class Session : Entity<SessionId>, IReferencesEntries
 
     public void RemoveNpc(ArticleId sceneId, ArticleId npcId, Instant now) =>
         ChangeRun(run => run.WithoutNpc(new SessionNpc(sceneId, npcId)), now);
+
+    public void SetCharacterPresence(CharacterId characterId, bool isPresent, Instant now) =>
+        ChangeRun(
+            run => isPresent ? run.WithoutAbsentCharacter(characterId) : run.WithAbsentCharacter(characterId), now);
 
     public void Delete(Instant now)
     {

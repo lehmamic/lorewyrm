@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 using DmTool.Domain.Notifications;
@@ -112,6 +113,24 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
             .UpdateManyAsync(new BsonDocument(), new BsonDocument("$unset", new BsonDocument("run.npcs", 1)), cancellationToken: Token);
 
         Assert.Empty((await repository.FindByIdAsync(session.Id, Token))!.Run.Value.Npcs);
+    }
+
+    [Fact]
+    public async Task StoresAbsentCharactersAndReadsARunWithoutThem()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoSessionRepository(database);
+        var session = Create(CampaignId.New());
+        var character = CharacterId.New();
+        session.SetCharacterPresence(character, isPresent: false, Now);
+        await repository.AddAsync(session, Token);
+
+        Assert.Equal([character], (await repository.FindByIdAsync(session.Id, Token))!.Run.Value.AbsentCharacterIds);
+
+        await database.GetCollection<BsonDocument>(SessionDocument.CollectionName).UpdateManyAsync(
+            new BsonDocument(), new BsonDocument("$unset", new BsonDocument("run.absentCharacterIds", 1)), cancellationToken: Token);
+
+        Assert.Empty((await repository.FindByIdAsync(session.Id, Token))!.Run.Value.AbsentCharacterIds);
     }
 
     [Fact]

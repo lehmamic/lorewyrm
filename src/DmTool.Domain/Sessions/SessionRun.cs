@@ -1,3 +1,4 @@
+using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 
@@ -9,19 +10,22 @@ public sealed class SessionRun
     public const int NotesMaxLength = 50_000;
     public const int MaxFights = 50;
     public const int MaxNpcs = 200;
+    public const int MaxAbsentCharacters = 200;
 
-    public static readonly SessionRun Empty = new([], string.Empty, [], []);
+    public static readonly SessionRun Empty = new([], string.Empty, [], [], []);
 
     public SessionRun(
         IReadOnlyList<SessionPathStep> path,
         string notes,
         IReadOnlyList<SessionFight> fights,
-        IReadOnlyList<SessionNpc> npcs)
+        IReadOnlyList<SessionNpc> npcs,
+        IReadOnlyList<CharacterId> absentCharacterIds)
     {
         Path = path;
         Notes = notes;
         Fights = fights;
         Npcs = npcs;
+        AbsentCharacterIds = absentCharacterIds;
     }
 
     public IReadOnlyList<SessionPathStep> Path { get; }
@@ -32,6 +36,8 @@ public sealed class SessionRun
 
     public IReadOnlyList<SessionNpc> Npcs { get; }
 
+    public IReadOnlyList<CharacterId> AbsentCharacterIds { get; }
+
     public SessionFight? FindFight(EncounterId encounterId) =>
         Fights.FirstOrDefault(fight => fight.EncounterId == encounterId);
 
@@ -40,7 +46,8 @@ public sealed class SessionRun
             [.. Path.Select(step => step.WithEntryReferences(map))],
             map("run.notes", EntryReferenceForm.Markdown, Notes, NotesMaxLength),
             [.. Fights.Select(fight => fight.WithEntryReferences(map))],
-            Npcs);
+            Npcs,
+            AbsentCharacterIds);
 
     internal SessionRun WithPath(IReadOnlyList<SessionPathStep> path)
     {
@@ -50,14 +57,14 @@ public sealed class SessionRun
         }
 
         return path.DistinctBy(step => step.Id).Count() == path.Count
-            ? new SessionRun([.. path], Notes, Fights, Npcs)
+            ? new SessionRun([.. path], Notes, Fights, Npcs, AbsentCharacterIds)
             : throw new DomainException("Every step of the path is listed once.");
     }
 
     internal SessionRun WithNotes(string notes) =>
         notes.Length > NotesMaxLength
             ? throw new DomainException($"The notes of a session must not exceed {NotesMaxLength} characters.")
-            : new SessionRun(Path, notes, Fights, Npcs);
+            : new SessionRun(Path, notes, Fights, Npcs, AbsentCharacterIds);
 
     internal SessionRun WithStartedFight(EncounterId encounterId, IReadOnlyList<Contender> contenders)
     {
@@ -70,7 +77,7 @@ public sealed class SessionRun
 
         return others.Count >= MaxFights
             ? throw new DomainException($"A session has at most {MaxFights} fights.")
-            : new SessionRun(Path, Notes, [.. others, SessionFight.Prepare(encounterId, contenders)], Npcs);
+            : new SessionRun(Path, Notes, [.. others, SessionFight.Prepare(encounterId, contenders)], Npcs, AbsentCharacterIds);
     }
 
     internal SessionRun WithChangedFight(EncounterId encounterId, Func<SessionFight, SessionFight> change) =>
@@ -87,12 +94,29 @@ public sealed class SessionRun
 
         return Npcs.Count >= MaxNpcs
             ? throw new DomainException($"A session has at most {MaxNpcs} added NPCs.")
-            : new SessionRun(Path, Notes, Fights, [.. Npcs, npc]);
+            : new SessionRun(Path, Notes, Fights, [.. Npcs, npc], AbsentCharacterIds);
     }
 
     internal SessionRun WithoutNpc(SessionNpc npc) =>
-        Npcs.Contains(npc) ? new SessionRun(Path, Notes, Fights, [.. Npcs.Where(known => known != npc)]) : this;
+        Npcs.Contains(npc) ? new SessionRun(Path, Notes, Fights, [.. Npcs.Where(known => known != npc)], AbsentCharacterIds) : this;
+
+    internal SessionRun WithAbsentCharacter(CharacterId characterId)
+    {
+        if (AbsentCharacterIds.Contains(characterId))
+        {
+            return this;
+        }
+
+        return AbsentCharacterIds.Count >= MaxAbsentCharacters
+            ? throw new DomainException($"A session has at most {MaxAbsentCharacters} absent characters.")
+            : new SessionRun(Path, Notes, Fights, Npcs, [.. AbsentCharacterIds, characterId]);
+    }
+
+    internal SessionRun WithoutAbsentCharacter(CharacterId characterId) =>
+        AbsentCharacterIds.Contains(characterId)
+            ? new SessionRun(Path, Notes, Fights, Npcs, [.. AbsentCharacterIds.Where(known => known != characterId)])
+            : this;
 
     private SessionRun WithFight(SessionFight changed) =>
-        new(Path, Notes, [.. Fights.Select(fight => fight.EncounterId == changed.EncounterId ? changed : fight)], Npcs);
+        new(Path, Notes, [.. Fights.Select(fight => fight.EncounterId == changed.EncounterId ? changed : fight)], Npcs, AbsentCharacterIds);
 }

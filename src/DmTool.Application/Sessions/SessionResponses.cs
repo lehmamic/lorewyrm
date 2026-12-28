@@ -127,7 +127,8 @@ public sealed class SessionResponses(
             [.. run.Path.Select(Step)],
             run.Notes,
             [.. run.Fights.Select(Fight)],
-            [.. run.Npcs.Select(Npc).OfType<SessionNpcResponse>()]);
+            [.. run.Npcs.Select(Npc).OfType<SessionNpcResponse>()],
+            [.. run.AbsentCharacterIds.Select(id => id.Value)]);
 
         SessionNpcResponse? Npc(SessionNpc added) =>
             articlesById.GetValueOrDefault(added.NpcId) is { } npc && npc.IsNpcOf(campaign.Id)

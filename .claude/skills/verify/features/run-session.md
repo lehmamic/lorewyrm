@@ -15,6 +15,8 @@ reload, and start the session log.
 - `fight-conditions` switches conditions of a monster and of a character, with levels and descriptions.
 - `fight-persist` restores the running fight after a reload.
 - `fight-end` marks the encounter as played.
+- `session-presence` keeps which characters are absent from one session (`setSessionCharacterPresence`, MCP
+  `set_session_character_presence`).
 
 ## How to get to it (user POV)
 
@@ -291,6 +293,7 @@ answer /"secret": "## Live notes\\n\\nThe miller lied about the keys."/
 ## Gotchas
 
 - `Tallow` stays an NPC of `The cellar door` after this journey.
+- `session-presence` has no page yet, so it is not driven here.
 - Not driven: stepping back, an improvised note on the path, healing and reopening a fight.
 - The editors of the notes and of the log are no input fields: check them with `text`, not `value`.
 - The difficulty says `Not rated` because no finished character belongs to the campaign. That is no error.

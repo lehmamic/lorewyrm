@@ -12,7 +12,7 @@ public sealed class SessionApiTests(SharedApi factory)
         proposals { proposalId date proposedBy { displayName } votes { userId vote } }
         plan { prepTasks { taskId text isDone } guestWorld { worldId name } }
         run {
-          path { stepId sceneId sceneName isSceneAvailable note at } notes npcs { sceneId npcId name }
+          path { stepId sceneId sceneName isSceneAvailable note at } notes npcs { sceneId npcId name } absentCharacterIds
           fights {
             encounterId round activeFighterId endedAt
             fighters { fighterId name number side groupKey initiative damage conditions { entryId level } isOut }
@@ -163,6 +163,22 @@ public sealed class SessionApiTests(SharedApi factory)
             (npc.GetProperty("sceneId").GetString(), npc.GetProperty("npcId").GetString(), npc.GetProperty("name").GetString()));
         var removed = await MutateAsync(host, "setSessionNpc", new { id, sceneId, npcId, isPresent = false });
         Assert.Empty(removed.GetProperty("run").GetProperty("npcs").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task MarksACharacterAsAbsentFromOneSession()
+    {
+        using var host = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        var campaignId = await host.CreateCampaignAsync();
+        var id = (await MutateAsync(host, "createSession", new { campaignId, title = "One" })).GetProperty("id").GetString()!;
+        var characterId = await host.StartCharacterAsync(campaignId);
+
+        var absent = await MutateAsync(host, "setSessionCharacterPresence", new { id, characterId, isPresent = false });
+
+        Assert.Equal(
+            characterId, Assert.Single(absent.GetProperty("run").GetProperty("absentCharacterIds").EnumerateArray()).GetString());
+        var present = await MutateAsync(host, "setSessionCharacterPresence", new { id, characterId, isPresent = true });
+        Assert.Empty(present.GetProperty("run").GetProperty("absentCharacterIds").EnumerateArray());
     }
 
     private static JsonElement Fight(JsonElement session) => session.GetProperty("run").GetProperty("fights")[0];

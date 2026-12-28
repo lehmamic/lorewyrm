@@ -265,14 +265,23 @@ public sealed class Session : Entity<SessionId>, IReferencesEntries
     public void StartFight(EncounterId encounterId, IReadOnlyList<Contender> contenders, Instant now) =>
         ChangeRun(run => run.WithStartedFight(encounterId, contenders), now);
 
+    public void StartNewFight(EncounterId encounterId, IReadOnlyList<Contender> contenders, Instant now) =>
+        ChangeRun(run => run.WithNewFight(encounterId, contenders), now);
+
+    public void AddFighters(EncounterId encounterId, IReadOnlyList<Contender> contenders, Instant now) =>
+        ChangeRun(run => run.WithChangedFight(encounterId, fight => fight.Add(contenders)), now);
+
     public void ChangeFight(
         EncounterId encounterId,
         int round,
         FighterId? activeFighterId,
         IReadOnlyList<FighterState> fighters,
+        IReadOnlyCollection<FighterId> removedFighterIds,
         Instant now) =>
         ChangeRun(
-            run => run.WithChangedFight(encounterId, fight => fight.With(round, activeFighterId, fighters)), now);
+            run => run.WithChangedFight(
+                encounterId, fight => fight.With(round, activeFighterId, fighters, removedFighterIds)),
+            now);
 
     public void EndFight(EncounterId encounterId, Instant now) =>
         ChangeRun(run => run.WithChangedFight(encounterId, fight => fight.End(now)), now);

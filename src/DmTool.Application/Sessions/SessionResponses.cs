@@ -67,7 +67,7 @@ public sealed class SessionResponses(
 
         var names = await opponentNames.LoadAsync(
             sessions.Zip(runs).SelectMany(pair => (pair.Second?.Fights ?? []).SelectMany(fight => fight.Fighters)
-                .Select(fighter => new StoredOpponent(campaignsById[pair.First.CampaignId], fighter.EntryId))),
+                .Select(fighter => new StoredOpponent(campaignsById[pair.First.CampaignId], fighter.Source?.EntryId))),
             cancellationToken);
 
         return
@@ -137,7 +137,7 @@ public sealed class SessionResponses(
 
         SessionFightResponse Fight(SessionFight fight) =>
             fight.ToResponse([.. fight.Fighters.Select(fighter =>
-                fighter.ToResponse(names.Of(campaign.Id, fighter.EntryId, fighter.Name)))]);
+                fighter.ToResponse(names.Of(campaign.Id, fighter.Source?.EntryId, fighter.Name)))]);
 
         SessionPathStepResponse Step(SessionPathStep step)
         {

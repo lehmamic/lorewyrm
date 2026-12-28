@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Swords } from 'lucide-react';
-import { type ReactNode, useMemo } from 'react';
+import type { ReactNode } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
@@ -43,10 +43,7 @@ export function InitiativeTab({
       fragment initiativeTab_campaign on Campaign {
         id
         ...campaignRules_campaign
-        characters {
-          id
-          npcArticleId
-        }
+        ...fightTracker_campaign
         encounters {
           id
           title
@@ -78,12 +75,8 @@ export function InitiativeTab({
     `,
     sessionRef,
   );
-  const { encounters, characters } = campaign;
+  const { encounters } = campaign;
   const fights = run?.fights ?? [];
-  const npcCharacterIds = useMemo(
-    () => new Set(characters.flatMap(({ id, npcArticleId }) => (npcArticleId ? [id] : []))),
-    [characters],
-  );
 
   if (encounters.length === 0) {
     return (
@@ -119,16 +112,17 @@ export function InitiativeTab({
     group,
   });
 
-  const tracker = (rules: FightRules) =>
+  const tracker = (rules: FightRules, pack: PluginPack | null) =>
     picked ? (
       <FightTracker
         key={picked.id}
         sessionId={sessionId}
+        campaign={campaign}
         encounter={picked}
         fight={fight}
         state={fightOf(picked.id)}
-        npcCharacterIds={npcCharacterIds}
         rules={rules}
+        statblockTypes={pack?.statblock?.entryTypes ?? null}
       />
     ) : (
       <EmptyState
@@ -157,7 +151,13 @@ export function InitiativeTab({
         </Field>
       </FightPicker>
       <CampaignRules campaign={campaign}>
-        {(rules) => (rules ? <WithFightRules pack={rules.pack}>{tracker}</WithFightRules> : tracker(noFightRules))}
+        {(rules) =>
+          rules ? (
+            <WithFightRules pack={rules.pack}>{(fightRules) => tracker(fightRules, rules.pack)}</WithFightRules>
+          ) : (
+            tracker(noFightRules, null)
+          )
+        }
       </CampaignRules>
     </FightRoot>
   );

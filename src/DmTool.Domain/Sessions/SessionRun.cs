@@ -66,11 +66,16 @@ public sealed class SessionRun
             ? throw new DomainException($"The notes of a session must not exceed {NotesMaxLength} characters.")
             : new SessionRun(Path, notes, Fights, Npcs, AbsentCharacterIds);
 
-    internal SessionRun WithStartedFight(EncounterId encounterId, IReadOnlyList<Contender> contenders)
+    internal SessionRun WithStartedFight(EncounterId encounterId, IReadOnlyList<Contender> contenders) =>
+        FindFight(encounterId) is { IsEnded: false } running
+            ? WithFight(running.Join(contenders))
+            : WithNewFight(encounterId, contenders);
+
+    internal SessionRun WithNewFight(EncounterId encounterId, IReadOnlyList<Contender> contenders)
     {
-        if (FindFight(encounterId) is { IsEnded: false } running)
+        if (FindFight(encounterId) is { IsEnded: false })
         {
-            return WithFight(running.Join(contenders));
+            throw new DomainException("This fight is already running.");
         }
 
         var others = Fights.Where(fight => fight.EncounterId != encounterId).ToList();

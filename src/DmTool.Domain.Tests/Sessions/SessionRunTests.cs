@@ -4,6 +4,7 @@ using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 using DmTool.Domain.Sessions;
+using DmTool.Domain.Statblocks;
 using DmTool.Testing;
 using NodaTime;
 
@@ -268,6 +269,192 @@ public sealed class SessionRunTests
         Assert.Throws<DomainException>(() => Start(Monsters(1)));
     }
 
+    [Fact]
+    public void ARemovedFighterComesBackWithItsStateAtThePlaceItIsListed()
+    {
+        Start(Npc("Vex"), Npc("Ulm"), Npc("Ash"));
+        var states = States();
+        states[1] = states[1] with { Initiative = 9, Damage = 4, Conditions = [new(Prone, 1)] };
+        Change(1, states[0].FighterId, states);
+
+        Change(1, states[0].FighterId, [states[0], states[2]], states[1].FighterId);
+
+        Assert.Equal(["Vex", "Ash"], Fight.Fighters.Select(fighter => fighter.Name));
+        var removed = Assert.Single(Fight.Removed);
+        Assert.Equal(("Ulm", 9, 4, 1), (removed.Name, removed.Initiative, removed.Damage, removed.Conditions.Count));
+
+        Change(1, states[0].FighterId, [states[0], states[2]], states[1].FighterId);
+        Assert.Single(Fight.Removed);
+
+        Change(1, states[0].FighterId, states);
+        Assert.Equal(["Vex", "Ulm", "Ash"], Fight.Fighters.Select(fighter => fighter.Name));
+        Assert.Equal((9, 4, 1), (Fight.Fighters[1].Initiative, Fight.Fighters[1].Damage, Fight.Fighters[1].Conditions.Count));
+        Assert.Empty(Fight.Removed);
+    }
+
+    [Fact]
+    public void ARemovedFighterIsNeitherUnknownNorListedNorOnTurn()
+    {
+        Start(Npc("Vex"), Npc("Ulm"));
+        var states = States();
+        Change(1, states[0].FighterId, states);
+
+        Assert.Throws<DomainException>(() => Change(1, states[0].FighterId, states, states[1].FighterId));
+        Assert.Throws<DomainException>(() => Change(1, states[0].FighterId, states, FighterId.New()));
+        Assert.Throws<DomainException>(() => Change(1, states[0].FighterId, [states[1]], states[0].FighterId));
+
+        Change(1, states[1].FighterId, [states[1]], states[0].FighterId);
+        Change(1, null, [], states[1].FighterId);
+        Assert.Equal((0, 2), (Fight.Fighters.Count, Fight.Removed.Count));
+    }
+
+    [Fact]
+    public void AFighterInNeitherListStays()
+    {
+        Start(Npc("Vex"), Npc("Ulm"));
+        var states = States();
+
+        Change(0, null, [], states[0].FighterId);
+
+        Assert.Equal(["Ulm"], Fight.Fighters.Select(fighter => fighter.Name));
+    }
+
+    [Fact]
+    public void LateMonstersTakeOverTheInitiativeAndNeverANumberAgain()
+    {
+        Start(Monsters(3));
+        Change(0, null, [.. States().Select(state => state with { Initiative = 14 })]);
+        var third = States()[2];
+        Change(0, null, [], third.FighterId);
+
+        Add(Monsters(2), Monsters(1, CombatantSide.Ally));
+
+        Assert.Equal(
+            [(1, 14), (2, 14), (4, 14), (5, 14), (1, null)],
+            Fight.Fighters.Select(fighter => (fighter.Number, fighter.Initiative)));
+        Assert.Equal(2, Fight.Fighters.DistinctBy(fighter => fighter.GroupKey).Count());
+
+        Change(0, null, [third]);
+        Assert.Equal([3, 1, 2, 4, 5, 1], Fight.Fighters.Select(fighter => fighter.Number));
+    }
+
+    [Fact]
+    public void ACharacterAndAnNpcTakePartOnlyOnce()
+    {
+        var (mira, vex) = (Character("Mira"), ArticleId.New());
+        Start(mira, Npc("Vex", vex), Npc("Vex", vex));
+        Assert.Equal(["Mira", "Vex"], Fight.Fighters.Select(fighter => fighter.Name));
+
+        Add(mira, Npc("Vex", vex), Character("Tom"), Npc("Ulm"));
+
+        Assert.Equal(["Mira", "Vex", "Tom", "Ulm"], Fight.Fighters.Select(fighter => fighter.Name));
+    }
+
+    [Fact]
+    public void AddingARemovedCharacterOrNpcBringsItBackIntoTheFight()
+    {
+        var (mira, vex) = (Character("Mira"), ArticleId.New());
+        Start(mira, Npc("Vex", vex));
+        var before = States().Select(state => state with { Initiative = 11, IsOut = true }).ToArray();
+        Change(0, null, before);
+        Change(0, null, [], before[0].FighterId, before[1].FighterId);
+
+        Add(mira, Npc("Vex", vex));
+
+        Assert.Equal(
+            before.Select(state => (state.FighterId, (int?)11, false)),
+            Fight.Fighters.Select(fighter => (fighter.Id, fighter.Initiative, fighter.IsOut)));
+        Assert.Empty(Fight.Removed);
+    }
+
+    [Fact]
+    public void ARemovedNpcComesBackOnTheChosenSide()
+    {
+        var vex = ArticleId.New();
+        Start(Npc("Vex", vex));
+        Change(0, null, [], Fight.Fighters[0].Id);
+
+        Add(Npc("Vex", vex, CombatantSide.Ally));
+
+        Assert.Equal(FighterSide.Ally, Assert.Single(Fight.Fighters).Side);
+    }
+
+    [Fact]
+    public void StartingAgainDoesNotBringBackWhoWasRemoved()
+    {
+        var (mira, goblins, vex) = (Character("Mira"), Monsters(2), ArticleId.New());
+        Start(mira, goblins, Npc("Vex", vex));
+        var states = States();
+        Change(0, null, [states[1]], states[0].FighterId, states[2].FighterId, states[3].FighterId);
+
+        Start(mira, goblins, Npc("Vex", vex));
+
+        Assert.Equal([states[1].FighterId], Fight.Fighters.Select(fighter => fighter.Id));
+        Assert.Equal(3, Fight.Removed.Count);
+    }
+
+    [Fact]
+    public void WhoJoinsAnEmptyFightHasTheTurn()
+    {
+        Start(Npc("Vex"));
+        var vex = States()[0];
+        Change(2, vex.FighterId, [vex]);
+        Change(2, null, [vex with { IsOut = true }]);
+
+        Add(Npc("Ulm"));
+
+        Assert.Equal((2, Fight.Fighters[1].Id), (Fight.Round, Fight.ActiveFighterId!.Value));
+    }
+
+    [Fact]
+    public void NobodyIsAddedToAnEndedOrUnknownFightAndANewFightNeedsTheOldOneToEnd()
+    {
+        Assert.Throws<DomainException>(() => Add(Monsters(1)));
+        _session.StartNewFight(_encounter, [Monsters(1)], Now);
+        Assert.Throws<DomainException>(() => _session.StartNewFight(_encounter, [Monsters(1)], Now));
+
+        _session.EndFight(_encounter, Now);
+        Assert.Throws<DomainException>(() => Add(Monsters(1)));
+        _session.StartNewFight(_encounter, [Monsters(3)], Now);
+
+        Assert.Equal((3, null), (Fight.Fighters.Count, Fight.EndedAt));
+    }
+
+    [Fact]
+    public void RemovedFightersMakeRoomAndTheOldestAreForgotten()
+    {
+        Start(Monsters(50), Monsters(50), Monsters(50), Monsters(50));
+        var first = States();
+        Assert.Throws<DomainException>(() => Add(Monsters(1)));
+
+        Change(0, null, [], [.. first.Select(state => state.FighterId)]);
+        Add(Monsters(1));
+        Assert.Throws<DomainException>(() => Change(0, null, first));
+
+        Change(0, null, [], States()[0].FighterId);
+        Assert.Equal(SessionFight.MaxFighters, Fight.Removed.Count);
+        Assert.DoesNotContain(Fight.Removed, fighter => fighter.Id == first[0].FighterId);
+        Assert.Equal(201, Fight.Removed[^1].Number);
+    }
+
+    [Fact]
+    public void AFighterKnowsWhereItComesFrom()
+    {
+        var (guard, vex) = (StatblockId.New(), ArticleId.New());
+        Start(
+            Character("Mira"),
+            Monsters(1),
+            Contender.Of(
+                new Combatant(CombatantId.New(), "Guard", CombatantSource.OfStatblock(guard), CombatantSide.Ally, 1, []),
+                null,
+                FighterValues.Unknown),
+            Npc("Vex", vex));
+
+        Assert.Equal(
+            [null, CombatantSource.OfEntry(Goblin), CombatantSource.OfStatblock(guard), CombatantSource.OfNpc(vex)],
+            Fight.Fighters.Select(fighter => fighter.Source));
+    }
+
     private static SessionPathStep Note(string text) => new(SessionPathStepId.New(), null, text, Now);
 
     private static Combatant Goblins(int quantity, CombatantSide side = CombatantSide.Enemy) =>
@@ -276,16 +463,21 @@ public sealed class SessionRunTests
     private static Contender Monsters(int quantity, CombatantSide side = CombatantSide.Enemy) =>
         Contender.Of(Goblins(quantity, side), null, GoblinValues);
 
-    private static Contender Npc(string name) =>
+    private static Contender Npc(string name, ArticleId? id = null, CombatantSide side = CombatantSide.Enemy) =>
         Contender.Of(
-            new Combatant(CombatantId.New(), name, CombatantSource.OfNpc(ArticleId.New()), CombatantSide.Enemy, 1, []),
+            new Combatant(CombatantId.New(), name, CombatantSource.OfNpc(id ?? ArticleId.New()), side, 1, []),
             null,
             FighterValues.Unknown);
 
     private void Start(params Contender[] contenders) => _session.StartFight(_encounter, contenders, Now);
 
-    private void Change(int round, FighterId? active, IReadOnlyList<FighterState> states) =>
-        _session.ChangeFight(_encounter, round, active, states, Now);
+    private void Add(params Contender[] contenders) => _session.AddFighters(_encounter, contenders, Now);
+
+    private void Change(int round, FighterId? active, IReadOnlyList<FighterState> states, params FighterId[] removed) =>
+        _session.ChangeFight(_encounter, round, active, states, removed, Now);
+
+    private Contender Character(string name) =>
+        Contender.Of(CharacterFactory.InCampaign(_session.CampaignId, name), new FighterValues(3, null));
 
     private FighterState[] States() =>
     [

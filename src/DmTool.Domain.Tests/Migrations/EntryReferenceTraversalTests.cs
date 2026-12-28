@@ -95,6 +95,30 @@ public sealed class EntryReferenceTraversalTests
         Assert.Equal([$"Enemy:{Old}", $"Enemy:{New}"], session.Run.Value.Fights[0].Fighters.Select(fighter => fighter.GroupKey));
     }
 
+    [Fact]
+    public void RemovedFightersStayInTheGroupOfThoseWhoFight()
+    {
+        var removed = Fighter($"Enemy:{Old}", initiative: 12);
+        var session = Session([removed], Fighter($"Enemy:{Old}", initiative: 12));
+
+        ReferenceBackup.Rewrite(session, Rename);
+
+        var fight = session.Run.Value.Fights[0];
+        Assert.Equal(($"Enemy:{New}", $"Enemy:{New}"), (fight.Fighters[0].GroupKey, fight.Removed[0].GroupKey));
+        Assert.Equal(CompendiumEntryId.From(New), Assert.Single(fight.Removed[0].Conditions).EntryId);
+    }
+
+    [Fact]
+    public void AGroupIsNotMergedWithARemovedOne()
+    {
+        var session = Session([Fighter($"Enemy:{New}", initiative: 3)], Fighter($"Enemy:{Old}", initiative: 12));
+
+        ReferenceBackup.Rewrite(session, Rename);
+
+        var fight = session.Run.Value.Fights[0];
+        Assert.Equal(($"Enemy:{Old}", $"Enemy:{New}"), (fight.Fighters[0].GroupKey, fight.Removed[0].GroupKey));
+    }
+
     private static string Rename(string path, EntryReferenceForm form, string value, int maxLength) =>
         value.Replace("item:old", "item:new", StringComparison.Ordinal);
 
@@ -105,7 +129,7 @@ public sealed class EntryReferenceTraversalTests
             ["statblock"] = () => Statblock(StatblockBase.OfEntry(OldId)),
             ["article"] = () => Article(NpcStatblock.OfEntry(OldId), LootItem.OfEntry(OldId), LootItem.OfText(Link)),
             ["encounter"] = Encounter,
-            ["session"] = () => Session(Fighter($"Enemy:{Old}", initiative: 12)),
+            ["session"] = () => Session([Fighter($"Enemy:{Old}", initiative: 12)], Fighter($"Enemy:{Old}", initiative: 12)),
             ["sessionLog"] = Log,
             ["world"] = World,
             ["campaign"] = () => Campaign(Link),
@@ -155,7 +179,9 @@ public sealed class EntryReferenceTraversalTests
             FighterId.New(), CombatantId.New(), null, "Rat", 1, FighterSide.Enemy, groupKey, initiative, 0, "2d20kl1", 10, 0,
             [new FighterCondition(OldId, 1)], IsOut: false);
 
-    private static Session Session(params Fighter[] fighters) =>
+    private static Session Session(params Fighter[] fighters) => Session([], fighters);
+
+    private static Session Session(IReadOnlyList<Fighter> removed, params Fighter[] fighters) =>
         new(
             SessionId.New(), CampaignId.New(), "One", SessionStatus.Draft, date: null, [],
             new SessionPlan(null, [], [new PrepTask(PrepTaskId.New(), Link, IsDone: false)], null),
@@ -163,7 +189,7 @@ public sealed class EntryReferenceTraversalTests
             run: new SessionRun(
                 [new SessionPathStep(SessionPathStepId.New(), null, Link, Now)],
                 Link,
-                [new SessionFight(EncounterId.New(), 0, null, fighters, null)],
+                [new SessionFight(EncounterId.New(), 0, null, fighters, null, removed)],
                 [new SessionNpc(ArticleId.New(), ArticleId.New())],
                 [CharacterId.New()]));
 

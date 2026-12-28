@@ -1,22 +1,17 @@
 import { useLingui } from '@lingui/react/macro';
-import { ArrowDown, ArrowUp, Swords } from 'lucide-react';
+import { ArrowDown, ArrowUp, Dices, ListX, Swords } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
-import { Badge, ControlSize, IconButton, NumberInput, Tone } from '@lorewyrm/design-system';
+import { Badge, Button, ControlSize, IconButton, NumberInput, Tone } from '@lorewyrm/design-system';
 
 import type { EntryRef } from '../links/entry-ref';
 import { GroupFighters, GroupRoot, GroupTurn } from './fight.styled';
-import { type Fighter, FighterSide, type FightGroup as Group, groupNameOf } from './fight-order';
+import { type Fighter, type FightGroup as Group, groupNameOf } from './fight-order';
 import type { FightRules } from './fight-rules';
 import { type ChangeFighter, FighterRow } from './fighter-row';
+import { SideBadge } from './side-badge';
 
 const maximumInitiative = 1_000;
-
-const sideTones: Record<string, Tone> = {
-  [FighterSide.Party]: Tone.Accent,
-  [FighterSide.Ally]: Tone.Success,
-  [FighterSide.Enemy]: Tone.Danger,
-};
 
 type FightGroupProps = {
   group: Group;
@@ -30,6 +25,8 @@ type FightGroupProps = {
   onMove: (offset: -1 | 1) => void;
   onChangeFighter: ChangeFighter;
   onTakeOut: (fighter: Fighter, label: string) => void;
+  onRemove: (fighters: readonly Fighter[], label: string) => void;
+  onRoll: (() => void) | null;
 };
 
 export function FightGroup({
@@ -44,18 +41,14 @@ export function FightGroup({
   onMove,
   onChangeFighter,
   onTakeOut,
+  onRemove,
+  onRoll,
 }: FightGroupProps) {
   const { t } = useLingui();
   const ref = useRef<HTMLLIElement>(null);
   const groupName = groupNameOf(fighters);
-  const side = fighters[0]!.side;
-  const sideLabels: Record<string, string> = {
-    [FighterSide.Party]: t`Party`,
-    [FighterSide.Ally]: t`Ally`,
-    [FighterSide.Enemy]: t`Enemy`,
-  };
   const labelOf = ({ name, number }: Fighter) =>
-    fighters.filter((fighter) => fighter.name === name).length > 1 ? `${name} ${number}` : name;
+    number > 1 || fighters.filter((fighter) => fighter.name === name).length > 1 ? `${name} ${number}` : name;
 
   useEffect(() => {
     if (isActive) {
@@ -64,7 +57,13 @@ export function FightGroup({
   }, [isActive]);
 
   return (
-    <GroupRoot ref={ref} $isActive={isActive} aria-label={groupName} aria-current={isActive ? 'step' : undefined}>
+    <GroupRoot
+      ref={ref}
+      tabIndex={-1}
+      $isActive={isActive}
+      aria-label={groupName}
+      aria-current={isActive ? 'step' : undefined}
+    >
       <GroupTurn>
         <NumberInput
           aria-label={t`Initiative of ${groupName}`}
@@ -77,7 +76,22 @@ export function FightGroup({
           decrementLabel={t`Less`}
           incrementLabel={t`More`}
         />
-        <Badge tone={sideTones[side]}>{sideLabels[side]}</Badge>
+        {initiative === null && round >= 1 && <Badge tone={Tone.Warning}>{t`No initiative yet`}</Badge>}
+        {initiative === null && onRoll && (
+          <Button
+            size={ControlSize.Small}
+            iconStart={<Dices aria-hidden />}
+            aria-label={t`Roll for ${groupName}`}
+            onClick={() => {
+              // The button goes away with the first value
+              ref.current?.focus();
+              onRoll();
+            }}
+          >
+            {t`Roll`}
+          </Button>
+        )}
+        <SideBadge side={fighters[0]!.side} />
         {isActive && <Badge tone={Tone.Accent} icon={<Swords aria-hidden />}>{t`On turn`}</Badge>}
         {(canMoveUp || canMoveDown) && (
           <span>
@@ -97,6 +111,14 @@ export function FightGroup({
             />
           </span>
         )}
+        {fighters.length > 1 && (
+          <IconButton
+            size={ControlSize.Small}
+            label={t`Remove all: ${groupName}`}
+            icon={<ListX aria-hidden />}
+            onClick={() => onRemove(fighters, groupName)}
+          />
+        )}
       </GroupTurn>
       <GroupFighters aria-label={t`Fighters of ${groupName}`}>
         {fighters.map((fighter) => (
@@ -109,6 +131,7 @@ export function FightGroup({
             rules={rules}
             onChange={onChangeFighter}
             onTakeOut={onTakeOut}
+            onRemove={onRemove}
           />
         ))}
       </GroupFighters>

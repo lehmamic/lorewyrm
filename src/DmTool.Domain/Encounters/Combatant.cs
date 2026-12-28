@@ -57,6 +57,8 @@ public sealed record Combatant
 
     public IReadOnlyList<LootItem> Loot { get; }
 
+    public Combatant WithQuantity(int quantity) => new(Id, Name, Source, Side, quantity, Loot);
+
     internal Combatant WithEntryReferences(EntryReferenceMap map)
     {
         var path = $"combatants.{Id.Value:N}";

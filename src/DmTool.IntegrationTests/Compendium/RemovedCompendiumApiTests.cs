@@ -122,7 +122,7 @@ public sealed class RemovedCompendiumApiTests(SamplePacksFixture fixture) : ICla
             [
                 new Combatant(
                     CombatantId.New(), "Toad", CombatantSource.OfEntry(entry), CombatantSide.Enemy, 1,
-                    [LootItem.OfEntry(entry)]),
+                    [new CombatantLoot(LootItem.OfEntry(entry))]),
             ],
             Now);
         await services.GetRequiredService<IEncounterRepository>().AddAsync(encounter, Token);

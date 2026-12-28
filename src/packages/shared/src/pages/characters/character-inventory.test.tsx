@@ -333,7 +333,10 @@ describe('The inventory of the character sheet', () => {
 
     await waitFor(() => expect(stored()).toEqual({ coats: { ...of('reed-coat'), equipped: false } }));
     expect(screen.getByRole('button', { name: 'Remove Reed Coat' })).toHaveFocus();
-    await user.click(await screen.findByRole('button', { name: /Undo/ }));
+    const undo = await screen.findByRole('button', { name: /Undo/ });
+    // The region of the toasts takes clicks one render after the toast is there
+    await waitFor(() => expect(undo.closest('[role="region"]')).not.toHaveStyle({ pointerEvents: 'none' }));
+    await user.click(undo);
     await waitFor(() => expect(switchOf('Reed Coat, 1 of 2')).toBeChecked());
   });
 

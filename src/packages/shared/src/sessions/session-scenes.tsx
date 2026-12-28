@@ -7,6 +7,9 @@ import { Link } from 'react-router';
 import { Combobox, ControlSize, Field, Heading, HeadingSize, IconButton } from '@lorewyrm/design-system';
 
 import { useUndoToast } from '../feedback/use-undo-toast';
+import { HidePlayedSwitch } from '../played/hide-played-switch';
+import { PlayedMark } from '../played/played-mark';
+import { usePlayedFilter } from '../played/use-played-filter';
 import { useQueuedValue } from '../relay/use-queued-value';
 import { campaignArticlesPath } from '../routing/app-path';
 import type { sessionScenes_session$key } from './__generated__/sessionScenes_session.graphql';
@@ -16,7 +19,7 @@ import { useChangeSessionScenesMutation } from './use-change-session-scenes-muta
 
 const noScene = 'none';
 
-export type SceneOption = { id: string; name: string };
+export type SceneOption = { id: string; name: string; isPlayed: boolean };
 
 type Scenes = { startId: string | null; expectedIds: readonly string[] };
 
@@ -50,9 +53,10 @@ const scenesOf = (plan: SavedPlan | null | undefined): Scenes => ({
 type SessionScenesProps = {
   session: sessionScenes_session$key;
   scenes: readonly SceneOption[];
+  onSaved?: () => void;
 };
 
-export function SessionScenes({ session: sessionRef, scenes }: SessionScenesProps) {
+export function SessionScenes({ session: sessionRef, scenes, onSaved }: SessionScenesProps) {
   const { t } = useLingui();
   const showUndo = useUndoToast();
   const environment = useRelayEnvironment();
@@ -80,9 +84,11 @@ export function SessionScenes({ session: sessionRef, scenes }: SessionScenesProp
   );
   const saved = useMemo(() => scenesOf(plan), [plan]);
   const save = useCallback(
-    ({ startId, expectedIds }: Scenes) =>
-      execute({ input: { id, startSceneId: startId, expectedSceneIds: expectedIds } }),
-    [execute, id],
+    async ({ startId, expectedIds }: Scenes) => {
+      await execute({ input: { id, startSceneId: startId, expectedSceneIds: expectedIds } });
+      onSaved?.();
+    },
+    [execute, id, onSaved],
   );
   const load = useCallback(
     async () => scenesOf((await fetchQuery<sessionScenesQuery>(environment, query, { id }).toPromise())?.node?.plan),
@@ -95,7 +101,14 @@ export function SessionScenes({ session: sessionRef, scenes }: SessionScenesProp
     ),
     ...scenes.map((scene): [string, string] => [scene.id, scene.name]),
   ]);
-  const options = scenes.map((scene) => ({ value: scene.id, label: scene.name }));
+  const { hidesPlayed, setHidesPlayed } = usePlayedFilter();
+  const played = new Set(scenes.filter(({ isPlayed }) => isPlayed).map((scene) => scene.id));
+  const options = scenes.map((scene) => ({
+    value: scene.id,
+    label: scene.name,
+    description: scene.isPlayed ? t`Played` : undefined,
+  }));
+  const offered = hidesPlayed ? options.filter(({ value: sceneId }) => !played.has(sceneId)) : options;
   const pathOf = (sceneId: string) => campaignArticlesPath(campaign.campaignId, sceneId);
 
   const insert = (sceneId: string, index: number) =>
@@ -135,9 +148,14 @@ export function SessionScenes({ session: sessionRef, scenes }: SessionScenesProp
         </PlanHint>
       ) : (
         <>
+          <HidePlayedSwitch hidesPlayed={hidesPlayed} onChange={setHidesPlayed} />
           <Field label={t`Start scene`}>
             <Combobox
-              options={[{ value: noScene, label: t`No start scene` }, ...options]}
+              options={[
+                { value: noScene, label: t`No start scene` },
+                ...offered,
+                ...options.filter((option) => option.value === value.startId && !offered.includes(option)),
+              ]}
               value={value.startId ?? noScene}
               onValueChange={(next) => change((current) => ({ ...current, startId: next === noScene ? null : next }))}
               placeholder={t`No start scene`}
@@ -145,7 +163,14 @@ export function SessionScenes({ session: sessionRef, scenes }: SessionScenesProp
               emptyText={t`No scene found`}
             />
           </Field>
-          {value.startId && <Link to={pathOf(value.startId)}>{t`Open ${names.get(value.startId) ?? ''}`}</Link>}
+          {value.startId && (
+            <PlanRow>
+              <PlanRowText>
+                <Link to={pathOf(value.startId)}>{t`Open ${names.get(value.startId) ?? ''}`}</Link>
+              </PlanRowText>
+              {played.has(value.startId) && <PlayedMark />}
+            </PlanRow>
+          )}
           {value.expectedIds.length > 0 && (
             <OrderedPlanList aria-label={t`Expected scenes`}>
               {value.expectedIds.map((sceneId, index) => {
@@ -157,6 +182,7 @@ export function SessionScenes({ session: sessionRef, scenes }: SessionScenesProp
                       <PlanRowText>
                         {index + 1}. <Link to={pathOf(sceneId)}>{name}</Link>
                       </PlanRowText>
+                      {played.has(sceneId) && <PlayedMark />}
                       <IconButton
                         label={t`Move ${name} up`}
                         icon={<ArrowUp aria-hidden />}
@@ -185,7 +211,7 @@ export function SessionScenes({ session: sessionRef, scenes }: SessionScenesProp
           )}
           <Field label={t`Add an expected scene`}>
             <Combobox
-              options={options.filter((option) => !value.expectedIds.includes(option.value))}
+              options={offered.filter((option) => !value.expectedIds.includes(option.value))}
               value={null}
               onValueChange={(sceneId) => insert(sceneId, value.expectedIds.length)}
               placeholder={t`Pick a scene`}

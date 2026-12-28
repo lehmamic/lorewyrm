@@ -124,6 +124,8 @@ describe('commands for the agent', () => {
       'appearance.theme',
       'appearance.units',
       'article.create',
+      'article.mark-not-played',
+      'article.mark-played',
       'article.publish',
       'article.unpublish',
       'encounter.create',
@@ -190,6 +192,8 @@ describe('commands for the agent', () => {
         .sort(),
     ).toEqual([
       'article.edit',
+      'article.mark-not-played',
+      'article.mark-played',
       'article.publish',
       'article.unpublish',
       'page.copyLink',

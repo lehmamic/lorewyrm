@@ -123,9 +123,9 @@ export function worldWikiPath(worldId: string, articleId?: string): string {
   return articleId ? `${wiki}/${encodeURIComponent(articleId)}` : wiki;
 }
 
-export function campaignArticlesPath(campaignId: string, articleId?: string): string {
+export function campaignArticlesPath(campaignId: string, articleId?: string, search?: string): string {
   const articles = `${campaignPath(campaignId)}/articles`;
-  return articleId ? `${articles}/${encodeURIComponent(articleId)}` : articles;
+  return withSearch(articleId ? `${articles}/${encodeURIComponent(articleId)}` : articles, search);
 }
 
 export function campaignNpcsPath(campaignId: string, articleId?: string, search?: string): string {
@@ -139,9 +139,9 @@ export function campaignArticlePath(campaignId: string, article: { id: string; c
     : campaignArticlesPath(campaignId, article.id);
 }
 
-export function campaignSessionsPath(campaignId: string, sessionId?: string): string {
+export function campaignSessionsPath(campaignId: string, sessionId?: string, search?: string): string {
   const sessions = `${campaignPath(campaignId)}/sessions`;
-  return sessionId ? `${sessions}/${encodeURIComponent(sessionId)}` : sessions;
+  return withSearch(sessionId ? `${sessions}/${encodeURIComponent(sessionId)}` : sessions, search);
 }
 
 export const newLogParameter = 'writeLog';
@@ -182,9 +182,9 @@ export function campaignEncountersPath(campaignId: string, encounterId?: string,
   return withSearch(encounterId ? `${encounters}/${encodeURIComponent(encounterId)}` : encounters, search);
 }
 
-export function campaignPlanPath(campaignId: string, articleId?: string): string {
+export function campaignPlanPath(campaignId: string, articleId?: string, search?: string): string {
   const plan = `${campaignPath(campaignId)}/plan`;
-  return articleId ? `${plan}/${encodeURIComponent(articleId)}` : plan;
+  return withSearch(articleId ? `${plan}/${encodeURIComponent(articleId)}` : plan, search);
 }
 
 export function campaignCharactersPath(campaignId: string): string {

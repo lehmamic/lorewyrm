@@ -105,8 +105,8 @@ export function CampaignArticles({ campaignId, articleId, mode }: CampaignArticl
       referenceArticles={data.campaign.worldArticles}
       canEdit={data.campaign.viewerCanEdit}
       activeArticleId={articleId}
-      articlePath={(id) => listPath(campaignId, id)}
-      listPath={listPath(campaignId)}
+      articlePath={(id, search) => listPath(campaignId, id, search)}
+      listPath={(search) => listPath(campaignId, undefined, search)}
       pathOf={pathOf}
       fetchKey={fetchKey}
       onChanged={refresh}

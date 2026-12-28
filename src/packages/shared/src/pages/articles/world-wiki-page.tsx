@@ -50,7 +50,7 @@ function WorldWiki({ worldId, articleId }: { worldId: string; articleId: string 
       canEdit={data.world.viewerCanEdit}
       activeArticleId={articleId}
       articlePath={(id) => worldWikiPath(worldId, id)}
-      listPath={worldWikiPath(worldId)}
+      listPath={() => worldWikiPath(worldId)}
       pathOf={pathOf}
       fetchKey={fetchKey}
       onChanged={refresh}

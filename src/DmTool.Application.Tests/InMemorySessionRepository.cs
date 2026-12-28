@@ -15,6 +15,8 @@ internal sealed class InMemorySessionRepository : ISessionRepository
 
     public Action<Session>? CompetingChange { get; set; }
 
+    public Action? AfterUpdate { get; set; }
+
     public Session Seed(Session session)
     {
         _sessions[session.Id] = Copy(session);
@@ -70,6 +72,7 @@ internal sealed class InMemorySessionRepository : ISessionRepository
         }
 
         Seed(session);
+        AfterUpdate?.Invoke();
         return Task.CompletedTask;
     }
 

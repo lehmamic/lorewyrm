@@ -7,4 +7,5 @@ export type ArticleListItem = {
   status: string;
   summary: string | null;
   isCampaignArticle: boolean;
+  isPlayed: boolean | null;
 };

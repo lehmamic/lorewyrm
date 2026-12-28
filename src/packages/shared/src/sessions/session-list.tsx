@@ -15,9 +15,10 @@ type SessionListProps = {
   sessions: sessionList_session$key;
   activeId?: string | null;
   showCampaign?: boolean;
+  search?: string;
 };
 
-export function SessionList({ label, sessions: sessionsRef, activeId, showCampaign }: SessionListProps) {
+export function SessionList({ label, sessions: sessionsRef, activeId, showCampaign, search }: SessionListProps) {
   const { formatDateTime } = useDateFormat();
   const { statusLabel, statusDescription } = useSessionLabels();
   const sessions = useFragment(
@@ -42,7 +43,7 @@ export function SessionList({ label, sessions: sessionsRef, activeId, showCampai
         <li key={id}>
           <Tooltip content={statusDescription(status)} side="right">
             <SessionLink
-              to={campaignSessionsPath(campaign.campaignId, id)}
+              to={campaignSessionsPath(campaign.campaignId, id, search)}
               aria-current={id === activeId ? 'page' : undefined}
             >
               <StatusDot tone={sessionStatusTone(status)} />

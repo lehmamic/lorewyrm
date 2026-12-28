@@ -10,6 +10,11 @@ import type { StepOptionsState } from '../use-step-options';
 
 export type OptionsByStep = Record<string, StepOptionsState>;
 
+export function loadedSteps(options: OptionsByStep | null, stepIds: readonly string[]): OptionsByStep | null {
+  return options && stepIds.every((id) => options[id]) ? options : null;
+}
+
+// The last answer, it may still miss a step that has just appeared.
 export function useOptionsByStep(
   pluginId: string,
   workflowId: string,
@@ -30,7 +35,7 @@ export function useOptionsByStep(
         const options = await host.options(
           pluginId,
           { workflow: workflowId, step, character, ...inputs },
-          { locale, entries },
+          { locale, entries, isAhead: true },
         );
         return [step, { options, hasFailed: false }];
       } catch {
@@ -45,5 +50,5 @@ export function useOptionsByStep(
     };
   }, [character, entries, host, inputs, key, locale, pluginId, workflowId]);
 
-  return result && stepIds.every((id) => result[id]) ? result : null;
+  return result;
 }

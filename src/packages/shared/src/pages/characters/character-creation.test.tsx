@@ -118,7 +118,7 @@ describe('Creating a character with compendium entries', () => {
     await waitFor(() => expect(preview()).toHaveTextContent(/Hit points\D*11/i));
     await expectNoAxeViolations(container);
 
-    await user.click(screen.getByRole('button', { name: 'Change selection' }));
+    await user.click(screen.getByRole('button', { name: 'Change Reed Guard' }));
     await user.click(screen.getByRole('radio', { name: 'Reed Seer' }));
     await waitFor(() => expect(preview()).toHaveTextContent(/Hit points\D*5/i));
     expect(preview()).toHaveTextContent(/Spell save DC\D*9/i);
@@ -180,6 +180,7 @@ describe('Creating a character with compendium entries', () => {
     expect(screen.queryByRole('radio', { name: 'Tide Watcher' })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
 
+    await user.click(screen.getByRole('button', { name: 'Change Tide Watcher' }));
     await user.click(await screen.findByRole('radio', { name: 'Lamp Keeper' }));
     expect(screen.queryByText(/no longer open/)).not.toBeInTheDocument();
   });
@@ -197,6 +198,7 @@ describe('Creating a character with compendium entries', () => {
     );
     expect(lastState()?.entries).toContainEqual({ id: lampKeeperId });
 
+    await user.click(screen.getByRole('button', { name: 'Change Lamp Keeper' }));
     await user.click(screen.getByRole('radio', { name: 'Soldier' }));
     await waitFor(() => expect(lastState()?.choices).toEqual({}), slow);
   });
@@ -269,7 +271,7 @@ describe('Creating a character with compendium entries', () => {
     expect(hasUnsavedInput()).toBe(true);
 
     fail.clear();
-    await user.click(screen.getByRole('button', { name: 'Change selection' }));
+    await user.click(screen.getByRole('button', { name: 'Change Reed Guard' }));
     await user.click(screen.getByRole('radio', { name: 'Reed Seer' }));
     expect(await screen.findByText('Saved', undefined, slow)).toBeInTheDocument();
     await waitFor(() => expect(hasUnsavedInput()).toBe(false));
@@ -304,8 +306,9 @@ describe('Creating a character with compendium entries', () => {
 
     const chosen = within(screen.getByRole('region', { name: 'Cleric' }));
     expect((await chosen.findByText(/^saving throws$/i)).nextElementSibling).toHaveTextContent('Wisdom, Charisma');
-    await user.click(await chosen.findByRole('button', { name: 'Spellcasting' }));
-    expect(await chosen.findByText(/You have learned to cast spells/)).toBeInTheDocument();
+    const rows = within(screen.getByRole('group', { name: 'Features and choices' }));
+    await user.click(await rows.findByRole('button', { name: 'Spellcasting' }));
+    expect(await rows.findByText(/You have learned to cast spells/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 

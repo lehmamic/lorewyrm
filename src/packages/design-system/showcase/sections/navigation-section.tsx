@@ -79,8 +79,13 @@ export function NavigationSection() {
         : index === current
           ? StepState.Current
           : StepState.Upcoming,
-    stateLabel: index < current ? (index === 0 ? 'open points' : 'completed') : undefined,
+    stateLabel: index < current ? (index === 0 ? '2 open' : 'completed') : undefined,
+    count: index === 0 && index < current ? 2 : undefined,
   }));
+
+  const openSteps: StepperStep[] = steps.map((step) =>
+    step.state === StepState.Upcoming ? { ...step, count: 3, stateLabel: '3 open' } : step,
+  );
 
   return (
     <Section id="navigation">
@@ -251,6 +256,12 @@ export function NavigationSection() {
         <ExampleTitle>Stepper</ExampleTitle>
         <Stack>
           <Stepper label="Create campaign" steps={steps} onStepClick={(id) => setCurrent(stepIds.indexOf(id))} />
+          <Stepper
+            label="Create character"
+            steps={openSteps}
+            onStepClick={(id) => setCurrent(stepIds.indexOf(id))}
+            canJump
+          />
         </Stack>
       </Example>
       <Example>

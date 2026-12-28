@@ -19,19 +19,25 @@ export function ChoicesStep(props: StepProps) {
   if (choices.length === 0 && rows.length === 0) {
     return <Text>{t`There is nothing to choose here.`}</Text>;
   }
+  const looseList = (
+    <ChoiceList
+      choices={loose}
+      states={options.states}
+      issues={issues}
+      character={state.character}
+      pack={pack}
+      pluginId={pluginId}
+      sheet={sheet}
+      dispatch={dispatch}
+    />
+  );
+  // The plugin lists first what matters first.
+  const startsLoose = !options.gains?.length && loose.length > 0 && loose[0] === choices[0];
   return (
     <>
+      {startsLoose && looseList}
       <ChoiceRows {...props} rows={rows} />
-      <ChoiceList
-        choices={loose}
-        states={options.states}
-        issues={issues}
-        character={state.character}
-        pack={pack}
-        pluginId={pluginId}
-        sheet={sheet}
-        dispatch={dispatch}
-      />
+      {!startsLoose && looseList}
     </>
   );
 }

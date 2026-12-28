@@ -10,6 +10,7 @@ import { PluginHostProvider } from '../../rule-engine/plugin-host-context';
 import { Providers } from '../../test/render-app';
 import { createTestPluginHost } from '../../test/test-plugin-host';
 import { workflowDraftReducer } from '../workflow-draft';
+import { ChoicesStep } from './choices-step';
 import { EquipmentStep } from './equipment-step';
 import { ReviewStep } from './review-step';
 import { SelectEntryStep } from './select-entry-step';
@@ -130,5 +131,34 @@ describe('steps with an offer state', () => {
     const summary = await screen.findByRole('region', { name: 'Gear' });
     expect(within(summary).getByText('Already yours')).toBeInTheDocument();
     expect(within(summary).getByText('Tent (Scout)')).toBeInTheDocument();
+  });
+});
+
+describe('ChoicesStep', () => {
+  const asked = (id: string, feature?: string) => ({
+    key: `demo:item:rope#${id}`,
+    ownerId: 'demo:item:rope',
+    choice: {
+      id,
+      type: 'pick' as const,
+      count: 1,
+      label: { en: id },
+      ...(feature && { feature }),
+      options: [{ id: 'one', label: { en: 'One' }, grants: [] }],
+    },
+  });
+  const knots = asked('Knots');
+  const light = asked('Light', 'demo:item:lamp');
+  const training: WorkflowStep = { ...gear, id: 'training', kind: 'choices' };
+
+  it.each([
+    { first: 'a choice without a row', choices: [knots, light], order: ['Knots', 'Light'] },
+    { first: 'a choice of a row', choices: [light, knots], order: ['Light', 'Knots'] },
+  ])('starts with $first when the plugin lists it first', async ({ choices, order }) => {
+    renderStep(ChoicesStep, training, { choices });
+
+    await screen.findByRole('button', { name: 'Lamp' });
+    const names = screen.getAllByRole('group').map((group) => group.querySelector(':scope > legend')?.textContent);
+    expect(names.filter((name) => order.includes(name ?? ''))).toEqual(order);
   });
 });

@@ -106,6 +106,7 @@ see region "Bard"
 click button "Change Bard"
 click radio "Fighter"
 see region "Fighter"
+see button ="Fighting Style"
 click first button ="Weapon Mastery"
 checked checkbox /^Flail/
 shot choices-restored

@@ -84,6 +84,7 @@ function useEntryLook(entryId: string, pluginId: string) {
 
   return {
     isOpen,
+    hasFacts: Boolean(facts?.length),
     features: isOpen ? described?.features : undefined,
     look: (
       <>
@@ -131,11 +132,21 @@ export function SelectedEntry({
   const measures = useMeasures();
   const headingId = useId();
   const entry = useFindEntry(pack)(entryId);
-  const { isOpen, features, look } = useEntryLook(entryId, pluginId);
+  const { isOpen, hasFacts, features, look } = useEntryLook(entryId, pluginId);
   const name = entry ? localize(entry.name) : entryId;
   const description = entry?.description && measures.text(localize(entry.description));
   const summary = entry?.summary && measures.text(localize(entry.summary));
-  const preview = description && rulePreview(description);
+  const start = description && rulePreview(description);
+  const preview = () => {
+    if (summary) {
+      return <PluginText self={entryId}>{summary}</PluginText>;
+    }
+    // The facts already say what counts, the text may repeat them.
+    if (hasFacts) {
+      return null;
+    }
+    return start && start !== description.trim() ? <MarkdownText>{start}</MarkdownText> : undefined;
+  };
 
   return (
     <SelectedEntryRoot aria-labelledby={headingId}>
@@ -156,19 +167,7 @@ export function SelectedEntry({
       {showsFeatures && features && <EntryFeatures entryIds={features} label={t`What ${name} brings`} pack={pack} />}
       {isOpen && !description && summary && <PluginText self={entryId}>{summary}</PluginText>}
       {isOpen && description && (
-        <RuleText
-          key={entryId}
-          entryId={entryId}
-          text={description}
-          preview={
-            summary ? (
-              <PluginText self={entryId}>{summary}</PluginText>
-            ) : (
-              preview !== description.trim() && <MarkdownText>{preview!}</MarkdownText>
-            )
-          }
-          isOpen={isOpen}
-        />
+        <RuleText key={entryId} entryId={entryId} text={description} preview={preview()} isOpen={isOpen} />
       )}
       {children}
     </SelectedEntryRoot>

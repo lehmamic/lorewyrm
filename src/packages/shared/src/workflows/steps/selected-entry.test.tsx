@@ -23,19 +23,19 @@ const watch: Entry = {
 };
 const bare: Entry = { id: 'demo:feature:hook', type: 'feature', name: { en: 'Fire hook' } };
 const closed: Entry = { id: 'demo:feature:hidden', type: 'feature', name: { en: 'Hidden oath' } };
-const pack: PluginPack = { entries: [guard, watch, bare] };
 
 const answers: OptionDescriptions = {
   [guard.id]: { features: [watch.id, bare.id, closed.id, 'demo:feature:gone'] },
   [bare.id]: { subtitle: 'Pulls burning thatch', facts: [{ label: 'Reach', text: 'Long' }] },
 };
 
-async function setUp() {
+async function setUp(more: Partial<Entry> = {}, described: OptionDescriptions = answers) {
+  const shown: PluginPack = { entries: [{ ...guard, ...more }, watch, bare] };
   const describeOptions = vi.fn<PluginHost['describeOptions']>(async (_, { entries }) =>
-    Object.fromEntries(entries.flatMap((id) => (answers[id] ? [[id, answers[id]]] : []))),
+    Object.fromEntries(entries.flatMap((id) => (described[id] ? [[id, described[id]]] : []))),
   );
   const entries = createRuleEntries(
-    pack,
+    shown,
     {
       byFilter: async () => [],
       byIds: async (ids) => (ids.includes(closed.id) ? [{ entry: closed, isOpen: false, isInCompendium: true }] : []),
@@ -47,7 +47,7 @@ async function setUp() {
     <Providers>
       <PluginHostProvider createPluginHost={() => createTestPluginHost({ describeOptions })}>
         <RuleEntriesContext value={entries}>
-          <SelectedEntry entryId={guard.id} pack={pack} pluginId={pluginId} />
+          <SelectedEntry entryId={guard.id} pack={shown} pluginId={pluginId} />
         </RuleEntriesContext>
       </PluginHostProvider>
     </Providers>,
@@ -83,5 +83,19 @@ describe('SelectedEntry', () => {
 
     expect(await screen.findByText('This entry is not available.')).toBeInTheDocument();
     expect(describeOptions.mock.calls.flatMap(([, { entries }]) => entries)).not.toContain(closed.id);
+  });
+
+  it('keeps a text that may repeat the facts behind a button when the entry has no summary', async () => {
+    const { user } = await setUp(
+      { description: { en: '## Duty\n\nThe guard works at night.' } },
+      { [guard.id]: { ...answers[guard.id], facts: [{ label: 'Duty', text: 'Nights' }] } },
+    );
+
+    expect(screen.getByText('Nights')).toBeInTheDocument();
+    expect(screen.queryByText('The guard works at night.')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Read the whole rule' }));
+
+    expect(screen.getByText('The guard works at night.')).toBeInTheDocument();
   });
 });

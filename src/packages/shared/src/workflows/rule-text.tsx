@@ -35,7 +35,7 @@ export function RuleText({ entryId, text, preview, isOpen }: RuleTextProps) {
   const { t } = useLingui();
   const whole = <EntryText entryId={entryId} text={text} isOpen={isOpen} />;
 
-  if (!isOpen || !text || !preview) {
+  if (!isOpen || !text || preview === undefined) {
     return whole;
   }
   return (

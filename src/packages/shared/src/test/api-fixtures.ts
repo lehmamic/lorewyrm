@@ -141,6 +141,8 @@ export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}
     linkTargets: [] as unknown[],
     compendiumLinkTargets: [] as unknown[],
     encounters: [] as EncounterFixture[],
+    story: [] as StorySessionFixture[],
+    storyCharacters: [] as { __typename: string; characterId: string; name: string }[],
     ...overrides,
   };
 }
@@ -200,6 +202,58 @@ export function sessionLogFixture(overrides: Partial<Record<string, unknown>> = 
     author: { __typename: 'SessionLogAuthor', displayName: 'Hanna', isViewer: true },
     character: null as { __typename: string; characterId: string; name: string } | null,
     ...overrides,
+  };
+}
+
+export type StorySessionFixture = ReturnType<typeof storySessionFixture>;
+
+export function storyEntryFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'StoryEntry',
+    logId: 'log-1',
+    kind: 'GAME_MASTER',
+    text: 'The bridge fell.',
+    secret: null as string | null,
+    isReleased: false,
+    isSecretReleased: null as boolean | null,
+    createdAt: '2026-12-05T08:00:00Z',
+    author: { __typename: 'SessionLogAuthor', displayName: 'Hanna', isViewer: false },
+    character: null as { __typename: string; characterId: string; name: string } | null,
+    ...overrides,
+  };
+}
+
+export function storySessionFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'StorySession',
+    sessionId: 'session-1',
+    title: 'Session 1',
+    date: '2026-12-05T19:00:00' as string | null,
+    entries: [storyEntryFixture()],
+    ...overrides,
+  };
+}
+
+// Newest first, as the server answers without `oldestFirst`.
+function storyConnectionOf(sessions: readonly StorySessionFixture[], variables: Record<string, unknown>) {
+  const { kind, characterId } = variables;
+  const matching = sessions.filter(
+    ({ entries }) =>
+      (!kind && !characterId) ||
+      entries.some(
+        (entry) => (!kind || entry.kind === kind) && (!characterId || entry.character?.characterId === characterId),
+      ),
+  );
+  const ordered = variables.oldestFirst ? matching.toReversed() : matching;
+  const start = variables.cursor ? Number(variables.cursor) + 1 : 0;
+  const end = start + ((variables.count as number | undefined) ?? 10);
+
+  return {
+    __typename: 'StoryConnection',
+    edges: ordered
+      .slice(start, end)
+      .map((node, index) => ({ __typename: 'StoryEdge', cursor: String(start + index), node })),
+    pageInfo: { __typename: 'PageInfo', endCursor: String(end - 1), hasNextPage: end < ordered.length },
   };
 }
 
@@ -708,6 +762,9 @@ export function createFixtureApi({
       );
     };
 
+    const withStory = <T extends { story?: StorySessionFixture[] }>(found: T) =>
+      found.story ? { ...found, story: storyConnectionOf(found.story, variables) } : found;
+
     return {
       data: {
         apiVersion: '1.2.3',
@@ -724,7 +781,7 @@ export function createFixtureApi({
         knownPeople: knownPeople.map((person) => ({ __typename: 'KnownPerson', ...person })),
         campaign: campaign
           ? {
-              ...campaign,
+              ...withStory(campaign),
               characters: campaign.characters.filter(
                 (candidate) => candidate.currentCampaign?.campaignId === campaign.id,
               ),
@@ -742,9 +799,12 @@ export function createFixtureApi({
         node:
           name === 'loadSceneLinksQuery' && campaign
             ? { ...campaign, sceneTransitions: sceneLinksOf(articles) }
-            : ([...articles, ...campaigns, ...campaigns.flatMap(({ sessions }) => sessions), ...worlds].find(
-                (candidate) => candidate.id === id,
-              ) ?? null),
+            : ([
+                ...articles,
+                ...campaigns.map(withStory),
+                ...campaigns.flatMap(({ sessions }) => sessions),
+                ...worlds,
+              ].find((candidate) => candidate.id === id) ?? null),
         compendiumEntries: {
           __typename: 'CompendiumEntriesConnection',
           nodes: findEntries(),

@@ -19,6 +19,17 @@ internal static class OffsetCursor
             totalCount);
     }
 
+    // For a filtered list: each item keeps its position in the unfiltered one.
+    public static Connection<T> ToConnection<T>(
+        IEnumerable<(T Item, int Position)> items, bool hasNextPage, bool hasPreviousPage)
+    {
+        var edges = items.Select(item => new Edge<T>(item.Item, Format(item.Position))).ToArray();
+
+        return new Connection<T>(
+            edges,
+            new ConnectionPageInfo(hasNextPage, hasPreviousPage, edges.FirstOrDefault()?.Cursor, edges.LastOrDefault()?.Cursor));
+    }
+
     private static string Format(int offset) =>
         Convert.ToBase64String(Encoding.UTF8.GetBytes(offset.ToString(CultureInfo.InvariantCulture)));
 

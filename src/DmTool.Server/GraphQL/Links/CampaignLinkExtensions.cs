@@ -11,8 +11,14 @@ internal static partial class CampaignLinkExtensions
 {
     [GraphQLDescription("The articles, characters and own stat blocks that texts of the campaign can link to.")]
     public static async Task<IReadOnlyList<LinkTargetModel>> GetLinkTargetsAsync(
-        [Parent] CampaignModel campaign, [Service] IMediator mediator, CancellationToken cancellationToken) =>
-        [.. (await mediator.Send(new ListCampaignLinkTargetsQuery(campaign.Id), cancellationToken)).Select(LinkTargetModel.From)];
+        [Parent] CampaignModel campaign,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken,
+        [GraphQLDescription("Only the articles every player of the campaign may open.")] bool asPlayers = false) =>
+        [
+            .. (await mediator.Send(new ListCampaignLinkTargetsQuery(campaign.Id, asPlayers), cancellationToken))
+                .Select(LinkTargetModel.From),
+        ];
 
     [GraphQLDescription("The compendium entries that texts of the campaign can link to. Entries of locked books are left out.")]
     public static async Task<IReadOnlyList<CompendiumLinkTargetModel>> GetCompendiumLinkTargetsAsync(

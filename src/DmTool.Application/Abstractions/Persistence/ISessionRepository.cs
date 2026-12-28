@@ -13,6 +13,8 @@ public interface ISessionRepository
     Task<IReadOnlyList<Session>> ListByCampaignsAsync(
         IReadOnlyCollection<CampaignId> campaignIds, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<PlayedSession>> ListPlayedAsync(CampaignId campaignId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Session>> ListByGuestWorldAsync(WorldId worldId, CancellationToken cancellationToken);
 
     Task AddAsync(Session session, CancellationToken cancellationToken);

@@ -14,7 +14,7 @@ public sealed class ListSessionLogsQueryHandler(
     {
         var (session, campaign) = await access.AuthorizeViewAsync(query.SessionId, policy, cancellationToken);
         var visible = (await logs.ListBySessionAsync(session.Id, cancellationToken))
-            .Where(log => access.CanView(log, session, campaign, policy))
+            .Where(log => access.CanView(log, session.Status, campaign, policy))
             .OrderBy(log => log.CreatedAt)
             .ThenBy(log => log.Id.Value)
             .ToList();

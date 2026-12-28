@@ -26,7 +26,7 @@ import { useLocalize } from '../../rule-engine/use-localize';
 import { useOptionDescriptions } from '../../rule-engine/use-option-descriptions';
 import { EntryDetailsButton } from '../entry-details-button';
 import { EntryText } from '../entry-text';
-import { rulePreview, RuleText } from '../rule-text';
+import { rulePreview, RuleText, startsWithProse } from '../rule-text';
 import { SelectedEntryHead, SelectedEntryImage, SelectedEntryRoot } from './selected-entry.styled';
 
 type EntryFeaturesProps = { entryIds: readonly string[]; label: string; pack: PluginPack };
@@ -141,8 +141,8 @@ export function SelectedEntry({
     if (summary) {
       return <PluginText self={entryId}>{summary}</PluginText>;
     }
-    // The facts already say what counts, the text may repeat them.
-    if (hasFacts) {
+    // A table or a heading before the text repeats what the facts already say.
+    if (hasFacts && description && !startsWithProse(description)) {
       return null;
     }
     return start && start !== description.trim() ? <MarkdownText>{start}</MarkdownText> : undefined;

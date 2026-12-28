@@ -23,6 +23,8 @@ const isProse = (block: string) =>
     .map((line) => line.trim())
     .some((line) => line !== '' && ![heading, tableRow, emphasised].some((label) => label.test(line)));
 
+export const startsWithProse = (text: string) => isProse(text.trim().split(/\n\s*\n/)[0]!);
+
 // The rule up to its first prose, a label or a table alone says too little.
 export function rulePreview(text: string): string {
   const whole = text.trim();

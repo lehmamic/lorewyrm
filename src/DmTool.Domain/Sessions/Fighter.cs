@@ -1,7 +1,9 @@
 using System.Text.Json;
+using DmTool.Domain.Articles;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
+using DmTool.Domain.Statblocks;
 
 namespace DmTool.Domain.Sessions;
 
@@ -26,7 +28,7 @@ public sealed record Fighter(
     public const int MaxConditions = 50;
     public const int MaxConditionLevel = 20;
 
-    public CompendiumEntryId? EntryId => ReadGroupKey(GroupKey)?.EntryId;
+    public CombatantSource? Source => ReadSource(GroupKey);
 
     internal static Fighter Of(Contender contender, string groupKey, int number, int? initiative) =>
         new(
@@ -46,17 +48,18 @@ public sealed record Fighter(
             IsOut: false);
 
     internal string MapGroupKey(EntryReferenceMap map, string path) =>
-        ReadGroupKey(GroupKey) is var (side, entryId) ? $"{side}:{map.Entry(path, entryId)}" : GroupKey;
+        Source?.EntryId is { } entryId ? $"{Side}:{map.Entry(path, entryId)}" : GroupKey;
 
-    private static (FighterSide Side, CompendiumEntryId EntryId)? ReadGroupKey(string groupKey)
-    {
-        var parts = groupKey.Split(':', 2);
-        return parts.Length == 2
-               && Enum.TryParse<FighterSide>(parts[0], out var side)
-               && CompendiumEntryId.TryFrom(parts[1], out var entryId)
-            ? (side, entryId)
-            : null;
-    }
+    private static CombatantSource? ReadSource(string groupKey) =>
+        groupKey.Split(':', 2) switch
+        {
+            ["npc", var id] when Guid.TryParse(id, out var npcId) => CombatantSource.OfNpc(ArticleId.From(npcId)),
+            [var side, var id] when Enum.TryParse<FighterSide>(side, out _) =>
+                CompendiumEntryId.TryFrom(id, out var entryId) ? CombatantSource.OfEntry(entryId)
+                : Guid.TryParse(id, out var statblockId) ? CombatantSource.OfStatblock(StatblockId.From(statblockId))
+                : null,
+            _ => null,
+        };
 
     internal Fighter WithEntryReferences(EntryReferenceMap map, string path)
     {

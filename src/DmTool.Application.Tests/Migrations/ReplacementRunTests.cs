@@ -235,6 +235,7 @@ public sealed class ReplacementRunTests
             0,
             null,
             [new FighterState(fighter.Id, null, null, 0, [new FighterCondition(CompendiumEntryId.From(condition), 1)], IsOut: false)],
+            [],
             WorldFactory.CreatedAt);
         return _scenario.Context.Sessions.Seed(session);
     }

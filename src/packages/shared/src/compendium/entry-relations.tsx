@@ -41,12 +41,7 @@ function AllOfRelation({ relation, entry, campaignId }: RelationProps) {
   const { list, totalCount: count, label } = relation;
 
   // Why: the list searches the books of the reader, and a character counts others.
-  if (
-    !list ||
-    staysHere ||
-    bookScope === BookScope.OwnCharacter ||
-    (!campaignId && bookScope !== BookScope.Reader)
-  ) {
+  if (!list || staysHere || bookScope === BookScope.OwnCharacter || (!campaignId && bookScope !== BookScope.Reader)) {
     return <Plural value={count} one="# entry" other="# entries" />;
   }
   const filters = { type: list.type, search: '', facets: [{ key: list.facet, values: [list.value] }] };

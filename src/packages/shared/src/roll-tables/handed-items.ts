@@ -1,12 +1,13 @@
 import type { LocalizedText } from '@lorewyrm/plugin-api';
 
+import type { EntryRarity } from '../compendium/entry-rarity';
 import { countedName, maxCount, maxTextLength } from '../loot/loot-item';
 import type { RolledResult } from './rolled-table';
 import { openTableOf, type TableEntries } from './table-entry';
 
 // One thing to hand over: an entry to link, or a text of its own.
 export type HandedItem = { count: number; name: string } & (
-  { entryId: string; text: null } | { entryId: null; text: string }
+  { entryId: string; text: null; rarity: EntryRarity | null } | { entryId: null; text: string }
 );
 
 export type HandOverTexts = {
@@ -15,7 +16,7 @@ export type HandOverTexts = {
 };
 
 type Found =
-  | { kind: 'entry'; entryId: string; count: number; name: string }
+  | { kind: 'entry'; entryId: string; count: number; name: string; rarity: EntryRarity | null }
   | { kind: 'text'; text: string }
   | { kind: 'money'; amount: number; currency: string };
 
@@ -35,7 +36,7 @@ function foundIn(
         const name = entry?.name ?? result.entryId;
         // Why: the server refuses to add a locked entry by its id.
         return entry && !entry.restricted
-          ? [{ kind: 'entry', entryId: result.entryId, count: result.count, name }]
+          ? [{ kind: 'entry', entryId: result.entryId, count: result.count, name, rarity: entry.rarity }]
           : [{ kind: 'text', text: countedName(result.count, name) }];
       }
       case 'table': {
@@ -53,7 +54,7 @@ export function handedItemsOf(
   entries: TableEntries,
   texts: HandOverTexts,
 ): HandedItem[] {
-  const linked = new Map<string, { count: number; name: string }>();
+  const linked = new Map<string, { count: number; name: string; rarity: EntryRarity | null }>();
   const own = new Map<string, number>();
   const money = new Map<string, number>();
   const order: ({ entryId: string } | { text: string } | { currency: string })[] = [];
@@ -64,7 +65,11 @@ export function handedItemsOf(
       if (!known) {
         order.push({ entryId: found.entryId });
       }
-      linked.set(found.entryId, { name: found.name, count: (known?.count ?? 0) + found.count });
+      linked.set(found.entryId, {
+        name: found.name,
+        rarity: found.rarity,
+        count: (known?.count ?? 0) + found.count,
+      });
     } else if (found.kind === 'money') {
       if (!money.has(found.currency)) {
         order.push({ currency: found.currency });
@@ -85,8 +90,8 @@ export function handedItemsOf(
 
   return order.map((key) => {
     if ('entryId' in key) {
-      const { name, count } = linked.get(key.entryId)!;
-      return { entryId: key.entryId, text: null, name, count: Math.min(count, maxCount) };
+      const { name, rarity, count } = linked.get(key.entryId)!;
+      return { entryId: key.entryId, text: null, name, rarity, count: Math.min(count, maxCount) };
     }
     if ('currency' in key) {
       return textItem(texts.money(money.get(key.currency)!, key.currency));

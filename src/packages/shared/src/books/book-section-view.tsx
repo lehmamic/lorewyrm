@@ -8,8 +8,10 @@ import { Badge, Button, EmptyState, Heading } from '@lorewyrm/design-system';
 import { useIsAdministrator } from '../account/use-is-administrator';
 import { useLocale } from '../i18n/locale-provider';
 import { useImageUrl } from '../images/image-url-context';
+import { LinkedEntriesContext, useLinkedEntries } from '../links/linked-entries';
 import { MarkdownText } from '../markdown/markdown-text';
 import { useMeasures } from '../measures/use-measures';
+import { LinkedRollTables } from '../roll-tables/linked-roll-tables';
 import type { bookSectionViewQuery } from './__generated__/bookSectionViewQuery.graphql';
 import { BookLink } from './book-link';
 import { useBookPositions } from './book-position';
@@ -60,6 +62,7 @@ export function BookSectionView({
   const title = useRef<HTMLHeadingElement>(null);
   const text = useRef<HTMLDivElement>(null);
   const savedPosition = useRef<string | null>(null);
+  const linked = useLinkedEntries();
   const [headings, setHeadings] = useState<readonly SectionHeading[]>([]);
   const readText = useCallback((node: HTMLDivElement | null) => {
     text.current = node;
@@ -163,15 +166,22 @@ export function BookSectionView({
         </SectionHeader>
         <SectionText key={`${section.language}-${measures.system}`} ref={readText}>
           <BookOfTextContext value={book}>
-            <MarkdownText
-              language={section.language}
-              components={isInPanel ? panelComponents : pageComponents}
-              urlTransform={(url) => transformBookUrl(url, { images, imageUrl })}
-            >
-              {shownText}
-            </MarkdownText>
+            <LinkedEntriesContext value={linked.report}>
+              <MarkdownText
+                language={section.language}
+                components={isInPanel ? panelComponents : pageComponents}
+                urlTransform={(url) => transformBookUrl(url, { images, imageUrl })}
+              >
+                {shownText}
+              </MarkdownText>
+            </LinkedEntriesContext>
           </BookOfTextContext>
         </SectionText>
+        <LinkedRollTables
+          key={`${bookId}/${chapterId}/${sectionId}`}
+          entryIds={linked.entryIds}
+          campaignId={campaignId}
+        />
         <SectionNavigation aria-label={t`Sections`}>
           {previous && (
             <Button asChild iconStart={<ArrowLeft aria-hidden />}>

@@ -11,6 +11,9 @@ import { labelledLoot } from '../loot/loot-item';
 import { useQueuedValue } from '../relay/use-queued-value';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
 import { useRulePack } from '../rule-engine/use-rule-pack';
+import { lootItemsOfHanded, withoutLoot } from '../roll-tables/loot-changes';
+import type { LootTarget, LootTargets } from '../roll-tables/loot-target';
+import { RollTableButton } from '../roll-tables/roll-table-button';
 import type { encounterCombatants_campaign$key } from './__generated__/encounterCombatants_campaign.graphql';
 import type { encounterCombatants_encounter$key } from './__generated__/encounterCombatants_encounter.graphql';
 import type { encounterCombatantsQuery } from './__generated__/encounterCombatantsQuery.graphql';
@@ -148,6 +151,31 @@ export function EncounterCombatantsFields({
     change((current) => current.map((row, position) => (position === index ? { ...row, ...patch } : row)));
   };
 
+  // A new row has no id yet, so its place among the rows of its source tells it apart.
+  const changeLootOf = (
+    rowKey: string,
+    rowId: string | null,
+    to: (loot: CombatantRow['loot']) => CombatantRow['loot'],
+  ) =>
+    change((current) =>
+      withStableKeys(current).map(({ key, row }) =>
+        (rowId === null ? key === rowKey : row.id === rowId) ? { ...row, loot: to(row.loot) } : row,
+      ),
+    );
+  const combatantTarget = ({ key, row }: { key: string; row: CombatantRow }): LootTarget => ({
+    id: key,
+    name: row.name,
+    add: (items) => {
+      const added = lootItemsOfHanded(items, 1);
+      changeLootOf(key, row.id, (loot) => [...loot, ...added]);
+      return Promise.resolve(() => Promise.resolve(changeLootOf(key, row.id, (loot) => withoutLoot(loot, added))));
+    },
+  });
+  const rollTargets = (): LootTargets => ({
+    kind: 'groups',
+    groups: [{ label: t`Opponents and allies`, targets: withStableKeys(rows).map(combatantTarget) }],
+  });
+
   const remove = (index: number, removed: CombatantRow) => {
     change((current) => current.filter((_, position) => position !== index));
     addRef.current?.focus();
@@ -198,6 +226,12 @@ export function EncounterCombatantsFields({
           )
         }
       </RulesBoundary>
+      <RollTableButton
+        commandId="encounter.rollTable"
+        campaignId={campaign.id}
+        systemId={campaign.ruleSystem.id}
+        targets={rollTargets()}
+      />
     </EncounterSection>
   );
 }

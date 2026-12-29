@@ -2,13 +2,13 @@ import type { LootItem } from '../loot/loot-item';
 import type { HandedItem } from './handed-items';
 
 export function lootItemsOfHanded(items: readonly HandedItem[], carriers: number | null): LootItem[] {
-  return items.map(({ entryId, text, count }) => ({
+  return items.map((item) => ({
     key: crypto.randomUUID(),
-    entryId,
-    text,
-    name: null,
-    rarity: entryId ? undefined : null,
-    count,
+    entryId: item.entryId,
+    text: item.text,
+    name: item.entryId === null ? null : item.name,
+    rarity: item.entryId === null ? null : item.rarity,
+    count: item.count,
     carriers,
   }));
 }

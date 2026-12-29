@@ -46,7 +46,7 @@ describe('handedItemsOf', () => {
     );
 
     expect(items).toEqual([
-      { entryId: 'rope', text: null, name: 'Rope', count: 3 },
+      { entryId: 'rope', text: null, name: 'Rope', rarity: null, count: 3 },
       { entryId: null, text: '42 gp', name: '42 gp', count: 1 },
       { entryId: null, text: '2 × A carved mule', name: '2 × A carved mule', count: 1 },
     ]);

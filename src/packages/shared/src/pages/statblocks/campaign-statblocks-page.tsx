@@ -15,7 +15,9 @@ import { PageQueryBoundary } from '../page-query-boundary';
 import type { campaignStatblocksPageQuery } from './__generated__/campaignStatblocksPageQuery.graphql';
 import { StatblocksWorkspace } from './statblocks-workspace';
 
-function CampaignStatblocks({ campaignId, statblockId }: { campaignId: string; statblockId: string | null }) {
+type CampaignStatblocksProps = { campaignId: string; statblockId: string | null; isCreating: boolean };
+
+function CampaignStatblocks({ campaignId, statblockId, isCreating }: CampaignStatblocksProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const [fetchKey, setFetchKey] = useState(0);
@@ -68,6 +70,7 @@ function CampaignStatblocks({ campaignId, statblockId }: { campaignId: string; s
               definition={pack.statblock}
               pluginId={pluginId}
               activeId={statblockId}
+              isCreating={isCreating}
               fetchKey={fetchKey}
               onChanged={refresh}
             />
@@ -86,12 +89,12 @@ function CampaignStatblocks({ campaignId, statblockId }: { campaignId: string; s
   );
 }
 
-export function CampaignStatblocksPage() {
+export function CampaignStatblocksPage({ isCreating = false }: { isCreating?: boolean }) {
   const { campaignId = '', statblockId = null } = useParams();
 
   return (
     <PageQueryBoundary>
-      <CampaignStatblocks key={campaignId} campaignId={campaignId} statblockId={statblockId} />
+      <CampaignStatblocks key={campaignId} campaignId={campaignId} statblockId={statblockId} isCreating={isCreating} />
     </PageQueryBoundary>
   );
 }

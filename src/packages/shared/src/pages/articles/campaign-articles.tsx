@@ -28,12 +28,13 @@ import { CampaignArticlesMode } from './campaign-articles-mode';
 export type CampaignArticlesProps = {
   campaignId: string;
   articleId: string | null;
+  isCreating: boolean;
   mode: CampaignArticlesMode;
 };
 
 const storylineWithoutNpcs = (articles: readonly ArticleListItem[]) => articlesWithoutNpcs(storylineArticles(articles));
 
-export function CampaignArticles({ campaignId, articleId, mode }: CampaignArticlesProps) {
+export function CampaignArticles({ campaignId, articleId, isCreating, mode }: CampaignArticlesProps) {
   const { t } = useLingui();
   const isPlan = mode === CampaignArticlesMode.Plan;
   const listPath = isPlan ? campaignPlanPath : campaignArticlesPath;
@@ -105,6 +106,7 @@ export function CampaignArticles({ campaignId, articleId, mode }: CampaignArticl
       referenceArticles={data.campaign.worldArticles}
       canEdit={data.campaign.viewerCanEdit}
       activeArticleId={articleId}
+      isCreating={isCreating}
       articlePath={(id, search) => listPath(campaignId, id, search)}
       listPath={(search) => listPath(campaignId, undefined, search)}
       pathOf={pathOf}

@@ -11,6 +11,12 @@ const mutation = graphql`
     $category: ArticleCategory!
     $parentId: ID
     $summary: String
+    $content: String
+    $references: [ArticleReferenceInput!]
+    $transitions: [SceneTransitionInput!]
+    $npc: NpcDetailsInput
+    $aliases: [String!]
+    $role: String
   ) {
     createArticle(
       input: {
@@ -20,6 +26,12 @@ const mutation = graphql`
         category: $category
         parentId: $parentId
         summary: $summary
+        content: $content
+        references: $references
+        transitions: $transitions
+        npc: $npc
+        aliases: $aliases
+        role: $role
       }
     ) {
       article {

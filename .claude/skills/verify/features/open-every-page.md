@@ -83,6 +83,8 @@ page /campaigns/<every>
 shot overview
 page /campaigns/<every>/sessions
 page /campaigns/<every>/sessions/<every-session>
+page /campaigns/<every>/sessions/new
+page /campaigns/<every>/sessions/<every-session>/logs/new
 page /campaigns/<every>/sessions/<every-session>/run
 page /campaigns/<every>/sessions/<every-session>/run?tab=initiative
 page /campaigns/<every>/sessions/<every-session>/run?tab=npcs
@@ -95,6 +97,8 @@ page /campaigns/<every>/encounters?group=scene&played=hide
 page /campaigns/<every>/settings
 page /campaigns/<every>/members
 page /campaigns/<every>/statblocks
+page /campaigns/<every>/statblocks/new
+page /campaigns/<every>/encounters/new
 page /campaigns/<every>/npcs/<every-npc>
 ```
 
@@ -145,17 +149,22 @@ page /campaigns/<gid>/plan
 page /campaigns/<gid>/plan/<plot>
 shot plot
 page /campaigns/<gid>/plan/<scene>
+page /campaigns/<gid>/plan/new
+page /campaigns/<gid>/plan/new?forParent=<plot>&category=SCENE
 page /campaigns/<gid>/npcs
+page /campaigns/<gid>/npcs/new
 page /campaigns/<gid>/npcs/<tallow>
 page /campaigns/<gid>/npcs?q=a
 page /campaigns/<gid>/npcs?group=parent&parent=none
 page /campaigns/<gid>/articles
+page /campaigns/<gid>/articles/new
 page /campaigns/<gid>/articles/<overview>
 page /campaigns/<gid>/statblocks/<wax>
 page /worlds/<world>
 page /worlds/<world>/settings
 page /worlds/<world>/members
 page /worlds/<world>/wiki
+page /worlds/<world>/wiki/new
 page /worlds/<world>/wiki/<wiki>
 page /invitations/<invitation>
 shot invitation

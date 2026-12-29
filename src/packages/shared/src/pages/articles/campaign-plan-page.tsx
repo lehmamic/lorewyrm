@@ -4,12 +4,17 @@ import { PageQueryBoundary } from '../page-query-boundary';
 import { CampaignArticles } from './campaign-articles';
 import { CampaignArticlesMode } from './campaign-articles-mode';
 
-export function CampaignPlanPage() {
+export function CampaignPlanPage({ isCreating = false }: { isCreating?: boolean }) {
   const { campaignId = '', articleId = null } = useParams();
 
   return (
     <PageQueryBoundary>
-      <CampaignArticles campaignId={campaignId} articleId={articleId} mode={CampaignArticlesMode.Plan} />
+      <CampaignArticles
+        campaignId={campaignId}
+        articleId={articleId}
+        isCreating={isCreating}
+        mode={CampaignArticlesMode.Plan}
+      />
     </PageQueryBoundary>
   );
 }

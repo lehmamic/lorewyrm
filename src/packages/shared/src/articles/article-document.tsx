@@ -10,6 +10,7 @@ import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import type { articleDocument_article$key } from './__generated__/articleDocument_article.graphql';
 import type { ArticleCategory } from './article-category';
+import { articleDraftOf } from './article-draft';
 import { ArticleEditor, type ArticleTextDraft } from './article-editor';
 import type { ArticlePathOf } from './article-links';
 import type { ArticleListItem } from './article-list-item';
@@ -23,6 +24,7 @@ import { useArticleStatusCommands } from './use-article-status-commands';
 import { useDeleteArticleMutation } from './use-delete-article-mutation';
 import { useRestoreArticleMutation } from './use-restore-article-mutation';
 import type { SceneEditing } from './use-scene-links';
+import { useUpdateArticleMutation } from './use-update-article-mutation';
 
 export type ArticleDocumentProps = {
   article: articleDocument_article$key;
@@ -52,6 +54,7 @@ export function ArticleDocument({
   const showError = useErrorToast();
   const showUndo = useUndoToast();
   const [editing, setEditing] = useState<ArticleTextDraft | null>(null);
+  const updateArticle = useUpdateArticleMutation();
   const deleteArticle = useDeleteArticleMutation();
   const restoreArticle = useRestoreArticleMutation();
   const article = useFragment(
@@ -189,16 +192,23 @@ export function ArticleDocument({
         self={{ kind: LinkKind.Article, id: article.id }}
       >
         <ArticleEditor
-          article={article}
+          articleId={article.id}
+          saved={articleDraftOf(article, articles)}
           initialDraft={editing}
+          label={t`Edit article`}
+          submitLabel={t`Save`}
           scope={scope}
           articles={articles}
           candidates={candidates}
-          onCancel={() => setEditing(null)}
-          onSaved={() => {
+          isCompanion={article.companion != null}
+          chosenEntryId={article.npc?.statblock?.choices.length ? (article.npc.statblock.entryId ?? null) : null}
+          isProcessing={updateArticle.isProcessing}
+          onSave={async (input) => {
+            await updateArticle.execute({ id: article.id, ...input });
             setEditing(null);
             onChanged();
           }}
+          onCancel={() => setEditing(null)}
           onCandidatesChanged={onChanged}
         />
       </LinkScope>

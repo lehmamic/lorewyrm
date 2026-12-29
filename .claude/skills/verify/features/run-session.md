@@ -65,7 +65,8 @@ signin
 click link /^The Dimming Lamps/
 see h1 "The Dimming Lamps"
 click in navigation "Campaign modes" link "Sessions"
-click button "New session"
+click link "New session"
+click in form "New session" button "Create"
 see h2 "Session 1"
 see button /^Status: Scheduled/
 ```
@@ -75,7 +76,8 @@ see button /^Status: Scheduled/
 ```steps gm
 click in navigation "Campaign modes" link "Plan"
 click in navigation "Planning" link "Encounters"
-click button "New encounter"
+click link "New encounter"
+click in form "New encounter" button "Create"
 see h2 "Encounter 1"
 click button "Add opponents and allies"
 click option "Wax Guard"
@@ -399,12 +401,12 @@ answer "The cellar door"
 click in navigation "Campaign modes" link "Sessions"
 click first link /Session 1/
 see h2 "Session 1"
-click in region "Session log" button "Write log"
+click in region "Session log" link "Write log"
 text in form "New game master log" textbox ="Text" "Fog on the pier"
 text in form "New game master log" textbox ="Text" "The cellar door"
 gone in form "New game master log" in textbox ="Text" text /miller lied/
 text in form "New game master log" textbox "Secret part" "The miller lied about the keys."
-click in form "New game master log" button "Save"
+click in form "New game master log" button "Create"
 see in article "Game master log" in region "Secret part" text /miller lied/
 shot log
 graphql { mySessions { title logs { text secret } } }
@@ -422,7 +424,8 @@ graphql { myCampaigns { id name articles { articleId name } } }
 keep gpier myCampaigns "The Dimming Lamps" articles "Fog on the pier" articleId
 graphql { node(id: "<gpier>") { ... on Article { isPlayed } } }
 answer /"isPlayed": true/
-click button "New session"
+click link "New session"
+click in form "New session" button "Create"
 see h2 "Session 2"
 click link "Run session"
 see h2 "No scene yet"
@@ -452,7 +455,8 @@ answer /"isPlayed": false/
 ```steps gm
 click in navigation "Campaign modes" link "Plan"
 click in navigation "Planning" link "Encounters"
-click button "New encounter"
+click link "New encounter"
+click in form "New encounter" button "Create"
 see h2 "Encounter 2"
 click button "Add opponents and allies"
 click option "Wax Guard"
@@ -588,7 +592,8 @@ settle
 - **Loot for each or only for one.** Every guard has gold to roll, one of the three has an amulet.
 
 ```steps gm
-click button "New encounter"
+click link "New encounter"
+click in form "New encounter" button "Create"
 see h2 "Encounter 2"
 click button "Add opponents and allies"
 click option "Wax Guard"

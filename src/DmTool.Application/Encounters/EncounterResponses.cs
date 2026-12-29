@@ -65,12 +65,7 @@ public sealed class EncounterResponses(
                 .. encounter.CombatantsBeside(characters).Select(combatant => combatant.ToResponse(
                     names.Of(encounter.CampaignId, combatant.Source.EntryId, combatant.Name))),
             ],
-            [
-                .. encounter.PartyAmong(characters)
-                    .OrderBy(character => character.Name, StringComparer.OrdinalIgnoreCase)
-                    .ThenBy(character => character.Id.Value)
-                    .Select(character => character.ToEncounterResponse(participants.Contains(character.Id))),
-            ],
+            [.. encounter.PartyAmong(characters).ToEncounterResponses(character => participants.Contains(character.Id))],
             scenes.FirstOrDefault(),
             encounter.SessionId is { } sessionId && sessionsById.GetValueOrDefault(sessionId) is { } session
                 ? new EncounterLinkResponse(session.Id.Value, session.Title)

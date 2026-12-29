@@ -49,18 +49,16 @@ click in complementary "Tool: Details" button ="Close"
 gone complementary "Tool: Details"
 ```
 
-- **Run an action** that asks for a name. The article is stored.
+- **Run an action.** It opens the form of a new article, which is stored on `Create`.
 
 ```steps gm
 press "ControlOrMeta+Shift+p"
 value in dialog "Command bar" combobox ">"
 type "new article"
-see option "New article…"
+see option ="New article"
 press Enter
-see dialog "New article"
-type "The fog bell"
-see option /^New article: .The fog bell/
-press Enter
+fill in form "New article" textbox /^Name/ "The fog bell"
+click in form "New article" button "Create"
 see h2 "The fog bell"
 shot created-by-command
 graphql { myCampaigns { name articles { name status } } }
@@ -94,7 +92,7 @@ console
 
 ## Gotchas
 
-- The bar is a list of what this page allows: `New article…` is there only inside a campaign or world that the person may edit.
+- The bar is a list of what this page allows: `New article` is there only inside a campaign or world that the person may edit.
 - The entries of the compendium are searched from two letters on. Its books are listed from `#` on.
 - What was used last is kept on the device, per person. Actions that ask for a text are not.
 - `="Link copied"` needs the `=`, because the message is also announced to screen readers.

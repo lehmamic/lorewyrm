@@ -863,6 +863,8 @@ export function createFixtureApi({
           [entry.id, ...entry.replacedIds].some((id) => (variables.ids as string[] | undefined)?.includes(id)),
         ),
         readableBooks: [],
+        newEncounterParty: [],
+        statblockTemplate: { __typename: 'StatblockTemplate', name: null, data: '{}' },
         rulePlugin:
           [...campaigns, ...allCharacters]
             .map(({ rulePlugin }) => rulePlugin)

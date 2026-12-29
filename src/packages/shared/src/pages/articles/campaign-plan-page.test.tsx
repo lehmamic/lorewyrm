@@ -410,16 +410,23 @@ describe('CampaignPlanPage', () => {
     const onMutation = vi.fn(() => ({
       createArticle: {
         __typename: 'Payload',
-        article: { __typename: 'Article', id: 'new', name: 'Ambush', category: 'SCENE' },
+        article: { __typename: 'Article', id: 'ambush', name: 'Ambush', category: 'SCENE' },
         errors: null,
       },
     }));
     const { router } = renderPlan('/act-one', onMutation);
 
     await userEvent.click(await screen.findByRole('button', { name: 'New scene' }));
-    await userEvent.type(screen.getByRole('textbox', { name: /Name/ }), 'Ambush{Enter}');
+    const form = await screen.findByRole('form', { name: 'New scene' });
+    expect(router.state.location).toMatchObject({
+      pathname: '/campaigns/campaign-1/plan/new',
+      search: '?forParent=act-one&category=SCENE',
+    });
+    expect(onMutation).not.toHaveBeenCalled();
+    await userEvent.type(within(form).getByRole('textbox', { name: /^Name/ }), 'Ambush');
+    await userEvent.click(within(form).getByRole('button', { name: 'Create' }));
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/plan/new'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/plan/ambush'));
     expect(onMutation).toHaveBeenCalledWith(
       'useCreateArticleMutation',
       expect.objectContaining({ name: 'Ambush', category: 'SCENE', parentId: 'act-one' }),

@@ -150,7 +150,7 @@ public sealed class ReplacedEntryResolvingTests
         var character = Finished(Marsh);
         var saved = character.Version;
 
-        var (loaded, _) = await _context.CharacterLoader(_engine).LoadAsync(character.Id, _context.Policy, Token);
+        var (loaded, _) = await _context.CharacterLoader(_engine).LoadForReadAsync(character.Id, _context.Policy, Token);
 
         Assert.Contains(Fen, loaded.State, StringComparison.Ordinal);
         Assert.DoesNotContain(Marsh, loaded.State, StringComparison.Ordinal);
@@ -203,7 +203,7 @@ public sealed class ReplacedEntryResolvingTests
         _context.Has(Plugin("1.2.0", pack: PackWith("dnd-2024:item:third-lamp", "dnd-2024:item:second-lamp")));
         var character = Finished("dnd-2024:item:first-lamp");
 
-        var (loaded, _) = await _context.CharacterLoader(_engine).LoadAsync(character.Id, _context.Policy, Token);
+        var (loaded, _) = await _context.CharacterLoader(_engine).LoadForReadAsync(character.Id, _context.Policy, Token);
 
         Assert.Contains("dnd-2024:item:third-lamp", loaded.State, StringComparison.Ordinal);
     }
@@ -217,7 +217,7 @@ public sealed class ReplacedEntryResolvingTests
             Install("1.0.2", pack: PackWith("dnd-2024:item:third-lamp", "dnd-2024:item:second-lamp")), Token);
         var character = Finished("dnd-2024:item:first-lamp");
 
-        var (loaded, _) = await _context.CharacterLoader(_engine).LoadAsync(character.Id, _context.Policy, Token);
+        var (loaded, _) = await _context.CharacterLoader(_engine).LoadForReadAsync(character.Id, _context.Policy, Token);
 
         Assert.Equal(["1.0.2"], (await _context.RulePlugins.ListAsync(Token)).Select(plugin => plugin.Manifest.Version.Value));
         Assert.Contains("dnd-2024:item:third-lamp", loaded.State, StringComparison.Ordinal);

@@ -808,7 +808,7 @@ type Campaign implements Node {
   bookConflicts(locale: String! = "en"): [BookConflict!]! @cost(weight: "10")
   "Whether the server has any licensed book for the rule system of the campaign."
   hasImportedBooks: Boolean! @cost(weight: "10")
-  "The characters the viewer may see: their own, or all of them for a game master."
+  "The characters the viewer may see, their own first. A player sees the finished characters of the other players too, a game master all of them."
   characters: [Character!]! @cost(weight: "10")
   "The encounters of the campaign. Empty for players."
   encounters: [Encounter!]! @cost(weight: "10")
@@ -826,7 +826,7 @@ type Campaign implements Node {
   rulePluginNeedsClientUpdate: Boolean! @cost(weight: "10")
   pendingRuleSystemUpgrade: RuleSystemUpgrade @cost(weight: "10")
   sessions: [Session!]! @cost(weight: "10")
-  "The next dates of the rhythm on days without a session. Empty when the group plays by arrangement."
+  "The next dates of the rhythm in periods that hold no session and no open date poll. The period follows the rhythm: the week, two weeks or the month. Empty when the group plays by arrangement."
   freeSessionDates(after: LocalDateTime!, first: Int! = 10): [LocalDateTime!]!
     @cost(weight: "10")
   "The played sessions with the log entries the viewer may read, newest first."
@@ -1065,7 +1065,7 @@ type Character implements Node {
   viewerCanEdit: Boolean!
   viewerIsOwner: Boolean!
   viewerCanChangeOwner: Boolean!
-  "JSON, CharacterPlay of the plugin API: hit points, used resources, inventory and notes."
+  "JSON, CharacterPlay of the plugin API: hit points, used resources, inventory and notes. Only the owner and the game masters get the notes."
   play: String
   calculation: CharacterCalculation
   "The article of the NPC this character belongs to."

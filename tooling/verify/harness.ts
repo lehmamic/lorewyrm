@@ -90,6 +90,7 @@ async function drive(request: DriveRequest) {
       await surface.setOffline(false);
     }
     lastFeatures.set(surface, request.feature);
+    await surface.beforeDrive?.();
   }
   const memory = memories.get(request.feature) ?? { kept: new Map() };
   memories.set(request.feature, memory);

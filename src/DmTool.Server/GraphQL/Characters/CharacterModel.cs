@@ -31,7 +31,7 @@ public sealed record CharacterModel(
     bool ViewerCanEdit,
     bool ViewerIsOwner,
     bool ViewerCanChangeOwner,
-    [property: GraphQLDescription("JSON, CharacterPlay of the plugin API: hit points, used resources, inventory and notes.")]
+    [property: GraphQLDescription("JSON, CharacterPlay of the plugin API: hit points, used resources, inventory and notes. Only the owner and the game masters get the notes.")]
     string? Play,
     CharacterCalculationModel? Calculation,
     [property: ID("Article")]

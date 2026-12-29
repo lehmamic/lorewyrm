@@ -47,7 +47,7 @@ public sealed class CharacterAdditionEditor(
         Action<Character, CompendiumEntryId, Instant> change,
         CancellationToken cancellationToken)
     {
-        var (character, campaign) = await loader.LoadAsync(id, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadForEditAsync(id, policy, cancellationToken);
         access.EnsureCanChangeAdditions(character, campaign, policy);
 
         var ruleSet = await rules.ResolveAsync(character, campaign, cancellationToken);

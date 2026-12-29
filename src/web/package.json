@@ -7,7 +7,7 @@
     "dev": "relay-compiler --project shared --project web && vite",
     "build": "relay-compiler --project shared --project web && vite build",
     "preview": "vite preview",
-    "typecheck": "relay-compiler --project shared --project web && node ../../node_modules/typescript-7/bin/tsc -p .",
+    "typecheck": "relay-compiler --project shared --project web && node ../../node_modules/typescript-7/bin/tsc -p . && node ../../node_modules/typescript-7/bin/tsc -p service-worker",
     "test": "relay-compiler --project shared --project web && vitest run"
   },
   "dependencies": {

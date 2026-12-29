@@ -91,8 +91,30 @@ public sealed class NpcCompanionTests
         Assert.Equal((0, 1), await CountAsync());
 
         _context.SignedIn = _otherPlayer;
+        Assert.False((await CompanionAsync())!.ViewerCanEdit);
+        Assert.Equal((0, 1), await CountAsync());
+    }
+
+    [Fact]
+    public async Task ACompanionWithoutAPlayerStaysAnNpcForThePlayers()
+    {
+        await AddAsync();
+        Publish();
+        _context.SignedIn = _player;
+
         Assert.Null(await CompanionAsync());
         Assert.Equal((1, 0), await CountAsync());
+    }
+
+    [Fact]
+    public async Task OnlyThePlayerAndTheGameMasterSeeTheRequestForTheReturn()
+    {
+        await AddAsync(_player);
+        await ReturnAsync();
+
+        _context.SignedIn = _otherPlayer;
+
+        Assert.Null((await GetAsync()).NpcReturnRequestedAt);
     }
 
     [Fact]
@@ -132,8 +154,8 @@ public sealed class NpcCompanionTests
         await Assert.ThrowsAsync<AccessDeniedException>(ReturnAsync);
         await Assert.ThrowsAsync<AccessDeniedException>(WithdrawAsync);
         _context.SignedIn = _otherPlayer;
-        await Assert.ThrowsAsync<ResourceNotFoundException>(ReturnAsync);
-        await Assert.ThrowsAsync<ResourceNotFoundException>(() => AnswerAsync(agrees: true));
+        await Assert.ThrowsAsync<AccessDeniedException>(ReturnAsync);
+        await Assert.ThrowsAsync<AccessDeniedException>(() => AnswerAsync(agrees: true));
     }
 
     [Fact]

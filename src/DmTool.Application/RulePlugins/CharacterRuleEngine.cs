@@ -66,6 +66,6 @@ public sealed class CharacterRuleEngine(
                 found => found.Requested,
                 found => (found.Reading.ToRuleEntry(), found.Reading.Id, found.Reading.PackId),
                 StringComparer.Ordinal),
-            [.. existing[true].Select(found => found.Requested)]);
+            existing[true].ToDictionary(found => found.Requested, found => found.Reading, StringComparer.Ordinal));
     }
 }

@@ -17,7 +17,7 @@ public sealed class GetCharacterWorkflowQueryHandler(
     public async ValueTask<CharacterWorkflowResponse> Handle(
         GetCharacterWorkflowQuery query, CancellationToken cancellationToken)
     {
-        var (character, campaign) = await loader.LoadAsync(query.CharacterId, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadForEditAsync(query.CharacterId, policy, cancellationToken);
         var draft = character.RequireDraft();
         var context = await CharacterWorkflowContext.OpenAsync(
             character, campaign, rules, options, engine, query.Locale, cancellationToken);

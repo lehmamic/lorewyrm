@@ -90,7 +90,7 @@ export function CharacterMenu({
   const ownerId = character.owner?.userId ?? null;
   const isFinished = status !== CharacterStatus.Draft;
 
-  if (!viewerCanEdit && !isFinished) {
+  if (!viewerCanEdit) {
     return null;
   }
 
@@ -106,7 +106,7 @@ export function CharacterMenu({
           />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {isFinished && viewerCanEdit && (
+          {isFinished && (
             <DropdownMenuSub>
               <DropdownMenuSubTrigger icon={<CircleDot aria-hidden />}>{t`Status`}</DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
@@ -123,17 +123,15 @@ export function CharacterMenu({
               </DropdownMenuSubContent>
             </DropdownMenuSub>
           )}
-          {viewerCanEdit && (
-            <DropdownMenuItem icon={<Image aria-hidden />} onSelect={() => openDialog(CharacterDialog.Images)}>
-              {t`Name, avatar and cover…`}
-            </DropdownMenuItem>
-          )}
-          {viewerCanEdit && character.viewerCanChangeOwner && (
+          <DropdownMenuItem icon={<Image aria-hidden />} onSelect={() => openDialog(CharacterDialog.Images)}>
+            {t`Name, avatar and cover…`}
+          </DropdownMenuItem>
+          {character.viewerCanChangeOwner && (
             <DropdownMenuItem icon={<UserRoundCog aria-hidden />} onSelect={() => openDialog(CharacterDialog.Owner)}>
               {t`Change player…`}
             </DropdownMenuItem>
           )}
-          {isFinished && viewerCanEdit && campaign && !character.npcArticleId && (
+          {isFinished && campaign && !character.npcArticleId && (
             <DropdownMenuItem icon={<Copy aria-hidden />} onSelect={() => openDialog(CharacterDialog.Transfer)}>
               {t`Copy to another campaign…`}
             </DropdownMenuItem>
@@ -158,7 +156,7 @@ export function CharacterMenu({
               </Link>
             </DropdownMenuItem>
           )}
-          {viewerCanEdit && campaign && ownerId && !character.isCompanion && (
+          {campaign && ownerId && !character.isCompanion && (
             <DropdownMenuItem
               icon={<DoorOpen aria-hidden />}
               onSelect={() => void actions.leave(id, name, campaign, viewerIsOwner)}
@@ -166,9 +164,9 @@ export function CharacterMenu({
               {t`Take out of the campaign`}
             </DropdownMenuItem>
           )}
-          {isFinished && viewerCanEdit && <DropdownMenuSeparator />}
           {isFinished && (
             <>
+              <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <Link to={characterPrintPath(campaignId, id)}>
                   <Printer aria-hidden />
@@ -183,18 +181,10 @@ export function CharacterMenu({
               </DropdownMenuItem>
             </>
           )}
-          {viewerCanEdit && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                icon={<Trash2 aria-hidden />}
-                destructive
-                onSelect={() => void actions.remove(id, name)}
-              >
-                {t`Delete`}
-              </DropdownMenuItem>
-            </>
-          )}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem icon={<Trash2 aria-hidden />} destructive onSelect={() => void actions.remove(id, name)}>
+            {t`Delete`}
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       {!onOpenDialog && (

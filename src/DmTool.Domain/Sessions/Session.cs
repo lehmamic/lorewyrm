@@ -81,6 +81,11 @@ public sealed class Session : Entity<SessionId>, IReferencesEntries
 
     public bool IsDeleted => DeletedAt is not null;
 
+    public IEnumerable<LocalDate> OccupiedDays =>
+        Status == SessionStatus.DatePoll ? LiveProposals.Select(proposal => proposal.Date.Date)
+        : Date is { } date ? [date.Date]
+        : [];
+
     public bool CanReopenPoll => Status is SessionStatus.Draft or SessionStatus.Scheduled && LiveProposals.Any();
 
     public static Session Create(CampaignId campaignId, string title, LocalDateTime? date, Instant now) =>

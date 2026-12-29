@@ -44,11 +44,11 @@ public sealed class SessionTools(IMediator mediator)
             new GetSessionQuery(SessionId.From(sessionId)), cancellationToken));
 
     [McpServerTool(Name = "list_free_session_dates", ReadOnly = true)]
-    [Description("Returns the next dates of the rhythm of the campaign that no session has taken yet. Empty when the campaign has no fixed rhythm.")]
+    [Description("Returns the next dates of the rhythm of the campaign in periods that hold no session and no open date poll. The period follows the rhythm: the week, two weeks or the month. Empty when the campaign has no fixed rhythm.")]
     public async Task<IReadOnlyList<LocalDateTime>> ListFreeSessionDates(
         [Description("The id of the campaign (a UUID).")] Guid campaignId,
         [Description("Only dates after this one, usually now, " + McpDates.Hint + ".")] string after,
-        [Description("How many dates to return.")] int count = 6,
+        [Description("How many dates to return.")] int count = 4,
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
             new ListFreeSessionDatesQuery(CampaignId.From(campaignId), McpDates.Parse(after), count), cancellationToken));

@@ -20,7 +20,7 @@ public sealed class RestoreCharacterCommandHandler(
     public async ValueTask<CharacterResponse> Handle(RestoreCharacterCommand command, CancellationToken cancellationToken)
     {
         var character = await characters.LoadAsync(command.CharacterId, cancellationToken);
-        await access.AuthorizeAsync(character, policy, cancellationToken);
+        await access.AuthorizeEditAsync(character, policy, cancellationToken);
 
         await EnsureIsStillTheNpcAsync(character, cancellationToken);
         character.Restore(clock.GetCurrentInstant());

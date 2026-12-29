@@ -4,12 +4,14 @@ import { useLingui } from '@lingui/react/macro';
 import { DicePool } from '@lorewyrm/design-system';
 import { sum } from '@lorewyrm/plugin-api';
 
+import { useCanRoll } from '../../rolls/can-roll-context';
 import { boundNumber } from '../bind-value';
 import { useRollPool } from '../use-roll-pool';
 import type { WidgetProps } from './widget-props';
 
 export function PoolWidget({ field, label, source, pluginId, character }: WidgetProps) {
   const { t } = useLingui();
+  const canRoll = useCanRoll();
   const { result, isRolling, roll } = useRollPool(pluginId, character);
   const action = field.action;
 
@@ -30,7 +32,7 @@ export function PoolWidget({ field, label, source, pluginId, character }: Widget
       countLabel={t`${plural(count, { one: '# die', other: '# dice' })}`}
       rollLabel={t`Roll`}
       isRolling={isRolling}
-      onRoll={() => void roll(action)}
+      onRoll={canRoll ? () => void roll(action) : undefined}
       dice={result?.dice.map((die) => ({ value: die.value, isHit: hitOn !== undefined && die.value >= hitOn }))}
       resultLabel={result ? t`${plural(hits, { one: '# hit', other: '# hits' })}` : undefined}
     />

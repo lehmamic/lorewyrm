@@ -55,6 +55,17 @@ public sealed class CharacterPlayValuesTests
     }
 
     [Fact]
+    public async Task AnItemOfABookTheReaderMayNotReadKeepsItsName()
+    {
+        var character = _fixture.Finished();
+        character.ChangePlay($$"""{"inventory": {"ledger": {"entry": "{{Ledger}}", "quantity": 1} } }""", WorldFactory.CreatedAt);
+
+        var item = Assert.Single((await _fixture.GetAsync(character)).Items);
+
+        Assert.Equal((Ledger, "Ledger"), (item.EntryId, item.Name));
+    }
+
+    [Fact]
     public async Task ValuesConditionsAndNotesChangeTogether()
     {
         var character = _fixture.Finished();

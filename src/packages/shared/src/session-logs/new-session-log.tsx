@@ -5,10 +5,10 @@ import { graphql } from 'react-relay';
 import { Alert, Button, Card, Spinner, Tone } from '@lorewyrm/design-system';
 
 import { useOpenCreatedEntry } from '../new-entry/new-entry-form';
-import { usePlayedFilter } from '../played/use-played-filter';
 import { QueryBoundary } from '../relay/query-boundary';
 import { useFreshQuery } from '../relay/use-fresh-query';
 import { sessionLogPath } from '../routing/app-path';
+import { useSessionsSearch } from '../sessions/use-sessions-view';
 import type { newSessionLogQuery } from './__generated__/newSessionLogQuery.graphql';
 import { createSessionLogDraft } from './session-log-draft';
 import { SessionLogEditor } from './session-log-editor';
@@ -34,7 +34,7 @@ function DraftedSessionLog({
 }: NewSessionLogProps & { request: string }) {
   const { t } = useLingui();
   const openCreated = useOpenCreatedEntry();
-  const { search } = usePlayedFilter();
+  const search = useSessionsSearch();
   const { execute, isProcessing } = useAddSessionLogMutation(sessionId);
   const { node } = useFreshQuery<newSessionLogQuery>(
     graphql`

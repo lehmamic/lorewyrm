@@ -430,7 +430,7 @@ describe('The attacks of a character', () => {
 
   it('rolls with every die and replaces the result with the next roll, without asking the server', async () => {
     randomDice(14, 6);
-    const { user, calls } = setUp({ character: { ...calculated(armed, [clicked, lowered]), viewerCanEdit: false } });
+    const { user, calls } = setUp({ character: calculated(armed, [clicked, lowered]) });
     await attack('Hammer');
 
     await user.click(screen.getByRole('button', { name: 'Roll Hammer, Attack: 1d20+5' }));

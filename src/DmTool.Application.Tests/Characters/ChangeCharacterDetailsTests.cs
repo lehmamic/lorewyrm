@@ -270,12 +270,12 @@ public sealed class ChangeCharacterDetailsTests
     {
         var character = Finished();
 
-        foreach (var stranger in (UserId[])[_otherPlayer, UserId.New()])
-        {
-            _context.SignedIn = stranger;
-            await Assert.ThrowsAsync<ResourceNotFoundException>(
-                () => ChangeAsync(character, new DetailChange("eyes", "Green")));
-        }
+        _context.SignedIn = _otherPlayer;
+        await Assert.ThrowsAsync<AccessDeniedException>(
+            () => ChangeAsync(character, new DetailChange("eyes", "Green")));
+        _context.SignedIn = UserId.New();
+        await Assert.ThrowsAsync<ResourceNotFoundException>(
+            () => ChangeAsync(character, new DetailChange("eyes", "Green")));
 
         AssertNothingStored(character);
         _context.SignedIn = _gameMaster;

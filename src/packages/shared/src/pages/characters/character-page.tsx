@@ -149,17 +149,18 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
   const isHeld = Boolean(character.migrationHold);
   const canStart = character.viewerCanEdit && !isDraft && !isFormer && !character.draft && !isHeld && isSameSystem;
   const workflowPath = characterWorkflowPath(campaignId, character.id);
+  const canPrint = character.viewerCanEdit && !isDraft && isSameSystem;
 
   usePrintCommand({
     id: 'character.print.sheet',
     title: t`Print character sheet`,
-    path: isDraft || !isSameSystem ? null : characterPrintPath(campaignId, character.id),
+    path: canPrint ? characterPrintPath(campaignId, character.id) : null,
     section: AppCommandSection.Character,
   });
   usePrintCommand({
     id: 'character.print.spells',
     title: t`Print spell cards`,
-    path: isDraft || !isSameSystem ? null : characterSpellsPrintPath(campaignId, character.id),
+    path: canPrint ? characterSpellsPrintPath(campaignId, character.id) : null,
     section: AppCommandSection.Character,
   });
 
@@ -240,7 +241,7 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
         <RuleSystemChanged />
       ) : (
         <>
-          <MigrationHoldAlert hold={character.migrationHold} />
+          {character.viewerCanEdit && <MigrationHoldAlert hold={character.migrationHold} />}
           <CharacterUpgradeAlert character={character} />
           <NpcReturnAlert character={character} actions={actions} onGone={onGone} />
           {character.draft && !isFormer && (

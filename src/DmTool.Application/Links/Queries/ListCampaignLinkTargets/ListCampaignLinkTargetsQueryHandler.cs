@@ -46,7 +46,7 @@ public sealed class ListCampaignLinkTargetsQueryHandler(
         [
             .. found.Select(article => article.ToLinkTarget(reader)),
             .. (await characters.ListByCampaignAsync(campaign.Id, cancellationToken))
-                .Where(character => character.Name is not null && characterAccess.CanAccess(character, campaign, policy))
+                .Where(character => character.Name is not null && characterAccess.CanRead(character, campaign, policy))
                 .Select(character => character.ToLinkTarget()),
             .. seesSecrets
                 ? (await statblocks.ListByCampaignAsync(campaign.Id, cancellationToken))

@@ -1,12 +1,16 @@
 import '@lorewyrm/design-system/tokens.css';
 
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { isServiceWorkerOn } from '../service-worker/switch';
+import { AppInstallation } from './service-worker/app-installation';
+import { AppUpdates } from './service-worker/app-updates';
+import { keepWindowColor } from './service-worker/keep-window-color';
 
-import { App } from './app';
+// Small on purpose: a version that crashes while it loads can still be replaced
+const updates = new AppUpdates(window, isServiceWorkerOn && import.meta.env.PROD);
+const installation = new AppInstallation(window);
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+void updates.start();
+installation.start();
+keepWindowColor(document);
+
+void import('./start-app').then(({ startApp }) => startApp({ updates, installation }));

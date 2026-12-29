@@ -76,9 +76,9 @@ public sealed class CharacterDetailsApiTests : IAsyncLifetime
         var id = await FinishedAsync(player, campaign);
         var before = await StateAsync(player, id);
 
-        foreach (var other in (HttpClient[])[otherPlayer, otherGameMaster])
+        foreach (var (other, code) in ((HttpClient, string)[])[(otherPlayer, "FORBIDDEN"), (otherGameMaster, "NOT_FOUND")])
         {
-            Assert.Equal("NOT_FOUND", await ErrorCodeOfChangeAsync(other, id, Change("eyes", "Red")));
+            Assert.Equal(code, await ErrorCodeOfChangeAsync(other, id, Change("eyes", "Red")));
         }
 
         Assert.Equal(before, await StateAsync(player, id));

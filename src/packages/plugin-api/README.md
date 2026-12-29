@@ -366,7 +366,7 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
   listed under Other.
 - Without `properties`, the notes of the rolls are shown. `entry` opens the details of an entry.
 - The stats are stored once for all languages, so every text has all of them, and is not localized with `host.localize`.
-- Game masters also see stored stats and rolls. Do not copy the description of an entry into them. Name the `entry` instead.
+- Game masters and the other players of the campaign also see stored stats and rolls. Do not copy the description of an entry into them. Name the `entry` instead.
 - Keep the texts short: one or two sentences. They are stored with every character and read by agents. A label and `properties` have at most
   300 characters, a `description` 1000, and a character at most 100 actions.
 - The app may roll `dice` of a described roll itself. So `dice` is exactly what is rolled: with advantage or disadvantage it keeps a die with

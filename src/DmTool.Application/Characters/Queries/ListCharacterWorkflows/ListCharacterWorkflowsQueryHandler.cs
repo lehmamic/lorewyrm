@@ -11,7 +11,7 @@ public sealed class ListCharacterWorkflowsQueryHandler(
     public async ValueTask<CharacterWorkflowsResponse> Handle(
         ListCharacterWorkflowsQuery query, CancellationToken cancellationToken)
     {
-        var (character, campaign) = await loader.LoadAsync(query.CharacterId, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadForEditAsync(query.CharacterId, policy, cancellationToken);
         var plugin = (await rules.ResolveAsync(character, campaign, cancellationToken)).RequirePlugin();
         var all = PluginWorkflow.AllOf(plugin.Pack);
         var finished = character.State is { } state

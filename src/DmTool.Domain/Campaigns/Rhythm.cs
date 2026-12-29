@@ -8,6 +8,13 @@ public sealed class Rhythm
 
     private const int DaysPerWeek = 7;
 
+    private static readonly IReadOnlyList<MonthWeek[]> EveryTwoWeeks =
+    [
+        [MonthWeek.First, MonthWeek.Third],
+        [MonthWeek.Second, MonthWeek.Fourth],
+        [MonthWeek.Second, MonthWeek.Last],
+    ];
+
     private Rhythm(RhythmKind kind, IReadOnlyList<RhythmSlot> slots)
     {
         Kind = kind;
@@ -75,9 +82,11 @@ public sealed class Rhythm
             return dates;
         }
 
+        var blocked = taken.Select(PeriodOf).Distinct().ToList();
+
         for (var day = after.Date; dates.Count < count; day = day.PlusDays(1))
         {
-            if (!taken.Contains(day))
+            if (!blocked.Exists(period => period.Contains(day)))
             {
                 dates.AddRange(Slots
                     .Where(slot => FallsOn(slot, day))
@@ -95,6 +104,32 @@ public sealed class Rhythm
         }
 
         return dates;
+    }
+
+    private DateInterval PeriodOf(LocalDate date)
+    {
+        var weeks = Slots.SelectMany(slot => slot.Weeks).Distinct().Order().ToList();
+
+        return weeks.Count switch
+        {
+            1 => new DateInterval(
+                new LocalDate(date.Year, date.Month, 1),
+                new LocalDate(date.Year, date.Month, date.Calendar.GetDaysInMonth(date.Year, date.Month))),
+            2 when EveryTwoWeeks.Any(pair => pair.SequenceEqual(weeks)) =>
+                new DateInterval(Shift(date, -DaysPerWeek), Shift(date, DaysPerWeek - 1)),
+            _ => new DateInterval(
+                Shift(date, IsoDayOfWeek.Monday - date.DayOfWeek), Shift(date, IsoDayOfWeek.Sunday - date.DayOfWeek)),
+        };
+    }
+
+    private static LocalDate Shift(LocalDate date, int days)
+    {
+        if (days > 0)
+        {
+            return date > LocalDate.MaxIsoValue.PlusDays(-days) ? LocalDate.MaxIsoValue : date.PlusDays(days);
+        }
+
+        return date < LocalDate.MinIsoValue.PlusDays(-days) ? LocalDate.MinIsoValue : date.PlusDays(days);
     }
 
     private static MonthWeek? WeekOfMonth(LocalDate day) =>

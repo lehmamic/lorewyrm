@@ -9,7 +9,7 @@ public sealed class GetCharacterKeptChoicesQueryHandler(
 {
     public async ValueTask<string?> Handle(GetCharacterKeptChoicesQuery query, CancellationToken cancellationToken)
     {
-        var (character, campaign) = await loader.LoadAsync(query.CharacterId, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadForReadAsync(query.CharacterId, policy, cancellationToken);
 
         return character.State is { } finished
                && (await rules.ResolveAsync(character, campaign, cancellationToken)).Plugin is { } plugin

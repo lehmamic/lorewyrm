@@ -21,7 +21,7 @@ public sealed class ReturnCharacterToNpcCommandHandler(
     public async ValueTask<CharacterResponse> Handle(ReturnCharacterToNpcCommand command, CancellationToken cancellationToken)
     {
         var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
-        var campaign = await access.AuthorizeAsync(character, policy, cancellationToken)
+        var campaign = await access.AuthorizeEditAsync(character, policy, cancellationToken)
                        ?? throw new InvalidInputException("The character does not play in a campaign.");
         policy.EnsureCan(campaign.Members, CampaignPermission.EditContent);
 

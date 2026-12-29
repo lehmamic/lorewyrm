@@ -21,4 +21,5 @@ no markup, styles or images.
 - An unknown widget or a missing value shows nothing instead of breaking the sheet.
 - A theme sets only accent colors and a heading font, so systems look less distinct than with styles of their own.
 - The import refuses a theme below WCAG AA contrast.
-- The state of a character is opaque JSON for the app. Only the plugin knows whether it is valid.
+- The state of a character is opaque JSON for the app. Only the plugin knows whether it is valid. The app cannot hide a part of it from
+  the players who may read the character, so private texts belong into the notes of the play values, which the server leaves out.

@@ -42,7 +42,7 @@ public sealed class ChangeCharacterDetailsCommandHandler(
     private async Task<CharacterResponse> ChangeAsync(
         ChangeCharacterDetailsCommand command, CancellationToken cancellationToken)
     {
-        var (character, campaign) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadForEditAsync(command.CharacterId, policy, cancellationToken);
         character.EnsureChoicesCanChange();
         RequireChangesOfDifferentFields(command.Changes);
 

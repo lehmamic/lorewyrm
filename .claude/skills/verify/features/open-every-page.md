@@ -83,6 +83,8 @@ page /campaigns/<every>
 shot overview
 page /campaigns/<every>/sessions
 page /campaigns/<every>/sessions/<every-session>
+page /campaigns/<every>/sessions?view=calendar
+page /campaigns/<every>/sessions/<every-session>?view=calendar
 page /campaigns/<every>/sessions/new
 page /campaigns/<every>/sessions/<every-session>/logs/new
 page /campaigns/<every>/sessions/<every-session>/run
@@ -121,6 +123,7 @@ page /settings/profile
 page /settings/appearance
 page /settings/notifications
 page /settings/account
+page /settings/app
 ```
 
 - **The compendium,** with the free rules that a player reads.

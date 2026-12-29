@@ -27,7 +27,7 @@ public sealed class ListCampaignNpcsQueryHandler(
         var seesOnlyPublished = !policy.Can(campaign.Members, CampaignPermission.ViewSecrets);
         var scope = ArticleScope.OfCampaign(campaign.WorldId, campaign.Id);
         var companions = (await characters.ListByCampaignAsync(campaign.Id, cancellationToken))
-            .Where(character => character.IsCompanion && access.CanAccess(character, campaign, policy))
+            .Where(character => character.IsCompanion && access.CanRead(character, campaign, policy))
             .Select(character => character.CompanionArticleId)
             .ToHashSet();
         var reader = await readers.GetAsync(cancellationToken);

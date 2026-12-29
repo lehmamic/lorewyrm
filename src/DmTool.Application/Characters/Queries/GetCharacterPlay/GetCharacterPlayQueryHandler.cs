@@ -11,6 +11,7 @@ namespace DmTool.Application.Characters.Queries.GetCharacterPlay;
 public sealed class GetCharacterPlayQueryHandler(
     ICharacterRepository characters,
     CharacterLoader loader,
+    CharacterAccess characterAccess,
     CharacterRules rules,
     CharacterOptions options,
     EntryReplacementCatalog replacements,
@@ -24,18 +25,20 @@ public sealed class GetCharacterPlayQueryHandler(
     {
         var changer = new CharacterPlayChanger(
             characters, loader, rules, options, replacements, calculator, policy, clock);
-        var context = await changer.OpenAsync(query.CharacterId, cancellationToken);
+        var (character, campaign) = await loader.LoadForReadAsync(query.CharacterId, policy, cancellationToken);
+        var context = await changer.OpenAsync(character, campaign, cancellationToken);
+        var canReadNotes = characterAccess.CanEdit(character, campaign, policy);
         var reader = engine.Reader(context, query.Locale, cancellationToken);
-        var calculation = context.Character.Calculation;
+        var calculation = character.Calculation;
 
         return new CharacterPlayResponse(
-            context.Character.Id.Value,
+            character.Id.Value,
             await reader.ItemsAsync(),
             reader.Resources(),
             reader.Values(),
             await reader.ConditionsAsync(),
-            reader.Notes(),
-            reader.NoteGroups(),
+            canReadNotes ? reader.Notes() : null,
+            canReadNotes ? reader.NoteGroups() : null,
             reader.Calculated(),
             reader.Attacks(calculation),
             await changer.IsFrozenAsync(context, cancellationToken),

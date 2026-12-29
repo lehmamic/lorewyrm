@@ -95,7 +95,8 @@ internal sealed class CharacterPlayToolsFixture
 
     public async Task<CharacterPlayResponse> GetAsync(Character character) =>
         await new GetCharacterPlayQueryHandler(
-                Context.Characters, Context.CharacterLoader(_engine), Context.CharacterRules, Context.CharacterOptions,
+                Context.Characters, Context.CharacterLoader(_engine), Context.CharacterAccess, Context.CharacterRules,
+                Context.CharacterOptions,
                 Context.EntryReplacementCatalog, Context.CharacterCalculator(_engine),
                 Context.CharacterRuleEngine(_engine), Context.Policy, Context.Clock)
             .Handle(new GetCharacterPlayQuery(character.Id), Token);

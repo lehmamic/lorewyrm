@@ -20,7 +20,7 @@ public sealed class SaveCharacterDraftCommandHandler(
 {
     public async ValueTask<CharacterResponse> Handle(SaveCharacterDraftCommand command, CancellationToken cancellationToken)
     {
-        var (character, campaign) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadForEditAsync(command.CharacterId, policy, cancellationToken);
         character.StateVersion.EnsureIsStill(command.StateVersion);
         character.RequireDraft();
 

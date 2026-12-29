@@ -16,13 +16,21 @@ public sealed class CharacterLoader(
 {
     private const int MaxAttempts = 3;
 
-    public async Task<(Character Character, Campaign? Campaign)> LoadAsync(
-        CharacterId id, IAuthorizationPolicy policy, CancellationToken cancellationToken)
+    public Task<(Character Character, Campaign? Campaign)> LoadForReadAsync(
+        CharacterId id, IAuthorizationPolicy policy, CancellationToken cancellationToken) =>
+        LoadAsync(id, character => access.AuthorizeReadAsync(character, policy, cancellationToken), cancellationToken);
+
+    public Task<(Character Character, Campaign? Campaign)> LoadForEditAsync(
+        CharacterId id, IAuthorizationPolicy policy, CancellationToken cancellationToken) =>
+        LoadAsync(id, character => access.AuthorizeEditAsync(character, policy, cancellationToken), cancellationToken);
+
+    private async Task<(Character Character, Campaign? Campaign)> LoadAsync(
+        CharacterId id, Func<Character, Task<Campaign?>> authorizeAsync, CancellationToken cancellationToken)
     {
         for (var attempt = 0; ; attempt++)
         {
             var character = await characters.LoadLiveAsync(id, cancellationToken);
-            var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
+            var campaign = await authorizeAsync(character);
             var plugin = (await rules.ResolveAsync(character, campaign, cancellationToken)).Plugin;
             (await replacements.LoadAsync(character.RuleSystemId, plugin, cancellationToken)).ApplyTo(character);
             if (attempt == MaxAttempts)

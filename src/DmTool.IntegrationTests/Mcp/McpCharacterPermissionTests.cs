@@ -38,32 +38,48 @@ public sealed class McpCharacterPermissionTests(SharedApi factory) : IAsyncLifet
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task AStrangerAndAnotherPlayerAreRefusedByEveryTool(bool isMember)
+    public async Task AStrangerIsRefusedByEveryToolAndAnotherPlayerOnlyReadsTheFinishedCharacter(bool isMember)
     {
         var client = isMember ? _other : _stranger;
         (string Tool, object Arguments)[] calls =
         [
             ("list_character_workflows", new { characterId = _finished }),
             ("start_character_workflow", new { characterId = _finished, workflowId = "level-up" }),
-            ("get_character_workflow_step", new { characterId = _unfinished }),
-            ("change_character_workflow_step", new { characterId = _unfinished, stepId = "app.name", name = "Taken" }),
-            ("complete_character_workflow", new { characterId = _unfinished }),
+            ("get_character_workflow_step", new { characterId = _finished }),
             ("discard_character_workflow", new { characterId = _finished }),
-            ("get_character_play", new { characterId = _finished }),
             ("add_character_item", new { characterId = _finished, name = "Stolen" }),
             ("change_character_item", new { characterId = _finished, itemId = "x", quantity = 2 }),
             ("remove_character_item", new { characterId = _finished, itemId = "x" }),
             ("change_character_play", new { characterId = _finished, notes = "Taken" }),
         ];
+        (string Tool, object Arguments)[] hidden =
+        [
+            ("get_character", new { characterId = _unfinished }),
+            ("get_character_play", new { characterId = _unfinished }),
+            ("get_character_workflow_step", new { characterId = _unfinished }),
+            ("change_character_workflow_step", new { characterId = _unfinished, stepId = "app.name", name = "Taken" }),
+            ("complete_character_workflow", new { characterId = _unfinished }),
+        ];
 
         foreach (var (tool, arguments) in calls)
         {
             var refused = await client.RefusedAsync(tool, arguments);
-            Assert.True(refused.Contains("Not found:", StringComparison.Ordinal), refused);
+            Assert.True(refused.Contains(isMember ? "Not allowed:" : "Not found:", StringComparison.Ordinal), $"{tool}: {refused}");
         }
 
-        if (!isMember)
+        foreach (var (tool, arguments) in hidden)
         {
+            var refused = await client.RefusedAsync(tool, arguments);
+            Assert.True(refused.Contains("Not found:", StringComparison.Ordinal), $"{tool}: {refused}");
+        }
+
+        if (isMember)
+        {
+            Assert.NotEmpty((await client.ToolAsync("get_character_play", new { characterId = _finished })).GetProperty("resources").EnumerateArray());
+        }
+        else
+        {
+            Assert.Contains("Not found:", await client.RefusedAsync("get_character_play", new { characterId = _finished }), StringComparison.Ordinal);
             Assert.Contains(
                 "Not found:",
                 await client.RefusedAsync("create_campaign_character", new { campaignId = _campaignId }),

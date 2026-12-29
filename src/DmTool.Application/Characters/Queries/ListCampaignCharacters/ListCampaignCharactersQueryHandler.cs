@@ -23,8 +23,9 @@ public sealed class ListCampaignCharactersQueryHandler(
         Character[] visible =
         [
             .. (await characters.ListByCampaignAsync(campaign.Id, cancellationToken))
-                .Where(character => character.NpcArticleId is null && access.CanAccess(character, campaign, policy))
-                .OrderBy(character => character.CreatedAt)
+                .Where(character => character.NpcArticleId is null && access.CanRead(character, campaign, policy))
+                .OrderByDescending(access.IsOwner)
+                .ThenBy(character => character.CreatedAt)
                 .ThenBy(character => character.Id.Value),
         ];
 

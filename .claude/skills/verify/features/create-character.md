@@ -94,7 +94,7 @@ size 390 844
 tappable first button ="Weapon Mastery"
 click first button ="Weapon Mastery"
 tappable button "More about it: Flail"
-click button ="Fighting Style"
+click first button ="Fighting Style"
 tappable button "More about it: Defense"
 click button "Change Fighter"
 tappable button "More about it: Bard"
@@ -112,9 +112,10 @@ gone group "Features and choices"
 click radio "Bard"
 see region "Bard"
 click button "Change Bard"
+settle
 click radio "Fighter"
 see region "Fighter"
-see button ="Fighting Style"
+see first button ="Fighting Style"
 settle
 click first button ="Weapon Mastery"
 checked checkbox /^Flail/

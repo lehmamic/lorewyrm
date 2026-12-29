@@ -42,7 +42,7 @@ public sealed class ChangeCharacterStepCommandHandler(
     private async Task<CharacterStepChangeResponse> ChangeAsync(
         ChangeCharacterStepCommand command, CancellationToken cancellationToken)
     {
-        var (character, campaign) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadForEditAsync(command.CharacterId, policy, cancellationToken);
         character.RequireDraft();
         var context = await CharacterWorkflowContext.OpenAsync(
             character, campaign, rules, options, engine, command.Locale, cancellationToken);

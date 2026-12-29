@@ -71,6 +71,7 @@ internal static partial class PluginPackReferences
         CheckDeclarations(pack, errors);
         var declared = DeclaredChoices(pack);
         CheckChanges(pack, declared, errors);
+        CheckEntryLevels(workflows, errors);
         CheckFeatures(pack, declared, errors);
         CheckLists(declared, errors);
         CheckDetails(pack, errors);
@@ -554,6 +555,43 @@ internal static partial class PluginPackReferences
         }
     }
 
+    private static void CheckEntryLevels(IEnumerable<JsonElement> workflows, List<string> errors)
+    {
+        var isDeclared = false;
+        foreach (var workflow in workflows)
+        {
+            if (!workflow.TryGetProperty("entryLevels", out var levels))
+            {
+                continue;
+            }
+
+            var what = $"workflow '{Id(workflow)}'";
+            if (Text(workflow, "kind") != "advance")
+            {
+                errors.Add($"{what} has entryLevels, which needs the kind advance");
+            }
+
+            if (isDeclared)
+            {
+                errors.Add($"{what} is another workflow with entryLevels, keep it on only one");
+            }
+
+            isDeclared = true;
+            var rising = Text(levels, "choice");
+            errors.AddRange(Items(workflow, "steps").SelectMany(step => Items(step, "choices")
+                .Where(choice => Id(choice) == rising && !PicksOneEntry(choice))
+                .Select(_ =>
+                    $"choice '{rising}' of step '{Id(step)}' of {what} decides which entry rises, so it must be of the type pick with count 1 and from")));
+        }
+    }
+
+    private static bool PicksOneEntry(JsonElement choice) =>
+        Text(choice, "type") == "pick"
+        && choice.TryGetProperty("count", out var count)
+        && count.ValueKind == JsonValueKind.Number
+        && count.GetInt32() == 1
+        && choice.TryGetProperty("from", out _);
+
     private static void CheckFeatures(JsonElement pack, IReadOnlyList<DeclaredChoice> declared, List<string> errors)
     {
         var entries = Items(pack, "entries").Select(Id).ToHashSet(StringComparer.Ordinal);
@@ -717,14 +755,21 @@ internal static partial class PluginPackReferences
         RequireUnique("rest", rests, errors);
         foreach (var rest in rests)
         {
-            var spent = rest.TryGetProperty("spend", out var spend)
-                ? spend.EnumerateObject().Select(part => part.Value.GetString()!)
-                : [];
+            JsonElement[] spent =
+            [
+                .. rest.TryGetProperty("spend", out var spend) ? [spend] : Array.Empty<JsonElement>(),
+                .. Items(rest, "spends"),
+            ];
             RequireValues(
                 $"rest '{Id(rest)}'",
-                [.. Items(rest, "clears").Select(key => key.GetString()!), .. spent],
+                [
+                    .. Items(rest, "clears").Select(key => key.GetString()!),
+                    .. spent.SelectMany(kind => kind.EnumerateObject()).Select(part => part.Value.GetString()!),
+                ],
                 values,
                 errors);
+            errors.AddRange(Duplicates(spent.Select(kind => Text(kind, "resource")!))
+                .Select(resource => $"rest '{Id(rest)}' spends the resource '{resource}' twice, name it once in spends"));
         }
     }
 

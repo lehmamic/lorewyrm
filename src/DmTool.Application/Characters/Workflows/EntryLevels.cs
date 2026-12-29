@@ -45,12 +45,14 @@ internal sealed partial record EntryLevels(
 
     public bool IsPick(string key) => LevelOfKey().Replace(key, "#") == RunningKey;
 
-    public bool Matches(JsonElement? entry) =>
+    // An entry of a closed book is not found, but its id still names the type, so it keeps its levels
+    public bool Matches(string id, JsonElement? entry) =>
         entry is { } found
-        && Entries.Matches(
-            found.GetProperty("id").GetString()!,
-            found.GetProperty("type").GetString()!,
-            PluginTexts.Strings(found, "tags"));
+            ? Entries.Matches(
+                found.GetProperty("id").GetString()!,
+                found.GetProperty("type").GetString()!,
+                PluginTexts.Strings(found, "tags"))
+            : Entries.Types.Contains(id.Split(':').ElementAtOrDefault(1) ?? "", StringComparer.Ordinal);
 
     public JsonElement AsLater(JsonElement entry)
     {

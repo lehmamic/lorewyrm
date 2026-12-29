@@ -1544,7 +1544,18 @@
         "data": {
           "joined": {
             "grants": [null, 3, "vale:feat:calm", {}, { "type": "entry" }, { "type": "choice", "choice": "kit" }],
-            "choices": [null, { "id": "kit" }, { "type": "pick" }]
+            "choices": [
+              null,
+              { "id": "kit" },
+              { "type": "pick" },
+              { "id": "kit", "type": "pick" },
+              { "id": "kit", "type": "pick", "count": 1 },
+              { "id": "kit", "type": "table" },
+              { "id": "kit", "type": "roll" },
+              { "id": "kit", "type": "assign" },
+              { "id": "kit", "type": "budget" },
+              { "id": "kit", "type": "riddle" }
+            ]
           }
         }
       },
@@ -1597,5 +1608,56 @@
         "choices": []
       }
     ]
+  },
+  {
+    "name": "a first entry that is not found keeps its levels, the next one does not take them",
+    "workflows": [
+      {
+        "id": "level-up",
+        "kind": "advance",
+        "label": { "en": "Level up" },
+        "steps": [],
+        "entryLevels": { "choice": "class", "entries": { "types": ["class"] }, "later": { "withoutChoices": ["kit"] } }
+      }
+    ],
+    "entries": [
+      {
+        "id": "vale:class:seer",
+        "type": "class",
+        "name": { "en": "Seer" },
+        "choices": [
+          { "id": "kit", "type": "pick", "count": 1, "options": [{ "id": "a" }] },
+          { "id": "sign", "type": "pick", "count": 1, "options": [{ "id": "a" }] },
+          { "id": "path", "type": "pick", "level": 3, "count": 1, "options": [{ "id": "a" }] }
+        ]
+      }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 5,
+      "values": {},
+      "entries": [{ "id": "vale:class:guard" }, { "id": "vale:class:seer" }],
+      "choices": { "level-up@4#class": { "entries": ["vale:class:seer"] } }
+    },
+    "expected": [
+      {
+        "id": "vale:class:guard",
+        "known": false,
+        "level": 4,
+        "sources": [{ "from": "owned", "root": "vale:class:guard" }],
+        "choices": []
+      },
+      {
+        "id": "vale:class:seer",
+        "known": true,
+        "level": 1,
+        "sources": [
+          { "from": "owned", "root": "vale:class:seer" },
+          { "from": "level-up@4#class", "root": "level-up@4#class" }
+        ],
+        "choices": ["vale:class:seer#sign"]
+      }
+    ],
+    "openChoices": ["vale:class:seer#sign"]
   }
 ]

@@ -25,7 +25,8 @@ internal sealed class RisingEntries
         {
             foreach (var id in ids)
             {
-                if (await find(id) is { } entry && levels.Matches(entry))
+                var entry = await find(id);
+                if (levels.Matches(id, entry))
                 {
                     return CurrentIdOf(id, entry);
                 }
@@ -68,7 +69,7 @@ internal sealed class RisingEntries
     {
         var current = CurrentIdOf(id, entry);
         var picked = _picks.Count(pick => pick == current);
-        if (picked == 0 && !_levels.Matches(entry))
+        if (picked == 0 && !_levels.Matches(id, entry))
         {
             return null;
         }

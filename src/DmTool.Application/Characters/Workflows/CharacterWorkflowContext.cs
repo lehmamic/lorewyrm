@@ -144,6 +144,8 @@ internal sealed class CharacterWorkflowContext
         return spent;
     }
 
+    public bool IsLevelChoice(string key) => _levels?.RunningKey == key;
+
     public bool IsAddition(string id) => Character.Additions.Any(addition => addition.EntryId.Value == id);
 
     public string? AdditionOrigin(string id) =>

@@ -32,7 +32,8 @@ export function risingEntries(
 ): (id: string) => RisingEntry | undefined {
   const matches = (id: string) => {
     const entry = find(id);
-    return entry !== null && matchesFilter(entry, levels.entries);
+    // An entry of a closed book is not found, but its id still names the type, so it keeps its levels
+    return entry ? matchesFilter(entry, levels.entries) : (levels.entries.types ?? []).includes(id.split(':')[1] ?? '');
   };
   const firstOf = (entries: readonly CharacterEntry[] | undefined) =>
     ownedEntries(entries)
@@ -67,9 +68,22 @@ export function risingEntries(
   };
 }
 
+const listsOfChoice: Readonly<Record<string, readonly string[]>> = {
+  assign: ['targets', 'patterns'],
+  roll: ['targets'],
+  table: ['dice', 'rows'],
+  budget: ['items'],
+};
+
 // No import checks the data of an entry, so what is no grant or choice is left out here
 function isChoice(value: unknown): value is Choice {
-  return typeof fieldOf(value, 'id') === 'string' && typeof fieldOf(value, 'type') === 'string';
+  const type = fieldOf(value, 'type');
+  const hasList = (key: string) => Array.isArray(fieldOf(value, key));
+  const isComplete =
+    type === 'pick'
+      ? fieldOf(value, 'count') !== undefined && hasList('options') !== (fieldOf(value, 'from') !== undefined)
+      : typeof type === 'string' && Object.hasOwn(listsOfChoice, type) && listsOfChoice[type]!.every(hasList);
+  return typeof fieldOf(value, 'id') === 'string' && isComplete;
 }
 
 function isGrant(value: unknown): value is Grant {

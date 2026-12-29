@@ -774,7 +774,8 @@ workflow of the kind `advance`, and name `1.50` in `manifest.json`. An older ser
 
 - `choice` is the id of a `pick` of exactly one entry. The step declares it, or the hook `options` returns it.
 - `entries` says which entries have a level of their own. It counts how often the entry was picked. The first one also has every level without
-  a pick, such as level 1 and the level-ups of a character from before the declaration.
+  a pick, such as level 1 and the level-ups of a character from before the declaration. An entry that the game master added is the first one
+  only while the character has no other.
 - `level` of the character stays the level of all of them together. No level of an entry is stored.
 - What comes through such an entry follows its level: grants, choices, `progression` on the track `level`, and entries of entries, such as a
   subclass. Everything else follows the level of the character, such as the species or a feat of the background. An entry that comes both ways
@@ -787,7 +788,7 @@ workflow of the kind `advance`, and name `1.50` in `manifest.json`. An older ser
 - `withoutRoles` drops the grants with one of these roles in `as`, and the choices with one in `grantAs`.
 - `withoutChoices` drops the choices with these ids.
 - `data` names a field in the `data` of the entry, such as `secondTrade` or `levels.later`. Its `grants` and `choices` come in addition, in the
-  same form as in an entry. The server does not check them when it imports a package, and what is no grant or choice is left out.
+  same form as in an entry. No import checks them, so test them with a golden case. An element without a field that its type requires is left out.
 
 Both lists reach the entry and the steps of its `progression`, not what a chosen option opens. Give a choice in `data` an id of its own: the key of its
 answer is `<entry>#<choice>` as well.

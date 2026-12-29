@@ -7,12 +7,13 @@ import {
   AppCommandEffect,
   AppCommandSection,
   createAppSteering,
+  isInSideTool,
   useAppCommands,
   useAppSteeringView,
 } from '@lorewyrm/shared';
 
 import type { AppControlAction, StudioAppControlApi } from '../../../preload/app-control-api';
-import { agentPanelId } from '../agent/agent-panel-id';
+import { agentToolId } from '../agent/agent-side-tool';
 import { useAgentStore } from '../agent/agent-store-context';
 
 const settleDelay = 300;
@@ -20,7 +21,7 @@ const settleDelay = 300;
 const isForAgent = ({ effect, section }: AppCommand) =>
   effect !== AppCommandEffect.Change && section !== AppCommandSection.Agent;
 
-const isAgentPanel = (element: Element) => element.closest(`#${agentPanelId}`) !== null;
+const isAgentPanel = (element: Element) => isInSideTool(element, agentToolId);
 
 export function AppControl({ api }: { api: StudioAppControlApi }) {
   const { t } = useLingui();

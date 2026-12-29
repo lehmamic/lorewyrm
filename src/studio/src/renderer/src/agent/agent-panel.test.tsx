@@ -1,40 +1,23 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
 import { StudioCommands } from '../commands/studio-commands';
 import { agentSession, agentsView, fakeApi, renderAgent } from '../test/render-agent';
 import { AgentPanel } from './agent-panel';
-import { AgentToggle } from './agent-toggle';
 
 vi.mock('./terminal-view', () => ({ TerminalView: ({ label }: { label: string }) => <div>{label}</div> }));
 
 const app = (
   <>
     <StudioCommands />
-    <AgentToggle />
     <AgentPanel />
   </>
 );
 
-beforeEach(() => window.localStorage.setItem('dm-tool-agent-panel-open', 'true'));
-
 describe('AgentPanel', () => {
-  it('opens and closes through the button in the header', async () => {
-    window.localStorage.clear();
-    const user = userEvent.setup();
-    renderAgent(app);
-    const open = await screen.findByRole('button', { name: 'Open agent' });
-    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
-
-    await user.click(open);
-    const panel = screen.getByRole('complementary', { name: 'Agent' });
-    await user.click(within(panel).getByRole('button', { name: 'Close agent' }));
-    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
-  });
-
   it('starts a session with the context of the page', async () => {
     const user = userEvent.setup();
     const { api } = renderAgent(app);

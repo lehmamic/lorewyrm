@@ -5,6 +5,7 @@ import { Terminal } from '@xterm/xterm';
 import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { useTheme } from '@lorewyrm/design-system';
+import { keepsEscape, takesFocus } from '@lorewyrm/shared';
 
 import type { AgentSession } from '../../../preload/agent-api';
 import { useAgentState, useAgentStore } from './agent-store-context';
@@ -122,10 +123,14 @@ export function TerminalView({ session: { id, run, isRunning }, label, onLeave }
   }, [resolvedTheme]);
 
   useEffect(() => {
+    Object.keys(takesFocus).forEach((name) => terminal.current?.textarea?.toggleAttribute(name, isRunning));
+  }, [id, run, label, isRunning]);
+
+  useEffect(() => {
     if (isRunning) {
       terminal.current?.focus();
     }
   }, [isRunning, focusRequests]);
 
-  return <TerminalRoot ref={container} />;
+  return <TerminalRoot ref={container} {...keepsEscape} />;
 }

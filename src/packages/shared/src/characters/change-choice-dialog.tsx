@@ -12,14 +12,7 @@ import {
   Spinner,
   Tone,
 } from '@lorewyrm/design-system';
-import {
-  changesOf,
-  type CharacterDraft,
-  countRange,
-  type SheetRest,
-  type StepIssue,
-  traceEntries,
-} from '@lorewyrm/plugin-api';
+import { changesOf, type CharacterDraft, countRange, type SheetRest, type StepIssue } from '@lorewyrm/plugin-api';
 
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
 import { type ChangeDraftAction, reduceChange } from '../features/change-draft';
@@ -38,6 +31,7 @@ import { useErrorMessage } from '../feedback/use-error-message';
 import { useLocale } from '../i18n/locale-provider';
 import { PluginDisplay } from '../plugin-display/plugin-display';
 import { PluginDisplaySurface } from '../plugin-display/plugin-display-surface';
+import { traceEntries } from '../rule-engine/character-entries';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import type { LoadedRules } from '../rule-engine/rules-boundary';

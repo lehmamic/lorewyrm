@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CharacterPlay, ContentsPart, Entry, Inventory, InventoryItem } from '@lorewyrm/plugin-api';
 
+import { packFind } from '../rule-engine/pack-find';
 import { inventoryRows, maxQuantity } from './inventory-rows';
 import { partsOf, unpackPatches } from './inventory-unpack';
 import { mergePatch } from './merge-patch';
@@ -21,7 +22,7 @@ const entries: Record<string, Entry> = Object.fromEntries(
   ].map((entry) => [entry.id, { type: 'item', name: { en: entry.id }, ...entry }]),
 );
 const former: Record<string, string> = { 'demo:item:old-rope': rope };
-const find = (id: string) => entries[former[id] ?? id] ?? null;
+const find = packFind((id: string) => entries[former[id] ?? id] ?? null, {});
 const currentId = (id: string) => find(id)?.id ?? id;
 
 const of = (entry: string, quantity = 1, note?: string) =>

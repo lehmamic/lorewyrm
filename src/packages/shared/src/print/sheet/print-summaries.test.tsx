@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import type { Entry, LocalizedText, PrintBlock, PrintPart } from '@lorewyrm/plugin-api';
 
 import { MeasurementSystem } from '../../measures/measurement-system';
+import { packFind } from '../../rule-engine/pack-find';
 import { Providers } from '../../test/render-app';
 import { testBundle } from '../../test/test-plugin-host';
 import { entryItems, type PrintSheetContent } from './print-content';
@@ -21,7 +22,7 @@ const content = {
   name: 'Lio',
   character: { systemId: 'demo', values: {}, choices: {}, entries: entries.map(({ id }) => ({ id })) },
   data: { stats: { values: {} }, rolls: [], hasFailed: false },
-  find: (id: string) => entries.find((entry) => entry.id === id) ?? null,
+  find: packFind((id: string) => entries.find((entry) => entry.id === id) ?? null, {}),
   isLocked: (id: string) => id === 'demo:feature:shut',
   pack: testBundle('lantern-guild').pack,
   localize: (text: LocalizedText) => text.en ?? '',

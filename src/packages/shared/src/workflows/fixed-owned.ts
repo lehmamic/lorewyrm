@@ -2,18 +2,18 @@ import {
   addedSource,
   type CharacterDraft,
   type Choice,
-  type FindEntry,
   matchesFilter,
   type OwnedOption,
   type TracedEntry,
-  traceEntries,
 } from '@lorewyrm/plugin-api';
 
+import { traceEntries } from '../rule-engine/character-entries';
+import type { PackFind } from '../rule-engine/pack-find';
 import type { Localize } from '../rule-engine/use-localize';
 
 export type ShownOwnedOption = OwnedOption & { originEntryId?: string };
 
-type Fixed = { find: FindEntry; localize: Localize; additionOriginOf: (entryId: string) => string | undefined };
+type Fixed = { find: PackFind; localize: Localize; additionOriginOf: (entryId: string) => string | undefined };
 
 // Given by an entry or added by the game master, a key with # is a choice.
 const isFixed = ({ from }: TracedEntry['sources'][number]) =>
@@ -39,7 +39,7 @@ export function isShownBelow({ id, label }: OwnedOption, shownBelow: ReadonlySet
 export function fixedOwned(
   choice: Choice,
   character: CharacterDraft,
-  find: FindEntry,
+  find: PackFind,
   localize: Localize,
   additionOriginOf: (entryId: string) => string | undefined,
 ): ShownOwnedOption[] {

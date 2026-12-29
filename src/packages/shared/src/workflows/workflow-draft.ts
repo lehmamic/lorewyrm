@@ -1,14 +1,9 @@
-import {
-  type CharacterDraft,
-  type CharacterEntry,
-  characterEntryIds,
-  type ChoiceSelection,
-  type FindEntry,
-  traceEntries,
-} from '@lorewyrm/plugin-api';
+import type { CharacterDraft, CharacterEntry, ChoiceSelection } from '@lorewyrm/plugin-api';
 
 import type { PickMember } from '../features/chosen-lists';
 import { type Choose, restoredFollowUps, splitChoose } from '../features/list-selection';
+import { characterEntryIds, traceEntries } from '../rule-engine/character-entries';
+import type { PackFind } from '../rule-engine/pack-find';
 import { isPurchase, ownEntries, type Purchase, purchasesOf, quantityOf, withPurchase } from './shop/purchases';
 import { nameStepId } from './visible-steps';
 
@@ -204,7 +199,7 @@ function ownerOf(key: string): string {
   return key.slice(0, key.lastIndexOf('#'));
 }
 
-function withoutOrphans(state: WorkflowDraftState, find: FindEntry): WorkflowDraftState {
+function withoutOrphans(state: WorkflowDraftState, find: PackFind): WorkflowDraftState {
   const traced = traceEntries(state.character, find);
   const ids = new Set(traced.map(({ id }) => id));
   const isOrphan = (key: string) => ownerOf(key).includes(':') && !ids.has(ownerOf(key));
@@ -244,7 +239,7 @@ function withShelf(
   before: WorkflowDraftState,
   after: WorkflowDraftState,
   { entryId, replaces }: { entryId: string; replaces: readonly string[] },
-  find: FindEntry,
+  find: PackFind,
 ): WorkflowDraftState {
   const { [entryId]: shelved, ...others } = before.shelf ?? {};
   const [replaced] = replaces;
@@ -266,7 +261,7 @@ function withLateFallen(before: WorkflowDraftState, after: WorkflowDraftState): 
   return { ...after, shelf: { ...before.shelf, [replaced]: shelved } };
 }
 
-function withoutGone(state: WorkflowDraftState, next: WorkflowDraftState, find: FindEntry): WorkflowDraftState {
+function withoutGone(state: WorkflowDraftState, next: WorkflowDraftState, find: PackFind): WorkflowDraftState {
   const left = new Set(characterEntryIds(next.character, find));
   const gone = characterEntryIds(state.character, find).filter((id) => !left.has(id));
   const cleaned = gone.length > 0 ? { ...next, character: withoutChoices(next, belongsTo(gone)) } : next;
@@ -277,7 +272,7 @@ function reduceJoined(
   state: WorkflowDraftState,
   action: Choose,
   { members, former }: JoinedList,
-  find: FindEntry,
+  find: PackFind,
 ): WorkflowDraftState {
   const reduced = splitChoose(action, members, state.character.choices, former).reduce(
     (current, one) => reduceWithEntries(current, one, find),
@@ -299,7 +294,7 @@ function withFallen(before: WorkflowDraftState, after: WorkflowDraftState, taken
 export function reduceWithEntries(
   state: WorkflowDraftState,
   action: WorkflowDraftAction,
-  find: FindEntry,
+  find: PackFind,
 ): WorkflowDraftState {
   if (action.type === 'cleanUp') {
     return state.isCleanupPending ? withFallen(state, withLateFallen(state, withoutOrphans(state, find))) : state;

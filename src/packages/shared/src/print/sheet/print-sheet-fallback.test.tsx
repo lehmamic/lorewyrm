@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import type { CharacterPlay, LocalizedText, RollDescription, SheetSection } from '@lorewyrm/plugin-api';
 
 import { MeasurementSystem } from '../../measures/measurement-system';
+import { packFind } from '../../rule-engine/pack-find';
 import { Providers } from '../../test/render-app';
 import { testBundle } from '../../test/test-plugin-host';
 import { PrintSheetFallback } from './print-sheet-fallback';
@@ -25,7 +26,7 @@ function printSections(
       play,
     },
     data: { stats: { values: {} }, rolls, hasFailed: false },
-    find: (id: string) => pack.entries.find((entry) => entry.id === id) ?? null,
+    find: packFind((id: string) => pack.entries.find((entry) => entry.id === id) ?? null, {}),
     isLocked: () => false,
     pack,
     localize: (text: LocalizedText) => text.en ?? '',

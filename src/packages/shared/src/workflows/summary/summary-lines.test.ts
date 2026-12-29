@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { CharacterDraft, PluginPack, StepOptions, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import { partsText, type TextPart } from '../../links/text-part';
+import { packFind } from '../../rule-engine/pack-find';
 import { alreadyOwned, choiceLines, type SummaryContext, summaryEntryIds } from './summary-lines';
 
 const step: WorkflowStep = {
@@ -30,7 +31,7 @@ function idsOf(options: StepOptions, choices: CharacterDraft['choices'] = {}) {
     workflow,
     character: { systemId: 'demo', values: {}, choices, entries: [] },
     pack,
-    find: () => null,
+    find: packFind(() => null, {}),
     localize: (text) => text.en,
     measures: { system: 'metric', text: (text) => text, labelled: (labelled) => labelled },
     additionOriginOf: () => undefined,
@@ -68,7 +69,7 @@ describe('alreadyOwned', () => {
         entries: [],
       },
       pack,
-      find: (id) => (names[id] ? { id, type: 'craft', name: { en: names[id] } } : null),
+      find: packFind((id) => (names[id] ? { id, type: 'craft', name: { en: names[id] } } : null), {}),
       localize: (text) => text.en,
       measures: { system: 'metric', text: (text) => text, labelled: (labelled) => labelled },
       additionOriginOf: () => undefined,
@@ -99,7 +100,7 @@ describe('choiceLines', () => {
         entries: [],
       },
       pack,
-      find: () => null,
+      find: packFind(() => null, {}),
       localize: (text) => text.en,
       measures: { system: 'metric', text: (text) => text, labelled: (labelled) => labelled },
       additionOriginOf: () => undefined,

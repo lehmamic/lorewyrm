@@ -9,6 +9,8 @@ const eslint = new ESLint({ cwd: repositoryRoot, overrideConfig: tseslint.config
 
 const component = 'src/packages/shared/src/app/app-root.tsx';
 const styled = 'src/packages/shared/src/app/app-root.styled.tsx';
+const pluginDisplay = 'src/packages/shared/src/plugin-display/plugin-display.tsx';
+const traceImport = "export { traceEntries } from '@lorewyrm/plugin-api';";
 const mutationHook = 'src/packages/shared/src/preferences/use-update-my-preferences-mutation.ts';
 const webComponent = 'src/web/src/auth/use-bff-session.ts';
 const shownMessage = 'export const a = (e: unknown) => (e instanceof MutationError ? e.message : null);';
@@ -75,10 +77,26 @@ describe('the lint rules of this repository', () => {
       'export const a = { contextIsolation: false };',
       'contextIsolation on',
     ],
+    ['tracing without the levels of the pack', component, traceImport, 'rule-engine/character-entries'],
+    ['tracing without the levels in a styled file', styled, traceImport, 'rule-engine/character-entries'],
+    ['tracing without the levels beside a plugin', pluginDisplay, traceImport, 'rule-engine/character-entries'],
+    [
+      'the whole plugin API, which holds the trace',
+      component,
+      "export * as api from '@lorewyrm/plugin-api';",
+      'rule-engine/character-entries',
+    ],
     ['JSDoc', component, '/** Adds. */\nexport const a = 1;', 'No JSDoc'],
     ['a long comment', component, '// First line\n// second line\nexport const a = 1;', 'one short line'],
   ])('reject %s', async (_, file, code, message) => {
     expect((await messagesFor(file, code)).join('\n')).toContain(message);
+  });
+
+  it('allow the trace of the plugin API only where the levels are passed on', async () => {
+    expect(await messagesFor('src/packages/shared/src/rule-engine/character-entries.ts', `${traceImport}\n`)).toEqual(
+      [],
+    );
+    expect(await messagesFor(component, "export { choiceKey } from '@lorewyrm/plugin-api';\n")).toEqual([]);
   });
 
   it('allow the service worker of the web app where it belongs', async () => {

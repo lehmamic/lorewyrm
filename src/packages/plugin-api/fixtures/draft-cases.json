@@ -189,5 +189,54 @@
       },
       "fallen": []
     }
+  },
+  {
+    "name": "another entry that rises lowers the first one, what its lost level gave goes with its choices",
+    "workflows": [
+      { "id": "level-up", "kind": "advance", "entryLevels": { "choice": "class", "entries": { "types": ["class"] } } }
+    ],
+    "entries": [
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": { "en": "Warden" },
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 1, "grants": [{ "type": "entry", "entry": "vale:feat:watch" }] },
+            { "at": 2, "grants": [{ "type": "entry", "entry": "vale:feat:charge" }] }
+          ]
+        }
+      },
+      { "id": "vale:class:seer", "type": "class", "name": { "en": "Seer" } },
+      { "id": "vale:feat:watch", "type": "feat", "name": { "en": "Watch" } },
+      { "id": "vale:feat:charge", "type": "feat", "name": { "en": "Charge" } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 2,
+      "values": {},
+      "entries": [{ "id": "vale:class:warden" }],
+      "choices": {
+        "level-up#class": { "entries": ["vale:class:warden"] },
+        "vale:feat:watch#post": { "options": ["gate"] },
+        "vale:feat:charge#style": { "options": ["wild"] }
+      }
+    },
+    "startValues": {},
+    "actions": [{ "type": "choose", "key": "level-up#class", "selection": { "entries": ["vale:class:seer"] } }],
+    "expected": {
+      "character": {
+        "systemId": "vale",
+        "level": 2,
+        "values": {},
+        "entries": [{ "id": "vale:class:warden" }],
+        "choices": {
+          "level-up#class": { "entries": ["vale:class:seer"] },
+          "vale:feat:watch#post": { "options": ["gate"] }
+        }
+      },
+      "fallen": ["vale:feat:charge#style"]
+    }
   }
 ]

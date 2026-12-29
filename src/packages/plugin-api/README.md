@@ -897,6 +897,37 @@ Your plugin has to do the rest:
 
 The test kit reports a shop that cannot give change, as `shopErrors` does.
 
+## Random tables
+
+Since API `1.49` an entry can carry a `rollTable`, which the game master rolls in the compendium. Only the game master rolls, and the app
+puts the result into the loot of a fight or an NPC.
+
+```json
+{
+  "id": "demo:table:drawer",
+  "type": "table",
+  "name": { "en": "Drawer", "de": "Schublade" },
+  "rollTable": {
+    "dice": "1d100",
+    "rows": [
+      { "when": { "min": 1, "max": 60 }, "results": [{ "money": "2d6", "times": 10, "currency": { "en": "buttons", "de": "Knöpfe" } }] },
+      { "when": { "min": 61, "max": 99 }, "results": [{ "entry": "demo:goods:twine", "count": "1d4" }] },
+      { "when": 100, "results": [{ "table": "demo:table:keepsakes", "count": 2 }, { "text": { "en": "A key without a lock" } }] }
+    ]
+  }
+}
+```
+
+- `dice` is rolled once, and `when` of a row is a total or a range `{ "min", "max" }` of totals. A row gives all of its `results`.
+- A result is a `text`, an `entry` with an optional `count`, `money` or a `table` to roll on, `count` times. A count is a number or dice.
+- `money` is dice, `times` multiplies the roll. `currency` is the name as shown, and the money becomes a text in the loot.
+- An entry that the reader has not unlocked, or that no installed pack has, shows only its name or its id.
+- `plugin build`, `pack validate` and the server refuse rows that leave a total out, give one twice or lie outside the dice, dice above
+  100 dice or 1000 sides, a `table` of the same pack that has no `rollTable`, and tables that form a circle. An entry that another pack
+  brings only warns.
+
+Name `1.49` in `manifest.json` when you use it, an older server refuses the package otherwise.
+
 ## Notes in groups
 
 Since API `1.34` a player can split the notes of a character by topic. The plugin says which groups there are and what they are called: every group
@@ -1214,6 +1245,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.48.x` describes API `1.48`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.49.x` describes API `1.49`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

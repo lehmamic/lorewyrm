@@ -9,6 +9,7 @@ export * from './pack-references.ts';
 export * from './prerequisites.ts';
 export * from './rarity.ts';
 export * from './replaced-ids.ts';
+export * from './roll-table.ts';
 export * from './shop.ts';
 export * from './statblock-choices.ts';
 export * from './v1/index.ts';

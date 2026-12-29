@@ -30,6 +30,46 @@ export type EntryId = string;
  */
 export type Slug = string;
 /**
+ * Dice in the notation NdS with an optional keep (khN, klN) and a modifier, such as 1d20, 2d20kh1 or 3d6+2.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "DiceExpression".
+ */
+export type DiceExpression = string;
+/**
+ * One thing a row gives: a text, an entry, money or a roll on another table.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollTableResult".
+ */
+export type RollTableResult =
+  | {
+      text: LocalizedText;
+    }
+  | {
+      entry: EntryId;
+      count?: RollTableCount;
+    }
+  | {
+      money: DiceExpression;
+      /**
+       * Multiplies the roll of money, such as 2d6 times 100.
+       */
+      times?: number;
+      currency: LocalizedText;
+    }
+  | {
+      table: EntryId;
+      count?: RollTableCount;
+    };
+/**
+ * How many, a fixed number or dice to roll for it.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollTableCount".
+ */
+export type RollTableCount = number | DiceExpression;
+/**
  * A decision the player makes. Never a text such as 'choose A or B'.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -141,13 +181,6 @@ export type RollChoice = ChoiceBase & {
   targets: ValueKey[];
   arrange?: 'in-order' | 'free';
 };
-/**
- * Dice in the notation NdS with an optional keep (khN, klN) and a modifier, such as 1d20, 2d20kh1 or 3d6+2.
- *
- * This interface was referenced by `SystemApiV1`'s JSON-Schema
- * via the `definition` "DiceExpression".
- */
-export type DiceExpression = string;
 /**
  * Roll one or more dice and look the result up in a table. Each row matches every die.
  *
@@ -711,6 +744,7 @@ export interface Entry {
    * @minItems 1
    */
   contents?: ContentsPart[];
+  rollTable?: RollTable;
   choices?: Choice[];
   grants?: Grant[];
   progression?: Progression;
@@ -848,6 +882,39 @@ export interface EntryFilter {
 export interface ContentsPart {
   entry: EntryId;
   quantity: number;
+}
+/**
+ * A random table of an entry: the game master rolls the dice and the app reads the row of the total. Since API 1.49.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollTable".
+ */
+export interface RollTable {
+  dice: DiceExpression;
+  /**
+   * @minItems 1
+   * @maxItems 1000
+   */
+  rows: RollTableRow[];
+}
+/**
+ * The results of one total or a range of totals of the dice.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollTableRow".
+ */
+export interface RollTableRow {
+  when:
+    | number
+    | {
+        min: number;
+        max: number;
+      };
+  /**
+   * @minItems 1
+   * @maxItems 50
+   */
+  results: RollTableResult[];
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema

@@ -23,10 +23,10 @@ public sealed class CharacterPlayTools(IMediator mediator)
         + "attacks. Much shorter than get_character.")]
     public async Task<CharacterPlayResponse> GetCharacterPlay(
         [Description(CharacterIdText)] Guid characterId,
-        [Description(LocaleText)] string locale = "en",
+        [Description(LocaleText)] string? locale = "en",
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
-            new GetCharacterPlayQuery(CharacterId.From(characterId), locale), cancellationToken));
+            new GetCharacterPlayQuery(CharacterId.From(characterId), locale ?? "en"), cancellationToken));
 
     [McpServerTool(Name = "add_character_item")]
     [Description(
@@ -41,13 +41,13 @@ public sealed class CharacterPlayTools(IMediator mediator)
         [Description("How many of it, at least 1.")] int quantity = 1,
         [Description("True to equip or wear it at once. Refused for items that cannot be equipped.")] bool? isEquipped = null,
         [Description("A short note on this item.")] string? note = null,
-        [Description(LocaleText)] string locale = "en",
+        [Description(LocaleText)] string? locale = "en",
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
             new ChangeCharacterItemsCommand(
                 CharacterId.From(characterId),
                 Add: new CharacterItemAddition(entryId, name, quantity, isEquipped, note),
-                Locale: locale),
+                Locale: locale ?? "en"),
             cancellationToken));
 
     [McpServerTool(Name = "change_character_item")]
@@ -63,13 +63,13 @@ public sealed class CharacterPlayTools(IMediator mediator)
         [Description("The new note, an empty text removes it.")] string? note = null,
         [Description("States of the item to switch, {state id: true or false}, ids from states of the item.")]
         Dictionary<string, bool>? states = null,
-        [Description(LocaleText)] string locale = "en",
+        [Description(LocaleText)] string? locale = "en",
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
             new ChangeCharacterItemsCommand(
                 CharacterId.From(characterId),
                 Change: new CharacterItemEdit(itemId, quantity, isEquipped, note, states),
-                Locale: locale),
+                Locale: locale ?? "en"),
             cancellationToken));
 
     [McpServerTool(Name = "remove_character_item", Destructive = true)]
@@ -77,10 +77,10 @@ public sealed class CharacterPlayTools(IMediator mediator)
     public async Task<CharacterItemsChangeResponse> RemoveCharacterItem(
         [Description(CharacterIdText)] Guid characterId,
         [Description(ItemIdText)] string itemId,
-        [Description(LocaleText)] string locale = "en",
+        [Description(LocaleText)] string? locale = "en",
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
-            new ChangeCharacterItemsCommand(CharacterId.From(characterId), Remove: itemId, Locale: locale),
+            new ChangeCharacterItemsCommand(CharacterId.From(characterId), Remove: itemId, Locale: locale ?? "en"),
             cancellationToken));
 
     [McpServerTool(Name = "change_character_play")]
@@ -101,10 +101,10 @@ public sealed class CharacterPlayTools(IMediator mediator)
         [Description("The whole text of the notes, it replaces the former one. An empty text clears it.")] string? notes = null,
         [Description("Note groups of the sheet, {group id: whole text}, ids from noteGroups.")]
         Dictionary<string, string>? noteGroups = null,
-        [Description(LocaleText)] string locale = "en",
+        [Description(LocaleText)] string? locale = "en",
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
             new ChangeCharacterPlayValuesCommand(
-                CharacterId.From(characterId), resources, values, conditions, notes, noteGroups, locale),
+                CharacterId.From(characterId), resources, values, conditions, notes, noteGroups, locale ?? "en"),
             cancellationToken));
 }

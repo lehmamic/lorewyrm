@@ -28,7 +28,7 @@ public sealed class ChangeCharacterItemsCommandHandler(
     {
         if (new object?[] { command.Add, command.Change, command.Remove }.Count(part => part is not null) != 1)
         {
-            throw new InvalidInputException("Add, change or remove one item at a time.");
+            throw new InvalidInputException("Name exactly one item to add, change or remove.");
         }
 
         var changer = new CharacterPlayChanger(

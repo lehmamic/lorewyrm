@@ -19,6 +19,7 @@ builder.AddApiAuthentication();
 
 builder.Services
     .AddMcpServer()
+    .WithArgumentErrors()
     .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
     .WithTools<ViewerTools>()
     .WithTools<WorldTools>(McpJson.Options)

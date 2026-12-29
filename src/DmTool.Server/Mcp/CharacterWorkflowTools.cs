@@ -54,10 +54,10 @@ public sealed class CharacterWorkflowTools(IMediator mediator)
         + "another one.")]
     public async Task<CharacterWorkflowsResponse> ListCharacterWorkflows(
         [Description(CharacterIdText)] Guid characterId,
-        [Description(LocaleText)] string locale = "en",
+        [Description(LocaleText)] string? locale = "en",
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
-            new ListCharacterWorkflowsQuery(CharacterId.From(characterId), locale), cancellationToken));
+            new ListCharacterWorkflowsQuery(CharacterId.From(characterId), locale ?? "en"), cancellationToken));
 
     [McpServerTool(Name = "start_character_workflow")]
     [Description(
@@ -83,10 +83,10 @@ public sealed class CharacterWorkflowTools(IMediator mediator)
         [Description("Only options whose name in any language contains this text.")] string? search = null,
         [Description("How many options of each list to skip.")] int offset = 0,
         [Description("How many options of each list to return, 30 by default and at most 100.")] int limit = 0,
-        [Description(LocaleText)] string locale = "en",
+        [Description(LocaleText)] string? locale = "en",
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
-            new GetCharacterWorkflowQuery(CharacterId.From(characterId), stepId, choiceKey, search, offset, limit, locale),
+            new GetCharacterWorkflowQuery(CharacterId.From(characterId), stepId, choiceKey, search, offset, limit, locale ?? "en"),
             cancellationToken));
 
     [McpServerTool(Name = "change_character_workflow_step")]
@@ -119,14 +119,14 @@ public sealed class CharacterWorkflowTools(IMediator mediator)
             "What is bought in the shop of the step, as {entryId, bundle, quantity}: the whole quantity of that item, 0 takes it "
             + "out. bundle only for an item priced by bundles.")]
         StepPurchaseChange[]? purchases = null,
-        [Description(LocaleText)] string locale = "en",
+        [Description(LocaleText)] string? locale = "en",
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
             new ChangeCharacterStepCommand(
                 CharacterId.From(characterId),
                 stepId,
                 new CharacterStepChanges(name, entries, choices, values, texts, purchases),
-                locale),
+                locale ?? "en"),
             cancellationToken));
 
     [McpServerTool(Name = "complete_character_workflow")]
@@ -135,10 +135,10 @@ public sealed class CharacterWorkflowTools(IMediator mediator)
         + "and the main calculated values. If something is missing it answers with an error that lists it and nothing changes.")]
     public async Task<CharacterCompletionResponse> CompleteCharacterWorkflow(
         [Description(CharacterIdText)] Guid characterId,
-        [Description(LocaleText)] string locale = "en",
+        [Description(LocaleText)] string? locale = "en",
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
-            new CompleteCharacterWorkflowBrieflyCommand(CharacterId.From(characterId), locale), cancellationToken));
+            new CompleteCharacterWorkflowBrieflyCommand(CharacterId.From(characterId), locale ?? "en"), cancellationToken));
 
     [McpServerTool(Name = "discard_character_workflow", Destructive = true)]
     [Description(

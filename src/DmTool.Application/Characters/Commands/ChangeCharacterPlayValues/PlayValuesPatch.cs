@@ -154,6 +154,11 @@ internal sealed class PlayValuesPatch(
                     $"The sheet has no note group '{id}'. Its groups are {Listed(known.Keys)}.");
             }
 
+            if (text is null)
+            {
+                throw new InvalidInputException($"The note group '{id}' got null. An empty text clears it.");
+            }
+
             texts[id] = string.IsNullOrWhiteSpace(text) ? null : text;
             NoteText($"{CharacterPlay.Notes}.{id}", group.Label, text);
         }

@@ -26,6 +26,7 @@ public sealed class ChangeCharacterStepCommandHandler(
     public async ValueTask<CharacterStepChangeResponse> Handle(
         ChangeCharacterStepCommand command, CancellationToken cancellationToken)
     {
+        EnsureNoNulls(command.Changes);
         for (var attempt = 0; ; attempt++)
         {
             try
@@ -61,7 +62,7 @@ public sealed class ChangeCharacterStepCommandHandler(
         IReadOnlyList<string> problems;
         if (step is null)
         {
-            if (changes with { Name = null } != new CharacterStepChanges())
+            if (ChangesMoreThanTheName(changes))
             {
                 throw new InvalidInputException($"The step '{command.StepId}' only takes the name.");
             }
@@ -99,6 +100,34 @@ public sealed class ChangeCharacterStepCommandHandler(
             responses,
             problems,
             [.. steps.Where(open => open.Problems > 0).Select(open => open.Id)]);
+    }
+
+    private static bool ChangesMoreThanTheName(CharacterStepChanges changes) =>
+        changes.Entries is { Count: > 0 }
+        || changes.Choices is { Count: > 0 }
+        || changes.Values is { Count: > 0 }
+        || changes.Texts is { Count: > 0 }
+        || changes.Purchases is { Count: > 0 };
+
+    // The JSON of an agent can hold null where the types say there is none
+    private static void EnsureNoNulls(CharacterStepChanges changes)
+    {
+        Refuse("entries", changes.Entries?.Any(entry => entry?.Id is null));
+        Refuse("choices", changes.Choices?.Any(choice =>
+            choice?.Key is null
+            || choice.Options?.Any(id => id is null) == true
+            || choice.Entries?.Any(id => id is null) == true));
+        Refuse("texts", changes.Texts?.Values.Any(text => text is null));
+        Refuse("purchases", changes.Purchases?.Any(purchase => purchase?.EntryId is null));
+
+        static void Refuse(string field, bool? holdsNull)
+        {
+            if (holdsNull == true)
+            {
+                throw new InvalidInputException(
+                    $"'{field}' holds null or an item without its id. Leave out what should not change.");
+            }
+        }
     }
 
     private static string NameOf(string wanted, PluginWorkflow workflow)

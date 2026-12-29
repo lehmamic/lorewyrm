@@ -36,6 +36,17 @@ public sealed class ChangeCharacterStepTests
     }
 
     [Fact]
+    public async Task EmptyListsBesideTheNameChangeNothingElse()
+    {
+        var character = _fixture.Start(name: null);
+
+        var changed = await _fixture.ChangeAsync(character, "app.name", new CharacterStepChanges(
+            Name: "Pip", Entries: [], Choices: [], Values: Numbers(""), Texts: new Dictionary<string, string>(), Purchases: []));
+
+        Assert.Equal(["Name: Pip"], changed.Changed);
+    }
+
+    [Fact]
     public async Task AReplacedEntryTakesItsChoicesWithItAndNamesThem()
     {
         var character = _fixture.Start(Planted($$$$"""{"{{{{Herb}}}}":{"options":["sage"]},"{{{{Way}}}}":{"options":["wanderer"]}}"""));

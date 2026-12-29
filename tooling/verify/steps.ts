@@ -581,7 +581,7 @@ function parseUnbroken(tokens: string[]): Run {
 function takePixels(tokens: string[]): number {
   const pixels = Number(takeValue(tokens));
   if (!(pixels > 0)) {
-    throw new Error('The height is a number of pixels above 0.');
+    throw new Error('The size is a number of pixels above 0.');
   }
   return pixels;
 }
@@ -602,6 +602,16 @@ async function checkMaxHeight(targets: Locator, limit: number) {
       { timeout, message: `higher than ${limit} px` },
     )
     .toEqual([]);
+}
+
+async function checkMinWidth(target: Locator, limit: number) {
+  await expect(target).toBeVisible({ timeout });
+  await expect
+    .poll(() => target.evaluate((element) => Math.round(element.getBoundingClientRect().width)), {
+      timeout,
+      message: `narrower than ${limit} px`,
+    })
+    .toBeGreaterThanOrEqual(limit);
 }
 
 function findOutsideFrame(element: Element): string {
@@ -1177,6 +1187,12 @@ export const verbs: Record<string, Verb> = {
     usage: 'max-height <element> <pixels>',
     summary: 'waits until every element that matches is at most so high, such as all rows of a list',
     parse: onTargetWith(takePixels, checkMaxHeight),
+  },
+  'min-width': {
+    group: 'Check',
+    usage: 'min-width <element> <pixels>',
+    summary: 'waits until it is at least so wide, such as a text that uses the room of the page',
+    parse: onTargetWith(takePixels, checkMinWidth),
   },
   framed: {
     group: 'Check',

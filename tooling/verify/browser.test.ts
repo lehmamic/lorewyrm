@@ -488,7 +488,7 @@ describe('steps in a browser', () => {
     const { isOk } = await run(
       'goto /',
       'download link "Calendar" "Night.ics"',
-      'download link "Calendar" /^SUMMARY:Poll night$/m',
+      'download link "Calendar" /\\nSUMMARY:Poll night\\n/',
     );
     expect(isOk).toBe(true);
     const wrong = await run('download link "Calendar" "METHOD:CANCEL"');

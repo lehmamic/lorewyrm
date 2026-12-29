@@ -5,7 +5,7 @@ namespace DmTool.IntegrationTests.Mcp;
 
 internal static class McpCharacterClient
 {
-    private const int SmallAnswer = 30_000;
+    private const int SmallAnswer = 20_000;
 
     public static async Task<Guid> CreateCharacterAsync(this HttpClient client, string ruleSystemId) =>
         (await client.ToolAsync("create_character", new { ruleSystemId })).GetProperty("characterId").GetGuid();

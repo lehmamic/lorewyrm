@@ -138,6 +138,23 @@ public sealed class McpCharacterTests(SharedApi factory)
     }
 
     [Fact]
+    public async Task ShortensTheListsOfAStepWithManyOfThem()
+    {
+        var id = await _player.CreateCharacterAsync("dnd-2024");
+        await _player.ChangeStepAsync(id, "class", new { entries = new[] { new { id = "dnd-2024:class:wizard" } } });
+        await _player.ChangeStepAsync(id, "background", new { entries = new[] { new { id = "dnd-2024:background:sage" } } });
+
+        var view = await _player.ToolAsync("get_character_workflow_step", new { characterId = id, stepId = "spells" });
+
+        var lists = view.GetProperty("step").GetProperty("choices").EnumerateArray()
+            .Select(choice => choice.GetProperty("options"))
+            .ToList();
+        Assert.Equal(5, lists.Count);
+        Assert.All(lists, list => Assert.InRange(list.GetProperty("items").GetArrayLength(), 1, 8));
+        Assert.Contains(lists, list => list.GetProperty("hasMore").GetBoolean());
+    }
+
+    [Fact]
     public async Task ContinuesADraftOfTheAppAndTheAppADraftOfTheMcp()
     {
         var id = await _player.CreateCharacterAsync("dnd-2024");

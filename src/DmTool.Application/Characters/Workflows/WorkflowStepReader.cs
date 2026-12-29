@@ -63,8 +63,13 @@ internal static class WorkflowStepReader
                 $"The step '{step.Id}' does not offer the choice '{choiceKey}'. It offers: {Listed(offered.Select(open => open.Key))}.");
         }
 
+        var shownChoices = offered.Where(open => choiceKey is null || open.Key == choiceKey).ToList();
+        var declaredShop = choiceKey is null ? PluginTexts.Field(options, "shop") : null;
+        var showsEntries = choiceKey is null && HasEntryList(step);
+        paging = paging.SharedBy(shownChoices.Count + (showsEntries ? 1 : 0) + (declaredShop is null ? 0 : 1));
+
         var choices = new List<WorkflowChoiceResponse>();
-        foreach (var (key, choice) in offered.Where(open => choiceKey is null || open.Key == choiceKey))
+        foreach (var (key, choice) in shownChoices)
         {
             var states = PluginTexts.Field(PluginTexts.Field(options, "states"), key);
             choices.Add(await WorkflowChoiceReader.ReadAsync(context, key, choice, states, paging));
@@ -83,12 +88,12 @@ internal static class WorkflowStepReader
             PluginTexts.In(step.Description, context.Locale),
             step.Kind ?? string.Empty,
             choices,
-            choiceKey is null && HasEntryList(step)
+            showsEntries
                 ? await OptionPages.CreateAsync(context, await EntriesAsync(context, step, options), paging)
                 : null,
             ValuesOf(context, step, state),
             FieldsOf(context, step, state),
-            choiceKey is null && PluginTexts.Field(options, "shop") is { } shop
+            declaredShop is { } shop
                 ? await ShopAsync(context, shop, state, paging)
                 : null,
             gains,

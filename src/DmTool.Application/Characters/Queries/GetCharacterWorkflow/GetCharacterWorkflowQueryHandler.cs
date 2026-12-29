@@ -43,7 +43,7 @@ public sealed class GetCharacterWorkflowQueryHandler(
         var paging = new OptionPaging(
             query.Search,
             Math.Max(query.Offset, 0),
-            query.Limit <= 0 ? OptionPaging.DefaultLimit : Math.Min(query.Limit, OptionPaging.MaxLimit));
+            query.Limit <= 0 ? null : query.Limit);
 
         return new CharacterWorkflowResponse(
             character.Id.Value,

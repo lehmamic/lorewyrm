@@ -82,7 +82,7 @@ public sealed class CharacterWorkflowTools(IMediator mediator)
         [Description("Only the choice with this key, from an earlier answer for the step.")] string? choiceKey = null,
         [Description("Only options whose name in any language contains this text.")] string? search = null,
         [Description("How many options of each list to skip.")] int offset = 0,
-        [Description("How many options of each list to return, 30 by default and at most 100.")] int limit = 0,
+        [Description("How many options of each list to return, at most 100. By default 30 for one list, fewer when the step has several.")] int limit = 0,
         [Description(LocaleText)] string? locale = "en",
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(

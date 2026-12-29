@@ -102,6 +102,12 @@ public sealed class MongoEncounterRepositoryTests(MongoFixture mongo) : IClassFi
         var loot = stored["combatants"][0]["loot"].AsBsonArray;
         Assert.Equal(3, loot[0]["count"].AsInt32);
         Assert.True(loot[1].AsBsonDocument.GetValue("count", BsonNull.Value).IsBsonNull);
+
+        loot[0].AsBsonDocument.Remove("count");
+        loot[1].AsBsonDocument.Remove("count");
+        await encounters.ReplaceOneAsync(Builders<BsonDocument>.Filter.Empty, stored, cancellationToken: Token);
+        var old = (await repository.FindByIdAsync(encounter.Id, Token))!;
+        Assert.All(old.Combatants[0].Loot, item => Assert.Equal(1, item.Item.Count));
     }
 
     [Fact]

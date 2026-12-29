@@ -161,6 +161,7 @@ export function LinkIndexProvider({ campaignId, worldId, asPlayers = false, chil
         ...compendiumTargetsOf(compendium?.compendiumLinkTargets ?? [], pack),
       ],
       types: { loot: pack?.loot?.entryTypes ?? [], statblock: pack?.statblock?.entryTypes ?? [] },
+      isCompendiumMissing: !compendium || (Boolean(compendium.rulePlugin) && !pack),
       locale,
     });
   }, [campaign, campaignId, compendium, locale, pack, routeWorldId, world]);

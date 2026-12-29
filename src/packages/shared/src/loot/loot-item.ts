@@ -34,7 +34,7 @@ export function labelledLoot(item: LootItem, labels: ReadonlyMap<string, EntryLa
 export type SavedLoot = {
   readonly entryId: string | null | undefined;
   readonly text: string | null | undefined;
-  readonly count?: number;
+  readonly count: number;
   readonly carriers?: number | null;
 };
 
@@ -45,7 +45,7 @@ export function lootItemsOf(loot: readonly SavedLoot[]): LootItem[] {
     text: text ?? null,
     name: null,
     rarity: entryId ? undefined : null,
-    count: count ?? 1,
+    count,
     carriers: carriers ?? null,
   }));
 }

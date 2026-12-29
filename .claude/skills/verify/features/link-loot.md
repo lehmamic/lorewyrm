@@ -69,7 +69,7 @@ settle
 reload
 see h2 "Spear rack"
 see in list "Beute" link ="Speer"
-see in list "Beute" text "3 × Speer"
+see in list "Beute" first text "3 × Speer"
 shot loot-reloaded
 graphql { myCampaigns { name encounters { title combatants { loot { entryId text count } } } } }
 answer "\"text\": \"3 × Speer\""
@@ -93,7 +93,7 @@ settle
 reload
 see in list "Beute" link ="Speer"
 shot loot-npc
-graphql { article(id: "<tallow>") { npc { loot { entryId text count } } } }
+graphql { node(id: "<tallow>") { ... on Article { npc { loot { entryId text count } } } } }
 answer "\"entryId\": \"dnd-2024:weapon:spear\""
 answer "\"count\": 3"
 ```

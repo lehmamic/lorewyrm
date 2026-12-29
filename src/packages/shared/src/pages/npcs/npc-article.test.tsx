@@ -62,9 +62,9 @@ const fullDetails = {
     character: null,
   },
   loot: [
-    { __typename: 'LootItem', entryId: dagger.id, text: null },
-    { __typename: 'LootItem', entryId: null, text: '2W6 gold' },
-    { __typename: 'LootItem', entryId: null, text: 'A letter' },
+    { __typename: 'LootItem', entryId: dagger.id, text: null, count: 1 },
+    { __typename: 'LootItem', entryId: null, text: '2W6 gold', count: 1 },
+    { __typename: 'LootItem', entryId: null, text: 'A letter', count: 1 },
   ],
 };
 
@@ -275,7 +275,7 @@ describe('an NPC for a game master', () => {
   });
 
   it('writes dice and averages in German', async () => {
-    setUp(page, [npc({ loot: [{ __typename: 'LootItem', entryId: null, text: '1d6 Dolche' }] })], {
+    setUp(page, [npc({ loot: [{ __typename: 'LootItem', entryId: null, text: '1d6 Dolche', count: 1 }] })], {
       locale: Locale.German,
     });
 

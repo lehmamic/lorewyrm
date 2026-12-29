@@ -38,13 +38,14 @@ const targets = [
 ];
 const scope = { campaignId: 'campaign-1', systemId: 'x', types: ['item'] };
 
-function setUp({ campaignId = scope.campaignId } = {}) {
+function setUp({ campaignId = scope.campaignId, isCompendiumMissing = false } = {}) {
   const saved: { items: readonly LootItem[] } = { items: [] };
   const index = createLinkIndex({
     campaignId,
     worldId: null,
     targets,
     types: { loot: [], statblock: [] },
+    isCompendiumMissing,
     locale: 'en',
   });
 
@@ -106,6 +107,28 @@ describe('LootEditor', () => {
     await user.click(within(question).getByRole('option', { name: /homebrew/ }));
 
     expect(saved.items).toMatchObject([{ entryId: 'x:item:amulet-b', count: 2 }]);
+  });
+
+  it('answers the question with the keyboard while the results of the search are listed', async () => {
+    const { user, search, saved } = setUp();
+
+    await user.type(search, 'Amulet');
+    await screen.findByRole('group', { name: /^Compendium/ });
+    await user.keyboard('{Enter}');
+    expect(first()).toHaveAttribute('aria-selected', 'true');
+    await user.keyboard('{ArrowDown}{Enter}');
+
+    expect(saved.items).toMatchObject([{ entryId: 'x:item:amulet-b' }]);
+  });
+
+  it('says that a text is not linked while the names are missing', async () => {
+    const { user, search } = setUp({ isCompendiumMissing: true });
+
+    await user.type(search, 'Silver key');
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'The names of the items are not loaded, so this stays a text.',
+    );
   });
 
   it('keeps the text when none of the items is meant', async () => {

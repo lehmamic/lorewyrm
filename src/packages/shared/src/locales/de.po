@@ -7814,6 +7814,10 @@ msgstr "Die Liste konnte nicht geladen werden. Lade die Seite neu, um es nochmal
 msgid "The money left is unknown"
 msgstr "Das übrige Geld ist nicht bekannt"
 
+#: src/packages/shared/src/loot/loot-search.tsx
+msgid "The names of the items are not loaded, so this stays a text. Pick an item from the list to link it."
+msgstr "Die Namen der Gegenstände sind nicht geladen, deshalb bleibt das ein Text. Wähle einen Gegenstand aus der Liste, um ihn zu verknüpfen."
+
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "The newest book applies first again"
 msgstr "Das neueste Buch gilt wieder zuerst"

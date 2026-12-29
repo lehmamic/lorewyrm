@@ -78,7 +78,7 @@ const itemKeyOf = ({ entryId, text }: Pick<LootKey, 'entryId' | 'text'>) =>
 function numbered(loot: readonly SavedLoot[]): NumberedItem[] {
   const counts = new Map<string, number>();
 
-  return loot.map(({ entryId, text, count = 1, carriers }) => {
+  return loot.map(({ entryId, text, count, carriers }) => {
     const item = { entryId: entryId ?? null, text: text?.trim() ?? null };
     const key = itemKeyOf(item);
     const number = (counts.get(key) ?? 0) + 1;

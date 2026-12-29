@@ -42,6 +42,7 @@ const text = (value: string, carriers: number | null = null) => ({
   __typename: 'LootItem',
   entryId: null,
   text: value,
+  count: 1,
   carriers,
 });
 
@@ -54,8 +55,8 @@ type Options = {
 };
 
 function openFight({
-  loot = [text(gold), { __typename: 'LootItem', entryId: amulet.id, text: null, carriers: 1 }],
-  vexLoot = [{ __typename: 'LootItem', entryId: null, text: 'Sealed letter' }],
+  loot = [text(gold), { __typename: 'LootItem', entryId: amulet.id, text: null, count: 1, carriers: 1 }],
+  vexLoot = [{ __typename: 'LootItem', entryId: null, text: 'Sealed letter', count: 1 }],
   play = { inventory: {} },
   hasCalculation = true,
   campaign: overrides = {},

@@ -13,6 +13,8 @@ import { LootSourceDescription } from './loot-source-description';
 
 export type MatchedEntry = { id: string; name: string; rarity: EntryLabel['rarity']; count: number };
 
+export const candidateValue = ({ id }: LinkTarget) => `candidate:${id}`;
+
 const entryOf = (target: LinkTarget, count: number, label: EntryLabel | undefined): MatchedEntry => ({
   id: target.id,
   name: target.name,
@@ -77,7 +79,7 @@ export function LootCandidateRows({ match, labels, onPick }: LootCandidateRowsPr
     return (
       <CommandItem
         key={target.id}
-        value={`candidate:${target.id}`}
+        value={candidateValue(target)}
         icon={<BookMarked aria-hidden />}
         description={<LootSourceDescription rarity={label?.rarity} source={source} />}
         onSelect={() => onPick(entryOf(target, match.count, label))}

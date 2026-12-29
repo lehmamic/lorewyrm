@@ -24,7 +24,7 @@ import { type EntrySearchScope, useEntrySearch } from '../statblocks/use-entry-s
 import { findDice } from './dice-expression';
 import { type LootItem, maxTextLength } from './loot-item';
 import { createLootMatcher } from './loot-match';
-import { LootCandidateRows, LootMatchRow, type MatchedEntry } from './loot-match-rows';
+import { candidateValue, LootCandidateRows, LootMatchRow, type MatchedEntry } from './loot-match-rows';
 import { LootSourceDescription } from './loot-source-description';
 import { useDiceDescription } from './use-dice-description';
 
@@ -33,7 +33,8 @@ const noTypes: readonly string[] = [];
 
 function useLootMatch({ campaignId, types }: EntrySearchScope, text: string) {
   const index = useLinkIndex();
-  const targets = index?.campaignId === campaignId ? index.targets : noTargets;
+  const own = index?.campaignId === campaignId ? index : null;
+  const targets = own?.targets ?? noTargets;
   const matcher = useMemo(() => createLootMatcher(targets, types ?? noTypes), [targets, types]);
   const match = useMemo(() => matcher(text), [matcher, text]);
   const { names } = useLoadedEntryNames(
@@ -41,7 +42,7 @@ function useLootMatch({ campaignId, types }: EntrySearchScope, text: string) {
     campaignId,
   );
 
-  return { match, labels: names };
+  return { match, labels: names, areNamesMissing: own?.isCompendiumMissing ?? true };
 }
 
 type LootSearchProps = {
@@ -55,15 +56,21 @@ export function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
   const describeDice = useDiceDescription();
   const [text, setText] = useState('');
   const [isAsked, setAsked] = useState(false);
+  const [highlighted, setHighlighted] = useState('');
   const { entries, sections, isLoading, hasFailed } = useEntrySearch(scope, text);
   const sectionLabel = useSectionLabel(entryTypesOfRows(entries));
   const compendium = t`Compendium`;
   const entered = text.trim();
-  const { match, labels } = useLootMatch(scope, entered);
+  const { match, labels, areNamesMissing } = useLootMatch(scope, entered);
   const isChoosing = isAsked && match.targets.length > 1;
   const enter = (next: string) => {
     setText(next);
     setAsked(false);
+  };
+  const ask = () => {
+    setAsked(true);
+    // Why: cmdk highlights nothing when the rows of the search and the first row go away together.
+    setHighlighted(candidateValue(match.targets[0]!));
   };
   const add = (item: Omit<LootItem, 'key' | 'carriers'>) => {
     onAdd({ key: crypto.randomUUID(), carriers: null, ...item });
@@ -87,6 +94,9 @@ export function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
     if (isChoosing) {
       return t`Several items have this name. Choose the one you mean.`;
     }
+    if (areNamesMissing) {
+      return t`The names of the items are not loaded, so this stays a text. Pick an item from the list to link it.`;
+    }
     if (isLoading) {
       return null;
     }
@@ -101,7 +111,7 @@ export function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
 
   return (
     <>
-      <Command shouldFilter={false} label={label}>
+      <Command shouldFilter={false} label={label} value={highlighted} onValueChange={setHighlighted}>
         <CommandInput
           ref={inputRef}
           value={text}
@@ -121,13 +131,7 @@ export function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
             <>
               <CommandGroup>
                 {match.targets.length > 0 ? (
-                  <LootMatchRow
-                    entered={entered}
-                    match={match}
-                    labels={labels}
-                    onPick={addEntry}
-                    onAsk={() => setAsked(true)}
-                  />
+                  <LootMatchRow entered={entered} match={match} labels={labels} onPick={addEntry} onAsk={ask} />
                 ) : (
                   freeText
                 )}

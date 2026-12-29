@@ -38,7 +38,7 @@ const mark = (fighterId: string, text: string, overrides: Partial<LootMark> = {}
   characterId: null,
   ...overrides,
 });
-const textLoot = (text: string, carriers: number | null = null) => ({ entryId: null, text, carriers });
+const textLoot = (text: string, carriers: number | null = null) => ({ entryId: null, text, count: 1, carriers });
 const goblins = [fighter('g1'), fighter('g2'), fighter('g3')];
 const linesOf = (overrides: Partial<FightLootInput>) =>
   lootLines({ combatants: [], npcLoot: new Map(), fighters: goblins, removed: [], marks: [], ...overrides });

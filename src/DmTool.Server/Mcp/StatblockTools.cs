@@ -77,7 +77,7 @@ public sealed class StatblockTools(IMediator mediator)
             new CopyCompendiumEntryCommand(CampaignId.From(campaignId), entryId, name, locale), cancellationToken));
 
     [McpServerTool(Name = "update_statblock")]
-    [Description("Replaces name, values, notes and base of a stat block. " + BaseHint)]
+    [Description("Replaces name, values, notes and base of a stat block. Read it first with get_statblock and pass its own values, notes and base: what you leave out is removed. " + BaseHint)]
     public async Task<StatblockResponse> UpdateStatblock(
         [Description("The id of the stat block (a UUID).")] Guid statblockId,
         [Description("The name of the stat block.")] string name,

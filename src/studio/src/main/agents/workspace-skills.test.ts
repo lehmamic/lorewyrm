@@ -10,7 +10,7 @@ import { skillFolders, WorkspaceSkills } from './workspace-skills';
 const shippedFolder = join(import.meta.dirname, '../../../skills');
 const shippedSkills = join(shippedFolder, '.agents', 'skills');
 const mcpFolder = join(import.meta.dirname, '../../../../DmTool.Server/Mcp');
-const ownSkills = ['autor', 'charakter', 'dungeon-master'];
+const ownSkills = ['autor', 'charakter', 'chronist', 'dungeon-master', 'lektor'];
 
 const placeOfAgent = { claude: '.claude/skills', codex: '.agents/skills', antigravity: '.agents/skills' };
 
@@ -71,6 +71,15 @@ describe('the skills of the app', () => {
     expect((await readdir(shippedSkills)).sort()).toEqual([...locked, ...ownSkills].sort());
     expect(locked.filter((name) => !notices.includes(`\`${name}\``))).toEqual([]);
   });
+
+  it('all have requests that should call them, and some requests need none', async () => {
+    const file = await readFile(join(shippedFolder, 'evals', 'triggers.json'), 'utf8');
+    const triggers = JSON.parse(file) as { query: string; skill: string | null }[];
+    const wanted = new Set(triggers.map(({ skill }) => skill));
+
+    expect([...wanted].filter((name) => name !== null).sort()).toEqual((await readdir(shippedSkills)).sort());
+    expect(wanted).toContain(null);
+  });
 });
 
 describe.each(ownSkills)('the own skill %s', (name) => {
@@ -84,6 +93,7 @@ describe.each(ownSkills)('the own skill %s', (name) => {
     expect(frontmatter).toContain(`\nname: ${name}\n`);
     expect(description).not.toBe('');
     expect(description.length).toBeLessThanOrEqual(1024);
+    expect(ownSkills.filter((other) => other !== name && !description.includes(`${other} `))).toEqual([]);
   });
 
   it('names only tools that the server has', async () => {

@@ -294,6 +294,8 @@ gone complementary /^Tool:/
 
 ## Gotchas
 
+- Not driven: the guide that the server sends with `initialize`. `McpToolListTests` checks its length and that its tools exist.
+- Not driven: the skills of the Studio, because the stand-in asks no model. Their evals do, see `docs/08-development.md`.
 - Not driven: `Insert into the terminal` and the small jobs such as `Summarise`.
 - At 800 px the panel lies over the page. The navigation stays above it.
 - The blocks beside the agent add `Watch night`, `Ambush on the pier`, `Old Ferrand` and an unfinished character to the campaign.

@@ -57,7 +57,6 @@ export function useSessionsView(campaignId: string) {
     }
   }, [needsView, change]);
 
-  // openSession: the session on the page, with the day it lies on, if it has one.
   const chooseView = useCallback(
     (next: SessionsView, openSession: { day: LocalDate | null } | null) => {
       storage.set(storageKey, next);

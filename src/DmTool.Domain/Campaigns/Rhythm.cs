@@ -99,7 +99,6 @@ public sealed class Rhythm
         return dates;
     }
 
-    // What one game covers: no other date is suggested in the same period.
     private DateInterval PeriodOf(LocalDate date) =>
         (Kind, Slots.SelectMany(slot => slot.Weeks).Distinct().Count()) switch
         {

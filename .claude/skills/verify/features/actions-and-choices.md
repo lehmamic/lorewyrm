@@ -19,6 +19,7 @@ actions.
 - `action-uses` ticks off a limited use at the action, the same value as in the list of resources, and a rest gives it back.
 - `choice-offer` offers the marked choices after the rest that the mark names, and takes the offer back with the rest.
 - `feature-list` shows every feature in its group with origin, text, uses and what was chosen, with a filter in the address.
+  A chosen entry shows the text of the rule system for that choice, never one of a closed book.
 - `choice-change` changes a choice in a dialog as creation shows it, from the offer, the pencil and the command bar, with undo. The pencil
   opens all changeable choices of its feature with their follow-ups.
 - `choice-check` refuses what creation refuses, also a closed book, and keeps what was chosen before a rule option was switched off.
@@ -131,6 +132,7 @@ click in listitem "Bell calls" button "Show more"
 see in listitem "Bell calls" text "One long note: flames in sight."
 click in listitem "Bell calls" button "Show less"
 text listitem "Sworn oath" /Teaching[\s\S]*Lesson[\s\S]*Knots/
+text listitem "Practised hands" /Fire hook[\s\S]*drag the target[\s\S]*Ember sling[\s\S]*marks the target/
 see in listitem "Bell calls" button ="Change Bell calls"
 gone button ="Change Lesson"
 gone in listitem "Second trade" button /^Change/
@@ -1033,6 +1035,8 @@ click in complementary "Tool: Details" button ="Close"
 hover button "Mark of Bell mace: Tolling"
 see text "The target hears the bell again at the start of its next turn."
 press "Escape"
+click tab "Features"
+text listitem "Practised hands" /Bell mace[\s\S]*a hit rings in the ears[\s\S]*Ember sling/
 ```
 
 ```steps gm
@@ -1051,6 +1055,10 @@ see text "This entry is not available."
 gone text /hears the bell again/
 shot closed-mark
 press "Escape"
+click tab "Features"
+text listitem "Practised hands" /Bell mace\s*Book not available\s*Ember sling[\s\S]*marks the target/
+gone text /a hit rings in the ears/
+shot closed-choice
 ```
 
 - **A rest that gives back a part.** The flares get one back at a breather and all at the night's rest. The breather shows the list first, the

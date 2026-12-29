@@ -195,12 +195,15 @@ internal sealed class CharacterDraftEditor(
 
     private async Task RemoveGoneAsync(JsonObject before)
     {
-        var left = (await TraceAsync(Character)).Select(entry => entry.Id).ToHashSet(StringComparer.Ordinal);
-        var gone = (await TraceAsync(before)).Select(entry => entry.Id).Where(id => !left.Contains(id)).ToList();
-        if (gone.Count > 0)
-        {
-            RemoveChoices(BelongsTo(gone));
-        }
+        var earlier = await TraceAsync(before);
+        var current = await TraceAsync(Character);
+        var left = current.Select(entry => entry.Id).ToHashSet(StringComparer.Ordinal);
+        var isOfGone = BelongsTo([.. earlier.Select(entry => entry.Id).Where(id => !left.Contains(id))]);
+        // Where entries have levels, one that another entry took closes choices although their entry stays
+        HashSet<string> closed = levels is null
+            ? []
+            : KeysOf(earlier).Except(KeysOf(current), StringComparer.Ordinal).ToHashSet(StringComparer.Ordinal);
+        RemoveChoices(key => isOfGone(key) || closed.Contains(key));
 
         while (true)
         {
@@ -281,6 +284,9 @@ internal sealed class CharacterDraftEditor(
 
     private static Func<string, bool> BelongsTo(IReadOnlyCollection<string> ids) =>
         key => ids.Any(id => key.StartsWith($"{id}#", StringComparison.Ordinal));
+
+    private static IEnumerable<string> KeysOf(IEnumerable<TracedEntry> traced) =>
+        traced.SelectMany(entry => entry.Choices).Select(choice => choice.Key);
 
     private static string OwnerOf(string key) => key[..Math.Max(key.LastIndexOf('#'), 0)];
 

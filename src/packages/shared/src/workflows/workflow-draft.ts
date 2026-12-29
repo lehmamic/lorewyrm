@@ -1,8 +1,8 @@
-import type { CharacterDraft, CharacterEntry, ChoiceSelection } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, CharacterEntry, ChoiceSelection, TracedEntry } from '@lorewyrm/plugin-api';
 
 import type { PickMember } from '../features/chosen-lists';
 import { type Choose, restoredFollowUps, splitChoose } from '../features/list-selection';
-import { characterEntryIds, traceEntries } from '../rule-engine/character-entries';
+import { traceEntries } from '../rule-engine/character-entries';
 import type { PackFind } from '../rule-engine/pack-find';
 import { isPurchase, ownEntries, type Purchase, purchasesOf, quantityOf, withPurchase } from './shop/purchases';
 import { nameStepId } from './visible-steps';
@@ -261,10 +261,23 @@ function withLateFallen(before: WorkflowDraftState, after: WorkflowDraftState): 
   return { ...after, shelf: { ...before.shelf, [replaced]: shelved } };
 }
 
+// Where entries have levels, one that another entry took closes choices although their entry stays.
+function closedChoices(before: readonly TracedEntry[], after: readonly TracedEntry[]): ReadonlySet<string> {
+  const keysOf = (traced: readonly TracedEntry[]) => traced.flatMap(({ choices }) => choices.map(({ key }) => key));
+  const open = new Set(keysOf(after));
+  return new Set(keysOf(before).filter((key) => !open.has(key)));
+}
+
 function withoutGone(state: WorkflowDraftState, next: WorkflowDraftState, find: PackFind): WorkflowDraftState {
-  const left = new Set(characterEntryIds(next.character, find));
-  const gone = characterEntryIds(state.character, find).filter((id) => !left.has(id));
-  const cleaned = gone.length > 0 ? { ...next, character: withoutChoices(next, belongsTo(gone)) } : next;
+  const before = traceEntries(state.character, find);
+  const after = traceEntries(next.character, find);
+  const left = new Set(after.map(({ id }) => id));
+  const isOfGone = belongsTo(before.map(({ id }) => id).filter((id) => !left.has(id)));
+  const closed = find.entryLevels ? closedChoices(before, after) : new Set<string>();
+  const isDropped = (key: string) => isOfGone(key) || closed.has(key);
+  const cleaned = Object.keys(next.character.choices).some(isDropped)
+    ? { ...next, character: withoutChoices(next, isDropped) }
+    : next;
   return withoutOrphans(cleaned, find);
 }
 

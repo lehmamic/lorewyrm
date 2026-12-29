@@ -4,6 +4,7 @@ using DmTool.Application.Abstractions.Mail;
 using DmTool.Application.Abstractions.Packages;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.Sessions;
 using DmTool.Domain.RulePlugins;
 using DmTool.Infrastructure.Compendium;
 using DmTool.Infrastructure.DataProtection;
@@ -16,6 +17,7 @@ using DmTool.Infrastructure.Persistence.Articles;
 using DmTool.Infrastructure.Persistence.Books;
 using DmTool.Infrastructure.Persistence.Campaigns;
 using DmTool.Infrastructure.Persistence.Characters;
+using DmTool.Infrastructure.Persistence.Cleanup;
 using DmTool.Infrastructure.Persistence.Compendium;
 using DmTool.Infrastructure.Persistence.Compendium.Migration;
 using DmTool.Infrastructure.Persistence.Encounters;
@@ -32,6 +34,7 @@ using DmTool.Infrastructure.RuleEngine;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using NodaTime;
 
 namespace DmTool.Infrastructure;
 
@@ -58,6 +61,7 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddScoped<IArticleRepository, MongoArticleRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, ArticleIndexes>();
         builder.Services.AddSingleton<ICollectionMigration, ArticleFieldMigration>();
+        builder.Services.AddSingleton<ICollectionMigration, ArticleLanguageMigration>();
         builder.Services.AddSingleton<ICollectionMigration, ArticleStatusMigration>();
         builder.Services.AddSingleton<ICollectionMigration, ArticlePlayedMigration>();
         builder.Services.AddSingleton<ICollectionMigration, NpcVitalsMigration>();
@@ -86,9 +90,15 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionIndexes, RulePluginIndexes>();
         builder.Services.AddScoped<ICompendiumRepository, MongoCompendiumRepository>();
         builder.Services.AddScoped<ICompendiumEntryReader>(services => services.GetRequiredService<ICompendiumRepository>());
+        builder.Services.AddScoped<ICompendiumEntryStore>(services => services.GetRequiredService<ICompendiumRepository>());
         builder.Services.AddSingleton<ICollectionIndexes, CompendiumEntryIndexes>();
+        builder.Services.AddScoped<IEntryReplacementRepository, MongoEntryReplacementRepository>();
+        builder.Services.AddSingleton<ICollectionIndexes, EntryReplacementIndexes>();
+        builder.Services.AddScoped<ICleanupJournal, MongoCleanupJournal>();
+        builder.Services.AddSingleton<ICollectionIndexes, CleanupIndexes>();
         builder.Services.AddSingleton<ICollectionMigration, CompendiumLayerMigration>();
         builder.Services.AddScoped<IBookContentRepository, MongoBookContentRepository>();
+        builder.Services.AddScoped<IRetiredBookSectionStore>(services => services.GetRequiredService<IBookContentRepository>());
         builder.Services.AddSingleton<ICollectionIndexes, BookSectionIndexes>();
         builder.Services.AddSingleton<ICollectionMigration, BookSectionLayerMigration>();
         builder.Services.AddScoped<IContentPackRepository, MongoContentPackRepository>();
@@ -99,7 +109,12 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<MongoMailOutbox>();
         builder.Services.AddSingleton<IMailOutbox>(services => services.GetRequiredService<MongoMailOutbox>());
         builder.Services.AddSingleton<ICollectionIndexes, OutgoingMailIndexes>();
+        builder.Services.AddScoped<ISessionMailQueue, MongoSessionMailQueue>();
+        builder.Services.AddSingleton<ICollectionIndexes, SessionMailIndexes>();
+        builder.Services.AddSingleton(SessionMails(builder.Configuration));
         builder.Services.AddScoped<IImageStore, GridFsImageStore>();
+        builder.Services.AddScoped<IUsedImages, MongoUsedImages>();
+        builder.Services.AddSingleton<ICollectionIndexes, ImageIndexes>();
         builder.Services.AddHostedService<MongoIndexInitializer>();
         builder.Services.AddHostedService<MongoMigrationRunner>();
 
@@ -143,16 +158,26 @@ public static class InfrastructureServiceCollectionExtensions
         }
     }
 
+    private static SessionMailOptions SessionMails(IConfiguration configuration) =>
+        new(configuration.GetSection(SessionMailOptions.Section)
+            .GetValue<TimeSpan?>(nameof(SessionMailOptions.QuietPeriod)) is { } quietPeriod
+            ? Duration.FromTimeSpan(quietPeriod)
+            : SessionMailOptions.DefaultQuietPeriod);
+
     private static void AddMailDispatch(IHostApplicationBuilder builder)
     {
         if (builder.Configuration.GetConnectionString(MailConnectionName) is not { Length: > 0 } connection)
         {
+            builder.Services.AddSingleton(new MailSender(MailConnection.DefaultFromName, Address: null));
             builder.Services.AddHostedService<MissingMailConnectionWarning>();
             return;
         }
 
-        builder.Services.AddSingleton(MailConnection.Parse(connection));
+        var mail = MailConnection.Parse(connection);
+        builder.Services.AddSingleton(mail);
+        builder.Services.AddSingleton(new MailSender(mail.FromName, mail.From));
         builder.Services.AddSingleton<IMailTransport, SmtpMailTransport>();
         builder.Services.AddHostedService<MailDispatcher>();
+        builder.Services.AddHostedService<SessionMailDispatcher>();
     }
 }

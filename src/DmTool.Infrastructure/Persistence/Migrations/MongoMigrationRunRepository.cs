@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Migrations;
 using DmTool.Domain.RuleSystems;
@@ -159,6 +160,21 @@ internal sealed class MongoMigrationRunRepository(IMongoDatabase database, ICloc
         var id = MigrationItemDocument.IdOf(runId, subject);
 
         return (await _items.Find(item => item.Id == id).FirstOrDefaultAsync(cancellationToken))?.ToItem();
+    }
+
+    public async IAsyncEnumerable<MigrationItem> ReadStateBackupsAsync(
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        using var cursor = await _items
+            .Find(item => item.Outcome == MigrationOutcome.Migrated && (item.Character != null || item.Statblock != null))
+            .ToCursorAsync(cancellationToken);
+        while (await cursor.MoveNextAsync(cancellationToken))
+        {
+            foreach (var document in cursor.Current)
+            {
+                yield return document.ToItem();
+            }
+        }
     }
 
     public Task DeleteItemAsync(

@@ -25,4 +25,6 @@ public sealed record ArticleResponse(
     Instant CreatedAt,
     Instant? UpdatedAt,
     Instant? PlayedAt,
-    bool? IsPlayed);
+    bool? IsPlayed,
+    string Language,
+    IReadOnlyList<string> Languages);

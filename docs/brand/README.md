@@ -28,6 +28,8 @@ change the paths or tokens and run the script again.
 Derived files use the dark tile (`--surface` with a `--border` frame) with the mark in `--text` (#e5e9f0). The mark
 fills about 72 % of the tile width, the simplified mark about 85 %.
 
-- `src/web/public/`: `favicon.svg`, `favicon.ico` (16, 32, 48), `apple-touch-icon.png` (180, full bleed).
+- `src/web/public/`: `favicon.svg`, `favicon.ico` (16, 32, 48), `apple-touch-icon.png` (180, full bleed) and, for
+  `manifest.webmanifest` of the installed web app, `icon-192.png`, `icon-512.png` and `icon-maskable-512.png` (full bleed,
+  the mark at 384 of 512 inside the safe zone).
 - `src/studio/build/`: `icon.icns` (macOS, tile at 824 of 1024 with the simplified mark at 16 and 32), `icon.ico`
   (Windows, 16 to 256), `icon.png` (1024). electron-builder picks them up from `build/`.

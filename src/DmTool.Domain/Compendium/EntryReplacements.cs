@@ -16,15 +16,18 @@ public sealed class EntryReplacements
 
     public IReadOnlyList<EntryReplacement> Effective { get; }
 
+    public IReadOnlyList<EntryReplacement> Chosen { get; private init; } = [];
+
     public bool IsEmpty => _targets.Count == 0;
 
-    public static EntryReplacements Of(IEnumerable<ReplacementClaim> claims, IReadOnlySet<CompendiumEntryId> active)
+    public static EntryReplacements Of(IReadOnlyCollection<ReplacementClaim> claims, IReadOnlySet<CompendiumEntryId> active)
     {
         var successors = claims
             .GroupBy(claim => claim.Replaces)
             .ToDictionary(
                 group => group.Key,
-                group => group.OrderByDescending(claim => claim.IsActive)
+                group => group.OrderByDescending(claim => claim.IsChosen)
+                    .ThenByDescending(claim => claim.IsActive)
                     .ThenBy(claim => claim.By.Value, StringComparer.Ordinal)
                     .First()
                     .By);
@@ -53,18 +56,20 @@ public sealed class EntryReplacements
         return new EntryReplacements(
             targets,
             targets.Where(target => active.Contains(target.Value))
-                .Select(target => new EntryReplacement(target.Key, target.Value)));
+                .Select(target => new EntryReplacement(target.Key, target.Value)))
+        {
+            Chosen = [.. claims.Where(claim => claim.IsChosen).Select(claim => new EntryReplacement(claim.Replaces, claim.By))],
+        };
     }
+
+    public static EntryReplacements OfPairs(IReadOnlyCollection<EntryReplacement> pairs) =>
+        new(pairs.Select(pair => KeyValuePair.Create(pair.From, pair.To)), pairs);
 
     public CompendiumEntryId Resolve(CompendiumEntryId id) => _targets.GetValueOrDefault(id.Value, id);
 
     public IReadOnlyList<string> ReplacedBy(CompendiumEntryId id) => [.. _sources[id]];
 
-    public EntryReplacements Only(IReadOnlyCollection<EntryReplacement> pairs)
-    {
-        var kept = Effective.Intersect(pairs).ToArray();
-        return new EntryReplacements(kept.Select(pair => KeyValuePair.Create(pair.From, pair.To)), kept);
-    }
+    public EntryReplacements Only(IReadOnlyCollection<EntryReplacement> pairs) => OfPairs([.. Effective.Intersect(pairs)]);
 
     public string InId(string value)
     {

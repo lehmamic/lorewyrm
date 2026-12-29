@@ -9,6 +9,7 @@ using DmTool.Server.Images;
 using DmTool.Server.Mcp;
 using DmTool.Server.Packages;
 using DmTool.Server.RulePlugins;
+using DmTool.Server.WebApp;
 using ModelContextProtocol.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,7 +19,8 @@ builder.AddServiceDefaults();
 builder.AddApiAuthentication();
 
 builder.Services
-    .AddMcpServer()
+    .AddMcpServer(options => options.ServerInstructions = McpInstructions.Text)
+    .WithArgumentErrors()
     .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
     .WithTools<ViewerTools>()
     .WithTools<WorldTools>(McpJson.Options)
@@ -31,6 +33,8 @@ builder.Services
     .WithTools<SessionTools>(McpJson.Options)
     .WithTools<SessionLogTools>(McpJson.Options)
     .WithTools<CharacterTools>(McpJson.Options)
+    .WithTools<CharacterWorkflowTools>(McpJson.Options)
+    .WithTools<CharacterPlayTools>(McpJson.Options)
     .WithTools<MemberTools>(McpJson.Options)
     .WithTools<ContentTools>(McpJson.Options);
 
@@ -54,7 +58,7 @@ var app = builder.Build();
 app.UseGraphQLCompression();
 
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(WebAppFiles.Options);
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -76,7 +80,7 @@ app.MapPluginHost();
 
 app.MapDefaultEndpoints();
 
-app.MapFallbackToFile("index.html");
+app.MapFallbackToFile("index.html", WebAppFiles.Options);
 
 app.AssertApiEndpointsAreProtected();
 

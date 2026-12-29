@@ -1,10 +1,18 @@
-import { MarkdownText } from '../markdown/markdown-text';
+import { ArticleMarkdown } from '../articles/article-markdown';
 import type { NpcData } from './npc-draft';
 import { NpcSectionBlock } from './npc-section-block';
 import { npcTextFields } from './npc-text-field';
 import { useNpcLabels } from './use-npc-labels';
 
-export function NpcTexts({ npc, isCompact }: { npc: NpcData; isCompact?: boolean }) {
+export function NpcTexts({
+  npc,
+  isCompact,
+  language,
+}: {
+  npc: NpcData;
+  isCompact?: boolean;
+  language: string | null | undefined;
+}) {
   const labels = useNpcLabels();
 
   return npcTextFields.map((field) => {
@@ -12,7 +20,7 @@ export function NpcTexts({ npc, isCompact }: { npc: NpcData; isCompact?: boolean
 
     return text ? (
       <NpcSectionBlock key={field} title={labels[field]} level={3} isCompact={isCompact}>
-        <MarkdownText>{text}</MarkdownText>
+        <ArticleMarkdown language={language}>{text}</ArticleMarkdown>
       </NpcSectionBlock>
     ) : null;
   });

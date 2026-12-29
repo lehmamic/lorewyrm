@@ -826,7 +826,7 @@ text listitem "Rally" "You steady one ally with a calm word."
 checked in listitem "Rally" checkbox "Breath: use 1"
 ```
 
-- **A stranger** finds nothing, and as another player of the campaign gets no button and is refused.
+- **A stranger** finds nothing, and as another player of the campaign reads the sheet, gets no button and is refused.
 
 ```steps admin
 signin
@@ -844,10 +844,10 @@ goto /
 click button "Accept the invitation to The Night Watch"
 see h1 "The Night Watch"
 goto /campaigns/<night>/characters/<wren>
-settle
+text listitem "Rally" "You steady one ally with a calm word."
 gone checkbox /^Breath: use/
 gone button /^Change (Drilled tools|Bell calls|Oath|Watchword)$/
-refused "not found" graphql mutation { changeCharacterChoice(input: { id: "<wren>", key: "create#watchword", selection: "{\"options\":[\"steady\"]}" }) { errors { ... on Error { message } } } }
+refused "Only the player and the game masters" graphql mutation { changeCharacterChoice(input: { id: "<wren>", key: "create#watchword", selection: "{\"options\":[\"steady\"]}" }) { errors { ... on Error { message } } } }
 ```
 
 - **In the side panel** of a running session the actions, filters and uses work like on the page.

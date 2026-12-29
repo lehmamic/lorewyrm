@@ -75,7 +75,7 @@ public sealed class NpcTests
         var scene = Seed(ArticleCategory.Scene);
         scene.AssignNpc(Seed(ArticleCategory.Person), Later);
 
-        scene.Update(scene.Name, category, null, null, null, Later);
+        scene.Update(ContentLanguage.English, scene.Text().Name, category, null, null, null, Later);
 
         Assert.Equal(kept, scene.AssignedNpcs.Value.Count);
     }
@@ -83,18 +83,19 @@ public sealed class NpcTests
     [Fact]
     public void KeepsTrimmedTextsAndLeavesOutEmptyOnes()
     {
-        var npc = Details(appearance: " Scarred ", secret: "  ", loot: [LootItem.OfText(" 2d6 gold ")]);
+        var npc = Texts(appearance: " Scarred ", secret: "  ");
+        var details = Details(loot: [LootItem.OfText(" 2d6 gold ")]);
 
         Assert.Equal("Scarred", npc.Appearance);
         Assert.Null(npc.Secret);
-        Assert.Equal("2d6 gold", Assert.Single(npc.Loot.Value).Text);
+        Assert.Equal("2d6 gold", Assert.Single(details.Loot.Value).Text);
     }
 
     [Fact]
     public void LimitsTextsAndLoot()
     {
-        Assert.Throws<DomainException>(() => Details(appearance: new string('a', NpcDetails.TextMaxLength + 1)));
-        Assert.Throws<DomainException>(() => Details(secret: new string('a', NpcDetails.TextMaxLength + 1)));
+        Assert.Throws<DomainException>(() => Texts(appearance: new string('a', NpcTexts.TextMaxLength + 1)));
+        Assert.Throws<DomainException>(() => Texts(secret: new string('a', NpcTexts.TextMaxLength + 1)));
         Assert.Throws<DomainException>(() => LootItem.OfText(" "));
         Assert.Throws<DomainException>(() => LootItem.OfText(new string('a', LootItem.TextMaxLength + 1)));
         Assert.Throws<DomainException>(() =>
@@ -102,33 +103,50 @@ public sealed class NpcTests
     }
 
     [Fact]
+    public void CountsAnEntryAndNeverAText()
+    {
+        var rope = CompendiumEntryId.From("dnd-2024:item:rope");
+
+        Assert.Equal(1, LootItem.OfEntry(rope).Count);
+        Assert.Equal(LootItem.MaxCount, LootItem.OfEntry(rope, LootItem.MaxCount).Count);
+        Assert.Equal(LootItem.OfEntry(rope).Key, LootItem.OfEntry(rope, 3).Key);
+        Assert.NotEqual(LootItem.OfEntry(rope), LootItem.OfEntry(rope, 3));
+        Assert.Equal(1, LootItem.OfText("3 ropes").Count);
+        Assert.Throws<DomainException>(() => LootItem.OfEntry(rope, 0));
+        Assert.Throws<DomainException>(() => LootItem.OfEntry(rope, LootItem.MaxCount + 1));
+    }
+
+    [Fact]
     public void KeepsMotivationRelationshipsAndRumoursAsSecrets()
     {
-        var npc = new NpcDetails(null, null, " Gold ", " Hates Mira ", " A ghost ", null, null, []);
+        var npc = Npc();
+        npc.ChangeNpc(new NpcTexts(null, null, " Gold ", " Hates Mira ", " A ghost ", null), Later);
 
-        foreach (var details in new[] { npc, npc.WithStatblock(NpcStatblock.OfStatblock(StatblockId.New())) })
+        foreach (var statblock in new[] { null, NpcStatblock.OfStatblock(StatblockId.New()) })
         {
+            npc.ChangeNpc(npc.Npc!.WithStatblock(statblock), Later);
+            var texts = npc.Text().Npc;
             Assert.Equal(
                 ("Gold", "Hates Mira", "A ghost"),
-                (details.Motivation?.Value, details.Relationships?.Value, details.Rumours?.Value));
-            Assert.Null(details.Motivation?.RevealTo(CampaignRole.Player));
-            Assert.Null(details.Relationships?.RevealTo(CampaignRole.Player));
-            Assert.Null(details.Rumours?.RevealTo(CampaignRole.Player));
+                (texts.Motivation?.Value, texts.Relationships?.Value, texts.Rumours?.Value));
+            Assert.Null(texts.Motivation?.RevealTo(CampaignRole.Player));
+            Assert.Null(texts.Relationships?.RevealTo(CampaignRole.Player));
+            Assert.Null(texts.Rumours?.RevealTo(CampaignRole.Player));
         }
     }
 
     [Fact]
     public void LimitsMotivationRelationshipsAndRumoursAndLeavesOutEmptyOnes()
     {
-        var tooLong = new string('a', NpcDetails.TextMaxLength + 1);
-        var empty = new NpcDetails(null, null, " ", "", " ", null, null, []);
+        var tooLong = new string('a', NpcTexts.TextMaxLength + 1);
+        var empty = new NpcTexts(null, null, " ", "", " ", null);
 
         Assert.Null(empty.Motivation);
         Assert.Null(empty.Relationships);
         Assert.Null(empty.Rumours);
-        Assert.Throws<DomainException>(() => new NpcDetails(null, null, tooLong, null, null, null, null, []));
-        Assert.Throws<DomainException>(() => new NpcDetails(null, null, null, tooLong, null, null, null, []));
-        Assert.Throws<DomainException>(() => new NpcDetails(null, null, null, null, tooLong, null, null, []));
+        Assert.Throws<DomainException>(() => new NpcTexts(null, null, tooLong, null, null, null));
+        Assert.Throws<DomainException>(() => new NpcTexts(null, null, null, tooLong, null, null));
+        Assert.Throws<DomainException>(() => new NpcTexts(null, null, null, null, tooLong, null));
     }
 
     [Fact]
@@ -150,14 +168,14 @@ public sealed class NpcTests
     public void AnotherCategoryKeepsTheDetailsAndTheStatus()
     {
         var person = Npc();
-        person.ChangeNpc(Details(appearance: "Scarred"), Later);
+        person.ChangeNpc(Texts(appearance: "Scarred"), Later);
         person.ChangeStatus(ArticleStatus.Published, Later);
 
         Change(person, ArticleCategory.Organisation);
         Change(person, ArticleCategory.Person);
 
         Assert.True(person.IsPublished);
-        Assert.Equal("Scarred", person.Npc?.Appearance);
+        Assert.Equal("Scarred", person.Text().Npc.Appearance);
     }
 
     [Fact]
@@ -175,26 +193,26 @@ public sealed class NpcTests
     {
         var person = ArticleFactory.InWorld(World, "Mira", ArticleCategory.Person);
 
-        person.ChangeRole(" Harbour master ", Later);
-        Assert.Equal("Harbour master", person.Role);
+        person.ChangeRole(ContentLanguage.English, " Harbour master ", Later);
+        Assert.Equal("Harbour master", person.Text().Role);
 
-        person.ChangeRole(" ", Later);
-        Assert.Null(person.Role);
-        Assert.Throws<DomainException>(() => person.ChangeRole(new string('a', Article.RoleMaxLength + 1), Later));
+        person.ChangeRole(ContentLanguage.English, " ", Later);
+        Assert.Null(person.Text().Role);
+        Assert.Throws<DomainException>(() => person.ChangeRole(ContentLanguage.English, new string('a', Article.RoleMaxLength + 1), Later));
     }
 
     [Fact]
     public void OnlyAPersonHasARoleAndAnotherCategoryDropsIt()
     {
         var person = Npc();
-        person.ChangeRole("Captain", Later);
+        person.ChangeRole(ContentLanguage.English, "Captain", Later);
 
         Change(person, ArticleCategory.Person);
-        Assert.Equal("Captain", person.Role);
+        Assert.Equal("Captain", person.Text().Role);
 
         Change(person, ArticleCategory.Organisation);
-        Assert.Null(person.Role);
-        Assert.Throws<DomainException>(() => person.ChangeRole("Captain", Later));
+        Assert.Null(person.Text().Role);
+        Assert.Throws<DomainException>(() => person.ChangeRole(ContentLanguage.English, "Captain", Later));
     }
 
     [Fact]
@@ -202,11 +220,11 @@ public sealed class NpcTests
     {
         var person = ArticleFactory.InWorld(World, "Mira", ArticleCategory.Person);
 
-        person.TakeRoleFrom(ArticleFactory.InWorld(World, "Captain", ArticleCategory.Profession), Later);
+        person.TakeRoleFrom(ContentLanguage.English, ArticleFactory.InWorld(World, "Captain", ArticleCategory.Profession), Later);
 
-        Assert.Equal("Captain", person.Role);
+        Assert.Equal("Captain", person.Text().Role);
         Assert.Throws<DomainException>(() =>
-            person.TakeRoleFrom(ArticleFactory.InCampaign(Campaign, "Spy", ArticleCategory.Profession), Later));
+            person.TakeRoleFrom(ContentLanguage.English, ArticleFactory.InCampaign(Campaign, "Spy", ArticleCategory.Profession), Later));
     }
 
     [Theory]
@@ -218,23 +236,23 @@ public sealed class NpcTests
         var captain = ArticleFactory.InWorld(World, "Captain", ArticleCategory.Profession);
         var person = Npc();
 
-        person.TakeRoleFrom(captain, Later);
+        person.TakeRoleFrom(ContentLanguage.English, captain, Later);
         Change(person, ArticleCategory.Person);
-        Assert.Equal(captain.Id, person.RoleSource);
+        Assert.Equal(captain.Id, person.Text().RoleSource);
 
-        person.ChangeRole(role, Later);
-        Assert.Null(person.RoleSource);
+        person.ChangeRole(ContentLanguage.English, role, Later);
+        Assert.Null(person.Text().RoleSource);
     }
 
     [Fact]
     public void AnotherCategoryDropsTheSourceOfTheRole()
     {
         var person = Npc();
-        person.TakeRoleFrom(ArticleFactory.InWorld(World, "Captain", ArticleCategory.Profession), Later);
+        person.TakeRoleFrom(ContentLanguage.English, ArticleFactory.InWorld(World, "Captain", ArticleCategory.Profession), Later);
 
         Change(person, ArticleCategory.Organisation);
 
-        Assert.Null(person.RoleSource);
+        Assert.Null(person.Text().RoleSource);
     }
 
     [Fact]
@@ -330,10 +348,12 @@ public sealed class NpcTests
     private static Article Npc() => ArticleFactory.InCampaign(Campaign, "Captain Vex", ArticleCategory.Person);
 
     private static void Change(Article article, ArticleCategory category) =>
-        article.Update(article.Name, category, article.Status, article.Summary, article.Content, Later);
+        article.Update(ContentLanguage.English, article.Text().Name, category, article.Status, article.Text().Summary, article.Text().Content, Later);
 
     private static Article Seed(ArticleCategory category) => ArticleFactory.InCampaign(Campaign, "Vex", category);
 
-    private static NpcDetails Details(string? appearance = null, string? secret = null, IReadOnlyList<LootItem>? loot = null) =>
-        new(appearance, null, null, null, null, secret, null, loot ?? []);
+    private static NpcDetails Details(IReadOnlyList<LootItem>? loot = null) => new(null, loot ?? []);
+
+    private static NpcTexts Texts(string? appearance = null, string? secret = null) =>
+        new(appearance, null, null, null, null, secret);
 }

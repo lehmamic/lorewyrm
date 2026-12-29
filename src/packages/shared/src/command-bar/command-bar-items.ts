@@ -28,6 +28,7 @@ export type BarItem = {
   parameters: AppCommandValues;
   title: string;
   description?: string;
+  keywords?: readonly string[];
   icon?: ReactNode;
   group: BarGroup;
   isMatchedBySource?: boolean;
@@ -66,6 +67,7 @@ function toHitItem(command: AppCommand, hit: AppCommandHit, group: BarGroup): Ba
     parameters: hit.parameters,
     title: hit.title,
     description: hit.description,
+    keywords: hit.keywords,
     icon: hit.icon ?? command.icon,
     group,
   };

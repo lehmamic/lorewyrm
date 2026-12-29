@@ -145,12 +145,23 @@ public sealed class ReplacedEntryResolvingTests
     }
 
     [Fact]
+    public async Task TheCountOfLootSavedWithAFormerIdIsKept()
+    {
+        var saved = LootItem.OfEntry(CompendiumEntryId.From(Marsh), 4);
+
+        var loot = Assert.Single(await _context.LootReferences.ResolveAsync(
+            _campaign, [saved], [new LootItemData(EntryId: Fen)], [saved], (10, "An NPC"), Token));
+
+        Assert.Equal((Fen, 4), (loot.EntryId!.Value.Value, loot.Count));
+    }
+
+    [Fact]
     public async Task LoadingACharacterFollowsFormerIdsWithoutWriting()
     {
         var character = Finished(Marsh);
         var saved = character.Version;
 
-        var (loaded, _) = await _context.CharacterLoader(_engine).LoadAsync(character.Id, _context.Policy, Token);
+        var (loaded, _) = await _context.CharacterLoader(_engine).LoadForReadAsync(character.Id, _context.Policy, Token);
 
         Assert.Contains(Fen, loaded.State, StringComparison.Ordinal);
         Assert.DoesNotContain(Marsh, loaded.State, StringComparison.Ordinal);
@@ -203,7 +214,7 @@ public sealed class ReplacedEntryResolvingTests
         _context.Has(Plugin("1.2.0", pack: PackWith("dnd-2024:item:third-lamp", "dnd-2024:item:second-lamp")));
         var character = Finished("dnd-2024:item:first-lamp");
 
-        var (loaded, _) = await _context.CharacterLoader(_engine).LoadAsync(character.Id, _context.Policy, Token);
+        var (loaded, _) = await _context.CharacterLoader(_engine).LoadForReadAsync(character.Id, _context.Policy, Token);
 
         Assert.Contains("dnd-2024:item:third-lamp", loaded.State, StringComparison.Ordinal);
     }
@@ -217,7 +228,7 @@ public sealed class ReplacedEntryResolvingTests
             Install("1.0.2", pack: PackWith("dnd-2024:item:third-lamp", "dnd-2024:item:second-lamp")), Token);
         var character = Finished("dnd-2024:item:first-lamp");
 
-        var (loaded, _) = await _context.CharacterLoader(_engine).LoadAsync(character.Id, _context.Policy, Token);
+        var (loaded, _) = await _context.CharacterLoader(_engine).LoadForReadAsync(character.Id, _context.Policy, Token);
 
         Assert.Equal(["1.0.2"], (await _context.RulePlugins.ListAsync(Token)).Select(plugin => plugin.Manifest.Version.Value));
         Assert.Contains("dnd-2024:item:third-lamp", loaded.State, StringComparison.Ordinal);
@@ -251,13 +262,13 @@ public sealed class ReplacedEntryResolvingTests
             .Handle(new GetCompendiumEntriesQuery(ids, "en", _context.SourceAccess.CampaignWithBooks), Token);
 
     private Task<IReadOnlyList<LootItem>> Loot(string id) =>
-        _context.LootReferences.ResolveAsync(_campaign, [], [new LootItemData(EntryId: id)], (10, "An NPC"), Token);
+        _context.LootReferences.ResolveAsync(_campaign, [], [new LootItemData(EntryId: id)], [], (10, "An NPC"), Token);
 
     private Article KeepingNpc()
     {
         var npc = ArticleFactory.InCampaign(_campaign, "Captain Vex", ArticleCategory.Person);
         npc.ChangeNpc(
-            new NpcDetails("", "", "", "", "", "", NpcStatblock.OfEntry(CompendiumEntryId.From(Marsh)), []),
+            new NpcDetails(NpcStatblock.OfEntry(CompendiumEntryId.From(Marsh)), []),
             WorldFactory.CreatedAt);
         return npc;
     }

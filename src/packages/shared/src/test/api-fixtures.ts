@@ -299,6 +299,7 @@ export function sessionFixture(overrides: Partial<Record<string, unknown>> = {})
     title: 'Session 1',
     status: 'DRAFT',
     date: null as string | null,
+    calendarFile: null as string | null,
     campaign: { __typename: 'SessionCampaign', campaignId: 'campaign-1', name: 'The Sunken Crown' },
     proposals: [] as ReturnType<typeof proposalFixture>[],
     voters: [] as ReturnType<typeof voterFixture>[],
@@ -324,7 +325,7 @@ export function notificationFixture(overrides: Partial<Record<string, unknown>> 
     createdAt: '2026-12-01T09:00:00Z',
     isRead: false,
     campaign: { __typename: 'SessionCampaign', campaignId: 'campaign-1', name: 'The Sunken Crown' },
-    session: { __typename: 'NotificationSession', sessionId: 'session-1', title: 'Session 1' },
+    session: { __typename: 'NotificationSession', sessionId: 'session-1', title: 'Session 1', isDeleted: false },
     ...overrides,
   };
 }
@@ -359,7 +360,13 @@ export function combatantFixture(overrides: Partial<Record<string, unknown>> = {
     npcId: null as string | null,
     side: 'ENEMY',
     quantity: 1,
-    loot: [] as { __typename: string; entryId: string | null; text: string | null; carriers: number | null }[],
+    loot: [] as {
+      __typename: string;
+      entryId: string | null;
+      text: string | null;
+      count?: number;
+      carriers: number | null;
+    }[],
     ...overrides,
   };
 }
@@ -616,6 +623,10 @@ export function articleFixture(overrides: Partial<Record<string, unknown>> = {})
     summary: null as string | null,
     content: null as string | null,
     role: null as string | null,
+    language: 'en',
+    languages: ['en'],
+    texts: [] as unknown[],
+    searchTexts: [] as string[],
     viewerCanEdit: true,
     isCampaignArticle: false,
     npc: null as Record<string, unknown> | null,
@@ -663,6 +674,7 @@ function articleSummary(article: ArticleFixture) {
     order: article.order,
     status: article.status,
     summary: article.summary,
+    searchTexts: article.searchTexts,
     isCampaignArticle: article.isCampaignArticle,
     isPlayed: article.isPlayed,
     playedAt: article.playedAt,
@@ -684,6 +696,7 @@ function npcSummary(article: ArticleFixture, articles: ArticleFixture[]) {
     role: article.role,
     faction: nameOf('faction'),
     location: nameOf('location'),
+    searchTexts: article.searchTexts,
     parent: parent ? { __typename: 'NpcParent', articleId: parent.id, name: parent.name } : null,
   };
 }
@@ -724,6 +737,7 @@ export type FixtureApiOptions = {
     studioHintDismissed: boolean | null;
     measurementSystem: string | null;
     paperFormat: string | null;
+    mutedMails?: string[];
   };
   onMutation?: MutationHandler;
   onQuery?: (name: string, variables: Record<string, unknown>) => Record<string, unknown>;
@@ -814,9 +828,14 @@ export function createFixtureApi({
         myWorlds: worlds.map((candidate) => ({ ...candidate, articles: wiki })),
         myCharacters: allCharacters.filter((candidate) => candidate.viewerIsOwner),
         mySessions: campaigns.flatMap((candidate) => candidate.sessions),
-        myNotifications: notifications,
+        notificationCenter: {
+          __typename: 'NotificationCenter',
+          totalCount: notifications.length,
+          unreadCount: notifications.filter(({ isRead }) => !isRead).length,
+          notifications: notifications.slice(0, end),
+        },
         ruleSystems: ruleSystemsFixture,
-        myPreferences: { __typename: 'UserPreferences', ...preferences },
+        myPreferences: { __typename: 'UserPreferences', mutedMails: [], ...preferences },
         newSessionLogs,
         myInvitations: invitations.filter((invitation) => !invitation.viewerIsMember),
         invitation: invitations.find((invitation) => invitation.token === variables.token) ?? null,
@@ -863,6 +882,8 @@ export function createFixtureApi({
           [entry.id, ...entry.replacedIds].some((id) => (variables.ids as string[] | undefined)?.includes(id)),
         ),
         readableBooks: [],
+        newEncounterParty: [],
+        statblockTemplate: { __typename: 'StatblockTemplate', name: null, data: '{}' },
         rulePlugin:
           [...campaigns, ...allCharacters]
             .map(({ rulePlugin }) => rulePlugin)

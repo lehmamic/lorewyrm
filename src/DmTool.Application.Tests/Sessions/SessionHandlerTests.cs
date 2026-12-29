@@ -3,6 +3,7 @@ using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns.Queries.ListGuestCampaignsOfWorld;
 using DmTool.Application.Exceptions;
 using DmTool.Application.Notifications.Commands.MarkNotificationsRead;
+using DmTool.Application.Notifications.Queries.GetNotificationCenter;
 using DmTool.Application.Notifications.Queries.ListMyNotifications;
 using DmTool.Application.Sessions;
 using DmTool.Application.Sessions.Commands.ChangeSessionGuestWorld;
@@ -16,6 +17,7 @@ using DmTool.Application.Sessions.Commands.OpenDatePoll;
 using DmTool.Application.Sessions.Commands.ProposeDate;
 using DmTool.Application.Sessions.Commands.RenameSession;
 using DmTool.Application.Sessions.Commands.ReopenDatePoll;
+using DmTool.Application.Sessions.Commands.RestoreSession;
 using DmTool.Application.Sessions.Commands.ScheduleSession;
 using DmTool.Application.Sessions.Commands.VoteOnDate;
 using DmTool.Application.Sessions.Queries.GetSession;
@@ -30,7 +32,6 @@ using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using DmTool.Testing;
-using Microsoft.Extensions.Logging.Abstractions;
 using NodaTime;
 using NSubstitute;
 
@@ -43,7 +44,7 @@ public sealed class SessionHandlerTests
 
     private readonly HandlerContext _context = new();
     private readonly InMemorySessionRepository _sessions = new();
-    private readonly InMemoryNotificationRepository _notifications = new();
+    private readonly InMemoryNotificationRepository _notifications;
     private readonly UserId _host;
     private readonly UserId _mira;
     private readonly UserId _tom;
@@ -65,9 +66,15 @@ public sealed class SessionHandlerTests
             CampaignMembers.StartedBy(_host).With(_mira, CampaignRole.Player).With(_tom, CampaignRole.Player)));
         _access = new SessionAccess(_context.Campaigns);
         _responses = new SessionResponses(
-            _context.Users, _context.Articles, _context.Worlds, _context.OpponentNames, _context.CurrentUser, _context.Policy);
-        _notifier = new SessionNotifier(
-            _notifications, _context.CurrentUser, _context.Clock, NullLogger<SessionNotifier>.Instance);
+            _context.Users,
+            _context.Articles,
+            _context.Worlds,
+            _context.OpponentNames,
+            _context.Readers,
+            _context.CurrentUser,
+            _context.Policy);
+        _notifications = _context.Notifications;
+        _notifier = _context.SessionNotifier;
         _editor = new SessionEditor(_sessions, _access, _responses, _notifier, new PlayedScenes(_context.Articles, _sessions), _context.CurrentUser, _context.Clock);
     }
 
@@ -105,7 +112,7 @@ public sealed class SessionHandlerTests
         await Assert.ThrowsAsync<AccessDeniedException>(async () => await FixAsync(session));
         await Assert.ThrowsAsync<AccessDeniedException>(async () => await CreateAsync(null));
         await Assert.ThrowsAsync<AccessDeniedException>(async () =>
-            await new DeleteSessionCommandHandler(_sessions, _access, _context.Policy, _context.Clock)
+            await new DeleteSessionCommandHandler(_sessions, _access, _notifier, _context.Policy, _context.Clock)
                 .Handle(new DeleteSessionCommand(session.Id), Token));
 
         _context.SignedIn = UserId.New();
@@ -209,7 +216,7 @@ public sealed class SessionHandlerTests
         var created = await CreateAsync(Friday);
 
         Assert.Equal(SessionStatus.Scheduled, created.Status);
-        AssertNotified(NotificationKind.DateFixed, Friday, _mira, _tom);
+        AssertNotified(NotificationKind.SessionCreated, Friday, _mira, _tom);
     }
 
     [Fact]
@@ -219,6 +226,73 @@ public sealed class SessionHandlerTests
         var session = SeedPoll();
 
         Assert.Equal(SessionStatus.Scheduled, (await FixAsync(session)).Status);
+        Assert.Equivalent(new[] { _mira, _tom }, _context.SessionMails.Recipients, strict: true);
+        Assert.Single(_context.NotifierLog.Exceptions);
+    }
+
+    [Fact]
+    public async Task AFailingMailQueueDoesNotFailTheCommand()
+    {
+        _context.SessionMails.IsBroken = true;
+        var session = SeedPoll();
+
+        Assert.Equal(SessionStatus.Scheduled, (await FixAsync(session)).Status);
+        AssertNotified(NotificationKind.DateFixed, Friday, _mira, _tom);
+        Assert.Single(_context.NotifierLog.Exceptions);
+    }
+
+    [Fact]
+    public async Task ADeletedSessionIsCancelledAndTakesPlaceAgainOnceItIsRestored()
+    {
+        var session = _sessions.Seed(Session.Create(_campaign.Id, "Session 1", Friday, WorldFactory.CreatedAt));
+
+        await DeleteAsync(session);
+        AssertNotified(NotificationKind.SessionCancelled, Friday, _mira, _tom);
+
+        var restore = new RestoreSessionCommandHandler(
+            _sessions, _access, _responses, _notifier, _context.Policy, _context.Clock);
+        await restore.Handle(new RestoreSessionCommand(session.Id), Token);
+        await restore.Handle(new RestoreSessionCommand(session.Id), Token);
+
+        Assert.Equal(4, _notifications.All.Count);
+        Assert.All(_notifications.All.Skip(2), notification =>
+            Assert.Equal((NotificationKind.DateFixed, Friday), (notification.Kind, notification.Date)));
+    }
+
+    [Fact]
+    public async Task AMovedSessionTellsEverybodyElse()
+    {
+        var session = _sessions.Seed(Session.Create(_campaign.Id, "Session 1", Friday, WorldFactory.CreatedAt));
+
+        await new ScheduleSessionCommandHandler(_editor, _context.Policy)
+            .Handle(new ScheduleSessionCommand(session.Id, NextFriday), Token);
+
+        AssertNotified(NotificationKind.SessionMoved, NextFriday, _mira, _tom);
+    }
+
+    [Fact]
+    public async Task APollAlsoTellsTheOtherGameMasters()
+    {
+        var partner = UserId.New();
+        _context.Has(CampaignFactory.With(_campaign, _campaign.Members.With(partner, CampaignRole.GameMaster)));
+        var session = Seed();
+
+        await new OpenDatePollCommandHandler(_editor, _context.Policy)
+            .Handle(new OpenDatePollCommand(session.Id, [Friday]), Token);
+
+        AssertNotified(NotificationKind.PollOpened, null, _mira, _tom, partner);
+    }
+
+    [Fact]
+    public async Task ARenameTellsNobody()
+    {
+        var session = _sessions.Seed(Session.Create(_campaign.Id, "Session 1", Friday, WorldFactory.CreatedAt));
+
+        await new RenameSessionCommandHandler(_editor, _context.Policy)
+            .Handle(new RenameSessionCommand(session.Id, "The heist"), Token);
+
+        Assert.Empty(_notifications.All);
+        Assert.Empty(_context.SessionMails.Recipients);
     }
 
     [Fact]
@@ -342,6 +416,37 @@ public sealed class SessionHandlerTests
     }
 
     [Fact]
+    public async Task ANewSessionIsStoredWithItsPlan()
+    {
+        var arrival = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Arrival", ArticleCategory.Scene));
+        var harbour = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Harbour", ArticleCategory.Scene));
+        var guest = _context.Has(WorldFactory.Own(_host, "Nerath"));
+
+        var plan = (await CreatePlannedAsync(new CreateSessionCommand(
+            _campaign.Id, "Session 1", Friday, arrival.Id, [harbour.Id], [new PrepTaskData(null, "Print maps", false)], guest.Id))).Plan!;
+
+        Assert.Equal("Arrival", plan.StartScene!.Name);
+        Assert.Equal(["Harbour"], plan.ExpectedScenes.Select(scene => scene.Name));
+        Assert.Equal("Print maps", Assert.Single(plan.PrepTasks).Text);
+        Assert.Equal("Nerath", plan.GuestWorld!.Name);
+    }
+
+    [Fact]
+    public async Task ANewSessionWithAnUnusablePlanIsNotStored()
+    {
+        var note = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Fort", ArticleCategory.Settlement));
+        var hidden = _context.Has(WorldFactory.Own(UserId.New(), "Hidden"));
+
+        await Assert.ThrowsAnyAsync<Exception>(async () =>
+            await CreatePlannedAsync(new CreateSessionCommand(_campaign.Id, "Session 1", null, note.Id)));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(async () =>
+            await CreatePlannedAsync(new CreateSessionCommand(_campaign.Id, "Session 1", null, GuestWorldId: hidden.Id)));
+
+        Assert.Empty(_sessions.All);
+        Assert.Empty(_notifications.All);
+    }
+
+    [Fact]
     public async Task AGuestWorldIsAnotherVisibleWorld()
     {
         var session = Seed();
@@ -370,7 +475,7 @@ public sealed class SessionHandlerTests
     }
 
     [Fact]
-    public async Task FreeDatesSkipDaysWithASession()
+    public async Task FreeDatesSkipTheWeekOfASession()
     {
         _campaign.ChangeRhythm(
             Rhythm.Create(RhythmKind.Weekly, [new RhythmSlot(IsoDayOfWeek.Friday, new LocalTime(19, 0), [])]),
@@ -384,6 +489,62 @@ public sealed class SessionHandlerTests
         Assert.Equal([NextFriday, NextFriday.PlusDays(7)], dates);
         await Assert.ThrowsAsync<InvalidInputException>(async () =>
             await handler.Handle(new ListFreeSessionDatesQuery(_campaign.Id, Friday, 21), Token));
+    }
+
+    [Fact]
+    public async Task FreeDatesOfAMonthlyGameSkipMonthsWithAPlayedOrScheduledSession()
+    {
+        var two = new LocalTime(14, 0);
+        _campaign.ChangeRhythm(
+            Rhythm.Create(RhythmKind.Monthly, [new RhythmSlot(IsoDayOfWeek.Sunday, two, [MonthWeek.First])]),
+            WorldFactory.CreatedAt);
+        LocalDate[] days =
+        [
+            new(2026, 12, 20), new(2027, 1, 10), new(2027, 2, 6), new(2027, 3, 7),
+            new(2027, 4, 11), new(2027, 5, 14), new(2027, 6, 6),
+        ];
+
+        foreach (var day in days)
+        {
+            var session = Session.Create(_campaign.Id, "Booked", day + two, WorldFactory.CreatedAt);
+
+            if (day.Year == 2026)
+            {
+                session.MarkPlayed(WorldFactory.CreatedAt);
+            }
+
+            _sessions.Seed(session);
+        }
+
+        var dates = await FreeDatesAsync(new LocalDateTime(2026, 12, 21, 0, 0), 4);
+
+        Assert.Equal(
+            [
+                new LocalDate(2027, 7, 4) + two, new LocalDate(2027, 8, 1) + two,
+                new LocalDate(2027, 9, 5) + two, new LocalDate(2027, 10, 3) + two,
+            ],
+            dates);
+    }
+
+    [Fact]
+    public async Task FreeDatesSkipEveryProposalOfAnOpenPoll()
+    {
+        _campaign.ChangeRhythm(
+            Rhythm.Create(RhythmKind.Weekly, [new RhythmSlot(IsoDayOfWeek.Friday, new LocalTime(19, 0), [])]),
+            WorldFactory.CreatedAt);
+        var poll = Seed();
+        poll.OpenPoll([Friday.PlusDays(1), NextFriday, Friday.PlusDays(14)], WorldFactory.CreatedAt);
+        poll.RemoveProposal(poll.Proposals[2].Id, WorldFactory.CreatedAt);
+        _sessions.Seed(poll);
+        var cancelled = Seed();
+        cancelled.OpenPoll([Friday.PlusDays(21)], WorldFactory.CreatedAt);
+        cancelled.CancelPoll(WorldFactory.CreatedAt);
+        _sessions.Seed(cancelled);
+        Seed();
+
+        var dates = await FreeDatesAsync(Friday.PlusDays(-2), 2);
+
+        Assert.Equal([Friday.PlusDays(14), Friday.PlusDays(21)], dates);
     }
 
     [Fact]
@@ -411,12 +572,51 @@ public sealed class SessionHandlerTests
         Assert.Empty(await list.Handle(new ListMyNotificationsQuery(), Token));
     }
 
+    [Fact]
+    public async Task TheCenterKeepsWhatOlderClientsCannotShow()
+    {
+        var session = _sessions.Seed(Session.Create(_campaign.Id, "Session 1", Friday, WorldFactory.CreatedAt));
+        await new ScheduleSessionCommandHandler(_editor, _context.Policy)
+            .Handle(new ScheduleSessionCommand(session.Id, NextFriday), Token);
+        _context.Clock.Advance(Duration.FromMinutes(1));
+        await DeleteAsync(session);
+        _context.SignedIn = _mira;
+        var responses = new Application.Notifications.NotificationResponses(
+            _notifications, _context.Campaigns, _sessions, _context.Users, _context.CurrentUser, _context.Policy);
+        var center = new GetNotificationCenterQueryHandler(responses);
+
+        var all = await center.Handle(new GetNotificationCenterQuery(30), Token);
+        Assert.Equal(
+            [NotificationKind.SessionCancelled, NotificationKind.SessionMoved],
+            all.Notifications.Select(notification => notification.Kind));
+        Assert.All(all.Notifications, notification => Assert.True(notification.Session.IsDeleted));
+        var newest = await center.Handle(new GetNotificationCenterQuery(0), Token);
+        Assert.Equal((1, 2, 2), (newest.Notifications.Count, newest.TotalCount, newest.UnreadCount));
+
+        var stored = _sessions.Stored(session.Id);
+        stored.Restore(WorldFactory.CreatedAt);
+        Assert.Equal(
+            NotificationKind.SessionMoved,
+            Assert.Single(await new ListMyNotificationsQueryHandler(responses).Handle(new ListMyNotificationsQuery(), Token)).Kind);
+
+        _context.SignedIn = UserId.New();
+        Assert.Equal(0, (await center.Handle(new GetNotificationCenterQuery(30), Token)).TotalCount);
+    }
+
+    private async Task DeleteAsync(Session session) =>
+        await new DeleteSessionCommandHandler(_sessions, _access, _notifier, _context.Policy, _context.Clock)
+            .Handle(new DeleteSessionCommand(session.Id), Token);
+
     private void AssertNotified(NotificationKind kind, LocalDateTime? date, params UserId[] recipients)
     {
         Assert.All(_notifications.All, notification =>
             Assert.Equal((kind, date), (notification.Kind, notification.Date)));
         Assert.Equivalent(recipients, _notifications.All.Select(notification => notification.RecipientId), strict: true);
     }
+
+    private ValueTask<IReadOnlyList<LocalDateTime>> FreeDatesAsync(LocalDateTime after, int count) =>
+        new ListFreeSessionDatesQueryHandler(_context.Campaigns, _sessions, _context.Policy)
+            .Handle(new ListFreeSessionDatesQuery(_campaign.Id, after, count), Token);
 
     private Session Seed() =>
         _sessions.Seed(Session.Create(_campaign.Id, "Session 1", null, WorldFactory.CreatedAt));
@@ -443,9 +643,12 @@ public sealed class SessionHandlerTests
             .Handle(new ReopenDatePollCommand(session.Id), Token);
 
     private ValueTask<SessionResponse> CreateAsync(LocalDateTime? date) =>
+        CreatePlannedAsync(new CreateSessionCommand(_campaign.Id, "Session 1", date));
+
+    private ValueTask<SessionResponse> CreatePlannedAsync(CreateSessionCommand command) =>
         new CreateSessionCommandHandler(
-            _context.Campaigns, _sessions, _responses, _notifier, _context.Policy, _context.Clock)
-            .Handle(new CreateSessionCommand(_campaign.Id, "Session 1", date), Token);
+            _context.Campaigns, _sessions, _context.Articles, _context.Worlds, _responses, _notifier, _context.Policy, _context.Clock)
+            .Handle(command, Token);
 
     private async Task<SessionResponse> ChangeScenesAsync(SessionId id, ArticleId start, params ArticleId[] expected) =>
         await new ChangeSessionScenesCommandHandler(

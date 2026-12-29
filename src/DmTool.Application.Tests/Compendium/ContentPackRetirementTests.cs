@@ -57,6 +57,11 @@ public sealed class ContentPackRetirementTests : IAsyncLifetime
         Assert.Equal((Sample, "1.0.0", 5, false, null), (active.Id, active.Version, active.EntryCount, active.IsFromPlugin, active.RetiredAt));
         Assert.Equal(2, active.SourceNames.Count);
         Assert.NotEmpty(active.RuleSystemName);
+        Assert.Equal("dnd-2024", active.SystemId);
+        Assert.Contains("en", active.Languages);
+        Assert.Equal(_context.Clock.Now, active.ImportedAt);
+        Assert.Equal(active.SourceNames, active.Sources.Select(source => source.Name));
+        Assert.All(active.Sources, source => Assert.StartsWith("dnd-2024:", source.BookId));
     }
 
     [Fact]
@@ -171,7 +176,9 @@ public sealed class ContentPackRetirementTests : IAsyncLifetime
         var response = await Import(SamplePackJson(version));
 
         Assert.Equal(ImportStatus.Unchanged, response.Status);
-        Assert.Contains("is retired", Assert.Single(response.Warnings), StringComparison.Ordinal);
+        var warning = Assert.Single(response.Warnings);
+        Assert.Contains("is retired", warning, StringComparison.Ordinal);
+        Assert.Contains("Administration > Extensions", warning, StringComparison.Ordinal);
         Assert.Equal(saved, (_context.Compendium.SavedCount, _context.BookContent.SavedCount, _context.ContentPacks.SavedCount));
         Assert.Equal("1.0.0", (await List()).Single().Version);
     }
@@ -236,6 +243,34 @@ public sealed class ContentPackRetirementTests : IAsyncLifetime
         Assert.Equal(
             (former, "dnd-2024:spell:renamed-dart", Second),
             (Assert.Single(run.Replacements).From.Value, run.Replacements[0].To.Value, run.Cause!.Name));
+    }
+
+    [Fact]
+    public async Task OnlyAnUploadBringsBackARetiredPackWhoseEntriesWereDeleted()
+    {
+        await Retire();
+        var entry = _context.Compendium.All.First(candidate => candidate.IsRemoved);
+        await _context.Compendium.DeleteAsync(entry.Id, Token);
+        var pack = (await _context.ContentPacks.FindByIdAsync(SamplePack, Token))!;
+        await _context.ContentPacks.SaveAsync(pack.CleanUp(_context.Clock.Now), Token);
+
+        await Assert.ThrowsAsync<DomainException>(async () => await Restore());
+        await Import(SamplePackJson());
+        Assert.Equal(4, _context.Compendium.All.Count);
+        Assert.NotNull(Assert.Single(await List()).CleanedUpAt);
+
+        var prepared = await _context.ContentPackImporter.PrepareAsync(
+            new ImportContentPackCommand(SamplePackJson().ToJsonString(), SampleContentPack.Load(Sample).Images),
+            rules: null,
+            Token,
+            replacesCleanedUpPack: true);
+        Assert.False(prepared.IsOfRetiredPack);
+        await _context.ContentPackImporter.ApplyAsync(prepared, Token);
+
+        Assert.Equal(5, _context.Compendium.All.Count);
+        Assert.All(_context.Compendium.All, stored => Assert.False(stored.IsRemoved));
+        var active = Assert.Single(await List());
+        Assert.Equal((null, null), (active.RetiredAt, active.CleanedUpAt));
     }
 
     [Fact]

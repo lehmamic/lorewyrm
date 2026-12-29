@@ -8,7 +8,7 @@ public sealed class RemovedRulePlugin : Entity<RulePluginId>
     public RemovedRulePlugin(
         RulePluginId id,
         string contentHash,
-        RulePluginId replacedBy,
+        RulePluginId? replacedBy,
         Instant removedAt,
         IEnumerable<ReplacementClaim> claims)
     {
@@ -26,7 +26,7 @@ public sealed class RemovedRulePlugin : Entity<RulePluginId>
 
     public string ContentHash { get; }
 
-    public RulePluginId ReplacedBy { get; }
+    public RulePluginId? ReplacedBy { get; }
 
     public Instant RemovedAt { get; }
 
@@ -35,6 +35,9 @@ public sealed class RemovedRulePlugin : Entity<RulePluginId>
     public static RemovedRulePlugin From(
         RulePluginReplacement replacement, IEnumerable<ReplacementClaim> claims, Instant now) =>
         new(replacement.Plugin.Id, replacement.Plugin.ContentHash, replacement.By.Id, now, claims);
+
+    public static RemovedRulePlugin CleanedUp(RulePlugin plugin, IEnumerable<ReplacementClaim> claims, Instant now) =>
+        new(plugin.Id, plugin.ContentHash, replacedBy: null, now, claims);
 
     public bool HasSameContent(string manifestJson, string script, string pack) =>
         ContentHash == RulePlugin.HashOf(manifestJson, script, pack);

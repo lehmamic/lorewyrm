@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
@@ -244,6 +245,64 @@ internal sealed class MongoBookContentRepository(IMongoDatabase database) : IBoo
             if (writes.Length > 0)
             {
                 await _sections.BulkWriteAsync(writes, new BulkWriteOptions { IsOrdered = false }, cancellationToken);
+            }
+        }
+    }
+
+    public async IAsyncEnumerable<BookSection> ReadLiveAsync(
+        RuleSystemId systemId, [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        var system = systemId.Value;
+        using var cursor = await _sections.Find(section => section.SystemId == system).ToCursorAsync(cancellationToken);
+        while (await cursor.MoveNextAsync(cancellationToken))
+        {
+            foreach (var document in cursor.Current)
+            {
+                foreach (var layer in document.ReadLayers().Where(layer => layer.RetiredAt is null))
+                {
+                    yield return layer.ToSection(document.Id);
+                }
+            }
+        }
+    }
+
+    public async Task<IReadOnlyList<RetiredBookSection>> ListRetiredAsync(
+        ContentPackId packId, CancellationToken cancellationToken)
+    {
+        var pack = packId.Value;
+        var documents = await _sections.Find(HasLayerOf(pack)).ToListAsync(cancellationToken);
+        return
+        [
+            .. documents.SelectMany(document => document.ReadLayers()
+                .Where(layer => layer.PackId == pack)
+                .Select(layer => (layer.RetiredAt, Section: layer.ToSection(document.Id))))
+                .Where(layer => layer.RetiredAt is not null)
+                .Select(layer => new RetiredBookSection(layer.Section, layer.RetiredAt!.Value)),
+        ];
+    }
+
+    public async Task RestoreMissingAsync(
+        IReadOnlyCollection<RetiredBookSection> sections, CancellationToken cancellationToken)
+    {
+        foreach (var batch in sections.Chunk(WriteBatchSize))
+        {
+            var stored = (await LoadAsync([.. batch.Select(item => item.Section.Id).Distinct()], cancellationToken))
+                .ToDictionary(document => document.Id, StringComparer.Ordinal);
+            var restored = new Dictionary<string, BookSectionDocument>(StringComparer.Ordinal);
+            foreach (var (section, retiredAt) in batch)
+            {
+                var layer = BookSectionLayerDocument.From(section) with { RetiredAt = retiredAt };
+                var current = restored.GetValueOrDefault(section.Id.Value) ?? stored.GetValueOrDefault(section.Id.Value);
+                if (current is null || current.ReadLayers().All(existing => existing.PackId != layer.PackId))
+                {
+                    restored[section.Id.Value] = current?.WithLayer(layer) ?? BookSectionDocument.Of(section.Id, [layer]);
+                }
+            }
+
+            if (restored.Count > 0)
+            {
+                await _sections.BulkWriteAsync(
+                    restored.Values.Select(Replace), new BulkWriteOptions { IsOrdered = false }, cancellationToken);
             }
         }
     }

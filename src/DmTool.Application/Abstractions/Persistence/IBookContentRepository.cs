@@ -5,12 +5,14 @@ using NodaTime;
 
 namespace DmTool.Application.Abstractions.Persistence;
 
-public interface IBookContentRepository
+public interface IBookContentRepository : IRetiredBookSectionStore
 {
     Task<IReadOnlyList<BookSectionOutline>> ListOutlineAsync(
         RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken);
 
     Task<BookSection?> FindAsync(BookSectionId id, SourceAccess access, CancellationToken cancellationToken);
+
+    IAsyncEnumerable<BookSection> ReadLiveAsync(RuleSystemId systemId, CancellationToken cancellationToken);
 
     Task<BookContentPage> SearchAsync(BookContentSearch search, CancellationToken cancellationToken);
 
@@ -25,7 +27,4 @@ public interface IBookContentRepository
     Task SetRetiredAsync(ContentPackId packId, Instant? retiredAt, CancellationToken cancellationToken);
 
     Task SaveAsync(IReadOnlyCollection<BookSection> sections, CancellationToken cancellationToken);
-
-    Task DeleteAsync(
-        ContentPackId packId, IReadOnlyCollection<BookSectionId> ids, CancellationToken cancellationToken);
 }

@@ -14,7 +14,7 @@ internal static partial class ArticleMapper
     [MapperIgnoreSource(nameof(Article.Version))]
     [MapperIgnoreSource(nameof(Article.References))]
     [MapperIgnoreSource(nameof(Article.Transitions))]
-    [MapperIgnoreSource(nameof(Article.RoleSource))]
+    [MapperIgnoreSource(nameof(Article.Texts))]
     [MapperIgnoreSource(nameof(Article.DeletedAt))]
     [MapperIgnoreSource(nameof(Article.IsDeleted))]
     [MapperIgnoreSource(nameof(Article.IsNpc))]
@@ -29,6 +29,13 @@ internal static partial class ArticleMapper
     [MapProperty(nameof(Article.IsPublished), nameof(ArticleResponse.IsReleased))]
     public static partial ArticleResponse ToResponse(
         this Article article,
+        string name,
+        IReadOnlyList<string> aliases,
+        string? summary,
+        string? content,
+        string? role,
+        string language,
+        IReadOnlyList<string> languages,
         IReadOnlyList<ArticleReferenceResponse> references,
         IReadOnlyList<SceneTransitionResponse> transitions,
         NpcDetailsResponse? npc,
@@ -39,10 +46,7 @@ internal static partial class ArticleMapper
     [MapperIgnoreSource(nameof(Article.Version))]
     [MapperIgnoreSource(nameof(Article.References))]
     [MapperIgnoreSource(nameof(Article.Transitions))]
-    [MapperIgnoreSource(nameof(Article.Content))]
-    [MapperIgnoreSource(nameof(Article.Role))]
-    [MapperIgnoreSource(nameof(Article.RoleSource))]
-    [MapperIgnoreSource(nameof(Article.Aliases))]
+    [MapperIgnoreSource(nameof(Article.Texts))]
     [MapperIgnoreSource(nameof(Article.CreatedAt))]
     [MapperIgnoreSource(nameof(Article.UpdatedAt))]
     [MapperIgnoreSource(nameof(Article.DeletedAt))]
@@ -56,13 +60,18 @@ internal static partial class ArticleMapper
     [MapperIgnoreSource(nameof(Article.CanBePlayed))]
     [MapProperty([nameof(Article.Scope), nameof(ArticleScope.CampaignId)], nameof(ArticleSummaryResponse.CampaignId))]
     [MapProperty(nameof(Article.IsPublished), nameof(ArticleSummaryResponse.IsReleased))]
-    private static partial ArticleSummaryResponse ToSummary(Article article, Instant? playedAt, bool? isPlayed);
+    private static partial ArticleSummaryResponse ToSummary(
+        Article article, string name, string? summary, IReadOnlyList<string> searchTexts, Instant? playedAt, bool? isPlayed);
 
     // The campaign of the article, or null on the paths for players and readers.
-    public static ArticleSummaryResponse ToSummary(this Article article, IAuthorizationPolicy policy, Campaign? campaign)
+    public static ArticleSummaryResponse ToSummary(
+        this Article article, ContentLanguage reader, IAuthorizationPolicy policy, Campaign? campaign)
     {
+        var text = article.TextFor(reader);
         var (playedAt, isPlayed) = article.RevealPlayed(policy, campaign);
-        return ToSummary(article, playedAt, isPlayed);
+
+        return ToSummary(
+            article, text.Name, text.Summary, article.SearchTextsBeside(text, withSummaries: true), playedAt, isPlayed);
     }
 
     public static (Instant? PlayedAt, bool? IsPlayed) RevealPlayed(
@@ -88,7 +97,7 @@ internal static partial class ArticleMapper
             vitals.TemporaryHitPoints,
             [.. vitals.Conditions.Select(condition => new FighterConditionResponse(condition.EntryId.Value, condition.Level))]);
 
-    public static LootItemResponse ToResponse(this LootItem item) => new(item.EntryId?.Value, item.Text);
+    public static LootItemResponse ToResponse(this LootItem item) => new(item.EntryId?.Value, item.Text, Count: item.Count);
 
     private static Guid MapArticleId(ArticleId id) => id.Value;
 

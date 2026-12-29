@@ -17,7 +17,7 @@ import { useSetEncounterSceneMutation } from './use-set-encounter-scene-mutation
 export type EncounterScenesFieldProps = {
   campaignId: string;
   encounter: encounterScenesField_encounter$key;
-  scenes: readonly { readonly id: string; readonly name: string }[];
+  scenes: readonly { readonly id: string; readonly name: string; readonly searchTexts: readonly string[] }[];
 };
 
 export function EncounterScenesField({ campaignId, encounter, scenes }: EncounterScenesFieldProps) {
@@ -39,6 +39,34 @@ export function EncounterScenesField({ campaignId, encounter, scenes }: Encounte
     encounter,
   );
   const set = (sceneId: string, isAssigned: boolean) => execute({ input: { id, sceneId, isAssigned }, locale });
+
+  return (
+    <EncounterScenesSelect
+      campaignId={campaignId}
+      scenes={scenes}
+      linked={linked}
+      onAdd={(sceneId) => void set(sceneId, true).catch(showError)}
+      onRemove={({ articleId, name }) =>
+        void changeWithUndo(
+          t`Removed the scene ${name}`,
+          () => set(articleId, false),
+          () => set(articleId, true),
+        )
+      }
+    />
+  );
+}
+
+type LinkedScene = { readonly articleId: string; readonly name: string };
+
+type EncounterScenesSelectProps = Omit<EncounterScenesFieldProps, 'encounter'> & {
+  linked: readonly LinkedScene[];
+  onAdd: (sceneId: string) => void;
+  onRemove: (scene: LinkedScene) => void;
+};
+
+export function EncounterScenesSelect({ campaignId, scenes, linked, onAdd, onRemove }: EncounterScenesSelectProps) {
+  const { t } = useLingui();
   const others = scenes.filter((scene) => !linked.some(({ articleId }) => articleId === scene.id));
 
   return (
@@ -52,12 +80,7 @@ export function EncounterScenesField({ campaignId, encounter, scenes }: Encounte
                 title={<Link to={campaignArticlesPath(campaignId, articleId)}>{name}</Link>}
                 remove={{
                   label: t`Remove the scene ${name}`,
-                  onRemove: () =>
-                    void changeWithUndo(
-                      t`Removed the scene ${name}`,
-                      () => set(articleId, false),
-                      () => set(articleId, true),
-                    ),
+                  onRemove: () => onRemove({ articleId, name }),
                 }}
               />
             ))}
@@ -65,9 +88,9 @@ export function EncounterScenesField({ campaignId, encounter, scenes }: Encounte
         )}
         <Combobox
           aria-label={t`Add a scene`}
-          options={others.map((scene) => ({ value: scene.id, label: scene.name }))}
+          options={others.map((scene) => ({ value: scene.id, label: scene.name, keywords: [...scene.searchTexts] }))}
           value={null}
-          onValueChange={(sceneId) => void set(sceneId, true).catch(showError)}
+          onValueChange={onAdd}
           placeholder={t`Add a scene`}
           searchPlaceholder={t`Search scenes`}
           emptyText={t`No scene found`}

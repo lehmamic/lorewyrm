@@ -6,10 +6,11 @@ import { type DataRouter, type RouteObject, RouterProvider } from 'react-router'
 import { Spinner, Theme, ThemeProvider, Toaster } from '@lorewyrm/design-system';
 
 import type { AccountUser } from '../account/account-user';
-import type { LoadMessages } from '../i18n/load-messages';
 import { LocaleProvider, useLocale } from '../i18n/locale-provider';
+import type { MessageCatalogs } from '../i18n/message-catalogs';
 import { type ImageGenerator, ImageGeneratorProvider } from '../images/image-generator-context';
 import { defaultImageUrl, type ImageUrl, ImageUrlProvider } from '../images/image-url-context';
+import { OfflinePage } from '../pages/offline/offline-page';
 import type { SettingsExtension } from '../pages/settings/settings-extension';
 import { SignInPage } from '../pages/sign-in/sign-in-page';
 import type { Platform } from '../platform/platform';
@@ -39,9 +40,8 @@ export type AppRootProps = {
   settingsExtensions?: SettingsExtension[];
   shellExtension?: ReactNode;
   shellActions?: ReactNode;
-  shellAside?: ReactNode;
   sideTools?: readonly SideTool[];
-  loadMessages?: LoadMessages;
+  appCatalogs?: MessageCatalogs;
   imageUrl?: ImageUrl;
   imageGenerator?: ImageGenerator;
   createPluginHost?: CreatePluginHost;
@@ -55,7 +55,6 @@ type SignedInAppProps = Pick<
   | 'settingsExtensions'
   | 'shellExtension'
   | 'shellActions'
-  | 'shellAside'
   | 'sideTools'
   | 'imageUrl'
   | 'imageGenerator'
@@ -87,7 +86,6 @@ function SignedInApp({
   settingsExtensions,
   shellExtension,
   shellActions,
-  shellAside,
   sideTools,
   imageUrl = defaultImageUrl,
   imageGenerator,
@@ -96,7 +94,7 @@ function SignedInApp({
   const { storage } = usePlatform();
   const [environment] = useState(() => createRelayEnvironment(fetchGraphQL));
   const [router] = useState(() =>
-    createRouter(createAppRoutes({ settingsExtensions, shellExtension, shellActions, shellAside, sideTools })),
+    createRouter(createAppRoutes({ settingsExtensions, shellExtension, shellActions, sideTools })),
   );
 
   const forgetAndSignOut = () => {
@@ -124,7 +122,7 @@ function SignedInApp({
   );
 }
 
-function SessionGate({ title, session, ...props }: Omit<AppRootProps, 'loadMessages' | 'platform'>) {
+function SessionGate({ title, session, ...props }: Omit<AppRootProps, 'appCatalogs' | 'platform'>) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const [hasResolved, setHasResolved] = useState(false);
@@ -141,6 +139,11 @@ function SessionGate({ title, session, ...props }: Omit<AppRootProps, 'loadMessa
     );
   }
 
+  if (!session.user && session.unreachable) {
+    const { isOffline, retry } = session.unreachable;
+    return <OfflinePage isOffline={isOffline} isLoading={session.isLoading} onRetry={retry} />;
+  }
+
   if (!session.user) {
     return <SignInPage title={title} isLoading={session.isLoading} onSignIn={() => session.signIn(locale)} />;
   }
@@ -154,11 +157,11 @@ function LocalizedToaster() {
   return <Toaster regionLabel={t`Notifications`} closeLabel={t`Dismiss`} />;
 }
 
-export function AppRoot({ loadMessages, platform, ...props }: AppRootProps) {
+export function AppRoot({ appCatalogs, platform, ...props }: AppRootProps) {
   return (
     <PlatformProvider platform={platform}>
       <ThemeProvider storageKey={themeStorageKey} initialTheme={Theme.System}>
-        <LocaleProvider loadMessages={loadMessages}>
+        <LocaleProvider appCatalogs={appCatalogs}>
           <SessionGate {...props} />
           <LocalizedToaster />
         </LocaleProvider>

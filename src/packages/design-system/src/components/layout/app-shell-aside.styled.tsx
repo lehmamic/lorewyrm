@@ -22,25 +22,8 @@ export const AppShellAsideRoot = styled.aside<{ $width: number; $minWidth: numbe
     right: var(--layout-tool-rail-inset);
     min-width: 0;
     max-width: calc(100vw - var(--layout-tool-rail-inset));
-    z-index: var(--z-sticky);
+    z-index: calc(var(--z-sticky) + 1);
     box-shadow: var(--shadow-lg);
-
-    &[data-shell-aside='tool'] {
-      z-index: calc(var(--z-sticky) + 1);
-    }
-  }
-
-  @media ${viewport.fromLaptop} and ${viewport.belowLarge} {
-    [data-shell-body]:has(> [data-shell-aside='host']) > &[data-shell-aside='tool'] {
-      --shell-overlay-width: min(var(--shell-aside-width), var(--layout-main-min-width));
-
-      z-index: var(--z-sticky);
-      flex: none;
-      width: var(--shell-overlay-width);
-      max-width: none;
-      margin-left: calc(-1 * var(--shell-overlay-width));
-      box-shadow: var(--shadow-lg);
-    }
   }
 `;
 

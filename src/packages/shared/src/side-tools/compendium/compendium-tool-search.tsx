@@ -5,16 +5,13 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 
 import { EmptyState, SearchInput, Select } from '@lorewyrm/design-system';
 
-import { useIsAdministrator } from '../../account/use-is-administrator';
 import { parseEntryTypeDefinition } from '../../compendium/parse-entry-type-definition';
-import { searchableSystems } from '../../compendium/searchable-systems';
 import { useEntryTypeLabels } from '../../compendium/use-entry-type-labels';
 import { useLocale } from '../../i18n/locale-provider';
 import { useSearchDraft } from '../../routing/url-state';
-import { RuleSystemSelect } from '../../rule-systems/rule-system-select';
+import { SearchedSystem } from '../searched-system';
 import type { compendiumToolSearchCampaignQuery } from './__generated__/compendiumToolSearchCampaignQuery.graphql';
 import type { compendiumToolSearchFiltersQuery } from './__generated__/compendiumToolSearchFiltersQuery.graphql';
-import type { compendiumToolSearchSystemsQuery } from './__generated__/compendiumToolSearchSystemsQuery.graphql';
 import { CompendiumToolList } from './compendium-tool-list';
 import { ToolSearchFilters, ToolSearchResults, ToolSearchRoot } from './compendium-tool-search.styled';
 
@@ -116,47 +113,16 @@ function CampaignSearch({ campaignId }: { campaignId: string }) {
   );
 }
 
-function SystemSearch() {
-  const { t } = useLingui();
-  const isAdministrator = useIsAdministrator();
-  const [chosenId, setChosenId] = useState<string | null>(null);
-  const { myCampaigns, ruleSystems } = useLazyLoadQuery<compendiumToolSearchSystemsQuery>(
-    graphql`
-      query compendiumToolSearchSystemsQuery {
-        myCampaigns {
-          id
-          ruleSystem {
-            id
-          }
-        }
-        ruleSystems {
-          id
-          name
-          status
-          officialSettings
-        }
-      }
-    `,
-    {},
-    { fetchPolicy: 'store-or-network' },
-  );
-  const systems = searchableSystems(myCampaigns, ruleSystems, isAdministrator);
-  const systemId = systems.find(({ id }) => id === chosenId)?.id ?? systems[0]?.id;
-
-  if (!systemId) {
-    return <NoContent />;
-  }
-
-  return (
-    <>
-      {systems.length > 1 && (
-        <RuleSystemSelect aria-label={t`Rule system`} systems={systems} value={systemId} onValueChange={setChosenId} />
-      )}
-      <ScopeSearch key={systemId} scope={{ campaignId: null, systemId }} />
-    </>
-  );
-}
-
 export function CompendiumToolSearch({ campaignId }: { campaignId: string | null }) {
-  return <ToolSearchRoot>{campaignId ? <CampaignSearch campaignId={campaignId} /> : <SystemSearch />}</ToolSearchRoot>;
+  return (
+    <ToolSearchRoot>
+      {campaignId ? (
+        <CampaignSearch campaignId={campaignId} />
+      ) : (
+        <SearchedSystem empty={<NoContent />}>
+          {(systemId) => <ScopeSearch scope={{ campaignId: null, systemId }} />}
+        </SearchedSystem>
+      )}
+    </ToolSearchRoot>
+  );
 }

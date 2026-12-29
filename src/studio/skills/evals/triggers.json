@@ -1,0 +1,202 @@
+[
+  {
+    "query": "schreib mir was über die alte mine nördlich von port ember, da soll vor 100 jahren was passiert sein",
+    "skill": "autor"
+  },
+  {
+    "query": "Ich brauche eine Religion für die Leute an der Küste, irgendwas mit dem Meer und Schulden",
+    "skill": "autor"
+  },
+  {
+    "query": "write a wiki entry for the shipyard moon in my sci-fi world, about a page",
+    "skill": "autor"
+  },
+  {
+    "query": "who founded the Lantern Order? there is nothing in the wiki yet, come up with something good",
+    "skill": "autor"
+  },
+  {
+    "query": "Beschreib mir die Hauptstadt so, dass man sie riecht",
+    "skill": "autor"
+  },
+  {
+    "query": "ich will mal was mit magie spielen, aber es darf nicht kompliziert sein",
+    "skill": "charakter"
+  },
+  {
+    "query": "Stufe 5 erreicht mit meiner Hexe, welche Zauber soll ich lernen?",
+    "skill": "charakter"
+  },
+  {
+    "query": "is a two weapon fighter any good or am I wasting my time",
+    "skill": "charakter"
+  },
+  {
+    "query": "Mein Schurke hat letzte Session seinen Bruder verloren. Wie könnte er sich dadurch verändern?",
+    "skill": "charakter"
+  },
+  {
+    "query": "Hilf mir mit der Vorgeschichte für meine Elfe, sie war früher Soldatin",
+    "skill": "charakter"
+  },
+  {
+    "query": "Which feat should I take at level 4 with my cleric?",
+    "skill": "charakter"
+  },
+  {
+    "query": "meine spieler haben letzte session den händler umgebracht, der eigentlich wichtig war. was jetzt?",
+    "skill": "dungeon-master"
+  },
+  {
+    "query": "Ich brauche einen Bösewicht für die Kampagne, der nicht einfach nur böse ist",
+    "skill": "dungeon-master"
+  },
+  {
+    "query": "4 chars level 5, tough fight in a flooded temple, what do I throw at them",
+    "skill": "dungeon-master"
+  },
+  {
+    "query": "Mach aus dem Wolf einen Rudelführer mit eigenem Statblock",
+    "skill": "dungeon-master"
+  },
+  {
+    "query": "Was könnte in der verlassenen Mühle passieren, wenn die Gruppe dort übernachtet?",
+    "skill": "dungeon-master"
+  },
+  {
+    "query": "help me prep next session, I have about an hour",
+    "skill": "dungeon-master"
+  },
+  {
+    "query": "Ich brauche für morgen Abend drei Szenen in Port Ember, die Gruppe sucht den Schmuggler",
+    "skill": "dungeon-master"
+  },
+  {
+    "query": "Mach mir einen NPC-Magier, der die Gruppe verrät",
+    "skill": "dungeon-master"
+  },
+  {
+    "query": "plan mir den nächsten Abend",
+    "skill": "dungeon-master"
+  },
+  {
+    "query": "Schreib mir eine Hintergrundgeschichte für meinen Zwergenkleriker, er kommt aus Port Ember",
+    "skill": "charakter"
+  },
+  {
+    "query": "Welche Untertypen gibt es für den Barbaren und welcher passt zu mir als Spieler?",
+    "skill": "charakter"
+  },
+  {
+    "query": "gib Brenna ein Seil",
+    "skill": "charakter"
+  },
+  {
+    "query": "ich hab 5 trefferpunkte verloren",
+    "skill": "charakter"
+  },
+  {
+    "query": "put on my shield and give me 20 gold",
+    "skill": "charakter"
+  },
+  {
+    "query": "Erstell mir einen Charakter für die Kampagne, mach du einfach",
+    "skill": "charakter"
+  },
+  {
+    "query": "Schreib einen Artikel über die Elfen in meiner Welt",
+    "skill": "autor"
+  },
+  {
+    "query": "Schreib einen Wiki-Artikel über die Geschichte der Schmugglergilde",
+    "skill": "autor"
+  },
+  {
+    "query": "stimmt mein Plot so?",
+    "skill": "lektor"
+  },
+  {
+    "query": "Kannst du den Text zum Laternenorden lebendiger machen? Er liest sich wie ein Lexikon.",
+    "skill": "lektor"
+  },
+  {
+    "query": "Liest sich der Artikel über Port Ember gut oder klingt der nach ChatGPT?",
+    "skill": "lektor"
+  },
+  {
+    "query": "passt das, was ich über den Orden geschrieben habe, noch zu dem, was wir gespielt haben?",
+    "skill": "lektor"
+  },
+  {
+    "query": "does my smuggler plot have any holes? I run it on saturday",
+    "skill": "lektor"
+  },
+  {
+    "query": "go through my whole wiki and fix the articles that sound like AI",
+    "skill": "lektor"
+  },
+  {
+    "query": "Kann meine Zöllnerin eigentlich wissen, wer den Schreiber getötet hat?",
+    "skill": "lektor"
+  },
+  {
+    "query": "this scene feels off, can you check whether the players can even get to the next one",
+    "skill": "lektor"
+  },
+  {
+    "query": "fass den letzten Abend zusammen",
+    "skill": "chronist"
+  },
+  {
+    "query": "mach aus meinen notizen einen bericht für die spieler, aber ohne spoiler",
+    "skill": "chronist"
+  },
+  {
+    "query": "Welche Fäden sind in unserer Kampagne noch offen?",
+    "skill": "chronist"
+  },
+  {
+    "query": "write the log for last session, here is what happened: they burned the warehouse and Piet got away",
+    "skill": "chronist"
+  },
+  {
+    "query": "I missed two sessions, what happened?",
+    "skill": "chronist"
+  },
+  {
+    "query": "Was ist in Port Ember bisher alles passiert, seit wir angefangen haben zu spielen?",
+    "skill": "chronist"
+  },
+  {
+    "query": "Lass uns brainstormen: Ich will irgendwann eine neue Kampagne leiten, weiss aber noch gar nicht, worum es gehen soll und welches System passt",
+    "skill": "brainstorming"
+  },
+  {
+    "query": "I want to run something for my gaming club next year but have no idea what yet. Help me think it through before we decide anything",
+    "skill": "brainstorming"
+  },
+  {
+    "query": "Welche Artikel in meiner Welt sind noch Entwürfe?",
+    "skill": null
+  },
+  {
+    "query": "Wie weit reicht der Zauber Licht?",
+    "skill": null
+  },
+  {
+    "query": "Was macht der Zustand Liegend?",
+    "skill": null
+  },
+  {
+    "query": "Welche Charaktere spielen in meiner Kampagne mit?",
+    "skill": null
+  },
+  {
+    "query": "Find a date for our next session, everyone is free on Fridays",
+    "skill": null
+  },
+  {
+    "query": "Zeig mir die Werte vom Riesenkrebs",
+    "skill": null
+  }
+]

@@ -181,7 +181,7 @@ public sealed class CharacterOwnershipTests
     {
         var character = Seed(_player, _campaign.Id);
 
-        foreach (var user in new[] { _otherPlayer, _targetGameMaster, _stranger })
+        foreach (var user in new[] { _targetGameMaster, _stranger })
         {
             _context.SignedIn = user;
             await Assert.ThrowsAsync<ResourceNotFoundException>(() => GetAsync(character));

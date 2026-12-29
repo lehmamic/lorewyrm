@@ -5,10 +5,12 @@ import { AdminBook } from '../pages/admin/admin-book';
 import { AdminBooks } from '../pages/admin/admin-books';
 import { AdminCleanup } from '../pages/admin/admin-cleanup';
 import { AdminCleanupReferences } from '../pages/admin/admin-cleanup-references';
-import { AdminContentPacks } from '../pages/admin/admin-content-packs';
+import { AdminContentPack } from '../pages/admin/admin-content-pack';
+import { AdminExtensions } from '../pages/admin/admin-extensions';
 import { AdminMigration } from '../pages/admin/admin-migration';
 import { AdminMigrations } from '../pages/admin/admin-migrations';
 import { AdminPage } from '../pages/admin/admin-page';
+import { AdminPlugin } from '../pages/admin/admin-plugin';
 import { AdminUsers } from '../pages/admin/admin-users';
 import { AdministratorArea } from '../pages/admin/administrator-area';
 import { CampaignArticlesPage } from '../pages/articles/campaign-articles-page';
@@ -49,7 +51,7 @@ import { WorldSettingsPage } from '../pages/worlds/world-settings-page';
 import { WorldsPage } from '../pages/worlds/worlds-page';
 import { AppShellLayout } from '../shell/app-shell-layout';
 import type { SideTool } from '../side-tools/side-tool';
-import { adminBooksPath, adminUsersPath } from './app-path';
+import { adminBooksPath, adminExtensionsPath, adminUsersPath } from './app-path';
 import { type AppRouteHandle, ContextKind } from './context-kind';
 import { RouteError } from './route-error';
 
@@ -57,7 +59,6 @@ export type AppRoutesOptions = {
   settingsExtensions?: SettingsExtension[];
   shellExtension?: ReactNode;
   shellActions?: ReactNode;
-  shellAside?: ReactNode;
   sideTools?: readonly SideTool[];
 };
 
@@ -68,14 +69,11 @@ export function createAppRoutes({
   settingsExtensions = [],
   shellExtension,
   shellActions,
-  shellAside,
   sideTools,
 }: AppRoutesOptions = {}): RouteObject[] {
   const routes: NonIndexRouteObject[] = [
     {
-      element: (
-        <AppShellLayout extension={shellExtension} actions={shellActions} aside={shellAside} sideTools={sideTools} />
-      ),
+      element: <AppShellLayout extension={shellExtension} actions={shellActions} sideTools={sideTools} />,
       children: [
         { index: true, element: <DashboardPage /> },
         {
@@ -89,20 +87,27 @@ export function createAppRoutes({
               children: [
                 { index: true, element: <CampaignOverviewPage /> },
                 { path: 'sessions/:sessionId?', element: <CampaignSessionsPage /> },
+                { path: 'sessions/new', element: <CampaignSessionsPage isCreating /> },
+                { path: 'sessions/:sessionId/logs/new', element: <CampaignSessionsPage isWritingLog /> },
                 { path: 'sessions/:sessionId/run', element: <SessionRunPage /> },
                 { path: 'story', element: <CampaignStoryPage /> },
                 { path: 'settings', element: <CampaignSettingsPage /> },
                 { path: 'members', element: <CampaignMembersPage /> },
                 { path: 'encounters/:encounterId?', element: <CampaignEncountersPage /> },
+                { path: 'encounters/new', element: <CampaignEncountersPage isCreating /> },
                 { path: 'plan/:articleId?', element: <CampaignPlanPage /> },
+                { path: 'plan/new', element: <CampaignPlanPage isCreating /> },
                 { path: 'npcs/:articleId?', element: <CampaignNpcsPage /> },
+                { path: 'npcs/new', element: <CampaignNpcsPage isCreating /> },
                 { path: 'articles', element: <CampaignArticlesPage /> },
+                { path: 'articles/new', element: <CampaignArticlesPage isCreating /> },
                 { path: 'articles/:articleId', element: <CampaignArticlesPage /> },
                 { path: 'compendium', element: <CompendiumPage /> },
                 { path: 'compendium/entries/:entryId', element: <CompendiumEntryPage /> },
                 { path: 'compendium/books', element: <CompendiumPage showsBooks /> },
                 { path: 'compendium/books/:bookId/:chapterId?/:sectionId?', element: <BookReaderPage /> },
                 { path: 'statblocks', element: <CampaignStatblocksPage /> },
+                { path: 'statblocks/new', element: <CampaignStatblocksPage isCreating /> },
                 { path: 'statblocks/:statblockId', element: <CampaignStatblocksPage /> },
                 { path: 'characters', element: <CampaignCharactersPage /> },
                 { path: 'characters/:characterId', element: <CharacterPage /> },
@@ -124,6 +129,7 @@ export function createAppRoutes({
             { path: ':worldId/settings', element: <WorldSettingsPage /> },
             { path: ':worldId/members', element: <WorldMembersPage /> },
             { path: ':worldId/wiki', element: <WorldWikiPage /> },
+            { path: ':worldId/wiki/new', element: <WorldWikiPage isCreating /> },
             { path: ':worldId/wiki/:articleId', element: <WorldWikiPage /> },
           ],
         },
@@ -145,7 +151,10 @@ export function createAppRoutes({
                 { path: 'users', element: <AdminUsers /> },
                 { path: 'migrations', element: <AdminMigrations /> },
                 { path: 'migrations/:runId', element: <AdminMigration /> },
-                { path: 'packs', element: <AdminContentPacks /> },
+                { path: 'extensions', element: <AdminExtensions /> },
+                { path: 'extensions/plugins/:systemId', element: <AdminPlugin /> },
+                { path: 'extensions/packs/:packId', element: <AdminContentPack /> },
+                { path: 'packs', element: <Navigate to={adminExtensionsPath} replace /> },
                 { path: 'cleanup', element: <AdminCleanup /> },
                 { path: 'cleanup/packs/:packId', element: <AdminCleanupReferences /> },
                 { path: 'cleanup/entries/:entryId', element: <AdminCleanupReferences /> },

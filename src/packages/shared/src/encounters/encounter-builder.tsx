@@ -75,6 +75,7 @@ export function EncounterBuilder({ encounter: encounterRef, campaign: campaignRe
         articles {
           articleId
           name
+          searchTexts
           category
         }
         sessions {
@@ -92,7 +93,7 @@ export function EncounterBuilder({ encounter: encounterRef, campaign: campaignRe
   const deletion = useDeleteEncounterMutation(campaign.id, id);
   const scenes = campaign.articles
     .filter((article) => article.category === ArticleCategory.Scene)
-    .map((article) => ({ id: article.articleId, name: article.name }));
+    .map(({ articleId, name, searchTexts }) => ({ id: articleId, name, searchTexts }));
 
   const restore = () =>
     restoring

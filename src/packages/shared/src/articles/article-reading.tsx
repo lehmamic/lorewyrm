@@ -6,10 +6,11 @@ import { Heading, HeadingSize, Text, TextColor } from '@lorewyrm/design-system';
 import { LinkScopeKind } from '../links/can-link';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
-import { MarkdownText } from '../markdown/markdown-text';
 import { hasNpcContent, NpcSections } from '../npcs/npc-sections';
 import type { articleReading_article$key } from './__generated__/articleReading_article.graphql';
 import { ArticleCategoryIcon } from './article-category-icon';
+import { ArticleLanguageHint, useTextLanguage } from './article-language-hint';
+import { ArticleMarkdown } from './article-markdown';
 import { ArticleHeader, ArticleSummary, CategoryLine } from './article-view.styled';
 import { useArticleLabels } from './use-article-labels';
 
@@ -28,7 +29,7 @@ export function ArticleReading({
 }: ArticleReadingProps) {
   const { t } = useLingui();
   const { categoryLabel } = useArticleLabels();
-  const { id, name, category, summary, content, isCampaignArticle, npc } = useFragment(
+  const { id, name, category, summary, content, isCampaignArticle, npc, language, languages } = useFragment(
     graphql`
       fragment articleReading_article on Article {
         id
@@ -37,6 +38,8 @@ export function ArticleReading({
         summary
         content
         isCampaignArticle
+        language
+        languages
         npc {
           appearance
           background
@@ -70,12 +73,14 @@ export function ArticleReading({
           loot {
             entryId
             text
+            count
           }
         }
       }
     `,
     articleKey,
   );
+  const lang = useTextLanguage(language);
 
   return (
     <LinkScope
@@ -88,17 +93,20 @@ export function ArticleReading({
           {categoryLabel(category)}
         </CategoryLine>
         {showName && (
-          <Heading level={2} size={HeadingSize.ExtraLarge}>
+          <Heading level={2} size={HeadingSize.ExtraLarge} lang={lang}>
             {name}
           </Heading>
         )}
-        {summary && <ArticleSummary>{summary}</ArticleSummary>}
+        <ArticleLanguageHint language={language} languages={languages} />
+        {summary && <ArticleSummary lang={lang}>{summary}</ArticleSummary>}
       </ArticleHeader>
-      {content && <MarkdownText>{content}</MarkdownText>}
+      {content && <ArticleMarkdown language={language}>{content}</ArticleMarkdown>}
       {!content && !(npc && hasNpcContent(npc)) && (
         <Text color={TextColor.Muted}>{t`This article has no content yet.`}</Text>
       )}
-      {npc && campaignId && showNpcDetails && <NpcSections campaignId={campaignId} articleId={id} npc={npc} />}
+      {npc && campaignId && showNpcDetails && (
+        <NpcSections campaignId={campaignId} articleId={id} npc={npc} language={language} />
+      )}
     </LinkScope>
   );
 }

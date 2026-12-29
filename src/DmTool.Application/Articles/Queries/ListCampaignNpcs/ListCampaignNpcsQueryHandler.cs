@@ -14,7 +14,8 @@ public sealed class ListCampaignNpcsQueryHandler(
     ICharacterRepository characters,
     CharacterAccess access,
     ArticleScopes scopes,
-    IAuthorizationPolicy policy)
+    IAuthorizationPolicy policy,
+    ReaderLanguage readers)
     : IQueryHandler<ListCampaignNpcsQuery, IReadOnlyList<NpcSummaryResponse>>
 {
     public async ValueTask<IReadOnlyList<NpcSummaryResponse>> Handle(
@@ -26,43 +27,54 @@ public sealed class ListCampaignNpcsQueryHandler(
         var seesOnlyPublished = !policy.Can(campaign.Members, CampaignPermission.ViewSecrets);
         var scope = ArticleScope.OfCampaign(campaign.WorldId, campaign.Id);
         var companions = (await characters.ListByCampaignAsync(campaign.Id, cancellationToken))
-            .Where(character => character.IsCompanion && access.CanAccess(character, campaign, policy))
+            .Where(character => character.IsCompanion && access.CanRead(character, campaign, policy))
             .Select(character => character.CompanionArticleId)
             .ToHashSet();
+        var reader = await readers.GetAsync(cancellationToken);
         var npcs = (await articles.ListByScopeAsync(scope, cancellationToken))
             .Where(article => article.IsNpc && (!seesOnlyPublished || article.IsPublished) && !companions.Contains(article.Id))
-            .OrderBy(article => article.Name, StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(article => article.TextFor(reader).Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
         var ids = npcs.SelectMany(npc => npc.References).Select(reference => reference.Target)
-            .Concat(npcs.Select(npc => npc.RoleSource).OfType<ArticleId>())
+            .Concat(npcs.SelectMany(npc => npc.Texts).Select(text => text.RoleSource).OfType<ArticleId>())
             .Concat(npcs.Select(npc => npc.ParentId).OfType<ArticleId>())
             .ToHashSet();
         var targets = await articles.VisibleTargetsAsync(
             ids, scope, scopes, policy, cancellationToken);
 
-        return
-        [
-            .. npcs.Select(npc => new NpcSummaryResponse(
+        return [.. npcs.Select(Summary)];
+
+        NpcSummaryResponse Summary(Article npc)
+        {
+            var text = npc.TextFor(reader);
+
+            return new NpcSummaryResponse(
                 npc.Id.Value,
-                npc.Name,
-                npc.Summary,
+                text.Name,
+                text.Summary,
                 npc.Status,
                 npc.IsPublished,
-                npc.VisibleRole(targets, seesOnlyPublished),
-                NameOf(npc, ArticleReferenceFields.Faction, targets),
-                NameOf(npc, ArticleReferenceFields.Location, targets),
-                ParentOf(npc, targets))),
-        ];
+                text.VisibleRole(targets, seesOnlyPublished),
+                NameOf(npc, ArticleReferenceFields.Faction, targets, reader),
+                NameOf(npc, ArticleReferenceFields.Location, targets, reader),
+                ParentOf(npc, targets, reader),
+                [.. npc.SearchTextsBeside(text, withSummaries: true), .. OtherRoles(npc, text)]);
+        }
+
+        IEnumerable<string> OtherRoles(Article npc, ArticleText shown) =>
+            npc.Texts.Where(text => text != shown).Select(text => text.VisibleRole(targets, seesOnlyPublished)).OfType<string>();
     }
 
-    private static string? NameOf(Article npc, string field, IReadOnlyDictionary<ArticleId, Article> targets) =>
+    private static string? NameOf(
+        Article npc, string field, IReadOnlyDictionary<ArticleId, Article> targets, ContentLanguage reader) =>
         npc.References.FirstOrDefault(reference => reference.Field == field) is { } reference
-            ? targets.GetValueOrDefault(reference.Target)?.Name
+            ? targets.GetValueOrDefault(reference.Target)?.TextFor(reader).Name
             : null;
 
-    private static NpcParentResponse? ParentOf(Article npc, IReadOnlyDictionary<ArticleId, Article> targets) =>
+    private static NpcParentResponse? ParentOf(
+        Article npc, IReadOnlyDictionary<ArticleId, Article> targets, ContentLanguage reader) =>
         npc.ParentId is { } parentId && targets.GetValueOrDefault(parentId) is { } parent
-            ? new NpcParentResponse(parent.Id.Value, parent.Name)
+            ? new NpcParentResponse(parent.Id.Value, parent.TextFor(reader).Name)
             : null;
 }

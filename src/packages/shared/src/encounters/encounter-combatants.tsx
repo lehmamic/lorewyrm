@@ -37,6 +37,7 @@ const query = graphql`
         loot {
           entryId
           text
+          count
           carriers
         }
       }
@@ -50,16 +51,9 @@ export type EncounterCombatantsProps = {
   npcs: readonly { readonly id: string; readonly name: string }[];
 };
 
-export function EncounterCombatants({
-  encounter: encounterRef,
-  campaign: campaignRef,
-  npcs,
-}: EncounterCombatantsProps) {
-  const { t } = useLingui();
+export function EncounterCombatants({ encounter: encounterRef, campaign, npcs }: EncounterCombatantsProps) {
   const { locale } = useLocale();
   const environment = useRelayEnvironment();
-  const showUndo = useUndoToast();
-  const addRef = useRef<HTMLButtonElement>(null);
   const { execute } = useChangeEncounterCombatantsMutation();
   const { id, combatants } = useFragment(
     graphql`
@@ -76,6 +70,7 @@ export function EncounterCombatants({
           loot {
             entryId
             text
+            count
             carriers
           }
         }
@@ -83,6 +78,34 @@ export function EncounterCombatants({
     `,
     encounterRef,
   );
+  const saved = useMemo(() => combatantRowsOf(combatants), [combatants]);
+  const save = useCallback(
+    (rows: readonly CombatantRow[]) => execute({ input: { id, combatants: rows.map(combatantInputOf) }, locale }),
+    [execute, id, locale],
+  );
+  const load = useCallback(async () => {
+    const data = await fetchQuery<encounterCombatantsQuery>(environment, query, { id }).toPromise();
+    return combatantRowsOf(data?.encounter?.combatants ?? []);
+  }, [environment, id]);
+  const { value: rows, change } = useQueuedValue<readonly CombatantRow[]>(saved, save, load);
+
+  return <EncounterCombatantsFields campaign={campaign} npcs={npcs} rows={rows} change={change} />;
+}
+
+type EncounterCombatantsFieldsProps = Omit<EncounterCombatantsProps, 'encounter'> & {
+  rows: readonly CombatantRow[];
+  change: (update: (current: readonly CombatantRow[]) => readonly CombatantRow[]) => void;
+};
+
+export function EncounterCombatantsFields({
+  campaign: campaignRef,
+  npcs,
+  rows,
+  change,
+}: EncounterCombatantsFieldsProps) {
+  const { t } = useLingui();
+  const showUndo = useUndoToast();
+  const addRef = useRef<HTMLButtonElement>(null);
   const campaign = useFragment(
     graphql`
       fragment encounterCombatants_campaign on Campaign {
@@ -107,17 +130,6 @@ export function EncounterCombatants({
   const scope = { campaignId: campaign.id, systemId: campaign.ruleSystem.id };
   const lootScope = { ...scope, types: pack?.loot?.entryTypes ?? everyType };
 
-  const saved = useMemo(() => combatantRowsOf(combatants), [combatants]);
-  const save = useCallback(
-    (rows: readonly CombatantRow[]) => execute({ input: { id, combatants: rows.map(combatantInputOf) }, locale }),
-    [execute, id, locale],
-  );
-  const load = useCallback(async () => {
-    const data = await fetchQuery<encounterCombatantsQuery>(environment, query, { id }).toPromise();
-    return combatantRowsOf(data?.encounter?.combatants ?? []);
-  }, [environment, id]);
-  const { value: rows, change } = useQueuedValue<readonly CombatantRow[]>(saved, save, load);
-
   const { names, remember } = useLoadedEntryNames(
     rows.flatMap(({ loot }) => loot.flatMap(({ entryId }) => entryId ?? [])),
     campaign.id,
@@ -130,7 +142,7 @@ export function EncounterCombatants({
   const update = (index: number, patch: Partial<CombatantRow>) => {
     remember(
       (patch.loot ?? []).flatMap(({ entryId, name, rarity }) =>
-        entryId && name ? [{ id: entryId, name, rarity }] : [],
+        entryId && name && rarity !== undefined ? [{ id: entryId, name, rarity }] : [],
       ),
     );
     change((current) => current.map((row, position) => (position === index ? { ...row, ...patch } : row)));

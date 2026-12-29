@@ -324,7 +324,7 @@ signin
 goto /
 click button "Accept the invitation to The Salt Watch"
 see h1 "The Salt Watch"
-refused "not found" graphql mutation { changeCharacterDetails(input: { id: "<ott>", changes: [{ fieldId: "eyes", text: "Black" }] }) { errors { ... on Error { message } } } }
+refused "Only the player and the game masters" graphql mutation { changeCharacterDetails(input: { id: "<ott>", changes: [{ fieldId: "eyes", text: "Black" }] }) { errors { ... on Error { message } } } }
 ```
 
 ```steps player

@@ -19,7 +19,7 @@ public sealed class ChangeCharacterImagesCommandHandler(
     public async ValueTask<CharacterResponse> Handle(ChangeCharacterImagesCommand command, CancellationToken cancellationToken)
     {
         var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
-        await access.AuthorizeAsync(character, policy, cancellationToken);
+        await access.AuthorizeEditAsync(character, policy, cancellationToken);
 
         var avatar = await images.ResolveAsync(
             command.Images.AvatarImageId, character.Images.AvatarImageId, cancellationToken);

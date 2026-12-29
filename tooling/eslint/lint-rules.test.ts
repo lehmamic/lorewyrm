@@ -14,6 +14,7 @@ const webComponent = 'src/web/src/auth/use-bff-session.ts';
 const shownMessage = 'export const a = (e: unknown) => (e instanceof MutationError ? e.message : null);';
 const plugin = 'src/packages/plugin-api/fixtures/plugins/mausritter/src/system.ts';
 const studioMain = 'src/studio/src/main/index.ts';
+const serviceWorker = 'src/web/src/service-worker/app-updates.ts';
 
 async function messagesFor(file: string, code: string): Promise<string[]> {
   const [result] = await eslint.lintText(code, { filePath: join(repositoryRoot, file) });
@@ -62,6 +63,10 @@ describe('the lint rules of this repository', () => {
     ['a raw space', styled, 'export const a = `padding: var(--space-2) 12px;`;', 'Use a token for padding'],
     ['a raw gap', styled, 'export const a = `\n  row-gap: 0.5rem;\n`;', 'Use a token for row-gap'],
     ['a raw font size', styled, 'export const a = `font-size: 14px;`;', 'Use a token for font-size'],
+    ['a service worker in the Studio', studioMain, 'export const a = navigator.serviceWorker;', 'Studio gets none'],
+    ['a service worker in a shared page', component, 'export const a = navigator.serviceWorker;', 'Studio gets none'],
+    ['a service worker elsewhere in the web app', webComponent, 'export const a = navigator.serviceWorker;', 'none'],
+    ['a date beside the service worker', serviceWorker, 'export const now = new Date();', 'js-joda'],
     ['a random number in a plugin', plugin, 'export const roll = Math.random();', 'host.dice'],
     ['a renderer with Node', studioMain, 'export const a = { nodeIntegration: true };', 'nodeIntegration off'],
     [
@@ -74,6 +79,12 @@ describe('the lint rules of this repository', () => {
     ['a long comment', component, '// First line\n// second line\nexport const a = 1;', 'one short line'],
   ])('reject %s', async (_, file, code, message) => {
     expect((await messagesFor(file, code)).join('\n')).toContain(message);
+  });
+
+  it('allow the service worker of the web app where it belongs', async () => {
+    for (const file of [serviceWorker, 'src/web/service-worker/app-worker.ts']) {
+      expect(await messagesFor(file, 'export const a = navigator.serviceWorker;\n')).toEqual([]);
+    }
   });
 
   it('allow a mutation in its hook, a styled component in its file and one short comment', async () => {

@@ -139,8 +139,9 @@ export function SessionLogEntry({
           isReleased={log.isReleased}
           isSecretReleased={isSecretReleased}
           isProcessing={update.isProcessing}
-          onSave={(draft) =>
-            update.execute({
+          submitLabel={t`Save`}
+          onSave={async (draft) => {
+            await update.execute({
               input: {
                 id,
                 kind: draft.kind,
@@ -148,9 +149,11 @@ export function SessionLogEntry({
                 secret: isGameMasterLog ? draft.secret : null,
                 characterId: draft.character?.id ?? null,
               },
-            })
-          }
-          onClose={() => setIsEditing(false)}
+            });
+            return id;
+          }}
+          onSaved={() => setIsEditing(false)}
+          onCancel={() => setIsEditing(false)}
         />
       </Card>
     );

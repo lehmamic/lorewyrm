@@ -6,4 +6,5 @@ public sealed record CompendiumLinkTargetResponse(
     string Name,
     IReadOnlyList<string> ReplacedIds,
     IReadOnlyList<string> WordForms,
-    IReadOnlyList<string> ListForms);
+    IReadOnlyList<string> ListForms,
+    IReadOnlyList<CompendiumLinkTextResponse> Texts);

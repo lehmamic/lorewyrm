@@ -15,6 +15,8 @@ import {
   statblockFixture,
 } from '../../test/api-fixtures';
 import { caveToad, entryFixture } from '../../test/compendium-fixtures';
+import { deferred } from '../../test/deferred';
+import { findUndoButton } from '../../test/find-undo-button';
 import { renderApp } from '../../test/render-app';
 import {
   createTestPluginHost,
@@ -65,11 +67,13 @@ function setUp(
     locale,
     campaign = {},
     message,
+    template = {},
   }: {
     bundle?: PluginBundle;
     locale?: Locale;
     campaign?: Partial<Record<string, unknown>>;
     message?: string;
+    template?: Record<string, unknown>;
   } = {},
 ) {
   const calls: Call[] = [];
@@ -104,6 +108,9 @@ function setUp(
       campaigns: [campaignFixture({ rulePlugin: rulePluginFixture(bundle), statblocks, ...campaign })],
       compendium: [caveToad],
       onMutation,
+      onQuery: () => ({
+        statblockTemplate: { __typename: 'StatblockTemplate', name: null, data: JSON.stringify(template) },
+      }),
     }),
   });
 
@@ -433,69 +440,135 @@ describe('CampaignStatblocksPage', () => {
     expect(screen.getByRole('searchbox', { name: 'Filter stat blocks' })).toHaveValue('guard');
   });
 
-  it('creates an empty stat block', async () => {
-    const { user, router, calls } = setUp(list, []);
+  const openForm = async (user: ReturnType<typeof userEvent.setup>, label = 'New stat block') => {
+    await user.click(await screen.findByRole('button', { name: label }));
+    return screen.findByRole('form', { name: label });
+  };
 
-    await user.click(await screen.findByRole('button', { name: 'New stat block' }));
-    const dialog = await screen.findByRole('dialog', { name: 'New stat block' });
-    await user.type(within(dialog).getByRole('textbox', { name: /Name/ }), 'Guard');
-    await user.click(within(dialog).getByRole('button', { name: 'Create stat block' }));
+  it('creates an empty stat block with the values from the form', async () => {
+    const { user, router, calls, container } = setUp(list, [], { template: { hp: 7 } });
+
+    const form = await openForm(user);
+    expect(within(form).getByRole('textbox', { name: /^Name/ })).toHaveFocus();
+    await user.type(within(form).getByRole('textbox', { name: /^Name/ }), 'Guard');
+    const hitPoints = within(form).getByRole('spinbutton', { name: 'Hit points' });
+    expect(hitPoints).toHaveValue('7');
+    await user.clear(hitPoints);
+    await user.type(hitPoints, '11');
+    await user.tab();
+    expect(calls).toEqual([]);
+    await expectNoAxeViolations(container);
+    await user.click(within(form).getByRole('button', { name: 'Create' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe(`${list}/statblock-9`));
-    expect(calls[0]).toEqual({
-      name: 'createStatblock',
-      variables: { campaignId: 'campaign-1', name: 'Guard', baseEntryId: null, baseStatblockId: null },
-    });
+    expect(calls).toMatchObject([
+      {
+        name: 'createStatblock',
+        variables: {
+          campaignId: 'campaign-1',
+          name: 'Guard',
+          baseEntryId: null,
+          baseStatblockId: null,
+          copiedFromEntryId: null,
+        },
+      },
+    ]);
+    expect(savedData(calls)).toEqual({ hp: 11 });
   });
 
-  it('copies a monster in the current language', async () => {
-    const { user, calls, fetchGraphQL } = setUp(list, [guard()], { locale: Locale.German });
+  it('starts with the values of a monster in the current language', async () => {
+    const { user, calls, fetchGraphQL } = setUp(list, [guard()], {
+      locale: Locale.German,
+      template: { hp: 7 },
+    });
 
-    await user.click(await screen.findByRole('button', { name: 'Neuer Statblock' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Neuer Statblock' });
-    await user.click(within(dialog).getByRole('radio', { name: /Kopie eines Monsters/ }));
-    expect(within(dialog).getByRole('button', { name: 'Statblock erstellen' })).toBeDisabled();
-    expect(within(dialog).queryByRole('option', { name: 'Harbour Guard' })).not.toBeInTheDocument();
-    await user.click(await within(dialog).findByRole('option', { name: /Cave Toad/ }));
-    await user.click(within(dialog).getByRole('button', { name: 'Statblock erstellen' }));
-    const searches = vi
-      .mocked(fetchGraphQL)
-      .mock.calls.filter(([{ query }]) => query.includes('query useEntrySearchQuery'));
-    expect(searches).not.toHaveLength(0);
-    expect(searches.every(([{ query }]) => query.includes('onlyUnlocked: true'))).toBe(true);
+    const form = await openForm(user, 'Neuer Statblock');
+    await user.click(within(form).getByRole('radio', { name: /Kopie eines Monsters/ }));
+    expect(within(form).getByRole('button', { name: 'Erstellen' })).toBeDisabled();
+    expect(within(form).queryByRole('option', { name: 'Harbour Guard' })).not.toBeInTheDocument();
+    await user.click(await within(form).findByRole('option', { name: /Cave Toad/ }));
+    await waitFor(() => expect(within(form).getByRole('textbox', { name: /^Name/ })).toHaveValue('Cave Toad'));
+    await user.click(within(form).getByRole('button', { name: 'Erstellen' }));
+    const requests = (query: string) =>
+      vi.mocked(fetchGraphQL).mock.calls.filter(([request]) => request.query.includes(`query ${query}`));
+    expect(requests('useEntrySearchQuery')).not.toHaveLength(0);
+    expect(requests('useEntrySearchQuery').every(([{ variables }]) => variables.onlyUnlocked === true)).toBe(true);
+    expect(requests('newStatblockQuery').at(-1)![0].variables).toMatchObject({ entryId: caveToad.id, locale: 'de' });
 
-    await waitFor(() =>
-      expect(calls).toEqual([
-        {
-          name: 'copyCompendiumEntryToStatblock',
-          variables: { campaignId: 'campaign-1', entryId: caveToad.id, name: null, locale: 'de' },
-        },
-      ]),
-    );
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]).toMatchObject({
+      name: 'createStatblock',
+      variables: { name: 'Cave Toad', copiedFromEntryId: caveToad.id, baseEntryId: null },
+    });
+    expect(savedData(calls)).toEqual({ hp: 7 });
   });
 
   it('bases a unique opponent on an own stat block or a monster', async () => {
-    const { user, calls } = setUp(list, [guard(), { ...uniqueFixture(), id: 'statblock-3' }]);
+    const { user, calls } = setUp(list, [guard(), { ...uniqueFixture(), id: 'statblock-3' }], {
+      template: { hp: 7 },
+    });
 
-    await user.click(await screen.findByRole('button', { name: 'New stat block' }));
-    const dialog = await screen.findByRole('dialog', { name: 'New stat block' });
-    await user.click(within(dialog).getByRole('radio', { name: /Unique opponent/ }));
-    await user.type(within(dialog).getByRole('textbox', { name: /Name/ }), 'Scar');
-    expect(await within(dialog).findByRole('option', { name: /Cave Toad/ })).toBeInTheDocument();
-    expect(within(dialog).queryByRole('option', { name: /One-Eye/ })).not.toBeInTheDocument();
-    await user.click(within(dialog).getByRole('option', { name: /Harbour Guard/ }));
-    expect(within(dialog).getByRole('status')).toHaveTextContent('Selected: Harbour Guard');
-    await expectNoAxeViolations(dialog);
-    await user.click(within(dialog).getByRole('button', { name: 'Create stat block' }));
+    const form = await openForm(user);
+    await user.click(within(form).getByRole('radio', { name: /Unique opponent/ }));
+    await user.type(within(form).getByRole('textbox', { name: /^Name/ }), 'Scar');
+    expect(await within(form).findByRole('option', { name: /Cave Toad/ })).toBeInTheDocument();
+    expect(within(form).queryByRole('option', { name: /One-Eye/ })).not.toBeInTheDocument();
+    await user.click(within(form).getByRole('option', { name: /Harbour Guard/ }));
+    expect(await within(form).findByText('Selected: Harbour Guard')).toBeInTheDocument();
+    await expectNoAxeViolations(form);
+    await user.click(within(form).getByRole('button', { name: 'Create' }));
 
-    await waitFor(() =>
-      expect(calls[0]?.variables).toEqual({
-        campaignId: 'campaign-1',
-        name: 'Scar',
-        baseEntryId: null,
-        baseStatblockId: 'statblock-1',
-      }),
-    );
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]!.variables).toMatchObject({
+      name: 'Scar',
+      baseEntryId: null,
+      baseStatblockId: 'statblock-1',
+      copiedFromEntryId: null,
+    });
+    expect(savedData(calls)).toEqual({});
+  });
+
+  it('keeps what is typed while the values of a monster load', async () => {
+    const { user, fetchGraphQL } = setUp(list, [], { template: { hp: 7 } });
+    const form = await openForm(user);
+    await user.click(within(form).getByRole('radio', { name: /Copy of a monster/ }));
+    const toad = await within(form).findByRole('option', { name: /Cave Toad/ });
+    const answer = deferred<void>();
+    const respond = vi.mocked(fetchGraphQL).getMockImplementation()!;
+    vi.mocked(fetchGraphQL).mockImplementation(async (request) => {
+      if (request.query.includes('query newStatblockQuery')) {
+        await answer.promise;
+      }
+      return respond(request);
+    });
+
+    await user.click(toad);
+    await user.type(within(form).getByRole('textbox', { name: /^Name/ }), 'My toad');
+    await act(async () => {
+      answer.resolve();
+      await answer.promise;
+    });
+
+    expect(await within(form).findByText('Selected: Cave Toad')).toBeInTheDocument();
+    expect(within(form).getByRole('textbox', { name: /^Name/ })).toHaveValue('My toad');
+  });
+
+  it('brings back own values that another start replaced', async () => {
+    const { user } = setUp(list, [], { template: { hp: 7 } });
+
+    const form = await openForm(user);
+    const hitPoints = () => within(form).getByRole('spinbutton', { name: 'Hit points' });
+    await user.clear(hitPoints());
+    await user.type(hitPoints(), '11');
+    await user.tab();
+    await user.click(within(form).getByRole('radio', { name: /Copy of a monster/ }));
+    await user.click(await within(form).findByRole('option', { name: /Cave Toad/ }));
+    await waitFor(() => expect(hitPoints()).toHaveValue('7'));
+
+    await user.type(within(form).getByRole('textbox', { name: /^Name/ }), ' King');
+    await user.click(await findUndoButton(screen.getByText('Replaced the values').closest('li')!));
+    expect(hitPoints()).toHaveValue('11');
+    expect(within(form).getByRole('textbox', { name: /^Name/ })).toHaveValue('Cave Toad King');
   });
 
   it('works with the fields of another rule system', async () => {

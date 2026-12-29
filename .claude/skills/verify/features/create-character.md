@@ -29,6 +29,7 @@ A player builds a D&D character step by step with the free rules. The rule plugi
 - An unfinished draft continues with `Continue <name>` in the list of characters, `Continue` on its page, or its name on the NPC.
 - `Create character sheet` on an NPC.
 - Command bar: `New character`.
+- An agent over MCP creates and finishes a character, the journey is `work-with-an-agent`.
 
 ## Driving it with verify.ts
 
@@ -93,7 +94,7 @@ size 390 844
 tappable first button ="Weapon Mastery"
 click first button ="Weapon Mastery"
 tappable button "More about it: Flail"
-click button ="Fighting Style"
+click first button ="Fighting Style"
 tappable button "More about it: Defense"
 click button "Change Fighter"
 tappable button "More about it: Bard"
@@ -111,9 +112,10 @@ gone group "Features and choices"
 click radio "Bard"
 see region "Bard"
 click button "Change Bard"
+settle
 click radio "Fighter"
 see region "Fighter"
-see button ="Fighting Style"
+see first button ="Fighting Style"
 settle
 click first button ="Weapon Mastery"
 checked checkbox /^Flail/

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using DmTool.Application.Users;
 using DmTool.Application.Users.Queries.GetMyPreferences;
+using DmTool.Domain.Notifications;
 using DmTool.Domain.Users;
 using DmTool.Server.GraphQL;
 using DmTool.Server.GraphQL.Users;
@@ -30,7 +31,7 @@ public sealed class MyPreferencesTests
     {
         var mediator = Substitute.For<IMediator>();
         mediator.Send(Arg.Any<GetMyPreferencesQuery>(), Arg.Any<CancellationToken>())
-            .Returns(new UserPreferencesResponse(theme, locale, studioHintDismissed, measurementSystem, paperFormat));
+            .Returns(new UserPreferencesResponse(theme, locale, studioHintDismissed, measurementSystem, paperFormat, [NotificationKind.SessionMoved]));
 
         var executor = await new ServiceCollection()
             .AddSingleton(mediator)
@@ -40,7 +41,7 @@ public sealed class MyPreferencesTests
             .BuildRequestExecutorAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         var result = await executor.ExecuteAsync(
-            "{ myPreferences { theme locale studioHintDismissed measurementSystem paperFormat } }",
+            "{ myPreferences { theme locale studioHintDismissed measurementSystem paperFormat mutedMails } }",
             TestContext.Current.CancellationToken);
         var preferences = JsonDocument.Parse(result.ToJson()).RootElement.GetProperty("data").GetProperty("myPreferences");
 
@@ -49,5 +50,6 @@ public sealed class MyPreferencesTests
         Assert.Equal(studioHintDismissed, preferences.GetProperty("studioHintDismissed").Deserialize<bool?>());
         Assert.Equal(expectedMeasurementSystem, preferences.GetProperty("measurementSystem").GetString());
         Assert.Equal(expectedPaperFormat, preferences.GetProperty("paperFormat").GetString());
+        Assert.Equal("SESSION_MOVED", Assert.Single(preferences.GetProperty("mutedMails").EnumerateArray()).GetString());
     }
 }

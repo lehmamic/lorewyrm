@@ -1,4 +1,5 @@
 import type { GraphQLClient } from './graphql-client.ts';
+import type { Language } from './language.ts';
 
 export const articleCategories = [
   'GENERAL',
@@ -91,7 +92,21 @@ export type NpcStatblock = { entryId: string | null; statblockId: string | null;
 
 export type LootItem = { entryId: string | null; text: string | null };
 
-export type NpcDetails = NpcTexts & { statblock: NpcStatblock | null; loot: LootItem[] };
+export type NpcHoldings = { statblock: NpcStatblock | null; loot: LootItem[] };
+
+export type NpcDetails = NpcTexts & NpcHoldings;
+
+export type ArticleText = {
+  language: string;
+  name: string;
+  aliases: string[];
+  summary: string | null;
+  role: string | null;
+  content: string | null;
+  npc: NpcTexts | null;
+};
+
+export type ArticleNames = { id: string; texts: Pick<ArticleText, 'language' | 'name'>[] };
 
 export type CompendiumEntry = { id: string; restricted: boolean };
 
@@ -99,11 +114,9 @@ const formerReferenceFields: ReadonlySet<string> = new Set(['role', 'affiliation
 
 export type ArticleDetails = {
   id: string;
-  aliases: string[];
-  content: string | null;
-  role: string | null;
+  texts: ArticleText[];
   references: { field: string; target: { articleId: string } }[];
-  npc: NpcDetails | null;
+  npc: NpcHoldings | null;
   transitions: { target: { articleId: string }; condition: string | null }[];
 };
 
@@ -115,10 +128,12 @@ export type ArticleCreation = {
   parentId: string | null;
   summary: string | null;
   sourceKey: string;
+  language: Language;
 };
 
 export type ArticleUpdate = {
   id: string;
+  language: Language;
   name: string;
   aliases?: string[];
   category: ArticleCategory;
@@ -146,6 +161,7 @@ export type StatblockCreation = Pick<StatblockEntry, 'name' | 'data' | 'notes'> 
 export type StatblockUpdate = Omit<StatblockEntry, 'sourceKey'>;
 
 export type ImportApi = {
+  locale(): Promise<string | null>;
   worlds(): Promise<WorldEntry[]>;
   createWorld(draft: WorldDraft): Promise<string>;
   ruleSystems(): Promise<RuleSystemEntry[]>;
@@ -153,6 +169,7 @@ export type ImportApi = {
   createCampaign(worldId: string, draft: CampaignDraft): Promise<string>;
   articles(scope: ArticleScope): Promise<ArticleEntry[]>;
   articleDetails(ids: string[]): Promise<ArticleDetails[]>;
+  articleNames(ids: string[]): Promise<ArticleNames[]>;
   createArticle(scope: ArticleScope, article: ArticleCreation): Promise<string>;
   updateArticle(article: ArticleUpdate): Promise<void>;
   setSceneTransitions(id: string, transitions: SceneTransitionInput[]): Promise<void>;
@@ -169,6 +186,11 @@ const errorFields = 'errors { ... on Error { message } }';
 
 export function createImportApi(client: GraphQLClient): ImportApi {
   return {
+    async locale() {
+      const data = await client<{ myPreferences: { locale: string | null } }>('query { myPreferences { locale } }');
+      return data.myPreferences.locale;
+    },
+
     async worlds() {
       const data = await client<{ myWorlds: WorldEntry[] }>('query { myWorlds { id name kind viewerRole } }');
       return data.myWorlds;
@@ -220,12 +242,12 @@ export function createImportApi(client: GraphQLClient): ImportApi {
           nodes(ids: $ids) {
             ... on Article {
               id
-              aliases
-              content
-              role
+              texts {
+                language name aliases summary role content
+                npc { appearance background motivation relationships rumours secret }
+              }
               references { field target { articleId } }
               npc {
-                appearance background motivation relationships rumours secret
                 statblock { entryId statblockId characterId }
                 loot { entryId text }
               }
@@ -241,6 +263,14 @@ export function createImportApi(client: GraphQLClient): ImportApi {
           ...article,
           references: article.references.filter(({ field }) => !formerReferenceFields.has(field)),
         }));
+    },
+
+    async articleNames(ids) {
+      const data = await client<{ nodes: (ArticleNames | null)[] }>(
+        'query($ids: [ID!]!) { nodes(ids: $ids) { ... on Article { id texts { language name } } } }',
+        { ids },
+      );
+      return data.nodes.filter((article) => article !== null);
     },
 
     async createArticle(scope, article) {

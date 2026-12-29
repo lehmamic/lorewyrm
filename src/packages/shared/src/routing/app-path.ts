@@ -26,7 +26,7 @@ export type AppPath =
 export const adminBooksPath = `${AppPath.Admin}/books`;
 export const adminUsersPath = `${AppPath.Admin}/users`;
 export const adminMigrationsPath = `${AppPath.Admin}/migrations`;
-export const adminContentPacksPath = `${AppPath.Admin}/packs`;
+export const adminExtensionsPath = `${AppPath.Admin}/extensions`;
 export const adminCleanupPath = `${AppPath.Admin}/cleanup`;
 
 export function adminCleanupPackPath(packId: string): string {
@@ -39,6 +39,14 @@ export function adminCleanupEntryPath(entryId: string): string {
 
 export function adminCleanupLayerPath(entryId: string, packId: string): string {
   return `${adminCleanupEntryPath(entryId)}/layers/${encodeURIComponent(packId)}`;
+}
+
+export function adminPluginPath(systemId: string): string {
+  return `${adminExtensionsPath}/plugins/${encodeURIComponent(systemId)}`;
+}
+
+export function adminContentPackPath(packId: string): string {
+  return `${adminExtensionsPath}/packs/${encodeURIComponent(packId)}`;
 }
 
 export function adminBookPath(bookId: string): string {
@@ -157,16 +165,17 @@ export function campaignSessionsPath(campaignId: string, sessionId?: string, sea
   return withSearch(sessionId ? `${sessions}/${encodeURIComponent(sessionId)}` : sessions, search);
 }
 
-export const newLogParameter = 'writeLog';
-
-export function newSessionLogPath(campaignId: string, sessionId: string): string {
-  return `${campaignSessionsPath(campaignId, sessionId)}?${newLogParameter}=1`;
+export function newSessionLogPath(campaignId: string, sessionId: string, search?: string): string {
+  return withSearch(`${campaignSessionsPath(campaignId, sessionId)}/logs/new`, search);
 }
 
 export const logParameter = 'log';
 
-export function sessionLogPath(campaignId: string, sessionId: string, logId: string): string {
-  return `${campaignSessionsPath(campaignId, sessionId)}?${new URLSearchParams({ [logParameter]: logId }).toString()}`;
+export function sessionLogPath(campaignId: string, sessionId: string, logId: string, search?: string): string {
+  const parameters = new URLSearchParams(search);
+  parameters.set(logParameter, logId);
+
+  return `${campaignSessionsPath(campaignId, sessionId)}?${parameters.toString()}`;
 }
 
 export function campaignStoryPath(campaignId: string, search?: string): string {

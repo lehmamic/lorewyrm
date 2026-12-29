@@ -26,7 +26,7 @@ import { useDateFormat } from '../../i18n/format-date';
 import { MigrationRunBadge } from '../../migrations/migration-run-badge';
 import { isActiveRun, MigrationRunStatus } from '../../migrations/migration-run-status';
 import { RevertMigrationRunDialog } from '../../migrations/revert-migration-run-dialog';
-import { runTitle } from '../../migrations/run-title';
+import { chosenReplacement, runTitle } from '../../migrations/run-title';
 import { useMigrationLabels } from '../../migrations/use-migration-labels';
 import { usePollingQuery } from '../../migrations/use-polling-query';
 import { useRevertMigrationRunMutation } from '../../migrations/use-revert-migration-run-mutation';
@@ -78,6 +78,7 @@ function RunFacts({ run }: { run: RunDetail['run'] }) {
             migrated={run.counts.migrated}
             isProcessing={revert.isProcessing}
             replacesEntries={replacesEntries}
+            isChosen={run.trigger === chosenReplacement}
             onConfirm={() => void revert.execute({ id: run.id }).catch(showError)}
           />
         </SettingsSectionFooter>

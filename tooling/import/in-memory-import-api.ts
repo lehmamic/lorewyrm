@@ -2,22 +2,40 @@ import type {
   ArticleDetails,
   ArticleEntry,
   ArticleScope,
+  ArticleText,
   CampaignDraft,
   CampaignEntry,
   CompendiumEntry,
   ImportApi,
+  NpcDetails,
+  NpcHoldings,
+  NpcTexts,
   RuleSystemEntry,
   StatblockEntry,
   WorldDraft,
   WorldEntry,
 } from './import-api.ts';
+import { languageOfLocale } from './language.ts';
 
-export type StoredArticle = ArticleEntry &
-  Pick<ArticleDetails, 'aliases' | 'content' | 'role' | 'references' | 'transitions' | 'npc'> & {
+type Shared = Omit<ArticleEntry, 'name' | 'summary'> &
+  Pick<ArticleDetails, 'references' | 'transitions'> & {
     scopeId: string;
+    texts: ArticleText[];
+    holdings: NpcHoldings | null;
   };
 
+// The other fields are the text the server would show the user, writing them changes that text.
+export type StoredArticle = Shared & {
+  name: string;
+  summary: string | null;
+  aliases: string[];
+  content: string | null;
+  role: string | null;
+  npc: NpcDetails | null;
+};
+
 export class InMemoryImportApi implements ImportApi {
+  userLocale: string | null = null;
   readonly worldEntries: (WorldEntry & { draft?: WorldDraft })[] = [];
   readonly campaignEntries: (CampaignEntry & { draft?: CampaignDraft })[] = [];
   readonly stored: StoredArticle[] = [];
@@ -36,26 +54,34 @@ export class InMemoryImportApi implements ImportApi {
     return this.stored.find((article) => article.sourceKey === sourceKey)!;
   }
 
-  add(article: Partial<StoredArticle> & { name: string; scopeId: string }): StoredArticle {
-    const stored: StoredArticle = {
+  add({
+    name,
+    summary = null,
+    aliases = [],
+    content = null,
+    role = null,
+    npc = null,
+    language = languageOfLocale(this.userLocale),
+    ...article
+  }: Partial<StoredArticle> & { name: string; scopeId: string; language?: string }): StoredArticle {
+    const stored = this.withShownText({
       articleId: this.newId('article'),
       parentId: null,
       category: 'GENERAL',
       order: null,
       status: 'DRAFT',
-      summary: null,
       sourceKey: null,
-      aliases: [],
-      content: null,
-      role: null,
       references: [],
-      npc: null,
       transitions: [],
+      holdings: npc && { statblock: npc.statblock, loot: npc.loot },
+      texts: [{ language, name, summary, aliases, content, role, npc: npc && textsOf(npc) }],
       ...article,
-    };
+    });
     this.stored.push(stored);
     return stored;
   }
+
+  locale: ImportApi['locale'] = () => Promise.resolve(this.userLocale);
 
   worlds: ImportApi['worlds'] = () => Promise.resolve(this.worldEntries);
 
@@ -98,17 +124,25 @@ export class InMemoryImportApi implements ImportApi {
     return Promise.resolve(
       this.stored
         .filter((article) => ids.includes(article.articleId))
-        .map(({ articleId, aliases, category, content, role, references, transitions, npc }) => ({
+        .map(({ articleId, category, texts, references, transitions, holdings }) => ({
           id: articleId,
-          aliases,
-          content,
-          role,
+          texts: texts.map((text) => ({ ...text, npc: category === 'PERSON' ? (text.npc ?? textsOf(null)) : null })),
           references,
           transitions,
-          npc: category === 'PERSON' ? npc : null,
+          npc: category === 'PERSON' ? (holdings ?? { statblock: null, loot: [] }) : null,
         })),
     );
   };
+
+  articleNames: ImportApi['articleNames'] = (ids) =>
+    Promise.resolve(
+      this.stored
+        .filter((article) => ids.includes(article.articleId))
+        .map(({ articleId, texts }) => ({
+          id: articleId,
+          texts: texts.map(({ language, name }) => ({ language, name })),
+        })),
+    );
 
   createArticle: ImportApi['createArticle'] = (scope, article) => {
     if (article.parentId !== null && !this.stored.some((stored) => stored.articleId === article.parentId)) {
@@ -118,12 +152,25 @@ export class InMemoryImportApi implements ImportApi {
     return Promise.resolve(this.add({ ...article, scopeId: scopeId(scope) }).articleId);
   };
 
-  updateArticle: ImportApi['updateArticle'] = ({ id, references, npc, ...article }) => {
+  updateArticle: ImportApi['updateArticle'] = (update) => {
+    const { id, language, name, summary, content, aliases, role, npc, references, ...shared } = update;
     const stored = this.stored.find((candidate) => candidate.articleId === id)!;
     this.writes.push(`update ${stored.sourceKey}`);
-    Object.assign(stored, article, {
-      npc: npc ?? stored.npc,
-      order: article.parentId === stored.parentId ? stored.order : null,
+    const former = stored.texts.find((text) => text.language === language);
+    const text: ArticleText = {
+      language,
+      name,
+      summary,
+      content,
+      aliases: aliases ?? former?.aliases ?? [],
+      role: role ?? former?.role ?? null,
+      npc: npc ? textsOf(npc) : (former?.npc ?? null),
+    };
+    const texts = former ? stored.texts.map((other) => (other === former ? text : other)) : [...stored.texts, text];
+    Object.assign(stored, shared, {
+      texts: shared.category === 'PERSON' ? texts : texts.map((written) => ({ ...written, role: null })),
+      holdings: npc ? { statblock: npc.statblock, loot: npc.loot } : stored.holdings,
+      order: shared.parentId === stored.parentId ? stored.order : null,
       references: references.map(({ field, targetId }) => ({ field, target: { articleId: targetId } })),
     });
     return Promise.resolve();
@@ -177,9 +224,55 @@ export class InMemoryImportApi implements ImportApi {
   compendiumEntries: ImportApi['compendiumEntries'] = (_campaignId, ids) =>
     Promise.resolve(this.compendium.filter(({ id }) => ids.includes(id)));
 
+  private withShownText(shared: Shared): StoredArticle {
+    const shown = () => {
+      const reader = languageOfLocale(this.userLocale);
+      const { texts } = article;
+      return (
+        texts.find((text) => text.language === reader) ??
+        texts.find((text) => text.language === 'en') ??
+        [...texts].sort((left, right) => left.language.localeCompare(right.language))[0]!
+      );
+    };
+    const field = <Key extends 'name' | 'summary' | 'aliases' | 'content' | 'role'>(key: Key) => ({
+      enumerable: true,
+      get: () => shown()[key],
+      set: (value: ArticleText[Key]) => {
+        shown()[key] = value;
+      },
+    });
+    const article = Object.defineProperties(shared, {
+      name: field('name'),
+      summary: field('summary'),
+      aliases: field('aliases'),
+      content: field('content'),
+      role: field('role'),
+      npc: {
+        enumerable: true,
+        get: () => article.holdings && { ...textsOf(shown().npc), ...article.holdings },
+        set: (npc: NpcDetails | null) => {
+          article.holdings = npc && { statblock: npc.statblock, loot: npc.loot };
+          shown().npc = npc && textsOf(npc);
+        },
+      },
+    }) as StoredArticle;
+    return article;
+  }
+
   private newId(kind: string): string {
     return `${kind}-${this.nextId++}`;
   }
+}
+
+function textsOf(npc: NpcTexts | null): NpcTexts {
+  return {
+    appearance: npc?.appearance ?? null,
+    background: npc?.background ?? null,
+    motivation: npc?.motivation ?? null,
+    relationships: npc?.relationships ?? null,
+    rumours: npc?.rumours ?? null,
+    secret: npc?.secret ?? null,
+  };
 }
 
 function scopeId(scope: ArticleScope): string {

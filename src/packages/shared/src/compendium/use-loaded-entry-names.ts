@@ -16,6 +16,9 @@ const query = graphql`
         level
         name
       }
+      sources {
+        source
+      }
     }
   }
 `;
@@ -44,7 +47,9 @@ export function useLoadedEntryNames(ids: readonly string[], campaignId: string) 
       campaignId,
       locale,
     }).subscribe({
-      next: ({ compendiumEntriesByIds: entries }) => entries.length > 0 && remember(entries),
+      next: ({ compendiumEntriesByIds: entries }) =>
+        entries.length > 0 &&
+        remember(entries.map((entry) => ({ ...entry, source: entry.sources?.[0]?.source ?? null }))),
       error: () => undefined,
     });
 

@@ -13,4 +13,5 @@ public sealed record CreateStatblockCommand(
     string? BaseEntryId = null,
     StatblockId? BaseStatblockId = null,
     string? SourceKey = null,
-    PluginCompatibility? Client = null) : ICommand<StatblockResponse>;
+    PluginCompatibility? Client = null,
+    string? CopiedFromEntryId = null) : ICommand<StatblockResponse>;

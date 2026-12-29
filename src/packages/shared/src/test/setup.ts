@@ -1,9 +1,11 @@
 import '@testing-library/jest-dom/vitest';
 
 import { cleanup, configure } from '@testing-library/react';
-import { afterEach, beforeEach } from 'vitest';
+import { afterAll, afterEach, beforeEach } from 'vitest';
 
 import { installCanvasTestPolyfill, installEditorTestPolyfills } from '@lorewyrm/design-system/testing';
+
+import { trackTimers } from './leftover-timers';
 
 class ResizeObserverStub {
   observe() {}
@@ -42,8 +44,15 @@ installCanvasTestPolyfill();
 
 configure({ asyncUtilTimeout: 5_000 });
 
+const timers = trackTimers();
+
 afterEach(() => {
   cleanup();
+});
+
+afterAll(() => {
+  // Why: a hover card forgets a timer on leave and blur, and it fails the run once the window is gone.
+  timers.clearLeftover();
 });
 
 beforeEach(() => {

@@ -1,3 +1,4 @@
+using DmTool.Domain.Notifications;
 using DmTool.Domain.Users;
 using DmTool.Infrastructure.Persistence.Users;
 using MongoDB.Bson;
@@ -21,7 +22,7 @@ public sealed class MongoUserPreferencesRepositoryTests(MongoFixture mongo) : IC
         Assert.Null(await repository.FindAsync(id, Token));
 
         await repository.SaveAsync(new UserPreferences(id, UserTheme.Light, null, null, null, null, Now), Token);
-        await repository.SaveAsync(new UserPreferences(id, UserTheme.System, "de", true, MeasurementSystem.Imperial, PaperFormat.Letter, Now),
+        await repository.SaveAsync(new UserPreferences(id, UserTheme.System, "de", true, MeasurementSystem.Imperial, PaperFormat.Letter, Now, [NotificationKind.SessionMoved]),
             Token);
 
         var loaded = await repository.FindAsync(id, Token);
@@ -30,6 +31,7 @@ public sealed class MongoUserPreferencesRepositoryTests(MongoFixture mongo) : IC
         Assert.True(loaded?.StudioHintDismissed);
         Assert.Equal(MeasurementSystem.Imperial, loaded?.MeasurementSystem);
         Assert.Equal(PaperFormat.Letter, loaded?.PaperFormat);
+        Assert.Equal([NotificationKind.SessionMoved], loaded!.MutedMails);
         Assert.Equal(Now, loaded?.UpdatedAt);
         Assert.Null(await repository.FindAsync(UserId.New(), Token));
     }
@@ -44,7 +46,7 @@ public sealed class MongoUserPreferencesRepositoryTests(MongoFixture mongo) : IC
             Token);
         await database.GetCollection<BsonDocument>(UserPreferencesDocument.CollectionName).UpdateOneAsync(
             Builders<BsonDocument>.Filter.Empty,
-            Builders<BsonDocument>.Update.Unset("studioHintDismissed").Unset("measurementSystem").Unset("paperFormat"),
+            Builders<BsonDocument>.Update.Unset("studioHintDismissed").Unset("measurementSystem").Unset("paperFormat").Unset("mutedMails"),
             cancellationToken: Token);
 
         var loaded = await repository.FindAsync(id, Token);
@@ -53,6 +55,7 @@ public sealed class MongoUserPreferencesRepositoryTests(MongoFixture mongo) : IC
         Assert.Null(loaded?.StudioHintDismissed);
         Assert.Null(loaded?.MeasurementSystem);
         Assert.Null(loaded?.PaperFormat);
+        Assert.Empty(loaded!.MutedMails);
     }
 
     [Fact]

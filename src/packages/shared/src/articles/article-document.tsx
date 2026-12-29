@@ -5,12 +5,14 @@ import { useNavigate } from 'react-router';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
+import { useLocale } from '../i18n/locale-provider';
 import { LinkScopeKind } from '../links/can-link';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import type { articleDocument_article$key } from './__generated__/articleDocument_article.graphql';
 import type { ArticleCategory } from './article-category';
-import { ArticleEditor, type ArticleTextDraft } from './article-editor';
+import { articleDraftOf } from './article-draft';
+import { ArticleEditor, type ArticleEditRequest } from './article-editor';
 import type { ArticlePathOf } from './article-links';
 import type { ArticleListItem } from './article-list-item';
 import type { ArticleScope } from './article-scope';
@@ -23,6 +25,7 @@ import { useArticleStatusCommands } from './use-article-status-commands';
 import { useDeleteArticleMutation } from './use-delete-article-mutation';
 import { useRestoreArticleMutation } from './use-restore-article-mutation';
 import type { SceneEditing } from './use-scene-links';
+import { useUpdateArticleMutation } from './use-update-article-mutation';
 
 export type ArticleDocumentProps = {
   article: articleDocument_article$key;
@@ -51,7 +54,9 @@ export function ArticleDocument({
   const navigate = useNavigate();
   const showError = useErrorToast();
   const showUndo = useUndoToast();
-  const [editing, setEditing] = useState<ArticleTextDraft | null>(null);
+  const { locale } = useLocale();
+  const [editing, setEditing] = useState<ArticleEditRequest | null>(null);
+  const updateArticle = useUpdateArticleMutation();
   const deleteArticle = useDeleteArticleMutation();
   const restoreArticle = useRestoreArticleMutation();
   const article = useFragment(
@@ -66,6 +71,24 @@ export function ArticleDocument({
         summary
         content
         role
+        language
+        languages
+        texts {
+          language
+          name
+          aliases
+          summary
+          content
+          role
+          npc {
+            appearance
+            background
+            motivation
+            relationships
+            rumours
+            secret
+          }
+        }
         viewerCanEdit
         isCampaignArticle
         isPlayed
@@ -102,6 +125,7 @@ export function ArticleDocument({
           loot {
             entryId
             text
+            count
           }
         }
         companion {
@@ -189,16 +213,23 @@ export function ArticleDocument({
         self={{ kind: LinkKind.Article, id: article.id }}
       >
         <ArticleEditor
-          article={article}
+          articleId={article.id}
+          saved={articleDraftOf(article, articles, locale)}
           initialDraft={editing}
+          label={t`Edit article`}
+          submitLabel={t`Save`}
           scope={scope}
           articles={articles}
           candidates={candidates}
-          onCancel={() => setEditing(null)}
-          onSaved={() => {
+          isCompanion={article.companion != null}
+          chosenEntryId={article.npc?.statblock?.choices.length ? (article.npc.statblock.entryId ?? null) : null}
+          isProcessing={updateArticle.isProcessing}
+          onSave={async (input) => {
+            await updateArticle.execute({ id: article.id, ...input });
             setEditing(null);
             onChanged();
           }}
+          onCancel={() => setEditing(null)}
           onCandidatesChanged={onChanged}
         />
       </LinkScope>

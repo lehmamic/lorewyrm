@@ -19,9 +19,9 @@ import { useChangeSessionScenesMutation } from './use-change-session-scenes-muta
 
 const noScene = 'none';
 
-export type SceneOption = { id: string; name: string; isPlayed: boolean };
+export type SceneOption = { id: string; name: string; searchTexts: readonly string[]; isPlayed: boolean };
 
-type Scenes = { startId: string | null; expectedIds: readonly string[] };
+export type PlannedScenes = { startId: string | null; expectedIds: readonly string[] };
 
 type SavedPlan = {
   readonly startScene: { readonly articleId: string } | null | undefined;
@@ -45,7 +45,7 @@ const query = graphql`
   }
 `;
 
-const scenesOf = (plan: SavedPlan | null | undefined): Scenes => ({
+const scenesOf = (plan: SavedPlan | null | undefined): PlannedScenes => ({
   startId: plan?.startScene?.articleId ?? null,
   expectedIds: plan?.expectedScenes.map(({ articleId }) => articleId) ?? [],
 });
@@ -57,8 +57,6 @@ type SessionScenesProps = {
 };
 
 export function SessionScenes({ session: sessionRef, scenes, onSaved }: SessionScenesProps) {
-  const { t } = useLingui();
-  const showUndo = useUndoToast();
   const environment = useRelayEnvironment();
   const { execute } = useChangeSessionScenesMutation();
   const { id, campaign, plan } = useFragment(
@@ -84,7 +82,7 @@ export function SessionScenes({ session: sessionRef, scenes, onSaved }: SessionS
   );
   const saved = useMemo(() => scenesOf(plan), [plan]);
   const save = useCallback(
-    async ({ startId, expectedIds }: Scenes) => {
+    async ({ startId, expectedIds }: PlannedScenes) => {
       await execute({ input: { id, startSceneId: startId, expectedSceneIds: expectedIds } });
       onSaved?.();
     },
@@ -95,10 +93,34 @@ export function SessionScenes({ session: sessionRef, scenes, onSaved }: SessionS
     [environment, id],
   );
   const { value, change } = useQueuedValue(saved, save, load);
+  const savedNames = [plan?.startScene, ...(plan?.expectedScenes ?? [])].flatMap((scene): [string, string][] =>
+    scene ? [[scene.articleId, scene.name]] : [],
+  );
+
+  return (
+    <SessionScenesFields
+      campaignId={campaign.campaignId}
+      scenes={scenes}
+      savedNames={savedNames}
+      value={value}
+      change={change}
+    />
+  );
+}
+
+type SessionScenesFieldsProps = {
+  campaignId: string;
+  scenes: readonly SceneOption[];
+  savedNames?: readonly [string, string][];
+  value: PlannedScenes;
+  change: (update: (current: PlannedScenes) => PlannedScenes) => void;
+};
+
+export function SessionScenesFields({ campaignId, scenes, savedNames = [], value, change }: SessionScenesFieldsProps) {
+  const { t } = useLingui();
+  const showUndo = useUndoToast();
   const names = new Map<string, string>([
-    ...[plan?.startScene, ...(plan?.expectedScenes ?? [])].flatMap((scene): [string, string][] =>
-      scene ? [[scene.articleId, scene.name]] : [],
-    ),
+    ...savedNames,
     ...scenes.map((scene): [string, string] => [scene.id, scene.name]),
   ]);
   const { hidesPlayed, setHidesPlayed } = usePlayedFilter();
@@ -106,10 +128,11 @@ export function SessionScenes({ session: sessionRef, scenes, onSaved }: SessionS
   const options = scenes.map((scene) => ({
     value: scene.id,
     label: scene.name,
+    keywords: [...scene.searchTexts],
     description: scene.isPlayed ? t`Played` : undefined,
   }));
   const offered = hidesPlayed ? options.filter(({ value: sceneId }) => !played.has(sceneId)) : options;
-  const pathOf = (sceneId: string) => campaignArticlesPath(campaign.campaignId, sceneId);
+  const pathOf = (sceneId: string) => campaignArticlesPath(campaignId, sceneId);
 
   const insert = (sceneId: string, index: number) =>
     change((current) => ({
@@ -144,7 +167,7 @@ export function SessionScenes({ session: sessionRef, scenes, onSaved }: SessionS
       {scenes.length === 0 && names.size === 0 ? (
         <PlanHint>
           {t`This campaign has no scenes yet.`}{' '}
-          <Link to={campaignArticlesPath(campaign.campaignId)}>{t`Write one in the articles`}</Link>
+          <Link to={campaignArticlesPath(campaignId)}>{t`Write one in the articles`}</Link>
         </PlanHint>
       ) : (
         <>

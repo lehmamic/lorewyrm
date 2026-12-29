@@ -19,6 +19,7 @@ function item(id: string, overrides: Partial<ArticleListItem> = {}): ArticleList
     order: null,
     status: 'DRAFT',
     summary: null,
+    searchTexts: [],
     isCampaignArticle: false,
     isPlayed: null,
     ...overrides,

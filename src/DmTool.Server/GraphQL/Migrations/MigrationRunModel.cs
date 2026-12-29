@@ -23,7 +23,8 @@ public sealed record MigrationRunModel(
     [property: GraphQLDescription("The replaced ids of a run that rewrites references, empty for other runs.")]
     IReadOnlyList<EntryReplacementModel> Replacements,
     [property: GraphQLDescription(
-        "The content pack or rule system whose entries replaced the ids, null for other runs. Its version is the target version.")]
+        "The content pack or rule system whose entries replaced the ids, null for other runs. Its version is the target version. "
+        + "For a chosen replacement the name of the replaced entry, and the target version is the name of the new one.")]
     string? CauseName)
 {
     public static MigrationRunModel From(MigrationRunResponse run) =>

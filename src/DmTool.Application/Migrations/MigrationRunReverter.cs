@@ -1,6 +1,8 @@
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Compendium;
 using DmTool.Domain;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Migrations;
 using DmTool.Domain.Statblocks;
 using NodaTime;
@@ -13,6 +15,10 @@ public sealed class MigrationRunReverter(
     IMigrationRunRepository repository,
     MigrationRuns runs,
     IEnumerable<IReferencingDocuments> collections,
+    ICompendiumEntryStore compendium,
+    IEntryReplacementRepository choices,
+    EntryReplacementCatalog replacements,
+    ContentPackWriteLock writeLock,
     IClock clock)
 {
     private const int MaxAttempts = 3;
@@ -34,7 +40,30 @@ public sealed class MigrationRunReverter(
             }
         }
 
+        // Last, so that the entry is either in use again or still has its replacement when a cleanup looks at it
+        if (run.IsChosenReplacement)
+        {
+            await ForgetChoiceAsync(run, cancellationToken);
+        }
+
         await runs.FinishTakingBackAsync(run, cancellationToken);
+    }
+
+    // A deleted entry keeps its replacement, nothing else would lead from its id to an entry.
+    private async Task ForgetChoiceAsync(MigrationRun run, CancellationToken cancellationToken)
+    {
+        using var held = await writeLock.AcquireAsync(cancellationToken);
+        var forgotten = new List<EntryReplacement>();
+        foreach (var choice in run.Replacements)
+        {
+            if (await compendium.ExistsAsync(choice.From, cancellationToken))
+            {
+                forgotten.Add(choice);
+            }
+        }
+
+        await choices.ForgetChoicesAsync(forgotten, cancellationToken);
+        replacements.Invalidate();
     }
 
     private async Task<MigrationOutcome> RevertAsync(

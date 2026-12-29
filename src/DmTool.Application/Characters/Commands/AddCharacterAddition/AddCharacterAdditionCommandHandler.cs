@@ -39,7 +39,7 @@ public sealed class AddCharacterAdditionCommandHandler(
 
     private async Task<CharacterResponse> ChangeAsync(AddCharacterAdditionCommand command, CancellationToken cancellationToken)
     {
-        var (character, campaign) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadForEditAsync(command.CharacterId, policy, cancellationToken);
         access.EnsureCanChangeAdditions(character, campaign, policy);
 
         var ruleSet = await rules.ResolveAsync(character, campaign, cancellationToken);

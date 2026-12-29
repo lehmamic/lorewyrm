@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.Mail;
 using DmTool.Application.Appearances;
 using DmTool.Application.Articles;
 using DmTool.Application.Campaigns;
@@ -23,6 +24,7 @@ using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using DmTool.Server.GraphQL.Errors;
 using DmTool.Server.GraphQL.Ids;
+using DmTool.Server.GraphQL.Links;
 using DmTool.Server.GraphQL.Users;
 using HotChocolate.Execution.Configuration;
 using NodaTime;
@@ -34,6 +36,8 @@ public static class GraphQLServiceCollectionExtensions
 {
     public static IHostApplicationBuilder AddApiGraphQL(this IHostApplicationBuilder builder)
     {
+        builder.Services.AddSingleton<ISessionLinks, SessionLinks>();
+
         builder.Services
             .AddGraphQLServer()
             .AddQueryType<Query>()
@@ -74,8 +78,12 @@ public static class GraphQLServiceCollectionExtensions
                 descriptor.Name("LootItemInput");
                 descriptor.Field(item => item.Carriers).Description(
                     "How many of an encounter row have it, 0 for each of them. Null keeps what is saved for this item. Not for NPCs.");
+                descriptor.Field(item => item.Count).Description(
+                    "How many of the entry each carrier has. Null keeps what is saved for this item, otherwise 1. A text says its amount itself.");
             })
             .AddInputObjectType<NpcDetailsData>(descriptor => descriptor.Name("NpcDetailsInput"))
+            .AddInputObjectType<ArticleTextData>(descriptor => descriptor.Name("ArticleTextInput"))
+            .AddInputObjectType<ArticleNpcTextsData>(descriptor => descriptor.Name("ArticleNpcTextsInput"))
             .AddInputObjectType<NpcStatblockData>(descriptor =>
             {
                 descriptor.Name("NpcStatblockInput");

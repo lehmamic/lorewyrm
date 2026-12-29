@@ -8,6 +8,7 @@ export type CommandContentArticle = {
   readonly articleId: string;
   readonly name: string;
   readonly category: string;
+  readonly searchTexts: readonly string[];
 };
 
 export type CommandContentWorld = {
@@ -46,6 +47,7 @@ const contentQuery = graphql`
         order
         status
         summary
+        searchTexts
         isCampaignArticle
       }
       statblocks {
@@ -55,6 +57,18 @@ const contentQuery = graphql`
       encounters {
         id
         title
+      }
+      characters {
+        id
+        name
+        ruleSystem {
+          id
+          name
+        }
+        currentCampaign {
+          campaignId
+          name
+        }
       }
     }
     myCharacters {
@@ -93,6 +107,7 @@ const contentQuery = graphql`
         order
         status
         summary
+        searchTexts
         isCampaignArticle
       }
     }
@@ -115,6 +130,7 @@ const worldQuery = graphql`
         order
         status
         summary
+        searchTexts
         isCampaignArticle
       }
     }
@@ -135,10 +151,17 @@ export async function loadCommandContent(environment: IEnvironment): Promise<Com
     [...sharedIds].map((id) => fetchQuery<loadCommandContentWorldQuery>(environment, worldQuery, { id }).toPromise()),
   );
 
+  const characters = new Map(
+    [...(data?.myCharacters ?? []), ...campaigns.flatMap((campaign) => campaign.characters)].map((character) => [
+      character.id,
+      character,
+    ]),
+  );
+
   return {
     campaigns,
     worlds: [...worlds, ...shared.flatMap((response) => response?.world ?? [])],
-    characters: data?.myCharacters ?? [],
+    characters: [...characters.values()],
     sessions: data?.mySessions ?? [],
   };
 }

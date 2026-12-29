@@ -62,7 +62,7 @@ function openFight({ damage = 0, maximum = null as number | null, held = Promise
       __typename: 'NpcDetails',
       statblock: null,
       vitals: noVitalsFixture({ damage, maximumHitPoints: maximum }),
-      loot: [{ __typename: 'LootItem', entryId: null, text: 'Sealed letter' }],
+      loot: [{ __typename: 'LootItem', entryId: null, text: 'Sealed letter', count: 1 }],
     },
   });
   const vexFighter = fighter('vex-1', 'Captain Vex', {

@@ -148,7 +148,8 @@ refused /./ graphql mutation { returnCharacterToNpc(input: { id: "<finch>" }) { 
 
 ```steps gm
 goto /campaigns/<boat>/encounters
-click button "New encounter"
+click link "New encounter"
+click in form "New encounter" button "Create"
 see h2 "Encounter 1"
 click button "Add opponents and allies"
 see option /^Dock Hand/
@@ -156,7 +157,8 @@ gone option /^Sable Finch/
 click option /^Dock Hand/
 settle
 goto /campaigns/<boat>/sessions
-click button "New session"
+click link "New session"
+click in form "New session" button "Create"
 see h2 "Session 1"
 click link "Run session"
 click tab "Characters"

@@ -131,7 +131,7 @@ public sealed class ArticlePlayedMigrationTests(MongoFixture mongo) : IClassFixt
     public async Task TheTimeIsStoredEquallyInTheSessionAndTheScene()
     {
         var playedAt = Now + Duration.FromNanoseconds(1_234_567);
-        var scene = Article.Create(_scope, "Tavern", ArticleCategory.Scene, null, null, Now);
+        var scene = Article.Create(ContentLanguage.English, _scope, "Tavern", ArticleCategory.Scene, null, null, Now);
         scene.MarkPlayed(playedAt);
         await Articles.AddAsync(scene, Token);
         var session = await AddSessionAsync(playedAt, scene.Id);
@@ -164,7 +164,7 @@ public sealed class ArticlePlayedMigrationTests(MongoFixture mongo) : IClassFixt
 
     private async Task<ArticleId> AddFormerAsync()
     {
-        var scene = Article.Create(_scope, "Tavern", ArticleCategory.Scene, null, null, Now);
+        var scene = Article.Create(ContentLanguage.English, _scope, "Tavern", ArticleCategory.Scene, null, null, Now);
         var document = ArticleDocument.From(scene).ToBsonDocument();
         document.Remove("playedAt");
         await _database.GetCollection<BsonDocument>(ArticleDocument.CollectionName)

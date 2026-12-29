@@ -91,8 +91,30 @@ public sealed class NpcCompanionTests
         Assert.Equal((0, 1), await CountAsync());
 
         _context.SignedIn = _otherPlayer;
+        Assert.False((await CompanionAsync())!.ViewerCanEdit);
+        Assert.Equal((0, 1), await CountAsync());
+    }
+
+    [Fact]
+    public async Task ACompanionWithoutAPlayerStaysAnNpcForThePlayers()
+    {
+        await AddAsync();
+        Publish();
+        _context.SignedIn = _player;
+
         Assert.Null(await CompanionAsync());
         Assert.Equal((1, 0), await CountAsync());
+    }
+
+    [Fact]
+    public async Task OnlyThePlayerAndTheGameMasterSeeTheRequestForTheReturn()
+    {
+        await AddAsync(_player);
+        await ReturnAsync();
+
+        _context.SignedIn = _otherPlayer;
+
+        Assert.Null((await GetAsync()).NpcReturnRequestedAt);
     }
 
     [Fact]
@@ -132,8 +154,8 @@ public sealed class NpcCompanionTests
         await Assert.ThrowsAsync<AccessDeniedException>(ReturnAsync);
         await Assert.ThrowsAsync<AccessDeniedException>(WithdrawAsync);
         _context.SignedIn = _otherPlayer;
-        await Assert.ThrowsAsync<ResourceNotFoundException>(ReturnAsync);
-        await Assert.ThrowsAsync<ResourceNotFoundException>(() => AnswerAsync(agrees: true));
+        await Assert.ThrowsAsync<AccessDeniedException>(ReturnAsync);
+        await Assert.ThrowsAsync<AccessDeniedException>(() => AnswerAsync(agrees: true));
     }
 
     [Fact]
@@ -237,7 +259,13 @@ public sealed class NpcCompanionTests
 
     private async Task<(int Npcs, int Characters)> CountAsync() => (
         (await new ListCampaignNpcsQueryHandler(
-                _context.Articles, _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.Scopes, _context.Policy)
+                _context.Articles,
+                _context.Campaigns,
+                _context.Characters,
+                _context.CharacterAccess,
+                _context.Scopes,
+                _context.Policy,
+                _context.Readers)
             .Handle(new ListCampaignNpcsQuery(_campaign.Id), Token)).Count,
         (await new ListCampaignCharactersQueryHandler(
                 _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.CharacterResponses, _context.Policy)
@@ -283,10 +311,18 @@ public sealed class NpcCompanionTests
 
     private async Task<ArticleResponse> LinkAsync(CharacterId? characterId, ArticleCategory category = ArticleCategory.Person) =>
         await new UpdateArticleCommandHandler(
-                _context.Articles, _context.Scopes, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
+                _context.Articles,
+                _context.Scopes,
+                _context.ArticleDetails,
+                _context.NpcReferences,
+                _context.NpcFightMaximums,
+                _context.ArticleResponses,
+                _context.Policy,
+                _context.Readers,
+                _context.Clock)
             .Handle(
                 new UpdateArticleCommand(
-                    _article.Id, _article.Name, category, _article.Status, _article.Summary, _article.Content,
+                    _article.Id, _article.Text().Name, category, _article.Status, _article.Text().Summary, _article.Text().Content,
                     _article.ParentId, [],
                     Npc: new NpcDetailsData(Statblock: characterId is { } id ? new NpcStatblockData(CharacterId: id) : null)),
                 Token);

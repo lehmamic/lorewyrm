@@ -14,11 +14,11 @@ public sealed class ArticleTests
     [Fact]
     public void CreatesADraftWithTrimmedTexts()
     {
-        var article = Article.Create(
+        var article = Article.Create(ContentLanguage.English, 
             ArticleScope.OfWorld(World.Id), "  Port Lantern ", ArticleCategory.Settlement, null, " Harbour town ", WorldFactory.CreatedAt);
 
-        Assert.Equal("Port Lantern", article.Name);
-        Assert.Equal("Harbour town", article.Summary);
+        Assert.Equal("Port Lantern", article.Text().Name);
+        Assert.Equal("Harbour town", article.Text().Summary);
         Assert.Equal(ArticleStatus.Draft, article.Status);
         Assert.Null(article.ParentId);
         Assert.Null(article.Order);
@@ -114,11 +114,11 @@ public sealed class ArticleTests
         var person = ArticleFactory.InWorld(World, "Mira", ArticleCategory.Person);
         person.ReplaceReferences([(ArticleReferenceFields.Location, ArticleFactory.InWorld(World))], Later);
 
-        person.Update("Mira", ArticleCategory.Deity, ArticleStatus.Stub, null, "# Mira", Later);
+        person.Update(ContentLanguage.English, "Mira", ArticleCategory.Deity, ArticleStatus.Stub, null, "# Mira", Later);
 
         Assert.Empty(person.References);
         Assert.Equal(ArticleStatus.Stub, person.Status);
-        Assert.Equal("# Mira", person.Content);
+        Assert.Equal("# Mira", person.Text().Content);
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public sealed class ArticleTests
 
         article.Delete(Later);
         Assert.True(article.IsDeleted);
-        Assert.Throws<DomainException>(() => article.Update("x", ArticleCategory.General, ArticleStatus.Draft, null, null, Later));
+        Assert.Throws<DomainException>(() => article.Update(ContentLanguage.English, "x", ArticleCategory.General, ArticleStatus.Draft, null, null, Later));
 
         article.Restore(Later);
         Assert.False(article.IsDeleted);
@@ -139,7 +139,7 @@ public sealed class ArticleTests
     {
         var article = ArticleFactory.InWorld(World, sourceKey: " world/port-lantern ");
 
-        article.Update("Renamed", ArticleCategory.Settlement, ArticleStatus.Stub, null, null, Later);
+        article.Update(ContentLanguage.English, "Renamed", ArticleCategory.Settlement, ArticleStatus.Stub, null, null, Later);
 
         Assert.Equal("world/port-lantern", article.SourceKey);
         Assert.Null(ArticleFactory.InWorld(World).SourceKey);
@@ -217,10 +217,10 @@ public sealed class ArticleTests
         var road = Scene(campaign, "Road");
         road.ReplaceTransitions([(Scene(campaign, "Camp"), null)], [], Later);
 
-        road.Update("Road", ArticleCategory.Scene, ArticleStatus.Stub, null, null, Later);
+        road.Update(ContentLanguage.English, "Road", ArticleCategory.Scene, ArticleStatus.Stub, null, null, Later);
         Assert.Single(road.Transitions);
 
-        road.Update("Road", ArticleCategory.Plot, ArticleStatus.Stub, null, null, Later);
+        road.Update(ContentLanguage.English, "Road", ArticleCategory.Plot, ArticleStatus.Stub, null, null, Later);
         Assert.Empty(road.Transitions);
     }
 

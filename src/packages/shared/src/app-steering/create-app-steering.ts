@@ -61,8 +61,8 @@ async function findHits({ id, search }: AppCommand, text: string): Promise<Score
   const isMatchedBySource = search.kind === AppCommandSearchKind.Query;
   const hits = isMatchedBySource ? await search.find(text) : await search.load();
 
-  return hits.flatMap(({ key, title, description, parameters }) => {
-    const match = matchCandidate(text, { key, title, description, group: id, isMatchedBySource });
+  return hits.flatMap(({ key, title, description, keywords, parameters }) => {
+    const match = matchCandidate(text, { key, title, description, keywords, group: id, isMatchedBySource });
     return match ? [{ hit: { commandId: id, title, description, parameters }, score: match.score }] : [];
   });
 }

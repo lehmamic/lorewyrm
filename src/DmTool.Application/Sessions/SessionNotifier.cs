@@ -1,7 +1,6 @@
 using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
-using DmTool.Domain.Invitations;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
@@ -11,61 +10,89 @@ using NodaTime;
 namespace DmTool.Application.Sessions;
 
 public sealed partial class SessionNotifier(
-    INotificationRepository notifications, ICurrentUser currentUser, IClock clock, ILogger<SessionNotifier> logger)
+    INotificationRepository notifications,
+    ISessionMailQueue mails,
+    SessionMailOptions options,
+    ICurrentUser currentUser,
+    IClock clock,
+    ILogger<SessionNotifier> logger)
 {
-    public async Task NotifyAsync(
-        SessionSnapshot before, Session session, Campaign campaign, CancellationToken cancellationToken)
+    // The session is already saved, so neither a failure nor a disconnected client may stop its news
+    public async Task NotifyAsync(SessionSnapshot before, Session session, Campaign campaign)
     {
-        Notification[] created = [.. Create(before, session, campaign)];
+        var now = clock.GetCurrentInstant();
+        var after = SessionSnapshot.Of(session);
+        var news = SessionNews.Between(before, after, now);
+        UserId[] others = [.. Others(campaign.Members.Roles.Keys)];
 
-        if (created.Length == 0)
+        try
+        {
+            await SaveAsync(
+            [
+                .. news is null
+                    ? Proposed(before, session, campaign, now)
+                    : others.Select(recipient => Create(recipient, news.Kind, session, news.Date, now)),
+            ]);
+        }
+        catch (Exception exception)
+        {
+            LogNotificationsFailed(logger, exception, session.Id.Value);
+        }
+
+        if (after.HasScheduleOf(before))
         {
             return;
         }
 
         try
         {
-            await notifications.AddAsync(created, cancellationToken);
+            await QueueMailsAsync(session.Id, before, news, others, now + options.QuietPeriod);
         }
-        catch (Exception exception) when (exception is not OperationCanceledException)
+        catch (Exception exception)
         {
-            LogFailed(logger, exception, session.Id.Value);
+            LogMailsFailed(logger, exception, session.Id.Value);
         }
     }
 
-    private IEnumerable<Notification> Create(SessionSnapshot before, Session session, Campaign campaign)
+    private async Task SaveAsync(IReadOnlyCollection<Notification> created)
     {
-        var members = campaign.Members;
-
-        if (session.Status == SessionStatus.DatePoll && before.Status != SessionStatus.DatePoll)
+        if (created.Count > 0)
         {
-            var isCancelUndone = before.PollCancelledAt is { } cancelledAt
-                                 && MembershipLimits.CanUndo(cancelledAt, clock.GetCurrentInstant())
-                                 && session.Proposals.All(proposal => before.ProposalIds.Contains(proposal.Id));
-
-            return isCancelUndone ? [] : For(members.Players, NotificationKind.PollOpened, session, date: null);
+            await notifications.AddAsync(created, CancellationToken.None);
         }
+    }
 
-        if (session.Status == SessionStatus.Scheduled && session.Date is { } date && date != before.Date)
+    private async Task QueueMailsAsync(
+        SessionId session, SessionSnapshot before, SessionNews? news, IReadOnlyCollection<UserId> others, Instant dueAt)
+    {
+        await mails.RemoveAsync(session, currentUser.Id, CancellationToken.None);
+
+        if (news is null)
         {
-            return For(members.Roles.Keys, NotificationKind.DateFixed, session, date);
+            await mails.PostponeAsync(session, dueAt, CancellationToken.None);
         }
+        else if (others.Count > 0)
+        {
+            await mails.AddAsync(session, others, before, dueAt, CancellationToken.None);
+        }
+    }
 
-        return session.LiveProposals
+    private IEnumerable<Notification> Proposed(SessionSnapshot before, Session session, Campaign campaign, Instant now) =>
+        session.LiveProposals
             .Where(proposal => proposal.ProposedBy is not null && !before.ProposalIds.Contains(proposal.Id))
-            .SelectMany(proposal => For(members.GameMasters, NotificationKind.DateProposed, session, proposal.Date));
-    }
+            .SelectMany(proposal => Others(campaign.Members.GameMasters)
+                .Select(recipient => Create(recipient, NotificationKind.DateProposed, session, proposal.Date, now)));
 
-    private IEnumerable<Notification> For(
-        IEnumerable<UserId> recipients, NotificationKind kind, Session session, LocalDateTime? date)
-    {
-        var now = clock.GetCurrentInstant();
+    private IEnumerable<UserId> Others(IEnumerable<UserId> recipients) =>
+        recipients.Where(recipient => recipient != currentUser.Id);
 
-        return recipients
-            .Where(recipient => recipient != currentUser.Id)
-            .Select(recipient => Notification.Create(recipient, kind, session, currentUser.Id, date, now));
-    }
+    private Notification Create(
+        UserId recipient, NotificationKind kind, Session session, LocalDateTime? date, Instant now) =>
+        Notification.Create(recipient, kind, session, currentUser.Id, date, now);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The notifications for session {SessionId} could not be saved.")]
-    private static partial void LogFailed(ILogger logger, Exception exception, Guid sessionId);
+    private static partial void LogNotificationsFailed(ILogger logger, Exception exception, Guid sessionId);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The mails for session {SessionId} could not be queued.")]
+    private static partial void LogMailsFailed(ILogger logger, Exception exception, Guid sessionId);
 }

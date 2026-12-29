@@ -1,5 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Campaigns;
 using DmTool.Domain.Notifications;
+using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
 using NodaTime;
 
@@ -15,11 +17,16 @@ internal sealed class InMemoryNotificationRepository : INotificationRepository
 
     public Task<IReadOnlyList<Notification>> ListNewestAsync(
         UserId recipient, int count, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<Notification>>(
-        [
-            .. _notifications.Where(notification => notification.RecipientId == recipient)
-                .OrderByDescending(notification => notification.CreatedAt).Take(count),
-        ]);
+        Task.FromResult<IReadOnlyList<Notification>>([.. LiveOf(recipient).Take(count)]);
+
+    public Task<NotificationPage> ListInCampaignsAsync(
+        UserId recipient, IReadOnlyCollection<CampaignId> campaigns, int count, CancellationToken cancellationToken)
+    {
+        Notification[] found = [.. LiveOf(recipient).Where(notification => campaigns.Contains(notification.CampaignId))];
+
+        return Task.FromResult(new NotificationPage(
+            [.. found.Take(count)], found.Length, found.Count(notification => notification.ReadAt is null)));
+    }
 
     public Task AddAsync(IReadOnlyCollection<Notification> notifications, CancellationToken cancellationToken)
     {
@@ -33,20 +40,50 @@ internal sealed class InMemoryNotificationRepository : INotificationRepository
     }
 
     public Task MarkReadAsync(
-        UserId recipient, IReadOnlyCollection<NotificationId>? ids, Instant now, CancellationToken cancellationToken)
+        UserId recipient,
+        IReadOnlyCollection<NotificationId>? ids,
+        SessionId? session,
+        Instant now,
+        CancellationToken cancellationToken)
     {
-        for (var index = 0; index < _notifications.Count; index++)
-        {
-            var found = _notifications[index];
-
-            if (found.RecipientId == recipient && (ids is null || ids.Contains(found.Id)))
-            {
-                _notifications[index] = new Notification(
-                    found.Id, found.RecipientId, found.Kind, found.CampaignId, found.SessionId, found.ActorId,
-                    found.Date, found.CreatedAt, now);
-            }
-        }
+        Change(
+            LiveOf(recipient).Where(found => (ids is null || ids.Contains(found.Id))
+                                             && (session is null || found.SessionId == session)),
+            found => Copy(found, now, found.DeletedAt));
 
         return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<NotificationId>> DeleteAsync(
+        UserId recipient, IReadOnlyCollection<NotificationId>? ids, Instant now, CancellationToken cancellationToken) =>
+        Task.FromResult(Change(
+            LiveOf(recipient).Where(found => ids is null || ids.Contains(found.Id)),
+            found => Copy(found, found.ReadAt, now)));
+
+    public Task<IReadOnlyList<NotificationId>> RestoreAsync(
+        UserId recipient, IReadOnlyCollection<NotificationId> ids, CancellationToken cancellationToken) =>
+        Task.FromResult(Change(
+            _notifications.Where(found => found.RecipientId == recipient && found.DeletedAt is not null && ids.Contains(found.Id)),
+            found => Copy(found, found.ReadAt, deletedAt: null)));
+
+    private static Notification Copy(Notification found, Instant? readAt, Instant? deletedAt) =>
+        new(
+            found.Id, found.RecipientId, found.Kind, found.CampaignId, found.SessionId, found.ActorId, found.Date,
+            found.CreatedAt, readAt, deletedAt);
+
+    private IEnumerable<Notification> LiveOf(UserId recipient) =>
+        _notifications.Where(notification => notification.RecipientId == recipient && notification.DeletedAt is null)
+            .OrderByDescending(notification => notification.CreatedAt);
+
+    private IReadOnlyList<NotificationId> Change(IEnumerable<Notification> found, Func<Notification, Notification> change)
+    {
+        Notification[] changed = [.. found];
+
+        foreach (var notification in changed)
+        {
+            _notifications[_notifications.IndexOf(notification)] = change(notification);
+        }
+
+        return [.. changed.Select(notification => notification.Id)];
     }
 }

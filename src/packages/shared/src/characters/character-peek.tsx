@@ -102,7 +102,7 @@ export function CharacterPeek({ id, campaignId }: { id: string; campaignId: stri
             <CharacterStatusBadge status={character.status} />
           </PeekIdentity>
           <CharacterFacts character={character} inCampaign={campaignId !== null} />
-          <MigrationHoldAlert hold={character.migrationHold} />
+          {character.viewerCanEdit && <MigrationHoldAlert hold={character.migrationHold} />}
           {campaign && campaign.ruleSystem.id !== character.ruleSystem.id ? (
             <RuleSystemChanged />
           ) : (

@@ -103,6 +103,10 @@ msgstr "{count, plural, one {# entry has different rules in two books} other {# 
 msgid "{count, plural, one {# entry} other {# entries}}"
 msgstr "{count, plural, one {# entry} other {# entries}}"
 
+#: src/packages/shared/src/pages/admin/admin-cleanup-images.tsx
+msgid "{count, plural, one {# image} other {# images}}"
+msgstr "{count, plural, one {# image} other {# images}}"
+
 #: src/packages/shared/src/print/sheet/print-note.tsx
 msgid "{count, plural, one {# more in the digital sheet} other {# more in the digital sheet}}"
 msgstr "{count, plural, one {# more in the digital sheet} other {# more in the digital sheet}}"
@@ -110,6 +114,18 @@ msgstr "{count, plural, one {# more in the digital sheet} other {# more in the d
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 msgid "{count, plural, one {# new pick} other {# new picks}}"
 msgstr "{count, plural, one {# new pick} other {# new picks}}"
+
+#: src/packages/shared/src/pages/admin/admin-cleanup.tsx
+msgid "{count, plural, one {Deleted # item} other {Deleted # items}}"
+msgstr "{count, plural, one {Deleted # item} other {Deleted # items}}"
+
+#: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
+msgid "{count, plural, one {Deleted # version} other {Deleted # versions}}"
+msgstr "{count, plural, one {Deleted # version} other {Deleted # versions}}"
+
+#: src/packages/shared/src/compendium-cleanup/delete-unused.tsx
+msgid "{count, plural, one {Nothing uses # of them.} other {Nothing uses # of them.}}"
+msgstr "{count, plural, one {Nothing uses # of them.} other {Nothing uses # of them.}}"
 
 #: src/packages/shared/src/workflows/option-groups.tsx
 msgid "{count} chosen"
@@ -149,6 +165,10 @@ msgstr "{damage} damage taken, {temporary} temporary"
 msgid "{days} d"
 msgstr "{days} d"
 
+#: src/packages/shared/src/pages/admin/admin-cleanup-images.tsx
+msgid "{deleted, plural, one {Deleted # image} other {Deleted # images}}"
+msgstr "{deleted, plural, one {Deleted # image} other {Deleted # images}}"
+
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 msgid "{diceLabel} to spend"
 msgstr "{diceLabel} to spend"
@@ -165,13 +185,17 @@ msgstr "{entryCount, plural, =0 {No entry disappears from the compendium.} one {
 msgid "{excess, plural, one {# character too long} other {# characters too long}}"
 msgstr "{excess, plural, one {# character too long} other {# characters too long}}"
 
-#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/loot/use-dice-description.ts
 msgid "{expression}, average {average}"
 msgstr "{expression}, average {average}"
 
 #: src/packages/shared/src/migrations/use-migration-labels.ts
 msgid "{failed} failed"
 msgstr "{failed} failed"
+
+#: src/packages/shared/src/loot/loot-match-rows.tsx
+msgid "{found} items have this name"
+msgstr "{found} items have this name"
 
 #: src/packages/shared/src/session-run/fight-group.tsx
 msgid "{groupName} acts earlier"
@@ -200,6 +224,10 @@ msgstr "{inviter} invites you to play in this campaign."
 #: src/packages/shared/src/members/invitation-card.tsx
 msgid "{inviter} invites you to write this world with them."
 msgstr "{inviter} invites you to write this world with them."
+
+#: src/packages/shared/src/pages/admin/use-cleanup.ts
+msgid "{kept, plural, one {# was kept, because it is used.} other {# were kept, because they are used.}}"
+msgstr "{kept, plural, one {# was kept, because it is used.} other {# were kept, because they are used.}}"
 
 #: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
 msgid "{label} ({count})"
@@ -280,6 +308,10 @@ msgstr "{min, plural, one {Choose # option.} other {Choose at least # options.}}
 #: src/packages/shared/src/i18n/format-date.ts
 msgid "{minutes} min"
 msgstr "{minutes} min"
+
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+msgid "{more, plural, one {+# more version} other {+# more versions}}"
+msgstr "{more, plural, one {+# more version} other {+# more versions}}"
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "{moved} moved to position {place} of {count}"
@@ -402,6 +434,10 @@ msgstr "{name} saving throw"
 msgid "{name} stays your character"
 msgstr "{name} stays your character"
 
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "{name} text removed"
+msgstr "{name} text removed"
+
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 msgid "{name} then manages the members and can delete the world. You stay a contributor and cannot undo this yourself."
 msgstr "{name} then manages the members and can delete the world. You stay a contributor and cannot undo this yourself."
@@ -442,9 +478,9 @@ msgstr "{name}: use {position}"
 msgid "{names} and {others} more"
 msgstr "{names} and {others} more"
 
-#: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
-msgid "{names} and {rest} more"
-msgstr "{names} and {rest} more"
+#: src/packages/shared/src/articles/article-language-switch.tsx
+msgid "{nativeName}, missing"
+msgstr "{nativeName}, missing"
 
 #: src/packages/shared/src/print/cards/print-spell-card.tsx
 msgid "{number}/{total}"
@@ -500,6 +536,10 @@ msgstr "{shownAmount} {label} from {origin}"
 msgid "{shownBookName} replaces {replacedBookName} ({entryCount})"
 msgstr "{shownBookName} replaces {replacedBookName} ({entryCount})"
 
+#: src/packages/shared/src/pages/admin/admin-cleanup-images.tsx
+msgid "{size} of storage"
+msgstr "{size} of storage"
+
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "{source} leads to {target}"
 msgstr "{source} leads to {target}"
@@ -527,6 +567,22 @@ msgstr "{systemName} {newVersion} is available"
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "{taken} of {places}"
 msgstr "{taken} of {places}"
+
+#: src/packages/shared/src/notifications/use-notification-text.ts
+msgid "{title} has moved to {date}"
+msgstr "{title} has moved to {date}"
+
+#: src/packages/shared/src/notifications/use-notification-text.ts
+msgid "{title} is cancelled"
+msgstr "{title} is cancelled"
+
+#: src/packages/shared/src/sessions/calendar-download.tsx
+msgid "{title} no longer has a date"
+msgstr "{title} no longer has a date"
+
+#: src/packages/shared/src/notifications/use-notification-text.ts
+msgid "{title} on {date} is cancelled"
+msgstr "{title} on {date} is cancelled"
 
 #: src/packages/shared/src/notifications/use-notification-text.ts
 msgid "{title} takes place on {date}"
@@ -615,10 +671,6 @@ msgstr "A bonus for these values comes with your choice in the step {label}."
 msgid "A character plays in one campaign at a time."
 msgstr "A character plays in one campaign at a time."
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
-msgid "A content pack appears here when it is uploaded to the server."
-msgstr "A content pack appears here when it is uploaded to the server."
-
 #: src/packages/shared/src/session-run/loot-section.tsx
 msgid "a former character"
 msgstr "a former character"
@@ -628,8 +680,8 @@ msgid "A homebrew world you build yourself."
 msgstr "A homebrew world you build yourself."
 
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
-msgid "A pack appears here when you retire it under Content packs."
-msgstr "A pack appears here when you retire it under Content packs."
+msgid "A pack appears here when you retire it under Extensions."
+msgstr "A pack appears here when you retire it under Extensions."
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "A part of it is not available to you."
@@ -652,8 +704,28 @@ msgid "A run appears here when a new version of a rule system is installed or co
 msgstr "A run appears here when a new version of a rule system is installed or confirmed, or when entries get new ids."
 
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
-msgid "A summary before every session."
-msgstr "A summary before every session."
+msgid "A session gets another date."
+msgstr "A session gets another date."
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "A session is planned with a date."
+msgstr "A session is planned with a date."
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "A session no longer takes place."
+msgstr "A session no longer takes place."
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "A session without a date gets one."
+msgstr "A session without a date gets one."
+
+#: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
+msgid "A version appears here when a rule plugin is uploaded to the server."
+msgstr "A version appears here when a rule plugin is uploaded to the server."
+
+#: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
+msgid "A version can go when no campaign stands on its major version any more. Deleted campaigns count as long as they can be restored. Its number and checksum are kept, so nobody can install other content under the same number."
+msgstr "A version can go when no campaign stands on its major version any more. Deleted campaigns count as long as they can be restored. Its number and checksum are kept, so nobody can install other content under the same number."
 
 #: src/packages/shared/src/characters/use-load-character-image-prompt.ts
 msgid "A wide cover picture of this character from a tabletop role-playing game."
@@ -701,7 +773,9 @@ msgstr "Account"
 
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/compendium/entry-details-table.tsx
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
+#: src/packages/shared/src/pages/admin/admin-cleanup.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 #: src/packages/shared/src/print/sheet/print-sheet-fallback.tsx
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Actions"
@@ -714,6 +788,7 @@ msgstr "Actions for {name}"
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/characters/use-character-labels.ts
 #: src/packages/shared/src/content-packs/content-pack-state-badge.tsx
+#: src/packages/shared/src/extensions/plugin-status-badge.tsx
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 #: src/packages/shared/src/shell/world-switcher.tsx
 msgid "Active"
@@ -735,7 +810,15 @@ msgstr "Active characters that belong to a player or accompany the group are sho
 msgid "Add"
 msgstr "Add"
 
-#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/loot/loot-match-rows.tsx
+msgid "Add «{entered}»"
+msgstr "Add «{entered}»"
+
+#: src/packages/shared/src/loot/loot-match-rows.tsx
+msgid "Add «{entered}» as {counted}"
+msgstr "Add «{entered}» as {counted}"
+
+#: src/packages/shared/src/loot/loot-search.tsx
 msgid "Add «{entered}» as free text"
 msgstr "Add «{entered}» as free text"
 
@@ -810,7 +893,7 @@ msgstr "Add experience"
 msgid "Add it to the encounter."
 msgstr "Add it to the encounter."
 
-#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/loot/loot-search.tsx
 msgid "Add loot"
 msgstr "Add loot"
 
@@ -826,6 +909,10 @@ msgstr "Add notes"
 msgid "Add opponents and allies"
 msgstr "Add opponents and allies"
 
+#: src/packages/shared/src/sessions/calendar-download.tsx
+msgid "Add session to calendar"
+msgstr "Add session to calendar"
+
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Add task"
 msgstr "Add task"
@@ -837,6 +924,10 @@ msgstr "Add to {label}"
 #: src/packages/shared/src/npcs/npc-appearances.tsx
 msgid "Add to a plot or scene"
 msgstr "Add to a plot or scene"
+
+#: src/packages/shared/src/sessions/calendar-download.tsx
+msgid "Add to calendar"
+msgstr "Add to calendar"
 
 #: src/packages/shared/src/session-run/add-combatants-dialog.tsx
 msgid "Add to the fight"
@@ -927,12 +1018,14 @@ msgstr "all"
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/entry-table-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "All"
 msgstr "All"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
 msgid "All books"
 msgstr "All books"
 
@@ -948,6 +1041,11 @@ msgstr "All characters"
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "All encounters"
 msgstr "All encounters"
+
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "All extensions"
+msgstr "All extensions"
 
 #: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 msgid "All groups together are too long. Shorten this group or another one."
@@ -1062,18 +1160,35 @@ msgstr "An entry appears here when a new version of a pack or its retirement rem
 msgid "An entry appears here when one of its packs drops it and another keeps it."
 msgstr "An entry appears here when one of its packs drops it and another keeps it."
 
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+msgid "An extension appears here when it is uploaded to the server."
+msgstr "An extension appears here when it is uploaded to the server."
+
+#: src/packages/shared/src/pages/admin/admin-cleanup-images.tsx
+msgid "An image appears here when another one takes its place or its owner is deleted."
+msgstr "An image appears here when another one takes its place or its owner is deleted."
+
 #: src/packages/shared/src/pages/npcs/npcs-workspace.tsx
 msgid "An NPC has a description, a role, a faction, a secret and loot, and can have a stat block."
 msgstr "An NPC has a description, a role, a faction, a secret and loot, and can have a stat block."
+
+#: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+msgid "and {rest} more"
+msgstr "and {rest} more"
 
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Another date"
 msgstr "Another date"
 
+#: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+msgid "Another pack still brings this entry. Choose one that takes its place, or keep it as it is."
+msgstr "Another pack still brings this entry. Choose one that takes its place, or keep it as it is."
+
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "Any {label}"
 msgstr "Any {label}"
 
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "API version"
 msgstr "API version"
@@ -1209,6 +1324,10 @@ msgstr "Back to the administration"
 msgid "Back to the books"
 msgstr "Back to the books"
 
+#: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+msgid "Back to the calendar"
+msgstr "Back to the calendar"
+
 #: src/packages/shared/src/pages/articles/campaign-articles.tsx
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
@@ -1252,6 +1371,11 @@ msgstr "Back to the compendium"
 #: src/packages/shared/src/pages/not-found/not-found-page.tsx
 msgid "Back to the dashboard"
 msgstr "Back to the dashboard"
+
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "Back to the extensions"
+msgstr "Back to the extensions"
 
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "Back to the migrations"
@@ -1322,7 +1446,6 @@ msgstr "Beliefs and lore"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/article-facts.tsx
-#: src/packages/shared/src/articles/new-article-dialog.tsx
 msgid "Belongs to"
 msgstr "Belongs to"
 
@@ -1342,14 +1465,22 @@ msgstr "Book"
 msgid "Book not available"
 msgstr "Book not available"
 
+#: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+msgid "Book section"
+msgstr "Book section"
+
 #: src/packages/shared/src/books/campaign-books-section.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
 #: src/packages/shared/src/pages/admin/admin-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
+#: src/packages/shared/src/side-tools/books/books-tool.tsx
+#: src/packages/shared/src/side-tools/core-side-tools.tsx
 msgid "Books"
 msgstr "Books"
 
-#: src/packages/shared/src/pages/compendium/compendium-books.tsx
+#: src/packages/shared/src/books/no-books.tsx
 msgid "Books appear here once a content pack with their text is imported for this rule system."
 msgstr "Books appear here once a content pack with their text is imported for this rule system."
 
@@ -1407,6 +1538,10 @@ msgstr "Calculated values are missing until the character is complete."
 msgid "Calculating the values"
 msgstr "Calculating the values"
 
+#: src/packages/shared/src/sessions/sessions-view-switch.tsx
+msgid "Calendar"
+msgstr "Calendar"
+
 #: src/packages/shared/src/session-run/where-from.tsx
 msgid "Came from here"
 msgstr "Came from here"
@@ -1446,6 +1581,7 @@ msgid "Campaign settings"
 msgstr "Campaign settings"
 
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
+#: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
 #: src/packages/shared/src/pages/campaigns/campaigns-page.tsx
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 #: src/packages/shared/src/shell/area-navigation.tsx
@@ -1453,7 +1589,6 @@ msgid "Campaigns"
 msgstr "Campaigns"
 
 #: src/packages/shared/src/articles/article-editor.tsx
-#: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
@@ -1465,7 +1600,7 @@ msgstr "Campaigns"
 #: src/packages/shared/src/details/editable-text.tsx
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 #: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
-#: src/packages/shared/src/npcs/new-npc-dialog.tsx
+#: src/packages/shared/src/new-entry/new-entry-actions.tsx
 #: src/packages/shared/src/npcs/npc-statblock-field.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
@@ -1473,8 +1608,7 @@ msgstr "Campaigns"
 #: src/packages/shared/src/session-run/fight-line-up.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
-#: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/statblocks/statblock-form.tsx
 #: src/packages/shared/src/workflows/use-option-confirmation.tsx
 msgid "Cancel"
 msgstr "Cancel"
@@ -1482,6 +1616,10 @@ msgstr "Cancel"
 #: src/packages/shared/src/sessions/session-detail.tsx
 msgid "Cancel the poll"
 msgstr "Cancel the poll"
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "Cancelled sessions"
+msgstr "Cancelled sessions"
 
 #: src/packages/shared/src/sessions/use-session-actions.ts
 msgid "Cancelled the date poll of {title}"
@@ -1502,7 +1640,6 @@ msgstr "Casting time"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/article-facts.tsx
-#: src/packages/shared/src/articles/new-article-dialog.tsx
 msgid "Category"
 msgstr "Category"
 
@@ -1677,6 +1814,10 @@ msgstr "Characters keep what they have already chosen."
 msgid "Characters of {name}"
 msgstr "Characters of {name}"
 
+#: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
+msgid "Characters play by it, and no newer version can take over."
+msgstr "Characters play by it, and no newer version can take over."
+
 #: src/packages/shared/src/encounters/character-chips.tsx
 #: src/packages/shared/src/encounters/encounter-party.tsx
 #: src/packages/shared/src/session-run/line-up-characters.tsx
@@ -1694,7 +1835,7 @@ msgstr "Check what this rest gives back."
 #: src/packages/shared/src/links/peek-boundary.tsx
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 #: src/packages/shared/src/print/sheet/print-character-sheet.tsx
-#: src/packages/shared/src/side-tools/compendium/compendium-tool.tsx
+#: src/packages/shared/src/side-tools/tool-query-boundary.tsx
 msgid "Check your connection and reload the page."
 msgstr "Check your connection and reload the page."
 
@@ -1731,6 +1872,10 @@ msgstr "Choose {total}:"
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 msgid "Choose a campaign"
 msgstr "Choose a campaign"
+
+#: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
+msgid "Choose a replacement"
+msgstr "Choose a replacement"
 
 #: src/packages/shared/src/rule-systems/rule-system-select.tsx
 msgid "Choose a rule system"
@@ -1773,6 +1918,10 @@ msgstr "Choose an article in the tree to read or edit it."
 msgid "Choose an encounter in the list to see who takes part and how hard it is."
 msgstr "Choose an encounter in the list to see who takes part and how hard it is."
 
+#: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+msgid "Choose an entry that takes its place, or keep it as it is."
+msgstr "Choose an entry that takes its place, or keep it as it is."
+
 #: src/packages/shared/src/pages/npcs/npcs-workspace.tsx
 msgid "Choose an NPC in the list to read about them."
 msgstr "Choose an NPC in the list to read about them."
@@ -1780,6 +1929,10 @@ msgstr "Choose an NPC in the list to read about them."
 #: src/packages/shared/src/npcs/npc-missing-statblock.tsx
 msgid "Choose another one when you edit the article."
 msgstr "Choose another one when you edit the article."
+
+#: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
+msgid "Choose another replacement"
+msgstr "Choose another replacement"
 
 #: src/packages/shared/src/session-run/fight-line-up.tsx
 msgid "Choose at least one who takes part."
@@ -1813,6 +1966,10 @@ msgstr "Choose or type a person"
 msgid "Choose the section"
 msgstr "Choose the section"
 
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "Choose which news also reaches you by mail, at the address of your account. Several changes within a few minutes come as one mail. Notifications in the app always arrive."
+msgstr "Choose which news also reaches you by mail, at the address of your account. Several changes within a few minutes come as one mail. Notifications in the app always arrive."
+
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Choose who fights, then roll initiative."
 msgstr "Choose who fights, then roll initiative."
@@ -1844,6 +2001,7 @@ msgstr "Clear the filter"
 #: src/packages/shared/src/npcs/npc-list.tsx
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
 #: src/packages/shared/src/workflows/shop/shop-catalogue.tsx
 msgid "Clear the search"
@@ -1857,19 +2015,17 @@ msgstr "Clear the selection"
 msgid "Click a linked name in a text to see it here."
 msgstr "Click a linked name in a text to see it here."
 
-#: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog-frame.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
-#: src/packages/shared/src/npcs/new-npc-dialog.tsx
+#: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
 #: src/packages/shared/src/session-run/add-combatants-dialog.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/side-tools/side-tool-header.tsx
 #: src/packages/shared/src/side-tools/side-tool-panel.tsx
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 #: src/packages/shared/src/studio-download/studio-download-banner.tsx
 #: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Close"
@@ -1916,7 +2072,8 @@ msgstr "Commands"
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/encounters/use-combatant-kind.ts
-#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/loot/loot-search.tsx
+#: src/packages/shared/src/pages/admin/admin-cleanup.tsx
 #: src/packages/shared/src/pages/admin/admin-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-entry-page.tsx
@@ -1927,6 +2084,10 @@ msgstr "Commands"
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "Compendium"
 msgstr "Compendium"
+
+#: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+msgid "Compendium ({contentCount})"
+msgstr "Compendium ({contentCount})"
 
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-list.tsx
 msgid "Compendium entries"
@@ -1989,15 +2150,20 @@ msgid "Content"
 msgstr "Content"
 
 #: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 msgid "Content pack"
 msgstr "Content pack"
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
-#: src/packages/shared/src/pages/admin/admin-page.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 msgid "Content packs"
 msgstr "Content packs"
 
+#: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
+msgid "Content packs need it, and no other version can take over."
+msgstr "Content packs need it, and no other version can take over."
+
 #: src/packages/shared/src/books/book-outline.tsx
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
 msgid "Contents"
 msgstr "Contents"
 
@@ -2055,7 +2221,7 @@ msgstr "Copy link"
 msgid "Copy link for {name}"
 msgstr "Copy link for {name}"
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Copy of a monster"
 msgstr "Copy of a monster"
 
@@ -2088,6 +2254,13 @@ msgstr "Country"
 msgid "Cover image"
 msgstr "Cover image"
 
+#: src/packages/shared/src/articles/new-article.tsx
+#: src/packages/shared/src/new-entry/new-entry-actions.tsx
+#: src/packages/shared/src/session-logs/new-session-log.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
+msgid "Create"
+msgstr "Create"
+
 #: src/packages/shared/src/articles/article-reference-field.tsx
 msgid "Create «{name}» as {category}"
 msgstr "Create «{name}» as {category}"
@@ -2095,10 +2268,6 @@ msgstr "Create «{name}» as {category}"
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Create a world or pick an official setting."
 msgstr "Create a world or pick an official setting."
-
-#: src/packages/shared/src/articles/new-article-dialog.tsx
-msgid "Create article"
-msgstr "Create article"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Create campaign"
@@ -2113,14 +2282,6 @@ msgstr "Create character"
 #: src/packages/shared/src/npcs/npc-character-start.tsx
 msgid "Create character sheet"
 msgstr "Create character sheet"
-
-#: src/packages/shared/src/npcs/new-npc-dialog.tsx
-msgid "Create NPC"
-msgstr "Create NPC"
-
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
-msgid "Create stat block"
-msgstr "Create stat block"
 
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 msgid "Create the first character. You can stop at any step and continue later."
@@ -2204,6 +2365,7 @@ msgid "Dashboard"
 msgstr "Dashboard"
 
 #: src/packages/shared/src/sessions/date-poll.tsx
+#: src/packages/shared/src/sessions/new-session.tsx
 msgid "Date"
 msgstr "Date"
 
@@ -2212,6 +2374,7 @@ msgstr "Date"
 msgid "Date {0}"
 msgstr "Date {0}"
 
+#: src/packages/shared/src/sessions/new-session.tsx
 #: src/packages/shared/src/sessions/session-date-form.tsx
 msgid "Date of the session"
 msgstr "Date of the session"
@@ -2226,13 +2389,9 @@ msgstr "Date poll"
 msgid "Date poll…"
 msgstr "Date poll…"
 
-#: src/packages/shared/src/notifications/notification-bell.tsx
-msgid "Date polls and fixed dates show up here."
-msgstr "Date polls and fixed dates show up here."
-
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
-msgid "Date polls, fixed dates and new session logs."
-msgstr "Date polls, fixed dates and new session logs."
+msgid "Date polls"
+msgstr "Date polls"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Day"
@@ -2267,6 +2426,8 @@ msgstr "Deity"
 
 #: src/packages/shared/src/articles/article-toolbar.tsx
 #: src/packages/shared/src/characters/character-menu.tsx
+#: src/packages/shared/src/compendium-cleanup/delete-unused.tsx
+#: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
 #: src/packages/shared/src/statblocks/statblock-card.tsx
 msgid "Delete"
 msgstr "Delete"
@@ -2275,14 +2436,46 @@ msgstr "Delete"
 msgid "Delete {label}"
 msgstr "Delete {label}"
 
+#: src/packages/shared/src/compendium-cleanup/delete-unused.tsx
+msgid "Delete {name}"
+msgstr "Delete {name}"
+
 #: src/packages/shared/src/encounters/encounter-builder.tsx
 #: src/packages/shared/src/sessions/session-detail.tsx
 msgid "Delete {title}"
 msgstr "Delete {title}"
 
+#: src/packages/shared/src/notifications/notification-bell.tsx
+msgid "Delete all"
+msgstr "Delete all"
+
+#: src/packages/shared/src/pages/admin/admin-cleanup.tsx
+msgid "Delete all unused entries"
+msgstr "Delete all unused entries"
+
+#: src/packages/shared/src/pages/admin/admin-cleanup-images.tsx
+msgid "Delete all unused images"
+msgstr "Delete all unused images"
+
+#: src/packages/shared/src/pages/admin/admin-cleanup.tsx
+msgid "Delete all unused layers"
+msgstr "Delete all unused layers"
+
+#: src/packages/shared/src/pages/admin/admin-cleanup.tsx
+msgid "Delete all unused packs"
+msgstr "Delete all unused packs"
+
+#: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
+msgid "Delete all unused versions"
+msgstr "Delete all unused versions"
+
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Delete campaign"
 msgstr "Delete campaign"
+
+#: src/packages/shared/src/notifications/notification-list.tsx
+msgid "Delete notification: {text}"
+msgstr "Delete notification: {text}"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Delete this campaign"
@@ -2291,6 +2484,10 @@ msgstr "Delete this campaign"
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Delete this world"
 msgstr "Delete this world"
+
+#: src/packages/shared/src/pages/admin/admin-cleanup.tsx
+msgid "Delete what nothing uses any more. Nothing is ever deleted by itself, and every deletion is logged. What is still used stays until you choose a replacement for it: open it to see where. Each number counts objects: an object counts once per place, however often it names an entry, also in the state that taking back a migration would restore."
+msgstr "Delete what nothing uses any more. Nothing is ever deleted by itself, and every deletion is logged. What is still used stays until you choose a replacement for it: open it to see where. Each number counts objects: an object counts once per place, however often it names an entry, also in the state that taking back a migration would restore."
 
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Delete world"
@@ -2305,6 +2502,9 @@ msgid "Deleted {label}"
 msgstr "Deleted {label}"
 
 #: src/packages/shared/src/characters/use-character-actions.tsx
+#: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
+#: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+#: src/packages/shared/src/pages/admin/admin-cleanup.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Deleted {name}"
@@ -2315,16 +2515,24 @@ msgstr "Deleted {name}"
 msgid "Deleted {title}"
 msgstr "Deleted {title}"
 
+#: src/packages/shared/src/notifications/use-notification-center.ts
+msgid "Deleted all notifications"
+msgstr "Deleted all notifications"
+
 #: src/packages/shared/src/characters/use-character-labels.ts
 msgid "Deleted campaign"
 msgstr "Deleted campaign"
+
+#: src/packages/shared/src/notifications/use-notification-center.ts
+msgid "Deleted the notification"
+msgstr "Deleted the notification"
 
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Description"
 msgstr "Description"
 
-#: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/statblocks/statblock-form.tsx
 msgid "Detach from the base"
 msgstr "Detach from the base"
 
@@ -2381,9 +2589,14 @@ msgstr "Difficulty: {label}"
 msgid "Direct"
 msgstr "Direct"
 
+#: src/packages/shared/src/new-entry/new-entry-form.tsx
 #: src/packages/shared/src/pages/characters/character-page.tsx
 msgid "Discard"
 msgstr "Discard"
+
+#: src/packages/shared/src/new-entry/new-entry-form.tsx
+msgid "Discard your input?"
+msgstr "Discard your input?"
 
 #: src/packages/shared/src/characters/use-discard-workflow.ts
 msgid "Discarded the changes"
@@ -2490,7 +2703,7 @@ msgstr "Edit"
 msgid "Edit {label}"
 msgstr "Edit {label}"
 
-#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/article-document.tsx
 #: src/packages/shared/src/articles/use-article-edit-command.tsx
 msgid "Edit article"
 msgstr "Edit article"
@@ -2520,10 +2733,6 @@ msgstr "Effect"
 msgid "Email"
 msgstr "Email"
 
-#: src/packages/shared/src/pages/settings/notification-settings.tsx
-msgid "Email summary"
-msgstr "Email summary"
-
 #: src/packages/shared/src/books/book-owner-search.tsx
 msgid "Emails are not verified: make sure you know who it is before you assign a book. Only people who have signed in once are listed."
 msgstr "Emails are not verified: make sure you know who it is before you assign a book. Only people who have signed in once are listed."
@@ -2532,7 +2741,7 @@ msgstr "Emails are not verified: make sure you know who it is before you assign 
 msgid "Emerald"
 msgstr "Emerald"
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Empty"
 msgstr "Empty"
 
@@ -2543,7 +2752,7 @@ msgstr "Empty"
 msgid "Encounter"
 msgstr "Encounter"
 
-#: src/packages/shared/src/encounters/use-create-encounter.ts
+#: src/packages/shared/src/encounters/new-encounter.tsx
 msgid "Encounter {number}"
 msgstr "Encounter {number}"
 
@@ -2579,10 +2788,15 @@ msgstr "Enemy"
 msgid "Enough for the next level."
 msgstr "Enough for the next level."
 
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "Enter a name."
+msgstr "Enter a name."
+
 #: src/packages/shared/src/links/use-reference-completion.ts
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
 msgid "Entries"
 msgstr "Entries"
 
@@ -2598,7 +2812,16 @@ msgstr "Entries that one pack no longer brings while another still does. Their r
 msgid "Entries used"
 msgstr "Entries used"
 
+#: src/packages/shared/src/extensions/content-pack-retirement.tsx
+msgid "Entries were deleted. Upload the pack again to use it."
+msgstr "Entries were deleted. Upload the pack again to use it."
+
+#: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+msgid "Entries, books and rule systems that link to it. The links lead to the replacement once you choose one."
+msgstr "Entries, books and rule systems that link to it. The links lead to the replacement once you choose one."
+
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
+#: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
 msgid "Entry"
 msgstr "Entry"
 
@@ -2674,10 +2897,6 @@ msgstr "Every active character takes part, also the ones that join later."
 msgid "Every character is in the fight already."
 msgstr "Every character is in the fight already."
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
-msgid "Every content pack on this server. Retire one that others replace: nothing is deleted, and you can restore it."
-msgstr "Every content pack on this server. Retire one that others replace: nothing is deleted, and you can restore it."
-
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 msgid "Every licensed book on this server. Open a book to assign it to people."
 msgstr "Every licensed book on this server. Open a book to assign it to people."
@@ -2685,6 +2904,14 @@ msgstr "Every licensed book on this server. Open a book to assign it to people."
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "Every plot has been played."
 msgstr "Every plot has been played."
+
+#: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
+msgid "Every reference is rewritten to the entry you choose. You can take that back under Migrations for 30 days."
+msgstr "Every reference is rewritten to the entry you choose. You can take that back under Migrations for 30 days."
+
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+msgid "Every rule plugin and content pack on this server. Retire a pack that others replace: nothing is deleted, and you can restore it until its content is cleaned up."
+msgstr "Every rule plugin and content pack on this server. Retire a pack that others replace: nothing is deleted, and you can restore it until its content is cleaned up."
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Every time needs a day and a time; monthly times need at least one week."
@@ -2750,6 +2977,11 @@ msgstr "expertise"
 msgid "Expertise"
 msgstr "Expertise"
 
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+#: src/packages/shared/src/pages/admin/admin-page.tsx
+msgid "Extensions"
+msgstr "Extensions"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Faction"
 msgstr "Faction"
@@ -2790,7 +3022,7 @@ msgstr "Fewer dates"
 msgid "Fighters of {groupName}"
 msgstr "Fighters of {groupName}"
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Fill in every value yourself."
 msgstr "Fill in every value yourself."
 
@@ -2875,7 +3107,11 @@ msgstr "Fixed by the official setting {worldName}."
 msgid "Fixed by the official setting of the world."
 msgstr "Fixed by the official setting of the world."
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "Fixed dates"
+msgstr "Fixed dates"
+
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Follows its base and stores only what differs."
 msgstr "Follows its base and stores only what differs."
 
@@ -3307,9 +3543,17 @@ msgstr "I lead"
 msgid "I play in"
 msgstr "I play in"
 
+#: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+msgid "Id"
+msgstr "Id"
+
 #: src/packages/shared/src/characters/npc-return-alert.tsx
 msgid "If you agree, the character leaves your list and only the game master sees it. Everything on the sheet stays as it is."
 msgstr "If you agree, the character leaves your list and only the game master sees it. Everything on the sheet stays as it is."
+
+#: src/packages/shared/src/pages/admin/admin-cleanup-images.tsx
+msgid "Images that no world, campaign, character, entry or book shows any more. An upload counts after one day, because its form may still be open."
+msgstr "Images that no world, campaign, character, entry or book shows any more. An upload counts after one day, because its form may still be open."
 
 #: src/packages/shared/src/measures/use-measurement-system-options.ts
 msgid "Imperial"
@@ -3323,6 +3567,10 @@ msgstr "Important"
 msgid "Important for {name}"
 msgstr "Important for {name}"
 
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+msgid "Imported"
+msgstr "Imported"
+
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Improvised…"
 msgstr "Improvised…"
@@ -3331,6 +3579,10 @@ msgstr "Improvised…"
 msgid "In creation"
 msgstr "In creation"
 
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+msgid "In no active content pack"
+msgstr "In no active content pack"
+
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "In this scene"
 msgstr "In this scene"
@@ -3338,6 +3590,10 @@ msgstr "In this scene"
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "In this session"
 msgstr "In this session"
+
+#: src/packages/shared/src/compendium-cleanup/delete-unused.tsx
+msgid "In use"
+msgstr "In use"
 
 #: src/packages/shared/src/statblocks/statblock-field.tsx
 #: src/packages/shared/src/workflows/choices/budget-choice.tsx
@@ -3365,6 +3621,24 @@ msgstr "Initiative"
 #: src/packages/shared/src/session-run/fight-group.tsx
 msgid "Initiative of {groupName}"
 msgstr "Initiative of {groupName}"
+
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgctxt "date of the installation"
+msgid "Installed"
+msgstr "Installed"
+
+#: src/packages/shared/src/extensions/plugin-status-badge.tsx
+msgctxt "state of a plugin version"
+msgid "Installed"
+msgstr "Installed"
+
+#: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
+msgid "Installed {date}"
+msgstr "Installed {date}"
+
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "Installed versions"
+msgstr "Installed versions"
 
 #: src/packages/shared/src/compendium/use-ability-names.ts
 msgid "Int"
@@ -3431,6 +3705,10 @@ msgstr "It does not exist, or its book is no longer imported."
 msgid "It does not exist, or its book is not unlocked in this campaign."
 msgstr "It does not exist, or its book is not unlocked in this campaign."
 
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
+msgid "It does not exist, or you cannot read it here."
+msgstr "It does not exist, or you cannot read it here."
+
 #: src/packages/shared/src/session-run/ended-fight.tsx
 msgid "It ended in round {round}. Reopen it to go on, or start again with fresh values and unmarked loot."
 msgstr "It ended in round {round}. Reopen it to go on, or start again with fresh values and unmarked loot."
@@ -3488,6 +3766,10 @@ msgstr "Its book is not unlocked for this character. Choose something else to go
 msgid "Its entries and book chapters are marked as removed. Nothing is deleted: licenses and unlocks stay, and you can restore the pack on this page."
 msgstr "Its entries and book chapters are marked as removed. Nothing is deleted: licenses and unlocks stay, and you can restore the pack on this page."
 
+#: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+msgid "Its entries are still used. Choose a replacement for each of them, or keep the pack."
+msgstr "Its entries are still used. Choose a replacement for each of them, or keep the pack."
+
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Jump to a scene"
 msgstr "Jump to a scene"
@@ -3509,6 +3791,10 @@ msgstr "Keep {name}"
 msgid "Keep {name} as a direct member"
 msgstr "Keep {name} as a direct member"
 
+#: src/packages/shared/src/new-entry/new-entry-form.tsx
+msgid "Keep editing"
+msgstr "Keep editing"
+
 #: src/packages/shared/src/characters/npc-return-alert.tsx
 msgid "Keep the character"
 msgstr "Keep the character"
@@ -3528,10 +3814,16 @@ msgid "Kinds of goods"
 msgstr "Kinds of goods"
 
 #: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+#: src/packages/shared/src/articles/article-language-switch.tsx
+#: src/packages/shared/src/articles/use-article-edit-command.tsx
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 msgid "Language"
 msgstr "Language"
+
+#: src/packages/shared/src/articles/article-language-switch.tsx
+msgid "Language actions"
+msgstr "Language actions"
 
 #: src/packages/shared/src/print/print-layout.tsx
 msgid "Language of the print"
@@ -3543,6 +3835,11 @@ msgstr "Language of the print"
 msgid "Language: {0}"
 msgstr "Language: {0}"
 
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "Languages"
+msgstr "Languages"
+
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "last"
 msgstr "last"
@@ -3550,10 +3847,6 @@ msgstr "last"
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Last"
 msgstr "Last"
-
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
-msgid "Leave it empty to keep the name of the monster."
-msgstr "Leave it empty to keep the name of the monster."
 
 #. placeholder {0}: campaignName(current.name)
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
@@ -3600,6 +3893,10 @@ msgstr "Level"
 msgid "Level {level}"
 msgstr "Level {level}"
 
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "License"
+msgstr "License"
+
 #: src/packages/shared/src/shell/use-theme-options.tsx
 msgid "Light"
 msgstr "Light"
@@ -3619,6 +3916,10 @@ msgstr "Links"
 #: src/packages/shared/src/compendium-cleanup/use-reference-labels.ts
 msgid "Links in texts"
 msgstr "Links in texts"
+
+#: src/packages/shared/src/sessions/sessions-view-switch.tsx
+msgid "List"
+msgstr "List"
 
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-run/live-notes.tsx
@@ -3649,7 +3950,6 @@ msgstr "Load more"
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 #: src/packages/shared/src/pages/print/print-story-page.tsx
 #: src/packages/shared/src/print/cards/print-entry-cards.tsx
-#: src/packages/shared/src/print/print-layout.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 #: src/packages/shared/src/session-logs/session-logs.tsx
@@ -3658,7 +3958,7 @@ msgstr "Load more"
 #: src/packages/shared/src/session-run/npc-cards.tsx
 #: src/packages/shared/src/session-run/npcs-tab.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
-#: src/packages/shared/src/side-tools/compendium/compendium-tool.tsx
+#: src/packages/shared/src/side-tools/tool-query-boundary.tsx
 msgid "Loading"
 msgstr "Loading"
 
@@ -3743,6 +4043,10 @@ msgstr "Loot of {owner}"
 msgid "Loot of this fight"
 msgstr "Loot of this fight"
 
+#: src/packages/shared/src/pages/offline/offline-page.tsx
+msgid "Lorewyrm cannot be reached"
+msgstr "Lorewyrm cannot be reached"
+
 #: src/packages/shared/src/shell/app-shell-layout.tsx
 msgid "Lorewyrm home"
 msgstr "Lorewyrm home"
@@ -3791,10 +4095,6 @@ msgstr "Make owner: {name}"
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Managed in your Lorewyrm account."
 msgstr "Managed in your Lorewyrm account."
-
-#: src/packages/shared/src/notifications/notification-bell.tsx
-msgid "Mark all as read"
-msgstr "Mark all as read"
 
 #: src/packages/shared/src/articles/use-article-status-commands.tsx
 msgid "Mark article as ready"
@@ -3895,6 +4195,14 @@ msgstr "Military"
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Minutes"
 msgstr "Minutes"
+
+#: src/packages/shared/src/articles/article-language-switch.tsx
+msgid "missing"
+msgstr "missing"
+
+#: src/packages/shared/src/extensions/required-plugin.tsx
+msgid "Missing plugin: {ruleSystemName}"
+msgstr "Missing plugin: {ruleSystemName}"
 
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 msgid "Missing translations fall back to English."
@@ -4014,6 +4322,10 @@ msgstr "Move up"
 msgid "Moved {title} here"
 msgstr "Moved {title} here"
 
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "Moved sessions"
+msgstr "Moved sessions"
+
 #: src/packages/shared/src/pages/characters/character-page.tsx
 #: src/packages/shared/src/pages/characters/my-characters-page.tsx
 #: src/packages/shared/src/shell/area-navigation.tsx
@@ -4025,7 +4337,6 @@ msgid "Myth"
 msgstr "Myth"
 
 #: src/packages/shared/src/articles/article-editor.tsx
-#: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/articles/use-article-edit-command.tsx
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
@@ -4034,16 +4345,18 @@ msgstr "Myth"
 #: src/packages/shared/src/characters/use-load-character-image-prompt.ts
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 #: src/packages/shared/src/compendium/entry-details-table.tsx
-#: src/packages/shared/src/npcs/new-npc-dialog.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
+#: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
 #: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/print/sheet/print-attacks.tsx
 #: src/packages/shared/src/print/sheet/print-spells.tsx
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
-#: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/statblocks/statblock-form.tsx
 #: src/packages/shared/src/workflows/shop/shop-table.tsx
 #: src/packages/shared/src/workflows/use-step-progress.ts
 #: src/packages/shared/src/workflows/workflow-runner.tsx
@@ -4054,18 +4367,6 @@ msgstr "Name"
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Name of a player"
 msgstr "Name of a player"
-
-#: src/packages/shared/src/app-commands/commands/article-commands.tsx
-msgid "Name of the article"
-msgstr "Name of the article"
-
-#: src/packages/shared/src/app-commands/commands/article-commands.tsx
-msgid "Name of the NPC"
-msgstr "Name of the NPC"
-
-#: src/packages/shared/src/app-commands/commands/statblock-commands.tsx
-msgid "Name of the stat block"
-msgstr "Name of the stat block"
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-adding.tsx
 msgid "Name of your own item"
@@ -4100,12 +4401,16 @@ msgstr "Navigate"
 msgid "Needs {missing} more"
 msgstr "Needs {missing} more"
 
+#: src/packages/shared/src/notifications/notification-list.tsx
+msgid "new"
+msgstr "new"
+
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "New"
 msgstr "New"
 
 #: src/packages/shared/src/app-commands/commands/article-commands.tsx
-#: src/packages/shared/src/articles/new-article-dialog.tsx
+#: src/packages/shared/src/articles/new-article.tsx
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "New article"
 msgstr "New article"
@@ -4129,6 +4434,7 @@ msgstr "New character"
 
 #: src/packages/shared/src/app-commands/commands/encounter-commands.tsx
 #: src/packages/shared/src/encounters/linked-encounters.tsx
+#: src/packages/shared/src/encounters/new-encounter.tsx
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
 msgid "New encounter"
 msgstr "New encounter"
@@ -4146,23 +4452,24 @@ msgid "New id"
 msgstr "New id"
 
 #: src/packages/shared/src/app-commands/commands/article-commands.tsx
-#: src/packages/shared/src/npcs/new-npc-dialog.tsx
+#: src/packages/shared/src/articles/new-article.tsx
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "New NPC"
 msgstr "New NPC"
 
-#: src/packages/shared/src/articles/new-article-dialog.tsx
+#: src/packages/shared/src/articles/new-article.tsx
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "New plot"
 msgstr "New plot"
 
-#: src/packages/shared/src/articles/new-article-dialog.tsx
+#: src/packages/shared/src/articles/new-article.tsx
 #: src/packages/shared/src/articles/plot-scenes.tsx
 msgid "New scene"
 msgstr "New scene"
 
 #: src/packages/shared/src/app-commands/commands/session-commands.tsx
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+#: src/packages/shared/src/sessions/new-session.tsx
 msgid "New session"
 msgstr "New session"
 
@@ -4170,8 +4477,20 @@ msgstr "New session"
 msgid "New session logs"
 msgstr "New session logs"
 
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
+msgid "New session on {date}"
+msgstr "New session on {date}"
+
+#: src/packages/shared/src/notifications/use-notification-text.ts
+msgid "New session: {title} on {date}"
+msgstr "New session: {title} on {date}"
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "New sessions"
+msgstr "New sessions"
+
 #: src/packages/shared/src/app-commands/commands/statblock-commands.tsx
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 #: src/packages/shared/src/statblocks/statblock-list.tsx
 msgid "New stat block"
 msgstr "New stat block"
@@ -4215,6 +4534,7 @@ msgid "Next free dates"
 msgstr "Next free dates"
 
 #: src/packages/shared/src/sessions/session-date-picker.tsx
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
 msgid "Next month"
 msgstr "Next month"
 
@@ -4248,6 +4568,10 @@ msgstr "No"
 msgid "No active character is in this campaign yet."
 msgstr "No active character is in this campaign yet."
 
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+msgid "No active content pack on this server has it."
+msgstr "No active content pack on this server has it."
+
 #: src/packages/shared/src/articles/article-reference-field.tsx
 msgid "No article found"
 msgstr "No article found"
@@ -4273,7 +4597,7 @@ msgstr "No book for this rule system"
 msgid "No book imported"
 msgstr "No book imported"
 
-#: src/packages/shared/src/pages/compendium/compendium-books.tsx
+#: src/packages/shared/src/books/no-books.tsx
 msgid "No book with text imported"
 msgstr "No book with text imported"
 
@@ -4281,7 +4605,7 @@ msgstr "No book with text imported"
 msgid "No books assigned to you"
 msgstr "No books assigned to you"
 
-#: src/packages/shared/src/pages/compendium/compendium-books.tsx
+#: src/packages/shared/src/books/no-books.tsx
 msgid "No books to read"
 msgstr "No books to read"
 
@@ -4311,8 +4635,8 @@ msgid "No character takes part, so there is no budget to compare with."
 msgstr "No character takes part, so there is no budget to compare with."
 
 #: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
-msgid "No character, NPC stat block, loot, encounter or text refers to it. Other entries and books of the compendium are not checked."
-msgstr "No character, NPC stat block, loot, encounter or text refers to it. Other entries and books of the compendium are not checked."
+msgid "No character, NPC stat block, loot, encounter, text or other content of the compendium refers to it."
+msgstr "No character, NPC stat block, loot, encounter, text or other content of the compendium refers to it."
 
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 #: src/packages/shared/src/pages/characters/my-characters-page.tsx
@@ -4324,11 +4648,11 @@ msgstr "No characters yet"
 msgid "No condition found"
 msgstr "No condition found"
 
-#: src/packages/shared/src/pages/admin/admin-book.tsx
-msgid "No content pack on this server has it, or it is open to everyone and needs no assignment."
-msgstr "No content pack on this server has it, or it is open to everyone and needs no assignment."
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "No content pack depends on this plugin"
+msgstr "No content pack depends on this plugin"
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 msgid "No content packs"
 msgstr "No content packs"
 
@@ -4369,6 +4693,10 @@ msgstr "No entry matches this filter"
 #: src/packages/shared/src/story/story-session.tsx
 msgid "No entry yet."
 msgstr "No entry yet."
+
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+msgid "No extensions"
+msgstr "No extensions"
 
 #: src/packages/shared/src/encounters/encounter-party.tsx
 #: src/packages/shared/src/session-run/add-combatants-dialog.tsx
@@ -4458,6 +4786,10 @@ msgstr "No NPCs yet."
 msgid "No open invitations"
 msgstr "No open invitations"
 
+#: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
+msgid "No other entry of this type was found."
+msgstr "No other entry of this type was found."
+
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "No own stat block and no NPC is left to pick."
 msgstr "No own stat block and no NPC is left to pick."
@@ -4493,6 +4825,10 @@ msgstr "No removed layer"
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
 msgid "No retired pack"
 msgstr "No retired pack"
+
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+msgid "No rule plugins"
+msgstr "No rule plugins"
 
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
 msgid "No runs yet"
@@ -4563,6 +4899,10 @@ msgstr "No stat blocks yet."
 msgid "No text"
 msgstr "No text"
 
+#: src/packages/shared/src/pages/admin/admin-cleanup-images.tsx
+msgid "No unused image"
+msgstr "No unused image"
+
 #: src/packages/shared/src/books/book-owner-list.tsx
 msgid "No user found"
 msgstr "No user found"
@@ -4574,6 +4914,10 @@ msgstr "No value found"
 #: src/packages/shared/src/core-values/core-value-list.tsx
 msgid "No values to show"
 msgstr "No values to show"
+
+#: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
+msgid "No version installed"
+msgstr "No version installed"
 
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "No vote yet"
@@ -4658,6 +5002,10 @@ msgstr "Not available ({closedCount})"
 msgid "Not available any more, or in a locked book: {who}."
 msgstr "Not available any more, or in a locked book: {who}."
 
+#: src/packages/shared/src/articles/article-language-hint.tsx
+msgid "Not available in {wanted}. Shown in {shown}."
+msgstr "Not available in {wanted}. Shown in {shown}."
+
 #: src/packages/shared/src/details/detail-input.tsx
 msgid "Not chosen"
 msgstr "Not chosen"
@@ -4739,7 +5087,7 @@ msgstr "Note what you want to prepare before the session."
 #: src/packages/shared/src/print/sheet/print-attacks.tsx
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 #: src/packages/shared/src/session-logs/use-session-log-labels.ts
-#: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/statblocks/statblock-form.tsx
 #: src/packages/shared/src/statblocks/statblock-reading.tsx
 msgid "Notes"
 msgstr "Notes"
@@ -4779,7 +5127,7 @@ msgstr "Nothing chosen yet"
 msgid "Nothing found"
 msgstr "Nothing found"
 
-#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/loot/loot-search.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "Nothing found. Only books that are unlocked in this campaign are searched."
 msgstr "Nothing found. Only books that are unlocked in this campaign are searched."
@@ -4806,6 +5154,7 @@ msgstr "Nothing in the shop matches this."
 msgid "Nothing is lost. You can go on playing with the stored values. Level-up and other changes are locked until another version of the rules is installed, then the character is converted again."
 msgstr "Nothing is lost. You can go on playing with the stored values. Level-up and other changes are locked until another version of the rules is installed, then the character is converted again."
 
+#: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "Nothing selected yet."
 msgstr "Nothing selected yet."
@@ -4822,9 +5171,17 @@ msgstr "Nothing to preview"
 msgid "Nothing uses it any more"
 msgstr "Nothing uses it any more"
 
+#: src/packages/shared/src/pages/admin/use-cleanup.ts
+msgid "Nothing was deleted"
+msgstr "Nothing was deleted"
+
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "Nothing was left out"
 msgstr "Nothing was left out"
+
+#: src/packages/shared/src/notifications/notification-bell.tsx
+msgid "Notification settings"
+msgstr "Notification settings"
 
 #: src/packages/shared/src/app/app-root.tsx
 #: src/packages/shared/src/notifications/notification-bell.tsx
@@ -4887,6 +5244,10 @@ msgstr "of {quantity}"
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Official setting"
 msgstr "Official setting"
+
+#: src/packages/shared/src/pages/offline/offline-page.tsx
+msgid "Offline"
+msgstr "Offline"
 
 #: src/packages/shared/src/refresh/offline-notice.tsx
 msgid "Offline – data may be outdated"
@@ -4958,7 +5319,7 @@ msgstr "Only administrators assign books. Ask one to assign a book to you, then 
 msgid "Only administrators can open this area"
 msgstr "Only administrators can open this area"
 
-#: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/statblocks/statblock-form.tsx
 msgid "Only for you, below the stat block."
 msgstr "Only for you, below the stat block."
 
@@ -5022,6 +5383,7 @@ msgstr "open"
 
 #: src/packages/shared/src/links/peek-frame.tsx
 #: src/packages/shared/src/members/membership-badges.tsx
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
 msgid "Open"
 msgstr "Open"
 
@@ -5062,6 +5424,10 @@ msgstr "Open compendium entry"
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 msgid "Open encounter"
 msgstr "Open encounter"
+
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
+msgid "Open in the large reader"
+msgstr "Open in the large reader"
 
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "Open invitations"
@@ -5287,9 +5653,13 @@ msgstr "Own world"
 msgid "Owner"
 msgstr "Owner"
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
-msgid "Pack"
-msgstr "Pack"
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "Packs that came with it"
+msgstr "Packs that came with it"
+
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "Packs that depend on it"
+msgstr "Packs that depend on it"
 
 #. placeholder {0}: hit.page
 #: src/packages/shared/src/books/book-search-results.tsx
@@ -5535,6 +5905,10 @@ msgstr "Plot"
 msgid "Plots & scenes"
 msgstr "Plots & scenes"
 
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+msgid "Plugins"
+msgstr "Plugins"
+
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "PNG, JPEG or WebP. Large images are scaled down."
@@ -5553,6 +5927,14 @@ msgstr "Preparation"
 msgid "Preparation tasks"
 msgstr "Preparation tasks"
 
+#: src/packages/shared/src/extensions/plugin-status-badge.tsx
+msgid "Prerelease"
+msgstr "Prerelease"
+
+#: src/packages/shared/src/extensions/plugin-status-badge.tsx
+msgid "Prerelease, not used"
+msgstr "Prerelease, not used"
+
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Press Enter to edit the transition."
 msgstr "Press Enter to edit the transition."
@@ -5566,6 +5948,7 @@ msgid "Preview"
 msgstr "Preview"
 
 #: src/packages/shared/src/sessions/session-date-picker.tsx
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
 msgid "Previous month"
 msgstr "Previous month"
 
@@ -5764,6 +6147,10 @@ msgid "Red"
 msgstr "Red"
 
 #: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
+msgid "References changed since stay as they are and are listed in the run. The old entry has no replacement then, until you choose one again. This cannot be undone."
+msgstr "References changed since stay as they are and are listed in the run. The old entry has no replacement then, until you choose one again. This cannot be undone."
+
+#: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
 msgid "References changed since stay as they are and are listed in the run. The old ids still lead to the new entries, and this run does not start again. This cannot be undone."
 msgstr "References changed since stay as they are and are listed in the run. The old ids still lead to the new entries, and this run does not start again. This cannot be undone."
 
@@ -5859,6 +6246,7 @@ msgstr "Remove avatar"
 msgid "Remove cover"
 msgstr "Remove cover"
 
+#: src/packages/shared/src/sessions/new-session.tsx
 #: src/packages/shared/src/sessions/session-date-form.tsx
 msgid "Remove date"
 msgstr "Remove date"
@@ -5891,6 +6279,10 @@ msgstr "Remove slot"
 #: src/packages/shared/src/npcs/npc-statblock-field.tsx
 msgid "Remove stat block"
 msgstr "Remove stat block"
+
+#: src/packages/shared/src/articles/article-language-switch.tsx
+msgid "Remove the {name} text"
+msgstr "Remove the {name} text"
 
 #. placeholder {0}: note ?? ''
 #: src/packages/shared/src/session-run/where-from.tsx
@@ -5960,10 +6352,6 @@ msgid "Removed {title} from here"
 msgstr "Removed {title} from here"
 
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
-msgid "Removed content that characters, NPC stat blocks, loot, encounters and texts may still use. Each number counts objects: an object counts once per place, however often it names an entry. Other entries and books of the compendium are not checked. Nothing is changed or deleted here."
-msgstr "Removed content that characters, NPC stat blocks, loot, encounters and texts may still use. Each number counts objects: an object counts once per place, however often it names an entry. Other entries and books of the compendium are not checked. Nothing is changed or deleted here."
-
-#: src/packages/shared/src/pages/admin/admin-cleanup.tsx
 msgid "Removed entries"
 msgstr "Removed entries"
 
@@ -6019,6 +6407,10 @@ msgstr "Reopen"
 msgid "Reopen the last poll"
 msgstr "Reopen the last poll"
 
+#: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
+msgid "Replace {name}"
+msgstr "Replace {name}"
+
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Replace avatar"
 msgstr "Replace avatar"
@@ -6026,6 +6418,10 @@ msgstr "Replace avatar"
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Replace cover"
 msgstr "Replace cover"
+
+#: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
+msgid "Replace everywhere"
+msgstr "Replace everywhere"
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Replace image"
@@ -6035,9 +6431,34 @@ msgstr "Replace image"
 msgid "Replace option"
 msgstr "Replace option"
 
+#: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+msgid "Replaced by"
+msgstr "Replaced by"
+
+#: src/packages/shared/src/pages/admin/admin-cleanup.tsx
+msgid "Replaced by {replacementName}"
+msgstr "Replaced by {replacementName}"
+
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "Replaced ids"
 msgstr "Replaced ids"
+
+#: src/packages/shared/src/statblocks/new-statblock.tsx
+msgid "Replaced the values"
+msgstr "Replaced the values"
+
+#: src/packages/shared/src/migrations/use-migration-labels.ts
+msgid "Replacement chosen in the clean up"
+msgstr "Replacement chosen in the clean up"
+
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+msgid "Requires"
+msgstr "Requires"
+
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+msgid "Requires nothing"
+msgstr "Requires nothing"
 
 #: src/packages/shared/src/statblocks/statblock-field.tsx
 msgid "Reset"
@@ -6063,11 +6484,11 @@ msgstr "Reset the search"
 msgid "Rest"
 msgstr "Rest"
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/extensions/content-pack-retirement.tsx
 msgid "Restore"
 msgstr "Restore"
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/extensions/content-pack-retirement.tsx
 msgid "Restore {packId}"
 msgstr "Restore {packId}"
 
@@ -6113,7 +6534,7 @@ msgstr "Retired"
 msgid "Retired {date}"
 msgstr "Retired {date}"
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/extensions/content-pack-retirement.tsx
 msgid "Retired {packId}"
 msgstr "Retired {packId}"
 
@@ -6268,15 +6689,20 @@ msgstr "Rule"
 msgid "Rule options"
 msgstr "Rule options"
 
+#: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+msgid "Rule plugin"
+msgstr "Rule plugin"
+
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
-#: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
+#: src/packages/shared/src/side-tools/searched-system.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Rule system"
 msgstr "Rule system"
@@ -6317,7 +6743,7 @@ msgstr "Running"
 msgid "Saturday"
 msgstr "Saturday"
 
-#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/article-document.tsx
 #: src/packages/shared/src/character-sheet/widgets/value-editor.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
@@ -6325,7 +6751,7 @@ msgstr "Saturday"
 #: src/packages/shared/src/characters/details-dialog.tsx
 #: src/packages/shared/src/details/editable-text.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
-#: src/packages/shared/src/session-logs/session-log-editor.tsx
+#: src/packages/shared/src/session-logs/session-log-entry.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
 msgid "Save"
@@ -6483,7 +6909,7 @@ msgstr "Search"
 msgid "Search {label}"
 msgstr "Search {label}"
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Search a monster"
 msgstr "Search a monster"
 
@@ -6491,7 +6917,7 @@ msgstr "Search a monster"
 msgid "Search a stat block"
 msgstr "Search a stat block"
 
-#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/loot/loot-search.tsx
 msgid "Search an item or write something like 2d6 gold"
 msgstr "Search an item or write something like 2d6 gold"
 
@@ -6527,6 +6953,7 @@ msgid "Search in all books"
 msgstr "Search in all books"
 
 #: src/packages/shared/src/pages/compendium/book-reader-page.tsx
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
 msgid "Search in this book"
 msgstr "Search in this book"
 
@@ -6580,7 +7007,7 @@ msgstr "Search sessions"
 msgid "Search settings"
 msgstr "Search settings"
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Search the base"
 msgstr "Search the base"
 
@@ -6588,6 +7015,10 @@ msgstr "Search the base"
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
 msgid "Search the compendium"
 msgstr "Search the compendium"
+
+#: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
+msgid "Search the replacement"
+msgstr "Search the replacement"
 
 #: src/packages/shared/src/workflows/shop/shop-catalogue.tsx
 msgid "Search the shop"
@@ -6635,6 +7066,11 @@ msgstr "Section"
 msgid "Sections"
 msgstr "Sections"
 
+#: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
+msgid "Select an entry first."
+msgstr "Select an entry first."
+
+#: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "Selected: {selectedName}"
 msgstr "Selected: {selectedName}"
@@ -6653,7 +7089,7 @@ msgstr "Server"
 msgid "Session"
 msgstr "Session"
 
-#: src/packages/shared/src/sessions/use-create-session.ts
+#: src/packages/shared/src/sessions/new-session.tsx
 msgid "Session {number}"
 msgstr "Session {number}"
 
@@ -6682,6 +7118,10 @@ msgstr "Sessions"
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Sessions and date polls from your campaign rhythm will show up here."
 msgstr "Sessions and date polls from your campaign rhythm will show up here."
+
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
+msgid "Sessions in {monthName}"
+msgstr "Sessions in {monthName}"
 
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Set"
@@ -6736,6 +7176,10 @@ msgstr "Settings sections"
 msgid "Settlement"
 msgstr "Settlement"
 
+#: src/packages/shared/src/loot/loot-search.tsx
+msgid "Several items have this name. Choose the one you mean."
+msgstr "Several items have this name. Choose the one you mean."
+
 #: src/packages/shared/src/workflows/shop/shop-section.tsx
 msgid "Shopping"
 msgstr "Shopping"
@@ -6750,6 +7194,7 @@ msgid "Shorten the rule"
 msgstr "Shorten the rule"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 #: src/packages/shared/src/story/story-toolbar.tsx
 msgid "Show"
 msgstr "Show"
@@ -6812,8 +7257,13 @@ msgstr "Show message"
 
 #: src/packages/shared/src/compendium-cleanup/show-more-footer.tsx
 #: src/packages/shared/src/features/summarized-text.tsx
+#: src/packages/shared/src/notifications/notification-bell.tsx
 msgid "Show more"
 msgstr "Show more"
+
+#: src/packages/shared/src/notifications/notification-bell.tsx
+msgid "Show notifications"
+msgstr "Show notifications"
 
 #: src/packages/shared/src/compendium/entry-version-notice.tsx
 msgid "Show the version that applies"
@@ -6911,10 +7361,6 @@ msgstr "Something went wrong. Check your connection and try again."
 msgid "Source: {sources}"
 msgstr "Source: {sources}"
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
-msgid "Sources"
-msgstr "Sources"
-
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Species"
@@ -6958,7 +7404,7 @@ msgstr "Start the fight"
 msgid "Start the poll"
 msgstr "Start the poll"
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Start with"
 msgstr "Start with"
 
@@ -7008,7 +7454,7 @@ msgstr "Stat block and loot could not be loaded"
 msgid "Stat block changed"
 msgstr "Stat block changed"
 
-#: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/statblocks/statblock-form.tsx
 msgid "Stat block preview"
 msgstr "Stat block preview"
 
@@ -7028,9 +7474,11 @@ msgstr "Stat blocks"
 
 #: src/packages/shared/src/articles/article-status-control.tsx
 #: src/packages/shared/src/characters/character-menu.tsx
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
 msgid "Status"
 msgstr "Status"
 
@@ -7074,10 +7522,6 @@ msgstr "Still to choose: {missing}"
 #: src/packages/shared/src/workflows/choices/score-bonuses.tsx
 msgid "Still to hand out: {open}"
 msgstr "Still to hand out: {open}"
-
-#: src/packages/shared/src/pages/settings/notification-settings.tsx
-msgid "Stored on this device until notifications are sent by the server."
-msgstr "Stored on this device until notifications are sent by the server."
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Story"
@@ -7173,7 +7617,7 @@ msgstr "Take back the run"
 msgid "Take out of the campaign"
 msgstr "Take out of the campaign"
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Take over everything, then change it freely."
 msgstr "Take over everything, then change it freely."
 
@@ -7215,6 +7659,10 @@ msgstr "Text"
 msgid "That did not work"
 msgstr "That did not work"
 
+#: src/packages/shared/src/articles/article-language-switch.tsx
+msgid "The {name} text is removed when you save."
+msgstr "The {name} text is removed when you save."
+
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "The backups are kept until {until}."
 msgstr "The backups are kept until {until}."
@@ -7224,8 +7672,8 @@ msgid "The base of this stat block is not available"
 msgstr "The base of this stat block is not available"
 
 #: src/packages/shared/src/pages/admin/admin-page.tsx
-msgid "The books and content packs on this server, who may use the books, the conversions to new versions of the rules, and removed content that is still used."
-msgstr "The books and content packs on this server, who may use the books, the conversions to new versions of the rules, and removed content that is still used."
+msgid "The books and extensions on this server, who may use the books, the conversions to new versions of the rules, and removed content that is still used."
+msgstr "The books and extensions on this server, who may use the books, the conversions to new versions of the rules, and removed content that is still used."
 
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "The books could not be loaded. Reload the page to try again."
@@ -7276,7 +7724,8 @@ msgstr "The characters of this encounter are a fixed choice without {leftOut}. S
 msgid "The choices made for {name} are lost."
 msgstr "The choices made for {name} are lost."
 
-#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
+#: src/packages/shared/src/loot/loot-search.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "The compendium could not be searched."
 msgstr "The compendium could not be searched."
@@ -7364,6 +7813,10 @@ msgstr "The list could not be loaded. Reload the page to try again."
 #: src/packages/shared/src/workflows/shop/shop-section.tsx
 msgid "The money left is unknown"
 msgstr "The money left is unknown"
+
+#: src/packages/shared/src/loot/loot-search.tsx
+msgid "The names of the items are not loaded, so this stays a text. Pick an item from the list to link it."
+msgstr "The names of the items are not loaded, so this stays a text. Pick an item from the list to link it."
 
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "The newest book applies first again"
@@ -7578,17 +8031,21 @@ msgstr "Then it gets the fields of an NPC. Earlier NPC details come back."
 msgid "There are changes that are not finished yet"
 msgstr "There are changes that are not finished yet"
 
-#: src/packages/shared/src/pages/compendium/compendium-books.tsx
+#: src/packages/shared/src/books/no-books.tsx
 msgid "There are no free rules with text for this rule system. Other books appear here once a game master has unlocked them in the campaign settings."
 msgstr "There are no free rules with text for this rule system. Other books appear here once a game master has unlocked them in the campaign settings."
 
-#: src/packages/shared/src/pages/compendium/compendium-books.tsx
+#: src/packages/shared/src/books/no-books.tsx
 msgid "There are no free rules with text for this rule system. You find other books in the campaigns that unlock them."
 msgstr "There are no free rules with text for this rule system. You find other books in the campaigns that unlock them."
 
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "There are no sessions yet."
 msgstr "There are no sessions yet."
+
+#: src/packages/shared/src/articles/article-language-switch.tsx
+msgid "There is no {name} text yet. What you enter is added, the {otherName} text stays."
+msgstr "There is no {name} text yet. What you enter is added, the {otherName} text stays."
 
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "There is no backup for this run, so it cannot be taken back."
@@ -7693,9 +8150,17 @@ msgstr "This article was not found"
 msgid "This book has no text to read. The active content packs bring only its entries."
 msgstr "This book has no text to read. The active content packs bring only its entries."
 
+#: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
+msgid "This book is not available"
+msgstr "This book is not available"
+
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "This book is not imported"
 msgstr "This book is not imported"
+
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+msgid "This book is open to everyone and needs no assignment."
+msgstr "This book is open to everyone and needs no assignment."
 
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 #: src/packages/shared/src/npcs/npc-group-dialog.tsx
@@ -7764,6 +8229,10 @@ msgstr "This choice normally changes after: {restNames}. You can change it now a
 msgid "This content pack cannot be retired."
 msgstr "This content pack cannot be retired."
 
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+msgid "This content pack is not installed"
+msgstr "This content pack is not installed"
+
 #: src/packages/shared/src/workflows/use-leave-workflow.ts
 msgid "This could not be finished"
 msgstr "This could not be finished"
@@ -7784,7 +8253,7 @@ msgstr "This could not be finished"
 #: src/packages/shared/src/session-run/npc-cards.tsx
 #: src/packages/shared/src/session-run/npcs-tab.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
-#: src/packages/shared/src/side-tools/compendium/compendium-tool.tsx
+#: src/packages/shared/src/side-tools/tool-query-boundary.tsx
 msgid "This could not be loaded"
 msgstr "This could not be loaded"
 
@@ -7857,6 +8326,14 @@ msgstr "This page does not exist"
 msgid "This plot has no scenes of its own yet."
 msgstr "This plot has no scenes of its own yet."
 
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "This plugin brings no content pack"
+msgstr "This plugin brings no content pack"
+
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "This plugin is not installed"
+msgstr "This plugin is not installed"
+
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 #: src/packages/shared/src/print/sheet/print-character-sheet.tsx
 msgid "This rule system has no character sheet yet"
@@ -7916,6 +8393,10 @@ msgstr "This stat block was not found"
 msgid "This step is not complete yet"
 msgstr "This step is not complete yet"
 
+#: src/packages/shared/src/articles/article-language-switch.tsx
+msgid "This text is {targetName}"
+msgstr "This text is {targetName}"
+
 #: src/packages/shared/src/details/editable-text.tsx
 msgid "This text was changed in the meantime"
 msgstr "This text was changed in the meantime"
@@ -7940,17 +8421,19 @@ msgid "Time"
 msgstr "Time"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
+#: src/packages/shared/src/encounters/new-encounter.tsx
+#: src/packages/shared/src/sessions/new-session.tsx
 #: src/packages/shared/src/titles/editable-title.tsx
 msgid "Title"
 msgstr "Title"
 
-#: src/packages/shared/src/app-commands/commands/encounter-commands.tsx
-msgid "Title of the encounter"
-msgstr "Title of the encounter"
-
 #: src/packages/shared/src/workflows/option-picker.tsx
 msgid "To swap, remove one first."
 msgstr "To swap, remove one first."
+
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
+msgid "Today"
+msgstr "Today"
 
 #. placeholder {0}: campaignName(campaign.name)
 #: src/packages/shared/src/characters/use-character-actions.tsx
@@ -7988,7 +8471,9 @@ msgstr "Transition removed"
 
 #: src/packages/shared/src/character-sheet/condition-overview.tsx
 #: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+#: src/packages/shared/src/pages/offline/offline-page.tsx
 #: src/packages/shared/src/pages/print/print-story-page.tsx
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
 #: src/packages/shared/src/rule-engine/rules-load-error.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
@@ -8031,6 +8516,7 @@ msgstr "Tuesday"
 
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 #: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "Type"
 msgstr "Type"
@@ -8059,7 +8545,7 @@ msgstr "Type at least {minQueryLength} letters to search."
 msgid "Undo"
 msgstr "Undo"
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Unique opponent"
 msgstr "Unique opponent"
 
@@ -8083,6 +8569,10 @@ msgstr "Unknown player"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Unknown status"
 msgstr "Unknown status"
+
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "Unlink {name}"
+msgstr "Unlink {name}"
 
 #: src/packages/shared/src/books/campaign-book-row.tsx
 msgid "Unlocked"
@@ -8120,13 +8610,13 @@ msgstr "Unpack {copy}"
 msgid "Unpacked {copy}"
 msgstr "Unpacked {copy}"
 
-#: src/packages/shared/src/notifications/notification-bell.tsx
-msgid "unread"
-msgstr "unread"
-
 #: src/packages/shared/src/campaigns/rule-system-upgrade-section.tsx
 msgid "Until then everything stays as it is."
 msgstr "Until then everything stays as it is."
+
+#: src/packages/shared/src/pages/admin/admin-cleanup-images.tsx
+msgid "Unused images"
+msgstr "Unused images"
 
 #: src/packages/shared/src/print/cards/too-many-cards.tsx
 msgid "Up to {maximumCards} cards can be printed. Go back and use a narrower filter."
@@ -8199,14 +8689,24 @@ msgstr "Vehicle"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
 msgid "Version"
 msgstr "Version"
+
+#: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
+msgid "Versions of rule systems"
+msgstr "Versions of rule systems"
 
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Vertical position"
 msgstr "Vertical position"
+
+#: src/packages/shared/src/sessions/sessions-view-switch.tsx
+msgid "View"
+msgstr "View"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "View the change"
@@ -8325,10 +8825,6 @@ msgstr "What you receive"
 msgid "What your character has appears here as you choose."
 msgstr "What your character has appears here as you choose."
 
-#: src/packages/shared/src/pages/settings/notification-settings.tsx
-msgid "WhatsApp group"
-msgstr "WhatsApp group"
-
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "When does the group usually play?"
 msgstr "When does the group usually play?"
@@ -8344,6 +8840,10 @@ msgstr "When two books define the same entry differently, the upper one applies.
 #: src/packages/shared/src/campaigns/rule-system-upgrade-section.tsx
 msgid "When you change, all characters and stat blocks of this campaign are converted in the background. What cannot be converted keeps its values and stays playable. You cannot go back yourself, only an administrator can take the conversion back within 30 days."
 msgstr "When you change, all characters and stat blocks of this campaign are converted in the background. What cannot be converted keeps its values and stays playable. You cannot go back yourself, only an administrator can take the conversion back within 30 days."
+
+#: src/packages/shared/src/new-entry/new-entry-form.tsx
+msgid "When you leave this form, your input is lost."
+msgstr "When you leave this form, your input is lost."
 
 #: src/packages/shared/src/articles/scene-graph.tsx
 #: src/packages/shared/src/articles/scene-transitions-field.tsx
@@ -8361,6 +8861,10 @@ msgstr "Where from"
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Where to"
 msgstr "Where to"
+
+#: src/packages/shared/src/loot/loot-search.tsx
+msgid "Which item is «{entered}»?"
+msgstr "Which item is «{entered}»?"
 
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "Who has {name}"
@@ -8419,6 +8923,7 @@ msgid "Withdrew the request for {name}"
 msgstr "Withdrew the request for {name}"
 
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
 msgid "Without a date"
 msgstr "Without a date"
 
@@ -8559,6 +9064,10 @@ msgstr "You also get this from {source}"
 msgid "You are already a member. The invitation stays open."
 msgstr "You are already a member. The invitation stays open."
 
+#: src/packages/shared/src/sessions/new-session.tsx
+msgid "You can also set it later or let the players vote."
+msgstr "You can also set it later or let the players vote."
+
 #: src/packages/shared/src/character-sheet/rest-actions.tsx
 msgid "You can change these choices after: {restName}"
 msgstr "You can change these choices after: {restName}"
@@ -8579,9 +9088,21 @@ msgstr "You can go on playing with the last calculated values. Level-up and othe
 msgid "You can go on playing with the last calculated values. They are calculated again when the book is open."
 msgstr "You can go on playing with the last calculated values. They are calculated again when the book is open."
 
+#: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+msgid "You can undo it right afterwards."
+msgstr "You can undo it right afterwards."
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "You can vote on the date of a session."
+msgstr "You can vote on the date of a session."
+
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 msgid "You get back"
 msgstr "You get back"
+
+#: src/packages/shared/src/notifications/notification-bell.tsx
+msgid "You have no notifications. Date polls and the dates of your sessions show up here."
+msgstr "You have no notifications. Date polls and the dates of your sessions show up here."
 
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
 msgid "You have no other active character with this rule system."
@@ -8607,6 +9128,10 @@ msgstr "You see the version from {shownSource}."
 msgid "You sign in with your Lorewyrm account."
 msgstr "You sign in with your Lorewyrm account."
 
+#: src/packages/shared/src/pages/offline/offline-page.tsx
+msgid "Your campaigns are on the server. Lorewyrm goes on by itself once the connection is back."
+msgstr "Your campaigns are on the server. Lorewyrm goes on by itself once the connection is back."
+
 #: src/packages/shared/src/characters/character-facts.tsx
 #: src/packages/shared/src/npcs/npc-group.tsx
 msgid "Your character"
@@ -8619,6 +9144,10 @@ msgstr "Your characters could not be loaded. You can still save the entry."
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 msgid "Your choice applies as soon as you save it. You cannot change it on the sheet afterwards."
 msgstr "Your choice applies as soon as you save it. You cannot change it on the sheet afterwards."
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "Your choice of mails could not be loaded."
+msgstr "Your choice of mails could not be loaded."
 
 #: src/packages/shared/src/workflows/use-leave-workflow.ts
 msgid "Your draft is kept."

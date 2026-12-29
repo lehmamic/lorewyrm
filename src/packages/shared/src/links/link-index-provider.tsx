@@ -32,6 +32,11 @@ const campaignQuery = graphql`
         targetId
         name
         aliases
+        texts {
+          language
+          name
+          aliases
+        }
         category
         isCampaignArticle
       }
@@ -48,6 +53,11 @@ const worldQuery = graphql`
         targetId
         name
         aliases
+        texts {
+          language
+          name
+          aliases
+        }
         category
         isCampaignArticle
       }
@@ -71,8 +81,12 @@ const compendiumQuery = graphql`
         replacedIds
         type
         name
-        wordForms
-        listForms
+        texts {
+          language
+          name
+          wordForms
+          listForms
+        }
       }
     }
   }
@@ -86,10 +100,10 @@ const kindOf: Record<string, LinkKind | undefined> = {
 
 type LoadedTarget = NonNullable<linkIndexProviderWorldQuery['response']['world']>['linkTargets'][number];
 
-function toTarget({ kind, targetId, name, aliases, category, isCampaignArticle }: LoadedTarget): LinkTarget[] {
+function toTarget({ kind, targetId, category, ...target }: LoadedTarget): LinkTarget[] {
   const known = kindOf[kind];
 
-  return known ? [{ kind: known, id: targetId, name, aliases, category: category ?? null, isCampaignArticle }] : [];
+  return known ? [{ ...target, kind: known, id: targetId, category: category ?? null }] : [];
 }
 
 export type LinkIndexProviderProps = {
@@ -147,8 +161,10 @@ export function LinkIndexProvider({ campaignId, worldId, asPlayers = false, chil
         ...compendiumTargetsOf(compendium?.compendiumLinkTargets ?? [], pack),
       ],
       types: { loot: pack?.loot?.entryTypes ?? [], statblock: pack?.statblock?.entryTypes ?? [] },
+      isCompendiumMissing: !compendium || (Boolean(compendium.rulePlugin) && !pack),
+      locale,
     });
-  }, [campaign, campaignId, compendium, pack, routeWorldId, world]);
+  }, [campaign, campaignId, compendium, locale, pack, routeWorldId, world]);
 
   const scope = campaignId ? LinkScopeKind.Campaign : worldId ? LinkScopeKind.World : LinkScopeKind.None;
 

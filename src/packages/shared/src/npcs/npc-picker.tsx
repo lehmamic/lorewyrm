@@ -10,11 +10,11 @@ export function NpcPicker({ npcs, onPick }: { npcs: readonly NpcChoice[]; onPick
   return (
     <Field label={t`Add an NPC`}>
       <Combobox
-        options={npcs.map(({ id, name, role }) => ({
+        options={npcs.map(({ id, name, role, searchTexts }) => ({
           value: id,
           label: name,
           description: role ?? undefined,
-          keywords: role ? [role] : undefined,
+          keywords: [...(role ? [role] : []), ...searchTexts],
         }))}
         value={null}
         onValueChange={onPick}

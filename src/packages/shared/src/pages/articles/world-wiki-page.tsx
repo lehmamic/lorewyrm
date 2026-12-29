@@ -12,7 +12,9 @@ import { PageQueryBoundary } from '../page-query-boundary';
 import type { worldWikiPageQuery } from './__generated__/worldWikiPageQuery.graphql';
 import { ArticlesWorkspace } from './articles-workspace';
 
-function WorldWiki({ worldId, articleId }: { worldId: string; articleId: string | null }) {
+type WorldWikiProps = { worldId: string; articleId: string | null; isCreating: boolean };
+
+function WorldWiki({ worldId, articleId, isCreating }: WorldWikiProps) {
   const { t } = useLingui();
   const [fetchKey, setFetchKey] = useState(0);
   const data = useRevisitedQuery<worldWikiPageQuery>(
@@ -50,6 +52,7 @@ function WorldWiki({ worldId, articleId }: { worldId: string; articleId: string 
       articles={data.world.articles}
       canEdit={data.world.viewerCanEdit}
       activeArticleId={articleId}
+      isCreating={isCreating}
       articlePath={(id, search) => worldWikiPath(worldId, id, search)}
       listPath={(search) => worldWikiPath(worldId, undefined, search)}
       pathOf={pathOf}
@@ -59,12 +62,12 @@ function WorldWiki({ worldId, articleId }: { worldId: string; articleId: string 
   );
 }
 
-export function WorldWikiPage() {
+export function WorldWikiPage({ isCreating = false }: { isCreating?: boolean }) {
   const { worldId = '', articleId = null } = useParams();
 
   return (
     <PageQueryBoundary>
-      <WorldWiki worldId={worldId} articleId={articleId} />
+      <WorldWiki worldId={worldId} articleId={articleId} isCreating={isCreating} />
     </PageQueryBoundary>
   );
 }

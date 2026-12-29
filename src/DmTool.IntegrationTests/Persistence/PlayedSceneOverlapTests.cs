@@ -64,7 +64,7 @@ public sealed class PlayedSceneOverlapTests(MongoFixture mongo) : IClassFixture<
 
     private async Task<(SessionId Session, ArticleId Scene)> PlannedAsync()
     {
-        var scene = Article.Create(_scope, "Tavern", ArticleCategory.Scene, null, null, First);
+        var scene = Article.Create(ContentLanguage.English, _scope, "Tavern", ArticleCategory.Scene, null, null, First);
         await Articles.AddAsync(scene, Token);
         var session = Session.Create(_scope.CampaignId!.Value, "Session", new LocalDateTime(2026, 12, 4, 19, 0), First);
         session.ChangePath([new SessionPathStep(SessionPathStepId.New(), scene.Id, null, First)], First);

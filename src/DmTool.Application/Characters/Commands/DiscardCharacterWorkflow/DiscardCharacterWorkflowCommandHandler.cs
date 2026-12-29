@@ -16,7 +16,7 @@ public sealed class DiscardCharacterWorkflowCommandHandler(
     public async ValueTask<CharacterResponse> Handle(
         DiscardCharacterWorkflowCommand command, CancellationToken cancellationToken)
     {
-        var (character, _) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
+        var (character, _) = await loader.LoadForEditAsync(command.CharacterId, policy, cancellationToken);
 
         character.DiscardWorkflow(clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);

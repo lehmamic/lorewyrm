@@ -1,9 +1,13 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useMemo } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
+import { AppCommandEffect, AppCommandSection } from '../app-commands/app-command';
+import { useRegisterAppCommands } from '../app-commands/app-commands-context';
+import { FailureKind, MutationError } from '../relay/failure';
 import {
   articleFixture,
   campaignFixture,
@@ -19,7 +23,6 @@ import {
 } from '../test/api-fixtures';
 import { findDetails } from '../test/find-details';
 import { renderApp } from '../test/render-app';
-import { createSessionMutations } from '../test/session-api';
 
 const content: FixtureApiOptions = {
   worlds: [worldFixture()],
@@ -147,28 +150,6 @@ describe('CommandBar', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/statblocks/statblock-1'));
   });
 
-  it('creates a stat block in the active campaign', async () => {
-    const onMutation = vi.fn(() => ({
-      createStatblock: { statblock: statblockFixture({ id: 'statblock-9' }), errors: null },
-    }));
-    const { user, router } = await openBar({
-      path: '/campaigns/campaign-1',
-      fetchGraphQL: createFixtureApi({ ...content, onMutation }),
-    });
-
-    await user.keyboard('>new stat');
-    await option('New stat block…');
-    await user.keyboard('{Enter}');
-    expect(await screen.findByRole('dialog', { name: 'New stat block' })).toBeInTheDocument();
-    await user.keyboard('Guard{Enter}');
-
-    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/statblocks/statblock-9'));
-    expect(onMutation).toHaveBeenCalledWith(
-      'useCreateStatblockMutation',
-      expect.objectContaining({ campaignId: 'campaign-1', name: 'Guard' }),
-    );
-  });
-
   it('finds and opens an encounter without asking for ratings', async () => {
     const fetchGraphQL = createFixtureApi({ campaigns: [campaignFixture({ encounters: [encounterFixture()] })] });
     const { user, router } = await openBar({ fetchGraphQL });
@@ -181,26 +162,25 @@ describe('CommandBar', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/encounters/encounter-1'));
   });
 
-  it('creates an encounter in the active campaign', async () => {
-    const onMutation = vi.fn(() => ({
-      createEncounter: { encounter: encounterFixture({ id: 'encounter-9' }), errors: null },
-    }));
+  it.each([
+    ['>new sess', 'New session', 'sessions'],
+    ['>new art', 'New article', 'articles'],
+    ['>new npc', 'New NPC', 'npcs'],
+    ['>new enc', 'New encounter', 'encounters'],
+    ['>new stat', 'New stat block', 'statblocks'],
+  ])('opens the empty form on %s and creates nothing', async (text, title, area) => {
+    const onMutation = vi.fn();
     const { user, router } = await openBar({
       path: '/campaigns/campaign-1',
       fetchGraphQL: createFixtureApi({ ...content, onMutation }),
     });
 
-    await user.keyboard('>new enc');
-    await option('New encounter…');
+    await user.keyboard(text);
+    await option(title);
     await user.keyboard('{Enter}');
-    expect(await screen.findByRole('dialog', { name: 'New encounter' })).toBeInTheDocument();
-    await user.keyboard('Toad pond{Enter}');
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/encounters/encounter-9'));
-    expect(onMutation).toHaveBeenCalledWith('useCreateEncounterMutation', {
-      input: { campaignId: 'campaign-1', title: 'Toad pond', sceneId: null, sessionId: null },
-      locale: 'en',
-    });
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/campaigns/campaign-1/${area}/new`));
+    expect(onMutation).not.toHaveBeenCalled();
   });
 
   it('loads the content once per opening and not before', async () => {
@@ -274,25 +254,43 @@ describe('CommandBar', () => {
     expect(await screen.findByRole('button', { name: 'Suche und Befehle' })).toBeInTheDocument();
   });
 
-  it('creates an article in the active campaign and keeps the text when it fails', async () => {
+  it('asks for a text and keeps it when the command fails', async () => {
     let fails = true;
-    const onMutation = vi.fn(() => ({
-      createArticle: fails
-        ? {
-            article: null,
-            errors: [{ __typename: 'ValidationError', __isError: 'ValidationError', message: 'Name is taken' }],
-          }
-        : { article: articleFixture({ id: 'article-9', name: 'Harbour' }), errors: null },
-    }));
-    const { user, router } = await openBar({
-      path: '/campaigns/campaign-1',
-      fetchGraphQL: createFixtureApi({ ...content, onMutation }),
-    });
+    const run = vi.fn((_parameters: Readonly<Record<string, string>>) =>
+      fails
+        ? Promise.reject(new MutationError({ kind: FailureKind.Refused, message: 'Name is taken' }, 'Name is taken'))
+        : Promise.resolve(),
+    );
+    function NamingCommand() {
+      useRegisterAppCommands(
+        useMemo(
+          () => [
+            {
+              id: 'test.name',
+              title: 'Name the harbour',
+              section: AppCommandSection.Page,
+              effect: AppCommandEffect.Change,
+              icon: null,
+              parameters: {
+                type: 'object' as const,
+                properties: { name: { type: 'string' as const, title: 'Name', minLength: 1 } },
+                required: ['name'],
+              },
+              isAvailable: true,
+              run,
+            },
+          ],
+          [],
+        ),
+      );
+      return null;
+    }
+    const { user } = await openBar({ shellExtension: <NamingCommand /> });
 
-    await user.keyboard('>new art');
-    await option('New article…');
+    await user.keyboard('>name the');
+    await option('Name the harbour…');
     await user.keyboard('{Enter}');
-    expect(await screen.findByRole('dialog', { name: 'New article' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Name the harbour' })).toBeInTheDocument();
     await user.keyboard('Harbour{Enter}');
 
     expect(await screen.findByText('Name is taken')).toBeInTheDocument();
@@ -301,11 +299,8 @@ describe('CommandBar', () => {
     fails = false;
     await user.keyboard('{Enter}');
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/articles/article-9'));
-    expect(onMutation).toHaveBeenLastCalledWith(
-      'useCreateArticleMutation',
-      expect.objectContaining({ campaignId: 'campaign-1', name: 'Harbour', category: 'GENERAL' }),
-    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(run.mock.calls.map(([parameters]) => parameters)).toEqual([{ name: 'Harbour' }, { name: 'Harbour' }]);
     expect(JSON.stringify({ ...window.localStorage })).not.toContain('Harbour');
   });
 
@@ -547,6 +542,23 @@ describe('CommandBar', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/characters/character-1'));
   });
 
+  it('finds the characters of a campaign that belong to others, and an own one only once', async () => {
+    const characters = [
+      characterFixture({ name: 'Aria' }),
+      characterFixture({ id: 'character-2', name: 'Ariadne', viewerIsOwner: false }),
+    ];
+    const { user, router } = await openBar({
+      fetchGraphQL: createFixtureApi({ ...content, campaigns: [campaignFixture({ characters })] }),
+    });
+
+    await user.keyboard('@aria');
+    await option(/Ariadne/);
+    expect(screen.getAllByRole('option')).toHaveLength(2);
+    await user.click(await option(/Ariadne/));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/characters/character-2'));
+  });
+
   it('goes to the characters and starts a new one', async () => {
     const { user, router } = await openBar({ path: '/campaigns/campaign-1' });
 
@@ -685,26 +697,6 @@ describe('CommandBar', () => {
     await user.click(await option(/Session 4: The vault/));
 
     expect(router.state.location.pathname).toBe('/campaigns/campaign-1/sessions/s2');
-  });
-
-  it('creates a session on the next free date of the campaign', async () => {
-    const campaign = campaignFixture({ freeSessionDates: ['2099-01-02T19:00:00'] });
-    const { onMutation, calls } = createSessionMutations(campaign);
-    const { user, router } = await openBar({
-      path: '/campaigns/campaign-1',
-      fetchGraphQL: createFixtureApi({ campaigns: [campaign], onMutation }),
-    });
-
-    await user.keyboard('>new session');
-    await user.click(await option('New session'));
-
-    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/sessions/session-1'));
-    expect(calls).toEqual([
-      {
-        name: 'createSession',
-        input: { campaignId: 'campaign-1', title: 'Session 1', date: '2099-01-02T19:00:00' },
-      },
-    ]);
   });
 
   it('offers no agent command without an extension', async () => {

@@ -49,6 +49,7 @@ internal sealed class HandlerContext
     public HandlerContext()
     {
         MigrationRunRepository = new InMemoryMigrationRunRepository(Clock);
+        SessionMails = new InMemorySessionMailQueue(Clock);
         BookContent = new InMemoryBookContentRepository(ContentPacks);
         CurrentUser.IsAuthenticated.Returns(true);
         CurrentUser.Id.Returns(_ => SignedIn);
@@ -73,6 +74,11 @@ internal sealed class HandlerContext
                     .Select(campaign => campaign.Id),
             ]);
         Campaigns.ListByWorldAsync(WorldId.New(), CancellationToken.None).ReturnsForAnyArgs([]);
+        Campaigns.ListRuleSystemsWithDeletedAsync(CancellationToken.None).ReturnsForAnyArgs(_ =>
+        [
+            .. _campaigns.Select(campaign => new CampaignRuleSystem(
+                campaign.Id, campaign.RuleSystemId, campaign.RuleSystemMajor, campaign.IsDeleted)),
+        ]);
         KnownPeople = new KnownPeople(Campaigns, Worlds, CurrentUser);
         Invitees = new Invitees(Users, KnownPeople);
         InvitationMailer = new InvitationMailer(
@@ -109,6 +115,13 @@ internal sealed class HandlerContext
 
     public InMemoryArticleRepository Articles { get; } = new();
 
+    public IUserPreferencesRepository Preferences { get; } = Substitute.For<IUserPreferencesRepository>();
+
+    // One per use case, as in a request.
+    public ReaderLanguage Readers => new(Preferences, CurrentUser);
+
+    public ArticleResponses ArticleResponses => new(Articles, Scopes, Policy, Readers);
+
     public InMemoryCharacterRepository Characters { get; } = new();
 
     public InMemoryStatblockRepository Statblocks { get; } = new();
@@ -120,6 +133,8 @@ internal sealed class HandlerContext
     public InMemoryContentPackRepository ContentPacks { get; } = new();
 
     public InMemoryBookContentRepository BookContent { get; }
+
+    public MailSender MailSender { get; } = new("Lorewyrm", "noreply@lorewyrm.example");
 
     public PublicAddress Address { get; } = new("https://lorewyrm.example");
 
@@ -161,6 +176,17 @@ internal sealed class HandlerContext
 
     public IImageStore Images { get; } = Substitute.For<IImageStore>();
 
+    public InMemoryEntryReplacementRepository EntryReplacements => Compendium.Replacements;
+
+    public InMemoryCleanupJournal CleanupJournal { get; } = new();
+
+    public CompendiumUsage CompendiumUsage => CompendiumUsageOf(ReferencingDocuments);
+
+    public CompendiumUsage CompendiumUsageOf(IEnumerable<IReferencingDocuments> documents) =>
+        new(
+            Compendium, BookContent, ContentPacks, RulePlugins, CompendiumEntryLookup,
+            new EntryReferenceScanner(documents, MigrationRunRepository), SourceAccess);
+
     public MutableClock Clock { get; } = new(WorldFactory.CreatedAt);
 
     public IAuthorizationPolicy Policy { get; }
@@ -172,6 +198,11 @@ internal sealed class HandlerContext
     public WorldDrafts Drafts { get; }
 
     public ArticleScopes Scopes { get; }
+
+    public ArticleDetails ArticleDetails => ArticleDetailsWith(Substitute.For<IRuleEngine>());
+
+    public ArticleDetails ArticleDetailsWith(IRuleEngine engine) =>
+        new(Articles, Scopes, NpcReferencesWith(engine), Policy);
 
     public NpcReferences NpcReferences => NpcReferencesWith(Substitute.For<IRuleEngine>());
 
@@ -189,15 +220,29 @@ internal sealed class HandlerContext
     public NpcFightMaximums NpcFightMaximumsWith(ISessionRepository sessions, IRuleEngine engine) =>
         new(sessions, SessionEditor(sessions), ContenderLoader(engine), Policy, NullLogger<NpcFightMaximums>.Instance);
 
-    public SessionResponses SessionResponses => new(Users, Articles, Worlds, OpponentNames, CurrentUser, Policy);
+    public SessionResponses SessionResponses => new(Users, Articles, Worlds, OpponentNames, Readers, CurrentUser, Policy);
+
+    public InMemoryNotificationRepository Notifications { get; } = new();
+
+    public InMemorySessionMailQueue SessionMails { get; }
+
+    public RecordingLogger<SessionNotifier> NotifierLog { get; } = new();
+
+    public SessionNotifier SessionNotifier =>
+        new(
+            Notifications,
+            SessionMails,
+            new SessionMailOptions(SessionMailOptions.DefaultQuietPeriod),
+            CurrentUser,
+            Clock,
+            NotifierLog);
 
     public SessionEditor SessionEditor(ISessionRepository sessions) =>
         new(
             sessions,
             new SessionAccess(Campaigns),
             SessionResponses,
-            new SessionNotifier(
-                new InMemoryNotificationRepository(), CurrentUser, Clock, NullLogger<SessionNotifier>.Instance),
+            SessionNotifier,
             new PlayedScenes(Articles, sessions),
             CurrentUser,
             Clock);
@@ -215,7 +260,7 @@ internal sealed class HandlerContext
 
     public CompendiumEntryLookup CompendiumEntryLookup => new(Compendium, EntryReplacementCatalog);
 
-    public OpponentNames OpponentNames => new(CompendiumEntryLookup, SourceAccess);
+    public OpponentNames OpponentNames => new(CompendiumEntryLookup, SourceAccess, Articles, Readers);
 
     public UsableEntries UsableEntries => new(CompendiumEntryLookup, SourceAccess);
 
@@ -227,7 +272,8 @@ internal sealed class HandlerContext
 
     public CharacterResponses CharacterResponses { get; }
 
-    public CharacterOptions CharacterOptions => new(CompendiumEntryLookup, EntryReplacementCatalog, EngineSourceAccess, CharacterAccess, Policy);
+    public CharacterOptions CharacterOptions =>
+        new(CompendiumEntryLookup, EntryReplacementCatalog, EngineSourceAccess, CharacterAccess, Compendium, Policy);
 
     public CharacterRuleEngine CharacterRuleEngine(IRuleEngine engine) => new(engine, CompendiumEntryLookup, EngineSourceAccess);
 

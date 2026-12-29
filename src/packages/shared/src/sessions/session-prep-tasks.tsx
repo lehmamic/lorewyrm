@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Plus, Trash2 } from 'lucide-react';
-import { type FormEvent, useCallback, useMemo, useState } from 'react';
+import { type KeyboardEvent, useCallback, useMemo, useState } from 'react';
 import { fetchQuery, graphql, useFragment, useRelayEnvironment } from 'react-relay';
 
 import { Button, Checkbox, ControlSize, Heading, HeadingSize, IconButton, Input } from '@lorewyrm/design-system';
@@ -10,12 +10,12 @@ import { useUndoToast } from '../feedback/use-undo-toast';
 import { useQueuedValue } from '../relay/use-queued-value';
 import type { sessionPrepTasks_session$key } from './__generated__/sessionPrepTasks_session.graphql';
 import type { sessionPrepTasksQuery } from './__generated__/sessionPrepTasksQuery.graphql';
-import { PlanForm, PlanHint, PlanList, PlanRow, PlanRowText, PlanSection } from './session-plan.styled';
+import { PlanAdd, PlanHint, PlanList, PlanRow, PlanRowText, PlanSection } from './session-plan.styled';
 import { useChangeSessionPrepTasksMutation } from './use-change-session-prep-tasks-mutation';
 
 const maxTextLength = 300;
 
-type PrepTask = { id: string | null; text: string; isDone: boolean };
+export type PrepTask = { id: string | null; text: string; isDone: boolean };
 
 type SavedPlan = { readonly prepTasks: readonly { taskId: string; text: string; isDone: boolean }[] };
 
@@ -39,8 +39,6 @@ const prepTasksOf = (plan: SavedPlan | null | undefined): readonly PrepTask[] =>
   plan?.prepTasks.map(({ taskId, text, isDone }) => ({ id: taskId, text, isDone })) ?? [];
 
 export function SessionPrepTasks({ session: sessionRef }: { session: sessionPrepTasks_session$key }) {
-  const { t } = useLingui();
-  const showUndo = useUndoToast();
   const environment = useRelayEnvironment();
   const { execute } = useChangeSessionPrepTasksMutation();
   const [text, setText] = useState('');
@@ -69,13 +67,39 @@ export function SessionPrepTasks({ session: sessionRef }: { session: sessionPrep
   );
   const { value: tasks, change } = useQueuedValue(saved, save, load);
 
-  const add = (event: FormEvent) => {
-    event.preventDefault();
-    const trimmed = text.trim();
+  return <PrepTasksFields tasks={tasks} change={change} text={text} onTextChange={setText} />;
+}
 
-    if (trimmed) {
-      change((current) => [...current, { id: null, text: trimmed, isDone: false }]);
-      setText('');
+type PrepTasksFieldsProps = {
+  tasks: readonly PrepTask[];
+  change: (update: (current: readonly PrepTask[]) => readonly PrepTask[]) => void;
+  text: string;
+  onTextChange: (text: string) => void;
+};
+
+export function withPendingTask(tasks: readonly PrepTask[], text: string): readonly PrepTask[] {
+  const trimmed = text.trim();
+
+  return trimmed ? [...tasks, { id: null, text: trimmed, isDone: false }] : tasks;
+}
+
+export function PrepTasksFields({ tasks, change, text, onTextChange }: PrepTasksFieldsProps) {
+  const { t } = useLingui();
+  const showUndo = useUndoToast();
+
+  const add = () => {
+    if (!text.trim()) {
+      return;
+    }
+    change((current) => withPendingTask(current, text));
+    onTextChange('');
+  };
+
+  // Not a form of its own, because the form of a new session holds these fields
+  const addOnEnter = (event: KeyboardEvent) => {
+    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      add();
     }
   };
 
@@ -123,18 +147,19 @@ export function SessionPrepTasks({ session: sessionRef }: { session: sessionPrep
           ))}
         </PlanList>
       )}
-      <PlanForm onSubmit={add}>
+      <PlanAdd>
         <Input
           aria-label={t`New task`}
           placeholder={t`Print the maps`}
           maxLength={maxTextLength}
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => onTextChange(event.target.value)}
+          onKeyDown={addOnEnter}
         />
-        <Button type="submit" iconStart={<Plus aria-hidden />} disabled={!text.trim()}>
+        <Button iconStart={<Plus aria-hidden />} disabled={!text.trim()} onClick={add}>
           {t`Add task`}
         </Button>
-      </PlanForm>
+      </PlanAdd>
     </PlanSection>
   );
 }

@@ -6,6 +6,7 @@ import type { DerivedStats } from '@lorewyrm/plugin-api';
 import { CharacterSheet, type CharacterSheetProps } from '../character-sheet/character-sheet';
 import { SheetPlayProvider } from '../character-sheet/sheet-play';
 import { useLocale } from '../i18n/locale-provider';
+import { CanRollProvider } from '../rolls/can-roll-context';
 import type { LoadedRules } from '../rule-engine/rules-boundary';
 import type { characterPlaySheet_character$key } from './__generated__/characterPlaySheet_character.graphql';
 import { AdditionsProvider } from './additions-context';
@@ -111,13 +112,13 @@ export function CharacterPlaySheet({
     `,
     characterRef,
   );
-  const { id, state, calculation, isCalculationOutdated: isOutdated } = character;
+  const { id, state, calculation, viewerCanEdit, isCalculationOutdated: isOutdated } = character;
   const choiceSaving = useServerChoiceSaving(id);
   const locked = useLockedOptions(id, character.currentCampaign?.campaignId ?? null);
   const isFrozen = locked.length > 0 || Boolean(character.migrationHold);
   const { values, play, enqueue } = useCharacterPlay(id, character.play, isFrozen);
   const draft = useCharacterState(state, values, character.additions);
-  const stored = useStoredCalculation(calculation, isFrozen);
+  const stored = useStoredCalculation(calculation, isFrozen || (!viewerCanEdit && isOutdated));
 
   const hasGroups = useMemo(
     () => Boolean(calculation?.stats && (JSON.parse(calculation.stats) as DerivedStats).groups?.length),
@@ -143,7 +144,7 @@ export function CharacterPlaySheet({
   return (
     draft && (
       <>
-        <LockedOptionsAlert options={locked} onReplace={onReplace} isProcessing={isProcessing} />
+        {viewerCanEdit && <LockedOptionsAlert options={locked} onReplace={onReplace} isProcessing={isProcessing} />}
         <SheetPlayProvider value={isPlayable ? play : null}>
           <AdditionsProvider value={character.additions}>
             <ChoiceChanges
@@ -164,34 +165,36 @@ export function CharacterPlaySheet({
                 state={state}
                 character={draft}
                 aliases={character.aliases}
-                viewerCanEdit={character.viewerCanEdit}
+                viewerCanEdit={viewerCanEdit}
                 blockedReason={blockedReason}
                 enqueue={enqueue}
                 onShowSection={onShowSection}
                 onOffersAliases={onOffersAliases}
               >
-                <CharacterSheet
-                  pack={pack}
-                  pluginId={pluginId}
-                  character={draft}
-                  stored={stored}
-                  headingLevel={headingLevel}
-                  activeTab={activeTab}
-                  onTabChange={onTabChange}
-                  actionFilter={actionFilter}
-                  onActionFilterChange={onActionFilterChange}
-                  featureFilter={featureFilter}
-                  onFeatureFilterChange={onFeatureFilterChange}
-                  entryFilter={entryFilter}
-                  onEntryFilterChange={onEntryFilterChange}
-                  sectionFilter={sectionFilter}
-                  onSectionFilterChange={onSectionFilterChange}
-                  itemSearch={itemSearch}
-                  onItemSearchChange={onItemSearchChange}
-                  itemFilter={itemFilter}
-                  onItemFilterChange={onItemFilterChange}
-                  onShowSection={onShowSection}
-                />
+                <CanRollProvider value={viewerCanEdit}>
+                  <CharacterSheet
+                    pack={pack}
+                    pluginId={pluginId}
+                    character={draft}
+                    stored={stored}
+                    headingLevel={headingLevel}
+                    activeTab={activeTab}
+                    onTabChange={onTabChange}
+                    actionFilter={actionFilter}
+                    onActionFilterChange={onActionFilterChange}
+                    featureFilter={featureFilter}
+                    onFeatureFilterChange={onFeatureFilterChange}
+                    entryFilter={entryFilter}
+                    onEntryFilterChange={onEntryFilterChange}
+                    sectionFilter={sectionFilter}
+                    onSectionFilterChange={onSectionFilterChange}
+                    itemSearch={itemSearch}
+                    onItemSearchChange={onItemSearchChange}
+                    itemFilter={itemFilter}
+                    onItemFilterChange={onItemFilterChange}
+                    onShowSection={onShowSection}
+                  />
+                </CanRollProvider>
               </DetailChanges>
             </ChoiceChanges>
           </AdditionsProvider>

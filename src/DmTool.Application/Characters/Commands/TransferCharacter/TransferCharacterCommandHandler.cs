@@ -19,7 +19,7 @@ public sealed class TransferCharacterCommandHandler(
 {
     public async ValueTask<CharacterResponse> Handle(TransferCharacterCommand command, CancellationToken cancellationToken)
     {
-        var (character, _) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
+        var (character, _) = await loader.LoadForEditAsync(command.CharacterId, policy, cancellationToken);
 
         var target = await campaigns.LoadLiveAsync(command.CampaignId, cancellationToken);
         policy.EnsureCan(

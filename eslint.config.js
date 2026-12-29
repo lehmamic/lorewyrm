@@ -20,6 +20,12 @@ const restrictedDateProperties = [
   { object: 'window', property: 'Date', message: dateMessage },
 ];
 
+const restrictedServiceWorker = {
+  property: 'serviceWorker',
+  message:
+    'Only the web app has a service worker, the Studio gets none. It belongs in src/web/service-worker/ and src/web/src/service-worker/.',
+};
+
 const restrictedSearchParams = {
   name: 'react-router',
   importNames: ['useSearchParams'],
@@ -119,6 +125,7 @@ export default defineConfig(
         project: [
           'tsconfig.json',
           'src/web/tsconfig.json',
+          'src/web/service-worker/tsconfig.json',
           'src/studio/tsconfig.node.json',
           'src/studio/tsconfig.web.json',
           'src/packages/browser-sign-in/tsconfig.json',
@@ -176,9 +183,14 @@ export default defineConfig(
     ignores: ['**/scripts/**', '**/*.config.ts'],
     rules: {
       'no-restricted-globals': ['error', restrictedDate],
-      'no-restricted-properties': ['error', ...restrictedDateProperties],
+      'no-restricted-properties': ['error', ...restrictedDateProperties, restrictedServiceWorker],
       '@typescript-eslint/no-restricted-types': ['error', { types: { Date: { message: dateMessage } } }],
     },
+  },
+  // A later no-restricted-properties replaces an earlier one, so this block repeats the dates.
+  {
+    files: ['src/web/service-worker/**/*.ts', 'src/web/src/service-worker/**/*.ts'],
+    rules: { 'no-restricted-properties': ['error', ...restrictedDateProperties] },
   },
   {
     files: ['src/packages/{shared,design-system}/src/**/*.{ts,tsx}'],
@@ -198,6 +210,7 @@ export default defineConfig(
       'no-restricted-properties': [
         'error',
         ...restrictedDateProperties,
+        restrictedServiceWorker,
         { object: 'Math', property: 'random', message: 'Use host.dice or host.random.' },
       ],
     },

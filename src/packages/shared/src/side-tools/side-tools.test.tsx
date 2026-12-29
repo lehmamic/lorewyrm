@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { viewport } from '@lorewyrm/design-system';
@@ -18,8 +19,9 @@ import {
 } from '../test/compendium-fixtures';
 import { findDetails, queryDetails } from '../test/find-details';
 import { renderApp } from '../test/render-app';
-import { sideToolStorageKey, sideToolWidthStorageKey } from './panel-storage';
+import { sideToolStorageKey, sideToolWidth } from './panel-storage';
 import type { SideTool } from './side-tool';
+import { isInSideTool, keepsEscape, takesFocus } from './side-tool-elements';
 
 const campaign = '/campaigns/campaign-1';
 const emberParams = `tool=details&entry=${encodeURIComponent(`compendium:${emberDart.id}`)}`;
@@ -141,8 +143,9 @@ describe('tool panel', () => {
     expect(params().has('entry')).toBe(false);
   });
 
-  it('ignores an unknown tool in the URL and keeps the other parameters', async () => {
-    const { user, params } = open('/campaigns?q=tide&tool=dragons');
+  it.each(['dragons', 'agent'])('ignores the unknown tool %s in the URL and keeps the rest', async (tool) => {
+    const { user, params } = open(`/campaigns?q=tide&tool=${tool}`);
+    await screen.findByRole('heading', { level: 1 });
     await rail();
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
 
@@ -153,7 +156,7 @@ describe('tool panel', () => {
 
   it('remembers the open tool and the width', async () => {
     window.localStorage.setItem(sideToolStorageKey, 'compendium');
-    window.localStorage.setItem(sideToolWidthStorageKey, '512');
+    window.localStorage.setItem(sideToolWidth.storageKey, '512');
     const { params } = open();
 
     await findCompendium();
@@ -162,7 +165,7 @@ describe('tool panel', () => {
     expect(handle).toHaveAttribute('aria-valuenow', '512');
 
     fireEvent.keyDown(handle, { key: 'ArrowLeft' });
-    expect(Number(window.localStorage.getItem(sideToolWidthStorageKey))).toBeGreaterThan(512);
+    expect(Number(window.localStorage.getItem(sideToolWidth.storageKey))).toBeGreaterThan(512);
   });
 
   it('shows a tool from the registry only where it is available', async () => {
@@ -211,6 +214,133 @@ describe('tool panel', () => {
     await user.click(within(sheet).getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await waitFor(() => expect(screen.getByRole('button', { name: 'Tools' })).toHaveFocus());
+  });
+});
+
+function Workbench() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <>
+      <button type="button" onClick={() => setCount(count + 1)}>
+        Count {count}
+      </button>
+      <div {...keepsEscape}>
+        <button type="button">Program</button>
+      </div>
+      <input aria-label="Prompt" {...takesFocus} />
+    </>
+  );
+}
+
+const workbench: SideTool = {
+  id: 'workbench',
+  icon: <svg aria-hidden />,
+  title: msg`Workbench`,
+  Content: Workbench,
+  width: { storageKey: 'workbench-width', min: 340, initial: 660, max: 900 },
+};
+const withWorkbench = { sideTools: [workbench] };
+const findWorkbench = () => screen.findByRole('complementary', { name: 'Tool: Workbench' });
+const widthHandle = () => screen.getByRole('separator', { name: 'Width of the tool panel' });
+
+describe('tool of a host app', () => {
+  it('has its own width that leaves the width of the others alone', async () => {
+    const { user } = open(campaign, withWorkbench);
+    await user.click(await railButton('Workbench'));
+    await findWorkbench();
+    expect(widthHandle()).toHaveAttribute('aria-valuenow', '660');
+    fireEvent.keyDown(widthHandle(), { key: 'ArrowLeft' });
+
+    await user.click(await railButton('Compendium'));
+    await findCompendium();
+    expect(widthHandle()).toHaveAttribute('aria-valuenow', '400');
+    fireEvent.keyDown(widthHandle(), { key: 'ArrowRight' });
+    await user.click(await railButton('Workbench'));
+
+    expect(widthHandle()).toHaveAttribute('aria-valuenow', '684');
+    expect(window.localStorage.getItem('workbench-width')).toBe('684');
+    expect(window.localStorage.getItem(sideToolWidth.storageKey)).toBe('376');
+  });
+
+  it.each([
+    ['docked', [], 'complementary'],
+    ['as a sheet', [viewport.belowLaptop, viewport.phone], 'dialog'],
+  ])('stays open on Escape only where an element keeps it, %s', async (_, queries, role) => {
+    useScreen(...queries);
+    const { user } = open(`${campaign}?tool=workbench`, withWorkbench);
+    const panel = within(await screen.findByRole(role));
+
+    act(() => panel.getByRole('button', { name: 'Program' }).focus());
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole(role)).toBeInTheDocument();
+
+    act(() => panel.getByRole('button', { name: 'Count 0' }).focus());
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole(role)).not.toBeInTheDocument());
+  });
+
+  it.each([
+    ['docked', []],
+    ['as a sheet', [viewport.belowLaptop, viewport.phone]],
+  ])('gives the focus to the element that takes it, %s', async (_, queries) => {
+    useScreen(...queries);
+    const { user } = open(campaign, withWorkbench);
+    await screen.findByRole('link', { name: 'the dart' });
+    const isSheet = queries.length > 0;
+    const switchTo = async (name: string) =>
+      user.click(isSheet ? within(screen.getByRole('dialog')).getByRole('button', { name }) : await railButton(name));
+
+    if (isSheet) {
+      await user.click(screen.getByRole('button', { name: 'Tools' }));
+      await screen.findByRole('dialog');
+    }
+    await switchTo('Workbench');
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Prompt' })).toHaveFocus());
+
+    await switchTo('Details');
+    await waitFor(() => expect(document.querySelector('[data-side-tools]')).toHaveFocus());
+    await switchTo('Workbench');
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Prompt' })).toHaveFocus());
+  });
+
+  it('takes the focus when it is the tool that opens the sheet', async () => {
+    useScreen(viewport.belowLaptop, viewport.phone);
+    const { router } = open(campaign, withWorkbench);
+    await screen.findByRole('link', { name: 'the dart' });
+
+    await act(() => router.navigate(`${campaign}?tool=workbench`));
+
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Prompt' })).toHaveFocus());
+  });
+
+  it.each([
+    ['keeps', true, 'Count 1'],
+    ['drops', false, 'Count 0'],
+  ])('%s its state across campaigns when outlivesContext is %s', async (_, outlivesContext, expected) => {
+    const { user, router } = open(campaign, { sideTools: [{ ...workbench, outlivesContext }] });
+    await user.click(await railButton('Workbench'));
+    await user.click(await screen.findByRole('button', { name: 'Count 0' }));
+
+    await act(() => router.navigate('/campaigns/campaign-2'));
+    await screen.findByRole('heading', { level: 1, name: 'The Second Tide' });
+
+    expect(await screen.findByRole('button', { name: expected })).toBeInTheDocument();
+  });
+
+  it('knows which elements belong to the shown tool', async () => {
+    const { user } = open(campaign, withWorkbench);
+    await user.click(await railButton('Workbench'));
+    const prompt = await screen.findByRole('textbox', { name: 'Prompt' });
+
+    expect(isInSideTool(prompt, 'workbench')).toBe(true);
+    expect(isInSideTool(widthHandle(), 'workbench')).toBe(true);
+    expect(isInSideTool(prompt, 'compendium')).toBe(false);
+    expect(isInSideTool(await railButton('Workbench'), 'workbench')).toBe(false);
+
+    await user.click(await railButton('Compendium'));
+    await findCompendium();
+    expect(isInSideTool(widthHandle(), 'workbench')).toBe(false);
   });
 });
 

@@ -1,9 +1,8 @@
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
-import { Bell } from 'lucide-react';
-import { type ComponentProps, useCallback, useEffect, useState } from 'react';
-import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
-import { useNavigate } from 'react-router';
+import { Bell, Settings } from 'lucide-react';
+import { type ComponentProps, useMemo, useRef } from 'react';
+import { Link, useMatch, useNavigate } from 'react-router';
 
 import {
   Button,
@@ -16,52 +15,27 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-  StatusDot,
-  Tone,
-  VisuallyHidden,
+  Tooltip,
 } from '@lorewyrm/design-system';
 
-import { useErrorToast } from '../feedback/use-error-toast';
-import { useDateFormat } from '../i18n/format-date';
-import { QueryBoundary } from '../relay/query-boundary';
-import { parseInstant } from '../relay/scalars';
-import { useRevisitedQuery } from '../relay/use-revisited-query';
-import { campaignSessionsPath } from '../routing/app-path';
-import type { notificationBellQuery } from './__generated__/notificationBellQuery.graphql';
 import {
-  NotificationButton,
+  type AppCommand,
+  AppCommandEffect,
+  AppCommandSection,
+  noParameters,
+  useRegisterAppCommands,
+} from '../app-commands';
+import { SettingsSectionId } from '../pages/settings/settings-section-id';
+import { QueryBoundary } from '../relay/query-boundary';
+import { campaignSessionsPath, sessionPattern, settingsPath } from '../routing/app-path';
+import {
+  NotificationActions,
   NotificationHeader,
   NotificationHint,
-  NotificationItems,
-  NotificationMeta,
   NotificationPanel,
-  NotificationText,
 } from './notification-bell.styled';
-import { useMarkNotificationsReadMutation } from './use-mark-notifications-read-mutation';
-import { useNotificationText } from './use-notification-text';
-
-export const notificationRefreshInterval = 60_000;
-
-const notificationsQuery = graphql`
-  query notificationBellQuery {
-    myNotifications {
-      id
-      kind
-      actorName
-      date
-      createdAt
-      isRead
-      campaign {
-        campaignId
-        name
-      }
-      session {
-        sessionId
-        title
-      }
-    }
-  }
-`;
+import { NotificationList } from './notification-list';
+import { type CenterNotification, useNotificationCenter } from './use-notification-center';
 
 type BellButtonProps = Omit<ComponentProps<typeof IconButton>, 'label' | 'icon'> & { unread?: number };
 
@@ -77,105 +51,105 @@ function BellButton({ unread = 0, ...props }: BellButtonProps) {
   );
 }
 
-function useRefreshedNotifications() {
-  const environment = useRelayEnvironment();
-  const refresh = useCallback(
-    () => fetchQuery<notificationBellQuery>(environment, notificationsQuery, {}).subscribe({ error: () => undefined }),
-    [environment],
-  );
-
-  useEffect(() => {
-    const refreshWhenVisible = () => {
-      if (document.visibilityState === 'visible') {
-        refresh();
-      }
-    };
-    const timer = window.setInterval(refreshWhenVisible, notificationRefreshInterval);
-    document.addEventListener('visibilitychange', refreshWhenVisible);
-
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', refreshWhenVisible);
-    };
-  }, [refresh]);
-
-  const { myNotifications } = useRevisitedQuery<notificationBellQuery>(notificationsQuery, {});
-
-  return { notifications: myNotifications, refresh };
+function useOpenSessionId(): string | null {
+  const sessionId = useMatch(sessionPattern)?.params.sessionId;
+  return sessionId && sessionId !== 'new' ? sessionId : null;
 }
 
 function LoadedBell() {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const showError = useErrorToast();
-  const { formatInstant } = useDateFormat();
-  const textOf = useNotificationText();
-  const { notifications, refresh } = useRefreshedNotifications();
-  const { execute, isProcessing } = useMarkNotificationsReadMutation();
-  const [isOpen, setIsOpen] = useState(false);
-  const unread = notifications.filter((notification) => !notification.isRead).length;
+  const { isOpen, setOpen, unreadCount, notifications, hasMore, isNew, isLoadingMore, showMore, remove, removeAll } =
+    useNotificationCenter(useOpenSessionId());
+  const content = useRef<HTMLDivElement>(null);
+  const settingsLabel = t`Notification settings`;
 
-  const markRead = (ids: string[] | null) => {
-    execute({ input: { ids } }).catch(showError);
-  };
+  const commands = useMemo(
+    (): AppCommand[] => [
+      {
+        id: 'notifications.show',
+        title: t`Show notifications`,
+        section: AppCommandSection.App,
+        effect: AppCommandEffect.Change,
+        icon: <Bell aria-hidden />,
+        parameters: noParameters,
+        isAvailable: true,
+        run: () => setOpen(true),
+      },
+    ],
+    [setOpen, t],
+  );
+  useRegisterAppCommands(commands);
 
-  const open = (notification: (typeof notifications)[number]) => {
-    if (!notification.isRead) {
-      markRead([notification.id]);
-    }
-    setIsOpen(false);
-    void navigate(campaignSessionsPath(notification.campaign.campaignId, notification.session.sessionId));
+  const focusContent = () => content.current?.focus();
+
+  const open = ({ campaign, session }: CenterNotification) => {
+    setOpen(false);
+    void navigate(campaignSessionsPath(campaign.campaignId, session.isDeleted ? undefined : session.sessionId));
   };
 
   return (
-    <Popover
-      open={isOpen}
-      onOpenChange={(next) => {
-        setIsOpen(next);
-        if (next) {
-          refresh();
-        }
-      }}
-    >
+    <Popover open={isOpen} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <BellButton unread={unread} />
+        <BellButton unread={unreadCount} />
       </PopoverTrigger>
-      <PopoverContent align="end" aria-labelledby="notifications-heading">
+      <PopoverContent
+        ref={content}
+        align="end"
+        aria-labelledby="notifications-heading"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          focusContent();
+        }}
+      >
         <NotificationPanel>
           <NotificationHeader>
             <Heading level={2} size={HeadingSize.Small} id="notifications-heading">
               {t`Notifications`}
             </Heading>
-            {unread > 0 && (
-              <Button
-                variant={ButtonVariant.Ghost}
-                size={ControlSize.Small}
-                disabled={isProcessing}
-                onClick={() => markRead(null)}
-              >
-                {t`Mark all as read`}
-              </Button>
-            )}
+            <NotificationActions>
+              {notifications.length > 0 && (
+                <Button
+                  variant={ButtonVariant.Ghost}
+                  size={ControlSize.Small}
+                  onClick={() => {
+                    focusContent();
+                    removeAll();
+                  }}
+                >
+                  {t`Delete all`}
+                </Button>
+              )}
+              <Tooltip content={settingsLabel}>
+                <Button asChild variant={ButtonVariant.Ghost} size={ControlSize.Small}>
+                  <Link
+                    to={settingsPath(SettingsSectionId.Notifications)}
+                    aria-label={settingsLabel}
+                    onClick={() => setOpen(false)}
+                  >
+                    <Settings aria-hidden />
+                  </Link>
+                </Button>
+              </Tooltip>
+            </NotificationActions>
           </NotificationHeader>
           {notifications.length === 0 ? (
-            <NotificationHint>{t`Date polls and fixed dates show up here.`}</NotificationHint>
+            <NotificationHint>
+              {t`You have no notifications. Date polls and the dates of your sessions show up here.`}
+            </NotificationHint>
           ) : (
-            <NotificationItems>
-              {notifications.map((notification) => (
-                <li key={notification.id}>
-                  <NotificationButton type="button" onClick={() => open(notification)}>
-                    <StatusDot tone={notification.isRead ? Tone.Neutral : Tone.Accent} />
-                    <NotificationText $isRead={notification.isRead}>
-                      {textOf(notification)}
-                      {!notification.isRead && <VisuallyHidden> ({t`unread`})</VisuallyHidden>}
-                      <NotificationMeta>
-                        {notification.campaign.name} · {formatInstant(parseInstant(notification.createdAt))}
-                      </NotificationMeta>
-                    </NotificationText>
-                  </NotificationButton>
-                </li>
-              ))}
-            </NotificationItems>
+            <NotificationList
+              notifications={notifications}
+              isNew={isNew}
+              onOpen={open}
+              onRemove={remove}
+              onEmptied={focusContent}
+            />
+          )}
+          {hasMore && notifications.length > 0 && (
+            <Button variant={ButtonVariant.Ghost} size={ControlSize.Small} isLoading={isLoadingMore} onClick={showMore}>
+              {t`Show more`}
+            </Button>
           )}
         </NotificationPanel>
       </PopoverContent>

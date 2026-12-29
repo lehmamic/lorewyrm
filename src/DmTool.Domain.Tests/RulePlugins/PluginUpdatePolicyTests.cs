@@ -40,6 +40,17 @@ public sealed class PluginUpdatePolicyTests
         Assert.Equal(expected, resolved?.Manifest.Version.Value);
     }
 
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(3, 3)]
+    [InlineData(4, 4)]
+    public void AnInstalledMajorAndOneAboveAllOthersStay(int pinned, int expected) =>
+        Assert.Equal(expected, Releases.PlayableMajor(Installed, pinned));
+
+    [Fact]
+    public void ADeletedMajorIsPlayedByTheHighestOne() =>
+        Assert.Equal(3, Releases.PlayableMajor([Plugin("2.0.0"), Plugin("3.0.0")], 1));
+
     [Fact]
     public void ReportsTheHighestHigherMajorAsPendingUpgrade()
     {

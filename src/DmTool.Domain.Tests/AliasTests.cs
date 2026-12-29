@@ -1,3 +1,4 @@
+using DmTool.Domain.Articles;
 using DmTool.Domain.Characters;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
@@ -15,9 +16,9 @@ public sealed class AliasTests
     {
         var article = ArticleFactory.InWorld(WorldFactory.Own(UserId.New()));
 
-        article.ChangeAliases([" The Lantern ", "", "The Lantern", "   ", "Lantern Bay"], Later);
+        article.ChangeAliases(ContentLanguage.English, [" The Lantern ", "", "The Lantern", "   ", "Lantern Bay"], Later);
 
-        Assert.Equal(["The Lantern", "Lantern Bay"], article.Aliases);
+        Assert.Equal(["The Lantern", "Lantern Bay"], article.Text().Aliases);
         Assert.Equal(Later, article.UpdatedAt);
     }
 
@@ -27,11 +28,11 @@ public sealed class AliasTests
         var article = ArticleFactory.InWorld(WorldFactory.Own(UserId.New()));
         var many = Enumerable.Range(0, Aliases.MaxCount + 1).Select(index => $"Name {index}").ToArray();
 
-        article.ChangeAliases(many[..^1], Later);
-        Assert.Equal(Aliases.MaxCount, article.Aliases.Count);
-        Assert.Throws<DomainException>(() => article.ChangeAliases(many, Later));
+        article.ChangeAliases(ContentLanguage.English, many[..^1], Later);
+        Assert.Equal(Aliases.MaxCount, article.Text().Aliases.Count);
+        Assert.Throws<DomainException>(() => article.ChangeAliases(ContentLanguage.English, many, Later));
         Assert.Throws<DomainException>(() =>
-            article.ChangeAliases([new string('a', Domain.Articles.Article.NameMaxLength + 1)], Later));
+            article.ChangeAliases(ContentLanguage.English, [new string('a', Domain.Articles.Article.NameMaxLength + 1)], Later));
     }
 
     [Fact]
@@ -40,7 +41,7 @@ public sealed class AliasTests
         var article = ArticleFactory.InWorld(WorldFactory.Own(UserId.New()));
         article.Delete(Later);
 
-        Assert.Throws<DomainException>(() => article.ChangeAliases(["Bay"], Later));
+        Assert.Throws<DomainException>(() => article.ChangeAliases(ContentLanguage.English, ["Bay"], Later));
     }
 
     [Fact]

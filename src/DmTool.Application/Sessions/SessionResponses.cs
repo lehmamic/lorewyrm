@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
 using DmTool.Application.Encounters;
 using DmTool.Domain.Articles;
@@ -16,6 +17,7 @@ public sealed class SessionResponses(
     IArticleRepository articles,
     IWorldRepository worlds,
     OpponentNames opponentNames,
+    ReaderLanguage readers,
     ICurrentUser currentUser,
     IAuthorizationPolicy policy)
 {
@@ -70,13 +72,16 @@ public sealed class SessionResponses(
         var names = await opponentNames.LoadAsync(
             sessions.Zip(runs).SelectMany(pair => (pair.Second?.Fights ?? [])
                 .SelectMany(fight => fight.Fighters.Concat(fight.Removed))
-                .Select(fighter => new StoredOpponent(campaignsById[pair.First.CampaignId], fighter.Source?.EntryId))),
+                .Select(fighter => new StoredOpponent(
+                    campaignsById[pair.First.CampaignId], fighter.Source?.EntryId, fighter.Source?.NpcId))),
             cancellationToken);
+
+        var reader = await readers.GetAsync(cancellationToken);
 
         return
         [
             .. sessions.Select((session, index) => Create(
-                session, campaignsById[session.CampaignId], plans[index], runs[index], playersById, articlesById, worldsById, names)),
+                session, campaignsById[session.CampaignId], plans[index], runs[index], playersById, articlesById, worldsById, names, reader)),
         ];
     }
 
@@ -91,7 +96,8 @@ public sealed class SessionResponses(
         Dictionary<UserId, User> playersById,
         Dictionary<ArticleId, Article> articlesById,
         Dictionary<WorldId, World> worldsById,
-        ShownOpponentNames names)
+        ShownOpponentNames names,
+        ContentLanguage reader)
     {
         var voters = campaign.Members.Players
             .Select(player => new SessionVoterResponse(
@@ -119,12 +125,16 @@ public sealed class SessionResponses(
             voters,
             viewerCanEdit: policy.Can(campaign.Members, CampaignPermission.EditContent),
             viewerCanVote: policy.RoleIn(campaign.Members) == CampaignRole.Player,
-            plan is null ? null : ToResponse(plan, campaign, articlesById, worldsById),
-            run is null ? null : ToResponse(run, campaign, articlesById, names));
+            plan is null ? null : ToResponse(plan, campaign, articlesById, worldsById, reader),
+            run is null ? null : ToResponse(run, campaign, articlesById, names, reader));
     }
 
     private static SessionRunResponse ToResponse(
-        SessionRun run, Campaign campaign, Dictionary<ArticleId, Article> articlesById, ShownOpponentNames names)
+        SessionRun run,
+        Campaign campaign,
+        Dictionary<ArticleId, Article> articlesById,
+        ShownOpponentNames names,
+        ContentLanguage reader)
     {
         return new SessionRunResponse(
             [.. run.Path.Select(Step)],
@@ -135,7 +145,7 @@ public sealed class SessionResponses(
 
         SessionNpcResponse? Npc(SessionNpc added) =>
             articlesById.GetValueOrDefault(added.NpcId) is { } npc && npc.IsNpcOf(campaign.Id)
-                ? new SessionNpcResponse(added.SceneId.Value, npc.Id.Value, npc.Name)
+                ? new SessionNpcResponse(added.SceneId.Value, npc.Id.Value, npc.TextFor(reader).Name)
                 : null;
 
         SessionFightResponse Fight(SessionFight fight) =>
@@ -144,7 +154,7 @@ public sealed class SessionResponses(
         IReadOnlyList<FighterResponse> Fighters(SessionFight fight, IReadOnlyList<Fighter> fighters) =>
         [
             .. fighters.Select(fighter => (fight.IsEnded ? fighter : Live(fighter))
-                .ToResponse(names.Of(campaign.Id, fighter.Source?.EntryId, fighter.Name))),
+                .ToResponse(names.Of(campaign.Id, fighter.Source?.EntryId, fighter.Source?.NpcId, fighter.Name))),
         ];
 
         Fighter Live(Fighter fighter) =>
@@ -161,7 +171,7 @@ public sealed class SessionResponses(
             return new SessionPathStepResponse(
                 step.Id.Value,
                 step.SceneId?.Value,
-                scene?.Name,
+                scene?.TextFor(reader).Name,
                 scene?.IsSceneOf(campaign.Id) ?? false,
                 step.Note,
                 step.At);
@@ -172,7 +182,8 @@ public sealed class SessionResponses(
         SessionPlan plan,
         Campaign campaign,
         Dictionary<ArticleId, Article> scenesById,
-        Dictionary<WorldId, World> worldsById)
+        Dictionary<WorldId, World> worldsById,
+        ContentLanguage reader)
     {
         return new SessionPlanResponse(
             plan.StartSceneId is { } start ? Scene(start) : null,
@@ -184,7 +195,7 @@ public sealed class SessionResponses(
 
         SessionReferenceResponse? Scene(ArticleId id) =>
             scenesById.GetValueOrDefault(id) is { } article && article.IsSceneOf(campaign.Id)
-                ? new SessionReferenceResponse(article.Id.Value, article.Name)
+                ? new SessionReferenceResponse(article.Id.Value, article.TextFor(reader).Name)
                 : null;
     }
 }

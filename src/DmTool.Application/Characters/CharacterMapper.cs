@@ -21,6 +21,7 @@ internal static partial class CharacterMapper
     [MapperIgnoreSource(nameof(Character.CampaignId))]
     [MapperIgnoreSource(nameof(Character.CreatedForCampaignId))]
     [MapperIgnoreSource(nameof(Character.CanChangeOwner))]
+    [MapperIgnoreSource(nameof(Character.IsShownToTheParty))]
     [MapperIgnoreSource(nameof(Character.CompanionArticleId))]
     [MapperIgnoreSource(nameof(Character.Assignments))]
     [MapperIgnoreSource(nameof(Character.Origin))]

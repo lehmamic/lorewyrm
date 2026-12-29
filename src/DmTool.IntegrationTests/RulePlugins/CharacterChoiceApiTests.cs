@@ -36,11 +36,11 @@ public sealed class CharacterChoiceApiTests(SharedApi factory) : IAsyncLifetime
 
         Assert.Null(await ChangeAsync(player, id, Drills, Entries(Saw, Sling)));
         Assert.Null(await ChangeAsync(gameMaster, id, Watchword, Options("keen")));
-        foreach (var other in (HttpClient[])[otherPlayer, stranger])
+        foreach (var (other, code) in ((HttpClient, string)[])[(otherPlayer, "FORBIDDEN"), (stranger, "NOT_FOUND")])
         {
             var result = await other.GraphQLAsync(
                 Mutation, new { input = new { id, key = Watchword, selection = Options("steady") } }, allowErrors: true);
-            Assert.Equal("NOT_FOUND", result.GetProperty("errors")[0].GetProperty("extensions").GetProperty("code").GetString());
+            Assert.Equal(code, result.GetProperty("errors")[0].GetProperty("extensions").GetProperty("code").GetString());
         }
 
         var character = await ReadAsync(player, id);
@@ -135,9 +135,9 @@ public sealed class CharacterChoiceApiTests(SharedApi factory) : IAsyncLifetime
 
         Assert.Null(await ChangeAllAsync(player, id, keen));
         Assert.Null(await ChangeAllAsync(gameMaster, id, steady));
-        foreach (var other in (HttpClient[])[otherPlayer, otherGameMaster])
+        foreach (var (other, code) in ((HttpClient, string)[])[(otherPlayer, "FORBIDDEN"), (otherGameMaster, "NOT_FOUND")])
         {
-            Assert.Equal("NOT_FOUND", await ErrorCodeOfChangeAsync(other, id, keen));
+            Assert.Equal(code, await ErrorCodeOfChangeAsync(other, id, keen));
         }
 
         Assert.Null(Refusal(await MutateAsync(

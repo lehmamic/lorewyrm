@@ -48,7 +48,7 @@ public sealed class ArticleCommandTests
         var article = _context.Articles.Seed(ArticleFactory.InWorld(world));
 
         await Assert.ThrowsAsync<ResourceNotFoundException>(async () =>
-            await new GetArticleQueryHandler(_context.Articles, _context.Scopes, _context.Policy)
+            await new GetArticleQueryHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy)
                 .Handle(new GetArticleQuery(article.Id), Token));
         await Assert.ThrowsAsync<ResourceNotFoundException>(async () =>
             await Create(new CreateArticleCommand(world.Id, null, "Port Lantern", ArticleCategory.Settlement, null, null)));
@@ -63,11 +63,11 @@ public sealed class ArticleCommandTests
         var article = _context.Articles.Seed(ArticleFactory.InCampaign(campaign));
 
         await Assert.ThrowsAsync<ResourceNotFoundException>(async () =>
-            await new GetArticleQueryHandler(_context.Articles, _context.Scopes, _context.Policy)
+            await new GetArticleQueryHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy)
                 .Handle(new GetArticleQuery(article.Id), Token));
         await Assert.ThrowsAsync<ResourceNotFoundException>(async () =>
             await Create(new CreateArticleCommand(null, campaign.Id, "Twist", ArticleCategory.Plot, null, null)));
-        Assert.Empty(await new ListCampaignArticlesQueryHandler(_context.Articles, _context.Campaigns, _context.Policy)
+        Assert.Empty(await new ListCampaignArticlesQueryHandler(_context.Articles, _context.Campaigns, _context.ArticleResponses, _context.Policy)
             .Handle(new ListCampaignArticlesQuery(campaign.Id), Token));
     }
 
@@ -80,7 +80,7 @@ public sealed class ArticleCommandTests
         var article = _context.Articles.Seed(ArticleFactory.InCampaign(campaign));
 
         await Assert.ThrowsAsync<ResourceNotFoundException>(async () =>
-            await new GetArticleQueryHandler(_context.Articles, _context.Scopes, _context.Policy)
+            await new GetArticleQueryHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy)
                 .Handle(new GetArticleQuery(article.Id), Token));
     }
 
@@ -98,8 +98,45 @@ public sealed class ArticleCommandTests
         var reference = Assert.Single(updated.References);
         Assert.Equal("Port Lantern", reference.Target.Name);
         Assert.Null(reference.Target.CampaignId);
-        Assert.Single(await new ListCampaignArticlesQueryHandler(_context.Articles, _context.Campaigns, _context.Policy)
+        Assert.Single(await new ListCampaignArticlesQueryHandler(_context.Articles, _context.Campaigns, _context.ArticleResponses, _context.Policy)
             .Handle(new ListCampaignArticlesQuery(campaign.Id), Token));
+    }
+
+    [Fact]
+    public async Task ANewArticleIsStoredWithEverythingItsFormHolds()
+    {
+        var world = _context.Has(WorldFactory.Own(_context.SignedIn));
+        var campaign = _context.Has(CampaignFactory.Start(world, _context.SignedIn));
+        var town = _context.Articles.Seed(ArticleFactory.InWorld(world));
+
+        var villain = await Create(new CreateArticleCommand(
+            null, campaign.Id, "Captain Vex", ArticleCategory.Person, null, null,
+            Content: "A smuggler.",
+            Details: new ArticleDetailsData(
+                [new ArticleReferenceData(ArticleReferenceFields.Location, town.Id)],
+                Npc: new NpcDetailsData("Scarred", null, null, null, null, null),
+                Aliases: ["The Gull"],
+                Role: "Captain")));
+
+        Assert.Equal(("A smuggler.", "Captain", "Scarred"), (villain.Content, villain.Role, villain.Npc!.Appearance));
+        Assert.Equal(["The Gull"], villain.Aliases);
+        Assert.Equal("Port Lantern", Assert.Single(villain.References).Target.Name);
+    }
+
+    [Fact]
+    public async Task ANewArticleWithAnUnusableDetailIsNotStored()
+    {
+        var world = _context.Has(WorldFactory.Own(_context.SignedIn));
+        var campaign = _context.Has(CampaignFactory.Start(world, _context.SignedIn));
+        var secret = _context.Articles.Seed(ArticleFactory.InCampaign(campaign, "Hidden Port", ArticleCategory.Settlement));
+
+        await Assert.ThrowsAsync<DomainException>(async () =>
+            await Create(new CreateArticleCommand(
+                world.Id, null, "Mira", ArticleCategory.Person, null, null,
+                Details: new ArticleDetailsData([new ArticleReferenceData(ArticleReferenceFields.Location, secret.Id)]))));
+
+        Assert.Empty(await new ListWorldArticlesQueryHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy)
+            .Handle(new ListWorldArticlesQuery(world.Id), Token));
     }
 
     [Fact]
@@ -153,10 +190,10 @@ public sealed class ArticleCommandTests
 
         Assert.Equal([child.Id.Value], ordered.Select(article => article.Id));
 
-        var restored = await new RestoreArticleCommandHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Clock)
+        var restored = await new RestoreArticleCommandHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy, _context.Clock)
             .Handle(new RestoreArticleCommand(parent.Id), Token);
         Assert.Equal("Coast", restored.Name);
-        Assert.Equal(2, (await new ListWorldArticlesQueryHandler(_context.Articles, _context.Scopes, _context.Policy)
+        Assert.Equal(2, (await new ListWorldArticlesQueryHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy)
             .Handle(new ListWorldArticlesQuery(world.Id), Token)).Count);
     }
 
@@ -267,7 +304,7 @@ public sealed class ArticleCommandTests
         await Delete(middle.Id);
         await Update(Command(top, parentId: bottom.Id));
 
-        var restored = await new RestoreArticleCommandHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Clock)
+        var restored = await new RestoreArticleCommandHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy, _context.Clock)
             .Handle(new RestoreArticleCommand(middle.Id), Token);
 
         Assert.Null(restored.ParentId);
@@ -315,7 +352,7 @@ public sealed class ArticleCommandTests
     }
 
     private async Task<ArticleResponse> Restore(ArticleId id) =>
-        await new RestoreArticleCommandHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Clock)
+        await new RestoreArticleCommandHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy, _context.Clock)
             .Handle(new RestoreArticleCommand(id), Token);
 
     private static CreateArticleCommand WithSourceKey(World world, string sourceKey) =>
@@ -388,15 +425,30 @@ public sealed class ArticleCommandTests
 
     private static UpdateArticleCommand Command(
         Article article, ArticleId? parentId = null, IReadOnlyList<ArticleReferenceData>? references = null) =>
-        new(article.Id, article.Name, article.Category, article.Status, article.Summary, null, parentId, references ?? []);
+        new(article.Id, article.Text().Name, article.Category, article.Status, article.Text().Summary, null, parentId, references ?? []);
 
     private async Task<ArticleResponse> Create(CreateArticleCommand command) =>
-        await new CreateArticleCommandHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Clock)
+        await new CreateArticleCommandHandler(
+            _context.Articles,
+            _context.Scopes,
+            _context.ArticleDetails,
+            _context.ArticleResponses,
+            _context.Policy,
+            _context.Readers,
+            _context.Clock)
             .Handle(command, Token);
 
     private async Task<ArticleResponse> Update(UpdateArticleCommand command) =>
         await new UpdateArticleCommandHandler(
-                _context.Articles, _context.Scopes, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
+                _context.Articles,
+                _context.Scopes,
+                _context.ArticleDetails,
+                _context.NpcReferences,
+                _context.NpcFightMaximums,
+                _context.ArticleResponses,
+                _context.Policy,
+                _context.Readers,
+                _context.Clock)
             .Handle(command, Token);
 
     private async Task Delete(ArticleId id) =>
@@ -404,6 +456,6 @@ public sealed class ArticleCommandTests
             .Handle(new DeleteArticleCommand(id), Token);
 
     private async Task<IReadOnlyList<ArticleSummaryResponse>> Reorder(ReorderArticlesCommand command) =>
-        await new ReorderArticlesCommandHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Clock)
+        await new ReorderArticlesCommandHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Readers, _context.Clock)
             .Handle(command, Token);
 }

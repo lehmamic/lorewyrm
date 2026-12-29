@@ -116,8 +116,9 @@ export function NpcAppearances({ campaignId, articleId, articles: campaignArticl
       <NpcControlWide>
         <Field label={t`Add to a plot or scene`}>
           <Combobox
-            options={holders.map(({ id, name, category }) => ({
+            options={holders.map(({ id, name, category, searchTexts }) => ({
               value: id,
+              keywords: [...searchTexts],
               label: name,
               description: categoryLabel(category),
             }))}

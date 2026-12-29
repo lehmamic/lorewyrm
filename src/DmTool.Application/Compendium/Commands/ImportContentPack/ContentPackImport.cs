@@ -12,7 +12,7 @@ internal sealed record ContentPackImport(
     string? Conflict,
     ImportContentPackResponse Response)
 {
-    public bool IsOfRetiredPack => Installed is { IsRetired: true };
+    public bool IsOfRetiredPack => Installed is { IsRetired: true } && Response.Status == ImportStatus.Unchanged;
 
     public IEnumerable<ReplacementEntry> ReplacementEntries =>
         Parsed.Entries.Select(entry => new ReplacementEntry(

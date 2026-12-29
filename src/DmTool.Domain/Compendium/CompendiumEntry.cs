@@ -64,6 +64,12 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
     public CompendiumEntry WithLayer(EntryLayer layer) =>
         new(Id, [.. Layers.Where(existing => existing.PackId != layer.PackId), layer]);
 
+    public CompendiumEntry? WithoutLayers(IReadOnlySet<ContentPackId> packIds)
+    {
+        EntryLayer[] remaining = [.. Layers.Where(layer => !packIds.Contains(layer.PackId))];
+        return remaining.Length == 0 ? null : new CompendiumEntry(Id, remaining);
+    }
+
     public CompendiumEntry WithRetired(ContentPackId packId, Instant? retiredAt) =>
         LayerOf(packId) is { } layer
             ? WithLayer(layer with { RetiredAt = retiredAt is null ? null : layer.RetiredAt ?? retiredAt })

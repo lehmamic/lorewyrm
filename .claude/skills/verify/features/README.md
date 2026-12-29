@@ -14,7 +14,7 @@ The maintained description of how a user reaches each feature and what proves th
 - `verify.ts journey <file name>` runs every block marked `steps <person>` of a file from top to bottom. The map is what is executed, so
   a journey that passes is a map that is right.
 - **Web and Studio are the same map.** A journey runs in the web app, and with `--on studio` in the Studio. A block marked
-  `steps <person> on web` or `on studio` always runs there, such as a link in a mail or the agent panel.
+  `steps <person> on web` or `on studio` always runs there, such as a link in a mail or the agent of the Studio.
 - A block mixes clicks with `graphql`, `mcp`, `agent` and `http`. A block with calls only opens no window.
 - A journey changes data and runs once per launch, on one of the two. All pass on one launch in the order below.
 - Each person has a window of their own. Journeys for different people can run at the same time.
@@ -50,7 +50,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 11 | [Describe people of the game master](manage-npcs.md) | NPC, stat block and its choices, character sheet, links, plots and scenes, secrets | 7, 10 |
 | 12 | [Plan plots and scenes](plan-scenes.md) | plot, scene graph, transitions, NPCs | 7, 10 |
 | 13 | [Make own stat blocks](own-stat-blocks.md) | copy, edit, print, delete | 7 |
-| 14 | [Find a date for a session](schedule-session.md) | date poll, votes, bell | 5, 7 |
+| 14 | [Find a date for a session](schedule-session.md) | date poll, votes, bell, mails, calendar file, deleting notifications, calendar | 5, 7 |
 | 15 | [Prepare a session](prepare-session.md) | tasks, scenes, delete | 5, 7 |
 | 16 | [Write a session log](write-session-log.md) | log, secret part, diary, new logs on the start page | 5, 7 |
 | 17 | [Look something up in the compendium](browse-compendium.md) | search, filter, roll, print cards | |
@@ -60,9 +60,9 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 21 | [Run a world with others](manage-world.md) | settings, wiki, readers, new owner | |
 | 22 | [Find and do things with the command bar](find-with-command-bar.md) | find, run, copy link | |
 | 23 | [Use tools beside the page](use-tools-beside-the-page.md) | panel, refresh, phone | |
-| 24 | [Lose the connection](lose-the-connection.md) | offline notice, old data, newest data once back | |
-| 25 | [Change the settings of a person](change-settings.md) | theme, language, units, paper size, sign out | |
-| 26 | [Work with an agent](work-with-an-agent.md) | MCP, the panel of the Studio, sessions, steering the app | |
+| 24 | [Lose the connection](lose-the-connection.md) | offline notice, old data, newest data once back, start offline | |
+| 25 | [Change the settings of a person](change-settings.md) | theme, language, units, paper size, mails, install, sign out | |
+| 26 | [Work with an agent](work-with-an-agent.md) | MCP, characters built by an agent, the tool in the Studio, sessions, steering the app | |
 | 27 | [Update the Studio](update-the-studio.md) | check, download, notice, no restart while an agent works | |
 | 28 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, rename of an entry, trial migration | after 1 to 27 |
 | 29 | [Choose with explanations, locks and what is already there](choose-with-reasons.md) | locks with reasons, confirmation, own things, groups, level up, change, two languages | after 1 to 28 |
@@ -84,10 +84,14 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 45 | [Read the story so far](read-the-story.md) | ways in, order, filters, secrets, private diary, links, paging, print, phone, German | 16 |
 | 46 | [Name the entry types of a rule system](name-entry-types.md) | tabs, list, entry, side bar, command bar, counts of content packs, phone, German | after 1 to 45, or alone |
 | 47 | [Choose the values on their tiles](choose-values.md) | base and bonus on a tile, cap, suggestion, marks, missing origin, change choices, phone | after 1 to 46, or alone |
-| 48 | [See where removed content is still used](clean-up-compendium.md) | retired packs, removed layers and entries, counts per place, referencing objects, rights, phone, German | 28, 33 |
+| 48 | [Clean up removed content](clean-up-compendium.md) | retired packs, removed layers and entries, counts per place, referencing objects, delete and undo, replacement, plugin versions, unused images, rights, phone, German | 28, 33 |
 | 49 | [Fill in a choice that a finished character never made](fill-a-gap.md) | notice on the sheet, final or not, phone, refused second change | after 1 to 48, or alone |
 | 50 | [Shop with the starting money](shop-with-starting-money.md) | buy, keyboard, phone, too little money after another package, give back, finish, sheet | after 1 to 49, or alone |
 | 51 | [Turn an NPC into a character of the group and back](convert-npc.md) | join, player, secrets, consent, withdraw, fight, no character, phone | after 1 to 50, or alone |
+| 52 | [Look up the installed extensions](look-up-extensions.md) | list, filter, plugin and pack pages, links, missing plugin, old address, rights, phone, German | after 1 to 51, or alone |
+| 53 | [Read the characters of the party](read-the-party.md) | list, read-only sheet, notes, drafts, refusals, dead, leaving, phone | after 1 to 52, or alone |
+| 54 | [Link names in every language](link-across-languages.md) | foreign names in articles, session logs and stat blocks, German preview, common words, closed book, facts of a stat block | alone, on a fresh launch |
+| 55 | [Link loot that is typed as text](link-loot.md) | amounts, German names, free text, unlink, encounter and NPC | alone, on a fresh launch |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.

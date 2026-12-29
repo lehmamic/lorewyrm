@@ -17,6 +17,7 @@ import {
 } from '../../test/api-fixtures';
 import { renderApp } from '../../test/render-app';
 import { createSessionMutations } from '../../test/session-api';
+import { createTestPlatform } from '../../test/test-platform';
 
 const fridays = ['2099-01-02T19:00:00', '2099-01-09T19:00:00', '2099-01-16T19:00:00', '2099-01-23T19:00:00'];
 const weekly = {
@@ -31,7 +32,9 @@ const vote = (userId: string, value: string) => ({ __typename: 'SessionVote', us
 function openSessions(overrides: Parameters<typeof campaignFixture>[0] = {}, path = '/session-1') {
   const campaign: CampaignFixture = campaignFixture({ rhythm: weekly, freeSessionDates: fridays, ...overrides });
   const api = createSessionMutations(campaign);
+  const platform = createTestPlatform();
   const app = renderApp({
+    platform,
     path: `/campaigns/campaign-1/sessions${path}`,
     fetchGraphQL: createFixtureApi({
       worlds: [worldFixture(), worldFixture({ id: 'world-2', name: 'Eberron' })],
@@ -45,7 +48,7 @@ function openSessions(overrides: Parameters<typeof campaignFixture>[0] = {}, pat
     }),
   });
 
-  return { ...app, ...api, campaign, user: userEvent.setup() };
+  return { ...app, ...api, platform, campaign, user: userEvent.setup() };
 }
 
 const inputsOf = (calls: { name: string; input: unknown }[], name: string) =>
@@ -124,23 +127,88 @@ describe('CampaignSessionsPage', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent('The date is fixed.');
   });
 
-  it('plans a session with one click on a free date', async () => {
-    const { user, calls, router } = openSessions({}, '');
+  const newSession = { startSceneId: null, expectedSceneIds: [], prepTasks: [], guestWorldId: null };
+  const findForm = () => screen.findByRole('form', { name: 'New session' });
+
+  it('opens the form for a free date and creates the session only on request', async () => {
+    const { user, calls, router, container } = openSessions({}, '');
 
     const free = await screen.findByRole('list', { name: 'Next free dates' });
     await user.click(within(free).getAllByRole('button', { name: /^Plan a session on/ })[1]!);
 
+    const form = await findForm();
+    expect(within(form).getByRole('textbox', { name: /^Title/ })).toHaveValue('Session 1');
+    expect(within(form).getByRole('textbox', { name: /^Title/ })).toHaveFocus();
+    expect(calls).toEqual([]);
+    await expectNoAxeViolations(container);
+
+    await user.click(within(form).getByRole('button', { name: 'Create' }));
+
     expect(await screen.findByRole('heading', { level: 2, name: 'Session 1' })).toBeInTheDocument();
     expect(inputsOf(calls, 'createSession')).toEqual([
-      { campaignId: 'campaign-1', title: 'Session 1', date: '2099-01-09T19:00:00' },
+      { campaignId: 'campaign-1', title: 'Session 1', date: '2099-01-09T19:00:00', ...newSession },
     ]);
     expect(router.state.location.pathname).toBe('/campaigns/campaign-1/sessions/session-1');
   });
 
-  it('creates one session on a double click', async () => {
-    const { calls } = openSessions({}, '');
+  it('creates a session with everything from the form', async () => {
+    const { user, calls } = openSessions({}, '');
 
-    const button = await screen.findByRole('button', { name: 'New session' });
+    await user.click(await screen.findByRole('link', { name: 'New session' }));
+    const form = await findForm();
+    await user.clear(within(form).getByRole('textbox', { name: /^Title/ }));
+    await user.type(within(form).getByRole('textbox', { name: /^Title/ }), 'The heist');
+    await user.click(within(form).getByRole('button', { name: 'Start scene' }));
+    await user.click(screen.getByRole('option', { name: 'The gate' }));
+    await user.type(within(form).getByRole('textbox', { name: 'New task' }), 'Print the map{Enter}');
+    expect(calls).toEqual([]);
+    await user.type(within(form).getByRole('textbox', { name: 'New task' }), 'Buy snacks');
+    await user.click(within(form).getByRole('button', { name: 'The session plays in' }));
+    await user.click(await screen.findByRole('option', { name: /Eberron/ }));
+    await user.click(within(form).getByRole('button', { name: 'Create' }));
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'The heist' })).toBeInTheDocument();
+    expect(calls).toMatchObject([
+      {
+        name: 'createSession',
+        input: {
+          title: 'The heist',
+          startSceneId: 'scene-1',
+          prepTasks: [
+            { id: null, text: 'Print the map', isDone: false },
+            { id: null, text: 'Buy snacks', isDone: false },
+          ],
+          guestWorldId: 'world-2',
+        },
+      },
+    ]);
+  });
+
+  it('creates nothing on Cancel', async () => {
+    const { user, calls, router } = openSessions({}, '/new?played=hide');
+
+    await user.click(within(await findForm()).getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(screen.queryByRole('form', { name: 'New session' })).not.toBeInTheDocument());
+    expect(router.state.location).toMatchObject({
+      pathname: '/campaigns/campaign-1/sessions',
+      search: '?played=hide',
+    });
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(calls).toEqual([]);
+  });
+
+  it('keeps the form from players', async () => {
+    openSessions({ viewerRole: 'PLAYER', viewerCanEdit: false }, '/new');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sessions' })).toBeInTheDocument();
+    expect(screen.queryByRole('form', { name: 'New session' })).not.toBeInTheDocument();
+  });
+
+  it('creates one session on a double click', async () => {
+    const { calls } = openSessions({}, '/new');
+
+    const button = within(await findForm()).getByRole('button', { name: 'Create' });
     fireEvent.click(button);
     fireEvent.click(button);
 
@@ -166,10 +234,11 @@ describe('CampaignSessionsPage', () => {
     setTime('2099-01-02T18:00:00');
     const { user, calls, campaign } = openSessions({}, '');
 
-    const create = await screen.findByRole('button', { name: 'New session' });
+    const open = await screen.findByRole('link', { name: 'New session' });
     setTime('2099-01-02T20:00:00');
     campaign.freeSessionDates = fridays.slice(1);
-    await user.click(create);
+    await user.click(open);
+    await user.click(within(await findForm()).getByRole('button', { name: 'Create' }));
 
     await waitFor(() => expect(inputsOf(calls, 'createSession')).toMatchObject([{ date: fridays[1] }]));
   });
@@ -242,18 +311,22 @@ describe('CampaignSessionsPage', () => {
       '',
     );
 
-    await user.click(await screen.findByRole('button', { name: 'New session' }));
+    await user.click(await screen.findByRole('link', { name: 'New session' }));
+    await user.click(within(await findForm()).getByRole('button', { name: 'Create' }));
 
     expect(await screen.findByRole('button', { name: 'Status: Draft' })).toBeInTheDocument();
-    expect(inputsOf(calls, 'createSession')).toEqual([{ campaignId: 'campaign-1', title: 'Session 1', date: null }]);
+    expect(inputsOf(calls, 'createSession')).toEqual([
+      { campaignId: 'campaign-1', title: 'Session 1', date: null, ...newSession },
+    ]);
   });
 
   it('keeps hiding what was played when a session is created', async () => {
     const { user, router } = openSessions({}, '?played=hide');
 
-    await user.click(await screen.findByRole('button', { name: 'New session' }));
+    await user.click(await screen.findByRole('link', { name: 'New session' }));
+    await user.click(within(await findForm()).getByRole('button', { name: 'Create' }));
 
-    await waitFor(() => expect(router.state.location.pathname).toMatch(/sessions\/.+/));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/sessions/session-1'));
     expect(router.state.location.search).toBe('?played=hide');
   });
 
@@ -391,7 +464,10 @@ describe('CampaignSessionsPage', () => {
     const { user, calls } = openSessions({ sessions: [sessionFixture()] });
 
     const region = await screen.findByRole('region', { name: 'Preparation' });
-    await user.type(within(region).getByRole('textbox', { name: 'New task' }), 'Print maps{Enter}Pick music{Enter}');
+    await user.type(
+      within(region).getByRole('textbox', { name: 'New task' }),
+      '{Enter}Print maps{Enter}Pick music{Enter}',
+    );
     await user.click(await within(region).findByRole('checkbox', { name: 'Print maps' }));
 
     await waitFor(() => expect(inputsOf(calls, 'changeSessionPrepTasks')).toHaveLength(3));
@@ -516,6 +592,48 @@ describe('CampaignSessionsPage', () => {
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Session 1' })).toBeInTheDocument();
     expect(inputsOf(calls, 'restoreSession')).toEqual([{ id: 'session-1' }]);
+  });
+
+  it('gives every member the date as a calendar file, as a button and as a command', async () => {
+    const calendarFile = 'BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n';
+    const { user, platform, container } = openSessions({
+      viewerCanEdit: false,
+      sessions: [
+        sessionFixture({
+          title: 'Heist: part 1',
+          status: 'SCHEDULED',
+          date: fridays[0],
+          calendarFile,
+          viewerCanEdit: false,
+          plan: null,
+          run: null,
+        }),
+      ],
+    });
+    const saved = { name: 'Heist part 1.ics', content: calendarFile, type: 'text/calendar;charset=utf-8' };
+
+    await user.click(await screen.findByRole('button', { name: 'Add to calendar' }));
+    await waitFor(() => expect(platform.files.save).toHaveBeenCalledExactlyOnceWith(saved));
+    await expectNoAxeViolations(container);
+
+    await user.keyboard('{Control>}{Shift>}P{/Shift}{/Control}');
+    await user.type(await screen.findByRole('combobox'), 'Add session');
+    await user.click(await screen.findByRole('option', { name: /Add session to calendar/ }));
+    await waitFor(() => expect(platform.files.save).toHaveBeenCalledTimes(2));
+  });
+
+  it('saves no calendar file when the date is gone meanwhile, and offers none without a date', async () => {
+    const { user, platform, campaign } = openSessions({
+      sessions: [sessionFixture({ status: 'SCHEDULED', date: fridays[0], calendarFile: 'BEGIN:VCALENDAR' })],
+    });
+    const button = await screen.findByRole('button', { name: 'Add to calendar' });
+
+    campaign.sessions = [sessionFixture()];
+    await user.click(button);
+
+    expect(await screen.findByText('Session 1 no longer has a date')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Add to calendar' })).not.toBeInTheDocument());
+    expect(platform.files.save).not.toHaveBeenCalled();
   });
 
   it('says when a session no longer exists', async () => {

@@ -73,7 +73,8 @@ public sealed class EncounterTools(IMediator mediator)
         [Description("The id of the encounter (a UUID).")] Guid encounterId,
         [Description(
             "All combatants: id (leave it out for a new one), name, side (Enemy or Ally), quantity, loot (each an entryId or a text, with carriers: "
-            + "how many of the quantity have it, 0 for each of them, left out keeps the saved value) and exactly one "
+            + "how many of the quantity have it, 0 for each of them, left out keeps the saved value; for an entryId also count: how many of the entry "
+            + "each carrier has, left out keeps the saved value, otherwise 1) and exactly one "
             + "source: entryId (a compendium entry, e.g. of a monster), statblockId (an own stat block) or npcId (a Person of the campaign).")]
         IReadOnlyList<CombatantData> combatants,
         CancellationToken cancellationToken) =>
@@ -81,7 +82,7 @@ public sealed class EncounterTools(IMediator mediator)
             new ChangeEncounterCombatantsCommand(EncounterId.From(encounterId), combatants), cancellationToken));
 
     [McpServerTool(Name = "change_encounter_participants")]
-    [Description("Sets which characters take part in an encounter.")]
+    [Description("Replaces which characters take part in an encounter. Read the encounter first and pass every character that should stay, or leave characterIds out to follow all active characters.")]
     public async Task<EncounterResponse> ChangeEncounterParticipants(
         [Description("The id of the encounter (a UUID).")] Guid encounterId,
         [Description("The ids of the characters (UUIDs), or null for all active characters of the campaign.")] IReadOnlyList<Guid>? characterIds = null,

@@ -122,6 +122,17 @@ describe('AdminMigration', () => {
     await expectNoAxeViolations(document.body);
   });
 
+  it('names a chosen replacement by both entries and says what taking it back means', async () => {
+    const run = { ...replacementRun, trigger: 'CHOSEN_REPLACEMENT', causeName: 'Candle', targetVersion: 'Lamp' };
+    const { user } = renderMigrations('/admin/migrations/run-1', [run]);
+
+    expect(await screen.findByRole('heading', { name: 'Candle → Lamp' })).toBeInTheDocument();
+    expect(screen.getByText('Replacement chosen in the clean up')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Take back' }));
+
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('The old entry has no replacement then');
+  });
+
   it('names what failed and takes the run back after a confirmation', async () => {
     const run = migrationRunFixture();
     const onMutation = vi.fn(() => ({

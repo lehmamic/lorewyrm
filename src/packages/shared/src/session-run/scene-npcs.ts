@@ -26,6 +26,7 @@ export type SceneNpcSources = {
   }[];
   added: readonly { readonly sceneId: string; readonly npcId: string; readonly name: string }[];
   content: string;
+  language: string | null;
   combatants: readonly NpcMention[];
   index: LinkIndex | null;
   companionIds: ReadonlySet<string>;
@@ -39,16 +40,21 @@ export function npcMentionsOf(encounters: readonly { readonly combatants: readon
   );
 }
 
+type MentionSources = Pick<SceneNpcSources, 'content' | 'language' | 'combatants' | 'index'>;
+
 const linkPattern = /\]\(([^)\s]+)/g;
 
-function mentionedNpcs(content: string, combatants: readonly NpcMention[], index: LinkIndex | null): NpcMention[] {
+function mentionedNpcs({ content, language, combatants, index }: MentionSources): NpcMention[] {
   const linked = [...content.matchAll(linkPattern)].flatMap(([, href]) => {
     const reference = mentionedEntry(href!);
     return (reference && index?.find(reference)) ?? [];
   });
   const named =
     index
-      ?.matcherFor(LinkScopeKind.Campaign)(plainText(content))
+      ?.matcherFor(
+        LinkScopeKind.Campaign,
+        language,
+      )(plainText(content))
       .map(({ target }) => target) ?? [];
   const mentioned = [...linked, ...named].filter(isNpc).map(({ id, name }: LinkTarget) => ({ id, name }));
 
@@ -61,6 +67,7 @@ export function sceneNpcs({
   assigned,
   added,
   content,
+  language,
   combatants,
   index,
   companionIds,
@@ -81,7 +88,9 @@ export function sceneNpcs({
     ...added
       .filter((entry) => entry.sceneId === sceneId)
       .map(({ npcId, name }) => npcOf(npcId, name, NpcSourceKind.Session)),
-    ...mentionedNpcs(content, combatants, index).map(({ id, name }) => npcOf(id, name, NpcSourceKind.Mention)),
+    ...mentionedNpcs({ content, language, combatants, index }).map(({ id, name }) =>
+      npcOf(id, name, NpcSourceKind.Mention),
+    ),
   ];
   const byId = new Map<string, SceneNpc>();
 

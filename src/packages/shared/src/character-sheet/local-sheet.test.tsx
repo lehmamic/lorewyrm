@@ -53,6 +53,7 @@ function memoryPlatform(): Platform {
     links: { copy: unavailable },
     studioDownloadUrl: null,
     clientUpdate: { reload: () => undefined },
+    asksBeforeClosing: false,
   };
 }
 

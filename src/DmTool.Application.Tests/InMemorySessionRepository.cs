@@ -71,6 +71,7 @@ internal sealed class InMemorySessionRepository : ISessionRepository
             throw new ConcurrentChangeException();
         }
 
+        session.MarkSaved((session.Version ?? 0) + 1);
         Seed(session);
         AfterUpdate?.Invoke();
         return Task.CompletedTask;
@@ -91,7 +92,8 @@ internal sealed class InMemorySessionRepository : ISessionRepository
             session.PollCancelledAt,
             session.Version,
             session.Run.Value,
-            session.PlayedAt);
+            session.PlayedAt,
+            session.LastDate);
 
     private Task<IReadOnlyList<Session>> Find(Func<Session, bool> predicate) =>
         Task.FromResult<IReadOnlyList<Session>>([.. _sessions.Values.Where(predicate).Select(Copy)]);

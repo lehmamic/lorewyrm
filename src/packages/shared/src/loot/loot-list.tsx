@@ -43,12 +43,13 @@ function Carriers({ item, quantity }: LootEntryProps) {
 }
 
 function LootEntry({ item, quantity }: LootEntryProps) {
-  const { entryId, name, rarity } = item;
+  const { entryId, name, rarity, count } = item;
 
   if (entryId) {
     return (
       <LootRow>
         <LootName>
+          {count > 1 && `${count} \u00d7 `}
           <LootLink entryId={entryId} name={name ?? entryId} rarity={rarity} />
         </LootName>
         <EntryRarityBadge rarity={rarity} />

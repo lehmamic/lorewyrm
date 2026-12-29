@@ -17,7 +17,7 @@ public sealed class RefreshCharacterCalculationCommandHandler(
     public async ValueTask<CharacterResponse> Handle(
         RefreshCharacterCalculationCommand command, CancellationToken cancellationToken)
     {
-        var (character, campaign) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadForEditAsync(command.CharacterId, policy, cancellationToken);
         character.RequireFinishedState();
 
         if (character.MigrationHold is not null)

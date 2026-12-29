@@ -80,6 +80,9 @@ two apps is a port with an adapter per app:
 `AppCommands` points the other way: pages register their actions as commands, and the command bar and the agents of the Studio run them
 ([ADR-025](14-decision-log/adr-025-steering-the-app-through-its-commands.md)).
 
+The web app can be installed. Its service worker answers only its own pages and files from the cache, never a route of the server, so data
+always comes from the network. The Studio has none.
+
 In the Studio only the `main` process has access to tokens, files, processes and the network of agents. The renderer reaches it through a
 typed API in `preload`.
 
@@ -202,7 +205,5 @@ tolerate both.
 
 - The book packs still have to move into repositories of their own
   ([ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md)).
-- Ids of entries cannot be replaced, and administrators cannot clean up obsolete plugin data yet
-  ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
 - The usage of deprecated fields is not measured, CI does not check the schema for breaking changes, and the server cannot require a minimum version
   of the Studio.

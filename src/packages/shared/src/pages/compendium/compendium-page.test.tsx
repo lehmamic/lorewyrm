@@ -13,6 +13,7 @@ import {
   entryFixture,
   frostVeil,
   lockedEntry,
+  rulePluginFixture,
   tideRing,
 } from '../../test/compendium-fixtures';
 import { deferred } from '../../test/deferred';
@@ -21,10 +22,14 @@ import { renderApp } from '../../test/render-app';
 
 const path = '/campaigns/campaign-1/compendium';
 
-function renderCompendium(search = '', entries: EntryFixture[] = [caveToad, emberDart, frostVeil, lockedEntry]) {
+function renderCompendium(
+  search = '',
+  entries: EntryFixture[] = [caveToad, emberDart, frostVeil, lockedEntry],
+  campaign = campaignFixture(),
+) {
   return renderApp({
     path: `${path}${search}`,
-    fetchGraphQL: createFixtureApi({ campaigns: [campaignFixture()], onQuery: compendiumQueries(entries) }),
+    fetchGraphQL: createFixtureApi({ campaigns: [campaign], onQuery: compendiumQueries(entries) }),
   });
 }
 
@@ -382,6 +387,29 @@ describe('CompendiumEntryPage', () => {
       expect(screen.getAllByRole('term').filter((term) => term.textContent === fact)).toHaveLength(1);
     }
     expect(screen.getByText(/The toad bites/)).toBeInTheDocument();
+  });
+
+  it('links the facts of a creature in the second column', async () => {
+    const darkvision = {
+      __typename: 'CompendiumLinkTarget',
+      entryId: 'dnd-2024:rule:darkvision',
+      replacedIds: [],
+      type: 'rule',
+      name: 'Dunkelsicht',
+      texts: [
+        { language: 'de', name: 'Dunkelsicht', wordForms: [], listForms: [] },
+        { language: 'en', name: 'Darkvision', wordForms: [], listForms: [] },
+      ],
+    };
+    renderCompendium(
+      '/entries/dnd-2024%3Amonster%3Acave-toad',
+      [caveToad],
+      campaignFixture({ rulePlugin: rulePluginFixture, compendiumLinkTargets: [darkvision] }),
+    );
+
+    expect((await screen.findByRole('link', { name: 'Darkvision' })).closest('dd')).toHaveTextContent(
+      'Darkvision 60 ft.',
+    );
   });
 
   it.each([

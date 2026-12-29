@@ -160,6 +160,10 @@ for (const directory of [brandDirectory, webPublicDirectory, mailDirectory, stud
 
 const favicon = darkTile('small');
 const appIcon = darkTile('detailed');
+const maskableIcon = svg(
+  '0 0 512 512',
+  `<rect width="512" height="512" fill="${colors.surfaceDark}"/>${placedMark('detailed', colors.textOnDark, 64, 384)}`,
+);
 const macIcon = darkTile('detailed', { size: 824, offset: 100, radius: 185, canvas: 1024 });
 const macIconSmall = darkTile('small', { size: 824, offset: 100, radius: 185, canvas: 1024 });
 
@@ -186,6 +190,11 @@ writeFileSync(
   join(webPublicDirectory, 'apple-touch-icon.png'),
   png(darkTile('detailed', { radius: 0, frame: false }), 180),
 );
+
+writeFileSync(join(webPublicDirectory, 'icon-192.png'), png(appIcon, 192));
+writeFileSync(join(webPublicDirectory, 'icon-512.png'), png(appIcon, 512));
+// A launcher cuts a maskable icon to its own shape, so the mark stays inside the safe zone
+writeFileSync(join(webPublicDirectory, 'icon-maskable-512.png'), png(maskableIcon, 512));
 
 // Mail clients show no SVG. Twice the 150 px the mail layout gives it, for sharp screens.
 writeFileSync(join(mailDirectory, 'lorewyrm-logo.png'), png(lockup(colors.onGradient, colors.onGradient), 300));

@@ -3,7 +3,7 @@ import { graphql, useFragment } from 'react-relay';
 
 import type { useNpcChoices_campaign$key } from './__generated__/useNpcChoices_campaign.graphql';
 
-export type NpcChoice = { id: string; name: string; role: string | null };
+export type NpcChoice = { id: string; name: string; role: string | null; searchTexts: readonly string[] };
 
 export function useNpcChoices(campaign: useNpcChoices_campaign$key | null | undefined): readonly NpcChoice[] {
   const loaded = useFragment(
@@ -13,6 +13,7 @@ export function useNpcChoices(campaign: useNpcChoices_campaign$key | null | unde
           articleId
           name
           role
+          searchTexts
         }
       }
     `,
@@ -20,7 +21,13 @@ export function useNpcChoices(campaign: useNpcChoices_campaign$key | null | unde
   );
 
   return useMemo(
-    () => loaded?.npcs.map(({ articleId, name, role }) => ({ id: articleId, name, role: role ?? null })) ?? [],
+    () =>
+      loaded?.npcs.map(({ articleId, name, role, searchTexts }) => ({
+        id: articleId,
+        name,
+        role: role ?? null,
+        searchTexts,
+      })) ?? [],
     [loaded],
   );
 }

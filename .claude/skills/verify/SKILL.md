@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Drives the real Lorewyrm app (DM Tool) to prove that a change works, in the web app, in the Electron Studio, over MCP and over the GraphQL and HTTP API - starts an isolated server, MongoDB, mail and sign-in from this checkout, clicks through a feature as game master, player or administrator, calls the same server like an agent, opens every page in every width, and keeps screenshots, transcripts and answers as evidence. Use after a change to the web app, the Studio, its agent panel, @lorewyrm/shared, the design system, the server, GraphQL, MCP tools, permissions, mail, package upload or a rule plugin, when asked to verify, smoke test, run, start, try, screenshot or demo the app, and before you say that a feature works.
+description: Drives the real Lorewyrm app (DM Tool) to prove that a change works, in the web app, in the Electron Studio, over MCP and over the GraphQL and HTTP API - starts an isolated server, MongoDB, mail and sign-in from this checkout, clicks through a feature as game master, player or administrator, calls the same server like an agent, opens every page in every width, and keeps screenshots, transcripts and answers as evidence. Use after a change to the web app, the Studio, its agent tool, @lorewyrm/shared, the design system, the server, GraphQL, MCP tools, permissions, mail, package upload or a rule plugin, when asked to verify, smoke test, run, start, try, screenshot or demo the app, and before you say that a feature works.
 ---
 
 # Verify Lorewyrm
@@ -209,7 +209,7 @@ server from its main process. `network` shows those requests too, and `console` 
   in the panel is `tooling/verify/fake-agents/claude`, which prints what it hears. The step `agent <tool>` calls the tools with its access.
 - On Linux it needs a display, also for the journeys that have a block `on studio`. Without a desktop start one **before** `launch`:
   `Xvfb :99 -screen 0 1920x1200x24 &`, then `export DISPLAY=:99`. Its window is visible on that display, because a hidden one paints nothing there.
-- `mail` works in the web app only.
+- `mail`, `mail-file` and `download` work in the web app only, `no-mail` in both.
 - `--update 9.9.0` for `do` and `drive`, or `with update 9.9.0` in the head of a block, starts the Studio with a stand-in for the update server
   that offers this version.
 - The sign-in uses the fixed port 47813, so two Studios on this computer cannot sign in at the same moment. A drive waits up to two

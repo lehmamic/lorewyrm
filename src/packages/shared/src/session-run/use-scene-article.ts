@@ -12,6 +12,8 @@ export function useSceneArticle(sceneId: string) {
           ... on Article {
             summary
             content
+            language
+            languages
             ...useAssignedNpcs_article @alias(as: "cast")
           }
         }
@@ -20,5 +22,11 @@ export function useSceneArticle(sceneId: string) {
     { id: sceneId },
   );
 
-  return { summary: node?.summary ?? null, content: node?.content ?? '', assigned: useAssignedNpcs(node?.cast) };
+  return {
+    summary: node?.summary ?? null,
+    content: node?.content ?? '',
+    language: node?.language ?? null,
+    languages: node?.languages ?? null,
+    assigned: useAssignedNpcs(node?.cast),
+  };
 }

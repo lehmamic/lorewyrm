@@ -19,7 +19,7 @@ public sealed class AnswerNpcReturnCommandHandler(
     public async ValueTask<CharacterResponse?> Handle(AnswerNpcReturnCommand command, CancellationToken cancellationToken)
     {
         var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
-        var campaign = await access.AuthorizeAsync(character, policy, cancellationToken);
+        var campaign = await access.AuthorizeEditAsync(character, policy, cancellationToken);
 
         var now = clock.GetCurrentInstant();
         if (command.Agrees)
@@ -33,7 +33,7 @@ public sealed class AnswerNpcReturnCommandHandler(
             await characters.UpdateAsync(character, cancellationToken);
         }
 
-        return access.CanAccess(character, campaign, policy)
+        return access.CanEdit(character, campaign, policy)
             ? await responses.CreateAsync(character, cancellationToken)
             : null;
     }

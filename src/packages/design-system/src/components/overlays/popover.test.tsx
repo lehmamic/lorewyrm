@@ -118,6 +118,44 @@ describe('HoverCard', () => {
     },
   );
 
+  it.each([
+    ['focused while the pointer is over it', ['pointerMove', 'focus']],
+    ['pointed at while it has the focus', ['focus', 'pointerMove']],
+  ] as const)('stays closed when the trigger was %s and is left at once', async (_, starts) => {
+    render(
+      <HoverCard openDelay={20} closeDelay={0}>
+        <HoverCardTrigger href="/compendium/bandit">Bandit</HoverCardTrigger>
+        <HoverCardContent>Medium humanoid, CR 1/8</HoverCardContent>
+      </HoverCard>,
+    );
+    const element = screen.getByText('Bandit');
+
+    starts.forEach((start) => fireEvent[start](element, { pointerType: 'mouse' }));
+    fireEvent.pointerLeave(element, { pointerType: 'mouse' });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+
+    expect(screen.queryByText('Medium humanoid, CR 1/8')).not.toBeInTheDocument();
+  });
+
+  it('stays open on a focus that its owner ignores', async () => {
+    render(
+      <HoverCard openDelay={0} closeDelay={0}>
+        <HoverCardTrigger href="/compendium/bandit" onFocus={(event) => event.preventDefault()}>
+          Bandit
+        </HoverCardTrigger>
+        <HoverCardContent>Medium humanoid, CR 1/8</HoverCardContent>
+      </HoverCard>,
+    );
+    const element = screen.getByText('Bandit');
+    fireEvent.pointerMove(element, { pointerType: 'mouse' });
+    await screen.findByText('Medium humanoid, CR 1/8');
+
+    fireEvent.focus(element);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
+    expect(screen.getByText('Medium humanoid, CR 1/8')).toBeInTheDocument();
+  });
+
   it('does not open for a finger', async () => {
     render(
       <HoverCard openDelay={0}>

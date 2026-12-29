@@ -17,6 +17,7 @@ import {
   sessionFixture,
   statblockFixture,
 } from '../../test/api-fixtures';
+import { clickOutsideAct } from '../../test/click-outside-act';
 import { caveToad, entryFixture } from '../../test/compendium-fixtures';
 import { createEncounterMutations } from '../../test/encounter-api';
 import { renderApp } from '../../test/render-app';
@@ -60,7 +61,7 @@ function openEncounters(
         if (name === 'usePluginSourceQuery' && failures.left-- > 0) {
           throw new Error('offline');
         }
-        return {};
+        return { newEncounterParty: party() };
       },
     }),
   });
@@ -125,23 +126,40 @@ describe('CampaignEncountersPage', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Difficulty Moderate, 250 XP');
   });
 
-  it('creates an encounter with one click and renames it', async () => {
-    const { user, calls, router } = openEncounters([], { path: list });
+  it('creates an encounter with its opponents and characters from the form', async () => {
+    const { user, calls, router, container } = openEncounters([], { path: list });
 
     expect(await screen.findByText('No encounters yet')).toBeInTheDocument();
-    const create = screen.getByRole('button', { name: 'New encounter' });
-    fireEvent.click(create);
-    fireEvent.click(create);
-    expect(await screen.findByRole('heading', { level: 2, name: 'Encounter 1' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe(page);
-    expect(inputsOf(calls, 'createEncounter')).toEqual([
-      { campaignId: 'campaign-1', title: 'Encounter 1', sceneId: null, sessionId: null },
-    ]);
+    await user.click(screen.getByRole('link', { name: 'New encounter' }));
+    const form = await screen.findByRole('form', { name: 'New encounter' });
+    const title = within(form).getByRole('textbox', { name: /^Title/ });
+    expect(title).toHaveValue('Encounter 1');
+    await user.clear(title);
+    await user.type(title, 'Toad pond');
+    await addCombatant(user, /Cave Toad/);
+    await user.click(within(form).getByRole('button', { name: 'Bram · Level 4' }));
+    expect(calls).toEqual([]);
+    await expectNoAxeViolations(container);
 
-    await user.click(screen.getByRole('button', { name: 'Rename Encounter 1' }));
-    await user.clear(screen.getByRole('textbox', { name: 'Title' }));
-    await user.type(screen.getByRole('textbox', { name: 'Title' }), 'Toad pond{Enter}');
-    expect(await screen.findByRole('link', { name: /Toad pond/ })).toBeInTheDocument();
+    const create = within(form).getByRole('button', { name: 'Create' });
+    fireEvent.click(create);
+    fireEvent.click(create);
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Toad pond' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(page);
+    expect(calls).toMatchObject([
+      {
+        name: 'createEncounter',
+        input: {
+          campaignId: 'campaign-1',
+          title: 'Toad pond',
+          sceneIds: [],
+          sessionId: null,
+          combatants: [{ id: null, side: 'ENEMY', quantity: 1 }],
+          participantIds: ['character-1'],
+        },
+      },
+    ]);
   });
 
   it('builds an encounter from a monster, an own stat block and an NPC', async () => {
@@ -281,6 +299,37 @@ describe('CampaignEncountersPage', () => {
     expect(within(loot).getByRole('button', { name: 'Roll 2d6 gold: 2d6' })).toBeInTheDocument();
   });
 
+  it('links loot typed as free text to the item it names, with its amount', async () => {
+    const compendiumLinkTargets = [
+      {
+        __typename: 'CompendiumLinkTarget',
+        entryId: toadIdol.id,
+        replacedIds: [],
+        type: 'item',
+        name: 'Toad Idol',
+        texts: [{ __typename: 'CompendiumLinkText', language: 'de', name: 'Krötenidol', wordForms: [], listForms: [] }],
+      },
+    ];
+    const { user, calls } = openEncounters([encounterFixture({ combatants: [combatantFixture()] })], {
+      campaign: { compendiumLinkTargets },
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Loot: Harbour Guard' }));
+    const popover = within(await screen.findByRole('dialog', { name: 'Loot of Harbour Guard' }));
+    await user.type(popover.getByRole('combobox', { name: 'Add loot' }), '3x Krötenidol');
+    await user.click(await popover.findByRole('option', { name: /Add «3x Krötenidol» as 3 × Toad Idol Legendary/ }));
+
+    await waitFor(() =>
+      expect(inputsOf(calls, 'changeEncounterCombatants').at(-1)).toMatchObject({
+        combatants: [{ loot: [{ entryId: toadIdol.id, text: null, count: 3, carriers: 0 }] }],
+      }),
+    );
+    await user.keyboard('{Escape}');
+    const loot = screen.getByRole('list', { name: 'Loot' });
+    expect(within(loot).getByRole('listitem')).toHaveTextContent('3 × Toad Idol');
+    expect(within(loot).getByRole('link', { name: 'Toad Idol' })).toBeInTheDocument();
+  });
+
   it('says that only some of a row have an item, and that each has it again', async () => {
     const loot = [
       { __typename: 'LootItem', entryId: null, text: 'Silver key', carriers: null },
@@ -307,8 +356,8 @@ describe('CampaignEncountersPage', () => {
     expect(popover.getByRole('spinbutton', { name: 'How many have Silver key' })).toHaveAttribute('aria-valuenow', '2');
     await waitFor(() =>
       expect(carriers()).toEqual([
-        { entryId: null, text: 'Silver key', carriers: 2 },
-        { entryId: null, text: 'Worn boots', carriers: 9 },
+        { entryId: null, text: 'Silver key', count: 1, carriers: 2 },
+        { entryId: null, text: 'Worn boots', count: 1, carriers: 9 },
       ]),
     );
     await expectNoAxeViolations(screen.getByRole('dialog', { name: 'Loot of Harbour Guard' }));
@@ -322,7 +371,7 @@ describe('CampaignEncountersPage', () => {
         name: 'Each',
       }),
     );
-    await waitFor(() => expect(carriers()![0]).toEqual({ entryId: null, text: 'Silver key', carriers: 0 }));
+    await waitFor(() => expect(carriers()![0]).toEqual({ entryId: null, text: 'Silver key', count: 1, carriers: 0 }));
     expect(screen.queryByRole('spinbutton', { name: 'How many have Silver key' })).not.toBeInTheDocument();
   });
 
@@ -545,7 +594,8 @@ describe('CampaignEncountersPage', () => {
     const search = '?scene=gone&session=none&group=scene';
     const { user, router } = openEncounters(prepared(), { path: `${list}${search}` });
 
-    await user.click(await screen.findByRole('link', { name: /^Rats/ }));
+    clickOutsideAct(await screen.findByRole('link', { name: /^Rats/ }));
+    await screen.findByRole('button', { name: 'Delete Rats' });
     expect(titles()).toEqual(['Rats', 'Toad pond']);
     expect(router.state.location).toMatchObject({ pathname: `${list}/encounter-2`, search });
 

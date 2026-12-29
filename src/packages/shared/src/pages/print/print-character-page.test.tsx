@@ -1161,15 +1161,21 @@ describe('Printing the spell cards of a character', () => {
 });
 
 describe('The print items of a character', () => {
-  it('are offered to a player who cannot edit it', async () => {
+  it('are offered to a player who can edit it', async () => {
     const user = userEvent.setup();
-    setUp({ at: '/campaigns/campaign-1/characters', character: { viewerCanEdit: false } });
+    setUp({ at: '/campaigns/campaign-1/characters' });
 
     await user.click(await screen.findByRole('button', { name: 'Actions for Aria' }));
 
     expect(await screen.findByRole('menuitem', { name: 'Print character sheet' })).toHaveAttribute('href', path);
     expect(screen.getByRole('menuitem', { name: 'Print spell cards' })).toHaveAttribute('href', `${path}/spells`);
-    expect(screen.queryByRole('menuitem', { name: 'Delete' })).not.toBeInTheDocument();
+  });
+
+  it('are missing for a player who cannot edit it', async () => {
+    setUp({ at: '/campaigns/campaign-1/characters', character: { viewerCanEdit: false } });
+
+    expect(await screen.findByRole('link', { name: 'Aria' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Actions for Aria' })).not.toBeInTheDocument();
   });
 
   it('are missing for a draft', async () => {

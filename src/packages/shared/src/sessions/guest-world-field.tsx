@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import type { ReactNode } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
@@ -44,6 +45,38 @@ export function GuestWorldField({ session: sessionRef, homeWorldName, worlds }: 
     guest && !worlds.some((world) => world.id === guest.worldId) ? [{ id: guest.worldId, name: guest.name }] : [];
 
   return (
+    <GuestWorldSelect
+      homeWorldName={homeWorldName}
+      worlds={[...known, ...worlds]}
+      worldId={guest?.worldId ?? null}
+      disabled={isProcessing}
+      onChange={(worldId) => void execute({ input: { id, worldId } }).catch(showError)}
+    >
+      {guest?.viewerCanView && <Link to={worldPath(guest.worldId)}>{t`Open ${guest.name}`}</Link>}
+    </GuestWorldSelect>
+  );
+}
+
+type GuestWorldSelectProps = {
+  homeWorldName: string;
+  worlds: readonly WorldOption[];
+  worldId: string | null;
+  disabled?: boolean;
+  onChange: (worldId: string | null) => void;
+  children?: ReactNode;
+};
+
+export function GuestWorldSelect({
+  homeWorldName,
+  worlds,
+  worldId,
+  disabled,
+  onChange,
+  children,
+}: GuestWorldSelectProps) {
+  const { t } = useLingui();
+
+  return (
     <PlanSection aria-labelledby="world-heading">
       <Heading level={3} size={HeadingSize.Small} id="world-heading">
         {t`World`}
@@ -55,19 +88,19 @@ export function GuestWorldField({ session: sessionRef, homeWorldName, worlds }: 
         <Combobox
           options={[
             { value: homeWorld, label: homeWorldName, description: t`Home world` },
-            ...[...known, ...worlds].map((world) => ({
+            ...worlds.map((world) => ({
               value: world.id,
               label: world.name,
               description: t`Guest world`,
             })),
           ]}
-          value={guest?.worldId ?? homeWorld}
-          disabled={isProcessing}
+          value={worldId ?? homeWorld}
+          disabled={disabled}
           onValueChange={(next) => {
-            const worldId = next === homeWorld ? null : next;
+            const nextId = next === homeWorld ? null : next;
 
-            if (worldId !== (guest?.worldId ?? null)) {
-              execute({ input: { id, worldId } }).catch(showError);
+            if (nextId !== worldId) {
+              onChange(nextId);
             }
           }}
           placeholder={homeWorldName}
@@ -75,7 +108,7 @@ export function GuestWorldField({ session: sessionRef, homeWorldName, worlds }: 
           emptyText={t`No world found`}
         />
       </Field>
-      {guest?.viewerCanView && <Link to={worldPath(guest.worldId)}>{t`Open ${guest.name}`}</Link>}
+      {children}
     </PlanSection>
   );
 }

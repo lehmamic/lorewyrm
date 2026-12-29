@@ -20,7 +20,7 @@ public sealed class GetCharacterRulePluginQueryHandler(
     public async ValueTask<CharacterRulePluginResponse> Handle(
         GetCharacterRulePluginQuery query, CancellationToken cancellationToken)
     {
-        var (character, campaign) = await loader.LoadAsync(query.CharacterId, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadForReadAsync(query.CharacterId, policy, cancellationToken);
 
         var plugin = await rules.ResolveForClientAsync(character, campaign, query.Client, cancellationToken);
 

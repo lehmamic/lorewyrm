@@ -17,6 +17,7 @@ using DmTool.Application.Encounters.Commands.SetEncounterScene;
 using DmTool.Application.Encounters.Commands.SetEncounterScenes;
 using DmTool.Application.Encounters.Queries.GetEncounter;
 using DmTool.Application.Encounters.Queries.ListCampaignEncounters;
+using DmTool.Application.Encounters.Queries.ListNewEncounterParty;
 using DmTool.Application.Encounters.Queries.RateEncounters;
 using DmTool.Application.Exceptions;
 using DmTool.Application.Statblocks;
@@ -77,7 +78,7 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
 
     private EncounterAccess Access => new(_context.Campaigns);
 
-    private EncounterResponses Responses => new(_context.Characters, _context.Articles, _sessions, _context.OpponentNames);
+    private EncounterResponses Responses => new(_context.Characters, _context.Articles, _sessions, _context.OpponentNames, _context.Readers);
 
     private EncounterEditor Editor => new(_encounters, Access, Responses, _context.Clock);
 
@@ -123,6 +124,39 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
         await new RestoreEncounterCommandHandler(_encounters, Access, Responses, _context.Policy, _context.Clock)
             .Handle(new RestoreEncounterCommand(id), Token);
         Assert.Equal("Trap", (await GetAsync(id)).Title);
+    }
+
+    [Fact]
+    public async Task ANewEncounterIsStoredWithItsOpponentsAndParticipants()
+    {
+        var guard = Guard();
+
+        var created = await CreateAsync(new CreateEncounterCommand(
+            _campaign.Id, "Ambush", [], null, [new CombatantData(null, "Guard", null, guard.Id, null, CombatantSide.Enemy, 2, null)], [_tom.Id]));
+
+        Assert.Equal(2, Assert.Single(created.Combatants).Quantity);
+        Assert.False(created.UsesActiveParty);
+        Assert.Equal(["Tom"], created.Party.Where(entry => entry.TakesPart).Select(entry => entry.Name));
+    }
+
+    [Fact]
+    public async Task TheFormOfANewEncounterOffersThePartyToGameMastersOnly()
+    {
+        Assert.Equal(
+            (await CreateAsync()).Party.Select(entry => (entry.Name, entry.Level, entry.TakesPart)),
+            (await NewPartyAsync()).Select(entry => (entry.Name, entry.Level, entry.TakesPart)));
+
+        _context.SignedIn = _player;
+        await Assert.ThrowsAsync<ResourceNotFoundException>(NewPartyAsync);
+    }
+
+    [Fact]
+    public async Task ANewEncounterWithAnUnknownParticipantIsNotStored()
+    {
+        await Assert.ThrowsAnyAsync<Exception>(() =>
+            CreateAsync(new CreateEncounterCommand(_campaign.Id, "Ambush", [], null, null, [CharacterId.New()])));
+
+        Assert.Empty(await ListAsync());
     }
 
     [Fact]
@@ -211,6 +245,28 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
         Assert.All(copy.Combatants[0].Loot, item => Assert.Null(item.Carriers));
         await Assert.ThrowsAsync<DomainException>(() => FillAsync(id, Entry() with { Loot = [Gold(51)] }));
         await Assert.ThrowsAsync<DomainException>(() => FillAsync(id, Entry() with { Loot = [Gold(-1)] }));
+    }
+
+    [Fact]
+    public async Task SaysHowManyOfAnEntryACarrierHasAndKeepsItWhenNothingIsSent()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        LootItemData Toad(int? count, int? carriers = null) => new(EntryId: CaveToad, Carriers: carriers, Count: count);
+
+        var filled = await FillAsync(id, Entry(quantity: 4) with { Loot = [Toad(3, carriers: 2), Toad(null)] });
+        Assert.Equal([3, 1], filled.Combatants[0].Loot.Select(item => item.Count));
+
+        // What an older Studio or an agent sends: no count.
+        var kept = await FillAsync(id, Again(filled.Combatants[0]) with { Loot = [Toad(null), Toad(null), Toad(null)] });
+        Assert.Equal([(3, 2), (1, null), (1, null)], kept.Combatants[0].Loot.Select(item => (item.Count, item.Carriers)));
+
+        var changed = await FillAsync(id, Again(kept.Combatants[0]) with { Loot = [Toad(7)] });
+        Assert.Equal((7, 2), Assert.Single(changed.Combatants[0].Loot.Select(item => (item.Count, item.Carriers))));
+
+        await Assert.ThrowsAsync<InvalidInputException>(() =>
+            FillAsync(id, Entry() with { Loot = [new LootItemData(Text: "Gold", Count: 2)] }));
+        await Assert.ThrowsAsync<DomainException>(() => FillAsync(id, Entry() with { Loot = [Toad(0)] }));
+        await Assert.ThrowsAsync<DomainException>(() => FillAsync(id, Entry() with { Loot = [Toad(10_001)] }));
     }
 
     [Fact]
@@ -549,7 +605,7 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
             row.NpcId is { } npcId ? ArticleId.From(npcId) : null,
             row.Side,
             row.Quantity,
-            [.. row.Loot.Select(item => new LootItemData(item.EntryId, item.Text))]);
+            [.. row.Loot.Select(item => new LootItemData(item.EntryId, item.Text, Count: item.Count))]);
 
     [Fact]
     public async Task AnNpcThatAccompaniesTheGroupLeavesItsPlaceUntilItReturns()
@@ -596,7 +652,7 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
     private Article Npc(NpcStatblock? statblock)
     {
         var npc = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Vex", ArticleCategory.Person));
-        npc.ChangeNpc(new NpcDetails(null, null, null, null, null, null, statblock, []), WorldFactory.CreatedAt);
+        npc.ChangeNpc(new NpcDetails(statblock, []), WorldFactory.CreatedAt);
         return npc;
     }
 
@@ -616,15 +672,22 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
             .Handle(new SetEncounterScenesCommand(id, sceneIds), Token);
 
     private async Task<EncounterResponse> CreateAsync(ArticleId? sceneId = null, SessionId? sessionId = null) =>
+        await CreateAsync(new CreateEncounterCommand(_campaign.Id, "Ambush", sceneId is { } scene ? [scene] : [], sessionId));
+
+    private async Task<EncounterResponse> CreateAsync(CreateEncounterCommand command) =>
         await new CreateEncounterCommandHandler(_encounters, Access, References, Responses, _context.Policy, _context.Clock)
-            .Handle(new CreateEncounterCommand(_campaign.Id, "Ambush", sceneId is { } scene ? [scene] : [], sessionId), Token);
+            .Handle(command, Token);
+
+    private async Task<IReadOnlyList<EncounterCharacterResponse>> NewPartyAsync() =>
+        await new ListNewEncounterPartyQueryHandler(Access, _context.Characters, _context.Policy)
+            .Handle(new ListNewEncounterPartyQuery(_campaign.Id), Token);
 
     private async Task<EncounterResponse> FillAsync(EncounterId id, params CombatantData[] combatants) =>
         await new ChangeEncounterCombatantsCommandHandler(Editor, References, _context.Characters, _context.Policy)
             .Handle(new ChangeEncounterCombatantsCommand(id, combatants), Token);
 
     private async Task<EncounterResponse> ChooseAsync(EncounterId id, IReadOnlyList<CharacterId>? participants) =>
-        await new ChangeEncounterParticipantsCommandHandler(Editor, _context.Characters, _context.Policy)
+        await new ChangeEncounterParticipantsCommandHandler(Editor, References, _context.Policy)
             .Handle(new ChangeEncounterParticipantsCommand(id, participants), Token);
 
     private async Task<EncounterResponse> LinkAsync(EncounterId id, ArticleId? sceneId) =>

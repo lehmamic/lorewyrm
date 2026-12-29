@@ -1,11 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
 import { CircleCheck, FileQuestion } from 'lucide-react';
+import { Fragment } from 'react';
 import { graphql } from 'react-relay';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 
 import {
   Badge,
   Button,
+  ButtonVariant,
   DescriptionDetails,
   DescriptionItem,
   DescriptionList,
@@ -13,6 +15,7 @@ import {
   EmptyState,
   SettingsSection,
   SettingsSectionBody,
+  SettingsSectionFooter,
   Table,
   TableBody,
   TableCell,
@@ -23,8 +26,11 @@ import {
 
 import { ArticleCategory } from '../../articles/article-category';
 import { useArticleLabels } from '../../articles/use-article-labels';
+import { DeleteButton } from '../../compendium-cleanup/delete-unused';
 import { referencePath } from '../../compendium-cleanup/reference-path';
+import { ReplaceEntryDialog } from '../../compendium-cleanup/replace-entry-dialog';
 import { rowsPerStep, ShowMoreFooter } from '../../compendium-cleanup/show-more-footer';
+import { useDeleteRemovedContentMutation } from '../../compendium-cleanup/use-delete-removed-content-mutation';
 import {
   ReferencePlace,
   referencePlaces,
@@ -35,7 +41,8 @@ import { useLocale } from '../../i18n/locale-provider';
 import { useMigrationLabels } from '../../migrations/use-migration-labels';
 import { parseInstant } from '../../relay/scalars';
 import { useRevisitedQuery } from '../../relay/use-revisited-query';
-import { adminCleanupPath } from '../../routing/app-path';
+import { adminCleanupLayerPath, adminCleanupPath, adminMigrationPath } from '../../routing/app-path';
+import { TextLink } from '../../routing/text-link.styled';
 import { shownParameter } from '../../routing/url-state/url-parameter';
 import { UrlHistory, useUrlState } from '../../routing/url-state/use-url-state';
 import { PageQueryBoundary } from '../page-query-boundary';
@@ -43,7 +50,7 @@ import type {
   adminCleanupReferencesQuery,
   adminCleanupReferencesQuery$data,
 } from './__generated__/adminCleanupReferencesQuery.graphql';
-import { CleanupLink } from './admin-cleanup-references.styled';
+import { useCleanup } from './use-cleanup';
 
 type Removed = NonNullable<adminCleanupReferencesQuery$data['compendiumReferences']>;
 type Reference = Removed['references'][number];
@@ -56,12 +63,58 @@ const shownSchema = {
   [ReferencePlace.Loot]: shownParameter('loot', rowsPerStep),
   [ReferencePlace.Encounter]: shownParameter('encounters', rowsPerStep),
   [ReferencePlace.MarkdownLink]: shownParameter('links', rowsPerStep),
+  compendium: shownParameter('compendium', rowsPerStep),
 };
+
+function RemovedActions({ removed }: { removed: Removed }) {
+  const { t } = useLingui();
+  const navigate = useNavigate();
+  const deletion = useDeleteRemovedContentMutation();
+  const cleanUp = useCleanup();
+  const { entryId = null, packId = null, name, isUsed } = removed;
+
+  if (isUsed) {
+    return entryId === null ? null : (
+      <SettingsSectionFooter
+        hint={
+          packId === null
+            ? t`Choose an entry that takes its place, or keep it as it is.`
+            : t`Another pack still brings this entry. Choose one that takes its place, or keep it as it is.`
+        }
+      >
+        <ReplaceEntryDialog
+          entryId={entryId}
+          name={name}
+          hasReplacement={removed.replacement != null}
+          onReplaced={(runId) => void navigate(adminMigrationPath(runId))}
+        />
+      </SettingsSectionFooter>
+    );
+  }
+
+  const deleteIt = async () => {
+    const isDeleted = await cleanUp(
+      async () => (await deletion.execute({ items: [{ entryId, packId }] })).deleteRemovedContent.cleanupResult,
+      () => t`Deleted ${name}`,
+    );
+    if (isDeleted) {
+      void navigate(adminCleanupPath);
+    }
+  };
+
+  return (
+    <SettingsSectionFooter hint={t`You can undo it right afterwards.`}>
+      <DeleteButton variant={ButtonVariant.Destructive} onDelete={deleteIt}>
+        {t`Delete`}
+      </DeleteButton>
+    </SettingsSectionFooter>
+  );
+}
 
 function RemovedFacts({ removed }: { removed: Removed }) {
   const { t } = useLingui();
   const { formatInstant } = useDateFormat();
-  const { entryId, packId } = removed;
+  const { entryId, packId, replacement } = removed;
   const date = formatInstant(parseInstant(removed.removedAt));
   const kind = !entryId ? t`Retired pack` : packId ? t`Removed layer` : t`Removed entry`;
   const facts = [
@@ -69,12 +122,13 @@ function RemovedFacts({ removed }: { removed: Removed }) {
     ...(entryId ? [{ term: t`Entry id`, details: entryId }] : []),
     ...(packId ? [{ term: t`Content pack`, details: packId }] : []),
     { term: entryId ? t`Removed on` : t`Retired on`, details: date },
+    ...(replacement ? [{ term: t`Replaced by`, details: `${replacement.name} (${replacement.entryId})` }] : []),
   ];
 
   return (
     <SettingsSection
       title={removed.name}
-      description={<CleanupLink to={adminCleanupPath}>{t`All removed content`}</CleanupLink>}
+      description={<TextLink to={adminCleanupPath}>{t`All removed content`}</TextLink>}
     >
       <SettingsSectionBody>
         <DescriptionList>
@@ -85,7 +139,11 @@ function RemovedFacts({ removed }: { removed: Removed }) {
             </DescriptionItem>
           ))}
         </DescriptionList>
+        {!entryId &&
+          removed.isUsed &&
+          t`Its entries are still used. Choose a replacement for each of them, or keep the pack.`}
       </SettingsSectionBody>
+      <RemovedActions removed={removed} />
     </SettingsSection>
   );
 }
@@ -93,23 +151,29 @@ function RemovedFacts({ removed }: { removed: Removed }) {
 function ReferenceTable({
   title,
   references,
-  showsEntries,
+  packId,
 }: {
   title: string;
   references: readonly Reference[];
-  showsEntries: boolean;
+  packId: string | null;
 }) {
   const { t } = useLingui();
   const { kindLabel } = useMigrationLabels();
   const { categoryLabel } = useArticleLabels();
 
-  const entryNames = ({ entries }: Reference) => {
-    const names = entries
-      .slice(0, namesPerRow)
-      .map(({ name }) => name)
-      .join(', ');
+  const entryLinks = ({ entries }: Reference, ofPack: string) => {
     const rest = entries.length - namesPerRow;
-    return rest > 0 ? t`${names} and ${rest} more` : names;
+    return (
+      <>
+        {entries.slice(0, namesPerRow).map(({ entryId, name }, index) => (
+          <Fragment key={entryId}>
+            {index > 0 && ', '}
+            <TextLink to={adminCleanupLayerPath(entryId, ofPack)}>{name}</TextLink>
+          </Fragment>
+        ))}
+        {rest > 0 && ` ${t`and ${rest} more`}`}
+      </>
+    );
   };
   const nameOf = ({ name, kind }: Reference) => name ?? (kind === 'CHARACTER' ? t`Unnamed character` : kindLabel(kind));
 
@@ -120,7 +184,7 @@ function ReferenceTable({
           <TableHead>{t`Name`}</TableHead>
           <TableHead>{t`Type`}</TableHead>
           <TableHead>{t`Campaign or world`}</TableHead>
-          {showsEntries && <TableHead>{t`Entries used`}</TableHead>}
+          {packId && <TableHead>{t`Entries used`}</TableHead>}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -130,17 +194,47 @@ function ReferenceTable({
           return (
             <TableRow key={`${reference.kind}:${reference.targetId}`}>
               <TableCell>
-                {path ? <CleanupLink to={path}>{nameOf(reference)}</CleanupLink> : nameOf(reference)}{' '}
+                {path ? <TextLink to={path}>{nameOf(reference)}</TextLink> : nameOf(reference)}{' '}
                 {reference.isDeleted && <Badge>{t`Deleted`}</Badge>}
               </TableCell>
               <TableCell>
                 {reference.category ? categoryLabel(reference.category as ArticleCategory) : kindLabel(reference.kind)}
               </TableCell>
               <TableCell>{reference.campaignName ?? reference.worldName ?? '–'}</TableCell>
-              {showsEntries && <TableCell>{entryNames(reference)}</TableCell>}
+              {packId && <TableCell>{entryLinks(reference, packId)}</TableCell>}
             </TableRow>
           );
         })}
+      </TableBody>
+    </Table>
+  );
+}
+
+function ContentTable({ title, content }: { title: string; content: Removed['content'] }) {
+  const { t } = useLingui();
+  const kinds: Record<string, string> = {
+    ENTRY: t`Entry`,
+    BOOK_SECTION: t`Book section`,
+    RULE_PLUGIN: t`Rule plugin`,
+  };
+
+  return (
+    <Table aria-label={title}>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{t`Name`}</TableHead>
+          <TableHead>{t`Type`}</TableHead>
+          <TableHead>{t`Id`}</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {content.map(({ kind, targetId, name }) => (
+          <TableRow key={`${kind}:${targetId}`}>
+            <TableCell>{name}</TableCell>
+            <TableCell>{kinds[kind] ?? kind}</TableCell>
+            <TableCell>{targetId}</TableCell>
+          </TableRow>
+        ))}
       </TableBody>
     </Table>
   );
@@ -159,6 +253,16 @@ function References({ entryId, packId }: { entryId: string | null; packId: strin
           entryId
           packId
           removedAt
+          isUsed
+          replacement {
+            entryId
+            name
+          }
+          content {
+            kind
+            targetId
+            name
+          }
           references {
             place
             kind
@@ -198,14 +302,18 @@ function References({ entryId, packId }: { entryId: string | null; packId: strin
     );
   }
 
+  const contentCount = removed.content.length.toLocaleString(locale);
+  const contentTitle = t`Compendium (${contentCount})`;
+  const visibleContent = removed.content.slice(0, shown.compendium);
+
   return (
     <>
       <RemovedFacts removed={removed} />
-      {removed.references.length === 0 && (
+      {!removed.isUsed && (
         <EmptyState
           icon={<CircleCheck />}
           title={t`Nothing uses it any more`}
-          description={t`No character, NPC stat block, loot, encounter or text refers to it. Other entries and books of the compendium are not checked.`}
+          description={t`No character, NPC stat block, loot, encounter, text or other content of the compendium refers to it.`}
         />
       )}
       {referencePlaces.map((place) => {
@@ -218,7 +326,11 @@ function References({ entryId, packId }: { entryId: string | null; packId: strin
         return (
           references.length > 0 && (
             <SettingsSection key={place} title={title}>
-              <ReferenceTable title={title} references={visible} showsEntries={!removed.entryId} />
+              <ReferenceTable
+                title={title}
+                references={visible}
+                packId={removed.entryId ? null : (removed.packId ?? null)}
+              />
               <ShowMoreFooter
                 visible={visible.length}
                 total={references.length}
@@ -228,6 +340,19 @@ function References({ entryId, packId }: { entryId: string | null; packId: strin
           )
         );
       })}
+      {removed.content.length > 0 && (
+        <SettingsSection
+          title={contentTitle}
+          description={t`Entries, books and rule systems that link to it. The links lead to the replacement once you choose one.`}
+        >
+          <ContentTable title={contentTitle} content={visibleContent} />
+          <ShowMoreFooter
+            visible={visibleContent.length}
+            total={removed.content.length}
+            onShow={(shownCount) => change({ compendium: shownCount }, { history: UrlHistory.Replace })}
+          />
+        </SettingsSection>
+      )}
     </>
   );
 }

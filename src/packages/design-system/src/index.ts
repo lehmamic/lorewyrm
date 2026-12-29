@@ -118,6 +118,13 @@ export {
 export { DatePicker, type DatePickerProps } from './components/date-time/date-picker';
 export { DateTimePicker, type DateTimePickerProps } from './components/date-time/date-time-picker';
 export { normalizeTimeInput, type WeekStartsOn } from './components/date-time/date-utils';
+export {
+  MonthCalendar,
+  type MonthCalendarDayAction,
+  MonthCalendarEntry,
+  type MonthCalendarEntryProps,
+  type MonthCalendarProps,
+} from './components/date-time/month-calendar';
 export { TimePicker, type TimePickerProps } from './components/date-time/time-picker';
 export { ActivityPill, type ActivityPillProps } from './components/feedback/activity-pill';
 export { ActivityPillPlacement } from './components/feedback/activity-pill-placement';
@@ -221,7 +228,6 @@ export {
   type AppShellProps,
 } from './components/layout/app-shell';
 export { AppShellAside, type AppShellAsideProps } from './components/layout/app-shell-aside';
-export { AppShellAsideKind } from './components/layout/app-shell-aside-kind';
 export { ContentArea, type ContentAreaProps } from './components/layout/content-area';
 export { ContentWidth } from './components/layout/content-width';
 export {

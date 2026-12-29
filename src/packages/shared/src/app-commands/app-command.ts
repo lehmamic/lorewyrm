@@ -63,6 +63,8 @@ export type AppCommandHit = {
   key: string;
   title: string;
   description?: string;
+  // Found by the search like the title, but never shown
+  keywords?: readonly string[];
   icon?: ReactNode;
   parameters: AppCommandValues;
 };

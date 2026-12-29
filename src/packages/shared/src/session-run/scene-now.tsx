@@ -4,6 +4,8 @@ import { graphql, useFragment } from 'react-relay';
 
 import { Button, Heading, HeadingSize, Spinner, Text, TextColor } from '@lorewyrm/design-system';
 
+import { ArticleLanguageHint, useTextLanguage } from '../articles/article-language-hint';
+import { ArticleMarkdown } from '../articles/article-markdown';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import { MarkdownText } from '../markdown/markdown-text';
@@ -53,20 +55,26 @@ type SceneTextProps = {
 
 function SceneText({ sceneId, combatants, choices, companionIds, session }: SceneTextProps) {
   const { t } = useLingui();
-  const { summary, content, assigned } = useSceneArticle(sceneId);
+  const { summary, content, language, languages, assigned } = useSceneArticle(sceneId);
+  const lang = useTextLanguage(language);
   const { readAloud, sequence, npcs: npcText, clues } = splitScene(content);
 
   return (
     <LinkScope self={{ kind: LinkKind.Article, id: sceneId }}>
-      {summary && <Text color={TextColor.Muted}>{summary}</Text>}
+      <ArticleLanguageHint language={language} languages={languages} />
+      {summary && (
+        <Text color={TextColor.Muted} lang={lang}>
+          {summary}
+        </Text>
+      )}
       {!content && <Text color={TextColor.Muted}>{t`This scene has no text yet.`}</Text>}
       {readAloud && (
         <SceneBlock aria-labelledby="run-read-aloud-heading">
           <Heading level={3} size={HeadingSize.Small} id="run-read-aloud-heading">
             {t`Read aloud`}
           </Heading>
-          <ReadAloud>
-            <MarkdownText>{readAloud}</MarkdownText>
+          <ReadAloud lang={lang}>
+            <MarkdownText language={language}>{readAloud}</MarkdownText>
           </ReadAloud>
         </SceneBlock>
       )}
@@ -75,13 +83,14 @@ function SceneText({ sceneId, combatants, choices, companionIds, session }: Scen
           <Heading level={3} size={HeadingSize.Small} id="run-sequence-heading">
             {t`Sequence`}
           </Heading>
-          <MarkdownText>{sequence}</MarkdownText>
+          <ArticleMarkdown language={language}>{sequence}</ArticleMarkdown>
         </SceneBlock>
       )}
       <SceneNpcBlock
         sceneId={sceneId}
         text={npcText}
         content={content}
+        language={language}
         combatants={combatants}
         assigned={assigned}
         choices={choices}
@@ -93,7 +102,7 @@ function SceneText({ sceneId, combatants, choices, companionIds, session }: Scen
           <Heading level={3} size={HeadingSize.Small} id="run-clues-heading">
             {t`Clues`}
           </Heading>
-          <MarkdownText>{clues}</MarkdownText>
+          <ArticleMarkdown language={language}>{clues}</ArticleMarkdown>
         </SceneBlock>
       )}
     </LinkScope>

@@ -4,11 +4,19 @@ import { isCampaignNpc } from '../articles/article-category';
 import type { EntryRef } from './entry-ref';
 import { LinkKind } from './link-kind';
 
+export type LinkText = {
+  language: string;
+  name?: string | null;
+  aliases?: readonly string[];
+  wordForms?: readonly string[];
+  listForms?: readonly string[];
+};
+
 export type LinkTarget = EntryRef & {
   name: string;
   aliases: readonly string[];
-  wordForms?: readonly string[];
-  listForms?: readonly string[];
+  // Every language, also the shown one. Without any the name belongs to every language, like that of a character.
+  texts?: readonly LinkText[];
   category: string | null;
   typeDefinition?: EntryTypeDefinition | null;
   isCampaignArticle: boolean;

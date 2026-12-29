@@ -22,6 +22,16 @@ public sealed class RemovedRulePluginTests
     }
 
     [Fact]
+    public void ACleanedUpVersionHasNoReplacement()
+    {
+        var plugin = Plugin("1.0.0");
+
+        var removed = RemovedRulePlugin.CleanedUp(plugin, [], Now);
+
+        Assert.Equal((plugin.Id, plugin.ContentHash, null, Now), (removed.Id, removed.ContentHash, removed.ReplacedBy, removed.RemovedAt));
+    }
+
+    [Fact]
     public void IsNotReplacedByItself()
     {
         var plugin = Plugin("1.0.0");

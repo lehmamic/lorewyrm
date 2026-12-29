@@ -6,6 +6,7 @@ export type RankCandidate<TGroup extends string> = {
   key: string;
   title: string;
   description?: string;
+  keywords?: readonly string[];
   group: TGroup;
   isMatchedBySource?: boolean;
 };
@@ -25,10 +26,11 @@ export function matchCandidate(text: string, candidate: RankCandidate<string>) {
     return match;
   }
 
-  const matchesDescription =
-    text.length >= minDescriptionQuery && !!candidate.description && includesFolded(text, candidate.description);
+  const isInTexts =
+    text.length >= minDescriptionQuery &&
+    [candidate.description, ...(candidate.keywords ?? [])].some((value) => value && includesFolded(text, value));
 
-  return matchesDescription || candidate.isMatchedBySource ? { score: 0, positions: [] } : null;
+  return isInTexts || candidate.isMatchedBySource ? { score: 0, positions: [] } : null;
 }
 
 function recentBonus(key: string, recentKeys: readonly string[]): number {

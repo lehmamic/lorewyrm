@@ -6,17 +6,29 @@ public sealed record LootItem
 {
     public const int TextMaxLength = 200;
 
-    private LootItem(CompendiumEntryId? entryId, string? text)
+    public const int MaxCount = 10_000;
+
+    private LootItem(CompendiumEntryId? entryId, string? text, int count)
     {
         EntryId = entryId;
         Text = text;
+        Count = count;
     }
 
     public CompendiumEntryId? EntryId { get; }
 
     public string? Text { get; }
 
-    public static LootItem OfEntry(CompendiumEntryId id) => new(id, null);
+    // How many of the entry one carrier has, a text says its amount itself.
+    public int Count { get; }
 
-    public static LootItem OfText(string text) => new(null, Domain.Text.Required(text, TextMaxLength, "text of a loot item"));
+    public (CompendiumEntryId? EntryId, string? Text) Key => (EntryId, Text);
+
+    public static LootItem OfEntry(CompendiumEntryId id, int count = 1) =>
+        count is < 1 or > MaxCount
+            ? throw new DomainException($"The count of a loot item is 1 to {MaxCount}.")
+            : new(id, null, count);
+
+    public static LootItem OfText(string text) =>
+        new(null, Domain.Text.Required(text, TextMaxLength, "text of a loot item"), 1);
 }

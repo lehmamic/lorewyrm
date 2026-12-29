@@ -10,6 +10,7 @@ public sealed class ListNpcAppearancesQueryHandler(
     IArticleRepository articles,
     IEncounterRepository encounters,
     ArticleScopes scopes,
+    ArticleResponses responses,
     IAuthorizationPolicy policy)
     : IQueryHandler<ListNpcAppearancesQuery, NpcAppearancesResponse>
 {
@@ -34,12 +35,12 @@ public sealed class ListNpcAppearancesQueryHandler(
             .Where(article => policy.Reveal(article.AssignedNpcs, grant.Campaign.Members)?.Contains(npc.Id) == true)
             .Select(article => article.Id)
             .ToHashSet();
-        var found = candidates
+        var appearances = candidates
             .Where(article => article.Id == npc.ParentId
                               || holders.Contains(article.Id)
                               || scenes.Contains(article.Id)
-                              || mentions.IsIn(article))
-            .ToSummaries(policy, grant.Campaign);
+                              || mentions.IsIn(article));
+        var found = await responses.SummariesAsync(appearances, grant.Campaign, cancellationToken);
 
         return new NpcAppearancesResponse(
             found,

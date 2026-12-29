@@ -32,8 +32,10 @@ type SessionLogEditorProps = {
   isReleased: boolean;
   isSecretReleased: boolean;
   isProcessing: boolean;
-  onSave: (draft: SessionLogDraft) => Promise<unknown>;
-  onClose: () => void;
+  submitLabel: string;
+  onSave: (draft: SessionLogDraft) => Promise<string>;
+  onSaved: (id: string) => void;
+  onCancel: () => void;
 };
 
 type CharacterSelectProps = {
@@ -115,8 +117,10 @@ export function SessionLogEditor({
   isReleased,
   isSecretReleased,
   isProcessing,
+  submitLabel,
   onSave,
-  onClose,
+  onSaved,
+  onCancel,
 }: SessionLogEditorProps) {
   const { t } = useLingui();
   const { kindLabel } = useSessionLogLabels();
@@ -137,9 +141,9 @@ export function SessionLogEditor({
     event.preventDefault();
 
     try {
-      await onSave(draft);
+      const id = await onSave(draft);
       if (form.current) {
-        onClose();
+        onSaved(id);
       }
     } catch (error) {
       showError(error);
@@ -199,9 +203,9 @@ export function SessionLogEditor({
       )}
       <LogEditorActions>
         <Button type="submit" variant={ButtonVariant.Primary} disabled={isProcessing || isEmpty}>
-          {t`Save`}
+          {submitLabel}
         </Button>
-        <Button type="button" variant={ButtonVariant.Ghost} onClick={onClose}>
+        <Button type="button" variant={ButtonVariant.Ghost} disabled={isProcessing} onClick={onCancel}>
           {t`Cancel`}
         </Button>
       </LogEditorActions>

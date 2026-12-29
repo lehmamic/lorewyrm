@@ -85,7 +85,7 @@ export function ArticleView({
   const holdsNpcs = article.category === ArticleCategory.Plot || article.category === ArticleCategory.Scene;
 
   return (
-    <DocumentLayout isReading>
+    <DocumentLayout>
       <DocumentMain>
         <ArticleReading article={article} campaignId={scope.kind === ArticleScopeKind.Campaign ? scope.id : null} />
       </DocumentMain>

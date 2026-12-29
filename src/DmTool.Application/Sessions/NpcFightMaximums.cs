@@ -43,8 +43,9 @@ public sealed partial class NpcFightMaximums(
     private async Task RefreshAsync(SessionId sessionId, Article npc, bool keepsUnread)
     {
         int? maximum = null;
+        // Only the values count here, so any language does.
         var combatant = new Combatant(
-            CombatantId.New(), npc.Name, CombatantSource.OfNpc(npc.Id), CombatantSide.Enemy, quantity: 1, []);
+            CombatantId.New(), npc.TextFor(ContentLanguage.Fallback).Name, CombatantSource.OfNpc(npc.Id), CombatantSide.Enemy, quantity: 1, []);
 
         await editor.EditAsync(
             sessionId,

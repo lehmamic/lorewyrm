@@ -9,7 +9,6 @@ import {
   ButtonVariant,
   type PaperFormat,
   SegmentedControl,
-  Spinner,
   Tone,
   VisuallyHidden,
 } from '@lorewyrm/design-system';
@@ -120,7 +119,7 @@ export function PrintLayout({ backTo, children }: PrintLayoutProps) {
       )}
       <PrintDocumentContext value={setPrinted}>
         <PrintContent>
-          <LocaleScope locale={locale} fallback={<Spinner label={t`Loading`} />}>
+          <LocaleScope locale={locale}>
             <PrintFormatContext value={format}>
               <PageQueryBoundary>{children}</PageQueryBoundary>
             </PrintFormatContext>

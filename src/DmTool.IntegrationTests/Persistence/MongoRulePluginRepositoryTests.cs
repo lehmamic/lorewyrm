@@ -91,6 +91,25 @@ public sealed class MongoRulePluginRepositoryTests(MongoFixture mongo) : IClassF
     }
 
     [Fact]
+    public async Task ACleanedUpPluginHasNoReplacementAndComesBackWithTheUndo()
+    {
+        var (repository, _) = await CreateAsync();
+        var plugin = Plugin("1.0.0");
+        await repository.AddAsync(plugin, Token);
+        await repository.RemoveAsync(RemovedRulePlugin.CleanedUp(plugin, [], WorldFactory.CreatedAt), Token);
+
+        var removed = (await repository.FindRemovedAsync(plugin.Id, Token))!;
+        Assert.Equal((plugin.ContentHash, null), (removed.ContentHash, removed.ReplacedBy));
+        Assert.Empty(await repository.ListAsync(Token));
+
+        await repository.RestoreAsync(plugin, Token);
+        await repository.RestoreAsync(plugin, Token);
+
+        Assert.Null(await repository.FindRemovedAsync(plugin.Id, Token));
+        Assert.Equal((plugin.Script, plugin.InstalledAt), (Assert.Single(await repository.ListAsync(Token)).Script, plugin.InstalledAt));
+    }
+
+    [Fact]
     public async Task ListsTheClaimsOfRemovedPluginsAndReadsADocumentWithoutThem()
     {
         var (repository, database) = await CreateAsync();

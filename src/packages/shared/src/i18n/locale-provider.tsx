@@ -1,63 +1,47 @@
-import { type Messages, setupI18n } from '@lingui/core';
+import { setupI18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { usePlatform } from '../platform/platform-context';
-import { type LoadMessages, loadSharedMessages } from './load-messages';
-import { loadWithFallback } from './load-with-fallback';
-import { initialLocale, type Locale, storeLocale } from './locale';
+import { initialLocale, Locale, storeLocale } from './locale';
 import { LocaleContext, type LocaleContextValue } from './locale-context';
+import { type MessageCatalogs, sharedCatalogs } from './message-catalogs';
 
 type LocaleProviderProps = {
   children: ReactNode;
   initial?: Locale;
-  loadMessages?: LoadMessages;
+  appCatalogs?: MessageCatalogs;
 };
 
-export function LocaleProvider({ children, initial, loadMessages }: LocaleProviderProps) {
+export function LocaleProvider({ children, initial, appCatalogs }: LocaleProviderProps) {
   const { storage } = usePlatform();
-  const [i18n] = useState(() => setupI18n());
   const [locale, setLocaleState] = useState<Locale>(() => initial ?? initialLocale(storage));
-  const [activeLocale, setActiveLocale] = useState<Locale | null>(null);
+  const [i18n] = useState(() =>
+    setupI18n({
+      locale,
+      messages: {
+        [Locale.English]: { ...sharedCatalogs.en, ...appCatalogs?.en },
+        [Locale.German]: { ...sharedCatalogs.de, ...appCatalogs?.de },
+      },
+    }),
+  );
 
   useEffect(() => {
-    let cancelled = false;
-
-    const activate = (messages: Messages) => {
-      if (cancelled) {
-        return;
-      }
-
-      i18n.loadAndActivate({ locale, messages });
-      document.documentElement.lang = locale;
-      setActiveLocale(locale);
-    };
-
-    Promise.all([
-      loadWithFallback(loadSharedMessages, locale),
-      loadMessages ? loadWithFallback(loadMessages, locale) : {},
-    ])
-      .then(([shared, app]) => activate({ ...shared, ...app }))
-      .catch((error: unknown) => console.error('Failed to load messages', error));
-
-    return () => {
-      cancelled = true;
-    };
-  }, [i18n, locale, loadMessages]);
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const setLocale = useCallback(
     (next: Locale) => {
       storeLocale(storage, next);
+      if (i18n.locale !== next) {
+        i18n.activate(next);
+      }
       setLocaleState(next);
     },
-    [storage],
+    [i18n, storage],
   );
 
   const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale]);
-
-  if (!activeLocale) {
-    return null;
-  }
 
   return (
     <LocaleContext.Provider value={value}>

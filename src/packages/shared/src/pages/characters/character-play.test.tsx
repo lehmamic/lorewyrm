@@ -12,6 +12,7 @@ import {
   type CharacterFixture,
   characterFixture,
   createFixtureApi,
+  ownerFixture,
   workflowDraftFixture,
 } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
@@ -568,6 +569,69 @@ describe('Playing a character', () => {
 
     expect(await screen.findByRole('progressbar', { name: 'Hit Points' })).toBeInTheDocument();
     expect(calls).toEqual([]);
+  });
+});
+
+describe('The character of a fellow player', () => {
+  const fellow = {
+    owner: ownerFixture('user-2', 'Ada'),
+    viewerIsOwner: false,
+    viewerCanEdit: false,
+  };
+
+  it('shows the whole sheet and nothing that changes or rolls', async () => {
+    const { container, calls } = setUp(fellow, { used: { hitPoints: 5 } });
+
+    expect(await screen.findByText('Played by Ada')).toBeVisible();
+    const sheet = await screen.findByRole('region', { name: 'Overview' });
+    expect(sheet).toHaveTextContent(/Armor Class\D*16/);
+    expect(container).toHaveTextContent(/23\D*28/);
+    for (const name of [/^Actions for/, /^Roll/, /rest$/, /^Change/, /^Add/, 'Damage', 'Level up']) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    }
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(calls).toEqual([]);
+    await expectNoAxeViolations(container);
+  });
+
+  it.each([
+    ['prints the own character', {}, 1],
+    ['does not print the one of a fellow player', fellow, 0],
+  ])('%s from the command bar', async (_, overrides, commands) => {
+    const { user } = setUp(overrides);
+    await screen.findByRole('region', { name: 'Overview' });
+
+    await user.keyboard('{Control>}p{/Control}');
+    await screen.findByRole('dialog', { name: 'Command bar' });
+    await user.keyboard('Copy link');
+    expect(await screen.findByRole('option', { name: /Copy link/ })).toBeVisible();
+    await user.clear(screen.getByRole('combobox'));
+    await user.keyboard('Print');
+
+    await waitFor(() => expect(screen.queryByRole('option', { name: /Copy link/ })).not.toBeInTheDocument());
+    expect(screen.queryAllByRole('option', { name: /Print character sheet/ })).toHaveLength(commands);
+  });
+
+  it('keeps the values of the player while they are outdated and does not calculate them again', async () => {
+    const deriveStats = vi.fn(() => Promise.resolve({ ...stats, values: { ...stats.values, armorClass: 99 } }));
+    const { container, calls } = setUp({ ...fellow, isCalculationOutdated: true }, {}, { deriveStats });
+
+    expect(await screen.findByRole('region', { name: 'Overview' })).toHaveTextContent('16');
+    expect(container).not.toHaveTextContent('99');
+    expect(calls).toEqual([]);
+  });
+
+  it('does not tell how to unlock an option or to end a hold', async () => {
+    const { container } = setUp({
+      ...fellow,
+      lockedOptions: [locked],
+      migrationHold: { __typename: 'MigrationHold', reason: 'FAILED', targetVersion: '2.0.0', missingEntries: [] },
+    });
+
+    expect(await screen.findByRole('region', { name: 'Overview' })).toBeVisible();
+    expect(container).not.toHaveTextContent('Some options of this character are not available here');
+    expect(screen.queryByRole('status', { name: /version/ })).not.toBeInTheDocument();
   });
 });
 

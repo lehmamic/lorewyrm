@@ -18,7 +18,7 @@ public sealed class StartCharacterWorkflowCommandHandler(
 {
     public async ValueTask<CharacterResponse> Handle(StartCharacterWorkflowCommand command, CancellationToken cancellationToken)
     {
-        var (character, campaign) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadForEditAsync(command.CharacterId, policy, cancellationToken);
         var state = character.RequireFinishedState();
 
         var finished = CharacterState.Read(

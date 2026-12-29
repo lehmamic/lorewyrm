@@ -12,7 +12,7 @@ type CombatantInput = {
   id: string | null;
   side: string;
   quantity: number;
-  loot: { entryId: string | null; text: string | null; carriers: number | null }[];
+  loot: { entryId: string | null; text: string | null; count?: number; carriers: number | null }[];
 };
 type Input = Record<string, unknown> & { id: string };
 
@@ -41,7 +41,12 @@ export function createEncounterMutations(campaign: CampaignFixture, scenes: Reco
           combatantFixture({
             ...combatant,
             id: combatant.id ?? `combatant-new-${++created}`,
-            loot: combatant.loot.map((item) => ({ __typename: 'LootItem', ...item, carriers: item.carriers || null })),
+            loot: combatant.loot.map((item) => ({
+              __typename: 'LootItem',
+              ...item,
+              count: item.count ?? 1,
+              carriers: item.carriers || null,
+            })),
           }),
         );
         const enemies = combatants
@@ -91,7 +96,7 @@ export function createEncounterMutations(campaign: CampaignFixture, scenes: Reco
       const encounter = encounterFixture({
         id: `encounter-${campaign.encounters.length + 1}`,
         title: input.title,
-        scenes: typeof input.sceneId === 'string' ? [sceneOf(input.sceneId)] : [],
+        scenes: (input.sceneIds as string[]).map(sceneOf),
         session: sessionOf(input.sessionId),
         rating: encounterRatingFixture('trivial', 0),
       });

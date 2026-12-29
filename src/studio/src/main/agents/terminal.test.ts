@@ -6,9 +6,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type AgentAccess, AgentFailure, AgentId, type AgentViewContext } from '../../preload/agent-api';
 import type { AgentAdapter, SessionRequest } from './agent-adapter';
 import { isViewContext, lookUpCampaignName } from './agent-context';
-import { describeContext, sessionInstructions } from './agent-instructions';
+import { describeContext, jobInstructions, sessionInstructions } from './agent-instructions';
 import { noAccess } from './agent-settings';
 import { McpProxy } from './mcp-proxy';
+import { styleRules } from './style-rules';
 import { type Pty, TerminalHost } from './terminal-host';
 import { type SelectedAgent, TerminalSessions, type TerminalSessionsOptions } from './terminal-sessions';
 import { fullAccess, sessionFolders, temporaryFolder } from './test-dependencies';
@@ -68,6 +69,15 @@ describe('sessionInstructions', () => {
     expect(instructions(noAccess)).not.toContain('pages from the web');
     expect(instructions({ files: 'read', hasWeb: false })).toContain('but not write any');
     expect(instructions({ files: 'write', hasWeb: true })).toMatch(/shared by all sessions[^]*pages from the web/);
+  });
+
+  it('hold the rules for every skill, which a small job without skills does not get', () => {
+    const workRules = '# How to work';
+
+    expect(instructions(noAccess)).toContain(workRules);
+    expect(jobInstructions('en')).not.toContain(workRules);
+    expect(instructions(noAccess)).toContain(styleRules);
+    expect(jobInstructions('en')).toContain(styleRules);
   });
 });
 

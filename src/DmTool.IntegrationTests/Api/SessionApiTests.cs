@@ -34,11 +34,11 @@ public sealed class SessionApiTests(SharedApi factory)
             new { input = new { id = campaignId, rhythm = new { kind = "WEEKLY", slots = new[] { new { day = "FRIDAY", time = "19:00:00", weeks = Array.Empty<string>() } } } } });
 
         var free = (await host.GraphQLAsync(
-                """query($id: ID!) { campaign(id: $id) { freeSessionDates(after: "2026-12-01T09:00:00", first: 2) } }""",
+                """query($id: ID!) { campaign(id: $id) { freeSessionDates(after: "2099-12-01T09:00:00", first: 2) } }""",
                 new { id = campaignId }))
             .GetProperty("data").GetProperty("campaign").GetProperty("freeSessionDates")
             .EnumerateArray().Select(date => date.GetString()!).ToArray();
-        Assert.Equal(["2026-12-04T19:00:00", "2026-12-11T19:00:00"], free);
+        Assert.Equal(["2099-12-04T19:00:00", "2099-12-11T19:00:00"], free);
 
         var created = await MutateAsync(host, "createSession", new { campaignId, title = "Session 1" });
         var id = created.GetProperty("id").GetString()!;
@@ -50,7 +50,7 @@ public sealed class SessionApiTests(SharedApi factory)
         var voted = await MutateAsync(guest, "voteOnDate", new { id, proposalId = first, vote = "YES" });
         Assert.Equal("YES", voted.GetProperty("proposals")[0].GetProperty("votes")[0].GetProperty("vote").GetString());
         Assert.Equal(JsonValueKind.Null, voted.GetProperty("plan").ValueKind);
-        var proposed = await MutateAsync(guest, "proposeDate", new { id, date = "2026-12-05T14:00:00" });
+        var proposed = await MutateAsync(guest, "proposeDate", new { id, date = "2099-12-05T14:00:00" });
         Assert.Equal("Gus", proposed.GetProperty("proposals")[1].GetProperty("proposedBy").GetProperty("displayName").GetString());
 
         var fixedSession = await MutateAsync(host, "fixSessionDate", new { id, proposalId = first });

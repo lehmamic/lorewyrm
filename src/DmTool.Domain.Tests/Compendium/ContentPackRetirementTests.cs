@@ -40,6 +40,29 @@ public sealed class ContentPackRetirementTests
     }
 
     [Fact]
+    public void ARetiredPackWithDeletedEntriesComesBackOnlyWithAnUpload()
+    {
+        var cleanedUp = ContentPackFactory.Pack("1.0.0").Retire(Earlier).CleanUp(Later);
+
+        Assert.False(cleanedUp.Retirement!.CanBeRestored);
+        Assert.Contains("Upload it again", Assert.Throws<DomainException>(() => cleanedUp.Restore(Later)).Message, StringComparison.Ordinal);
+
+        var uploaded = ContentPackFactory.Pack("1.0.0", importedAt: Later).Continuing(cleanedUp);
+        Assert.False(uploaded.IsRetired);
+        Assert.Equal(new PackRetirement(Earlier, Later), uploaded.Retirement);
+        Assert.Null(ContentPackFactory.Pack("1.0.0").CleanUp(Later).Retirement);
+    }
+
+    [Fact]
+    public void AnEntryWithoutAnyLayerIsGone()
+    {
+        var entry = Layered(Dart, Layer(Core.Value), Layer(Handbook.Value));
+
+        Assert.Equal(Handbook, Assert.Single(entry.WithoutLayers(new HashSet<ContentPackId> { Core })!.Layers).PackId);
+        Assert.Null(entry.WithoutLayers(new HashSet<ContentPackId> { Core, Handbook }));
+    }
+
+    [Fact]
     public void APackOfAPluginCannotBeRetired()
     {
         var pack = ContentPackFactory.Pack("1.0.0", origin: PackOrigin.Plugin);

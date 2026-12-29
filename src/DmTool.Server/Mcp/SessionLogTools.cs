@@ -35,7 +35,7 @@ public sealed class SessionLogTools(IMediator mediator)
             new ListSessionLogsQuery(SessionId.From(sessionId)), cancellationToken));
 
     [McpServerTool(Name = "add_session_log")]
-    [Description("Adds a log entry to a session as the signed-in user. Game masters write the kind GameMaster; get_session returns the played scenes and live notes to start from. Players write Diary, Summary or Notes, which nobody else reads until release_session_log.")]
+    [Description("Adds a log entry to a session as the signed-in user. Game masters write the kind GameMaster; get_session returns the played scenes and live notes to start from. In a session that is already marked as played, players read the text at once. Players write Diary, Summary or Notes, which nobody else reads until release_session_log.")]
     public async Task<SessionLogResponse> AddSessionLog(
         [Description("The id of the session (a UUID).")] Guid sessionId,
         [Description("GameMaster, Diary, Summary or Notes.")] SessionLogKind kind,
@@ -47,7 +47,7 @@ public sealed class SessionLogTools(IMediator mediator)
             new AddSessionLogCommand(SessionId.From(sessionId), kind, text, secret, CharacterOf(characterId)), cancellationToken));
 
     [McpServerTool(Name = "update_session_log")]
-    [Description("Replaces the text and the character of an own log entry. Read it first with list_session_logs and pass what should stay. Kind and secret stay when you leave them out.")]
+    [Description("Replaces the text and the character of an own log entry. Read it first with list_session_logs and pass what should stay. Kind and secret stay when you leave them out. When isSecretReleased is true, players see a new secret at once.")]
     public async Task<SessionLogResponse> UpdateSessionLog(
         [Description("The id of the log entry (a UUID).")] Guid logId,
         [Description(TextHint)] string text,

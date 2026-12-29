@@ -48,7 +48,7 @@ export function NpcView({ campaignId, article, npc, articles, toolbar, facts, on
 
   return (
     <LinkScope scope={LinkScopeKind.Campaign} self={{ kind: LinkKind.Article, id: article.id }}>
-      <DocumentLayout isReading>
+      <DocumentLayout>
         <DocumentMain>
           <ArticleReading article={article} campaignId={campaignId} showNpcDetails={false} />
           {hasSheet && (
@@ -87,10 +87,10 @@ export function NpcView({ campaignId, article, npc, articles, toolbar, facts, on
           {toolbar}
           {facts}
           <NpcGroup campaignId={campaignId} article={article} onChanged={onChanged} />
-          <NpcTexts npc={npc} isCompact />
+          <NpcTexts npc={npc} isCompact language={article.language} />
           {canEdit && (
             <NpcSecretsGroup level={3} isCompact>
-              <NpcSecretTexts npc={npc} />
+              <NpcSecretTexts npc={npc} language={article.language} />
               {!article.companion && (
                 <NpcSectionBlock title={t`Stat block`} level={4}>
                   <NpcBoundary>

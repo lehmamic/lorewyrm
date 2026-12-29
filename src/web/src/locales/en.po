@@ -1,0 +1,91 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-29 11:59+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/web/src/installed-app/update-notice.tsx
+msgid "A new version is ready"
+msgstr "A new version is ready"
+
+#: src/web/src/installed-app/app-settings.tsx
+msgid "A new version is ready."
+msgstr "A new version is ready."
+
+#: src/web/src/installed-app/update-notice.tsx
+msgid "A new version of Lorewyrm is ready."
+msgstr "A new version of Lorewyrm is ready."
+
+#: src/web/src/installed-app/app-settings-extension.tsx
+#: src/web/src/installed-app/app-settings.tsx
+msgid "App"
+msgstr "App"
+
+#: src/web/src/installed-app/app-settings.tsx
+msgid "In the menu bar choose File, then “Add to Dock”."
+msgstr "In the menu bar choose File, then “Add to Dock”."
+
+#: src/web/src/installed-app/app-settings.tsx
+msgid "Install"
+msgstr "Install"
+
+#: src/web/src/installed-app/app-commands.tsx
+#: src/web/src/installed-app/app-settings.tsx
+msgid "Install Lorewyrm"
+msgstr "Install Lorewyrm"
+
+#: src/web/src/installed-app/app-settings.tsx
+msgid "Lorewyrm is installed on this device."
+msgstr "Lorewyrm is installed on this device."
+
+#: src/web/src/installed-app/app-settings.tsx
+msgid "Lorewyrm looks for a new version by itself."
+msgstr "Lorewyrm looks for a new version by itself."
+
+#: src/web/src/installed-app/app-settings.tsx
+msgid "Open the menu of the browser and choose “Install app” or “Add to Home screen”."
+msgstr "Open the menu of the browser and choose “Install app” or “Add to Home screen”."
+
+#: src/web/src/installed-app/app-settings.tsx
+msgid "Open the menu of the browser and choose to install this page as an app. If Lorewyrm is installed already, open it from there."
+msgstr "Open the menu of the browser and choose to install this page as an app. If Lorewyrm is installed already, open it from there."
+
+#: src/web/src/installed-app/app-settings.tsx
+msgid "Open the share menu of the browser and choose “Add to Home Screen”."
+msgstr "Open the share menu of the browser and choose “Add to Home Screen”."
+
+#: src/web/src/installed-app/app-settings.tsx
+msgid "Opens in its own window and starts faster."
+msgstr "Opens in its own window and starts faster."
+
+#: src/web/src/installed-app/app-settings.tsx
+#: src/web/src/installed-app/update-notice.tsx
+msgid "Reload"
+msgstr "Reload"
+
+#: src/web/src/installed-app/update-notice.tsx
+msgid "Reload to use it. Or just go on: the next time you open Lorewyrm it is there."
+msgstr "Reload to use it. Or just go on: the next time you open Lorewyrm it is there."
+
+#: src/web/src/installed-app/app-commands.tsx
+msgid "Reload with the new version"
+msgstr "Reload with the new version"
+
+#: src/web/src/installed-app/use-reload.ts
+msgid "There are unsaved changes. Save or discard them first."
+msgstr "There are unsaved changes. Save or discard them first."
+
+#: src/web/src/installed-app/app-settings.tsx
+msgid "This browser cannot install apps. Open Lorewyrm in Chrome, Edge or Safari."
+msgstr "This browser cannot install apps. Open Lorewyrm in Chrome, Edge or Safari."
+
+#: src/web/src/installed-app/update-notice.tsx
+msgid "Update"
+msgstr "Update"
+
+#: src/web/src/installed-app/app-settings.tsx
+msgid "Version"
+msgstr "Version"

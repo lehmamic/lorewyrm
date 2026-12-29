@@ -8,6 +8,7 @@ const catalogs = [
   'src/packages/shared/src/locales',
   'src/packages/plugin-preview/src/locales',
   'src/studio/src/renderer/src/locales',
+  'src/web/src/locales',
 ].flatMap((folder) => ['en', 'de'].map((locale) => `${folder}/${locale}.po`));
 
 export function untranslated(catalog: string): string[] {

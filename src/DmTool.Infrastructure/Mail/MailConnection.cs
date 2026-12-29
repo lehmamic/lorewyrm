@@ -12,7 +12,7 @@ internal sealed record MailConnection(
     string From,
     string FromName)
 {
-    private const string DefaultFromName = "Lorewyrm";
+    public const string DefaultFromName = "Lorewyrm";
 
     public static MailConnection Parse(string connectionString)
     {

@@ -35,7 +35,7 @@ public sealed class ArticleFieldMigrationTests(MongoFixture mongo) : IClassFixtu
         await AddAsync(captain);
         var npc = ArticleFactory.InCampaign(campaign, "Vex", ArticleCategory.Person);
         npc.ChangeNpc(
-            new NpcDetails("Scar", null, null, null, null, "A spy", null, [LootItem.OfText("2W6 gold")]), Later);
+            new NpcTexts("Scar", null, null, null, null, "A spy"), Later, loot: [LootItem.OfText("2W6 gold")]);
         npc.ChangeStatus(ArticleStatus.Published, Later);
         ArticleReferenceDocument[] former =
             [new("role", captain.Id), new("affiliation", guild.Id), new("residence", town.Id)];
@@ -58,7 +58,7 @@ public sealed class ArticleFieldMigrationTests(MongoFixture mongo) : IClassFixtu
             Assert.Equal(Unmigrated(before[id]), Unmigrated(document));
 
             var loaded = (await Repository.FindByIdAsync(id, Token))!;
-            Assert.Equal("Captain", loaded.Role);
+            Assert.Equal("Captain", loaded.Text().Role);
             Assert.Equal(
                 [new(ArticleReferenceFields.Faction, guild.Id), new(ArticleReferenceFields.Location, town.Id)],
                 loaded.References);
@@ -81,7 +81,7 @@ public sealed class ArticleFieldMigrationTests(MongoFixture mongo) : IClassFixtu
         await MigrateAsync();
 
         Assert.Equal(before, await RawAsync());
-        Assert.Null((await Repository.FindByIdAsync(person.Id, Token))!.Role);
+        Assert.Null((await Repository.FindByIdAsync(person.Id, Token))!.Text().Role);
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class ArticleFieldMigrationTests(MongoFixture mongo) : IClassFixtu
 
         Assert.All(read, article =>
         {
-            Assert.Equal("Captain", article.Role);
+            Assert.Equal("Captain", article.Text().Role);
             Assert.Equal([new ArticleReference(ArticleReferenceFields.Location, town.Id)], article.References);
         });
     }
@@ -116,11 +116,11 @@ public sealed class ArticleFieldMigrationTests(MongoFixture mongo) : IClassFixtu
         await MigrateAsync();
         var loaded = (await Repository.FindByIdAsync(person.Id, Token))!;
 
-        loaded.ChangeRole("", Later);
+        loaded.ChangeRole(ContentLanguage.Migrated, "", Later);
         await Repository.UpdateAsync(loaded, Token);
         await MigrateAsync();
 
-        Assert.Null((await Repository.FindByIdAsync(person.Id, Token))!.Role);
+        Assert.Null((await Repository.FindByIdAsync(person.Id, Token))!.Text().Role);
         var document = await Articles.Find(article => article.Id == person.Id).SingleAsync(Token);
         Assert.Equal(["location", "residence"], document.References.Select(reference => reference.Field));
     }
@@ -145,7 +145,7 @@ public sealed class ArticleFieldMigrationTests(MongoFixture mongo) : IClassFixtu
         await MigrateAsync();
 
         var saved = (await Repository.FindByIdAsync(npc.Id, Token))!;
-        Assert.Equal(("Captain", captain.Id), (saved.Role, saved.RoleSource));
+        Assert.Equal(("Captain", captain.Id), (saved.Text().Role, saved.Text().RoleSource));
         Assert.Empty(saved.References);
         var document = await Articles.Find(article => article.Id == npc.Id).SingleAsync(Token);
         Assert.Equal([new ArticleReferenceDocument("role", captain.Id)], document.References);
@@ -187,7 +187,7 @@ public sealed class ArticleFieldMigrationTests(MongoFixture mongo) : IClassFixtu
     private async Task AddFormerAsync(Article article, IReadOnlyList<ArticleReferenceDocument> references)
     {
         await Articles.InsertOneAsync(
-            ArticleDocument.From(article) with { References = references }, cancellationToken: Token);
+            ArticleDocument.From(article) with { References = references, Texts = null }, cancellationToken: Token);
         await Articles.UpdateOneAsync(
             document => document.Id == article.Id,
             Builders<ArticleDocument>.Update.Unset(document => document.Role),

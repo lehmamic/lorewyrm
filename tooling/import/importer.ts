@@ -1,4 +1,5 @@
 import type { ImportApi } from './import-api.ts';
+import type { Language } from './language.ts';
 import type { PrototypeSource } from './prototype-source.ts';
 import type { WikiSource } from './wiki-source.ts';
 
@@ -24,6 +25,7 @@ export type ImportedCampaign = {
 export type ImportContext = {
   api: ImportApi;
   isDryRun: boolean;
+  language: Language;
   worldName: string | null;
   wiki: WikiSource | null;
   prototype: PrototypeSource | null;

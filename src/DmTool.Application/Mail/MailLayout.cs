@@ -7,8 +7,9 @@ internal static class MailLayout
 {
     public const string LogoPath = "/mail/lorewyrm-logo.png";
 
-    public static MailMessage Render(string to, MailContent content, PublicAddress address) =>
-        new(to, content.Subject, RenderText(content), RenderHtml(content, address));
+    public static MailMessage Render(
+        string to, MailContent content, PublicAddress address, MailCalendar? calendar = null) =>
+        new(to, content.Subject, RenderText(content), RenderHtml(content, address), calendar);
 
     private static string RenderText(MailContent content) =>
         $"""
@@ -21,7 +22,7 @@ internal static class MailLayout
 
         --
         Lorewyrm
-        {content.Footer}
+        {content.Footer}{SettingsText(content.Settings)}
 
         """;
 
@@ -80,7 +81,7 @@ internal static class MailLayout
                       </tr>
                       <tr>
                         <td class="pad line" style="padding:24px 40px;border-top:1px solid #e2e8f0;">
-                          <p class="muted" style="margin:0;font-size:14px;line-height:20px;color:#475569;">{{Encode(content.Footer)}}</p>
+                          <p class="muted" style="margin:0;font-size:14px;line-height:20px;color:#475569;">{{Encode(content.Footer)}}{{SettingsHtml(content.Settings)}}</p>
                         </td>
                       </tr>
                     </table>
@@ -91,6 +92,14 @@ internal static class MailLayout
             </html>
             """;
     }
+
+    private static string SettingsText(MailLink? settings) =>
+        settings is null ? string.Empty : $"\n\n{settings.Label}:\n{settings.Url}";
+
+    private static string SettingsHtml(MailLink? settings) =>
+        settings is null
+            ? string.Empty
+            : $"<br><a class=\"link\" href=\"{Encode(settings.Url)}\" style=\"color:#4f46e5;\">{Encode(settings.Label)}</a>";
 
     private static string Encode(string value) => WebUtility.HtmlEncode(value);
 }

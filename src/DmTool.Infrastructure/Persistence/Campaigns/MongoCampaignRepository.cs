@@ -63,6 +63,22 @@ internal sealed class MongoCampaignRepository(IMongoDatabase database) : ICampai
         ];
     }
 
+    public async Task<IReadOnlyList<CampaignRuleSystem>> ListRuleSystemsWithDeletedAsync(CancellationToken cancellationToken)
+    {
+        var documents = await _campaigns.Find(_ => true)
+            .Project(campaign => new { campaign.Id, campaign.RuleSystemId, campaign.RuleSystemMajor, campaign.DeletedAt })
+            .ToListAsync(cancellationToken);
+
+        return
+        [
+            .. documents.Select(document => new CampaignRuleSystem(
+                document.Id,
+                RuleSystemId.From(document.RuleSystemId),
+                document.RuleSystemMajor ?? PluginUpdatePolicy.DefaultMajor,
+                document.DeletedAt is not null)),
+        ];
+    }
+
     public Task<long> CountByWorldAsync(WorldId worldId, CancellationToken cancellationToken) =>
         _campaigns.CountDocumentsAsync(
             campaign => campaign.DeletedAt == null && campaign.WorldId == worldId,

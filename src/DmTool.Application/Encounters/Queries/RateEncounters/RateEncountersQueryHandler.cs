@@ -41,7 +41,7 @@ public sealed partial class RateEncountersQueryHandler(
                 campaign, group.SelectMany(encounter => encounter.OpponentsBeside(party)), query.Locale, cancellationToken);
             var names = await opponentNames.LoadAsync(
                 group.SelectMany(encounter => encounter.OpponentsBeside(party))
-                    .Select(opponent => new StoredOpponent(campaign, opponent.Source.EntryId)),
+                    .Select(opponent => new StoredOpponent(campaign, opponent.Source.EntryId, opponent.Source.NpcId)),
                 cancellationToken);
 
             foreach (var encounter in group)
@@ -124,7 +124,7 @@ public sealed partial class RateEncountersQueryHandler(
             return NotRated(encounter, EncounterRatingIssue.NotRatable);
         }
 
-        string NameOf(Combatant combatant) => names.Of(encounter.CampaignId, combatant.Source.EntryId, combatant.Name);
+        string NameOf(Combatant combatant) => names.Of(encounter.CampaignId, combatant.Source.EntryId, combatant.Source.NpcId, combatant.Name);
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The encounter {EncounterId} could not be rated.")]

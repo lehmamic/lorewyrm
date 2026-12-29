@@ -48,6 +48,19 @@ function renderSearch(children: ReactNode, onQuery: () => Record<string, unknown
   );
 }
 
+it('finds an NPC by its name in another language', async () => {
+  const user = userEvent.setup();
+  const npcs = [
+    { id: 'npc-1', name: 'Zollwart', searchTexts: ['Toll keeper'] },
+    { id: 'npc-2', name: 'Fischerin', searchTexts: [] },
+  ];
+  renderSearch(<StatblockPicker label="Opponent" value={null} npcs={npcs} onChange={() => {}} {...scope} />);
+
+  await user.type(screen.getByRole('combobox', { name: 'Opponent' }), 'keeper');
+
+  expect(options('NPCs')).toEqual(['Zollwart']);
+});
+
 describe('compendium results of a search', () => {
   it('heads the groups of the stat block picker and keeps the order of the server', async () => {
     renderSearch(<StatblockPicker label="Stat block" value={null} onChange={() => {}} {...scope} />);

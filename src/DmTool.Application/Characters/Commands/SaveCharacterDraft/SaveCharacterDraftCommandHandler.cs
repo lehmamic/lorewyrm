@@ -20,23 +20,13 @@ public sealed class SaveCharacterDraftCommandHandler(
 {
     public async ValueTask<CharacterResponse> Handle(SaveCharacterDraftCommand command, CancellationToken cancellationToken)
     {
-        var (character, campaign) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadForEditAsync(command.CharacterId, policy, cancellationToken);
         character.StateVersion.EnsureIsStill(command.StateVersion);
-
-        var draft = character.RequireDraft();
+        character.RequireDraft();
 
         var plugin = (await rules.ResolveAsync(character, campaign, cancellationToken)).RequirePlugin();
-        var sent = (await replacements.LoadAsync(character.RuleSystemId, plugin, cancellationToken))
-            .InSentJson(command.State);
-        var state = CharacterState.Read(sent, character.RuleSystemId);
-        var workflow = PluginWorkflow.Find(plugin.Pack, draft.WorkflowId);
-        workflow.EnsureHasStep(command.StepId);
-        CharacterState.EnsureFitsWorkflow(state, draft.State, character.State, workflow);
-        await options.EnsureOpenAsync(
-            character, state, plugin, await options.AccessAsync(character, campaign, cancellationToken), cancellationToken);
-
-        character.SaveDraft(command.StepId, sent, command.Name, clock.GetCurrentInstant());
-        await characters.UpdateAsync(character, cancellationToken);
+        await new CharacterDraftSaver(characters, options, replacements, clock).SaveAsync(
+            character, campaign, plugin, command.StepId, command.State, command.Name, cancellationToken);
 
         return await responses.CreateAsync(character, cancellationToken);
     }

@@ -10,7 +10,8 @@ assigned to them.
 - `book-unlock` opens it in one campaign.
 - `book-entries` shows its entries to the members.
 - `book-shelf` shows the readable books with their covers as a tab of the compendium.
-- `book-read` reads it by chapter and searches in it.
+- `book-read` reads it by chapter in the full width of the page and searches in it.
+- `book-tool` reads it beside the page, with its links to entries and sections.
 - `book-administration` shows the covers to an administrator, opens a book with text from the list and leads back.
 - `book-revoke` locks it again at once.
 
@@ -19,7 +20,7 @@ assigned to them.
 - Administrator: `Administration` in `Areas`, then `Books` and a book, or `People`. `Read` in a row, or `Read the book` on the page of a book,
   opens the text. `Back to the administration` leads back.
 - Game master: overview, `Campaign settings`, section `Books`.
-- Reading: `Compendium`, then the tab `Books`, or the commands `Go to books` and `Open book`. Without a campaign the same way
+- Reading: `Compendium`, then the tab `Books`, the tool `Books` beside the page, or the commands `Go to books` and `Open book`. Without a campaign the same way
   shows the free rules, administrators see every book there. In a campaign everyone, also an administrator, sees only the free rules and the
   unlocked books.
 
@@ -154,6 +155,31 @@ see h1 "Schools of magic"
 reload
 see h1 "Schools of magic"
 shot reading
+size 1920 1080
+min-width in main article 1100
+shot reading-wide
+size 1440 900
+```
+
+- **Beside the page.** Links in the text open the entry in the details and the section in the books.
+
+```steps player
+click in navigation "Campaign modes" link "Compendium"
+click in navigation "Tools" button "Books"
+picture in complementary "Tool: Books" link /Sample Handbook/ "300x400"
+shot tool-shelf
+click in complementary "Tool: Books" link /Sample Handbook/
+see in complementary "Tool: Books" h3 "Schools of magic"
+click in complementary "Tool: Books" link "Previous: Casting spells"
+click in complementary "Tool: Books" link "Ember Dart"
+see in complementary "Tool: Details" h2 "Ember Dart"
+click in navigation "Tools" button "Books"
+click in complementary "Tool: Books" link "The deep caves"
+see in complementary "Tool: Books" h3 "The deep caves"
+shot tool-reading
+see h1 "Compendium"
+click in complementary "Tool: Books" button "Close"
+gone complementary "Tool: Books"
 ```
 
 ```steps player

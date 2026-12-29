@@ -49,7 +49,7 @@ internal sealed record ReplacementRunDocument(
             Key,
             Domain.RuleSystems.RuleSystemId.From(SystemId),
             target: null,
-            MigrationTrigger.ReplacedEntries,
+            MigrationRun.TriggerOfReplacement(Key),
             campaignId: null,
             subject: null,
             Status,

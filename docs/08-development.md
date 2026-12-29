@@ -26,6 +26,8 @@ this AppHost does not read, and logs the value.
 | `node tooling/verify/verify.ts --help` | An isolated app of this checkout that a script or an agent can drive, see its [README](../tooling/verify/README.md) |
 | `npm run import:seed` | Fills the running local server with sample content |
 
+The service worker of the web app exists only in a build. The dev server has none.
+
 Two optional settings of the local server, set with `dotnet user-secrets set <key> <value> --project src/DmTool.AppHost`:
 
 - `Compendium:PackPath`: folder whose content packs are imported at start. The books stay closed until they are
@@ -82,7 +84,9 @@ A test or check fails when one of these is stale.
 
 Word forms of a content pack or plugin must not add false links to articles, notes and books. `links:compare` reads built `pack.json` files and
 folders of texts (`.md` files and every string of `.json` files), links them once without and once with the word forms, as the app links Markdown,
-and lists what is new, gone and changed. Moved means that another word of the same text now links to the same entry, because only the first mention
+and lists what is new, gone and changed. `--compare languages` shows instead what the names of the other languages add to texts in the language
+`--locale`, such as a word that is a name in one language and common in the other. Such a word belongs into `falseFriends` in
+`src/packages/shared/src/links/link-stop-words.ts`. Moved means that another word of the same text now links to the same entry, because only the first mention
 links. `--quiet` prints only the counts. Its only targets are the entries of the packs, not articles, characters or stat blocks.
 
 ```sh
@@ -121,8 +125,13 @@ Never publish or tag by hand.
 
 The Studio ships skills for its agents from `src/studio/skills/`.
 
-- **Own ones** (`autor`, `dungeon-master`, `charakter`): edit them with the skill `skill-creator`. Each is one self-contained `SKILL.md`, because an
-  agent without files cannot open a second one. Run the evals in `src/studio/skills/evals/` again after a change.
+- **Own ones** (`autor`, `dungeon-master`, `charakter`, `lektor`, `chronist`): edit them with the skill `skill-creator`. Each is one self-contained
+  `SKILL.md`, because an agent without files cannot open a second one.
+- **What holds for all of them** stands once: how to work in `src/studio/src/main/agents/agent-instructions.ts`, how to write in `style-rules.ts` next
+  to it. A skill says only what is special about it.
+- **Evals:** after a change of a skill or of these rules run `node tooling/skill-evals/run.ts` (`--help` shows the options) against the app that
+  `node tooling/verify/verify.ts launch` starts. It asks a real Claude Code with your account, so CI does not run it. `triggers` checks which
+  skill a request calls, `--checkout <folder>` takes the skills of another checkout as the baseline.
 - **Those of others** (in `skills-lock.json`): never edit them. Update them with `npm run skills:update` and read the diff.
 - **A new one of others:** in `src/studio/skills/` run
   `npx --no-workspaces skills@<version of the script> add <source> --skill <name> -a codex -y` and add its license to `THIRD-PARTY-NOTICES.md`.

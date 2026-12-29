@@ -18,13 +18,17 @@ public sealed class UpdateMyPreferencesCommandHandler(
         var preferences = await repository.FindAsync(currentUser.Id, cancellationToken)
                           ?? UserPreferences.For(currentUser.Id);
 
-        if (preferences.Change(
-                command.Theme,
-                command.Locale,
-                command.StudioHintDismissed,
-                command.MeasurementSystem,
-                command.PaperFormat,
-                clock.GetCurrentInstant()))
+        var now = clock.GetCurrentInstant();
+        var isChanged = preferences.Change(
+            command.Theme,
+            command.Locale,
+            command.StudioHintDismissed,
+            command.MeasurementSystem,
+            command.PaperFormat,
+            now);
+        var isMutedAnew = command.MutedMails is { } mutedMails && preferences.MuteMails(mutedMails, now);
+
+        if (isChanged || isMutedAnew)
         {
             await repository.SaveAsync(preferences, cancellationToken);
         }

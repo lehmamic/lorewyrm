@@ -8,7 +8,6 @@ using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Sessions;
 using DmTool.Testing;
-using Microsoft.Extensions.Logging.Abstractions;
 using NodaTime;
 
 namespace DmTool.Application.Tests.Sessions;
@@ -31,12 +30,14 @@ public sealed class PlayedSceneTests
             _context.Sessions,
             new SessionAccess(_context.Campaigns),
             new SessionResponses(
-                _context.Users, _context.Articles, _context.Worlds, _context.OpponentNames, _context.CurrentUser, _context.Policy),
-            new SessionNotifier(
-                new InMemoryNotificationRepository(),
+                _context.Users,
+                _context.Articles,
+                _context.Worlds,
+                _context.OpponentNames,
+                _context.Readers,
                 _context.CurrentUser,
-                _context.Clock,
-                NullLogger<SessionNotifier>.Instance),
+                _context.Policy),
+            _context.SessionNotifier,
             new PlayedScenes(_context.Articles, _context.Sessions),
             _context.CurrentUser,
             _context.Clock);

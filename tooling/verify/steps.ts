@@ -21,6 +21,7 @@ import {
 import { CliError, didYouMean, script as cliScript } from './cli.ts';
 import { repository } from './instance.ts';
 import { people } from './issuer.ts';
+import { findLink, readMail, readMailFiles, searchMails, unfold } from './mail.ts';
 import { type Recorder, renderRequest } from './recorder.ts';
 import type { StepResult } from './report.ts';
 import type { PageSize, Surface, SurfaceName } from './surface.ts';
@@ -154,26 +155,48 @@ async function signIn({ page, surface }: PageContext) {
   await expect(navigation).toBeVisible({ timeout });
 }
 
-async function openMail({ page, person, mailUrl }: PageContext, subject: string): Promise<StepOutput> {
-  const query = encodeURIComponent(`to:"${people[person].email}" subject:"${subject}"`);
+async function findMail({ person, mailUrl }: StepContext, subject: string): Promise<string> {
+  const { email } = people[person];
   let id: string | undefined;
   await expect
-    .poll(
-      async () => {
-        const found = await (await fetch(`${mailUrl}/api/v1/search?query=${query}`)).json();
-        id = (found as { messages: { ID: string }[] }).messages[0]?.ID;
-        return id;
-      },
-      { timeout: 20_000, message: `no mail to ${people[person].email} with "${subject}" in the subject` },
-    )
-    .toBeDefined();
-  const { Text: text } = (await (await fetch(`${mailUrl}/api/v1/message/${id}`)).json()) as { Text: string };
-  const link = /https?:\/\/\S+/.exec(text)?.[0];
-  if (!link) {
-    throw new Error('The mail has no link.');
-  }
+    .poll(async () => ([id] = await searchMails(mailUrl, email, subject)).length, {
+      timeout: 20_000,
+      message: `no mail to ${email} with "${subject}" in the subject`,
+    })
+    .toBeGreaterThan(0);
+  return id!;
+}
+
+async function openMail(context: PageContext, subject: string, label?: string): Promise<StepOutput> {
+  const { page, mailUrl } = context;
+  const text = await readMail(mailUrl, await findMail(context, subject));
+  const link = findLink(text, label);
   await page.goto(link);
-  return { text: text.trimEnd(), data: { mail: text, link } };
+  return { text, data: { mail: text, link } };
+}
+
+function checkFile(text: string, expected: string | RegExp): StepOutput {
+  if (!(typeof expected === 'string' ? text.includes(expected) : expected.test(text))) {
+    throw new Error(`The file has no ${String(expected)}:\n${text}`);
+  }
+  return { text, data: { file: text } };
+}
+
+async function checkMailFile(context: PageContext, subject: string, expected: string | RegExp): Promise<StepOutput> {
+  return checkFile(await readMailFiles(context.mailUrl, await findMail(context, subject)), expected);
+}
+
+async function checkDownload({ page }: PageContext, target: Target, expected: string | RegExp): Promise<StepOutput> {
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout }), target(page).click({ timeout })]);
+  const content = unfold(readFileSync(await download.path(), 'utf8'));
+  return checkFile(`${download.suggestedFilename()}\n${content}`, expected);
+}
+
+async function expectNoMail({ person, mailUrl }: StepContext, subject: string) {
+  const { email } = people[person];
+  if ((await searchMails(mailUrl, email, subject)).length > 0) {
+    throw new Error(`There is a mail to ${email} with "${subject}" in the subject.`);
+  }
 }
 
 async function settle({ page, recorder }: PageContext) {
@@ -581,7 +604,7 @@ function parseUnbroken(tokens: string[]): Run {
 function takePixels(tokens: string[]): number {
   const pixels = Number(takeValue(tokens));
   if (!(pixels > 0)) {
-    throw new Error('The height is a number of pixels above 0.');
+    throw new Error('The size is a number of pixels above 0.');
   }
   return pixels;
 }
@@ -602,6 +625,16 @@ async function checkMaxHeight(targets: Locator, limit: number) {
       { timeout, message: `higher than ${limit} px` },
     )
     .toEqual([]);
+}
+
+async function checkMinWidth(target: Locator, limit: number) {
+  await expect(target).toBeVisible({ timeout });
+  await expect
+    .poll(() => target.evaluate((element) => Math.round(element.getBoundingClientRect().width)), {
+      timeout,
+      message: `narrower than ${limit} px`,
+    })
+    .toBeGreaterThanOrEqual(limit);
 }
 
 function findOutsideFrame(element: Element): string {
@@ -905,9 +938,41 @@ export const verbs: Record<string, Verb> = {
   mail: {
     group: 'Go',
     only: 'web',
-    usage: 'mail "<subject>"',
-    summary: 'waits for the newest mail to this person, prints it and opens its link',
-    parse: withValue(openMail),
+    usage: 'mail "<subject>" ["<text before the link>"]',
+    summary: 'waits for the newest mail to this person, prints it and opens its first link, or the one after a text',
+    parse: (tokens) => {
+      const subject = takeValue(tokens);
+      const label = tokens.length > 0 ? takeValue(tokens) : undefined;
+      return (context) => openMail(context, subject, label);
+    },
+  },
+  'mail-file': {
+    group: 'Check',
+    only: 'web',
+    usage: 'mail-file "<subject>" "<text>"|/<expression>/',
+    summary: 'waits for the newest mail to this person and checks name and content of its files, long lines joined',
+    parse: (tokens) => {
+      const subject = takeValue(tokens);
+      const expected = takeExpected(tokens);
+      return (context) => checkMailFile(context, subject, expected);
+    },
+  },
+  download: {
+    group: 'Check',
+    only: 'web',
+    usage: 'download <element> "<text>"|/<expression>/',
+    summary: 'clicks an element and checks name and content of the file that it saves, long lines joined',
+    parse: (tokens) => {
+      const target = takeTarget(tokens, 1);
+      const expected = takeExpected(tokens);
+      return (context) => checkDownload(context, target, expected);
+    },
+  },
+  'no-mail': {
+    group: 'Check',
+    usage: 'no-mail "<subject>"',
+    summary: 'passes when no mail to this person has it in the subject by now, so wait for a later mail first',
+    parse: withValue(expectNoMail),
   },
   size: {
     group: 'Go',
@@ -1177,6 +1242,12 @@ export const verbs: Record<string, Verb> = {
     usage: 'max-height <element> <pixels>',
     summary: 'waits until every element that matches is at most so high, such as all rows of a list',
     parse: onTargetWith(takePixels, checkMaxHeight),
+  },
+  'min-width': {
+    group: 'Check',
+    usage: 'min-width <element> <pixels>',
+    summary: 'waits until it is at least so wide, such as a text that uses the room of the page',
+    parse: onTargetWith(takePixels, checkMinWidth),
   },
   framed: {
     group: 'Check',
@@ -1451,8 +1522,8 @@ Expected    "part of the text" or /a regular expression/, always the last part o
 page        tries every width from 375 to 1920 px, the Studio only 1024 px. The steps after a failed one still run.
 paper       with a number counts the pages of the PDF, printed with the page size of the document. All are A4
             or all Letter, with a format they are that one. There is a PDF only in the web app.
-offline     lasts until "online", a failed step, or a drive with another feature name. Do not reload meanwhile: the web
-            app cannot, the Studio stays offline and logs errors for what it cannot load.
+offline     lasts until "online", a failed step, or a drive with another feature name. After a "reload" the web app says
+            "Offline", the Studio stays as it is. Both log errors for what they cannot load, see "expect-error".
 
 Examples    click in navigation "Campaign modes" link "Plan"
             text in region "I lead" link /The Sunken Crown/ "Aerthos"

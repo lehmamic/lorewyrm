@@ -13,6 +13,10 @@ public sealed class CompendiumEntryLookup(ICompendiumEntryReader compendium, Ent
         RuleSystemId systemId, RulePlugin? plugin, CancellationToken cancellationToken) =>
         catalog.LoadAsync(systemId, plugin, cancellationToken);
 
+    internal async Task<IReadOnlyDictionary<CompendiumEntryId, CompendiumEntry>> FindStoredAsync(
+        IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken) =>
+        (await compendium.FindByIdsAsync([.. ids.Distinct()], cancellationToken)).ToDictionary(entry => entry.Id);
+
     internal async Task<IReadOnlyDictionary<CompendiumEntryId, CompendiumEntry>> FindAsync(
         IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken, RulePlugin? plugin = null)
     {

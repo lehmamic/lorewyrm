@@ -91,13 +91,13 @@ public sealed class NpcAreaTests : IAsyncLifetime
     [Fact]
     public async Task APlayerSeesARoleTakenFromAHiddenArticleOnlyAfterItWasSetAsText()
     {
-        _npc.TakeRoleFrom(Seed("Captain", ArticleCategory.Profession), WorldFactory.CreatedAt);
+        _npc.TakeRoleFrom(ContentLanguage.English, Seed("Captain", ArticleCategory.Profession), WorldFactory.CreatedAt);
         _npc.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
 
         Assert.Equal(("Captain", "Captain"), await RolesAsync(_gameMaster));
         Assert.Equal((null, null), await RolesAsync(_player));
 
-        _npc.ChangeRole("Captain", WorldFactory.CreatedAt);
+        _npc.ChangeRole(ContentLanguage.English, "Captain", WorldFactory.CreatedAt);
 
         Assert.Equal(("Captain", "Captain"), await RolesAsync(_player));
     }
@@ -106,7 +106,7 @@ public sealed class NpcAreaTests : IAsyncLifetime
     public async Task ARoleTakenFromAWorldArticleFollowsTheAccessToThatArticle()
     {
         var captain = _context.Articles.Seed(ArticleFactory.InWorld(_world, "Captain", ArticleCategory.Profession));
-        _npc.TakeRoleFrom(captain, WorldFactory.CreatedAt);
+        _npc.TakeRoleFrom(ContentLanguage.English, captain, WorldFactory.CreatedAt);
         _npc.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
 
         Assert.Equal((null, null), await RolesAsync(_player));
@@ -153,7 +153,7 @@ public sealed class NpcAreaTests : IAsyncLifetime
     [Fact]
     public async Task AStatblockIsSetAndRemovedWithoutTouchingTheRest()
     {
-        _npc.ChangeNpc(new NpcDetails("Scarred", null, null, null, null, "A spy", null, []), WorldFactory.CreatedAt);
+        _npc.ChangeNpc(new NpcTexts("Scarred", null, null, null, null, "A spy"), WorldFactory.CreatedAt);
         var own = await AddStatblockAsync(_campaign.Id);
 
         var entry = await SetAsync(new NpcStatblockData(CaveToad));
@@ -214,7 +214,7 @@ public sealed class NpcAreaTests : IAsyncLifetime
     [InlineData("[Captain Vex](ref:article:c29tZW9uZQ%3D%3D) is someone else.", false)]
     public async Task AnNpcAppearsWhereATextLinksOrNamesIt(string content, bool appears)
     {
-        _npc.ChangeAliases(["Harbour Fox", "Vex"], WorldFactory.CreatedAt);
+        _npc.ChangeAliases(ContentLanguage.English, ["Harbour Fox", "Vex"], WorldFactory.CreatedAt);
         Write(Seed("The pier", ArticleCategory.Scene), content);
         Write(Seed("Some place", ArticleCategory.Building), content);
 
@@ -252,7 +252,7 @@ public sealed class NpcAreaTests : IAsyncLifetime
         var scene = Seed("The pier", ArticleCategory.Scene);
         scene.ChangeParent(folder, [chapter.Id, saga.Id], WorldFactory.CreatedAt);
         var (abel, bo, cleo) = (Person("Abel"), Person("Bo"), Person("Cleo"));
-        _npc.ChangeRole("Captain", WorldFactory.CreatedAt);
+        _npc.ChangeRole(ContentLanguage.English, "Captain", WorldFactory.CreatedAt);
 
         await AssignAsync(saga, _npc);
         await AssignAsync(saga, abel);
@@ -270,7 +270,7 @@ public sealed class NpcAreaTests : IAsyncLifetime
         Assert.Equal("Captain", (await AssignedAsync(scene))[2].Role);
 
         cleo.Delete(WorldFactory.CreatedAt);
-        bo.Update("Bo", ArticleCategory.Organisation, null, null, null, WorldFactory.CreatedAt);
+        bo.Update(ContentLanguage.English, "Bo", ArticleCategory.Organisation, null, null, null, WorldFactory.CreatedAt);
 
         Assert.Equal(["Abel", "Captain Vex"], (await AssignedAsync(scene)).Select(npc => npc.Name));
     }
@@ -349,22 +349,22 @@ public sealed class NpcAreaTests : IAsyncLifetime
     private Article Person(string name) => Seed(name, ArticleCategory.Person);
 
     private async Task<ArticleResponse> AssignAsync(Article holder, Article npc, bool isAssigned = true) =>
-        await new SetArticleNpcCommandHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Clock)
+        await new SetArticleNpcCommandHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy, _context.Clock)
             .Handle(new SetArticleNpcCommand(holder.Id, npc.Id, isAssigned), Token);
 
     private async Task<IReadOnlyList<AssignedNpcResponse>> AssignedAsync(Article holder) =>
-        await new ListAssignedNpcsQueryHandler(_context.Articles, _context.Scopes, _context.Policy)
+        await new ListAssignedNpcsQueryHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Readers)
             .Handle(new ListAssignedNpcsQuery(holder.Id), Token);
 
     private Article Seed(string name, ArticleCategory category) =>
         _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, name, category));
 
     private static void Write(Article article, string content) =>
-        article.Update(article.Name, article.Category, article.Status, null, content, WorldFactory.CreatedAt);
+        article.Update(ContentLanguage.English, article.Text().Name, article.Category, article.Status, null, content, WorldFactory.CreatedAt);
 
     private void ReferToHiddenGuildAndPort()
     {
-        _npc.ChangeRole("Captain", WorldFactory.CreatedAt);
+        _npc.ChangeRole(ContentLanguage.English, "Captain", WorldFactory.CreatedAt);
         _npc.ReplaceReferences(
             [
                 (ArticleReferenceFields.Faction, Seed("Secret Guild", ArticleCategory.Organisation)),
@@ -382,14 +382,19 @@ public sealed class NpcAreaTests : IAsyncLifetime
 
     private async Task<IReadOnlyList<NpcSummaryResponse>> ListAsync() =>
         await new ListCampaignNpcsQueryHandler(
-                    _context.Articles, _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.Scopes,
-                    _context.Policy)
+                    _context.Articles,
+                    _context.Campaigns,
+                    _context.Characters,
+                    _context.CharacterAccess,
+                    _context.Scopes,
+                    _context.Policy,
+                    _context.Readers)
             .Handle(new ListCampaignNpcsQuery(_campaign.Id), Token);
 
     private async Task<(string? Listed, string? Read)> RolesAsync(UserId viewer)
     {
         _context.SignedIn = viewer;
-        var read = await new GetArticleQueryHandler(_context.Articles, _context.Scopes, _context.Policy)
+        var read = await new GetArticleQueryHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy)
             .Handle(new GetArticleQuery(_npc.Id), Token);
 
         return (Assert.Single(await ListAsync()).Role, read!.Role);
@@ -397,15 +402,21 @@ public sealed class NpcAreaTests : IAsyncLifetime
 
     private async Task<ArticleResponse> SetAsync(NpcStatblockData? statblock, Article? article = null) =>
         await new SetNpcStatblockCommandHandler(
-                _context.Articles, _context.Scopes, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
+                _context.Articles,
+                _context.Scopes,
+                _context.NpcReferences,
+                _context.NpcFightMaximums,
+                _context.ArticleResponses,
+                _context.Policy,
+                _context.Clock)
             .Handle(new SetNpcStatblockCommand((article ?? _npc).Id, statblock), Token);
 
     private async Task<IReadOnlyList<ArticleSummaryResponse>> UsersOfAsync(Statblock statblock) =>
         await new ListStatblockNpcsQueryHandler(
-                _context.Statblocks, _context.Articles, new StatblockAccess(_context.Campaigns), _context.Policy)
+                _context.Statblocks, _context.Articles, new StatblockAccess(_context.Campaigns), _context.ArticleResponses, _context.Policy)
             .Handle(new ListStatblockNpcsQuery(statblock.Id), Token);
 
     private async Task<NpcAppearancesResponse> AppearancesAsync() =>
-        await new ListNpcAppearancesQueryHandler(_context.Articles, _encounters, _context.Scopes, _context.Policy)
+        await new ListNpcAppearancesQueryHandler(_context.Articles, _encounters, _context.Scopes, _context.ArticleResponses, _context.Policy)
             .Handle(new ListNpcAppearancesQuery(_npc.Id, LinkId), Token);
 }

@@ -115,6 +115,8 @@ public sealed class CompendiumReferencesTests : IAsyncLifetime
         Assert.Equal([1, 1, 0, 0, 0], list.Entries.Select(row => row.References.Total));
         var reference = Assert.Single((await References(packId: Sample))!.References);
         Assert.Equal(["Ember Dart", "Frost Veil"], reference.Entries.Select(entry => entry.Name));
+        var entryOfPack = await References(Kept, Sample);
+        Assert.Equal((Kept, null), (entryOfPack!.EntryId, entryOfPack.PackId));
     }
 
     [Fact]
@@ -229,8 +231,9 @@ public sealed class CompendiumReferencesTests : IAsyncLifetime
 
     private Article Article(ArticleScope scope) =>
         new(
-            ArticleId.New(), scope, "Old gate", ArticleCategory.Geography, parentId: null, order: null, ArticleStatus.Draft,
-            summary: null, $"[it](entry:{Removed})", [], [], "gate", _context.Clock.Now, _context.Clock.Now, deletedAt: null);
+            ArticleId.New(), scope,
+            [new ArticleText(ContentLanguage.English, "Old gate", [], null, null, null, $"[it](entry:{Removed})", NpcTexts.Empty)],
+            ArticleCategory.Geography, parentId: null, order: null, ArticleStatus.Draft, [], [], "gate", _context.Clock.Now, _context.Clock.Now, deletedAt: null);
 
     private async Task RemoveTheOldItem()
     {
@@ -287,8 +290,8 @@ public sealed class CompendiumReferencesTests : IAsyncLifetime
         await new ImportContentPackCommandHandler(_context.ContentPackImporter, _context.WriteLock, _context.MigrationRuns)
             .Handle(new ImportContentPackCommand(pack.ToJsonString(), SampleContentPack.Load(Sample).Images), Token);
 
-    private EntryReferenceScanner Scanner() =>
-        new(_documents.GroupBy(found => found.Kind).Select(group =>
+    private CompendiumUsage Usage() =>
+        _context.CompendiumUsageOf(_documents.GroupBy(found => found.Kind).Select(group =>
         {
             var documents = group.Select(found => (Id: Guid.NewGuid(), found.Document)).ToArray();
             return (IReferencingDocuments)new InMemoryReferencingDocuments<IReferencesEntries>(
@@ -299,19 +302,19 @@ public sealed class CompendiumReferencesTests : IAsyncLifetime
         }));
 
     private async Task<RemovedCompendiumResponse> List() =>
-        await new ListRemovedCompendiumQueryHandler(
-                _context.Compendium, _context.ContentPacks, _context.SourceAccess, Scanner(), _context.Policy)
+        await new ListRemovedCompendiumQueryHandler(Usage(), _context.Policy)
             .Handle(new ListRemovedCompendiumQuery("en"), Token);
 
     private async Task<CompendiumReferencesResponse?> References(string? entryId = null, string? packId = null) =>
         await new GetCompendiumReferencesQueryHandler(
-                _context.Compendium,
-                _context.ContentPacks,
-                _context.SourceAccess,
-                Scanner(),
+                Usage(),
                 new ReferencingObjectDescriber(
-                    _context.Campaigns, _context.Worlds, _context.Sessions, _context.CharacterAccess,
-                    _context.CurrentUser),
+                    _context.Campaigns,
+                    _context.Worlds,
+                    _context.Sessions,
+                    _context.CharacterAccess,
+                    _context.CurrentUser,
+                    _context.Readers),
                 _context.Policy)
             .Handle(new GetCompendiumReferencesQuery(entryId, packId, "en"), Token);
 }

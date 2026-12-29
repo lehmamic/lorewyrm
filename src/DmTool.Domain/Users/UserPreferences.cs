@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using DmTool.Domain.Notifications;
 using NodaTime;
 
 namespace DmTool.Domain.Users;
@@ -14,7 +15,8 @@ public sealed partial class UserPreferences : Entity<UserId>
         bool? studioHintDismissed,
         MeasurementSystem? measurementSystem,
         PaperFormat? paperFormat,
-        Instant? updatedAt)
+        Instant? updatedAt,
+        IEnumerable<NotificationKind>? mutedMails = null)
     {
         Id = id;
         Theme = theme;
@@ -23,6 +25,7 @@ public sealed partial class UserPreferences : Entity<UserId>
         MeasurementSystem = measurementSystem;
         PaperFormat = paperFormat;
         UpdatedAt = updatedAt;
+        MutedMails = [.. mutedMails ?? []];
     }
 
     public UserTheme? Theme { get; private set; }
@@ -36,6 +39,8 @@ public sealed partial class UserPreferences : Entity<UserId>
     public PaperFormat? PaperFormat { get; private set; }
 
     public Instant? UpdatedAt { get; private set; }
+
+    public IReadOnlyList<NotificationKind> MutedMails { get; private set; }
 
     public static UserPreferences For(UserId id) =>
         new(id, theme: null, locale: null, studioHintDismissed: null, measurementSystem: null, paperFormat: null, updatedAt: null);
@@ -76,6 +81,29 @@ public sealed partial class UserPreferences : Entity<UserId>
         StudioHintDismissed = newStudioHintDismissed;
         MeasurementSystem = newMeasurementSystem;
         PaperFormat = newPaperFormat;
+        UpdatedAt = now;
+
+        return true;
+    }
+
+    public bool MuteMails(IReadOnlyCollection<NotificationKind> kinds, Instant now)
+    {
+        foreach (var kind in kinds)
+        {
+            if (!kind.HasMail())
+            {
+                throw new DomainException($"There is no mail for {kind} that could be switched off.");
+            }
+        }
+
+        NotificationKind[] muted = [.. kinds.Distinct().Order()];
+
+        if (muted.SequenceEqual(MutedMails))
+        {
+            return false;
+        }
+
+        MutedMails = muted;
         UpdatedAt = now;
 
         return true;

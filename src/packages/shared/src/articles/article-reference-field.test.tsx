@@ -14,6 +14,7 @@ const town: ArticleListItem = {
   order: null,
   status: 'DRAFT',
   summary: null,
+  searchTexts: [],
   isCampaignArticle: false,
   isPlayed: null,
 };

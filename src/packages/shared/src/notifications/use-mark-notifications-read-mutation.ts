@@ -6,10 +6,6 @@ import type { useMarkNotificationsReadMutation as Mutation } from './__generated
 const mutation = graphql`
   mutation useMarkNotificationsReadMutation($input: MarkNotificationsReadInput!) {
     markNotificationsRead(input: $input) {
-      notifications {
-        id
-        isRead
-      }
       errors {
         ... on Error {
           message

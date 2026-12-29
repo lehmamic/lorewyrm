@@ -35,8 +35,11 @@ export function createIssuer(issuer: string) {
   const grants = new Map<string, Grant>();
 
   const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
-  const claims = (person: Person) => {
-    const { sub, name, email, roles } = people[person];
+  // A guest is a fresh account that nobody signs in with in the browser, so that runs side by side share no data.
+  const claims = (person: Person, guest = '') => {
+    const { name, roles, ...own } = people[person];
+    const sub = `${own.sub}${guest && `-${guest}`}`;
+    const email = guest ? own.email.replace('@', `+${guest}@`) : own.email;
     return { sub, name, email, email_verified: true, preferred_username: person, realm_access: { roles } };
   };
   const token = (subject: object, audience: string, extra: object = {}) => {
@@ -45,7 +48,7 @@ export function createIssuer(issuer: string) {
     const content = `${encode({ alg: 'RS256', typ: 'JWT', kid: keyId })}.${encode(payload)}`;
     return `${content}.${sign('RSA-SHA256', Buffer.from(content), privateKey).toString('base64url')}`;
   };
-  const accessToken = (person: Person) => token(claims(person), 'lorewyrm-api');
+  const accessToken = (person: Person, guest?: string) => token(claims(person, guest), 'lorewyrm-api');
 
   const json = (response: ServerResponse, value: object, status = 200) => {
     response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(value));

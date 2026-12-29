@@ -11,6 +11,7 @@ using DmTool.Application.Statblocks.Commands.CreateStatblock;
 using DmTool.Application.Statblocks.Commands.DeleteStatblock;
 using DmTool.Application.Statblocks.Commands.RestoreStatblock;
 using DmTool.Application.Statblocks.Commands.UpdateStatblock;
+using DmTool.Application.Statblocks.Queries.GetStatblockTemplate;
 using DmTool.Application.Statblocks.Queries.DescribeStatblocks;
 using DmTool.Application.Statblocks.Queries.GetStatblock;
 using DmTool.Application.Statblocks.Queries.ListCampaignStatblocks;
@@ -93,6 +94,38 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
         var statblock = await CreateAsync();
 
         Assert.Equal("""{"ac":10,"cr":"1/4","abilities":{"str":{"score":10}}}""", statblock.Data);
+    }
+
+    [Fact]
+    public async Task TheFormOfANewStatblockStartsWithTheChosenValues()
+    {
+        var guard = await CreateAsync(data: """{"ac":16}""");
+
+        var empty = await TemplateAsync();
+        var copy = await TemplateAsync(entryId: CaveToad);
+        var own = await TemplateAsync(statblockId: StatblockId.From(guard.Id));
+
+        Assert.Equal(new StatblockTemplateResponse(null, """{"ac":10,"cr":"1/4","abilities":{"str":{"score":10}}}"""), empty);
+        Assert.Equal((await CopyAsync(CaveToad)).Data, copy.Data);
+        Assert.Equal("Cave Toad", copy.Name);
+        Assert.Equal(("Guard", guard.Data), (own.Name, own.Data));
+    }
+
+    [Fact]
+    public async Task PlayersGetNoTemplate()
+    {
+        _context.SignedIn = _player;
+
+        await Assert.ThrowsAnyAsync<Exception>(() => TemplateAsync(entryId: CaveToad));
+    }
+
+    [Fact]
+    public async Task ACopyFromTheFormRemembersItsMonster()
+    {
+        var copy = await CreateAsync(data: """{"ac":16}""", copiedFromEntryId: CaveToad);
+
+        Assert.Equal(CaveToad, copy.CopiedFromEntryId);
+        await Assert.ThrowsAnyAsync<Exception>(() => CreateAsync(copiedFromEntryId: "dnd-2024:monster:no-toad"));
     }
 
     [Theory]
@@ -396,8 +429,9 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
         string? baseEntryId = null,
         Guid? baseStatblockId = null,
         string? sourceKey = null,
-        string? client = null) =>
-        new CreateStatblockCommandHandler(_context.Statblocks, Access, Rules, Bases, _context.Policy, _context.Clock)
+        string? client = null,
+        string? copiedFromEntryId = null) =>
+        new CreateStatblockCommandHandler(_context.Statblocks, Access, Rules, Bases, Resolver, _context.Policy, _context.Clock)
             .Handle(
                 new CreateStatblockCommand(
                     _campaign.Id,
@@ -407,8 +441,15 @@ public sealed class StatblockHandlerTests : IAsyncLifetime
                     baseEntryId,
                     baseStatblockId is { } id ? StatblockId.From(id) : null,
                     sourceKey,
-                    Client(client)),
+                    Client(client),
+                    copiedFromEntryId),
                 Token)
+            .AsTask();
+
+    private Task<StatblockTemplateResponse> TemplateAsync(string? entryId = null, StatblockId? statblockId = null) =>
+        new GetStatblockTemplateQueryHandler(
+                _context.Statblocks, _context.StatblockMigrator(_engine), Access, Rules, Resolver, _context.Policy)
+            .Handle(new GetStatblockTemplateQuery(_campaign.Id, entryId, statblockId, "en"), Token)
             .AsTask();
 
     private Task<StatblockResponse> CopyAsync(string entryId, string locale = "en") =>

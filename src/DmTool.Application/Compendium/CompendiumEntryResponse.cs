@@ -28,6 +28,7 @@ public sealed record CompendiumEntryResponse(
     string? Params,
     string? Capacity,
     string? Contents,
+    string? RollTable,
     int SchemaVersion,
     IReadOnlyList<EntryFacetResponse> Facets,
     EntryRarityResponse? Rarity,

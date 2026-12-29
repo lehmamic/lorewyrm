@@ -296,18 +296,22 @@
       "properties": {
         "when": {
           "oneOf": [
-            { "type": "integer" },
+            { "$ref": "#/$defs/RollTableTotal" },
             {
               "type": "object",
               "additionalProperties": false,
               "required": ["min", "max"],
-              "properties": { "min": { "type": "integer" }, "max": { "type": "integer" } }
+              "properties": {
+                "min": { "$ref": "#/$defs/RollTableTotal" },
+                "max": { "$ref": "#/$defs/RollTableTotal" }
+              }
             }
           ]
         },
         "results": { "type": "array", "items": { "$ref": "#/$defs/RollTableResult" }, "minItems": 1, "maxItems": 50 }
       }
     },
+    "RollTableTotal": { "type": "integer", "minimum": -1000000000, "maximum": 1000000000 },
     "RollTableResult": {
       "description": "One thing a row gives: a text, an entry, money or a roll on another table.",
       "oneOf": [

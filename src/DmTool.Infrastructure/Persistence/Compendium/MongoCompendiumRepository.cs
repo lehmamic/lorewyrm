@@ -73,6 +73,11 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
             shown = shown.Where(entry => entry.View.Tags.Any(tag => anyTags.Contains(tag)));
         }
 
+        if (search.OnlyRollTables)
+        {
+            shown = shown.Where(entry => entry.View.HasRollTable);
+        }
+
         if (search.HideUnlisted)
         {
             shown = shown.Where(entry => !entry.View.IsUnlisted);

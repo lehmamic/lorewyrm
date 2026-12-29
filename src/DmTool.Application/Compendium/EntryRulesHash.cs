@@ -25,6 +25,11 @@ internal static class EntryRulesHash
                 WritePart(writer, contents, languages);
             }
 
+            if (rules.RollTable is { } rollTable)
+            {
+                WritePart(writer, rollTable, languages);
+            }
+
             writer.WriteEndArray();
         }
 

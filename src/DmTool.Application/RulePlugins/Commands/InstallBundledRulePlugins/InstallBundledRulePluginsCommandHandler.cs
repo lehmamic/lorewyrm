@@ -74,7 +74,7 @@ public sealed partial class InstallBundledRulePluginsCommandHandler(
         var kept = bringsCompendium ? prepared.Where(HasHigherPackInstalled).ToArray() : [];
         ContentPackImport[] imports = [.. prepared.Except(kept)];
 
-        var findings = await compendium.CheckReplacementsAsync(
+        var findings = await compendium.CheckAcrossPacksAsync(
             manifest, bundle.Pack, imports, bringsCompendium, cancellationToken);
         if (findings.Problems.Count > 0)
         {

@@ -92,14 +92,15 @@ public sealed class ContentPackRetirements(
 
     private async Task EnsureReplacementsFitAsync(ContentPack pack, CancellationToken cancellationToken)
     {
-        ReplacementEntry[] restored =
+        PackEntry[] restored =
         [
             .. (await compendium.ListByPackAsync(pack.Id, cancellationToken))
                 .Select(entry => (entry.Id, Layer: entry.LayerOf(pack.Id)!))
                 .Where(entry => entry.Layer.RemovedAt is null)
-                .Select(entry => new ReplacementEntry(entry.Id, $"the content pack {pack.Id}", entry.Layer.Replaces)),
+                .Select(entry => new PackEntry(
+                    entry.Id, $"the content pack {pack.Id}", entry.Layer.Replaces, entry.Layer.Rules.RollTable)),
         ];
-        var findings = await importer.CheckReplacementsAsync(
+        var findings = await importer.CheckAcrossPacksAsync(
             pack.SystemId,
             restored,
             new HashSet<ContentPackId> { pack.Id },

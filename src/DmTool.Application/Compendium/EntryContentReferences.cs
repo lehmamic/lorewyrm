@@ -41,6 +41,7 @@ internal static class EntryContentReferences
             rules.Params,
             rules.Capacity,
             rules.Contents,
+            rules.RollTable,
         ];
         return documents.OfType<string>().SelectMany(json => InJson(json, wanted));
     }

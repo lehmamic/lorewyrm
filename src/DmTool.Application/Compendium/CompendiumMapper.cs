@@ -48,6 +48,7 @@ internal static partial class CompendiumMapper
             reading.Rules.Params,
             reading.Rules.Capacity,
             reading.Rules.Contents,
+            reading.Rules.RollTable,
             reading.SchemaVersion,
             labels.Of(reading, targets),
             rarities.Of(reading),

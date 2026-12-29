@@ -106,6 +106,8 @@ type Query {
     onlyAssigned: Boolean! = false
     "Leaves out the entries that their rule plugin or content pack marks as unlisted. A search, facet or tag filter shows them nevertheless."
     hideUnlisted: Boolean! = false
+    "Only the entries with a random table."
+    onlyRollTables: Boolean! = false
   ): CompendiumEntriesConnection
     @listSize(
       assumedSize: 200
@@ -1261,6 +1263,8 @@ type CompendiumEntry {
   capacity: String
   "What one of the entry holds, as JSON. Null without contents."
   contents: String
+  "The random table of the entry, as JSON. Null without one, or for an entry the reader may not read."
+  rollTable: String
   schemaVersion: Int!
   facets: [EntryFacet!]!
   rarity: EntryRarity

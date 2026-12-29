@@ -37,6 +37,11 @@ export type Slug = string;
  */
 export type DiceExpression = string;
 /**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollTableTotal".
+ */
+export type RollTableTotal = number;
+/**
  * One thing a row gives: a text, an entry, money or a roll on another table.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -905,10 +910,10 @@ export interface RollTable {
  */
 export interface RollTableRow {
   when:
-    | number
+    | RollTableTotal
     | {
-        min: number;
-        max: number;
+        min: RollTableTotal;
+        max: RollTableTotal;
       };
   /**
    * @minItems 1

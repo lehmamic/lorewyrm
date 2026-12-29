@@ -15,7 +15,8 @@ internal sealed record EntryViewDocument(
     Dictionary<string, string> SortNames,
     [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? WordForms = null,
     [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? ListForms = null,
-    [property: BsonIgnoreIfDefault] bool IsUnlisted = false)
+    [property: BsonIgnoreIfDefault] bool IsUnlisted = false,
+    [property: BsonIgnoreIfDefault] bool HasRollTable = false)
 {
     public static EntryViewDocument From(EntryView view)
     {
@@ -32,6 +33,7 @@ internal sealed record EntryViewDocument(
             SearchableText.SortNames(view.Name, layer.OriginalLanguage, layer.Untranslated.Concat(layer.Name.Texts.Keys)),
             EntryFormsDocuments.ToDocument(view.Forms.WordForms),
             EntryFormsDocuments.ToDocument(view.Forms.ListForms),
-            layer.IsUnlisted);
+            layer.IsUnlisted,
+            layer.Rules.RollTable is not null);
     }
 }

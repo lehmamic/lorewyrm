@@ -34,7 +34,8 @@ internal sealed record EntryLayerDocument(
     [property: BsonIgnoreIfNull] string? Contents = null,
     [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? WordForms = null,
     [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? ListForms = null,
-    [property: BsonIgnoreIfDefault] bool IsUnlisted = false)
+    [property: BsonIgnoreIfDefault] bool IsUnlisted = false,
+    [property: BsonIgnoreIfNull] string? RollTable = null)
 {
     public static EntryLayerDocument From(EntryLayer layer) =>
         new(
@@ -67,7 +68,8 @@ internal sealed record EntryLayerDocument(
             layer.Rules.Contents,
             EntryFormsDocuments.ToDocument(layer.Forms.WordForms),
             EntryFormsDocuments.ToDocument(layer.Forms.ListForms),
-            layer.IsUnlisted);
+            layer.IsUnlisted,
+            layer.Rules.RollTable);
 
     public EntryLayer ToLayer() =>
         new(
@@ -82,7 +84,7 @@ internal sealed record EntryLayerDocument(
             [.. Variants.Select(variant => variant.ToVariant())],
             Image?.ToImage(),
             Untranslated,
-            new EntryRules(Data, Choices, Grants, Rolls, Progression, Prerequisites, Params, Capacity, Contents),
+            new EntryRules(Data, Choices, Grants, Rolls, Progression, Prerequisites, Params, Capacity, Contents, RollTable),
             [.. FacetValues.Select(CompendiumEntryDocument.ToFacet)],
             SchemaVersion,
             ContentHash,

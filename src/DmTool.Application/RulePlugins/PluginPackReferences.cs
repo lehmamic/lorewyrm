@@ -80,6 +80,7 @@ internal static partial class PluginPackReferences
         CheckNoteGroups(pack, errors);
         CheckTables(pack, errors);
         CheckContents(pack, errors);
+        RollTableChecks.Check(pack, errors);
 
         return errors;
     }

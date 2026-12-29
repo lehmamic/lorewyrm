@@ -14,7 +14,7 @@ import {
   maximumPromptLength,
 } from '../../../preload/agent-api';
 import { AgentStore } from '../agent/agent-store';
-import { agentsView, agentView, fakeApi, renderAgent, testStorage } from '../test/render-agent';
+import { agentsView, agentView, fakeApi, renderAgent } from '../test/render-agent';
 import { StudioImageGenerator } from './studio-image-generator';
 
 const codex = (changes: Partial<AgentView> = {}) =>
@@ -25,7 +25,7 @@ const viewWith = (agent: AgentView, imageAgentId: AgentsView['imageAgentId'] = n
 
 async function setUp(view = viewWith(codex(), 'codex'), initialPicture?: ImageGeneratorProps['initialPicture']) {
   const fake = fakeApi(view);
-  const store = new AgentStore(fake.api, testStorage);
+  const store = new AgentStore(fake.api);
   store.connect();
   const onAccept = vi.fn<ImageGeneratorProps['onAccept']>();
   const onClose = vi.fn();

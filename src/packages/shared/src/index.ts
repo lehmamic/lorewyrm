@@ -33,9 +33,9 @@ export { UnsavedInputProvider, useUnsavedInput } from './app-steering/unsaved-in
 export { showUndoToast, undoToastDuration, type UndoToastOptions } from './feedback/show-undo-toast';
 export { useUndoToast } from './feedback/use-undo-toast';
 export { createDateFormat, type DateFormat, useDateFormat } from './i18n/format-date';
-export type { LoadMessages } from './i18n/load-messages';
 export { detectLocale, Locale, locales, localeStorageKey } from './i18n/locale';
 export { LocaleProvider, useLocale } from './i18n/locale-provider';
+export type { MessageCatalogs } from './i18n/message-catalogs';
 export type { GeneratedPicture, ImageGenerator, ImageGeneratorProps } from './images/image-generator-context';
 export { defaultImageUrl, type ImageUrl, ImageUrlProvider, useImageUrl } from './images/image-url-context';
 export { toBase64 } from './images/prepare-image';
@@ -112,4 +112,7 @@ export {
 } from './rule-engine/use-rule-plugin-bundle';
 export type { AppSession } from './session/app-session';
 export { type SignedInSession, useSession } from './session/session-context';
-export type { SideTool, SideToolContentProps } from './side-tools/side-tool';
+export type { SideTool, SideToolContentProps, SideToolWidth } from './side-tools/side-tool';
+export { isInSideTool, keepsEscape, sideToolButtonId, takesFocus } from './side-tools/side-tool-elements';
+export { SideToolHeader } from './side-tools/side-tool-header';
+export { useSideTools } from './side-tools/side-tools-context';

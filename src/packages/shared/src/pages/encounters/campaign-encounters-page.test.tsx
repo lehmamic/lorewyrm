@@ -17,6 +17,7 @@ import {
   sessionFixture,
   statblockFixture,
 } from '../../test/api-fixtures';
+import { clickOutsideAct } from '../../test/click-outside-act';
 import { caveToad, entryFixture } from '../../test/compendium-fixtures';
 import { createEncounterMutations } from '../../test/encounter-api';
 import { renderApp } from '../../test/render-app';
@@ -562,7 +563,8 @@ describe('CampaignEncountersPage', () => {
     const search = '?scene=gone&session=none&group=scene';
     const { user, router } = openEncounters(prepared(), { path: `${list}${search}` });
 
-    await user.click(await screen.findByRole('link', { name: /^Rats/ }));
+    clickOutsideAct(await screen.findByRole('link', { name: /^Rats/ }));
+    await screen.findByRole('button', { name: 'Delete Rats' });
     expect(titles()).toEqual(['Rats', 'Toad pond']);
     expect(router.state.location).toMatchObject({ pathname: `${list}/encounter-2`, search });
 

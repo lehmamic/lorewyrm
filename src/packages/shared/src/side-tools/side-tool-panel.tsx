@@ -3,7 +3,6 @@ import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 
 import {
   AppShellAside,
-  AppShellAsideKind,
   Sheet,
   SheetContent,
   SheetHeader,
@@ -15,8 +14,8 @@ import {
 import { KeptView } from '../kept-view/kept-view';
 import { usePlatform } from '../platform/platform-context';
 import { useActiveContext } from '../routing/use-active-context';
-import { readSideToolWidth, sideToolWidth, sideToolWidthStorageKey } from './panel-storage';
-import { sideToolPanelId } from './side-tool-elements';
+import { readSideToolWidth, sideToolWidth } from './panel-storage';
+import { focusShownTool, isKeepingEscape, sideToolPanelId } from './side-tool-elements';
 import { SideToolButtons } from './side-tool-rail';
 import { useSideTools } from './side-tools-context';
 import { currentEntry } from './tool-history';
@@ -27,8 +26,12 @@ function MountedTools() {
 
   return tools
     .filter(({ id }) => state.mountedIds.includes(id))
-    .map(({ id, Content }) => (
-      <ToolPanel key={`${state.contextKey}:${id}`} hidden={id !== state.view?.toolId}>
+    .map(({ id, Content, outlivesContext }) => (
+      <ToolPanel
+        key={outlivesContext ? id : `${state.contextKey}:${id}`}
+        data-side-tool={id}
+        hidden={id !== state.view?.toolId}
+      >
         <Content entry={currentEntry(state.histories[id])} campaignId={campaignId} />
       </ToolPanel>
     ));
@@ -38,26 +41,28 @@ export function SideToolPanel() {
   const { i18n, t } = useLingui();
   const { storage } = usePlatform();
   const { tools, state, shown, isSheet, close, returnFocus } = useSideTools();
-  const [width, setWidth] = useState(() => readSideToolWidth(storage.get(sideToolWidthStorageKey)));
+  const [changedWidths, setChangedWidths] = useState<Readonly<Record<string, number>>>({});
   const content = useRef<HTMLDivElement>(null);
   const { focusRequests, keepsFocus } = state;
   const tool = tools.find(({ id }) => id === state.view?.toolId);
   const title = tool ? i18n._(tool.title) : '';
+  const limits = tool?.width ?? sideToolWidth;
+  const width = changedWidths[limits.storageKey] ?? readSideToolWidth(storage.get(limits.storageKey), limits);
 
   useEffect(() => {
     if (focusRequests > 0) {
-      content.current?.focus({ preventScroll: true });
+      focusShownTool(content.current);
     }
   }, [focusRequests]);
 
   const changeWidth = (next: number) => {
-    storage.set(sideToolWidthStorageKey, String(next));
-    setWidth(next);
+    storage.set(limits.storageKey, String(next));
+    setChangedWidths((widths) => ({ ...widths, [limits.storageKey]: next }));
   };
   const closeOnEscape = (event: KeyboardEvent<HTMLElement>) => {
     const isInside = event.target instanceof Node && event.currentTarget.contains(event.target);
 
-    if (event.key === 'Escape' && isInside && !event.defaultPrevented) {
+    if (event.key === 'Escape' && isInside && !event.defaultPrevented && !isKeepingEscape(event.target)) {
       event.preventDefault();
       close();
     }
@@ -80,7 +85,12 @@ export function SideToolPanel() {
             onOpenAutoFocus={(event) => {
               event.preventDefault();
               if (!keepsFocus) {
-                content.current?.focus({ preventScroll: true });
+                focusShownTool(content.current);
+              }
+            }}
+            onEscapeKeyDown={(event) => {
+              if (isKeepingEscape(event.target)) {
+                event.preventDefault();
               }
             }}
             onCloseAutoFocus={(event) => {
@@ -102,12 +112,11 @@ export function SideToolPanel() {
     <KeptView isShown={shown !== null}>
       <AppShellAside
         id={sideToolPanelId}
-        kind={AppShellAsideKind.Tool}
         label={t`Tool: ${title}`}
         resizeLabel={t`Width of the tool panel`}
         width={width}
-        minWidth={sideToolWidth.min}
-        maxWidth={sideToolWidth.max}
+        minWidth={limits.min}
+        maxWidth={limits.max}
         onWidthChange={changeWidth}
         onKeyDown={closeOnEscape}
       >

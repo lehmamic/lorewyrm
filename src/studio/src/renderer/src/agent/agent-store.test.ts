@@ -2,15 +2,15 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { CurrentView } from '@lorewyrm/shared';
 
-import { agentSession, fakeApi, testStorage } from '../test/render-agent';
-import { AgentStore, panelLimits, readWidth } from './agent-store';
+import { agentSession, fakeApi } from '../test/render-agent';
+import { AgentStore } from './agent-store';
 import { createOutputWriter } from './create-output-writer';
 
 const view: CurrentView = { kind: 'campaign', campaignId: 'c1', worldId: null, entityId: null, title: null };
 
 async function connected(sessions = [agentSession()]) {
   const { api, emit } = fakeApi(undefined, sessions);
-  const store = new AgentStore(api, testStorage);
+  const store = new AgentStore(api);
   const disconnect = store.connect();
   await vi.waitFor(() => expect(store.snapshot().view).not.toBeNull());
   return { api, emit, store, disconnect };
@@ -25,7 +25,7 @@ describe('AgentStore', () => {
       ['s1', 'What next?'],
       ['s1', '\r'],
     ]);
-    expect(store.snapshot()).toMatchObject({ isOpen: true, selectedId: 's1' });
+    expect(store.snapshot()).toMatchObject({ selectedId: 's1' });
   });
 
   it('starts a session for a question in another campaign', async () => {
@@ -53,23 +53,11 @@ describe('AgentStore', () => {
     expect(store.steering.snapshot().sessionId).toBeNull();
   });
 
-  it('remembers the panel and forgets the sessions after the sign-out', async () => {
+  it('forgets the sessions after the sign-out', async () => {
     const { store, disconnect } = await connected();
-    store.setOpen(true);
-    store.setWidth(500);
     disconnect();
 
     expect(store.snapshot().sessions).toEqual([]);
-    expect(new AgentStore(fakeApi().api, testStorage).snapshot()).toMatchObject({ isOpen: true, width: 500 });
-  });
-
-  it('keeps a stored width inside the limits', () => {
-    expect([null, 'x', '1', '9999'].map(readWidth)).toEqual([
-      panelLimits.initial,
-      panelLimits.initial,
-      panelLimits.min,
-      panelLimits.max,
-    ]);
   });
 });
 

@@ -1,7 +1,7 @@
 export { AppCommandsProvider } from '../app-commands/app-commands-context';
-export type { LoadMessages } from '../i18n/load-messages';
 export { detectLocale, isLocale, Locale, localeNames, locales } from '../i18n/locale';
 export { LocaleProvider, useLocale } from '../i18n/locale-provider';
+export type { MessageCatalogs } from '../i18n/message-catalogs';
 export {
   NotificationPermission,
   type Platform,

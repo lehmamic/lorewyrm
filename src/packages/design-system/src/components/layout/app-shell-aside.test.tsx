@@ -13,7 +13,7 @@ function Example() {
   return (
     <AppShell
       header={<header>Lorewyrm</header>}
-      aside={
+      toolPanel={
         <AppShellAside
           label="Agent"
           resizeLabel="Width of the panel"
@@ -65,11 +65,10 @@ describe('AppShellAside', () => {
     expect(handle()).toHaveAttribute('aria-valuenow', '350');
   });
 
-  it('puts the tool panel before the aside and the rail at the edge', () => {
+  it('puts the tool panel after the content and the rail at the edge', () => {
     render(
       <AppShell
         header={<header>Lorewyrm</header>}
-        aside={<aside aria-label="Agent" />}
         toolPanel={<aside aria-label="Details" />}
         toolRail={<nav aria-label="Tools" />}
       >
@@ -80,7 +79,7 @@ describe('AppShellAside', () => {
       element.getAttribute('aria-label'),
     );
 
-    expect(order).toEqual([null, 'Details', 'Agent', 'Tools']);
+    expect(order).toEqual([null, 'Details', 'Tools']);
   });
 
   it('has no axe violations', async () => {

@@ -71,6 +71,44 @@ see in complementary "Tool: Compendium" text "18 m"
 click in complementary "Tool: Compendium" button ="Close"
 ```
 
+- **The menu of the avatar** switches the language at once, also without a connection: the page and the menu itself. Without a
+  connection the choice cannot be saved, which logs an error.
+
+```steps gm
+goto /settings/appearance
+see h1 "Settings"
+settle
+offline
+click button "Profile and settings"
+press "ArrowUp"
+press "ArrowUp"
+press "ArrowRight"
+see menuitemradio "Deutsch"
+press "Enter"
+see h1 "Einstellungen"
+click button "Profil und Einstellungen"
+see menuitem ="Einstellungen"
+see menuitem "Sprache: Deutsch"
+see menuitem "Abmelden"
+shot menu-german
+press "ArrowUp"
+press "ArrowUp"
+press "ArrowRight"
+see menuitemradio "English"
+press "ArrowDown"
+press "Enter"
+see h1 "Settings"
+click button "Profile and settings"
+see menuitem ="Settings"
+see menuitem "Language: English"
+see menuitem "Sign out"
+see menuitemradio "Dark"
+shot menu-english
+press "Escape"
+expect-error "ERR_INTERNET_DISCONNECTED"
+online
+```
+
 - **A print view** starts with the chosen paper.
 
 ```steps gm
@@ -170,5 +208,5 @@ signin
 - Before the first choice no units and no paper are stored. The app shows feet for English and prints on A4.
 - The Studio has no PDF to count: `paper` checks there what is cut off or too small, not the size of the page.
 - `Notifications` are kept on the device only and send nothing yet.
-- The menu of the language closes when the pointer jumps. Use the settings page.
+- The menu of the language closes when the pointer jumps. Use the keyboard or the settings page.
 - Signing out in the Studio ends all sessions of the agent.

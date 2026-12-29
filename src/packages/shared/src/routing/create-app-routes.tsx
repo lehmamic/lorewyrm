@@ -57,7 +57,6 @@ export type AppRoutesOptions = {
   settingsExtensions?: SettingsExtension[];
   shellExtension?: ReactNode;
   shellActions?: ReactNode;
-  shellAside?: ReactNode;
   sideTools?: readonly SideTool[];
 };
 
@@ -68,14 +67,11 @@ export function createAppRoutes({
   settingsExtensions = [],
   shellExtension,
   shellActions,
-  shellAside,
   sideTools,
 }: AppRoutesOptions = {}): RouteObject[] {
   const routes: NonIndexRouteObject[] = [
     {
-      element: (
-        <AppShellLayout extension={shellExtension} actions={shellActions} aside={shellAside} sideTools={sideTools} />
-      ),
+      element: <AppShellLayout extension={shellExtension} actions={shellActions} sideTools={sideTools} />,
       children: [
         { index: true, element: <DashboardPage /> },
         {

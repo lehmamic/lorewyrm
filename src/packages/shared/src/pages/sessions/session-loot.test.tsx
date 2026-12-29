@@ -20,6 +20,7 @@ import {
   worldFixture,
 } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
+import { clickOutsideAct } from '../../test/click-outside-act';
 import { entryFixture } from '../../test/compendium-fixtures';
 import { renderApp } from '../../test/render-app';
 import { createSessionMutations } from '../../test/session-api';
@@ -424,9 +425,9 @@ describe('SessionRunPage, loot during a fight', () => {
     const toggle = screen.getByRole('button', { name: 'Loot' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
-    await user.click(toggle);
+    clickOutsideAct(toggle);
     expect(router.state.location.search).toContain('loot=shown');
-    await section().findByRole('list', { name: 'Still carried' });
+    await screen.findByRole('list', { name: 'Still carried' });
     expect(section().queryByRole('list', { name: 'From defeated opponents' })).not.toBeInTheDocument();
 
     await user.type(screen.getByRole('spinbutton', { name: 'Damage or healing for Harbour Guard 1' }), '10');
@@ -449,8 +450,8 @@ describe('SessionRunPage, loot during a fight', () => {
   it('keeps a result from the fight and only rolls what is missing', async () => {
     vi.spyOn(dice, 'rollDice').mockReturnValueOnce(9).mockReturnValueOnce(4);
     const { user, marks } = await startFight({ loot: [text(gold)] });
-    await user.click(screen.getByRole('button', { name: 'Loot' }));
-    await section().findByRole('list', { name: 'Still carried' });
+    clickOutsideAct(screen.getByRole('button', { name: 'Loot' }));
+    await screen.findByRole('list', { name: 'Still carried' });
     await user.type(screen.getByRole('spinbutton', { name: 'Damage or healing for Harbour Guard 1' }), '10');
     await user.click(screen.getByRole('button', { name: 'Damage Harbour Guard 1' }));
     await user.click(line(gold, 'From defeated opponents').getByRole('button', { name: `Roll ${gold}: 2d6` }));
@@ -467,8 +468,8 @@ describe('SessionRunPage, loot during a fight', () => {
 
   it('keeps what a removed opponent gave', async () => {
     const { user } = await startFight({ loot: [text('Silver key')] });
-    await user.click(screen.getByRole('button', { name: 'Loot' }));
-    await section().findByRole('list', { name: 'Still carried' });
+    clickOutsideAct(screen.getByRole('button', { name: 'Loot' }));
+    await screen.findByRole('list', { name: 'Still carried' });
     await user.click(line('Silver key', 'Still carried').getByRole('checkbox'));
 
     await user.click(screen.getByRole('button', { name: 'Remove Harbour Guard 1 from the fight' }));
@@ -478,8 +479,8 @@ describe('SessionRunPage, loot during a fight', () => {
   });
 
   it('says so when nobody carries anything', async () => {
-    const { user } = await startFight({ loot: [], vexLoot: [] });
-    await user.click(screen.getByRole('button', { name: 'Loot' }));
+    await startFight({ loot: [], vexLoot: [] });
+    clickOutsideAct(screen.getByRole('button', { name: 'Loot' }));
 
     expect(await screen.findByText(/None of these opponents carries loot/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Add it to the encounter.' })).toHaveAttribute(

@@ -58,28 +58,43 @@ export function useSessionsView(campaignId: string) {
   }, [needsView, change]);
 
   const chooseView = useCallback(
-    (next: SessionsView, openSession: { day: LocalDate | null } | null) => {
+    (next: SessionsView, openSessionPath?: string) => {
+      if (state.view === null) {
+        // Otherwise going back lands on an address that follows the new choice.
+        change({ view }, { history: UrlHistory.Replace });
+      }
+
       storage.set(storageKey, next);
 
       if (next === SessionsView.List) {
         change({ view: next, month: null });
-      } else if (openSession) {
-        const month = openSession.day ?? state.month;
-        void navigate(
-          campaignSessionsPath(campaignId, undefined, urlSearchOf(sessionsSchema, { ...state, view: next, month })),
-        );
+      } else if (openSessionPath) {
+        void navigate(openSessionPath);
       } else {
         change({ view: next });
       }
     },
-    [campaignId, change, navigate, state, storage],
+    [change, navigate, state.view, storage, view],
   );
+  const month = state.month ?? LocalDate.now().withDayOfMonth(1);
+
+  const calendarPathOf = (days: readonly LocalDate[]) => {
+    const [first] = days;
+    const isShown = !first || days.some((day) => day.withDayOfMonth(1).equals(month));
+
+    return campaignSessionsPath(
+      campaignId,
+      undefined,
+      urlSearchOf(sessionsSchema, { ...state, view: SessionsView.Calendar, month: isShown ? state.month : first }),
+    );
+  };
   const showMonth = useCallback((month: LocalDate) => change({ month }, { history: UrlHistory.Replace }), [change]);
 
   return {
     view,
-    month: state.month ?? LocalDate.now().withDayOfMonth(1),
+    month,
     search: urlSearchOf(sessionsSchema, { ...state, view: needsView ? SessionsView.Calendar : state.view }),
+    calendarPathOf,
     chooseView,
     showMonth,
   };

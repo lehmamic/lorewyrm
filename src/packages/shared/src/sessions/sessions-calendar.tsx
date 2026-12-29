@@ -57,7 +57,7 @@ export function SessionsCalendar<T extends CalendarSessions[number] & sessionLis
   const { formatDate, formatTime } = useDateFormat();
   const { statusLabel } = useSessionLabels();
   const today = LocalDate.now();
-  const [chosenDay, setChosenDay] = useState<LocalDate | null>(null);
+  const [chosen, setChosen] = useState<{ day: LocalDate; trigger: HTMLButtonElement } | null>(null);
   const entries = useMemo(() => calendarEntriesOf(sessions), [sessions]);
 
   const byId = new Map(sessions.map((session) => [session.id, session]));
@@ -113,7 +113,7 @@ export function SessionsCalendar<T extends CalendarSessions[number] & sessionLis
                   return t`New session on ${date}`;
                 },
                 isAvailable: (day) => !day.isBefore(today) && !entries.has(day.toString()),
-                onSelect: setChosenDay,
+                onSelect: (day, trigger) => setChosen({ day, trigger }),
               }
             : undefined
         }
@@ -137,13 +137,14 @@ export function SessionsCalendar<T extends CalendarSessions[number] & sessionLis
         )}
         {children}
       </BelowCalendar>
-      {chosenDay && (
+      {chosen && (
         <NewSessionOnDayDialog
-          day={chosenDay}
+          day={chosen.day}
           rhythm={rhythm}
           isProcessing={isCreating}
           onCreate={onCreate}
-          onClose={() => setChosenDay(null)}
+          onClose={() => setChosen(null)}
+          onReturnFocus={() => chosen.trigger.focus()}
         />
       )}
     </>

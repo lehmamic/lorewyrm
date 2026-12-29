@@ -1,7 +1,7 @@
 import { LocalDateTime } from '@js-joda/core';
 import { useLingui } from '@lingui/react/macro';
 import { ArrowLeft, CalendarDays, Plus } from 'lucide-react';
-import { startTransition, useCallback, useEffect, useMemo, useState } from 'react';
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useNavigate, useParams } from 'react-router';
 
@@ -23,6 +23,7 @@ import { rhythmDraftOf } from '../../campaigns/rhythm-draft';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { parseLocalDateTime, serializeLocalDateTime } from '../../relay/scalars';
 import { AppPath, campaignPath, campaignSessionsPath } from '../../routing/app-path';
+import { calendarEntriesOf } from '../../sessions/calendar-entries';
 import { currentMinute } from '../../sessions/current-minute';
 import { groupSessions } from '../../sessions/group-sessions';
 import { RhythmPanel } from '../../sessions/rhythm-panel';
@@ -51,7 +52,8 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
   const navigate = useNavigate();
   const visitKey = useVisitKey();
   const showError = useErrorToast();
-  const { view, month, search, chooseView, showMonth } = useSessionsView(campaignId);
+  const switchWasUsed = useRef(false);
+  const { view, month, search, calendarPathOf, chooseView, showMonth } = useSessionsView(campaignId);
   const creation = useCreateSession(campaignId, search);
   const [fetchKey, setFetchKey] = useState(0);
   const data = useLazyLoadQuery<campaignSessionsPageQuery>(
@@ -147,15 +149,16 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
 
   const { upcoming, past } = groupSessions(campaign.sessions, now);
   const active = campaign.sessions.find((session) => session.id === sessionId);
-  const sessionsPath = campaignSessionsPath(campaign.id, undefined, search);
+  const openDays = [...calendarEntriesOf(active ? [active] : []).values()].flat().map(({ date }) => date.toLocalDate());
+  const calendarPath = calendarPathOf(openDays);
+  const sessionsPath =
+    view === SessionsView.Calendar ? calendarPath : campaignSessionsPath(campaign.id, undefined, search);
 
   const switcher = (
     <SessionsViewSwitch
       view={view}
-      onChange={(next) => {
-        const day = active?.date ?? active?.proposals[0]?.date;
-        chooseView(next, active ? { day: day ? parseLocalDateTime(day).toLocalDate() : null } : null);
-      }}
+      wasUsed={switchWasUsed}
+      onChange={(next) => chooseView(next, sessionId ? calendarPath : undefined)}
     />
   );
   const actions = canEdit && (
@@ -215,7 +218,7 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
       <Page
         title={t`Sessions`}
         description={<Link to={campaignPath(campaign.id)}>{campaign.name}</Link>}
-        status={switcher}
+        status={openSession ? undefined : switcher}
         actions={actions}
       >
         {openSession ? (

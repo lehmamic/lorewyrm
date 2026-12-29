@@ -84,7 +84,7 @@ describe('MonthCalendar', () => {
 
     await userEvent.click(day('2027-01-20'));
 
-    expect(onSelect).toHaveBeenCalledWith(LocalDate.parse('2027-01-20'));
+    expect(onSelect).toHaveBeenCalledWith(LocalDate.parse('2027-01-20'), day('2027-01-20'));
   });
 
   it('moves between available days with the keyboard', async () => {
@@ -106,7 +106,7 @@ describe('MonthCalendar', () => {
     expect(day('2027-01-17')).toHaveFocus();
     expect(day('2027-01-17')).toHaveAttribute('tabindex', '0');
     await userEvent.keyboard('{Enter}');
-    expect(onSelect).toHaveBeenCalledWith(LocalDate.parse('2027-01-17'));
+    expect(onSelect).toHaveBeenCalledWith(LocalDate.parse('2027-01-17'), day('2027-01-17'));
   });
 
   it('keeps the focus on a day when the month changes by keyboard', async () => {

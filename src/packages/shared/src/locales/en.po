@@ -1828,6 +1828,10 @@ msgstr "Choose a stat block"
 msgid "Choose a stat block in the list to read or edit it."
 msgstr "Choose a stat block in the list to read or edit it."
 
+#: src/packages/shared/src/sessions/new-session-on-day-dialog.tsx
+msgid "Choose a time that is still to come."
+msgstr "Choose a time that is still to come."
+
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 #: src/packages/shared/src/shell/world-switcher.tsx
 msgid "Choose a world"

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -145,7 +145,7 @@ describe('CampaignSessionsPage as a calendar', () => {
     expect(router.state.location.search).toBe('?view=calendar&month=2099-02');
   });
 
-  it('shows the month of the open session when the calendar is chosen, and keeps the session for the list', async () => {
+  it('shows the month of the open session when the calendar is chosen, and offers the switch only there', async () => {
     const later = sessionFixture({ title: 'Later', status: 'SCHEDULED', date: '2099-03-06T19:00:00' });
     const { user, router } = openSessions('/session-1', { sessions: [later] });
 
@@ -154,10 +154,74 @@ describe('CampaignSessionsPage as a calendar', () => {
     expect(await sheet('March 2099')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(sessionsPath);
     await user.click(within(screen.getByRole('table')).getByRole('link', { name: /Later/ }));
-    await user.click(await screen.findByRole('radio', { name: 'List' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Later' })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'List' })).not.toBeInTheDocument();
+  });
+
+  it('goes back to the list after a switch to the calendar', async () => {
+    const { user, router } = openSessions();
+
+    await user.click(await screen.findByRole('radio', { name: 'Calendar' }));
+    await sheet();
+    await act(() => router.navigate(-1));
+
     expect(await screen.findByRole('list', { name: 'Upcoming' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe(`${sessionsPath}/session-1`);
     expect(router.state.location.search).toBe('?view=list');
+  });
+
+  it('goes back to the open session after a switch to the calendar', async () => {
+    const { user, router } = openSessions('/fixed');
+
+    await user.click(await screen.findByRole('radio', { name: 'Calendar' }));
+    await sheet();
+    await act(() => router.navigate(-1));
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'The escape' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(`${sessionsPath}/fixed`);
+    expect(screen.getByRole('list', { name: 'Upcoming' })).toBeInTheDocument();
+  });
+
+  it('keeps the focus on the switch', async () => {
+    const { user } = openSessions();
+
+    await user.click(await screen.findByRole('radio', { name: 'Calendar' }));
+    await sheet();
+    expect(screen.getByRole('radio', { name: 'Calendar' })).toHaveFocus();
+
+    await user.click(screen.getByRole('radio', { name: 'List' }));
+    await screen.findByRole('list', { name: 'Upcoming' });
+    expect(screen.getByRole('radio', { name: 'List' })).toHaveFocus();
+  });
+
+  it('goes back to the month of a session outside the shown month', async () => {
+    const { user } = openSessions('/later?view=calendar', {
+      sessions: [sessionFixture({ id: 'later', title: 'Later', status: 'SCHEDULED', date: '2099-07-03T19:00:00' })],
+    });
+
+    await user.click(await screen.findByRole('link', { name: 'Back to the calendar' }));
+
+    expect(await sheet('July 2099')).toBeInTheDocument();
+  });
+
+  it('returns the focus to the day when nothing is planned', async () => {
+    const { user } = openSessions('?view=calendar');
+    await sheet();
+
+    await user.click(addOn('Thu, Jan 15, 2099')!);
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(addOn('Thu, Jan 15, 2099')).toHaveFocus());
+  });
+
+  it('plans nothing today at a time that has passed', async () => {
+    vi.setSystemTime('2099-01-13T21:00:00');
+    const { user } = openSessions('?view=calendar');
+    await sheet();
+
+    await user.click(addOn('Tue, Jan 13, 2099')!);
+
+    expect(await screen.findByText('Choose a time that is still to come.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Plan session' })).toBeDisabled();
   });
 
   it('plans a session on a free day at the usual time after asking', async () => {

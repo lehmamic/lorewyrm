@@ -223,7 +223,7 @@ see h1 "Sora Reed"
 click tab "Inventory"
 click button "Add an item"
 type "Leather Armor"
-click option /^Leather Armor/
+click option /^Leather Armor 10 lb\./
 see button "Remove Leather Armor"
 click button "Add an item"
 type "Shield"

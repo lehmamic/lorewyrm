@@ -3,6 +3,11 @@ using NodaTime;
 
 namespace DmTool.Server.GraphQL.Compendium;
 
+[GraphQLName("ContentPackSource")]
+public sealed record ContentPackSourceModel(
+    [property: GraphQLType<NonNullType<IdType>>] string BookId,
+    string Name);
+
 [GraphQLName("ContentPack")]
 public sealed record ContentPackModel(
     [property: ID("ContentPack")] string Id,
@@ -17,7 +22,11 @@ public sealed record ContentPackModel(
     IReadOnlyList<CompendiumTypeModel> Types,
     [property: GraphQLDescription(
         "When entries of the retired pack were deleted. It cannot be restored then, only uploaded again.")]
-    Instant? CleanedUpAt)
+    Instant? CleanedUpAt,
+    [property: GraphQLDescription("The id of the rule system of the pack.")] string SystemId,
+    IReadOnlyList<string> Languages,
+    [property: GraphQLDescription("When the installed content of the pack was imported.")] Instant ImportedAt,
+    IReadOnlyList<ContentPackSourceModel> Sources)
 {
     public static ContentPackModel From(ContentPackResponse pack) =>
         new(
@@ -30,5 +39,9 @@ public sealed record ContentPackModel(
             pack.IsFromPlugin,
             pack.RetiredAt,
             [.. pack.Types.Select(CompendiumTypeModel.From)],
-            pack.CleanedUpAt);
+            pack.CleanedUpAt,
+            pack.SystemId,
+            pack.Languages,
+            pack.ImportedAt,
+            [.. pack.Sources.Select(source => new ContentPackSourceModel(source.BookId, source.Name))]);
 }

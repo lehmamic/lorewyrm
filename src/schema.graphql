@@ -1301,6 +1301,12 @@ type ContentPack {
   types: [CompendiumType!]!
   "When entries of the retired pack were deleted. It cannot be restored then, only uploaded again."
   cleanedUpAt: DateTime
+  "The id of the rule system of the pack."
+  systemId: String!
+  languages: [String!]!
+  "When the installed content of the pack was imported."
+  importedAt: DateTime!
+  sources: [ContentPackSource!]!
 }
 
 type ContentPackRetirement {
@@ -1308,6 +1314,11 @@ type ContentPackRetirement {
   entryCount: Int!
   "Book chapters with sections that no other active pack has."
   chapterCount: Int!
+}
+
+type ContentPackSource {
+  bookId: ID!
+  name: String!
 }
 
 type CopyCompendiumEntryToStatblockPayload {
@@ -2174,8 +2185,16 @@ type RulePlugin {
 
 type RulePluginVersion {
   pluginId: String!
+  systemId: String!
   ruleSystemName: String!
   version: String!
+  "The version of the plugin API it is built for."
+  api: String!
+  languages: [String!]!
+  "An SPDX id or 'proprietary'."
+  license: String!
+  "The version that applies to the system, the newest one that is no prerelease unless the server prefers those"
+  isActive: Boolean!
   installedAt: DateTime!
   "The campaigns on the major of this version, also the deleted ones."
   campaigns: Int!

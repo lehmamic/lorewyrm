@@ -4,6 +4,8 @@ using NodaTime;
 
 namespace DmTool.Application.Compendium;
 
+public sealed record ContentPackSourceResponse(string BookId, string Name);
+
 public sealed record ContentPackResponse(
     string Id,
     string RuleSystemName,
@@ -13,7 +15,11 @@ public sealed record ContentPackResponse(
     bool IsFromPlugin,
     Instant? RetiredAt,
     IReadOnlyList<CompendiumTypeResponse> Types,
-    Instant? CleanedUpAt)
+    Instant? CleanedUpAt,
+    string SystemId,
+    IReadOnlyList<string> Languages,
+    Instant ImportedAt,
+    IReadOnlyList<ContentPackSourceResponse> Sources)
 {
     internal static ContentPackResponse From(ContentPack pack, InstalledRuleSystems systems, string locale, IReadOnlyList<CompendiumTypeResponse> types) =>
         new(
@@ -25,5 +31,12 @@ public sealed record ContentPackResponse(
             pack.Origin == PackOrigin.Plugin,
             pack.Retirement is { IsRetired: true } retirement ? retirement.RetiredAt : null,
             types,
-            pack.Retirement?.CleanedUpAt);
+            pack.Retirement?.CleanedUpAt,
+            pack.SystemId.Value,
+            pack.Languages,
+            pack.ImportedAt,
+            [
+                .. pack.Sources.Select(source => new ContentPackSourceResponse(
+                    BookId.Of(pack.SystemId, source.Id).Value, source.Name.Resolve(locale, pack.OriginalLanguage).Text)),
+            ]);
 }

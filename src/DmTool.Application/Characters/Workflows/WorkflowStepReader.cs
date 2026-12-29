@@ -42,8 +42,8 @@ internal static class WorkflowStepReader
         return steps;
     }
 
-    public static IReadOnlyList<string> ProblemsOfName(string? name) =>
-        string.IsNullOrWhiteSpace(name) ? [NameProblem] : [];
+    public static IReadOnlyList<StepIssue> ProblemsOfName(string? name) =>
+        string.IsNullOrWhiteSpace(name) ? [new StepIssue(NameProblem)] : [];
 
     public static async Task<WorkflowStepResponse> ReadAsync(
         CharacterWorkflowContext context, string stepId, string? choiceKey, OptionPaging paging)
@@ -94,7 +94,7 @@ internal static class WorkflowStepReader
                 ? await ShopAsync(context, shop, state, paging)
                 : null,
             gains,
-            [.. issues.Select(issue => issue.Message).Distinct(StringComparer.Ordinal)]);
+            [.. issues.Distinct()]);
     }
 
     public static bool HasEntryList(PluginWorkflowStep step) =>

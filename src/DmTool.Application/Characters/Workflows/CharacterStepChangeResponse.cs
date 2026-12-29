@@ -5,5 +5,5 @@ public sealed record CharacterStepChangeResponse(
     string StepId,
     IReadOnlyList<string> Changed,
     IReadOnlyList<FallenChoiceResponse> Fallen,
-    IReadOnlyList<string> Problems,
+    IReadOnlyList<StepIssue> Problems,
     IReadOnlyList<string> OpenSteps);

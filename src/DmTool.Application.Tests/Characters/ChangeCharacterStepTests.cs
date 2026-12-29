@@ -311,11 +311,11 @@ public sealed class ChangeCharacterStepTests
     {
         var character = _fixture.Start();
         _fixture.Answer(PluginOperation.ValidateStep, request =>
-            request.GetProperty("step").GetString() == "story" ? """[{"code":"x","message":"Tell a story."}]""" : "[]");
+            request.GetProperty("step").GetString() == "story" ? """[{"code":"x","message":"Tell a story.","choice":"create#motto"}]""" : "[]");
 
         var changed = await _fixture.ChangeAsync(character, "story", new CharacterStepChanges(Texts: Text("motto", "Grow")));
 
-        Assert.Equal(["Tell a story."], changed.Problems);
+        Assert.Equal([new StepIssue("Tell a story.", "create#motto")], changed.Problems);
         Assert.Equal(["story"], changed.OpenSteps);
     }
 

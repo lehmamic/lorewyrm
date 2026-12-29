@@ -72,7 +72,7 @@ internal sealed class CharacterStepCheck
     {
         var found = new List<StepIssue>();
         var (problems, sells) = await ShopProblemsAsync(step, ruled, state, cancellationToken);
-        found.AddRange(problems.Select(problem => new StepIssue(problem, null)));
+        found.AddRange(problems.Select(problem => new StepIssue(problem)));
 
         var issues = await InvokeAsync(
             PluginOperation.ValidateStep, step, ruled, RulePluginSchemas.StepIssues, cancellationToken);

@@ -59,7 +59,7 @@ public sealed class ChangeCharacterStepCommandHandler(
 
         var fallen = await FallenChoices.OfAsync(context);
         var step = context.Workflow.Steps.FirstOrDefault(candidate => candidate.Id == command.StepId);
-        IReadOnlyList<string> problems;
+        IReadOnlyList<StepIssue> problems;
         if (step is null)
         {
             if (ChangesMoreThanTheName(changes))
@@ -78,7 +78,7 @@ public sealed class ChangeCharacterStepCommandHandler(
 
             changed.AddRange(await new StepChangeApplier(context, step).ApplyAsync(changes));
             var (issues, _) = await context.Check.IssuesAsync(step, context.Ruled(), context.State(), cancellationToken);
-            problems = [.. issues.Select(issue => issue.Message).Distinct(StringComparer.Ordinal)];
+            problems = [.. issues.Distinct()];
         }
 
         // Nothing that can fail may follow the save, else a saved change is answered with an error

@@ -1,3 +1,4 @@
+using DmTool.Application.Characters;
 using DmTool.Application.Characters.Workflows;
 using DmTool.Application.Exceptions;
 using DmTool.Domain.Characters;
@@ -75,7 +76,7 @@ public sealed class ChangeCharacterStepShopTests
 
         var reduced = await BuyAsync(character, new StepPurchaseChange(Arrow, 7));
 
-        Assert.Equal([Overspent], reduced.Problems);
+        Assert.Equal([new StepIssue(Overspent)], reduced.Problems);
         Assert.Contains("\"quantity\":7", Entries(character), StringComparison.Ordinal);
         await AssertRefusedAsync(character, new(Arrow, 8), Overspent);
         Assert.Empty((await BuyAsync(character, new StepPurchaseChange(Arrow, 5))).Problems);

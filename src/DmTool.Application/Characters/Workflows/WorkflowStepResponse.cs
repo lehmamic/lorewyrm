@@ -11,4 +11,4 @@ public sealed record WorkflowStepResponse(
     IReadOnlyList<WorkflowFieldResponse> Fields,
     WorkflowShopResponse? Shop,
     IReadOnlyList<WorkflowNamedResponse> Gains,
-    IReadOnlyList<string> Problems);
+    IReadOnlyList<StepIssue> Problems);

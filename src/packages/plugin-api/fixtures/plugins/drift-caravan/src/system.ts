@@ -142,6 +142,8 @@ export default definePlugin({
         { label, value: grit },
         { label: host.localize({ en: 'Harm', de: 'Schaden' }), value: harm },
       ].filter((fact) => fact.value !== ''),
+      scores: [],
+      sections: [],
     };
   },
 

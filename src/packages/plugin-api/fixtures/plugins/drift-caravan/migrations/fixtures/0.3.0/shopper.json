@@ -6,19 +6,13 @@
   },
   "choices": {
     "drift-caravan:role:drover#craft": {
-      "entries": [
-        "drift-caravan:tool:chisel"
-      ]
+      "entries": ["drift-caravan:tool:chisel"]
     },
     "drift-caravan:role:drover#kit": {
-      "options": [
-        "coins"
-      ]
+      "options": ["coins"]
     },
     "drift-caravan:home:dune#kit": {
-      "options": [
-        "coins"
-      ]
+      "options": ["coins"]
     }
   },
   "entries": [

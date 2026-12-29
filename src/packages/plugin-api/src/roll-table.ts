@@ -15,7 +15,7 @@ function parse(expression: string) {
   return { count: Number(count), sides: Number(sides), keep: Number(keep ?? count), bonus: Number(bonus ?? 0) };
 }
 
-/** The lowest and highest total of the dice, with their keep and modifier. */
+// The lowest and highest total of the dice, with their keep and modifier.
 export function diceRange(expression: string): { min: number; max: number } {
   const { count, sides, keep, bonus } = parse(expression);
   const kept = Math.min(keep, count);
@@ -26,7 +26,7 @@ function rangeOf({ when }: RollTableRow): Range {
   return typeof when === 'number' ? { min: when, max: when } : when;
 }
 
-/** The row for a total of the dice, or null when no row has it. */
+// The row for a total of the dice, or null when no row has it.
 export function rowOf(table: RollTable, total: number): RollTableRow | null {
   return (
     table.rows.find((row) => {
@@ -156,7 +156,7 @@ function currentIds(entries: readonly Entry[]): (id: string) => string {
   return (id) => current.get(id) ?? id;
 }
 
-/** The problems of the random tables within one pack. */
+// The problems of the random tables within one pack.
 export function rollTableErrors(entries: readonly Entry[]): string[] {
   const currentId = currentIds(entries);
   const byId = new Map(entries.map((entry) => [entry.id as string, entry]));
@@ -177,7 +177,7 @@ export function rollTableErrors(entries: readonly Entry[]): string[] {
   return [...errors, ...circles(targets).map((circle) => `tables form a circle: ${circle.join(' -> ')}`)];
 }
 
-/** Ids that tables name and that neither the entries, by their ids or former ids, nor the known ids have. */
+// Ids that tables name and that neither the entries, by their ids or former ids, nor the known ids have.
 export function unknownRollTableEntries(
   entries: readonly Entry[],
   known: ReadonlySet<string>,

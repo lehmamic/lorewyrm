@@ -4,7 +4,7 @@ import { displayPath } from '../read-json.ts';
 
 const namedIds = 5;
 
-/** Fails for a circle or a wrong target that only the pack and the plugin together have. */
+// Fails for a circle or a wrong target that only the pack and the plugin together have.
 export function requireValidRollTables(directory: string, entries: readonly Entry[], ofPlugin: readonly Entry[]): void {
   const together = new Map([...ofPlugin, ...entries].map((entry) => [entry.id, entry]));
   const before = new Set(rollTableErrors(ofPlugin));
@@ -16,7 +16,7 @@ export function requireValidRollTables(directory: string, entries: readonly Entr
   }
 }
 
-/** Warnings only, as an entry of a table can come from another pack. */
+// Warnings only, as an entry of a table can come from another pack.
 export function rollTableWarnings(
   entries: readonly Entry[],
   known: readonly Entry[],

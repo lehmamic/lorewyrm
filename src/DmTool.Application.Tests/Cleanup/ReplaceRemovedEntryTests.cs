@@ -108,6 +108,22 @@ public sealed class ReplaceRemovedEntryTests
     }
 
     [Fact]
+    public async Task TheRunOfALayerNeverComesBeforeTheReplacementOfAPack()
+    {
+        Seed(Lamp, Layer(), Layer(Second, removedAt: Now));
+        Uses(Lamp);
+        await _scenario.ReplaceAsync(Lamp, Lantern);
+        await _scenario.Migrations.WorkAsync();
+        Seed(Lamp, Layer(removedAt: Now));
+        Seed(Torch, Layer() with { Replaces = [CompendiumEntryId.From(Lamp)] });
+
+        await _scenario.DeleteEntryAsync(Lamp);
+
+        Assert.Empty(Context.EntryReplacements.Choices);
+        Assert.Equal(Torch, await ResolveAsync(Lamp));
+    }
+
+    [Fact]
     public async Task ChoosingTheSameAgainReturnsTheRunThatIsNotFinished()
     {
         var first = await _scenario.ReplaceAsync(Lamp, Lantern);

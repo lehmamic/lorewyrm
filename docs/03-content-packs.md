@@ -312,6 +312,9 @@ pack has.
   - What nothing uses goes at once: removed entries, removed layers, retired packs, plugin versions whose major no campaign stands on, and images
     that nothing shows. **Undo** brings it back for 30 minutes through the message, and every deletion is in the log of the server.
   - What is still used stays. Choose a replacement and the references are rewritten in the background, as with `replaces`.
+  - Before you delete the last version of a major, take back the conversions to the next major that you do not want. A character without a campaign
+    whose conversion is taken back later can be viewed but not changed until a version of its major is installed again.
+  - The server guards against uploads during a clean up only within one process. Do not clean up while a new version rolls out.
   - A retired pack that lost entries cannot be restored any more. Upload it again to use it.
 
 Do not retire or restore a pack during a deploy. If retiring stops in the middle, the pack is still listed as active. Retire it again.

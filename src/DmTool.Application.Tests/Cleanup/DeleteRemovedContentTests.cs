@@ -70,6 +70,19 @@ public sealed class DeleteRemovedContentTests
     }
 
     [Fact]
+    public async Task ABackupNeverKeepsALayerOfAnActiveEntry()
+    {
+        Seed(Lamp, Layer(), Layer(Second, removedAt: Now));
+        var statblock = _scenario.Migrations.Statblock();
+        await Context.MigrationRunRepository.SaveItemAsync(
+            MigrationItem.Migrated(
+                MigrationRunId.New(), StatblockBackup.Of(statblock) with { Data = $$"""{"carries":"{{Lamp}}"}""" }, statblock),
+            Token);
+
+        Assert.Equal(1, (await _scenario.DeleteAsync(new ContentToDelete(Lamp, Second))).Deleted);
+    }
+
+    [Fact]
     public async Task DeletesAnUnusedEntryLogsItAndBringsItBack()
     {
         var entry = Seed(Lamp, Removed());

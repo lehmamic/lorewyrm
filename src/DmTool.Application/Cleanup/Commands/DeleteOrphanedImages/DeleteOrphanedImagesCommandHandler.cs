@@ -27,6 +27,8 @@ public sealed partial class DeleteOrphanedImagesCommandHandler(
         policy.EnsureAdministrator();
 
         using var held = await writeLock.AcquireAsync(cancellationToken);
+        // Repairs what a deletion that broke off left marked
+        await images.RestoreAsync([.. await orphaned.ListUsedAsync(cancellationToken)], cancellationToken);
         var cleanup = StartedCleanup.Now(currentUser, clock);
         ImageId[] ids = [.. (await orphaned.ListAsync(cancellationToken)).Select(image => image.Id)];
         var deleted = 0;

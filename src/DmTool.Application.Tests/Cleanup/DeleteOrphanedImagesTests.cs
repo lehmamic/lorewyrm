@@ -68,6 +68,18 @@ public sealed class DeleteOrphanedImagesTests
     }
 
     [Fact]
+    public async Task AUsedImageThatABrokenOffDeletionLeftMarkedComesBack()
+    {
+        var picked = await Upload(Duration.FromDays(2));
+        await _scenario.Images.DeleteAsync([picked], Context.Clock.Now, Token);
+        _scenario.Used.Add(picked);
+
+        await _scenario.DeleteImagesAsync();
+
+        Assert.True(await _scenario.Images.ExistsAsync(picked, Token));
+    }
+
+    [Fact]
     public async Task NothingToDeleteLeavesNoTrace()
     {
         Assert.Equal(new CleanupResponse(null, 0, 0), await _scenario.DeleteImagesAsync());

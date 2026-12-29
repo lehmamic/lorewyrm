@@ -305,6 +305,10 @@ msgstr "{min, plural, one {Choose # option.} other {Choose at least # options.}}
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+msgid "{more, plural, one {+# more version} other {+# more versions}}"
+msgstr "{more, plural, one {+# more version} other {+# more versions}}"
+
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "{moved} moved to position {place} of {count}"
 msgstr "{moved} moved to position {place} of {count}"
@@ -639,10 +643,6 @@ msgstr "A bonus for these values comes with your choice in the step {label}."
 msgid "A character plays in one campaign at a time."
 msgstr "A character plays in one campaign at a time."
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
-msgid "A content pack appears here when it is uploaded to the server."
-msgstr "A content pack appears here when it is uploaded to the server."
-
 #: src/packages/shared/src/session-run/loot-section.tsx
 msgid "a former character"
 msgstr "a former character"
@@ -652,8 +652,8 @@ msgid "A homebrew world you build yourself."
 msgstr "A homebrew world you build yourself."
 
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
-msgid "A pack appears here when you retire it under Content packs."
-msgstr "A pack appears here when you retire it under Content packs."
+msgid "A pack appears here when you retire it under Extensions."
+msgstr "A pack appears here when you retire it under Extensions."
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "A part of it is not available to you."
@@ -735,7 +735,7 @@ msgstr "Account"
 #: src/packages/shared/src/compendium/entry-details-table.tsx
 #: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 #: src/packages/shared/src/print/sheet/print-sheet-fallback.tsx
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Actions"
@@ -748,6 +748,7 @@ msgstr "Actions for {name}"
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/characters/use-character-labels.ts
 #: src/packages/shared/src/content-packs/content-pack-state-badge.tsx
+#: src/packages/shared/src/extensions/plugin-status-badge.tsx
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 #: src/packages/shared/src/shell/world-switcher.tsx
 msgid "Active"
@@ -961,6 +962,7 @@ msgstr "all"
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/entry-table-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "All"
 msgstr "All"
@@ -983,6 +985,11 @@ msgstr "All characters"
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "All encounters"
 msgstr "All encounters"
+
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "All extensions"
+msgstr "All extensions"
 
 #: src/packages/shared/src/character-sheet/widgets/notes-widget.tsx
 msgid "All groups together are too long. Shorten this group or another one."
@@ -1097,6 +1104,10 @@ msgstr "An entry appears here when a new version of a pack or its retirement rem
 msgid "An entry appears here when one of its packs drops it and another keeps it."
 msgstr "An entry appears here when one of its packs drops it and another keeps it."
 
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+msgid "An extension appears here when it is uploaded to the server."
+msgstr "An extension appears here when it is uploaded to the server."
+
 #: src/packages/shared/src/pages/admin/admin-cleanup-images.tsx
 msgid "An image appears here when another one takes its place or its owner is deleted."
 msgstr "An image appears here when another one takes its place or its owner is deleted."
@@ -1121,6 +1132,7 @@ msgstr "Another pack still brings this entry. Choose one that takes its place, o
 msgid "Any {label}"
 msgstr "Any {label}"
 
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "API version"
 msgstr "API version"
@@ -1300,6 +1312,11 @@ msgstr "Back to the compendium"
 msgid "Back to the dashboard"
 msgstr "Back to the dashboard"
 
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "Back to the extensions"
+msgstr "Back to the extensions"
+
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "Back to the migrations"
 msgstr "Back to the migrations"
@@ -1394,6 +1411,7 @@ msgstr "Book section"
 
 #: src/packages/shared/src/books/campaign-books-section.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
 #: src/packages/shared/src/pages/admin/admin-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 #: src/packages/shared/src/side-tools/books/books-tool-reader.tsx
@@ -2060,11 +2078,11 @@ msgid "Content"
 msgstr "Content"
 
 #: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 msgid "Content pack"
 msgstr "Content pack"
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
-#: src/packages/shared/src/pages/admin/admin-page.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 msgid "Content packs"
 msgstr "Content packs"
 
@@ -2693,7 +2711,8 @@ msgstr "Enough for the next level."
 #: src/packages/shared/src/links/use-reference-completion.ts
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
 msgid "Entries"
 msgstr "Entries"
 
@@ -2709,7 +2728,7 @@ msgstr "Entries that one pack no longer brings while another still does. Their r
 msgid "Entries used"
 msgstr "Entries used"
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/extensions/content-pack-retirement.tsx
 msgid "Entries were deleted. Upload the pack again to use it."
 msgstr "Entries were deleted. Upload the pack again to use it."
 
@@ -2794,10 +2813,6 @@ msgstr "Every active character takes part, also the ones that join later."
 msgid "Every character is in the fight already."
 msgstr "Every character is in the fight already."
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
-msgid "Every content pack on this server. Retire one that others replace: nothing is deleted, and you can restore it until its content is cleaned up."
-msgstr "Every content pack on this server. Retire one that others replace: nothing is deleted, and you can restore it until its content is cleaned up."
-
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 msgid "Every licensed book on this server. Open a book to assign it to people."
 msgstr "Every licensed book on this server. Open a book to assign it to people."
@@ -2809,6 +2824,10 @@ msgstr "Every plot has been played."
 #: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
 msgid "Every reference is rewritten to the entry you choose. You can take that back under Migrations for 30 days."
 msgstr "Every reference is rewritten to the entry you choose. You can take that back under Migrations for 30 days."
+
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+msgid "Every rule plugin and content pack on this server. Retire a pack that others replace: nothing is deleted, and you can restore it until its content is cleaned up."
+msgstr "Every rule plugin and content pack on this server. Retire a pack that others replace: nothing is deleted, and you can restore it until its content is cleaned up."
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Every time needs a day and a time; monthly times need at least one week."
@@ -2873,6 +2892,11 @@ msgstr "expertise"
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "Expertise"
 msgstr "Expertise"
+
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+#: src/packages/shared/src/pages/admin/admin-page.tsx
+msgid "Extensions"
+msgstr "Extensions"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Faction"
@@ -3455,6 +3479,10 @@ msgstr "Important"
 msgid "Important for {name}"
 msgstr "Important for {name}"
 
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+msgid "Imported"
+msgstr "Imported"
+
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Improvised…"
 msgstr "Improvised…"
@@ -3462,6 +3490,10 @@ msgstr "Improvised…"
 #: src/packages/shared/src/characters/use-character-labels.ts
 msgid "In creation"
 msgstr "In creation"
+
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+msgid "In no active content pack"
+msgstr "In no active content pack"
 
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "In this scene"
@@ -3502,9 +3534,23 @@ msgstr "Initiative"
 msgid "Initiative of {groupName}"
 msgstr "Initiative of {groupName}"
 
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgctxt "date of the installation"
+msgid "Installed"
+msgstr "Installed"
+
+#: src/packages/shared/src/extensions/plugin-status-badge.tsx
+msgctxt "state of a plugin version"
+msgid "Installed"
+msgstr "Installed"
+
 #: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
 msgid "Installed {date}"
 msgstr "Installed {date}"
+
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "Installed versions"
+msgstr "Installed versions"
 
 #: src/packages/shared/src/compendium/use-ability-names.ts
 msgid "Int"
@@ -3695,6 +3741,11 @@ msgstr "Language of the print"
 msgid "Language: {0}"
 msgstr "Language: {0}"
 
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "Languages"
+msgstr "Languages"
+
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "last"
 msgstr "last"
@@ -3747,6 +3798,10 @@ msgstr "Level"
 #: src/packages/shared/src/npcs/npc-character-summary.tsx
 msgid "Level {level}"
 msgstr "Level {level}"
+
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "License"
+msgstr "License"
 
 #: src/packages/shared/src/shell/use-theme-options.tsx
 msgid "Light"
@@ -4043,6 +4098,10 @@ msgstr "Military"
 msgid "Minutes"
 msgstr "Minutes"
 
+#: src/packages/shared/src/extensions/required-plugin.tsx
+msgid "Missing plugin: {ruleSystemName}"
+msgstr "Missing plugin: {ruleSystemName}"
+
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 msgid "Missing translations fall back to English."
 msgstr "Missing translations fall back to English."
@@ -4184,7 +4243,10 @@ msgstr "Myth"
 #: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
 #: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/print/sheet/print-attacks.tsx
 #: src/packages/shared/src/print/sheet/print-spells.tsx
@@ -4383,6 +4445,10 @@ msgstr "No"
 msgid "No active character is in this campaign yet."
 msgstr "No active character is in this campaign yet."
 
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+msgid "No active content pack on this server has it."
+msgstr "No active content pack on this server has it."
+
 #: src/packages/shared/src/articles/article-reference-field.tsx
 msgid "No article found"
 msgstr "No article found"
@@ -4459,11 +4525,11 @@ msgstr "No characters yet"
 msgid "No condition found"
 msgstr "No condition found"
 
-#: src/packages/shared/src/pages/admin/admin-book.tsx
-msgid "No content pack on this server has it, or it is open to everyone and needs no assignment."
-msgstr "No content pack on this server has it, or it is open to everyone and needs no assignment."
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "No content pack depends on this plugin"
+msgstr "No content pack depends on this plugin"
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 msgid "No content packs"
 msgstr "No content packs"
 
@@ -4504,6 +4570,10 @@ msgstr "No entry matches this filter"
 #: src/packages/shared/src/story/story-session.tsx
 msgid "No entry yet."
 msgstr "No entry yet."
+
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+msgid "No extensions"
+msgstr "No extensions"
 
 #: src/packages/shared/src/encounters/encounter-party.tsx
 #: src/packages/shared/src/session-run/add-combatants-dialog.tsx
@@ -4632,6 +4702,10 @@ msgstr "No removed layer"
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
 msgid "No retired pack"
 msgstr "No retired pack"
+
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+msgid "No rule plugins"
+msgstr "No rule plugins"
 
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
 msgid "No runs yet"
@@ -5444,9 +5518,13 @@ msgstr "Own world"
 msgid "Owner"
 msgstr "Owner"
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
-msgid "Pack"
-msgstr "Pack"
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "Packs that came with it"
+msgstr "Packs that came with it"
+
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "Packs that depend on it"
+msgstr "Packs that depend on it"
 
 #. placeholder {0}: hit.page
 #: src/packages/shared/src/books/book-search-results.tsx
@@ -5692,6 +5770,10 @@ msgstr "Plot"
 msgid "Plots & scenes"
 msgstr "Plots & scenes"
 
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+msgid "Plugins"
+msgstr "Plugins"
+
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "PNG, JPEG or WebP. Large images are scaled down."
@@ -5709,6 +5791,14 @@ msgstr "Preparation"
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Preparation tasks"
 msgstr "Preparation tasks"
+
+#: src/packages/shared/src/extensions/plugin-status-badge.tsx
+msgid "Prerelease"
+msgstr "Prerelease"
+
+#: src/packages/shared/src/extensions/plugin-status-badge.tsx
+msgid "Prerelease, not used"
+msgstr "Prerelease, not used"
 
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Press Enter to edit the transition."
@@ -6221,6 +6311,15 @@ msgstr "Replaced the values"
 msgid "Replacement chosen in the clean up"
 msgstr "Replacement chosen in the clean up"
 
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+msgid "Requires"
+msgstr "Requires"
+
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
+msgid "Requires nothing"
+msgstr "Requires nothing"
+
 #: src/packages/shared/src/statblocks/statblock-field.tsx
 msgid "Reset"
 msgstr "Reset"
@@ -6245,11 +6344,11 @@ msgstr "Reset the search"
 msgid "Rest"
 msgstr "Rest"
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/extensions/content-pack-retirement.tsx
 msgid "Restore"
 msgstr "Restore"
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/extensions/content-pack-retirement.tsx
 msgid "Restore {packId}"
 msgstr "Restore {packId}"
 
@@ -6295,7 +6394,7 @@ msgstr "Retired"
 msgid "Retired {date}"
 msgstr "Retired {date}"
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/extensions/content-pack-retirement.tsx
 msgid "Retired {packId}"
 msgstr "Retired {packId}"
 
@@ -6451,6 +6550,7 @@ msgid "Rule options"
 msgstr "Rule options"
 
 #: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 msgid "Rule plugin"
 msgstr "Rule plugin"
 
@@ -6458,7 +6558,7 @@ msgstr "Rule plugin"
 #: src/packages/shared/src/characters/new-character-dialog.tsx
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
@@ -6946,6 +7046,7 @@ msgid "Shorten the rule"
 msgstr "Shorten the rule"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 #: src/packages/shared/src/story/story-toolbar.tsx
 msgid "Show"
 msgstr "Show"
@@ -7107,10 +7208,6 @@ msgstr "Something went wrong. Check your connection and try again."
 msgid "Source: {sources}"
 msgstr "Source: {sources}"
 
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
-msgid "Sources"
-msgstr "Sources"
-
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Species"
@@ -7224,9 +7321,11 @@ msgstr "Stat blocks"
 
 #: src/packages/shared/src/articles/article-status-control.tsx
 #: src/packages/shared/src/characters/character-menu.tsx
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
 msgid "Status"
 msgstr "Status"
 
@@ -7420,8 +7519,8 @@ msgid "The base of this stat block is not available"
 msgstr "The base of this stat block is not available"
 
 #: src/packages/shared/src/pages/admin/admin-page.tsx
-msgid "The books and content packs on this server, who may use the books, the conversions to new versions of the rules, and removed content that is still used."
-msgstr "The books and content packs on this server, who may use the books, the conversions to new versions of the rules, and removed content that is still used."
+msgid "The books and extensions on this server, who may use the books, the conversions to new versions of the rules, and removed content that is still used."
+msgstr "The books and extensions on this server, who may use the books, the conversions to new versions of the rules, and removed content that is still used."
 
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "The books could not be loaded. Reload the page to try again."
@@ -7898,6 +7997,10 @@ msgstr "This book is not available"
 msgid "This book is not imported"
 msgstr "This book is not imported"
 
+#: src/packages/shared/src/pages/admin/admin-book.tsx
+msgid "This book is open to everyone and needs no assignment."
+msgstr "This book is open to everyone and needs no assignment."
+
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
 #: src/packages/shared/src/npcs/npc-group-dialog.tsx
 msgid "This campaign has no members."
@@ -7964,6 +8067,10 @@ msgstr "This choice normally changes after: {restNames}. You can change it now a
 #: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
 msgid "This content pack cannot be retired."
 msgstr "This content pack cannot be retired."
+
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+msgid "This content pack is not installed"
+msgstr "This content pack is not installed"
 
 #: src/packages/shared/src/workflows/use-leave-workflow.ts
 msgid "This could not be finished"
@@ -8057,6 +8164,14 @@ msgstr "This page does not exist"
 #: src/packages/shared/src/articles/plot-scenes.tsx
 msgid "This plot has no scenes of its own yet."
 msgstr "This plot has no scenes of its own yet."
+
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "This plugin brings no content pack"
+msgstr "This plugin brings no content pack"
+
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
+msgid "This plugin is not installed"
+msgstr "This plugin is not installed"
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 #: src/packages/shared/src/print/sheet/print-character-sheet.tsx
@@ -8230,6 +8345,7 @@ msgstr "Tuesday"
 
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 #: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "Type"
 msgstr "Type"
@@ -8402,8 +8518,10 @@ msgstr "Vehicle"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
-#: src/packages/shared/src/pages/admin/admin-content-packs.tsx
+#: src/packages/shared/src/pages/admin/admin-content-pack.tsx
+#: src/packages/shared/src/pages/admin/admin-extensions.tsx
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
+#: src/packages/shared/src/pages/admin/admin-plugin.tsx
 msgid "Version"
 msgstr "Version"
 

@@ -203,7 +203,10 @@ page /admin/books
 page /admin/books/dnd-2024%3Asample-book
 page /admin/books/dnd-2024%3Asample-book?people=everyone
 page /admin/users
-page /admin/packs
+page /admin/extensions
+page /admin/extensions?kind=packs
+page /admin/extensions/plugins/dnd-2024
+page /admin/extensions/packs/dnd-2024-sample
 page /admin/cleanup
 page /admin/cleanup/packs/dnd-2024-sample
 page /admin/cleanup/entries/dnd-2024%3Aspell%3Aember-dart

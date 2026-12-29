@@ -1,0 +1,43 @@
+{
+  "manifest": {
+    "id": "shadowrun-curios",
+    "system": "shadowrun",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "shadowrun-curios-srd",
+        "kind": "srd",
+        "name": {
+          "en": "Invented street rules",
+          "de": "Erfundene Straßenregeln"
+        },
+        "license": "CC-BY-4.0",
+        "attribution": "Invented test content."
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "shadowrun:item:paper-umbrella",
+      "type": "item",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Paper Umbrella",
+        "de": "Papierschirm"
+      },
+      "description": {
+        "en": "An umbrella that hums in the rain.",
+        "de": "Ein Schirm, der im Regen summt."
+      },
+      "sources": [
+        {
+          "source": "shadowrun-curios-srd"
+        }
+      ],
+      "data": {}
+    }
+  ]
+}

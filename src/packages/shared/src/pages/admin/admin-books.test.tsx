@@ -140,11 +140,22 @@ describe('AdminBook', () => {
     expect(screen.queryByRole('link', { name: 'Read the book' })).not.toBeInTheDocument();
   });
 
-  it('assigns nothing when the book is not imported or open to everyone', async () => {
+  it('assigns nothing when the book is not imported', async () => {
     renderAdmin('/admin/books/dnd-2024%3Asrd');
 
     expect(await screen.findByText('This book is not imported')).toBeInTheDocument();
+    expect(screen.getByText('No active content pack on this server has it.')).toBeInTheDocument();
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+  });
+
+  it('shows the facts of an open book and assigns it to nobody', async () => {
+    const srd = bookFixture({ id: 'dnd-2024:srd', name: 'Reference Document', isLicensed: false });
+    renderAdmin('/admin/books/dnd-2024%3Asrd', { books: [srd] });
+
+    expect(await screen.findByRole('region', { name: 'Reference Document' })).toBeInTheDocument();
+    expect(screen.getByText('This book is open to everyone and needs no assignment.')).toBeInTheDocument();
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
   });
 
   it('restores who is shown and the search from the URL', async () => {

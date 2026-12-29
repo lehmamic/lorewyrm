@@ -5,10 +5,12 @@ import { AdminBook } from '../pages/admin/admin-book';
 import { AdminBooks } from '../pages/admin/admin-books';
 import { AdminCleanup } from '../pages/admin/admin-cleanup';
 import { AdminCleanupReferences } from '../pages/admin/admin-cleanup-references';
-import { AdminContentPacks } from '../pages/admin/admin-content-packs';
+import { AdminContentPack } from '../pages/admin/admin-content-pack';
+import { AdminExtensions } from '../pages/admin/admin-extensions';
 import { AdminMigration } from '../pages/admin/admin-migration';
 import { AdminMigrations } from '../pages/admin/admin-migrations';
 import { AdminPage } from '../pages/admin/admin-page';
+import { AdminPlugin } from '../pages/admin/admin-plugin';
 import { AdminUsers } from '../pages/admin/admin-users';
 import { AdministratorArea } from '../pages/admin/administrator-area';
 import { CampaignArticlesPage } from '../pages/articles/campaign-articles-page';
@@ -49,7 +51,7 @@ import { WorldSettingsPage } from '../pages/worlds/world-settings-page';
 import { WorldsPage } from '../pages/worlds/worlds-page';
 import { AppShellLayout } from '../shell/app-shell-layout';
 import type { SideTool } from '../side-tools/side-tool';
-import { adminBooksPath, adminUsersPath } from './app-path';
+import { adminBooksPath, adminExtensionsPath, adminUsersPath } from './app-path';
 import { type AppRouteHandle, ContextKind } from './context-kind';
 import { RouteError } from './route-error';
 
@@ -149,7 +151,10 @@ export function createAppRoutes({
                 { path: 'users', element: <AdminUsers /> },
                 { path: 'migrations', element: <AdminMigrations /> },
                 { path: 'migrations/:runId', element: <AdminMigration /> },
-                { path: 'packs', element: <AdminContentPacks /> },
+                { path: 'extensions', element: <AdminExtensions /> },
+                { path: 'extensions/plugins/:systemId', element: <AdminPlugin /> },
+                { path: 'extensions/packs/:packId', element: <AdminContentPack /> },
+                { path: 'packs', element: <Navigate to={adminExtensionsPath} replace /> },
                 { path: 'cleanup', element: <AdminCleanup /> },
                 { path: 'cleanup/packs/:packId', element: <AdminCleanupReferences /> },
                 { path: 'cleanup/entries/:entryId', element: <AdminCleanupReferences /> },

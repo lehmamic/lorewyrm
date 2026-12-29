@@ -48,7 +48,7 @@ public sealed class ContentPackImporter(
                     [
                         $"The content pack {pack.Id} is retired, so nothing was imported. "
                         + (installed.Retirement!.CanBeRestored
-                            ? "Restore it under Administration > Content packs and upload it again."
+                            ? "Restore it under Administration > Extensions and upload it again."
                             : "Upload it to bring it back."),
                     ],
                 });

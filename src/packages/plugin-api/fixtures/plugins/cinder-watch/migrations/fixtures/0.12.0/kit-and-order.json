@@ -1,0 +1,41 @@
+{
+  "systemId": "cinder-watch",
+  "level": 1,
+  "values": {
+    "might": 2,
+    "quickness": 1
+  },
+  "choices": {
+    "cinder-watch:calling:warden#drills": {
+      "entries": ["cinder-watch:tool:fire-hook", "cinder-watch:tool:sling"]
+    },
+    "create#watchword": {
+      "options": ["steady"]
+    },
+    "create#home": {
+      "options": ["tower"]
+    }
+  },
+  "entries": [
+    {
+      "id": "cinder-watch:calling:warden"
+    }
+  ],
+  "play": {
+    "inventory": {
+      "roof-kit-1": {
+        "entry": "cinder-watch:supply:roof-kit",
+        "quantity": 1
+      },
+      "supply-tar-rope-1": {
+        "entry": "cinder-watch:supply:tar-rope",
+        "quantity": 3
+      },
+      "own-1": {
+        "name": "Coil of wet rope",
+        "quantity": 2
+      }
+    },
+    "inventoryOrder": ["own-1", "supply-tar-rope-1", "roof-kit-1"]
+  }
+}

@@ -15,6 +15,7 @@ import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { useChoiceChanges } from '../choice-changes-context';
 import { useSheetFeatures } from './sheet-features-context';
+import { usePickText } from './use-pick-text';
 
 export function BookNotAvailable() {
   const { t } = useLingui();
@@ -63,13 +64,14 @@ export function ListPicks({ list, pack, character, isNamed = true, hidesPicks = 
   const find = useFindEntry(pack);
   const isLocked = useIsLocked();
   const pencilOf = useChangePencil(pack);
+  const textOf = usePickText(list, character.choices);
   const nameOf = useListsName(pack);
-  const { options, entryIds } = chosenPicks({ members: readableMembers(list, isLocked) }, character.choices);
+  const { options, entries } = chosenPicks({ members: readableMembers(list, isLocked) }, character.choices);
   const all = chosenPicks(list, character.choices);
-  const hasLockedPicks = all.options.length > options.length || all.entryIds.length > entryIds.length;
+  const hasLockedPicks = all.options.length > options.length || all.entries.length > entries.length;
   const pencil = pencilOf(list);
 
-  if (!pencil && (hidesPicks || (options.length === 0 && entryIds.length === 0))) {
+  if (!pencil && (hidesPicks || (options.length === 0 && entries.length === 0))) {
     return null;
   }
   return (
@@ -85,9 +87,11 @@ export function ListPicks({ list, pack, character, isNamed = true, hidesPicks = 
         summary: summary ? measures.text(localize(summary)) : null,
         description: description ? measures.text(localize(description)) : null,
       }))}
-      entries={entryIds.map((id) => {
+      entries={entries.map((pick) => {
+        const { id } = pick;
         const entry = find(id);
-        return { id, name: entry ? localize(entry.name) : id, marks: isLocked(id) && <BookNotAvailable /> };
+        const name = entry ? localize(entry.name) : id;
+        return { id, name, marks: isLocked(id) && <BookNotAvailable />, description: textOf(pick) };
       })}
     />
   );

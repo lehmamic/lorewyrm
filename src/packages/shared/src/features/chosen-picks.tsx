@@ -8,7 +8,7 @@ import { SummarizedText } from './summarized-text';
 
 export type ShownOption = { id: string; label: string; summary: string | null; description: string | null };
 
-export type ShownPickedEntry = { id: string; name: string; marks?: ReactNode };
+export type ShownPickedEntry = { id: string; name: string; marks?: ReactNode; description: string | null };
 
 type ChosenPicksProps = {
   name?: string;
@@ -63,10 +63,15 @@ export function ChosenPicks({
               )}
             </PickItem>
           ))}
-          {entries.map(({ id, name: entryName, marks }) => (
+          {entries.map(({ id, name: entryName, marks, description }) => (
             <PickItem key={id}>
               <EntryName entryId={id}>{entryName}</EntryName>
               {marks}
+              {description && (
+                <PickText>
+                  <PluginText self={id}>{description}</PluginText>
+                </PickText>
+              )}
             </PickItem>
           ))}
         </PickList>

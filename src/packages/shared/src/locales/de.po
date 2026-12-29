@@ -5280,6 +5280,10 @@ msgstr "Objekte, die einen Eintrag eines stillgelegten Pakets verwenden, auch we
 msgid "of {quantity}"
 msgstr "von {quantity}"
 
+#: src/packages/shared/src/character-sheet/widgets/toggle-widget.tsx
+msgid "Off"
+msgstr "Aus"
+
 #: src/packages/shared/src/pages/worlds/world-overview-page.tsx
 #: src/packages/shared/src/worlds/world-card.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
@@ -5301,6 +5305,10 @@ msgstr "Alte ID"
 #: src/packages/shared/src/story/story-toolbar.tsx
 msgid "Oldest first"
 msgstr "Älteste zuerst"
+
+#: src/packages/shared/src/character-sheet/widgets/toggle-widget.tsx
+msgid "On"
+msgstr "An"
 
 #: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
 #: src/packages/shared/src/books/section-contents.tsx

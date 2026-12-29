@@ -11,18 +11,18 @@ import { NpcStatblockSection } from './npc-statblock-section';
 import { npcSecretFields, npcTextFields } from './npc-text-field';
 import { NpcTexts } from './npc-texts';
 
-type NpcSectionsProps = { campaignId: string; articleId: string; npc: NpcData; lang?: string };
+type NpcSectionsProps = { campaignId: string; articleId: string; npc: NpcData; language: string | null | undefined };
 
-export function NpcSections({ campaignId, articleId, npc, lang }: NpcSectionsProps) {
+export function NpcSections({ campaignId, articleId, npc, language }: NpcSectionsProps) {
   const { t } = useLingui();
   const statblock = useMemo(() => statblockChoiceOf(npc), [npc]);
 
   return (
     <>
-      <NpcTexts npc={npc} lang={lang} />
+      <NpcTexts npc={npc} language={language} />
       {hasNpcSecrets(npc) && (
         <NpcSecretsGroup level={3}>
-          <NpcSecretTexts npc={npc} lang={lang} />
+          <NpcSecretTexts npc={npc} language={language} />
           {statblock && (
             <NpcSectionBlock title={t`Stat block`} level={4}>
               <NpcBoundary key={statblock.id}>

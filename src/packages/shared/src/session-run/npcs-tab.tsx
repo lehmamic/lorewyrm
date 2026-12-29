@@ -29,13 +29,13 @@ type SceneCastProps = {
 function SceneCast({ sceneId, campaign, added, choices, onShowScene }: SceneCastProps) {
   const { t } = useLingui();
   const index = useLinkIndex();
-  const { content, assigned } = useSceneArticle(sceneId);
+  const { content, language, assigned } = useSceneArticle(sceneId);
   const combatants = npcMentionsOf(
     campaign.encounters.filter(({ scenes }) => scenes.some(({ articleId }) => articleId === sceneId)),
   );
   const roles = new Map(choices.map(({ id, role }) => [id, role]));
   const companionIds = useCompanionIds(campaign);
-  const npcs = sceneNpcs({ sceneId, assigned, added, content, combatants, index, companionIds }).map(
+  const npcs = sceneNpcs({ sceneId, assigned, added, content, language, combatants, index, companionIds }).map(
     ({ id, name }) => ({ id, name, role: roles.get(id) ?? null }),
   );
 

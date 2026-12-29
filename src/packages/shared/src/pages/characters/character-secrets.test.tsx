@@ -1,17 +1,22 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations, replaceMarkdownEditorText } from '@lorewyrm/design-system/testing';
 import type { CharacterDraft, CharacterPlay, PluginBundle } from '@lorewyrm/plugin-api';
 
 import { Locale } from '../../i18n/locale';
+import { PluginError } from '../../rule-engine/plugin-error';
+import { PluginErrorKind } from '../../rule-engine/plugin-error-kind';
+import type { PluginHost } from '../../rule-engine/plugin-host';
 import {
   campaignFixture,
   type CharacterFixture,
   characterFixture,
   characterSecretFixture,
   createFixtureApi,
+  memberFixture,
+  membershipFixture,
   notificationFixture,
 } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
@@ -42,6 +47,13 @@ const map = characterSecretFixture({ id: 'secret-3', title: 'The map', text: nul
 const shared = (secret = oath) => ({ ...secret, isReleased: true });
 const forGameMaster = (secret = oath) => ({ ...shared(secret), viewerIsAuthor: false, viewerCanRelease: false });
 
+const unfinished = {
+  __typename: 'WorkflowDraft' as const,
+  workflowId: 'creation',
+  stepId: 'name',
+  state: JSON.stringify({ systemId: 'salt-ledger', level: 1, values: {}, choices: {}, entries: [] }),
+  kept: null,
+};
 const gameMaster = { viewerIsOwner: false, viewerCanEdit: true };
 const fellowPlayer = { viewerIsOwner: false, viewerCanEdit: false };
 
@@ -51,7 +63,10 @@ type Options = {
   character?: Partial<CharacterFixture>;
   path?: string;
   search?: string;
+  campaign?: Parameters<typeof campaignFixture>[0];
+  host?: Partial<PluginHost>;
   bundle?: PluginBundle;
+  isOffline?: boolean;
   reply?: Promise<void>;
   locale?: Locale;
 };
@@ -62,7 +77,10 @@ function setUp({
   character = {},
   path = inCampaign,
   search = '?tab=jottings',
+  campaign,
+  host,
   bundle = ledger,
+  isOffline = false,
   reply,
   locale,
 }: Options = {}) {
@@ -96,9 +114,10 @@ function setUp({
       createTestPluginHost({
         deriveStats: () => Promise.resolve({ values: { grit: 2 } }),
         describeRolls: () => Promise.resolve([]),
+        ...host,
       }),
     fetchGraphQL: createFixtureApi({
-      campaigns: [campaignFixture({ ruleSystem, rulePlugin, characters })],
+      campaigns: [campaignFixture({ ruleSystem, rulePlugin, characters, ...campaign })],
       notifications: [
         notificationFixture({
           kind: 'SECRET_RELEASED',
@@ -110,6 +129,12 @@ function setUp({
           },
         }),
       ],
+      onQuery: (name) => {
+        if (isOffline && name === 'usePluginSourceQuery') {
+          throw new Error('offline');
+        }
+        return {};
+      },
       onMutation: async (name, variables) => {
         await reply;
         return onMutation(name, variables);
@@ -165,9 +190,11 @@ describe('Who sees the secrets of a character', () => {
 
     const [first, second] = within(await group()).getAllByRole('listitem');
     expect(within(first!).getByText('Only you see this')).toBeInTheDocument();
-    expect(within(first!).getByRole('button', { name: 'Share with the game master' })).toBeInTheDocument();
+    expect(within(first!).getByRole('button', { name: 'Share with the game master' })).toHaveAccessibleDescription(
+      'The oath',
+    );
     expect(within(second!).getByText('Shared with the game master')).toBeInTheDocument();
-    expect(within(second!).getByRole('button', { name: 'Stop sharing' })).toBeInTheDocument();
+    expect(within(second!).getByRole('button', { name: 'Stop sharing' })).toHaveAccessibleDescription('The debt');
     expect(within(second!).getByRole('button', { name: 'Change The debt' })).toBeInTheDocument();
     expect(within(second!).getByRole('button', { name: 'Delete The debt' })).toBeInTheDocument();
   });
@@ -248,15 +275,79 @@ describe('The place of the secrets', () => {
     expect(await title()).toHaveFocus();
   });
 
-  it('stands after the stored values when the rule system cannot run', async () => {
-    setUp({
-      secrets: [oath],
-      search: '',
-      character: { rulePlugin: null, rulePluginNeedsClientUpdate: true },
+  describe.each<{ state: string; options: Options; hint: string | RegExp }>([
+    {
+      state: 'a rule system that needs a newer app',
+      options: { character: { rulePlugin: null, rulePluginNeedsClientUpdate: true } },
+      hint: /^Reload the page to use this rule system/,
+    },
+    {
+      state: 'a plugin that needs another API',
+      options: {
+        host: {
+          load: () => Promise.reject(new PluginError(PluginErrorKind.UnsupportedApi, 'salt-ledger', 'load', 'API 9.0')),
+        },
+      },
+      hint: /^Reload the page to use this rule system/,
+    },
+    {
+      state: 'a rule system without a plugin',
+      options: { character: { rulePlugin: null } },
+      hint: 'This rule system has no plugin',
+    },
+    {
+      state: 'a rule system that does not start',
+      options: { host: { load: () => Promise.reject(new Error('broken')) } },
+      hint: 'The rule system could not be loaded',
+    },
+    {
+      state: 'a rule system that cannot be fetched',
+      options: { isOffline: true },
+      hint: 'The rule system could not be loaded',
+    },
+    {
+      state: 'a character without any value',
+      options: { character: { status: 'DRAFT', state: null, draft: null } },
+      hint: 'In creation',
+    },
+    {
+      state: 'a character that is not finished',
+      options: { character: { status: 'DRAFT', state: null, draft: unfinished } },
+      hint: 'This character is not finished yet',
+    },
+  ])('with $state', ({ options, hint }) => {
+    beforeEach(() => void vi.spyOn(console, 'error').mockImplementation(() => undefined));
+    afterEach(() => void vi.restoreAllMocks());
+
+    it('stands on the page for the author, but not on paper', async () => {
+      const { user } = setUp({ secrets: [oath], search: '', ...options });
+
+      expect(await names()).toEqual(['The oath']);
+      expect(screen.getAllByText(hint)[0]).toBeInTheDocument();
+      await user.click(button('Add secret')!);
+      await user.type(await title(), 'The heir');
+
+      act(() => void window.dispatchEvent(new Event('beforeprint')));
+
+      expect(queryGroup()).not.toBeInTheDocument();
+      expect(screen.queryByText(/oath|drowned/)).not.toBeInTheDocument();
+
+      act(() => void window.dispatchEvent(new Event('afterprint')));
+
+      expect(await title()).toHaveValue('The heir');
     });
 
-    expect(await names()).toEqual(['The oath']);
-    expect(button('Add secret')).toBeInTheDocument();
+    it('shows a game master only what was shared', async () => {
+      const character = { ...options.character, ...gameMaster };
+      const { unmount } = setUp({ search: '', ...options, character });
+      expect((await screen.findAllByText(hint))[0]).toBeInTheDocument();
+      expect(screen.queryByText(/secret/i)).not.toBeInTheDocument();
+      unmount();
+
+      setUp({ secrets: [forGameMaster()], search: '', ...options, character });
+      expect(await names()).toEqual(['The oath']);
+      expect(within(await group()).queryAllByRole('button')).toEqual([]);
+    });
   });
 
   it('opens its tab from an address without one, and leaves it for the first tab', async () => {
@@ -381,6 +472,32 @@ describe('Writing a secret', () => {
 
     expect(await title()).toHaveValue('The heir');
     expect(hasUnsavedInput()).toBe(true);
+  });
+
+  it('drops the new one when the character goes to another player and nobody can see it any more', async () => {
+    const { user, hasUnsavedInput } = setUp({
+      character: { viewerCanChangeOwner: true },
+      campaign: {
+        membership: membershipFixture('Campaign', {
+          members: [
+            memberFixture(),
+            memberFixture({ userId: 'user-2', displayName: 'Ada', role: 'PLAYER', isViewer: false }),
+          ],
+        }),
+      },
+    });
+    await user.click(await findButton('Add secret'));
+    await user.type(await title(), 'The heir');
+    expect(hasUnsavedInput()).toBe(true);
+
+    await user.click(screen.getByRole('button', { name: 'Actions for Aria' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Change player…' }));
+    await user.click(await screen.findByRole('combobox', { name: 'Player' }));
+    await user.click(await screen.findByRole('option', { name: 'Ada' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(queryGroup()).not.toBeInTheDocument());
+    expect(hasUnsavedInput()).toBe(false);
   });
 
   it('starts from the command bar in another tab, which never names a secret', async () => {

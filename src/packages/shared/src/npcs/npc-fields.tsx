@@ -43,7 +43,12 @@ export function NpcFields({
         </>
       }
     >
-      <MarkdownInput value={texts[field]} onChange={(text) => onTextsChange({ [field]: text })} minRows={3} />
+      <MarkdownInput
+        language={language}
+        value={texts[field]}
+        onChange={(text) => onTextsChange({ [field]: text })}
+        minRows={3}
+      />
     </Field>
   );
 

@@ -19,3 +19,19 @@ export function findLink(text: string, label = ''): string {
   }
   return link;
 }
+
+export async function readMailFiles(mailUrl: string, id: string): Promise<string> {
+  const { Attachments } = (await (await fetch(`${mailUrl}/api/v1/message/${id}`)).json()) as {
+    Attachments: { PartID: string; FileName: string }[];
+  };
+  const files = await Promise.all(
+    Attachments.map(async ({ PartID, FileName }) => {
+      const content = await (await fetch(`${mailUrl}/api/v1/message/${id}/part/${PartID}`)).text();
+      return `${FileName}\n${unfold(content)}`;
+    }),
+  );
+  return files.join('\n');
+}
+
+// Calendar files break long lines
+export const unfold = (text: string) => text.replace(/\r?\n /g, '').replaceAll('\r\n', '\n');

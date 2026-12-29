@@ -1,11 +1,14 @@
+using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Authorization;
 using DmTool.Application.Characters.Commands.AssignCharacter;
 using DmTool.Application.Characters.Commands.ChangeCharacterOwner;
 using DmTool.Application.Characters.Commands.ChangeCharacterSecret;
 using DmTool.Application.Characters.Commands.CreateCharacterSecret;
+using DmTool.Application.Characters.Commands.DeleteCharacter;
 using DmTool.Application.Characters.Commands.DeleteCharacterSecret;
 using DmTool.Application.Characters.Commands.RemoveCharacterFromCampaign;
+using DmTool.Application.Characters.Commands.RestoreCharacter;
 using DmTool.Application.Characters.Commands.RestoreCharacterSecret;
 using DmTool.Application.Characters.Commands.SetCharacterSecretRelease;
 using DmTool.Application.Characters.Commands.TransferCharacter;
@@ -20,10 +23,12 @@ using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Users;
+using DmTool.Domain.Worlds;
 using DmTool.Testing;
 using Microsoft.Extensions.Logging;
 using NodaTime;
 using NSubstitute;
+using NSubstitute.ExceptionExtensions;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
 namespace DmTool.Application.Tests.Characters;
@@ -39,18 +44,19 @@ public sealed class CharacterSecretTests
     private readonly UserId _owner = UserId.New();
     private readonly UserId _fellow = UserId.New();
     private readonly UserId _stranger = UserId.New();
+    private readonly World _world;
     private readonly Campaign _campaign;
     private readonly Campaign _elsewhere;
     private readonly Character _character;
 
     public CharacterSecretTests()
     {
-        var world = _context.Has(WorldFactory.Own(_gameMaster));
+        _world = _context.Has(WorldFactory.Own(_gameMaster));
         _elsewhere = _context.Has(CampaignFactory.With(
-            CampaignFactory.Start(world, _gameMaster, "Second Table"),
+            CampaignFactory.Start(_world, _gameMaster, "Second Table"),
             CampaignMembers.StartedBy(_gameMaster).With(_owner, CampaignRole.Player)));
         _campaign = _context.Has(CampaignFactory.With(
-            CampaignFactory.Start(world, _gameMaster),
+            CampaignFactory.Start(_world, _gameMaster),
             CampaignMembers.StartedBy(_gameMaster)
                 .With(_partner, CampaignRole.GameMaster)
                 .With(_owner, CampaignRole.Player)
@@ -397,11 +403,8 @@ public sealed class CharacterSecretTests
         _context.Has(new User(_owner, "gus", "Gus", null, Now, null));
         await ReleaseAsync(await CreateAsync());
         _context.SignedIn = _gameMaster;
-        var responses = new NotificationResponses(
-            _context.Notifications, _context.Campaigns, _context.Sessions, _context.Characters, _context.Users,
-            _context.CurrentUser, _context.Policy);
 
-        var center = await responses.GetCenterAsync(30, Token);
+        var center = await Responses.GetCenterAsync(30, Token);
 
         var shown = Assert.Single(center.Notifications);
         Assert.Equal((1, 1), (center.TotalCount, center.UnreadCount));
@@ -409,7 +412,131 @@ public sealed class CharacterSecretTests
         Assert.Equal(new NotificationCharacterResponse(_character.Id.Value, "Mira", false), shown.Character);
         Assert.Equal("Gus", shown.ActorName);
         Assert.DoesNotContain("heir", shown.ToString(), StringComparison.OrdinalIgnoreCase);
-        Assert.Empty(await responses.ListMineAsync(Token));
+        Assert.Empty(await Responses.ListMineAsync(Token));
+    }
+
+    [Fact]
+    public async Task ANotificationThatOutlivesTheReleaseIsNeitherShownNorCounted()
+    {
+        var secret = await CreateAsync();
+        await ReleaseAsync(secret);
+        await AssertCenterShowsAsync(1, _gameMaster, _partner);
+        await _context.Notifications.AddAsync(
+            [
+                Notification.CreateForSecret(
+                    _fellow, _campaign.Id, new NotificationSecret(_character.Id, CharacterSecretId.From(secret.Id)), _owner, Now),
+            ],
+            Token);
+        await AssertCenterShowsAsync(0, _fellow);
+
+        await KeepingNotificationsAsync(() => WithdrawAsync(secret));
+        await AssertCenterShowsAsync(0, _gameMaster, _partner);
+
+        await ReleaseAsync(secret);
+        await KeepingNotificationsAsync(() => DeleteAsync(secret));
+        await AssertCenterShowsAsync(0, _gameMaster, _partner);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ANotificationThatOutlivesTheStayInTheCampaignIsNotShown(bool isReleasedElsewhere)
+    {
+        var secret = await CreateAsync();
+        await ReleaseAsync(secret);
+
+        await KeepingNotificationsAsync(async () =>
+        {
+            await LeaveAsync();
+            if (isReleasedElsewhere)
+            {
+                await AssignAsync(_elsewhere);
+                await ReleaseAsync(secret);
+            }
+        });
+
+        Assert.All(_context.Notifications.All, notification => Assert.Equal(_campaign.Id, notification.CampaignId));
+        await AssertCenterShowsAsync(0, _gameMaster, _partner);
+    }
+
+    [Fact]
+    public async Task AGameMasterWhoBecameAPlayerIsNoLongerShownTheNotification()
+    {
+        await ReleaseAsync(await CreateAsync());
+        _context.Has(CampaignFactory.With(
+            _campaign,
+            CampaignMembers.StartedBy(_gameMaster).With(_partner, CampaignRole.Player).With(_owner, CampaignRole.Player)));
+
+        await AssertCenterShowsAsync(0, _partner);
+        await AssertCenterShowsAsync(1, _gameMaster);
+    }
+
+    [Fact]
+    public async Task ADeletedCampaignShowsNothingToItsGameMastersUntilItIsRestored()
+    {
+        await ReleaseAsync(await CreateAsync());
+        await ChangeOwnerAsync(_partner);
+        _campaign.Delete(Now);
+
+        await AssertHiddenAsync(_partner);
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => ListAsync(_gameMaster));
+        await AssertCenterShowsAsync(0, _gameMaster, _partner);
+
+        _campaign.Restore(_world, Now);
+        Assert.Single(await ListAsync(_gameMaster));
+    }
+
+    [Fact]
+    public async Task TheAuthorIsNotToldThatASecretIsSharedInADeletedCampaign()
+    {
+        await ReleaseAsync(await CreateAsync());
+
+        _campaign.Delete(Now);
+        var secret = Assert.Single(await ListAsync(_owner));
+        Assert.Equal((false, false), (secret.IsReleased, secret.ViewerCanRelease));
+
+        _campaign.Restore(_world, Now);
+        Assert.True(Assert.Single(await ListAsync(_owner)).IsReleased);
+    }
+
+    [Fact]
+    public async Task TheSecretsExpireWithTheDeletedCharacterAndComeBackWithIt()
+    {
+        await ReleaseAsync(await CreateAsync());
+
+        await DeleteCharacterAsync();
+        Assert.Equal(_character.DeletedAt, _context.Secrets.DeletedCharacters[_character.Id]);
+
+        await RestoreCharacterAsync();
+        Assert.Empty(_context.Secrets.DeletedCharacters);
+        Assert.Single(await ListAsync(_gameMaster));
+    }
+
+    [Fact]
+    public async Task AFailureNeverLetsTheSecretsOfALivingCharacterExpire()
+    {
+        await CreateAsync();
+        _context.Characters.FailingSaves.Enqueue(_character);
+        await Assert.ThrowsAsync<InvalidOperationException>(DeleteCharacterAsync);
+        Assert.Empty(_context.Secrets.DeletedCharacters);
+
+        _character.Restore(Now);
+        await DeleteCharacterAsync();
+        _context.Characters.FailingSaves.Enqueue(_character);
+        await Assert.ThrowsAsync<InvalidOperationException>(RestoreCharacterAsync);
+        Assert.Empty(_context.Secrets.DeletedCharacters);
+    }
+
+    [Fact]
+    public async Task ACopyThatCannotBeSavedLeavesNoSecrets()
+    {
+        await CreateAsync();
+        var characters = Substitute.For<ICharacterRepository>();
+        characters.AddAsync(_character, Token).ThrowsAsyncForAnyArgs(new InvalidOperationException("The database is gone."));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => TransferAsync(characters));
+
+        Assert.Equal(1, _context.Secrets.Count);
     }
 
     [Fact]
@@ -462,6 +589,45 @@ public sealed class CharacterSecretTests
     private void AssertNotified(params UserId[] recipients) =>
         Assert.Equivalent(
             recipients, _context.Notifications.All.Select(notification => notification.RecipientId), strict: true);
+
+    private NotificationResponses Responses =>
+        new(
+            _context.Notifications, _context.Campaigns, _context.Sessions, _context.Characters, _context.CharacterSecrets,
+            _context.Users, _context.CurrentUser, _context.Policy);
+
+    private async Task AssertCenterShowsAsync(int count, params UserId[] viewers)
+    {
+        var signedIn = _context.SignedIn;
+        foreach (var viewer in viewers)
+        {
+            _context.SignedIn = viewer;
+            var center = await Responses.GetCenterAsync(30, Token);
+            Assert.Equal((count, count, count), (center.Notifications.Count, center.TotalCount, center.UnreadCount));
+        }
+
+        _context.SignedIn = signedIn;
+    }
+
+    // As if the change ran on a replica that saved it between the release and its notification
+    private async Task KeepingNotificationsAsync(Func<Task> change)
+    {
+        Notification[] kept = [.. _context.Notifications.All];
+        await change();
+        await _context.Notifications.RemoveForSecretsAsync(
+            [.. kept.Select(notification => notification.Secret!.CharacterSecretId)], Token);
+        await _context.Notifications.AddAsync(kept, Token);
+    }
+
+    private async Task DeleteCharacterAsync() =>
+        await new DeleteCharacterCommandHandler(
+                _context.Characters, _context.CharacterAccess, _context.CharacterSecrets, _context.Policy, _context.Clock)
+            .Handle(new DeleteCharacterCommand(_character.Id), Token);
+
+    private async Task RestoreCharacterAsync() =>
+        await new RestoreCharacterCommandHandler(
+                _context.Characters, _context.Articles, _context.CharacterAccess, _context.CharacterSecrets,
+                _context.CharacterResponses, _context.Policy, _context.Clock)
+            .Handle(new RestoreCharacterCommand(_character.Id), Token);
 
     private async Task AssertHiddenAsync(params UserId[] viewers)
     {
@@ -551,9 +717,9 @@ public sealed class CharacterSecretTests
                 _context.Policy, _context.Clock)
             .Handle(new RemoveCharacterFromCampaignCommand(_character.Id), Token);
 
-    private async Task<CharacterId> TransferAsync() =>
+    private async Task<CharacterId> TransferAsync(ICharacterRepository? characters = null) =>
         CharacterId.From((await new TransferCharacterCommandHandler(
-                _context.Campaigns, _context.Characters, _context.CharacterLoader(Substitute.For<IRuleEngine>()),
+                _context.Campaigns, characters ?? _context.Characters, _context.CharacterLoader(Substitute.For<IRuleEngine>()),
                 _context.CharacterAccess, _context.CharacterSecrets, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new TransferCharacterCommand(_character.Id, _elsewhere.Id), Token)).Id);
 

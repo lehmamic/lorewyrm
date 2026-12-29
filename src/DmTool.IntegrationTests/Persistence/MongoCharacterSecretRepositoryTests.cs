@@ -4,6 +4,8 @@ using DmTool.Domain.Characters;
 using DmTool.Domain.Users;
 using DmTool.Infrastructure.Persistence.Characters;
 using DmTool.Testing;
+using MongoDB.Bson;
+using MongoDB.Driver;
 using NodaTime;
 
 namespace DmTool.IntegrationTests.Persistence;
@@ -107,6 +109,43 @@ public sealed class MongoCharacterSecretRepositoryTests(MongoFixture mongo) : IC
 
         Assert.True(loaded.IsReleasedIn((await characters.FindByIdAsync(_character.Id, Token))!));
     }
+
+    [Fact]
+    public async Task TheSecretsExpireWithTheirDeletedCharacterAndStayWithARestoredOne()
+    {
+        var database = mongo.NewDatabase();
+        await new CharacterSecretIndexes().CreateAsync(database, Token);
+        await new CharacterIndexes().CreateAsync(database, Token);
+        var repository = new MongoCharacterSecretRepository(database);
+        var secret = Create("The heir");
+        secret.ReleaseIn(_character, Now);
+        var elsewhere = CharacterSecret.Create(CharacterId.New(), _author, new CharacterSecretContent("Elsewhere", null), Now);
+        await AddAsync(repository, secret, elsewhere);
+        var raw = database.GetCollection<BsonDocument>(CharacterSecretDocument.CollectionName);
+        async Task<BsonDocument[]> ExpiringAsync() =>
+            [.. await raw.Find(Builders<BsonDocument>.Filter.Type("characterDeletedAt", BsonType.DateTime)).ToListAsync(Token)];
+
+        Assert.Empty(await ExpiringAsync());
+        await repository.SetCharacterDeletedAtAsync(_character.Id, Now, Token);
+
+        var expiring = Assert.Single(await ExpiringAsync());
+        Assert.Equal((secret.Id.Value, Now.ToDateTimeUtc()), (expiring["_id"].AsGuid, expiring["characterDeletedAt"].ToUniversalTime()));
+        Assert.Equal(
+            await ExpiryAsync(database, CharacterDocument.CollectionName, "deleted_ttl"),
+            await ExpiryAsync(database, CharacterSecretDocument.CollectionName, "character_deleted_ttl"));
+
+        await repository.SetCharacterDeletedAtAsync(_character.Id, null, Token);
+
+        Assert.Empty(await ExpiringAsync());
+        var restored = Assert.Single(await repository.ListByCharacterAsync(_character.Id, Token));
+        Assert.Equal(
+            (secret.Content, secret.Release, secret.UpdatedAt), (restored.Content, restored.Release, restored.UpdatedAt));
+        await repository.UpdateAsync(restored, Token);
+    }
+
+    private static async Task<int> ExpiryAsync(IMongoDatabase database, string collection, string index) =>
+        (await (await database.GetCollection<BsonDocument>(collection).Indexes.ListAsync(Token)).ToListAsync(Token))
+        .Single(known => known["name"] == index)["expireAfterSeconds"].ToInt32();
 
     private static async Task AddAsync(MongoCharacterSecretRepository repository, params CharacterSecret[] secrets)
     {

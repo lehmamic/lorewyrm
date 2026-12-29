@@ -109,6 +109,43 @@ public sealed partial class NotificationCenterApiTests(ImmediateMailApi factory)
             (campaignId, sessionId),
             (Uri.UnescapeDataString(link.Groups["campaign"].Value), Uri.UnescapeDataString(link.Groups["session"].Value)));
         Assert.Contains("/settings/notifications", mail.Text, StringComparison.Ordinal);
+        Assert.Contains($"URL:{link.Value}", Unfolded(mail.Calendar!.Content), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task EveryMemberDownloadsTheDateAsACalendarFile()
+    {
+        var (host, guest, _, campaignId) = await StartAsync();
+        var sessionId = await CreateSessionAsync(host, campaignId, "The heist");
+        using var stranger = factory.CreateClientFor(Guid.NewGuid().ToString());
+
+        var before = await CalendarAsync(guest, sessionId);
+        await MutateAsync(host, "scheduleSession", new { id = sessionId, date = "2126-12-11T20:00:00" }, "session { id }");
+        var after = await CalendarAsync(guest, sessionId);
+
+        Assert.Contains("METHOD:PUBLISH\r\n", before, StringComparison.Ordinal);
+        Assert.Contains("SEQUENCE:0\r\n", before, StringComparison.Ordinal);
+        Assert.Contains("DTSTART:21261204T190000\r\n", before, StringComparison.Ordinal);
+        Assert.Contains("SEQUENCE:1\r\n", after, StringComparison.Ordinal);
+        Assert.Contains("DTSTART:21261211T200000\r\n", after, StringComparison.Ordinal);
+        Assert.NotNull(await CalendarAsync(host, sessionId));
+        Assert.Null(await CalendarAsync(stranger, sessionId));
+
+        await MutateAsync(host, "clearSessionDate", new { id = sessionId }, "session { id }");
+        Assert.Null(await CalendarAsync(guest, sessionId));
+    }
+
+    private static string Unfolded(string calendar) => calendar.Replace("\r\n ", string.Empty, StringComparison.Ordinal);
+
+    private static async Task<string?> CalendarAsync(HttpClient client, string sessionId)
+    {
+        var node = (await client.GraphQLAsync(
+                "query($id: ID!) { node(id: $id) { ... on Session { calendarFile } } }", new { id = sessionId }))
+            .GetProperty("data").GetProperty("node");
+
+        return node.ValueKind == JsonValueKind.Null || node.GetProperty("calendarFile").GetString() is not { } file
+            ? null
+            : Unfolded(file);
     }
 
     [GeneratedRegex(@"^https?://\S+/campaigns/(?<campaign>[^/\s]+)/sessions/(?<session>[^/\s]+)$", RegexOptions.Multiline)]

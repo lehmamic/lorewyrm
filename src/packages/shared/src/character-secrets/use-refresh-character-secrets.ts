@@ -15,7 +15,6 @@ const query = graphql`
   }
 `;
 
-// In the background: when it fails, the page keeps what it shows
 export function useRefreshCharacterSecrets() {
   const environment = useRelayEnvironment();
 

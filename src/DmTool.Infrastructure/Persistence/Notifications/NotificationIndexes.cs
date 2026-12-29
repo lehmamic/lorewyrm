@@ -1,3 +1,4 @@
+using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace DmTool.Infrastructure.Persistence.Notifications;
@@ -22,7 +23,13 @@ internal sealed class NotificationIndexes : ICollectionIndexes
                     new CreateIndexOptions { Name = "created_ttl", ExpireAfter = Retention }),
                 new CreateIndexModel<NotificationDocument>(
                     keys.Ascending(notification => notification.SecretId),
-                    new CreateIndexOptions { Name = "secret", Sparse = true }),
+                    new CreateIndexOptions<NotificationDocument>
+                    {
+                        Name = "secret",
+                        // Exists would also match the nulls
+                        PartialFilterExpression = Builders<NotificationDocument>.Filter.Gt(
+                            "secretId", new BsonBinaryData(Guid.Empty, GuidRepresentation.Standard)),
+                    }),
             ],
             cancellationToken);
     }

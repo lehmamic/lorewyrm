@@ -62,9 +62,9 @@ const fullDetails = {
     character: null,
   },
   loot: [
-    { __typename: 'LootItem', entryId: dagger.id, text: null },
-    { __typename: 'LootItem', entryId: null, text: '2W6 gold' },
-    { __typename: 'LootItem', entryId: null, text: 'A letter' },
+    { __typename: 'LootItem', entryId: dagger.id, text: null, count: 1 },
+    { __typename: 'LootItem', entryId: null, text: '2W6 gold', count: 1 },
+    { __typename: 'LootItem', entryId: null, text: 'A letter', count: 1 },
   ],
 };
 
@@ -275,7 +275,7 @@ describe('an NPC for a game master', () => {
   });
 
   it('writes dice and averages in German', async () => {
-    setUp(page, [npc({ loot: [{ __typename: 'LootItem', entryId: null, text: '1d6 Dolche' }] })], {
+    setUp(page, [npc({ loot: [{ __typename: 'LootItem', entryId: null, text: '1d6 Dolche', count: 1 }] })], {
       locale: Locale.German,
     });
 
@@ -525,12 +525,43 @@ describe('the NPC editor', () => {
       secret: 'Works for the crown.',
       statblock: { entryId: null, statblockId: 'statblock-1', characterId: null },
       loot: [
-        { entryId: dagger.id, text: null },
-        { entryId: null, text: '2W6 gold' },
-        { entryId: null, text: 'W6 × 10 silver' },
-        { entryId: dagger.id, text: null },
+        { entryId: dagger.id, text: null, count: 1 },
+        { entryId: null, text: '2W6 gold', count: 1 },
+        { entryId: null, text: 'W6 × 10 silver', count: 1 },
+        { entryId: dagger.id, text: null, count: 1 },
       ],
     });
+  });
+
+  it('links loot typed as free text, keeps the amount and unlinks it again', async () => {
+    const compendiumLinkTargets = [
+      {
+        __typename: 'CompendiumLinkTarget',
+        entryId: dagger.id,
+        replacedIds: [],
+        type: 'weapon',
+        name: 'Dagger',
+        texts: [{ __typename: 'CompendiumLinkText', language: 'de', name: 'Dolch', wordForms: [], listForms: [] }],
+      },
+    ];
+    const loot = [{ __typename: 'LootItem', entryId: dagger.id, text: null, count: 2 }];
+    const { user, calls } = setUp(page, [npc({ loot })], { campaign: { compendiumLinkTargets } });
+    const form = await edit(user);
+    const listed = await within(form).findByRole('list', { name: 'Loot' });
+
+    await user.click(within(listed).getByRole('button', { name: 'Unlink 2 × Dagger' }));
+    await user.type(within(form).getByRole('combobox', { name: 'Add loot' }), '3 Dolche');
+    await user.click(await within(form).findByRole('option', { name: /as 3 × Dagger/ }));
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(calls[0]?.variables.npc).toMatchObject({
+        loot: [
+          { entryId: null, text: '2 × Dagger', count: 1 },
+          { entryId: dagger.id, text: null, count: 3 },
+        ],
+      }),
+    );
   });
 
   it('removes the stat block', async () => {

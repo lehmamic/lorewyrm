@@ -12,7 +12,14 @@ public interface INotificationRepository
     Task<IReadOnlyList<Notification>> ListNewestAsync(UserId recipient, int count, CancellationToken cancellationToken);
 
     Task<NotificationPage> ListInCampaignsAsync(
-        UserId recipient, IReadOnlyCollection<CampaignId> campaigns, int count, CancellationToken cancellationToken);
+        UserId recipient,
+        IReadOnlyCollection<CampaignId> campaigns,
+        IReadOnlyCollection<NotificationId> releasedSecrets,
+        int count,
+        CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Notification>> ListForSecretsAsync(
+        UserId recipient, IReadOnlyCollection<CampaignId> campaigns, CancellationToken cancellationToken);
 
     Task AddAsync(IReadOnlyCollection<Notification> notifications, CancellationToken cancellationToken);
 

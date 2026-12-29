@@ -306,7 +306,7 @@ public sealed class NpcCompanionTests
 
     private async Task<CharacterResponse> RestoreAsync(Character? character = null) =>
         await new RestoreCharacterCommandHandler(
-                _context.Characters, _context.Articles, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.Articles, _context.CharacterAccess, _context.CharacterSecrets, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new RestoreCharacterCommand((character ?? _vex).Id), Token);
 
     private async Task<ArticleResponse> LinkAsync(CharacterId? characterId, ArticleCategory category = ArticleCategory.Person) =>

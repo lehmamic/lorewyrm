@@ -5,6 +5,7 @@ using DmTool.Application.Exceptions;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Notifications;
 using DmTool.Domain.Users;
 using NodaTime;
 
@@ -138,16 +139,62 @@ public sealed class CharacterSecrets(
         }
     }
 
-    public async Task CopyOwnAsync(
-        Character source, CharacterId copyId, IAuthorizationPolicy policy, CancellationToken cancellationToken)
+    // The copy is already saved, so a disconnected client does not stop its secrets
+    public async Task CopyOwnAsync(Character source, CharacterId copyId, IAuthorizationPolicy policy)
     {
-        foreach (var secret in await secrets.ListByCharacterAsync(source.Id, cancellationToken))
+        foreach (var secret in await secrets.ListByCharacterAsync(source.Id, CancellationToken.None))
         {
             if (policy.IsCurrentUser(secret.AuthorId))
             {
-                await secrets.AddAsync(secret.CopyTo(copyId), cancellationToken);
+                await secrets.AddAsync(secret.CopyTo(copyId), CancellationToken.None);
             }
         }
+    }
+
+    // Only after the character is saved as deleted, so that a failure never lets the secrets of a living one expire
+    public Task ExpireWithAsync(Character character) =>
+        secrets.SetCharacterDeletedAtAsync(character.Id, character.DeletedAt, CancellationToken.None);
+
+    // Only before the character is saved as restored, for the same reason
+    public Task KeepAsync(CharacterId characterId, CancellationToken cancellationToken) =>
+        secrets.SetCharacterDeletedAtAsync(characterId, null, cancellationToken);
+
+    // Decided on every read, because a notification can outlive the release
+    public async Task<IReadOnlyList<NotificationId>> FilterReleasedAsync(
+        IReadOnlyList<Notification> found,
+        IReadOnlyDictionary<CampaignId, Campaign> campaigns,
+        IAuthorizationPolicy policy,
+        CancellationToken cancellationToken)
+    {
+        (NotificationId Id, CampaignId CampaignId, NotificationSecret Secret)[] forGameMaster =
+        [
+            .. from notification in found
+            where notification.Secret is not null
+                  && campaigns.TryGetValue(notification.CampaignId, out var campaign)
+                  && policy.RoleIn(campaign.Members) == CampaignRole.GameMaster
+            select (notification.Id, notification.CampaignId, notification.Secret),
+        ];
+        if (forGameMaster.Length == 0)
+        {
+            return [];
+        }
+
+        CharacterSecretId[] secretIds = [.. forGameMaster.Select(notification => notification.Secret.CharacterSecretId).Distinct()];
+        CharacterId[] characterIds = [.. forGameMaster.Select(notification => notification.Secret.CharacterId).Distinct()];
+        var secretsById = (await secrets.FindByIdsAsync(secretIds, cancellationToken)).ToDictionary(secret => secret.Id);
+        var charactersById = (await characters.FindByIdsAsync(characterIds, cancellationToken))
+            .ToDictionary(character => character.Id);
+
+        return
+        [
+            .. from notification in forGameMaster
+            where secretsById.TryGetValue(notification.Secret.CharacterSecretId, out var secret)
+                  && charactersById.TryGetValue(notification.Secret.CharacterId, out var character)
+                  && !secret.IsDeleted
+                  && character.CampaignId == notification.CampaignId
+                  && secret.IsReleasedIn(character)
+            select notification.Id,
+        ];
     }
 
     private async Task<(CharacterSecret Secret, Character Character, Campaign? Campaign)> LoadOwnAsync(
@@ -187,7 +234,7 @@ public sealed class CharacterSecrets(
         return new CharacterSecretResponse(
             secret.Id.Value,
             secret.Content,
-            secret.IsReleasedIn(character),
+            campaign is not null && secret.IsReleasedIn(character),
             isAuthor,
             isAuthor && campaign is not null && access.IsOwner(character));
     }

@@ -17,6 +17,7 @@ import {
 } from '../../test/api-fixtures';
 import { renderApp } from '../../test/render-app';
 import { createSessionMutations } from '../../test/session-api';
+import { createTestPlatform } from '../../test/test-platform';
 
 const fridays = ['2099-01-02T19:00:00', '2099-01-09T19:00:00', '2099-01-16T19:00:00', '2099-01-23T19:00:00'];
 const weekly = {
@@ -31,7 +32,9 @@ const vote = (userId: string, value: string) => ({ __typename: 'SessionVote', us
 function openSessions(overrides: Parameters<typeof campaignFixture>[0] = {}, path = '/session-1') {
   const campaign: CampaignFixture = campaignFixture({ rhythm: weekly, freeSessionDates: fridays, ...overrides });
   const api = createSessionMutations(campaign);
+  const platform = createTestPlatform();
   const app = renderApp({
+    platform,
     path: `/campaigns/campaign-1/sessions${path}`,
     fetchGraphQL: createFixtureApi({
       worlds: [worldFixture(), worldFixture({ id: 'world-2', name: 'Eberron' })],
@@ -45,7 +48,7 @@ function openSessions(overrides: Parameters<typeof campaignFixture>[0] = {}, pat
     }),
   });
 
-  return { ...app, ...api, campaign, user: userEvent.setup() };
+  return { ...app, ...api, platform, campaign, user: userEvent.setup() };
 }
 
 const inputsOf = (calls: { name: string; input: unknown }[], name: string) =>
@@ -589,6 +592,48 @@ describe('CampaignSessionsPage', () => {
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Session 1' })).toBeInTheDocument();
     expect(inputsOf(calls, 'restoreSession')).toEqual([{ id: 'session-1' }]);
+  });
+
+  it('gives every member the date as a calendar file, as a button and as a command', async () => {
+    const calendarFile = 'BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n';
+    const { user, platform, container } = openSessions({
+      viewerCanEdit: false,
+      sessions: [
+        sessionFixture({
+          title: 'Heist: part 1',
+          status: 'SCHEDULED',
+          date: fridays[0],
+          calendarFile,
+          viewerCanEdit: false,
+          plan: null,
+          run: null,
+        }),
+      ],
+    });
+    const saved = { name: 'Heist part 1.ics', content: calendarFile, type: 'text/calendar;charset=utf-8' };
+
+    await user.click(await screen.findByRole('button', { name: 'Add to calendar' }));
+    await waitFor(() => expect(platform.files.save).toHaveBeenCalledExactlyOnceWith(saved));
+    await expectNoAxeViolations(container);
+
+    await user.keyboard('{Control>}{Shift>}P{/Shift}{/Control}');
+    await user.type(await screen.findByRole('combobox'), 'Add session');
+    await user.click(await screen.findByRole('option', { name: /Add session to calendar/ }));
+    await waitFor(() => expect(platform.files.save).toHaveBeenCalledTimes(2));
+  });
+
+  it('saves no calendar file when the date is gone meanwhile, and offers none without a date', async () => {
+    const { user, platform, campaign } = openSessions({
+      sessions: [sessionFixture({ status: 'SCHEDULED', date: fridays[0], calendarFile: 'BEGIN:VCALENDAR' })],
+    });
+    const button = await screen.findByRole('button', { name: 'Add to calendar' });
+
+    campaign.sessions = [sessionFixture()];
+    await user.click(button);
+
+    expect(await screen.findByText('Session 1 no longer has a date')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Add to calendar' })).not.toBeInTheDocument());
+    expect(platform.files.save).not.toHaveBeenCalled();
   });
 
   it('says when a session no longer exists', async () => {

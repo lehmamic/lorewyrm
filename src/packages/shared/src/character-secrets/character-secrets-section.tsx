@@ -3,13 +3,14 @@ import { graphql, useFragment } from 'react-relay';
 
 import { Heading, HeadingSize } from '@lorewyrm/design-system';
 
+import { useIsPrinting } from '../character-sheet/use-is-printing';
 import { PageSection } from '../pages/page';
 import type { characterSecretsSection_character$key } from './__generated__/characterSecretsSection_character.graphql';
 import { useSecretsGroup } from './use-secrets-group';
 
-// For a page without a sheet, where the rule system cannot run
 export function CharacterSecretsSection({ character }: { character: characterSecretsSection_character$key }) {
   const headingId = useId();
+  const isPrinting = useIsPrinting();
   const group = useSecretsGroup(
     useFragment(
       graphql`
@@ -23,6 +24,7 @@ export function CharacterSecretsSection({ character }: { character: characterSec
   );
 
   return (
+    !isPrinting &&
     group && (
       <PageSection aria-labelledby={headingId}>
         <Heading level={2} size={HeadingSize.Small} id={headingId}>

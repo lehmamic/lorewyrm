@@ -34,7 +34,12 @@ public sealed class NpcReferences(
             new NpcDetails(
                 statblock,
                 await loot.ResolveAsync(
-                    campaign, article.Npc?.Loot.Value ?? [], data.Loot ?? [], (NpcDetails.LootMaxCount, "An NPC"), cancellationToken)),
+                    campaign,
+                    article.Npc?.Loot.Value ?? [],
+                    data.Loot ?? [],
+                    saved: article.Npc?.Loot.Value ?? [],
+                    (NpcDetails.LootMaxCount, "An NPC"),
+                    cancellationToken)),
             keepsSource);
     }
 

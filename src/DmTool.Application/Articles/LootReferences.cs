@@ -12,6 +12,7 @@ public sealed class LootReferences(UsableEntries usableEntries, EntryReplacement
         Campaign campaign,
         IReadOnlyList<LootItem> current,
         IReadOnlyList<LootItemData> sent,
+        IReadOnlyList<LootItem> saved,
         (int MaxCount, string Owner) limit,
         CancellationToken cancellationToken)
     {
@@ -25,6 +26,11 @@ public sealed class LootReferences(UsableEntries usableEntries, EntryReplacement
             throw new InvalidInputException("A loot item is either a compendium entry or a text.");
         }
 
+        if (sent.Any(item => item.Text is not null && item.Count is not (null or 1)))
+        {
+            throw new InvalidInputException("A loot item that is a text says its amount in the text. Leave count out.");
+        }
+
         var renamed = await replacements.LoadAsync(campaign.RuleSystemId, plugin: null, cancellationToken);
         var entryIds = CompendiumEntryIds.Parse([.. sent.Select(item => item.EntryId).OfType<string>()], limit.MaxCount)
             .Select(renamed.Resolve)
@@ -32,11 +38,26 @@ public sealed class LootReferences(UsableEntries usableEntries, EntryReplacement
         var known = current.Select(item => item.EntryId).OfType<CompendiumEntryId>().Select(renamed.Resolve).ToHashSet();
         await usableEntries.RequireAsync(campaign, [.. entryIds.Where(id => !known.Contains(id))], cancellationToken);
 
-        return
-        [
-            .. sent.Select(item => item.EntryId is { } entryId
-                ? LootItem.OfEntry(renamed.Resolve(CompendiumEntryId.From(entryId)))
-                : LootItem.OfText(item.Text!)),
-        ];
+        // Nothing sent keeps the count of the same item, because an older Studio, the importer or an agent does not know it.
+        var savedCounts = saved
+            .Where(item => item.EntryId is not null)
+            .ToLookup(item => renamed.Resolve(item.EntryId!.Value), item => item.Count);
+        var seen = new Dictionary<CompendiumEntryId, int>();
+        LootItem OfSent(LootItemData item)
+        {
+            if (item.EntryId is not { } sentId)
+            {
+                return LootItem.OfText(item.Text!);
+            }
+
+            var entryId = renamed.Resolve(CompendiumEntryId.From(sentId));
+            var occurrence = seen.GetValueOrDefault(entryId);
+            seen[entryId] = occurrence + 1;
+            var count = item.Count ?? (savedCounts[entryId].Skip(occurrence).Select(kept => (int?)kept).FirstOrDefault() ?? 1);
+
+            return LootItem.OfEntry(entryId, count);
+        }
+
+        return [.. sent.Select(OfSent)];
     }
 }

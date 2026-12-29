@@ -1061,7 +1061,7 @@ type ChangeWorldMemberRolePayload {
 
 type Character implements Node {
   id: ID!
-  "The secrets of the character that the viewer may read, oldest first."
+  "The secrets of the character that the viewer may read, oldest first. Reads them for each character, so do not select it in lists."
   secrets: [CharacterSecret!]! @cost(weight: "10")
   "What the character uses and cannot open now. Reads the compendium, so do not select it in lists."
   lockedOptions(locale: String! = "en"): [LockedOption!]! @cost(weight: "10")
@@ -1311,6 +1311,17 @@ type CompendiumLinkTarget {
   "Further forms of the name that texts link like the name."
   wordForms: [String!]!
   "Short names that only count in a list of terms."
+  listForms: [String!]!
+  "The names and forms in every language, so that a text links in whatever language it is written."
+  texts: [CompendiumLinkText!]!
+}
+
+"What a compendium entry is called in one language."
+type CompendiumLinkText {
+  language: String!
+  "Null when the entry has only forms in this language."
+  name: String
+  wordForms: [String!]!
   listForms: [String!]!
 }
 
@@ -1730,6 +1741,15 @@ type LinkTarget {
   isCampaignArticle: Boolean!
   "Names and aliases in the languages that are not shown, so that a search finds them."
   searchTexts: [String!]!
+  "The names and aliases in every language, so that a text links in whatever language it is written. Empty for a name without a language, as of a character."
+  texts: [LinkText!]!
+}
+
+"What an entry is called in one language."
+type LinkText {
+  language: String!
+  name: String!
+  aliases: [String!]!
 }
 
 type LockCampaignBookPayload {
@@ -1756,6 +1776,8 @@ type LootItem {
   text: String
   "How many of an encounter row have it. Null is each of them."
   carriers: Int
+  "How many of the entry each carrier has. A text says its amount itself and has 1."
+  count: Int!
 }
 
 "What happened to one loot item of one fighter in this fight."
@@ -2415,6 +2437,8 @@ type Session implements Node {
   run: SessionRun
   createdAt: DateTime!
   updatedAt: DateTime
+  "The date as an iCalendar file (RFC 5545). Null without a date."
+  calendarFile: String @cost(weight: "10")
   "The log entries the viewer may read, oldest first."
   logs: [SessionLog!]! @cost(weight: "10")
 }
@@ -3695,6 +3719,8 @@ input LockCampaignBookInput {
 input LootItemInput {
   "How many of an encounter row have it, 0 for each of them. Null keeps what is saved for this item. Not for NPCs."
   carriers: Int
+  "How many of the entry each carrier has. Null keeps what is saved for this item, otherwise 1. A text says its amount itself."
+  count: Int
   entryId: String
   text: String
 }

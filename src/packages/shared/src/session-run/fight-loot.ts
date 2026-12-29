@@ -23,6 +23,8 @@ export type LootLine = {
   readonly key: string;
   readonly entryId: string | null;
   readonly text: string | null;
+  // How many of the entry each unit is
+  readonly count: number;
   readonly units: readonly LootUnit[];
 };
 
@@ -41,7 +43,11 @@ export type FightLootInput = {
   marks: readonly LootMark[];
 };
 
-type NumberedItem = Pick<LootKey, 'entryId' | 'text' | 'number'> & { key: string; carriers: number | null };
+type NumberedItem = Pick<LootKey, 'entryId' | 'text' | 'number'> & {
+  key: string;
+  count: number;
+  carriers: number | null;
+};
 type Member = { fighter: LootFighter; isRemoved: boolean };
 
 export const lootKeyOf = ({ fighterId, entryId, text, number }: LootKey) =>
@@ -72,12 +78,12 @@ const itemKeyOf = ({ entryId, text }: Pick<LootKey, 'entryId' | 'text'>) =>
 function numbered(loot: readonly SavedLoot[]): NumberedItem[] {
   const counts = new Map<string, number>();
 
-  return loot.map(({ entryId, text, carriers }) => {
+  return loot.map(({ entryId, text, count, carriers }) => {
     const item = { entryId: entryId ?? null, text: text?.trim() ?? null };
     const key = itemKeyOf(item);
     const number = (counts.get(key) ?? 0) + 1;
     counts.set(key, number);
-    return { ...item, key, number, carriers: carriers ?? null };
+    return { ...item, key, number, count, carriers: carriers ?? null };
   });
 }
 
@@ -94,16 +100,20 @@ export function lootLines({ combatants, npcLoot, fighters, removed, marks }: Fig
     ...removed.filter(({ id }) => !present.has(id)).map((fighter) => ({ fighter, isRemoved: true })),
   ].filter(({ fighter }) => !isOfParty(fighter));
   const names = groupedBy(everyone, ({ fighter }) => fighter.name);
-  const lines = new Map<string, { entryId: string | null; text: string | null; units: LootUnit[] }>();
+  const lines = new Map<string, Omit<LootLine, 'key' | 'units'> & { units: LootUnit[] }>();
   const listed = new Set<string>();
 
-  const add = ({ key, entryId, text, number }: Omit<NumberedItem, 'carriers'>, { fighter, isRemoved }: Member) => {
+  const add = (
+    { key, entryId, text, number, count }: Omit<NumberedItem, 'carriers'>,
+    { fighter, isRemoved }: Member,
+  ) => {
     const unit = { fighterId: fighter.id, entryId, text, number };
     const mark = saved.get(lootKeyOf(unit));
     listed.add(lootKeyOf(unit));
     const isNumbered = fighter.number > 1 || names.get(fighter.name)!.length > 1;
-    const line = lines.get(key) ?? { entryId, text, units: [] };
-    lines.set(key, line);
+    const lineKey = `${key}#${count}`;
+    const line = lines.get(lineKey) ?? { entryId, text, count, units: [] };
+    lines.set(lineKey, line);
     line.units.push({
       ...unit,
       rolls: mark?.rolls ?? [],
@@ -133,7 +143,7 @@ export function lootLines({ combatants, npcLoot, fighters, removed, marks }: Fig
     }
     const { npcId, side } = first.fighter;
     const ofArticle = npcId && side === FighterSide.Enemy ? (npcLoot.get(npcId) ?? []) : [];
-    const items = [...own, ...ofArticle.map(({ entryId, text }) => ({ entryId, text }))];
+    const items = [...own, ...ofArticle.map(({ entryId, text, count }) => ({ entryId, text, count }))];
     numbered(items).forEach((item) =>
       share(
         item,
@@ -155,7 +165,7 @@ export function lootLines({ combatants, npcLoot, fighters, removed, marks }: Fig
     .forEach((mark) => {
       const member = everyone.find(({ fighter }) => fighter.id === mark.fighterId);
       if (member) {
-        add({ ...mark, key: itemKeyOf(mark) }, member);
+        add({ ...mark, key: itemKeyOf(mark), count: 1 }, member);
       }
     });
 

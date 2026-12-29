@@ -20,6 +20,7 @@ describe('createLinkIndex', () => {
       worldId: null,
       targets: [lamp],
       types: { loot: [], statblock: [] },
+      locale: 'en',
     });
 
     expect(index.find({ kind: LinkKind.Compendium, id: 'demo:item:candle' })).toEqual(lamp);

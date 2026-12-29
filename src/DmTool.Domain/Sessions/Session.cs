@@ -33,13 +33,15 @@ public sealed class Session : Entity<SessionId>, IReferencesEntries
         Instant? pollCancelledAt = null,
         long? version = null,
         SessionRun? run = null,
-        Instant? playedAt = null)
+        Instant? playedAt = null,
+        LocalDateTime? lastDate = null)
     {
         Id = id;
         CampaignId = campaignId;
         Title = title;
         Status = status;
         Date = date;
+        LastDate = date ?? lastDate;
         _proposals = [.. proposals];
         Plan = new GameMasterSecret<SessionPlan>(plan);
         Run = new GameMasterSecret<SessionRun>(run ?? SessionRun.Empty);
@@ -58,6 +60,9 @@ public sealed class Session : Entity<SessionId>, IReferencesEntries
     public SessionStatus Status { get; private set; }
 
     public LocalDateTime? Date { get; private set; }
+
+    // Stays when the date is taken away, because calendars may still have it
+    public LocalDateTime? LastDate { get; private set; }
 
     public IReadOnlyList<DateProposal> Proposals => _proposals;
 
@@ -374,6 +379,7 @@ public sealed class Session : Entity<SessionId>, IReferencesEntries
     {
         Status = status;
         Date = date;
+        LastDate = date ?? LastDate;
         PollCancelledAt = null;
         PlayedAt = status == SessionStatus.Played ? now : null;
         UpdatedAt = now;

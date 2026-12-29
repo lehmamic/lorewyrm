@@ -50,7 +50,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 11 | [Describe people of the game master](manage-npcs.md) | NPC, stat block and its choices, character sheet, links, plots and scenes, secrets | 7, 10 |
 | 12 | [Plan plots and scenes](plan-scenes.md) | plot, scene graph, transitions, NPCs | 7, 10 |
 | 13 | [Make own stat blocks](own-stat-blocks.md) | copy, edit, print, delete | 7 |
-| 14 | [Find a date for a session](schedule-session.md) | date poll, votes, bell, mails, deleting notifications, calendar | 5, 7 |
+| 14 | [Find a date for a session](schedule-session.md) | date poll, votes, bell, mails, calendar file, deleting notifications, calendar | 5, 7 |
 | 15 | [Prepare a session](prepare-session.md) | tasks, scenes, delete | 5, 7 |
 | 16 | [Write a session log](write-session-log.md) | log, secret part, diary, new logs on the start page | 5, 7 |
 | 17 | [Look something up in the compendium](browse-compendium.md) | search, filter, roll, print cards | |
@@ -90,7 +90,9 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 51 | [Turn an NPC into a character of the group and back](convert-npc.md) | join, player, secrets, consent, withdraw, fight, no character, phone | after 1 to 50, or alone |
 | 52 | [Look up the installed extensions](look-up-extensions.md) | list, filter, plugin and pack pages, links, missing plugin, old address, rights, phone, German | after 1 to 51, or alone |
 | 53 | [Read the characters of the party](read-the-party.md) | list, read-only sheet, notes, drafts, refusals, dead, leaving, phone | after 1 to 52, or alone |
-| 54 | [Keep secrets on a character](keep-secrets.md) | write, private, share, bell, take back, delete and undo, filter, command, phone, German, leaving | after 1 to 53, or alone |
+| 54 | [Link names in every language](link-across-languages.md) | foreign names in articles, session logs and stat blocks, German preview, common words, closed book, facts of a stat block | alone, on a fresh launch |
+| 55 | [Link loot that is typed as text](link-loot.md) | amounts, German names, free text, unlink, encounter and NPC | alone, on a fresh launch |
+| 56 | [Keep secrets on a character](keep-secrets.md) | write, private, share, bell, take back, delete and undo, filter, command, phone, German, leaving | after 1 to 53, or alone |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.

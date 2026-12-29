@@ -299,6 +299,37 @@ describe('CampaignEncountersPage', () => {
     expect(within(loot).getByRole('button', { name: 'Roll 2d6 gold: 2d6' })).toBeInTheDocument();
   });
 
+  it('links loot typed as free text to the item it names, with its amount', async () => {
+    const compendiumLinkTargets = [
+      {
+        __typename: 'CompendiumLinkTarget',
+        entryId: toadIdol.id,
+        replacedIds: [],
+        type: 'item',
+        name: 'Toad Idol',
+        texts: [{ __typename: 'CompendiumLinkText', language: 'de', name: 'Krötenidol', wordForms: [], listForms: [] }],
+      },
+    ];
+    const { user, calls } = openEncounters([encounterFixture({ combatants: [combatantFixture()] })], {
+      campaign: { compendiumLinkTargets },
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Loot: Harbour Guard' }));
+    const popover = within(await screen.findByRole('dialog', { name: 'Loot of Harbour Guard' }));
+    await user.type(popover.getByRole('combobox', { name: 'Add loot' }), '3x Krötenidol');
+    await user.click(await popover.findByRole('option', { name: /Add «3x Krötenidol» as 3 × Toad Idol Legendary/ }));
+
+    await waitFor(() =>
+      expect(inputsOf(calls, 'changeEncounterCombatants').at(-1)).toMatchObject({
+        combatants: [{ loot: [{ entryId: toadIdol.id, text: null, count: 3, carriers: 0 }] }],
+      }),
+    );
+    await user.keyboard('{Escape}');
+    const loot = screen.getByRole('list', { name: 'Loot' });
+    expect(within(loot).getByRole('listitem')).toHaveTextContent('3 × Toad Idol');
+    expect(within(loot).getByRole('link', { name: 'Toad Idol' })).toBeInTheDocument();
+  });
+
   it('says that only some of a row have an item, and that each has it again', async () => {
     const loot = [
       { __typename: 'LootItem', entryId: null, text: 'Silver key', carriers: null },
@@ -325,8 +356,8 @@ describe('CampaignEncountersPage', () => {
     expect(popover.getByRole('spinbutton', { name: 'How many have Silver key' })).toHaveAttribute('aria-valuenow', '2');
     await waitFor(() =>
       expect(carriers()).toEqual([
-        { entryId: null, text: 'Silver key', carriers: 2 },
-        { entryId: null, text: 'Worn boots', carriers: 9 },
+        { entryId: null, text: 'Silver key', count: 1, carriers: 2 },
+        { entryId: null, text: 'Worn boots', count: 1, carriers: 9 },
       ]),
     );
     await expectNoAxeViolations(screen.getByRole('dialog', { name: 'Loot of Harbour Guard' }));
@@ -340,7 +371,7 @@ describe('CampaignEncountersPage', () => {
         name: 'Each',
       }),
     );
-    await waitFor(() => expect(carriers()![0]).toEqual({ entryId: null, text: 'Silver key', carriers: 0 }));
+    await waitFor(() => expect(carriers()![0]).toEqual({ entryId: null, text: 'Silver key', count: 1, carriers: 0 }));
     expect(screen.queryByRole('spinbutton', { name: 'How many have Silver key' })).not.toBeInTheDocument();
   });
 

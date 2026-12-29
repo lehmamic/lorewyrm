@@ -16,7 +16,6 @@ type SecretEditorProps = {
   editing: Drafts<SecretContent>;
   audience: ReactNode;
   ref: Ref<HTMLDivElement>;
-  // Gets the content as it is stored
   onSave: (content: SecretContent) => Promise<unknown>;
 };
 

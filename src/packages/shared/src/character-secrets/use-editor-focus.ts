@@ -3,7 +3,6 @@ import { useEffect, useRef } from 'react';
 import type { Drafts } from '../details/use-text-drafts';
 import type { SecretContent } from './secret-content';
 
-// Into the title when the editor opens, back to the button that opened it when it closes
 export function useEditorFocus({ drafts, focusing, focusTaken }: Drafts<SecretContent>, id: string) {
   const trigger = useRef<HTMLDivElement>(null);
   const editor = useRef<HTMLDivElement>(null);

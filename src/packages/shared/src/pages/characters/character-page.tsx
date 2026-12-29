@@ -225,6 +225,7 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
     coverUrl,
   };
   const head: Head = { parts, onSheetHead };
+  const secretsWithoutSheet = <CharacterSecretsSection character={character} />;
   const themeOfSheetHead = pack?.sheet?.header ? pack.theme : null;
 
   return (
@@ -288,15 +289,11 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
           <RulesBoundary
             plugin={character.rulePlugin}
             needsClientUpdate={character.rulePluginNeedsClientUpdate}
-            storedValues={
-              <>
-                <StoredCharacterValues character={character} />
-                <CharacterSecretsSection character={character} />
-              </>
-            }
+            storedValues={<StoredCharacterValues character={character} />}
+            withoutRules={secretsWithoutSheet}
           >
             {(rules) =>
-              values && (
+              values ? (
                 <CharacterRulesScope
                   systemId={character.ruleSystem.id}
                   campaign={character.currentCampaign}
@@ -354,9 +351,15 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                         />
                       </DetailsEditingProvider>
                     )}
-                    {character.state && <CharacterAdditions character={character} pack={rules.pack} />}
+                    {character.state ? (
+                      <CharacterAdditions character={character} pack={rules.pack} />
+                    ) : (
+                      secretsWithoutSheet
+                    )}
                   </LinkScope>
                 </CharacterRulesScope>
+              ) : (
+                secretsWithoutSheet
               )
             }
           </RulesBoundary>

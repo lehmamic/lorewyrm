@@ -104,6 +104,14 @@ public sealed class LinkTargetTests
     }
 
     [Fact]
+    public async Task OnlyArticlesHaveNamesInALanguage()
+    {
+        var targets = await CampaignTargetsAsync();
+
+        Assert.All(targets, target => Assert.Equal(target.Kind == LinkTargetKind.Article, target.Texts.Count > 0));
+    }
+
+    [Fact]
     public async Task DeletedArticlesAreNoTargets()
     {
         _npc.Delete(WorldFactory.CreatedAt);

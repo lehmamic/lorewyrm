@@ -27,24 +27,26 @@ type RulesBoundaryProps = {
   plugin: rulesBoundary_plugin$key | null | undefined;
   needsClientUpdate: boolean;
   storedValues?: ReactNode;
+  withoutRules?: ReactNode;
   children: (rules: LoadedRules) => ReactNode;
 };
 
-type LoadedRulesScopeProps = Pick<RulesBoundaryProps, 'children' | 'storedValues'> & {
+type LoadedRulesScopeProps = Pick<RulesBoundaryProps, 'children' | 'storedValues' | 'withoutRules'> & {
   plugin: useRules_plugin$key;
   systemId: string;
 };
 
-function UpdateHint({ storedValues }: Pick<RulesBoundaryProps, 'storedValues'>) {
+function UpdateHint({ storedValues, withoutRules }: Pick<RulesBoundaryProps, 'storedValues' | 'withoutRules'>) {
   return (
     <>
       <RulesNeedUpdate />
       {storedValues}
+      {withoutRules}
     </>
   );
 }
 
-function LoadedRulesScope({ plugin, systemId, storedValues, children }: LoadedRulesScopeProps) {
+function LoadedRulesScope({ plugin, systemId, storedValues, withoutRules, children }: LoadedRulesScopeProps) {
   const { t } = useLingui();
   const { status, pack, replacedEntries, pluginId, api, error } = useRules(plugin);
 
@@ -52,21 +54,24 @@ function LoadedRulesScope({ plugin, systemId, storedValues, children }: LoadedRu
     return <Spinner label={t`Loading the rule system`} />;
   }
   if (error instanceof PluginError && error.kind === PluginErrorKind.UnsupportedApi) {
-    return <UpdateHint storedValues={storedValues} />;
+    return <UpdateHint storedValues={storedValues} withoutRules={withoutRules} />;
   }
   if (status !== RulePluginStatus.Ready || !pack || !pluginId || !api) {
     return (
-      <Alert
-        tone={Tone.Danger}
-        title={t`The rule system could not be loaded`}
-        description={t`Reload the page. Nothing is lost.`}
-      />
+      <>
+        <Alert
+          tone={Tone.Danger}
+          title={t`The rule system could not be loaded`}
+          description={t`Reload the page. Nothing is lost.`}
+        />
+        {withoutRules}
+      </>
     );
   }
   return children({ pack, replacedEntries, pluginId, systemId, api });
 }
 
-export function RulesBoundary({ plugin, needsClientUpdate, storedValues, children }: RulesBoundaryProps) {
+export function RulesBoundary({ plugin, needsClientUpdate, storedValues, withoutRules, children }: RulesBoundaryProps) {
   const { t } = useLingui();
   const version = useFragment(
     graphql`
@@ -80,21 +85,29 @@ export function RulesBoundary({ plugin, needsClientUpdate, storedValues, childre
   );
 
   if (needsClientUpdate) {
-    return <UpdateHint storedValues={storedValues} />;
+    return <UpdateHint storedValues={storedValues} withoutRules={withoutRules} />;
   }
   if (!version) {
     return (
-      <Alert
-        tone={Tone.Info}
-        title={t`This rule system has no plugin`}
-        description={t`Characters and stat blocks need a rule system with a plugin.`}
-      />
+      <>
+        <Alert
+          tone={Tone.Info}
+          title={t`This rule system has no plugin`}
+          description={t`Characters and stat blocks need a rule system with a plugin.`}
+        />
+        {withoutRules}
+      </>
     );
   }
 
   return (
-    <RulesRequestBoundary plugin={version}>
-      <LoadedRulesScope plugin={version} systemId={version.systemId} storedValues={storedValues}>
+    <RulesRequestBoundary plugin={version} withoutRules={withoutRules}>
+      <LoadedRulesScope
+        plugin={version}
+        systemId={version.systemId}
+        storedValues={storedValues}
+        withoutRules={withoutRules}
+      >
         {children}
       </LoadedRulesScope>
     </RulesRequestBoundary>

@@ -29,7 +29,7 @@ internal static partial class CharacterNode
         }
     }
 
-    [GraphQLDescription("The secrets of the character that the viewer may read, oldest first.")]
+    [GraphQLDescription("The secrets of the character that the viewer may read, oldest first. Reads them for each character, so do not select it in lists.")]
     public static async Task<IReadOnlyList<CharacterSecretModel>> GetSecretsAsync(
         [Parent] CharacterModel character, [Service] IMediator mediator, CancellationToken cancellationToken) =>
         [

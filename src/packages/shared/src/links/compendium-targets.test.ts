@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Entry } from '@lorewyrm/plugin-api';
 
-import { packFormsOf } from './compendium-targets';
+import { packTextsOf } from './compendium-targets';
 
 const entry: Entry = {
   id: 'demo:trait:hooked',
@@ -13,19 +13,19 @@ const entry: Entry = {
   sources: [{ source: 'rules' }],
 };
 
-describe('packFormsOf', () => {
-  it.each([
-    ['de', ['Widerhakens'], undefined],
-    ['de-CH', ['Widerhakens'], undefined],
-    ['en', undefined, ['Hook']],
-    ['fr', undefined, undefined],
-  ])('takes the forms of the language %s without a fallback', (locale, wordForms, listForms) => {
-    expect(packFormsOf(entry, locale)).toEqual({ wordForms, listForms });
+describe('packTextsOf', () => {
+  it('gives every language that has a name or forms, without a fallback', () => {
+    expect(packTextsOf(entry.name, entry)).toEqual([
+      { language: 'en', name: 'Hooked', listForms: ['Hook'] },
+      { language: 'de', name: null, wordForms: ['Widerhakens'] },
+    ]);
   });
 
   it('takes only the forms of the variant that is read', () => {
     const variant = { source: 'rules', description: { en: 'Open text.' }, listForms: { en: ['Barb'] } };
 
-    expect(packFormsOf({ ...entry, variants: [variant] }, 'en')).toEqual({ listForms: ['Barb'] });
+    expect(packTextsOf(entry.name, { ...entry, variants: [variant] })).toEqual([
+      { language: 'en', name: 'Hooked', listForms: ['Barb'] },
+    ]);
   });
 });

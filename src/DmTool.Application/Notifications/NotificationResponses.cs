@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.Characters.Secrets;
 using DmTool.Application.Sessions;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
@@ -16,6 +17,7 @@ public sealed class NotificationResponses(
     ICampaignRepository campaigns,
     ISessionRepository sessions,
     ICharacterRepository characters,
+    CharacterSecrets secrets,
     IUserRepository users,
     ICurrentUser currentUser,
     IAuthorizationPolicy policy)
@@ -40,7 +42,13 @@ public sealed class NotificationResponses(
     public async Task<NotificationCenterResponse> GetCenterAsync(int count, CancellationToken cancellationToken)
     {
         var visible = Visible(await campaigns.ListForMemberAsync(currentUser.Id, cancellationToken));
-        var page = await notifications.ListInCampaignsAsync(currentUser.Id, visible.Keys, count, cancellationToken);
+        var released = await secrets.FilterReleasedAsync(
+            await notifications.ListForSecretsAsync(currentUser.Id, visible.Keys, cancellationToken),
+            visible,
+            policy,
+            cancellationToken);
+        var page = await notifications.ListInCampaignsAsync(
+            currentUser.Id, visible.Keys, released, count, cancellationToken);
 
         return new NotificationCenterResponse(
             await DescribeAsync(page.Notifications, visible, cancellationToken), page.TotalCount, page.UnreadCount);

@@ -8,6 +8,7 @@ import { EntryRarityBadge } from '../compendium/entry-rarity';
 import type { EntryLabel } from '../compendium/use-entry-names';
 import { useLocale } from '../i18n/locale-provider';
 import { findAllDice, formatDice, rollExpression, withRolls } from '../loot/dice-expression';
+import { countedName } from '../loot/loot-item';
 import { LootLink } from '../loot/loot-list';
 import { RollLootButton } from '../loot/loot-roll';
 import {
@@ -46,7 +47,7 @@ type LootLineProps = {
 };
 
 export function LootLine({
-  line: { entryId, text, units },
+  line: { entryId, text, count, units },
   label,
   recipients,
   nameOf,
@@ -58,13 +59,14 @@ export function LootLine({
   const { locale } = useLocale();
   const checkRef = useRef<HTMLSpanElement>(null);
   const dice = useMemo(() => findAllDice(text ?? '').map((found) => found.dice), [text]);
-  const name = text ?? label?.name ?? entryId ?? '';
+  const itemName = text ?? label?.name ?? entryId ?? '';
+  const name = countedName(count, itemName);
   const total = units.length;
   const open = units.filter(({ isHandedOut }) => !isHandedOut);
   const handedOut = units.filter(({ isHandedOut }) => isHandedOut);
   const hasDice = dice.length > 0;
   const areRolled = (some: readonly LootUnit[]) => some.length > 0 && some.every((unit) => isRolled(unit, dice.length));
-  const resultOf = (some: readonly LootUnit[]) => withRolls(name, rollTotals(some), locale);
+  const resultOf = (some: readonly LootUnit[]) => withRolls(itemName, rollTotals(some), locale);
   const isReady = areRolled(open);
   const unrolled = open.filter((unit) => !isRolled(unit, dice.length));
   const openCount = open.length;
@@ -78,18 +80,20 @@ export function LootLine({
   const canGive = openCount > 0 && (!hasDice || isReady || rolledCount === 0);
 
   const give = (recipient: LootRecipient, quantity: number) => {
-    const what = isOneSum ? resultOf(open) : name;
-    const item = entryId ? { entry: entryId, quantity } : { name: what.slice(0, maxItemName), quantity };
+    const what = isOneSum ? resultOf(open) : itemName;
+    const item = entryId
+      ? { entry: entryId, quantity: quantity * count }
+      : { name: what.slice(0, maxItemName), quantity };
     onGive({
       recipient,
-      what: quantity > 1 ? `${quantity} \u00d7 ${what}` : what,
+      what: countedName(quantity * count, what),
       item: isOneSum ? { ...item, quantity: 1 } : item,
       units: isOneSum ? open : open.slice(0, quantity),
     });
   };
 
   const handedOutText = (characterId: string | null, some: readonly LootUnit[]) => {
-    const amount = areRolled(some) ? resultOf(some) : String(some.length);
+    const amount = areRolled(some) ? resultOf(some) : String(some.length * count);
     const recipient = characterId && nameOf(characterId);
     return recipient ? t`Given to ${recipient}: ${amount}` : t`Handed out: ${amount}`;
   };
@@ -109,7 +113,14 @@ export function LootLine({
       </LootCheck>
       <LootFacts>
         <LootTitle>
-          {entryId ? <LootLink entryId={entryId} name={name} rarity={label?.rarity ?? null} /> : <span>{name}</span>}
+          {entryId ? (
+            <span>
+              {count > 1 && `${count} \u00d7 `}
+              <LootLink entryId={entryId} name={itemName} rarity={label?.rarity ?? null} />
+            </span>
+          ) : (
+            <span>{name}</span>
+          )}
           {total > 1 && <LootCount>{`\u00d7 ${total}`}</LootCount>}
           <EntryRarityBadge rarity={label?.rarity} />
         </LootTitle>

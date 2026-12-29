@@ -380,7 +380,7 @@ goto /campaigns/<silent>/characters/<isolde>?section=_secrets
 see button ="Stop sharing"
 click button "Actions for Isolde Fenwright"
 click menuitem "Take out of the campaign"
-url /:\d+\/characters\/[^?]+\?section=_secrets$/
+url /(:\d+|html#)\/characters\/[^?]+\?section=_secrets$/
 see first text ="Only you see this"
 gone button ="Stop sharing"
 gone button "Share with the game master"
@@ -408,5 +408,6 @@ lacks "SECRET_RELEASED"
 - `admin` plays here. The realm role gives no right to a secret.
 - The page of a game master that is already open changes with the next load, or when the notification is opened.
 - Printing leaves the secrets out, also the browser's own print of the page (component tests).
-- Not driven: a rule system without a tab for notes or that cannot run (component tests), a new player or an NPC instead of the author, and a copy
-  of the character (server tests).
+- Without a sheet, or for a character that is not finished, the secrets stand below what the page shows instead.
+- Not driven: a rule system without a tab for notes or that cannot run and a character that is not finished (component tests), a new player or an
+  NPC instead of the author, a copy or a deleted character, a deleted campaign and a game master who became a player (server tests).

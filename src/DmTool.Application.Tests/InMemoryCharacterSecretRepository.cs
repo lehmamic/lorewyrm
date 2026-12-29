@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Users;
+using NodaTime;
 
 namespace DmTool.Application.Tests;
 
@@ -8,8 +9,16 @@ internal sealed class InMemoryCharacterSecretRepository : ICharacterSecretReposi
 {
     private readonly List<CharacterSecret> _secrets = [];
 
+    public int Count => _secrets.Count;
+
+    public Dictionary<CharacterId, Instant> DeletedCharacters { get; } = [];
+
     public Task<CharacterSecret?> FindByIdAsync(CharacterSecretId id, CancellationToken cancellationToken) =>
         Task.FromResult(_secrets.Find(secret => secret.Id == id));
+
+    public Task<IReadOnlyList<CharacterSecret>> FindByIdsAsync(
+        IReadOnlyCollection<CharacterSecretId> ids, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<CharacterSecret>>([.. _secrets.Where(secret => ids.Contains(secret.Id))]);
 
     public Task<IReadOnlyList<CharacterSecret>> ListByCharacterAsync(
         CharacterId characterId, CancellationToken cancellationToken) =>
@@ -35,4 +44,16 @@ internal sealed class InMemoryCharacterSecretRepository : ICharacterSecretReposi
     }
 
     public Task UpdateAsync(CharacterSecret secret, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    public Task SetCharacterDeletedAtAsync(
+        CharacterId characterId, Instant? deletedAt, CancellationToken cancellationToken)
+    {
+        DeletedCharacters.Remove(characterId);
+        if (deletedAt is { } instant)
+        {
+            DeletedCharacters.Add(characterId, instant);
+        }
+
+        return Task.CompletedTask;
+    }
 }

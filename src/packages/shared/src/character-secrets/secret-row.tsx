@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Trash2 } from 'lucide-react';
+import { useId } from 'react';
 
 import { AppThemeScope, Button, ControlSize, Heading, HeadingSize, IconButton } from '@lorewyrm/design-system';
 
@@ -40,6 +41,7 @@ type SecretRowProps = {
 
 export function SecretRow({ characterId, secret, editing, level }: SecretRowProps) {
   const { t } = useLingui();
+  const nameId = useId();
   const showError = useErrorToast();
   const showUndo = useUndoToast();
   const refresh = useRefreshCharacterSecrets();
@@ -95,7 +97,7 @@ export function SecretRow({ characterId, secret, editing, level }: SecretRowProp
         <>
           <SecretHead>
             <SecretName ref={trigger}>
-              <Heading level={titleLevels[level]} size={HeadingSize.Small}>
+              <Heading level={titleLevels[level]} size={HeadingSize.Small} id={nameId}>
                 {title}
               </Heading>
               {viewerIsAuthor && (
@@ -116,7 +118,12 @@ export function SecretRow({ characterId, secret, editing, level }: SecretRowProp
               {audience}
               {viewerIsAuthor && (viewerCanRelease || isReleased) && (
                 <AppThemeScope>
-                  <Button size={ControlSize.Small} aria-disabled={release.isProcessing || undefined} onClick={share}>
+                  <Button
+                    size={ControlSize.Small}
+                    aria-describedby={nameId}
+                    aria-disabled={release.isProcessing || undefined}
+                    onClick={share}
+                  >
                     {isReleased ? t`Stop sharing` : t`Share with the game master`}
                   </Button>
                 </AppThemeScope>

@@ -17,6 +17,9 @@ internal sealed class CharacterSecretIndexes : ICollectionIndexes
                 new CreateIndexModel<CharacterSecretDocument>(
                     keys.Ascending(secret => secret.DeletedAt),
                     new CreateIndexOptions { Name = "deleted_ttl", ExpireAfter = WorldIndexes.DeletedRetention }),
+                new CreateIndexModel<CharacterSecretDocument>(
+                    keys.Ascending(secret => secret.CharacterDeletedAt),
+                    new CreateIndexOptions { Name = "character_deleted_ttl", ExpireAfter = WorldIndexes.DeletedRetention }),
             ],
             cancellationToken);
     }

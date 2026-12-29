@@ -32,6 +32,7 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
         var (player, scene, world) = (UserId.New(), ArticleId.New(), WorldId.New());
         var task = new PrepTask(PrepTaskId.New(), "Print maps", true);
         var session = Create(CampaignId.New());
+        session.Schedule(Friday.PlusDays(7), Now);
         session.OpenPoll([Friday, Friday.PlusDays(1)], Now);
         session.ProposeDate(Friday.PlusDays(2), player, Now);
         session.Vote(session.Proposals[0].Id, player, DateVote.Maybe, Now);
@@ -44,6 +45,7 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
         var loaded = (await repository.FindByIdAsync(session.Id, Token))!;
 
         Assert.Equal((session.Title, SessionStatus.DatePoll, (LocalDateTime?)null), (loaded.Title, loaded.Status, loaded.Date));
+        Assert.Equal(Friday.PlusDays(7), loaded.LastDate);
         Assert.Equal(
             session.Proposals.Select(proposal => (proposal.Id, proposal.Date, proposal.ProposedBy, proposal.RemovedAt)),
             loaded.Proposals.Select(proposal => (proposal.Id, proposal.Date, proposal.ProposedBy, proposal.RemovedAt)));

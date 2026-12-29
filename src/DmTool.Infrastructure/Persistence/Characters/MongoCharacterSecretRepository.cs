@@ -3,6 +3,7 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Users;
 using MongoDB.Driver;
+using NodaTime;
 
 namespace DmTool.Infrastructure.Persistence.Characters;
 
@@ -16,6 +17,10 @@ internal sealed class MongoCharacterSecretRepository(IMongoDatabase database) : 
         var document = await _secrets.Find(secret => secret.Id == id).FirstOrDefaultAsync(cancellationToken);
         return document?.ToSecret();
     }
+
+    public Task<IReadOnlyList<CharacterSecret>> FindByIdsAsync(
+        IReadOnlyCollection<CharacterSecretId> ids, CancellationToken cancellationToken) =>
+        ListAsync(secret => ids.Contains(secret.Id), cancellationToken);
 
     public Task<IReadOnlyList<CharacterSecret>> ListByCharacterAsync(
         CharacterId characterId, CancellationToken cancellationToken) =>
@@ -45,6 +50,13 @@ internal sealed class MongoCharacterSecretRepository(IMongoDatabase database) : 
         ConcurrentChange.ThrowIfNotMatched(result);
         secret.MarkSaved(next);
     }
+
+    public Task SetCharacterDeletedAtAsync(
+        CharacterId characterId, Instant? deletedAt, CancellationToken cancellationToken) =>
+        _secrets.UpdateManyAsync(
+            secret => secret.CharacterId == characterId,
+            Builders<CharacterSecretDocument>.Update.Set(secret => secret.CharacterDeletedAt, deletedAt),
+            cancellationToken: cancellationToken);
 
     private async Task<IReadOnlyList<CharacterSecret>> ListAsync(
         Expression<Func<CharacterSecretDocument, bool>> filter, CancellationToken cancellationToken)

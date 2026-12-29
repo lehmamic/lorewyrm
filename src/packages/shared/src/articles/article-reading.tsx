@@ -6,11 +6,11 @@ import { Heading, HeadingSize, Text, TextColor } from '@lorewyrm/design-system';
 import { LinkScopeKind } from '../links/can-link';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
-import { MarkdownText } from '../markdown/markdown-text';
 import { hasNpcContent, NpcSections } from '../npcs/npc-sections';
 import type { articleReading_article$key } from './__generated__/articleReading_article.graphql';
 import { ArticleCategoryIcon } from './article-category-icon';
 import { ArticleLanguageHint, useTextLanguage } from './article-language-hint';
+import { ArticleMarkdown } from './article-markdown';
 import { ArticleHeader, ArticleSummary, CategoryLine } from './article-view.styled';
 import { useArticleLabels } from './use-article-labels';
 
@@ -73,6 +73,7 @@ export function ArticleReading({
           loot {
             entryId
             text
+            count
           }
         }
       }
@@ -99,16 +100,12 @@ export function ArticleReading({
         <ArticleLanguageHint language={language} languages={languages} />
         {summary && <ArticleSummary lang={lang}>{summary}</ArticleSummary>}
       </ArticleHeader>
-      {content && (
-        <div lang={lang}>
-          <MarkdownText>{content}</MarkdownText>
-        </div>
-      )}
+      {content && <ArticleMarkdown language={language}>{content}</ArticleMarkdown>}
       {!content && !(npc && hasNpcContent(npc)) && (
         <Text color={TextColor.Muted}>{t`This article has no content yet.`}</Text>
       )}
       {npc && campaignId && showNpcDetails && (
-        <NpcSections campaignId={campaignId} articleId={id} npc={npc} lang={lang} />
+        <NpcSections campaignId={campaignId} articleId={id} npc={npc} language={language} />
       )}
     </LinkScope>
   );

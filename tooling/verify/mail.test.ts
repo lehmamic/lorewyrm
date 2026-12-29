@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { findLink } from './mail.ts';
+import { findLink, readMailFiles } from './mail.ts';
 import { parseSteps, runSteps } from './steps.ts';
 
 const text = `Poll night
@@ -27,10 +27,24 @@ describe('the link of a mail', () => {
   });
 });
 
-describe('no-mail', () => {
+describe('a mail server', () => {
   let server: Server | undefined;
 
   afterEach(() => server?.close());
+
+  it('gives the files of a mail with their long lines joined', async () => {
+    server = createServer(({ url }, response) =>
+      response.end(
+        url === '/api/v1/message/mail-1'
+          ? JSON.stringify({ Attachments: [{ PartID: '2', FileName: 'session.ics' }] })
+          : url === '/api/v1/message/mail-1/part/2' && 'METHOD:REQUEST\r\nSUMMARY:Poll\r\n  night\r\n',
+      ),
+    );
+    await new Promise<void>((resolve) => server!.listen(0, '127.0.0.1', resolve));
+    const mailUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+
+    expect(await readMailFiles(mailUrl, 'mail-1')).toBe('session.ics\nMETHOD:REQUEST\nSUMMARY:Poll night\n');
+  });
 
   async function run(messages: { ID: string }[]) {
     server = createServer((_, response) => response.end(JSON.stringify({ messages })));
@@ -40,7 +54,7 @@ describe('no-mail', () => {
     return runSteps(context as unknown as Parameters<typeof runSteps>[0], parseSteps('no-mail "is cancelled"'));
   }
 
-  it('passes only when nobody wrote to the person about it', async () => {
+  it('lets no-mail pass only when nobody wrote to the person about it', async () => {
     expect(await run([])).toEqual([expect.objectContaining({ ok: true })]);
     server?.close();
     expect(await run([{ ID: 'mail-1' }])).toEqual([expect.objectContaining({ ok: false })]);

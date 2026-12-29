@@ -21,13 +21,29 @@ internal sealed class InMemoryNotificationRepository : INotificationRepository
         Task.FromResult<IReadOnlyList<Notification>>([.. LiveOf(recipient).Take(count)]);
 
     public Task<NotificationPage> ListInCampaignsAsync(
-        UserId recipient, IReadOnlyCollection<CampaignId> campaigns, int count, CancellationToken cancellationToken)
+        UserId recipient,
+        IReadOnlyCollection<CampaignId> campaigns,
+        IReadOnlyCollection<NotificationId> releasedSecrets,
+        int count,
+        CancellationToken cancellationToken)
     {
-        Notification[] found = [.. LiveOf(recipient).Where(notification => campaigns.Contains(notification.CampaignId))];
+        Notification[] found =
+        [
+            .. LiveOf(recipient).Where(notification => campaigns.Contains(notification.CampaignId)
+                                                       && (notification.Secret is null || releasedSecrets.Contains(notification.Id))),
+        ];
 
         return Task.FromResult(new NotificationPage(
             [.. found.Take(count)], found.Length, found.Count(notification => notification.ReadAt is null)));
     }
+
+    public Task<IReadOnlyList<Notification>> ListForSecretsAsync(
+        UserId recipient, IReadOnlyCollection<CampaignId> campaigns, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Notification>>(
+        [
+            .. LiveOf(recipient).Where(notification =>
+                notification.Secret is not null && campaigns.Contains(notification.CampaignId)),
+        ]);
 
     public Task AddAsync(IReadOnlyCollection<Notification> notifications, CancellationToken cancellationToken)
     {

@@ -27,6 +27,7 @@ reads it, until the author releases it to the game masters of the current campai
   know them either. Each of these needs a decision of its own before it may.
 - A new owner gets no private secrets. What was released stays readable for the game masters while the character stays in the campaign.
 - Only the owner copies secrets with a character, and the copies are private. Leaving or changing the campaign makes all of them private.
+- When a character is deleted, its secrets expire together with it.
 - Fellow players never see secrets. Administrators have no way to them in the app, but whoever can read the database can read the texts.
 - A use case that moves a character has to end the releases itself, because there are no transactions. It does so before it saves the
   character, so that a failure in between leaves secrets private.

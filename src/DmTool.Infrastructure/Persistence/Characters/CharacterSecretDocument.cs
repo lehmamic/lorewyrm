@@ -14,7 +14,8 @@ internal sealed record CharacterSecretDocument(
     Instant CreatedAt,
     Instant? UpdatedAt,
     Instant? DeletedAt,
-    long? Version = null)
+    long? Version = null,
+    Instant? CharacterDeletedAt = null)
 {
     public const string CollectionName = "characterSecrets";
 

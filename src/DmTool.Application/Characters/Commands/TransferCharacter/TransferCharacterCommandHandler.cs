@@ -30,12 +30,11 @@ public sealed class TransferCharacterCommandHandler(
 
         var copy = character.TransferTo(
             target.Id, target.RuleSystemId, target.RuleSystemMajor, clock.GetCurrentInstant());
+        await characters.AddAsync(copy, cancellationToken);
         if (access.IsOwner(character))
         {
-            await secrets.CopyOwnAsync(character, copy.Id, policy, cancellationToken);
+            await secrets.CopyOwnAsync(character, copy.Id, policy);
         }
-
-        await characters.AddAsync(copy, cancellationToken);
 
         return await responses.CreateAsync(copy, cancellationToken);
     }

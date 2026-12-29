@@ -38,7 +38,7 @@ export function useSecretsGroup(
     characterKey,
   );
   const editing = useDrafts<SecretContent>(isSameSecret);
-  const { edit } = editing;
+  const { edit, cancel } = editing;
   const add = useCallback(() => edit(newSecretId, emptySecret), [edit]);
   const refresh = useRefreshCharacterSecrets();
 
@@ -52,7 +52,14 @@ export function useSecretsGroup(
     }
   }, [id, readers, refresh]);
 
-  if (!viewerIsOwner && secrets.length === 0) {
+  const isHidden = !viewerIsOwner && secrets.length === 0;
+  useEffect(() => {
+    if (isHidden) {
+      cancel(newSecretId);
+    }
+  }, [cancel, isHidden]);
+
+  if (isHidden) {
     return null;
   }
   return {

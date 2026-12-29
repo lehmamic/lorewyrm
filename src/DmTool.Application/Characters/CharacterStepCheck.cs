@@ -22,6 +22,7 @@ internal sealed class CharacterStepCheck
     private readonly string _locale;
     private readonly string? _finished;
     private readonly IReadOnlyList<JsonElement> _purchasesBefore;
+    private readonly Dictionary<(string Operation, string Step, string Character), JsonElement> _answers = [];
 
     public CharacterStepCheck(
         CharacterRuleSession session,
@@ -120,7 +121,10 @@ internal sealed class CharacterStepCheck
 
         return step.Choices is { } declared
             ? [.. declared.EnumerateArray().Select(choice => ($"{_workflow.Id}#{IdOf(choice)}", choice))]
-            : await CharacterTrace.OpenChoicesAsync(state, id => _session.FindEntryAsync(id, cancellationToken));
+            : await CharacterTrace.OpenChoicesAsync(
+                state,
+                id => _session.FindEntryAsync(id, cancellationToken),
+                ids => _session.LoadAllAsync(ids, cancellationToken));
     }
 
     private static bool IsSame(IReadOnlyList<JsonElement> purchases, IReadOnlyList<JsonElement> before) =>
@@ -197,6 +201,12 @@ internal sealed class CharacterStepCheck
         string outputDefinition,
         CancellationToken cancellationToken)
     {
+        // The hooks are pure, the same draft gets the same answer
+        if (_answers.TryGetValue((operation, step.Id, ruled), out var known))
+        {
+            return known;
+        }
+
         var request = new JsonObject
         {
             ["workflow"] = _workflow.Id,
@@ -221,6 +231,6 @@ internal sealed class CharacterStepCheck
             0,
             _locale,
             cancellationToken);
-        return response.Result;
+        return _answers[(operation, step.Id, ruled)] = response.Result;
     }
 }

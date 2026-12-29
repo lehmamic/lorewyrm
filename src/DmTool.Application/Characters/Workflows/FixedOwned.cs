@@ -23,7 +23,7 @@ internal static class FixedOwned
             ExceptIds: null);
         var role = PluginTexts.String(choice, "grantAs");
         var owned = new List<OwnedOption>();
-        foreach (var traced in await CharacterTrace.OfAsync(context.State(), context.FindAsync))
+        foreach (var traced in await context.TraceAsync())
         {
             if (traced.Entry is not { } entry
                 || !filter.Matches(traced.Id, PluginTexts.String(entry, "type")!, PluginTexts.Strings(entry, "tags")))

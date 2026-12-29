@@ -88,7 +88,7 @@ internal sealed class StepChangeApplier(CharacterWorkflowContext context, Plugin
         var candidate = candidates.FirstOrDefault(offered => offered.Id == entry.Id);
         if (candidate is not { IsChosen: true })
         {
-            await context.EnsureNotClosedAsync(entry.Id);
+            await context.EnsureNotClosedAsync([entry.Id]);
             if (candidate is null)
             {
                 throw new InvalidInputException($"The step '{step.Id}' does not offer the entry '{entry.Id}'.");
@@ -219,7 +219,7 @@ internal sealed class StepChangeApplier(CharacterWorkflowContext context, Plugin
             return;
         }
 
-        await context.EnsureNotClosedAsync(purchase.EntryId);
+        await context.EnsureNotClosedAsync([purchase.EntryId]);
         var item = items.FirstOrDefault(entry => PluginTexts.String(entry, "id") == purchase.EntryId);
         if (item.ValueKind == JsonValueKind.Undefined || !shop.OffersOf(item).ContainsKey(bundle ?? 0))
         {

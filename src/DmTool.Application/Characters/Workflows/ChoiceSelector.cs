@@ -43,10 +43,12 @@ internal static class ChoiceSelector
 
         var before = PluginTexts.Strings(SelectionOf(context, key), field);
         var picked = ids.Where(before.Contains).ToList();
-        foreach (var id in ids.Where(id => !before.Contains(id)))
+        string[] added = [.. ids.Where(id => !before.Contains(id))];
+        await context.EnsureNotClosedAsync(added);
+        foreach (var id in added)
         {
             var candidates = await WorkflowChoiceReader.PickCandidatesAsync(context, key, choice, state, picked);
-            await EnsureTakeableAsync(context, key, id, candidates);
+            EnsureTakeable(key, id, candidates);
             picked.Add(id);
         }
 
@@ -115,7 +117,8 @@ internal static class ChoiceSelector
             }
 
             picked = picks[0];
-            await EnsureTakeableAsync(context, key, picked, candidates);
+            await context.EnsureNotClosedAsync([picked]);
+            EnsureTakeable(key, picked, candidates);
         }
         else
         {
@@ -282,10 +285,8 @@ internal static class ChoiceSelector
                 Values: values);
     }
 
-    private static async Task EnsureTakeableAsync(
-        CharacterWorkflowContext context, string key, string id, IReadOnlyList<OptionCandidate> candidates)
+    private static void EnsureTakeable(string key, string id, IReadOnlyList<OptionCandidate> candidates)
     {
-        await context.EnsureNotClosedAsync(id);
         var candidate = candidates.FirstOrDefault(offered => offered.Id == id)
             ?? throw new InvalidInputException($"The choice '{key}' does not offer the option '{id}'.");
         if (candidate.View.Reason is { } reason)

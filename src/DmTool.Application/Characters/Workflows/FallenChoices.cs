@@ -16,7 +16,7 @@ internal sealed class FallenChoices(IReadOnlyDictionary<string, JsonElement> bef
             }
         }
 
-        foreach (var traced in await CharacterTrace.OfAsync(context.State(), context.FindAsync))
+        foreach (var traced in await context.TraceAsync())
         {
             foreach (var (key, choice) in traced.Choices)
             {

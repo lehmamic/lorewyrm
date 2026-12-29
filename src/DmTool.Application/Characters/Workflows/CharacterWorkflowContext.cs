@@ -17,6 +17,7 @@ internal sealed class CharacterWorkflowContext
     private readonly CharacterOptions _options;
     private readonly SourceAccess _access;
     private readonly JsonElement _pack;
+    private readonly Dictionary<string, IReadOnlyList<JsonElement>> _offered = new(StringComparer.Ordinal);
 
     private CharacterWorkflowContext(
         Character character,
@@ -43,7 +44,7 @@ internal sealed class CharacterWorkflowContext
         Check = new CharacterStepCheck(session, character, campaign, plugin, Workflow, locale);
         var finished = character.State is { } state ? JsonNode.Parse(state)!.AsObject() : null;
         var traced = CharacterAdditions.AddTo(draft.State, character.Additions);
-        Editor = new CharacterDraftEditor(JsonNode.Parse(traced)!.AsObject(), StartValues(finished), FindAsync);
+        Editor = new CharacterDraftEditor(JsonNode.Parse(traced)!.AsObject(), StartValues(finished), FindAsync, LoadAllAsync);
         Kept = character.State is { } former
             ? Parse(CharacterState.KeptOf(former, Workflow))
             : null;
@@ -104,6 +105,10 @@ internal sealed class CharacterWorkflowContext
 
     public Task<JsonElement?> FindAsync(string id) => Session.FindEntryAsync(id, Cancellation);
 
+    public Task LoadAllAsync(IReadOnlyCollection<string> ids) => Session.LoadAllAsync(ids, Cancellation);
+
+    public Task<IReadOnlyList<TracedEntry>> TraceAsync() => CharacterTrace.OfAsync(State(), FindAsync, LoadAllAsync);
+
     public async Task<string> NameOfAsync(string id) =>
         await FindAsync(id) is { } entry ? PluginTexts.Of(entry, "name", Locale) ?? id : id;
 
@@ -144,19 +149,32 @@ internal sealed class CharacterWorkflowContext
             : null;
 
     // Refuses an entry of a book that is not open to the character, like a save does
-    public async Task EnsureNotClosedAsync(string id)
+    public async Task EnsureNotClosedAsync(IReadOnlyCollection<string> ids)
     {
-        if ((await _options.ClosedAsync([id], Plugin, _access, Cancellation)).Count > 0)
+        var closed = ids.Count == 0 ? null : await _options.ClosedAsync(ids, Plugin, _access, Cancellation);
+        if (closed is { Count: > 0 })
         {
-            await _options.EnsureAllOpenAsync([id], Character.RuleSystemId, Plugin, _access, Cancellation);
+            await _options.EnsureAllOpenAsync([.. closed], Character.RuleSystemId, Plugin, _access, Cancellation);
         }
     }
 
     // Twin of the entry search of the app: the pack and the compendium entries open to the character
     public async Task<IReadOnlyList<JsonElement>> OfferedAsync(JsonElement? filter)
     {
+        // The compendium does not change during one call, only what can be taken of it does
+        var key = filter?.GetRawText() ?? string.Empty;
+        if (!_offered.TryGetValue(key, out var found))
+        {
+            _offered[key] = found = await SearchAsync(filter);
+        }
+
+        return found;
+    }
+
+    private async Task<IReadOnlyList<JsonElement>> SearchAsync(JsonElement? filter)
+    {
         var (parsed, open) = await _options.OfferedIdsAsync(filter, Character.RuleSystemId, Plugin, _access, Cancellation);
-        await Session.LoadAllAsync(open, Cancellation);
+        await LoadAllAsync(open);
 
         var offered = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         foreach (var id in open)

@@ -9,14 +9,25 @@ internal static class CharacterTrace
     public const string Owned = "owned";
     public const string Added = "added";
 
+    // load fetches the entries of one level at once, find then answers without a query
     public static async Task<IReadOnlyList<TracedEntry>> OfAsync(
-        JsonElement character, Func<string, Task<JsonElement?>> find)
+        JsonElement character,
+        Func<string, Task<JsonElement?>> find,
+        Func<IReadOnlyCollection<string>, Task>? load = null)
     {
         var found = new Dictionary<string, TracedEntry>(StringComparer.Ordinal);
         var order = new List<TracedEntry>();
         var pending = new Queue<(string Id, EntryOrigin Source)>(Roots(character));
+        var loaded = 0;
         while (pending.TryDequeue(out var next))
         {
+            if (load is not null && loaded == 0)
+            {
+                loaded = pending.Count + 1;
+                await load([next.Id, .. pending.Select(queued => queued.Id)]);
+            }
+
+            loaded--;
             var (id, source) = next;
             if (found.TryGetValue(id, out var known))
             {
@@ -52,10 +63,14 @@ internal static class CharacterTrace
     }
 
     public static async Task<IReadOnlyList<(string Key, JsonElement Choice)>> OpenChoicesAsync(
-        JsonElement character, Func<string, Task<JsonElement?>> find)
+        JsonElement character,
+        Func<string, Task<JsonElement?>> find,
+        Func<IReadOnlyCollection<string>, Task> load)
     {
         var open = new List<(string, JsonElement)>();
-        foreach (var id in OwnedIn(character, "entries").Select(owned => owned.Id).Distinct(StringComparer.Ordinal))
+        string[] owned = [.. OwnedIn(character, "entries").Select(entry => entry.Id).Distinct(StringComparer.Ordinal)];
+        await load(owned);
+        foreach (var id in owned)
         {
             if (await find(id) is { } entry)
             {

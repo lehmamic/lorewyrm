@@ -7,7 +7,8 @@ namespace DmTool.Application.Characters.Workflows;
 internal sealed class CharacterDraftEditor(
     JsonObject character,
     IReadOnlyDictionary<string, int> startValues,
-    Func<string, Task<JsonElement?>> find)
+    Func<string, Task<JsonElement?>> find,
+    Func<IReadOnlyCollection<string>, Task>? load = null)
 {
     public const string EquippedRole = "equipped";
 
@@ -233,7 +234,7 @@ internal sealed class CharacterDraftEditor(
     }
 
     private Task<IReadOnlyList<TracedEntry>> TraceAsync(JsonObject traced) =>
-        CharacterTrace.OfAsync(JsonSerializer.SerializeToElement(traced), find);
+        CharacterTrace.OfAsync(JsonSerializer.SerializeToElement(traced), find, load);
 
     private void RemoveEntries(IReadOnlyCollection<string> ids)
     {

@@ -1,10 +1,11 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using DmTool.IntegrationTests.Api;
 using DmTool.IntegrationTests.Compendium;
 
 namespace DmTool.IntegrationTests.Mcp;
 
-public sealed class McpToolListTests(SharedApi factory)
+public sealed partial class McpToolListTests(SharedApi factory)
 {
     private static readonly string[] ReadTools =
     [
@@ -43,6 +44,47 @@ public sealed class McpToolListTests(SharedApi factory)
         Assert.Equal(WriteTools, Names(tools.Where(tool => !IsReadOnly(tool))));
         Assert.All(tools, tool => Assert.NotEqual(string.Empty, tool.GetProperty("description").GetString()));
     }
+
+    [Fact]
+    public async Task AToolThatReplacesSaysToReadFirst()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+
+        var tools = (await client.McpAsync("tools/list", new { })).GetProperty("tools").EnumerateArray();
+        var replacing = tools
+            .Where(tool => ReplacingTool().IsMatch(tool.GetProperty("name").GetString()!))
+            .ToArray();
+
+        Assert.NotEmpty(replacing);
+        Assert.Empty(Names(replacing.Where(tool =>
+            !tool.GetProperty("description").GetString()!.Contains("Read ", StringComparison.Ordinal))));
+    }
+
+    [Fact]
+    public async Task SendsAShortGuideThatNamesOnlyExistingTools()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+
+        var initialized = await client.McpAsync("initialize", new
+        {
+            protocolVersion = "2025-06-18",
+            capabilities = new { },
+            clientInfo = new { name = "test", version = "1.0.0" },
+        });
+        var guide = initialized.GetProperty("instructions").GetString()!;
+        var named = ToolName().Matches(guide).Select(match => match.Value).Distinct().ToArray();
+
+        Assert.InRange(guide.Length, 1, 1999);
+        Assert.DoesNotContain("D&D", guide, StringComparison.OrdinalIgnoreCase);
+        Assert.NotEmpty(named);
+        Assert.Empty(named.Except([.. ReadTools, .. WriteTools]));
+    }
+
+    [GeneratedRegex("^(update_|change_|set_scene_transitions$|link_encounter_to_scene$)")]
+    private static partial Regex ReplacingTool();
+
+    [GeneratedRegex("[a-z]+(_[a-z]+)+")]
+    private static partial Regex ToolName();
 
     private static string[] Names(IEnumerable<JsonElement> tools) =>
         [.. tools.Select(tool => tool.GetProperty("name").GetString()!).Order(StringComparer.Ordinal)];

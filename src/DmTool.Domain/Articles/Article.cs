@@ -129,7 +129,8 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         Article? parent,
         string? summary,
         Instant now,
-        string? sourceKey = null)
+        string? sourceKey = null,
+        string? content = null)
     {
         var article = new Article(
             ArticleId.New(),
@@ -140,7 +141,7 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
             order: null,
             ArticleStatus.Draft,
             Text.Optional(summary, SummaryMaxLength, "short description of an article"),
-            content: null,
+            Text.Optional(content, ContentMaxLength, "content of an article"),
             references: [],
             transitions: [],
             Text.Optional(sourceKey, SourceKeyMaxLength, "source key of an article"),

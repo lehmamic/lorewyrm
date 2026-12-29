@@ -49,7 +49,7 @@ public sealed class ArticleTools(IMediator mediator)
         await McpErrors.TranslateAsync(() => mediator.Send(new GetArticleQuery(ArticleId.From(articleId)), cancellationToken));
 
     [McpServerTool(Name = "create_article")]
-    [Description("Creates an article in a world wiki or a campaign. Content and the details of an NPC follow with update_article. " + ScopeHint)]
+    [Description("Creates an article in a world wiki or a campaign as a draft that players and readers do not see. Content and the details of an NPC follow with update_article. " + ScopeHint)]
     public async Task<ArticleResponse> CreateArticle(
         [Description("The name of the article.")] string name,
         [Description("The category, e.g. Person, Settlement or Plot. Scene exists only in campaigns.")] ArticleCategory category,
@@ -69,7 +69,7 @@ public sealed class ArticleTools(IMediator mediator)
             cancellationToken));
 
     [McpServerTool(Name = "update_article")]
-    [Description("Replaces name, category, short description, content, parent and references of an article, and optionally the status, the role of a person, the NPC details and aliases.")]
+    [Description("Replaces name, category, short description, content, parent and references of an article, and optionally the status, the role of a person, the NPC details and aliases. Read the article with get_article right before and pass what should stay: a short description, content, parent or reference you leave out is removed. A published article stays published, its readers see the change at once.")]
     public async Task<ArticleResponse> UpdateArticle(
         [Description("The id of the article (a UUID).")] Guid articleId,
         [Description("The name of the article.")] string name,
@@ -128,7 +128,7 @@ public sealed class ArticleTools(IMediator mediator)
             SetArticleStatusCommand.ForRelease(ArticleId.From(articleId), isReleased), cancellationToken));
 
     [McpServerTool(Name = "set_scene_transitions")]
-    [Description("Replaces the transitions of a scene: which scenes can follow and on which condition. Changes nothing else.")]
+    [Description("Replaces all transitions of a scene: which scenes can follow and on which condition. Read the scene first and pass the transitions that should stay. Changes nothing else.")]
     public async Task<ArticleResponse> SetSceneTransitions(
         [Description("The id of the scene (a UUID).")] Guid articleId,
         [Description("The next scenes as target article id and an optional condition, e.g. \"if the guard is bribed\".")] IReadOnlyList<SceneTransitionData> transitions,

@@ -64,7 +64,7 @@ describe('Pages that always load from the server', () => {
   it.each([
     ['the creation flow', '/characters/character-1/workflow', ['characterWorkflowPageQuery'], 'heading', 'Class'],
     ['an invitation', '/invitations/token-1', ['invitationPageQuery'], 'button', /^Accept the invitation/],
-    ['a session log', `${campaign}/sessions/session-1?writeLog=1`, ['newSessionLogQuery'], 'form', /^New/],
+    ['a session log', `${campaign}/sessions/session-1/logs/new`, ['newSessionLogQuery'], 'form', /^New/],
     ['a printed character sheet', '/characters/character-2/print', ['printCharacterPageQuery'], 'region', 'Page 1'],
     [
       'printed spells',

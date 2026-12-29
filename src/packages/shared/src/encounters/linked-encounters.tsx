@@ -20,14 +20,16 @@ import { useErrorToast } from '../feedback/use-error-toast';
 import { useLocale } from '../i18n/locale-provider';
 import { LinkedRow, LinkedSection } from '../lists/linked-list';
 import { LinkedItems } from '../lists/linked-list.styled';
+import { newEntryPath } from '../new-entry/new-entry-url';
 import { QueryBoundary } from '../relay/query-boundary';
 import { campaignEncountersPath } from '../routing/app-path';
 import type { linkedEncountersQuery } from './__generated__/linkedEncountersQuery.graphql';
 import { EncounterLinkKind } from './encounter-link';
 import { byTitle } from './encounter-order';
 import { EncounterRatingDot } from './encounter-rating-dot';
-import { type EncounterTarget, useCreateEncounter } from './use-create-encounter';
 import { useEncounterLink } from './use-encounter-link';
+
+export type EncounterTarget = { kind: EncounterLinkKind; id: string };
 
 export type LinkedEncountersProps = {
   campaignId: string;
@@ -40,7 +42,6 @@ function LoadedEncounters({ campaignId, target }: LinkedEncountersProps) {
   const showError = useErrorToast();
   const changeWithUndo = useChangeWithUndo();
   const { link, isProcessing } = useEncounterLink(target.kind);
-  const creation = useCreateEncounter(campaignId);
   const { campaign } = useLazyLoadQuery<linkedEncountersQuery>(
     graphql`
       query linkedEncountersQuery($id: ID!, $locale: String!) {
@@ -146,21 +147,18 @@ function LoadedEncounters({ campaignId, target }: LinkedEncountersProps) {
           />
         </Field>
       )}
-      <Button
-        size={ControlSize.Small}
-        iconStart={<Plus aria-hidden />}
-        disabled={creation.isProcessing}
-        onClick={() =>
-          void creation
-            .create(
-              encounters.map(({ title }) => title),
-              target,
-            )
-            .catch(showError)
-        }
-      >
-        {t`New encounter`}
-      </Button>
+      <div>
+        <Button asChild size={ControlSize.Small} iconStart={<Plus aria-hidden />}>
+          <Link
+            to={newEntryPath(
+              campaignEncountersPath(campaignId),
+              isScene ? { sceneId: target.id } : { sessionId: target.id },
+            )}
+          >
+            {t`New encounter`}
+          </Link>
+        </Button>
+      </div>
     </>
   );
 }

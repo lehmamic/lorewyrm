@@ -11,6 +11,7 @@ namespace DmTool.Application.Articles.Commands.UpdateArticle;
 public sealed class UpdateArticleCommandHandler(
     IArticleRepository articles,
     ArticleScopes scopes,
+    ArticleDetails details,
     NpcReferences npcReferences,
     NpcFightMaximums fightMaximums,
     IAuthorizationPolicy policy,
@@ -65,51 +66,12 @@ public sealed class UpdateArticleCommandHandler(
 
         article.Update(command.Name, command.Category, command.Status, command.Summary, command.Content, now);
         await ChangeParentAsync(article, command.ParentId, now, cancellationToken);
-        var references = ArticleReferenceFields.WithCurrentNames(
-            command.References, reference => reference.Field, (reference, field) => reference with { Field = field });
-        var visibility = await scopes.VisibilityAsync(article.Scope, policy, cancellationToken);
-        var sent = await LoadTargetsAsync(article, references, visibility, cancellationToken);
-        var hidden = await HiddenWorldReferencesAsync(article, references, visibility, cancellationToken);
-        var formerRoles = sent.Where(reference => reference.Field == ArticleReferenceFields.FormerRole).ToList();
-        article.ReplaceReferences([.. sent.Except(formerRoles), .. hidden], now);
-        ChangeRole(article, command.Role, formerRoles.Select(reference => reference.Target).FirstOrDefault(), now);
-        await ChangeNpcAsync(article, grant, command.Npc, now, cancellationToken);
-
-        if (command.Aliases is { } aliases)
-        {
-            article.ChangeAliases(aliases, now);
-        }
-
-        if (command.Transitions is { } transitions)
-        {
-            await articles.ReplaceTransitionsAsync(article, transitions, now, cancellationToken);
-        }
-    }
-
-    private static void ChangeRole(Article article, string? role, Article? formerRole, Instant now)
-    {
-        if (formerRole is not null)
-        {
-            article.TakeRoleFrom(formerRole, now);
-        }
-
-        if (role is not null)
-        {
-            article.ChangeRole(role, now);
-        }
-    }
-
-    private async Task ChangeNpcAsync(
-        Article article, ArticleScopeGrant grant, NpcDetailsData? npc, Instant now, CancellationToken cancellationToken)
-    {
-        if (npc is null)
-        {
-            return;
-        }
-
-        article.EnsureIsNpc();
-        var (details, keepsSource) = await npcReferences.ResolveAsync(grant.Campaign!, article, npc, cancellationToken);
-        article.ChangeNpc(details, now, keepsSource);
+        await details.ApplyAsync(
+            article,
+            grant,
+            new ArticleDetailsData(command.References, command.Transitions, command.Npc, command.Aliases, command.Role),
+            now,
+            cancellationToken);
     }
 
     private async Task ChangeParentAsync(
@@ -132,66 +94,5 @@ public sealed class UpdateArticleCommandHandler(
                      ?? throw new ReferenceNotFoundException("The article it belongs to was not found.");
 
         article.ChangeParent(parent, ArticleSiblings.AncestorsOf(parent, live), now);
-    }
-
-    private async Task<IReadOnlyCollection<(string Field, Article Target)>> HiddenWorldReferencesAsync(
-        Article article,
-        IReadOnlyList<ArticleReferenceData> references,
-        ArticleVisibility visibility,
-        CancellationToken cancellationToken)
-    {
-        var sentFields = references.Select(reference => reference.Field).ToHashSet();
-        var kept = article.References.Where(reference => !sentFields.Contains(reference.Field)).ToList();
-
-        if (!article.Scope.IsCampaign || kept.Count == 0)
-        {
-            return [];
-        }
-
-        var worldTargets = (await articles.ListByIdsAsync([.. kept.Select(reference => reference.Target)], cancellationToken))
-            .Where(target => !target.IsDeleted && !target.Scope.IsCampaign && article.Scope.CanReference(target.Scope))
-            .Where(target => !visibility.CanSee(target))
-            .ToDictionary(target => target.Id);
-
-        return
-        [
-            .. kept
-                .Where(reference => worldTargets.ContainsKey(reference.Target))
-                .Select(reference => (reference.Field, worldTargets[reference.Target])),
-        ];
-    }
-
-    private async Task<IReadOnlyCollection<(string Field, Article Target)>> LoadTargetsAsync(
-        Article article,
-        IReadOnlyList<ArticleReferenceData> references,
-        ArticleVisibility visibility,
-        CancellationToken cancellationToken)
-    {
-        if (references.Count == 0)
-        {
-            return [];
-        }
-
-        var targets = (await articles.ListByIdsAsync([.. references.Select(reference => reference.TargetId)], cancellationToken))
-            .ToDictionary(target => target.Id);
-
-        var stored = article.References.Select(reference => reference.Target).ToHashSet();
-
-        if (targets.Values.Any(target => !target.Scope.IsCampaign
-                                         && !target.IsDeleted
-                                         && article.Scope.CanReference(target.Scope)
-                                         && !stored.Contains(target.Id)
-                                         && !visibility.CanSee(target)))
-        {
-            throw new ReferenceNotFoundException("The referenced article is not available here.");
-        }
-
-        return
-        [
-            .. references.Select(reference => (
-                reference.Field,
-                targets.GetValueOrDefault(reference.TargetId)
-                ?? throw new ReferenceNotFoundException("The referenced article was not found."))),
-        ];
     }
 }

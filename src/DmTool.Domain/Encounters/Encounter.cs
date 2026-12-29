@@ -84,8 +84,10 @@ public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
             updatedAt: null,
             deletedAt: null);
 
-    public IReadOnlyList<Character> PartyAmong(IEnumerable<Character> characters) =>
-        [.. characters.Where(character => character.PlaysIn(CampaignId) && character.NpcArticleId is null)];
+    public static IReadOnlyList<Character> PartyOf(CampaignId campaignId, IEnumerable<Character> characters) =>
+        [.. characters.Where(character => character.PlaysIn(campaignId) && character.NpcArticleId is null)];
+
+    public IReadOnlyList<Character> PartyAmong(IEnumerable<Character> characters) => PartyOf(CampaignId, characters);
 
     // An NPC that accompanies the group takes part as a character of the party. Its place here waits until it returns.
     public IReadOnlyList<Combatant> CombatantsBeside(IEnumerable<Character> characters)

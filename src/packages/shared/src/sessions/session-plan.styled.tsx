@@ -42,7 +42,7 @@ export const PlanRowText = styled.div`
   }
 `;
 
-export const PlanForm = styled.form`
+export const PlanAdd = styled.div`
   display: flex;
   align-items: center;
   gap: var(--space-2);

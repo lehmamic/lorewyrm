@@ -8,6 +8,9 @@ as you through Keycloak and may do exactly what you may do in the app. An admini
 | Production | `https://lorewyrm.lehmamic.ch/mcp` |
 | Local (`aspire run`) | `http://localhost:5280/mcp`, realm `lorewyrm-local` |
 
+The server sends every agent a short guide: how worlds, campaigns and articles belong together, what an update replaces and what players see. Not
+every agent shows it to its model, so the description of each tool says what protects data too.
+
 ## How the sign-in works
 
 1. The agent calls the address, gets a 401 and finds Keycloak through it.

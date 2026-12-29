@@ -52,9 +52,9 @@ public sealed class CharacterPlayTools(IMediator mediator)
 
     [McpServerTool(Name = "change_character_item")]
     [Description(
-        "Changes one carried item: quantity, equipped, note or the states it offers. What is left out stays. Equipping takes off "
-        + "what is in the same place, and one piece of a stack is split off. Answers with what changed, also in the calculated "
-        + "values such as armor class and attacks.")]
+        "Changes one carried item: quantity, equipped, note or the states it offers. What is left out stays. Read "
+        + "get_character_play first for the item and its note. Equipping takes off what is in the same place. Answers with what "
+        + "changed, also in the calculated values such as armor class and attacks.")]
     public async Task<CharacterItemsChangeResponse> ChangeCharacterItem(
         [Description(CharacterIdText)] Guid characterId,
         [Description(ItemIdText)] string itemId,

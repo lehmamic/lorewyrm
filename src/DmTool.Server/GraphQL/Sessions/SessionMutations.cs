@@ -49,9 +49,15 @@ internal static partial class SessionMutations
         [ID("Campaign")] CampaignId campaignId,
         string title,
         LocalDateTime? date,
+        [ID("Article")] ArticleId? startSceneId,
+        [ID("Article")] IReadOnlyList<ArticleId>? expectedSceneIds,
+        IReadOnlyList<PrepTaskData>? prepTasks,
+        [ID("World")] WorldId? guestWorldId,
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
-        SessionModel.From(await mediator.Send(new CreateSessionCommand(campaignId, title, date), cancellationToken));
+        SessionModel.From(await mediator.Send(
+            new CreateSessionCommand(campaignId, title, date, startSceneId, expectedSceneIds, prepTasks, guestWorldId),
+            cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<SessionModel> RenameSessionAsync(

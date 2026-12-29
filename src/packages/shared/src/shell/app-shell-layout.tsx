@@ -39,13 +39,12 @@ import { ShellContextBar } from './shell-context-bar';
 export type AppShellLayoutProps = {
   extension?: ReactNode;
   actions?: ReactNode;
-  aside?: ReactNode;
   sideTools?: readonly SideTool[];
 };
 
 const noTools: readonly SideTool[] = [];
 
-export function AppShellLayout({ extension, actions, aside, sideTools = noTools }: AppShellLayoutProps) {
+export function AppShellLayout({ extension, actions, sideTools = noTools }: AppShellLayoutProps) {
   const { t } = useLingui();
   const matches = useMatches();
   const isPhone = useMediaQuery(viewport.phone);
@@ -83,7 +82,6 @@ export function AppShellLayout({ extension, actions, aside, sideTools = noTools 
                 </AppShellHeader>
               }
               contextBar={context && <ShellContextBar kind={context} />}
-              aside={aside}
               toolPanel={<SideToolPanel />}
               toolRail={<SideToolRail />}
             >

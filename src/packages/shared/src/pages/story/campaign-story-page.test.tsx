@@ -168,7 +168,7 @@ describe('CampaignStoryPage', () => {
     expect(within(session).getByText('No entry yet.')).toBeInTheDocument();
     expect(within(session).getByRole('link', { name: 'Write entry' })).toHaveAttribute(
       'href',
-      '/campaigns/campaign-1/sessions/session-2?writeLog=1',
+      '/campaigns/campaign-1/sessions/session-2/logs/new',
     );
   });
 

@@ -12,6 +12,7 @@ public sealed class CreateStatblockCommandHandler(
     StatblockAccess access,
     StatblockRules rules,
     StatblockBases bases,
+    StatblockResolver resolver,
     IAuthorizationPolicy policy,
     IClock clock)
     : ICommandHandler<CreateStatblockCommand, StatblockResponse>
@@ -27,6 +28,10 @@ public sealed class CreateStatblockCommandHandler(
             ? null
             : await rules.FindClientVersionAsync(campaign, command.Client, cancellationToken);
 
+        var copied = command.CopiedFromEntryId is { } entryId
+            ? await resolver.LoadEntryAsync(campaign, ruleSet, entryId, cancellationToken)
+            : null;
+
         var statblock = Statblock.Create(
             campaign.Id,
             command.Name,
@@ -34,6 +39,7 @@ public sealed class CreateStatblockCommandHandler(
             command.Notes,
             clientVersion ?? ruleSet.PluginVersion,
             clock.GetCurrentInstant(),
+            copiedFromEntryId: copied?.Id,
             sourceKey: command.SourceKey);
         await bases.ChangeAsync(
             statblock, campaign, ruleSet, (command.BaseEntryId, command.BaseStatblockId), cancellationToken);

@@ -9,11 +9,11 @@ import { useLocale } from '../i18n/locale-provider';
 import { useQueuedValue } from '../relay/use-queued-value';
 import type { encounterParty_encounter$key } from './__generated__/encounterParty_encounter.graphql';
 import type { encounterPartyQuery } from './__generated__/encounterPartyQuery.graphql';
-import { CharacterChips } from './character-chips';
+import { CharacterChips, type PartyCharacter } from './character-chips';
 import { EncounterHint, EncounterSection, EncounterSectionHeader } from './encounter-builder.styled';
 import { useChangeEncounterParticipantsMutation } from './use-change-encounter-participants-mutation';
 
-type Participants = readonly string[] | null;
+export type Participants = readonly string[] | null;
 
 const query = graphql`
   query encounterPartyQuery($id: ID!) {
@@ -39,7 +39,6 @@ function participantsOf(encounter: SavedParty | null | undefined): Participants 
 }
 
 export function EncounterParty({ encounter: encounterRef }: { encounter: encounterParty_encounter$key }) {
-  const { t } = useLingui();
   const { locale } = useLocale();
   const environment = useRelayEnvironment();
   const { execute } = useChangeEncounterParticipantsMutation();
@@ -71,6 +70,18 @@ export function EncounterParty({ encounter: encounterRef }: { encounter: encount
     [environment, id],
   );
   const { value: chosen, change } = useQueuedValue(saved, save, load);
+
+  return <EncounterPartyFields party={party} chosen={chosen} change={change} />;
+}
+
+type EncounterPartyFieldsProps = {
+  party: readonly PartyCharacter[];
+  chosen: Participants;
+  change: (update: (current: Participants) => Participants) => void;
+};
+
+export function EncounterPartyFields({ party, chosen, change }: EncounterPartyFieldsProps) {
+  const { t } = useLingui();
   const active = party.filter(({ status }) => status === CharacterStatus.Active).map(({ characterId }) => characterId);
 
   return (

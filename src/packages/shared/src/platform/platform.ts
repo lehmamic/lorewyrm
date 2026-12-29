@@ -41,4 +41,6 @@ export type Platform = {
   links: PlatformLinks;
   studioDownloadUrl: string | null;
   clientUpdate: ClientUpdate;
+  // A window of the Studio would silently stay open
+  asksBeforeClosing: boolean;
 };

@@ -6,7 +6,7 @@ import { ControlSize, Heading, IconButton, Input } from '@lorewyrm/design-system
 
 import { TitleRow } from './editable-title.styled';
 
-const maxTitleLength = 120;
+export const maxTitleLength = 120;
 
 export type EditableTitleProps = {
   title: string;

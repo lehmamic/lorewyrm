@@ -118,12 +118,25 @@ text treeitem "The wax cellar" "Published"
 shot published
 ```
 
-- **Create an article.** It opens and is in the tree.
+- **Create an article.** Cancel creates nothing and asks first when something was typed. After `Create` the article opens
+  and is in the tree.
 
 ```steps gm
 click button "New article"
-fill in dialog "New article" textbox /^Name/ "The old sluice"
-click in dialog "New article" button "Create article"
+fill in form "New article" textbox /^Name/ "The old sluice"
+click in form "New article" button "Cancel"
+see alertdialog "Discard your input?"
+shot leave-the-form
+click button "Keep editing"
+value in form "New article" textbox /^Name/ "The old sluice"
+click in form "New article" button "Cancel"
+click button "Discard"
+gone form "New article"
+gone treeitem "The old sluice"
+click button "New article"
+fill in form "New article" textbox /^Name/ "The old sluice"
+shot new-article
+click in form "New article" button "Create"
 see h2 "The old sluice"
 see treeitem "The old sluice"
 ```

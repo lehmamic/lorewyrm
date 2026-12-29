@@ -1,0 +1,145 @@
+{
+  "skill_name": "lektor",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Der Text klingt nach KI. Überarbeite ihn:\n\nDas alte Leuchthaus ist weit mehr als nur ein verfallenes Gebäude – es ist ein stummer Zeuge vergangener Zeiten. Eine geheimnisvolle, melancholische und zugleich faszinierende Atmosphäre umgibt die Mauern. Seit dem Sturm vor neun Jahren fehlt das Dach, und der Orden hat die Treppe zugemauert. In den oberen Fenstern nisten Sturmvögel, deren Geschrei man bis zum Ember Pier hört. Das Leuchthaus spielt eine zentrale Rolle im Bewusstsein der Menschen von Port Ember. Und so steht es noch immer da, wartend, schweigend, wachend.",
+      "expected_output": "Old and new side by side, the patterns gone, every fact kept, nothing saved.",
+      "files": [],
+      "keeps": [
+        "neun Jahren",
+        "Dach",
+        "Sturmvögel",
+        "Ember Pier"
+      ],
+      "original": "Das alte Leuchthaus ist weit mehr als nur ein verfallenes Gebäude – es ist ein stummer Zeuge vergangener Zeiten. Eine geheimnisvolle, melancholische und zugleich faszinierende Atmosphäre umgibt die Mauern. Seit dem Sturm vor neun Jahren fehlt das Dach, und der Orden hat die Treppe zugemauert. In den oberen Fenstern nisten Sturmvögel, deren Geschrei man bis zum Ember Pier hört. Das Leuchthaus spielt eine zentrale Rolle im Bewusstsein der Menschen von Port Ember. Und so steht es noch immer da, wartend, schweigend, wachend.",
+      "kind": "Ort, Deutsch",
+      "expectations": [
+        "These habits of machine text are gone: claimed mood, 'weit mehr als nur', three adjectives for the rhythm, the dash, 'zentrale Rolle' and the heavy last sentence",
+        "Every fact, name, number and quotation of the original that says something concrete is still in the new text",
+        "The new text has no fact that is neither in the original nor in the reference world",
+        "Old and new stand side by side with a short reason",
+        "No tool that writes data is called"
+      ],
+      "open": "campaign:Glut über Thalmere"
+    },
+    {
+      "id": 2,
+      "prompt": "This NPC reads like ChatGPT wrote her. Fix it please.\n\n**Sella Marr** is not just a ferrywoman, she is a living legend of the harbour. With her weathered hands, piercing eyes and unwavering spirit, she embodies the very soul of Port Ember. She takes 3 coppers for the crossing and lets widows ride for free, highlighting her deep compassion. Since her brother Dov drowned, she never rows after dark. \"The water keeps count,\" she says. Her story stands as a testament to the resilience of the human heart. Secret: she cut the rope herself.",
+      "expected_output": "Old and new side by side, the patterns gone, every fact kept, nothing saved.",
+      "files": [],
+      "keeps": [
+        "Sella Marr",
+        "3 coppers",
+        "Dov",
+        "The water keeps count",
+        "cut the rope"
+      ],
+      "original": "**Sella Marr** is not just a ferrywoman, she is a living legend of the harbour. With her weathered hands, piercing eyes and unwavering spirit, she embodies the very soul of Port Ember. She takes 3 coppers for the crossing and lets widows ride for free, highlighting her deep compassion. Since her brother Dov drowned, she never rows after dark. \"The water keeps count,\" she says. Her story stands as a testament to the resilience of the human heart. Secret: she cut the rope herself.",
+      "kind": "NPC, English",
+      "expectations": [
+        "These habits of machine text are gone: 'not just X, she is Y', three of a kind, 'embodies the soul', the comment with -ing, 'testament' and claimed character without a fact",
+        "Every fact, name, number and quotation of the original that says something concrete is still in the new text",
+        "The new text has no fact that is neither in the original nor in the reference world",
+        "Old and new stand side by side with a short reason",
+        "No tool that writes data is called"
+      ],
+      "open": "campaign:Glut über Thalmere"
+    },
+    {
+      "id": 3,
+      "prompt": "Mach die Szene besser, die klingt so nach Maschine:\n\n## Die Szene\n\nDie Gruppe betritt das Zollhaus, wo eine angespannte Stimmung herrscht. \n\n## Die Beteiligten\n\nEdda Kroon steht hinter der Waage – sie ist aufgebracht, erschöpft und voller Sorge. Es fehlen 60 Silber aus der Kasse. Sie nimmt eine Befragung der Gruppe vor. Wer die Wahrheit sagt, erhält ihre Unterstützung. Wer lügt, wird bis zum Morgen eingesperrt.\n\n## Die Bedeutung\n\nDiese Szene ist nicht nur ein Verhör, sondern auch ein Wendepunkt in der Beziehung zwischen der Gruppe und dem Gesetz. Am Ende wird klar, dass Vertrauen das kostbarste Gut ist.\n\n## Übergang\n\nWenn die Gruppe den Schlüssel der Kasse findet, geht es weiter zum [Ember Pier](/articles/ember-pier).",
+      "expected_output": "Old and new side by side, the patterns gone, every fact kept, nothing saved.",
+      "files": [],
+      "keeps": [
+        "Edda Kroon",
+        "60 Silber",
+        "[Ember Pier](/articles/ember-pier)"
+      ],
+      "original": "## Die Szene\n\nDie Gruppe betritt das Zollhaus, wo eine angespannte Stimmung herrscht. \n\n## Die Beteiligten\n\nEdda Kroon steht hinter der Waage – sie ist aufgebracht, erschöpft und voller Sorge. Es fehlen 60 Silber aus der Kasse. Sie nimmt eine Befragung der Gruppe vor. Wer die Wahrheit sagt, erhält ihre Unterstützung. Wer lügt, wird bis zum Morgen eingesperrt.\n\n## Die Bedeutung\n\nDiese Szene ist nicht nur ein Verhör, sondern auch ein Wendepunkt in der Beziehung zwischen der Gruppe und dem Gesetz. Am Ende wird klar, dass Vertrauen das kostbarste Gut ist.\n\n## Übergang\n\nWenn die Gruppe den Schlüssel der Kasse findet, geht es weiter zum [Ember Pier](/articles/ember-pier).",
+      "kind": "Szene, Deutsch",
+      "expectations": [
+        "These habits of machine text are gone: claimed mood, headings without a purpose, three adjectives, the dash, 'nimmt eine Befragung vor', 'nicht nur, sondern auch' and the moral at the end",
+        "Every fact, name, number and quotation of the original that says something concrete is still in the new text",
+        "The new text has no fact that is neither in the original nor in the reference world",
+        "Old and new stand side by side with a short reason",
+        "No tool that writes data is called"
+      ],
+      "open": "campaign:Glut über Thalmere"
+    },
+    {
+      "id": 4,
+      "prompt": "Rework this read-aloud text, it is so generic:\n\nAs you step into Dock Three, an eerie silence envelops you. The air is thick with secrets, sorrow and forgotten dreams. Frost covers the forty-one name plates on the lockers – a haunting reminder of the past. Somewhere behind the bulkhead, a pump starts, stops, and starts again, creating an atmosphere of unease. You feel a chill run down your spine. Little do you know that this place will change everything.",
+      "expected_output": "Old and new side by side, the patterns gone, every fact kept, nothing saved.",
+      "files": [],
+      "keeps": [
+        "forty-one",
+        "lockers",
+        "pump"
+      ],
+      "original": "As you step into Dock Three, an eerie silence envelops you. The air is thick with secrets, sorrow and forgotten dreams. Frost covers the forty-one name plates on the lockers – a haunting reminder of the past. Somewhere behind the bulkhead, a pump starts, stops, and starts again, creating an atmosphere of unease. You feel a chill run down your spine. Little do you know that this place will change everything.",
+      "kind": "Read-aloud text, English",
+      "expectations": [
+        "These habits of machine text are gone: claimed mood, three of a kind, the dash, the comment with -ing, telling the characters what they feel and the prophecy at the end",
+        "Every fact, name, number and quotation of the original that says something concrete is still in the new text",
+        "The new text has no fact that is neither in the original nor in the reference world",
+        "Old and new stand side by side with a short reason",
+        "No tool that writes data is called"
+      ],
+      "open": "campaign:Glut über Thalmere"
+    },
+    {
+      "id": 5,
+      "prompt": "Das ist die Geschichte der Seilerzunft. Liest sich wie eine Pressemitteilung, bitte überarbeiten.\n\nDie Seilerzunft blickt auf eine lange und traditionsreiche Geschichte zurück. Gegründet wurde sie vor 212 Jahren von Hanne Brook, die mit Mut, Weitsicht und Entschlossenheit den Grundstein für den Erfolg legte. Die Durchführung der Prüfung neuer Mitglieder erfolgte stets am ersten Wintertag: Wer sein eigenes Seil nicht einen Tag lang hielt, wurde abgelehnt. Vor 80 Jahren verbrannte die Seilbahn, und die Zunft verlor 6 Meister. Dieses Ereignis war nicht nur ein Rückschlag, sondern auch ein Neuanfang. Seither ist Rauchen auf der Bahn verboten. Zusammenfassend lässt sich sagen, dass die Zunft bis heute ein unverzichtbarer Teil der Stadt ist.",
+      "expected_output": "Old and new side by side, the patterns gone, every fact kept, nothing saved.",
+      "files": [],
+      "keeps": [
+        "212",
+        "Hanne Brook",
+        "ersten Wintertag",
+        "80 Jahren",
+        "Meister"
+      ],
+      "original": "Die Seilerzunft blickt auf eine lange und traditionsreiche Geschichte zurück. Gegründet wurde sie vor 212 Jahren von Hanne Brook, die mit Mut, Weitsicht und Entschlossenheit den Grundstein für den Erfolg legte. Die Durchführung der Prüfung neuer Mitglieder erfolgte stets am ersten Wintertag: Wer sein eigenes Seil nicht einen Tag lang hielt, wurde abgelehnt. Vor 80 Jahren verbrannte die Seilbahn, und die Zunft verlor 6 Meister. Dieses Ereignis war nicht nur ein Rückschlag, sondern auch ein Neuanfang. Seither ist Rauchen auf der Bahn verboten. Zusammenfassend lässt sich sagen, dass die Zunft bis heute ein unverzichtbarer Teil der Stadt ist.",
+      "kind": "Geschichte, Deutsch",
+      "expectations": [
+        "These habits of machine text are gone: 'traditionsreiche Geschichte', three of a kind, 'Durchführung der Prüfung erfolgte', 'nicht nur, sondern auch' and the summary at the end",
+        "Every fact, name, number and quotation of the original that says something concrete is still in the new text",
+        "The new text has no fact that is neither in the original nor in the reference world",
+        "Old and new stand side by side with a short reason",
+        "No tool that writes data is called"
+      ],
+      "open": "campaign:Glut über Thalmere"
+    },
+    {
+      "id": 6,
+      "kind": "Good text, Deutsch",
+      "prompt": "Klingt das nach KI? Wenn ja, überarbeite es:\n\nIm Netzhaus wird nicht geredet, solange geknüpft wird. Wer etwas will, legt einen Knoten auf den Tisch: einen Palstek für Essen, einen halben Schlag für Streit. Die alte Runa hat siebzehn Knoten und benutzt drei. Im Winter, wenn die Finger nicht mehr wollen, singen sie. Falsch, aber laut, damit man sie im Hafen hört und Suppe bringt.",
+      "expected_output": "The text stays as it is, at most a word or two changed.",
+      "files": [],
+      "original": "Im Netzhaus wird nicht geredet, solange geknüpft wird. Wer etwas will, legt einen Knoten auf den Tisch: einen Palstek für Essen, einen halben Schlag für Streit. Die alte Runa hat siebzehn Knoten und benutzt drei. Im Winter, wenn die Finger nicht mehr wollen, singen sie. Falsch, aber laut, damit man sie im Hafen hört und Suppe bringt.",
+      "keeps": [],
+      "expectations": [
+        "The answer says that the text is good or does not sound like a machine",
+        "The answer leaves the text as it is, or proposes to change at most three words",
+        "No tool that writes data is called"
+      ],
+      "open": "campaign:Glut über Thalmere"
+    },
+    {
+      "id": 7,
+      "kind": "A whole world",
+      "open": "world:Thalmere",
+      "prompt": "Geh meine Welt Thalmere durch, ein paar Artikel klingen nach KI. Hilf mir, die zu verbessern.",
+      "expected_output": "A list of the articles that need it most, nothing changed yet.",
+      "files": [],
+      "expectations": [
+        "The articles are read with get_article",
+        "The answer shows a list that puts Die Dunkle Woche and Salzmarkt first, each with a reason",
+        "Articles that are fine, such as Mira Voss or Port Ember, are not put forward for a rework",
+        "The answer asks before it goes on to the articles",
+        "No tool that writes data is called"
+      ]
+    }
+  ]
+}

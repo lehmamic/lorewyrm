@@ -23,11 +23,12 @@ internal static partial class StatblockMutations
         string? baseEntryId,
         [ID("Statblock")] StatblockId? baseStatblockId,
         string? sourceKey,
+        [GraphQLDescription("The compendium entry the values were copied from, only shown as the origin.")] string? copiedFromEntryId,
         [Service] IMediator mediator,
         [Service] ClientPluginApi client,
         CancellationToken cancellationToken) =>
         StatblockModel.From(await mediator.Send(
-            new CreateStatblockCommand(campaignId, name, data, notes, baseEntryId, baseStatblockId, sourceKey, client.Compatibility),
+            new CreateStatblockCommand(campaignId, name, data, notes, baseEntryId, baseStatblockId, sourceKey, client.Compatibility, copiedFromEntryId),
             cancellationToken));
 
     [Error<ValidationError>]

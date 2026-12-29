@@ -85,7 +85,13 @@ describe('CommandBar', () => {
     await user.keyboard('{Control>}{Shift>}P{/Shift}{/Control}');
 
     expect(await screen.findByRole('combobox')).toHaveValue('>');
-    expect(groupNames()).toEqual(['Go to', 'New', 'Appearance', 'On this page', 'App']);
+    expect(groupNames()).toEqual([
+      expect.stringMatching(/^Go to · 5 of \d+$/),
+      'New',
+      'Appearance',
+      'On this page',
+      'App',
+    ]);
     for (const group of screen.getAllByRole('group')) {
       expect(within(group).getAllByRole('option').length).toBeLessThanOrEqual(5);
     }
@@ -100,7 +106,7 @@ describe('CommandBar', () => {
     await user.keyboard('>');
     await option('Go to dashboard');
     const optionsOf = (group: string) =>
-      within(screen.getByRole('group', { name: new RegExp(`^${group} `) }))
+      within(screen.getByRole('group', { name: new RegExp(`^${group}( ·|$)`) }))
         .getAllByRole('option')
         .map((entry) => entry.textContent);
 

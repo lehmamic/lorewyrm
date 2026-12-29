@@ -4,6 +4,7 @@ using DmTool.Application.RulePlugins;
 using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
 using DmTool.Application.Packages;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Testing;
 using Microsoft.Extensions.Logging;
@@ -69,6 +70,22 @@ public sealed class DeleteRulePluginVersionsTests
         var rules = await Context.CharacterRules.ResolveAsync(character, campaign: null, Token);
         Assert.Equal((2, Two), (rules.Major, rules.Plugin!.Id.Value));
         Assert.Null(await Context.CharacterRules.FindUpgradeAsync(character, Token));
+    }
+
+    [Fact]
+    public async Task AMajorIsKeptWhileACharacterThatRefusedTheUpgradePlaysByIt()
+    {
+        var character = _scenario.Migrations.Finished(inCampaign: false);
+        MoveCampaignToMajorTwo();
+        character.TakeMigrationBack(
+            CharacterBackup.Of(character),
+            new MigrationHold(PluginVersion.From("2.0.0"), MigrationHoldReason.TakenBack, WorldFactory.CreatedAt));
+
+        var cleanup = await _scenario.DeletePluginsAsync(One, "dnd-2024@1.0.0");
+
+        Assert.Equal((1, 1), (cleanup.Deleted, cleanup.Kept));
+        Assert.Equal(PluginVersionUse.Characters, (await _scenario.ListPluginsAsync()).Single(version => version.Id == One).Use);
+        Assert.Equal(1, (await Context.CharacterRules.ResolveAsync(character, campaign: null, Token)).Major);
     }
 
     [Fact]

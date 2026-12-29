@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 
@@ -5,7 +6,7 @@ namespace DmTool.Application.Cleanup;
 
 internal sealed class UsedRulePlugins(
     IReadOnlyDictionary<(RuleSystemId SystemId, int Major), int> campaigns,
-    IReadOnlySet<(RuleSystemId SystemId, int Major)> characters,
+    IReadOnlyCollection<CharacterRuleSystem> charactersWithoutCampaign,
     IReadOnlySet<RuleSystemId> systemsWithContent,
     PluginUpdatePolicy updates)
 {
@@ -21,15 +22,23 @@ internal sealed class UsedRulePlugins(
 
         var (systemId, version) = (plugin.Manifest.SystemId, plugin.Manifest.Version);
         RulePlugin[] others = [.. installed.Where(other => other.Id != plugin.Id && other.Manifest.SystemId == systemId)];
-        if (!updates.Accepts(version)
-            || updates.Resolve(others, version.MajorLine) is not null
-            || updates.PendingUpgrade(others, version.MajorLine) is not null)
+        if (!updates.Accepts(version) || updates.Resolve(others, version.MajorLine) is not null)
         {
             return PluginVersionUse.None;
         }
 
-        if (characters.Any(character => character.SystemId == systemId
-                                        && updates.PlayableMajor([plugin, .. others], character.Major) == version.MajorLine))
+        var players = charactersWithoutCampaign.Where(character =>
+            character.SystemId == systemId
+            && updates.PlayableMajor([plugin, .. others], character.Major) == version.MajorLine);
+        if (updates.PendingUpgrade(others, version.MajorLine) is { } upgrade)
+        {
+            // Who refused the upgrade is not converted to it, so nothing could take over.
+            return players.Any(character => character.Refused.Refuses(upgrade.Manifest.Version))
+                ? PluginVersionUse.Characters
+                : PluginVersionUse.None;
+        }
+
+        if (players.Any())
         {
             return PluginVersionUse.Characters;
         }

@@ -29,17 +29,24 @@ public sealed partial class DeleteOrphanedImagesCommandHandler(
         using var held = await writeLock.AcquireAsync(cancellationToken);
         var cleanup = StartedCleanup.Now(currentUser, clock);
         ImageId[] ids = [.. (await orphaned.ListAsync(cancellationToken)).Select(image => image.Id)];
+        var deleted = 0;
         if (ids.Length > 0)
         {
             await journal.AddAsync(cleanup, new CleanedUpImages(ids), cancellationToken);
             await images.DeleteAsync(ids, cleanup.StartedAt + JournaledCleanup.Retention, cancellationToken);
-            foreach (var id in ids)
+
+            // Somebody may have picked one of them just before it was deleted
+            var used = await orphaned.ListUsedAsync(cancellationToken);
+            ImageId[] kept = [.. ids.Where(used.Contains)];
+            await images.RestoreAsync(kept, cancellationToken);
+            deleted = ids.Length - kept.Length;
+            foreach (var id in ids.Except(kept))
             {
                 LogDeleted(id.Value, cleanup.AdministratorId, cleanup.Id.Value);
             }
         }
 
-        return CleanupResponse.Of(cleanup, ids.Length, kept: 0);
+        return CleanupResponse.Of(cleanup, deleted, ids.Length - deleted);
     }
 
     [LoggerMessage(

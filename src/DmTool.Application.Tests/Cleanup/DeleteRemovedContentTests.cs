@@ -4,6 +4,7 @@ using DmTool.Application.Compendium.Commands.RestoreContentPack;
 using DmTool.Application.Exceptions;
 using DmTool.Domain;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Statblocks;
@@ -47,6 +48,25 @@ public sealed class DeleteRemovedContentTests
 
         Assert.NotNull(_scenario.Entry(Wick));
         Assert.Null(_scenario.Entry(Lamp));
+    }
+
+    [Fact]
+    public async Task WhatTakingAMigrationBackWouldRestoreIsInUseUntilItHasAReplacement()
+    {
+        Seed(Lamp, Removed());
+        Seed(Lantern, Layer());
+        var statblock = _scenario.Migrations.Statblock();
+        await Context.MigrationRunRepository.SaveItemAsync(
+            MigrationItem.Migrated(
+                MigrationRunId.New(), StatblockBackup.Of(statblock) with { Data = $$"""{"carries":"{{Lamp}}"}""" }, statblock),
+            Token);
+
+        Assert.Equal(1, Assert.Single((await _scenario.ListAsync()).Entries).References.Statblocks);
+        Assert.Equal(1, (await _scenario.DeleteEntryAsync(Lamp)).Kept);
+
+        await _scenario.ReplaceAsync(Lamp, Lantern);
+
+        Assert.Equal(1, (await _scenario.DeleteEntryAsync(Lamp)).Deleted);
     }
 
     [Fact]
@@ -128,7 +148,7 @@ public sealed class DeleteRemovedContentTests
         Assert.Equal((true, 1), (row.IsUsed, row.References.Compendium));
         Assert.Equal(
             (Application.Compendium.ReferencingContentKind.Entry, Wick),
-            (Assert.Single(detail!.Content).Kind, detail.Content[0].Id));
+            (Assert.Single(detail!.Content).Kind, detail.Content[0].TargetId));
         Assert.Equal((0, 1), Counts(await _scenario.DeleteEntryAsync(Lamp)));
     }
 
@@ -144,7 +164,7 @@ public sealed class DeleteRemovedContentTests
         Assert.Equal(
             Application.Compendium.ReferencingContentKind.BookSection,
             Assert.Single((await _scenario.ReferencesAsync(Lamp))!.Content).Kind);
-        Assert.Equal("dnd-2024@2.0.0", Assert.Single((await _scenario.ReferencesAsync(Wick))!.Content).Id);
+        Assert.Equal("dnd-2024@2.0.0", Assert.Single((await _scenario.ReferencesAsync(Wick))!.Content).TargetId);
     }
 
     [Fact]

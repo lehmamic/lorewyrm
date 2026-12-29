@@ -216,5 +216,6 @@ internal sealed class MigrationScenario
             Context.Compendium,
             Context.EntryReplacements,
             Context.EntryReplacementCatalog,
+            Context.WriteLock,
             Context.Clock);
 }

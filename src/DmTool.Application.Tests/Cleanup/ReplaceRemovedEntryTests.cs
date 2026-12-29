@@ -92,6 +92,22 @@ public sealed class ReplaceRemovedEntryTests
     }
 
     [Fact]
+    public async Task TakingBackARunOfALayerNeverLeadsNowhereAfterItsEntryIsDeleted()
+    {
+        Seed(Lamp, Layer(), Layer(Second, removedAt: Now));
+        var statblock = Uses(Lamp);
+        await _scenario.ReplaceAsync(Lamp, Lantern);
+        await _scenario.Migrations.WorkAsync();
+        Seed(Lamp, Layer(removedAt: Now), Layer(Second, removedAt: Now));
+        Assert.Equal(1, (await _scenario.DeleteEntryAsync(Lamp)).Deleted);
+
+        await _scenario.Migrations.RevertAsync(Assert.Single(_scenario.Migrations.Runs));
+
+        Assert.Equal($"[it](entry:{Lamp})", statblock.Notes);
+        Assert.Equal(Lantern, await ResolveAsync(Lamp));
+    }
+
+    [Fact]
     public async Task ChoosingTheSameAgainReturnsTheRunThatIsNotFinished()
     {
         var first = await _scenario.ReplaceAsync(Lamp, Lantern);

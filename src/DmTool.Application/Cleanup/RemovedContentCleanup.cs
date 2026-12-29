@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Compendium;
 using DmTool.Domain.Compendium;
+using DmTool.Domain.Migrations;
 using Microsoft.Extensions.Logging;
 
 namespace DmTool.Application.Cleanup;
@@ -10,6 +11,7 @@ public sealed partial class RemovedContentCleanup(
     IRetiredBookSectionStore sections,
     IContentPackRepository packs,
     IEntryReplacementRepository replacements,
+    IMigrationRunRepository runs,
     ICleanupJournal journal,
     EntryReplacementCatalog catalog,
     ILogger<RemovedContentCleanup> logger)
@@ -77,6 +79,8 @@ public sealed partial class RemovedContentCleanup(
             ],
             cancellationToken);
 
+        await KeepChoicesAsync([.. deletedLayers.Where(IsWhole).Select(deleted => deleted.Entry.Id)], cancellationToken);
+
         // Before the entries, so that a pack that lacks some of them can never be restored
         foreach (var pack in incomplete)
         {
@@ -106,6 +110,29 @@ public sealed partial class RemovedContentCleanup(
 
         catalog.Invalidate();
     }
+
+    // A run chosen for a layer stored no choice, and taking it back would bring back an id that leads nowhere.
+    private async Task KeepChoicesAsync(HashSet<CompendiumEntryId> deleted, CancellationToken cancellationToken)
+    {
+        foreach (var systemId in deleted.Select(id => id.SystemId).Distinct())
+        {
+            var chosen = (await catalog.LoadAsync(systemId, plugin: null, cancellationToken)).Chosen
+                .Select(choice => choice.From)
+                .ToHashSet();
+            var ofRuns = (await runs.ListReplacementRunsAsync(systemId, cancellationToken))
+                .Where(run => run.IsChosenReplacement && run.Status != MigrationRunStatus.Reverted)
+                .OrderBy(run => run.CreatedAt)
+                .SelectMany(run => run.Replacements)
+                .Where(choice => deleted.Contains(choice.From) && !chosen.Contains(choice.From));
+            foreach (var choice in ofRuns)
+            {
+                await replacements.ChooseAsync(choice, cancellationToken);
+            }
+        }
+    }
+
+    private static bool IsWhole((CompendiumEntry Entry, IReadOnlyList<EntryLayer> Layers) deleted) =>
+        deleted.Layers.Count == deleted.Entry.Layers.Count;
 
     private static (CompendiumEntry Entry, IReadOnlyList<EntryLayer> Layers) LayersOf(
         CompendiumEntry entry, HashSet<ContentPackId> packIds) =>

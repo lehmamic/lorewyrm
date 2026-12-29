@@ -1,4 +1,5 @@
 using DmTool.Application.Abstractions.Images;
+using DmTool.Domain.Images;
 using NodaTime;
 
 namespace DmTool.Application.Cleanup;
@@ -19,4 +20,7 @@ public sealed class OrphanedImages(IImageStore images, IUsedImages usedImages, I
                                      && (!image.IsUploadedByUser || image.UploadedAt < uploadedBefore)),
         ];
     }
+
+    internal async Task<IReadOnlySet<ImageId>> ListUsedAsync(CancellationToken cancellationToken) =>
+        (await usedImages.ListAsync(cancellationToken)).ToHashSet();
 }

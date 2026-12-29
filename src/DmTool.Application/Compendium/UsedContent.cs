@@ -23,6 +23,11 @@ internal sealed class UsedContent(
         return subjects.FirstOrDefault(subject => subject.EntryId == entryId && subject.PackId == packId);
     }
 
+    // The links of a retired pack name the layer, also when no other pack brings the entry.
+    public RemovedSubject? FindOrEntry(string? entryId, string? packId) =>
+        Find(entryId, packId)
+        ?? (packId is null ? null : removed.Entries.FirstOrDefault(entry => entry.EntryId == entryId && entry.PackIds.Contains(packId)));
+
     public CompendiumEntry? FindEntry(string id) => entries.GetValueOrDefault(id);
 
     public IReadOnlyList<EntryReferenceHit> ObjectsOf(RemovedSubject subject) =>
@@ -34,7 +39,7 @@ internal sealed class UsedContent(
             .Distinct()
             .OrderBy(content => content.Kind)
             .ThenBy(content => content.Name, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(content => content.Id, StringComparer.Ordinal),
+            .ThenBy(content => content.TargetId, StringComparer.Ordinal),
     ];
 
     public ReferencedEntryResponse? ChoiceFor(RemovedSubject subject) =>

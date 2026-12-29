@@ -13,7 +13,7 @@ public sealed class GetCompendiumReferencesQueryHandler(
         policy.EnsureAdministrator();
 
         var content = await usage.LoadAsync(query.Locale, cancellationToken);
-        return content.Find(query.EntryId, query.PackId) is { } subject
+        return content.FindOrEntry(query.EntryId, query.PackId) is { } subject
             ? new CompendiumReferencesResponse(
                 subject.Name,
                 subject.EntryId,

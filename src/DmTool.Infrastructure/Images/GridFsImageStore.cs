@@ -96,24 +96,33 @@ internal sealed class GridFsImageStore(IMongoDatabase database) : IImageStore
         ];
     }
 
-    public Task DeleteAsync(IReadOnlyCollection<ImageId> ids, Instant expiresAt, CancellationToken cancellationToken) =>
-        UpdateAsync(
-            ids,
-            Builders<BsonDocument>.Update.Set(ExpiresAtKey, new BsonDateTime(expiresAt.ToDateTimeUtc())),
-            cancellationToken);
+    // The file first and back last, so that a stored file always has all its chunks
+    public async Task DeleteAsync(
+        IReadOnlyCollection<ImageId> ids, Instant expiresAt, CancellationToken cancellationToken)
+    {
+        var expire = Builders<BsonDocument>.Update.Set(ExpiresAtKey, new BsonDateTime(expiresAt.ToDateTimeUtc()));
+        await UpdateAsync(_files, "_id", ids, expire, cancellationToken);
+        await UpdateAsync(_chunks, "files_id", ids, expire, cancellationToken);
+    }
 
-    public Task RestoreAsync(IReadOnlyCollection<ImageId> ids, CancellationToken cancellationToken) =>
-        UpdateAsync(ids, Builders<BsonDocument>.Update.Unset(ExpiresAtKey), cancellationToken);
+    public async Task RestoreAsync(IReadOnlyCollection<ImageId> ids, CancellationToken cancellationToken)
+    {
+        var keep = Builders<BsonDocument>.Update.Unset(ExpiresAtKey);
+        await UpdateAsync(_chunks, "files_id", ids, keep, cancellationToken);
+        await UpdateAsync(_files, "_id", ids, keep, cancellationToken);
+    }
 
-    private async Task UpdateAsync(
-        IReadOnlyCollection<ImageId> ids, UpdateDefinition<BsonDocument> update, CancellationToken cancellationToken)
+    private static async Task UpdateAsync(
+        IMongoCollection<BsonDocument> collection,
+        string key,
+        IReadOnlyCollection<ImageId> ids,
+        UpdateDefinition<BsonDocument> update,
+        CancellationToken cancellationToken)
     {
         foreach (var batch in ids.Select(id => new BsonBinaryData(id.Value, GuidRepresentation.Standard)).Chunk(WriteBatchSize))
         {
-            await _chunks.UpdateManyAsync(
-                Builders<BsonDocument>.Filter.In("files_id", batch), update, cancellationToken: cancellationToken);
-            await _files.UpdateManyAsync(
-                Builders<BsonDocument>.Filter.In("_id", batch), update, cancellationToken: cancellationToken);
+            await collection.UpdateManyAsync(
+                Builders<BsonDocument>.Filter.In(key, batch), update, cancellationToken: cancellationToken);
         }
     }
 

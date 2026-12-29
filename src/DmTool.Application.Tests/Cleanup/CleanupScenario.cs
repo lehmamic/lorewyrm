@@ -65,7 +65,7 @@ internal sealed class CleanupScenario
                 Context.CompendiumUsage,
                 new RemovedContentCleanup(
                     Context.Compendium, Context.BookContent, Context.ContentPacks, Context.EntryReplacements,
-                    Context.CleanupJournal, Context.EntryReplacementCatalog, ContentLog),
+                    Context.MigrationRunRepository, Context.CleanupJournal, Context.EntryReplacementCatalog, ContentLog),
                 Context.WriteLock, Context.CurrentUser, Context.Policy, Context.Clock)
             .Handle(new DeleteRemovedContentCommand(items), Token);
 

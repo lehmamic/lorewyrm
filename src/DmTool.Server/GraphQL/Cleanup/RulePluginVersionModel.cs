@@ -6,7 +6,7 @@ namespace DmTool.Server.GraphQL.Cleanup;
 
 [GraphQLName("RulePluginVersion")]
 public sealed record RulePluginVersionModel(
-    string Id,
+    string PluginId,
     string RuleSystemName,
     string Version,
     Instant InstalledAt,

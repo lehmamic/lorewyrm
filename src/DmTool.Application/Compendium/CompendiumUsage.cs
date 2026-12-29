@@ -34,9 +34,11 @@ public sealed class CompendiumUsage(
             .ToLookup(alias => alias.Id, alias => alias.EntryId, StringComparer.Ordinal);
         var hits = await scanner.ScanAsync(subjectsById.Select(alias => alias.Key).ToHashSet(StringComparer.Ordinal), cancellationToken)
             .ToArrayAsync(cancellationToken);
+        // What a backup brings back resolves by the replacement, which outlives the entry.
         var objects = hits
+            .Where(hit => !hit.IsBackup || !replacements.Values.Any(system => IsReplaced(hit.EntryId, system)))
             .SelectMany(hit => subjectsById[hit.EntryId], (hit, entryId) => hit with { EntryId = entryId })
-            .Distinct()
+            .DistinctBy(hit => (hit.EntryId, hit.Place, hit.Kind, hit.Id))
             .ToLookup(hit => hit.EntryId, StringComparer.Ordinal);
 
         var contents = new List<(string EntryId, ReferencingContentResponse Content)>();

@@ -1,3 +1,3 @@
 namespace DmTool.Application.Compendium;
 
-public sealed record ReferencingContentResponse(ReferencingContentKind Kind, string Id, string Name);
+public sealed record ReferencingContentResponse(ReferencingContentKind Kind, string TargetId, string Name);

@@ -24,6 +24,9 @@ public interface IMigrationRunRepository
 
     Task<MigrationItem?> FindItemAsync(MigrationRunId runId, MigrationSubject subject, CancellationToken cancellationToken);
 
+    // The items of migrated characters and stat blocks that can still be taken back
+    IAsyncEnumerable<MigrationItem> ReadStateBackupsAsync(CancellationToken cancellationToken);
+
     Task DeleteItemAsync(MigrationRunId runId, MigrationSubject subject, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<MigrationItemSummary>> ListItemsAsync(MigrationRunId runId, CancellationToken cancellationToken);

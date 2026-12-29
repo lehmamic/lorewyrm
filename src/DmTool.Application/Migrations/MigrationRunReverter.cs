@@ -18,6 +18,7 @@ public sealed class MigrationRunReverter(
     ICompendiumEntryStore compendium,
     IEntryReplacementRepository choices,
     EntryReplacementCatalog replacements,
+    ContentPackWriteLock writeLock,
     IClock clock)
 {
     private const int MaxAttempts = 3;
@@ -26,11 +27,6 @@ public sealed class MigrationRunReverter(
     {
         // Again, in case the process died before the command did it
         await repository.SetExpiryAsync(run.Id, null, cancellationToken);
-
-        if (run.IsChosenReplacement)
-        {
-            await ForgetChoiceAsync(run, cancellationToken);
-        }
 
         var migrated = (await repository.ListItemsAsync(run.Id, cancellationToken))
             .Where(item => item.Outcome == MigrationOutcome.Migrated);
@@ -44,12 +40,19 @@ public sealed class MigrationRunReverter(
             }
         }
 
+        // Last, so that the entry is either in use again or still has its replacement when a cleanup looks at it
+        if (run.IsChosenReplacement)
+        {
+            await ForgetChoiceAsync(run, cancellationToken);
+        }
+
         await runs.FinishTakingBackAsync(run, cancellationToken);
     }
 
     // A deleted entry keeps its replacement, nothing else would lead from its id to an entry.
     private async Task ForgetChoiceAsync(MigrationRun run, CancellationToken cancellationToken)
     {
+        using var held = await writeLock.AcquireAsync(cancellationToken);
         var forgotten = new List<EntryReplacement>();
         foreach (var choice in run.Replacements)
         {

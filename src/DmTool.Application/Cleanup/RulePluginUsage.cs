@@ -18,8 +18,7 @@ public sealed class RulePluginUsage(
             .ToHashSet();
         var withoutCampaign = (await characters.ListRuleSystemsWithDeletedAsync(cancellationToken))
             .Where(character => character.CampaignId is not { } id || !live.Contains((id, character.SystemId)))
-            .Select(character => (character.SystemId, character.Major))
-            .ToHashSet();
+            .ToArray();
         HashSet<RuleSystemId> withContent =
             [.. (await packs.ListAsync(cancellationToken)).Where(pack => !pack.IsRetired).Select(pack => pack.SystemId)];
 

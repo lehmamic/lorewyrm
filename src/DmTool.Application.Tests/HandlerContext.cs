@@ -175,7 +175,7 @@ internal sealed class HandlerContext
     public CompendiumUsage CompendiumUsageOf(IEnumerable<IReferencingDocuments> documents) =>
         new(
             Compendium, BookContent, ContentPacks, RulePlugins, CompendiumEntryLookup,
-            new EntryReferenceScanner(documents), SourceAccess);
+            new EntryReferenceScanner(documents, MigrationRunRepository), SourceAccess);
 
     public MutableClock Clock { get; } = new(WorldFactory.CreatedAt);
 

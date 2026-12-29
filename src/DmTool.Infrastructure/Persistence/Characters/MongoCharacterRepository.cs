@@ -91,6 +91,8 @@ internal sealed class MongoCharacterRepository(IMongoDatabase database) : IChara
                 character.StateVersion,
                 Calculated = character.Calculation == null ? null : character.Calculation.PluginVersion,
                 character.CampaignId,
+                character.RefusedMigrations,
+                character.MigrationHold,
             })
             .ToListAsync(cancellationToken);
 
@@ -99,7 +101,9 @@ internal sealed class MongoCharacterRepository(IMongoDatabase database) : IChara
             .. documents.Select(document => new CharacterRuleSystem(
                 RuleSystemId.From(document.RuleSystemId),
                 PluginVersion.From(document.StateVersion ?? document.Calculated ?? FormerStateVersion.Value).MajorLine,
-                document.CampaignId)),
+                document.CampaignId,
+                RefusedMigrations.Of(
+                    document.RefusedMigrations?.Select(hold => hold.ToHold()), document.MigrationHold?.ToHold()))),
         ];
     }
 

@@ -70,7 +70,7 @@ public sealed class CleanupApiTests(SamplePacksFixture fixture) : IClassFixture<
 
     private const string DeleteImages = "mutation { deleteOrphanedImages { cleanupResult { cleanupId deleted kept } } }";
     private const string Images = "{ orphanedImages { count bytes } }";
-    private const string Plugins = "{ rulePluginVersions { id version campaigns use } }";
+    private const string Plugins = "{ rulePluginVersions { pluginId version campaigns use } }";
 
     private static readonly Instant Now = WorldFactory.CreatedAt;
 
@@ -181,7 +181,7 @@ public sealed class CleanupApiTests(SamplePacksFixture fixture) : IClassFixture<
         Assert.Equal("CAMPAIGNS", plugin.GetProperty("use").GetString());
 
         var cleanup = Result(
-            await SendAsync(administrator, DeletePlugins, new { ids = new[] { plugin.GetProperty("id").GetString() } }),
+            await SendAsync(administrator, DeletePlugins, new { ids = new[] { plugin.GetProperty("pluginId").GetString() } }),
             "deleteRulePluginVersions");
 
         Assert.Equal((0, 1), Counts(cleanup));

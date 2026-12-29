@@ -53,6 +53,21 @@ public sealed class DeleteOrphanedImagesTests
     }
 
     [Fact]
+    public async Task AnImageThatSomebodyPicksDuringTheDeletionIsKept()
+    {
+        var picked = await Upload(Duration.FromDays(2));
+        var orphan = await Upload(Duration.FromDays(2));
+        _scenario.Images.AfterDelete = () => _scenario.Used.Add(picked);
+
+        var cleanup = await _scenario.DeleteImagesAsync();
+
+        Assert.Equal((1, 1), (cleanup.Deleted, cleanup.Kept));
+        Assert.True(await _scenario.Images.ExistsAsync(picked, Token));
+        Assert.False(await _scenario.Images.ExistsAsync(orphan, Token));
+        Assert.Single(_scenario.ImageLog.Entries);
+    }
+
+    [Fact]
     public async Task NothingToDeleteLeavesNoTrace()
     {
         Assert.Equal(new CleanupResponse(null, 0, 0), await _scenario.DeleteImagesAsync());

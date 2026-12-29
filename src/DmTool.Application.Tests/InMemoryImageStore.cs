@@ -11,6 +11,8 @@ internal sealed class InMemoryImageStore : IImageStore
 
     public IReadOnlyDictionary<ImageId, Instant> Deleted => _deleted;
 
+    public Action? AfterDelete { get; set; }
+
     public Task SaveAsync(StoredImage image, CancellationToken cancellationToken)
     {
         _images[image.Id] = image;
@@ -38,6 +40,7 @@ internal sealed class InMemoryImageStore : IImageStore
             _deleted[id] = expiresAt;
         }
 
+        AfterDelete?.Invoke();
         return Task.CompletedTask;
     }
 

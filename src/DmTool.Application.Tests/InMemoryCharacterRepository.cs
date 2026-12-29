@@ -61,7 +61,7 @@ internal sealed class InMemoryCharacterRepository : ICharacterRepository
         Task.FromResult<IReadOnlyList<CharacterRuleSystem>>(
         [
             .. _characters.Select(character => new CharacterRuleSystem(
-                character.RuleSystemId, character.StateVersion.MajorLine, character.CampaignId)),
+                character.RuleSystemId, character.StateVersion.MajorLine, character.CampaignId, character.RefusedMigrations)),
         ]);
 
     public Task AddAsync(Character character, CancellationToken cancellationToken)

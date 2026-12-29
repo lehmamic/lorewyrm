@@ -1927,7 +1927,7 @@ type ReferencedEntry {
 
 type ReferencingContent {
   kind: ReferencingContentKind!
-  id: String!
+  targetId: String!
   name: String!
 }
 
@@ -2173,7 +2173,7 @@ type RulePlugin {
 }
 
 type RulePluginVersion {
-  id: String!
+  pluginId: String!
   ruleSystemName: String!
   version: String!
   installedAt: DateTime!

@@ -70,6 +70,11 @@ internal sealed class InMemoryMigrationRunRepository(IClock clock) : IMigrationR
         MigrationRunId runId, MigrationSubject subject, CancellationToken cancellationToken) =>
         Task.FromResult(_items.GetValueOrDefault((runId, subject)));
 
+    public IAsyncEnumerable<MigrationItem> ReadStateBackupsAsync(CancellationToken cancellationToken) =>
+        _items.Values
+            .Where(item => item is { Outcome: MigrationOutcome.Migrated } and ({ Character: not null } or { Statblock: not null }))
+            .ToAsyncEnumerable();
+
     public Task DeleteItemAsync(MigrationRunId runId, MigrationSubject subject, CancellationToken cancellationToken)
     {
         _items.Remove((runId, subject));

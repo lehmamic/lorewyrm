@@ -115,6 +115,8 @@ public sealed class CompendiumReferencesTests : IAsyncLifetime
         Assert.Equal([1, 1, 0, 0, 0], list.Entries.Select(row => row.References.Total));
         var reference = Assert.Single((await References(packId: Sample))!.References);
         Assert.Equal(["Ember Dart", "Frost Veil"], reference.Entries.Select(entry => entry.Name));
+        var entryOfPack = await References(Kept, Sample);
+        Assert.Equal((Kept, null), (entryOfPack!.EntryId, entryOfPack.PackId));
     }
 
     [Fact]

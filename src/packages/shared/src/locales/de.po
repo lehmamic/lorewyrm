@@ -1004,6 +1004,10 @@ msgstr "Alle NSCs"
 msgid "All of this is optional."
 msgstr "Alles ist freiwillig."
 
+#: src/packages/shared/src/sessions/new-session-on-day-dialog.tsx
+msgid "All players are told about the date at once."
+msgstr "Alle Spieler erfahren den Termin sofort."
+
 #: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
 msgid "All removed content"
 msgstr "Alle entfernten Inhalte"
@@ -1256,6 +1260,10 @@ msgstr "Zurück zur Verwaltung"
 msgid "Back to the books"
 msgstr "Zurück zu den Büchern"
 
+#: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+msgid "Back to the calendar"
+msgstr "Zurück zum Kalender"
+
 #: src/packages/shared/src/pages/articles/campaign-articles.tsx
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
@@ -1461,6 +1469,10 @@ msgstr "Berechnete Werte fehlen, bis der Charakter vollständig ist."
 msgid "Calculating the values"
 msgstr "Die Werte werden berechnet"
 
+#: src/packages/shared/src/sessions/sessions-view-switch.tsx
+msgid "Calendar"
+msgstr "Kalender"
+
 #: src/packages/shared/src/session-run/where-from.tsx
 msgid "Came from here"
 msgstr "Von hier gekommen"
@@ -1526,6 +1538,7 @@ msgstr "Kampagnen"
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 #: src/packages/shared/src/session-run/add-combatants-dialog.tsx
 #: src/packages/shared/src/session-run/fight-line-up.tsx
+#: src/packages/shared/src/sessions/new-session-on-day-dialog.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
@@ -1938,6 +1951,7 @@ msgstr "Klicke in einem Text auf einen verlinkten Namen, um ihn hier zu sehen."
 #: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
 #: src/packages/shared/src/npcs/new-npc-dialog.tsx
 #: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+#: src/packages/shared/src/sessions/new-session-on-day-dialog.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/side-tools/side-tool-header.tsx
@@ -2295,6 +2309,7 @@ msgstr "Termin"
 msgid "Date {0}"
 msgstr "Termin {0}"
 
+#: src/packages/shared/src/sessions/new-session-on-day-dialog.tsx
 #: src/packages/shared/src/sessions/session-date-form.tsx
 msgid "Date of the session"
 msgstr "Termin der Session"
@@ -3773,6 +3788,10 @@ msgstr "Links"
 msgid "Links in texts"
 msgstr "Links in Texten"
 
+#: src/packages/shared/src/sessions/sessions-view-switch.tsx
+msgid "List"
+msgstr "Liste"
+
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-run/live-notes.tsx
 #: src/packages/shared/src/session-run/session-runner.tsx
@@ -4317,12 +4336,17 @@ msgstr "Neue Szene"
 
 #: src/packages/shared/src/app-commands/commands/session-commands.tsx
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+#: src/packages/shared/src/sessions/new-session-on-day-dialog.tsx
 msgid "New session"
 msgstr "Neue Session"
 
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "New session logs"
 msgstr "Neue Session-Logs"
+
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
+msgid "New session on {date}"
+msgstr "Neue Session am {date}"
 
 #: src/packages/shared/src/app-commands/commands/statblock-commands.tsx
 #: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
@@ -4369,6 +4393,7 @@ msgid "Next free dates"
 msgstr "Nächste freie Termine"
 
 #: src/packages/shared/src/sessions/session-date-picker.tsx
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
 msgid "Next month"
 msgstr "Nächster Monat"
 
@@ -5622,6 +5647,10 @@ msgstr "Plane eine Session an einem freien Termin deines Rhythmus oder lass die 
 msgid "Plan campaigns, build worlds and run your sessions."
 msgstr "Kampagnen planen, Welten bauen und Sessions leiten."
 
+#: src/packages/shared/src/sessions/new-session-on-day-dialog.tsx
+msgid "Plan session"
+msgstr "Session planen"
+
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Plan the first session"
 msgstr "Erste Session planen"
@@ -5742,6 +5771,7 @@ msgid "Preview"
 msgstr "Vorschau"
 
 #: src/packages/shared/src/sessions/session-date-picker.tsx
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
 msgid "Previous month"
 msgstr "Voriger Monat"
 
@@ -6892,6 +6922,10 @@ msgstr "Sessions"
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Sessions and date polls from your campaign rhythm will show up here."
 msgstr "Sessions und Terminumfragen aus dem Rhythmus deiner Kampagnen erscheinen hier."
+
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
+msgid "Sessions in {monthName}"
+msgstr "Sessions im {monthName}"
 
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Set"
@@ -8167,6 +8201,10 @@ msgstr "Titel der Begegnung"
 msgid "To swap, remove one first."
 msgstr "Zum Tauschen zuerst eine abwählen."
 
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
+msgid "Today"
+msgstr "Heute"
+
 #. placeholder {0}: campaignName(campaign.name)
 #: src/packages/shared/src/characters/use-character-actions.tsx
 msgid "Took {name} out of {0}"
@@ -8431,6 +8469,10 @@ msgstr "Versionen der Regelsysteme"
 msgid "Vertical position"
 msgstr "Vertikale Position"
 
+#: src/packages/shared/src/sessions/sessions-view-switch.tsx
+msgid "View"
+msgstr "Ansicht"
+
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "View the change"
 msgstr "Wechsel ansehen"
@@ -8642,6 +8684,7 @@ msgid "Withdrew the request for {name}"
 msgstr "Anfrage zu {name} zurückgezogen"
 
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
 msgid "Without a date"
 msgstr "Ohne Termin"
 

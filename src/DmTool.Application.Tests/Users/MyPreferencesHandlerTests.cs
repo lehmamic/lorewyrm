@@ -3,6 +3,7 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Users;
 using DmTool.Application.Users.Commands.UpdateMyPreferences;
 using DmTool.Application.Users.Queries.GetMyPreferences;
+using DmTool.Domain.Notifications;
 using DmTool.Domain.Users;
 using DmTool.Testing;
 using NodaTime;
@@ -24,14 +25,14 @@ public sealed class MyPreferencesHandlerTests
 
     [Fact]
     public async Task ReturnsNothingAsLongAsNothingIsStored() =>
-        Assert.Equal(new UserPreferencesResponse(null, null, null, null, null), await QueryAsync());
+        Assert.Equivalent(new UserPreferencesResponse(null, null, null, null, null, []), await QueryAsync(), strict: true);
 
     [Fact]
     public async Task ReturnsTheStoredPreferencesOfTheCaller()
     {
         Store(UserTheme.Light, "de");
 
-        Assert.Equal(new UserPreferencesResponse(UserTheme.Light, "de", null, null, null), await QueryAsync());
+        Assert.Equivalent(new UserPreferencesResponse(UserTheme.Light, "de", null, null, null, []), await QueryAsync(), strict: true);
     }
 
     [Fact]
@@ -39,7 +40,7 @@ public sealed class MyPreferencesHandlerTests
     {
         var response = await UpdateAsync(UserTheme.System, "en");
 
-        Assert.Equal(new UserPreferencesResponse(UserTheme.System, "en", null, null, null), response);
+        Assert.Equivalent(new UserPreferencesResponse(UserTheme.System, "en", null, null, null, []), response, strict: true);
         await _repository.Received(1).SaveAsync(
             Arg.Is<UserPreferences>(saved => saved.Id == _userId && saved.Locale == "en" && saved.UpdatedAt == Now),
             Arg.Any<CancellationToken>());
@@ -50,9 +51,9 @@ public sealed class MyPreferencesHandlerTests
     {
         Store(UserTheme.Light, "de");
 
-        Assert.Equal(
-            new UserPreferencesResponse(UserTheme.Dark, "de", null, null, null),
-            await UpdateAsync(UserTheme.Dark, null));
+        Assert.Equivalent(
+            new UserPreferencesResponse(UserTheme.Dark, "de", null, null, null, []),
+            await UpdateAsync(UserTheme.Dark, null), strict: true);
     }
 
     [Fact]
@@ -60,7 +61,7 @@ public sealed class MyPreferencesHandlerTests
     {
         Store(UserTheme.Light, "de");
 
-        Assert.Equal(new UserPreferencesResponse(UserTheme.Light, "de", true, null, null), await UpdateAsync(null, null, true));
+        Assert.Equivalent(new UserPreferencesResponse(UserTheme.Light, "de", true, null, null, []), await UpdateAsync(null, null, true), strict: true);
         await _repository.Received(1).SaveAsync(
             Arg.Is<UserPreferences>(saved => saved.StudioHintDismissed == true), Arg.Any<CancellationToken>());
     }
@@ -70,9 +71,9 @@ public sealed class MyPreferencesHandlerTests
     {
         Store(UserTheme.Light, "de");
 
-        Assert.Equal(
-            new UserPreferencesResponse(UserTheme.Light, "de", null, MeasurementSystem.Imperial, null),
-            await UpdateAsync(null, null, measurementSystem: MeasurementSystem.Imperial));
+        Assert.Equivalent(
+            new UserPreferencesResponse(UserTheme.Light, "de", null, MeasurementSystem.Imperial, null, []),
+            await UpdateAsync(null, null, measurementSystem: MeasurementSystem.Imperial), strict: true);
         await _repository.Received(1).SaveAsync(
             Arg.Is<UserPreferences>(saved => saved.MeasurementSystem == MeasurementSystem.Imperial),
             Arg.Any<CancellationToken>());
@@ -83,12 +84,26 @@ public sealed class MyPreferencesHandlerTests
     {
         Store(UserTheme.Light, "de");
 
-        Assert.Equal(
-            new UserPreferencesResponse(UserTheme.Light, "de", null, null, PaperFormat.Letter),
-            await UpdateAsync(null, null, paperFormat: PaperFormat.Letter));
+        Assert.Equivalent(
+            new UserPreferencesResponse(UserTheme.Light, "de", null, null, PaperFormat.Letter, []),
+            await UpdateAsync(null, null, paperFormat: PaperFormat.Letter), strict: true);
         await _repository.Received(1).SaveAsync(
             Arg.Is<UserPreferences>(saved => saved.PaperFormat == PaperFormat.Letter),
             Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ReplacesTheMutedMailsAndKeepsThemWithoutAList()
+    {
+        var stored = new UserPreferences(_userId, UserTheme.Light, "de", null, null, null, Now, [NotificationKind.PollOpened]);
+        _repository.FindAsync(_userId, Arg.Any<CancellationToken>()).Returns(stored);
+
+        Assert.Equal([NotificationKind.PollOpened], (await UpdateAsync(UserTheme.Dark, null)).MutedMails);
+        Assert.Equal(
+            [NotificationKind.SessionMoved],
+            (await UpdateAsync(null, null, mutedMails: [NotificationKind.SessionMoved])).MutedMails);
+        Assert.Empty((await UpdateAsync(null, null, mutedMails: [])).MutedMails);
+        await _repository.Received(3).SaveAsync(stored, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -110,8 +125,8 @@ public sealed class MyPreferencesHandlerTests
 
     private ValueTask<UserPreferencesResponse> UpdateAsync(
         UserTheme? theme, string? locale, bool? studioHintDismissed = null, MeasurementSystem? measurementSystem = null,
-        PaperFormat? paperFormat = null) =>
+        PaperFormat? paperFormat = null, IReadOnlyList<NotificationKind>? mutedMails = null) =>
         new UpdateMyPreferencesCommandHandler(_currentUser, _repository, new MutableClock(Now))
-            .Handle(new UpdateMyPreferencesCommand(theme, locale, studioHintDismissed, measurementSystem, paperFormat),
+            .Handle(new UpdateMyPreferencesCommand(theme, locale, studioHintDismissed, measurementSystem, paperFormat, mutedMails),
                 Token);
 }

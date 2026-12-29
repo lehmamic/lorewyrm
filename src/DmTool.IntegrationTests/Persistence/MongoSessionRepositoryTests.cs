@@ -340,14 +340,14 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
         var newest = Notification.Create(mira, NotificationKind.DateFixed, session, host, Friday, Now.Plus(Duration.FromHours(1)));
         await repository.AddAsync([opened, newest, Notification.Create(tom, NotificationKind.PollOpened, session, host, null, Now)], Token);
 
-        await repository.MarkReadAsync(mira, [newest.Id], Now, Token);
+        await repository.MarkReadAsync(mira, [newest.Id], null, Now, Token);
         var mine = await repository.ListNewestAsync(mira, 40, Token);
         Assert.Equal([newest.Id, opened.Id], mine.Select(notification => notification.Id));
         Assert.Equal([true, false], mine.Select(notification => notification.ReadAt is not null));
         Assert.Equal(Friday, mine[0].Date);
         Assert.Single(await repository.ListNewestAsync(mira, 1, Token));
 
-        await repository.MarkReadAsync(mira, null, Now, Token);
+        await repository.MarkReadAsync(mira, null, null, Now, Token);
         Assert.All(await repository.ListNewestAsync(mira, 40, Token), notification => Assert.NotNull(notification.ReadAt));
         Assert.Null(Assert.Single(await repository.ListNewestAsync(tom, 40, Token)).ReadAt);
     }

@@ -8,7 +8,7 @@ public sealed record NotificationResponse(
     Guid Id,
     NotificationKind Kind,
     SessionReferenceResponse Campaign,
-    SessionReferenceResponse Session,
+    NotificationSessionResponse Session,
     string? ActorName,
     LocalDateTime? Date,
     Instant CreatedAt,

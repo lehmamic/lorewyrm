@@ -4,6 +4,7 @@ using DmTool.Application.Abstractions.Mail;
 using DmTool.Application.Abstractions.Packages;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.Sessions;
 using DmTool.Domain.RulePlugins;
 using DmTool.Infrastructure.Compendium;
 using DmTool.Infrastructure.DataProtection;
@@ -33,6 +34,7 @@ using DmTool.Infrastructure.RuleEngine;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using NodaTime;
 
 namespace DmTool.Infrastructure;
 
@@ -106,6 +108,9 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<MongoMailOutbox>();
         builder.Services.AddSingleton<IMailOutbox>(services => services.GetRequiredService<MongoMailOutbox>());
         builder.Services.AddSingleton<ICollectionIndexes, OutgoingMailIndexes>();
+        builder.Services.AddScoped<ISessionMailQueue, MongoSessionMailQueue>();
+        builder.Services.AddSingleton<ICollectionIndexes, SessionMailIndexes>();
+        builder.Services.AddSingleton(SessionMails(builder.Configuration));
         builder.Services.AddScoped<IImageStore, GridFsImageStore>();
         builder.Services.AddScoped<IUsedImages, MongoUsedImages>();
         builder.Services.AddSingleton<ICollectionIndexes, ImageIndexes>();
@@ -152,6 +157,12 @@ public static class InfrastructureServiceCollectionExtensions
         }
     }
 
+    private static SessionMailOptions SessionMails(IConfiguration configuration) =>
+        new(configuration.GetSection(SessionMailOptions.Section)
+            .GetValue<TimeSpan?>(nameof(SessionMailOptions.QuietPeriod)) is { } quietPeriod
+            ? Duration.FromTimeSpan(quietPeriod)
+            : SessionMailOptions.DefaultQuietPeriod);
+
     private static void AddMailDispatch(IHostApplicationBuilder builder)
     {
         if (builder.Configuration.GetConnectionString(MailConnectionName) is not { Length: > 0 } connection)
@@ -163,5 +174,6 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton(MailConnection.Parse(connection));
         builder.Services.AddSingleton<IMailTransport, SmtpMailTransport>();
         builder.Services.AddHostedService<MailDispatcher>();
+        builder.Services.AddHostedService<SessionMailDispatcher>();
     }
 }

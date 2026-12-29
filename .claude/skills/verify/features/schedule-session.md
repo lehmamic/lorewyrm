@@ -146,8 +146,9 @@ url "view=list"
 
 - `New session` opens the form with the next free date. `Create` with a date tells the players at once. Use `Without a date`
   for a poll. When there is no free date, the form has none and `Without a date` is not there.
-- There are no mails about sessions, only the bell. It looks for news on load, when it is opened, when the tab becomes visible and,
-  while it is visible, every 60 seconds.
+- Everybody else also gets a mail about a new, moved or cancelled session, a fixed date and a new poll, but not about a proposal.
+  Several changes give one mail, 5 seconds after the last one here and 5 minutes in production.
+- The bell looks for news on load, when it is opened, when the tab becomes visible and, while it is visible, every 60 seconds.
 - A game master cannot vote, and who acts gets no notification.
 - A proposal counts as a vote for it. Two dates share `Most votes` here, hence `first`.
 - Dates depend on today. Never check for a date.

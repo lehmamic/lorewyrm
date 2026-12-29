@@ -6,9 +6,9 @@ import { ThemeProvider, Toaster } from '@lorewyrm/design-system';
 import { AppCommandsProvider, isLocale, LocaleProvider, PlatformProvider } from '@lorewyrm/shared/character-sheet';
 import type { CreatePluginHost } from '@lorewyrm/shared/rule-engine';
 
-import { loadPreviewMessages } from './load-preview-messages';
 import { createMemoryPlatform } from './memory-platform';
 import { previewSchema } from './preview-address';
+import { previewCatalogs } from './preview-catalogs';
 import { PreviewScreen } from './preview-screen';
 
 function PreviewToaster() {
@@ -30,7 +30,7 @@ export function PreviewApp({ createPluginHost }: { createPluginHost: CreatePlugi
   return (
     <PlatformProvider platform={platform}>
       <ThemeProvider>
-        <LocaleProvider initial={initialLocale} loadMessages={loadPreviewMessages}>
+        <LocaleProvider initial={initialLocale} appCatalogs={previewCatalogs}>
           <AppCommandsProvider>
             <RouterProvider router={router} />
           </AppCommandsProvider>

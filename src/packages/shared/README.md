@@ -13,7 +13,7 @@ shell and the settings. The apps (`src/web`, `src/studio/src/renderer`) render `
   platform={platform}
   settingsExtensions={[agentSettingsExtension]}
   imageGenerator={StudioImageGenerator}
-  loadMessages={loadStudioMessages}
+  appCatalogs={studioCatalogs}
 />
 ```
 
@@ -166,7 +166,7 @@ the component by `npm run relay` (root `relay.config.json`, project `shared`; `w
 
 All visible texts go through Lingui macros. English is the source, German lives in `src/locales/de.po`
 (`npm run lingui:extract` updates it). The Studio has its own catalog for its texts and passes it as
-`loadMessages`. The language is saved for the account and on the device. Without a choice it follows the browser.
+`appCatalogs`. Both languages are part of the app, so a switch needs no connection and cannot fail. The language is saved for the account and on the device. Without a choice it follows the browser.
 
 ## Commands
 

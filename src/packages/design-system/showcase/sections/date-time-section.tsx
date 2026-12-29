@@ -1,10 +1,13 @@
 import { type LocalDate, type LocalDateTime, LocalTime } from '@js-joda/core';
+import { CalendarCheck, Vote } from 'lucide-react';
 import { useState } from 'react';
 
+import { Tone } from '../../src/components/core/tone';
 import { Calendar } from '../../src/components/date-time/calendar';
 import { DatePicker } from '../../src/components/date-time/date-picker';
 import { DateTimePicker } from '../../src/components/date-time/date-time-picker';
 import { today as currentDate } from '../../src/components/date-time/date-utils';
+import { MonthCalendar, MonthCalendarEntry } from '../../src/components/date-time/month-calendar';
 import { TimePicker } from '../../src/components/date-time/time-picker';
 import { Example, ExampleTitle, Grid, Row, Section, SectionTitle } from '../showcase.styled';
 
@@ -18,6 +21,7 @@ const presets = [
 
 export function DateTimeSection() {
   const today = currentDate();
+  const [month, setMonth] = useState(today);
   const [calendarValue, setCalendarValue] = useState<LocalDate>(today);
   const [dateEn, setDateEn] = useState<LocalDate | null>(null);
   const [dateDe, setDateDe] = useState<LocalDate | null>(today.plusDays(3));
@@ -56,6 +60,35 @@ export function DateTimeSection() {
           />
         </Example>
       </Grid>
+
+      <Example>
+        <ExampleTitle>Month Calendar</ExampleTitle>
+        <MonthCalendar
+          month={month}
+          onMonthChange={setMonth}
+          previousMonthLabel="Previous Month"
+          nextMonthLabel="Next Month"
+          todayLabel="Today"
+          locale="en-US"
+          renderDay={(date) =>
+            date.equals(today) || date.equals(today.plusDays(3)) ? (
+              <MonthCalendarEntry
+                tone={date.equals(today) ? Tone.Success : Tone.Warning}
+                icon={date.equals(today) ? <CalendarCheck aria-hidden /> : <Vote aria-hidden />}
+                time="07:00 PM"
+                isTentative={!date.equals(today)}
+              >
+                A night with a very long title
+              </MonthCalendarEntry>
+            ) : null
+          }
+          dayAction={{
+            label: (date) => `New on ${date.toString()}`,
+            isAvailable: (date) => date.isAfter(today) && !date.equals(today.plusDays(3)),
+            onSelect: () => {},
+          }}
+        />
+      </Example>
 
       <Example>
         <ExampleTitle>Date Picker</ExampleTitle>

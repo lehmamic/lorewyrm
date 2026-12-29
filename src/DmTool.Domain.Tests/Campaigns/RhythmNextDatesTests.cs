@@ -148,6 +148,18 @@ public sealed class RhythmNextDatesTests
             Monthly(Slot(IsoDayOfWeek.Friday, Evening, MonthWeek.First, MonthWeek.Second, MonthWeek.Third))
                 .NextDates(new LocalDateTime(2026, 12, 1, 9, 0), 1, new HashSet<LocalDate> { new(2026, 12, 6) }));
 
+    [Theory]
+    [InlineData(MonthWeek.First, MonthWeek.Second, 8, 1)]
+    [InlineData(MonthWeek.First, MonthWeek.Third, 15, 1)]
+    [InlineData(MonthWeek.Second, MonthWeek.Fourth, 22, 8)]
+    [InlineData(MonthWeek.Second, MonthWeek.Last, 29, 8)]
+    [InlineData(MonthWeek.Third, MonthWeek.Fourth, 22, 15)]
+    public void ASessionLeavesTheOtherDateOfTheMonthFree(MonthWeek first, MonthWeek second, int takenDay, int freeDay) =>
+        Assert.Equal(
+            [At(2027, 1, freeDay)],
+            Monthly(Slot(IsoDayOfWeek.Friday, Evening, first, second)).NextDates(
+                new LocalDateTime(2027, 1, 1, 0, 0), 1, new HashSet<LocalDate> { new(2027, 1, takenDay) }));
+
     [Fact]
     public void AGameInTheLastWeekOfTheCalendarTakesIt() =>
         Assert.Empty(Weekly(Slot(IsoDayOfWeek.Friday, Evening)).NextDates(

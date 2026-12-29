@@ -8,6 +8,13 @@ public sealed class Rhythm
 
     private const int DaysPerWeek = 7;
 
+    private static readonly IReadOnlyList<MonthWeek[]> EveryTwoWeeks =
+    [
+        [MonthWeek.First, MonthWeek.Third],
+        [MonthWeek.Second, MonthWeek.Fourth],
+        [MonthWeek.Second, MonthWeek.Last],
+    ];
+
     private Rhythm(RhythmKind kind, IReadOnlyList<RhythmSlot> slots)
     {
         Kind = kind;
@@ -99,16 +106,21 @@ public sealed class Rhythm
         return dates;
     }
 
-    private DateInterval PeriodOf(LocalDate date) =>
-        (Kind, Slots.SelectMany(slot => slot.Weeks).Distinct().Count()) switch
+    private DateInterval PeriodOf(LocalDate date)
+    {
+        var weeks = Slots.SelectMany(slot => slot.Weeks).Distinct().Order().ToList();
+
+        return weeks.Count switch
         {
-            (RhythmKind.Monthly, 1) => new DateInterval(
+            1 => new DateInterval(
                 new LocalDate(date.Year, date.Month, 1),
                 new LocalDate(date.Year, date.Month, date.Calendar.GetDaysInMonth(date.Year, date.Month))),
-            (RhythmKind.Monthly, 2) => new DateInterval(Shift(date, -DaysPerWeek), Shift(date, DaysPerWeek - 1)),
+            2 when EveryTwoWeeks.Any(pair => pair.SequenceEqual(weeks)) =>
+                new DateInterval(Shift(date, -DaysPerWeek), Shift(date, DaysPerWeek - 1)),
             _ => new DateInterval(
                 Shift(date, IsoDayOfWeek.Monday - date.DayOfWeek), Shift(date, IsoDayOfWeek.Sunday - date.DayOfWeek)),
         };
+    }
 
     private static LocalDate Shift(LocalDate date, int days)
     {

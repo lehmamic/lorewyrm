@@ -242,11 +242,6 @@ internal static class ChoiceSelector
     {
         EnsureOnly(key, change, "spend");
         var spend = change.Spend ?? new Dictionary<string, int>();
-        if (spend.Count == 0)
-        {
-            return new ChoiceSelection(null, $"{label}: cleared");
-        }
-
         var items = choice.GetProperty("items").EnumerateArray().Select(BudgetItem.Read).ToList();
         EnsureKnown(key, spend.Keys, [.. items.Select(item => item.Target)]);
         var budget = choice.GetProperty("budget").GetInt32();
@@ -264,18 +259,28 @@ internal static class ChoiceSelector
         var values = new Dictionary<string, int?>(StringComparer.Ordinal);
         foreach (var item in items)
         {
-            var start = item.Base(current.GetValueOrDefault(item.Target, item.Min), before.GetValueOrDefault(item.Target));
+            var held = current.GetValueOrDefault(item.Target, item.Min);
+            var had = before.GetValueOrDefault(item.Target);
             var points = spend.GetValueOrDefault(item.Target);
+            if (had == 0 && points == 0)
+            {
+                values[item.Target] = Math.Max(item.Min, held);
+                continue;
+            }
+
+            var start = item.Base(held, had);
             values[item.Target] = item.Reached(start, points)
                 ?? throw new InvalidInputException(
                     $"{points} points on '{item.Target}' reach no value. From {start} the values cost: "
                     + $"{string.Join(", ", Enumerable.Range(start, item.Highest - start + 1).Select(value => $"{value} for {item.Points(start, value)}"))}.");
         }
 
-        return new ChoiceSelection(
-            new JsonObject { ["spend"] = Object(spent) },
-            $"{label}: {Listed(spent.Keys.Select(target => $"{context.ValueLabel(target)} {values[target]}"))}",
-            Values: values);
+        return spent.Count == 0
+            ? new ChoiceSelection(null, $"{label}: cleared", Values: values)
+            : new ChoiceSelection(
+                new JsonObject { ["spend"] = Object(spent) },
+                $"{label}: {Listed(spent.Keys.Select(target => $"{context.ValueLabel(target)} {values[target]}"))}",
+                Values: values);
     }
 
     private static async Task EnsureTakeableAsync(

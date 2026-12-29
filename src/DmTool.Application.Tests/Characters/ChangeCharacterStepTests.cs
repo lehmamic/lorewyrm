@@ -234,6 +234,18 @@ public sealed class ChangeCharacterStepTests
     }
 
     [Fact]
+    public async Task ABudgetKeepsTheValuesOfTargetsThatItDoesNotTouch()
+    {
+        var character = _fixture.Start(State(values: """{"might":8,"wit":17}"""), stepId: "gifts");
+
+        await _fixture.ChooseAsync(character, "gifts", new StepChoiceChange(Points, Spend: Numbers("might=1")));
+
+        Assert.Equal("""{"might":9,"wit":17}""", DraftOf(character)["values"]!.ToJsonString());
+        await _fixture.ChooseAsync(character, "gifts", new StepChoiceChange(Points));
+        Assert.Equal("""{"might":8,"wit":17}""", DraftOf(character)["values"]!.ToJsonString());
+    }
+
+    [Fact]
     public async Task SetsTheValuesAndTextsOfTheirStepsOnly()
     {
         var character = _fixture.Start();

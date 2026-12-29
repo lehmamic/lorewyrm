@@ -3,14 +3,12 @@ using DmTool.Application.Exceptions;
 
 namespace DmTool.Application.Characters.Workflows;
 
-// The steps of the open workflow and one of them in detail, like the workflow screen of the app
 internal static class WorkflowStepReader
 {
     private const string NameKind = "name";
     private const string NameLabel = "Name";
     private const string NameProblem = "Give the character a name.";
 
-    // Hidden are the steps whose condition is not met and the empty ones that hide, but never the current one
     public static async Task<IReadOnlyList<WorkflowStepSummaryResponse>> ListAsync(
         CharacterWorkflowContext context, string currentStepId, string? name)
     {
@@ -100,7 +98,6 @@ internal static class WorkflowStepReader
     public static bool HasEntryList(PluginWorkflowStep step) =>
         step.Kind is PluginWorkflowStep.SelectEntryKind or PluginWorkflowStep.EquipmentKind;
 
-    // The list of a step that selects entries or equipment
     public static async Task<IReadOnlyList<OptionCandidate>> EntriesAsync(
         CharacterWorkflowContext context, PluginWorkflowStep step, JsonElement options)
     {
@@ -136,7 +133,6 @@ internal static class WorkflowStepReader
         return candidates;
     }
 
-    // Twin of ownedIdsOfStep of the app
     public static async Task<IReadOnlyList<string>> OwnedOfStepAsync(CharacterWorkflowContext context, PluginWorkflowStep step)
     {
         var filter = step.Entries is { } declared ? PluginEntryFilter.Parse(declared) : null;

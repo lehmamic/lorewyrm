@@ -57,20 +57,16 @@ public sealed class ChangeCharacterStepCommandHandler(
             changed.Add($"Name: {name}");
         }
 
-        var fallen = await FallenChoices.OfAsync(context);
         var step = context.Workflow.Steps.FirstOrDefault(candidate => candidate.Id == command.StepId);
-        IReadOnlyList<StepIssue> problems;
-        if (step is null)
+        var (problems, fallen) = await FallenChoices.DuringAsync(context, async () =>
         {
-            if (ChangesMoreThanTheName(changes))
+            if (step is null)
             {
-                throw new InvalidInputException($"The step '{command.StepId}' only takes the name.");
+                return ChangesMoreThanTheName(changes)
+                    ? throw new InvalidInputException($"The step '{command.StepId}' only takes the name.")
+                    : WorkflowStepReader.ProblemsOfName(name);
             }
 
-            problems = WorkflowStepReader.ProblemsOfName(name);
-        }
-        else
-        {
             if (!step.AppliesTo(context.State()))
             {
                 throw new InvalidInputException($"The step '{step.Id}' does not apply to this character.");
@@ -78,11 +74,10 @@ public sealed class ChangeCharacterStepCommandHandler(
 
             changed.AddRange(await new StepChangeApplier(context, step).ApplyAsync(changes));
             var (issues, _) = await context.Check.IssuesAsync(step, context.Ruled(), context.State(), cancellationToken);
-            problems = [.. issues.Distinct()];
-        }
+            return [.. issues.Distinct()];
+        });
 
         // Nothing that can fail may follow the save, else a saved change is answered with an error
-        var responses = await fallen.ResponsesAsync(context);
         var steps = await WorkflowStepReader.ListAsync(context, command.StepId, name);
         await new CharacterDraftSaver(characters, options, replacements, clock).SaveAsync(
             character,
@@ -97,7 +92,7 @@ public sealed class ChangeCharacterStepCommandHandler(
             character.Id.Value,
             command.StepId,
             changed,
-            responses,
+            fallen,
             problems,
             [.. steps.Where(open => open.Problems > 0).Select(open => open.Id)]);
     }

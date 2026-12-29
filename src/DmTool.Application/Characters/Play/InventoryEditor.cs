@@ -21,13 +21,8 @@ internal sealed class InventoryEditor
         _stored = stored;
         _derived = calculated;
         _order = order;
-        // What only deriveStats says is never stored
         _start = (stored ?? calculated)?.DeepClone().AsObject() ?? [];
-        foreach (var (_, item) in _start)
-        {
-            item!.AsObject().Remove("slot");
-            item.AsObject().Remove("stateLocks");
-        }
+        RemoveDerivedFields(_start);
 
         Inventory = _start.DeepClone().AsObject();
     }
@@ -78,8 +73,7 @@ internal sealed class InventoryEditor
 
     public void Remove(string id) => Inventory.Remove(Require(id).Id);
 
-    // Takes off what is in the same slot
-    public void Equip(string id, bool isEquipped)
+    public void EquipReplacingSameSlot(string id, bool isEquipped)
     {
         var items = Items;
         var row = Require(id);
@@ -142,7 +136,6 @@ internal sealed class InventoryEditor
         Write(group, items.Select(item => item.Id).ToHashSet(StringComparer.Ordinal));
     }
 
-    // The patch of the play values, empty when nothing changed
     public JsonObject Patch()
     {
         if (JsonNode.DeepEquals(_start, Inventory))
@@ -155,6 +148,15 @@ internal sealed class InventoryEditor
         {
             [CharacterPlay.Inventory] = _stored is null ? Inventory.DeepClone() : Difference(_start, Inventory),
         };
+    }
+
+    private static void RemoveDerivedFields(JsonObject inventory)
+    {
+        foreach (var (_, item) in inventory)
+        {
+            item!.AsObject().Remove("slot");
+            item.AsObject().Remove("stateLocks");
+        }
     }
 
     private static void EnsureNothingToSwitch(string id, string state, bool isOn)
@@ -221,7 +223,6 @@ internal sealed class InventoryEditor
         return $"{prefix}-{number}";
     }
 
-    // What can be equipped or offers a state counts copy by copy
     private static Dictionary<string, InventoryGroup> GroupsOf(IReadOnlyList<InventoryEntry> items)
     {
         var byCopy = items.Where(item => item.IsEquipped is not null || item.OfferedStates.Count > 0)
@@ -285,7 +286,6 @@ internal sealed class InventoryEditor
         }
     }
 
-    // Twin of storedForm and changesOf of the app: one stored item from each marked copy to the next
     private void Write(InventoryGroup group, HashSet<string> taken)
     {
         var starts = group.Total == 0 ? [] : group.Marked.Keys.Append(0).Distinct().Order().ToList();

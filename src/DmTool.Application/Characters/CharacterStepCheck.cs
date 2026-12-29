@@ -67,7 +67,6 @@ internal sealed class CharacterStepCheck
         }
     }
 
-    // What validateStep and the shop refuse in one step, and whether purchases were judged there
     public async Task<(IReadOnlyList<StepIssue> Issues, bool Sells)> IssuesAsync(
         PluginWorkflowStep step, string ruled, JsonElement state, CancellationToken cancellationToken)
     {
@@ -103,14 +102,12 @@ internal sealed class CharacterStepCheck
     public Task<JsonElement> OptionsAsync(PluginWorkflowStep step, string ruled, CancellationToken cancellationToken) =>
         InvokeAsync(PluginOperation.Options, step, ruled, RulePluginSchemas.StepOptions, cancellationToken);
 
-    // Like choicesOfOfferedStep of the app
     public async Task<IReadOnlyList<(string Key, JsonElement Choice)>> ChoicesOfAsync(
         PluginWorkflowStep step, JsonElement options, JsonElement state, CancellationToken cancellationToken) =>
         options.TryGetProperty("choices", out _) || step.Choices is not null || step.Kind == PluginWorkflowStep.ChoicesKind
             ? await ChoicesOfAnyStepAsync(step, options, state, cancellationToken)
             : [];
 
-    // Like choicesOfStep of the app, which also decides whether a step is empty
     public async Task<IReadOnlyList<(string Key, JsonElement Choice)>> ChoicesOfAnyStepAsync(
         PluginWorkflowStep step, JsonElement options, JsonElement state, CancellationToken cancellationToken)
     {

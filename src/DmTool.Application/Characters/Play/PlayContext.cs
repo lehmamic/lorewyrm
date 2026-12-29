@@ -5,7 +5,6 @@ using DmTool.Domain.Compendium;
 
 namespace DmTool.Application.Characters.Play;
 
-// The character as one change or read of its play values finds it
 internal sealed record PlayContext(
     Character Character,
     Campaign? Campaign,

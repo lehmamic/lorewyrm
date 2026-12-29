@@ -2,7 +2,6 @@ using System.Text.Json;
 
 namespace DmTool.Application.Characters.Workflows;
 
-// Twin of fixed-owned.ts of the app: what entries and additions already give of a list
 internal static class FixedOwned
 {
     public static async Task<IReadOnlyList<OwnedOption>> OfAsync(CharacterWorkflowContext context, JsonElement choice)

@@ -12,7 +12,7 @@ public sealed class ChangeCharacterStepShopTests
 
     private readonly CharacterWorkflowFixture _fixture = new();
 
-    public ChangeCharacterStepShopTests() => _fixture.Options["gear"] = Shop;
+    public ChangeCharacterStepShopTests() => _fixture.OptionsByStep["gear"] = Shop;
 
     [Fact]
     public async Task BuysByThePieceAndInBundlesAndReturnsIt()

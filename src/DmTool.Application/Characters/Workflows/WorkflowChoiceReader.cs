@@ -2,7 +2,6 @@ using System.Text.Json;
 
 namespace DmTool.Application.Characters.Workflows;
 
-// One choice of a step with what was chosen and what can be chosen, like the choice fields of the app
 internal static class WorkflowChoiceReader
 {
     public static async Task<WorkflowChoiceResponse> ReadAsync(
@@ -38,7 +37,6 @@ internal static class WorkflowChoiceReader
         return isOptional ? filled with { Missing = 0 } : filled;
     }
 
-    // The fields of a change that fill this choice
     public static IReadOnlyList<string> TakesOf(JsonElement choice) =>
         PluginTexts.String(choice, "type") switch
         {

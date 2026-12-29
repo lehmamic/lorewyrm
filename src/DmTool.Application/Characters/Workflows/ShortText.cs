@@ -3,7 +3,6 @@ using System.Text.RegularExpressions;
 
 namespace DmTool.Application.Characters.Workflows;
 
-// Twin of shortTextOf of the app: the summary, else the start of the description as plain text
 internal static partial class ShortText
 {
     private const int MaximumLength = 240;

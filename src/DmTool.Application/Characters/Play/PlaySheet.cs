@@ -4,7 +4,6 @@ using DmTool.Domain.Compendium;
 
 namespace DmTool.Application.Characters.Play;
 
-// What the sheet of the plugin lets a player see and change while playing
 internal sealed class PlaySheet
 {
     private const string ValuesBind = "values.";
@@ -34,7 +33,6 @@ internal sealed class PlaySheet
         return new PlaySheet(document.RootElement.Clone(), replacements, locale);
     }
 
-    // What the inventory offers to add, null without an inventory or a filter
     public JsonElement? ItemFilter => PluginTexts.Field(FieldOf("inventory"), "from");
 
     public bool HasConditions => FieldOf("conditions") is not null;
@@ -51,7 +49,6 @@ internal sealed class PlaySheet
         _fields.Select(found => PluginTexts.Field(found.Field, "itemState"))
             .FirstOrDefault(state => PluginTexts.String(state, "id") == id);
 
-    // Twin of the widgets that write play.values: fields edited in play, toggles, experience and temporary hit points
     public IReadOnlyList<PlayValueKind> Changeable()
     {
         var found = new Dictionary<string, PlayValueKind>(StringComparer.Ordinal);
@@ -80,7 +77,6 @@ internal sealed class PlaySheet
         return [.. found.Values];
     }
 
-    // The values the sheet shows as numbers
     public IReadOnlyList<(string Key, string Label)> Headlines() =>
     [
         .. _fields

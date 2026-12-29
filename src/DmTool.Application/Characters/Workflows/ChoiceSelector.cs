@@ -4,7 +4,6 @@ using DmTool.Application.Exceptions;
 
 namespace DmTool.Application.Characters.Workflows;
 
-// Judges a change of one choice by the choice of the plugin and turns it into its selection
 internal static class ChoiceSelector
 {
     public static Task<ChoiceSelection> SelectAsync(

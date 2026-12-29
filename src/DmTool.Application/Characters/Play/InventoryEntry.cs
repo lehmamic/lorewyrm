@@ -2,7 +2,6 @@ using System.Text.Json.Nodes;
 
 namespace DmTool.Application.Characters.Play;
 
-// A stored item with what the rules say about it, twin of ShownItem of the app
 internal sealed record InventoryEntry(string Id, JsonObject Item, JsonObject? Known, bool? IsEquipped)
 {
     public int Index { get; init; }
@@ -19,7 +18,6 @@ internal sealed record InventoryEntry(string Id, JsonObject Item, JsonObject? Kn
 
     public IReadOnlyList<string> OfferedStates => [.. (Known?["states"] as JsonObject ?? []).Select(state => state.Key)];
 
-    // Twin of groupKeyOf of the app
     public string GroupKey =>
         new JsonArray(Entry is null ? "name" : "entry", Entry ?? Name, Note ?? string.Empty).ToJsonString();
 

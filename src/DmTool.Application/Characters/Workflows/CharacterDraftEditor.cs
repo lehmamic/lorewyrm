@@ -192,7 +192,6 @@ internal sealed class CharacterDraftEditor(
         RememberFallen(before, takenBack);
     }
 
-    // What belonged to an entry that is gone goes with it, also the choices of entries it granted
     private async Task RemoveGoneAsync(JsonObject before)
     {
         var left = (await TraceAsync(Character)).Select(entry => entry.Id).ToHashSet(StringComparer.Ordinal);
@@ -273,7 +272,6 @@ internal sealed class CharacterDraftEditor(
             target => startValues.TryGetValue(target, out var value) ? value : (int?)null,
             StringComparer.Ordinal);
 
-    // The values that a roll or a budget wrote, they go back with the selection
     private static IEnumerable<string> WrittenTargets(JsonNode? selection) =>
     [
         .. selection?["rolls"] is null ? [] : (selection["assign"] as JsonObject)?.Select(part => part.Key) ?? [],

@@ -43,7 +43,7 @@ public sealed class GetCharacterWorkflowTests
     public async Task ShowsTheChoicesWithWhatIsChosenMissingAndRefused()
     {
         var character = _fixture.Start(Planted($$$$"""{"{{{{Way}}}}":{"options":["scholar"]}}"""), "traits");
-        _fixture.Options["traits"] =
+        _fixture.OptionsByStep["traits"] =
             $$$$"""{"states":{"{{{{Herb}}}}":{"limits":[{"options":["rue"],"max":0,"reason":"Rue needs a garden."}],"owned":[{"id":"mint","label":"Mint","origin":"Tree"}]}}}""";
 
         var step = (await _fixture.GetAsync(character, "traits")).Step;
@@ -66,7 +66,7 @@ public sealed class GetCharacterWorkflowTests
     public async Task ShowsTargetsValuesFieldsAndShop()
     {
         var character = _fixture.Start(stepId: "gifts");
-        _fixture.Options["gear"] =
+        _fixture.OptionsByStep["gear"] =
             """
             {"shop":{"entries":{"types":["gear"]},"price":"cost","currencies":[{"key":"mk","label":{"en":"MK"},"value":1}],
               "budget":[{"currency":"mk","amount":5}]}}

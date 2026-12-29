@@ -51,7 +51,6 @@ internal static class OptionPages
             items, matching.Count, paging.Offset, paging.Offset + items.Count < matching.Count);
     }
 
-    // A fixed option explains itself, else what it gives does
     private static async Task<string?> TextOfAsync(CharacterWorkflowContext context, OptionCandidate candidate)
     {
         var own = candidate.Option is { } option ? ShortText.Of(option, context.Locale) : null;

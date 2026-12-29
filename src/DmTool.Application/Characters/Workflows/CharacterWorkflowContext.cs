@@ -11,7 +11,6 @@ using DmTool.Domain.RulePlugins;
 
 namespace DmTool.Application.Characters.Workflows;
 
-// What the workflow screen of the app knows about the open draft of one character
 internal sealed class CharacterWorkflowContext
 {
     private readonly CharacterOptions _options;
@@ -148,7 +147,6 @@ internal sealed class CharacterWorkflowContext
             ? addition.IsFromGameMaster ? "the game master" : "an addition to the character"
             : null;
 
-    // Refuses an entry of a book that is not open to the character, like a save does
     public async Task EnsureNotClosedAsync(IReadOnlyCollection<string> ids)
     {
         var closed = ids.Count == 0 ? null : await _options.ClosedAsync(ids, Plugin, _access, Cancellation);
@@ -158,7 +156,6 @@ internal sealed class CharacterWorkflowContext
         }
     }
 
-    // Twin of the entry search of the app: the pack and the compendium entries open to the character
     public async Task<IReadOnlyList<JsonElement>> OfferedAsync(JsonElement? filter)
     {
         // The compendium does not change during one call, only what can be taken of it does
@@ -223,7 +220,6 @@ internal sealed class CharacterWorkflowContext
             entry.GetProperty("type").GetString()!,
             PluginTexts.Strings(entry, "tags"));
 
-    // The values the draft started with, what a selection wrote goes back to them
     private Dictionary<string, int> StartValues(JsonObject? finished)
     {
         if (finished?["values"] is JsonObject values)

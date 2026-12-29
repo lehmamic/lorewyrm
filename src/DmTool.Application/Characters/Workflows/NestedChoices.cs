@@ -2,7 +2,6 @@ using System.Text.Json;
 
 namespace DmTool.Application.Characters.Workflows;
 
-// Twin of nested-choice-keys.ts and pick-action.ts of the app
 internal static class NestedChoices
 {
     public static IReadOnlyList<string> Dropped(string key, IReadOnlyList<JsonElement> options, IReadOnlyCollection<string> kept)

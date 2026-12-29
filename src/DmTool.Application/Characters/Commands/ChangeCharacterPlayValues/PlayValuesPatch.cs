@@ -5,7 +5,6 @@ using DmTool.Application.Exceptions;
 
 namespace DmTool.Application.Characters.Commands.ChangeCharacterPlayValues;
 
-// Checks each sent value like the sheet of the app offers it and collects the patch with before and after
 internal sealed class PlayValuesPatch(
     PlayContext context,
     CharacterPlayReader reader,

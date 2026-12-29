@@ -119,7 +119,7 @@ public sealed class ChangeCharacterItemsCommandHandler(
 
         if (edit.IsEquipped is { } isEquipped)
         {
-            editor.Equip(edit.ItemId, isEquipped);
+            editor.EquipReplacingSameSlot(edit.ItemId, isEquipped);
         }
 
         foreach (var (state, isOn) in edit.States ?? new Dictionary<string, bool>())
@@ -148,7 +148,7 @@ public sealed class ChangeCharacterItemsCommandHandler(
         }
 
         var id = addition.EntryId is { } entry && !string.IsNullOrWhiteSpace(entry)
-            ? editor.AddEntry(await OfferedAsync(entry, context, sheet, cancellationToken), quantity, addition.Note)
+            ? editor.AddEntry(await RequireOfferedEntryAsync(entry, context, sheet, cancellationToken), quantity, addition.Note)
             : editor.AddOwn(addition.Name!, quantity, addition.Note);
         if (addition.IsEquipped is not { } isEquipped)
         {
@@ -157,14 +157,13 @@ public sealed class ChangeCharacterItemsCommandHandler(
 
         if (editor.Require(id).IsEquipped is null && editor.Require(id).Entry is not null)
         {
-            editor.UseDerived(await CalculatedWithAsync(editor, context, cancellationToken));
+            editor.UseDerived(await CalculateAsIfCarriedAsync(editor, context, cancellationToken));
         }
 
-        editor.Equip(id, isEquipped);
+        editor.EquipReplacingSameSlot(id, isEquipped);
     }
 
-    // The rules say only for carried items whether and where they are worn
-    private async Task<JsonObject?> CalculatedWithAsync(
+    private async Task<JsonObject?> CalculateAsIfCarriedAsync(
         InventoryEditor editor, PlayContext context, CancellationToken cancellationToken)
     {
         var character = context.Character;
@@ -188,8 +187,7 @@ public sealed class ChangeCharacterItemsCommandHandler(
         }
     }
 
-    // Only what the inventory of the sheet offers, and only of open books
-    private async Task<string> OfferedAsync(
+    private async Task<string> RequireOfferedEntryAsync(
         string sent, PlayContext context, PlaySheet sheet, CancellationToken cancellationToken)
     {
         var id = context.Replacements.InId(sent);

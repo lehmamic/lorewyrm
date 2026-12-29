@@ -16,7 +16,6 @@ using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
 namespace DmTool.Application.Tests.Characters;
 
-// An invented orchard game that has every kind of step and of choice
 internal sealed class CharacterWorkflowFixture
 {
     public const string System = "orchard-game";
@@ -96,7 +95,7 @@ internal sealed class CharacterWorkflowFixture
             sources: [new EntrySource(CompendiumEntryFactory.Book, SourceKind.Book, null)]));
 
         Answer(PluginOperation.ValidateStep, _ => "[]");
-        Answer(PluginOperation.Options, request => Options.GetValueOrDefault(request.GetProperty("step").GetString()!, "{}"));
+        Answer(PluginOperation.Options, request => OptionsByStep.GetValueOrDefault(request.GetProperty("step").GetString()!, "{}"));
         Answer(PluginOperation.DescribeOptions, _ => "{}");
     }
 
@@ -112,8 +111,7 @@ internal sealed class CharacterWorkflowFixture
 
     public UserId Owner { get; } = UserId.New();
 
-    // What the options hook answers, per step
-    public Dictionary<string, string> Options { get; } = [];
+    public Dictionary<string, string> OptionsByStep { get; } = [];
 
     public void Answer(string operation, Func<JsonElement, string> result) =>
         _engine.InvokeAsync(

@@ -16,7 +16,6 @@ using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
 namespace DmTool.Application.Tests.Characters;
 
-// An invented orchard game whose armor raises the guard and whose blade gives an attack
 internal sealed class CharacterPlayToolsFixture
 {
     public const string Apron = "orchard-game:gear:apron";
@@ -71,7 +70,6 @@ internal sealed class CharacterPlayToolsFixture
 
     public UserId Owner { get; } = UserId.New();
 
-    // A finished character that wears the apron of its starting equipment
     public Character Finished(bool isCalculated = true)
     {
         var state = CharacterWorkflowFixture.State();
@@ -121,7 +119,6 @@ internal sealed class CharacterPlayToolsFixture
                 Context.CharacterRuleEngine(_engine), Context.Policy, Context.Clock)
             .Handle(fill(new ChangeCharacterPlayValuesCommand(character.Id)), Token);
 
-    // The inventory as the rules see it: the stored one, else the starting apron
     private static JsonObject InventoryOf(JsonElement character) =>
         JsonNode.Parse(character.GetRawText())!["play"]?["inventory"]?.DeepClone().AsObject()
         ?? new JsonObject

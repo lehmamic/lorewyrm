@@ -36,7 +36,6 @@ public sealed class CharacterOptions(
             : await sourceAccess.GetAsync(null, scope, cancellationToken);
     }
 
-    // The ids that the pack and the open compendium have for a filter of the plugin, with the filter after renames
     internal async Task<(PluginEntryFilter Filter, IReadOnlyList<string> Ids)> OfferedIdsAsync(
         JsonElement? declared, RuleSystemId systemId, RulePlugin plugin, SourceAccess access, CancellationToken cancellationToken)
     {

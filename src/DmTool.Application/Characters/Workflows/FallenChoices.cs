@@ -2,10 +2,18 @@ using System.Text.Json;
 
 namespace DmTool.Application.Characters.Workflows;
 
-// Names the choices that a change took away, so read their definitions before it
-internal sealed class FallenChoices(IReadOnlyDictionary<string, JsonElement> before)
+internal static class FallenChoices
 {
-    public static async Task<FallenChoices> OfAsync(CharacterWorkflowContext context)
+    // Runs the change and names the choices it took away, whose definitions may be gone afterwards
+    public static async Task<(T Result, IReadOnlyList<FallenChoiceResponse> Fallen)> DuringAsync<T>(
+        CharacterWorkflowContext context, Func<Task<T>> change)
+    {
+        var before = await DefinitionsAsync(context);
+        var result = await change();
+        return (result, await ResponsesAsync(context, before));
+    }
+
+    private static async Task<IReadOnlyDictionary<string, JsonElement>> DefinitionsAsync(CharacterWorkflowContext context)
     {
         var known = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         foreach (var step in context.Workflow.Steps)
@@ -24,10 +32,11 @@ internal sealed class FallenChoices(IReadOnlyDictionary<string, JsonElement> bef
             }
         }
 
-        return new FallenChoices(known);
+        return known;
     }
 
-    public async Task<IReadOnlyList<FallenChoiceResponse>> ResponsesAsync(CharacterWorkflowContext context)
+    private static async Task<IReadOnlyList<FallenChoiceResponse>> ResponsesAsync(
+        CharacterWorkflowContext context, IReadOnlyDictionary<string, JsonElement> before)
     {
         var responses = new List<FallenChoiceResponse>();
         foreach (var (key, selection) in context.Editor.Fallen)

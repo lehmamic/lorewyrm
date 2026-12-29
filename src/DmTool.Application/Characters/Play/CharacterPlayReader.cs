@@ -8,7 +8,6 @@ using DmTool.Domain.Compendium;
 
 namespace DmTool.Application.Characters.Play;
 
-// What the sheet of the app shows of one finished character
 internal sealed class CharacterPlayReader(
     PlayContext context, PlaySheet sheet, CharacterRuleSession session, string locale, CancellationToken cancellationToken)
 {
@@ -122,7 +121,6 @@ internal sealed class CharacterPlayReader(
         ];
     }
 
-    // Every calculated value and the maximum of every resource that the change moved
     public IReadOnlyList<CalculatedChangeResponse> CalculatedChanges(CharacterCalculation? before)
     {
         var former = NumbersOf(before);
@@ -142,7 +140,6 @@ internal sealed class CharacterPlayReader(
         ];
     }
 
-    // Twin of shownAttacks of the app
     public IReadOnlyList<PlayAttackResponse> Attacks(CharacterCalculation? calculation)
     {
         if (calculation is null

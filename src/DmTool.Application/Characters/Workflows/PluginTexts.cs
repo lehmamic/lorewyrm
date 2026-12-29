@@ -3,7 +3,6 @@ using DmTool.Domain.Compendium;
 
 namespace DmTool.Application.Characters.Workflows;
 
-// Texts and fields of plugin JSON
 internal static class PluginTexts
 {
     public static string? In(JsonElement? text, string locale)

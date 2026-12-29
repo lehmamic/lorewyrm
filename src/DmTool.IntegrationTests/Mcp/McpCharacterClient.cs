@@ -3,10 +3,8 @@ using DmTool.IntegrationTests.Compendium;
 
 namespace DmTool.IntegrationTests.Mcp;
 
-// Builds characters over the MCP as an agent would: it only knows what the tools answer
 internal static class McpCharacterClient
 {
-    // A write answer and a page of options stay well below what would flood an agent
     private const int SmallAnswer = 30_000;
 
     public static async Task<Guid> CreateCharacterAsync(this HttpClient client, string ruleSystemId) =>
@@ -59,7 +57,6 @@ internal static class McpCharacterClient
     public static string[] Strings(this JsonElement list) =>
         [.. list.EnumerateArray().Select(item => item.GetString()!)];
 
-    // Takes every step of the open workflow and fills what is missing with what the tools offer first
     public static async Task FillWorkflowAsync(
         this HttpClient client, Guid characterId, IReadOnlyDictionary<string, string[]>? wanted = null)
     {

@@ -4,7 +4,6 @@ using DmTool.IntegrationTests.Compendium;
 
 namespace DmTool.IntegrationTests.Mcp;
 
-// An agent can send null anywhere, it gets a reason instead of a broken call
 public sealed class McpCharacterNullTests(SharedApi factory) : IAsyncLifetime
 {
     private readonly HttpClient _player = factory.CreateClientFor(Guid.NewGuid().ToString(), "Nil");

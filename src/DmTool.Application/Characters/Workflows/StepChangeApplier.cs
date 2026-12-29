@@ -3,7 +3,6 @@ using DmTool.Application.Exceptions;
 
 namespace DmTool.Application.Characters.Workflows;
 
-// Applies the changes of one step to the draft, judged one after the other, nothing is saved here
 internal sealed class StepChangeApplier(CharacterWorkflowContext context, PluginWorkflowStep step)
 {
     private readonly List<string> _changed = [];

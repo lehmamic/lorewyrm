@@ -2,7 +2,6 @@ using System.Text.Json;
 
 namespace DmTool.Application.Characters.Workflows;
 
-// Twin of option-view.ts of the app: whether an option can be taken and why not
 internal static class OptionStatus
 {
     public static OptionView Of(string id, OptionContext context)

@@ -2,7 +2,6 @@ using System.Text.Json;
 
 namespace DmTool.Application.Characters.Workflows;
 
-// Twin of budget.ts of the app
 internal sealed record BudgetItem(string Target, int Min, IReadOnlyList<int> Costs)
 {
     public int Highest => Min + Costs.Count - 1;
@@ -28,7 +27,6 @@ internal sealed record BudgetItem(string Target, int Min, IReadOnlyList<int> Cos
 
     public int Points(int start, int value) => CostOf(value) - CostOf(start);
 
-    // The value that the points reach, null when no step of the costs takes exactly this many
     public int? Reached(int start, int points)
     {
         var value = start;

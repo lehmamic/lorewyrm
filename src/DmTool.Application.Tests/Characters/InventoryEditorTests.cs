@@ -52,7 +52,7 @@ public sealed class InventoryEditorTests
                 editor.AddOwn(Text("name"), action["quantity"]!.GetValue<int>(), note: null);
                 break;
             case "equip":
-                editor.Equip(Text("id"), action["isEquipped"]!.GetValue<bool>());
+                editor.EquipReplacingSameSlot(Text("id"), action["isEquipped"]!.GetValue<bool>());
                 break;
             case "state":
                 editor.SetState(Text("id"), Text("state"), action["isOn"]!.GetValue<bool>());

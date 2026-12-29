@@ -68,7 +68,7 @@ public sealed class ChangeCharacterStepTests
         character.CompleteWorkflow(WorldFactory.CreatedAt);
         character.AddAddition(CompendiumEntryId.From(Tree), null, null, true, WorldFactory.CreatedAt);
         character.StartWorkflow("grow", "traits", state, WorldFactory.CreatedAt);
-        _fixture.Options["traits"] =
+        _fixture.OptionsByStep["traits"] =
             """{"choices":[{"key":"grow#extra","choice":{"id":"extra","type":"pick","count":1,"options":[{"id":"a"}]}}]}""";
 
         var changed = await _fixture.ChooseAsync(character, "traits", new StepChoiceChange("grow#extra", Options: ["a"]));
@@ -99,7 +99,7 @@ public sealed class ChangeCharacterStepTests
     public async Task ALockedOptionIsRefusedWithTheReasonOfThePlugin()
     {
         var character = _fixture.Start(Planted());
-        _fixture.Options["traits"] =
+        _fixture.OptionsByStep["traits"] =
             $$$$"""{"states":{"{{{{Herb}}}}":{"limits":[{"options":["rue"],"max":0,"reason":"Rue needs a garden."}]}}}""";
 
         var refused = await Assert.ThrowsAsync<InvalidInputException>(
@@ -218,7 +218,7 @@ public sealed class ChangeCharacterStepTests
     public async Task ALockedResultOfATableIsNotChosenAndSaysWhy()
     {
         var character = _fixture.Start(stepId: "gifts");
-        _fixture.Options["gifts"] =
+        _fixture.OptionsByStep["gifts"] =
             $$$$"""{"states":{"{{{{Lot}}}}":{"limits":[{"options":["key"],"max":0,"reason":"The key is lost."}]}}}""";
 
         var changed = await _fixture.ChooseAsync(character, "gifts", new StepChoiceChange(Lot, Rolls: [1]));
@@ -288,7 +288,7 @@ public sealed class ChangeCharacterStepTests
     public async Task BuysEquipsAndReturnsWhereThereIsAShop()
     {
         var character = _fixture.Start(stepId: "gear");
-        _fixture.Options["gear"] =
+        _fixture.OptionsByStep["gear"] =
             """
             {"shop":{"entries":{"types":["gear"]},"price":"cost","currencies":[{"key":"mk","label":{"en":"MK"},"value":1}],
               "budget":[{"currency":"mk","amount":5}]}}

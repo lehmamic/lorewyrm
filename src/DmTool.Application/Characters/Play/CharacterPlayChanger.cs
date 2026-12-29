@@ -8,7 +8,6 @@ using NodaTime;
 
 namespace DmTool.Application.Characters.Play;
 
-// The one way to change play values: rights, closed books, frozen characters, calculation and item states
 internal sealed class CharacterPlayChanger(
     ICharacterRepository characters,
     CharacterLoader loader,

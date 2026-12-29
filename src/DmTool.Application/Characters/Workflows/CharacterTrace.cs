@@ -9,7 +9,6 @@ internal static class CharacterTrace
     public const string Owned = "owned";
     public const string Added = "added";
 
-    // load fetches the entries of one level at once, find then answers without a query
     public static async Task<IReadOnlyList<TracedEntry>> OfAsync(
         JsonElement character,
         Func<string, Task<JsonElement?>> find,

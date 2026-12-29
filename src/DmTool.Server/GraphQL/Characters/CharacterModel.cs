@@ -54,7 +54,9 @@ public sealed record CharacterModel(
     ArticleId? CompanionArticleId,
     [property: GraphQLDescription("When the game master asked the player to give the character back as an NPC. Null without an open request.")]
     Instant? NpcReturnRequestedAt,
-    bool ViewerCanMakeNpc)
+    bool ViewerCanMakeNpc,
+    [property: GraphQLDescription("The viewer is a game master of the campaign the character plays in.")]
+    bool ViewerIsGameMaster)
 {
     public static CharacterModel From(CharacterResponse character) =>
         new(
@@ -87,7 +89,8 @@ public sealed record CharacterModel(
             character.IsCompanion,
             character.CompanionArticleId is { } companion ? ArticleId.From(companion) : null,
             character.NpcReturnRequestedAt,
-            character.ViewerCanMakeNpc);
+            character.ViewerCanMakeNpc,
+            character.ViewerIsGameMaster);
 
     [ID("Campaign")]
     [GraphQLDeprecated("Use currentCampaign. Fails for a character without a campaign.")]

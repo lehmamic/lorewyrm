@@ -20,7 +20,7 @@ public sealed class GetNpcCompanionQueryHandler(
         var grant = await scopes.AuthorizeReadAsync(article, policy, cancellationToken);
 
         return await characters.FindCompanionAsync(article, cancellationToken) is { } companion
-               && access.CanAccess(companion, grant.Campaign, policy)
+               && access.CanRead(companion, grant.Campaign, policy)
             ? await responses.CreateAsync(companion, cancellationToken)
             : null;
     }

@@ -19,7 +19,7 @@ internal sealed class CharacterWorkflowCompleter(
 {
     public async Task<CompletedWorkflow> CompleteAsync(CharacterId id, string locale, CancellationToken cancellationToken)
     {
-        var (character, campaign) = await loader.LoadAsync(id, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadForEditAsync(id, policy, cancellationToken);
         var draft = character.RequireDraft();
 
         var ruled = CharacterAdditions.AddTo(draft.State, character.Additions);

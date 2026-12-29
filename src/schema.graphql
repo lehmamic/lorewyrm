@@ -766,7 +766,7 @@ type Campaign implements Node {
   bookConflicts(locale: String! = "en"): [BookConflict!]! @cost(weight: "10")
   "Whether the server has any licensed book for the rule system of the campaign."
   hasImportedBooks: Boolean! @cost(weight: "10")
-  "The characters the viewer may see: their own, or all of them for a game master."
+  "The characters the viewer may see, their own first. A player sees the finished characters of the other players too, a game master all of them."
   characters: [Character!]! @cost(weight: "10")
   "The encounters of the campaign. Empty for players."
   encounters: [Encounter!]! @cost(weight: "10")
@@ -1023,7 +1023,7 @@ type Character implements Node {
   viewerCanEdit: Boolean!
   viewerIsOwner: Boolean!
   viewerCanChangeOwner: Boolean!
-  "JSON, CharacterPlay of the plugin API: hit points, used resources, inventory and notes."
+  "JSON, CharacterPlay of the plugin API: hit points, used resources, inventory and notes. Only the owner and the game masters get the notes."
   play: String
   calculation: CharacterCalculation
   "The article of the NPC this character belongs to."

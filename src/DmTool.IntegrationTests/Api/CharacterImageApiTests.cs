@@ -29,7 +29,7 @@ public sealed class CharacterImageApiTests(SharedApi factory)
         {
             Assert.Equal(HttpStatusCode.OK, await StatusOfAsync(owner, image));
             Assert.Equal(HttpStatusCode.OK, await StatusOfAsync(gameMaster, image));
-            Assert.Equal(HttpStatusCode.NotFound, await StatusOfAsync(otherPlayer, image));
+            Assert.Equal(HttpStatusCode.OK, await StatusOfAsync(otherPlayer, image));
             Assert.Equal(HttpStatusCode.NotFound, await StatusOfAsync(stranger, image));
         }
 
@@ -37,6 +37,7 @@ public sealed class CharacterImageApiTests(SharedApi factory)
 
         Assert.Equal((null, cover), Images(removed));
         Assert.Equal(HttpStatusCode.NotFound, await StatusOfAsync(gameMaster, avatar));
+        Assert.Equal(HttpStatusCode.NotFound, await StatusOfAsync(otherPlayer, avatar));
         Assert.Equal(HttpStatusCode.OK, await StatusOfAsync(owner, avatar));
     }
 

@@ -16,7 +16,7 @@ public sealed class DeleteCharacterCommandHandler(
     public async ValueTask<CharacterId> Handle(DeleteCharacterCommand command, CancellationToken cancellationToken)
     {
         var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
-        await access.AuthorizeAsync(character, policy, cancellationToken);
+        await access.AuthorizeEditAsync(character, policy, cancellationToken);
 
         character.Delete(clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);

@@ -87,7 +87,7 @@ public sealed class CharacterAdditionCommandTests
 
     [Theory]
     [InlineData(Actor.PlayingOwner, typeof(AccessDeniedException))]
-    [InlineData(Actor.OtherPlayer, typeof(ResourceNotFoundException))]
+    [InlineData(Actor.OtherPlayer, typeof(AccessDeniedException))]
     [InlineData(Actor.Stranger, typeof(ResourceNotFoundException))]
     public async Task EverybodyElseIsRefused(Actor actor, Type refusal)
     {

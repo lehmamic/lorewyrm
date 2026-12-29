@@ -6,6 +6,7 @@ import type { RollDescription } from '@lorewyrm/plugin-api';
 import { useLocale } from '../../i18n/locale-provider';
 import { localizeDice } from '../../loot/dice-expression';
 import { useMeasures } from '../../measures/use-measures';
+import { useCanRoll } from '../../rolls/can-roll-context';
 import { DescribedRoll } from '../../rolls/described-roll';
 import { boundKey, boundNumber } from '../bind-value';
 import { isImpossible, rollValue } from '../roll-circumstance';
@@ -34,6 +35,7 @@ import { missingValue, type WidgetProps } from './widget-props';
 export function AbilityWidget({ field, isDense, label, source, character, data }: WidgetProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
+  const canRoll = useCanRoll();
   const measures = useMeasures();
   const score = boundNumber(field.bind, source);
   const modifier = boundNumber(`${field.bind}Modifier`, source);
@@ -55,7 +57,7 @@ export function AbilityWidget({ field, isDense, label, source, character, data }
       shown={shownOf(own.roll)}
       as={ValueRollButton}
       nameDice={withZeroBonus(own.roll)}
-      fallback={null}
+      fallback={own.place === 'beside' && rowText(own.roll)}
     />
   );
 
@@ -66,7 +68,7 @@ export function AbilityWidget({ field, isDense, label, source, character, data }
         <ValueEditor edit={field.edit} valueKey={valueKey} label={label} value={score} character={character} />
       </AbilityHeader>
       <AbilityNumbers>
-        {own?.place === 'value' && ownButton ? (
+        {own?.place === 'value' && canRoll && ownButton ? (
           ownButton
         ) : (
           <>

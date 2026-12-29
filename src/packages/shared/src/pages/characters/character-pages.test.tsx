@@ -213,9 +213,19 @@ describe('CampaignCharactersPage', () => {
   });
 
   it('gives no way to change the character of someone else', async () => {
-    setUp(list, [characterFixture({ name: 'Aria', viewerCanEdit: false })]);
+    setUp(list, [
+      characterFixture({
+        ...active,
+        owner: ownerFixture('user-2', 'Ada'),
+        viewerIsOwner: false,
+        viewerCanEdit: false,
+        migrationHold: { __typename: 'MigrationHold', reason: 'FAILED' },
+      }),
+    ]);
 
     expect(await screen.findByRole('link', { name: 'Aria' })).toBeInTheDocument();
+    expect(screen.getByText('Played by Ada')).toBeVisible();
+    expect(screen.queryByText('Former rules version')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Actions for Aria' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Continue/ })).not.toBeInTheDocument();
   });

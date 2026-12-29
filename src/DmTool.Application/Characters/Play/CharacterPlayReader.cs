@@ -23,7 +23,7 @@ internal sealed class CharacterPlayReader(
     public async Task<string> NameOfAsync(string entryId) =>
         await session.FindEntryAsync(entryId, cancellationToken) is { } entry
             ? PluginTexts.Of(entry, "name", locale) ?? entryId
-            : entryId;
+            : session.LockedNameOf(entryId, locale) ?? entryId;
 
     public async Task<IReadOnlyList<PlayItemResponse>> ItemsAsync()
     {

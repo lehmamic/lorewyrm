@@ -3,6 +3,7 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Compendium;
 using DmTool.Application.Exceptions;
+using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
 using NodaTime;
 
@@ -20,9 +21,8 @@ internal sealed class CharacterPlayChanger(
 {
     public const int MaxRetries = 3;
 
-    public async Task<PlayContext> OpenAsync(CharacterId id, CancellationToken cancellationToken)
+    public async Task<PlayContext> OpenAsync(Character character, Campaign? campaign, CancellationToken cancellationToken)
     {
-        var (character, campaign) = await loader.LoadAsync(id, policy, cancellationToken);
         character.RequireFinishedState();
 
         var ruleSet = await rules.ResolveAsync(character, campaign, cancellationToken);
@@ -55,7 +55,8 @@ internal sealed class CharacterPlayChanger(
     private async Task<Character> ApplyAsync(
         CharacterId id, Func<PlayContext, Task<string>> patchOf, CancellationToken cancellationToken)
     {
-        var context = await OpenAsync(id, cancellationToken);
+        var (loaded, campaign) = await loader.LoadForEditAsync(id, policy, cancellationToken);
+        var context = await OpenAsync(loaded, campaign, cancellationToken);
         var (character, _, ruleSet, renamed, access) = context;
         var before = CharacterPlay.Read(character.Play);
         var knownInventory = CharacterPlay.InventoryOf(character);

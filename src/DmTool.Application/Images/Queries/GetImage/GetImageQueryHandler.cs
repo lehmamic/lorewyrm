@@ -118,7 +118,7 @@ public sealed class GetImageQueryHandler(
                 ? await campaigns.FindByIdAsync(campaignId, cancellationToken)
                 : null;
 
-            if (characterAccess.CanAccess(character, campaign, policy))
+            if (characterAccess.CanRead(character, campaign, policy))
             {
                 return true;
             }

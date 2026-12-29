@@ -63,7 +63,7 @@ export function CharacterCard({ character: characterRef, campaignId, actions }: 
         <CharacterFacts character={character} inCampaign={campaignId !== null} />
         <CharacterFooter>
           <CharacterStatusBadge status={character.status} />
-          {character.migrationHold && (
+          {character.viewerCanEdit && character.migrationHold && (
             <Badge tone={Tone.Warning} icon={<TriangleAlert aria-hidden />}>
               {t`Former rules version`}
             </Badge>

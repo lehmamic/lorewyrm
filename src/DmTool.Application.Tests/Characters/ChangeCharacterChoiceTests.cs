@@ -338,11 +338,10 @@ public sealed class ChangeCharacterChoiceTests
     {
         var character = Finished();
 
-        foreach (var stranger in (UserId[])[_otherPlayer, UserId.New()])
-        {
-            _context.SignedIn = stranger;
-            await Assert.ThrowsAsync<ResourceNotFoundException>(() => ChangeAsync(character, Tongues, Heroned));
-        }
+        _context.SignedIn = _otherPlayer;
+        await Assert.ThrowsAsync<AccessDeniedException>(() => ChangeAsync(character, Tongues, Heroned));
+        _context.SignedIn = UserId.New();
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => ChangeAsync(character, Tongues, Heroned));
 
         AssertNothingStored(character);
         _context.SignedIn = _gameMaster;

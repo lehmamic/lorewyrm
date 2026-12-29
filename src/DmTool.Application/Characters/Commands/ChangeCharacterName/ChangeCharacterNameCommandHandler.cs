@@ -16,7 +16,7 @@ public sealed class ChangeCharacterNameCommandHandler(
     public async ValueTask<CharacterResponse> Handle(ChangeCharacterNameCommand command, CancellationToken cancellationToken)
     {
         var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
-        await access.AuthorizeAsync(character, policy, cancellationToken);
+        await access.AuthorizeEditAsync(character, policy, cancellationToken);
 
         character.Rename(command.Name, clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);

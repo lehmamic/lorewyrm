@@ -420,7 +420,7 @@ shot retired
 
 - The editor is a Markdown field without a value: read it with `text`, not `value`.
 - The limit of all notes together counts the stored characters, six for each outside plain ASCII, so the journey fills `é`.
-- On the server whoever may read a character may also edit it, so only a dead or retired character shows the notes of a reader.
+- A fellow player reads the sheet without any notes, see `read-the-party.md`. So only a dead or retired character shows notes read only.
 - `salt-ledger` has no print layout. Its print view shows the plain notes once and no group.
 - Not driven: a character that is retired while a group is open and a failed save (component tests), a plugin that drops a group by a new
   version and its migration (server tests).

@@ -17,7 +17,7 @@ public sealed class CharacterRuleSession
     private readonly PluginPackEntrySource _pack;
     private readonly Dictionary<string, JsonElement?> _known = new(StringComparer.Ordinal);
     private readonly Dictionary<CompendiumEntryId, ContentPackId> _usedEntries = [];
-    private readonly HashSet<string> _lockedEntries = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, EntryReading> _lockedEntries = new(StringComparer.Ordinal);
 
     internal CharacterRuleSession(
         IRuleEngine engine,
@@ -39,7 +39,7 @@ public sealed class CharacterRuleSession
 
     public IReadOnlyCollection<ContentPackId> UsedPacks => [.. _usedEntries.Values.Distinct()];
 
-    public IReadOnlyCollection<string> LockedEntries => _lockedEntries;
+    public IReadOnlyCollection<string> LockedEntries => _lockedEntries.Keys;
 
     public IReadOnlyCollection<string> RequestedEntries => _known.Keys;
 
@@ -93,6 +93,8 @@ public sealed class CharacterRuleSession
         return _known[id];
     }
 
+    internal string? LockedNameOf(string id, string locale) => _lockedEntries.GetValueOrDefault(id)?.NameIn(locale);
+
     internal async Task LoadAllAsync(IReadOnlyCollection<string> ids, CancellationToken cancellationToken)
     {
         string[] missing = [.. ids.Where(id => !_known.ContainsKey(id)).Distinct(StringComparer.Ordinal)];
@@ -106,7 +108,11 @@ public sealed class CharacterRuleSession
         IReadOnlyCollection<string> ids, EntryReplacements replacements, CancellationToken cancellationToken)
     {
         var (open, locked) = await _loadOpen(ids, cancellationToken);
-        _lockedEntries.UnionWith(locked);
+        foreach (var (id, reading) in locked)
+        {
+            _lockedEntries[id] = reading;
+        }
+
         foreach (var id in ids)
         {
             if (open.TryGetValue(id, out var found))

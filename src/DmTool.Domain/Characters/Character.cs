@@ -114,6 +114,13 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
 
     public Instant? NpcReturnRequestedAt { get; private set; }
 
+    public bool IsShownToTheParty =>
+        !IsDeleted
+        && OwnerId is not null
+        && NpcArticleId is null
+        && State is not null
+        && Status != CharacterStatus.Draft;
+
     public IReadOnlyList<CharacterAddition> Additions => [.. RecordedAdditions.DistinctBy(addition => addition.EntryId)];
 
     // Replaced ids can give two records one entry, and both stay so that the replacement can be taken back

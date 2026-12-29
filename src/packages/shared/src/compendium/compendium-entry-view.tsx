@@ -41,22 +41,30 @@ import { useSourceText } from './use-source-text';
 
 type EntryData = compendiumEntryView_entry$data;
 
-function EntryText({ children }: { children: string }) {
-  return children === '' ? null : <MarkdownText>{children}</MarkdownText>;
+function EntryText({ children, language }: { children: string; language: string }) {
+  return children === '' ? null : <MarkdownText language={language}>{children}</MarkdownText>;
 }
 
-function EntryBody({ content: { body, ...content } }: { content: EntryContent }) {
-  const text = <EntryText>{body}</EntryText>;
+function EntryBody({ content: { body, ...content }, language }: { content: EntryContent; language: string }) {
+  const text = <EntryText language={language}>{body}</EntryText>;
 
   switch (content.kind) {
     case EntryContentKind.Statblock:
-      return <MonsterStatblock {...content}>{text}</MonsterStatblock>;
+      return (
+        <MonsterStatblock {...content} language={language}>
+          {text}
+        </MonsterStatblock>
+      );
     case EntryContentKind.Card:
-      return <SpellCard {...content}>{text}</SpellCard>;
+      return (
+        <SpellCard {...content} language={language}>
+          {text}
+        </SpellCard>
+      );
     default:
       return (
         <EntryCard>
-          <EntryFacts facts={content.facts} />
+          <EntryFacts facts={content.facts} language={language} />
           {text}
         </EntryCard>
       );
@@ -189,11 +197,13 @@ export function CompendiumEntryView({
           )}
           {hasFactsBeside && (
             <EntryViewPart $area={EntryViewArea.Facts}>
-              <EntryFacts facts={content.facts} />
+              <EntryFacts facts={content.facts} language={entry.language} />
             </EntryViewPart>
           )}
           <EntryViewPart $area={EntryViewArea.Body}>
-            {body ?? <EntryBody content={hasFactsBeside ? { ...content, facts: [] } : content} />}
+            {body ?? (
+              <EntryBody content={hasFactsBeside ? { ...content, facts: [] } : content} language={entry.language} />
+            )}
           </EntryViewPart>
           {hasRolls && (
             <EntryViewPart $area={EntryViewArea.Rolls}>

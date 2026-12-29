@@ -84,7 +84,9 @@ A test or check fails when one of these is stale.
 
 Word forms of a content pack or plugin must not add false links to articles, notes and books. `links:compare` reads built `pack.json` files and
 folders of texts (`.md` files and every string of `.json` files), links them once without and once with the word forms, as the app links Markdown,
-and lists what is new, gone and changed. Moved means that another word of the same text now links to the same entry, because only the first mention
+and lists what is new, gone and changed. `--compare languages` shows instead what the names of the other languages add to texts in the language
+`--locale`, such as a word that is a name in one language and common in the other. Such a word belongs into `falseFriends` in
+`src/packages/shared/src/links/link-stop-words.ts`. Moved means that another word of the same text now links to the same entry, because only the first mention
 links. `--quiet` prints only the counts. Its only targets are the entries of the packs, not articles, characters or stat blocks.
 
 ```sh

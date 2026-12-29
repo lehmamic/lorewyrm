@@ -12,6 +12,7 @@ const index = createLinkIndex({
   worldId: 'w1',
   targets: [vex, marrow, articleTarget('port', 'Port Lantern')],
   types: { loot: [], statblock: [] },
+  locale: 'en',
 });
 
 const sources = (overrides: Partial<SceneNpcSources>): SceneNpcSources => ({
@@ -19,6 +20,7 @@ const sources = (overrides: Partial<SceneNpcSources>): SceneNpcSources => ({
   assigned: [],
   added: [],
   content: '',
+  language: null,
   combatants: [],
   index,
   companionIds: new Set(),

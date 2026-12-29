@@ -18,9 +18,8 @@ export function searchTargets(targets: readonly LinkTarget[], query: string): Li
   const containing: LinkTarget[] = [];
 
   for (const target of targets) {
-    const names = [target.name, ...target.aliases, ...(target.searchTexts ?? [])].map((name) =>
-      name.toLocaleLowerCase(),
-    );
+    const otherNames = target.texts?.flatMap(({ name, aliases = [] }) => [name ?? [], aliases].flat()) ?? [];
+    const names = [target.name, ...target.aliases, ...otherNames].map((name) => name.toLocaleLowerCase());
 
     if (names.some((name) => name.startsWith(wanted))) {
       starting.push(target);

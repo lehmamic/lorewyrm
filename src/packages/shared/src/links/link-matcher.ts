@@ -1,6 +1,6 @@
 import { LinkKind } from './link-kind';
-import { linkStopWords } from './link-stop-words';
-import { isNpc, type LinkTarget } from './link-target';
+import { isLinkStopWord } from './link-stop-words';
+import { isNpc, type LinkTarget, type LinkText } from './link-target';
 
 export type LinkMatch = { start: number; end: number; target: LinkTarget };
 
@@ -11,37 +11,78 @@ const wordStart = /(?<![\p{L}\p{N}])\S/gu;
 const endings = ['', 's', 'es', 'e', 'en', 'n'];
 const separators = [',', '·'];
 
-function firstNameOf(target: LinkTarget): string[] {
-  const first = target.name.split(' ')[0]!;
+// The language of the text, when it is known, and the one of its reader.
+export type Reading = { text?: string | null; reader: string };
+
+type NamesOfTarget = Omit<LinkText, 'language'> & { target: LinkTarget; language: string | null };
+
+function baseLanguage(language: string): string {
+  return language.split('-')[0]!;
+}
+
+// The language of the text goes first, then that of the reader, then all others.
+function namesByLanguage(targets: readonly LinkTarget[], { text, reader }: Reading): NamesOfTarget[][] {
+  const preferred = [...new Set([text ?? reader, reader].map(baseLanguage))];
+  const groups: NamesOfTarget[][] = [...preferred.map(() => []), []];
+
+  for (const target of targets) {
+    if (!target.texts?.length) {
+      groups[0]!.push({ target, language: null, name: target.name, aliases: target.aliases });
+    }
+    for (const names of target.texts ?? []) {
+      const language = baseLanguage(names.language);
+      const position = preferred.indexOf(language);
+      groups[position < 0 ? preferred.length : position]!.push({ ...names, target, language });
+    }
+  }
+  return groups;
+}
+
+function firstNameOf(target: LinkTarget, name: string): string[] {
+  const first = name.split(' ')[0]!;
   const hasFirstName = target.kind === LinkKind.Character || isNpc(target);
 
   return hasFirstName && first.length > minimumLength && !first.startsWith('Der') ? [first] : [];
 }
 
-export function createLinkMatcher(targets: readonly LinkTarget[]): LinkMatcher {
+function namesOf({ target, name, aliases = [] }: NamesOfTarget): string[] {
+  return name ? [name, ...aliases, ...firstNameOf(target, name)] : [...aliases];
+}
+
+export function createLinkMatcher(targets: readonly LinkTarget[], reading: Reading): LinkMatcher {
   const byName = new Map<string, LinkTarget>();
-  const add = (name: string, target: LinkTarget) => {
-    if (name.length >= minimumLength && !linkStopWords.has(name) && !byName.has(name)) {
-      byName.set(name, target);
+  const textLanguage = baseLanguage(reading.text ?? reading.reader);
+
+  // Why: a name that comes later never takes what an earlier one already links, also not with an ending.
+  const addAll = (group: readonly NamesOfTarget[], wordsOf: (names: NamesOfTarget) => readonly string[]) => {
+    const taken = new Set(byName.keys());
+    const isTaken = (word: string) =>
+      endings.some((ending) => word.endsWith(ending) && taken.has(word.slice(0, word.length - ending.length)));
+
+    for (const names of group) {
+      for (const word of wordsOf(names)) {
+        const isLinkable = word.length >= minimumLength && !isLinkStopWord(word, names.language, textLanguage);
+        if (isLinkable && !byName.has(word) && !isTaken(word)) {
+          byName.set(word, names.target);
+        }
+      }
     }
   };
 
-  for (const target of targets) {
-    [target.name, ...target.aliases, ...firstNameOf(target)].forEach((name) => add(name, target));
-  }
-
-  const names = new Set(byName.keys());
-  const isNameWithEnding = (form: string) =>
-    endings.some((ending) => form.endsWith(ending) && names.has(form.slice(0, form.length - ending.length)));
-
-  for (const target of targets) {
-    (target.wordForms ?? []).filter((form) => !isNameWithEnding(form)).forEach((form) => add(form, target));
-  }
+  const [ofText = [], ...ofOthers] = namesByLanguage(targets, reading);
+  addAll(ofText, namesOf);
+  addAll(ofText, ({ wordForms = [] }) => wordForms);
+  ofOthers.forEach((group) => addAll(group, namesOf));
 
   const byPrefix = new Map<string, string[]>();
   for (const name of [...byName.keys()].sort((left, right) => right.length - left.length)) {
     const prefix = name.slice(0, minimumLength);
-    byPrefix.set(prefix, [...(byPrefix.get(prefix) ?? []), name]);
+    const names = byPrefix.get(prefix);
+    if (names) {
+      names.push(name);
+    } else {
+      byPrefix.set(prefix, [name]);
+    }
   }
 
   return (text) => {
@@ -100,11 +141,16 @@ function listItems(list: string): ListItem[] {
 }
 
 // Why: a short name such as "Light" is a term in a list of properties and a common word in a sentence.
-export function createTermListMatcher(targets: readonly LinkTarget[], matchText: LinkMatcher): LinkMatcher {
+export function createTermListMatcher(
+  targets: readonly LinkTarget[],
+  reading: Reading,
+  matchText: LinkMatcher,
+): LinkMatcher {
   const byTerm = new Map<string, LinkTarget>();
+  const [ofText = []] = namesByLanguage(targets, reading);
 
-  for (const target of targets) {
-    for (const form of target.listForms ?? []) {
+  for (const { target, listForms = [] } of ofText) {
+    for (const form of listForms) {
       if (!byTerm.has(form)) {
         byTerm.set(form, target);
       }

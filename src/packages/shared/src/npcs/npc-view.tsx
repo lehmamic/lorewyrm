@@ -46,7 +46,6 @@ export function NpcView({ campaignId, article, npc, articles, toolbar, facts, on
   const hasSheet =
     canEdit && vitals && statblock?.kind !== StatblockSourceKind.Character && (statblock || hasVitals(vitals));
   const picks = npc.statblock?.choices ?? [];
-  const lang = useTextLanguage(article.language);
 
   return (
     <LinkScope scope={LinkScopeKind.Campaign} self={{ kind: LinkKind.Article, id: article.id }}>
@@ -89,10 +88,10 @@ export function NpcView({ campaignId, article, npc, articles, toolbar, facts, on
           {toolbar}
           {facts}
           <NpcGroup campaignId={campaignId} article={article} onChanged={onChanged} />
-          <NpcTexts npc={npc} isCompact lang={lang} />
+          <NpcTexts npc={npc} isCompact language={article.language} />
           {canEdit && (
             <NpcSecretsGroup level={3} isCompact>
-              <NpcSecretTexts npc={npc} lang={lang} />
+              <NpcSecretTexts npc={npc} language={article.language} />
               {!article.companion && (
                 <NpcSectionBlock title={t`Stat block`} level={4}>
                   <NpcBoundary>

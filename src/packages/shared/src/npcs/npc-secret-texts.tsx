@@ -1,10 +1,10 @@
-import { MarkdownText } from '../markdown/markdown-text';
+import { ArticleMarkdown } from '../articles/article-markdown';
 import type { NpcData } from './npc-draft';
 import { NpcSectionBlock } from './npc-section-block';
 import { npcSecretFields } from './npc-text-field';
 import { useNpcLabels } from './use-npc-labels';
 
-export function NpcSecretTexts({ npc, lang }: { npc: NpcData; lang?: string }) {
+export function NpcSecretTexts({ npc, language }: { npc: NpcData; language: string | null | undefined }) {
   const labels = useNpcLabels();
 
   return npcSecretFields.map((field) => {
@@ -12,9 +12,7 @@ export function NpcSecretTexts({ npc, lang }: { npc: NpcData; lang?: string }) {
 
     return text ? (
       <NpcSectionBlock key={field} title={labels[field]} level={4}>
-        <div lang={lang}>
-          <MarkdownText>{text}</MarkdownText>
-        </div>
+        <ArticleMarkdown language={language}>{text}</ArticleMarkdown>
       </NpcSectionBlock>
     ) : null;
   });

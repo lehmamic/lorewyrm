@@ -8,11 +8,10 @@ import { type LinkRules, LinkScopeKind } from './can-link';
 import { createLinkMatcher } from './link-matcher';
 import { remarkAutoLink } from './remark-auto-link';
 
-const match = createLinkMatcher([
-  npcTarget('adria', 'Adria'),
-  articleTarget('port', 'Port Lantern'),
-  compendiumTarget('x:spell:dart', 'Ember Dart'),
-]);
+const match = createLinkMatcher(
+  [npcTarget('adria', 'Adria'), articleTarget('port', 'Port Lantern'), compendiumTarget('x:spell:dart', 'Ember Dart')],
+  { reader: 'en' },
+);
 
 function linksIn(markdown: string, rules: Partial<LinkRules> = {}) {
   const options = { match, rules: { scope: LinkScopeKind.Campaign, self: null, ...rules } };
@@ -92,7 +91,7 @@ describe('remarkAutoLink', () => {
 describe('remarkAutoLink with a replaced entry', () => {
   const renamed = { ...compendiumTarget('x:item:lamp', 'Lamp'), replacedIds: ['x:item:candle'] };
   const options = {
-    match: createLinkMatcher([renamed]),
+    match: createLinkMatcher([renamed], { reader: 'en' }),
     rules: { scope: LinkScopeKind.Campaign, self: null },
   };
 

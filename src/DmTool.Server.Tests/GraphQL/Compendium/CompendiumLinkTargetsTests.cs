@@ -47,16 +47,8 @@ public sealed class CompendiumLinkTargetsTests
     [InlineData(true, "Lantern Oath, Rope Knot")]
     public async Task ANameOfABookNeedsItsLicense(bool hasLicense, string names)
     {
-        if (hasLicense)
-        {
-            var license = BookLicense.Assign(
-                _viewer, BookId.From($"dnd-2024:{ClosedBook}"), UserId.New(), WorldFactory.CreatedAt);
-            _licenses.ListByUsersAsync(Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
-                .Returns([license]);
-        }
-
         var result = await ExecuteAsync(
-            _ => """{ compendiumLinkTargets(systemId: "dnd-2024", includeOwnBooks: true) { name } }""");
+            _ => """{ compendiumLinkTargets(systemId: "dnd-2024", includeOwnBooks: true) { name } }""", hasLicense);
 
         var targets = result.GetProperty("data").GetProperty("compendiumLinkTargets").EnumerateArray();
         Assert.Equal(names, string.Join(", ", targets.Select(target => target.GetProperty("name").GetString())));
@@ -70,9 +62,35 @@ public sealed class CompendiumLinkTargetsTests
 
         var target = Assert.Single(result.GetProperty("data").GetProperty("compendiumLinkTargets").EnumerateArray());
         Assert.Equal(
-            """{"name":"Rope Knot","wordForms":["Seilknotens"],"listForms":["Knoten"]}""",
+            """{"name":"Seilknoten","wordForms":["Seilknotens"],"listForms":["Knoten"]}""",
             JsonSerializer.Serialize(target));
         Assert.DoesNotContain("Laternen", result.GetRawText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ServesTheNamesAndFormsOfEveryLanguageAndNoneOfAClosedBook()
+    {
+        var result = await ExecuteAsync(
+            _ => """{ compendiumLinkTargets(systemId: "dnd-2024") { texts { language name wordForms listForms } } }""");
+
+        var target = Assert.Single(result.GetProperty("data").GetProperty("compendiumLinkTargets").EnumerateArray());
+        Assert.Equal(
+            """[{"language":"de","name":"Seilknoten","wordForms":["Seilknotens"],"listForms":["Knoten"]},"""
+            + """{"language":"en","name":"Rope Knot","wordForms":[],"listForms":[]}]""",
+            JsonSerializer.Serialize(target.GetProperty("texts")));
+        Assert.DoesNotContain("Laternen", result.GetRawText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ServesAFormOfALanguageWithoutAName()
+    {
+        var result = await ExecuteAsync(
+            _ => """{ compendiumLinkTargets(systemId: "dnd-2024", includeOwnBooks: true) { texts { language name } } }""",
+            hasLicense: true);
+
+        var texts = result.GetProperty("data").GetProperty("compendiumLinkTargets").EnumerateArray()
+            .Select(target => JsonSerializer.Serialize(target.GetProperty("texts")));
+        Assert.Contains("""[{"language":"de","name":null},{"language":"en","name":"Lantern Oath"}]""", texts);
     }
 
     [Fact]
@@ -96,8 +114,16 @@ public sealed class CompendiumLinkTargetsTests
             error.GetProperty("extensions").GetProperty("code").GetString()!);
     }
 
-    private async Task<JsonElement> ExecuteAsync(Func<string, string> query)
+    private async Task<JsonElement> ExecuteAsync(Func<string, string> query, bool hasLicense = false)
     {
+        if (hasLicense)
+        {
+            var license = BookLicense.Assign(
+                _viewer, BookId.From($"dnd-2024:{ClosedBook}"), UserId.New(), WorldFactory.CreatedAt);
+            _licenses.ListByUsersAsync(Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
+                .Returns([license]);
+        }
+
         var compendium = Substitute.For<ICompendiumRepository>();
         compendium.ListNamesAsync(RuleSystemCatalog.DnD2024, SourceAccess.OnlyOpen, Token)
             .ReturnsForAnyArgs(call => NamesOpenTo(call.Arg<SourceAccess>()));
@@ -148,7 +174,7 @@ public sealed class CompendiumLinkTargetsTests
             CompendiumEntryFactory.Layered(
                 "dnd-2024:item:rope-knot",
                 CompendiumEntryFactory.SrdLayer(
-                    name: CompendiumEntryFactory.Text("Rope Knot"),
+                    name: CompendiumEntryFactory.Text("Rope Knot", "Seilknoten"),
                     forms: CompendiumEntryFactory.Forms(["Seilknotens"], ["Knoten"], "de"))),
         ];
 

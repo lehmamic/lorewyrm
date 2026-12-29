@@ -136,6 +136,9 @@ public sealed class ArticleLanguageHandlerTests
         Assert.Equal("Toll Keeper", target.Name);
         Assert.Empty(target.Aliases);
         Assert.Equal(["Zollwart", "Der Schlagbaum"], target.SearchTexts);
+        Assert.Equal(
+            [("de", "Zollwart", "Der Schlagbaum"), ("en", "Toll Keeper", "")],
+            target.Texts.Select(text => (text.Language, text.Name, string.Join(", ", text.Aliases))));
     }
 
     [Fact]

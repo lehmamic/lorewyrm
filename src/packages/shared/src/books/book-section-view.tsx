@@ -164,6 +164,7 @@ export function BookSectionView({
         <SectionText key={`${section.language}-${measures.system}`} ref={readText}>
           <BookOfTextContext value={book}>
             <MarkdownText
+              language={section.language}
               components={isInPanel ? panelComponents : pageComponents}
               urlTransform={(url) => transformBookUrl(url, { images, imageUrl })}
             >

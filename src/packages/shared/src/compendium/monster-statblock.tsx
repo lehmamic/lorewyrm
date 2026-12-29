@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 
+import { PluginText } from '../links/plugin-text';
 import { HeaderLineText } from '../plugin-display/header-line.styled';
 import type { EntryBadge } from './entry-badge';
 import { EntryCard } from './entry-card.styled';
@@ -24,18 +25,30 @@ export type MonsterStatblockProps = {
   facts: readonly EntryFact[];
   badges?: readonly EntryBadge[];
   abilities: readonly EntryScore[];
+  language?: string;
   children?: ReactNode;
 };
 
-export function MonsterStatblock({ subtitle, facts, badges = [], abilities, children }: MonsterStatblockProps) {
+export function MonsterStatblock({
+  subtitle,
+  facts,
+  badges = [],
+  abilities,
+  language,
+  children,
+}: MonsterStatblockProps) {
   const { t } = useLingui();
   const names = useAbilityNames();
 
   return (
     <EntryCard>
-      {subtitle && <HeaderLineText>{subtitle}</HeaderLineText>}
+      {subtitle && (
+        <HeaderLineText>
+          <PluginText language={language}>{subtitle}</PluginText>
+        </HeaderLineText>
+      )}
       <EntryViewBadges badges={badges} />
-      <EntryFacts facts={facts} />
+      <EntryFacts facts={facts} language={language} isLinked />
       {abilities.length > 0 && (
         <AbilityArea>
           <AbilityList aria-label={t`Abilities`}>

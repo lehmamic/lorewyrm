@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { type AppCommand, type AppCommandHit, AppCommandSearchKind } from '../app-commands';
+import { type AppCommand, type AppCommandFound, type AppCommandHit, AppCommandSearchKind } from '../app-commands';
 
 export const minQueryLength = 2;
 
@@ -9,19 +9,20 @@ const queryDelay = 150;
 type QueryResult = {
   text: string;
   commands: readonly AppCommand[];
-  hits: ReadonlyMap<string, AppCommandHit[]>;
+  found: ReadonlyMap<string, AppCommandFound>;
   hasFailed: boolean;
 };
 
 export type QueryHits = {
   hitsOf: (command: AppCommand) => AppCommandHit[];
+  notLoadedOf: (command: AppCommand) => number;
   isCurrent: boolean;
   isLoading: boolean;
   hasFailed: boolean;
 };
 
 async function findAll(commands: readonly AppCommand[], text: string): Promise<QueryResult> {
-  const hits = new Map<string, AppCommandHit[]>();
+  const found = new Map<string, AppCommandFound>();
   let hasFailed = false;
 
   await Promise.all(
@@ -31,14 +32,14 @@ async function findAll(commands: readonly AppCommand[], text: string): Promise<Q
       }
 
       try {
-        hits.set(id, await search.find(text));
+        found.set(id, await search.find(text));
       } catch {
         hasFailed = true;
       }
     }),
   );
 
-  return { text, commands, hits, hasFailed };
+  return { text, commands, found, hasFailed };
 }
 
 export function useQueryHits(commands: readonly AppCommand[], text: string, isActive: boolean): QueryHits {
@@ -72,7 +73,11 @@ export function useQueryHits(commands: readonly AppCommand[], text: string, isAc
   const isCurrent = usable?.text === text;
 
   return {
-    hitsOf: (command) => usable?.hits.get(command.id) ?? [],
+    hitsOf: (command) => usable?.found.get(command.id)?.hits ?? [],
+    notLoadedOf: ({ id }) => {
+      const found = isCurrent ? usable?.found.get(id) : undefined;
+      return found ? found.total - found.hits.length : 0;
+    },
     isCurrent,
     isLoading: isSearching && !isCurrent,
     hasFailed: isCurrent && !!usable?.hasFailed,

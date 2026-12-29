@@ -92,7 +92,7 @@ describe('createAppSteering', () => {
   });
 
   it('searches lists and sources, best hit first, and survives a source that fails', async () => {
-    const find = vi.fn(() => Promise.resolve([hit('Ember Dart')]));
+    const find = vi.fn(() => Promise.resolve({ hits: [hit('Ember Dart')], total: 130 }));
     const steering = setUp([
       command('list', { search: listSearch('Old Harbour', 'Harbour', 'Tower') }),
       command('query', { search: { kind: AppCommandSearchKind.Query, group: AppCommandGroup.Compendium, find } }),
@@ -101,7 +101,7 @@ describe('createAppSteering', () => {
       }),
     ]);
 
-    const { hits, hasFailed } = await steering.search(' harbour ');
+    const { hits, total, hasFailed } = await steering.search(' harbour ');
 
     expect(find).toHaveBeenCalledWith('harbour');
     expect(hits).toEqual([
@@ -109,16 +109,18 @@ describe('createAppSteering', () => {
       { commandId: 'list', title: 'Old Harbour', description: undefined, parameters: { id: 'Old Harbour' } },
       { commandId: 'query', title: 'Ember Dart', description: undefined, parameters: { id: 'Ember Dart' } },
     ]);
+    expect(total).toBe(132);
     expect(hasFailed).toBe(true);
     expect((await steering.search('harbour', 'list')).hasFailed).toBe(false);
   });
 
-  it('limits the hits', async () => {
+  it('limits the hits and says how many there are', async () => {
     const titles = Array.from({ length: 50 }, (_, index) => `Article ${index}`);
 
-    expect((await setUp([command('list', { search: listSearch(...titles) })]).search('')).hits).toHaveLength(
-      maxSteeringHits,
-    );
+    const { hits, total } = await setUp([command('list', { search: listSearch(...titles) })]).search('');
+
+    expect(hits).toHaveLength(maxSteeringHits);
+    expect(total).toBe(50);
   });
 
   it('stays on the page while an editor has unsaved input', async () => {

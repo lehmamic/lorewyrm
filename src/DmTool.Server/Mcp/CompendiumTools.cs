@@ -16,7 +16,8 @@ public sealed class CompendiumTools(IMediator mediator)
     [McpServerTool(Name = "search_compendium", ReadOnly = true)]
     [Description(
         "Searches the compendium of one rule system (spells, monsters, magic items, rules and more). "
-        + "Without a campaign only the SRD; with a campaign also the books unlocked in it. Without a campaign administrators find every book.")]
+        + "Without a campaign only the SRD; with a campaign also the books unlocked in it. Without a campaign administrators find every book. "
+        + "Long results come in pages: hasNextPage says that there are more than returned, totalCount how many. Move the offset.")]
     public async Task<CompendiumPageResponse> SearchCompendium(
         [Description("The rule system id, e.g. dnd-2024.")] string systemId,
         [Description("Text to look for in the names, in any language.")] string? search = null,

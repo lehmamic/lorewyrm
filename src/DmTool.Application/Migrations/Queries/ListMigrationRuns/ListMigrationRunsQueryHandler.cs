@@ -8,13 +8,13 @@ public sealed class ListMigrationRunsQueryHandler(
     IMigrationRunRepository runs, MigrationRunResponses responses, IAuthorizationPolicy policy)
     : IQueryHandler<ListMigrationRunsQuery, IReadOnlyList<MigrationRunResponse>>
 {
-    public const int Limit = 200;
-
     public async ValueTask<IReadOnlyList<MigrationRunResponse>> Handle(
         ListMigrationRunsQuery query, CancellationToken cancellationToken)
     {
         policy.EnsureAdministrator();
 
-        return await responses.CreateAsync(await runs.ListNewestAsync(Limit, cancellationToken), cancellationToken);
+        var limit = Math.Clamp(query.Limit, 1, ListMigrationRunsQuery.MaxLimit);
+
+        return await responses.CreateAsync(await runs.ListNewestAsync(limit, cancellationToken), cancellationToken);
     }
 }

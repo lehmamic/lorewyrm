@@ -1,6 +1,7 @@
 export {
   type AppCommand,
   AppCommandEffect,
+  type AppCommandFound,
   AppCommandGroup,
   type AppCommandHit,
   type AppCommandListSearch,

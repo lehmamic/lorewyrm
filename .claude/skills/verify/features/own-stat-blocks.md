@@ -9,6 +9,7 @@ A game master copies a monster, changes it, prints it as a card and can undo a d
 - `statblock-print` prints it, in English or German, on A4 or Letter.
 - `statblock-delete-undo` deletes and restores it.
 - `statblock-hidden` keeps all of them from players.
+- `statblock-all-monsters` reaches every monster by scrolling and says how many there are, also without a text.
 - The search of a monster heads its results by the groups of the rule system, where it declares some.
 
 ## How to get to it (user POV)
@@ -51,6 +52,13 @@ click in navigation "Planning" link "Stat blocks"
 see h1 "Stat blocks"
 click button "New stat block"
 click in form "New stat block" radio "Copy of a monster"
+text in form "New stat block" status "matches"
+focus in form "New stat block" combobox "Search a monster"
+press "End"
+settle
+press "End"
+settle
+shot more-monsters
 fill in form "New stat block" textbox /^Name/ "Cellar Toad"
 fill in form "New stat block" combobox "Search a monster" "Cave Toad"
 click in form "New stat block" option /^Cave Toad/

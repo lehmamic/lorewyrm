@@ -37,7 +37,7 @@ const tools = [
   {
     name: 'search_commands',
     description:
-      'Finds entries, pages and parts of the page by name. Every hit is a command with ready parameters: pass both unchanged to run_command. Ids of the data server do not work as parameters of these commands.',
+      'Finds entries, pages and parts of the page by name. Every hit is a command with ready parameters: pass both unchanged to run_command. Ids of the data server do not work as parameters of these commands. When total is larger than the number of hits, there are more: search for a longer name or in one command.',
     inputSchema: schemaOf(
       { text: text('Name or part of it'), command: text('Id of a searchable command, to search only its hits') },
       ['text'],

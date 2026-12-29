@@ -10,14 +10,16 @@ const hit = (title: string, group = 'world', extra: { description?: string; isMa
 });
 
 describe('rankHits', () => {
-  it('shows at most five hits per group in their order', () => {
+  it('shows at most five hits per group in their order and counts them all', () => {
     const groups = rankHits(
       ['a', 'b', 'c', 'd', 'e', 'f'].map((title) => hit(title)),
       '',
       [],
+      new Map([['world', 40]]),
     );
 
     expect(groups).toHaveLength(1);
+    expect(groups[0].total).toBe(46);
     expect(groups[0].hits.map(({ title }) => title)).toEqual(['a', 'b', 'c', 'd', 'e']);
   });
 

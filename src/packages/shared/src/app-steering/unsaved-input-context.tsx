@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext, useInsertionEffect, useState } from 'react';
+import { createContext, type ReactNode, useContext, useInsertionEffect, useMemo, useState } from 'react';
 
 export type UnsavedInput = {
   announce: () => () => void;
@@ -28,6 +28,23 @@ export function UnsavedInputProvider({ children }: { children: ReactNode }) {
 
 export function useUnsavedInput(): UnsavedInput | null {
   return useContext(UnsavedInputContext);
+}
+
+export function UnsavedInputScope({ children }: { children: ReactNode }) {
+  const outer = useUnsavedInput();
+  const [inner] = useState(createUnsavedInput);
+  const both = useMemo<UnsavedInput>(
+    () => ({
+      announce: () => {
+        const withdrawals = [inner.announce(), outer?.announce()];
+        return () => withdrawals.forEach((withdraw) => withdraw?.());
+      },
+      exists: inner.exists,
+    }),
+    [inner, outer],
+  );
+
+  return <UnsavedInputContext value={both}>{children}</UnsavedInputContext>;
 }
 
 export function useAnnounceUnsavedInput(isDirty: boolean) {

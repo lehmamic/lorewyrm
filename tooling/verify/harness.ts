@@ -23,7 +23,7 @@ const evidence = process.argv[6]!;
 const webUrl = localUrl(webPort);
 const mailUrl = localUrl(mailPort);
 const issuer = createIssuer(localUrl(port));
-const api = createApi(localUrl(serverPort), issuer.accessToken, localUrl(port));
+const api = createApi(localUrl(serverPort), (person) => issuer.accessToken(person), localUrl(port));
 const memories = new Map<string, Memory>();
 const windows = new Map<string, Promise<OpenWindow>>();
 const lastFeatures = new WeakMap<Surface, string>();
@@ -123,7 +123,8 @@ const server = createServer((request, response) => {
   const answer = async () => {
     const url = new URL(request.url ?? '/', localUrl(port));
     if (url.pathname === '/verify/token') {
-      response.end(issuer.accessToken(parsePerson(url.searchParams.get('person') ?? '')));
+      const guest = url.searchParams.get('guest') ?? undefined;
+      response.end(issuer.accessToken(parsePerson(url.searchParams.get('person') ?? ''), guest));
     } else if (url.pathname === '/verify/drive' && request.method === 'POST') {
       const body = JSON.parse(await readBody(request)) as DriveRequest;
       const queue = `${body.surface}:${body.person}`;

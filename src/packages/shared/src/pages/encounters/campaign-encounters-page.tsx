@@ -19,19 +19,23 @@ import {
 
 import { EncounterBuilder } from '../../encounters/encounter-builder';
 import { EncounterList } from '../../encounters/encounter-list';
-import { useCreateEncounter } from '../../encounters/use-create-encounter';
-import { useErrorToast } from '../../feedback/use-error-toast';
+import { encounterListSchema } from '../../encounters/encounter-list-schema';
+import { NewEncounter } from '../../encounters/new-encounter';
 import { useLocale } from '../../i18n/locale-provider';
+import { NewEntryForm } from '../../new-entry/new-entry-form';
+import { newEntryPath } from '../../new-entry/new-entry-url';
 import { AppPath, campaignEncountersPath, campaignPath } from '../../routing/app-path';
+import { urlSearchOf, useUrlState } from '../../routing/url-state';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { campaignEncountersPageQuery } from './__generated__/campaignEncountersPageQuery.graphql';
 
-function CampaignEncounters({ campaignId, encounterId }: { campaignId: string; encounterId: string | null }) {
+type CampaignEncountersProps = { campaignId: string; encounterId: string | null; isCreating: boolean };
+
+function CampaignEncounters({ campaignId, encounterId, isCreating }: CampaignEncountersProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
-  const showError = useErrorToast();
-  const creation = useCreateEncounter(campaignId);
+  const [listState] = useUrlState(encounterListSchema);
   const { campaign } = useLazyLoadQuery<campaignEncountersPageQuery>(
     graphql`
       query campaignEncountersPageQuery($id: ID!, $locale: String!) {
@@ -46,6 +50,7 @@ function CampaignEncounters({ campaignId, encounterId }: { campaignId: string; e
             ...encounterBuilder_encounter
           }
           ...encounterBuilder_campaign
+          ...newEncounter_campaign
         }
       }
     `,
@@ -71,6 +76,7 @@ function CampaignEncounters({ campaignId, encounterId }: { campaignId: string; e
 
   const { encounters } = campaign;
   const active = encounters.find(({ id }) => id === encounterId);
+  const listSearch = urlSearchOf(encounterListSchema, listState);
   const hasEncounters = encounters.length > 0;
 
   return (
@@ -84,18 +90,19 @@ function CampaignEncounters({ campaignId, encounterId }: { campaignId: string; e
             <Link to={campaignPath(campaign.id)}>{campaign.name}</Link>
           </WorkspaceSubtitle>
         </WorkspaceHeader>
-        <Button
-          variant={ButtonVariant.Primary}
-          iconStart={<Plus aria-hidden />}
-          disabled={creation.isProcessing}
-          onClick={() => void creation.create(encounters.map(({ title }) => title)).catch(showError)}
-        >
-          {t`New encounter`}
+        <Button asChild variant={ButtonVariant.Primary} iconStart={<Plus aria-hidden />}>
+          <Link to={newEntryPath(campaignEncountersPath(campaign.id), {}, listSearch)}>{t`New encounter`}</Link>
         </Button>
         {hasEncounters && <EncounterList campaignId={campaign.id} encounters={encounters} activeId={encounterId} />}
       </WorkspaceSidebar>
       <WorkspaceContent>
-        {active ? (
+        {isCreating ? (
+          <NewEntryForm>
+            <PageQueryBoundary>
+              <NewEncounter campaign={campaign} />
+            </PageQueryBoundary>
+          </NewEntryForm>
+        ) : active ? (
           <EncounterBuilder key={active.id} encounter={active} campaign={campaign} />
         ) : encounterId ? (
           <EmptyState
@@ -119,12 +126,12 @@ function CampaignEncounters({ campaignId, encounterId }: { campaignId: string; e
   );
 }
 
-export function CampaignEncountersPage() {
+export function CampaignEncountersPage({ isCreating = false }: { isCreating?: boolean }) {
   const { campaignId = '', encounterId = null } = useParams();
 
   return (
     <PageQueryBoundary>
-      <CampaignEncounters key={campaignId} campaignId={campaignId} encounterId={encounterId} />
+      <CampaignEncounters key={campaignId} campaignId={campaignId} encounterId={encounterId} isCreating={isCreating} />
     </PageQueryBoundary>
   );
 }

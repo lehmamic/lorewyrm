@@ -1046,7 +1046,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
 
     private async Task<ArticleResponse> UpdateNpcAsync(Article npc, NpcDetailsData details) =>
         await new UpdateArticleCommandHandler(
-                _context.Articles, _context.Scopes, _context.NpcReferencesWith(_engine),
+                _context.Articles, _context.Scopes, _context.ArticleDetailsWith(_engine), _context.NpcReferencesWith(_engine),
                 _context.NpcFightMaximumsWith(_sessions, _engine), _context.Policy, _context.Clock)
             .Handle(
                 new UpdateArticleCommand(npc.Id, npc.Name, npc.Category, npc.Status, null, null, null, [], Npc: details), Token);

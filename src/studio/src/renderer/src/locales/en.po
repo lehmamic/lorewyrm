@@ -80,6 +80,7 @@ msgid "Again"
 msgstr "Again"
 
 #: src/studio/src/renderer/src/agent/agent-panel.tsx
+#: src/studio/src/renderer/src/agent/agent-side-tool.tsx
 #: src/studio/src/renderer/src/settings/agent-settings-extension.tsx
 #: src/studio/src/renderer/src/settings/agent-settings.tsx
 msgid "Agent"
@@ -177,11 +178,6 @@ msgstr "Checking"
 #: src/studio/src/renderer/src/app-control/app-control.tsx
 msgid "Click or type to stop"
 msgstr "Click or type to stop"
-
-#: src/studio/src/renderer/src/agent/agent-panel.tsx
-#: src/studio/src/renderer/src/agent/agent-toggle.tsx
-msgid "Close agent"
-msgstr "Close agent"
 
 #: src/studio/src/renderer/src/agent/agent-job-result.tsx
 msgid "Close result"
@@ -445,7 +441,6 @@ msgstr "Only needed when the page shows one."
 msgid "Only the installed app for macOS updates itself."
 msgstr "Only the installed app for macOS updates itself."
 
-#: src/studio/src/renderer/src/agent/agent-toggle.tsx
 #: src/studio/src/renderer/src/commands/studio-commands.tsx
 msgid "Open agent"
 msgstr "Open agent"
@@ -794,10 +789,6 @@ msgstr "Web, reads and writes files"
 #: src/studio/src/renderer/src/agent/use-agent-texts.ts
 msgid "Web, reads files"
 msgstr "Web, reads files"
-
-#: src/studio/src/renderer/src/agent/agent-panel.tsx
-msgid "Width of the agent panel"
-msgstr "Width of the agent panel"
 
 #: src/studio/src/renderer/src/agent/agent-panel.tsx
 msgid "Work on this page with the agent"

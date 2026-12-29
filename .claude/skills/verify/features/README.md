@@ -14,7 +14,7 @@ The maintained description of how a user reaches each feature and what proves th
 - `verify.ts journey <file name>` runs every block marked `steps <person>` of a file from top to bottom. The map is what is executed, so
   a journey that passes is a map that is right.
 - **Web and Studio are the same map.** A journey runs in the web app, and with `--on studio` in the Studio. A block marked
-  `steps <person> on web` or `on studio` always runs there, such as a link in a mail or the agent panel.
+  `steps <person> on web` or `on studio` always runs there, such as a link in a mail or the agent of the Studio.
 - A block mixes clicks with `graphql`, `mcp`, `agent` and `http`. A block with calls only opens no window.
 - A journey changes data and runs once per launch, on one of the two. All pass on one launch in the order below.
 - Each person has a window of their own. Journeys for different people can run at the same time.
@@ -62,7 +62,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 23 | [Use tools beside the page](use-tools-beside-the-page.md) | panel, refresh, phone | |
 | 24 | [Lose the connection](lose-the-connection.md) | offline notice, old data, newest data once back, start offline | |
 | 25 | [Change the settings of a person](change-settings.md) | theme, language, units, paper size, install, sign out | |
-| 26 | [Work with an agent](work-with-an-agent.md) | MCP, the panel of the Studio, sessions, steering the app | |
+| 26 | [Work with an agent](work-with-an-agent.md) | MCP, the tool in the Studio, sessions, steering the app | |
 | 27 | [Update the Studio](update-the-studio.md) | check, download, notice, no restart while an agent works | |
 | 28 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, rename of an entry, trial migration | after 1 to 27 |
 | 29 | [Choose with explanations, locks and what is already there](choose-with-reasons.md) | locks with reasons, confirmation, own things, groups, level up, change, two languages | after 1 to 28 |

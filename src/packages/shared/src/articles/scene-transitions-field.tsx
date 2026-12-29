@@ -20,7 +20,7 @@ export type SceneTransitionsFieldProps = {
   value: readonly SceneTransitionDraft[];
   onChange: (change: (current: readonly SceneTransitionDraft[]) => SceneTransitionDraft[]) => void;
   scenes: readonly ArticleListItem[];
-  onCreate: (name: string, assign: (id: string) => void) => void;
+  onCreate?: (name: string, assign: (id: string) => void) => void;
 };
 
 export function SceneTransitionsField({ value, onChange, scenes, onCreate }: SceneTransitionsFieldProps) {
@@ -50,7 +50,7 @@ export function SceneTransitionsField({ value, onChange, scenes, onCreate }: Sce
                     onChange={(targetId) => patch(draft.key, { targetId })}
                     candidates={scenes.filter((scene) => !taken.has(scene.id))}
                     createCategory={ArticleCategory.Scene}
-                    onCreate={(name) => onCreate(name, (targetId) => patch(draft.key, { targetId }))}
+                    onCreate={onCreate && ((name) => onCreate(name, (targetId) => patch(draft.key, { targetId })))}
                   />
                   <IconButton
                     size={ControlSize.Small}

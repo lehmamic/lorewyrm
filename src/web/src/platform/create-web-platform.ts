@@ -55,5 +55,6 @@ export function createWebPlatform(
     },
     studioDownloadUrl: studioDownloadUrlFor(target.navigator),
     clientUpdate: { reload },
+    asksBeforeClosing: true,
   };
 }

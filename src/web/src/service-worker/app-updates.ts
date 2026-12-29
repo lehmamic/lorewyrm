@@ -90,11 +90,11 @@ export class AppUpdates {
   reload(): void {
     this.set({ isReloading: true });
     const waiting = this.registration?.waiting;
-    if (!waiting) {
+    void (waiting ? this.takeOver(waiting, takeOverLimit) : Promise.resolve()).then(() => {
       this.target.location.reload();
-      return;
-    }
-    void this.takeOver(waiting, takeOverLimit).then(() => this.target.location.reload());
+      // The browser asks when input is unsaved, and the person can stay
+      this.set({ isReloading: false });
+    });
   }
 
   // A plain reload would show the cached old version again

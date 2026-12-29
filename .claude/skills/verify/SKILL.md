@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Drives the real Lorewyrm app (DM Tool) to prove that a change works, in the web app, in the Electron Studio, over MCP and over the GraphQL and HTTP API - starts an isolated server, MongoDB, mail and sign-in from this checkout, clicks through a feature as game master, player or administrator, calls the same server like an agent, opens every page in every width, and keeps screenshots, transcripts and answers as evidence. Use after a change to the web app, the Studio, its agent panel, @lorewyrm/shared, the design system, the server, GraphQL, MCP tools, permissions, mail, package upload or a rule plugin, when asked to verify, smoke test, run, start, try, screenshot or demo the app, and before you say that a feature works.
+description: Drives the real Lorewyrm app (DM Tool) to prove that a change works, in the web app, in the Electron Studio, over MCP and over the GraphQL and HTTP API - starts an isolated server, MongoDB, mail and sign-in from this checkout, clicks through a feature as game master, player or administrator, calls the same server like an agent, opens every page in every width, and keeps screenshots, transcripts and answers as evidence. Use after a change to the web app, the Studio, its agent tool, @lorewyrm/shared, the design system, the server, GraphQL, MCP tools, permissions, mail, package upload or a rule plugin, when asked to verify, smoke test, run, start, try, screenshot or demo the app, and before you say that a feature works.
 ---
 
 # Verify Lorewyrm

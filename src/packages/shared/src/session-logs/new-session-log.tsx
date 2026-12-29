@@ -4,8 +4,11 @@ import { graphql } from 'react-relay';
 
 import { Alert, Button, Card, Spinner, Tone } from '@lorewyrm/design-system';
 
+import { useOpenCreatedEntry } from '../new-entry/new-entry-form';
+import { usePlayedFilter } from '../played/use-played-filter';
 import { QueryBoundary } from '../relay/query-boundary';
 import { useFreshQuery } from '../relay/use-fresh-query';
+import { sessionLogPath } from '../routing/app-path';
 import type { newSessionLogQuery } from './__generated__/newSessionLogQuery.graphql';
 import { createSessionLogDraft } from './session-log-draft';
 import { SessionLogEditor } from './session-log-editor';
@@ -18,7 +21,7 @@ type NewSessionLogProps = {
   sessionId: string;
   sessionStatus: string;
   isGameMaster: boolean;
-  onClose: () => void;
+  onCancel: () => void;
 };
 
 function DraftedSessionLog({
@@ -27,9 +30,11 @@ function DraftedSessionLog({
   sessionStatus,
   isGameMaster,
   request,
-  onClose,
+  onCancel,
 }: NewSessionLogProps & { request: string }) {
   const { t } = useLingui();
+  const openCreated = useOpenCreatedEntry();
+  const { search } = usePlayedFilter();
   const { execute, isProcessing } = useAddSessionLogMutation(sessionId);
   const { node } = useFreshQuery<newSessionLogQuery>(
     graphql`
@@ -70,8 +75,9 @@ function DraftedSessionLog({
       isReleased={false}
       isSecretReleased={false}
       isProcessing={isProcessing}
-      onSave={(draft) =>
-        execute({
+      submitLabel={t`Create`}
+      onSave={async (draft) => {
+        const response = await execute({
           input: {
             sessionId,
             kind: draft.kind,
@@ -79,9 +85,11 @@ function DraftedSessionLog({
             secret: isGameMaster ? draft.secret : null,
             characterId: draft.character?.id ?? null,
           },
-        })
-      }
-      onClose={onClose}
+        });
+        return response.addSessionLog.sessionLog!.id;
+      }}
+      onSaved={(id) => openCreated(sessionLogPath(campaignId, sessionId, id, search))}
+      onCancel={onCancel}
     />
   );
 }
@@ -107,7 +115,7 @@ export function NewSessionLog(props: NewSessionLogProps) {
           >
             <LogEditorActions>
               <Button onClick={() => retry(reset)}>{t`Try again`}</Button>
-              <Button onClick={props.onClose}>{t`Cancel`}</Button>
+              <Button onClick={props.onCancel}>{t`Cancel`}</Button>
             </LogEditorActions>
           </Alert>
         )}

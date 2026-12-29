@@ -39,6 +39,7 @@ type SessionDetailProps = {
   scenes: readonly SceneOption[];
   worlds: readonly WorldOption[];
   homeWorldName: string;
+  isWritingLog: boolean;
   onChanged: () => void;
   onGone: () => void;
   onRestored: () => void;
@@ -50,6 +51,7 @@ export function SessionDetail({
   scenes,
   worlds,
   homeWorldName,
+  isWritingLog,
   onChanged,
   onGone,
   onRestored,
@@ -89,6 +91,7 @@ export function SessionDetail({
       sessionId={id}
       sessionStatus={status}
       isGameMaster={viewerCanEdit}
+      isWriting={isWritingLog}
     />
   );
 

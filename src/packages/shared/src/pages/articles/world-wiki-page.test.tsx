@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -46,6 +46,39 @@ describe('WorldWikiPage', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'An old war' })).toBeInTheDocument();
     expect(screen.getByRole('treeitem', { name: 'An old war' })).toBeInTheDocument();
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+  });
+
+  it('creates an article from the form and opens it to read', async () => {
+    const articles = [coast, town];
+    const onMutation = vi.fn((_name: string, variables: Record<string, unknown>) => {
+      const article = articleFixture({ id: 'mill', name: variables.name as string, parentId: 'coast' });
+      articles.push(article);
+      return { createArticle: { article, errors: null } };
+    });
+    const { router } = renderApp({
+      path: '/worlds/world-1/wiki/new?forParent=coast&category=SCENE',
+      fetchGraphQL: createFixtureApi({ worlds: [worldFixture()], articles, onMutation }),
+    });
+
+    const form = await screen.findByRole('form', { name: 'New article' });
+    await userEvent.type(within(form).getByRole('textbox', { name: /^Name/ }), 'Old mill');
+    await userEvent.type(within(form).getByRole('textbox', { name: 'Short description' }), 'It never stops');
+    expect(onMutation).not.toHaveBeenCalled();
+    await userEvent.click(within(form).getByRole('button', { name: 'Create' }));
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Old mill' })).toBeInTheDocument();
+    expect(screen.queryByRole('form')).not.toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/worlds/world-1/wiki/mill');
+    expect(onMutation).toHaveBeenCalledExactlyOnceWith(
+      'useCreateArticleMutation',
+      expect.objectContaining({
+        worldId: 'world-1',
+        name: 'Old mill',
+        category: 'GENERAL',
+        summary: 'It never stops',
+        parentId: 'coast',
+      }),
+    );
   });
 
   it('moves an article among its siblings with Alt+ArrowDown', async () => {

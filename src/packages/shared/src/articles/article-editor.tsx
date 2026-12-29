@@ -18,105 +18,83 @@ import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { AliasInput } from '../links/alias-input';
 import { MarkdownInput } from '../markdown/markdown-input';
-import { isPerson, type NpcDraft, npcDraftOf, npcInputOf } from '../npcs/npc-draft';
+import { isPerson, type NpcDraft } from '../npcs/npc-draft';
 import { NpcFields } from '../npcs/npc-fields';
 import { ArticleCategory } from './article-category';
-import type { ArticleData } from './article-data';
+import { type ArticleDraft, type ArticleInput, articleInputOf } from './article-draft';
 import { ArticleEditorForm, EditorActions, MetaFields } from './article-editor.styled';
 import type { ArticleListItem } from './article-list-item';
 import { ArticleReferenceField } from './article-reference-field';
 import { type ArticleScope, ArticleScopeKind } from './article-scope';
 import { descendantIds } from './article-tree';
 import { referenceFieldsOf } from './reference-fields';
-import { changedTransitions, draftsOf, type SceneTransitionDraft } from './scene-transition-drafts';
 import { SceneTransitionsField } from './scene-transitions-field';
 import { useArticleLabels } from './use-article-labels';
 import { useCategoryOptions } from './use-category-options';
 import { useCreateArticleInScope } from './use-create-article-in-scope';
-import { useUpdateArticleMutation } from './use-update-article-mutation';
 
 export type ArticleTextDraft = { name?: string; summary?: string; content?: string };
 
 export type ArticleEditorProps = {
-  article: ArticleData;
+  articleId: string | null;
+  saved: ArticleDraft;
   initialDraft?: ArticleTextDraft;
+  label: string;
+  submitLabel: string;
   scope: ArticleScope;
   articles: readonly ArticleListItem[];
   candidates: readonly ArticleListItem[];
+  isCompanion?: boolean;
+  chosenEntryId?: string | null;
+  isProcessing: boolean;
+  onSave: (input: ArticleInput) => Promise<void>;
   onCancel: () => void;
-  onSaved: () => void;
   onCandidatesChanged: () => void;
 };
 
 export const articleNameMaximumLength = 200;
 const roleMaximumLength = 200;
 
-type ArticleDraft = {
-  name: string;
-  aliases: readonly string[];
-  category: string;
-  summary: string;
-  content: string;
-  parentId: string | null;
-  role: string;
-  references: Record<string, string | null>;
-  npc: NpcDraft | null;
-  transitions: SceneTransitionDraft[];
-};
-
-function draftOf(article: ArticleData, articles: readonly ArticleListItem[]): ArticleDraft {
-  const parentId = article.parentId ?? null;
-
-  return {
-    name: article.name,
-    aliases: article.aliases,
-    category: article.category,
-    summary: article.summary ?? '',
-    content: article.content ?? '',
-    parentId: parentId !== null && articles.some((entry) => entry.id === parentId) ? parentId : null,
-    role: article.role ?? '',
-    references: Object.fromEntries(
-      article.references.map((reference) => [reference.field, reference.target.articleId]),
-    ),
-    npc: article.npc ? npcDraftOf(article.npc) : null,
-    transitions: draftsOf(article.transitions),
-  };
-}
-
 export function ArticleEditor({
-  article,
+  articleId,
+  saved: loaded,
   initialDraft,
+  label,
+  submitLabel,
   scope,
   articles,
   candidates,
+  isCompanion = false,
+  chosenEntryId = null,
+  isProcessing,
+  onSave,
   onCancel,
-  onSaved,
   onCandidatesChanged,
 }: ArticleEditorProps) {
   const { t } = useLingui();
   const { fieldLabel } = useArticleLabels();
   const showError = useErrorToast();
   const categoryOptions = useCategoryOptions(scope);
-  const update = useUpdateArticleMutation();
   const { create } = useCreateArticleInScope(scope);
-  const [saved] = useState(() => draftOf(article, articles));
+  const [saved] = useState(loaded);
   const [draft, setDraft] = useState<ArticleDraft>({ ...saved, ...initialDraft });
   const [created, setCreated] = useState<ArticleListItem[]>([]);
   const isCampaign = scope.kind === ArticleScopeKind.Campaign;
+  const isNew = articleId === null;
 
   useAnnounceUnsavedInput(JSON.stringify(draft) !== JSON.stringify(saved));
 
   const known = useMemo(() => {
     const ids = new Set(candidates.map((candidate) => candidate.id));
     return [...candidates, ...created.filter((candidate) => !ids.has(candidate.id))].filter(
-      (candidate) => candidate.id !== article.id,
+      (candidate) => candidate.id !== articleId,
     );
-  }, [article.id, candidates, created]);
+  }, [articleId, candidates, created]);
 
   const parentCandidates = useMemo(() => {
-    const excluded = descendantIds(articles, article.id);
+    const excluded = articleId === null ? new Set<string>() : descendantIds(articles, articleId);
     return known.filter((candidate) => candidate.isCampaignArticle === isCampaign && !excluded.has(candidate.id));
-  }, [article.id, articles, isCampaign, known]);
+  }, [articleId, articles, isCampaign, known]);
 
   const isScene = draft.category === ArticleCategory.Scene;
   const scenes = useMemo(
@@ -139,7 +117,7 @@ export function ArticleEditor({
     parentId: string | null = null,
   ) => {
     try {
-      const article = await create(name, category, parentId);
+      const article = await create({ name, category, parentId });
       setCreated((current) => [...current, article]);
       assign(article.id);
       onCandidatesChanged();
@@ -152,33 +130,24 @@ export function ArticleEditor({
     event.preventDefault();
 
     try {
-      await update.execute({
-        id: article.id,
-        name: draft.name,
-        aliases: draft.aliases,
-        category: draft.category as never,
-        summary: draft.summary || null,
-        content: draft.content || null,
-        parentId: draft.parentId,
-        role: isPerson(draft.category) && draft.role !== saved.role ? draft.role : null,
-        references: fields
-          .filter((field) => draft.references[field.name])
-          .map((field) => ({ field: field.name, targetId: draft.references[field.name]! })),
-        transitions: isScene ? changedTransitions(draft.transitions, saved.transitions) : null,
-        npc: isNpc && draft.npc ? npcInputOf(draft.npc) : null,
-      });
-      onSaved();
+      await onSave(articleInputOf(draft, saved, isCampaign));
     } catch (error) {
       showError(error);
     }
   };
 
   return (
-    <ArticleEditorForm onSubmit={(event) => void save(event)} aria-label={t`Edit article`}>
+    <ArticleEditorForm onSubmit={(event) => void save(event)} aria-label={label}>
       <DocumentLayout>
         <DocumentMain>
           <Field label={t`Name`} required>
-            <Input value={draft.name} onChange={(event) => set({ name: event.target.value })} required />
+            <Input
+              value={draft.name}
+              onChange={(event) => set({ name: event.target.value })}
+              maxLength={articleNameMaximumLength}
+              required
+              autoFocus={isNew}
+            />
           </Field>
           <Field
             label={t`Aliases`}
@@ -228,7 +197,11 @@ export function ArticleEditor({
                 onChange={(parentId) => set({ parentId })}
                 candidates={parentCandidates}
                 createCategory={draft.category}
-                onCreate={(name, category) => void createFrom(name, category, (parentId) => set({ parentId }))}
+                onCreate={
+                  isNew
+                    ? undefined
+                    : (name, category) => void createFrom(name, category, (parentId) => set({ parentId }))
+                }
               />
             </Field>
             {isPerson(draft.category) && (
@@ -247,13 +220,16 @@ export function ArticleEditor({
                   onChange={(target) => set({ references: { ...draft.references, [field.name]: target } })}
                   candidates={known}
                   preferredCategories={field.targets}
-                  onCreate={(name, category) =>
-                    void createFrom(name, category, (target) =>
-                      setDraft((current) => ({
-                        ...current,
-                        references: { ...current.references, [field.name]: target },
-                      })),
-                    )
+                  onCreate={
+                    isNew
+                      ? undefined
+                      : (name, category) =>
+                          void createFrom(name, category, (target) =>
+                            setDraft((current) => ({
+                              ...current,
+                              references: { ...current.references, [field.name]: target },
+                            })),
+                          )
                   }
                 />
               </Field>
@@ -263,24 +239,28 @@ export function ArticleEditor({
                 value={draft.transitions}
                 onChange={(change) => setDraft((current) => ({ ...current, transitions: change(current.transitions) }))}
                 scenes={scenes}
-                onCreate={(name, assign) => void createFrom(name, ArticleCategory.Scene, assign, draft.parentId)}
+                onCreate={
+                  isNew
+                    ? undefined
+                    : (name, assign) => void createFrom(name, ArticleCategory.Scene, assign, draft.parentId)
+                }
               />
             )}
             {isNpc && draft.npc && (
               <NpcFields
                 campaignId={scope.id}
                 draft={draft.npc}
-                isCompanion={article.companion != null}
-                chosenEntryId={article.npc?.statblock?.choices.length ? (article.npc.statblock.entryId ?? null) : null}
+                isCompanion={isCompanion}
+                chosenEntryId={chosenEntryId}
                 onChange={setNpc}
               />
             )}
           </MetaFields>
           <EditorActions data-pinned={isNpc || undefined}>
-            <Button type="submit" variant={ButtonVariant.Primary} disabled={update.isProcessing}>
-              {t`Save`}
+            <Button type="submit" variant={ButtonVariant.Primary} isLoading={isProcessing}>
+              {submitLabel}
             </Button>
-            <Button type="button" variant={ButtonVariant.Ghost} onClick={onCancel}>
+            <Button type="button" variant={ButtonVariant.Ghost} disabled={isProcessing} onClick={onCancel}>
               {t`Cancel`}
             </Button>
           </EditorActions>

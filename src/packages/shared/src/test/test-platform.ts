@@ -20,5 +20,6 @@ export function createTestPlatform(): Platform {
     links: { copy: vi.fn(() => Promise.resolve()) },
     studioDownloadUrl: null,
     clientUpdate: { reload: vi.fn() },
+    asksBeforeClosing: true,
   };
 }

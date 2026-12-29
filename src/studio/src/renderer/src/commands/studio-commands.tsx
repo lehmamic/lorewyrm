@@ -10,9 +10,11 @@ import {
   useCurrentView,
   useLocale,
   useRegisterAppCommands,
+  useSideTools,
 } from '@lorewyrm/shared';
 
 import { agentJobKinds } from '../../../preload/agent-api';
+import { agentToolId } from '../agent/agent-side-tool';
 import { useAgentStore } from '../agent/agent-store-context';
 import { jobsFor, useJobText } from '../agent/use-agent-texts';
 
@@ -21,6 +23,7 @@ export function StudioCommands() {
   const { locale } = useLocale();
   const store = useAgentStore();
   const view = useCurrentView();
+  const { openTool } = useSideTools();
   const jobText = useJobText();
   const jobTitles = agentJobKinds.map(jobText).join('\n');
 
@@ -28,6 +31,10 @@ export function StudioCommands() {
 
   const commands = useMemo((): AppCommand[] => {
     const titles = jobTitles.split('\n');
+    const withAgentShown = (act: () => Promise<void>) => {
+      openTool(agentToolId);
+      void act();
+    };
     return [
       {
         id: 'agent.ask',
@@ -41,7 +48,7 @@ export function StudioCommands() {
           required: ['prompt'],
         },
         isAvailable: true,
-        run: ({ prompt }) => void store.ask(prompt ?? '', view, locale),
+        run: ({ prompt }) => withAgentShown(() => store.ask(prompt ?? '', view, locale)),
       },
       {
         id: 'agent.open',
@@ -51,7 +58,7 @@ export function StudioCommands() {
         icon: <Bot aria-hidden />,
         parameters: noParameters,
         isAvailable: true,
-        run: () => store.setOpen(true),
+        run: () => openTool(agentToolId),
       },
       ...agentJobKinds.map((kind, position): AppCommand => ({
         id: `agent.${kind}`,
@@ -61,10 +68,10 @@ export function StudioCommands() {
         icon: <FileText aria-hidden />,
         parameters: noParameters,
         isAvailable: jobsFor(view).includes(kind),
-        run: () => void store.runJob(kind, view, locale),
+        run: () => withAgentShown(() => store.runJob(kind, view, locale)),
       })),
     ];
-  }, [jobTitles, locale, store, t, view]);
+  }, [jobTitles, locale, openTool, store, t, view]);
   useRegisterAppCommands(commands);
 
   return null;

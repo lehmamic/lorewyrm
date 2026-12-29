@@ -29,12 +29,11 @@ click link /^The Dimming Lamps/
 see h1 "The Dimming Lamps"
 click in navigation "Campaign modes" link "Sessions"
 see h1 "Sessions"
-click button "Without a date"
-see button "Status: Draft"
-click button /^Rename Session \d+$/
-fill textbox "Title" "Poll night"
-press "Enter"
+click link "Without a date"
+fill in form "New session" textbox /^Title/ "Poll night"
+click in form "New session" button "Create"
 see h2 "Poll night"
+see button "Status: Draft"
 click button "Date poll…"
 click in dialog "Date poll" button "Start the poll"
 see button "Status: Date poll"
@@ -50,7 +49,7 @@ click button /^Notifications, \d+ unread$/
 click in dialog "Notifications" button /Greta Gamemaster started a date poll for Poll night/
 see h2 "Poll night"
 gone button /^Fix /
-gone button "New session"
+gone link "New session"
 click in first group /^Your vote for/ button ="Yes"
 see first text "Most votes"
 click button /^Another date:/
@@ -105,8 +104,8 @@ lacks "\"isRead\": false"
 
 ## Gotchas
 
-- `New session` takes the next free date and tells the players at once. Use `Without a date` for a poll. When
-  there is no free date, `New session` makes a draft and `Without a date` is not there.
+- `New session` opens the form with the next free date. `Create` with a date tells the players at once. Use `Without a date`
+  for a poll. When there is no free date, the form has none and `Without a date` is not there.
 - There are no mails about sessions, only the bell. It looks for news on load, when it is opened, when the tab becomes visible and,
   while it is visible, every 60 seconds.
 - A game master cannot vote, and who acts gets no notification.

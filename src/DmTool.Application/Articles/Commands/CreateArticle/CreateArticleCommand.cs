@@ -12,4 +12,6 @@ public sealed record CreateArticleCommand(
     ArticleCategory Category,
     ArticleId? ParentId,
     string? Summary,
-    string? SourceKey = null) : ICommand<ArticleResponse>;
+    string? SourceKey = null,
+    string? Content = null,
+    ArticleDetailsData? Details = null) : ICommand<ArticleResponse>;

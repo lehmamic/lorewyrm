@@ -21,6 +21,11 @@ msgid "{0, plural, one {# chapter} other {# chapters}}"
 msgstr "{0, plural, one {# Kapitel} other {# Kapitel}}"
 
 #. placeholder {0}: items.length
+#: src/packages/shared/src/roll-tables/use-hand-over.ts
+msgid "{0, plural, one {# item} other {# items}}"
+msgstr "{0, plural, one {# Gegenstand} other {# Gegenstände}}"
+
+#. placeholder {0}: items.length
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# Treffer} other {# Treffer}}"
@@ -430,6 +435,7 @@ msgstr "{name} spielt jetzt in {0}"
 msgid "{name} published"
 msgstr "{name} veröffentlicht"
 
+#: src/packages/shared/src/roll-tables/use-hand-over.ts
 #: src/packages/shared/src/session-run/use-give-loot.ts
 msgid "{name} received {what}"
 msgstr "{name} hat {what} erhalten"
@@ -953,6 +959,10 @@ msgstr "Zu einem Plot oder einer Szene hinzufügen"
 #: src/packages/shared/src/sessions/calendar-download.tsx
 msgid "Add to calendar"
 msgstr "In den Kalender"
+
+#: src/packages/shared/src/roll-tables/add-to-loot.tsx
+msgid "Add to loot"
+msgstr "Zur Beute hinzufügen"
 
 #: src/packages/shared/src/session-run/add-combatants-dialog.tsx
 msgid "Add to the fight"
@@ -1822,6 +1832,7 @@ msgstr "Charakterbogen"
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/compendium-cleanup/use-reference-labels.ts
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
+#: src/packages/shared/src/roll-tables/campaign-loot-targets.tsx
 #: src/packages/shared/src/session-run/give-loot-popover.tsx
 #: src/packages/shared/src/session-run/session-runner.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
@@ -1884,6 +1895,7 @@ msgstr "Prüfe deine Verbindung und versuche es noch einmal."
 msgid "Check your connection. Nothing is lost."
 msgstr "Prüfe deine Verbindung. Es geht nichts verloren."
 
+#: src/packages/shared/src/roll-tables/roll-result.tsx
 #: src/packages/shared/src/workflows/use-option-confirmation.tsx
 msgid "Choose"
 msgstr "Wählen"
@@ -1910,6 +1922,15 @@ msgstr "Kampagne wählen"
 #: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
 msgid "Choose a replacement"
 msgstr "Ersatz wählen"
+
+#: src/packages/shared/src/roll-tables/roll-table.tsx
+msgid "Choose a row"
+msgstr "Zeile wählen"
+
+#: src/packages/shared/src/roll-tables/roll-result.tsx
+#: src/packages/shared/src/roll-tables/roll-table.tsx
+msgid "Choose a row of {name}"
+msgstr "Zeile wählen aus {name}"
 
 #: src/packages/shared/src/rule-systems/rule-system-select.tsx
 msgid "Choose a rule system"
@@ -1968,6 +1989,10 @@ msgstr "Wähle einen anderen, wenn du den Artikel bearbeitest."
 msgid "Choose another replacement"
 msgstr "Anderen Ersatz wählen"
 
+#: src/packages/shared/src/roll-tables/roll-table-dialog.tsx
+msgid "Choose another table"
+msgstr "Andere Tabelle wählen"
+
 #: src/packages/shared/src/session-run/fight-line-up.tsx
 msgid "Choose at least one who takes part."
 msgstr "Wähle mindestens jemanden aus, der teilnimmt."
@@ -2007,6 +2032,14 @@ msgstr "Wähle, welche Neuigkeiten du auch per Mail bekommst, an die Adresse dei
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Choose who fights, then roll initiative."
 msgstr "Wähle, wer kämpft, dann würfle die Initiative."
+
+#: src/packages/shared/src/roll-tables/roll-table.tsx
+msgid "Chose a row of {at}: {summary}"
+msgstr "Zeile gewählt aus {at}: {summary}"
+
+#: src/packages/shared/src/roll-tables/roll-result.tsx
+msgid "Chosen"
+msgstr "Gewählt"
 
 #: src/packages/shared/src/workflows/creation-head.tsx
 msgid "Chosen so far"
@@ -2055,6 +2088,7 @@ msgstr "Klicke in einem Text auf einen verlinkten Namen, um ihn hier zu sehen."
 #: src/packages/shared/src/characters/choice-dialog-frame.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
+#: src/packages/shared/src/roll-tables/roll-table-dialog.tsx
 #: src/packages/shared/src/session-run/add-combatants-dialog.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
@@ -2701,6 +2735,10 @@ msgstr "Verschiebe das Bild oder nutze die Regler. Der Kreis zeigt den Avatar."
 msgid "Drag to the next scene"
 msgstr "Zur Folgeszene ziehen"
 
+#: src/packages/shared/src/roll-tables/roll-table-rows.tsx
+msgid "drawn"
+msgstr "gezogen"
+
 #: src/packages/shared/src/articles/scene-graph.tsx
 msgid "Drop here to lead to this scene"
 msgstr "Hier ablegen, um zu dieser Szene zu führen"
@@ -2800,6 +2838,7 @@ msgstr "Begegnung {number}"
 #: src/packages/shared/src/encounters/encounter-list.tsx
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
+#: src/packages/shared/src/roll-tables/campaign-loot-targets.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
 #: src/packages/shared/src/shell/campaign-plan-navigation.tsx
 msgid "Encounters"
@@ -4044,6 +4083,14 @@ msgstr "Statblock wird geladen"
 msgid "Loading the step"
 msgstr "Der Schritt wird geladen"
 
+#: src/packages/shared/src/roll-tables/roll-table.tsx
+msgid "Loading the table"
+msgstr "Tabelle wird geladen"
+
+#: src/packages/shared/src/roll-tables/roll-table.tsx
+msgid "Loading who can get it"
+msgstr "Empfänger werden geladen"
+
 #: src/packages/shared/src/workflows/steps/review-step.tsx
 msgid "Loading your choices"
 msgstr "Deine Auswahl wird geladen"
@@ -4055,6 +4102,14 @@ msgstr "Liegt in"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Location"
 msgstr "Ort"
+
+#: src/packages/shared/src/roll-tables/table-entry-name.tsx
+msgid "locked"
+msgstr "gesperrt"
+
+#: src/packages/shared/src/roll-tables/roll-result.tsx
+msgid "Locked"
+msgstr "Gesperrt"
 
 #: src/packages/shared/src/characters/flow-buttons.tsx
 msgid "Locked until what is missing is open again, replaced or removed"
@@ -4879,6 +4934,10 @@ msgstr "Keine entfernte Ebene"
 msgid "No retired pack"
 msgstr "Kein stillgelegtes Paket"
 
+#: src/packages/shared/src/roll-tables/roll-result.tsx
+msgid "No row has this number"
+msgstr "Keine Zeile hat diese Zahl"
+
 #: src/packages/shared/src/pages/admin/admin-extensions.tsx
 msgid "No rule plugins"
 msgstr "Keine Regel-Plugins"
@@ -5019,6 +5078,10 @@ msgstr "In dieser Session ist niemand dabei."
 msgid "Nobody is in this fight any more."
 msgstr "In diesem Kampf ist niemand mehr."
 
+#: src/packages/shared/src/roll-tables/add-to-loot.tsx
+msgid "Nobody to give it to yet. Add an encounter, an NPC or a character."
+msgstr "Noch niemand kann es erhalten. Lege eine Begegnung, einen NSC oder einen Charakter an."
+
 #: src/packages/shared/src/characters/use-player-options.ts
 msgid "Nobody yet"
 msgstr "Noch niemand"
@@ -5104,6 +5167,10 @@ msgstr "Nicht bewertet"
 msgid "Not ready yet"
 msgstr "Noch nicht bereit"
 
+#: src/packages/shared/src/roll-tables/roll-result.tsx
+msgid "Not rolled"
+msgstr "Nicht gewürfelt"
+
 #: src/packages/shared/src/session-run/live-notes.tsx
 msgid "Not saved"
 msgstr "Nicht gespeichert"
@@ -5162,6 +5229,10 @@ msgstr "Notizen dieser Session"
 msgid "Notes on the way"
 msgstr "Notizen unterwegs"
 
+#: src/packages/shared/src/roll-tables/roll-table.tsx
+msgid "nothing"
+msgstr "nichts"
+
 #: src/packages/shared/src/characters/character-additions.tsx
 msgid "Nothing added yet."
 msgstr "Noch nichts hinzugefügt."
@@ -5185,6 +5256,7 @@ msgid "Nothing found"
 msgstr "Nichts gefunden"
 
 #: src/packages/shared/src/loot/loot-search.tsx
+#: src/packages/shared/src/roll-tables/table-search.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "Nothing found. Only books that are unlocked in this campaign are searched."
 msgstr "Nichts gefunden. Durchsucht werden nur Bücher, die in dieser Kampagne freigeschaltet sind."
@@ -5268,6 +5340,7 @@ msgstr "NSC-Statblöcke"
 #: src/packages/shared/src/npcs/npc-list.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 #: src/packages/shared/src/pages/npcs/npcs-workspace.tsx
+#: src/packages/shared/src/roll-tables/campaign-loot-targets.tsx
 #: src/packages/shared/src/session-run/scene-npc-block.tsx
 #: src/packages/shared/src/session-run/session-runner.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
@@ -5449,6 +5522,10 @@ msgstr "Nur in dieser Session"
 #: src/packages/shared/src/story/story-session.tsx
 msgid "Only you"
 msgstr "Nur du"
+
+#: src/packages/shared/src/roll-tables/roll-table-dialog.tsx
+msgid "Only you see the result."
+msgstr "Nur du siehst das Ergebnis."
 
 #: src/packages/shared/src/character-secrets/secret-audience.tsx
 msgid "Only you see this"
@@ -6167,6 +6244,14 @@ msgstr "R"
 msgid "Raise {name}"
 msgstr "{name} erhöhen"
 
+#: src/packages/shared/src/roll-tables/roll-table.tsx
+msgid "Random table {name}"
+msgstr "Zufallstabelle {name}"
+
+#: src/packages/shared/src/roll-tables/linked-roll-tables.tsx
+msgid "Random tables"
+msgstr "Zufallstabellen"
+
 #: src/packages/shared/src/compendium/use-entry-view.ts
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "Range"
@@ -6575,6 +6660,7 @@ msgstr "Frühere Einkäufe wiederherstellen"
 
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
+#: src/packages/shared/src/roll-tables/roll-table-rows.tsx
 msgid "Result"
 msgstr "Ergebnis"
 
@@ -6657,6 +6743,9 @@ msgid "Role of {name}"
 msgstr "Rolle von {name}"
 
 #: src/packages/shared/src/character-sheet/widgets/pool-widget.tsx
+#: src/packages/shared/src/roll-tables/linked-roll-tables.tsx
+#: src/packages/shared/src/roll-tables/roll-result.tsx
+#: src/packages/shared/src/roll-tables/roll-table.tsx
 #: src/packages/shared/src/session-run/fight-group.tsx
 msgid "Roll"
 msgstr "Würfeln"
@@ -6685,7 +6774,17 @@ msgstr "{label} würfeln: {expression}"
 msgid "Roll {label}: {text}"
 msgstr "{label} würfeln: {text}"
 
+#: src/packages/shared/src/roll-tables/roll-result.tsx
+msgid "Roll {name}"
+msgstr "{name} würfeln"
+
+#: src/packages/shared/src/roll-tables/roll-table-button.tsx
+#: src/packages/shared/src/roll-tables/roll-table-dialog.tsx
+msgid "Roll a table"
+msgstr "Auf Tabelle würfeln"
+
 #: src/packages/shared/src/loot/loot-roll.tsx
+#: src/packages/shared/src/roll-tables/roll-result.tsx
 #: src/packages/shared/src/session-run/running-fight.tsx
 msgid "Roll again"
 msgstr "Neu würfeln"
@@ -6693,6 +6792,10 @@ msgstr "Neu würfeln"
 #: src/packages/shared/src/loot/loot-roll.tsx
 msgid "Roll again: {label}"
 msgstr "Neu würfeln: {label}"
+
+#: src/packages/shared/src/roll-tables/roll-result.tsx
+msgid "Roll again: {name}"
+msgstr "Neu würfeln: {name}"
 
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 msgid "Roll and rest"
@@ -6709,6 +6812,10 @@ msgstr "Auch für Charaktere würfeln"
 #: src/packages/shared/src/session-run/running-fight.tsx
 msgid "Roll initiative"
 msgstr "Initiative würfeln"
+
+#: src/packages/shared/src/roll-tables/linked-roll-tables.tsx
+msgid "Roll on {name}"
+msgstr "Würfeln auf {name}"
 
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Roll under"
@@ -6729,6 +6836,10 @@ msgstr "Gewürfelt {rolls}: {result} ist nicht gewählt."
 #: src/packages/shared/src/workflows/choices/table-choice.tsx
 msgid "Rolled {rolls}: no result"
 msgstr "Gewürfelt {rolls}: kein Ergebnis"
+
+#: src/packages/shared/src/roll-tables/roll-table.tsx
+msgid "Rolled {total} on {at}: {summary}"
+msgstr "{total} gewürfelt auf {at}: {summary}"
 
 #: src/packages/shared/src/session-run/loot-line.tsx
 msgid "Rolled for {rolledCount} of {openCount}"
@@ -6757,6 +6868,14 @@ msgstr "Runde {round} · {activeName}"
 #: src/packages/shared/src/session-run/use-next-turn-command.tsx
 msgid "Round {round} · {name}"
 msgstr "Runde {round} · {name}"
+
+#: src/packages/shared/src/roll-tables/choose-row.tsx
+msgid "Rows"
+msgstr "Zeilen"
+
+#: src/packages/shared/src/roll-tables/roll-table-rows.tsx
+msgid "Rows of {name}"
+msgstr "Zeilen von {name}"
 
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Rule"
@@ -7068,6 +7187,10 @@ msgstr "Personen suchen"
 #: src/packages/shared/src/npcs/npc-appearances.tsx
 msgid "Search plots and scenes"
 msgstr "Plots und Szenen suchen"
+
+#: src/packages/shared/src/roll-tables/table-search.tsx
+msgid "Search random tables"
+msgstr "Zufallstabellen suchen"
 
 #: src/packages/shared/src/books/book-search-results.tsx
 msgid "Search results"
@@ -7829,6 +7952,7 @@ msgstr "Die für {name} getroffene Auswahl geht verloren."
 
 #: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
 #: src/packages/shared/src/loot/loot-search.tsx
+#: src/packages/shared/src/roll-tables/table-search.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "The compendium could not be searched."
 msgstr "Das Kompendium konnte nicht durchsucht werden."
@@ -7887,7 +8011,7 @@ msgstr "Die Gruppe liest deine Änderungen, sobald du speicherst."
 msgid "The image could not be uploaded"
 msgstr "Das Bild konnte nicht hochgeladen werden"
 
-#: src/packages/shared/src/session-run/use-give-loot.ts
+#: src/packages/shared/src/characters/use-add-to-inventory.ts
 msgid "The inventory of {name} is not ready yet. Open the character sheet, then try again."
 msgstr "Das Inventar von {name} ist noch nicht bereit. Öffne den Charakterbogen und versuche es dann nochmals."
 
@@ -8090,6 +8214,10 @@ msgstr "Die Geschichte konnte nicht vollständig geladen werden"
 #: src/packages/shared/src/session-logs/session-logs.tsx
 msgid "The story so far"
 msgstr "Was bisher geschah"
+
+#: src/packages/shared/src/roll-tables/roll-table.tsx
+msgid "The table could not be loaded"
+msgstr "Die Tabelle konnte nicht geladen werden"
 
 #: src/packages/shared/src/books/campaign-book-conflicts.tsx
 msgid "The upper book applies. Change the order if you want the other version."
@@ -8310,8 +8438,8 @@ msgstr "Dieser Charakter ist noch nicht auf Version {version} der Regeln umgeste
 msgid "This character is not finished yet"
 msgstr "Dieser Charakter ist noch nicht fertig"
 
+#: src/packages/shared/src/characters/use-add-to-inventory.ts
 #: src/packages/shared/src/session-run/character-vitals.tsx
-#: src/packages/shared/src/session-run/use-give-loot.ts
 msgid "This character no longer exists"
 msgstr "Diesen Charakter gibt es nicht mehr"
 
@@ -8412,6 +8540,10 @@ msgstr "Das ist die Fassung aus {version}. Sie gilt hier."
 #: src/packages/shared/src/session-run/use-give-loot.ts
 msgid "This loot was handed out in the meantime."
 msgstr "Diese Beute wurde inzwischen verteilt."
+
+#: src/packages/shared/src/npcs/npc-rules-fields.tsx
+msgid "This NPC"
+msgstr "Dieser NSC"
 
 #: src/packages/shared/src/npcs/npc-group-dialog.tsx
 msgid "This NPC has no character yet"
@@ -8578,6 +8710,7 @@ msgstr "Übergang entfernt"
 #: src/packages/shared/src/pages/offline/offline-page.tsx
 #: src/packages/shared/src/pages/print/print-story-page.tsx
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
+#: src/packages/shared/src/roll-tables/roll-table.tsx
 #: src/packages/shared/src/rule-engine/rules-load-error.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
@@ -8662,6 +8795,15 @@ msgstr "Einheiten"
 msgid "Units: {label}"
 msgstr "Einheiten: {label}"
 
+#: src/packages/shared/src/roll-tables/roll-result.tsx
+msgid "Unknown"
+msgstr "Unbekannt"
+
+#: src/packages/shared/src/roll-tables/table-entry-name.tsx
+#: src/packages/shared/src/roll-tables/use-table-texts.ts
+msgid "Unknown entry ({id})"
+msgstr "Unbekannter Eintrag ({id})"
+
 #: src/packages/shared/src/members/use-person-name.ts
 msgid "Unknown person"
 msgstr "Unbekannte Person"
@@ -8673,6 +8815,10 @@ msgstr "Unbekannter Spieler"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Unknown status"
 msgstr "Unbekannter Status"
+
+#: src/packages/shared/src/roll-tables/use-table-texts.ts
+msgid "Unknown table ({id})"
+msgstr "Unbekannte Tabelle ({id})"
 
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "Unlink {name}"
@@ -8973,6 +9119,10 @@ msgstr "Wohin"
 #: src/packages/shared/src/loot/loot-search.tsx
 msgid "Which item is «{entered}»?"
 msgstr "Welcher Gegenstand ist «{entered}»?"
+
+#: src/packages/shared/src/roll-tables/roll-table.tsx
+msgid "Who can get this could not be loaded"
+msgstr "Die Empfänger konnten nicht geladen werden"
 
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "Who has {name}"

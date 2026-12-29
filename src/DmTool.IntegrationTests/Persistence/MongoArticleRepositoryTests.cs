@@ -99,6 +99,26 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
     }
 
     [Fact]
+    public async Task StoresEveryLanguageAndTheGermanOneInTheFieldsOlderServersRead()
+    {
+        var database = mongo.NewDatabase();
+        var repository = await CreateAsync(database);
+        var article = ArticleFactory.InWorld(WorldFactory.Own(UserId.New()), "Toll House");
+        article.Update(ContentLanguage.German, "Zollhaus", article.Category, null, "Am Fluss", "# Zoll", Later);
+        await repository.AddAsync(article, Token);
+
+        var loaded = (await repository.FindByIdAsync(article.Id, Token))!;
+        var document = await database.GetCollection<ArticleDocument>(ArticleDocument.CollectionName)
+            .Find(stored => stored.Id == article.Id)
+            .SingleAsync(Token);
+
+        Assert.Equal(
+            article.Texts.Select(text => (text.Language, text.Name, text.Summary)),
+            loaded.Texts.Select(text => (text.Language, text.Name, text.Summary)));
+        Assert.Equal(("Zollhaus", "Am Fluss", "# Zoll"), (document.Name, document.Summary, document.Content));
+    }
+
+    [Fact]
     public async Task StoresAssignedNpcsAndLoadsDocumentsWithoutThem()
     {
         var database = mongo.NewDatabase();

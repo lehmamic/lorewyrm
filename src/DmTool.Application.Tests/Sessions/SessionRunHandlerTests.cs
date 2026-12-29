@@ -211,6 +211,26 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         Assert.Equal(sheet.Id.Value, fight.Fighters[4].CharacterId);
     }
 
+    [Fact]
+    public async Task AFightShowsTheNameOfAnNpcInTheLanguageOfTheReader()
+    {
+        var vex = Npc("Toll Keeper", null);
+        vex.Update(ContentLanguage.German, "Zollwart", vex.Category, null, null, null, WorldFactory.CreatedAt);
+        var encounter = Ambush(
+            Row("Toll Keeper", CombatantSource.OfNpc(vex.Id)),
+            Row("Old Croaker", CombatantSource.OfNpc(Npc("Ulm", null).Id)));
+        await StartAsync(encounter.Id);
+        var preferences = UserPreferences.For(_context.SignedIn);
+        preferences.Change(null, "de", null, null, null, WorldFactory.CreatedAt);
+        _context.Preferences.FindAsync(_context.SignedIn, Arg.Any<CancellationToken>()).Returns(preferences);
+
+        var fight = Assert.Single((await GetAsync()).Run!.Fights);
+
+        var names = fight.Fighters.Where(fighter => fighter.CharacterId is null).Select(fighter => fighter.Name);
+        Assert.Equal(["Zollwart", "Old Croaker"], names);
+        Assert.Contains(Fight.Fighters, fighter => fighter.Name == "Toll Keeper");
+    }
+
     [Theory]
     [InlineData("""[{"id":"save-dex","dice":"1d20+1"},{"id":"initiative","dice":"2d20kl1+3"}]""", "2d20kl1+3")]
     [InlineData("""[{"id":"initiative","text":"+3"}]""", null)]

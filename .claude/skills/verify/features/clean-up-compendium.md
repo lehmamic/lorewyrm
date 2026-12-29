@@ -81,7 +81,7 @@ answer "\"errors\": null"
 
 ```steps admin
 click in navigation "Areas" link "Administration"
-click in navigation "Administration sections" link "Content packs"
+click in navigation "Administration sections" link "Extensions"
 click button "Retire daggerheart-curios"
 click in alertdialog button "Retire pack"
 text row /daggerheart-curios/ "Retired"
@@ -225,7 +225,7 @@ refused "Only administrators" graphql { compendiumReferences(packId: "daggerhear
 
 ```steps admin
 click in navigation "Areas" link "Administration"
-click in navigation "Administration sections" link "Content packs"
+click in navigation "Administration sections" link "Extensions"
 click button "Restore dnd-2024-second-sample"
 text row /dnd-2024-second-sample/ "Active"
 click button "Restore dnd-2024-sample-almanac"

@@ -4,7 +4,8 @@ using DmTool.Application.Exceptions;
 
 namespace DmTool.Application.Characters;
 
-internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<PluginWorkflowStep> Steps, JsonElement? When)
+internal sealed record PluginWorkflow(
+    string Id, string? Kind, IReadOnlyList<PluginWorkflowStep> Steps, JsonElement? When, JsonElement? Label)
 {
     public const string Create = "create";
     public const string Advance = "advance";
@@ -40,9 +41,21 @@ internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<Plu
             : throw new InvalidInputException("The rule plugin has no workflow that creates a character.");
     }
 
+    public static IReadOnlyList<PluginWorkflow> AllOf(string pack)
+    {
+        using var document = JsonDocument.Parse(pack);
+
+        return document.RootElement.TryGetProperty("workflows", out var workflows)
+            ? [.. workflows.EnumerateArray().Select(Read)]
+            : [];
+    }
+
+    public bool IsAvailableTo(JsonElement character) =>
+        When is not { } when || PrerequisiteJson.Parse(when).IsSatisfiedBy(CharacterFactsReader.Read(character));
+
     public void EnsureAppliesTo(JsonElement character)
     {
-        if (When is { } when && !PrerequisiteJson.Parse(when).IsSatisfiedBy(CharacterFactsReader.Read(character)))
+        if (!IsAvailableTo(character))
         {
             throw new InvalidInputException($"The workflow '{Id}' is not available to this character.");
         }
@@ -61,16 +74,28 @@ internal sealed record PluginWorkflow(string Id, string? Kind, IReadOnlyList<Plu
             IdOf(workflow),
             KindOf(workflow),
             [
-                .. workflow.GetProperty("steps").EnumerateArray().Select(step =>
-                    new PluginWorkflowStep(IdOf(step), KindOf(step), WhenOf(step), ChoicesOf(step), FieldsOf(step))),
+                .. workflow.GetProperty("steps").EnumerateArray().Select(ReadStep),
             ],
-            WhenOf(workflow));
+            WhenOf(workflow),
+            OptionalOf(workflow, "label"));
 
-    private static JsonElement? WhenOf(JsonElement element) =>
-        element.TryGetProperty("when", out var when) ? when.Clone() : null;
+    private static PluginWorkflowStep ReadStep(JsonElement step) =>
+        new(
+            IdOf(step),
+            KindOf(step),
+            WhenOf(step),
+            OptionalOf(step, "choices"),
+            FieldsOf(step),
+            OptionalOf(step, "label"),
+            OptionalOf(step, "description"),
+            OptionalOf(step, "entries"),
+            step.TryGetProperty("values", out var values) ? [.. values.EnumerateArray().Select(key => key.GetString()!)] : [],
+            step.TryGetProperty("hideEmpty", out var hideEmpty) && hideEmpty.GetBoolean());
 
-    private static JsonElement? ChoicesOf(JsonElement step) =>
-        step.TryGetProperty("choices", out var choices) ? choices.Clone() : null;
+    private static JsonElement? WhenOf(JsonElement element) => OptionalOf(element, "when");
+
+    private static JsonElement? OptionalOf(JsonElement element, string property) =>
+        element.TryGetProperty(property, out var value) ? value.Clone() : null;
 
     private static PluginTextField[] FieldsOf(JsonElement step) =>
         step.TryGetProperty("fields", out var fields) ? [.. fields.EnumerateArray().Select(PluginTextField.Read)] : [];

@@ -1,0 +1,193 @@
+[
+  {
+    "name": "a replaced entry drops its choices, those of what it granted and the values they wrote",
+    "entries": [
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": { "en": "Warden" },
+        "grants": [{ "type": "entry", "entry": "vale:feat:watch" }]
+      },
+      { "id": "vale:class:sage", "type": "class", "name": { "en": "Sage" } },
+      { "id": "vale:feat:watch", "type": "feat", "name": { "en": "Watch" } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "values": { "might": 8 },
+      "entries": [{ "id": "vale:class:warden" }],
+      "choices": {
+        "vale:class:warden#points": { "spend": { "might": 3 } },
+        "vale:feat:watch#post": { "options": ["gate"] },
+        "create#home": { "options": ["ford"] }
+      }
+    },
+    "startValues": { "might": 8 },
+    "actions": [
+      { "type": "setValues", "values": { "might": 11 } },
+      { "type": "selectEntry", "entryId": "vale:class:sage", "replaces": ["vale:class:warden"] }
+    ],
+    "expected": {
+      "character": {
+        "systemId": "vale",
+        "values": { "might": 8 },
+        "entries": [{ "id": "vale:class:sage" }],
+        "choices": { "create#home": { "options": ["ford"] } }
+      },
+      "fallen": ["vale:class:warden#points", "vale:feat:watch#post"]
+    }
+  },
+  {
+    "name": "a choice of an entry that was picked goes when the pick changes, a value goes when it is no longer assigned",
+    "entries": [
+      { "id": "vale:class:warden", "type": "class", "name": { "en": "Warden" } },
+      { "id": "vale:skill:track", "type": "skill", "name": { "en": "Track" } },
+      { "id": "vale:skill:climb", "type": "skill", "name": { "en": "Climb" } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "values": {},
+      "entries": [{ "id": "vale:class:warden" }],
+      "choices": {}
+    },
+    "startValues": { "might": 8 },
+    "actions": [
+      { "type": "choose", "key": "create#skill", "selection": { "entries": ["vale:skill:track"] } },
+      { "type": "choose", "key": "vale:skill:track#focus", "selection": { "options": ["deep"] } },
+      {
+        "type": "choose",
+        "key": "create#rolls",
+        "selection": { "rolls": [9, 7], "assign": { "might": 9 } },
+        "values": { "might": 9 }
+      },
+      {
+        "type": "choose",
+        "key": "create#rolls",
+        "selection": { "rolls": [9, 7], "assign": { "grace": 9 } },
+        "values": { "grace": 9 }
+      },
+      { "type": "choose", "key": "create#skill", "selection": { "entries": ["vale:skill:climb"] } }
+    ],
+    "expected": {
+      "character": {
+        "systemId": "vale",
+        "values": { "might": 8, "grace": 9 },
+        "entries": [{ "id": "vale:class:warden" }],
+        "choices": {
+          "create#rolls": { "rolls": [9, 7], "assign": { "grace": 9 } },
+          "create#skill": { "entries": ["vale:skill:climb"] }
+        }
+      },
+      "fallen": ["vale:skill:track#focus"]
+    }
+  },
+  {
+    "name": "what a choice drops and resets falls away, what is chosen again is not missed",
+    "entries": [],
+    "character": { "systemId": "vale", "values": { "luck": 5 }, "entries": [], "choices": {} },
+    "startValues": { "luck": 2 },
+    "actions": [
+      { "type": "choose", "key": "create#oath", "selection": { "options": ["teaching"] } },
+      { "type": "choose", "key": "create#lesson", "selection": { "options": ["knots"] } },
+      {
+        "type": "choose",
+        "key": "create#oath",
+        "selection": { "options": ["silence"] },
+        "drops": ["create#lesson"],
+        "resets": ["luck"]
+      },
+      { "type": "choose", "key": "create#spare", "selection": { "options": ["a"] } },
+      { "type": "choose", "key": "create#spare", "selection": null },
+      { "type": "choose", "key": "create#lesson", "selection": { "options": ["ladders"] } }
+    ],
+    "expected": {
+      "character": {
+        "systemId": "vale",
+        "values": { "luck": 2 },
+        "entries": [],
+        "choices": {
+          "create#oath": { "options": ["silence"] },
+          "create#lesson": { "options": ["ladders"] }
+        }
+      },
+      "fallen": []
+    }
+  },
+  {
+    "name": "equipment is toggled and equipped, purchases stay apart from it",
+    "entries": [{ "id": "vale:item:mail", "type": "item", "name": { "en": "Mail" } }],
+    "character": { "systemId": "vale", "values": {}, "entries": [], "choices": {} },
+    "startValues": {},
+    "actions": [
+      { "type": "toggleEntry", "entryId": "vale:item:mail" },
+      { "type": "toggleEquipped", "entryId": "vale:item:mail" },
+      { "type": "setPurchase", "entryId": "vale:item:mail", "quantity": 2 },
+      { "type": "setPurchase", "entryId": "vale:item:mail", "bundle": 10, "quantity": 20 },
+      { "type": "setPurchase", "entryId": "vale:item:mail", "quantity": 3 },
+      { "type": "toggleEquipped", "entryId": "vale:item:mail" },
+      { "type": "toggleEntry", "entryId": "vale:item:mail" },
+      { "type": "setPurchase", "entryId": "vale:item:mail", "bundle": 10, "quantity": 0 }
+    ],
+    "expected": {
+      "character": {
+        "systemId": "vale",
+        "values": {},
+        "entries": [{ "id": "vale:item:mail", "as": "purchased", "quantity": 3 }],
+        "choices": {}
+      },
+      "fallen": []
+    }
+  },
+  {
+    "name": "a detail is written and cleared, orphans stay while an entry is unknown",
+    "entries": [],
+    "character": {
+      "systemId": "vale",
+      "values": {},
+      "entries": [],
+      "choices": { "vale:feat:gone#post": { "options": ["gate"] } },
+      "data": { "details": { "hair": "red" } }
+    },
+    "startValues": {},
+    "actions": [
+      { "type": "setDetail", "field": "hair", "text": "" },
+      { "type": "setDetail", "field": "eyes", "text": "green" },
+      { "type": "toggleEntry", "entryId": "vale:item:unknown" }
+    ],
+    "expected": {
+      "character": {
+        "systemId": "vale",
+        "values": {},
+        "entries": [{ "id": "vale:item:unknown" }],
+        "choices": { "vale:feat:gone#post": { "options": ["gate"] } },
+        "data": { "details": { "eyes": "green" } }
+      },
+      "fallen": []
+    }
+  },
+  {
+    "name": "an addition keeps its choices, it counts like an entry without being one",
+    "entries": [{ "id": "vale:feat:gift", "type": "feat", "name": { "en": "Gift" } }],
+    "character": {
+      "systemId": "vale",
+      "values": {},
+      "entries": [],
+      "additions": [{ "id": "vale:feat:gift" }],
+      "choices": { "vale:feat:gift#boon": { "options": ["sight"] } }
+    },
+    "startValues": {},
+    "actions": [{ "type": "choose", "key": "create#oath", "selection": { "options": ["silence"] } }],
+    "expected": {
+      "character": {
+        "systemId": "vale",
+        "values": {},
+        "entries": [],
+        "additions": [{ "id": "vale:feat:gift" }],
+        "choices": {
+          "vale:feat:gift#boon": { "options": ["sight"] },
+          "create#oath": { "options": ["silence"] }
+        }
+      },
+      "fallen": []
+    }
+  }
+]

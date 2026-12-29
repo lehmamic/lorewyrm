@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -34,8 +34,9 @@ describe('checkOptions', () => {
     const pack = writePack([light], {
       manifest: { sources: [{ id: 'book', kind: 'book', name: { en: 'Invented Handbook' }, license: 'proprietary' }] },
     });
-    mkdirSync(join(pack, 'images'));
-    writeFileSync(join(pack, 'images/light.png'), 'light');
+    const images = temporaryFolder();
+    writeFileSync(join(images, 'light.png'), 'light');
+    symlinkSync(images, join(pack, 'images'), 'junction');
     writeFileSync(
       join(plugin, 'check.js'),
       `import { readFileSync, writeFileSync } from 'node:fs';

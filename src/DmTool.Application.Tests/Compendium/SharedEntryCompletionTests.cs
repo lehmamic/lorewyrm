@@ -29,8 +29,8 @@ public sealed class SharedEntryCompletionTests
     public async Task CompletesTheSharedCaseAsTheCliDoes(string name)
     {
         var item = Cases.Single(candidate => candidate.GetProperty("name").GetString() == name);
-        await ImportAsync(item.GetProperty("srd"), OpenRules, "srd", new PluginPackRules(OpenRules, null));
-        await ImportAsync(item.GetProperty("book"), FieldGuide, "book", rules: null);
+        await ImportAsync(item.GetProperty("srd"), OpenRules, [Source(OpenRules, "srd")], new PluginPackRules(OpenRules, null));
+        await ImportAsync(item.GetProperty("book"), FieldGuide, [Source(FieldGuide, "book"), Source(OpenRules, "srd")], rules: null);
         var entry = Assert.Single(_context.Compendium.All);
 
         var reading = entry.Read(new SourceAccess(new HashSet<BookId> { BookId.Of(entry.SystemId, FieldGuide) }));
@@ -42,7 +42,9 @@ public sealed class SharedEntryCompletionTests
             (reading.Completion?.Parts ?? []).Order(StringComparer.Ordinal));
     }
 
-    private async Task ImportAsync(JsonElement entry, string id, string kind, PluginPackRules? rules)
+    private static object Source(string id, string kind) => new { id, kind, name = new { en = id, de = id }, license = "CC-BY-4.0" };
+
+    private async Task ImportAsync(JsonElement entry, string id, object[] sources, PluginPackRules? rules)
     {
         var content = JsonNode.Parse(entry.GetRawText())!;
         content["untranslated"] = new JsonArray("en", "de");
@@ -56,7 +58,7 @@ public sealed class SharedEntryCompletionTests
                 schemaVersion = 1,
                 originalLanguage = "en",
                 languages = new[] { "en", "de" },
-                sources = new[] { new { id, kind, name = new { en = id, de = id }, license = "CC-BY-4.0" } },
+                sources,
             },
             entries = new[] { content },
         });

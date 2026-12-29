@@ -158,7 +158,8 @@ flowchart LR
   ([ADR-041](14-decision-log/adr-041-separate-versions-of-app-api-plugins-and-packs.md)). The plugin migrates the characters and stat
   blocks of older versions ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
 - **Compendium.** Each pack owns one layer of an entry, and every request sees the best layer among its open sources
-  ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)).
+  ([ADR-040](14-decision-log/adr-040-compendium-entries-with-layers.md)). What the layer of a book lacks comes from the SRD of the plugin
+  ([ADR-051](14-decision-log/adr-051-books-completed-from-the-srd.md)).
 
 ## Authentication and authorization
 

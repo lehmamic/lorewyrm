@@ -4,6 +4,8 @@ using DmTool.Infrastructure.Persistence.Compendium.Migration;
 using DmTool.IntegrationTests.Persistence;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using MongoDB.Driver.Core.Configuration;
+using MongoDB.Driver.Core.Events;
 using static DmTool.Testing.CompendiumEntryFactory;
 
 namespace DmTool.IntegrationTests.Compendium.Layers;
@@ -34,15 +36,46 @@ public sealed class SearchViewMigrationTests(MongoFixture mongo) : IClassFixture
     }
 
     [Fact]
-    public async Task ASecondOrInterruptedRunEndsTheSame()
+    public async Task AnInterruptedRunIsCompletedAndAnotherOneWritesNothing()
     {
         var complete = await SaveAsync();
         await ForgetTheSrdAsync(Second);
+        var updates = 0;
+        var watched = Watch(cluster => cluster.Subscribe<CommandStartedEvent>(command => updates += command.CommandName == "update" ? 1 : 0));
 
-        await MigrateAsync();
-        await MigrateAsync();
-
+        await MigrateAsync(watched);
+        Assert.Equal(1, updates);
         Assert.Equal(complete, await ReadAsync());
+
+        await MigrateAsync(watched);
+        Assert.Equal(1, updates);
+        Assert.Equal(complete, await ReadAsync());
+    }
+
+    [Fact]
+    public async Task AnImportThatWritesDuringTheRunWins()
+    {
+        await SaveAsync();
+        await ForgetTheSrdAsync(First);
+        var imported = Builders<BsonDocument>.Update.Set("searchViews.0.tags", new BsonArray { "imported" });
+        var watched = Watch(cluster => cluster.Subscribe<CommandSucceededEvent>(command =>
+        {
+            if (command.CommandName == "find")
+            {
+                Entries.UpdateOne(Builders<BsonDocument>.Filter.Eq("_id", First), imported, cancellationToken: Token);
+            }
+        }));
+
+        await MigrateAsync(watched);
+
+        Assert.Equal(["imported"], (await ReadAsync())[First]["searchViews"][0]["tags"].AsBsonArray.Select(tag => tag.AsString));
+    }
+
+    private IMongoDatabase Watch(Action<ClusterBuilder> configure)
+    {
+        var settings = _database.Client.Settings.Clone();
+        settings.ClusterConfigurator = configure;
+        return new MongoClient(settings).GetDatabase(_database.DatabaseNamespace.DatabaseName);
     }
 
     private async Task<Dictionary<string, BsonDocument>> SaveAsync()
@@ -73,5 +106,5 @@ public sealed class SearchViewMigrationTests(MongoFixture mongo) : IClassFixture
         (await Entries.Find(Builders<BsonDocument>.Filter.Empty).ToListAsync(Token))
         .ToDictionary(document => document["_id"].AsString, StringComparer.Ordinal);
 
-    private Task MigrateAsync() => new SearchViewMigration().MigrateAsync(_database, Token);
+    private Task MigrateAsync(IMongoDatabase? database = null) => new SearchViewMigration().MigrateAsync(database ?? _database, Token);
 }

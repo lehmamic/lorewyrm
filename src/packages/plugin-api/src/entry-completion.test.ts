@@ -64,6 +64,21 @@ describe('completeEntries', () => {
     expect(complete(book)).toBe(book);
   });
 
+  it('completes only the variant of the book in an entry of the SRD', () => {
+    const open = {
+      ...book,
+      sources: [{ source: 'open-rules' }],
+      variants: [{ source: 'field-guide', description: { en: 'Book text.' } }],
+    };
+
+    const completed = complete(open, { ...srd, data: { weight: 1 } });
+
+    expect(completed).toMatchObject({ name: book.name, data: { weight: 1 } });
+    expect(completed.variants).toEqual([
+      { ...open.variants[0], name: srd.name, wordForms: srd.wordForms, listForms: srd.listForms },
+    ]);
+  });
+
   it('takes the first SRD that has the entry', () => {
     expect(complete(book, srd, { ...srd, name: { en: 'Lamp', de: 'Laterne' } }).name).toEqual(srd.name);
   });

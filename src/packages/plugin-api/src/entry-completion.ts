@@ -25,7 +25,8 @@ export function completeEntries(
   const srd = new Map([...srdEntries].reverse().map((entry) => [entry.id, entry]));
   return entries.map((entry) => {
     const open = srd.get(entry.id);
-    return open && books.has(entry.sources?.[0]?.source ?? '') ? completeEntry(entry, open, books) : entry;
+    const isOfBook = [...(entry.sources ?? []), ...(entry.variants ?? [])].some(({ source }) => books.has(source));
+    return open && isOfBook ? completeEntry(entry, open, books) : entry;
   });
 }
 
@@ -45,7 +46,7 @@ function completeEntry(entry: Entry, srd: Entry, books: ReadonlySet<string>): En
   const completed: Entry = {
     ...entry,
     ...rules,
-    ...completeTexts(entry, srdTexts, omits),
+    ...(entry.sources?.some(({ source }) => books.has(source)) && completeTexts(entry, srdTexts, omits)),
     ...(variants && { variants }),
     ...completeData(entry, srd, omits),
   };

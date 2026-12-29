@@ -1,4 +1,13 @@
-import { copyFileSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdtempSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -21,9 +30,9 @@ export function withCompletedPack<T>(
 
   const directory = mkdtempSync(join(tmpdir(), 'lorewyrm-pack-'));
   try {
-    for (const item of readdirSync(packDirectory, { withFileTypes: true }).filter(({ name }) => name !== packFile)) {
-      const [from, to] = [join(packDirectory, item.name), join(directory, item.name)];
-      if (item.isDirectory()) {
+    for (const name of readdirSync(packDirectory).filter((item) => item !== packFile)) {
+      const [from, to] = [realpathSync(join(packDirectory, name)), join(directory, name)];
+      if (statSync(from).isDirectory()) {
         symlinkSync(from, to, 'junction');
       } else {
         copyFileSync(from, to);

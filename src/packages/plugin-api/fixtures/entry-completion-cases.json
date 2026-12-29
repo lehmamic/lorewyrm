@@ -944,5 +944,435 @@
       }
     },
     "parts": ["data.senses", "data.speed", "description.de", "name.de", "summary.de", "tags"]
+  },
+  {
+    "name": "an entry whose first source is the SRD is completed for its book",
+    "book": {
+      "id": "dnd-2024:monster:reed-stalker",
+      "type": "monster",
+      "name": {
+        "en": "Reed Stalker"
+      },
+      "sources": [
+        {
+          "source": "open-rules"
+        },
+        {
+          "source": "field-guide",
+          "page": 7
+        }
+      ]
+    },
+    "srd": {
+      "id": "dnd-2024:monster:reed-stalker",
+      "type": "monster",
+      "name": {
+        "en": "Reed Stalker",
+        "de": "Schilfpirscher"
+      },
+      "description": {
+        "en": "Open text.",
+        "de": "Offener Text."
+      },
+      "summary": {
+        "en": "Hides in reeds.",
+        "de": "Lauert im Schilf."
+      },
+      "tags": ["beast"],
+      "data": {
+        "xp": 50,
+        "speed": {
+          "walk": 30,
+          "swim": 20
+        },
+        "senses": ["darkvision"]
+      },
+      "choices": [
+        {
+          "id": "hide",
+          "type": "pick",
+          "count": 1,
+          "options": [
+            {
+              "id": "mud"
+            },
+            {
+              "id": "reeds"
+            }
+          ]
+        }
+      ],
+      "grants": [
+        {
+          "type": "value",
+          "target": "perception",
+          "amount": 1
+        }
+      ],
+      "rolls": [
+        {
+          "id": "bite",
+          "type": "damage",
+          "dice": "1d6"
+        }
+      ],
+      "progression": {
+        "track": "level",
+        "steps": [
+          {
+            "at": 3,
+            "values": {
+              "perception": 2
+            }
+          }
+        ]
+      },
+      "prerequisites": {
+        "value": "wisdom",
+        "min": 12
+      },
+      "params": {
+        "rating": {
+          "min": 1,
+          "max": 3,
+          "default": 1
+        }
+      },
+      "capacity": {
+        "size": 2,
+        "slots": []
+      },
+      "contents": [
+        {
+          "entry": "dnd-2024:gear:reed-pipe",
+          "quantity": 1
+        }
+      ],
+      "sources": [
+        {
+          "source": "open-rules"
+        }
+      ]
+    },
+    "expected": {
+      "id": "dnd-2024:monster:reed-stalker",
+      "type": "monster",
+      "name": {
+        "en": "Reed Stalker",
+        "de": "Schilfpirscher"
+      },
+      "description": {
+        "en": "Open text.",
+        "de": "Offener Text."
+      },
+      "summary": {
+        "en": "Hides in reeds.",
+        "de": "Lauert im Schilf."
+      },
+      "tags": ["beast"],
+      "data": {
+        "xp": 50,
+        "speed": {
+          "walk": 30,
+          "swim": 20
+        },
+        "senses": ["darkvision"]
+      },
+      "choices": [
+        {
+          "id": "hide",
+          "type": "pick",
+          "count": 1,
+          "options": [
+            {
+              "id": "mud"
+            },
+            {
+              "id": "reeds"
+            }
+          ]
+        }
+      ],
+      "grants": [
+        {
+          "type": "value",
+          "target": "perception",
+          "amount": 1
+        }
+      ],
+      "rolls": [
+        {
+          "id": "bite",
+          "type": "damage",
+          "dice": "1d6"
+        }
+      ],
+      "progression": {
+        "track": "level",
+        "steps": [
+          {
+            "at": 3,
+            "values": {
+              "perception": 2
+            }
+          }
+        ]
+      },
+      "prerequisites": {
+        "value": "wisdom",
+        "min": 12
+      },
+      "params": {
+        "rating": {
+          "min": 1,
+          "max": 3,
+          "default": 1
+        }
+      },
+      "capacity": {
+        "size": 2,
+        "slots": []
+      },
+      "contents": [
+        {
+          "entry": "dnd-2024:gear:reed-pipe",
+          "quantity": 1
+        }
+      ]
+    },
+    "parts": [
+      "capacity",
+      "choices",
+      "contents",
+      "data.senses",
+      "data.speed",
+      "data.xp",
+      "description.de",
+      "description.en",
+      "grants",
+      "name.de",
+      "params",
+      "prerequisites",
+      "progression",
+      "rolls",
+      "summary.de",
+      "summary.en",
+      "tags"
+    ]
+  },
+  {
+    "name": "omits keeps an empty list of data empty",
+    "book": {
+      "id": "dnd-2024:monster:reed-stalker",
+      "type": "monster",
+      "name": {
+        "en": "Reed Stalker"
+      },
+      "sources": [
+        {
+          "source": "field-guide",
+          "page": 7
+        }
+      ],
+      "data": {
+        "senses": []
+      },
+      "omits": ["data.senses"]
+    },
+    "srd": {
+      "id": "dnd-2024:monster:reed-stalker",
+      "type": "monster",
+      "name": {
+        "en": "Reed Stalker",
+        "de": "Schilfpirscher"
+      },
+      "description": {
+        "en": "Open text.",
+        "de": "Offener Text."
+      },
+      "summary": {
+        "en": "Hides in reeds.",
+        "de": "Lauert im Schilf."
+      },
+      "tags": ["beast"],
+      "data": {
+        "xp": 50,
+        "speed": {
+          "walk": 30,
+          "swim": 20
+        },
+        "senses": ["darkvision"]
+      },
+      "choices": [
+        {
+          "id": "hide",
+          "type": "pick",
+          "count": 1,
+          "options": [
+            {
+              "id": "mud"
+            },
+            {
+              "id": "reeds"
+            }
+          ]
+        }
+      ],
+      "grants": [
+        {
+          "type": "value",
+          "target": "perception",
+          "amount": 1
+        }
+      ],
+      "rolls": [
+        {
+          "id": "bite",
+          "type": "damage",
+          "dice": "1d6"
+        }
+      ],
+      "progression": {
+        "track": "level",
+        "steps": [
+          {
+            "at": 3,
+            "values": {
+              "perception": 2
+            }
+          }
+        ]
+      },
+      "prerequisites": {
+        "value": "wisdom",
+        "min": 12
+      },
+      "params": {
+        "rating": {
+          "min": 1,
+          "max": 3,
+          "default": 1
+        }
+      },
+      "capacity": {
+        "size": 2,
+        "slots": []
+      },
+      "contents": [
+        {
+          "entry": "dnd-2024:gear:reed-pipe",
+          "quantity": 1
+        }
+      ],
+      "sources": [
+        {
+          "source": "open-rules"
+        }
+      ]
+    },
+    "expected": {
+      "id": "dnd-2024:monster:reed-stalker",
+      "type": "monster",
+      "name": {
+        "en": "Reed Stalker",
+        "de": "Schilfpirscher"
+      },
+      "description": {
+        "en": "Open text.",
+        "de": "Offener Text."
+      },
+      "summary": {
+        "en": "Hides in reeds.",
+        "de": "Lauert im Schilf."
+      },
+      "tags": ["beast"],
+      "data": {
+        "xp": 50,
+        "speed": {
+          "walk": 30,
+          "swim": 20
+        },
+        "senses": []
+      },
+      "choices": [
+        {
+          "id": "hide",
+          "type": "pick",
+          "count": 1,
+          "options": [
+            {
+              "id": "mud"
+            },
+            {
+              "id": "reeds"
+            }
+          ]
+        }
+      ],
+      "grants": [
+        {
+          "type": "value",
+          "target": "perception",
+          "amount": 1
+        }
+      ],
+      "rolls": [
+        {
+          "id": "bite",
+          "type": "damage",
+          "dice": "1d6"
+        }
+      ],
+      "progression": {
+        "track": "level",
+        "steps": [
+          {
+            "at": 3,
+            "values": {
+              "perception": 2
+            }
+          }
+        ]
+      },
+      "prerequisites": {
+        "value": "wisdom",
+        "min": 12
+      },
+      "params": {
+        "rating": {
+          "min": 1,
+          "max": 3,
+          "default": 1
+        }
+      },
+      "capacity": {
+        "size": 2,
+        "slots": []
+      },
+      "contents": [
+        {
+          "entry": "dnd-2024:gear:reed-pipe",
+          "quantity": 1
+        }
+      ]
+    },
+    "parts": [
+      "capacity",
+      "choices",
+      "contents",
+      "data.speed",
+      "data.xp",
+      "description.de",
+      "description.en",
+      "grants",
+      "name.de",
+      "params",
+      "prerequisites",
+      "progression",
+      "rolls",
+      "summary.de",
+      "summary.en",
+      "tags"
+    ]
   }
 ]

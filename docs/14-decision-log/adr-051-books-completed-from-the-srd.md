@@ -25,4 +25,4 @@ language of a text, the image, a rule part or a top-level key of `data`. A pack 
 - An update of the SRD can change an entry of a book and the values of characters who use it.
 - The stored views for search hold completed entries, so they are written again when the SRD or a book changes.
 - The CLI completes entries on its own, and shared cases keep it equal to the server.
-- Shown text and pictures of the SRD carry its source, because its license asks for it.
+- The view of an entry names the source of text and pictures that come from the SRD, because its license asks for it.

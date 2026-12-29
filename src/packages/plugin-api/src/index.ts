@@ -1,4 +1,5 @@
 export * from './character-entries.ts';
+export * from './entry-completion.ts';
 export * from './entry-filter.ts';
 export * from './entry-id.ts';
 export { type EntryLevels, entryLevelsOf } from './entry-levels.ts';

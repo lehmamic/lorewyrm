@@ -233,6 +233,10 @@ msgstr "{inviter} lädt dich ein, an dieser Welt mitzuschreiben."
 msgid "{kept, plural, one {# was kept, because it is used.} other {# were kept, because they are used.}}"
 msgstr "{kept, plural, one {# bleibt, weil es verwendet wird.} other {# bleiben, weil sie verwendet werden.}}"
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "{label} · {shown} of {total}"
+msgstr "{label} · {shown} von {total}"
+
 #: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
 msgid "{label} ({count})"
 msgstr "{label} ({count})"
@@ -450,6 +454,10 @@ msgstr "{name} verwaltet danach die Mitglieder und kann die Welt löschen. Du wi
 msgid "{name}, {index} of {total}"
 msgstr "{name}, {index} von {total}"
 
+#: src/packages/shared/src/compendium/entry-completion-notice.tsx
+msgid "{name}, page {page}"
+msgstr "{name}, Seite {page}"
+
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
 msgid "{name}: equipped"
 msgstr "{name}: ausgerüstet"
@@ -540,6 +548,10 @@ msgstr "{shownAmount} {label} von {origin}"
 msgid "{shownBookName} replaces {replacedBookName} ({entryCount})"
 msgstr "{shownBookName} ersetzt {replacedBookName} ({entryCount})"
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "{shownCount} of {totalCount} results shown"
+msgstr "{shownCount} von {totalCount} Treffern angezeigt"
+
 #: src/packages/shared/src/pages/admin/admin-cleanup-images.tsx
 msgid "{size} of storage"
 msgstr "{size} Speicherplatz"
@@ -600,6 +612,10 @@ msgstr "{total, plural, one {{played} von # Szene gespielt} other {{played} von 
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-list.tsx
 msgid "{total, plural, one {# entry} other {# entries}}"
 msgstr "{total, plural, one {# Eintrag} other {# Einträge}}"
+
+#: src/packages/shared/src/statblocks/picker-status.tsx
+msgid "{total, plural, one {# match} other {# matches}}"
+msgstr "{total, plural, one {# Treffer} other {# Treffer}}"
 
 #: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "{used} of {max}"
@@ -993,6 +1009,10 @@ msgstr "Zusätzliche Wirkung"
 #: src/packages/shared/src/characters/character-additions.tsx
 msgid "Added entries"
 msgstr "Zusätzliche Einträge"
+
+#: src/packages/shared/src/compendium/entry-completion-notice.tsx
+msgid "Added from the SRD"
+msgstr "Aus dem SRD ergänzt"
 
 #: src/packages/shared/src/pages/admin/admin-page.tsx
 #: src/packages/shared/src/pages/admin/administrator-area.tsx
@@ -2546,6 +2566,7 @@ msgstr "Benachrichtigung gelöscht"
 msgid "Deleted the secret"
 msgstr "Geheimnis gelöscht"
 
+#: src/packages/shared/src/compendium/entry-completion-notice.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Description"
@@ -3570,6 +3591,10 @@ msgstr "ID"
 msgid "If you agree, the character leaves your list and only the game master sees it. Everything on the sheet stays as it is."
 msgstr "Wenn du zustimmst, verschwindet der Charakter aus deiner Liste und nur die Spielleitung sieht ihn. Auf dem Bogen bleibt alles, wie es ist."
 
+#: src/packages/shared/src/compendium/entry-completion-notice.tsx
+msgid "Image"
+msgstr "Bild"
+
 #: src/packages/shared/src/pages/admin/admin-cleanup-images.tsx
 msgid "Images that no world, campaign, character, entry or book shows any more. An upload counts after one day, because its form may still be open."
 msgstr "Bilder, die keine Welt, keine Kampagne, kein Charakter, kein Eintrag und kein Buch mehr zeigt. Ein hochgeladenes Bild zählt erst nach einem Tag, weil sein Formular noch offen sein kann."
@@ -4290,6 +4315,10 @@ msgstr "Mehr Termine"
 msgid "More encounters of this session"
 msgstr "Weitere Begegnungen dieser Session"
 
+#: src/packages/shared/src/statblocks/entry-search-list.tsx
+msgid "More entries could not be loaded. Try again"
+msgstr "Weitere Einträge konnten nicht geladen werden. Nochmals versuchen"
+
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "More equipment"
@@ -4371,6 +4400,7 @@ msgstr "Mythos"
 #: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
 #: src/packages/shared/src/characters/use-load-character-image-prompt.ts
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
+#: src/packages/shared/src/compendium/entry-completion-notice.tsx
 #: src/packages/shared/src/compendium/entry-details-table.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 #: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
@@ -5053,6 +5083,10 @@ msgstr "Hier kann gerade nicht alles angezeigt werden."
 msgid "Not found"
 msgstr "Nicht gefunden"
 
+#: src/packages/shared/src/compendium/entry-completion-notice.tsx
+msgid "Not in the book, from {source}: {list}"
+msgstr "Nicht im Buch, aus {source}: {list}"
+
 #: src/packages/shared/src/session-run/running-fight.tsx
 msgid "Not in this fight: {absent}"
 msgstr "Nicht in diesem Kampf: {absent}"
@@ -5405,6 +5439,14 @@ msgstr "Nur die Spielleitung sieht die Statblöcke"
 #: src/packages/shared/src/npcs/npc-group-dialog.tsx
 msgid "Only the game masters see this character until you give it to a player."
 msgstr "Nur die Spielleitung sieht diesen Charakter, bis du ihn jemandem gibst."
+
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+msgid "Only the newest {visibleLogs} are shown. The others are in their sessions."
+msgstr "Nur die neuesten {visibleLogs} werden angezeigt. Die übrigen stehen bei ihren Sessions."
+
+#: src/packages/shared/src/pages/admin/admin-migrations.tsx
+msgid "Only the newest {visibleRuns} runs are shown."
+msgstr "Nur die neuesten {visibleRuns} Läufe werden angezeigt."
 
 #: src/packages/shared/src/session-run/scene-npc-block.tsx
 msgid "Only this session"
@@ -6749,6 +6791,10 @@ msgstr "Regel-Plugin"
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Rule system"
 msgstr "Regelsystem"
+
+#: src/packages/shared/src/compendium/entry-completion-notice.tsx
+msgid "Rule values"
+msgstr "Regelwerte"
 
 #: src/packages/shared/src/character-sheet/widgets/entry-rows-widget.tsx
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts

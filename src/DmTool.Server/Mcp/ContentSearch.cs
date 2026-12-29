@@ -13,8 +13,8 @@ internal static class ContentSearch
 
     private static readonly CompareInfo Comparer = CultureInfo.InvariantCulture.CompareInfo;
 
-    public static IReadOnlyList<LinkTargetResponse> Find(
-        IEnumerable<LinkTargetResponse> targets, string query, LinkTargetKind? kind, int limit)
+    public static ContentSearchPage Find(
+        IEnumerable<LinkTargetResponse> targets, string query, LinkTargetKind? kind, int offset, int limit)
     {
         var text = query.Trim();
         if (text.Length == 0)
@@ -22,7 +22,7 @@ internal static class ContentSearch
             throw new InvalidInputException("Enter a text to search for.");
         }
 
-        return
+        LinkTargetResponse[] matches =
         [
             .. targets
                 .Where(target => kind is null || target.Kind == kind)
@@ -33,9 +33,12 @@ internal static class ContentSearch
                 .OrderBy(match => match.Rank)
                 .ThenBy(match => match.Target.Name, StringComparer.InvariantCultureIgnoreCase)
                 .ThenBy(match => match.Target.Id)
-                .Take(Math.Clamp(limit, 1, MaxLimit))
                 .Select(match => match.Target),
         ];
+        var start = Math.Max(offset, 0);
+
+        return new ContentSearchPage(
+            [.. matches.Skip(start).Take(Math.Clamp(limit, 1, MaxLimit))], start, matches.Length);
     }
 
     private static int Rank(string name, string text) =>

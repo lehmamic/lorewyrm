@@ -231,7 +231,7 @@ public sealed class ChangeCharacterDetailsTests
             """, StringComparison.Ordinal));
         var former = new CharacterCalculation(
             "1.0.0", WorldFactory.CreatedAt, """{"values":{"ac":9}}""", new Dictionary<string, string>(),
-            new Dictionary<ContentPackId, string>(), new Dictionary<CompendiumEntryId, ContentPackId>());
+            new Dictionary<ContentPackId, string>(), new Dictionary<CompendiumEntryId, UsedEntry>());
         character.RecordCalculation(former);
         var plugin = Plugin("1.0.0", pack: Declared);
 

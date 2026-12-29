@@ -70,7 +70,8 @@ function ownedOptions(step: WorkflowStep, options: StepOptionsState, context: Su
   const { states, offer } = options.options;
   return [
     ...shownChoices(step, options, context).flatMap(
-      ({ key, choice }) => states?.[key]?.owned ?? fixedOwned(choice, character, find, localize, additionOriginOf),
+      ({ key, choice }) =>
+        states?.[key]?.owned ?? fixedOwned({ key, choice }, character, find, localize, additionOriginOf),
     ),
     ...(offer?.owned ?? []),
   ];

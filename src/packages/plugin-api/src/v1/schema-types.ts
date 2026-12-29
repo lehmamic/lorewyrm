@@ -305,6 +305,13 @@ export type Prerequisite =
       has: EntryId;
     };
 /**
+ * A part of an entry that applies as a whole: a field, a key at the top of data or one language of a text. Since API 1.49.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryPart".
+ */
+export type EntryPart = string;
+/**
  * Path into the character or the derived stats, such as values.str or entries:item.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -729,9 +736,15 @@ export interface Entry {
   variants?: EntryVariant[];
   image?: EntryImage;
   /**
-   * Languages the entry has no text in on purpose. Its text falls back to the original language.
+   * Languages the entry has no text in on purpose. Its text comes from the SRD of the plugin in this language, else it falls back to the original language.
    */
   untranslated?: Locale[];
+  /**
+   * Parts that a book leaves out on purpose, such as data.choices, image or description.de. Every other part that a book lacks comes from the SRD of the plugin. Since API 1.49.
+   *
+   * @minItems 1
+   */
+  omits?: EntryPart[];
   /**
    * Version of the entry shape. Missing means 1.
    */
@@ -1482,7 +1495,7 @@ export interface SheetRest {
   lowersConditions?: EntryId[];
   spend?: RestSpend;
   /**
-   * Kinds of dice the player can spend, each with a resource of its own. Never together with spend, which is the short form for one kind. Since API 1.49.
+   * Kinds of dice the player can spend, each with a resource of its own. Never together with spend, which is the short form for one kind. Since API 1.50.
    *
    * @minItems 1
    */
@@ -1614,7 +1627,7 @@ export interface Workflow {
    */
   preview?: Slug[];
   /**
-   * Gives some entries, such as classes, a level of their own. A choice of this workflow decides which of them rises. The level is counted from the choices and never stored, the first entry also has every level without a pick. What an entry gives has the level of that entry. Only on one workflow of the kind advance. Since API 1.49.
+   * Gives some entries, such as classes, a level of their own. A choice of this workflow decides which of them rises. The level is counted from the choices and never stored, the first entry also has every level without a pick. What an entry gives has the level of that entry. Only on one workflow of the kind advance. Since API 1.50.
    */
   entryLevels?: {
     /**

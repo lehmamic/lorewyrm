@@ -1,7 +1,7 @@
 {
   "id": "twin-trades",
   "version": "0.1.0",
-  "api": "1.49",
+  "api": "1.50",
   "name": { "en": "Twin Trades (fixture)", "de": "Zwei Handwerke (Fixture)" },
   "languages": ["en", "de"],
   "license": "proprietary"

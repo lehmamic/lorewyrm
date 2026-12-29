@@ -1,8 +1,9 @@
 import {
   addedSource,
   type CharacterDraft,
-  type Choice,
+  choiceKey,
   matchesFilter,
+  type OpenChoice,
   type OwnedOption,
   type TracedEntry,
 } from '@lorewyrm/plugin-api';
@@ -37,13 +38,15 @@ export function isShownBelow({ id, label }: OwnedOption, shownBelow: ReadonlySet
 }
 
 export function fixedOwned(
-  choice: Choice,
+  { key, choice }: OpenChoice,
   character: CharacterDraft,
   find: PackFind,
   localize: Localize,
   additionOriginOf: (entryId: string) => string | undefined,
 ): ShownOwnedOption[] {
-  if (choice.type !== 'pick' || choice.options || !choice.from?.types) {
+  const { entryLevels } = find;
+  const isLevelChoice = entryLevels && key === choiceKey(entryLevels.workflow, entryLevels.choice);
+  if (isLevelChoice || choice.type !== 'pick' || choice.options || !choice.from?.types) {
     return [];
   }
   const { types, tags, anyTags } = choice.from;

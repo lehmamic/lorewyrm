@@ -5,7 +5,17 @@ import { useRef } from 'react';
 import { graphql } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Button, ButtonVariant, Card, CardContent, EmptyState, Heading } from '@lorewyrm/design-system';
+import {
+  Button,
+  ButtonVariant,
+  Card,
+  CardContent,
+  EmptyState,
+  Heading,
+  Text,
+  TextColor,
+  TextSize,
+} from '@lorewyrm/design-system';
 
 import { CampaignCard } from '../../campaigns/campaign-card';
 import { CampaignRole } from '../../campaigns/use-campaign-labels';
@@ -23,6 +33,7 @@ import { PageQueryBoundary } from '../page-query-boundary';
 import type { dashboardPageQuery } from './__generated__/dashboardPageQuery.graphql';
 
 const visibleSessions = 5;
+const visibleLogs = 5;
 
 function DashboardContent() {
   const { t } = useLingui();
@@ -44,7 +55,7 @@ function DashboardContent() {
           date
           ...sessionList_session
         }
-        newSessionLogs {
+        newSessionLogs(first: 6) {
           ...newSessionLogs_log
         }
         myInvitations {
@@ -115,7 +126,12 @@ function DashboardContent() {
           <Heading level={2} id="dashboard-new-logs">{t`New session logs`}</Heading>
           <Card>
             <CardContent>
-              <NewSessionLogs label={t`New session logs`} logs={data.newSessionLogs} />
+              <NewSessionLogs label={t`New session logs`} logs={data.newSessionLogs.slice(0, visibleLogs)} />
+              {data.newSessionLogs.length > visibleLogs && (
+                <Text size={TextSize.Small} color={TextColor.Muted}>
+                  {t`Only the newest ${visibleLogs} are shown. The others are in their sessions.`}
+                </Text>
+              )}
             </CardContent>
           </Card>
         </PageSection>

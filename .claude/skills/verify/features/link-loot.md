@@ -10,6 +10,7 @@ name is written. A link can be undone.
 - `loot-link-free` keeps a text that names no item.
 - `loot-unlink` turns a link into its text again.
 - `loot-link-npc` does the same on an NPC.
+- `loot-browse` lists every item without a text, loads more while scrolling and says how many there are. Enter alone adds none.
 
 ## How to get to it (user POV)
 
@@ -42,6 +43,14 @@ see h2 "Spear rack"
 
 ```steps gm
 click button "Beute: Wax Guard"
+text in dialog "Beute von Wax Guard" status "Treffer"
+press "Enter"
+gone in dialog "Beute von Wax Guard" listitem
+press "End"
+settle
+press "End"
+settle
+shot loot-browse
 fill in dialog "Beute von Wax Guard" combobox "Beute hinzufügen" "3x Spear"
 see option /«3x Spear» als 3 × Speer hinzufügen/
 shot loot-match

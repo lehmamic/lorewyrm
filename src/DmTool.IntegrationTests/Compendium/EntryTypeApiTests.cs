@@ -83,7 +83,8 @@ public sealed class EntryTypeApiTests
     private static async Task<byte[]> PluginArchiveAsync(Action<JsonNode> change)
     {
         var files = new List<(string, byte[])>();
-        foreach (var name in (string[])["manifest.json", "system.js", "compendium/glass-orchard-srd/pack.json"])
+        foreach (var name in (string[])
+            ["manifest.json", "system.js", "compendium/glass-orchard-srd/pack.json", "compendium/glass-orchard-srd/images/moonlit-hills.png"])
         {
             files.Add((name, await File.ReadAllBytesAsync(Path.Combine(Plugin, name), Token)));
         }

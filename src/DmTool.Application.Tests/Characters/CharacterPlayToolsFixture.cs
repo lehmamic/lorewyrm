@@ -86,7 +86,7 @@ internal sealed class CharacterPlayToolsFixture
                 Derive(JsonDocument.Parse(state).RootElement),
                 new Dictionary<string, string> { ["en"] = "[]" },
                 new Dictionary<ContentPackId, string>(),
-                new Dictionary<CompendiumEntryId, ContentPackId>()));
+                new Dictionary<CompendiumEntryId, UsedEntry>()));
         }
 
         Context.Characters.AddAsync(character, Token);

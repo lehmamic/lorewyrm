@@ -343,6 +343,23 @@ public sealed class MigrationRunTests
         Assert.Equal(("1.1.0", true, 1), (listed.TargetVersion, listed.CanBeTakenBack, listed.Counts.Migrated));
     }
 
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(2, 2)]
+    [InlineData(1000, 3)]
+    public async Task ListsAsManyRunsAsAsked(int limit, int expected)
+    {
+        for (var index = 0; index < 3; index++)
+        {
+            _scenario.Finished();
+            await _scenario.InstallAsync($"1.{index + 1}.0");
+        }
+
+        _scenario.SignInAsAdministrator();
+
+        Assert.Equal(expected, (await ListHandler().Handle(new ListMigrationRunsQuery(limit), Token)).Count);
+    }
+
     [Fact]
     public async Task AFailedStatblockKeepsItsData()
     {

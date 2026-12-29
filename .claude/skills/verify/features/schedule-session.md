@@ -9,10 +9,12 @@ A game master lets the players vote on dates and fixes one. Everybody hears abou
 - `poll-vote` and `poll-propose` let players vote and propose another date.
 - `poll-fix` makes a proposal the date of the session.
 - `notification-bell` tells the others and is marked as read.
+- `calendar` shows the sessions of a month, plans one on a free day and remembers the view.
 
 ## How to get to it (user POV)
 
 - Campaign, `Sessions`: `New session`, `Without a date` or `Plan a session on <date>`.
+- Campaign, `Sessions`, switch `Calendar`: an entry opens its session, a free day has `New session on <date>`.
 - Page of the session: `Date of the session`, `Date poll…`, `Reopen the last poll`.
 - `Upcoming sessions` on the dashboard, and the bell.
 - MCP: `open_date_poll`, `vote_on_session_date`, `propose_session_date`, `fix_session_date`, `schedule_session`.
@@ -103,6 +105,42 @@ answer "DATE_FIXED"
 lacks "\"isRead\": false"
 ```
 
+- **The calendar.** A free day asks before it plans. The view stays after a reload, and a phone lists the month below.
+  It ends on `List`, which the other journeys expect.
+
+```steps gm
+signin
+click link /^The Dimming Lamps/
+see h1 "The Dimming Lamps"
+click in navigation "Campaign modes" link "Sessions"
+click radio "Calendar"
+see table /\d{4}$/
+url "view=calendar"
+click first button /^New session on /
+see in dialog "New session" button "Plan session"
+click in dialog "New session" button "Plan session"
+see button "Status: Scheduled"
+click link "Back to the calendar"
+click in table /\d{4}$/ first link /Session \d+, Scheduled/
+see button "Status: Scheduled"
+click link "Back to the calendar"
+reload
+see table /\d{4}$/
+url "view=calendar"
+shot calendar
+size 375 800
+see list /^Sessions in /
+unscrolled main
+shot calendar-phone
+size 1440 900
+click in table /\d{4}$/ first link /Session \d+, Scheduled/
+click button /^Delete Session \d+$/
+see table /\d{4}$/
+click radio "List"
+see list "Upcoming"
+url "view=list"
+```
+
 ## Gotchas
 
 - `New session` takes the next free date and tells the players at once. Use `Without a date` for a poll. When
@@ -112,3 +150,5 @@ lacks "\"isRead\": false"
 - A game master cannot vote, and who acts gets no notification.
 - A proposal counts as a vote for it. Two dates share `Most votes` here, hence `first`.
 - Dates depend on today. Never check for a date.
+- The rhythm suggests no date in a week that holds a session or an open poll, two weeks or a month for rarer rhythms.
+- The chosen view is kept on the device, so end a drive on `List`.

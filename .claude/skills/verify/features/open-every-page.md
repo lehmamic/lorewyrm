@@ -83,6 +83,8 @@ page /campaigns/<every>
 shot overview
 page /campaigns/<every>/sessions
 page /campaigns/<every>/sessions/<every-session>
+page /campaigns/<every>/sessions?view=calendar
+page /campaigns/<every>/sessions/<every-session>?view=calendar
 page /campaigns/<every>/sessions/<every-session>/run
 page /campaigns/<every>/sessions/<every-session>/run?tab=initiative
 page /campaigns/<every>/sessions/<every-session>/run?tab=npcs

@@ -1,5 +1,7 @@
 import { css, styled } from 'next-yak';
 
+import { focusRingInset } from '../../styles/focus';
+
 const aboveAction = css`
   & button,
   & a {
@@ -8,7 +10,7 @@ const aboveAction = css`
   }
 `;
 
-export const StatRoot = styled.div<{ $hasAction: boolean }>`
+const statCard = css`
   position: relative;
   isolation: isolate;
   display: grid;
@@ -22,6 +24,10 @@ export const StatRoot = styled.div<{ $hasAction: boolean }>`
   border-radius: var(--radius-md);
   background: var(--surface);
   text-align: center;
+`;
+
+export const StatRoot = styled.div<{ $hasAction: boolean }>`
+  ${statCard};
 
   ${({ $hasAction }) =>
     $hasAction &&
@@ -132,6 +138,41 @@ export const StatHint = styled.span`
 
   & button {
     vertical-align: middle;
+  }
+`;
+
+export const StatToggleButton = styled.button`
+  ${statCard};
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: var(--transition-colors);
+  ${focusRingInset};
+
+  &:hover {
+    border-color: var(--border-strong);
+  }
+
+  &[data-state='on'] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  &[data-state='on'] > span {
+    color: var(--text);
+  }
+`;
+
+export const StatToggleMark = styled.span<{ $isPressed: boolean }>`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--font-size-2xl) * var(--line-height-tight));
+  color: ${({ $isPressed }) => ($isPressed ? 'var(--accent-text)' : 'var(--muted)')};
+
+  & svg {
+    width: var(--icon-size-lg);
+    height: var(--icon-size-lg);
   }
 `;
 

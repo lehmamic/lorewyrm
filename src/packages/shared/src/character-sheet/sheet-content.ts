@@ -181,6 +181,7 @@ export function usedEntries(
     ),
     ...(character.additions ?? []).map(({ id }) => id),
     ...items.flatMap((item) => ('entry' in item ? [item.entry] : [])),
+    ...Object.values(character.play?.crafting ?? {}).map(({ entry }) => entry),
     ...Object.keys(character.play?.conditions ?? {}),
   ];
 }

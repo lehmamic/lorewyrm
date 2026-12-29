@@ -47,6 +47,24 @@ public sealed class ArticleLanguageApiTests(SharedApi factory)
     }
 
     [Fact]
+    public async Task ASaveOfAClientThatKnowsNoLanguagesKeepsTheOnlyTextInItsLanguage()
+    {
+        using var client = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var worldId = await CreateWorldAsync(client);
+        var id = (await MutateAsync(
+            client, "createArticle", "CreateArticleInput",
+            new { worldId, name = "Zollhaus", category = "BUILDING", language = "de" })).GetProperty("id").GetString()!;
+
+        await MutateAsync(
+            client, "updateArticle", "UpdateArticleInput",
+            new { id, name = "Mauthaus", category = "BUILDING", references = Array.Empty<object>() });
+
+        var saved = await ReadAsync(client, id);
+        Assert.Equal(("Mauthaus", "de"), (Name(saved), saved.GetProperty("language").GetString()));
+        Assert.Equal(["de"], saved.GetProperty("languages").EnumerateArray().Select(language => language.GetString()));
+    }
+
+    [Fact]
     public async Task McpReadsWritesAndAssignsALanguage()
     {
         using var client = factory.CreateClientFor(Guid.NewGuid().ToString());

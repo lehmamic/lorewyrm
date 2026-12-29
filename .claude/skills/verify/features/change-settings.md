@@ -205,7 +205,9 @@ answer /"mutedMails":\s*\[\s*\]/
 
 - **The app itself,** on web. The browser of the drive offers no installation, so the settings say how to do it by hand.
 
-```steps gm
+```steps gm on web
+signin
+goto /settings/profile
 click in navigation "Settings sections" link ="App"
 see text "Install Lorewyrm"
 see text "Open the menu of the browser and choose to install this page as an app."

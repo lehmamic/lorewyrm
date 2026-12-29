@@ -40,6 +40,8 @@ public sealed record CompendiumEntryModel(
     IReadOnlyList<EntryFacetModel> Facets,
     EntryRarityModel? Rarity,
     [property: GraphQLDescription("The former ids of this entry that still lead to it.")] IReadOnlyList<string> ReplacedIds,
+    [property: GraphQLDescription("The parts that the book of the entry does not have and that come from the SRD. Null when nothing does.")]
+    EntryCompletionModel? Completion,
     [property: GraphQLIgnore] CampaignId? CampaignId,
     [property: GraphQLIgnore] SourceScope Scope,
     [property: GraphQLIgnore] string? PreferredSource,
@@ -85,6 +87,7 @@ public sealed record CompendiumEntryModel(
             [.. entry.Facets.Select(EntryFacetModel.From)],
             entry.Rarity is { } rarity ? EntryRarityModel.From(rarity) : null,
             entry.ReplacedIds,
+            entry.Completion is { } completion ? EntryCompletionModel.From(completion, entry.SystemId, locale) : null,
             campaignId,
             scope,
             preferredSource,

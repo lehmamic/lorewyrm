@@ -64,6 +64,7 @@ export function entryFixture(overrides: Partial<Record<string, unknown>> = {}) {
     rarity: null as { __typename: string; level: number; name: string } | null,
     relations: [] as RelationFixture[],
     unlisted: false,
+    completion: null as unknown,
     resolvedRolls: [] as unknown[],
     ...overrides,
   };

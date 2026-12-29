@@ -626,6 +626,51 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     }
 
     [Fact]
+    public async Task SearchCountsAndSortsWithThePartsOfTheSrdThatTheBookLacks()
+    {
+        var (repository, _) = await CreateAsync();
+        var order = EntryListOrder.Parse("""{"entryViews":{"spell":{"sort":["xp"]}}}""");
+        var srd = SrdLayer(
+            name: Text("Alpha", "Zeta"), tags: ["fire"], forms: Forms(["Alphas"], ["Alpha"]), data: """{"level":1,"xp":5}""",
+            facets: [new EntryFacet("level", "1"), new EntryFacet("xp", "5")]);
+        var book = Layer(name: Text("Alpha"), data: """{"level":2}""", facets: [new EntryFacet("level", "2")]);
+        await repository.SaveAsync(
+            [
+                Layered("dnd-2024:spell:completed", srd, book),
+                Layered("dnd-2024:spell:omitted", srd, book with { Omits = ["name.de", "tags", "data.xp", "wordForms"] }),
+            ],
+            Token);
+
+        async Task<string> Find(string? text = null, FacetFilter? facet = null, string? tag = null, SourceAccess? access = null)
+        {
+            var page = await repository.SearchAsync(
+                new CompendiumSearch(
+                    Dnd, access ?? WithBook, ["spell"], text, 0, 10, facet is null ? null : [facet], Tags: tag is null ? null : [tag], Locale: "de"),
+                Token);
+            Assert.Equal(page.Entries.Count, page.TotalCount);
+            return string.Join(' ', page.Entries.Select(entry => entry.Id.Slug));
+        }
+
+        Assert.Equal("omitted completed", await Find());
+        Assert.Equal("omitted completed", await Find("zeta"));
+        Assert.Equal("completed", await Find(tag: "fire"));
+        Assert.Equal("completed", await Find(facet: new FacetFilter("xp", ["5"])));
+        Assert.Equal("", await Find(facet: new FacetFilter("level", ["1"])));
+        Assert.Equal("completed omitted", await Find("zeta", access: SourceAccess.OnlyOpen));
+
+        var counts = await repository.CountAsync(Dnd, WithBook, "spell", Token);
+        Assert.Equal((2, 1), (counts.Facets[new("level", "2")], counts.Facets[new("xp", "5")]));
+        Assert.DoesNotContain(new EntryFacet("level", "1"), counts.Facets.Keys);
+
+        var names = await repository.ListNamesAsync(Dnd, WithBook, Token);
+        Assert.Equal(["Zeta"], names.Where(entry => entry.Name.Has("de")).Select(entry => entry.Name.Texts["de"]));
+        Assert.Equal(["Alphas"], Assert.Single(names, entry => entry.Forms.WordForms.Count > 0).Forms.WordForms["en"]);
+
+        var ordered = await repository.SearchAsync(new CompendiumSearch(Dnd, WithBook, ["spell"], null, 0, 10, Order: order), Token);
+        Assert.Equal(["completed", "omitted"], ordered.Entries.Select(entry => entry.Id.Slug));
+    }
+
+    [Fact]
     public async Task SearchPagesInTheOrderOfThePluginByTheShownLayer()
     {
         var (repository, _) = await CreateAsync();

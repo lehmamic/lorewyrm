@@ -454,6 +454,10 @@ msgstr "{name} then manages the members and can delete the world. You stay a con
 msgid "{name}, {index} of {total}"
 msgstr "{name}, {index} of {total}"
 
+#: src/packages/shared/src/compendium/entry-completion-notice.tsx
+msgid "{name}, page {page}"
+msgstr "{name}, page {page}"
+
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
 msgid "{name}: equipped"
 msgstr "{name}: equipped"
@@ -1005,6 +1009,10 @@ msgstr "Added effect"
 #: src/packages/shared/src/characters/character-additions.tsx
 msgid "Added entries"
 msgstr "Added entries"
+
+#: src/packages/shared/src/compendium/entry-completion-notice.tsx
+msgid "Added from the SRD"
+msgstr "Added from the SRD"
 
 #: src/packages/shared/src/pages/admin/admin-page.tsx
 #: src/packages/shared/src/pages/admin/administrator-area.tsx
@@ -2558,6 +2566,7 @@ msgstr "Deleted the notification"
 msgid "Deleted the secret"
 msgstr "Deleted the secret"
 
+#: src/packages/shared/src/compendium/entry-completion-notice.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Description"
@@ -3582,6 +3591,10 @@ msgstr "Id"
 msgid "If you agree, the character leaves your list and only the game master sees it. Everything on the sheet stays as it is."
 msgstr "If you agree, the character leaves your list and only the game master sees it. Everything on the sheet stays as it is."
 
+#: src/packages/shared/src/compendium/entry-completion-notice.tsx
+msgid "Image"
+msgstr "Image"
+
 #: src/packages/shared/src/pages/admin/admin-cleanup-images.tsx
 msgid "Images that no world, campaign, character, entry or book shows any more. An upload counts after one day, because its form may still be open."
 msgstr "Images that no world, campaign, character, entry or book shows any more. An upload counts after one day, because its form may still be open."
@@ -4379,6 +4392,7 @@ msgstr "Myth"
 #: src/packages/shared/src/character-sheet/widgets/entries-widget.tsx
 #: src/packages/shared/src/characters/use-load-character-image-prompt.ts
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
+#: src/packages/shared/src/compendium/entry-completion-notice.tsx
 #: src/packages/shared/src/compendium/entry-details-table.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 #: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
@@ -5060,6 +5074,10 @@ msgstr "Not everything here can be shown right now."
 #: src/packages/shared/src/pages/not-found/resource-not-found.tsx
 msgid "Not found"
 msgstr "Not found"
+
+#: src/packages/shared/src/compendium/entry-completion-notice.tsx
+msgid "Not in the book, from {source}: {list}"
+msgstr "Not in the book, from {source}: {list}"
 
 #: src/packages/shared/src/session-run/running-fight.tsx
 msgid "Not in this fight: {absent}"
@@ -6765,6 +6783,10 @@ msgstr "Rule plugin"
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Rule system"
 msgstr "Rule system"
+
+#: src/packages/shared/src/compendium/entry-completion-notice.tsx
+msgid "Rule values"
+msgstr "Rule values"
 
 #: src/packages/shared/src/character-sheet/widgets/entry-rows-widget.tsx
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts

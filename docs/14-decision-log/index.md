@@ -31,3 +31,4 @@ Numbers are never used again. Missing ones belong to removed records, and the ne
 | [ADR-048](adr-048-one-model-for-sheet-and-creation.md) | Join character sheet and creation through compendium entries | Accepted |
 | [ADR-049](adr-049-one-article-with-a-text-per-language.md) | Keep one article with a text per language | Accepted |
 | [ADR-050](adr-050-character-secrets-belong-to-their-author.md) | Keep character secrets apart from the character and with their author | Accepted |
+| [ADR-051](adr-051-books-completed-from-the-srd.md) | Complete a book entry with the parts of the SRD | Accepted |

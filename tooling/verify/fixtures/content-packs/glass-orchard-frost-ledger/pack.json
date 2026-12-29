@@ -1,0 +1,95 @@
+{
+  "manifest": {
+    "id": "glass-orchard-frost-ledger",
+    "system": "glass-orchard",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "name": {
+      "en": "Frost ledger",
+      "de": "Frostbuch"
+    },
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "frost-ledger",
+        "kind": "book",
+        "name": {
+          "en": "The Frost Ledger",
+          "de": "Das Frostbuch"
+        },
+        "license": "proprietary"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "glass-orchard:spell:frost-guard",
+      "type": "spell",
+      "name": {
+        "en": "Frost Guard"
+      },
+      "description": {
+        "en": "The ledger keeps the frost out of a whole row of trees."
+      },
+      "untranslated": ["de"],
+      "sources": [
+        {
+          "source": "frost-ledger",
+          "page": 12
+        }
+      ],
+      "data": {
+        "ring": 2
+      }
+    },
+    {
+      "id": "glass-orchard:spell:moss-cradle",
+      "type": "spell",
+      "name": {
+        "en": "Moss Cradle",
+        "de": "Mooswiege"
+      },
+      "description": {
+        "en": "The ledger beds a seedling in moss.",
+        "de": "Das Frostbuch bettet einen Setzling in Moos."
+      },
+      "image": {
+        "file": "moss.png",
+        "alt": {
+          "en": "Moss",
+          "de": "Moos"
+        }
+      },
+      "sources": [
+        {
+          "source": "frost-ledger",
+          "page": 12
+        }
+      ],
+      "data": {
+        "crafts": ["beekeeper"],
+        "season": "spring",
+        "ring": 3
+      }
+    },
+    {
+      "id": "glass-orchard:spell:windfall",
+      "type": "spell",
+      "name": {
+        "en": "Windfall"
+      },
+      "untranslated": ["de"],
+      "omits": ["name.de", "data.season"],
+      "sources": [
+        {
+          "source": "frost-ledger",
+          "page": 12
+        }
+      ],
+      "data": {
+        "ring": 1
+      }
+    }
+  ]
+}

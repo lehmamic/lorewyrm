@@ -2,7 +2,7 @@
   "manifest": {
     "id": "glass-orchard-srd",
     "system": "glass-orchard",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "schemaVersion": 1,
     "originalLanguage": "en",
     "languages": ["en", "de"],
@@ -95,6 +95,16 @@
       "id": "glass-orchard:spell:frost-guard",
       "type": "spell",
       "name": { "en": "Frost Guard", "de": "Frostwache" },
+      "description": {
+        "en": "A ring of rime keeps the cold of the night out of one tree.",
+        "de": "Ein Ring aus Reif hält die Kälte der Nacht von einem Baum fern."
+      },
+      "summary": { "en": "Keeps one tree from freezing.", "de": "Bewahrt einen Baum vor dem Erfrieren." },
+      "image": {
+        "file": "moonlit-hills.png",
+        "alt": { "en": "A moon over hills", "de": "Ein Mond über Hügeln" },
+        "credit": "Invented"
+      },
       "sources": [{ "source": "glass-orchard-srd" }],
       "data": { "crafts": ["grafter"], "season": "autumn", "ring": 3 }
     },
@@ -116,6 +126,7 @@
       "id": "glass-orchard:spell:moss-cradle",
       "type": "spell",
       "name": { "en": "Moss Cradle", "de": "Mooswiege" },
+      "image": { "file": "moonlit-hills.png", "alt": { "en": "A moon over hills", "de": "Ein Mond über Hügeln" } },
       "sources": [{ "source": "glass-orchard-srd" }],
       "data": { "crafts": ["grafter"], "season": "spring", "ring": 3 }
     },

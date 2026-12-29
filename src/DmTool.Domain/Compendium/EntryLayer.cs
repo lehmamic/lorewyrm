@@ -29,6 +29,8 @@ public sealed record EntryLayer(
 
     public bool IsUnlisted { get; init; }
 
+    public IReadOnlyList<string> Omits { get; init; } = [];
+
     public bool IsRemoved => RemovedAt is not null || RetiredAt is not null;
 
     public EntrySource PrimarySource => Sources[0];

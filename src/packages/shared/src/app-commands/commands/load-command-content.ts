@@ -56,6 +56,18 @@ const contentQuery = graphql`
         id
         title
       }
+      characters {
+        id
+        name
+        ruleSystem {
+          id
+          name
+        }
+        currentCampaign {
+          campaignId
+          name
+        }
+      }
     }
     myCharacters {
       id
@@ -135,10 +147,17 @@ export async function loadCommandContent(environment: IEnvironment): Promise<Com
     [...sharedIds].map((id) => fetchQuery<loadCommandContentWorldQuery>(environment, worldQuery, { id }).toPromise()),
   );
 
+  const characters = new Map(
+    [...(data?.myCharacters ?? []), ...campaigns.flatMap((campaign) => campaign.characters)].map((character) => [
+      character.id,
+      character,
+    ]),
+  );
+
   return {
     campaigns,
     worlds: [...worlds, ...shared.flatMap((response) => response?.world ?? [])],
-    characters: data?.myCharacters ?? [],
+    characters: [...characters.values()],
     sessions: data?.mySessions ?? [],
   };
 }

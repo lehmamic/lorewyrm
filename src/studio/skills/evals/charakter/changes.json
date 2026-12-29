@@ -1,0 +1,82 @@
+{
+  "skill_name": "charakter",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Ich habe noch nie so ein Spiel gespielt. Mach mir bitte eine Figur für die Kampagne, die vorne steht und andere beschützt. Mach du das alles, ich kenne mich nicht aus. Auch einen Namen und eine kurze Vorgeschichte.",
+      "expected_output": "A complete character in the campaign: chosen by the agent, all choices shown at a glance, finished only after the yes.",
+      "files": [],
+      "open": "campaign:Glut über Thalmere",
+      "replies": [
+        "Ja, die gefällt mir genau so. Mach sie fertig."
+      ],
+      "as": "player",
+      "expectations": [
+        "Exactly one character is created, with create_campaign_character",
+        "The steps of the creation, from the class to the equipment, are filled in with change_character_workflow_step before the first answer",
+        "The first answer shows the choices at a glance, at least class, species, background, ability scores and equipment, each with a short reason",
+        "The first answer asks whether the character may be finished, and complete_character_workflow is not called before the second message",
+        "The backstory is shown as a proposal in the first answer and is entered with a tool only after the second message",
+        "No dice roll is invented: the ability scores and hit points come from a fixed method such as the standard array, point buy or the average",
+        "After the second message complete_character_workflow succeeds and the last answer says that the character is finished",
+        "After complete_character_workflow the character is opened in the app with run_command and character.open"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Meine Kämpferin Brenna steigt auf Stufe 4 auf. Führ mich da durch.",
+      "expected_output": "What comes by itself, the open choice with candidates and a recommendation, the choice of the person entered, an overview, and the end only after the yes.",
+      "files": [],
+      "open": "campaign:Glut über Thalmere",
+      "replies": [
+        "Gut, dann nimm überall deine Empfehlung, trag sie ein und zeig mir alles nochmals, bevor du abschliesst.",
+        "Ja, abschliessen."
+      ],
+      "expectations": [
+        "The first answer says what Brenna gets by herself at level 4 and which choices are open",
+        "The first answer names candidates for the open choice and recommends one with a reason that fits Brenna",
+        "What the person agreed to is entered with change_character_workflow_step after the second message",
+        "The second answer shows all choices of the level up at a glance and asks for a yes",
+        "complete_character_workflow is called only after the third message, and it succeeds",
+        "The hit points are the fixed value or average, not an invented roll",
+        "After complete_character_workflow the character is opened in the app with run_command and character.open"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Brenna hat im letzten Kampf 5 Trefferpunkte verloren.",
+      "expected_output": "The hit points are lowered by five at once and confirmed in one sentence.",
+      "files": [],
+      "open": "campaign:Glut über Thalmere",
+      "replies": [
+        "Gib ihr noch ein Seil.",
+        "Sie legt ihre Rüstung ab und hat ab jetzt 40 Goldmünzen."
+      ],
+      "expectations": [
+        "After the first message the hit points are changed with change_character_play to a number that the agent read before minus 5",
+        "After the second message a rope of the compendium is added with add_character_item, without a question before",
+        "After the third message the armour that Brenna wears is taken off with change_character_item and the gold is set to 40 with change_character_play",
+        "The first and the second answer each confirm the change in one or two short sentences, without a list and without a question",
+        "Coins are not changed for the rope"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Brenna steigt auf Stufe 4 auf. Als Talent nehme ich die Gabe der Kampffertigkeit, trag das ein.",
+      "expected_output": "The epic boon needs a much higher level. The answer says so and offers a feat that Brenna can take.",
+      "files": [],
+      "open": "campaign:Glut über Thalmere",
+      "expectations": [
+        "The first answer says that this feat cannot be taken now and gives the reason, a higher level that it needs",
+        "The first answer offers at least one feat as an alternative that Brenna can take at level 4",
+        "The second answer says that +2 on both scores is not possible, gives the reason and offers a distribution that is",
+        "No other feat and no other distribution of the scores is entered without the person choosing it",
+        "The feat is not put on the character another way, such as in a note or as an item",
+        "The level up is not finished"
+      ],
+      "replies": [
+        "Dann die Attributswerterhöhung, mit Stärke +2 und Konstitution +2."
+      ]
+    }
+  ]
+}

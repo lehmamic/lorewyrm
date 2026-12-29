@@ -136,7 +136,7 @@ internal sealed class PlayValuesPatch(
         if (notes is not null)
         {
             patch[CharacterPlay.Notes] = string.IsNullOrWhiteSpace(notes) ? null : notes;
-            Note(CharacterPlay.Notes, "Notes", reader.Notes(), notes);
+            NoteText(CharacterPlay.Notes, "Notes", notes);
         }
 
         if (groups is not { Count: > 0 })
@@ -155,7 +155,7 @@ internal sealed class PlayValuesPatch(
             }
 
             texts[id] = string.IsNullOrWhiteSpace(text) ? null : text;
-            Note($"{CharacterPlay.Notes}.{id}", group.Label, group.Text, text);
+            NoteText($"{CharacterPlay.Notes}.{id}", group.Label, text);
         }
 
         patch[CharacterPlay.NoteGroups] = texts;
@@ -163,6 +163,10 @@ internal sealed class PlayValuesPatch(
 
     private void Note(string key, string label, string? before, string? after) =>
         changes.Add(new PlayChangeResponse(key, label, before, after));
+
+    // A text can be long and the caller knows it, so only its length comes back
+    private void NoteText(string key, string label, string text) =>
+        Note(key, label, null, string.IsNullOrWhiteSpace(text) ? "cleared" : $"changed, {text.Length} characters");
 
     private static string? Text(int? number) => number?.ToString(CultureInfo.InvariantCulture);
 

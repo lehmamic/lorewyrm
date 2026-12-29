@@ -74,6 +74,10 @@ public sealed class CharacterPlayValuesTests
         Assert.Equal(1, play.Values.Single(value => value.Key == "spark").Value);
         Assert.Equal(0, play.Values.Single(value => value.Key == "coins").Value);
         Assert.Equal(6, changed.Changed.Count);
+        Assert.Equal(
+            [("notes", null, "changed, 13 characters"), ("notes.diary", null, "changed, 5 characters")],
+            changed.Changed.Where(change => change.Key.StartsWith("notes", StringComparison.Ordinal))
+                .Select(change => (change.Key, change.Before, change.After)));
 
         await _fixture.ValuesAsync(character, command => command with
         {

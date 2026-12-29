@@ -128,6 +128,7 @@ describe('commands for the agent', () => {
       'article.markReady',
       'article.publish',
       'article.unpublish',
+      'notifications.show',
     ]);
     expect(idsOf('play')).toEqual([]);
     expect(idsOf('show')).toMatchInlineSnapshot(`

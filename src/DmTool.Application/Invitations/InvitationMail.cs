@@ -8,8 +8,8 @@ internal static class InvitationMail
     public static MailContent ToCampaign(
         MailLanguage language, string? invitedBy, string campaign, CampaignRole role, string link)
     {
-        var inviter = SingleLine(invitedBy);
-        var name = SingleLine(campaign);
+        var inviter = MailText.SingleLine(invitedBy);
+        var name = MailText.SingleLine(campaign);
         var isGameMaster = role == CampaignRole.GameMaster;
 
         return language == MailLanguage.German
@@ -27,8 +27,8 @@ internal static class InvitationMail
 
     public static MailContent ToWorld(MailLanguage language, string? invitedBy, string world, string link)
     {
-        var inviter = SingleLine(invitedBy);
-        var name = SingleLine(world);
+        var inviter = MailText.SingleLine(invitedBy);
+        var name = MailText.SingleLine(world);
 
         return language == MailLanguage.German
             ? German(
@@ -49,7 +49,7 @@ internal static class InvitationMail
             body,
             "Open invitation",
             link,
-            "If the button does not work, open this link:",
+            MailText.LinkHint(MailLanguage.English),
             "Lorewyrm is a tool for tabletop role-playing campaigns. If you did not expect this invitation, ignore this mail.");
 
     private static MailContent German(string title, string body, string link) =>
@@ -60,16 +60,6 @@ internal static class InvitationMail
             body,
             "Einladung öffnen",
             link,
-            "Falls der Button nicht funktioniert, öffne diesen Link:",
+            MailText.LinkHint(MailLanguage.German),
             "Lorewyrm ist ein Werkzeug für Pen-&-Paper-Kampagnen. Falls du diese Einladung nicht erwartet hast, ignoriere diese Mail.");
-
-    private static string? SingleLine(string? text)
-    {
-        var cleaned = string.Join(
-            ' ',
-            string.Concat((text ?? string.Empty).Select(character => char.IsControl(character) ? ' ' : character))
-                .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-
-        return cleaned.Length == 0 ? null : cleaned;
-    }
 }

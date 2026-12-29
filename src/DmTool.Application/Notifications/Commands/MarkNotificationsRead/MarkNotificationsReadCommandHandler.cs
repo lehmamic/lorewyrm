@@ -14,7 +14,8 @@ public sealed class MarkNotificationsReadCommandHandler(
     public async ValueTask<IReadOnlyList<NotificationResponse>> Handle(
         MarkNotificationsReadCommand command, CancellationToken cancellationToken)
     {
-        await notifications.MarkReadAsync(currentUser.Id, command.Ids, clock.GetCurrentInstant(), cancellationToken);
+        await notifications.MarkReadAsync(
+            currentUser.Id, command.Ids, command.SessionId, clock.GetCurrentInstant(), cancellationToken);
 
         return await responses.ListMineAsync(cancellationToken);
     }

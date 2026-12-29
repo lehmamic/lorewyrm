@@ -26,8 +26,16 @@ export function useNotificationText() {
           return t`${actor} started a date poll for ${title}`;
         case NotificationKind.DateProposed:
           return t`${actor} proposed ${date} for ${title}`;
-        default:
+        case NotificationKind.DateFixed:
           return t`${title} takes place on ${date}`;
+        case NotificationKind.SessionCreated:
+          return t`New session: ${title} on ${date}`;
+        case NotificationKind.SessionMoved:
+          return t`${title} has moved to ${date}`;
+        case NotificationKind.SessionCancelled:
+          return date ? t`${title} on ${date} is cancelled` : t`${title} is cancelled`;
+        default:
+          return title;
       }
     },
     [formatDateTime, t],

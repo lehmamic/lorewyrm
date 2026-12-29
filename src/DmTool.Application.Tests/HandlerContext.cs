@@ -49,6 +49,7 @@ internal sealed class HandlerContext
     public HandlerContext()
     {
         MigrationRunRepository = new InMemoryMigrationRunRepository(Clock);
+        SessionMails = new InMemorySessionMailQueue(Clock);
         BookContent = new InMemoryBookContentRepository(ContentPacks);
         CurrentUser.IsAuthenticated.Returns(true);
         CurrentUser.Id.Returns(_ => SignedIn);
@@ -219,13 +220,27 @@ internal sealed class HandlerContext
 
     public SessionResponses SessionResponses => new(Users, Articles, Worlds, OpponentNames, Readers, CurrentUser, Policy);
 
+    public InMemoryNotificationRepository Notifications { get; } = new();
+
+    public InMemorySessionMailQueue SessionMails { get; }
+
+    public RecordingLogger<SessionNotifier> NotifierLog { get; } = new();
+
+    public SessionNotifier SessionNotifier =>
+        new(
+            Notifications,
+            SessionMails,
+            new SessionMailOptions(SessionMailOptions.DefaultQuietPeriod),
+            CurrentUser,
+            Clock,
+            NotifierLog);
+
     public SessionEditor SessionEditor(ISessionRepository sessions) =>
         new(
             sessions,
             new SessionAccess(Campaigns),
             SessionResponses,
-            new SessionNotifier(
-                new InMemoryNotificationRepository(), CurrentUser, Clock, NullLogger<SessionNotifier>.Instance),
+            SessionNotifier,
             new PlayedScenes(Articles, sessions),
             CurrentUser,
             Clock);

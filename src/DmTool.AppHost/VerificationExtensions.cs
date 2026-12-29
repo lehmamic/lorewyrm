@@ -19,7 +19,11 @@ internal static class VerificationExtensions
             .WithoutKeptData()
             .WithFixedPort("ui", settings.MailpitPort)
             .WithFixedPort("smtp", settings.SmtpPort);
-        builder.Find<ProjectResource>("server").WithFixedPort("http", settings.ServerPort).WithLocalSignIn(settings);
+        builder
+            .Find<ProjectResource>("server")
+            .WithFixedPort("http", settings.ServerPort)
+            .WithEnvironment("SessionMails__QuietPeriod", "00:00:05")
+            .WithLocalSignIn(settings);
         builder.Find<ViteAppResource>("web").WithFixedPort("http", settings.WebPort).WithBuiltApp(settings);
     }
 

@@ -1,3 +1,4 @@
+using DmTool.Domain.Notifications;
 using DmTool.Domain.Users;
 using NodaTime;
 
@@ -82,6 +83,33 @@ public sealed class UserPreferencesTests
 
         Assert.True(preferences.Change(null, null, null, null, PaperFormat.Letter, Now));
         Assert.Equal(PaperFormat.Letter, preferences.PaperFormat);
+    }
+
+    [Fact]
+    public void MutesEveryKindOfMailOnlyOnce()
+    {
+        var preferences = UserPreferences.For(UserId.New());
+
+        Assert.Empty(preferences.MutedMails);
+        Assert.True(preferences.MuteMails(
+            [NotificationKind.SessionMoved, NotificationKind.PollOpened, NotificationKind.SessionMoved], Now));
+        Assert.Equal([NotificationKind.PollOpened, NotificationKind.SessionMoved], preferences.MutedMails);
+
+        Assert.False(preferences.MuteMails(
+            [NotificationKind.SessionMoved, NotificationKind.PollOpened], Now + Duration.FromHours(1)));
+        Assert.Equal(Now, preferences.UpdatedAt);
+        Assert.True(preferences.MuteMails([], Now));
+        Assert.Empty(preferences.MutedMails);
+    }
+
+    [Fact]
+    public void MutesOnlyWhatHasAMail()
+    {
+        var preferences = UserPreferences.For(UserId.New());
+
+        Assert.Throws<DomainException>(() =>
+            preferences.MuteMails([NotificationKind.PollOpened, NotificationKind.DateProposed], Now));
+        Assert.Empty(preferences.MutedMails);
     }
 
     [Theory]

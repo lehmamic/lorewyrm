@@ -6,6 +6,8 @@ export type ArticleListItem = {
   order: number | null;
   status: string;
   summary: string | null;
+  // What the other languages call the article, for searches only
+  searchTexts: readonly string[];
   isCampaignArticle: boolean;
   isPlayed: boolean | null;
 };

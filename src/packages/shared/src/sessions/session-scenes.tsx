@@ -19,7 +19,7 @@ import { useChangeSessionScenesMutation } from './use-change-session-scenes-muta
 
 const noScene = 'none';
 
-export type SceneOption = { id: string; name: string; isPlayed: boolean };
+export type SceneOption = { id: string; name: string; searchTexts: readonly string[]; isPlayed: boolean };
 
 export type PlannedScenes = { startId: string | null; expectedIds: readonly string[] };
 
@@ -128,6 +128,7 @@ export function SessionScenesFields({ campaignId, scenes, savedNames = [], value
   const options = scenes.map((scene) => ({
     value: scene.id,
     label: scene.name,
+    keywords: [...scene.searchTexts],
     description: scene.isPlayed ? t`Played` : undefined,
   }));
   const offered = hidesPlayed ? options.filter(({ value: sceneId }) => !played.has(sceneId)) : options;

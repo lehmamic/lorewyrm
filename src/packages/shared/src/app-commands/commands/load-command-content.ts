@@ -8,6 +8,7 @@ export type CommandContentArticle = {
   readonly articleId: string;
   readonly name: string;
   readonly category: string;
+  readonly searchTexts: readonly string[];
 };
 
 export type CommandContentWorld = {
@@ -46,6 +47,7 @@ const contentQuery = graphql`
         order
         status
         summary
+        searchTexts
         isCampaignArticle
       }
       statblocks {
@@ -93,6 +95,7 @@ const contentQuery = graphql`
         order
         status
         summary
+        searchTexts
         isCampaignArticle
       }
     }
@@ -115,6 +118,7 @@ const worldQuery = graphql`
         order
         status
         summary
+        searchTexts
         isCampaignArticle
       }
     }

@@ -1,6 +1,6 @@
 import { incomingScenes, type SceneLink } from '../articles/scene-transitions';
 
-export type SceneRef = { id: string; name: string };
+export type SceneRef = { id: string; name: string; searchTexts?: readonly string[] };
 
 export type PathStep = {
   id: string | null;

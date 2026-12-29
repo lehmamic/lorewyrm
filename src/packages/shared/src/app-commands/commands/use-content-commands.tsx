@@ -84,6 +84,7 @@ export function useContentCommands(): AppCommand[] {
     ): AppCommandHit => ({
       key: article.articleId,
       title: article.name,
+      keywords: article.searchTexts,
       description: `${categoryLabel(article.category)} · ${owner.name}`,
       icon: <ArticleCategoryIcon category={article.category} />,
       parameters: { ...owner.parameters, articleId: article.articleId },

@@ -47,6 +47,7 @@ export function ArticleReferenceField({
         value: article.id,
         label: article.name,
         description: categoryLabel(article.category),
+        keywords: [...article.searchTexts],
         icon: <ArticleCategoryIcon category={article.category} />,
         group: article.isCampaignArticle ? t`Campaign` : t`World wiki`,
       })),

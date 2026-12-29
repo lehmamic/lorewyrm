@@ -39,7 +39,6 @@ export type AppRootProps = {
   settingsExtensions?: SettingsExtension[];
   shellExtension?: ReactNode;
   shellActions?: ReactNode;
-  shellAside?: ReactNode;
   sideTools?: readonly SideTool[];
   loadMessages?: LoadMessages;
   imageUrl?: ImageUrl;
@@ -55,7 +54,6 @@ type SignedInAppProps = Pick<
   | 'settingsExtensions'
   | 'shellExtension'
   | 'shellActions'
-  | 'shellAside'
   | 'sideTools'
   | 'imageUrl'
   | 'imageGenerator'
@@ -87,7 +85,6 @@ function SignedInApp({
   settingsExtensions,
   shellExtension,
   shellActions,
-  shellAside,
   sideTools,
   imageUrl = defaultImageUrl,
   imageGenerator,
@@ -96,7 +93,7 @@ function SignedInApp({
   const { storage } = usePlatform();
   const [environment] = useState(() => createRelayEnvironment(fetchGraphQL));
   const [router] = useState(() =>
-    createRouter(createAppRoutes({ settingsExtensions, shellExtension, shellActions, shellAside, sideTools })),
+    createRouter(createAppRoutes({ settingsExtensions, shellExtension, shellActions, sideTools })),
   );
 
   const forgetAndSignOut = () => {

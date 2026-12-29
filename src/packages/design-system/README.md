@@ -146,7 +146,7 @@ styled.div`
 ```
 
 - `mainArea` measures the main area of the `AppShell`. Use it for everything inside a page, so that it fits beside the
-  agent panel. It never matches outside of `main`.
+  tool panel. It never matches outside of `main`.
 - `viewport` (with `@media`) measures the window. Use it for the shell and for content of dialogs, sheets and hover cards.
 - A threshold of a single component is an unnamed container query on its own container.
 - `src/styles/breakpoint.test.ts` rejects every other width, also in `@lorewyrm/shared`, the web app and the Studio.

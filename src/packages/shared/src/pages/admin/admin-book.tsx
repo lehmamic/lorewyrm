@@ -25,6 +25,7 @@ import type { BookOption } from '../../books/book-owner-row';
 import { BookOwnerSearch } from '../../books/book-owner-search';
 import { useLocale } from '../../i18n/locale-provider';
 import { adminBooksPath, bookPath } from '../../routing/app-path';
+import { TextLink } from '../../routing/text-link.styled';
 import { choiceParameter, type UrlSchema, useUrlState } from '../../routing/url-state';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { adminBookQuery } from './__generated__/adminBookQuery.graphql';
@@ -79,14 +80,27 @@ function BookPeople({ book }: { book: BookOption }) {
   );
 }
 
+function OpenToEveryone() {
+  const { t } = useLingui();
+
+  return (
+    <SettingsSection title={t`People`}>
+      <SettingsSectionBody>
+        <Text color={TextColor.Muted}>{t`This book is open to everyone and needs no assignment.`}</Text>
+      </SettingsSectionBody>
+    </SettingsSection>
+  );
+}
+
 function BookDetail({ bookId }: { bookId: string }) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const data = useLazyLoadQuery<adminBookQuery>(
     graphql`
       query adminBookQuery($locale: String!) {
-        books(locale: $locale) {
+        books(locale: $locale, includeOpen: true) {
           id
+          isLicensed
           name
           ruleSystemName
           version
@@ -106,7 +120,7 @@ function BookDetail({ bookId }: { bookId: string }) {
       <EmptyState
         icon={<BookOpen />}
         title={t`This book is not imported`}
-        description={t`No content pack on this server has it, or it is open to everyone and needs no assignment.`}
+        description={t`No active content pack on this server has it.`}
         action={
           <Button asChild>
             <Link to={adminBooksPath}>{t`Back to the books`}</Link>
@@ -118,7 +132,7 @@ function BookDetail({ bookId }: { bookId: string }) {
 
   return (
     <>
-      <SettingsSection title={book.name} description={<Link to={adminBooksPath}>{t`All books`}</Link>}>
+      <SettingsSection title={book.name} description={<TextLink to={adminBooksPath}>{t`All books`}</TextLink>}>
         <SettingsSectionBody>
           <BookFacts>
             <BookFactsCover>
@@ -157,7 +171,7 @@ function BookDetail({ bookId }: { bookId: string }) {
           </BookFacts>
         </SettingsSectionBody>
       </SettingsSection>
-      <BookPeople book={book} />
+      {book.isLicensed ? <BookPeople book={book} /> : <OpenToEveryone />}
     </>
   );
 }

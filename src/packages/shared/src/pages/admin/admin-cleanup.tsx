@@ -230,7 +230,7 @@ function CleanupLists() {
         empty={{
           icon: <Archive />,
           title: t`No retired pack`,
-          description: t`A pack appears here when you retire it under Content packs.`,
+          description: t`A pack appears here when you retire it under Extensions.`,
         }}
       />
       <RemovedList

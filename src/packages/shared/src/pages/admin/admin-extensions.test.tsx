@@ -1,71 +1,29 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
-import { createFixtureApi, type FixtureApiOptions } from '../../test/api-fixtures';
+import { Locale } from '../../i18n/locale';
+import { createFixtureApi } from '../../test/api-fixtures';
+import {
+  packFixture as pack,
+  pluginVersionFixture as plugin,
+  renderExtensions,
+  restoreMutation as restore,
+  retiredAt,
+  retireMutation as retire,
+  sourceFixture,
+} from '../../test/extension-fixtures';
 import { renderApp } from '../../test/render-app';
 
-const pack = (overrides: Record<string, unknown> = {}) => ({
-  __typename: 'ContentPack',
-  id: 'pack-core',
-  packId: 'dnd-2024-core',
-  ruleSystemName: 'D&D 2024',
-  version: '1.0.0',
-  sourceNames: ['Sample Handbook'],
-  entryCount: 5,
-  types: [] as { __typename: 'CompendiumType'; type: string; count: number; typeDefinition: string | null }[],
-  isFromPlugin: false,
-  retiredAt: null as string | null,
-  cleanedUpAt: null as string | null,
-  ...overrides,
-});
+type Options = Parameters<typeof renderExtensions>[0];
 
-const retiredAt = '2026-12-22T09:00:00Z';
-const retire = 'useRetireContentPackMutation';
-const restore = 'useRestoreContentPackMutation';
-
-function renderPacks(packs = [pack()], options: FixtureApiOptions = {}) {
-  const state = {
-    packs,
-    preview: { entryCount: 3, chapterCount: 1 } as { entryCount: number; chapterCount: number } | Error,
-    refusal: null as string | null,
-  };
-  const onMutation = vi.fn((name: string, variables: Record<string, unknown>) => {
-    const field = name === retire ? 'retireContentPack' : 'restoreContentPack';
-    if (state.refusal) {
-      return {
-        [field]: {
-          contentPack: null,
-          errors: [{ __typename: 'ValidationError', __isError: 'ValidationError', message: state.refusal }],
-        },
-      };
-    }
-    state.packs = state.packs.map((candidate) =>
-      candidate.id === variables.id ? { ...candidate, retiredAt: name === retire ? retiredAt : null } : candidate,
-    );
-    const changed = state.packs.find((candidate) => candidate.id === variables.id);
-    return { [field]: { contentPack: changed, errors: null } };
-  });
-  const answer = createFixtureApi({
-    isAdministrator: true,
-    onQuery: (name) => {
-      if (name !== 'retireContentPackDialogQuery') {
-        return { contentPacks: state.packs };
-      }
-      if (state.preview instanceof Error) {
-        throw state.preview;
-      }
-      return { contentPackRetirement: { __typename: 'ContentPackRetirement', ...state.preview } };
-    },
-    onMutation,
-    ...options,
-  });
-  const app = renderApp({ path: '/admin/packs', fetchGraphQL: answer });
-
-  return { ...app, state, onMutation, user: userEvent.setup() };
+function renderPacks(packs = [pack()], options: Options = {}) {
+  return { ...renderExtensions({ packs, ...options }), user: userEvent.setup() };
 }
+
+const rowOf = async (name: string) => (await screen.findByRole('link', { name })).closest('tr')!;
 
 const openDialog = async (user: ReturnType<typeof userEvent.setup>, name = 'Retire dnd-2024-core') => {
   await user.click(await screen.findByRole('button', { name }));
@@ -74,48 +32,116 @@ const openDialog = async (user: ReturnType<typeof userEvent.setup>, name = 'Reti
 
 const confirmIn = (dialog: HTMLElement) => within(dialog).getByRole('button', { name: 'Retire pack' });
 
-describe('AdminContentPacks', () => {
-  it('counts the entries of a pack per type with the names of the plugin, in the order of the server', async () => {
-    const charm = { type: 'spell', name: { en: 'Charm' }, plural: { en: 'Charms' }, icon: { path: 'M4 4l16 16' } };
-    renderPacks([
-      pack({
-        entryCount: 1202,
-        types: [
-          { __typename: 'CompendiumType', type: 'spell', count: 1200, typeDefinition: JSON.stringify(charm) },
-          { __typename: 'CompendiumType', type: 'weather-sign', count: 2, typeDefinition: null },
-        ],
-      }),
-      pack({ id: 'pack-empty', packId: 'dnd-2024-empty', entryCount: 0 }),
-    ]);
-
-    const row = (await screen.findByText('dnd-2024-core')).closest('tr')!;
-    const counts = within(row).getAllByRole('listitem');
-
-    expect(counts.map((item) => item.textContent)).toEqual(['Charms 1,200', 'Weather sign 2']);
-    expect(counts[0]!.querySelector('svg path[d="M4 4l16 16"]')).not.toBeNull();
-    expect(counts[1]!.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-    expect(within(screen.getByText('dnd-2024-empty').closest('tr')!).queryByRole('list')).not.toBeInTheDocument();
-  });
-
-  it('lists the packs with their state and offers nothing for a pack of a plugin', async () => {
+describe('AdminExtensions', () => {
+  it('lists plugins and then packs with their state and offers nothing for a pack of a plugin', async () => {
     const { container } = renderPacks([
       pack(),
-      pack({ id: 'pack-srd', packId: 'dnd-2024-srd', sourceNames: ['Reference Document'], isFromPlugin: true }),
-      pack({ id: 'pack-old', packId: 'dnd-2024-old', sourceNames: ['Old Handbook'], retiredAt }),
+      pack({
+        id: 'pack-srd',
+        packId: 'dnd-2024-srd',
+        sources: [sourceFixture('dnd-2024:srd', 'Reference Document')],
+        isFromPlugin: true,
+      }),
+      pack({ id: 'pack-old', packId: 'dnd-2024-old', retiredAt }),
     ]);
 
-    const table = within(await screen.findByRole('table', { name: 'Content packs' }));
+    const table = within(await screen.findByRole('table', { name: 'Extensions' }));
+    expect(table.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'D&D 2024',
+      'dnd-2024-core',
+      'D&D 2024',
+      'dnd-2024-srd',
+      'D&D 2024',
+      'dnd-2024-old',
+      'D&D 2024',
+    ]);
     expect(table.getByRole('row', { name: /dnd-2024-core/ })).toHaveTextContent(
-      'dnd-2024-coreD&D 20241.0.0Sample Handbook5Active',
+      'dnd-2024-coreContent pack1.0.0ActiveD&D 2024',
     );
-    const plugin = table.getByRole('row', { name: /dnd-2024-srd/ });
-    expect(plugin).toHaveTextContent('Comes with the plugin');
-    expect(within(plugin).queryByRole('button')).not.toBeInTheDocument();
+    expect(await rowOf('dnd-2024-core')).toContainElement(table.getByRole('button', { name: 'Retire dnd-2024-core' }));
+    const fromPlugin = table.getByRole('row', { name: /dnd-2024-srd/ });
+    expect(fromPlugin).toHaveTextContent('Comes with the plugin');
+    expect(within(fromPlugin).queryByRole('button')).not.toBeInTheDocument();
     const retired = table.getByRole('row', { name: /dnd-2024-old/ });
     expect(retired).toHaveTextContent('Retired');
     expect(within(retired).getByRole('button', { name: 'Restore dnd-2024-old' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Content packs' })).toHaveAttribute('href', '/admin/packs');
+    expect(screen.getByRole('link', { name: 'Extensions' })).toHaveAttribute('href', '/admin/extensions');
     await expectNoAxeViolations(container);
+  });
+
+  it('links every name and requirement to its page', async () => {
+    renderPacks([pack({ packId: 'dnd-2024-phb' })]);
+
+    const row = within(await rowOf('dnd-2024-phb'));
+    expect(row.getByRole('link', { name: 'dnd-2024-phb' })).toHaveAttribute(
+      'href',
+      '/admin/extensions/packs/dnd-2024-phb',
+    );
+    expect(row.getByRole('link', { name: 'D&D 2024' })).toHaveAttribute('href', '/admin/extensions/plugins/dnd-2024');
+    const own = screen.getByRole('row', { name: /Rule plugin/ });
+    expect(own).toHaveTextContent('D&D 2024Rule plugin1.1.0Active–Requires nothing');
+    expect(within(own).getByRole('link')).toHaveAttribute('href', '/admin/extensions/plugins/dnd-2024');
+  });
+
+  it('says in German what a pack requires', async () => {
+    renderPacks([pack()], { locale: Locale.German, preferences: undefined });
+
+    expect(await screen.findByRole('columnheader', { name: 'Benötigt' })).toBeInTheDocument();
+  });
+
+  it('warns instead of linking when the plugin of a pack is not installed', async () => {
+    renderPacks([pack({ systemId: 'mausritter', ruleSystemName: 'Mausritter' })]);
+
+    const row = await rowOf('dnd-2024-core');
+    expect(row).toHaveTextContent('Missing plugin: Mausritter');
+    expect(within(row).getAllByRole('link')).toHaveLength(1);
+  });
+
+  it('counts the other installed versions and warns about a plugin that does not apply', async () => {
+    renderPacks([], {
+      plugins: [
+        plugin(),
+        plugin({ pluginId: 'dnd-2024@1.0.0', version: '1.0.0', isActive: false }),
+        plugin({ pluginId: 'chess@1.0.0-rc.1', systemId: 'chess', ruleSystemName: 'Chess', isActive: false }),
+      ],
+    });
+
+    expect(await rowOf('D&D 2024')).toHaveTextContent('1.1.0+1 more versionActive');
+    const chess = await rowOf('Chess');
+    expect(chess).toHaveTextContent('Prerelease, not used');
+    expect(chess).not.toHaveTextContent('more version');
+  });
+
+  it('filters by type and keeps the choice in the URL', async () => {
+    const { user, router } = renderPacks();
+    await rowOf('dnd-2024-core');
+
+    await user.click(screen.getByRole('radio', { name: 'Plugins' }));
+    expect(router.state.location.search).toBe('?kind=plugins');
+    expect(screen.queryByRole('link', { name: 'dnd-2024-core' })).not.toBeInTheDocument();
+    expect(screen.getByRole('row', { name: /Rule plugin/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: 'Content packs' }));
+    expect(router.state.location.search).toBe('?kind=packs');
+    expect(screen.queryByRole('row', { name: /Rule plugin/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'dnd-2024-core' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: 'All' }));
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('restores the filter from the URL and says when it leaves nothing', async () => {
+    renderPacks([], { path: '/admin/extensions?kind=packs' });
+
+    expect(await screen.findByText('No content packs')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Content packs' })).toBeChecked();
+  });
+
+  it('sends the old address of the content packs to the new page', async () => {
+    const { router } = renderPacks([pack()], { path: '/admin/packs' });
+
+    await rowOf('dnd-2024-core');
+    expect(router.state.location.pathname).toBe('/admin/extensions');
   });
 
   it('finds two packs with equal sources and version by their id', async () => {
@@ -125,10 +151,10 @@ describe('AdminContentPacks', () => {
     expect(screen.getByRole('button', { name: 'Retire dnd-2024-phb' })).toBeInTheDocument();
   });
 
-  it('says when there is no pack', async () => {
-    renderPacks([]);
+  it('says when there is no extension', async () => {
+    renderPacks([], { plugins: [] });
 
-    expect(await screen.findByText('No content packs')).toBeInTheDocument();
+    expect(await screen.findByText('No extensions')).toBeInTheDocument();
   });
 
   it('names what disappears, and cancelling changes nothing', async () => {
@@ -156,9 +182,12 @@ describe('AdminContentPacks', () => {
 
   it('cannot be confirmed before the numbers are there', async () => {
     const packs = [pack()];
-    const answer = createFixtureApi({ isAdministrator: true, onQuery: () => ({ contentPacks: packs }) });
+    const answer = createFixtureApi({
+      isAdministrator: true,
+      onQuery: () => ({ contentPacks: packs, rulePluginVersions: [] }),
+    });
     renderApp({
-      path: '/admin/packs',
+      path: '/admin/extensions',
       fetchGraphQL: (request) =>
         request.query.includes('retireContentPackDialogQuery') ? new Promise(() => {}) : answer(request),
     });

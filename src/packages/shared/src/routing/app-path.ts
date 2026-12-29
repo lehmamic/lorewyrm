@@ -26,7 +26,7 @@ export type AppPath =
 export const adminBooksPath = `${AppPath.Admin}/books`;
 export const adminUsersPath = `${AppPath.Admin}/users`;
 export const adminMigrationsPath = `${AppPath.Admin}/migrations`;
-export const adminContentPacksPath = `${AppPath.Admin}/packs`;
+export const adminExtensionsPath = `${AppPath.Admin}/extensions`;
 export const adminCleanupPath = `${AppPath.Admin}/cleanup`;
 
 export function adminCleanupPackPath(packId: string): string {
@@ -39,6 +39,14 @@ export function adminCleanupEntryPath(entryId: string): string {
 
 export function adminCleanupLayerPath(entryId: string, packId: string): string {
   return `${adminCleanupEntryPath(entryId)}/layers/${encodeURIComponent(packId)}`;
+}
+
+export function adminPluginPath(systemId: string): string {
+  return `${adminExtensionsPath}/plugins/${encodeURIComponent(systemId)}`;
+}
+
+export function adminContentPackPath(packId: string): string {
+  return `${adminExtensionsPath}/packs/${encodeURIComponent(packId)}`;
 }
 
 export function adminBookPath(bookId: string): string {

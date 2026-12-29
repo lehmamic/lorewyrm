@@ -1,7 +1,7 @@
 import { styled } from 'next-yak';
 import { Link } from 'react-router';
 
-export const CleanupLink = styled(Link)`
+export const TextLink = styled(Link)`
   border-radius: var(--radius-xs);
   color: var(--accent-text);
   text-underline-offset: var(--underline-offset);

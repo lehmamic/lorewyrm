@@ -11,10 +11,13 @@ export type SheetLayout = {
   tabs: SheetTab[];
 };
 
-export function sheetLayout(sheet: Sheet, content: SheetContent): SheetLayout {
+// keptTab stays even without a section to show, because the app puts something of its own into it
+export function sheetLayout(sheet: Sheet, content: SheetContent, keptTab: string | null = null): SheetLayout {
   const sections = sheet.sections.filter((section) => shownFields(section.fields, content).length > 0);
   const { header, others } = placeSections(sheet, sections, content);
-  const tabs = (sheet.tabs ?? []).filter((tab) => others.some((section) => section.tab === tab.id));
+  const tabs = (sheet.tabs ?? []).filter(
+    (tab) => tab.id === keptTab || others.some((section) => section.tab === tab.id),
+  );
 
   return { header, others, tabs };
 }

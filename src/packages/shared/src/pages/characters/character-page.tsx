@@ -7,6 +7,7 @@ import { Alert, AppThemeScope, Button, ButtonVariant, Heading, Spinner, Tone } f
 import type { Workflow } from '@lorewyrm/plugin-api';
 
 import { AppCommandSection } from '../../app-commands/app-command';
+import { CharacterSecretsSection } from '../../character-secrets/character-secrets-section';
 import { CharacterSheet } from '../../character-sheet/character-sheet';
 import { DetailsEditingProvider } from '../../character-sheet/details-editing-context';
 import { fallbackHeadLayout } from '../../character-sheet/header/fallback-head-layout';
@@ -287,7 +288,12 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
           <RulesBoundary
             plugin={character.rulePlugin}
             needsClientUpdate={character.rulePluginNeedsClientUpdate}
-            storedValues={<StoredCharacterValues character={character} />}
+            storedValues={
+              <>
+                <StoredCharacterValues character={character} />
+                <CharacterSecretsSection character={character} />
+              </>
+            }
           >
             {(rules) =>
               values && (
@@ -422,6 +428,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
           ...characterPlaySheet_character
           ...characterMenu_character
           ...storedCharacterValues_character
+          ...characterSecretsSection_character
           ...characterHistory_character
           ...characterDialogs_character
         }

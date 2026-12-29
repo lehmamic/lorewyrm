@@ -3,6 +3,7 @@ import { graphql, useFragment } from 'react-relay';
 
 import type { DerivedStats } from '@lorewyrm/plugin-api';
 
+import { useSecretsGroup } from '../character-secrets/use-secrets-group';
 import { CharacterSheet, type CharacterSheetProps } from '../character-sheet/character-sheet';
 import { SheetPlayProvider } from '../character-sheet/sheet-play';
 import { useLocale } from '../i18n/locale-provider';
@@ -108,11 +109,13 @@ export function CharacterPlaySheet({
           stats
           rolls(locale: $locale)
         }
+        ...useSecretsGroup_character
       }
     `,
     characterRef,
   );
   const { id, state, calculation, viewerCanEdit, isCalculationOutdated: isOutdated } = character;
+  const secrets = useSecretsGroup(character, headingLevel ?? 2);
   const choiceSaving = useServerChoiceSaving(id);
   const locked = useLockedOptions(id, character.currentCampaign?.campaignId ?? null);
   const isFrozen = locked.length > 0 || Boolean(character.migrationHold);
@@ -193,6 +196,7 @@ export function CharacterPlaySheet({
                     itemFilter={itemFilter}
                     onItemFilterChange={onItemFilterChange}
                     onShowSection={onShowSection}
+                    extraGroup={secrets}
                   />
                 </CanRollProvider>
               </DetailChanges>

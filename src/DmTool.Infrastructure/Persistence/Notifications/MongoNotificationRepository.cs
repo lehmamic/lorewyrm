@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
@@ -50,7 +51,7 @@ internal sealed class MongoNotificationRepository(IMongoDatabase database) : INo
 
         if (session is { } sessionId)
         {
-            unread &= Filters.Where(notification => notification.SessionId == sessionId);
+            unread &= Filters.Where(notification => notification.SessionId == sessionId && notification.SecretId == null);
         }
 
         return _notifications.UpdateManyAsync(
@@ -75,6 +76,11 @@ internal sealed class MongoNotificationRepository(IMongoDatabase database) : INo
             & Filters.In(notification => notification.Id, ids),
             null,
             cancellationToken);
+
+    public Task RemoveForSecretsAsync(
+        IReadOnlyCollection<CharacterSecretId> secrets, CancellationToken cancellationToken) =>
+        _notifications.DeleteManyAsync(
+            Filters.In(notification => notification.SecretId, secrets.Select(id => (CharacterSecretId?)id)), cancellationToken);
 
     private static FilterDefinition<NotificationDocument> LiveOf(UserId recipient) =>
         Filters.Where(notification => notification.RecipientId == recipient && notification.DeletedAt == null);

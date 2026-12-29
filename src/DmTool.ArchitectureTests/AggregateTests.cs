@@ -35,6 +35,7 @@ public sealed class AggregateTests
             .Or().ImplementInterface(typeof(ICampaignRepository))
             .Or().ImplementInterface(typeof(IArticleRepository))
             .Or().ImplementInterface(typeof(ICharacterRepository))
+            .Or().ImplementInterface(typeof(ICharacterSecretRepository))
             .Or().ImplementInterface(typeof(ISessionRepository))
             .Or().ImplementInterface(typeof(ISessionLogRepository))
             .Or().ImplementInterface(typeof(IEncounterRepository))

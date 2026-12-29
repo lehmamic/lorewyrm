@@ -77,7 +77,7 @@ graphql mutation { changeCharacterPlay(input: { id: "<wil>", patch: "{\"notes\":
 answer "\"errors\": null"
 goto /campaigns/<notes>/characters/<wil>
 click tab "Jottings"
-text radiogroup "Filter sections" /^All\s*Loose leaves\s*Debtors\s*Salt routes\s*Omens$/
+text radiogroup "Filter sections" /^All\s*Loose leaves\s*Debtors\s*Salt routes\s*Omens\s*Secrets$/
 see in region "Loose leaves" text "The ferry runs at dawn."
 see in region "Loose leaves" button ="Change Loose leaves"
 see in region "Debtors" button ="Add Debtors"
@@ -331,7 +331,7 @@ click option "Deutsch"
 see h1 "Einstellungen"
 settle
 goto /campaigns/<notes>/characters/<wil>?tab=jottings
-text radiogroup "Abschnitte filtern" /^Alle\s*Lose Blätter\s*Schuldner\s*Salzwege\s*Vorzeichen$/
+text radiogroup "Abschnitte filtern" /^Alle\s*Lose Blätter\s*Schuldner\s*Salzwege\s*Vorzeichen\s*Geheimnisse$/
 see button ="Lose Blätter ändern"
 see button ="Schuldner ändern"
 see button ="Salzwege hinzufügen"
@@ -421,6 +421,7 @@ shot retired
 - The editor is a Markdown field without a value: read it with `text`, not `value`.
 - The limit of all notes together counts the stored characters, six for each outside plain ASCII, so the journey fills `é`.
 - A fellow player reads the sheet without any notes, see `read-the-party.md`. So only a dead or retired character shows notes read only.
+- The group `Secrets` after the notes belongs to `keep-secrets.md`.
 - `salt-ledger` has no print layout. Its print view shows the plain notes once and no group.
 - Not driven: a character that is retired while a group is open and a failed save (component tests), a plugin that drops a group by a new
   version and its migration (server tests).

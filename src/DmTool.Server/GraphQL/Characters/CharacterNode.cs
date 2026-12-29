@@ -2,6 +2,7 @@ using DmTool.Application.Authorization;
 using DmTool.Application.Characters.Queries.GetCharacter;
 using DmTool.Application.Characters.Queries.GetCharacterKeptChoices;
 using DmTool.Application.Characters.Queries.GetCharacterRulePlugin;
+using DmTool.Application.Characters.Queries.ListCharacterSecrets;
 using DmTool.Application.Characters.Queries.ListLockedOptions;
 using DmTool.Domain.Characters;
 using DmTool.Server.GraphQL.RulePlugins;
@@ -27,6 +28,14 @@ internal static partial class CharacterNode
             return null;
         }
     }
+
+    [GraphQLDescription("The secrets of the character that the viewer may read, oldest first.")]
+    public static async Task<IReadOnlyList<CharacterSecretModel>> GetSecretsAsync(
+        [Parent] CharacterModel character, [Service] IMediator mediator, CancellationToken cancellationToken) =>
+        [
+            .. (await mediator.Send(new ListCharacterSecretsQuery(character.Id), cancellationToken))
+            .Select(CharacterSecretModel.From),
+        ];
 
     [GraphQLDescription("What the character uses and cannot open now. Reads the compendium, so do not select it in lists.")]
     public static async Task<IReadOnlyList<LockedOptionModel>> GetLockedOptionsAsync(

@@ -494,6 +494,7 @@ describe('The details of a character on the sheet', () => {
     const fields = create!.steps[0]!.fields!.map((field) => ({ ...field, section: undefined }));
     setUp({
       details: { flaws: 'Proud' },
+      character: { viewerIsOwner: false },
       bundle: {
         ...detailsBundle,
         pack: {

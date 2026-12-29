@@ -113,6 +113,7 @@ flowchart LR
 | `SessionLog` | a session and its author | the log entry of one person |
 | `Encounter`, `Statblock` | a campaign | opponents and their values |
 | `Character` | a user | state, play values and the assignment to a campaign |
+| `CharacterSecret` | a character and its author | what the player keeps from everybody, and its release for a campaign |
 | `CompendiumEntry` | a rule system | one layer per content pack |
 | `BookLicense`, `BookUnlock` | a user, a campaign | who may read a book, and where it is open |
 

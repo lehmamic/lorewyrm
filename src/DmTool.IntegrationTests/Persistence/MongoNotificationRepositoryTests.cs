@@ -1,4 +1,5 @@
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
@@ -117,6 +118,54 @@ public sealed class MongoNotificationRepositoryTests : IClassFixture<MongoFixtur
         Assert.Equal([id], await _repository.DeleteAsync(_mira, null, Now, Token));
     }
 
+    [Fact]
+    public async Task ANotificationOfASecretIsStoredAndReadableForAReplicaOfThePreviousVersion()
+    {
+        var secret = new NotificationSecret(CharacterId.New(), CharacterSecretId.New());
+        var id = await AddForSecretAsync(_mira, secret);
+
+        var stored = await Raw.Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(Token);
+        Assert.Equal("DateFixed", stored["kind"].AsString);
+        Assert.True(stored["actualKind"].IsBsonNull);
+        Assert.Equal(secret.CharacterId.Value, stored["sessionId"].AsGuid);
+
+        var found = Assert.Single((await _repository.ListInCampaignsAsync(_mira, [_campaign], 40, Token)).Notifications);
+        Assert.Equal((id, NotificationKind.SecretReleased, null, secret), (found.Id, found.Kind, found.SessionId, found.Secret));
+    }
+
+    [Fact]
+    public async Task ReadingTheStandInSessionLeavesTheNotificationOfASecretUnread()
+    {
+        var secret = new NotificationSecret(CharacterId.New(), CharacterSecretId.New());
+        var id = await AddForSecretAsync(_mira, secret);
+
+        await _repository.MarkReadAsync(_mira, null, SessionId.From(secret.CharacterId.Value), Now, Token);
+        Assert.Null(Assert.Single(await _repository.ListNewestAsync(_mira, 40, Token)).ReadAt);
+
+        await _repository.MarkReadAsync(_mira, [id], null, Now, Token);
+        Assert.NotNull(Assert.Single(await _repository.ListNewestAsync(_mira, 40, Token)).ReadAt);
+    }
+
+    [Fact]
+    public async Task RemovesTheNotificationsOfSecretsForGood()
+    {
+        var character = CharacterId.New();
+        var (gone, kept) = (
+            new NotificationSecret(character, CharacterSecretId.New()), new NotificationSecret(character, CharacterSecretId.New()));
+        var deleted = await AddForSecretAsync(_mira, gone);
+        await AddForSecretAsync(_tom, gone);
+        await _repository.DeleteAsync(_mira, [deleted], Now, Token);
+        var other = await AddForSecretAsync(_mira, kept);
+        var session = await AddAsync(_mira, SessionIn(_campaign), minute: 1);
+
+        await _repository.RemoveForSecretsAsync([gone.CharacterSecretId], Token);
+
+        Assert.Empty(await _repository.RestoreAsync(_mira, [deleted], Token));
+        Assert.Empty(await _repository.ListNewestAsync(_tom, 40, Token));
+        Assert.Equal(
+            [session, other], (await _repository.ListNewestAsync(_mira, 40, Token)).Select(notification => notification.Id));
+    }
+
     private static Session SessionIn(CampaignId campaign) => Session.Create(campaign, "Session 1", null, Now);
 
     private async Task<NotificationId> AddAsync(
@@ -124,6 +173,14 @@ public sealed class MongoNotificationRepositoryTests : IClassFixture<MongoFixtur
     {
         var notification = Notification.Create(
             recipient, kind, session, UserId.New(), null, Now + Duration.FromMinutes(minute));
+        await _repository.AddAsync([notification], Token);
+
+        return notification.Id;
+    }
+
+    private async Task<NotificationId> AddForSecretAsync(UserId recipient, NotificationSecret secret)
+    {
+        var notification = Notification.CreateForSecret(recipient, _campaign, secret, UserId.New(), Now);
         await _repository.AddAsync([notification], Token);
 
         return notification.Id;

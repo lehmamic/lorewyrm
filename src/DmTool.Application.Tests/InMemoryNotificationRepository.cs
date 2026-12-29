@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
@@ -66,10 +67,17 @@ internal sealed class InMemoryNotificationRepository : INotificationRepository
             _notifications.Where(found => found.RecipientId == recipient && found.DeletedAt is not null && ids.Contains(found.Id)),
             found => Copy(found, found.ReadAt, deletedAt: null)));
 
+    public Task RemoveForSecretsAsync(
+        IReadOnlyCollection<CharacterSecretId> secrets, CancellationToken cancellationToken)
+    {
+        _notifications.RemoveAll(found => found.Secret is { } secret && secrets.Contains(secret.CharacterSecretId));
+        return Task.CompletedTask;
+    }
+
     private static Notification Copy(Notification found, Instant? readAt, Instant? deletedAt) =>
         new(
             found.Id, found.RecipientId, found.Kind, found.CampaignId, found.SessionId, found.ActorId, found.Date,
-            found.CreatedAt, readAt, deletedAt);
+            found.CreatedAt, readAt, deletedAt, found.Secret);
 
     private IEnumerable<Notification> LiveOf(UserId recipient) =>
         _notifications.Where(notification => notification.RecipientId == recipient && notification.DeletedAt is null)

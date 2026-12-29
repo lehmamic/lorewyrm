@@ -20,6 +20,9 @@ internal sealed class NotificationIndexes : ICollectionIndexes
                 new CreateIndexModel<NotificationDocument>(
                     keys.Ascending(notification => notification.CreatedAt),
                     new CreateIndexOptions { Name = "created_ttl", ExpireAfter = Retention }),
+                new CreateIndexModel<NotificationDocument>(
+                    keys.Ascending(notification => notification.SecretId),
+                    new CreateIndexOptions { Name = "secret", Sparse = true }),
             ],
             cancellationToken);
     }

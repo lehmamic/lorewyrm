@@ -223,6 +223,13 @@ export function characterPath(campaignId: string | null, characterId: string, se
   return withSearch(`${charactersPath(campaignId)}/${encodeURIComponent(characterId)}`, search);
 }
 
+// Why: an id of a plugin cannot start with an underscore.
+export const secretsSectionId = '_secrets';
+
+export function characterSecretsPath(campaignId: string | null, characterId: string): string {
+  return characterPath(campaignId, characterId, `section=${secretsSectionId}`);
+}
+
 export function characterPrintPath(campaignId: string | null, characterId: string): string {
   return `${characterPath(campaignId, characterId)}/print`;
 }

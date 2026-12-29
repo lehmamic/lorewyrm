@@ -8,4 +8,5 @@ public enum NotificationKind
     SessionCreated,
     SessionMoved,
     SessionCancelled,
+    SecretReleased,
 }

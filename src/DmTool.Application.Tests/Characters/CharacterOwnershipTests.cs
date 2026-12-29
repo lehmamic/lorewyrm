@@ -450,12 +450,12 @@ public sealed class CharacterOwnershipTests
 
     private async Task<CharacterResponse> AssignAsync(Character character, Campaign campaign) =>
         await new AssignCharacterCommandHandler(
-                _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.CharacterSecrets, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new AssignCharacterCommand(character.Id, campaign.Id), Token);
 
     private async Task<CharacterResponse> RemoveAsync(Character character) =>
         await new RemoveCharacterFromCampaignCommandHandler(
-                _context.Characters, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterAccess, _context.CharacterSecrets, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new RemoveCharacterFromCampaignCommand(character.Id), Token);
 
     private async Task<CharacterResponse> ChangeOwnerAsync(Character character, UserId? owner) =>
@@ -484,7 +484,7 @@ public sealed class CharacterOwnershipTests
 
     private async Task<CharacterResponse> TransferAsync(Character character, Campaign campaign) =>
         await new TransferCharacterCommandHandler(
-                _context.Campaigns, _context.Characters, _context.CharacterLoader(Substitute.For<IRuleEngine>()), _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Campaigns, _context.Characters, _context.CharacterLoader(Substitute.For<IRuleEngine>()), _context.CharacterAccess, _context.CharacterSecrets, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new TransferCharacterCommand(character.Id, campaign.Id), Token);
 
     private Task<CharacterResponse> GetAsync(Character character) => GetAsync(character.Id);

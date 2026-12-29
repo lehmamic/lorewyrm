@@ -24,7 +24,9 @@ export function NotesWidget({ character, field, label }: WidgetProps) {
   // Saving or cancelling an emptied earlier text removes this field
   const root = useFocusWhenRemoved(draft !== null);
   const isTooLongInAll =
-    draft !== null && !lengthError(draft.text, noteLimit(group)) && areNotesTooLong(character.play, group, draft.text);
+    draft !== null &&
+    !lengthError(draft.value, noteLimit(group)) &&
+    areNotesTooLong(character.play, group, draft.value);
 
   const save = () =>
     void editing?.save(bind, async (text) => {

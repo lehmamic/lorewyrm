@@ -239,6 +239,44 @@ describe('NotificationBell', () => {
     expect(await screen.findByRole('button', { name })).toBeVisible();
   });
 
+  const secretOf = (character: Record<string, unknown> = {}) =>
+    notificationFixture({
+      kind: 'SECRET_RELEASED',
+      session: { ...poll.session, sessionId: 'stand-in', title: 'Aria', isDeleted: true },
+      character: {
+        __typename: 'NotificationCharacter',
+        characterId: 'character-1',
+        name: 'Aria',
+        isDeleted: false,
+        ...character,
+      },
+    });
+
+  it.each([
+    ['Aria', /^Hanna shared a secret of Aria with you/],
+    [null, /^Hanna shared a secret of Unnamed character with you/],
+  ])('says whose secret was shared when the character is called %s', async (characterName, name) => {
+    const { user } = openApp({ notifications: [secretOf({ name: characterName })] });
+
+    await user.click(await bell());
+
+    expect(await screen.findByRole('button', { name })).toBeVisible();
+  });
+
+  it.each([
+    [false, '/campaigns/campaign-1/characters/character-1?section=_secrets'],
+    [true, '/campaigns/campaign-1/characters'],
+  ])('opens the character of a shared secret, deleted: %s', async (isDeleted, target) => {
+    const { user, router } = openApp({ notifications: [secretOf({ isDeleted })] });
+    const visited: string[] = [];
+    router.subscribe(({ location }) => visited.push(`${location.pathname}${location.search}`));
+
+    await user.click(await bell());
+    await user.click(await screen.findByRole('button', { name: /^Hanna shared a secret/ }));
+
+    await waitFor(() => expect(visited).toContain(target));
+  });
+
   it('deletes one notification, keeps the focus in the list and brings it back', async () => {
     const { user, server } = openApp();
     await user.click(await bell());

@@ -1,4 +1,5 @@
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
@@ -27,4 +28,6 @@ public interface INotificationRepository
 
     Task<IReadOnlyList<NotificationId>> RestoreAsync(
         UserId recipient, IReadOnlyCollection<NotificationId> ids, CancellationToken cancellationToken);
+
+    Task RemoveForSecretsAsync(IReadOnlyCollection<CharacterSecretId> secrets, CancellationToken cancellationToken);
 }

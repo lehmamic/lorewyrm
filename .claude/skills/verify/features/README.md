@@ -90,6 +90,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 51 | [Turn an NPC into a character of the group and back](convert-npc.md) | join, player, secrets, consent, withdraw, fight, no character, phone | after 1 to 50, or alone |
 | 52 | [Look up the installed extensions](look-up-extensions.md) | list, filter, plugin and pack pages, links, missing plugin, old address, rights, phone, German | after 1 to 51, or alone |
 | 53 | [Read the characters of the party](read-the-party.md) | list, read-only sheet, notes, drafts, refusals, dead, leaving, phone | after 1 to 52, or alone |
+| 54 | [Keep secrets on a character](keep-secrets.md) | write, private, share, bell, take back, delete and undo, filter, command, phone, German, leaving | after 1 to 53, or alone |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.
@@ -102,7 +103,7 @@ Not mapped, and why:
 - Menus and notifications of the system: no step reaches them.
 - The other rule systems: D&D is the only one with a plugin of its own. `install-rule-system` proves that another one can be added, and
   `use-sheet-header`,
-  `actions-and-choices`, `rule-plugin-aborts`, `senses-and-proficiencies`, `describe-a-person`, `carry-items`, `use-spells`, `take-notes`,
+  `actions-and-choices`, `rule-plugin-aborts`, `senses-and-proficiencies`, `describe-a-person`, `carry-items`, `use-spells`, `take-notes`, `keep-secrets`,
   `follow-entry-relations`, `name-entry-types` and `choose-values` install invented ones with a header, a list of actions, a check that aborts,
   grouped training, details of a person, details of items, tables of spells, groups of notes, relationships between entries, names of entry types
   or suggested values.

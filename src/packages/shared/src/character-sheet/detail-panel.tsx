@@ -7,6 +7,7 @@ import type { SheetField as SheetFieldData } from '@lorewyrm/plugin-api';
 import { useLocalize } from '../rule-engine/use-localize';
 import { BlockedNotice, DetailAction } from './detail-section';
 import { useSheetDetailGroups } from './details-editing-context';
+import type { ExtraGroup } from './extra-group';
 import { NotePencil } from './note-pencil';
 import { NoteHeadingProvider } from './notes-context';
 import { SheetField } from './sheet-field';
@@ -15,12 +16,13 @@ import { type SheetContext, SheetSectionBody, SheetSectionDescription, type Shee
 
 type DetailPanelProps = SheetContext & {
   sections: readonly NotedSection[];
+  extraGroup: ExtraGroup | null;
   level: SheetSectionLevel;
   filter: string | null;
   onFilterChange: (filter: string | null) => void;
 };
 
-export function DetailPanel({ sections, level, filter, onFilterChange, ...context }: DetailPanelProps) {
+export function DetailPanel({ sections, extraGroup, level, filter, onFilterChange, ...context }: DetailPanelProps) {
   const { t } = useLingui();
   const localize = useLocalize();
   const { groups } = useSheetDetailGroups();
@@ -66,7 +68,7 @@ export function DetailPanel({ sections, level, filter, onFilterChange, ...contex
           <SheetSectionDescription key={section.id} section={section} />
         ))}
       <FilteredGroups
-        groups={sections.flatMap(groupsOf)}
+        groups={[...sections.flatMap(groupsOf), ...(extraGroup ? [extraGroup] : [])]}
         value={filter}
         onValueChange={onFilterChange}
         allLabel={t`All`}

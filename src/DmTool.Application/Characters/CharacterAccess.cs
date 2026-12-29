@@ -56,7 +56,7 @@ public sealed class CharacterAccess(ICampaignRepository campaigns, ICurrentUser 
     public bool IsOwner(Character character) =>
         currentUser.IsAuthenticated && character.OwnerId is { } owner && owner == currentUser.Id;
 
-    private async Task<Campaign?> FindLiveCampaignAsync(Character character, CancellationToken cancellationToken) =>
+    public async Task<Campaign?> FindLiveCampaignAsync(Character character, CancellationToken cancellationToken) =>
         character.CampaignId is { } id
         && await campaigns.FindByIdAsync(id, cancellationToken) is { IsDeleted: false } live
             ? live

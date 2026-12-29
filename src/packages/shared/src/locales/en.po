@@ -52,6 +52,10 @@ msgid "{actor} proposed {date} for {title}"
 msgstr "{actor} proposed {date} for {title}"
 
 #: src/packages/shared/src/notifications/use-notification-text.ts
+msgid "{actor} shared a secret of {name} with you"
+msgstr "{actor} shared a secret of {name} with you"
+
+#: src/packages/shared/src/notifications/use-notification-text.ts
 msgid "{actor} started a date poll for {title}"
 msgstr "{actor} started a date poll for {title}"
 
@@ -893,6 +897,11 @@ msgstr "Add notes"
 msgid "Add opponents and allies"
 msgstr "Add opponents and allies"
 
+#: src/packages/shared/src/character-secrets/secret-list.tsx
+#: src/packages/shared/src/character-secrets/use-secrets-group.tsx
+msgid "Add secret"
+msgstr "Add secret"
+
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Add task"
 msgstr "Add task"
@@ -1565,6 +1574,7 @@ msgid "Campaigns"
 msgstr "Campaigns"
 
 #: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/character-secrets/secret-editor.tsx
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
@@ -1647,6 +1657,10 @@ msgstr "Change {label}"
 #: src/packages/shared/src/workflows/steps/select-entry-step.tsx
 msgid "Change {name}"
 msgstr "Change {name}"
+
+#: src/packages/shared/src/character-secrets/secret-row.tsx
+msgid "Change {title}"
+msgstr "Change {title}"
 
 #: src/packages/shared/src/character-sheet/condition-marks.tsx
 msgid "Change conditions"
@@ -2416,6 +2430,7 @@ msgstr "Delete {label}"
 msgid "Delete {name}"
 msgstr "Delete {name}"
 
+#: src/packages/shared/src/character-secrets/secret-row.tsx
 #: src/packages/shared/src/encounters/encounter-builder.tsx
 #: src/packages/shared/src/sessions/session-detail.tsx
 msgid "Delete {title}"
@@ -2502,6 +2517,10 @@ msgstr "Deleted campaign"
 #: src/packages/shared/src/notifications/use-notification-center.ts
 msgid "Deleted the notification"
 msgstr "Deleted the notification"
+
+#: src/packages/shared/src/character-secrets/secret-row.tsx
+msgid "Deleted the secret"
+msgstr "Deleted the secret"
 
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
@@ -4443,6 +4462,10 @@ msgstr "New plot"
 msgid "New scene"
 msgstr "New scene"
 
+#: src/packages/shared/src/character-secrets/secret-list.tsx
+msgid "New secret"
+msgstr "New secret"
+
 #: src/packages/shared/src/app-commands/commands/session-commands.tsx
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
 #: src/packages/shared/src/sessions/new-session.tsx
@@ -5352,6 +5375,10 @@ msgstr "Only this session"
 #: src/packages/shared/src/story/story-session.tsx
 msgid "Only you"
 msgstr "Only you"
+
+#: src/packages/shared/src/character-secrets/secret-audience.tsx
+msgid "Only you see this"
+msgstr "Only you see this"
 
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "open"
@@ -6720,6 +6747,7 @@ msgid "Saturday"
 msgstr "Saturday"
 
 #: src/packages/shared/src/articles/article-document.tsx
+#: src/packages/shared/src/character-secrets/secret-editor.tsx
 #: src/packages/shared/src/character-sheet/widgets/value-editor.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
@@ -7034,6 +7062,10 @@ msgstr "Secret"
 msgid "Secret part"
 msgstr "Secret part"
 
+#: src/packages/shared/src/character-secrets/use-secrets-group.tsx
+msgid "Secrets"
+msgstr "Secrets"
+
 #: src/packages/shared/src/app-commands/commands/use-page-commands.tsx
 msgid "Section"
 msgstr "Section"
@@ -7151,6 +7183,18 @@ msgstr "Settings sections"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Settlement"
 msgstr "Settlement"
+
+#: src/packages/shared/src/character-secrets/secret-row.tsx
+msgid "Share with the game master"
+msgstr "Share with the game master"
+
+#: src/packages/shared/src/character-secrets/secret-audience.tsx
+msgid "Shared with the game master"
+msgstr "Shared with the game master"
+
+#: src/packages/shared/src/character-secrets/secret-audience.tsx
+msgid "Shared with you"
+msgstr "Shared with you"
 
 #: src/packages/shared/src/workflows/shop/shop-section.tsx
 msgid "Shopping"
@@ -7495,6 +7539,10 @@ msgstr "Still to choose: {missing}"
 msgid "Still to hand out: {open}"
 msgstr "Still to hand out: {open}"
 
+#: src/packages/shared/src/character-secrets/secret-row.tsx
+msgid "Stop sharing"
+msgstr "Stop sharing"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Story"
 msgstr "Story"
@@ -7622,6 +7670,7 @@ msgstr "Temporary hit points do not add up. The higher value is suggested."
 msgid "Temporary hit points of {owner}"
 msgstr "Temporary hit points of {owner}"
 
+#: src/packages/shared/src/character-secrets/secret-editor.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "Text"
@@ -8389,6 +8438,7 @@ msgid "Time"
 msgstr "Time"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
+#: src/packages/shared/src/character-secrets/secret-editor.tsx
 #: src/packages/shared/src/encounters/new-encounter.tsx
 #: src/packages/shared/src/sessions/new-session.tsx
 #: src/packages/shared/src/titles/editable-title.tsx
@@ -8577,6 +8627,10 @@ msgstr "Unpacked {copy}"
 #: src/packages/shared/src/campaigns/rule-system-upgrade-section.tsx
 msgid "Until then everything stays as it is."
 msgstr "Until then everything stays as it is."
+
+#: src/packages/shared/src/character-secrets/secret-editor.tsx
+msgid "Untitled"
+msgstr "Untitled"
 
 #: src/packages/shared/src/pages/admin/admin-cleanup-images.tsx
 msgid "Unused images"

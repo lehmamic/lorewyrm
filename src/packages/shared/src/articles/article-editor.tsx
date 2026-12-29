@@ -267,6 +267,7 @@ export function ArticleEditor({
             </Field>
             <Field label={t`Content`}>
               <MarkdownInput
+                language={selected}
                 value={text.content}
                 onChange={(content) => setText({ content })}
                 minRows={14}

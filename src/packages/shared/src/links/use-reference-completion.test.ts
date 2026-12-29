@@ -20,7 +20,12 @@ describe('searchTargets', () => {
   });
 
   it('finds an entry by its name in another language', () => {
-    const house = articleTarget('toll', 'Zollhaus', { searchTexts: ['Toll House'] });
+    const house = articleTarget('toll', 'Zollhaus', {
+      texts: [
+        { language: 'de', name: 'Zollhaus' },
+        { language: 'en', name: 'Toll House' },
+      ],
+    });
 
     expect(searchTargets([house], 'toll ho')).toEqual([house]);
   });

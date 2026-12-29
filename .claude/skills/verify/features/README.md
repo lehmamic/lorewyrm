@@ -90,6 +90,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 51 | [Turn an NPC into a character of the group and back](convert-npc.md) | join, player, secrets, consent, withdraw, fight, no character, phone | after 1 to 50, or alone |
 | 52 | [Look up the installed extensions](look-up-extensions.md) | list, filter, plugin and pack pages, links, missing plugin, old address, rights, phone, German | after 1 to 51, or alone |
 | 53 | [Read the characters of the party](read-the-party.md) | list, read-only sheet, notes, drafts, refusals, dead, leaving, phone | after 1 to 52, or alone |
+| 54 | [Link names in every language](link-across-languages.md) | foreign names in articles, session logs and stat blocks, German preview, common words, closed book, facts of a stat block | alone, on a fresh launch |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.

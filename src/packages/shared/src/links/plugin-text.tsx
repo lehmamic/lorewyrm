@@ -8,12 +8,19 @@ import { useLinkIndex } from './link-index-context';
 import { LinkKind } from './link-kind';
 import { LinkScope, useLinkRules } from './link-scope';
 
-export type PluginTextProps = { children: string; self?: string; isTermList?: boolean };
+export type PluginTextProps = {
+  children: string;
+  self?: string;
+  isTermList?: boolean;
+  // The language the text is written in, when it is known
+  language?: string;
+};
 
 type PluginLinesProps = {
   lines: readonly string[];
   self?: string;
   isTermList?: boolean;
+  language?: string;
   renderLine: (line: ReactNode) => ReactNode;
 };
 
@@ -33,7 +40,7 @@ function LinkedLine({ parts }: { parts: readonly LinkedPart[] }) {
   );
 }
 
-function LinkedLines({ lines, self, isTermList = false, renderLine }: PluginLinesProps) {
+function LinkedLines({ lines, self, isTermList = false, language, renderLine }: PluginLinesProps) {
   const index = useLinkIndex();
   const inherited = useLinkRules();
   const ownRef = self ? { kind: LinkKind.Compendium, id: self } : (inherited.self ?? undefined);
@@ -43,7 +50,7 @@ function LinkedLines({ lines, self, isTermList = false, renderLine }: PluginLine
   }
 
   const rules = { scope: LinkScopeKind.Compendium, self: ownRef ?? null };
-  const match = isTermList ? index.listMatcherFor(rules.scope) : index.matcherFor(rules.scope);
+  const match = isTermList ? index.listMatcherFor(rules.scope, language) : index.matcherFor(rules.scope, language);
   const options = { match, rules };
   const mentioned = new Set<string>();
 
@@ -62,6 +69,6 @@ export function PluginLines(props: PluginLinesProps) {
   return peek ? <LinkedLines {...props} /> : <PlainLines {...props} />;
 }
 
-export function PluginText({ children, self, isTermList }: PluginTextProps) {
-  return <PluginLines lines={[children]} self={self} isTermList={isTermList} renderLine={(line) => line} />;
+export function PluginText({ children, ...props }: PluginTextProps) {
+  return <PluginLines lines={[children]} {...props} renderLine={(line) => line} />;
 }

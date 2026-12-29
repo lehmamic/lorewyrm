@@ -1282,6 +1282,17 @@ type CompendiumLinkTarget {
   wordForms: [String!]!
   "Short names that only count in a list of terms."
   listForms: [String!]!
+  "The names and forms in every language, so that a text links in whatever language it is written."
+  texts: [CompendiumLinkText!]!
+}
+
+"What a compendium entry is called in one language."
+type CompendiumLinkText {
+  language: String!
+  "Null when the entry has only forms in this language."
+  name: String
+  wordForms: [String!]!
+  listForms: [String!]!
 }
 
 type CompendiumReference {
@@ -1690,6 +1701,15 @@ type LinkTarget {
   isCampaignArticle: Boolean!
   "Names and aliases in the languages that are not shown, so that a search finds them."
   searchTexts: [String!]!
+  "The names and aliases in every language, so that a text links in whatever language it is written. Empty for a name without a language, as of a character."
+  texts: [LinkText!]!
+}
+
+"What an entry is called in one language."
+type LinkText {
+  language: String!
+  name: String!
+  aliases: [String!]!
 }
 
 type LockCampaignBookPayload {

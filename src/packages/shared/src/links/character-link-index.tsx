@@ -13,7 +13,7 @@ import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-en
 import { useLocalize } from '../rule-engine/use-localize';
 import type { characterLinkIndexQuery } from './__generated__/characterLinkIndexQuery.graphql';
 import { LinkScopeKind } from './can-link';
-import { compendiumTargetsOf, packFormsOf, unlistedIds } from './compendium-targets';
+import { compendiumTargetsOf, packTextsOf, unlistedIds } from './compendium-targets';
 import { createLinkIndex } from './link-index';
 import { LinkIndexContext, useLinkIndex } from './link-index-context';
 import { LinkKind } from './link-kind';
@@ -58,8 +58,12 @@ export function CharacterLinkIndex({ systemId, campaignId, pack, children }: Cha
           replacedIds
           type
           name
-          wordForms
-          listForms
+          texts {
+            language
+            name
+            wordForms
+            listForms
+          }
         }
       }
     `,
@@ -83,12 +87,12 @@ export function CharacterLinkIndex({ systemId, campaignId, pack, children }: Cha
                 replacedIds: found.replacedIds ?? [],
                 type: found.entry.type,
                 name: localize(found.entry.name),
-                ...(own ? packFormsOf(own, locale) : {}),
+                texts: packTextsOf(found.entry.name, own),
               },
             ]
           : [];
       }),
-    [areUnlistedKnown, locale, localize, packEntries, ruleEntries, unlisted],
+    [areUnlistedKnown, localize, packEntries, ruleEntries, unlisted],
   );
   const index = useMemo(
     () =>
@@ -100,8 +104,9 @@ export function CharacterLinkIndex({ systemId, campaignId, pack, children }: Cha
           ...compendiumTargetsOf([...(listed ?? []), ...packTargets], pack),
         ],
         types: { loot: pack.loot?.entryTypes ?? [], statblock: pack.statblock?.entryTypes ?? [] },
+        locale,
       }),
-    [listed, outer, pack, packTargets],
+    [listed, locale, outer, pack, packTargets],
   );
   const isCampaignOfPage = campaignId !== null && outer?.campaignId === campaignId;
 

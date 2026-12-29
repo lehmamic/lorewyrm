@@ -220,7 +220,7 @@ name, a list of strings per language:
 
 - `wordForms`: inflections, compounds and joined words. Texts link them exactly like the name: the whole word, with its
   case, also with the endings `s es e en n`. A form has at least four characters, a stop word never links. A name or an alias
-  always wins over a word form.
+  of the same language always wins over a word form.
 - `listForms`: short names, without a comma, a `·` or parentheses, that only count in a list of terms, such as the `properties` of an action, the `notes` of an
   attack, the `subtitle` of a described option or a fact with the format `flags`. A list form wins over an entry with this name. The text is split at commas and `·`, an item without its trailing parentheses has to equal the form. Stop words and
   the four characters do not count there. In running text they never link.

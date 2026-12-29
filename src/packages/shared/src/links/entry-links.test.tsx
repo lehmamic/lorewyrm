@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations, typeInMarkdownEditor } from '@lorewyrm/design-system/testing';
 
+import { Locale } from '../i18n/locale';
 import {
   type ArticleFixture,
   articleFixture,
@@ -55,6 +56,7 @@ const emberTarget = {
   replacedIds: [] as string[],
   type: 'spell',
   name: 'Ember Dart',
+  texts: [] as { language: string; name: string; wordForms: string[]; listForms: string[] }[],
 };
 
 function setUp(
@@ -64,6 +66,7 @@ function setUp(
     compendiumLinkTargets = [emberTarget],
     worldArticles = [port],
     entry = emberDart as EntryFixture,
+    locale = Locale.English as Locale,
     onSaveBasics = (_campaign: CampaignFixture) => {},
   } = {},
 ) {
@@ -99,7 +102,7 @@ function setUp(
     },
   });
   const user = userEvent.setup();
-  const app = renderApp({ path, fetchGraphQL });
+  const app = renderApp({ path, fetchGraphQL, locale });
   const visit = async (target: string) => act(() => app.router.navigate(target));
   const countOf = (name: string) =>
     fetchGraphQL.mock.calls.filter(([{ query }]) => query.includes(`query ${name}`)).length;
@@ -125,6 +128,63 @@ describe('links between entries', () => {
       expect(link).toHaveAttribute('href', href);
       expect(link).toHaveAttribute('data-quiet', 'true');
     }
+  });
+
+  it('links a name in another language, keeps it as written and shows the entry in the language of the reader', async () => {
+    const { user } = setUp('Zara casts Ember Dart.', {
+      locale: Locale.German,
+      compendiumLinkTargets: [
+        {
+          ...emberTarget,
+          name: 'Glutpfeil',
+          texts: [
+            { language: 'de', name: 'Glutpfeil', wordForms: [], listForms: [] },
+            { language: 'en', name: 'Ember Dart', wordForms: [], listForms: [] },
+          ],
+        },
+      ],
+    });
+    const link = await screen.findByRole('link', { name: 'Ember Dart' });
+    expect(link.closest('p')).toHaveTextContent('Zara casts Ember Dart.');
+
+    await user.hover(link);
+
+    const card = (await screen.findByText('Glutpfeil')).closest<HTMLElement>('[data-radix-popper-content-wrapper]')!;
+    expect(card).toBeInTheDocument();
+  });
+
+  it.each([
+    ['de', 'x:spell:german'],
+    ['en', 'x:spell:english'],
+  ])('leads a name of two languages to the entry in the language %s of the article', async (language, entryId) => {
+    const target = (id: string, de: string, en: string) => ({
+      ...emberTarget,
+      entryId: id,
+      name: en,
+      texts: [
+        { language: 'de', name: de, wordForms: [], listForms: [] },
+        { language: 'en', name: en, wordForms: [], listForms: [] },
+      ],
+    });
+    const log = articleFixture({
+      id: 'log',
+      name: 'Fog log',
+      category: 'BUILDING',
+      isCampaignArticle: true,
+      content: 'Nebula',
+      language,
+      languages: [language],
+    });
+    setUp('', {
+      path: '/campaigns/campaign-1/articles/log',
+      worldArticles: [log],
+      compendiumLinkTargets: [target('x:spell:english', 'Dunst', 'Nebula'), target('x:spell:german', 'Nebula', 'Haze')],
+    });
+
+    expect(await screen.findByRole('link', { name: 'Nebula' })).toHaveAttribute(
+      'href',
+      `/campaigns/campaign-1/compendium/entries/${encodeURIComponent(entryId)}`,
+    );
   });
 
   it('shows a reference that is not in the index as plain text', async () => {

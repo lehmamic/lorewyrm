@@ -1,5 +1,5 @@
 import { LinkKind } from '../links/link-kind';
-import type { LinkTarget } from '../links/link-target';
+import type { LinkTarget, LinkText } from '../links/link-target';
 
 export function articleTarget(id: string, name: string, overrides: Partial<LinkTarget> = {}): LinkTarget {
   return {
@@ -27,4 +27,14 @@ export function statblockTarget(id: string, name: string): LinkTarget {
 
 export function compendiumTarget(id: string, name: string, type = 'spell'): LinkTarget {
   return articleTarget(id, name, { kind: LinkKind.Compendium, category: type });
+}
+
+export function withForms(target: LinkTarget, forms: Pick<LinkText, 'wordForms' | 'listForms'>): LinkTarget {
+  return { ...target, texts: [{ language: 'en', name: target.name, ...forms }] };
+}
+
+export function translated(target: LinkTarget, language: string, others: Record<string, string>): LinkTarget {
+  const names = Object.entries({ [language]: target.name, ...others });
+
+  return { ...target, texts: names.map(([language, name]) => ({ language, name })) };
 }

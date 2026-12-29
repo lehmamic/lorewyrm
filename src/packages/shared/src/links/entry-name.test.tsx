@@ -11,6 +11,7 @@ import type { WidgetProps } from '../character-sheet/widgets/widget-props';
 import { CompendiumPeek } from '../compendium/compendium-peek';
 import { CompendiumPeekContext } from '../compendium/compendium-peek-context';
 import { EntryFacts } from '../compendium/entry-facts';
+import { MonsterStatblock } from '../compendium/monster-statblock';
 import { LootList } from '../loot/loot-list';
 import type { PluginHost } from '../rule-engine/plugin-host';
 import { createRuleEntries, type RuleEntryLoader } from '../rule-engine/rule-entries/create-rule-entries';
@@ -81,7 +82,10 @@ async function setUp(
         compendiumLinkTargets: [
           target(emberDart.id, 'Ember Dart'),
           target('x:spell:former', 'Tide Call'),
-          { ...target('x:rule:gleam', 'Gleaming'), wordForms: ['Gleaming Edge'], listForms: ['Glow'] },
+          {
+            ...target('x:rule:gleam', 'Gleaming'),
+            texts: [{ language: 'en', name: 'Gleaming', wordForms: ['Gleaming Edge'], listForms: ['Glow'] }],
+          },
         ],
       };
     },
@@ -510,5 +514,21 @@ describe('PluginText', () => {
     const links = await screen.findAllByRole('button', { name: 'Glow' });
 
     expect(links.map((link) => link.closest('dd, label span[id]')!.textContent)).toEqual(['heavy, Glow', '1d6 · Glow']);
+  });
+
+  it('links the subtitle and every fact of a stat block', async () => {
+    await setUp(
+      <CharacterLinkIndex systemId="x" campaignId={null} pack={pack}>
+        <MonsterStatblock
+          subtitle="Small spirit, Gleaming"
+          facts={[{ label: 'Senses', value: 'Tide Call, dark sight' }]}
+          abilities={[]}
+        />
+      </CharacterLinkIndex>,
+    );
+
+    const subtitle = await screen.findByRole('button', { name: 'Gleaming' });
+    expect(subtitle.closest('p')).toHaveTextContent('Small spirit, Gleaming');
+    expect(screen.getByRole('button', { name: 'Tide Call' }).closest('dd')).toHaveTextContent('Tide Call, dark sight');
   });
 });

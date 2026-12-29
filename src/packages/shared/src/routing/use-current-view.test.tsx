@@ -16,6 +16,7 @@ const index = createLinkIndex({
   worldId: null,
   targets: [articleTarget('a1', 'Port Ember')],
   types: { loot: [], statblock: [] },
+  locale: 'en',
 });
 
 function viewAt(path: string): unknown {

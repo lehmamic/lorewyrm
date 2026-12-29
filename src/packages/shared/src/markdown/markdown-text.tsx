@@ -10,7 +10,10 @@ import { useLinkRules } from '../links/link-scope';
 import { type AutoLinkOptions, remarkAutoLink } from '../links/remark-auto-link';
 import { MarkdownRouterLink } from './markdown-router-link';
 
-export type MarkdownTextProps = MarkdownViewProps;
+export type MarkdownTextProps = MarkdownViewProps & {
+  // The language the text is written in, when it is known. Its names win over those of the reader.
+  language?: string | null;
+};
 
 function transformEntryUrl(url: string): string {
   return entryIdOfHref(url) ? url : defaultMarkdownUrlTransform(url);
@@ -20,6 +23,7 @@ export function MarkdownText({
   components,
   remarkPlugins,
   urlTransform = transformEntryUrl,
+  language,
   ...props
 }: MarkdownTextProps) {
   const index = useLinkIndex();
@@ -28,9 +32,9 @@ export function MarkdownText({
     if (!index || rules.scope === LinkScopeKind.None) {
       return remarkPlugins;
     }
-    const options: AutoLinkOptions = { match: index.matcherFor(rules.scope), rules };
+    const options: AutoLinkOptions = { match: index.matcherFor(rules.scope, language), rules };
     return [...(remarkPlugins ?? []), [remarkAutoLink, options] as [typeof remarkAutoLink, AutoLinkOptions]];
-  }, [index, remarkPlugins, rules]);
+  }, [index, language, remarkPlugins, rules]);
 
   return (
     <MarkdownView

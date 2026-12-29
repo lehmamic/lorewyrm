@@ -15,6 +15,12 @@ internal static class LinkTargetMapper
             LinkTargetKind.Article, article.Id.Value, text.Name, text.Aliases, article.Category, article.Scope.IsCampaign)
         {
             SearchTexts = article.SearchTextsBeside(text, withSummaries: false),
+            Texts =
+            [
+                .. article.Texts
+                    .OrderBy(written => written.Language.Value, StringComparer.Ordinal)
+                    .Select(written => new LinkTextResponse(written.Language.Value, written.Name, written.Aliases)),
+            ],
         };
     }
 

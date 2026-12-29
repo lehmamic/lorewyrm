@@ -20,6 +20,7 @@ internal static class WorkflowChoiceReader
             PluginTexts.Of(choice, "label", context.Locale) ?? PluginTexts.String(choice, "id")!,
             PluginTexts.String(state, "description") ?? PluginTexts.Of(choice, "description", context.Locale),
             type,
+            TakesOf(choice),
             isOptional,
             Missing: 0,
             Chosen: []);
@@ -36,6 +37,18 @@ internal static class WorkflowChoiceReader
 
         return isOptional ? filled with { Missing = 0 } : filled;
     }
+
+    // The fields of a change that fill this choice
+    public static IReadOnlyList<string> TakesOf(JsonElement choice) =>
+        PluginTexts.String(choice, "type") switch
+        {
+            "pick" => [PluginTexts.Field(choice, "options") is null ? "entries" : "options"],
+            "table" => PluginTexts.Flag(choice, "allowPick") ? ["rolls", "options"] : ["rolls"],
+            "assign" => ["assign"],
+            "roll" => PluginTexts.String(choice, "arrange") == "free" ? ["rolls", "assign"] : ["rolls"],
+            "budget" => ["spend"],
+            _ => [],
+        };
 
     public static (int Min, int Max) CountOf(JsonElement choice)
     {
@@ -96,7 +109,7 @@ internal static class WorkflowChoiceReader
         WorkflowChoiceResponse response,
         OptionPaging? paging)
     {
-        var picked = PluginTexts.Strings(selection, PluginTexts.Field(choice, "options") is null ? "entries" : "options");
+        var picked = PluginTexts.Strings(selection, TakesOf(choice)[0]);
         var (min, max) = CountOf(choice);
         var candidates = await PickCandidatesAsync(context, key, choice, state, picked);
 

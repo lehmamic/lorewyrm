@@ -135,7 +135,7 @@ internal static class McpCharacterClient
                         .Take(min - picked.Count));
                 }
 
-                return picked.Any(id => id.Contains(':', StringComparison.Ordinal))
+                return choice.GetProperty("takes").Strings().SequenceEqual(["entries"])
                     ? new { key, entries = picked }
                     : new { key, options = picked };
             case "assign":

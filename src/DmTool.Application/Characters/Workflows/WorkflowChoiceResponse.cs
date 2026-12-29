@@ -5,6 +5,7 @@ public sealed record WorkflowChoiceResponse(
     string Label,
     string? Description,
     string Type,
+    IReadOnlyList<string> Takes,
     bool IsOptional,
     int Missing,
     IReadOnlyList<WorkflowNamedResponse> Chosen,

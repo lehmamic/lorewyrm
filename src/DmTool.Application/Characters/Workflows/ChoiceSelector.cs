@@ -31,10 +31,9 @@ internal static class ChoiceSelector
         JsonElement? state,
         StepChoiceChange change)
     {
-        var isFixed = PluginTexts.Field(choice, "options") is not null;
-        var field = isFixed ? "options" : "entries";
+        var field = WorkflowChoiceReader.TakesOf(choice)[0];
         EnsureOnly(key, change, field);
-        var ids = (isFixed ? change.Options : change.Entries) ?? [];
+        var ids = (field == "options" ? change.Options : change.Entries) ?? [];
         var (_, max) = WorkflowChoiceReader.CountOf(choice);
         EnsureDistinct(key, ids);
         if (ids.Count > max)

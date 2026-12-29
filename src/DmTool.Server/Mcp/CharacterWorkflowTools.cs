@@ -106,10 +106,9 @@ public sealed class CharacterWorkflowTools(IMediator mediator)
             + "number for equipment. Leave it out to keep the list. Ids from entries of the step.")]
         StepEntryChange[]? entries = null,
         [Description(
-            "Choices of the step, each replaced as a whole, all empty clears it. key from the step, then what its type takes: "
-            + "pick takes entries for compendium ids (like system:type:slug) and options for all other ids; "
-            + "table takes rolls (one per die) or one option in options if allowPick; assign takes assign {target: number}; roll takes rolls (one per target) and, if the numbers "
-            + "are arranged freely, assign; budget takes spend {target: points}. They are applied in order.")]
+            "Choices of the step, each replaced as a whole, all empty clears it, applied in order: its key and the fields that "
+            + "its takes names. options and entries are option ids, assign and spend are {target: number}, rolls are one per "
+            + "die or target.")]
         StepChoiceChange[]? choices = null,
         [Description("Numbers of the step's values, {key: number}, within their min and max.")]
         Dictionary<string, int>? values = null,

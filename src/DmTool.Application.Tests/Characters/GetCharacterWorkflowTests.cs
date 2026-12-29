@@ -56,6 +56,7 @@ public sealed class GetCharacterWorkflowTests
             herb.Options!.Items.Select(option => option.Reason));
         Assert.Equal(["Rake"], step.Choices[1].Options!.Items.Select(option => option.Name));
         Assert.Equal("Scholar", Assert.Single(step.Choices[2].Chosen).Name);
+        Assert.Equal(["options", "entries", "options", "options"], step.Choices.SelectMany(choice => choice.Takes));
         var only = (await _fixture.GetAsync(character, "traits", Study)).Step;
         Assert.Equal(Study, Assert.Single(only.Choices).Key);
         await Assert.ThrowsAsync<InvalidInputException>(() => _fixture.GetAsync(character, "traits", "nonsense"));
@@ -78,6 +79,7 @@ public sealed class GetCharacterWorkflowTests
 
         Assert.Equal(["assign", "roll", "table", "budget"], gifts.Choices.Select(choice => choice.Type));
         Assert.Equal([2, 2, 1, 0], gifts.Choices.Select(choice => choice.Missing));
+        Assert.Equal(["assign", "rolls,assign", "rolls", "spend"], gifts.Choices.Select(choice => string.Join(',', choice.Takes)));
         Assert.Equal(["Might", "Wit"], gifts.Choices[0].Targets!.Select(target => target.Label));
         Assert.Equal("2-3", gifts.Choices[2].Options!.Items[1].Roll);
         Assert.Equal(new WorkflowValueResponse("might", "Might", 1, 18, 8), Assert.Single(abilities.Values));

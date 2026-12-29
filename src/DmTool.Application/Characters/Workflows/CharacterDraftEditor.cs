@@ -8,6 +8,7 @@ internal sealed class CharacterDraftEditor(
     JsonObject character,
     IReadOnlyDictionary<string, int> startValues,
     Func<string, Task<JsonElement?>> find,
+    EntryLevels? levels,
     Func<IReadOnlyCollection<string>, Task>? load = null)
 {
     public const string EquippedRole = "equipped";
@@ -233,7 +234,7 @@ internal sealed class CharacterDraftEditor(
     }
 
     private Task<IReadOnlyList<TracedEntry>> TraceAsync(JsonObject traced) =>
-        CharacterTrace.OfAsync(JsonSerializer.SerializeToElement(traced), find, load);
+        CharacterTrace.OfAsync(JsonSerializer.SerializeToElement(traced), find, levels, load);
 
     private void RemoveEntries(IReadOnlyCollection<string> ids)
     {

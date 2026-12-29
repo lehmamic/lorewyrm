@@ -17,6 +17,7 @@ internal sealed class CharacterStepCheck
 
     private readonly CharacterRuleSession _session;
     private readonly PluginWorkflow _workflow;
+    private readonly EntryLevels? _levels;
     private readonly IReadOnlyDictionary<string, bool> _ruleOptions;
     private readonly string? _kept;
     private readonly string _locale;
@@ -34,6 +35,7 @@ internal sealed class CharacterStepCheck
     {
         _session = session;
         _workflow = workflow;
+        _levels = EntryLevels.Of(plugin.Pack);
         _locale = locale;
         _ruleOptions = PluginRuleOptions.Of(plugin.Pack, character, campaign);
         _kept = character.State is { } finished ? CharacterState.KeptOf(finished, workflow) : null;
@@ -121,6 +123,7 @@ internal sealed class CharacterStepCheck
             : await CharacterTrace.OpenChoicesAsync(
                 state,
                 id => _session.FindEntryAsync(id, cancellationToken),
+                _levels,
                 ids => _session.LoadAllAsync(ids, cancellationToken));
     }
 

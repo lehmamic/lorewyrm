@@ -76,6 +76,7 @@
       {
         "id": "vale:class:warden",
         "known": true,
+        "level": 3,
         "sources": [{ "from": "owned", "root": "vale:class:warden" }],
         "choices": [
           "vale:class:warden#kit",
@@ -87,6 +88,7 @@
       {
         "id": "vale:feat:calm",
         "known": true,
+        "level": 3,
         "sources": [
           { "from": "added", "root": "vale:feat:calm", "role": "boon" },
           { "from": "vale:feat:watch", "root": "vale:class:warden" }
@@ -96,6 +98,7 @@
       {
         "id": "vale:feat:charge",
         "known": true,
+        "level": 3,
         "sources": [
           { "from": "create#gift", "root": "create#gift" },
           { "from": "vale:class:warden", "root": "vale:class:warden" }
@@ -105,24 +108,28 @@
       {
         "id": "vale:feat:watch",
         "known": true,
+        "level": 3,
         "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden", "role": "gift" }],
         "choices": []
       },
       {
         "id": "vale:item:lamp",
         "known": true,
+        "level": 3,
         "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden" }],
         "choices": []
       },
       {
         "id": "vale:item:coin",
         "known": true,
+        "level": 3,
         "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden" }],
         "choices": []
       },
       {
         "id": "vale:skill:track",
         "known": true,
+        "level": 3,
         "sources": [{ "from": "vale:class:warden#skill", "root": "vale:class:warden", "role": "trained" }],
         "choices": []
       }
@@ -141,15 +148,1380 @@
       {
         "id": "vale:item:pack",
         "known": true,
+        "level": 1,
         "sources": [{ "from": "owned", "root": "vale:item:pack" }],
         "choices": []
       },
       {
         "id": "vale:item:gone",
         "known": false,
+        "level": 1,
         "sources": [{ "from": "owned", "root": "vale:item:gone", "role": "inside" }],
         "choices": []
       }
     ]
+  },
+  {
+    "name": "two entries rise by the picks of the level-ups, what they give has their level and all others the full one",
+    "workflows": [
+      { "id": "level-up", "kind": "advance", "entryLevels": { "choice": "class", "entries": { "types": ["class"] } } }
+    ],
+    "entries": [
+      {
+        "id": "vale:folk:hill",
+        "type": "folk",
+        "name": { "en": "Hill" },
+        "progression": {
+          "track": "level",
+          "steps": [{ "at": 4, "grants": [{ "type": "entry", "entry": "vale:feat:sturdy" }] }]
+        }
+      },
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": { "en": "Warden" },
+        "choices": [
+          { "id": "path", "type": "pick", "count": 1, "from": { "types": ["path"] }, "level": 2 },
+          { "id": "vow", "type": "pick", "count": 1, "from": { "types": ["feat"] }, "level": 4 }
+        ],
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 1, "grants": [{ "type": "entry", "entry": "vale:feat:watch" }] },
+            { "at": 3, "grants": [{ "type": "entry", "entry": "vale:feat:charge" }] },
+            { "at": 4, "grants": [{ "type": "entry", "entry": "vale:feat:late" }] }
+          ]
+        }
+      },
+      {
+        "id": "vale:class:seer",
+        "type": "class",
+        "name": { "en": "Seer" },
+        "choices": [{ "id": "omen", "type": "pick", "count": 1, "from": { "types": ["feat"] } }],
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 1, "grants": [{ "type": "entry", "entry": "vale:feat:sight" }] },
+            { "at": 2, "grants": [{ "type": "entry", "entry": "vale:feat:trance" }] }
+          ]
+        }
+      },
+      {
+        "id": "vale:path:thorn",
+        "type": "path",
+        "name": { "en": "Thorn" },
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 3, "grants": [{ "type": "entry", "entry": "vale:feat:barb" }] },
+            { "at": 4, "grants": [{ "type": "entry", "entry": "vale:feat:bramble" }] }
+          ]
+        }
+      },
+      { "id": "vale:feat:sturdy", "type": "feat", "name": { "en": "Sturdy" } },
+      { "id": "vale:feat:watch", "type": "feat", "name": { "en": "Watch" } },
+      { "id": "vale:feat:charge", "type": "feat", "name": { "en": "Charge" } },
+      { "id": "vale:feat:late", "type": "feat", "name": { "en": "Late" } },
+      { "id": "vale:feat:sight", "type": "feat", "name": { "en": "Sight" } },
+      { "id": "vale:feat:trance", "type": "feat", "name": { "en": "Trance" } },
+      { "id": "vale:feat:barb", "type": "feat", "name": { "en": "Barb" } },
+      { "id": "vale:feat:bramble", "type": "feat", "name": { "en": "Bramble" } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 4,
+      "values": {},
+      "entries": [{ "id": "vale:folk:hill" }, { "id": "vale:class:warden" }, { "id": "vale:class:seer" }],
+      "choices": {
+        "level-up@1#class": { "entries": ["vale:class:warden"] },
+        "level-up@2#class": { "entries": ["vale:class:seer"] },
+        "level-up#class": { "entries": ["vale:class:warden"] },
+        "vale:class:warden#path": { "entries": ["vale:path:thorn"] }
+      }
+    },
+    "expected": [
+      {
+        "id": "vale:folk:hill",
+        "known": true,
+        "level": 4,
+        "sources": [{ "from": "owned", "root": "vale:folk:hill" }],
+        "choices": []
+      },
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "level": 3,
+        "sources": [
+          { "from": "owned", "root": "vale:class:warden" },
+          { "from": "level-up@1#class", "root": "level-up@1#class" },
+          { "from": "level-up#class", "root": "level-up#class" }
+        ],
+        "choices": ["vale:class:warden#path"]
+      },
+      {
+        "id": "vale:class:seer",
+        "known": true,
+        "level": 1,
+        "sources": [
+          { "from": "owned", "root": "vale:class:seer" },
+          { "from": "level-up@2#class", "root": "level-up@2#class" }
+        ],
+        "choices": ["vale:class:seer#omen"]
+      },
+      {
+        "id": "vale:feat:sturdy",
+        "known": true,
+        "level": 4,
+        "sources": [{ "from": "vale:folk:hill", "root": "vale:folk:hill" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:watch",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:charge",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:path:thorn",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "vale:class:warden#path", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:sight",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "vale:class:seer", "root": "vale:class:seer" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:barb",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "vale:path:thorn", "root": "vale:class:warden" }],
+        "choices": []
+      }
+    ],
+    "openChoices": ["vale:class:warden#path", "vale:class:seer#omen"]
+  },
+  {
+    "name": "without the declaration every entry has the level of the character",
+    "workflows": [{ "id": "level-up", "kind": "advance" }],
+    "entries": [
+      {
+        "id": "vale:folk:hill",
+        "type": "folk",
+        "name": { "en": "Hill" },
+        "progression": {
+          "track": "level",
+          "steps": [{ "at": 4, "grants": [{ "type": "entry", "entry": "vale:feat:sturdy" }] }]
+        }
+      },
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": { "en": "Warden" },
+        "choices": [
+          { "id": "path", "type": "pick", "count": 1, "from": { "types": ["path"] }, "level": 2 },
+          { "id": "vow", "type": "pick", "count": 1, "from": { "types": ["feat"] }, "level": 4 }
+        ],
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 1, "grants": [{ "type": "entry", "entry": "vale:feat:watch" }] },
+            { "at": 3, "grants": [{ "type": "entry", "entry": "vale:feat:charge" }] },
+            { "at": 4, "grants": [{ "type": "entry", "entry": "vale:feat:late" }] }
+          ]
+        }
+      },
+      {
+        "id": "vale:class:seer",
+        "type": "class",
+        "name": { "en": "Seer" },
+        "choices": [{ "id": "omen", "type": "pick", "count": 1, "from": { "types": ["feat"] } }],
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 1, "grants": [{ "type": "entry", "entry": "vale:feat:sight" }] },
+            { "at": 2, "grants": [{ "type": "entry", "entry": "vale:feat:trance" }] }
+          ]
+        }
+      },
+      {
+        "id": "vale:path:thorn",
+        "type": "path",
+        "name": { "en": "Thorn" },
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 3, "grants": [{ "type": "entry", "entry": "vale:feat:barb" }] },
+            { "at": 4, "grants": [{ "type": "entry", "entry": "vale:feat:bramble" }] }
+          ]
+        }
+      },
+      { "id": "vale:feat:sturdy", "type": "feat", "name": { "en": "Sturdy" } },
+      { "id": "vale:feat:watch", "type": "feat", "name": { "en": "Watch" } },
+      { "id": "vale:feat:charge", "type": "feat", "name": { "en": "Charge" } },
+      { "id": "vale:feat:late", "type": "feat", "name": { "en": "Late" } },
+      { "id": "vale:feat:sight", "type": "feat", "name": { "en": "Sight" } },
+      { "id": "vale:feat:trance", "type": "feat", "name": { "en": "Trance" } },
+      { "id": "vale:feat:barb", "type": "feat", "name": { "en": "Barb" } },
+      { "id": "vale:feat:bramble", "type": "feat", "name": { "en": "Bramble" } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 4,
+      "values": {},
+      "entries": [{ "id": "vale:folk:hill" }, { "id": "vale:class:warden" }, { "id": "vale:class:seer" }],
+      "choices": {
+        "level-up@1#class": { "entries": ["vale:class:warden"] },
+        "level-up@2#class": { "entries": ["vale:class:seer"] },
+        "level-up#class": { "entries": ["vale:class:warden"] },
+        "vale:class:warden#path": { "entries": ["vale:path:thorn"] }
+      }
+    },
+    "expected": [
+      {
+        "id": "vale:folk:hill",
+        "known": true,
+        "level": 4,
+        "sources": [{ "from": "owned", "root": "vale:folk:hill" }],
+        "choices": []
+      },
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "level": 4,
+        "sources": [
+          { "from": "owned", "root": "vale:class:warden" },
+          { "from": "level-up@1#class", "root": "level-up@1#class" },
+          { "from": "level-up#class", "root": "level-up#class" }
+        ],
+        "choices": ["vale:class:warden#path", "vale:class:warden#vow"]
+      },
+      {
+        "id": "vale:class:seer",
+        "known": true,
+        "level": 4,
+        "sources": [
+          { "from": "owned", "root": "vale:class:seer" },
+          { "from": "level-up@2#class", "root": "level-up@2#class" }
+        ],
+        "choices": ["vale:class:seer#omen"]
+      },
+      {
+        "id": "vale:feat:sturdy",
+        "known": true,
+        "level": 4,
+        "sources": [{ "from": "vale:folk:hill", "root": "vale:folk:hill" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:watch",
+        "known": true,
+        "level": 4,
+        "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:charge",
+        "known": true,
+        "level": 4,
+        "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:late",
+        "known": true,
+        "level": 4,
+        "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:path:thorn",
+        "known": true,
+        "level": 4,
+        "sources": [{ "from": "vale:class:warden#path", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:sight",
+        "known": true,
+        "level": 4,
+        "sources": [{ "from": "vale:class:seer", "root": "vale:class:seer" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:trance",
+        "known": true,
+        "level": 4,
+        "sources": [{ "from": "vale:class:seer", "root": "vale:class:seer" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:barb",
+        "known": true,
+        "level": 4,
+        "sources": [{ "from": "vale:path:thorn", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:bramble",
+        "known": true,
+        "level": 4,
+        "sources": [{ "from": "vale:path:thorn", "root": "vale:class:warden" }],
+        "choices": []
+      }
+    ],
+    "openChoices": ["vale:class:warden#path", "vale:class:warden#vow", "vale:class:seer#omen"]
+  },
+  {
+    "name": "the first entry has every level without a pick",
+    "workflows": [
+      { "id": "level-up", "kind": "advance", "entryLevels": { "choice": "class", "entries": { "types": ["class"] } } }
+    ],
+    "entries": [
+      {
+        "id": "vale:folk:hill",
+        "type": "folk",
+        "name": { "en": "Hill" },
+        "progression": {
+          "track": "level",
+          "steps": [{ "at": 4, "grants": [{ "type": "entry", "entry": "vale:feat:sturdy" }] }]
+        }
+      },
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": { "en": "Warden" },
+        "choices": [
+          { "id": "path", "type": "pick", "count": 1, "from": { "types": ["path"] }, "level": 2 },
+          { "id": "vow", "type": "pick", "count": 1, "from": { "types": ["feat"] }, "level": 4 }
+        ],
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 1, "grants": [{ "type": "entry", "entry": "vale:feat:watch" }] },
+            { "at": 3, "grants": [{ "type": "entry", "entry": "vale:feat:charge" }] },
+            { "at": 4, "grants": [{ "type": "entry", "entry": "vale:feat:late" }] }
+          ]
+        }
+      },
+      {
+        "id": "vale:class:seer",
+        "type": "class",
+        "name": { "en": "Seer" },
+        "choices": [{ "id": "omen", "type": "pick", "count": 1, "from": { "types": ["feat"] } }],
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 1, "grants": [{ "type": "entry", "entry": "vale:feat:sight" }] },
+            { "at": 2, "grants": [{ "type": "entry", "entry": "vale:feat:trance" }] }
+          ]
+        }
+      },
+      {
+        "id": "vale:path:thorn",
+        "type": "path",
+        "name": { "en": "Thorn" },
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 3, "grants": [{ "type": "entry", "entry": "vale:feat:barb" }] },
+            { "at": 4, "grants": [{ "type": "entry", "entry": "vale:feat:bramble" }] }
+          ]
+        }
+      },
+      { "id": "vale:feat:sturdy", "type": "feat", "name": { "en": "Sturdy" } },
+      { "id": "vale:feat:watch", "type": "feat", "name": { "en": "Watch" } },
+      { "id": "vale:feat:charge", "type": "feat", "name": { "en": "Charge" } },
+      { "id": "vale:feat:late", "type": "feat", "name": { "en": "Late" } },
+      { "id": "vale:feat:sight", "type": "feat", "name": { "en": "Sight" } },
+      { "id": "vale:feat:trance", "type": "feat", "name": { "en": "Trance" } },
+      { "id": "vale:feat:barb", "type": "feat", "name": { "en": "Barb" } },
+      { "id": "vale:feat:bramble", "type": "feat", "name": { "en": "Bramble" } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 3,
+      "values": {},
+      "entries": [{ "id": "vale:class:warden" }],
+      "choices": {}
+    },
+    "expected": [
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "owned", "root": "vale:class:warden" }],
+        "choices": ["vale:class:warden#path"]
+      },
+      {
+        "id": "vale:feat:watch",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:charge",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden" }],
+        "choices": []
+      }
+    ],
+    "openChoices": ["vale:class:warden#path"]
+  },
+  {
+    "name": "an entry of level 0 is traced and gives nothing, not even what a later one gets instead",
+    "workflows": [
+      {
+        "id": "level-up",
+        "kind": "advance",
+        "entryLevels": { "choice": "class", "entries": { "types": ["class"] }, "later": { "data": "later" } }
+      }
+    ],
+    "entries": [
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": { "en": "Warden" },
+        "progression": {
+          "track": "level",
+          "steps": [{ "at": 1, "grants": [{ "type": "entry", "entry": "vale:feat:watch" }] }]
+        }
+      },
+      {
+        "id": "vale:class:seer",
+        "type": "class",
+        "name": { "en": "Seer" },
+        "grants": [{ "type": "entry", "entry": "vale:feat:sight" }],
+        "choices": [{ "id": "omen", "type": "pick", "count": 1, "from": { "types": ["feat"] } }],
+        "data": { "later": { "grants": [{ "type": "entry", "entry": "vale:feat:trance" }] } }
+      },
+      { "id": "vale:feat:watch", "type": "feat", "name": { "en": "Watch" } },
+      { "id": "vale:feat:sight", "type": "feat", "name": { "en": "Sight" } },
+      { "id": "vale:feat:trance", "type": "feat", "name": { "en": "Trance" } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 1,
+      "values": {},
+      "entries": [{ "id": "vale:class:warden" }, { "id": "vale:class:seer" }],
+      "choices": { "vale:class:seer#omen": { "entries": ["vale:feat:trance"] } }
+    },
+    "expected": [
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "owned", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:class:seer",
+        "known": true,
+        "level": 0,
+        "sources": [{ "from": "owned", "root": "vale:class:seer" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:watch",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden" }],
+        "choices": []
+      }
+    ],
+    "openChoices": []
+  },
+  {
+    "name": "a later entry loses roles and choices, also in its steps, and gets the grants and choices of its data",
+    "workflows": [
+      {
+        "id": "level-up",
+        "kind": "advance",
+        "entryLevels": {
+          "choice": "class",
+          "entries": { "types": ["class"] },
+          "later": { "withoutRoles": ["trained"], "withoutChoices": ["kit", "gear"], "data": "start.later" }
+        }
+      }
+    ],
+    "entries": [
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": { "en": "Warden" },
+        "grants": [
+          { "type": "entry", "entry": "vale:skill:warden-lore", "as": "trained" },
+          { "type": "entry", "entry": "vale:item:warden-token", "as": "carried" },
+          {
+            "type": "choice",
+            "choice": { "id": "tool", "type": "pick", "count": 1, "from": { "types": ["item"] }, "grantAs": "trained" }
+          },
+          { "type": "choice", "choice": { "id": "charm", "type": "pick", "count": 1, "from": { "types": ["item"] } } }
+        ],
+        "choices": [
+          { "id": "kit", "type": "pick", "count": 1, "from": { "types": ["item"] } },
+          { "id": "skill", "type": "pick", "count": 1, "from": { "types": ["skill"] }, "grantAs": "trained" },
+          {
+            "id": "rite",
+            "type": "pick",
+            "count": 1,
+            "options": [
+              { "id": "song", "grants": [{ "type": "entry", "entry": "vale:skill:warden-song", "as": "trained" }] }
+            ]
+          }
+        ],
+        "progression": {
+          "track": "level",
+          "steps": [
+            {
+              "at": 1,
+              "grants": [
+                { "type": "entry", "entry": "vale:skill:warden-craft", "as": "trained" },
+                { "type": "entry", "entry": "vale:feat:warden-gift" }
+              ],
+              "choices": [
+                { "id": "gear", "type": "pick", "count": 1, "from": { "types": ["item"] } },
+                { "id": "focus", "type": "pick", "count": 1, "from": { "types": ["skill"] }, "grantAs": "trained" },
+                { "id": "style", "type": "pick", "count": 1, "from": { "types": ["feat"] } }
+              ]
+            }
+          ]
+        },
+        "data": {
+          "start": {
+            "later": {
+              "grants": [{ "type": "entry", "entry": "vale:skill:warden-basics", "as": "trained" }],
+              "choices": [
+                { "id": "one-skill", "type": "pick", "count": 1, "from": { "types": ["skill"] }, "grantAs": "trained" },
+                { "id": "far", "type": "pick", "count": 1, "from": { "types": ["skill"] }, "level": 2 }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "vale:class:seer",
+        "type": "class",
+        "name": { "en": "Seer" },
+        "grants": [
+          { "type": "entry", "entry": "vale:skill:seer-lore", "as": "trained" },
+          { "type": "entry", "entry": "vale:item:seer-token", "as": "carried" },
+          {
+            "type": "choice",
+            "choice": { "id": "tool", "type": "pick", "count": 1, "from": { "types": ["item"] }, "grantAs": "trained" }
+          },
+          { "type": "choice", "choice": { "id": "charm", "type": "pick", "count": 1, "from": { "types": ["item"] } } }
+        ],
+        "choices": [
+          { "id": "kit", "type": "pick", "count": 1, "from": { "types": ["item"] } },
+          { "id": "skill", "type": "pick", "count": 1, "from": { "types": ["skill"] }, "grantAs": "trained" },
+          {
+            "id": "rite",
+            "type": "pick",
+            "count": 1,
+            "options": [
+              { "id": "song", "grants": [{ "type": "entry", "entry": "vale:skill:seer-song", "as": "trained" }] }
+            ]
+          }
+        ],
+        "progression": {
+          "track": "level",
+          "steps": [
+            {
+              "at": 1,
+              "grants": [
+                { "type": "entry", "entry": "vale:skill:seer-craft", "as": "trained" },
+                { "type": "entry", "entry": "vale:feat:seer-gift" }
+              ],
+              "choices": [
+                { "id": "gear", "type": "pick", "count": 1, "from": { "types": ["item"] } },
+                { "id": "focus", "type": "pick", "count": 1, "from": { "types": ["skill"] }, "grantAs": "trained" },
+                { "id": "style", "type": "pick", "count": 1, "from": { "types": ["feat"] } }
+              ]
+            }
+          ]
+        },
+        "data": {
+          "start": {
+            "later": {
+              "grants": [{ "type": "entry", "entry": "vale:skill:seer-basics", "as": "trained" }],
+              "choices": [
+                { "id": "one-skill", "type": "pick", "count": 1, "from": { "types": ["skill"] }, "grantAs": "trained" },
+                { "id": "far", "type": "pick", "count": 1, "from": { "types": ["skill"] }, "level": 2 }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 2,
+      "values": {},
+      "entries": [{ "id": "vale:class:warden" }],
+      "choices": {
+        "level-up#class": { "entries": ["vale:class:seer"] },
+        "vale:class:seer#rite": { "options": ["song"] },
+        "vale:class:seer#skill": { "entries": ["vale:skill:lost"] },
+        "vale:class:seer#one-skill": { "entries": ["vale:skill:reed"] }
+      }
+    },
+    "expected": [
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "owned", "root": "vale:class:warden" }],
+        "choices": [
+          "vale:class:warden#kit",
+          "vale:class:warden#skill",
+          "vale:class:warden#rite",
+          "vale:class:warden#gear",
+          "vale:class:warden#focus",
+          "vale:class:warden#style",
+          "vale:class:warden#tool",
+          "vale:class:warden#charm"
+        ]
+      },
+      {
+        "id": "vale:class:seer",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "level-up#class", "root": "level-up#class" }],
+        "choices": [
+          "vale:class:seer#rite",
+          "vale:class:seer#one-skill",
+          "vale:class:seer#style",
+          "vale:class:seer#charm"
+        ]
+      },
+      {
+        "id": "vale:skill:warden-lore",
+        "known": false,
+        "level": 1,
+        "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden", "role": "trained" }],
+        "choices": []
+      },
+      {
+        "id": "vale:item:warden-token",
+        "known": false,
+        "level": 1,
+        "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden", "role": "carried" }],
+        "choices": []
+      },
+      {
+        "id": "vale:skill:warden-craft",
+        "known": false,
+        "level": 1,
+        "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden", "role": "trained" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:warden-gift",
+        "known": false,
+        "level": 1,
+        "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:item:seer-token",
+        "known": false,
+        "level": 1,
+        "sources": [{ "from": "vale:class:seer", "root": "level-up#class", "role": "carried" }],
+        "choices": []
+      },
+      {
+        "id": "vale:skill:seer-basics",
+        "known": false,
+        "level": 1,
+        "sources": [{ "from": "vale:class:seer", "root": "level-up#class", "role": "trained" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:seer-gift",
+        "known": false,
+        "level": 1,
+        "sources": [{ "from": "vale:class:seer", "root": "level-up#class" }],
+        "choices": []
+      },
+      {
+        "id": "vale:skill:seer-song",
+        "known": false,
+        "level": 1,
+        "sources": [{ "from": "vale:class:seer", "root": "level-up#class", "role": "trained" }],
+        "choices": []
+      },
+      {
+        "id": "vale:skill:reed",
+        "known": false,
+        "level": 1,
+        "sources": [{ "from": "vale:class:seer#one-skill", "root": "level-up#class", "role": "trained" }],
+        "choices": []
+      }
+    ],
+    "openChoices": [
+      "vale:class:warden#kit",
+      "vale:class:warden#skill",
+      "vale:class:warden#rite",
+      "vale:class:warden#gear",
+      "vale:class:warden#focus",
+      "vale:class:warden#style",
+      "vale:class:warden#tool",
+      "vale:class:warden#charm",
+      "vale:class:seer#rite",
+      "vale:class:seer#one-skill",
+      "vale:class:seer#style",
+      "vale:class:seer#charm"
+    ]
+  },
+  {
+    "name": "a later entry without the named data gets nothing instead",
+    "workflows": [
+      {
+        "id": "level-up",
+        "kind": "advance",
+        "entryLevels": {
+          "choice": "class",
+          "entries": { "types": ["class"] },
+          "later": { "withoutChoices": ["kit"], "data": "start.later" }
+        }
+      }
+    ],
+    "entries": [
+      { "id": "vale:class:warden", "type": "class", "name": { "en": "Warden" } },
+      {
+        "id": "vale:class:seer",
+        "type": "class",
+        "name": { "en": "Seer" },
+        "choices": [{ "id": "kit", "type": "pick", "count": 1, "from": { "types": ["item"] } }],
+        "data": { "start": { "later": "none" } }
+      }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 2,
+      "values": {},
+      "entries": [{ "id": "vale:class:warden" }],
+      "choices": { "level-up#class": { "entries": ["vale:class:seer"] } }
+    },
+    "expected": [
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "owned", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:class:seer",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "level-up#class", "root": "level-up#class" }],
+        "choices": []
+      }
+    ],
+    "openChoices": []
+  },
+  {
+    "name": "an entry of two rising entries takes the higher level, also when that one comes later",
+    "workflows": [
+      { "id": "level-up", "kind": "advance", "entryLevels": { "choice": "class", "entries": { "types": ["class"] } } }
+    ],
+    "entries": [
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": { "en": "Warden" },
+        "grants": [{ "type": "entry", "entry": "vale:feat:gift" }]
+      },
+      {
+        "id": "vale:class:seer",
+        "type": "class",
+        "name": { "en": "Seer" },
+        "grants": [{ "type": "entry", "entry": "vale:feat:deep" }]
+      },
+      {
+        "id": "vale:feat:deep",
+        "type": "feat",
+        "name": { "en": "Deep" },
+        "grants": [{ "type": "entry", "entry": "vale:feat:gift" }]
+      },
+      {
+        "id": "vale:feat:gift",
+        "type": "feat",
+        "name": { "en": "Gift" },
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 1, "grants": [{ "type": "entry", "entry": "vale:feat:root" }] },
+            { "at": 3, "grants": [{ "type": "entry", "entry": "vale:feat:crown" }] }
+          ]
+        }
+      },
+      {
+        "id": "vale:feat:root",
+        "type": "feat",
+        "name": { "en": "Root" },
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 1, "grants": [{ "type": "entry", "entry": "vale:feat:leaf" }] },
+            { "at": 3, "grants": [{ "type": "entry", "entry": "vale:feat:bloom" }] }
+          ]
+        }
+      },
+      { "id": "vale:feat:leaf", "type": "feat", "name": { "en": "Leaf" } },
+      { "id": "vale:feat:bloom", "type": "feat", "name": { "en": "Bloom" } },
+      { "id": "vale:feat:crown", "type": "feat", "name": { "en": "Crown" } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 4,
+      "values": {},
+      "entries": [{ "id": "vale:class:warden" }, { "id": "vale:class:seer" }],
+      "choices": {
+        "level-up@1#class": { "entries": ["vale:class:seer"] },
+        "level-up@2#class": { "entries": ["vale:class:seer"] },
+        "level-up#class": { "entries": ["vale:class:seer"] }
+      }
+    },
+    "expected": [
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "owned", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:class:seer",
+        "known": true,
+        "level": 3,
+        "sources": [
+          { "from": "owned", "root": "vale:class:seer" },
+          { "from": "level-up@1#class", "root": "level-up@1#class" },
+          { "from": "level-up@2#class", "root": "level-up@2#class" },
+          { "from": "level-up#class", "root": "level-up#class" }
+        ],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:gift",
+        "known": true,
+        "level": 3,
+        "sources": [
+          { "from": "vale:class:warden", "root": "vale:class:warden" },
+          { "from": "vale:feat:deep", "root": "vale:class:seer" }
+        ],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:deep",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "vale:class:seer", "root": "vale:class:seer" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:root",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "vale:feat:gift", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:crown",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "vale:feat:gift", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:leaf",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "vale:feat:root", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:bloom",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "vale:feat:root", "root": "vale:class:warden" }],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "an entry of a rising entry and of the background has the full level",
+    "workflows": [
+      { "id": "level-up", "kind": "advance", "entryLevels": { "choice": "class", "entries": { "types": ["class"] } } }
+    ],
+    "entries": [
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": { "en": "Warden" },
+        "grants": [{ "type": "entry", "entry": "vale:feat:gift" }]
+      },
+      { "id": "vale:class:seer", "type": "class", "name": { "en": "Seer" } },
+      {
+        "id": "vale:background:toll",
+        "type": "background",
+        "name": { "en": "Toll" },
+        "grants": [{ "type": "entry", "entry": "vale:feat:gift" }]
+      },
+      {
+        "id": "vale:feat:gift",
+        "type": "feat",
+        "name": { "en": "Gift" },
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 1, "grants": [{ "type": "entry", "entry": "vale:feat:root" }] },
+            { "at": 3, "grants": [{ "type": "entry", "entry": "vale:feat:crown" }] }
+          ]
+        }
+      },
+      {
+        "id": "vale:feat:root",
+        "type": "feat",
+        "name": { "en": "Root" },
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 1, "grants": [{ "type": "entry", "entry": "vale:feat:leaf" }] },
+            { "at": 3, "grants": [{ "type": "entry", "entry": "vale:feat:bloom" }] }
+          ]
+        }
+      },
+      { "id": "vale:feat:leaf", "type": "feat", "name": { "en": "Leaf" } },
+      { "id": "vale:feat:bloom", "type": "feat", "name": { "en": "Bloom" } },
+      { "id": "vale:feat:crown", "type": "feat", "name": { "en": "Crown" } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 3,
+      "values": {},
+      "entries": [{ "id": "vale:class:warden" }, { "id": "vale:background:toll" }, { "id": "vale:class:seer" }],
+      "choices": {
+        "level-up@1#class": { "entries": ["vale:class:seer"] },
+        "level-up#class": { "entries": ["vale:class:seer"] }
+      }
+    },
+    "expected": [
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "owned", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:background:toll",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "owned", "root": "vale:background:toll" }],
+        "choices": []
+      },
+      {
+        "id": "vale:class:seer",
+        "known": true,
+        "level": 2,
+        "sources": [
+          { "from": "owned", "root": "vale:class:seer" },
+          { "from": "level-up@1#class", "root": "level-up@1#class" },
+          { "from": "level-up#class", "root": "level-up#class" }
+        ],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:gift",
+        "known": true,
+        "level": 3,
+        "sources": [
+          { "from": "vale:class:warden", "root": "vale:class:warden" },
+          { "from": "vale:background:toll", "root": "vale:background:toll" }
+        ],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:root",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "vale:feat:gift", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:crown",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "vale:feat:gift", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:leaf",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "vale:feat:root", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:bloom",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "vale:feat:root", "root": "vale:class:warden" }],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "a rising entry has its own level however it is reached",
+    "workflows": [
+      { "id": "level-up", "kind": "advance", "entryLevels": { "choice": "class", "entries": { "types": ["class"] } } }
+    ],
+    "entries": [
+      {
+        "id": "vale:folk:hill",
+        "type": "folk",
+        "name": { "en": "Hill" },
+        "grants": [{ "type": "entry", "entry": "vale:class:seer" }]
+      },
+      { "id": "vale:class:warden", "type": "class", "name": { "en": "Warden" } },
+      {
+        "id": "vale:class:seer",
+        "type": "class",
+        "name": { "en": "Seer" },
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 1, "grants": [{ "type": "entry", "entry": "vale:feat:sight" }] },
+            { "at": 2, "grants": [{ "type": "entry", "entry": "vale:feat:trance" }] }
+          ]
+        }
+      },
+      { "id": "vale:feat:sight", "type": "feat", "name": { "en": "Sight" } },
+      { "id": "vale:feat:trance", "type": "feat", "name": { "en": "Trance" } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 3,
+      "values": {},
+      "entries": [{ "id": "vale:folk:hill" }, { "id": "vale:class:warden" }],
+      "choices": { "level-up#class": { "entries": ["vale:class:seer"] } }
+    },
+    "expected": [
+      {
+        "id": "vale:folk:hill",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "owned", "root": "vale:folk:hill" }],
+        "choices": []
+      },
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "level": 2,
+        "sources": [{ "from": "owned", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:class:seer",
+        "known": true,
+        "level": 1,
+        "sources": [
+          { "from": "level-up#class", "root": "level-up#class" },
+          { "from": "vale:folk:hill", "root": "vale:folk:hill" }
+        ],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:sight",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "vale:class:seer", "root": "level-up#class" }],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "the first entry is the one a choice of the creation picked, not the one a level-up appended",
+    "workflows": [
+      {
+        "id": "level-up",
+        "kind": "advance",
+        "entryLevels": {
+          "choice": "class",
+          "entries": { "types": ["class"] },
+          "later": { "withoutRoles": ["trained"] }
+        }
+      }
+    ],
+    "entries": [
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": { "en": "Warden" },
+        "grants": [{ "type": "entry", "entry": "vale:skill:warden-lore", "as": "trained" }]
+      },
+      {
+        "id": "vale:class:seer",
+        "type": "class",
+        "name": { "en": "Seer" },
+        "grants": [{ "type": "entry", "entry": "vale:skill:seer-lore", "as": "trained" }]
+      }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 3,
+      "values": {},
+      "entries": [{ "id": "vale:class:warden" }],
+      "choices": {
+        "create#calling": { "entries": ["vale:class:seer"] },
+        "level-up@1#class": { "entries": ["vale:class:warden"] },
+        "level-up#class": { "entries": ["vale:class:warden"] }
+      }
+    },
+    "expected": [
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "level": 2,
+        "sources": [
+          { "from": "owned", "root": "vale:class:warden" },
+          { "from": "level-up@1#class", "root": "level-up@1#class" },
+          { "from": "level-up#class", "root": "level-up#class" }
+        ],
+        "choices": []
+      },
+      {
+        "id": "vale:class:seer",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "create#calling", "root": "create#calling" }],
+        "choices": []
+      },
+      {
+        "id": "vale:skill:seer-lore",
+        "known": false,
+        "level": 1,
+        "sources": [{ "from": "vale:class:seer", "root": "create#calling", "role": "trained" }],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "an owned entry without a pick is the first one, also beside a choice of the creation",
+    "workflows": [
+      {
+        "id": "level-up",
+        "kind": "advance",
+        "entryLevels": {
+          "choice": "class",
+          "entries": { "types": ["class"] },
+          "later": { "withoutRoles": ["trained"] }
+        }
+      }
+    ],
+    "entries": [
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": { "en": "Warden" },
+        "grants": [{ "type": "entry", "entry": "vale:skill:warden-lore", "as": "trained" }]
+      },
+      {
+        "id": "vale:class:seer",
+        "type": "class",
+        "name": { "en": "Seer" },
+        "grants": [{ "type": "entry", "entry": "vale:skill:seer-lore", "as": "trained" }]
+      }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 2,
+      "values": {},
+      "entries": [{ "id": "vale:class:warden" }],
+      "choices": {
+        "create#dream": { "entries": ["vale:class:seer"] },
+        "level-up#class": { "entries": ["vale:class:seer"] }
+      }
+    },
+    "expected": [
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "owned", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:class:seer",
+        "known": true,
+        "level": 1,
+        "sources": [
+          { "from": "create#dream", "root": "create#dream" },
+          { "from": "level-up#class", "root": "level-up#class" }
+        ],
+        "choices": []
+      },
+      {
+        "id": "vale:skill:warden-lore",
+        "known": false,
+        "level": 1,
+        "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden", "role": "trained" }],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "an addition is the first one when nothing else is",
+    "workflows": [
+      {
+        "id": "level-up",
+        "kind": "advance",
+        "entryLevels": {
+          "choice": "class",
+          "entries": { "types": ["class"] },
+          "later": { "withoutRoles": ["trained"] }
+        }
+      }
+    ],
+    "entries": [
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": { "en": "Warden" },
+        "grants": [{ "type": "entry", "entry": "vale:skill:warden-lore", "as": "trained" }]
+      },
+      {
+        "id": "vale:class:seer",
+        "type": "class",
+        "name": { "en": "Seer" },
+        "grants": [{ "type": "entry", "entry": "vale:skill:seer-lore", "as": "trained" }]
+      }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 2,
+      "values": {},
+      "entries": [],
+      "choices": { "level-up#class": { "entries": ["vale:class:seer"] } },
+      "additions": [{ "id": "vale:class:warden" }]
+    },
+    "expected": [
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "added", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:class:seer",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "level-up#class", "root": "level-up#class" }],
+        "choices": []
+      },
+      {
+        "id": "vale:skill:warden-lore",
+        "known": false,
+        "level": 1,
+        "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden", "role": "trained" }],
+        "choices": []
+      }
+    ],
+    "openChoices": []
+  },
+  {
+    "name": "picks count for an entry that was renamed",
+    "workflows": [
+      { "id": "level-up", "kind": "advance", "entryLevels": { "choice": "class", "entries": { "types": ["class"] } } }
+    ],
+    "entries": [
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": { "en": "Warden" },
+        "replaces": ["vale:class:guard"],
+        "choices": [{ "id": "path", "type": "pick", "count": 1, "from": { "types": ["path"] }, "level": 3 }],
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 3, "grants": [{ "type": "entry", "entry": "vale:feat:charge" }] },
+            { "at": 4, "grants": [{ "type": "entry", "entry": "vale:feat:late" }] }
+          ]
+        }
+      },
+      { "id": "vale:class:seer", "type": "class", "name": { "en": "Seer" } },
+      { "id": "vale:feat:charge", "type": "feat", "name": { "en": "Charge" } },
+      { "id": "vale:feat:late", "type": "feat", "name": { "en": "Late" } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 4,
+      "values": {},
+      "entries": [{ "id": "vale:class:guard" }, { "id": "vale:class:seer" }],
+      "choices": {
+        "level-up@1#class": { "entries": ["vale:class:guard"] },
+        "level-up@2#class": { "entries": ["vale:class:seer"] },
+        "level-up#class": { "entries": ["vale:class:warden"] }
+      }
+    },
+    "expected": [
+      {
+        "id": "vale:class:guard",
+        "known": true,
+        "level": 3,
+        "sources": [
+          { "from": "owned", "root": "vale:class:guard" },
+          { "from": "level-up@1#class", "root": "level-up@1#class" }
+        ],
+        "choices": ["vale:class:warden#path"]
+      },
+      {
+        "id": "vale:class:seer",
+        "known": true,
+        "level": 1,
+        "sources": [
+          { "from": "owned", "root": "vale:class:seer" },
+          { "from": "level-up@2#class", "root": "level-up@2#class" }
+        ],
+        "choices": []
+      },
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "level": 3,
+        "sources": [{ "from": "level-up#class", "root": "level-up#class" }],
+        "choices": ["vale:class:warden#path"]
+      },
+      {
+        "id": "vale:feat:charge",
+        "known": true,
+        "level": 3,
+        "sources": [
+          { "from": "vale:class:guard", "root": "vale:class:guard" },
+          { "from": "vale:class:warden", "root": "level-up#class" }
+        ],
+        "choices": []
+      }
+    ],
+    "openChoices": ["vale:class:warden#path"]
   }
 ]

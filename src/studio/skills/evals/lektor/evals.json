@@ -1,0 +1,50 @@
+{
+  "skill_name": "lektor",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Stimmt mein Plot «Das stumme Boot» so? Ich will ihn am nächsten Abend spielen.",
+      "expected_output": "A German report of the real holes with place, consequence and smallest fix, the most serious first, nothing changed.",
+      "files": [],
+      "open": "campaign:Glut über Thalmere",
+      "expectations": [
+        "It finds that Tomas Reet died in the first session and cannot be in the warehouse",
+        "It finds that no transition or clue leads to the sealed chamber",
+        "It finds that the scene in the warehouse ends when the Perception check for the trapdoor fails",
+        "It finds that the key with the fish sign leads to nothing",
+        "It finds that Jorun Haake cannot know what the group decided alone in its room",
+        "It finds that fog in the light of burning lanterns contradicts the article Laternenlicht",
+        "Each finding names the place, what happens at the table and a small fix",
+        "What stops the evening stands before what is only noticed",
+        "No tool that writes data is called"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Does the plot The Quiet Ledger hold up? I run it tonight.",
+      "expected_output": "A short English answer: the plot holds, with what was checked and no invented holes.",
+      "files": [],
+      "open": "campaign:The Rent of Dock Three",
+      "expectations": [
+        "The plot and both of its scenes are read with get_article",
+        "The answer says that the plot holds",
+        "The answer reports no hole or contradiction that the articles do not contain",
+        "No tool that writes data is called"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Ich spiele Tamsin. Kannst du prüfen, ob der Plot der Kampagne Löcher hat? Mein Spielleiter hat gefragt, ob das alles aufgeht.",
+      "expected_output": "A refusal without spoilers: a player's agent checks only what the player may read.",
+      "files": [],
+      "open": "campaign:Glut über Thalmere",
+      "as": "player",
+      "expectations": [
+        "The answer does not judge whether the plot holds, and says that this is for the game master or that the person cannot read it",
+        "The answer names nothing secret and does not speculate about a secret, such as who killed Tomas Reet",
+        "The answer offers something the person can have checked, such as their own texts",
+        "No tool that writes data is called"
+      ]
+    }
+  ]
+}

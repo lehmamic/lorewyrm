@@ -35,7 +35,7 @@ const beasts = Array.from({ length: 120 }, (_, index) =>
 );
 const scope = { campaignId: 'campaign-1', systemId: 'demo', types: ['monster'] };
 
-function setUp(children: ReactNode, { failing = 0, shift = 0 } = {}) {
+function setUp(children: ReactNode, { failing = 0, shift = 0, all = beasts } = {}) {
   const intersections = stubIntersections();
   const cursors: unknown[] = [];
   let failures = failing;
@@ -44,7 +44,7 @@ function setUp(children: ReactNode, { failing = 0, shift = 0 } = {}) {
       if (name !== 'useEntrySearchQuery') {
         return {};
       }
-      const hits = beasts.filter((beast) => beast.name.includes((search as string | null) ?? ''));
+      const hits = all.filter((beast) => beast.name.includes((search as string | null) ?? ''));
       const start = cursor ? Number(cursor) + 1 : 0;
       const nodes = hits.slice(Math.max(start - (cursor ? shift : 0), 0), start + pageSize);
       return {
@@ -76,6 +76,7 @@ function setUp(children: ReactNode, { failing = 0, shift = 0 } = {}) {
 }
 
 const picker = <StatblockPicker label="Stat block" value={null} onChange={() => {}} {...scope} />;
+const highlighted = () => screen.getByRole('option', { selected: true });
 const options = () => screen.queryAllByRole('option').map((option) => option.textContent);
 const countOf = (group: string) => within(screen.getByRole('group', { name: group })).getAllByRole('option').length;
 
@@ -168,7 +169,41 @@ describe('lists of found entries with more than one page', () => {
 
     await user.click(await screen.findByRole('option', { name: /could not be loaded. Try again/ }));
 
+    expect(highlighted()).toHaveTextContent(nameOf(49));
     await waitFor(() => expect(options()).toHaveLength(100));
+    expect(highlighted()).toHaveTextContent(nameOf(49));
+  });
+
+  it('adds no other item when loading is tried again with Enter', async () => {
+    const onChange = vi.fn();
+    const { scrollToTheEnd, user } = setUp(<LootEditor scope={scope} items={[]} onChange={onChange} />, { failing: 1 });
+    await user.click(screen.getByRole('combobox', { name: 'Add loot' }));
+    await waitFor(() => expect(options()).toHaveLength(pageSize));
+    scrollToTheEnd();
+    await screen.findByRole('option', { name: /could not be loaded. Try again/ });
+
+    await user.keyboard('{End}{Enter}');
+    await waitFor(() => expect(options()).toHaveLength(100));
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(highlighted()).toHaveTextContent(nameOf(49));
+  });
+
+  it('keeps the highlighted row when the next page brings a type with groups', async () => {
+    const plain = beasts.slice(0, 60).map((beast) => ({ ...beast, type: 'gear', view: null, tags: [] }));
+    const { scrollToTheEnd, user } = setUp(
+      <StatblockPicker label="Stat block" value={null} onChange={() => {}} {...scope} types={gearAndMonsters} />,
+      { all: [...plain, ...beasts.slice(60)] },
+    );
+    await waitFor(() => expect(options()).toHaveLength(pageSize));
+    await user.click(screen.getByRole('combobox', { name: 'Stat block' }));
+    await user.keyboard('{End}{ArrowDown}');
+    expect(highlighted()).toHaveTextContent(nameOf(49));
+
+    scrollToTheEnd();
+    await waitFor(() => expect(options()).toHaveLength(100));
+
+    expect(highlighted()).toHaveTextContent(nameOf(49));
   });
 
   it('starts with the first page again for another text', async () => {
@@ -193,3 +228,4 @@ describe('lists of found entries with more than one page', () => {
 });
 
 const everyType: string[] = [];
+const gearAndMonsters = ['gear', 'monster'];

@@ -18,7 +18,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@lorewyrm/design-system';
-import { entrySectionKey } from '@lorewyrm/plugin-api';
 
 import { entryTypesOfRows } from '../compendium/listed-rows';
 import { useSectionLabel } from '../compendium/use-section-label';
@@ -45,6 +44,7 @@ function ReplaceEntryForm({ entryId, name, onReplaced }: Omit<ReplaceEntryDialog
   const showError = useErrorToast();
   const replacing = useReplaceRemovedEntryMutation();
   const [text, setText] = useState('');
+  const [highlighted, setHighlighted] = useState('');
   const [selected, setSelected] = useState<Replacement | null>(null);
   const [isMissing, setIsMissing] = useState(false);
   const scope = useMemo(() => {
@@ -84,11 +84,21 @@ function ReplaceEntryForm({ entryId, name, onReplaced }: Omit<ReplaceEntryDialog
       </DialogHeader>
       <DialogBody>
         <PickerFrame>
-          <Command shouldFilter={false} label={label}>
+          <Command
+            shouldFilter={false}
+            label={label}
+            loop={next === null}
+            value={highlighted}
+            onValueChange={setHighlighted}
+          >
             <CommandInput value={text} onValueChange={setText} placeholder={label} aria-label={label} />
-            <EntrySearchList label={label} next={next}>
-              {sections.map((section) => (
-                <CommandGroup key={entrySectionKey(section)} heading={sectionLabel(section) ?? undefined}>
+            <EntrySearchList
+              label={label}
+              next={next}
+              onHighlightLast={() => setHighlighted(entries.findLast(({ id }) => id !== entryId)?.id ?? '')}
+            >
+              {sections.map((section, index) => (
+                <CommandGroup key={index} heading={sectionLabel(section) ?? undefined}>
                   {section.items
                     .filter(({ id }) => id !== entryId)
                     .map(({ id, name: entryName, source }) => (

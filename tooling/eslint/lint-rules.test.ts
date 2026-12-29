@@ -81,6 +81,12 @@ describe('the lint rules of this repository', () => {
       'graphql`query appRootQuery { compendiumEntries(first: 50) { nodes { id } } }`;',
       'totalCount to say that there is more',
     ],
+    [
+      'a page of a list that loads more but not to its end',
+      component,
+      'graphql`query appRootQuery { compendiumEntries(first: 50) { pageInfo { endCursor } nodes { id } } }`;',
+      'totalCount to say that there is more',
+    ],
     ['JSDoc', component, '/** Adds. */\nexport const a = 1;', 'No JSDoc'],
     ['a long comment', component, '// First line\n// second line\nexport const a = 1;', 'one short line'],
   ])('reject %s', async (_, file, code, message) => {

@@ -68,8 +68,9 @@ export const NextPageState = {
   Ready: 'ready' as const,
   Loading: 'loading' as const,
   Failed: 'failed' as const,
+  Retrying: 'retrying' as const,
 };
-export type NextPageState = 'ready' | 'loading' | 'failed';
+export type NextPageState = 'ready' | 'loading' | 'failed' | 'retrying';
 
 export type NextPage = { cursor: string; state: NextPageState; load: () => void };
 
@@ -173,7 +174,7 @@ export function useEntrySearch({ campaignId, systemId, types }: AnyEntrySearchSc
   const environment = useRelayEnvironment();
   const { locale } = useLocale();
   const [search, setSearch] = useState(nothingLoaded);
-  const loadingCursor = useRef<string | null>(null);
+  const loadingPage = useRef<Pick<LoadedSearch, 'variables' | 'cursor'> | null>(null);
 
   useEffect(() => {
     if (types === null) {
@@ -194,7 +195,6 @@ export function useEntrySearch({ campaignId, systemId, types }: AnyEntrySearchSc
       loadPage(environment, variables, null).then(
         (page) => {
           if (active) {
-            loadingCursor.current = null;
             setSearch({ ...nothingLoaded, ...page, variables, isLoading: false });
           }
         },
@@ -216,8 +216,10 @@ export function useEntrySearch({ campaignId, systemId, types }: AnyEntrySearchSc
 
   const { entries, total, cursor, variables, isLoading, hasFailed, nextState } = search;
 
+  const isLoadingPage = () => loadingPage.current?.variables === variables && loadingPage.current.cursor === cursor;
+
   const loadNext = () => {
-    if (!variables || cursor === null || loadingCursor.current === cursor) {
+    if (!variables || cursor === null || isLoadingPage()) {
       return;
     }
 
@@ -226,12 +228,18 @@ export function useEntrySearch({ campaignId, systemId, types }: AnyEntrySearchSc
         current.variables === variables && current.cursor === cursor ? change(current) : current,
       );
 
-    loadingCursor.current = cursor;
-    update((current) => ({ ...current, nextState: NextPageState.Loading }));
+    const page = { variables, cursor };
+    loadingPage.current = page;
+    update((current) => ({
+      ...current,
+      nextState: current.nextState === NextPageState.Failed ? NextPageState.Retrying : NextPageState.Loading,
+    }));
     loadPage(environment, variables, cursor).then(
-      (page) => update((current) => withPage(current, page)),
+      (loaded) => update((current) => withPage(current, loaded)),
       () => {
-        loadingCursor.current = null;
+        if (loadingPage.current === page) {
+          loadingPage.current = null;
+        }
         update((current) => ({ ...current, nextState: NextPageState.Failed }));
       },
     );

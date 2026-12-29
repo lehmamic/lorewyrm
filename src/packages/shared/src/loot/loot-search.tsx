@@ -3,7 +3,6 @@ import { BookMarked, PenLine } from 'lucide-react';
 import { type Ref, useMemo, useRef, useState } from 'react';
 
 import { Command, CommandGroup, CommandInput, CommandItem } from '@lorewyrm/design-system';
-import { entrySectionKey } from '@lorewyrm/plugin-api';
 
 import { EntryRarityName } from '../compendium/entry-rarity';
 import { entryTypesOfRows } from '../compendium/listed-rows';
@@ -122,6 +121,7 @@ export function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
       <Command
         shouldFilter={false}
         label={label}
+        loop={next === null}
         value={highlighted}
         onValueChange={highlight}
         onFocus={() => setWasFocused(true)}
@@ -136,7 +136,11 @@ export function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
           placeholder={t`Search an item or write something like 2d6 gold`}
           aria-label={label}
         />
-        <EntrySearchList label={label} next={isOpen && !isChoosing ? next : null}>
+        <EntrySearchList
+          label={label}
+          next={isOpen && !isChoosing ? next : null}
+          onHighlightLast={() => setHighlighted(entries.at(-1)?.id ?? nothingHighlighted[0])}
+        >
           {entered !== '' && isChoosing && (
             <CommandGroup heading={t`Which item is «${entered}»?`}>
               <LootCandidateRows match={match} labels={labels} onPick={addEntry} />
@@ -154,13 +158,10 @@ export function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
                   )}
                 </CommandGroup>
               )}
-              {sections.map((section) => {
+              {sections.map((section, index) => {
                 const label = sectionLabel(section);
                 return (
-                  <CommandGroup
-                    key={entrySectionKey(section)}
-                    heading={label === null ? compendium : `${compendium} \u00b7 ${label}`}
-                  >
+                  <CommandGroup key={index} heading={label === null ? compendium : `${compendium} \u00b7 ${label}`}>
                     {section.items.map(({ id, name, source, rarity }) => (
                       <CommandItem
                         key={id}

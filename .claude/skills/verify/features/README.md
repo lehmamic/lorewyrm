@@ -94,6 +94,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 55 | [Link loot that is typed as text](link-loot.md) | amounts, German names, free text, unlink, encounter and NPC | alone, on a fresh launch |
 | 56 | [Keep secrets on a character](keep-secrets.md) | write, private, share, bell, take back, delete and undo, filter, command, phone, German, leaving | after 1 to 53, or alone |
 | 57 | [Read what a book does not have from the free rules](complete-from-the-srd.md) | text, picture, notice with license, omitted parts, search, MCP, dark, phone, German, without the book | after 1 to 56, or alone |
+| 58 | [Roll on random tables](roll-tables.md) | entry, nested rolls, chosen row, locked entry, hand over, encounter, session, NPC, book | alone, on a fresh launch |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.

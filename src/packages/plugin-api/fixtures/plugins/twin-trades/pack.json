@@ -1,0 +1,618 @@
+{
+  "entries": [
+    {
+      "id": "twin-trades:folk:hillfolk",
+      "type": "folk",
+      "name": { "en": "Hillfolk", "de": "Hügelvolk" },
+      "description": {
+        "en": "Broad shoulders and long memories.",
+        "de": "Breite Schultern und ein langes Gedächtnis."
+      },
+      "data": { "vigor": 6, "grit": 2 },
+      "progression": {
+        "track": "level",
+        "steps": [
+          { "at": 1, "grants": [{ "type": "entry", "entry": "twin-trades:feature:sure-footing" }] },
+          { "at": 4, "grants": [{ "type": "entry", "entry": "twin-trades:feature:old-stone" }] }
+        ]
+      }
+    },
+    {
+      "id": "twin-trades:folk:lakefolk",
+      "type": "folk",
+      "name": { "en": "Lakefolk", "de": "Seevolk" },
+      "description": {
+        "en": "Light on their feet, at home on every shore.",
+        "de": "Leichtfüßig und an jedem Ufer zu Hause."
+      },
+      "data": { "vigor": 4, "grit": 1 },
+      "progression": {
+        "track": "level",
+        "steps": [
+          { "at": 1, "grants": [{ "type": "entry", "entry": "twin-trades:feature:held-breath" }] },
+          { "at": 4, "grants": [{ "type": "entry", "entry": "twin-trades:feature:still-water" }] }
+        ]
+      }
+    },
+    {
+      "id": "twin-trades:upbringing:caravan",
+      "type": "upbringing",
+      "name": { "en": "Caravan child", "de": "Karawanenkind" },
+      "grants": [{ "type": "entry", "entry": "twin-trades:knack:early-riser" }]
+    },
+    {
+      "id": "twin-trades:upbringing:mill",
+      "type": "upbringing",
+      "name": { "en": "Mill child", "de": "Mühlenkind" },
+      "grants": [{ "type": "entry", "entry": "twin-trades:knack:steady-hands" }]
+    },
+    {
+      "id": "twin-trades:knack:early-riser",
+      "type": "knack",
+      "name": { "en": "Early riser", "de": "Frühaufsteher" },
+      "progression": {
+        "track": "level",
+        "steps": [{ "at": 3, "grants": [{ "type": "entry", "entry": "twin-trades:feature:second-dawn" }] }]
+      }
+    },
+    {
+      "id": "twin-trades:knack:steady-hands",
+      "type": "knack",
+      "name": { "en": "Steady hands", "de": "Ruhige Hände" },
+      "progression": {
+        "track": "level",
+        "steps": [{ "at": 3, "grants": [{ "type": "entry", "entry": "twin-trades:feature:fine-work" }] }]
+      }
+    },
+    {
+      "id": "twin-trades:trade:smith",
+      "type": "trade",
+      "name": { "en": "Smith", "de": "Schmiedekunst" },
+      "description": { "en": "Shapes hot metal and stubborn people.", "de": "Formt heißes Metall und sture Leute." },
+      "data": {
+        "die": 8,
+        "secondTrade": {
+          "grants": [{ "type": "entry", "entry": "twin-trades:skill:hammering", "as": "proficiency" }],
+          "choices": [
+            {
+              "id": "lesson",
+              "type": "pick",
+              "label": { "en": "First lesson", "de": "Erste Lektion" },
+              "count": 1,
+              "description": {
+                "en": "What the people of this trade teach someone who already has another one.",
+                "de": "Was die Leute dieses Handwerks jemandem beibringen, der schon ein anderes hat."
+              },
+              "options": [
+                { "id": "bellows", "label": { "en": "Mind the bellows", "de": "Den Blasebalg hüten" } },
+                { "id": "embers", "label": { "en": "Read the embers", "de": "Die Glut lesen" } }
+              ]
+            }
+          ]
+        }
+      },
+      "progression": {
+        "track": "level",
+        "steps": [
+          {
+            "at": 1,
+            "grants": [
+              { "type": "entry", "entry": "twin-trades:skill:hammering", "as": "proficiency" },
+              { "type": "entry", "entry": "twin-trades:skill:appraising", "as": "proficiency" }
+            ],
+            "choices": [
+              {
+                "id": "kit",
+                "type": "pick",
+                "label": { "en": "Kit", "de": "Ausstattung" },
+                "count": 1,
+                "options": [
+                  {
+                    "id": "tongs-roll",
+                    "label": { "en": "Roll of tongs", "de": "Zangenrolle" },
+                    "grants": [{ "type": "entry", "entry": "twin-trades:gear:tongs-roll" }]
+                  },
+                  {
+                    "id": "travel-anvil",
+                    "label": { "en": "Travel anvil", "de": "Reiseamboss" },
+                    "grants": [{ "type": "entry", "entry": "twin-trades:gear:travel-anvil" }]
+                  }
+                ]
+              },
+              {
+                "id": "craft",
+                "type": "pick",
+                "label": { "en": "Craft", "de": "Fertigkeit" },
+                "count": 1,
+                "from": { "types": ["craft"], "tags": ["smith"] }
+              }
+            ]
+          },
+          { "at": 2, "grants": [{ "type": "entry", "entry": "twin-trades:feature:second-heat" }] },
+          {
+            "at": 3,
+            "choices": [
+              {
+                "id": "path",
+                "type": "pick",
+                "label": { "en": "Path", "de": "Pfad" },
+                "count": 1,
+                "from": { "types": ["path"], "tags": ["smith"] }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "twin-trades:trade:scout",
+      "type": "trade",
+      "name": { "en": "Scout", "de": "Spähdienst" },
+      "description": { "en": "Knows the way before there is one.", "de": "Kennt den Weg, bevor es einen gibt." },
+      "data": {
+        "die": 10,
+        "secondTrade": {
+          "grants": [{ "type": "entry", "entry": "twin-trades:skill:tracking", "as": "proficiency" }],
+          "choices": [
+            {
+              "id": "lesson",
+              "type": "pick",
+              "label": { "en": "First lesson", "de": "Erste Lektion" },
+              "count": 1,
+              "description": {
+                "en": "What the people of this trade teach someone who already has another one.",
+                "de": "Was die Leute dieses Handwerks jemandem beibringen, der schon ein anderes hat."
+              },
+              "options": [
+                { "id": "birds", "label": { "en": "Listen to the birds", "de": "Den Vögeln lauschen" } },
+                { "id": "stars", "label": { "en": "Follow the stars", "de": "Den Sternen folgen" } }
+              ]
+            }
+          ]
+        }
+      },
+      "progression": {
+        "track": "level",
+        "steps": [
+          {
+            "at": 1,
+            "grants": [
+              { "type": "entry", "entry": "twin-trades:skill:tracking", "as": "proficiency" },
+              { "type": "entry", "entry": "twin-trades:skill:climbing", "as": "proficiency" }
+            ],
+            "choices": [
+              {
+                "id": "kit",
+                "type": "pick",
+                "label": { "en": "Kit", "de": "Ausstattung" },
+                "count": 1,
+                "options": [
+                  {
+                    "id": "rope-coil",
+                    "label": { "en": "Coil of rope", "de": "Seilrolle" },
+                    "grants": [{ "type": "entry", "entry": "twin-trades:gear:rope-coil" }]
+                  },
+                  {
+                    "id": "weather-cloak",
+                    "label": { "en": "Weather cloak", "de": "Wettermantel" },
+                    "grants": [{ "type": "entry", "entry": "twin-trades:gear:weather-cloak" }]
+                  }
+                ]
+              },
+              {
+                "id": "craft",
+                "type": "pick",
+                "label": { "en": "Craft", "de": "Fertigkeit" },
+                "count": 1,
+                "from": { "types": ["craft"], "tags": ["scout"] }
+              }
+            ]
+          },
+          { "at": 2, "grants": [{ "type": "entry", "entry": "twin-trades:feature:long-look" }] },
+          {
+            "at": 3,
+            "choices": [
+              {
+                "id": "path",
+                "type": "pick",
+                "label": { "en": "Path", "de": "Pfad" },
+                "count": 1,
+                "from": { "types": ["path"], "tags": ["scout"] }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "twin-trades:path:bladewright",
+      "type": "path",
+      "name": { "en": "Bladewright", "de": "Klingenbau" },
+      "tags": ["smith"],
+      "progression": {
+        "track": "level",
+        "steps": [
+          { "at": 3, "grants": [{ "type": "entry", "entry": "twin-trades:feature:keen-edge" }] },
+          { "at": 4, "grants": [{ "type": "entry", "entry": "twin-trades:feature:true-temper" }] }
+        ]
+      }
+    },
+    {
+      "id": "twin-trades:path:bellfounder",
+      "type": "path",
+      "name": { "en": "Bellfounder", "de": "Glockenguss" },
+      "tags": ["smith"],
+      "progression": {
+        "track": "level",
+        "steps": [
+          { "at": 3, "grants": [{ "type": "entry", "entry": "twin-trades:feature:clear-tone" }] },
+          { "at": 4, "grants": [{ "type": "entry", "entry": "twin-trades:feature:deep-toll" }] }
+        ]
+      }
+    },
+    {
+      "id": "twin-trades:path:ridge-runner",
+      "type": "path",
+      "name": { "en": "Ridge runner", "de": "Gratläufer" },
+      "tags": ["scout"],
+      "progression": {
+        "track": "level",
+        "steps": [
+          { "at": 3, "grants": [{ "type": "entry", "entry": "twin-trades:feature:high-road" }] },
+          { "at": 4, "grants": [{ "type": "entry", "entry": "twin-trades:feature:cloud-step" }] }
+        ]
+      }
+    },
+    {
+      "id": "twin-trades:path:marsh-eye",
+      "type": "path",
+      "name": { "en": "Marsh eye", "de": "Moorauge" },
+      "tags": ["scout"],
+      "progression": {
+        "track": "level",
+        "steps": [
+          { "at": 3, "grants": [{ "type": "entry", "entry": "twin-trades:feature:dry-path" }] },
+          { "at": 4, "grants": [{ "type": "entry", "entry": "twin-trades:feature:fog-sense" }] }
+        ]
+      }
+    },
+    {
+      "id": "twin-trades:craft:hinges",
+      "type": "craft",
+      "name": { "en": "Hinges", "de": "Scharniere" },
+      "tags": ["smith"]
+    },
+    {
+      "id": "twin-trades:craft:kettles",
+      "type": "craft",
+      "name": { "en": "Kettles", "de": "Kessel" },
+      "tags": ["smith"]
+    },
+    {
+      "id": "twin-trades:craft:snares",
+      "type": "craft",
+      "name": { "en": "Snares", "de": "Schlingen" },
+      "tags": ["scout"]
+    },
+    {
+      "id": "twin-trades:craft:trail-signs",
+      "type": "craft",
+      "name": { "en": "Trail signs", "de": "Wegzeichen" },
+      "tags": ["scout"]
+    },
+    { "id": "twin-trades:skill:hammering", "type": "skill", "name": { "en": "Hammering", "de": "Hämmern" } },
+    { "id": "twin-trades:skill:appraising", "type": "skill", "name": { "en": "Appraising", "de": "Schätzen" } },
+    { "id": "twin-trades:skill:tracking", "type": "skill", "name": { "en": "Tracking", "de": "Fährtenlesen" } },
+    { "id": "twin-trades:skill:climbing", "type": "skill", "name": { "en": "Climbing", "de": "Klettern" } },
+    { "id": "twin-trades:gear:tongs-roll", "type": "gear", "name": { "en": "Roll of tongs", "de": "Zangenrolle" } },
+    { "id": "twin-trades:gear:travel-anvil", "type": "gear", "name": { "en": "Travel anvil", "de": "Reiseamboss" } },
+    { "id": "twin-trades:gear:rope-coil", "type": "gear", "name": { "en": "Coil of rope", "de": "Seilrolle" } },
+    { "id": "twin-trades:gear:weather-cloak", "type": "gear", "name": { "en": "Weather cloak", "de": "Wettermantel" } },
+    {
+      "id": "twin-trades:feature:sure-footing",
+      "type": "feature",
+      "name": { "en": "Sure footing", "de": "Sicherer Stand" },
+      "description": { "en": "You do not slip on loose ground.", "de": "Auf losem Grund rutschst du nicht aus." }
+    },
+    {
+      "id": "twin-trades:feature:old-stone",
+      "type": "feature",
+      "name": { "en": "Old stone", "de": "Alter Stein" },
+      "description": { "en": "You know which wall will hold.", "de": "Du weißt, welche Mauer hält." }
+    },
+    {
+      "id": "twin-trades:feature:held-breath",
+      "type": "feature",
+      "name": { "en": "Held breath", "de": "Langer Atem" },
+      "description": { "en": "You stay under water for ten minutes.", "de": "Du bleibst zehn Minuten unter Wasser." }
+    },
+    {
+      "id": "twin-trades:feature:still-water",
+      "type": "feature",
+      "name": { "en": "Still water", "de": "Stilles Wasser" },
+      "description": { "en": "You leave no ripple.", "de": "Du hinterlässt keine Welle." }
+    },
+    {
+      "id": "twin-trades:feature:second-dawn",
+      "type": "feature",
+      "name": { "en": "Second dawn", "de": "Zweiter Morgen" },
+      "description": { "en": "A short sleep is enough for you.", "de": "Dir reicht ein kurzer Schlaf." }
+    },
+    {
+      "id": "twin-trades:feature:fine-work",
+      "type": "feature",
+      "name": { "en": "Fine work", "de": "Feinarbeit" },
+      "description": { "en": "Your hands never shake.", "de": "Deine Hände zittern nie." }
+    },
+    {
+      "id": "twin-trades:feature:second-heat",
+      "type": "feature",
+      "name": { "en": "Second heat", "de": "Zweite Hitze" },
+      "description": {
+        "en": "A failed piece can go back into the fire once.",
+        "de": "Ein misslungenes Stück darf einmal zurück ins Feuer."
+      }
+    },
+    {
+      "id": "twin-trades:feature:long-look",
+      "type": "feature",
+      "name": { "en": "Long look", "de": "Weiter Blick" },
+      "description": {
+        "en": "You see who waits behind the next bend.",
+        "de": "Du siehst, wer hinter der nächsten Biegung wartet."
+      }
+    },
+    {
+      "id": "twin-trades:feature:keen-edge",
+      "type": "feature",
+      "name": { "en": "Keen edge", "de": "Scharfe Schneide" },
+      "description": { "en": "What you sharpen stays sharp.", "de": "Was du schärfst, bleibt scharf." }
+    },
+    {
+      "id": "twin-trades:feature:true-temper",
+      "type": "feature",
+      "name": { "en": "True temper", "de": "Rechte Härte" },
+      "description": { "en": "Your blades do not break.", "de": "Deine Klingen brechen nicht." }
+    },
+    {
+      "id": "twin-trades:feature:clear-tone",
+      "type": "feature",
+      "name": { "en": "Clear tone", "de": "Klarer Ton" },
+      "description": {
+        "en": "Your bells are heard across the valley.",
+        "de": "Deine Glocken hört man durchs ganze Tal."
+      }
+    },
+    {
+      "id": "twin-trades:feature:deep-toll",
+      "type": "feature",
+      "name": { "en": "Deep toll", "de": "Tiefer Schlag" },
+      "description": { "en": "One stroke silences a crowd.", "de": "Ein Schlag bringt eine Menge zum Schweigen." }
+    },
+    {
+      "id": "twin-trades:feature:high-road",
+      "type": "feature",
+      "name": { "en": "High road", "de": "Hoher Weg" },
+      "description": {
+        "en": "You run along a ridge as on a street.",
+        "de": "Du läufst über einen Grat wie über eine Straße."
+      }
+    },
+    {
+      "id": "twin-trades:feature:cloud-step",
+      "type": "feature",
+      "name": { "en": "Cloud step", "de": "Wolkenschritt" },
+      "description": { "en": "Snow carries you.", "de": "Schnee trägt dich." }
+    },
+    {
+      "id": "twin-trades:feature:dry-path",
+      "type": "feature",
+      "name": { "en": "Dry path", "de": "Trockener Pfad" },
+      "description": { "en": "You find firm ground in any marsh.", "de": "Du findest festen Grund in jedem Moor." }
+    },
+    {
+      "id": "twin-trades:feature:fog-sense",
+      "type": "feature",
+      "name": { "en": "Fog sense", "de": "Nebelsinn" },
+      "description": { "en": "Fog hides nothing from you.", "de": "Nebel verbirgt dir nichts." }
+    }
+  ],
+  "values": {
+    "level": { "label": { "en": "Level", "de": "Stufe" } },
+    "grit": { "label": { "en": "Grit", "de": "Zähigkeit" } },
+    "vigor": { "label": { "en": "Vigor", "de": "Lebenskraft" } },
+    "tradeLevels": { "label": { "en": "Trade levels", "de": "Handwerksstufen" } },
+    "tradeLevels.smith": { "label": { "en": "Smith", "de": "Schmiedekunst" } },
+    "tradeLevels.scout": { "label": { "en": "Scout", "de": "Spähdienst" } },
+    "tradeDice": { "label": { "en": "Trade dice", "de": "Handwerkswürfel" } },
+    "tradeDice.d8": { "label": { "en": "Trade dice (d8)", "de": "Handwerkswürfel (W8)" } },
+    "tradeDice.d10": { "label": { "en": "Trade dice (d10)", "de": "Handwerkswürfel (W10)" } },
+    "dieSides.d8": { "label": { "en": "Sides of the d8", "de": "Seiten des W8" } },
+    "dieSides.d10": { "label": { "en": "Sides of the d10", "de": "Seiten des W10" } }
+  },
+  "sheet": {
+    "header": { "identity": "who", "hitPoints": "health" },
+    "rests": [
+      {
+        "id": "pause",
+        "label": { "en": "Pause", "de": "Rast" },
+        "description": {
+          "en": "An hour in the shade. Spend trade dice of both trades to regain vigor.",
+          "de": "Eine Stunde im Schatten. Mit Würfeln beider Handwerke bekommst du Lebenskraft zurück."
+        },
+        "recharge": ["pause"],
+        "spends": [
+          { "resource": "tradeDice.d8", "restores": "vigor", "sides": "dieSides.d8", "bonus": "grit" },
+          { "resource": "tradeDice.d10", "restores": "vigor", "sides": "dieSides.d10", "bonus": "grit" }
+        ]
+      },
+      {
+        "id": "night",
+        "label": { "en": "Night's rest", "de": "Nachtruhe" },
+        "description": {
+          "en": "A whole night. Vigor and all trade dice come back.",
+          "de": "Eine ganze Nacht. Lebenskraft und alle Handwerkswürfel kommen zurück."
+        },
+        "recharge": ["pause", "night"]
+      }
+    ],
+    "sections": [
+      {
+        "id": "who",
+        "label": { "en": "Who you are", "de": "Wer du bist" },
+        "fields": [
+          { "id": "folk", "widget": "entries", "bind": "entries:folk", "label": { "en": "Folk", "de": "Volk" } },
+          { "id": "trades", "widget": "text", "bind": "texts.trades", "label": { "en": "Trades", "de": "Handwerke" } },
+          { "id": "level", "widget": "number", "bind": "values.level" }
+        ]
+      },
+      {
+        "id": "health",
+        "label": { "en": "Vigor", "de": "Lebenskraft" },
+        "fields": [
+          { "id": "vigor", "widget": "hit-points", "bind": "resources.vigor" },
+          { "id": "dice", "widget": "resource-list", "bind": "resources.tradeDice" }
+        ]
+      },
+      {
+        "id": "trades",
+        "label": { "en": "Trades", "de": "Handwerke" },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "levels",
+            "widget": "value-list",
+            "bind": "values.tradeLevels",
+            "label": { "en": "Trade levels", "de": "Handwerksstufen" },
+            "hideEmpty": true
+          },
+          { "id": "grit", "widget": "stat", "bind": "values.grit", "roll": "grit" },
+          {
+            "id": "path",
+            "widget": "entries",
+            "bind": "entries:path",
+            "label": { "en": "Paths", "de": "Pfade" },
+            "hideEmpty": true
+          },
+          {
+            "id": "skill",
+            "widget": "entries",
+            "bind": "entries:skill",
+            "label": { "en": "Proficient in", "de": "Geübt in" },
+            "hideEmpty": true,
+            "roles": ["proficiency"]
+          },
+          {
+            "id": "craft",
+            "widget": "entries",
+            "bind": "entries:craft",
+            "label": { "en": "Crafts", "de": "Fertigkeiten" },
+            "hideEmpty": true
+          },
+          {
+            "id": "gear",
+            "widget": "entries",
+            "bind": "entries:gear",
+            "label": { "en": "Kit", "de": "Ausstattung" },
+            "hideEmpty": true
+          }
+        ]
+      },
+      {
+        "id": "features",
+        "label": { "en": "Features", "de": "Merkmale" },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "feature",
+            "widget": "entries",
+            "bind": "entries:feature",
+            "label": { "en": "Features", "de": "Merkmale" },
+            "hideEmpty": true
+          },
+          {
+            "id": "knack",
+            "widget": "entries",
+            "bind": "entries:knack",
+            "label": { "en": "Knacks", "de": "Kniffe" },
+            "hideEmpty": true
+          }
+        ]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": { "en": "Learn a trade", "de": "Ein Handwerk lernen" },
+      "preview": ["trades", "features"],
+      "steps": [
+        {
+          "id": "folk",
+          "kind": "select-entry",
+          "label": { "en": "Folk", "de": "Volk" },
+          "entries": { "types": ["folk"] }
+        },
+        {
+          "id": "upbringing",
+          "kind": "select-entry",
+          "label": { "en": "Upbringing", "de": "Herkunft" },
+          "entries": { "types": ["upbringing"] }
+        },
+        {
+          "id": "trade",
+          "kind": "select-entry",
+          "label": { "en": "Trade", "de": "Handwerk" },
+          "entries": { "types": ["trade"] }
+        },
+        { "id": "choices", "kind": "choices", "label": { "en": "Choices", "de": "Wahlen" } },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": { "en": "Review", "de": "Übersicht" },
+          "values": ["level", "tradeLevels.smith", "tradeLevels.scout"]
+        }
+      ]
+    },
+    {
+      "id": "level-up",
+      "kind": "advance",
+      "label": { "en": "Level up", "de": "Stufenaufstieg" },
+      "preview": ["trades", "features"],
+      "when": { "not": { "value": "level", "min": 8 } },
+      "entryLevels": {
+        "choice": "trade",
+        "entries": { "types": ["trade"] },
+        "later": { "withoutRoles": ["proficiency"], "withoutChoices": ["kit"], "data": "secondTrade" }
+      },
+      "steps": [
+        {
+          "id": "trade",
+          "kind": "choices",
+          "label": { "en": "Trade", "de": "Handwerk" },
+          "choices": [
+            {
+              "id": "trade",
+              "type": "pick",
+              "label": { "en": "Trade that rises", "de": "Handwerk, das steigt" },
+              "count": 1,
+              "description": {
+                "en": "Go on with a trade you have or begin another one.",
+                "de": "Führe ein Handwerk fort oder beginne ein weiteres."
+              },
+              "from": { "types": ["trade"] }
+            }
+          ]
+        },
+        { "id": "growth", "kind": "choices", "label": { "en": "New choices", "de": "Neue Wahlen" }, "hideEmpty": true },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": { "en": "Review", "de": "Übersicht" },
+          "values": ["level", "tradeLevels.smith", "tradeLevels.scout"]
+        }
+      ]
+    }
+  ]
+}

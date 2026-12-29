@@ -32,6 +32,7 @@ describe('plugin contract on the script host', () => {
         'salt-ledger',
         'shadowrun-6',
         'tidewardens',
+        'twin-trades',
         'v2-demo',
       ]),
     );

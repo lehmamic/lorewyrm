@@ -20,6 +20,8 @@ public interface ICampaignRepository
     Task<IReadOnlyList<CampaignId>> ListIdsByRuleSystemAsync(
         RuleSystemId systemId, int? major, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<CampaignRuleSystem>> ListRuleSystemsWithDeletedAsync(CancellationToken cancellationToken);
+
     Task<long> CountByWorldAsync(WorldId worldId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Campaign>> ListByCoverImageAsync(ImageId imageId, CancellationToken cancellationToken);

@@ -58,7 +58,8 @@ public sealed partial class RulePluginInstaller(
             ? installation
             : installation with
             {
-                Conflict = $"The rule plugin {id} was installed with other content and replaced by {removed.ReplacedBy}. "
+                Conflict = $"The rule plugin {id} was installed with other content and "
+                    + (removed.ReplacedBy is { } newer ? $"replaced by {newer}. " : "deleted. ")
                     + "Publish a new version instead.",
             };
     }

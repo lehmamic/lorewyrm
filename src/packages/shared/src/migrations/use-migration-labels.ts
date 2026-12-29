@@ -17,6 +17,7 @@ export function useMigrationLabels() {
     CHARACTER_UPGRADE: t`Confirmed for a character`,
     OPENED: t`Character or stat block opened`,
     REPLACED_ENTRIES: t`Entry ids replaced`,
+    CHOSEN_REPLACEMENT: t`Replacement chosen in the clean up`,
   };
   const statuses: Record<string, string> = {
     PENDING: t`Queued`,

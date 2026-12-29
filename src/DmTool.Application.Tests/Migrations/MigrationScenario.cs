@@ -213,5 +213,9 @@ internal sealed class MigrationScenario
             Context.MigrationRunRepository,
             Context.MigrationRuns,
             Context.ReferencingDocuments,
+            Context.Compendium,
+            Context.EntryReplacements,
+            Context.EntryReplacementCatalog,
+            Context.WriteLock,
             Context.Clock);
 }

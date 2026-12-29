@@ -23,4 +23,6 @@ public interface IRulePluginRepository
         RuleSystemId systemId, CancellationToken cancellationToken);
 
     Task RemoveAsync(RemovedRulePlugin removed, CancellationToken cancellationToken);
+
+    Task RestoreAsync(RulePlugin plugin, CancellationToken cancellationToken);
 }

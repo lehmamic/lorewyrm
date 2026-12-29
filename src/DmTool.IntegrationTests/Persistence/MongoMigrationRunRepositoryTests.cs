@@ -149,6 +149,9 @@ public sealed class MongoMigrationRunRepositoryTests : IClassFixture<MongoFixtur
         Assert.Contains(
             await _repository.ListItemsAsync(run, Token),
             item => item is { Name: "Broken", Message: "Why", Outcome: MigrationOutcome.Failed });
+        var backups = await _repository.ReadStateBackupsAsync(Token).ToArrayAsync(Token);
+        Assert.Equal(2, backups.Length);
+        Assert.All(backups, item => Assert.Equal(MigrationOutcome.Migrated, item.Outcome));
     }
 
     [Fact]

@@ -41,7 +41,7 @@ internal sealed class UploadedCompendium(ICompendiumEntryReader stored, IReadOnl
         var entries = await ReadAsync(changed, cancellationToken);
         return new CompendiumReplacements(
             [
-                .. claims.Where(claim => !changed.Contains(claim.By)),
+                .. claims.Where(claim => claim.IsChosen || !changed.Contains(claim.By)),
                 .. entries.SelectMany(entry => entry.ReplacementClaims),
             ],
             active.Except(changed)

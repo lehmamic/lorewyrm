@@ -24,7 +24,10 @@ public sealed class ContentPackImporter(
         new Dictionary<CompendiumEntryId, EntryLayer>();
 
     internal async Task<ContentPackImport> PrepareAsync(
-        ImportContentPackCommand command, PluginPackRules? rules, CancellationToken cancellationToken)
+        ImportContentPackCommand command,
+        PluginPackRules? rules,
+        CancellationToken cancellationToken,
+        bool replacesCleanedUpPack = false)
     {
         var now = clock.GetCurrentInstant();
         var parsed = ContentPackReader.Read(command, rules, await ruleSystems.LoadAsync(cancellationToken), now);
@@ -35,7 +38,7 @@ public sealed class ContentPackImporter(
         }
 
         var pack = parsed.Pack;
-        if (installed is { IsRetired: true })
+        if (installed is { IsRetired: true } && !(replacesCleanedUpPack && !installed.Retirement!.CanBeRestored))
         {
             return new ContentPackImport(
                 parsed, installed, NoLayers, NoLayers, [], [], null,
@@ -43,12 +46,15 @@ public sealed class ContentPackImporter(
                 {
                     Warnings =
                     [
-                        $"The content pack {pack.Id} is retired, so nothing was imported. Restore it under Administration > Content packs and upload it again.",
+                        $"The content pack {pack.Id} is retired, so nothing was imported. "
+                        + (installed.Retirement!.CanBeRestored
+                            ? "Restore it under Administration > Content packs and upload it again."
+                            : "Upload it to bring it back."),
                     ],
                 });
         }
 
-        if (installed?.ContentHash == pack.ContentHash && installed.Origin == pack.Origin)
+        if (installed is { IsRetired: false } && installed.ContentHash == pack.ContentHash && installed.Origin == pack.Origin)
         {
             return new ContentPackImport(
                 parsed, installed, NoLayers, NoLayers, [], [], null,

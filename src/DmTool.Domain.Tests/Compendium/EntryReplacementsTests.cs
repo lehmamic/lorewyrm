@@ -36,6 +36,32 @@ public sealed class EntryReplacementsTests
     }
 
     [Fact]
+    public void AChoiceComesBeforeTheClaimOfAnActiveEntry()
+    {
+        var replacements = Replacements([Claim(B, A), Claim(C, A, isActive: false) with { IsChosen = true }], B, C);
+
+        Assert.Equal(Id(C), replacements.Resolve(Id(A)));
+        Assert.Equal([Pair(A, C)], replacements.Chosen);
+    }
+
+    [Fact]
+    public void AChoiceForAnEntryThatIsActiveAgainRests()
+    {
+        var replacements = Replacements([Claim(C, A, isActive: false) with { IsChosen = true }], A, C);
+
+        Assert.Equal(Id(A), replacements.Resolve(Id(A)));
+    }
+
+    [Fact]
+    public void GivenPairsApplyEvenToAnActiveEntry()
+    {
+        var replacements = EntryReplacements.OfPairs([Pair(A, C)]);
+
+        Assert.Equal((Id(C), Id(B)), (replacements.Resolve(Id(A)), replacements.Resolve(Id(B))));
+        Assert.Equal([Pair(A, C)], replacements.Effective);
+    }
+
+    [Fact]
     public void AnActiveEntryKeepsItsId()
     {
         var replacements = Replacements([Claim(B, A), Claim(C, B)], A, B, C);

@@ -79,7 +79,13 @@ public sealed class ContentPack : Entity<ContentPackId>
     public ContentPack WithImportedAt(Instant importedAt) => With(ContentHash, importedAt, FirstImportedAt, Retirement);
 
     public ContentPack Continuing(ContentPack installed) =>
-        With(ContentHash, ImportedAt, installed.FirstImportedAt, installed.Retirement);
+        With(
+            ContentHash,
+            ImportedAt,
+            installed.FirstImportedAt,
+            installed.Retirement is { IsRetired: true, CanBeRestored: false } cleanedUp
+                ? cleanedUp with { RestoredAt = ImportedAt, CleanedUpAt = null }
+                : installed.Retirement);
 
     public void EnsureCanBeRetired()
     {
@@ -95,9 +101,26 @@ public sealed class ContentPack : Entity<ContentPackId>
         return IsRetired ? this : With(ContentHash, ImportedAt, FirstImportedAt, new PackRetirement(now, null));
     }
 
-    public ContentPack Restore(Instant now) =>
-        Retirement is { IsRetired: true } retired
+    public void EnsureCanBeRestored()
+    {
+        if (Retirement is { IsRetired: true, CanBeRestored: false })
+        {
+            throw new DomainException(
+                $"Entries of the content pack {Id} were deleted, so it cannot be restored. Upload it again to bring it back.");
+        }
+    }
+
+    public ContentPack Restore(Instant now)
+    {
+        EnsureCanBeRestored();
+        return Retirement is { IsRetired: true } retired
             ? With(ContentHash, ImportedAt, FirstImportedAt, retired with { RestoredAt = now })
+            : this;
+    }
+
+    public ContentPack CleanUp(Instant now) =>
+        Retirement is { IsRetired: true } retired
+            ? With(ContentHash, ImportedAt, FirstImportedAt, retired with { CleanedUpAt = now })
             : this;
 
     public ContentSource? FindSource(string id) => Sources.FirstOrDefault(source => source.Id == id);

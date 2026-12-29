@@ -18,6 +18,7 @@ const pack = (overrides: Record<string, unknown> = {}) => ({
   types: [] as { __typename: 'CompendiumType'; type: string; count: number; typeDefinition: string | null }[],
   isFromPlugin: false,
   retiredAt: null as string | null,
+  cleanedUpAt: null as string | null,
   ...overrides,
 });
 
@@ -201,6 +202,14 @@ describe('AdminContentPacks', () => {
 
     expect(await screen.findByRole('row', { name: /dnd-2024-core.*Active/ })).toBeInTheDocument();
     expect(onMutation).toHaveBeenLastCalledWith(restore, { id: 'pack-core' });
+  });
+
+  it('offers no restore once entries of the pack were deleted', async () => {
+    renderPacks([pack({ retiredAt, cleanedUpAt: retiredAt })]);
+
+    const row = await screen.findByRole('row', { name: /dnd-2024-core/ });
+    expect(row).toHaveTextContent('Entries were deleted. Upload the pack again to use it.');
+    expect(within(row).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('restores a retired pack at once', async () => {

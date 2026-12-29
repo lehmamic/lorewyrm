@@ -82,6 +82,31 @@ internal sealed class MongoCharacterRepository(IMongoDatabase database) : IChara
         ];
     }
 
+    public async Task<IReadOnlyList<CharacterRuleSystem>> ListRuleSystemsWithDeletedAsync(CancellationToken cancellationToken)
+    {
+        var documents = await _characters.Find(_ => true)
+            .Project(character => new
+            {
+                character.RuleSystemId,
+                character.StateVersion,
+                Calculated = character.Calculation == null ? null : character.Calculation.PluginVersion,
+                character.CampaignId,
+                character.RefusedMigrations,
+                character.MigrationHold,
+            })
+            .ToListAsync(cancellationToken);
+
+        return
+        [
+            .. documents.Select(document => new CharacterRuleSystem(
+                RuleSystemId.From(document.RuleSystemId),
+                PluginVersion.From(document.StateVersion ?? document.Calculated ?? FormerStateVersion.Value).MajorLine,
+                document.CampaignId,
+                RefusedMigrations.Of(
+                    document.RefusedMigrations?.Select(hold => hold.ToHold()), document.MigrationHold?.ToHold()))),
+        ];
+    }
+
     public Task AddAsync(Character character, CancellationToken cancellationToken) =>
         _characters.InsertOneAsync(CharacterDocument.From(character), cancellationToken: cancellationToken);
 

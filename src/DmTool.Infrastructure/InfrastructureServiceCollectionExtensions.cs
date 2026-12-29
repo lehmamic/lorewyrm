@@ -16,6 +16,7 @@ using DmTool.Infrastructure.Persistence.Articles;
 using DmTool.Infrastructure.Persistence.Books;
 using DmTool.Infrastructure.Persistence.Campaigns;
 using DmTool.Infrastructure.Persistence.Characters;
+using DmTool.Infrastructure.Persistence.Cleanup;
 using DmTool.Infrastructure.Persistence.Compendium;
 using DmTool.Infrastructure.Persistence.Compendium.Migration;
 using DmTool.Infrastructure.Persistence.Encounters;
@@ -86,9 +87,15 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<ICollectionIndexes, RulePluginIndexes>();
         builder.Services.AddScoped<ICompendiumRepository, MongoCompendiumRepository>();
         builder.Services.AddScoped<ICompendiumEntryReader>(services => services.GetRequiredService<ICompendiumRepository>());
+        builder.Services.AddScoped<ICompendiumEntryStore>(services => services.GetRequiredService<ICompendiumRepository>());
         builder.Services.AddSingleton<ICollectionIndexes, CompendiumEntryIndexes>();
+        builder.Services.AddScoped<IEntryReplacementRepository, MongoEntryReplacementRepository>();
+        builder.Services.AddSingleton<ICollectionIndexes, EntryReplacementIndexes>();
+        builder.Services.AddScoped<ICleanupJournal, MongoCleanupJournal>();
+        builder.Services.AddSingleton<ICollectionIndexes, CleanupIndexes>();
         builder.Services.AddSingleton<ICollectionMigration, CompendiumLayerMigration>();
         builder.Services.AddScoped<IBookContentRepository, MongoBookContentRepository>();
+        builder.Services.AddScoped<IRetiredBookSectionStore>(services => services.GetRequiredService<IBookContentRepository>());
         builder.Services.AddSingleton<ICollectionIndexes, BookSectionIndexes>();
         builder.Services.AddSingleton<ICollectionMigration, BookSectionLayerMigration>();
         builder.Services.AddScoped<IContentPackRepository, MongoContentPackRepository>();
@@ -100,6 +107,8 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<IMailOutbox>(services => services.GetRequiredService<MongoMailOutbox>());
         builder.Services.AddSingleton<ICollectionIndexes, OutgoingMailIndexes>();
         builder.Services.AddScoped<IImageStore, GridFsImageStore>();
+        builder.Services.AddScoped<IUsedImages, MongoUsedImages>();
+        builder.Services.AddSingleton<ICollectionIndexes, ImageIndexes>();
         builder.Services.AddHostedService<MongoIndexInitializer>();
         builder.Services.AddHostedService<MongoMigrationRunner>();
 

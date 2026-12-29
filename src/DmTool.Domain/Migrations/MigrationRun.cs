@@ -13,6 +13,8 @@ public sealed class MigrationRun : Entity<MigrationRunId>
 {
     public static readonly Duration BackupRetention = Duration.FromDays(30);
 
+    private const string ChosenKeyPrefix = "choose:";
+
     public MigrationRun(
         MigrationRunId id,
         string key,
@@ -73,6 +75,8 @@ public sealed class MigrationRun : Entity<MigrationRunId>
 
     public bool ReplacesEntries => Replacements.Count > 0;
 
+    public bool IsChosenReplacement => Trigger == MigrationTrigger.ChosenReplacement;
+
     public MigrationTrigger Trigger { get; }
 
     public CampaignId? CampaignId { get; }
@@ -110,14 +114,27 @@ public sealed class MigrationRun : Entity<MigrationRunId>
         return $"replace:{systemId}:{Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(pairs)))}";
     }
 
+    public static MigrationTrigger TriggerOfReplacement(string key) =>
+        key.StartsWith(ChosenKeyPrefix, StringComparison.Ordinal)
+            ? MigrationTrigger.ChosenReplacement
+            : MigrationTrigger.ReplacedEntries;
+
     public static MigrationRun ForReplacements(
         RuleSystemId systemId, IReadOnlyList<EntryReplacement> replacements, ReplacementCause cause, Instant now) =>
+        ForReplacements(ReplacementKey(systemId, replacements), systemId, replacements, cause, now);
+
+    public static MigrationRun ForChosenReplacement(
+        RuleSystemId systemId, IReadOnlyList<EntryReplacement> replacements, ReplacementCause cause, Instant now) =>
+        ForReplacements($"{ChosenKeyPrefix}{systemId}:{Guid.CreateVersion7():N}", systemId, replacements, cause, now);
+
+    private static MigrationRun ForReplacements(
+        string key, RuleSystemId systemId, IReadOnlyList<EntryReplacement> replacements, ReplacementCause cause, Instant now) =>
         new(
             MigrationRunId.New(),
-            ReplacementKey(systemId, replacements),
+            key,
             systemId,
             target: null,
-            MigrationTrigger.ReplacedEntries,
+            TriggerOfReplacement(key),
             campaignId: null,
             subject: null,
             MigrationRunStatus.Pending,

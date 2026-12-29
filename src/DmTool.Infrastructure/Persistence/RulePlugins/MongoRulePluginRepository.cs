@@ -66,6 +66,17 @@ internal sealed class MongoRulePluginRepository(IMongoDatabase database, RulePlu
         cache.Remove(document.Id);
     }
 
+    public async Task RestoreAsync(RulePlugin plugin, CancellationToken cancellationToken)
+    {
+        var id = plugin.Id.Value;
+        if (!await _plugins.Find(existing => existing.Id == id).AnyAsync(cancellationToken))
+        {
+            await AddAsync(plugin, cancellationToken);
+        }
+
+        await _removed.DeleteOneAsync(removed => removed.Id == id, cancellationToken);
+    }
+
     private async Task<IReadOnlyList<RulePlugin>> LoadAsync(
         Expression<Func<RulePluginDocument, bool>> filter, CancellationToken cancellationToken)
     {

@@ -73,6 +73,11 @@ internal sealed class HandlerContext
                     .Select(campaign => campaign.Id),
             ]);
         Campaigns.ListByWorldAsync(WorldId.New(), CancellationToken.None).ReturnsForAnyArgs([]);
+        Campaigns.ListRuleSystemsWithDeletedAsync(CancellationToken.None).ReturnsForAnyArgs(_ =>
+        [
+            .. _campaigns.Select(campaign => new CampaignRuleSystem(
+                campaign.Id, campaign.RuleSystemId, campaign.RuleSystemMajor, campaign.IsDeleted)),
+        ]);
         KnownPeople = new KnownPeople(Campaigns, Worlds, CurrentUser);
         Invitees = new Invitees(Users, KnownPeople);
         InvitationMailer = new InvitationMailer(
@@ -160,6 +165,17 @@ internal sealed class HandlerContext
     public InMemoryBookUnlockRepository BookUnlocks { get; } = new();
 
     public IImageStore Images { get; } = Substitute.For<IImageStore>();
+
+    public InMemoryEntryReplacementRepository EntryReplacements => Compendium.Replacements;
+
+    public InMemoryCleanupJournal CleanupJournal { get; } = new();
+
+    public CompendiumUsage CompendiumUsage => CompendiumUsageOf(ReferencingDocuments);
+
+    public CompendiumUsage CompendiumUsageOf(IEnumerable<IReferencingDocuments> documents) =>
+        new(
+            Compendium, BookContent, ContentPacks, RulePlugins, CompendiumEntryLookup,
+            new EntryReferenceScanner(documents, MigrationRunRepository), SourceAccess);
 
     public MutableClock Clock { get; } = new(WorldFactory.CreatedAt);
 

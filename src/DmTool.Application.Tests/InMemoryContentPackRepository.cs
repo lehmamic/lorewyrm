@@ -26,4 +26,10 @@ internal sealed class InMemoryContentPackRepository : IContentPackRepository
         SavedCount++;
         return Task.CompletedTask;
     }
+
+    public Task DeleteAsync(ContentPackId id, CancellationToken cancellationToken)
+    {
+        _packs.Remove(id);
+        return Task.CompletedTask;
+    }
 }

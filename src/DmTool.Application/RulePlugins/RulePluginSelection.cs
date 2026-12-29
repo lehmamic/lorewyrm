@@ -10,6 +10,9 @@ public sealed class RulePluginSelection(IRulePluginRepository plugins, PluginUpd
     internal async Task<int> LatestMajorAsync(RuleSystemId systemId, CancellationToken cancellationToken) =>
         updates.LatestMajor(await plugins.ListBySystemAsync(systemId, cancellationToken));
 
+    internal async Task<int> PlayableMajorAsync(RuleSystemId systemId, int major, CancellationToken cancellationToken) =>
+        updates.PlayableMajor(await plugins.ListBySystemAsync(systemId, cancellationToken), major);
+
     internal async Task<(RulePlugin? Current, RulePlugin? Pending)> ResolveForAsync(
         Campaign campaign, CancellationToken cancellationToken)
     {

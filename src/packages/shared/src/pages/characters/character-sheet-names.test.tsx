@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -177,7 +177,8 @@ describe('Details opened from a sheet without a campaign', () => {
     const { user } = setUp();
     const hatchet = await action('Roof hatchet');
 
-    await user.click(within(hatchet).getByRole('button', { name: 'Roof hatchet' }));
+    // Why: the details suspend, and React drops the retry when the click is not in an awaited act.
+    await act(() => user.click(within(hatchet).getByRole('button', { name: 'Roof hatchet' })));
     const panel = await findDetails('Roof hatchet');
 
     expect(await within(panel).findByRole('button', { name: 'Fire hook' })).toBeInTheDocument();

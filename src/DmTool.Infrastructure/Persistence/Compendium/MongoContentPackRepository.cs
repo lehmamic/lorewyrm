@@ -50,4 +50,10 @@ internal sealed class MongoContentPackRepository(IMongoDatabase database) : ICon
             new ReplaceOptions { IsUpsert = true },
             cancellationToken);
     }
+
+    public Task DeleteAsync(ContentPackId id, CancellationToken cancellationToken)
+    {
+        var value = id.Value;
+        return _packs.DeleteOneAsync(pack => pack.Id == value, cancellationToken);
+    }
 }

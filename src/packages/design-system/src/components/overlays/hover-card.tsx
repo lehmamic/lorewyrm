@@ -15,8 +15,11 @@ function MovedOverTrigger({
   onPointerEnter,
   onPointerMove,
   onPointerLeave,
+  onFocus,
+  onBlur,
+  onOwnFocus,
   ...props
-}: HoverCardTriggerProps) {
+}: HoverCardTriggerProps & { onOwnFocus: HoverCardTriggerProps['onFocus'] }) {
   const hasMoved = useRef(false);
   const Trigger = asChild ? Slot.Root : 'a';
 
@@ -28,6 +31,8 @@ function MovedOverTrigger({
         // Why: the browser also sends an enter when the trigger appears under a resting pointer.
         if (!hasMoved.current) {
           hasMoved.current = true;
+          // Why: Radix forgets the timer of a former focus or hover, and that one would open the card later.
+          onPointerLeave?.(event);
           onPointerEnter?.(event);
         }
       }}
@@ -35,14 +40,24 @@ function MovedOverTrigger({
         hasMoved.current = false;
         onPointerLeave?.(event);
       }}
+      onFocus={(event) => {
+        onOwnFocus?.(event);
+        if (!event.defaultPrevented) {
+          onBlur?.(event);
+          onFocus?.(event);
+        }
+      }}
+      onBlur={onBlur}
     />
   );
 }
 
-export function HoverCardTrigger({ asChild, children, ...props }: HoverCardTriggerProps) {
+export function HoverCardTrigger({ asChild, children, onFocus, ...props }: HoverCardTriggerProps) {
   return (
     <RadixHoverCard.Trigger asChild {...props}>
-      <MovedOverTrigger asChild={asChild}>{children}</MovedOverTrigger>
+      <MovedOverTrigger asChild={asChild} onOwnFocus={onFocus}>
+        {children}
+      </MovedOverTrigger>
     </RadixHoverCard.Trigger>
   );
 }

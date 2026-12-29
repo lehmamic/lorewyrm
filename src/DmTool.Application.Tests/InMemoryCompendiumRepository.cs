@@ -10,6 +10,8 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
 {
     private readonly Dictionary<CompendiumEntryId, CompendiumEntry> _entries = [];
 
+    public InMemoryEntryReplacementRepository Replacements { get; } = new();
+
     public int SavedCount { get; private set; }
 
     public int FindCount { get; private set; }
@@ -132,7 +134,11 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
         RuleSystemId systemId, IReadOnlyCollection<CompendiumEntryId> alsoReplaced, CancellationToken cancellationToken)
     {
         var entries = _entries.Values.Where(entry => entry.SystemId == systemId).ToArray();
-        ReplacementClaim[] claims = [.. entries.SelectMany(entry => entry.ReplacementClaims)];
+        ReplacementClaim[] claims =
+        [
+            .. entries.SelectMany(entry => entry.ReplacementClaims),
+            .. Replacements.All.Where(claim => claim.Replaces.SystemId == systemId),
+        ];
         var named = claims.SelectMany(claim => new[] { claim.By, claim.Replaces }).Concat(alsoReplaced).ToHashSet();
         return Task.FromResult(new CompendiumReplacements(
             claims, entries.Where(entry => !entry.IsRemoved && named.Contains(entry.Id)).Select(entry => entry.Id).ToHashSet()));
@@ -149,6 +155,28 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
 
             _entries[entry.Id] = entry;
             SavedCount++;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task<bool> ExistsAsync(CompendiumEntryId id, CancellationToken cancellationToken) =>
+        Task.FromResult(_entries.ContainsKey(id));
+
+    public Task DeleteAsync(CompendiumEntryId id, CancellationToken cancellationToken)
+    {
+        _entries.Remove(id);
+        return Task.CompletedTask;
+    }
+
+    public Task RestoreMissingLayersAsync(
+        CompendiumEntryId id, IReadOnlyCollection<EntryLayer> layers, CancellationToken cancellationToken)
+    {
+        var stored = _entries.GetValueOrDefault(id);
+        EntryLayer[] missing = [.. layers.Where(layer => stored?.LayerOf(layer.PackId) is null)];
+        if (missing.Length > 0)
+        {
+            _entries[id] = new CompendiumEntry(id, [.. stored?.Layers ?? [], .. missing]);
         }
 
         return Task.CompletedTask;

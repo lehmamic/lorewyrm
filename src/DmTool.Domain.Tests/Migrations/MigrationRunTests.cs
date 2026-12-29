@@ -1,3 +1,4 @@
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
@@ -45,6 +46,25 @@ public sealed class MigrationRunTests
         run.Finish(new MigrationCounts(Failed: 2), Now);
 
         Assert.Throws<DomainException>(() => run.TakeBack(UserId.New(), Now));
+    }
+
+    [Fact]
+    public void AChosenReplacementCanRunAgainAndIsKnownByItsKey()
+    {
+        EntryReplacement[] pairs =
+            [new(CompendiumEntryId.From("dnd-2024:item:lamp"), CompendiumEntryId.From("dnd-2024:item:lantern"))];
+        var cause = new ReplacementCause("Lamp", "Lantern");
+
+        var first = MigrationRun.ForChosenReplacement(RuleSystemCatalog.DnD2024, pairs, cause, Now);
+        var second = MigrationRun.ForChosenReplacement(RuleSystemCatalog.DnD2024, pairs, cause, Now);
+        var ofPack = MigrationRun.ForReplacements(RuleSystemCatalog.DnD2024, pairs, cause, Now);
+
+        Assert.NotEqual(first.Key, second.Key);
+        Assert.True(first.IsChosenReplacement);
+        Assert.False(ofPack.IsChosenReplacement);
+        Assert.Equal(
+            (MigrationTrigger.ChosenReplacement, MigrationTrigger.ReplacedEntries),
+            (MigrationRun.TriggerOfReplacement(first.Key), MigrationRun.TriggerOfReplacement(ofPack.Key)));
     }
 
     private static MigrationRun Started() =>

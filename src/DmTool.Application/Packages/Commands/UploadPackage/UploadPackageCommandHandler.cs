@@ -97,7 +97,10 @@ public sealed class UploadPackageCommandHandler(
         try
         {
             import = await importer.PrepareAsync(
-                new ImportContentPackCommand(content.Pack!, content.Images), rules: null, cancellationToken);
+                new ImportContentPackCommand(content.Pack!, content.Images),
+                rules: null,
+                cancellationToken,
+                replacesCleanedUpPack: true);
         }
         catch (ContentPackRejectedException exception)
         {
@@ -196,7 +199,9 @@ public sealed class UploadPackageCommandHandler(
 
     private static string ReplacedWarning(RemovedRulePlugin removed, PackageContent content)
     {
-        var warning = $"The rule plugin {removed.Id} was replaced by {removed.ReplacedBy}, so nothing was installed.";
+        var warning = removed.ReplacedBy is { } newer
+            ? $"The rule plugin {removed.Id} was replaced by {newer}, so nothing was installed."
+            : $"The rule plugin {removed.Id} was deleted by an administrator, so nothing was installed.";
         return content.Compendium.Count == 0
             ? warning
             : $"{warning} Its compendium packs were not checked or imported, a change to them needs a higher plugin version.";

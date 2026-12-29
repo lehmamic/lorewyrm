@@ -4,7 +4,7 @@ using DmTool.Domain.RuleSystems;
 
 namespace DmTool.Application.Abstractions.Persistence;
 
-public interface ICompendiumRepository : ICompendiumEntryReader
+public interface ICompendiumRepository : ICompendiumEntryReader, ICompendiumEntryStore
 {
     Task<CompendiumPage> SearchAsync(CompendiumSearch search, CancellationToken cancellationToken);
 
@@ -34,6 +34,4 @@ public interface ICompendiumRepository : ICompendiumEntryReader
     Task<IReadOnlyList<CompendiumEntry>> ListWithRemovedLayersAsync(CancellationToken cancellationToken);
 
     Task<IReadOnlyList<CompendiumEntry>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken);
-
-    Task SaveAsync(IReadOnlyCollection<CompendiumEntry> entries, CancellationToken cancellationToken);
 }

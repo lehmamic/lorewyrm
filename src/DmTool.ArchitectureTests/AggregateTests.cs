@@ -30,6 +30,7 @@ public sealed class AggregateTests
     [Fact]
     public void PersistencePortsAreImplementedInTheInfrastructure() =>
         Classes().That().ImplementInterface(typeof(IImageStore))
+            .Or().ImplementInterface(typeof(IUsedImages))
             .Or().ImplementInterface(typeof(IWorldRepository))
             .Or().ImplementInterface(typeof(ICampaignRepository))
             .Or().ImplementInterface(typeof(IArticleRepository))
@@ -42,7 +43,11 @@ public sealed class AggregateTests
             .Or().ImplementInterface(typeof(IRulePluginRepository))
             .Or().ImplementInterface(typeof(IMigrationRunRepository))
             .Or().ImplementInterface(typeof(ICompendiumRepository))
+            .Or().ImplementInterface(typeof(ICompendiumEntryStore))
+            .Or().ImplementInterface(typeof(IEntryReplacementRepository))
             .Or().ImplementInterface(typeof(IBookContentRepository))
+            .Or().ImplementInterface(typeof(IRetiredBookSectionStore))
+            .Or().ImplementInterface(typeof(ICleanupJournal))
             .Or().ImplementInterface(typeof(IContentPackRepository))
             .Or().ImplementInterface(typeof(IBookLicenseRepository))
             .Or().ImplementInterface(typeof(IBookUnlockRepository))

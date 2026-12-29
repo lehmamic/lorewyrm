@@ -1,12 +1,13 @@
 # Change the settings of a person
 
-A person sets theme, language, units and paper size once for the web app and the Studio, and signs out.
+A person sets theme, language, units, paper size and the mails once for the web app and the Studio, and signs out.
 
 ## Sub-features
 
 - `settings-profile` shows name and address.
 - `settings-theme`, `settings-language`, `settings-units` and `settings-paper` are stored for the account.
 - `settings-paper-print` every print view starts with the chosen paper, A4 as long as nothing is chosen.
+- `settings-mails` switches the mails about sessions on and off per kind. Notifications in the app always arrive.
 - `settings-app` says on web how to install Lorewyrm, and that it looks for a new version by itself. The Studio has no such section.
 - `studio-agent-settings` belongs to the Studio on this computer.
 - `studio-updates` says whether the Studio can update itself.
@@ -17,6 +18,7 @@ A person sets theme, language, units and paper size once for the web app and the
 - `Profile and settings`, then `Settings`. The same menu has theme, language and `Sign out`.
 - Command bar: `Go to settings`, `Switch theme…`, `Switch language…`, `Switch units…`,
   `Switch paper size…`.
+- Mails: the gear in the bell, or the last link of a mail about a session.
 - Studio: `Agent settings` in the panel of the agent.
 
 ## Driving it with verify.ts
@@ -143,6 +145,34 @@ graphql { myPreferences { paperFormat } }
 answer /"paperFormat":\s*"LETTER"/
 ```
 
+- **Mails.** All kinds are on until the person switches one off, which is stored for the account.
+
+```steps gm
+click button /^Notifications/
+click in dialog "Notifications" link "Notification settings"
+see h1 "Settings"
+checked switch "New sessions"
+checked switch "Date polls"
+checked switch "Fixed dates"
+checked switch "Moved sessions"
+checked switch "Cancelled sessions"
+click switch "Date polls"
+click switch "Moved sessions"
+settle
+reload
+see switch "Date polls"
+shot settings-mails
+graphql { myPreferences { mutedMails } }
+answer "POLL_OPENED"
+answer "SESSION_MOVED"
+lacks "SESSION_CREATED"
+click switch "Date polls"
+click switch "Moved sessions"
+settle
+graphql { myPreferences { mutedMails } }
+answer /"mutedMails":\s*\[\s*\]/
+```
+
 - **The app itself,** on web. The browser of the drive offers no installation, so the settings say how to do it by hand.
 
 ```steps gm
@@ -218,6 +248,6 @@ signin
 - `signin` knows only the English names. When the journey stops in German, launch again.
 - Before the first choice no units and no paper are stored. The app shows feet for English and prints on A4.
 - The Studio has no PDF to count: `paper` checks there what is cut off or too small, not the size of the page.
-- `Notifications` are kept on the device only and send nothing yet.
+- What a switch does to a mail is proven in `schedule-session`.
 - The menu of the language closes when the pointer jumps. Use the keyboard or the settings page.
 - Signing out in the Studio ends all sessions of the agent.

@@ -1,6 +1,6 @@
 # Find a date for a session
 
-A game master lets the players vote on dates and fixes one. Everybody hears about it in the bell.
+A game master lets the players vote on dates and fixes one. Everybody hears about it in the bell and by mail.
 
 ## Sub-features
 
@@ -8,7 +8,9 @@ A game master lets the players vote on dates and fixes one. Everybody hears abou
 - `poll-open` starts a poll with free dates.
 - `poll-vote` and `poll-propose` let players vote and propose another date.
 - `poll-fix` makes a proposal the date of the session.
-- `notification-bell` tells the others and is marked as read.
+- `notification-bell` tells the others. Everything counts as read once the bell was open, and the news of a session once that session was open.
+- `notification-delete` deletes one notification or all of them, with `Undo`.
+- `session-mail` tells the others by mail about a new, moved or cancelled session, a new poll and a fixed date, unless they switched that kind off.
 - `calendar` shows the sessions of a month, plans one on a free day and remembers the view.
 
 ## How to get to it (user POV)
@@ -16,7 +18,8 @@ A game master lets the players vote on dates and fixes one. Everybody hears abou
 - Campaign, `Sessions`: `New session`, `Without a date` or `Plan a session on <date>`.
 - Campaign, `Sessions`, switch `Calendar`: an entry opens its session, a free day has `New session on <date>`.
 - Page of the session: `Date of the session`, `Date poll…`, `Reopen the last poll`.
-- `Upcoming sessions` on the dashboard, and the bell.
+- `Upcoming sessions` on the dashboard, the bell, and `Show notifications` in the command bar.
+- The button of a mail opens the session, its last link the settings `Notifications`. The gear in the bell leads there too.
 - MCP: `open_date_poll`, `vote_on_session_date`, `propose_session_date`, `fix_session_date`, `schedule_session`.
 
 ## Driving it with verify.ts
@@ -48,7 +51,7 @@ shot poll-open
 ```steps player
 signin
 click button /^Notifications, \d+ unread$/
-click in dialog "Notifications" button /Greta Gamemaster started a date poll for Poll night/
+click in dialog "Notifications" button /^Greta Gamemaster started a date poll for Poll night/
 see h2 "Poll night"
 gone button /^Fix /
 gone link "New session"
@@ -69,12 +72,30 @@ see text "Proposed by Paul Player"
 shot voted
 ```
 
+- **The mail about the poll** opens the session. Its last link leads to the settings, where the player switches off the mails about cancelled sessions.
+
+```steps player on web
+signin
+mail "Date poll for"
+see h2 "Poll night"
+mail "Date poll for" "Choose which mails you get"
+see h1 "Settings"
+checked switch "Date polls"
+click switch "Cancelled sessions"
+settle
+reload
+see switch "Cancelled sessions"
+graphql { myPreferences { mutedMails } }
+answer /"mutedMails":\s*\[\s*"SESSION_CANCELLED"\s*\]/
+shot mails-muted
+```
+
 - **Fix the date** with the most votes.
 
 ```steps gm
 signin
 click button /^Notifications, \d+ unread$/
-click in dialog "Notifications" button /Paul Player proposed .* for Poll night/
+click in dialog "Notifications" button /^Paul Player proposed .* for Poll night/
 see h2 "Poll night"
 see in first row /Most votes/ text ="Yes"
 click in first row /Most votes/ button /^Fix /
@@ -86,22 +107,62 @@ gone table
 shot fixed
 ```
 
-- **Proof.** The player sees the date, reads the notification, and both are stored.
+- **Proof.** The player sees the date and opens the bell. That reads everything, what is new stays marked until the bell closes, and both are stored.
 
 ```steps player
 signin
 text in list "Upcoming sessions" link /Poll night/ "Scheduled"
 click button /^Notifications, \d+ unread$/
-see in dialog "Notifications" button /Poll night takes place on/
-click button "Mark all as read"
+see in dialog "Notifications" button /^Poll night takes place on .*\(new\)/
 see button ="Notifications"
+shot notifications
+press "Escape"
+gone dialog "Notifications"
 reload
-see button ="Notifications"
-graphql { mySessions { title status proposals { votes { vote } } } myNotifications { kind isRead session { title } } }
+click button ="Notifications"
+see in dialog "Notifications" button /^Poll night takes place on/
+gone in dialog "Notifications" button /\(new\)/
+press "Escape"
+graphql { mySessions { title status proposals { votes { vote } } } notificationCenter { unreadCount notifications { kind isRead session { title } } } }
 answer /"Poll night",\s+"status": "SCHEDULED"/
 answer "\"vote\": \"YES\""
 answer "DATE_FIXED"
 lacks "\"isRead\": false"
+```
+
+- **Delete notifications.** One or all go at once, and `Undo` brings them back. The bell stays open.
+
+```steps player
+signin
+press "ControlOrMeta+Shift+p"
+see dialog "Command bar"
+type "Show notifications"
+see option "Show notifications"
+press "Enter"
+gone dialog "Command bar"
+click in dialog "Notifications" button /^Delete notification: Poll night takes place on/
+see text "Deleted the notification"
+gone in dialog "Notifications" button /^Poll night takes place on/
+see in dialog "Notifications" button /^Greta Gamemaster started a date poll for Poll night/
+click button "Undo"
+see in dialog "Notifications" button /^Poll night takes place on/
+click in dialog "Notifications" button "Delete all"
+see in dialog "Notifications" text "You have no notifications."
+shot notifications-empty
+settle
+graphql { notificationCenter { totalCount } }
+answer /"totalCount":\s*0/
+click button "Undo"
+see in dialog "Notifications" button /^Poll night takes place on/
+click in dialog "Notifications" button "Delete all"
+see in dialog "Notifications" text "You have no notifications."
+settle
+reload
+click button ="Notifications"
+see in dialog "Notifications" text "You have no notifications."
+click in dialog "Notifications" link "Notification settings"
+see h1 "Settings"
+gone dialog "Notifications"
 ```
 
 - **The calendar.** A free day opens the form of a new session with its date. The view stays after a reload, and a phone lists the month below.
@@ -142,12 +203,57 @@ see list "Upcoming"
 url "view=list"
 ```
 
+- **Move the date.** The time changes and the day stays.
+
+```steps gm
+signin
+click link /^The Dimming Lamps/
+see h1 "The Dimming Lamps"
+click in navigation "Campaign modes" link "Sessions"
+click link /Poll night/
+see h2 "Poll night"
+click button /^Date of the session/
+fill textbox "Time" "20:30"
+press "Enter"
+click button "Move session"
+gone button "Move session"
+settle
+reload
+see button /^Date of the session.*08:30 PM/
+```
+
+- **Moved and cancelled.** The mail about the move opens the session, which reads its notification and leaves the others. The cancelled session has
+  no mail, because the player switched that kind off, but a notification. It leads to the sessions of the campaign.
+
+```steps player on web
+signin
+see button /^Notifications, \d+ unread$/
+mail "has been moved"
+see h2 "Poll night"
+no-mail "is cancelled"
+click button /^Notifications, \d+ unread$/
+see in dialog "Notifications" button /^Calendar night on .* is cancelled.*\(new\)/
+see in dialog "Notifications" button /^Poll night has moved to/
+gone in dialog "Notifications" button /^Poll night has moved to .*\(new\)/
+shot notifications-moved
+click in dialog "Notifications" button /^Calendar night on .* is cancelled/
+see h1 "Sessions"
+gone h2 "Calendar night"
+see button ="Notifications"
+goto /settings/notifications
+click switch "Cancelled sessions"
+settle
+graphql { myPreferences { mutedMails } }
+answer /"mutedMails":\s*\[\s*\]/
+```
+
 ## Gotchas
 
 - `New session` opens the form with the next free date. `Create` with a date tells the players at once. Use `Without a date`
   for a poll. When there is no free date, the form has none and `Without a date` is not there.
 - Everybody else also gets a mail about a new, moved or cancelled session, a fixed date and a new poll, but not about a proposal.
   Several changes give one mail, 5 seconds after the last one here and 5 minutes in production.
+- A session that is deleted counts as cancelled. `no-mail` proves nothing before a later mail has arrived.
 - The bell looks for news on load, when it is opened, when the tab becomes visible and, while it is visible, every 60 seconds.
 - A game master cannot vote, and who acts gets no notification.
 - A proposal counts as a vote for it. Two dates share `Most votes` here, hence `first`.

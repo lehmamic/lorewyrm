@@ -164,6 +164,7 @@ describe('commands for the agent', () => {
         "navigation.dashboard",
         "navigation.settings",
         "navigation.worlds",
+        "notifications.show",
         "npc.create",
         "page.copyLink",
         "page.highlight",

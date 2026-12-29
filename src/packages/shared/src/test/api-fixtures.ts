@@ -324,7 +324,7 @@ export function notificationFixture(overrides: Partial<Record<string, unknown>> 
     createdAt: '2026-12-01T09:00:00Z',
     isRead: false,
     campaign: { __typename: 'SessionCampaign', campaignId: 'campaign-1', name: 'The Sunken Crown' },
-    session: { __typename: 'NotificationSession', sessionId: 'session-1', title: 'Session 1' },
+    session: { __typename: 'NotificationSession', sessionId: 'session-1', title: 'Session 1', isDeleted: false },
     ...overrides,
   };
 }
@@ -724,6 +724,7 @@ export type FixtureApiOptions = {
     studioHintDismissed: boolean | null;
     measurementSystem: string | null;
     paperFormat: string | null;
+    mutedMails?: string[];
   };
   onMutation?: MutationHandler;
   onQuery?: (name: string, variables: Record<string, unknown>) => Record<string, unknown>;
@@ -814,9 +815,14 @@ export function createFixtureApi({
         myWorlds: worlds.map((candidate) => ({ ...candidate, articles: wiki })),
         myCharacters: allCharacters.filter((candidate) => candidate.viewerIsOwner),
         mySessions: campaigns.flatMap((candidate) => candidate.sessions),
-        myNotifications: notifications,
+        notificationCenter: {
+          __typename: 'NotificationCenter',
+          totalCount: notifications.length,
+          unreadCount: notifications.filter(({ isRead }) => !isRead).length,
+          notifications: notifications.slice(0, end),
+        },
         ruleSystems: ruleSystemsFixture,
-        myPreferences: { __typename: 'UserPreferences', ...preferences },
+        myPreferences: { __typename: 'UserPreferences', mutedMails: [], ...preferences },
         newSessionLogs,
         myInvitations: invitations.filter((invitation) => !invitation.viewerIsMember),
         invitation: invitations.find((invitation) => invitation.token === variables.token) ?? null,

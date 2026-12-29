@@ -50,7 +50,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 11 | [Describe people of the game master](manage-npcs.md) | NPC, stat block and its choices, character sheet, links, plots and scenes, secrets | 7, 10 |
 | 12 | [Plan plots and scenes](plan-scenes.md) | plot, scene graph, transitions, NPCs | 7, 10 |
 | 13 | [Make own stat blocks](own-stat-blocks.md) | copy, edit, print, delete | 7 |
-| 14 | [Find a date for a session](schedule-session.md) | date poll, votes, bell, calendar | 5, 7 |
+| 14 | [Find a date for a session](schedule-session.md) | date poll, votes, bell, mails, deleting notifications, calendar | 5, 7 |
 | 15 | [Prepare a session](prepare-session.md) | tasks, scenes, delete | 5, 7 |
 | 16 | [Write a session log](write-session-log.md) | log, secret part, diary, new logs on the start page | 5, 7 |
 | 17 | [Look something up in the compendium](browse-compendium.md) | search, filter, roll, print cards | |
@@ -61,7 +61,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 22 | [Find and do things with the command bar](find-with-command-bar.md) | find, run, copy link | |
 | 23 | [Use tools beside the page](use-tools-beside-the-page.md) | panel, refresh, phone | |
 | 24 | [Lose the connection](lose-the-connection.md) | offline notice, old data, newest data once back, start offline | |
-| 25 | [Change the settings of a person](change-settings.md) | theme, language, units, paper size, install, sign out | |
+| 25 | [Change the settings of a person](change-settings.md) | theme, language, units, paper size, mails, install, sign out | |
 | 26 | [Work with an agent](work-with-an-agent.md) | MCP, characters built by an agent, the tool in the Studio, sessions, steering the app | |
 | 27 | [Update the Studio](update-the-studio.md) | check, download, notice, no restart while an agent works | |
 | 28 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, rename of an entry, trial migration | after 1 to 27 |

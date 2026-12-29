@@ -63,8 +63,8 @@ export function SheetSectionFields({ section, fields, isDense = false, ...contex
   const localize = useLocalize();
 
   const isOfAbilities = fields.every(({ widget }) => widget === 'ability');
-  const isOfCards =
-    (section.layout ?? 'grid') === 'grid' && isFilled(fields) && fields.every(({ widget }) => cardWidgets.has(widget));
+  const hasCards = (section.layout ?? 'grid') === 'grid' && fields.some(({ widget }) => cardWidgets.has(widget));
+  const isOfCards = hasCards && fields.every(({ widget }) => cardWidgets.has(widget) || widget === 'toggle');
   const half = Math.ceil(fields.length / 2);
   const stacks = isOfAbilities
     ? [fields.slice(0, half), fields.slice(half)].filter(isFilled)
@@ -73,7 +73,7 @@ export function SheetSectionFields({ section, fields, isDense = false, ...contex
       : fields.map((one) => [one]);
   const Stack = isOfAbilities ? FieldStack : RowStack;
   const field = (one: SheetFieldData) => (
-    <SheetField key={one.id} field={one} isDense={isDense} layout={section.layout} {...context} />
+    <SheetField key={one.id} field={one} isDense={isDense} isCard={hasCards} layout={section.layout} {...context} />
   );
 
   const content = (

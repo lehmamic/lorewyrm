@@ -16,6 +16,13 @@ describe('balancedColumns', () => {
   });
 
   it.each([
+    [6, 6, 6, false],
+    [6, 5, 3, false],
+    [6, 4, 3, false],
+    [6, 3, 3, false],
+    [6, 2, 2, false],
+    [8, 6, 4, false],
+    [10, 3, 2, false],
     [5, 5, 5, false],
     [5, 3, 3, false],
     [5, 4, 3, false],

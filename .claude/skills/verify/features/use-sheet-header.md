@@ -20,6 +20,7 @@ scrolling. Nothing of it stands a second time above the sheet.
 - `header-conditions` switches several conditions in one overview, raises and lowers a level, and shows what a condition does.
 - `header-value-cards` keeps the edit button inside its card and the values of a row in one line, also with a long title. The button never
   covers value or hint, also while it is hovered, focused or open. A number of four digits stays in one line on the phone.
+- `header-toggle-card` shows a toggle beside values as a card of their size, with name and state: six cards stand in one row or in two of three.
 - `header-level` shows the bar to the next level, and at the highest level only the points.
 - `header-read-only` shows the same header without anything to change.
 - `header-phone` puts everything in one column, in the order of the rule system for small screens, with targets for a finger.
@@ -271,8 +272,15 @@ click button "Add experience"
 fill spinbutton "Experience" "4"
 click button ="Add"
 text region "Growth" "4 of 10 XP"
-click button "Lantern lit"
-see button "Lantern lit"
+text in region "Measures" button "Lantern lit" "Off"
+click in region "Measures" button "Lantern lit"
+pressed button "Lantern lit"
+text in region "Measures" button "Lantern lit" "On"
+press " "
+unpressed button "Lantern lit"
+press "Enter"
+pressed button "Lantern lit"
+focused button "Lantern lit"
 click button "Change conditions"
 click button ="Lost"
 see button "Details of Lost"
@@ -353,6 +361,10 @@ size 390 844
 framed button "Widerstandsfähigkeit gegen Unterströmungen ändern"
 aligned in region "Werte" text ="15" in region "Werte" text ="6"
 above in region "Werte" text ="3" in region "Werte" text ="6"
+aligned in region "Werte" text ="6" button "Laterne brennt"
+text button "Laterne brennt" "An"
+framed text ="Laterne brennt"
+framed text ="An"
 scroll region "Werte"
 shot phone-german
 size 1280 800
@@ -393,6 +405,7 @@ tappable button "Add experience"
 tappable button "Breather"
 tappable button "Change Ward"
 tappable button "Lantern lit"
+aligned in region "Measures" text ="6" button "Lantern lit"
 tappable button "Change conditions"
 tappable button "Details of Soaked 2"
 tappable button "Remove Soaked 2"
@@ -498,6 +511,8 @@ gone button "Breather"
 gone button "Night ashore"
 gone button "Change Ward"
 gone button "Add experience"
+gone button "Lantern lit"
+text region "Measures" /Lantern lit\s*On/
 gone button "Add a condition"
 gone button "Change conditions"
 gone button /^Remove /

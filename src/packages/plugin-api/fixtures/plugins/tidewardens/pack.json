@@ -205,14 +205,14 @@
             "edit": "override",
             "label": { "en": "Ward", "de": "Widerstandsfähigkeit gegen Unterströmungen" }
           },
-          { "id": "stride", "widget": "number", "bind": "values.stride" }
+          { "id": "stride", "widget": "number", "bind": "values.stride" },
+          { "id": "lantern", "widget": "toggle", "bind": "values.lanternLit" }
         ]
       },
       {
         "id": "state",
         "label": { "en": "State", "de": "Zustand" },
         "fields": [
-          { "id": "lantern", "widget": "toggle", "bind": "values.lanternLit" },
           {
             "id": "conditions",
             "widget": "conditions",

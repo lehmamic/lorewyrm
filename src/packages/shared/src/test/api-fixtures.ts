@@ -519,6 +519,7 @@ export function characterFixture(overrides: Partial<Record<string, unknown>> = {
     // The player of a character may always change it
     viewerIsOwner: overrides.viewerCanEdit !== false,
     viewerCanChangeOwner: false,
+    viewerIsGameMaster: false,
     name: null as string | null,
     aliases: [] as string[],
     status: 'DRAFT',

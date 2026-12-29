@@ -54,7 +54,7 @@ Players leave the plan, in preparation ("was, wenn sie den Händler töten") and
 
 Few strokes that can be played at once: want, fear, a habit, a way of talking with one line in their own words. Give each something they want from the characters.
 
-In the app an NPC is an article of category `Person` in the campaign. Its `npc` details are `appearance`, `background`, `motivation`, `relationships`, `rumours`, `secret`, `statblock` and `loot`; a short `role` says what the person is. What players must not learn goes only into `secret`: when the article is published, everything else except stat block and loot becomes readable.
+In the app an NPC is an article of category `Person` in the campaign. Its `npc` details are `appearance`, `background`, `motivation`, `relationships`, `rumours`, `secret`, `statblock` and `loot`; a short `role` says what the person is. When the article is published, players read its content, the `role`, `appearance` and `background`. The other details stay hidden, so what players must not learn goes into `secret`, never into the readable ones.
 
 ## Values
 

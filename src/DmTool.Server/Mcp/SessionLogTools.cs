@@ -47,7 +47,7 @@ public sealed class SessionLogTools(IMediator mediator)
             new AddSessionLogCommand(SessionId.From(sessionId), kind, text, secret, CharacterOf(characterId)), cancellationToken));
 
     [McpServerTool(Name = "update_session_log")]
-    [Description("Replaces the text and the character of an own log entry. Read it first with list_session_logs and pass what should stay. Kind and secret stay when you leave them out.")]
+    [Description("Replaces the text and the character of an own log entry. Read it first with list_session_logs and pass what should stay. Kind and secret stay when you leave them out. When isSecretReleased is true, players see a new secret at once.")]
     public async Task<SessionLogResponse> UpdateSessionLog(
         [Description("The id of the log entry (a UUID).")] Guid logId,
         [Description(TextHint)] string text,

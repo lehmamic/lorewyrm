@@ -15,6 +15,6 @@ Read every text through once before you hand it over and repair these habits. Th
 - Blown-up importance. "spielt eine zentrale Rolle im Leben der Stadt" → "Ohne die Mühle gibt es kein Brot." "stands as a testament to their courage" → "Forty names are cut into the stone."
 - Nouns and helper verbs instead of a verb, common in German. "Der Rat nimmt die Verwaltung der Vorräte vor" → "Der Rat verwaltet die Vorräte." In English the comment hung on with -ing: "The bell rings, reminding all of their loss" → "The bell rings."
 - The dash for every purpose. "Der Schmied – ein stiller Mann – nickt" → "Der Schmied nickt, wie immer ohne ein Wort."
-- A last sentence heavy with meaning, or one that sums up. "Und so wacht der Turm, wie er es immer getan hat." "Only time will tell what the river takes next." Cut it and end on the last fact.
-- Sentences of the same length and build, one after the other. Join two, or let one be short.
-- Bold type, headings and lists that order nothing. Two paragraphs need no heading.`;
+- A last sentence heavy with meaning, or one that sums up. Cut it and end on the last fact. "Der Turm steht leer. Und so wacht er, wie er es immer getan hat." → "Der Turm steht leer." In English "Only time will tell what the river takes next" goes the same way.
+- Sentences of the same length and build, one after the other. "Der Markt ist gross. Die Stände sind bunt. Die Händler sind laut." → "Der Markt ist so laut, dass man mit den Fingern handelt."
+- Bold type, headings and lists that order nothing. "**Lage:** Die Mühle liegt am **Bach**." → "Die Mühle liegt am Bach."`;

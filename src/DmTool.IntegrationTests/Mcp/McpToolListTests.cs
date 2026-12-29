@@ -45,7 +45,7 @@ public sealed partial class McpToolListTests(SharedApi factory)
 
         var tools = (await client.McpAsync("tools/list", new { })).GetProperty("tools").EnumerateArray();
         var replacing = tools
-            .Where(tool => tool.GetProperty("description").GetString()!.StartsWith("Replaces", StringComparison.Ordinal))
+            .Where(tool => ReplacingTool().IsMatch(tool.GetProperty("name").GetString()!))
             .ToArray();
 
         Assert.NotEmpty(replacing);
@@ -72,6 +72,9 @@ public sealed partial class McpToolListTests(SharedApi factory)
         Assert.NotEmpty(named);
         Assert.Empty(named.Except([.. ReadTools, .. WriteTools]));
     }
+
+    [GeneratedRegex("^(update_|change_|set_scene_transitions$|link_encounter_to_scene$)")]
+    private static partial Regex ReplacingTool();
 
     [GeneratedRegex("[a-z]+(_[a-z]+)+")]
     private static partial Regex ToolName();

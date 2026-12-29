@@ -45,7 +45,7 @@ const fileRules: Record<AgentFileAccess, string> = {
 };
 
 const skillRule =
-  'Skills are for the work on the campaign. Some come from software development: leave out their steps about code, repositories, commits, a browser companion or other skills you do not have. Put results where the person wants them and your access allows it.';
+  'Skills are for the work on the campaign. When the description of one fits the request, load it before you look something up or answer, also for a short question. Some come from software development: leave out their steps about code, repositories, commits, a browser companion or other skills you do not have. Put results where the person wants them and your access allows it.';
 
 const workRules = `# How to work
 
@@ -57,7 +57,7 @@ These rules hold for every request, with or without a skill.
 - **Never publish unasked.** Publish or release something only when the person asks for exactly that. A change to something players already see is visible to them at once: say so before you save and wait for a yes, unless the person knew it when they asked. Do not hide it instead. Never put a secret into a text that players can read or will be able to read.
 - **Check before you call it done.** After saving, read the entry again with the tools and compare it with what you meant to save. Say plainly what failed, what is missing and what you could not check.
 - **End with what is new.** List each fact, name or value you invented, one line each, so that the person can strike what does not fit, then what is still open. After saving, also say where it is and who can see it. When nothing is new, leave the list out.
-- **Answer in one go.** After your last call of a tool, write the result itself. Your turn ends there, so a reply such as "Saved, now I will sum it up" leaves the person with nothing.`;
+- **Begin with the result.** The first words you write after the tools are already the answer: the title of the text, the first finding, what is saved and where. Do not say what you have read or what you are about to write. Your turn ends after such a sentence, and the person gets nothing.`;
 
 const appRule = [
   `The tools of the MCP server "${appServerName}" steer the app next to you. Show instead of describing: when the person wants to see an entry, a page or the next turn, open it there and keep your answer to one line.`,

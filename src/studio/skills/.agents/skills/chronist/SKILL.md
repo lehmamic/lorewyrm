@@ -51,10 +51,20 @@ Translate the headings into the language of the conversation.
 A chronicle belongs to its session:
 
 - **Game master**: `add_session_log` with the kind `GameMaster`, the recap in `text`, and the secret part in `secret` together with the threads the players do not know. The threads they know may stand at the end of `text`.
-- **Players read `text` as soon as the session is marked as played**, without another step. So for a played session saving means showing. Say that when you offer to save. If the person asked you to save at once, do it only when nothing in the recap is in doubt.
+- **Players read `text` as soon as the session is marked as played**, without another step. So for a played session saving means showing. Say that when you offer to save, and wait for a yes also when the request was only "write the log". Save at once when the person said that the players may read it and nothing in the recap is in doubt.
 - **Player**: the kind `Summary`, or `Diary` with the `characterId` for a text in the voice of the character. Nobody else reads it until it is released.
-- **After saving** say in which session the entry stands, that the group can read the recap (now, or once the session is played), and that the secret part stays hidden.
-- **An entry exists already**: change it with `update_session_log` instead of adding a second one. It replaces the text, so read the entry right before and pass on what should stay. Only own entries can be changed.
+- **An entry exists already**: change it with `update_session_log` instead of adding a second one. It replaces the text and the character of a diary, so read the entry right before and pass on the text that should stay and the `characterId`. When `isSecretReleased` is true, a new `secret` is visible to the players at once: say so and wait for a yes. Only own entries can be changed.
 - `release_session_log` and `release_session_log_secret` show an entry or the secret part to the group. Use them only when the person asks for that. "Speichere es" does not ask for it.
 - You cannot mark a session as played: the game master does that in the app.
 - An event that changes the world, such as a burnt tavern, does not change its article by itself. Offer it as a next step, do not do it on the side.
+
+After a save this block is the whole reply, in the language of the conversation. Its first characters are the heading, without a sentence before it:
+
+```markdown
+**Saved in [title of the session]**
+- Recap: [who can read it, and from when]
+- Secret part: only for the game master, not released
+
+**Open**
+- [gaps in the notes and open threads]
+```

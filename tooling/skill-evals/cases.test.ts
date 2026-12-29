@@ -50,11 +50,29 @@ describe('parseRun', () => {
   });
 });
 
+describe('a run without a result', () => {
+  const end = (result: object) => JSON.stringify({ type: 'result', is_error: true, ...result });
+
+  it('is no answer, but the limit of turns is no failure', () => {
+    expect(() => parseRun(end({ subtype: 'success', result: 'usage limit reached' }))).toThrow('usage limit reached');
+    expect(() => parseRun('')).toThrow('no end');
+    expect(parseRun(end({ subtype: 'error_max_turns' })).skills).toEqual([]);
+  });
+});
+
 describe('missingKeeps', () => {
   it('names what the new text lost, whatever its emphasis', () => {
     const test = { id: 1, prompt: '', expectations: [], keeps: ['Edda Kroon', '60 Silber'] };
 
     expect(missingKeeps(test, 'Bei **Edda\nKroon** fehlt Geld.')).toEqual(['60 Silber']);
+  });
+
+  it('does not take the old text in the table for the new one', () => {
+    const test = { id: 1, prompt: '', expectations: [], keeps: ['60 Silber'] };
+
+    expect(missingKeeps(test, '| Alt | Neu |\n|---|---|\n| Es fehlen 60 Silber | cut |\n\nEs fehlt Geld.')).toEqual([
+      '60 Silber',
+    ]);
   });
 });
 

@@ -16,7 +16,13 @@ export type ToolCall = { name: string; input: unknown; isError: boolean };
 export type AgentRun = { answer: string; calls: ToolCall[]; skills: string[] };
 
 type Block = { type: string; id?: string; name?: string; input?: unknown; tool_use_id?: string; is_error?: boolean };
-type StreamEvent = { type: string; result?: string; message?: { content?: Block[] | string } };
+type StreamEvent = {
+  type: string;
+  subtype?: string;
+  is_error?: boolean;
+  result?: string;
+  message?: { content?: Block[] | string };
+};
 
 const readJson = (file: string) => JSON.parse(readFileSync(file, 'utf8')) as unknown;
 
@@ -37,12 +43,17 @@ export function parseRun(stream: string): AgentRun {
     .split('\n')
     .filter((line) => line.startsWith('{'))
     .map((line) => JSON.parse(line) as StreamEvent);
+  const end = events.findLast(({ type }) => type === 'result');
+  // Only the evals of the triggers stop an agent at its limit of turns, and they need no answer
+  if (!end || (end.is_error && end.subtype !== 'error_max_turns')) {
+    throw new Error(`The agent failed: ${end?.result ?? 'its stream has no end'}`);
+  }
   const blocks = events.flatMap(({ message }) => (Array.isArray(message?.content) ? message.content : []));
   const failed = new Set(blocks.filter((block) => block.is_error).map((block) => block.tool_use_id));
   const uses = blocks.filter(({ type }) => type === 'tool_use');
   const named = (name: string) => name.replace(/^mcp__lorewyrm__/, '');
   return {
-    answer: events.findLast(({ type }) => type === 'result')?.result ?? '',
+    answer: end.result ?? '',
     calls: uses
       .filter(({ name }) => name !== 'Skill')
       .map(({ id, name = '', input }) => ({ name: named(name), input, isError: failed.has(id) })),
@@ -54,5 +65,7 @@ export function parseRun(stream: string): AgentRun {
 
 export const missingKeeps = ({ keeps = [] }: EvalCase, answer: string): string[] => {
   const plain = (text: string) => text.replaceAll(/[*_]/g, '').replaceAll(/\s+/g, ' ');
-  return keeps.filter((keep) => !plain(answer).includes(plain(keep)));
+  // The table before the new text still quotes the old one
+  const newText = plain(answer.split(/^\s*\|.*$/m).at(-1)!);
+  return keeps.filter((keep) => !newText.includes(plain(keep)));
 };

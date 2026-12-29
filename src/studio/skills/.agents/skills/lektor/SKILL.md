@@ -44,7 +44,15 @@ The most serious first: what stops the evening, then what a player will ask abou
 - Smallest fix: [one change, as small as possible, made of what exists]
 ```
 
-Before you report, try to refute each finding: look in every text you read for the sentence that already answers it. A finding needs a place you can quote. Invent none to look thorough, and do not pass off taste, an open question the author left on purpose, a gap you did not look up, or something a game master easily settles at the table as a hole. When you are not sure that something is a mistake, ask about it apart from the findings. When everything holds, say that in one or two sentences, name what you checked, and stop.
+**Then try to refute each finding, before you report it.** Three questions, and one "yes" strikes it from the list:
+
+- Does a sentence in one of the texts already answer it, also half of it? Look for the sentence the author would point to.
+- Does it only happen to a group that does something odd, or in a case that you had to construct?
+- Is it only not worked out yet, such as how many thugs come, what they say, or how the group hears of a place? That is preparation, and a game master settles it at the table.
+
+What is left breaks the evening, sends the players after something that leads nowhere, or are two texts that cannot both be true. Name each one as a finding of its own, small ones too: an object that is described and has no use is one, even when the fix of another finding would give it a use. Taste and an open question the author left on purpose are never findings. When you are not sure that something is a mistake, ask about it apart from the findings.
+
+**When nothing is left, the plot holds, and the whole answer is short:** say so in one or two sentences, name what you checked, and stop. No numbered list and no proposals. A clean verdict is a useful result, and three small remarks after "it holds" take it back.
 
 The fix is a proposal. Do not rewrite the plot, that is the work of the `dungeon-master` skill.
 
@@ -72,11 +80,11 @@ Side by side, so that the person can decide on each change:
 [what you left alone and why, in one line, and which details are missing, as questions]
 ```
 
-One row for each paragraph that changed, also for a text without problems in its content. Save only after a yes, also when the request already said "überarbeite". The one exception is a person who says that they do not want to see it first.
+One row for each paragraph that changed, also for a text without problems in its content. Save only after a yes to these changes. Here this counts more than the rule of the session: also a request such as "überarbeite und speichere" shows them first, because nobody can say yes to words they have not seen.
 
 ### Save
 
-`update_article` replaces everything it gets and empties the summary, content, parent and references that you leave out. So read the article with `get_article` right before and pass on the rest unchanged. The details of an NPC go into `npc` as a whole, or stay out when none of them changed. For an own entry in a session `update_session_log` replaces the text; the entries of others cannot be changed.
+`update_article` replaces everything it gets and empties the summary, content, parent and references that you leave out. So read the article with `get_article` right before and pass on the rest unchanged. The details of an NPC go into `npc` as a whole, or stay out when none of them changed. For an own entry in a session `update_session_log` replaces the text and the character, so pass on the `characterId` of a diary; the entries of others cannot be changed.
 
 ## A whole world or campaign
 

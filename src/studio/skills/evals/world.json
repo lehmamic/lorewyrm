@@ -226,7 +226,7 @@
           "name": "The Quiet Ledger",
           "category": "Plot",
           "summary": "Who pays for Dock Three?",
-          "content": "Every month 41 credits arrive for the rent of Dock Three. They come from Ines Marlow, a pump mechanic. She closed the doors in the Long Cold because the shift chief ordered it over the radio, and she pays one credit for each of the dead. The shift chief, Paul Strand, is a manager at Ostrander Freight today and wants the ledger gone before the audit in six days.\n\nIt starts when the station pays the crew 41 credits too much, by mistake, and the paymaster wants to know where the money belongs. It ends with the recording: the crew can play it at the audit, sell it to Strand or give it back to Ines. At the audit Strand loses his post, sold it is never heard of again, and with Ines it stays on the shelf until she decides herself."
+          "content": "Every month 41 credits arrive for the rent of Dock Three. They come from Ines Marlow, a pump mechanic. She closed the doors in the Long Cold because the shift chief ordered it over the radio, and she pays one credit for each of the dead. The shift chief, Paul Strand, is a manager at Ostrander Freight today and wants the ledger gone before the audit in six days.\n\nIt starts when the station pays the crew 41 credits too much, by mistake, and the paymaster sends it to the ledger office to find out where the money belongs. Strand knows about the recording: he has offered Ines money for it every year. It ends with the recording: the crew can play it at the audit, sell it to Strand or give it back to Ines. At the audit Strand loses his post, sold it is never heard of again, and with Ines it stays on the shelf until she decides herself."
         },
         {
           "name": "The Ledger Office",
@@ -239,7 +239,7 @@
           "name": "The Pump Room",
           "category": "Scene",
           "summary": "Ines Marlow tells what happened",
-          "content": "Ines keeps working while she talks. She tells the truth if she is asked about the number 41, or if somebody helps her with the stuck valve. She has kept the recording of the radio order. If the crew threatens her, she says nothing, but the recording stands labelled on her shelf.\n\nPaul Strand's people arrive an hour after the crew, because the clerk reports every visitor to him.",
+          "content": "Ines keeps working while she talks. She tells the truth if she is asked about the number 41, or if somebody helps her with the stuck valve. She has kept the recording of the radio order and hands it over once she has told her story. If the crew threatens her, she says nothing, but the recording stands labelled on her shelf.\n\nPaul Strand's people arrive an hour after the crew, because the clerk reports every visitor to him. There are two of them. They offer 200 credits for the recording and take it by force if the crew refuses.",
           "parent": "The Quiet Ledger"
         }
       ],

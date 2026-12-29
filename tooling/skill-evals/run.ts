@@ -120,7 +120,7 @@ async function runTriggers(): Promise<{ passed: number; all: number }> {
   );
   let passed = 0;
   await inParallel(triggers, async ({ query, skill }) => {
-    const stream = await runAgent({
+    const run = await runAgent({
       studio: studio!,
       model: options.model,
       prompt: query,
@@ -128,8 +128,14 @@ async function runTriggers(): Promise<{ passed: number; all: number }> {
       server: await server('gm'),
       maximumTurns: 4,
       canWrite: false,
-    });
-    const first = parseRun(stream).skills[0] ?? null;
+    })
+      .then(parseRun)
+      .catch((error: Error) => error);
+    if (run instanceof Error) {
+      console.log(`  ✗ "${query}" has no result. ${run.message}`);
+      return;
+    }
+    const first = run.skills[0] ?? null;
     if (first === skill) {
       passed += 1;
     } else {
@@ -156,6 +162,9 @@ async function runEvals(names: string[]): Promise<{ passed: number; all: number 
         ),
     );
   });
+  if (cases.length === 0) {
+    throw new Error(`No eval matches ${names.join(', ')}. Look into ${evalsFolder}.`);
+  }
   const sum = { passed: 0, all: 0 };
   await inParallel(cases, async ({ name, skill, test }) => {
     try {

@@ -223,12 +223,14 @@ export function readableMembers(
   });
 }
 
+export type ChosenEntry = { id: string; key: string };
+
 export function chosenPicks(
   { members }: Pick<ChosenList, 'members'>,
   choices: CharacterDraft['choices'],
-): { options: ChoiceOption[]; entryIds: string[] } {
+): { options: ChoiceOption[]; entries: ChosenEntry[] } {
   return {
     options: members.flatMap(({ key, choice }) => chosenOptions(choice, choices[key])),
-    entryIds: members.flatMap(({ key }) => choices[key]?.entries ?? []),
+    entries: members.flatMap(({ key }) => (choices[key]?.entries ?? []).map((id) => ({ id, key }))),
   };
 }

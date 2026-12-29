@@ -30,7 +30,9 @@ type RollTableDialogProps = {
   targets?: LootTargets;
 };
 
-function DialogTable({ campaignId, source, targets }: Omit<RollTableDialogProps, 'isOpen' | 'onOpenChange'>) {
+type DialogTableProps = Omit<RollTableDialogProps, 'isOpen' | 'onOpenChange'> & { onHandedOver: () => void };
+
+function DialogTable({ campaignId, source, targets, onHandedOver }: DialogTableProps) {
   const { t } = useLingui();
   const [picked, setPicked] = useState<string | null>(null);
   const tableId = 'tableId' in source ? source.tableId : picked;
@@ -49,7 +51,13 @@ function DialogTable({ campaignId, source, targets }: Omit<RollTableDialogProps,
         </Button>
       )}
       <DialogDetails>
-        <RollTable key={tableId} tableId={tableId} campaignId={campaignId} targets={targets} />
+        <RollTable
+          key={tableId}
+          tableId={tableId}
+          campaignId={campaignId}
+          targets={targets}
+          onHandedOver={onHandedOver}
+        />
       </DialogDetails>
     </>
   );
@@ -66,7 +74,8 @@ export function RollTableDialog({ isOpen, onOpenChange, ...content }: RollTableD
           <DialogDescription>{t`Only you see the result.`}</DialogDescription>
         </DialogHeader>
         <DialogBody>
-          <DialogTable {...content} />
+          {/* Closes, so that the toast with its undo is in reach */}
+          <DialogTable {...content} onHandedOver={() => onOpenChange(false)} />
         </DialogBody>
       </DialogContent>
     </Dialog>

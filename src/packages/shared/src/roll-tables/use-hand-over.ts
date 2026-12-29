@@ -8,7 +8,7 @@ import { countedName } from '../loot/loot-item';
 import type { HandedItem } from './handed-items';
 import type { LootTarget } from './loot-target';
 
-export function useHandOver() {
+export function useHandOver(onHandedOver?: () => void) {
   const { t } = useLingui();
   const showError = useErrorToast();
   const showUndo = useUndoToast();
@@ -25,10 +25,11 @@ export function useHandOver() {
       try {
         const undo = await target.add(items);
         showUndo({ title: t`${name} received ${what}`, onUndo: () => void undo().catch(showError) });
+        onHandedOver?.();
       } catch (error) {
         showError(error);
       }
     },
-    [showError, showUndo, t],
+    [onHandedOver, showError, showUndo, t],
   );
 }

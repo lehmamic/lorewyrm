@@ -92,7 +92,7 @@ export function RollResult({ node, name, depth = 0, ...surroundings }: RollResul
             <RollControl
               variant={key === rootKey ? ButtonVariant.Primary : ButtonVariant.Ghost}
               iconStart={<Dices aria-hidden />}
-              aria-label={isRolled ? t`Roll ${name} again` : t`Roll ${name}`}
+              aria-label={isRolled ? t`Roll again: ${name}` : t`Roll ${name}`}
               onClick={() => actions.rollAgain(key)}
             >
               {isRolled ? t`Roll again` : t`Roll`}

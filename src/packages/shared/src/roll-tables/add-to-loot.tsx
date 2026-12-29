@@ -15,9 +15,11 @@ import type { LootTarget, LootTargetGroup } from './loot-target';
 import { RollControl, TargetItem } from './roll-table.styled';
 import { useHandOver } from './use-hand-over';
 
-export function DirectAddToLoot({ target, items }: { target: LootTarget; items: readonly HandedItem[] }) {
+type DirectAddToLootProps = { target: LootTarget; items: readonly HandedItem[]; onHandedOver?: () => void };
+
+export function DirectAddToLoot({ target, items, onHandedOver }: DirectAddToLootProps) {
   const { t } = useLingui();
-  const handOver = useHandOver();
+  const handOver = useHandOver(onHandedOver);
 
   return (
     <RollControl
@@ -30,11 +32,15 @@ export function DirectAddToLoot({ target, items }: { target: LootTarget; items: 
   );
 }
 
-type AddToLootMenuProps = { groups: readonly LootTargetGroup[]; items: readonly HandedItem[] };
+type AddToLootMenuProps = {
+  groups: readonly LootTargetGroup[];
+  items: readonly HandedItem[];
+  onHandedOver?: () => void;
+};
 
-export function AddToLootMenu({ groups, items }: AddToLootMenuProps) {
+export function AddToLootMenu({ groups, items, onHandedOver }: AddToLootMenuProps) {
   const { t } = useLingui();
-  const handOver = useHandOver();
+  const handOver = useHandOver(onHandedOver);
   const filled = groups.filter(({ targets }) => targets.length > 0);
 
   return (

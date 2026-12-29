@@ -23,9 +23,15 @@ import { useTableTexts } from './use-table-texts';
 
 const campaignTargets: LootTargets = { kind: 'campaign' };
 
-type HandOverProps = { campaignId: string; targets: LootTargets; rolled: RolledTable; entries: TableEntries };
+type HandOverProps = {
+  campaignId: string;
+  targets: LootTargets;
+  rolled: RolledTable;
+  entries: TableEntries;
+  onHandedOver?: () => void;
+};
 
-function HandOver({ campaignId, targets, rolled, entries }: HandOverProps) {
+function HandOver({ campaignId, targets, rolled, entries, onHandedOver }: HandOverProps) {
   const { t } = useLingui();
   const texts = useTableTexts(entries);
   const items = handedItemsOf(rolled.results, entries, texts.handOver);
@@ -36,9 +42,9 @@ function HandOver({ campaignId, targets, rolled, entries }: HandOverProps) {
 
   switch (targets.kind) {
     case 'direct':
-      return <DirectAddToLoot target={targets.target} items={items} />;
+      return <DirectAddToLoot target={targets.target} items={items} onHandedOver={onHandedOver} />;
     case 'groups':
-      return <AddToLootMenu groups={targets.groups} items={items} />;
+      return <AddToLootMenu groups={targets.groups} items={items} onHandedOver={onHandedOver} />;
     case 'campaign':
       return (
         <QueryBoundary
@@ -46,7 +52,7 @@ function HandOver({ campaignId, targets, rolled, entries }: HandOverProps) {
           errorFallback={<Alert tone={Tone.Danger} title={t`Who can get this could not be loaded`} />}
         >
           <CampaignLootTargets campaignId={campaignId} preferredEncounterIds={targets.preferredEncounterIds}>
-            {(groups) => <AddToLootMenu groups={groups} items={items} />}
+            {(groups) => <AddToLootMenu groups={groups} items={items} onHandedOver={onHandedOver} />}
           </CampaignLootTargets>
         </QueryBoundary>
       );
@@ -60,9 +66,10 @@ type RollTableViewProps = {
   campaignId: string | null;
   targets: LootTargets;
   canRoll: boolean;
+  onHandedOver?: () => void;
 };
 
-function RollTableView({ tableId, table, entries, campaignId, targets, canRoll }: RollTableViewProps) {
+function RollTableView({ tableId, table, entries, campaignId, targets, canRoll, onHandedOver }: RollTableViewProps) {
   const { t } = useLingui();
   const texts = useTableTexts(entries);
   const [rolled, setRolled] = useRollResult(campaignId, tableId);
@@ -110,7 +117,13 @@ function RollTableView({ tableId, table, entries, campaignId, targets, canRoll }
           <RollResult node={rolled} name={name} entries={entries} texts={texts} actions={actions} />
           {campaignId && (
             <RollControls>
-              <HandOver campaignId={campaignId} targets={targets} rolled={rolled} entries={entries} />
+              <HandOver
+                campaignId={campaignId}
+                targets={targets}
+                rolled={rolled}
+                entries={entries}
+                onHandedOver={onHandedOver}
+              />
             </RollControls>
           )}
         </ResultBlock>
@@ -138,9 +151,17 @@ export type RollTableProps = {
   shownTable?: Table;
   targets?: LootTargets;
   isReadOnly?: boolean;
+  onHandedOver?: () => void;
 };
 
-export function RollTable({ tableId, campaignId, shownTable, targets = campaignTargets, isReadOnly }: RollTableProps) {
+export function RollTable({
+  tableId,
+  campaignId,
+  shownTable,
+  targets = campaignTargets,
+  isReadOnly,
+  onHandedOver,
+}: RollTableProps) {
   const { t } = useLingui();
   const { entries: loaded, hasFailed, retry } = useTableEntries([tableId], campaignId);
 
@@ -176,6 +197,7 @@ export function RollTable({ tableId, campaignId, shownTable, targets = campaignT
       campaignId={campaignId}
       targets={targets}
       canRoll={canRoll}
+      onHandedOver={onHandedOver}
     />
   );
 

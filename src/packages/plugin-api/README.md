@@ -566,6 +566,19 @@ Generated variants of one item, such as a sword with each bonus, would bury ever
 }
 ```
 
+## Parts that come from the SRD
+
+The compendium pack in `compendium/` whose main source has the kind `srd` completes the entries of books with the same id. What a book
+lacks, such as a picture, a language of a text, `choices`, a `rollTable` or a key of `data`, comes from your pack as a whole. Your plugin always gets the
+completed entry and has nothing to do for it.
+
+- An empty list or object counts as missing. An entry names in `omits` (API 1.49) what it leaves out on purpose:
+  `"omits": ["data.choices", "image", "description.de"]`.
+- Tools that read packs themselves complete them with `completeEntries` of this package.
+
+The rule for authors of packs is in
+[the guide for content packs](https://github.com/lehmamic/lorewyrm/blob/main/docs/03-content-packs.md#what-a-book-does-not-have).
+
 ## Packs and the order of the inventory
 
 An entry that names `contents` (API 1.36) holds other entries, such as a pack of gear. The player sees the button "Unpack" at it.
@@ -899,7 +912,7 @@ The test kit reports a shop that cannot give change, as `shopErrors` does.
 
 ## Random tables
 
-Since API `1.49` an entry can carry a `rollTable`, which the game master rolls in the compendium. Only the game master rolls, and the app
+Since API `1.50` an entry can carry a `rollTable`, which the game master rolls in the compendium. Only the game master rolls, and the app
 puts the result into the loot of a fight or an NPC.
 
 ```json
@@ -926,7 +939,7 @@ puts the result into the loot of a fight or an NPC.
   100 dice or 1000 sides, a `table` of the same pack that has no `rollTable`, and tables that form a circle. An entry that another pack
   brings only warns.
 
-Name `1.49` in `manifest.json` when you use it, an older server refuses the package otherwise.
+Name `1.50` in `manifest.json` when you use it, an older server refuses the package otherwise.
 
 ## Notes in groups
 
@@ -1245,6 +1258,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.49.x` describes API `1.49`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.50.x` describes API `1.50`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

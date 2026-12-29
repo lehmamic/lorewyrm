@@ -32,4 +32,5 @@ public sealed record CompendiumEntryResponse(
     int SchemaVersion,
     IReadOnlyList<EntryFacetResponse> Facets,
     EntryRarityResponse? Rarity,
-    IReadOnlyList<string> ReplacedIds);
+    IReadOnlyList<string> ReplacedIds,
+    EntryCompletionResponse? Completion = null);

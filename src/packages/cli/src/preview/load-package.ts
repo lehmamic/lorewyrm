@@ -1,7 +1,15 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { ContentPack, GoldenCase, PluginBundle, PluginManifest, PluginPack } from '@lorewyrm/plugin-api';
+import {
+  completeEntries,
+  type ContentPack,
+  type Entry,
+  type GoldenCase,
+  type PluginBundle,
+  type PluginManifest,
+  type PluginPack,
+} from '@lorewyrm/plugin-api';
 import type { LoadedPackage, PreviewEntries } from '@lorewyrm/plugin-preview/protocol';
 
 import { PackageKind } from '../inspect/inspected-package.ts';
@@ -15,6 +23,7 @@ export type PackageSources = { directory: string; character?: string; additions:
 export async function readAdditions(
   paths: readonly string[],
   system: string | undefined,
+  srd: readonly Entry[] = [],
   warn: (message: string) => void = console.error,
 ): Promise<PreviewEntries[]> {
   const additions: PreviewEntries[] = [];
@@ -29,7 +38,12 @@ export async function readAdditions(
     if (inspected.problems.length > 0) {
       warn(`${displayPath(path)} has ${inspected.problems.length} problems, lorewyrm inspect shows what is wrong.`);
     }
-    additions.push(...inspected.parts.map(({ originalLanguage, entries }) => ({ originalLanguage, entries })));
+    additions.push(
+      ...inspected.parts.map((part) => ({
+        originalLanguage: part.originalLanguage,
+        entries: completeEntries(part, srd),
+      })),
+    );
   }
   return additions;
 }
@@ -45,7 +59,9 @@ export async function loadPackage(
     pack: readJson<PluginPack>(join(output, 'pack.json')),
   };
   const { id: system, version } = bundle.manifest;
-  const compendium = [...builtCompendium(output), ...(await readAdditions(additions, system))];
+  const built = builtCompendium(output);
+  const srd = built.flatMap((part) => part.entries);
+  const compendium = [...built, ...(await readAdditions(additions, system, srd))];
   const entries = [...bundle.pack.entries, ...compendium.flatMap((part) => part.entries)];
   const goldenFile = join(output, 'golden.json');
   const golden = existsSync(goldenFile) ? readJson<GoldenCase[]>(goldenFile) : [];

@@ -89,10 +89,10 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
         if (search.Order is { } order)
         {
             var matches = await shown
-                .Select(entry => new { entry.Id, entry.View.PackId, entry.View.Tags, entry.View.SortNames })
+                .Select(entry => new { entry.Id, entry.View.PackId, entry.View.Source, entry.View.Tags, entry.View.SortNames })
                 .ToListAsync(cancellationToken);
             var data = order.ReadsData(search.Types)
-                ? await LoadDataAsync([.. matches.Select(match => (match.Id, match.PackId))], cancellationToken)
+                ? await LoadDataAsync([.. matches.Select(match => (match.Id, match.PackId, match.Source))], cancellationToken)
                 : [];
             total = matches.Count;
             ids =
@@ -384,17 +384,27 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
     }
 
     private async Task<Dictionary<string, string?>> LoadDataAsync(
-        IReadOnlyList<(string Id, string PackId)> shown, CancellationToken cancellationToken)
+        IReadOnlyList<(string Id, string PackId, string Source)> shown, CancellationToken cancellationToken)
     {
         var ids = shown.Select(entry => entry.Id).ToArray();
-        var packs = shown.ToDictionary(entry => entry.Id, entry => entry.PackId, StringComparer.Ordinal);
+        var views = shown.ToDictionary(entry => entry.Id, StringComparer.Ordinal);
         var entries = await _entries.Find(entry => ids.Contains(entry.Id))
-            .Project(entry => new { entry.Id, Layers = entry.Layers!.Select(layer => new { layer.PackId, layer.Data }) })
+            .Project(entry => new
+            {
+                entry.Id,
+                Layers = entry.Layers!.Select(layer => new { layer.PackId, layer.Data }),
+                Completed = entry.SearchViews!.Select(view => new { view.PackId, view.Source, view.CompletedData }),
+            })
             .ToListAsync(cancellationToken);
 
         return entries.ToDictionary(
             entry => entry.Id,
-            entry => entry.Layers.FirstOrDefault(layer => layer.PackId == packs[entry.Id])?.Data,
+            entry =>
+            {
+                var (_, pack, source) = views[entry.Id];
+                return entry.Completed.FirstOrDefault(view => view.PackId == pack && view.Source == source)?.CompletedData
+                    ?? entry.Layers.FirstOrDefault(layer => layer.PackId == pack)?.Data;
+            },
             StringComparer.Ordinal);
     }
 

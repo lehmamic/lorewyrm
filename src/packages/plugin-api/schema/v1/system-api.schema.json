@@ -257,9 +257,16 @@
         },
         "image": { "$ref": "#/$defs/EntryImage" },
         "untranslated": {
-          "description": "Languages the entry has no text in on purpose. Its text falls back to the original language.",
+          "description": "Languages the entry has no text in on purpose. Its text comes from the SRD of the plugin in this language, else it falls back to the original language.",
           "type": "array",
           "items": { "$ref": "#/$defs/Locale" },
+          "uniqueItems": true
+        },
+        "omits": {
+          "description": "Parts that a book leaves out on purpose, such as data.choices, image or description.de. Every other part that a book lacks comes from the SRD of the plugin. Since API 1.49.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryPart" },
+          "minItems": 1,
           "uniqueItems": true
         },
         "schemaVersion": {
@@ -268,6 +275,11 @@
           "description": "Version of the entry shape. Missing means 1."
         }
       }
+    },
+    "EntryPart": {
+      "description": "A part of an entry that applies as a whole: a field, a key at the top of data or one language of a text. Since API 1.49.",
+      "type": "string",
+      "pattern": "^(image|tags|wordForms|listForms|choices|grants|rolls|progression|prerequisites|params|capacity|contents|rollTable|data(\\.[^.]+)?|(name|description|summary)(\\.[a-z]{2}(-[A-Z]{2})?)?)$"
     },
     "ContentsPart": {
       "type": "object",
@@ -279,7 +291,7 @@
       }
     },
     "RollTable": {
-      "description": "A random table of an entry: the game master rolls the dice and the app reads the row of the total. Since API 1.49.",
+      "description": "A random table of an entry: the game master rolls the dice and the app reads the row of the total. Since API 1.50.",
       "type": "object",
       "additionalProperties": false,
       "required": ["dice", "rows"],

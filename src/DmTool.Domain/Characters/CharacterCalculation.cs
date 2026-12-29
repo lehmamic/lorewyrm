@@ -11,7 +11,7 @@ public sealed record CharacterCalculation(
     string Stats,
     IReadOnlyDictionary<string, string> Rolls,
     IReadOnlyDictionary<ContentPackId, string>? ContentPacks = null,
-    IReadOnlyDictionary<CompendiumEntryId, ContentPackId>? UsedEntries = null)
+    IReadOnlyDictionary<CompendiumEntryId, UsedEntry>? UsedEntries = null)
 {
     public const string MissingPackVersion = "";
 
@@ -25,7 +25,7 @@ public sealed record CharacterCalculation(
 
     public bool UsesOtherLayersThan(IEnumerable<CompendiumEntry> entries, SourceAccess access) =>
         UsedEntries is { } used
-        && entries.Any(entry => used.TryGetValue(entry.Id, out var pack) && entry.IsShownDifferently(pack, access));
+        && entries.Any(entry => used.TryGetValue(entry.Id, out var usedEntry) && entry.IsShownDifferently(usedEntry, access));
 
     public CharacterCalculation AsOutdated() => this with { ContentPacks = null };
 
@@ -43,7 +43,7 @@ public sealed record CharacterCalculation(
             : this with { Stats = stats, Rolls = rolls, UsedEntries = used };
     }
 
-    private IReadOnlyDictionary<CompendiumEntryId, ContentPackId>? MapUsedEntries(EntryReferenceMap map)
+    private IReadOnlyDictionary<CompendiumEntryId, UsedEntry>? MapUsedEntries(EntryReferenceMap map)
     {
         if (UsedEntries is null)
         {
@@ -52,14 +52,20 @@ public sealed record CharacterCalculation(
 
         var before = JsonSerializer.Serialize(UsedEntries
             .OrderBy(used => used.Key.Value, StringComparer.Ordinal)
-            .ToDictionary(used => used.Key.Value, used => used.Value.Value, StringComparer.Ordinal));
+            .ToDictionary(used => used.Key.Value, used => PacksOf(used.Value), StringComparer.Ordinal));
         var after = map("calculation.usedEntries", EntryReferenceForm.Json, before);
 
         return after == before
             ? UsedEntries
-            : JsonSerializer.Deserialize<Dictionary<string, string>>(after)!
-                .ToDictionary(used => CompendiumEntryId.From(used.Key), used => ContentPackId.From(used.Value));
+            : JsonSerializer.Deserialize<Dictionary<string, string[]>>(after)!
+                .ToDictionary(used => CompendiumEntryId.From(used.Key), used => ToUsedEntry(used.Value));
     }
+
+    private static string[] PacksOf(UsedEntry used) =>
+        used.CompletedBy is { } completedBy ? [used.PackId.Value, completedBy.Value] : [used.PackId.Value];
+
+    private static UsedEntry ToUsedEntry(string[] packs) =>
+        new(ContentPackId.From(packs[0]), packs.Length > 1 ? ContentPackId.From(packs[1]) : null);
 
     private bool IsOutdated(string usedVersion, ContentPack? installed) =>
         usedVersion != (installed?.Version ?? MissingPackVersion)

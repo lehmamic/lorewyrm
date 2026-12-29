@@ -243,13 +243,14 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
                 "{}",
                 new Dictionary<string, string>(),
                 packs,
-                packs?.ToDictionary(pack => CompendiumEntryId.From("dnd-2024:spell:ember-dart"), pack => pack.Key)));
+                packs?.ToDictionary(pack => CompendiumEntryId.From("dnd-2024:spell:ember-dart"), pack => new UsedEntry(pack.Key, ContentPackId.From("open")))));
             await repository.AddAsync(character, Token);
 
             var loaded = (await repository.FindByIdAsync(character.Id, Token))!;
 
             Assert.Equal("1.2.0", loaded.StateVersion.Value);
             Assert.Equal(packs, loaded.Calculation!.ContentPacks);
+            Assert.Equal(character.Calculation!.UsedEntries, loaded.Calculation.UsedEntries);
         }
     }
 

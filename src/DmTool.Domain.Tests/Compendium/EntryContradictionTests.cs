@@ -73,14 +73,14 @@ public sealed class EntryContradictionTests
     {
         var entry = Layered(Dart, Layer(data: "1"), AlmanacLayer("2"));
 
-        Assert.True(entry.IsShownDifferently(AlmanacPack, Tiers([Book], [Almanac])));
-        Assert.False(entry.IsShownDifferently(AlmanacPack, Tiers([Almanac], [Book])));
-        Assert.False(entry.IsShownDifferently(AlmanacPack, Tiers([Book])));
+        Assert.True(entry.IsShownDifferently(new UsedEntry(AlmanacPack), Tiers([Book], [Almanac])));
+        Assert.False(entry.IsShownDifferently(new UsedEntry(AlmanacPack), Tiers([Almanac], [Book])));
+        Assert.False(entry.IsShownDifferently(new UsedEntry(AlmanacPack), Tiers([Book])));
         Assert.False(Layered(Dart, Layer(), AlmanacLayer("2") with { RemovedAt = WorldFactory.CreatedAt })
-            .IsShownDifferently(AlmanacPack, Tiers([Book], [Almanac])));
+            .IsShownDifferently(new UsedEntry(AlmanacPack), Tiers([Book], [Almanac])));
     }
 
-    private static string HashOf(EntryLayer layer) => layer.Rules.Data!;
+    private static string HashOf(EntryView view) => view.Rules.Data!;
 
     private static IEnumerable<(string Shown, string Replaced)> Pairs(IEnumerable<EntryContradiction> found) =>
         found.Select(pair => (pair.Shown.Source, pair.Replaced.Source));

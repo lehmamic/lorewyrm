@@ -7,7 +7,7 @@ using DmTool.Testing;
 
 namespace DmTool.IntegrationTests.RulePlugins;
 
-public sealed class RandomTableApiTests(SharedApi factory)
+public sealed class RandomTableApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private const string Srd = "drift-caravan-srd";
     private const string Hoard = "drift-caravan:chance-table:hoard";

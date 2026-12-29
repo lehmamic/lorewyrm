@@ -343,6 +343,13 @@ export type Prerequisite =
       has: EntryId;
     };
 /**
+ * A part of an entry that applies as a whole: a field, a key at the top of data or one language of a text. Since API 1.49.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryPart".
+ */
+export type EntryPart = string;
+/**
  * Path into the character or the derived stats, such as values.str or entries:item.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -768,9 +775,15 @@ export interface Entry {
   variants?: EntryVariant[];
   image?: EntryImage;
   /**
-   * Languages the entry has no text in on purpose. Its text falls back to the original language.
+   * Languages the entry has no text in on purpose. Its text comes from the SRD of the plugin in this language, else it falls back to the original language.
    */
   untranslated?: Locale[];
+  /**
+   * Parts that a book leaves out on purpose, such as data.choices, image or description.de. Every other part that a book lacks comes from the SRD of the plugin. Since API 1.49.
+   *
+   * @minItems 1
+   */
+  omits?: EntryPart[];
   /**
    * Version of the entry shape. Missing means 1.
    */
@@ -889,7 +902,7 @@ export interface ContentsPart {
   quantity: number;
 }
 /**
- * A random table of an entry: the game master rolls the dice and the app reads the row of the total. Since API 1.49.
+ * A random table of an entry: the game master rolls the dice and the app reads the row of the total. Since API 1.50.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "RollTable".

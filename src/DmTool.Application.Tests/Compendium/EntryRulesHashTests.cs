@@ -20,14 +20,14 @@ public sealed class EntryRulesHashTests
     public void ComparesRuleDataWithoutLabelsKeyOrderAndNotation(string first, string second, bool isSame) =>
         Assert.Equal(
             isSame,
-            EntryRulesHash.Of(Layer(data: first))
-                == EntryRulesHash.Of(Layer(data: second, name: Text("Other", "Anders"), description: Text("Other text."))));
+            HashOf(Layer(data: first))
+                == HashOf(Layer(data: second, name: Text("Other", "Anders"), description: Text("Other text."))));
 
     [Fact]
     public void CoversEveryPartOfTheRulesButParamsAndCapacity()
     {
         var layer = Layer(data: "1");
-        string HashWith(EntryRules rules) => EntryRulesHash.Of(layer with { Rules = rules });
+        string HashWith(EntryRules rules) => HashOf(layer with { Rules = rules });
         EntryRules[] changed =
         [
             layer.Rules with { Choices = "1" }, layer.Rules with { Grants = "1" }, layer.Rules with { Rolls = "1" },
@@ -35,7 +35,20 @@ public sealed class EntryRulesHashTests
             layer.Rules with { Contents = "1" },
         ];
 
-        Assert.Equal(EntryRulesHash.Of(layer), HashWith(layer.Rules with { Params = "1", Capacity = "2" }));
+        Assert.Equal(HashOf(layer), HashWith(layer.Rules with { Params = "1", Capacity = "2" }));
         Assert.Equal(7, changed.Append(layer.Rules).Select(HashWith).Distinct().Count());
     }
+
+    [Fact]
+    public void ComparesTheRulesThatApplyWithThePartsOfTheSrd()
+    {
+        var srd = SrdLayer(data: """{"ac":15,"hp":3}""", name: Text("Ember Dart", "Glutpfeil"));
+
+        Assert.Equal(
+            HashOf(Layer(data: """{"ac":15,"hp":3}"""), srd),
+            HashOf(Layer(data: """{"ac":15}"""), srd));
+    }
+
+    private static string HashOf(params EntryLayer[] layers) =>
+        EntryRulesHash.Of(Layered("dnd-2024:spell:ember-dart", layers).Views[0]);
 }

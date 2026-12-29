@@ -123,10 +123,39 @@ An entry with `"unlisted": true`, such as a generated variant of one item, is le
 narrows it. Links and pickers show it as any other entry. See the
 [plugin API](../src/packages/plugin-api/README.md#entries-outside-the-default-list). This needs plugin API 1.43.
 
+### What a book does not have
+
+An entry of a book with the id of an entry in the free rules (SRD) of the rule plugin needs only what the book has itself. Everything else
+comes from the SRD, for everyone who has the book open:
+
+| Part | Name in `omits` |
+|---|---|
+| Picture, tags, word forms, list forms | `image`, `tags`, `wordForms`, `listForms` |
+| Rule parts | `choices`, `grants`, `rolls`, `progression`, `prerequisites`, `params`, `capacity`, `contents`, `rollTable` |
+| Each top-level key of `data`, with its facet | `data.<key>`, or `data` for all |
+| Each language of a text | `name.<language>`, `description.<language>`, `summary.<language>`, or without a language for all |
+
+- **What the book has counts as a whole,** also when it holds less than the SRD. Lists and the values below a key of `data` are never mixed.
+- An empty list, an empty object and an empty text count as missing.
+- To leave a part out on purpose, name it in `omits`. It then stays as it is in the book instead of coming from the SRD:
+
+```json
+{ "id": "dnd-2024:monster:reed-stalker", "type": "monster", "name": { "en": "Reed Stalker" }, "omits": ["data.choices", "image", "description.de"] }
+```
+
+- A text is shown in the language of the reader from the book, else in that language from the SRD, else in the original language of the book.
+- `untranslated` does not keep a language of the SRD out, `omits` does.
+- Only the SRD fills a book. Between books the order of the campaign decides, and one book never shows parts of another. `unlisted` is
+  decided by the book alone.
+- The page of an entry says which text or picture comes from the SRD, with its source and license.
+- Characters are calculated again when a part from the SRD changes.
+
+`lorewyrm plugin preview --with <pack>` and `lorewyrm pack check-options` complete the entries in the same way. `omits` needs plugin API 1.49.
+
 ### Random tables
 
 An entry with a `rollTable` is a table that the game master rolls in the compendium, and the result goes into loot. The shape and an example
-are in the [plugin API](../src/packages/plugin-api/README.md#random-tables). This needs plugin API 1.49.
+are in the [plugin API](../src/packages/plugin-api/README.md#random-tables). This needs plugin API 1.50.
 
 `pack validate` and the server refuse a table whose rows do not cover the dice exactly once, dice above the limits and tables that form a
 circle. A table may name entries of another pack:
@@ -300,8 +329,10 @@ Rules of an item count only while it is equipped.
 | `feature` | | Nothing to calculate |
 
 The sheet names every entry with a rule whose condition does not hold. Ability scores cannot be a `target`. A rule
-with an unknown `kind` or condition is skipped. An entry with `armorRules`, also an empty list, decides for itself; an
-entry without it that has the id of one in the `armor-rules.json` of the plugin gets those rules, so that older packs keep working.
+with an unknown `kind` or condition is skipped. An entry with `armorRules` decides for itself. One
+without it, or with an empty list, gets the rules of the [SRD entry](#what-a-book-does-not-have). When neither has the key, the rules in the
+`armor-rules.json` of the plugin for that id apply. An entry that needs no rules although the SRD has some says both: `"armorRules": []` in `data` and
+`"omits": ["data.armorRules"]`.
 
 Martial Arts is decided per weapon: the SRD ends it while any other weapon is wielded, but in the app an equipped
 weapon is one that is ready, not one in the hand.

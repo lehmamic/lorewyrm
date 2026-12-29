@@ -1,5 +1,6 @@
-import type { Entry } from '@lorewyrm/plugin-api';
 import { describe, expect, it } from 'vitest';
+
+import type { Entry } from '@lorewyrm/plugin-api';
 
 import { requireValidRollTables, rollTableWarnings } from './roll-table-warnings.ts';
 

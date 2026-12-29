@@ -144,6 +144,7 @@ export default definePlugin({
       ].filter((fact) => fact.value !== ''),
       scores: [],
       sections: [],
+      values: {},
     };
   },
 

@@ -6,18 +6,14 @@ export const DocumentLayoutRoot = styled.div`
 `;
 
 export const DocumentLayoutGrid = styled.div`
+  --measure-prose: 100%;
+
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--layout-document-aside-width);
+  grid-template-columns:
+    minmax(0, 1fr)
+    clamp(var(--layout-document-aside-width), 25cqi, var(--layout-side-panel-width));
   align-items: start;
   gap: var(--space-8);
-
-  @container (min-width: 1040px) {
-    &[data-reading] {
-      grid-template-columns:
-        minmax(0, var(--measure-prose)) minmax(var(--layout-document-aside-width), var(--layout-side-panel-width))
-        minmax(0, 1fr);
-    }
-  }
 
   @container (max-width: 760px) {
     grid-template-columns: minmax(0, 1fr);

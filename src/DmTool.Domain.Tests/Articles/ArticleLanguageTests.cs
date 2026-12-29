@@ -88,6 +88,19 @@ public sealed class ArticleLanguageTests
     }
 
     [Fact]
+    public void ReplacingTheOtherTextsKeepsALanguageThatCannotBeWritten()
+    {
+        var newer = Bilingual();
+        var article = new Article(
+            newer.Id, newer.Scope, [.. newer.Texts, newer.Texts[0] with { Language = French, Name = "Péage" }],
+            newer.Category, null, null, newer.Status, [], [], null, newer.CreatedAt, null, null);
+
+        article.ReplaceOtherTexts(ContentLanguage.English, [], Later);
+
+        Assert.Equal(["en", "fr"], article.Texts.Select(text => text.Language.Value).Order());
+    }
+
+    [Fact]
     public void ATextIsAssignedToTheLanguageItIsWrittenIn()
     {
         var article = German("Toll House");

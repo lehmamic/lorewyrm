@@ -222,7 +222,9 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         }
 
         var text = RequireText(kept);
-        Texts = [text with { Npc = HiddenNpcTexts(text, languages) }, .. others.Select(Written)];
+        // Nobody can send a language this server cannot write, so it is not for this to remove.
+        var unwritable = Texts.Where(written => !ContentLanguage.Supported.Contains(written.Language)).ToList();
+        Texts = [text with { Npc = HiddenNpcTexts(text, languages) }, .. others.Select(Written), .. unwritable];
         UpdatedAt = now;
     }
 

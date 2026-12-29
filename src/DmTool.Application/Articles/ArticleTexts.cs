@@ -4,7 +4,7 @@ namespace DmTool.Application.Articles;
 
 internal static class ArticleTexts
 {
-    // What the search finds beside the shown text. Never a role, which may name a hidden title.
+    // What the search finds beside the shown text. Without the role, which may name a hidden title.
     public static IReadOnlyList<string> SearchTextsBeside(this Article article, ArticleText shown, bool withSummaries) =>
     [
         .. article.Texts

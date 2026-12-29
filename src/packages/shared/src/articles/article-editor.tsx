@@ -1,11 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
-import { type FormEvent, Fragment, useMemo, useRef, useState } from 'react';
+import { type FormEvent, Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import {
   Alert,
   Button,
   ButtonVariant,
+  dismissToast,
   DocumentAside,
   DocumentLayout,
   DocumentMain,
@@ -98,8 +99,19 @@ export function ArticleEditor({
   const [selected, setSelected] = useState<Locale>(() => initialDraft?.language ?? locale);
   const [nameError, setNameError] = useState<Locale | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
+  // The removed text that the undo toast can bring back, until something else is written in its language.
+  const removal = useRef<{ language: Locale; toastId: string } | null>(null);
   const [created, setCreated] = useState<ArticleListItem[]>([]);
   const isCampaign = scope.kind === ArticleScopeKind.Campaign;
+
+  useEffect(
+    () => () => {
+      if (removal.current) {
+        dismissToast(removal.current.toastId);
+      }
+    },
+    [],
+  );
   const isNew = articleId === null;
 
   useAnnounceUnsavedInput(JSON.stringify(draft) !== JSON.stringify(saved));
@@ -129,11 +141,19 @@ export function ArticleEditor({
   const set = (patch: Partial<ArticleDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const setNpc = (patch: Partial<NpcDraft>) =>
     setDraft((current) => ({ ...current, npc: current.npc && { ...current.npc, ...patch } }));
-  const changeText = (language: Locale, change: (text: ArticleTextDraft) => ArticleTextDraft) =>
+  const forgetRemoval = (language: Locale) => {
+    if (removal.current?.language === language) {
+      dismissToast(removal.current.toastId);
+      removal.current = null;
+    }
+  };
+  const changeText = (language: Locale, change: (text: ArticleTextDraft) => ArticleTextDraft) => {
+    forgetRemoval(language);
     setDraft((current) => ({
       ...current,
       texts: { ...current.texts, [language]: change(current.texts[language]) },
     }));
+  };
   const text = draft.texts[selected];
   const setText = (patch: Partial<ArticleTextDraft>) => changeText(selected, (current) => ({ ...current, ...patch }));
   const shape = textShapeOf(draft, isCampaign);
@@ -143,6 +163,7 @@ export function ArticleEditor({
   const isNameMissing = nameError === selected && !text.name.trim();
 
   const assignLanguage = (to: Locale) => {
+    forgetRemoval(to);
     setDraft((current) => ({
       ...current,
       texts: { ...current.texts, [to]: current.texts[selected], [selected]: emptyText() },
@@ -155,7 +176,11 @@ export function ArticleEditor({
     const removed = draft.texts[language];
     const name = languageName(language);
     changeText(language, emptyText);
-    showUndo({ title: t`${name} text removed`, onUndo: () => changeText(language, () => removed) });
+    const toastId = showUndo({
+      title: t`${name} text removed`,
+      onUndo: () => changeText(language, () => removed),
+    });
+    removal.current = { language, toastId };
   };
 
   const createFrom = async (

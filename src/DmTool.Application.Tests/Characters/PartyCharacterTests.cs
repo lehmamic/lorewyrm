@@ -221,7 +221,7 @@ public sealed class PartyCharacterTests
         Assert.DoesNotContain(
             await new ListCampaignLinkTargetsQueryHandler(
                     _context.Campaigns, _context.Articles, _context.Characters, _context.Statblocks, _context.Scopes,
-                    _context.CharacterAccess, _context.Policy)
+                    _context.CharacterAccess, _context.Policy, _context.Readers)
                 .Handle(new ListCampaignLinkTargetsQuery(_campaign.Id), Token),
             target => target.Kind == LinkTargetKind.Character);
     }

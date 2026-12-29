@@ -37,7 +37,7 @@ public sealed class ListCampaignNpcsQueryHandler(
             .ToList();
 
         var ids = npcs.SelectMany(npc => npc.References).Select(reference => reference.Target)
-            .Concat(npcs.Select(npc => npc.TextFor(reader).RoleSource).OfType<ArticleId>())
+            .Concat(npcs.SelectMany(npc => npc.Texts).Select(text => text.RoleSource).OfType<ArticleId>())
             .Concat(npcs.Select(npc => npc.ParentId).OfType<ArticleId>())
             .ToHashSet();
         var targets = await articles.VisibleTargetsAsync(
@@ -59,8 +59,11 @@ public sealed class ListCampaignNpcsQueryHandler(
                 NameOf(npc, ArticleReferenceFields.Faction, targets, reader),
                 NameOf(npc, ArticleReferenceFields.Location, targets, reader),
                 ParentOf(npc, targets, reader),
-                npc.SearchTextsBeside(text, withSummaries: true));
+                [.. npc.SearchTextsBeside(text, withSummaries: true), .. OtherRoles(npc, text)]);
         }
+
+        IEnumerable<string> OtherRoles(Article npc, ArticleText shown) =>
+            npc.Texts.Where(text => text != shown).Select(text => text.VisibleRole(targets, seesOnlyPublished)).OfType<string>();
     }
 
     private static string? NameOf(

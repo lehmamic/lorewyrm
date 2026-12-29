@@ -202,7 +202,8 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         UpdatedAt = now;
     }
 
-    public void ReplaceOtherTexts(ContentLanguage kept, IReadOnlyCollection<ArticleTextDraft> others, Instant now)
+    public void ReplaceOtherTexts(
+        ContentLanguage kept, IReadOnlyCollection<ArticleTextDraft> others, Instant now, bool sawNpcTexts = true)
     {
         EnsureNotDeleted();
 
@@ -224,7 +225,7 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         var text = RequireText(kept);
         // Nobody can send a language this server cannot write, so it is not for this to remove.
         var unwritable = Texts.Where(written => !ContentLanguage.Supported.Contains(written.Language)).ToList();
-        Texts = [text with { Npc = HiddenNpcTexts(text, languages) }, .. others.Select(Written), .. unwritable];
+        Texts = [sawNpcTexts && IsNpc ? text : text with { Npc = HiddenNpcTexts(text, languages) }, .. others.Select(Written), .. unwritable];
         UpdatedAt = now;
     }
 
@@ -500,20 +501,18 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
             throw new DomainException("Only a person has a role.");
         }
 
-        var text = RequireText(language);
-        var changed = text.WithRole(role, source);
-
-        // A role that moves or is copied to another language stays hidden with the title it came from.
-        Put(source is null && text.Role is null ? changed with { RoleSource = SourceOfRole(changed.Role) } : changed);
+        var changed = RequireText(language).WithRole(role, source);
+        Put(changed with { RoleSource = source ?? SourceOfRole(changed.Role, language) });
         UpdatedAt = now;
     }
 
-    private ArticleId? SourceOfRole(string? role) =>
-        role is null ? null : Texts.FirstOrDefault(text => text.Role == role)?.RoleSource;
+    // A role that moves or is copied to another language stays hidden with the title it came from.
+    private ArticleId? SourceOfRole(string? role, ContentLanguage writing) =>
+        role is null ? null : Texts.FirstOrDefault(text => text.Language != writing && text.Role == role)?.RoleSource;
 
-    // Nobody sees the NPC texts of a former person in the form, so they stay when their language goes.
+    // The writer did not see the NPC texts of a former person, so they stay when their language goes.
     private NpcTexts HiddenNpcTexts(ArticleText kept, HashSet<ContentLanguage> others) =>
-        IsNpc || kept.Npc != NpcTexts.Empty
+        kept.Npc != NpcTexts.Empty
             ? kept.Npc
             : Texts.FirstOrDefault(text => !others.Contains(text.Language) && text.Npc != NpcTexts.Empty)?.Npc ?? kept.Npc;
 
@@ -546,7 +545,7 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
                 throw new DomainException("Only a person has a role.");
             }
 
-            text = text.WithRole(role, former?.Role is null ? SourceOfRole(role.Trim()) : null);
+            text = text.WithRole(role, SourceOfRole(role.Trim(), draft.Language));
         }
 
         if (draft.Npc is { } npc && (IsNpc || npc != NpcTexts.Empty))

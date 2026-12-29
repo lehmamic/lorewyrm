@@ -79,7 +79,7 @@ public sealed class UpdateArticleCommandHandler(
 
         if (command.OtherTexts is { } others)
         {
-            article.ReplaceOtherTexts(language, [.. others.Select(text => text.ToDraft())], now);
+            article.ReplaceOtherTexts(language, [.. others.Select(text => text.ToDraft())], now, sawNpcTexts: command.Npc is not null);
         }
     }
 

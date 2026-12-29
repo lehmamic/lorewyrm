@@ -162,6 +162,36 @@ describe('the language switch of the article editor', () => {
     expect(calls[0]!.variables).toMatchObject({ language: 'de', otherTexts: [] });
   });
 
+  it('offers no undo once something else is written in the removed language', async () => {
+    const { user } = setUp({ article: tollHouse({ languages: ['de', 'en'], texts: [german, english] }) });
+    await openEditor(user);
+    const act = async (name: string) => {
+      await user.click(screen.getByRole('button', { name: 'Language actions' }));
+      await user.click(await screen.findByRole('menuitem', { name }));
+    };
+
+    await act('Remove the English text');
+    await user.type(nameField(), 'Customs');
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument());
+
+    await act('Remove the English text');
+    await user.click(option('Deutsch'));
+    await act('This text is English');
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument());
+    expect(nameField()).toHaveValue('Zollhaus');
+  });
+
+  it('offers no undo after the form was saved', async () => {
+    const { user, calls } = setUp({ article: tollHouse({ languages: ['de', 'en'], texts: [german, english] }) });
+    await openEditor(user);
+    await user.click(screen.getByRole('button', { name: 'Language actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Remove the English text' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(calls).toHaveLength(1));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument());
+  });
+
   it('switches to the language without a name, focuses it and says so', async () => {
     const { user, calls } = setUp();
     await openEditor(user);

@@ -5,11 +5,13 @@ using DmTool.Application.Articles.Commands.UpdateArticle;
 using DmTool.Application.Articles.Queries.GetArticle;
 using DmTool.Application.Articles.Queries.ListArticleTexts;
 using DmTool.Application.Articles.Queries.ListCampaignArticles;
+using DmTool.Application.Articles.Queries.ListCampaignNpcs;
 using DmTool.Application.Links.Queries.ListCampaignLinkTargets;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Users;
+using DmTool.Domain.Worlds;
 using DmTool.Testing;
 using NodaTime;
 using NSubstitute;
@@ -23,14 +25,15 @@ public sealed class ArticleLanguageHandlerTests
     private readonly HandlerContext _context = new();
     private readonly UserId _gameMaster = UserId.New();
     private readonly UserId _player = UserId.New();
+    private readonly World _world;
     private readonly Campaign _campaign;
     private readonly Article _npc;
 
     public ArticleLanguageHandlerTests()
     {
-        var world = _context.Has(WorldFactory.Own(_gameMaster));
+        _world = _context.Has(WorldFactory.Own(_gameMaster));
         _campaign = _context.Has(CampaignFactory.With(
-            CampaignFactory.Start(world, _gameMaster),
+            CampaignFactory.Start(_world, _gameMaster),
             CampaignMembers.StartedBy(_gameMaster).With(_player, CampaignRole.Player)));
         _context.SignedIn = _gameMaster;
 
@@ -82,6 +85,31 @@ public sealed class ArticleLanguageHandlerTests
         var sent = JsonSerializer.Serialize(new object[] { english, german, listed });
         Assert.DoesNotContain("Bestechlich", sent, StringComparison.Ordinal);
         Assert.DoesNotContain("Takes bribes", sent, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(true, new[] { "Zollwart", "Zählt Münzen", "Spion" })]
+    [InlineData(false, new[] { "Zollwart", "Zählt Münzen" })]
+    public async Task TheNpcListFindsARoleOfTheOtherLanguageUnlessItsTitleIsHidden(bool isGameMaster, string[] found)
+    {
+        var title = _context.Articles.Seed(
+            ArticleFactory.InWorld(_world, "Spion", ArticleCategory.Profession));
+        _npc.TakeRoleFrom(ContentLanguage.German, title, Later);
+        var user = isGameMaster ? _gameMaster : _player;
+        _context.SignedIn = user;
+        Reads(user, "en");
+
+        var npcs = await new ListCampaignNpcsQueryHandler(
+                _context.Articles,
+                _context.Campaigns,
+                _context.Characters,
+                _context.CharacterAccess,
+                _context.Scopes,
+                _context.Policy,
+                _context.Readers)
+            .Handle(new ListCampaignNpcsQuery(_campaign.Id), Token);
+
+        Assert.Equal(found, Assert.Single(npcs).SearchTexts);
     }
 
     [Fact]

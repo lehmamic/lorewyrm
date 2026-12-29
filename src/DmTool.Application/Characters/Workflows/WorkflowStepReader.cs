@@ -116,10 +116,7 @@ internal static class WorkflowStepReader
             .Where(id => restricted?.Contains(id) != false)
             .ToList();
         var isEquipment = step.Kind == PluginWorkflowStep.EquipmentKind;
-        if (isEquipment)
-        {
-            ids.AddRange(owned.Where(id => !ids.Contains(id)));
-        }
+        ids.AddRange(owned);
 
         var view = new OptionContext(
             PluginTexts.Field(options, "offer"), picked, context.KeptEntries, isEquipment ? null : owned);

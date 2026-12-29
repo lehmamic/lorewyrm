@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import type { CharacterDraft, Entry } from '@lorewyrm/plugin-api';
 
 import draftCases from '../../../plugin-api/fixtures/draft-cases.json';
-
 import {
   reduceWithEntries,
   type WorkflowDraftAction,

@@ -1,5 +1,6 @@
 using DmTool.Application.Characters.Workflows;
 using DmTool.Application.Exceptions;
+using DmTool.Domain;
 using DmTool.Domain.Characters;
 using DmTool.Testing;
 using static DmTool.Application.Tests.Characters.CharacterWorkflowFixture;
@@ -107,6 +108,6 @@ public sealed class GetCharacterWorkflowTests
         var character = _fixture.Start();
         character.CompleteWorkflow(WorldFactory.CreatedAt);
 
-        await Assert.ThrowsAnyAsync<Exception>(() => _fixture.GetAsync(character));
+        await Assert.ThrowsAsync<DomainException>(() => _fixture.GetAsync(character));
     }
 }

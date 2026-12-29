@@ -1,4 +1,5 @@
 import { type FindEntry, matchesFilter } from './character-entries.ts';
+import { currencyErrors } from './currency-errors.ts';
 import type { CharacterDraft, CharacterEntry, Entry, LocalizedText, Shop } from './v1/schema-types.ts';
 
 export const purchasedRole = 'purchased';
@@ -12,6 +13,8 @@ export type ShopPurchase = { entry: CharacterEntry; worth: number | null };
 export type ShopAccount = { budget: number; spent: number; left: number; purchases: ShopPurchase[] };
 
 export type ShopCoins = { currency: string; amount: number };
+
+export type Purse = Pick<Shop, 'currencies' | 'budget'>;
 
 // Decimal prices are no exact binary numbers, 0.29 of a coin worth 100 is 28.999999999999996
 const tolerance = 1e-6;
@@ -90,7 +93,7 @@ export function shopAccount(shop: Shop, character: Pick<CharacterDraft, 'entries
 }
 
 // The coins of the budget stay as far as they fit, from the largest down, the rest is change
-export function coinsFor(shop: Shop, worth: number): ShopCoins[] {
+export function coinsFor(shop: Purse, worth: number): ShopCoins[] {
   let rest = Math.max(0, worth);
   const largestFirst = [...shop.currencies].sort((first, second) => second.value - first.value);
   const kept = largestFirst.map(({ key, value }) => {
@@ -108,22 +111,10 @@ export function coinsFor(shop: Shop, worth: number): ShopCoins[] {
 
 export function shopErrors(shop: Shop): string[] {
   const keys = shop.currencies.map(({ key }) => key);
-  const values = shop.currencies.map(({ value }) => value).sort((first, second) => first - second);
-  const errors = keys
-    .filter((key, index) => keys.indexOf(key) !== index)
-    .map((key) => `shop.currencies: the key '${key}' is used twice, give each coin its own key.`);
-  if (values[0] !== 1) {
-    errors.push('shop.currencies: no coin has the value 1, give the values in the smallest unit.');
-  }
-  values.slice(1).forEach((value, index) => {
-    if (value % values[index]! !== 0) {
-      errors.push(`shop.currencies: the value ${values[index]} does not divide ${value}, change cannot be given.`);
-    }
-  });
-  errors.push(
+  return [
+    ...currencyErrors('shop.currencies', shop.currencies),
     ...shop.budget
       .filter(({ currency }) => !keys.includes(currency))
       .map(({ currency }) => `shop.budget: '${currency}' is no key of shop.currencies, add it there.`),
-  );
-  return errors;
+  ];
 }

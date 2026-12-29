@@ -1,6 +1,6 @@
 import { shopErrors } from '../shop.ts';
 import type { PluginBundle } from '../v1/contract.ts';
-import type { Entry, GoldenCase, StatblockChoice, StepOptions } from '../v1/schema-types.ts';
+import type { CraftingRecipes, Entry, GoldenCase, StatblockChoice, StepOptions } from '../v1/schema-types.ts';
 import { createFakeHost } from './fake-host.ts';
 import { goldenEqual, runGoldenCases } from './golden.ts';
 
@@ -17,6 +17,9 @@ export function verifyPluginContract(
     if (!operations.has(required)) {
       failures.push(`${bundle.manifest.id}: the golden cases cover no ${required}.`);
     }
+  }
+  if (bundle.pack.crafting && !operations.has('crafting')) {
+    failures.push(`${bundle.manifest.id}: the pack declares crafting, so add a golden case of crafting.`);
   }
 
   const execute =
@@ -49,6 +52,10 @@ export function verifyPluginContract(
     failures.push(
       ...(shop ? shopErrors(shop) : []).map((error) => `${bundle.manifest.id} / ${testCase.name}: ${error}`),
     );
+    if (testCase.operation === 'crafting') {
+      const problems = recipeProblems(bundle, actual as CraftingRecipes);
+      failures.push(...problems.map((problem) => `${bundle.manifest.id} / ${testCase.name}: ${problem}`));
+    }
     if (testCase.error !== undefined) {
       failures.push(`${bundle.manifest.id} / ${testCase.name}: expected the error ${testCase.error}.`);
     } else if (!goldenEqual(actual, testCase.expected)) {
@@ -63,6 +70,21 @@ export function verifyPluginContract(
     }
   }
   return failures;
+}
+
+function recipeProblems({ pack }: PluginBundle, recipes: CraftingRecipes): string[] {
+  const { crafting } = pack;
+  if (!crafting) {
+    return Object.keys(recipes).length > 0
+      ? ['the hook answers recipes, but the app asks none without crafting in the pack. Declare pack.crafting.']
+      : [];
+  }
+  return Object.entries(recipes)
+    .filter(([, { cost }]) => !crafting.currencies.some(({ key }) => key === cost.currency))
+    .map(
+      ([entry, { cost }]) =>
+        `the recipe of "${entry}" costs "${cost.currency}", which is no key of crafting.currencies. Add it there.`,
+    );
 }
 
 function repeated(items: readonly { id: string }[]): string[] {

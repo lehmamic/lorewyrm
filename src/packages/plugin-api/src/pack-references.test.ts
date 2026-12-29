@@ -32,6 +32,14 @@ describe('packReferenceErrors', () => {
     },
   );
 
+  it('names a coin of the crafting that cannot give change', () => {
+    const currencies = [{ key: 'crowns', label, value: 10 }];
+
+    expect(packReferenceErrors({ entries: [], crafting: { entries: {}, currencies } })).toEqual([
+      'crafting.currencies: no coin has the value 1, give the values in the smallest unit.',
+    ]);
+  });
+
   it('names an entry type that is declared twice and one whose icon is no path data', () => {
     const type = { name: label, plural: label };
     const entryTypes = [

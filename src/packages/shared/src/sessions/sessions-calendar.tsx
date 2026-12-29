@@ -54,7 +54,7 @@ export function SessionsCalendar<T extends CalendarSessions[number] & sessionLis
 }: SessionsCalendarProps<T>) {
   const { t } = useLingui();
   const { locale } = useLocale();
-  const { formatDate, formatTime, formatDateTime } = useDateFormat();
+  const { formatDate, formatTime } = useDateFormat();
   const { statusLabel } = useSessionLabels();
   const today = LocalDate.now();
   const [chosenDay, setChosenDay] = useState<LocalDate | null>(null);
@@ -72,6 +72,7 @@ export function SessionsCalendar<T extends CalendarSessions[number] & sessionLis
 
   const renderEntry = ({ sessionId, title, status, date, isTentative }: CalendarEntry) => {
     const Icon = statusIcons[status as SessionStatus];
+    const time = formatTime(date.toLocalTime());
 
     return (
       <MonthCalendarEntry
@@ -79,12 +80,13 @@ export function SessionsCalendar<T extends CalendarSessions[number] & sessionLis
         asChild
         tone={sessionStatusTone(status)}
         icon={<Icon aria-hidden />}
-        time={formatTime(date.toLocalTime())}
+        time={time}
         isTentative={isTentative}
       >
         <Link
           to={campaignSessionsPath(campaignId, sessionId, search)}
-          aria-label={[title, statusLabel(status), formatDateTime(date)].join(', ')}
+          // Starts with what the chip shows, for those who speak what they see.
+          aria-label={`${time} ${title}, ${statusLabel(status)}, ${formatDate(date.toLocalDate())}`}
           title={title}
         >
           {title}

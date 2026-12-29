@@ -235,6 +235,7 @@ export function MonthCalendarEntry({
     <>
       <MonthEntryIcon $tone={tone}>{icon}</MonthEntryIcon>
       <MonthEntryTime>{time}</MonthEntryTime>
+      {/* Keeps time and title two words for screen readers and speech input. */}{' '}
       <MonthEntryText>{title}</MonthEntryText>
     </>
   );

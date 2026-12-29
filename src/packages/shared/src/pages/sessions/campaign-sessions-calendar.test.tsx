@@ -115,9 +115,9 @@ describe('CampaignSessionsPage as a calendar', () => {
         .getAllByRole('link')
         .map((link) => link.getAttribute('aria-label')),
     ).toEqual([
-      'The prologue, Played, Fri, Jan 2, 2099, 07:00 PM',
-      'The escape, Scheduled, Fri, Jan 16, 2099, 07:00 PM',
-      'The vote, Date poll, Fri, Jan 23, 2099, 07:00 PM',
+      '07:00 PM The prologue, Played, Fri, Jan 2, 2099',
+      '07:00 PM The escape, Scheduled, Fri, Jan 16, 2099',
+      '07:00 PM The vote, Date poll, Fri, Jan 23, 2099',
     ]);
     expect(
       within(screen.getByRole('list', { name: 'Without a date' }))
@@ -136,7 +136,7 @@ describe('CampaignSessionsPage as a calendar', () => {
 
     await user.click(screen.getByRole('button', { name: 'Next month' }));
     const table = await sheet('February 2099');
-    await user.click(within(table).getByRole('link', { name: /^The vote, .*Feb 6/ }));
+    await user.click(within(table).getByRole('link', { name: /The vote, .*Feb 6/ }));
     expect(await screen.findByRole('heading', { level: 2, name: 'The vote' })).toBeInTheDocument();
     expect(screen.queryByRole('table', { name: 'February 2099' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Back to the calendar' }));
@@ -153,7 +153,7 @@ describe('CampaignSessionsPage as a calendar', () => {
 
     expect(await sheet('March 2099')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(sessionsPath);
-    await user.click(within(screen.getByRole('table')).getByRole('link', { name: /^Later/ }));
+    await user.click(within(screen.getByRole('table')).getByRole('link', { name: /Later/ }));
     await user.click(await screen.findByRole('radio', { name: 'List' }));
     expect(await screen.findByRole('list', { name: 'Upcoming' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(`${sessionsPath}/session-1`);

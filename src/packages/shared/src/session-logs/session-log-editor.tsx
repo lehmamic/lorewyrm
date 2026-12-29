@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 import { Button, ButtonVariant, Field, Select, Spinner } from '@lorewyrm/design-system';
 
@@ -8,6 +8,7 @@ import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { MarkdownInput } from '../markdown/markdown-input';
 import { QueryBoundary } from '../relay/query-boundary';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { SessionStatus } from '../sessions/session-status';
 import type { sessionLogEditorQuery } from './__generated__/sessionLogEditorQuery.graphql';
 import { playerLogKinds, SessionLogKind } from './session-log-kind';
@@ -63,7 +64,7 @@ function CharacterSelect({ options, description, value, onChange }: CharacterSel
 }
 
 function LoadedCharacterSelect({ campaignId, request, ...props }: CharacterFieldProps & { request: string }) {
-  const { campaign } = useLazyLoadQuery<sessionLogEditorQuery>(
+  const { campaign } = useRevisitedQuery<sessionLogEditorQuery>(
     graphql`
       query sessionLogEditorQuery($id: ID!) {
         campaign(id: $id) {
@@ -76,7 +77,7 @@ function LoadedCharacterSelect({ campaignId, request, ...props }: CharacterField
       }
     `,
     { id: campaignId },
-    { fetchPolicy: 'store-and-network', fetchKey: request },
+    { fetchKey: request },
   );
   const own = (campaign?.characters ?? []).flatMap(({ id, name, viewerIsOwner }) =>
     viewerIsOwner && name ? [{ id, name }] : [],

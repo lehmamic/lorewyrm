@@ -1,9 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
 import { useCallback, useState } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { useParams } from 'react-router';
 
 import { isCampaignNpc } from '../../articles/article-category';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { AppPath, campaignArticlesPath } from '../../routing/app-path';
 import { Redirect } from '../../routing/redirect';
 import { ResourceNotFound } from '../not-found/resource-not-found';
@@ -14,7 +15,7 @@ import { NpcsWorkspace } from './npcs-workspace';
 function CampaignNpcs({ campaignId, articleId }: { campaignId: string; articleId: string | null }) {
   const { t } = useLingui();
   const [fetchKey, setFetchKey] = useState(0);
-  const { campaign } = useLazyLoadQuery<campaignNpcsPageQuery>(
+  const { campaign } = useRevisitedQuery<campaignNpcsPageQuery>(
     graphql`
       query campaignNpcsPageQuery($id: ID!) {
         campaign(id: $id) {
@@ -29,7 +30,7 @@ function CampaignNpcs({ campaignId, articleId }: { campaignId: string; articleId
       }
     `,
     { id: campaignId },
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchKey },
   );
   const refresh = useCallback(() => setFetchKey((key) => key + 1), []);
 

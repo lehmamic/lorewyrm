@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Lock } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link } from 'react-router';
 
 import { ContentArea, EmptyState } from '@lorewyrm/design-system';
@@ -12,6 +12,7 @@ import { ArticleScopeKind } from '../../articles/article-scope';
 import { articlesWithoutNpcs } from '../../articles/articles-without-npcs';
 import { storylineArticles } from '../../articles/storyline-tree';
 import { useCampaignArticlePath } from '../../articles/use-campaign-article-path';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import {
   AppPath,
   campaignArticlesPath,
@@ -38,7 +39,7 @@ export function CampaignArticles({ campaignId, articleId, mode }: CampaignArticl
   const isPlan = mode === CampaignArticlesMode.Plan;
   const listPath = isPlan ? campaignPlanPath : campaignArticlesPath;
   const [fetchKey, setFetchKey] = useState(0);
-  const data = useLazyLoadQuery<campaignArticlesQuery>(
+  const data = useRevisitedQuery<campaignArticlesQuery>(
     graphql`
       query campaignArticlesQuery($id: ID!) {
         campaign(id: $id) {
@@ -65,7 +66,7 @@ export function CampaignArticles({ campaignId, articleId, mode }: CampaignArticl
       }
     `,
     { id: campaignId },
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchKey },
   );
   const refresh = useCallback(() => setFetchKey((key) => key + 1), []);
   const scope = useMemo(() => ({ kind: ArticleScopeKind.Campaign, id: campaignId }), [campaignId]);

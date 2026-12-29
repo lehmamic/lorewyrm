@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { ArrowLeft, ArrowRight, Check, Globe, Plus } from 'lucide-react';
 import { useReducer } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { useNavigate } from 'react-router';
 
 import {
@@ -36,6 +36,7 @@ import { toRhythmInput } from '../../campaigns/rhythm-draft';
 import { RhythmEditor } from '../../campaigns/rhythm-editor';
 import { useCreateCampaignMutation } from '../../campaigns/use-create-campaign-mutation';
 import { useErrorToast } from '../../feedback/use-error-toast';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { campaignPath } from '../../routing/app-path';
 import { optionalParameter, type UrlSchema, useUrlState } from '../../routing/url-state';
 import { firstActiveRuleSystem } from '../../rule-systems/rule-system-option';
@@ -55,7 +56,7 @@ function NewCampaignWizard() {
   const [{ world: preselectedWorldId }] = useUrlState(newCampaignSchema);
   const showError = useErrorToast();
   const createCampaign = useCreateCampaignMutation();
-  const data = useLazyLoadQuery<newCampaignPageQuery>(
+  const data = useRevisitedQuery<newCampaignPageQuery>(
     graphql`
       query newCampaignPageQuery {
         myWorlds {
@@ -76,7 +77,6 @@ function NewCampaignWizard() {
       }
     `,
     {},
-    { fetchPolicy: 'store-and-network' },
   );
   const worlds = data.myWorlds.filter((world) => world.viewerCanEdit);
   const existingWorlds: ExistingWorld[] = worlds.map((world) => ({

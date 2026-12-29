@@ -8,6 +8,8 @@ import {
   type VariablesOf,
 } from 'relay-runtime';
 
+type RevisitedQueryOptions = { fetchKey?: string | number };
+
 const visitsByEnvironment = new WeakMap<Environment, Map<string, number>>();
 
 function visitsOf(environment: Environment): Map<string, number> {
@@ -20,9 +22,10 @@ function visitsOf(environment: Environment): Map<string, number> {
 export function useRevisitedQuery<TQuery extends OperationType>(
   query: GraphQLTaggedNode,
   variables: VariablesOf<TQuery>,
+  { fetchKey = '' }: RevisitedQueryOptions = {},
 ): TQuery['response'] {
   const environment = useRelayEnvironment();
-  const request = JSON.stringify([getRequest(query).params.name, variables]);
+  const request = JSON.stringify([getRequest(query).params.name, variables, fetchKey]);
   const currentVisit = () => ({ environment, request, number: visitsOf(environment).get(request) ?? 0 });
   const [shown, setShown] = useState(currentVisit);
   const isSameVisit = shown.request === request && shown.environment === environment;
@@ -42,6 +45,6 @@ export function useRevisitedQuery<TQuery extends OperationType>(
 
   return useLazyLoadQuery<TQuery>(query, variables, {
     fetchPolicy: 'store-and-network',
-    fetchKey: visit.number,
+    fetchKey: `${visit.number}:${fetchKey}`,
   });
 }

@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { ArchiveRestore, Package } from 'lucide-react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 import {
   Button,
@@ -30,6 +30,7 @@ import { useUndoToast } from '../../feedback/use-undo-toast';
 import { useDateFormat } from '../../i18n/format-date';
 import { useLocale } from '../../i18n/locale-provider';
 import { parseInstant } from '../../relay/scalars';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { adminContentPacksQuery } from './__generated__/adminContentPacksQuery.graphql';
 
@@ -102,7 +103,7 @@ function ContentPackRow({ pack }: { pack: ContentPack }) {
 function ContentPackTable() {
   const { t } = useLingui();
   const { locale } = useLocale();
-  const { contentPacks } = useLazyLoadQuery<adminContentPacksQuery>(
+  const { contentPacks } = useRevisitedQuery<adminContentPacksQuery>(
     graphql`
       query adminContentPacksQuery($locale: String!) {
         contentPacks(locale: $locale) {
@@ -123,7 +124,6 @@ function ContentPackTable() {
       }
     `,
     { locale },
-    { fetchPolicy: 'store-and-network' },
   );
 
   if (contentPacks.length === 0) {

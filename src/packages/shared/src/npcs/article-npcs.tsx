@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link } from 'react-router';
 
 import { Heading, HeadingSize, Spinner, Text, TextColor } from '@lorewyrm/design-system';
@@ -9,6 +9,7 @@ import { useErrorToast } from '../feedback/use-error-toast';
 import { LinkedRow, LinkedSection } from '../lists/linked-list';
 import { LinkedDetail, LinkedItems } from '../lists/linked-list.styled';
 import { QueryBoundary } from '../relay/query-boundary';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { campaignNpcsPath } from '../routing/app-path';
 import type { articleNpcsQuery } from './__generated__/articleNpcsQuery.graphql';
 import { NpcPicker } from './npc-picker';
@@ -26,7 +27,7 @@ function LoadedNpcs({ campaignId, articleId }: ArticleNpcsProps) {
   const showError = useErrorToast();
   const changeWithUndo = useChangeWithUndo();
   const { execute } = useSetArticleNpcMutation();
-  const { campaign, node } = useLazyLoadQuery<articleNpcsQuery>(
+  const { campaign, node } = useRevisitedQuery<articleNpcsQuery>(
     graphql`
       query articleNpcsQuery($campaignId: ID!, $id: ID!) {
         campaign(id: $campaignId) {
@@ -41,7 +42,6 @@ function LoadedNpcs({ campaignId, articleId }: ArticleNpcsProps) {
       }
     `,
     { campaignId, id: articleId },
-    { fetchPolicy: 'store-and-network' },
   );
   const assigned = useAssignedNpcs(node?.cast);
   const choices = useNpcChoices(campaign);

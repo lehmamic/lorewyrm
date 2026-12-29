@@ -46,6 +46,11 @@ const restrictedSyntax = [
     message: 'Use useFreshQuery.',
   },
   {
+    selector:
+      "CallExpression[callee.name='useLazyLoadQuery'] Property[key.name='fetchPolicy'] Literal[value='store-and-network']:not(FunctionDeclaration[id.name='useRevisitedQuery'] *)",
+    message: 'Use useRevisitedQuery, so that a page that is opened again always asks the server.',
+  },
+  {
     selector: 'CallExpression[callee.name=/^(useQueryLoader|usePreloadedQuery)$/]',
     message: 'Load the data of a view with useLazyLoadQuery, so that a refresh finds the query.',
   },

@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Check, ChevronsUpDown, Plus } from 'lucide-react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { useNavigate } from 'react-router';
 
 import {
@@ -14,6 +14,7 @@ import {
 } from '@lorewyrm/design-system';
 
 import { toCoverColor } from '../appearance/appearance-color';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { AppPath, worldPath } from '../routing/app-path';
 import type { worldSwitcherQuery } from './__generated__/worldSwitcherQuery.graphql';
 import { SwitcherEmpty, SwitcherEntry, SwitcherName, SwitcherTrigger } from './context-switcher.styled';
@@ -22,7 +23,7 @@ import { WorldModes } from './world-modes';
 export function WorldSwitcher({ activeId }: { activeId: string | null }) {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const data = useLazyLoadQuery<worldSwitcherQuery>(
+  const data = useRevisitedQuery<worldSwitcherQuery>(
     graphql`
       query worldSwitcherQuery {
         myWorlds {
@@ -36,7 +37,6 @@ export function WorldSwitcher({ activeId }: { activeId: string | null }) {
       }
     `,
     {},
-    { fetchPolicy: 'store-and-network' },
   );
   const active = data.myWorlds.find((world) => world.id === activeId);
 

@@ -1,10 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import { Globe, Plus } from 'lucide-react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link } from 'react-router';
 
 import { Button, ButtonVariant, EmptyState } from '@lorewyrm/design-system';
 
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { AppPath } from '../../routing/app-path';
 import { WorldCard } from '../../worlds/world-card';
 import { CardGrid, Page } from '../page';
@@ -13,7 +14,7 @@ import type { worldsPageQuery } from './__generated__/worldsPageQuery.graphql';
 
 function WorldList() {
   const { t } = useLingui();
-  const data = useLazyLoadQuery<worldsPageQuery>(
+  const data = useRevisitedQuery<worldsPageQuery>(
     graphql`
       query worldsPageQuery {
         myWorlds {
@@ -23,7 +24,6 @@ function WorldList() {
       }
     `,
     {},
-    { fetchPolicy: 'store-and-network' },
   );
 
   if (data.myWorlds.length === 0) {

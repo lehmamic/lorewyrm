@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 import { Text, TextColor, TextSize } from '@lorewyrm/design-system';
 import type { DerivedStats } from '@lorewyrm/plugin-api';
@@ -9,6 +9,7 @@ import { ConditionMarks } from '../character-sheet/condition-marks';
 import { removeConditions } from '../character-sheet/condition-removal';
 import { hitPointsOf, hitPointsPatch, type PointsChange } from '../character-sheet/hit-points';
 import { useCharacterPlay } from '../characters/use-character-play';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import type { characterVitalsQuery } from './__generated__/characterVitalsQuery.graphql';
 import { useCharacterQueue } from './character-queue';
 import { FighterConditions, FighterDetails } from './fight.styled';
@@ -24,7 +25,7 @@ type CharacterVitalsProps = {
 
 export function CharacterVitals({ characterId, name, round, rules }: CharacterVitalsProps) {
   const { t } = useLingui();
-  const { character } = useLazyLoadQuery<characterVitalsQuery>(
+  const { character } = useRevisitedQuery<characterVitalsQuery>(
     graphql`
       query characterVitalsQuery($characterId: ID!) {
         character(id: $characterId) {
@@ -37,7 +38,7 @@ export function CharacterVitals({ characterId, name, round, rules }: CharacterVi
       }
     `,
     { characterId },
-    { fetchPolicy: 'store-and-network', fetchKey: round },
+    { fetchKey: round },
   );
   const { values, play, changeCurrent } = useCharacterPlay(characterId, character?.play, false, useCharacterQueue());
   const saved = character?.calculation?.stats;

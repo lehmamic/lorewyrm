@@ -2,7 +2,7 @@ import { LocalDateTime } from '@js-joda/core';
 import { useLingui } from '@lingui/react/macro';
 import { CalendarDays, Globe, Plus, Swords } from 'lucide-react';
 import { useRef } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link } from 'react-router';
 
 import { Button, ButtonVariant, Card, CardContent, EmptyState, Heading } from '@lorewyrm/design-system';
@@ -10,6 +10,7 @@ import { Button, ButtonVariant, Card, CardContent, EmptyState, Heading } from '@
 import { CampaignCard } from '../../campaigns/campaign-card';
 import { CampaignRole } from '../../campaigns/use-campaign-labels';
 import { InvitationCard } from '../../members/invitation-card';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { AppPath } from '../../routing/app-path';
 import { useSession } from '../../session/session-context';
 import { NewSessionLogs } from '../../session-logs/new-session-logs';
@@ -25,7 +26,7 @@ const visibleSessions = 5;
 
 function DashboardContent() {
   const { t } = useLingui();
-  const data = useLazyLoadQuery<dashboardPageQuery>(
+  const data = useRevisitedQuery<dashboardPageQuery>(
     graphql`
       query dashboardPageQuery {
         myCampaigns {
@@ -53,7 +54,6 @@ function DashboardContent() {
       }
     `,
     {},
-    { fetchPolicy: 'store-and-network' },
   );
 
   const { upcoming } = groupSessions(data.mySessions, LocalDateTime.now());

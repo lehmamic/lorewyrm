@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { BookLock } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { graphql, useFragment, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
+import { graphql, useFragment, useRelayEnvironment } from 'react-relay';
 
 import {
   Button,
@@ -20,6 +20,7 @@ import { useUndoToast } from '../feedback/use-undo-toast';
 import { useLocale } from '../i18n/locale-provider';
 import { QueryBoundary } from '../relay/query-boundary';
 import { useMutationQueue } from '../relay/use-mutation-queue';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import type { campaignBooksSection_campaign$key } from './__generated__/campaignBooksSection_campaign.graphql';
 import type { campaignBooksSectionQuery } from './__generated__/campaignBooksSectionQuery.graphql';
 import { CampaignBookConflicts } from './campaign-book-conflicts';
@@ -180,7 +181,7 @@ function CampaignBookList({ campaign: campaignKey }: { campaign: campaignBooksSe
 
 function CampaignBooks({ campaignId }: { campaignId: string }) {
   const { locale } = useLocale();
-  const { campaign } = useLazyLoadQuery<campaignBooksSectionQuery>(
+  const { campaign } = useRevisitedQuery<campaignBooksSectionQuery>(
     graphql`
       query campaignBooksSectionQuery($id: ID!, $locale: String!) {
         campaign(id: $id) {
@@ -189,7 +190,6 @@ function CampaignBooks({ campaignId }: { campaignId: string }) {
       }
     `,
     { id: campaignId, locale },
-    { fetchPolicy: 'store-and-network' },
   );
 
   return campaign ? <CampaignBookList campaign={campaign} /> : null;

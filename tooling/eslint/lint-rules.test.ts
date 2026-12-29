@@ -29,6 +29,18 @@ describe('the lint rules of this repository', () => {
     ['fetching past Relay', component, "void fetch('/graphql');", 'through Relay'],
     ['asking before deleting', component, "confirm('Delete?');", 'useUndoToast'],
     ['a stored query policy', component, "useLazyLoadQuery(q, {}, { fetchPolicy: 'network-only' });", 'useFreshQuery'],
+    [
+      'a stored query that asks again',
+      component,
+      "function useA() {\n  return useLazyLoadQuery(q, {}, { fetchPolicy: 'store-and-network' });\n}",
+      'useRevisitedQuery',
+    ],
+    [
+      'a stored query that asks again on a condition',
+      component,
+      "useLazyLoadQuery(q, {}, { fetchPolicy: a ? 'store-and-network' : 'store-only', fetchKey });",
+      'useRevisitedQuery',
+    ],
     ['a preloaded query', component, 'usePreloadedQuery(q, r);', 'useLazyLoadQuery'],
     ['a TypeScript enum', component, 'export enum Size { Small }', 'Build an enum'],
     ['an inline style', component, 'export const a = <p style={{ gap: 1 }} />;', 'inline styles'],
@@ -75,6 +87,9 @@ describe('the lint rules of this repository', () => {
     expect(await messagesFor('src/packages/shared/src/relay/scalars.test.ts', shownMessage)).not.toContainEqual(
       expect.stringContaining('useErrorMessage'),
     );
+    expect(
+      await messagesFor(component, "useLazyLoadQuery(q, {}, { fetchPolicy: 'store-or-network' });\n"),
+    ).not.toContainEqual(expect.stringContaining('useRevisitedQuery'));
     expect(await messagesFor(component, '// Why: one line\nexport const a = 1;\n')).toEqual([]);
   });
 });

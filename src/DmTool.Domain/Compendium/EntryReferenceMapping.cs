@@ -24,7 +24,7 @@ internal static class EntryReferenceMapping
         if (item.EntryId is { } id)
         {
             var entry = map.Entry($"{path}.entry", id);
-            return entry == id ? item : Articles.LootItem.OfEntry(entry);
+            return entry == id ? item : Articles.LootItem.OfEntry(entry, item.Count);
         }
 
         var text = map.Markdown($"{path}.text", item.Text, Articles.LootItem.TextMaxLength);

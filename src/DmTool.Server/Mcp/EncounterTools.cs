@@ -73,7 +73,8 @@ public sealed class EncounterTools(IMediator mediator)
         [Description("The id of the encounter (a UUID).")] Guid encounterId,
         [Description(
             "All combatants: id (leave it out for a new one), name, side (Enemy or Ally), quantity, loot (each an entryId or a text, with carriers: "
-            + "how many of the quantity have it, 0 for each of them, left out keeps the saved value) and exactly one "
+            + "how many of the quantity have it, 0 for each of them, left out keeps the saved value; for an entryId also count: how many of the entry "
+            + "each carrier has, left out keeps the saved value, otherwise 1) and exactly one "
             + "source: entryId (a compendium entry, e.g. of a monster), statblockId (an own stat block) or npcId (a Person of the campaign).")]
         IReadOnlyList<CombatantData> combatants,
         CancellationToken cancellationToken) =>

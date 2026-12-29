@@ -6,7 +6,11 @@ import type { useEntryNamesQuery } from './__generated__/useEntryNamesQuery.grap
 import { byEntryId } from './by-entry-id';
 import type { EntryRarity } from './entry-rarity';
 
-export type EntryLabel = { readonly name: string; readonly rarity?: EntryRarity | null };
+export type EntryLabel = {
+  readonly name: string;
+  readonly rarity?: EntryRarity | null;
+  readonly source?: string | null;
+};
 
 export function useEntryNames(ids: readonly string[], campaignId: string): ReadonlyMap<string, EntryLabel> {
   const { locale } = useLocale();

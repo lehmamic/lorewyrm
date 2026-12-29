@@ -125,6 +125,7 @@ export function ArticleDocument({
           loot {
             entryId
             text
+            count
           }
         }
         companion {

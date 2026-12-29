@@ -83,6 +83,28 @@ public sealed class MongoEncounterRepositoryTests(MongoFixture mongo) : IClassFi
     }
 
     [Fact]
+    public async Task StoresTheCountOfLootAndLeavesOutASingleOne()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoEncounterRepository(database);
+        var encounter = Encounter.Create(CampaignId.New(), "Ambush", [], null, Now);
+        var rope = CompendiumEntryId.From("dnd-2024:item:rope");
+        encounter.ChangeCombatants(
+            [Row(CombatantSource.OfStatblock(StatblockId.New()), 1, LootItem.OfEntry(rope, 3), LootItem.OfEntry(rope))],
+            Now);
+        await repository.AddAsync(encounter, Token);
+
+        var loaded = (await repository.FindByIdAsync(encounter.Id, Token))!;
+        Assert.Equal([3, 1], loaded.Combatants[0].Loot.Select(item => item.Item.Count));
+
+        var encounters = database.GetCollection<BsonDocument>(EncounterDocument.CollectionName);
+        var stored = await encounters.Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(Token);
+        var loot = stored["combatants"][0]["loot"].AsBsonArray;
+        Assert.Equal(3, loot[0]["count"].AsInt32);
+        Assert.True(loot[1].AsBsonDocument.GetValue("count", BsonNull.Value).IsBsonNull);
+    }
+
+    [Fact]
     public async Task KeepsNobodyApartFromTheActiveParty()
     {
         var repository = await CreateAsync();

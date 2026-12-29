@@ -248,6 +248,28 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task SaysHowManyOfAnEntryACarrierHasAndKeepsItWhenNothingIsSent()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        LootItemData Toad(int? count, int? carriers = null) => new(EntryId: CaveToad, Carriers: carriers, Count: count);
+
+        var filled = await FillAsync(id, Entry(quantity: 4) with { Loot = [Toad(3, carriers: 2), Toad(null)] });
+        Assert.Equal([3, 1], filled.Combatants[0].Loot.Select(item => item.Count));
+
+        // What an older Studio or an agent sends: no count.
+        var kept = await FillAsync(id, Again(filled.Combatants[0]) with { Loot = [Toad(null), Toad(null), Toad(null)] });
+        Assert.Equal([(3, 2), (1, null), (1, null)], kept.Combatants[0].Loot.Select(item => (item.Count, item.Carriers)));
+
+        var changed = await FillAsync(id, Again(kept.Combatants[0]) with { Loot = [Toad(7)] });
+        Assert.Equal((7, 2), Assert.Single(changed.Combatants[0].Loot.Select(item => (item.Count, item.Carriers))));
+
+        await Assert.ThrowsAsync<InvalidInputException>(() =>
+            FillAsync(id, Entry() with { Loot = [new LootItemData(Text: "Gold", Count: 2)] }));
+        await Assert.ThrowsAsync<DomainException>(() => FillAsync(id, Entry() with { Loot = [Toad(0)] }));
+        await Assert.ThrowsAsync<DomainException>(() => FillAsync(id, Entry() with { Loot = [Toad(10_001)] }));
+    }
+
+    [Fact]
     public async Task RefusesSourcesThatAreNotAvailable()
     {
         var id = EncounterId.From((await CreateAsync()).Id);
@@ -583,7 +605,7 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
             row.NpcId is { } npcId ? ArticleId.From(npcId) : null,
             row.Side,
             row.Quantity,
-            [.. row.Loot.Select(item => new LootItemData(item.EntryId, item.Text))]);
+            [.. row.Loot.Select(item => new LootItemData(item.EntryId, item.Text, Count: item.Count))]);
 
     [Fact]
     public async Task AnNpcThatAccompaniesTheGroupLeavesItsPlaceUntilItReturns()

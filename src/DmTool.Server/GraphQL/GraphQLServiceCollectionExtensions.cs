@@ -78,6 +78,8 @@ public static class GraphQLServiceCollectionExtensions
                 descriptor.Name("LootItemInput");
                 descriptor.Field(item => item.Carriers).Description(
                     "How many of an encounter row have it, 0 for each of them. Null keeps what is saved for this item. Not for NPCs.");
+                descriptor.Field(item => item.Count).Description(
+                    "How many of the entry each carrier has. Null keeps what is saved for this item, otherwise 1. A text says its amount itself.");
             })
             .AddInputObjectType<NpcDetailsData>(descriptor => descriptor.Name("NpcDetailsInput"))
             .AddInputObjectType<ArticleTextData>(descriptor => descriptor.Name("ArticleTextInput"))

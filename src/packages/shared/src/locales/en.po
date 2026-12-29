@@ -185,13 +185,17 @@ msgstr "{entryCount, plural, =0 {No entry disappears from the compendium.} one {
 msgid "{excess, plural, one {# character too long} other {# characters too long}}"
 msgstr "{excess, plural, one {# character too long} other {# characters too long}}"
 
-#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/loot/use-dice-description.ts
 msgid "{expression}, average {average}"
 msgstr "{expression}, average {average}"
 
 #: src/packages/shared/src/migrations/use-migration-labels.ts
 msgid "{failed} failed"
 msgstr "{failed} failed"
+
+#: src/packages/shared/src/loot/loot-match-rows.tsx
+msgid "{found} items have this name"
+msgstr "{found} items have this name"
 
 #: src/packages/shared/src/session-run/fight-group.tsx
 msgid "{groupName} acts earlier"
@@ -802,7 +806,15 @@ msgstr "Active characters that belong to a player or accompany the group are sho
 msgid "Add"
 msgstr "Add"
 
-#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/loot/loot-match-rows.tsx
+msgid "Add «{entered}»"
+msgstr "Add «{entered}»"
+
+#: src/packages/shared/src/loot/loot-match-rows.tsx
+msgid "Add «{entered}» as {counted}"
+msgstr "Add «{entered}» as {counted}"
+
+#: src/packages/shared/src/loot/loot-search.tsx
 msgid "Add «{entered}» as free text"
 msgstr "Add «{entered}» as free text"
 
@@ -877,7 +889,7 @@ msgstr "Add experience"
 msgid "Add it to the encounter."
 msgstr "Add it to the encounter."
 
-#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/loot/loot-search.tsx
 msgid "Add loot"
 msgstr "Add loot"
 
@@ -2048,7 +2060,7 @@ msgstr "Commands"
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 #: src/packages/shared/src/encounters/use-combatant-kind.ts
-#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/loot/loot-search.tsx
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
 #: src/packages/shared/src/pages/admin/admin-page.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
@@ -5103,7 +5115,7 @@ msgstr "Nothing chosen yet"
 msgid "Nothing found"
 msgstr "Nothing found"
 
-#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/loot/loot-search.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "Nothing found. Only books that are unlocked in this campaign are searched."
 msgstr "Nothing found. Only books that are unlocked in this campaign are searched."
@@ -6893,7 +6905,7 @@ msgstr "Search a monster"
 msgid "Search a stat block"
 msgstr "Search a stat block"
 
-#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/loot/loot-search.tsx
 msgid "Search an item or write something like 2d6 gold"
 msgstr "Search an item or write something like 2d6 gold"
 
@@ -7151,6 +7163,10 @@ msgstr "Settings sections"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Settlement"
 msgstr "Settlement"
+
+#: src/packages/shared/src/loot/loot-search.tsx
+msgid "Several items have this name. Choose the one you mean."
+msgstr "Several items have this name. Choose the one you mean."
 
 #: src/packages/shared/src/workflows/shop/shop-section.tsx
 msgid "Shopping"
@@ -7697,7 +7713,7 @@ msgid "The choices made for {name} are lost."
 msgstr "The choices made for {name} are lost."
 
 #: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
-#: src/packages/shared/src/loot/loot-editor.tsx
+#: src/packages/shared/src/loot/loot-search.tsx
 #: src/packages/shared/src/statblocks/statblock-picker.tsx
 msgid "The compendium could not be searched."
 msgstr "The compendium could not be searched."
@@ -8538,6 +8554,10 @@ msgstr "Unknown player"
 msgid "Unknown status"
 msgstr "Unknown status"
 
+#: src/packages/shared/src/loot/loot-editor.tsx
+msgid "Unlink {name}"
+msgstr "Unlink {name}"
+
 #: src/packages/shared/src/books/campaign-book-row.tsx
 msgid "Unlocked"
 msgstr "Unlocked"
@@ -8825,6 +8845,10 @@ msgstr "Where from"
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Where to"
 msgstr "Where to"
+
+#: src/packages/shared/src/loot/loot-search.tsx
+msgid "Which item is «{entered}»?"
+msgstr "Which item is «{entered}»?"
 
 #: src/packages/shared/src/loot/loot-editor.tsx
 msgid "Who has {name}"

@@ -47,6 +47,26 @@ const shown = (lines: readonly LootLine[]) =>
 const row = (...loot: ReturnType<typeof textLoot>[]) => [{ id: 'goblins', loot }];
 
 describe('lootLines', () => {
+  it('lists the same entry with another amount on its own line and marks per entry', () => {
+    const rope = (count: number) => ({ entryId: 'rope', text: null, count, carriers: 1 });
+    const marks = [mark('g1', '', { entryId: 'rope', text: null, number: 2 })];
+
+    const lines = linesOf({ combatants: [{ id: 'goblins', loot: [rope(3), rope(1)] }], marks });
+
+    expect(
+      lines.map(({ count, units }) => [count, units.map(({ number, isHandedOut }) => [number, isHandedOut])]),
+    ).toEqual([
+      [3, [[1, false]]],
+      [1, [[2, true]]],
+    ]);
+  });
+
+  it('counts what was handed out of an item that has left the encounter once', () => {
+    const marks = [mark('g1', '', { entryId: 'rope', text: null })];
+
+    expect(linesOf({ marks }).map(({ count }) => count)).toEqual([1]);
+  });
+
   it('gives an item to each of a row or to the first ones only', () => {
     const combatants = row(textLoot('Knife'), textLoot('Map', 1), textLoot('Ring', 9));
 

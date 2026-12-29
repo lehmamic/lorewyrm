@@ -8,7 +8,7 @@ export type LinkMatcher = (text: string) => LinkMatch[];
 
 const minimumLength = 4;
 const wordStart = /(?<![\p{L}\p{N}])\S/gu;
-const endings = ['', 's', 'es', 'e', 'en', 'n'];
+export const endings = ['', 's', 'es', 'e', 'en', 'n'];
 const separators = [',', '·'];
 
 // The language of the text, when it is known, and the one of its reader.

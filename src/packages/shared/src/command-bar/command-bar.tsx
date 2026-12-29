@@ -84,6 +84,8 @@ export function CommandBar() {
       ? pickItems(modeCommand, query.text, sources)
       : searchItems(query, sources);
   const items = groups.flatMap(({ hits }) => hits);
+  const shownCount = items.length;
+  const totalCount = groups.reduce((sum, { total }) => sum + total, 0);
 
   const inputProperty = isInputMode && modeCommand ? inputPropertyOf(modeCommand) : null;
   const canSubmit = inputProperty !== null && query.text.length >= Math.max(inputProperty.minLength ?? 1, 1);
@@ -162,8 +164,16 @@ export function CommandBar() {
     : !isOpen || isInputMode || (!query.text && !query.prefix)
       ? ''
       : items.length > 0
-        ? t`${plural(items.length, { one: '# result', other: '# results' })}`
+        ? totalCount > shownCount
+          ? t`${shownCount} of ${totalCount} results shown`
+          : t`${plural(items.length, { one: '# result', other: '# results' })}`
         : emptyText;
+  const headingOf = ({ group, hits, total }: (typeof groups)[number]) => {
+    const label = groupLabel(group);
+    const shown = hits.length;
+
+    return total > shown ? t`${label} · ${shown} of ${total}` : label;
+  };
 
   const prefixHints: CommandFooterHint[] = [
     { keys: [CommandPrefix.Commands], label: t`Commands` },
@@ -245,9 +255,9 @@ export function CommandBar() {
               {t`${modeCommand.title}: “${query.text}”`}
             </CommandItem>
           )}
-          {groups.map(({ group, hits }) => (
-            <CommandGroup key={group} heading={groupLabel(group)}>
-              {hits.map((item) => (
+          {groups.map((ranked) => (
+            <CommandGroup key={ranked.group} heading={headingOf(ranked)}>
+              {ranked.hits.map((item) => (
                 <CommandItem
                   key={item.key}
                   value={item.key}

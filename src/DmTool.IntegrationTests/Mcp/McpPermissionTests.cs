@@ -132,6 +132,25 @@ public sealed class McpPermissionTests(SharedApi factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ASearchSaysThatThereIsMoreAndReachesIt()
+    {
+        var first = await SearchAsync(new { campaignId = _campaignId, query = "vex", limit = 4 });
+        var last = await SearchAsync(new { campaignId = _campaignId, query = "vex", limit = 4, offset = 4 });
+
+        Assert.Equal(2, first.Length);
+        Assert.StartsWith("These are 1 to 4 of 6 matches.", first[1], StringComparison.Ordinal);
+        var names = Assert.Single(last);
+        Assert.Equal(6, first.Take(1).Append(names)
+            .SelectMany(text => Ids(JsonDocument.Parse(text).RootElement)).Distinct().Count());
+    }
+
+    private async Task<string[]> SearchAsync(object arguments) =>
+    [
+        .. (await _gameMaster.McpAsync("tools/call", new { name = "search_content", arguments }))
+            .GetProperty("content").EnumerateArray().Select(content => content.GetProperty("text").GetString()!),
+    ];
+
+    [Fact]
     public async Task AGameMasterReadsEverything()
     {
         var overview = await _gameMaster.CallToolAsync("get_campaign_overview", new { campaignId = _campaignId });

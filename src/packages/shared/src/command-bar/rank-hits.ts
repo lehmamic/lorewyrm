@@ -16,6 +16,7 @@ export type RankedHit<TCandidate> = TCandidate & { positions: number[] };
 export type RankedGroup<TGroup extends string, TCandidate> = {
   group: TGroup;
   hits: RankedHit<TCandidate>[];
+  total: number;
 };
 
 const minDescriptionQuery = 3;
@@ -43,6 +44,7 @@ export function rankHits<TGroup extends string, TCandidate extends RankCandidate
   candidates: readonly TCandidate[],
   text: string,
   recentKeys: readonly string[],
+  notLoaded: ReadonlyMap<TGroup, number> = new Map(),
 ): RankedGroup<TGroup, TCandidate>[] {
   const scored = candidates
     .flatMap((candidate) => {
@@ -56,8 +58,12 @@ export function rankHits<TGroup extends string, TCandidate extends RankCandidate
 
   for (const { hit } of scored) {
     const hits = groups.get(hit.group) ?? [];
-    groups.set(hit.group, hits.length < maxHitsPerGroup ? [...hits, hit] : hits);
+    groups.set(hit.group, [...hits, hit]);
   }
 
-  return [...groups].map(([group, hits]) => ({ group, hits }));
+  return [...groups].map(([group, hits]) => ({
+    group,
+    hits: hits.slice(0, maxHitsPerGroup),
+    total: hits.length + (notLoaded.get(group) ?? 0),
+  }));
 }

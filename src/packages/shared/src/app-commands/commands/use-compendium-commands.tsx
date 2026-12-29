@@ -48,9 +48,13 @@ export function useCompendiumCommands(): AppCommand[] {
           kind: AppCommandSearchKind.Query,
           group: AppCommandGroup.Compendium,
           find: async (text) => {
-            const entries = await findCompendiumEntries(environment, { text, locale, campaignId, isAdministrator });
-
-            return entries.map((entry) => {
+            const { entries, total } = await findCompendiumEntries(environment, {
+              text,
+              locale,
+              campaignId,
+              isAdministrator,
+            });
+            const hits = entries.map((entry) => {
               const definition = parseEntryTypeDefinition(entry.typeDefinition);
 
               return {
@@ -61,6 +65,8 @@ export function useCompendiumCommands(): AppCommand[] {
                 parameters: { entryId: entry.id },
               };
             });
+
+            return { hits, total };
           },
         },
       },

@@ -22,6 +22,12 @@ export function stubIntersections() {
 
   return {
     isObserved: (element: Element) => observed.has(element),
+    scrollToTheEnd: () =>
+      act(() => {
+        [...observed].forEach(([target, callback]) =>
+          callback([{ isIntersecting: true, target } as IntersectionObserverEntry], null!),
+        );
+      }),
     scrollIntoViewport: (element: Element) =>
       act(() => {
         observed.get(element)?.([{ isIntersecting: true, target: element } as IntersectionObserverEntry], null!);

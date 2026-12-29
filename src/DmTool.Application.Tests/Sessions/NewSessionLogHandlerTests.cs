@@ -104,6 +104,20 @@ public sealed class NewSessionLogHandlerTests
     }
 
     [Fact]
+    public async Task ShowsTheFiveNewestUnlessMoreAreAskedFor()
+    {
+        for (var index = 0; index < 7; index++)
+        {
+            await EntryAsync($"entry {index}", released: Ago(index + 1));
+        }
+
+        _context.SignedIn = _host;
+
+        Assert.Equal(["entry 0", "entry 1", "entry 2", "entry 3", "entry 4"], await TextsAsync());
+        Assert.Equal(6, (await ListAsync(6)).Count);
+    }
+
+    [Fact]
     public async Task AReleasedSecretWithoutTextLeavesThePreviewEmpty()
     {
         var log = await LogAsync(null, "Hidden");
@@ -161,7 +175,7 @@ public sealed class NewSessionLogHandlerTests
 
     private async Task<IReadOnlyList<string>> TextsAsync() => [.. (await ListAsync()).Select(row => row.Text)];
 
-    private async Task<IReadOnlyList<NewSessionLogResponse>> ListAsync()
+    private async Task<IReadOnlyList<NewSessionLogResponse>> ListAsync(int limit = ListNewSessionLogsQuery.DefaultLimit)
     {
         var access = new SessionLogAccess(
             _sessions, new SessionAccess(_context.Campaigns), _context.Characters, _context.CurrentUser);
@@ -170,6 +184,6 @@ public sealed class NewSessionLogHandlerTests
 
         return await new ListNewSessionLogsQueryHandler(
                 _context.Campaigns, _sessions, _logs, access, responses, _context.CurrentUser, _context.Policy, _context.Clock)
-            .Handle(new ListNewSessionLogsQuery(), Token);
+            .Handle(new ListNewSessionLogsQuery(limit), Token);
     }
 }

@@ -63,6 +63,7 @@
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "fflate": "^0.8.4",
     "globals": "^17.15.0",
+    "graphql": "15.3.0",
     "json-schema-to-typescript": "^16.0.0",
     "prettier": "^3.10.2",
     "relay-compiler": "^21.0.1",

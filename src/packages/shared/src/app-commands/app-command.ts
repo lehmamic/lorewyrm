@@ -76,10 +76,13 @@ export type AppCommandListSearch = {
   next?: () => Promise<AppCommandHit | null>;
 };
 
+// The total also counts the hits that were not loaded
+export type AppCommandFound = { hits: AppCommandHit[]; total: number };
+
 export type AppCommandQuerySearch = {
   kind: 'query';
   group: AppCommandGroup;
-  find: (text: string) => Promise<AppCommandHit[]>;
+  find: (text: string) => Promise<AppCommandFound>;
 };
 
 export type AppCommandSearch = AppCommandListSearch | AppCommandQuerySearch;

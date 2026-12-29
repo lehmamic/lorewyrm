@@ -24,6 +24,7 @@ const systemsQuery = graphql`
 const entriesQuery = graphql`
   query findCompendiumEntriesQuery($systemId: String!, $search: String!, $locale: String!, $campaignId: ID) {
     compendiumEntries(systemId: $systemId, search: $search, locale: $locale, campaignId: $campaignId, first: 100) {
+      totalCount
       nodes {
         id
         name
@@ -79,7 +80,9 @@ export async function findCompendiumEntries(environment: IEnvironment, { text, l
     ),
   );
 
-  return responses
-    .flatMap((response) => response?.compendiumEntries?.nodes ?? [])
-    .filter((entry) => !entry.restricted && !entry.removed);
+  const nodes = responses.flatMap((response) => response?.compendiumEntries?.nodes ?? []);
+  const entries = nodes.filter((entry) => !entry.restricted && !entry.removed);
+  const matches = responses.reduce((sum, response) => sum + (response?.compendiumEntries?.totalCount ?? 0), 0);
+
+  return { entries, total: Math.max(matches - (nodes.length - entries.length), entries.length) };
 }

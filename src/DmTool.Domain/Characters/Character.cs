@@ -261,7 +261,12 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
     {
         EnsureNotDeleted();
         RequireDraft();
-        RequireFinishedState();
+        if (State is null)
+        {
+            throw new DomainException(
+                "The creation of this character is not finished, so there is no open change to discard. "
+                + "Its draft is only dropped by deleting the character.");
+        }
 
         Draft = null;
         UpdatedAt = now;

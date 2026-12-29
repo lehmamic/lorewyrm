@@ -17,6 +17,17 @@ const openChoiceCases = JSON.parse(
   readFileSync(new URL('../fixtures/open-choice-cases.json', import.meta.url), 'utf8'),
 ) as OpenChoiceCase[];
 
+type TraceCase = {
+  name: string;
+  entries: Entry[];
+  character: CharacterDraft;
+  expected: { id: string; known: boolean; sources: object[]; choices: string[] }[];
+};
+
+const traceCases = JSON.parse(
+  readFileSync(new URL('../fixtures/trace-cases.json', import.meta.url), 'utf8'),
+) as TraceCase[];
+
 const entries: Entry[] = [
   {
     id: 'x:class:knight',
@@ -271,5 +282,20 @@ describe('the step an entry comes from', () => {
       'x:feature:opened': second,
       'x:feature:picked': second,
     });
+  });
+});
+
+describe('traceEntries of the shared cases', () => {
+  it.each(traceCases)('$name', ({ entries: known, character, expected }) => {
+    const traced = traceEntries(character, (id) => known.find((entry) => entry.id === id) ?? null);
+
+    expect(
+      traced.map(({ id, entry, sources, choices }) => ({
+        id,
+        known: entry !== null,
+        sources: sources.map(({ from, root, role }) => ({ from, root, ...(role !== undefined && { role }) })),
+        choices: choices.map(({ key }) => key),
+      })),
+    ).toEqual(expected);
   });
 });

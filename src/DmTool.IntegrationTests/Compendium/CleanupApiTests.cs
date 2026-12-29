@@ -70,7 +70,7 @@ public sealed class CleanupApiTests(SamplePacksFixture fixture) : IClassFixture<
 
     private const string DeleteImages = "mutation { deleteOrphanedImages { cleanupResult { cleanupId deleted kept } } }";
     private const string Images = "{ orphanedImages { count bytes } }";
-    private const string Plugins = "{ rulePluginVersions { pluginId version campaigns use } }";
+    private const string Plugins = "{ rulePluginVersions { pluginId systemId version api languages license isActive campaigns use } }";
 
     private static readonly Instant Now = WorldFactory.CreatedAt;
 
@@ -179,6 +179,11 @@ public sealed class CleanupApiTests(SamplePacksFixture fixture) : IClassFixture<
         var plugin = (await SendAsync(administrator, Plugins)).GetProperty("rulePluginVersions").EnumerateArray()
             .First(version => version.GetProperty("campaigns").GetInt32() > 0);
         Assert.Equal("CAMPAIGNS", plugin.GetProperty("use").GetString());
+        Assert.Equal("dnd-2024", plugin.GetProperty("systemId").GetString());
+        Assert.NotEmpty(plugin.GetProperty("api").GetString()!);
+        Assert.NotEmpty(plugin.GetProperty("license").GetString()!);
+        Assert.NotEqual(0, plugin.GetProperty("languages").GetArrayLength());
+        Assert.True(plugin.GetProperty("isActive").GetBoolean());
 
         var cleanup = Result(
             await SendAsync(administrator, DeletePlugins, new { ids = new[] { plugin.GetProperty("pluginId").GetString() } }),

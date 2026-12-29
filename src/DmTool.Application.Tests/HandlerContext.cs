@@ -248,7 +248,8 @@ internal sealed class HandlerContext
 
     public CharacterResponses CharacterResponses { get; }
 
-    public CharacterOptions CharacterOptions => new(CompendiumEntryLookup, EntryReplacementCatalog, EngineSourceAccess, CharacterAccess, Policy);
+    public CharacterOptions CharacterOptions =>
+        new(CompendiumEntryLookup, EntryReplacementCatalog, EngineSourceAccess, CharacterAccess, Compendium, Policy);
 
     public CharacterRuleEngine CharacterRuleEngine(IRuleEngine engine) => new(engine, CompendiumEntryLookup, EngineSourceAccess);
 

@@ -298,7 +298,8 @@ Training with armor (`dnd-2024:proficiency:light-armor`, `medium-armor`, `heavy-
 
 ## 8. Retire a pack
 
-Retire a pack when others replace it, under **Administration > Content packs**. The page first shows how many entries and chapters no other active
+Retire a pack when others replace it, under **Administration > Extensions**, which lists the installed rule plugins and
+content packs and what they depend on. Retiring first shows how many entries and chapters no other active
 pack has.
 
 - Other packs take over the entries and books they also have. The rest leaves the lists and the shelf, but still resolves by id. Licenses and

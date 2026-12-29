@@ -26,7 +26,7 @@ public sealed class CharacterTools(IMediator mediator)
             new ListCampaignCharactersQuery(CampaignId.From(campaignId)), cancellationToken)));
 
     [McpServerTool(Name = "get_character", ReadOnly = true)]
-    [Description("Returns one character with its choices, calculated values and play values (hit points, resources, inventory, notes) as JSON. The notes of the player are in play.notes and, by the group ids of the sheet, in play.noteGroups. play.inventoryOrder lists ids of the inventory in the order of the player, items it does not name follow. In the calculated inventory, states says which states an item offers and whether each is on, stateLocks why this character cannot switch one on. The result is large.")]
+    [Description("Returns one character with its choices, calculated values and play values (hit points, resources, inventory, notes) as JSON. The notes of the player are in play.notes and, by the group ids of the sheet, in play.noteGroups. play.inventoryOrder lists ids of the inventory in the order of the player, items it does not name follow. In the calculated inventory, states says which states an item offers and whether each is on, stateLocks why this character cannot switch one on. The result is large: for items, hit points and the main values use get_character_play, and change the character with the workflow and play tools.")]
     public async Task<CharacterResponse> GetCharacter(
         [Description("The id of the character (a UUID).")] Guid characterId, CancellationToken cancellationToken) =>
         await McpErrors.TranslateAsync(() => mediator.Send(

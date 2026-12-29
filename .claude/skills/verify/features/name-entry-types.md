@@ -16,7 +16,7 @@ the side bar, the search and the administration use these names. A rule system t
 
 - The tabs, the list and the entry pages of the `Compendium`, and the compendium beside a page.
 - The command bar in a campaign.
-- `Content packs` in the `Administration`.
+- `Extensions` in the `Administration`, then the page of a content pack.
 - The tabs of the shop while a character is created, the headings in pickers of entries, and the suggestions for a link in a text.
 
 ## Driving it with verify.ts
@@ -85,9 +85,10 @@ press Escape
 
 ```steps admin
 signin
-goto /admin/packs
-text row /glass-orchard-srd/ "Frost engines 2"
-text row /glass-orchard-almanac/ "Weather sign 1"
+goto /admin/extensions/packs/glass-orchard-srd
+see text "Frost engines 2"
+goto /admin/extensions/packs/glass-orchard-almanac
+see text "Weather sign 1"
 shot packs
 ```
 
@@ -95,10 +96,10 @@ shot packs
 
 ```steps admin
 size 390 844
-goto /admin/packs
-text row /glass-orchard-srd/ "Frost engines 2"
+goto /admin/extensions/packs/glass-orchard-srd
+see text "Frost engines 2"
 shot packs-phone
-page /admin/packs
+page /admin/extensions/packs/glass-orchard-srd
 size 1440 900
 ```
 

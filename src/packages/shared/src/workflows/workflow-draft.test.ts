@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Entry } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, Entry } from '@lorewyrm/plugin-api';
 
+import draftCases from '../../../plugin-api/fixtures/draft-cases.json';
 import {
   reduceWithEntries,
   type WorkflowDraftAction,
@@ -458,5 +459,23 @@ describe('bought things', () => {
     expect(reduceWithEntries(state, sell, () => null).character.choices).toEqual(state.character.choices);
     const gone = { ...state, character: { ...state.character, entries: [two] } };
     expect(reduceWithEntries(gone, sell, () => null).character.choices).toEqual({});
+  });
+});
+
+describe('reduceWithEntries of the shared cases', () => {
+  it.each(draftCases)('$name', (draftCase) => {
+    const entries = draftCase.entries as unknown as Entry[];
+    const reduced = (draftCase.actions as unknown as WorkflowDraftAction[]).reduce(
+      (state, action) => reduceWithEntries(state, action, (id) => entries.find((entry) => entry.id === id) ?? null),
+      {
+        stepId: 'class',
+        name: '',
+        character: draftCase.character as unknown as CharacterDraft,
+        startValues: draftCase.startValues as unknown as Record<string, number>,
+      } as WorkflowDraftState,
+    );
+
+    expect(reduced.character).toEqual(draftCase.expected.character);
+    expect(Object.keys(reduced.fallen ?? {}).sort()).toEqual(draftCase.expected.fallen);
   });
 });

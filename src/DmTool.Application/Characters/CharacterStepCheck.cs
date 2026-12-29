@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.Characters.Workflows;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
@@ -12,6 +13,8 @@ namespace DmTool.Application.Characters;
 
 internal sealed class CharacterStepCheck
 {
+    public const string Overspent = "The purchases cost more than the money of the character, remove some of them.";
+
     private readonly CharacterRuleSession _session;
     private readonly PluginWorkflow _workflow;
     private readonly IReadOnlyDictionary<string, bool> _ruleOptions;
@@ -19,6 +22,7 @@ internal sealed class CharacterStepCheck
     private readonly string _locale;
     private readonly string? _finished;
     private readonly IReadOnlyList<JsonElement> _purchasesBefore;
+    private readonly Dictionary<(string Operation, string Step, string Character), JsonElement> _answers = [];
 
     public CharacterStepCheck(
         CharacterRuleSession session,
@@ -42,26 +46,13 @@ internal sealed class CharacterStepCheck
     public async Task EnsurePassesAsync(string ruled, JsonElement state, CancellationToken cancellationToken)
     {
         var messages = new List<string>();
-        var purchases = CharacterShop.PurchasesOf(state);
-        var isUnchanged = IsSame(purchases, _purchasesBefore);
+        var isUnchanged = IsSame(CharacterShop.PurchasesOf(state), _purchasesBefore);
         var hasShop = false;
         foreach (var step in _workflow.Steps.Where(step => step.AppliesTo(state)))
         {
-            if (purchases.Count + _purchasesBefore.Count > 0
-                && step.Kind == PluginWorkflowStep.EquipmentKind
-                && await ShopOfAsync(step, ruled, cancellationToken) is { } shop)
-            {
-                hasShop = true;
-                // A price that rose later must not block another change of a finished character
-                if (!isUnchanged || await IsPoorerAsync(shop, step, cancellationToken))
-                {
-                    messages.AddRange(await ProblemsOfAsync(shop, purchases, cancellationToken));
-                }
-            }
-
-            var issues = await InvokeAsync(
-                PluginOperation.ValidateStep, step, ruled, RulePluginSchemas.StepIssues, cancellationToken);
-            messages.AddRange(issues.EnumerateArray().Select(issue => issue.GetProperty("message").GetString()!));
+            var (issues, sells) = await IssuesAsync(step, ruled, state, cancellationToken);
+            messages.AddRange(issues.Select(issue => issue.Message));
+            hasShop |= sells;
         }
 
         // A finished character keeps its purchases through a workflow without a shop
@@ -74,6 +65,63 @@ internal sealed class CharacterStepCheck
         {
             throw new CharacterIncompleteException([.. messages.Distinct(StringComparer.Ordinal)]);
         }
+    }
+
+    public async Task<(IReadOnlyList<StepIssue> Issues, bool Sells)> IssuesAsync(
+        PluginWorkflowStep step, string ruled, JsonElement state, CancellationToken cancellationToken)
+    {
+        var found = new List<StepIssue>();
+        var (problems, sells) = await ShopProblemsAsync(step, ruled, state, cancellationToken);
+        found.AddRange(problems.Select(problem => new StepIssue(problem)));
+
+        var issues = await InvokeAsync(
+            PluginOperation.ValidateStep, step, ruled, RulePluginSchemas.StepIssues, cancellationToken);
+        found.AddRange(issues.EnumerateArray().Select(issue => new StepIssue(
+            issue.GetProperty("message").GetString()!,
+            issue.TryGetProperty("choice", out var choice) ? choice.GetString() : null)));
+
+        return (found, sells);
+    }
+
+    private async Task<(IReadOnlyList<string> Problems, bool Sells)> ShopProblemsAsync(
+        PluginWorkflowStep step, string ruled, JsonElement state, CancellationToken cancellationToken)
+    {
+        var purchases = CharacterShop.PurchasesOf(state);
+        if (purchases.Count + _purchasesBefore.Count == 0
+            || step.Kind != PluginWorkflowStep.EquipmentKind
+            || await ShopOfAsync(step, ruled, cancellationToken) is not { } shop)
+        {
+            return ([], false);
+        }
+
+        // A price that rose later must not block another change of a finished character
+        var isJudged = !IsSame(purchases, _purchasesBefore) || await IsPoorerAsync(shop, step, cancellationToken);
+        return (isJudged ? [.. await ProblemsOfAsync(shop, purchases, cancellationToken)] : [], true);
+    }
+
+    public Task<JsonElement> OptionsAsync(PluginWorkflowStep step, string ruled, CancellationToken cancellationToken) =>
+        InvokeAsync(PluginOperation.Options, step, ruled, RulePluginSchemas.StepOptions, cancellationToken);
+
+    public async Task<IReadOnlyList<(string Key, JsonElement Choice)>> ChoicesOfAsync(
+        PluginWorkflowStep step, JsonElement options, JsonElement state, CancellationToken cancellationToken) =>
+        options.TryGetProperty("choices", out _) || step.Choices is not null || step.Kind == PluginWorkflowStep.ChoicesKind
+            ? await ChoicesOfAnyStepAsync(step, options, state, cancellationToken)
+            : [];
+
+    public async Task<IReadOnlyList<(string Key, JsonElement Choice)>> ChoicesOfAnyStepAsync(
+        PluginWorkflowStep step, JsonElement options, JsonElement state, CancellationToken cancellationToken)
+    {
+        if (options.TryGetProperty("choices", out var offered))
+        {
+            return [.. offered.EnumerateArray().Select(open => (open.GetProperty("key").GetString()!, open.GetProperty("choice")))];
+        }
+
+        return step.Choices is { } declared
+            ? [.. declared.EnumerateArray().Select(choice => ($"{_workflow.Id}#{IdOf(choice)}", choice))]
+            : await CharacterTrace.OpenChoicesAsync(
+                state,
+                id => _session.FindEntryAsync(id, cancellationToken),
+                ids => _session.LoadAllAsync(ids, cancellationToken));
     }
 
     private static bool IsSame(IReadOnlyList<JsonElement> purchases, IReadOnlyList<JsonElement> before) =>
@@ -114,7 +162,7 @@ internal sealed class CharacterStepCheck
 
         if (spent > shop.Budget)
         {
-            problems.Add("The purchases cost more than the money of the character, remove some of them.");
+            problems.Add(Overspent);
         }
 
         return problems;
@@ -131,46 +179,15 @@ internal sealed class CharacterStepCheck
         var found = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         foreach (var step in _workflow.Steps.Where(step => step.AppliesTo(state)))
         {
-            var options = await InvokeAsync(
-                PluginOperation.Options, step, ruled, RulePluginSchemas.StepOptions, cancellationToken);
-            if (options.TryGetProperty("choices", out var offered))
+            var options = await OptionsAsync(step, ruled, cancellationToken);
+            foreach (var (key, choice) in await ChoicesOfAsync(step, options, state, cancellationToken))
             {
-                foreach (var open in offered.EnumerateArray())
-                {
-                    found.TryAdd(open.GetProperty("key").GetString()!, open.GetProperty("choice"));
-                }
-            }
-            else if (step.Choices is { } declared)
-            {
-                foreach (var choice in declared.EnumerateArray())
-                {
-                    found.TryAdd($"{_workflow.Id}#{IdOf(choice)}", choice);
-                }
-            }
-            else if (step.Kind == PluginWorkflowStep.ChoicesKind)
-            {
-                foreach (var id in OwnedEntries(state).Distinct(StringComparer.Ordinal))
-                {
-                    if (await _session.FindEntryAsync(id, cancellationToken) is not { } entry)
-                    {
-                        continue;
-                    }
-
-                    foreach (var (key, choice) in PluginPackReferences.OpenEntryChoices(entry, state))
-                    {
-                        found.TryAdd(key, choice);
-                    }
-                }
+                found.TryAdd(key, choice);
             }
         }
 
         return found;
     }
-
-    private static IEnumerable<string> OwnedEntries(JsonElement owner) =>
-        owner.TryGetProperty(owner.TryGetProperty("entries", out _) ? "entries" : "children", out var entries)
-            ? entries.EnumerateArray().SelectMany(entry => OwnedEntries(entry).Prepend(IdOf(entry)))
-            : [];
 
     private static string IdOf(JsonElement element) => element.GetProperty("id").GetString()!;
 
@@ -181,6 +198,12 @@ internal sealed class CharacterStepCheck
         string outputDefinition,
         CancellationToken cancellationToken)
     {
+        // The hooks are pure, the same draft gets the same answer
+        if (_answers.TryGetValue((operation, step.Id, ruled), out var known))
+        {
+            return known;
+        }
+
         var request = new JsonObject
         {
             ["workflow"] = _workflow.Id,
@@ -205,6 +228,6 @@ internal sealed class CharacterStepCheck
             0,
             _locale,
             cancellationToken);
-        return response.Result;
+        return _answers[(operation, step.Id, ruled)] = response.Result;
     }
 }

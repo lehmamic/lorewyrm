@@ -479,7 +479,8 @@ public sealed class CharacterTests
         Assert.Null(character.Draft);
         Assert.Equal("""{"level":1}""", character.State);
         Assert.Throws<DomainException>(() => character.DiscardWorkflow(Later));
-        Assert.Throws<DomainException>(() => Start().DiscardWorkflow(Later));
+        var unfinished = Assert.Throws<DomainException>(() => Start().DiscardWorkflow(Later));
+        Assert.Contains("creation of this character is not finished", unfinished.Message, StringComparison.Ordinal);
     }
 
     [Fact]

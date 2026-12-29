@@ -41,6 +41,7 @@ import { useLocale } from '../../i18n/locale-provider';
 import { useMigrationLabels } from '../../migrations/use-migration-labels';
 import { parseInstant } from '../../relay/scalars';
 import { adminCleanupLayerPath, adminCleanupPath, adminMigrationPath } from '../../routing/app-path';
+import { TextLink } from '../../routing/text-link.styled';
 import { shownParameter } from '../../routing/url-state/url-parameter';
 import { UrlHistory, useUrlState } from '../../routing/url-state/use-url-state';
 import { PageQueryBoundary } from '../page-query-boundary';
@@ -48,7 +49,6 @@ import type {
   adminCleanupReferencesQuery,
   adminCleanupReferencesQuery$data,
 } from './__generated__/adminCleanupReferencesQuery.graphql';
-import { CleanupLink } from './admin-cleanup-references.styled';
 import { useCleanup } from './use-cleanup';
 
 type Removed = NonNullable<adminCleanupReferencesQuery$data['compendiumReferences']>;
@@ -127,7 +127,7 @@ function RemovedFacts({ removed }: { removed: Removed }) {
   return (
     <SettingsSection
       title={removed.name}
-      description={<CleanupLink to={adminCleanupPath}>{t`All removed content`}</CleanupLink>}
+      description={<TextLink to={adminCleanupPath}>{t`All removed content`}</TextLink>}
     >
       <SettingsSectionBody>
         <DescriptionList>
@@ -167,7 +167,7 @@ function ReferenceTable({
         {entries.slice(0, namesPerRow).map(({ entryId, name }, index) => (
           <Fragment key={entryId}>
             {index > 0 && ', '}
-            <CleanupLink to={adminCleanupLayerPath(entryId, ofPack)}>{name}</CleanupLink>
+            <TextLink to={adminCleanupLayerPath(entryId, ofPack)}>{name}</TextLink>
           </Fragment>
         ))}
         {rest > 0 && ` ${t`and ${rest} more`}`}
@@ -193,7 +193,7 @@ function ReferenceTable({
           return (
             <TableRow key={`${reference.kind}:${reference.targetId}`}>
               <TableCell>
-                {path ? <CleanupLink to={path}>{nameOf(reference)}</CleanupLink> : nameOf(reference)}{' '}
+                {path ? <TextLink to={path}>{nameOf(reference)}</TextLink> : nameOf(reference)}{' '}
                 {reference.isDeleted && <Badge>{t`Deleted`}</Badge>}
               </TableCell>
               <TableCell>

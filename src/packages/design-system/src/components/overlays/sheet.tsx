@@ -40,11 +40,16 @@ const focusKeepers: Partial<SheetContentProps> = {
 };
 
 export function SheetContent({ side = SheetSide.Right, keepsFocus = false, children, ...props }: SheetContentProps) {
+  const keepers = keepsFocus ? focusKeepers : {};
+  const onEscapeKeyDown = (event: KeyboardEvent) => {
+    keepers.onEscapeKeyDown?.(event);
+    props.onEscapeKeyDown?.(event);
+  };
   const container = usePortalContainer();
   return (
     <RadixDialog.Portal container={container}>
       <SheetOverlay />
-      <SheetPanel data-slot="sheet" $side={side} {...(keepsFocus ? focusKeepers : {})} {...props}>
+      <SheetPanel data-slot="sheet" $side={side} {...keepers} {...props} onEscapeKeyDown={onEscapeKeyDown}>
         {children}
       </SheetPanel>
     </RadixDialog.Portal>

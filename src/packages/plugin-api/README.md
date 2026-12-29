@@ -1214,6 +1214,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.48.x` describes API `1.48`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.49.x` describes API `1.49`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

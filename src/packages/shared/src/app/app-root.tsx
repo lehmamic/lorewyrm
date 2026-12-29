@@ -140,7 +140,8 @@ function SessionGate({ title, session, ...props }: Omit<AppRootProps, 'appCatalo
   }
 
   if (!session.user && session.unreachable) {
-    return <OfflinePage isLoading={session.isLoading} onRetry={session.unreachable.retry} />;
+    const { isOffline, retry } = session.unreachable;
+    return <OfflinePage isOffline={isOffline} isLoading={session.isLoading} onRetry={retry} />;
   }
 
   if (!session.user) {

@@ -16,14 +16,12 @@ import {
   LogoSize,
 } from '@lorewyrm/design-system';
 
-import { useIsOnline } from '../../refresh/use-is-online';
 import { Page } from '../page';
 
-type OfflinePageProps = { isLoading: boolean; onRetry: () => void };
+type OfflinePageProps = { isOffline: boolean; isLoading: boolean; onRetry: () => void };
 
-export function OfflinePage({ isLoading, onRetry }: OfflinePageProps) {
+export function OfflinePage({ isOffline, isLoading, onRetry }: OfflinePageProps) {
   const { t } = useLingui();
-  const isOnline = useIsOnline();
 
   return (
     <AppShell
@@ -42,7 +40,7 @@ export function OfflinePage({ isLoading, onRetry }: OfflinePageProps) {
               icon={<CloudOff />}
               title={
                 <Heading level={1} size={HeadingSize.Medium}>
-                  {isOnline ? t`Lorewyrm cannot be reached` : t`Offline`}
+                  {isOffline ? t`Offline` : t`Lorewyrm cannot be reached`}
                 </Heading>
               }
               description={t`Your campaigns are on the server. Lorewyrm goes on by itself once the connection is back.`}

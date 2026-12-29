@@ -10,29 +10,33 @@ type BffUser = {
   email: string | null;
 };
 
-type Session = { user: AccountUser | null; isLoading: boolean; isUnreachable: boolean };
+const Reach = { Answered: 'answered', ServerError: 'server-error', Offline: 'offline' } as const;
+type Reach = (typeof Reach)[keyof typeof Reach];
+
+type Session = { user: AccountUser | null; isLoading: boolean; reach: Reach };
 
 export const signOutStorageKey = 'lorewyrm-signs-out';
-const retryEvery = 30_000;
+const retryEvery = 5_000;
 const signedOutStatuses = [401, 403];
 
 async function loadUser(signal?: AbortSignal): Promise<Omit<Session, 'isLoading'>> {
   const response = await fetch('/bff/user', { credentials: 'same-origin', signal });
   if (signedOutStatuses.includes(response.status)) {
-    return { user: null, isUnreachable: false };
+    return { user: null, reach: Reach.Answered };
   }
   if (!response.ok) {
-    return { user: null, isUnreachable: true };
+    return { user: null, reach: Reach.ServerError };
   }
   const body = (await response.json()) as BffUser;
   const user = { displayName: body.displayName ?? body.email ?? body.subject, email: body.email ?? undefined };
-  return { user, isUnreachable: false };
+  return { user, reach: Reach.Answered };
 }
 
-const findSession = (signal?: AbortSignal) => loadUser(signal).catch(() => ({ user: null, isUnreachable: true }));
+const findSession = (signal?: AbortSignal) => loadUser(signal).catch(() => ({ user: null, reach: Reach.Offline }));
 
 export function useBffSession(storage: PlatformStorage): AppSession {
-  const [session, setSession] = useState<Session>({ user: null, isLoading: true, isUnreachable: false });
+  const [session, setSession] = useState<Session>({ user: null, isLoading: true, reach: Reach.Answered });
+  const isUnreachable = session.reach !== Reach.Answered;
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -46,7 +50,7 @@ export function useBffSession(storage: PlatformStorage): AppSession {
         window.location.assign('/bff/logout');
         return;
       }
-      if (!found.user && !found.isUnreachable) {
+      if (!found.user && found.reach === Reach.Answered) {
         storage.remove(signOutStorageKey);
       }
       setSession({ ...found, isLoading: false });
@@ -55,29 +59,30 @@ export function useBffSession(storage: PlatformStorage): AppSession {
     return () => controller.abort();
   }, [attempt, storage]);
 
+  const askAgain = useCallback(() => setAttempt((current) => current + 1), []);
   const retry = useCallback(() => {
     setSession((current) => ({ ...current, isLoading: true }));
-    setAttempt((current) => current + 1);
-  }, []);
+    askAgain();
+  }, [askAgain]);
 
   useEffect(() => {
-    if (!session.isUnreachable) {
+    if (!isUnreachable) {
       return undefined;
     }
     window.addEventListener('online', retry);
-    // A server that is down gives no event when it is back
-    const timer = window.setInterval(() => navigator.onLine && retry(), retryEvery);
+    // The browser gives no event when only the server or the internet behind a network was away
+    const timer = window.setInterval(() => navigator.onLine && askAgain(), retryEvery);
     return () => {
       window.removeEventListener('online', retry);
       window.clearInterval(timer);
     };
-  }, [retry, session.isUnreachable]);
+  }, [askAgain, isUnreachable, retry]);
 
   // The browser would show its own error page when the server does not answer
   const leaveFor = async (address: string) => {
-    const { isUnreachable } = await findSession();
-    if (isUnreachable) {
-      setSession({ user: null, isLoading: false, isUnreachable });
+    const { reach } = await findSession();
+    if (reach !== Reach.Answered) {
+      setSession({ user: null, isLoading: false, reach });
       return;
     }
     setSession((current) => ({ ...current, isLoading: false }));
@@ -87,7 +92,7 @@ export function useBffSession(storage: PlatformStorage): AppSession {
   return {
     user: session.user,
     isLoading: session.isLoading,
-    unreachable: session.isUnreachable ? { retry } : undefined,
+    unreachable: isUnreachable ? { isOffline: session.reach === Reach.Offline, retry } : undefined,
     signIn: (locale) => {
       storage.remove(signOutStorageKey);
       setSession((current) => ({ ...current, isLoading: true }));

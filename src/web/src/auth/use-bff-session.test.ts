@@ -65,16 +65,16 @@ describe('useBffSession', () => {
   });
 
   it.each([
-    ['no network', noNetwork],
-    ['a server error', status(500)],
-    ['a gateway error', status(502)],
-  ])('is unreachable with %s', async (_case, answer) => {
+    ['no network', noNetwork, true],
+    ['a server error', status(500), false],
+    ['a gateway error', status(502), false],
+  ])('is unreachable with %s', async (_case, answer, isOffline) => {
     fetchUser.mockImplementation(answer);
 
     const { result } = await loaded();
 
     expect(result.current.user).toBeNull();
-    expect(result.current.unreachable).toBeDefined();
+    expect(result.current.unreachable).toMatchObject({ isOffline });
   });
 
   it('asks again when the connection is back, and stays unreachable meanwhile', async () => {
@@ -158,14 +158,19 @@ describe('useBffSession', () => {
     expect(storage.get(signOutStorageKey)).toBeNull();
   });
 
-  it('asks again by itself while the server is down', async () => {
+  it.each([
+    ['the server is down', status(502)],
+    ['the network has no internet', noNetwork],
+  ])('asks again by itself while %s, without a busy button', async (_case, answer) => {
     vi.useFakeTimers();
-    fetchUser.mockImplementationOnce(status(502)).mockImplementation(signedIn);
+    fetchUser.mockImplementationOnce(answer).mockImplementationOnce(answer).mockImplementation(signedIn);
     const { result } = render();
     await act(() => vi.advanceTimersByTimeAsync(0));
     expect(result.current.unreachable).toBeDefined();
 
-    await act(() => vi.advanceTimersByTimeAsync(30_000));
+    act(() => void vi.advanceTimersByTime(5_000));
+    expect(result.current.isLoading).toBe(false);
+    await act(() => vi.advanceTimersByTimeAsync(5_000));
 
     expect(result.current.user?.displayName).toBe('Mira Stone');
     vi.useRealTimers();

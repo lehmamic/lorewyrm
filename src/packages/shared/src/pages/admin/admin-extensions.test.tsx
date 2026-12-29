@@ -15,6 +15,7 @@ import {
   retireMutation as retire,
   sourceFixture,
 } from '../../test/extension-fixtures';
+import { findUndoButton } from '../../test/find-undo-button';
 import { renderApp } from '../../test/render-app';
 
 type Options = Parameters<typeof renderExtensions>[0];
@@ -227,7 +228,7 @@ describe('AdminExtensions', () => {
     expect(within(row).getByRole('button', { name: 'Restore dnd-2024-core' })).toBeInTheDocument();
     expect(onMutation).toHaveBeenCalledWith(retire, { id: 'pack-core' });
     expect(screen.getByText('Retired dnd-2024-core')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    await user.click(await findUndoButton());
 
     expect(await screen.findByRole('row', { name: /dnd-2024-core.*Active/ })).toBeInTheDocument();
     expect(onMutation).toHaveBeenLastCalledWith(restore, { id: 'pack-core' });

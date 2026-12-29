@@ -13,6 +13,7 @@ import {
   retireMutation,
   sourceFixture,
 } from '../../test/extension-fixtures';
+import { findUndoButton } from '../../test/find-undo-button';
 
 const path = '/admin/extensions/packs/dnd-2024-core';
 
@@ -113,7 +114,7 @@ describe('AdminContentPack', () => {
     expect((await facts()).getByText('Status').nextSibling).toHaveTextContent('Retired');
     expect(onMutation).toHaveBeenCalledWith(retireMutation, { id: 'pack-core' });
     await waitFor(() => expect(booksAsked()).toBe(2));
-    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    await user.click(await findUndoButton());
 
     expect(await screen.findByRole('button', { name: 'Retire dnd-2024-core' })).toBeInTheDocument();
     expect(onMutation).toHaveBeenLastCalledWith(restoreMutation, { id: 'pack-core' });

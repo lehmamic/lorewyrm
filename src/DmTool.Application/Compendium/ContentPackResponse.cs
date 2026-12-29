@@ -4,8 +4,6 @@ using NodaTime;
 
 namespace DmTool.Application.Compendium;
 
-public sealed record ContentPackSourceResponse(string BookId, string Name);
-
 public sealed record ContentPackResponse(
     string Id,
     string RuleSystemName,

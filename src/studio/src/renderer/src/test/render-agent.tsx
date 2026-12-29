@@ -4,7 +4,8 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { vi } from 'vitest';
 
 import { ThemeProvider, Toaster } from '@lorewyrm/design-system';
-import { AppCommandsProvider, Locale, LocaleProvider, PlatformProvider } from '@lorewyrm/shared';
+import { AppCommandsProvider, Locale, LocaleProvider, PlatformProvider, type SideTool } from '@lorewyrm/shared';
+import { SideToolsProvider } from '@lorewyrm/shared/testing';
 
 import {
   type AgentEvent,
@@ -16,6 +17,7 @@ import {
   type StudioAgentsApi,
 } from '../../../preload/agent-api';
 import type { StudioApi } from '../../../preload/studio-api';
+import { agentSideTool } from '../agent/agent-side-tool';
 import { AgentStore } from '../agent/agent-store';
 import { AgentStoreContext } from '../agent/agent-store-context';
 import { createStudioPlatform } from '../platform/create-studio-platform';
@@ -110,9 +112,9 @@ export function fakeApi(view = agentsView(), sessions: AgentSession[] = []) {
   return { api, emit: (event: AgentEvent) => listeners.forEach((listener) => listener(event)) };
 }
 
-const testPlatform = createStudioPlatform({} as StudioApi);
+const agentOnly: readonly SideTool[] = [agentSideTool];
 
-export const testStorage = testPlatform.storage;
+const testPlatform = createStudioPlatform({} as StudioApi);
 
 const paths = [
   '/campaigns/:campaignId',
@@ -126,12 +128,20 @@ export function renderAgent(
   {
     api = fakeApi().api,
     path = '/campaigns/c1',
-    store = new AgentStore(api, testStorage),
+    store = new AgentStore(api),
     platform = testPlatform,
+    sideTools = agentOnly,
   } = {},
 ) {
   const router = createMemoryRouter(
-    paths.map((route) => ({ path: route, element: <AppCommandsProvider>{element}</AppCommandsProvider> })),
+    paths.map((route) => ({
+      path: route,
+      element: (
+        <AppCommandsProvider>
+          <SideToolsProvider tools={sideTools}>{element}</SideToolsProvider>
+        </AppCommandsProvider>
+      ),
+    })),
     { initialEntries: [path] },
   );
   const result = render(

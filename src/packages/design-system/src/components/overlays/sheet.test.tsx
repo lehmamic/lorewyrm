@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '../../test/axe';
 import { Button } from '../core/button';
@@ -123,5 +123,26 @@ describe('Sheet', () => {
     await user.click(screen.getByRole('button', { name: 'Roll' }));
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('beside the page it also asks the caller about Escape', async () => {
+    const user = userEvent.setup();
+    const onEscapeKeyDown = vi.fn();
+    render(
+      <>
+        <input aria-label="Notes" />
+        <Sheet defaultOpen modal={false}>
+          <SheetContent keepsFocus aria-describedby={undefined} onEscapeKeyDown={onEscapeKeyDown}>
+            <SheetTitle>Bandit</SheetTitle>
+          </SheetContent>
+        </Sheet>
+      </>,
+    );
+
+    await user.click(screen.getByRole('textbox', { name: 'Notes' }));
+    await user.keyboard('{Escape}');
+
+    expect(onEscapeKeyDown).toHaveBeenCalledOnce();
+    expect(screen.getByRole('dialog', { name: 'Bandit' })).toBeInTheDocument();
   });
 });

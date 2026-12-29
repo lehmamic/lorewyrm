@@ -280,7 +280,7 @@ describe('The characters of a running session', () => {
     expect(await card('Vex')).toHaveTextContent('Accompanies the group');
 
     await user.click(screen.getByRole('tab', { name: 'NPCs' }));
-    expect(await card('Bram')).toBeInTheDocument();
+    await waitFor(async () => expect(await card('Bram')).toBeInTheDocument());
     expect(screen.queryByRole('link', { name: 'Captain Vex' })).not.toBeInTheDocument();
   });
 

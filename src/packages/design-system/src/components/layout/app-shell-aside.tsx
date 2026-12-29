@@ -1,7 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useState } from 'react';
 
 import { AppShellAsideContent, AppShellAsideHandle, AppShellAsideRoot } from './app-shell-aside.styled';
-import { AppShellAsideKind } from './app-shell-aside-kind';
 
 const keyboardStep = 24;
 
@@ -13,7 +12,6 @@ export type AppShellAsideProps = {
   maxWidth: number;
   onWidthChange: (width: number) => void;
   id?: string;
-  kind?: AppShellAsideKind;
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
   children: ReactNode;
 };
@@ -32,7 +30,6 @@ export function AppShellAside({
   maxWidth,
   onWidthChange,
   id,
-  kind = AppShellAsideKind.Host,
   onKeyDown,
   children,
 }: AppShellAsideProps) {
@@ -62,7 +59,7 @@ export function AppShellAside({
 
   return (
     <AppShellAsideRoot
-      data-shell-aside={kind}
+      data-shell-aside=""
       id={id}
       aria-label={label}
       $width={width}

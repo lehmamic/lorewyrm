@@ -25,23 +25,21 @@ import { useScrollStrip } from './use-scroll-strip';
 export type AppShellProps = ComponentProps<'div'> & {
   header: ReactNode;
   contextBar?: ReactNode;
-  aside?: ReactNode;
   toolPanel?: ReactNode;
   toolRail?: ReactNode;
 };
 
-export function AppShell({ header, contextBar, aside, toolPanel, toolRail, children, ...props }: AppShellProps) {
+export function AppShell({ header, contextBar, toolPanel, toolRail, children, ...props }: AppShellProps) {
   return (
     <AppShellRoot data-context-bar={contextBar ? '' : undefined} {...props}>
       <AppShellTop data-shell-top="">
         {header}
         {contextBar}
       </AppShellTop>
-      {aside || toolPanel || toolRail ? (
+      {toolPanel || toolRail ? (
         <AppShellBody data-shell-body="">
           {children}
           {toolPanel}
-          {aside}
           {toolRail}
         </AppShellBody>
       ) : (

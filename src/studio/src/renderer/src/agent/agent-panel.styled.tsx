@@ -2,26 +2,7 @@ import { styled } from 'next-yak';
 
 import { TabsContent, TabsList } from '@lorewyrm/design-system';
 
-export const PanelHeader = styled.header`
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  height: var(--layout-context-bar-height);
-  padding: 0 var(--space-2) 0 var(--space-4);
-  border-bottom: var(--border-width) solid var(--border);
-`;
-
-export const PanelTitle = styled.h2`
-  margin: 0;
-  color: var(--text);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-`;
-
 export const PanelAgent = styled.span`
-  flex: 1;
   min-width: 0;
   overflow: hidden;
   color: var(--muted);

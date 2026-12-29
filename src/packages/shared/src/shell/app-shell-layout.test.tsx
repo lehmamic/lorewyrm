@@ -58,11 +58,10 @@ describe('AppShellLayout', () => {
     expect(screen.queryByRole('region', { name: /context/ })).not.toBeInTheDocument();
   });
 
-  it('shows the action and the panel of the host app', async () => {
-    renderApp({ path: '/', shellActions: <button type="button">Agent</button>, shellAside: <aside>Panel</aside> });
+  it('shows the action of the host app', async () => {
+    renderApp({ path: '/', shellActions: <button type="button">Agent</button> });
 
     expect(await screen.findByRole('button', { name: 'Agent' })).toBeInTheDocument();
-    expect(screen.getByRole('complementary')).toHaveTextContent('Panel');
   });
 
   it('has no axe violations', async () => {

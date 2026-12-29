@@ -7,6 +7,7 @@ A person sets theme, language, units and paper size once for the web app and the
 - `settings-profile` shows name and address.
 - `settings-theme`, `settings-language`, `settings-units` and `settings-paper` are stored for the account.
 - `settings-paper-print` every print view starts with the chosen paper, A4 as long as nothing is chosen.
+- `settings-app` says on web how to install Lorewyrm, and that it looks for a new version by itself. The Studio has no such section.
 - `studio-agent-settings` belongs to the Studio on this computer.
 - `studio-updates` says whether the Studio can update itself.
 - `sign-out` ends the session.
@@ -140,6 +141,16 @@ checked radio "Letter"
 settle
 graphql { myPreferences { paperFormat } }
 answer /"paperFormat":\s*"LETTER"/
+```
+
+- **The app itself,** on web. The browser of the drive offers no installation, so the settings say how to do it by hand.
+
+```steps gm
+click in navigation "Settings sections" link ="App"
+see text "Install Lorewyrm"
+see text "Open the menu of the browser and choose to install this page as an app."
+see text "Lorewyrm looks for a new version by itself."
+shot settings-app
 ```
 
 - **The same account in the Studio,** with the settings that exist only there.

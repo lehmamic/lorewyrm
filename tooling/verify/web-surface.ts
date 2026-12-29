@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import type { Browser, Page } from '@playwright/test';
 
+import { webBuildFolder } from './instance.ts';
 import { people, type Person } from './issuer.ts';
 import { createRecorder } from './recorder.ts';
 import type { PageSize, Surface } from './surface.ts';
@@ -18,7 +22,24 @@ function readPageSizes(pdf: string): PageSize[] {
     });
 }
 
+function builtWorker(): string {
+  try {
+    return readFileSync(join(webBuildFolder, 'sw.js'), 'utf8');
+  } catch {
+    return '';
+  }
+}
+
+async function forgetCachedApp(page: Page) {
+  await page.evaluate(async () => {
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(registrations.map((registration) => registration.unregister()));
+    await Promise.all((await caches.keys()).map((name) => caches.delete(name)));
+  });
+}
+
 export function createWebSurface(page: Page, person: Person, webUrl: string): Surface {
+  let worker = builtWorker();
   return {
     name: 'web',
     page,
@@ -32,6 +53,14 @@ export function createWebSurface(page: Page, person: Person, webUrl: string): Su
     printPages: async () => {
       const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
       return readPageSizes(pdf.toString('latin1'));
+    },
+    // The service worker of the window would go on showing the build from before "rebuild-web"
+    beforeDrive: async () => {
+      const built = builtWorker();
+      if (built !== worker && page.url().startsWith(webUrl)) {
+        await forgetCachedApp(page);
+        worker = built;
+      }
     },
     prepareSignIn: async () => undefined,
     chooseIdentity: () => page.getByRole('button', { name: people[person].name }).click(),

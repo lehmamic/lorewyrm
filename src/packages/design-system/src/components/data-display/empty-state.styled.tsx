@@ -24,7 +24,7 @@ export const EmptyStateIcon = styled.span`
   }
 `;
 
-export const EmptyStateTitle = styled.p`
+export const EmptyStateTitle = styled.div`
   margin: 0;
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-semibold);

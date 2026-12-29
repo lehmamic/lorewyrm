@@ -49,6 +49,31 @@ describe('AppRoot', () => {
     expect(button).toBeDisabled();
   });
 
+  it('says that the server cannot be reached, and stays while it asks again', async () => {
+    window.localStorage.setItem(localeStorageKey, Locale.English);
+    const retry = vi.fn();
+    const { rerender } = render(renderRoot(session({ unreachable: { isOffline: false, retry } })));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Lorewyrm cannot be reached' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sign in' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(retry).toHaveBeenCalledOnce();
+
+    rerender(renderRoot(session({ isLoading: true, unreachable: { isOffline: false, retry } })));
+
+    expect(screen.getByRole('button', { name: 'Try again' })).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('says "Offline" without a connection, also when the browser believes to have one', async () => {
+    window.localStorage.setItem(localeStorageKey, Locale.English);
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+
+    render(renderRoot(session({ unreachable: { isOffline: true, retry: vi.fn() } })));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Offline' })).toBeInTheDocument();
+    vi.restoreAllMocks();
+  });
+
   it('signs in with the active language and starts with the theme of the system', async () => {
     window.localStorage.setItem(localeStorageKey, Locale.German);
     const signIn = vi.fn();

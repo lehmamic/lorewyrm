@@ -26,6 +26,8 @@ this AppHost does not read, and logs the value.
 | `node tooling/verify/verify.ts --help` | An isolated app of this checkout that a script or an agent can drive, see its [README](../tooling/verify/README.md) |
 | `npm run import:seed` | Fills the running local server with sample content |
 
+The service worker of the web app exists only in a build. The dev server has none.
+
 Two optional settings of the local server, set with `dotnet user-secrets set <key> <value> --project src/DmTool.AppHost`:
 
 - `Compendium:PackPath`: folder whose content packs are imported at start. The books stay closed until they are

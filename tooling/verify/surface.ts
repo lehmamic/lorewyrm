@@ -19,6 +19,7 @@ export type Surface = {
   layoutWidths: readonly number[];
   setOffline: (isOffline: boolean) => Promise<void>;
   printPages?: () => Promise<PageSize[]>;
+  beforeDrive?: () => Promise<void>;
   // Before and after the click on "Sign in".
   prepareSignIn: () => Promise<void>;
   chooseIdentity: () => Promise<void>;

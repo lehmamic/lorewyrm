@@ -9,6 +9,7 @@ using DmTool.Server.Images;
 using DmTool.Server.Mcp;
 using DmTool.Server.Packages;
 using DmTool.Server.RulePlugins;
+using DmTool.Server.WebApp;
 using ModelContextProtocol.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -57,7 +58,7 @@ var app = builder.Build();
 app.UseGraphQLCompression();
 
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(WebAppFiles.Options);
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -79,7 +80,7 @@ app.MapPluginHost();
 
 app.MapDefaultEndpoints();
 
-app.MapFallbackToFile("index.html");
+app.MapFallbackToFile("index.html", WebAppFiles.Options);
 
 app.AssertApiEndpointsAreProtected();
 

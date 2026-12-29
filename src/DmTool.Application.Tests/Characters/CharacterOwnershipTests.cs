@@ -277,6 +277,19 @@ public sealed class CharacterOwnershipTests
     }
 
     [Fact]
+    public async Task OnlyAGameMasterOfItsCampaignViewsACharacterAsGameMaster()
+    {
+        var played = Seed(_player, _campaign.Id);
+        var alone = Seed(_gameMaster, campaign: null);
+
+        _context.SignedIn = _player;
+        Assert.False((await GetAsync(played)).ViewerIsGameMaster);
+        _context.SignedIn = _gameMaster;
+        Assert.True((await GetAsync(played)).ViewerIsGameMaster);
+        Assert.False((await GetAsync(alone)).ViewerIsGameMaster);
+    }
+
+    [Fact]
     public async Task TheGameMasterCannotTakeAPlayersOwnCharacter()
     {
         var character = Seed(_player, _campaign.Id);

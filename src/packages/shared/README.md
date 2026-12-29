@@ -43,6 +43,8 @@ environment, the session (`useSession`) and the router with the app shell.
 - `character-sheet/inventory-rows.ts` alone turns stored items into the rows of the inventory, and a change of a row into a patch. The widget and
   the print read it. `compendium/entry-details-table.tsx` shows rows with the details of their entries and knows no inventory.
 - `play.inventoryOrder` is the order of the player. `shownItems` sorts by it, `inventoryPatches` keeps it through every change and its undo.
+- `play.crafting` holds the running crafting work, each with a snapshot of its recipe. `character-sheet/crafting/crafting-patches.ts` builds every
+  change of it and its undo.
   `inventory-unpack.ts` alone turns a pack into its parts.
 - A state of an item (`itemState` of the plugin) marks a copy like being equipped does. `character-sheet/item-states.ts` alone says why it cannot
   be switched on, for the group and for the undo of a removal. `ItemStateRow` is one line of that group and knows no inventory.

@@ -17,9 +17,7 @@ nobody would check what it makes of a world.
 
 We will keep one article with one text per language: name, aliases, short description, role, content and the texts of an NPC including the
 secrets. The server chooses the text by the language in the preferences of the user, then English, then the language that exists. Everything
-else belongs to the article and has no language.
-
-Existing texts become German when the server starts.
+else belongs to the article and has no language, and existing texts become German when the server starts.
 
 ## Consequences
 

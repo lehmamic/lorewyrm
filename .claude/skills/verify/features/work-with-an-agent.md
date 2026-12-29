@@ -10,7 +10,7 @@ runs in the tool `Agent` beside the page, reaches the same tools through the Stu
 - `agent-languages` reads and writes the text of an article in a named language and assigns a text to another one.
 - `agent-characters` creates, levels up, changes, equips and plays a character with the rights and rules of the app.
 - `agent-panel` starts and ends an agent in the Studio.
-- `agent-steer` opens a view in the Studio. It cannot run a command that changes data.
+- `agent-steer` opens a view in the Studio, also a character of the campaign that the agent has just created and that no player owns. It cannot run a command that changes data.
 - `agent-sessions` ends a session, resumes it and removes it, with undo.
 - `agent-kept` keeps a session and its output while another tool is shown, the panel is closed or another campaign is open.
 - `agent-beside` keeps the navigation and the other tools usable beside the agent in a narrow window.
@@ -160,8 +160,18 @@ agent search_commands {"text":"Dimming","command":"campaign.switch"}
 keep target hits 0 parameters campaignId
 agent run_command {"command":"campaign.switch","parameters":{"campaignId":"<target>"}}
 see h1 "The Dimming Lamps"
-refused "only for the person" agent run_command {"command":"article.create","parameters":{"name":"Fog"}}
+refused "only for the person" agent run_command {"command":"appearance.theme","parameters":{}}
 shot steered-by-agent
+agent list_campaigns
+keep lamps "The Dimming Lamps" id
+agent create_campaign_character {"campaignId":"<lamps>","forCampaign":true}
+keep kestrel characterId
+agent change_character_workflow_step {"characterId":"<kestrel>","stepId":"app.name","name":"Kestrel Vane"}
+agent search_commands {"text":"Kestrel","command":"character.open"}
+keep opened hits 0 parameters characterId
+agent run_command {"command":"character.open","parameters":{"characterId":"<opened>"}}
+see h1 "Kestrel Vane"
+shot character-opened-by-agent
 click in complementary "Tool: Agent" button ="End"
 see in complementary "Tool: Agent" button "Start session"
 gone in complementary "Tool: Agent" tab /^Running/
@@ -371,6 +381,7 @@ gone complementary /^Tool:/
 - Not driven: `Insert into the terminal` and the small jobs such as `Summarise`.
 - At 800 px the panel lies over the page. The navigation stays above it.
 - The blocks beside the agent add `Watch night`, `Ambush on the pier`, `Old Ferrand` and an unfinished character to the campaign.
+- The steering block leaves the unfinished character `Kestrel Vane` in the campaign, which no player owns.
 - `update_article` replaces the article, so it needs `name` and `category` again. Without them the server gives an agent no reason.
 - MCP uses plain ids, GraphQL and the addresses of the app use encoded ones. For `goto` keep the id from `graphql`, for `mcp` and `agent` from `mcp`.
 - A click of the person outside the agent and its button in `Tools` takes the app back: the agent may not open a view again until the person has written into its

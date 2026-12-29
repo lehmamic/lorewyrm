@@ -49,7 +49,7 @@ const skillRule =
 
 const workRules = `# How to work
 
-These rules hold for every request, with or without a skill.
+These rules hold for every request, with or without a skill. Only where a skill names an exception, it counts more.
 
 - **Read first.** Before you write, change or judge something, read with the tools what the request touches: the entry itself, its neighbours, and in a campaign the logs of the last played sessions. When the person is a player there, work only with what they may read, and guess no secrets.
 - **Contradict nothing that exists.** What was played counts more than what was planned. When two texts disagree, or the request disagrees with a text, name both places and ask which one holds.
@@ -64,7 +64,7 @@ const appRule = [
   `The tools of the MCP server "${appServerName}" steer the app next to you. Show instead of describing: when the person wants to see an entry, a page or the next turn, open it there and keep your answer to one line.`,
   'Look with current_view, find the target with search_commands and pass its command and parameters unchanged to run_command. The commands depend on the page, so list them again after a change of page.',
   'These commands never save campaign data. To change data use the tools of the other server; for a text the person should check first, open the article and run article.edit with the draft, the person saves it.',
-  'When a command says that the person took over, stop steering and wait for their next message. Run nothing in the app that the person did not ask for.',
+  'When a command says that the person took over, stop steering and wait for their next message. Run nothing in the app that neither the person nor the skill you work with asks for.',
 ].join(' ');
 
 export function sessionInstructions({

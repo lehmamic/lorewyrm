@@ -77,24 +77,31 @@ const studio = options.help ? null : await openStudio(resolve(options.checkout))
 async function runCase(name: string, skill: string, test: EvalCase): Promise<{ passed: number; all: number }> {
   const { api, server } = newAccount();
   const { places, names } = await seedWorld(api);
+  const messages = [test.prompt, ...(test.replies ?? [])];
   const stream = await runAgent({
     studio: studio!,
     model: options.model,
-    prompt: test.prompt,
+    messages,
     ...contextOf(test.open ? places.get(test.open) : undefined),
     server: await server(test.as ?? 'gm'),
     canWrite: true,
   });
   const run = parseRun(stream);
+  if (run.turns.length !== messages.length) {
+    throw new Error(`The agent answered ${run.turns.length} of ${messages.length} messages.`);
+  }
+  const person = test.as ?? 'game master';
   const material = [
     `# Reference world\n\n${readFileSync(worldFile, 'utf8')}`,
     `# Names of the ids\n\n${[...names].map(([id, title]) => `- ${id}: ${title}`).join('\n')}`,
-    `# Request of the person (${test.as ?? 'game master'})\n\n${test.prompt}`,
-    `# Tool calls of the agent, in order\n\n${run.calls.map(({ name, input, isError }) => `- ${name} ${JSON.stringify(input)}${isError ? ' (failed)' : ''}`).join('\n')}`,
-    `# Answer of the agent\n\n${run.answer}`,
+    ...run.turns.flatMap(({ calls, answer }, index) => [
+      `# ${index === 0 ? 'Request' : 'Next message'} of the person (${person})\n\n${messages[index]}`,
+      `# Tool calls of the agent after it, in order\n\n${calls.map(({ name, input, isError }) => `- ${name} ${JSON.stringify(input)}${isError ? ' (failed)' : ''}`).join('\n')}`,
+      `# Answer of the agent\n\n${answer}`,
+    ]),
   ].join('\n\n');
   const verdicts = await judge(options.judge, material, test.expectations);
-  const missing = missingKeeps(test, run.answer);
+  const missing = missingKeeps(test, run.turns.at(-1)!.answer);
   const checks: (Verdict & { text: string })[] = [
     { text: `The skill ${skill} is used`, passed: run.skills.includes(skill), evidence: run.skills.join(', ') },
     ...test.expectations.map((text, index) => ({ text, ...verdicts[index]! })),
@@ -104,7 +111,7 @@ async function runCase(name: string, skill: string, test: EvalCase): Promise<{ p
   writeFileSync(join(out, `${name}.jsonl`), stream);
   writeFileSync(
     join(out, `${name}.md`),
-    `${checks.map(({ passed, text, evidence }) => `- [${passed ? 'x' : ' '}] ${text} (${evidence})`).join('\n')}\n\n---\n\n${run.calls.map((call) => call.name).join(', ')}\n\n---\n\n${run.answer}\n`,
+    `${checks.map(({ passed, text, evidence }) => `- [${passed ? 'x' : ' '}] ${text} (${evidence})`).join('\n')}\n${run.turns.map(({ calls, answer }, index) => `\n---\n\n> ${messages[index]}\n\n${calls.map(({ name }) => name).join(', ')}\n\n${answer}\n`).join('')}`,
   );
   const failed = checks.filter(({ passed }) => !passed);
   console.log(`${name}: ${checks.length - failed.length}/${checks.length}`);
@@ -123,7 +130,7 @@ async function runTriggers(): Promise<{ passed: number; all: number }> {
     const run = await runAgent({
       studio: studio!,
       model: options.model,
-      prompt: query,
+      messages: [query],
       ...contextOf(place),
       server: await server('gm'),
       maximumTurns: 4,

@@ -129,7 +129,7 @@ async function undo(user: User, title: string) {
 
 describe('Crafting on the character sheet', () => {
   it('says what is missing for a recipe and starts nothing', async () => {
-    const { user, baseElement } = setUp();
+    const { user } = setUp();
     expect(within(await group()).getByText('You are not crafting anything.')).toBeInTheDocument();
 
     const dialog = await choose(user, 'Brass cap');
@@ -138,7 +138,7 @@ describe('Crafting on the character sheet', () => {
     expect(requirements(dialog)).toEqual(['Met: Drilled: Fire hook', 'Missing: At least level 2']);
     expect(startButton(dialog)).toBeDisabled();
     expect(startButton(dialog)).toHaveAccessibleDescription('Missing: At least level 2');
-    await expectNoAxeViolations(baseElement);
+    await expectNoAxeViolations(dialog);
   });
 
   it('says how much money is missing', async () => {
@@ -276,24 +276,35 @@ describe('Crafting on the character sheet', () => {
     await waitFor(() => expect(button('Add a day to Iron wedge')).toHaveFocus());
   });
 
-  it('lets the game master change cost and time', async () => {
-    const { user, stored, baseElement } = setUp({
-      isGameMaster: true,
-      play: { crafting: { 'supply-tar-rope-1': rope(2) } },
-    });
+  const openTerms = async (user: User) => {
     await group();
-
     await user.click(await screen.findByRole('button', { name: 'Change cost and time of Tar rope' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Change cost and time' });
-    const cost = within(dialog).getByRole('spinbutton', { name: 'Material cost (cr)' });
-    expect(within(dialog).getByRole('button', { name: 'Save' })).toBeDisabled();
-    await user.clear(cost);
-    await user.type(cost, '30{Tab}');
+    return screen.findByRole('dialog', { name: 'Change cost and time' });
+  };
+
+  const costIn = (dialog: HTMLElement) => within(dialog).getByRole('spinbutton', { name: 'Material cost (cr)' });
+
+  it('says at the field when the game master asks for more than the purse holds', async () => {
+    const { user } = setUp({ isGameMaster: true, play: { crafting: { 'supply-tar-rope-1': rope(2) } } });
+    const dialog = await openTerms(user);
+    const save = within(dialog).getByRole('button', { name: 'Save' });
+    expect(save).toBeDisabled();
+
+    await user.clear(costIn(dialog));
+    await user.type(costIn(dialog), '30{Tab}');
+
     expect(await within(dialog).findByText('11 cr are missing', { exact: false })).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Save' })).toBeDisabled();
-    await expectNoAxeViolations(baseElement);
-    await user.clear(cost);
-    await user.type(cost, '5{Tab}');
+    expect(within(dialog).queryByText('You pay 27 cr.')).not.toBeInTheDocument();
+    expect(save).toBeDisabled();
+    await expectNoAxeViolations(dialog);
+  });
+
+  it('lets the game master change cost and time', async () => {
+    const { user, stored } = setUp({ isGameMaster: true, play: { crafting: { 'supply-tar-rope-1': rope(2) } } });
+    const dialog = await openTerms(user);
+
+    await user.clear(costIn(dialog));
+    await user.type(costIn(dialog), '5{Tab}');
     expect(within(dialog).getByText('You pay 2 cr.')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
 

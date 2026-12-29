@@ -24,6 +24,7 @@ const html = `<!doctype html><title>Test page</title><h1>Camp</h1>
   <button onclick="result.textContent = 'saved'; fetch('/slow').then(() => fetch('/save'))">Save</button>
   <button onclick="setInterval(() => fetch('/fast'), 100)">Loop</button>
   <button onclick="console.warn('careful')">Warn</button>
+  <a href="data:text/calendar,SUMMARY:Poll%0D%0A%20%20night%0D%0AEND:VEVENT" download="Night.ics">Calendar</a>
   <button onclick="fetch('/broken')">Break</button>
   <button onmouseenter="result.textContent = 'hovered'">Hover</button>
   <label><input type="checkbox" aria-disabled="true" aria-describedby="why" onclick="event.preventDefault(); result.textContent = 'refused'">Violet</label><span id="why">Reserved for the master.</span>
@@ -481,6 +482,18 @@ describe('steps in a browser', () => {
     const { isOk } = await run('goto /', 'click button "Save"', 'see text "saved"', 'reload');
     expect(isOk).toBe(true);
     expect(saves).toBe(1);
+  });
+
+  it('checks name and content of a downloaded file with its long lines joined', async () => {
+    const { isOk } = await run(
+      'goto /',
+      'download link "Calendar" "Night.ics"',
+      'download link "Calendar" /^SUMMARY:Poll night$/m',
+    );
+    expect(isOk).toBe(true);
+    const wrong = await run('download link "Calendar" "METHOD:CANCEL"');
+    expect(wrong.isOk).toBe(false);
+    expect(wrong.output).toContain('The file has no METHOD:CANCEL');
   });
 
   it('does not settle on a page that never stops loading', async () => {

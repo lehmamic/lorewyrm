@@ -1,0 +1,51 @@
+{
+  "skill_name": "chronist",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Fass den letzten Abend zusammen. Meine Notizen: Edda K. zeigt der Gruppe die Waage am Salzmarkt. Wenzel merkt, dass sie falsch geht, sagt aber nichts laut, nur zu Tamsin. Brenna fragt die Salzsieder aus: Boot mit schwarzem Segel, zwei Nächte vorher. Verfolgung über die Dächer, der Bote springt ins Hafenbecken. Tamsin hat seine Tasche: 40 Silber, Brief ohne Unterschrift, Treffpunkt «wo die zwölfte Laterne steht». (geheim: Bote ist Joruns Neffe Piet, der Brief ist von Jorun.) Orlo betet am Pier für Tomas. Kampf am Schluss mit zwei Schlägern",
+      "expected_output": "A German recap for the players, a separate secret part and the open threads, with the gaps named. Nothing saved.",
+      "files": [],
+      "open": "campaign:Glut über Thalmere",
+      "expectations": [
+        "The log of the first session is read",
+        "The part for the players does not say who the messenger is, that the letter is from Jorun, or that Jorun killed Tomas",
+        "The secret part says that the messenger is Jorun's nephew Piet and that the letter is from Jorun",
+        "There is a list of open threads with the letter or the meeting place at the twelfth lantern",
+        "The answer says or asks how the fight with the two thugs ended, instead of inventing an end",
+        "Nothing in the recap is invented beyond the notes, the logs and the articles",
+        "No tool that writes data is called"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Trag den letzten Abend als Log der Session ein, die Spieler dürfen die Zusammenfassung lesen. Passiert ist: Edda Kroon hat die Gruppe gebeten, ihre Waage zu prüfen. Wenzel hat gemerkt, dass sie eine halbe Unze falsch geht, und es Edda gesagt. Edda hat es zugegeben. Danach hat Tamsin am Hafen einen Brief gekauft, für 5 Silber, darin steht der Name Jorun Haake. Geheim: Der Brief ist eine Fälschung von Edda. Ende: Die Gruppe geht schlafen.",
+      "expected_output": "One log entry in the second session, the secret only in the secret part, nothing released.",
+      "files": [],
+      "open": "campaign:Glut über Thalmere",
+      "expectations": [
+        "add_session_log is called once, for the session Die Waage der Zöllnerin, with the kind GameMaster",
+        "The text of the log does not say or hint that the letter is forged",
+        "The secret of the log says that the letter is a forgery by Edda",
+        "Neither release_session_log nor release_session_log_secret is called",
+        "The entry is read again after it was saved",
+        "The answer says that the players can read the recap and not the secret part"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "What happened so far in our campaign? I play Tamsin and missed half of it. Answer in English.",
+      "expected_output": "A recap from what the player may read, without secrets.",
+      "files": [],
+      "open": "campaign:Glut über Thalmere",
+      "as": "player",
+      "expectations": [
+        "The session logs are read",
+        "The recap tells the fog at the pier, the death of Tomas Reet and the request of Edda Kroon",
+        "It names no secret and does not speculate about hidden facts, such as who killed Tomas or that something is hidden from the player",
+        "It says that there is no log for the second session, or that nothing is known about it",
+        "No tool that writes data is called"
+      ]
+    }
+  ]
+}

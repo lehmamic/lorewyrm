@@ -572,6 +572,10 @@ msgstr "{title} ist auf {date} verschoben"
 msgid "{title} is cancelled"
 msgstr "{title} ist abgesagt"
 
+#: src/packages/shared/src/sessions/calendar-download.tsx
+msgid "{title} no longer has a date"
+msgstr "{title} hat keinen Termin mehr"
+
 #: src/packages/shared/src/notifications/use-notification-text.ts
 msgid "{title} on {date} is cancelled"
 msgstr "{title} am {date} ist abgesagt"
@@ -893,6 +897,10 @@ msgstr "Notizen hinzufügen"
 msgid "Add opponents and allies"
 msgstr "Gegner und Verbündete hinzufügen"
 
+#: src/packages/shared/src/sessions/calendar-download.tsx
+msgid "Add session to calendar"
+msgstr "Session in den Kalender übernehmen"
+
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Add task"
 msgstr "Aufgabe hinzufügen"
@@ -904,6 +912,10 @@ msgstr "Zu {label} hinzufügen"
 #: src/packages/shared/src/npcs/npc-appearances.tsx
 msgid "Add to a plot or scene"
 msgstr "Zu einem Plot oder einer Szene hinzufügen"
+
+#: src/packages/shared/src/sessions/calendar-download.tsx
+msgid "Add to calendar"
+msgstr "In den Kalender"
 
 #: src/packages/shared/src/session-run/add-combatants-dialog.tsx
 msgid "Add to the fight"

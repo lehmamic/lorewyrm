@@ -168,11 +168,14 @@ public static class InfrastructureServiceCollectionExtensions
     {
         if (builder.Configuration.GetConnectionString(MailConnectionName) is not { Length: > 0 } connection)
         {
+            builder.Services.AddSingleton(new MailSender(MailConnection.DefaultFromName, Address: null));
             builder.Services.AddHostedService<MissingMailConnectionWarning>();
             return;
         }
 
-        builder.Services.AddSingleton(MailConnection.Parse(connection));
+        var mail = MailConnection.Parse(connection);
+        builder.Services.AddSingleton(mail);
+        builder.Services.AddSingleton(new MailSender(mail.FromName, mail.From));
         builder.Services.AddSingleton<IMailTransport, SmtpMailTransport>();
         builder.Services.AddHostedService<MailDispatcher>();
         builder.Services.AddHostedService<SessionMailDispatcher>();

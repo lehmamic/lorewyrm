@@ -299,6 +299,7 @@ export function sessionFixture(overrides: Partial<Record<string, unknown>> = {})
     title: 'Session 1',
     status: 'DRAFT',
     date: null as string | null,
+    calendarFile: null as string | null,
     campaign: { __typename: 'SessionCampaign', campaignId: 'campaign-1', name: 'The Sunken Crown' },
     proposals: [] as ReturnType<typeof proposalFixture>[],
     voters: [] as ReturnType<typeof voterFixture>[],

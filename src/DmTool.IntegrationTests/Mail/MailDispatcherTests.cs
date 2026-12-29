@@ -27,12 +27,14 @@ public sealed class MailDispatcherTests : IClassFixture<MongoFixture>
     [Fact]
     public async Task SendsAQueuedMailAndRemovesIt()
     {
-        await EnqueueAsync("ada@example.org");
+        var mail = new MailMessage(
+            "ada@example.org", "Hello", "Text", "<p>Html</p>", new MailCalendar(CalendarMethod.Request, "BEGIN:VCALENDAR\r\n"));
+        await _outbox.EnqueueAsync(mail, Token);
 
         await Dispatcher().DispatchDueAsync(Token);
         await Dispatcher().DispatchDueAsync(Token);
 
-        Assert.Equal(new MailMessage("ada@example.org", "Hello", "Text", "<p>Html</p>"), Assert.Single(_transport.Sent));
+        Assert.Equal(mail, Assert.Single(_transport.Sent));
         Assert.Equal(0, await PendingAsync());
     }
 

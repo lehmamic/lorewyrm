@@ -134,6 +134,8 @@ internal sealed class HandlerContext
 
     public InMemoryBookContentRepository BookContent { get; }
 
+    public MailSender MailSender { get; } = new("Lorewyrm", "noreply@lorewyrm.example");
+
     public PublicAddress Address { get; } = new("https://lorewyrm.example");
 
     public ContentPackImporter ContentPackImporter => new(Compendium, BookContent, ContentPacks, Images, RuleSystems, RulePluginSelection, Address, Clock);

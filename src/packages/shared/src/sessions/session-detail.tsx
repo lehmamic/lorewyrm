@@ -14,6 +14,7 @@ import { parseLocalDateTime } from '../relay/scalars';
 import { sessionRunPath } from '../routing/app-path';
 import { SessionLogs } from '../session-logs/session-logs';
 import type { sessionDetail_session$key } from './__generated__/sessionDetail_session.graphql';
+import { CalendarDownload } from './calendar-download';
 import { DatePoll } from './date-poll';
 import { GuestWorldField, type WorldOption } from './guest-world-field';
 import { PollSetup } from './poll-setup';
@@ -101,7 +102,12 @@ export function SessionDetail({
         <SessionTitle id={id} title={title} canEdit={viewerCanEdit} />
         <DetailFacts>
           <SessionStatusBadge status={status} />
-          {date && <span>{formatDateTime(date)}</span>}
+          {date && (
+            <>
+              <span>{formatDateTime(date)}</span>
+              <CalendarDownload sessionId={id} title={title} onOutdated={onChanged} />
+            </>
+          )}
         </DetailFacts>
       </DetailHeader>
 

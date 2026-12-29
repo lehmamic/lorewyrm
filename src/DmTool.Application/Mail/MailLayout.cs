@@ -7,8 +7,9 @@ internal static class MailLayout
 {
     public const string LogoPath = "/mail/lorewyrm-logo.png";
 
-    public static MailMessage Render(string to, MailContent content, PublicAddress address) =>
-        new(to, content.Subject, RenderText(content), RenderHtml(content, address));
+    public static MailMessage Render(
+        string to, MailContent content, PublicAddress address, MailCalendar? calendar = null) =>
+        new(to, content.Subject, RenderText(content), RenderHtml(content, address), calendar);
 
     private static string RenderText(MailContent content) =>
         $"""

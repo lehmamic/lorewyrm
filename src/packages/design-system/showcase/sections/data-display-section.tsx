@@ -51,6 +51,7 @@ import { ReorderHandle, ReorderList } from '../../src/components/data-display/re
 import { SlotGrid } from '../../src/components/data-display/slot-grid';
 import { SortableList } from '../../src/components/data-display/sortable-list';
 import { Stat } from '../../src/components/data-display/stat';
+import { StatToggle } from '../../src/components/data-display/stat-toggle';
 import { StatusMark } from '../../src/components/data-display/status-mark';
 import {
   Table,
@@ -152,6 +153,7 @@ export function DataDisplaySection() {
   const [dice, setDice] = useState<DicePoolDieData[]>([]);
   const [books, setBooks] = useState(['Sample Almanac', 'Sample Handbook', 'Sample Atlas']);
   const [conditions, setConditions] = useState(initialConditions);
+  const [isInspired, setIsInspired] = useState(true);
 
   return (
     <Section id="data-display">
@@ -248,6 +250,13 @@ export function DataDisplaySection() {
             action={<IconButton label="Change Initiative" tooltip={false} icon={<Pencil aria-hidden />} />}
           />
           <Stat label="Speed" value={9} />
+          <StatToggle
+            label="Heldenhafte Inspiration"
+            isPressed={isInspired}
+            stateLabel={isInspired ? 'On' : 'Off'}
+            onPressedChange={setIsInspired}
+          />
+          <StatToggle label="Lantern lit" isPressed stateLabel="On" />
           <Stat
             label="Readiness"
             value={

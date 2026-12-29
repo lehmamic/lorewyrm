@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
-import { type FormEvent, useMemo, useState } from 'react';
+import { type FormEvent, Fragment, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 import {
   Alert,
@@ -16,16 +17,22 @@ import {
 
 import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { useErrorToast } from '../feedback/use-error-toast';
+import { useUndoToast } from '../feedback/use-undo-toast';
+import type { Locale } from '../i18n/locale';
+import { useLocale } from '../i18n/locale-provider';
+import { useLanguageName } from '../i18n/use-language-name';
 import { AliasInput } from '../links/alias-input';
 import { MarkdownInput } from '../markdown/markdown-input';
 import { isPerson, type NpcDraft } from '../npcs/npc-draft';
 import { NpcFields } from '../npcs/npc-fields';
 import { ArticleCategory } from './article-category';
-import { type ArticleDraft, type ArticleInput, articleInputOf } from './article-draft';
+import { type ArticleDraft, type ArticleInput, articleInputOf, textShapeOf } from './article-draft';
 import { ArticleEditorForm, EditorActions, MetaFields } from './article-editor.styled';
+import { ArticleLanguageSwitch, LanguageTag } from './article-language-switch';
 import type { ArticleListItem } from './article-list-item';
 import { ArticleReferenceField } from './article-reference-field';
 import { type ArticleScope, ArticleScopeKind } from './article-scope';
+import { type ArticleTextDraft, emptyText, languagesWithText, languageWithoutName } from './article-texts';
 import { descendantIds } from './article-tree';
 import { referenceFieldsOf } from './reference-fields';
 import { SceneTransitionsField } from './scene-transitions-field';
@@ -33,12 +40,19 @@ import { useArticleLabels } from './use-article-labels';
 import { useCategoryOptions } from './use-category-options';
 import { useCreateArticleInScope } from './use-create-article-in-scope';
 
-export type ArticleTextDraft = { name?: string; summary?: string; content?: string };
+// What a form starts with beside the saved article, in the given language or that of the user.
+export type ArticleEditRequest = { language?: Locale; name?: string; summary?: string; content?: string };
+
+function draftWith(saved: ArticleDraft, { language, ...texts }: ArticleEditRequest, fallback: Locale): ArticleDraft {
+  const into = language ?? fallback;
+
+  return { ...saved, texts: { ...saved.texts, [into]: { ...saved.texts[into], ...texts } } };
+}
 
 export type ArticleEditorProps = {
   articleId: string | null;
   saved: ArticleDraft;
-  initialDraft?: ArticleTextDraft;
+  initialDraft?: ArticleEditRequest;
   label: string;
   submitLabel: string;
   scope: ArticleScope;
@@ -76,8 +90,14 @@ export function ArticleEditor({
   const showError = useErrorToast();
   const categoryOptions = useCategoryOptions(scope);
   const { create } = useCreateArticleInScope(scope);
+  const { locale } = useLocale();
+  const languageName = useLanguageName();
+  const showUndo = useUndoToast();
   const [saved] = useState(loaded);
-  const [draft, setDraft] = useState<ArticleDraft>({ ...saved, ...initialDraft });
+  const [draft, setDraft] = useState<ArticleDraft>(() => draftWith(saved, initialDraft ?? {}, locale));
+  const [selected, setSelected] = useState<Locale>(() => initialDraft?.language ?? locale);
+  const [nameError, setNameError] = useState<Locale | null>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   const [created, setCreated] = useState<ArticleListItem[]>([]);
   const isCampaign = scope.kind === ArticleScopeKind.Campaign;
   const isNew = articleId === null;
@@ -109,6 +129,34 @@ export function ArticleEditor({
   const set = (patch: Partial<ArticleDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const setNpc = (patch: Partial<NpcDraft>) =>
     setDraft((current) => ({ ...current, npc: current.npc && { ...current.npc, ...patch } }));
+  const changeText = (language: Locale, change: (text: ArticleTextDraft) => ArticleTextDraft) =>
+    setDraft((current) => ({
+      ...current,
+      texts: { ...current.texts, [language]: change(current.texts[language]) },
+    }));
+  const text = draft.texts[selected];
+  const setText = (patch: Partial<ArticleTextDraft>) => changeText(selected, (current) => ({ ...current, ...patch }));
+  const shape = textShapeOf(draft, isCampaign);
+  const written = languagesWithText(draft.texts, shape);
+  const stored = languagesWithText(saved.texts, textShapeOf(saved, isCampaign));
+  const needsName = written.includes(selected) || written.length === 0;
+  const isNameMissing = nameError === selected && !text.name.trim();
+
+  const assignLanguage = (to: Locale) => {
+    setDraft((current) => ({
+      ...current,
+      texts: { ...current.texts, [to]: current.texts[selected], [selected]: emptyText() },
+    }));
+    setSelected(to);
+  };
+
+  const removeText = () => {
+    const language = selected;
+    const removed = draft.texts[language];
+    const name = languageName(language);
+    changeText(language, emptyText);
+    showUndo({ title: t`${name} text removed`, onUndo: () => changeText(language, () => removed) });
+  };
 
   const createFrom = async (
     name: string,
@@ -117,7 +165,7 @@ export function ArticleEditor({
     parentId: string | null = null,
   ) => {
     try {
-      const article = await create({ name, category, parentId });
+      const article = await create({ name, category, parentId, language: locale });
       setCreated((current) => [...current, article]);
       assign(article.id);
       onCandidatesChanged();
@@ -129,51 +177,78 @@ export function ArticleEditor({
   const save = async (event: FormEvent) => {
     event.preventDefault();
 
+    const unnamed = languageWithoutName(draft.texts, shape, selected);
+    if (unnamed) {
+      flushSync(() => {
+        setSelected(unnamed);
+        setNameError(unnamed);
+      });
+      nameRef.current?.focus();
+      return;
+    }
+
     try {
-      await onSave(articleInputOf(draft, saved, isCampaign));
+      await onSave(articleInputOf(draft, saved, selected, isCampaign));
     } catch (error) {
       showError(error);
     }
   };
 
   return (
-    <ArticleEditorForm onSubmit={(event) => void save(event)} aria-label={label}>
+    <ArticleEditorForm onSubmit={(event) => void save(event)} aria-label={label} noValidate>
       <DocumentLayout>
         <DocumentMain>
-          <Field label={t`Name`} required>
-            <Input
-              value={draft.name}
-              onChange={(event) => set({ name: event.target.value })}
-              maxLength={articleNameMaximumLength}
-              required
-              autoFocus={isNew}
-            />
-          </Field>
-          <Field
-            label={t`Aliases`}
-            description={
-              isNpc
-                ? t`Other names. Texts link to the article by these names too. Players see them once the NPC is published.`
-                : t`Other names. Texts link to the article by these names too.`
-            }
-          >
-            <AliasInput
-              value={draft.aliases}
-              onChange={(aliases) => set({ aliases })}
-              maxLength={articleNameMaximumLength}
-            />
-          </Field>
-          <Field label={t`Short description`} description={t`One line, shown in lists and links.`}>
-            <Input value={draft.summary} onChange={(event) => set({ summary: event.target.value })} />
-          </Field>
-          <Field label={t`Content`}>
-            <MarkdownInput
-              value={draft.content}
-              onChange={(content) => set({ content })}
-              minRows={14}
-              placeholder={isScene ? scenePlaceholder : undefined}
-            />
-          </Field>
+          <ArticleLanguageSwitch
+            selected={selected}
+            written={written}
+            stored={stored}
+            foreign={draft.foreignLanguages}
+            onSelect={setSelected}
+            onAssign={assignLanguage}
+            onRemove={removeText}
+          />
+          {/* Keyed, so that no editor keeps the history or the half-typed input of another language. */}
+          <Fragment key={selected}>
+            <Field label={t`Name`} required={needsName} error={isNameMissing ? t`Enter a name.` : undefined}>
+              <Input
+                ref={nameRef}
+                value={text.name}
+                onChange={(event) => setText({ name: event.target.value })}
+                maxLength={articleNameMaximumLength}
+                lang={selected}
+                autoFocus={isNew}
+              />
+            </Field>
+            <Field
+              label={t`Aliases`}
+              description={
+                isNpc
+                  ? t`Other names. Texts link to the article by these names too. Players see them once the NPC is published.`
+                  : t`Other names. Texts link to the article by these names too.`
+              }
+            >
+              <AliasInput
+                value={text.aliases}
+                onChange={(aliases) => setText({ aliases })}
+                maxLength={articleNameMaximumLength}
+              />
+            </Field>
+            <Field label={t`Short description`} description={t`One line, shown in lists and links.`}>
+              <Input
+                value={text.summary}
+                onChange={(event) => setText({ summary: event.target.value })}
+                lang={selected}
+              />
+            </Field>
+            <Field label={t`Content`}>
+              <MarkdownInput
+                value={text.content}
+                onChange={(content) => setText({ content })}
+                minRows={14}
+                placeholder={isScene ? scenePlaceholder : undefined}
+              />
+            </Field>
+          </Fragment>
           {isNpc && !draft.npc && (
             <Alert
               tone={Tone.Info}
@@ -205,11 +280,21 @@ export function ArticleEditor({
               />
             </Field>
             {isPerson(draft.category) && (
-              <Field label={t`Role`} description={t`What the person is or does, such as harbour master.`}>
+              <Field
+                key={selected}
+                label={
+                  <>
+                    {t`Role`}
+                    <LanguageTag language={selected} />
+                  </>
+                }
+                description={t`What the person is or does, such as harbour master.`}
+              >
                 <Input
-                  value={draft.role}
-                  onChange={(event) => set({ role: event.target.value })}
+                  value={text.role}
+                  onChange={(event) => setText({ role: event.target.value })}
                   maxLength={roleMaximumLength}
+                  lang={selected}
                 />
               </Field>
             )}
@@ -253,6 +338,11 @@ export function ArticleEditor({
                 isCompanion={isCompanion}
                 chosenEntryId={chosenEntryId}
                 onChange={setNpc}
+                language={selected}
+                texts={text.npc}
+                onTextsChange={(patch) =>
+                  changeText(selected, (current) => ({ ...current, npc: { ...current.npc, ...patch } }))
+                }
               />
             )}
           </MetaFields>

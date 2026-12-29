@@ -616,6 +616,10 @@ export function articleFixture(overrides: Partial<Record<string, unknown>> = {})
     summary: null as string | null,
     content: null as string | null,
     role: null as string | null,
+    language: 'en',
+    languages: ['en'],
+    texts: [] as unknown[],
+    searchTexts: [] as string[],
     viewerCanEdit: true,
     isCampaignArticle: false,
     npc: null as Record<string, unknown> | null,
@@ -663,6 +667,7 @@ function articleSummary(article: ArticleFixture) {
     order: article.order,
     status: article.status,
     summary: article.summary,
+    searchTexts: article.searchTexts,
     isCampaignArticle: article.isCampaignArticle,
     isPlayed: article.isPlayed,
     playedAt: article.playedAt,
@@ -684,6 +689,7 @@ function npcSummary(article: ArticleFixture, articles: ArticleFixture[]) {
     role: article.role,
     faction: nameOf('faction'),
     location: nameOf('location'),
+    searchTexts: article.searchTexts,
     parent: parent ? { __typename: 'NpcParent', articleId: parent.id, name: parent.name } : null,
   };
 }

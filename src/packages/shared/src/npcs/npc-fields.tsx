@@ -1,7 +1,9 @@
 import { Field } from '@lorewyrm/design-system';
 
+import { LanguageTag } from '../articles/article-language-switch';
+import type { Locale } from '../i18n/locale';
 import { MarkdownInput } from '../markdown/markdown-input';
-import type { NpcDraft } from './npc-draft';
+import type { NpcDraft, NpcTextValues } from './npc-draft';
 import { NpcRulesFields } from './npc-rules-fields';
 import { NpcSecretsGroup } from './npc-secrets-group';
 import { npcSecretFields, type NpcTextField, npcTextFields } from './npc-text-field';
@@ -14,13 +16,34 @@ export type NpcFieldsProps = {
   chosenEntryId: string | null;
   isCompanion: boolean;
   onChange: (patch: Partial<NpcDraft>) => void;
+  language: Locale;
+  // The texts in the chosen language
+  texts: NpcTextValues;
+  onTextsChange: (patch: Partial<NpcTextValues>) => void;
 };
 
-export function NpcFields({ campaignId, draft, chosenEntryId, isCompanion, onChange }: NpcFieldsProps) {
+export function NpcFields({
+  campaignId,
+  draft,
+  chosenEntryId,
+  isCompanion,
+  onChange,
+  language,
+  texts,
+  onTextsChange,
+}: NpcFieldsProps) {
   const labels = useNpcLabels();
   const textField = (field: NpcTextField) => (
-    <Field key={field} label={labels[field]}>
-      <MarkdownInput value={draft[field]} onChange={(text) => onChange({ [field]: text })} minRows={3} />
+    <Field
+      key={`${language}-${field}`}
+      label={
+        <>
+          {labels[field]}
+          <LanguageTag language={language} />
+        </>
+      }
+    >
+      <MarkdownInput value={texts[field]} onChange={(text) => onTextsChange({ [field]: text })} minRows={3} />
     </Field>
   );
 

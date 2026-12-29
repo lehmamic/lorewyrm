@@ -48,3 +48,18 @@ export const PeekArticle = styled.div`
   gap: var(--space-4);
   min-width: 0;
 `;
+
+export const LanguageHint = styled.p`
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+
+  & svg {
+    flex: none;
+    width: var(--space-4);
+    height: var(--space-4);
+  }
+`;

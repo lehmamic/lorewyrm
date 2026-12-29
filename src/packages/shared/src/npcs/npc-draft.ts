@@ -8,7 +8,9 @@ export type NpcData = NonNullable<ArticleData['npc']>;
 
 export type NpcStatblockChoice = { kind: StatblockSourceKind; id: string; name: string | null };
 
-export type NpcDraft = Record<NpcTextField, string> & {
+export type NpcTextValues = Record<NpcTextField, string>;
+
+export type NpcDraft = {
   statblock: NpcStatblockChoice | null;
   loot: LootItem[];
 };
@@ -33,16 +35,22 @@ export function entryIdsOf({ statblock, loot }: NpcDraft): string[] {
   return [...new Set(statblock?.kind === StatblockSourceKind.Entry ? [statblock.id, ...ids] : ids)].sort();
 }
 
-export function npcDraftOf(npc: NpcData): NpcDraft {
-  const texts = Object.fromEntries([...npcTextFields, ...npcSecretFields].map((field) => [field, npc[field] ?? '']));
+const allTextFields = [...npcTextFields, ...npcSecretFields];
 
-  return { ...(texts as Record<NpcTextField, string>), statblock: statblockChoiceOf(npc), loot: lootOf(npc) };
+export function npcTextsOf(npc: Partial<Record<NpcTextField, string | null | undefined>> | null | undefined) {
+  return Object.fromEntries(allTextFields.map((field) => [field, npc?.[field] ?? ''])) as NpcTextValues;
+}
+
+export function emptyNpcTexts(): NpcTextValues {
+  return npcTextsOf(null);
+}
+
+export function npcDraftOf(npc: NpcData): NpcDraft {
+  return { statblock: statblockChoiceOf(npc), loot: lootOf(npc) };
 }
 
 export function newNpcDraft(): NpcDraft {
-  const texts = Object.fromEntries([...npcTextFields, ...npcSecretFields].map((field) => [field, '']));
-
-  return { ...(texts as Record<NpcTextField, string>), statblock: null, loot: [] };
+  return { statblock: null, loot: [] };
 }
 
 export function statblockInputOf(statblock: NpcStatblockChoice | null) {
@@ -55,13 +63,16 @@ export function statblockInputOf(statblock: NpcStatblockChoice | null) {
   );
 }
 
-export function npcInputOf(draft: NpcDraft) {
-  const texts = Object.fromEntries(
-    [...npcTextFields, ...npcSecretFields].map((field) => [field, draft[field].trim() || null]),
-  ) as Record<NpcTextField, string | null>;
+export function npcTextsInputOf(texts: NpcTextValues) {
+  return Object.fromEntries(allTextFields.map((field) => [field, texts[field].trim() || null])) as Record<
+    NpcTextField,
+    string | null
+  >;
+}
 
+export function npcInputOf(draft: NpcDraft, texts: NpcTextValues) {
   return {
-    ...texts,
+    ...npcTextsInputOf(texts),
     statblock: statblockInputOf(draft.statblock),
     loot: draft.loot.map(({ entryId, text }) => ({ entryId, text })),
   };

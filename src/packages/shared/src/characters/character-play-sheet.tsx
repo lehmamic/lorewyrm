@@ -5,6 +5,7 @@ import type { DerivedStats } from '@lorewyrm/plugin-api';
 
 import { useSecretsGroup } from '../character-secrets/use-secrets-group';
 import { CharacterSheet, type CharacterSheetProps } from '../character-sheet/character-sheet';
+import { CraftingTermsProvider } from '../character-sheet/crafting/crafting-terms';
 import { SheetPlayProvider } from '../character-sheet/sheet-play';
 import { useLocale } from '../i18n/locale-provider';
 import { CanRollProvider } from '../rolls/can-roll-context';
@@ -84,6 +85,7 @@ export function CharacterPlaySheet({
         play
         status
         viewerCanEdit
+        viewerIsGameMaster
         aliases
         additions {
           entryId
@@ -174,31 +176,33 @@ export function CharacterPlaySheet({
                 onShowSection={onShowSection}
                 onOffersAliases={onOffersAliases}
               >
-                <CanRollProvider value={viewerCanEdit}>
-                  <CharacterSheet
-                    pack={pack}
-                    pluginId={pluginId}
-                    character={draft}
-                    stored={stored}
-                    headingLevel={headingLevel}
-                    activeTab={activeTab}
-                    onTabChange={onTabChange}
-                    actionFilter={actionFilter}
-                    onActionFilterChange={onActionFilterChange}
-                    featureFilter={featureFilter}
-                    onFeatureFilterChange={onFeatureFilterChange}
-                    entryFilter={entryFilter}
-                    onEntryFilterChange={onEntryFilterChange}
-                    sectionFilter={sectionFilter}
-                    onSectionFilterChange={onSectionFilterChange}
-                    itemSearch={itemSearch}
-                    onItemSearchChange={onItemSearchChange}
-                    itemFilter={itemFilter}
-                    onItemFilterChange={onItemFilterChange}
-                    onShowSection={onShowSection}
-                    extraGroup={secrets}
-                  />
-                </CanRollProvider>
+                <CraftingTermsProvider value={character.viewerIsGameMaster || !character.currentCampaign}>
+                  <CanRollProvider value={viewerCanEdit}>
+                    <CharacterSheet
+                      pack={pack}
+                      pluginId={pluginId}
+                      character={draft}
+                      stored={stored}
+                      headingLevel={headingLevel}
+                      activeTab={activeTab}
+                      onTabChange={onTabChange}
+                      actionFilter={actionFilter}
+                      onActionFilterChange={onActionFilterChange}
+                      featureFilter={featureFilter}
+                      onFeatureFilterChange={onFeatureFilterChange}
+                      entryFilter={entryFilter}
+                      onEntryFilterChange={onEntryFilterChange}
+                      sectionFilter={sectionFilter}
+                      onSectionFilterChange={onSectionFilterChange}
+                      itemSearch={itemSearch}
+                      onItemSearchChange={onItemSearchChange}
+                      itemFilter={itemFilter}
+                      onItemFilterChange={onItemFilterChange}
+                      onShowSection={onShowSection}
+                      extraGroup={secrets}
+                    />
+                  </CanRollProvider>
+                </CraftingTermsProvider>
               </DetailChanges>
             </ChoiceChanges>
           </AdditionsProvider>

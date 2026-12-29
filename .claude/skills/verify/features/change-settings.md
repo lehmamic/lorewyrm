@@ -146,7 +146,7 @@ answer /"paperFormat":\s*"LETTER"/
 - **The app itself,** on web. The browser of the drive offers no installation, so the settings say how to do it by hand.
 
 ```steps gm
-click in navigation "Settings sections" link "App"
+click in navigation "Settings sections" link ="App"
 see text "Install Lorewyrm"
 see text "Open the menu of the browser and choose to install this page as an app."
 see text "Lorewyrm looks for a new version by itself."

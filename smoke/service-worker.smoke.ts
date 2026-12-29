@@ -122,9 +122,10 @@ test('a tab of the old version still gets its files after another tab took the n
   await update(page);
   await expect(page.getByRole('button', { name: 'Update', exact: true })).toBeVisible();
 
+  // A new tab takes the new version over and loads itself again
   const second = await context.newPage();
   await second.goto(`${app.url}/settings/appearance`);
-  const active = () => second.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.waiting === null);
+  const active = () => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.waiting === null);
   await expect.poll(active).toBe(true);
   app.requests.length = 0;
   const status = await page.evaluate(async (path) => (await fetch(path, { cache: 'no-store' })).status, oldChunk);

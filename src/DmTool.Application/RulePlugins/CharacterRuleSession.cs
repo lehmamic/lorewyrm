@@ -93,6 +93,15 @@ public sealed class CharacterRuleSession
         return _known[id];
     }
 
+    internal async Task LoadAllAsync(IReadOnlyCollection<string> ids, CancellationToken cancellationToken)
+    {
+        string[] missing = [.. ids.Where(id => !_known.ContainsKey(id)).Distinct(StringComparer.Ordinal)];
+        if (missing.Length > 0)
+        {
+            await LoadAsync(missing, await _loadReplacements(cancellationToken), cancellationToken);
+        }
+    }
+
     private async Task LoadAsync(
         IReadOnlyCollection<string> ids, EntryReplacements replacements, CancellationToken cancellationToken)
     {

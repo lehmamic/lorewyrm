@@ -29,6 +29,8 @@ internal static class RulePluginSchemas
     public const string MigrateRequest = "MigrateRequest";
     public const string MigrateStatblockRequest = "MigrateStatblockRequest";
     public const string GoldenCases = "GoldenCases";
+    public const string OptionDescriptionRequest = "OptionDescriptionRequest";
+    public const string OptionDescriptions = "OptionDescriptions";
 
     private const string ResourceName = "DmTool.Application.RulePlugins.system-api.schema.json";
     private const int MaxErrors = 20;

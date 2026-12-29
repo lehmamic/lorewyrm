@@ -47,7 +47,7 @@ see h1 "Unnamed character"
 see text "Optional. You can add it later."
 fill textbox "What is your character called?" "Bruna Wick"
 see h1 "Bruna Wick"
-text region "Chosen so far" "Nothing chosen yet"
+text region "Character" "Level 1"
 axe main
 shot name-step
 touch on
@@ -66,20 +66,22 @@ value textbox "What is your character called?" "Bruna Wick"
 click button "Next"
 ```
 
-- **Class.** A fighter with a fighting style and three mastered weapons.
+- **Class.** A fighter with two skills, a fighting style and three mastered weapons.
 
 ```steps player
 see h2 "Class"
 hover text ="Fighter"
-see first text /^Primary Ability/
+see first text /^Martial class built on Strength or Dexterity/
 unchecked radio "Fighter"
 click radio "Fighter"
 see region "Fighter"
+click checkbox /^Perception/
+click checkbox /^Survival/
 click checkbox /^Flail/
 click checkbox /^Greatsword/
 click checkbox /^Longbow/
 click radio "Defense"
-text region "Chosen so far" "Fighter"
+text region "Character" "Fighter"
 click button "Change name and picture"
 see h2 ="Name"
 click button "Next"
@@ -122,7 +124,7 @@ checked checkbox /^Flail/
 shot choices-restored
 ```
 
-- **Background.** Leaving a choice open marks the step.
+- **Background.** Leaving a choice open marks the step. What the background brings counts among the skills of the class too.
 
 ```steps player
 click button "Next"
@@ -136,21 +138,31 @@ see h2 "Origin: Species"
 see in list "Steps" button /^Origin: Background \d+ open$/
 click in list "Steps" button /Background/
 see h2 "Origin: Background"
-see first text "Ability Scores: make your choice."
+see first text /: make your choice\.$/
 shot open-points
-click in group "Ability Scores" combobox "Strength"
-click first option "+2"
-click in group "Ability Scores" combobox "Constitution"
-click first option "+1"
+click radio "Dice"
+click in list "Steps" button /^Class/
+see h2 "Class"
+click button ="Skills"
+touch on
+size 390 844
+tappable in list "Already yours" button ="Athletics"
+tappable in list "Already yours" button ="Intimidation"
+size 1440 900
+touch off
+click button "Next"
+see h2 "Origin: Background"
 click button "Next"
 ```
 
-- **Species and ability scores.**
+- **Species with its languages, and ability scores with the bonus of the background.**
 
 ```steps player
 see h2 "Origin: Species"
 click radio "Dwarf"
 see region "Dwarf"
+click checkbox /^Dwarvish/
+click checkbox /^Giant/
 click button "Next"
 see h2 "Ability Scores"
 click radio "Standard array"
@@ -166,27 +178,16 @@ click in group "Standard array" combobox "Wisdom"
 click option ="12"
 click in group "Standard array" combobox "Charisma"
 click option ="10"
+click button "+2 Strength from Soldier"
+click button "+1 Constitution from Soldier"
 text in group "Standard array" group "Strength" "Score 17 = 15 + 2 Soldier"
 text in group "Standard array" group "Constitution" "Score 15 = 14 + 1 Soldier"
 click button "Next"
 ```
 
-- **Skills and equipment.** A tap on a name in the text of a package opens that entry, not its neighbour. Chain mail gives an armor class of 16, the fighting style `Defense` one more.
+- **Equipment.** A tap on a name in the text of a package opens that entry, not its neighbour. Chain mail gives an armor class of 16, the fighting style `Defense` one more.
 
 ```steps player
-see h2 "Skills"
-touch on
-size 390 844
-tappable in list "Already yours" button ="Athletics"
-tappable in list "Already yours" button ="Intimidation"
-size 1440 900
-touch off
-click checkbox /^Perception/
-click checkbox /^Survival/
-click radio "Dice"
-click checkbox /^Dwarvish/
-click checkbox /^Giant/
-click button "Next"
 see h2 "Equipment"
 touch on
 size 390 844
@@ -212,10 +213,11 @@ size 1440 900
 click button "Next"
 ```
 
-- **Finish.** The sheet opens with the calculated values: 10 + 2 (constitution 15) + 1 (dwarf) hit points.
+- **Finish.** D&D asks for an alignment. The sheet opens with the calculated values: 10 + 2 (constitution 15) + 1 (dwarf) hit points.
 
 ```steps player
 see h2 "Details"
+click radio ="Neutral Good"
 click button "Next"
 see h2 "Review"
 see text "Everything is chosen"
@@ -238,24 +240,24 @@ see text ="Level 1"
 ```steps player
 reload
 see h1 "Bruna Wick"
-text region "Hit Points" /13\s*\/\s*13/
+text region "Hit Points" "Hit Points: 13 of 13"
 text region "Overview" /Armor Class\s*17/
 shot sheet
 ```
 
-- **Names on the sheet.** A weapon has no description. Its card shows what the rule system says about it, by pointer and by keyboard. A click opens its details, which say the same.
+- **Names on the sheet.** The card of a weapon shows its damage and its short text, by pointer. A click or the keyboard opens its details with the whole text.
 
 ```steps player
 click tab "Actions"
 hover first button ="Greatsword"
-see text /^2d6 slashing · /
+see text /^2d6 Slashing damage; Heavy, Two-Handed\./
 shot name-card
 press "Escape"
-gone text /^2d6 slashing · /
+gone text /^2d6 Slashing damage; Heavy, Two-Handed\./
 focus first button ="Flail"
 press "Enter"
 see in complementary "Tool: Details" h2 "Flail"
-see in complementary "Tool: Details" text /^1d8 bludgeoning · /
+see in complementary "Tool: Details" text /^Martial Melee weapon\. It deals 1d8 Bludgeoning damage/
 click in complementary "Tool: Details" button ="Close"
 gone complementary "Tool: Details"
 ```

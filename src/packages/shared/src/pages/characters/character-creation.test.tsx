@@ -306,7 +306,9 @@ describe('Creating a character with compendium entries', () => {
     const { container, user } = setUp('class', empty);
 
     const cleric = await screen.findByRole('radio', { name: 'Cleric' });
-    await waitFor(() => expect(cleric).toHaveAccessibleDescription(/^D8 · Wisdom · Spells Class with spell slots built on Wisdom/));
+    await waitFor(() =>
+      expect(cleric).toHaveAccessibleDescription(/^D8 · Wisdom · Spells Class with spell slots built on Wisdom/),
+    );
     expect(cleric.querySelector('img')).toBeNull();
     await user.click(cleric);
 
@@ -373,7 +375,9 @@ describe('Creating a character with compendium entries', () => {
     const fixed = within((await screen.findAllByRole('list', { name: 'Already yours' }))[0]!);
     expect(fixed.getByText('Insight')).toBeInTheDocument();
     expect(fixed.queryByRole('checkbox')).not.toBeInTheDocument();
-    const origins = fixed.getAllByRole('listitem').filter(({ textContent }) => textContent.includes('Origin: Background Acolyte'));
+    const origins = fixed
+      .getAllByRole('listitem')
+      .filter(({ textContent }) => textContent.includes('Origin: Background Acolyte'));
     expect(origins).toHaveLength(2);
 
     const medicine = await screen.findByRole('checkbox', { name: /Medicine/ });

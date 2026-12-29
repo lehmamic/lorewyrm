@@ -74,7 +74,8 @@ function bundle(hasDetails: boolean, hasBonds = false) {
   }));
   const pack: PluginPack = {
     ...base.pack,
-    entries: [...base.pack.entries, ...things],
+    // The picker shows all entries at once, hundreds of magic items make it slow in jsdom.
+    entries: [...base.pack.entries.filter(({ type }) => type !== 'magic-item'), ...things],
     sheet: { ...base.pack.sheet!, sections },
     entryViews: {
       ...base.pack.entryViews,

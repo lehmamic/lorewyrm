@@ -275,7 +275,7 @@ describe('Playing a character', () => {
     const groups = [
       { id: 'level-1', label: { en: 'Level 1' }, resources: ['spellSlots.level1'] },
     ] as DerivedStats['groups'];
-    const entries = [...stats.entries, { id: 'dnd-2024:spell:bless', roles: ['prepared'], group: 'level-1' }];
+    const entries = [...stats.entries!, { id: 'dnd-2024:spell:bless', roles: ['prepared'], group: 'level-1' }];
     const caster = { ...stats, groups, entries } as DerivedStats;
     const { container, user, patches } = setUp(
       {},

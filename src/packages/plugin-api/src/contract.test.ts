@@ -22,11 +22,7 @@ const fighterOfFirstRelease: CharacterDraft = {
     'dnd-2024:background:soldier#tool': { entries: ['dnd-2024:tool:dragonchess'] },
     'dnd-2024:background:soldier#equipment': { options: ['b'] },
   },
-  entries: [
-    { id: 'dnd-2024:class:fighter' },
-    { id: 'dnd-2024:background:soldier' },
-    { id: 'dnd-2024:species:orc' },
-  ],
+  entries: [{ id: 'dnd-2024:class:fighter' }, { id: 'dnd-2024:background:soldier' }, { id: 'dnd-2024:species:orc' }],
   data: { details: { alignment: 'lawful-good' } },
 };
 
@@ -96,7 +92,10 @@ describe('plugin contract on the script host', () => {
       .filter((plugin) => plugin.bundle.manifest.api.startsWith('1.'))
       .map((plugin) => [plugin.bundle.manifest.id, plugin] as const),
   )('tests every hook of %s', (_, plugin) => {
-    expect(untestedHooks(plugin), 'Add a case for these hooks to golden.json, or for migrate a character to migrations/fixtures/').toEqual([]);
+    expect(
+      untestedHooks(plugin),
+      'Add a case for these hooks to golden.json, or for migrate a character to migrations/fixtures/',
+    ).toEqual([]);
   });
 
   it('keeps a state that cinder-watch locks, so that nothing is removed silently', () => {

@@ -41,11 +41,13 @@ click in group ="Strength" button /^Roll Strength saving throw: 1d20\+\d+$/
 see first text /Strength saving throw 1d20\+\d+: \d+ · \d+/
 click in group ="Strength" button /^Roll Athletics: 1d20\+\d+$/
 see first text /Athletics 1d20\+\d+: \d+ · \d+/
-gone button /^Roll (Strength check|Initiative)/
+click button /^Roll Strength check: 1d20\+\d+$/
+see first text /Strength check 1d20\+\d+: \d+ · \d+/
+see button /^Roll Initiative: 1d20\+\d+$/
 shot value-rolls
 fill spinbutton "Amount" "4"
 click button ="Damage"
-text region "Hit Points" /9\s*\/\s*13/
+text region "Hit Points" "Hit Points: 9 of 13"
 click checkbox "Second Wind: use 1"
 see group /^Second Wind: 1 of 2 left/
 click button "Add a condition"
@@ -63,16 +65,16 @@ click switch "Equip Chain Mail"
 text region "Overview" /Armor Class\s*17/
 see in table "Equipment" columnheader "Active"
 see in table "Equipment" columnheader "Quantity"
-gone columnheader "Weight"
-gone columnheader "Price"
-gone columnheader "Notes"
+see in table "Equipment" columnheader "Weight"
+see in table "Equipment" columnheader "Price"
+see in table "Equipment" columnheader "Notes"
 fill textbox "Name of your own item" "Wax Seal"
 click button "Add your own item"
 see button "Remove Wax Seal"
 settle
 reload
 see h1 "Bruna Wick"
-text region "Hit Points" /9\s*\/\s*13/
+text region "Hit Points" "Hit Points: 9 of 13"
 text region "Conditions" "Poisoned"
 see button "Remove Wax Seal"
 shot played
@@ -92,7 +94,7 @@ size 390 844
 see tab ="Attributes"
 see tabpanel ="Actions"
 gone group ="Strength"
-see table "Attacks"
+see table ="Action"
 shot attributes-phone-closed
 click tab ="Attributes"
 url "tab=_start"
@@ -140,11 +142,11 @@ see h2 "Review"
 click button "Finish"
 see h1 "Bruna Wick"
 see text ="Level 2"
-text region "Hit Points" /18\s*\/\s*22/
+text region "Hit Points" "Hit Points: 18 of 22"
 click button "Long rest"
-text region "Hit Points" /22\s*\/\s*22/
+text region "Hit Points" "Hit Points: 22 of 22"
 click button "Undo"
-text region "Hit Points" /18\s*\/\s*22/
+text region "Hit Points" "Hit Points: 18 of 22"
 gone button "Undo"
 click button "Actions for Bruna Wick"
 press "ArrowDown"
@@ -160,7 +162,7 @@ see button "Level up"
 settle
 reload
 see text ="Level 2"
-text region "Hit Points" /18\s*\/\s*22/
+text region "Hit Points" "Hit Points: 18 of 22"
 shot level-2
 graphql { myCharacters { id name status play } }
 answer "Wax Seal"
@@ -180,11 +182,11 @@ size 390 844
 reload
 see h1 "Bruna Wick"
 click tab "Actions"
-scroll table "Attacks"
+scroll table ="Action"
 tappable first button ="Greatsword"
 click first button ="Greatsword"
 see in dialog "Details" h2 "Greatsword"
-see in dialog "Details" text /^2d6 slashing · /
+see in dialog "Details" text /^Martial Melee weapon\. It deals 2d6 Slashing damage/
 shot phone-name-details
 click in dialog "Details" button ="Close"
 gone dialog "Details"
@@ -210,7 +212,7 @@ refused /[Nn]ot found/ mcp get_character {"characterId":"<brunaPlain>"}
 signin
 graphql mutation { startOwnCharacter(input: { ruleSystemId: "dnd-2024" }) { character { id } errors { ... on Error { message } } } }
 keep monk startOwnCharacter character id
-graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<monk>", stepId: "details", state: $state, name: "Sora Reed" }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"dnd-2024\",\"level\":1,\"values\":{\"str\":10,\"dex\":10,\"con\":10,\"int\":10,\"wis\":10,\"cha\":10},\"choices\":{\"dnd-2024:class:monk#skills\":{\"entries\":[\"dnd-2024:skill:acrobatics\",\"dnd-2024:skill:athletics\"]},\"dnd-2024:class:monk#tool\":{\"entries\":[\"dnd-2024:tool:alchemists-supplies\"]},\"create#languages\":{\"entries\":[\"dnd-2024:language:common-sign-language\",\"dnd-2024:language:draconic\"]},\"dnd-2024:feat:magic-initiate-cleric#cantrips\":{\"entries\":[\"dnd-2024:spell:guidance\",\"dnd-2024:spell:light\"]},\"dnd-2024:feat:magic-initiate-cleric#spellcasting-ability\":{\"options\":[\"int\"]},\"create#ability-method\":{\"options\":[\"roll\"]},\"create#rolled-scores\":{\"rolls\":[12,16,12,10,16,10],\"assign\":{\"str\":12,\"dex\":16,\"con\":12,\"int\":10,\"wis\":16,\"cha\":10}},\"dnd-2024:background:acolyte#ability-scores\":{\"assign\":{\"cha\":2,\"int\":1}},\"dnd-2024:feat:magic-initiate-cleric#level-1-spell\":{\"entries\":[\"dnd-2024:spell:guiding-bolt\"]},\"dnd-2024:class:monk#equipment\":{\"options\":[\"a\"]},\"dnd-2024:background:acolyte#equipment\":{\"options\":[\"b\"]}},\"entries\":[{\"id\":\"dnd-2024:class:monk\"},{\"id\":\"dnd-2024:background:acolyte\"},{\"id\":\"dnd-2024:species:dwarf\"}]}"}
+graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<monk>", stepId: "details", state: $state, name: "Sora Reed" }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"dnd-2024\",\"level\":1,\"values\":{\"str\":10,\"dex\":10,\"con\":10,\"int\":10,\"wis\":10,\"cha\":10},\"choices\":{\"dnd-2024:class:monk#skills\":{\"entries\":[\"dnd-2024:skill:acrobatics\",\"dnd-2024:skill:athletics\"]},\"dnd-2024:class:monk#tool\":{\"entries\":[\"dnd-2024:tool:alchemists-supplies\"]},\"create#languages\":{\"entries\":[\"dnd-2024:language:common-sign-language\",\"dnd-2024:language:draconic\"]},\"dnd-2024:feat:magic-initiate-cleric#cantrips\":{\"entries\":[\"dnd-2024:spell:guidance\",\"dnd-2024:spell:light\"]},\"dnd-2024:feat:magic-initiate-cleric#spellcasting-ability\":{\"options\":[\"int\"]},\"create#ability-method\":{\"options\":[\"roll\"]},\"create#rolled-scores\":{\"rolls\":[12,16,12,10,16,10],\"assign\":{\"str\":12,\"dex\":16,\"con\":12,\"int\":10,\"wis\":16,\"cha\":10}},\"dnd-2024:background:acolyte#ability-scores\":{\"assign\":{\"cha\":2,\"int\":1}},\"dnd-2024:feat:magic-initiate-cleric#level-1-spell\":{\"entries\":[\"dnd-2024:spell:guiding-bolt\"]},\"dnd-2024:class:monk#equipment\":{\"options\":[\"a\"]},\"dnd-2024:background:acolyte#equipment\":{\"options\":[\"b\"]},\"create#alignment\":{\"options\":[\"neutral\"]}},\"entries\":[{\"id\":\"dnd-2024:class:monk\"},{\"id\":\"dnd-2024:background:acolyte\"},{\"id\":\"dnd-2024:species:dwarf\"}]}"}
 graphql mutation { completeCharacterWorkflow(input: { id: "<monk>" }) { errors { ... on Error { message } } } }
 mcp list_campaigns
 keep lamps "The Dimming Lamps" id
@@ -242,7 +244,7 @@ shot armor-on-skill-roll
 text row /^Spear/ /2d20kl1\+3.*1d6\+1 piercing/
 text row /^Guiding Bolt/ /—/
 see first button "Disadvantage: No training with Leather Armor"
-see in table "Attacks" button "Not possible: No training with Leather Armor"
+see in table ="Action" button "Not possible: No training with Leather Armor"
 click in group "Dexterity" first button "Disadvantage: No training with Leather Armor"
 see dialog "Disadvantage"
 shot armor-on-reason
@@ -253,8 +255,8 @@ click tab "Spells"
 text region "Spellcasting" "no spells can be cast"
 shot armor-on-spells
 click tab "Features"
-text region "Features and Feats" "Martial Arts (only without armor and shield)"
-text region "Features and Feats" "Unarmored Defense (only without armor and shield)"
+text region ="Features & Traits" "Martial Arts (only without armor and shield)"
+text region ="Features & Traits" "Unarmored Defense (only without armor and shield)"
 shot armor-on-features
 settle
 reload
@@ -275,13 +277,13 @@ unbroken in group ="Intelligence" text ="Investigation"
 unbroken in group ="Wisdom" text ="Perception"
 touch off
 click tab "Actions"
-scroll table "Attacks"
+scroll table ="Action"
 shot armor-on-phone-attacks
 click tab "Inventory"
 scroll table "Equipment"
 shot armor-on-phone-inventory
 click tab "Features"
-scroll region "Features and Feats"
+scroll region ="Features & Traits"
 shot armor-on-phone-features
 size 1440 900
 click button "Actions for Sora Reed"

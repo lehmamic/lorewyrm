@@ -1,6 +1,8 @@
 import { styled } from 'next-yak';
 
 export const BooksToolContent = styled.div`
+  --measure-prose: 100%;
+
   display: flex;
   flex-direction: column;
   gap: var(--space-4);

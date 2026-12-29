@@ -10,7 +10,7 @@ assigned to them.
 - `book-unlock` opens it in one campaign.
 - `book-entries` shows its entries to the members.
 - `book-shelf` shows the readable books with their covers as a tab of the compendium.
-- `book-read` reads it by chapter and searches in it.
+- `book-read` reads it by chapter in the full width of the page and searches in it.
 - `book-tool` reads it beside the page, with its links to entries and sections.
 - `book-administration` shows the covers to an administrator, opens a book with text from the list and leads back.
 - `book-revoke` locks it again at once.
@@ -155,6 +155,10 @@ see h1 "Schools of magic"
 reload
 see h1 "Schools of magic"
 shot reading
+size 1920 1080
+min-width in main article 1100
+shot reading-wide
+size 1440 900
 ```
 
 - **Beside the page.** Links in the text open the entry in the details and the section in the books.

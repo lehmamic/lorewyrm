@@ -15,6 +15,8 @@ export const ReaderPanel = styled.div`
 `;
 
 export const ReaderAttribution = styled.div`
+  --measure-prose: 100%;
+
   margin-top: var(--space-6);
 
   &:empty {

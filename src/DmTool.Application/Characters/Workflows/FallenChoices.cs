@@ -18,7 +18,7 @@ internal static class FallenChoices
         var known = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         foreach (var step in context.Workflow.Steps)
         {
-            foreach (var choice in PluginTexts.Items(JsonSerializer.SerializeToElement(new { step.Choices }), "Choices"))
+            foreach (var choice in step.Choices?.EnumerateArray().ToList() ?? [])
             {
                 known.TryAdd($"{context.Workflow.Id}#{PluginTexts.String(choice, "id")}", choice);
             }

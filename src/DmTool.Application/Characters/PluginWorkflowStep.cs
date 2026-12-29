@@ -18,7 +18,6 @@ internal sealed record PluginWorkflowStep(
     public const string SelectEntryKind = "select-entry";
     public const string ChoicesKind = "choices";
     public const string EquipmentKind = "equipment";
-    public const string TextKind = "text";
 
     public bool AppliesTo(JsonElement character) =>
         When is not { } when || PrerequisiteJson.Parse(when).IsSatisfiedBy(CharacterFactsReader.Read(character));

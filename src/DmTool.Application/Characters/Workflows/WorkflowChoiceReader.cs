@@ -84,7 +84,7 @@ internal static class WorkflowChoiceReader
             return fixedOptions;
         }
 
-        var offered = await context.OfferedAsync(PluginTexts.Field(choice, "from") ?? JsonDocument.Parse("{}").RootElement);
+        var offered = await context.OfferedAsync(PluginTexts.Field(choice, "from"));
         var candidates = offered
             .Select(entry => OptionPages.OfEntry(
                 context, entry, picked.Contains(IdOf(entry)), OptionStatus.Of(IdOf(entry), options)))

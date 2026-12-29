@@ -542,6 +542,23 @@ describe('CommandBar', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/characters/character-1'));
   });
 
+  it('finds the characters of a campaign that belong to others, and an own one only once', async () => {
+    const characters = [
+      characterFixture({ name: 'Aria' }),
+      characterFixture({ id: 'character-2', name: 'Ariadne', viewerIsOwner: false }),
+    ];
+    const { user, router } = await openBar({
+      fetchGraphQL: createFixtureApi({ ...content, campaigns: [campaignFixture({ characters })] }),
+    });
+
+    await user.keyboard('@aria');
+    await option(/Ariadne/);
+    expect(screen.getAllByRole('option')).toHaveLength(2);
+    await user.click(await option(/Ariadne/));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/characters/character-2'));
+  });
+
   it('goes to the characters and starts a new one', async () => {
     const { user, router } = await openBar({ path: '/campaigns/campaign-1' });
 

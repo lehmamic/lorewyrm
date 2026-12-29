@@ -24,6 +24,7 @@ A player plays from the sheet: hit points, resources, conditions and items are k
 - The side panel `Details` shows the same sheet, without `Level up`: from a linked name in a text, or in a running session.
 - The tracker of a running fight changes the same hit points and conditions.
 - Status: `Actions for <name>`, then `Status`.
+- An agent over MCP: `list_character_workflows` to level up, `get_character_play` for the sheet values. The journey is `work-with-an-agent`.
 
 ## Driving it with verify.ts
 

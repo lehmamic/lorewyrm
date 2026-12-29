@@ -62,7 +62,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 23 | [Use tools beside the page](use-tools-beside-the-page.md) | panel, refresh, phone | |
 | 24 | [Lose the connection](lose-the-connection.md) | offline notice, old data, newest data once back | |
 | 25 | [Change the settings of a person](change-settings.md) | theme, language, units, paper size, sign out | |
-| 26 | [Work with an agent](work-with-an-agent.md) | MCP, the tool in the Studio, sessions, steering the app | |
+| 26 | [Work with an agent](work-with-an-agent.md) | MCP, characters built by an agent, the tool in the Studio, sessions, steering the app | |
 | 27 | [Update the Studio](update-the-studio.md) | check, download, notice, no restart while an agent works | |
 | 28 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, rename of an entry, trial migration | after 1 to 27 |
 | 29 | [Choose with explanations, locks and what is already there](choose-with-reasons.md) | locks with reasons, confirmation, own things, groups, level up, change, two languages | after 1 to 28 |

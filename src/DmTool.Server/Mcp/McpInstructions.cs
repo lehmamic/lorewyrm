@@ -10,7 +10,7 @@ internal static class McpInstructions
         How it fits together
         - A world has a wiki of articles.
         - A campaign plays in one world by one rule system. Its own articles are plots, scenes (parent: their plot, joined by transitions) and NPCs (category Person). It also has encounters, stat blocks and sessions, the evenings with their plan and logs.
-        - A character belongs to its player and can join a campaign. The tools only read it.
+        - A character belongs to its player and can join a campaign. Create one or level it up step by step, from create_character or start_character_workflow to complete_character_workflow. Never invent a roll.
 
         Where to start
         - list_campaigns, then get_campaign_overview. For a world list_worlds, then list_articles.

@@ -33,6 +33,8 @@ internal sealed class CharacterShop
 
     public BigInteger Budget { get; }
 
+    public IReadOnlyDictionary<string, long> Currencies => _currencies;
+
     public static IReadOnlyList<JsonElement> PurchasesOf(JsonElement character) =>
     [
         .. character.GetProperty("entries").EnumerateArray()
@@ -57,7 +59,7 @@ internal sealed class CharacterShop
     }
 
     // Keyed by the size of the bundle, 0 is the own price of the entry
-    private Dictionary<double, long> OffersOf(JsonElement entry)
+    public IReadOnlyDictionary<double, long> OffersOf(JsonElement entry)
     {
         var offers = new Dictionary<double, long>();
         var tags = entry.TryGetProperty("tags", out var listed)

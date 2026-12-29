@@ -1,0 +1,108 @@
+[
+  {
+    "name": "equipping takes off what is in the same slot",
+    "inventory": {
+      "mail-1": { "entry": "demo:armor:mail", "quantity": 1, "equipped": true },
+      "plate-1": { "entry": "demo:armor:plate", "quantity": 1, "equipped": false }
+    },
+    "derived": {
+      "mail-1": { "entry": "demo:armor:mail", "quantity": 1, "equipped": true, "slot": "armor" },
+      "plate-1": { "entry": "demo:armor:plate", "quantity": 1, "equipped": false, "slot": "armor" }
+    },
+    "actions": [{ "type": "equip", "id": "plate-1", "isEquipped": true }],
+    "expected": {
+      "mail-1": { "entry": "demo:armor:mail", "quantity": 1, "equipped": false },
+      "plate-1": { "entry": "demo:armor:plate", "quantity": 1, "equipped": true }
+    }
+  },
+  {
+    "name": "one of a stack is equipped without splitting it",
+    "inventory": { "knife-1": { "entry": "demo:weapon:knife", "quantity": 3, "equipped": false } },
+    "derived": { "knife-1": { "entry": "demo:weapon:knife", "quantity": 3, "equipped": false } },
+    "actions": [{ "type": "equip", "id": "knife-1", "isEquipped": true }],
+    "expected": { "knife-1": { "entry": "demo:weapon:knife", "quantity": 3, "equipped": true } }
+  },
+  {
+    "name": "copies that become alike again are one item",
+    "inventory": {
+      "knife-1": { "entry": "demo:weapon:knife", "quantity": 1, "equipped": true },
+      "knife-2": { "entry": "demo:weapon:knife", "quantity": 2, "equipped": false }
+    },
+    "derived": {
+      "knife-1": { "entry": "demo:weapon:knife", "quantity": 1, "equipped": true },
+      "knife-2": { "entry": "demo:weapon:knife", "quantity": 2, "equipped": false }
+    },
+    "actions": [{ "type": "equip", "id": "knife-1", "isEquipped": false }],
+    "expected": { "knife-1": { "entry": "demo:weapon:knife", "quantity": 3, "equipped": false } }
+  },
+  {
+    "name": "a second equipped copy is split off",
+    "inventory": {
+      "knife-1": { "entry": "demo:weapon:knife", "quantity": 1, "equipped": true },
+      "knife-2": { "entry": "demo:weapon:knife", "quantity": 2, "equipped": false }
+    },
+    "derived": {
+      "knife-1": { "entry": "demo:weapon:knife", "quantity": 1, "equipped": true },
+      "knife-2": { "entry": "demo:weapon:knife", "quantity": 2, "equipped": false }
+    },
+    "actions": [{ "type": "equip", "id": "knife-2", "isEquipped": true }],
+    "expected": {
+      "knife-1": { "entry": "demo:weapon:knife", "quantity": 1, "equipped": true },
+      "knife-2": { "entry": "demo:weapon:knife", "quantity": 2, "equipped": true }
+    }
+  },
+  {
+    "name": "the first change stores the whole starting equipment without slots",
+    "inventory": null,
+    "derived": {
+      "mail-1": { "entry": "demo:armor:mail", "quantity": 1, "equipped": true, "slot": "armor" },
+      "rope": { "entry": "demo:gear:rope", "quantity": 2 }
+    },
+    "actions": [{ "type": "add", "entryId": "demo:gear:lamp", "quantity": 1 }],
+    "expected": {
+      "mail-1": { "entry": "demo:armor:mail", "quantity": 1, "equipped": true },
+      "rope": { "entry": "demo:gear:rope", "quantity": 2 },
+      "gear-lamp-1": { "entry": "demo:gear:lamp", "quantity": 1 }
+    }
+  },
+  {
+    "name": "adding raises the item of the same entry that has no note",
+    "inventory": {
+      "gear-rope-1": { "entry": "demo:gear:rope", "quantity": 1 },
+      "gear-rope-2": { "entry": "demo:gear:rope", "quantity": 1, "note": "Frayed" }
+    },
+    "derived": {},
+    "actions": [
+      { "type": "add", "entryId": "demo:gear:rope", "quantity": 4 },
+      { "type": "add", "entryId": "demo:gear:rope", "quantity": 1000000 },
+      { "type": "addOwn", "name": " Lucky coin ", "quantity": 2 },
+      { "type": "addOwn", "name": "Lucky coin", "quantity": 1 }
+    ],
+    "expected": {
+      "gear-rope-1": { "entry": "demo:gear:rope", "quantity": 5 },
+      "gear-rope-2": { "entry": "demo:gear:rope", "quantity": 1, "note": "Frayed" },
+      "gear-rope-3": { "entry": "demo:gear:rope", "quantity": 1000000 },
+      "own-1": { "name": "Lucky coin", "quantity": 2 },
+      "own-2": { "name": "Lucky coin", "quantity": 1 }
+    }
+  },
+  {
+    "name": "a state of a second copy is split off and switched off again",
+    "inventory": {
+      "ring-1": { "entry": "demo:item:ring", "quantity": 1, "states": { "bonded": true } },
+      "ring-2": { "entry": "demo:item:ring", "quantity": 1 }
+    },
+    "derived": {
+      "ring-1": { "entry": "demo:item:ring", "quantity": 1, "states": { "bonded": true } },
+      "ring-2": { "entry": "demo:item:ring", "quantity": 1, "states": { "bonded": false } }
+    },
+    "actions": [
+      { "type": "state", "id": "ring-2", "state": "bonded", "isOn": true },
+      { "type": "state", "id": "ring-1", "state": "bonded", "isOn": false }
+    ],
+    "expected": {
+      "ring-1": { "entry": "demo:item:ring", "quantity": 1, "states": { "bonded": false } },
+      "ring-2": { "entry": "demo:item:ring", "quantity": 1, "states": { "bonded": true } }
+    }
+  }
+]

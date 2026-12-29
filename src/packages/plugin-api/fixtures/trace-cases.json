@@ -1,0 +1,155 @@
+[
+  {
+    "name": "granted entries follow the entry, its reached steps and the chosen options",
+    "entries": [
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": { "en": "Warden" },
+        "grants": [{ "type": "entry", "entry": "vale:feat:watch", "as": "gift" }],
+        "choices": [
+          {
+            "id": "kit",
+            "type": "pick",
+            "count": 1,
+            "options": [
+              {
+                "id": "a",
+                "grants": [
+                  { "type": "entry", "entry": "vale:item:lamp" },
+                  {
+                    "type": "choice",
+                    "choice": { "id": "colour", "type": "pick", "count": 1, "options": [{ "id": "red" }] }
+                  }
+                ]
+              },
+              { "id": "b", "grants": [{ "type": "entry", "entry": "vale:item:horn" }] }
+            ]
+          },
+          { "id": "skill", "type": "pick", "count": 1, "from": { "types": ["skill"] }, "grantAs": "trained" },
+          {
+            "id": "lot",
+            "type": "table",
+            "dice": ["1d6"],
+            "rows": [
+              {
+                "when": [1],
+                "result": { "id": "coin", "grants": [{ "type": "entry", "entry": "vale:item:coin" }] }
+              }
+            ]
+          }
+        ],
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 2, "grants": [{ "type": "entry", "entry": "vale:feat:charge" }] },
+            { "at": 5, "grants": [{ "type": "entry", "entry": "vale:feat:late" }] }
+          ]
+        }
+      },
+      {
+        "id": "vale:feat:watch",
+        "type": "feat",
+        "name": { "en": "Watch" },
+        "grants": [{ "type": "entry", "entry": "vale:feat:calm" }]
+      },
+      { "id": "vale:feat:calm", "type": "feat", "name": { "en": "Calm" } },
+      { "id": "vale:feat:charge", "type": "feat", "name": { "en": "Charge" } },
+      { "id": "vale:item:lamp", "type": "item", "name": { "en": "Lamp" } },
+      { "id": "vale:item:coin", "type": "item", "name": { "en": "Coin" } },
+      { "id": "vale:skill:track", "type": "skill", "name": { "en": "Track" } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 3,
+      "values": {},
+      "entries": [{ "id": "vale:class:warden" }],
+      "additions": [{ "id": "vale:feat:calm", "as": "boon" }],
+      "choices": {
+        "vale:class:warden#kit": { "options": ["a"] },
+        "vale:class:warden#skill": { "entries": ["vale:skill:track"] },
+        "vale:class:warden#lot": { "rolls": [1], "options": ["coin"] },
+        "create#gift": { "entries": ["vale:feat:charge"] }
+      }
+    },
+    "expected": [
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "sources": [{ "from": "owned", "root": "vale:class:warden" }],
+        "choices": [
+          "vale:class:warden#kit",
+          "vale:class:warden#skill",
+          "vale:class:warden#lot",
+          "vale:class:warden#colour"
+        ]
+      },
+      {
+        "id": "vale:feat:calm",
+        "known": true,
+        "sources": [
+          { "from": "added", "root": "vale:feat:calm", "role": "boon" },
+          { "from": "vale:feat:watch", "root": "vale:class:warden" }
+        ],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:charge",
+        "known": true,
+        "sources": [
+          { "from": "create#gift", "root": "create#gift" },
+          { "from": "vale:class:warden", "root": "vale:class:warden" }
+        ],
+        "choices": []
+      },
+      {
+        "id": "vale:feat:watch",
+        "known": true,
+        "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden", "role": "gift" }],
+        "choices": []
+      },
+      {
+        "id": "vale:item:lamp",
+        "known": true,
+        "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:item:coin",
+        "known": true,
+        "sources": [{ "from": "vale:class:warden", "root": "vale:class:warden" }],
+        "choices": []
+      },
+      {
+        "id": "vale:skill:track",
+        "known": true,
+        "sources": [{ "from": "vale:class:warden#skill", "root": "vale:class:warden", "role": "trained" }],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "name": "an unknown entry is traced without grants, a child entry is owned too",
+    "entries": [{ "id": "vale:item:pack", "type": "item", "name": { "en": "Pack" } }],
+    "character": {
+      "systemId": "vale",
+      "values": {},
+      "choices": {},
+      "entries": [{ "id": "vale:item:pack", "children": [{ "id": "vale:item:gone", "as": "inside" }] }]
+    },
+    "expected": [
+      {
+        "id": "vale:item:pack",
+        "known": true,
+        "sources": [{ "from": "owned", "root": "vale:item:pack" }],
+        "choices": []
+      },
+      {
+        "id": "vale:item:gone",
+        "known": false,
+        "sources": [{ "from": "owned", "root": "vale:item:gone", "role": "inside" }],
+        "choices": []
+      }
+    ]
+  }
+]

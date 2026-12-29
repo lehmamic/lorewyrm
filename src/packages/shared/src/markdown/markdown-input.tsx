@@ -9,9 +9,9 @@ import { MarkdownText } from './markdown-text';
 export type MarkdownInputProps = Omit<
   MarkdownFieldProps,
   'writeLabel' | 'previewLabel' | 'modeLabel' | 'emptyPreviewText' | 'hint'
->;
+> & { language?: string };
 
-export function MarkdownInput({ extensions, ...props }: MarkdownInputProps) {
+export function MarkdownInput({ extensions, language, ...props }: MarkdownInputProps) {
   const { t } = useLingui();
   const completion = useReferenceCompletion();
   const allExtensions = useMemo(() => (extensions ? [completion, extensions] : completion), [completion, extensions]);
@@ -23,7 +23,7 @@ export function MarkdownInput({ extensions, ...props }: MarkdownInputProps) {
       modeLabel={t`Editor mode`}
       emptyPreviewText={t`Nothing to preview`}
       hint={t`Markdown supported`}
-      renderPreview={(value) => <MarkdownText>{value}</MarkdownText>}
+      renderPreview={(value) => <MarkdownText language={language}>{value}</MarkdownText>}
       extensions={allExtensions}
       {...props}
     />

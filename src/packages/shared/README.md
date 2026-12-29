@@ -94,19 +94,29 @@ which, for Markdown (`MarkdownText`) and plain text (`PluginText`) with the same
 ### Rules
 
 - A name or alias has at least four letters and is found as a whole word with its case, also with the ending `s`, `es`,
-  `e`, `en` or `n`. NPCs and characters are also found by a first name of more than four letters that does not start
+  `e`, `en` or `n`. This counts for the names and aliases in every language, whatever the language of the text or of the
+  reader. The text stays as it is written, the popover and the page show the language of the reader. NPCs and characters are also found by a first name of more than four letters that does not start
   with `Der`.
 - A compendium entry can have `wordForms` (inflections, compounds), which link like the name. They are looked up after all
-  names, aliases and first names, so a word form never takes a text that another target is called, also not with an ending.
-- Words of `link-stop-words.ts`, such as `Light` or `Guard`, never link, also not as a word form.
+  names, aliases and first names of its language, so a word form never takes a text that another target is called, also not
+  with an ending.
+- When names of two languages lead to different entries, the language of the text wins, if it is known, then that of the
+  reader, then the order below. A name of another language never takes a word that is a name with an ending in the language
+  of the text. Articles, compendium entries and sections of a book know their language: pass it to `MarkdownText` or
+  `PluginText` as `language`. Session logs, notes and texts of a character have none. A name without a language, as of a
+  character or an own stat block, counts in every one, and so does that of an article with a text in one language only.
+- The words of `link-stop-words.ts` never link, also not as a word form. Every language has its own list, and the lists of
+  the name and of the text count, for a text without a known language that of the reader. `falseFriends` are words that only
+  stop a name of another language: the German `Sage` is no `Sage`, but an NPC called so still links.
 - A compendium entry can have `listForms`, short names that only count in a list of terms: `PluginText` with `isTermList`,
   such as the properties of an action, the notes of an attack, the subtitle of an option or a fact of flags. The list is split at commas and `·` outside of
   parentheses. An item without its trailing parentheses that equals a list form links that term, also a stop word or a
   short one, and wins over an entry with this name. The rest is read as running text.
-- The forms come from the rule plugin or content pack, per language and without a fallback to another one. A closed book
-  gives none. The app knows no forms of its own.
+- The forms come from the rule plugin or content pack, per language and without a fallback to another one: a text takes
+  those of its own language, or of the reader. A closed book gives none, and no name in any language. The app knows no forms of its own.
 - At one place the longest name or form wins. When several targets have the same name, the order is NPC, character, world
   article, campaign article, own stat block, rule entry, item, creature, then the id.
+- In a stat block the subtitle and the facts link compendium entries too, not only its sections.
 - Only the first mention in a text links. A link written by hand counts as a mention. A text never links its own subject.
 - Markdown headings, links, code, images, HTML and bold text in a quote stay as they are.
 

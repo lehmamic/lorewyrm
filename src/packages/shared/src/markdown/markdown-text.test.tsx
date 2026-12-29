@@ -122,6 +122,7 @@ describe('MarkdownText', () => {
       worldId: 'w1',
       targets: [articleTarget('port', 'Port Lantern')],
       types: { loot: [], statblock: [] },
+      locale: 'en',
     });
     const element = (
       <EntryPeekContext value={{ open: vi.fn() }}>

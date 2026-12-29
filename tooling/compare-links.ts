@@ -11,7 +11,8 @@ import type { Entry, PluginPack } from '../src/packages/plugin-api/src/index.ts'
 import type { LinkTarget } from '../src/packages/shared/src/links/link-target.ts';
 
 const links = resolve(import.meta.dirname, '../src/packages/shared/src/links');
-const usage = 'Usage: npm run links:compare -- --locale <de|en> [--quiet] <pack.json>... <folder of texts>...';
+const usage =
+  'Usage: npm run links:compare -- --locale <de|en> [--compare <forms|languages>] [--quiet] <pack.json>... <folder of texts>...';
 const notText = new Set(['id', 'wordForms', 'listForms']);
 const localeKey = /^[a-z]{2}(-[A-Z]{2})?$/;
 
@@ -23,9 +24,19 @@ async function load<T>(file: string): Promise<T> {
 
 export type Text = { file: string; text: string };
 
+export type Comparison = 'forms' | 'languages';
+
+const comparisons: Record<Comparison, string> = { forms: 'word forms', languages: 'other languages' };
+
 export type LinkChange = { word: string; before: string | null; after: string | null; count: number; file: string };
 
-export type LinkComparison = { texts: number; before: number; after: number; changes: LinkChange[] };
+export type LinkComparison = {
+  compared: Comparison;
+  texts: number;
+  before: number;
+  after: number;
+  changes: LinkChange[];
+};
 
 type Link = { word: string; id: string };
 
@@ -69,8 +80,9 @@ export async function compareLinks(
   packs: readonly PluginPack[],
   texts: readonly Text[],
   locale: string,
+  compared: Comparison,
 ): Promise<LinkComparison> {
-  const { compendiumTargetsOf, packFormsOf } =
+  const { compendiumTargetsOf, packTextsOf } =
     await load<typeof import('../src/packages/shared/src/links/compendium-targets.ts')>('compendium-targets.ts');
   const { createLinkIndex } =
     await load<typeof import('../src/packages/shared/src/links/link-index.ts')>('link-index.ts');
@@ -84,15 +96,13 @@ export async function compareLinks(
   const targets = compendiumTargetsOf(
     [...entries].map(([entryId, layers]) => {
       const entry = layers[0]!;
-      const forms = layers.map((layer) => packFormsOf(layer, locale));
       const name = entry.name as Record<string, string>;
       return {
         entryId,
         replacedIds: layers.flatMap((layer) => layer.replaces ?? []),
         type: entry.type,
         name: name[locale] ?? name.en!,
-        wordForms: forms.flatMap(({ wordForms }) => wordForms ?? []),
-        listForms: forms.flatMap(({ listForms }) => listForms ?? []),
+        texts: layers.flatMap((layer) => packTextsOf(entry.name, layer)),
       };
     }),
     // Why: the names of entry types change no link.
@@ -104,7 +114,10 @@ export async function compareLinks(
   };
 
   const linkerOf = (from: LinkTarget[]) => {
-    const match = createLinkIndex({ campaignId: null, worldId: null, targets: from, types }).matcherFor('compendium');
+    const match = createLinkIndex({ campaignId: null, worldId: null, targets: from, types, locale }).matcherFor(
+      'compendium',
+      locale,
+    );
     const link = remarkAutoLink({ match, rules: { scope: 'compendium', self: null } });
 
     return (text: string): Link[] => {
@@ -122,10 +135,17 @@ export async function compareLinks(
     };
   };
 
-  const before = linkerOf(targets.map((target) => ({ ...target, wordForms: [], listForms: [] })));
+  const withoutCompared = ({ texts = [], ...target }: LinkTarget): LinkTarget => ({
+    ...target,
+    texts:
+      compared === 'forms'
+        ? texts.map(({ language, name }) => ({ language, name }))
+        : texts.filter(({ language }) => language === locale),
+  });
+  const before = linkerOf(targets.map(withoutCompared));
   const after = linkerOf(targets);
   const changes = new Map<string, LinkChange>();
-  const comparison = { texts: texts.length, before: 0, after: 0 };
+  const comparison = { compared, texts: texts.length, before: 0, after: 0 };
 
   for (const { file, text } of texts) {
     const old = before(text);
@@ -168,12 +188,15 @@ const kinds = [
   },
 ];
 
-export function formatComparison({ texts, before, after, changes }: LinkComparison, isQuiet: boolean): string {
+export function formatComparison(
+  { compared, texts, before, after, changes }: LinkComparison,
+  isQuiet: boolean,
+): string {
   const total = (list: LinkChange[]) => list.reduce((sum, change) => sum + change.count, 0);
   const sections = kinds.map(({ title, isKind }) => ({ title, list: changes.filter(isKind) }));
 
   return [
-    `${texts} texts, ${before} links without word forms, ${after} with them`,
+    `${texts} texts, ${before} links without ${comparisons[compared]}, ${after} with them`,
     sections.map(({ title, list }) => `${title.toLowerCase()} ${total(list)}`).join(', '),
     ...(isQuiet
       ? []
@@ -191,23 +214,31 @@ export function formatComparison({ texts, before, after, changes }: LinkComparis
   ].join('\n');
 }
 
+function isComparison(value: string): value is Comparison {
+  return value in comparisons;
+}
+
 export async function runCompareLinks(args: string[]): Promise<string> {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
-    options: { locale: { type: 'string' }, quiet: { type: 'boolean', default: false } },
+    options: {
+      locale: { type: 'string' },
+      compare: { type: 'string', default: 'forms' },
+      quiet: { type: 'boolean', default: false },
+    },
   });
   const paths = positionals.map((path) => resolve(process.env.INIT_CWD ?? process.cwd(), path));
   const packFiles = paths.filter((path) => !statSync(path).isDirectory());
   const folders = paths.filter((path) => statSync(path).isDirectory());
 
-  if (!values.locale || packFiles.length === 0 || folders.length === 0) {
+  if (!values.locale || !isComparison(values.compare) || packFiles.length === 0 || folders.length === 0) {
     throw new Error(usage);
   }
   const packs = packFiles.map((path) => JSON.parse(readFileSync(path, 'utf8')) as PluginPack);
   const texts = folders.flatMap((folder) => textsIn(folder, values.locale!));
 
-  return formatComparison(await compareLinks(packs, texts, values.locale), values.quiet);
+  return formatComparison(await compareLinks(packs, texts, values.locale, values.compare), values.quiet);
 }
 
 if (process.argv[1] === import.meta.filename) {

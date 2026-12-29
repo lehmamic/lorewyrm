@@ -68,8 +68,7 @@ function open(path: string, { locale = Locale.English } = {}) {
         replacedIds: [] as string[],
         type: charm.type,
         name: charm.name,
-        wordForms: [] as string[],
-        listForms: [] as string[],
+        texts: [] as unknown[],
       },
     ],
   });

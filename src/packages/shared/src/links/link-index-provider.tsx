@@ -32,7 +32,11 @@ const campaignQuery = graphql`
         targetId
         name
         aliases
-        searchTexts
+        texts {
+          language
+          name
+          aliases
+        }
         category
         isCampaignArticle
       }
@@ -49,7 +53,11 @@ const worldQuery = graphql`
         targetId
         name
         aliases
-        searchTexts
+        texts {
+          language
+          name
+          aliases
+        }
         category
         isCampaignArticle
       }
@@ -73,8 +81,12 @@ const compendiumQuery = graphql`
         replacedIds
         type
         name
-        wordForms
-        listForms
+        texts {
+          language
+          name
+          wordForms
+          listForms
+        }
       }
     }
   }
@@ -149,8 +161,9 @@ export function LinkIndexProvider({ campaignId, worldId, asPlayers = false, chil
         ...compendiumTargetsOf(compendium?.compendiumLinkTargets ?? [], pack),
       ],
       types: { loot: pack?.loot?.entryTypes ?? [], statblock: pack?.statblock?.entryTypes ?? [] },
+      locale,
     });
-  }, [campaign, campaignId, compendium, pack, routeWorldId, world]);
+  }, [campaign, campaignId, compendium, locale, pack, routeWorldId, world]);
 
   const scope = campaignId ? LinkScopeKind.Campaign : worldId ? LinkScopeKind.World : LinkScopeKind.None;
 

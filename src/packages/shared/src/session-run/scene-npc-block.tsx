@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { Heading, HeadingSize, SegmentedControl, Text, TextColor } from '@lorewyrm/design-system';
 
+import { ArticleMarkdown } from '../articles/article-markdown';
 import { useChangeWithUndo } from '../feedback/use-change-with-undo';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { EntryRefLink } from '../links/entry-ref-link';
@@ -10,7 +11,6 @@ import { useLinkIndex } from '../links/link-index-context';
 import { LinkKind } from '../links/link-kind';
 import { LinkedRow, LinkedSection } from '../lists/linked-list';
 import { LinkedDetail, LinkedItems } from '../lists/linked-list.styled';
-import { MarkdownText } from '../markdown/markdown-text';
 import { NpcPicker } from '../npcs/npc-picker';
 import type { NpcChoice } from '../npcs/use-npc-choices';
 import { useSetArticleNpcMutation } from '../npcs/use-set-article-npc-mutation';
@@ -29,6 +29,7 @@ export type SceneNpcBlockProps = {
   sceneId: string;
   text: string | null;
   content: string;
+  language: string | null;
   combatants: readonly NpcMention[];
   assigned: SceneNpcSources['assigned'];
   choices: readonly NpcChoice[];
@@ -40,6 +41,7 @@ export function SceneNpcBlock({
   sceneId,
   text,
   content,
+  language,
   combatants,
   assigned,
   choices,
@@ -53,7 +55,7 @@ export function SceneNpcBlock({
   const { execute: setSessionNpc } = useSetSessionNpcMutation();
   const { execute: setSceneNpc } = useSetArticleNpcMutation();
   const [mode, setMode] = useState<AddMode>(AddMode.Session);
-  const npcs = sceneNpcs({ sceneId, assigned, added, content, combatants, index, companionIds });
+  const npcs = sceneNpcs({ sceneId, assigned, added, content, language, combatants, index, companionIds });
   const roles = new Map(choices.map(({ id, role }) => [id, role]));
 
   const setForSession = (npcId: string, isPresent: boolean, isFirstOfRun = false) =>
@@ -106,7 +108,7 @@ export function SceneNpcBlock({
       <Heading level={3} size={HeadingSize.Small} id="run-npcs-heading">
         {t`NPCs`}
       </Heading>
-      {text && <MarkdownText>{text}</MarkdownText>}
+      {text && <ArticleMarkdown language={language}>{text}</ArticleMarkdown>}
       {npcs.length > 0 ? (
         <LinkedItems aria-labelledby="run-npcs-heading">
           {npcs.map((npc) => {

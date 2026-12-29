@@ -9,8 +9,8 @@ export type LinkIndex = {
   worldId: string | null;
   targets: readonly LinkTarget[];
   find: (reference: EntryRef) => LinkTarget | null;
-  matcherFor: (scope: LinkScopeKind) => LinkMatcher;
-  listMatcherFor: (scope: LinkScopeKind) => LinkMatcher;
+  matcherFor: (scope: LinkScopeKind, textLanguage?: string | null) => LinkMatcher;
+  listMatcherFor: (scope: LinkScopeKind, textLanguage?: string | null) => LinkMatcher;
 };
 
 export type LinkIndexSource = {
@@ -18,22 +18,26 @@ export type LinkIndexSource = {
   worldId: string | null;
   targets: readonly LinkTarget[];
   types: CompendiumTypeOrder;
+  // The language of the reader
+  locale: string;
 };
 
-export function createLinkIndex({ campaignId, worldId, targets: source, types }: LinkIndexSource): LinkIndex {
+export function createLinkIndex({ campaignId, worldId, targets: source, types, locale }: LinkIndexSource): LinkIndex {
   const targets = byPriority(source, types);
   const byKey = byEntryId(targets, (target) => ({
     id: entryRefKey(target),
     replacedIds: target.replacedIds?.map((id) => entryRefKey({ kind: target.kind, id })),
   }));
-  const matchers = new Map<LinkScopeKind, { text: LinkMatcher; list: LinkMatcher }>();
-  const matchersFor = (scope: LinkScopeKind) => {
-    let found = matchers.get(scope);
+  const matchers = new Map<string, { text: LinkMatcher; list: LinkMatcher }>();
+  const matchersFor = (scope: LinkScopeKind, textLanguage: string | null = null) => {
+    const key = `${scope}:${textLanguage ?? ''}`;
+    let found = matchers.get(key);
     if (!found) {
+      const reading = { text: textLanguage, reader: locale };
       const linkable = targets.filter((target) => canLinkInScope(target, scope));
-      const text = createLinkMatcher(linkable);
-      found = { text, list: createTermListMatcher(linkable, text) };
-      matchers.set(scope, found);
+      const text = createLinkMatcher(linkable, reading);
+      found = { text, list: createTermListMatcher(linkable, reading, text) };
+      matchers.set(key, found);
     }
     return found;
   };
@@ -43,7 +47,7 @@ export function createLinkIndex({ campaignId, worldId, targets: source, types }:
     worldId,
     targets,
     find: (reference) => byKey.get(entryRefKey(reference)) ?? null,
-    matcherFor: (scope) => matchersFor(scope).text,
-    listMatcherFor: (scope) => matchersFor(scope).list,
+    matcherFor: (scope, textLanguage) => matchersFor(scope, textLanguage).text,
+    listMatcherFor: (scope, textLanguage) => matchersFor(scope, textLanguage).list,
   };
 }

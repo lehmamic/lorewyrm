@@ -21,6 +21,7 @@ type RevertMigrationRunDialogProps = {
   migrated: number;
   isProcessing: boolean;
   replacesEntries: boolean;
+  isChosen: boolean;
   onConfirm: () => void;
 };
 
@@ -29,6 +30,7 @@ export function RevertMigrationRunDialog({
   migrated,
   isProcessing,
   replacesEntries,
+  isChosen,
   onConfirm,
 }: RevertMigrationRunDialogProps) {
   const { t } = useLingui();
@@ -44,9 +46,11 @@ export function RevertMigrationRunDialog({
         one: '# character or stat block goes back to the state before the run.',
         other: '# characters and stat blocks go back to the state before the run.',
       });
-  const consequence = replacesEntries
-    ? t`References changed since stay as they are and are listed in the run. The old ids still lead to the new entries, and this run does not start again. This cannot be undone.`
-    : t`What was changed since stays as it is and is listed in the run. They are converted again only when another version is installed. This cannot be undone.`;
+  const consequence = isChosen
+    ? t`References changed since stay as they are and are listed in the run. The old entry has no replacement then, until you choose one again. This cannot be undone.`
+    : replacesEntries
+      ? t`References changed since stay as they are and are listed in the run. The old ids still lead to the new entries, and this run does not start again. This cannot be undone.`
+      : t`What was changed since stays as it is and is listed in the run. They are converted again only when another version is installed. This cannot be undone.`;
 
   return (
     <AlertDialog>

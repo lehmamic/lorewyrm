@@ -43,7 +43,7 @@ function ContentPackRow({ pack }: { pack: ContentPack }) {
   const showUndo = useUndoToast();
   const retirement = useRetireContentPackMutation();
   const restoring = useRestoreContentPackMutation();
-  const { id, packId, isFromPlugin, retiredAt } = pack;
+  const { id, packId, isFromPlugin, retiredAt, cleanedUpAt } = pack;
 
   const restore = () => void restoring.execute({ id }).catch(showError);
   const retire = async () => {
@@ -74,7 +74,11 @@ function ContentPackRow({ pack }: { pack: ContentPack }) {
         )}
       </TableCell>
       <TableCell>
-        {retiredAt != null ? (
+        {cleanedUpAt != null ? (
+          <Text size={TextSize.Small} color={TextColor.Muted}>
+            {t`Entries were deleted. Upload the pack again to use it.`}
+          </Text>
+        ) : retiredAt != null ? (
           <Button
             size={ControlSize.Small}
             iconStart={<ArchiveRestore aria-hidden />}
@@ -119,6 +123,7 @@ function ContentPackTable() {
           }
           isFromPlugin
           retiredAt
+          cleanedUpAt
         }
       }
     `,
@@ -168,7 +173,7 @@ export function AdminContentPacks() {
   return (
     <SettingsSection
       title={t`Content packs`}
-      description={t`Every content pack on this server. Retire one that others replace: nothing is deleted, and you can restore it.`}
+      description={t`Every content pack on this server. Retire one that others replace: nothing is deleted, and you can restore it until its content is cleaned up.`}
     >
       <PageQueryBoundary>
         <ContentPackTable />

@@ -462,7 +462,7 @@ describe('CampaignStatblocksPage', () => {
       .mocked(fetchGraphQL)
       .mock.calls.filter(([{ query }]) => query.includes('query useEntrySearchQuery'));
     expect(searches).not.toHaveLength(0);
-    expect(searches.every(([{ query }]) => query.includes('onlyUnlocked: true'))).toBe(true);
+    expect(searches.every(([{ variables }]) => variables.onlyUnlocked === true)).toBe(true);
 
     await waitFor(() =>
       expect(calls).toEqual([

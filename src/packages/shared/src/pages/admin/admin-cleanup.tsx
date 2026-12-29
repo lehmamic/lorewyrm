@@ -1,3 +1,4 @@
+import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { Archive, Layers, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -19,9 +20,12 @@ import {
   TextColor,
   TextElement,
   TextSize,
+  VisuallyHidden,
 } from '@lorewyrm/design-system';
 
+import { DeleteAllUnusedFooter, DeleteUnusedCell } from '../../compendium-cleanup/delete-unused';
 import { rowsPerStep, ShowMoreFooter } from '../../compendium-cleanup/show-more-footer';
+import { useDeleteRemovedContentMutation } from '../../compendium-cleanup/use-delete-removed-content-mutation';
 import {
   ReferencePlace,
   referencePlaces,
@@ -36,6 +40,9 @@ import { UrlHistory, useUrlState } from '../../routing/url-state/use-url-state';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { adminCleanupQuery } from './__generated__/adminCleanupQuery.graphql';
 import type { adminCleanupRows$data, adminCleanupRows$key } from './__generated__/adminCleanupRows.graphql';
+import { AdminCleanupImages } from './admin-cleanup-images';
+import { AdminCleanupPlugins } from './admin-cleanup-plugins';
+import { useCleanup } from './use-cleanup';
 
 type RemovedRow = adminCleanupRows$data[number];
 
@@ -51,13 +58,23 @@ type RemovedListProps = {
   list: ListName;
   title: string;
   description: string;
+  deleteAllLabel: string;
   rows: adminCleanupRows$key;
   pathOf: (row: RemovedRow) => string;
   detailsOf: (row: RemovedRow, date: string) => string[];
   empty: { icon: ReactNode; title: string; description: string };
 };
 
-function RemovedList({ list, title, description, rows: rowsKey, pathOf, detailsOf, empty }: RemovedListProps) {
+function RemovedList({
+  list,
+  title,
+  description,
+  deleteAllLabel,
+  rows: rowsKey,
+  pathOf,
+  detailsOf,
+  empty,
+}: RemovedListProps) {
   const rows = useFragment(
     graphql`
       fragment adminCleanupRows on RemovedContent @relay(plural: true) {
@@ -66,12 +83,17 @@ function RemovedList({ list, title, description, rows: rowsKey, pathOf, detailsO
         packIds
         name
         removedAt
+        isUsed
+        replacement {
+          name
+        }
         references {
           characters
           statblocks
           loot
           encounters
           markdownLinks
+          compendium
         }
       }
     `,
@@ -83,6 +105,20 @@ function RemovedList({ list, title, description, rows: rowsKey, pathOf, detailsO
   const placeLabels = useReferencePlaceLabels();
   const [shown, change] = useUrlState(shownSchema);
   const visible = rows.slice(0, shown[list]);
+  const unused = rows.filter((row) => !row.isUsed);
+  const deletion = useDeleteRemovedContentMutation();
+  const cleanUp = useCleanup();
+
+  const deleteRows = (deleted: readonly RemovedRow[]) => {
+    const items = deleted.map(({ entryId, packId }) => ({ entryId, packId }));
+    const [first] = deleted;
+    const name = first?.name;
+    return cleanUp(
+      async () => (await deletion.execute({ items })).deleteRemovedContent.cleanupResult,
+      (count) =>
+        items.length === 1 ? t`Deleted ${name}` : plural(count, { one: 'Deleted # item', other: 'Deleted # items' }),
+    );
+  };
 
   return (
     <SettingsSection title={title} description={description}>
@@ -100,11 +136,16 @@ function RemovedList({ list, title, description, rows: rowsKey, pathOf, detailsO
                   {place === ReferencePlace.MarkdownLink ? t`Links` : placeLabels[place]}
                 </TableHead>
               ))}
+              <TableHead numeric>{t`Compendium`}</TableHead>
+              <TableHead>
+                <VisuallyHidden>{t`Actions`}</VisuallyHidden>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {visible.map((row) => {
-              const { characters, statblocks, loot, encounters, markdownLinks } = row.references;
+              const { characters, statblocks, loot, encounters, markdownLinks, compendium } = row.references;
+              const replacementName = row.replacement?.name;
 
               return (
                 <TableRow key={`${row.entryId ?? ''}|${row.packId ?? ''}`} interactive>
@@ -115,14 +156,22 @@ function RemovedList({ list, title, description, rows: rowsKey, pathOf, detailsO
                     <Text size={TextSize.Small} color={TextColor.Muted}>
                       {detailsOf(row, formatInstant(parseInstant(row.removedAt))).join(' · ')}
                     </Text>
+                    {replacementName && (
+                      <Text size={TextSize.Small} color={TextColor.Muted}>
+                        {t`Replaced by ${replacementName}`}
+                      </Text>
+                    )}
                   </TableCell>
-                  {[characters, statblocks, loot, encounters, markdownLinks].map((count, index) => (
-                    <TableCell key={referencePlaces[index]} numeric>
+                  {[characters, statblocks, loot, encounters, markdownLinks, compendium].map((count, index) => (
+                    <TableCell key={referencePlaces[index] ?? 'compendium'} numeric>
                       <Text as={TextElement.Span} color={count === 0 ? TextColor.Muted : TextColor.Default}>
                         {count.toLocaleString(locale)}
                       </Text>
                     </TableCell>
                   ))}
+                  <TableCell>
+                    <DeleteUnusedCell name={row.name} isUsed={row.isUsed} onDelete={() => deleteRows([row])} />
+                  </TableCell>
                 </TableRow>
               );
             })}
@@ -134,14 +183,15 @@ function RemovedList({ list, title, description, rows: rowsKey, pathOf, detailsO
         total={rows.length}
         onShow={(count) => change({ [list]: count }, { history: UrlHistory.Replace })}
       />
+      <DeleteAllUnusedFooter count={unused.length} label={deleteAllLabel} onDelete={() => deleteRows(unused)} />
     </SettingsSection>
   );
 }
 
-function RemovedLists() {
+function CleanupLists() {
   const { t } = useLingui();
   const { locale } = useLocale();
-  const { removedCompendium } = useLazyLoadQuery<adminCleanupQuery>(
+  const { removedCompendium, rulePluginVersions, orphanedImages } = useLazyLoadQuery<adminCleanupQuery>(
     graphql`
       query adminCleanupQuery($locale: String!) {
         removedCompendium(locale: $locale) {
@@ -155,6 +205,12 @@ function RemovedLists() {
             ...adminCleanupRows
           }
         }
+        rulePluginVersions(locale: $locale) {
+          ...adminCleanupPlugins
+        }
+        orphanedImages {
+          ...adminCleanupImages
+        }
       }
     `,
     { locale },
@@ -167,6 +223,7 @@ function RemovedLists() {
         list="packs"
         title={t`Retired packs`}
         description={t`Objects that use an entry of a retired pack, also where another pack still brings that entry.`}
+        deleteAllLabel={t`Delete all unused packs`}
         rows={removedCompendium.packs}
         pathOf={(row) => adminCleanupPackPath(row.packId!)}
         detailsOf={(row, date) => [...row.packIds, t`Retired ${date}`]}
@@ -180,6 +237,7 @@ function RemovedLists() {
         list="layers"
         title={t`Removed layers`}
         description={t`Entries that one pack no longer brings while another still does. Their references are those of the entry.`}
+        deleteAllLabel={t`Delete all unused layers`}
         rows={removedCompendium.layers}
         pathOf={(row) => adminCleanupLayerPath(row.entryId!, row.packId!)}
         detailsOf={(row, date) => [row.entryId!, ...row.packIds, t`Removed ${date}`]}
@@ -193,6 +251,7 @@ function RemovedLists() {
         list="entries"
         title={t`Removed entries`}
         description={t`Entries that no pack brings any more.`}
+        deleteAllLabel={t`Delete all unused entries`}
         rows={removedCompendium.entries}
         pathOf={(row) => adminCleanupEntryPath(row.entryId!)}
         detailsOf={(row, date) => [row.entryId!, ...row.packIds, t`Removed ${date}`]}
@@ -202,6 +261,8 @@ function RemovedLists() {
           description: t`An entry appears here when a new version of a pack or its retirement removes it everywhere.`,
         }}
       />
+      <AdminCleanupPlugins versions={rulePluginVersions} />
+      <AdminCleanupImages images={orphanedImages} />
     </>
   );
 }
@@ -212,10 +273,10 @@ export function AdminCleanup() {
   return (
     <>
       <Text color={TextColor.Muted}>
-        {t`Removed content that characters, NPC stat blocks, loot, encounters and texts may still use. Each number counts objects: an object counts once per place, however often it names an entry. Other entries and books of the compendium are not checked. Nothing is changed or deleted here.`}
+        {t`Delete what nothing uses any more. Nothing is ever deleted by itself, and every deletion is logged. What is still used stays until you choose a replacement for it: open it to see where. Each number counts objects: an object counts once per place, however often it names an entry, also in the state that taking back a migration would restore.`}
       </Text>
       <PageQueryBoundary>
-        <RemovedLists />
+        <CleanupLists />
       </PageQueryBoundary>
     </>
   );

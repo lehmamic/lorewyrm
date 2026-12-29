@@ -11,14 +11,21 @@ import type { useEntrySearchQuery } from './__generated__/useEntrySearchQuery.gr
 const searchDelay = 200;
 
 const searchQuery = graphql`
-  query useEntrySearchQuery($systemId: String!, $types: [String!], $search: String, $locale: String!, $campaignId: ID) {
+  query useEntrySearchQuery(
+    $systemId: String!
+    $types: [String!]
+    $search: String
+    $locale: String!
+    $campaignId: ID
+    $onlyUnlocked: Boolean!
+  ) {
     compendiumEntries(
       systemId: $systemId
       types: $types
       search: $search
       locale: $locale
       campaignId: $campaignId
-      onlyUnlocked: true
+      onlyUnlocked: $onlyUnlocked
       first: 50
     ) {
       nodes {
@@ -56,9 +63,15 @@ export type SectionedEntrySearch = EntrySearch & { sections: EntrySection<FoundE
 // An empty list of types searches every type, null searches nothing
 export type EntrySearchScope = { campaignId: string; systemId: string; types: readonly string[] | null };
 
+// Without a campaign administrators search every book
+type AnyEntrySearchScope = Omit<EntrySearchScope, 'campaignId'> & { campaignId: string | null };
+
 const noSearch: SectionedEntrySearch = { entries: [], sections: [], isLoading: false, hasFailed: false };
 
-export function useEntrySearch({ campaignId, systemId, types }: EntrySearchScope, text: string): SectionedEntrySearch {
+export function useEntrySearch(
+  { campaignId, systemId, types }: AnyEntrySearchScope,
+  text: string,
+): SectionedEntrySearch {
   const environment = useRelayEnvironment();
   const { locale } = useLocale();
   const [search, setSearch] = useState<EntrySearch>({ entries: [], isLoading: true, hasFailed: false });
@@ -77,6 +90,7 @@ export function useEntrySearch({ campaignId, systemId, types }: EntrySearchScope
         search: text.trim() || null,
         locale,
         campaignId,
+        onlyUnlocked: campaignId !== null,
       })
         .toPromise()
         .then(

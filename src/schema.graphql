@@ -784,7 +784,7 @@ type Campaign implements Node {
   rulePluginNeedsClientUpdate: Boolean! @cost(weight: "10")
   pendingRuleSystemUpgrade: RuleSystemUpgrade @cost(weight: "10")
   sessions: [Session!]! @cost(weight: "10")
-  "The next dates of the rhythm on days without a session. Empty when the group plays by arrangement."
+  "The next dates of the rhythm in periods that hold no session and no open date poll. The period follows the rhythm: the week, two weeks or the month. Empty when the group plays by arrangement."
   freeSessionDates(after: LocalDateTime!, first: Int! = 10): [LocalDateTime!]!
     @cost(weight: "10")
   "The played sessions with the log entries the viewer may read, newest first."

@@ -1,7 +1,7 @@
 import { LocalDateTime } from '@js-joda/core';
 import { useLingui } from '@lingui/react/macro';
-import { CalendarDays, Plus } from 'lucide-react';
-import { type ReactNode, startTransition, useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, CalendarDays, Plus } from 'lucide-react';
+import { type ReactNode, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useNavigate, useParams } from 'react-router';
 
@@ -19,22 +19,27 @@ import {
 } from '@lorewyrm/design-system';
 
 import { ArticleCategory } from '../../articles/article-category';
+import { rhythmDraftOf } from '../../campaigns/rhythm-draft';
 import { NewEntryForm } from '../../new-entry/new-entry-form';
 import { newEntryPath, withoutDate } from '../../new-entry/new-entry-url';
-import { usePlayedFilter } from '../../played/use-played-filter';
 import { parseLocalDateTime, serializeLocalDateTime } from '../../relay/scalars';
 import { AppPath, campaignPath, campaignSessionsPath } from '../../routing/app-path';
+import { calendarEntriesOf } from '../../sessions/calendar-entries';
 import { currentMinute } from '../../sessions/current-minute';
 import { groupSessions } from '../../sessions/group-sessions';
 import { NewSession } from '../../sessions/new-session';
 import { RhythmPanel } from '../../sessions/rhythm-panel';
 import { SessionDetail } from '../../sessions/session-detail';
 import { SessionList } from '../../sessions/session-list';
+import { SessionsCalendar } from '../../sessions/sessions-calendar';
+import { SessionsViewSwitch } from '../../sessions/sessions-view-switch';
+import { SessionsView, useSessionsView } from '../../sessions/use-sessions-view';
 import { useVisitKey } from '../../side-tools/use-visit-key';
 import { ResourceNotFound } from '../not-found/resource-not-found';
+import { Page } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { campaignSessionsPageQuery } from './__generated__/campaignSessionsPageQuery.graphql';
-import { NewSessionActions, SessionGroup } from './campaign-sessions-page.styled';
+import { BackToCalendar, NewSessionActions, SessionGroup } from './campaign-sessions-page.styled';
 
 // Keeps the moment while the form loads, so that it does not ask for ever new dates
 function NewSessionBoundary({ children }: { children: (now: LocalDateTime) => ReactNode }) {
@@ -67,7 +72,8 @@ function CampaignSessions({
   const { t } = useLingui();
   const navigate = useNavigate();
   const visitKey = useVisitKey();
-  const { search } = usePlayedFilter();
+  const switchWasUsed = useRef(false);
+  const { view, month, search, calendarPathOf, chooseView, showMonth } = useSessionsView(campaignId);
   const newSessionPath = (date?: string) => newEntryPath(campaignSessionsPath(campaignId), { date }, search);
   const [fetchKey, setFetchKey] = useState(0);
   const data = useLazyLoadQuery<campaignSessionsPageQuery>(
@@ -88,11 +94,22 @@ function CampaignSessions({
             category
             isPlayed
           }
+          rhythm {
+            kind
+            slots {
+              day
+              time
+              weeks
+            }
+          }
           sessions {
             id
             title
             status
             date
+            proposals {
+              date
+            }
             ...sessionList_session
             ...sessionDetail_session
           }
@@ -152,11 +169,105 @@ function CampaignSessions({
 
   const { upcoming, past } = groupSessions(campaign.sessions, now);
   const active = campaign.sessions.find((session) => session.id === sessionId);
+  const openDays = [...calendarEntriesOf(active ? [active] : []).values()].flat().map(({ date }) => date.toLocalDate());
+  const calendarPath = calendarPathOf(openDays);
+  const sessionsPath =
+    view === SessionsView.Calendar ? calendarPath : campaignSessionsPath(campaign.id, undefined, search);
 
+  const switcher = (
+    <SessionsViewSwitch
+      view={view}
+      wasUsed={switchWasUsed}
+      onChange={(next) => chooseView(next, sessionId || isCreating ? calendarPath : undefined)}
+    />
+  );
+  const actions = canEdit && (
+    <NewSessionActions>
+      <Button asChild variant={ButtonVariant.Primary} iconStart={<Plus aria-hidden />}>
+        <Link to={newSessionPath()}>{t`New session`}</Link>
+      </Button>
+      {freeDates.length > 0 && (
+        <Button asChild>
+          <Link to={newSessionPath(withoutDate)}>{t`Without a date`}</Link>
+        </Button>
+      )}
+    </NewSessionActions>
+  );
+  const rhythmPanel = (
+    <RhythmPanel campaign={campaign} freeDates={freeDates} onCreate={openFormOnFreeDate} onChanged={refresh} />
+  );
   const scenes = campaign.articles
     .filter((article) => article.category === ArticleCategory.Scene)
     .map((article) => ({ id: article.articleId, name: article.name, isPlayed: article.isPlayed === true }));
   const worlds = data.myWorlds.filter((world) => world.id !== campaign.world.worldId);
+  const detail =
+    isCreating && canEdit ? (
+      <NewSessionBoundary>
+        {(after) => (
+          <NewSession
+            campaignId={campaign.id}
+            now={after}
+            scenes={scenes}
+            worlds={worlds}
+            homeWorldName={campaign.world.name}
+            onChanged={refresh}
+          />
+        )}
+      </NewSessionBoundary>
+    ) : active ? (
+      <SessionDetail
+        key={active.id}
+        session={active}
+        freeDates={freeDates}
+        scenes={scenes}
+        worlds={worlds}
+        isWritingLog={isWritingLog}
+        homeWorldName={campaign.world.name}
+        onChanged={refresh}
+        onGone={() => void navigate(sessionsPath)}
+        onRestored={() => void navigate(campaignSessionsPath(campaign.id, active.id, search))}
+      />
+    ) : sessionId ? (
+      <EmptyState
+        icon={<CalendarDays />}
+        title={t`This session no longer exists`}
+        action={<Link to={sessionsPath}>{t`All sessions`}</Link>}
+      />
+    ) : null;
+
+  if (view === SessionsView.Calendar) {
+    return (
+      <Page
+        title={t`Sessions`}
+        description={<Link to={campaignPath(campaign.id)}>{campaign.name}</Link>}
+        status={detail ? undefined : switcher}
+        actions={actions}
+      >
+        {detail ? (
+          <>
+            <BackToCalendar to={sessionsPath}>
+              <ArrowLeft aria-hidden />
+              {t`Back to the calendar`}
+            </BackToCalendar>
+            {detail}
+          </>
+        ) : (
+          <SessionsCalendar
+            campaignId={campaign.id}
+            sessions={campaign.sessions}
+            month={month}
+            search={search}
+            rhythm={rhythmDraftOf(campaign.rhythm)}
+            canEdit={canEdit}
+            onMonthChange={showMonth}
+            onCreate={openFormOnFreeDate}
+          >
+            {rhythmPanel}
+          </SessionsCalendar>
+        )}
+      </Page>
+    );
+  }
 
   return (
     <WorkspaceLayout>
@@ -168,20 +279,10 @@ function CampaignSessions({
           <WorkspaceSubtitle>
             <Link to={campaignPath(campaign.id)}>{campaign.name}</Link>
           </WorkspaceSubtitle>
+          {switcher}
         </WorkspaceHeader>
-        {canEdit && (
-          <NewSessionActions>
-            <Button asChild variant={ButtonVariant.Primary} iconStart={<Plus aria-hidden />}>
-              <Link to={newSessionPath()}>{t`New session`}</Link>
-            </Button>
-            {freeDates.length > 0 && (
-              <Button asChild>
-                <Link to={newSessionPath(withoutDate)}>{t`Without a date`}</Link>
-              </Button>
-            )}
-          </NewSessionActions>
-        )}
-        <RhythmPanel campaign={campaign} freeDates={freeDates} onCreate={openFormOnFreeDate} onChanged={refresh} />
+        {actions}
+        {rhythmPanel}
         {upcoming.length > 0 && (
           <SessionGroup aria-labelledby="upcoming-heading">
             <Heading level={2} size={HeadingSize.Small} id="upcoming-heading">
@@ -200,39 +301,7 @@ function CampaignSessions({
         )}
       </WorkspaceSidebar>
       <WorkspaceContent>
-        {isCreating && canEdit ? (
-          <NewSessionBoundary>
-            {(after) => (
-              <NewSession
-                campaignId={campaign.id}
-                now={after}
-                scenes={scenes}
-                worlds={worlds}
-                homeWorldName={campaign.world.name}
-                onChanged={refresh}
-              />
-            )}
-          </NewSessionBoundary>
-        ) : active ? (
-          <SessionDetail
-            key={active.id}
-            session={active}
-            freeDates={freeDates}
-            scenes={scenes}
-            worlds={worlds}
-            isWritingLog={isWritingLog}
-            homeWorldName={campaign.world.name}
-            onChanged={refresh}
-            onGone={() => void navigate(campaignSessionsPath(campaign.id, undefined, search))}
-            onRestored={() => void navigate(campaignSessionsPath(campaign.id, active.id, search))}
-          />
-        ) : sessionId ? (
-          <EmptyState
-            icon={<CalendarDays />}
-            title={t`This session no longer exists`}
-            action={<Link to={campaignSessionsPath(campaign.id, undefined, search)}>{t`All sessions`}</Link>}
-          />
-        ) : (
+        {detail ?? (
           <EmptyState
             icon={<CalendarDays />}
             title={campaign.sessions.length > 0 ? t`Pick a session` : t`No sessions yet`}

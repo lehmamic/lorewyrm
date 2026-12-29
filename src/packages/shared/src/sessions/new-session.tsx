@@ -12,7 +12,6 @@ import { NewEntryActions } from '../new-entry/new-entry-actions';
 import { useOpenCreatedEntry } from '../new-entry/new-entry-form';
 import { NewEntryFacts, NewEntryFields, NewEntryRoot } from '../new-entry/new-entry-form.styled';
 import { newEntrySchema, withoutDate } from '../new-entry/new-entry-url';
-import { usePlayedFilter } from '../played/use-played-filter';
 import { parseLocalDateTime, serializeLocalDateTime } from '../relay/scalars';
 import { useFreshQuery } from '../relay/use-fresh-query';
 import { campaignSessionsPath } from '../routing/app-path';
@@ -26,6 +25,7 @@ import { DetailActions, DetailColumns, DetailPreparation } from './session-detai
 import { type PrepTask, PrepTasksFields, withPendingTask } from './session-prep-tasks';
 import { type PlannedScenes, type SceneOption, SessionScenesFields } from './session-scenes';
 import { useCreateSessionMutation } from './use-create-session-mutation';
+import { useSessionsSearch } from './use-sessions-view';
 
 type NewSessionProps = {
   campaignId: string;
@@ -61,7 +61,7 @@ export function NewSession({ campaignId, now, scenes, worlds, homeWorldName, onC
   const navigate = useNavigate();
   const showError = useErrorToast();
   const openCreated = useOpenCreatedEntry();
-  const { search } = usePlayedFilter();
+  const search = useSessionsSearch();
   const { execute, isProcessing } = useCreateSessionMutation();
   const [start] = useUrlState(newEntrySchema);
   const { campaign } = useFreshQuery<newSessionQuery>(

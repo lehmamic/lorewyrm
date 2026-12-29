@@ -31,7 +31,7 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 |---|---|
 | Core | `Avatar`, `AvatarGroup`, `Badge`, `Button`, `CountBadge`, `Heading`, `IconButton`, `IconTile`, `Kbd`, `Logo`, `Separator`, `Skeleton`, `Spinner`, `StatusDot`, `Text`, `VisuallyHidden` |
 | Forms | `Checkbox`, `ChoiceCard`, `ChoiceCheckCard`, `ColorSwatchPicker`, `Combobox`, `Field`, `ImageCropper`, `ImagePicker`, `Input`, `Label`, `MarkdownEditor`, `MarkdownField`, `NumberInput`, `RadioGroup`, `SearchInput`, `SegmentedControl`, `Select`, `Switch`, `TagInput`, `Textarea`, `LevelStepper`, `ToggleChip`, `ToggleTile`, `ToggleChipGroup` |
-| Date and time | `Calendar`, `DatePicker`, `DateTimePicker`, `TimePicker` |
+| Date and time | `Calendar`, `DatePicker`, `DateTimePicker`, `MonthCalendar`, `MonthCalendarEntry`, `TimePicker` |
 | Overlays | `AlertDialog`, `Command`, `CommandDialog`, `Dialog`, `DropdownMenu`, `HoverCard`, `InfoPopover`, `Popover`, `Sheet`, `Tooltip` |
 | Layout | `AppShell`, `ContentArea`, `ContextBar`, `DocumentLayout`, `Expandable`, `FilteredGroups`, `SettingRow`, `SettingsLayout`, `SettingsSection`, `ToolPanel`, `ToolRail`, `WorkspaceLayout` |
 | Navigation | `Accordion`, `Breadcrumb`, `NavList`, `Stepper`, `Tabs`, `Tree` |
@@ -42,6 +42,7 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 
 What the names do not say:
 
+- `Calendar` picks a date. `MonthCalendar` is a month sheet whose days hold content (`renderDay`) and offer one action (`dayAction`).
 - `FlowGraph` has its own entry point `@lorewyrm/design-system/flow-graph`, so that its libraries load on demand.
 - `Sheet` with `modal={false}` and `keepsFocus` on its content opens next to the work, takes no focus and stays open.
 - `Stat` takes a button or link in its label, value and hint. Each stays above the hit area of the `action`, which covers

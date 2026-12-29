@@ -13,7 +13,7 @@ internal static partial class CampaignSessionExtensions
         [Parent] CampaignModel campaign, [Service] IMediator mediator, CancellationToken cancellationToken) =>
         [.. (await mediator.Send(new ListCampaignSessionsQuery(campaign.Id), cancellationToken)).Select(SessionModel.From)];
 
-    [GraphQLDescription("The next dates of the rhythm on days without a session. Empty when the group plays by arrangement.")]
+    [GraphQLDescription("The next dates of the rhythm in periods that hold no session and no open date poll. The period follows the rhythm: the week, two weeks or the month. Empty when the group plays by arrangement.")]
     public static async Task<IReadOnlyList<LocalDateTime>> GetFreeSessionDatesAsync(
         [Parent] CampaignModel campaign,
         LocalDateTime after,

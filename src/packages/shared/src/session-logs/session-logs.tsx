@@ -7,12 +7,12 @@ import { Link, useNavigate } from 'react-router';
 import { Button, ControlSize, Heading, HeadingSize, Spinner, Text, TextColor } from '@lorewyrm/design-system';
 
 import { NewEntryForm } from '../new-entry/new-entry-form';
-import { usePlayedFilter } from '../played/use-played-filter';
 import { QueryBoundary } from '../relay/query-boundary';
 import { parseInstant } from '../relay/scalars';
 import { campaignSessionsPath, campaignStoryPath, logParameter, newSessionLogPath } from '../routing/app-path';
 import { optionalParameter, useUrlState } from '../routing/url-state';
 import { SessionStatus } from '../sessions/session-status';
+import { useSessionsSearch } from '../sessions/use-sessions-view';
 import type { sessionLogsQuery } from './__generated__/sessionLogsQuery.graphql';
 import { NewSessionLog } from './new-session-log';
 import { SessionLogEntry } from './session-log-entry';
@@ -80,7 +80,7 @@ function LoadedLogs({ campaignId, sessionId, sessionStatus, isWriting }: Session
 export function SessionLogs(props: SessionLogsProps) {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const { search } = usePlayedFilter();
+  const search = useSessionsSearch();
   const { isWriting, campaignId, sessionId } = props;
 
   return (

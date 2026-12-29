@@ -1268,6 +1268,10 @@ msgstr "Back to the administration"
 msgid "Back to the books"
 msgstr "Back to the books"
 
+#: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+msgid "Back to the calendar"
+msgstr "Back to the calendar"
+
 #: src/packages/shared/src/pages/articles/campaign-articles.tsx
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
@@ -1477,6 +1481,10 @@ msgstr "Calculated values are missing until the character is complete."
 #: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Calculating the values"
 msgstr "Calculating the values"
+
+#: src/packages/shared/src/sessions/sessions-view-switch.tsx
+msgid "Calendar"
+msgstr "Calendar"
 
 #: src/packages/shared/src/session-run/where-from.tsx
 msgid "Came from here"
@@ -3823,6 +3831,10 @@ msgstr "Links"
 msgid "Links in texts"
 msgstr "Links in texts"
 
+#: src/packages/shared/src/sessions/sessions-view-switch.tsx
+msgid "List"
+msgstr "List"
+
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-run/live-notes.tsx
 #: src/packages/shared/src/session-run/session-runner.tsx
@@ -4367,6 +4379,10 @@ msgstr "New session"
 msgid "New session logs"
 msgstr "New session logs"
 
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
+msgid "New session on {date}"
+msgstr "New session on {date}"
+
 #: src/packages/shared/src/app-commands/commands/statblock-commands.tsx
 #: src/packages/shared/src/statblocks/new-statblock.tsx
 #: src/packages/shared/src/statblocks/statblock-list.tsx
@@ -4412,6 +4428,7 @@ msgid "Next free dates"
 msgstr "Next free dates"
 
 #: src/packages/shared/src/sessions/session-date-picker.tsx
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
 msgid "Next month"
 msgstr "Next month"
 
@@ -5813,6 +5830,7 @@ msgid "Preview"
 msgstr "Preview"
 
 #: src/packages/shared/src/sessions/session-date-picker.tsx
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
 msgid "Previous month"
 msgstr "Previous month"
 
@@ -6978,6 +6996,10 @@ msgstr "Sessions"
 #: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
 msgid "Sessions and date polls from your campaign rhythm will show up here."
 msgstr "Sessions and date polls from your campaign rhythm will show up here."
+
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
+msgid "Sessions in {monthName}"
+msgstr "Sessions in {monthName}"
 
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Set"
@@ -8266,6 +8288,10 @@ msgstr "Title"
 msgid "To swap, remove one first."
 msgstr "To swap, remove one first."
 
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
+msgid "Today"
+msgstr "Today"
+
 #. placeholder {0}: campaignName(campaign.name)
 #: src/packages/shared/src/characters/use-character-actions.tsx
 msgid "Took {name} out of {0}"
@@ -8533,6 +8559,10 @@ msgstr "Versions of rule systems"
 msgid "Vertical position"
 msgstr "Vertical position"
 
+#: src/packages/shared/src/sessions/sessions-view-switch.tsx
+msgid "View"
+msgstr "View"
+
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "View the change"
 msgstr "View the change"
@@ -8748,6 +8778,7 @@ msgid "Withdrew the request for {name}"
 msgstr "Withdrew the request for {name}"
 
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+#: src/packages/shared/src/sessions/sessions-calendar.tsx
 msgid "Without a date"
 msgstr "Without a date"
 

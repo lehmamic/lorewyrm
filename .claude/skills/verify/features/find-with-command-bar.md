@@ -4,7 +4,7 @@ From any page except a print view a person finds an entry or runs an action with
 
 ## Sub-features
 
-- `bar-find-article` opens an article by its name.
+- `bar-find-article` opens an article by its name, also by its name in the other language.
 - `bar-find-compendium` shows an entry beside the page.
 - `bar-run-action` runs an action, also one that asks for a text.
 - `bar-recent` offers the next session and what was used last.
@@ -33,6 +33,22 @@ see in dialog "Command bar" option /^The wax cellar/
 press Enter
 gone dialog "Command bar"
 see h2 "The wax cellar"
+```
+
+- **Find it by its German name.** It is shown under the name in the language of the person.
+
+```steps gm
+mcp list_campaigns
+keep campaign "The Dimming Lamps" id
+mcp create_article {"campaignId":"<campaign>","name":"The lamp store","category":"Building"}
+keep store id
+mcp update_article {"articleId":"<store>","name":"Das Lampenlager","category":"Building","language":"de"}
+press "ControlOrMeta+p"
+see dialog "Command bar"
+type "Lampenlager"
+see in dialog "Command bar" option /^The lamp store/
+press Enter
+see h2 "The lamp store"
 ```
 
 - **Find an entry of the compendium.** The page stays.

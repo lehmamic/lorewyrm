@@ -15,6 +15,7 @@ A game master describes an NPC and gives it a stat block. Once it is published, 
 - `npc-list` searches the list, filters it by `Belongs to` and groups it, kept in the address.
 - `npc-publish` shows it to the players.
 - `npc-secrets-hidden` keeps secret and stat block from them.
+- `npc-languages` keeps the texts and secrets per language, shows a player none of the secrets and searches both names.
 
 ## How to get to it (user POV)
 
@@ -171,6 +172,54 @@ lacks "Sells the stolen wicks."
 graphql { myCampaigns { npcs { name role } } }
 answer "Captain Brine"
 lacks "Tallow"
+```
+
+- **In two languages.** The texts and the secrets follow `Language`, the stat block does not.
+
+```steps gm
+goto /
+click link /^The Dimming Lamps/
+click in navigation "Campaign modes" link "Plan"
+click in navigation "Planning" link "NPCs"
+click in list "NPCs" link /^Captain Brine/
+see h2 "Captain Brine"
+click button ="Edit"
+click radio "Deutsch, missing"
+value textbox "Secret" ""
+fill in form "Edit article" textbox /^Name/ "Kapitän Salzlauge"
+fill textbox "Appearance" "Ein Mantel, der nach Teer riecht."
+fill textbox "Secret" "Verkauft die gestohlenen Dochte."
+click button ="Save"
+see h2 "Captain Brine"
+see in region "Behind the screen" text "Sells the stolen wicks."
+fill searchbox "Search NPCs" "Salzlauge"
+see in list "NPCs" link /^Captain Brine/
+gone in list "NPCs" link /^Tallow/
+click button "Clear the search"
+mcp get_article {"articleId":"<npc>","language":"de"}
+answer "Verkauft die gestohlenen Dochte."
+```
+
+- **A player sees neither secret,** in no language.
+
+```steps player
+graphql mutation { updateMyPreferences(input: { locale: "de" }) { errors { ... on Error { message } } } }
+reload
+see h2 "Kapitän Salzlauge"
+see text "Ein Mantel, der nach Teer riecht."
+gone text "Verkauft die gestohlenen Dochte."
+gone text "Sells the stolen wicks."
+shot npc-player-german
+mcp get_article {"articleId":"<npc>","language":"de"}
+answer "Ein Mantel"
+lacks "Verkauft die gestohlenen Dochte."
+lacks "Sells the stolen wicks."
+mcp list_articles {"campaignId":"<campaign>"}
+lacks "Verkauft"
+graphql mutation { updateMyPreferences(input: { locale: "en" }) { errors { ... on Error { message } } } }
+reload
+see h2 "Captain Brine"
+gone text "Sells the stolen wicks."
 ```
 
 ## Choices and the character sheet

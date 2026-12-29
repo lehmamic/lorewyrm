@@ -124,7 +124,7 @@ settle
 reload
 see in region "Crafting" text "0 of 5 days"
 graphql { character(id: "<wren>") { play } }
-answer /"crowns":9[,}]/
+answer /crowns\W+9\b/
 answer "cinder-watch:supply:tar-rope"
 ```
 
@@ -175,7 +175,7 @@ reload
 value spinbutton "Quantity of Iron wedge, 2 of 2" "9"
 gone button "Add a day to Iron wedge"
 graphql { character(id: "<wren>") { play } }
-answer /"bits":28[,}]/
+answer /bits\W+28\b/
 ```
 
 - **Cancelling** asks nothing. A second rope that has no day yet gives its cost back, the first one does not.
@@ -189,7 +189,7 @@ see text "You can craft this."
 click button "Start crafting"
 see button "Add a day to Tar rope, 2 of 2"
 click button "Cancel crafting Tar rope, 2 of 2"
-see text "The cost was returned."
+see first text "The cost was returned."
 gone button "Add a day to Tar rope, 2 of 2"
 focused button "Add a day to Tar rope"
 click last button "Undo"
@@ -197,21 +197,21 @@ see button "Add a day to Tar rope, 2 of 2"
 click button "Cancel crafting Tar rope, 2 of 2"
 gone button "Add a day to Tar rope, 2 of 2"
 click button "Cancel crafting Tar rope"
-see text "The material is used up."
+see first text "The material is used up."
 see in region "Crafting" text "You are not crafting anything."
 focused button "Craft an item"
 click last button "Undo"
 see in region "Crafting" text "2 of 5 days"
 settle
 graphql { character(id: "<wren>") { play } }
-answer /"crowns":9[,}]/
-answer /"done":2[,}]/
+answer /crowns\W+9\b/
+answer /done\W+2\b/
 ```
 
 - **A group of its own** in the filter and the search, both in the address.
 
 ```steps player
-click radio "Crafting"
+click in radiogroup "Filter items" radio "Crafting"
 url "items=crafting"
 gone table "Equipment"
 fill searchbox "Search items" "rope"
@@ -220,16 +220,17 @@ see button "Add a day to Tar rope"
 fill searchbox "Search items" "bell"
 text region "Crafting" "No item matches the search."
 reload
-checked radio "Crafting"
+checked in radiogroup "Filter items" radio "Crafting"
 value searchbox "Search items" "bell"
 fill searchbox "Search items" ""
-click radio "All"
+click in radiogroup "Filter items" radio "All"
 see table "Equipment"
 ```
 
 - **Every width**, without sideways scrolling, with targets for a finger, and by the rules of accessibility.
 
 ```steps player
+see button "Add a day to Tar rope"
 scroll region "Crafting"
 shot works-desktop
 axe main
@@ -300,8 +301,8 @@ settle
 reload
 see in region "Crafting" text "2 of 8 days"
 graphql { character(id: "<wren>") { play viewerIsGameMaster } }
-answer /"crowns":7[,}]/
-answer /"days":8[,}]/
+answer /crowns\W+7\b/
+answer /days\W+8\b/
 answer /"viewerIsGameMaster":\s*true/
 ```
 

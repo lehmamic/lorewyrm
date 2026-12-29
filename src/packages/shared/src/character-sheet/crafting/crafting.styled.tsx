@@ -24,6 +24,14 @@ export const CraftingBody = styled.div`
 `;
 
 export const CraftingDialogContent = styled(DialogContent)`
+  /* Keeps the footer rounded and the body scrolling around the form. */
+  & > form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-radius: inherit;
+  }
+
   @media (pointer: coarse) {
     & :is(button, input) {
       min-height: calc(var(--space-12) - var(--space-1));
@@ -36,9 +44,11 @@ export const CraftingDialogContent = styled(DialogContent)`
 `;
 
 export const WorkList = styled.ul`
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   min-width: 0;
+  max-width: 50rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -112,6 +122,12 @@ export const WorkHelpers = styled.div`
     & > :last-child {
       max-width: calc(var(--space-12) * 3);
     }
+  }
+
+  /* Keeps the tools beside "Add a day" on a narrow sheet. */
+  @container (max-width: 460px) {
+    order: 1;
+    flex-basis: 100%;
   }
 `;
 

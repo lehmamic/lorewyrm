@@ -101,7 +101,7 @@ msgstr "{count, plural, one {# Karte ist zu viel für einen Druck} other {# Kart
 
 #: src/packages/shared/src/character-sheet/crafting/use-crafting-texts.ts
 msgid "{count, plural, one {# day left} other {# days left}}"
-msgstr "{count, plural, one {noch # Tag} other {noch # Tage}}"
+msgstr "{count, plural, one {Noch # Tag} other {Noch # Tage}}"
 
 #: src/packages/shared/src/character-sheet/crafting/use-crafting-texts.ts
 msgid "{count, plural, one {# day} other {# days}}"

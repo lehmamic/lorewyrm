@@ -36,7 +36,7 @@ export type AppSteeringHit = {
   parameters: AppCommandValues;
 };
 
-export type AppSteeringSearch = { hits: AppSteeringHit[]; hasFailed: boolean };
+export type AppSteeringSearch = { hits: AppSteeringHit[]; total: number; hasFailed: boolean };
 
 export type AppSteering = {
   view: () => AppSteeringView;
@@ -53,18 +53,23 @@ export type AppSteeringOptions = {
 
 type ScoredHit = { hit: AppSteeringHit; score: number };
 
-async function findHits({ id, search }: AppCommand, text: string): Promise<ScoredHit[]> {
+type FoundHits = { scored: ScoredHit[]; notLoaded: number };
+
+async function findHits({ id, search }: AppCommand, text: string): Promise<FoundHits> {
   if (!search || (search.kind === AppCommandSearchKind.Query && text.length < minQueryLength)) {
-    return [];
+    return { scored: [], notLoaded: 0 };
   }
 
   const isMatchedBySource = search.kind === AppCommandSearchKind.Query;
-  const hits = isMatchedBySource ? await search.find(text) : await search.load();
+  const loaded = isMatchedBySource ? await search.find(text) : await search.load();
+  const { hits, total } = Array.isArray(loaded) ? { hits: loaded, total: loaded.length } : loaded;
 
-  return hits.flatMap(({ key, title, description, keywords, parameters }) => {
+  const scored = hits.flatMap(({ key, title, description, keywords, parameters }) => {
     const match = matchCandidate(text, { key, title, description, keywords, group: id, isMatchedBySource });
     return match ? [{ hit: { commandId: id, title, description, parameters }, score: match.score }] : [];
   });
+
+  return { scored, notLoaded: total - hits.length };
 }
 
 export function createAppSteering({ appCommands, view, allows }: AppSteeringOptions): AppSteering {
@@ -94,13 +99,15 @@ export function createAppSteering({ appCommands, view, allows }: AppSteeringOpti
       const query = text.trim();
       const commands = commandId === undefined ? offered() : [commandOf(commandId)];
       const results = await Promise.allSettled(commands.map((command) => findHits(command, query)));
-      const hits = results
-        .flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
+      const found = results.flatMap((result) => (result.status === 'fulfilled' ? result.value : []));
+      const scored = found.flatMap((one) => one.scored);
+      const total = found.reduce((sum, { notLoaded }) => sum + notLoaded, scored.length);
+      const hits = scored
         .sort((left, right) => right.score - left.score)
         .slice(0, maxSteeringHits)
         .map(({ hit }) => hit);
 
-      return { hits, hasFailed: results.some(({ status }) => status === 'rejected') };
+      return { hits, total, hasFailed: results.some(({ status }) => status === 'rejected') };
     },
     run: async (id, parameters) => {
       const command = commandOf(id);

@@ -1,17 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { BookMarked, PenLine } from 'lucide-react';
-import { type Ref, useMemo, useState } from 'react';
+import { type Ref, useMemo, useRef, useState } from 'react';
 
-import {
-  Command,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  Text,
-  TextColor,
-  TextSize,
-} from '@lorewyrm/design-system';
+import { Command, CommandGroup, CommandInput, CommandItem } from '@lorewyrm/design-system';
 import { entrySectionKey } from '@lorewyrm/plugin-api';
 
 import { EntryRarityName } from '../compendium/entry-rarity';
@@ -20,6 +11,8 @@ import { useLoadedEntryNames } from '../compendium/use-loaded-entry-names';
 import { useSectionLabel } from '../compendium/use-section-label';
 import { useLinkIndex } from '../links/link-index-context';
 import type { LinkTarget } from '../links/link-target';
+import { EntrySearchList } from '../statblocks/entry-search-list';
+import { PickerStatus } from '../statblocks/picker-status';
 import { type EntrySearchScope, useEntrySearch } from '../statblocks/use-entry-search';
 import { findDice } from './dice-expression';
 import { type LootItem, maxTextLength } from './loot-item';
@@ -30,6 +23,9 @@ import { useDiceDescription } from './use-dice-description';
 
 const noTargets: readonly LinkTarget[] = [];
 const noTypes: readonly string[] = [];
+
+// Two names that no row has: changing between them takes away what cmdk highlights by itself.
+const nothingHighlighted = ['none', 'none-again'] as const;
 
 function useLootMatch({ campaignId, types }: EntrySearchScope, text: string) {
   const index = useLinkIndex();
@@ -56,17 +52,29 @@ export function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
   const describeDice = useDiceDescription();
   const [text, setText] = useState('');
   const [isAsked, setAsked] = useState(false);
-  const [highlighted, setHighlighted] = useState('');
-  const { entries, sections, isLoading, hasFailed } = useEntrySearch(scope, text);
+  const [highlighted, setHighlighted] = useState<string>(nothingHighlighted[0]);
+  const [wasFocused, setWasFocused] = useState(false);
+  const isBrowsing = useRef(false);
+  const { entries, sections, total, next, isLoading, hasFailed } = useEntrySearch(scope, text);
   const sectionLabel = useSectionLabel(entryTypesOfRows(entries));
   const compendium = t`Compendium`;
   const entered = text.trim();
+  const isOpen = wasFocused || entered !== '';
   const { match, labels, areNamesMissing } = useLootMatch(scope, entered);
   const isChoosing = isAsked && match.targets.length > 1;
   const enter = (next: string) => {
     setText(next);
     setAsked(false);
+    isBrowsing.current = false;
   };
+  const browse = () => {
+    isBrowsing.current = true;
+  };
+  // Why: without a text Enter must not add the first of all items by accident.
+  const highlight = (value: string) =>
+    setHighlighted((current) =>
+      entered !== '' || isBrowsing.current ? value : nothingHighlighted[current === nothingHighlighted[0] ? 1 : 0],
+    );
   const ask = () => {
     setAsked(true);
     // Why: cmdk highlights nothing when the rows of the search and the first row go away together.
@@ -89,7 +97,7 @@ export function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
   );
   const status = () => {
     if (entered === '') {
-      return null;
+      return isOpen && hasFailed ? t`The compendium could not be searched.` : null;
     }
     if (isChoosing) {
       return t`Several items have this name. Choose the one you mean.`;
@@ -111,7 +119,15 @@ export function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
 
   return (
     <>
-      <Command shouldFilter={false} label={label} value={highlighted} onValueChange={setHighlighted}>
+      <Command
+        shouldFilter={false}
+        label={label}
+        value={highlighted}
+        onValueChange={highlight}
+        onFocus={() => setWasFocused(true)}
+        onPointerMoveCapture={browse}
+        onKeyDown={({ key }) => key !== 'Enter' && browse()}
+      >
         <CommandInput
           ref={inputRef}
           value={text}
@@ -120,22 +136,24 @@ export function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
           placeholder={t`Search an item or write something like 2d6 gold`}
           aria-label={label}
         />
-        <CommandList label={label}>
+        <EntrySearchList label={label} next={isOpen && !isChoosing ? next : null}>
           {entered !== '' && isChoosing && (
             <CommandGroup heading={t`Which item is «${entered}»?`}>
               <LootCandidateRows match={match} labels={labels} onPick={addEntry} />
               {freeText}
             </CommandGroup>
           )}
-          {entered !== '' && !isChoosing && (
+          {isOpen && !isChoosing && (
             <>
-              <CommandGroup>
-                {match.targets.length > 0 ? (
-                  <LootMatchRow entered={entered} match={match} labels={labels} onPick={addEntry} onAsk={ask} />
-                ) : (
-                  freeText
-                )}
-              </CommandGroup>
+              {entered !== '' && (
+                <CommandGroup>
+                  {match.targets.length > 0 ? (
+                    <LootMatchRow entered={entered} match={match} labels={labels} onPick={addEntry} onAsk={ask} />
+                  ) : (
+                    freeText
+                  )}
+                </CommandGroup>
+              )}
               {sections.map((section) => {
                 const label = sectionLabel(section);
                 return (
@@ -159,11 +177,9 @@ export function LootSearch({ scope, onAdd, inputRef }: LootSearchProps) {
               })}
             </>
           )}
-        </CommandList>
+        </EntrySearchList>
       </Command>
-      <Text size={TextSize.Small} color={TextColor.Secondary} role="status">
-        {status()}
-      </Text>
+      <PickerStatus total={isOpen && !isChoosing ? total : 0}>{status()}</PickerStatus>
     </>
   );
 }

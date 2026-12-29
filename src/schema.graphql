@@ -170,7 +170,10 @@ type Query {
   invitation(token: String!): Invitation @cost(weight: "10")
   knownPeople: [KnownPerson!]! @cost(weight: "10")
   "The newest migration runs of characters and stat blocks. Only for administrators."
-  migrationRuns: [MigrationRun!]! @cost(weight: "10")
+  migrationRuns(
+    "At most 500. Ask for one more than you show to know whether there are more."
+    first: Int! = 200
+  ): [MigrationRun!]! @cost(weight: "10")
   "One migration run. Only for administrators."
   migrationRun(id: ID!): MigrationRunDetail @cost(weight: "10")
   "The notifications of the viewer, as many of the newest as asked for, and how many there are in all."
@@ -198,8 +201,11 @@ type Query {
   ruleSystems: [RuleSystem!]! @cost(weight: "10")
   "The sessions of every campaign the viewer belongs to."
   mySessions: [Session!]! @cost(weight: "10")
-  "The newest log entries others shared in the last 30 days, at most five, across the campaigns of the viewer."
-  newSessionLogs: [NewSessionLog!]! @cost(weight: "10")
+  "The newest log entries others shared in the last 30 days, five unless first says otherwise, across the campaigns of the viewer."
+  newSessionLogs(
+    "At most 50. Ask for one more than you show to know whether there are more."
+    first: Int! = 5
+  ): [NewSessionLog!]! @cost(weight: "10")
   statblock(id: ID!): Statblock @cost(weight: "10")
   "The values a new stat block starts with: those of a compendium entry, of another stat block, or the defaults of the rule system."
   statblockTemplate(

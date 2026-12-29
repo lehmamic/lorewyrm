@@ -19,8 +19,6 @@ public sealed class ListNewSessionLogsQueryHandler(
     IClock clock)
     : IQueryHandler<ListNewSessionLogsQuery, IReadOnlyList<NewSessionLogResponse>>
 {
-    private const int Limit = 5;
-
     private static readonly Duration Window = Duration.FromDays(30);
 
     public async ValueTask<IReadOnlyList<NewSessionLogResponse>> Handle(
@@ -54,7 +52,7 @@ public sealed class ListNewSessionLogsQueryHandler(
             .OrderByDescending(found => found.SharedSince)
             .ThenByDescending(found => found.Log.CreatedAt)
             .ThenBy(found => found.Log.Id.Value)
-            .Take(Limit)
+            .Take(Math.Clamp(query.Limit, 1, ListNewSessionLogsQuery.MaxLimit))
             .ToList();
 
         var people = await responses.LoadPeopleAsync([.. newest.Select(found => found.Log)], cancellationToken);

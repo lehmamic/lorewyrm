@@ -233,6 +233,10 @@ msgstr "{inviter} lädt dich ein, an dieser Welt mitzuschreiben."
 msgid "{kept, plural, one {# was kept, because it is used.} other {# were kept, because they are used.}}"
 msgstr "{kept, plural, one {# bleibt, weil es verwendet wird.} other {# bleiben, weil sie verwendet werden.}}"
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "{label} · {shown} of {total}"
+msgstr "{label} · {shown} von {total}"
+
 #: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
 msgid "{label} ({count})"
 msgstr "{label} ({count})"
@@ -540,6 +544,10 @@ msgstr "{shownAmount} {label} von {origin}"
 msgid "{shownBookName} replaces {replacedBookName} ({entryCount})"
 msgstr "{shownBookName} ersetzt {replacedBookName} ({entryCount})"
 
+#: src/packages/shared/src/command-bar/command-bar.tsx
+msgid "{shownCount} of {totalCount} results shown"
+msgstr "{shownCount} von {totalCount} Treffern angezeigt"
+
 #: src/packages/shared/src/pages/admin/admin-cleanup-images.tsx
 msgid "{size} of storage"
 msgstr "{size} Speicherplatz"
@@ -600,6 +608,10 @@ msgstr "{total, plural, one {{played} von # Szene gespielt} other {{played} von 
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-list.tsx
 msgid "{total, plural, one {# entry} other {# entries}}"
 msgstr "{total, plural, one {# Eintrag} other {# Einträge}}"
+
+#: src/packages/shared/src/statblocks/picker-status.tsx
+msgid "{total, plural, one {# match} other {# matches}}"
+msgstr "{total, plural, one {# Treffer} other {# Treffer}}"
 
 #: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "{used} of {max}"
@@ -4286,6 +4298,10 @@ msgstr "Mehr Termine"
 msgid "More encounters of this session"
 msgstr "Weitere Begegnungen dieser Session"
 
+#: src/packages/shared/src/statblocks/entry-search-list.tsx
+msgid "More entries could not be loaded. Try again"
+msgstr "Weitere Einträge konnten nicht geladen werden. Nochmals versuchen"
+
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "More equipment"
@@ -5389,6 +5405,14 @@ msgstr "Nur die Spielleitung sieht die Statblöcke"
 #: src/packages/shared/src/npcs/npc-group-dialog.tsx
 msgid "Only the game masters see this character until you give it to a player."
 msgstr "Nur die Spielleitung sieht diesen Charakter, bis du ihn jemandem gibst."
+
+#: src/packages/shared/src/pages/dashboard/dashboard-page.tsx
+msgid "Only the newest {visibleLogs} are shown. The others are in their sessions."
+msgstr "Nur die neuesten {visibleLogs} werden angezeigt. Die übrigen stehen bei ihren Sessions."
+
+#: src/packages/shared/src/pages/admin/admin-migrations.tsx
+msgid "Only the newest {visibleRuns} runs are shown."
+msgstr "Nur die neuesten {visibleRuns} Läufe werden angezeigt."
 
 #: src/packages/shared/src/session-run/scene-npc-block.tsx
 msgid "Only this session"

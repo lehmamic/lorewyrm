@@ -100,7 +100,7 @@ describe('CommandBar', () => {
     await user.keyboard('>');
     await option('Go to dashboard');
     const optionsOf = (group: string) =>
-      within(screen.getByRole('group', { name: group }))
+      within(screen.getByRole('group', { name: new RegExp(`^${group} `) }))
         .getAllByRole('option')
         .map((entry) => entry.textContent);
 
@@ -456,6 +456,24 @@ describe('CommandBar', () => {
 
     expect((await screen.findAllByText('Nothing found. Try another name.'))[0]).toBeInTheDocument();
     expect(screen.queryByRole('option')).not.toBeInTheDocument();
+  });
+
+  it('says how many entries were found when it shows only some', async () => {
+    const bandits = Array.from({ length: 100 }, (_, index) =>
+      compendiumEntryFixture({ id: `monster:bandit-${index}`, name: `Bandit ${index}` }),
+    );
+    const fetchGraphQL = createFixtureApi({
+      ...content,
+      onQuery: (name) =>
+        name === 'findCompendiumEntriesQuery' ? { compendiumEntries: { totalCount: 137, nodes: bandits } } : {},
+    });
+    const { user } = await openBar({ fetchGraphQL });
+
+    await user.keyboard('#bandit');
+
+    expect(await screen.findByRole('group', { name: 'Compendium · 5 of 137' })).toBeInTheDocument();
+    expect(screen.getAllByRole('option')).toHaveLength(5);
+    expect(screen.getByText('5 of 137 results shown')).toBeInTheDocument();
   });
 
   it('finds compendium entries without a campaign', async () => {

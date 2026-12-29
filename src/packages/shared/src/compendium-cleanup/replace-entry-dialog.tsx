@@ -9,7 +9,6 @@ import {
   CommandGroup,
   CommandInput,
   CommandItem,
-  CommandList,
   Dialog,
   DialogBody,
   DialogContent,
@@ -18,9 +17,6 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  Text,
-  TextColor,
-  TextSize,
 } from '@lorewyrm/design-system';
 import { entrySectionKey } from '@lorewyrm/plugin-api';
 
@@ -28,6 +24,8 @@ import { entryTypesOfRows } from '../compendium/listed-rows';
 import { useSectionLabel } from '../compendium/use-section-label';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useLocale } from '../i18n/locale-provider';
+import { EntrySearchList } from '../statblocks/entry-search-list';
+import { PickerStatus } from '../statblocks/picker-status';
 import { PickerFrame } from '../statblocks/statblock-picker.styled';
 import { useEntrySearch } from '../statblocks/use-entry-search';
 import { useReplaceRemovedEntryMutation } from './use-replace-removed-entry-mutation';
@@ -53,10 +51,11 @@ function ReplaceEntryForm({ entryId, name, onReplaced }: Omit<ReplaceEntryDialog
     const [systemId = '', type = ''] = entryId.split(':');
     return { campaignId: null, systemId, types: [type] };
   }, [entryId]);
-  const { entries, sections, isLoading, hasFailed } = useEntrySearch(scope, text);
+  const { entries, sections, total, next, isLoading, hasFailed } = useEntrySearch(scope, text);
   const sectionLabel = useSectionLabel(entryTypesOfRows(entries));
   const label = t`Search the replacement`;
   const selectedName = selected?.name;
+  const others = entries.some(({ id }) => id === entryId) ? total - 1 : total;
   const isEmpty = !isLoading && entries.every(({ id }) => id === entryId);
 
   const submit = async (event: FormEvent) => {
@@ -87,7 +86,7 @@ function ReplaceEntryForm({ entryId, name, onReplaced }: Omit<ReplaceEntryDialog
         <PickerFrame>
           <Command shouldFilter={false} label={label}>
             <CommandInput value={text} onValueChange={setText} placeholder={label} aria-label={label} />
-            <CommandList label={label}>
+            <EntrySearchList label={label} next={next}>
               {sections.map((section) => (
                 <CommandGroup key={entrySectionKey(section)} heading={sectionLabel(section) ?? undefined}>
                   {section.items
@@ -105,9 +104,9 @@ function ReplaceEntryForm({ entryId, name, onReplaced }: Omit<ReplaceEntryDialog
                     ))}
                 </CommandGroup>
               ))}
-            </CommandList>
+            </EntrySearchList>
           </Command>
-          <Text size={TextSize.Small} color={TextColor.Secondary} role="status">
+          <PickerStatus total={others}>
             {hasFailed
               ? t`The compendium could not be searched.`
               : selected
@@ -117,7 +116,7 @@ function ReplaceEntryForm({ entryId, name, onReplaced }: Omit<ReplaceEntryDialog
                   : isMissing
                     ? t`Select an entry first.`
                     : t`Nothing selected yet.`}
-          </Text>
+          </PickerStatus>
         </PickerFrame>
       </DialogBody>
       <DialogFooter>

@@ -63,6 +63,16 @@ describe('AdminMigrations', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('says when there are more runs than it shows', async () => {
+    renderMigrations(
+      '/admin/migrations',
+      Array.from({ length: 201 }, (_, index) => migrationRunFixture({ id: `run-${index}` })),
+    );
+
+    expect(await screen.findByText('Only the newest 200 runs are shown.')).toBeInTheDocument();
+    expect(screen.getAllByRole('row')).toHaveLength(201);
+  });
+
   it('says when there was no run yet', async () => {
     renderMigrations('/admin/migrations', []);
 

@@ -75,6 +75,12 @@ describe('the lint rules of this repository', () => {
       'export const a = { contextIsolation: false };',
       'contextIsolation on',
     ],
+    [
+      'a page of a list that hides the rest',
+      component,
+      'graphql`query appRootQuery { compendiumEntries(first: 50) { nodes { id } } }`;',
+      'totalCount to say that there is more',
+    ],
     ['JSDoc', component, '/** Adds. */\nexport const a = 1;', 'No JSDoc'],
     ['a long comment', component, '// First line\n// second line\nexport const a = 1;', 'one short line'],
   ])('reject %s', async (_, file, code, message) => {
@@ -86,6 +92,14 @@ describe('the lint rules of this repository', () => {
       expect(await messagesFor(file, 'export const a = navigator.serviceWorker;\n')).toEqual([]);
     }
   });
+
+  it.each(['totalCount nodes { id }', 'pageInfo { hasNextPage } edges { node { id } }'])(
+    'allow a page of a list that reads %s',
+    async (fields) => {
+      const code = `graphql\`query appRootQuery { compendiumEntries(first: 50) { ${fields} } }\`;\n`;
+      expect(await messagesFor(component, code)).not.toContainEqual(expect.stringContaining('no-silent-limit'));
+    },
+  );
 
   it('allow a mutation in its hook, a styled component in its file and one short comment', async () => {
     expect(

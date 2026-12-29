@@ -1,4 +1,4 @@
-import { type LocalDate, type LocalDateTime, LocalTime } from '@js-joda/core';
+import type { LocalDate, LocalDateTime } from '@js-joda/core';
 import { useLingui } from '@lingui/react/macro';
 import { CalendarCheck, CalendarDays, CheckCheck, Vote } from 'lucide-react';
 import { type ReactNode, useMemo } from 'react';
@@ -6,7 +6,7 @@ import { Link } from 'react-router';
 
 import { formatMonthYear, Heading, HeadingSize, MonthCalendar, MonthCalendarEntry } from '@lorewyrm/design-system';
 
-import { type RhythmDraft, weekdays } from '../campaigns/rhythm-draft';
+import type { RhythmDraft } from '../campaigns/rhythm-draft';
 import { useDateFormat } from '../i18n/format-date';
 import { useLocale } from '../i18n/locale-provider';
 import { campaignSessionsPath } from '../routing/app-path';
@@ -17,6 +17,7 @@ import { SessionList } from './session-list';
 import { SessionStatus, sessionStatusTone } from './session-status';
 import { BelowCalendar, PhoneMonthList } from './sessions-calendar.styled';
 import { useSessionLabels } from './use-session-labels';
+import { usualDateOn } from './usual-date';
 
 const statusIcons = {
   [SessionStatus.Draft]: CalendarDays,
@@ -24,13 +25,6 @@ const statusIcons = {
   [SessionStatus.Scheduled]: CalendarCheck,
   [SessionStatus.Played]: CheckCheck,
 };
-
-function usualDateOn(rhythm: RhythmDraft, day: LocalDate): LocalDateTime {
-  const weekday = weekdays[day.dayOfWeek().value() - 1];
-  const slot = rhythm.slots.find((candidate) => candidate.day === weekday) ?? rhythm.slots[0];
-
-  return day.atTime(slot?.time ?? LocalTime.of(19, 0));
-}
 
 type CalendarSessions = Parameters<typeof calendarEntriesOf>[0];
 
@@ -115,8 +109,9 @@ export function SessionsCalendar<T extends CalendarSessions[number] & sessionLis
                   const date = formatDate(day);
                   return t`New session on ${date}`;
                 },
-                isAvailable: (day) => usualDateOn(rhythm, day).isAfter(currentMinute()) && !entries.has(day.toString()),
-                onSelect: (day) => onCreate(usualDateOn(rhythm, day)),
+                isAvailable: (day) =>
+                  usualDateOn(rhythm, day, currentMinute()).isAfter(currentMinute()) && !entries.has(day.toString()),
+                onSelect: (day) => onCreate(usualDateOn(rhythm, day, currentMinute())),
               }
             : undefined
         }

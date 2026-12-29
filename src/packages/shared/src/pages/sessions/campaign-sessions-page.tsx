@@ -260,7 +260,7 @@ function CampaignSessions({
             rhythm={rhythmDraftOf(campaign.rhythm)}
             canEdit={canEdit}
             onMonthChange={showMonth}
-            onCreate={(date) => void navigate(newSessionPath(serializeLocalDateTime(date)))}
+            onCreate={openFormOnFreeDate}
           >
             {rhythmPanel}
           </SessionsCalendar>

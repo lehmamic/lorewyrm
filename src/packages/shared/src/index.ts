@@ -33,9 +33,9 @@ export { UnsavedInputProvider, useUnsavedInput } from './app-steering/unsaved-in
 export { showUndoToast, undoToastDuration, type UndoToastOptions } from './feedback/show-undo-toast';
 export { useUndoToast } from './feedback/use-undo-toast';
 export { createDateFormat, type DateFormat, useDateFormat } from './i18n/format-date';
-export type { LoadMessages } from './i18n/load-messages';
 export { detectLocale, Locale, locales, localeStorageKey } from './i18n/locale';
 export { LocaleProvider, useLocale } from './i18n/locale-provider';
+export type { MessageCatalogs } from './i18n/message-catalogs';
 export type { GeneratedPicture, ImageGenerator, ImageGeneratorProps } from './images/image-generator-context';
 export { defaultImageUrl, type ImageUrl, ImageUrlProvider, useImageUrl } from './images/image-url-context';
 export { toBase64 } from './images/prepare-image';

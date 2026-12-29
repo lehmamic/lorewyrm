@@ -48,7 +48,7 @@ export function NpcView({ campaignId, article, npc, articles, toolbar, facts, on
 
   return (
     <LinkScope scope={LinkScopeKind.Campaign} self={{ kind: LinkKind.Article, id: article.id }}>
-      <DocumentLayout isReading>
+      <DocumentLayout>
         <DocumentMain>
           <ArticleReading article={article} campaignId={campaignId} showNpcDetails={false} />
           {hasSheet && (

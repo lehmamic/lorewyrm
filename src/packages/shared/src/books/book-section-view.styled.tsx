@@ -1,15 +1,13 @@
 import { styled } from 'next-yak';
 
-import { mainArea } from '@lorewyrm/design-system';
-
 export const SectionLayout = styled.div`
-  display: grid;
-  grid-template-columns: minmax(0, var(--measure-prose));
-  gap: var(--space-8);
+  --measure-prose: 100%;
 
-  @container ${mainArea.large} {
-    grid-template-columns: minmax(0, var(--measure-prose)) minmax(0, var(--layout-document-aside-width));
-  }
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-columns: var(--layout-document-aside-width);
+  grid-auto-flow: column;
+  gap: var(--space-8);
 `;
 
 export const SectionText = styled.div`

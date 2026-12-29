@@ -9,7 +9,10 @@ function permissionOf(value: string | undefined): NotificationPermission {
     : NotificationPermission.Default;
 }
 
-export function createWebPlatform(target: Window = window): Platform {
+export function createWebPlatform(
+  target: Window = window,
+  reload: () => void = () => target.location.reload(),
+): Platform {
   const notificationApi = (target as Window & { Notification?: typeof Notification }).Notification;
 
   return {
@@ -51,6 +54,6 @@ export function createWebPlatform(target: Window = window): Platform {
       copy: (path) => target.navigator.clipboard.writeText(new URL(path, target.location.origin).href),
     },
     studioDownloadUrl: studioDownloadUrlFor(target.navigator),
-    clientUpdate: { reload: () => target.location.reload() },
+    clientUpdate: { reload },
   };
 }

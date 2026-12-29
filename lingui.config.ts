@@ -20,6 +20,11 @@ export default defineConfig({
       path: '<rootDir>/src/studio/src/renderer/src/locales/{locale}',
       include: ['<rootDir>/src/studio/src/renderer/src'],
     },
+    {
+      path: '<rootDir>/src/web/src/locales/{locale}',
+      include: ['<rootDir>/src/web/src'],
+      exclude: ['**/*.test.tsx', '**/*.test.ts'],
+    },
   ],
   format: formatter({ lineNumbers: false }),
 });

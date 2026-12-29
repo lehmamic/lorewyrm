@@ -52,5 +52,6 @@ export function createWebPlatform(target: Window = window): Platform {
     },
     studioDownloadUrl: studioDownloadUrlFor(target.navigator),
     clientUpdate: { reload: () => target.location.reload() },
+    asksBeforeClosing: true,
   };
 }

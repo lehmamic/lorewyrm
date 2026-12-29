@@ -28,7 +28,14 @@ internal static partial class EncounterMapper
         EncounterLinkResponse? session,
         IReadOnlyList<EncounterLinkResponse> scenes);
 
-    public static EncounterCharacterResponse ToEncounterResponse(this Character character, bool takesPart) =>
+    public static IEnumerable<EncounterCharacterResponse> ToEncounterResponses(
+        this IEnumerable<Character> party, Func<Character, bool> takesPart) =>
+        party
+            .OrderBy(character => character.Name, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(character => character.Id.Value)
+            .Select(character => character.ToEncounterResponse(takesPart(character)));
+
+    private static EncounterCharacterResponse ToEncounterResponse(this Character character, bool takesPart) =>
         new(character.Id.Value, character.Name, CharacterState.LevelOf(character.State), character.Status, takesPart);
 
     [MapperIgnoreSource(nameof(Combatant.Name))]

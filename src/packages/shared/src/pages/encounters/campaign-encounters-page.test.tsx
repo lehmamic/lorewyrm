@@ -60,7 +60,7 @@ function openEncounters(
         if (name === 'usePluginSourceQuery' && failures.left-- > 0) {
           throw new Error('offline');
         }
-        return {};
+        return { newEncounterParty: party() };
       },
     }),
   });
@@ -125,23 +125,40 @@ describe('CampaignEncountersPage', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Difficulty Moderate, 250 XP');
   });
 
-  it('creates an encounter with one click and renames it', async () => {
-    const { user, calls, router } = openEncounters([], { path: list });
+  it('creates an encounter with its opponents and characters from the form', async () => {
+    const { user, calls, router, container } = openEncounters([], { path: list });
 
     expect(await screen.findByText('No encounters yet')).toBeInTheDocument();
-    const create = screen.getByRole('button', { name: 'New encounter' });
-    fireEvent.click(create);
-    fireEvent.click(create);
-    expect(await screen.findByRole('heading', { level: 2, name: 'Encounter 1' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe(page);
-    expect(inputsOf(calls, 'createEncounter')).toEqual([
-      { campaignId: 'campaign-1', title: 'Encounter 1', sceneId: null, sessionId: null },
-    ]);
+    await user.click(screen.getByRole('link', { name: 'New encounter' }));
+    const form = await screen.findByRole('form', { name: 'New encounter' });
+    const title = within(form).getByRole('textbox', { name: /^Title/ });
+    expect(title).toHaveValue('Encounter 1');
+    await user.clear(title);
+    await user.type(title, 'Toad pond');
+    await addCombatant(user, /Cave Toad/);
+    await user.click(within(form).getByRole('button', { name: 'Bram · Level 4' }));
+    expect(calls).toEqual([]);
+    await expectNoAxeViolations(container);
 
-    await user.click(screen.getByRole('button', { name: 'Rename Encounter 1' }));
-    await user.clear(screen.getByRole('textbox', { name: 'Title' }));
-    await user.type(screen.getByRole('textbox', { name: 'Title' }), 'Toad pond{Enter}');
-    expect(await screen.findByRole('link', { name: /Toad pond/ })).toBeInTheDocument();
+    const create = within(form).getByRole('button', { name: 'Create' });
+    fireEvent.click(create);
+    fireEvent.click(create);
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Toad pond' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(page);
+    expect(calls).toMatchObject([
+      {
+        name: 'createEncounter',
+        input: {
+          campaignId: 'campaign-1',
+          title: 'Toad pond',
+          sceneIds: [],
+          sessionId: null,
+          combatants: [{ id: null, side: 'ENEMY', quantity: 1 }],
+          participantIds: ['character-1'],
+        },
+      },
+    ]);
   });
 
   it('builds an encounter from a monster, an own stat block and an NPC', async () => {

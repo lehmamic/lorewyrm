@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { VenetianMask } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link, useNavigate } from 'react-router';
 
@@ -15,15 +15,16 @@ import {
   WorkspaceSubtitle,
 } from '@lorewyrm/design-system';
 
+import { ArticleCategory } from '../../articles/article-category';
 import { ArticleScopeKind } from '../../articles/article-scope';
-import { NewArticleDialog } from '../../articles/new-article-dialog';
+import { NewArticle } from '../../articles/new-article';
 import { useArticleItems } from '../../articles/use-article-items';
 import { useCampaignArticlePath } from '../../articles/use-campaign-article-path';
 import { useRefreshLinks } from '../../links/link-index-context';
-import { NewNpcDialog } from '../../npcs/new-npc-dialog';
+import { newEntryPath } from '../../new-entry/new-entry-url';
 import { NpcList } from '../../npcs/npc-list';
 import { npcListSchema } from '../../npcs/npc-list-schema';
-import { campaignNpcsPath, campaignPath } from '../../routing/app-path';
+import { campaignArticlesPath, campaignNpcsPath, campaignPath } from '../../routing/app-path';
 import { urlSearchOf, useUrlState } from '../../routing/url-state';
 import { ArticleDetail } from '../articles/article-detail';
 import { PageQueryBoundary } from '../page-query-boundary';
@@ -32,6 +33,7 @@ import type { npcsWorkspace_campaign$key } from './__generated__/npcsWorkspace_c
 export type NpcsWorkspaceProps = {
   campaign: npcsWorkspace_campaign$key;
   activeId: string | null;
+  isCreating: boolean;
   fetchKey: number;
   onChanged: () => void;
 };
@@ -39,15 +41,14 @@ export type NpcsWorkspaceProps = {
 export function NpcsWorkspace({
   campaign: campaignKey,
   activeId,
+  isCreating,
   fetchKey,
   onChanged: onNpcsChanged,
 }: NpcsWorkspaceProps) {
   const { t } = useLingui();
   const navigate = useNavigate();
   const refreshLinks = useRefreshLinks();
-  const [isCreating, setIsCreating] = useState(false);
   const [listState] = useUrlState(npcListSchema);
-  const [childOf, setChildOf] = useState<string | null>(null);
   const campaign = useFragment(
     graphql`
       fragment npcsWorkspace_campaign on Campaign {
@@ -81,6 +82,8 @@ export function NpcsWorkspace({
     onNpcsChanged();
     refreshLinks();
   }, [onNpcsChanged, refreshLinks]);
+  const listSearch = urlSearchOf(npcListSchema, listState);
+  const listPath = campaignNpcsPath(campaign.id, undefined, listSearch);
   const canEdit = campaign.viewerCanEdit;
   const hasNpcs = campaign.npcs.length > 0;
 
@@ -95,10 +98,25 @@ export function NpcsWorkspace({
             <Link to={campaignPath(campaign.id)}>{campaign.name}</Link>
           </WorkspaceSubtitle>
         </WorkspaceHeader>
-        <NpcList campaignId={campaign.id} npcs={campaign.npcs} canEdit={canEdit} onNew={() => setIsCreating(true)} />
+        <NpcList
+          campaignId={campaign.id}
+          npcs={campaign.npcs}
+          canEdit={canEdit}
+          onNew={() => void navigate(newEntryPath(campaignNpcsPath(campaign.id), {}, listSearch))}
+        />
       </WorkspaceSidebar>
       <WorkspaceContent>
-        {activeId ? (
+        {isCreating && canEdit ? (
+          <NewArticle
+            scope={scope}
+            defaultCategory={ArticleCategory.Person}
+            articles={articles}
+            candidates={candidates}
+            createdPath={(article) => pathOf(article) ?? listPath}
+            onChanged={onChanged}
+            onCancel={(parent) => void navigate((parent && pathOf(parent)) ?? listPath)}
+          />
+        ) : activeId ? (
           <PageQueryBoundary>
             <ArticleDetail
               articleId={activeId}
@@ -107,9 +125,9 @@ export function NpcsWorkspace({
               articles={articles}
               candidates={candidates}
               pathOf={pathOf}
-              listPath={campaignNpcsPath(campaign.id, undefined, urlSearchOf(npcListSchema, listState))}
+              listPath={listPath}
               onChanged={onChanged}
-              onCreateChild={setChildOf}
+              onCreateChild={(parentId) => void navigate(newEntryPath(campaignArticlesPath(campaign.id), { parentId }))}
             />
           </PageQueryBoundary>
         ) : (
@@ -126,30 +144,6 @@ export function NpcsWorkspace({
           />
         )}
       </WorkspaceContent>
-      {isCreating && (
-        <NewNpcDialog
-          scope={scope}
-          onOpenChange={setIsCreating}
-          onCreated={(id) => {
-            setIsCreating(false);
-            onChanged();
-            void navigate(campaignNpcsPath(campaign.id, id));
-          }}
-        />
-      )}
-      {childOf && (
-        <NewArticleDialog
-          scope={scope}
-          parents={articles}
-          parentId={childOf}
-          onOpenChange={(open) => !open && setChildOf(null)}
-          onCreated={(article) => {
-            setChildOf(null);
-            onChanged();
-            void navigate(pathOf(article) ?? campaignNpcsPath(campaign.id));
-          }}
-        />
-      )}
     </WorkspaceLayout>
   );
 }

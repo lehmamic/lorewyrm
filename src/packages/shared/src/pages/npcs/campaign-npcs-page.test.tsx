@@ -298,18 +298,26 @@ describe('the NPC list', () => {
     expect(screen.getByRole('searchbox', { name: 'Search NPCs' })).toHaveValue('');
   });
 
-  it('creates an NPC right there and opens it', async () => {
-    const { user, calls, router } = setUp('/npcs', []);
+  it('creates an NPC from the form and opens it', async () => {
+    const { user, calls, router, container } = setUp('/npcs', []);
     expect(await screen.findByText('Start with a first NPC')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'New NPC' }));
-    const dialog = await screen.findByRole('dialog', { name: 'New NPC' });
-    await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'Mother Fog');
-    await user.click(within(dialog).getByRole('button', { name: 'Create NPC' }));
+    const form = await screen.findByRole('form', { name: 'New NPC' });
+    await user.type(within(form).getByRole('textbox', { name: /^Name/ }), 'Mother Fog');
+    await user.type(within(form).getByRole('textbox', { name: 'Role' }), 'Fortune teller');
+    expect(calls).toEqual([]);
+    await expectNoAxeViolations(container);
+    await user.click(within(form).getByRole('button', { name: 'Create' }));
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Mother Fog' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(`${campaign}/npcs/new-npc`);
-    expect(calls[0]!.variables).toMatchObject({ campaignId: 'campaign-1', name: 'Mother Fog', category: 'PERSON' });
+    expect(calls[0]!.variables).toMatchObject({
+      campaignId: 'campaign-1',
+      name: 'Mother Fog',
+      category: 'PERSON',
+      role: 'Fortune teller',
+    });
     await waitFor(async () => expect(await npcItems()).toHaveLength(1));
   });
 

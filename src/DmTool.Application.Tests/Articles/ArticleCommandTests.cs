@@ -103,6 +103,43 @@ public sealed class ArticleCommandTests
     }
 
     [Fact]
+    public async Task ANewArticleIsStoredWithEverythingItsFormHolds()
+    {
+        var world = _context.Has(WorldFactory.Own(_context.SignedIn));
+        var campaign = _context.Has(CampaignFactory.Start(world, _context.SignedIn));
+        var town = _context.Articles.Seed(ArticleFactory.InWorld(world));
+
+        var villain = await Create(new CreateArticleCommand(
+            null, campaign.Id, "Captain Vex", ArticleCategory.Person, null, null,
+            Content: "A smuggler.",
+            Details: new ArticleDetailsData(
+                [new ArticleReferenceData(ArticleReferenceFields.Location, town.Id)],
+                Npc: new NpcDetailsData("Scarred", null, null, null, null, null),
+                Aliases: ["The Gull"],
+                Role: "Captain")));
+
+        Assert.Equal(("A smuggler.", "Captain", "Scarred"), (villain.Content, villain.Role, villain.Npc!.Appearance));
+        Assert.Equal(["The Gull"], villain.Aliases);
+        Assert.Equal("Port Lantern", Assert.Single(villain.References).Target.Name);
+    }
+
+    [Fact]
+    public async Task ANewArticleWithAnUnusableDetailIsNotStored()
+    {
+        var world = _context.Has(WorldFactory.Own(_context.SignedIn));
+        var campaign = _context.Has(CampaignFactory.Start(world, _context.SignedIn));
+        var secret = _context.Articles.Seed(ArticleFactory.InCampaign(campaign, "Hidden Port", ArticleCategory.Settlement));
+
+        await Assert.ThrowsAsync<DomainException>(async () =>
+            await Create(new CreateArticleCommand(
+                world.Id, null, "Mira", ArticleCategory.Person, null, null,
+                Details: new ArticleDetailsData([new ArticleReferenceData(ArticleReferenceFields.Location, secret.Id)]))));
+
+        Assert.Empty(await new ListWorldArticlesQueryHandler(_context.Articles, _context.Scopes, _context.Policy)
+            .Handle(new ListWorldArticlesQuery(world.Id), Token));
+    }
+
+    [Fact]
     public async Task AWorldArticleCannotReferenceACampaignArticle()
     {
         var world = _context.Has(WorldFactory.Own(_context.SignedIn));
@@ -391,12 +428,12 @@ public sealed class ArticleCommandTests
         new(article.Id, article.Name, article.Category, article.Status, article.Summary, null, parentId, references ?? []);
 
     private async Task<ArticleResponse> Create(CreateArticleCommand command) =>
-        await new CreateArticleCommandHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Clock)
+        await new CreateArticleCommandHandler(_context.Articles, _context.Scopes, _context.ArticleDetails, _context.Policy, _context.Clock)
             .Handle(command, Token);
 
     private async Task<ArticleResponse> Update(UpdateArticleCommand command) =>
         await new UpdateArticleCommandHandler(
-                _context.Articles, _context.Scopes, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
+                _context.Articles, _context.Scopes, _context.ArticleDetails, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
             .Handle(command, Token);
 
     private async Task Delete(ArticleId id) =>

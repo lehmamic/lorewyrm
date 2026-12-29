@@ -31,11 +31,20 @@ internal static partial class ArticleMutations
         [ID("Article")] ArticleId? parentId,
         string? summary,
         string? sourceKey,
+        string? content,
+        IReadOnlyList<ArticleReferenceData>? references,
+        IReadOnlyList<SceneTransitionData>? transitions,
+        [GraphQLDescription("The NPC details of a person of a campaign.")]
+        NpcDetailsData? npc,
+        IReadOnlyList<string>? aliases,
+        [GraphQLDescription("What a person is or does, as free text.")]
+        string? role,
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         ArticleModel.From(
             await mediator.Send(
-                new CreateArticleCommand(worldId, campaignId, name, category, parentId, summary, sourceKey),
+                new CreateArticleCommand(worldId, campaignId, name, category, parentId, summary, sourceKey, content,
+                    ArticleDetailsData.OfNew(references, transitions, npc, aliases, role)),
                 cancellationToken));
 
     [Error<ValidationError>]

@@ -20,5 +20,6 @@ export function createMemoryPlatform(): Platform {
     links: { copy: unavailable },
     studioDownloadUrl: null,
     clientUpdate: { reload: () => window.location.reload() },
+    asksBeforeClosing: false,
   };
 }

@@ -38,7 +38,7 @@ const diary = {
 function open(
   session: Parameters<typeof sessionFixture>[0],
   campaignOverrides: Parameters<typeof campaignFixture>[0] = {},
-  search = '',
+  path = '',
 ) {
   const campaign = campaignFixture({ sessions: [sessionFixture(session)], ...campaignOverrides });
   const api = createSessionMutations(campaign);
@@ -54,7 +54,7 @@ function open(
     return () => release();
   };
   const app = renderApp({
-    path: `/campaigns/campaign-1/sessions/session-1${search}`,
+    path: `/campaigns/campaign-1/sessions/session-1${path}`,
     fetchGraphQL: createFixtureApi({
       campaigns: [campaign],
       onQuery: (name) => {
@@ -119,7 +119,7 @@ describe('SessionLogs', () => {
       }),
     });
 
-    await user.click(within(await findLogs()).getByRole('button', { name: 'Write log' }));
+    await user.click(within(await findLogs()).getByRole('link', { name: 'Write log' }));
     const form = await screen.findByRole('form', { name: 'New game master log' });
     await waitFor(() => expect(form).toHaveFocus());
     expect(within(form).getByRole('textbox', { name: 'Text' })).toHaveTextContent(/The gate.*The vault/);
@@ -129,10 +129,10 @@ describe('SessionLogs', () => {
     );
     expect(within(form).getByText('Players read this once the session is marked as played.')).toBeInTheDocument();
     expect(calls).toEqual([]);
-    expect(router.state.location.search).toBe('');
+    expect(router.state.location.pathname).toBe('/campaigns/campaign-1/sessions/session-1/logs/new');
     await expectNoAxeViolations(container);
 
-    await user.click(within(form).getByRole('button', { name: 'Save' }));
+    await user.click(within(form).getByRole('button', { name: 'Create' }));
 
     const entry = await screen.findByRole('article', { name: 'Game master log' });
     expect(within(entry).getByText('Visible after the session')).toBeInTheDocument();
@@ -140,16 +140,21 @@ describe('SessionLogs', () => {
     expect(calls).toMatchObject([
       { name: 'addSessionLog', input: { sessionId: 'session-1', kind: 'GAME_MASTER', characterId: null } },
     ]);
-    await waitFor(() => expect(router.state.location.search).toBe(''));
+    await waitFor(() =>
+      expect(router.state.location).toMatchObject({
+        pathname: '/campaigns/campaign-1/sessions/session-1',
+        search: '?log=new-log-1',
+      }),
+    );
     await waitFor(() => expect(screen.queryByRole('form', { name: 'New game master log' })).not.toBeInTheDocument());
     await expectNoAxeViolations(container);
   });
 
   it('keeps the text and shows the message when saving fails', async () => {
-    const { user, failures } = open({ run: sessionRunFixture({ notes: 'The baron lies' }) }, {}, '?writeLog=1');
+    const { user, failures } = open({ run: sessionRunFixture({ notes: 'The baron lies' }) }, {}, '/logs/new');
     failures.set('addSessionLog', 'The log is too long.');
 
-    await user.click(await screen.findByRole('button', { name: 'Save' }));
+    await user.click(await screen.findByRole('button', { name: 'Create' }));
 
     expect(await screen.findByText('The log is too long.')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Secret part' })).toHaveTextContent('The baron lies');
@@ -181,16 +186,16 @@ describe('SessionLogs', () => {
       },
     );
 
-    await user.click(within(await findLogs()).getByRole('button', { name: 'Write log' }));
+    await user.click(within(await findLogs()).getByRole('link', { name: 'Write log' }));
     const form = await screen.findByRole('form', { name: 'New entry' });
     expect(within(form).queryByRole('textbox', { name: 'Secret part' })).not.toBeInTheDocument();
-    expect(within(form).getByRole('button', { name: 'Save' })).toBeDisabled();
+    expect(within(form).getByRole('button', { name: 'Create' })).toBeDisabled();
     await user.click(within(form).getByRole('textbox', { name: 'Text' }));
     await user.paste('Dear diary');
     await user.click(await within(form).findByRole('combobox', { name: 'Character' }));
     await user.click(await screen.findByRole('option', { name: 'Mira' }));
     await expectNoAxeViolations(container);
-    await user.click(within(form).getByRole('button', { name: 'Save' }));
+    await user.click(within(form).getByRole('button', { name: 'Create' }));
 
     const entry = await screen.findByRole('article', { name: 'Diary of Mira' });
     expect(within(entry).getByText('Only you')).toBeInTheDocument();
@@ -255,13 +260,13 @@ describe('SessionLogs', () => {
     const { user, failQuery, container } = open({ run: sessionRunFixture({ notes: 'The baron lies' }) });
     const recover = failQuery('newSessionLogQuery');
 
-    await user.click(within(await findLogs()).getByRole('button', { name: 'Write log' }));
+    await user.click(within(await findLogs()).getByRole('link', { name: 'Write log' }));
     expect(await screen.findByText('The draft could not be loaded')).toBeInTheDocument();
     await expectNoAxeViolations(container);
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByText('The draft could not be loaded')).not.toBeInTheDocument());
 
-    await user.click(await screen.findByRole('button', { name: 'Write log' }));
+    await user.click(await screen.findByRole('link', { name: 'Write log' }));
     expect(await screen.findByText('The draft could not be loaded')).toBeInTheDocument();
     recover();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
@@ -274,19 +279,19 @@ describe('SessionLogs', () => {
     const { user, calls, router, holdMutations } = open(
       { run: sessionRunFixture({ notes: 'The baron lies' }) },
       {},
-      '?writeLog=1',
+      '/logs/new',
     );
     const release = holdMutations();
 
-    await user.click(await screen.findByRole('button', { name: 'Save' }));
-    await act(() => router.navigate('/campaigns/campaign-1?writeLog=1&filter=kept'));
+    await user.click(await screen.findByRole('button', { name: 'Create' }));
+    await act(() => router.navigate('/campaigns/campaign-1?filter=kept'));
     await act(async () => {
       release();
       await new Promise((resolve) => setTimeout(resolve, 50));
     });
 
     expect(calls.map(({ name }) => name)).toEqual(['addSessionLog']);
-    expect(router.state.location.search).toBe('?writeLog=1&filter=kept');
+    expect(router.state.location).toMatchObject({ pathname: '/campaigns/campaign-1', search: '?filter=kept' });
   });
 
   it('changes the kind of an own entry', async () => {

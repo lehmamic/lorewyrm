@@ -31,16 +31,15 @@ click link /^The Dimming Lamps/
 see h1 "The Dimming Lamps"
 click in navigation "Campaign modes" link "Sessions"
 see h1 "Sessions"
-click button "New session"
-see button "Status: Scheduled"
-click button /^Rename Session \d+$/
-fill textbox "Title" "Log night"
-press "Enter"
+click link "New session"
+fill in form "New session" textbox /^Title/ "Log night"
+click in form "New session" button "Create"
 see h2 "Log night"
-click in region "Session log" button "Write log"
+see button "Status: Scheduled"
+click in region "Session log" link "Write log"
 fill in form "New game master log" textbox "Text" "The lamps went out."
 fill in form "New game master log" textbox "Secret part" "The keeper did it."
-click in form "New game master log" button "Save"
+click in form "New game master log" button "Create"
 text article "Game master log" "Visible after the session"
 see in article "Game master log" text "Only game masters"
 ```
@@ -98,9 +97,9 @@ gone in article "Game master log" text "Only game masters"
 ```steps player
 reload
 text region "Secret part" "The keeper did it."
-click in region "Session log" button "Write log"
+click in region "Session log" link "Write log"
 fill in form "New entry" textbox "Text" "My torch is wet."
-click in form "New entry" button "Save"
+click in form "New entry" button "Create"
 text article "Diary" "Only you"
 ```
 

@@ -24,8 +24,20 @@ public sealed class CreateEncounterCommandHandler(
         await references.EnsureScenesAsync(campaign, sceneIds, cancellationToken);
         await references.EnsureSessionAsync(campaign, command.SessionId, cancellationToken);
 
-        var encounter = Encounter.Create(
-            campaign.Id, command.Title, sceneIds, command.SessionId, clock.GetCurrentInstant());
+        var now = clock.GetCurrentInstant();
+        var encounter = Encounter.Create(campaign.Id, command.Title, sceneIds, command.SessionId, now);
+
+        if (command.Combatants is { } combatants)
+        {
+            encounter.ChangeCombatants(await references.ResolveNewAsync(campaign, combatants, cancellationToken), now);
+        }
+
+        if (command.ParticipantIds is { } participantIds)
+        {
+            await references.EnsureParticipantsAsync(encounter, campaign, participantIds, cancellationToken);
+            encounter.ChangeParticipants(participantIds, now);
+        }
+
         await encounters.AddAsync(encounter, cancellationToken);
 
         return await responses.CreateAsync(encounter, campaign, cancellationToken);

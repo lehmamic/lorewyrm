@@ -2,14 +2,16 @@ import { useLingui } from '@lingui/react/macro';
 import { NotebookPen, ScrollText } from 'lucide-react';
 import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { Button, ControlSize, Heading, HeadingSize, Spinner, Text, TextColor } from '@lorewyrm/design-system';
 
+import { NewEntryForm } from '../new-entry/new-entry-form';
+import { usePlayedFilter } from '../played/use-played-filter';
 import { QueryBoundary } from '../relay/query-boundary';
 import { parseInstant } from '../relay/scalars';
-import { campaignStoryPath, logParameter, newLogParameter } from '../routing/app-path';
-import { optionalParameter, useUrlAction, useUrlState } from '../routing/url-state';
+import { campaignSessionsPath, campaignStoryPath, logParameter, newSessionLogPath } from '../routing/app-path';
+import { optionalParameter, useUrlState } from '../routing/url-state';
 import { SessionStatus } from '../sessions/session-status';
 import type { sessionLogsQuery } from './__generated__/sessionLogsQuery.graphql';
 import { NewSessionLog } from './new-session-log';
@@ -23,9 +25,10 @@ type SessionLogsProps = {
   sessionId: string;
   sessionStatus: string;
   isGameMaster: boolean;
+  isWriting: boolean;
 };
 
-function LoadedLogs({ campaignId, sessionId, sessionStatus, isWriting }: SessionLogsProps & { isWriting: boolean }) {
+function LoadedLogs({ campaignId, sessionId, sessionStatus, isWriting }: SessionLogsProps) {
   const { t } = useLingui();
   const [{ logId }] = useUrlState(linkedLogSchema);
   const { node } = useLazyLoadQuery<sessionLogsQuery>(
@@ -76,7 +79,9 @@ function LoadedLogs({ campaignId, sessionId, sessionStatus, isWriting }: Session
 
 export function SessionLogs(props: SessionLogsProps) {
   const { t } = useLingui();
-  const [isWriting, setIsWriting] = useUrlAction(newLogParameter);
+  const navigate = useNavigate();
+  const { search } = usePlayedFilter();
+  const { isWriting, campaignId, sessionId } = props;
 
   return (
     <LogsRoot aria-labelledby="session-logs-heading">
@@ -87,12 +92,12 @@ export function SessionLogs(props: SessionLogsProps) {
         <LogsActions>
           {props.sessionStatus === SessionStatus.Played && (
             <Button asChild size={ControlSize.Small} iconStart={<ScrollText aria-hidden />}>
-              <Link to={campaignStoryPath(props.campaignId)}>{t`The story so far`}</Link>
+              <Link to={campaignStoryPath(campaignId)}>{t`The story so far`}</Link>
             </Button>
           )}
           {!isWriting && (
-            <Button size={ControlSize.Small} iconStart={<NotebookPen aria-hidden />} onClick={() => setIsWriting(true)}>
-              {t`Write log`}
+            <Button asChild size={ControlSize.Small} iconStart={<NotebookPen aria-hidden />}>
+              <Link to={newSessionLogPath(campaignId, sessionId, search)}>{t`Write log`}</Link>
             </Button>
           )}
         </LogsActions>
@@ -101,9 +106,16 @@ export function SessionLogs(props: SessionLogsProps) {
         fallback={<Spinner label={t`Loading`} />}
         errorFallback={<Text color={TextColor.Muted}>{t`This could not be loaded`}</Text>}
       >
-        <LoadedLogs {...props} isWriting={isWriting} />
+        <LoadedLogs {...props} />
       </QueryBoundary>
-      {isWriting && <NewSessionLog {...props} onClose={() => setIsWriting(false)} />}
+      {isWriting && (
+        <NewEntryForm>
+          <NewSessionLog
+            {...props}
+            onCancel={() => void navigate(campaignSessionsPath(campaignId, sessionId, search))}
+          />
+        </NewEntryForm>
+      )}
     </LogsRoot>
   );
 }

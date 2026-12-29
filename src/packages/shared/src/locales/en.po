@@ -1369,7 +1369,6 @@ msgstr "Beliefs and lore"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/article-facts.tsx
-#: src/packages/shared/src/articles/new-article-dialog.tsx
 msgid "Belongs to"
 msgstr "Belongs to"
 
@@ -1508,7 +1507,6 @@ msgid "Campaigns"
 msgstr "Campaigns"
 
 #: src/packages/shared/src/articles/article-editor.tsx
-#: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
@@ -1520,7 +1518,7 @@ msgstr "Campaigns"
 #: src/packages/shared/src/details/editable-text.tsx
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 #: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
-#: src/packages/shared/src/npcs/new-npc-dialog.tsx
+#: src/packages/shared/src/new-entry/new-entry-actions.tsx
 #: src/packages/shared/src/npcs/npc-statblock-field.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
@@ -1528,8 +1526,7 @@ msgstr "Campaigns"
 #: src/packages/shared/src/session-run/fight-line-up.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
-#: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/statblocks/statblock-form.tsx
 #: src/packages/shared/src/workflows/use-option-confirmation.tsx
 msgid "Cancel"
 msgstr "Cancel"
@@ -1557,7 +1554,6 @@ msgstr "Casting time"
 
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/article-facts.tsx
-#: src/packages/shared/src/articles/new-article-dialog.tsx
 msgid "Category"
 msgstr "Category"
 
@@ -1929,20 +1925,17 @@ msgstr "Clear the selection"
 msgid "Click a linked name in a text to see it here."
 msgstr "Click a linked name in a text to see it here."
 
-#: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog-frame.tsx
 #: src/packages/shared/src/command-bar/command-bar.tsx
 #: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
-#: src/packages/shared/src/npcs/new-npc-dialog.tsx
 #: src/packages/shared/src/session-run/add-combatants-dialog.tsx
 #: src/packages/shared/src/sessions/poll-setup.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/side-tools/side-tool-header.tsx
 #: src/packages/shared/src/side-tools/side-tool-panel.tsx
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
 #: src/packages/shared/src/studio-download/studio-download-banner.tsx
 #: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Close"
@@ -2138,7 +2131,7 @@ msgstr "Copy link"
 msgid "Copy link for {name}"
 msgstr "Copy link for {name}"
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Copy of a monster"
 msgstr "Copy of a monster"
 
@@ -2171,6 +2164,13 @@ msgstr "Country"
 msgid "Cover image"
 msgstr "Cover image"
 
+#: src/packages/shared/src/articles/new-article.tsx
+#: src/packages/shared/src/new-entry/new-entry-actions.tsx
+#: src/packages/shared/src/session-logs/new-session-log.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
+msgid "Create"
+msgstr "Create"
+
 #: src/packages/shared/src/articles/article-reference-field.tsx
 msgid "Create «{name}» as {category}"
 msgstr "Create «{name}» as {category}"
@@ -2178,10 +2178,6 @@ msgstr "Create «{name}» as {category}"
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Create a world or pick an official setting."
 msgstr "Create a world or pick an official setting."
-
-#: src/packages/shared/src/articles/new-article-dialog.tsx
-msgid "Create article"
-msgstr "Create article"
 
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Create campaign"
@@ -2196,14 +2192,6 @@ msgstr "Create character"
 #: src/packages/shared/src/npcs/npc-character-start.tsx
 msgid "Create character sheet"
 msgstr "Create character sheet"
-
-#: src/packages/shared/src/npcs/new-npc-dialog.tsx
-msgid "Create NPC"
-msgstr "Create NPC"
-
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
-msgid "Create stat block"
-msgstr "Create stat block"
 
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 msgid "Create the first character. You can stop at any step and continue later."
@@ -2287,6 +2275,7 @@ msgid "Dashboard"
 msgstr "Dashboard"
 
 #: src/packages/shared/src/sessions/date-poll.tsx
+#: src/packages/shared/src/sessions/new-session.tsx
 msgid "Date"
 msgstr "Date"
 
@@ -2295,6 +2284,7 @@ msgstr "Date"
 msgid "Date {0}"
 msgstr "Date {0}"
 
+#: src/packages/shared/src/sessions/new-session.tsx
 #: src/packages/shared/src/sessions/session-date-form.tsx
 msgid "Date of the session"
 msgstr "Date of the session"
@@ -2440,7 +2430,7 @@ msgstr "Deleted campaign"
 msgid "Description"
 msgstr "Description"
 
-#: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/statblocks/statblock-form.tsx
 msgid "Detach from the base"
 msgstr "Detach from the base"
 
@@ -2497,9 +2487,14 @@ msgstr "Difficulty: {label}"
 msgid "Direct"
 msgstr "Direct"
 
+#: src/packages/shared/src/new-entry/new-entry-form.tsx
 #: src/packages/shared/src/pages/characters/character-page.tsx
 msgid "Discard"
 msgstr "Discard"
+
+#: src/packages/shared/src/new-entry/new-entry-form.tsx
+msgid "Discard your input?"
+msgstr "Discard your input?"
 
 #: src/packages/shared/src/characters/use-discard-workflow.ts
 msgid "Discarded the changes"
@@ -2606,7 +2601,7 @@ msgstr "Edit"
 msgid "Edit {label}"
 msgstr "Edit {label}"
 
-#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/article-document.tsx
 #: src/packages/shared/src/articles/use-article-edit-command.tsx
 msgid "Edit article"
 msgstr "Edit article"
@@ -2648,7 +2643,7 @@ msgstr "Emails are not verified: make sure you know who it is before you assign 
 msgid "Emerald"
 msgstr "Emerald"
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Empty"
 msgstr "Empty"
 
@@ -2659,7 +2654,7 @@ msgstr "Empty"
 msgid "Encounter"
 msgstr "Encounter"
 
-#: src/packages/shared/src/encounters/use-create-encounter.ts
+#: src/packages/shared/src/encounters/new-encounter.tsx
 msgid "Encounter {number}"
 msgstr "Encounter {number}"
 
@@ -2919,7 +2914,7 @@ msgstr "Fewer dates"
 msgid "Fighters of {groupName}"
 msgstr "Fighters of {groupName}"
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Fill in every value yourself."
 msgstr "Fill in every value yourself."
 
@@ -3004,7 +2999,7 @@ msgstr "Fixed by the official setting {worldName}."
 msgid "Fixed by the official setting of the world."
 msgstr "Fixed by the official setting of the world."
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Follows its base and stores only what differs."
 msgstr "Follows its base and stores only what differs."
 
@@ -3662,6 +3657,10 @@ msgstr "Keep {name}"
 msgid "Keep {name} as a direct member"
 msgstr "Keep {name} as a direct member"
 
+#: src/packages/shared/src/new-entry/new-entry-form.tsx
+msgid "Keep editing"
+msgstr "Keep editing"
+
 #: src/packages/shared/src/characters/npc-return-alert.tsx
 msgid "Keep the character"
 msgstr "Keep the character"
@@ -3703,10 +3702,6 @@ msgstr "last"
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Last"
 msgstr "Last"
-
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
-msgid "Leave it empty to keep the name of the monster."
-msgstr "Leave it empty to keep the name of the monster."
 
 #. placeholder {0}: campaignName(current.name)
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
@@ -4178,7 +4173,6 @@ msgid "Myth"
 msgstr "Myth"
 
 #: src/packages/shared/src/articles/article-editor.tsx
-#: src/packages/shared/src/articles/new-article-dialog.tsx
 #: src/packages/shared/src/articles/use-article-edit-command.tsx
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
@@ -4187,7 +4181,6 @@ msgstr "Myth"
 #: src/packages/shared/src/characters/use-load-character-image-prompt.ts
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 #: src/packages/shared/src/compendium/entry-details-table.tsx
-#: src/packages/shared/src/npcs/new-npc-dialog.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 #: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
 #: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
@@ -4196,8 +4189,7 @@ msgstr "Myth"
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/print/sheet/print-attacks.tsx
 #: src/packages/shared/src/print/sheet/print-spells.tsx
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
-#: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/statblocks/statblock-form.tsx
 #: src/packages/shared/src/workflows/shop/shop-table.tsx
 #: src/packages/shared/src/workflows/use-step-progress.ts
 #: src/packages/shared/src/workflows/workflow-runner.tsx
@@ -4208,18 +4200,6 @@ msgstr "Name"
 #: src/packages/shared/src/campaigns/party-editor.tsx
 msgid "Name of a player"
 msgstr "Name of a player"
-
-#: src/packages/shared/src/app-commands/commands/article-commands.tsx
-msgid "Name of the article"
-msgstr "Name of the article"
-
-#: src/packages/shared/src/app-commands/commands/article-commands.tsx
-msgid "Name of the NPC"
-msgstr "Name of the NPC"
-
-#: src/packages/shared/src/app-commands/commands/statblock-commands.tsx
-msgid "Name of the stat block"
-msgstr "Name of the stat block"
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-adding.tsx
 msgid "Name of your own item"
@@ -4259,7 +4239,7 @@ msgid "New"
 msgstr "New"
 
 #: src/packages/shared/src/app-commands/commands/article-commands.tsx
-#: src/packages/shared/src/articles/new-article-dialog.tsx
+#: src/packages/shared/src/articles/new-article.tsx
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "New article"
 msgstr "New article"
@@ -4283,6 +4263,7 @@ msgstr "New character"
 
 #: src/packages/shared/src/app-commands/commands/encounter-commands.tsx
 #: src/packages/shared/src/encounters/linked-encounters.tsx
+#: src/packages/shared/src/encounters/new-encounter.tsx
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
 msgid "New encounter"
 msgstr "New encounter"
@@ -4300,23 +4281,24 @@ msgid "New id"
 msgstr "New id"
 
 #: src/packages/shared/src/app-commands/commands/article-commands.tsx
-#: src/packages/shared/src/npcs/new-npc-dialog.tsx
+#: src/packages/shared/src/articles/new-article.tsx
 #: src/packages/shared/src/npcs/npc-list.tsx
 msgid "New NPC"
 msgstr "New NPC"
 
-#: src/packages/shared/src/articles/new-article-dialog.tsx
+#: src/packages/shared/src/articles/new-article.tsx
 #: src/packages/shared/src/pages/articles/articles-workspace.tsx
 msgid "New plot"
 msgstr "New plot"
 
-#: src/packages/shared/src/articles/new-article-dialog.tsx
+#: src/packages/shared/src/articles/new-article.tsx
 #: src/packages/shared/src/articles/plot-scenes.tsx
 msgid "New scene"
 msgstr "New scene"
 
 #: src/packages/shared/src/app-commands/commands/session-commands.tsx
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+#: src/packages/shared/src/sessions/new-session.tsx
 msgid "New session"
 msgstr "New session"
 
@@ -4325,7 +4307,7 @@ msgid "New session logs"
 msgstr "New session logs"
 
 #: src/packages/shared/src/app-commands/commands/statblock-commands.tsx
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 #: src/packages/shared/src/statblocks/statblock-list.tsx
 msgid "New stat block"
 msgstr "New stat block"
@@ -4905,7 +4887,7 @@ msgstr "Note what you want to prepare before the session."
 #: src/packages/shared/src/print/sheet/print-attacks.tsx
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 #: src/packages/shared/src/session-logs/use-session-log-labels.ts
-#: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/statblocks/statblock-form.tsx
 #: src/packages/shared/src/statblocks/statblock-reading.tsx
 msgid "Notes"
 msgstr "Notes"
@@ -5129,7 +5111,7 @@ msgstr "Only administrators assign books. Ask one to assign a book to you, then 
 msgid "Only administrators can open this area"
 msgstr "Only administrators can open this area"
 
-#: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/statblocks/statblock-form.tsx
 msgid "Only for you, below the stat block."
 msgstr "Only for you, below the stat block."
 
@@ -6039,6 +6021,7 @@ msgstr "Remove avatar"
 msgid "Remove cover"
 msgstr "Remove cover"
 
+#: src/packages/shared/src/sessions/new-session.tsx
 #: src/packages/shared/src/sessions/session-date-form.tsx
 msgid "Remove date"
 msgstr "Remove date"
@@ -6230,6 +6213,10 @@ msgstr "Replaced by {replacementName}"
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "Replaced ids"
 msgstr "Replaced ids"
+
+#: src/packages/shared/src/statblocks/new-statblock.tsx
+msgid "Replaced the values"
+msgstr "Replaced the values"
 
 #: src/packages/shared/src/migrations/use-migration-labels.ts
 msgid "Replacement chosen in the clean up"
@@ -6517,7 +6504,7 @@ msgstr "Running"
 msgid "Saturday"
 msgstr "Saturday"
 
-#: src/packages/shared/src/articles/article-editor.tsx
+#: src/packages/shared/src/articles/article-document.tsx
 #: src/packages/shared/src/character-sheet/widgets/value-editor.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/change-owner-dialog.tsx
@@ -6525,7 +6512,7 @@ msgstr "Saturday"
 #: src/packages/shared/src/characters/details-dialog.tsx
 #: src/packages/shared/src/details/editable-text.tsx
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
-#: src/packages/shared/src/session-logs/session-log-editor.tsx
+#: src/packages/shared/src/session-logs/session-log-entry.tsx
 #: src/packages/shared/src/sessions/rhythm-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-editor.tsx
 msgid "Save"
@@ -6683,7 +6670,7 @@ msgstr "Search"
 msgid "Search {label}"
 msgstr "Search {label}"
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Search a monster"
 msgstr "Search a monster"
 
@@ -6781,7 +6768,7 @@ msgstr "Search sessions"
 msgid "Search settings"
 msgstr "Search settings"
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Search the base"
 msgstr "Search the base"
 
@@ -6863,7 +6850,7 @@ msgstr "Server"
 msgid "Session"
 msgstr "Session"
 
-#: src/packages/shared/src/sessions/use-create-session.ts
+#: src/packages/shared/src/sessions/new-session.tsx
 msgid "Session {number}"
 msgstr "Session {number}"
 
@@ -7168,7 +7155,7 @@ msgstr "Start the fight"
 msgid "Start the poll"
 msgstr "Start the poll"
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Start with"
 msgstr "Start with"
 
@@ -7218,7 +7205,7 @@ msgstr "Stat block and loot could not be loaded"
 msgid "Stat block changed"
 msgstr "Stat block changed"
 
-#: src/packages/shared/src/statblocks/statblock-editor.tsx
+#: src/packages/shared/src/statblocks/statblock-form.tsx
 msgid "Stat block preview"
 msgstr "Stat block preview"
 
@@ -7383,7 +7370,7 @@ msgstr "Take back the run"
 msgid "Take out of the campaign"
 msgstr "Take out of the campaign"
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Take over everything, then change it freely."
 msgstr "Take over everything, then change it freely."
 
@@ -8155,13 +8142,11 @@ msgid "Time"
 msgstr "Time"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
+#: src/packages/shared/src/encounters/new-encounter.tsx
+#: src/packages/shared/src/sessions/new-session.tsx
 #: src/packages/shared/src/titles/editable-title.tsx
 msgid "Title"
 msgstr "Title"
-
-#: src/packages/shared/src/app-commands/commands/encounter-commands.tsx
-msgid "Title of the encounter"
-msgstr "Title of the encounter"
 
 #: src/packages/shared/src/workflows/option-picker.tsx
 msgid "To swap, remove one first."
@@ -8274,7 +8259,7 @@ msgstr "Type at least {minQueryLength} letters to search."
 msgid "Undo"
 msgstr "Undo"
 
-#: src/packages/shared/src/statblocks/new-statblock-dialog.tsx
+#: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Unique opponent"
 msgstr "Unique opponent"
 
@@ -8568,6 +8553,10 @@ msgstr "When two books define the same entry differently, the upper one applies.
 msgid "When you change, all characters and stat blocks of this campaign are converted in the background. What cannot be converted keeps its values and stays playable. You cannot go back yourself, only an administrator can take the conversion back within 30 days."
 msgstr "When you change, all characters and stat blocks of this campaign are converted in the background. What cannot be converted keeps its values and stays playable. You cannot go back yourself, only an administrator can take the conversion back within 30 days."
 
+#: src/packages/shared/src/new-entry/new-entry-form.tsx
+msgid "When you leave this form, your input is lost."
+msgstr "When you leave this form, your input is lost."
+
 #: src/packages/shared/src/articles/scene-graph.tsx
 #: src/packages/shared/src/articles/scene-transitions-field.tsx
 msgid "When? e.g. if they follow the messenger"
@@ -8781,6 +8770,10 @@ msgstr "You also get this from {source}"
 #: src/packages/shared/src/members/invitation-card.tsx
 msgid "You are already a member. The invitation stays open."
 msgstr "You are already a member. The invitation stays open."
+
+#: src/packages/shared/src/sessions/new-session.tsx
+msgid "You can also set it later or let the players vote."
+msgstr "You can also set it later or let the players vote."
 
 #: src/packages/shared/src/character-sheet/rest-actions.tsx
 msgid "You can change these choices after: {restName}"

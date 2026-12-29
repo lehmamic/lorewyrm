@@ -6,6 +6,7 @@ using DmTool.Application.Sessions;
 using DmTool.Application.Statblocks;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 using DmTool.Domain.Sessions;
@@ -46,6 +47,22 @@ public sealed class EncounterReferences(
                 .Any(session => !session.IsDeleted && session.CampaignId == campaign.Id))
         {
             throw new ReferenceNotFoundException("The session is not available in this campaign.");
+        }
+    }
+
+    internal async Task EnsureParticipantsAsync(
+        Encounter encounter, Campaign campaign, IReadOnlyList<CharacterId> wanted, CancellationToken cancellationToken)
+    {
+        CharacterId[] added = [.. wanted.Except(encounter.ParticipantIds ?? [])];
+        if (added.Length == 0)
+        {
+            return;
+        }
+
+        var party = encounter.PartyAmong(await characters.ListByCampaignAsync(campaign.Id, cancellationToken));
+        if (added.Except(party.Select(character => character.Id)).Any())
+        {
+            throw new ReferenceNotFoundException("A character does not play in this campaign.");
         }
     }
 

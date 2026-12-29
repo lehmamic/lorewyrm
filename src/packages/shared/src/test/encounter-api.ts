@@ -91,7 +91,7 @@ export function createEncounterMutations(campaign: CampaignFixture, scenes: Reco
       const encounter = encounterFixture({
         id: `encounter-${campaign.encounters.length + 1}`,
         title: input.title,
-        scenes: typeof input.sceneId === 'string' ? [sceneOf(input.sceneId)] : [],
+        scenes: (input.sceneIds as string[]).map(sceneOf),
         session: sessionOf(input.sessionId),
         rating: encounterRatingFixture('trivial', 0),
       });

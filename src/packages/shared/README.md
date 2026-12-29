@@ -213,6 +213,12 @@ useRegisterAppCommands(commands);
   after saving uses `useAnnounceUnsavedDraft(draft)` and calls the returned function when the save succeeded.
 - Commands of one app come in through `shellExtension` of `AppRoot`.
 
+## New entries
+
+"New" opens a form at `<list>/new` and creates nothing. `newEntryPath` (`src/new-entry/`) builds the address with what the
+form starts with. `NewEntryForm` around the form asks before unsaved input is lost, from everything that is announced with
+`useAnnounceUnsavedInput` inside it. After the mutation `useOpenCreatedEntry` replaces the form with the new entry.
+
 ## Deleting
 
 Deletes have no confirmation dialog. Delete at once and offer undo:

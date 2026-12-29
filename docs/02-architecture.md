@@ -80,6 +80,9 @@ two apps is a port with an adapter per app:
 `AppCommands` points the other way: pages register their actions as commands, and the command bar and the agents of the Studio run them
 ([ADR-025](14-decision-log/adr-025-steering-the-app-through-its-commands.md)).
 
+The web app can be installed. Its service worker answers only its own pages and files from the cache, never a route of the server, so data
+always comes from the network. The Studio has none.
+
 In the Studio only the `main` process has access to tokens, files, processes and the network of agents. The renderer reaches it through a
 typed API in `preload`.
 

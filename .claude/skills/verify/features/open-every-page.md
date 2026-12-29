@@ -117,6 +117,7 @@ page /settings/profile
 page /settings/appearance
 page /settings/notifications
 page /settings/account
+page /settings/app
 ```
 
 - **The compendium,** with the free rules that a player reads.

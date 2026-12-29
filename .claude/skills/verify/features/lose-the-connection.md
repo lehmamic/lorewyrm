@@ -1,12 +1,13 @@
 # Lose the connection
 
 A person whose connection drops keeps reading what was loaded, is told that it may be outdated, and gets the newest data by itself once the
-connection is back.
+connection is back. The web app also starts without a connection and says that it is offline.
 
 ## Sub-features
 
 - `offline-notice` says that the data may be outdated, and keeps the page as it is.
 - `online-again` removes the notice and fetches what changed meanwhile, without a reload.
+- `offline-start` opens the web app without a connection: it comes from the cache of the browser, says "Offline" and goes on by itself.
 
 ## How to get to it (user POV)
 
@@ -59,11 +60,27 @@ click in navigation "Tools" button "Compendium"
 gone complementary "Tool: Compendium"
 ```
 
+- **Start again without it,** on web only. The app says so in its own page, and the same address comes back with the connection.
+
+```steps gm
+offline
+reload
+see h1 "Offline"
+see text "Lorewyrm goes on by itself once the connection is back."
+shot offline-start
+expect-error "ERR_INTERNET_DISCONNECTED"
+online
+see treeitem "The wax cellar"
+see treeitem "The drowned lantern"
+shot started-again
+```
+
 ## Gotchas
 
 - `offline` lasts until `online`, a failed step or a drive of another feature.
 - `settle` before `offline`: a request that is still under way fails and shows as an error of the page.
-- Do not `reload` while offline: the web app cannot load, and the Studio logs an error for each thing it cannot fetch.
+- A `reload` while offline shows the "Offline" page on web. The Studio keeps its window and logs an error for each thing it cannot
+  fetch, so do not reload there.
 - In the Studio the window gets the offline state of the browser and the main process rejects its requests to the server.
 - Not driven: losing the connection while a save is under way. `rule-plugin-aborts` drives creating and finishing a character without one. The
   button `Refresh` being off while offline is tested in `refresh-provider.test.tsx`.

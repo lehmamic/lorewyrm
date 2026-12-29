@@ -1467,8 +1467,8 @@ Expected    "part of the text" or /a regular expression/, always the last part o
 page        tries every width from 375 to 1920 px, the Studio only 1024 px. The steps after a failed one still run.
 paper       with a number counts the pages of the PDF, printed with the page size of the document. All are A4
             or all Letter, with a format they are that one. There is a PDF only in the web app.
-offline     lasts until "online", a failed step, or a drive with another feature name. Do not reload meanwhile: the web
-            app cannot, the Studio stays offline and logs errors for what it cannot load.
+offline     lasts until "online", a failed step, or a drive with another feature name. After a "reload" the web app says
+            "Offline", the Studio stays as it is. Both log errors for what they cannot load, see "expect-error".
 
 Examples    click in navigation "Campaign modes" link "Plan"
             text in region "I lead" link /The Sunken Crown/ "Aerthos"

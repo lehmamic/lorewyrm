@@ -49,6 +49,16 @@ pod. Secrets come from the Terraform outputs and the GitHub environment.
 - The keys that protect the session cookies are in MongoDB, so people stay signed in after a deploy.
 - TLS ends at Cloudflare. The server takes the public scheme of a request from the `X-Forwarded-*` headers.
 
+## Turn off the service worker
+
+The web app has a service worker that keeps the app files in the browser. It never answers the server's routes. When it does harm:
+
+1. Set `isServiceWorkerOn` to `false` in `src/web/service-worker/switch.ts` and merge.
+2. The deploy serves an `sw.js` that removes its caches and itself.
+
+Never delete `sw.js`: with a 404 a browser keeps the old worker running. A browser looks for the new worker at its next page load. Open pages
+go on until they are loaded again. To turn it on again, set the value to `true`.
+
 ## Limits
 
 - MongoDB Atlas M0 has 512 MB of storage and no backups, and we make none ourselves.

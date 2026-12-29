@@ -93,13 +93,28 @@ describe('AppUpdates', () => {
     const waiting = new FakeWorker('installed');
     const browser = fakeBrowser({ waiting });
 
-    await started(browser);
+    const starting = started(browser);
+    await vi.advanceTimersByTimeAsync(0);
     expect(waiting.postMessage).toHaveBeenCalledWith(activateMessage);
     expect(browser.reload).not.toHaveBeenCalled();
     browser.container.dispatchEvent(new Event('controllerchange'));
-    vi.advanceTimersByTime(5000);
+    await starting;
+    await vi.advanceTimersByTimeAsync(5000);
 
     expect(browser.reload).toHaveBeenCalledOnce();
+  });
+
+  it('offers a waiting version that does not take over at start, instead of loading again and again', async () => {
+    const browser = fakeBrowser({ waiting: new FakeWorker('installed') });
+
+    const starting = started(browser);
+    await vi.advanceTimersByTimeAsync(1000);
+    const updates = await starting;
+    browser.container.dispatchEvent(new Event('controllerchange'));
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(browser.reload).not.toHaveBeenCalled();
+    expect(updates.snapshot()).toMatchObject({ isReady: true, isReloading: false });
   });
 
   it('is ready once a new version is installed, and stays so', async () => {
@@ -144,7 +159,7 @@ describe('AppUpdates', () => {
 
     updates.reload();
     expect(updates.snapshot().isReloading).toBe(true);
-    vi.advanceTimersByTime(3000);
+    await vi.advanceTimersByTimeAsync(3000);
 
     expect(browser.reload).toHaveBeenCalledOnce();
   });
@@ -191,6 +206,7 @@ describe('AppUpdates', () => {
     browser.finishInstall(worker!);
     await reloading;
     browser.container.dispatchEvent(new Event('controllerchange'));
+    await vi.advanceTimersByTimeAsync(0);
 
     expect(worker!.postMessage).toHaveBeenCalledWith(activateMessage);
     expect(browser.reload).toHaveBeenCalledOnce();

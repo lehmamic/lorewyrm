@@ -123,4 +123,17 @@ describe('useBffSession', () => {
     expect(assign).toHaveBeenCalledWith('/bff/logout');
     expect(fetchUser).toHaveBeenCalledOnce();
   });
+
+  it('asks again by itself while the server is down', async () => {
+    vi.useFakeTimers();
+    fetchUser.mockImplementationOnce(status(502)).mockImplementation(signedIn);
+    const { result } = renderHook(useBffSession);
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(result.current.unreachable).toBeDefined();
+
+    await act(() => vi.advanceTimersByTimeAsync(30_000));
+
+    expect(result.current.user?.displayName).toBe('Mira Stone');
+    vi.useRealTimers();
+  });
 });

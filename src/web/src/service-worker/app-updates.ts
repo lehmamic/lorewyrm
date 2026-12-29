@@ -5,6 +5,7 @@ export type AppUpdatesState = { isSupported: boolean; isReady: boolean; isReload
 const checkGap = 15 * 60 * 1000;
 const checkEvery = 60 * 60 * 1000;
 const takeOverLimit = 3000;
+const takeOverAtStartLimit = 1000;
 const installLimit = 30_000;
 
 const loaded = (target: Window) =>
@@ -60,9 +61,12 @@ export class AppUpdates {
       const existing = await container.getRegistration();
       if (existing?.waiting) {
         // Nobody has written anything in this fresh page, and a version that crashes at start gets replaced
-        this.registration = existing;
-        this.reload();
-        return;
+        if (await this.takeOver(existing.waiting, takeOverAtStartLimit)) {
+          this.target.location.reload();
+          return;
+        }
+        // Without its takeover a reload would find it waiting again, and so on forever
+        this.set({ isReady: true });
       }
       await loaded(this.target);
       this.follow(await container.register('/sw.js', { updateViaCache: 'none' }));
@@ -90,16 +94,7 @@ export class AppUpdates {
       this.target.location.reload();
       return;
     }
-    let isDone = false;
-    const reloadOnce = () => {
-      if (!isDone) {
-        isDone = true;
-        this.target.location.reload();
-      }
-    };
-    this.target.navigator.serviceWorker.addEventListener('controllerchange', reloadOnce, { once: true });
-    this.target.setTimeout(reloadOnce, takeOverLimit);
-    waiting.postMessage(activateMessage);
+    void this.takeOver(waiting, takeOverLimit).then(() => this.target.location.reload());
   }
 
   // A plain reload would show the cached old version again
@@ -114,6 +109,14 @@ export class AppUpdates {
     } catch {
       this.target.location.reload();
     }
+  }
+
+  private takeOver(waiting: ServiceWorker, limit: number): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.target.navigator.serviceWorker.addEventListener('controllerchange', () => resolve(true), { once: true });
+      this.target.setTimeout(() => resolve(false), limit);
+      waiting.postMessage(activateMessage);
+    });
   }
 
   private follow(registration: ServiceWorkerRegistration): void {

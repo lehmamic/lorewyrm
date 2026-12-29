@@ -84,7 +84,7 @@ msgstr "Dieser Browser kann keine Apps installieren. Öffne Lorewyrm in Chrome, 
 
 #: src/web/src/installed-app/update-notice.tsx
 msgid "Update"
-msgstr "Aktualisieren"
+msgstr "Neue Version"
 
 #: src/web/src/installed-app/app-settings.tsx
 msgid "Version"

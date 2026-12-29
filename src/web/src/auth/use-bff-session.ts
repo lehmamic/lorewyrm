@@ -12,6 +12,7 @@ type BffUser = {
 
 type Session = { user: AccountUser | null; isLoading: boolean; isUnreachable: boolean };
 
+const retryEvery = 30_000;
 const signedOutStatuses = [401, 403];
 
 async function loadUser(signal: AbortSignal): Promise<Omit<Session, 'isLoading'>> {
@@ -62,7 +63,12 @@ export function useBffSession(): AppSession {
       return undefined;
     }
     window.addEventListener('online', retry);
-    return () => window.removeEventListener('online', retry);
+    // A server that is down gives no event when it is back
+    const timer = window.setInterval(() => navigator.onLine && retry(), retryEvery);
+    return () => {
+      window.removeEventListener('online', retry);
+      window.clearInterval(timer);
+    };
   }, [retry, session.isUnreachable]);
 
   const showUnreachable = () => setSession({ user: null, isLoading: false, isUnreachable: true });

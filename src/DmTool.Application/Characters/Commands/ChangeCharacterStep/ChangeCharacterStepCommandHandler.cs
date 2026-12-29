@@ -16,7 +16,6 @@ public sealed class ChangeCharacterStepCommandHandler(
     CharacterRules rules,
     CharacterOptions options,
     CharacterRuleEngine engine,
-    ICompendiumRepository compendium,
     EntryReplacementCatalog replacements,
     IAuthorizationPolicy policy,
     IClock clock)
@@ -45,7 +44,7 @@ public sealed class ChangeCharacterStepCommandHandler(
         var (character, campaign) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
         character.RequireDraft();
         var context = await CharacterWorkflowContext.OpenAsync(
-            character, campaign, rules, options, engine, compendium, command.Locale, cancellationToken);
+            character, campaign, rules, options, engine, command.Locale, cancellationToken);
         context.Workflow.EnsureHasStep(command.StepId);
 
         var changes = command.Changes;

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using DmTool.Application.Abstractions.Compendium;
+using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Compendium;
 using DmTool.Application.Exceptions;
@@ -18,8 +19,11 @@ public sealed class CharacterOptions(
     EntryReplacementCatalog replacements,
     ICompendiumSourceAccess sourceAccess,
     CharacterAccess characterAccess,
+    ICompendiumRepository compendium,
     IAuthorizationPolicy policy)
 {
+    private const int SearchPage = 200;
+
     public async Task<SourceAccess> AccessAsync(
         Character character, Campaign? campaign, CancellationToken cancellationToken)
     {
@@ -30,6 +34,58 @@ public sealed class CharacterOptions(
             && policy.Can(campaign.Members, CampaignPermission.View)
             ? await sourceAccess.GetForAsync(campaign, scope, cancellationToken)
             : await sourceAccess.GetAsync(null, scope, cancellationToken);
+    }
+
+    // The ids that the pack and the open compendium have for a filter of the plugin, with the filter after renames
+    internal async Task<(PluginEntryFilter Filter, IReadOnlyList<string> Ids)> OfferedIdsAsync(
+        JsonElement? declared, RuleSystemId systemId, RulePlugin plugin, SourceAccess access, CancellationToken cancellationToken)
+    {
+        var renamed = await lookup.LoadReplacementsAsync(systemId, plugin, cancellationToken);
+        var filter = declared is { } given
+            ? PluginEntryFilter.Parse(renamed.InJson(given))
+            : new PluginEntryFilter(null, null, null, null, null);
+        var pack = PluginPackEntrySource.Of(plugin);
+        var ids = pack.Ids
+            .Where(id => pack.Find(id) is { } entry && filter.Matches(id, entry.GetProperty("type").GetString()!, TagsOf(entry)))
+            .ToList();
+        ids.AddRange(filter.Ids ?? await SearchAsync(filter, systemId, access, cancellationToken));
+        var closed = await ClosedAsync(ids, plugin, access, cancellationToken);
+
+        return (filter, [.. ids.Where(id => !closed.Contains(id)).Distinct(StringComparer.Ordinal)]);
+    }
+
+    // A stored entry of a closed book is not offered, also where the pack has one of the same id
+    internal async Task<IReadOnlySet<string>> ClosedAsync(
+        IReadOnlyCollection<string> ids, RulePlugin plugin, SourceAccess access, CancellationToken cancellationToken) =>
+        (await lookup.FindAsync(
+            [.. ids.Where(CompendiumEntryId.IsValid).Select(CompendiumEntryId.From)], cancellationToken, plugin))
+            .Where(found => !found.Value.IsRemoved && found.Value.IsLocked(access))
+            .Select(found => found.Key.Value)
+            .ToHashSet(StringComparer.Ordinal);
+
+    private async Task<IReadOnlyList<string>> SearchAsync(
+        PluginEntryFilter filter, RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken)
+    {
+        var found = new List<string>();
+        while (true)
+        {
+            var page = await compendium.SearchAsync(
+                new CompendiumSearch(
+                    systemId,
+                    access,
+                    filter.Types ?? [],
+                    Text: null,
+                    found.Count,
+                    SearchPage,
+                    Tags: filter.Tags,
+                    AnyTags: filter.AnyTags),
+                cancellationToken);
+            found.AddRange(page.Entries.Select(entry => entry.Id.Value));
+            if (page.Entries.Count == 0 || found.Count >= page.TotalCount)
+            {
+                return found;
+            }
+        }
     }
 
     internal async Task<bool> UsesOtherLayersAsync(

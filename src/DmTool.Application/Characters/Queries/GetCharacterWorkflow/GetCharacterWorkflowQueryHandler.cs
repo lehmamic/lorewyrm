@@ -1,4 +1,3 @@
-using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Characters.Workflows;
 using DmTool.Application.Exceptions;
@@ -12,7 +11,6 @@ public sealed class GetCharacterWorkflowQueryHandler(
     CharacterRules rules,
     CharacterOptions options,
     CharacterRuleEngine engine,
-    ICompendiumRepository compendium,
     IAuthorizationPolicy policy)
     : IQueryHandler<GetCharacterWorkflowQuery, CharacterWorkflowResponse>
 {
@@ -22,7 +20,7 @@ public sealed class GetCharacterWorkflowQueryHandler(
         var (character, campaign) = await loader.LoadAsync(query.CharacterId, policy, cancellationToken);
         var draft = character.RequireDraft();
         var context = await CharacterWorkflowContext.OpenAsync(
-            character, campaign, rules, options, engine, compendium, query.Locale, cancellationToken);
+            character, campaign, rules, options, engine, query.Locale, cancellationToken);
         var workflow = context.Workflow;
         if (query.StepId is { } wanted)
         {

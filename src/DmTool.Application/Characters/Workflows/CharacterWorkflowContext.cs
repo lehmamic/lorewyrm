@@ -1,6 +1,5 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Compendium;
 using DmTool.Application.RulePlugins;
@@ -14,10 +13,6 @@ namespace DmTool.Application.Characters.Workflows;
 // What the workflow screen of the app knows about the open draft of one character
 internal sealed class CharacterWorkflowContext
 {
-    private const int SearchPage = 200;
-
-    private readonly ICompendiumRepository _compendium;
-    private readonly CompendiumEntryLookup _lookup;
     private readonly CharacterOptions _options;
     private readonly SourceAccess _access;
     private readonly JsonElement _pack;
@@ -29,13 +24,9 @@ internal sealed class CharacterWorkflowContext
         CharacterOptions options,
         SourceAccess access,
         CharacterRuleSession session,
-        ICompendiumRepository compendium,
-        CompendiumEntryLookup lookup,
         string locale,
         CancellationToken cancellationToken)
     {
-        _compendium = compendium;
-        _lookup = lookup;
         _options = options;
         _access = access;
         using var document = JsonDocument.Parse(plugin.Pack);
@@ -80,7 +71,6 @@ internal sealed class CharacterWorkflowContext
         CharacterRules rules,
         CharacterOptions options,
         CharacterRuleEngine engine,
-        ICompendiumRepository compendium,
         string locale,
         CancellationToken cancellationToken)
     {
@@ -94,8 +84,6 @@ internal sealed class CharacterWorkflowContext
             options,
             access,
             engine.Open((ruleSet.SystemId, ruleSet.Major), plugin, access),
-            compendium,
-            engine.StoredEntries,
             locale,
             cancellationToken);
     }
@@ -138,7 +126,7 @@ internal sealed class CharacterWorkflowContext
     // Refuses an entry of a book that is not open to the character, like a save does
     public async Task EnsureNotClosedAsync(string id)
     {
-        if ((await ClosedAsync([id])).Count > 0)
+        if ((await _options.ClosedAsync([id], Plugin, _access, Cancellation)).Count > 0)
         {
             await _options.EnsureAllOpenAsync([id], Character.RuleSystemId, Plugin, _access, Cancellation);
         }
@@ -147,23 +135,7 @@ internal sealed class CharacterWorkflowContext
     // Twin of the entry search of the app: the pack and the compendium entries open to the character
     public async Task<IReadOnlyList<JsonElement>> OfferedAsync(JsonElement? filter)
     {
-        var renamed = await _lookup.LoadReplacementsAsync(Character.RuleSystemId, Plugin, Cancellation);
-        var parsed = filter is { } declared
-            ? PluginEntryFilter.Parse(renamed.InJson(declared))
-            : new PluginEntryFilter(null, null, null, null, null);
-        var pack = PluginPackEntrySource.Of(Plugin);
-        var ids = pack.Ids.Where(id => pack.Find(id) is { } entry && Matches(parsed, entry)).ToList();
-        if (parsed.Ids is { } wanted)
-        {
-            ids.AddRange(wanted);
-        }
-        else
-        {
-            ids.AddRange(await SearchAsync(parsed));
-        }
-
-        var closed = await ClosedAsync(ids);
-        string[] open = [.. ids.Where(id => !closed.Contains(id)).Distinct(StringComparer.Ordinal)];
+        var (parsed, open) = await _options.OfferedIdsAsync(filter, Character.RuleSystemId, Plugin, _access, Cancellation);
         await Session.LoadAllAsync(open, Cancellation);
 
         var offered = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
@@ -212,38 +184,6 @@ internal sealed class CharacterWorkflowContext
             entry.GetProperty("id").GetString()!,
             entry.GetProperty("type").GetString()!,
             PluginTexts.Strings(entry, "tags"));
-
-    private async Task<IReadOnlyList<string>> SearchAsync(PluginEntryFilter filter)
-    {
-        var found = new List<string>();
-        while (true)
-        {
-            var page = await _compendium.SearchAsync(
-                new CompendiumSearch(
-                    Character.RuleSystemId,
-                    _access,
-                    filter.Types ?? [],
-                    Text: null,
-                    found.Count,
-                    SearchPage,
-                    Tags: filter.Tags,
-                    AnyTags: filter.AnyTags),
-                Cancellation);
-            found.AddRange(page.Entries.Select(entry => entry.Id.Value));
-            if (page.Entries.Count == 0 || found.Count >= page.TotalCount)
-            {
-                return found;
-            }
-        }
-    }
-
-    // A stored entry of a closed book is not offered, also where the pack has one of the same id
-    private async Task<HashSet<string>> ClosedAsync(IReadOnlyCollection<string> ids) =>
-        (await _lookup.FindAsync(
-            [.. ids.Where(CompendiumEntryId.IsValid).Select(CompendiumEntryId.From)], Cancellation, Plugin))
-            .Where(found => !found.Value.IsRemoved && found.Value.IsLocked(_access))
-            .Select(found => found.Key.Value)
-            .ToHashSet(StringComparer.Ordinal);
 
     // The values the draft started with, what a selection wrote goes back to them
     private Dictionary<string, int> StartValues(JsonObject? finished)

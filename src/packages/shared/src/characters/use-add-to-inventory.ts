@@ -52,10 +52,7 @@ function changesOf(content: InventoryContent, additions: readonly InventoryAddit
   }, {});
 }
 
-/**
- * Adds several items in one patch. Returns how to take exactly these out again, from what is carried then.
- * The caller puts both into its queue of changes to characters.
- */
+// The caller queues both the change and its undo with its other changes to characters.
 export function useAddToInventory() {
   const { t } = useLingui();
   const { locale } = useLocale();

@@ -1,12 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 import { CharacterStatus } from '../characters/character-status';
 import { useAddToInventory } from '../characters/use-add-to-inventory';
 import { useCharacterLabels } from '../characters/use-character-labels';
 import { useLocale } from '../i18n/locale-provider';
 import { useMutationQueue } from '../relay/use-mutation-queue';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { useRulePack } from '../rule-engine/use-rule-pack';
 import { useCharacterQueue } from '../session-run/character-queue';
 import { hasInventoryWidget } from '../session-run/fight-rules';
@@ -34,7 +35,7 @@ export function CampaignLootTargets({ campaignId, preferredEncounterIds = [], ch
   const addToInventory = useAddToInventory();
   const ownQueue = useMutationQueue();
   const { enqueue } = useCharacterQueue() ?? ownQueue;
-  const { campaign } = useLazyLoadQuery<campaignLootTargetsQuery>(
+  const { campaign } = useRevisitedQuery<campaignLootTargetsQuery>(
     graphql`
       query campaignLootTargetsQuery($id: ID!) {
         campaign(id: $id) {
@@ -64,7 +65,6 @@ export function CampaignLootTargets({ campaignId, preferredEncounterIds = [], ch
       }
     `,
     { id: campaignId },
-    { fetchPolicy: 'store-and-network' },
   );
   const pack = useRulePack(campaign?.rulePlugin);
 

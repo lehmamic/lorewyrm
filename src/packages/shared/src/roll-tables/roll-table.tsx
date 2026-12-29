@@ -16,7 +16,7 @@ import { type RollActions, RollResult } from './roll-result';
 import { useRollResult } from './roll-results';
 import { ResultBlock, RollControl, RollControls, RollSection } from './roll-table.styled';
 import { RollTableRows } from './roll-table-rows';
-import { chooseRootRow, chooseRow, findNode, rollAgain, type RolledTable, rootKey, rollTable } from './rolled-table';
+import { chooseRootRow, chooseRow, findNode, rollAgain, type RolledTable, rollTable, rootKey } from './rolled-table';
 import { openTableOf, type TableEntries } from './table-entry';
 import { useTableEntries } from './use-table-entries';
 import { useTableTexts } from './use-table-texts';

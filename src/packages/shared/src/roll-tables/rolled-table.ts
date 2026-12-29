@@ -1,12 +1,12 @@
 import {
   type LocalizedText,
-  rowOf,
   type RollTable,
   type RollTableCount,
   type RollTableResult,
+  rowOf,
 } from '@lorewyrm/plugin-api';
 
-import { rollDice, rollDie, type RollDie } from '../workflows/roll-dice';
+import { rollDice, type RollDie, rollDie } from '../workflows/roll-dice';
 import { openTableOf, type TableEntries } from './table-entry';
 
 export const maxRolls = 500;

@@ -1,7 +1,7 @@
 import type { RollTable } from '@lorewyrm/plugin-api';
 
-import { isJsonObject, parseJson } from '../compendium/parse-json';
 import type { EntryRarity } from '../compendium/entry-rarity';
+import { isJsonObject, parseJson } from '../compendium/parse-json';
 
 export type TableEntry = {
   id: string;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { RollTable, RollTableResult } from '@lorewyrm/plugin-api';
 
-import { chooseRootRow, chooseRow, findNode, maxRolls, type RolledTable, rollAgain, rollTable } from './rolled-table';
+import { chooseRootRow, chooseRow, findNode, maxRolls, rollAgain, type RolledTable, rollTable } from './rolled-table';
 import type { TableEntries, TableEntry } from './table-entry';
 
 const text = (en: string): RollTableResult => ({ text: { en } });

@@ -4,9 +4,9 @@ import { useState } from 'react';
 
 import { Heading, HeadingSize } from '@lorewyrm/design-system';
 
+import { LinkedTableList, LinkedTableRow } from './linked-roll-tables.styled';
 import { RollPermission } from './roll-permission';
 import { RollControl } from './roll-table.styled';
-import { LinkedTableList, LinkedTableRow } from './linked-roll-tables.styled';
 import { RollTableDialog } from './roll-table-dialog';
 import { openTableOf } from './table-entry';
 import { useTableEntries } from './use-table-entries';

@@ -8,4 +8,5 @@ internal sealed record MailContent(
     string ButtonLabel,
     string ButtonUrl,
     string LinkHint,
-    string Footer);
+    string Footer,
+    MailLink? Settings = null);

@@ -4,6 +4,7 @@ using DmTool.Application.Authorization;
 using DmTool.Application.Sessions;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
 
@@ -19,43 +20,71 @@ public sealed class NotificationResponses(
 {
     public const int MaxCount = 40;
 
+    // For clients from before the notification center: they show every unknown kind as a date that takes place
     public async Task<IReadOnlyList<NotificationResponse>> ListMineAsync(CancellationToken cancellationToken)
     {
         var newest = await notifications.ListNewestAsync(currentUser.Id, MaxCount, cancellationToken);
+        CampaignId[] campaignIds = [.. newest.Select(notification => notification.CampaignId).Distinct()];
+        var described = await DescribeAsync(
+            newest, Visible(await campaigns.FindByIdsAsync(campaignIds, cancellationToken)), cancellationToken);
 
-        if (newest.Count == 0)
+        return
+        [
+            .. described.Where(notification =>
+                notification.Kind != NotificationKind.SessionCancelled && !notification.Session.IsDeleted),
+        ];
+    }
+
+    public async Task<NotificationCenterResponse> GetCenterAsync(int count, CancellationToken cancellationToken)
+    {
+        var visible = Visible(await campaigns.ListForMemberAsync(currentUser.Id, cancellationToken));
+        var page = await notifications.ListInCampaignsAsync(currentUser.Id, visible.Keys, count, cancellationToken);
+
+        return new NotificationCenterResponse(
+            await DescribeAsync(page.Notifications, visible, cancellationToken), page.TotalCount, page.UnreadCount);
+    }
+
+    private Dictionary<CampaignId, Campaign> Visible(IEnumerable<Campaign> found) =>
+        found.Where(campaign => !campaign.IsDeleted && policy.Can(campaign.Members, CampaignPermission.View))
+            .ToDictionary(campaign => campaign.Id);
+
+    private async Task<IReadOnlyList<NotificationResponse>> DescribeAsync(
+        IReadOnlyList<Notification> found,
+        Dictionary<CampaignId, Campaign> campaignsById,
+        CancellationToken cancellationToken)
+    {
+        if (found.Count == 0)
         {
             return [];
         }
 
-        CampaignId[] campaignIds = [.. newest.Select(notification => notification.CampaignId).Distinct()];
-        SessionId[] sessionIds = [.. newest.Select(notification => notification.SessionId).Distinct()];
-        UserId[] actorIds = [.. newest.Select(notification => notification.ActorId).Distinct()];
-
-        var campaignsById = (await campaigns.FindByIdsAsync(campaignIds, cancellationToken))
-            .Where(campaign => !campaign.IsDeleted && policy.Can(campaign.Members, CampaignPermission.View))
-            .ToDictionary(campaign => campaign.Id);
-        var sessionsById = (await sessions.FindByIdsAsync(sessionIds, cancellationToken))
-            .Where(session => !session.IsDeleted)
-            .ToDictionary(session => session.Id);
+        SessionId[] sessionIds = [.. found.Select(notification => notification.SessionId).Distinct()];
+        UserId[] actorIds = [.. found.Select(notification => notification.ActorId).Distinct()];
+        var sessionsById = (await sessions.FindByIdsAsync(sessionIds, cancellationToken)).ToDictionary(session => session.Id);
         var actorsById = (await users.FindByIdsAsync(actorIds, cancellationToken)).ToDictionary(user => user.Id);
 
         return
         [
-            .. newest
+            .. found
                 .Where(notification => campaignsById.ContainsKey(notification.CampaignId)
                                        && sessionsById.ContainsKey(notification.SessionId))
-                .Select(notification => new NotificationResponse(
-                    notification.Id.Value,
-                    notification.Kind,
-                    new SessionReferenceResponse(
-                        notification.CampaignId.Value, campaignsById[notification.CampaignId].Name),
-                    new SessionReferenceResponse(
-                        notification.SessionId.Value, sessionsById[notification.SessionId].Title),
-                    actorsById.GetValueOrDefault(notification.ActorId)?.DisplayName,
-                    notification.Date,
-                    notification.CreatedAt,
-                    notification.ReadAt)),
+                .Select(notification => Describe(
+                    notification,
+                    campaignsById[notification.CampaignId],
+                    sessionsById[notification.SessionId],
+                    actorsById.GetValueOrDefault(notification.ActorId))),
         ];
     }
+
+    private static NotificationResponse Describe(
+        Notification notification, Campaign campaign, Session session, User? actor) =>
+        new(
+            notification.Id.Value,
+            notification.Kind,
+            new SessionReferenceResponse(campaign.Id.Value, campaign.Name),
+            new NotificationSessionResponse(session.Id.Value, session.Title, session.IsDeleted),
+            actor?.DisplayName,
+            notification.Date,
+            notification.CreatedAt,
+            notification.ReadAt);
 }

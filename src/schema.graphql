@@ -173,8 +173,14 @@ type Query {
   migrationRuns: [MigrationRun!]! @cost(weight: "10")
   "One migration run. Only for administrators."
   migrationRun(id: ID!): MigrationRunDetail @cost(weight: "10")
+  "The notifications of the viewer, as many of the newest as asked for, and how many there are in all."
+  notificationCenter(count: Int! = 30): NotificationCenter! @cost(weight: "10")
   "The newest notifications of the viewer, newest first."
-  myNotifications: [Notification!]! @cost(weight: "10")
+  myNotifications: [Notification!]!
+    @cost(weight: "10")
+    @deprecated(
+      reason: "Use notificationCenter. Cancelled and deleted sessions are missing here."
+    )
   rulePlugins: [RulePlugin!]! @cost(weight: "10")
   "One version of a rule plugin. A version never changes, so clients can keep it. For a deleted version the answer is the current one of its major line that the client can run."
   rulePlugin(systemId: String!, version: String!): RulePlugin
@@ -400,8 +406,14 @@ type Mutation {
   "Restores the backups of a run in the background. Only for administrators."
   revertMigrationRun(input: RevertMigrationRunInput!): RevertMigrationRunPayload!
     @cost(weight: "10")
-  "Marks the given notifications of the viewer as read, or all of them without ids."
+  "Marks the given notifications of the viewer as read, or those of a session, or all of them without both."
   markNotificationsRead(input: MarkNotificationsReadInput!): MarkNotificationsReadPayload!
+    @cost(weight: "10")
+  "Deletes the given notifications of the viewer, or all of them without ids, and returns which ones it deleted."
+  deleteNotifications(input: DeleteNotificationsInput!): DeleteNotificationsPayload!
+    @cost(weight: "10")
+  "Takes back that the viewer deleted these notifications and returns which ones are there again."
+  restoreNotifications(input: RestoreNotificationsInput!): RestoreNotificationsPayload!
     @cost(weight: "10")
   confirmRuleSystemUpgrade(input: ConfirmRuleSystemUpgradeInput!): ConfirmRuleSystemUpgradePayload!
     @cost(weight: "10")
@@ -492,7 +504,7 @@ type Mutation {
     @cost(weight: "10")
   restoreStatblock(input: RestoreStatblockInput!): RestoreStatblockPayload!
     @cost(weight: "10")
-  "Changes the preferences of the viewer. A field without a value stays as it is."
+  "Changes the preferences of the viewer. A field without a value stays as it is, a list replaces the former one."
   updateMyPreferences(input: UpdateMyPreferencesInput!): UpdateMyPreferencesPayload!
     @cost(weight: "10")
   createWorld(input: CreateWorldInput!): CreateWorldPayload! @cost(weight: "10")
@@ -1451,6 +1463,11 @@ type DeleteEncounterPayload {
   errors: [DeleteEncounterError!]
 }
 
+type DeleteNotificationsPayload {
+  notificationIds: [ID!]
+  errors: [DeleteNotificationsError!]
+}
+
 type DeleteOrphanedImagesPayload {
   cleanupResult: CleanupResult
 }
@@ -1827,9 +1844,18 @@ type Notification {
   isRead: Boolean!
 }
 
+"The notifications of the viewer in the campaigns that the viewer is a member of."
+type NotificationCenter {
+  "The newest ones, newest first."
+  notifications: [Notification!]!
+  totalCount: Int!
+  unreadCount: Int!
+}
+
 type NotificationSession {
   sessionId: ID!
   title: String!
+  isDeleted: Boolean!
 }
 
 type NpcAppearances {
@@ -2163,6 +2189,11 @@ type RestoreDateProposalPayload {
 type RestoreEncounterPayload {
   encounter: Encounter
   errors: [RestoreEncounterError!]
+}
+
+type RestoreNotificationsPayload {
+  notificationIds: [ID!]
+  errors: [RestoreNotificationsError!]
 }
 
 type RestoreSessionLogPayload {
@@ -2705,6 +2736,8 @@ type UserPreferences {
   studioHintDismissed: Boolean
   measurementSystem: MeasurementSystem
   paperFormat: PaperFormat
+  "The news that the viewer gets no mail about. They still show up in the notification center."
+  mutedMails: [NotificationKind!]!
 }
 
 type ValidationError implements Error {
@@ -2913,6 +2946,8 @@ union DeleteCharacterError = ValidationError
 
 union DeleteEncounterError = ValidationError
 
+union DeleteNotificationsError = ValidationError
+
 union DeleteRemovedContentError = ValidationError
 
 union DeleteSessionError = ValidationError
@@ -2994,6 +3029,8 @@ union RestoreContentPackError = ValidationError
 union RestoreDateProposalError = ValidationError
 
 union RestoreEncounterError = ValidationError
+
+union RestoreNotificationsError = ValidationError
 
 union RestoreSessionError = ValidationError
 
@@ -3464,6 +3501,10 @@ input DeleteEncounterInput {
   id: ID!
 }
 
+input DeleteNotificationsInput {
+  ids: [ID!]
+}
+
 input DeleteRemovedContentInput {
   items: [RemovedContentInput!]!
 }
@@ -3610,6 +3651,7 @@ input LootMarkInput {
 
 input MarkNotificationsReadInput {
   ids: [ID!]
+  sessionId: ID
 }
 
 input MarkSessionFightLootInput {
@@ -3789,6 +3831,10 @@ input RestoreDateProposalInput {
 
 input RestoreEncounterInput {
   id: ID!
+}
+
+input RestoreNotificationsInput {
+  ids: [ID!]!
 }
 
 input RestoreSessionInput {
@@ -4022,6 +4068,7 @@ input UpdateMyPreferencesInput {
   studioHintDismissed: Boolean
   measurementSystem: MeasurementSystem
   paperFormat: PaperFormat
+  mutedMails: [NotificationKind!]
 }
 
 input UpdateSessionLogInput {
@@ -4277,6 +4324,9 @@ enum NotificationKind {
   POLL_OPENED
   DATE_PROPOSED
   DATE_FIXED
+  SESSION_CREATED
+  SESSION_MOVED
+  SESSION_CANCELLED
 }
 
 enum PaperFormat {

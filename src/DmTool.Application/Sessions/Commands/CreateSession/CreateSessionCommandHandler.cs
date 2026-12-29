@@ -48,7 +48,7 @@ public sealed class CreateSessionCommandHandler(
         }
 
         await sessions.AddAsync(session, cancellationToken);
-        await notifier.NotifyAsync(SessionSnapshot.New, session, campaign, cancellationToken);
+        await notifier.NotifyAsync(SessionSnapshot.New, session, campaign);
 
         return await responses.CreateAsync(session, campaign, cancellationToken);
     }

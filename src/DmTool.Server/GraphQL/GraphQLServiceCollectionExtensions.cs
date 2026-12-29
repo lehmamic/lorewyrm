@@ -1,3 +1,4 @@
+using DmTool.Application.Abstractions.Mail;
 using DmTool.Application.Appearances;
 using DmTool.Application.Articles;
 using DmTool.Application.Campaigns;
@@ -23,6 +24,7 @@ using DmTool.Domain.Users;
 using DmTool.Domain.Worlds;
 using DmTool.Server.GraphQL.Errors;
 using DmTool.Server.GraphQL.Ids;
+using DmTool.Server.GraphQL.Links;
 using DmTool.Server.GraphQL.Users;
 using HotChocolate.Execution.Configuration;
 using NodaTime;
@@ -34,6 +36,8 @@ public static class GraphQLServiceCollectionExtensions
 {
     public static IHostApplicationBuilder AddApiGraphQL(this IHostApplicationBuilder builder)
     {
+        builder.Services.AddSingleton<ISessionLinks, SessionLinks>();
+
         builder.Services
             .AddGraphQLServer()
             .AddQueryType<Query>()

@@ -15,22 +15,34 @@ internal sealed record NotificationDocument(
     UserId ActorId,
     LocalDateTime? Date,
     Instant CreatedAt,
-    Instant? ReadAt)
+    Instant? ReadAt,
+    NotificationKind? ActualKind,
+    Instant? DeletedAt)
 {
     public const string CollectionName = "notifications";
 
-    public static NotificationDocument From(Notification notification) =>
-        new(
+    public static NotificationDocument From(Notification notification)
+    {
+        var known = KindForOldReplicas(notification.Kind);
+
+        return new NotificationDocument(
             notification.Id,
             notification.RecipientId,
-            notification.Kind,
+            known,
             notification.CampaignId,
             notification.SessionId,
             notification.ActorId,
             notification.Date,
             notification.CreatedAt,
-            notification.ReadAt);
+            notification.ReadAt,
+            known == notification.Kind ? null : notification.Kind,
+            notification.DeletedAt);
+    }
 
     public Notification ToNotification() =>
-        new(Id, RecipientId, Kind, CampaignId, SessionId, ActorId, Date, CreatedAt, ReadAt);
+        new(Id, RecipientId, ActualKind ?? Kind, CampaignId, SessionId, ActorId, Date, CreatedAt, ReadAt, DeletedAt);
+
+    // During a rollout the replicas of the previous version cannot read a kind they do not know
+    private static NotificationKind KindForOldReplicas(NotificationKind kind) =>
+        kind is NotificationKind.PollOpened or NotificationKind.DateProposed ? kind : NotificationKind.DateFixed;
 }

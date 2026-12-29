@@ -1,3 +1,4 @@
+using DmTool.Domain.Notifications;
 using DmTool.Domain.Users;
 using NodaTime;
 
@@ -10,7 +11,8 @@ internal sealed record UserPreferencesDocument(
     bool? StudioHintDismissed,
     MeasurementSystem? MeasurementSystem,
     PaperFormat? PaperFormat,
-    Instant? UpdatedAt)
+    Instant? UpdatedAt,
+    IReadOnlyList<NotificationKind>? MutedMails)
 {
     public const string CollectionName = "userPreferences";
 
@@ -22,8 +24,9 @@ internal sealed record UserPreferencesDocument(
             preferences.StudioHintDismissed,
             preferences.MeasurementSystem,
             preferences.PaperFormat,
-            preferences.UpdatedAt);
+            preferences.UpdatedAt,
+            preferences.MutedMails);
 
     public UserPreferences ToUserPreferences() =>
-        new(Id, Theme, Locale, StudioHintDismissed, MeasurementSystem, PaperFormat, UpdatedAt);
+        new(Id, Theme, Locale, StudioHintDismissed, MeasurementSystem, PaperFormat, UpdatedAt, MutedMails);
 }

@@ -74,6 +74,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<MigrationTrial>();
         services.AddScoped<SessionAccess>();
         services.AddScoped<SessionNotifier>();
+        services.AddScoped<SessionMailer>();
         services.AddScoped<SessionResponses>();
         services.AddScoped<SessionEditor>();
         services.AddScoped<CurrentConditions>();

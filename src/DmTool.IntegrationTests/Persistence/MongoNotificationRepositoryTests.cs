@@ -1,0 +1,131 @@
+using DmTool.Domain.Campaigns;
+using DmTool.Domain.Notifications;
+using DmTool.Domain.Sessions;
+using DmTool.Domain.Users;
+using DmTool.Infrastructure.Persistence.Notifications;
+using DmTool.Testing;
+using MongoDB.Bson;
+using MongoDB.Driver;
+using NodaTime;
+
+namespace DmTool.IntegrationTests.Persistence;
+
+public sealed class MongoNotificationRepositoryTests : IClassFixture<MongoFixture>
+{
+    private static readonly Instant Now = WorldFactory.CreatedAt;
+
+    private readonly UserId _mira = UserId.New();
+    private readonly UserId _tom = UserId.New();
+    private readonly CampaignId _campaign = CampaignId.New();
+    private readonly IMongoDatabase _database;
+    private readonly MongoNotificationRepository _repository;
+
+    public MongoNotificationRepositoryTests(MongoFixture mongo)
+    {
+        _database = mongo.NewDatabase();
+        _repository = new MongoNotificationRepository(_database);
+    }
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    private IMongoCollection<BsonDocument> Raw => _database.GetCollection<BsonDocument>(NotificationDocument.CollectionName);
+
+    [Fact]
+    public async Task CountsAndPagesOnlyTheGivenCampaigns()
+    {
+        var session = SessionIn(_campaign);
+        var elsewhere = SessionIn(CampaignId.New());
+        var first = await AddAsync(_mira, session, minute: 0);
+        var second = await AddAsync(_mira, session, minute: 1);
+        var newest = await AddAsync(_mira, session, minute: 2);
+        await AddAsync(_mira, elsewhere, minute: 3);
+        await AddAsync(_tom, session, minute: 4);
+        await _repository.MarkReadAsync(_mira, [first], null, Now, Token);
+
+        var page = await _repository.ListInCampaignsAsync(_mira, [_campaign], 2, Token);
+
+        Assert.Equal([newest, second], page.Notifications.Select(notification => notification.Id));
+        Assert.Equal((3, 2), (page.TotalCount, page.UnreadCount));
+        var none = await _repository.ListInCampaignsAsync(_mira, [], 2, Token);
+        Assert.Equal((0, 0, 0), (none.Notifications.Count, none.TotalCount, none.UnreadCount));
+    }
+
+    [Fact]
+    public async Task MarksTheNotificationsOfOneSessionAsRead()
+    {
+        var session = SessionIn(_campaign);
+        var read = await AddAsync(_mira, session);
+        await AddAsync(_mira, SessionIn(_campaign));
+        await AddAsync(_tom, session);
+
+        await _repository.MarkReadAsync(_mira, null, session.Id, Now, Token);
+
+        Assert.Equal(
+            read,
+            Assert.Single(await _repository.ListNewestAsync(_mira, 40, Token), notification => notification.ReadAt is not null).Id);
+        Assert.Null(Assert.Single(await _repository.ListNewestAsync(_tom, 40, Token)).ReadAt);
+    }
+
+    [Fact]
+    public async Task DeletesAndRestoresOnlyOwnNotifications()
+    {
+        var session = SessionIn(_campaign);
+        var (first, second) = (await AddAsync(_mira, session), await AddAsync(_mira, session, minute: 1));
+        var foreign = await AddAsync(_tom, session);
+
+        Assert.Equal([first], await _repository.DeleteAsync(_mira, [first, foreign], Now, Token));
+        Assert.Equal([second], await _repository.DeleteAsync(_mira, null, Now, Token));
+        Assert.Empty(await _repository.DeleteAsync(_mira, null, Now, Token));
+        Assert.Empty(await _repository.ListNewestAsync(_mira, 40, Token));
+        Assert.Equal(0, (await _repository.ListInCampaignsAsync(_mira, [_campaign], 40, Token)).TotalCount);
+        Assert.Single(await _repository.ListNewestAsync(_tom, 40, Token));
+
+        Assert.Empty(await _repository.RestoreAsync(_tom, [first], Token));
+        Assert.Equal([first], await _repository.RestoreAsync(_mira, [first], Token));
+        Assert.Equal(first, Assert.Single(await _repository.ListNewestAsync(_mira, 40, Token)).Id);
+    }
+
+    [Theory]
+    [InlineData(NotificationKind.PollOpened, "PollOpened")]
+    [InlineData(NotificationKind.DateProposed, "DateProposed")]
+    [InlineData(NotificationKind.DateFixed, "DateFixed")]
+    [InlineData(NotificationKind.SessionCreated, "DateFixed")]
+    [InlineData(NotificationKind.SessionMoved, "DateFixed")]
+    [InlineData(NotificationKind.SessionCancelled, "DateFixed")]
+    public async Task AReplicaOfThePreviousVersionReadsAKindThatItKnows(NotificationKind kind, string readByOldReplica)
+    {
+        await AddAsync(_mira, SessionIn(_campaign), kind: kind);
+
+        var stored = await Raw.Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(Token);
+
+        Assert.Equal(readByOldReplica, stored["kind"].AsString);
+        Assert.Equal(kind, Assert.Single(await _repository.ListNewestAsync(_mira, 40, Token)).Kind);
+    }
+
+    [Fact]
+    public async Task ReadsADocumentOfThePreviousVersion()
+    {
+        var id = await AddAsync(_mira, SessionIn(_campaign), kind: NotificationKind.PollOpened);
+        await Raw.UpdateOneAsync(
+            Builders<BsonDocument>.Filter.Empty,
+            Builders<BsonDocument>.Update.Unset("actualKind").Unset("deletedAt"),
+            cancellationToken: Token);
+
+        var found = Assert.Single((await _repository.ListInCampaignsAsync(_mira, [_campaign], 40, Token)).Notifications);
+
+        Assert.Equal((id, NotificationKind.PollOpened, null), (found.Id, found.Kind, found.DeletedAt));
+        Assert.Equal([id], await _repository.DeleteAsync(_mira, null, Now, Token));
+    }
+
+    private static Session SessionIn(CampaignId campaign) => Session.Create(campaign, "Session 1", null, Now);
+
+    private async Task<NotificationId> AddAsync(
+        UserId recipient, Session session, int minute = 0, NotificationKind kind = NotificationKind.SessionMoved)
+    {
+        var notification = Notification.Create(
+            recipient, kind, session, UserId.New(), null, Now + Duration.FromMinutes(minute));
+        await _repository.AddAsync([notification], Token);
+
+        return notification.Id;
+    }
+}

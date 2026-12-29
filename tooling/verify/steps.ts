@@ -21,6 +21,7 @@ import {
 import { CliError, didYouMean, script as cliScript } from './cli.ts';
 import { repository } from './instance.ts';
 import { people } from './issuer.ts';
+import { findLink, readMail, searchMails } from './mail.ts';
 import { type Recorder, renderRequest } from './recorder.ts';
 import type { StepResult } from './report.ts';
 import type { PageSize, Surface, SurfaceName } from './surface.ts';
@@ -154,26 +155,26 @@ async function signIn({ page, surface }: PageContext) {
   await expect(navigation).toBeVisible({ timeout });
 }
 
-async function openMail({ page, person, mailUrl }: PageContext, subject: string): Promise<StepOutput> {
-  const query = encodeURIComponent(`to:"${people[person].email}" subject:"${subject}"`);
+async function openMail({ page, person, mailUrl }: PageContext, subject: string, label?: string): Promise<StepOutput> {
+  const { email } = people[person];
   let id: string | undefined;
   await expect
-    .poll(
-      async () => {
-        const found = await (await fetch(`${mailUrl}/api/v1/search?query=${query}`)).json();
-        id = (found as { messages: { ID: string }[] }).messages[0]?.ID;
-        return id;
-      },
-      { timeout: 20_000, message: `no mail to ${people[person].email} with "${subject}" in the subject` },
-    )
-    .toBeDefined();
-  const { Text: text } = (await (await fetch(`${mailUrl}/api/v1/message/${id}`)).json()) as { Text: string };
-  const link = /https?:\/\/\S+/.exec(text)?.[0];
-  if (!link) {
-    throw new Error('The mail has no link.');
-  }
+    .poll(async () => ([id] = await searchMails(mailUrl, email, subject)).length, {
+      timeout: 20_000,
+      message: `no mail to ${email} with "${subject}" in the subject`,
+    })
+    .toBeGreaterThan(0);
+  const text = await readMail(mailUrl, id!);
+  const link = findLink(text, label);
   await page.goto(link);
-  return { text: text.trimEnd(), data: { mail: text, link } };
+  return { text, data: { mail: text, link } };
+}
+
+async function expectNoMail({ person, mailUrl }: StepContext, subject: string) {
+  const { email } = people[person];
+  if ((await searchMails(mailUrl, email, subject)).length > 0) {
+    throw new Error(`There is a mail to ${email} with "${subject}" in the subject.`);
+  }
 }
 
 async function settle({ page, recorder }: PageContext) {
@@ -915,9 +916,19 @@ export const verbs: Record<string, Verb> = {
   mail: {
     group: 'Go',
     only: 'web',
-    usage: 'mail "<subject>"',
-    summary: 'waits for the newest mail to this person, prints it and opens its link',
-    parse: withValue(openMail),
+    usage: 'mail "<subject>" ["<text before the link>"]',
+    summary: 'waits for the newest mail to this person, prints it and opens its first link, or the one after a text',
+    parse: (tokens) => {
+      const subject = takeValue(tokens);
+      const label = tokens.length > 0 ? takeValue(tokens) : undefined;
+      return (context) => openMail(context, subject, label);
+    },
+  },
+  'no-mail': {
+    group: 'Check',
+    usage: 'no-mail "<subject>"',
+    summary: 'passes when no mail to this person has it in the subject by now, so wait for a later mail first',
+    parse: withValue(expectNoMail),
   },
   size: {
     group: 'Go',

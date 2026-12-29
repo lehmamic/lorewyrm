@@ -565,6 +565,18 @@ msgid "{taken} of {places}"
 msgstr "{taken} von {places}"
 
 #: src/packages/shared/src/notifications/use-notification-text.ts
+msgid "{title} has moved to {date}"
+msgstr "{title} ist auf {date} verschoben"
+
+#: src/packages/shared/src/notifications/use-notification-text.ts
+msgid "{title} is cancelled"
+msgstr "{title} ist abgesagt"
+
+#: src/packages/shared/src/notifications/use-notification-text.ts
+msgid "{title} on {date} is cancelled"
+msgstr "{title} am {date} ist abgesagt"
+
+#: src/packages/shared/src/notifications/use-notification-text.ts
 msgid "{title} takes place on {date}"
 msgstr "{title} findet am {date} statt"
 
@@ -684,8 +696,20 @@ msgid "A run appears here when a new version of a rule system is installed or co
 msgstr "Ein Lauf erscheint hier, wenn eine neue Version eines Regelsystems installiert oder bestätigt wird oder wenn Einträge neue IDs erhalten."
 
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
-msgid "A summary before every session."
-msgstr "Eine Zusammenfassung vor jeder Session."
+msgid "A session gets another date."
+msgstr "Eine Session bekommt einen anderen Termin."
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "A session is planned with a date."
+msgstr "Eine Session wird mit einem Termin geplant."
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "A session no longer takes place."
+msgstr "Eine Session findet nicht mehr statt."
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "A session without a date gets one."
+msgstr "Eine Session ohne Termin bekommt einen."
 
 #: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
 msgid "A version appears here when a rule plugin is uploaded to the server."
@@ -1569,6 +1593,10 @@ msgstr "Abbrechen"
 msgid "Cancel the poll"
 msgstr "Umfrage abbrechen"
 
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "Cancelled sessions"
+msgstr "Abgesagte Sessions"
+
 #: src/packages/shared/src/sessions/use-session-actions.ts
 msgid "Cancelled the date poll of {title}"
 msgstr "Terminumfrage von {title} abgebrochen"
@@ -1913,6 +1941,10 @@ msgstr "Person wählen oder eingeben"
 #: src/packages/shared/src/characters/character-images-dialog.tsx
 msgid "Choose the section"
 msgstr "Ausschnitt wählen"
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "Choose which news also reaches you by mail, at the address of your account. Several changes within a few minutes come as one mail. Notifications in the app always arrive."
+msgstr "Wähle, welche Neuigkeiten du auch per Mail bekommst, an die Adresse deines Kontos. Mehrere Änderungen innerhalb weniger Minuten kommen in einer Mail. Benachrichtigungen in der App kommen immer an."
 
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "Choose who fights, then roll initiative."
@@ -2333,13 +2365,9 @@ msgstr "Terminumfrage"
 msgid "Date poll…"
 msgstr "Terminumfrage…"
 
-#: src/packages/shared/src/notifications/notification-bell.tsx
-msgid "Date polls and fixed dates show up here."
-msgstr "Terminumfragen und fixierte Termine erscheinen hier."
-
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
-msgid "Date polls, fixed dates and new session logs."
-msgstr "Terminumfragen, fixe Termine und neue Session-Logs."
+msgid "Date polls"
+msgstr "Terminumfragen"
 
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Day"
@@ -2393,6 +2421,10 @@ msgstr "{name} löschen"
 msgid "Delete {title}"
 msgstr "{title} löschen"
 
+#: src/packages/shared/src/notifications/notification-bell.tsx
+msgid "Delete all"
+msgstr "Alle löschen"
+
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
 msgid "Delete all unused entries"
 msgstr "Alle unbenutzten Einträge löschen"
@@ -2416,6 +2448,10 @@ msgstr "Alle unbenutzten Versionen löschen"
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Delete campaign"
 msgstr "Kampagne löschen"
+
+#: src/packages/shared/src/notifications/notification-list.tsx
+msgid "Delete notification: {text}"
+msgstr "Benachrichtigung löschen: {text}"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "Delete this campaign"
@@ -2455,9 +2491,17 @@ msgstr "{name} gelöscht"
 msgid "Deleted {title}"
 msgstr "{title} gelöscht"
 
+#: src/packages/shared/src/notifications/use-notification-center.ts
+msgid "Deleted all notifications"
+msgstr "Alle Benachrichtigungen gelöscht"
+
 #: src/packages/shared/src/characters/use-character-labels.ts
 msgid "Deleted campaign"
 msgstr "Gelöschte Kampagne"
+
+#: src/packages/shared/src/notifications/use-notification-center.ts
+msgid "Deleted the notification"
+msgstr "Benachrichtigung gelöscht"
 
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 #: src/packages/shared/src/worlds/world-form.tsx
@@ -2664,10 +2708,6 @@ msgstr "Wirkung"
 #: src/packages/shared/src/pages/settings/profile-settings.tsx
 msgid "Email"
 msgstr "E-Mail"
-
-#: src/packages/shared/src/pages/settings/notification-settings.tsx
-msgid "Email summary"
-msgstr "E-Mail-Zusammenfassung"
 
 #: src/packages/shared/src/books/book-owner-search.tsx
 msgid "Emails are not verified: make sure you know who it is before you assign a book. Only people who have signed in once are listed."
@@ -3042,6 +3082,10 @@ msgstr "Vorgegeben durch das offizielle Setting {worldName}."
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Fixed by the official setting of the world."
 msgstr "Vorgegeben durch das offizielle Setting der Welt."
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "Fixed dates"
+msgstr "Fixe Termine"
 
 #: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Follows its base and stores only what differs."
@@ -4028,10 +4072,6 @@ msgstr "Besitz übertragen: {name}"
 msgid "Managed in your Lorewyrm account."
 msgstr "Wird in deinem Lorewyrm-Konto verwaltet."
 
-#: src/packages/shared/src/notifications/notification-bell.tsx
-msgid "Mark all as read"
-msgstr "Alle als gelesen markieren"
-
 #: src/packages/shared/src/articles/use-article-status-commands.tsx
 msgid "Mark article as ready"
 msgstr "Artikel als bereit markieren"
@@ -4258,6 +4298,10 @@ msgstr "Nach oben"
 msgid "Moved {title} here"
 msgstr "{title} hierher verschoben"
 
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "Moved sessions"
+msgstr "Verschobene Sessions"
+
 #: src/packages/shared/src/pages/characters/character-page.tsx
 #: src/packages/shared/src/pages/characters/my-characters-page.tsx
 #: src/packages/shared/src/shell/area-navigation.tsx
@@ -4332,6 +4376,10 @@ msgstr "Auswählen"
 #: src/packages/shared/src/workflows/shop/quantity-control.tsx
 msgid "Needs {missing} more"
 msgstr "{missing} zu wenig"
+
+#: src/packages/shared/src/notifications/notification-list.tsx
+msgid "new"
+msgstr "neu"
 
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "New"
@@ -4408,6 +4456,14 @@ msgstr "Neue Session-Logs"
 #: src/packages/shared/src/sessions/sessions-calendar.tsx
 msgid "New session on {date}"
 msgstr "Neue Session am {date}"
+
+#: src/packages/shared/src/notifications/use-notification-text.ts
+msgid "New session: {title} on {date}"
+msgstr "Neue Session: {title} am {date}"
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "New sessions"
+msgstr "Neue Sessions"
 
 #: src/packages/shared/src/app-commands/commands/statblock-commands.tsx
 #: src/packages/shared/src/statblocks/new-statblock.tsx
@@ -5098,6 +5154,10 @@ msgstr "Nichts wurde gelöscht"
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "Nothing was left out"
 msgstr "Es wurde nichts ausgelassen"
+
+#: src/packages/shared/src/notifications/notification-bell.tsx
+msgid "Notification settings"
+msgstr "Einstellungen der Benachrichtigungen"
 
 #: src/packages/shared/src/app/app-root.tsx
 #: src/packages/shared/src/notifications/notification-bell.tsx
@@ -7169,8 +7229,13 @@ msgstr "Meldung zeigen"
 
 #: src/packages/shared/src/compendium-cleanup/show-more-footer.tsx
 #: src/packages/shared/src/features/summarized-text.tsx
+#: src/packages/shared/src/notifications/notification-bell.tsx
 msgid "Show more"
 msgstr "Mehr anzeigen"
+
+#: src/packages/shared/src/notifications/notification-bell.tsx
+msgid "Show notifications"
+msgstr "Benachrichtigungen anzeigen"
 
 #: src/packages/shared/src/compendium/entry-version-notice.tsx
 msgid "Show the version that applies"
@@ -7429,10 +7494,6 @@ msgstr "Noch zu wählen: {missing}"
 #: src/packages/shared/src/workflows/choices/score-bonuses.tsx
 msgid "Still to hand out: {open}"
 msgstr "Noch zu verteilen: {open}"
-
-#: src/packages/shared/src/pages/settings/notification-settings.tsx
-msgid "Stored on this device until notifications are sent by the server."
-msgstr "Auf diesem Gerät gespeichert, bis der Server Benachrichtigungen verschickt."
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Story"
@@ -8380,6 +8441,7 @@ msgstr "Übergang entfernt"
 #: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
 #: src/packages/shared/src/pages/offline/offline-page.tsx
 #: src/packages/shared/src/pages/print/print-story-page.tsx
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
 #: src/packages/shared/src/rule-engine/rules-load-error.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
@@ -8511,10 +8573,6 @@ msgstr "{copy} auspacken"
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "Unpacked {copy}"
 msgstr "{copy} ausgepackt"
-
-#: src/packages/shared/src/notifications/notification-bell.tsx
-msgid "unread"
-msgstr "ungelesen"
 
 #: src/packages/shared/src/campaigns/rule-system-upgrade-section.tsx
 msgid "Until then everything stays as it is."
@@ -8730,10 +8788,6 @@ msgstr "Das bekommst du"
 #: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "What your character has appears here as you choose."
 msgstr "Was dein Charakter hat, erscheint hier, während du wählst."
-
-#: src/packages/shared/src/pages/settings/notification-settings.tsx
-msgid "WhatsApp group"
-msgstr "WhatsApp-Gruppe"
 
 #: src/packages/shared/src/pages/campaigns/campaign-settings-page.tsx
 msgid "When does the group usually play?"
@@ -8998,9 +9052,17 @@ msgstr "Du kannst mit den zuletzt berechneten Werten weiterspielen. Sie werden n
 msgid "You can undo it right afterwards."
 msgstr "Du kannst es direkt danach rückgängig machen."
 
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "You can vote on the date of a session."
+msgstr "Du kannst über den Termin einer Session abstimmen."
+
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 msgid "You get back"
 msgstr "Du bekommst zurück"
+
+#: src/packages/shared/src/notifications/notification-bell.tsx
+msgid "You have no notifications. Date polls and the dates of your sessions show up here."
+msgstr "Du hast keine Benachrichtigungen. Terminumfragen und die Termine deiner Sessions erscheinen hier."
 
 #: src/packages/shared/src/characters/assign-character-dialog.tsx
 msgid "You have no other active character with this rule system."
@@ -9042,6 +9104,10 @@ msgstr "Deine Charaktere konnten nicht geladen werden. Du kannst den Eintrag tro
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 msgid "Your choice applies as soon as you save it. You cannot change it on the sheet afterwards."
 msgstr "Deine Wahl gilt, sobald du sie speicherst. Auf dem Bogen kannst du sie danach nicht mehr ändern."
+
+#: src/packages/shared/src/pages/settings/notification-settings.tsx
+msgid "Your choice of mails could not be loaded."
+msgstr "Deine Auswahl der Mails konnte nicht geladen werden."
 
 #: src/packages/shared/src/workflows/use-leave-workflow.ts
 msgid "Your draft is kept."

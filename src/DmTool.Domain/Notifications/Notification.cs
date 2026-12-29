@@ -16,7 +16,8 @@ public sealed class Notification : Entity<NotificationId>
         UserId actorId,
         LocalDateTime? date,
         Instant createdAt,
-        Instant? readAt)
+        Instant? readAt,
+        Instant? deletedAt = null)
     {
         Id = id;
         RecipientId = recipientId;
@@ -27,6 +28,7 @@ public sealed class Notification : Entity<NotificationId>
         Date = date;
         CreatedAt = createdAt;
         ReadAt = readAt;
+        DeletedAt = deletedAt;
     }
 
     public UserId RecipientId { get; }
@@ -44,6 +46,8 @@ public sealed class Notification : Entity<NotificationId>
     public Instant CreatedAt { get; }
 
     public Instant? ReadAt { get; }
+
+    public Instant? DeletedAt { get; }
 
     public static Notification Create(
         UserId recipient, NotificationKind kind, Session session, UserId actor, LocalDateTime? date, Instant now) =>

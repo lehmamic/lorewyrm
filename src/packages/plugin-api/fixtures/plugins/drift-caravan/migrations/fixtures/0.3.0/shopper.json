@@ -1,0 +1,54 @@
+{
+  "systemId": "drift-caravan",
+  "level": 1,
+  "values": {
+    "stamina": 3
+  },
+  "choices": {
+    "drift-caravan:role:drover#craft": {
+      "entries": [
+        "drift-caravan:tool:chisel"
+      ]
+    },
+    "drift-caravan:role:drover#kit": {
+      "options": [
+        "coins"
+      ]
+    },
+    "drift-caravan:home:dune#kit": {
+      "options": [
+        "coins"
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "drift-caravan:role:drover"
+    },
+    {
+      "id": "drift-caravan:home:dune"
+    },
+    {
+      "id": "drift-caravan:gear:rope",
+      "as": "purchased",
+      "quantity": 2
+    },
+    {
+      "id": "drift-caravan:gear:sling-pellets",
+      "as": "purchased",
+      "quantity": 40,
+      "bundle": 20
+    },
+    {
+      "id": "drift-caravan:gear:sling-pellets",
+      "as": "purchased",
+      "quantity": 10,
+      "bundle": 10
+    },
+    {
+      "id": "drift-caravan:tool:hand-drum",
+      "as": "purchased",
+      "quantity": 1
+    }
+  ]
+}

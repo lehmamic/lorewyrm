@@ -21,7 +21,7 @@ An administrator uploads a rule plugin or a content pack to the running server. 
 - `lorewyrm plugin dev --target local` uploads after every change.
 - `lorewyrm upload <folder> --dry-run` before a release: it prints the trial migration and ends with exit code 1 on a failure.
 - The folder in `Compendium:PackPath`, which the server reads at its start. This is how the sample packs get in.
-- There is no page for it. `Administration` in `Areas` lists the installed packs under `Content packs` and a rename under `Migrations`.
+- There is no page for it. `Administration` in `Areas` lists the installed plugins and packs under `Extensions` and a rename under `Migrations`.
 
 ## Driving it with verify.ts
 

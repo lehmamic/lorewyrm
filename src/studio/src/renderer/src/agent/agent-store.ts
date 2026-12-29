@@ -1,4 +1,4 @@
-import type { CurrentView, PlatformStorage } from '@lorewyrm/shared';
+import type { CurrentView } from '@lorewyrm/shared';
 
 import {
   type AgentEvent,
@@ -15,16 +15,12 @@ import {
 } from '../../../preload/agent-api';
 import { SteeringStore } from '../app-control/steering-store';
 
-export const panelLimits = { min: 340, initial: 460, max: 900 };
-
 export type AgentJobState = { kind: AgentJobKind; title: string | null; result: AgentJobResult | null };
 
 export type AgentState = {
   view: AgentsView | null;
   sessions: AgentSession[];
   selectedId: string | null;
-  isOpen: boolean;
-  width: number;
   isStarting: boolean;
   failure: AgentFailure | null;
   job: AgentJobState | null;
@@ -34,18 +30,11 @@ export type AgentState = {
 type AgentRun = Pick<AgentSession, 'id' | 'run'>;
 type OutputListener = (output: TerminalOutput) => void;
 
-const openKey = 'dm-tool-agent-panel-open';
-const widthKey = 'dm-tool-agent-panel-width';
 const initialSize: TerminalSize = { columns: 80, rows: 24 };
 const submitDelayMs = 150;
 
 export const isSessionOf = (session: AgentSession, view: CurrentView): boolean =>
   session.campaignId === view.campaignId && (view.campaignId !== null || session.worldId === view.worldId);
-
-export function readWidth(stored: string | null): number {
-  const width = Number(stored ?? Number.NaN);
-  return Number.isFinite(width) ? Math.min(panelLimits.max, Math.max(panelLimits.min, width)) : panelLimits.initial;
-}
 
 const withoutControlCharacters = (text: string) => text.replace(/[\s\p{Cc}]+/gu, ' ').trim();
 
@@ -56,16 +45,11 @@ export class AgentStore {
   private readonly shownEnds = new Map<string, number>();
   private readonly outputListeners = new Map<string, Set<OutputListener>>();
 
-  constructor(
-    readonly api: StudioAgentsApi,
-    private readonly storage: PlatformStorage,
-  ) {
+  constructor(readonly api: StudioAgentsApi) {
     this.state = {
       view: null,
       sessions: [],
       selectedId: null,
-      isOpen: storage.get(openKey) === 'true',
-      width: readWidth(storage.get(widthKey)),
       isStarting: false,
       failure: null,
       job: null,
@@ -106,16 +90,6 @@ export class AgentStore {
     this.shownEnds.set(`${id}:${run}`, end);
   }
 
-  setOpen(isOpen: boolean): void {
-    this.storage.set(openKey, String(isOpen));
-    this.set({ isOpen });
-  }
-
-  setWidth(width: number): void {
-    this.storage.set(widthKey, String(width));
-    this.set({ width });
-  }
-
   select(selectedId: string): void {
     this.set({ selectedId, failure: null });
   }
@@ -142,7 +116,6 @@ export class AgentStore {
       await this.start(view, locale, prompt);
       return;
     }
-    this.setOpen(true);
     this.select(target.id);
     this.steering.grant(target.id);
     try {
@@ -164,11 +137,9 @@ export class AgentStore {
 
   async runJob(kind: AgentJobKind, context: CurrentView, locale: string): Promise<void> {
     if (this.state.job && !this.state.job.result) {
-      this.setOpen(true);
       return;
     }
     const job: AgentJobState = { kind, title: context.title, result: null };
-    this.setOpen(true);
     this.set({ job, failure: null });
     const result = await this.api.jobs
       .run({ kind, context, locale })
@@ -197,7 +168,6 @@ export class AgentStore {
     if (this.state.isStarting) {
       return null;
     }
-    this.setOpen(true);
     this.set({ isStarting: true, failure: null });
     const { session, failure } = await start().catch((): StartSessionResult => ({
       session: null,

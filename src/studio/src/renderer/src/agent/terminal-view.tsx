@@ -5,6 +5,7 @@ import { Terminal } from '@xterm/xterm';
 import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { useTheme } from '@lorewyrm/design-system';
+import { keepsEscape, takesFocus } from '@lorewyrm/shared';
 
 import type { AgentSession } from '../../../preload/agent-api';
 import { useAgentState, useAgentStore } from './agent-store-context';
@@ -31,6 +32,8 @@ export function TerminalView({ session: { id, run, isRunning }, label, onLeave }
   const { resolvedTheme } = useTheme();
   const container = useRef<HTMLDivElement>(null);
   const terminal = useRef<Terminal | null>(null);
+  // Activity runs the effects again each time the panel is shown, which is no request for the focus
+  const answeredRequest = useRef<number | null>(null);
   const leave = useEffectEvent(onLeave);
 
   useEffect(() => {
@@ -122,10 +125,16 @@ export function TerminalView({ session: { id, run, isRunning }, label, onLeave }
   }, [resolvedTheme]);
 
   useEffect(() => {
-    if (isRunning) {
+    Object.keys(takesFocus).forEach((name) => terminal.current?.textarea?.toggleAttribute(name, isRunning));
+  }, [id, run, label, isRunning]);
+
+  useEffect(() => {
+    const request = isRunning ? focusRequests : null;
+    if (request !== null && request !== answeredRequest.current) {
       terminal.current?.focus();
     }
+    answeredRequest.current = request;
   }, [isRunning, focusRequests]);
 
-  return <TerminalRoot ref={container} />;
+  return <TerminalRoot ref={container} {...keepsEscape} />;
 }

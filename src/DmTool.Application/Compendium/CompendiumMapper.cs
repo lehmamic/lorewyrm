@@ -51,7 +51,10 @@ internal static partial class CompendiumMapper
             reading.SchemaVersion,
             labels.Of(reading, targets),
             rarities.Of(reading),
-            replacedIds);
+            replacedIds,
+            reading.Completion is { } completion
+                ? new EntryCompletionResponse(completion.PackId.Value, completion.Source.Source, completion.Source.Page, completion.Parts)
+                : null);
     }
 
     public static partial CompendiumEntrySourceResponse ToResponse(this EntrySource source);

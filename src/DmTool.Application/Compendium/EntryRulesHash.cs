@@ -6,10 +6,11 @@ namespace DmTool.Application.Compendium;
 
 internal static class EntryRulesHash
 {
-    public static string Of(EntryLayer layer)
+    public static string Of(EntryView view)
     {
-        var rules = layer.Rules;
-        var languages = new HashSet<string>([layer.OriginalLanguage, .. layer.Name.Texts.Keys], StringComparer.Ordinal);
+        var (layer, rules) = (view.Layer, view.Rules);
+        var languages = new HashSet<string>(
+            [layer.OriginalLanguage, .. layer.Name.Texts.Keys, .. view.Completion?.Languages ?? []], StringComparer.Ordinal);
         using var buffer = new MemoryStream();
         using (var writer = new Utf8JsonWriter(buffer))
         {

@@ -1260,6 +1260,8 @@ type CompendiumEntry {
   rarity: EntryRarity
   "The former ids of this entry that still lead to it."
   replacedIds: [String!]!
+  "The parts that the book of the entry does not have and that come from the SRD. Null when nothing does."
+  completion: EntryCompletion
   "What the entry belongs to, and then what belongs to it, as the entry views of the rule plugin declare it. Entries of closed books are left out. Empty for a locked entry."
   relations: [EntryRelation!]! @cost(weight: "0")
   "The rolls of the entry as resolved expressions, such as 1d20+7 or DC 15 DEX. With a campaign (by default the one the entry was read in) its rule plugin resolves them, else the latest plugin of the system; a character draft (JSON) is the owner or caster."
@@ -1610,6 +1612,17 @@ type EncounterSession {
 type EndSessionFightPayload {
   session: Session
   errors: [EndSessionFightError!]
+}
+
+"What the book of an entry does not have, so that it comes from the SRD of the rule system."
+type EntryCompletion {
+  "The id of the source the parts come from."
+  source: String!
+  page: Int
+  "The parts, named as in omits of a content pack: image, tags, choices, data.<key>, description.<language> and so on."
+  parts: [String!]!
+  "The name, license and attribution of the source."
+  credit: SourceCredit @cost(weight: "0")
 }
 
 type EntryFacet {
@@ -2612,6 +2625,13 @@ type SetSessionLogSecretReleasePayload {
 type SetSessionNpcPayload {
   session: Session
   errors: [SetSessionNpcError!]
+}
+
+type SourceCredit {
+  name: String!
+  license: String!
+  "The attribution the license asks for, as Markdown."
+  attribution: String
 }
 
 type StartCampaignCharacterPayload {

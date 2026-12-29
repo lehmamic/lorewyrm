@@ -32,7 +32,8 @@ public sealed class CompendiumTools(IMediator mediator)
     [McpServerTool(Name = "get_compendium_entries", ReadOnly = true)]
     [Description(
         "Returns compendium entries by their ids (<system>:<type>:<slug>), across rule systems. Unknown ids are left out. "
-        + "An entry of a book that is closed to the caller is restricted: only its name, which is only in the book.")]
+        + "An entry of a book that is closed to the caller is restricted: only its name, which is only in the book. "
+        + "completion names the parts that the book does not have and that come from the SRD.")]
     public async Task<IReadOnlyList<CompendiumEntryResponse>> GetCompendiumEntries(
         [Description("The entry ids, e.g. dnd-2024:spell:fire-bolt.")] string[] ids,
         [Description("Language of the texts, en or de.")] string locale = "en",

@@ -38,7 +38,10 @@ internal sealed class GlassOrchard
         orchard.Context.Has(InstalledPlugin());
         orchard.Context.SourceAccess.System = System;
         orchard.Context.SourceAccess.ReadsEverything = true;
-        await orchard.ImportAsync(File.ReadAllText(Path.Combine(Plugin, "compendium", "glass-orchard-srd", "pack.json")));
+        var srd = Path.Combine(Plugin, "compendium", "glass-orchard-srd");
+        await orchard.ImportAsync(
+            File.ReadAllText(Path.Combine(srd, "pack.json")),
+            Directory.GetFiles(Path.Combine(srd, "images")).ToDictionary(file => Path.GetFileName(file), File.ReadAllBytes));
         await orchard.ImportAsync(File.ReadAllText(Path.Combine(
             Repository.Root, "tooling", "verify", "fixtures", "content-packs", "glass-orchard-almanac", "pack.json")));
 
@@ -47,9 +50,9 @@ internal sealed class GlassOrchard
 
     public void UnlockTheAlmanac() => Context.SourceAccess.UnlockedBooks.Add(Book);
 
-    public async Task ImportAsync(string pack) =>
+    public async Task ImportAsync(string pack, Dictionary<string, byte[]>? images = null) =>
         await new ImportContentPackCommandHandler(Context.ContentPackImporter, Context.WriteLock, Context.MigrationRuns)
-            .Handle(new ImportContentPackCommand(pack, new Dictionary<string, byte[]>()), Token);
+            .Handle(new ImportContentPackCommand(pack, images ?? []), Token);
 
     public Task ImportExtrasAsync(params JsonObject[] entries) => ImportAsync(Pack("orchard-extras", "1.0.0", entries));
 
@@ -140,7 +143,7 @@ internal sealed class GlassOrchard
         return RulePlugin.Install(
             PluginManifest.Create(
                 System,
-                PluginVersion.From("0.2.0"),
+                PluginVersion.From("0.3.0"),
                 ApiVersion.From("1.43"),
                 new Dictionary<string, string> { ["en"] = "Glass Orchard", ["de"] = "Glasgarten" },
                 ["en", "de"],

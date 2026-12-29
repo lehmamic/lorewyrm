@@ -75,6 +75,20 @@ describe('DashboardPage', () => {
     );
   });
 
+  it('says when there are more new session logs than it shows', async () => {
+    renderApp({
+      path: '/',
+      fetchGraphQL: createFixtureApi({
+        campaigns: [campaignFixture()],
+        newSessionLogs: Array.from({ length: 6 }, (_, index) => newSessionLogFixture({ logId: `log-${index}` })),
+      }),
+    });
+
+    const section = await screen.findByRole('region', { name: 'New session logs' });
+    expect(within(section).getAllByRole('link')).toHaveLength(5);
+    expect(section).toHaveTextContent('Only the newest 5 are shown.');
+  });
+
   it('lists the new session logs of others and links each to its entry', async () => {
     const { container } = renderApp({
       path: '/',

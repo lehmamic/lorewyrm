@@ -252,7 +252,7 @@ public sealed class CharacterStateVersionTests
             "{}",
             new Dictionary<string, string>(),
             new Dictionary<ContentPackId, string>(),
-            new Dictionary<CompendiumEntryId, ContentPackId>()));
+            new Dictionary<CompendiumEntryId, UsedEntry>()));
         Assert.False(await IsOutdatedAsync(character));
 
         await _context.ContentPacks.SaveAsync(
@@ -285,14 +285,14 @@ public sealed class CharacterStateVersionTests
         _context.SourceAccess.Order = [CompendiumEntryFactory.Book, "almanac"];
         var character = Finished();
         await RefreshAsync(character);
-        Assert.Equal(Sample, character.Calculation!.UsedEntries![CompendiumEntryId.From(Surveyor)]);
+        Assert.Equal(new UsedEntry(Sample), character.Calculation!.UsedEntries![CompendiumEntryId.From(Surveyor)]);
         Assert.False(await IsOutdatedAsync(character));
 
         _context.SourceAccess.Order = ["almanac", CompendiumEntryFactory.Book];
         Assert.True(await IsOutdatedAsync(character));
 
         await RefreshAsync(character);
-        Assert.Equal("almanac", character.Calculation.UsedEntries![CompendiumEntryId.From(Surveyor)].Value);
+        Assert.Equal("almanac", character.Calculation.UsedEntries![CompendiumEntryId.From(Surveyor)].PackId.Value);
         Assert.False(await IsOutdatedAsync(character));
 
         _context.Compendium.Seed(CompendiumEntryFactory.Entry(Surveyor, "almanac", [new EntrySource("almanac", SourceKind.Book, 1)]));
@@ -328,7 +328,7 @@ public sealed class CharacterStateVersionTests
         var character = FinishedByPlayer(player);
         _context.SignedIn = player;
         await RefreshAsync(character);
-        Assert.Equal("dnd-2024-srd", character.Calculation!.UsedEntries![CompendiumEntryId.From(Surveyor)].Value);
+        Assert.Equal("dnd-2024-srd", character.Calculation!.UsedEntries![CompendiumEntryId.From(Surveyor)].PackId.Value);
         _context.SourceAccess.OwnBooks = ["almanac"];
 
         _context.SignedIn = _user;
@@ -351,6 +351,36 @@ public sealed class CharacterStateVersionTests
         Assert.False(await IsOutdatedAsync(character));
 
         _context.SourceAccess.Order = ["almanac", CompendiumEntryFactory.Book];
+        Assert.True(await IsOutdatedAsync(character));
+
+        await RefreshAsync(character);
+        Assert.False(await IsOutdatedAsync(character));
+    }
+
+    [Fact]
+    public async Task ACalculationWithPartsOfTheSrdIsMadeAgainWhenTheSrdChanges()
+    {
+        await InstallPacksAsync("1.1.0");
+        var srd = CompendiumEntryFactory.SrdLayer(rolls: "[1]");
+        await _context.ContentPacks.SaveAsync(ContentPackFactory.Pack("1.0.0", srd.PackId.Value), Token);
+        _context.Compendium.Seed(CompendiumEntryFactory.Layered(Surveyor, CompendiumEntryFactory.Layer(), srd));
+        AskFor(Surveyor);
+        _context.SourceAccess.Order = [CompendiumEntryFactory.Book];
+        var character = Finished();
+        character.RecordCalculation(new CharacterCalculation(
+            "1.1.0",
+            WorldFactory.CreatedAt,
+            "{}",
+            new Dictionary<string, string>(),
+            new Dictionary<ContentPackId, string> { [Sample] = "1.1.0" },
+            new Dictionary<CompendiumEntryId, UsedEntry> { [CompendiumEntryId.From(Surveyor)] = new(Sample) }));
+        Assert.True(await IsOutdatedAsync(character));
+
+        await RefreshAsync(character);
+        Assert.Equal(new UsedEntry(Sample, srd.PackId), character.Calculation!.UsedEntries![CompendiumEntryId.From(Surveyor)]);
+        Assert.False(await IsOutdatedAsync(character));
+
+        await _context.ContentPacks.SaveAsync(ContentPackFactory.Pack("1.0.1", srd.PackId.Value), Token);
         Assert.True(await IsOutdatedAsync(character));
 
         await RefreshAsync(character);

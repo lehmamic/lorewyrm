@@ -14,6 +14,9 @@ import {
   TableHeader,
   TableRow,
   TableRowAction,
+  Text,
+  TextColor,
+  TextSize,
 } from '@lorewyrm/design-system';
 
 import { useDateFormat } from '../../i18n/format-date';
@@ -27,6 +30,8 @@ import { adminMigrationPath } from '../../routing/app-path';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { adminMigrationsQuery } from './__generated__/adminMigrationsQuery.graphql';
 
+const visibleRuns = 200;
+
 function MigrationTable() {
   const { t } = useLingui();
   const { formatInstant } = useDateFormat();
@@ -34,7 +39,7 @@ function MigrationTable() {
   const { migrationRuns } = usePollingQuery<adminMigrationsQuery>(
     graphql`
       query adminMigrationsQuery {
-        migrationRuns {
+        migrationRuns(first: 201) {
           id
           ruleSystemId
           ruleSystemName
@@ -71,36 +76,43 @@ function MigrationTable() {
   }
 
   return (
-    <Table aria-label={t`Migrations`}>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{t`Version`}</TableHead>
-          <TableHead>{t`Reason`}</TableHead>
-          <TableHead>{t`Status`}</TableHead>
-          <TableHead>{t`Result`}</TableHead>
-          <TableHead>{t`Started`}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {migrationRuns.map((run) => (
-          <TableRow key={run.id} interactive>
-            <TableCell>
-              <TableRowAction asChild>
-                <Link to={adminMigrationPath(run.id)}>{runTitle(run)}</Link>
-              </TableRowAction>
-            </TableCell>
-            <TableCell>
-              {run.campaignName ? `${triggerLabel(run.trigger)}: ${run.campaignName}` : triggerLabel(run.trigger)}
-            </TableCell>
-            <TableCell>
-              <MigrationRunBadge status={run.status} failed={run.counts.failed} />
-            </TableCell>
-            <TableCell>{isActiveRun(run) ? '–' : resultLabel(run.counts)}</TableCell>
-            <TableCell>{formatInstant(parseInstant(run.createdAt))}</TableCell>
+    <>
+      <Table aria-label={t`Migrations`}>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t`Version`}</TableHead>
+            <TableHead>{t`Reason`}</TableHead>
+            <TableHead>{t`Status`}</TableHead>
+            <TableHead>{t`Result`}</TableHead>
+            <TableHead>{t`Started`}</TableHead>
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+        </TableHeader>
+        <TableBody>
+          {migrationRuns.slice(0, visibleRuns).map((run) => (
+            <TableRow key={run.id} interactive>
+              <TableCell>
+                <TableRowAction asChild>
+                  <Link to={adminMigrationPath(run.id)}>{runTitle(run)}</Link>
+                </TableRowAction>
+              </TableCell>
+              <TableCell>
+                {run.campaignName ? `${triggerLabel(run.trigger)}: ${run.campaignName}` : triggerLabel(run.trigger)}
+              </TableCell>
+              <TableCell>
+                <MigrationRunBadge status={run.status} failed={run.counts.failed} />
+              </TableCell>
+              <TableCell>{isActiveRun(run) ? '–' : resultLabel(run.counts)}</TableCell>
+              <TableCell>{formatInstant(parseInstant(run.createdAt))}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      {migrationRuns.length > visibleRuns && (
+        <SettingsSectionBody>
+          <Text size={TextSize.Small} color={TextColor.Muted}>{t`Only the newest ${visibleRuns} runs are shown.`}</Text>
+        </SettingsSectionBody>
+      )}
+    </>
   );
 }
 

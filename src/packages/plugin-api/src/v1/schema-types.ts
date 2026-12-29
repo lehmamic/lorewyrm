@@ -305,6 +305,13 @@ export type Prerequisite =
       has: EntryId;
     };
 /**
+ * A part of an entry that applies as a whole: a field, a key at the top of data or one language of a text. Since API 1.49.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "EntryPart".
+ */
+export type EntryPart = string;
+/**
  * Path into the character or the derived stats, such as values.str or entries:item.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -731,9 +738,15 @@ export interface Entry {
   variants?: EntryVariant[];
   image?: EntryImage;
   /**
-   * Languages the entry has no text in on purpose. Its text falls back to the original language.
+   * Languages the entry has no text in on purpose. Its text comes from the SRD of the plugin in this language, else it falls back to the original language.
    */
   untranslated?: Locale[];
+  /**
+   * Parts that a book leaves out on purpose, such as data.choices, image or description.de. Every other part that a book lacks comes from the SRD of the plugin. Since API 1.49.
+   *
+   * @minItems 1
+   */
+  omits?: EntryPart[];
   /**
    * Version of the entry shape. Missing means 1.
    */
@@ -1852,7 +1865,7 @@ export interface Loot {
   entryTypes: Slug[];
 }
 /**
- * Lets characters make items of the compendium while playing. Without it the app shows nothing about crafting. Since API 1.49.
+ * Lets characters make items of the compendium while playing. Without it the app shows nothing about crafting. Since API 1.50.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "Crafting".
@@ -1868,7 +1881,7 @@ export interface Crafting {
   currencies: CraftingCurrency[];
 }
 /**
- * A coin that pays for material. Its key is the value of the character that counts these coins, tracked while playing. Since API 1.49.
+ * A coin that pays for material. Its key is the value of the character that counts these coins, tracked while playing. Since API 1.50.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CraftingCurrency".
@@ -2249,7 +2262,7 @@ export interface CharacterPlay {
    */
   notes?: string;
   /**
-   * Work on items that is running, by an id that is unique within the character. Since API 1.49.
+   * Work on items that is running, by an id that is unique within the character. Since API 1.50.
    */
   crafting?: {
     [k: string]: CraftingWork;
@@ -2271,7 +2284,7 @@ export interface Inventory {
   [k: string]: InventoryItem;
 }
 /**
- * Work on one item, a snapshot of its recipe: it goes on by its own terms when the rules answer differently later. Since API 1.49.
+ * Work on one item, a snapshot of its recipe: it goes on by its own terms when the rules answer differently later. Since API 1.50.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CraftingWork".
@@ -2293,7 +2306,7 @@ export interface CraftingWork {
   pace?: number[];
 }
 /**
- * Coins of one currency of the crafting. Since API 1.49.
+ * Coins of one currency of the crafting. Since API 1.50.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CraftingPrice".
@@ -3205,7 +3218,7 @@ export interface OptionDescriptions {
   [k: string]: OptionDescription;
 }
 /**
- * The entries the app wants to know about for one character. Since API 1.49.
+ * The entries the app wants to know about for one character. Since API 1.50.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CraftingRequest".
@@ -3219,7 +3232,7 @@ export interface CraftingRequest {
   entries: EntryId[];
 }
 /**
- * How the character makes the asked entries. An entry that is missing cannot be crafted. Since API 1.49.
+ * How the character makes the asked entries. An entry that is missing cannot be crafted. Since API 1.50.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CraftingRecipes".
@@ -3228,7 +3241,7 @@ export interface CraftingRecipes {
   [k: string]: CraftingRecipe;
 }
 /**
- * What it takes to make one entry. Since API 1.49.
+ * What it takes to make one entry. Since API 1.50.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CraftingRecipe".
@@ -3256,7 +3269,7 @@ export interface CraftingRecipe {
   note?: string;
 }
 /**
- * One thing a recipe asks for. Since API 1.49.
+ * One thing a recipe asks for. Since API 1.50.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CraftingRequirement".
@@ -3266,7 +3279,7 @@ export interface CraftingRequirement {
   met: boolean;
 }
 /**
- * How others shorten the work. Since API 1.49.
+ * How others shorten the work. Since API 1.50.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CraftingHelpers".

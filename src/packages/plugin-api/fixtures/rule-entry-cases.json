@@ -38,6 +38,7 @@
       ],
       "image": { "file": "cave-toad.png", "alt": { "en": "A lantern", "de": "Eine Laterne" }, "credit": "Invented" },
       "untranslated": ["fr"],
+      "omits": ["data.price"],
       "schemaVersion": 1
     },
     "expected": {

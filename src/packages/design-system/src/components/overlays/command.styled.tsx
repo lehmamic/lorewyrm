@@ -2,6 +2,7 @@ import { Command } from 'cmdk';
 import { styled } from 'next-yak';
 import { Dialog } from 'radix-ui';
 
+import { viewport } from '../../styles/breakpoint';
 import { groupLabel, listItem, separatorLine } from '../../styles/surface';
 import { panelStyles } from './dialog.styled';
 
@@ -119,6 +120,11 @@ export const CommandItemLabel = styled.span`
   font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  @media ${viewport.phone} {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
 `;
 
 export const CommandItemDescription = styled.span`
@@ -129,6 +135,11 @@ export const CommandItemDescription = styled.span`
   font-size: var(--font-size-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  @media ${viewport.phone} {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
 `;
 
 export const CommandHighlightMark = styled.mark`

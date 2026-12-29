@@ -52,7 +52,7 @@ npx lorewyrm plugin preview . --character hero.json --flow level-up.flow --scree
 | Option | Meaning |
 |---|---|
 | `--character <file>` | The character to show: a JSON file of the schema `CharacterDraft`, or a [character in an open workflow](#the-written-character). Without it the page offers the examples: the `deriveStats` cases in `golden.json` without an expected error, and the newest folder of `migrations/fixtures/` |
-| `--with <folder\|zip>` | A content pack whose entries are added. May be repeated |
+| `--with <folder\|zip>` | A content pack whose entries are added. What an entry of a book lacks comes from the SRD in `compendium/`, as on the server. May be repeated |
 | `--no-open` | Only prints the address |
 | `--workflow <id>` | Opens this workflow. One of the kind `create` starts with an empty character, or takes the character of `--character` as its draft |
 | `--step <id>` | With `--workflow`: opens this step. May be repeated with `--screenshot` |
@@ -253,6 +253,8 @@ The result is true for the moment of the trial: what changes afterwards is not c
 
 `pack check-options` validates the pack, then runs `npm run check-options` in the folder of the plugin. The script finds the absolute
 path of the pack in `LOREWYRM_CONTENT_PACK`. What it checks is up to the plugin.
+When the plugin has an SRD in `compendium/`, the path leads to a temporary copy of the pack in which the SRD has completed the entries of books,
+as on the server. `omits` in an entry keeps a part out.
 
 ## Inspect a package
 

@@ -239,7 +239,7 @@ public sealed class OpenedCharacterMigrationTests
 
         await _scenario.OpenAsync(character);
 
-        Assert.Equal(ContentPackFactory.Sample, character.Calculation!.UsedEntries![CompendiumEntryId.From(Surveyor)].Value);
+        Assert.Equal(ContentPackFactory.Sample, character.Calculation!.UsedEntries![CompendiumEntryId.From(Surveyor)].PackId.Value);
     }
 
     [Fact]

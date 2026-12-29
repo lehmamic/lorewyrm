@@ -174,6 +174,7 @@ plain text and load nothing.
 
 - Confirming a typed text links it when `createLootMatcher` finds the whole text as a name of a loot entry: the types of the
   rule plugin, any language, any case, with an amount in front (`3 Speere`, `3x Spear`). It guesses nothing.
+- Without a text the list shows every loot entry, and Enter adds nothing until a row was chosen with the arrow keys or the mouse.
 - Several entries with the name are asked about. Saved texts are never linked afterwards. `Unlink` turns a link into its text.
 - `carriers` is how many of a row have the item, `count` how many of the entry each of them has.
 

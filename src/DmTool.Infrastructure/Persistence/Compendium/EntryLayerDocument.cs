@@ -34,7 +34,8 @@ internal sealed record EntryLayerDocument(
     [property: BsonIgnoreIfNull] string? Contents = null,
     [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? WordForms = null,
     [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? ListForms = null,
-    [property: BsonIgnoreIfDefault] bool IsUnlisted = false)
+    [property: BsonIgnoreIfDefault] bool IsUnlisted = false,
+    [property: BsonIgnoreIfNull] List<string>? Omits = null)
 {
     public static EntryLayerDocument From(EntryLayer layer) =>
         new(
@@ -67,7 +68,8 @@ internal sealed record EntryLayerDocument(
             layer.Rules.Contents,
             EntryFormsDocuments.ToDocument(layer.Forms.WordForms),
             EntryFormsDocuments.ToDocument(layer.Forms.ListForms),
-            layer.IsUnlisted);
+            layer.IsUnlisted,
+            layer.Omits.Count == 0 ? null : [.. layer.Omits]);
 
     public EntryLayer ToLayer() =>
         new(
@@ -93,5 +95,6 @@ internal sealed record EntryLayerDocument(
             Forms = EntryFormsDocuments.FromDocument(WordForms, ListForms),
             Replaces = [.. (Replaces ?? []).Select(CompendiumEntryId.From)],
             IsUnlisted = IsUnlisted,
+            Omits = Omits ?? [],
         };
 }

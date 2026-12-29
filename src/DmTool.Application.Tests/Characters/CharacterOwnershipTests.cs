@@ -422,7 +422,7 @@ public sealed class CharacterOwnershipTests
                 "{}",
                 new Dictionary<string, string>(),
                 new Dictionary<ContentPackId, string>(),
-                new Dictionary<CompendiumEntryId, ContentPackId>()));
+                new Dictionary<CompendiumEntryId, UsedEntry>()));
         }
 
         Assert.Equal(isOutdated, (await ResolvePluginAsync(character, "1.3")).IsCalculationOutdated);

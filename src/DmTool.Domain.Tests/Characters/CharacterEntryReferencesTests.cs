@@ -66,8 +66,8 @@ public sealed class CharacterEntryReferencesTests
                 Now,
                 "old-stats",
                 new Dictionary<string, string> { ["en"] = "old-rolls" },
-                UsedEntries: new Dictionary<CompendiumEntryId, ContentPackId>
+                UsedEntries: new Dictionary<CompendiumEntryId, UsedEntry>
                 {
-                    [CompendiumEntryId.From("dnd-2024:item:old")] = ContentPackId.From("dnd-2024-sample"),
+                    [CompendiumEntryId.From("dnd-2024:item:old")] = new(ContentPackId.From("dnd-2024-sample")),
                 }));
 }

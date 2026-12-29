@@ -20,6 +20,8 @@ public sealed record EntryReading(
 
     public EntryForms Forms { get; init; } = EntryForms.None;
 
+    public EntryCompletion? Completion { get; init; }
+
     public RuleSystemId SystemId => Id.SystemId;
 
     public string Type => Id.Type;

@@ -48,4 +48,13 @@ export const LootEditorFrame = styled.div`
     border: var(--border-width) solid var(--border);
     border-radius: var(--radius-md);
   }
+
+  /* In a popover the list leaves room for the field above and the count below it. */
+  & [cmdk-list] {
+    max-height: clamp(
+      calc(var(--space-12) * 3),
+      calc(var(--radix-popover-content-available-height, 100vh) - var(--space-12) * 2.5),
+      min(var(--popover-max-height), 60vh)
+    );
+  }
 `;

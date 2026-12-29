@@ -5,12 +5,12 @@ import { useState } from 'react';
 import { Button, EmptyState } from '@lorewyrm/design-system';
 
 import { LinkIndexProvider } from '../links/link-index-provider';
+import { useLoadWhenVisible } from '../lists/use-load-when-visible';
 import { useRefreshLoadedPages } from '../relay/use-refresh-loaded-pages';
 import { useLoadedPages } from '../routing/url-state';
 import { StoryLoadMore, StorySessions } from './story.styled';
 import type { StoryOrder, StoryShow } from './story-filter';
 import { StorySession } from './story-session';
-import { useLoadWhenVisible } from './use-load-when-visible';
 import { storySessionsFragment, useStorySessions } from './use-story-sessions';
 
 const pageSize = 10;

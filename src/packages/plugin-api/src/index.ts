@@ -1,5 +1,6 @@
 export * from './character-entries.ts';
 export * from './crafting.ts';
+export * from './entry-completion.ts';
 export * from './entry-id.ts';
 export * from './entry-sections.ts';
 export * from './entry-view-groups.ts';

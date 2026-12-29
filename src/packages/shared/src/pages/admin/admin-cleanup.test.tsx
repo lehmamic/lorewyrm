@@ -430,6 +430,7 @@ describe('AdminCleanupReferences', () => {
     expect(onMutation).not.toHaveBeenCalled();
 
     await user.click(await dialog.findByRole('option', { name: /Flute/ }));
+    expect(dialog.getByRole('status')).toHaveTextContent('1 match');
     expect(dialog.queryByRole('option', { name: /Tin Whistle/ })).not.toBeInTheDocument();
     await user.click(dialog.getByRole('button', { name: 'Replace everywhere' }));
 
@@ -446,6 +447,7 @@ describe('AdminCleanupReferences', () => {
       locale: 'en',
       campaignId: null,
       onlyUnlocked: false,
+      cursor: null,
     });
   });
 

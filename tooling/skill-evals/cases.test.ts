@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { repository } from '../verify/instance.ts';
-import { missingKeeps, parseRun, readCases, skillsWithEvals } from './cases.ts';
+import { endsTurn, missingKeeps, parseRun, readCases, skillsWithEvals } from './cases.ts';
 import { stateAtLevel, worldFile } from './world.ts';
 
 const folder = join(repository, 'src/studio/skills/evals');
@@ -43,10 +43,31 @@ describe('parseRun', () => {
     ].join('\n');
 
     expect(parseRun(stream)).toEqual({
-      answer: 'It holds.',
       skills: ['lektor'],
-      calls: [{ name: 'get_article', input: { articleId: 'a' }, isError: true }],
+      turns: [{ answer: 'It holds.', calls: [{ name: 'get_article', input: { articleId: 'a' }, isError: true }] }],
     });
+  });
+
+  it('keeps apart what the agent did after each message', () => {
+    const stream = [
+      event([{ type: 'tool_use', id: '1', name: 'mcp__lorewyrm__get_character', input: {} }]),
+      JSON.stringify({ type: 'result', result: 'Shall I finish?' }),
+      event([{ type: 'tool_use', id: '2', name: 'mcp__lorewyrm__complete_character_workflow', input: {} }]),
+      JSON.stringify({ type: 'result', result: 'Done.' }),
+    ].join('\n');
+
+    expect(parseRun(stream).turns).toEqual([
+      { answer: 'Shall I finish?', calls: [{ name: 'get_character', input: {}, isError: false }] },
+      { answer: 'Done.', calls: [{ name: 'complete_character_workflow', input: {}, isError: false }] },
+    ]);
+  });
+});
+
+describe('endsTurn', () => {
+  it('knows the end of a turn wherever its type stands, and no text that quotes one', () => {
+    expect(endsTurn('{"duration_ms":1,"type":"result","result":"Done."}')).toBe(true);
+    expect(endsTurn('{"type":"assistant","message":{"type":"result"}}')).toBe(false);
+    expect(endsTurn('warning: "type":"result"')).toBe(false);
   });
 });
 

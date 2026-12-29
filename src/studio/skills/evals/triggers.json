@@ -88,6 +88,22 @@
     "skill": "charakter"
   },
   {
+    "query": "gib Brenna ein Seil",
+    "skill": "charakter"
+  },
+  {
+    "query": "ich hab 5 trefferpunkte verloren",
+    "skill": "charakter"
+  },
+  {
+    "query": "put on my shield and give me 20 gold",
+    "skill": "charakter"
+  },
+  {
+    "query": "Erstell mir einen Charakter für die Kampagne, mach du einfach",
+    "skill": "charakter"
+  },
+  {
     "query": "Schreib einen Artikel über die Elfen in meiner Welt",
     "skill": "autor"
   },

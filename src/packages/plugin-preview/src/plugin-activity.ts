@@ -98,6 +98,7 @@ export function createPluginActivity(report: (problem: PluginProblem) => void): 
       statblockChoices: watched('statblockChoices', host.statblockChoices),
       describeStatblock: watched('describeStatblock', host.describeStatblock),
       describeOptions: watched('describeOptions', host.describeOptions),
+      crafting: watched('crafting', host.crafting),
       migrate: watched('migrate', host.migrate),
       dispose: () => {
         revisions.delete(observed);

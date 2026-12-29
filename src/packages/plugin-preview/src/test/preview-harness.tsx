@@ -65,6 +65,7 @@ export function nodePluginHost(overrides: Partial<PluginHost> = {}): PluginHost 
     describeRolls: (pluginId, request, options) => call(pluginId, 'describeRolls', request, 0, options?.locale),
     migrate: (pluginId, request, options) => call(pluginId, 'migrate', request, 0, options?.locale),
     describeOptions: (pluginId, request, options) => call(pluginId, 'describeOptions', request, 0, options?.locale),
+    crafting: (pluginId, request, options) => call(pluginId, 'crafting', request, 0, options?.locale),
     validateChoices: unused,
     difficulty: unused,
     options: (pluginId, request, options) => call(pluginId, 'options', request, 0, options?.locale),

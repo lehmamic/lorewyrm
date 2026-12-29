@@ -1,5 +1,5 @@
 import { campaignArticleHref, worldArticleHref } from './article-links.ts';
-import { syncArticles } from './article-sync.ts';
+import { articleBatchSize, syncArticles } from './article-sync.ts';
 import type { ArticleEntry } from './import-api.ts';
 import {
   emptyReport,
@@ -10,8 +10,10 @@ import {
   mergeReports,
 } from './importer.ts';
 import { mapNpcs, type ReferenceCandidate } from './npc-mapping.ts';
-import { npcKeyPrefix } from './npc-source.ts';
+import { npcFieldTargets, npcKeyPrefix } from './npc-source.ts';
 import type { SourceArticle } from './source-article.ts';
+
+const placeCategories: ReadonlySet<string> = new Set(Object.values(npcFieldTargets).flat());
 
 export const campaignArticlesImporter: Importer = {
   name: 'Campaign articles',
@@ -33,11 +35,12 @@ export const campaignArticlesImporter: Importer = {
         ruleSystemId: source.ruleSystemId,
         campaignId: campaign.exists ? campaign.id : null,
         statblockIds: campaign.statblockIds ?? new Map(),
-        scopes: [campaignCandidates(source.articles, own), worldArticles],
+        scopes: [await campaignCandidates(context, source.articles, own), worldArticles],
       });
       const { report } = await syncArticles({
         api: context.api,
         isDryRun: context.isDryRun,
+        language: context.language,
         scope: { campaignId: campaign.id },
         scopeExists: campaign.exists,
         keyPrefixes: ['doc:', npcKeyPrefix],
@@ -62,19 +65,22 @@ export const campaignArticlesImporter: Importer = {
   },
 };
 
-function campaignCandidates(source: readonly SourceArticle[], existing: readonly ArticleEntry[]): ReferenceCandidate[] {
+async function campaignCandidates(
+  context: ImportContext,
+  source: readonly SourceArticle[],
+  existing: readonly ArticleEntry[],
+): Promise<ReferenceCandidate[]> {
   const sourceKeys = new Set(source.map(({ key }) => key));
+  const others = existing.filter(({ sourceKey }) => sourceKey === null || !sourceKeys.has(sourceKey));
   return [
     ...source.map(({ key, name, category }) => ({ key, id: null, name, category })),
-    ...existing.filter(({ sourceKey }) => sourceKey === null || !sourceKeys.has(sourceKey)).map(toCandidate),
+    ...(await toCandidates(context, others)),
   ];
 }
 
-async function loadWorldArticles(
-  { api, wiki }: ImportContext,
-  world: ImportedWorld,
-): Promise<readonly ReferenceCandidate[]> {
-  const existing = (world.exists ? await api.articles({ worldId: world.id }) : []).map(toCandidate);
+async function loadWorldArticles(context: ImportContext, world: ImportedWorld): Promise<readonly ReferenceCandidate[]> {
+  const { api, wiki } = context;
+  const existing = await toCandidates(context, world.exists ? await api.articles({ worldId: world.id }) : []);
   const keys = new Set(existing.map(({ key }) => key));
   const planned = world.articleIds
     ? (wiki?.articles ?? [])
@@ -84,6 +90,25 @@ async function loadWorldArticles(
   return [...existing, ...planned];
 }
 
-function toCandidate({ sourceKey, articleId, name, category }: ArticleEntry): ReferenceCandidate {
-  return { key: sourceKey, id: articleId, name, category };
+// The list names an article in the language of the user, a place of the source is named in that of the import.
+async function toCandidates(
+  { api, language }: ImportContext,
+  entries: readonly ArticleEntry[],
+): Promise<ReferenceCandidate[]> {
+  const places = entries.filter(({ category }) => placeCategories.has(category)).map(({ articleId }) => articleId);
+  const names = new Map<string, string>();
+  for (let start = 0; start < places.length; start += articleBatchSize) {
+    for (const { id, texts } of await api.articleNames(places.slice(start, start + articleBatchSize))) {
+      const text = texts.find((candidate) => candidate.language === language);
+      if (text) {
+        names.set(id, text.name);
+      }
+    }
+  }
+  return entries.map(({ sourceKey, articleId, name, category }) => ({
+    key: sourceKey,
+    id: articleId,
+    name: names.get(articleId) ?? name,
+    category,
+  }));
 }

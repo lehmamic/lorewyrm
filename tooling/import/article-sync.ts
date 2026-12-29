@@ -6,14 +6,17 @@ import type {
   ArticleUpdate,
   ImportApi,
   NpcDetails,
+  NpcHoldings,
   NpcTexts,
 } from './import-api.ts';
 import { emptyReport, type ImportReport } from './importer.ts';
+import type { Language } from './language.ts';
 import { normalizeText, type SourceArticle } from './source-article.ts';
 
 export type ArticleSync = {
   api: ImportApi;
   isDryRun: boolean;
+  language: Language;
   scope: ArticleScope;
   scopeExists: boolean;
   keyPrefixes: readonly string[];
@@ -21,10 +24,17 @@ export type ArticleSync = {
   hrefOf: (key: string, idByKey: ReadonlyMap<string, string>) => ReturnType<ArticleHref>;
 };
 
+// The texts are those of the language of the import. Without one, name stays the shown name and the rest is empty.
 type LiveArticle = ArticleEntry &
-  Pick<ArticleDetails, 'aliases' | 'content' | 'role' | 'references' | 'transitions' | 'npc'>;
+  Pick<ArticleDetails, 'references' | 'transitions'> & {
+    isWritten: boolean;
+    aliases: string[];
+    content: string | null;
+    role: string | null;
+    npc: NpcDetails | null;
+  };
 
-const detailsBatchSize = 25;
+export const articleBatchSize = 25;
 const plannedIdPrefix = 'planned:';
 
 export async function syncArticles(
@@ -42,7 +52,7 @@ export async function syncArticles(
     .map((entry) => entry.name);
 
   const live = await loadLiveArticles(
-    api,
+    sync,
     entries,
     source.flatMap((article) => idByKey.get(article.key) ?? []),
   );
@@ -56,6 +66,7 @@ export async function syncArticles(
       parentId: article.parentKey === null ? null : idByKey.get(article.parentKey)!,
       summary: article.summary ?? null,
       sourceKey: article.key,
+      language: sync.language,
     };
     const id = isDryRun
       ? plannedIdPrefix + article.key
@@ -67,6 +78,7 @@ export async function syncArticles(
       articleId: id,
       order: null,
       status: 'DRAFT',
+      isWritten: true,
       aliases: [],
       content: null,
       role: null,
@@ -85,7 +97,14 @@ export async function syncArticles(
       return normalizeText(markdown);
     };
 
-    const update = updateOf(article, current, rewrite(article.content), idByKey, created.has(article.key));
+    const update = updateOf(
+      sync.language,
+      article,
+      current,
+      rewrite(article.content),
+      idByKey,
+      created.has(article.key),
+    );
     const hidesNpc = article.npcDetails !== undefined && current.category !== article.category;
     if (hidesNpc && !isDryRun) {
       await withArticle(article, () => api.updateArticle(update));
@@ -93,7 +112,7 @@ export async function syncArticles(
       if (!details) {
         throw new Error(`The article ${current.articleId} could not be read. Run the import again.`);
       }
-      current = afterUpdate(current, update, details.npc);
+      current = afterUpdate(current, update, npcIn(details, sync.language));
     }
     if (article.npcDetails) {
       update.npc = npcOf(article.npcDetails, current.npc, rewrite);
@@ -159,14 +178,19 @@ function idsBySourceKey(entries: readonly ArticleEntry[]): Map<string, string> {
   return idByKey;
 }
 
+function npcIn({ texts, npc }: ArticleDetails, language: Language): NpcDetails | null {
+  const text = texts.find((candidate) => candidate.language === language);
+  return npc && { ...mapTexts(text?.npc ?? null, (value) => value), ...npc };
+}
+
 async function loadLiveArticles(
-  api: ImportApi,
+  { api, language }: ArticleSync,
   entries: readonly ArticleEntry[],
   ids: readonly string[],
 ): Promise<Map<string, LiveArticle>> {
   const details = new Map<string, ArticleDetails>();
-  for (let start = 0; start < ids.length; start += detailsBatchSize) {
-    for (const article of await api.articleDetails(ids.slice(start, start + detailsBatchSize))) {
+  for (let start = 0; start < ids.length; start += articleBatchSize) {
+    for (const article of await api.articleDetails(ids.slice(start, start + articleBatchSize))) {
       details.set(article.id, article);
     }
   }
@@ -177,23 +201,31 @@ async function loadLiveArticles(
 
   const liveIds = new Set(entries.map((entry) => entry.articleId));
   return new Map(
-    entries.map((entry) => [
-      entry.articleId,
-      {
-        ...entry,
-        parentId: entry.parentId !== null && liveIds.has(entry.parentId) ? entry.parentId : null,
-        aliases: details.get(entry.articleId)?.aliases ?? [],
-        content: details.get(entry.articleId)?.content ?? null,
-        role: details.get(entry.articleId)?.role ?? null,
-        references: details.get(entry.articleId)?.references ?? [],
-        npc: details.get(entry.articleId)?.npc ?? null,
-        transitions: details.get(entry.articleId)?.transitions ?? [],
-      },
-    ]),
+    entries.map((entry) => {
+      const read = details.get(entry.articleId);
+      const text = read?.texts.find((candidate) => candidate.language === language);
+      return [
+        entry.articleId,
+        {
+          ...entry,
+          parentId: entry.parentId !== null && liveIds.has(entry.parentId) ? entry.parentId : null,
+          isWritten: text !== undefined,
+          name: text?.name ?? entry.name,
+          summary: text?.summary ?? null,
+          aliases: text?.aliases ?? [],
+          content: text?.content ?? null,
+          role: text?.role ?? null,
+          references: read?.references ?? [],
+          npc: read ? npcIn(read, language) : null,
+          transitions: read?.transitions ?? [],
+        },
+      ];
+    }),
   );
 }
 
 function updateOf(
+  language: Language,
   article: SourceArticle,
   current: LiveArticle,
   content: string | null,
@@ -213,6 +245,7 @@ function updateOf(
 
   return {
     id: current.articleId,
+    language,
     name: article.name.trim(),
     ...(article.aliases && { aliases: article.aliases }),
     ...(article.role !== undefined && { role: article.role }),
@@ -229,6 +262,7 @@ function afterUpdate(current: LiveArticle, update: ArticleUpdate, npc: NpcDetail
   return {
     ...current,
     ...update,
+    isWritten: true,
     role: update.role ?? current.role,
     npc,
     order: update.parentId === current.parentId ? current.order : null,
@@ -238,7 +272,7 @@ function afterUpdate(current: LiveArticle, update: ArticleUpdate, npc: NpcDetail
 
 function npcOf(
   source: NpcDetails,
-  current: NpcDetails | null,
+  current: NpcHoldings | null,
   rewrite: (text: string | null) => string | null,
 ): NpcDetails {
   return {
@@ -271,6 +305,7 @@ function comparableNpc(npc: NpcDetails | null): string {
 
 function isChanged(current: LiveArticle, update: ArticleUpdate): boolean {
   return (
+    !current.isWritten ||
     current.name !== update.name ||
     current.category !== update.category ||
     (update.status !== undefined && current.status !== update.status) ||

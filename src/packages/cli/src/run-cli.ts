@@ -9,6 +9,7 @@ import { inspectPackage } from './inspect/inspect-package.ts';
 import { checkOptions } from './pack/check-options.ts';
 import { requireValidContentPack } from './pack/content-pack-problems.ts';
 import { entryTypeWarnings } from './pack/entry-type-warnings.ts';
+import { requireValidRollTables, rollTableWarnings } from './pack/roll-table-warnings.ts';
 import { textWarnings } from './pack/text-warnings.ts';
 import { buildPlugin, pluginEntries } from './plugin/build-plugin.ts';
 import { devPlugin } from './plugin/dev-plugin.ts';
@@ -63,6 +64,7 @@ const commands: Record<string, Command> = {
         const entries = pluginEntries(resolve(folder));
         warn(textWarnings(entries, resolve(folder)));
         warn(entryTypeWarnings(readNamedPlugin(resolve(folder)), entries));
+        warn(rollTableWarnings(entries, [], 'the plugin'));
       }
     },
   },
@@ -159,9 +161,16 @@ const commands: Record<string, Command> = {
           `${displayPath(directory)}: the pack belongs to ${manifest.system}, the plugin is ${plugin.manifest.id}.`,
         );
       }
+      const ofPlugin = values.plugin === undefined ? [] : pluginEntries(resolve(values.plugin));
+      requireValidRollTables(directory, entries, ofPlugin);
       console.log(`The content pack in ${displayPath(directory)} is valid.`);
       warn(textWarnings(entries, directory));
       warn(plugin ? entryTypeWarnings(plugin, entries) : []);
+      warn(
+        plugin
+          ? rollTableWarnings(entries, ofPlugin, 'this pack or the plugin')
+          : rollTableWarnings(entries, [], 'this pack', ' Check with --plugin <folder> for the entries of the plugin.'),
+      );
       return Promise.resolve();
     },
   },

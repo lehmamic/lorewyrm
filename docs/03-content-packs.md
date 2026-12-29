@@ -123,6 +123,19 @@ An entry with `"unlisted": true`, such as a generated variant of one item, is le
 narrows it. Links and pickers show it as any other entry. See the
 [plugin API](../src/packages/plugin-api/README.md#entries-outside-the-default-list). This needs plugin API 1.43.
 
+### Random tables
+
+An entry with a `rollTable` is a table that the game master rolls in the compendium, and the result goes into loot. The shape and an example
+are in the [plugin API](../src/packages/plugin-api/README.md#random-tables). This needs plugin API 1.49.
+
+`pack validate` and the server refuse a table whose rows do not cover the dice exactly once, dice above the limits and tables that form a
+circle. A table may name entries of another pack:
+
+- `pack validate` warns about an entry that the pack does not have. With `--plugin <folder>` it knows the entries of the plugin, and it
+  refuses a circle or a wrong target across both.
+- The server compares with the installed packs. An entry that none has, or a `table` target without a `rollTable`, is a warning of the
+  upload, and a circle across packs is refused.
+
 ### Rename an entry
 
 An entry whose id changes names its former ids, so that characters, loot, encounters and links keep working:

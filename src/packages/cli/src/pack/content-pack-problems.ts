@@ -12,6 +12,7 @@ import {
   entryFacetErrors,
   isEntryId,
   type LocalizedText,
+  rollTableErrors,
 } from '@lorewyrm/plugin-api';
 
 import { displayPath } from '../read-json.ts';
@@ -89,6 +90,7 @@ export function contentPackProblems(directory: string): string[] {
 
   problems.push(...replacementProblems([{ name: manifest.id, entries }]));
   problems.push(...contentsErrors(entries));
+  problems.push(...rollTableErrors(entries));
 
   const facets = (manifest.facets ?? []).map((facet) => `${facet.type}.${facet.key}`);
   for (const facet of duplicates(facets)) {

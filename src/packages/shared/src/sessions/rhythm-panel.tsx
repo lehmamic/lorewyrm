@@ -18,12 +18,11 @@ const visibleFreeDates = 4;
 type RhythmPanelProps = {
   campaign: rhythmPanel_campaign$key;
   freeDates: readonly LocalDateTime[];
-  isCreating: boolean;
   onCreate: (date: LocalDateTime) => void;
   onChanged: () => void;
 };
 
-export function RhythmPanel({ campaign: campaignRef, freeDates, isCreating, onCreate, onChanged }: RhythmPanelProps) {
+export function RhythmPanel({ campaign: campaignRef, freeDates, onCreate, onChanged }: RhythmPanelProps) {
   const { t } = useLingui();
   const { formatDateTime } = useDateFormat();
   const summarize = useRhythmSummary();
@@ -76,7 +75,6 @@ export function RhythmPanel({ campaign: campaignRef, freeDates, isCreating, onCr
                     size={ControlSize.Small}
                     iconStart={<CalendarPlus aria-hidden />}
                     aria-label={t`Plan a session on ${text}`}
-                    disabled={isCreating}
                     onClick={() => onCreate(date)}
                   >
                     {text}

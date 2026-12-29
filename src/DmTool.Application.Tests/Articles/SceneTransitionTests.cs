@@ -115,7 +115,7 @@ public sealed class SceneTransitionTests
 
     private async Task<ArticleResponse> Update(Article scene, IReadOnlyList<SceneTransitionData>? transitions) =>
         await new UpdateArticleCommandHandler(
-                _context.Articles, _context.Scopes, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
+                _context.Articles, _context.Scopes, _context.ArticleDetails, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
             .Handle(
                 new UpdateArticleCommand(
                     scene.Id, scene.Name, scene.Category, scene.Status, null, "New text", scene.ParentId, [], transitions),

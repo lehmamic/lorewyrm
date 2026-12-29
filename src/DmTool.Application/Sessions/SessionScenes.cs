@@ -7,6 +7,18 @@ namespace DmTool.Application.Sessions;
 
 internal static class SessionScenes
 {
+    public static Task EnsurePlannedScenesAsync(
+        this IArticleRepository articles,
+        ArticleId? startSceneId,
+        IReadOnlyList<ArticleId> expectedSceneIds,
+        CampaignId campaignId,
+        CancellationToken cancellationToken) =>
+        articles.EnsureScenesAsync(
+            [.. expectedSceneIds.Concat(startSceneId is { } start ? [start] : []).Distinct()],
+            campaignId,
+            "A scene of the plan is not available in this campaign.",
+            cancellationToken);
+
     public static async Task EnsureScenesAsync(
         this IArticleRepository articles,
         ArticleId[] wanted,

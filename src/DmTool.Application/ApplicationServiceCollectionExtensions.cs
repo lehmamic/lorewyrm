@@ -52,6 +52,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<OrphanedImages>();
         services.AddScoped<CleanupRestorer>();
         services.AddScoped<NpcReferences>();
+        services.AddScoped<ArticleDetails>();
         services.AddScoped<CharacterAccess>();
         services.AddScoped<CharacterRules>();
         services.AddScoped<CharacterOptions>();

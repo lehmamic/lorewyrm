@@ -23,13 +23,14 @@ import { type ArticleScope, scopeVariables } from '../../articles/article-scope'
 import { ArticleStatusFilter, matchesStatusFilter, statusFilterParameter } from '../../articles/article-status-filter';
 import { applyOrder, filterTree, moveAmongSiblings } from '../../articles/article-tree';
 import { ArticleTreePanel } from '../../articles/article-tree-panel';
-import { NewArticleDialog } from '../../articles/new-article-dialog';
+import { NewArticle } from '../../articles/new-article';
 import { withoutPlayed } from '../../articles/played-scenes';
 import { useArticleItems } from '../../articles/use-article-items';
 import { useReorderArticlesMutation } from '../../articles/use-reorder-articles-mutation';
 import { useSceneLinks } from '../../articles/use-scene-links';
 import { useErrorToast } from '../../feedback/use-error-toast';
 import { useRefreshLinks } from '../../links/link-index-context';
+import { newEntryPath } from '../../new-entry/new-entry-url';
 import { PlayedFilter, playedSchema } from '../../played/played-filter';
 import { type UrlSchema, urlSearchOf, useUrlState } from '../../routing/url-state';
 import { PageQueryBoundary } from '../page-query-boundary';
@@ -60,6 +61,7 @@ export type ArticlesWorkspaceProps = {
   isStoryline?: boolean;
   canEdit: boolean;
   activeArticleId: string | null;
+  isCreating: boolean;
   articlePath: (id: string, search: string) => string;
   listPath: (search: string) => string;
   pathOf: ArticlePathOf;
@@ -83,6 +85,7 @@ export function ArticlesWorkspace({
   isStoryline = false,
   canEdit,
   activeArticleId,
+  isCreating,
   articlePath: articlePathWith,
   listPath: listPathWith,
   pathOf,
@@ -102,7 +105,6 @@ export function ArticlesWorkspace({
   const base = useArticleItems(articlesKey);
   const references = useArticleItems(referenceKey);
   const [override, setOverride] = useState<OrderOverride | null>(null);
-  const [newArticle, setNewArticle] = useState<{ parentId: string | null; category?: ArticleCategory } | null>(null);
   const articles = override?.base === base ? override.items : base;
   const baseLinks = useMemo(
     () => (loadedLinks ?? []).map((link) => ({ ...link, condition: link.condition ?? null })),
@@ -137,6 +139,12 @@ export function ArticlesWorkspace({
     (target) => (treeIds.has(target.id) && !isCampaignNpc(target) ? articlePath(target.id) : pathOf(target)),
     [articlePath, pathOf, treeIds],
   );
+  const createdPath = (article: ArticleListItem) => {
+    const unfilteredSearch = urlSearchOf(treeSchema, { ...urlState, status: ArticleStatusFilter.All });
+    const isInTree = !treeOf || treeOf([...articles, article]).some(({ id }) => id === article.id);
+
+    return (isInTree ? articlePathWith(article.id, unfilteredSearch) : pathOf(article)) ?? listPath;
+  };
   const candidates = useMemo(() => [...articles, ...references], [articles, references]);
 
   const move = useCallback(
@@ -201,11 +209,21 @@ export function ArticlesWorkspace({
           onMove={move}
           newLabel={isStoryline ? t`New plot` : t`New article`}
           emptyText={isStoryline ? t`No plots yet.` : t`No articles yet.`}
-          onNew={() => setNewArticle({ parentId: null, category: isStoryline ? ArticleCategory.Plot : undefined })}
+          onNew={() => void navigate(newEntryPath(listPathWith(''), {}, search))}
         />
       </WorkspaceSidebar>
       <WorkspaceContent>
-        {activeArticleId ? (
+        {isCreating && canEdit ? (
+          <NewArticle
+            scope={scope}
+            defaultCategory={isStoryline ? ArticleCategory.Plot : ArticleCategory.General}
+            articles={articles}
+            candidates={candidates}
+            createdPath={createdPath}
+            onChanged={onChanged}
+            onCancel={(parent) => void navigate((parent && treePathOf(parent)) ?? listPath)}
+          />
+        ) : activeArticleId ? (
           <PageQueryBoundary>
             <ArticleDetail
               articleId={activeArticleId}
@@ -217,7 +235,11 @@ export function ArticlesWorkspace({
               pathOf={treePathOf}
               listPath={listPath}
               onChanged={onChanged}
-              onCreateChild={(parentId, category) => setNewArticle({ parentId, category })}
+              onCreateChild={(parentId, category) =>
+                void navigate(
+                  newEntryPath(listPathWith(''), { parentId, category: category ?? ArticleCategory.General }, search),
+                )
+              }
             />
           </PageQueryBoundary>
         ) : (
@@ -246,22 +268,6 @@ export function ArticlesWorkspace({
           />
         )}
       </WorkspaceContent>
-      {newArticle && (
-        <NewArticleDialog
-          scope={scope}
-          parents={articles}
-          parentId={newArticle.parentId}
-          category={newArticle.category}
-          onOpenChange={(open) => !open && setNewArticle(null)}
-          onCreated={(article) => {
-            setNewArticle(null);
-            onChanged();
-            const unfilteredSearch = urlSearchOf(treeSchema, { ...urlState, status: ArticleStatusFilter.All });
-            const isInTree = !treeOf || treeOf([...articles, article]).some(({ id }) => id === article.id);
-            void navigate((isInTree ? articlePathWith(article.id, unfilteredSearch) : pathOf(article)) ?? listPath);
-          }}
-        />
-      )}
     </WorkspaceLayout>
   );
 }

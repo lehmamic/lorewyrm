@@ -460,7 +460,7 @@ public sealed class NpcHandlerTests : IAsyncLifetime
     {
         var target = article ?? _npc;
         return await new UpdateArticleCommandHandler(
-                _context.Articles, _context.Scopes, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
+                _context.Articles, _context.Scopes, _context.ArticleDetails, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
             .Handle(
                 new UpdateArticleCommand(
                     target.Id, target.Name, target.Category, target.Status, null, null, parentId, references ?? [], null, npc),

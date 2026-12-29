@@ -39,6 +39,12 @@ export function npcDraftOf(npc: NpcData): NpcDraft {
   return { ...(texts as Record<NpcTextField, string>), statblock: statblockChoiceOf(npc), loot: lootOf(npc) };
 }
 
+export function newNpcDraft(): NpcDraft {
+  const texts = Object.fromEntries([...npcTextFields, ...npcSecretFields].map((field) => [field, '']));
+
+  return { ...(texts as Record<NpcTextField, string>), statblock: null, loot: [] };
+}
+
 export function statblockInputOf(statblock: NpcStatblockChoice | null) {
   return (
     statblock && {

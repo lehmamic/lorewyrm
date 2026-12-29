@@ -41,8 +41,8 @@ click in navigation "Campaign modes" link "Plan"
 click in navigation "Planning" link "NPCs"
 see h1 "NPCs"
 click button "New NPC"
-fill in dialog "New NPC" textbox /^Name/ "Captain Brine"
-click in dialog "New NPC" button "Create NPC"
+fill in form "New NPC" textbox /^Name/ "Captain Brine"
+click in form "New NPC" button "Create"
 see h2 "Captain Brine"
 click button ="Edit"
 fill textbox "Content" "He drinks with Tallow in Port Ember."
@@ -193,8 +193,8 @@ answer "\"errors\": null"
 signin
 goto /campaigns/<roots>/npcs
 click button "New NPC"
-fill in dialog "New NPC" textbox /^Name/ "Mother Moss"
-click in dialog "New NPC" button "Create NPC"
+fill in form "New NPC" textbox /^Name/ "Mother Moss"
+click in form "New NPC" button "Create"
 see h2 "Mother Moss"
 gone region ="Character sheet"
 ```
@@ -245,14 +245,16 @@ size 1440 900
 
 ```steps gm
 goto /campaigns/<roots>/encounters
-click button "New encounter"
+click link "New encounter"
+click in form "New encounter" button "Create"
 see h2 "Encounter 1"
 click button "Add opponents and allies"
 click option /^Mother Moss/
 click option /^Old Crow/
 settle
 goto /campaigns/<roots>/sessions
-click button "New session"
+click link "New session"
+click in form "New session" button "Create"
 see h2 "Session 1"
 click link "Run session"
 click tab "Encounter"

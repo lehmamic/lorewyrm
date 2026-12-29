@@ -282,7 +282,7 @@ function npcOf(
   };
 }
 
-function mapTexts(npc: NpcDetails | null, change: (text: string | null) => string | null): NpcTexts {
+function mapTexts(npc: NpcTexts | null, change: (text: string | null) => string | null): NpcTexts {
   return {
     appearance: change(npc?.appearance ?? null),
     background: change(npc?.background ?? null),

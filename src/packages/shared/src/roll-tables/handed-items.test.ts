@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { handedItemsOf } from './handed-items';
+import { handedItemsOf, type HandOverTexts } from './handed-items';
 import type { RolledResult } from './rolled-table';
 import type { TableEntries, TableEntry } from './table-entry';
 
@@ -16,9 +16,9 @@ const entries: TableEntries = new Map([
   entry('coins', 'Coins', { table: { dice: '1d1', rows: [] } }),
 ]);
 
-const texts = {
-  localize: ({ en }: { en: string }) => en,
-  money: (amount: number, currency: string) => `${amount} ${currency}`,
+const texts: HandOverTexts = {
+  localize: (text) => String(text.en),
+  money: (amount, currency) => `${amount} ${currency}`,
 };
 
 const money = (amount: number, key = 'm'): RolledResult => ({ kind: 'money', key, amount, currency: { en: 'gp' } });

@@ -18,6 +18,7 @@ public sealed partial class SessionMailer(
     IMailOutbox outbox,
     ISessionLinks links,
     PublicAddress address,
+    MailSender sender,
     IClock clock,
     ILogger<SessionMailer> logger)
 {
@@ -82,16 +83,20 @@ public sealed partial class SessionMailer(
             return null;
         }
 
+        var link = address.LinkTo(await PathToAsync(session, campaign, cancellationToken));
         var content = SessionMail.Compose(
             MailLanguages.From(wishes.Locale),
             news,
             session.Title,
             campaign.Name,
             session.IsDeleted,
-            address.LinkTo(await PathToAsync(session, campaign, cancellationToken)),
+            link,
             address.LinkTo(SettingsPath));
 
-        return MailLayout.Render(email, content, address);
+        var calendar = SessionCalendar.ForMail(
+            news, session, campaign, link, sender, email, clock.GetCurrentInstant());
+
+        return MailLayout.Render(email, content, address, calendar);
     }
 
     private ValueTask<string> PathToAsync(Session session, Campaign campaign, CancellationToken cancellationToken) =>

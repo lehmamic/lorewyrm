@@ -21,7 +21,7 @@ import {
 import { CliError, didYouMean, script as cliScript } from './cli.ts';
 import { repository } from './instance.ts';
 import { people } from './issuer.ts';
-import { findLink, readMail, searchMails } from './mail.ts';
+import { findLink, readMail, readMailFiles, searchMails, unfold } from './mail.ts';
 import { type Recorder, renderRequest } from './recorder.ts';
 import type { StepResult } from './report.ts';
 import type { PageSize, Surface, SurfaceName } from './surface.ts';
@@ -155,7 +155,7 @@ async function signIn({ page, surface }: PageContext) {
   await expect(navigation).toBeVisible({ timeout });
 }
 
-async function openMail({ page, person, mailUrl }: PageContext, subject: string, label?: string): Promise<StepOutput> {
+async function findMail({ person, mailUrl }: StepContext, subject: string): Promise<string> {
   const { email } = people[person];
   let id: string | undefined;
   await expect
@@ -164,10 +164,32 @@ async function openMail({ page, person, mailUrl }: PageContext, subject: string,
       message: `no mail to ${email} with "${subject}" in the subject`,
     })
     .toBeGreaterThan(0);
-  const text = await readMail(mailUrl, id!);
+  return id!;
+}
+
+async function openMail(context: PageContext, subject: string, label?: string): Promise<StepOutput> {
+  const { page, mailUrl } = context;
+  const text = await readMail(mailUrl, await findMail(context, subject));
   const link = findLink(text, label);
   await page.goto(link);
   return { text, data: { mail: text, link } };
+}
+
+function checkFile(text: string, expected: string | RegExp): StepOutput {
+  if (!(typeof expected === 'string' ? text.includes(expected) : expected.test(text))) {
+    throw new Error(`The file has no ${String(expected)}:\n${text}`);
+  }
+  return { text, data: { file: text } };
+}
+
+async function checkMailFile(context: PageContext, subject: string, expected: string | RegExp): Promise<StepOutput> {
+  return checkFile(await readMailFiles(context.mailUrl, await findMail(context, subject)), expected);
+}
+
+async function checkDownload({ page }: PageContext, target: Target, expected: string | RegExp): Promise<StepOutput> {
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout }), target(page).click({ timeout })]);
+  const content = unfold(readFileSync(await download.path(), 'utf8'));
+  return checkFile(`${download.suggestedFilename()}\n${content}`, expected);
 }
 
 async function expectNoMail({ person, mailUrl }: StepContext, subject: string) {
@@ -922,6 +944,28 @@ export const verbs: Record<string, Verb> = {
       const subject = takeValue(tokens);
       const label = tokens.length > 0 ? takeValue(tokens) : undefined;
       return (context) => openMail(context, subject, label);
+    },
+  },
+  'mail-file': {
+    group: 'Check',
+    only: 'web',
+    usage: 'mail-file "<subject>" "<text>"|/<expression>/',
+    summary: 'waits for the newest mail to this person and checks name and content of its files, long lines joined',
+    parse: (tokens) => {
+      const subject = takeValue(tokens);
+      const expected = takeExpected(tokens);
+      return (context) => checkMailFile(context, subject, expected);
+    },
+  },
+  download: {
+    group: 'Check',
+    only: 'web',
+    usage: 'download <element> "<text>"|/<expression>/',
+    summary: 'clicks an element and checks name and content of the file that it saves, long lines joined',
+    parse: (tokens) => {
+      const target = takeTarget(tokens, 1);
+      const expected = takeExpected(tokens);
+      return (context) => checkDownload(context, target, expected);
     },
   },
   'no-mail': {

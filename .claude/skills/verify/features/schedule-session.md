@@ -11,6 +11,7 @@ A game master lets the players vote on dates and fixes one. Everybody hears abou
 - `notification-bell` tells the others. Everything counts as read once the bell was open, and the news of a session once that session was open.
 - `notification-delete` deletes one notification or all of them, with `Undo`.
 - `session-mail` tells the others by mail about a new, moved or cancelled session, a new poll and a fixed date, unless they switched that kind off.
+- `calendar-file` adds the date to the calendar of the reader: as a file of the mail, which later mails move or remove, and as a download.
 - `calendar` shows the sessions of a month, plans one on a free day and remembers the view.
 
 ## How to get to it (user POV)
@@ -20,6 +21,7 @@ A game master lets the players vote on dates and fixes one. Everybody hears abou
 - Page of the session: `Date of the session`, `Date poll…`, `Reopen the last poll`.
 - `Upcoming sessions` on the dashboard, the bell, and `Show notifications` in the command bar.
 - The button of a mail opens the session, its last link the settings `Notifications`. The gear in the bell leads there too.
+- Page of a session with a date: `Add to calendar`, and `Add session to calendar` in the command bar. Every member has it.
 - MCP: `open_date_poll`, `vote_on_session_date`, `propose_session_date`, `fix_session_date`, `schedule_session`.
 
 ## Driving it with verify.ts
@@ -130,6 +132,17 @@ answer "DATE_FIXED"
 lacks "\"isRead\": false"
 ```
 
+- **The calendar file.** The mail about the poll has none, the one about the date has. The download holds the same event.
+
+```steps player on web
+signin
+mail-file "“Poll night” has a date" /METHOD:REQUEST[\s\S]*SUMMARY:Poll night \(The Dimming Lamps\)[\s\S]*STATUS:CONFIRMED/
+mail "“Poll night” has a date"
+see h2 "Poll night"
+download button "Add to calendar" /^Poll night\.ics\n[\s\S]*METHOD:PUBLISH[\s\S]*URL:http\S+\/sessions\//
+shot calendar-file
+```
+
 - **Delete notifications.** One or all go at once, and `Undo` brings them back. The bell stays open.
 
 ```steps player
@@ -228,6 +241,7 @@ see button /^Date of the session.*08:30 PM/
 ```steps player on web
 signin
 see button /^Notifications, \d+ unread$/
+mail-file "has been moved" /METHOD:REQUEST[\s\S]*DTSTART:\d{8}T203000\n/
 mail "has been moved"
 see h2 "Poll night"
 no-mail "is cancelled"
@@ -253,6 +267,7 @@ answer /"mutedMails":\s*\[\s*\]/
   for a poll. When there is no free date, the form has none and `Without a date` is not there.
 - Everybody else also gets a mail about a new, moved or cancelled session, a fixed date and a new poll, but not about a proposal.
   Several changes give one mail, 5 seconds after the last one here and 5 minutes in production.
+- The time in a calendar file has no zone, and a session there lasts four hours. Every mail about a session has the same `UID` in it.
 - A session that is deleted counts as cancelled. `no-mail` proves nothing before a later mail has arrived.
 - The bell looks for news on load, when it is opened, when the tab becomes visible and, while it is visible, every 60 seconds.
 - A game master cannot vote, and who acts gets no notification.

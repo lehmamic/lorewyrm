@@ -2383,6 +2383,8 @@ type Session implements Node {
   run: SessionRun
   createdAt: DateTime!
   updatedAt: DateTime
+  "The date as an iCalendar file (RFC 5545). Null without a date."
+  calendarFile: String @cost(weight: "10")
   "The log entries the viewer may read, oldest first."
   logs: [SessionLog!]! @cost(weight: "10")
 }

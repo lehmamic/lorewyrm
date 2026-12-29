@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using DmTool.Application.Abstractions.Mail;
 using DmTool.Application.Abstractions.Persistence;
@@ -6,11 +7,13 @@ using DmTool.Application.Sessions.Commands.CancelDatePoll;
 using DmTool.Application.Sessions.Commands.ClearSessionDate;
 using DmTool.Application.Sessions.Commands.CreateSession;
 using DmTool.Application.Sessions.Commands.DeleteSession;
+using DmTool.Application.Sessions.Commands.FixSessionDate;
 using DmTool.Application.Sessions.Commands.OpenDatePoll;
 using DmTool.Application.Sessions.Commands.ProposeDate;
 using DmTool.Application.Sessions.Commands.ReopenDatePoll;
 using DmTool.Application.Sessions.Commands.RestoreSession;
 using DmTool.Application.Sessions.Commands.ScheduleSession;
+using DmTool.Application.Tests.Calendar;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Notifications;
@@ -299,6 +302,95 @@ public sealed partial class SessionMailerTests
     }
 
     [Fact]
+    public async Task TheCalendarEntryIsAddedMovedCancelledAndAddedAgain()
+    {
+        var session = await CreateAsync(Friday);
+        var created = await NextEntryAsync();
+        await ScheduleAsync(session, NextFriday);
+        var moved = await NextEntryAsync();
+        await new ClearSessionDateCommandHandler(Editor, _context.Policy).Handle(new ClearSessionDateCommand(session), Token);
+        var cancelled = await NextEntryAsync();
+        await ScheduleAsync(session, Friday);
+        var dated = await NextEntryAsync();
+        await OpenPollAsync(session, NextFriday);
+        var polled = await NextEntryAsync();
+        await ScheduleFromPollAsync(session);
+        var fixedDate = await NextEntryAsync();
+        await DeleteAsync(session);
+        var deleted = await NextEntryAsync();
+        await RestoreAsync(session);
+        var restored = await NextEntryAsync();
+
+        CalendarEntry[] entries = [created, moved, cancelled, dated, polled, fixedDate, deleted, restored];
+        Assert.Equal(
+            [
+                ("REQUEST", "CONFIRMED", "20261204T190000"),
+                ("REQUEST", "CONFIRMED", "20261211T190000"),
+                ("CANCEL", "CANCELLED", "20261211T190000"),
+                ("REQUEST", "CONFIRMED", "20261204T190000"),
+                ("CANCEL", "CANCELLED", "20261204T190000"),
+                ("REQUEST", "CONFIRMED", "20261211T190000"),
+                ("CANCEL", "CANCELLED", "20261211T190000"),
+                ("REQUEST", "CONFIRMED", "20261211T190000"),
+            ],
+            entries.Select(entry => (entry["METHOD"], entry["STATUS"], entry["DTSTART"])));
+        Assert.Equal($"{session.Value}@lorewyrm", Assert.Single(entries.Select(entry => entry["UID"]).Distinct()));
+        long[] sequences = [.. entries.Select(entry => long.Parse(entry["SEQUENCE"], CultureInfo.InvariantCulture))];
+        Assert.Equal(sequences.Distinct().Order(), sequences);
+    }
+
+    [Fact]
+    public async Task TheCalendarEntryNamesSessionCampaignTimeAndLinkAndAsksForNoAnswer()
+    {
+        var session = await CreateAsync(Friday, "Heist; the vault, part 1");
+        var entry = await NextEntryAsync();
+
+        var link = $"https://lorewyrm.example/campaigns/c1/sessions/{session.Value}";
+        Assert.Equal("Heist\\; the vault\\, part 1 (The Sunken Crown)", entry["SUMMARY"]);
+        Assert.Equal($"The Sunken Crown\\n{link}", entry["DESCRIPTION"]);
+        Assert.Equal(link, entry["URL"]);
+        Assert.Equal(("20261204T190000", "20261204T230000"), (entry["DTSTART"], entry["DTEND"]));
+        Assert.Equal("mailto:noreply@lorewyrm.example", entry["ORGANIZER;CN=\"Lorewyrm\""]);
+        Assert.Equal($"mailto:{_mira.Email}", entry["ATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=FALSE"]);
+    }
+
+    [Fact]
+    public async Task ADeletedPollRemovesTheEntryOfWhoGotNoMailAboutThePoll()
+    {
+        Prefers(_mira, "en", NotificationKind.PollOpened);
+        var session = await AnnouncedAsync(Friday);
+        _context.SignedIn = _partner.Id;
+        await OpenPollAsync(session, NextFriday);
+        await WaitAndSendAsync();
+        Assert.Equal(_host.Email, Assert.Single(_context.Mails).To);
+
+        _context.SignedIn = _host.Id;
+        _context.Mails.Clear();
+        await DeleteAsync(session);
+        await WaitAndSendAsync();
+
+        Assert.Equal(2, _context.Mails.Count);
+        Assert.All(_context.Mails, mail =>
+        {
+            var entry = CalendarEntry.Parse(mail.Calendar!.Content);
+            Assert.Equal(("CANCEL", "20261204T190000"), (entry["METHOD"], entry["DTSTART"]));
+        });
+    }
+
+    [Fact]
+    public async Task AMailWithoutADateHasNoCalendarEntry()
+    {
+        var session = await CreateAsync(null);
+        await OpenPollAsync(session, Friday);
+        await WaitAndSendAsync();
+        await DeleteAsync(session);
+        await WaitAndSendAsync();
+
+        Assert.Equal(4, _context.Mails.Count);
+        Assert.All(_context.Mails, mail => Assert.Null(mail.Calendar));
+    }
+
+    [Fact]
     public async Task TellsNothingOfThePreparation()
     {
         var session = Session.Create(_campaign.Id, "Session 1", null, WorldFactory.CreatedAt);
@@ -310,7 +402,7 @@ public sealed partial class SessionMailerTests
         await WaitAndSendAsync();
 
         Assert.NotEmpty(_context.Mails);
-        Assert.All(_context.Mails.SelectMany(mail => new[] { mail.Subject, mail.Text, mail.Html }), part =>
+        Assert.All(_context.Mails.SelectMany(mail => new[] { mail.Subject, mail.Text, mail.Html, mail.Calendar!.Content }), part =>
         {
             Assert.DoesNotContain("traitor", part, StringComparison.Ordinal);
             Assert.DoesNotContain("butler", part, StringComparison.Ordinal);
@@ -336,7 +428,7 @@ public sealed partial class SessionMailerTests
     private SessionMailer Mailer =>
         new(
             _context.SessionMails, _context.Sessions, _context.Campaigns, _context.Users, _preferences, _context.Outbox,
-            _links, _context.Address, _context.Clock, _log);
+            _links, _context.Address, _context.MailSender, _context.Clock, _log);
 
     private MailMessage MailTo(User user) => Assert.Single(_context.Mails, mail => mail.To == user.Email);
 
@@ -366,6 +458,18 @@ public sealed partial class SessionMailerTests
     private async Task OpenPollAsync(SessionId session, LocalDateTime date) =>
         await new OpenDatePollCommandHandler(Editor, _context.Policy)
             .Handle(new OpenDatePollCommand(session, [date]), Token);
+
+    private async Task ScheduleFromPollAsync(SessionId session) =>
+        await new FixSessionDateCommandHandler(Editor, _context.Policy).Handle(
+            new FixSessionDateCommand(session, _context.Sessions.Stored(session).LiveProposals.First().Id), Token);
+
+    private async Task<CalendarEntry> NextEntryAsync()
+    {
+        _context.Mails.Clear();
+        await WaitAndSendAsync();
+
+        return CalendarEntry.Parse(MailTo(_mira).Calendar!.Content);
+    }
 
     private async Task DeleteAsync(SessionId session) =>
         await new DeleteSessionCommandHandler(

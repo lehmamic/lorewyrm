@@ -209,7 +209,7 @@ server from its main process. `network` shows those requests too, and `console` 
   in the panel is `tooling/verify/fake-agents/claude`, which prints what it hears. The step `agent <tool>` calls the tools with its access.
 - On Linux it needs a display, also for the journeys that have a block `on studio`. Without a desktop start one **before** `launch`:
   `Xvfb :99 -screen 0 1920x1200x24 &`, then `export DISPLAY=:99`. Its window is visible on that display, because a hidden one paints nothing there.
-- `mail` works in the web app only, `no-mail` in both.
+- `mail`, `mail-file` and `download` work in the web app only, `no-mail` in both.
 - `--update 9.9.0` for `do` and `drive`, or `with update 9.9.0` in the head of a block, starts the Studio with a stand-in for the update server
   that offers this version.
 - The sign-in uses the fixed port 47813, so two Studios on this computer cannot sign in at the same moment. A drive waits up to two

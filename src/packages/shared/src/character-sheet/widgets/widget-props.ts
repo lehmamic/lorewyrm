@@ -7,6 +7,7 @@ import type { SheetContent } from '../sheet-content';
 export type WidgetProps = SheetContent & {
   field: SheetField;
   isDense?: boolean;
+  isCard?: boolean;
   layout?: SheetSection['layout'];
   pack: PluginPack;
   pluginId: string;

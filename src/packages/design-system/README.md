@@ -36,7 +36,7 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 | Layout | `AppShell`, `ContentArea`, `ContextBar`, `DocumentLayout`, `Expandable`, `FilteredGroups`, `SettingRow`, `SettingsLayout`, `SettingsSection`, `ToolPanel`, `ToolRail`, `WorkspaceLayout` |
 | Navigation | `Accordion`, `Breadcrumb`, `NavList`, `Stepper`, `Tabs`, `Tree` |
 | Feedback | `ActivityPill`, `Alert`, `Banner`, `Toaster` with `toast()` |
-| Data display | `BookCover`, `Card`, `Checklist`, `ConditionMonitor`, `Cover`, `DescriptionList`, `DicePool`, `EmptyState`, `HintMark`, `HitPointBar`, `HitPointMeter`, `MarkdownView`, `MemberList`, `Pips`, `ProficiencyMark`, `Progress`, `RarityBadge`, `RarityName`, `ReorderHandle`, `ReorderList`, `SlotGrid`, `SortableList`, `Stat`, `StatusMark`, `Table`, `Tag` |
+| Data display | `BookCover`, `Card`, `Checklist`, `ConditionMonitor`, `Cover`, `DescriptionList`, `DicePool`, `EmptyState`, `HintMark`, `HitPointBar`, `HitPointMeter`, `MarkdownView`, `MemberList`, `Pips`, `ProficiencyMark`, `Progress`, `RarityBadge`, `RarityName`, `ReorderHandle`, `ReorderList`, `SlotGrid`, `SortableList`, `Stat`, `StatToggle`, `StatusMark`, `Table`, `Tag` |
 | Print | `PrintPaper`, `PrintPage`, `PrintFrame`, `PrintMark`, `PrintCard`, `PrintCardGrid` |
 | Theme | `ThemeProvider`, `ThemeScope`, `AppThemeScope`, `ThemeToggle` |
 
@@ -47,6 +47,7 @@ What the names do not say:
 - `Sheet` with `modal={false}` and `keepsFocus` on its content opens next to the work, takes no focus and stays open.
 - `Stat` takes a button or link in its label, value and hint. Each stays above the hit area of the `action`, which covers
   the card.
+- `StatToggle` stands beside `Stat` cards in the same size. Without `onPressedChange` it shows only name and state.
 - `ToggleChipGroup` chooses several chips. With `type="single"` it chooses one, which cannot be taken back.
 - `FilteredGroups` takes an `action` per group, which stands beside its heading, and an `aside`, which stands there too
   and wraps below it when narrow. `filters` are further chips that show their own groups.

@@ -35,6 +35,7 @@ import type { WidgetProps } from './widgets/widget-props';
 type SheetFieldProps = {
   field: SheetFieldData;
   isDense?: boolean;
+  isCard?: boolean;
   layout?: SheetSectionData['layout'];
   pack: PluginPack;
   pluginId: string;

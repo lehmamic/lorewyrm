@@ -110,7 +110,7 @@ export function CraftItemDialog({
     const money = paid?.kind === 'missing' ? priceOfWorth(crafting.currencies, paid.missing, cost.currency) : undefined;
     const lines = [
       ...(recipe.requirements ?? []).map(({ text, met }) => ({ text: measures.text(text), met })),
-      ...(money ? [{ text: missingText(money.amount, texts.price(money)), met: false }] : []),
+      ...(money ? [{ text: texts.missing(money), met: false }] : []),
     ];
     const helpers = Math.min(input.helpers, recipe.helpers?.pace.length ?? 0);
     const isPossible = lines.every(({ met }) => met);
@@ -128,10 +128,6 @@ export function CraftItemDialog({
     const canStart = isPossible && amount !== null && days !== null && !play.isFrozen;
     return { recipe, amount, days, cost, helpers, lines, isPossible, canStart, start };
   };
-
-  function missingText(amount: number, money: string) {
-    return amount === 1 ? t`${money} is missing` : t`${money} are missing`;
-  }
 
   const shown = chosen();
   const isLoading = entryId !== null && asked.status === OfferStatus.Loading;

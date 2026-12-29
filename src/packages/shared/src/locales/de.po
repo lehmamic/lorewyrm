@@ -329,13 +329,11 @@ msgstr "{min, plural, one {Wähle # Option.} other {Wähle mindestens # Optionen
 msgid "{minutes} min"
 msgstr "{minutes} Min."
 
-#: src/packages/shared/src/character-sheet/crafting/change-terms-dialog.tsx
-#: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
+#: src/packages/shared/src/character-sheet/crafting/use-crafting-texts.ts
 msgid "{money} are missing"
 msgstr "{money} fehlen"
 
-#: src/packages/shared/src/character-sheet/crafting/change-terms-dialog.tsx
-#: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
+#: src/packages/shared/src/character-sheet/crafting/use-crafting-texts.ts
 msgid "{money} is missing"
 msgstr "{money} fehlt"
 

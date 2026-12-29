@@ -19,7 +19,6 @@ import { WorkRow } from './work-row';
 
 type CraftingGroupProps = WidgetProps & {
   crafting: Crafting;
-  // The search of the items, in lower case.
   query: string;
   lockId: string;
 };

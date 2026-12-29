@@ -48,7 +48,6 @@ export function ChangeTermsDialog({
   const change = amount === null || days === null ? null : changeTerms(crafting, content, id, { amount, days });
   const missing =
     change?.kind === 'missing' ? priceOfWorth(crafting.currencies, change.missing, work.cost.currency) : null;
-  const money = missing && texts.price(missing);
   const isUnchanged = amount === work.cost.amount && days === work.days;
 
   const difference = () => {
@@ -94,9 +93,7 @@ export function ChangeTermsDialog({
                 coin={texts.coinName(work.cost.currency)}
                 amount={amount}
                 onAmountChange={setAmount}
-                amountError={
-                  money ? (missing.amount === 1 ? t`${money} is missing` : t`${money} are missing`) : undefined
-                }
+                amountError={missing ? texts.missing(missing) : undefined}
                 days={days}
                 onDaysChange={setDays}
               />

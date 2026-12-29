@@ -16,6 +16,10 @@ export function useCraftingTexts(currencies: Crafting['currencies']) {
     return coin ? measures.text(localize(coin.label)) : currency;
   };
   const price = ({ amount, currency }: CraftingPrice) => `${amount} ${coinName(currency)}`;
+  const missing = (short: CraftingPrice) => {
+    const money = price(short);
+    return short.amount === 1 ? t`${money} is missing` : t`${money} are missing`;
+  };
   const days = (count: number) => t`${plural(count, { one: '# day', other: '# days' })}`;
   const progress = (done: number, count: number) =>
     t`${plural(count, { one: `${done} of # day`, other: `${done} of # days` })}`;
@@ -25,5 +29,5 @@ export function useCraftingTexts(currencies: Crafting['currencies']) {
     return count > 0 ? t`${text} with ${helpers}` : text;
   };
 
-  return { coinName, price, days, progress, daysLeft, withHelpers };
+  return { coinName, price, missing, days, progress, daysLeft, withHelpers };
 }

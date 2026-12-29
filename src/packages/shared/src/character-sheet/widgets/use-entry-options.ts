@@ -5,7 +5,6 @@ import { useSectionLabel } from '../../compendium/use-section-label';
 import { useOfferedEntries } from '../../rule-engine/rule-entries/use-offered-entries';
 import type { Localize } from '../../rule-engine/use-localize';
 
-// The entries of a filter as options of a combobox, under the headings and in the order of the rule system.
 export function useEntryOptions(pack: PluginPack, filter: EntryFilter | undefined, localize: Localize) {
   const { sections, status, retry } = useOfferedEntries(pack, filter);
   const sectionLabel = useSectionLabel(pack.entryTypes);

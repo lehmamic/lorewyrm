@@ -35,5 +35,7 @@ export function answerOf({ method, mode, url }: AnsweredRequest, origin: string,
       return Answer.Shell;
     }
   }
-  return files.has(pathname) ? Answer.File : Answer.Network;
+  // A tab that still runs an older version asks for assets that only an older cache has
+  const isAsset = mode !== 'navigate' && pathname.startsWith('/assets/');
+  return isAsset || files.has(pathname) ? Answer.File : Answer.Network;
 }

@@ -3,7 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Locale } from '@lorewyrm/shared';
 
-import { useBffSession } from './use-bff-session';
+import { signOutStorageKey, useBffSession } from './use-bff-session';
+
+const stored = new Map<string, string>();
+const storage = {
+  get: (key: string) => stored.get(key) ?? null,
+  set: (key: string, value: string) => void stored.set(key, value),
+  remove: (key: string) => void stored.delete(key),
+};
+const render = () => renderHook(() => useBffSession(storage));
 
 const assign = vi.fn();
 const fetchUser = vi.fn<() => Promise<Response>>();
@@ -13,14 +21,13 @@ const signedIn = () =>
 const status = (code: number) => () => Promise.resolve(new Response(null, { status: code }));
 const noNetwork = () => Promise.reject(new TypeError('Failed to fetch'));
 
-const connection = (isOnline: boolean) => vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(isOnline);
 const comeOnline = () =>
   act(() => {
     window.dispatchEvent(new Event('online'));
   });
 
 async function loaded() {
-  const hook = renderHook(useBffSession);
+  const hook = render();
   await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
   return hook;
 }
@@ -32,6 +39,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  stored.clear();
   vi.resetAllMocks();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -93,41 +101,67 @@ describe('useBffSession', () => {
     expect(result.current.isLoading).toBe(false);
   });
 
-  it('signs in only with a connection', async () => {
-    fetchUser.mockImplementation(status(401));
+  it.each([
+    ['without a connection', noNetwork],
+    ['while the server is down', status(502)],
+  ])('stays in the app when somebody signs in %s', async (_case, answer) => {
+    fetchUser.mockImplementationOnce(status(401)).mockImplementation(answer);
     const { result } = await loaded();
-    connection(false);
 
     act(() => result.current.signIn(Locale.German));
+    expect(result.current.isLoading).toBe(true);
+
+    await waitFor(() => expect(result.current.unreachable).toBeDefined());
     expect(assign).not.toHaveBeenCalled();
-    expect(result.current.unreachable).toBeDefined();
-
-    connection(true);
-    act(() => result.current.signIn(Locale.German));
-    expect(assign).toHaveBeenCalledWith('/bff/login?returnUrl=%2F&locale=de');
   });
 
-  it('ends the session at the server once the connection is back after a sign-out without one', async () => {
+  it('goes to the sign-in when the server answers', async () => {
+    fetchUser.mockImplementation(status(401));
+    const { result } = await loaded();
+
+    act(() => result.current.signIn(Locale.German));
+
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/bff/login?returnUrl=%2F&locale=de'));
+  });
+
+  it('signs out at the server', async () => {
     fetchUser.mockImplementation(signedIn);
     const { result } = await loaded();
-    connection(false);
 
     act(() => result.current.signOut());
+
+    await waitFor(() => expect(assign).toHaveBeenCalledExactlyOnceWith('/bff/logout'));
+  });
+
+  it('ends the session once the server answers after a sign-out without a connection, also after a restart', async () => {
+    fetchUser.mockImplementationOnce(signedIn).mockImplementation(noNetwork);
+    const { result, unmount } = await loaded();
+
+    act(() => result.current.signOut());
+    await waitFor(() => expect(result.current.unreachable).toBeDefined());
     expect(result.current.user).toBeNull();
-    expect(result.current.unreachable).toBeDefined();
     expect(assign).not.toHaveBeenCalled();
+    unmount();
 
-    connection(true);
-    comeOnline();
+    fetchUser.mockImplementation(signedIn);
+    const restarted = render();
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/bff/logout'));
+    expect(restarted.result.current.user).toBeNull();
+  });
 
-    expect(assign).toHaveBeenCalledWith('/bff/logout');
-    expect(fetchUser).toHaveBeenCalledOnce();
+  it('forgets the sign-out once the server has ended the session', async () => {
+    storage.set(signOutStorageKey, 'true');
+    fetchUser.mockImplementation(status(401));
+
+    await loaded();
+
+    expect(storage.get(signOutStorageKey)).toBeNull();
   });
 
   it('asks again by itself while the server is down', async () => {
     vi.useFakeTimers();
     fetchUser.mockImplementationOnce(status(502)).mockImplementation(signedIn);
-    const { result } = renderHook(useBffSession);
+    const { result } = render();
     await act(() => vi.advanceTimersByTimeAsync(0));
     expect(result.current.unreachable).toBeDefined();
 

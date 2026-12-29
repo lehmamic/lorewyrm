@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import type { AccountUser, AppSession } from '@lorewyrm/shared';
+import type { AccountUser, AppSession, PlatformStorage } from '@lorewyrm/shared';
 
 import { loginUrl } from './login-url';
 
@@ -12,10 +12,11 @@ type BffUser = {
 
 type Session = { user: AccountUser | null; isLoading: boolean; isUnreachable: boolean };
 
+export const signOutStorageKey = 'lorewyrm-signs-out';
 const retryEvery = 30_000;
 const signedOutStatuses = [401, 403];
 
-async function loadUser(signal: AbortSignal): Promise<Omit<Session, 'isLoading'>> {
+async function loadUser(signal?: AbortSignal): Promise<Omit<Session, 'isLoading'>> {
   const response = await fetch('/bff/user', { credentials: 'same-origin', signal });
   if (signedOutStatuses.includes(response.status)) {
     return { user: null, isUnreachable: false };
@@ -28,32 +29,33 @@ async function loadUser(signal: AbortSignal): Promise<Omit<Session, 'isLoading'>
   return { user, isUnreachable: false };
 }
 
-export function useBffSession(): AppSession {
+const findSession = (signal?: AbortSignal) => loadUser(signal).catch(() => ({ user: null, isUnreachable: true }));
+
+export function useBffSession(storage: PlatformStorage): AppSession {
   const [session, setSession] = useState<Session>({ user: null, isLoading: true, isUnreachable: false });
   const [attempt, setAttempt] = useState(0);
-  const wantsSignOut = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    void loadUser(controller.signal)
-      .catch(() => ({ user: null, isUnreachable: true }))
-      .then((loaded) => {
-        if (!controller.signal.aborted) {
-          setSession({ ...loaded, isLoading: false });
-        }
-      });
+    void findSession(controller.signal).then((found) => {
+      if (controller.signal.aborted) {
+        return;
+      }
+      if (found.user && storage.get(signOutStorageKey)) {
+        window.location.assign('/bff/logout');
+        return;
+      }
+      if (!found.user && !found.isUnreachable) {
+        storage.remove(signOutStorageKey);
+      }
+      setSession({ ...found, isLoading: false });
+    });
 
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, storage]);
 
   const retry = useCallback(() => {
-    if (wantsSignOut.current) {
-      if (navigator.onLine) {
-        window.location.assign('/bff/logout');
-      }
-      return;
-    }
     setSession((current) => ({ ...current, isLoading: true }));
     setAttempt((current) => current + 1);
   }, []);
@@ -71,27 +73,30 @@ export function useBffSession(): AppSession {
     };
   }, [retry, session.isUnreachable]);
 
-  const showUnreachable = () => setSession({ user: null, isLoading: false, isUnreachable: true });
+  // The browser would show its own error page when the server does not answer
+  const leaveFor = async (address: string) => {
+    const { isUnreachable } = await findSession();
+    if (isUnreachable) {
+      setSession({ user: null, isLoading: false, isUnreachable });
+      return;
+    }
+    setSession((current) => ({ ...current, isLoading: false }));
+    window.location.assign(address);
+  };
 
   return {
     user: session.user,
     isLoading: session.isLoading,
     unreachable: session.isUnreachable ? { retry } : undefined,
-    // Without a connection the browser would show its own error page
     signIn: (locale) => {
-      if (navigator.onLine) {
-        window.location.assign(loginUrl(locale));
-      } else {
-        showUnreachable();
-      }
+      storage.remove(signOutStorageKey);
+      setSession((current) => ({ ...current, isLoading: true }));
+      void leaveFor(loginUrl(locale));
     },
     signOut: () => {
-      if (navigator.onLine) {
-        window.location.assign('/bff/logout');
-      } else {
-        wantsSignOut.current = true;
-        showUnreachable();
-      }
+      // Kept until the server has ended the session, also when the app is closed meanwhile
+      storage.set(signOutStorageKey, 'true');
+      void leaveFor('/bff/logout');
     },
   };
 }

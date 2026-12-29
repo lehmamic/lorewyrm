@@ -51,6 +51,10 @@ describe('answerOf', () => {
     expect(answer('/favicon.svg')).toBe(Answer.File);
   });
 
+  it('looks in the cache for an asset that only an older version has', () => {
+    expect(answer('/assets/index-old.js', 'cors')).toBe(Answer.File);
+  });
+
   it('leaves writes and other origins to the network', () => {
     expect(answer('/campaigns', 'navigate', 'POST')).toBe(Answer.Network);
     expect(answer('/assets/index-a1.js', 'cors', 'HEAD')).toBe(Answer.Network);

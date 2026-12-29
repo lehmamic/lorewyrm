@@ -66,6 +66,7 @@ export async function startAppServer() {
       isSignedIn = true;
     },
     write: (file: string, content: string) => writeFile(join(folder, file), content),
+    remove: (file: string) => rm(join(folder, file)),
     read: (file: string) => readFile(join(folder, file), 'utf8'),
     stop: async () => {
       server.closeAllConnections();

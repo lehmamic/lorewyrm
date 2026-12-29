@@ -109,12 +109,12 @@ describe('service worker', () => {
     const { cache, request } = appWorker({ cacheNames: ['lorewyrm-app-1', 'lorewyrm-app-2'] });
     cache('lorewyrm-app-1').set(`${origin}/assets/a.js`, new Response('old'));
     cache('lorewyrm-app-2').set(`${origin}/assets/a.js`, new Response('own'));
-    cache('lorewyrm-app-1').set(`${origin}/favicon.svg`, new Response('only old'));
+    cache('lorewyrm-app-1').set(`${origin}/assets/old-chunk.js`, new Response('only old'));
 
     expect(await (await request('/assets/a.js'))!.text()).toBe('own');
-    expect(await (await request('/favicon.svg'))!.text()).toBe('only old');
+    expect(await (await request('/assets/old-chunk.js'))!.text()).toBe('only old');
     cache('lorewyrm-app-1').clear();
-    expect(await (await request('/favicon.svg'))!.text()).toBe('from the network');
+    expect(await (await request('/assets/old-chunk.js'))!.text()).toBe('from the network');
   });
 
   it.each([

@@ -109,6 +109,31 @@ test('a new version waits until the person asks for it', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Update', exact: true })).toBeHidden();
 });
 
+test('a tab of the old version still gets its files after another tab took the new version', async ({
+  page,
+  context,
+}) => {
+  app.signIn();
+  await openControlled(page, '/settings/appearance');
+  const oldChunk = (await cachedPaths(page)).find((path) => /^\/assets\/scene-graph-.*\.js$/.test(path))!;
+  await app.write('assets/scene-graph-next.js', await app.read(oldChunk));
+  await app.remove(oldChunk);
+  await app.write('sw.js', await buildServiceWorker(app.folder, true));
+  await update(page);
+  await expect(page.getByRole('button', { name: 'Update', exact: true })).toBeVisible();
+
+  const second = await context.newPage();
+  await second.goto(`${app.url}/settings/appearance`);
+  const active = () => second.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.waiting === null);
+  await expect.poll(active).toBe(true);
+  app.requests.length = 0;
+  const status = await page.evaluate(async (path) => (await fetch(path, { cache: 'no-store' })).status, oldChunk);
+
+  expect(status).toBe(200);
+  expect(app.requests).not.toContain(oldChunk);
+  await expect(page.getByRole('button', { name: 'Update', exact: true })).toBeVisible();
+});
+
 test('a turned off worker removes itself and its cache', async ({ page }) => {
   await openControlled(page);
   await expectSignInPage(page);

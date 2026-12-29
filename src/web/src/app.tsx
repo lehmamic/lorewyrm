@@ -22,8 +22,8 @@ const shellActions = <UpdateNotice />;
 export type AppProps = { updates: AppUpdates; installation: AppInstallation };
 
 export function App({ updates, installation }: AppProps) {
-  const session = useBffSession();
   const [platform] = useState(() => createWebPlatform(window, () => void updates.reloadToNewest()));
+  const session = useBffSession(platform.storage);
 
   return (
     <AppUpdatesContext value={updates}>

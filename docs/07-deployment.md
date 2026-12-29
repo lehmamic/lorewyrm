@@ -56,8 +56,9 @@ The web app has a service worker that keeps the app files in the browser. It nev
 1. Set `isServiceWorkerOn` to `false` in `src/web/service-worker/switch.ts` and merge.
 2. The deploy serves an `sw.js` that removes its caches and itself.
 
-Never delete `sw.js`: with a 404 a browser keeps the old worker running. A browser looks for the new worker at its next page load. Open pages
-go on until they are loaded again. To turn it on again, set the value to `true`.
+Never delete `sw.js`: with a 404 a browser keeps the old worker running. A browser looks for the new worker at its next page load, and
+an open page also every hour. An open page then goes on without the cache, so a part that it had not loaded yet can fail until it is loaded again.
+To turn it on again, set the value to `true`.
 
 ## Limits
 

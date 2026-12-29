@@ -221,7 +221,8 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
             }
         }
 
-        Texts = [RequireText(kept), .. others.Select(Written)];
+        var text = RequireText(kept);
+        Texts = [text with { Npc = HiddenNpcTexts(text, languages) }, .. others.Select(Written)];
         UpdatedAt = now;
     }
 
@@ -497,9 +498,22 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
             throw new DomainException("Only a person has a role.");
         }
 
-        Put(RequireText(language).WithRole(role, source));
+        var text = RequireText(language);
+        var changed = text.WithRole(role, source);
+
+        // A role that moves or is copied to another language stays hidden with the title it came from.
+        Put(source is null && text.Role is null ? changed with { RoleSource = SourceOfRole(changed.Role) } : changed);
         UpdatedAt = now;
     }
+
+    private ArticleId? SourceOfRole(string? role) =>
+        role is null ? null : Texts.FirstOrDefault(text => text.Role == role)?.RoleSource;
+
+    // Nobody sees the NPC texts of a former person in the form, so they stay when their language goes.
+    private NpcTexts HiddenNpcTexts(ArticleText kept, HashSet<ContentLanguage> others) =>
+        IsNpc || kept.Npc != NpcTexts.Empty
+            ? kept.Npc
+            : Texts.FirstOrDefault(text => !others.Contains(text.Language) && text.Npc != NpcTexts.Empty)?.Npc ?? kept.Npc;
 
     private ArticleText RequireText(ContentLanguage language) =>
         TextIn(language.EnsureSupported())
@@ -530,7 +544,7 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
                 throw new DomainException("Only a person has a role.");
             }
 
-            text = text.WithRole(role, source: null);
+            text = text.WithRole(role, former?.Role is null ? SourceOfRole(role.Trim()) : null);
         }
 
         if (draft.Npc is { } npc && (IsNpc || npc != NpcTexts.Empty))

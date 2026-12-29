@@ -120,6 +120,36 @@ public sealed class ArticleLanguageTests
     }
 
     [Fact]
+    public void ARoleFromATitleStaysHiddenWhenItsTextMovesToAnotherLanguage()
+    {
+        var title = ArticleFactory.InWorld(_world, "Toll Keeper", ArticleCategory.Profession);
+        var person = ArticleFactory.InWorld(_world, "Mira", ArticleCategory.Person);
+        person.TakeRoleFrom(ContentLanguage.English, title, Later);
+
+        person.Update(ContentLanguage.German, "Mira", person.Category, null, null, null, Later);
+        person.ChangeRole(ContentLanguage.German, "Toll Keeper", Later);
+        person.ReplaceOtherTexts(ContentLanguage.German, [], Later);
+
+        var german = Assert.Single(person.Texts);
+        Assert.Equal(("Toll Keeper", (ArticleId?)title.Id), (german.Role, german.RoleSource));
+    }
+
+    [Fact]
+    public void TheHiddenTextsOfAFormerPersonSurviveAMoveToAnotherLanguage()
+    {
+        var campaign = CampaignFactory.Start(_world, UserId.New());
+        var article = ArticleFactory.InCampaign(campaign, "Mira", ArticleCategory.Person);
+        var texts = new NpcTexts("Grey coat", null, null, null, null, "Smuggles salt");
+        article.ChangeNpcTexts(ContentLanguage.English, texts, Later);
+        article.Update(ContentLanguage.English, "Mira", ArticleCategory.General, null, null, null, Later);
+
+        article.Update(ContentLanguage.German, "Mira", ArticleCategory.General, null, null, null, Later);
+        article.ReplaceOtherTexts(ContentLanguage.German, [], Later);
+
+        Assert.Equal(texts, Assert.Single(article.Texts).Npc);
+    }
+
+    [Fact]
     public void ACategoryWithoutRolesDropsTheRoleInEveryLanguage()
     {
         var person = ArticleFactory.InWorld(_world, "Mira", ArticleCategory.Person);

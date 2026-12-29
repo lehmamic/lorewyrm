@@ -41,7 +41,8 @@ internal sealed class CharacterWorkflowContext
         Workflow = PluginWorkflow.Find(plugin.Pack, draft.WorkflowId);
         Check = new CharacterStepCheck(session, character, campaign, plugin, Workflow, locale);
         var finished = character.State is { } state ? JsonNode.Parse(state)!.AsObject() : null;
-        Editor = new CharacterDraftEditor(JsonNode.Parse(draft.State)!.AsObject(), StartValues(finished), FindAsync);
+        var traced = CharacterAdditions.AddTo(draft.State, character.Additions);
+        Editor = new CharacterDraftEditor(JsonNode.Parse(traced)!.AsObject(), StartValues(finished), FindAsync);
         Kept = character.State is { } former
             ? Parse(CharacterState.KeptOf(former, Workflow))
             : null;
@@ -88,8 +89,15 @@ internal sealed class CharacterWorkflowContext
             cancellationToken);
     }
 
-    // The draft as the plugin gets it, with the additions of the character
-    public string Ruled() => CharacterAdditions.AddTo(Editor.Character.ToJsonString(), Character.Additions);
+    public string Ruled() => Editor.Character.ToJsonString();
+
+    // The additions are only there for the rules, a draft is saved without them
+    public string Saved()
+    {
+        var saved = Editor.Character.DeepClone().AsObject();
+        saved.Remove(CharacterAdditions.Property);
+        return saved.ToJsonString();
+    }
 
     public JsonElement State() => Parse(Ruled());
 

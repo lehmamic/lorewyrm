@@ -163,5 +163,31 @@
       },
       "fallen": []
     }
+  },
+  {
+    "name": "an addition keeps its choices, it counts like an entry without being one",
+    "entries": [{ "id": "vale:feat:gift", "type": "feat", "name": { "en": "Gift" } }],
+    "character": {
+      "systemId": "vale",
+      "values": {},
+      "entries": [],
+      "additions": [{ "id": "vale:feat:gift" }],
+      "choices": { "vale:feat:gift#boon": { "options": ["sight"] } }
+    },
+    "startValues": {},
+    "actions": [{ "type": "choose", "key": "create#oath", "selection": { "options": ["silence"] } }],
+    "expected": {
+      "character": {
+        "systemId": "vale",
+        "values": {},
+        "entries": [],
+        "additions": [{ "id": "vale:feat:gift" }],
+        "choices": {
+          "vale:feat:gift#boon": { "options": ["sight"] },
+          "create#oath": { "options": ["silence"] }
+        }
+      },
+      "fallen": []
+    }
   }
 ]

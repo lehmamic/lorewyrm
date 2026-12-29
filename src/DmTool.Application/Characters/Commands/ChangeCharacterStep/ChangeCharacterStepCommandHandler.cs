@@ -86,7 +86,7 @@ public sealed class ChangeCharacterStepCommandHandler(
             campaign,
             context.Plugin,
             command.StepId,
-            context.Editor.Character.ToJsonString(),
+            context.Saved(),
             name,
             cancellationToken);
         var steps = await WorkflowStepReader.ListAsync(context, command.StepId);

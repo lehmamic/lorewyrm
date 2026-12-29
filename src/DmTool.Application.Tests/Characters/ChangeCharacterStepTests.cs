@@ -5,6 +5,7 @@ using DmTool.Application.Characters;
 using DmTool.Application.Characters.Workflows;
 using DmTool.Application.Exceptions;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Users;
 using DmTool.Testing;
 using static DmTool.Application.Tests.Characters.CharacterWorkflowFixture;
@@ -46,6 +47,24 @@ public sealed class ChangeCharacterStepTests
             changed.Fallen.Select(fallen => $"{fallen.Key}|{fallen.Label}|{string.Join(',', fallen.Names)}"));
         Assert.Empty(DraftOf(character)["choices"]!.AsObject());
         Assert.Equal(Bush, DraftOf(character)["entries"]![0]!["id"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task TheChoicesOfAnAdditionStayAndTheAdditionIsNotSavedInTheDraft()
+    {
+        var state = State(choices: $$$$"""{"{{{{Herb}}}}":{"options":["sage"]}}""");
+        var character = _fixture.Start(state, stepId: "story");
+        character.CompleteWorkflow(WorldFactory.CreatedAt);
+        character.AddAddition(CompendiumEntryId.From(Tree), null, null, true, WorldFactory.CreatedAt);
+        character.StartWorkflow("grow", "traits", state, WorldFactory.CreatedAt);
+        _fixture.Options["traits"] =
+            """{"choices":[{"key":"grow#extra","choice":{"id":"extra","type":"pick","count":1,"options":[{"id":"a"}]}}]}""";
+
+        var changed = await _fixture.ChooseAsync(character, "traits", new StepChoiceChange("grow#extra", Options: ["a"]));
+
+        Assert.Empty(changed.Fallen);
+        Assert.Equal("""["sage"]""", DraftOf(character)["choices"]![Herb]!["options"]!.ToJsonString());
+        Assert.Null(DraftOf(character)["additions"]);
     }
 
     [Fact]

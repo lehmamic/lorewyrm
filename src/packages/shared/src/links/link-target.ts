@@ -15,7 +15,7 @@ export type LinkText = {
 export type LinkTarget = EntryRef & {
   name: string;
   aliases: readonly string[];
-  // Every language, also the shown one. Without any the name belongs to no language, like that of a character.
+  // Every language, also the shown one. Without any the name belongs to every language, like that of a character.
   texts?: readonly LinkText[];
   category: string | null;
   typeDefinition?: EntryTypeDefinition | null;

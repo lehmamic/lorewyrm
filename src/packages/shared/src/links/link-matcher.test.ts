@@ -273,12 +273,22 @@ describe('names of several languages', () => {
 
   it.each([
     ['Die Sage vom Magen', 'de', []],
+    ['Die Fluten steigen', 'de', []],
     ['A Sage and a Mage', 'en', ['Sage=sage', 'Mage=mage']],
   ])('never take a common word of the language of the text in %j', (text, language, expected) => {
     const sage = translated(compendiumTarget('sage', 'Weiser'), 'de', { en: 'Sage' });
     const mage = translated(compendiumTarget('mage', 'Magier'), 'de', { en: 'Mage' });
+    const flute = translated(compendiumTarget('flute', 'Flöte', 'item'), 'de', { en: 'Flute' });
 
-    expect(link(text, language, sage, mage)).toEqual(expected);
+    expect(link(text, language, sage, mage, flute)).toEqual(expected);
+  });
+
+  it.each(['de', 'en', null])('link an NPC with one text like before in a text of the language %s', (language) => {
+    const raven = translated(npcTarget('raven', 'Raven'), 'de', {});
+    const sage = translated(npcTarget('sage', 'Sage'), 'en', {});
+    const bird = translated(compendiumTarget('bird', 'Rabe', 'monster'), 'de', { en: 'Raven' });
+
+    expect(link('Raven, Sage', language, raven, sage, bird)).toEqual(['Raven=raven', 'Sage=sage']);
   });
 
   it('still link an own name that is a common word of another language', () => {

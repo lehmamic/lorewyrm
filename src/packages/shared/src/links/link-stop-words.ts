@@ -5,7 +5,7 @@ const linkStopWords: Record<string, ReadonlySet<string>> = {
 
 // Common words of a language that a name of another language happens to equal, also with an ending: "Mage" and "Magen".
 const falseFriends: Record<string, ReadonlySet<string>> = {
-  de: new Set(['Bell', 'Blink', 'Bulette', 'Club', 'Drum', 'Lock', 'Mage', 'Maul', 'Pole', 'Sage']),
+  de: new Set(['Bell', 'Bless', 'Blink', 'Bulette', 'Club', 'Drum', 'Flute', 'Lock', 'Mage', 'Maul', 'Pole', 'Sage']),
   en: new Set(['Brand', 'Hast', 'Regeneration', 'Sprung']),
 };
 

@@ -104,7 +104,7 @@ which, for Markdown (`MarkdownText`) and plain text (`PluginText`) with the same
   reader, then the order below. A name of another language never takes a word that is a name with an ending in the language
   of the text. Articles, compendium entries and sections of a book know their language: pass it to `MarkdownText` or
   `PluginText` as `language`. Session logs, notes and texts of a character have none. A name without a language, as of a
-  character or an own stat block, counts in every one.
+  character or an own stat block, counts in every one, and so does that of an article with a text in one language only.
 - The words of `link-stop-words.ts` never link, also not as a word form. Every language has its own list, and the lists of
   the name and of the text count, for a text without a known language that of the reader. `falseFriends` are words that only
   stop a name of another language: the German `Sage` is no `Sage`, but an NPC called so still links.

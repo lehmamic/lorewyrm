@@ -9,8 +9,8 @@ import { LinkScope } from '../links/link-scope';
 import { hasNpcContent, NpcSections } from '../npcs/npc-sections';
 import type { articleReading_article$key } from './__generated__/articleReading_article.graphql';
 import { ArticleCategoryIcon } from './article-category-icon';
-import { ArticleMarkdown } from './article-markdown';
 import { ArticleLanguageHint, useTextLanguage } from './article-language-hint';
+import { ArticleMarkdown } from './article-markdown';
 import { ArticleHeader, ArticleSummary, CategoryLine } from './article-view.styled';
 import { useArticleLabels } from './use-article-labels';
 

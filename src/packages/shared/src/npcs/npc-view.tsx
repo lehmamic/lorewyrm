@@ -4,7 +4,6 @@ import { type ReactNode, useId, useMemo } from 'react';
 import { DocumentAside, DocumentLayout, DocumentMain, Heading, HeadingSize } from '@lorewyrm/design-system';
 
 import type { ArticleData } from '../articles/article-data';
-import { useTextLanguage } from '../articles/article-language-hint';
 import type { ArticleListItem } from '../articles/article-list-item';
 import { ArticleReading } from '../articles/article-reading';
 import { LinkScopeKind } from '../links/can-link';

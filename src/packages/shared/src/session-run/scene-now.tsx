@@ -8,6 +8,7 @@ import { ArticleLanguageHint, useTextLanguage } from '../articles/article-langua
 import { ArticleMarkdown } from '../articles/article-markdown';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
+import { MarkdownText } from '../markdown/markdown-text';
 import type { useNpcChoices_campaign$key } from '../npcs/__generated__/useNpcChoices_campaign.graphql';
 import { type NpcChoice, useNpcChoices } from '../npcs/use-npc-choices';
 import { QueryBoundary } from '../relay/query-boundary';
@@ -72,8 +73,8 @@ function SceneText({ sceneId, combatants, choices, companionIds, session }: Scen
           <Heading level={3} size={HeadingSize.Small} id="run-read-aloud-heading">
             {t`Read aloud`}
           </Heading>
-          <ReadAloud>
-            <ArticleMarkdown language={language}>{readAloud}</ArticleMarkdown>
+          <ReadAloud lang={lang}>
+            <MarkdownText language={language}>{readAloud}</MarkdownText>
           </ReadAloud>
         </SceneBlock>
       )}

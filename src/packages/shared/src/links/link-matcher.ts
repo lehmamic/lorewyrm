@@ -20,14 +20,20 @@ function baseLanguage(language: string): string {
   return language.split('-')[0]!;
 }
 
+// Why: everyone calls an article by the only name it has, whatever language that is written in.
+function hasOneNameForAll({ kind, texts = [] }: LinkTarget): boolean {
+  return texts.length === 0 || (texts.length === 1 && kind !== LinkKind.Compendium);
+}
+
 // The language of the text goes first, then that of the reader, then all others.
 function namesByLanguage(targets: readonly LinkTarget[], { text, reader }: Reading): NamesOfTarget[][] {
   const preferred = [...new Set([text ?? reader, reader].map(baseLanguage))];
   const groups: NamesOfTarget[][] = [...preferred.map(() => []), []];
 
   for (const target of targets) {
-    if (!target.texts?.length) {
+    if (hasOneNameForAll(target)) {
       groups[0]!.push({ target, language: null, name: target.name, aliases: target.aliases });
+      continue;
     }
     for (const names of target.texts ?? []) {
       const language = baseLanguage(names.language);

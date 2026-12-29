@@ -197,7 +197,11 @@ export function CompendiumEntryView({
           )}
           {hasFactsBeside && (
             <EntryViewPart $area={EntryViewArea.Facts}>
-              <EntryFacts facts={content.facts} language={entry.language} />
+              <EntryFacts
+                facts={content.facts}
+                language={entry.language}
+                isLinked={content.kind === EntryContentKind.Statblock}
+              />
             </EntryViewPart>
           )}
           <EntryViewPart $area={EntryViewArea.Body}>

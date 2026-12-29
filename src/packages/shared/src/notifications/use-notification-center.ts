@@ -99,9 +99,6 @@ export function useNotificationCenter(openSessionId: string | null) {
       .then(markSeen)
       .catch(() => undefined);
   });
-  const readOpenSession = useEffectEvent(() => {
-    markSeen(center).catch(() => undefined);
-  });
 
   useEffect(() => {
     const catchUpWhenVisible = () => {
@@ -126,7 +123,7 @@ export function useNotificationCenter(openSessionId: string | null) {
 
   useEffect(() => {
     if (openSessionId) {
-      readOpenSession();
+      catchUp();
     }
   }, [openSessionId]);
 
@@ -175,10 +172,7 @@ export function useNotificationCenter(openSessionId: string | null) {
       return;
     }
 
-    await load(count).then(
-      () => unhide(removed),
-      () => undefined,
-    );
+    await load(count).catch(() => undefined);
   };
 
   return {

@@ -97,7 +97,7 @@ function MailSwitches() {
     {
       kind: NotificationKind.SessionCancelled,
       label: t`Cancelled sessions`,
-      hint: t`A session or its date poll is cancelled.`,
+      hint: t`A session no longer takes place.`,
     },
   ];
 

@@ -696,8 +696,8 @@ msgid "A session is planned with a date."
 msgstr "A session is planned with a date."
 
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
-msgid "A session or its date poll is cancelled."
-msgstr "A session or its date poll is cancelled."
+msgid "A session no longer takes place."
+msgstr "A session no longer takes place."
 
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "A session without a date gets one."

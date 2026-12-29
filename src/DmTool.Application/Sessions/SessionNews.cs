@@ -15,14 +15,14 @@ public sealed record SessionNews(NotificationKind Kind, LocalDateTime? Date, Loc
                 : CancelledDate(before, now),
             SessionStatus.Draft => CancelledDate(before, now),
             SessionStatus.DatePoll => Poll(before, after, now),
-            SessionStatus.Scheduled when after.KnownDate is { } date => Dated(before, date),
+            SessionStatus.Scheduled when after.KnownDate is { } date => Dated(before, date, now),
             _ => null,
         };
 
     private static SessionNews? CancelledDate(SessionSnapshot before, Instant now) =>
         before.KnownStatus == SessionStatus.Scheduled
         && before.KnownDate is { } date
-        && date.Date >= now.InUtc().Date.PlusDays(-1)
+        && !IsOver(date, now)
             ? new SessionNews(NotificationKind.SessionCancelled, date)
             : null;
 
@@ -38,12 +38,16 @@ public sealed record SessionNews(NotificationKind Kind, LocalDateTime? Date, Loc
             : new SessionNews(NotificationKind.PollOpened, Date: null, before.KnownDate);
     }
 
-    private static SessionNews? Dated(SessionSnapshot before, LocalDateTime date) =>
+    private static SessionNews? Dated(SessionSnapshot before, LocalDateTime date, Instant now) =>
         before switch
         {
             { KnownDate: { } known } when known == date => null,
+            { KnownDate: { } known } when !IsOver(known, now) => new SessionNews(NotificationKind.SessionMoved, date, known),
+            _ when IsOver(date, now) => null,
             { KnownDate: { } known } => new SessionNews(NotificationKind.SessionMoved, date, known),
             { Presence: SessionPresence.New } => new SessionNews(NotificationKind.SessionCreated, date),
             _ => new SessionNews(NotificationKind.DateFixed, date),
         };
+
+    private static bool IsOver(LocalDateTime date, Instant now) => date.Date < now.InUtc().Date.PlusDays(-1);
 }

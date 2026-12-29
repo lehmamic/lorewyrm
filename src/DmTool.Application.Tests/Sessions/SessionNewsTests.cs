@@ -80,6 +80,29 @@ public sealed class SessionNewsTests
         Assert.Equal(isNews, SessionNews.Between(States["friday"], States["draft"], now) is not null);
     }
 
+    [Theory]
+    [InlineData("new", "friday")]
+    [InlineData("draft", "friday")]
+    [InlineData("poll", "friday")]
+    [InlineData("deleted friday", "friday")]
+    [InlineData("friday", "next friday")]
+    public void ADateThatIsOverIsNoNews(string before, string after)
+    {
+        var now = Instant.FromUtc(2026, 12, 20, 9, 0);
+
+        Assert.Null(SessionNews.Between(States[before], States[after], now));
+    }
+
+    [Theory]
+    [InlineData("friday", "next friday")]
+    [InlineData("next friday", "friday")]
+    public void AMoveIsNewsWhenOneOfItsDatesIsAhead(string before, string after)
+    {
+        var now = Instant.FromUtc(2026, 12, 9, 9, 0);
+
+        Assert.Equal(NotificationKind.SessionMoved, SessionNews.Between(States[before], States[after], now)?.Kind);
+    }
+
     [Fact]
     public void ACancelledPollThatIsTakenBackIsNoNews()
     {

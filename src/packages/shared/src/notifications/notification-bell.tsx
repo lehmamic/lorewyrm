@@ -21,7 +21,6 @@ import {
 import {
   type AppCommand,
   AppCommandEffect,
-  AppCommandOrigin,
   AppCommandSection,
   noParameters,
   useRegisterAppCommands,
@@ -63,7 +62,6 @@ function LoadedBell() {
   const { isOpen, setOpen, unreadCount, notifications, hasMore, isNew, isLoadingMore, showMore, remove, removeAll } =
     useNotificationCenter(useOpenSessionId());
   const content = useRef<HTMLDivElement>(null);
-  const keepsFocus = useRef(false);
   const settingsLabel = t`Notification settings`;
 
   const commands = useMemo(
@@ -72,14 +70,11 @@ function LoadedBell() {
         id: 'notifications.show',
         title: t`Show notifications`,
         section: AppCommandSection.App,
-        effect: AppCommandEffect.Show,
+        effect: AppCommandEffect.Change,
         icon: <Bell aria-hidden />,
         parameters: noParameters,
         isAvailable: true,
-        run: (_, origin) => {
-          keepsFocus.current = origin === AppCommandOrigin.Agent;
-          setOpen(true);
-        },
+        run: () => setOpen(true),
       },
     ],
     [setOpen, t],
@@ -104,10 +99,7 @@ function LoadedBell() {
         aria-labelledby="notifications-heading"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
-          if (!keepsFocus.current) {
-            focusContent();
-          }
-          keepsFocus.current = false;
+          focusContent();
         }}
       >
         <NotificationPanel>

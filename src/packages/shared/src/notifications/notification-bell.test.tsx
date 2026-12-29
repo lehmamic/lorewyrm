@@ -202,6 +202,16 @@ describe('NotificationBell', () => {
     },
   );
 
+  it('reads news about a session that is opened before the news was loaded', async () => {
+    const { router, server } = openApp({ notifications: [] });
+    await bell('Notifications');
+    server.notifications.push(poll);
+
+    await act(() => router.navigate('/campaigns/campaign-1/sessions/session-1'));
+
+    await waitFor(() => expect(server.callsOf('MarkNotificationsRead')).toEqual([{ sessionId: 'session-1' }]));
+  });
+
   it('reads news about the open session when it arrives', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setInterval', 'clearInterval'] });
     const { server } = openApp({ notifications: [], path: '/campaigns/campaign-1/sessions/session-1' });

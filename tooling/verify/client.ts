@@ -14,9 +14,9 @@ async function ask(url: string, init?: RequestInit): Promise<Response> {
   return response;
 }
 
-export async function accessToken({ ports }: Instance, person: string): Promise<string> {
-  const url = `${localUrl(ports.harness)}/verify/token?person=${parsePerson(person)}`;
-  return (await ask(url)).text();
+export async function accessToken({ ports }: Instance, person: string, guest?: string): Promise<string> {
+  const query = new URLSearchParams({ person: parsePerson(person), ...(guest ? { guest } : {}) });
+  return (await ask(`${localUrl(ports.harness)}/verify/token?${query}`)).text();
 }
 
 export function checkFeatureName(feature: string): string {

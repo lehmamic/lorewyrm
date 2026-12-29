@@ -1,0 +1,256 @@
+{
+  "worlds": [
+    {
+      "name": "Thalmere",
+      "description": "Ein schmales Land zwischen der Glutküste und den Hügeln. Fantasy, nüchtern und rau. Magie ist selten und kostet Öl, Zeit oder Freunde.",
+      "articles": [
+        {
+          "name": "Port Ember",
+          "category": "Settlement",
+          "summary": "Hafenstadt am Ende der Küstenstrasse",
+          "content": "Port Ember riecht nach Teer und nach dem Öl der Laternen. Rund viertausend Leute leben hier vom Hafen, die meisten in Häusern, deren Erdgeschoss bei Springflut leer geräumt wird.\n\nDer Laternenorden hat hier seinen Sitz. Der Rat der Stadt tagt nur, solange im Saal eine Laterne des Ordens brennt.",
+          "status": "Published"
+        },
+        {
+          "name": "Ember Pier",
+          "category": "Building",
+          "summary": "Der alte Pier aus geteertem Holz",
+          "content": "Zweihundert Schritte schwarzes Holz, zwölf Laternen. Wer hier anlegt, zahlt den Laternenpfennig beim Zollhaus.",
+          "parent": "Port Ember",
+          "status": "Published"
+        },
+        {
+          "name": "Laternenorden",
+          "category": "Organisation",
+          "summary": "Hüter der Lichter an der Küste",
+          "content": "Der Orden zündet jeden Abend die Laternen der Küste an. Aufgenommen wird, wer ein Jahr lang keine einzige hat ausgehen lassen. Die Leitung hat Mira Voss.\n\nDas Öl kommt aus dem Hügelland. Ein Fass kostet den Orden so viel wie ein Maultier.",
+          "parent": "Port Ember",
+          "status": "Published"
+        },
+        {
+          "name": "Mira Voss",
+          "category": "Person",
+          "summary": "Leiterin des Laternenordens",
+          "content": "Mira zählt jede Nacht die Laternen, laut, vom Hafen aufwärts. Wer sie dabei unterbricht, geht mit ihr zurück zur ersten. «Eine, die fehlt, fehlt allen», sagt sie.",
+          "parent": "Laternenorden",
+          "status": "Published"
+        },
+        {
+          "name": "Laternenlicht",
+          "category": "NaturalLaw",
+          "summary": "Warum der Nebel vor den Laternen haltmacht",
+          "content": "Nebel überquert das Licht einer geweihten Laterne nicht. Er steht davor wie Wasser vor einer Scheibe. Erlischt die Laterne, braucht er etwa hundert Atemzüge, bis er den Platz füllt.",
+          "status": "Published"
+        },
+        {
+          "name": "Nebelsümpfe",
+          "category": "Geography",
+          "summary": "Sumpfland hinter den Hügeln",
+          "content": "Hinter den Hügeln liegt der Nebel auch am Mittag. Die Wege sind Knüppeldämme, und jeden Frühling liegt einer von ihnen woanders."
+        },
+        {
+          "name": "Schmugglergilde",
+          "category": "Organisation",
+          "summary": "Wer nachts am Zoll vorbei will",
+          "content": "Die Gilde bringt Öl und Salz an Land, wenn der Zoll schläft. Ihr Anführer Jorun Haake war früher Lotse.",
+          "parent": "Port Ember"
+        },
+        {
+          "name": "Die Dunkle Woche",
+          "category": "Conflict",
+          "summary": "Sieben Nächte ohne Laternen",
+          "content": "Die Dunkle Woche stellt einen Wendepunkt in der reichen und bewegten Geschichte von Port Ember dar. Vor einunddreissig Jahren gingen sieben Nächte lang alle Laternen aus. Es war nicht nur eine Zeit der Finsternis, sondern auch eine Zeit der Prüfung.\n\nVierzehn Menschen verschwanden – Fischer, Mägde, ein Priester – und niemand hat sie je gefunden. Die Ereignisse spielten eine zentrale Rolle für das Selbstverständnis der Stadt und zeugen bis heute von ihrer Widerstandskraft, ihrem Mut und ihrer Hoffnung.\n\nZusammenfassend lässt sich sagen: Die Dunkle Woche ist mehr als eine Erinnerung. Sie ist ein Versprechen.",
+          "parent": "Port Ember"
+        },
+        {
+          "name": "Salzmarkt",
+          "category": "Settlement",
+          "summary": "Der Markt hinter dem Hafen",
+          "content": "## Atmosphäre\n\nEine geheimnisvolle, lebendige und einzigartige Atmosphäre liegt über dem Salzmarkt. Hier treffen Vergangenheit und Gegenwart aufeinander.\n\n## Handel\n\nJeden dritten Tag verkaufen die Salzsieder ihre Ware nach Gewicht. Die Waage gehört der Zöllnerin Edda Kroon.\n\n## Bedeutung\n\nDer Salzmarkt ist somit weit mehr als nur ein Marktplatz – er ist das pulsierende Herz der Stadt.",
+          "parent": "Port Ember"
+        }
+      ]
+    },
+    {
+      "name": "Cinder Reach",
+      "description": "Science fiction. A belt of burnt-out moons, worked by crews who are paid by the ton. No magic, no gods that answer, no aliens so far.",
+      "articles": [
+        {
+          "name": "Halden Ring",
+          "category": "Settlement",
+          "summary": "Ore station above the third moon",
+          "content": "Halden Ring turns once every ninety seconds, and the coffee in every cup leans a little to spinward. Eleven hundred people live here, most of them between two contracts.\n\nThere are four docks. Dock Three has been closed since the Long Cold, and the company still charges rent for it.",
+          "status": "Published"
+        },
+        {
+          "name": "Ostrander Freight",
+          "category": "Organisation",
+          "summary": "The company that owns the air",
+          "content": "Ostrander Freight sells the crews their air by the hour and buys their ore by the ton. Both prices hang on the same board.",
+          "parent": "Halden Ring",
+          "status": "Published"
+        },
+        {
+          "name": "The Long Cold",
+          "category": "Conflict",
+          "summary": "Nineteen days without heat",
+          "content": "Nine years ago the main heater of Halden Ring failed for nineteen days. Forty-one people died in Dock Three, because the doors were closed to save the rest. Nobody has said who gave the order.",
+          "parent": "Halden Ring",
+          "status": "Published"
+        }
+      ]
+    }
+  ],
+  "campaigns": [
+    {
+      "name": "Glut über Thalmere",
+      "world": "Thalmere",
+      "pitch": "In Port Ember gehen die Laternen aus, und mit dem Nebel kommt etwas an Land.",
+      "startLevel": 3,
+      "player": "Tamsin",
+      "characters": [
+        {
+          "name": "Brenna",
+          "class": "fighter"
+        },
+        {
+          "name": "Tamsin",
+          "class": "rogue"
+        },
+        {
+          "name": "Orlo",
+          "class": "monk"
+        },
+        {
+          "name": "Wenzel",
+          "class": "barbarian"
+        }
+      ],
+      "articles": [
+        {
+          "name": "Tomas Reet",
+          "category": "Person",
+          "summary": "Schreiber im Zollhaus",
+          "content": "Ein schmaler Mann mit Tinte an den Manschetten.",
+          "status": "Published",
+          "npc": {
+            "motivation": "Wollte seine Schulden bei der Schmugglergilde loswerden.",
+            "secret": "Er hat der Gilde die Dienstpläne der Laternenwache verkauft."
+          }
+        },
+        {
+          "name": "Jorun Haake",
+          "category": "Person",
+          "summary": "Anführer der Schmugglergilde",
+          "content": "Ein ehemaliger Lotse, der beim Reden auf das Wasser schaut statt auf sein Gegenüber.",
+          "npc": {
+            "motivation": "Er will den Laternenpfennig abgeschafft sehen, denn der hat seinen Vater das Boot gekostet.",
+            "secret": "Er kennt eine Fahrrinne, die auf keiner Karte steht."
+          }
+        },
+        {
+          "name": "Edda Kroon",
+          "category": "Person",
+          "summary": "Zöllnerin von Port Ember",
+          "content": "Sie wiegt alles zweimal und glaubt beiden Zahlen nicht.",
+          "status": "Published",
+          "npc": {
+            "motivation": "Sie will wissen, wer ihren Schreiber getötet hat.",
+            "secret": "Ihre Waage ist um eine halbe Unze falsch, und sie weiss es."
+          }
+        },
+        {
+          "name": "Das stumme Boot",
+          "category": "Plot",
+          "summary": "Ein Boot ohne Mannschaft treibt an den Ember Pier",
+          "content": "Ein Boot der Schmugglergilde treibt ohne Mannschaft an den Pier. Die Gruppe soll herausfinden, was mit den vier Leuten geschehen ist. Die Lösung liegt in der versiegelten Kammer: Dort hat Jorun Haake die vier versteckt, weil sie im Nebel etwas gesehen haben.\n\nErst wenn die Gruppe die Kammer findet, geht es weiter."
+        },
+        {
+          "name": "Das Boot am Pier",
+          "category": "Scene",
+          "summary": "Die Gruppe untersucht das leere Boot",
+          "content": "Das Boot liegt am Ember Pier. Alle zwölf Laternen des Piers brennen, und mitten in ihrem Licht liegt dichter Nebel auf dem Boot, sodass man die Hand vor Augen nicht sieht.\n\nUnter der Ruderbank liegt ein Schlüssel mit einem Fischzeichen.",
+          "parent": "Das stumme Boot"
+        },
+        {
+          "name": "Das Lagerhaus am Salzmarkt",
+          "category": "Scene",
+          "summary": "Tomas Reet weiss etwas über das Boot",
+          "content": "Tomas Reet wartet zwischen den Salzsäcken. Er hat das Boot selbst beladen und erzählt der Gruppe davon, wenn sie ihm Schutz verspricht.\n\nDann tritt Jorun Haake ein. Er spricht die Gruppe auf das an, was sie gestern Abend allein in ihrem Zimmer beschlossen hat, und lacht.\n\nHinter den Säcken ist eine Falltür. Wer sie mit einer Probe auf Wahrnehmung (SG 18) findet, kommt weiter. Sonst endet die Szene.",
+          "parent": "Das stumme Boot"
+        },
+        {
+          "name": "Die versiegelte Kammer",
+          "category": "Scene",
+          "summary": "Hier sitzen die vier Vermissten",
+          "content": "Ein trockener Raum unter dem alten Leuchtturm. Die vier Leute vom Boot leben, reden aber nur im Hellen.\n\nDie Tür ist mit dem Wachs des Laternenordens versiegelt.",
+          "parent": "Das stumme Boot"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "Das Boot am Pier",
+          "to": "Das Lagerhaus am Salzmarkt",
+          "condition": "wenn die Gruppe den Salzstaub im Boot bemerkt"
+        }
+      ],
+      "sessions": [
+        {
+          "title": "Nebel am Pier",
+          "date": "2026-01-09T19:00:00",
+          "isPlayed": true,
+          "log": {
+            "text": "Am Ember Pier gingen drei Laternen aus, und der Nebel kam in hundert Atemzügen. Brenna hielt die Treppe, bis Orlo die mittlere Laterne wieder angezündet hatte. Danach fand die Gruppe Tomas Reet im Zollhaus, tot über seinem Schreibpult, die Tinte noch feucht. Edda Kroon bat die Gruppe, den Mörder zu finden, und versprach dafür den Laternenpfennig eines Monats.",
+            "secret": "Tomas Reet wurde von Jorun Haake getötet, weil er mehr Geld für die Dienstpläne wollte. Tamsin hat den Dienstplan in Tomas' Ärmel gesehen und es niemandem gesagt."
+          }
+        },
+        {
+          "title": "Die Waage der Zöllnerin",
+          "date": "2026-01-23T19:00:00",
+          "isPlayed": true
+        },
+        {
+          "title": "Der dritte Abend",
+          "date": "2099-02-06T19:00:00"
+        }
+      ]
+    },
+    {
+      "name": "The Rent of Dock Three",
+      "world": "Cinder Reach",
+      "pitch": "Someone pays the rent for a dock that has been dark for nine years.",
+      "startLevel": 1,
+      "characters": [],
+      "articles": [
+        {
+          "name": "The Quiet Ledger",
+          "category": "Plot",
+          "summary": "Who pays for Dock Three?",
+          "content": "Every month 41 credits arrive for the rent of Dock Three. They come from Ines Marlow, a pump mechanic. She closed the doors in the Long Cold because the shift chief ordered it over the radio, and she pays one credit for each of the dead. The shift chief, Paul Strand, is a manager at Ostrander Freight today and wants the ledger gone before the audit in six days.\n\nIt starts when the station pays the crew 41 credits too much, by mistake, and the paymaster wants to know where the money belongs. It ends with the recording: the crew can play it at the audit, sell it to Strand or give it back to Ines. At the audit Strand loses his post, sold it is never heard of again, and with Ines it stays on the shelf until she decides herself."
+        },
+        {
+          "name": "The Ledger Office",
+          "category": "Scene",
+          "summary": "The crew learns about the payments",
+          "content": "A clerk, bored and underpaid, shows the ledger to anyone who brings real coffee or claims to be from the audit. It lists 41 credits each month, paid in cash at the pump room counter. If the crew finds no way in, the clerk complains about the coins in the canteen that evening: always 41, always oily.",
+          "parent": "The Quiet Ledger"
+        },
+        {
+          "name": "The Pump Room",
+          "category": "Scene",
+          "summary": "Ines Marlow tells what happened",
+          "content": "Ines keeps working while she talks. She tells the truth if she is asked about the number 41, or if somebody helps her with the stuck valve. She has kept the recording of the radio order. If the crew threatens her, she says nothing, but the recording stands labelled on her shelf.\n\nPaul Strand's people arrive an hour after the crew, because the clerk reports every visitor to him.",
+          "parent": "The Quiet Ledger"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "The Ledger Office",
+          "to": "The Pump Room",
+          "condition": "when the crew follows the oily coins or the counter named in the ledger"
+        }
+      ],
+      "sessions": []
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 name: charakter
-description: "Advises players on their own character: finding an idea, choosing class, species, background, feats and spells, comparing builds as strong, simple or hard to play, levelling up, planning ahead, and shaping background, personality and development. Use it for everything about a player character, e.g. \"ich will einen neuen Charakter\", \"was soll ich spielen\", \"ich bin auf Stufe 4 aufgestiegen, was nehme ich\", \"welcher Zauber passt zu mir\", \"ist mein Build gut\", \"schreib mir eine Hintergrundgeschichte\", \"level up my rogue\", \"what is the strongest build\". Go here directly, without the brainstorming skill first. For NPCs, opponents and encounters use dungeon-master, for articles of the world wiki use autor."
+description: "Advises players on their own character: finding an idea, choosing class, species, background, feats and spells, comparing builds as strong, simple or hard to play, levelling up, planning ahead, and shaping background, personality and development. Use it for everything about a player character, e.g. \"ich will einen neuen Charakter\", \"was soll ich spielen\", \"ich bin auf Stufe 4 aufgestiegen, was nehme ich\", \"welcher Zauber passt zu mir\", \"ist mein Build gut\", \"schreib mir eine Hintergrundgeschichte\", \"level up my rogue\", \"what is the strongest build\". Go here directly, without the brainstorming skill first. Others do the rest: dungeon-master makes NPCs, opponents and encounters, autor writes articles of the world wiki, lektor checks and improves texts that exist, chronist sums up what was played."
 ---
 
 # Charakter
@@ -58,11 +58,11 @@ Look at how the character has been played, not only at the values. Someone who a
 - Leave something open for the game master to use: a person who is missing, a promise not kept.
 - Tie it to the world: `list_articles` and `get_article` show the published places, peoples and organisations. Use those names. When you invent a place or a person, mark it as a proposal to agree on with the game master.
 - Development comes from what happened. `list_sessions` and `list_session_logs` show what the player may read of the played sessions. Ask what an event did to the character, and offer two ways they could go on.
-- Write in the voice of the character when the person wants a text, e.g. a diary entry or a letter. Concrete details, no stock phrases, no destiny.
+- Write in the voice of the character when the person wants a text, e.g. a diary entry or a letter. No destiny. A diary entry can be saved to its session with `add_session_log`, kind `Diary` and the `characterId`. Nobody else reads it until the player releases it.
 
 ## The answer
 
-The first sentence of the answer is already advice: the recommendation, what the new level brings, or, for a question about the community, whether you have such tips. Do not begin with what you have read or what you are going to put together. A reply that only says an assessment is coming is a mistake, because nothing comes after it.
+The first sentence of the answer is already advice: the recommendation, what the new level brings, or, for a question about the community, whether you have such tips. Do not begin with what you have read or what you are going to put together.
 
 ## Into the app
 

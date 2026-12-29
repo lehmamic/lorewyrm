@@ -88,11 +88,15 @@ click in navigation "Planning" link "Articles"
 click treeitem "The lamp oil"
 see h2 "The lamp oil"
 press "ControlOrMeta+Shift+p"
-type "switch language"
+see dialog "Command bar"
+type "Switch language"
+click option /^Switch language/
 click option "Language: Deutsch"
 see h2 "Das Lampenöl"
 press "ControlOrMeta+Shift+p"
-type "Sprache"
+see dialog "Befehlsleiste"
+type "Sprache wechseln"
+click option /^Sprache wechseln/
 click option "Sprache: English"
 see h2 "The lamp oil"
 settle

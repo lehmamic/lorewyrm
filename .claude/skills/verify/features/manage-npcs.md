@@ -185,7 +185,7 @@ click in list "NPCs" link /^Captain Brine/
 see h2 "Captain Brine"
 click button ="Edit"
 click radio "Deutsch, missing"
-value textbox "Secret" ""
+gone text "Sells the stolen wicks."
 fill in form "Edit article" textbox /^Name/ "Kapitän Salzlauge"
 fill textbox "Appearance" "Ein Mantel, der nach Teer riecht."
 fill textbox "Secret" "Verkauft die gestohlenen Dochte."

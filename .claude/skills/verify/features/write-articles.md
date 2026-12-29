@@ -307,9 +307,9 @@ mcp list_campaigns
 keep campaign "The Dimming Lamps" id
 mcp list_articles {"campaignId":"<campaign>"}
 keep store "Der Salzspeicher" id
+keep sluice "The old sluice" id
 mcp get_article {"articleId":"<store>"}
 answer /"languages":\s*\[\s*"en"\s*\]/
-keep sluice "The old sluice" id
 mcp get_article {"articleId":"<sluice>","language":"de"}
 answer "Die alte Schleuse"
 answer "Ein Wehr aus schwarzem Holz."

@@ -471,6 +471,25 @@ internal static partial class PluginPackReferences
     {
         RequireUnique("rule option", Items(pack, "ruleOptions"), errors);
         RequireUnique("addition kind", Items(pack, "additionKinds"), errors);
+        if (pack.TryGetProperty("crafting", out var crafting))
+        {
+            CheckCurrencies("crafting.currencies", Items(crafting, "currencies"), errors);
+        }
+    }
+
+    private static void CheckCurrencies(string where, IReadOnlyList<JsonElement> currencies, List<string> errors)
+    {
+        errors.AddRange(Duplicates(currencies.Select(currency => Text(currency, "key")!))
+            .Select(key => $"{where}: the key '{key}' is used twice, give each coin its own key."));
+        var values = currencies.Select(currency => currency.GetProperty("value").GetInt32()).Order().ToArray();
+        if (values.FirstOrDefault() != 1)
+        {
+            errors.Add($"{where}: no coin has the value 1, give the values in the smallest unit.");
+        }
+
+        errors.AddRange(values.Zip(values.Skip(1))
+            .Where(pair => pair.Second % pair.First != 0)
+            .Select(pair => $"{where}: the value {pair.First} does not divide {pair.Second}, change cannot be given."));
     }
 
     private sealed record DeclaredChoice(JsonElement Choice, string Owner, bool IsOfCreation)

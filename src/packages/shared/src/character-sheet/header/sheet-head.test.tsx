@@ -4,7 +4,7 @@ import { createRef, type Ref, useImperativeHandle, useMemo, useRef, useState } f
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
-import type { CharacterDraft, CharacterPlay, DerivedStats, PluginPack } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, CharacterPlay, DerivedStats, PluginPack, SheetField } from '@lorewyrm/plugin-api';
 
 import { AppCommandsProvider, useAppCommands } from '../../app-commands/app-commands-context';
 import type { AppCommands } from '../../app-commands/create-app-commands';
@@ -788,5 +788,69 @@ describe('defenses and conditions in one section of the head', () => {
     expect(section).not.toHaveTextContent('Fire');
     expect(section).not.toHaveTextContent('Immunities');
     expect(within(section).getByRole('button', { name: 'Remove Soaked' })).toBeInTheDocument();
+  });
+});
+
+const cardIn = (section: HTMLElement, name: string) => within(section).getByText(name).closest('div')!;
+
+describe('a toggle beside values', () => {
+  const powers = pack.sheet!.sections.find(({ id }) => id === 'powers')!;
+  const withPowers = (section: Partial<typeof powers>): PluginPack => ({
+    ...pack,
+    sheet: {
+      ...pack.sheet!,
+      sections: pack.sheet!.sections.map((each) => (each === powers ? { ...powers, ...section } : each)) as NonNullable<
+        PluginPack['sheet']
+      >['sections'],
+    },
+  });
+  const inGrid = withPowers({ layout: 'grid' });
+
+  it.each([
+    [Locale.English, 'Powers', 'Spark', 'Off', 'On'],
+    [Locale.German, 'Kräfte', 'Funke', 'Aus', 'An'],
+  ])('is a card with name and state in a grid, in %s', async (locale, section, name, off, on) => {
+    const user = userEvent.setup();
+    const { container, patches } = renderHeader({ sheetPack: inGrid, locale });
+    const region = await screen.findByRole('region', { name: section });
+    const toggle = within(region).getByRole('button', { name, pressed: false });
+
+    expect(toggle).toHaveTextContent(`${name}${off}`);
+    await user.click(toggle);
+    expect(within(region).getByRole('button', { name, pressed: true })).toHaveTextContent(`${name}${on}`);
+    await user.keyboard(' ');
+    expect(within(region).getByRole('button', { name, pressed: false })).toHaveFocus();
+    expect(patches).toEqual([{ values: { spark: 1 } }, { values: { spark: null } }]);
+    await expectNoAxeViolations(container);
+  });
+
+  it('stays a card when the section also shows a text', async () => {
+    const [might, spark] = powers.fields as [SheetField, SheetField];
+    const calling: SheetField = { id: 'calling', widget: 'text', bind: 'texts.calling', label: label('Calling') };
+    renderHeader({ sheetPack: withPowers({ layout: 'grid', fields: [might, calling, spark] }) });
+    const region = await screen.findByRole('region', { name: 'Powers' });
+
+    expect(within(region).getByRole('button', { name: 'Spark' })).toHaveTextContent('SparkOff');
+  });
+
+  it('shows only its state to someone who may only read', async () => {
+    renderHeader({ sheetPack: inGrid, canPlay: false, play: { values: { spark: 1 } } });
+    const region = await screen.findByRole('region', { name: 'Powers' });
+
+    expect(within(region).queryByRole('button', { name: 'Spark' })).not.toBeInTheDocument();
+    expect(cardIn(region, 'Spark')).toHaveTextContent('SparkOn');
+  });
+
+  it.each([
+    ['in another layout', withPowers({ layout: 'columns' })],
+    [
+      'without a value beside it',
+      withPowers({ layout: 'grid', fields: [powers.fields.find(({ widget }) => widget === 'toggle')!] }),
+    ],
+  ])('stays a chip %s', async (_, sheetPack) => {
+    renderHeader({ sheetPack });
+    const region = await screen.findByRole('region', { name: 'Powers' });
+
+    expect(within(region).getByRole('button', { name: 'Spark' })).toHaveTextContent(/^Spark$/);
   });
 });

@@ -45,7 +45,7 @@ public static class ReferencingAggregates
             calculation: new CharacterCalculation(
                 "1.0.0", Now, Json, new Dictionary<string, string> { ["en"] = Json },
                 ContentPacks: new Dictionary<ContentPackId, string>(),
-                UsedEntries: new Dictionary<CompendiumEntryId, ContentPackId> { [OldId] = ContentPackId.From("sample") }),
+                UsedEntries: new Dictionary<CompendiumEntryId, UsedEntry> { [OldId] = new(ContentPackId.From("sample")) }),
             aliases: ["M"],
             additions: [Addition()],
             removedAdditions: [new RemovedCharacterAddition(Addition(), CampaignId.New(), Now)]);

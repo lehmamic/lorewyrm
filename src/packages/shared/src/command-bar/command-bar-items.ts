@@ -128,10 +128,16 @@ export function searchItems(
 
   const groupOf = (command: AppCommand, group: AppCommandGroup): BarGroup =>
     prefix === CommandPrefix.Commands ? command.section : group;
+  const notLoaded = new Map<BarGroup, number>();
   const items = sources.commands.flatMap((command) => {
     const group = command.search?.group;
     const showsCommand = isGroupInPrefix(AppCommandGroup.Commands, prefix);
     const showsHits = group && isGroupInPrefix(group, prefix) && (text !== '' || group !== AppCommandGroup.Commands);
+
+    if (showsHits) {
+      const shownIn = groupOf(command, group);
+      notLoaded.set(shownIn, (notLoaded.get(shownIn) ?? 0) + sources.queries.notLoadedOf(command));
+    }
 
     return [
       ...(showsCommand ? toCommandItem(command, groupOf(command, AppCommandGroup.Commands)) : []),
@@ -139,7 +145,7 @@ export function searchItems(
     ];
   });
 
-  return rankHits(items, text, recentKeysOf(sources.recents));
+  return rankHits(items, text, recentKeysOf(sources.recents), notLoaded);
 }
 
 export function pickItems(
@@ -147,9 +153,14 @@ export function pickItems(
   text: string,
   sources: BarItemSources,
 ): RankedGroup<BarGroup, BarItem>[] {
-  const group = command.search?.group ?? AppCommandGroup.Commands;
+  const group: BarGroup = command.search?.group ?? AppCommandGroup.Commands;
 
-  return rankHits(hitItemsOf(command, sources, group), text, recentKeysOf(sources.recents));
+  return rankHits(
+    hitItemsOf(command, sources, group),
+    text,
+    recentKeysOf(sources.recents),
+    new Map<BarGroup, number>([[group, sources.queries.notLoadedOf(command)]]),
+  );
 }
 
 function recentKeysOf(recents: readonly RecentCommand[]): string[] {

@@ -6,6 +6,7 @@ From any page except a print view a person finds an entry or runs an action with
 
 - `bar-find-article` opens an article by its name, also by its name in the other language.
 - `bar-find-compendium` shows an entry beside the page.
+- `bar-count` says in the heading of a group how many hits there are when it shows only some.
 - `bar-run-action` runs an action, also one that asks for a text.
 - `bar-recent` offers the next session and what was used last.
 - `copy-link` copies the address of the page.
@@ -63,6 +64,19 @@ see in complementary "Tool: Details" h2 "Ember Dart"
 text complementary "Tool: Details" "You hurl a mote of fire"
 click in complementary "Tool: Details" button ="Close"
 gone complementary "Tool: Details"
+```
+
+- **More hits than shown.** The heading of the group and the status say so.
+
+```steps gm
+press "ControlOrMeta+p"
+see dialog "Command bar"
+type "#dragon"
+see in dialog "Command bar" group /^Compendium · 5 of \d+$/
+text in dialog "Command bar" status "results shown"
+shot more-hits
+press Escape
+gone dialog "Command bar"
 ```
 
 - **Run an action.** It opens the form of a new article, which is stored on `Create`.

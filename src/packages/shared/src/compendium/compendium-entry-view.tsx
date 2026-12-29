@@ -24,6 +24,7 @@ import {
   EntryViewPart,
 } from './compendium-entry-view.styled';
 import { EntryBadges, EntryCard } from './entry-card.styled';
+import { EntryCompletionNotice } from './entry-completion-notice';
 import { EntryContentKind } from './entry-content-kind';
 import { EntryFacts } from './entry-facts';
 import { EntryRarityBadge } from './entry-rarity';
@@ -140,7 +141,11 @@ export function CompendiumEntryView({
           facet
           label
         }
+        completion {
+          source
+        }
         ...entryRelations_entry
+        ...entryCompletionNotice_entry
       }
     `,
     entryKey,
@@ -220,11 +225,16 @@ export function CompendiumEntryView({
               />
             </EntryViewPart>
           )}
-          {source && (
+          {(source || entry.completion) && (
             <EntryViewPart $area={EntryViewArea.Source}>
-              <Text size={TextSize.ExtraSmall} color={TextColor.Muted}>
-                {source}
-              </Text>
+              <EntryCard>
+                {source && (
+                  <Text size={TextSize.ExtraSmall} color={TextColor.Muted}>
+                    {source}
+                  </Text>
+                )}
+                <EntryCompletionNotice entry={entry} isShort={isShort} />
+              </EntryCard>
             </EntryViewPart>
           )}
         </EntryViewGrid>

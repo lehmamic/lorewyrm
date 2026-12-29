@@ -2,20 +2,12 @@ import { useLingui } from '@lingui/react/macro';
 import { BookMarked, Check, Skull, UserRound } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
-import {
-  Command,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  Text,
-  TextColor,
-  TextSize,
-} from '@lorewyrm/design-system';
-import { entrySectionKey } from '@lorewyrm/plugin-api';
+import { Command, CommandGroup, CommandInput, CommandItem } from '@lorewyrm/design-system';
 
 import { entryTypesOfRows } from '../compendium/listed-rows';
 import { useSectionLabel } from '../compendium/use-section-label';
+import { EntrySearchList } from './entry-search-list';
+import { PickerStatus } from './picker-status';
 import { PickerFrame } from './statblock-picker.styled';
 import { type StatblockSource, StatblockSourceKind } from './statblock-source';
 import { type EntrySearchScope, useEntrySearch } from './use-entry-search';
@@ -49,7 +41,8 @@ export function StatblockPicker({
 }: StatblockPickerProps) {
   const { t } = useLingui();
   const [text, setText] = useState('');
-  const { entries, sections, isLoading, hasFailed } = useEntrySearch(scope, text);
+  const [highlighted, setHighlighted] = useState('');
+  const { entries, sections, total, next, isLoading, hasFailed } = useEntrySearch(scope, text);
   const sectionLabel = useSectionLabel(entryTypesOfRows(entries));
   const compendium = t`Compendium`;
   const wanted = text.trim().toLowerCase();
@@ -78,9 +71,19 @@ export function StatblockPicker({
 
   return (
     <PickerFrame>
-      <Command shouldFilter={false} label={label}>
+      <Command
+        shouldFilter={false}
+        label={label}
+        loop={next === null}
+        value={highlighted}
+        onValueChange={setHighlighted}
+      >
         <CommandInput value={text} onValueChange={setText} placeholder={label} aria-label={label} />
-        <CommandList label={label}>
+        <EntrySearchList
+          label={label}
+          next={next}
+          onHighlightLast={() => setHighlighted(`${StatblockSourceKind.Entry}:${entries.at(-1)?.id}`)}
+        >
           {own.length > 0 && (
             <CommandGroup heading={t`Own stat blocks`}>
               {own.map(({ id, name }) => item({ kind: StatblockSourceKind.Statblock, id, name }, null))}
@@ -91,22 +94,19 @@ export function StatblockPicker({
               {people.map(({ id, name }) => item({ kind: StatblockSourceKind.Npc, id, name }, null))}
             </CommandGroup>
           )}
-          {sections.map((section) => {
+          {sections.map((section, index) => {
             const heading = sectionLabel(section);
             return (
-              <CommandGroup
-                key={entrySectionKey(section)}
-                heading={heading === null ? compendium : `${compendium} \u00b7 ${heading}`}
-              >
+              <CommandGroup key={index} heading={heading === null ? compendium : `${compendium} \u00b7 ${heading}`}>
                 {section.items.map(({ id, name, source }) =>
                   item({ kind: StatblockSourceKind.Entry, id, name }, source),
                 )}
               </CommandGroup>
             );
           })}
-        </CommandList>
+        </EntrySearchList>
       </Command>
-      <Text size={TextSize.Small} color={TextColor.Secondary} role="status">
+      <PickerStatus total={own.length + people.length + total}>
         {hasFailed
           ? t`The compendium could not be searched.`
           : isEmpty
@@ -116,7 +116,7 @@ export function StatblockPicker({
                 ? t`No own stat block and no NPC is left to pick.`
                 : t`Nothing found. Try another name.`
             : (status ?? (value ? t`Selected: ${selectedName}` : t`Nothing selected yet.`))}
-      </Text>
+      </PickerStatus>
     </PickerFrame>
   );
 }

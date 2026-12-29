@@ -149,6 +149,50 @@ describe('compareWithInstalled', () => {
     });
   });
 
+  it('leaves out what the server took from the SRD', async () => {
+    const book = entry('test:spell:dark', {
+      name: { en: 'dark' },
+      description: { en: 'Text.' },
+      summary: undefined,
+      untranslated: ['de'],
+      data: { level: 1, areas: [] },
+    });
+    const inspected = await readPackage(writePack([book]));
+    const srd = {
+      summary: 'Open.',
+      data: '{"level":1,"school":"glow","areas":["cone"]}',
+      choices: '[{"id":"hue"}]',
+      tags: ['light'],
+    };
+    const parts = [
+      'name.de',
+      'description.de',
+      'summary.en',
+      'summary.de',
+      'data.school',
+      'data.areas',
+      'choices',
+      'tags',
+    ];
+    const page = (locale: string, changes: Served = {}) => [
+      [
+        served(book, locale, {
+          ...srd,
+          ...(locale === 'de' ? { name: 'dunkel', description: 'Offener Text.', language: 'de' } : {}),
+          summaryLanguage: locale,
+          completion: { parts },
+          ...changes,
+        }),
+      ],
+    ];
+
+    stubServer({ host: packHost, pages: (locale) => page(locale) });
+    expect(await compared(inspected)).toMatchObject({ added: [], removed: [], changed: [], unchanged: 1 });
+
+    stubServer({ host: packHost, pages: (locale) => page(locale, { data: '{"level":2,"school":"glow"}' }) });
+    expect((await compared(inspected)).changed).toMatchObject([{ id: 'test:spell:dark', fields: ['data.level'] }]);
+  });
+
   it('compares a plugin with its highest stable or the wanted version', async () => {
     const inspected = await readPackage(copyOfMausritter());
     const pack = { ...inspected.plugin!.pack, entries: inspected.plugin!.pack.entries.slice(1) };

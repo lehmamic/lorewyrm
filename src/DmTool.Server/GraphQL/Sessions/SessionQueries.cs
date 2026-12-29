@@ -12,8 +12,11 @@ internal static partial class SessionQueries
         [Service] IMediator mediator, CancellationToken cancellationToken) =>
         [.. (await mediator.Send(new ListMySessionsQuery(), cancellationToken)).Select(SessionModel.From)];
 
-    [GraphQLDescription("The newest log entries others shared in the last 30 days, at most five, across the campaigns of the viewer.")]
+    [GraphQLDescription("The newest log entries others shared in the last 30 days, five unless first says otherwise, across the campaigns of the viewer.")]
     public static async Task<IReadOnlyList<NewSessionLogModel>> GetNewSessionLogsAsync(
-        [Service] IMediator mediator, CancellationToken cancellationToken) =>
-        [.. (await mediator.Send(new ListNewSessionLogsQuery(), cancellationToken)).Select(NewSessionLogModel.From)];
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken,
+        [GraphQLDescription("At most 50. Ask for one more than you show to know whether there are more.")]
+        int first = ListNewSessionLogsQuery.DefaultLimit) =>
+        [.. (await mediator.Send(new ListNewSessionLogsQuery(first), cancellationToken)).Select(NewSessionLogModel.From)];
 }

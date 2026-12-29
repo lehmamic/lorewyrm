@@ -20,7 +20,7 @@ export function convertLabelled({ label, value }: Labelled, options: ConvertOpti
   const source = symbolOf[word.unit] ?? unit;
   const measure = `${value} ${source}`;
   const converted = convertText(measure, { ...options, language: word.language ?? options.language });
-  const split = converted.lastIndexOf(' ');
+  const split = converted.indexOf(' ');
   return converted === measure
     ? { label, value }
     : { label: `${name}${converted.slice(split + 1)})`, value: converted.slice(0, split) };

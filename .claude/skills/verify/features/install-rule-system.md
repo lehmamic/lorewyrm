@@ -98,7 +98,7 @@ lacks "only-second"
 lacks "Casting in the second pack"
 graphql { bookSection(bookId: "dnd-2024:sample-book", chapterId: "magic", sectionId: "only-second") { title } }
 answer "\"bookSection\": null"
-graphql { searchBooks(systemId: "dnd-2024", search: "moonlit") { totalCount } }
+graphql { searchBooks(systemId: "dnd-2024", search: "nobody reads") { totalCount } }
 answer "\"totalCount\": 0"
 ```
 

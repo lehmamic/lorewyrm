@@ -358,7 +358,7 @@ describe('the versions of production', () => {
 
   it.each([
     ['a plugin without a pin', ['mothership@1.0.0'], 'mothership@1.0.0 runs in production but has no entry'],
-    ['a version without a release', ['mausritter@0.1.0'], 'mausritter@0.1.0: it runs in production but has no release'],
+    ['a version without a release', ['mausritter@0.1.0'], 'mausritter@0.1.0: it has no release'],
     ['nothing released', ['mausritter@2.0.0-next.1'], 'nothing can be checked'],
   ])('fails for %s and does not fall back', async (_, versions, message) => {
     pin(release('1.0.0'));
@@ -415,6 +415,18 @@ describe('--newest', () => {
   const listed = '/api-github/repos/someone/mice/releases?per_page=100';
   const list = (...releases: object[]) => answers.set(listed, bytes(JSON.stringify(releases)));
   const tag = (tag_name: string, more = {}) => ({ tag_name, draft: false, ...more });
+
+  it('still names the newest release when its checksum is unknown', async () => {
+    pin(release('1.9.0'));
+    list(tag('mausritter@1.10.0'));
+
+    const { status, output } = await call('--newest');
+
+    expect(status).toBe(0);
+    expect(output).toMatch(
+      /^::warning [^\n]*mausritter@1\.9\.0 is behind 1\.10\.0[^\n]*Its checksum is unknown: it has no release[^\n]*$/,
+    );
+  });
 
   it('warns with everything to change when the pin is behind, and passes', async () => {
     const newest = archive('1.10.0');

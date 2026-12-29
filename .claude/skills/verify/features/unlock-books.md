@@ -51,7 +51,7 @@ click in tablist "Entry types" tab "Books"
 see tabpanel "Books"
 see h1 "Compendium"
 see link /Sample Reference Document/
-see link "CC BY 4.0"
+see first link "CC BY 4.0"
 see text "Invented test content."
 gone link /Sample Handbook/
 shot player-before

@@ -267,7 +267,7 @@ async function publishedChecksum({ id, repository }: PluginSource, version: stri
   const address = `${remote.githubApi}/repos/${repository}/releases/tags/${id}%40${version}`;
   const response = await askGithub(address, remote);
   if (response.status === 404) {
-    throw new Error(`it runs in production but has no release in ${repository}, so it cannot be checked.`);
+    throw new Error(`it has no release in ${repository}, so it cannot be checked.`);
   }
   if (!response.ok) {
     throw new Error(`${address} answered ${response.status}.`);
@@ -342,10 +342,12 @@ async function warnAboutOldPin(pin: PluginRelease, { remote, log }: Run): Promis
     } else if (!isNewer(newest, pin.version)) {
       log(`${name}: the newest release`);
     } else {
-      const sha256 = await publishedChecksum(pin, newest, remote);
+      const checksum = await publishedChecksum(pin, newest, remote).then(
+        (sha256) => `Set version ${newest} and sha256 ${sha256} in rule-plugins.json, then run ${fetchCommand}.`,
+        (error: unknown) => `Its checksum is unknown: ${causeOf(error)}`,
+      );
       warn(
-        `${name} is behind ${newest}. Tests, the local app and the pictures in pull requests show the old plugin. ` +
-          `Set version ${newest} and sha256 ${sha256} in rule-plugins.json, then run ${fetchCommand}.`,
+        `${name} is behind ${newest}. Tests, the local app and the pictures in pull requests show the old plugin. ${checksum}`,
       );
     }
   } catch (error) {

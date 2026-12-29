@@ -227,7 +227,7 @@ click option /^Leather Armor 10 lb\./
 see button "Remove Leather Armor"
 click button "Add an item"
 type "Shield"
-click option ="Shield"
+click option /^Shield 6 lb\./
 see button "Remove Shield"
 click switch "Equip Leather Armor"
 click switch ="Equip Shield"

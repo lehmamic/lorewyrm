@@ -16,6 +16,7 @@ describe('convertLabelled', () => {
       { label: 'Dunkelsicht (m)', value: '7,5' },
     ],
     [{ label: 'Tempo (m)', value: '9' }, imperial, { label: 'Tempo (Fuß)', value: '30' }],
+    [{ label: 'Tempo (km/h)', value: '8' }, imperial, { label: 'Tempo (Meilen pro Stunde)', value: '5' }],
     [{ label: 'Load (lb.)', value: '15' }, metric, { label: 'Load (kg)', value: '7.5' }],
     [{ label: 'Range', value: '30 ft.' }, metric, { label: 'Range', value: '9 m' }],
   ])('converts %o', (source, options, expected) => {

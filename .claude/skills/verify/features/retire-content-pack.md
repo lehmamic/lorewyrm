@@ -167,7 +167,7 @@ answer "Casting in the second pack"
 answer "only-second"
 lacks "deep-caves"
 lacks "schools"
-graphql { searchBooks(systemId: "dnd-2024", campaignId: "<campaign>", search: "moonlit") { totalCount } }
+graphql { searchBooks(systemId: "dnd-2024", campaignId: "<campaign>", search: "nobody reads") { totalCount } }
 answer "\"totalCount\": 1"
 click in navigation "Campaign modes" link "Compendium"
 click in tablist "Entry types" tab "Books"

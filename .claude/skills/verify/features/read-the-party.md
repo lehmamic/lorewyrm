@@ -109,7 +109,7 @@ click link ="Sora Reed"
 see h1 "Sora Reed"
 see text "Played by Ada Admin"
 text region "Overview" /Armor Class\s*16/
-text region "Hit Points" /7\s*\/\s*10/
+text region "Hit Points" "Hit Points: 7 of 10"
 gone button /^(Actions for|Roll|Change|Add|Damage|Heal|Short rest|Long rest|Level up|Continue|Discard)/
 gone spinbutton "Amount"
 gone switch

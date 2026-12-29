@@ -322,11 +322,11 @@ text list "Fighters of Nils Tallow" "+5 temporary"
 settle
 goto /characters/<nils>
 see h1 "Nils Tallow"
-text region "Hit Points" "+5 temporary"
+text region "Hit Points" ", 5 temporary"
 fill spinbutton "Amount" "3"
 click button "Set temporary"
 click button ="Use 3"
-text region "Hit Points" "+3 temporary"
+text region "Hit Points" ", 3 temporary"
 see button "Details of Prone"
 see button "Details of Exhaustion 1"
 click button "Change conditions"

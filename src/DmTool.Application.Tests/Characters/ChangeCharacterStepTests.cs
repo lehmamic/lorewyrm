@@ -297,6 +297,19 @@ public sealed class ChangeCharacterStepTests
     }
 
     [Fact]
+    public async Task AFailureWhileAnsweringSavesNothing()
+    {
+        var character = _fixture.Start();
+        _fixture.Answer(PluginOperation.ValidateStep, request =>
+            request.GetProperty("step").GetString() == "gear" ? throw new TimeoutException() : "[]");
+
+        await Assert.ThrowsAsync<TimeoutException>(
+            () => _fixture.ChangeAsync(character, "story", new CharacterStepChanges(Texts: Text("motto", "Grow"))));
+
+        AssertNothingStored(character, State());
+    }
+
+    [Fact]
     public async Task AStrangerCannotChangeOrSeeIt()
     {
         var character = _fixture.Start();

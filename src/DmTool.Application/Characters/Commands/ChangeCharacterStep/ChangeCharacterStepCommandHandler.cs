@@ -80,7 +80,9 @@ public sealed class ChangeCharacterStepCommandHandler(
             problems = [.. issues.Select(issue => issue.Message).Distinct(StringComparer.Ordinal)];
         }
 
+        // Nothing that can fail may follow the save, else a saved change is answered with an error
         var responses = await fallen.ResponsesAsync(context);
+        var steps = await WorkflowStepReader.ListAsync(context, command.StepId, name);
         await new CharacterDraftSaver(characters, options, replacements, clock).SaveAsync(
             character,
             campaign,
@@ -89,7 +91,6 @@ public sealed class ChangeCharacterStepCommandHandler(
             context.Saved(),
             name,
             cancellationToken);
-        var steps = await WorkflowStepReader.ListAsync(context, command.StepId);
 
         return new CharacterStepChangeResponse(
             character.Id.Value,

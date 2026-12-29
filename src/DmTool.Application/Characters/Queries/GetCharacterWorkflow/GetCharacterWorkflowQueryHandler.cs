@@ -28,7 +28,7 @@ public sealed class GetCharacterWorkflowQueryHandler(
         }
 
         var stepId = query.StepId ?? draft.StepId;
-        var steps = await WorkflowStepReader.ListAsync(context, stepId);
+        var steps = await WorkflowStepReader.ListAsync(context, stepId, character.Name);
         if (steps.All(step => step.Id != stepId))
         {
             if (query.StepId is not null)

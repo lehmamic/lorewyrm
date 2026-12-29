@@ -12,7 +12,7 @@ internal static class WorkflowStepReader
 
     // Hidden are the steps whose condition is not met and the empty ones that hide, but never the current one
     public static async Task<IReadOnlyList<WorkflowStepSummaryResponse>> ListAsync(
-        CharacterWorkflowContext context, string currentStepId)
+        CharacterWorkflowContext context, string currentStepId, string? name)
     {
         var steps = new List<WorkflowStepSummaryResponse>();
         if (context.Workflow.Kind == PluginWorkflow.Create)
@@ -21,7 +21,7 @@ internal static class WorkflowStepReader
                 PluginWorkflow.NameStepId,
                 NameLabel,
                 currentStepId == PluginWorkflow.NameStepId,
-                ProblemsOfName(context.Character.Name).Count));
+                ProblemsOfName(name).Count));
         }
 
         var ruled = context.Ruled();

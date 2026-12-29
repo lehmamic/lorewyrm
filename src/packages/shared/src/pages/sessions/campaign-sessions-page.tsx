@@ -1,7 +1,7 @@
 import { LocalDateTime } from '@js-joda/core';
 import { useLingui } from '@lingui/react/macro';
 import { ArrowLeft, CalendarDays, Plus } from 'lucide-react';
-import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { Link, useNavigate, useParams } from 'react-router';
 
@@ -20,18 +20,19 @@ import {
 
 import { ArticleCategory } from '../../articles/article-category';
 import { rhythmDraftOf } from '../../campaigns/rhythm-draft';
-import { useErrorToast } from '../../feedback/use-error-toast';
+import { NewEntryForm } from '../../new-entry/new-entry-form';
+import { newEntryPath, withoutDate } from '../../new-entry/new-entry-url';
 import { parseLocalDateTime, serializeLocalDateTime } from '../../relay/scalars';
 import { AppPath, campaignPath, campaignSessionsPath } from '../../routing/app-path';
 import { calendarEntriesOf } from '../../sessions/calendar-entries';
 import { currentMinute } from '../../sessions/current-minute';
 import { groupSessions } from '../../sessions/group-sessions';
+import { NewSession } from '../../sessions/new-session';
 import { RhythmPanel } from '../../sessions/rhythm-panel';
 import { SessionDetail } from '../../sessions/session-detail';
 import { SessionList } from '../../sessions/session-list';
 import { SessionsCalendar } from '../../sessions/sessions-calendar';
 import { SessionsViewSwitch } from '../../sessions/sessions-view-switch';
-import { useCreateSession } from '../../sessions/use-create-session';
 import { SessionsView, useSessionsView } from '../../sessions/use-sessions-view';
 import { useVisitKey } from '../../side-tools/use-visit-key';
 import { ResourceNotFound } from '../not-found/resource-not-found';
@@ -40,21 +41,40 @@ import { PageQueryBoundary } from '../page-query-boundary';
 import type { campaignSessionsPageQuery } from './__generated__/campaignSessionsPageQuery.graphql';
 import { BackToCalendar, NewSessionActions, SessionGroup } from './campaign-sessions-page.styled';
 
+// Keeps the moment while the form loads, so that it does not ask for ever new dates
+function NewSessionBoundary({ children }: { children: (now: LocalDateTime) => ReactNode }) {
+  const [now] = useState(currentMinute);
+
+  return (
+    <NewEntryForm>
+      <PageQueryBoundary>{children(now)}</PageQueryBoundary>
+    </NewEntryForm>
+  );
+}
+
 type CampaignSessionsProps = {
   campaignId: string;
   sessionId: string | null;
+  isCreating: boolean;
+  isWritingLog: boolean;
   now: LocalDateTime;
   onNowChanged: (now: LocalDateTime) => void;
 };
 
-function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: CampaignSessionsProps) {
+function CampaignSessions({
+  campaignId,
+  sessionId,
+  isCreating,
+  isWritingLog,
+  now,
+  onNowChanged,
+}: CampaignSessionsProps) {
   const { t } = useLingui();
   const navigate = useNavigate();
   const visitKey = useVisitKey();
-  const showError = useErrorToast();
   const switchWasUsed = useRef(false);
   const { view, month, search, calendarPathOf, chooseView, showMonth } = useSessionsView(campaignId);
-  const creation = useCreateSession(campaignId, search);
+  const newSessionPath = (date?: string) => newEntryPath(campaignSessionsPath(campaignId), { date }, search);
   const [fetchKey, setFetchKey] = useState(0);
   const data = useLazyLoadQuery<campaignSessionsPageQuery>(
     graphql`
@@ -135,9 +155,9 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
     return () => document.removeEventListener('visibilitychange', renewWhenVisible);
   }, [renewFreeDates]);
 
-  const createOnFreeDate = (date: LocalDateTime) => {
+  const openFormOnFreeDate = (date: LocalDateTime) => {
     if (date.isAfter(currentMinute())) {
-      creation.create(date).catch(showError);
+      void navigate(newSessionPath(serializeLocalDateTime(date)));
     } else {
       renewFreeDates();
     }
@@ -158,76 +178,78 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
     <SessionsViewSwitch
       view={view}
       wasUsed={switchWasUsed}
-      onChange={(next) => chooseView(next, sessionId ? calendarPath : undefined)}
+      onChange={(next) => chooseView(next, sessionId || isCreating ? calendarPath : undefined)}
     />
   );
   const actions = canEdit && (
     <NewSessionActions>
-      <Button
-        variant={ButtonVariant.Primary}
-        iconStart={<Plus aria-hidden />}
-        disabled={creation.isProcessing}
-        onClick={() => void creation.createOnNextFreeDate().catch(showError)}
-      >
-        {t`New session`}
+      <Button asChild variant={ButtonVariant.Primary} iconStart={<Plus aria-hidden />}>
+        <Link to={newSessionPath()}>{t`New session`}</Link>
       </Button>
       {freeDates.length > 0 && (
-        <Button disabled={creation.isProcessing} onClick={() => void creation.create(null).catch(showError)}>
-          {t`Without a date`}
+        <Button asChild>
+          <Link to={newSessionPath(withoutDate)}>{t`Without a date`}</Link>
         </Button>
       )}
     </NewSessionActions>
   );
   const rhythmPanel = (
-    <RhythmPanel
-      campaign={campaign}
-      freeDates={freeDates}
-      isCreating={creation.isProcessing}
-      onCreate={createOnFreeDate}
-      onChanged={refresh}
-    />
+    <RhythmPanel campaign={campaign} freeDates={freeDates} onCreate={openFormOnFreeDate} onChanged={refresh} />
   );
-  const openSession = active ? (
-    <SessionDetail
-      key={active.id}
-      session={active}
-      freeDates={freeDates}
-      scenes={campaign.articles
-        .filter((article) => article.category === ArticleCategory.Scene)
-        .map((article) => ({
-          id: article.articleId,
-          name: article.name,
-          isPlayed: article.isPlayed === true,
-        }))}
-      worlds={data.myWorlds.filter((world) => world.id !== campaign.world.worldId)}
-      homeWorldName={campaign.world.name}
-      onChanged={refresh}
-      onGone={() => void navigate(sessionsPath)}
-      onRestored={() => void navigate(campaignSessionsPath(campaign.id, active.id, search))}
-    />
-  ) : sessionId ? (
-    <EmptyState
-      icon={<CalendarDays />}
-      title={t`This session no longer exists`}
-      action={<Link to={sessionsPath}>{t`All sessions`}</Link>}
-    />
-  ) : null;
+  const scenes = campaign.articles
+    .filter((article) => article.category === ArticleCategory.Scene)
+    .map((article) => ({ id: article.articleId, name: article.name, isPlayed: article.isPlayed === true }));
+  const worlds = data.myWorlds.filter((world) => world.id !== campaign.world.worldId);
+  const detail =
+    isCreating && canEdit ? (
+      <NewSessionBoundary>
+        {(after) => (
+          <NewSession
+            campaignId={campaign.id}
+            now={after}
+            scenes={scenes}
+            worlds={worlds}
+            homeWorldName={campaign.world.name}
+            onChanged={refresh}
+          />
+        )}
+      </NewSessionBoundary>
+    ) : active ? (
+      <SessionDetail
+        key={active.id}
+        session={active}
+        freeDates={freeDates}
+        scenes={scenes}
+        worlds={worlds}
+        isWritingLog={isWritingLog}
+        homeWorldName={campaign.world.name}
+        onChanged={refresh}
+        onGone={() => void navigate(sessionsPath)}
+        onRestored={() => void navigate(campaignSessionsPath(campaign.id, active.id, search))}
+      />
+    ) : sessionId ? (
+      <EmptyState
+        icon={<CalendarDays />}
+        title={t`This session no longer exists`}
+        action={<Link to={sessionsPath}>{t`All sessions`}</Link>}
+      />
+    ) : null;
 
   if (view === SessionsView.Calendar) {
     return (
       <Page
         title={t`Sessions`}
         description={<Link to={campaignPath(campaign.id)}>{campaign.name}</Link>}
-        status={openSession ? undefined : switcher}
+        status={detail ? undefined : switcher}
         actions={actions}
       >
-        {openSession ? (
+        {detail ? (
           <>
             <BackToCalendar to={sessionsPath}>
               <ArrowLeft aria-hidden />
               {t`Back to the calendar`}
             </BackToCalendar>
-            {openSession}
+            {detail}
           </>
         ) : (
           <SessionsCalendar
@@ -237,9 +259,8 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
             search={search}
             rhythm={rhythmDraftOf(campaign.rhythm)}
             canEdit={canEdit}
-            isCreating={creation.isProcessing}
             onMonthChange={showMonth}
-            onCreate={creation.create}
+            onCreate={(date) => void navigate(newSessionPath(serializeLocalDateTime(date)))}
           >
             {rhythmPanel}
           </SessionsCalendar>
@@ -280,7 +301,7 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
         )}
       </WorkspaceSidebar>
       <WorkspaceContent>
-        {openSession ?? (
+        {detail ?? (
           <EmptyState
             icon={<CalendarDays />}
             title={campaign.sessions.length > 0 ? t`Pick a session` : t`No sessions yet`}
@@ -298,13 +319,22 @@ function CampaignSessions({ campaignId, sessionId, now, onNowChanged }: Campaign
   );
 }
 
-export function CampaignSessionsPage() {
+type CampaignSessionsPageProps = { isCreating?: boolean; isWritingLog?: boolean };
+
+export function CampaignSessionsPage({ isCreating = false, isWritingLog = false }: CampaignSessionsPageProps) {
   const { campaignId = '', sessionId = null } = useParams();
   const [now, setNow] = useState(currentMinute);
 
   return (
     <PageQueryBoundary>
-      <CampaignSessions campaignId={campaignId} sessionId={sessionId} now={now} onNowChanged={setNow} />
+      <CampaignSessions
+        campaignId={campaignId}
+        sessionId={sessionId}
+        isCreating={isCreating}
+        isWritingLog={isWritingLog}
+        now={now}
+        onNowChanged={setNow}
+      />
     </PageQueryBoundary>
   );
 }

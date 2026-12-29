@@ -11,7 +11,9 @@ import { PageQueryBoundary } from '../page-query-boundary';
 import type { campaignNpcsPageQuery } from './__generated__/campaignNpcsPageQuery.graphql';
 import { NpcsWorkspace } from './npcs-workspace';
 
-function CampaignNpcs({ campaignId, articleId }: { campaignId: string; articleId: string | null }) {
+type CampaignNpcsProps = { campaignId: string; articleId: string | null; isCreating: boolean };
+
+function CampaignNpcs({ campaignId, articleId, isCreating }: CampaignNpcsProps) {
   const { t } = useLingui();
   const [fetchKey, setFetchKey] = useState(0);
   const { campaign } = useLazyLoadQuery<campaignNpcsPageQuery>(
@@ -44,16 +46,23 @@ function CampaignNpcs({ campaignId, articleId }: { campaignId: string; articleId
   }
 
   return (
-    <NpcsWorkspace key={campaignId} campaign={campaign} activeId={articleId} fetchKey={fetchKey} onChanged={refresh} />
+    <NpcsWorkspace
+      key={campaignId}
+      campaign={campaign}
+      activeId={articleId}
+      isCreating={isCreating}
+      fetchKey={fetchKey}
+      onChanged={refresh}
+    />
   );
 }
 
-export function CampaignNpcsPage() {
+export function CampaignNpcsPage({ isCreating = false }: { isCreating?: boolean }) {
   const { campaignId = '', articleId = null } = useParams();
 
   return (
     <PageQueryBoundary>
-      <CampaignNpcs campaignId={campaignId} articleId={articleId} />
+      <CampaignNpcs campaignId={campaignId} articleId={articleId} isCreating={isCreating} />
     </PageQueryBoundary>
   );
 }

@@ -31,12 +31,11 @@ click link /^The Dimming Lamps/
 see h1 "The Dimming Lamps"
 click in navigation "Campaign modes" link "Sessions"
 see h1 "Sessions"
-click button "Without a date"
-see button "Status: Draft"
-click button /^Rename Session \d+$/
-fill textbox "Title" "Poll night"
-press "Enter"
+click link "Without a date"
+fill in form "New session" textbox /^Title/ "Poll night"
+click in form "New session" button "Create"
 see h2 "Poll night"
+see button "Status: Draft"
 click button "Date poll…"
 click in dialog "Date poll" button "Start the poll"
 see button "Status: Date poll"
@@ -52,7 +51,7 @@ click button /^Notifications, \d+ unread$/
 click in dialog "Notifications" button /Greta Gamemaster started a date poll for Poll night/
 see h2 "Poll night"
 gone button /^Fix /
-gone button "New session"
+gone link "New session"
 click in first group /^Your vote for/ button ="Yes"
 see first text "Most votes"
 click button /^Another date:/
@@ -105,7 +104,7 @@ answer "DATE_FIXED"
 lacks "\"isRead\": false"
 ```
 
-- **The calendar.** A free day asks before it plans. The view stays after a reload, and a phone lists the month below.
+- **The calendar.** A free day opens the form of a new session with its date. The view stays after a reload, and a phone lists the month below.
   It ends on `List`, which the other journeys expect.
 
 ```steps gm
@@ -117,12 +116,14 @@ click radio "Calendar"
 see table /\d{4}$/
 url "view=calendar"
 click first button /^New session on /
-see in dialog "New session" button "Plan session"
-click in dialog "New session" button "Plan session"
+see link "Back to the calendar"
+fill in form "New session" textbox /^Title/ "Calendar night"
+click in form "New session" button "Create"
+see h2 "Calendar night"
 see button "Status: Scheduled"
 click link "Back to the calendar"
-click in table /\d{4}$/ first link /Session \d+, Scheduled/
-see button "Status: Scheduled"
+click in table /\d{4}$/ first link /Calendar night, Scheduled/
+see h2 "Calendar night"
 click link "Back to the calendar"
 reload
 see table /\d{4}$/
@@ -133,8 +134,8 @@ see list /^Sessions in /
 unscrolled main
 shot calendar-phone
 size 1440 900
-click in table /\d{4}$/ first link /Session \d+, Scheduled/
-click button /^Delete Session \d+$/
+click in table /\d{4}$/ first link /Calendar night, Scheduled/
+click button "Delete Calendar night"
 see table /\d{4}$/
 click radio "List"
 see list "Upcoming"
@@ -143,8 +144,8 @@ url "view=list"
 
 ## Gotchas
 
-- `New session` takes the next free date and tells the players at once. Use `Without a date` for a poll. When
-  there is no free date, `New session` makes a draft and `Without a date` is not there.
+- `New session` opens the form with the next free date. `Create` with a date tells the players at once. Use `Without a date`
+  for a poll. When there is no free date, the form has none and `Without a date` is not there.
 - There are no mails about sessions, only the bell. It looks for news on load, when it is opened, when the tab becomes visible and,
   while it is visible, every 60 seconds.
 - A game master cannot vote, and who acts gets no notification.

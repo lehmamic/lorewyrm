@@ -189,6 +189,11 @@ internal sealed class HandlerContext
 
     public ArticleScopes Scopes { get; }
 
+    public ArticleDetails ArticleDetails => ArticleDetailsWith(Substitute.For<IRuleEngine>());
+
+    public ArticleDetails ArticleDetailsWith(IRuleEngine engine) =>
+        new(Articles, Scopes, NpcReferencesWith(engine), Policy);
+
     public NpcReferences NpcReferences => NpcReferencesWith(Substitute.For<IRuleEngine>());
 
     public NpcReferences NpcReferencesWith(IRuleEngine engine) =>

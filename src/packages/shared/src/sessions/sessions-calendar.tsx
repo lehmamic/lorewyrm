@@ -1,18 +1,18 @@
-import { LocalDate, type LocalDateTime } from '@js-joda/core';
+import { type LocalDate, type LocalDateTime, LocalTime } from '@js-joda/core';
 import { useLingui } from '@lingui/react/macro';
 import { CalendarCheck, CalendarDays, CheckCheck, Vote } from 'lucide-react';
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { Link } from 'react-router';
 
 import { formatMonthYear, Heading, HeadingSize, MonthCalendar, MonthCalendarEntry } from '@lorewyrm/design-system';
 
-import type { RhythmDraft } from '../campaigns/rhythm-draft';
+import { type RhythmDraft, weekdays } from '../campaigns/rhythm-draft';
 import { useDateFormat } from '../i18n/format-date';
 import { useLocale } from '../i18n/locale-provider';
 import { campaignSessionsPath } from '../routing/app-path';
 import type { sessionList_session$key } from './__generated__/sessionList_session.graphql';
 import { calendarEntriesOf, type CalendarEntry } from './calendar-entries';
-import { NewSessionOnDayDialog } from './new-session-on-day-dialog';
+import { currentMinute } from './current-minute';
 import { SessionList } from './session-list';
 import { SessionStatus, sessionStatusTone } from './session-status';
 import { BelowCalendar, PhoneMonthList } from './sessions-calendar.styled';
@@ -25,6 +25,13 @@ const statusIcons = {
   [SessionStatus.Played]: CheckCheck,
 };
 
+function usualDateOn(rhythm: RhythmDraft, day: LocalDate): LocalDateTime {
+  const weekday = weekdays[day.dayOfWeek().value() - 1];
+  const slot = rhythm.slots.find((candidate) => candidate.day === weekday) ?? rhythm.slots[0];
+
+  return day.atTime(slot?.time ?? LocalTime.of(19, 0));
+}
+
 type CalendarSessions = Parameters<typeof calendarEntriesOf>[0];
 
 type SessionsCalendarProps<T> = {
@@ -34,9 +41,8 @@ type SessionsCalendarProps<T> = {
   search: string;
   rhythm: RhythmDraft;
   canEdit: boolean;
-  isCreating: boolean;
   onMonthChange: (month: LocalDate) => void;
-  onCreate: (date: LocalDateTime) => Promise<void>;
+  onCreate: (date: LocalDateTime) => void;
   children: ReactNode;
 };
 
@@ -47,7 +53,6 @@ export function SessionsCalendar<T extends CalendarSessions[number] & sessionLis
   search,
   rhythm,
   canEdit,
-  isCreating,
   onMonthChange,
   onCreate,
   children,
@@ -56,8 +61,6 @@ export function SessionsCalendar<T extends CalendarSessions[number] & sessionLis
   const { locale } = useLocale();
   const { formatDate, formatTime } = useDateFormat();
   const { statusLabel } = useSessionLabels();
-  const today = LocalDate.now();
-  const [chosen, setChosen] = useState<{ day: LocalDate; trigger: HTMLButtonElement } | null>(null);
   const entries = useMemo(() => calendarEntriesOf(sessions), [sessions]);
 
   const byId = new Map(sessions.map((session) => [session.id, session]));
@@ -112,8 +115,8 @@ export function SessionsCalendar<T extends CalendarSessions[number] & sessionLis
                   const date = formatDate(day);
                   return t`New session on ${date}`;
                 },
-                isAvailable: (day) => !day.isBefore(today) && !entries.has(day.toString()),
-                onSelect: (day, trigger) => setChosen({ day, trigger }),
+                isAvailable: (day) => usualDateOn(rhythm, day).isAfter(currentMinute()) && !entries.has(day.toString()),
+                onSelect: (day) => onCreate(usualDateOn(rhythm, day)),
               }
             : undefined
         }
@@ -137,16 +140,6 @@ export function SessionsCalendar<T extends CalendarSessions[number] & sessionLis
         )}
         {children}
       </BelowCalendar>
-      {chosen && (
-        <NewSessionOnDayDialog
-          day={chosen.day}
-          rhythm={rhythm}
-          isProcessing={isCreating}
-          onCreate={onCreate}
-          onClose={() => setChosen(null)}
-          onReturnFocus={() => chosen.trigger.focus()}
-        />
-      )}
     </>
   );
 }

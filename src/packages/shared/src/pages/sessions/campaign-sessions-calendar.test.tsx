@@ -203,45 +203,52 @@ describe('CampaignSessionsPage as a calendar', () => {
     expect(await sheet('July 2099')).toBeInTheDocument();
   });
 
-  it('returns the focus to the day when nothing is planned', async () => {
-    const { user } = openSessions('?view=calendar');
-    await sheet();
-
-    await user.click(addOn('Thu, Jan 15, 2099')!);
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }));
-
-    await waitFor(() => expect(addOn('Thu, Jan 15, 2099')).toHaveFocus());
-  });
-
-  it('plans nothing today at a time that has passed', async () => {
+  it('offers today only while its usual time is still to come', async () => {
     vi.setSystemTime('2099-01-13T21:00:00');
-    const { user } = openSessions('?view=calendar');
+    openSessions('?view=calendar');
     await sheet();
 
-    await user.click(addOn('Tue, Jan 13, 2099')!);
-
-    expect(await screen.findByText('Choose a time that is still to come.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Plan session' })).toBeDisabled();
+    expect(addOn('Tue, Jan 13, 2099')).not.toBeInTheDocument();
+    expect(addOn('Wed, Jan 14, 2099')).toBeInTheDocument();
   });
 
-  it('plans a session on a free day at the usual time after asking', async () => {
-    const { user, calls, failures } = openSessions('?view=calendar');
-    await sheet();
+  it('opens the form of a new session on a free day at the usual time', async () => {
+    const { user, calls, router } = openSessions('?view=calendar&month=2099-02');
+    await sheet('February 2099');
 
-    await user.click(addOn('Thu, Jan 15, 2099')!);
-    const dialog = await screen.findByRole('dialog', { name: 'New session' });
+    await user.click(addOn('Thu, Feb 5, 2099')!);
+    const form = await screen.findByRole('form', { name: 'New session' });
     expect(calls).toEqual([]);
-    failures.set('createSession', 'The campaign is full.');
-    await user.click(within(dialog).getByRole('button', { name: 'Plan session' }));
-    expect(await screen.findByText('The campaign is full.')).toBeInTheDocument();
-    expect(dialog).toBeInTheDocument();
-    failures.clear();
-    await user.click(within(dialog).getByRole('button', { name: 'Plan session' }));
+    await user.click(within(form).getByRole('button', { name: 'Create' }));
 
     expect(await screen.findByRole('link', { name: 'Back to the calendar' })).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.pathname).not.toBe(`${sessionsPath}/new`));
+    expect(router.state.location.search).toBe('?view=calendar&month=2099-02');
     expect(calls.filter((call) => call.name === 'createSession').at(-1)!.input).toMatchObject({
-      date: '2099-01-15T18:30:00',
+      date: '2099-02-05T18:30:00',
     });
+  });
+
+  it('goes back to the month when the form is cancelled', async () => {
+    const { user, router } = openSessions('?view=calendar&month=2099-02');
+    await sheet('February 2099');
+
+    await user.click(addOn('Thu, Feb 5, 2099')!);
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }));
+
+    expect(await sheet('February 2099')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?view=calendar&month=2099-02');
+  });
+
+  it('asks before the switch to the calendar discards a new session', async () => {
+    const { user, router } = openSessions('/new?view=list');
+
+    await user.type(await screen.findByRole('textbox', { name: /^Title/ }), ' of the storm');
+    await user.click(screen.getByRole('radio', { name: 'Calendar' }));
+    await user.click(await screen.findByRole('button', { name: 'Keep editing' }));
+
+    expect(screen.getByRole('textbox', { name: /^Title/ })).toHaveValue('Session 5 of the storm');
+    expect(router.state.location.pathname).toBe(`${sessionsPath}/new`);
   });
 
   it('offers no new session on past and occupied days', async () => {

@@ -1,21 +1,18 @@
 import { useLingui } from '@lingui/react/macro';
 import { FilePlus, Skull } from 'lucide-react';
 import { useMemo } from 'react';
-import { graphql, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
+import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useNavigate } from 'react-router';
 
+import { newEntryPath } from '../../new-entry/new-entry-url';
 import { campaignStatblocksPath } from '../../routing/app-path';
-import { useCreateStatblockMutation } from '../../statblocks/use-create-statblock-mutation';
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-command';
 import { useRegisterAppCommands } from '../app-commands-context';
 import type { statblockCommandsQuery } from './__generated__/statblockCommandsQuery.graphql';
-import { loadCommandContent } from './load-command-content';
 
 export function StatblockCommands({ campaignId }: { campaignId: string }) {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const environment = useRelayEnvironment();
-  const { execute } = useCreateStatblockMutation();
   const { campaign } = useLazyLoadQuery<statblockCommandsQuery>(
     graphql`
       query statblockCommandsQuery($id: ID!) {
@@ -45,22 +42,14 @@ export function StatblockCommands({ campaignId }: { campaignId: string }) {
         id: 'statblock.create',
         title: t`New stat block`,
         section: AppCommandSection.Create,
-        effect: AppCommandEffect.Change,
+        effect: AppCommandEffect.Show,
         icon: <FilePlus aria-hidden />,
-        parameters: {
-          type: 'object',
-          properties: { name: { type: 'string', title: t`Name of the stat block`, minLength: 1 } },
-          required: ['name'],
-        },
+        parameters: noParameters,
         isAvailable: canEdit,
-        run: async ({ name }) => {
-          const response = await execute({ campaignId, name, baseEntryId: null, baseStatblockId: null });
-          loadCommandContent(environment).catch(() => undefined);
-          await navigate(campaignStatblocksPath(campaignId, response.createStatblock.statblock!.id));
-        },
+        run: () => navigate(newEntryPath(campaignStatblocksPath(campaignId))),
       },
     ],
-    [campaignId, canEdit, environment, execute, navigate, t],
+    [campaignId, canEdit, navigate, t],
   );
   useRegisterAppCommands(commands);
 

@@ -157,16 +157,17 @@ export function campaignSessionsPath(campaignId: string, sessionId?: string, sea
   return withSearch(sessionId ? `${sessions}/${encodeURIComponent(sessionId)}` : sessions, search);
 }
 
-export const newLogParameter = 'writeLog';
-
-export function newSessionLogPath(campaignId: string, sessionId: string): string {
-  return `${campaignSessionsPath(campaignId, sessionId)}?${newLogParameter}=1`;
+export function newSessionLogPath(campaignId: string, sessionId: string, search?: string): string {
+  return withSearch(`${campaignSessionsPath(campaignId, sessionId)}/logs/new`, search);
 }
 
 export const logParameter = 'log';
 
-export function sessionLogPath(campaignId: string, sessionId: string, logId: string): string {
-  return `${campaignSessionsPath(campaignId, sessionId)}?${new URLSearchParams({ [logParameter]: logId }).toString()}`;
+export function sessionLogPath(campaignId: string, sessionId: string, logId: string, search?: string): string {
+  const parameters = new URLSearchParams(search);
+  parameters.set(logParameter, logId);
+
+  return `${campaignSessionsPath(campaignId, sessionId)}?${parameters.toString()}`;
 }
 
 export function campaignStoryPath(campaignId: string, search?: string): string {

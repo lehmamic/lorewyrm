@@ -17,6 +17,7 @@ using DmTool.Application.Encounters.Commands.SetEncounterScene;
 using DmTool.Application.Encounters.Commands.SetEncounterScenes;
 using DmTool.Application.Encounters.Queries.GetEncounter;
 using DmTool.Application.Encounters.Queries.ListCampaignEncounters;
+using DmTool.Application.Encounters.Queries.ListNewEncounterParty;
 using DmTool.Application.Encounters.Queries.RateEncounters;
 using DmTool.Application.Exceptions;
 using DmTool.Application.Statblocks;
@@ -123,6 +124,39 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
         await new RestoreEncounterCommandHandler(_encounters, Access, Responses, _context.Policy, _context.Clock)
             .Handle(new RestoreEncounterCommand(id), Token);
         Assert.Equal("Trap", (await GetAsync(id)).Title);
+    }
+
+    [Fact]
+    public async Task ANewEncounterIsStoredWithItsOpponentsAndParticipants()
+    {
+        var guard = Guard();
+
+        var created = await CreateAsync(new CreateEncounterCommand(
+            _campaign.Id, "Ambush", [], null, [new CombatantData(null, "Guard", null, guard.Id, null, CombatantSide.Enemy, 2, null)], [_tom.Id]));
+
+        Assert.Equal(2, Assert.Single(created.Combatants).Quantity);
+        Assert.False(created.UsesActiveParty);
+        Assert.Equal(["Tom"], created.Party.Where(entry => entry.TakesPart).Select(entry => entry.Name));
+    }
+
+    [Fact]
+    public async Task TheFormOfANewEncounterOffersThePartyToGameMastersOnly()
+    {
+        Assert.Equal(
+            (await CreateAsync()).Party.Select(entry => (entry.Name, entry.Level, entry.TakesPart)),
+            (await NewPartyAsync()).Select(entry => (entry.Name, entry.Level, entry.TakesPart)));
+
+        _context.SignedIn = _player;
+        await Assert.ThrowsAsync<ResourceNotFoundException>(NewPartyAsync);
+    }
+
+    [Fact]
+    public async Task ANewEncounterWithAnUnknownParticipantIsNotStored()
+    {
+        await Assert.ThrowsAnyAsync<Exception>(() =>
+            CreateAsync(new CreateEncounterCommand(_campaign.Id, "Ambush", [], null, null, [CharacterId.New()])));
+
+        Assert.Empty(await ListAsync());
     }
 
     [Fact]
@@ -616,15 +650,22 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
             .Handle(new SetEncounterScenesCommand(id, sceneIds), Token);
 
     private async Task<EncounterResponse> CreateAsync(ArticleId? sceneId = null, SessionId? sessionId = null) =>
+        await CreateAsync(new CreateEncounterCommand(_campaign.Id, "Ambush", sceneId is { } scene ? [scene] : [], sessionId));
+
+    private async Task<EncounterResponse> CreateAsync(CreateEncounterCommand command) =>
         await new CreateEncounterCommandHandler(_encounters, Access, References, Responses, _context.Policy, _context.Clock)
-            .Handle(new CreateEncounterCommand(_campaign.Id, "Ambush", sceneId is { } scene ? [scene] : [], sessionId), Token);
+            .Handle(command, Token);
+
+    private async Task<IReadOnlyList<EncounterCharacterResponse>> NewPartyAsync() =>
+        await new ListNewEncounterPartyQueryHandler(Access, _context.Characters, _context.Policy)
+            .Handle(new ListNewEncounterPartyQuery(_campaign.Id), Token);
 
     private async Task<EncounterResponse> FillAsync(EncounterId id, params CombatantData[] combatants) =>
         await new ChangeEncounterCombatantsCommandHandler(Editor, References, _context.Characters, _context.Policy)
             .Handle(new ChangeEncounterCombatantsCommand(id, combatants), Token);
 
     private async Task<EncounterResponse> ChooseAsync(EncounterId id, IReadOnlyList<CharacterId>? participants) =>
-        await new ChangeEncounterParticipantsCommandHandler(Editor, _context.Characters, _context.Policy)
+        await new ChangeEncounterParticipantsCommandHandler(Editor, References, _context.Policy)
             .Handle(new ChangeEncounterParticipantsCommand(id, participants), Token);
 
     private async Task<EncounterResponse> LinkAsync(EncounterId id, ArticleId? sceneId) =>

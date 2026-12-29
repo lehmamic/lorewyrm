@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Skull } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link, useNavigate } from 'react-router';
 
@@ -17,8 +17,11 @@ import {
 import type { Statblock } from '@lorewyrm/plugin-api';
 
 import { useRefreshLinks } from '../../links/link-index-context';
+import { NewEntryForm } from '../../new-entry/new-entry-form';
+import { newEntryPath } from '../../new-entry/new-entry-url';
 import { campaignPath, campaignStatblocksPath } from '../../routing/app-path';
-import { NewStatblockDialog } from '../../statblocks/new-statblock-dialog';
+import { listSearchSchema, urlSearchOf, useUrlState } from '../../routing/url-state';
+import { NewStatblock } from '../../statblocks/new-statblock';
 import { StatblockList } from '../../statblocks/statblock-list';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { statblocksWorkspace_campaign$key } from './__generated__/statblocksWorkspace_campaign.graphql';
@@ -29,6 +32,7 @@ export type StatblocksWorkspaceProps = {
   definition: Statblock;
   pluginId: string;
   activeId: string | null;
+  isCreating: boolean;
   fetchKey: number;
   onChanged: () => void;
 };
@@ -38,6 +42,7 @@ export function StatblocksWorkspace({
   definition,
   pluginId,
   activeId,
+  isCreating,
   fetchKey,
   onChanged: onStatblocksChanged,
 }: StatblocksWorkspaceProps) {
@@ -48,7 +53,7 @@ export function StatblocksWorkspace({
     onStatblocksChanged();
     refreshLinks();
   };
-  const [isCreating, setIsCreating] = useState(false);
+  const [listSearch] = useUrlState(listSearchSchema);
   const campaign = useFragment(
     graphql`
       fragment statblocksWorkspace_campaign on Campaign {
@@ -103,10 +108,30 @@ export function StatblocksWorkspace({
             <Link to={campaignPath(campaign.id)}>{campaign.name}</Link>
           </WorkspaceSubtitle>
         </WorkspaceHeader>
-        <StatblockList campaignId={campaign.id} statblocks={items} onNew={() => setIsCreating(true)} />
+        <StatblockList
+          campaignId={campaign.id}
+          statblocks={items}
+          onNew={() =>
+            void navigate(
+              newEntryPath(campaignStatblocksPath(campaign.id), {}, urlSearchOf(listSearchSchema, listSearch)),
+            )
+          }
+        />
       </WorkspaceSidebar>
       <WorkspaceContent>
-        {activeId ? (
+        {isCreating ? (
+          <NewEntryForm>
+            <PageQueryBoundary>
+              <NewStatblock
+                scope={scope}
+                bases={bases}
+                definition={definition}
+                pluginId={pluginId}
+                onChanged={onChanged}
+              />
+            </PageQueryBoundary>
+          </NewEntryForm>
+        ) : activeId ? (
           <PageQueryBoundary>
             <StatblockDetail
               campaignId={campaign.id}
@@ -129,18 +154,6 @@ export function StatblocksWorkspace({
           />
         )}
       </WorkspaceContent>
-      {isCreating && (
-        <NewStatblockDialog
-          scope={scope}
-          bases={bases}
-          onOpenChange={(open) => !open && setIsCreating(false)}
-          onCreated={(id) => {
-            setIsCreating(false);
-            onChanged();
-            void navigate(campaignStatblocksPath(campaign.id, id));
-          }}
-        />
-      )}
     </WorkspaceLayout>
   );
 }

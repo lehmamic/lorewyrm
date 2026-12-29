@@ -129,18 +129,29 @@ describe('LinkedEncounters', () => {
     ]);
   });
 
-  it('creates an encounter that already belongs to the session', async () => {
-    const { user, calls, router } = open('sessions/session-1', [encounterFixture()]);
+  it.each([
+    ['sessions/session-1', { sceneIds: [], sessionId: 'session-1' }],
+    ['articles/scene-1', { sceneIds: ['scene-1'], sessionId: null }],
+  ])('creates an encounter that already belongs to %s', async (path, target) => {
+    const { user, calls, router } = open(path, [encounterFixture()]);
 
-    await user.click(await screen.findByRole('button', { name: 'New encounter' }));
+    await user.click(await screen.findByRole('link', { name: 'New encounter' }));
+    const form = await screen.findByRole('form', { name: 'New encounter' });
+    expect(within(form).getByRole('textbox', { name: /^Title/ })).toHaveValue('Encounter 2');
+    await user.click(within(form).getByRole('button', { name: 'Create' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/encounters/encounter-2'));
-    expect(calls[0]!.input).toEqual({
-      campaignId: 'campaign-1',
-      title: 'Encounter 2',
-      sceneId: null,
-      sessionId: 'session-1',
-    });
+    expect(calls).toMatchObject([{ name: 'createEncounter', input: { title: 'Encounter 2', ...target } }]);
+  });
+
+  it('goes back to the session on Cancel', async () => {
+    const { user, calls, router } = open('sessions/session-1', []);
+
+    await user.click(await screen.findByRole('link', { name: 'New encounter' }));
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaigns/campaign-1/sessions/session-1'));
+    expect(calls).toEqual([]);
   });
 
   it('does not appear for players', async () => {

@@ -643,7 +643,7 @@ public sealed partial class CharacterPlayTests
 
     private async Task<ArticleResponse> LinkAsync(Article article, CharacterId? characterId) =>
         await new UpdateArticleCommandHandler(
-                _context.Articles, _context.Scopes, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
+                _context.Articles, _context.Scopes, _context.ArticleDetails, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
             .Handle(
                 new UpdateArticleCommand(
                     article.Id, article.Name, article.Category, article.Status, article.Summary, article.Content, article.ParentId, [],

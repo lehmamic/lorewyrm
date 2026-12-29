@@ -5,9 +5,9 @@ import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useMatch, useNavigate } from 'react-router';
 
-import { newSessionLogPath, sessionPattern, sessionRunPath } from '../../routing/app-path';
+import { newEntryPath } from '../../new-entry/new-entry-url';
+import { campaignSessionsPath, newSessionLogPath, sessionPattern, sessionRunPath } from '../../routing/app-path';
 import { groupSessions } from '../../sessions/group-sessions';
-import { useCreateSession } from '../../sessions/use-create-session';
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-command';
 import { useRegisterAppCommands } from '../app-commands-context';
 import type { sessionCommandsQuery } from './__generated__/sessionCommandsQuery.graphql';
@@ -16,7 +16,6 @@ export function SessionCommands({ campaignId }: { campaignId: string }) {
   const { t } = useLingui();
   const navigate = useNavigate();
   const openSessionId = useMatch(sessionPattern)?.params.sessionId;
-  const { createOnNextFreeDate } = useCreateSession(campaignId);
   const { campaign } = useLazyLoadQuery<sessionCommandsQuery>(
     graphql`
       query sessionCommandsQuery($id: ID!) {
@@ -42,11 +41,11 @@ export function SessionCommands({ campaignId }: { campaignId: string }) {
         id: 'session.create',
         title: t`New session`,
         section: AppCommandSection.Create,
-        effect: AppCommandEffect.Change,
+        effect: AppCommandEffect.Show,
         icon: <CalendarPlus aria-hidden />,
         parameters: noParameters,
         isAvailable: canEdit,
-        run: createOnNextFreeDate,
+        run: () => navigate(newEntryPath(campaignSessionsPath(campaignId))),
       },
       {
         id: 'session.run',
@@ -79,7 +78,7 @@ export function SessionCommands({ campaignId }: { campaignId: string }) {
         },
       },
     ],
-    [campaignId, canEdit, createOnNextFreeDate, navigate, openSessionId, sessions, t],
+    [campaignId, canEdit, navigate, openSessionId, sessions, t],
   );
   useRegisterAppCommands(commands);
 

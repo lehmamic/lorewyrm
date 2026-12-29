@@ -38,7 +38,7 @@ import {
 export type MonthCalendarDayAction = {
   label: (date: LocalDate) => string;
   isAvailable: (date: LocalDate) => boolean;
-  onSelect: (date: LocalDate, trigger: HTMLButtonElement) => void;
+  onSelect: (date: LocalDate) => void;
 };
 
 export type MonthCalendarProps = {
@@ -196,7 +196,7 @@ export function MonthCalendar({
                         tabIndex={tabStop && date.equals(tabStop) ? 0 : -1}
                         onFocus={() => setFocused(date)}
                         onKeyDown={(event) => onKeyDown(event, date)}
-                        onClick={(event) => dayAction.onSelect(date, event.currentTarget)}
+                        onClick={() => dayAction.onSelect(date)}
                       >
                         <Plus aria-hidden />
                       </MonthAddButton>

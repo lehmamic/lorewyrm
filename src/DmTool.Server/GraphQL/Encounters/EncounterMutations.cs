@@ -28,9 +28,17 @@ internal static partial class EncounterMutations
         string title,
         [ID("Article")] ArticleId? sceneId,
         [ID("Session")] SessionId? sessionId,
+        [GraphQLDescription("The scenes of the encounter, in place of `sceneId`.")]
+        [ID("Article")] IReadOnlyList<ArticleId>? sceneIds,
+        IReadOnlyList<CombatantData>? combatants,
+        [GraphQLDescription("Null lets every active character take part.")]
+        [ID("Character")] IReadOnlyList<CharacterId>? participantIds,
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
-        EncounterModel.From(await mediator.Send(new CreateEncounterCommand(campaignId, title, sceneId is { } scene ? [scene] : [], sessionId), cancellationToken));
+        EncounterModel.From(await mediator.Send(
+            new CreateEncounterCommand(
+                campaignId, title, sceneIds ?? (sceneId is { } scene ? [scene] : []), sessionId, combatants, participantIds),
+            cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<EncounterModel> RenameEncounterAsync(

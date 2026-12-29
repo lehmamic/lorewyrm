@@ -342,6 +342,37 @@ public sealed class SessionHandlerTests
     }
 
     [Fact]
+    public async Task ANewSessionIsStoredWithItsPlan()
+    {
+        var arrival = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Arrival", ArticleCategory.Scene));
+        var harbour = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Harbour", ArticleCategory.Scene));
+        var guest = _context.Has(WorldFactory.Own(_host, "Nerath"));
+
+        var plan = (await CreatePlannedAsync(new CreateSessionCommand(
+            _campaign.Id, "Session 1", Friday, arrival.Id, [harbour.Id], [new PrepTaskData(null, "Print maps", false)], guest.Id))).Plan!;
+
+        Assert.Equal("Arrival", plan.StartScene!.Name);
+        Assert.Equal(["Harbour"], plan.ExpectedScenes.Select(scene => scene.Name));
+        Assert.Equal("Print maps", Assert.Single(plan.PrepTasks).Text);
+        Assert.Equal("Nerath", plan.GuestWorld!.Name);
+    }
+
+    [Fact]
+    public async Task ANewSessionWithAnUnusablePlanIsNotStored()
+    {
+        var note = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Fort", ArticleCategory.Settlement));
+        var hidden = _context.Has(WorldFactory.Own(UserId.New(), "Hidden"));
+
+        await Assert.ThrowsAnyAsync<Exception>(async () =>
+            await CreatePlannedAsync(new CreateSessionCommand(_campaign.Id, "Session 1", null, note.Id)));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(async () =>
+            await CreatePlannedAsync(new CreateSessionCommand(_campaign.Id, "Session 1", null, GuestWorldId: hidden.Id)));
+
+        Assert.Empty(_sessions.All);
+        Assert.Empty(_notifications.All);
+    }
+
+    [Fact]
     public async Task AGuestWorldIsAnotherVisibleWorld()
     {
         var session = Seed();
@@ -503,9 +534,12 @@ public sealed class SessionHandlerTests
             .Handle(new ReopenDatePollCommand(session.Id), Token);
 
     private ValueTask<SessionResponse> CreateAsync(LocalDateTime? date) =>
+        CreatePlannedAsync(new CreateSessionCommand(_campaign.Id, "Session 1", date));
+
+    private ValueTask<SessionResponse> CreatePlannedAsync(CreateSessionCommand command) =>
         new CreateSessionCommandHandler(
-            _context.Campaigns, _sessions, _responses, _notifier, _context.Policy, _context.Clock)
-            .Handle(new CreateSessionCommand(_campaign.Id, "Session 1", date), Token);
+            _context.Campaigns, _sessions, _context.Articles, _context.Worlds, _responses, _notifier, _context.Policy, _context.Clock)
+            .Handle(command, Token);
 
     private async Task<SessionResponse> ChangeScenesAsync(SessionId id, ArticleId start, params ArticleId[] expected) =>
         await new ChangeSessionScenesCommandHandler(

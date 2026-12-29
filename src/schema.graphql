@@ -164,6 +164,8 @@ type Query {
     locale: String! = "en"
   ): CompendiumReferences @cost(weight: "10")
   encounter(id: ID!): Encounter @cost(weight: "10")
+  "Every finished character of the campaign, and who of them takes part in a new encounter."
+  newEncounterParty(campaignId: ID!): [EncounterCharacter!]! @cost(weight: "10")
   myInvitations: [Invitation!]! @cost(weight: "10")
   invitation(token: String!): Invitation @cost(weight: "10")
   knownPeople: [KnownPerson!]! @cost(weight: "10")
@@ -193,6 +195,13 @@ type Query {
   "The newest log entries others shared in the last 30 days, at most five, across the campaigns of the viewer."
   newSessionLogs: [NewSessionLog!]! @cost(weight: "10")
   statblock(id: ID!): Statblock @cost(weight: "10")
+  "The values a new stat block starts with: those of a compendium entry, of another stat block, or the defaults of the rule system."
+  statblockTemplate(
+    campaignId: ID!
+    entryId: String
+    statblockId: ID
+    locale: String! = "en"
+  ): StatblockTemplate! @cost(weight: "10")
   myWorlds: [World!]! @cost(weight: "10")
   world(id: ID!): World @cost(weight: "10")
 }
@@ -2477,6 +2486,13 @@ type Statblock implements Node {
   migrationHold: MigrationHold
 }
 
+type StatblockTemplate {
+  "The name of the source, null for the defaults of the rule system."
+  name: String
+  "The complete values as JSON by field id."
+  data: String!
+}
+
 type StatblockView {
   "The values of the base with the own values on top, as JSON by field id."
   data: String!
@@ -3251,6 +3267,14 @@ input CreateArticleInput {
   parentId: ID
   summary: String
   sourceKey: String
+  content: String
+  references: [ArticleReferenceInput!]
+  transitions: [SceneTransitionInput!]
+  "The NPC details of a person of a campaign."
+  npc: NpcDetailsInput
+  aliases: [String!]
+  "What a person is or does, as free text."
+  role: String
 }
 
 input CreateCampaignInput {
@@ -3271,12 +3295,21 @@ input CreateEncounterInput {
   title: String!
   sceneId: ID
   sessionId: ID
+  "The scenes of the encounter, in place of `sceneId`."
+  sceneIds: [ID!]
+  combatants: [CombatantInput!]
+  "Null lets every active character take part."
+  participantIds: [ID!]
 }
 
 input CreateSessionInput {
   campaignId: ID!
   title: String!
   date: LocalDateTime
+  startSceneId: ID
+  expectedSceneIds: [ID!]
+  prepTasks: [PrepTaskInput!]
+  guestWorldId: ID
 }
 
 input CreateStatblockInput {
@@ -3287,6 +3320,8 @@ input CreateStatblockInput {
   baseEntryId: String
   baseStatblockId: ID
   sourceKey: String
+  "The compendium entry the values were copied from, only shown as the origin."
+  copiedFromEntryId: String
 }
 
 input CreateWorldInput {

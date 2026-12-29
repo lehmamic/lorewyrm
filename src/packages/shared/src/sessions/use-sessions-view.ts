@@ -43,6 +43,12 @@ const sessionsSchema: UrlSchema<SessionsUrl> = {
   month: monthParameter,
 };
 
+export function useSessionsSearch(): string {
+  const [state] = useUrlState(sessionsSchema);
+
+  return urlSearchOf(sessionsSchema, state);
+}
+
 export function useSessionsView(campaignId: string) {
   const [state, change] = useUrlState(sessionsSchema);
   const navigate = useNavigate();

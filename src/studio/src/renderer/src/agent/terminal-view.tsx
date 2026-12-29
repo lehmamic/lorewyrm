@@ -32,6 +32,8 @@ export function TerminalView({ session: { id, run, isRunning }, label, onLeave }
   const { resolvedTheme } = useTheme();
   const container = useRef<HTMLDivElement>(null);
   const terminal = useRef<Terminal | null>(null);
+  // Activity runs the effects again each time the panel is shown, which is no request for the focus
+  const answeredRequest = useRef<number | null>(null);
   const leave = useEffectEvent(onLeave);
 
   useEffect(() => {
@@ -127,9 +129,11 @@ export function TerminalView({ session: { id, run, isRunning }, label, onLeave }
   }, [id, run, label, isRunning]);
 
   useEffect(() => {
-    if (isRunning) {
+    const request = isRunning ? focusRequests : null;
+    if (request !== null && request !== answeredRequest.current) {
       terminal.current?.focus();
     }
+    answeredRequest.current = request;
   }, [isRunning, focusRequests]);
 
   return <TerminalRoot ref={container} {...keepsEscape} />;

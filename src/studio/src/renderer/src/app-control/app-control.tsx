@@ -8,6 +8,7 @@ import {
   AppCommandSection,
   createAppSteering,
   isInSideTool,
+  sideToolButtonId,
   useAppCommands,
   useAppSteeringView,
 } from '@lorewyrm/shared';
@@ -21,7 +22,8 @@ const settleDelay = 300;
 const isForAgent = ({ effect, section }: AppCommand) =>
   effect !== AppCommandEffect.Change && section !== AppCommandSection.Agent;
 
-const isAgentPanel = (element: Element) => isInSideTool(element, agentToolId);
+const isAgentPanel = (element: Element) =>
+  isInSideTool(element, agentToolId) || element.closest(`#${sideToolButtonId(agentToolId)}`) !== null;
 
 export function AppControl({ api }: { api: StudioAppControlApi }) {
   const { t } = useLingui();

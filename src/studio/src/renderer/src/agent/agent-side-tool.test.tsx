@@ -154,6 +154,20 @@ describe('agent tool', () => {
     expect(screen.getByRole('link', { name: 'Elsewhere' })).toHaveFocus();
   });
 
+  it('leaves the focus on the page when Back shows the agent again', async () => {
+    const app = setUp();
+    await openAgent(app);
+    await app.user.click(await railButton('Agent'));
+    await waitFor(() => expect(screen.queryByRole('complementary')).not.toBeInTheDocument());
+    const link = screen.getByRole('link', { name: 'Elsewhere' });
+    act(() => link.focus());
+
+    await act(() => app.router.navigate(-1));
+
+    await findTerminal();
+    expect(screen.getByRole('link', { name: 'Elsewhere' })).toHaveFocus();
+  });
+
   it('lets the person work in the agent tool without taking the control back', async () => {
     const watch = vi.spyOn(SteeringStore.prototype, 'watch');
     const app = setUp();
@@ -168,6 +182,8 @@ describe('agent tool', () => {
     expect(app.store.steering.snapshot().sessionId).toBe('s1');
 
     await app.user.click(await railButton('Dice'));
+    click(await railButton('Agent'));
+    expect(app.store.steering.snapshot().sessionId).toBe('s1');
     click(screen.getByRole('button', { name: 'Roll' }));
     expect(app.store.steering.snapshot().sessionId).toBeNull();
   });

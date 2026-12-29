@@ -113,6 +113,6 @@ export {
 export type { AppSession } from './session/app-session';
 export { type SignedInSession, useSession } from './session/session-context';
 export type { SideTool, SideToolContentProps, SideToolWidth } from './side-tools/side-tool';
-export { isInSideTool, keepsEscape, takesFocus } from './side-tools/side-tool-elements';
+export { isInSideTool, keepsEscape, sideToolButtonId, takesFocus } from './side-tools/side-tool-elements';
 export { SideToolHeader } from './side-tools/side-tool-header';
 export { useSideTools } from './side-tools/side-tools-context';

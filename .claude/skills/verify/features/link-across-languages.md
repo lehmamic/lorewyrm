@@ -57,6 +57,7 @@ shot foreign-name-preview
 click link ="Vicious Mockery"
 see h2 "Gehässiger Spott"
 shot foreign-name-details
+click in complementary "Werkzeug: Details" button "Schließen"
 hover link ="The toll house"
 see text ="Das Zollhaus"
 ```

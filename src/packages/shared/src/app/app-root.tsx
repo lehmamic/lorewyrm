@@ -10,6 +10,7 @@ import { LocaleProvider, useLocale } from '../i18n/locale-provider';
 import type { MessageCatalogs } from '../i18n/message-catalogs';
 import { type ImageGenerator, ImageGeneratorProvider } from '../images/image-generator-context';
 import { defaultImageUrl, type ImageUrl, ImageUrlProvider } from '../images/image-url-context';
+import { OfflinePage } from '../pages/offline/offline-page';
 import type { SettingsExtension } from '../pages/settings/settings-extension';
 import { SignInPage } from '../pages/sign-in/sign-in-page';
 import type { Platform } from '../platform/platform';
@@ -139,6 +140,10 @@ function SessionGate({ title, session, ...props }: Omit<AppRootProps, 'appCatalo
         <Spinner label={t`Loading`} />
       </LoadingScreen>
     );
+  }
+
+  if (!session.user && session.unreachable) {
+    return <OfflinePage isLoading={session.isLoading} onRetry={session.unreachable.retry} />;
   }
 
   if (!session.user) {

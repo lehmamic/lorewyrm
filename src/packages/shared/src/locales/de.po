@@ -3895,6 +3895,10 @@ msgstr "Beute von {owner}"
 msgid "Loot of this fight"
 msgstr "Beute dieses Kampfes"
 
+#: src/packages/shared/src/pages/offline/offline-page.tsx
+msgid "Lorewyrm cannot be reached"
+msgstr "Lorewyrm ist nicht erreichbar"
+
 #: src/packages/shared/src/shell/app-shell-layout.tsx
 msgid "Lorewyrm home"
 msgstr "Lorewyrm Startseite"
@@ -5057,6 +5061,10 @@ msgstr "von {quantity}"
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Official setting"
 msgstr "Offizielles Setting"
+
+#: src/packages/shared/src/pages/offline/offline-page.tsx
+msgid "Offline"
+msgstr "Offline"
 
 #: src/packages/shared/src/refresh/offline-notice.tsx
 msgid "Offline – data may be outdated"
@@ -8202,6 +8210,7 @@ msgstr "Übergang entfernt"
 
 #: src/packages/shared/src/character-sheet/condition-overview.tsx
 #: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
+#: src/packages/shared/src/pages/offline/offline-page.tsx
 #: src/packages/shared/src/pages/print/print-story-page.tsx
 #: src/packages/shared/src/rule-engine/rules-load-error.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
@@ -8832,6 +8841,10 @@ msgstr "Du siehst die Fassung aus {shownSource}."
 #: src/packages/shared/src/pages/settings/account-settings.tsx
 msgid "You sign in with your Lorewyrm account."
 msgstr "Du meldest dich mit deinem Lorewyrm-Konto an."
+
+#: src/packages/shared/src/pages/offline/offline-page.tsx
+msgid "Your campaigns are on the server. Lorewyrm goes on by itself once the connection is back."
+msgstr "Deine Kampagnen liegen auf dem Server. Lorewyrm macht von selbst weiter, sobald die Verbindung zurück ist."
 
 #: src/packages/shared/src/characters/character-facts.tsx
 #: src/packages/shared/src/npcs/npc-group.tsx

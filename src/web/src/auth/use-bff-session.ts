@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { AccountUser, AppSession } from '@lorewyrm/shared';
 
@@ -10,40 +10,82 @@ type BffUser = {
   email: string | null;
 };
 
+type Session = { user: AccountUser | null; isLoading: boolean; isUnreachable: boolean };
+
+const signedOutStatuses = [401, 403];
+
+async function loadUser(signal: AbortSignal): Promise<Omit<Session, 'isLoading'>> {
+  const response = await fetch('/bff/user', { credentials: 'same-origin', signal });
+  if (signedOutStatuses.includes(response.status)) {
+    return { user: null, isUnreachable: false };
+  }
+  if (!response.ok) {
+    return { user: null, isUnreachable: true };
+  }
+  const body = (await response.json()) as BffUser;
+  const user = { displayName: body.displayName ?? body.email ?? body.subject, email: body.email ?? undefined };
+  return { user, isUnreachable: false };
+}
+
 export function useBffSession(): AppSession {
-  const [user, setUser] = useState<AccountUser | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [session, setSession] = useState<Session>({ user: null, isLoading: true, isUnreachable: false });
+  const [attempt, setAttempt] = useState(0);
+  const wantsSignOut = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch('/bff/user', { credentials: 'same-origin', signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) {
-          setUser(null);
-          return;
-        }
-        const body = (await response.json()) as BffUser;
-        setUser({ displayName: body.displayName ?? body.email ?? body.subject, email: body.email ?? undefined });
-      })
-      .catch(() => {
+    void loadUser(controller.signal)
+      .catch(() => ({ user: null, isUnreachable: true }))
+      .then((loaded) => {
         if (!controller.signal.aborted) {
-          setUser(null);
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
+          setSession({ ...loaded, isLoading: false });
         }
       });
 
     return () => controller.abort();
+  }, [attempt]);
+
+  const retry = useCallback(() => {
+    if (wantsSignOut.current) {
+      if (navigator.onLine) {
+        window.location.assign('/bff/logout');
+      }
+      return;
+    }
+    setSession((current) => ({ ...current, isLoading: true }));
+    setAttempt((current) => current + 1);
   }, []);
 
+  useEffect(() => {
+    if (!session.isUnreachable) {
+      return undefined;
+    }
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [retry, session.isUnreachable]);
+
+  const showUnreachable = () => setSession({ user: null, isLoading: false, isUnreachable: true });
+
   return {
-    user,
-    isLoading,
-    signIn: (locale) => window.location.assign(loginUrl(locale)),
-    signOut: () => window.location.assign('/bff/logout'),
+    user: session.user,
+    isLoading: session.isLoading,
+    unreachable: session.isUnreachable ? { retry } : undefined,
+    // Without a connection the browser would show its own error page
+    signIn: (locale) => {
+      if (navigator.onLine) {
+        window.location.assign(loginUrl(locale));
+      } else {
+        showUnreachable();
+      }
+    },
+    signOut: () => {
+      if (navigator.onLine) {
+        window.location.assign('/bff/logout');
+      } else {
+        wantsSignOut.current = true;
+        showUnreachable();
+      }
+    },
   };
 }

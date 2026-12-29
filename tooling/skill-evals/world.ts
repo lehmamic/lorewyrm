@@ -33,6 +33,7 @@ type CharacterState = { entries: { id: string }[]; choices: Record<string, unkno
 export type Place = { kind: 'campaign' | 'world'; id: string; worldId: string; name: string };
 
 const systemId = 'dnd-2024';
+const worldLanguage = 'de';
 export const worldFile = join(repository, 'src/studio/skills/evals/world.json');
 const levelTwentyFile = join(repository, 'src/DmTool.IntegrationTests/RulePlugins/level-20-characters.json');
 
@@ -58,10 +59,13 @@ export async function seedWorld(api: Api): Promise<{ places: Map<string, Place>;
     const ids = new Map<string, string>();
     for (const { name, category, summary, content, parent, status, npc } of articles) {
       const parentId = parent ? ids.get(parent) : undefined;
-      const articleId = idOf(await call('create_article', { name, category, summary, parentId, ...scope }));
+      const articleId = idOf(
+        await call('create_article', { name, category, summary, parentId, language: worldLanguage, ...scope }),
+      );
       ids.set(name, articleId);
       names.set(articleId, name);
-      await call('update_article', { articleId, name, category, summary, content, parentId, npc });
+      const text = { name, summary, content, npc, language: worldLanguage };
+      await call('update_article', { articleId, category, parentId, ...text });
       if (status) {
         await call('set_article_status', { articleId, status });
       }

@@ -166,6 +166,15 @@ short names are never found in text. A dialog that shows such names wraps its co
 details open behind it. Outside the app, in prints and in `lorewyrm plugin preview`, `EntryName` and `PluginText` show
 plain text and load nothing.
 
+## Loot
+
+`loot/` holds the loot of an NPC and of a combatant. An item is a compendium entry with a `count`, or a free text.
+
+- Confirming a typed text links it when `createLootMatcher` finds the whole text as a name of a loot entry: the types of the
+  rule plugin, any language, any case, with an amount in front (`3 Speere`, `3x Spear`). It guesses nothing.
+- Several entries with the name are asked about. Saved texts are never linked afterwards. `Unlink` turns a link into its text.
+- `carriers` is how many of a row have the item, `count` how many of the entry each of them has.
+
 ## Data
 
 Queries and fragments use Relay against `src/schema.graphql`. Artifacts are generated into `__generated__/` next to

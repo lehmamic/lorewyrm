@@ -11,7 +11,7 @@ public sealed class EncounterApiTests(SharedApi factory)
     private const string Fields =
         """
         id title isPlayed playedAt usesActiveParty party { name level takesPart } scene { articleId name } scenes { articleId } session { sessionId title }
-        combatants { id name entryId statblockId npcId side quantity loot { entryId text } }
+        combatants { id name entryId statblockId npcId side quantity loot { entryId text count } }
         rating(locale: "de") { issue opponents difficulty { rating value thresholds { rating value } } }
         """;
 
@@ -39,13 +39,14 @@ public sealed class EncounterApiTests(SharedApi factory)
                 new
                 {
                     name = "Höhlenkröte", entryId = CaveToad, side = "ENEMY", quantity = 3,
-                    loot = new object[] { new { entryId = CaveToad }, new { text = "2W6 Gold" } },
+                    loot = new object[] { new { entryId = CaveToad, count = 3 }, new { text = "2W6 Gold" } },
                 },
             },
         });
         var row = Assert.Single(filled.GetProperty("combatants").EnumerateArray());
         Assert.Equal((CaveToad, 3, 2), (
             row.GetProperty("entryId").GetString(), row.GetProperty("quantity").GetInt32(), row.GetProperty("loot").GetArrayLength()));
+        Assert.Equal([3, 1], row.GetProperty("loot").EnumerateArray().Select(item => item.GetProperty("count").GetInt32()));
 
         var linked = await MutateAsync(client, "linkEncounterToSession", new { id, sessionId });
         Assert.Equal((sceneId, sessionId), (

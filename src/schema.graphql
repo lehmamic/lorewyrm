@@ -1736,6 +1736,8 @@ type LootItem {
   text: String
   "How many of an encounter row have it. Null is each of them."
   carriers: Int
+  "How many of the entry each carrier has. A text says its amount itself and has 1."
+  count: Int!
 }
 
 "What happened to one loot item of one fighter in this fight."
@@ -3632,6 +3634,8 @@ input LockCampaignBookInput {
 input LootItemInput {
   "How many of an encounter row have it, 0 for each of them. Null keeps what is saved for this item. Not for NPCs."
   carriers: Int
+  "How many of the entry each carrier has. Null keeps what is saved for this item, otherwise 1. A text says its amount itself."
+  count: Int
   entryId: String
   text: String
 }

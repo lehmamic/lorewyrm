@@ -70,6 +70,7 @@ export function FightTracker({
           loot {
             entryId
             text
+            count
             carriers
           }
         }

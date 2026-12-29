@@ -50,6 +50,7 @@ function WithNpcLoot({ ids, children }: { ids: readonly string[]; children: (loo
               loot {
                 entryId
                 text
+                count
               }
             }
           }

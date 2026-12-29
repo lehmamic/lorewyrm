@@ -42,6 +42,7 @@ const text = (value: string, carriers: number | null = null) => ({
   __typename: 'LootItem',
   entryId: null,
   text: value,
+  count: 1,
   carriers,
 });
 
@@ -54,8 +55,8 @@ type Options = {
 };
 
 function openFight({
-  loot = [text(gold), { __typename: 'LootItem', entryId: amulet.id, text: null, carriers: 1 }],
-  vexLoot = [{ __typename: 'LootItem', entryId: null, text: 'Sealed letter' }],
+  loot = [text(gold), { __typename: 'LootItem', entryId: amulet.id, text: null, count: 1, carriers: 1 }],
+  vexLoot = [{ __typename: 'LootItem', entryId: null, text: 'Sealed letter', count: 1 }],
   play = { inventory: {} },
   hasCalculation = true,
   campaign: overrides = {},
@@ -286,6 +287,21 @@ describe('SessionRunPage, loot after a fight', () => {
     expect(inventoryOf('character-1')).toEqual({});
     expect(marks()[1]).toEqual([expect.objectContaining({ ...given, isHandedOut: false, characterId: null })]);
     await waitFor(() => expect(line('Tide Amulet').getByRole('checkbox')).not.toBeChecked());
+  });
+
+  it('gives each carrier’s amount of an entry and says how many were received', async () => {
+    const loot = [{ __typename: 'LootItem', entryId: amulet.id, text: null, count: 3, carriers: null }];
+    const { user, marks, inventoryOf } = await endFight({ loot });
+    await waitFor(() => expect(line('3 × Tide Amulet').getByText('× 2')).toBeInTheDocument());
+
+    await giveTo(user, '3 × Tide Amulet', 'Aria');
+
+    await undo('Aria received 6 × Tide Amulet');
+    expect(line('3 × Tide Amulet').getByText('Given to Aria: 6')).toBeInTheDocument();
+    expect(Object.values(inventoryOf('character-1')!)).toEqual([{ entry: amulet.id, quantity: 6 }]);
+    const given = (fighterId: string) =>
+      mark(fighterId, { entryId: amulet.id, text: null, characterId: 'character-1' });
+    expect(marks()).toEqual([[given('combatant-1-1'), given('combatant-1-2')]]);
   });
 
   it('gives a rolled text as one own item with the results, and keeps the rolls after undo', async () => {

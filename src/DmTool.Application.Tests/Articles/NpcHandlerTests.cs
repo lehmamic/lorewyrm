@@ -275,6 +275,20 @@ public sealed class NpcHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TheLootOfAnNpcKeepsItsCountWhenNothingIsSent()
+    {
+        Task<ArticleResponse> Carrying(int? count) =>
+            SaveAsync(new NpcDetailsData(Loot: [new LootItemData(CaveToad, Count: count)]));
+
+        Assert.Equal(3, Assert.Single((await Carrying(3)).Npc!.Loot!).Count);
+        Assert.Equal(3, Assert.Single((await Carrying(null)).Npc!.Loot!).Count);
+        Assert.Equal(1, Assert.Single((await Carrying(1)).Npc!.Loot!).Count);
+        await Assert.ThrowsAsync<DomainException>(() => Carrying(0));
+        await Assert.ThrowsAsync<InvalidInputException>(() =>
+            SaveAsync(new NpcDetailsData(Loot: [new LootItemData(Text: "Gold", Count: 2)])));
+    }
+
+    [Fact]
     public async Task OnlyAPersonTakesDetails()
     {
         var plot = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign));

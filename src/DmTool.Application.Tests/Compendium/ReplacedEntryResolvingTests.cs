@@ -145,6 +145,17 @@ public sealed class ReplacedEntryResolvingTests
     }
 
     [Fact]
+    public async Task TheCountOfLootSavedWithAFormerIdIsKept()
+    {
+        var saved = LootItem.OfEntry(CompendiumEntryId.From(Marsh), 4);
+
+        var loot = Assert.Single(await _context.LootReferences.ResolveAsync(
+            _campaign, [saved], [new LootItemData(EntryId: Fen)], [saved], (10, "An NPC"), Token));
+
+        Assert.Equal((Fen, 4), (loot.EntryId!.Value.Value, loot.Count));
+    }
+
+    [Fact]
     public async Task LoadingACharacterFollowsFormerIdsWithoutWriting()
     {
         var character = Finished(Marsh);
@@ -251,7 +262,7 @@ public sealed class ReplacedEntryResolvingTests
             .Handle(new GetCompendiumEntriesQuery(ids, "en", _context.SourceAccess.CampaignWithBooks), Token);
 
     private Task<IReadOnlyList<LootItem>> Loot(string id) =>
-        _context.LootReferences.ResolveAsync(_campaign, [], [new LootItemData(EntryId: id)], (10, "An NPC"), Token);
+        _context.LootReferences.ResolveAsync(_campaign, [], [new LootItemData(EntryId: id)], [], (10, "An NPC"), Token);
 
     private Article KeepingNpc()
     {

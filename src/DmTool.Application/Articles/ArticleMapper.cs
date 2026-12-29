@@ -97,7 +97,7 @@ internal static partial class ArticleMapper
             vitals.TemporaryHitPoints,
             [.. vitals.Conditions.Select(condition => new FighterConditionResponse(condition.EntryId.Value, condition.Level))]);
 
-    public static LootItemResponse ToResponse(this LootItem item) => new(item.EntryId?.Value, item.Text);
+    public static LootItemResponse ToResponse(this LootItem item) => new(item.EntryId?.Value, item.Text, Count: item.Count);
 
     private static Guid MapArticleId(ArticleId id) => id.Value;
 

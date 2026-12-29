@@ -8,6 +8,7 @@ export type LinkIndex = {
   campaignId: string | null;
   worldId: string | null;
   targets: readonly LinkTarget[];
+  isCompendiumMissing: boolean;
   find: (reference: EntryRef) => LinkTarget | null;
   matcherFor: (scope: LinkScopeKind, textLanguage?: string | null) => LinkMatcher;
   listMatcherFor: (scope: LinkScopeKind, textLanguage?: string | null) => LinkMatcher;
@@ -18,11 +19,20 @@ export type LinkIndexSource = {
   worldId: string | null;
   targets: readonly LinkTarget[];
   types: CompendiumTypeOrder;
+  // While its names are loading, and when that failed
+  isCompendiumMissing?: boolean;
   // The language of the reader
   locale: string;
 };
 
-export function createLinkIndex({ campaignId, worldId, targets: source, types, locale }: LinkIndexSource): LinkIndex {
+export function createLinkIndex({
+  campaignId,
+  worldId,
+  targets: source,
+  types,
+  isCompendiumMissing = false,
+  locale,
+}: LinkIndexSource): LinkIndex {
   const targets = byPriority(source, types);
   const byKey = byEntryId(targets, (target) => ({
     id: entryRefKey(target),
@@ -46,6 +56,7 @@ export function createLinkIndex({ campaignId, worldId, targets: source, types, l
     campaignId,
     worldId,
     targets,
+    isCompendiumMissing,
     find: (reference) => byKey.get(entryRefKey(reference)) ?? null,
     matcherFor: (scope, textLanguage) => matchersFor(scope, textLanguage).text,
     listMatcherFor: (scope, textLanguage) => matchersFor(scope, textLanguage).list,

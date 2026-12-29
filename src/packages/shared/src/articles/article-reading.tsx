@@ -73,6 +73,7 @@ export function ArticleReading({
           loot {
             entryId
             text
+            count
           }
         }
       }

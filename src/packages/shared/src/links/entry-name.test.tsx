@@ -180,7 +180,9 @@ describe('EntryName', () => {
   it('shows the same card for an entry in loot', async () => {
     const { user } = await setUp(
       <LootList
-        items={[{ key: 'a', entryId: emberDart.id, name: 'Ember Dart', text: null, rarity: null, carriers: null }]}
+        items={[
+          { key: 'a', entryId: emberDart.id, name: 'Ember Dart', text: null, rarity: null, count: 1, carriers: null },
+        ]}
       />,
       { entry: { ...emberDart, summary: 'A spark.' } },
     );

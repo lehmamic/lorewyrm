@@ -103,6 +103,20 @@ public sealed class NpcTests
     }
 
     [Fact]
+    public void CountsAnEntryAndNeverAText()
+    {
+        var rope = CompendiumEntryId.From("dnd-2024:item:rope");
+
+        Assert.Equal(1, LootItem.OfEntry(rope).Count);
+        Assert.Equal(LootItem.MaxCount, LootItem.OfEntry(rope, LootItem.MaxCount).Count);
+        Assert.Equal(LootItem.OfEntry(rope).Key, LootItem.OfEntry(rope, 3).Key);
+        Assert.NotEqual(LootItem.OfEntry(rope), LootItem.OfEntry(rope, 3));
+        Assert.Equal(1, LootItem.OfText("3 ropes").Count);
+        Assert.Throws<DomainException>(() => LootItem.OfEntry(rope, 0));
+        Assert.Throws<DomainException>(() => LootItem.OfEntry(rope, LootItem.MaxCount + 1));
+    }
+
+    [Fact]
     public void KeepsMotivationRelationshipsAndRumoursAsSecrets()
     {
         var npc = Npc();

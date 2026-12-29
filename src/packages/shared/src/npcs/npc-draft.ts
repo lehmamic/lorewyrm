@@ -74,7 +74,7 @@ export function npcInputOf(draft: NpcDraft, texts: NpcTextValues) {
   return {
     ...npcTextsInputOf(texts),
     statblock: statblockInputOf(draft.statblock),
-    loot: draft.loot.map(({ entryId, text }) => ({ entryId, text })),
+    loot: draft.loot.map(({ entryId, text, count }) => ({ entryId, text, count })),
   };
 }
 

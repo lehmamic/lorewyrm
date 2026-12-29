@@ -87,21 +87,26 @@ public sealed class EncounterReferences(
 
         LootItem[] knownLoot = [.. current.SelectMany(combatant => combatant.Loot).Select(loot => loot.Item)];
         LootItem Renamed(LootItem item) =>
-            item.EntryId is { } entryId ? LootItem.OfEntry(renamed.Resolve(entryId)) : item;
+            item.EntryId is { } entryId ? LootItem.OfEntry(renamed.Resolve(entryId), item.Count) : item;
         var combatants = new List<Combatant>(sent.Count);
 
         foreach (var (data, source) in sent.Zip(sources))
         {
-            var items = await loot.ResolveAsync(
-                campaign, knownLoot, data.Loot ?? [], (Combatant.MaxLoot, "A combatant"), cancellationToken);
             var saved = current.FirstOrDefault(combatant => combatant.Id == data.Id)?.Loot ?? [];
+            var items = await loot.ResolveAsync(
+                campaign,
+                knownLoot,
+                data.Loot ?? [],
+                [.. saved.Select(own => own.Item)],
+                (Combatant.MaxLoot, "A combatant"),
+                cancellationToken);
             combatants.Add(new Combatant(
                 data.Id ?? CombatantId.New(),
                 data.Name,
                 source,
                 data.Side,
                 data.Quantity,
-                WithCarriers(items, data.Loot ?? [], saved.ToLookup(loot => Renamed(loot.Item), loot => loot.Carriers))));
+                WithCarriers(items, data.Loot ?? [], saved.ToLookup(loot => Renamed(loot.Item).Key, loot => loot.Carriers))));
         }
 
         return combatants;
@@ -113,20 +118,22 @@ public sealed class EncounterReferences(
 
     // Nothing sent keeps what is saved for the same item, because an older Studio or an agent does not know the field.
     private static IReadOnlyList<CombatantLoot> WithCarriers(
-        IReadOnlyList<LootItem> items, IReadOnlyList<LootItemData> sent, ILookup<LootItem, int?> saved)
+        IReadOnlyList<LootItem> items,
+        IReadOnlyList<LootItemData> sent,
+        ILookup<(CompendiumEntryId?, string?), int?> saved)
     {
-        var seen = new Dictionary<LootItem, int>();
+        var seen = new Dictionary<(CompendiumEntryId?, string?), int>();
 
         return
         [
             .. items.Select((item, index) =>
             {
-                var occurrence = seen.GetValueOrDefault(item);
-                seen[item] = occurrence + 1;
+                var occurrence = seen.GetValueOrDefault(item.Key);
+                seen[item.Key] = occurrence + 1;
 
                 return new CombatantLoot(item, sent[index].Carriers switch
                 {
-                    null => saved[item].ElementAtOrDefault(occurrence),
+                    null => saved[item.Key].ElementAtOrDefault(occurrence),
                     0 => null,
                     var carriers => carriers,
                 });

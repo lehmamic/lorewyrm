@@ -37,6 +37,7 @@ const query = graphql`
         loot {
           entryId
           text
+          count
           carriers
         }
       }
@@ -69,6 +70,7 @@ export function EncounterCombatants({ encounter: encounterRef, campaign, npcs }:
           loot {
             entryId
             text
+            count
             carriers
           }
         }
@@ -140,7 +142,7 @@ export function EncounterCombatantsFields({
   const update = (index: number, patch: Partial<CombatantRow>) => {
     remember(
       (patch.loot ?? []).flatMap(({ entryId, name, rarity }) =>
-        entryId && name ? [{ id: entryId, name, rarity }] : [],
+        entryId && name && rarity !== undefined ? [{ id: entryId, name, rarity }] : [],
       ),
     );
     change((current) => current.map((row, position) => (position === index ? { ...row, ...patch } : row)));

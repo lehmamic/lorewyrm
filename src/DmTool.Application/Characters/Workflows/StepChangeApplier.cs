@@ -1,3 +1,4 @@
+using System.Text.Json;
 using DmTool.Application.Exceptions;
 
 namespace DmTool.Application.Characters.Workflows;
@@ -180,36 +181,66 @@ internal sealed class StepChangeApplier(CharacterWorkflowContext context, Plugin
 
         var shop = new CharacterShop(declared);
         var items = await context.OfferedAsync(PluginTexts.Field(declared, "entries"));
+        var spentBefore = await context.SpentAsync(shop);
         foreach (var purchase in purchases)
         {
-            if (purchase.Quantity < 0)
-            {
-                throw new InvalidInputException("A quantity is 0 or more, 0 takes the item out.");
-            }
-
-            var name = await context.NameOfAsync(purchase.EntryId);
-            if (purchase.Quantity > 0)
-            {
-                await context.EnsureNotClosedAsync(purchase.EntryId);
-                var item = items.FirstOrDefault(entry => PluginTexts.String(entry, "id") == purchase.EntryId);
-                if (item.ValueKind == System.Text.Json.JsonValueKind.Undefined
-                    || !shop.OffersOf(item).ContainsKey(purchase.Bundle ?? 0))
-                {
-                    throw new InvalidInputException(
-                        $"The shop does not sell '{purchase.EntryId}'"
-                        + (purchase.Bundle is { } size ? $" in bundles of {size}." : " without a bundle."));
-                }
-            }
-
-            await context.Editor.SetPurchaseAsync(purchase.EntryId, purchase.Bundle, purchase.Quantity);
-            _changed.Add(purchase.Quantity > 0 ? $"Bought {purchase.Quantity} x {name}" : $"Returned {name}");
+            await PurchaseAsync(shop, items, purchase);
         }
 
-        var (problems, _) = await context.Check.ShopProblemsAsync(
-            step, context.Ruled(), context.State(), context.Cancellation);
-        if (problems.Count > 0)
+        // A draft that costs too much already can be paid back one item after the other
+        var spent = await context.SpentAsync(shop);
+        if (spent > shop.Budget && spent > spentBefore)
         {
-            throw new InvalidInputException(problems[0]);
+            throw new InvalidInputException(CharacterStepCheck.Overspent);
         }
     }
+
+    private async Task PurchaseAsync(CharacterShop shop, IReadOnlyList<JsonElement> items, StepPurchaseChange purchase)
+    {
+        if (purchase.Quantity < 0)
+        {
+            throw new InvalidInputException("A quantity is 0 or more, 0 takes the item out.");
+        }
+
+        var bundle = purchase.Bundle is 0 ? null : purchase.Bundle;
+        var name = await context.NameOfAsync(purchase.EntryId);
+        if (purchase.Quantity == 0)
+        {
+            var held = Bought(purchase.EntryId).Select(BundleOf).ToList();
+            if (!held.Contains(bundle))
+            {
+                throw new InvalidInputException(
+                    $"'{name}' was not bought {Sold(bundle)}. "
+                    + (held.Count == 0 ? "Nothing of it is bought." : $"It is held {string.Join(" and ", held.Select(Sold))}."));
+            }
+
+            await context.Editor.SetPurchaseAsync(purchase.EntryId, bundle, 0);
+            _changed.Add($"Returned {name}");
+            return;
+        }
+
+        await context.EnsureNotClosedAsync(purchase.EntryId);
+        var item = items.FirstOrDefault(entry => PluginTexts.String(entry, "id") == purchase.EntryId);
+        if (item.ValueKind == JsonValueKind.Undefined || !shop.OffersOf(item).ContainsKey(bundle ?? 0))
+        {
+            throw new InvalidInputException($"The shop does not sell '{purchase.EntryId}' {Sold(bundle)}.");
+        }
+
+        await context.Editor.SetPurchaseAsync(purchase.EntryId, bundle, purchase.Quantity);
+        if (shop.WorthOf(Bought(purchase.EntryId).Single(one => BundleOf(one) == bundle), item) is null)
+        {
+            throw new InvalidInputException(
+                $"The shop does not sell {purchase.Quantity} of '{purchase.EntryId}'"
+                + (bundle is { } size ? $", only multiples of {size}." : "."));
+        }
+
+        _changed.Add($"Bought {purchase.Quantity} x {name}");
+    }
+
+    private IEnumerable<JsonElement> Bought(string entryId) =>
+        CharacterShop.PurchasesOf(context.State()).Where(one => PluginTexts.String(one, "id") == entryId);
+
+    private static long? BundleOf(JsonElement purchase) => PluginTexts.Field(purchase, "bundle")?.GetInt64();
+
+    private static string Sold(long? bundle) => bundle is { } size ? $"in bundles of {size}" : "without a bundle";
 }

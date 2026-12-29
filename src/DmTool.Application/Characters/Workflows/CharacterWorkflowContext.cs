@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.RuleEngine;
@@ -123,6 +124,17 @@ internal sealed class CharacterWorkflowContext
     public JsonElement? ValueDefinition(string key) => PluginTexts.Field(PluginTexts.Field(_pack, "values"), key);
 
     public string ValueLabel(string key) => PluginTexts.In(PluginTexts.Field(ValueDefinition(key), "label"), Locale) ?? key;
+
+    public async Task<BigInteger> SpentAsync(CharacterShop shop)
+    {
+        var spent = BigInteger.Zero;
+        foreach (var purchase in CharacterShop.PurchasesOf(State()))
+        {
+            spent += shop.WorthOf(purchase, await FindAsync(PluginTexts.String(purchase, "id")!)) ?? BigInteger.Zero;
+        }
+
+        return spent;
+    }
 
     public bool IsAddition(string id) => Character.Additions.Any(addition => addition.EntryId.Value == id);
 

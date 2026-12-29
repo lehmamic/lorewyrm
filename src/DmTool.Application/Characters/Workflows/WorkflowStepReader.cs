@@ -1,4 +1,3 @@
-using System.Numerics;
 using System.Text.Json;
 using DmTool.Application.Exceptions;
 
@@ -207,11 +206,9 @@ internal static class WorkflowStepReader
     {
         var shop = new CharacterShop(declared);
         var purchases = new List<WorkflowPurchaseResponse>();
-        var spent = BigInteger.Zero;
         foreach (var purchase in CharacterShop.PurchasesOf(state))
         {
             var id = PluginTexts.String(purchase, "id")!;
-            spent += shop.WorthOf(purchase, await context.FindAsync(id)) ?? BigInteger.Zero;
             purchases.Add(new WorkflowPurchaseResponse(
                 id,
                 await context.NameOfAsync(id),
@@ -239,7 +236,7 @@ internal static class WorkflowStepReader
 
         return new WorkflowShopResponse(
             (long)shop.Budget,
-            (long)spent,
+            (long)await context.SpentAsync(shop),
             [.. shop.Currencies.OrderByDescending(currency => currency.Value)
                 .Select(currency => new WorkflowCurrencyResponse(currency.Key, currency.Value))],
             purchases,

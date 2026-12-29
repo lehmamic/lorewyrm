@@ -13,6 +13,8 @@ namespace DmTool.Application.Characters;
 
 internal sealed class CharacterStepCheck
 {
+    public const string Overspent = "The purchases cost more than the money of the character, remove some of them.";
+
     private readonly CharacterRuleSession _session;
     private readonly PluginWorkflow _workflow;
     private readonly IReadOnlyDictionary<string, bool> _ruleOptions;
@@ -81,7 +83,7 @@ internal sealed class CharacterStepCheck
         return (found, sells);
     }
 
-    public async Task<(IReadOnlyList<string> Problems, bool Sells)> ShopProblemsAsync(
+    private async Task<(IReadOnlyList<string> Problems, bool Sells)> ShopProblemsAsync(
         PluginWorkflowStep step, string ruled, JsonElement state, CancellationToken cancellationToken)
     {
         var purchases = CharacterShop.PurchasesOf(state);
@@ -159,7 +161,7 @@ internal sealed class CharacterStepCheck
 
         if (spent > shop.Budget)
         {
-            problems.Add("The purchases cost more than the money of the character, remove some of them.");
+            problems.Add(Overspent);
         }
 
         return problems;

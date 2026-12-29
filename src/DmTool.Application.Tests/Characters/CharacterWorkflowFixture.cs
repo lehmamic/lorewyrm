@@ -25,6 +25,7 @@ internal sealed class CharacterWorkflowFixture
     public const string Rake = "orchard-game:tool:rake";
     public const string Lantern = "orchard-game:tool:lantern";
     public const string Basket = "orchard-game:gear:basket";
+    public const string Arrow = "orchard-game:goods:arrow";
     public const string Herb = Tree + "#herb";
     public const string Tool = Tree + "#tool";
     public const string Way = Tree + "#path";
@@ -52,6 +53,9 @@ internal sealed class CharacterWorkflowFixture
               ] },
             { "id": "orchard-game:kind:bush", "type": "kind", "name": { "en": "Bush" } },
             { "id": "orchard-game:tool:rake", "type": "tool", "name": { "en": "Rake" } },
+            { "id": "orchard-game:goods:arrow", "type": "goods", "name": { "en": "Arrow" },
+              "data": { "cost": { "amount": 1, "currency": "mk" },
+                "packs": [ { "n": 20, "cost": { "amount": 2, "currency": "mk" } } ] } },
             { "id": "orchard-game:gear:basket", "type": "gear", "name": { "en": "Basket" },
               "description": { "en": "**Weight:** 1\n\nHolds [apples](x)." } }
           ],
@@ -95,6 +99,12 @@ internal sealed class CharacterWorkflowFixture
         Answer(PluginOperation.Options, request => Options.GetValueOrDefault(request.GetProperty("step").GetString()!, "{}"));
         Answer(PluginOperation.DescribeOptions, _ => "{}");
     }
+
+    public const string Shop =
+        """
+        {"shop":{"entries":{"types":["goods"]},"price":"cost","currencies":[{"key":"mk","label":{"en":"MK"},"value":1}],
+          "budget":[{"currency":"mk","amount":5}],"bundles":{"path":"packs","count":"n","price":"cost"}}}
+        """;
 
     public static CancellationToken Token => TestContext.Current.CancellationToken;
 

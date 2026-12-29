@@ -3,6 +3,7 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Articles;
 using DmTool.Application.Articles.Commands.ChangeNpcVitals;
+using DmTool.Application.Articles.Commands.ChangeNpcLoot;
 using DmTool.Application.Articles.Commands.SetNpcStatblock;
 using DmTool.Application.Articles.Commands.SetArticleStatus;
 using DmTool.Application.Articles.Commands.UpdateArticle;
@@ -15,6 +16,7 @@ using DmTool.Application.Exceptions;
 using DmTool.Application.Sessions;
 using DmTool.Domain;
 using DmTool.Domain.Articles;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Statblocks;
@@ -419,6 +421,53 @@ public sealed class NpcHandlerTests : IAsyncLifetime
 
     private static NpcStatblockData Choosing(params (string Choice, string[] Options)[] picks) =>
         new(CaveToad, Choices: [.. picks.Select(pick => new NpcStatblockChoiceData(pick.Choice, pick.Options))]);
+
+    [Fact]
+    public async Task ChangesTheLootOfAnNpcRelativeToWhatIsSaved()
+    {
+        await SaveAsync(FullDetails());
+        _context.Articles.CompetingChange = article => article.ChangeNpc(
+            new NpcDetails(
+                NpcStatblock.OfEntry(CompendiumEntryId.From(CaveToad)),
+                [LootItem.OfEntry(CompendiumEntryId.From(CaveToad)), LootItem.OfText("2d6 gold"), LootItem.OfText("Ring")]),
+            WorldFactory.CreatedAt);
+
+        var changed = await LootAsync(add: [new LootItemData(Text: "Rope")], remove: [new LootItemData(Text: "2d6 gold")]);
+
+        Assert.Equal(
+            [new LootItemResponse(CaveToad, null), new LootItemResponse(null, "Ring"), new LootItemResponse(null, "Rope")],
+            changed.Npc!.Loot);
+        Assert.Equal(CaveToad, changed.Npc.Statblock?.EntryId);
+    }
+
+    [Fact]
+    public async Task NpcLootHasNoCarriersAndNoLockedEntry()
+    {
+        _context.SourceAccess.UnlockedBooks.Clear();
+
+        await Assert.ThrowsAsync<InvalidInputException>(() => LootAsync(add: [new LootItemData(Text: "Gold", Carriers: 1)]));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => LootAsync(add: [new LootItemData(CaveToad)]));
+    }
+
+    [Fact]
+    public async Task APlayerChangesNoNpcLoot()
+    {
+        await ReleaseAsync(true);
+        _context.SignedIn = _player;
+
+        await Assert.ThrowsAnyAsync<Exception>(() => LootAsync(add: [new LootItemData(Text: "Gold")]));
+    }
+
+    private async Task<ArticleResponse> LootAsync(
+        IReadOnlyList<LootItemData>? add = null, IReadOnlyList<LootItemData>? remove = null) =>
+        await new ChangeNpcLootCommandHandler(
+                _context.Articles,
+                _context.Scopes,
+                _context.LootReferences,
+                _context.ArticleResponses,
+                _context.Policy,
+                _context.Clock)
+            .Handle(new ChangeNpcLootCommand(_npc.Id, add ?? [], remove ?? []), Token);
 
     private async Task<ArticleResponse> ChooseAsync(NpcStatblockData? statblock)
     {

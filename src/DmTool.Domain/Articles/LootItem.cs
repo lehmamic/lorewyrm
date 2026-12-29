@@ -24,6 +24,10 @@ public sealed record LootItem
 
     public (CompendiumEntryId? EntryId, string? Text) Key => (EntryId, Text);
 
+    // The same item under the current id of its entry.
+    public LootItem Renamed(Func<CompendiumEntryId, CompendiumEntryId> currentId) =>
+        EntryId is { } entryId ? new(currentId(entryId), null, Count) : this;
+
     public static LootItem OfEntry(CompendiumEntryId id, int count = 1) =>
         count is < 1 or > MaxCount
             ? throw new DomainException($"The count of a loot item is 1 to {MaxCount}.")

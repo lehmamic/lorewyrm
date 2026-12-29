@@ -59,6 +59,13 @@ public sealed record Combatant
 
     public Combatant WithQuantity(int quantity) => new(Id, Name, Source, Side, quantity, Loot);
 
+    public Combatant WithChangedLoot(
+        IReadOnlyList<CombatantLoot> remove,
+        IReadOnlyList<CombatantLoot> add,
+        Func<CompendiumEntryId, CompendiumEntryId> currentId) =>
+        new(Id, Name, Source, Side, Quantity, LootChange.Apply(
+            Loot, remove.Select(loot => (loot.Item, loot.Carriers)), loot => (loot.Item.Renamed(currentId), loot.Carriers), add));
+
     internal Combatant WithEntryReferences(EntryReferenceMap map)
     {
         var path = $"combatants.{Id.Value:N}";

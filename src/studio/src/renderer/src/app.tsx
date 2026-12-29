@@ -12,7 +12,7 @@ import { useStudioSession } from './auth/use-studio-session';
 import { CopyLinkButton } from './commands/copy-link-button';
 import { StudioCommands } from './commands/studio-commands';
 import { StudioImageGenerator } from './images/studio-image-generator';
-import { loadStudioMessages } from './locales/load-studio-messages';
+import { studioCatalogs } from './locales/studio-catalogs';
 import { createStudioPlatform } from './platform/create-studio-platform';
 import { fetchGraphQL } from './relay/fetch-graphql';
 import { agentSettingsExtension } from './settings/agent-settings-extension';
@@ -62,7 +62,7 @@ export function App() {
           shellExtension={shellExtension}
           shellActions={shellActions}
           shellAside={shellAside}
-          loadMessages={loadStudioMessages}
+          appCatalogs={studioCatalogs}
           imageUrl={imageUrl}
           imageGenerator={StudioImageGenerator}
           createPluginHost={createWorkerPluginHost}

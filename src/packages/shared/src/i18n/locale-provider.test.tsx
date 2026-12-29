@@ -89,55 +89,23 @@ describe('LocaleProvider', () => {
     expect(document.documentElement.lang).toBe('de');
   });
 
-  it('merges app messages over the shared catalog', async () => {
-    const loadMessages = vi.fn(async () => ({}));
-
+  it('adds the texts of the app in both languages', async () => {
+    const user = userEvent.setup();
     renderWithPlatform(
-      <LocaleProvider initial={Locale.German} loadMessages={loadMessages}>
+      <LocaleProvider
+        initial={Locale.English}
+        appCatalogs={{ en: { 'app.only': 'English app text' }, de: { 'app.only': 'Deutscher App-Text' } }}
+      >
         <Example />
       </LocaleProvider>,
     );
 
-    expect(await screen.findByText('Einstellungen')).toBeInTheDocument();
-    expect(loadMessages).toHaveBeenCalledWith(Locale.German);
-  });
+    expect(screen.getByText('English app text')).toBeInTheDocument();
+    expect(screen.getByText('Settings')).toBeInTheDocument();
 
-  it('falls back to the English app catalog when the German one fails to load', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const loadMessages = vi.fn(async (locale: Locale) => {
-      if (locale === Locale.German) {
-        throw new Error('chunk failed');
-      }
+    await user.click(screen.getByRole('button', { name: 'de' }));
 
-      return { 'app.only': 'English app text' };
-    });
-
-    renderWithPlatform(
-      <LocaleProvider initial={Locale.German} loadMessages={loadMessages}>
-        <Example />
-      </LocaleProvider>,
-    );
-
-    expect(await screen.findByText('English app text')).toBeInTheDocument();
+    expect(screen.getByText('Deutscher App-Text')).toBeInTheDocument();
     expect(screen.getByText('Einstellungen')).toBeInTheDocument();
-    expect(document.documentElement.lang).toBe('de');
-    expect(console.error).toHaveBeenCalled();
-  });
-
-  it('shows the source texts when no app catalog can be loaded', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const loadMessages = vi.fn(async () => {
-      throw new Error('chunk failed');
-    });
-
-    renderWithPlatform(
-      <LocaleProvider initial={Locale.German} loadMessages={loadMessages}>
-        <Example />
-      </LocaleProvider>,
-    );
-
-    expect(await screen.findByText('App source text')).toBeInTheDocument();
-    expect(screen.getByText('Einstellungen')).toBeInTheDocument();
-    expect(loadMessages).toHaveBeenCalledWith(Locale.English);
   });
 });

@@ -8,17 +8,16 @@ import { DateStyle } from '@lorewyrm/design-system';
 
 import { Providers } from '../test/render-app';
 import { createDateFormat, useDateFormat } from './format-date';
-import { loadSharedMessages } from './load-messages';
 import { Locale } from './locale';
+import { sharedCatalogs } from './message-catalogs';
 
-async function formatFor(locale: Locale) {
-  const messages = await loadSharedMessages(locale);
-  return createDateFormat(setupI18n({ locale, messages: { [locale]: messages } }));
+function formatFor(locale: Locale) {
+  return createDateFormat(setupI18n({ locale, messages: { [locale]: sharedCatalogs[locale] } }));
 }
 
 describe('format-date', () => {
   it('formats in English', async () => {
-    const format = await formatFor(Locale.English);
+    const format = formatFor(Locale.English);
 
     expect(format.formatDate(LocalDate.of(2027, 1, 15))).toBe('Fri, Jan 15, 2027');
     expect(format.formatDate(LocalDate.of(2027, 1, 15), DateStyle.Long)).toBe('Friday, January 15, 2027');
@@ -34,7 +33,7 @@ describe('format-date', () => {
   });
 
   it('formats in German', async () => {
-    const format = await formatFor(Locale.German);
+    const format = formatFor(Locale.German);
 
     expect(format.formatDate(LocalDate.of(2027, 1, 15))).toBe('Fr., 15. Jan. 2027');
     expect(format.formatDate(LocalDate.of(2027, 1, 15), DateStyle.Long)).toBe('Freitag, 15. Januar 2027');

@@ -232,8 +232,8 @@ see button "Remove Shield"
 click switch "Equip Leather Armor"
 click switch ="Equip Shield"
 text region "Overview" /Armor Class\s*14/
-text region "Overview" "No training with Leather Armor: Disadvantage on D20 Tests with Strength or Dexterity, and no spells can be cast."
-text region "Overview" "No training with Shield: no Armor Class bonus."
+text region ="Armor" "No training with Leather Armor: Disadvantage on D20 Tests with Strength or Dexterity, and no spells can be cast."
+text region ="Armor" "No training with Shield: no Armor Class bonus."
 shot armor-on-inventory
 click tab "Actions"
 click in group ="Dexterity" button /^Roll Dexterity saving throw: 2d20kl1\+\d+$/
@@ -241,7 +241,8 @@ see first text /Dexterity saving throw 2d20kl1\+\d+: \d+ · \d+ \(\d+\), \d+, do
 click in group ="Dexterity" button /^Roll Acrobatics: 2d20kl1\+\d+$/
 see first text /Acrobatics 2d20kl1\+\d+: \d+ · \d+ \(\d+\), \d+, does not count/
 shot armor-on-skill-roll
-text row /^Spear/ /2d20kl1\+3.*1d6\+1 piercing/
+see in row /^Spear/ button "Roll Spear, Attack: 2d20kl1+3"
+see in row /^Spear/ button "Roll Spear, Damage: 1d6+1 piercing"
 text row /^Guiding Bolt/ /—/
 see first button "Disadvantage: No training with Leather Armor"
 see in table ="Action" button "Not possible: No training with Leather Armor"
@@ -252,7 +253,7 @@ press "Escape"
 gone dialog "Disadvantage"
 shot armor-on-actions
 click tab "Spells"
-text region "Spellcasting" "no spells can be cast"
+see in region "Spellcasting" button "Not possible: No training with Leather Armor"
 shot armor-on-spells
 click tab "Features"
 text region ="Features & Traits" "Martial Arts (only without armor and shield)"
@@ -263,6 +264,7 @@ reload
 see h1 "Sora Reed"
 text region "Overview" /Armor Class\s*14/
 size 900 900
+click tab "Attributes"
 max-height in region "Abilities and Skills" listitem 28
 size 390 844
 scroll region "Overview"
@@ -315,8 +317,9 @@ click switch ="Equip Shield"
 text region "Overview" /Armor Class\s*16/
 gone text "Armor Training"
 click tab "Actions"
-text row /^Spear/ /1d20\+5.*1d6\+3 piercing/
-text row /^Guiding Bolt/ /1d20\+2/
+see in row /^Spear/ button "Roll Spear, Attack: 1d20+5"
+see in row /^Spear/ button "Roll Spear, Damage: 1d6+3 piercing"
+see in row /^Guiding Bolt/ button /^Roll Guiding Bolt, Attack: 1d20\+2$/
 gone button "Disadvantage: No training with Leather Armor"
 click in group ="Dexterity" button /^Roll Acrobatics: 1d20\+\d+$/
 see first text /Acrobatics 1d20\+\d+: \d+ · \d+/

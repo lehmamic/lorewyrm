@@ -16,6 +16,7 @@ Starts an isolated app from this checkout (server, MongoDB, mail and web app wit
 | `fake-agents/codex` | Makes pictures. `[used-up]` or `[no-picture]` in the prompt makes it fail, the step `prompt` shows what it got |
 | `steps.ts` | The steps. A new one is one entry with its help, and a test in `browser.test.ts` |
 | `api-steps.ts`, `api.ts` | The steps that call the server, and the clients for GraphQL, MCP, HTTP and the `lorewyrm` command |
+| `mail.ts` | Finds and reads the mails in Mailpit |
 | `recorder.ts` | Console and network of a page |
 | `report.ts` | The result of a drive and its steps |
 | `journeys.ts` | Reads the steps blocks of the feature map in `.claude/skills/verify/features/` |

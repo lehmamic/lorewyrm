@@ -76,7 +76,7 @@ public sealed class ReferencingObjectDescriber(
             {
                 Character character => (
                     character.Name, default(ArticleCategory?), default(SessionId?), character.IsDeleted,
-                    characterAccess.CanAccess(character, campaign, policy)),
+                    characterAccess.CanRead(character, campaign, policy)),
                 Statblock statblock => (statblock.Name, null, null, statblock.IsDeleted, editsCampaign),
                 Article article => (
                     article.Name, article.Category, null, article.IsDeleted,

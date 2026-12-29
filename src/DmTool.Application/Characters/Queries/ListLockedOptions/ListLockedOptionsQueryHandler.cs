@@ -17,7 +17,7 @@ public sealed class ListLockedOptionsQueryHandler(
     public async ValueTask<IReadOnlyList<LockedOptionResponse>> Handle(
         ListLockedOptionsQuery query, CancellationToken cancellationToken)
     {
-        var (character, campaign) = await loader.LoadAsync(query.CharacterId, policy, cancellationToken);
+        var (character, campaign) = await loader.LoadForReadAsync(query.CharacterId, policy, cancellationToken);
         if (character.State is null)
         {
             return [];

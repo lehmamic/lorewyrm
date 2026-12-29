@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest';
 
 import type { SheetField } from '@lorewyrm/plugin-api';
 
+import { CanRollProvider } from '../../rolls/can-roll-context';
 import { Providers } from '../../test/render-app';
 import { type SheetPlay, SheetPlayProvider } from '../sheet-play';
 import { StatWidget } from './stat-widget';
@@ -51,7 +52,11 @@ it.each<[string, SheetField['edit'], SheetPlay]>([
   expect(await renderCard(edit, play)).toContain('Change Ward');
 });
 
-function renderRollCard(widget: SheetField['widget'], score: number, { isDense = false, modifier = 2 } = {}) {
+function renderRollCard(
+  widget: SheetField['widget'],
+  score: number,
+  { isDense = false, modifier = 2, canRoll = true } = {},
+) {
   const character = { systemId: 'x', values: { ward: score }, choices: {}, entries: [] };
   const field: SheetField = { id: 'ward', widget, bind: 'values.ward', roll: 'ward' };
   const circumstance = { tone: 'favorable' as const, label: 'Advantage', short: 'A', reason: 'Alert' };
@@ -67,7 +72,9 @@ function renderRollCard(widget: SheetField['widget'], score: number, { isDense =
   } as unknown as WidgetProps;
   render(
     <Providers>
-      <StatWidget {...props} />
+      <CanRollProvider value={canRoll}>
+        <StatWidget {...props} />
+      </CanRollProvider>
     </Providers>,
   );
 }
@@ -92,6 +99,18 @@ it.each([
   expect(await screen.findByText('2')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Roll Ward: 1d20+2' })).toBeVisible();
   expect(screen.queryAllByText(/\+\d/, { ignore: 'button' })).toHaveLength(shownModifiers);
+});
+
+it.each<[string, SheetField['widget'], number, string]>([
+  ['in place of the value', 'number', 2, '+2'],
+  ['in place of the modifier', 'stat', 14, '14'],
+  ['beside another value', 'number', 7, '7'],
+])('shows the bonus once as text %s when nobody rolls here', async (_, widget, score, shown) => {
+  renderRollCard(widget, score, { canRoll: false });
+
+  expect(await screen.findByText(shown)).toBeVisible();
+  expect(screen.queryByRole('button', { name: /^Roll/ })).not.toBeInTheDocument();
+  expect(screen.queryAllByText(/\+2$/)).toHaveLength(1);
 });
 
 it('never rolls a resource', async () => {

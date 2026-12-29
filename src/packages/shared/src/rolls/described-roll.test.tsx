@@ -6,6 +6,7 @@ import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 import type { RollDescription } from '@lorewyrm/plugin-api';
 
 import { Providers } from '../test/render-app';
+import { CanRollProvider } from './can-roll-context';
 import { DescribedRoll } from './described-roll';
 
 const roll: RollDescription = { id: 'wit', type: 'check', modifier: -2, dice: '1d20-2', text: '1d20-2' };
@@ -44,6 +45,19 @@ describe('DescribedRoll', () => {
     ['a roll without dice', { dice: undefined }],
   ])('shows the fallback for %s', async (_, part) => {
     renderRoll({ ...roll, ...part });
+
+    expect(await screen.findByText('plain')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^Roll/ })).not.toBeInTheDocument();
+  });
+
+  it('shows the fallback where nobody rolls', async () => {
+    render(
+      <Providers>
+        <CanRollProvider value={false}>
+          <DescribedRoll roll={roll} label="Wit check" shown="−2" fallback={<span>plain</span>} />
+        </CanRollProvider>
+      </Providers>,
+    );
 
     expect(await screen.findByText('plain')).toBeVisible();
     expect(screen.queryByRole('button', { name: /^Roll/ })).not.toBeInTheDocument();

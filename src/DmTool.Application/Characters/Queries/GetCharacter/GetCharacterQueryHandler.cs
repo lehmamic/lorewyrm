@@ -12,7 +12,7 @@ public sealed class GetCharacterQueryHandler(
 {
     public async ValueTask<CharacterResponse> Handle(GetCharacterQuery query, CancellationToken cancellationToken)
     {
-        var (character, _) = await loader.LoadAsync(query.CharacterId, policy, cancellationToken);
+        var (character, _) = await loader.LoadForReadAsync(query.CharacterId, policy, cancellationToken);
 
         return await responses.CreateAsync(character, cancellationToken);
     }

@@ -9,20 +9,34 @@ namespace DmTool.Application.Characters;
 
 public sealed class CharacterAccess(ICampaignRepository campaigns, ICurrentUser currentUser)
 {
-    public async Task<Campaign?> AuthorizeAsync(
+    public async Task<Campaign?> AuthorizeReadAsync(
         Character character, IAuthorizationPolicy policy, CancellationToken cancellationToken)
     {
-        var campaign = character.CampaignId is { } id
-                       && await campaigns.FindByIdAsync(id, cancellationToken) is { IsDeleted: false } live
-            ? live
-            : null;
+        var campaign = await FindLiveCampaignAsync(character, cancellationToken);
 
-        return CanAccess(character, campaign, policy)
+        return CanRead(character, campaign, policy)
             ? campaign
             : throw new ResourceNotFoundException(CharacterLoading.Resource);
     }
 
-    public bool CanAccess(Character character, Campaign? campaign, IAuthorizationPolicy policy) =>
+    public async Task<Campaign?> AuthorizeEditAsync(
+        Character character, IAuthorizationPolicy policy, CancellationToken cancellationToken)
+    {
+        var campaign = await AuthorizeReadAsync(character, policy, cancellationToken);
+
+        return CanEdit(character, campaign, policy)
+            ? campaign
+            : throw new AccessDeniedException("Only the player and the game masters of the campaign change a character.");
+    }
+
+    public bool CanRead(Character character, Campaign? campaign, IAuthorizationPolicy policy) =>
+        CanEdit(character, campaign, policy)
+        || (character.IsShownToTheParty
+            && campaign is { IsDeleted: false }
+            && campaign.Id == character.CampaignId
+            && policy.Can(campaign.Members, CampaignPermission.View));
+
+    public bool CanEdit(Character character, Campaign? campaign, IAuthorizationPolicy policy) =>
         IsOwner(character)
         || (campaign is { IsDeleted: false } && policy.Can(campaign.Members, CampaignPermission.EditContent));
 
@@ -41,4 +55,10 @@ public sealed class CharacterAccess(ICampaignRepository campaigns, ICurrentUser 
 
     public bool IsOwner(Character character) =>
         currentUser.IsAuthenticated && character.OwnerId is { } owner && owner == currentUser.Id;
+
+    private async Task<Campaign?> FindLiveCampaignAsync(Character character, CancellationToken cancellationToken) =>
+        character.CampaignId is { } id
+        && await campaigns.FindByIdAsync(id, cancellationToken) is { IsDeleted: false } live
+            ? live
+            : null;
 }

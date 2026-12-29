@@ -16,7 +16,7 @@ public sealed class ChangeCharacterStatusCommandHandler(
     public async ValueTask<CharacterResponse> Handle(ChangeCharacterStatusCommand command, CancellationToken cancellationToken)
     {
         var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
-        await access.AuthorizeAsync(character, policy, cancellationToken);
+        await access.AuthorizeEditAsync(character, policy, cancellationToken);
 
         character.ChangeStatus(command.Status, clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);

@@ -19,7 +19,7 @@ public sealed class AssignCharacterCommandHandler(
     public async ValueTask<CharacterResponse> Handle(AssignCharacterCommand command, CancellationToken cancellationToken)
     {
         var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
-        await access.AuthorizeAsync(character, policy, cancellationToken);
+        await access.AuthorizeEditAsync(character, policy, cancellationToken);
         if (!access.IsOwner(character))
         {
             throw new AccessDeniedException("Only the player of a character assigns it to a campaign.");

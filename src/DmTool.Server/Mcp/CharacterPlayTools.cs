@@ -20,7 +20,7 @@ public sealed class CharacterPlayTools(IMediator mediator)
     [Description(
         "Shows what is used of a finished character while playing: items (isEquipped is null if it cannot be equipped), "
         + "resources such as hit points, the values a player tracks, conditions, notes, the main calculated values and the "
-        + "attacks. Much shorter than get_character.")]
+        + "attacks. Much shorter than get_character. Notes and noteGroups are null for the character of another player.")]
     public async Task<CharacterPlayResponse> GetCharacterPlay(
         [Description(CharacterIdText)] Guid characterId,
         [Description(LocaleText)] string? locale = "en",

@@ -35,7 +35,7 @@ public sealed class ListCharacterAvatarsQueryHandler(
         return
         [
             .. pictured
-                .Where(character => access.CanAccess(
+                .Where(character => access.CanRead(
                     character,
                     character.CampaignId is { } id ? campaignsById.GetValueOrDefault(id) : null,
                     policy))

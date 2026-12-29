@@ -16,7 +16,7 @@ public sealed class ChangeCharacterAliasesCommandHandler(
     public async ValueTask<CharacterResponse> Handle(ChangeCharacterAliasesCommand command, CancellationToken cancellationToken)
     {
         var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
-        await access.AuthorizeAsync(character, policy, cancellationToken);
+        await access.AuthorizeEditAsync(character, policy, cancellationToken);
 
         character.ChangeAliases(command.Aliases, clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);

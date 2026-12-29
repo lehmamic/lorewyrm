@@ -53,6 +53,12 @@ public sealed class CharacterResponses(
         foreach (var character in characters)
         {
             var response = Create(character, systems, campaignsById, ownersById, articlesById);
+            if (!response.ViewerCanEdit)
+            {
+                responses.Add(ForReader(response));
+                continue;
+            }
+
             responses.Add(response.Draft is { } draft
                 ? response with { Draft = draft with { Kept = await KeptAsync(character, campaignsById, cancellationToken) } }
                 : response);
@@ -60,6 +66,9 @@ public sealed class CharacterResponses(
 
         return responses;
     }
+
+    private static CharacterResponse ForReader(CharacterResponse response) =>
+        response with { Draft = null, Play = CharacterPlay.WithoutNotes(response.Play), NpcReturnRequestedAt = null };
 
     private async Task<string?> KeptAsync(
         Character character, Dictionary<CampaignId, Campaign> campaignsById, CancellationToken cancellationToken)
@@ -112,7 +121,7 @@ public sealed class CharacterResponses(
             character.Origin is { } origin && Reference(origin.CampaignId) is { } source
                 ? new CharacterOriginResponse(origin.CharacterId.Value, source, origin.TransferredAt)
                 : null,
-            viewerCanEdit: access.CanAccess(character, current, policy),
+            viewerCanEdit: access.CanEdit(character, current, policy),
             viewerIsOwner: isOwner,
             viewerCanChangeOwner: character.CanChangeOwner && isGameMaster,
             ruleOptions: CharacterRules.PlaysBy(character, live) ? RuleOptionResponse.From(live.RuleOptions) : [],

@@ -16,7 +16,7 @@ public sealed class RemoveCharacterFromCampaignCommandHandler(
     public async ValueTask<CharacterResponse> Handle(RemoveCharacterFromCampaignCommand command, CancellationToken cancellationToken)
     {
         var character = await characters.LoadLiveAsync(command.CharacterId, cancellationToken);
-        await access.AuthorizeAsync(character, policy, cancellationToken);
+        await access.AuthorizeEditAsync(character, policy, cancellationToken);
 
         character.LeaveCampaign(clock.GetCurrentInstant());
         await characters.UpdateAsync(character, cancellationToken);

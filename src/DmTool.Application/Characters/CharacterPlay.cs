@@ -25,6 +25,19 @@ internal static class CharacterPlay
     public static JsonObject Read(string? play) =>
         play is null ? [] : JsonNode.Parse(play)!.AsObject();
 
+    public static string? WithoutNotes(string? play)
+    {
+        if (play is null)
+        {
+            return null;
+        }
+
+        var shown = Read(play);
+        shown.Remove(Notes);
+        shown.Remove(NoteGroups);
+        return shown.ToJsonString();
+    }
+
     public static JsonObject Patch(string? play, string patch)
     {
         if (patch.Length > Character.PlayMaxLength)

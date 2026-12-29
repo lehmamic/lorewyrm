@@ -26,8 +26,7 @@ public sealed class ListFreeSessionDatesQueryHandler(
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
 
         var taken = (await sessions.ListByCampaignsAsync([campaign.Id], cancellationToken))
-            .Select(session => session.Date?.Date)
-            .OfType<LocalDate>()
+            .SelectMany(session => session.OccupiedDays)
             .ToHashSet();
 
         return campaign.Rhythm.NextDates(query.After, query.Count, taken);

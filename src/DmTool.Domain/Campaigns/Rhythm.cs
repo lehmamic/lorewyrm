@@ -75,9 +75,11 @@ public sealed class Rhythm
             return dates;
         }
 
+        var blocked = taken.Select(PeriodOf).Distinct().ToList();
+
         for (var day = after.Date; dates.Count < count; day = day.PlusDays(1))
         {
-            if (!taken.Contains(day))
+            if (!blocked.Exists(period => period.Contains(day)))
             {
                 dates.AddRange(Slots
                     .Where(slot => FallsOn(slot, day))
@@ -95,6 +97,28 @@ public sealed class Rhythm
         }
 
         return dates;
+    }
+
+    // What one game covers: no other date is suggested in the same period.
+    private DateInterval PeriodOf(LocalDate date) =>
+        (Kind, Slots.SelectMany(slot => slot.Weeks).Distinct().Count()) switch
+        {
+            (RhythmKind.Monthly, 1) => new DateInterval(
+                new LocalDate(date.Year, date.Month, 1),
+                new LocalDate(date.Year, date.Month, date.Calendar.GetDaysInMonth(date.Year, date.Month))),
+            (RhythmKind.Monthly, 2) => new DateInterval(Shift(date, -DaysPerWeek), Shift(date, DaysPerWeek - 1)),
+            _ => new DateInterval(
+                Shift(date, IsoDayOfWeek.Monday - date.DayOfWeek), Shift(date, IsoDayOfWeek.Sunday - date.DayOfWeek)),
+        };
+
+    private static LocalDate Shift(LocalDate date, int days)
+    {
+        if (days > 0)
+        {
+            return date > LocalDate.MaxIsoValue.PlusDays(-days) ? LocalDate.MaxIsoValue : date.PlusDays(days);
+        }
+
+        return date < LocalDate.MinIsoValue.PlusDays(-days) ? LocalDate.MinIsoValue : date.PlusDays(days);
     }
 
     private static MonthWeek? WeekOfMonth(LocalDate day) =>

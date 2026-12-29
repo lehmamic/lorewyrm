@@ -370,7 +370,7 @@ public sealed class SessionHandlerTests
     }
 
     [Fact]
-    public async Task FreeDatesSkipDaysWithASession()
+    public async Task FreeDatesSkipTheWeekOfASession()
     {
         _campaign.ChangeRhythm(
             Rhythm.Create(RhythmKind.Weekly, [new RhythmSlot(IsoDayOfWeek.Friday, new LocalTime(19, 0), [])]),
@@ -384,6 +384,62 @@ public sealed class SessionHandlerTests
         Assert.Equal([NextFriday, NextFriday.PlusDays(7)], dates);
         await Assert.ThrowsAsync<InvalidInputException>(async () =>
             await handler.Handle(new ListFreeSessionDatesQuery(_campaign.Id, Friday, 21), Token));
+    }
+
+    [Fact]
+    public async Task FreeDatesOfAMonthlyGameSkipMonthsWithAPlayedOrScheduledSession()
+    {
+        var two = new LocalTime(14, 0);
+        _campaign.ChangeRhythm(
+            Rhythm.Create(RhythmKind.Monthly, [new RhythmSlot(IsoDayOfWeek.Sunday, two, [MonthWeek.First])]),
+            WorldFactory.CreatedAt);
+        LocalDate[] days =
+        [
+            new(2026, 12, 20), new(2027, 1, 10), new(2027, 2, 6), new(2027, 3, 7),
+            new(2027, 4, 11), new(2027, 5, 14), new(2027, 6, 6),
+        ];
+
+        foreach (var day in days)
+        {
+            var session = Session.Create(_campaign.Id, "Booked", day + two, WorldFactory.CreatedAt);
+
+            if (day.Year == 2026)
+            {
+                session.MarkPlayed(WorldFactory.CreatedAt);
+            }
+
+            _sessions.Seed(session);
+        }
+
+        var dates = await FreeDatesAsync(new LocalDateTime(2026, 12, 21, 0, 0), 4);
+
+        Assert.Equal(
+            [
+                new LocalDate(2027, 7, 4) + two, new LocalDate(2027, 8, 1) + two,
+                new LocalDate(2027, 9, 5) + two, new LocalDate(2027, 10, 3) + two,
+            ],
+            dates);
+    }
+
+    [Fact]
+    public async Task FreeDatesSkipEveryProposalOfAnOpenPoll()
+    {
+        _campaign.ChangeRhythm(
+            Rhythm.Create(RhythmKind.Weekly, [new RhythmSlot(IsoDayOfWeek.Friday, new LocalTime(19, 0), [])]),
+            WorldFactory.CreatedAt);
+        var poll = Seed();
+        poll.OpenPoll([Friday.PlusDays(1), NextFriday, Friday.PlusDays(14)], WorldFactory.CreatedAt);
+        poll.RemoveProposal(poll.Proposals[2].Id, WorldFactory.CreatedAt);
+        _sessions.Seed(poll);
+        var cancelled = Seed();
+        cancelled.OpenPoll([Friday.PlusDays(21)], WorldFactory.CreatedAt);
+        cancelled.CancelPoll(WorldFactory.CreatedAt);
+        _sessions.Seed(cancelled);
+        Seed();
+
+        var dates = await FreeDatesAsync(Friday.PlusDays(-2), 2);
+
+        Assert.Equal([Friday.PlusDays(14), Friday.PlusDays(21)], dates);
     }
 
     [Fact]
@@ -417,6 +473,10 @@ public sealed class SessionHandlerTests
             Assert.Equal((kind, date), (notification.Kind, notification.Date)));
         Assert.Equivalent(recipients, _notifications.All.Select(notification => notification.RecipientId), strict: true);
     }
+
+    private ValueTask<IReadOnlyList<LocalDateTime>> FreeDatesAsync(LocalDateTime after, int count) =>
+        new ListFreeSessionDatesQueryHandler(_context.Campaigns, _sessions, _context.Policy)
+            .Handle(new ListFreeSessionDatesQuery(_campaign.Id, after, count), Token);
 
     private Session Seed() =>
         _sessions.Seed(Session.Create(_campaign.Id, "Session 1", null, WorldFactory.CreatedAt));

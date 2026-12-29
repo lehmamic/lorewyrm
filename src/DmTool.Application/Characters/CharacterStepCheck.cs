@@ -69,20 +69,8 @@ internal sealed class CharacterStepCheck
         PluginWorkflowStep step, string ruled, JsonElement state, CancellationToken cancellationToken)
     {
         var found = new List<StepIssue>();
-        var purchases = CharacterShop.PurchasesOf(state);
-        var sells = false;
-        if (purchases.Count + _purchasesBefore.Count > 0
-            && step.Kind == PluginWorkflowStep.EquipmentKind
-            && await ShopOfAsync(step, ruled, cancellationToken) is { } shop)
-        {
-            sells = true;
-            // A price that rose later must not block another change of a finished character
-            if (!IsSame(purchases, _purchasesBefore) || await IsPoorerAsync(shop, step, cancellationToken))
-            {
-                found.AddRange((await ProblemsOfAsync(shop, purchases, cancellationToken))
-                    .Select(problem => new StepIssue(problem, null)));
-            }
-        }
+        var (problems, sells) = await ShopProblemsAsync(step, ruled, state, cancellationToken);
+        found.AddRange(problems.Select(problem => new StepIssue(problem, null)));
 
         var issues = await InvokeAsync(
             PluginOperation.ValidateStep, step, ruled, RulePluginSchemas.StepIssues, cancellationToken);
@@ -91,6 +79,22 @@ internal sealed class CharacterStepCheck
             issue.TryGetProperty("choice", out var choice) ? choice.GetString() : null)));
 
         return (found, sells);
+    }
+
+    public async Task<(IReadOnlyList<string> Problems, bool Sells)> ShopProblemsAsync(
+        PluginWorkflowStep step, string ruled, JsonElement state, CancellationToken cancellationToken)
+    {
+        var purchases = CharacterShop.PurchasesOf(state);
+        if (purchases.Count + _purchasesBefore.Count == 0
+            || step.Kind != PluginWorkflowStep.EquipmentKind
+            || await ShopOfAsync(step, ruled, cancellationToken) is not { } shop)
+        {
+            return ([], false);
+        }
+
+        // A price that rose later must not block another change of a finished character
+        var isJudged = !IsSame(purchases, _purchasesBefore) || await IsPoorerAsync(shop, step, cancellationToken);
+        return (isJudged ? [.. await ProblemsOfAsync(shop, purchases, cancellationToken)] : [], true);
     }
 
     public Task<JsonElement> OptionsAsync(PluginWorkflowStep step, string ruled, CancellationToken cancellationToken) =>

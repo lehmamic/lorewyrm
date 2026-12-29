@@ -1,0 +1,116 @@
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Authorization;
+using DmTool.Application.Characters.Workflows;
+using DmTool.Application.Compendium;
+using DmTool.Application.Exceptions;
+using DmTool.Application.RulePlugins;
+using DmTool.Domain.Characters;
+using Mediator;
+using NodaTime;
+
+namespace DmTool.Application.Characters.Commands.ChangeCharacterStep;
+
+public sealed class ChangeCharacterStepCommandHandler(
+    ICharacterRepository characters,
+    CharacterLoader loader,
+    CharacterRules rules,
+    CharacterOptions options,
+    CharacterRuleEngine engine,
+    ICompendiumRepository compendium,
+    EntryReplacementCatalog replacements,
+    IAuthorizationPolicy policy,
+    IClock clock)
+    : ICommandHandler<ChangeCharacterStepCommand, CharacterStepChangeResponse>
+{
+    public const int MaxRetries = 3;
+
+    public async ValueTask<CharacterStepChangeResponse> Handle(
+        ChangeCharacterStepCommand command, CancellationToken cancellationToken)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return await ChangeAsync(command, cancellationToken);
+            }
+            catch (ConcurrentChangeException) when (attempt < MaxRetries)
+            {
+            }
+        }
+    }
+
+    private async Task<CharacterStepChangeResponse> ChangeAsync(
+        ChangeCharacterStepCommand command, CancellationToken cancellationToken)
+    {
+        var (character, campaign) = await loader.LoadAsync(command.CharacterId, policy, cancellationToken);
+        character.RequireDraft();
+        var context = await CharacterWorkflowContext.OpenAsync(
+            character, campaign, rules, options, engine, compendium, command.Locale, cancellationToken);
+        context.Workflow.EnsureHasStep(command.StepId);
+
+        var changes = command.Changes;
+        var changed = new List<string>();
+        var name = character.Name;
+        if (changes.Name is { } wanted)
+        {
+            name = NameOf(wanted, context.Workflow);
+            changed.Add($"Name: {name}");
+        }
+
+        var fallen = await FallenChoices.OfAsync(context);
+        var step = context.Workflow.Steps.FirstOrDefault(candidate => candidate.Id == command.StepId);
+        IReadOnlyList<string> problems;
+        if (step is null)
+        {
+            if (changes with { Name = null } != new CharacterStepChanges())
+            {
+                throw new InvalidInputException($"The step '{command.StepId}' only takes the name.");
+            }
+
+            problems = WorkflowStepReader.ProblemsOfName(name);
+        }
+        else
+        {
+            if (!step.AppliesTo(context.State()))
+            {
+                throw new InvalidInputException($"The step '{step.Id}' does not apply to this character.");
+            }
+
+            changed.AddRange(await new StepChangeApplier(context, step).ApplyAsync(changes));
+            var (issues, _) = await context.Check.IssuesAsync(step, context.Ruled(), context.State(), cancellationToken);
+            problems = [.. issues.Select(issue => issue.Message).Distinct(StringComparer.Ordinal)];
+        }
+
+        var responses = await fallen.ResponsesAsync(context);
+        await new CharacterDraftSaver(characters, options, replacements, clock).SaveAsync(
+            character,
+            campaign,
+            context.Plugin,
+            command.StepId,
+            context.Editor.Character.ToJsonString(),
+            name,
+            cancellationToken);
+        var steps = await WorkflowStepReader.ListAsync(context, command.StepId);
+
+        return new CharacterStepChangeResponse(
+            character.Id.Value,
+            command.StepId,
+            changed,
+            responses,
+            problems,
+            [.. steps.Where(open => open.Problems > 0).Select(open => open.Id)]);
+    }
+
+    private static string NameOf(string wanted, PluginWorkflow workflow)
+    {
+        var name = wanted.Trim();
+        if (workflow.Kind != PluginWorkflow.Create)
+        {
+            throw new InvalidInputException("The name is only set while a character is created.");
+        }
+
+        return name.Length is > 0 and <= Character.NameMaxLength
+            ? name
+            : throw new InvalidInputException($"A name has 1 to {Character.NameMaxLength} characters.");
+    }
+}

@@ -235,7 +235,8 @@ describe('a character that was an NPC', () => {
   it('becomes one again from the menu of its page', async () => {
     const { user, calls } = setUp({ path: characterPage, character: asCompanion });
 
-    await user.click(await screen.findByRole('button', { name: 'Actions for Vex' }));
+    await screen.findByRole('region', { name: 'Overview' });
+    await user.click(screen.getByRole('button', { name: 'Actions for Vex' }));
     expect(await screen.findByRole('menuitem', { name: 'Open the article' })).toHaveAttribute('href', articlePage);
     expect(screen.queryByRole('menuitem', { name: 'Take out of the campaign' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('menuitem', { name: 'Make an NPC again' }));

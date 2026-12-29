@@ -25,9 +25,10 @@ describe('built plugin worker', () => {
 
   async function call(bundle: PluginBundle, operation: PluginOperation, input: unknown, seed = 0, locale = 'en') {
     const loaded = await worker.send({ type: 'load', bundle });
-    if (!loaded.ok) {
-      return loaded;
-    }
+    return loaded.ok ? run(bundle, operation, input, seed, locale) : loaded;
+  }
+
+  function run(bundle: PluginBundle, operation: PluginOperation, input: unknown, seed = 0, locale = 'en') {
     return worker.send({
       type: 'call',
       pluginId: pluginKey(bundle.manifest),
@@ -79,8 +80,9 @@ describe('built plugin worker', () => {
     const cases = dnd.golden.filter((testCase) => testCase.error === undefined);
 
     expect(cases.length).toBeGreaterThan(0);
-    for (const testCase of cases) {
-      const response = await call(dnd.bundle, testCase.operation, testCase.input, testCase.seed, testCase.locale);
+    expect(await worker.send({ type: 'load', bundle: dnd.bundle })).toMatchObject({ ok: true });
+    for (const { operation, input, seed, locale, ...testCase } of cases) {
+      const response = await run(dnd.bundle, operation, input, seed, locale);
       expect(response, testCase.name).toMatchObject({ ok: true, result: testCase.expected });
     }
   });

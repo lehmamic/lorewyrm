@@ -63,6 +63,7 @@ describe('the preview page', () => {
 
     await user.click(screen.getByRole('tab', { name: 'Inventory' }));
     await user.click(screen.getByRole('button', { name: 'Add an item' }));
+    await user.keyboard('Fen Lantern');
     await user.click(await screen.findByRole('option', { name: /Fen Lantern/ }));
     expect(screen.queryByRole('button', { name: 'Fen Lantern' })).not.toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: 'Remove Fen Lantern' }));

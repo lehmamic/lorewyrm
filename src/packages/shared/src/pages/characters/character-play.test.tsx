@@ -272,7 +272,19 @@ describe('Playing a character', () => {
   });
 
   it('ticks off spell slots, toggles inspiration and adds experience', async () => {
-    const { container, user, patches } = setUp({}, { values: { experience: 2600 } });
+    const groups = [
+      { id: 'level-1', label: { en: 'Level 1' }, resources: ['spellSlots.level1'] },
+    ] as DerivedStats['groups'];
+    const entries = [...stats.entries, { id: 'dnd-2024:spell:bless', roles: ['prepared'], group: 'level-1' }];
+    const caster = { ...stats, groups, entries } as DerivedStats;
+    const { container, user, patches } = setUp(
+      {},
+      { values: { experience: 2600 } },
+      {
+        deriveStats: () => Promise.resolve(caster),
+        describeRolls: () => Promise.resolve(rolls),
+      },
+    );
 
     await user.click(await screen.findByRole('button', { name: 'Heroic Inspiration' }));
     await user.click(screen.getByRole('button', { name: 'Add experience' }));
@@ -409,7 +421,7 @@ describe('Playing a character', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Short rest' }));
     const dialog = await screen.findByRole('dialog', { name: 'Short rest' });
-    expect(returned(dialog)).toEqual([['Level 1', '1']]);
+    expect(returned(dialog)).toEqual([['Level 1 Slots', '1']]);
     await user.click(within(dialog).getByRole('button', { name: 'More' }));
     await expectNoAxeViolations(container);
     await user.click(within(dialog).getByRole('button', { name: 'Roll and rest' }));
@@ -534,7 +546,7 @@ describe('Playing a character', () => {
 
     await user.click(await screen.findByRole('tab', { name: 'Notes' }));
     await user.click(screen.getByRole('button', { name: 'Add notes' }));
-    typeInMarkdownEditor(screen.getByRole('textbox', { name: 'Notes' }), 'Owes the smith');
+    typeInMarkdownEditor(screen.getByRole('textbox', { name: 'General' }), 'Owes the smith');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByText('Owes the smith')).toBeInTheDocument();

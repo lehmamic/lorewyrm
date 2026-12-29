@@ -372,8 +372,11 @@ describe('Printing a character sheet', () => {
     expect(sheet).not.toHaveTextContent('1d8 Radiant');
   });
 
-  it('labels a hint of the plugin only when it applies', async () => {
-    const texts = { ...stats.texts, inactiveFeatures: { en: 'Still Water (only without armor)' } };
+  it.each([
+    ['labels a hint of the plugin when it applies', { inactiveFeatures: { en: 'Still Water (only without armor)' } }],
+    ['prints no label without a hint', {}],
+  ])('%s', async (_, hint) => {
+    const texts = { ...stats.texts, ...hint };
     setUp({
       host: {
         deriveStats: vi.fn(() => Promise.resolve({ ...stats, texts })),
@@ -383,9 +386,9 @@ describe('Printing a character sheet', () => {
 
     const sheet = await findSheet();
 
-    expect(within(sheet).getByText('Inactive Features')).toBeInTheDocument();
-    expect(within(sheet).getByText('Still Water (only without armor)')).toBeInTheDocument();
-    expect(within(sheet).queryByText('Worn Armor')).not.toBeInTheDocument();
+    const shown = 'inactiveFeatures' in hint ? 1 : 0;
+    expect(within(sheet).queryAllByText('Worn Armor & Inactive Features')).toHaveLength(shown);
+    expect(within(sheet).queryAllByText('Still Water (only without armor)')).toHaveLength(shown);
   });
 
   it('leaves what changes at the table blank', async () => {

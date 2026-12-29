@@ -32,6 +32,11 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Newest releases of the rule plugins
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tooling/fetch-plugins.ts --newest
+
       - name: Typecheck
         run: npm run typecheck
 

@@ -140,6 +140,7 @@ describe('CharacterSheet with local sources', () => {
 
     await user.click(screen.getByRole('tab', { name: 'Inventory' }));
     await user.click(screen.getByRole('button', { name: 'Add an item' }));
+    await user.keyboard('Fen Lantern');
     await user.click(await screen.findByRole('option', { name: /Fen Lantern/ }));
     const items = await screen.findByRole('table', { name: 'Equipment' });
     expect(items).toHaveTextContent('Fen Lantern');

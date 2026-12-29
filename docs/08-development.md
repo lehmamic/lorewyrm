@@ -45,6 +45,9 @@ The app ships no rule plugin. `rule-plugins.json` pins a release of each plugin 
 - `npm test`, `npm run smoke` and `verify.ts launch` fetch by themselves. `aspire run` stops and names the command when a pinned release is missing,
   and `dotnet test` fails. No build of the server is needed after a fetch, only a restart.
 - To raise a pin, change `version` and `sha256` in `rule-plugins.json`. The checksum is the one of the zip of the GitHub release.
+- `node tooling/fetch-plugins.ts --newest` compares the pins with the newest releases on GitHub and prints both values for a pin that is behind. CI
+  shows that as a warning at `rule-plugins.json` and never fails for it. Raise the pin then: an old plugin shows an old theme in the pictures of a
+  pull request.
 
 ## Check
 

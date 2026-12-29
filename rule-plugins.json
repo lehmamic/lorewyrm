@@ -3,8 +3,8 @@
     {
       "id": "dnd-2024",
       "repository": "lehmamic/lorewyrm.plugins.dnd2024",
-      "version": "1.0.0",
-      "sha256": "dd334a3e8a126d7aeaa7d54bc1b3e07087d4914b487154e7cd87f8f0c4304841"
+      "version": "1.29.0",
+      "sha256": "dd0c3c47f650a838c8434c5aee5b0fbf29a6afe628213a54e79414c60cf01fb0"
     }
   ]
 }

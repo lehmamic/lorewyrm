@@ -132,9 +132,10 @@ describe('CharacterSheet', () => {
     expect(await screen.findByRole('region', { name: 'Overview' })).toHaveTextContent(/Armor Class\D*16/);
     expect(screen.getByRole('group', { name: 'Strength' })).toHaveTextContent('+3Score 16');
     expect(screen.getByRole('region', { name: 'Overview' })).toHaveTextContent(/Passive Perception\D*11/);
-    expect(screen.getByRole('region', { name: 'Passive Values' })).toHaveTextContent('Insight');
-    expect(screen.getByRole('group', { name: /^Failures: 0 of 3/ })).toBeInTheDocument();
-    expect(screen.getByText('Death Saving Throws')).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Proficiencies' })).toHaveTextContent('Heavy Armor');
+    expect(screen.queryByRole('group', { name: /^Failures/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Show Death Saving Throws' }));
+    expect(screen.getByRole('group', { name: /^Failures: 0 of 3/ })).toBeVisible();
     expect(screen.getByText(/System Reference Document 5\.2\.1/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
@@ -224,17 +225,20 @@ describe('CharacterSheet', () => {
     };
     const { container } = renderSheet(testBundleWithPackEntries('dnd-2024'), cleric);
 
-    const attacks = await screen.findByRole('table', { name: 'Attacks' });
+    const attacks = await screen.findByRole('table', { name: 'Action' });
     expect(
       within(attacks)
         .getAllByRole('columnheader')
         .map((head) => head.textContent),
-    ).toEqual(['Name', 'Attack', 'Damage', 'Notes']);
+    ).toEqual(['Name', 'Range', 'Hit', 'Damage', 'Properties']);
+    expect(within(attacks).getByRole('row', { name: /^Mace/ })).toHaveTextContent(/5 ft\..*\+5.*1d6\+3 bludgeoning/);
     expect(within(attacks).getByRole('row', { name: /^Sacred Flame/ })).toHaveTextContent('DC 11 DEX');
 
     await user.click(screen.getByRole('tab', { name: 'Spells' }));
     const cantrips = screen.getByRole('table', { name: 'Cantrips' });
-    expect(within(cantrips).getByRole('row', { name: /^Sacred Flame/ })).toHaveTextContent(/Action.*60 feet.*V, S/);
+    expect(within(cantrips).getByRole('row', { name: /^Sacred Flame/ })).toHaveTextContent(
+      /Action.*60 feet.*DC 11 DEX.*1d8 radiant.*V, S/,
+    );
     expect(screen.getByRole('table', { name: 'Level 1' })).toHaveTextContent('Bless');
     await expectNoAxeViolations(container);
   });
@@ -257,7 +261,7 @@ describe('CharacterSheet', () => {
       within(cantrips)
         .getAllByRole('columnheader')
         .map((head) => head.textContent),
-    ).toEqual(['Name', 'Casting Time', 'Range', 'Components']);
+    ).toEqual(['Name', 'Time', 'Range', 'Effect', 'Notes']);
     expect(within(cantrips).getByRole('row', { name: /^Guidance/ })).toHaveTextContent('V, S');
     expect(within(cantrips).getByRole('row', { name: /^Light/ })).toHaveTextContent('V, M');
     expect(screen.getByRole('region', { name: 'Proficiencies' })).toHaveTextContent('Simple Weapons');
@@ -315,7 +319,7 @@ describe('CharacterSheet', () => {
 
     expect(await screen.findAllByText('Bewegungsrate (m)')).toHaveLength(2);
     expect(screen.getAllByText('9')).toHaveLength(2);
-    expect(screen.getByRole('table')).toHaveTextContent('Wurfwaffe (6/18 Meter)');
+    expect(screen.getByRole('table')).toHaveTextContent('1,5 Meter oder 6/18 Meter');
     expect(screen.queryByText(/Fuß/)).not.toBeInTheDocument();
   });
 

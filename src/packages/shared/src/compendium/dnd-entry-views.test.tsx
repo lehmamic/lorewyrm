@@ -55,10 +55,18 @@ describe.each([
     const values = (view: (typeof entryViews)[string] | null) =>
       entries.map(({ data }) => {
         const { facts = [], badges = [] } = viewOf(type, view, data) ?? {};
-        return [...facts, ...badges].map((shown) => ({ ...shown, isListOnly: shown.isListOnly === true }));
+        // The parser knows no rules, so only a view names the entry that explains a badge.
+        const unlinked = badges.map(({ entry: _, ...badge }) => badge);
+        return [...facts, ...unlinked].map((shown) => ({ ...shown, isListOnly: shown.isListOnly === true }));
       });
 
     expect(values(entryViews[type]!)).toEqual(values(null));
+  });
+
+  it('explains its badges with entries of the SRD', () => {
+    const explained = (entryViews[type]?.badges ?? []).flatMap(({ entry }) => entry ?? []);
+
+    expect(explained.filter((id) => !srd.some((entry) => entry.id === id))).toEqual([]);
   });
 
   it('uses only formats the app knows', () => {

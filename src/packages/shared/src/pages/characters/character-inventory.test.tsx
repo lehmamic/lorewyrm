@@ -1,5 +1,5 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
@@ -78,6 +78,9 @@ function bundle(hasDetails: boolean, hasBonds = false) {
     sheet: { ...base.pack.sheet!, sections },
     entryViews: {
       ...base.pack.entryViews,
+      armor: {},
+      weapon: {},
+      item: {},
       ...(hasDetails && {
         armor: {
           groups: [{ id: 'light', label: { en: 'Light armor' }, tags: ['light'] }],
@@ -125,6 +128,12 @@ const of = (slug: string, quantity = 1, equipped = false) => ({
   quantity,
   ...(equipped && { equipped }),
 });
+
+async function addItem(user: UserEvent, name: string) {
+  await user.click(screen.getByRole('button', { name: 'Add an item' }));
+  await user.keyboard(name);
+  await user.click(await screen.findByRole('option', { name: new RegExp(name) }));
+}
 
 type Options = {
   search?: string;
@@ -233,12 +242,10 @@ describe('The inventory of the character sheet', () => {
 
     expect(screen.queryByRole('switch', { name: 'Equip Tallow Candle' })).not.toBeInTheDocument();
     expect(screen.getByRole('spinbutton', { name: 'Quantity of Tallow Candle' })).toHaveValue('3');
-    await user.click(screen.getByRole('button', { name: 'Add an item' }));
-    await user.click(await screen.findByRole('option', { name: /Tallow Candle/ }));
+    await addItem(user, 'Tallow Candle');
     await waitFor(() => expect(stored().candles).toMatchObject({ quantity: 4 }));
 
-    await user.click(screen.getByRole('button', { name: 'Add an item' }));
-    await user.click(await screen.findByRole('option', { name: /Eel Hook/ }));
+    await addItem(user, 'Eel Hook');
     await waitFor(() => expect(screen.getByRole('switch', { name: 'Equip Eel Hook, 3 of 3' })).not.toBeChecked());
   });
 
@@ -301,8 +308,7 @@ describe('The inventory of the character sheet', () => {
 
     await user.click(screen.getByRole('button', { name: 'Remove Eel Hook, 1 of 3' }));
     const undo = await screen.findByRole('button', { name: /Undo/ });
-    await user.click(screen.getByRole('button', { name: 'Add an item' }));
-    await user.click(await screen.findByRole('option', { name: /Eel Hook/ }));
+    await addItem(user, 'Eel Hook');
     await waitFor(() => expect(hooks()).toHaveLength(3));
     await user.click(screen.getByRole('button', { name: 'One Tallow Candle more' }));
     await user.click(undo);
@@ -705,8 +711,7 @@ describe('The order of the inventory', () => {
 
     await user.click(switchOf('Reed Coat, 2 of 2'));
     await user.click(screen.getByRole('button', { name: 'One Tallow Candle more' }));
-    await user.click(screen.getByRole('button', { name: 'Add an item' }));
-    await user.click(await screen.findByRole('option', { name: /Eel Hook/ }));
+    await addItem(user, 'Eel Hook');
 
     await waitFor(async () => expect(await namesIn('Equipment')).toEqual([...ordered, 'Eel Hook']));
     expect(storedOrder()!.slice(0, 2)).toEqual(['vest', 'candles']);

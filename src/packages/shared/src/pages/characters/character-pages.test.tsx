@@ -137,6 +137,9 @@ async function openMenu(user: User, name: string) {
   await user.click(await screen.findByRole('button', { name: `Actions for ${name}` }));
 }
 
+// The head of the page stands in the sheet of D&D, so it is built anew once the sheet is calculated.
+const sheetIsShown = () => screen.findByRole('region', { name: 'Overview' });
+
 async function choose(user: User, label: string, option: string | RegExp) {
   await user.click(await screen.findByRole('combobox', { name: label }));
   await user.click(await screen.findByRole('option', { name: option }));
@@ -157,6 +160,12 @@ const members = membershipFixture('Campaign', {
 });
 const secondTable = campaignFixture({ id: 'campaign-2', name: 'Second Table' });
 const active = { name: 'Aria', status: 'ACTIVE', state: JSON.stringify(fighter), draft: null };
+const mouse = { systemId: 'mausritter', values: {}, choices: {}, entries: [{ id: 'mausritter:body:mouse' }] };
+const activeMouse = {
+  ...active,
+  ruleSystem: { __typename: 'RuleSystem', id: 'mausritter', name: 'Mausritter' },
+  state: JSON.stringify(mouse),
+};
 
 describe('CampaignCharactersPage', () => {
   it('shows the characters and continues a draft', async () => {
@@ -408,19 +417,9 @@ describe('CharacterPage', () => {
   });
 
   it('starts a flow of the plugin', async () => {
-    const mouse = { systemId: 'mausritter', values: {}, choices: {}, entries: [{ id: 'mausritter:body:mouse' }] };
-    const { user, router, calls } = setUp(
-      page,
-      [
-        characterFixture({
-          ruleSystem: { __typename: 'RuleSystem', id: 'mausritter', name: 'Mausritter' },
-          status: 'ACTIVE',
-          state: JSON.stringify(mouse),
-          draft: null,
-        }),
-      ],
-      { bundle: mausritter },
-    );
+    const { user, router, calls } = setUp(page, [characterFixture({ ...activeMouse, name: null })], {
+      bundle: mausritter,
+    });
 
     await user.click(await screen.findByRole('button', { name: 'Rest' }));
 
@@ -480,6 +479,7 @@ describe('CharacterPage', () => {
       characterFixture({ ...active, owner: ownerFixture('user-2', 'Ada'), viewerIsOwner: false }),
     ]);
 
+    await sheetIsShown();
     await openMenu(user, 'Aria');
     await user.click(await screen.findByRole('menuitem', { name: 'Take out of the campaign' }));
 
@@ -496,6 +496,7 @@ describe('CharacterPage', () => {
     ]);
     fail.set('removeCharacterFromCampaign', 'No connection.');
 
+    await sheetIsShown();
     await openMenu(user, 'Aria');
     await user.click(await screen.findByRole('menuitem', { name: 'Take out of the campaign' }));
 
@@ -505,18 +506,7 @@ describe('CharacterPage', () => {
   });
 
   it('changes the status, offers no flow for a dead character and undoes it', async () => {
-    const mouse = { systemId: 'mausritter', values: {}, choices: {}, entries: [{ id: 'mausritter:body:mouse' }] };
-    const { user, calls } = setUp(
-      page,
-      [
-        characterFixture({
-          ...active,
-          ruleSystem: { __typename: 'RuleSystem', id: 'mausritter', name: 'Mausritter' },
-          state: JSON.stringify(mouse),
-        }),
-      ],
-      { bundle: mausritter },
-    );
+    const { user, calls } = setUp(page, [characterFixture(activeMouse)], { bundle: mausritter });
     expect(await screen.findByRole('region', { name: 'Hit protection' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Rest' })).toBeInTheDocument();
 
@@ -536,6 +526,7 @@ describe('CharacterPage', () => {
   it('returns to the list after a deletion and to the character on undo', async () => {
     const { user, router } = setUp('/characters/character-1', [characterFixture(active)]);
 
+    await sheetIsShown();
     await openMenu(user, 'Aria');
     await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/characters'));
@@ -636,10 +627,10 @@ describe('CharacterWorkflowPage', () => {
       characterFixture({ name: 'Aria', draft: draftAt('review', fighter) }),
     ]);
 
-    const species = /Origin: Species 1 open Choose a species\./;
+    const species = /Origin: Species \d+ open Choose a species\./;
     await screen.findByRole('button', { name: species });
     expect(
-      screen.getAllByRole('button', { name: /^Skills \d+ open .*(make your choice|number of picks)/ }),
+      screen.getAllByRole('button', { name: /^Class \d+ open .*Skills: (make your choice|.*number of picks)/ }),
     ).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Save draft' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Finish' })).not.toBeInTheDocument();
@@ -996,8 +987,9 @@ describe('The review of a workflow', () => {
     ...fighter,
     choices: {
       'dnd-2024:class:fighter#skills': { entries: ['dnd-2024:skill:perception', 'dnd-2024:skill:survival'] },
+      'create#alignment': { options: ['neutral-good'] },
     },
-    data: { details: { alignment: 'neutral-good', appearance: 'Tall, with a lantern' } },
+    data: { details: { appearance: 'Tall, with a lantern' } },
   };
   const summaryOf = (name: string) => screen.findByRole('region', { name });
   const expectNoSheet = () => {
@@ -1015,7 +1007,7 @@ describe('The review of a workflow', () => {
 
     expect(await summaryOf('Class')).toHaveTextContent('Fighter');
     expect(await summaryOf('Origin: Background')).toHaveTextContent('Nothing chosen');
-    await waitFor(async () => expect(await summaryOf('Skills')).toHaveTextContent('Perception, Survival'));
+    await waitFor(async () => expect(await summaryOf('Class')).toHaveTextContent('Perception, Survival'));
     const details = await summaryOf('Details');
     expect(details).toHaveTextContent('Neutral Good');
     expect(details).toHaveTextContent('Tall, with a lantern');
@@ -1101,7 +1093,7 @@ describe('The review of a workflow', () => {
     const incomplete = 'Not everything here can be shown right now.';
     expect(await summaryOf('Class')).toHaveTextContent('Fighter');
     expect(await summaryOf('Class')).toHaveTextContent(incomplete);
-    expect(await summaryOf('Skills')).toHaveTextContent(incomplete);
+    expect(await summaryOf('Ability Scores')).toHaveTextContent(incomplete);
     // The plugin can ask choices in this step too.
     expect(await summaryOf('Details')).toHaveTextContent(incomplete);
     expect(await summaryOf('Details')).not.toHaveTextContent('Nothing chosen');
@@ -1110,10 +1102,13 @@ describe('The review of a workflow', () => {
 });
 
 describe('the aliases of a character', () => {
-  const ready = { ...active, aliases: ['Ari'] };
+  // The sheet of D&D has a place of its own for further names.
+  const ready = { ...activeMouse, aliases: ['Ari'] };
+  const rules = { bundle: mausritter };
 
   it('are saved at once and load the links again', async () => {
-    const { user, calls, fetchGraphQL, container } = setUp(page, [characterFixture(ready)]);
+    const { user, calls, fetchGraphQL, container } = setUp(page, [characterFixture(ready)], rules);
+    await screen.findByRole('region', { name: 'Hit protection' });
     const field = await screen.findByRole('textbox', { name: 'Aliases' });
     const loads = () =>
       fetchGraphQL.mock.calls.filter(([{ query }]) => query.includes('query linkIndexProviderCampaignQuery')).length;
@@ -1132,9 +1127,10 @@ describe('the aliases of a character', () => {
   });
 
   it('come back when saving failed', async () => {
-    const { user, fail } = setUp(page, [characterFixture(ready)]);
+    const { user, fail } = setUp(page, [characterFixture(ready)], rules);
     fail.set('changeCharacterAliases', 'Not possible');
 
+    await screen.findByRole('region', { name: 'Hit protection' });
     await user.click(await screen.findByRole('button', { name: 'Remove Ari' }));
 
     expect(await screen.findByText('Not possible')).toBeInTheDocument();
@@ -1146,9 +1142,11 @@ describe('the aliases of a character', () => {
     ['the server failed', unexpectedAnswer, 'Something went wrong. Check your connection and try again.'],
   ])('say in a toast that %s', async (_, answer, sentence) => {
     const { user } = setUp(page, [characterFixture(ready)], {
+      ...rules,
       answers: { useChangeCharacterAliasesMutation: answer },
     });
 
+    await screen.findByRole('region', { name: 'Hit protection' });
     await user.click(await screen.findByRole('button', { name: 'Remove Ari' }));
 
     expect(await screen.findByText(sentence, { exact: false })).toBeInTheDocument();
@@ -1156,7 +1154,7 @@ describe('the aliases of a character', () => {
   });
 
   it('are saved one after the other, and only the latest list is sent', async () => {
-    const { user, calls, fetchGraphQL } = setUp(page, [characterFixture(ready)]);
+    const { user, calls, fetchGraphQL } = setUp(page, [characterFixture(ready)], rules);
     const respond = fetchGraphQL.getMockImplementation()!;
     let release = () => {};
     const firstSave = new Promise<void>((resolve) => (release = resolve));
@@ -1169,6 +1167,7 @@ describe('the aliases of a character', () => {
     });
     const requests = () => fetchGraphQL.mock.calls.filter(([request]) => isAliasSave(request));
 
+    await screen.findByRole('region', { name: 'Hit protection' });
     await user.type(await screen.findByRole('textbox', { name: 'Aliases' }), 'Songbird');
     await user.click(screen.getByRole('button', { name: 'Remove Ari' }));
     await user.type(screen.getByRole('textbox', { name: 'Aliases' }), 'Wren{Enter}');
@@ -1189,7 +1188,7 @@ describe('the aliases of a character', () => {
   });
 
   it('are not shown to people who cannot edit', async () => {
-    setUp(page, [characterFixture({ ...ready, viewerCanEdit: false })]);
+    setUp(page, [characterFixture({ ...ready, viewerCanEdit: false })], rules);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Aria' })).toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: 'Aliases' })).not.toBeInTheDocument();
@@ -1208,7 +1207,9 @@ describe('a character of a rule system with a theme', () => {
 
     const overview = await screen.findByRole('region', { name: 'Overview' });
     expect(surfaceOf(overview)).toBe(testSurface.dark);
-    expect(scopeOf(screen.getByRole('heading', { level: 1 }))).toBeNull();
+    expect(surfaceOf(screen.getByRole('heading', { level: 1 }))).toBe(testSurface.dark);
+    expect(scopeOf(screen.getByRole('button', { name: 'Refresh' }))).toBeNull();
+    expect(isInAppTheme(screen.getByRole('button', { name: /^Actions for/ }))).toBe(true);
   });
 
   it('shows a step in the theme and keeps the actions of the app neutral', async () => {
@@ -1217,6 +1218,7 @@ describe('a character of a rule system with a theme', () => {
     const next = await screen.findByRole('button', { name: 'Next' });
     expect(scopeOf(next)).not.toBeNull();
     expect(isInAppTheme(next)).toBe(true);
-    expect(scopeOf(screen.getByRole('heading', { level: 1 }))).toBeNull();
+    expect(surfaceOf(screen.getByRole('heading', { level: 1 }))).toBe(testSurface.dark);
+    expect(scopeOf(screen.getByRole('list', { name: 'Steps' }))).toBeNull();
   });
 });

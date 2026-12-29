@@ -25,6 +25,7 @@ is switched in a group of its own.
 
 - The page of a character, the section of the inventory. In the invented rule system `cinder-watch` it is the field `Belongings` in the tab `Kit`.
 - `Actions for <name>`, then `Print character sheet`.
+- An agent over MCP: `get_character_play`, `add_character_item`, `change_character_item`, `remove_character_item`.
 
 ## Driving it with verify.ts
 

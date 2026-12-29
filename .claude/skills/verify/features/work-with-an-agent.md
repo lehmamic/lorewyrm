@@ -7,6 +7,7 @@ runs in the panel `Agent`, reaches the same tools through the Studio, and can al
 
 - `agent-read` finds campaigns and articles, and nothing its person may not see.
 - `agent-write` creates an article that the person sees in the app.
+- `agent-characters` creates, levels up, changes, equips and plays a character with the rights and rules of the app.
 - `agent-panel` starts and ends an agent in the Studio.
 - `agent-steer` opens a view in the Studio. It cannot run a command that changes data.
 - `agent-sessions` ends a session, resumes it and removes it, with undo.
@@ -57,6 +58,55 @@ mcp list_campaigns
 lacks "The Dimming Lamps"
 refused "Not found" mcp get_campaign {"campaignId":"<campaign>"}
 refused "Not found" mcp update_article {"articleId":"<article>","name":"The tide clock","category":"Item","content":"Mine."}
+```
+
+- **An agent builds a character** of its person, levels it up, equips it and tracks it. Ids of choices and options come from
+  `get_character_workflow_step`.
+
+```steps admin
+mcp create_character {"ruleSystemId":"dnd-2024"}
+keep pell characterId
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"app.name","name":"Pell Thorne"}
+refused "deleting the character" mcp discard_character_workflow {"characterId":"<pell>"}
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"class","entries":[{"id":"dnd-2024:class:fighter"}]}
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"class","choices":[{"key":"dnd-2024:class:fighter#weapon-mastery-1","entries":["dnd-2024:weapon:battleaxe","dnd-2024:weapon:blowgun","dnd-2024:weapon:club"]}]}
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"class","choices":[{"key":"dnd-2024:feature:fighter-fighting-style#fighting-style","entries":["dnd-2024:feat:archery"]}]}
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"background","entries":[{"id":"dnd-2024:background:soldier"}]}
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"background","choices":[{"key":"dnd-2024:background:soldier#ability-scores","assign":{"str":2,"dex":1}}]}
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"species","entries":[{"id":"dnd-2024:species:human"}]}
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"species","choices":[{"key":"dnd-2024:species:human#size","options":["medium"]}]}
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"species","choices":[{"key":"dnd-2024:species:human#versatile","entries":["dnd-2024:feat:alert"]}]}
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"abilities","choices":[{"key":"create#ability-method","options":["standard-array"]}]}
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"abilities","choices":[{"key":"create#standard-array","assign":{"str":15,"dex":14,"con":13,"int":12,"wis":10,"cha":8}}]}
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"skills","choices":[{"key":"dnd-2024:class:fighter#skills","entries":["dnd-2024:skill:acrobatics","dnd-2024:skill:animal-handling"]}]}
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"skills","choices":[{"key":"dnd-2024:background:soldier#tool","entries":["dnd-2024:tool:dice"]}]}
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"skills","choices":[{"key":"dnd-2024:species:human#skillful","entries":["dnd-2024:skill:arcana"]}]}
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"skills","choices":[{"key":"create#languages","entries":["dnd-2024:language:common-sign-language","dnd-2024:language:draconic"]}]}
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"equipment","choices":[{"key":"dnd-2024:class:fighter#equipment","options":["a"]}]}
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"equipment","choices":[{"key":"dnd-2024:background:soldier#equipment","options":["a"]}]}
+mcp complete_character_workflow {"characterId":"<pell>"}
+answer "Armor Class"
+mcp add_character_item {"characterId":"<pell>","entryId":"dnd-2024:armor:leather","isEquipped":true}
+answer "armorClass"
+mcp change_character_play {"characterId":"<pell>","resources":{"hitPoints":4},"notes":"Owes the ferry a favour"}
+mcp start_character_workflow {"characterId":"<pell>","workflowId":"level-up"}
+mcp change_character_workflow_step {"characterId":"<pell>","stepId":"hit-points","choices":[{"key":"level-up#hit-points","options":["average"]}]}
+mcp complete_character_workflow {"characterId":"<pell>"}
+answer /"level":\s*2/
+mcp get_character_play {"characterId":"<pell>"}
+answer "Owes the ferry a favour"
+```
+
+- **The person sees the character in the app.**
+
+```steps admin
+signin
+click in navigation "Areas" link "My characters"
+click link /Pell Thorne/
+see h1 "Pell Thorne"
+see text ="Level 2"
+text region "Hit Points" /11\s*\/\s*18/
+shot agent-character
 ```
 
 - **An agent in the Studio.** It has the tools of the server and those of the app.
@@ -250,6 +300,7 @@ gone complementary "Agent"
 
 ## Gotchas
 
+- An agent cannot delete a character, override a calculated value or change the owner.
 - Not driven: `Insert into the terminal` and the small jobs such as `Summarise`.
 - At 800 px the panel lies over the detail of a page. The navigation and the tool panel stay above it.
 - The blocks beside the agent add `Watch night`, `Ambush on the pier`, `Old Ferrand` and an unfinished character to the campaign.

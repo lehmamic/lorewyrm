@@ -202,7 +202,5 @@ tolerate both.
 
 - The book packs still have to move into repositories of their own
   ([ADR-039](14-decision-log/adr-039-plugins-and-content-packs-outside-the-app.md)).
-- Ids of entries cannot be replaced, and administrators cannot clean up obsolete plugin data yet
-  ([ADR-042](14-decision-log/adr-042-migration-and-cleanup-of-plugin-data.md)).
 - The usage of deprecated fields is not measured, CI does not check the schema for breaking changes, and the server cannot require a minimum version
   of the Studio.

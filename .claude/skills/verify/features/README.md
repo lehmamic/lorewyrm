@@ -84,7 +84,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 45 | [Read the story so far](read-the-story.md) | ways in, order, filters, secrets, private diary, links, paging, print, phone, German | 16 |
 | 46 | [Name the entry types of a rule system](name-entry-types.md) | tabs, list, entry, side bar, command bar, counts of content packs, phone, German | after 1 to 45, or alone |
 | 47 | [Choose the values on their tiles](choose-values.md) | base and bonus on a tile, cap, suggestion, marks, missing origin, change choices, phone | after 1 to 46, or alone |
-| 48 | [See where removed content is still used](clean-up-compendium.md) | retired packs, removed layers and entries, counts per place, referencing objects, rights, phone, German | 28, 33 |
+| 48 | [Clean up removed content](clean-up-compendium.md) | retired packs, removed layers and entries, counts per place, referencing objects, delete and undo, replacement, plugin versions, unused images, rights, phone, German | 28, 33 |
 | 49 | [Fill in a choice that a finished character never made](fill-a-gap.md) | notice on the sheet, final or not, phone, refused second change | after 1 to 48, or alone |
 | 50 | [Shop with the starting money](shop-with-starting-money.md) | buy, keyboard, phone, too little money after another package, give back, finish, sheet | after 1 to 49, or alone |
 | 51 | [Turn an NPC into a character of the group and back](convert-npc.md) | join, player, secrets, consent, withdraw, fight, no character, phone | after 1 to 50, or alone |

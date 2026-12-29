@@ -307,5 +307,11 @@ pack has.
   ([Rename an entry](#rename-an-entry)).
 - Uploading a retired pack writes nothing and answers `unchanged` with a warning. Restore it first.
 - A pack that came with a plugin cannot be retired.
+- An upload only replaces plugin versions of the same major. Everything else is deleted by hand under **Administration > Clean up**:
+
+  - What nothing uses goes at once: removed entries, removed layers, retired packs, plugin versions whose major no campaign stands on, and images
+    that nothing shows. **Undo** brings it back for 30 minutes through the message, and every deletion is in the log of the server.
+  - What is still used stays. Choose a replacement and the references are rewritten in the background, as with `replaces`.
+  - A retired pack that lost entries cannot be restored any more. Upload it again to use it.
 
 Do not retire or restore a pack during a deploy. If retiring stops in the middle, the pack is still listed as active. Retire it again.

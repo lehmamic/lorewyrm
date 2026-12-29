@@ -38,8 +38,8 @@ it('shows the text of a chosen entry below its name, and only the name without o
       <ChosenPicks
         options={[]}
         entries={[
-          { id: 'x:tool:rope', name: 'Rope', description: 'Holds two people.' },
-          { id: 'x:tool:pole', name: 'Pole', description: null },
+          { id: 'x:tool:rope', key: 'x#tools', name: 'Rope', description: 'Holds two people.' },
+          { id: 'x:tool:pole', key: 'x#tools', name: 'Pole', description: null },
         ]}
       />
     </Providers>,

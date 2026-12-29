@@ -6,7 +6,6 @@ import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-cont
 import { useLoadRuleEntries } from '../../rule-engine/rule-entries/use-load-rule-entries';
 import { useChoiceChanges } from '../choice-changes-context';
 
-// The text of the rule plugin for a chosen entry, only when every book behind it is known to be open.
 export function usePickText(
   list: ChosenList,
   choices: CharacterDraft['choices'],

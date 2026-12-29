@@ -91,7 +91,7 @@ export function ListPicks({ list, pack, character, isNamed = true, hidesPicks = 
         const { id } = pick;
         const entry = find(id);
         const name = entry ? localize(entry.name) : id;
-        return { id, name, marks: isLocked(id) && <BookNotAvailable />, description: textOf(pick) };
+        return { ...pick, name, marks: isLocked(id) && <BookNotAvailable />, description: textOf(pick) };
       })}
     />
   );

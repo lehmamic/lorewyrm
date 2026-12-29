@@ -755,7 +755,19 @@
           "amount": 12,
           "currency": "crown"
         },
-        "singed": true
+        "singed": true,
+        "craft": {
+          "days": 10,
+          "cost": {
+            "amount": 20,
+            "currency": "crowns"
+          },
+          "requires": [
+            {
+              "drilled": "cinder-watch:tool:sling"
+            }
+          ]
+        }
       }
     },
     {
@@ -799,6 +811,21 @@
         "price": {
           "amount": 30,
           "currency": "bit"
+        },
+        "craft": {
+          "days": 3,
+          "cost": {
+            "amount": 20,
+            "currency": "bits"
+          },
+          "requires": [
+            {
+              "drilled": "cinder-watch:tool:fire-hook"
+            },
+            {
+              "level": 2
+            }
+          ]
         }
       }
     },
@@ -841,6 +868,18 @@
         "price": {
           "amount": 5,
           "currency": "bit"
+        },
+        "craft": {
+          "days": 1,
+          "quantity": 4,
+          "cost": {
+            "amount": 12,
+            "currency": "bits"
+          },
+          "note": {
+            "en": "One bar of scrap iron gives four wedges.",
+            "de": "Eine Stange Alteisen ergibt vier Keile."
+          }
         }
       }
     },
@@ -860,6 +899,20 @@
         "price": {
           "amount": 2,
           "currency": "crown"
+        },
+        "craft": {
+          "days": 5,
+          "cost": {
+            "amount": 3,
+            "currency": "crowns"
+          },
+          "helpers": {
+            "pace": [2, 3],
+            "note": {
+              "en": "Anyone of the watch can turn the rope with you.",
+              "de": "Wer zur Wacht gehört, kann das Seil mit dir drehen."
+            }
+          }
         }
       }
     },
@@ -961,6 +1014,29 @@
       }
     }
   ],
+  "crafting": {
+    "entries": {
+      "types": ["wear", "gear", "supply"]
+    },
+    "currencies": [
+      {
+        "key": "crowns",
+        "label": {
+          "en": "cr",
+          "de": "Kr"
+        },
+        "value": 10
+      },
+      {
+        "key": "bits",
+        "label": {
+          "en": "bits",
+          "de": "Bit"
+        },
+        "value": 1
+      }
+    ]
+  },
   "entryViews": {
     "tool": {
       "groups": [

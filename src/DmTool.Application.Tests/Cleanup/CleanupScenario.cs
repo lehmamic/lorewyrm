@@ -56,7 +56,7 @@ internal sealed class CleanupScenario
         await new GetCompendiumReferencesQueryHandler(
                 Context.CompendiumUsage,
                 new ReferencingObjectDescriber(
-                    Context.Campaigns, Context.Worlds, Context.Sessions, Context.CharacterAccess, Context.CurrentUser),
+                    Context.Campaigns, Context.Worlds, Context.Sessions, Context.CharacterAccess, Context.CurrentUser, Context.Readers),
                 Context.Policy)
             .Handle(new GetCompendiumReferencesQuery(entryId, packId, "en"), Token);
 

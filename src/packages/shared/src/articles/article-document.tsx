@@ -5,13 +5,14 @@ import { useNavigate } from 'react-router';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
+import { useLocale } from '../i18n/locale-provider';
 import { LinkScopeKind } from '../links/can-link';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import type { articleDocument_article$key } from './__generated__/articleDocument_article.graphql';
 import type { ArticleCategory } from './article-category';
 import { articleDraftOf } from './article-draft';
-import { ArticleEditor, type ArticleTextDraft } from './article-editor';
+import { ArticleEditor, type ArticleEditRequest } from './article-editor';
 import type { ArticlePathOf } from './article-links';
 import type { ArticleListItem } from './article-list-item';
 import type { ArticleScope } from './article-scope';
@@ -53,7 +54,8 @@ export function ArticleDocument({
   const navigate = useNavigate();
   const showError = useErrorToast();
   const showUndo = useUndoToast();
-  const [editing, setEditing] = useState<ArticleTextDraft | null>(null);
+  const { locale } = useLocale();
+  const [editing, setEditing] = useState<ArticleEditRequest | null>(null);
   const updateArticle = useUpdateArticleMutation();
   const deleteArticle = useDeleteArticleMutation();
   const restoreArticle = useRestoreArticleMutation();
@@ -69,6 +71,24 @@ export function ArticleDocument({
         summary
         content
         role
+        language
+        languages
+        texts {
+          language
+          name
+          aliases
+          summary
+          content
+          role
+          npc {
+            appearance
+            background
+            motivation
+            relationships
+            rumours
+            secret
+          }
+        }
         viewerCanEdit
         isCampaignArticle
         isPlayed
@@ -193,7 +213,7 @@ export function ArticleDocument({
       >
         <ArticleEditor
           articleId={article.id}
-          saved={articleDraftOf(article, articles)}
+          saved={articleDraftOf(article, articles, locale)}
           initialDraft={editing}
           label={t`Edit article`}
           submitLabel={t`Save`}

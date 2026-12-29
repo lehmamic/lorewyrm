@@ -4,7 +4,7 @@ using DmTool.Testing;
 
 namespace DmTool.IntegrationTests.Api;
 
-public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class SeedImportTests(SeedImportTests.ImportServer factory) : IClassFixture<SeedImportTests.ImportServer>
 {
     private const string ArticleFields = "articles { articleId parentId name category order status summary sourceKey }";
 
@@ -13,7 +13,6 @@ public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFacto
     [Fact]
     public async Task ImportsTheSeedOnceAndThenChangesNothing()
     {
-        factory.UseKestrel(0);
         factory.StartServer();
         var address = factory.ClientOptions.BaseAddress.ToString();
         var subject = Guid.NewGuid().ToString();
@@ -48,7 +47,101 @@ public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFacto
         var order = Article(imported.GetProperty("myWorlds")[0], "world/order/index");
         await AssertContentAsync(client, imported, port, order);
         await AssertNpcAsync(client, imported, port, order);
+        await AssertLanguagesAsync(client, imported, "en");
     }
+
+    [Fact]
+    public async Task AddsASecondLanguageNextToTheFirstAndThenChangesNothing()
+    {
+        factory.StartServer();
+        var address = factory.ClientOptions.BaseAddress.ToString();
+        var subject = Guid.NewGuid().ToString();
+        using var client = factory.CreateClientFor(subject);
+
+        await ImportSeedAsync(address, subject);
+        var imported = await ReadAsync(client);
+        var english = await ReadTextsAsync(client, imported);
+        await client.GraphQLAsync(
+            "mutation($input: UpdateMyPreferencesInput!) { updateMyPreferences(input: $input) { preferences { locale } } }",
+            new { input = new { locale = "de-CH" } });
+
+        // Without the option the language of the user counts.
+        var second = await ImportSeedAsync(address, subject, language: null);
+        var both = await ReadTextsAsync(client, imported);
+        var german = await ImportSeedAsync(address, subject, language: null);
+        var again = await ImportSeedAsync(address, subject);
+
+        Assert.Contains("in German (de)", second);
+        Assert.Contains("World articles: 0 created, 8 updated, 0 unchanged", second);
+        Assert.Contains("Campaign articles: 0 created, 13 updated, 0 unchanged", second);
+        foreach (var output in (string[])[german, again])
+        {
+            Assert.Contains("World articles: 0 created, 0 updated, 8 unchanged", output);
+            Assert.Contains("Campaign articles: 0 created, 0 updated, 13 unchanged", output);
+        }
+
+        await AssertLanguagesAsync(client, imported, "de", "en");
+        Assert.Equal(english, both.Where(text => text.Language == "en"));
+        Assert.Equal(english.Count, both.Count(text => text.Language == "de"));
+        Assert.Equal(both, await ReadTextsAsync(client, imported));
+    }
+
+    [Fact]
+    public async Task RefusesALanguageItDoesNotKnowBeforeAnythingIsWritten()
+    {
+        factory.StartServer();
+        var subject = Guid.NewGuid().ToString();
+        using var client = factory.CreateClientFor(subject);
+
+        var error = await Assert.ThrowsAsync<Xunit.Sdk.TrueException>(
+            () => ImportSeedAsync(factory.ClientOptions.BaseAddress.ToString(), subject, "fr"));
+
+        Assert.Contains("The language \"fr\" is not supported. Use --language de or en.", error.Message);
+        Assert.Empty((await ReadAsync(client)).GetProperty("myWorlds").EnumerateArray());
+    }
+
+    private static async Task AssertLanguagesAsync(HttpClient client, JsonElement data, params string[] languages)
+    {
+        var read = await client.GraphQLAsync(
+            "query($ids: [ID!]!) { nodes(ids: $ids) { ... on Article { languages } } }", new { ids = ArticleIds(data) });
+
+        Assert.All(
+            read.GetProperty("data").GetProperty("nodes").EnumerateArray(),
+            article => Assert.Equal(
+                languages, article.GetProperty("languages").EnumerateArray().Select(code => code.GetString()!).Order()));
+    }
+
+    private static async Task<IReadOnlyList<(string Id, string Language, string Text)>> ReadTextsAsync(
+        HttpClient client, JsonElement data)
+    {
+        var read = await client.GraphQLAsync(
+            """
+            query($ids: [ID!]!) { nodes(ids: $ids) { ... on Article { id texts {
+              language name aliases summary role content
+              npc { appearance background motivation relationships rumours secret }
+            } } } }
+            """,
+            new { ids = ArticleIds(data) });
+
+        return
+        [
+            .. read.GetProperty("data").GetProperty("nodes").EnumerateArray()
+                .SelectMany(article => article.GetProperty("texts").EnumerateArray()
+                    .Select(text => (
+                        article.GetProperty("id").GetString()!,
+                        text.GetProperty("language").GetString()!,
+                        text.ToString())))
+                .OrderBy(text => text.Item1, StringComparer.Ordinal)
+                .ThenBy(text => text.Item2, StringComparer.Ordinal),
+        ];
+    }
+
+    private static string[] ArticleIds(JsonElement data) =>
+    [
+        .. new[] { data.GetProperty("myWorlds")[0], data.GetProperty("myCampaigns")[0] }
+            .SelectMany(scope => scope.GetProperty("articles").EnumerateArray())
+            .Select(Id),
+    ];
 
     private static void AssertImported(JsonElement data)
     {
@@ -152,7 +245,7 @@ public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFacto
         return result.GetProperty("data");
     }
 
-    private static async Task<string> ImportSeedAsync(string address, string subject)
+    private static async Task<string> ImportSeedAsync(string address, string subject, string? language = "en")
     {
         var start = new ProcessStartInfo("node")
         {
@@ -169,6 +262,7 @@ public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFacto
                      "--prototype", "seed/prototype",
                      "--campaign", "camp:wiederkehr",
                      "--campaign", "camp:kornkammer",
+                     .. language is null ? [] : (string[])["--language", language],
                  ])
         {
             start.ArgumentList.Add(argument);
@@ -181,5 +275,10 @@ public sealed class SeedImportTests(ApiFactory factory) : IClassFixture<ApiFacto
 
         Assert.True(process.ExitCode == 0, await error);
         return await output;
+    }
+
+    public sealed class ImportServer : ApiFactory
+    {
+        public ImportServer() => UseKestrel(0);
     }
 }

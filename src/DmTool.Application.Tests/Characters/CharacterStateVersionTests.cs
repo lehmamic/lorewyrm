@@ -91,7 +91,14 @@ public sealed class CharacterStateVersionTests
             .Handle(new StartCampaignCharacterCommand(_campaign.Id, null), Token);
         var npc = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Captain Vex", ArticleCategory.Person));
         await new StartNpcCharacterCommandHandler(
-                _context.Articles, _context.Scopes, _context.Characters, _context.CharacterRules, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Articles,
+                _context.Scopes,
+                _context.Characters,
+                _context.CharacterRules,
+                _context.CharacterResponses,
+                _context.Policy,
+                _context.Readers,
+                _context.Clock)
             .Handle(new StartNpcCharacterCommand(npc.Id), Token);
 
         Assert.Equal(["1.1.0", "1.1.0", "1.1.0", "1.1.0"], _context.Characters.All.Select(character => character.StateVersion.Value));

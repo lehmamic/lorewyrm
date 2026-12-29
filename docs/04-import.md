@@ -20,17 +20,29 @@ npm run import -- --target local --dry-run \
 | `--prototype` | Folder `prototype` with `data/campaign.json` and `workspace/state.json` |
 | `--world` | Name of the world. Default: the title of the wiki, for a campaign its own world |
 | `--campaign` | Campaign id in the prototype, repeatable. Default: `camp:wiederkehr` |
+| `--language` | Language of the source, `de` or `en`. Default: your language in the app, `en` when that is neither of both |
 | `--dry-run` | Signs in and compares, writes nothing |
 
 The browser opens for the sign-in. Finish a sign-in in the Studio first, because both use the port 47813.
 
 `npm run import:seed` fills a local server from `seed/`, a small invented world with one campaign. A second one is skipped,
-because its rule system Mausritter is not active.
+because its rule system Mausritter is not active. The seed is English.
+
+## Languages
+
+An article has one text per language: name, aliases, short description, content, role and the texts of an NPC. A run writes and
+compares only the texts in its language, and says which one that is. Nothing is translated.
+
+A run in a second language, with a translated source at the same paths, adds a text to each article. The texts in other languages
+stay. Everything else belongs to the article or is not an article, and the source wins as usual: category, parent, references,
+scene transitions with their conditions, stat blocks, loot and order. Names of worlds, campaigns and sessions have one language.
+
+A wrong `--language` is not undone by another run: it adds a second copy. Run `--dry-run` first when you are not sure.
 
 ## Running it again
 
-**The source wins.** Changes made in the app to an imported article, scene or stat block are lost when they differ from the source. `--dry-run` lists
-them first.
+**The source wins.** Changes made in the app to an imported article, scene or stat block are lost when they differ from the source. For an article
+this means its text in the language of the run. `--dry-run` lists them first.
 
 - Imported articles and stat blocks are found by a source key, also after they were renamed. The content of everything without a key stays
   untouched.

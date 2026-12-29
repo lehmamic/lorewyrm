@@ -1,5 +1,6 @@
 using DmTool.Application.Articles.Queries.GetArticle;
 using DmTool.Application.Articles.Queries.GetNpcCompanion;
+using DmTool.Application.Articles.Queries.ListArticleTexts;
 using DmTool.Application.Articles.Queries.ListAssignedNpcs;
 using DmTool.Application.Articles.Queries.ListNpcAppearances;
 using DmTool.Application.Authorization;
@@ -25,6 +26,23 @@ internal static partial class ArticleNode
         catch (ResourceNotFoundException)
         {
             return null;
+        }
+    }
+
+    [GraphQLDescription("The texts of the article in every language, for those who may edit it. Empty for everyone else.")]
+    public static async Task<IReadOnlyList<ArticleTextModel>> GetTextsAsync(
+        [Parent] ArticleModel article, [Service] IMediator mediator, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return
+            [
+                .. (await mediator.Send(new ListArticleTextsQuery(article.Id), cancellationToken)).Select(ArticleTextModel.From),
+            ];
+        }
+        catch (ResourceNotFoundException)
+        {
+            return [];
         }
     }
 

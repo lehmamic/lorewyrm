@@ -15,6 +15,7 @@ public sealed class StartNpcCharacterCommandHandler(
     CharacterRules rules,
     CharacterResponses responses,
     IAuthorizationPolicy policy,
+    ReaderLanguage readers,
     IClock clock)
     : ICommandHandler<StartNpcCharacterCommand, CharacterResponse>
 {
@@ -34,7 +35,7 @@ public sealed class StartNpcCharacterCommandHandler(
             article.Id,
             campaign.Id,
             campaign.RuleSystemId,
-            article.Name,
+            article.TextFor(await readers.GetAsync(cancellationToken)).Name,
             workflow.Id,
             workflow.EntryStepId,
             CharacterState.New(campaign.RuleSystemId, campaign.StartLevel, plugin.Pack),

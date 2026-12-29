@@ -14,7 +14,9 @@ public sealed class UpdateArticleCommandHandler(
     ArticleDetails details,
     NpcReferences npcReferences,
     NpcFightMaximums fightMaximums,
+    ArticleResponses responses,
     IAuthorizationPolicy policy,
+    ReaderLanguage readers,
     IClock clock)
     : ICommandHandler<UpdateArticleCommand, ArticleResponse>
 {
@@ -50,7 +52,7 @@ public sealed class UpdateArticleCommandHandler(
 
             await fightMaximums.RefreshAsync(article, before);
 
-            return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
+            return await responses.CreateAsync(article, grant, cancellationToken);
         }
     }
 
@@ -64,14 +66,29 @@ public sealed class UpdateArticleCommandHandler(
             await npcReferences.EnsureCanStopBeingNpcAsync(article, cancellationToken);
         }
 
-        article.Update(command.Name, command.Category, command.Status, command.Summary, command.Content, now);
+        var language = await LanguageOfAsync(article, command, cancellationToken);
+        article.Update(language, command.Name, command.Category, command.Status, command.Summary, command.Content, now);
         await ChangeParentAsync(article, command.ParentId, now, cancellationToken);
         await details.ApplyAsync(
             article,
             grant,
+            language,
             new ArticleDetailsData(command.References, command.Transitions, command.Npc, command.Aliases, command.Role),
             now,
             cancellationToken);
+
+        if (command.OtherTexts is { } others)
+        {
+            article.ReplaceOtherTexts(language, [.. others.Select(text => text.ToDraft())], now, sawNpcTexts: command.Npc is not null);
+        }
+    }
+
+    private async ValueTask<ContentLanguage> LanguageOfAsync(
+        Article article, UpdateArticleCommand command, CancellationToken cancellationToken)
+    {
+        var language = await readers.OrAsync(command.Language, cancellationToken);
+
+        return command is { Language: null, KeepsShownLanguage: true } ? article.TextFor(language).Language : language;
     }
 
     private async Task ChangeParentAsync(

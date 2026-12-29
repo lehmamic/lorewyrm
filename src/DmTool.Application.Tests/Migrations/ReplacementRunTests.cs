@@ -48,7 +48,7 @@ public sealed class ReplacementRunTests
         var run = await RunAsync();
 
         Assert.DoesNotContain(Former, character.State, StringComparison.Ordinal);
-        Assert.Equal((RenamedLink, RenamedLink), (deleted.Content, statblock.Notes));
+        Assert.Equal((RenamedLink, RenamedLink), (deleted.Text().Content, statblock.Notes));
         Assert.Equal(editedAt, (character.UpdatedAt, deleted.UpdatedAt, statblock.UpdatedAt, character.StateVersion));
         Assert.Equal((MigrationRunStatus.Completed, new MigrationCounts(Migrated: 3)), (run.Status, run.Counts));
         Assert.Equal(
@@ -95,13 +95,13 @@ public sealed class ReplacementRunTests
         var article = Article(Link);
         var edited = Article(Link);
         var run = await RunAsync();
-        edited.Update("Vex", ArticleCategory.Person, null, null, "Rewritten by hand.", _scenario.Context.Clock.Now);
+        edited.Update(ContentLanguage.English, "Vex", ArticleCategory.Person, null, null, "Rewritten by hand.", _scenario.Context.Clock.Now);
 
         await _scenario.RevertAsync(run);
         await EnsureAsync();
         await _scenario.WorkAsync();
 
-        Assert.Equal((State, Link, "Rewritten by hand."), (character.State, article.Content, edited.Content));
+        Assert.Equal((State, Link, "Rewritten by hand."), (character.State, article.Text().Content, edited.Text().Content));
         Assert.Equal(new MigrationCounts(Reverted: 2, ChangedSince: 1), run.Counts);
         Assert.Single(_scenario.Runs);
     }
@@ -119,7 +119,7 @@ public sealed class ReplacementRunTests
 
         var run = await RunAsync();
 
-        Assert.Equal((full, RenamedLink), (tooLong.Summary, fine.Content));
+        Assert.Equal((full, RenamedLink), (tooLong.Text().Summary, fine.Text().Content));
         Assert.Equal(new MigrationCounts(Migrated: 1, Failed: 1), run.Counts);
         _scenario.SignInAsAdministrator();
         var detail = await new GetMigrationRunQueryHandler(
@@ -158,7 +158,7 @@ public sealed class ReplacementRunTests
         var item = Assert.Single(_scenario.Items, item => item.Outcome == MigrationOutcome.Failed);
         Assert.Equal((MigrationSubjectKind.Character, null), (item.Subject.Kind, item.References));
         Assert.NotNull(item.Message);
-        Assert.Equal((State, RenamedLink), (original.State, fine.Content));
+        Assert.Equal((State, RenamedLink), (original.State, fine.Text().Content));
     }
 
     [Theory]
@@ -218,7 +218,7 @@ public sealed class ReplacementRunTests
     private Article Article(string? content, string? summary = null)
     {
         var article = _scenario.Context.Articles.Seed(ArticleFactory.InCampaign(_scenario.Campaign, "Vex", ArticleCategory.Person));
-        article.Update("Vex", ArticleCategory.Person, null, summary, content, WorldFactory.CreatedAt);
+        article.Update(ContentLanguage.English, "Vex", ArticleCategory.Person, null, summary, content, WorldFactory.CreatedAt);
         return article;
     }
 

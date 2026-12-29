@@ -1,4 +1,5 @@
 using DmTool.Application.Articles;
+using DmTool.Application.Articles.Commands.AssignArticleLanguage;
 using DmTool.Application.Articles.Commands.ChangeNpcVitals;
 using DmTool.Application.Articles.Commands.CreateArticle;
 using DmTool.Application.Articles.Commands.DeleteArticle;
@@ -39,12 +40,16 @@ internal static partial class ArticleMutations
         IReadOnlyList<string>? aliases,
         [GraphQLDescription("What a person is or does, as free text.")]
         string? role,
+        [GraphQLDescription("The language of the texts above, de or en. Without a value the language of the user.")]
+        string? language,
+        [GraphQLDescription("The texts of the other languages.")]
+        IReadOnlyList<ArticleTextData>? otherTexts,
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         ArticleModel.From(
             await mediator.Send(
                 new CreateArticleCommand(worldId, campaignId, name, category, parentId, summary, sourceKey, content,
-                    ArticleDetailsData.OfNew(references, transitions, npc, aliases, role)),
+                    ArticleDetailsData.OfNew(references, transitions, npc, aliases, role), language, otherTexts),
                 cancellationToken));
 
     [Error<ValidationError>]
@@ -65,13 +70,28 @@ internal static partial class ArticleMutations
         IReadOnlyList<string>? aliases,
         [GraphQLDescription("What a person is or does, as free text. Without a value it stays as it is, an empty text removes it.")]
         string? role,
+        [GraphQLDescription("The language of the texts above, de or en, added when the article has none in it. Without a value the language that is shown to the user.")]
+        string? language,
+        [GraphQLDescription("Replaces the texts of all other languages, an empty list removes them. Without a value they stay as they are. In each, aliases, role and npc stay without a value.")]
+        IReadOnlyList<ArticleTextData>? otherTexts,
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         ArticleModel.From(
             await mediator.Send(
                 new UpdateArticleCommand(
-                    id, name, category, status?.ToArticleStatus(), summary, content, parentId, references, transitions, npc, aliases, role),
+                    id, name, category, status?.ToArticleStatus(), summary, content, parentId, references, transitions, npc, aliases, role,
+                    language, otherTexts, KeepsShownLanguage: true),
                 cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Says that the text in one language is in fact written in another one. The article must not have a text in that one yet.")]
+    public static async Task<ArticleModel> AssignArticleLanguageAsync(
+        [ID("Article")] ArticleId id,
+        string from,
+        string to,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        ArticleModel.From(await mediator.Send(new AssignArticleLanguageCommand(id, from, to), cancellationToken));
 
     [Error<ValidationError>]
     [GraphQLDescription("Changes only the status of an article. PUBLISHED shows it to the players of the campaign or the readers of the world, every other status hides it.")]

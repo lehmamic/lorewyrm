@@ -430,6 +430,10 @@ msgstr "Rettungswurf {name}"
 msgid "{name} stays your character"
 msgstr "{name} bleibt dein Charakter"
 
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "{name} text removed"
+msgstr "Text auf {name} entfernt"
+
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 msgid "{name} then manages the members and can delete the world. You stay a contributor and cannot undo this yourself."
 msgstr "{name} verwaltet danach die Mitglieder und kann die Welt löschen. Du wirkst weiter mit, kannst das aber nicht selbst rückgängig machen."
@@ -469,6 +473,10 @@ msgstr "{name}: Anwendung {position}"
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 msgid "{names} and {others} more"
 msgstr "{names} und {others} weitere"
+
+#: src/packages/shared/src/articles/article-language-switch.tsx
+msgid "{nativeName}, missing"
+msgstr "{nativeName}, fehlt"
 
 #: src/packages/shared/src/print/cards/print-spell-card.tsx
 msgid "{number}/{total}"
@@ -2716,6 +2724,10 @@ msgstr "Gegner"
 msgid "Enough for the next level."
 msgstr "Genug für das nächste Level."
 
+#: src/packages/shared/src/articles/article-editor.tsx
+msgid "Enter a name."
+msgstr "Gib einen Namen ein."
+
 #: src/packages/shared/src/links/use-reference-completion.ts
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
@@ -3734,10 +3746,16 @@ msgid "Kinds of goods"
 msgstr "Warenarten"
 
 #: src/packages/shared/src/app-commands/commands/use-appearance-commands.tsx
+#: src/packages/shared/src/articles/article-language-switch.tsx
+#: src/packages/shared/src/articles/use-article-edit-command.tsx
 #: src/packages/shared/src/articles/use-article-labels.ts
 #: src/packages/shared/src/pages/settings/appearance-settings.tsx
 msgid "Language"
 msgstr "Sprache"
+
+#: src/packages/shared/src/articles/article-language-switch.tsx
+msgid "Language actions"
+msgstr "Aktionen zur Sprache"
 
 #: src/packages/shared/src/print/print-layout.tsx
 msgid "Language of the print"
@@ -4113,6 +4131,10 @@ msgstr "Militär"
 #: src/packages/shared/src/campaigns/rhythm-editor.tsx
 msgid "Minutes"
 msgstr "Minuten"
+
+#: src/packages/shared/src/articles/article-language-switch.tsx
+msgid "missing"
+msgstr "fehlt"
 
 #: src/packages/shared/src/extensions/required-plugin.tsx
 msgid "Missing plugin: {ruleSystemName}"
@@ -4899,6 +4921,10 @@ msgstr "Nicht verfügbar ({closedCount})"
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "Not available any more, or in a locked book: {who}."
 msgstr "Nicht mehr verfügbar oder in einem gesperrten Buch: {who}."
+
+#: src/packages/shared/src/articles/article-language-hint.tsx
+msgid "Not available in {wanted}. Shown in {shown}."
+msgstr "Nicht auf {wanted} vorhanden. Angezeigt auf {shown}."
 
 #: src/packages/shared/src/details/detail-input.tsx
 msgid "Not chosen"
@@ -6169,6 +6195,10 @@ msgstr "Termin entfernen"
 #: src/packages/shared/src/npcs/npc-statblock-field.tsx
 msgid "Remove stat block"
 msgstr "Statblock entfernen"
+
+#: src/packages/shared/src/articles/article-language-switch.tsx
+msgid "Remove the {name} text"
+msgstr "Text auf {name} entfernen"
 
 #. placeholder {0}: note ?? ''
 #: src/packages/shared/src/session-run/where-from.tsx
@@ -7540,6 +7570,10 @@ msgstr "Text"
 msgid "That did not work"
 msgstr "Das hat nicht geklappt"
 
+#: src/packages/shared/src/articles/article-language-switch.tsx
+msgid "The {name} text is removed when you save."
+msgstr "Der Text auf {name} wird beim Speichern entfernt."
+
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "The backups are kept until {until}."
 msgstr "Die Backups bleiben bis {until} erhalten."
@@ -7916,6 +7950,10 @@ msgstr "Für dieses Regelsystem gibt es keine freien Regeln mit Text. Andere Bü
 msgid "There are no sessions yet."
 msgstr "Es gibt noch keine Sessions."
 
+#: src/packages/shared/src/articles/article-language-switch.tsx
+msgid "There is no {name} text yet. What you enter is added, the {otherName} text stays."
+msgstr "Es gibt noch keinen Text auf {name}. Deine Eingabe kommt dazu, der Text auf {otherName} bleibt."
+
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "There is no backup for this run, so it cannot be taken back."
 msgstr "Für diesen Lauf gibt es kein Backup, er lässt sich nicht zurücknehmen."
@@ -8261,6 +8299,10 @@ msgstr "Dieser Statblock wurde nicht gefunden"
 #: src/packages/shared/src/workflows/runner-notices.tsx
 msgid "This step is not complete yet"
 msgstr "Dieser Schritt ist noch nicht vollständig"
+
+#: src/packages/shared/src/articles/article-language-switch.tsx
+msgid "This text is {targetName}"
+msgstr "Dieser Text ist auf {targetName}"
 
 #: src/packages/shared/src/details/editable-text.tsx
 msgid "This text was changed in the meantime"

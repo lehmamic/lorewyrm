@@ -59,13 +59,13 @@ public sealed class ArticlePlayedTests
         var article = Create(_campaign, ArticleCategory.Scene);
         article.MarkPlayed(PlayedAt);
 
-        article.Update("Still played", ArticleCategory.Plot, null, null, null, PlayedAt);
+        article.Update(ContentLanguage.English, "Still played", ArticleCategory.Plot, null, null, null, PlayedAt);
         Assert.True(article.Played.Value.IsPlayed);
 
-        article.Update("A person now", ArticleCategory.Person, null, null, null, PlayedAt);
+        article.Update(ContentLanguage.English, "A person now", ArticleCategory.Person, null, null, null, PlayedAt);
         Assert.False(article.Played.Value.IsPlayed);
     }
 
     private static Article Create(ArticleScope scope, ArticleCategory category) =>
-        Article.Create(scope, "The heist", category, null, null, CreatedAt);
+        Article.Create(ContentLanguage.English, scope, "The heist", category, null, null, CreatedAt);
 }

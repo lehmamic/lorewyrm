@@ -8,6 +8,7 @@ namespace DmTool.Application.Articles.Commands.SetSceneTransitions;
 public sealed class SetSceneTransitionsCommandHandler(
     IArticleRepository articles,
     ArticleScopes scopes,
+    ArticleResponses responses,
     IAuthorizationPolicy policy,
     IClock clock)
     : ICommandHandler<SetSceneTransitionsCommand, ArticleResponse>
@@ -22,6 +23,6 @@ public sealed class SetSceneTransitionsCommandHandler(
             scene, command.Transitions, clock.GetCurrentInstant(), cancellationToken);
         await articles.UpdateAsync(scene, cancellationToken);
 
-        return await scene.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
+        return await responses.CreateAsync(scene, grant, cancellationToken);
     }
 }

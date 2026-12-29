@@ -7,6 +7,7 @@ runs in the tool `Agent` beside the page, reaches the same tools through the Stu
 
 - `agent-read` finds campaigns and articles, and nothing its person may not see.
 - `agent-write` creates an article that the person sees in the app.
+- `agent-languages` reads and writes the text of an article in a named language and assigns a text to another one.
 - `agent-characters` creates, levels up, changes, equips and plays a character with the rights and rules of the app.
 - `agent-panel` starts and ends an agent in the Studio.
 - `agent-steer` opens a view in the Studio, also a character of the campaign that the agent has just created and that no player owns. It cannot run a command that changes data.
@@ -37,6 +38,26 @@ keep article id
 mcp update_article {"articleId":"<article>","name":"The tide clock","category":"Item","content":"It runs *backwards* at night."}
 mcp list_articles {"campaignId":"<campaign>"}
 answer "The tide clock"
+```
+
+- **In a named language.** A second language is added, the first stays. A language that is not supported is refused.
+
+```steps gm
+mcp get_article {"articleId":"<article>"}
+answer /"language":\s*"en"/
+mcp update_article {"articleId":"<article>","name":"Die Gezeitenuhr","category":"Item","content":"Nachts läuft sie rückwärts.","language":"de"}
+answer "The tide clock"
+mcp get_article {"articleId":"<article>","language":"de"}
+answer "Die Gezeitenuhr"
+answer /"language":\s*"de"/
+mcp get_article {"articleId":"<article>"}
+answer "at night."
+refused "is not supported" mcp update_article {"articleId":"<article>","name":"L'horloge","category":"Item","language":"fr"}
+refused "already has a text" mcp assign_article_language {"articleId":"<article>","from":"de","to":"en"}
+mcp create_article {"campaignId":"<campaign>","name":"The brine scales","category":"Item","language":"de"}
+keep scales id
+mcp assign_article_language {"articleId":"<scales>","from":"de","to":"en"}
+answer /"languages":\s*\[\s*"en"\s*\]/
 ```
 
 - **The person sees it in the app.**

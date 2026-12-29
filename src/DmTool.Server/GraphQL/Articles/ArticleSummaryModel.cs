@@ -17,7 +17,9 @@ public sealed record ArticleSummaryModel(
     string? SourceKey,
     [property: GraphQLDeprecated("Use status, PUBLISHED means the players can read it.")] bool IsReleased,
     [property: GraphQLDescription(PlayedDescriptions.PlayedAt)] Instant? PlayedAt,
-    [property: GraphQLDescription(PlayedDescriptions.IsPlayed)] bool? IsPlayed)
+    [property: GraphQLDescription(PlayedDescriptions.IsPlayed)] bool? IsPlayed,
+    [property: GraphQLDescription("Names, aliases and short descriptions in the languages that are not shown, so that a search finds them.")]
+    IReadOnlyList<string> SearchTexts)
 {
     public static ArticleSummaryModel From(ArticleSummaryResponse article) =>
         new(
@@ -32,5 +34,6 @@ public sealed record ArticleSummaryModel(
             article.SourceKey,
             article.IsReleased,
             article.PlayedAt,
-            article.IsPlayed);
+            article.IsPlayed,
+            article.SearchTexts);
 }

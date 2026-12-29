@@ -12,6 +12,7 @@ function item(id: string, category: string, parentId: string | null = null, isCa
     order: null,
     status: 'DRAFT',
     summary: null,
+    searchTexts: [],
     isCampaignArticle,
     isPlayed: null,
   };

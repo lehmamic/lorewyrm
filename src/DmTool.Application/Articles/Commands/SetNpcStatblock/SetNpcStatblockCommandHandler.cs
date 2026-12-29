@@ -12,6 +12,7 @@ public sealed class SetNpcStatblockCommandHandler(
     ArticleScopes scopes,
     NpcReferences npcReferences,
     NpcFightMaximums fightMaximums,
+    ArticleResponses responses,
     IAuthorizationPolicy policy,
     IClock clock)
     : ICommandHandler<SetNpcStatblockCommand, ArticleResponse>
@@ -44,7 +45,7 @@ public sealed class SetNpcStatblockCommandHandler(
 
             await fightMaximums.RefreshAsync(article, before);
 
-            return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
+            return await responses.CreateAsync(article, grant, cancellationToken);
         }
     }
 }

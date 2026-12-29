@@ -45,7 +45,7 @@ public sealed class LinkTargetTests
         _context.Articles.Seed(ArticleFactory.InWorld(_world, "Port Lantern"));
         _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "The heist"));
         _npc = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Captain Vex", ArticleCategory.Person));
-        _npc.ChangeAliases(["The Grey"], WorldFactory.CreatedAt);
+        _npc.ChangeAliases(ContentLanguage.English, ["The Grey"], WorldFactory.CreatedAt);
         _mine = AddCharacter(_player, "Mira");
         AddCharacter(_gameMaster, "Tarn");
         AddCharacter(_player, null);
@@ -286,11 +286,18 @@ public sealed class LinkTargetTests
 
     private async Task<IReadOnlyList<LinkTargetResponse>> CampaignTargetsAsync(bool asPlayers) =>
         await new ListCampaignLinkTargetsQueryHandler(
-                _context.Campaigns, _context.Articles, _context.Characters, _context.Statblocks, _context.Scopes, _context.CharacterAccess, _context.Policy)
+                _context.Campaigns,
+                _context.Articles,
+                _context.Characters,
+                _context.Statblocks,
+                _context.Scopes,
+                _context.CharacterAccess,
+                _context.Policy,
+                _context.Readers)
             .Handle(new ListCampaignLinkTargetsQuery(_campaign.Id, asPlayers), Token);
 
     private async Task<IReadOnlyList<LinkTargetResponse>> WorldTargetsAsync() =>
-        await new ListWorldLinkTargetsQueryHandler(_context.Articles, _context.Scopes, _context.Policy)
+        await new ListWorldLinkTargetsQueryHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Readers)
             .Handle(new ListWorldLinkTargetsQuery(_world.Id), Token);
 
     private async Task<IEnumerable<string>> CompendiumNamesAsync(string locale = "en") =>
@@ -303,10 +310,18 @@ public sealed class LinkTargetTests
 
     private async Task<ArticleResponse> UpdateNpcAsync(IReadOnlyList<string>? aliases) =>
         await new UpdateArticleCommandHandler(
-                _context.Articles, _context.Scopes, _context.ArticleDetails, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
+                _context.Articles,
+                _context.Scopes,
+                _context.ArticleDetails,
+                _context.NpcReferences,
+                _context.NpcFightMaximums,
+                _context.ArticleResponses,
+                _context.Policy,
+                _context.Readers,
+                _context.Clock)
             .Handle(
                 new UpdateArticleCommand(
-                    _npc.Id, _npc.Name, _npc.Category, _npc.Status, null, null, null, [], Aliases: aliases),
+                    _npc.Id, _npc.Text().Name, _npc.Category, _npc.Status, null, null, null, [], Aliases: aliases),
                 Token);
 
     private async Task<CharacterResponse> ChangeAliasesAsync(string alias) =>

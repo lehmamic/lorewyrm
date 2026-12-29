@@ -10,6 +10,7 @@ namespace DmTool.Application.Articles.Queries.ListCampaignArticles;
 public sealed class ListCampaignArticlesQueryHandler(
     IArticleRepository articles,
     ICampaignRepository campaigns,
+    ArticleResponses responses,
     IAuthorizationPolicy policy)
     : IQueryHandler<ListCampaignArticlesQuery, IReadOnlyList<ArticleSummaryResponse>>
 {
@@ -23,7 +24,7 @@ public sealed class ListCampaignArticlesQueryHandler(
             ArticleScope.OfCampaign(campaign.WorldId, campaign.Id), cancellationToken);
 
         return policy.Can(campaign.Members, CampaignPermission.ViewSecrets)
-            ? live.ToSummaries(policy, campaign)
-            : live.ToPublishedSummaries(policy);
+            ? await responses.SummariesAsync(live, campaign, cancellationToken)
+            : await responses.PublishedSummariesAsync(live, cancellationToken);
     }
 }

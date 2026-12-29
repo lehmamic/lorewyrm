@@ -12,6 +12,7 @@ public sealed class ArticleDetails(
     internal async Task ApplyAsync(
         Article article,
         ArticleScopeGrant grant,
+        ContentLanguage language,
         ArticleDetailsData details,
         Instant now,
         CancellationToken cancellationToken)
@@ -23,12 +24,12 @@ public sealed class ArticleDetails(
         var hidden = await HiddenWorldReferencesAsync(article, references, visibility, cancellationToken);
         var formerRoles = sent.Where(reference => reference.Field == ArticleReferenceFields.FormerRole).ToList();
         article.ReplaceReferences([.. sent.Except(formerRoles), .. hidden], now);
-        ChangeRole(article, details.Role, formerRoles.Select(reference => reference.Target).FirstOrDefault(), now);
-        await ChangeNpcAsync(article, grant, details.Npc, now, cancellationToken);
+        ChangeRole(article, language, details.Role, formerRoles.Select(reference => reference.Target).FirstOrDefault(), now);
+        await ChangeNpcAsync(article, grant, language, details.Npc, now, cancellationToken);
 
         if (details.Aliases is { } aliases)
         {
-            article.ChangeAliases(aliases, now);
+            article.ChangeAliases(language, aliases, now);
         }
 
         if (details.Transitions is { } transitions)
@@ -37,21 +38,27 @@ public sealed class ArticleDetails(
         }
     }
 
-    private static void ChangeRole(Article article, string? role, Article? formerRole, Instant now)
+    private static void ChangeRole(
+        Article article, ContentLanguage language, string? role, Article? formerRole, Instant now)
     {
         if (formerRole is not null)
         {
-            article.TakeRoleFrom(formerRole, now);
+            article.TakeRoleFrom(language, formerRole, now);
         }
 
         if (role is not null)
         {
-            article.ChangeRole(role, now);
+            article.ChangeRole(language, role, now);
         }
     }
 
     private async Task ChangeNpcAsync(
-        Article article, ArticleScopeGrant grant, NpcDetailsData? npc, Instant now, CancellationToken cancellationToken)
+        Article article,
+        ArticleScopeGrant grant,
+        ContentLanguage language,
+        NpcDetailsData? npc,
+        Instant now,
+        CancellationToken cancellationToken)
     {
         if (npc is null)
         {
@@ -61,6 +68,10 @@ public sealed class ArticleDetails(
         article.EnsureIsNpc();
         var (details, keepsSource) = await npcReferences.ResolveAsync(grant.Campaign!, article, npc, cancellationToken);
         article.ChangeNpc(details, now, keepsSource);
+        article.ChangeNpcTexts(
+            language,
+            new NpcTexts(npc.Appearance, npc.Background, npc.Motivation, npc.Relationships, npc.Rumours, npc.Secret),
+            now);
     }
 
     private async Task<IReadOnlyCollection<(string Field, Article Target)>> HiddenWorldReferencesAsync(

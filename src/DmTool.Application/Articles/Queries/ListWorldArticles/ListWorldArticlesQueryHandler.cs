@@ -7,6 +7,7 @@ namespace DmTool.Application.Articles.Queries.ListWorldArticles;
 public sealed class ListWorldArticlesQueryHandler(
     IArticleRepository articles,
     ArticleScopes scopes,
+    ArticleResponses responses,
     IAuthorizationPolicy policy)
     : IQueryHandler<ListWorldArticlesQuery, IReadOnlyList<ArticleSummaryResponse>>
 {
@@ -17,6 +18,8 @@ public sealed class ListWorldArticlesQueryHandler(
 
         var live = await articles.ListByScopeAsync(grant.Scope, cancellationToken);
 
-        return grant.SeesOnlyPublished ? live.ToPublishedSummaries(policy) : live.ToSummaries(policy, campaign: null);
+        return grant.SeesOnlyPublished
+            ? await responses.PublishedSummariesAsync(live, cancellationToken)
+            : await responses.SummariesAsync(live, campaign: null, cancellationToken);
     }
 }

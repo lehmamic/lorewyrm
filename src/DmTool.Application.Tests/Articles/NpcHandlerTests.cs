@@ -389,7 +389,7 @@ public sealed class NpcHandlerTests : IAsyncLifetime
     {
         var gone = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Abel", ArticleCategory.Person));
         gone.Delete(WorldFactory.CreatedAt);
-        var handler = new ListArticlesByIdsQueryHandler(_context.Articles, _context.Scopes, _context.Policy);
+        var handler = new ListArticlesByIdsQueryHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy);
         var query = new ListArticlesByIdsQuery([_npc.Id, gone.Id]);
 
         Assert.Equal(_npc.Id.Value, Assert.Single(await handler.Handle(query, Token)).Id);
@@ -400,7 +400,7 @@ public sealed class NpcHandlerTests : IAsyncLifetime
     // What another instance of the server would read.
     private Article Stored(Instant? updatedAt, NpcVitals? vitals) =>
         new(
-            _npc.Id, _npc.Scope, _npc.Name, _npc.Category, null, null, _npc.Status, null, null, [], [], _npc.SourceKey,
+            _npc.Id, _npc.Scope, _npc.Texts, _npc.Category, null, null, _npc.Status, [], [], _npc.SourceKey,
             _npc.CreatedAt, updatedAt, null, vitals: vitals);
 
     private static NpcStatblockData Choosing(params (string Choice, string[] Options)[] picks) =>
@@ -419,8 +419,13 @@ public sealed class NpcHandlerTests : IAsyncLifetime
                 """));
 
         return await new SetNpcStatblockCommandHandler(
-                _context.Articles, _context.Scopes, _context.NpcReferencesWith(engine),
-                _context.NpcFightMaximums, _context.Policy, _context.Clock)
+                _context.Articles,
+                _context.Scopes,
+                _context.NpcReferencesWith(engine),
+                _context.NpcFightMaximums,
+                _context.ArticleResponses,
+                _context.Policy,
+                _context.Clock)
             .Handle(new SetNpcStatblockCommand(_npc.Id, statblock), Token);
     }
 
@@ -429,6 +434,7 @@ public sealed class NpcHandlerTests : IAsyncLifetime
                 _context.Articles,
                 _context.Scopes,
                 new CurrentConditions(_context.EntryReplacementCatalog, _context.RulePluginSelection),
+                _context.ArticleResponses,
                 _context.Policy)
             .Handle(new ChangeNpcVitalsCommand(_npc.Id, maximum, damage, 0, []), Token);
 
@@ -460,22 +466,30 @@ public sealed class NpcHandlerTests : IAsyncLifetime
     {
         var target = article ?? _npc;
         return await new UpdateArticleCommandHandler(
-                _context.Articles, _context.Scopes, _context.ArticleDetails, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
+                _context.Articles,
+                _context.Scopes,
+                _context.ArticleDetails,
+                _context.NpcReferences,
+                _context.NpcFightMaximums,
+                _context.ArticleResponses,
+                _context.Policy,
+                _context.Readers,
+                _context.Clock)
             .Handle(
                 new UpdateArticleCommand(
-                    target.Id, target.Name, target.Category, target.Status, null, null, parentId, references ?? [], null, npc),
+                    target.Id, target.Text().Name, target.Category, target.Status, null, null, parentId, references ?? [], null, npc),
                 Token);
     }
 
     private async Task<ArticleResponse> ReleaseAsync(bool isReleased) =>
-        await new SetArticleStatusCommandHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Clock)
+        await new SetArticleStatusCommandHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy, _context.Clock)
             .Handle(SetArticleStatusCommand.ForRelease(_npc.Id, isReleased), Token);
 
     private async Task<ArticleResponse> GetAsync() =>
-        await new GetArticleQueryHandler(_context.Articles, _context.Scopes, _context.Policy)
+        await new GetArticleQueryHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy)
             .Handle(new GetArticleQuery(_npc.Id), Token);
 
     private async Task<IReadOnlyList<ArticleSummaryResponse>> ListAsync() =>
-        await new ListCampaignArticlesQueryHandler(_context.Articles, _context.Campaigns, _context.Policy)
+        await new ListCampaignArticlesQueryHandler(_context.Articles, _context.Campaigns, _context.ArticleResponses, _context.Policy)
             .Handle(new ListCampaignArticlesQuery(_campaign.Id), Token);
 }

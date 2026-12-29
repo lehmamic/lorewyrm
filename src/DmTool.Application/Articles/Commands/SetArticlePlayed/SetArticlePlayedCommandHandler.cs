@@ -8,6 +8,7 @@ namespace DmTool.Application.Articles.Commands.SetArticlePlayed;
 public sealed class SetArticlePlayedCommandHandler(
     IArticleRepository articles,
     ArticleScopes scopes,
+    ArticleResponses responses,
     IAuthorizationPolicy policy,
     IClock clock)
     : ICommandHandler<SetArticlePlayedCommand, ArticleResponse>
@@ -32,6 +33,6 @@ public sealed class SetArticlePlayedCommandHandler(
             await articles.UpdateAsync(article, cancellationToken);
         }
 
-        return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
+        return await responses.CreateAsync(article, grant, cancellationToken);
     }
 }

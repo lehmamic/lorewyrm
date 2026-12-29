@@ -19,6 +19,7 @@ async function run(change: (context: ImportContext) => void = () => {}): Promise
   const context: ImportContext = {
     api,
     isDryRun: false,
+    language: 'en',
     worldName: null,
     wiki: readWiki(join(seed, 'wiki')),
     prototype: readPrototype(join(seed, 'prototype'), ['camp:wiederkehr', 'camp:kornkammer']),
@@ -275,6 +276,96 @@ describe('second import', () => {
     await run();
 
     expect(api.writes).toEqual([`update ${portKey}`]);
+  });
+});
+
+describe('a second language', () => {
+  const tallowKey = 'npc:tallow';
+  const german = (context: ImportContext) => (context.language = 'de');
+  const translated = (context: ImportContext) => {
+    german(context);
+    sourceArticle(context, portKey).name = 'Glutfurt';
+    sourceArticle(context, portKey).content = 'Ein Hafen.';
+  };
+  const textIn = (key: string, language: string) => api.article(key).texts.find((text) => text.language === language);
+
+  beforeEach(async () => {
+    await run();
+  });
+
+  it('is added next to the first, which stays', async () => {
+    const english = structuredClone(api.article(portKey).texts);
+    const tallow = structuredClone(textIn(tallowKey, 'en'));
+
+    const [world, , , campaignArticles] = await run(translated);
+
+    expect([world!.updated.length, world!.created, campaignArticles!.updated.length]).toEqual([8, [], 13]);
+    expect(api.article(portKey).texts).toEqual([
+      ...english,
+      {
+        language: 'de',
+        name: 'Glutfurt',
+        aliases: [],
+        summary: english[0]!.summary,
+        role: null,
+        content: 'Ein Hafen.',
+        npc: null,
+      },
+    ]);
+    expect(textIn(tallowKey, 'en')).toEqual(tallow);
+    expect(textIn(tallowKey, 'de')).toMatchObject({ role: 'Wax trader', npc: { rumours: tallow!.npc!.rumours } });
+  });
+
+  it('changes nothing when the import runs again, whatever the language of the user', async () => {
+    await run(translated);
+
+    for (const userLocale of [null, 'de-CH']) {
+      api.userLocale = userLocale;
+      const german = await run(translated);
+      expect(api.writes).toEqual([]);
+      expect(german.map((report) => report.unchanged)).toEqual([8, 1, 1, 13]);
+
+      await run();
+      expect(api.writes).toEqual([]);
+    }
+  });
+
+  it('is compared by its own text, also when the user sees another one', async () => {
+    await run(translated);
+    api.userLocale = 'de';
+
+    const [world] = await run((context) => (sourceArticle(context, portKey).content = 'New text'));
+
+    expect(api.writes).toEqual([`update ${portKey}`]);
+    expect(world!.updated).toEqual(['Port Ember']);
+    expect(textIn(portKey, 'en')!.content).toBe('New text');
+    expect(textIn(portKey, 'de')!.content).toBe('Ein Hafen.');
+  });
+
+  it('does not take over the summary that the source does not know', async () => {
+    textIn(questKey, 'en')!.summary = 'By hand';
+
+    await run(german);
+
+    expect(textIn(questKey, 'de')!.summary).toBeNull();
+    expect(textIn(questKey, 'en')!.summary).toBe('By hand');
+  });
+
+  it('finds a place by its name in that language', async () => {
+    const scopeId = api.campaignEntries[0]!.id;
+    const chandlers = api.add({ name: 'The Chandlers', category: 'ORGANISATION', scopeId });
+    chandlers.texts.push({ ...chandlers.texts[0]!, language: 'de', name: 'Die Kerzengilde' });
+
+    const [, , , campaignArticles] = await run((context) => {
+      german(context);
+      sourceArticle(context, tallowKey).npc!.group = { key: null, name: 'Die Kerzengilde' };
+    });
+
+    expect(api.article(tallowKey).references[0]).toEqual({
+      field: 'faction',
+      target: { articleId: chandlers.articleId },
+    });
+    expect(campaignArticles!.warnings.join()).not.toContain('Die Kerzengilde');
   });
 });
 

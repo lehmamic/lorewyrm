@@ -231,8 +231,9 @@ public sealed class CompendiumReferencesTests : IAsyncLifetime
 
     private Article Article(ArticleScope scope) =>
         new(
-            ArticleId.New(), scope, "Old gate", ArticleCategory.Geography, parentId: null, order: null, ArticleStatus.Draft,
-            summary: null, $"[it](entry:{Removed})", [], [], "gate", _context.Clock.Now, _context.Clock.Now, deletedAt: null);
+            ArticleId.New(), scope,
+            [new ArticleText(ContentLanguage.English, "Old gate", [], null, null, null, $"[it](entry:{Removed})", NpcTexts.Empty)],
+            ArticleCategory.Geography, parentId: null, order: null, ArticleStatus.Draft, [], [], "gate", _context.Clock.Now, _context.Clock.Now, deletedAt: null);
 
     private async Task RemoveTheOldItem()
     {
@@ -308,8 +309,12 @@ public sealed class CompendiumReferencesTests : IAsyncLifetime
         await new GetCompendiumReferencesQueryHandler(
                 Usage(),
                 new ReferencingObjectDescriber(
-                    _context.Campaigns, _context.Worlds, _context.Sessions, _context.CharacterAccess,
-                    _context.CurrentUser),
+                    _context.Campaigns,
+                    _context.Worlds,
+                    _context.Sessions,
+                    _context.CharacterAccess,
+                    _context.CurrentUser,
+                    _context.Readers),
                 _context.Policy)
             .Handle(new GetCompendiumReferencesQuery(entryId, packId, "en"), Token);
 }

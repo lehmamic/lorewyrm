@@ -31,7 +31,13 @@ public sealed class PlayedSceneTests
             _context.Sessions,
             new SessionAccess(_context.Campaigns),
             new SessionResponses(
-                _context.Users, _context.Articles, _context.Worlds, _context.OpponentNames, _context.CurrentUser, _context.Policy),
+                _context.Users,
+                _context.Articles,
+                _context.Worlds,
+                _context.OpponentNames,
+                _context.Readers,
+                _context.CurrentUser,
+                _context.Policy),
             new SessionNotifier(
                 new InMemoryNotificationRepository(),
                 _context.CurrentUser,

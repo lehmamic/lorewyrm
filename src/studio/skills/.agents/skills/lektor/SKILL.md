@@ -84,6 +84,8 @@ One row for each paragraph that changed, also for a text without problems in its
 
 ### Save
 
+Check and rework one language of an article at a time: `get_article` with `language` reads another of its `languages`. Judge each text on its own, and report a difference between two of them as a finding.
+
 `update_article` replaces everything it gets and empties the summary, content, parent and references that you leave out. So read the article with `get_article` right before and pass on the rest unchanged. The details of an NPC go into `npc` as a whole, or stay out when none of them changed. For an own entry in a session `update_session_log` replaces the text and the character, so pass on the `characterId` of a diary; the entries of others cannot be changed.
 
 ## A whole world or campaign

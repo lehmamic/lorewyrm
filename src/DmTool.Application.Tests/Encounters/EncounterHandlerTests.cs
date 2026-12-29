@@ -78,7 +78,7 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
 
     private EncounterAccess Access => new(_context.Campaigns);
 
-    private EncounterResponses Responses => new(_context.Characters, _context.Articles, _sessions, _context.OpponentNames);
+    private EncounterResponses Responses => new(_context.Characters, _context.Articles, _sessions, _context.OpponentNames, _context.Readers);
 
     private EncounterEditor Editor => new(_encounters, Access, Responses, _context.Clock);
 
@@ -630,7 +630,7 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
     private Article Npc(NpcStatblock? statblock)
     {
         var npc = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Vex", ArticleCategory.Person));
-        npc.ChangeNpc(new NpcDetails(null, null, null, null, null, null, statblock, []), WorldFactory.CreatedAt);
+        npc.ChangeNpc(new NpcDetails(statblock, []), WorldFactory.CreatedAt);
         return npc;
     }
 

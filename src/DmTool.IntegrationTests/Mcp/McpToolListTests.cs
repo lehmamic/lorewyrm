@@ -20,7 +20,8 @@ public sealed partial class McpToolListTests(SharedApi factory)
 
     private static readonly string[] WriteTools =
     [
-        "add_character_item", "add_date_proposal", "add_session_log", "change_character_item", "change_character_play",
+        "add_character_item", "add_date_proposal", "add_session_log", "assign_article_language", "change_character_item",
+        "change_character_play",
         "change_character_workflow_step", "change_encounter_combatants", "change_encounter_participants", "change_session_prep_tasks",
         "change_session_scenes", "complete_character_workflow", "copy_monster_to_statblock", "create_article", "create_campaign",
         "create_campaign_character", "create_character", "create_encounter", "create_session", "create_statblock", "create_world",

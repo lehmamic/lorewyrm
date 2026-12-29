@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
 using DmTool.Application.Characters;
 using DmTool.Domain.Articles;
@@ -19,7 +20,8 @@ public sealed class ReferencingObjectDescriber(
     IWorldRepository worlds,
     ISessionRepository sessions,
     CharacterAccess characterAccess,
-    ICurrentUser currentUser)
+    ICurrentUser currentUser,
+    ReaderLanguage readers)
 {
     internal async Task<IReadOnlyList<CompendiumReferenceResponse>> DescribeAsync(
         IReadOnlyCollection<EntryReferenceHit> hits,
@@ -42,6 +44,8 @@ public sealed class ReferencingObjectDescriber(
                 ],
                 cancellationToken))
             .ToDictionary(world => world.Id);
+
+        var reader = await readers.GetAsync(cancellationToken);
 
         return
         [
@@ -79,7 +83,7 @@ public sealed class ReferencingObjectDescriber(
                     characterAccess.CanRead(character, campaign, policy)),
                 Statblock statblock => (statblock.Name, null, null, statblock.IsDeleted, editsCampaign),
                 Article article => (
-                    article.Name, article.Category, null, article.IsDeleted,
+                    article.TextFor(reader).Name, article.Category, null, article.IsDeleted,
                     article.Scope.IsCampaign ? editsCampaign : editsWorld),
                 Encounter encounter => (encounter.Title, null, null, encounter.IsDeleted, editsCampaign),
                 Session session => (session.Title, null, null, session.IsDeleted, editsCampaign),

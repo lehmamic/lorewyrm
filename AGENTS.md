@@ -90,7 +90,7 @@ Read the page before you work on its topic:
 - **MUST** show texts and values of plugins, the compendium and books through `useMeasures()`. **NEVER** save or send a converted value.
 - **MUST** keep tab, search, filter, loaded pages and a selected detail in the URL with `useUrlState`. Dialogs, menus, input and side tools stay out of it.
 - **MUST** register an action of the app or an entity that can be opened with `useRegisterAppCommands`, and a side tool in
-  `src/packages/shared/src/side-tools/core-side-tools.tsx`.
+  `src/packages/shared/src/side-tools/core-side-tools.tsx`, one that only the Studio has through `sideTools` of `AppRoot`.
 - **MUST** declare the `effect` of a command truthfully: `Change` for everything that writes data. The agent gets every other command.
 - **NEVER** ask before deleting. Delete at once and offer undo with `useUndoToast`.
 - **MUST** announce unsaved input of an editor outside a dialog with `useAnnounceUnsavedInput`. The update of the Studio and the agent wait for it.

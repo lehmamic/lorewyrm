@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./testing": "./src/test/testing.ts",
     "./rule-engine": "./src/rule-engine/index.ts",
     "./character-sheet": "./src/character-sheet/index.ts",
     "./workflows": "./src/workflows/index.ts"

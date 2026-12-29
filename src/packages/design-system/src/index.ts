@@ -228,7 +228,6 @@ export {
   type AppShellProps,
 } from './components/layout/app-shell';
 export { AppShellAside, type AppShellAsideProps } from './components/layout/app-shell-aside';
-export { AppShellAsideKind } from './components/layout/app-shell-aside-kind';
 export { ContentArea, type ContentAreaProps } from './components/layout/content-area';
 export { ContentWidth } from './components/layout/content-width';
 export {

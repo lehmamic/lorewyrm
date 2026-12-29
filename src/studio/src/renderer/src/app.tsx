@@ -3,16 +3,15 @@ import { createHashRouter } from 'react-router';
 import { createWorkerPluginHost } from '@lorewyrm/plugin-host-worker';
 import { AppRoot, type ImageUrl } from '@lorewyrm/shared';
 
-import { AgentPanel } from './agent/agent-panel';
+import { agentSideTool } from './agent/agent-side-tool';
 import { AgentStore } from './agent/agent-store';
 import { AgentStoreContext } from './agent/agent-store-context';
-import { AgentToggle } from './agent/agent-toggle';
 import { AppControl } from './app-control/app-control';
 import { useStudioSession } from './auth/use-studio-session';
 import { CopyLinkButton } from './commands/copy-link-button';
 import { StudioCommands } from './commands/studio-commands';
 import { StudioImageGenerator } from './images/studio-image-generator';
-import { loadStudioMessages } from './locales/load-studio-messages';
+import { studioCatalogs } from './locales/studio-catalogs';
 import { createStudioPlatform } from './platform/create-studio-platform';
 import { fetchGraphQL } from './relay/fetch-graphql';
 import { agentSettingsExtension } from './settings/agent-settings-extension';
@@ -35,16 +34,15 @@ const shellActions = (
   <>
     <UpdateNotice />
     <CopyLinkButton />
-    <AgentToggle />
   </>
 );
-const shellAside = <AgentPanel />;
+const sideTools = [agentSideTool];
 
 const imageUrl: ImageUrl = (imageId, campaignId) =>
   `lorewyrm-image://${encodeURIComponent(imageId)}${campaignId ? `?campaignId=${encodeURIComponent(campaignId)}` : ''}`;
 
 const platform = createStudioPlatform(window.studio);
-const agentStore = new AgentStore(window.studio.agents, platform.storage);
+const agentStore = new AgentStore(window.studio.agents);
 const updateStore = new UpdateStore(window.studio.updates);
 
 export function App() {
@@ -61,8 +59,8 @@ export function App() {
           settingsExtensions={settingsExtensions}
           shellExtension={shellExtension}
           shellActions={shellActions}
-          shellAside={shellAside}
-          loadMessages={loadStudioMessages}
+          sideTools={sideTools}
+          appCatalogs={studioCatalogs}
           imageUrl={imageUrl}
           imageGenerator={StudioImageGenerator}
           createPluginHost={createWorkerPluginHost}

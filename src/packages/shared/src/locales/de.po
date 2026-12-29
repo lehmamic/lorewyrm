@@ -3821,7 +3821,6 @@ msgstr "Mehr laden"
 #: src/packages/shared/src/pages/page-query-boundary.tsx
 #: src/packages/shared/src/pages/print/print-story-page.tsx
 #: src/packages/shared/src/print/cards/print-entry-cards.tsx
-#: src/packages/shared/src/print/print-layout.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 #: src/packages/shared/src/session-logs/session-logs.tsx

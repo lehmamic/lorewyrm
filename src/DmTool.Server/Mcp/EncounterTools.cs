@@ -81,7 +81,7 @@ public sealed class EncounterTools(IMediator mediator)
             new ChangeEncounterCombatantsCommand(EncounterId.From(encounterId), combatants), cancellationToken));
 
     [McpServerTool(Name = "change_encounter_participants")]
-    [Description("Sets which characters take part in an encounter.")]
+    [Description("Replaces which characters take part in an encounter. Read the encounter first and pass every character that should stay, or leave characterIds out to follow all active characters.")]
     public async Task<EncounterResponse> ChangeEncounterParticipants(
         [Description("The id of the encounter (a UUID).")] Guid encounterId,
         [Description("The ids of the characters (UUIDs), or null for all active characters of the campaign.")] IReadOnlyList<Guid>? characterIds = null,

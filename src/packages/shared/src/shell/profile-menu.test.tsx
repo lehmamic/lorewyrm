@@ -1,7 +1,8 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { Locale } from '../i18n/locale';
 import { createFixtureApi } from '../test/api-fixtures';
 import { renderApp } from '../test/render-app';
 import { createTestPlatform, testStudioDownloadUrl } from '../test/test-platform';
@@ -72,6 +73,27 @@ describe('ProfileMenu', () => {
     await waitFor(() =>
       expect(onMutation).toHaveBeenCalledWith('useUpdateMyPreferencesMutation', { input: { locale: 'de' } }),
     );
+  });
+
+  it('translates the page and the menu in the moment the language changes', async () => {
+    renderApp({ locale: Locale.German });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Profil und Einstellungen' }));
+    (await screen.findByRole('menuitem', { name: 'Sprache: Deutsch' })).focus();
+    await user.keyboard('{ArrowRight}');
+
+    // Nothing is awaited after the click: a switch that has to fetch the texts first can fail.
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: 'English' }));
+
+    expect(screen.getByText('My characters')).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('en');
+
+    await openMenu();
+    const menu = await screen.findByRole('menu');
+    expect(menu).toHaveTextContent('Settings');
+    expect(menu).toHaveTextContent('Theme');
+    expect(menu).toHaveTextContent('Language: English');
+    expect(menu).toHaveTextContent('Sign out');
   });
 
   it('offers the Studio also after the hint was dismissed', async () => {

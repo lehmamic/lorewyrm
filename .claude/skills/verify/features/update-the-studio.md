@@ -43,9 +43,9 @@ shot downloaded
 
 ```steps gm on studio with update 9.9.0
 goto /
-click button "Open agent"
-click in complementary "Agent" button "Start session"
-see in complementary "Agent" tab /^Running/
+click in navigation "Tools" button "Agent"
+click in complementary "Tool: Agent" button "Start session"
+see in complementary "Tool: Agent" tab /^Running/
 click button ="Update"
 see dialog "Version 9.9.0 is ready"
 click in dialog "Version 9.9.0 is ready" button "Restart and update"
@@ -53,16 +53,16 @@ text in dialog "Version 9.9.0 is ready" alert "An agent is still working."
 shot refused
 press "Escape"
 gone dialog "Version 9.9.0 is ready"
-see in complementary "Agent" tab /^Running/
+see in complementary "Tool: Agent" tab /^Running/
 ```
 
 - **End the agent.**
 
 ```steps gm on studio with update 9.9.0
-click in complementary "Agent" button ="End"
-see in complementary "Agent" button "Start session"
-click in complementary "Agent" button "Close agent"
-gone complementary "Agent"
+click in complementary "Tool: Agent" button ="End"
+see in complementary "Tool: Agent" button "Start session"
+click in complementary "Tool: Agent" button "Close"
+gone complementary "Tool: Agent"
 ```
 
 ## Gotchas

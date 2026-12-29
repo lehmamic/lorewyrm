@@ -5,6 +5,7 @@ A game master writes articles in a tree. A draft or a ready article is visible t
 ## Sub-features
 
 - `article-edit` changes the Markdown text of an article and keeps it.
+- `article-read-wide` uses the width of the page for the text.
 - `article-draft-hidden` hides drafts from players.
 - `article-ready` marks an article as fully prepared, still hidden from players.
 - `article-status-filter` filters the tree by status and keeps the filter in the URL.
@@ -57,6 +58,15 @@ see h2 "The wax cellar"
 see text "leads to the sea."
 reload
 see text "leads to the sea."
+```
+
+- **Read it on a wide screen.** The text uses the room beside the details.
+
+```steps gm
+size 1920 1080
+min-width text "leads to the sea." 1000
+shot wide
+size 1440 900
 ```
 
 - **Mark it ready** from the menu. The tree shows it.

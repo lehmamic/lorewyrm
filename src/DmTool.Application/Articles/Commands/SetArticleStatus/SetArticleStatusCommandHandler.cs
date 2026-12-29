@@ -8,6 +8,7 @@ namespace DmTool.Application.Articles.Commands.SetArticleStatus;
 public sealed class SetArticleStatusCommandHandler(
     IArticleRepository articles,
     ArticleScopes scopes,
+    ArticleResponses responses,
     IAuthorizationPolicy policy,
     IClock clock)
     : ICommandHandler<SetArticleStatusCommand, ArticleResponse>
@@ -23,6 +24,6 @@ public sealed class SetArticleStatusCommandHandler(
             await articles.UpdateAsync(article, cancellationToken);
         }
 
-        return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
+        return await responses.CreateAsync(article, grant, cancellationToken);
     }
 }

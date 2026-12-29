@@ -6,47 +6,63 @@ using DmTool.Domain.Campaigns;
 
 namespace DmTool.Application.Articles;
 
-internal static class ArticleResponses
+public sealed class ArticleResponses(
+    IArticleRepository articles, ArticleScopes scopes, IAuthorizationPolicy policy, ReaderLanguage readers)
 {
-    public static async Task<ArticleResponse> ToResponseAsync(
-        this Article article,
-        ArticleScopeGrant grant,
-        IArticleRepository articles,
-        ArticleScopes scopes,
-        IAuthorizationPolicy policy,
-        CancellationToken cancellationToken)
+    // Asked: read the article as a reader of that language would.
+    internal async Task<ArticleResponse> CreateAsync(
+        Article article, ArticleScopeGrant grant, CancellationToken cancellationToken, ContentLanguage? asked = null)
     {
-        var (references, transitions, role) = await article.VisibleLinksAsync(grant, articles, scopes, policy, cancellationToken);
+        var reader = await readers.GetAsync(cancellationToken);
+        var text = article.TextFor(asked ?? reader);
+        var (references, transitions, role) = await VisibleLinksAsync(article, text, grant, reader, cancellationToken);
         var (playedAt, isPlayed) = article.RevealPlayed(policy, grant.SeesOnlyPublished ? null : grant.Campaign);
         var response = article.ToResponse(
-            references, transitions, article.RevealNpc(grant, policy), grant.CanEdit, playedAt, isPlayed);
+            text.Name,
+            text.Aliases,
+            text.Summary,
+            text.Content,
+            text.Role,
+            text.Language.Value,
+            [.. article.Texts.Select(written => written.Language.Value).Order(StringComparer.Ordinal)],
+            references,
+            transitions,
+            RevealNpc(article, text, grant),
+            grant.CanEdit,
+            playedAt,
+            isPlayed);
 
         return grant.SeesOnlyPublished
             ? response with
             {
                 Role = role,
                 SourceKey = null,
-                ParentId = await article.PublishedParentIdAsync(articles, cancellationToken),
+                ParentId = await PublishedParentIdAsync(article, cancellationToken),
             }
             : response;
     }
 
-    public static IReadOnlyList<ArticleSummaryResponse> ToSummaries(
-        this IEnumerable<Article> articles, IAuthorizationPolicy policy, Campaign? campaign) =>
-    [
-        .. articles.OrderBy(article => article.Name, StringComparer.CurrentCultureIgnoreCase)
-            .Select(article => article.ToSummary(policy, campaign)),
-    ];
-
-    public static IReadOnlyList<ArticleSummaryResponse> ToPublishedSummaries(
-        this IEnumerable<Article> articles, IAuthorizationPolicy policy)
+    internal async Task<IReadOnlyList<ArticleSummaryResponse>> SummariesAsync(
+        IEnumerable<Article> found, Campaign? campaign, CancellationToken cancellationToken)
     {
-        var published = articles.Where(article => article.IsPublished).ToList();
+        var reader = await readers.GetAsync(cancellationToken);
+
+        return
+        [
+            .. found.OrderBy(article => article.TextFor(reader).Name, StringComparer.CurrentCultureIgnoreCase)
+                .Select(article => article.ToSummary(reader, policy, campaign)),
+        ];
+    }
+
+    internal async Task<IReadOnlyList<ArticleSummaryResponse>> PublishedSummariesAsync(
+        IEnumerable<Article> found, CancellationToken cancellationToken)
+    {
+        var published = found.Where(article => article.IsPublished).ToList();
         var ids = published.Select(article => article.Id.Value).ToHashSet();
 
         return
         [
-            .. published.ToSummaries(policy, campaign: null).Select(summary => summary with
+            .. (await SummariesAsync(published, campaign: null, cancellationToken)).Select(summary => summary with
             {
                 SourceKey = null,
                 ParentId = summary.ParentId is { } parentId && ids.Contains(parentId) ? parentId : null,
@@ -54,43 +70,16 @@ internal static class ArticleResponses
         ];
     }
 
-    public static async Task<IReadOnlyDictionary<ArticleId, Article>> VisibleTargetsAsync(
-        this IArticleRepository articles,
-        IReadOnlyCollection<ArticleId> ids,
-        ArticleScope scope,
-        ArticleScopes scopes,
-        IAuthorizationPolicy policy,
-        CancellationToken cancellationToken)
-    {
-        if (ids.Count == 0)
-        {
-            return new Dictionary<ArticleId, Article>();
-        }
-
-        var visibility = await scopes.VisibilityAsync(scope, policy, cancellationToken);
-
-        return (await articles.ListByIdsAsync(ids, cancellationToken))
-            .Where(visibility.CanSee)
-            .ToDictionary(target => target.Id);
-    }
-
-    public static string? VisibleRole(
-        this Article article, IReadOnlyDictionary<ArticleId, Article> visibleTargets, bool seesOnlyPublished) =>
-        !seesOnlyPublished || article.RoleSource is not { } source || visibleTargets.ContainsKey(source)
-            ? article.Role
-            : null;
-
-    private static async Task<(IReadOnlyList<ArticleReferenceResponse> References, IReadOnlyList<SceneTransitionResponse> Transitions, string? Role)> VisibleLinksAsync(
-        this Article article,
+    private async Task<(IReadOnlyList<ArticleReferenceResponse> References, IReadOnlyList<SceneTransitionResponse> Transitions, string? Role)> VisibleLinksAsync(
+        Article article,
+        ArticleText text,
         ArticleScopeGrant grant,
-        IArticleRepository articles,
-        ArticleScopes scopes,
-        IAuthorizationPolicy policy,
+        ContentLanguage reader,
         CancellationToken cancellationToken)
     {
         var ids = article.References.Select(reference => reference.Target)
             .Concat(article.Transitions.Select(transition => transition.Target))
-            .Concat(article.RoleSource is { } source ? [source] : [])
+            .Concat(text.RoleSource is { } source ? [source] : [])
             .ToHashSet();
 
         var targets = await articles.VisibleTargetsAsync(
@@ -103,21 +92,21 @@ internal static class ArticleResponses
             .Select(reference => new ArticleReferenceResponse(
                 reference.Field,
                 grant.SeesOnlyPublished
-                    ? targets[reference.Target].ToSummary(policy, campaign) with { SourceKey = null, ParentId = null }
-                    : targets[reference.Target].ToSummary(policy, campaign)))
+                    ? targets[reference.Target].ToSummary(reader, policy, campaign) with { SourceKey = null, ParentId = null }
+                    : targets[reference.Target].ToSummary(reader, policy, campaign)))
             .ToList();
 
         var transitions = article.Transitions
             .Where(_ => !grant.SeesOnlyPublished)
             .Where(transition => targets.TryGetValue(transition.Target, out var target) && article.CanLeadTo(target))
             .Select(transition => new SceneTransitionResponse(
-                targets[transition.Target].ToSummary(policy, campaign), transition.Condition))
+                targets[transition.Target].ToSummary(reader, policy, campaign), transition.Condition))
             .ToList();
 
-        return (references, transitions, article.VisibleRole(targets, grant.SeesOnlyPublished));
+        return (references, transitions, text.VisibleRole(targets, grant.SeesOnlyPublished));
     }
 
-    private static NpcDetailsResponse? RevealNpc(this Article article, ArticleScopeGrant grant, IAuthorizationPolicy policy)
+    private NpcDetailsResponse? RevealNpc(Article article, ArticleText text, ArticleScopeGrant grant)
     {
         if (!article.IsNpc || grant.Campaign is not { } campaign)
         {
@@ -127,22 +116,18 @@ internal static class ArticleResponses
         var npc = article.Npc ?? NpcDetails.Empty;
 
         return new NpcDetailsResponse(
-            npc.Appearance,
-            npc.Background,
-            RevealText(npc.Motivation),
-            RevealText(npc.Relationships),
-            RevealText(npc.Rumours),
-            RevealText(npc.Secret),
+            text.Npc.Appearance,
+            text.Npc.Background,
+            policy.Reveal(text.Npc.Motivation, campaign),
+            policy.Reveal(text.Npc.Relationships, campaign),
+            policy.Reveal(text.Npc.Rumours, campaign),
+            policy.Reveal(text.Npc.Secret, campaign),
             npc.Statblock is { } statblock ? policy.Reveal(statblock, campaign.Members)?.ToResponse() : null,
             policy.Reveal(npc.Loot, campaign.Members)?.Select(item => item.ToResponse()).ToList(),
             policy.Reveal(article.Vitals ?? new(NpcVitals.None), campaign.Members)?.ToResponse());
-
-        string? RevealText(GameMasterSecret<string>? text) =>
-            text is { } secret ? policy.Reveal(secret, campaign.Members) : null;
     }
 
-    private static async Task<Guid?> PublishedParentIdAsync(
-        this Article article, IArticleRepository articles, CancellationToken cancellationToken) =>
+    private async Task<Guid?> PublishedParentIdAsync(Article article, CancellationToken cancellationToken) =>
         article.ParentId is { } parentId
         && await articles.FindByIdAsync(parentId, cancellationToken) is { IsDeleted: false, IsPublished: true } parent
             ? parent.Id.Value

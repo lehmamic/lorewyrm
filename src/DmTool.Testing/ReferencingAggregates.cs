@@ -60,12 +60,15 @@ public static class ReferencingAggregates
 
     private static Article Article(NpcStatblock statblock, params LootItem[] loot) =>
         new(
-            ArticleId.New(), ArticleScope.OfCampaign(WorldId.New(), CampaignId.New()), "Vex", ArticleCategory.Person, parentId: null,
-            order: null, ArticleStatus.Draft, Link, Link, [new ArticleReference("home", ArticleId.New())],
-            [new SceneTransition(ArticleId.New(), Link)], "vex", Now, Now, deletedAt: null,
-            new NpcDetails(Link, Link, Link, Link, Link, Link, statblock, loot),
-            aliases: ["V"], role: Link, assignedNpcs: [ArticleId.New()],
+            ArticleId.New(), ArticleScope.OfCampaign(WorldId.New(), CampaignId.New()),
+            [ArticleText(ContentLanguage.German), ArticleText(ContentLanguage.English)],
+            ArticleCategory.Person, parentId: null, order: null, ArticleStatus.Draft,
+            [new ArticleReference("home", ArticleId.New())], [new SceneTransition(ArticleId.New(), Link)], "vex", Now, Now,
+            deletedAt: null, new NpcDetails(statblock, loot), assignedNpcs: [ArticleId.New()],
             vitals: new NpcVitals(10, 1, 0, [new FighterCondition(OldId, 1)]));
+
+    private static ArticleText ArticleText(ContentLanguage language) =>
+        new(language, "Vex", ["V"], Link, Link, null, Link, new NpcTexts(Link, Link, Link, Link, Link, Link));
 
     private static Encounter Encounter() =>
         new(

@@ -6,7 +6,7 @@ using Mediator;
 namespace DmTool.Application.Links.Queries.ListWorldLinkTargets;
 
 public sealed class ListWorldLinkTargetsQueryHandler(
-    IArticleRepository articles, ArticleScopes scopes, IAuthorizationPolicy policy)
+    IArticleRepository articles, ArticleScopes scopes, IAuthorizationPolicy policy, ReaderLanguage readers)
     : IQueryHandler<ListWorldLinkTargetsQuery, IReadOnlyList<LinkTargetResponse>>
 {
     public async ValueTask<IReadOnlyList<LinkTargetResponse>> Handle(
@@ -14,11 +14,13 @@ public sealed class ListWorldLinkTargetsQueryHandler(
     {
         var grant = await scopes.AuthorizeAsync(query.WorldId, null, ArticleAccessLevel.View, policy, cancellationToken);
 
+        var reader = await readers.GetAsync(cancellationToken);
+
         return
         [
             .. (await articles.ListByScopeAsync(grant.Scope, cancellationToken))
                 .Where(article => !grant.SeesOnlyPublished || article.IsPublished)
-                .Select(article => article.ToLinkTarget()),
+                .Select(article => article.ToLinkTarget(reader)),
         ];
     }
 }

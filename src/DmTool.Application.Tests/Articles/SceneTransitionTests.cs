@@ -110,15 +110,23 @@ public sealed class SceneTransitionTests
         _context.Articles.Seed(ArticleFactory.InCampaign(campaign, name, category, parent));
 
     private async Task<ArticleResponse> Set(Article scene, params SceneTransitionData[] transitions) =>
-        await new SetSceneTransitionsCommandHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Clock)
+        await new SetSceneTransitionsCommandHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy, _context.Clock)
             .Handle(new SetSceneTransitionsCommand(scene.Id, transitions), Token);
 
     private async Task<ArticleResponse> Update(Article scene, IReadOnlyList<SceneTransitionData>? transitions) =>
         await new UpdateArticleCommandHandler(
-                _context.Articles, _context.Scopes, _context.ArticleDetails, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
+                _context.Articles,
+                _context.Scopes,
+                _context.ArticleDetails,
+                _context.NpcReferences,
+                _context.NpcFightMaximums,
+                _context.ArticleResponses,
+                _context.Policy,
+                _context.Readers,
+                _context.Clock)
             .Handle(
                 new UpdateArticleCommand(
-                    scene.Id, scene.Name, scene.Category, scene.Status, null, "New text", scene.ParentId, [], transitions),
+                    scene.Id, scene.Text().Name, scene.Category, scene.Status, null, "New text", scene.ParentId, [], transitions),
                 Token);
 
     private async Task<IReadOnlyList<SceneLinkResponse>> List(Campaign campaign) =>

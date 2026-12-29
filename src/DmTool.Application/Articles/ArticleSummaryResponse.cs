@@ -15,4 +15,5 @@ public sealed record ArticleSummaryResponse(
     string? SourceKey,
     bool IsReleased,
     Instant? PlayedAt,
-    bool? IsPlayed);
+    bool? IsPlayed,
+    IReadOnlyList<string> SearchTexts);

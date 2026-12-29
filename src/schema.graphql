@@ -211,6 +211,9 @@ type Mutation {
     @cost(weight: "10")
   updateArticle(input: UpdateArticleInput!): UpdateArticlePayload!
     @cost(weight: "10")
+  "Says that the text in one language is in fact written in another one. The article must not have a text in that one yet."
+  assignArticleLanguage(input: AssignArticleLanguageInput!): AssignArticleLanguagePayload!
+    @cost(weight: "10")
   "Changes only the status of an article. PUBLISHED shows it to the players of the campaign or the readers of the world, every other status hides it."
   setArticleStatus(input: SetArticleStatusInput!): SetArticleStatusPayload!
     @cost(weight: "10")
@@ -557,6 +560,8 @@ type Appearance {
 
 type Article implements Node {
   id: ID!
+  "The texts of the article in every language, for those who may edit it. Empty for everyone else."
+  texts: [ArticleText!]! @cost(weight: "10")
   "The NPCs of a plot or a scene, with those of the plots above it. Empty for players and for every other article."
   assignedNpcs: [AssignedNpc!]! @cost(weight: "10")
   "The character of an NPC while it accompanies the group, when the viewer may open it."
@@ -590,6 +595,23 @@ type Article implements Node {
   playedAt: DateTime
   "Whether it has been played. Game master only: null for players and for everything but a plot or a scene of a campaign."
   isPlayed: Boolean
+  "The language of the shown texts: that of the user, else English, else the one the article has."
+  language: String!
+  "The languages the article has a text in."
+  languages: [String!]!
+}
+
+type ArticleNpcTexts {
+  appearance: String
+  background: String
+  "Null for everyone but game masters."
+  motivation: String
+  "Null for everyone but game masters."
+  relationships: String
+  "Null for everyone but game masters."
+  rumours: String
+  "Null for everyone but game masters."
+  secret: String
 }
 
 type ArticleReference {
@@ -613,6 +635,26 @@ type ArticleSummary {
   playedAt: DateTime
   "Whether it has been played. Game master only: null for players and for everything but a plot or a scene of a campaign."
   isPlayed: Boolean
+  "Names, aliases and short descriptions in the languages that are not shown, so that a search finds them."
+  searchTexts: [String!]!
+}
+
+"What an article says in one language. Its category, parent, references, stat block and loot are the same in all of them."
+type ArticleText {
+  "The language of the text, such as de."
+  language: String!
+  name: String!
+  aliases: [String!]!
+  summary: String
+  role: String
+  content: String
+  "The texts of an NPC. Null for everything but a person of a campaign."
+  npc: ArticleNpcTexts
+}
+
+type AssignArticleLanguagePayload {
+  article: Article
+  errors: [AssignArticleLanguageError!]
 }
 
 type AssignBookPayload {
@@ -1618,6 +1660,8 @@ type LinkTarget {
   aliases: [String!]!
   category: ArticleCategory
   isCampaignArticle: Boolean!
+  "Names and aliases in the languages that are not shown, so that a search finds them."
+  searchTexts: [String!]!
 }
 
 type LockCampaignBookPayload {
@@ -1830,6 +1874,8 @@ type NpcSummary {
   parent: NpcParent
   affiliation: String @deprecated(reason: "Use faction.")
   residence: String @deprecated(reason: "Use location.")
+  "Names, aliases and short descriptions in the languages that are not shown, so that a search finds them."
+  searchTexts: [String!]!
 }
 
 "Hit points and conditions of an NPC without a character sheet. A fight shows the same values."
@@ -2738,6 +2784,8 @@ union AddSessionLogError = ValidationError
 
 union AnswerNpcReturnError = ValidationError
 
+union AssignArticleLanguageError = ValidationError
+
 union AssignBookError = ValidationError
 
 union AssignCharacterError = ValidationError
@@ -3045,9 +3093,34 @@ input AppearanceInput {
   coverImageId: UUID
 }
 
+input ArticleNpcTextsInput {
+  appearance: String
+  background: String
+  motivation: String
+  relationships: String
+  rumours: String
+  secret: String
+}
+
 input ArticleReferenceInput {
   targetId: ID!
   field: String!
+}
+
+input ArticleTextInput {
+  language: String!
+  name: String!
+  aliases: [String!]
+  summary: String
+  role: String
+  content: String
+  npc: ArticleNpcTextsInput
+}
+
+input AssignArticleLanguageInput {
+  id: ID!
+  from: String!
+  to: String!
 }
 
 input AssignBookInput {
@@ -3275,6 +3348,10 @@ input CreateArticleInput {
   aliases: [String!]
   "What a person is or does, as free text."
   role: String
+  "The language of the texts above, de or en. Without a value the language of the user."
+  language: String
+  "The texts of the other languages."
+  otherTexts: [ArticleTextInput!]
 }
 
 input CreateCampaignInput {
@@ -3885,6 +3962,10 @@ input UpdateArticleInput {
   aliases: [String!]
   "What a person is or does, as free text. Without a value it stays as it is, an empty text removes it."
   role: String
+  "The language of the texts above, de or en, added when the article has none in it. Without a value the language that is shown to the user."
+  language: String
+  "Replaces the texts of all other languages, an empty list removes them. Without a value they stay as they are. In each, aliases, role and npc stay without a value."
+  otherTexts: [ArticleTextInput!]
 }
 
 input UpdateCampaignBasicsInput {

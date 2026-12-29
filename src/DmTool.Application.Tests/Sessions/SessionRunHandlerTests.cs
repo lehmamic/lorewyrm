@@ -194,7 +194,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         var vex = Npc("Vex", null);
         var sheet = Add(SheetOf(vex, """{"values":{"initiative":5}}"""));
         vex.ChangeNpc(
-            new NpcDetails(null, null, null, null, null, null, NpcStatblock.OfCharacter(sheet.Id), []), WorldFactory.CreatedAt);
+            new NpcDetails(NpcStatblock.OfCharacter(sheet.Id), []), WorldFactory.CreatedAt);
         Add(Calculated("Mira", """{"values":{"initiative":3},"resources":{"hitPoints":{"max":24}}}"""));
         var encounter = Ambush(
             Row("Cave Toad", CombatantSource.OfEntry(CompendiumEntryId.From(CaveToad)), 2),
@@ -283,7 +283,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
 
         Assert.Equal(["Mira", "Tom"], PartyNames(following.Id).Order());
         Assert.Equal(["Mira"], PartyNames(chosen.Id));
-        var shown = await new EncounterResponses(_context.Characters, _context.Articles, _sessions, _context.OpponentNames)
+        var shown = await new EncounterResponses(_context.Characters, _context.Articles, _sessions, _context.OpponentNames, _context.Readers)
             .CreateAsync(chosen, _campaign, Token);
         Assert.Equal([("Mira", true), ("Tom", false)], shown.Party.Select(character => (character.Name, character.TakesPart)));
     }
@@ -1040,16 +1040,28 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
 
     private async Task<ArticleResponse> SetStatblockAsync(Article npc, NpcStatblockData? statblock) =>
         await new SetNpcStatblockCommandHandler(
-                _context.Articles, _context.Scopes, _context.NpcReferencesWith(_engine),
-                _context.NpcFightMaximumsWith(_sessions, _engine), _context.Policy, _context.Clock)
+                _context.Articles,
+                _context.Scopes,
+                _context.NpcReferencesWith(_engine),
+                _context.NpcFightMaximumsWith(_sessions, _engine),
+                _context.ArticleResponses,
+                _context.Policy,
+                _context.Clock)
             .Handle(new SetNpcStatblockCommand(npc.Id, statblock), Token);
 
     private async Task<ArticleResponse> UpdateNpcAsync(Article npc, NpcDetailsData details) =>
         await new UpdateArticleCommandHandler(
-                _context.Articles, _context.Scopes, _context.ArticleDetailsWith(_engine), _context.NpcReferencesWith(_engine),
-                _context.NpcFightMaximumsWith(_sessions, _engine), _context.Policy, _context.Clock)
+                _context.Articles,
+                _context.Scopes,
+                _context.ArticleDetailsWith(_engine),
+                _context.NpcReferencesWith(_engine),
+                _context.NpcFightMaximumsWith(_sessions, _engine),
+                _context.ArticleResponses,
+                _context.Policy,
+                _context.Readers,
+                _context.Clock)
             .Handle(
-                new UpdateArticleCommand(npc.Id, npc.Name, npc.Category, npc.Status, null, null, null, [], Npc: details), Token);
+                new UpdateArticleCommand(npc.Id, npc.Text().Name, npc.Category, npc.Status, null, null, null, [], Npc: details), Token);
 
     private static Combatant Toad(int quantity) =>
         Row("Cave Toad", CombatantSource.OfEntry(CompendiumEntryId.From(CaveToad)), quantity);
@@ -1073,7 +1085,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     private Article Npc(string name, NpcStatblock? statblock)
     {
         var npc = _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, name, ArticleCategory.Person));
-        npc.ChangeNpc(new NpcDetails(null, null, null, null, null, null, statblock, []), WorldFactory.CreatedAt);
+        npc.ChangeNpc(new NpcDetails(statblock, []), WorldFactory.CreatedAt);
         return npc;
     }
 
@@ -1125,7 +1137,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     private Character SheetOf(Article npc, string stats)
     {
         var character = Character.StartForNpc(
-            npc.Id, _campaign.Id, _campaign.RuleSystemId, npc.Name, "create", "review", "{}", StateVersions.Current, WorldFactory.CreatedAt);
+            npc.Id, _campaign.Id, _campaign.RuleSystemId, npc.Text().Name, "create", "review", "{}", StateVersions.Current, WorldFactory.CreatedAt);
         character.CompleteWorkflow(WorldFactory.CreatedAt);
         character.RecordCalculation(Calculation(stats));
         return character;
@@ -1219,7 +1231,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         new(null, "Cave Toad", CaveToad, null, null, CombatantSide.Enemy, quantity, null);
 
     private static CombatantData Person(Article npc) =>
-        new(null, npc.Name, null, null, npc.Id, CombatantSide.Enemy, 1, null);
+        new(null, npc.Text().Name, null, null, npc.Id, CombatantSide.Enemy, 1, null);
 
     private Task<SessionResponse> AddAsync(EncounterId id, CharacterId[] characters, params CombatantData[] combatants) =>
         HandleAsync(

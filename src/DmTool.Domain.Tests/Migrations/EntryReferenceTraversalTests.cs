@@ -28,7 +28,7 @@ public sealed class EntryReferenceTraversalTests
 
     private static readonly string[] NoReferences =
     [
-        "Article.Aliases", "Article.Name", "Article.SourceKey", "ArticleReference.Field", "Campaign.Name",
+        "ArticleText.Aliases", "ArticleText.Name", "ContentLanguage.Value", "Article.SourceKey", "ArticleReference.Field", "Campaign.Name",
         "Character.Aliases", "Character.Name", "CharacterAddition.Note", "CharacterAddition.Role", "CharacterCalculation.PluginVersion", "CharacterCalculation.Rolls.Key",
         "Combatant.Name", "Encounter.Title", "Fighter.InitiativeDice", "Fighter.Name", "Session.Title", "Statblock.Name",
         "Statblock.SourceKey", "WorkflowDraft.StepId", "WorkflowDraft.WorkflowId", "World.Name", "OfficialSetting.Name", "Party.Name",

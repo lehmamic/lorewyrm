@@ -7,6 +7,7 @@ namespace DmTool.Application.Articles.Queries.ListArticlesByIds;
 public sealed class ListArticlesByIdsQueryHandler(
     IArticleRepository articles,
     ArticleScopes scopes,
+    ArticleResponses responses,
     IAuthorizationPolicy policy)
     : IQueryHandler<ListArticlesByIdsQuery, IReadOnlyList<ArticleResponse>>
 {
@@ -25,7 +26,7 @@ public sealed class ListArticlesByIdsQueryHandler(
             try
             {
                 var grant = await scopes.AuthorizeReadAsync(article, policy, cancellationToken);
-                found.Add(await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken));
+                found.Add(await responses.CreateAsync(article, grant, cancellationToken));
             }
             catch (ResourceNotFoundException)
             {

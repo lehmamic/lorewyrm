@@ -6,7 +6,7 @@ using Mediator;
 namespace DmTool.Application.Articles.Queries.ListAssignedNpcs;
 
 public sealed class ListAssignedNpcsQueryHandler(
-    IArticleRepository articles, ArticleScopes scopes, IAuthorizationPolicy policy)
+    IArticleRepository articles, ArticleScopes scopes, IAuthorizationPolicy policy, ReaderLanguage readers)
     : IQueryHandler<ListAssignedNpcsQuery, IReadOnlyList<AssignedNpcResponse>>
 {
     public async ValueTask<IReadOnlyList<AssignedNpcResponse>> Handle(
@@ -33,20 +33,22 @@ public sealed class ListAssignedNpcsQueryHandler(
             }
         }
 
+        var reader = await readers.GetAsync(cancellationToken);
+
         return
         [
             .. sources
                 .Select(source => (Npc: live.GetValueOrDefault(source.Key), Source: source.Value))
                 .Where(found => found.Npc is { IsNpc: true })
-                .OrderBy(found => found.Npc!.Name, StringComparer.CurrentCultureIgnoreCase)
+                .OrderBy(found => found.Npc!.TextFor(reader).Name, StringComparer.CurrentCultureIgnoreCase)
                 .ThenBy(found => found.Npc!.Id.Value)
                 .Select(found => new AssignedNpcResponse(
                     found.Npc!.Id.Value,
-                    found.Npc.Name,
-                    found.Npc.Role,
-                    found.Npc.Summary,
+                    found.Npc.TextFor(reader).Name,
+                    found.Npc.TextFor(reader).Role,
+                    found.Npc.TextFor(reader).Summary,
                     found.Source.Id.Value,
-                    found.Source.Name)),
+                    found.Source.TextFor(reader).Name)),
         ];
     }
 

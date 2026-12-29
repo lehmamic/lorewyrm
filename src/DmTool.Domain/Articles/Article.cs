@@ -18,13 +18,11 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
     public Article(
         ArticleId id,
         ArticleScope scope,
-        string name,
+        IReadOnlyList<ArticleText> texts,
         ArticleCategory category,
         ArticleId? parentId,
         int? order,
         ArticleStatus status,
-        string? summary,
-        string? content,
         IReadOnlyList<ArticleReference> references,
         IReadOnlyList<SceneTransition> transitions,
         string? sourceKey,
@@ -33,22 +31,17 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         Instant? deletedAt,
         NpcDetails? npc = null,
         long? version = null,
-        IReadOnlyList<string>? aliases = null,
-        string? role = null,
-        ArticleId? roleSource = null,
         IReadOnlyList<ArticleId>? assignedNpcs = null,
         Instant? playedAt = null,
         NpcVitals? vitals = null)
     {
         Id = id;
         Scope = scope;
-        Name = name;
+        Texts = texts.Count > 0 ? texts : throw new ArgumentException("An article has a text.", nameof(texts));
         Category = category;
         ParentId = parentId;
         Order = order;
         Status = status;
-        Summary = summary;
-        Content = content;
         References = references;
         Transitions = transitions;
         SourceKey = sourceKey;
@@ -57,9 +50,6 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         DeletedAt = deletedAt;
         Npc = npc;
         Version = version;
-        Aliases = aliases ?? [];
-        Role = role;
-        RoleSource = roleSource;
         AssignedNpcs = new GameMasterSecret<IReadOnlyList<ArticleId>>(assignedNpcs ?? []);
         Played = new GameMasterSecret<PlayedMark>(new PlayedMark(playedAt));
         Vitals = vitals is null ? null : new GameMasterSecret<NpcVitals>(vitals);
@@ -67,9 +57,7 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
 
     public ArticleScope Scope { get; }
 
-    public string Name { get; private set; }
-
-    public IReadOnlyList<string> Aliases { get; private set; }
+    public IReadOnlyList<ArticleText> Texts { get; private set; }
 
     public ArticleCategory Category { get; private set; }
 
@@ -78,14 +66,6 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
     public int? Order { get; private set; }
 
     public ArticleStatus Status { get; private set; }
-
-    public string? Summary { get; private set; }
-
-    public string? Content { get; private set; }
-
-    public string? Role { get; private set; }
-
-    public ArticleId? RoleSource { get; private set; }
 
     public IReadOnlyList<ArticleReference> References { get; private set; }
 
@@ -122,7 +102,20 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
 
     private bool IsCampaignStory => Scope.IsCampaign && Category is ArticleCategory.Plot or ArticleCategory.Scene;
 
+    public ArticleText? TextIn(ContentLanguage language) => Texts.FirstOrDefault(text => text.Language == language);
+
+    // The one rule of what a reader sees: their language, else English, else what there is.
+    public ArticleText TextFor(ContentLanguage reader) =>
+        TextIn(reader)
+        ?? TextIn(ContentLanguage.Fallback)
+        ?? Texts.MinBy(text => text.Language.Value, StringComparer.Ordinal)!;
+
+    // A stored copy of the name in any language follows the reader, one that somebody changed stays.
+    public string ShownName(string stored, ContentLanguage reader) =>
+        Texts.Any(text => text.Name == stored) ? TextFor(reader).Name : stored;
+
     public static Article Create(
+        ContentLanguage language,
         ArticleScope scope,
         string name,
         ArticleCategory category,
@@ -135,13 +128,11 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
         var article = new Article(
             ArticleId.New(),
             scope,
-            Text.Required(name, NameMaxLength, "name of an article"),
+            [ArticleText.New(language.EnsureSupported(), name, summary, content)],
             RequireCategory(category, scope),
             parentId: null,
             order: null,
             ArticleStatus.Draft,
-            Text.Optional(summary, SummaryMaxLength, "short description of an article"),
-            Text.Optional(content, ContentMaxLength, "content of an article"),
             references: [],
             transitions: [],
             Text.Optional(sourceKey, SourceKeyMaxLength, "source key of an article"),
@@ -159,52 +150,94 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
     }
 
     public void Update(
-        string name, ArticleCategory category, ArticleStatus? status, string? summary, string? content, Instant now)
+        ContentLanguage language,
+        string name,
+        ArticleCategory category,
+        ArticleStatus? status,
+        string? summary,
+        string? content,
+        Instant now)
     {
         EnsureNotDeleted();
 
-        Name = Text.Required(name, NameMaxLength, "name of an article");
+        var text = TextIn(language.EnsureSupported()) is { } former
+            ? former.Write(name, summary, content)
+            : ArticleText.New(language, name, summary, content);
         Category = RequireCategory(category, Scope);
+        Put(text);
         Status = status is { } sent && RequireStatus(sent) != ArticleStatus.Published ? sent : Status;
-        Summary = Text.Optional(summary, SummaryMaxLength, "short description of an article");
-        Content = Text.Optional(content, ContentMaxLength, "content of an article");
         References = [.. References.Where(reference => ArticleReferenceFields.Has(Category, reference.Field))];
         Transitions = Category == ArticleCategory.Scene ? Transitions : [];
-        Role = Category == ArticleCategory.Person ? Role : null;
-        RoleSource = Category == ArticleCategory.Person ? RoleSource : null;
+        Texts = Category == ArticleCategory.Person
+            ? Texts
+            : [.. Texts.Select(written => written with { Role = null, RoleSource = null })];
         AssignedNpcs = CanHoldNpcs ? AssignedNpcs : new([]);
         Played = CanBePlayed ? Played : new(PlayedMark.None);
         Vitals = IsNpc ? Vitals : null;
         UpdatedAt = now;
     }
 
-    public void ChangeAliases(IEnumerable<string?> aliases, Instant now)
+    public void ChangeAliases(ContentLanguage language, IEnumerable<string?> aliases, Instant now)
     {
         EnsureNotDeleted();
 
-        Aliases = Domain.Aliases.Normalize(aliases, NameMaxLength, "alias of an article");
+        Put(RequireText(language).WithAliases(aliases));
         UpdatedAt = now;
     }
 
-    public void ChangeRole(string? role, Instant now)
-    {
-        EnsureNotDeleted();
+    public void ChangeRole(ContentLanguage language, string? role, Instant now) => ChangeRole(language, role, source: null, now);
 
-        if (Category != ArticleCategory.Person)
-        {
-            throw new DomainException("Only a person has a role.");
-        }
-
-        Role = Text.Optional(role, RoleMaxLength, "role of a person");
-        RoleSource = null;
-        UpdatedAt = now;
-    }
-
-    public void TakeRoleFrom(Article title, Instant now)
+    public void TakeRoleFrom(ContentLanguage language, Article title, Instant now)
     {
         EnsureCanReference(title);
-        ChangeRole(title.Name, now);
-        RoleSource = title.Id;
+        ChangeRole(language, title.TextFor(language).Name, title.Id, now);
+    }
+
+    public void ChangeNpcTexts(ContentLanguage language, NpcTexts npc, Instant now)
+    {
+        EnsureNotDeleted();
+        EnsureIsNpc();
+
+        Put(RequireText(language) with { Npc = npc });
+        UpdatedAt = now;
+    }
+
+    public void ReplaceOtherTexts(ContentLanguage kept, IReadOnlyCollection<ArticleTextDraft> others, Instant now)
+    {
+        EnsureNotDeleted();
+
+        var languages = new HashSet<ContentLanguage>();
+        foreach (var draft in others)
+        {
+            if (draft.Language.EnsureSupported() == kept)
+            {
+                throw new DomainException(
+                    $"The text in '{kept.Value}' is written by the fields of the article. Leave it out of the other texts.");
+            }
+
+            if (!languages.Add(draft.Language))
+            {
+                throw new DomainException($"There is more than one text in '{draft.Language.Value}'.");
+            }
+        }
+
+        Texts = [RequireText(kept), .. others.Select(Written)];
+        UpdatedAt = now;
+    }
+
+    public void AssignLanguage(ContentLanguage from, ContentLanguage to, Instant now)
+    {
+        EnsureNotDeleted();
+        to.EnsureSupported();
+
+        var text = TextIn(from) ?? throw new DomainException($"The article has no text in '{from.Value}'.");
+        if (TextIn(to) is not null)
+        {
+            throw new DomainException($"The article already has a text in '{to.Value}'.");
+        }
+
+        Texts = [.. Texts.Select(written => written.Language == from ? text with { Language = to } : written)];
+        UpdatedAt = now;
     }
 
     public void EnsureIsNpc()
@@ -440,9 +473,7 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
 
     public void MapEntryReferences(EntryReferenceMap map)
     {
-        Summary = map.Markdown("summary", Summary, SummaryMaxLength);
-        Content = map.Markdown("content", Content, ContentMaxLength);
-        Role = map.Markdown("role", Role, RoleMaxLength);
+        Texts = [.. Texts.Select(text => text.WithEntryReferences(map))];
         Transitions =
         [
             .. Transitions.Select(transition => transition with
@@ -456,6 +487,60 @@ public sealed class Article : Entity<ArticleId>, IReferencesEntries
     }
 
     public void MarkSaved(long version) => Version = version;
+
+    private void ChangeRole(ContentLanguage language, string? role, ArticleId? source, Instant now)
+    {
+        EnsureNotDeleted();
+
+        if (Category != ArticleCategory.Person)
+        {
+            throw new DomainException("Only a person has a role.");
+        }
+
+        Put(RequireText(language).WithRole(role, source));
+        UpdatedAt = now;
+    }
+
+    private ArticleText RequireText(ContentLanguage language) =>
+        TextIn(language.EnsureSupported())
+        ?? throw new DomainException(
+            $"The article has no text in '{language.Value}' yet. Write its name in that language first.");
+
+    private void Put(ArticleText text) =>
+        Texts = TextIn(text.Language) is null
+            ? [.. Texts, text]
+            : [.. Texts.Select(written => written.Language == text.Language ? text : written)];
+
+    private ArticleText Written(ArticleTextDraft draft)
+    {
+        var former = TextIn(draft.Language);
+        var text = former?.Write(draft.Name, draft.Summary, draft.Content)
+                   ?? ArticleText.New(draft.Language, draft.Name, draft.Summary, draft.Content);
+
+        if (draft.Aliases is { } aliases)
+        {
+            text = text.WithAliases(aliases);
+        }
+
+        // An unchanged role keeps its source, so that a role taken from a hidden title stays hidden.
+        if (draft.Role is { } role && role.Trim() != (text.Role ?? string.Empty))
+        {
+            if (Category != ArticleCategory.Person && role.Trim().Length > 0)
+            {
+                throw new DomainException("Only a person has a role.");
+            }
+
+            text = text.WithRole(role, source: null);
+        }
+
+        if (draft.Npc is { } npc && (IsNpc || npc != NpcTexts.Empty))
+        {
+            EnsureIsNpc();
+            text = text with { Npc = npc };
+        }
+
+        return text;
+    }
 
     private static ArticleStatus RequireStatus(ArticleStatus status) =>
         Enum.IsDefined(status) ? status : throw new DomainException("The status of an article is not known.");

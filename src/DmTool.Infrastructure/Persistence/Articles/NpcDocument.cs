@@ -18,28 +18,24 @@ internal sealed record NpcDocument(
     CharacterId? StatblockCharacterId = null,
     IReadOnlyList<NpcStatblockPickDocument>? StatblockChoices = null)
 {
-    public static NpcDocument From(NpcDetails npc) =>
+    public static NpcDocument From(NpcDetails npc, NpcTexts texts) =>
         new(
-            npc.Appearance,
-            npc.Background,
-            npc.Motivation?.Value,
-            npc.Relationships?.Value,
-            npc.Rumours?.Value,
-            npc.Secret?.Value,
+            texts.Appearance,
+            texts.Background,
+            texts.Motivation?.Value,
+            texts.Relationships?.Value,
+            texts.Rumours?.Value,
+            texts.Secret?.Value,
             npc.Statblock?.Value.EntryId?.Value,
             npc.Statblock?.Value.StatblockId,
             [.. npc.Loot.Value.Select(LootItemDocument.From)],
             npc.Statblock?.Value.CharacterId,
             npc.Statblock?.Value.Choices.Select(NpcStatblockPickDocument.From).ToList());
 
+    public NpcTexts ToNpcTexts() => new(Appearance, Background, Motivation, Relationships, Rumours, Secret);
+
     public NpcDetails ToNpcDetails() =>
         new(
-            Appearance,
-            Background,
-            Motivation,
-            Relationships,
-            Rumours,
-            Secret,
             StatblockEntryId is { } entryId
                 ? NpcStatblock.OfEntry(
                     CompendiumEntryId.From(entryId), [.. (StatblockChoices ?? []).Select(choice => choice.ToPick())])

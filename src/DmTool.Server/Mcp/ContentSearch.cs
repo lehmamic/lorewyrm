@@ -26,7 +26,9 @@ internal static class ContentSearch
         [
             .. targets
                 .Where(target => kind is null || target.Kind == kind)
-                .Select(target => (Target: target, Rank: target.Aliases.Append(target.Name).Min(name => Rank(name, text))))
+                .Select(target => (
+                    Target: target,
+                    Rank: target.Aliases.Append(target.Name).Concat(target.SearchTexts).Min(name => Rank(name, text))))
                 .Where(match => match.Rank < NoMatch)
                 .OrderBy(match => match.Rank)
                 .ThenBy(match => match.Target.Name, StringComparer.InvariantCultureIgnoreCase)

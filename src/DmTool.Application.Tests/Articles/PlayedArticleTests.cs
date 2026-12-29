@@ -96,14 +96,14 @@ public sealed class PlayedArticleTests
         _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, name, category));
 
     private async Task<ArticleResponse> SetAsync(ArticleId id, bool isPlayed) =>
-        await new SetArticlePlayedCommandHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Clock)
+        await new SetArticlePlayedCommandHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy, _context.Clock)
             .Handle(new SetArticlePlayedCommand(id, isPlayed), Token);
 
     private async Task<ArticleResponse> GetAsync(ArticleId id) =>
-        await new GetArticleQueryHandler(_context.Articles, _context.Scopes, _context.Policy)
+        await new GetArticleQueryHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy)
             .Handle(new GetArticleQuery(id), Token);
 
     private async Task<IReadOnlyList<ArticleSummaryResponse>> ListAsync() =>
-        await new ListCampaignArticlesQueryHandler(_context.Articles, _context.Campaigns, _context.Policy)
+        await new ListCampaignArticlesQueryHandler(_context.Articles, _context.Campaigns, _context.ArticleResponses, _context.Policy)
             .Handle(new ListCampaignArticlesQuery(_campaign.Id), Token);
 }

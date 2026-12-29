@@ -10,7 +10,9 @@ public sealed class CreateArticleCommandHandler(
     IArticleRepository articles,
     ArticleScopes scopes,
     ArticleDetails details,
+    ArticleResponses responses,
     IAuthorizationPolicy policy,
+    ReaderLanguage readers,
     IClock clock)
     : ICommandHandler<CreateArticleCommand, ArticleResponse>
 {
@@ -22,8 +24,10 @@ public sealed class CreateArticleCommandHandler(
             ? await articles.LoadLiveAsync(parentId, cancellationToken)
             : null;
 
+        var language = await readers.OrAsync(command.Language, cancellationToken);
         var now = clock.GetCurrentInstant();
         var article = Article.Create(
+            language,
             grant.Scope,
             command.Name,
             command.Category,
@@ -35,12 +39,17 @@ public sealed class CreateArticleCommandHandler(
 
         if (command.Details is { } given)
         {
-            await details.ApplyAsync(article, grant, given, now, cancellationToken);
+            await details.ApplyAsync(article, grant, language, given, now, cancellationToken);
+        }
+
+        if (command.OtherTexts is { } others)
+        {
+            article.ReplaceOtherTexts(language, [.. others.Select(text => text.ToDraft())], now);
         }
 
         await articles.EnsureSourceKeyIsFreeAsync(article, cancellationToken);
         await articles.AddAsync(article, cancellationToken);
 
-        return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
+        return await responses.CreateAsync(article, grant, cancellationToken);
     }
 }

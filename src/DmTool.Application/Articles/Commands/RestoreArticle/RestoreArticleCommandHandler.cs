@@ -9,6 +9,7 @@ namespace DmTool.Application.Articles.Commands.RestoreArticle;
 public sealed class RestoreArticleCommandHandler(
     IArticleRepository articles,
     ArticleScopes scopes,
+    ArticleResponses responses,
     IAuthorizationPolicy policy,
     IClock clock)
     : ICommandHandler<RestoreArticleCommand, ArticleResponse>
@@ -26,7 +27,7 @@ public sealed class RestoreArticleCommandHandler(
         await DetachFromCycleAsync(article, now, cancellationToken);
         await articles.UpdateAsync(article, cancellationToken);
 
-        return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
+        return await responses.CreateAsync(article, grant, cancellationToken);
     }
 
     private async Task DetachFromCycleAsync(Article article, Instant now, CancellationToken cancellationToken)

@@ -8,7 +8,8 @@ using NodaTime;
 namespace DmTool.Application.Articles.Commands.SetArticleNpc;
 
 public sealed class SetArticleNpcCommandHandler(
-    IArticleRepository articles, ArticleScopes scopes, IAuthorizationPolicy policy, IClock clock)
+    IArticleRepository articles, ArticleScopes scopes, ArticleResponses responses,
+    IAuthorizationPolicy policy, IClock clock)
     : ICommandHandler<SetArticleNpcCommand, ArticleResponse>
 {
     public const int MaxRetries = 3;
@@ -38,7 +39,7 @@ public sealed class SetArticleNpcCommandHandler(
                 continue;
             }
 
-            return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
+            return await responses.CreateAsync(article, grant, cancellationToken);
         }
     }
 

@@ -1523,5 +1523,79 @@
       }
     ],
     "openChoices": ["vale:class:warden#path"]
+  },
+  {
+    "name": "what is no grant or choice in the data of a later entry is left out",
+    "workflows": [
+      {
+        "id": "level-up",
+        "kind": "advance",
+        "label": { "en": "Level up" },
+        "steps": [],
+        "entryLevels": { "choice": "class", "entries": { "types": ["class"] }, "later": { "data": "joined" } }
+      }
+    ],
+    "entries": [
+      { "id": "vale:class:guard", "type": "class", "name": { "en": "Guard" } },
+      {
+        "id": "vale:class:seer",
+        "type": "class",
+        "name": { "en": "Seer" },
+        "data": {
+          "joined": {
+            "grants": [null, 3, "vale:feat:calm", {}, { "type": "entry" }, { "type": "choice", "choice": "kit" }],
+            "choices": [null, { "id": "kit" }, { "type": "pick" }]
+          }
+        }
+      },
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": { "en": "Warden" },
+        "data": { "joined": { "grants": {}, "choices": "kit" } }
+      },
+      { "id": "vale:class:scribe", "type": "class", "name": { "en": "Scribe" }, "data": { "joined": [] } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 4,
+      "values": {},
+      "entries": [{ "id": "vale:class:guard" }],
+      "choices": {
+        "level-up@1#class": { "entries": ["vale:class:seer"] },
+        "level-up@2#class": { "entries": ["vale:class:warden"] },
+        "level-up#class": { "entries": ["vale:class:scribe"] }
+      }
+    },
+    "expected": [
+      {
+        "id": "vale:class:guard",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "owned", "root": "vale:class:guard" }],
+        "choices": []
+      },
+      {
+        "id": "vale:class:seer",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "level-up@1#class", "root": "level-up@1#class" }],
+        "choices": []
+      },
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "level-up@2#class", "root": "level-up@2#class" }],
+        "choices": []
+      },
+      {
+        "id": "vale:class:scribe",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "level-up#class", "root": "level-up#class" }],
+        "choices": []
+      }
+    ]
   }
 ]

@@ -28,6 +28,8 @@ internal static class RulePluginSchemas
     public const string StatblockChoices = "StatblockChoices";
     public const string MigrateRequest = "MigrateRequest";
     public const string MigrateStatblockRequest = "MigrateStatblockRequest";
+    public const string Grant = "Grant";
+    public const string Choice = "Choice";
     public const string GoldenCases = "GoldenCases";
     public const string OptionDescriptionRequest = "OptionDescriptionRequest";
     public const string OptionDescriptions = "OptionDescriptions";

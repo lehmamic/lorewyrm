@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using DmTool.Application.RulePlugins;
 
 namespace DmTool.Application.Characters.Workflows;
 
@@ -54,8 +55,8 @@ internal sealed partial record EntryLevels(
     public JsonElement AsLater(JsonElement entry)
     {
         var later = JsonObject.Create(entry)!;
-        later["grants"] = List([.. KeptGrants(entry), .. Instead(entry, "grants")]);
-        later["choices"] = List([.. KeptChoices(entry), .. Instead(entry, "choices")]);
+        later["grants"] = List([.. KeptGrants(entry), .. Instead(entry, "grants", RulePluginSchemas.Grant)]);
+        later["choices"] = List([.. KeptChoices(entry), .. Instead(entry, "choices", RulePluginSchemas.Choice)]);
         if (PluginTexts.Field(entry, "progression") is { } progression)
         {
             var steps = PluginTexts.Items(progression, "steps").Select(step =>
@@ -87,9 +88,13 @@ internal sealed partial record EntryLevels(
 
     private bool KeepsRole(string? role) => role is null || !WithoutRoles.Contains(role, StringComparer.Ordinal);
 
-    private IEnumerable<JsonElement> Instead(JsonElement entry, string list) =>
-        InsteadPath is { } path && PluginTexts.Field(entry, "data") is { } data
-            ? PluginTexts.Items(PluginTexts.At(data, path), list)
+    // No import checks the data of an entry, so what is no grant or choice is left out here
+    private IEnumerable<JsonElement> Instead(JsonElement entry, string list, string definition) =>
+        InsteadPath is { } path
+        && PluginTexts.Field(entry, "data") is { } data
+        && PluginTexts.At(data, path) is { } instead
+        && PluginTexts.Field(instead, list) is { ValueKind: JsonValueKind.Array } items
+            ? items.EnumerateArray().Where(item => RulePluginSchemas.Errors(definition, item).Count == 0)
             : [];
 
     private static JsonArray List(IEnumerable<JsonElement> items) =>

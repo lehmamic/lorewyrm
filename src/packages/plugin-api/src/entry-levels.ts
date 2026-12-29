@@ -67,6 +67,20 @@ export function risingEntries(
   };
 }
 
+// No import checks the data of an entry, so what is no grant or choice is left out here
+function isChoice(value: unknown): value is Choice {
+  return typeof fieldOf(value, 'id') === 'string' && typeof fieldOf(value, 'type') === 'string';
+}
+
+function isGrant(value: unknown): value is Grant {
+  const type = fieldOf(value, 'type');
+  return type === 'entry'
+    ? typeof fieldOf(value, 'entry') === 'string'
+    : type === 'choice'
+      ? isChoice(fieldOf(value, 'choice'))
+      : typeof type === 'string';
+}
+
 export function asLaterEntry(entry: Entry, { later = {} }: EntryLevels): Entry {
   const { withoutRoles = [], withoutChoices = [], data } = later;
   const keepsRole = (role: string | undefined) => role === undefined || !withoutRoles.includes(role);
@@ -76,15 +90,15 @@ export function asLaterEntry(entry: Entry, { later = {} }: EntryLevels): Entry {
     grant.type === 'choice' ? keepsChoice(grant.choice) : grant.type !== 'entry' || keepsRole(grant.as);
 
   const instead = data === undefined ? undefined : valueAt(entry.data, data);
-  const listOf = <T>(key: string) => {
+  const listOf = (key: string): readonly unknown[] => {
     const list = fieldOf(instead, key);
-    return Array.isArray(list) ? (list as T[]) : [];
+    return Array.isArray(list) ? list : [];
   };
   const { grants = [], choices = [], progression } = entry;
   return {
     ...entry,
-    grants: [...grants.filter(keepsGrant), ...listOf<Grant>('grants')],
-    choices: [...choices.filter(keepsChoice), ...listOf<Choice>('choices')],
+    grants: [...grants.filter(keepsGrant), ...listOf('grants').filter(isGrant)],
+    choices: [...choices.filter(keepsChoice), ...listOf('choices').filter(isChoice)],
     progression: progression && {
       ...progression,
       steps: progression.steps.map((step) => ({

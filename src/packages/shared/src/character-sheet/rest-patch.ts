@@ -2,35 +2,32 @@ import type { CharacterPlay, DerivedStats, SheetRest } from '@lorewyrm/plugin-ap
 
 import type { PlayPatch } from './merge-patch';
 import { returnAtRest } from './resource-recharge';
+import { spendsOf } from './rest-spends';
 
 export type SpentDice = { patch: PlayPatch; restored: number };
 
-export function diceLeft(rest: SheetRest, stats: DerivedStats, play: CharacterPlay): number {
-  const key = rest.spend?.resource;
-  return key ? Math.max(0, (stats.resources?.[key]?.max ?? 0) - (play.used?.[key] ?? 0)) : 0;
-}
+export type DiceRolls = Readonly<Record<string, readonly number[]>>;
 
-export function rollableDice(rest: SheetRest, stats: DerivedStats, dice: number): { count: number; sides: number } {
-  const sides = stats.values[rest.spend?.sides ?? ''] ?? 0;
-  return { count: sides > 0 ? dice : 0, sides };
-}
-
-export function restPatch(
-  rest: SheetRest,
-  stats: DerivedStats,
-  play: CharacterPlay,
-  rolls: readonly number[] = [],
-): SpentDice {
+export function restPatch(rest: SheetRest, stats: DerivedStats, play: CharacterPlay, rolls: DiceRolls = {}): SpentDice {
   const used: Record<string, number | null> = {};
   let restored = 0;
 
-  if (rest.spend && rolls.length > 0) {
-    const { resource, restores, bonus } = rest.spend;
-    const missing = Math.min(play.used?.[restores] ?? 0, stats.resources?.[restores]?.max ?? Infinity);
-    const healing = rolls.reduce((total, roll) => total + Math.max(1, roll + (stats.values[bonus] ?? 0)), 0);
-    restored = Math.min(missing, healing);
-    used[resource] = (play.used?.[resource] ?? 0) + rolls.length;
-    used[restores] = missing - restored || null;
+  for (const { resource, restores, bonus } of spendsOf(rest)) {
+    const rolled = rolls[resource] ?? [];
+    if (rolled.length === 0) {
+      continue;
+    }
+    const missing =
+      used[restores] === undefined
+        ? Math.min(play.used?.[restores] ?? 0, stats.resources?.[restores]?.max ?? Infinity)
+        : (used[restores] ?? 0);
+    const healed = Math.min(
+      missing,
+      rolled.reduce((total, roll) => total + Math.max(1, roll + (stats.values[bonus] ?? 0)), 0),
+    );
+    restored += healed;
+    used[resource] = (play.used?.[resource] ?? 0) + rolled.length;
+    used[restores] = missing - healed || null;
   }
   for (const [key, resource] of Object.entries(stats.resources ?? {})) {
     const before = play.used?.[key] ?? 0;

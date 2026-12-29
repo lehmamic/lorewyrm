@@ -3890,6 +3890,10 @@ msgstr "Lengths and weights in rule texts are converted for display."
 msgid "Less"
 msgstr "Less"
 
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+msgid "Less: {diceLabel}"
+msgstr "Less: {diceLabel}"
+
 #: src/packages/shared/src/workflows/option-more.tsx
 msgid "Less: {label}"
 msgstr "Less: {label}"
@@ -4290,6 +4294,10 @@ msgstr "More encounters of this session"
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "More equipment"
 msgstr "More equipment"
+
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+msgid "More: {diceLabel}"
+msgstr "More: {diceLabel}"
 
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Most votes"

@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
 import { displayPath, readJson } from '../read-json.ts';
+import { withCompletedPack } from './completed-pack.ts';
 import { requireValidContentPack } from './content-pack-problems.ts';
 
 const script = 'check-options';
@@ -16,13 +17,15 @@ export function checkOptions(packDirectory: string, pluginDirectory: string): nu
     );
   }
 
-  const { status, error } = spawnSync('npm', ['run', script], {
-    cwd: pluginDirectory,
-    env: { ...process.env, LOREWYRM_CONTENT_PACK: packDirectory },
-    stdio: 'inherit',
-    // Why: on Windows npm is a .cmd file, which needs a shell. The arguments are fixed.
-    shell: process.platform === 'win32',
-  });
+  const { status, error } = withCompletedPack(packDirectory, pluginDirectory, (directory) =>
+    spawnSync('npm', ['run', script], {
+      cwd: pluginDirectory,
+      env: { ...process.env, LOREWYRM_CONTENT_PACK: directory },
+      stdio: 'inherit',
+      // Why: on Windows npm is a .cmd file, which needs a shell. The arguments are fixed.
+      shell: process.platform === 'win32',
+    }),
+  );
   if (error) {
     throw error;
   }

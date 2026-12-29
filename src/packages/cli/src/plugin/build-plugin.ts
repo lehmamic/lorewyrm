@@ -60,12 +60,13 @@ function compendiumEntries(directory: string, packs: readonly string[]): EntryPa
   }));
 }
 
+export function srdEntries(directory: string): Entry[] {
+  return compendiumEntries(directory, compendiumNames(directory)).flatMap((pack) => pack.entries);
+}
+
 // Why: the app shows an entry of the compendium instead of the one of pack.json with the same id.
 export function pluginEntries(directory: string): Entry[] {
-  const all = [
-    ...readPluginPack(directory).entries,
-    ...compendiumEntries(directory, compendiumNames(directory)).flatMap((pack) => pack.entries),
-  ];
+  const all = [...readPluginPack(directory).entries, ...srdEntries(directory)];
   return [...new Map(all.map((entry) => [entry.id, entry])).values()];
 }
 

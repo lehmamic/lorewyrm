@@ -83,7 +83,7 @@ export async function previewPlugin(options: PreviewOptions, surroundings: Previ
     readCharacterFile(character, system);
   }
   // The build reads them again, and reports their problems.
-  await readAdditions(additions, system, () => undefined);
+  await readAdditions(additions, system, [], () => undefined);
   if (!existsSync(join(surroundings.pageFolder, 'index.html'))) {
     throw new Error(
       'The page of the preview is missing. In the repository, build it with npm run build --workspace=@lorewyrm/plugin-preview.',

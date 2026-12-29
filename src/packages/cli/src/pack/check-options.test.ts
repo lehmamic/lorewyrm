@@ -1,9 +1,9 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { contentPack, temporaryFolder } from '../test/fixtures.ts';
+import { contentPack, entry, temporaryFolder, writePack } from '../test/fixtures.ts';
 import { checkOptions } from './check-options.ts';
 
 function pluginWith(scripts: Record<string, string>): string {
@@ -24,6 +24,32 @@ describe('checkOptions', () => {
 
     expect(checkOptions(contentPack, plugin)).toBe(code);
     expect(readFileSync(join(plugin, 'pack.txt'), 'utf8')).toBe(contentPack);
+  });
+
+  it('gives the script a pack whose books have what they lack from the SRD of the plugin', () => {
+    const plugin = pluginWith({ 'check-options': 'node check.js 0' });
+    const light = entry('test:spell:light', { data: { level: 1 }, sources: [{ source: 'book' }] });
+    const srd = writePack([entry('test:spell:light', { data: { level: 2, school: 'glow' } })]);
+    cpSync(srd, join(plugin, 'compendium/invented'), { recursive: true });
+    const pack = writePack([light], {
+      manifest: { sources: [{ id: 'book', kind: 'book', name: { en: 'Invented Handbook' }, license: 'proprietary' }] },
+    });
+    mkdirSync(join(pack, 'images'));
+    writeFileSync(join(pack, 'images/light.png'), 'light');
+    writeFileSync(
+      join(plugin, 'check.js'),
+      `import { readFileSync, writeFileSync } from 'node:fs';
+      const folder = process.env.LOREWYRM_CONTENT_PACK;
+      const { entries } = JSON.parse(readFileSync(folder + '/pack.json', 'utf8'));
+      const image = readFileSync(folder + '/images/light.png', 'utf8');
+      writeFileSync('seen.json', JSON.stringify({ folder, image, data: entries[0].data }));`,
+    );
+
+    expect(checkOptions(pack, plugin)).toBe(0);
+    const seen = JSON.parse(readFileSync(join(plugin, 'seen.json'), 'utf8')) as { folder: string };
+    expect(seen).toMatchObject({ image: 'light', data: { level: 1, school: 'glow' } });
+    expect(existsSync(seen.folder)).toBe(false);
+    expect(readFileSync(join(pack, 'images/light.png'), 'utf8')).toBe('light');
   });
 
   it('explains a missing script', () => {

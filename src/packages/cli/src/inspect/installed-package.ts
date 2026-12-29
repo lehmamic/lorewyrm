@@ -1,4 +1,4 @@
-import type { Entry, PluginManifest, PluginPack } from '@lorewyrm/plugin-api';
+import { type Entry, isMissingPart, type PluginManifest, type PluginPack } from '@lorewyrm/plugin-api';
 
 import { connectionProblem } from '../connection-problem.ts';
 import { accessTokenSource } from '../sign-in/access-token.ts';
@@ -24,6 +24,7 @@ type ServedEntry = {
   sources: { source: string; page: number | null }[];
   tags: string[];
   schemaVersion: number;
+  completion: { parts: string[] } | null;
 } & Record<(typeof jsonFields)[number], string | null>;
 
 type EntryPage = {
@@ -47,6 +48,7 @@ const entriesQuery = `query InspectEntries($systemId: String!, $locale: String!,
   compendiumEntries(systemId: $systemId, locale: $locale, first: 200, after: $after) {
     nodes {
       id type packId name description language summary summaryLanguage restricted removed sources { source page } tags schemaVersion
+      completion { parts }
       ${jsonFields.join(' ')}
     }
     pageInfo { hasNextPage endCursor }
@@ -140,7 +142,7 @@ async function comparePack(
   }
 
   const part = inspected.parts[0]!;
-  const entries = await server.entries(inspected.system, inspected.id, part.languages);
+  const entries = await server.entries(inspected.system, part);
   const served = (list: Entry[]): PackagePart => ({ ...part, entries: list, books: [] });
   return {
     label: `${targetName}, ${inspected.id} ${installed.version}`,
@@ -156,7 +158,7 @@ async function comparePack(
 type Server = {
   host: () => Promise<PluginHost>;
   plugin: (systemId: string, version: string) => Promise<{ manifest: PluginManifest; pack: PluginPack }>;
-  entries: (systemId: string, packId: string, languages: string[]) => Promise<Entry[]>;
+  entries: (systemId: string, part: PackagePart) => Promise<Entry[]>;
 };
 
 function createServer({ apiUrl }: UploadTarget, accessToken: string): Server {
@@ -230,11 +232,14 @@ function createServer({ apiUrl }: UploadTarget, accessToken: string): Server {
         pack: JSON.parse(rulePlugin.pack) as PluginPack,
       };
     },
-    entries: async (systemId, packId, languages) => {
+    entries: async (systemId, { id: packId, languages, originalLanguage }) => {
       const entries = new Map<string, Entry>();
+      const original = new Map((await served(systemId, packId, originalLanguage)).map((item) => [item.id, item]));
       for (const language of languages) {
-        for (const item of await served(systemId, packId, language)) {
-          entries.set(item.id, withText(entries.get(item.id) ?? toEntry(item), item, language));
+        const items = language === originalLanguage ? original.values() : await served(systemId, packId, language);
+        for (const item of items) {
+          const text = withoutSrdText(item, language, original.get(item.id));
+          entries.set(item.id, withText(entries.get(item.id) ?? toEntry(item), text, language));
         }
       }
       return [...entries.values()];
@@ -242,18 +247,45 @@ function createServer({ apiUrl }: UploadTarget, accessToken: string): Server {
   };
 }
 
-function toEntry(item: ServedEntry): Entry {
-  const rules = Object.fromEntries(
-    jsonFields.flatMap((field) => (item[field] ? [[field, JSON.parse(item[field]) as unknown]] : [])),
+// Why: the server fills what a book lacks from the SRD, but only the pack itself is compared.
+function withoutSrdText(item: ServedEntry, language: string, original: ServedEntry | undefined): TextIn {
+  const isFromSrd = (part: string) =>
+    [language, language.split('-')[0]!].some((candidate) => item.completion?.parts.includes(`${part}.${candidate}`));
+  const own = original && original !== item ? withoutSrdText(original, original.language, undefined) : undefined;
+  return {
+    name: isFromSrd('name') ? (own?.name ?? item.name) : item.name,
+    ...(isFromSrd('description')
+      ? { description: own?.description ?? null, language: own?.language ?? item.language }
+      : { description: item.description, language: item.language }),
+    ...(isFromSrd('summary')
+      ? { summary: own?.summary ?? null, summaryLanguage: own?.summaryLanguage ?? null }
+      : { summary: item.summary, summaryLanguage: item.summaryLanguage }),
+  };
+}
+
+function ownRules(item: ServedEntry): Partial<Entry> {
+  const srd = new Set(item.completion?.parts);
+  const rules = jsonFields.flatMap((field) =>
+    item[field] && !srd.has(field) ? [[field, JSON.parse(item[field]) as unknown]] : [],
   );
+  const { data = {}, ...others } = Object.fromEntries(rules) as Partial<Entry>;
+  const ownData = Object.fromEntries(Object.entries(data).filter(([key]) => !srd.has(`data.${key}`)));
+  return { ...withoutMissing({ ...others, data: withoutMissing(ownData) }), tags: srd.has('tags') ? [] : item.tags };
+}
+
+// Why: an empty part of a book says as little as none, and the server may have filled it.
+function withoutMissing<T extends object>(parts: T): Partial<T> {
+  return Object.fromEntries(Object.entries(parts).filter(([, value]) => !isMissingPart(value))) as Partial<T>;
+}
+
+function toEntry(item: ServedEntry): Entry {
   return {
     id: item.id,
     type: item.type,
     name: {},
-    tags: item.tags,
     schemaVersion: item.schemaVersion,
     sources: item.sources.map(({ source, page }) => (page === null ? { source } : { source, page })),
-    ...rules,
+    ...ownRules(item),
   } as Entry;
 }
 
@@ -282,7 +314,10 @@ function resolved(
 
 export function asServed(entry: Entry, { languages, originalLanguage }: PackagePart): Entry {
   const { id, type, tags = [], schemaVersion = 1, sources } = entry;
-  const rules = Object.fromEntries(jsonFields.map((field) => [field, entry[field]]));
+  const rules = withoutMissing({
+    ...Object.fromEntries(jsonFields.map((field) => [field, entry[field]])),
+    data: withoutMissing(entry.data ?? {}),
+  });
   const base = { id, type, name: {}, tags, schemaVersion, sources, ...rules } as Entry;
   return languages.reduce((result, language) => {
     const name = resolved(textsOf(entry.name), language, originalLanguage);
